@@ -68,9 +68,10 @@ jobs:
       - name: Projekt erzeugen
         working-directory: Apps/${{ matrix.app }}
         run: xcodegen generate
-      - name: Für den Simulator bauen
+      - name: Bauen und testen (Simulator)
         working-directory: Apps/${{ matrix.app }}
         run: |
+          SIM=$(../../scripts/pick_simulator.sh)
           set -o pipefail
-          xcodebuild build -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO | tail -n 120
+          xcodebuild test -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
+            -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO | tail -n 120

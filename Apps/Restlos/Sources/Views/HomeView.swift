@@ -1,0 +1,116 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Start: Wochenziel, nächster Schritt, zuletzt gefundene Rezepte.
+struct HomeView: View {
+    @Environment(\.theme) private var theme
+    @Environment(CoreServices.self) private var core
+    @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
+    let onScan: () -> Void
+
+    private var cookedWeek: Int { Achievements.cookedThisWeek(recipes) }
+    private var goal: Int { Achievements.weeklyGoal }
+    private var openRecipe: SavedRecipe? { recipes.first { $0.cookedAt == nil } }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    weekCard
+                    nextStep
+                    if !recipes.isEmpty {
+                        SectionHeader(T("home.recent"))
+                        ForEach(recipes.prefix(3)) { recipe in
+                            NavigationLink { RecipeDetailView(saved: recipe) } label: { SavedRow(recipe: recipe) }
+                                .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+            }
+            .background(Color.screenBackground)
+            .navigationTitle(greeting)
+        }
+    }
+
+    private var greeting: String {
+        let hour = Calendar.current.component(.hour, from: .now)
+        return hour < 11 ? T("home.morning") : hour < 17 ? T("home.day") : T("home.evening")
+    }
+
+    private var weekCard: some View {
+        Card(padding: 20) {
+            HStack(spacing: 20) {
+                ZStack {
+                    ProgressRing(progress: Double(cookedWeek) / Double(max(goal, 1)), lineWidth: 12)
+                    Text("\(cookedWeek)/\(goal)").font(theme.font(.title3, weight: .bold)).monospacedDigit()
+                }
+                .frame(width: 92, height: 92)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("home.week")).font(theme.font(.headline, weight: .bold))
+                    Text(cookedWeek >= goal ? T("home.week.done") : T("home.week.left", goal - cookedWeek))
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(.secondary)
+                    if !core.purchases.hasAccess {
+                        InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var nextStep: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("next.label")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
+                if let openRecipe {
+                    Text(T("next.cook", openRecipe.title)).font(theme.font(.headline, weight: .bold))
+                    Text(T("next.cook.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    NavigationLink { RecipeDetailView(saved: openRecipe) } label: {
+                        Label(T("next.cook.button"), systemImage: "frying.pan.fill")
+                    }
+                    .buttonStyle(.primary)
+                } else {
+                    Text(T("next.scan.title")).font(theme.font(.headline, weight: .bold))
+                    Text(T("next.scan.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Button(action: onScan) { Label(T("scan.title"), systemImage: "camera.fill") }
+                        .buttonStyle(.primary)
+                }
+            }
+        }
+    }
+}
+
+struct SavedRow: View {
+    @Environment(\.theme) private var theme
+    let recipe: SavedRecipe
+
+    var body: some View {
+        Card(padding: 12) {
+            HStack(spacing: 14) {
+                Group {
+                    if let data = recipe.photo, let image = UIImage(data: data) {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else {
+                        ZStack { theme.accent.opacity(0.12); Image(systemName: "fork.knife").foregroundStyle(theme.accent) }
+                    }
+                }
+                .frame(width: 54, height: 54)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(recipe.title).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                    if let idea = recipe.idea {
+                        Text(T("recipe.meta", idea.minutes, idea.uses.count)).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                if recipe.cookedAt != nil {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent).font(.title3)
+                }
+            }
+        }
+    }
+}

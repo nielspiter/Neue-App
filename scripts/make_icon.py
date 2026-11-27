@@ -29,9 +29,9 @@ elif motif == "pot":
     d.rounded_rectangle((232, 470, 792, 820), radius=90, fill=W)
     d.rounded_rectangle((182, 430, 842, 500), radius=35, fill=W)
     d.rounded_rectangle((452, 360, 572, 430), radius=30, fill=W)
-    # Blatt
-    d.ellipse((540, 170, 760, 330), fill=(255, 255, 255, 230))
-    d.line((560, 320, 700, 210), fill=tuple(a) + (255,), width=14)
+    # Dampf
+    for x in (382, 487, 592):
+        d.rounded_rectangle((x, 190, x + 50, 320), radius=25, fill=(255, 255, 255, 200))
 else:
     sys.exit("unbekanntes Motiv")
 

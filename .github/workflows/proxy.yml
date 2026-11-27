@@ -1,0 +1,61 @@
+# Veröffentlicht den KI-Proxy bei Cloudflare (kostenlose Stufe) und setzt die Schlüssel.
+# Läuft automatisch, wenn sich proxy/ ändert, oder per Hand über "Run workflow".
+name: Proxy veröffentlichen
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "proxy/**"
+      - ".github/workflows/proxy.yml"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      APP_SHARED_SECRET: ${{ secrets.APP_SHARED_SECRET }}
+    defaults:
+      run:
+        working-directory: proxy
+    steps:
+      - uses: actions/checkout@v4
+      - name: Einrichtung prüfen
+        id: check
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare ist noch nicht eingerichtet (docs/EINRICHTUNG.md, Schritt 2). Überspringe."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 22
+      - name: Prüfen und veröffentlichen
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npx wrangler deploy
+      - name: Schlüssel setzen
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          for name in OPENAI_API_KEY ANTHROPIC_API_KEY APP_SHARED_SECRET; do
+            if [ -n "${!name}" ]; then
+              printf '%s' "${!name}" | npx wrangler secret put "$name"
+            fi
+          done
+      - name: Erreichbarkeit prüfen
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          sub=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain')
+          url="https://foto-ki-proxy.$sub.workers.dev"
+          sleep 5
+          curl -fsS "$url/health" && echo && echo "Proxy läuft unter $url"

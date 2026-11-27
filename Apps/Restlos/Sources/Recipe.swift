@@ -1,0 +1,142 @@
+import SwiftUI
+import PhotoCore
+
+/// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
+enum AppRecipe {
+    static let appID = "fridge"
+
+    static let theme = Theme(
+        accent: Color(hex: 0x17A673),
+        accentSecondary: Color(hex: 0x8BCF4E),
+        onAccent: .white,
+        fontDesign: .serif,
+        cornerRadius: 18,
+        scanSymbol: "refrigerator.fill"
+    )
+
+    static let config = AppConfig(
+        id: appID,
+        displayName: "Restlos",
+        theme: theme,
+        freeScans: 3,
+        subscriptions: SubscriptionConfig(
+            yearlyID: "restlos.premium.yearly",
+            monthlyID: "restlos.premium.monthly",
+            weeklyID: "restlos.premium.weekly",
+            trialDays: 3
+        ),
+        legal: LegalLinks(
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/restlos/privacy.html")!,
+            terms: LegalLinks.appleStandardTerms,
+            support: URL(string: "https://nielspiter.github.io/Neue-App/restlos/support.html")
+        ),
+        minimumAge: nil,
+        showsEatingDisorderHelp: false,
+        showsMedicalDisclaimer: false
+    )
+
+    static let paywall = PaywallContent(
+        headline: T("paywall.headline"),
+        subheadline: T("paywall.sub"),
+        benefits: [
+            PaywallBenefit(systemImage: "refrigerator.fill", text: T("paywall.b.scans")),
+            PaywallBenefit(systemImage: "list.bullet.clipboard.fill", text: T("paywall.b.steps")),
+            PaywallBenefit(systemImage: "leaf.fill", text: T("paywall.b.rescue")),
+            PaywallBenefit(systemImage: "bookmark.fill", text: T("paywall.b.save"))
+        ]
+    )
+
+    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: T("scan.title"),
+            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3")],
+            descriptionPrompt: T("scan.describe"),
+            context: {
+                var context: [String: String] = [:]
+                switch answers["diet"] {
+                case "vegetarian": context["diet"] = "vegetarian"
+                case "vegan": context["diet"] = "vegan"
+                default: context["diet"] = "everything"
+                }
+                let allergies = answers.list("allergies").filter { $0 != "none" }
+                if !allergies.isEmpty { context["allergies"] = allergies.joined(separator: ", ") }
+                if let servings = answers["servings"] { context["servings"] = servings }
+                if let minutes = answers["time"] { context["max_minutes"] = minutes }
+                if let skill = answers["skill"] { context["skill"] = skill }
+                return context
+            }
+        )
+    }
+
+    static let badges: [Badge] = [
+        Badge(id: "first_scan", title: T("badge.first_scan"), detail: T("badge.first_scan.d"), systemImage: "camera.fill"),
+        Badge(id: "first_cook", title: T("badge.first_cook"), detail: T("badge.first_cook.d"), systemImage: "frying.pan.fill"),
+        Badge(id: "cook_5", title: T("badge.cook_5"), detail: T("badge.cook_5.d"), systemImage: "star.fill"),
+        Badge(id: "cook_20", title: T("badge.cook_20"), detail: T("badge.cook_20.d"), systemImage: "trophy.fill"),
+        Badge(id: "rescue_25", title: T("badge.rescue_25"), detail: T("badge.rescue_25.d"), systemImage: "leaf.fill"),
+        Badge(id: "week_goal", title: T("badge.week_goal"), detail: T("badge.week_goal.d"), systemImage: "calendar.badge.checkmark"),
+        Badge(id: "streak_3", title: T("badge.streak_3"), detail: T("badge.streak_3.d"), systemImage: "flame.fill")
+    ]
+
+    static var questions: [OnboardingQuestion] {
+        [
+            OnboardingQuestion(
+                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
+                kind: .info(systemImage: "refrigerator.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+            ),
+            OnboardingQuestion(
+                id: "diet", title: T("q.diet.title"),
+                kind: .choice([
+                    OnboardingOption("all", title: T("q.diet.all"), systemImage: "fork.knife"),
+                    OnboardingOption("vegetarian", title: T("q.diet.vegetarian"), systemImage: "carrot.fill"),
+                    OnboardingOption("vegan", title: T("q.diet.vegan"), systemImage: "leaf.fill")
+                ])
+            ),
+            OnboardingQuestion(
+                id: "allergies", title: T("q.allergies.title"), subtitle: T("q.allergies.sub"),
+                kind: .multiChoice([
+                    OnboardingOption("none", title: T("q.allergies.none")),
+                    OnboardingOption("gluten", title: T("q.allergies.gluten")),
+                    OnboardingOption("lactose", title: T("q.allergies.lactose")),
+                    OnboardingOption("nuts", title: T("q.allergies.nuts")),
+                    OnboardingOption("eggs", title: T("q.allergies.eggs")),
+                    OnboardingOption("fish", title: T("q.allergies.fish"))
+                ])
+            ),
+            OnboardingQuestion(
+                id: "servings", title: T("q.servings.title"),
+                kind: .choice([
+                    OnboardingOption("1", title: T("q.servings.1"), systemImage: "person.fill"),
+                    OnboardingOption("2", title: T("q.servings.2"), systemImage: "person.2.fill"),
+                    OnboardingOption("4", title: T("q.servings.4"), systemImage: "person.3.fill"),
+                    OnboardingOption("6", title: T("q.servings.6"), systemImage: "person.3.sequence.fill")
+                ])
+            ),
+            OnboardingQuestion(
+                id: "time", title: T("q.time.title"),
+                kind: .choice([
+                    OnboardingOption("15", title: T("q.time.15"), systemImage: "hare.fill"),
+                    OnboardingOption("30", title: T("q.time.30"), systemImage: "clock.fill"),
+                    OnboardingOption("60", title: T("q.time.60"), systemImage: "tortoise.fill")
+                ])
+            ),
+            OnboardingQuestion(
+                id: "skill", title: T("q.skill.title"),
+                kind: .choice([
+                    OnboardingOption("beginner", title: T("q.skill.beginner"), subtitle: T("q.skill.beginner.sub")),
+                    OnboardingOption("intermediate", title: T("q.skill.intermediate"), subtitle: T("q.skill.intermediate.sub")),
+                    OnboardingOption("advanced", title: T("q.skill.advanced"), subtitle: T("q.skill.advanced.sub"))
+                ])
+            ),
+            OnboardingQuestion(
+                id: "goal", title: T("q.goal.title"),
+                kind: .choice([
+                    OnboardingOption("2", title: T("q.goal.2")),
+                    OnboardingOption("3", title: T("q.goal.3")),
+                    OnboardingOption("5", title: T("q.goal.5"))
+                ])
+            )
+        ]
+    }
+}

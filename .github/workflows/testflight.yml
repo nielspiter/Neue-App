@@ -1,0 +1,112 @@
+# Baut eine App für das iPhone und lädt sie zu TestFlight hoch.
+# Starten: GitHub → Actions → "TestFlight" → "Run workflow" → App wählen.
+name: TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Welche App? (Ordnername unter Apps/, z. B. GainPlate)"
+        required: true
+        default: GainPlate
+        type: string
+
+jobs:
+  upload:
+    name: ${{ inputs.app }} zu TestFlight
+    runs-on: macos-26
+    env:
+      APP: ${{ inputs.app }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      PROXY_URL: ${{ secrets.PROXY_URL }}
+      APP_SHARED_SECRET: ${{ secrets.APP_SHARED_SECRET }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Einstellungen prüfen
+        run: |
+          missing=""
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            [ -z "${!name}" ] && missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Es fehlen GitHub-Geheimnisse:$missing. Siehe docs/EINRICHTUNG.md, Schritt 3."
+            exit 1
+          fi
+          [ -d "Apps/$APP" ] || { echo "::error::Die App '$APP' gibt es nicht unter Apps/."; exit 1; }
+
+      - name: Proxy-Adresse ermitteln
+        run: |
+          url="$PROXY_URL"
+          if [ -z "$url" ] && [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            sub=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty')
+            [ -n "$sub" ] && url="https://foto-ki-proxy.$sub.workers.dev"
+          fi
+          if [ -z "$url" ]; then
+            echo "::warning::Keine Proxy-Adresse: Die App läuft im Demo-Modus mit Beispiel-Ergebnissen."
+          else
+            echo "Proxy: $url"
+          fi
+          # In xcconfig-Dateien beginnt // einen Kommentar, deshalb wird es maskiert.
+          escaped=$(printf '%s' "$url" | sed 's#//#/$()/#')
+          {
+            echo "PROXY_BASE_URL = $escaped"
+            echo "APP_SHARED_SECRET = $APP_SHARED_SECRET"
+            echo "APPLE_TEAM_ID = $APPLE_TEAM_ID"
+          } > "Apps/$APP/Config/Secrets.xcconfig"
+
+      - name: App-Store-Connect-Schlüssel ablegen
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+
+      - name: XcodeGen installieren und Projekt erzeugen
+        run: |
+          brew install xcodegen
+          cd "Apps/$APP" && xcodegen generate
+
+      - name: Archiv bauen (signiert über Apple, automatisch)
+        working-directory: Apps/${{ inputs.app }}
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project "$APP.xcodeproj" -scheme "$APP" -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/$APP.xcarchive" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 60
+
+      - name: Zu TestFlight hochladen
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/$APP.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 60
+          echo "Hochgeladen. Nach 5 bis 15 Minuten Verarbeitung erscheint der Build in TestFlight."
