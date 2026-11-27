@@ -1,0 +1,160 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Alle bewerteten Teile, getrennt nach "im Verkauf" und "verkauft".
+struct ItemsView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
+    @State private var showSold = false
+    let onScan: () -> Void
+
+    private var shown: [ClosetItem] { items.filter { ($0.stage == .done) == showSold } }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if items.isEmpty {
+                    EmptyStateView(systemImage: "hanger", title: T("items.empty.title"), message: T("items.empty.body"),
+                                   actionTitle: T("scan.button"), action: onScan)
+                        .frame(maxHeight: .infinity)
+                } else {
+                    VStack(spacing: 0) {
+                        Picker("", selection: $showSold) {
+                            Text(T("items.open")).tag(false)
+                            Text(T("items.sold")).tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 8)
+                        if shown.isEmpty {
+                            EmptyStateView(systemImage: showSold ? "banknote" : "checkmark.seal",
+                                           title: showSold ? T("items.sold.empty") : T("items.open.empty"),
+                                           message: showSold ? T("items.sold.empty.body") : T("items.open.empty.body"))
+                                .frame(maxHeight: .infinity)
+                        } else {
+                            List {
+                                ForEach(shown) { item in
+                                    NavigationLink { SellPlanView(item: item) } label: { ItemRow(item: item) }
+                                        .listRowSeparator(.hidden)
+                                        .listRowBackground(Color.clear)
+                                        .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 12))
+                                }
+                                .onDelete { offsets in
+                                    offsets.map { shown[$0] }.forEach { context.delete($0) }
+                                    try? context.save()
+                                }
+                            }
+                            .listStyle(.plain)
+                            .scrollContentBackground(.hidden)
+                        }
+                    }
+                }
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.items"))
+        }
+    }
+}
+
+/// Einnahmen: verdient, Sparziel, Kennzahlen, Abzeichen.
+struct EarningsView: View {
+    @Environment(\.theme) private var theme
+    @Environment(BadgeStore.self) private var badges
+    @Query(sort: \ClosetItem.createdAt) private var items: [ClosetItem]
+    @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
+    let onScan: () -> Void
+
+    private var summary: Selling.Summary { Selling.summary(of: items) }
+    private var goal: Double { goalStored > 0 ? goalStored : 100 }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Card(padding: 20) {
+                        HStack(spacing: 20) {
+                            ZStack {
+                                ProgressRing(progress: summary.earned / goal, lineWidth: 12)
+                                Text((min(summary.earned / goal, 1)).formatted(.percent.precision(.fractionLength(0))))
+                                    .font(theme.font(.headline, weight: .bold)).monospacedDigit()
+                            }
+                            .frame(width: 92, height: 92)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(T("earn.earned")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                    CountUp(summary.earned, font: .system(size: 40, weight: .heavy, design: theme.fontDesign))
+                                    Text("€").font(theme.font(.title3, weight: .bold))
+                                }
+                                .foregroundStyle(theme.accent)
+                                Text(summary.earned >= goal
+                                     ? T("earn.goal.done", Money.format(goal))
+                                     : T("earn.goal.left", Money.format(goal - summary.earned), Money.format(goal)))
+                                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    HStack(spacing: 10) {
+                        StatTile(value: "\(summary.soldCount)", label: T("earn.sold"), systemImage: "checkmark.circle.fill")
+                        StatTile(value: Money.format(summary.averageSale), label: T("earn.average"), systemImage: "divide.circle.fill")
+                        StatTile(value: Money.format(summary.openValue), label: T("earn.open"), systemImage: "hanger")
+                    }
+                    if summary.openCount == 0 {
+                        Card {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(T("earn.more.title")).font(theme.font(.headline, weight: .bold))
+                                Text(T("earn.more.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                Button(action: onScan) { Label(T("scan.button"), systemImage: "tag.fill") }
+                                    .buttonStyle(.secondary)
+                            }
+                        }
+                    }
+                    SectionHeader(T("earn.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
+                    Card { BadgeGrid(store: badges) }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.earnings"))
+        }
+    }
+}
+
+/// Profil mit den gemeinsamen Einstellungen.
+struct ProfileScreen: View {
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+    @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
+
+    var body: some View {
+        NavigationStack {
+            CoreSettingsView(onDeleteAllData: deleteAll) {
+                Section {
+                    Stepper(value: Binding(get: { goalStored > 0 ? goalStored : 100 }, set: { goalStored = $0 }), in: 25...5000, step: 25) {
+                        HStack {
+                            Text(T("profile.goal"))
+                            Spacer()
+                            Text(Money.format(goalStored > 0 ? goalStored : 100)).foregroundStyle(.secondary).monospacedDigit()
+                        }
+                    }
+                    Button(T("profile.redo")) { OnboardingStore.reset() }
+                } header: {
+                    Text(T("profile.selling"))
+                } footer: {
+                    Text(T("profile.independent"))
+                }
+            }
+            .navigationTitle(T("tab.profile"))
+        }
+    }
+
+    private func deleteAll() {
+        try? context.delete(model: ClosetItem.self)
+        try? context.save()
+        badges.reset()
+        goalStored = 0
+    }
+}

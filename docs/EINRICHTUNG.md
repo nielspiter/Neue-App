@@ -25,13 +25,14 @@ Laufende Kosten: Apple 99 € im Jahr, KI etwa 0,1 bis 1 Cent pro Foto, Cloudfla
 1. https://developer.apple.com/account/resources/identifiers/list → **+**.
 2. **App IDs** → **App** → Weiter.
 3. Beschreibung: `GainPlate`, Bundle ID **Explicit**: `com.nielspiter.gainplate` → Weiter → Registrieren.
-4. Dasselbe für `Restlos` mit `com.nielspiter.restlos`.
+4. Dasselbe für `Restlos` mit `com.nielspiter.restlos` und für `Wiederwert` mit `com.nielspiter.wiederwert`.
+5. Für jede weitere App genauso. Name und Kennung stehen jeweils in `Apps/<Name>/APP.md`.
 
 ### 1d. Apps in App Store Connect anlegen
 1. https://appstoreconnect.apple.com/apps → **+** → **Neue App**.
 2. Plattform iOS, Name `GainPlate` (der Name muss im App Store frei sein; sonst z. B. „GainPlate: Zunehmen“),
    Sprache Deutsch, Bundle-ID `com.nielspiter.gainplate` auswählen, SKU `gainplate`.
-3. Dasselbe für Restlos (`com.nielspiter.restlos`, SKU `restlos`).
+3. Dasselbe für Restlos (`com.nielspiter.restlos`, SKU `restlos`) und Wiederwert (`com.nielspiter.wiederwert`, SKU `wiederwert`).
 
 ### 1e. Verträge (für Abos nötig)
 1. App Store Connect → **Business** (früher „Verträge, Steuern und Bankdaten“).
@@ -50,6 +51,8 @@ In der App → **Monetarisierung → Abonnements** → Abo-Gruppe anlegen, z. B.
 
 Für Restlos genauso mit `restlos.premium.yearly`, `restlos.premium.monthly`, `restlos.premium.weekly`
 (Vorschlag: 29,99 € / 6,99 € / 2,99 €).
+Für Wiederwert genauso mit `wiederwert.premium.yearly`, `wiederwert.premium.monthly`, `wiederwert.premium.weekly`
+(Vorschlag: 29,99 € / 6,99 € / 2,99 €). Für jede weitere App stehen die Kennungen in `Apps/<Name>/APP.md`.
 
 Beim **Jahresabo**: **Einführungsangebot** → „Kostenlos“ → **3 Tage** (passt zur Zeitleiste in der App).
 Für jedes Abo einen Anzeigenamen und eine kurze Beschreibung eintragen (DE und EN).
@@ -112,7 +115,7 @@ Bezahlseite einen Knopf „Testzugang freischalten (nur TestFlight)“.
 
 ## Schritt 5: Datenschutzseiten veröffentlichen (für den App Store nötig)
 
-1. In `docs/gainplate/privacy.html` und `docs/restlos/privacy.html` die gelb markierten Stellen ersetzen
+1. In `docs/gainplate/privacy.html`, `docs/restlos/privacy.html` und `docs/wiederwert/privacy.html` die gelb markierten Stellen ersetzen
    (Name, Anschrift, E-Mail). Das kann ich für dich machen, wenn du mir die Angaben schickst.
 2. https://github.com/nielspiter/Neue-App/settings/pages → Source **Deploy from a branch** →
    Branch `claude/project-thread-h8a36n` (später `main`), Ordner **/docs** → Save.

@@ -1,0 +1,156 @@
+import SwiftUI
+import PhotoCore
+
+/// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
+enum AppRecipe {
+    static let appID = "resale"
+
+    static let theme = Theme(
+        accent: Color(hex: 0x5B3DF5),
+        accentSecondary: Color(hex: 0xE0457B),
+        onAccent: .white,
+        fontDesign: .default,
+        cornerRadius: 14,
+        scanSymbol: "tag.fill",
+        surface: .elevated,
+        buttonShape: .block,
+        buttonFill: .solid,
+        backdrop: .plain,
+        headingWeight: .heavy,
+        layout: LayoutVariants(
+            shell: .classic,
+            onboardingProgress: .counter,
+            onboardingOptions: .rows,
+            onboardingCentered: true,
+            entry: .straightToScan,
+            paywall: .spotlight,
+            discovery: .rings,
+            captureFrame: .portrait,
+            roadmap: .stepper
+        )
+    )
+
+    static let config = AppConfig(
+        id: appID,
+        displayName: "Wiederwert",
+        theme: theme,
+        freeScans: 3,
+        subscriptions: SubscriptionConfig(
+            yearlyID: "wiederwert.premium.yearly",
+            monthlyID: "wiederwert.premium.monthly",
+            weeklyID: "wiederwert.premium.weekly",
+            trialDays: 3
+        ),
+        legal: LegalLinks(
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/wiederwert/privacy.html")!,
+            terms: LegalLinks.appleStandardTerms,
+            support: URL(string: "https://nielspiter.github.io/Neue-App/wiederwert/support.html")
+        ),
+        minimumAge: nil,
+        showsEatingDisorderHelp: false,
+        showsMedicalDisclaimer: false
+    )
+
+    static let paywall = PaywallContent(
+        headline: T("paywall.headline"),
+        subheadline: T("paywall.sub"),
+        benefits: [
+            PaywallBenefit(systemImage: "tag.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "chart.bar.fill", text: T("paywall.b.markets"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "text.badge.checkmark", text: T("paywall.b.listing"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "shippingbox.fill", text: T("paywall.b.plan"), freeValue: "✓")
+        ],
+        symbol: "tag.fill"
+    )
+
+    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: T("scan.title"),
+            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
+            descriptionPrompt: T("scan.describe"),
+            extraShots: [
+                ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint")),
+                ExtraShot(title: T("scan.extra.flaw"), hint: T("scan.extra.flaw.hint"))
+            ],
+            context: {
+                var context: [String: String] = [:]
+                let markets = answers.list("markets").filter { $0 != "none" }
+                if !markets.isEmpty { context["preferred_markets"] = markets.joined(separator: ", ") }
+                switch answers["goal"] {
+                case "quick": context["goal"] = "sell quickly"
+                case "patient": context["goal"] = "get the highest price"
+                default: context["goal"] = "a fair price"
+                }
+                return context
+            }
+        )
+    }
+
+    /// Verkaufsstrategie, die zur Antwort im Fragebogen passt.
+    static func defaultStrategy(answers: OnboardingAnswers) -> PriceStrategy {
+        PriceStrategy(rawValue: answers["goal"] ?? "") ?? .fair
+    }
+
+    static let badges: [Badge] = [
+        Badge(id: "first_scan", title: T("badge.first_scan"), detail: T("badge.first_scan.d"), systemImage: "tag.fill"),
+        Badge(id: "closet_10", title: T("badge.closet_10"), detail: T("badge.closet_10.d"), systemImage: "hanger"),
+        Badge(id: "first_listed", title: T("badge.first_listed"), detail: T("badge.first_listed.d"), systemImage: "megaphone.fill"),
+        Badge(id: "first_sale", title: T("badge.first_sale"), detail: T("badge.first_sale.d"), systemImage: "banknote.fill"),
+        Badge(id: "sales_5", title: T("badge.sales_5"), detail: T("badge.sales_5.d"), systemImage: "star.fill"),
+        Badge(id: "earned_50", title: T("badge.earned_50"), detail: T("badge.earned_50.d"), systemImage: "eurosign.circle.fill"),
+        Badge(id: "earned_250", title: T("badge.earned_250"), detail: T("badge.earned_250.d"), systemImage: "trophy.fill"),
+        Badge(id: "goal", title: T("badge.goal"), detail: T("badge.goal.d"), systemImage: "target")
+    ]
+
+    /// Kurze Begrüßung: höchstens drei Seiten, dann direkt das erste Foto.
+    static var questions: [OnboardingQuestion] {
+        [
+            OnboardingQuestion(
+                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
+                kind: .info(systemImage: "tag.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+            ),
+            OnboardingQuestion(
+                id: "markets", title: T("q.markets.title"), subtitle: T("q.markets.sub"),
+                kind: .multiChoice([
+                    OnboardingOption("vinted", title: "Vinted", systemImage: "tshirt.fill"),
+                    OnboardingOption("kleinanzeigen", title: "Kleinanzeigen", systemImage: "mappin.and.ellipse"),
+                    OnboardingOption("ebay", title: "eBay", systemImage: "hammer.fill"),
+                    OnboardingOption("none", title: T("q.markets.none"), systemImage: "sparkles")
+                ])
+            ),
+            OnboardingQuestion(
+                id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),
+                kind: .choice([
+                    OnboardingOption("quick", title: T("q.goal.quick"), subtitle: T("q.goal.quick.sub"), systemImage: "hare.fill"),
+                    OnboardingOption("fair", title: T("q.goal.fair"), subtitle: T("q.goal.fair.sub"), systemImage: "scalemass.fill"),
+                    OnboardingOption("patient", title: T("q.goal.patient"), subtitle: T("q.goal.patient.sub"), systemImage: "hourglass")
+                ])
+            )
+        ]
+    }
+}
+
+/// Sparziel und Abzeichen.
+@MainActor
+enum Achievements {
+    static let goalKey = "wiederwert.goal"
+
+    /// Sparziel in Euro (einstellbar im Profil).
+    static var goal: Double {
+        let stored = UserDefaults.standard.double(forKey: goalKey)
+        return stored > 0 ? stored : 100
+    }
+
+    static func evaluate(items: [ClosetItem], badges: BadgeStore) {
+        let summary = Selling.summary(of: items)
+        badges.evaluate("first_scan", when: !items.isEmpty)
+        badges.evaluate("closet_10", when: items.count >= 10)
+        badges.evaluate("first_listed", when: items.contains { $0.stage >= .listed })
+        badges.evaluate("first_sale", when: summary.soldCount >= 1)
+        badges.evaluate("sales_5", when: summary.soldCount >= 5)
+        badges.evaluate("earned_50", when: summary.earned >= 50)
+        badges.evaluate("earned_250", when: summary.earned >= 250)
+        badges.evaluate("goal", when: summary.earned >= goal)
+    }
+}

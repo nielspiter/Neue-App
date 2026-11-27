@@ -1,0 +1,212 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Ergebnis nach dem Foto: Was ist es, was ist es wert, wo verkauft es sich am besten.
+struct ItemResultView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+
+    let image: UIImage
+    let analysis: ResaleAnalysis
+    let isDemo: Bool
+    let onRetake: () -> Void
+    /// Schließen; `true`, wenn das Teil gespeichert wurde.
+    let onDone: (Bool) -> Void
+
+    @State private var strategy = AppRecipe.defaultStrategy(answers: OnboardingStore.load())
+    @State private var savedItem: ClosetItem?
+    @State private var showPlan = false
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if analysis.isUsable {
+                    content
+                } else {
+                    notRecognised
+                }
+            }
+            .screenBackground()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { onDone(savedItem != nil) }
+                }
+            }
+            .navigationDestination(isPresented: $showPlan) {
+                if let savedItem { SellPlanView(item: savedItem) }
+            }
+        }
+    }
+
+    private var notRecognised: some View {
+        VStack(spacing: 16) {
+            Spacer()
+            Image(uiImage: image).resizable().scaledToFill()
+                .frame(width: 150, height: 190)
+                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
+            Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
+                .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            Spacer()
+            Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
+        }
+        .padding(28)
+    }
+
+    private var content: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                header
+                priceCard
+                ConditionCard(condition: analysis.condition)
+                SectionHeader(T("result.markets"))
+                MarketComparison(
+                    quotes: Selling.orderedMarkets(analysis),
+                    currency: analysis.price.normalized.currency,
+                    searchQuery: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery,
+                    recommended: analysis.bestMarket
+                )
+                if !analysis.tips.isEmpty { TipsCard(tips: analysis.tips) }
+                if !analysis.note.isEmpty {
+                    Label(analysis.note, systemImage: "info.circle")
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                if isDemo { DemoPill() }
+                Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .safeAreaInset(edge: .bottom) {
+            Button {
+                startSelling()
+            } label: {
+                Label(T("result.start"), systemImage: "arrow.right")
+            }
+            .buttonStyle(.primary)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
+            .background(.bar)
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(uiImage: image)
+                .resizable().scaledToFill()
+                .frame(width: 104, height: 138)
+                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            VStack(alignment: .leading, spacing: 8) {
+                if !analysis.item.brand.isEmpty {
+                    HStack(spacing: 6) {
+                        Text(analysis.item.brand.uppercased())
+                            .font(theme.font(.caption, weight: .bold))
+                            .tracking(1.2)
+                            .foregroundStyle(theme.accent)
+                        if analysis.brandConfidence == "low" {
+                            Image(systemName: "questionmark.circle").font(.caption).foregroundStyle(.secondary)
+                                .accessibilityLabel(T("result.brandUnsure"))
+                        }
+                    }
+                }
+                Text(analysis.item.title)
+                    .font(theme.heading(.title2))
+                    .fixedSize(horizontal: false, vertical: true)
+                FlowLayout(spacing: 6) {
+                    ForEach(facts, id: \.self) { Chip($0) }
+                }
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    private var facts: [String] {
+        [analysis.item.size.isEmpty ? "" : T("result.size", analysis.item.size), analysis.item.color, analysis.item.material]
+            .filter { !$0.isEmpty }
+    }
+
+    private var priceCard: some View {
+        Card(padding: 20) {
+            VStack(alignment: .leading, spacing: 16) {
+                PriceHero(estimate: analysis.price, caption: T("result.price"))
+                PriceRangeBar(estimate: analysis.price, selected: analysis.price.price(for: strategy))
+                PriceStrategyPicker(estimate: analysis.price, selection: $strategy)
+                Text(strategy.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Speichert das Teil und öffnet den Verkaufs-Fahrplan.
+    private func startSelling() {
+        Haptics.tap()
+        if savedItem == nil {
+            let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy)
+            context.insert(item)
+            try? context.save()
+            savedItem = item
+            let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+            Achievements.evaluate(items: all, badges: badges)
+        }
+        savedItem?.strategy = strategy
+        showPlan = true
+    }
+}
+
+/// Zustand mit fünf Punkten und den sichtbaren Mängeln.
+struct ConditionCard: View {
+    @Environment(\.theme) private var theme
+    let condition: Condition
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text(T("result.condition")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                    Spacer()
+                    HStack(spacing: 4) {
+                        ForEach(1...5, id: \.self) { index in
+                            Circle()
+                                .fill(index <= condition.stars ? theme.accent : Color.secondary.opacity(0.2))
+                                .frame(width: 9, height: 9)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+                Text(condition.title).font(theme.heading(.title3))
+                if !condition.summary.isEmpty {
+                    Text(condition.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(condition.flaws, id: \.self) { flaw in
+                    Label(flaw, systemImage: "exclamationmark.triangle.fill")
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(.orange)
+                }
+            }
+        }
+    }
+}
+
+struct TipsCard: View {
+    @Environment(\.theme) private var theme
+    let tips: [String]
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("result.tips"), systemImage: "lightbulb.fill")
+                    .font(theme.font(.subheadline, weight: .bold))
+                    .foregroundStyle(theme.accent)
+                ForEach(tips, id: \.self) { tip in
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "plus.circle.fill").foregroundStyle(theme.accent).font(.subheadline)
+                        Text(tip).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+}
