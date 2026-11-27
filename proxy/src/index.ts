@@ -1,0 +1,115 @@
+/**
+ * Foto-KI-Proxy. Nimmt ein Foto von einer unserer Apps an, schickt es an den
+ * eingestellten KI-Anbieter und gibt das Ergebnis zurück. Es wird nichts gespeichert:
+ * keine Fotos, keine Ergebnisse, keine Nutzerdaten.
+ */
+import { recipes } from "./recipes/index.ts";
+import { OpenAIProvider } from "./providers/openai.ts";
+import { AnthropicProvider } from "./providers/anthropic.ts";
+import { ProviderError, type VisionProvider } from "./providers/types.ts";
+
+export interface Env {
+  PROVIDER: string;
+  OPENAI_MODEL: string;
+  ANTHROPIC_MODEL: string;
+  OPENAI_API_KEY?: string;
+  ANTHROPIC_API_KEY?: string;
+  APP_SHARED_SECRET?: string;
+  PER_DEVICE?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
+}
+
+interface AnalyzeBody {
+  app: string;
+  locale?: string;
+  context?: Record<string, unknown>;
+  image: string;
+}
+
+const MAX_IMAGE_BASE64 = 3_000_000; // ca. 2,2 MB JPEG
+const MAX_CONTEXT_VALUE = 300;
+
+export function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
+export function makeProvider(env: Env): VisionProvider {
+  if (env.PROVIDER === "anthropic") {
+    if (!env.ANTHROPIC_API_KEY) throw new ProviderError("missing_anthropic_key", false);
+    return new AnthropicProvider(env.ANTHROPIC_API_KEY, env.ANTHROPIC_MODEL);
+  }
+  if (!env.OPENAI_API_KEY) throw new ProviderError("missing_openai_key", false);
+  return new OpenAIProvider(env.OPENAI_API_KEY, env.OPENAI_MODEL);
+}
+
+/** Nur einfache Text-Werte, gekürzt, damit niemand den Proxy als freien Chat missbraucht. */
+export function cleanContext(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!/^[a-z_]{1,40}$/.test(key)) continue;
+    if (typeof value !== "string" && typeof value !== "number") continue;
+    out[key] = String(value).replace(/[\u0000-\u001f]/g, " ").slice(0, MAX_CONTEXT_VALUE);
+  }
+  return out;
+}
+
+export async function handleAnalyze(request: Request, env: Env, provider?: VisionProvider): Promise<Response> {
+  if (env.APP_SHARED_SECRET && request.headers.get("x-app-secret") !== env.APP_SHARED_SECRET) {
+    return json(401, { error: "unauthorized" });
+  }
+  const deviceId = request.headers.get("x-device-id") ?? "unknown";
+  if (env.PER_DEVICE) {
+    const { success } = await env.PER_DEVICE.limit({ key: deviceId });
+    if (!success) return json(429, { error: "rate_limited" });
+  }
+
+  let body: AnalyzeBody;
+  try {
+    body = (await request.json()) as AnalyzeBody;
+  } catch {
+    return json(400, { error: "invalid_json" });
+  }
+  const recipe = recipes[body.app];
+  if (!recipe) return json(400, { error: "unknown_app" });
+  if (typeof body.image !== "string" || body.image.length < 100) return json(400, { error: "missing_image" });
+  if (body.image.length > MAX_IMAGE_BASE64) return json(413, { error: "image_too_large" });
+  if (!/^[A-Za-z0-9+/=]+$/.test(body.image.slice(0, 1000))) return json(400, { error: "invalid_image" });
+
+  const language = (body.locale ?? "en").slice(0, 10);
+  const context = cleanContext(body.context);
+
+  try {
+    const p = provider ?? makeProvider(env);
+    const text = await p.analyze({
+      system: recipe.system(language),
+      userText: recipe.userText(context, language),
+      imageBase64: body.image,
+      schemaName: recipe.schemaName,
+      schema: recipe.schema,
+    });
+    let result: unknown;
+    try {
+      result = JSON.parse(text);
+    } catch {
+      return json(502, { error: "bad_model_output", retryable: true });
+    }
+    return json(200, { result, provider: p.name });
+  } catch (err) {
+    if (err instanceof ProviderError) {
+      return json(err.retryable ? 503 : 502, { error: err.message, retryable: err.retryable });
+    }
+    return json(500, { error: "internal", retryable: true });
+  }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname === "/health") return json(200, { ok: true, provider: env.PROVIDER });
+    if (url.pathname === "/v1/analyze" && request.method === "POST") return handleAnalyze(request, env);
+    return json(404, { error: "not_found" });
+  },
+};

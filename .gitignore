@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+*.xcodeproj/
+DerivedData/
+build/
+.DS_Store
+Apps/*/Config/Secrets.xcconfig
+.swiftpm/
+.build/

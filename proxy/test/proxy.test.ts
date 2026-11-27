@@ -1,0 +1,63 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cleanContext, handleAnalyze, type Env } from "../src/index.ts";
+import type { VisionProvider, VisionRequest } from "../src/providers/types.ts";
+import { recipes } from "../src/recipes/index.ts";
+
+const env: Env = { PROVIDER: "openai", OPENAI_MODEL: "x", ANTHROPIC_MODEL: "y", APP_SHARED_SECRET: "s3cret" };
+const image = "A".repeat(200);
+
+class FakeProvider implements VisionProvider {
+  name = "fake";
+  last?: VisionRequest;
+  reply: string;
+  constructor(reply: string) { this.reply = reply; }
+  async analyze(req: VisionRequest) { this.last = req; return this.reply; }
+}
+
+function req(body: unknown, secret = "s3cret") {
+  return new Request("https://x/v1/analyze", { method: "POST", headers: { "x-app-secret": secret }, body: JSON.stringify(body) });
+}
+
+test("rejects wrong secret", async () => {
+  const res = await handleAnalyze(req({ app: "gainplate", image }, "nope"), env, new FakeProvider("{}"));
+  assert.equal(res.status, 401);
+});
+
+test("rejects unknown app", async () => {
+  const res = await handleAnalyze(req({ app: "other", image }), env, new FakeProvider("{}"));
+  assert.equal(res.status, 400);
+});
+
+test("passes recipe and context to provider and returns parsed JSON", async () => {
+  const fake = new FakeProvider('{"is_food":true}');
+  const res = await handleAnalyze(req({ app: "gainplate", locale: "de-DE", image, context: { description: "Nudeln", evil: { a: 1 } } }), env, fake);
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as { result: { is_food: boolean } };
+  assert.equal(body.result.is_food, true);
+  assert.match(fake.last!.system, /German/);
+  assert.match(fake.last!.userText, /Nudeln/);
+});
+
+test("bad model output gives 502", async () => {
+  const res = await handleAnalyze(req({ app: "fridge", image }), env, new FakeProvider("not json"));
+  assert.equal(res.status, 502);
+});
+
+test("context cleaning drops odd keys and cuts long values", () => {
+  const c = cleanContext({ ok: "x".repeat(500), "Bad Key": "y", n: 5, o: {} });
+  assert.equal(c.ok.length, 300);
+  assert.equal(c.n, "5");
+  assert.equal(Object.keys(c).length, 2);
+});
+
+test("all schemas are strict objects", () => {
+  const check = (s: any) => {
+    if (s.type === "object") {
+      assert.equal(s.additionalProperties, false);
+      assert.deepEqual([...s.required].sort(), Object.keys(s.properties).sort());
+      Object.values(s.properties).forEach(check);
+    } else if (s.type === "array") check(s.items);
+  };
+  for (const r of Object.values(recipes)) check(r.schema);
+});

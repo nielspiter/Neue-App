@@ -1,0 +1,26 @@
+export interface AnalysisRecipe {
+  /** Muss zur App-ID in der iOS-App passen (AppRecipe.id). */
+  id: string;
+  schemaName: string;
+  schema: Record<string, unknown>;
+  system(language: string): string;
+  /** Baut den Nutzertext aus dem (bereinigten) Kontext der App. */
+  userText(context: Record<string, string>, language: string): string;
+}
+
+/** Hilfsfunktion: Objekt-Schema im strengen Format (alle Felder Pflicht, keine Extras). */
+export function obj(properties: Record<string, unknown>): Record<string, unknown> {
+  return { type: "object", properties, required: Object.keys(properties), additionalProperties: false };
+}
+export const num = { type: "number" };
+export const int = { type: "integer" };
+export const str = { type: "string" };
+export const bool = { type: "boolean" };
+export const arr = (items: unknown) => ({ type: "array", items });
+export const oneOf = (...values: string[]) => ({ type: "string", enum: values });
+
+export function languageName(code: string): string {
+  const base = code.toLowerCase().slice(0, 2);
+  const names: Record<string, string> = { de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", tr: "Turkish", ja: "Japanese" };
+  return names[base] ?? "English";
+}

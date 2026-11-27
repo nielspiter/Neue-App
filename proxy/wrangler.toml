@@ -1,0 +1,20 @@
+# Cloudflare Worker: vermittelt Fotos an den KI-Dienst. Speichert nichts.
+name = "foto-ki-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Anbieter und Modell sind nur Einstellungen: "openai" oder "anthropic".
+PROVIDER = "openai"
+OPENAI_MODEL = "gpt-5.4-mini"
+ANTHROPIC_MODEL = "claude-haiku-5-5"
+
+# Schutz gegen Missbrauch: höchstens 30 Analysen pro Gerät und Minute.
+[[ratelimits]]
+name = "PER_DEVICE"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
+
+# Geheimnisse (nie hier eintragen, sondern per `wrangler secret put`):
+#   OPENAI_API_KEY, ANTHROPIC_API_KEY (optional), APP_SHARED_SECRET
