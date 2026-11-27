@@ -121,6 +121,8 @@ struct HomeView: View {
                                  ? T("home.last.index", latest.formIndex.oneDecimal)
                                  : T("home.last.bf", latest.bodyFat.text))
                                 .font(theme.font(.subheadline, weight: .bold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
                         Spacer()
                         if !due {

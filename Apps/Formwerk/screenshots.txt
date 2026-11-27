@@ -1,12 +1,14 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Das Ergebnis-Foto kommt zuletzt: es öffnet die Kamera, und die Kamera-Frage von iOS bliebe sonst auf allen folgenden Fotos.
 1-fragebogen -shotStage 0 -shotQuestion 1
 1b-koerperbild -shotStage 0 -shotQuestion 10
 2-plan -shotStage 1 -seedDemo YES
 3-start -shotStage 2 -seedDemo YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-vergleich -shotStage 2 -seedDemo YES -startTab compare
 6-fortschritt -shotStage 2 -seedDemo YES -startTab progress
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
 9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+light
+4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
