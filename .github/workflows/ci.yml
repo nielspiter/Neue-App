@@ -1,0 +1,76 @@
+# Prüft bei jedem Hochladen: Übersetzungen, Proxy, Kern-Tests und baut alle Apps.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Übersetzungen und Proxy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Übersetzungen prüfen
+        run: python3 scripts/check_strings.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Proxy prüfen
+        working-directory: proxy
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+  list-apps:
+    name: Apps finden
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.list.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "apps=$(ls Apps/*/project.yml 2>/dev/null | cut -d/ -f2 | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  core:
+    name: Kern-Tests
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode-Version
+        run: xcodebuild -version
+      - name: Tests auf dem Simulator
+        working-directory: Packages/PhotoCore
+        run: |
+          SIM=$(../../scripts/pick_simulator.sh)
+          set -o pipefail
+          xcodebuild test -scheme PhotoCore -destination "id=$SIM" -skipPackagePluginValidation | tail -n 80
+
+  apps:
+    name: App bauen
+    needs: list-apps
+    if: needs.list-apps.outputs.apps != '[]'
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.list-apps.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen installieren
+        run: brew install xcodegen
+      - name: Projekt erzeugen
+        working-directory: Apps/${{ matrix.app }}
+        run: xcodegen generate
+      - name: Für den Simulator bauen
+        working-directory: Apps/${{ matrix.app }}
+        run: |
+          set -o pipefail
+          xcodebuild build -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO | tail -n 120

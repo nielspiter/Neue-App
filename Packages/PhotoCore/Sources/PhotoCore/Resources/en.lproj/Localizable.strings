@@ -1,0 +1,107 @@
+/* General */
+"common.back" = "Back";
+"common.close" = "Close";
+"common.continue" = "Continue";
+"common.ok" = "OK";
+"common.retry" = "Try again";
+
+/* Onboarding */
+"onboarding.finish" = "Create my plan";
+"onboarding.progress" = "Progress";
+
+/* Age */
+"age.blocked.title" = "This app is for people aged %d and over";
+"age.blocked.body" = "This protects young people. If you made a typo, go back and choose your correct year of birth.";
+"age.blocked.back" = "Change year of birth";
+
+/* Badges */
+"badge.new" = "New badge";
+"badge.unlocked" = "unlocked";
+"badge.locked" = "locked";
+
+/* Camera */
+"capture.denied" = "The app needs camera access to take photos. You can allow it in Settings or pick a picture from your library.";
+"capture.openSettings" = "Open Settings";
+"capture.unavailable" = "No camera available. Pick a photo from your library at the bottom left.";
+"capture.freeLeft" = "%d free left";
+"capture.flash" = "Flash";
+"capture.library" = "Choose photo from library";
+"capture.shutter" = "Take photo";
+
+/* Analysis */
+"discovery.accessibility" = "Analysing your photo, one moment please.";
+"error.notConfigured" = "Analysis is not set up yet.";
+"error.offline" = "No internet connection. Check Wi-Fi or mobile data and try again.";
+"error.rateLimited" = "Lots of requests right now. Wait a minute and try again.";
+"error.server" = "The analysis didn't work. It's not your fault, please try again in a moment.";
+"error.unreadable" = "The result couldn't be read. Try again or take a new photo.";
+"failure.title" = "That didn't work";
+"failure.notCounted" = "This attempt doesn't count as an analysis.";
+"failure.retake" = "Take a new photo";
+
+/* Help */
+"help.title" = "Eating disorder support";
+"help.intro" = "If food, weight or your body image often feel like a struggle, you are not alone. These services help for free and in confidence.";
+"help.bzga.detail" = "Phone advice on eating disorders, also for relatives.";
+"help.anad.detail" = "Advice and help with eating disorders, online and in person.";
+"help.ts.detail" = "Available around the clock, anonymous and free.";
+"help.beat.detail" = "UK eating disorder helpline.";
+"help.anadus.detail" = "Free eating disorder support in the US.";
+"help.988.detail" = "US crisis line, 24/7.";
+"help.website" = "Website";
+"help.emergency" = "In an emergency, call your local emergency number right away.";
+"disclaimer.medical" = "All values are estimates, not medical advice. For health questions, talk to a doctor.";
+
+/* Paywall */
+"paywall.cta.trial" = "Try free for %d days";
+"paywall.cta.start" = "Start now";
+"paywall.fine.trial" = "%1$d days free, then %2$@ per %3$@. Cancel anytime in Settings, at least 24 hours before it ends.";
+"paywall.fine.plain" = "%1$@ per %2$@. Renews automatically, cancel anytime in Settings.";
+"paywall.restore" = "Restore";
+"paywall.terms" = "Terms";
+"paywall.privacy" = "Privacy";
+"paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
+"paywall.devUnlock" = "Unlock test access (TestFlight only)";
+"paywall.error.title" = "Purchase not completed";
+"plan.yearly" = "Yearly";
+"plan.monthly" = "Monthly";
+"plan.weekly" = "Weekly";
+"plan.popular" = "Most popular";
+"plan.perWeek" = "only %@ per week";
+"plan.trialNote" = "%d-day free trial";
+"period.year" = "year";
+"period.month" = "month";
+"period.week" = "week";
+"period.day" = "day";
+"trial.today.title" = "Today";
+"trial.today.detail" = "Everything unlocked, no limits.";
+"trial.reminder.title" = "Day %d";
+"trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
+"trial.start.title" = "Day %d";
+"trial.start.detail" = "Your subscription starts. Cancelling before then costs nothing.";
+"trial.notification" = "Your free trial ends tomorrow. If you'd like to continue, you don't need to do anything.";
+
+/* Roadmap */
+"roadmap.progress" = "%d %% done";
+
+/* Settings */
+"settings.subscription" = "Subscription";
+"settings.premiumActive" = "Premium is active";
+"settings.manage" = "Manage subscription";
+"settings.devActive" = "Test access active";
+"settings.devOff" = "End test access";
+"settings.freeLeft" = "Free analyses left";
+"settings.getPremium" = "Unlock Premium";
+"settings.privacy" = "Privacy";
+"settings.privacy.title" = "Your data stays on your iPhone";
+"settings.privacy.body" = "No account, no cloud. Photos are only sent briefly for analysis and are never stored.";
+"settings.delete" = "Delete all data";
+"settings.delete.confirmTitle" = "Really delete everything?";
+"settings.delete.confirm" = "Delete everything";
+"settings.delete.message" = "History, progress and settings will be deleted from this iPhone. Your subscription stays active.";
+"settings.health" = "Health";
+"settings.legal" = "Legal";
+"settings.support" = "Help & contact";
+"settings.language" = "Change language";
+"settings.version" = "Version %@";
+"settings.demoMode" = "Demo mode: sample results until analysis is set up";
