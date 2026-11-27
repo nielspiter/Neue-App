@@ -9,6 +9,7 @@ struct HandfestApp: App {
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoRepair", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        ScreenshotSupport.seedAnswersIfRequested()
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 

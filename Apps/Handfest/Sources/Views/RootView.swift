@@ -72,6 +72,12 @@ enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     static var opensCase: Bool { UserDefaults.standard.bool(forKey: "openCase") }
 
+    /// Beispiel-Antworten des Fragebogens, damit Plan- und Profil-Fotos echte Werte zeigen.
+    nonisolated static func seedAnswersIfRequested() {
+        guard UserDefaults.standard.bool(forKey: "seedDemo"), OnboardingStore.load().values.isEmpty else { return }
+        OnboardingStore.save(OnboardingAnswers(values: ["housing": "rent", "area": "city", "skill": "some", "tools": "basic"]))
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo"),
@@ -85,7 +91,7 @@ enum ScreenshotSupport {
         tap.path = .pro
         tap.doneSteps = ["secure"]
         tap.quotes = [Quote(company: "Sanitär Becker", amount: 145), Quote(company: "Hahn & Söhne", amount: 239)]
-        tap.createdAt = Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now
+        tap.createdAt = Calendar.current.date(byAdding: .day, value: -4, to: .now) ?? .now
         context.insert(tap)
 
         // Weitere Beispiele mit angepassten Texten und Kosten.
@@ -104,6 +110,7 @@ enum ScreenshotSupport {
             analysis.proCost = PriceEstimate(low: demo.proCost.low * factor, typical: sample.3, high: demo.proCost.high * factor, currency: demo.proCost.currency)
             analysis.diy.costLow = sample.4 * 0.7
             analysis.diy.costHigh = sample.4 * 1.3
+            analysis.safety.immediateActions = []
             if sample.1 == "electrical" {
                 analysis.safety = Safety(hazard: "electrical", proOnly: true, immediateActions: [], warning: "")
                 analysis.diy.steps = []
