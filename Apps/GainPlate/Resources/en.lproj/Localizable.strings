@@ -1,0 +1,221 @@
+/* General */
+"common.cancel" = "Cancel";
+"common.close" = "Close";
+"common.delete" = "Delete";
+"common.save" = "Save";
+
+/* Tabs */
+"tab.today" = "Today";
+"tab.diary" = "Diary";
+"tab.progress" = "Progress";
+"tab.profile" = "Profile";
+
+/* Nutrients */
+"macro.kcal" = "Calories";
+"macro.protein" = "Protein";
+"macro.proteinShort" = "protein";
+"macro.carbs" = "Carbs";
+"macro.fat" = "Fat";
+
+/* Onboarding */
+"q.welcome.title" = "Gain weight without counting";
+"q.welcome.sub" = "Snap your food, GainPlate estimates calories and protein and shows what you still need today.";
+"q.welcome.b1" = "One photo instead of weighing and searching";
+"q.welcome.b2" = "A plan that fits your body and training";
+"q.welcome.b3" = "Your data stays on your iPhone";
+"q.goal.title" = "What's your goal?";
+"q.goal.muscle" = "Build muscle";
+"q.goal.muscle.sub" = "Gain slowly, as much muscle as possible";
+"q.goal.gain" = "Gain weight";
+"q.goal.gain.sub" = "I'm too thin and want to put on weight";
+"q.goal.both" = "Both";
+"q.goal.both.sub" = "Gain weight and get stronger";
+"q.sex.title" = "Your sex";
+"q.sex.sub" = "This helps us calculate your energy needs more accurately.";
+"q.sex.male" = "Male";
+"q.sex.female" = "Female";
+"q.sex.other" = "Other or prefer not to say";
+"q.birth.title" = "When were you born?";
+"q.birth.sub" = "GainPlate is for adults aged 18 and over.";
+"q.height.title" = "How tall are you?";
+"q.weight.title" = "What do you weigh today?";
+"q.weight.sub" = "A rough number is fine. You can change it anytime.";
+"q.target.title" = "Your goal weight";
+"q.target.sub" = "We plan healthily: at most a normal body weight, in small steps.";
+"q.activity.title" = "How active is your day?";
+"q.activity.low" = "Not very active";
+"q.activity.low.sub" = "Lots of sitting, little movement";
+"q.activity.medium" = "Somewhat active";
+"q.activity.medium.sub" = "Walking or cycling now and then";
+"q.activity.high" = "Active";
+"q.activity.high.sub" = "On your feet a lot or physical work";
+"q.activity.veryHigh" = "Very active";
+"q.activity.veryHigh.sub" = "Hard physical work or competitive sport";
+"q.training.title" = "How often do you train per week?";
+"q.training.0" = "Not at all";
+"q.training.2" = "1 to 2 times";
+"q.training.4" = "3 to 4 times";
+"q.training.6" = "5 times or more";
+"q.appetite.title" = "Is it hard for you to eat enough?";
+"q.appetite.hard" = "Yes, I get full quickly";
+"q.appetite.sometimes" = "Sometimes";
+"q.appetite.easy" = "No, that's easy";
+"q.ed.title" = "Are you or have you been in treatment for an eating disorder?";
+"q.ed.sub" = "We ask so we can support you well. Your answer stays on your iPhone.";
+"q.ed.no" = "No";
+"q.ed.yes" = "Yes";
+"q.ed.skip" = "Prefer not to say";
+"q.ready.title" = "How GainPlate helps";
+"q.ready.sub" = "Your personal plan is coming up.";
+"q.ready.b1" = "Take a photo, check the values, save: done";
+"q.ready.b2" = "Always see what you still need today";
+"q.ready.b3" = "All values are estimates, not medical advice";
+
+/* Plan */
+"plan.building" = "Creating your plan …";
+"plan.building.1" = "Calculating your energy needs";
+"plan.building.2" = "Including your training";
+"plan.building.3" = "Planning a healthy path";
+"plan.title" = "Your plan is ready";
+"plan.subtitle" = "With this plan you'll reach %1$@ kg around %2$@.";
+"plan.daily" = "Your daily goal";
+"plan.path" = "About %@ kg per week: slow enough for muscle, not just fat";
+"plan.weeks" = "About %d weeks to your goal. We'll adjust as you log your weight.";
+"plan.cta" = "Let's go";
+"safety.title" = "We want you to be well";
+"safety.lowBMI" = "Your weight is currently well below the normal range. Please discuss your goal with a doctor. If eating feels stressful, you'll find confidential help here.";
+"safety.ed" = "If you are or have been in treatment, please agree your goals with your care team. Counting calories isn't helpful for everyone.";
+"safety.help" = "View support services";
+
+/* Paywall */
+"paywall.headline" = "Reach your goal weight";
+"paywall.headline.plan" = "Reach %1$@ kg by %2$@";
+"paywall.sub" = "With unlimited photos and your personal plan.";
+"paywall.b.scans" = "Unlimited food photos";
+"paywall.b.protein" = "Calories and protein at a glance";
+"paywall.b.progress" = "Progress, roadmap and badges";
+"paywall.b.tips" = "Tips to eat more with ease";
+
+/* Scan */
+"scan.title" = "Snap your food";
+"scan.tip.1" = "Get the whole plate in the picture";
+"scan.tip.2" = "Shoot from slightly above";
+"scan.tip.3" = "Cutlery next to it helps judge size";
+"scan.describe" = "What is it? (optional, e.g. with cheese)";
+"scan.step.1" = "Recognising foods …";
+"scan.step.2" = "Estimating the portion …";
+"scan.step.3" = "Calculating calories and protein …";
+"scan.step.4" = "Finding a tip for you …";
+
+/* Result */
+"result.name" = "Meal name";
+"result.conf.high" = "High confidence";
+"result.conf.medium" = "Medium confidence";
+"result.conf.low" = "Rough estimate";
+"result.portion" = "Adjust portion";
+"result.portion.hint" = "Ate more or less? Move the slider.";
+"result.tip" = "Tip for more";
+"result.items" = "Recognised";
+"result.save" = "Add to diary";
+"result.saved" = "Saved";
+"result.share" = "Share";
+"result.done" = "Done";
+"result.demo" = "Sample result (demo mode)";
+"result.notFood.title" = "No food found";
+"result.notFood.body" = "We couldn't find any food in this photo. Try a new photo of your plate.";
+
+/* Today */
+"today.streak" = "%d days";
+"today.free" = "%d free";
+"today.kcalLeft" = "kcal left";
+"today.meals" = "Eaten today";
+"today.mealsCount" = "%d meals";
+"today.empty.title" = "Nothing logged yet";
+"today.empty.body" = "Tap the camera and snap your next meal.";
+"next.label" = "Your next step";
+"next.breakfast" = "Log breakfast";
+"next.firstMeal" = "Log your first meal";
+"next.firstMeal.d" = "One photo is enough, GainPlate estimates the rest.";
+"next.done" = "Daily goal reached!";
+"next.done.d" = "Great job. Keep it up tomorrow, your streak is growing.";
+"next.protein" = "%d g protein to go";
+"next.protein.d" = "Some quark, skyr or a shake gets you there fast.";
+"next.remaining" = "%d kcal to your goal";
+"next.remaining.d" = "Snap your next meal or snack.";
+"next.scan" = "Snap your food";
+
+/* Diary */
+"diary.empty.title" = "Your diary is empty";
+"diary.empty.body" = "Every meal you snap will show up here.";
+"detail.values" = "Values";
+"detail.time" = "Time";
+
+/* Quick add */
+"quick.title" = "Quick add";
+"quick.presets" = "Common extras";
+"quick.preset.shake" = "Weight-gain shake (milk, banana, oats, peanut butter)";
+"quick.preset.milk" = "Glass of whole milk";
+"quick.preset.nuts" = "Handful of nuts";
+"quick.preset.pbtoast" = "Toast with peanut butter";
+"quick.custom" = "Custom entry";
+"quick.proteinG" = "Protein in g";
+"quick.add" = "Add";
+"quick.defaultName" = "Snack";
+
+/* Progress */
+"progress.current" = "Current weight";
+"progress.target" = "Goal";
+"progress.targetValue" = "Goal %@ kg";
+"progress.streak" = "Days in a row";
+"progress.bestStreak" = "Best streak";
+"progress.days" = "Days logged";
+"progress.roadmap" = "Your path to the goal";
+"progress.badges" = "Badges";
+"road.start" = "Start at %@ kg";
+"road.start.d" = "Plan created on %@";
+"road.stage" = "Stage %1$d: %2$@ kg";
+"road.goal" = "Goal: %@ kg";
+"road.reached" = "Done!";
+"road.current.d" = "%1$@ kg to go, planned by about %2$@. Log your weight regularly.";
+"road.eta" = "Planned by about %@";
+"weight.add" = "Log weight";
+"weight.date" = "Date";
+"weight.hint" = "Weigh yourself in the morning after getting up, once a week is enough.";
+
+/* Profile */
+"profile.goals" = "Your goals";
+"profile.targetWeight" = "Goal weight";
+"profile.pace" = "Pace";
+"profile.paceValue" = "%@ kg per week";
+"profile.redo" = "Create a new plan";
+"profile.reminders" = "Reminders";
+"profile.rem.meals" = "Lunch and dinner";
+"profile.rem.weight" = "Weekly weigh-in (Monday)";
+"profile.reminders.footer" = "Only short, helpful reminders. You can turn them off anytime.";
+"rem.lunch" = "Snapped your lunch yet? One photo is enough.";
+"rem.dinner" = "How was dinner? See what you still need today.";
+"rem.weight" = "New week: log your weight and see your progress.";
+
+/* Badges */
+"badge.first_scan" = "First photo";
+"badge.first_scan.d" = "Snapped your first meal";
+"badge.meals_10" = "10 meals";
+"badge.meals_10.d" = "Logged 10 meals";
+"badge.meals_50" = "50 meals";
+"badge.meals_50.d" = "Logged 50 meals";
+"badge.streak_3" = "3 days in a row";
+"badge.streak_3.d" = "Logged 3 days in a row";
+"badge.streak_7" = "One week";
+"badge.streak_7.d" = "Logged 7 days in a row";
+"badge.streak_30" = "One month";
+"badge.streak_30.d" = "Logged 30 days in a row";
+"badge.kcal_goal" = "Daily goal";
+"badge.kcal_goal.d" = "Hit your calorie goal in a day";
+"badge.protein_goal" = "Protein pro";
+"badge.protein_goal.d" = "Hit your protein goal in a day";
+"badge.weight_logged" = "On the scale";
+"badge.weight_logged.d" = "Logged your first weight";
+"badge.gained_1" = "Plus 1 kg";
+"badge.gained_1.d" = "Your first kilo gained";
+"badge.goal_reached" = "Goal reached";
+"badge.goal_reached.d" = "Reached your goal weight";

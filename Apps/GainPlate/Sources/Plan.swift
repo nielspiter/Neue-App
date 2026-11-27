@@ -1,0 +1,126 @@
+import Foundation
+import Observation
+import PhotoCore
+
+/// Persönlicher Plan aus dem Fragebogen. Wird nur auf dem iPhone gespeichert.
+struct GainPlan: Codable, Equatable {
+    enum Goal: String, Codable { case muscle, gain, both }
+    enum Sex: String, Codable { case male, female, other }
+
+    var goal: Goal
+    var sex: Sex
+    var age: Int
+    var heightCm: Double
+    var startWeight: Double
+    var targetWeight: Double
+    var activityFactor: Double
+    var kcalTarget: Double
+    var proteinTarget: Double
+    var carbsTarget: Double
+    var fatTarget: Double
+    var weeklyGainKg: Double
+    var startDate: Date
+    /// Niedriger BMI beim Start: Hinweis auf ärztliche Begleitung.
+    var lowBMI: Bool
+    /// Angabe "in Behandlung wegen Essstörung" oder "möchte ich nicht sagen".
+    var edCaution: Bool
+
+    var totalGain: Double { max(targetWeight - startWeight, 0) }
+    var weeksToGoal: Int { weeklyGainKg > 0 ? Int((totalGain / weeklyGainKg).rounded(.up)) : 0 }
+    var goalDate: Date { Calendar.current.date(byAdding: .weekOfYear, value: weeksToGoal, to: startDate) ?? startDate }
+    var startBMI: Double { GainPlan.bmi(weight: startWeight, heightCm: heightCm) }
+
+    static func bmi(weight: Double, heightCm: Double) -> Double {
+        let m = heightCm / 100
+        return m > 0 ? weight / (m * m) : 0
+    }
+
+    /// Grundumsatz nach Mifflin-St Jeor.
+    static func bmr(sex: Sex, weight: Double, heightCm: Double, age: Int) -> Double {
+        let base = 10 * weight + 6.25 * heightCm - 5 * Double(age)
+        switch sex {
+        case .male: return base + 5
+        case .female: return base - 161
+        case .other: return base - 78
+        }
+    }
+
+    static func make(from answers: OnboardingAnswers, now: Date = .now) -> GainPlan {
+        let goal = Goal(rawValue: answers["goal"] ?? "") ?? .both
+        let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
+        let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 25
+        let age = max(18, AgeGate.age(birthYear: year, now: now))
+        let height = answers.double("height") ?? 175
+        let weight = answers.double("weight") ?? 70
+        var target = answers.double("target") ?? weight + 5
+        if target <= weight { target = weight + 3 }
+        // Ziel nicht über BMI 27 hinaus planen: Zunehmen soll gesund bleiben.
+        let maxTarget = 27 * pow(height / 100, 2)
+        target = min(target, max(maxTarget, weight + 1))
+
+        let activity: Double
+        switch answers["activity"] {
+        case "low": activity = 1.35
+        case "high": activity = 1.7
+        case "veryHigh": activity = 1.85
+        default: activity = 1.5
+        }
+        let training = answers.int("trainingDays") ?? 3
+        let factor = activity + (training >= 4 ? 0.05 : 0)
+
+        let surplus: Double
+        let weekly: Double
+        switch goal {
+        case .muscle: surplus = 300; weekly = 0.25
+        case .gain: surplus = 450; weekly = 0.4
+        case .both: surplus = 375; weekly = 0.3
+        }
+        let maintenance = bmr(sex: sex, weight: weight, heightCm: height, age: age) * factor
+        let kcal = ((maintenance + surplus) / 10).rounded() * 10
+        let protein = (weight * 1.8).rounded()
+        let fat = (kcal * 0.28 / 9).rounded()
+        let carbs = max(((kcal - protein * 4 - fat * 9) / 4).rounded(), 0)
+        let bmi = GainPlan.bmi(weight: weight, heightCm: height)
+        let ed = answers["edHistory"] == "yes" || answers["edHistory"] == "skip"
+
+        return GainPlan(
+            goal: goal, sex: sex, age: age, heightCm: height, startWeight: weight, targetWeight: target,
+            activityFactor: factor, kcalTarget: kcal, proteinTarget: protein, carbsTarget: carbs, fatTarget: fat,
+            weeklyGainKg: weekly, startDate: now, lowBMI: bmi < 17.5, edCaution: ed
+        )
+    }
+}
+
+/// Lädt und speichert den Plan.
+@MainActor
+@Observable
+final class PlanStore {
+    private static let key = "gain.plan"
+    var plan: GainPlan? {
+        didSet { save() }
+    }
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: Self.key) {
+            plan = try? JSONDecoder().decode(GainPlan.self, from: data)
+        }
+    }
+
+    private func save() {
+        if let plan, let data = try? JSONEncoder().encode(plan) {
+            UserDefaults.standard.set(data, forKey: Self.key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.key)
+        }
+    }
+
+    /// Wochen-Etappen auf dem Weg zum Zielgewicht.
+    func milestones(currentWeight: Double) -> [(weight: Double, reached: Bool)] {
+        guard let plan, plan.totalGain > 0 else { return [] }
+        let count = plan.totalGain >= 6 ? 4 : plan.totalGain >= 3 ? 3 : 2
+        return (1...count).map { index in
+            let weight = plan.startWeight + plan.totalGain * Double(index) / Double(count)
+            return (weight: (weight * 10).rounded() / 10, reached: currentWeight >= weight - 0.05)
+        }
+    }
+}

@@ -1,0 +1,221 @@
+/* Allgemein */
+"common.cancel" = "Abbrechen";
+"common.close" = "Schließen";
+"common.delete" = "Löschen";
+"common.save" = "Speichern";
+
+/* Tabs */
+"tab.today" = "Heute";
+"tab.diary" = "Tagebuch";
+"tab.progress" = "Fortschritt";
+"tab.profile" = "Profil";
+
+/* Nährwerte */
+"macro.kcal" = "Kalorien";
+"macro.protein" = "Eiweiß";
+"macro.proteinShort" = "Eiweiß";
+"macro.carbs" = "Kohlenhydrate";
+"macro.fat" = "Fett";
+
+/* Fragebogen */
+"q.welcome.title" = "Endlich zunehmen, ohne zu rechnen";
+"q.welcome.sub" = "Fotografiere dein Essen, GainPlate schätzt Kalorien und Eiweiß und zeigt dir, was heute noch fehlt.";
+"q.welcome.b1" = "Ein Foto statt Abwiegen und Suchen";
+"q.welcome.b2" = "Ein Plan, der zu deinem Körper und Training passt";
+"q.welcome.b3" = "Deine Daten bleiben auf deinem iPhone";
+"q.goal.title" = "Was ist dein Ziel?";
+"q.goal.muscle" = "Muskeln aufbauen";
+"q.goal.muscle.sub" = "Langsam zunehmen, möglichst viel davon Muskeln";
+"q.goal.gain" = "Gewicht zunehmen";
+"q.goal.gain.sub" = "Ich bin zu dünn und möchte zulegen";
+"q.goal.both" = "Beides";
+"q.goal.both.sub" = "Zunehmen und dabei kräftiger werden";
+"q.sex.title" = "Dein Geschlecht";
+"q.sex.sub" = "Damit berechnen wir deinen Grundumsatz genauer.";
+"q.sex.male" = "Männlich";
+"q.sex.female" = "Weiblich";
+"q.sex.other" = "Divers oder keine Angabe";
+"q.birth.title" = "Wann bist du geboren?";
+"q.birth.sub" = "GainPlate ist für Erwachsene ab 18 Jahren.";
+"q.height.title" = "Wie groß bist du?";
+"q.weight.title" = "Was wiegst du heute?";
+"q.weight.sub" = "Ein ungefährer Wert reicht. Du kannst ihn jederzeit anpassen.";
+"q.target.title" = "Dein Wunschgewicht";
+"q.target.sub" = "Wir planen gesund: höchstens ein normales Körpergewicht und in kleinen Schritten.";
+"q.activity.title" = "Wie aktiv ist dein Alltag?";
+"q.activity.low" = "Wenig aktiv";
+"q.activity.low.sub" = "Viel Sitzen, wenig Bewegung";
+"q.activity.medium" = "Etwas aktiv";
+"q.activity.medium.sub" = "Ab und zu zu Fuß oder mit dem Rad";
+"q.activity.high" = "Aktiv";
+"q.activity.high.sub" = "Viel auf den Beinen oder körperliche Arbeit";
+"q.activity.veryHigh" = "Sehr aktiv";
+"q.activity.veryHigh.sub" = "Harte körperliche Arbeit oder Leistungssport";
+"q.training.title" = "Wie oft trainierst du pro Woche?";
+"q.training.0" = "Gar nicht";
+"q.training.2" = "1 bis 2 Mal";
+"q.training.4" = "3 bis 4 Mal";
+"q.training.6" = "5 Mal oder öfter";
+"q.appetite.title" = "Fällt es dir schwer, genug zu essen?";
+"q.appetite.hard" = "Ja, ich werde schnell satt";
+"q.appetite.sometimes" = "Manchmal";
+"q.appetite.easy" = "Nein, das klappt gut";
+"q.ed.title" = "Bist du wegen einer Essstörung in Behandlung oder warst du es?";
+"q.ed.sub" = "Wir fragen, um dich gut zu unterstützen. Die Antwort bleibt auf deinem iPhone.";
+"q.ed.no" = "Nein";
+"q.ed.yes" = "Ja";
+"q.ed.skip" = "Möchte ich nicht sagen";
+"q.ready.title" = "So hilft dir GainPlate";
+"q.ready.sub" = "Gleich bekommst du deinen persönlichen Plan.";
+"q.ready.b1" = "Foto machen, Werte prüfen, speichern: fertig";
+"q.ready.b2" = "Du siehst jederzeit, was dir heute noch fehlt";
+"q.ready.b3" = "Alle Werte sind Schätzungen und keine medizinische Beratung";
+
+/* Plan */
+"plan.building" = "Dein Plan wird erstellt …";
+"plan.building.1" = "Grundumsatz berechnen";
+"plan.building.2" = "Training einbeziehen";
+"plan.building.3" = "Gesunden Weg zum Ziel planen";
+"plan.title" = "Dein Plan ist fertig";
+"plan.subtitle" = "Mit diesem Plan erreichst du %1$@ kg etwa am %2$@.";
+"plan.daily" = "Dein Tagesziel";
+"plan.path" = "Etwa %@ kg pro Woche: langsam genug für Muskeln statt nur Fett";
+"plan.weeks" = "Rund %d Wochen bis zum Ziel. Wir passen den Weg an, wenn du dein Gewicht einträgst.";
+"plan.cta" = "Los geht's";
+"safety.title" = "Wir möchten, dass es dir gut geht";
+"safety.lowBMI" = "Dein Gewicht liegt gerade deutlich unter dem Normalbereich. Bitte besprich dein Ziel mit einer Ärztin oder einem Arzt. Wenn Essen für dich belastend ist, findest du hier vertrauliche Hilfe.";
+"safety.ed" = "Wenn du in Behandlung bist oder warst, sprich deine Ziele bitte mit deinem Behandlungsteam ab. Kalorien zu zählen ist nicht für jeden hilfreich.";
+"safety.help" = "Hilfe-Adressen ansehen";
+
+/* Bezahlseite */
+"paywall.headline" = "Erreiche dein Wunschgewicht";
+"paywall.headline.plan" = "Erreiche %1$@ kg bis %2$@";
+"paywall.sub" = "Mit unbegrenzten Fotos und deinem persönlichen Plan.";
+"paywall.b.scans" = "Unbegrenzt Essen fotografieren";
+"paywall.b.protein" = "Kalorien und Eiweiß auf einen Blick";
+"paywall.b.progress" = "Fortschritt, Fahrplan und Abzeichen";
+"paywall.b.tips" = "Tipps, wie du leichter mehr isst";
+
+/* Scannen */
+"scan.title" = "Essen fotografieren";
+"scan.tip.1" = "Den ganzen Teller ins Bild nehmen";
+"scan.tip.2" = "Von schräg oben fotografieren";
+"scan.tip.3" = "Besteck daneben hilft bei der Größe";
+"scan.describe" = "Was ist es? (optional, z. B. mit Käse)";
+"scan.step.1" = "Erkenne Lebensmittel …";
+"scan.step.2" = "Schätze die Portion …";
+"scan.step.3" = "Berechne Kalorien und Eiweiß …";
+"scan.step.4" = "Suche einen Tipp für dich …";
+
+/* Ergebnis */
+"result.name" = "Name der Mahlzeit";
+"result.conf.high" = "Hohe Sicherheit";
+"result.conf.medium" = "Mittlere Sicherheit";
+"result.conf.low" = "Grobe Schätzung";
+"result.portion" = "Portion anpassen";
+"result.portion.hint" = "Hast du mehr oder weniger gegessen? Verschiebe den Regler.";
+"result.tip" = "Tipp für mehr";
+"result.items" = "Erkannt";
+"result.save" = "Zum Tagebuch hinzufügen";
+"result.saved" = "Gespeichert";
+"result.share" = "Teilen";
+"result.done" = "Fertig";
+"result.demo" = "Beispiel-Ergebnis (Demo-Modus)";
+"result.notFood.title" = "Kein Essen erkannt";
+"result.notFood.body" = "Auf dem Foto haben wir kein Essen gefunden. Versuch es mit einem neuen Foto von deinem Teller.";
+
+/* Heute */
+"today.streak" = "%d Tage";
+"today.free" = "%d gratis";
+"today.kcalLeft" = "kcal übrig";
+"today.meals" = "Heute gegessen";
+"today.mealsCount" = "%d Mahlzeiten";
+"today.empty.title" = "Noch nichts erfasst";
+"today.empty.body" = "Tippe auf die Kamera und fotografiere deine nächste Mahlzeit.";
+"next.label" = "Dein nächster Schritt";
+"next.breakfast" = "Frühstück erfassen";
+"next.firstMeal" = "Erste Mahlzeit erfassen";
+"next.firstMeal.d" = "Ein Foto genügt, den Rest schätzt GainPlate für dich.";
+"next.done" = "Tagesziel erreicht!";
+"next.done.d" = "Stark. Morgen geht es weiter, deine Serie wächst.";
+"next.protein" = "Noch %d g Eiweiß";
+"next.protein.d" = "Ein Quark, Skyr oder ein Shake bringt dich schnell dorthin.";
+"next.remaining" = "Noch %d kcal bis zum Ziel";
+"next.remaining.d" = "Fotografiere deine nächste Mahlzeit oder deinen Snack.";
+"next.scan" = "Essen fotografieren";
+
+/* Tagebuch */
+"diary.empty.title" = "Dein Tagebuch ist leer";
+"diary.empty.body" = "Jede Mahlzeit, die du fotografierst, landet hier.";
+"detail.values" = "Werte";
+"detail.time" = "Zeitpunkt";
+
+/* Schnell eintragen */
+"quick.title" = "Schnell eintragen";
+"quick.presets" = "Häufige Extras";
+"quick.preset.shake" = "Zunehm-Shake (Milch, Banane, Haferflocken, Erdnussbutter)";
+"quick.preset.milk" = "Glas Vollmilch";
+"quick.preset.nuts" = "Handvoll Nüsse";
+"quick.preset.pbtoast" = "Toast mit Erdnussbutter";
+"quick.custom" = "Eigener Eintrag";
+"quick.proteinG" = "Eiweiß in g";
+"quick.add" = "Hinzufügen";
+"quick.defaultName" = "Snack";
+
+/* Fortschritt */
+"progress.current" = "Aktuelles Gewicht";
+"progress.target" = "Ziel";
+"progress.targetValue" = "Ziel %@ kg";
+"progress.streak" = "Tage in Folge";
+"progress.bestStreak" = "Beste Serie";
+"progress.days" = "Tage erfasst";
+"progress.roadmap" = "Dein Weg zum Ziel";
+"progress.badges" = "Abzeichen";
+"road.start" = "Start bei %@ kg";
+"road.start.d" = "Plan erstellt am %@";
+"road.stage" = "Etappe %1$d: %2$@ kg";
+"road.goal" = "Ziel: %@ kg";
+"road.reached" = "Geschafft!";
+"road.current.d" = "Noch %1$@ kg, geplant bis etwa %2$@. Trag regelmäßig dein Gewicht ein.";
+"road.eta" = "Geplant bis etwa %@";
+"weight.add" = "Gewicht eintragen";
+"weight.date" = "Datum";
+"weight.hint" = "Am besten morgens nach dem Aufstehen wiegen, einmal pro Woche reicht.";
+
+/* Profil */
+"profile.goals" = "Deine Ziele";
+"profile.targetWeight" = "Wunschgewicht";
+"profile.pace" = "Tempo";
+"profile.paceValue" = "%@ kg pro Woche";
+"profile.redo" = "Plan neu erstellen";
+"profile.reminders" = "Erinnerungen";
+"profile.rem.meals" = "Mittag- und Abendessen";
+"profile.rem.weight" = "Wöchentlich wiegen (Montag)";
+"profile.reminders.footer" = "Nur kurze, hilfreiche Erinnerungen. Du kannst sie jederzeit ausschalten.";
+"rem.lunch" = "Mittagessen schon fotografiert? Ein Foto genügt.";
+"rem.dinner" = "Wie war dein Abendessen? Schau, was dir heute noch fehlt.";
+"rem.weight" = "Neue Woche: Trag dein Gewicht ein und sieh deinen Fortschritt.";
+
+/* Abzeichen */
+"badge.first_scan" = "Erstes Foto";
+"badge.first_scan.d" = "Deine erste Mahlzeit fotografiert";
+"badge.meals_10" = "10 Mahlzeiten";
+"badge.meals_10.d" = "10 Mahlzeiten erfasst";
+"badge.meals_50" = "50 Mahlzeiten";
+"badge.meals_50.d" = "50 Mahlzeiten erfasst";
+"badge.streak_3" = "3 Tage in Folge";
+"badge.streak_3.d" = "3 Tage am Stück erfasst";
+"badge.streak_7" = "Eine Woche";
+"badge.streak_7.d" = "7 Tage am Stück erfasst";
+"badge.streak_30" = "Ein Monat";
+"badge.streak_30.d" = "30 Tage am Stück erfasst";
+"badge.kcal_goal" = "Tagesziel";
+"badge.kcal_goal.d" = "Kalorienziel an einem Tag erreicht";
+"badge.protein_goal" = "Eiweiß-Profi";
+"badge.protein_goal.d" = "Eiweißziel an einem Tag erreicht";
+"badge.weight_logged" = "Auf der Waage";
+"badge.weight_logged.d" = "Erstes Gewicht eingetragen";
+"badge.gained_1" = "Plus 1 kg";
+"badge.gained_1.d" = "Das erste Kilo geschafft";
+"badge.goal_reached" = "Ziel erreicht";
+"badge.goal_reached.d" = "Wunschgewicht erreicht";

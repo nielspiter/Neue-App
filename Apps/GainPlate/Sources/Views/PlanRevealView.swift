@@ -1,0 +1,137 @@
+import SwiftUI
+import Charts
+import PhotoCore
+
+/// "Dein Plan ist fertig": Ziel, Kalorien, Eiweiß und Weg dorthin, mit Animation.
+struct PlanRevealView: View {
+    @Environment(\.theme) private var theme
+    @Environment(PlanStore.self) private var planStore
+    let onContinue: () -> Void
+
+    @State private var appeared = false
+    @State private var building = true
+
+    var body: some View {
+        Group {
+            if building {
+                buildingView
+            } else if let plan = planStore.plan {
+                reveal(plan)
+            } else {
+                ProgressView()
+            }
+        }
+        .background(Color.screenBackground.ignoresSafeArea())
+        .task {
+            try? await Task.sleep(nanoseconds: 2_400_000_000)
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.85)) { building = false }
+            Haptics.success()
+        }
+    }
+
+    /// Kurze Phase "Plan wird erstellt", damit das Ergebnis wie erarbeitet wirkt.
+    private var buildingView: some View {
+        VStack(spacing: 22) {
+            ProgressRing(progress: appeared ? 1 : 0.05, lineWidth: 12)
+                .frame(width: 110, height: 110)
+                .animation(.easeInOut(duration: 2.2), value: appeared)
+            Text(T("plan.building")).font(theme.font(.title3, weight: .semibold))
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach([T("plan.building.1"), T("plan.building.2"), T("plan.building.3")], id: \.self) { line in
+                    Label(line, systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                        .font(theme.font(.subheadline))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { appeared = true }
+    }
+
+    private func reveal(_ plan: GainPlan) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Text(T("plan.title")).font(theme.font(.largeTitle, weight: .bold)).padding(.top, 24)
+                Text(T("plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.day().month(.wide).year())))
+                    .font(theme.font(.title3))
+                    .foregroundStyle(.secondary)
+
+                Card(padding: 20) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("plan.daily")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            CountUp(plan.kcalTarget, font: .system(size: 56, weight: .heavy, design: theme.fontDesign))
+                                .foregroundStyle(theme.gradient)
+                            Text("kcal").font(theme.font(.title3, weight: .semibold)).foregroundStyle(.secondary)
+                        }
+                        HStack(spacing: 10) {
+                            StatTile(value: "\(plan.proteinTarget.whole) g", label: T("macro.protein"), systemImage: "bolt.fill")
+                            StatTile(value: "\(plan.carbsTarget.whole) g", label: T("macro.carbs"), systemImage: "leaf.fill")
+                            StatTile(value: "\(plan.fatTarget.whole) g", label: T("macro.fat"), systemImage: "drop.fill")
+                        }
+                    }
+                }
+
+                Card {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(T("plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(2)))))
+                            .font(theme.font(.subheadline, weight: .semibold))
+                        Chart {
+                            LineMark(x: .value("t", plan.startDate), y: .value("kg", plan.startWeight))
+                            LineMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
+                            PointMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
+                                .symbolSize(120)
+                                .annotation(position: .top) {
+                                    Text("\(plan.targetWeight.oneDecimal) kg").font(.caption.weight(.bold))
+                                }
+                        }
+                        .foregroundStyle(theme.gradient)
+                        .chartYScale(domain: .automatic(includesZero: false))
+                        .frame(height: 140)
+                        Text(T("plan.weeks", plan.weeksToGoal)).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+
+                if plan.lowBMI || plan.edCaution {
+                    SafetyCard(lowBMI: plan.lowBMI)
+                }
+
+                MedicalDisclaimer()
+            }
+            .padding(.horizontal, 22)
+            .padding(.bottom, 24)
+            .opacity(appeared ? 1 : 0)
+        }
+        .safeAreaInset(edge: .bottom) {
+            Button(T("plan.cta"), action: onContinue)
+                .buttonStyle(.primary)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 10)
+                .background(.bar)
+        }
+    }
+}
+
+/// Behutsamer Hinweis bei niedrigem BMI oder Essstörung: ärztliche Begleitung und Hilfe-Adressen.
+struct SafetyCard: View {
+    @Environment(\.theme) private var theme
+    let lowBMI: Bool
+    @State private var showHelp = false
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("safety.title"), systemImage: "heart.fill")
+                    .font(theme.font(.headline, weight: .bold))
+                    .foregroundStyle(theme.accent)
+                Text(lowBMI ? T("safety.lowBMI") : T("safety.ed"))
+                    .font(theme.font(.subheadline))
+                Button(T("safety.help")) { showHelp = true }
+                    .buttonStyle(.secondary)
+            }
+        }
+        .sheet(isPresented: $showHelp) {
+            NavigationStack { HelpResourcesView() }
+        }
+    }
+}

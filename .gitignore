@@ -7,3 +7,4 @@ build/
 Apps/*/Config/Secrets.xcconfig
 .swiftpm/
 .build/
+Apps/*/Generated/

@@ -1,0 +1,167 @@
+import SwiftUI
+import PhotoCore
+
+/// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
+enum Recipe {
+    static let appID = "gainplate"
+
+    static let theme = Theme(
+        accent: Color(hex: 0xFF5A1F),
+        accentSecondary: Color(hex: 0xFFA41B),
+        onAccent: .white,
+        fontDesign: .rounded,
+        cornerRadius: 24,
+        scanSymbol: "camera.fill"
+    )
+
+    static let config = AppConfig(
+        id: appID,
+        displayName: "GainPlate",
+        theme: theme,
+        freeScans: 3,
+        subscriptions: SubscriptionConfig(
+            yearlyID: "gainplate.premium.yearly",
+            monthlyID: "gainplate.premium.monthly",
+            weeklyID: "gainplate.premium.weekly",
+            trialDays: 3
+        ),
+        legal: LegalLinks(
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/gainplate/privacy.html")!,
+            terms: LegalLinks.appleStandardTerms,
+            support: URL(string: "https://nielspiter.github.io/Neue-App/gainplate/support.html")
+        ),
+        minimumAge: 18,
+        showsEatingDisorderHelp: true,
+        showsMedicalDisclaimer: true
+    )
+
+    static func paywall(plan: GainPlan?) -> PaywallContent {
+        let headline: String
+        if let plan {
+            headline = T("paywall.headline.plan", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.day().month(.wide)))
+        } else {
+            headline = T("paywall.headline")
+        }
+        return PaywallContent(
+            headline: headline,
+            subheadline: T("paywall.sub"),
+            benefits: [
+                PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans")),
+                PaywallBenefit(systemImage: "bolt.heart.fill", text: T("paywall.b.protein")),
+                PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.progress")),
+                PaywallBenefit(systemImage: "lightbulb.fill", text: T("paywall.b.tips"))
+            ]
+        )
+    }
+
+    static func scanConfig(remainingKcal: Double, remainingProtein: Double) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: T("scan.title"),
+            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
+            descriptionPrompt: T("scan.describe"),
+            context: {
+                [
+                    "remaining_kcal": String(Int(max(remainingKcal, 0))),
+                    "remaining_protein": String(Int(max(remainingProtein, 0)))
+                ]
+            }
+        )
+    }
+
+    static let badges: [Badge] = [
+        Badge(id: "first_scan", title: T("badge.first_scan"), detail: T("badge.first_scan.d"), systemImage: "camera.fill"),
+        Badge(id: "meals_10", title: T("badge.meals_10"), detail: T("badge.meals_10.d"), systemImage: "fork.knife"),
+        Badge(id: "meals_50", title: T("badge.meals_50"), detail: T("badge.meals_50.d"), systemImage: "trophy.fill"),
+        Badge(id: "streak_3", title: T("badge.streak_3"), detail: T("badge.streak_3.d"), systemImage: "flame.fill"),
+        Badge(id: "streak_7", title: T("badge.streak_7"), detail: T("badge.streak_7.d"), systemImage: "flame.circle.fill"),
+        Badge(id: "streak_30", title: T("badge.streak_30"), detail: T("badge.streak_30.d"), systemImage: "crown.fill"),
+        Badge(id: "kcal_goal", title: T("badge.kcal_goal"), detail: T("badge.kcal_goal.d"), systemImage: "target"),
+        Badge(id: "protein_goal", title: T("badge.protein_goal"), detail: T("badge.protein_goal.d"), systemImage: "bolt.fill"),
+        Badge(id: "weight_logged", title: T("badge.weight_logged"), detail: T("badge.weight_logged.d"), systemImage: "scalemass.fill"),
+        Badge(id: "gained_1", title: T("badge.gained_1"), detail: T("badge.gained_1.d"), systemImage: "arrow.up.circle.fill"),
+        Badge(id: "goal_reached", title: T("badge.goal_reached"), detail: T("badge.goal_reached.d"), systemImage: "star.circle.fill")
+    ]
+
+    static var questions: [OnboardingQuestion] {
+        [
+            OnboardingQuestion(
+                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
+                kind: .info(systemImage: "fork.knife.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+            ),
+            OnboardingQuestion(
+                id: "goal", title: T("q.goal.title"),
+                kind: .choice([
+                    OnboardingOption("muscle", title: T("q.goal.muscle"), subtitle: T("q.goal.muscle.sub"), systemImage: "dumbbell.fill"),
+                    OnboardingOption("gain", title: T("q.goal.gain"), subtitle: T("q.goal.gain.sub"), systemImage: "arrow.up.right"),
+                    OnboardingOption("both", title: T("q.goal.both"), subtitle: T("q.goal.both.sub"), systemImage: "sparkles")
+                ])
+            ),
+            OnboardingQuestion(
+                id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
+                kind: .choice([
+                    OnboardingOption("male", title: T("q.sex.male")),
+                    OnboardingOption("female", title: T("q.sex.female")),
+                    OnboardingOption("other", title: T("q.sex.other"))
+                ])
+            ),
+            OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
+            OnboardingQuestion(
+                id: "height", title: T("q.height.title"),
+                kind: .number(unit: "cm", range: 140...220, step: 1, defaultValue: { answers in
+                    answers["sex"] == "female" ? 167 : answers["sex"] == "male" ? 180 : 173
+                })
+            ),
+            OnboardingQuestion(
+                id: "weight", title: T("q.weight.title"), subtitle: T("q.weight.sub"),
+                kind: .number(unit: "kg", range: 35...180, step: 0.5, defaultValue: { answers in
+                    answers["sex"] == "female" ? 55 : 68
+                })
+            ),
+            OnboardingQuestion(
+                id: "target", title: T("q.target.title"), subtitle: T("q.target.sub"),
+                kind: .number(unit: "kg", range: 36...200, step: 0.5, defaultValue: { answers in
+                    (answers.double("weight") ?? 65) + 5
+                })
+            ),
+            OnboardingQuestion(
+                id: "activity", title: T("q.activity.title"),
+                kind: .choice([
+                    OnboardingOption("low", title: T("q.activity.low"), subtitle: T("q.activity.low.sub"), systemImage: "sofa.fill"),
+                    OnboardingOption("medium", title: T("q.activity.medium"), subtitle: T("q.activity.medium.sub"), systemImage: "figure.walk"),
+                    OnboardingOption("high", title: T("q.activity.high"), subtitle: T("q.activity.high.sub"), systemImage: "figure.run"),
+                    OnboardingOption("veryHigh", title: T("q.activity.veryHigh"), subtitle: T("q.activity.veryHigh.sub"), systemImage: "figure.strengthtraining.traditional")
+                ])
+            ),
+            OnboardingQuestion(
+                id: "trainingDays", title: T("q.training.title"),
+                kind: .choice([
+                    OnboardingOption("0", title: T("q.training.0")),
+                    OnboardingOption("2", title: T("q.training.2")),
+                    OnboardingOption("4", title: T("q.training.4")),
+                    OnboardingOption("6", title: T("q.training.6"))
+                ])
+            ),
+            OnboardingQuestion(
+                id: "appetite", title: T("q.appetite.title"),
+                kind: .choice([
+                    OnboardingOption("hard", title: T("q.appetite.hard"), systemImage: "tortoise.fill"),
+                    OnboardingOption("sometimes", title: T("q.appetite.sometimes"), systemImage: "equal.circle.fill"),
+                    OnboardingOption("easy", title: T("q.appetite.easy"), systemImage: "hare.fill")
+                ])
+            ),
+            OnboardingQuestion(
+                id: "edHistory", title: T("q.ed.title"), subtitle: T("q.ed.sub"),
+                kind: .choice([
+                    OnboardingOption("no", title: T("q.ed.no")),
+                    OnboardingOption("yes", title: T("q.ed.yes")),
+                    OnboardingOption("skip", title: T("q.ed.skip"))
+                ])
+            ),
+            OnboardingQuestion(
+                id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
+                kind: .info(systemImage: "wand.and.stars", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
+            )
+        ]
+    }
+}

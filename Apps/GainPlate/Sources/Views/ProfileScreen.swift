@@ -1,0 +1,98 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Profil: Ziele, Erinnerungen und die gemeinsamen Einstellungen des Kerns.
+struct ProfileScreen: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @AppStorage("gain.reminders.meals") private var mealReminders = false
+    @AppStorage("gain.reminders.weight") private var weightReminder = false
+
+    var body: some View {
+        NavigationStack {
+            CoreSettingsView(onDeleteAllData: deleteAll) {
+                goalsSection
+                remindersSection
+            }
+            .navigationTitle(T("tab.profile"))
+        }
+    }
+
+    @ViewBuilder
+    private var goalsSection: some View {
+        if let plan = planStore.plan {
+            Section(T("profile.goals")) {
+                Stepper(value: Binding(
+                    get: { plan.kcalTarget },
+                    set: { planStore.plan?.kcalTarget = $0 }
+                ), in: 1500...6000, step: 50) {
+                    LabeledContent(T("macro.kcal"), value: "\(plan.kcalTarget.whole) kcal")
+                }
+                Stepper(value: Binding(
+                    get: { plan.proteinTarget },
+                    set: { planStore.plan?.proteinTarget = $0 }
+                ), in: 40...300, step: 5) {
+                    LabeledContent(T("macro.protein"), value: "\(plan.proteinTarget.whole) g")
+                }
+                LabeledContent(T("profile.targetWeight"), value: "\(plan.targetWeight.oneDecimal) kg")
+                LabeledContent(T("profile.pace"), value: T("profile.paceValue", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(2)))))
+                Button(T("profile.redo")) {
+                    OnboardingStore.reset()
+                }
+            }
+        }
+    }
+
+    private var remindersSection: some View {
+        Section {
+            Toggle(T("profile.rem.meals"), isOn: $mealReminders)
+                .onChange(of: mealReminders) { _, on in
+                    Task { await updateMealReminders(on) }
+                }
+            Toggle(T("profile.rem.weight"), isOn: $weightReminder)
+                .onChange(of: weightReminder) { _, on in
+                    Task { await updateWeightReminder(on) }
+                }
+        } header: {
+            Text(T("profile.reminders"))
+        } footer: {
+            Text(T("profile.reminders.footer"))
+        }
+    }
+
+    private func updateMealReminders(_ on: Bool) async {
+        let ids = ["gain.lunch", "gain.dinner"]
+        Reminders.cancel(ids)
+        guard on else { return }
+        guard await Reminders.requestPermission() else {
+            mealReminders = false
+            return
+        }
+        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate", body: T("rem.lunch"))
+        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate", body: T("rem.dinner"))
+    }
+
+    private func updateWeightReminder(_ on: Bool) async {
+        Reminders.cancel(["gain.weight"])
+        guard on else { return }
+        guard await Reminders.requestPermission() else {
+            weightReminder = false
+            return
+        }
+        await Reminders.scheduleWeekly(id: "gain.weight", weekday: 2, hour: 8, title: "GainPlate", body: T("rem.weight"))
+    }
+
+    private func deleteAll() {
+        try? context.delete(model: Meal.self)
+        try? context.delete(model: WeightEntry.self)
+        try? context.save()
+        planStore.plan = nil
+        badges.reset()
+        mealReminders = false
+        weightReminder = false
+        Reminders.cancel(["gain.lunch", "gain.dinner", "gain.weight"])
+    }
+}
