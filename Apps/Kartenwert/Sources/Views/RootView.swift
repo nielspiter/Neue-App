@@ -1,0 +1,118 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+struct RootView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.modelContext) private var context
+    @State private var tab = "binder"
+    @State private var showScan = false
+
+    var body: some View {
+        TabShell(
+            tabs: [
+                ShellTab(id: "binder", title: T("tab.binder"), systemImage: "square.grid.3x3.fill") {
+                    BinderView(onScan: { showScan = true })
+                },
+                ShellTab(id: "value", title: T("tab.value"), systemImage: "chart.line.uptrend.xyaxis") {
+                    ValueView(onScan: { showScan = true })
+                },
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
+                    ProfileScreen()
+                }
+            ],
+            selection: $tab,
+            scanLabel: T("scan.button"),
+            onScan: { showScan = true }
+        )
+        .badgeCelebration(store: badges)
+        .onAppear {
+            if let start = ScreenshotSupport.startTab { tab = start }
+            ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+        }
+        .fullScreenCover(isPresented: $showScan) {
+            ScanFlowView<CardAnalysis, CardResultView>(
+                config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
+                countsAsScan: { $0.isUsable },
+                onClose: { showScan = false }
+            ) { scan in
+                CardResultView(
+                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    onRetake: scan.retake,
+                    onDone: { saved in
+                        if saved { tab = "binder" }
+                        scan.close()
+                    }
+                )
+            }
+        }
+        .reviewPrompt(core: core, isBusy: showScan)
+        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+            guard wants else { return }
+            core.wantsImmediateScan = false
+            showScan = true
+        }
+    }
+}
+
+/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab value`).
+@MainActor
+enum ScreenshotSupport {
+    static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+
+    static var demoAnalysis: CardAnalysis? {
+        guard let url = Bundle.main.url(forResource: "DemoCard", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(CardAnalysis.self, from: data)
+    }
+
+    static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "seedDemo"),
+              ((try? context.fetchCount(FetchDescriptor<CollectedCard>())) ?? 0) == 0,
+              let demo = demoAnalysis else { return }
+        // Erfundene Beispielkarten (keine echten Marken in Bildschirmfotos).
+        // Name, Art, Set, Nummer, Wert, Zustand, Anzahl, Kaufpreis, Aufbewahrung, Live-Preis
+        let samples: [(String, String, String, String, Double, String, Int, Double, String, Double)] = [
+            ("Funkendrache, Holo", "other", "Glutküste", "112/180", 92, "near_mint", 1, 60, "toploader", 96),
+            ("Sternenhüterin", "other", "Nachtschimmer", "NS-007", 38, "excellent", 1, 0, "sleeve", 0),
+            ("Torjäger 1996, Rookie", "sports", "Saison 96/97", "45", 41, "near_mint", 1, 35, "sleeve", 43),
+            ("Blitzmaus", "other", "Grundset", "025/165", 1.5, "near_mint", 3, 0, "binder", 1.4),
+            ("Kristallgolem", "other", "Grundset", "150/165", 6, "excellent", 1, 4, "binder", 6.5),
+            ("Weißer Himmelsdrache", "other", "Legenden", "LG-001", 24, "good", 1, 0, "binder", 0),
+            ("Feuerstoß", "other", "Meisterwerke", "117", 2.5, "near_mint", 4, 0, "binder", 2.2),
+            ("Flämmchen", "other", "Grundset", "004/165", 0.6, "near_mint", 2, 0, "binder", 0.5),
+            ("Torwart-Legende", "sports", "Saison 98/99", "12", 4, "good", 1, 0, "binder", 0)
+        ]
+        for (index, sample) in samples.enumerated() {
+            var analysis = demo
+            analysis.card.name = sample.0
+            analysis.card.nameEn = sample.0
+            analysis.card.game = sample.1
+            analysis.card.setName = sample.2
+            analysis.card.number = sample.3
+            analysis.condition.grade = sample.5
+            let factor = sample.4 / max(demo.price.typical, 0.01)
+            analysis.price = PriceEstimate(low: demo.price.low * factor, typical: sample.4, high: demo.price.high * factor, currency: demo.price.currency)
+            analysis.markets = demo.markets.map {
+                MarketQuote(marketplace: $0.marketplace, low: $0.low * factor, typical: $0.typical * factor, high: $0.high * factor, sellDays: $0.sellDays, note: $0.note)
+            }
+            analysis.grading.gradedValue = demo.grading.gradedValue * factor
+            let card = CollectedCard(analysis: analysis, photo: nil)
+            card.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3, to: .now) ?? .now
+            card.quantity = sample.6
+            card.purchasePrice = sample.7
+            card.storage = sample.8
+            card.isFavorite = index == 0
+            if sample.9 > 0 {
+                card.apply(LiveQuote(trend: sample.9, currency: "EUR", source: "Cardmarket · Demo", fetchedAt: Date(timeIntervalSinceNow: -3_600)))
+            }
+            context.insert(card)
+        }
+        try? context.save()
+        let all = (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? []
+        Achievements.evaluate(cards: all, badges: badges)
+        badges.justUnlocked = nil
+    }
+}
