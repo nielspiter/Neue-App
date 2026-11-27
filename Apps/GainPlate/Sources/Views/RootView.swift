@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.modelContext) private var context
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     @State private var tab = "today"
@@ -48,6 +49,11 @@ struct RootView: View {
         }
         .sheet(isPresented: $showQuickAdd) {
             QuickAddView()
+        }
+        .onAppear {
+            ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+            if let start = ScreenshotSupport.startTab { tab = start }
+            if ScreenshotSupport.showPaywall { core.isPaywallPresented = true }
         }
     }
 }

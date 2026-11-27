@@ -1,0 +1,29 @@
+# Macht Bildschirmfotos aller Apps im Simulator (zum Ansehen ohne iPhone).
+# Ergebnis: unter dem Lauf als Download "screenshots".
+name: Bildschirmfotos
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Apps/**"
+      - "Packages/**"
+
+concurrency:
+  group: shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: GainPlate
+        run: scripts/screenshots.sh GainPlate com.nielspiter.gainplate shots
+      - name: Restlos
+        run: scripts/screenshots.sh Restlos com.nielspiter.restlos shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/

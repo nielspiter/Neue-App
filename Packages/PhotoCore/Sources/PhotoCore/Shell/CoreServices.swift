@@ -16,6 +16,10 @@ public final class CoreServices {
     public var isPaywallPresented = false
 
     public init(config: AppConfig, paywall: PaywallContent, demoResult: Data? = nil) {
+        // Nur für automatische Bildschirmfotos in der CI: Startargument `-shotStage 0|1|2`.
+        if let stage = UserDefaults.standard.string(forKey: "shotStage").flatMap(Int.init) {
+            UserDefaults.standard.set(stage, forKey: CoreRootStage.storageKey)
+        }
         self.config = config
         self.paywall = paywall
         let purchases = Purchases(config: config.subscriptions)

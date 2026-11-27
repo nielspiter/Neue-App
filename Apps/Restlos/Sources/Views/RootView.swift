@@ -29,6 +29,7 @@ struct RootView: View {
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
+        .onAppear { seedForScreenshots() }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<FridgeAnalysis, FridgeResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
@@ -40,5 +41,25 @@ struct RootView: View {
                 })
             }
         }
+    }
+
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab progress`).
+    private func seedForScreenshots() {
+        let defaults = UserDefaults.standard
+        if let start = defaults.string(forKey: "startTab") { tab = start }
+        guard defaults.bool(forKey: "seedDemo"),
+              ((try? context.fetchCount(FetchDescriptor<SavedRecipe>())) ?? 0) == 0,
+              let url = Bundle.main.url(forResource: "DemoFridge", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let demo = try? JSONDecoder().decode(FridgeAnalysis.self, from: data) else { return }
+        for (index, idea) in demo.recipes.enumerated() {
+            let recipe = SavedRecipe(idea: idea, photo: nil)
+            recipe.savedAt = Calendar.current.date(byAdding: .day, value: -index, to: .now) ?? .now
+            if index > 0 { recipe.cookedAt = recipe.savedAt }
+            context.insert(recipe)
+        }
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges)
+        badges.justUnlocked = nil
     }
 }

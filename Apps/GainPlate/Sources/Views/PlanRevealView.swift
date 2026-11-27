@@ -6,6 +6,8 @@ import PhotoCore
 struct PlanRevealView: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.modelContext) private var context
     let onContinue: () -> Void
 
     @State private var appeared = false
@@ -23,6 +25,7 @@ struct PlanRevealView: View {
         }
         .background(Color.screenBackground.ignoresSafeArea())
         .task {
+            ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             try? await Task.sleep(nanoseconds: 2_400_000_000)
             withAnimation(.spring(response: 0.6, dampingFraction: 0.85)) { building = false }
             Haptics.success()

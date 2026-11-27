@@ -1,0 +1,47 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Nur für automatische Bildschirmfotos in der CI (Startargumente, z. B. `-seedDemo YES -startTab progress`).
+/// Im normalen Betrieb ohne Wirkung.
+@MainActor
+enum ScreenshotSupport {
+    static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    static var showPaywall: Bool { UserDefaults.standard.bool(forKey: "showPaywall") }
+
+    static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
+        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
+        guard existing == 0 else { return }
+        let year = Calendar.current.component(.year, from: .now) - 27
+        let plan = GainPlan.make(
+            from: OnboardingAnswers(values: [
+                "goal": "both", "sex": "male", "birthYear": String(year), "height": "182",
+                "weight": "66", "target": "74", "activity": "medium", "trainingDays": "4"
+            ]),
+            now: Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
+        )
+        planStore.plan = plan
+        let calendar = Calendar.current
+        let samples: [(Int, Int, String, Double, Double)] = [
+            (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22),
+            (0, 13, "Hähnchen mit Reis und Brokkoli", 720, 52),
+            (0, 16, "Skyr mit Beeren", 260, 24)
+        ]
+        for dayOffset in 0..<6 {
+            for sample in samples {
+                guard dayOffset > 0 || sample.0 == 0 else { continue }
+                let day = calendar.date(byAdding: .day, value: -dayOffset, to: .now) ?? .now
+                let date = calendar.date(bySettingHour: sample.1, minute: 15, second: 0, of: day) ?? day
+                context.insert(Meal(date: date, name: sample.2, kcal: sample.3, protein: sample.4, carbs: sample.3 * 0.12, fat: sample.3 * 0.03, confidence: "high"))
+            }
+        }
+        for week in 0..<5 {
+            let date = calendar.date(byAdding: .day, value: -30 + week * 7, to: .now) ?? .now
+            context.insert(WeightEntry(date: date, kg: 66 + Double(week) * 0.45))
+        }
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges, plan: plan)
+        badges.justUnlocked = nil
+    }
+}
