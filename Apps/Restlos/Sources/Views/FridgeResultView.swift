@@ -11,6 +11,7 @@ struct FridgeResultView: View {
     let image: UIImage
     let analysis: FridgeAnalysis
     let isDemo: Bool
+    let onRetake: () -> Void
     /// Schließen; optional zu einem Tab wechseln.
     let onDone: (String?) -> Void
 
@@ -20,15 +21,15 @@ struct FridgeResultView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if analysis.isFoodScene {
+                if analysis.isFoodScene && !analysis.recipes.isEmpty {
                     content
                 } else {
                     EmptyStateView(systemImage: "questionmark.circle", title: T("result.none.title"),
                                    message: analysis.tip.isEmpty ? T("result.none.body") : analysis.tip,
-                                   actionTitle: T("common.close"), action: { onDone(nil) })
+                                   actionTitle: T("result.none.retake"), action: onRetake)
                 }
             }
-            .background(Color.screenBackground)
+            .screenBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved.isEmpty ? nil : "recipes") }
@@ -55,10 +56,7 @@ struct FridgeResultView: View {
                 }
                 FlowLayout(spacing: 8) {
                     ForEach(analysis.ingredients, id: \.self) { item in
-                        Text(item.amount.isEmpty ? item.name : "\(item.name) · \(item.amount)")
-                            .font(.subheadline)
-                            .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(theme.accent.opacity(0.12), in: Capsule())
+                        Chip(item.amount.isEmpty ? item.name : "\(item.name) · \(item.amount)")
                     }
                 }
 
@@ -81,7 +79,7 @@ struct FridgeResultView: View {
                             .font(theme.font(.subheadline))
                     }
                 }
-                if isDemo { InfoPill(T("result.demo"), systemImage: "theatermasks.fill", tint: .orange) }
+                if isDemo { DemoPill() }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -133,42 +131,6 @@ struct IdeaCard: View {
         case "easy": return T("recipe.easy")
         case "hard": return T("recipe.hard")
         default: return T("recipe.medium")
-        }
-    }
-}
-
-/// Einfaches Fließ-Layout für Zutaten-Chips.
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 360
-        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x + size.width > width, x > 0 {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-        return CGSize(width: width, height: y + rowHeight)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x + size.width > bounds.maxX, x > bounds.minX {
-                x = bounds.minX
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
         }
     }
 }

@@ -33,7 +33,7 @@ struct RecipeDetailView: View {
             }
             if celebrate { ConfettiView() }
         }
-        .background(Color.screenBackground)
+        .screenBackground()
         .navigationTitle(saved.title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -153,7 +153,7 @@ struct SavedRecipesView: View {
                     .listStyle(.plain)
                 }
             }
-            .background(Color.screenBackground)
+            .screenBackground()
             .navigationTitle(T("tab.recipes"))
         }
     }

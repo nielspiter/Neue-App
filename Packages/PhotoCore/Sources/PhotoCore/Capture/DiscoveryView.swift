@@ -1,15 +1,18 @@
 import SwiftUI
 
-/// Der Entdecken-Moment: Foto im Rahmen, Scan-Strahl, wechselnde Texte, leichte Vibration.
+/// Der Entdecken-Moment, während das Foto ausgewertet wird. Aussehen je nach `theme.layout.discovery`:
+/// Scan-Strahl, kreisender Ring oder eine Liste, die Punkt für Punkt abgehakt wird.
 struct DiscoveryView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let image: UIImage
     let steps: [String]
+    let onCancel: () -> Void
 
     @State private var stepIndex = 0
-    @State private var beamDown = false
+    @State private var animating = false
     @State private var appeared = false
-    @State private var pulse = false
+    @State private var showCancel = false
 
     var body: some View {
         ZStack {
@@ -21,49 +24,74 @@ struct DiscoveryView: View {
                 .blur(radius: 30)
                 .opacity(0.45)
 
-            VStack(spacing: 34) {
+            VStack(spacing: 30) {
                 Spacer()
-                photoFrame
-                VStack(spacing: 14) {
-                    Text(steps.isEmpty ? "" : steps[stepIndex])
-                        .font(theme.font(.title3, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                        .id(stepIndex)
-                        .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
-                    HStack(spacing: 8) {
-                        ForEach(steps.indices, id: \.self) { index in
-                            Capsule()
-                                .fill(index <= stepIndex ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.white.opacity(0.25)))
-                                .frame(width: index == stepIndex ? 26 : 8, height: 8)
-                        }
-                    }
-                    .animation(.spring, value: stepIndex)
+                switch theme.layout.discovery {
+                case .beam:
+                    beamFrame
+                    stepText
+                case .rings:
+                    ringFrame
+                    stepText
+                case .checklist:
+                    checklist
                 }
-                .frame(height: 90)
                 Spacer()
+                Button(L("discovery.cancel"), action: onCancel)
+                    .font(theme.font(.subheadline, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .opacity(showCancel ? 1 : 0)
+                    .animation(.easeInOut, value: showCancel)
+                    .padding(.bottom, 12)
             }
             .padding(.horizontal, 28)
         }
-        .accessibilityElement(children: .ignore)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(L("discovery.accessibility"))
         .onAppear {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7)) { appeared = true }
-            withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { beamDown = true }
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { animating = true }
         }
         .task {
-            guard steps.count > 1 else { return }
-            for index in 1..<steps.count {
+            for index in steps.indices.dropFirst() {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 if Task.isCancelled { return }
                 Haptics.tick()
                 withAnimation(.spring(response: 0.4)) { stepIndex = index }
             }
+            // Abbrechen erst anbieten, wenn es spürbar länger dauert.
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            if !Task.isCancelled { showCancel = true }
         }
     }
 
-    private var photoFrame: some View {
+    private var stepText: some View {
+        VStack(spacing: 14) {
+            Text(steps.isEmpty ? "" : steps[min(stepIndex, steps.count - 1)])
+                .font(theme.font(.title3, weight: .semibold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .id(stepIndex)
+                .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+            HStack(spacing: 8) {
+                ForEach(steps.indices, id: \.self) { index in
+                    Capsule()
+                        .fill(index <= stepIndex ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.white.opacity(0.25)))
+                        .frame(width: index == stepIndex ? 26 : 8, height: 8)
+                }
+            }
+            .animation(.spring, value: stepIndex)
+        }
+        .frame(height: 90)
+    }
+
+    // MARK: Scan-Strahl
+
+    private var beamFrame: some View {
         let side: CGFloat = 260
         return ZStack(alignment: .top) {
             Image(uiImage: image)
@@ -71,13 +99,12 @@ struct DiscoveryView: View {
                 .scaledToFill()
                 .frame(width: side, height: side)
                 .clipped()
-            // Scan-Strahl
             LinearGradient(colors: [theme.accent.opacity(0), theme.accent.opacity(0.55), theme.accentSecondary.opacity(0)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 70)
                 .overlay(alignment: .center) {
                     Rectangle().fill(.white.opacity(0.9)).frame(height: 2).shadow(color: theme.accent, radius: 8)
                 }
-                .offset(y: beamDown ? side - 70 : 0)
+                .offset(y: animating ? side - 70 : 0)
                 .blendMode(.screen)
         }
         .frame(width: side, height: side)
@@ -85,10 +112,104 @@ struct DiscoveryView: View {
         .overlay {
             RoundedRectangle(cornerRadius: 34, style: .continuous)
                 .strokeBorder(theme.gradient, lineWidth: 4)
-                .shadow(color: theme.accent.opacity(pulse ? 0.9 : 0.3), radius: pulse ? 22 : 8)
+                .shadow(color: theme.accent.opacity(animating ? 0.9 : 0.3), radius: animating ? 22 : 8)
         }
         .scaleEffect(appeared ? 1 : 0.7)
         .rotationEffect(.degrees(appeared ? 0 : -6))
         .opacity(appeared ? 1 : 0)
+    }
+
+    // MARK: Kreisender Ring
+
+    private var ringFrame: some View {
+        let side: CGFloat = 220
+        return ZStack {
+            Circle()
+                .stroke(Color.white.opacity(0.12), lineWidth: 6)
+                .frame(width: side + 44, height: side + 44)
+            SpinningArc(color: theme.accent, secondary: theme.accentSecondary, reduceMotion: reduceMotion)
+                .frame(width: side + 44, height: side + 44)
+            Circle()
+                .stroke(theme.accent.opacity(animating ? 0 : 0.5), lineWidth: 2)
+                .frame(width: side + 44, height: side + 44)
+                .scaleEffect(animating ? 1.25 : 1)
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: side, height: side)
+                .clipShape(Circle())
+        }
+        .scaleEffect(appeared ? 1 : 0.7)
+        .opacity(appeared ? 1 : 0)
+    }
+
+    // MARK: Liste zum Abhaken
+
+    private var checklist: some View {
+        VStack(spacing: 22) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 150, height: 190)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white.opacity(0.6), lineWidth: 2)
+                }
+                .rotationEffect(.degrees(appeared ? -3 : 0))
+                .shadow(color: .black.opacity(0.4), radius: 18, y: 10)
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                    HStack(spacing: 12) {
+                        ZStack {
+                            if index < stepIndex {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(theme.accent)
+                                    .transition(.scale.combined(with: .opacity))
+                            } else if index == stepIndex {
+                                ProgressView().tint(.white)
+                            } else {
+                                Image(systemName: "circle")
+                                    .font(.title3)
+                                    .foregroundStyle(.white.opacity(0.3))
+                            }
+                        }
+                        .frame(width: 26, height: 26)
+                        Text(step)
+                            .font(theme.font(.body, weight: index == stepIndex ? .semibold : .regular))
+                            .foregroundStyle(.white.opacity(index <= stepIndex ? 1 : 0.45))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+            .padding(20)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .environment(\.colorScheme, .dark)
+        }
+        .scaleEffect(appeared ? 1 : 0.9)
+        .opacity(appeared ? 1 : 0)
+    }
+}
+
+/// Bogen, der gleichmäßig im Kreis läuft.
+private struct SpinningArc: View {
+    let color: Color
+    let secondary: Color
+    let reduceMotion: Bool
+    @State private var spinning = false
+
+    var body: some View {
+        Circle()
+            .trim(from: 0, to: 0.3)
+            .stroke(
+                AngularGradient(colors: [color.opacity(0), color, secondary], center: .center, startAngle: .degrees(0), endAngle: .degrees(108)),
+                style: StrokeStyle(lineWidth: 6, lineCap: .round)
+            )
+            .rotationEffect(.degrees(spinning ? 360 : 0))
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.linear(duration: 1.4).repeatForever(autoreverses: false)) { spinning = true }
+            }
     }
 }

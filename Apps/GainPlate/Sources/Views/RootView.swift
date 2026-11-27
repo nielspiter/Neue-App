@@ -42,10 +42,17 @@ struct RootView: View {
                     remainingKcal: (planStore.plan?.kcalTarget ?? 2500) - todayTotals.kcal,
                     remainingProtein: (planStore.plan?.proteinTarget ?? 120) - todayTotals.protein
                 ),
+                countsAsScan: { $0.isFood },
                 onClose: { showScan = false }
-            ) { image, analysis, isDemo, close in
-                MealResultView(image: image, analysis: analysis, isDemo: isDemo, onDone: close)
+            ) { scan in
+                MealResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo, onDone: scan.close, onRetake: scan.retake)
             }
+        }
+        .reviewPrompt(core: core, isBusy: showScan || showQuickAdd)
+        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+            guard wants else { return }
+            core.wantsImmediateScan = false
+            showScan = true
         }
         .sheet(isPresented: $showQuickAdd) {
             QuickAddView()

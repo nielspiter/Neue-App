@@ -23,7 +23,10 @@ export class AnthropicProvider implements VisionProvider {
           {
             role: "user",
             content: [
-              { type: "image", source: { type: "base64", media_type: "image/jpeg", data: req.imageBase64 } },
+              ...req.imagesBase64.map((data) => ({
+                type: "image" as const,
+                source: { type: "base64" as const, media_type: "image/jpeg" as const, data },
+              })),
               { type: "text", text: req.userText },
             ],
           },

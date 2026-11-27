@@ -37,7 +37,7 @@ struct ProgressScreen: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
-            .background(Color.screenBackground)
+            .screenBackground()
             .navigationTitle(T("tab.progress"))
         }
     }
@@ -131,7 +131,7 @@ struct KitchenProfileView: View {
             }
             .padding(.horizontal, 22)
         }
-        .background(Color.screenBackground.ignoresSafeArea())
+        .screenBackground()
         .safeAreaInset(edge: .bottom) {
             Button(T("profile.ready.cta"), action: onContinue)
                 .buttonStyle(.primary)

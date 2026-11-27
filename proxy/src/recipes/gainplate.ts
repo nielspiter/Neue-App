@@ -3,7 +3,7 @@ import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } fr
 const nutrients = { kcal: num, protein_g: num, carbs_g: num, fat_g: num };
 
 /** Muskelaufbau / Zunehmen: Mahlzeit erkennen, Kalorien und Eiweiß schätzen. */
-export const gainplate: AnalysisRecipe = {
+export const recipe: AnalysisRecipe = {
   id: "gainplate",
   schemaName: "meal_analysis",
   schema: obj({

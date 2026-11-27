@@ -1,3 +1,4 @@
+import ImageIO
 import UIKit
 
 /// Bereitet Fotos vor: verkleinert, entfernt Standort- und Kameradaten (durch Neuzeichnen).
@@ -10,6 +11,33 @@ public enum ImagePrep {
     /// Für den Verlauf auf dem Gerät: kleine Vorschau.
     public static func thumbnailJPEG(_ image: UIImage) -> Data? {
         resized(image, maxSide: 640).jpegData(compressionQuality: 0.7)
+    }
+
+    /// Lädt ein Bild aus Rohdaten speicherschonend (z. B. 48-Megapixel-Fotos aus der Mediathek),
+    /// richtig gedreht und auf `maxSide` verkleinert.
+    public static func downsampled(data: Data, maxSide: CGFloat = 2048) -> UIImage? {
+        let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions) else { return nil }
+        let options = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxSide
+        ] as CFDictionary
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else { return nil }
+        return UIImage(cgImage: cgImage)
+    }
+
+    /// Einfarbiges Platzhalter-Bild (für Vorschau und automatische Bildschirmfotos).
+    public static func placeholder(color: UIColor, size: CGSize = CGSize(width: 900, height: 1200)) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            color.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            UIColor.white.withAlphaComponent(0.25).setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: size.width * 0.2, y: size.height * 0.25, width: size.width * 0.6, height: size.width * 0.6))
+        }
     }
 
     public static func resized(_ image: UIImage, maxSide: CGFloat) -> UIImage {

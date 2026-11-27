@@ -23,7 +23,7 @@ struct PlanRevealView: View {
                 ProgressView()
             }
         }
-        .background(Color.screenBackground.ignoresSafeArea())
+        .screenBackground()
         .task {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             try? await Task.sleep(nanoseconds: 2_400_000_000)

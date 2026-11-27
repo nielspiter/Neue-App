@@ -3,7 +3,7 @@
  * eingestellten KI-Anbieter und gibt das Ergebnis zurück. Es wird nichts gespeichert:
  * keine Fotos, keine Ergebnisse, keine Nutzerdaten.
  */
-import { recipes } from "./recipes/index.ts";
+import { recipes } from "./recipes/registry.generated.ts";
 import { OpenAIProvider } from "./providers/openai.ts";
 import { AnthropicProvider } from "./providers/anthropic.ts";
 import { ProviderError, type VisionProvider } from "./providers/types.ts";
@@ -21,11 +21,16 @@ export interface Env {
 interface AnalyzeBody {
   app: string;
   locale?: string;
+  region?: string;
   context?: Record<string, unknown>;
-  image: string;
+  /** Ein bis vier Fotos (JPEG, Base64). Das erste ist das Hauptfoto. */
+  images?: string[];
+  /** Ältere Schreibweise mit genau einem Foto. */
+  image?: string;
 }
 
 const MAX_IMAGE_BASE64 = 3_000_000; // ca. 2,2 MB JPEG
+const MAX_IMAGES = 4;
 const MAX_CONTEXT_VALUE = 300;
 
 export function json(status: number, body: unknown): Response {
@@ -74,19 +79,26 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   }
   const recipe = recipes[body.app];
   if (!recipe) return json(400, { error: "unknown_app" });
-  if (typeof body.image !== "string" || body.image.length < 100) return json(400, { error: "missing_image" });
-  if (body.image.length > MAX_IMAGE_BASE64) return json(413, { error: "image_too_large" });
-  if (!/^[A-Za-z0-9+/=]+$/.test(body.image.slice(0, 1000))) return json(400, { error: "invalid_image" });
+  const images = Array.isArray(body.images) ? body.images : body.image !== undefined ? [body.image] : [];
+  if (images.length === 0) return json(400, { error: "missing_image" });
+  if (images.length > MAX_IMAGES) return json(413, { error: "too_many_images" });
+  for (const image of images) {
+    if (typeof image !== "string" || image.length < 100) return json(400, { error: "missing_image" });
+    if (image.length > MAX_IMAGE_BASE64) return json(413, { error: "image_too_large" });
+    if (!/^[A-Za-z0-9+/=]+$/.test(image.slice(0, 1000))) return json(400, { error: "invalid_image" });
+  }
 
-  const language = (body.locale ?? "en").slice(0, 10);
+  const language = typeof body.locale === "string" ? body.locale.slice(0, 10) : "en";
   const context = cleanContext(body.context);
+  // Land des Nutzers (z. B. "DE") für Preise und Marktplätze; nur zwei Buchstaben erlaubt.
+  if (typeof body.region === "string" && /^[A-Za-z]{2}$/.test(body.region)) context.region = body.region.toUpperCase();
 
   try {
     const p = provider ?? makeProvider(env);
     const text = await p.analyze({
       system: recipe.system(language),
       userText: recipe.userText(context, language),
-      imageBase64: body.image,
+      imagesBase64: images,
       schemaName: recipe.schemaName,
       schema: recipe.schema,
     });

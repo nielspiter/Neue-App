@@ -42,7 +42,7 @@ jobs:
           npm ci
           npm run typecheck
           npm test
-          npx wrangler deploy
+          npm run deploy
       - name: Schlüssel setzen
         if: steps.check.outputs.ready == 'true'
         run: |

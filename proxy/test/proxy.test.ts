@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cleanContext, handleAnalyze, type Env } from "../src/index.ts";
 import type { VisionProvider, VisionRequest } from "../src/providers/types.ts";
-import { recipes } from "../src/recipes/index.ts";
+import { recipes } from "../src/recipes/registry.generated.ts";
 
 const env: Env = { PROVIDER: "openai", OPENAI_MODEL: "x", ANTHROPIC_MODEL: "y", APP_SHARED_SECRET: "s3cret" };
 const image = "A".repeat(200);
@@ -60,4 +60,25 @@ test("all schemas are strict objects", () => {
     } else if (s.type === "array") check(s.items);
   };
   for (const r of Object.values(recipes)) check(r.schema);
+});
+
+test("accepts several images and passes all of them on", async () => {
+  const fake = new FakeProvider("{}");
+  const res = await handleAnalyze(req({ app: "fridge", images: [image, image, image], region: "de" }), env, fake);
+  assert.equal(res.status, 200);
+  assert.equal(fake.last!.imagesBase64.length, 3);
+});
+
+test("rejects too many images", async () => {
+  const res = await handleAnalyze(req({ app: "fridge", images: [image, image, image, image, image] }), env, new FakeProvider("{}"));
+  assert.equal(res.status, 413);
+});
+
+test("every recipe is registered under its own id and builds its texts", () => {
+  for (const [id, r] of Object.entries(recipes)) {
+    assert.equal(r.id, id);
+    assert.ok(r.system("de").length > 50);
+    assert.ok(r.userText({}, "de").length > 0);
+    assert.match(r.schemaName, /^[a-z_]{3,40}$/);
+  }
 });

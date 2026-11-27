@@ -11,7 +11,22 @@ enum AppRecipe {
         onAccent: .white,
         fontDesign: .serif,
         cornerRadius: 18,
-        scanSymbol: "refrigerator.fill"
+        scanSymbol: "refrigerator.fill",
+        surface: .outlined,
+        buttonShape: .rounded,
+        buttonFill: .solid,
+        backdrop: .tinted,
+        headingWeight: .bold,
+        layout: LayoutVariants(
+            shell: .floating,
+            onboardingProgress: .segments,
+            onboardingOptions: .tiles,
+            entry: .planThenMain,
+            paywall: .comparison,
+            discovery: .checklist,
+            captureFrame: .rounded,
+            roadmap: .cards
+        )
     )
 
     static let config = AppConfig(
@@ -39,11 +54,12 @@ enum AppRecipe {
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
-            PaywallBenefit(systemImage: "refrigerator.fill", text: T("paywall.b.scans")),
-            PaywallBenefit(systemImage: "list.bullet.clipboard.fill", text: T("paywall.b.steps")),
-            PaywallBenefit(systemImage: "leaf.fill", text: T("paywall.b.rescue")),
-            PaywallBenefit(systemImage: "bookmark.fill", text: T("paywall.b.save"))
-        ]
+            PaywallBenefit(systemImage: "refrigerator.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "list.bullet.clipboard.fill", text: T("paywall.b.steps"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "leaf.fill", text: T("paywall.b.rescue"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "bookmark.fill", text: T("paywall.b.save"), freeValue: "✓")
+        ],
+        symbol: "refrigerator.fill"
     )
 
     static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {

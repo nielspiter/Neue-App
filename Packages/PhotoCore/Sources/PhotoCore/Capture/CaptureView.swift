@@ -1,7 +1,8 @@
 import PhotosUI
 import SwiftUI
 
-/// Kamera-Bildschirm mit Rahmen, wechselnden Tipps, Galerie und optionaler Beschreibung.
+/// Kamera-Bildschirm mit Hilfsrahmen, wechselnden Tipps, Mediathek, optionaler Beschreibung
+/// und optionalen Zusatzfotos (z. B. Etikett, Rückseite).
 struct CaptureView: View {
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
@@ -10,16 +11,27 @@ struct CaptureView: View {
     let title: String
     let tips: [String]
     let descriptionPrompt: String?
+    let extraShots: [ExtraShot]
     let freeScansLeft: Int?
     @Binding var userDescription: String
-    let onImage: (UIImage) -> Void
+    /// Alle Fotos sind da (das erste ist das Hauptfoto).
+    let onImages: ([UIImage]) -> Void
     let onClose: () -> Void
 
+    @State private var shots: [UIImage] = []
     @State private var pickerItem: PhotosPickerItem?
     @State private var tipIndex = 0
     @State private var flashScreen = false
     @State private var isCapturing = false
+    @State private var loadFailed = false
     @FocusState private var descriptionFocused: Bool
+
+    private var maxShots: Int { 1 + extraShots.count }
+    /// Das nächste Zusatzfoto, wenn das Hauptfoto schon da ist.
+    private var currentExtra: ExtraShot? {
+        guard !shots.isEmpty, shots.count - 1 < extraShots.count else { return nil }
+        return extraShots[shots.count - 1]
+    }
 
     var body: some View {
         ZStack {
@@ -49,8 +61,14 @@ struct CaptureView: View {
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
             Task {
-                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                    onImage(image)
+                if let data = try? await item.loadTransferable(type: Data.self),
+                   let image = ImagePrep.downsampled(data: data) {
+                    add(image)
+                } else {
+                    Haptics.warning()
+                    withAnimation { loadFailed = true }
+                    try? await Task.sleep(nanoseconds: 2_500_000_000)
+                    withAnimation { loadFailed = false }
                 }
                 pickerItem = nil
             }
@@ -61,7 +79,13 @@ struct CaptureView: View {
     private var cameraLayer: some View {
         switch camera.status {
         case .ready:
-            CameraPreview(session: camera.session).ignoresSafeArea()
+            CameraPreview(session: camera.session, onFocus: { camera.focus(at: $0) })
+                .ignoresSafeArea()
+                .gesture(
+                    MagnificationGesture()
+                        .onChanged { camera.zoom(scale: $0, ended: false) }
+                        .onEnded { camera.zoom(scale: $0, ended: true) }
+                )
         case .denied:
             VStack(spacing: 14) {
                 Image(systemName: "camera.fill").font(.system(size: 40))
@@ -86,11 +110,24 @@ struct CaptureView: View {
 
     private var frameOverlay: some View {
         GeometryReader { proxy in
-            let side = min(proxy.size.width - 64, proxy.size.height * 0.5)
-            CornerFrame()
-                .stroke(.white.opacity(0.9), style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .frame(width: side, height: side)
-                .position(x: proxy.size.width / 2, y: proxy.size.height * 0.44)
+            let style = theme.layout.captureFrame
+            let width = min(proxy.size.width - 64, proxy.size.height * 0.5)
+            let height = style == .portrait ? min(width * 4 / 3, proxy.size.height * 0.52) : width
+            let frameWidth = style == .portrait ? height * 3 / 4 : width
+            Group {
+                switch style {
+                case .corners, .portrait:
+                    CornerFrame()
+                        .stroke(.white.opacity(0.9), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                case .rounded:
+                    RoundedRectangle(cornerRadius: 36, style: .continuous)
+                        .strokeBorder(.white.opacity(0.85), style: StrokeStyle(lineWidth: 3, dash: [14, 10]))
+                case .none:
+                    EmptyView()
+                }
+            }
+            .frame(width: frameWidth, height: height)
+            .position(x: proxy.size.width / 2, y: proxy.size.height * 0.44)
         }
         .allowsHitTesting(false)
         .opacity(camera.status == .ready ? 1 : 0)
@@ -114,14 +151,16 @@ struct CaptureView: View {
                 }
                 .opacity(camera.status == .ready ? 1 : 0)
             }
-            Text(title).font(theme.font(.headline, weight: .semibold))
-            if !tips.isEmpty {
-                Text(tips[tipIndex])
-                    .font(theme.font(.subheadline))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(.ultraThinMaterial, in: Capsule())
+            Text(currentExtra?.title ?? title)
+                .font(theme.font(.headline, weight: .semibold))
+                .multilineTextAlignment(.center)
+                .shadow(color: .black.opacity(0.5), radius: 4)
+            if loadFailed {
+                hint(L("capture.loadFailed"))
+            } else if let extra = currentExtra {
+                hint(extra.hint)
+            } else if !tips.isEmpty {
+                hint(tips[tipIndex])
                     .id(tipIndex)
                     .transition(.opacity)
             }
@@ -130,9 +169,20 @@ struct CaptureView: View {
         .padding(.top, 8)
     }
 
+    private func hint(_ text: String) -> some View {
+        Text(text)
+            .font(theme.font(.subheadline))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
     private var bottomControls: some View {
-        VStack(spacing: 18) {
-            if let descriptionPrompt {
+        VStack(spacing: 16) {
+            if !shots.isEmpty {
+                shotStrip
+            } else if let descriptionPrompt {
                 TextField("", text: $userDescription, prompt: Text(descriptionPrompt).foregroundStyle(.white.opacity(0.6)))
                     .focused($descriptionFocused)
                     .submitLabel(.done)
@@ -161,11 +211,65 @@ struct CaptureView: View {
                 .opacity(camera.status == .ready ? 1 : 0.35)
                 .accessibilityLabel(L("capture.shutter"))
                 Spacer()
-                Color.clear.frame(width: 56, height: 56)
+                if shots.isEmpty {
+                    Color.clear.frame(width: 56, height: 56)
+                } else {
+                    Button {
+                        Haptics.tap()
+                        onImages(shots)
+                    } label: {
+                        Image(systemName: "arrow.right")
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(theme.onAccent)
+                            .frame(width: 56, height: 56)
+                            .background(theme.actionFill, in: Circle())
+                    }
+                    .accessibilityLabel(L("capture.analyze"))
+                }
             }
             .padding(.horizontal, 32)
         }
         .padding(.bottom, 24)
+    }
+
+    /// Schon aufgenommene Fotos, antippen entfernt eines wieder.
+    private var shotStrip: some View {
+        HStack(spacing: 10) {
+            ForEach(Array(shots.enumerated()), id: \.offset) { index, image in
+                Button {
+                    Haptics.tick()
+                    withAnimation(.spring) { _ = shots.remove(at: index) }
+                } label: {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 52, height: 52)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(alignment: .topTrailing) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.footnote)
+                                .foregroundStyle(.white, .black.opacity(0.6))
+                                .offset(x: 5, y: -5)
+                        }
+                }
+                .accessibilityLabel(L("capture.removeShot", index + 1))
+            }
+            Button {
+                Haptics.tap()
+                onImages(shots)
+            } label: {
+                Text(L("capture.analyzeNow"))
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.onAccent)
+                    .padding(.horizontal, 16)
+                    .frame(height: 44)
+                    .background(theme.actionFill, in: Capsule())
+            }
+            .padding(.leading, 4)
+        }
+        .padding(8)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     private func circleButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
@@ -186,7 +290,17 @@ struct CaptureView: View {
             withAnimation(.easeOut(duration: 0.08)) { flashScreen = true }
             withAnimation(.easeIn(duration: 0.25).delay(0.08)) { flashScreen = false }
             isCapturing = false
-            if let image { onImage(image) }
+            if let image { add(image) }
+        }
+    }
+
+    private func add(_ image: UIImage) {
+        var next = shots
+        next.append(image)
+        if next.count >= maxShots {
+            onImages(next)
+        } else {
+            withAnimation(.spring) { shots = next }
         }
     }
 }

@@ -66,7 +66,6 @@
 "plan.yearly" = "Yearly";
 "plan.monthly" = "Monthly";
 "plan.weekly" = "Weekly";
-"plan.popular" = "Most popular";
 "plan.perWeek" = "only %@ per week";
 "plan.trialNote" = "%d-day free trial";
 "period.year" = "year";
@@ -105,3 +104,38 @@
 "settings.language" = "Change language";
 "settings.version" = "Version %@";
 "settings.demoMode" = "Demo mode: sample results until analysis is set up";
+
+/* Additions: variants, multiple photos, prices */
+"onboarding.counter" = "%1$d of %2$d";
+"demo.pill" = "Sample result (demo)";
+"capture.loadFailed" = "This photo could not be loaded. Please choose another one.";
+"capture.analyze" = "Analyze now";
+"capture.analyzeNow" = "Analyze";
+"capture.removeShot" = "Remove photo %d";
+"discovery.cancel" = "Cancel";
+"paywall.col.free" = "Free";
+"paywall.col.premium" = "Premium";
+"paywall.trialNote" = "We will remind you on day %d with a notification before the free trial ends.";
+"paywall.pending.title" = "Purchase awaiting approval";
+"paywall.pending.message" = "As soon as the purchase is approved, Premium becomes active automatically.";
+"paywall.restore.none.title" = "No active subscription found";
+"paywall.restore.none.message" = "There is currently no active subscription for this app with this Apple ID.";
+"plan.best" = "Best price";
+"plan.per" = "per %@";
+"plan.trialShort" = "%d days free";
+"roadmap.stepOf" = "Step %1$d of %2$d";
+"roadmap.then" = "Next: %@";
+"roadmap.allDone" = "All done";
+"price.range" = "Range %@";
+"price.strategy.quick" = "Quick";
+"price.strategy.quick.d" = "Lower price, usually sold within a few days.";
+"price.strategy.fair" = "Realistic";
+"price.strategy.fair.d" = "The price items like this usually sell for.";
+"price.strategy.patient" = "Patient";
+"price.strategy.patient.d" = "Higher price, may take a few weeks.";
+"price.recommended" = "Recommended";
+"price.sellDays" = "usually sold in about %d days";
+"price.payout.free" = "No seller fee";
+"price.payout.fee" = "About %@ after fees";
+"price.check" = "View prices";
+"price.feesNote" = "Prices are estimates, not a guarantee. Fees for private sellers as of %@, subject to change.";

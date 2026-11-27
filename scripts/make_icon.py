@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Erzeugt ein einfaches App-Symbol (1024x1024) mit Farbverlauf und Motiv.
 Aufruf: make_icon.py <ziel.png> <farbe1> <farbe2> <motiv>
-Motive: plate-up (Teller mit Pfeil), pot (Kochtopf mit Blatt)"""
+Motive: plate-up (Teller mit Pfeil), pot (Kochtopf mit Blatt) oder der Pfad zu einer
+eigenen Motiv-Datei der App (Apps/<Name>/icon_motif.py mit einer Funktion draw(d, S, W))."""
 import sys
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -32,6 +33,14 @@ elif motif == "pot":
     # Dampf
     for x in (382, 487, 592):
         d.rounded_rectangle((x, 190, x + 50, 320), radius=25, fill=(255, 255, 255, 200))
+elif motif.endswith(".py"):
+    # Eigenes Motiv einer App: Datei mit einer Funktion draw(d, S, W), z. B. Apps/<Name>/icon_motif.py.
+    # d = ImageDraw-Zeichenfläche (1024x1024), S = 1024, W = Weiß. So muss diese Datei nicht geändert werden.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("icon_motif", motif)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.draw(d, S, W)
 else:
     sys.exit("unbekanntes Motiv")
 

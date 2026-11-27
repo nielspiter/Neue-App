@@ -1,7 +1,7 @@
 import { arr, bool, int, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
 
 /** Reste-Koch: Kühlschrank oder Zutaten fotografieren, passende Rezepte bekommen. */
-export const fridge: AnalysisRecipe = {
+export const recipe: AnalysisRecipe = {
   id: "fridge",
   schemaName: "fridge_recipes",
   schema: obj({

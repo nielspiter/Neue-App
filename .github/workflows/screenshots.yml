@@ -22,10 +22,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
-      - name: GainPlate
-        run: scripts/screenshots.sh GainPlate com.nielspiter.gainplate shots
-      - name: Restlos
-        run: scripts/screenshots.sh Restlos com.nielspiter.restlos shots
+      - name: Alle Apps fotografieren
+        run: |
+          for dir in Apps/*/; do
+            app=$(basename "$dir")
+            [ -f "$dir/project.yml" ] || continue
+            scripts/screenshots.sh "$app" shots || echo "::warning::Bildschirmfotos für $app fehlgeschlagen"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
@@ -34,6 +37,7 @@ jobs:
         run: |
           mkdir -p docs/screenshots
           rm -f docs/screenshots/*.jpg
+          ls shots/*.png >/dev/null 2>&1 || { echo "Keine Fotos entstanden."; exit 1; }
           for f in shots/*.png; do
             sips -s format jpeg -s formatOptions 60 -Z 900 "$f" --out "docs/screenshots/$(basename "${f%.png}").jpg" >/dev/null
           done

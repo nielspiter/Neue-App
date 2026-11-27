@@ -3,6 +3,7 @@ import SwiftData
 import PhotoCore
 
 struct RootView: View {
+    @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @State private var tab = "home"
@@ -33,13 +34,20 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<FridgeAnalysis, FridgeResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
+                countsAsScan: { $0.isFoodScene && !$0.recipes.isEmpty },
                 onClose: { showScan = false }
-            ) { image, analysis, isDemo, close in
-                FridgeResultView(image: image, analysis: analysis, isDemo: isDemo, onDone: { tabAfter in
+            ) { scan in
+                FridgeResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo, onRetake: scan.retake, onDone: { tabAfter in
                     if let tabAfter { tab = tabAfter }
-                    close()
+                    scan.close()
                 })
             }
+        }
+        .reviewPrompt(core: core, isBusy: showScan)
+        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+            guard wants else { return }
+            core.wantsImmediateScan = false
+            showScan = true
         }
     }
 

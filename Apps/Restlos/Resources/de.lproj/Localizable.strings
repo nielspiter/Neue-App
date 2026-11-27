@@ -59,7 +59,7 @@
 
 "paywall.headline" = "Nie wieder Reste wegwerfen";
 "paywall.sub" = "Unbegrenzt Kühlschrank-Fotos und passende Rezepte.";
-"paywall.b.scans" = "Unbegrenzt fotografieren";
+"paywall.b.scans" = "Kühlschrank-Fotos auswerten";
 "paywall.b.steps" = "Schritt-für-Schritt-Kochmodus";
 "paywall.b.rescue" = "Sieh, wie viel du rettest";
 "paywall.b.save" = "Lieblingsrezepte speichern";
@@ -76,7 +76,6 @@
 "result.found" = "Zutaten gefunden";
 "result.found.sub" = "Daraus kannst du heute kochen:";
 "result.recipes" = "Deine Rezepte";
-"result.demo" = "Beispiel-Ergebnis (Demo-Modus)";
 "result.none.title" = "Keine Zutaten erkannt";
 "result.none.body" = "Versuch es mit einem Foto, auf dem die Lebensmittel gut zu sehen sind.";
 
@@ -141,3 +140,4 @@
 "badge.week_goal.d" = "Wochenziel erreicht";
 "badge.streak_3" = "3 Tage in Folge";
 "badge.streak_3.d" = "3 Tage am Stück Reste verkocht";
+"result.none.retake" = "Neues Foto machen";

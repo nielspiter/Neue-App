@@ -59,7 +59,7 @@
 
 "paywall.headline" = "Never throw leftovers away again";
 "paywall.sub" = "Unlimited fridge photos and matching recipes.";
-"paywall.b.scans" = "Unlimited photos";
+"paywall.b.scans" = "Fridge photos analysed";
 "paywall.b.steps" = "Step-by-step cooking mode";
 "paywall.b.rescue" = "See how much you rescue";
 "paywall.b.save" = "Save favourite recipes";
@@ -76,7 +76,6 @@
 "result.found" = "ingredients found";
 "result.found.sub" = "Here's what you can cook today:";
 "result.recipes" = "Your recipes";
-"result.demo" = "Sample result (demo mode)";
 "result.none.title" = "No ingredients found";
 "result.none.body" = "Try a photo where the food is clearly visible.";
 
@@ -141,3 +140,4 @@
 "badge.week_goal.d" = "Reached your weekly goal";
 "badge.streak_3" = "3 days in a row";
 "badge.streak_3.d" = "Cooked leftovers 3 days in a row";
+"result.none.retake" = "Take a new photo";

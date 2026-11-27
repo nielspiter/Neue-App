@@ -120,7 +120,6 @@
 "result.saved" = "Gespeichert";
 "result.share" = "Teilen";
 "result.done" = "Fertig";
-"result.demo" = "Beispiel-Ergebnis (Demo-Modus)";
 "result.notFood.title" = "Kein Essen erkannt";
 "result.notFood.body" = "Auf dem Foto haben wir kein Essen gefunden. Versuch es mit einem neuen Foto von deinem Teller.";
 
@@ -219,3 +218,5 @@
 "badge.gained_1.d" = "Das erste Kilo geschafft";
 "badge.goal_reached" = "Ziel erreicht";
 "badge.goal_reached.d" = "Wunschgewicht erreicht";
+"result.notFood.free" = "Dieses Foto zählt nicht als Analyse.";
+"result.notFood.retake" = "Neues Foto machen";

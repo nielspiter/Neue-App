@@ -14,7 +14,8 @@ public struct ShellTab: Identifiable {
     }
 }
 
-/// Menüleiste unten mit vier Bereichen und großem Kamera-Knopf in der Mitte.
+/// Menüleiste unten mit den Bereichen der App und dem Kamera-Knopf.
+/// Das Aussehen kommt aus `theme.layout.shell` (Leiste mit Mittelknopf, schwebende Pille oder klassisch).
 public struct TabShell: View {
     @Environment(\.theme) private var theme
     let tabs: [ShellTab]
@@ -22,7 +23,7 @@ public struct TabShell: View {
     let onScan: () -> Void
     @Binding var selection: String
 
-    /// `tabs` sollte genau vier Einträge haben: zwei links und zwei rechts vom Kamera-Knopf.
+    /// `tabs`: zwei bis vier Einträge. Bei der Leiste mit Mittelknopf am besten vier (zwei links, zwei rechts).
     public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, onScan: @escaping () -> Void) {
         self.tabs = tabs
         self._selection = selection
@@ -38,15 +39,44 @@ public struct TabShell: View {
                     .toolbar(.hidden, for: .tabBar)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { bar }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            switch theme.layout.shell {
+            case .dock: dockBar
+            case .floating: floatingBar
+            case .classic: classicBar
+            }
+        }
     }
 
-    private var bar: some View {
+    private func select(_ tab: ShellTab) {
+        if selection != tab.id { Haptics.tick() }
+        selection = tab.id
+    }
+
+    private func scan() {
+        Haptics.tap()
+        onScan()
+    }
+
+    // MARK: Leiste mit großem Mittelknopf
+
+    private var dockBar: some View {
         let half = tabs.count / 2
         return HStack(alignment: .center, spacing: 0) {
-            ForEach(tabs.prefix(half)) { tabButton($0) }
-            scanButton
-            ForEach(tabs.suffix(from: half)) { tabButton($0) }
+            ForEach(tabs.prefix(half)) { stackedTab($0) }
+            Button(action: scan) {
+                Image(systemName: theme.scanSymbol)
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 64, height: 64)
+                    .background(theme.actionFill, in: Circle())
+                    .shadow(color: theme.accent.opacity(0.4), radius: 12, y: 5)
+                    .offset(y: -14)
+            }
+            .buttonStyle(ScaleButtonStyle())
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel(scanLabel)
+            ForEach(tabs.suffix(from: half)) { stackedTab($0) }
         }
         .padding(.horizontal, 8)
         .padding(.top, 8)
@@ -58,11 +88,10 @@ public struct TabShell: View {
         }
     }
 
-    private func tabButton(_ tab: ShellTab) -> some View {
+    private func stackedTab(_ tab: ShellTab) -> some View {
         let isSelected = selection == tab.id
         return Button {
-            if selection != tab.id { Haptics.tick() }
-            selection = tab.id
+            select(tab)
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: tab.systemImage)
@@ -81,22 +110,114 @@ public struct TabShell: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private var scanButton: some View {
-        Button {
-            Haptics.tap()
-            onScan()
-        } label: {
-            Image(systemName: theme.scanSymbol)
-                .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(theme.onAccent)
-                .frame(width: 64, height: 64)
-                .background(theme.gradient, in: Circle())
-                .shadow(color: theme.accent.opacity(0.4), radius: 12, y: 5)
-                .offset(y: -14)
+    // MARK: Schwebende Pille
+
+    private var floatingBar: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 4) {
+                ForEach(tabs) { tab in
+                    let isSelected = selection == tab.id
+                    Button {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { select(tab) }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: tab.systemImage)
+                                .font(.system(size: 18, weight: .semibold))
+                                .symbolVariant(isSelected ? .fill : .none)
+                            if isSelected {
+                                Text(tab.title)
+                                    .font(.system(size: 13, weight: .semibold, design: theme.fontDesign))
+                                    .lineLimit(1)
+                                    .fixedSize()
+                            }
+                        }
+                        .foregroundStyle(isSelected ? theme.accent : .secondary)
+                        .padding(.horizontal, isSelected ? 14 : 10)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .background(isSelected ? theme.accent.opacity(0.14) : Color.clear, in: Capsule())
+                        .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: isSelected ? nil : .infinity)
+                    .accessibilityLabel(tab.title)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .padding(6)
+            .frame(maxWidth: .infinity)
+            .background(.regularMaterial, in: Capsule())
+            .overlay { Capsule().strokeBorder(Color.secondary.opacity(0.15), lineWidth: 1) }
+            .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
+
+            Button(action: scan) {
+                Image(systemName: theme.scanSymbol)
+                    .font(.system(size: 21, weight: .bold))
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 56, height: 56)
+                    .background(theme.actionFill, in: Circle())
+                    .shadow(color: theme.accent.opacity(0.4), radius: 10, y: 5)
+            }
+            .buttonStyle(ScaleButtonStyle())
+            .accessibilityLabel(scanLabel)
         }
-        .buttonStyle(ScaleButtonStyle())
-        .frame(maxWidth: .infinity)
-        .accessibilityLabel(scanLabel)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+    }
+
+    // MARK: Klassische Leiste, Kamera-Knopf mit Beschriftung darüber
+
+    private var classicBar: some View {
+        VStack(alignment: .trailing, spacing: 10) {
+            Button(action: scan) {
+                HStack(spacing: 8) {
+                    Image(systemName: theme.scanSymbol).font(.system(size: 17, weight: .bold))
+                    Text(scanLabel)
+                        .font(.system(size: 15, weight: .semibold, design: theme.fontDesign))
+                        .lineLimit(1)
+                }
+                .foregroundStyle(theme.onAccent)
+                .padding(.horizontal, 18)
+                .frame(height: 50)
+                .background(theme.actionFill, in: theme.actionShape)
+                .shadow(color: theme.accent.opacity(0.35), radius: 10, y: 5)
+            }
+            .buttonStyle(ScaleButtonStyle())
+            .padding(.trailing, 16)
+
+            HStack(spacing: 0) {
+                ForEach(tabs) { tab in
+                    let isSelected = selection == tab.id
+                    Button {
+                        select(tab)
+                    } label: {
+                        VStack(spacing: 5) {
+                            Capsule()
+                                .fill(isSelected ? theme.accent : Color.clear)
+                                .frame(width: 26, height: 3)
+                            Image(systemName: tab.systemImage)
+                                .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
+                            Text(tab.title)
+                                .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium, design: theme.fontDesign))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, 8)
+            .background {
+                Rectangle()
+                    .fill(.bar)
+                    .ignoresSafeArea(edges: .bottom)
+                    .overlay(alignment: .top) { Divider() }
+            }
+        }
     }
 }
 
