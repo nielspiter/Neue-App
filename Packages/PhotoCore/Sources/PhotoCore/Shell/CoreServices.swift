@@ -26,6 +26,8 @@ public final class CoreServices {
         self.purchases = purchases
         self.gate = AccessGate(purchases: purchases, freeScans: config.freeScans)
         self.analysis = AnalysisClient(appID: config.id, proxy: config.proxy, demoResult: demoResult)
+        // Ebenfalls nur für Bildschirmfotos: `-showPaywall YES` öffnet die Bezahlseite sofort.
+        if UserDefaults.standard.bool(forKey: "showPaywall") { isPaywallPresented = true }
     }
 }
 

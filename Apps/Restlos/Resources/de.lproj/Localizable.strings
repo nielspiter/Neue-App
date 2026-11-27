@@ -102,7 +102,7 @@
 "home.evening" = "Guten Abend";
 "home.week" = "Dein Wochenziel";
 "home.week.done" = "Geschafft! Alles darüber ist Bonus.";
-"home.week.left" = "Noch %d Reste-Gerichte diese Woche";
+"home.week.left" = "Wochenziel: noch %d offen";
 "home.free" = "%d gratis";
 "home.recent" = "Zuletzt gefunden";
 "next.label" = "Dein nächster Schritt";

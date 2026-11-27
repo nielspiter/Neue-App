@@ -7,7 +7,6 @@ import PhotoCore
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
-    static var showPaywall: Bool { UserDefaults.standard.bool(forKey: "showPaywall") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }

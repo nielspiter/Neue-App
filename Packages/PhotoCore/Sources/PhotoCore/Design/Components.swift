@@ -92,7 +92,8 @@ public struct StatTile: View {
                 Text(label)
                     .font(theme.font(.caption))
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
         }
         .accessibilityElement(children: .combine)
