@@ -1,0 +1,43 @@
+# Rotstift (Korrekturhilfe)
+
+**Zweck:** Hausaufgabe, Test oder Klassenarbeit fotografieren und in einer Minute sehen, was richtig ist, mit Punkten,
+Notenvorschlag, kindgerechten Erklärungen und passenden Übungsaufgaben.
+
+**Zielgruppe:** Eltern von Schulkindern, Lehrkräfte und Nachhilfe in Deutschland und Österreich. Die Nutzer sind
+Erwachsene; die Inhalte sind Arbeiten von Kindern.
+
+| Was | Wert |
+|---|---|
+| Name | Rotstift (Arbeitsname) |
+| Bundle-ID | `com.nielspiter.rotstift` |
+| Proxy-ID | `correction` (`proxy/src/recipes/correction.ts`) |
+| Abos | `rotstift.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `rotstift.premium.monthly` (5,99 €), `rotstift.premium.weekly` (2,49 €) |
+| Gratis | 3 Korrekturen (unlesbare Fotos zählen nicht) |
+| Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Antworten als Zeilen, linksbündig, direkt zur Kamera, Bezahlseite „Vergleich“, Analyse als Liste zum Abhaken, Hochformat-Rahmen, Fahrplan als nummerierte Karten |
+| Aussehen | Rotstift-Rot `#C62F3A`, Tinten-Blau `#2D4E9E`, Schrift mit Serifen, Karten mit Rand |
+
+## Eigener Nutzen
+- Bis zu vier Seiten pro Arbeit.
+- Aufgabe für Aufgabe: Randzeichen wie mit dem Rotstift (Haken, halber Haken, Kreuz), Punkte, Antwort und richtige Lösung.
+- Zwei Ansichten: **„Für mich“** (Notenvorschlag als Stempel, Punkte, Fehlerart, Rat für Erwachsene) und
+  **„Fürs Kind“** (keine Note, Sterne, ermutigende Erklärung je Aufgabe).
+- Note wird auf dem Gerät berechnet: Deutschland 1 bis 6 mit Tendenz, Österreich 1 bis 5, Oberstufe 0 bis 15 Punkte.
+  Bestehensgrenze einstellbar (40 bis 60 %), ganzer Schlüssel einsehbar.
+- Nachbereitung je Arbeit als Fahrplan: gemeinsam ansehen → Fehler verstehen → drei Übungsaufgaben → nach einer Woche wiederholen.
+- Mappe nach Fächern, Lernstand mit Verlauf, Fächer-Schnitt, typischen Fehlerarten und Abzeichen.
+- Lernprofile für mehrere Kinder oder Klassen als Tier-Symbole, **ohne Namen**.
+
+## Schutz von Kindern und Daten
+- Die App fragt nie nach Namen. Tipp in der Kamera: Namen vorher abdecken. Die KI ist angewiesen, sichtbare Namen nicht zu übernehmen.
+- Alles bleibt auf dem iPhone (SwiftData). Fotos werden nur zur Auswertung gesendet und nirgends gespeichert.
+- Hinweis überall: Vorschlag der KI, es gilt die Bewertung der Lehrkraft.
+- App-Store-Einstufung: 4+; Kategorie Bildung. Nicht für die Kinder-Kategorie gedacht (Nutzer sind Erwachsene).
+
+## Offene Punkte
+- Name „Rotstift“ vor dem Start auf Markenrechte und App-Store-Verfügbarkeit prüfen.
+- Notenschlüssel unterscheiden sich je Bundesland und Schule; der eingebaute ist ein üblicher Vorschlag.
+- Qualität mit echten Fotos von Handschrift prüfen (besonders Grundschule) und den Prompt danach schärfen.
+- Später möglich: Schweiz (Noten 6 bis 1), Lehrplan-Themen je Klassenstufe, Klassensatz-Modus für Lehrkräfte.
+
+## Wünsche an den Kern
+- Keine zwingenden. Schön wäre: Seiten in der Kamera nachträglich umsortieren oder löschen können.

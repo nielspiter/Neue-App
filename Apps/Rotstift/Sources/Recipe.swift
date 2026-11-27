@@ -1,0 +1,152 @@
+import SwiftUI
+import PhotoCore
+
+/// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
+enum AppRecipe {
+    static let appID = "correction"
+
+    static let theme = Theme(
+        accent: Color(hex: 0xC62F3A),
+        accentSecondary: Color(hex: 0x2D4E9E),
+        onAccent: .white,
+        fontDesign: .serif,
+        cornerRadius: 12,
+        scanSymbol: "checkmark.circle.fill",
+        surface: .outlined,
+        buttonShape: .rounded,
+        buttonFill: .solid,
+        backdrop: .grouped,
+        headingWeight: .semibold,
+        layout: LayoutVariants(
+            shell: .classic,
+            onboardingProgress: .segments,
+            onboardingOptions: .rows,
+            onboardingCentered: false,
+            entry: .straightToScan,
+            paywall: .comparison,
+            discovery: .checklist,
+            captureFrame: .portrait,
+            roadmap: .cards
+        )
+    )
+
+    static let config = AppConfig(
+        id: appID,
+        displayName: "Rotstift",
+        theme: theme,
+        freeScans: 3,
+        subscriptions: SubscriptionConfig(
+            yearlyID: "rotstift.premium.yearly",
+            monthlyID: "rotstift.premium.monthly",
+            weeklyID: "rotstift.premium.weekly",
+            trialDays: 3
+        ),
+        legal: LegalLinks(
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/rotstift/privacy.html")!,
+            terms: LegalLinks.appleStandardTerms,
+            support: URL(string: "https://nielspiter.github.io/Neue-App/rotstift/support.html")
+        ),
+        minimumAge: nil,
+        showsEatingDisorderHelp: false,
+        showsMedicalDisclaimer: false
+    )
+
+    static let paywall = PaywallContent(
+        headline: T("paywall.headline"),
+        subheadline: T("paywall.sub"),
+        benefits: [
+            PaywallBenefit(systemImage: "checkmark.circle.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "doc.on.doc.fill", text: T("paywall.b.pages"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "face.smiling.fill", text: T("paywall.b.child"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "pencil.and.list.clipboard", text: T("paywall.b.practice"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.progress"), freeValue: "✓")
+        ],
+        symbol: "checkmark.circle.fill"
+    )
+
+    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: T("scan.title"),
+            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
+            descriptionPrompt: T("scan.describe"),
+            extraShots: [
+                ExtraShot(title: T("scan.page.2"), hint: T("scan.page.hint")),
+                ExtraShot(title: T("scan.page.3"), hint: T("scan.page.hint")),
+                ExtraShot(title: T("scan.page.4"), hint: T("scan.page.hint"))
+            ],
+            context: { context(answers: answers) }
+        )
+    }
+
+    /// Hinweise an die KI aus dem Fragebogen (ohne persönliche Daten).
+    static func context(answers: OnboardingAnswers) -> [String: String] {
+        var context: [String: String] = [:]
+        switch answers["role"] {
+        case "teacher": context["role"] = "a teacher correcting a class set"
+        case "tutor": context["role"] = "a tutor"
+        case "parent": context["role"] = "a parent helping their child"
+        default: break
+        }
+        switch answers["level"] {
+        case "primary": context["level"] = "primary school, grades 1 to 4"
+        case "secondary": context["level"] = "secondary school, grades 5 to 10"
+        case "upper": context["level"] = "upper secondary school, grades 11 to 13"
+        default: break
+        }
+        return context
+    }
+
+    static let badges: [Badge] = [
+        Badge(id: "first", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "checkmark.seal.fill"),
+        Badge(id: "five", title: T("badge.five"), detail: T("badge.five.d"), systemImage: "books.vertical.fill"),
+        Badge(id: "discussed", title: T("badge.discussed"), detail: T("badge.discussed.d"), systemImage: "bubble.left.and.bubble.right.fill"),
+        Badge(id: "practice_1", title: T("badge.practice_1"), detail: T("badge.practice_1.d"), systemImage: "pencil"),
+        Badge(id: "practice_10", title: T("badge.practice_10"), detail: T("badge.practice_10.d"), systemImage: "pencil.and.list.clipboard"),
+        Badge(id: "followup", title: T("badge.followup"), detail: T("badge.followup.d"), systemImage: "flag.checkered"),
+        Badge(id: "improved", title: T("badge.improved"), detail: T("badge.improved.d"), systemImage: "chart.line.uptrend.xyaxis"),
+        Badge(id: "perfect", title: T("badge.perfect"), detail: T("badge.perfect.d"), systemImage: "star.fill")
+    ]
+
+    /// Kurze Begrüßung: drei Seiten, dann direkt das erste Foto.
+    static var questions: [OnboardingQuestion] {
+        [
+            OnboardingQuestion(
+                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
+                kind: .info(systemImage: "checkmark.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+            ),
+            OnboardingQuestion(
+                id: "role", title: T("q.role.title"), subtitle: T("q.role.sub"),
+                kind: .choice([
+                    OnboardingOption("parent", title: T("q.role.parent"), subtitle: T("q.role.parent.sub"), systemImage: "figure.and.child.holdinghands"),
+                    OnboardingOption("teacher", title: T("q.role.teacher"), subtitle: T("q.role.teacher.sub"), systemImage: "person.crop.rectangle.stack.fill"),
+                    OnboardingOption("tutor", title: T("q.role.tutor"), subtitle: T("q.role.tutor.sub"), systemImage: "lightbulb.fill")
+                ])
+            ),
+            OnboardingQuestion(
+                id: "level", title: T("q.level.title"), subtitle: T("q.level.sub"),
+                kind: .choice([
+                    OnboardingOption("primary", title: T("q.level.primary"), subtitle: T("q.level.primary.sub"), systemImage: "pencil"),
+                    OnboardingOption("secondary", title: T("q.level.secondary"), subtitle: T("q.level.secondary.sub"), systemImage: "book.fill"),
+                    OnboardingOption("upper", title: T("q.level.upper"), subtitle: T("q.level.upper.sub"), systemImage: "graduationcap.fill")
+                ])
+            )
+        ]
+    }
+}
+
+/// Abzeichen.
+@MainActor
+enum Achievements {
+    static func evaluate(corrections: [Correction], badges: BadgeStore) {
+        badges.evaluate("first", when: !corrections.isEmpty)
+        badges.evaluate("five", when: corrections.count >= 5)
+        badges.evaluate("discussed", when: corrections.contains { $0.discussedAt != nil })
+        let solved = Insights.practiceSolved(corrections)
+        badges.evaluate("practice_1", when: solved >= 1)
+        badges.evaluate("practice_10", when: solved >= 10)
+        badges.evaluate("followup", when: corrections.contains { FollowUp.isComplete($0) })
+        badges.evaluate("improved", when: Insights.hasImproved(corrections))
+        badges.evaluate("perfect", when: corrections.contains { $0.pointsMax > 0 && $0.pointsAwarded >= $0.pointsMax })
+    }
+}
