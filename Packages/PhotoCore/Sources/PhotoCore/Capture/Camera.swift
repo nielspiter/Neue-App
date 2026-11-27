@@ -19,6 +19,8 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     private var zoomAtGestureStart: CGFloat = 1
 
     func start() {
+        // Bei automatischen Bildschirmfotos keine Kamera-Abfrage auslösen (sie bliebe über allen Fotos stehen).
+        if UserDefaults.standard.bool(forKey: "shotScan") { return }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             configureAndRun()
