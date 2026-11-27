@@ -1,0 +1,44 @@
+{
+  "is_letter": true,
+  "sender": {"name": "Finanzamt Köln-Mitte", "kind": "tax_office"},
+  "subject": "Steuerbescheid 2025",
+  "letter_date": "2026-11-20",
+  "letter_type": "decision",
+  "summary": "Das Finanzamt hat deine Steuererklärung für 2025 geprüft. Es hat weniger Fahrtkosten anerkannt als du angegeben hast. Deshalb musst du 412,00 € nachzahlen.",
+  "key_points": [
+    "Du musst 412,00 € an das Finanzamt zahlen.",
+    "Grund: Statt 220 Arbeitstagen wurden nur 180 Tage mit Fahrten anerkannt.",
+    "Wenn du nicht einverstanden bist, kannst du innerhalb eines Monats Einspruch einlegen.",
+    "Ein Einspruch stoppt die Zahlung nicht automatisch."
+  ],
+  "deadline": {"date": "2026-12-24", "kind": "pay", "description": "Bis dahin 412,00 € überweisen oder Einspruch einlegen.", "is_estimated": true},
+  "urgency": "medium",
+  "amounts": [
+    {"label": "Nachzahlung", "value": 412.00, "currency": "EUR"},
+    {"label": "Festgesetzte Einkommensteuer", "value": 3865.00, "currency": "EUR"}
+  ],
+  "references": [
+    {"label": "Steuernummer", "value": "214/5032/1187"},
+    {"label": "IBAN Finanzamt", "value": "DE86 3705 0198 0000 1234 56"},
+    {"label": "Verwendungszweck", "value": "214/5032/1187 ESt 2025"}
+  ],
+  "steps": [
+    {"title": "Bescheid prüfen", "detail": "Vergleiche die anerkannten Arbeitstage mit deinem Kalender oder deinen Unterlagen vom Arbeitgeber."},
+    {"title": "Entscheiden: zahlen oder Einspruch", "detail": "Stimmen die 180 Tage, überweise den Betrag. Waren es mehr, kannst du Einspruch einlegen und Belege nachreichen."},
+    {"title": "Zahlen oder Einspruch senden", "detail": "Überweise mit Steuernummer im Verwendungszweck oder schicke den Einspruch über ELSTER oder per Brief."},
+    {"title": "Brief ablegen", "detail": "Hebe den Bescheid mindestens bis zum nächsten Steuerjahr auf."}
+  ],
+  "reply": {
+    "needed": true,
+    "subject": "Einspruch gegen den Einkommensteuerbescheid 2025, Steuernummer 214/5032/1187",
+    "body": "Sehr geehrte Damen und Herren,\n\nhiermit lege ich gegen den Einkommensteuerbescheid 2025 vom 20.11.2026 fristgerecht Einspruch ein.\n\nIm Bescheid wurden nur 180 Arbeitstage mit Fahrten zur Arbeit anerkannt. Ich bin im Jahr 2025 an [Anzahl] Tagen zur Arbeit gefahren. Eine Bestätigung meines Arbeitgebers reiche ich nach.\n\nIch bitte um Überprüfung und Änderung des Bescheids.\n\nMit freundlichen Grüßen\n\n[Vorname Nachname]\n[Adresse]\n[Datum], [Unterschrift]"
+  },
+  "terms": [
+    {"term": "Bescheid", "meaning": "Eine offizielle Entscheidung der Behörde. Sie gilt, wenn du nicht rechtzeitig widersprichst."},
+    {"term": "Einspruch", "meaning": "So sagst du dem Finanzamt, dass du nicht einverstanden bist. Er ist kostenlos."},
+    {"term": "Entfernungspauschale", "meaning": "Geld, das du für deinen Weg zur Arbeit von der Steuer absetzen kannst."},
+    {"term": "Rechtsbehelfsbelehrung", "meaning": "Der Teil im Brief, der erklärt, wie und bis wann du dich wehren kannst."}
+  ],
+  "help": {"level": "advice_center", "topic": "tax", "reason": "Wenn du unsicher bist, ob sich ein Einspruch lohnt, kann ein Lohnsteuerhilfeverein den Bescheid prüfen."},
+  "note": ""
+}
