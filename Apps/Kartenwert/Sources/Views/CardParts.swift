@@ -131,7 +131,7 @@ struct SubScores: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            ForEach(condition.parts, id: \.key) { part in
+            ForEach(condition.parts) { part in
                 HStack(spacing: 10) {
                     Text(T("cond.\(part.key)"))
                         .font(theme.font(.subheadline))

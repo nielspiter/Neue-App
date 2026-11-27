@@ -49,9 +49,9 @@ enum LivePrices {
         var request = URLRequest(url: url, timeoutInterval: 8)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("Kartenwert/1.0", forHTTPHeaderField: "User-Agent")
-        guard let (data, response) = try? await session.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return data
+        guard let result = try? await session.data(for: request),
+              (result.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        return result.0
     }
 
     private static func magic(_ card: CardFacts, session: URLSession) async -> Double? {
@@ -91,7 +91,7 @@ enum LivePrices {
         let first = printed.split(separator: "/").first.map(String.init) ?? ""
         let trimmed = first.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty, trimmed.allSatisfy(\.isNumber) else { return trimmed }
-        let stripped = trimmed.drop { $0 == "0" }
+        let stripped = trimmed.drop(while: { $0 == "0" })
         return stripped.isEmpty ? "0" : String(stripped)
     }
 

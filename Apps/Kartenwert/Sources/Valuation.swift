@@ -89,7 +89,7 @@ enum Valuation {
             let current = table[card.gameKind] ?? (0, 0)
             table[card.gameKind] = (current.0 + unitValue(of: card) * Double(quantity), current.1 + quantity)
         }
-        return table.map { ($0.key, $0.value.0, $0.value.1) }.sorted { $0.value > $1.value }
+        return table.map { (game: $0.key, value: $0.value.0, count: $0.value.1) }.sorted { $0.value > $1.value }
     }
 
     /// Wertvollste Karten (nach Wert pro Exemplar).

@@ -111,10 +111,16 @@ struct CardCondition: Codable, Equatable {
     /// Kürzel wie auf Cardmarket, z. B. "NM".
     var short: String { T("grade.\(safeGrade).short") }
 
+    struct Part: Identifiable, Equatable {
+        var key: String
+        var value: Int
+        var id: String { key }
+    }
+
     /// Teilnoten auf 1 bis 10 begrenzt.
-    var parts: [(key: String, value: Int)] {
+    var parts: [Part] {
         [("centering", centering), ("corners", corners), ("edges", edges), ("surface", surface)]
-            .map { ($0.0, min(max($0.1, 1), 10)) }
+            .map { Part(key: $0.0, value: min(max($0.1, 1), 10)) }
     }
 
     /// Durchschnitt der Teilnoten (1 bis 10).
