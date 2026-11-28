@@ -133,6 +133,12 @@ extension Selling {
         var level = Confidence(analysis.brandConfidence).level
         if analysis.item.brand.isEmpty { level = min(level, 2) }
         if !analysis.note.isEmpty { level -= 1 }
+        // Ehrlich bleiben (Gegenprüfung 28.11.: dasselbe Foto streute bis 75 %): „Recht sicher" nur, wenn die Marke
+        // vom Etikett stammt, nichts auf Echtheit geprüft werden muss und die Spanne eng ist.
+        let spread = analysis.price.low > 0 ? analysis.price.high / analysis.price.low : 99
+        if spread > 1.8 || analysis.needsAuthenticityCheck || analysis.materialBasis == "unknown" && analysis.brandClues?.isEmpty != false {
+            level = min(level, 2)
+        }
         switch max(level, 1) {
         case 3...: return .high
         case 2: return .medium
@@ -167,6 +173,15 @@ enum ListingPlatform: String, CaseIterable, Identifiable {
     case vinted, kleinanzeigen, ebay
 
     var id: String { rawValue }
+
+    /// Seite „Artikel einstellen“ der Plattform. Öffnet die App der Plattform, wenn sie installiert ist (universeller Link).
+    var sellURL: URL {
+        switch self {
+        case .vinted: return URL(string: "https://www.vinted.de/items/new")!
+        case .kleinanzeigen: return URL(string: "https://www.kleinanzeigen.de/p-anzeige-aufgeben.html")!
+        case .ebay: return URL(string: "https://www.ebay.de/sl/sell")!
+        }
+    }
 
     var name: String {
         switch self {
@@ -409,3 +424,67 @@ extension Selling {
     }
 }
 
+
+
+// MARK: Angebot prüfen (Bereich aus Kaufradar, Entscheidung des Inhabers 28.11.)
+
+/// Urteil über ein fremdes Angebot: verlangter Preis gegen die Schätzung.
+enum BargainVerdict: String, Codable {
+    case great, fair, pricey, tooHigh
+
+    var title: String { T("bargain.verdict.\(rawValue)") }
+    var systemImage: String {
+        switch self {
+        case .great: return "hand.thumbsup.fill"
+        case .fair: return "checkmark.circle.fill"
+        case .pricey: return "exclamationmark.circle.fill"
+        case .tooHigh: return "xmark.octagon.fill"
+        }
+    }
+}
+
+/// Eine gespeicherte Prüfung (nur auf dem Gerät, ohne Foto).
+struct BargainCheck: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var title: String
+    var asking: Double
+    var estimate: PriceEstimate
+    var verdict: BargainVerdict
+    var offer: Double
+    var date: Date
+}
+
+extension Selling {
+    static func bargainVerdict(asking: Double, estimate: PriceEstimate) -> BargainVerdict {
+        let value = estimate.normalized
+        if asking <= value.low { return .great }
+        if asking <= value.typical { return .fair }
+        if asking <= value.high { return .pricey }
+        return .tooHigh
+    }
+
+    /// Gegenangebot: etwa 15 % unter dem verlangten Preis, nie über dem realistischen Wert und nie unter dem Preis für schnellen Verkauf.
+    static func counterOffer(asking: Double, estimate: PriceEstimate) -> Double {
+        let value = estimate.normalized
+        guard asking > 0 else { return 0 }
+        let target = min(asking * 0.85, value.typical)
+        return min(Money.roundedToFriendly(max(target, value.low)), asking)
+    }
+
+    /// Spielraum beim Weiterverkauf (realistischer Wert minus Kaufpreis); negativ heißt Verlust.
+    static func resaleMargin(asking: Double, estimate: PriceEstimate) -> Double {
+        estimate.normalized.typical - asking
+    }
+
+    static let bargainHistoryKey = "wiederwert.bargains"
+
+    static func loadBargains(_ defaults: UserDefaults = .standard) -> [BargainCheck] {
+        guard let data = defaults.data(forKey: bargainHistoryKey) else { return [] }
+        return (try? JSONDecoder().decode([BargainCheck].self, from: data)) ?? []
+    }
+
+    static func saveBargain(_ check: BargainCheck, _ defaults: UserDefaults = .standard) {
+        let all = Array(([check] + loadBargains(defaults).filter { $0.id != check.id }).prefix(50))
+        if let data = try? JSONEncoder().encode(all) { defaults.set(data, forKey: bargainHistoryKey) }
+    }
+}

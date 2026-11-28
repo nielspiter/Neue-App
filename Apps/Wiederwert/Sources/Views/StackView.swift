@@ -87,6 +87,15 @@ struct StackView: View {
         }
     }
 
+    /// Summe der Inseratspreise aller noch nicht verkauften Teile (Sammlung mit Gesamtwert, Vorlage Flippr).
+    private var openValue: String? {
+        let open = items.filter { !$0.stage.isSold }
+        let prices = open.compactMap { Selling.listingPrice(of: $0) }
+        guard !prices.isEmpty else { return nil }
+        let currency = open.first?.analysis?.price.normalized.currency ?? "EUR"
+        return Money.format(prices.reduce(0, +), currency: currency)
+    }
+
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(items.isEmpty ? T("stack.hero.empty") : T("stack.hero.caption"))
@@ -105,12 +114,23 @@ struct StackView: View {
                     }
                 }
             }
-            Button(action: onScan) {
-                Label(items.isEmpty ? T("stack.scan.first") : T("stack.scan.next"), systemImage: "camera.fill")
+            if showPrice, let total = openValue {
+                Divider()
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("stack.total")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Spacer()
+                    Text(total).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
+                }
             }
-            .buttonStyle(.primary)
-            Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            // Ein einziger Weg zur Kamera: der Mittelknopf der Menüleiste. Nur der leere Stapel zeigt zusätzlich einen großen Knopf.
+            if items.isEmpty {
+                Button(action: onScan) {
+                    Label(T("stack.scan.first"), systemImage: "camera.fill")
+                }
+                .buttonStyle(.primary)
+                Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -193,7 +213,7 @@ struct StackItemView: View {
                         item.marketplace = platform.rawValue
                         markReady()
                         let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping), platform: platform)
-                        shareItems = Handover.items(title: text.title, text: text.text, photo: item.photo.flatMap(UIImage.init(data:)))
+                        shareItems = ListingHandover.items(title: text.title, text: text.text, photo: item.photo.flatMap(UIImage.init(data:)))
                     } label: {
                         Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
                     }

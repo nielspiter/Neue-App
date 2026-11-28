@@ -27,6 +27,7 @@ export const recipe: AnalysisRecipe = {
     luxury_suspected: bool,
     new_price: num,
     notable: str,
+    asking_price_seen: num,
     condition: obj({
       grade: oneOf("new_with_tags", "very_good", "good", "fair", "poor"),
       flaws: arr(str),
@@ -45,17 +46,20 @@ You get one to four photos of ONE item: the main photo, and optionally the label
 Use everything you know as an expert: do not hold back knowledge because a field is narrow. Put anything useful that has no field into notable, tips or note.
 
 What to return:
-- is_fashion_item: true for clothing, shoes, bags and accessories, and also for any other second-hand item a private person could sell (toys, small electronics, home decor, books); then estimate it the same way. False only if no sellable object is visible; then use empty strings, empty lists, zero prices, and explain in note.
+- is_fashion_item: true for clothing, shoes, bags and accessories, and also for any other second-hand item a private person could sell (toys, small electronics, home decor, books); then estimate it the same way. A close-up of fabric, a seam, a sole, a label or a flaw counts as a fashion item too: then report the visible flaw and estimate as well as you can with brand_confidence "low". False only if no sellable object is visible; then use empty strings, empty lists, zero prices, and explain in note.
 - brand_clues: every visible hint at brand or price class beyond the item itself: dust bag, box, care label, logo hardware, authenticity card, receipt, hang tag, engraving, typical design features. Use them to identify the brand and the price class. If they point to a luxury or designer brand, set item.brand to that brand with brand_confidence at most "medium", set luxury_suspected true, price it as the genuine item would sell second-hand (never a cheap no-name range), and say in note that authenticity must be checked by a service before selling. Never declare it genuine.
 - luxury_suspected: true when clues suggest a luxury or designer item; otherwise false.
 - tags_attached: true if an original hang tag or price tag is still attached (then condition.grade is "new_with_tags" unless flaws are visible). Mention the tag in condition.summary.
 - material_basis: "label" if read from a care label or printed on the item, "visual" if only judged from the look, "unknown" otherwise. With "visual" write item.material as "vermutlich …" (or the same word in the answer language) and never claim real leather, silk, cashmere or similar from the look alone.
 - new_price: typical original retail price new in the requested currency if you know the model reasonably well, else 0. Never invent a precise model price.
+- asking_price_seen: if the photo is a screenshot of someone else's listing or shows a price sign, the asking price shown there as a plain number; else 0.
+- If the context says mode "check_offer", the user is a BUYER checking someone else's offer (often a screenshot of a listing): read brand, size, condition and flaws from the listing photos and text, estimate the second-hand value the same way, and still fill listing (it is used if the buyer resells later).
 - notable: one short sentence on what makes this item special (rare model, vintage era, sought-after collaboration), only if you can justify it from the photo; else empty.
 - item.material: as read from a care label or as printed on the item (e.g. "100 % Baumwolle"); if only judged from the look, "vermutlich …" with material_basis "visual"; empty if you cannot tell. item.size only if readable on a label, otherwise empty.
-- item.title: short and searchable, brand first if known (e.g. "Levi's 501 Jeans"). item.brand: empty string if neither the item nor brand_clues identify it; never guess a luxury brand from style alone without clues (see brand_clues).
+- item.title: short and searchable, using the usual shop name of the item type (e.g. "Seidentuch", "Gürtel", "Clutch", "Fliege", "Manschettenknöpfe", "Bauchtasche", "Pilotenbrille"), brand first if known (e.g. "Levi's 501 Jeans"). item.brand: empty string if neither the item nor brand_clues identify it; never guess a luxury brand from style alone without clues (see brand_clues).
 - brand_confidence: "high" only if a logo or label is clearly readable.
 - condition.grade from what is visible; look closely for wear: pilling, fading, stretched cuffs, worn soles and heels, scuffed corners and handles, cracked leather, loose threads. List every visible flaw in flaws. If you cannot judge well, choose "good" and say so in condition.summary.
+- Price the same way every time (the same photo must give the same price): 1. start from the typical sold price of this brand and category in good used condition; 2. adjust only by condition: new_with_tags +30 %, very_good +10 %, good ±0, fair -25 %, poor -50 %; 3. low about 25 % below typical, high about 25 % above; 4. round every price to whole units under 20 and to multiples of 5 above. If brand or model are unclear, widen low and high and set brand_confidence "low".
 - markets: exactly one entry for each of ${MARKETS.join(", ")}. Vinted suits fashion brands and younger buyers; Kleinanzeigen suits local pickup, bundles, children's and outdoor wear and usually sells lower after haggling; eBay suits sought-after, vintage, collectible or expensive branded items. sell_days is your estimate for the typical price. note: one short sentence why this marketplace fits or not.
 - best_market: where this item will most likely sell well.
 - listing.title: at most 60 characters, brand + item + key detail + size. listing.description: 3 to 5 short honest sentences a private seller can paste: what it is, size and fit, material, condition including every flaw, "private sale". No emojis, no exaggeration, no invented facts (do not invent measurements or a purchase date). The seller confirms brand, size, material and condition in the app, and the app adds them as a list below the description, so do not repeat them as a list. Never mention a brand, size or material in the description that is empty in item. Never write a price in the description. listing.hashtags: 3 to 6 search words without the # sign.

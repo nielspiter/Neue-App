@@ -79,8 +79,21 @@ final class WiederwertTests: XCTestCase {
         analysis.brandConfidence = "high"
         analysis.note = ""
         analysis.item.brand = "Levi's"
+        analysis.price = PriceEstimate(low: 24, typical: 30, high: 38, currency: "EUR")
         XCTAssertEqual(Selling.confidence(of: analysis), .high)
         analysis.item.brand = ""
+        XCTAssertNotEqual(Selling.confidence(of: analysis), .high)
+    }
+
+    func testNeverVerySureWithWideRangeOrLuxuryDoubt() throws {
+        var analysis = try demo()
+        analysis.brandConfidence = "high"
+        analysis.note = ""
+        analysis.item.brand = "Levi's"
+        analysis.price = PriceEstimate(low: 15, typical: 30, high: 45, currency: "EUR")
+        XCTAssertNotEqual(Selling.confidence(of: analysis), .high)
+        analysis.price = PriceEstimate(low: 24, typical: 30, high: 38, currency: "EUR")
+        analysis.luxurySuspected = true
         XCTAssertNotEqual(Selling.confidence(of: analysis), .high)
     }
 
@@ -176,5 +189,30 @@ final class WiederwertTests: XCTestCase {
         let review = Selling.week(entries: [(old, old, old, 50), (recent, recent, recent, 20), (recent, nil, nil, 0)], now: now)
         XCTAssertEqual(review, WeekReview(added: 2, listed: 1, sold: 1, earned: 20))
     }
-}
 
+    func testBargainVerdictAndCounterOffer() {
+        let estimate = PriceEstimate(low: 20, typical: 30, high: 40, currency: "EUR")
+        XCTAssertEqual(Selling.bargainVerdict(asking: 18, estimate: estimate), .great)
+        XCTAssertEqual(Selling.bargainVerdict(asking: 30, estimate: estimate), .fair)
+        XCTAssertEqual(Selling.bargainVerdict(asking: 38, estimate: estimate), .pricey)
+        XCTAssertEqual(Selling.bargainVerdict(asking: 60, estimate: estimate), .tooHigh)
+        // Gegenangebot nie über dem verlangten Preis, nie über dem realistischen Wert, nie unter dem Schnellpreis.
+        XCTAssertLessThanOrEqual(Selling.counterOffer(asking: 18, estimate: estimate), 18)
+        XCTAssertEqual(Selling.counterOffer(asking: 60, estimate: estimate), 30)
+        XCTAssertGreaterThanOrEqual(Selling.counterOffer(asking: 22, estimate: estimate), 18)
+        XCTAssertEqual(Selling.resaleMargin(asking: 18, estimate: estimate), 12)
+    }
+
+    func testBargainHistoryIsLocalAndNewestFirst() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "bargain-test"))
+        defaults.removePersistentDomain(forName: "bargain-test")
+        let estimate = PriceEstimate(low: 20, typical: 30, high: 40, currency: "EUR")
+        Selling.saveBargain(BargainCheck(title: "A", asking: 25, estimate: estimate, verdict: .fair, offer: 22, date: .now), defaults)
+        Selling.saveBargain(BargainCheck(title: "B", asking: 50, estimate: estimate, verdict: .tooHigh, offer: 30, date: .now), defaults)
+        XCTAssertEqual(Selling.loadBargains(defaults).map(\.title), ["B", "A"])
+    }
+
+    func testPlatformSellLinksAreHttps() {
+        for platform in ListingPlatform.allCases { XCTAssertEqual(platform.sellURL.scheme, "https") }
+    }
+}

@@ -8,6 +8,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "home"
     @State private var showScan = false
+    @State private var showBargain = false
 
     var body: some View {
         TabShell(
@@ -15,8 +16,8 @@ struct RootView: View {
                 ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
                     StackView(onScan: { showScan = true })
                 },
-                ShellTab(id: "items", title: T("tab.items"), systemImage: "hanger") {
-                    ItemsView(onScan: { showScan = true })
+                ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
+                    BargainView(onCheck: { showBargain = true })
                 },
                 ShellTab(id: "earnings", title: T("tab.earnings"), systemImage: "banknote") {
                     EarningsView(onScan: { showScan = true })
@@ -55,11 +56,28 @@ struct RootView: View {
                 )
             }
         }
-        .reviewPrompt(core: core, isBusy: showScan)
+        .fullScreenCover(isPresented: $showBargain) {
+            ScanFlowView<ResaleAnalysis, BargainResultView>(
+                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), checkingOffer: true),
+                countsAsScan: { $0.isUsable },
+                rejection: { output in
+                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("bargain.none.body") : output.note)
+                },
+                onClose: { showBargain = false }
+            ) { scan in
+                BargainResultView(
+                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    onRetake: scan.retake,
+                    onDone: { scan.close() }
+                )
+            }
+        }
+        .reviewPrompt(core: core, isBusy: showScan || showBargain)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            showScan = true
+            // Bildschirmfoto der Angebots-Prüfung (`-shotBargain YES`).
+            if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { showScan = true }
         }
     }
 }
@@ -93,7 +111,9 @@ enum ScreenshotSupport {
             analysis.markets = demo.markets.map {
                 MarketQuote(marketplace: $0.marketplace, low: $0.low * factor, typical: $0.typical * factor, high: $0.high * factor, sellDays: $0.sellDays, note: $0.note)
             }
-            let item = ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
+            // Freie Beispielfotos (Lizenz in Resources/Samples/LIZENZEN.md), falls vorhanden.
+            let photo = Bundle.main.url(forResource: "sample-\(index + 1)", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+            let item = ClosetItem(analysis: analysis, photo: photo, strategy: .fair)
             item.createdAt = Calendar.current.date(byAdding: .day, value: -index * 2, to: .now) ?? .now
             item.stage = sample.3
             if sample.3 >= .priced { item.askingPrice = Money.roundedToFriendly(sample.2 * 1.1) }
