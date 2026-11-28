@@ -1,0 +1,179 @@
+import XCTest
+import PhotoCore
+@testable import Wandklar
+
+final class WandklarTests: XCTestCase {
+    private func demo() throws -> MoldAnalysis {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoMold", withExtension: "json"))
+        return try JSONDecoder().decode(MoldAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    func testDemoDecodes() throws {
+        let analysis = try demo()
+        XCTAssertTrue(analysis.isUsable)
+        XCTAssertEqual(analysis.kind, .mold)
+        XCTAssertEqual(analysis.aiUrgency, .actSoon)
+        XCTAssertFalse(analysis.causes.isEmpty)
+        XCTAssertTrue(Rules.diyRemovalAllowed(analysis, sensitive: false))
+    }
+
+    /// Große Fläche, empfindliche Personen, tiefer Befall, Leck: nie selbst entfernen, auch wenn die KI es erlaubt.
+    func testSafetyRulesOverrideTheAI() throws {
+        var large = try demo()
+        large.areaCm2 = 6000
+        XCTAssertTrue(Rules.needsProfessional(large, sensitive: false))
+        XCTAssertFalse(Rules.diyRemovalAllowed(large, sensitive: false))
+        XCTAssertEqual(Rules.urgency(large, sensitive: false), .actNow)
+
+        let normal = try demo()
+        XCTAssertFalse(Rules.diyRemovalAllowed(normal, sensitive: true))
+        XCTAssertEqual(Rules.urgency(normal, sensitive: true), .actSoon)
+
+        var deep = try demo()
+        deep.depth = "into_material"
+        XCTAssertFalse(Rules.diyRemovalAllowed(deep, sensitive: false))
+
+        var leak = try demo()
+        leak.causes = [CauseEstimate(cause: "leak", likelihood: 60, reason: ""), CauseEstimate(cause: "ventilation", likelihood: 40, reason: "")]
+        XCTAssertTrue(Rules.needsProfessional(leak, sensitive: false))
+
+        var noSteps = try demo()
+        noSteps.removal.steps = []
+        XCTAssertFalse(Rules.diyRemovalAllowed(noSteps, sensitive: false))
+    }
+
+    func testUrgencyIsNeverLoweredAndRecheckIsBounded() throws {
+        var analysis = try demo()
+        analysis.urgency = "act_now"
+        XCTAssertEqual(Rules.urgency(analysis, sensitive: false), .actNow)
+        analysis.recheckDays = 14
+        XCTAssertEqual(Rules.recheckDays(analysis, sensitive: false), 3)
+        analysis.urgency = "observe"
+        analysis.recheckDays = 90
+        XCTAssertEqual(Rules.recheckDays(analysis, sensitive: false), 30)
+        analysis.recheckDays = 0
+        XCTAssertEqual(Rules.recheckDays(analysis, sensitive: false), 7)
+    }
+
+    func testSensitiveHousehold() {
+        XCTAssertFalse(Rules.isSensitive(OnboardingAnswers(values: [:])))
+        XCTAssertFalse(Rules.isSensitive(OnboardingAnswers(values: ["household": "none"])))
+        XCTAssertTrue(Rules.isSensitive(OnboardingAnswers(values: ["household": "kids,lungs"])))
+    }
+
+    func testGrowthTrend() {
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 650), .growing)
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 540), .stable)
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 300), .shrinking)
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 0), .gone)
+        XCTAssertEqual(Growth.trend(previous: 0, latest: 0), .unknown)
+        XCTAssertEqual(Growth.percentChange(previous: 400, latest: 500), 25)
+        XCTAssertNil(Growth.percentChange(previous: 0, latest: 500))
+    }
+
+    func testCauseCheckShiftsTheEstimate() {
+        let ai = [CauseEstimate(cause: "ventilation", likelihood: 50, reason: ""), CauseEstimate(cause: "leak", likelihood: 50, reason: "")]
+        let photoOnly = CauseCheck.rank(ai: ai, answers: [:])
+        XCTAssertEqual(photoOnly.map(\.percent).reduce(0, +), 100)
+        let rainy = CauseCheck.rank(ai: ai, answers: ["after_rain": .yes, "water_above": .yes, "windows_wet": .no])
+        XCTAssertEqual(rainy.first?.cause, .leak)
+        let humid = CauseCheck.rank(ai: ai, answers: ["windows_wet": .yes, "laundry": .yes, "after_rain": .no])
+        XCTAssertEqual(humid.first?.cause, .ventilation)
+        let total = humid.map(\.percent).reduce(0, +)
+        XCTAssertTrue((99...101).contains(total))
+        XCTAssertTrue(CauseCheck.rank(ai: [], answers: [:]).isEmpty)
+    }
+
+    func testCauseAnswersRoundTrip() {
+        let answers: [String: CauseCheck.Answer] = ["laundry": .yes, "outer_wall": .no, "summer_too": .unknown]
+        let raw = CauseCheck.encode(answers)
+        XCTAssertEqual(raw, "laundry:y,outer_wall:n,summer_too:u")
+        XCTAssertEqual(CauseCheck.decode(raw), answers)
+        XCTAssertEqual(CauseCheck.answeredCount(answers), 2)
+        XCTAssertTrue(CauseCheck.decode("kaputt,x:z").isEmpty)
+    }
+
+    func testClimateMath() {
+        // 20 °C und 50 % ergeben einen Taupunkt von etwa 9,3 °C.
+        XCTAssertEqual(Climate.dewPoint(temperature: 20, humidity: 50), 9.3, accuracy: 0.2)
+        // An einer 5 Grad kälteren Ecke steigt die Feuchte von 60 % auf etwa 82 %.
+        XCTAssertEqual(Climate.surfaceHumidity(temperature: 20, humidity: 60), 82, accuracy: 2)
+        XCTAssertEqual(Climate.rating(temperature: 21, humidity: 45), .good)
+        XCTAssertEqual(Climate.rating(temperature: 20, humidity: 35), .dry)
+        XCTAssertEqual(Climate.rating(temperature: 20, humidity: 62), .elevated)
+        XCTAssertEqual(Climate.rating(temperature: 20, humidity: 75), .high)
+    }
+
+    func testAiringPlan() {
+        let winter = AiringPlan.make(people: 1, laundryInside: false, month: 1)
+        XCTAssertEqual(winter.hours, [7, 14, 21])
+        XCTAssertEqual(winter.minutes, 5)
+        let busy = AiringPlan.make(people: 4, laundryInside: true, month: 7)
+        XCTAssertEqual(busy.perDay, 5)
+        XCTAssertEqual(busy.minutes, 25)
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let morning = calendar.date(from: DateComponents(year: 2026, month: 1, day: 10, hour: 9, minute: 30))!
+        XCTAssertEqual(calendar.component(.hour, from: winter.next(after: morning, calendar: calendar)!), 14)
+        let late = calendar.date(from: DateComponents(year: 2026, month: 1, day: 10, hour: 22, minute: 0))!
+        let next = winter.next(after: late, calendar: calendar)!
+        XCTAssertEqual(calendar.component(.day, from: next), 11)
+        XCTAssertEqual(calendar.component(.hour, from: next), 7)
+    }
+
+    func testAiringLogCountsFullDays() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "wandklar.tests"))
+        defaults.removePersistentDomain(forName: "wandklar.tests")
+        let plan = AiringPlan(hours: [7, 21], minutes: 5)
+        AiringLog.toggle(hour: 7, plan: plan, defaults: defaults)
+        XCTAssertTrue(AiringLog.fullDays(defaults: defaults).isEmpty)
+        AiringLog.toggle(hour: 21, plan: plan, defaults: defaults)
+        XCTAssertEqual(AiringLog.fullDays(defaults: defaults).count, 1)
+        AiringLog.toggle(hour: 21, plan: plan, defaults: defaults)
+        XCTAssertTrue(AiringLog.fullDays(defaults: defaults).isEmpty)
+        defaults.removePersistentDomain(forName: "wandklar.tests")
+    }
+
+    func testPlannerSteps() {
+        var facts = SpotPlanner.Facts(checkCount: 1, causeAnswered: 0, topCause: .ventilation, airingActive: false,
+                                      diyAllowed: true, needsPro: false, isTenant: true, landlordNotified: false,
+                                      manualDone: [], isResolved: false)
+        XCTAssertEqual(SpotPlanner.steps(facts), ["photo", "cause", "air", "remove", "landlord", "recheck", "resolve"])
+        XCTAssertEqual(SpotPlanner.current(facts), "cause")
+        facts.causeAnswered = 6
+        facts.airingActive = true
+        facts.manualDone = ["remove"]
+        XCTAssertEqual(SpotPlanner.current(facts), "landlord")
+
+        let leak = SpotPlanner.Facts(checkCount: 2, causeAnswered: 5, topCause: .leak, airingActive: false,
+                                     diyAllowed: false, needsPro: true, isTenant: false, landlordNotified: false,
+                                     manualDone: ["pro"], isResolved: false)
+        XCTAssertEqual(SpotPlanner.steps(leak), ["photo", "cause", "pro", "recheck", "resolve"])
+        XCTAssertEqual(SpotPlanner.current(leak), "resolve")
+        XCTAssertEqual(SpotPlanner.progress(leak), 0.8, accuracy: 0.001)
+    }
+
+    func testDefectLetterContainsTheFacts() {
+        let text = DefectLetter.text(DefectLetter.Input(
+            roomTitle: "Schlafzimmer", label: "Ecke", description: "Dunkle Flecken auf der Tapete.",
+            firstSeen: Date(timeIntervalSince1970: 1_780_000_000), photoCount: 3, trend: .growing, areaCm2: 600
+        ))
+        XCTAssertTrue(text.contains("Schlafzimmer (Ecke)"))
+        XCTAssertTrue(text.contains("Dunkle Flecken auf der Tapete."))
+        XCTAssertTrue(text.contains("3"))
+        XCTAssertFalse(text.contains("%@"))
+    }
+
+    func testAreaTexts() {
+        XCTAssertEqual(AreaText.shareOfLimit(2500), 0.5, accuracy: 0.001)
+        XCTAssertEqual(AreaText.shareOfLimit(9000), 1)
+        XCTAssertNotEqual(AreaText.comparison(100), AreaText.comparison(6000))
+    }
+
+    func testContextHasNoPersonalData() {
+        let context = AppRecipe.context(answers: OnboardingAnswers(values: ["housing": "rent", "household": "kids,none"]))
+        XCTAssertEqual(Set(context.keys), ["housing", "sensitive"])
+        XCTAssertEqual(context["sensitive"], "baby or small children")
+    }
+}

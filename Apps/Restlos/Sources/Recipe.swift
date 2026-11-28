@@ -56,13 +56,14 @@ enum AppRecipe {
         benefits: [
             PaywallBenefit(systemImage: "refrigerator.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
             PaywallBenefit(systemImage: "list.bullet.clipboard.fill", text: T("paywall.b.steps"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "calendar.badge.clock", text: T("paywall.b.pantry"), freeValue: "✓"),
             PaywallBenefit(systemImage: "leaf.fill", text: T("paywall.b.rescue"), freeValue: "✓"),
             PaywallBenefit(systemImage: "bookmark.fill", text: T("paywall.b.save"), freeValue: "✓")
         ],
         symbol: "refrigerator.fill"
     )
 
-    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, useFirst: [String] = []) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -80,6 +81,7 @@ enum AppRecipe {
                 if let servings = answers["servings"] { context["servings"] = servings }
                 if let minutes = answers["time"] { context["max_minutes"] = minutes }
                 if let skill = answers["skill"] { context["skill"] = skill }
+                if !useFirst.isEmpty { context["use_first"] = useFirst.joined(separator: ", ") }
                 return context
             }
         )
