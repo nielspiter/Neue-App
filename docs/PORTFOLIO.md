@@ -99,7 +99,6 @@ An keiner App wird angehalten.
 | GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 63 % | offen | Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Tage wechseln |
 | Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
 | Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
-| Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | offen | offen | Zahl fehlt noch |
 | Fundwert | im Soll benannt | ja | 79 % | offen | Direktvergleich Nr. 24, Erinnerungen, Wert-Verlauf der Sammlung |
 | Briefklar | Brief verstanden, Levamio, Amtwise, Postklar | ja | 73 % | offen | Rückfragen, Abdecken vor dem Senden, PDF oder Bildschirmfoto statt Kamera (alle Kern) |
 | Wandklar | MoldIQ, RepairLens, „Soll ich lüften?“ | ja | 75 % | offen | Messgerät fotografieren, Rückfrage (Kern), Außenwerte von Hand |
@@ -114,4 +113,7 @@ An keiner App wird angehalten.
 | Haarbild | HairKit, Plume, Regrowl | ja | 80 % (Code, ungebaut) | offen | Neigung und Vorher-Foto in der Kamera (Kern), Widget, Direktvergleich Nr. 24 |
 | Entdeckerfuchs | Seek, BioSnap, ChatKids | ja | 88 % (Code, ungebaut) | offen | Direktvergleich Nr. 24, Familienfreigabe des Abos, Erkennen ohne Internet |
 | Bauchgefühl | Nevie u. a. | ja | 82 % (Code, ungebaut) | offen | Lebensmittel-Liste 69 statt 400, Nachfragen (Kern), Quelle antippbar |
+| Ketoblick | Carb Manager, Stupid Simple Keto, CarbZen | ja | 100 % (2 Zeilen ungebaut) | offen | Freigabe und Direktvergleich Nr. 24, Preis erst auf der Bezahlseite (Kern), Belegfotos |
+| Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | 94 % (ungebaut) | offen | Bau und Fotos, Erinnerung als Mitteilung, Familienfreigabe des Abos |
+| Stilfaden | Alta, Whering, Indyx (dazu Acloset, Fits) | ja | 87 % | offen | Nachfragen zum Ergebnis, Wochenplan, Belege Nr. 24 |
 | alle übrigen | ja, siehe `docs/branche/funktionen/README.md` | Blatt liegt vor, Übernahme ins Soll offen | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |
