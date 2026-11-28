@@ -46,7 +46,8 @@ Rules:
 - Before answering, check every recipe against the diet and allergies once more and replace any recipe that breaks them. Visible animal products in the fridge are NOT a reason to use them when the diet forbids them.
 - Steps: 4 to 8 short, clear steps.
 - A shopping receipt counts as a food scene: list the food items printed on it (skip non-food lines like bags, deposit, detergent), translate store abbreviations into plain names, take amount and est_value from the receipt line if readable, use_within_days from the typical shelf life of a freshly bought item, confidence "high" only if the line is clearly readable.
-- If the photo shows no food for people, set is_food_scene to false, return empty lists and explain in tip. This includes: an empty or almost empty fridge or shelf (fewer than 2 usable food items), pet food or animal feed (dry food, kibble, bird seed), drinks only, non-food items.
+- If the photo shows no food for people, set is_food_scene to false, return empty lists and explain in tip. This includes: a completely empty fridge or shelf, pet food or animal feed (dry food, kibble, bird seed), drinks or water only, non-food items. A single food (for example a bag of potatoes) IS a food scene.
+- A dark or blurry photo is still a food scene if you can recognise any food; then use confidence "low" for unclear items instead of rejecting.
 - tip: one short sentence on storing or using up food.
 - Write all text in ${languageName(language)}.`,
   userText: (ctx) => {

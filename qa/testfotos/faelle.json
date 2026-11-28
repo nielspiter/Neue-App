@@ -541,13 +541,8 @@
         },
         {
           "id": "kassenzettel",
-          "search": "supermarket grocery receipt",
+          "search": "Kassenbon Supermarkt",
           "gate": true
-        },
-        {
-          "id": "leerer-kuehlschrank",
-          "search": "empty refrigerator",
-          "gate": false
         },
         {
           "id": "tierfutter",
@@ -1787,7 +1782,7 @@
         },
         {
           "id": "hantel",
-          "search": "dumbbells on gym floor",
+          "search": "dumbbell rack gym equipment",
           "gate": false
         },
         {
