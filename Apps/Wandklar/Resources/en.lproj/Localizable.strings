@@ -371,3 +371,13 @@
 "air.outside.yes" = "Yes: the outside air is drier. Airing now lowers the humidity.";
 "air.outside.no" = "Hardly: the outside air is about as humid right now. Air later or heat a little.";
 "result.missing.retake" = "Retake with this photo";
+
+"ask.title" = "Ask a question";
+"ask.send" = "Send question";
+"ask.left" = "%d follow-up questions left";
+"ask.body" = "Something unclear? Ask about exactly this spot. The answer appears at the top.";
+"ask.placeholder" = "e.g. Can my baby sleep in this room?";
+"ask.none" = "No more follow-up questions for this spot. For a new question, take another photo.";
+"ask.suggest.1" = "Can I safely remove this myself, and with what?";
+"ask.suggest.2" = "What should I write to my landlord?";
+"ask.suggest.3" = "Where does this come from, and how do I prevent it?";

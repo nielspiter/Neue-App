@@ -28,6 +28,10 @@ const COUNTRIES: Record<string, string> = { DE: "Germany", AT: "Austria", CH: "S
 /** Behördenbrief-Erklärer: Brief fotografieren, verstehen, Frist und nächste Schritte, Antwortentwurf. */
 export const recipe: AnalysisRecipe = {
   id: "letter",
+  // Kleine Handschrift/Schrift: Fotos in hoher Auflösung lesen. Stärkeres Modell nur, wenn OPENAI_MODEL_STRONG gesetzt ist
+  // (Entscheidung des Inhabers, Mehrkosten); leer = Standard-Modell, also heute keine Änderung.
+  model: "strong",
+  detail: "high",
   schemaName: "letter_explained",
   schema: obj({
     is_letter: bool,
@@ -58,6 +62,7 @@ export const recipe: AnalysisRecipe = {
     scam_signs: arr(str),
     help: obj({ level: oneOf("none", "advice_center", "lawyer"), topic: oneOf(...HELP_TOPICS), reason: str }),
     note: str,
+    answer: str,
   }),
   system: (language) => `You are the assistant inside an app that explains official and formal letters (tax office, job centre, employment agency, pension and health insurance, insurers, landlords, banks, debt collectors, courts, schools, employers) to ordinary people, many of whom are still learning the local language.
 You get one to four photos: the pages of ONE letter (sometimes the back side or an attachment).
@@ -90,6 +95,7 @@ What to return:
 - terms: 2 to 6 difficult words from the letter with a one-sentence plain meaning (e.g. "Bescheid", "Säumniszuschlag", "Bedarfsgemeinschaft"). Keep the term as written in the letter.
 - help.level: "lawyer" for courts, criminal matters, high sums, termination of employment or tenancy, eviction, enforcement; "advice_center" when a free advice centre can help (debts, rent increase, benefit decisions, consumer contracts, insurance refusals); otherwise "none". help.topic: consumer, debt, tenancy, social (benefits, pension, health insurance), tax, labour, general. help.reason: one plain sentence why.
 - note: one short sentence about anything unreadable or uncertain (e.g. a page missing), or "".
+- answer: empty string, unless the user asks a follow-up question about this letter (the user's concrete situation, deadlines, money, what to do next). Then answer it here: direct, concrete, about this very case, at most about 120 words, in the requested language. Do not invent facts that are not in the photos; say what is unclear and whom to ask.
 
 Write in_one_sentence, if_ignored, summary, key_points, deadline.description, steps, terms[].meaning, help.reason and note in ${languageName(language)}, unless the user asks for another explanation language below. Keep names, terms, references and the reply in the original language of the letter.`,
   userText: (ctx) => {

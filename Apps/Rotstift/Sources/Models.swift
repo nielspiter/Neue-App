@@ -23,12 +23,14 @@ struct CorrectionAnalysis: Codable, Equatable {
     var pointsConfirmed: Bool = false
     /// Sprach- und Textkorrektur: jeder Fehler mit Verbesserung und Regel (fehlt bei älteren Arbeiten).
     var textReview: TextReview?
+    /// Antwort auf eine Rückfrage zum Ergebnis („Warum ist das falsch?“); leer ohne Rückfrage.
+    var answer: String = ""
 
     enum CodingKeys: String, CodingKey {
         case isSchoolwork = "is_schoolwork", subject, topic, levelGuess = "level_guess", tasks
         case pointsPrinted = "points_printed", strengths, practiceFocus = "practice_focus", practice
         case summaryChild = "summary_child", summaryAdult = "summary_adult", legibility, note
-        case workType = "work_type", pointsConfirmed = "points_confirmed", textReview = "text_review"
+        case workType = "work_type", pointsConfirmed = "points_confirmed", textReview = "text_review", answer
     }
 
     init(from decoder: Decoder) throws {
@@ -49,6 +51,7 @@ struct CorrectionAnalysis: Codable, Equatable {
         workType = try c.decodeIfPresent(String.self, forKey: .workType) ?? "closed"
         pointsConfirmed = try c.decodeIfPresent(Bool.self, forKey: .pointsConfirmed) ?? false
         textReview = try? c.decodeIfPresent(TextReview.self, forKey: .textReview)
+        answer = try c.decodeIfPresent(String.self, forKey: .answer) ?? ""
     }
 
     /// Text zum Anzeigen: nur, wenn die KI wirklich einen Text des Lernenden geprüft hat.

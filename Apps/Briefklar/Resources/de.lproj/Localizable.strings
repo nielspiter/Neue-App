@@ -268,3 +268,13 @@
 "result.short" = "Kurz";
 "result.detailed" = "Genau";
 "result.ifIgnored" = "Wenn du nichts tust: %@";
+
+"ask.title" = "Frag nach";
+"ask.send" = "Frage senden";
+"ask.left" = "Noch %d Rückfragen dazu";
+"ask.body" = "Etwas unklar? Frag zu genau diesem Brief. Die Antwort steht dann oben.";
+"ask.placeholder" = "z. B. Muss ich das wirklich bezahlen?";
+"ask.none" = "Zu diesem Brief sind keine Rückfragen mehr möglich. Für eine neue Frage den Brief noch einmal fotografieren.";
+"ask.suggest.1" = "Was passiert, wenn ich die Frist verpasse?";
+"ask.suggest.2" = "Kann ich dagegen Einspruch oder Widerspruch einlegen?";
+"ask.suggest.3" = "Kann ich in Raten zahlen oder um Aufschub bitten?";

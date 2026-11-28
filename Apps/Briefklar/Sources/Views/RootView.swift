@@ -43,11 +43,13 @@ struct RootView: View {
                 LetterResultView(
                     images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
                     onRetake: scan.retake,
+                    question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask,
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()
                     }
                 )
+                .id(scan.question ?? "")
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)

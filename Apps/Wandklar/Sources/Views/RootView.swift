@@ -51,11 +51,13 @@ struct RootView: View {
                 FindingResultView(
                     images: scan.images, analysis: scan.output, isDemo: scan.isDemo, target: scanTarget,
                     onRetake: scan.retake,
+                    question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask,
                     onDone: { spot in
                         scan.close()
                         if let spot { open(spot) }
                     }
                 )
+                .id(scan.question ?? "")
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)

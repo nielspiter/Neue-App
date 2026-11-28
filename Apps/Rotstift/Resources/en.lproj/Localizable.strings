@@ -326,3 +326,14 @@
 "collection.hint" = "Hint: %@";
 "collection.sheet.heading" = "Practice sheet";
 "collection.solutions" = "Answers";
+
+"ask.title" = "Ask a question";
+"ask.body" = "Something unclear? Ask Rotstift about exactly this work. The answer appears at the top of the result.";
+"ask.placeholder" = "e.g. Why is task 3 wrong?";
+"ask.send" = "Send question";
+"ask.left" = "%d follow-up questions left for this work";
+"ask.none" = "No more follow-up questions for this work. For a new question, just take another photo.";
+"ask.suggest.why" = "Why is task %@ wrong?";
+"ask.suggest.rule" = "Explain the rule for \"%@\"";
+"ask.suggest.simpler" = "Explain it more simply, for a child";
+"ask.suggest.similar" = "Give me three similar exercises";

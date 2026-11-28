@@ -16,6 +16,9 @@ struct FindingResultView: View {
     /// Stelle, die erneut fotografiert wurde (Nachkontrolle), sonst nil.
     let target: Spot?
     let onRetake: () -> Void
+    let question: String?
+    let asksLeft: Int
+    let onAsk: (String) -> Void
     /// Schließen; mit der gespeicherten Stelle, wenn eine angelegt oder ergänzt wurde.
     let onDone: (Spot?) -> Void
 
@@ -23,7 +26,12 @@ struct FindingResultView: View {
     @State private var showMeasure = false
 
     init(images: [UIImage], analysis: MoldAnalysis, isDemo: Bool, target: Spot?,
-         onRetake: @escaping () -> Void, onDone: @escaping (Spot?) -> Void) {
+         onRetake: @escaping () -> Void,
+         question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
+         onDone: @escaping (Spot?) -> Void) {
+        self.question = question
+        self.asksLeft = asksLeft
+        self.onAsk = onAsk
         self.images = images
         _analysis = State(initialValue: analysis)
         self.isDemo = isDemo
@@ -91,6 +99,9 @@ struct FindingResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if let question, !analysis.answer.isEmpty {
+                    AnswerCard(question: question, answer: analysis.answer)
+                }
                 if !analysis.missingPhoto.isEmpty && !isDemo {
                     Card {
                         VStack(alignment: .leading, spacing: 8) {
@@ -135,6 +146,9 @@ struct FindingResultView: View {
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                if !isDemo {
+                    AskCard(asksLeft: asksLeft, suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
                 }
                 if isDemo { DemoPill() }
                 Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)

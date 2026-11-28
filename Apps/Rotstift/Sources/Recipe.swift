@@ -76,6 +76,7 @@ enum AppRecipe {
                 // Freiwillig: Lösungsblatt der Lehrkraft oder aus dem Buch. Dann gilt es als Maßstab.
                 ExtraShot(title: T("scan.key"), hint: T("scan.key.hint"))
             ],
+            sendsFineDetail: true,
             context: { context(answers: answers) }
         )
     }

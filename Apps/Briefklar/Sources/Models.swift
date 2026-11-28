@@ -21,6 +21,9 @@ struct LetterAnalysis: Codable, Equatable {
     var note: String
     /// Warnzeichen für einen gefälschten Brief laut KI (fehlt bei älteren Briefen).
     var scamSignsRaw: [String]?
+    /// Antwort auf eine Rückfrage zum Brief (fehlt ohne Rückfrage).
+    var answerRaw: String?
+    var answer: String { answerRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
     /// Das Wichtigste in einem Satz, und was passiert, wenn man nichts tut (fehlen bei älteren Briefen).
     var inOneSentenceRaw: String?
     var ifIgnoredRaw: String?
@@ -29,7 +32,7 @@ struct LetterAnalysis: Codable, Equatable {
     var ifIgnored: String { ifIgnoredRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
 
     enum CodingKeys: String, CodingKey {
-        case scamSignsRaw = "scam_signs", inOneSentenceRaw = "in_one_sentence", ifIgnoredRaw = "if_ignored"
+        case scamSignsRaw = "scam_signs", inOneSentenceRaw = "in_one_sentence", ifIgnoredRaw = "if_ignored", answerRaw = "answer"
         case isLetter = "is_letter", sender, subject, letterDate = "letter_date", letterType = "letter_type"
         case summary, keyPoints = "key_points", deadline, urgency, amounts, references, steps, reply, terms, help, note
     }

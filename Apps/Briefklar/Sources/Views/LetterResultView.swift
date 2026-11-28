@@ -13,6 +13,10 @@ struct LetterResultView: View {
     let analysis: LetterAnalysis
     let isDemo: Bool
     let onRetake: () -> Void
+    /// Rückfrage, die in diesem Ergebnis beantwortet ist.
+    var question: String? = nil
+    var asksLeft: Int = 0
+    var onAsk: (String) -> Void = { _ in }
     /// Schließen; `true`, wenn der Brief gespeichert wurde.
     let onDone: (Bool) -> Void
 
@@ -80,6 +84,9 @@ struct LetterResultView: View {
             VStack(alignment: .leading, spacing: 16) {
                 LetterHeader(analysis: analysis)
                     .padding(.top, 4)
+                if let question, !analysis.answer.isEmpty {
+                    AnswerCard(question: question, answer: analysis.answer)
+                }
                 ScamCard(signs: ScamCheck.signs(for: analysis))
                 if plan.asksForReceipt {
                     ReceiptCard(receivedAt: $receivedAt, confirmed: $receiptConfirmed, letterDate: analysis.dateOfLetter)
@@ -107,6 +114,9 @@ struct LetterResultView: View {
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "exclamationmark.bubble")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                if !isDemo {
+                    AskCard(asksLeft: asksLeft, suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
                 }
                 if isDemo { DemoPill() }
                 LegalNote()

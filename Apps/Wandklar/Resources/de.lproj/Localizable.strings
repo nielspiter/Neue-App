@@ -371,3 +371,13 @@
 "air.outside.yes" = "Ja: Die Luft draußen ist trockener. Jetzt Stoßlüften senkt die Feuchte.";
 "air.outside.no" = "Kaum: Draußen ist die Luft gerade ähnlich feucht. Lieber später lüften oder heizen.";
 "result.missing.retake" = "Neu fotografieren mit diesem Foto";
+
+"ask.title" = "Frag nach";
+"ask.send" = "Frage senden";
+"ask.left" = "Noch %d Rückfragen dazu";
+"ask.body" = "Etwas unklar? Frag zu genau dieser Stelle. Die Antwort steht dann oben.";
+"ask.placeholder" = "z. B. Darf mein Baby in dem Zimmer schlafen?";
+"ask.none" = "Zu dieser Stelle sind keine Rückfragen mehr möglich. Für eine neue Frage noch einmal fotografieren.";
+"ask.suggest.1" = "Kann ich das gefahrlos selbst entfernen, und womit?";
+"ask.suggest.2" = "Was schreibe ich meinem Vermieter dazu?";
+"ask.suggest.3" = "Woher kommt das, und wie verhindere ich es?";

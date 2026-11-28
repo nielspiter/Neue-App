@@ -268,3 +268,13 @@
 "result.short" = "Short";
 "result.detailed" = "Detailed";
 "result.ifIgnored" = "If you do nothing: %@";
+
+"ask.title" = "Ask a question";
+"ask.send" = "Send question";
+"ask.left" = "%d follow-up questions left";
+"ask.body" = "Something unclear? Ask about exactly this letter. The answer appears at the top.";
+"ask.placeholder" = "e.g. Do I really have to pay this?";
+"ask.none" = "No more follow-up questions for this letter. For a new question, photograph the letter again.";
+"ask.suggest.1" = "What happens if I miss the deadline?";
+"ask.suggest.2" = "Can I object to or appeal this?";
+"ask.suggest.3" = "Can I pay in instalments or ask for more time?";

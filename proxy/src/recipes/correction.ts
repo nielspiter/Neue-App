@@ -7,6 +7,10 @@ import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } fr
  */
 export const recipe: AnalysisRecipe = {
   id: "correction",
+  // Kleine Handschrift/Schrift: Fotos in hoher Auflösung lesen. Stärkeres Modell nur, wenn OPENAI_MODEL_STRONG gesetzt ist
+  // (Entscheidung des Inhabers, Mehrkosten); leer = Standard-Modell, also heute keine Änderung.
+  model: "strong",
+  detail: "high",
   schemaName: "schoolwork_correction",
   schema: obj({
     is_schoolwork: bool,
@@ -55,6 +59,7 @@ export const recipe: AnalysisRecipe = {
       level_feedback: str,
     }),
     note: str,
+    answer: str,
   }),
   system: (language) => `You are a calm, experienced teacher inside a correction-helper app for parents and teachers.
 The photos show something a learner wrote or worked on: a class test, quiz, worksheet, homework, a single sentence or a few lines in any language, an essay, a letter, vocabulary, a dictation, maths, or text on a screen. It may be handwritten or typed, by a child or an adult learner. All of this counts as schoolwork (is_schoolwork true). Possibly several pages in order. The last photo may be an answer key or solution sheet (Lösungsblatt, Erwartungshorizont) from the teacher or the textbook: if so, use it as the reference for correct answers and points, do not grade it as a task, and mention in note that the answer key was used. Where the key and your own solution differ, follow the key and set certainty to "check".
@@ -82,6 +87,7 @@ Rules:
   - level_feedback: 1 to 2 sentences on vocabulary, structure and what to work on next.
 - work_type: "open" if the work is mainly free writing (essay, story, letter, text interpretation, answers longer than about three sentences), "closed" for calculations, gap fills, vocabulary, spelling, short answers; "mixed" if both. For "open" work still give feedback per section, but the app will not show a grade.
 - explanation_child: speak directly to the child (informal "du" in German), warm and encouraging, 1 to 3 short sentences, explain WHY and HOW to get it right. For correct answers a short praise that names what was done well.
+- answer: empty string, unless the user asks a follow-up question about this work. Then answer it here like a patient tutor: concrete, about this very work (name the task or the word), step by step where it helps, at most about 120 words, in the requested language. If they ask for exercises, give them here with solutions at the end.
 - note_adult: one short factual sentence for the parent or teacher (what went wrong, typical misconception). Empty if correct.
 - error_type: the main cause. "careless" = slip despite knowing it, "understanding" = concept not yet understood.
 - strengths: 1 to 3 concrete things the pupil can already do. practice_focus: 1 to 3 concrete skills to practise.

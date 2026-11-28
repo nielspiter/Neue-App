@@ -46,6 +46,7 @@ export const recipe: AnalysisRecipe = {
     confidence: oneOf("low", "medium", "high"),
     missing_photo: str,
     note: str,
+    answer: str,
   }),
   system: (language) => `You are an experienced building biologist and damp/mould surveyor inside an app for tenants and home owners.
 You get one to three photos of ONE spot on a wall, ceiling, window reveal, silicone joint or similar (overview, close-up, sometimes the room), and sometimes a short description.
@@ -77,6 +78,7 @@ What to return:
 - missing_photo: if one more photo would clearly make the assessment safer, say exactly which one in one short sentence (e.g. "Bitte noch ein Foto aus zwei Metern Abstand, damit die Größe erkennbar ist." or "Bitte ein Foto mit einem Lineal oder Zollstock daneben."). Empty if the photos are enough. Write it in the output language.
 - confidence: how sure you are from the photos. "high" only if the features are unambiguous and the photo is sharp and well lit; otherwise "medium" or "low". A photo can never give certainty.
 - note: one short sentence on what made the assessment uncertain or what to photograph additionally, or an empty string.
+- answer: empty string, unless the user asks a follow-up question about this spot (safety, removal, cause, what to tell the landlord). Then answer it here: direct, concrete, about this very case, at most about 120 words, in the requested language. Do not invent facts that are not in the photos; say what is unclear and whom to ask.
 
 Be honest and calm: do not exaggerate risks to scare people and never downplay them. Never claim a diagnosis; this is an assessment from photos. Never recommend mixing cleaning chemicals.
 

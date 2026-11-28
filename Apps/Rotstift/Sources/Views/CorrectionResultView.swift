@@ -13,16 +13,25 @@ struct CorrectionResultView: View {
     let image: UIImage
     let isDemo: Bool
     let onRetake: () -> Void
+    /// Rückfrage, die in diesem Ergebnis beantwortet ist.
+    let question: String?
+    let asksLeft: Int
+    let onAsk: (String) -> Void
     /// Schließen; `true`, wenn die Arbeit gespeichert wurde.
     let onDone: (Bool) -> Void
 
     /// Arbeitskopie: Punkte lassen sich ändern, die Note rechnet sofort neu.
     @State private var analysis: CorrectionAnalysis
 
-    init(image: UIImage, analysis: CorrectionAnalysis, isDemo: Bool, onRetake: @escaping () -> Void, onDone: @escaping (Bool) -> Void) {
+    init(image: UIImage, analysis: CorrectionAnalysis, isDemo: Bool, onRetake: @escaping () -> Void,
+         question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
+         onDone: @escaping (Bool) -> Void) {
         self.image = image
         self.isDemo = isDemo
         self.onRetake = onRetake
+        self.question = question
+        self.asksLeft = asksLeft
+        self.onAsk = onAsk
         self.onDone = onDone
         _analysis = State(initialValue: analysis)
     }
@@ -60,6 +69,20 @@ struct CorrectionResultView: View {
         }
     }
 
+    /// Vorschläge passend zur Arbeit: bei Fehlern „Warum…“, bei Texten die Regel, sonst Üben.
+    private var askSuggestions: [String] {
+        var list: [String] = []
+        if let wrong = analysis.tasks.first(where: { $0.verdict == .wrong || $0.verdict == .partly }) {
+            list.append(T("ask.suggest.why", wrong.number))
+        }
+        if let first = analysis.shownTextReview?.corrections.first {
+            list.append(T("ask.suggest.rule", first.original))
+        }
+        list.append(T("ask.suggest.simpler"))
+        list.append(T("ask.suggest.similar"))
+        return Array(list.prefix(3))
+    }
+
     private var notRecognised: some View {
         VStack(spacing: 16) {
             Spacer()
@@ -92,6 +115,10 @@ struct CorrectionResultView: View {
                         .font(theme.font(.footnote)).foregroundStyle(.orange)
                 }
 
+                if let question, !analysis.answer.isEmpty {
+                    AnswerCard(question: question, answer: analysis.answer)
+                }
+
                 if let review = analysis.shownTextReview { TextReviewCard(review: review) }
 
                 SectionHeader(T("result.tasks"), trailing: T("result.tasks.count", analysis.correctCount, analysis.tasks.count))
@@ -118,6 +145,10 @@ struct CorrectionResultView: View {
                             }
                         }
                     }
+                }
+
+                if !isDemo {
+                    AskCard(asksLeft: asksLeft, suggestions: askSuggestions, onAsk: onAsk)
                 }
 
                 if !analysis.note.isEmpty {

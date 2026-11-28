@@ -326,3 +326,14 @@
 "collection.hint" = "Tipp: %@";
 "collection.sheet.heading" = "Übungsblatt";
 "collection.solutions" = "Lösungen";
+
+"ask.title" = "Frag nach";
+"ask.body" = "Etwas unklar? Frag Rotstift zu genau dieser Arbeit. Die Antwort steht dann oben im Ergebnis.";
+"ask.placeholder" = "z. B. Warum ist Aufgabe 3 falsch?";
+"ask.send" = "Frage senden";
+"ask.left" = "Noch %d Rückfragen zu dieser Arbeit";
+"ask.none" = "Zu dieser Arbeit sind keine Rückfragen mehr möglich. Für eine neue Frage einfach noch einmal fotografieren.";
+"ask.suggest.why" = "Warum ist Aufgabe %@ falsch?";
+"ask.suggest.rule" = "Erklär mir die Regel bei „%@“";
+"ask.suggest.simpler" = "Erklär es einfacher, für ein Kind";
+"ask.suggest.similar" = "Gib mir drei ähnliche Übungen";
