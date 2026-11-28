@@ -71,6 +71,8 @@ Rules:
   N sesame, O sulphites, P lupin, R molluscs; check the menu's own legend first).
   note: very short reason, e.g. "Pesto enthält meist Pinienkerne und Käse".
 - note: one or two short sentences on how complete and clear the reading was. Never say a food is safe or allergen-free.
+- If the photo shows a package but no ingredient list (e.g. the front side), set kind "label", list_readable "none",
+  empty ingredients and findings, and say in tip to turn the pack over and photograph the ingredient list.
 - If the photo shows no food, set is_food false, kind "other", empty lists, and explain in tip how to take a better photo.
 - tip: one short practical tip (e.g. photograph the back of the pack, ask staff about the kitchen).
 - Never give medical advice. Write all text except evidence, ingredient text and traces_original in ${languageName(language)}.`,

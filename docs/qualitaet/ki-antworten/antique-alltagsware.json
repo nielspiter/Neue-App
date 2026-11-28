@@ -1,0 +1,124 @@
+{
+ "foto": {
+  "title": "File:Ceramic mug Antiksy ceramic mug.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ceramic_mug_Antiksy_ceramic_mug.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/8/82/Ceramic_mug_Antiksy_ceramic_mug.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_antique_or_art": false,
+  "object": {
+   "title": "4 moderne weiße Kaffeebecher/Tassen, alltägliche Haushaltsware",
+   "category": "porcelain_ceramics",
+   "material": "Keramik/Porzellan",
+   "maker": "",
+   "style": "",
+   "origin": ""
+  },
+  "identification": {
+   "confidence": "high",
+   "reason": "Auf dem Foto sind vier einfache weiße Becher/Tassen ohne sichtbare Marke, Dekor oder besondere Form zu sehen, typisch für moderne Serienware."
+  },
+  "alternatives": [
+   {
+    "title": "Einfache Porzellanbecher anderer Serien",
+    "why": "Die schlichte weiße Form passt zu vielen ähnlichen, ungemarkten Haushaltsbechern."
+   },
+   {
+    "title": "Keramikbecher aus Geschenk- oder Deko-Set",
+    "why": "Die homogene Oberfläche und der dekorative Kontext könnten auch auf ein modernes Set hindeuten."
+   }
+  ],
+  "period": {
+   "label": "modern, zeitgenössisch",
+   "year_from": 2000,
+   "year_to": 2025,
+   "confidence": "low"
+  },
+  "period_reason": "Die gleichmäßige weiße Glasur, einfache Form und fehlende erkennbare Gebrauchsspuren sprechen für moderne Massenware.",
+  "reproduction_risk": "low",
+  "authenticity_signals": [
+   "Keine sichtbaren Marken oder Herstellerstempel",
+   "Gleichmäßige, industrielle Oberfläche ohne handwerkliche Unregelmäßigkeiten",
+   "Einfache, häufige Form ohne Sammlermerkmale"
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "maker_mark",
+    "title": "Unterseite nach Herstellerzeichen prüfen",
+    "where": "Am Boden jeder Tasse/Becher",
+    "why": "Ein Markenstempel kann die Zuordnung und den Wiederverkaufswert leicht verbessern.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Material und Scherbenstärke prüfen",
+    "where": "Am Rand und Boden",
+    "why": "Ob es Porzellan, Steinzeug oder einfache Keramik ist, beeinflusst die Einordnung.",
+    "status": "unclear"
+   },
+   {
+    "id": "damage",
+    "title": "Auf Chips und Haarrisse prüfen",
+    "where": "Am Rand, Henkelansatz und Bodenring",
+    "why": "Beschädigungen senken den ohnehin niedrigen Gebrauchtwert deutlich.",
+    "status": "not_visible"
+   },
+   {
+    "id": "label",
+    "title": "Verpackung oder Etikett suchen",
+    "where": "Falls noch vorhanden: Bodenaufkleber, Karton, Preisschild",
+    "why": "Ein Etikett kann Marke und Ursprungsland klären.",
+    "status": "not_visible"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [],
+   "summary": "Auf dem Foto wirken die Becher intakt; kleine Kantenabnutzung oder feine Kratzer sind nicht sicher beurteilbar."
+  },
+  "value": {
+   "low": 5,
+   "typical": 10,
+   "high": 20,
+   "currency": "EUR"
+  },
+  "value_confidence": "high",
+  "value_basis": "Schlichte, ungemarkte Alltagsware ohne erkennbare Marke; solche Becher erzielen privat meist nur sehr kleine Beträge. Die Schätzung basiert auf Fotos, nicht auf realen Verkäufen dieses konkreten Sets.",
+  "dealer_price": {
+   "low": 10,
+   "high": 25
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 10,
+    "high": 20
+   },
+   "used": {
+    "low": 5,
+    "high": 10
+   },
+   "damaged": {
+    "low": 0,
+    "high": 5
+   }
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Der Wert ist sehr niedrig und eine fachliche Begutachtung lohnt sich in der Regel nicht.",
+   "expert": "none"
+  },
+  "selling": {
+   "best_channel": "flea_market",
+   "note": "Als günstiges Set oder zusammen mit anderem Haushaltsporzellan lässt sich das eher noch abgeben als einzeln."
+  },
+  "care_tips": [
+   "Nicht in der Spülmaschine mit aggressiven Reinigern behandeln, wenn Glanz erhalten bleiben soll.",
+   "Keine Risse oder Chips selbst kleben, falls doch später ein sichtbarer Schaden auftaucht.",
+   "Trocken und stoßgeschützt lagern, damit keine Randabplatzer entstehen."
+  ],
+  "search_query": "weiße Keramikbecher Set",
+  "note": "Die Marke ist nicht sichtbar; daher nur eine allgemeine Einordnung als moderne Haushaltsware."
+ }
+}

@@ -2,6 +2,18 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewertung Runde 2 nach Messlatte 1.2; nach 2.x mit Belegfotos neu zu bewerten; Sperrpunkte A3, A19, A20 offen)
 
+## Antwort auf die Gegenprüfung (2026-11-28, Zweig 112hy2)
+
+| Mangel | Stand |
+| --- | --- |
+| Sperrfehler nie gemessen (A12) | Entwicklungssatz `allergy` in `qa/testfotos/faelle.json`: unscharfe Liste, Vorderseite, Teller, Speisekarte, Erdnussbutter, Wiederholung, verbotene Wörter. Läuft nach dem Einmischen in den Sammelzweig. Verdeckter Freigabesatz: Sache des Test-Strangs |
+| Karte als Premium-Vorteil, „Warnung bei geänderter Rezeptur“ | Bezahlseite: Karte, Personen und Vergleich als „gratis und Premium“ markiert, Text „Vergleich beim erneuten Prüfen einer Packung“ |
+| Modus „Gericht“ | Gericht nur noch „Fragen“: KI-Befunde bei Gerichten höchstens „möglich“, Urteil immer „unklar“ mit Hauptschritt „Beim Personal nach … fragen“; Knopf heißt „Gericht: Fragen“ |
+| Menüleiste verdeckt Inhalte | Platz unten in Prüfen, Produkte und Karte |
+| Dunkler Modus, Beschriftung kaum lesbar | Akzentfarbe im dunklen Modus heller (#B06CC8) |
+| Testphase 3 Tage | 7 Tage (`trialDays: 7`) |
+| Gelesene Liste im Foto nicht zu sehen (B2.1) | neues Bildschirmfoto `3-ergebnis-zutaten` (springt zur gelesenen Liste) |
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 12 Bildschirmfotos, neuer als der Code
@@ -218,3 +230,15 @@ Packungsfotos: Zeit bis zur Entscheidung, übersehene Allergene, falsche Entwarn
 | Allergie-Karte (9 Sprachen) | amtliche EU-Bezeichnungen je Sprachfassung der Verordnung 1169/2011 | Restaurant im Ausland | 28.11.2026 | 30.11.2027; Muttersprachler gegenlesen |
 
 Nach dem Ablaufdatum zeigt die App den Stand weiter an; die Tabellen müssen dann neu geprüft werden.
+
+### Funktionsvergleich (Runde 3, umgesetzt)
+
+| Punkt aus „Ins Soll aufnehmen“ | Stand |
+| --- | --- |
+| Falsche Packungsseite erkennen und zur Zutatenliste führen | gebaut: Vorderseite ohne Liste ergibt „Keine Zutatenliste zu sehen, dreh die Packung um“ |
+| Fehlversuch zählt nie | gebaut: falsche Seite, kein Lebensmittel und unbrauchbare Fotos verbrauchen keine Gratis-Prüfung |
+| Unverträglichkeiten als fertige Gruppen | gebaut: Laktose, Fruktose, Sorbit, Glutamat mit eigener Begriffsliste, im Profil mit einem Tipp |
+| Familienfreigabe | offen: muss beim Abo in App Store Connect eingeschaltet werden (Apple-Einrichtung, nicht in diesem Strang) |
+| Im Store-Text erklären, warum Foto statt Barcode | Text in `APP.md`, Abschnitt „Store-Text“ |
+| Einstieg klar anders als Menüwahl und Zutatenklar (4.3) | gebaut: Fragebogen, dann eigene Seite „Dein Schutzplan“ (Allergene, Spuren-Regel, drei Prüf-Schritte), dann Hauptbereich; Bezahlseite erst nach dem ersten Ergebnis. Menüwahl öffnet sofort die Kamera, Zutatenklar geht über Plan ohne Schutz-Inhalte |
+| Probezeit 7 Tage, kein Wochen-Abo | gebaut (`trialDays: 7`) |

@@ -8,8 +8,10 @@ Arbeitsstrang, der an einer App, am Kern oder an den Tests arbeitet.
 
 ## Reihenfolge
 
-**Oberste Priorität (Inhaber, 28.11. spät, Messlatte 3.2):** Jede App muss erstens besser sein als dasselbe Foto in
-ChatGPT oder Claude (Nr. 24), zweitens mindestens den Funktionsumfang und die Ergebnis-Tiefe der engsten verwandten
+**Oberste Priorität (Inhaber, 28.11. spät, Messlatte 3.2):** Gearbeitet wird nach der Methode „beste Vorlage“
+(Nr. 34): die besten ähnlichen Apps als Vorlage, Summe ihrer Vorteile übernehmen, Nachteile weglassen, dann Eigenes.
+Jede App muss erstens bei der KI-Leistung mindestens so gut sein wie dasselbe Foto in ChatGPT oder Claude und dabei
+schneller und einfacher zum Ziel führen (Nr. 24, 33), zweitens mindestens den Funktionsumfang und die Ergebnis-Tiefe der engsten verwandten
 Apps haben (Nr. 27, 27a), drittens sichtbar eigen aufgebaut sein (Nr. 28). Politur kommt danach.
 
 1. Engpässe zuerst (Kern, Bauserver), damit alle Apps gleichzeitig vorankommen.
@@ -17,6 +19,16 @@ Apps haben (Nr. 27, 27a), drittens sichtbar eigen aufgebaut sein (Nr. 28). Polit
    30 werden gebaut. Für die Fokus-Gruppe (5 bis 8 Apps) wird zuerst die Zahlungsfrage geklärt (Bedarfsblatt).
    „Zurückstellen“ oder „zusammenlegen“ ist ein erlaubtes Ergebnis einer Runde; es entscheidet der Inhaber.
 3. Einreichen erst ab 85 Punkten und ohne offenen Pflichtpunkt (siehe `docs/MESSLATTE.md`).
+
+## Dauerauftrag und Ende (Inhaber, 28.11.2026 spät)
+
+Alle Apps werden überarbeitet, in Schleifen gegen den strengen Vergleich mit den Wettbewerbern, ohne Pause und auch
+über Nacht. **Ende je App:** Sie ist bei Funktionen, Design und Nutzererlebnis so gut wie die Konkurrenten oder wie
+ähnliche Apps ihrer Nische. Gemessen wird das am Vorlagen-Blatt (Messlatte Nr. 34): Anteil der übernommenen
+Funktionen und Abläufe der Vorlage-Apps, die gebaut und am Bildschirmfoto belegt sind, dazu Nr. 33 (Tipper, Zeit,
+Übergabe) und Nr. 31 (Design). Erreicht ist das Ziel erst, wenn der unabhängige Prüfer es bestätigt, nicht der
+App-Strang selbst. Jeder App-Strang meldet nach jeder Runde: Abdeckung des Vorlagen-Blatts in Prozent, die drei
+größten Lücken, nächster Schritt. Die Übersicht je App steht in `docs/PORTFOLIO.md` und im Tagesbericht.
 
 ## Die sechs Schritte jeder Runde
 

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Abgleich auf dem iPhone: Die KI liest nur den Text der Zutatenliste, die App sucht darin nach den Allergenen
 /// und ihren Decknamen. So ist das Ergebnis für denselben Text immer gleich, prüfbar, und das Allergenprofil
@@ -107,6 +108,51 @@ enum AllergenTable {
     ]
 }
 
+/// Fertige Gruppen für Unverträglichkeiten (keine EU-Hauptallergene). Sie werden als eigener Eintrag gespeichert
+/// (z. B. "Fruktose") und mit ihrer Begriffsliste abgeglichen. Stand siehe `AllergenTable.stand`.
+struct IntoleranceGroup: Identifiable {
+    let id: String
+    /// Namen, unter denen der Eintrag gespeichert sein kann (Deutsch und Englisch).
+    let names: [String]
+    let terms: [String]
+    let excluded: [String]
+
+    var title: String { T("group.\(id)") }
+    var examples: String { T("group.\(id).ex") }
+
+    static let all: [IntoleranceGroup] = [
+        IntoleranceGroup(
+            id: "lactose", names: ["Laktose", "Lactose"],
+            terms: ["laktose", "lactose", "milchzucker", "milch", "molke", "sahne", "rahm", "joghurt", "jogurt", "quark",
+                    "kefir", "schmand", "milk", "whey", "cream", "yogurt", "yoghurt"],
+            excluded: ["laktosefrei", "lactose free", "lactosefrei", "kokosmilch", "mandelmilch", "hafermilch", "sojamilch",
+                       "reismilch", "milchsäure", "coconut milk", "almond milk", "oat milk", "soy milk", "rice milk",
+                       "cream of tartar"]
+        ),
+        IntoleranceGroup(
+            id: "fructose", names: ["Fruktose", "Fructose"],
+            terms: ["fruktose", "fructose", "fruchtzucker", "invertzucker", "honig", "agavendicksaft", "agavensirup",
+                    "apfeldicksaft", "birnendicksaft", "sorbit", "e420", "honey", "invert sugar", "agave"],
+            excluded: []
+        ),
+        IntoleranceGroup(
+            id: "sorbitol", names: ["Sorbit", "Sorbitol"],
+            terms: ["sorbit", "sorbitol", "e420"],
+            excluded: []
+        ),
+        IntoleranceGroup(
+            id: "glutamate", names: ["Glutamat", "Glutamate"],
+            terms: ["glutamat", "glutamate", "e620", "e621", "e622", "e623", "e624", "e625", "hefeextrakt", "yeast extract"],
+            excluded: []
+        )
+    ]
+
+    static func group(for entry: String) -> IntoleranceGroup? {
+        let key = Matching.key(entry)
+        return all.first { $0.names.contains { Matching.key($0) == key } }
+    }
+}
+
 /// Ein Fund im gelesenen Text.
 struct TextMatch: Equatable {
     let status: FindingStatus
@@ -153,6 +199,11 @@ enum Detector {
 
     /// Eigener Eintrag (z. B. "Kiwi") als ganzes Wort oder Wortanfang im Text.
     static func findCustom(_ entry: String, in text: String) -> Bool {
+        if let group = IntoleranceGroup.group(for: entry) {
+            var hay = " " + normalize(text) + " "
+            for excluded in group.excluded { hay = hay.replacingOccurrences(of: normalize(excluded), with: " ") }
+            return group.terms.contains { hay.contains(normalize($0)) }
+        }
         let key = normalize(entry)
         guard !key.isEmpty else { return false }
         return (" " + normalize(text) + " ").contains(" " + key)

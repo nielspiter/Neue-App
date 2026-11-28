@@ -10,15 +10,19 @@ struct RootView: View {
     @State private var showScan = false
     /// Verlangter Preis am Flohmarkt-Stand für die nächste Einschätzung (0 = normale Einschätzung).
     @State private var askingPrice: Double = 0
+    /// Bereich „Möbel“: eigener Dienst mit Rezept `furniture` (gleiche Abos, gleiche Gratis-Einschätzungen).
+    @State private var furnitureCore: CoreServices?
+    @State private var showFurniture = false
+    @State private var furnitureRequest = ScanRequest()
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "discover", title: T("tab.discover"), systemImage: "sparkle.magnifyingglass") {
-                    DiscoverView(onScan: startScan, onFlea: { tab = "flea" }, onCollection: { tab = "collection" })
+                    DiscoverView(onScan: startScan, onFlea: { tab = "flea" }, onCollection: { tab = "collection" }, onFurniture: { startFurniture() })
                 },
                 ShellTab(id: "collection", title: T("tab.collection"), systemImage: "building.columns") {
-                    CollectionView(onScan: startScan)
+                    CollectionView(onScan: startScan, onFurniture: { startFurniture() })
                 },
                 ShellTab(id: "flea", title: T("tab.flea"), systemImage: "cart") {
                     FleaMarketView(onCheck: { price in
@@ -38,6 +42,7 @@ struct RootView: View {
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            ScreenshotSupport.seedPieces(context: context)
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: { askingPrice = 0 }) {
             ScanFlowView<AntiqueAnalysis, FindResultView>(
@@ -46,7 +51,7 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 FindResultView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    image: scan.image, analysis: Valuation.stabilized(scan.output), isDemo: scan.isDemo,
                     askingPrice: askingPrice,
                     onRetake: scan.retake,
                     onDone: { destination in
@@ -56,12 +61,48 @@ struct RootView: View {
                 )
             }
         }
-        .reviewPrompt(core: core, isBusy: showScan)
+        .fullScreenCover(isPresented: $showFurniture, onDismiss: { furnitureRequest.knownFacts = "" }) {
+            if let furnitureCore {
+                ScanFlowView<FurnitureAppraisal, AppraisalResultView>(
+                    config: FurnitureRecipe.scanConfig(answers: OnboardingStore.load(), knownFacts: furnitureRequest.knownFacts),
+                    countsAsScan: { $0.isUsable },
+                    onClose: { showFurniture = false }
+                ) { scan in
+                    AppraisalResultView(
+                        images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
+                        onRetake: scan.retake,
+                        onDone: { saved in
+                            if saved { UserDefaults.standard.set("furniture", forKey: "fundwert.collectionMode"); tab = "collection" }
+                            scan.close()
+                        }
+                    )
+                }
+                .environment(furnitureCore)
+                .environment(furnitureRequest)
+            }
+        }
+        .reviewPrompt(core: core, isBusy: showScan || showFurniture)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
+            if ScreenshotSupport.furnitureShot { startFurniture(); return }
             if ScreenshotSupport.fleaShot { askingPrice = 45 }
             showScan = true
+        }
+    }
+
+    /// Möbel-Bereich öffnen. Ohne Gratis-Einschätzung und ohne Abo zuerst die Bezahlseite der App.
+    private func startFurniture(knownFacts: String = "") {
+        guard core.gate.canScan else {
+            core.isPaywallPresented = true
+            return
+        }
+        let service = FurnitureRecipe.makeCore()
+        furnitureCore = service
+        furnitureRequest.knownFacts = knownFacts
+        Task {
+            await service.purchases.refreshEntitlements()
+            showFurniture = true
         }
     }
 
@@ -77,6 +118,27 @@ enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     /// `-fleaShot YES`: Demo-Ergebnis im Flohmarkt-Modus (mit Preis am Stand) zeigen.
     static var fleaShot: Bool { UserDefaults.standard.bool(forKey: "fleaShot") }
+    /// `-furnitureShot YES`: Demo-Ergebnis im Bereich Möbel zeigen.
+    static var furnitureShot: Bool { UserDefaults.standard.bool(forKey: "furnitureShot") }
+
+    /// Zwei Beispiel-Möbel aus `DemoPiece.json` (erfundene Stücke, keine echten Hersteller).
+    static func seedPieces(context: ModelContext) {
+        guard UserDefaults.standard.bool(forKey: "seedDemo"),
+              ((try? context.fetchCount(FetchDescriptor<Piece>())) ?? 0) == 0,
+              let url = Bundle.main.url(forResource: "DemoPiece", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let demo = try? JSONDecoder().decode(FurnitureAppraisal.self, from: data) else { return }
+        let first = Piece(analysis: demo, photo: nil, photoCount: 3)
+        first.width = 160; first.height = 78; first.depth = 45
+        context.insert(first)
+        var chair = demo
+        chair.piece.title = T("mw.seed.chair")
+        let second = Piece(analysis: chair, photo: nil, photoCount: 1)
+        second.decision = .refresh
+        second.createdAt = Calendar.current.date(byAdding: .day, value: -4, to: .now) ?? .now
+        context.insert(second)
+        try? context.save()
+    }
 
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
