@@ -116,6 +116,11 @@ Schwellen sind Startwerte und werden mit den ersten Messungen geeicht. Ein Wert 
 | Größe der App | nur Trend (Test-Bau ist größer als die Store-Fassung) | Rundgang-Roboter |
 | Ähnlichkeit zur ähnlichsten Schwester-App | Bilder unter 90 %, gleiche Sätze unter 15 % (vorläufig, wird nach der ersten Messung geeicht) | `scripts/qa_kennzahlen.py` |
 
+Diese Tabelle prüft, ob die App *funktioniert*. Ob man sie *gern benutzt*, misst die Erlebnis-Zahl
+(`docs/ERLEBNIS_KENNZAHLEN.md`: Nutzen, Finden, Gefühl, Wiederkommen, Menschen). Grundlage für Schritt 2 jeder Runde
+ist außerdem die Funktionstabelle der Nische (`docs/branche/funktionen/<App>.md`): jede Funktion der Konkurrenz mit
+Note und Urteil übernehmen, besser machen oder weglassen.
+
 Gemessene Werte schlagen Meinungen: Widerspricht eine Messung einer Bewertung, gilt die Messung.
 
 ## Varianten vergleichen (A/B)
