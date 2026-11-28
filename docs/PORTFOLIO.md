@@ -13,6 +13,11 @@ Ranglisten) sind Geschichte. Beschlüsse trifft der Inhaber; alles andere hier i
   „Zahlmodell“ unten ist die abweichende Meinung des Gegenlesers, kein Beschluss.
 - Einreichen eilt nicht. Bewertung und Gegenlesen nur mit dem stärksten OpenAI-Modell, sparsam (siehe SCHLEIFE).
 
+## Gemeinsamer Vorschlag nach dem Dialog (maßgeblicher Vorschlag, noch nicht entschieden)
+
+Siehe `docs/KOMPROMISS.md`: Startliste Wiederwert, Habgut · Warteliste 10 · Archiv 11 · nur als Funktion 4.
+Die Tabelle darunter ist das ältere Einzelurteil des Gegenlesers und bleibt als Begründung je App stehen.
+
 ## Urteil des Gegenlesers je App (Vorschlag, noch nicht entschieden)
 
 Quelle: `docs/qualitaet/gegenlesen/apps-1.md` bis `apps-4.md` (dort mit Begründung, gefährlichstem Fehler, Zahlmodell
@@ -63,7 +68,7 @@ davon umgesetzt. Die gesonderte Prüfung zu weiteren Zusammenlegungen und einem 
 
 ## Pilot (Messlatte Nr. 22)
 
-Vorschlag: **Wiederwert** als erste App, die vollständig vom Soll bis zur belegten Freigabe geführt wird (keine
+Geeinigt mit dem Gegenleser: **Wiederwert** als erste App (ohne Euro-Schätzung im Pilot), die vollständig vom Soll bis zur belegten Freigabe geführt wird (keine
 Gesundheits- oder Rechtsfrage, Fehler kosten wenig, Nutzen in Minuten und Euro messbar). Ersatz: Habgut. GainPlate
 hat den stärksten Markt, braucht aber vorher die Klärung von Alters- und Essstörungs-Schutz. Kartenwert rückt erst
 vor, wenn eine erlaubte Preisquelle belegt ist.

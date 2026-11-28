@@ -13,6 +13,9 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
   (`docs/PORTFOLIO.md`). Kein deutscher Kauf ist belegt; fast überall passt Einmalkauf besser als Abo.
 - **Beschlüsse des Inhabers:** 30 werden 27 (Verkaufs-Apps und Wert-Apps zusammengelegt); OpenAI-Grenze 50 € im Monat,
   nur stärkstes Modell, sparsam; Einreichen eilt nicht.
+- **Dialog bis zum Kompromiss** (Wunsch des Inhabers, zwei Runden, 0,57 $): `docs/KOMPROMISS.md`. Startliste
+  Wiederwert und Habgut, Warteliste 10, Archiv 11, 4 nur als Funktion; Freigabeweg nach Risikoklasse; Kaufart nach
+  Vorgabe des Inhabers 7 Tage gratis, dann Abo. Entscheidung des Inhabers steht aus.
 - **Alte Punktzahlen** gelten als „nicht nach Fassung 3.x bewertet“.
 - **Offen:** Entscheidungen des Inhabers zu PORTFOLIO; Pilot Wiederwert; Kern: Einmalkauf und Paket, Abschalten je
   Rezept, Datenweg; dritte Runde mit dem Gegenleser erst am Pilot.
