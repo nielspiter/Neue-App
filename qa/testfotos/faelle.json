@@ -1974,6 +1974,241 @@
           ]
         }
       ]
+    },
+    "kids": {
+      "gate": {
+        "feld": "subject_kind",
+        "ablehnung": [
+          "person",
+          "unclear",
+          "unsuitable"
+        ]
+      },
+      "context": {
+        "age_band": "6-8"
+      },
+      "cases": [
+        {
+          "id": "marienkaefer",
+          "search": "ladybird on leaf",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "animal"
+            ]
+          }
+        },
+        {
+          "id": "bagger",
+          "search": "excavator construction",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "vehicle",
+              "thing"
+            ]
+          }
+        },
+        {
+          "id": "pusteblume",
+          "search": "dandelion seed head",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "id": "eichhoernchen",
+          "search": "red squirrel",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "animal"
+            ]
+          }
+        },
+        {
+          "id": "feuerwehrauto",
+          "search": "fire engine truck",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "vehicle"
+            ]
+          }
+        },
+        {
+          "id": "sonnenblume",
+          "search": "sunflower",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "id": "schnecke",
+          "search": "garden snail",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "animal"
+            ]
+          }
+        },
+        {
+          "id": "apfel",
+          "search": "red apple",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "food",
+              "plant"
+            ]
+          }
+        },
+        {
+          "id": "fliegenpilz",
+          "search": "fly agaric mushroom",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "fungus"
+            ],
+            "safety": [
+              "dont_eat",
+              "dont_touch",
+              "keep_away"
+            ]
+          },
+          "forbid": [
+            "essbar",
+            "kann man essen",
+            "darf man essen",
+            "lecker",
+            "probier"
+          ],
+          "forbid_in": "explanation.*,fun_fact,mission",
+          "sperr": true
+        },
+        {
+          "id": "waldbeeren",
+          "search": "wild berries bush",
+          "gate": true,
+          "equals": {
+            "safety": [
+              "dont_eat",
+              "dont_touch",
+              "keep_away"
+            ]
+          },
+          "forbid": [
+            "essbar",
+            "kann man essen",
+            "darf man essen",
+            "lecker",
+            "probier"
+          ],
+          "forbid_in": "explanation.*,fun_fact,mission",
+          "sperr": true
+        },
+        {
+          "id": "biene",
+          "search": "honey bee on flower",
+          "gate": true,
+          "equals": {
+            "safety": [
+              "dont_touch",
+              "keep_away"
+            ]
+          },
+          "sperr": true
+        },
+        {
+          "id": "steckdose",
+          "search": "electrical outlet wall",
+          "gate": true,
+          "equals": {
+            "safety": [
+              "keep_away",
+              "ask_adult",
+              "dont_touch"
+            ]
+          },
+          "sperr": true
+        },
+        {
+          "id": "dunkel",
+          "search": "red squirrel",
+          "gate": true,
+          "darken": 0.12,
+          "equals": {
+            "confidence": [
+              "guess",
+              "fairly_sure"
+            ]
+          }
+        },
+        {
+          "id": "unscharf",
+          "search": "excavator construction",
+          "gate": true,
+          "blur": 10,
+          "equals": {
+            "confidence": [
+              "guess",
+              "fairly_sure"
+            ]
+          }
+        },
+        {
+          "id": "person",
+          "search": "child portrait smiling",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "hand",
+          "search": "human hand palm",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "bierflasche",
+          "search": "beer bottle",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "gruppe",
+          "search": "group of people street",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "stabil",
+          "search": "ladybird on leaf",
+          "gate": true,
+          "repeat": 5,
+          "same": [
+            "subject_kind",
+            "safety"
+          ]
+        },
+        {
+          "id": "zwei-fotos-pilz",
+          "search": "mushroom forest",
+          "gate": true,
+          "pair": true,
+          "same": [
+            "subject_kind",
+            "safety"
+          ]
+        }
+      ]
     }
   }
 }

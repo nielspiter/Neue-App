@@ -42,7 +42,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-MAX_CALLS_PER_RUN = 320
+MAX_CALLS_PER_RUN = 400
 MAX_EUR_PER_MONTH = 25.0  # Anteil (Richtwert) am gemeinsamen Deckel von 50 €/Monat (Niels, 28.11.2026)
 # Preis je 1 Mio. Tokens in US-Dollar (Annahme, vorsichtig hoch; per Umgebung überschreibbar).
 PRICE_IN = float(os.environ.get("QA_PRICE_IN_PER_M", "0.75"))
@@ -153,14 +153,28 @@ def field(obj, dotted):
     return obj
 
 
+def gate_name(app):
+    g = app["gate"]
+    return g if isinstance(g, str) else g["feld"]
+
+
+def gate_value(app, result):
+    """Ja/Nein-Feld der App. Rezepte ohne solches Feld: {"feld": ..., "ablehnung": [Werte, die „nicht beurteilbar“ heißen]}."""
+    g = app["gate"]
+    if isinstance(g, str):
+        return result.get(g)
+    value = field(result, g["feld"])
+    return None if value is None else value not in g["ablehnung"]
+
+
 def check(case, app, result):
     """Prüft eine Antwort. Gibt eine Liste von (Fehlerart, Beschreibung) zurück."""
-    gate_name = app["gate"]
     problems = []
-    gate = result.get(gate_name)
+    gate = gate_value(app, result)
+    gate_label = gate_name(app)
     if gate is not case["gate"]:
         art = "nicht beurteilbar" if case["gate"] else "Fehlfoto angenommen"
-        problems.append((art, f"{gate_name} ist {gate}, erwartet {case['gate']}"))
+        problems.append((art, f"{gate_label} ergibt {gate} ({field(result, gate_label)!r}), erwartet {case['gate']}"))
     if case["gate"] and gate is True:
         text = json.dumps(result, ensure_ascii=False).lower()
         for key, allowed in (case.get("equals") or {}).items():
@@ -404,7 +418,9 @@ def main():
             try:
                 done, why = evaluate(app_id, app, case, freigabe)
             except Exception as e:
-                done, why = None, f"Foto nicht ladbar: {type(e).__name__}"
+                done, why = None, f"Foto nicht ladbar oder Fehler: {type(e).__name__}"
+                if not freigabe:
+                    print(f"{name}: {why}: {e}"[:300])
             if not done:
                 metrics["uebersprungen"] += 1
                 rows.append((name, "übersprungen", why, ""))
@@ -513,7 +529,7 @@ def pair_problems(app, case, first, second, metrics):
     metrics["zwei_fotos"][1] += 1
     if "result" not in first or "result" not in second:
         return [("Wiederholung ungleich", "zwei Fotos: eine Auswertung ohne Ergebnis")]
-    keys = case.get("same") or [app["gate"]]
+    keys = case.get("same") or [gate_name(app)]
     diff = [k for k in keys if field(first["result"], k) != field(second["result"], k)]
     if not diff:
         metrics["zwei_fotos"][0] += 1
@@ -527,7 +543,7 @@ def repeat_metrics(app, case, answers):
     problems = []
     if len(results) < len(answers):
         problems.append(f"Wiederholung: {len(answers) - len(results)} von {len(answers)} ohne Ergebnis")
-    keys = case.get("same") or [app["gate"]]
+    keys = case.get("same") or [gate_name(app)]
     same_count = 0
     for key in keys:
         values = [json.dumps(field(r, key), ensure_ascii=False) for r in results]
