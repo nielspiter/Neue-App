@@ -170,6 +170,40 @@ Verlauf und keine Schwelle. Vermerk: **Vorsprung ungeprüft**, bis der Vergleich
 | Eigene Skala statt Zahnarzt-Skala | erfüllt: vier Gruppen groß, 16 Stufen nur als Leiste, kein Farbcode im Export | `Models.swift`, `HistoryExport` |
 | 7 Tage gratis, dann Abo | erfüllt: trialDays 7, nur Monat und Jahr | `Recipe.swift` |
 
+## 9c. Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Grundlage: `docs/branche/funktionen/Laechelcheck.md` (Stand 28.11.). Keine fremde App installiert, nichts kopiert.
+
+**Vorlagen:** Enamel (deutsch, neu: eine Skala, Woche für Woche), WhiteSmile (deutsch: Stufe 1–16, Vorher/Nachher,
+Pflege-Begleiter), Tooth Shade Scanner (ehrlichste Wortwahl, fairster Preis).
+
+| Übernommen (eigene Umsetzung) | Vorlage | Stand |
+| --- | --- | --- |
+| Eine Hell-Dunkel-Leiste, Stufe mit Spanne | EN, WS | gebaut (eigene Leiste, vier Gruppen groß) |
+| Verlauf Woche für Woche als Kurve | EN | gebaut (Kurve mit Spanne je Foto, Vergleichbarkeit als Punktgröße) |
+| Vorher/Nachher nebeneinander | WS, TS | gebaut |
+| Vorher/Nachher mit Schieberegler | WS | gebaut 28.11. (Verlauf → Ansicht „Schieberegler“) |
+| Vorher/Nachher als Bild teilen | – (Nr. 33: Übergabe mit einem Tipper) | gebaut 28.11. (mit Hinweis „Handyfoto, keine zahnärztliche Aussage“) |
+| Kurzer Fragebogen zu Ziel und Methode | EN | gebaut (Ziel, Gewohnheiten, Aufhellung, Zahnarzt) |
+| Pflege-Begleiter | WS | gebaut (Färbe-Tagebuch, Putz-Serie, Zahnarzt-Erinnerung) |
+| „Wie die Farbe auf dem Foto erscheint“, „unter ähnlichem Licht“ | TS | gebaut |
+| Einweisung vor dem ersten Foto | Dental Monitoring | gebaut |
+| Erinnerung zum nächsten Foto | EN | gebaut (Takt 7/14/28 Tage) |
+| Export | – | gebaut (Tabelle ohne Farbcode, Bild Vorher/Nachher) |
+| Nachfragen zum Ergebnis (Nr. 32) | – | fehlt: Kern bietet nur Korrektur und Neu-Auswerten; als Kern-Wunsch offen |
+| Mund-Schablone und Vorher-Foto in der Kamera | DM | fehlt: Kern-Runde 2 |
+
+**Weggelassene Nachteile:** Wochen-Abo (EN, YT, TS), Werbung (WS), „weißer in 90 Tagen“ und Tages-Routinen (YT, BL, MO,
+EN), weiß gemalte Vorschau (PS), Zahn-Befunde (MO), nichts nutzbar ohne Abo (BL), „gemessen“ ohne Beleg (EN).
+
+**Eigenes obendrauf:** Weißabgleich am Blatt Papier mit Messung auf dem iPhone, Vergleichbarkeit je Foto, Veränderung erst
+über der Schwankungsschwelle („unverändert“ ehrlich), Bilanz seit Beginn der Aufhellung.
+
+**Wiederkehrende Hauptaufgabe (Nr. 33):** alle 1–4 Wochen ein Vergleichsfoto. Tipper beim zweiten Mal: Kamera-Knopf,
+Auslöser, Nahaufnahme, Auswerten, Speichern = 5 (Zielwert ≤ 5; ChatGPT: neuer Chat, Foto, Frage tippen, altes Foto suchen,
+vergleichen lassen ≈ 10+ und ohne Verlauf). Die App merkt sich Ziel, Gewohnheiten, Aufhellung, Takt und alle früheren Fotos.
+Direktvergleich mit ChatGPT (Nr. 24): offen, kommt mit den Testfotos.
+
 ## 10. Punktzahl und Verlauf
 
 Bewertung Runde 1 nach Messlatte 1.2, streng, aus der Durchsicht des Codes. Noch ohne Bildschirmfotos, ohne

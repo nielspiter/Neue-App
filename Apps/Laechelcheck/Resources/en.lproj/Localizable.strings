@@ -282,3 +282,9 @@
 "intro.4.detail" = "Look straight into the camera until your upper front teeth are fully visible.";
 "intro.go" = "Open camera";
 "paywall.b.trend" = "Comparison with your last photo after every shot";
+"history.view" = "View";
+"history.view.side" = "Side by side";
+"history.view.slider" = "Slider";
+"history.share" = "Share before/after";
+"history.share.title" = "Lächelcheck: before/after";
+"history.share.footer" = "Phone photos, not a measuring device. Colour can vary with light. Not a dental assessment.";

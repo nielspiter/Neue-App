@@ -282,3 +282,9 @@
 "intro.4.detail" = "Gerade in die Kamera, bis die oberen Schneidezähne ganz zu sehen sind.";
 "intro.go" = "Kamera öffnen";
 "paywall.b.trend" = "Vergleich mit dem letzten Foto nach jeder Aufnahme";
+"history.view" = "Ansicht";
+"history.view.side" = "Nebeneinander";
+"history.view.slider" = "Schieberegler";
+"history.share" = "Vorher/Nachher teilen";
+"history.share.title" = "Lächelcheck: Vorher/Nachher";
+"history.share.footer" = "Handyfotos, kein Messgerät. Die Farbe kann je nach Licht abweichen. Keine zahnärztliche Aussage.";
