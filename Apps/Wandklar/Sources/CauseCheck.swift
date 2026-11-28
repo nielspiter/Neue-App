@@ -1,0 +1,81 @@
+import Foundation
+
+/// Ursachen-Check: ein paar Ja/Nein-Fragen zur Stelle. Die Antworten verschieben die Einschätzung der KI
+/// (die nur das Foto sieht) in Richtung der wahrscheinlichen Ursache. Alles wird auf dem Gerät gerechnet.
+enum CauseCheck {
+    enum Answer: String { case yes = "y", no = "n", unknown = "u" }
+
+    struct Question: Identifiable {
+        let id: String
+        let systemImage: String
+        /// Punkte je Ursache bei "Ja". Bei "Nein" wird die Hälfte abgezogen.
+        let weights: [Cause: Double]
+
+        var title: String { T("cc.\(id)") }
+        var hint: String { T("cc.\(id).hint") }
+    }
+
+    struct Ranked: Equatable {
+        let cause: Cause
+        let percent: Int
+    }
+
+    static let questions: [Question] = [
+        Question(id: "outer_wall", systemImage: "square.split.bottomrightquarter", weights: [.thermalBridge: 22, .ventilation: 6]),
+        Question(id: "windows_wet", systemImage: "window.casement", weights: [.ventilation: 22]),
+        Question(id: "laundry", systemImage: "tshirt.fill", weights: [.ventilation: 14]),
+        Question(id: "furniture", systemImage: "cabinet.fill", weights: [.ventilation: 10, .thermalBridge: 10]),
+        Question(id: "after_rain", systemImage: "cloud.rain.fill", weights: [.leak: 32]),
+        Question(id: "water_above", systemImage: "arrow.down.to.line", weights: [.leak: 22]),
+        Question(id: "floor_level", systemImage: "arrow.up.to.line", weights: [.risingDamp: 30]),
+        Question(id: "new_or_renovated", systemImage: "hammer.fill", weights: [.newBuilding: 24, .ventilation: 8]),
+        Question(id: "summer_too", systemImage: "sun.max.fill", weights: [.leak: 12, .risingDamp: 12, .ventilation: -8, .thermalBridge: -8])
+    ]
+
+    /// Gilt als ausgefüllt, wenn mindestens so viele Fragen beantwortet sind.
+    static let minimumAnswered = 5
+
+    static func answeredCount(_ answers: [String: Answer]) -> Int {
+        answers.values.filter { $0 != .unknown }.count
+    }
+
+    /// Ursachen in Prozent (zusammen 100), wahrscheinlichste zuerst.
+    static func rank(ai: [CauseEstimate], answers: [String: Answer]) -> [Ranked] {
+        var scores: [Cause: Double] = [:]
+        let aiTotal = Double(ai.reduce(0) { $0 + max($1.likelihood, 0) })
+        for estimate in ai {
+            let cause = Cause(rawValue: estimate.cause) ?? .other
+            let share = aiTotal > 0 ? Double(max(estimate.likelihood, 0)) / aiTotal * 100 : 0
+            scores[cause, default: 0] += share
+        }
+        for question in questions {
+            guard let answer = answers[question.id], answer != .unknown else { continue }
+            for (cause, weight) in question.weights {
+                scores[cause, default: 0] += answer == .yes ? weight : -weight / 2
+            }
+        }
+        let positive = scores.mapValues { max($0, 0) }.filter { $0.value > 0 }
+        let total = positive.values.reduce(0, +)
+        guard total > 0 else { return [] }
+        var ranked = positive
+            .map { Ranked(cause: $0.key, percent: Int(($0.value / total * 100).rounded())) }
+            .filter { $0.percent > 0 }
+        ranked.sort { $0.percent != $1.percent ? $0.percent > $1.percent : order($0.cause) < order($1.cause) }
+        return ranked
+    }
+
+    private static func order(_ cause: Cause) -> Int { Cause.allCases.firstIndex(of: cause) ?? 99 }
+
+    static func encode(_ answers: [String: Answer]) -> String {
+        answers.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value.rawValue)" }.joined(separator: ",")
+    }
+
+    static func decode(_ raw: String) -> [String: Answer] {
+        var out: [String: Answer] = [:]
+        for part in raw.split(separator: ",") {
+            let pieces = part.split(separator: ":", maxSplits: 1).map(String.init)
+            if pieces.count == 2, let answer = Answer(rawValue: pieces[1]) { out[pieces[0]] = answer }
+        }
+        return out
+    }
+}
