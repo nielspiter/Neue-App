@@ -27,8 +27,9 @@ Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was 
 
 ## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
 
-**Vorlage-Apps:** GradeUp (Fehler sammeln, frisches Übungsblatt), Korektly und teachify (Aufgabe für Aufgabe,
-Lösungsblatt, Punkte frei anpassen), Rotfeder (Fehler im Foto anstreichen, PDF-Bogen). Gegner im Alltag: Foto direkt in ChatGPT.
+**Vorlage-Apps** (nach `docs/branche/funktionen/Rotstift.md`, Vorlagen-Blatt): **GradeUp** (Hauptvorlage: Blatt scannen,
+Fehler markieren, sammeln, neu üben), **ZipGrade** (Ergebnisse nach Kind, Fach, Arbeit; Export), **teachify** (Datenschutz vor
+der KI, Lösungsblatt, Notenspiegel). Dazu Einzelideen von Korektly und Rotfeder. Gegner im Alltag: Foto direkt in ChatGPT.
 **Hauptvorteil (Nr. 29):** Ein Foto, jeder Fehler markiert und erklärt (Mathe und jede Sprache), Note nur, wenn sicher.
 
 | Übernommen von | Funktion oder Ablauf | Stand |
@@ -40,9 +41,19 @@ Lösungsblatt, Punkte frei anpassen), Rotfeder (Fehler im Foto anstreichen, PDF-
 | ChatGPT (Maßstab) | Freier Text und Sätze in jeder Sprache: jeder Fehler markiert, verbessert, Regel, richtige und bessere Fassung | gebaut (Runde 3) |
 | GradeUp | Fehler über mehrere Arbeiten sammeln („Das kommt immer wieder“) | gebaut |
 | Rotfeder | Fehler direkt im Foto anstreichen | fehlt (braucht Fundstellen im Bild) |
-| GradeUp | Frisches Übungsblatt aus den falschen Aufgaben | teilweise (3 Übungen je Arbeit) |
+| GradeUp | Fehler-Sammlung je Kind und Fach mit Erklärung | gebaut (Runde 3, Lernstand → Fehler-Sammlung) |
+| GradeUp | Übungsblatt aus den Fehlern als PDF zum Drucken, Lösungen getrennt | gebaut (Runde 3) |
+| GradeUp, ZipGrade | Ablage aller Arbeiten mit Bild, Datum, Fach, Kind, Punkten; Filter nach Kind | gebaut (Mappe nach Fach, Kinder-Filter) |
+| GradeUp | Scan bearbeiten (Zuschneiden, Drehen, Ränder) | Kern (Aufnahme) |
+| teachify | Namen vor der KI abdecken oder ersetzen | fehlt, Kernwunsch Schwärzen |
+| teachify | Erlaubnis vor dem ersten Senden | gebaut (Zustimmung im Kern) |
+| teachify | Sprechen statt Tippen | bewusst weggelassen (kein Eintippen nötig) |
+| GradeUp | Handschrift entfernen für ein frisches Blatt | bewusst weggelassen (Übungsblatt deckt den Zweck) |
 | ChatGPT | Rückfrage zum Ergebnis („Warum ist das falsch?“) | fehlt, Kernwunsch Textfrage |
 | Kern | Stärkeres Modell und Foto in voller Schärfe | angefragt, gebaut im Kern, einschalten nach Einmischen |
+
+**Abdeckung:** 13 von 17 Zeilen gebaut oder bewusst weggelassen (76 %). Größte Lücken: Fehler im Foto anstreichen,
+Rückfrage zum Ergebnis, Namen abdecken.
 
 **Weggelassene Nachteile:** Wochenabo und Gebühr je Frage (Solvo, Answer.AI), „ohne Abo geht nichts“ (GradeUp), Aufgaben für
 Schüler lösen (Brainly), Note trotz unsicherer Handschrift, Konto-Pflicht.

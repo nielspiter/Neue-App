@@ -154,6 +154,23 @@ struct ProgressScreen: View {
                         chart
                     }
                     if !shown.isEmpty {
+                        NavigationLink {
+                            MistakeCollectionView(corrections: shown)
+                        } label: {
+                            Card {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "tray.full.fill").font(.title2).foregroundStyle(theme.accent)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(T("collection.title")).font(theme.font(.headline, weight: .semibold))
+                                        Text(T("collection.teaser")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
                         subjects
                         recurringCard
                         errors
