@@ -2,6 +2,30 @@
 
 Stand: 2026-11-28 · Punktzahl nach Fassung 1.2: 79,9 (nur Code, Runde 1, Stand 972dcb0) · **nicht nach Fassung 3.0 bewertet**, gibt nichts frei
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `0bcc7e6` (App-Code `7247181`, 19:44 UTC) · 11 Bildschirmfotos, 9 davon neuer als der Code (20:45 UTC); Plan und Raum-Frage sind von 18:57 UTC und zählen nicht neu
+
+Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
+Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. „3 Tage“ auf dem Bezahlfoto ist ein Kern-Fehler und nicht gezählt.
+
+**Geprüfte Punktzahl (F3.0): 71,4 von 100** (Selbstbewertung: 79,9 nach Fassung 1.2, nur Code) · Teil A 26,7 (28 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 32,2 (29 von 36)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden (eng und prüfbar) |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
+
+**Belegt und gut:** Jeder Wert ist eine Spanne mit Etikett „belegt“ oder „geschätzt“, getrennt summiert. „Marke nicht erkennbar“ statt geraten, „Warum?“ an jedem Vorschlag, Abhak-Liste vor dem Übernehmen. Die ehrlichste Bezahlseite aller geprüften Apps: „Ohne Abo bleibt alles frei, was deine Liste betrifft … Das Abo erweitert nur die Raumfotos.“ Sicherung außerhalb der Wohnung als nächster Schritt, Sperre mit Face ID, Quelle der Faustregel mit Stand, „keine Rechts- oder Versicherungsberatung“.
+
+**Die drei wichtigsten Mängel**
+1. Im Reiter Versicherung steht groß mit grünem Haken „Summe reicht für deine Liste“, obwohl die Liste erst 16 % der Summe erreicht und laut eigenem Text nie vollständig ist. Der Plan sagt für dieselben Zahlen das Gegenteil („Deine Summe liegt unter der Faustregel“). Eine Entwarnung zur Versicherung ist das Riskanteste, was diese App sagen kann; die Überschrift sollte die Unterdeckung nach Faustregel zuerst nennen. Die Faustregel (650 € je m²) braucht ein Ablaufdatum und einen geprüften Beleg der Quelle.
+2. Der Freigabe-Lauf fehlt: Ob echte Raumfotos zu erfundenen Marken, übersehenen Wertsachen oder Personen und Dokumenten in der Liste führen, ist nie gemessen. Das Ergebnis im Foto ist ein Beispiel (A12 teilweise).
+3. Der Knopf „Raum erfassen“ verdeckt Zeilen in Übersicht, Raum, Versicherung und Profil; im Profil ist dadurch der Abschnitt „Abo“ mit Kündigen nicht zu sehen (A6, A16, A19 teilweise). Preis wird erst auf der Bezahlseite genannt (A2 offen).
+
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Habgut“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 28. Gruppe der Messlatte: B5.
 

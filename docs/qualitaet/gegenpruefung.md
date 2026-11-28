@@ -107,6 +107,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Verkaufsklar (`8e23c72`) | ca. 85 | **64,8** (Kurzprüfung 2.0: 53,5) | ja | ja | Einzelpreis ohne Spanne im Inserat; kein Profil-Foto; Leiste verdeckt Text |
 | Haltungscheck (`bb9b0a6`) | keine (zuletzt 80 nach 1.2) | **67,5** (vorläufig nach 2.0: 52,5) | ja | ja | Sperrfehler (runder Rücken) nie gemessen; Plan verspricht „Saubere Technik bis 30. November“; Leiste verdeckt Inhalte; sieben alte Fotos |
 | Ketoblick (`88643df`) | 80 (F1.2) | **74,7** | ja | ja | Freigabe-Lauf fehlt; große Schrift zeigt Anzeigefehler; genaue Tageswerte ohne Quelle im Bildschirm |
+| Habgut (`0bcc7e6`) | 79,9 (F1.2, nur Code) | **71,4** | ja | ja | „Summe reicht für deine Liste“ als grüne Entwarnung bei 16 % erfasster Liste; Freigabe-Lauf fehlt; Knopf verdeckt Abo-Abschnitt |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
