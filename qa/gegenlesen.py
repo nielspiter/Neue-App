@@ -13,7 +13,7 @@ Aufruf: python3 qa/gegenlesen.py   (braucht OPENAI_API_KEY). Kostenbremse: höch
 import datetime, json, os, re, sys, urllib.error, urllib.request
 
 MAX_AUFTRAEGE = 8
-MAX_ZEICHEN = 160000
+MAX_ZEICHEN = 170000
 MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra"), "gpt-6.2-sol"]
 STUFE = os.environ.get("GEGENLESE_STUFE", "xhigh")
 PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0)}
