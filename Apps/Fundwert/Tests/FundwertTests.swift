@@ -273,4 +273,25 @@ final class FundwertTests: XCTestCase {
         XCTAssertEqual(file.finds[0].id, find.id)
         XCTAssertThrowsError(try Backup.decode(Data("{}".utf8)))
     }
+
+    func testHistoryAddsUpPerDay() throws {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        let a = try makeFind(); a.createdAt = Date(timeIntervalSince1970: 1_699_956_000) // 14.11.2023, 10 Uhr UTC
+        let b = try makeFind(); b.createdAt = a.createdAt.addingTimeInterval(3600)          // gleicher Tag
+        let c = try makeFind(); c.createdAt = a.createdAt.addingTimeInterval(86_400 * 5)  // später
+        let points = Valuation.history(of: [c, a, b], calendar: cal)
+        XCTAssertEqual(points.count, 2)
+        XCTAssertEqual(points[0].low, 300)
+        XCTAssertEqual(points[1].low, 450)
+        XCTAssertEqual(points[1].high, 1200)
+    }
+
+    func testRemindersHaveTextAndDays() {
+        for kind in FindReminder.allCases {
+            XCTAssertGreaterThan(kind.days, 0)
+            XCTAssertFalse(kind.title.isEmpty)
+            XCTAssertTrue(kind.body(for: "Kanne").contains("Kanne"))
+        }
+    }
 }

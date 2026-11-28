@@ -246,7 +246,7 @@ Was sich seit der Prüfung geändert hat (Runde 4, eigener Zweig, Belegfotos fol
 
 1. Direktvergleich mit ChatGPT (Nr. 24) über den Modellvergleich des Test-Strangs, je 10 Fotos Antiquitäten und Möbel.
 2. KI-Testfotos neu laufen lassen (feste Preisstufen, Möbel, Nachbau, Alltagsware), Ergebnis hier eintragen.
-3. Vorlagen-Blatt (unten) weiter abarbeiten: Erinnerungen, Wert-Verlauf der Sammlung, PDF.
+3. Vorlagen-Blatt (unten): PDF-Export (Kern-Wunsch) und Nachweis am Gerät.
 4. Fotos der Schwester-Apps nebeneinander prüfen (Nr. 28), vor allem Kartenwert und Wiederwert.
 
 ## Vorlagen-Blatt (Messlatte 3.2 Nr. 27, 29, 33)
@@ -265,8 +265,8 @@ Foto“ (MD, beste Umsetzung)**, **AntiqSnap (AS, größte Verbreitung)**, **Cur
 | Sammlung mit Gesamtwert | AS, CU | Spanne statt Zahl, Zeitstrahl, nach Art, Möbel; Sortieren | gebaut |
 | Fertiger Verkaufstext | FD | eigener Text ohne Echtheitsaussage, Mängel immer drin | gebaut (Runde 3) |
 | Export und Sicherung | CU | Bestandsliste, Mappe, Sicherung als Datei, alles gratis | gebaut; PDF fehlt (Kern) |
-| Erinnerungen | CU (Sammel-Ziele) | – | offen: Erinnerung „Gutachter anrufen“ / „Belegfoto nachreichen“ |
-| Wert-Verlauf der Sammlung | AS | – | offen |
+| Erinnerungen | CU (Sammel-Ziele) | je Stück: Belegfoto nachreichen, Gutachter anfragen, Verkauf angehen (Mitteilung auf dem iPhone) | gebaut (Runde 4) |
+| Wert-Verlauf der Sammlung | AS | Band von unterer bis oberer Schätzung je Tag, kein Marktverlauf vorgetäuscht | gebaut (Runde 4) |
 | **Nachteile, die wir weglassen** | AS, VS, AQ | keine Echtheitsurteile, keine Einzelzahlen, kein Wochenabo, keine Testphase, die still zur Jahresrechnung wird, gleiches Stück gleiche Zahlen | gebaut |
 | **Eigenes** | – | Flohmarkt-Modus mit Kaufgrenze, Gutachter-Ansage, geführte Zusatzfotos, Merkmal-Checkliste mit Belegfotos, Bereich Möbel mit Herrichten-Rechnung | gebaut |
 

@@ -111,6 +111,10 @@ struct CollectionView: View {
                     StatTile(value: "\(totals.appraisedCount)", label: T("collection.appraised"), systemImage: "building.columns.fill")
                 }
                 Text(T("collection.total.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                let history = Valuation.history(of: finds)
+                if history.count >= 2 {
+                    ValueHistoryChart(points: history, currency: totals.currency)
+                }
                 if totals.unclearCount > 0 {
                     Label(T("collection.unclear", totals.unclearCount), systemImage: "questionmark.circle")
                         .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.orange)
