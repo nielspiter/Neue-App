@@ -20,17 +20,18 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
-   "grade": "played",
+   "grade": "good",
    "centering": 0,
    "corners": 0,
    "edges": 0,
    "surface": 0,
    "flaws": [
-    "Kein einzelner Sammel-/Trading-Card-Gegenstand erkennbar",
-    "Es ist eine Buch- oder Katalogseite mit Druckmustern/Etiketten, keine Karte"
+    "Kein einzelner Sammel-/Trading-Card erkennbar",
+    "Es ist eine Buch-/Katalogseite mit mehreren Druckelementen, keine Karte"
    ],
-   "summary": "Auf dem Foto ist keine einzelne Trading Card zu sehen, sondern eine gedruckte Buchseite bzw. Sammel-/Druckvorlage."
+   "summary": "Das Foto zeigt keine einzelne Trading Card, sondern eine gedruckte Buchseite bzw. Katalogseite. Für eine verlässliche Bestimmung bitte eine einzelne Karte flach und ohne Reflexe fotografieren."
   },
   "price": {
    "low": 0,
@@ -45,7 +46,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
+    "note": "Nicht anwendbar, da keine Trading Card sichtbar ist."
    },
    {
     "marketplace": "ebay",
@@ -53,7 +54,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
+    "note": "Nicht anwendbar, da keine Trading Card sichtbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -61,25 +62,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
+    "note": "Nicht anwendbar, da keine Trading Card sichtbar ist."
    }
   ],
-  "best_market": "cardmarket",
+  "best_market": "kleinanzeigen",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine sinnvolle Grading-Bewertung, da keine Trading Card identifizierbar ist."
+   "reason": "Keine Karte erkennbar, daher nicht sinnvoll."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Karten-Echtheitsprüfung möglich, da keine Trading Card gezeigt wird."
+   "note": "Keine Trading Card im Bild; Echtheitsprüfung nicht möglich."
   },
   "care_tips": [
-   "Seite trocken und flach lagern",
-   "Vor Sonneneinstrahlung schützen",
-   "Nicht knicken oder beschriften"
+   "Bitte eine einzelne Karte flach fotografieren.",
+   "Ohne Schutzhülle oder mit weniger Glanz aufnehmen.",
+   "Vorder- und Rückseite separat ablichten."
   ],
   "search_query": "",
-  "note": "Das Foto zeigt eine bedruckte Seite mit alten Kauf-/Anzeigenmarken, keine einzelne Sammelkarte."
+  "note": "Die Aufnahme zeigt keine sammelbare Karte, sondern eine gedruckte Seite mit Anzeigen."
  }
 }

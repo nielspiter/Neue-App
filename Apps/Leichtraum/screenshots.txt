@@ -1,0 +1,14 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-fragebogen -shotStage 0
+1-fragebogen-auswahl -shotStage 0 -shotQuestion 2
+2-plan -shotStage 1 -seedDemo YES
+3-heute -shotStage 2 -seedDemo YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4-raeume -shotStage 2 -seedDemo YES -startTab spaces
+5-block -shotStage 2 -seedDemo YES -shotTimer YES
+5-erfolge -shotStage 2 -seedDemo YES -startTab progress
+6-profil -shotStage 2 -seedDemo YES -startTab profile
+7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+8-heute-dunkel -shotStage 2 -seedDemo YES -startTab home

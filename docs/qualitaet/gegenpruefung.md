@@ -101,6 +101,17 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Fangbuch (zweite Prüfung, `d2b2797`) | keine nach 3.0 | **79,5** (vorher 71,8) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen und das Schonmaß; Regeln nur für 2 von 16 Bundesländern |
 | Lächelcheck (`44e0375`) | keine (zuletzt 87 nach 1.2) | **72,9** | ja | ja | Ein Satz sagt „beim KI-Dienst nicht gespeichert“, die anderen „kann kurz vorhalten“ (A17 offen); falscher Trend durch Licht nie gemessen; Knopf verdeckt Inhalte |
 | Grünteller (zweite Prüfung, `f1fcfef`) | keine nach 3.0 | **74,5** (vorher 67,3) | ja | ja | Freigabe-Lauf fehlt („Sieht vegan aus“); Einstieg führt laut Rezept zur Bezahlseite; genaue Tagesziele neben Ampel ohne Zahlen |
+| Bauchgefühl (zweite Prüfung, `34879a2`) | keine nach 3.0 | **65,5** (vorher 60,0) | ja | ja | Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne fachliches Gegenlesen; Datenschutz-Satz in der Begrüßung abgeschnitten |
+| Kartenwert (`8e23c72`) | ca. 81 | **65,8** (Kurzprüfung 2.0: 49,7) | ja | ja | Freigabe-Lauf fehlt; Nutzungsrecht der Preis-Datenbanken ungeklärt; Leiste verdeckt „Herkunft der Preise“ |
+| Wiederwert (`8e23c72`) | ca. 82 | **64,8** (Kurzprüfung 2.0: 50,0) | ja | ja | Preis reine KI-Schätzung ohne Messung; Korrigieren nicht belegt; vier alte Fotos |
+| Verkaufsklar (`8e23c72`) | ca. 85 | **64,8** (Kurzprüfung 2.0: 53,5) | ja | ja | Einzelpreis ohne Spanne im Inserat; kein Profil-Foto; Leiste verdeckt Text |
+| Haltungscheck (`bb9b0a6`) | keine (zuletzt 80 nach 1.2) | **67,5** (vorläufig nach 2.0: 52,5) | ja | ja | Sperrfehler (runder Rücken) nie gemessen; Plan verspricht „Saubere Technik bis 30. November“; Leiste verdeckt Inhalte; sieben alte Fotos |
+| Ketoblick (`88643df`) | 80 (F1.2) | **74,7** | ja | ja | Freigabe-Lauf fehlt; große Schrift zeigt Anzeigefehler; genaue Tageswerte ohne Quelle im Bildschirm |
+| Habgut (`0bcc7e6`) | 79,9 (F1.2, nur Code) | **71,4** | ja | ja | „Summe reicht für deine Liste“ als grüne Entwarnung bei 16 % erfasster Liste; Freigabe-Lauf fehlt; Knopf verdeckt Abo-Abschnitt |
+| Fangbuch (dritte Prüfung, `4e88726`) | keine nach 3.0 | **80,7** (vorher 79,5) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen (Kern); Regeln für 3 von 16 Bundesländern |
+| Leichtraum (`83274f8`, **Fassung 3.2**) | 81,4 (F1.2) | **69,5** | ja | ja | Direktvergleich mit allgemeiner KI fehlt; Testphase 3 statt 7 Tage; Hauptfunktionen ohne Foto |
+| Haarbild (zweite Prüfung, `9a78d28`, **Fassung 3.2**) | keine | **80,7** (vorher 64,5 nach 2.0) | ja | ja | Trend und Stufe nie gemessen, Direktvergleich fehlt; Gesundheitsangaben an KI-Dienst (Rechtsfrage); Leiste verdeckt Inhalte |
+| Fundwert mit Bereich Möbel (zweite Prüfung, `153ae88`, **Fassung 3.2**) | 76 (alt) | **74,7** (vorher 58,2 nach 2.0) | ja | ja | Bereich Möbel ungeprüft und nennt eigenes Ergebnis „Gutachten“; Kernaussage nicht gemessen, „Schnäppchen“ bei Wert mittel; Knopf verdeckt Inhalte, Bezahlseite wirbt mit freien Funktionen |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
@@ -109,6 +120,16 @@ Neue Muster: M20 Sperrfehler steht im Soll, aber kein Freigabe-Lauf (alle). M21 
 Hinweis zur Methode: Ob ein Foto neuer ist als der Code, wird ab jetzt am Commit-Datum (`git log`) geprüft, nicht an der Datei-Zeit. Bei Bauchgefühl waren die Fotos danach älter als die letzte Code-Änderung; der Eintrag ist berichtigt, die Zahl bleibt.
 
 Berichtigung 20:45 UTC: A21 zählt mit Foto der Zustimmung überall als erfüllt (wie bei Spurenfrei und Entdeckerfuchs). Dadurch Zutatenklar 76,8, Stilfaden 69,2, Farbsaison 68,0, Bauchgefühl 60,0.
+
+## Fassung 3.2 (seit 28.11. spät im Sammelzweig)
+
+Der Inhaber hat die Apps selbst bedient: zu gleich aufgebaut, weniger Funktion als die Führenden, bei Rotstift ist dasselbe Foto in ChatGPT besser. Das trifft auch diese Gegenprüfung: Alle Zahlen bis hierher (Fassung 2.0 und 3.0) messen Ehrlichkeit, Belege, Bezahlseite, Datenschutz und Anzeige. Sie messen **nicht**, ob das Ergebnis besser ist als bei einer allgemeinen KI (Nr. 24), ob Umfang und Tiefe an den Führenden heranreichen (Nr. 27, 27a), ob die Grundabläufe mithalten (Nr. 30) und ob die Apps sichtbar verschieden sind (Nr. 28). Eine hohe Zahl nach 3.0 heißt deshalb nicht „gutes Produkt“.
+
+Was die Fotos schon jetzt zu Nr. 28 zeigen (alle 16 geprüften Apps nebeneinander gesehen): Zustimmung („Kurz vorab: So wird dein Foto ausgewertet“), Profil (Abo-Block, Gratis-Zähler), Bezahlseite (drei Ausführungen) und die schwebende Leiste mit rundem Knopf sind bei fast allen Apps bis auf die Farbe gleich. Eigen wirken vor allem der Start und das Ergebnis.
+
+Abstimmung mit dem Messlatte-Strang (28.11., 21:27 UTC): Zustimmung, Bezahlseite und rechtliche Texte dürfen gleich sein (vertraute Muster, kein Mangel). Für Nr. 28 zählen Start, Weg zum Ergebnis und Ergebnisansicht. Je App werden als eigene Zeilen ausgewiesen: Nr. 24, 27/27a, 28, 29, 30, 31, 32 und vor allem Nr. 33 (Tipper und Zeit bis zum Ziel bei der wiederkehrenden Hauptaufgabe, Übergabe an den nächsten Schritt). Belege für Nr. 24 liegen künftig unter `docs/qualitaet/direktvergleich/<App>/`. Vorrang hat der Pilot Wiederwert.
+
+Ab jetzt gilt für neue Prüfungen 3.2: A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich; die neuen Sperrpunkte werden je App als „nicht geprüft“ ausgewiesen. Zahlen nach 3.0 bleiben stehen und tragen ihre Fassung; sie werden beim nächsten Stand der App nach 3.2 neu vergeben.
 
 ## Als Nächstes
 

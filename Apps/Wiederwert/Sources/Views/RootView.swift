@@ -38,11 +38,16 @@ struct RootView: View {
             ScanFlowView<ResaleAnalysis, ItemResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
                 countsAsScan: { $0.isUsable },
+                rejection: { output in
+                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
+                },
                 onClose: { showScan = false }
             ) { scan in
                 ItemResultView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
                     onRetake: scan.retake,
+                    canReanalyze: scan.canReanalyze,
+                    onCorrect: scan.reanalyze,
                     onDone: { saved in
                         if saved { tab = "items" }
                         scan.close()

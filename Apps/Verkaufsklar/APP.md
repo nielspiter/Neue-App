@@ -14,7 +14,7 @@ alles, was man verkaufen will, und liefert das fertige Inserat je Plattform plus
 |---|---|
 | Bundle-ID | `com.nielspiter.verkaufsklar` |
 | Proxy-ID | `listing` (`proxy/src/recipes/listing.ts`) |
-| Abos | `verkaufsklar.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `verkaufsklar.premium.monthly` (5,99 €), `verkaufsklar.premium.weekly` (2,49 €) |
+| Abos | `verkaufsklar.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `verkaufsklar.premium.monthly` (5,99 €) (kein Wochenabo) |
 | Gratis | 3 Inserate |
 | Aufbau | schwebende Menüleiste, Fragebogen mit Abschnitten, Zeilen, mittig, direkt zur Kamera, Bezahlseite als Vergleichs-Tabelle, Analyse mit Scan-Strahl, runder Kamerarahmen, Fahrplan als Punkte-Leiste, Karten mit Rand, Kapsel-Knöpfe mit Verlauf, weißer Hintergrund, Serifen-Schrift |
 | Farben | Tintenblau `#2348D6`, Türkis `#00A6C8` |
@@ -55,3 +55,20 @@ alles, was man verkaufen will, und liefert das fertige Inserat je Plattform plus
 - `Reminders`: einmalige Erinnerung nach X Tagen (die App macht das gerade selbst in `SaleReminders`).
 - `Marketplaces.vinted.searchURLTemplate` & Co.: eine zweite Vorlage „Inserat aufgeben“ je Marktplatz
   (die App hält die Adressen gerade selbst in `Platforms.sellURL`).
+
+## Datenblatt (Messlatte 3.0, Punkt 4)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgenden Angaben übertragen. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Noch nicht am gebauten Stand geprüft (kein Aufruf vor der Zustimmung, keiner nach Ablehnung, keine Ortsangaben), deshalb A17 höchstens „teilweise“.
+
+| Angabe | Wann | An wen | Wofür |
+| --- | --- | --- | --- |
+| Fotos (1 bis 4, als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
+| Sprache und Land des iPhones (z. B. „de“, „DE“) | mit jeder Auswertung | Vermittler → KI-Dienst | Sprache der Antwort, Währung und Marktplätze |
+| Optionaler Text des Nutzers zum Foto | nur wenn eingetippt | Vermittler → KI-Dienst | Auswertung |
+| Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
+| Bevorzugte Marktplätze, Übergabe (Abholung/Versand) und Textlänge (`preferred_markets`, `handover`, `tone`) | mit jeder Auswertung | Vermittler → KI-Dienst | Texte je Plattform. Färbt Zustand und Preis nicht |
+| Antworten aus „Kurz nachgefragt“ (Zustand, Funktion, Mängel) | nur bei „Texte anpassen“ | Vermittler → KI-Dienst | Texte neu schreiben |
+| Gemeinsamer App-Schlüssel, App-Kennung und eine zufällige Gerätekennung (`X-Device-Id`, Kern `DeviceID`) | mit jeder Auswertung | Vermittler | Zugang, Wahl des Rezepts, Missbrauchsgrenze. Laut Kern-Strang: zufällig, ohne Personenbezug, vom Vermittler nicht gespeichert; nur Schlüssel der Cloudflare-Begrenzung (Zähler ca. 1 Minute) |
+
+Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
+

@@ -6,163 +6,123 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_sellable": true,
+  "is_sellable": false,
   "item": {
-   "title": "Bistro-Set Gartenmöbel blau/weiß 3-teilig",
+   "title": "",
    "brand": "",
    "model": "",
-   "kind": "furniture",
+   "kind": "home",
    "condition": "good",
-   "condition_note": "Das Set wirkt insgesamt gepflegt, mit normaler Nutzung und ohne klar erkennbare größere Schäden.",
-   "details": [
-    {
-     "label": "Set",
-     "value": "3-teilig"
-    },
-    {
-     "label": "Farben",
-     "value": "Blau und Weiß"
-    },
-    {
-     "label": "Material",
-     "value": "Nicht sicher erkennbar"
-    },
-    {
-     "label": "Einsatzort",
-     "value": "Garten, Balkon oder Terrasse"
-    },
-    {
-     "label": "Stil",
-     "value": "Bistro-/Terrassen-Set"
-    }
-   ],
+   "condition_note": "Auf dem Bild ist keine einzelne verkaufbare Ware zu sehen, sondern eine leere Terrasse mit Möbeln im Hintergrundbildstil. Es lässt sich kein konkreter, eindeutig verkäuflicher Gegenstand sicher bestimmen.",
+   "details": [],
    "flaws": [],
-   "included": [
-    "2 Stühle",
-    "1 runder Tisch"
-   ]
+   "included": []
   },
   "price": {
-   "low": 40,
-   "typical": 70,
-   "high": 100,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
-  "asking_price": 79,
-  "min_price": 40,
+  "asking_price": 0,
+  "min_price": 0,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 35,
-    "typical": 60,
-    "high": 85,
-    "sell_days": 21,
-    "note": "Für kleine Möbelsets möglich, aber mit Versand weniger passend."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll bepreist, da kein klar identifizierbares Einzelobjekt erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 40,
-    "typical": 75,
-    "high": 110,
-    "sell_days": 10,
-    "note": "Beste Wahl für Abholung bei Garten- und Terrassenmöbeln."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll bepreist, da kein klar identifizierbares Einzelobjekt erkennbar ist."
    },
    {
     "marketplace": "ebay",
-    "low": 35,
-    "typical": 65,
-    "high": 95,
-    "sell_days": 18,
-    "note": "Bundesweit interessant, aber Versand ist bei Möbeln oft unpraktisch."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll bepreist, da kein klar identifizierbares Einzelobjekt erkennbar ist."
    }
   ],
   "best_market": "kleinanzeigen",
   "listings": [
    {
     "marketplace": "vinted",
-    "fit": "ok",
-    "title": "Bistro-Set Gartenmöbel blau/weiß 3-teilig",
-    "description": "Schönes 3-teiliges Bistro-Set in Blau und Weiß für Balkon, Terrasse oder Garten.\nDas Set besteht aus 2 Stühlen und 1 rundem Tisch.\nZustand: gebraucht, insgesamt gepflegt.\n",
-    "category": "Home > Garten > Gartenmöbel",
-    "condition_label": "Gut",
-    "keywords": [
-     "Bistro-Set",
-     "Gartenmöbel",
-     "Balkon",
-     "Terrasse",
-     "Stühle",
-     "Tisch"
-    ]
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein klar verkaufbarer Einzelgegenstand erkennbar.\nBitte laden Sie ein Bild vom konkreten Artikel hoch, damit ich eine passende Anzeige erstellen kann.\nZustand: nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
-    "fit": "great",
-    "title": "Bistro-Set Gartenmöbel blau/weiß 3-teilig",
-    "description": "Verkaufe ein 3-teiliges Bistro-Set für Balkon, Terrasse oder Garten.\nZustand: gebraucht, normaler Gebrauchszustand, ohne klar erkennbare größere Schäden. Keine sichtbaren weiteren Flaws auf dem Foto erkennbar.\nInklusive: 2 Stühle und 1 runder Tisch.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haus & Garten > Garten & Balkon > Gartenmöbel",
-    "condition_label": "Gebraucht",
-    "keywords": [
-     "Bistro-Set",
-     "Gartenmöbel",
-     "Balkon",
-     "Terrasse",
-     "Stühle",
-     "Tisch"
-    ]
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Bild ist kein einzelner verkaufbarer Artikel klar erkennbar.\nBitte ein Foto des konkreten Gegenstands hochladen, dann kann ich eine passende Anzeige formulieren.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
    },
    {
     "marketplace": "ebay",
-    "fit": "great",
-    "title": "Bistro-Set Gartenmöbel blau weiß 3-teilig 2 stühle tisch gebraucht",
-    "description": "Verkauft wird ein dekoratives 3-teiliges Bistro-Set für draußen.\nZustand: Gebraucht, insgesamt gepflegt.\nDetails: Blau/weißes Set, 2 Stühle und 1 runder Tisch, Einsatz für Balkon, Terrasse oder Garten.\nLieferumfang: 2 Stühle, 1 Tisch.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haus & Garten > Gartenmöbel > Sitzgruppen",
-    "condition_label": "Gebraucht",
-    "keywords": [
-     "Bistro-Set",
-     "Gartenmöbel",
-     "blau weiß",
-     "Stühle",
-     "Tisch"
-    ]
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein eindeutig verkaufbarer Artikel erkennbar.\nZustand: nicht beurteilbar.\nDetails: Bitte ein Bild vom konkreten Gegenstand hochladen.\nLieferumfang: nicht beurteilbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
    }
   ],
   "shipping": {
    "method": "pickup_only",
-   "weight_kg": 15,
-   "packing_tip": "Für den Transport die Stühle stapeln und den Tisch separat mit Karton oder Decken schützen."
+   "weight_kg": 0,
+   "packing_tip": "Nicht zutreffend, da kein konkreter Artikel erkennbar ist."
   },
   "photo_check": {
-   "score": 72,
+   "score": 5,
    "good": [
-    "Set ist klar als Gesamtartikel erkennbar",
-    "Farben und Stil sind gut sichtbar",
-    "Heller, sauberer Eindruck"
+    "Helles, scharfes Foto"
    ],
    "missing": [
-    "Nahaufnahme von eventuellen Kratzern oder Flecken",
-    "Foto von Unterseite oder Verbindungsstellen",
-    "Ein Bild mit kompletter Seitenansicht"
+    "Foto des konkreten Artikels aus der Nähe",
+    "Typenschild oder Markierung",
+    "Details und eventuelle Mängel"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Sind Stühle und Tisch im Preis enthalten?",
-    "answer": "Ja, das Set besteht aus 2 Stühlen und 1 Tisch."
+    "question": "Welcher Artikel wird hier verkauft?",
+    "answer": "Auf dem Foto ist kein einzelner verkaufbarer Artikel klar erkennbar. Bitte den konkreten Gegenstand separat fotografieren."
    },
    {
-    "question": "Gibt es sichtbare Schäden?",
-    "answer": "Auf dem Foto sind keine größeren Schäden erkennbar; ich schaue gern noch einmal gezielt nach."
+    "question": "In welchem Zustand ist der Artikel?",
+    "answer": "Das lässt sich aus diesem Bild nicht sicher beurteilen. Ich schaue gern nach, sobald der konkrete Artikel gezeigt wird."
    },
    {
-    "question": "Kann das Set abgeholt werden?",
-    "answer": "Ja, Abholung ist am sinnvollsten. Versand kann ich nur nach Absprache prüfen."
+    "question": "Ist Versand möglich?",
+    "answer": "Das kann ich erst sagen, wenn der konkrete Artikel bekannt ist."
    },
    {
-    "question": "Aus welchem Material ist das Set?",
-    "answer": "Das Material ist auf dem Foto nicht sicher erkennbar; ich schaue gern nach."
+    "question": "Gibt es weitere Fotos?",
+    "answer": "Ja, bitte ein paar Nahaufnahmen des eigentlichen Artikels senden. Dann ergänze ich die Anzeige gern."
    }
   ],
-  "search_query": "Bistro Set Gartenmöbel",
-  "note": "Material und genaue Maße sind auf dem Foto nicht erkennbar."
+  "search_query": "kein artikel erkennbar",
+  "missing_info": [
+   "Konkreter Verkaufsgegenstand",
+   "Fotos von Vorder- und Rückseite",
+   "Zustand und mögliche Mängel"
+  ],
+  "sale_warning": "",
+  "note": "Hier ist kein eindeutig identifizierbarer Einzelartikel zu sehen, deshalb ist keine seriöse Preis- oder Marktzuordnung möglich."
  }
 }
