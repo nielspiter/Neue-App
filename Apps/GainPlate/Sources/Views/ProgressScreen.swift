@@ -20,7 +20,9 @@ struct ProgressScreen: View {
         return WeeklyCheck.evaluate(plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) })
     }
 
-    private var current: Double? { weights.last?.kg ?? planStore.plan?.startWeight }
+    private var trend: [(date: Date, kg: Double)] { WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }) }
+    /// Aktuelles Gewicht = letzter Trendwert (ruhiger als die letzte Tageszahl).
+    private var current: Double? { trend.last?.kg ?? planStore.plan?.startWeight }
     private var gained: Double {
         guard let plan = planStore.plan, let current else { return 0 }
         return current - plan.startWeight
@@ -120,12 +122,17 @@ struct ProgressScreen: View {
                 }
                 if weights.count >= 2 || planStore.plan != nil {
                     Chart {
+                        // Wie bei MacroFactor: Tageswerte als kleine Punkte, der ruhige Trend als Linie.
                         ForEach(weights) { entry in
-                            LineMark(x: .value("Datum", entry.date), y: .value("kg", entry.kg), series: .value("s", "weight"))
-                                .foregroundStyle(theme.accent)
-                                .interpolationMethod(.catmullRom)
                             PointMark(x: .value("Datum", entry.date), y: .value("kg", entry.kg))
+                                .foregroundStyle(theme.accent.opacity(0.45))
+                                .symbolSize(28)
+                        }
+                        ForEach(Array(trend.enumerated()), id: \.offset) { _, point in
+                            LineMark(x: .value("Datum", point.date), y: .value("kg", point.kg), series: .value("s", "trend"))
                                 .foregroundStyle(theme.accent)
+                                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .interpolationMethod(.catmullRom)
                         }
                         if let plan = planStore.plan {
                             RuleMark(y: .value(T("progress.target"), plan.targetWeight))

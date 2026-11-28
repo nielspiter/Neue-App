@@ -140,4 +140,18 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(weekly(1.0).1?.kind, .lower)
         XCTAssertEqual(weekly(1.0, ed: true).1?.kind, .keep)
     }
+
+    func testWeightTrendIsCalmerThanSingleWeighIns() {
+        let now = Date()
+        let entries: [(date: Date, kg: Double)] = [
+            (now.addingTimeInterval(-3 * 86_400), 70.0),
+            (now.addingTimeInterval(-2 * 86_400), 70.0),
+            (now.addingTimeInterval(-1 * 86_400), 71.2), // Ausreißer
+        ]
+        let trend = WeightTrend.smooth(entries)
+        XCTAssertEqual(trend.count, 3)
+        XCTAssertLessThan(trend.last!.kg, 70.6)
+        XCTAssertGreaterThan(trend.last!.kg, 70.0)
+        XCTAssertTrue(WeightTrend.smooth([]).isEmpty)
+    }
 }

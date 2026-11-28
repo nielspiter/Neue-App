@@ -176,6 +176,31 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | alle | Erinnerung zur Essenszeit, Gewicht wöchentlich | gebaut (Profil) |
 | MyFitnessPal | Export | gebaut (CSV) |
 
+### Übernahme-Liste aus dem Vorlagen-Blatt (BULKR, MacroFactor, Yazio; `docs/branche/funktionen/GainPlate.md`)
+
+| Nr. | Funktion aus den Vorlagen | Stand |
+| --- | --- | --- |
+| 1 | „Heute“ mit Ring und Balken für Kalorien, Eiweiß, Kohlenhydrate, Fett | gebaut (Foto) |
+| 2 | Tage vor und zurück auf „Heute“ | offen (Tagebuch zeigt alle Tage) |
+| 3 | Mahlzeiten getrennt (Frühstück, Mittag …) | offen |
+| 4 | Blatt „Hinzufügen“ mit Menge per Plus/Minus | gebaut (Portion ½ bis 2×, Posten abwählbar) |
+| 5 | Mahlzeit als Vorlage merken | teilweise („Noch einmal eintragen“, keine Favoriten) |
+| 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | teilweise (nur Foto; Text-Modus beim Kern gewünscht) |
+| 7 | Wochen-Abgleich: Gewicht gegen Plan, neues Ziel, Übernehmen/Beibehalten | gebaut (Karte im Fortschritt, Foto) |
+| 8 | Gewichts-Trend statt Tageszahl, keine roten Zahlen | **gebaut 28.11.** (Trendlinie, Punkte für Tageswerte) |
+| 9 | Wochenplan mit Rezepten und Einkaufsliste | offen |
+| 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
+| 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
+| 12 | Körpermaße und Fortschrittsfotos | offen |
+| 13 | Widget, Apple Health | offen (Health braucht den Kern) |
+| 14 | Erinnerungen (Essenszeit, Wiegen) | gebaut |
+| 15 | Export | gebaut (CSV) |
+| 16 | Serie (Flamme) | gebaut |
+
+**Abdeckung:** 8 gebaut, 3 teilweise, 4 offen, 1 bewusst weggelassen → (8 + 1,5) / 15 = **63 %**.
+**Größte Lücken:** Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Tage wechseln und Mahlzeiten getrennt auf „Heute“.
+**Nächster Schritt:** Tage wechseln und Mahlzeiten-Gruppen auf „Heute“ (nur App), dann Wochenplan aus festen Rezepten.
+
 **Weggelassene Nachteile:** Bezahlseite vor dem ersten Ergebnis, Jahresabo ohne Test, US-Einheiten, Werbung, Abnehm-Sprache,
 scheingenaue Einzelzahl.
 

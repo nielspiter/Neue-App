@@ -75,3 +75,25 @@ struct WeeklyCheck: Equatable {
         lastHandled <= 0 || now.timeIntervalSince1970 - lastHandled >= 7 * 86_400
     }
 }
+
+/// Gewichts-Trend statt Tageszahl (Vorlage MacroFactor): exponentielle Glättung, Abstand in Tagen berücksichtigt.
+/// Wasser und Uhrzeit lassen einzelne Wiegungen um 1 kg springen; der Trend bleibt ruhig.
+enum WeightTrend {
+    /// Halbwertszeit der Glättung in Tagen.
+    static let halfLifeDays = 5.0
+
+    static func smooth(_ entries: [(date: Date, kg: Double)]) -> [(date: Date, kg: Double)] {
+        let sorted = entries.filter { $0.kg > 0 }.sorted { $0.date < $1.date }
+        guard var last = sorted.first else { return [] }
+        var value = last.kg
+        var out: [(date: Date, kg: Double)] = [(date: last.date, kg: value)]
+        for entry in sorted.dropFirst() {
+            let days = max(entry.date.timeIntervalSince(last.date) / 86_400, 0)
+            let keep = pow(0.5, days / halfLifeDays)
+            value = keep * value + (1 - keep) * entry.kg
+            out.append((date: entry.date, kg: (value * 10).rounded() / 10))
+            last = entry
+        }
+        return out
+    }
+}
