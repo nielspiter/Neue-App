@@ -85,7 +85,7 @@ Zusätzliche Muster aus diesem Teil:
 
 ## Stand 2026-11-28, dritter Teil (Fassung 3.0, Sammelzweig `03cc531`)
 
-Erste Prüfung nach Fassung 3.0. Alle vier Apps haben frische Fotos. Freigabetest bei allen **nicht geprüft**.
+Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabetest bei allen **nicht geprüft**.
 
 | App | Selbst | Geprüft (F3.0) | Sperrfehler im Soll | Anspruch | Wichtigster Mangel |
 | --- | --- | --- | --- | --- | --- |
@@ -93,10 +93,11 @@ Erste Prüfung nach Fassung 3.0. Alle vier Apps haben frische Fotos. Freigabetes
 | Fangbuch | 76,5 | **71,8** | fehlt | fehlt | Grüne Ampel bei falscher Art oder Länge nicht als Sperrfehler festgelegt; Tabellen nur für 2 von 16 Ländern |
 | Entdeckerfuchs | 80 | **69,4** | fehlt | fehlt | Schutz „Menschen werden nie ausgewertet“ nur im Code; Kinder-App mit KI-Dienst ist eine Rechtsfrage für den Inhaber |
 | Grünteller | 95 / 84 | **67,3** | ja | ja | Milligramm-Werte für Jod, B12, Calcium aus Tellerfotos; Fragebogen mit 12 Schritten |
+| Bauchgefühl | keine (zuletzt 61 nach 2.2) | **59,0** | ja | ja | Koffein-Stand wird mitgeschickt, die Zustimmung nennt ihn nicht (A17 offen); Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne Ablaufdatum |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
-Neue Muster: M20 Sperrfehler steht im Soll, aber kein Freigabe-Lauf (alle). M21 Bezahlseite auch im neuen Foto-Lauf ohne Preis; in der Ausführung „Bühne“ werden Gratis-Funktionen als Premium-Kacheln gezeigt (Spurenfrei). M22 Schwebender Knopf verdeckt weiter Inhalte (Entdeckerfuchs, Fangbuch), schwebende Pille bei Spurenfrei. M23 Höchste Stufe heißt weiter „Sicher erkannt“ direkt über einem Urteil mit Folgen (Fangbuch).
+Neue Muster: M20 Sperrfehler steht im Soll, aber kein Freigabe-Lauf (alle). M21 Bezahlseite auch im neuen Foto-Lauf ohne Preis; in der Ausführung „Bühne“ werden Gratis-Funktionen als Premium-Kacheln gezeigt (Spurenfrei). M22 Schwebender Knopf verdeckt weiter Inhalte (Entdeckerfuchs, Fangbuch), schwebende Pille bei Spurenfrei. M24 Angaben, die still mitgeschickt werden, fehlen in der Zustimmung (Bauchgefühl: Koffein), und Beispieldaten im Verlauf zeigen denselben Text bei allen Einträgen. M23 Höchste Stufe heißt weiter „Sicher erkannt“ direkt über einem Urteil mit Folgen (Fangbuch).
 
 ## Als Nächstes
 
