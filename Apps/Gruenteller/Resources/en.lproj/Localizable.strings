@@ -415,7 +415,7 @@
 "quick.result" = "How much it covers (of your daily target)";
 "quick.source" = "Values from the table in the app: averages from USDA FoodData Central (public domain) and typical labels, as of Nov 2026, to be rechecked by Nov 2027. Not an AI estimate.";
 "quick.save" = "Save";
-"week.plants" = "%d plants this week";
+"week.plants" = "%d of %d plants";
 "meal.breakfast" = "breakfast";
 "meal.lunch" = "lunch";
 "meal.dinner" = "dinner";
@@ -428,3 +428,6 @@
 "detail.avg.words" = "Only a rough level can be estimated from photos. What you tick counts for sure: supplements and fortified foods.";
 "profile.shopDay" = "Shopping day";
 "profile.shopDay.none" = "No fixed day";
+"quick.recent" = "Eaten before";
+"quick.recent.footer" = "One tap adds the plate again, without a new analysis.";
+"quick.when" = "When";

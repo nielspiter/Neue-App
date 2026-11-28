@@ -33,6 +33,39 @@ Proxy-ID `vegan`).
 Übernommen aus der Bauvorgabe `docs/soll/Gruenteller.md`; der Stand ist je Punkt eingetragen. Der Marktbericht ist für diese Nische dünn: Nur Cronometer wurde wirklich geöffnet,
 alle veganen Spezial-Apps sind nur als Suchtreffer bekannt.
 
+## 0a. Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+Grundlage: `docs/branche/funktionen/Gruenteller.md`. Keine fremde App installiert; übernommen werden Funktionen und
+Abläufe als eigene Umsetzung, keine Texte, Bilder, Namen oder Daten.
+
+**Vorlage-Apps:** Foodnoms (bester Eintrag: Foto, Beschreibung in Worten, schnelles Nachtragen, eigene Lebensmittel),
+GapPlate (Lücken zeigen und sagen, was sie füllt; kritische Nährstoffe bei vegan zuerst), Plant Power (Pflanzen-Vielfalt
+je Woche, unkompliziert).
+
+| Übernommen (Vorteil der Vorlage) | Vorlage | Stand bei uns |
+| --- | --- | --- |
+| Mahlzeit per Foto | Foodnoms | gebaut (Kern-Kamera, bis 4 Fotos) |
+| Mahlzeit in Worten beschreiben | Foodnoms | gebaut: ein Satz, Abgleich mit der Tabelle auf dem Gerät |
+| Lebensmittel suchen, deutsch | Foodnoms, MyNutriTracker | gebaut: Suche über 38 Lebensmittel mit Portion |
+| Schnell nachtragen, Lieblingsessen | Foodnoms | gebaut: „Schon mal gegessen“ mit einem Tipp, auch nachträglich mit Uhrzeit |
+| Erkannte Zutaten berichtigen | Foodnoms | teilweise: streichen und Portion ja, Zutat ergänzen mit neuer Auswertung fehlt (Kern-Wunsch) |
+| Kritische Nährstoffe bei vegan zuerst | GapPlate | gebaut: sechs Nährstoffe; Vitamin D bewusst als Hinweis, nicht als Licht |
+| Lücke zeigen und sagen, was sie füllt | GapPlate | gebaut, besser: mit Menge und Quelle, dazu Einkaufsliste |
+| Pflanzen-Vielfalt je Woche | Plant Power | gebaut: „14 von 30 Pflanzen“, zählt nur hoch |
+| Erinnerung nennt die fehlende Mahlzeit | Nutrient Logger | gebaut |
+| Verlauf, Tagebuch nach Tagen | Foodnoms | gebaut: Teller nach Tagen, 4-Wochen-Balken |
+| Ziele verfolgen | alle | gebaut: Richtwerte je Person, Wochen-Ampel, Fahrplan |
+| Export | Foodnoms | gebaut: Verlauf und Einkaufsliste als Text teilen, frei; Datei-Export (CSV) fehlt |
+| Ohne Konto, ohne Werbung | GapPlate, Foodnoms | gebaut |
+| Nachfragen zum Ergebnis (Nr. 32) | ChatGPT | fehlt (braucht Kern-Baustein) |
+
+**Weggelassene Nachteile:** Zahlenwand und 39 bis 84 Nährstoffe (Microgram, Nutrient Logger), Kalorien und Abnehmen als
+Hauptsache (Yazio, Foodvisor), Tagesdruck und Rot für eine Mahlzeit (Foodvisor), Gratis-Funktionen nachträglich
+kostenpflichtig (Foodnoms): Ampel, Liste, Ergänzungen und Eintragen ohne Foto bleiben dauerhaft frei; Wochenabo (VegAI).
+
+**Eigenes obendrauf:** Wochen-Sicht statt Tag; Tabletten und angereicherte Produkte zählen sicher mit; „Was das Foto nicht
+sieht“ mit einem Tipp; Tausch-Idee an genau diesem Teller; Einkaufsliste der Lücken; ehrliche Stufen statt Scheinzahlen.
+
 ## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 ### Freigabetest

@@ -415,7 +415,7 @@
 "quick.result" = "So viel steckt drin (vom Tagesziel)";
 "quick.source" = "Werte aus der Tabelle in der App: Durchschnitt aus USDA FoodData Central (gemeinfrei) und typischen Etiketten, Stand Nov 2026, neu geprüft bis Nov 2027. Keine KI-Schätzung.";
 "quick.save" = "Sichern";
-"week.plants" = "%d Pflanzen diese Woche";
+"week.plants" = "%d von %d Pflanzen";
 "meal.breakfast" = "dein Frühstück";
 "meal.lunch" = "dein Mittagessen";
 "meal.dinner" = "dein Abendessen";
@@ -428,3 +428,6 @@
 "detail.avg.words" = "Aus Fotos nur grob als Stufe schätzbar. Sicher zählt, was du abhakst: Ergänzungen und angereicherte Lebensmittel.";
 "profile.shopDay" = "Einkaufstag";
 "profile.shopDay.none" = "Kein fester Tag";
+"quick.recent" = "Schon mal gegessen";
+"quick.recent.footer" = "Ein Tipp trägt den Teller noch einmal ein, ohne neue Auswertung.";
+"quick.when" = "Wann gegessen";

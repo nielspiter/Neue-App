@@ -70,7 +70,7 @@ struct WeekView: View {
                     InfoPill(T("week.streak", streak), systemImage: "flame.fill", tint: theme.accentSecondary)
                 }
                 if plantsThisWeek > 0 {
-                    InfoPill(T("week.plants", plantsThisWeek), systemImage: "leaf.fill", tint: theme.accent)
+                    InfoPill(T("week.plants", plantsThisWeek, PlantVariety.weeklyGoal), systemImage: "leaf.fill", tint: theme.accent)
                 }
                 if !core.purchases.hasAccess {
                     InfoPill(T("week.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
