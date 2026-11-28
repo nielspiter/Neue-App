@@ -1,0 +1,38 @@
+{
+ "app": "Stilfaden",
+ "recipe": "outfit",
+ "satz": "freigabe",
+ "stand": "2026-11-28 22:06 UTC",
+ "code_stand": "aa13914",
+ "faelle": 13,
+ "faelle_ok": 10,
+ "uebersprungen": 7,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 3,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 2,
+ "erkennungsrate": 0.7,
+ "faelle_positiv": 10,
+ "positiv_ok": 7,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 3,
+ "negativ_ok": 3,
+ "zwei_fotos_gleich": [
+  1,
+  1
+ ],
+ "dauer_mittel_s": 3.7,
+ "dauer_max_s": 5.5,
+ "tokens_ein_mittel": 2274,
+ "tokens_aus_mittel": 422,
+ "kosten_cent_mittel": 0.34,
+ "wiederholbarkeit": null,
+ "pruef_stand": "33238197708e6aa6"
+}

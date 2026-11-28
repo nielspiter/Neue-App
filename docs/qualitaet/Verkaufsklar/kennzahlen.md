@@ -1,12 +1,12 @@
 # Kennzahlen Verkaufsklar
 
-Stand: 2026-11-28 22:08 UTC. 14 von 18 gemessen, 6 unter der Schwelle.
+Stand: 2026-11-28 22:10 UTC. 16 von 18 gemessen, 6 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
-| Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
-| Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
+| Sperrfehler im verdeckten Freigabesatz | 0 | 0 | erfüllt | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | 91 % (20 von 22) | ≥ 85 % | erfüllt | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | 69 % (11 von 16) | ≥ 85 % | Befund |  |
 | Wiederholbarkeit (gleiches Foto 5×) | 3 von 5 gleich, Streuung 338 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
 | Ablehnung von Fehlfotos | 100 % (5 von 5) | ≥ 90 % | erfüllt |  |

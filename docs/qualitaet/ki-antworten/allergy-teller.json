@@ -1,0 +1,36 @@
+{
+ "foto": {
+  "title": "File:Spaghetti-prepared.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Spaghetti-prepared.jpg/1280px-Spaghetti-prepared.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food": true,
+  "kind": "dish",
+  "product": {
+   "name": "Spaghetti mit Tomatensauce und geriebenem Käse",
+   "brand": ""
+  },
+  "list_readable": "partial",
+  "label_language": "",
+  "ingredients": [],
+  "findings": [
+   {
+    "allergen": "gluten",
+    "status": "possible",
+    "evidence": "Spaghetti"
+   },
+   {
+    "allergen": "milk",
+    "status": "contains",
+    "evidence": "geriebenem Käse"
+   }
+  ],
+  "traces_original": "",
+  "traces_statement": "",
+  "dishes": [],
+  "note": "Das Gericht ist auf dem Foto gut erkennbar, aber es gibt keine Zutatenliste. Die Einschätzung basiert nur auf dem sichtbaren Essen.",
+  "tip": "Bei einem Gericht im Restaurant die Zutaten und mögliche Kreuzkontamination direkt beim Personal erfragen."
+ }
+}

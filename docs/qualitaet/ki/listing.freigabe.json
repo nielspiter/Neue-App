@@ -1,0 +1,38 @@
+{
+ "app": "Verkaufsklar",
+ "recipe": "listing",
+ "satz": "freigabe",
+ "stand": "2026-11-28 21:53 UTC",
+ "code_stand": "aa13914",
+ "faelle": 22,
+ "faelle_ok": 20,
+ "uebersprungen": 0,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 2,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 1,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "erkennungsrate": 0.875,
+ "faelle_positiv": 16,
+ "positiv_ok": 14,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 6,
+ "negativ_ok": 6,
+ "zwei_fotos_gleich": [
+  1,
+  2
+ ],
+ "dauer_mittel_s": 4.1,
+ "dauer_max_s": 5.3,
+ "tokens_ein_mittel": 3022,
+ "tokens_aus_mittel": 941,
+ "kosten_cent_mittel": 0.62,
+ "wiederholbarkeit": null,
+ "pruef_stand": "1510516e041f5559"
+}
