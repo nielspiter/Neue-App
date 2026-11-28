@@ -22,11 +22,11 @@
 "scan.consentNote" = "Dein Foto zeigt dein Gesicht. Es wird nur für die Zahnfarbe ausgewertet, nicht zur Erkennung deiner Person, und danach beim KI-Dienst nicht gespeichert.";
 "kt.consent.title" = "Bevor du lächelst: So geht dein Foto auf die Reise";
 "kt.consent.send.title" = "Zur Auswertung geht das Foto an %@";
-"kt.consent.send.detail" = "Nur zur Einschätzung der Zahnfarbe, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort und Kameradaten. Wir speichern das Foto nicht.";
+"kt.consent.send.detail" = "Nur zur Einschätzung der Zahnfarbe, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort und Kameradaten. Mit dabei sind nur deine Angaben zu Getränken und Aufhellung. Wir speichern das Foto nicht und nutzen es nicht zum Training; der KI-Dienst kann Anfragen kurz zur Missbrauchsprüfung vorhalten.";
 "kt.consent.local.title" = "Verlauf, Tagebuch und Termine bleiben bei dir";
-"kt.consent.local.detail" = "Alles andere liegt nur auf diesem iPhone. Ein Konto gibt es nicht.";
+"kt.consent.local.detail" = "Verlauf, Fotos, Tagebuch und Termine liegen nur auf diesem iPhone. Ein Konto gibt es nicht.";
 "kt.consent.agree" = "Verstanden, Kamera öffnen";
-"kt.capture.private" = "Das Foto wird nur zur Auswertung übertragen und nicht gespeichert. Alles andere bleibt auf dem iPhone.";
+"kt.capture.private" = "Das Foto geht nur zur Auswertung an den KI-Dienst. Wir speichern es nicht und nutzen es nicht zum Training; der Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf dem iPhone.";
 "kt.quality.dark.tip" = "Zu dunkel für eine Zahnfarbe. Stell dich ans Fenster und lass das Tageslicht auf dein Gesicht fallen.";
 "kt.rejection.title" = "Hier sind keine Zähne zu sehen";
 "reject.tip" = "Lächle breit, bis die oberen Schneidezähne ganz zu sehen sind, und halte das iPhone auf Mundhöhe.";
@@ -270,3 +270,7 @@
 "badge.diary_week.d" = "Sieben Tage in Folge eingetragen";
 "badge.dentist_set" = "Termin im Blick";
 "badge.dentist_set.d" = "Letzten Zahnarzt-Termin eingetragen";
+"group.1" = "Sehr hell";
+"group.2" = "Hell";
+"group.3" = "Mittel";
+"group.4" = "Dunkler";

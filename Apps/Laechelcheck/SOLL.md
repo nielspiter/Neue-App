@@ -1,6 +1,6 @@
 # Soll-Konzept: Lächelcheck
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 87 vorläufig (Code-Stand vor CI, ohne Bildschirmfotos und Testfotos; Sperrpunkte A19 und A20 offen, also nicht bereit)
+Stand: 2026-11-28 · Messlatte-Fassung: 2.2 · Punktzahl: noch keine belegte Zahl (Messlatte 2.1: nur Belegfotos zählen; Code-Stand ergäbe höchstens 87). Die gültige Zahl vergibt der Prüf-Strang.
 
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Lächelcheck“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 30 (Ordner `Laechelcheck`). Gruppe der Messlatte: B3.
@@ -117,6 +117,10 @@ Simulator-Rundgang und ohne Testfotos; deshalb sind A9, A10, A19, A20 und F5 hö
 - **Eigenes Soll (40):** 26 von 30 Rohpunkten = 34,7 (teilweise: P1, P6, V1, F5).
 - **Summe: 87 vorläufig.** Nicht bereit: Sperrpunkte A19 und A20 sind offen. Die Zahl sinkt, falls die
   Bildschirmfotos oder Testfotos Mängel zeigen.
+
+Eingearbeitet aus den Marktfunden Runde 3: Ergebnis zeigt groß nur die grobe Gruppe (sehr hell, hell, mittel,
+dunkler), die Stufe 1–16 klein als Spanne; neuer Datenschutz-Satz (nicht gespeichert, nicht zum Training, Dienst kann
+kurz vorhalten). Foto-Prüfung vor der Auswertung kommt aus dem Kern; 3 Gratis-Auswertungen.
 
 ## 11. Nächste Runde (oben zuerst)
 

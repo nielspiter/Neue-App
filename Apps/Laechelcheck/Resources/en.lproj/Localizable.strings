@@ -22,11 +22,11 @@
 "scan.consentNote" = "Your photo shows your face. It is only used to judge tooth colour, never to identify you, and is not stored by the AI service afterwards.";
 "kt.consent.title" = "Before you smile: where your photo goes";
 "kt.consent.send.title" = "For the estimate your photo goes to %@";
-"kt.consent.send.detail" = "Only to estimate tooth colour, encrypted through our relay service at Cloudflare, without location or camera data. We do not store the photo.";
+"kt.consent.send.detail" = "Only to estimate tooth colour, encrypted through our relay service at Cloudflare, without location or camera data. Only your drink and whitening details are sent along. We don't store the photo or use it for training; the AI service may keep requests briefly for abuse checks.";
 "kt.consent.local.title" = "History, diary and dates stay with you";
-"kt.consent.local.detail" = "Everything else stays on this iPhone only. There is no account.";
+"kt.consent.local.detail" = "History, photos, diary and dates stay on this iPhone only. There is no account.";
 "kt.consent.agree" = "Got it, open camera";
-"kt.capture.private" = "The photo is sent only for the estimate and not stored. Everything else stays on your iPhone.";
+"kt.capture.private" = "The photo goes to the AI service only for the estimate. We don't store it or use it for training; the service may keep requests briefly. Everything else stays on your iPhone.";
 "kt.quality.dark.tip" = "Too dark to judge tooth colour. Stand by a window and let daylight fall on your face.";
 "kt.rejection.title" = "No teeth visible here";
 "reject.tip" = "Smile broadly until your upper front teeth are fully visible and hold the iPhone at mouth height.";
@@ -270,3 +270,7 @@
 "badge.diary_week.d" = "Logged seven days in a row";
 "badge.dentist_set" = "Appointment in view";
 "badge.dentist_set.d" = "Entered your last dentist appointment";
+"group.1" = "Very light";
+"group.2" = "Light";
+"group.3" = "Medium";
+"group.4" = "Darker";

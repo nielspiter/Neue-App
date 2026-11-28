@@ -24,6 +24,9 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(ShadeScale.stage(of: "Unsinn"), 5)
         XCTAssertEqual(ShadeScale.code(of: 0), "B1")
         XCTAssertEqual(ShadeScale.code(of: 99), "C4")
+        XCTAssertEqual(ShadeScale.group(of: 1), 1)
+        XCTAssertEqual(ShadeScale.group(of: 6), 2)
+        XCTAssertEqual(ShadeScale.group(of: 16), 4)
     }
 
     /// Ohne weißes Blatt nie „recht sicher“; mit Blitz oder halb verdeckten Zähnen immer „unsicher“.

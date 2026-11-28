@@ -107,6 +107,12 @@ enum ShadeScale {
         return (codes.firstIndex(of: clean) ?? 4) + 1
     }
 
+    /// Grobe Gruppe 1 (sehr hell) bis 4 (dunkler) aus je vier Stufen. Ein Handyfoto trifft die feine Stufe oft nicht
+    /// (Studie: nur rund 58 % Treffer bei der Helligkeit), deshalb steht die Gruppe groß und die Stufe klein.
+    static func group(of stage: Int) -> Int {
+        (min(max(stage, 1), count) - 1) / 4 + 1
+    }
+
     static func code(of stage: Int) -> String {
         codes[min(max(stage, 1), count) - 1]
     }

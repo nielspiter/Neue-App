@@ -65,7 +65,8 @@ struct TodayView: View {
                     CheckPhoto(data: check.photo, height: 76).frame(width: 76)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("today.latest")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                        Text(T("result.stage", check.stage, ShadeScale.count)).font(theme.heading(.title2))
+                        Text(T("group.\(ShadeScale.group(of: check.stage))")).font(theme.heading(.title2))
+                        Text(T("result.range", check.lowStage, check.highStage)).font(theme.font(.caption))
                         Text(check.date.formatted(date: .abbreviated, time: .omitted))
                             .font(theme.font(.caption)).foregroundStyle(.secondary)
                     }

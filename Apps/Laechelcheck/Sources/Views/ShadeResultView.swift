@@ -94,8 +94,8 @@ struct ShadeResultView: View {
                     .accessibilityHidden(true)
                 VStack(spacing: 2) {
                     Text(T("result.stage.caption")).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.secondary)
-                    Text(T("result.stage", analysis.stage, ShadeScale.count))
-                        .font(theme.heading(.largeTitle))
+                    Text(T("group.\(ShadeScale.group(of: analysis.stage))"))
+                        .font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
                     Text(T("result.range", analysis.stageRange.lowerBound, analysis.stageRange.upperBound))
                         .font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
