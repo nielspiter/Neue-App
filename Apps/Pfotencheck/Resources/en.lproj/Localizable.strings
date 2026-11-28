@@ -369,3 +369,28 @@
 "toxin.alcohol.why" = "Even small amounts are dangerous for animals; raw yeast dough also produces alcohol.";
 "toxin.painkiller" = "Human painkillers";
 "toxin.painkiller.why" = "Paracetamol, ibuprofen and similar drugs are toxic to animals, especially to cats.";
+
+/* Monatsblick */
+"checkin.title" = "How is %@?";
+"checkin.invite" = "Monthly check: three questions, ten seconds. Changes show up early.";
+"checkin.sub" = "Compare with usual. Pfotencheck keeps the answers on your iPhone and shows when something changes over weeks.";
+"checkin.appetite" = "Appetite";
+"checkin.drinking" = "Drinking";
+"checkin.energy" = "Energy";
+"checkin.amount.less" = "Less";
+"checkin.amount.normal" = "As usual";
+"checkin.amount.more" = "More";
+"checkin.energy.calmer" = "Calmer";
+"checkin.energy.normal" = "As usual";
+"checkin.energy.restless" = "More restless";
+"checkin.weight" = "Weight (optional)";
+"checkin.weight.placeholder" = "e.g. 12.5 kg";
+"checkin.save" = "Save";
+"checkin.allGood" = "All as usual";
+"checkin.noticed" = "Worth noting";
+"checkin.noticed.next" = "Not a diagnosis. Mention it at the next vet visit; if your pet seems ill, call the practice sooner.";
+"checkin.find.drinking" = "Drinking more than usual. More thirst can be an early sign, for example of kidney or sugar problems; have it checked in the next few days.";
+"checkin.find.appetite" = "Less appetite two months in a row.";
+"checkin.find.energy" = "Calmer than usual two months in a row.";
+"checkin.find.weightDown" = "At least 10% lighter than at the last weigh-in.";
+"checkin.find.weightUp" = "At least 10% heavier than at the last weigh-in.";

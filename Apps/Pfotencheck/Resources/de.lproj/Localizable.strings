@@ -369,3 +369,28 @@
 "toxin.alcohol.why" = "Schon kleine Mengen sind für Tiere gefährlich, auch roher Hefeteig bildet Alkohol.";
 "toxin.painkiller" = "Schmerzmittel für Menschen";
 "toxin.painkiller.why" = "Paracetamol, Ibuprofen und ähnliche Mittel sind für Tiere giftig, für Katzen besonders.";
+
+/* Monatsblick */
+"checkin.title" = "Wie geht es %@?";
+"checkin.invite" = "Monatsblick: drei Fragen, zehn Sekunden. So fallen Veränderungen früh auf.";
+"checkin.sub" = "Vergleiche mit sonst. Pfotencheck merkt sich die Antworten auf deinem iPhone und zeigt, wenn sich etwas über Wochen verändert.";
+"checkin.appetite" = "Appetit";
+"checkin.drinking" = "Trinken";
+"checkin.energy" = "Energie";
+"checkin.amount.less" = "Weniger";
+"checkin.amount.normal" = "Wie sonst";
+"checkin.amount.more" = "Mehr";
+"checkin.energy.calmer" = "Ruhiger";
+"checkin.energy.normal" = "Wie sonst";
+"checkin.energy.restless" = "Unruhiger";
+"checkin.weight" = "Gewicht (freiwillig)";
+"checkin.weight.placeholder" = "z. B. 12,5 kg";
+"checkin.save" = "Speichern";
+"checkin.allGood" = "Alles wie sonst";
+"checkin.noticed" = "Das fällt auf";
+"checkin.noticed.next" = "Keine Diagnose. Sprich es beim nächsten Tierarztbesuch an; wirkt dein Tier krank, ruf die Praxis lieber früher an.";
+"checkin.find.drinking" = "Trinkt mehr als sonst. Mehr Durst kann ein frühes Zeichen sein, etwa für Nieren oder Zucker; lass es in den nächsten Tagen anschauen.";
+"checkin.find.appetite" = "Zwei Monate in Folge weniger Appetit.";
+"checkin.find.energy" = "Zwei Monate in Folge ruhiger als sonst.";
+"checkin.find.weightDown" = "Mindestens 10 % leichter als beim letzten Wiegen.";
+"checkin.find.weightUp" = "Mindestens 10 % schwerer als beim letzten Wiegen.";

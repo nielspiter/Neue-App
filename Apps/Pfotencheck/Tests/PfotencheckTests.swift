@@ -135,4 +135,21 @@ final class PfotencheckTests: XCTestCase {
         let result = try JSONDecoder().decode(FoodCheckResult.self, from: Data(contentsOf: url))
         XCTAssertEqual(FoodVerdict.make(result: result, typed: "", species: .dog).level, .dangerous)
     }
+
+    func testMonthlyCheckFindsChangesAgainstOwnHistory() {
+        let day: TimeInterval = 24 * 3600
+        let created = Date(timeIntervalSince1970: 0)
+        XCTAssertFalse(MonthlyCheck.isDue([], petCreated: created, now: created.addingTimeInterval(3 * day)))
+        XCTAssertTrue(MonthlyCheck.isDue([], petCreated: created, now: created.addingTimeInterval(8 * day)))
+
+        let first = CheckIn(date: created, appetite: "less", drinking: "normal", energy: "normal", weightKg: 10)
+        XCTAssertTrue(MonthlyCheck.findings([first]).isEmpty, "einmal weniger Appetit ist noch kein Muster")
+        XCTAssertFalse(MonthlyCheck.isDue([first], petCreated: created, now: created.addingTimeInterval(20 * day)))
+
+        let second = CheckIn(date: created.addingTimeInterval(31 * day), appetite: "less", drinking: "more", energy: "normal", weightKg: 8.8)
+        let findings = MonthlyCheck.findings([first, second])
+        XCTAssertEqual(findings.first, "checkin.find.drinking")
+        XCTAssertTrue(findings.contains("checkin.find.appetite"))
+        XCTAssertTrue(findings.contains("checkin.find.weightDown"))
+    }
 }

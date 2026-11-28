@@ -153,8 +153,8 @@ Eigene Umsetzung, keine fremden Texte, Bilder oder Namen.
 | Voyage | Frühere Checks desselben Tiers fließen ein | gebaut |
 | Voyage | Zeigen, worauf sich das Urteil stützt, mit Sicherheit in Worten | gebaut |
 | FellAkte | Akte je Tier mit Checks und Fotos | gebaut |
-| FellAkte | Veränderungen früh bemerken (einmal im Monat drei Fragen) | fehlt |
-| FellAkte | Nächste Impfung als eine Zeile | fehlt |
+| FellAkte | Veränderungen früh bemerken (einmal im Monat drei Fragen) | gebaut: Monatsblick „Wie geht es …?“ (Appetit, Trinken, Energie, Gewicht), Vergleich mit den eigenen Antworten, auffällig: mehr Durst, zweimal weniger Appetit oder Energie, 10 % Gewicht |
+| FellAkte | Nächste Impfung als eine Zeile | gebaut als Vorsorge-Zeile auf dem Start (Impfung und Gesundheits-Check, nächster Termin nach Alter) |
 | FellAkte, Voyage | Futter prüfen (Etikett fotografieren, feste Gift-Liste) | gebaut: „Darf mein Tier das?“ im Notfall-Bereich; Eintippen prüft sofort und ohne Netz gegen 10 feste Gifte je Tierart, Foto liest die Zutaten (Rezept `petfood`); die Liste kann das KI-Urteil nur verschärfen; „schon gefressen“ zeigt sofort Anrufen |
 | Pet Check AI | Blatt für die Praxis mit Foto, Datum, Antworten, Verlauf | gebaut (PDF) |
 | alle | Drumherum: Verlauf, Kontrollfoto mit Vergleich, Erinnerung ans Kontrollfoto, Teilen | gebaut |
@@ -166,7 +166,7 @@ Tierarzt-Chat mit langen Wartezeiten (Dr.Tail), Anmeldung mit Code, der nicht an
 **Eigenes obendrauf:** feste Notfall-Liste ohne KI, Notfall-Hilfe immer frei, schlechtes Foto zählt nicht,
 Kontrollfoto kostet keinen Gratis-Check.
 
-**Lücken, in dieser Reihenfolge:** 1) Monatsfrage „Wie geht es …?“, 2) Impfung als eine Zeile, 3) Gift-Liste tierärztlich prüfen lassen (kostet Geld, Frage an Niels).
+**Lücken, in dieser Reihenfolge:** 1) Monatsblick und Gift-Funde in den Bericht für die Praxis, 2) Erinnerung an den Monatsblick, 3) Notfall- und Gift-Liste tierärztlich prüfen lassen (kostet Geld, Frage an Niels).
 
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 

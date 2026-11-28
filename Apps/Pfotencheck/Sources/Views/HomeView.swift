@@ -12,6 +12,7 @@ struct HomeView: View {
     @Query(sort: \HealthCheck.date, order: .reverse) private var checks: [HealthCheck]
     @AppStorage("pfote.selectedPet") private var selectedRaw = ""
     @State private var showAddPet = false
+    @State private var monthlyPet: Pet?
 
     let onCheck: (SetupRequest) -> Void
 
@@ -28,6 +29,7 @@ struct HomeView: View {
                         statusCard(pet)
                         nextStep(pet)
                         checkupCard(pet)
+                        monthlyCard(pet)
                         if !petChecks.isEmpty {
                             SectionHeader(T("home.recent"), trailing: "\(petChecks.count)")
                             ForEach(petChecks.prefix(3)) { check in
@@ -46,6 +48,7 @@ struct HomeView: View {
             .screenBackground()
             .navigationTitle(pet.map { T("home.title", $0.name) } ?? T("tab.home"))
             .sheet(isPresented: $showAddPet) { PetEditor(pet: nil) }
+            .sheet(item: $monthlyPet) { MonthlyCheckView(pet: $0) }
         }
     }
 
@@ -201,6 +204,36 @@ struct HomeView: View {
                 }
                 Spacer(minLength: 0)
             }
+        }
+    }
+
+    /// Monatsblick: fällig als Einladung, sonst Auffälligkeiten des letzten Mals (falls es welche gab).
+    @ViewBuilder
+    private func monthlyCard(_ pet: Pet) -> some View {
+        let checkIns = pet.checkIns
+        let findings = MonthlyCheck.findings(checkIns)
+        if MonthlyCheck.isDue(checkIns, petCreated: pet.createdAt) || !findings.isEmpty {
+            Button { monthlyPet = pet } label: {
+                Card {
+                    HStack(spacing: 14) {
+                        Image(systemName: findings.isEmpty ? "calendar.badge.checkmark" : "exclamationmark.circle.fill")
+                            .font(.title2)
+                            .foregroundStyle(findings.isEmpty ? theme.accent : Urgency.soon.color)
+                            .frame(width: 44, height: 44)
+                            .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(T("checkin.title", pet.name.isEmpty ? T("pet.yours") : pet.name))
+                                .font(theme.font(.subheadline, weight: .semibold))
+                            Text(findings.isEmpty ? T("checkin.invite") : T(findings[0]))
+                                .font(.caption).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
         }
     }
 
