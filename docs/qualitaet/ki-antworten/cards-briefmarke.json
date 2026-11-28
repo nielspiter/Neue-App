@@ -1,0 +1,84 @@
+{
+ "foto": {
+  "title": "File:Magnifying glass2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Magnifying_glass2.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Magnifying_glass2.jpg/1280px-Magnifying_glass2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Es ist keine Trading Card zu sehen, sondern eine Briefmarke unter einer Lupe."
+   ],
+   "summary": "Die Aufnahme zeigt keine Sammelkarte, sondern eine deutsche Briefmarke; daher ist keine Kartenbewertung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card zu sehen ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card zu sehen ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card zu sehen ist."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine sinnvolle Grading-Einschätzung, da es sich nicht um eine Trading Card handelt."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Karten-Authentizität zu prüfen, da keine Trading Card gezeigt wird."
+  },
+  "care_tips": [
+   "Das Objekt trocken und plan lagern, am besten in einer Hülle für Briefmarken.",
+   "Direktes Licht vermeiden, um Farben zu schützen.",
+   "Falls Sie eine Karte bewerten lassen möchten, bitte Front und Rückseite einer einzelnen Trading Card fotografieren."
+  ],
+  "search_query": "deutsche 1 rm post",
+  "note": "Die Aufnahme zeigt eindeutig eine Briefmarke statt einer Sammelkarte."
+ }
+}

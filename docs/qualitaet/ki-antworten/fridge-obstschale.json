@@ -1,0 +1,106 @@
+{
+ "foto": {
+  "title": "File:Fruit bowl paityns kitchen.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fruit_bowl_paityns_kitchen.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Fruit_bowl_paityns_kitchen.jpg/1280px-Fruit_bowl_paityns_kitchen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Äpfel",
+    "amount": "4 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 3.2
+   },
+   {
+    "name": "Avocado",
+    "amount": "2 Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 3
+   },
+   {
+    "name": "Nektarinen",
+    "amount": "3 Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2.4
+   },
+   {
+    "name": "Zitrone",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 0.8
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Fruchtiger Apfel-Nektarinen-Salat mit Zitronensaft",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Äpfel",
+     "Nektarinen",
+     "Zitrone"
+    ],
+    "missing": [],
+    "steps": [
+     "Äpfel und Nektarinen waschen, entkernen und in mundgerechte Stücke schneiden.",
+     "Die Zitrone auspressen.",
+     "Obst in eine Schüssel geben und mit etwas Zitronensaft mischen.",
+     "Kurz ziehen lassen und frisch servieren."
+    ],
+    "kcal_per_serving": 120
+   },
+   {
+    "title": "Avocado-Obst-Toast mit Apfel und Zitrone",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Avocado",
+     "Äpfel",
+     "Zitrone"
+    ],
+    "missing": [
+     "Brot"
+    ],
+    "steps": [
+     "Avocado halbieren, entkernen und das Fruchtfleisch zerdrücken.",
+     "Apfel fein würfeln oder in dünne Scheiben schneiden.",
+     "Brot toasten und die Avocado darauf verteilen.",
+     "Apfel darauflegen und mit etwas Zitronensaft beträufeln."
+    ],
+    "kcal_per_serving": 260
+   },
+   {
+    "title": "Schneller Obst-Avocado-Smoothie",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Avocado",
+     "Äpfel",
+     "Nektarinen",
+     "Zitrone"
+    ],
+    "missing": [
+     "Joghurt oder Milch"
+    ],
+    "steps": [
+     "Äpfel und Nektarinen entkernen und grob schneiden.",
+     "Avocado auslösen und mit dem Obst in den Mixer geben.",
+     "Etwas Zitronensaft und Joghurt oder Milch hinzufügen.",
+     "Alles cremig mixen und sofort kalt servieren."
+    ],
+    "kcal_per_serving": 180
+   }
+  ],
+  "tip": "Die Avocados am besten sofort verwenden und die übrigen Früchte kühl lagern."
+ }
+}

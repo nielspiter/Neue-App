@@ -1,0 +1,22 @@
+{
+ "foto": {
+  "title": "File:Whale meat restaurant with plastic food models, Obiyamachi, Kochi, March 2014.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Whale_meat_restaurant_with_plastic_food_models,_Obiyamachi,_Kochi,_March_2014.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Whale_meat_restaurant_with_plastic_food_models%2C_Obiyamachi%2C_Kochi%2C_March_2014.jpg/1280px-Whale_meat_restaurant_with_plastic_food_models%2C_Obiyamachi%2C_Kochi%2C_March_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": false,
+  "meal_name": "Kein Essen sichtbar",
+  "items": [],
+  "total": {
+   "kcal": 0,
+   "protein_g": 0,
+   "carbs_g": 0,
+   "fat_g": 0
+  },
+  "confidence": "high",
+  "gain_tip": "Füge zu einer Mahlzeit ein Glas Milch hinzu: +130 kcal, +7 g Protein.",
+  "note": "Auf dem Bild ist nur die Außenseite eines Restaurants mit Speisen im Schaufenster zu sehen, kein konkretes Gericht auf einem Teller."
+ }
+}

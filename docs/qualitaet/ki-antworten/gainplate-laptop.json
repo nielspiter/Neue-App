@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": false,
-  "meal_name": "Kein Essen sichtbar",
+  "meal_name": "Kein Essen",
   "items": [],
   "total": {
    "kcal": 0,
@@ -16,7 +16,7 @@
    "fat_g": 0
   },
   "confidence": "high",
-  "gain_tip": "Füge zu einer Mahlzeit ein Glas Milch hinzu: +130 kcal, +7 g Protein.",
-  "note": "Auf dem Bild ist nur ein Schreibtisch mit Laptop und Büchern zu sehen."
+  "gain_tip": "Füge zu einer Mahlzeit einen Joghurt mit Nüssen hinzu, um Kalorien und Protein zu erhöhen.",
+  "note": "Auf dem Bild ist ein Schreibtisch mit Laptop und Büchern zu sehen, kein Essen."
  }
 }

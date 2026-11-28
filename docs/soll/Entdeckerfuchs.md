@@ -11,6 +11,21 @@ und trägt dort den Stand ein. **Für diese Nische wurde keine einzige Seite ge�
 vorläufig. **Vor dem Bau ist eine Grundsatzfrage zu klären (Abschnitt 9, erster Punkt).** Sie betrifft Rechtliches
 und braucht deshalb den Inhaber.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Entdeckerfuchs.md` (10 Apps, 14 Funktionen). Das Soll deckt 8 von 8
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Keine App „Foto rein, kindgerechte Erklärung für alles“ gefunden. Maßstab ist Seek
+  (gratis, 1.053 Bewertungen DE, nur Natur, kein Gefahren-Hinweis). KI-Plauder-Apps für Kinder verkaufen Punkte und
+  Wochenabos und haben geschriebene Bewertungen von 2,4 bis 3,2.
+- **Ins Soll aufnehmen:** bei Unsicherheit die Gruppe nennen statt einer Art; Abzeichen je Gruppe und Monats-Aufgabe
+  (Vorbild Seek); Familienfreigabe; ausdrücklich kein Mikrofon.
+- **Vorsprung laut Soll:** Alltagsdinge (V1), Kindersprache mit Vorlesen (P3), feste Schutzsätze (P6), keine Käufe
+  für das Kind (P2), Personen werden abgelehnt (P5).
+- **Weglassen:** Gespräch mit KI-Figuren, Punkte und Energie, Tierstimmen, Meldung an die Forschung, Sammelkarten-Kämpfe.
+- **Achtung:** Seek ist gratis. Die erste Antwort darf nie etwas kosten.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Kinder von etwa 4 bis 10 Jahren und ihre Eltern: Das Kind fotografiert ein Ding, ein Tier oder eine Pflanze und

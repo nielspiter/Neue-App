@@ -10,54 +10,48 @@
   "species_seen": "cat",
   "area_seen": "eye",
   "photo_quality": "good",
-  "urgency": "soon",
-  "urgency_reason": "Ich sehe an einem Auge eine leichte Trübung und die Pupillen wirken nicht ganz gleich; das sollte in den nächsten Tagen vom Tierarzt geprüft werden.",
-  "headline": "Ein Auge wirkt leicht trüb",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe keine klare Rötung, Schwellung oder Verletzung am Auge und das Tier wirkt wach.",
+  "headline": "Beide Augen wirken klar und unauffällig",
   "observations": [
-   "Es ist eine schwarze Katze zu sehen.",
-   "Das rechte Auge im Bild wirkt etwas bläulich-trüb im Vergleich zum anderen.",
-   "Die Augen sind geöffnet, und ich sehe keinen klaren offenen Wundbereich.",
-   "Die Ohren sind aufgestellt; insgesamt wirkt das Tier auf dem Foto nicht stark gestresst."
+   "Die Katze ist gut sichtbar und schaut direkt in die Kamera.",
+   "Beide Augen wirken offen und ungefähr gleich groß.",
+   "Ich sehe keinen klaren Ausfluss, keine starke Rötung und keine deutliche Schwellung.",
+   "Die Augenoberfläche wirkt auf dem Foto insgesamt klar."
   ],
   "possible_causes": [
    {
-    "name": "altersbedingte Linsenveränderung",
-    "likelihood": "possible",
-    "explanation": "Eine leichte Trübung kann bei älteren Katzen vorkommen."
+    "name": "Unauffälliger Normalbefund",
+    "likelihood": "likely",
+    "explanation": "Das Foto zeigt kein klares Problem am Auge."
    },
    {
-    "name": "Reizung oder Entzündung am Auge",
+    "name": "Leichte Reizung",
     "likelihood": "possible",
-    "explanation": "Eine veränderte Klarheit kann auch durch eine Augenreizung oder Entzündung entstehen."
-   },
-   {
-    "name": "Normaler Lichteffekt auf dem Foto",
-    "likelihood": "less_likely",
-    "explanation": "Licht und Spiegelungen können ein Auge manchmal trüber wirken lassen."
+    "explanation": "Eine milde Reizung kann auch ohne deutliche Zeichen auf einem Foto bestehen."
    }
   ],
   "warning_signs": [
-   "Das Auge wird geschlossen oder du siehst Schmerzen.",
-   "Das Auge wird plötzlich deutlich trüb, rot oder größer.",
-   "Es kommt Ausfluss aus dem Auge oder die Katze reibt stark daran.",
-   "Die Katze wirkt matt, frisst weniger oder stößt sich an Dingen."
+   "Das Auge bleibt geschlossen oder wird zusammengekniffen.",
+   "Das Auge wird plötzlich trüb, blau oder sehr rot.",
+   "Es kommt gelber oder grüner Ausfluss dazu.",
+   "Die Katze reibt stark am Auge oder wirkt schmerzhaft."
   ],
   "until_vet": [
-   "Mach heute und in 1–2 Tagen ein Foto im gleichen Licht zum Vergleich.",
-   "Achte darauf, ob beide Augen gleich groß sind und ob sie normal reagieren.",
-   "Beobachte, ob deine Katze normal frisst, spielt und sicher läuft.",
-   "Vermeide, dass sie sich am Auge reibt oder kratzt."
+   "Beobachte die Augen in den nächsten Tagen weiter.",
+   "Mache bei Bedarf ein neues Foto im gleichen Licht.",
+   "Achte darauf, ob die Katze normal frisst und sich normal verhält."
   ],
   "vet_questions": [
-   "Seit wann ist die Trübung sichtbar oder hat sie sich verändert?",
-   "Ist das Auge schmerzhaft oder besteht der Verdacht auf eine Augenerkrankung?",
-   "Muss das Auge mit einer Untersuchung der Linse und des Augendrucks geprüft werden?"
+   "Wenn sich etwas verändert: seit wann genau ist es so?",
+   "Falls ein Ausfluss oder Blinzeln dazukommt: betrifft es ein Auge oder beide?",
+   "Ist die Katze sonst fit und frisst normal?"
   ],
-  "follow_up_days": 3,
+  "follow_up_days": 7,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Ein Foto zeigt nur einen Moment; ich kann die Augenfunktion und Schmerzen nicht sicher beurteilen."
+  "note": ""
  }
 }
