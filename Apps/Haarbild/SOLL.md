@@ -300,6 +300,17 @@ von Kopfhaut und Längen sind gültig, neues Feld „Zustand der Haare“, und j
   als Vorlage, Takt, Behandlungen, Routine.
 - **Übergabe mit einem Tipper:** Erinnerung zum nächsten Check (Mitteilung), PDF für den Hautarzt (Teilen), Ergebnis als Text teilen.
 
+### Familie „Körper-Verlauf“ (28.11. 23:30)
+
+Haarbild gehört mit Formwerk, Haltungscheck und Lächelcheck zu einer Familie; der Champion ist offen. Bis dahin hier nur Soll,
+Rezept-Qualität und Fehler. Verlauf, Vorher-Nachher, Kamera-Vorlage und Widget kommen später aus dem Familien-Baustein,
+nicht als eigener Umbau.
+
+- Muster „schwebender Knopf doppelt nicht“: erledigt (Runde 3), Heute, Zeitreise und Fahrplan-Leerseite ohne eigenen Check-Knopf.
+- Muster „Beispiel-Einträge mit echten Fotos“: **fehlt.** Die Beispiel-Checks zeigen gezeichnete Platzhalter. Echte Kopffotos
+  brauchen eine freie Lizenz und dürfen keine erkennbare Person zeigen (nur Scheitel, Oberkopf, Hinterkopf); Quelle wählt der
+  Test-Strang zusammen mit den Freigabetest-Fotos.
+
 ### Antwort auf die Gegenprüfung (80,7)
 
 1. Messung an echten Fotos und Direktvergleich: bleibt beim Test-Strang (Fälle oben).

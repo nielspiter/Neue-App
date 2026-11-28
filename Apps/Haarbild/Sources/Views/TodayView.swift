@@ -97,12 +97,12 @@ struct TodayView: View {
                         .font(theme.font(.caption))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // Kein eigener Knopf: der schwebende Haar-Check-Knopf unten ist der einzige Hauptknopf.
                     if due {
-                        Button(action: onCheck) {
-                            Label(latest == nil ? T("today.first.cta") : T("today.due.cta"), systemImage: "camera.aperture")
-                        }
-                        .buttonStyle(.primary)
-                        .padding(.top, 2)
+                        Label(T("today.due.hint"), systemImage: "arrow.down")
+                            .font(theme.font(.caption, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                            .padding(.top, 2)
                     }
                 }
                 .padding(16)
