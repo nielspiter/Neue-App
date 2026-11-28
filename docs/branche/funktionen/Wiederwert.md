@@ -168,3 +168,67 @@ Reihenfolge nach Wirkung:
 5. **Schätzung gegen Erlös über alle Teile:** „Unsere Schätzungen lagen bei dir im Schnitt 3 € daneben“. Das schafft
    Vertrauen, das keine App mit scheingenauen Zahlen hat.
 6. **Ehrlichkeit als Merkmal:** kein Echtheits-Urteil, keine erfundenen Datenquellen, alles bleibt auf dem iPhone.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt** heißt: steht im Store-Text (S), ist auf
+den Store-Fotos zu sehen (F) oder steht in den Versionshinweisen (V). **Vermutet** heißt: aus den Fotos geschlossen,
+nicht gesehen. Keine der Apps wurde installiert; die Zahl der Tipper ist deshalb immer eine Schätzung aus den Fotos.
+Wiederwert ist zusammengelegt (Wert schätzen, Inserat schreiben, Angebot prüfen); die Vorlagen decken alle drei ab.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Vendly** (deutsch, DE 5,0 / 7) | **Hauptvorlage:** Ablauf vom Foto zum Inserat und das ganze Drumherum | Einzige App im Feld, die fast unseren ganzen Umfang hat: Inserat, Preis, Inventar mit Marge, Ziel, Erinnerungen, Echtheits-Prüfung. Gleicher Weg wie wir („postet nie für dich, du kopierst und fügst ein“). Klein, aber am gründlichsten durchdacht |
+| **2. Bidstitch** (US 4,9 / 1.926, geschrieben 4,7, kostenlos) | Darstellung des Wert-Ergebnisses | Beste Noten des ganzen Feldes. Zeigt zu jedem Preis die Belege und eine Sicherheitsstufe („A price is worthless without its evidence“) |
+| **3. Flippr** (US 4,7 / 2.164) | Mehrere Teile aus einem Foto, Berichtigen, Export | Einzige mit „ein Foto, viele Teile“, Treffer bestätigen oder ändern, Tabellen-Export |
+
+### Ablauf der Hauptvorlage Vendly: „Teil fotografieren, Inserat fertig, als verkauft führen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | Oben ein Ring „6 von 12“ (Verkaufsziel), daneben „+152 € Marge im Oktober“. Darunter zwei Knöpfe: „Neue Anzeige“ und „Artikel prüfen“. Darunter „Neueste Anzeigen“ als Kacheln mit Foto, Preis und Marke „Online“ oder „Verkauft“ | „Neue Anzeige“ (1 Tipper) | F |
+| 2. Foto | Kamera oder Galerie | Foto aufnehmen (1 bis 3 Tipper) | S; Bildschirm nicht gezeigt, vermutet |
+| 3. Fotostudio | Vorher und Nachher mit Schieber: Teil vor sauberem Hintergrund. Knopf „Zurück zum Artikel“ | Hintergrund wählen (wahlweise) | F |
+| 4. Artikeldetail | Oben „Studio: Hintergrund wählen“ und „In der Galerie speichern“. Dann **drei Reiter: Vinted, Kleinanzeigen, Vestiaire**, je mit eigener Text-Fassung. Titel mit Stift (ändern) und Knopf „Kopieren“. Beschreibung mit Maßen, Zustand, Hashtags, wieder Stift und „Kopieren“. Darunter Felder Marke, Größe. Hinweis „in 6 s von der KI geschrieben“ | Reiter wählen, „Kopieren“ je Feld | F |
+| 5. Übergabe | Großer Knopf **„Vinted öffnen. Kopiert den Titel und speichert die Fotos“**. Bestätigung „Titel kopiert“ | 1 Tipper, dann in der Plattform einfügen | F |
+| 6. Danach | Das Teil steht im Inventar als „Zu posten“, später „Online“, „Verkauft“ | Zustand umstellen (vermutet: 1 bis 2 Tipper) | F (Marken), Umstellen vermutet |
+
+**Tipper bis zum fertigen Inserat:** etwa 3 bis 5 (Neue Anzeige, Foto, Fertig, Plattform öffnen). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Inventar mit drei Zuständen** | Vendly | Reiter „Zu posten“, „Online“, „Verkauft“ mit Anzahl; Suche nach Artikel oder Marke; Kacheln mit Foto, Zustand, Gewinn je Teil („+14 €“) | F |
+| **Geld-Übersicht** | Vendly | Drei Zahlen: Einkäufe, Verkäufe, Marge; Umsatz gegen Monatsziel („229 € / 400 €“) | F |
+| **Ziel** | Vendly | Ring: verkaufte Teile gegen Ziel (6 von 12, 50 %) | F |
+| **Abend-Runde** | Vendly | „Jeden Abend deine Runde: 3 Anzeigen, bereit zum Einstellen“ | S, V |
+| **Ladenhüter** | Vendly | Vorschlag einer Preissenkung oder fertige Nachricht an alle, die das Teil gemerkt haben | S, V |
+| **Wochen-Rückblick** | Vendly | „Deine Woche“: Verkäufe und Marge, jedes Wochenende | S |
+| **Ratgeber** | Vendly | eigener Reiter, kurze Artikel („Auf Vinted verkaufen“, „Der richtige Preis“), täglich ein Tipp | F, S |
+| **Echtheits-Prüfung** | Vendly | Fotos von Etikett, Nähten, Metallteilen; begründete Einschätzung, „nie ein Zertifikat“ | S |
+| **Wert mit Belegen** | Bidstitch | Bericht je Teil: was es ist, Alter, Zustand, Seltenheit, Belege für den Preis, Sicherheitsstufe | S |
+| **Sammlung mit Gesamtwert** | Bidstitch | „Closet“: laufende Summe, was bezahlt, was heute wert, Verlauf über die Zeit | S |
+| **Ergebnis als Karte teilen** | Bidstitch | Karte mit Preis und Seltenheit zum Verschicken | S |
+| **Viele Teile aus einem Foto** | Flippr | Stapel oder Regal fotografieren, jedes Teil mit Preis | S |
+| **Treffer bestätigen oder ändern** | Flippr | Treffer und Zustand berichtigen, dann neu gerechnet | S |
+| **Export** | Flippr | Tabelle (CSV) | S |
+| **Menü** | Vendly | fünf Punkte: Start, Inventar, Plus in der Mitte, Ratgeber, Profil | F |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Vendly: Konto nötig für das Inventar; vier Tarife und Pakete nebeneinander; „echter Marktpreis“ erst in der teuersten Stufe.
+- Bidstitch: nur Vintage-Kleidung; Preise teils zu hoch; kostenlose Funktionen wurden nachträglich entfernt (B).
+- Flippr: undurchsichtige Stufen bis 600 €, 95 $ nach vergessener Testphase (B); für Händler.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. Start mit **Ziel-Ring und Geld-Zahl**, zwei klaren Knöpfen (bei uns: „Wert schätzen und Inserat“ und „Angebot prüfen“), darunter die letzten Teile mit Zustand.
+2. Inserat-Seite mit **Reitern je Plattform**, Stift und „Kopieren“ je Feld, ein großer Knopf „Plattform öffnen“, der kopiert und die Fotos sichert.
+3. **Inventar mit drei Zuständen**, Suche, Gewinn je Teil, drei Geld-Zahlen, Monatsziel.
+4. **Wert-Ergebnis mit Belegen und Sicherheitsstufe** wie bei Bidstitch.
+5. **Erinnerungen:** Abend-Runde, Ladenhüter mit Preisvorschlag, Wochen-Rückblick.
+6. **Berichtigen und neu rechnen, Export als Tabelle** wie bei Flippr.
+7. Eigenes obendrauf: Angebot prüfen (hat niemand), drei Preise nach Geduld, alles ohne Konto auf dem Gerät.

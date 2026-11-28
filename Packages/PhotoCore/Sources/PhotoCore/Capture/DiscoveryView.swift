@@ -16,13 +16,18 @@ struct DiscoveryView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
+            // Das Hintergrundbild liegt als Auflage auf einer Fläche in Bildschirmgröße. So kann ein
+            // breites Foto die Ansicht nicht breiter als den Bildschirm machen (sonst wird Text links abgeschnitten).
+            Color.black
+                .overlay {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .blur(radius: 30)
+                        .opacity(0.45)
+                }
+                .clipped()
                 .ignoresSafeArea()
-                .blur(radius: 30)
-                .opacity(0.45)
 
             VStack(spacing: 30) {
                 Spacer()

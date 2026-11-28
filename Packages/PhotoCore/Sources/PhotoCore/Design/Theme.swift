@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Aussehen einer App. Jede App hat eigene Farben, Schrift, Formen und einen eigenen Aufbau
 /// (`layout`), damit jede App ein eigenständiges Produkt ist.
@@ -119,6 +120,48 @@ public struct Theme: Sendable {
         case .tinted: return .card
         case .plain: return .banner
         }
+    }
+
+    /// Dieselbe Gestaltung, aber mit Akzentfarben, die auch in der dunklen Ansicht lesbar bleiben:
+    /// Sehr dunkle Farben werden dort automatisch aufgehellt. Der Kern wendet das auf jede App an.
+    public func readableInDarkMode() -> Theme {
+        var copy = self
+        copy.accent = Self.liftedInDarkMode(accent)
+        copy.accentSecondary = Self.liftedInDarkMode(accentSecondary)
+        return copy
+    }
+
+    /// Helligkeit (0 bis 1), wie sie für Kontrast gerechnet wird.
+    static func luminance(red: CGFloat, green: CGFloat, blue: CGFloat) -> CGFloat {
+        func linear(_ value: CGFloat) -> CGFloat {
+            value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    }
+
+    /// Mischt so viel Weiß bei, bis die Farbe mindestens `target` hell ist.
+    static func lifted(red: CGFloat, green: CGFloat, blue: CGFloat, target: CGFloat = 0.2) -> (red: CGFloat, green: CGFloat, blue: CGFloat) {
+        var result = (red: red, green: green, blue: blue)
+        var share: CGFloat = 0
+        while luminance(red: result.red, green: result.green, blue: result.blue) < target, share < 1 {
+            share += 0.05
+            result = (red + (1 - red) * share, green + (1 - green) * share, blue + (1 - blue) * share)
+        }
+        return result
+    }
+
+    private static func liftedInDarkMode(_ color: Color) -> Color {
+        let base = UIColor(color)
+        return Color(uiColor: UIColor { traits in
+            let resolved = base.resolvedColor(with: traits)
+            guard traits.userInterfaceStyle == .dark else { return resolved }
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+            guard resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return resolved }
+            let clamped = (min(max(red, 0), 1), min(max(green, 0), 1), min(max(blue, 0), 1))
+            guard luminance(red: clamped.0, green: clamped.1, blue: clamped.2) < 0.2 else { return resolved }
+            let light = lifted(red: clamped.0, green: clamped.1, blue: clamped.2)
+            return UIColor(red: light.red, green: light.green, blue: light.blue, alpha: alpha)
+        })
     }
 
     public static let `default` = Theme(accent: .blue, accentSecondary: .purple)

@@ -128,3 +128,56 @@ Reihenfolge nach Wirkung:
 3. **Klare Ansage zum Gutachter.**
 4. **Flohmarkt-Modus mit Höchstpreis**, deutsch und in Euro.
 5. **Kein Wochenabo, drei ganze Auswertungen gratis.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+Gilt auch für den Bereich Möbel (siehe `Moebelwert.md`), der in Fundwert aufgeht.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Curio** (US 4,8 / 17.815, geschrieben 4,1; deutsch) | **Hauptvorlage:** Foto, Ergebnis, Sammlung | Größte App mit ordentlichen geschriebenen Noten und deutscher Oberfläche. Klarer Ablauf, Geschichte zum Stück, ähnliche Angebote, Sammlungen |
+| **2. Collectibles.com** (US 4,6 / 9.948) | Sammlung verwalten | Sammlung mit Wert, Preisentwicklung, Marktvergleich |
+| **3. „Antiquitäten erkennen per Foto“ und FlohmarktDealer** (aus der Tabelle oben) | Ehrlichkeit und Verkaufen | Beste Umsetzung der ehrlichen Grenze; Wertspanne, beste Plattform, Verkaufstext |
+
+### Ablauf der Hauptvorlage Curio: „Stück fotografieren und einordnen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Kamera | Vollbild mit Rahmen-Ecken, Auslöser | 1 Tipper | F |
+| 2. Ergebnis | Foto oben, darüber Marken **Preis („€ 2.500“), Herkunft, Epoche, Verlauf**. Dann Blöcke: **„Nachschlagen“** (ein Satz: „Dies scheint eine Vase von … aus den 1920er-Jahren zu sein“), **„Verlauf“** (Geschichte des Herstellers, „Mehr lesen“), **„Herkunft“**. Unten „Teilen“ und Knopf **„Identifizieren“** für das nächste Stück | lesen | F |
+| 3. Ähnliche Angebote | Stücke aus dem Netz mit Fotos zum eigenen Vergleich | scrollen | S |
+| 4. Sammlung | „Meine Sammlungen“ als Kacheln mit Foto und Namen (z. B. „Puppen-Sammlung“), je mit drei Punkten | Speichern, Sammlung wählen (2 Tipper) | F |
+
+**Tipper bis zum Ergebnis:** 1 bis 2. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Sammlungen** | Curio, Collectibles.com | mehrere, benannt; bei Collectibles.com mit Gesamtwert und Preisentwicklung | F, S |
+| **Geschichte zum Stück** | Curio | Hersteller, Epoche, Stil, Bedeutung; für viele „der schönste Teil“ | S, F |
+| **Ähnliche Angebote** | Curio | mit Fotos, zum Selbst-Prüfen | S |
+| **Teilen** | Curio | Ergebnis verschicken | F |
+| **Marktvergleich** | Collectibles.com | aktuelle Verkaufswerte | S |
+| **Verkaufstext, beste Plattform** | FlohmarktDealer | aus dem Ergebnis | Tabelle oben |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Curio: ein Preis als feste Zahl statt Spanne; aus einem Foto; Abo-Ärger in den Bewertungen.
+- Collectibles.com: Gemeinschaft, Punkte, Profil lenken ab.
+- AntiqSnap (bewusst keine Vorlage): deutsche geschriebene Bewertungen 1,4.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Ergebnis mit Marken oben** (Wert, Herkunft, Zeit) und Blöcken darunter; erster Satz ehrlich („scheint … zu sein“).
+2. **Geschichte zum Stück** als eigener Block.
+3. **Ähnliche Angebote** zum Selbst-Prüfen.
+4. **Sammlungen** mit Namen, Gesamtwert, Export; bei Möbeln nach Raum.
+5. **Verkaufstext und beste Plattform** aus dem Ergebnis (Baustein aus Wiederwert).
+6. Eigenes obendrauf: Spanne und zwei Preise (Händler, privat), geführte Fotos, ehrliche Grenze, bei Möbeln „behalten, herrichten oder verkaufen“.
