@@ -60,7 +60,7 @@ Nutzerstimmen und Reddit fehlen im Marktbericht; die Schwächen stammen vor alle
 ## 6. Punktzahl
 
 - Allgemeine Messlatte (Teil A, 40 Punkte): **26,2** (27,5 von 42 Einzelpunkten)
-- Nische (Teil B, Gruppe B6, 20 Punkte): **17,5**
+- Nische (Teil B, Gruppe B6, 20 Punkte): **20,0**
 - Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **40,0** (16 Punkte, je 2,5; alle erfüllt, einige nur laut Code)
 - **Summe: 83,7.** Einreichen ab 85 ohne offenen Sperrpunkt; offen sind noch A3, A4, A12, A19, A21.
 - Offene Pflichtpunkte: keine.
@@ -100,7 +100,7 @@ Nutzerstimmen und Reddit fehlen im Marktbericht; die Schwächen stammen vor alle
 | B6.1 Foto, deutsches Fachwissen und fertiges Schriftstück | erfüllt | Foto, Regeln nach Umweltbundesamt, Mängelanzeige |
 | B6.2 Regeln aus geprüften Tabellen mit Stand und „bitte selbst prüfen“ | erfüllt | Regeln mit Quelle und Stand; Frist der Mängelanzeige als „üblicher Vorschlag“ markiert |
 | B6.3 Fristen und Werte auf dem Gerät rechnen | erfüllt | Grenze, Dringlichkeit, Frist der Mängelanzeige, Taupunkt: alles auf dem Gerät |
-| B6.4 Tägliche Gratis-Auswertungen statt harter Schranke | teilweise | Nachkontrollen zählen nicht mehr als Gratis-Befund. Sind die Gratis-Befunde verbraucht, sperrt der Kern aber auch Nachkontrollen (Kern-Wunsch gemeldet) |
+| B6.4 Tägliche Gratis-Auswertungen statt harter Schranke | erfüllt | Nachkontrollen einer gespeicherten Stelle sind immer frei, auch ohne Abo und nach verbrauchten Gratis-Befunden (`isFreeOfCharge`, Kern-Runde 1). Neue Stellen: 3 Gratis-Befunde |
 
 ## 7. Nächste Runde: die wirksamsten Änderungen
 

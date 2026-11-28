@@ -79,6 +79,8 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint")),
                 ExtraShot(title: T("scan.extra.room"), hint: T("scan.extra.room.hint"))
             ],
+            // Nachkontrollen einer gespeicherten Stelle sind immer frei (Soll B6.4): der Fotoverlauf bleibt ohne Abo nutzbar.
+            isFreeOfCharge: spot != nil,
             context: {
                 var values = AppRecipe.context(answers: OnboardingStore.load())
                 if let room { values["room"] = room.aiName }
