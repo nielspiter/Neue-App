@@ -1,0 +1,71 @@
+{
+ "foto": {
+  "title": "File:Damage to textile from clips on pants-skirt hanger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg/1280px-Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Auf dem Foto ist kein eindeutig identifizierbares Kleidungsstück, keine Schuhe, Tasche oder Accessoire erkennbar, sondern eher ein technisches/sonstiges Objekt mit Farbkarte und Klammern. Daher ist keine seriöse Mode-Bewertung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Vinted, da kein Fashion-Artikel erkennbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nur sinnvoll, falls das Objekt als Technik/Zubehör separat identifizierbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Ohne klare Identifikation ist keine belastbare eBay-Preiseinschätzung möglich."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "",
+   "description": "",
+   "hashtags": []
+  },
+  "tips": [
+   "Das Objekt zuerst eindeutig identifizieren und die genaue Funktion nennen.",
+   "Falls es ein Zubehörteil ist, Fotos von Vorderseite, Rückseite und eventuellen Nummern machen.",
+   "Bei technischen/sonstigen Artikeln eher auf Kleinanzeigen als auf Fashion-Plattformen einstellen."
+  ],
+  "search_query": "",
+  "note": "Das Foto zeigt keinen klaren Modeartikel, daher ist die Preisabschätzung unsicher und nicht als Fashion-Resale-Wert nutzbar."
+ }
+}

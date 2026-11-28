@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Black worn leather jacket detail 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Black_worn_leather_jacket_detail_1.jpg/1280px-Black_worn_leather_jacket_detail_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Schwarze Lederjacke mit Reißverschluss",
+   "brand": "",
+   "category": "Jacke",
+   "size": "",
+   "color": "Schwarz",
+   "material": "Leder",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt ordentlich; Leder mit normaler Nutzungsspuren und ohne klar erkennbare größere Schäden. Eine genaue Beurteilung ist wegen des Bildausschnitts eingeschränkt."
+  },
+  "price": {
+   "low": 25,
+   "typical": 45,
+   "high": 70,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 25,
+    "typical": 45,
+    "high": 70,
+    "sell_days": 14,
+    "note": "Passt gut für Modekäufer, wenn die Jacke sauber präsentiert und gut vermessen ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 20,
+    "typical": 40,
+    "high": 60,
+    "sell_days": 10,
+    "note": "Gut für lokale Abholung, aber Lederjacken werden dort oft etwas günstiger verhandelt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 30,
+    "typical": 50,
+    "high": 80,
+    "sell_days": 21,
+    "note": "Sinnvoll, wenn die Jacke hochwertig wirkt oder Käufer überregional suchen."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Lederjacke schwarz Reißverschluss",
+   "description": "Schwarze Lederjacke für Damen oder Herren, genaue Größe ist auf dem Foto nicht erkennbar. Material: Leder. Zustand: gebraucht mit normalen Nutzungsspuren, keine größeren Mängel erkennbar. Private sale.",
+   "hashtags": [
+    "lederjacke",
+    "schwarz",
+    "jacke",
+    "reissverschluss",
+    "vintage"
+   ]
+  },
+  "tips": [
+   "Ein Foto vom Etikett und von allen Verschlüssen hinzufügen.",
+   "Die Jacke lüften, reinigen und glatt auslegen; das verbessert den Ersteindruck.",
+   "Maße und Größe nachreichen, das erhöht die Nachfrage deutlich."
+  ],
+  "search_query": "Lederjacke schwarz",
+  "note": "Marke und Größe sind nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

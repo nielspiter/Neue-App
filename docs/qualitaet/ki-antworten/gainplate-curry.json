@@ -1,0 +1,47 @@
+{
+ "foto": {
+  "title": "File:Beef curry rice 003.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Beef_curry_rice_003.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Beef_curry_rice_003.jpg/1280px-Beef_curry_rice_003.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Reis mit Rindercurry",
+  "items": [
+   {
+    "name": "Gekochter Reis",
+    "grams": 220,
+    "kcal": 286,
+    "protein_g": 5.3,
+    "carbs_g": 62,
+    "fat_g": 0.6
+   },
+   {
+    "name": "Rindercurry mit Kartoffeln und Karotten",
+    "grams": 260,
+    "kcal": 390,
+    "protein_g": 24,
+    "carbs_g": 22,
+    "fat_g": 24
+   },
+   {
+    "name": "Eingelegtes Gemüse",
+    "grams": 15,
+    "kcal": 10,
+    "protein_g": 0.2,
+    "carbs_g": 2,
+    "fat_g": 0
+   }
+  ],
+  "total": {
+   "kcal": 686,
+   "protein_g": 29.5,
+   "carbs_g": 86,
+   "fat_g": 24.6
+  },
+  "confidence": "medium",
+  "gain_tip": "Ein Glas Milch dazu bringt extra Kalorien und Protein.",
+  "note": "Die Portionsgrößen sind wegen der Perspektive und der dicken Sauce nur grob geschätzt."
+ }
+}

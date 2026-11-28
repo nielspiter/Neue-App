@@ -4,7 +4,7 @@ import Observation
 /// Serien: wie viele Tage am Stück etwas erledigt wurde.
 public enum Streaks {
     /// Aktuelle Serie (zählt auch, wenn heute noch nichts erfasst wurde, aber gestern) und beste Serie.
-    public static func compute(dates: [Date], now: Date = .now, calendar: Calendar = .current) -> (current: Int, best: Int) {
+    public static func compute(dates: [Date], now: Date = CoreClock.now, calendar: Calendar = .current) -> (current: Int, best: Int) {
         let days = Set(dates.map { calendar.startOfDay(for: $0) })
         guard !days.isEmpty else { return (0, 0) }
         let sorted = days.sorted()
@@ -64,7 +64,7 @@ public final class BadgeStore {
     /// Schaltet frei, wenn die Bedingung erfüllt ist und das Abzeichen noch fehlt.
     public func evaluate(_ id: String, when condition: Bool) {
         guard condition, unlocked[id] == nil, let badge = all.first(where: { $0.id == id }) else { return }
-        unlocked[id] = .now
+        unlocked[id] = CoreClock.now
         UserDefaults.standard.set(unlocked.mapValues { $0.timeIntervalSince1970 }, forKey: key)
         justUnlocked = badge
         Haptics.success()

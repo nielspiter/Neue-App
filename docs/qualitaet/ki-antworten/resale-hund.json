@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Spelende hond van Engelsen (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Spelende_hond_van_Engelsen_%282%29.jpg/1280px-Spelende_hond_van_Engelsen_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "Steinskulptur Tierfigur auf Sockel",
+   "brand": "",
+   "category": "Dekoration / Skulptur",
+   "size": "",
+   "color": "Grau",
+   "material": "Stein",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt gut; keine klaren sichtbaren Schäden erkennbar, Details sind auf dem Foto aber nur eingeschränkt beurteilbar."
+  },
+  "price": {
+   "low": 80,
+   "typical": 180,
+   "high": 350,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Für solche schweren Dekoobjekte meist ungeeignet."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 80,
+    "typical": 180,
+    "high": 350,
+    "sell_days": 45,
+    "note": "Lokale Abholung passt gut wegen Gewicht und Größe."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 70,
+    "typical": 150,
+    "high": 300,
+    "sell_days": 60,
+    "note": "Bundesweite Reichweite, aber Versand ist aufwendig und teuer."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Steinskulptur Tierfigur auf Sockel",
+   "description": "Steinskulptur/Tierfigur auf Sockel, grau. Material wirkt wie Stein; genaue Herkunft ist auf dem Foto nicht erkennbar. Zustand insgesamt gut, keine klaren sichtbaren Schäden auf den Fotos. Privatverkauf.",
+   "hashtags": [
+    "Steinskulptur",
+    "Tierfigur",
+    "Deko",
+    "Stein",
+    "Sockel"
+   ]
+  },
+  "tips": [
+   "Mehrere Fotos aus allen Seiten und vom Sockel einstellen.",
+   "Als schwere Deko mit Abholung anbieten, das erhöht die Chancen.",
+   "Kurz prüfen, ob eine Signatur oder Unterseite mit Infos vorhanden ist und mitfotografieren."
+  ],
+  "search_query": "Steinskulptur Tierfigur",
+  "note": "Ohne Marke, Herkunft und genaue Größe ist die Preisrange nur grob schätzbar."
+ }
+}

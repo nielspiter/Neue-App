@@ -10,169 +10,152 @@
   "ingredients": [
    {
     "name": "Eier",
-    "amount": "ca. 6 Stück",
+    "amount": "ca. 4 Stück",
     "category": "other",
     "use_within_days": 14,
-    "est_value": 2
+    "est_value": 1
    },
    {
     "name": "Milch",
-    "amount": "ca. 1,5 Liter",
+    "amount": "ca. 1 kleine Flasche/Karton",
     "category": "dairy",
     "use_within_days": 4,
-    "est_value": 1.8
+    "est_value": 1.2
    },
    {
-    "name": "Joghurt/Drink-Becher",
+    "name": "Joghurt/Quark im Becher",
     "amount": "1 Becher",
     "category": "dairy",
-    "use_within_days": 5,
-    "est_value": 0.8
+    "use_within_days": 3,
+    "est_value": 0.9
    },
    {
-    "name": "Butter/Margarine",
-    "amount": "1 Packung",
-    "category": "dairy",
-    "use_within_days": 14,
+    "name": "Leerdose mit geschnittenen Tomaten oder ähnlichem Inhalt",
+    "amount": "1 kleiner Behälter",
+    "category": "produce",
+    "use_within_days": 3,
     "est_value": 1.5
    },
    {
-    "name": "Zitronensaft / Zitronenprodukt",
-    "amount": "1 Flasche/Behälter",
-    "category": "other",
-    "use_within_days": 30,
+    "name": "Salat-/Gemüsebeutel im unteren Fach",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 4,
     "est_value": 2
+   },
+   {
+    "name": "Paprika bzw. längliche Gemüse-Schote",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 0.9
+   },
+   {
+    "name": "Käse/Frischkäse in kleinen Bechern",
+    "amount": "2–3 kleine Behälter",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 2.5
+   },
+   {
+    "name": "Brot/Wraps nicht klar erkennbar",
+    "amount": "unbestimmt",
+    "category": "grains",
+    "use_within_days": 5,
+    "est_value": 0
+   },
+   {
+    "name": "Saucen und Dressings in den Türfächern",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 8
    },
    {
     "name": "Senf",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 60,
+    "use_within_days": 120,
     "est_value": 1.2
-   },
-   {
-    "name": "Mayonnaise",
-    "amount": "1 Flasche",
-    "category": "other",
-    "use_within_days": 30,
-    "est_value": 2
    },
    {
     "name": "Ketchup",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 30,
-    "est_value": 1.8
-   },
-   {
-    "name": "Saucen und Dressings",
-    "amount": "mehrere Flaschen",
-    "category": "other",
-    "use_within_days": 60,
-    "est_value": 0
-   },
-   {
-    "name": "Eingelegtes Gemüse / Gurken / Peperoni",
-    "amount": "mehrere Gläser",
-    "category": "produce",
-    "use_within_days": 14,
-    "est_value": 0
-   },
-   {
-    "name": "Käse (Packung/Behälter, vermutlich)",
-    "amount": "1 bis 2 Behälter",
-    "category": "dairy",
-    "use_within_days": 10,
-    "est_value": 2.5
-   },
-   {
-    "name": "Blattsalat / grünes Gemüse",
-    "amount": "1 Schublade mit Gemüse",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 3
+    "use_within_days": 120,
+    "est_value": 1.2
    }
   ],
   "recipes": [
    {
-    "title": "Schnelle Gemüse-Omeletts mit Käse",
+    "title": "Gemüse-Omelett mit Käse",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Eier",
      "Milch",
-     "Käse (Packung/Behälter, vermutlich)",
-     "Butter/Margarine",
-     "Blattsalat / grünes Gemüse"
+     "Paprika bzw. längliche Gemüse-Schote",
+     "Käse/Frischkäse in kleinen Bechern"
     ],
     "missing": [
-     "Zwiebel",
-     "Paprika",
-     "Brot"
+     "Butter oder Öl zum Braten"
     ],
     "steps": [
-     "Eier mit einem Schuss Milch verquirlen und leicht würzen.",
-     "Gemüse klein schneiden und in Butter kurz anbraten.",
-     "Eimasse in die Pfanne geben und stocken lassen.",
-     "Käse darüberstreuen, zusammenklappen und fertig garen.",
-     "Mit etwas Salat oder eingelegtem Gemüse servieren."
+     "Eier mit etwas Milch verquirlen und würzen.",
+     "Paprika klein schneiden.",
+     "Gemüse in einer Pfanne kurz anbraten.",
+     "Eimasse dazugeben und stocken lassen.",
+     "Käse darübergeben, zusammenklappen und servieren."
     ],
-    "kcal_per_serving": 420
+    "kcal_per_serving": 320
    },
    {
-    "title": "Warmer Kartoffel-Eiersalat ohne Kartoffeln? - Frischer Fridge-Salat mit Ei und Pickles",
+    "title": "Schneller Salat mit Joghurt-Dressing",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Salat-/Gemüsebeutel im unteren Fach",
+     "Joghurt/Quark im Becher",
+     "Saucen und Dressings in den Türfächern"
+    ],
+    "missing": [
+     "Zitrone oder Essig"
+    ],
+    "steps": [
+     "Salat waschen oder direkt verwenden, falls schon vorbereitet.",
+     "Joghurt mit etwas Essig oder Zitronensaft verrühren.",
+     "Mit Salz, Pfeffer und einem Spritzer Dressing abschmecken.",
+     "Salat mischen und auf zwei Teller verteilen.",
+     "Optional mit Käse oder einem gekochten Ei ergänzen."
+    ],
+    "kcal_per_serving": 180
+   },
+   {
+    "title": "Tomaten-Käse-Eierpfanne",
     "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
+     "Leerdose mit geschnittenen Tomaten oder ähnlichem Inhalt",
      "Eier",
-     "Senf",
-     "Mayonnaise",
-     "Eingelegtes Gemüse / Gurken / Peperoni",
-     "Blattsalat / grünes Gemüse"
+     "Käse/Frischkäse in kleinen Bechern",
+     "Paprika bzw. längliche Gemüse-Schote"
     ],
     "missing": [
-     "Kartoffeln",
-     "Apfel",
-     "Joghurt"
+     "Zwiebel"
     ],
     "steps": [
-     "Eier hart kochen, abschrecken und grob hacken.",
-     "Salat/Gemüse aus dem Kühlschrank putzen und klein schneiden.",
-     "Senf und Mayonnaise zu einem schnellen Dressing verrühren.",
-     "Eier, Gemüse und einige eingelegte Stücke mischen.",
-     "Mit Dressing vermengen und sofort servieren."
+     "Paprika klein schneiden und in einer Pfanne anbraten.",
+     "Tomaten bzw. den sichtbaren Behälterinhalt dazugeben.",
+     "Alles 3–5 Minuten köcheln lassen.",
+     "Eier direkt in die Pfanne schlagen oder verquirlt zugeben.",
+     "Käse unterrühren oder obenauf schmelzen lassen und warm servieren."
     ],
-    "kcal_per_serving": 350
-   },
-   {
-    "title": "Schneller Auflauf mit Ei, Milch und Käse",
-    "minutes": 35,
-    "difficulty": "medium",
-    "servings": 2,
-    "uses": [
-     "Eier",
-     "Milch",
-     "Käse (Packung/Behälter, vermutlich)",
-     "Butter/Margarine",
-     "Blattsalat / grünes Gemüse"
-    ],
-    "missing": [
-     "Toastbrot",
-     "Mehl",
-     "Muskat"
-    ],
-    "steps": [
-     "Ofen auf 180 °C vorheizen und eine kleine Form einfetten.",
-     "Eier mit Milch verquirlen und kräftig würzen.",
-     "Gemüse klein schneiden und in die Form geben.",
-     "Eiermilch darüber gießen und Käse darüberstreuen.",
-     "30 Minuten backen, bis die Mitte gestockt ist."
-    ],
-    "kcal_per_serving": 460
+    "kcal_per_serving": 290
    }
   ],
-  "tip": "Verbrauche die Milch, den Käse und das Blattgemüse zuerst, weil sie am schnellsten verderben."
+  "tip": "Verbrauche zuerst die offenen Becher und frischen Gemüseteile, weil sie am schnellsten verderben."
  }
 }
