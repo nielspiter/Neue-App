@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-28 20:29 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-28 20:38 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ Stand: 2026-11-28 20:29 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Haarbild](Haarbild/kennzahlen.md) | 2 von 18 | – |
 | [Handfest](Handfest/kennzahlen.md) | 8 von 18 | Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Kartenwert](Kartenwert/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
+| [Laechelcheck](Laechelcheck/kennzahlen.md) | 2 von 18 | – |
 | [Menuewahl](Menuewahl/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos |
 | [Pfotencheck](Pfotencheck/kennzahlen.md) | 8 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×) |
 | [Rasenrat](Rasenrat/kennzahlen.md) | 2 von 18 | – |

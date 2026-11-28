@@ -1,6 +1,6 @@
 # Kennzahlen Briefklar
 
-Stand: 2026-11-28 20:29 UTC. 8 von 18 gemessen, 1 unter der Schwelle.
+Stand: 2026-11-28 20:38 UTC. 8 von 18 gemessen, 1 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
