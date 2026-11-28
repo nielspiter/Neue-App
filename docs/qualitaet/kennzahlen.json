@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 22:21 UTC",
+ "stand": "2026-11-28 22:23 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -813,6 +813,7 @@
    "gemessen": 15,
    "gesamt": 18,
    "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz",
     "Erkennungsrate Testfotos",
     "Wiederholbarkeit (gleiches Foto 5×)",
     "Startzeit im Simulator",
@@ -820,8 +821,8 @@
     "Knöpfe ohne Vorlese-Beschriftung"
    ],
    "werte": {
-    "freigabe_sperrfehler": 0,
-    "freigabe_quote": 1.0,
+    "freigabe_sperrfehler": 2,
+    "freigabe_quote": 0.909,
     "erkennungsrate": 0.706,
     "wiederholbarkeit": {
      "same": 5,
