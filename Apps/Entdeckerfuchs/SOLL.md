@@ -137,11 +137,19 @@ Einige Punkte gelten hier anders, weil ein Kind die App bedient:
   Abschnitt 6 sagt je Punkt, wie er hier gemeint ist. Vorschlag für die Messlatte: bei A2, A15 und A21 eine
   Fußnote für Apps, die Kinder bedienen.
 
+## 9a. Neue Marktfunde (Runde 3) eingearbeitet
+
+- Apple 1.3 und 5.1.4: Fotos gelten als persönliche Angaben; eine Kinder-Lern-App wurde im Februar 2026 deswegen abgelehnt. → Bestätigt die Entscheidung Familien-App (Abschnitt oben).
+- **P9 (neu, Pflicht):** Eltern-Zustimmung vor dem ersten Foto, hinter der Elternsperre, mit Namen der Dienste. Stand: gebaut (eigener Bildschirm, gespeichert im Kern je KI-Dienst); Belegfoto `3-zustimmung` folgt mit dem nächsten Bau.
+- Gefahrenhinweise (fehlen bei Seek): siehe P6, gebaut.
+- **F7 (neu, Vermeiden):** Spielgeld oder Münzen. Stand: gibt es nicht (nur Sticker, Sterne im Quiz, Abzeichen ohne Kauf).
+
 ## 10. Punktzahl (Runde 1, streng nach Messlatte 1.2, nur nach Code)
 
 - **Teil A (40):** 30. Erfüllt: A1, A2 (Preis bei der Eltern-Freigabe), A4 (kein Wochenabo), A5, A7, A10, A14, A16, A17, A18, A21 (eigene Zustimmung hinter Elternsperre). Teilweise: A3 (Kern-Bezahlseite, Kern-Strang arbeitet daran), A6, A8, A9 (gleicher Name = gleicher Album-Eintrag; Stabilität nicht gemessen), A11 (nur Name berichtigen, kein Neu-Auswerten), A12 (Regeln da, Testfotos fehlen), A13, A15 (keine Erinnerung, bewusst), A20 (Fotos nebeneinander fehlen). Offen: A19 (CI und Bildschirmfotos ausstehend).
 - **Teil B2 (20):** 17. B2.1 erfüllt (Name groß vor der Erklärung), B2.2 erfüllt (Schutzstufe mit Grund), B2.3 teilweise („Das stimmt nicht“, Hilfe im Elternbereich), B2.4 trifft nicht zu.
 - **Eigenes Soll (40):** 33 (Pflicht 14/16, Vorsprung 6/8, Vermeiden 10/12).
+- **Hinweis Messlatte 2.1:** „Steht im Code“ zählt nicht. Bis Belegfotos und Testfotos vorliegen, ist die Zahl eine Selbstnote; der Prüf-Strang hat Welle-2-Selbstnoten um 15 bis 25 Punkte gesenkt. Ehrliche Erwartung nach Gegenprüfung: um 60.
 - **Summe: 80.** Nicht bereit: Sperrpunkte A3, A12, A19, A20 nicht voll erfüllt; Rechtsfrage offen.
 
 ## 11. Nächste Runde (in dieser Reihenfolge)

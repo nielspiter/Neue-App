@@ -57,7 +57,7 @@
 "num.8" = "acht";
 "num.9" = "neun";
 "consent.title" = "So schaut der Fuchs Fotos an";
-"consent.p.photo" = "Jedes Foto wird zur Auswertung kurz und verschlüsselt über unseren Vermittler (Cloudflare) an den KI-Dienst OpenAI geschickt und dort nicht gespeichert.";
+"consent.p.photo" = "Jedes Foto wird zur Auswertung verschlüsselt über unseren Vermittler (Cloudflare) an den KI-Dienst OpenAI übertragen, zusammen mit Altersstufe und Lieblingsthemen. Wir speichern es nicht und es wird nicht zum Training verwendet; OpenAI kann Anfragen kurz zur Missbrauchserkennung vorhalten.";
 "consent.p.people" = "Menschen werden nie ausgewertet. Das iPhone prüft vorher selbst, ob ein Gesicht oder ein Mensch zu sehen ist, und schickt so ein Foto gar nicht erst los.";
 "consent.p.local" = "Album, Quiz und Einstellungen bleiben nur auf diesem iPhone. Es gibt kein Konto.";
 "consent.p.ai" = "Die Erklärungen schreibt eine KI. Sie kann sich irren. Der Fuchs sagt deshalb, wie sicher er ist.";

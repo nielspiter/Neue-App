@@ -57,7 +57,7 @@
 "num.8" = "eight";
 "num.9" = "nine";
 "consent.title" = "How the fox looks at photos";
-"consent.p.photo" = "Each photo is sent briefly and encrypted via our relay (Cloudflare) to the AI service OpenAI for the analysis and is not stored there.";
+"consent.p.photo" = "Each photo is sent encrypted via our relay (Cloudflare) to the AI service OpenAI for the analysis, together with the age band and favourite topics. We don't store it and it is not used for training; OpenAI may keep requests briefly to detect abuse.";
 "consent.p.people" = "People are never analysed. The iPhone first checks by itself whether a face or person is visible and then doesn't send the photo at all.";
 "consent.p.local" = "Album, quiz and settings stay only on this iPhone. There is no account.";
 "consent.p.ai" = "An AI writes the explanations. It can be wrong, so the fox always says how sure it is.";
