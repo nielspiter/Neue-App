@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 64 von 100 (genau 64,0)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 56,4 von 100** (bisher: 64) · Teil A 22,9 (24 von 42) · Teil B 10,0 (3 von 6) · Eigenes Soll 23,5 (20 von 34)
+
+Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. Der Knopf „Schaden fotografieren“ verdeckt auf 5 von 11 Fotos Inhalte, auch den Datenschutz-Text im Profil.
+2. „166 € gespart“ als große Einzelzahl, gerechnet aus Schätzungen; höchste Stufe heißt „Sicher erkannt“.
+3. Profil: „Deine Daten bleiben auf deinem iPhone“ (Kern-Text), A17 offen; Wochenabo angelegt; P3 und F5 offen.
+
+
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Handfest“.
 
 **Wichtig:** Der Marktbericht ist für Handfest sehr dünn. Keine einzige Konkurrenz-Seite wurde geöffnet, es gibt
@@ -142,3 +160,12 @@ Außerdem vor Runde 1: Konkurrenz nachrecherchieren (Store-Seiten öffnen), sons
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 64,0 | Erste Messung an Code und Bildschirmfotos, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Die Idee ist nicht mehr frei: BauBudget (29,99 € für 6 Monate) bietet Foto-Schätzung plus Angebotsprüfung, hat aber kaum Nutzer. Klare Abgrenzung nötig.
+- Pflicht neu: Rückfragen vor der Schätzung, Stundensatz nach Region, Ergebnis als PDF, erste Diagnose gratis.
+- Vorsprung: erste Kostenspanne gratis, keine Vermittlung von Handwerkern (haben alle Konkurrenten), kein Dauer-Abo.
+- Vermeiden: Urteile wie „fair“ oder „überteuert“ über ein fremdes Angebot.

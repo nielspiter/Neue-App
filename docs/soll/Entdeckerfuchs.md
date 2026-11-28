@@ -140,3 +140,11 @@ Einige Punkte gelten hier anders, weil ein Kind die App bedient:
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen; Grundsatzfrage offen |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Apple-Regel 1.3 und 5.1.4: Fotos gelten als persönliche Angaben; Weitergabe an Dritte in der Kinder-Kategorie nur mit ausdrücklicher Zustimmung der Eltern. Eine Kinder-Lern-App wurde im Februar 2026 deshalb abgelehnt.
+- Pflicht neu: Eltern-Zustimmung vor dem ersten Foto, Gefahrenhinweise (fehlen bei Seek).
+- Vermeiden: Spielgeld. Weiter als Familien-App bauen, nicht in der Kinder-Kategorie, bis die Rechtsfrage geklärt ist.

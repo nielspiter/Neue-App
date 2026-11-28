@@ -108,3 +108,10 @@ Noch keine Punktzahl. Erste Messung, sobald die App im Zweig liegt und Bildschir
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Kleinanzeigen hat am 17.11.2026 einen eigenen Foto-Scanner für Wert und Nachfrage angekündigt.
+- Verhandlungshilfe hat Underpriced schon. Vorsprung ist: für private Käufer, Deutsch, Euro, plattformübergreifend.

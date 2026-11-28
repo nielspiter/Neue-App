@@ -1,0 +1,91 @@
+# KI-Qualität mit echten Testfotos: schickt freie Fotos (Wikimedia Commons) über den Proxy an die KI
+# und prüft die Antworten gegen qa/testfotos/faelle.json. Kostenbremse im Skript (max. 900 Aufrufe/Monat).
+name: KI-Testfotos
+
+on:
+  workflow_dispatch:
+    inputs:
+      recipes:
+        description: "Rezept-IDs (Leerzeichen getrennt, leer = alle)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - claude/project-thread-hebc7k
+      - claude/project-thread-3eas0q
+    paths:
+      - "proxy/src/**"
+      - "qa/testfotos/**"
+      - "scripts/qa_ki_eval.py"
+      - ".github/workflows/ki-testfotos.yml"
+
+concurrency:
+  group: ki-testfotos-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Proxy dieses Zweigs lokal starten
+        working-directory: proxy
+        run: |
+          [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
+          npm ci --silent
+          npm run registry
+          nohup node --experimental-strip-types ../qa/testfotos/local_proxy.ts > ../proxy.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/health && break; sleep 1; done
+          echo "PROXY_URL=http://127.0.0.1:8787" >> "$GITHUB_ENV"
+      - name: Testfotos auswerten
+        run: |
+          pip install --quiet pillow
+          python3 scripts/qa_ki_eval.py . --before "$BEFORE" $INPUT
+        env:
+          BEFORE: ${{ github.event.before }}
+          INPUT: ${{ github.event.inputs.recipes }}
+      - name: Kennzahlen zusammenführen
+        if: always()
+        run: |
+          python3 scripts/qa_kennzahlen.py . || true
+          [ -f docs/qualitaet/ki-auswertung.md ] && cat docs/qualitaet/ki-auswertung.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Aufgabe aktualisieren
+        if: always() && hashFiles('ki-issue.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create qualitaet --color FBCA04 --description "Automatische Qualitätsprüfung" 2>/dev/null || true
+          title="KI-Auswertung: Befunde"
+          n=$(cat ki-failures)
+          num=$(gh issue list --label qualitaet --state all --json number,title --jq ".[] | select(.title==\"$title\") | .number" | head -1)
+          if [ -z "$num" ]; then
+            if [ "$n" -gt 0 ]; then gh issue create --title "$title" --label qualitaet --body-file ki-issue.md; fi
+          else
+            gh issue edit "$num" --body-file ki-issue.md
+            if [ "$n" -gt 0 ]; then gh issue reopen "$num" 2>/dev/null || true
+            else gh issue close "$num" --comment "Alle Testfotos bestanden." 2>/dev/null || true; fi
+          fi
+      - name: Bericht ins Repo legen
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/qualitaet
+          git diff --cached --quiet && exit 0
+          git commit -m "KI-Testfotos: Bericht aktualisiert [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done

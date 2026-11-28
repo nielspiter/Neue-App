@@ -7,7 +7,9 @@ Arbeitsstrang, der an einer App, am Kern oder an den Tests arbeitet.
 ## Reihenfolge
 
 1. Engpässe zuerst (Kern, Bauserver), damit alle Apps gleichzeitig vorankommen.
-2. Alle Apps schnell auf ein gutes Grundniveau (70 Punkte), Feinschliff danach in Runden.
+2. Alle Apps schnell auf ein gutes Grundniveau (70 Punkte), Feinschliff danach in Runden. Vorgabe des Inhabers: alle
+   30 werden gebaut. Für die Fokus-Gruppe (5 bis 8 Apps) wird zuerst die Zahlungsfrage geklärt (Bedarfsblatt).
+   „Zurückstellen“ oder „zusammenlegen“ ist ein erlaubtes Ergebnis einer Runde; es entscheidet der Inhaber.
 3. Einreichen erst ab 85 Punkten und ohne offenen Pflichtpunkt (siehe `docs/MESSLATTE.md`).
 
 ## Die sechs Schritte jeder Runde
@@ -93,11 +95,22 @@ Der ganze Katalog (95 Maßnahmen) steht im Konzept-Dokument. Diese sind feste Re
 6. **Blindvergleich:** Ergebnis-Bildschirm gegen den des Besten, ohne Namen, erst simuliert und mit Zweitmodell.
 7. **Ähnlichkeit messen:** Bildschirmfotos und Sätze aller Apps gegeneinander prüfen; zu ähnliche Paare sind A20.
 8. **Erkenntnis-Register** `docs/ERKENNTNISSE.md`: jede Lehre mit Quelle, Einstufung und Stand je App.
-9. **Reihenfolge nach Hebel:** Punktgewinn mal Zahl der betroffenen Apps, geteilt durch Aufwand.
+9. **Reihenfolge nach Hebel:** zuerst alles, was Freigabetest, Sperrfehler oder die Zahlungsfrage einer Fokus-App
+   klärt; danach Punktgewinn mal Zahl der betroffenen Apps, geteilt durch Aufwand.
+10. **Fotosätze trennen:** Entwicklung, verdeckte Freigabe, Praxis (`docs/MESSLATTE.md`, Fassung 3.0). An
+    Freigabe-Fotos wird nie verbessert.
+11. **Prüfer urteilen zuerst getrennt.** Erst danach sehen sie die Befunde der anderen.
+12. **Konzept-Gegenlesen.** Bei jeder neuen Fassung der Messlatte oder dieser Datei liest das stärkste OpenAI-Modell
+    gegen (`qa/gegenlesen.py`, Auftrag in `docs/qualitaet/gegenlesen/anfrage.txt`). Ablauf: Kritik, schriftliche
+    Stellungnahme (übernommen oder verworfen, mit Grund) in `docs/qualitaet/gegenlesen/<Thema>-antwort-<n>.md`,
+    Erwiderung. Höchstens drei Runden; Schluss, sobald kein Einwand mit Gewicht „hoch“ mehr kommt. Kurzfassung in
+    `docs/RUNDEN.md`. Entschieden wird nach Argument und Beleg, nicht danach, welches Modell es sagt.
+13. **Eine Runde darf leer enden.** Gibt es keine Änderung und keinen neuen Beleg, wird nichts geprüft und nichts
+    bezahlt. Zweitprüfung nur für Apps mit neuem Stand.
 
 ## Kennzahlen: messen, was messbar ist
 
-Jede Runde misst der Test-Strang diese Werte je App und trägt sie in `docs/qualitaet/<App>/kennzahlen.md` ein. Die
+Jede Runde misst der Test-Strang diese Werte je App und trägt sie in `docs/qualitaet/<App>/kennzahlen.md` ein (Übersicht `docs/qualitaet/kennzahlen.md`). Die
 Schwellen sind Startwerte und werden mit den ersten Messungen geeicht. Ein Wert unter der Schwelle ist ein Befund.
 
 | Kennzahl | Schwelle (Start) | Wie gemessen |
@@ -107,16 +120,23 @@ Schwellen sind Startwerte und werden mit den ersten Messungen geeicht. Ein Wert 
 | Ablehnung von Fehlfotos | mindestens 90 % werden erkannt statt bewertet | wie oben |
 | Dauer der Auswertung | Mittel unter 8 Sekunden, kein Lauf über 15 | Proxy-Zeitmessung |
 | Kosten je Auswertung | unter 1 Cent, sonst Begründung | Token-Zählung im Proxy-Test |
-| Startzeit der App | unter 2 Sekunden im Simulator | Rundgang-Roboter |
-| Tipps vom Start bis zum ersten Ergebnis | höchstens so viele wie beim stärksten Konkurrenten | Rundgang-Roboter |
+| Startzeit der App | unter 6 Sekunden im Simulator (vorläufig, Roboter-Start eingerechnet) | Rundgang-Roboter |
+| Tipps vom Start bis zum Hauptbereich | höchstens 12 (vorläufig; Ziel: nicht mehr als der stärkste Konkurrent) | Rundgang-Roboter |
 | Zeit vom ersten Öffnen bis zum ersten Ergebnis | unter 90 Sekunden einschließlich Fragebogen | Rundgang-Roboter |
 | Abstürze im Rundgang | 0 | Rundgang-Roboter |
 | Lesbarkeit: Kontrast und große Schrift | Kontrast mindestens 4,5 zu 1, nichts abgeschnitten bei größter Schrift | Bildschirmfotos |
 | Beschriftung für Vorlesen | jede Schaltfläche beschriftet | Rundgang-Roboter |
-| Größe der App | unter 30 MB | Bauserver |
-| Ähnlichkeit zur ähnlichsten Schwester-App | unter dem Grenzwert, der nach der ersten Messung festgelegt wird | Bildvergleich |
+| Größe der App | nur Trend (Test-Bau ist größer als die Store-Fassung) | Rundgang-Roboter |
+| Ähnlichkeit zur ähnlichsten Schwester-App | Bilder unter 90 %, gleiche Sätze unter 15 % (vorläufig, wird nach der ersten Messung geeicht) | `scripts/qa_kennzahlen.py` |
 
-Gemessene Werte schlagen Meinungen: Widerspricht eine Messung einer Bewertung, gilt die Messung.
+Diese Tabelle prüft, ob die App *funktioniert*. Ob man sie *gern benutzt*, misst die Erlebnis-Zahl
+(`docs/ERLEBNIS_KENNZAHLEN.md`: Nutzen, Finden, Gefühl, Wiederkommen, Menschen). Grundlage für Schritt 2 jeder Runde
+ist außerdem die Funktionstabelle der Nische (`docs/branche/funktionen/<App>.md`): jede Funktion der Konkurrenz mit
+Note und Urteil übernehmen, besser machen oder weglassen.
+
+Eine Messung gilt nur für das, was sie misst. Widerspricht sie einer Bewertung derselben Sache, gilt die Messung.
+Erzeugt der Roboter den Brief in 40 Sekunden, der Mensch kann ihn aber nicht abschicken, wurde das Falsche gemessen.
+Grenzwerte: bei Dauer, Kosten, Abstürzen, Tipps und Ähnlichkeit ist weniger besser, bei Raten mehr.
 
 ## Varianten vergleichen (A/B)
 
@@ -132,7 +152,7 @@ Gemessene Werte schlagen Meinungen: Widerspricht eine Messung einer Bewertung, g
 
 - Zweitprüfer ist OpenAI über die Programmierschnittstelle (`qa/zweitpruefung.py`). Standard: `gpt-6.2-sol` für alle
   Apps (etwa 3 Cent je App). Für die Fokus-Gruppe und strittige Fälle: `gpt-6.2-astra` (etwa 12 Cent je App).
-  Ein ChatGPT-Abo ändert daran nichts; bezahlt wird je Aufruf, im Deckel von 10 € im Monat.
+  Ein ChatGPT-Abo ändert daran nichts; bezahlt wird je Aufruf, im Deckel von 50 € im Monat.
 - Gegenseitige Kritik in höchstens zwei Durchgängen: Befund des einen wird dem anderen vorgelegt („stimmt das am
   Foto?“). Widerspruch ist das Signal. Entschieden wird nach Beleg (Foto, Messung, Mensch), nie nach Mehrheit.
 - Ein dritter Prüfer eines anderen Herstellers nur für die Fokus-Gruppe und nur, wenn er im Probelauf Befunde
@@ -148,7 +168,8 @@ Gemessene Werte schlagen Meinungen: Widerspricht eine Messung einer Bewertung, g
   Apps neu baut.
 - Der Inhaber wird nur gebraucht für Sicherheit, Geheimnisse, Geld und Rechtliches, und dann gebündelt.
 - Nichts in seinem Namen veröffentlichen oder verschicken, nichts Kostenpflichtiges ohne sein vorheriges Ja.
-- Keine gekauften oder erfundenen Bewertungen. Ehrliche Bezahlseite. Nutzerdaten nur lokal.
+- Keine gekauften oder erfundenen Bewertungen. Ehrliche Bezahlseite. Gespeichert wird nur auf dem iPhone; was zur
+  Auswertung übertragen wird, steht im Datenblatt der App.
 - Jede Runde endet mit einem kurzen Bericht: was besser wurde, Punktzahl vorher und nachher, was offen ist.
 
 ## Zuständigkeiten (Stand 2026-11-28)
