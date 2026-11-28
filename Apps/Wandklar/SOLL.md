@@ -45,6 +45,8 @@ ist „nicht prüfbar“ und zählt 0. Die Punktzahl ist deshalb unsicherer als 
 | Mieterverein (Muster) | Mängelanzeige mit Fotos, Datum, Fläche als PDF | gebaut |
 | ChatGPT | Rückfrage zum Befund | fehlt, Kernwunsch Textfrage |
 
+**Abdeckung:** 6 von 8 Zeilen gebaut (75 %). Größte Lücken: Messgerät fotografieren statt abtippen, Rückfrage zum Befund (Kern), Außenwerte noch von Hand.
+
 **Weggelassene Nachteile:** Schimmelart und „giftig“ aus dem Foto (Mold Finder u. a.), Prozent-Trefferquoten, neuer Versuch nur
 gegen Geld, Wochenabo, Werbung, sofortige Abbuchung im Test.
 **Eigenes obendrauf:** Ursache mit festen Fragen, feste Grenze zum Fachbetrieb, keine Entwarnung ohne Maß, Nachkontrollen frei.

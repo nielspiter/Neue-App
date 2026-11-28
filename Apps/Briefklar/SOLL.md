@@ -47,6 +47,8 @@ Rechenweg, Schwärzen, zeigen was gesendet wird), Postklar (Angaben zum Kopieren
 | Brief verstanden | PDF und Bildschirmfoto statt Kamera | fehlt, Kernwunsch Import |
 | Postklar | Beispielbrief zum Ausprobieren | gebaut (Beispiel im Ablauf) |
 
+**Abdeckung:** 8 von 11 Zeilen gebaut (73 %). Größte Lücken: Rückfragen zum Brief, Angaben vor dem Senden abdecken, PDF und Bildschirmfoto statt Kamera (alle drei warten auf den Kern).
+
 **Weggelassene Nachteile:** Guthaben verfällt bei Fehler (KlarBrief), Anmeldung nötig (MeinAmt), Post auf fremden Rechnern
 (E-Mail-Weiterleitung), geratene Frist als sicher, frei erfundene Antwortbriefe, Wochenabo.
 **Eigenes obendrauf:** geprüfte Antwort-Bausteine, Beratungsstellen mit Stand, Frist auf dem Gerät gerechnet.
