@@ -9,18 +9,17 @@
   "is_clothing": true,
   "items": [
    {
-    "name": "Olivesgrünes Corsagenkleid",
+    "name": "Grünes trägerloses Abendkleid",
     "category": "dress",
-    "color_name": "olivgrün",
-    "color_hex": "#6B8E23",
+    "color_name": "Olivgrün",
+    "color_hex": "#6B7A2A",
     "pattern": "plain",
     "material": "",
-    "formality": 4,
-    "warmth": "medium",
+    "formality": 5,
+    "warmth": "light",
     "occasions": [
-     "date",
      "festive",
-     "work"
+     "date"
     ],
     "confidence": "sure",
     "owned_match": ""
@@ -28,48 +27,48 @@
   ],
   "detected_occasion": "festive",
   "rating": {
-   "verdict": "Elegant und stimmig",
+   "verdict": "Eleganter Blickfang",
    "colors": "strong",
    "coherence": "strong",
    "occasion_match": "strong",
-   "colors_why": "Der einfarbige Olivton wirkt ruhig und edel und passt gut zum schlichten, dunklen Hintergrund.",
-   "coherence_why": "Der geschnürte Corsagen-Schnitt und der glänzende Stoff ergeben zusammen einen klaren, festlichen Look.",
-   "occasion_why": "Das lange Kleid mit dramatischer Silhouette ist sehr passend für festliche Anlässe und auch für ein elegantes Date.",
+   "colors_why": "Das Olivgrün wirkt harmonisch und hat einen edlen, einheitlichen Look.",
+   "coherence_why": "Schnitt, Stoffglanz und die lange Silhouette passen sehr stimmig zusammen.",
+   "occasion_why": "Das Kleid wirkt klar festlich und passt gut zu einem besonderen Anlass.",
    "confidence": "high",
-   "summary": "Ein sehr ausdrucksstarkes, festliches Outfit mit klarer Silhouette. Die Farbe und der Stoff wirken zusammen besonders stimmig."
+   "summary": "Ein ausdrucksstarkes, festliches Outfit mit sehr stimmiger Wirkung. Die Farbe und der glänzende Stoff setzen das Kleid schön in Szene."
   },
   "strengths": [
-   "Die satinierten, glänzenden Stoffpartien geben dem Kleid Tiefe.",
-   "Die Corsagen-Schnürung sorgt für ein klares, interessantes Detail.",
-   "Der lange Schnitt wirkt elegant und feierlich."
+   "Die Farbe wirkt ruhig und edel.",
+   "Der glänzende Stoff gibt dem Kleid Präsenz.",
+   "Die lange Silhouette macht das Outfit sehr festlich."
   ],
   "improvements": [
    {
-    "tip": "Für einen noch ruhigen Look könntest du dezente Schmuckstücke wählen.",
+    "tip": "Für einen noch weicheren Fest-Look könnten zarte Schmuckstücke ergänzt werden.",
     "swap_from": "",
-    "swap_to": "Schlichter Schmuck"
+    "swap_to": "feiner Schmuck"
    },
    {
-    "tip": "Falls du es etwas softer möchtest, würde ein feiner Schal oder eine zarte Stola den Look ergänzen.",
+    "tip": "Wenn du es moderner wirken lassen möchtest, passt eine schlichte Clutch gut dazu.",
     "swap_from": "",
-    "swap_to": "Zarte Stola"
+    "swap_to": "schlichte Clutch"
    }
   ],
   "pairings": [
    {
-    "owned_piece": "Schwarze Sandaletten",
-    "idea": "Für einen eleganten Abend-Look."
+    "owned_piece": "schwarze Sandaletten",
+    "idea": "für einen eleganten Abendlook"
    },
    {
-    "owned_piece": "Schlichte Clutch",
-    "idea": "Als passendes Accessoire für festliche Anlässe."
+    "owned_piece": "feine Ohrringe",
+    "idea": "als dezenter Akzent"
    },
    {
-    "owned_piece": "Feiner Mantel",
-    "idea": "Für kühlere Abende über dem Kleid."
+    "owned_piece": "schlichte Clutch",
+    "idea": "für einen festlichen Abschluss"
    }
   ],
-  "care_tip": "Das Kleid am besten vorsichtig reinigen und hängend lagern, damit der Stoff seine Form behält.",
-  "note": "Die Stoffart ist auf dem Foto nicht eindeutig lesbar, daher habe ich sie offen gelassen."
+  "care_tip": "Den Stoff am besten vorsichtig reinigen und nicht stark wringen, damit der Glanz erhalten bleibt.",
+  "note": ""
  }
 }

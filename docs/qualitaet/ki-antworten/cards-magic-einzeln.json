@@ -6,32 +6,29 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_trading_card": true,
+  "is_trading_card": false,
   "card": {
-   "name": "Название картки",
-   "name_en": "Card Name",
-   "game": "magic",
-   "set_name": "Unbekanntes Beispiel-Template",
-   "set_code": "M15",
-   "number": "2/4",
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
    "rarity": "",
    "variant": "",
-   "language": "Ukrainisch",
+   "language": "",
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
-   "grade": "poor",
-   "centering": 5,
-   "corners": 1,
-   "edges": 1,
-   "surface": 1,
-   "flaws": [
-    "Kein echtes Kartenfoto, sondern eine Vorlagen-/Beispielgrafik",
-    "Textfelder und Illustrationen wirken wie Platzhalter",
-    "Keine prüfbaren Kanten, Ecken oder Druckmerkmale sichtbar"
-   ],
-   "summary": "Das Bild zeigt keine identifizierbare echte Sammelkarte, sondern eine Layout- oder Vorlagenabbildung."
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [],
+   "summary": "Das Bild zeigt keine echte Sammelkarte, sondern eine Vorlagen-/Platzhaltergrafik mit russischen Beschriftungen und Beispiel-Elementen."
   },
   "price": {
    "low": 0,
@@ -46,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Keine echte Handelskarte erkennbar, daher kein sinnvoller Marktpreis."
+    "note": "Keine identifizierbare Sammelkarte erkennbar."
    },
    {
     "marketplace": "ebay",
@@ -54,7 +51,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Als Vorlage/Grafik nicht als Einzelkarte verkäuflich."
+    "note": "Keine identifizierbare Sammelkarte erkennbar."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -62,25 +59,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Lokaler Verkauf für diese Abbildung nicht relevant."
+    "note": "Keine identifizierbare Sammelkarte erkennbar."
    }
   ],
   "best_market": "cardmarket",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Für eine Vorlagenabbildung oder nicht verifizierbare Karte ist Grading nicht sinnvoll."
+   "reason": "Nicht sinnvoll, da keine konkrete Sammelkarte identifizierbar ist."
   },
   "authenticity": {
    "concerns": true,
-   "note": "Es handelt sich sehr wahrscheinlich nicht um eine echte Karte; bitte Rückseite, Druckraster, Karton und Symbolik an einer echten Karte prüfen."
+   "note": "Es wirkt wie ein Layout-/Beispielbild und nicht wie eine echte Karte; bitte ein Foto der tatsächlichen Karte flach und ohne Hülle senden."
   },
   "care_tips": [
-   "Falls eine echte Karte gemeint ist, bitte Vorder- und Rückseite sowie Nahaufnahmen der Ecken schicken.",
-   "Nicht in eine Hülle investieren, solange unklar ist, ob es eine echte Sammelkarte ist.",
-   "Wenn das nur ein Template ist, hat es keinen Sammlerwert als Karte."
+   "Bitte die echte Karte einzeln und frontal fotografieren.",
+   "Ohne Sleevespiegelung und mit gutem Licht aufnehmen.",
+   "Rückseite und Ränder separat zeigen."
   ],
-  "search_query": "Card Name M15 2/4",
-  "note": "Es ist keine echte Sammelkarte erkennbar, daher ist keine belastbare Identifikation oder Preisangabe möglich."
+  "search_query": "",
+  "note": "Auf dem Bild ist keine sammelbare Karte zu sehen, sondern eine generische Karten-Vorlage."
  }
 }

@@ -1,3 +1,5 @@
+> Hinweis (28.11.2026): Dieses Dokument ist Entstehungsgeschichte und Einführung, keine Arbeitsanweisung. Es gilt: `docs/PORTFOLIO.md` (welche Apps), `docs/SCHLEIFE.md` (wie gearbeitet wird), `docs/MESSLATTE.md` (Freigabe).
+
 # Projektwissen in Kurzform (für Gegenleser und neue Stränge)
 
 Stand 2026-11-28. Zusammenfassung der Projektanweisungen und des Projekt-Gedächtnisses, ohne persönliche Angaben.

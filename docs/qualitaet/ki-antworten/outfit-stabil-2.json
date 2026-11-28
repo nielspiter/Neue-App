@@ -14,25 +14,25 @@
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es sind keine Kleidungsstücke zu sehen, nur ein mechanisches Objekt.",
-   "coherence_why": "Ohne sichtbare Kleidung kann ich keine Abstimmung von Teilen beurteilen.",
-   "occasion_why": "Das Bild zeigt kein Outfit, daher ist keine Anlassbewertung möglich.",
-   "confidence": "low",
-   "summary": "Ich kann hier kein Outfit erkennen, nur ein Gerät/Furnitur. Bitte lade ein Foto hoch, auf dem Kleidung klar zu sehen ist."
+   "colors_why": "Es sind keine Kleidungsstücke erkennbar.",
+   "coherence_why": "Auf dem Bild ist kein Outfit zu sehen, sondern ein Objekt.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass beurteilen.",
+   "confidence": "high",
+   "summary": "Auf dem Foto ist kein Outfit oder Kleidungsstück sichtbar. Bitte ein Bild mit deutlich sichtbarer Kleidung hochladen."
   },
   "strengths": [
-   "Das Bild ist scharf und das Objekt ist deutlich erkennbar.",
-   "Die Beleuchtung reicht aus, um Formen und Details zu sehen."
+   "Das Motiv ist klar zu erkennen.",
+   "Das Bild ist scharf genug für die Objekterkennung."
   ],
   "improvements": [
    {
-    "tip": "Bitte lade ein Foto mit sichtbarer Kleidung hoch.",
+    "tip": "Bitte ein Foto mit der ganzen Kleidung machen, nicht nur ein Objekt.",
     "swap_from": "",
-    "swap_to": "Ein vollständiges Outfit mit Ober- und Unterteil"
+    "swap_to": "Ein vollständiges Outfit in gutem Licht"
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Es sind keine Kleidungsstücke, Schuhe oder Taschen sichtbar."
+  "note": "Es ist keine Kleidung im Bild zu sehen, sondern ein Möbelstück."
  }
 }

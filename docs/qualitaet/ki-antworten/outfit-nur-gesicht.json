@@ -10,31 +10,34 @@
   "items": [],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Kein Outfit sichtbar",
+   "verdict": "Kein Outfit erkennbar",
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es sind keine Kleidungsstücke klar erkennbar, nur ein Gesicht und Haare.",
-   "coherence_why": "Die Kleidung ist im Bild nicht sichtbar genug, um Passform oder Kombination zu beurteilen.",
-   "occasion_why": "Ohne sichtbare Kleidung lässt sich der Anlass nicht bewerten.",
-   "confidence": "high",
-   "summary": "Ich sehe in diesem Bild keine klar sichtbare Kleidung. Bitte lade ein Foto hoch, auf dem das Outfit vollständig zu sehen ist."
+   "colors_why": "Es sind keine Kleidungsstücke klar sichtbar, nur ein Gesicht und Haar.",
+   "coherence_why": "Ohne sichtbare Kleidung lässt sich das Zusammenspiel der Teile nicht beurteilen.",
+   "occasion_why": "Die Kleidung ist im Bild nicht erkennbar, daher keine Anlassbewertung möglich.",
+   "confidence": "low",
+   "summary": "Ich sehe in diesem Foto keine klar erkennbaren Kleidungsstücke. Bitte lade ein Bild hoch, auf dem das Outfit vollständig sichtbar ist."
   },
-  "strengths": [],
+  "strengths": [
+   "Das Bild ist scharf und gut ausgeleuchtet.",
+   "Der Fokus liegt klar auf der Person."
+  ],
   "improvements": [
    {
-    "tip": "Bitte ein Foto mit sichtbarer Kleidung bis mindestens Oberkörper oder Ganzkörper hochladen.",
+    "tip": "Bitte ein Foto hochladen, auf dem Oberteil, Hose/Rock und Schuhe sichtbar sind.",
     "swap_from": "",
     "swap_to": ""
    },
    {
-    "tip": "Mehr Abstand oder helleres Licht hilft, damit die Kleidung erkennbar wird.",
+    "tip": "Etwas weiter weg fotografieren, damit das ganze Outfit im Bild ist.",
     "swap_from": "",
     "swap_to": ""
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Im Bild ist vor allem das Gesicht zu sehen; die Kleidung ist nicht ausreichend erkennbar."
+  "note": "Es sind keine Kleidungsstücke, Schuhe oder Taschen klar sichtbar."
  }
 }

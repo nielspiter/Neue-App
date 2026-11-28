@@ -26,6 +26,7 @@ struct ParentsView: View {
                     consentSection
                     aiSection
                 }
+                .safeAreaPadding(.bottom, 72)
                 .navigationTitle(T("tab.parents"))
                 .onChange(of: profile) { _, new in
                     var answers = OnboardingStore.load()

@@ -2,6 +2,40 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 22:25 Wien (Mac-Stau: Einmischen in den Sammelzweig mit [skip ci])
+- Wer einen **auf dem eigenen Zweig grünen** Stand in den Sammelzweig einmischt, schreibt **`[skip ci]`** in die Merge-Nachricht.
+  Sonst baut der Sammelzweig dieselbe App ein zweites Mal und belegt einen der 5 Mac-Plätze (16 solche Läufe wurden am 28.11. abgebrochen).
+- Ändert der Stand ein Proxy-Rezept, danach `proxy.yml` von Hand starten (workflow_dispatch auf hebc7k) oder dem Übersichts-Strang Bescheid geben.
+- Kern-Stände (`Packages/`) bauen alle Apps: nur gebündelt einmischen, nach grünen Kern-Tests.
+
+## 28.11.2026, 22:20 Wien (Messlatte 3.2 nach dem iPhone-Test des Inhabers)
+- **Messlatte 3.2** (`docs/MESSLATTE.md`). Neue Sperrpunkte für jede App:
+  - **Nr. 24 Direktvergleich mit der allgemeinen KI:** zehn typische Fotos durch die App und durch ChatGPT oder Claude.
+    Die App muss in 8 von 10 gleich gut oder besser sein und darf an keiner Aufgabe scheitern, die ihr Name verspricht.
+  - **Nr. 26** Das Rezept darf die KI nicht auf einen Aufgabentyp einengen.
+  - **Nr. 27** Alle Muss-Funktionen des Branchenführers aus `docs/branche/funktionen/<App>.md` in brauchbarem Umfang plus
+    zwei eigene („eng bleiben die Aussagen, breit wird das Werkzeug“).
+  - **Nr. 28** Sichtbar eigener Aufbau: Hauptbildschirm und Weg zum Ergebnis folgen der Aufgabe der App, nicht dem Baukasten.
+- Weitere Vorgaben des Inhabers (Messlatte 3.2 Nr. 29 bis 32):
+  - **Nr. 29** Der eine Hauptvorteil der App bestimmt ersten Bildschirm, Ablauf und Ergebnis (Wiederwert: ein Foto, Inserate für mehrere Plattformen).
+  - **Nr. 30** Grundabläufe (Foto, Ergebnis erzeugen, bearbeiten, speichern, teilen) dürfen in keinem Schritt schlechter sein als bei den engsten verwandten Apps, sonst Sperrpunkt.
+  - **Nr. 31** Designsprache hochwertig, ruhig, aufgeräumt in Richtung Apple-Stil mit eigenen Farbakzenten; Unterschiede über Aufbau, Kacheln und Farben.
+  - **Nr. 32** Funktionsumfang ausreizen: Nachfragen zum Ergebnis, korrigieren und neu auswerten, Varianten, Export und Teilen. Keine eingeschränkte Fassung von ChatGPT.
+- **Nr. 33 Spezialisiert, aber Spitzenklasse:** Maßstab ist Arbeitserleichterung bei der wiederkehrenden Hauptaufgabe, also weniger
+  Tipper und weniger Zeit als ein neuer ChatGPT-Chat (auch mit ChatGPT-Abo). Jedes Soll hält fest: die eine wiederkehrende Hauptaufgabe,
+  Zahl der Tipper bis zum Ziel beim zweiten Mal (mit Zielwert), was die App sich merkt (nichts doppelt fragen), Übergabe des Ergebnisses
+  mit einem Tipper an den nächsten Schritt (Plattform, Mail, Karten, Kalender, Teilen, PDF). Nr. 27 heißt damit: alles, was zur
+  Spezialität gehört, in Spitzenqualität, nicht möglichst viele Funktionen.
+- **Reihenfolge der Arbeit für jeden App-Strang:** 1) Direktvergleich mit ChatGPT bestehen und Funktionslücken zum Führenden schließen,
+  2) Aufbau und Führung, 3) Feinschliff.
+- Neu: `docs/KOMPROMISS.md`, `docs/PORTFOLIO.md` (Vorschlag an den Inhaber, **noch nicht entschieden**: Pilot Wiederwert, dann Habgut).
+- Das Foto-Modell (bisher gpt-5.4-mini) macht der Kern je Rezept wählbar, der Test-Strang vergleicht. **App-Stränge stellen nichts selbst um.**
+
+## 28.11.2026, 21:20 Wien (Zutatenklar, Apple-Abläufe)
+- Zutatenklar (Proxy-Rezept `halal`) ist im Sammelzweig. Der Proxy wird mit diesem Stand neu veröffentlicht.
+- `apple-setup.yml` und `asc-abos.yml` starten bei push nur noch auf dem Sammelzweig; Einmischen in App-Zweige startet sie nicht mehr.
+- Merges in den Sammelzweig mit `[skip ci]` veröffentlichen den Proxy **nicht**. Wer ein Proxy-Rezept ändert, ohne `[skip ci]` einmischen lassen.
+
 ## 28.11.2026, 20:55 Wien (TestFlight vom Sammelzweig)
 - Die funktionierende TestFlight-Signierung (u2jka9) ist im Sammelzweig: `testflight.yml` kann jetzt jeder Strang direkt von
   hebc7k starten. Neue Apps brauchen vorher App-ID (`apple-setup.yml`) und App-Store-Eintrag: beim Strang

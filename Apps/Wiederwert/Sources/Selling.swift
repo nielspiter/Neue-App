@@ -81,3 +81,81 @@ enum Selling {
         }
     }
 }
+
+/// Klares Urteil, ob sich das Einstellen lohnt (Soll V3).
+enum SellVerdict: String, Equatable {
+    /// Lohnt sich: einzeln einstellen.
+    case worthIt
+    /// Kleiner Betrag: lieber mit anderen Teilen als Paket.
+    case bundle
+    /// Kaum Erlös: spenden, verschenken oder ins große Paket.
+    case donate
+
+    /// Ab welchem realistischen Preis (in Euro bzw. Landeswährung) sich ein Teil einzeln lohnt.
+    static let singleThreshold: Double = 12
+    static let bundleThreshold: Double = 5
+
+    static func judge(_ analysis: ResaleAnalysis) -> SellVerdict {
+        let typical = analysis.price.normalized.typical
+        if typical >= singleThreshold { return .worthIt }
+        if typical >= bundleThreshold { return .bundle }
+        return .donate
+    }
+
+    var title: String { T("verdict.\(rawValue)") }
+    var detail: String { T("verdict.\(rawValue).d") }
+    var systemImage: String {
+        switch self {
+        case .worthIt: return "checkmark.seal.fill"
+        case .bundle: return "shippingbox.fill"
+        case .donate: return "heart.fill"
+        }
+    }
+}
+
+extension Selling {
+    /// Marken, die auf Second-Hand-Plattformen häufig gefälscht angeboten werden (Soll V4).
+    /// Bei diesen Marken zeigt die App immer einen festen Hinweis, denn Echtheit lässt sich per Foto nicht prüfen.
+    static let oftenFaked: [String] = [
+        "louis vuitton", "gucci", "chanel", "prada", "hermès", "hermes", "dior", "balenciaga", "fendi",
+        "saint laurent", "ysl", "burberry", "moncler", "canada goose", "stone island", "off-white",
+        "supreme", "bape", "rolex", "cartier", "goyard", "bottega veneta", "celine", "versace",
+        "golden goose", "air jordan", "jordan", "yeezy", "arc'teryx", "the north face"
+    ]
+
+    static func isOftenFaked(brand: String, title: String = "") -> Bool {
+        let haystack = (brand + " " + title).lowercased()
+        return oftenFaked.contains { haystack.contains($0) }
+    }
+
+    /// Wie sicher ist die Schätzung insgesamt? Marke unsicher oder Zustand nicht gut beurteilbar → niedriger.
+    static func confidence(of analysis: ResaleAnalysis) -> Confidence {
+        var level = Confidence(analysis.brandConfidence).level
+        if analysis.item.brand.isEmpty { level = min(level, 2) }
+        if !analysis.note.isEmpty { level -= 1 }
+        switch max(level, 1) {
+        case 3...: return .high
+        case 2: return .medium
+        default: return .low
+        }
+    }
+
+    /// Kurzer Grund für die Sicherheitsstufe, in Worten.
+    static func confidenceReason(of analysis: ResaleAnalysis) -> String {
+        if analysis.brandConfidence == "high" && !analysis.item.brand.isEmpty { return T("confidence.reason.label") }
+        if analysis.item.brand.isEmpty { return T("confidence.reason.nobrand") }
+        return T("confidence.reason.brandunsure")
+    }
+}
+
+extension Selling {
+    /// "weil"-Zeile zum Preis: woraus die Schätzung entsteht (Soll A8).
+    static func priceReason(of analysis: ResaleAnalysis) -> String {
+        var parts: [String] = []
+        parts.append(analysis.item.brand.isEmpty ? T("reason.nobrand") : T("reason.brand", analysis.item.brand))
+        parts.append(T("reason.condition", analysis.condition.title))
+        let flaws = analysis.condition.flaws.count
+        parts.append(flaws == 0 ? T("reason.noflaws") : T("reason.flaws", flaws))
+        return parts.joined(separator: ", ")
+    }
+}

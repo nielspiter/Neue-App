@@ -5,6 +5,7 @@ name: Apple einrichten
 on:
   workflow_dispatch:
   push:
+    branches: [claude/project-thread-hebc7k]
     paths:
       - .github/workflows/apple-setup.yml
       - scripts/asc_setup.py
