@@ -41,6 +41,40 @@ Fortschritt je Übung. Keine Note für die Person.
 - 4-Wochen-Technikplan als Zeitleiste: Ausgangs-Aufnahme → Korrekturen üben → Nach-Aufnahme → Fehler behoben → Block geschafft.
 - Erinnerungen: täglich Korrektur üben, samstags neu prüfen.
 
+## Datenblatt (Messlatte 3.0)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur übertragen, was hier steht, und erst nach der Zustimmung aus dem Kern.
+
+| Feld | Wann | An wen | Warum |
+| --- | --- | --- | --- |
+| 1 bis 3 Fotos (verkleinert, ohne Standort- und Kameradaten) | Foto-Weg, nach „Auswerten“ | Vermittler (Cloudflare), dann KI-Dienst (OpenAI) | Fehlerbilder erkennen |
+| `exercise`, `checkpoint`, `photos` (Übung, verlangter Moment, Reihenfolge der Fotos, englische Festtexte) | dito | dito | Moment richtig einordnen |
+| `experience` (Einsteiger / Fortgeschritten / Erfahren) | dito, wenn ein Plan besteht | dito | Wortwahl der Erklärung |
+| `description` (freiwilliger eigener Satz) | dito, nur wenn eingegeben | dito | z. B. Gewicht, Wiederholung |
+| Sprache, zufällige Geräte-Kennung für die Anfragen-Grenze | dito | Vermittler | Sprache der Antwort, Missbrauchsschutz |
+
+Nie übertragen: Videos, Gelenkpunkte und Winkel vom iPhone, Geburtsjahr, Schmerz-Antwort, Verlauf, frühere Fehler
+(sie würden das neue Urteil färben; der Vergleich mit früher passiert auf dem iPhone). Prüfung am gebauten Stand
+(kein Aufruf vor oder nach abgelehnter Zustimmung) steht aus.
+
+## Bedarfsblatt (Messlatte 3.0)
+
+- **Wer zahlt wofür:** Menschen, die ohne Trainer üben und die KI-Fehlerliste regelmäßig (etwa wöchentlich je Übung)
+  wollen. Gratis bleiben drei Foto-Auswertungen und die Video-Auswertung auf dem iPhone ohne Grenze.
+- **Wie oft:** wiederkehrend, 1 bis 3 Mal pro Woche während eines 4-Wochen-Blocks (Annahme, nicht belegt).
+- **Heutige Alternative und Kosten:** Handyvideo plus Spiegel (gratis), Video an ChatGPT (gratis bis 20 € im Monat),
+  Trainerstunde (etwa 40 bis 80 €), FormLab (Einmalkauf etwa 3,99 $), FormCheck AI (Abo).
+- **Preisform:** vorerst Jahresabo 34,99 € und Monatsabo 7,99 €, kein Wochenabo. Ein kleiner Einmalkauf passt laut
+  Marktbericht womöglich besser; das ist eine Geld-Entscheidung des Inhabers (gebündelt vorgelegt).
+- **Zurückstellen, wenn:** der Freigabetest (SOLL.md) die Sperrfehler nicht vermeidet oder echte Nutzer den Foto-Weg
+  gegenüber „Video an ChatGPT“ nicht als hilfreicher einstufen.
+
+## Tabelle Zielwinkel
+
+`Sources/Exercises.swift` (`checks`): allgemeine Richtwerte für die fotografierte Position, von uns zusammengestellt
+aus gängigen Trainer-Anleitungen, **ohne geprüfte Quelle**. Stand 2026-11-28, Ablaufdatum 2027-05-31 (vorher von einer
+Trainerin oder einem Trainer gegenlesen lassen). Bis dahin heißen die Bereiche in der App „etwa“ und sind nur Hinweise.
+
 ## Abgrenzung zu Formwerk
 Formwerk bewertet den Körperbau (Muskelgruppen, Körperfett-Spanne). Haltungscheck bewertet nur die Bewegung
 (Winkel, Ausführung) und sagt nichts über den Körper.

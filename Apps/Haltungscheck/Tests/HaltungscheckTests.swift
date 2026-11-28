@@ -188,8 +188,9 @@ final class HaltungscheckTests: XCTestCase {
         let context = AppRecipe.analysisContext(exercise: .squat, plan: nil, previous: previous)
         XCTAssertEqual(context["exercise"], "squat")
         XCTAssertNil(context["previous_score"])
-        XCTAssertEqual(context["previous_faults"], "knees_cave_in")
-        XCTAssertEqual(context["previous_days_ago"], "7")
+        // Frühere Fehler färben das Urteil und gehen deshalb nicht mit (Messlatte 3.0, Datenblatt).
+        XCTAssertNil(context["previous_faults"])
+        XCTAssertNil(context["previous_days_ago"])
         // Eine Aufnahme einer anderen Übung wird nicht als Vergleich mitgeschickt.
         XCTAssertNil(AppRecipe.analysisContext(exercise: .pushup, plan: nil, previous: previous)["previous_faults"])
     }

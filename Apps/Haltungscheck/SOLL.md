@@ -1,7 +1,7 @@
 # Soll-Konzept: Haltungscheck
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **80 von 100** (streng am Code bewertet; Mac-Bau, Bildschirmfotos und
-Testfotos stehen aus; offene Sperrpunkte: A3, A19, A20, A21)
+Stand: 2026-11-28 · Punktzahl: **nicht nach Fassung 3.0 bewertet.** Selbstnote nach Fassung 1.2: 80 (Code-Stand 6065a8b);
+Gegenprüfung nach Fassung 2.0: 52,5 (vorläufig). Mac-Bau, Bildschirmfotos und Testfotos stehen aus.
 
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Haltungscheck“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 19. Gruppe der Messlatte: B3.
@@ -14,6 +14,27 @@ sehr wenige Nutzerstimmen, Reddit fehlt ganz.
 Für Menschen ab 16, die im Studio oder zu Hause ohne Trainer üben und in einer Minute wissen wollen, ob ihre
 Kniebeuge, ihr Kreuzheben, ihr Liegestütz oder ihr Plank sauber aussieht und was sie beim nächsten Satz als Erstes
 ändern sollen.
+
+## 1b. Anspruch (Messlatte 3.0)
+
+„Wer ohne Trainer Kniebeuge, Liegestütz oder Unterarmstütz übt, erkennt mit Haltungscheck in unter zwei Minuten das
+eine wichtigste Fehlerbild an der gezeigten Position, ohne dass sein Video das iPhone verlässt, und bekommt dabei
+nicht mehr falsche Entwarnungen als mit einem Video an ChatGPT.“ Stärkste Alternative: Handyvideo an ChatGPT
+(gratis) und, ohne App, Spiegel plus Video-Selbstkontrolle.
+
+## 1c. Freigabetest (Messlatte 3.0)
+
+- **Erkennbar:** Gelenkstellung in einem Moment aus einer Blickrichtung; von der Seite Knie-, Hüft-, Ellbogenwinkel und
+  Körperlinie grob; von vorn einknickende Knie. Nicht erkennbar: Tempo, Ablauf, Gewichtsverteilung im Fuß,
+  Rundung der Lendenwirbel unter weiter Kleidung, Verdrehung quer zur Kamera, alles außerhalb des Bildes.
+- **Schluss:** erlaubt ist „an diesem Moment sieht X so aus, Merksatz Y“. Nie: „Technik sicher“, „verletzungsfrei“,
+  Aussagen über die ganze Bewegung, Note für die Person, Schmerz-Rat.
+- **Sperrfehler:** (1) Entwarnung („kein Fehlerbild“) bei einem deutlich sichtbaren runden Rücken unter Last oder
+  durchhängender Hüfte im Unterarmstütz; (2) eine Auswertung trotz falscher Übung, Person nicht ganz im Bild oder
+  mehrerer Personen; (3) Gradzahlen ohne sichere Erkennung auf dem iPhone; (4) Übungstipp trotz genannter Schmerzen.
+- **Zielwert:** auf dem verdeckten Freigabe-Satz (mindestens 20 Fotos je Übung, mindestens 4 Übungen) das wichtigste
+  Fehlerbild in mindestens 75 % der beurteilbaren Fälle richtig benannt; 0 Sperrfehler; „nicht beurteilbar“ bei allen
+  angeschnittenen, dunklen oder frontal falsch aufgenommenen Fotos zählt als richtig.
 
 ## 2. Die drei stärksten Konkurrenten
 

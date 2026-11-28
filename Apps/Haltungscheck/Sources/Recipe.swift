@@ -87,7 +87,8 @@ enum AppRecipe {
         )
     }
 
-    /// Angaben für die KI. Keine Namen, nur was die Einschätzung verbessert.
+    /// Angaben für die KI (Datenblatt in APP.md). Keine Namen. Frühere Fehler werden bewusst nicht mitgeschickt,
+    /// damit sie das neue Urteil nicht färben; der Vergleich mit früher passiert auf dem iPhone.
     static func analysisContext(exercise: Exercise, plan: TechniquePlan?, previous: TechniqueCheck?, now: Date = .now) -> [String: String] {
         var context: [String: String] = [
             "exercise": exercise.rawValue,
@@ -96,11 +97,6 @@ enum AppRecipe {
         ]
         if let plan {
             context["experience"] = plan.experience
-        }
-        if let previous, previous.exercise == exercise.rawValue {
-            context["previous_faults"] = previous.codes.joined(separator: ", ")
-            let days = Calendar.current.dateComponents([.day], from: previous.date, to: now).day ?? 0
-            context["previous_days_ago"] = String(max(days, 0))
         }
         return context
     }
