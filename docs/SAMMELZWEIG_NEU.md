@@ -2,6 +2,11 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 20:30 Wien (Vorgabe des Inhabers: OpenAI sparsam)
+- Astra nur noch an wichtigen Stellen: **Konzept-Gegenlesen und Freigabe-Prüfung**. Keine Routine-Zweitprüfung der
+  Bildschirmfotos, keine doppelten Läufe desselben Stands. Selbstprüfung und Bewertung macht Claude.
+- Täglicher Bericht an den Inhaber um 8 und 19 Uhr (Wien), gepflegt vom Übersichts-Strang.
+
 ## 28.11.2026, 20:25 Wien (Funktionsvergleich, Rundgang, Freigabesatz)
 - **Funktionsvergleich für alle Apps** (aa9p4i): Tabellen in `docs/branche/funktionen/`, je App ein Block
   „Funktionsvergleich“ in `Apps/<App>/SOLL.md` bzw. `docs/soll/<App>.md`. Jeder Strang übernimmt die Punkte unter
