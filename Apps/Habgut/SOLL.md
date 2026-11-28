@@ -275,12 +275,15 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 
 ## 11. Nächste Runde (Reihenfolge)
 
-1. CI grün für Runde 2, Bildschirmfotos prüfen (Plan ohne Faustregel, Versicherung ohne Urteil).
-2. Freigabe-Lauf mit Testfotos (Sperrfehler 1–5), sobald OpenAI-Läufe freigegeben sind.
-3. Mehrere Fotos je Gegenstand (Vorlagen-Blatt, fehlt); ZIP mit Originalfotos.
-4. Profil: Abschnitt „Abo“ mit Kündigen (Gegenprüfung), A2 Preis früh, sobald der Preis feststeht.
-5. A11/B5.2: „Neu schätzen“ für einen Eintrag nach Marken-Änderung (braucht Text-Modus im Kern).
-6. Sicherung einmal auf zwei echten iPhones einlesen (TestFlight).
+Habgut gehört zur Familie mit Champion **Wiederwert** (Entscheidung des Inhabers 28.11.). Nach dem Bau von Runde 5 nur
+noch Soll, Vorlagen-Blatt, Rezept-Qualität und Fehler; keine großen Umbauten an Sammlung, Verlauf oder Sicherung,
+die später der Familien-Baustein ersetzt.
+
+1. Bau-Lauf Runde 5, sobald das Mac-Signal kommt (nach Wiederwert, Rotstift, GainPlate); Bildschirmfotos prüfen.
+2. Beispiel-Einträge mit echten Fotos (selbst erzeugt oder frei nutzbar) statt gezeichneter Symbole (Muster aus der Wiederwert-Prüfung).
+3. Schwebender Knopf „Raum erfassen“ doppelt im Raum den Knopf „Weiteres Foto von diesem Raum“: im Raum nur einen zeigen (prüfen, ob der Kern das Ausblenden erlaubt, sonst Kern-Wunsch).
+4. Rezept-Qualität: Freigabe-Lauf mit Testfotos (Sperrfehler 1–5) und Direktvergleich mit ChatGPT (Nr. 24), sobald OpenAI-Läufe freigegeben sind.
+5. Profil: Abschnitt „Abo“ mit Kündigen (Gegenprüfung).
 
 ## 12. Verlauf der Runden
 
