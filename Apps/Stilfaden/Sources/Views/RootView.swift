@@ -40,15 +40,12 @@ struct RootView: View {
         .onAppear { seedForScreenshots() }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<OutfitAnalysis, OutfitResultView>(
-                config: AppRecipe.scanConfig(
-                    mode: scanMode, answers: OnboardingStore.load(), occasion: occasion, weather: weather,
-                    wardrobe: garments.sorted { $0.wearCount > $1.wearCount }.map(\.name)
-                ),
+                config: scanConfig,
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
                 OutfitResultView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    image: scan.image, images: scan.images, analysis: scan.output, requestContext: scanConfig.context(), isDemo: scan.isDemo,
                     isPiece: scanMode == .piece, occasion: occasion,
                     onRetake: scan.retake,
                     onDone: { tabAfter in
@@ -64,6 +61,13 @@ struct RootView: View {
             core.wantsImmediateScan = false
             open(.outfit)
         }
+    }
+
+    private var scanConfig: ScanFlowConfig {
+        AppRecipe.scanConfig(
+            mode: scanMode, answers: OnboardingStore.load(), occasion: occasion, weather: weather,
+            wardrobe: garments.sorted { $0.wearCount > $1.wearCount }.map(\.name)
+        )
     }
 
     private func open(_ mode: AppRecipe.Mode) {

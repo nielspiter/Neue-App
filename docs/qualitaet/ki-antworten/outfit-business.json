@@ -1,0 +1,88 @@
+{
+ "foto": {
+  "title": "File:Portrait of College Football Team, The \"Pirates,\" in Partial Uniform, and with Man in Business Suit 1879.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_College_Football_Team,_The_%22Pirates,%22_in_Partial_Uniform,_and_with_Man_in_Business_Suit_1879.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Portrait_of_College_Football_Team%2C_The_%22Pirates%2C%22_in_Partial_Uniform%2C_and_with_Man_in_Business_Suit_1879.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Helles Trikotoberteil",
+    "category": "top",
+    "color_name": "hellgrau",
+    "color_hex": "#D9D9D9",
+    "pattern": "plain",
+    "material": "",
+    "formality": 1,
+    "warmth": "light",
+    "occasions": [
+     "sport"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   },
+   {
+    "name": "Dunkle Sporthose",
+    "category": "bottom",
+    "color_name": "dunkelgrau",
+    "color_hex": "#555555",
+    "pattern": "plain",
+    "material": "",
+    "formality": 1,
+    "warmth": "light",
+    "occasions": [
+     "sport"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "sport",
+  "rating": {
+   "verdict": "Klassisch sportlich",
+   "colors": "good",
+   "coherence": "strong",
+   "occasion_match": "strong",
+   "colors_why": "Die hellen Oberteile und dunklen Hosen wirken ruhig und einheitlich.",
+   "coherence_why": "Die schlichten, funktionalen Sportteile passen klar zusammen und wirken als Mannschaftslook stimmig.",
+   "occasion_why": "Das Outfit ist eindeutig auf Sport und Bewegung ausgelegt.",
+   "confidence": "high",
+   "summary": "Ein klarer, funktionaler Sportlook mit klassischem Teamcharakter. Die Kombination wirkt stimmig und zweckmäßig."
+  },
+  "strengths": [
+   "Die schlichte Farbpalette wirkt ruhig und sauber.",
+   "Die Teile haben einen einheitlichen, sportlichen Charakter.",
+   "Das Outfit ist klar auf Bewegung und Teamnutzung ausgelegt."
+  ],
+  "improvements": [
+   {
+    "tip": "Für mehr visuelle Klarheit könnten alle Teile in ähnlich dunklen oder ähnlich hellen Tönen gehalten werden.",
+    "swap_from": "Helles Trikotoberteil",
+    "swap_to": "Ein weiteres Oberteil im gleichen Ton wie die Hose"
+   },
+   {
+    "tip": "Wenn du einen etwas stärkeren Teamlook willst, könntest du einheitliche Akzente wie Nummern oder gleiche Kragenformen wählen.",
+    "swap_from": "",
+    "swap_to": "Einheitliche Details an Oberteil und Hose"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Weiße Sportsocken",
+    "idea": "Mit den dunklen Hosen für einen sauberen, klassischen Kontrast."
+   },
+   {
+    "owned_piece": "Sportjacke",
+    "idea": "Über dem Trikot für kühlere Bedingungen beim Warm-up."
+   },
+   {
+    "owned_piece": "Trainingsshorts",
+    "idea": "Als leichtere Alternative, wenn es wärmer ist."
+   }
+  ],
+  "care_tip": "Sportteile am besten nach dem Tragen lüften und gemäß Pflegeetikett waschen.",
+  "note": "Die Aufnahme ist schwarzweiß, daher sind die Farben nur als Helligkeitswerte eingeschätzt."
+ }
+}

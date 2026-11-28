@@ -1,0 +1,40 @@
+{
+ "foto": {
+  "title": "File:Field, corn, Liechtenstein, Mountains, Alps, Vaduz, sky, clouds, landscape.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Field,_corn,_Liechtenstein,_Mountains,_Alps,_Vaduz,_sky,_clouds,_landscape.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Field%2C_corn%2C_Liechtenstein%2C_Mountains%2C_Alps%2C_Vaduz%2C_sky%2C_clouds%2C_landscape.jpg/1280px-Field%2C_corn%2C_Liechtenstein%2C_Mountains%2C_Alps%2C_Vaduz%2C_sky%2C_clouds%2C_landscape.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Kein Outfit sichtbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es sind keine Kleidungsstücke sichtbar, nur Landschaft und Himmel.",
+   "coherence_why": "Ohne sichtbare Kleidung lässt sich die Kombination nicht beurteilen.",
+   "occasion_why": "Die Aufnahme zeigt keine Kleidung, daher ist kein Anlass erkennbar.",
+   "confidence": "low",
+   "summary": "Auf diesem Bild ist keine Kleidung zu sehen. Bitte lade ein Foto hoch, auf dem das Outfit komplett sichtbar ist."
+  },
+  "strengths": [],
+  "improvements": [
+   {
+    "tip": "Bitte ein Foto des Outfits machen, auf dem Oberteil, Hose/Rock und Schuhe sichtbar sind.",
+    "swap_from": "",
+    "swap_to": ""
+   },
+   {
+    "tip": "Mehr Licht und etwas näher herangehen, damit die Kleidung gut erkennbar ist.",
+    "swap_from": "",
+    "swap_to": ""
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Es ist nur eine Landschaftsaufnahme zu sehen, keine Kleidung."
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "foto": {
+  "title": "File:Santorin (GR), Fira -- 2017 -- 2598.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Santorin_(GR),_Fira_--_2017_--_2598.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Santorin_%28GR%29%2C_Fira_--_2017_--_2598.jpg/1280px-Santorin_%28GR%29%2C_Fira_--_2017_--_2598.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Bistrotisch-Set weiß/blau, 2 Stühle",
+   "brand": "",
+   "model": "",
+   "kind": "furniture",
+   "condition": "good",
+   "condition_note": "Das Set wirkt gebraucht, aber insgesamt ordentlich; einzelne Gebrauchsspuren sind auf dem unscharfen Foto nicht sicher erkennbar.",
+   "details": [
+    {
+     "label": "Art",
+     "value": "Tisch mit 2 Stühlen"
+    },
+    {
+     "label": "Farbe",
+     "value": "Weiß / Blau"
+    },
+    {
+     "label": "Einsatz",
+     "value": "Outdoor / Balkon"
+    },
+    {
+     "label": "Material",
+     "value": "Nicht erkennbar"
+    },
+    {
+     "label": "Stil",
+     "value": "Bistrotisch-Set"
+    }
+   ],
+   "flaws": [],
+   "included": [
+    "1 Tisch",
+    "2 Stühle"
+   ]
+  },
+  "price": {
+   "low": 45,
+   "typical": 70,
+   "high": 95,
+   "currency": "EUR"
+  },
+  "asking_price": 79,
+  "min_price": 45,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 45,
+    "typical": 65,
+    "high": 85,
+    "sell_days": 30,
+    "note": "Auf Vinted nur mit Versand interessant, eher für kleine Möbelstücke geeignet."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 55,
+    "typical": 75,
+    "high": 100,
+    "sell_days": 14,
+    "note": "Für lokale Abholung ideal, Möbel verkaufen sich dort meist am besten."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 45,
+    "typical": 70,
+    "high": 95,
+    "sell_days": 25,
+    "note": "Bundesweite Käufer möglich, aber Sperrgut senkt die Reichweite."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "Bistrotisch-Set weiß/blau mit 2 Stühlen",
+    "description": "Biete ein hübsches Bistrotisch-Set in Weiß/Blau an, passend für Balkon oder Terrasse.\nBesteht aus einem Tisch und 2 Stühlen.\nDer Zustand ist gebraucht, aber insgesamt ordentlich.\nZustand: gebraucht, keine näher erkennbaren Details zu eventuellen kleinen Gebrauchsspuren.",
+    "category": "Möbel & Wohnen > Gartenmöbel > Balkontische",
+    "condition_label": "Gut",
+    "keywords": [
+     "bistrotisch",
+     "gartenset",
+     "balkon",
+     "stühle",
+     "outdoor"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Bistrotisch-Set weiß/blau mit 2 Stühlen",
+    "description": "Verkaufe ein Bistrotisch-Set in Weiß/Blau mit Tisch und 2 Stühlen.\nDer Zustand ist gebraucht und insgesamt ordentlich; auf dem Foto sind keine konkreten Schäden sicher erkennbar.\nMit dabei sind 1 Tisch und 2 Stühle.\nAbholung bevorzugt, Versand nach Absprache eventuell möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haus & Garten > Garten & Balkon > Gartenmöbel",
+    "condition_label": "Gut",
+    "keywords": [
+     "bistrotisch",
+     "balkonmöbel",
+     "gartenset",
+     "stühle",
+     "weiß blau"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "ok",
+    "title": "bistrotisch-set weiß blau 1 tisch 2 stühle gebraucht",
+    "description": "Verkaufe ein Bistrotisch-Set in Weiß/Blau.\nZustand: gebraucht, insgesamt ordentlich; keine konkreten Schäden auf dem Foto sicher erkennbar.\nDetails: 1 Tisch und 2 Stühle, für Balkon oder Terrasse geeignet.\nLieferumfang: Tisch und zwei Stühle wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haus & Garten > Gartenmöbel & -zubehör > Balkonmöbel",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "bistrotisch",
+     "balkonmöbel",
+     "gartenset",
+     "weiß blau",
+     "stühle"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 18,
+   "packing_tip": "Für den Versand wäre das Set sperrig; am besten nur mit Abholung anbieten oder sehr gut zerlegt und gepolstert versenden."
+  },
+  "photo_check": {
+   "score": 35,
+   "good": [
+    "Das Set ist als einzelnes Möbelstück erkennbar.",
+    "Farben und grober Stil sind sichtbar."
+   ],
+   "missing": [
+    "Ein scharfes Foto von Tisch und Stühlen einzeln",
+    "Nahaufnahme von eventuellen Kratzern oder Rost",
+    "Foto von der Unterseite oder einem Typenschild, falls vorhanden"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist das Set komplett?",
+    "answer": "Ja, auf dem Foto sind 1 Tisch und 2 Stühle zu sehen."
+   },
+   {
+    "question": "Gibt es sichtbare Schäden?",
+    "answer": "Auf dem Foto sind keine konkreten Schäden sicher erkennbar; ich schaue gern noch einmal nach und melde mich."
+   },
+   {
+    "question": "Ist das für draußen geeignet?",
+    "answer": "Es wirkt wie ein Balkon- bzw. Outdoor-Set, das ist aber nur nach dem Foto eingeschätzt."
+   },
+   {
+    "question": "Kann es verschickt werden?",
+    "answer": "Am besten ist Abholung; Versand müsste ich wegen Größe und Gewicht prüfen."
+   }
+  ],
+  "search_query": "Bistrotisch Set Balkon",
+  "note": "Das Foto ist sehr unscharf, daher sind Material und mögliche Gebrauchsspuren nur eingeschränkt beurteilbar."
+ }
+}

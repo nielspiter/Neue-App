@@ -1,0 +1,65 @@
+{
+ "foto": {
+  "title": "File:2008 Taipei In Style Outdoor Fashion Show Clothes Racks.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2008_Taipei_In_Style_Outdoor_Fashion_Show_Clothes_Racks.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/2008_Taipei_In_Style_Outdoor_Fashion_Show_Clothes_Racks.jpg/1280px-2008_Taipei_In_Style_Outdoor_Fashion_Show_Clothes_Racks.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Schwarzes Oberteil",
+    "category": "top",
+    "color_name": "schwarz",
+    "color_hex": "#111111",
+    "pattern": "plain",
+    "material": "",
+    "formality": 2,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "work"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Unklar, aber alltagstauglich",
+   "colors": "good",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Das schwarze Oberteil wirkt neutral und lässt sich leicht kombinieren.",
+   "coherence_why": "Der schlichte Schnitt und die dunkle Farbe wirken ruhig und vielseitig.",
+   "occasion_why": "Das Teil passt gut zu einem lässigen Alltagslook.",
+   "confidence": "low",
+   "summary": "Ich kann auf dem Foto nur ein schwarzes Oberteil klar erkennen. Es wirkt schlicht und vielseitig, aber für eine genauere Outfit-Bewertung ist der Rest des Looks nicht sichtbar."
+  },
+  "strengths": [
+   "Neutrale, leicht kombinierbare Farbe",
+   "Schlicht und vielseitig",
+   "Wirkt alltagstauglich"
+  ],
+  "improvements": [
+   {
+    "tip": "Zeige das ganze Outfit in besserem Licht.",
+    "swap_from": "",
+    "swap_to": ""
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Jeans",
+    "idea": "Mit einer hellen Jeans wirkt es lässig und ausgewogen."
+   },
+   {
+    "owned_piece": "Weiße Sneaker",
+    "idea": "Weiße Sneaker würden den Look unkompliziert abrunden."
+   }
+  ],
+  "care_tip": "Schwarze Oberteile am besten auf links und mit ähnlichen Farben waschen, damit die Farbe erhalten bleibt.",
+  "note": "Auf dem Bild ist nur ein einzelnes Kleidungsstück klar zu sehen, nicht das ganze Outfit."
+ }
+}

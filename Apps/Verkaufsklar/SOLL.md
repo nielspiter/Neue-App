@@ -23,6 +23,24 @@ Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Verkaufsklar“ und „Gruppenübergreifende Lehren“.
 Der Bericht nennt diese App „teilweise belegt“: Nur zwei Seiten wurden geöffnet (deutsches eBay-Forum, Techbook zu Kleinanzeigen).
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Verkaufsklar.md`.
+Kennzahl N5 heute: 6 von 11 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+
+- **Neu aus dem Vergleich:** Es gibt fünf deutschsprachige Inserat-Apps; VintSnap und Vendly sind die stärksten.
+  Direktes Einstellen auf den Plattformen ist bei allen die meistbeklagte Funktion: unser Kopier-Weg ist richtig.
+- **Übernehmen (Muss):** Antipp-Fragen zu Zustand, Mängeln, Zubehör; Zustand und Kategorie änderbar; Preis nach Tempo
+  (schnell, fair, mit Geduld); ein Knopf je Plattform, der kopiert und die Einstell-Seite öffnet; geführte Aufnahme
+  nach Art des Gegenstands.
+- **Übernehmen (Kür):** Liste „Das fehlt noch“ statt Qualitätsnote; Erinnerung nach 14 Tagen mit neuem Preis;
+  Monatszahl „3 Dinge verkauft, 86 €“; Fotos freistellen und aufhellen auf dem iPhone mit Vorher-Nachher; mehrere
+  Gegenstände in einem Rutsch; Schalter für Emojis und Schlagworte; Mängel einsprechen; englische Fassung.
+- **Vorsprung, den keiner hat:** Antworten an Käufer mit eigener Untergrenze (vorhanden, ausbauen, Sprachfehler
+  beheben); „Das fehlt noch“ statt Erfinden; passende Plattform je Gegenstand mit Grund; Warnung vor Betrugsmaschen.
+- **Weglassen:** direktes Einstellen und Konto-Verbindung, erzeugte Model-Bilder, Versandmarken, Anmeldung mit Konto,
+  Werbung, Wochenabo und viele Abo-Stufen.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen in Deutschland und Österreich, die gebrauchte Dinge aller Art privat verkaufen und aus ein paar Fotos

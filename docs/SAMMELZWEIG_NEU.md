@@ -2,6 +2,59 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 21:20 Wien (Zutatenklar, Apple-Abläufe)
+- Zutatenklar (Proxy-Rezept `halal`) ist im Sammelzweig. Der Proxy wird mit diesem Stand neu veröffentlicht.
+- `apple-setup.yml` und `asc-abos.yml` starten bei push nur noch auf dem Sammelzweig; Einmischen in App-Zweige startet sie nicht mehr.
+- Merges in den Sammelzweig mit `[skip ci]` veröffentlichen den Proxy **nicht**. Wer ein Proxy-Rezept ändert, ohne `[skip ci]` einmischen lassen.
+
+## 28.11.2026, 20:55 Wien (TestFlight vom Sammelzweig)
+- Die funktionierende TestFlight-Signierung (u2jka9) ist im Sammelzweig: `testflight.yml` kann jetzt jeder Strang direkt von
+  hebc7k starten. Neue Apps brauchen vorher App-ID (`apple-setup.yml`) und App-Store-Eintrag: beim Strang
+  „Apple-Einrichtung über Chrome erledigen“ anfragen. Höchstens 4 TestFlight-Läufe gleichzeitig.
+
+## 28.11.2026, 20:35 Wien (Entscheidung des Inhabers: 7 Tage gratis, dann Abo)
+- **Standard für alle Apps: 7 Tage kostenlos testen, danach Abo.** Kern ist umgestellt (vw10q6, e1fddd2), kein Wochen-Abo mehr.
+- In `Apps/<App>/Sources/Recipe.swift` überall `trialDays: 7` setzen und `weeklyID` entfernen; Texte mit „3 Tage“ /
+  „3 days“ (DE + EN) anpassen. Stand Sammelzweig 20:35:
+  - noch `trialDays: 3`: Fundwert, GainPlate, Kartenwert, Menüwahl, Rasenrat, Restlos, Rotstift, Stilfaden, Verkaufsklar, Wiederwert
+  - noch `weeklyID`: zusätzlich Briefklar, Formwerk, Handfest, Pfotencheck, Wandklar
+  - Apps nur auf eigenem Zweig: selbst prüfen.
+
+## 28.11.2026, 20:30 Wien (Vorgabe des Inhabers: OpenAI sparsam)
+- Astra nur noch an wichtigen Stellen: **Konzept-Gegenlesen und Freigabe-Prüfung**. Keine Routine-Zweitprüfung der
+  Bildschirmfotos, keine doppelten Läufe desselben Stands. Selbstprüfung und Bewertung macht Claude.
+- Täglicher Bericht an den Inhaber um 8 und 19 Uhr (Wien), gepflegt vom Übersichts-Strang.
+
+## 28.11.2026, 20:25 Wien (Funktionsvergleich, Rundgang, Freigabesatz)
+- **Funktionsvergleich für alle Apps** (aa9p4i): Tabellen in `docs/branche/funktionen/`, je App ein Block
+  „Funktionsvergleich“ in `Apps/<App>/SOLL.md` bzw. `docs/soll/<App>.md`. Jeder Strang übernimmt die Punkte unter
+  „Ins Soll aufnehmen“ in sein Soll und baut sie. `docs/soll/Moebelwert.md` gilt als Zusatz zu Fundwert.
+  Spurenfrei muss sich im Einstieg klar von Menüwahl und Zutatenklar trennen (Regel 4.3). Lehren: `docs/ERKENNTNISSE.md`.
+- **Rundgang** (`qa/anfrage.txt`): neue Namen anhängen, die Zeile nicht ersetzen. Neue Anfragen warten jetzt, statt einen
+  laufenden Rundgang abzubrechen.
+- **Verdeckter Freigabe-Fotosatz** (13 Rezepte, verschlüsselt) läuft nur auf dem Test-Zweig 3eas0q; Ergebnisse nur als
+  Zahlen in `docs/qualitaet/ki-freigabe.md`.
+- Weitere Zusammenlegungen (Ernährung, Zutaten-Scanner, Stil) werden geprüft: **nichts davon umsetzen**, bis der Inhaber entschieden hat.
+
+## 28.11.2026, 20:05 Wien (Vorgabe des Inhabers: nur Astra)
+- Für Verbesserung, Funktionalität, Bewertung und Kritik der Apps wird als OpenAI-Modell **nur gpt-6.2-astra** verwendet,
+  nicht gpt-6.2-sol (keine stille Rückfall-Lösung). Gesamtdeckel 50 € im Monat; wenn er absehbar nicht reicht, früh melden.
+  Das Modell, das die Apps selbst für Nutzer verwenden (`proxy/wrangler.toml`), ist davon nicht betroffen.
+
+## 28.11.2026, 20:00 Wien (27 statt 30 Apps)
+- **Zusammenlegung** (Entscheidung des Inhabers, `docs/EINREICHEN.md`): **Wiederwert** ist Träger und nimmt Verkaufsklar
+  („Inserat schreiben“) und Kaufradar („Angebot prüfen“) als Bereiche auf; Fundwert nimmt Möbelwert („Möbel“) auf. 27 Apps.
+  Bauvorgaben: `docs/soll/Wiederwert-zusammengelegt.md`, `docs/soll/Fundwert-zusammengelegt.md`.
+  Einreich-Reihenfolge (auch Vorrang beim Bauen): Kartenwert, Fundwert, Fangbuch, Wiederwert, Rasenrat, Rotstift.
+- OpenAI-Guthaben ist aufgeladen, Deckel 50 € im Monat. KI-Testläufe trotzdem sparsam.
+
+## 28.11.2026, 20:00 Wien (Kern-Runde 2, Teil 1 und 2)
+- Beispielpreise auf der Bezahlseite bei `-showPaywall YES` (A3/A4 an Fotos prüfbar).
+- Test-Schalter `-qaPhoto` (Beispielfoto statt Kamera) und `-qaDateOffset` (`CoreClock.now`) für den Test-Strang.
+- Profil in drei Ausführungen (richtet sich nach `Theme.backdrop`), Bezahlseite „Bühne“ je App verschieden.
+- `scripts/check_strings.py` warnt bei „Alles bleibt auf deinem iPhone“ (nicht mehr ehrlich, siehe A17-Satz).
+- Statusleisten-Fix in `scripts/screenshots.sh`. Alles ergänzend, keine App muss etwas ändern.
+
 ## 28.11.2026, 19:50 Wien (Messlatte 3.0)
 - **Messlatte 3.0** (`docs/MESSLATTE.md`, Abschnitt „Fassung 3.0“). Neu je App in SOLL.md bzw. APP.md:
   1. **Freigabetest**: „Erkennbar / Schluss / Sperrfehler / Zielwert“; „nicht beurteilbar“ ist ein richtiges Ergebnis.

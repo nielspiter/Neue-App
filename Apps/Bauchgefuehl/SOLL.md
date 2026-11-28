@@ -2,6 +2,30 @@
 
 Stand: 2026-11-28 · Code-Stand 10bacfb · Messlatte-Fassung: 3.0 · Punktzahl: **nicht nach Fassung 3.0 bewertet, gibt nichts frei** (zuletzt 46 von 100 vorläufig nach 2.2 (ohne Belegfotos nach 2.1; mit Belegfotos 61, siehe Abschnitt 11; Grundniveau 70 nicht erreicht, 6 Sperrpunkte nicht voll erfüllt). Erlebnis-Zahl: vergibt der unabhängige Prüfer)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 10 Bildschirmfotos (19:17 UTC), älter als die letzte Code-Änderung (`11680c6`, 19:26 UTC, Ergebnis-Ansicht); das Ergebnis-Foto belegt den neuen Stand nicht
+
+Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
+Test; nur Code zählt als „teilweise“. Eine nachweislich falsche Aussage zählt als „offen“.
+
+**Geprüfte Punktzahl (F3.0): 59,0 von 100** (Selbstbewertung: keine nach 3.0, zuletzt 61 nach 2.2) · Teil A 25,7 (27 von 42) · Teil B 10,0 (4 von 8) · Eigenes Soll 23,3 (21 von 36)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A3, A4 (Bezahlseite im Foto ohne Preis: „Abos konnten nicht geladen werden“), A12, A19, A20, A21 |
+
+**Belegt und gut:** Zustimmung nennt den KI-Dienst (Foto), Ampel mit Grund und „Sicherheit: mittel“, „sehe ich auf dem Foto nicht“ beim Ei, Liste ohne Internet mit Quelle je Eintrag, Koffein-Zähler mit Quelle, Kündigen und Gratis-Rest im Profil, dunkle Ansicht, kein Wochen-Abo.
+
+**Die drei wichtigsten Mängel**
+1. Falsche Aussage zu den Daten (A17 offen): `Recipe.swift:95` schickt den Koffein-Stand des Tages mit, die Zustimmung (`consent.note`) nennt nur Woche, Toxoplasmose und Ernährung. Auf derselben Seite steht „deine Angaben liegen nur auf diesem Gerät“, die Begrüßung sagt „Alles andere bleibt auf deinem iPhone“. Bei Schwangerschaftsdaten wiegt das schwer.
+2. Der Sperrfehler (Entwarnung bei rohem Ei, Rohmilch, rohem Fisch) ist nie gemessen. Die Quellen sind alt (Gesund ins Leben 2018, EFSA 2015) und haben kein Ablaufdatum, wie es 3.0 für Tabellen verlangt. Bis dahin bleiben A12 und B2.4 offen bzw. teilweise.
+3. Der Verlauf im Foto zeigt bei Pizza Margherita („Passt“) und Sushi denselben Carbonara-Text mit rohem Ei. Das ist ein Fehler in den Beispieldaten oder in der Anzeige und beweist nichts für den Verlauf. Dazu: Bezahlseite ohne Preise im Foto, also kein Beleg für ehrliche Preisangabe.
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Bauchgefühl“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 17
 (Ordner `Bauchgefuehl`, Proxy-ID `pregnancy`).
@@ -49,6 +73,33 @@ oder Restaurant und Zahl der falschen Entwarnungen gegenüber ChatGPT mit densel
 
 Offen: Ist das Ablaufdatum überschritten, soll die App bei der Tabelle „Stand prüfen“ zeigen und keine Grün-Einstufung
 aus der Tabelle geben (nächste Runde).
+
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Bauchgefuehl.md` (13 Apps, 16 Funktionen). Das Soll deckt 9 von 9
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Viele kleine Apps, keine eingeführte (größte: Pregnancy Safe Food, USA 301 Bewertungen,
+  geschrieben 1,8). Ärger: für die Auskunft selbst zahlen, übertriebene Verbotslisten, viele Preisstufen.
+- **Ins Soll aufnehmen:** Zutaten bestätigen, bevor das Urteil zum Foto vom Gericht kommt (Vorbild PregnancyPlate);
+  Schwangerschaftswoche einmal eintragen; vierte Stufe „in Maßen“ prüfen; sichtbar sagen „Medikamente prüfen wir nicht“.
+- **Preis:** einmal für die Schwangerschaft, Richtwert 19,99 bis 24,99 € (MamaCheck 19,99 €, Bumpie 9,99 € je
+  Drittel, PregnancyPlate 39,99 €). Entscheidung Niels.
+- **Vorsprung laut Soll:** Gelb mit der einen Frage (V2), Suche gratis ohne Netz (P2), deutsche Quellen mit Stand (V1),
+  Koffein-Zähler (V3), Speisekarte mit Frage an die Bedienung (P3).
+- **Weglassen:** Barcode-Datenbank, Nährstoff-Tagebuch, Wochen-Begleiter, KI-Gespräch, Medikamenten-Urteil.
+
+**Übernommen und gebaut (Runde 2, Code-Stand nach 7c52985):**
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P9 | Beim Foto vom Gericht erst die erkannten Zutaten bestätigen, dann das Urteil; „Zutaten ändern“ wertet dasselbe Foto mit den Angaben neu aus (kostet nichts) | Foto 4a-zutaten: Liste „Stimmen die Zutaten?“ vor der Ampel; nach Ändern neues Ergebnis | gebaut (*Code*), Foto kommt mit dem nächsten Lauf |
+| P10 | Schwangerschaftswoche nur einmal eintragen | Fragebogen fragt die Woche, danach rechnet die App selbst weiter; änderbar im Profil | erfüllt (*Foto* 2-woche, 3-heute „SSW 23+4“) |
+| P11 | Sichtbar sagen: „Medikamente und Nahrungsergänzung prüfen wir nicht“ | Begrüßung und jedes Ergebnis | gebaut (*Code*) |
+| P12 | Vierte Stufe „in Maßen“ geprüft | Entscheidung: keine vierte Farbe (vier Farben machen die Ampel unklar), sondern Gelb heißt bei Mengen-Risiken (Koffein, Quecksilber, Vitamin A, Kräuter, Süßstoff) „In Maßen“, sonst „Je nachdem“ mit Frage; Test vorhanden | gebaut (*Code*, Test) |
+| P4 | (verbessert) Gelesene Zutatenliste direkt im Text berichtigen | „Ergebnis berichtigen“ öffnet Felder Gericht, Zutaten, Zutatenliste; dasselbe Foto wird neu ausgewertet | gebaut (*Code*) |
+
+Preis (Einmalpreis 19,99 bis 24,99 €) entscheidet Niels; der Kern kann noch keinen Einmalkauf.
 
 ## 1. Für wen und wofür (ein Satz)
 
