@@ -66,6 +66,7 @@ des Vermittlers) steht aus.
 - App-ID und App in App Store Connect anlegen (macht der Apple-Thread).
 
 ## Wünsche an den Kern
+- Neigungs-Hilfe in der Kamera (Wasserwaage aus dem Lagesensor, Vorbild HairKit), zusammen mit dem halb durchsichtigen letzten Foto als Vorlage je Zusatzfoto: macht P1 „deckungsgleiche Aufnahme“ erst vollständig. Haarbild kann das nicht selbst bauen, die Kamera liegt im Kern.
 - Halbdurchsichtiges „Geisterbild“ des letzten Fotos im Kamerabild (`ScanFlowConfig.overlayImages`), damit Abstand und
   Winkel exakt gleich werden. Haarbild löst es vorerst mit der Vorlage-Seite vor der Kamera.
 - Eigene Beschriftung je Zusatzfoto im Ergebnis (`ScanResult` liefert die Titel der `extraShots` mit).

@@ -60,6 +60,10 @@ Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N
 - **Vorsprung:** ehrlich „kein Unterschied“, Takt von vier Wochen, Begründung am eigenen Foto, auch für Frauen,
   kein Wochenabo, erstes Ergebnis gratis.
 - **Weglassen:** Haar-Wert als Zahl, tägliche Scans, Dosis-Erinnerung und Auskunft zu Medikamenten, Frisuren-Vorschau.
+- **Umgesetzt (Runde 2, Code):** Textreste „1 bis 10“ entfernt; ältere Fotos mit Datum aus der Mediathek übernehmen
+  (ohne KI, nur Überblenden, zählen nicht für Abzeichen und Vergleich); einzelne Zonen-Fotos löschen; Blatt für den
+  Hautarzt war schon da (PDF, frei). Vergleichbarkeit: KI prüft Aufnahme-Bedingungen, Person kann korrigieren.
+  **Offen (Kern):** deckungsgleiche Aufnahme mit Vorher-Foto und Neigungs-Hilfe in der Kamera, Wunsch in `APP.md`.
 
 ## 1. Für wen und wofür (ein Satz)
 

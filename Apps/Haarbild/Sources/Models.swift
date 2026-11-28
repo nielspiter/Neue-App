@@ -212,6 +212,29 @@ final class HairCheck {
         self.analysisData = try? JSONEncoder().encode(analysis)
     }
 
+    /// Älteres Foto aus der Mediathek, ohne KI-Einschätzung: nur zum Ansehen und Überblenden.
+    init(importedOn date: Date, photos: [HairZone: Data]) {
+        self.date = date
+        self.photo = photos[.hairline]
+        let extras = [photos[.top] ?? Data(), photos[.crown] ?? Data()]
+        let trimmed = photos[.crown] == nil ? (photos[.top] == nil ? [] : [extras[0]]) : extras
+        self.extraPhotos = trimmed.isEmpty ? nil : try? JSONEncoder().encode(trimmed)
+    }
+
+    var isImported: Bool { analysisData == nil }
+
+    /// Ein einzelnes Zonen-Foto löschen; die anderen bleiben an ihrem Platz.
+    func removePhoto(_ zone: HairZone) {
+        if zone == .hairline { photo = nil; return }
+        var others = otherPhotos
+        let index = zone.photoIndex - 1
+        guard index < others.count else { return }
+        others[index] = Data()
+        extraPhotos = others.allSatisfy(\.isEmpty) ? nil : try? JSONEncoder().encode(others)
+    }
+
+    var photoCount: Int { HairZone.allCases.filter { zonePhoto($0) != nil }.count }
+
     var analysis: HairAnalysis? {
         guard let analysisData, var analysis = try? JSONDecoder().decode(HairAnalysis.self, from: analysisData) else { return nil }
         if let fix = CheckCorrection(rawValue: correction) {
@@ -233,7 +256,8 @@ final class HairCheck {
         if zone == .hairline { return photo }
         let others = otherPhotos
         let index = zone.photoIndex - 1
-        return index < others.count ? others[index] : nil
+        guard index < others.count, !others[index].isEmpty else { return nil }
+        return others[index]
     }
 
     func density(_ zone: HairZone) -> Double? { analysis?.density(zone) }
@@ -306,5 +330,5 @@ enum CheckCorrection: String, CaseIterable, Identifiable {
 
 extension Array where Element == HairCheck {
     /// Neuester Check, der für Vergleiche taugt (Liste neueste zuerst).
-    var latestReliable: HairCheck? { first { !$0.isCorrected } }
+    var latestReliable: HairCheck? { first { !$0.isCorrected && !$0.isImported } }
 }

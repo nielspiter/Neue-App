@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 import PhotoCore
 
 /// Zeitreise: zwei Checks derselben Zone überblenden oder nebeneinander zeigen, Veränderung je Zone, alle Checks.
@@ -25,6 +26,7 @@ struct TimelineScreen: View {
     @State private var blend: Double = 1
     @State private var mode: Mode = .blend
     @State private var pendingDelete: HairCheck?
+    @State private var showImport = false
 
     private var before: HairCheck? { checks.first { $0.id == beforeID } ?? checks.first }
     private var after: HairCheck? { checks.first { $0.id == afterID } ?? checks.last }
@@ -77,6 +79,11 @@ struct TimelineScreen: View {
             .screenBackground()
             .navigationTitle(T("tab.timeline"))
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showImport = true } label: {
+                        Label(T("import.button"), systemImage: "photo.badge.plus")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     if let reportURL {
                         ShareLink(item: reportURL) {
@@ -88,6 +95,7 @@ struct TimelineScreen: View {
             .task(id: "\(checks.count)-\(treatments.count)") {
                 reportURL = HairReport.makePDF(checks: checks, treatments: treatments)
             }
+            .sheet(isPresented: $showImport) { ImportPhotosSheet() }
             .confirmationDialog(T("timeline.delete.title"), isPresented: Binding(
                 get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }
             ), titleVisibility: .visible) {
@@ -233,8 +241,15 @@ struct CheckRow: View {
                 ZonePhoto(data: check.photo, cornerRadius: 12).frame(width: 52, height: 68)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(check.date.formatted(date: .long, time: .omitted)).font(theme.font(.subheadline, weight: .semibold))
-                    Text(HairZone.allCases.compactMap { zone in check.level(zone).map { "\(zone.title): \($0.title)" } }.joined(separator: " · "))
-                        .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(2)
+                    if check.isImported {
+                        Label(T("import.row"), systemImage: "photo").font(theme.font(.caption)).foregroundStyle(.secondary)
+                    } else {
+                        Text(HairZone.allCases.compactMap { zone in check.level(zone).map { "\(zone.title): \($0.title)" } }.joined(separator: " · "))
+                            .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                    if check.isCorrected {
+                        Label(T("correction.row"), systemImage: "pencil.and.outline").font(.caption2).foregroundStyle(.orange)
+                    }
                     if let analysis = check.analysis, analysis.hasStage {
                         Text(T("today.stage", analysis.hairScale.title, analysis.stageText)).font(.caption2).foregroundStyle(.secondary)
                     }
@@ -251,6 +266,7 @@ struct CheckDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Bindable var check: HairCheck
+    @State private var pendingPhoto: HairZone?
 
     var body: some View {
         ScrollView {
@@ -259,6 +275,13 @@ struct CheckDetailView: View {
                     ForEach(HairZone.allCases) { zone in
                         VStack(spacing: 4) {
                             ZonePhoto(data: check.zonePhoto(zone), cornerRadius: 14).frame(height: 150)
+                                .contextMenu {
+                                    if check.zonePhoto(zone) != nil, check.photoCount > 1 {
+                                        Button(role: .destructive) { pendingPhoto = zone } label: {
+                                            Label(T("photo.delete"), systemImage: "trash")
+                                        }
+                                    }
+                                }
                             Text(zone.title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                         }
                     }
@@ -291,9 +314,24 @@ struct CheckDetailView: View {
                         }
                     }
                     correctionCard
+                } else {
+                    Card {
+                        Label(T("import.detail"), systemImage: "photo").font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    }
                 }
+                Text(T("photo.delete.hint")).font(.caption).foregroundStyle(.secondary)
             }
             .padding(20)
+        }
+        .confirmationDialog(T("photo.delete.title"), isPresented: Binding(
+            get: { pendingPhoto != nil }, set: { if !$0 { pendingPhoto = nil } }
+        ), titleVisibility: .visible) {
+            Button(T("common.delete"), role: .destructive) {
+                if let pendingPhoto { check.removePhoto(pendingPhoto) }
+                try? context.save()
+                pendingPhoto = nil
+            }
+            Button(T("common.cancel"), role: .cancel) { pendingPhoto = nil }
         }
         .screenBackground()
         .navigationTitle(check.date.formatted(date: .abbreviated, time: .omitted))
@@ -331,5 +369,76 @@ struct CheckDetailView: View {
         check.correction = value
         try? context.save()
         Haptics.success()
+    }
+}
+
+/// Ältere Fotos mit Datum aus der Mediathek übernehmen, damit der Verlauf früher beginnt. Ohne KI-Einschätzung.
+struct ImportPhotosSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var date = Calendar.current.date(byAdding: .month, value: -3, to: .now) ?? .now
+    @State private var items: [HairZone: PhotosPickerItem] = [:]
+    @State private var photos: [HairZone: Data] = [:]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    DatePicker(T("import.date"), selection: $date, in: ...Date.now, displayedComponents: .date)
+                } footer: {
+                    Text(T("import.date.foot"))
+                }
+                Section {
+                    ForEach(HairZone.allCases) { zone in
+                        PhotosPicker(selection: Binding(
+                            get: { items[zone] },
+                            set: { item in
+                                items[zone] = item
+                                Task { await load(item, for: zone) }
+                            }
+                        ), matching: .images) {
+                            HStack(spacing: 12) {
+                                ZonePhoto(data: photos[zone], cornerRadius: 10).frame(width: 44, height: 58)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(zone.title).font(theme.font(.subheadline, weight: .semibold))
+                                    Text(photos[zone] == nil ? T("import.pick") : T("import.picked"))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                } footer: {
+                    Text(T("import.foot"))
+                }
+            }
+            .navigationTitle(T("import.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("import.save")) { save() }.disabled(photos.isEmpty)
+                }
+            }
+        }
+    }
+
+    private func load(_ item: PhotosPickerItem?, for zone: HairZone) async {
+        guard let item, let data = try? await item.loadTransferable(type: Data.self),
+              let image = UIImage(data: data) else { return }
+        // Neu kodiert und verkleinert: Ort und Kameradaten aus dem Original fallen dabei weg.
+        let size = image.size
+        let scale = min(1, 1600 / max(size.width, size.height, 1))
+        let target = CGSize(width: size.width * scale, height: size.height * scale)
+        let resized = UIGraphicsImageRenderer(size: target).image { _ in image.draw(in: CGRect(origin: .zero, size: target)) }
+        await MainActor.run { photos[zone] = resized.jpegData(compressionQuality: 0.8) }
+    }
+
+    private func save() {
+        context.insert(HairCheck(importedOn: date, photos: photos))
+        try? context.save()
+        Haptics.success()
+        dismiss()
     }
 }

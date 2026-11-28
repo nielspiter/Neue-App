@@ -378,3 +378,19 @@
 "care.heat.why" = "Because heat and rubbing break hair, and broken hair looks thinner.";
 "care.doctor.why" = "Because you said you discussed something with a doctor.";
 "scan.consent" = "These are photos of your head and scalp. Along with them, age, sex, hair type, wash rhythm, your concern and your own description if any go to the AI service, without names or contact details. Earlier checks and treatments stay on your iPhone.";
+
+/* Ältere Fotos, einzelne Fotos löschen */
+"import.button" = "Older photo";
+"import.title" = "Add older photos";
+"import.date" = "Taken on";
+"import.date.foot" = "The date the photos were taken. Your history then starts earlier.";
+"import.pick" = "Choose a photo from your library";
+"import.picked" = "Selected, tap to change";
+"import.foot" = "These photos get no AI estimate and are not sent anywhere. You can fade between them in Time travel.";
+"import.save" = "Save";
+"import.row" = "Own photo, no estimate";
+"import.detail" = "Photo added from your library, without an estimate. For comparing in Time travel.";
+"photo.delete" = "Delete this photo";
+"photo.delete.title" = "Delete this photo?";
+"photo.delete.hint" = "Press and hold a photo to delete just that photo.";
+"correction.row" = "Corrected, not counted in your trend";

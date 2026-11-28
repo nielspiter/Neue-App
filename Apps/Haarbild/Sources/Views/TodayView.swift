@@ -16,7 +16,7 @@ struct TodayView: View {
     let onTimeline: () -> Void
 
     private var plan: HairPlan? { planStore.plan }
-    private var latest: HairCheck? { checks.first }
+    private var latest: HairCheck? { checks.first { !$0.isImported } }
     private var routine: [CareItem] { plan?.routine ?? [] }
 
     var body: some View {
@@ -156,7 +156,7 @@ struct TodayView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("today.last", check.date.shortDay)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         if let analysis = check.analysis {
-                            VerdictText(verdict: HairMath.verdict(from: Array(checks.dropFirst()).latestReliable?.analysis, to: analysis))
+                            VerdictText(verdict: HairMath.verdict(from: checks.filter { $0.date < check.date }.latestReliable?.analysis, to: analysis))
                                 .font(.system(.title3, design: theme.fontDesign).weight(.semibold))
                                 .foregroundStyle(theme.gradient)
                                 .fixedSize(horizontal: false, vertical: true)

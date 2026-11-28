@@ -378,3 +378,19 @@
 "care.heat.why" = "Weil Hitze und Reiben Haar brechen lassen, und gebrochenes Haar wirkt lichter.";
 "care.doctor.why" = "Weil du angegeben hast, dass du etwas mit einem Arzt besprochen hast.";
 "scan.consent" = "Es sind Fotos von deinem Kopf und deiner Kopfhaut. Mit ihnen gehen Alter, Geschlecht, Haartyp, Waschrhythmus, deine Sorge und ggf. deine Beschreibung an den KI-Dienst, ohne Namen und Kontaktdaten. Frühere Checks und Behandlungen bleiben auf dem iPhone.";
+
+/* Ältere Fotos, einzelne Fotos löschen */
+"import.button" = "Älteres Foto";
+"import.title" = "Ältere Fotos übernehmen";
+"import.date" = "Aufgenommen am";
+"import.date.foot" = "Das Datum, an dem die Fotos entstanden sind. So beginnt dein Verlauf früher.";
+"import.pick" = "Foto aus der Mediathek wählen";
+"import.picked" = "Ausgewählt, tippen zum Ändern";
+"import.foot" = "Diese Fotos bekommen keine KI-Einschätzung und werden nirgendwohin geschickt. Du kannst sie in der Zeitreise überblenden.";
+"import.save" = "Sichern";
+"import.row" = "Eigenes Foto, ohne Einschätzung";
+"import.detail" = "Übernommenes Foto aus der Mediathek, ohne Einschätzung. Zum Vergleichen in der Zeitreise.";
+"photo.delete" = "Dieses Foto löschen";
+"photo.delete.title" = "Dieses Foto löschen?";
+"photo.delete.hint" = "Lange auf ein Foto drücken, um nur dieses Foto zu löschen.";
+"correction.row" = "Korrigiert, zählt nicht für den Verlauf";
