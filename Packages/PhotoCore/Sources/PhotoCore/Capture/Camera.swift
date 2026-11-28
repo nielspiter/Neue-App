@@ -9,6 +9,8 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
 
     @Published var status: Status = .unknown
     @Published var flashOn = false
+    /// `true` = Frontkamera (Selfie). Vor `start()` setzen oder später mit `switchCamera()` wechseln.
+    @Published var isFront = false
 
     let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
@@ -17,6 +19,8 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     private var completion: ((UIImage?) -> Void)?
     private var device: AVCaptureDevice?
     private var zoomAtGestureStart: CGFloat = 1
+    /// Nur vor dem ersten `start()` von außen setzen.
+    var wantsFront = false
 
     func start() {
         // Bei automatischen Bildschirmfotos keine Kamera-Abfrage auslösen (sie bliebe über allen Fotos stehen).
@@ -47,7 +51,11 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
         queue.async { [weak self] in
             guard let self else { return }
             if !self.configured {
-                guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+                // Gewünschte Kamera; wenn es sie nicht gibt (z. B. Simulator), die andere.
+                let wanted: AVCaptureDevice.Position = self.wantsFront ? .front : .back
+                let found = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: wanted)
+                    ?? AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: wanted == .front ? .back : .front)
+                guard let device = found,
                       let input = try? AVCaptureDeviceInput(device: device) else {
                     DispatchQueue.main.async { self.status = .unavailable }
                     return
@@ -59,9 +67,38 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
                 self.session.commitConfiguration()
                 self.device = device
                 self.configured = true
+                let front = device.position == .front
+                DispatchQueue.main.async { self.isFront = front }
             }
             if !self.session.isRunning { self.session.startRunning() }
             DispatchQueue.main.async { self.status = .ready }
+        }
+    }
+
+    /// Zwischen Rück- und Frontkamera wechseln.
+    func switchCamera() {
+        queue.async { [weak self] in
+            guard let self, self.configured, let current = self.device else { return }
+            let target: AVCaptureDevice.Position = current.position == .front ? .back : .front
+            guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: target),
+                  let input = try? AVCaptureDeviceInput(device: device) else { return }
+            self.session.beginConfiguration()
+            let oldInputs = self.session.inputs
+            oldInputs.forEach { self.session.removeInput($0) }
+            if self.session.canAddInput(input) {
+                self.session.addInput(input)
+                self.device = device
+            } else {
+                oldInputs.forEach { if self.session.canAddInput($0) { self.session.addInput($0) } }
+            }
+            self.session.commitConfiguration()
+            self.zoomAtGestureStart = 1
+            self.wantsFront = self.device?.position == .front
+            let front = self.wantsFront
+            DispatchQueue.main.async {
+                self.isFront = front
+                if front { self.flashOn = false }
+            }
         }
     }
 
