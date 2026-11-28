@@ -41,7 +41,8 @@ public struct AppConfig: Sendable {
     ) {
         self.id = id
         self.displayName = displayName
-        self.theme = theme
+        // Sehr dunkle Akzentfarben werden in der dunklen Ansicht aufgehellt, damit Knöpfe und Verweise lesbar bleiben.
+        self.theme = theme.readableInDarkMode()
         // Mindestens eine Gratis-Auswertung: Das erste echte Ergebnis kommt immer vor der Bezahlseite.
         self.freeScans = max(1, freeScans)
         self.subscriptions = subscriptions

@@ -354,3 +354,13 @@ final class OneTimeOfferTests: XCTestCase {
         XCTAssertEqual(PlanOffer.samples(for: config).map(\.id), ["l"])
     }
 }
+
+final class DarkModeAccentTests: XCTestCase {
+    func testVeryDarkAccentIsLiftedAndBrightOneIsKept() {
+        let navy = Theme.lifted(red: 0.10, green: 0.14, blue: 0.30)
+        XCTAssertGreaterThanOrEqual(Theme.luminance(red: navy.red, green: navy.green, blue: navy.blue), 0.2)
+        let orange = Theme.lifted(red: 1.0, green: 0.55, blue: 0.1)
+        XCTAssertEqual(orange.red, 1.0, accuracy: 0.001)
+        XCTAssertEqual(orange.blue, 0.1, accuracy: 0.001)
+    }
+}
