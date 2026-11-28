@@ -1,13 +1,28 @@
 import Foundation
 
-/// Übersetzter Text aus dem Kern (Resources/<sprache>.lproj/Localizable.strings).
+/// Eigene Wortlaute der App für Texte des Kerns. So klingt jede App anders, auch wenn die Aussage gleich bleibt
+/// (Apple-Regel 4.3). Gesetzt über `AppConfig(texts:)`; Schlüssel wie in `Localizable.strings` des Kerns,
+/// z. B. `"consent.title"`. Platzhalter (%@, %d) müssen dem Kern-Text entsprechen.
+public enum CoreText {
+    static var overrides: [String: String] = [:]
+
+    /// Text des Kerns, wie ihn die App gerade zeigt (eigener Wortlaut oder Standard).
+    public static func current(_ key: String) -> String { template(key) }
+
+    static func template(_ key: String) -> String {
+        if let own = overrides[key], !own.isEmpty { return own }
+        return NSLocalizedString(key, bundle: .module, comment: "")
+    }
+}
+
+/// Übersetzter Text aus dem Kern (Resources/<sprache>.lproj/Localizable.strings), sofern die App keinen eigenen setzt.
 func L(_ key: String) -> String {
-    NSLocalizedString(key, bundle: .module, comment: "")
+    CoreText.template(key)
 }
 
 /// Übersetzter Text mit Platzhaltern (%@, %d, ...).
 func L(_ key: String, _ args: CVarArg...) -> String {
-    String(format: NSLocalizedString(key, bundle: .module, comment: ""), locale: Locale.current, arguments: args)
+    String(format: CoreText.template(key), locale: Locale.current, arguments: args)
 }
 
 public enum AppLanguage {

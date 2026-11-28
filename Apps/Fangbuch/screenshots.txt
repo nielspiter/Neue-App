@@ -4,6 +4,7 @@
 1-fragebogen-zielfische -shotStage 0 -shotQuestion 2
 2-plan -shotStage 1
 3-am-wasser -shotStage 2 -seedDemo YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-fangkarte -shotStage 2 -seedDemo YES -shotScan YES
 5-fangbuch -shotStage 2 -seedDemo YES -startTab log
 6-rekorde -shotStage 2 -seedDemo YES -startTab records
