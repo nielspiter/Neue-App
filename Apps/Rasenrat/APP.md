@@ -45,6 +45,6 @@ benutzen wollen oder dürfen.
 - Name und Anschrift in `docs/rasenrat/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 
 ## Wünsche an den Kern
-- A21: Zustimmungs-Bildschirm vor dem ersten Foto mit Namen des KI-Dienstes (Sperrpunkt, nicht selbst gebaut).
+- A21: erledigt durch Kern-Runde 1 (Zustimmungs-Seite vor der ersten Auswertung).
 - B6.4 / P7: tägliche Gratis-Auswertung zusätzlich zu den ersten Gratis-Auswertungen.
 - A11: „Neu auswerten“ mit demselben Foto nach geänderten Angaben, ohne neue Gratis-Auswertung zu verbrauchen.

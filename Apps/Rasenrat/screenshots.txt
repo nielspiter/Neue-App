@@ -4,6 +4,7 @@
 1-fragebogen-sorgen -shotStage 0 -shotQuestion 3
 2-rasenplan -shotStage 1
 3-start -shotStage 2 -seedDemo YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-kalender -shotStage 2 -seedDemo YES -startTab calendar
 6-unkraut -shotStage 2 -seedDemo YES -startTab weeds
