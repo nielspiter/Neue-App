@@ -141,9 +141,9 @@
 /* Messlatte Runde 1: Zustimmung, Foto-Prüfung, Vertrauen, Ergänzen, Abo */
 "consent.title" = "Kurz vorab: So wird dein Foto ausgewertet";
 "consent.send.title" = "Dein Foto geht an den KI-Dienst %@";
-"consent.send.detail" = "Nur zur Auswertung, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare und ohne Standort- und Kameradaten. Mitgeschickt werden nur Angaben, die die Auswertung braucht. Wir speichern dein Foto nicht und es wird nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
+"consent.send.detail" = "Nur zur Auswertung, verschlüsselt und ohne Standort- und Kameradaten. Mitgeschickt wird nur, was die Auswertung braucht.";
 "consent.local.title" = "Ergebnisse bleiben auf deinem iPhone";
-"consent.local.detail" = "Ergebnisse und Verlauf liegen nur auf diesem Gerät. Du brauchst kein Konto.";
+"consent.local.detail" = "Verlauf nur auf diesem Gerät, kein Konto nötig.";
 "consent.control.title" = "Du entscheidest";
 "consent.control.detail" = "Du kannst deine Zustimmung jederzeit im Profil zurücknehmen.";
 "consent.privacyOf" = "Datenschutz von %@";
@@ -203,3 +203,5 @@
 "paywall.fine.pack" = "Einmalige Zahlung von %1$@ für %2$d Auswertungen. Kein Abo, kein Ablaufdatum. Das Paket gilt auf diesem iPhone und lässt sich nicht auf ein anderes Gerät übertragen.";
 "settings.paidLeft" = "Gekaufte Auswertungen übrig";
 "settings.passUntil" = "Zugang bis %@. Er endet von selbst.";
+"consent.keep.title" = "Nicht gespeichert, nicht zum Training";
+"consent.keep.detail" = "Wir speichern dein Foto nicht. Der KI-Dienst kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
