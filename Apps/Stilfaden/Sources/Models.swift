@@ -1,0 +1,345 @@
+import Foundation
+import SwiftData
+
+// MARK: - Antwort der KI (Format im Proxy unter recipes/outfit.ts)
+
+struct OutfitAnalysis: Codable, Equatable {
+    var isClothing: Bool
+    var items: [DetectedItem]
+    var detectedOccasion: String
+    var rating: OutfitRating
+    var strengths: [String]
+    var improvements: [Improvement]
+    var pairings: [Pairing]
+    var careTip: String
+    var note: String
+
+    enum CodingKeys: String, CodingKey {
+        case isClothing = "is_clothing", items, detectedOccasion = "detected_occasion", rating, strengths
+        case improvements, pairings, careTip = "care_tip", note
+    }
+
+    var isUsable: Bool { isClothing && !items.isEmpty }
+}
+
+struct DetectedItem: Codable, Equatable, Hashable {
+    var name: String
+    var category: String
+    var colorName: String
+    var colorHex: String
+    var pattern: String
+    var material: String
+    var formality: Int
+    var warmth: String
+    var occasions: [String]
+    /// "sure" / "medium" / "unsure": wie sicher Art und Farbe erkannt sind.
+    var confidence: String
+    /// Name eines eigenen Teils, wenn die KI es wiedererkannt hat, sonst leer.
+    var ownedMatch: String
+
+    enum CodingKeys: String, CodingKey {
+        case name, category, colorName = "color_name", colorHex = "color_hex", pattern, material, formality, warmth, occasions
+        case confidence, ownedMatch = "owned_match"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        category = try c.decode(String.self, forKey: .category)
+        colorName = try c.decode(String.self, forKey: .colorName)
+        colorHex = try c.decode(String.self, forKey: .colorHex)
+        pattern = try c.decodeIfPresent(String.self, forKey: .pattern) ?? "plain"
+        material = try c.decodeIfPresent(String.self, forKey: .material) ?? ""
+        formality = try c.decodeIfPresent(Int.self, forKey: .formality) ?? 3
+        warmth = try c.decodeIfPresent(String.self, forKey: .warmth) ?? "medium"
+        occasions = try c.decodeIfPresent([String].self, forKey: .occasions) ?? []
+        confidence = try c.decodeIfPresent(String.self, forKey: .confidence) ?? "medium"
+        ownedMatch = try c.decodeIfPresent(String.self, forKey: .ownedMatch) ?? ""
+    }
+
+    var garmentCategory: GarmentCategory { GarmentCategory(rawValue: category) ?? .accessory }
+}
+
+/// Stufe je Aspekt, bewusst ohne Zahl (keine Note für ein Foto mit einem Menschen darauf).
+enum Level: String, Codable {
+    case strong, good, improve
+
+    var title: String {
+        switch self {
+        case .strong: return T("level.strong")
+        case .good: return T("level.good")
+        case .improve: return T("level.improve")
+        }
+    }
+
+    /// Position des Knotens auf dem Faden.
+    var position: Double {
+        switch self {
+        case .strong: return 1
+        case .good: return 0.66
+        case .improve: return 0.33
+        }
+    }
+}
+
+struct OutfitRating: Codable, Equatable {
+    var verdict: String
+    var colors: Level
+    var coherence: Level
+    var occasionMatch: Level
+    var colorsWhy: String
+    var coherenceWhy: String
+    var occasionWhy: String
+    var confidence: String
+    var summary: String
+
+    enum CodingKeys: String, CodingKey {
+        case verdict, colors, coherence, occasionMatch = "occasion_match", summary, confidence
+        case colorsWhy = "colors_why", coherenceWhy = "coherence_why", occasionWhy = "occasion_why"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        verdict = try c.decode(String.self, forKey: .verdict)
+        colors = (try? c.decode(Level.self, forKey: .colors)) ?? .good
+        coherence = (try? c.decode(Level.self, forKey: .coherence)) ?? .good
+        occasionMatch = (try? c.decode(Level.self, forKey: .occasionMatch)) ?? .good
+        summary = try c.decode(String.self, forKey: .summary)
+        colorsWhy = try c.decodeIfPresent(String.self, forKey: .colorsWhy) ?? ""
+        coherenceWhy = try c.decodeIfPresent(String.self, forKey: .coherenceWhy) ?? ""
+        occasionWhy = try c.decodeIfPresent(String.self, forKey: .occasionWhy) ?? ""
+        confidence = try c.decodeIfPresent(String.self, forKey: .confidence) ?? "medium"
+    }
+}
+
+struct Improvement: Codable, Equatable, Hashable {
+    var tip: String
+    var swapFrom: String
+    var swapTo: String
+
+    enum CodingKeys: String, CodingKey { case tip, swapFrom = "swap_from", swapTo = "swap_to" }
+}
+
+struct Pairing: Codable, Equatable, Hashable {
+    var ownedPiece: String
+    var idea: String
+
+    enum CodingKeys: String, CodingKey { case ownedPiece = "owned_piece", idea }
+}
+
+// MARK: - Begriffe
+
+enum GarmentCategory: String, Codable, CaseIterable, Identifiable {
+    case top, bottom, dress, outerwear, shoes, bag, accessory
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .top: return T("cat.top")
+        case .bottom: return T("cat.bottom")
+        case .dress: return T("cat.dress")
+        case .outerwear: return T("cat.outerwear")
+        case .shoes: return T("cat.shoes")
+        case .bag: return T("cat.bag")
+        case .accessory: return T("cat.accessory")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .top: return "tshirt.fill"
+        case .bottom: return "square.bottomhalf.filled"
+        case .dress: return "sparkles"
+        case .outerwear: return "cloud.snow.fill"
+        case .shoes: return "shoe.fill"
+        case .bag: return "handbag.fill"
+        case .accessory: return "eyeglasses"
+        }
+    }
+}
+
+enum Occasion: String, Codable, CaseIterable, Identifiable {
+    case casual, work, date, sport, festive, outdoor
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .casual: return T("occ.casual")
+        case .work: return T("occ.work")
+        case .date: return T("occ.date")
+        case .sport: return T("occ.sport")
+        case .festive: return T("occ.festive")
+        case .outdoor: return T("occ.outdoor")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .casual: return "cup.and.saucer.fill"
+        case .work: return "briefcase.fill"
+        case .date: return "heart.fill"
+        case .sport: return "figure.run"
+        case .festive: return "party.popper.fill"
+        case .outdoor: return "mountain.2.fill"
+        }
+    }
+
+    /// Wie schick es sein soll (1 Sport bis 5 Gala).
+    var targetFormality: Double {
+        switch self {
+        case .sport: return 1
+        case .casual, .outdoor: return 2
+        case .date: return 3
+        case .work: return 3.8
+        case .festive: return 4.6
+        }
+    }
+}
+
+enum Warmth: String, Codable, CaseIterable, Identifiable {
+    case light, medium, warm
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .light: return T("warmth.light")
+        case .medium: return T("warmth.medium")
+        case .warm: return T("warmth.warm")
+        }
+    }
+
+    var value: Double {
+        switch self {
+        case .light: return 0
+        case .medium: return 0.5
+        case .warm: return 1
+        }
+    }
+}
+
+enum Weather: String, CaseIterable, Identifiable {
+    case cold, mild, warm
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .cold: return T("weather.cold")
+        case .mild: return T("weather.mild")
+        case .warm: return T("weather.warm")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .cold: return "snowflake"
+        case .mild: return "cloud.sun.fill"
+        case .warm: return "sun.max.fill"
+        }
+    }
+}
+
+// MARK: - Gespeichert, nur auf dem iPhone
+
+/// Ein Teil im digitalen Kleiderschrank.
+@Model
+final class Garment {
+    var uid: UUID = UUID()
+    var name: String = ""
+    var categoryRaw: String = "top"
+    var colorName: String = ""
+    var colorHex: String = "#808080"
+    var pattern: String = "plain"
+    var material: String = ""
+    var formality: Int = 3
+    var warmthRaw: String = "medium"
+    var occasionsRaw: String = ""
+    /// Kaufpreis, wenn der Nutzer ihn eingetragen hat.
+    var price: Double?
+    var wearCount: Int = 0
+    var lastWorn: Date?
+    var addedAt: Date = Date()
+    @Attribute(.externalStorage) var photo: Data?
+
+    init(name: String, category: GarmentCategory, colorName: String, colorHex: String, formality: Int = 3,
+         warmth: Warmth = .medium, occasions: [Occasion] = [], price: Double? = nil, photo: Data? = nil) {
+        self.name = name
+        self.categoryRaw = category.rawValue
+        self.colorName = colorName
+        self.colorHex = colorHex
+        self.formality = min(max(formality, 1), 5)
+        self.warmthRaw = warmth.rawValue
+        self.occasionsRaw = occasions.map(\.rawValue).joined(separator: ",")
+        self.price = price
+        self.photo = photo
+    }
+
+    convenience init(item: DetectedItem, photo: Data?) {
+        self.init(
+            name: item.name, category: item.garmentCategory, colorName: item.colorName, colorHex: item.colorHex,
+            formality: item.formality, warmth: Warmth(rawValue: item.warmth) ?? .medium,
+            occasions: item.occasions.compactMap(Occasion.init(rawValue:)), photo: photo
+        )
+        self.pattern = item.pattern
+        self.material = item.material
+    }
+
+    var category: GarmentCategory {
+        get { GarmentCategory(rawValue: categoryRaw) ?? .accessory }
+        set { categoryRaw = newValue.rawValue }
+    }
+
+    var warmth: Warmth {
+        get { Warmth(rawValue: warmthRaw) ?? .medium }
+        set { warmthRaw = newValue.rawValue }
+    }
+
+    var occasions: Set<Occasion> {
+        get { Set(occasionsRaw.split(separator: ",").compactMap { Occasion(rawValue: String($0)) }) }
+        set { occasionsRaw = Occasion.allCases.filter(newValue.contains).map(\.rawValue).joined(separator: ",") }
+    }
+
+    var costPerWear: Double? { WearMath.costPerWear(price: price, wears: wearCount) }
+
+    var piece: PlannerPiece {
+        PlannerPiece(id: uid, category: category, hex: colorHex, formality: formality, warmth: warmth,
+                     occasions: occasions, wearCount: wearCount, lastWorn: lastWorn, addedAt: addedAt)
+    }
+}
+
+/// Ein bewertetes Outfit (oder ein fotografiertes Einzelteil).
+@Model
+final class Look {
+    var date: Date = Date()
+    var verdict: String = ""
+    var occasionRaw: String = "casual"
+    var isPiece: Bool = false
+    var analysisData: Data?
+    @Attribute(.externalStorage) var photo: Data?
+
+    init(analysis: OutfitAnalysis, occasion: Occasion, isPiece: Bool, photo: Data?) {
+        self.verdict = analysis.rating.verdict
+        self.occasionRaw = occasion.rawValue
+        self.isPiece = isPiece
+        self.analysisData = try? JSONEncoder().encode(analysis)
+        self.photo = photo
+    }
+
+    var occasion: Occasion { Occasion(rawValue: occasionRaw) ?? .casual }
+    var analysis: OutfitAnalysis? { analysisData.flatMap { try? JSONDecoder().decode(OutfitAnalysis.self, from: $0) } }
+}
+
+/// "Heute getragen": welche Teile zu welchem Anlass.
+@Model
+final class WearEvent {
+    var date: Date = Date()
+    var occasionRaw: String = "casual"
+    var garmentIDsRaw: String = ""
+
+    init(date: Date = .now, occasion: Occasion, garmentIDs: [UUID]) {
+        self.date = date
+        self.occasionRaw = occasion.rawValue
+        self.garmentIDsRaw = garmentIDs.map(\.uuidString).joined(separator: ",")
+    }
+
+    var garmentIDs: [UUID] { garmentIDsRaw.split(separator: ",").compactMap { UUID(uuidString: String($0)) } }
+}
