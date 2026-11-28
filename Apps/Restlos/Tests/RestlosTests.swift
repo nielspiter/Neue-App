@@ -68,4 +68,22 @@ final class RestlosTests: XCTestCase {
         XCTAssertNil(Pantry.timerMinutes(in: "Zucchini würfeln."))
         XCTAssertNil(Pantry.timerMinutes(in: "Ofen auf 200 Grad vorheizen."))
     }
+
+    func testAllergyCheck() {
+        let idea = RecipeIdea(title: "Omelett", minutes: 10, difficulty: "easy", servings: 1, uses: ["Eier", "Feta"],
+                              missing: [], steps: ["Eier verquirlen."], kcalPerServing: 300)
+        XCTAssertEqual(Set(AllergyCheck.hits(in: idea, allergies: ["eggs", "lactose", "nuts"])), ["eggs", "lactose"])
+        let soup = RecipeIdea(title: "Bohnen-Eintopf", minutes: 20, difficulty: "easy", servings: 2, uses: ["Bohnen"],
+                              missing: [], steps: ["Kurz einweichen."], kcalPerServing: 300)
+        XCTAssertTrue(AllergyCheck.hits(in: soup, allergies: ["eggs"]).isEmpty, "'einweichen' ist kein Ei")
+    }
+
+    func testGrouping() {
+        let a = RecipeIdea(title: "A", minutes: 1, difficulty: "easy", servings: 1, uses: [], missing: ["x", "y"], steps: [], kcalPerServing: 0)
+        let b = RecipeIdea(title: "B", minutes: 1, difficulty: "easy", servings: 1, uses: [], missing: [], steps: [], kcalPerServing: 0)
+        let c = RecipeIdea(title: "C", minutes: 1, difficulty: "easy", servings: 1, uses: [], missing: ["x"], steps: [], kcalPerServing: 0)
+        let g = [a, b, c].groupedByMissing()
+        XCTAssertEqual(g.complete.map(\.title), ["B"])
+        XCTAssertEqual(g.needsShopping.map(\.title), ["C", "A"])
+    }
 }
