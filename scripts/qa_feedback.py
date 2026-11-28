@@ -21,10 +21,32 @@ import jwt  # PyJWT
 API = "https://api.appstoreconnect.apple.com"
 
 
+def private_key():
+    """Schlüssel robust einlesen: mit oder ohne Kopfzeilen, mit echten oder als \\n geschriebenen Zeilenumbrüchen."""
+    import base64
+    raw = os.environ["ASC_KEY_P8"].strip().replace("\\n", "\n")
+    body = re.sub(r"-----(BEGIN|END)[A-Z ]*-----", "", raw)
+    body = re.sub(r"\s+", "", body)
+    try:
+        decoded = base64.b64decode(body + "=" * (-len(body) % 4)).decode()
+        if "BEGIN" in decoded:  # ganze Datei war zusätzlich base64-verpackt
+            return private_key_from(decoded)
+    except Exception:
+        pass
+    lines = [body[i:i + 64] for i in range(0, len(body), 64)]
+    return "-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----\n"
+
+
+def private_key_from(text):
+    body = re.sub(r"\s+", "", re.sub(r"-----(BEGIN|END)[A-Z ]*-----", "", text))
+    lines = [body[i:i + 64] for i in range(0, len(body), 64)]
+    return "-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----\n"
+
+
 def token():
     now = int(time.time())
     return jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": now + 1100, "aud": "appstoreconnect-v1"},
-                      os.environ["ASC_KEY_P8"], algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
+                      private_key(), algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
 
 
 TOKEN = None
@@ -50,7 +72,11 @@ def main():
     global TOKEN
     repo, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    TOKEN = token()
+    try:
+        TOKEN = token()
+    except Exception as e:  # Schlüssel unlesbar: melden statt abbrechen
+        print(f"::warning::App-Store-Connect-Schlüssel (ASC_KEY_P8) nicht lesbar: {type(e).__name__}")
+        return
     for spec in sorted(repo.glob("Apps/*/project.yml")):
         app = spec.parent.name
         m = re.search(r"PRODUCT_BUNDLE_IDENTIFIER:\s*(\S+)", spec.read_text())
