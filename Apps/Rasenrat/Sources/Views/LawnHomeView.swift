@@ -12,6 +12,7 @@ struct LawnHomeView: View {
     let onShowCalendar: () -> Void
 
     @State private var appeared = false
+    @State private var path = NavigationPath()
 
     private var lawnChecks: [LawnCheck] { checks.filter(\.countsForTraits) }
     private var latest: LawnCheck? { lawnChecks.first }
@@ -26,7 +27,7 @@ struct LawnHomeView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     stateCard.rise(appeared)
@@ -55,7 +56,13 @@ struct LawnHomeView: View {
             .navigationDestination(for: String.self) { spot in
                 SpotDetailView(spot: spot, onScan: { onScan(.lawn, spot) })
             }
-            .onAppear { appeared = true }
+            .onAppear {
+                appeared = true
+                // Nur für Bildschirmfotos in der CI (`-shotSpot YES`).
+                if UserDefaults.standard.bool(forKey: "shotSpot"), path.isEmpty, let spot = Spots.names(checks).first {
+                    path.append(spot)
+                }
+            }
         }
     }
 

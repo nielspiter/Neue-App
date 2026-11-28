@@ -59,7 +59,7 @@
 "plan.cta" = "Los geht's";
 "mode.title" = "Was möchtest du prüfen?";
 "mode.lawn" = "Ganzen Rasen prüfen";
-"mode.lawn.d" = "Rasen-Note, Probleme und was jetzt zu tun ist";
+"mode.lawn.d" = "Dichte, Farbe, Moos und Unkraut, mögliche Ursachen und dein nächster Schritt";
 "mode.lawn.short" = "Rasen prüfen";
 "mode.weed" = "Unkraut bestimmen";
 "mode.weed.d" = "Name, was es über den Boden sagt und wie du es ohne Gift loswirst";
@@ -99,7 +99,7 @@
 "severity.low" = "leicht";
 "severity.medium" = "mittel";
 "severity.high" = "stark";
-"confidence.sure" = "Sicher erkannt";
+"confidence.sure" = "Gut erkennbar";
 "confidence.likely" = "Wahrscheinlich";
 "confidence.unsure" = "Unsicher";
 "spread.single" = "Einzeln";
@@ -186,7 +186,7 @@
 "paywall.b.weeds" = "Lösungswege ohne Gift";
 "paywall.b.calendar" = "Kalender, Rechner und Plan zum Teilen";
 "paywall.b.history" = "Verlauf je Stelle";
-"badge.first_check" = "Erste Rasen-Note";
+"badge.first_check" = "Erster Befund";
 "badge.first_check.d" = "Den Rasen zum ersten Mal geprüft";
 "badge.first_weed" = "Unkraut-Detektiv";
 "badge.first_weed.d" = "Das erste Unkraut bestimmt";
@@ -245,7 +245,7 @@
 "amount.grams" = "%1$d g je m² · %2$@ für %3$d m²";
 "amount.water" = "%1$d l je m² pro Woche · %2$@ für %3$d m²";
 "calendar.limeAfterTest" = "Kalk nur, wenn der Test es sagt: zum Rechner";
-"calendar.source" = "Richtwerte für Mitteleuropa, Stand %@. Die Angabe auf der Packung geht vor. Bitte selbst prüfen.";
+"calendar.source" = "Allgemeine Richtwerte für Mitteleuropa, Stand %@, ohne geprüfte Quelle. Packungsangaben gehen vor. Bitte selbst prüfen.";
 "calendar.share" = "Plan teilen";
 "share.title" = "Mein Rasenplan %d";
 "share.sub" = "%1$d m² · %2$@";
@@ -253,7 +253,7 @@
 "calc.sub" = "Gratis und ohne Foto. Gerechnet auf deinem iPhone.";
 "calc.area" = "Fläche";
 "calc.per" = "Menge je m²";
-"calc.per.footer" = "Richtwert %1$d %2$@. Steht auf deiner Packung etwas anderes, stell den Wert hier ein.";
+"calc.per.footer" = "Voreingestellt ist ein üblicher Richtwert (%1$d %2$@), keine geprüfte Quelle. Die Angabe auf deiner Packung geht vor: stell sie hier ein.";
 "calc.total" = "Du brauchst";
 "calc.unit.grams" = "g/m²";
 "calc.unit.water" = "l/m² pro Woche";

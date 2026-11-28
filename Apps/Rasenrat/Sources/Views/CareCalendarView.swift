@@ -58,6 +58,10 @@ struct CareCalendarView: View {
                 CalculatorView(material: material)
                     .presentationDetents([.medium, .large])
             }
+            .onAppear {
+                // Nur für Bildschirmfotos in der CI (`-shotCalc YES`).
+                if UserDefaults.standard.bool(forKey: "shotCalc"), calculatorMaterial == nil { calculatorMaterial = .fertilizer }
+            }
         }
     }
 

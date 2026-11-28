@@ -59,7 +59,7 @@
 "plan.cta" = "Let's go";
 "mode.title" = "What do you want to check?";
 "mode.lawn" = "Check the whole lawn";
-"mode.lawn.d" = "Lawn score, problems and what to do now";
+"mode.lawn.d" = "Density, colour, moss and weeds, possible causes and your next step";
 "mode.lawn.short" = "Check lawn";
 "mode.weed" = "Identify a weed";
 "mode.weed.d" = "Name, what it says about your soil and how to remove it without chemicals";
@@ -99,7 +99,7 @@
 "severity.low" = "mild";
 "severity.medium" = "medium";
 "severity.high" = "severe";
-"confidence.sure" = "Clearly identified";
+"confidence.sure" = "Clearly visible";
 "confidence.likely" = "Likely";
 "confidence.unsure" = "Not sure";
 "spread.single" = "Single plants";
@@ -186,7 +186,7 @@
 "paywall.b.weeds" = "Chemical-free solutions";
 "paywall.b.calendar" = "Calendar, calculator and shareable plan";
 "paywall.b.history" = "History per spot";
-"badge.first_check" = "First lawn score";
+"badge.first_check" = "First check";
 "badge.first_check.d" = "Checked the lawn for the first time";
 "badge.first_weed" = "Weed detective";
 "badge.first_weed.d" = "Identified the first weed";
@@ -245,7 +245,7 @@
 "amount.grams" = "%1$d g per m² · %2$@ for %3$d m²";
 "amount.water" = "%1$d l per m² a week · %2$@ for %3$d m²";
 "calendar.limeAfterTest" = "Lime only if the test says so: open calculator";
-"calendar.source" = "Guide values for central Europe, as of %@. The pack instructions come first. Please check yourself.";
+"calendar.source" = "General guide values for central Europe, as of %@, not from a verified source. Pack instructions come first. Please check yourself.";
 "calendar.share" = "Share plan";
 "share.title" = "My lawn plan %d";
 "share.sub" = "%1$d m² · %2$@";
@@ -253,7 +253,7 @@
 "calc.sub" = "Free and without a photo. Calculated on your iPhone.";
 "calc.area" = "Area";
 "calc.per" = "Amount per m²";
-"calc.per.footer" = "Guide value %1$d %2$@. If your pack says something else, set the value here.";
+"calc.per.footer" = "Preset is a typical guide value (%1$d %2$@), not a verified source. Your pack instructions come first: set them here.";
 "calc.total" = "You need";
 "calc.unit.grams" = "g/m²";
 "calc.unit.water" = "l/m² a week";
