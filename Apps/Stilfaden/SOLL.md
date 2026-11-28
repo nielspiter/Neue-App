@@ -10,7 +10,7 @@ Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3
 Zweite Prüfung. Die erste (Fassung 2.0, Stand `319e6f0`) ergab 60,9; die Zahlen sind wegen der neuen Fassung nicht direkt vergleichbar.
 „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
 
-**Geprüfte Punktzahl (F3.0): 67,4 von 100** (Kopfzeile oben nennt noch 81 nach Fassung 1.2, bitte ersetzen) · Teil A 26,7 (28 von 42) · Teil B 10,0 (nur ein passender Punkt, darum höchstens 10) · Eigenes Soll 30,7 (23 von 30)
+**Geprüfte Punktzahl (F3.0): 67,3 von 100** (Kopfzeile oben nennt noch 81 nach Fassung 1.2, bitte ersetzen) · Teil A 26,7 (28 von 42) · Teil B 10,0 (nur ein passender Punkt, darum höchstens 10) · Eigenes Soll 30,7 (23 von 30)
 
 | Freigabe nach 3.0 | Stand |
 | --- | --- |
