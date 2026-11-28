@@ -44,7 +44,7 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 MenuResultView(
-                    image: scan.image, analysis: scan.output.cleaned.respecting(DinerProfile(answers: OnboardingStore.load())), isDemo: scan.isDemo,
+                    image: ScreenshotSupport.sampleMenu ?? scan.image, analysis: scan.output.cleaned.respecting(DinerProfile(answers: OnboardingStore.load())), isDemo: scan.isDemo,
                     onRetake: scan.retake,
                     onDone: { picked in
                         if picked { tab = "places" }
@@ -67,6 +67,19 @@ struct RootView: View {
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
+    /// Selbst erzeugtes Beispielfoto der Karte „Trattoria da Lucia“ (Resources/Samples/LIZENZEN.md),
+    /// nur bei automatischen Bildschirmfotos statt des einfarbigen Platzhalters.
+    static var sampleMenu: UIImage? {
+        guard UserDefaults.standard.bool(forKey: "shotScan") else { return nil }
+        return Bundle.main.url(forResource: "menu-1", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
+    }
+
+    private static var sampleThumbnail: Data? {
+        Bundle.main.url(forResource: "menu-1", withExtension: "jpg")
+            .flatMap { UIImage(contentsOfFile: $0.path) }
+            .flatMap { ImagePrep.thumbnailJPEG($0) }
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo"),
@@ -87,7 +100,8 @@ enum ScreenshotSupport {
         for sample in samples {
             var analysis = demo
             analysis.restaurant = RestaurantInfo(name: sample.0, cuisine: sample.1, menuLanguage: sample.2)
-            let visit = Visit(analysis: analysis, goal: goal, photo: nil)
+            // Nur die Besuche der Trattoria passen zum Beispielfoto der Karte.
+            let visit = Visit(analysis: analysis, goal: goal, photo: sample.0 == demo.restaurant.name ? sampleThumbnail : nil)
             visit.date = Calendar.current.date(byAdding: .day, value: -sample.3, to: .now) ?? .now
             if let rank = sample.4, let dish = analysis.top.first(where: { $0.rank == rank }) {
                 visit.choose(dish)
