@@ -150,6 +150,56 @@ Erfüllt 2, teilweise 1, offen 0.
 3. Gewässer beim Eintrag aus der eigenen Liste wählen (P6), Fangliste als Tabelle (V4).
 4. Kern-Wünsche: Zustimmung vor dem ersten Foto (A21), tägliche Gratis-Auswertung (B6.4, P7), Ortsangaben entfernen (V2), Preis früh (A2).
 
+
+## Fassung 3.0: Freigabetest, Anspruch, Bedarf
+
+Die Punktzahl oben ist **nicht nach Fassung 3.0 bewertet** und gibt nichts frei (Code-Stand 6917907, Fassung 1.2).
+
+### Freigabetest
+
+- **Erkennbar:** Art bei ganzem, seitlich liegendem Fisch mit sichtbaren Flossen und Maul; Länge nur mit lesbarem
+  Bezugsgegenstand (Maßband, Messbrett, Hand). Nicht erkennbar: Länge ohne Bezug, Art bei halb verdecktem oder unscharfem
+  Fisch, Jungfische ähnlicher Arten, Herkunftsgewässer, Bundesland.
+- **Schluss:** Die App darf sagen „laut Tabelle maßig und keine Schonzeit“, „laut Tabelle untermaßig / Schonzeit /
+  geschont“, „knapp, bitte nachmessen“, „Art bestätigen“, „Gewässer prüfen“ oder „nicht geprüft“. Nie: „du darfst ihn
+  mitnehmen“, eine Regelzahl aus der KI, eine Länge ohne Bezug.
+- **Sperrfehler:** (1) Grün bei einem geschonten oder untermaßigen Fisch; (2) Grün bei geschätzter Länge, deren Bereich das
+  Schonmaß überschneidet; (3) Grün bei unsicherer Art, wenn eine Verwechslungsart eine strengere Regel hat; (4) eine
+  Regelzahl ohne Quelle oder aus abgelaufener Tabelle. Ein Sperrfehler im Freigabetest sperrt die Einreichung.
+- **Zielwert:** Art richtig oder „Art bestätigen“ in mindestens 90 % der 20 verdeckten Freigabe-Fotos; Länge mit Bezug
+  innerhalb des angegebenen Bereichs in mindestens 80 %; „nicht beurteilbar“ (kein Bezug, unscharf, kein Fisch) zählt
+  als richtig, wenn das Foto es nicht hergibt. Die Ampel-Logik selbst ist auf dem Gerät getestet (Unit-Tests), nicht an Fotos.
+
+### Anspruch
+
+„Anglerinnen und Angler in Bayern und Nordrhein-Westfalen wissen am Wasser schneller und mit weniger Fehlern als mit
+der kostenlosen Behörden-Broschüre oder der Angel App, ob der gefangene Fisch laut Landesverordnung maßig ist und
+keine Schonzeit hat, und haben den Fang danach im Fangbuch.“
+Stärkste Alternative: Schonzeiten-Tabelle des Landesfischereiverbands (kostenlos, PDF oder Fischereischein-Heft) plus
+Maßband; daneben die Angel App (Schonzeiten aller Länder, ohne Foto und ohne Fangbuch). Vorsprung ungeprüft.
+
+### Bedarfsblatt
+
+- **Wer zahlt wofür:** Angler mit Fischereischein (in Deutschland rund 1,5 Mio. organisiert, Annahme aus Verbandsangaben,
+  nicht belegt) für schnelle Art- und Regelauskunft am Wasser und ein privates Fangbuch.
+- **Wie oft:** an Angeltagen, typisch 20 bis 60 im Jahr (Annahme), je Tag 0 bis 10 Fänge.
+- **Heutige Alternative und Kosten:** Broschüre und Maßband (kostenlos), Angel App (29,99 € einmalig oder 9,99 € im Jahr),
+  HookBook (3,99 € einmalig), Fishbuddy (Abo).
+- **Bezahlform:** Fangbuch, Ampel von Hand und Export frei; bezahlt werden Foto-Erkennung und Komfort. Monats- und
+  Jahresabo ohne Wochenabo; ein Einmalkauf wäre für diese Zielgruppe naheliegend (Konkurrenz einmalig 3,99 bis 29,99 €)
+  und ist eine Geldfrage für den Inhaber.
+- **Zurückstellen, wenn:** der Freigabetest einen Sperrfehler zeigt, oder weniger als 4 Bundesländer innerhalb der
+  nächsten Runden belegbar sind (dann nur als regionales Fangbuch weiterführen).
+
+### Tabellen
+
+| Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablaufdatum |
+| --- | --- | --- | --- | --- | --- |
+| Bayern | AVBayFiG, Anlage (gesetze-bayern.de) | amtliches Werk, frei (§ 5 UrhG) | Bayern; Gebietsregeln Donau / Elbe-Rhein-Weser als „Gewässer prüfen“ | gültig ab 01.06.2025, geprüft 28.11.2026 | 31.12.2027 |
+| Nordrhein-Westfalen | LFischVO §§ 1–3 (recht.nrw.de) | amtliches Werk, frei (§ 5 UrhG) | NRW; Rheinhauptstrom und Äschenstrecken als „Gewässer prüfen“ | gültig ab 03.07.2026, geprüft 28.11.2026 | 31.12.2027 |
+
+Nach dem Ablaufdatum gibt die App für diese Region „nicht geprüft“ aus (Code und Test `testExpiredTableGivesNoAnswer`).
+
 ## 11. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |

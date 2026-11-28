@@ -117,6 +117,13 @@ final class FangbuchTests: XCTestCase {
         XCTAssertNotNil(RulesTables.table(for: .nw))
     }
 
+    func testExpiredTableGivesNoAnswer() throws {
+        let table = try XCTUnwrap(RulesTables.table(for: .by, now: day(1, 6, 2027)))
+        XCTAssertEqual(table.reviewBy, "31.12.2027")
+        XCTAssertNil(RulesTables.table(for: .by, now: day(1, 1, 2028)))
+        XCTAssertNil(RulesTables.table(for: .nw, now: day(1, 1, 2028)))
+    }
+
     func testNorthRhineWestphalia() {
         XCTAssertEqual(verdict(.zander, .nw, day(15, 4), .measured(60)), .closedSeason)
         XCTAssertEqual(verdict(.zander, .nw, day(15, 6), .measured(41)), .legal)

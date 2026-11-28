@@ -65,7 +65,7 @@ struct SeasonPlanView: View {
                     .font(theme.font(.headline, weight: .semibold))
                     .foregroundStyle(profile.region.isVerified ? theme.accent : .orange)
                 if let table = RulesTables.table(for: profile.region) {
-                    Text(T("rules.source", table.source, table.version, table.checked))
+                    Text(T("rules.source", table.source, table.version, table.checked, table.reviewBy))
                         .font(theme.font(.caption)).foregroundStyle(.secondary)
                 } else {
                     Text(T("rules.notVerified", profile.region.title)).font(theme.font(.subheadline)).foregroundStyle(.secondary)

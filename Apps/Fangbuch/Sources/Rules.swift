@@ -49,9 +49,25 @@ struct RegionTable {
     let version: String
     /// Wann wir die Tabelle mit der Quelle verglichen haben.
     let checked: String
+    /// Ablaufdatum: bis dahin muss die Tabelle erneut mit der Quelle verglichen werden. Danach gilt sie als nicht geprüft.
+    let reviewBy: String
     let rules: [FishSpecies: FishRule]
     /// Arten, die nicht in der Verordnung stehen, haben dort keine Schonbestimmung.
     let unlistedIsFree: Bool
+
+    /// Ende des Ablauftags (deutsche Zeit).
+    var reviewDeadline: Date? {
+        let parts = reviewBy.split(separator: ".").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        return calendar.date(from: DateComponents(year: parts[2], month: parts[1], day: parts[0], hour: 23, minute: 59))
+    }
+
+    func isCurrent(at now: Date) -> Bool {
+        guard let reviewDeadline else { return false }
+        return now <= reviewDeadline
+    }
 
     func rule(for species: FishSpecies) -> FishRule? {
         guard species != .other else { return nil }
@@ -61,12 +77,16 @@ struct RegionTable {
 }
 
 enum RulesTables {
-    static func table(for region: FishingRegion) -> RegionTable? {
+    /// Geprüfte Tabelle der Region; eine abgelaufene Tabelle gibt keine Auskunft mehr.
+    static func table(for region: FishingRegion, now: Date = .now) -> RegionTable? {
+        let table: RegionTable?
         switch region {
-        case .by: return bavaria
-        case .nw: return northRhineWestphalia
-        default: return nil
+        case .by: table = bavaria
+        case .nw: table = northRhineWestphalia
+        default: table = nil
         }
+        guard let table, table.isCurrent(at: now) else { return nil }
+        return table
     }
 
     /// Bayern: AVBayFiG, Anlage (zu §§ 11, 14, 22, 27, 32), Text gilt ab 01.06.2025, verglichen am 28.11.2026.
@@ -77,6 +97,7 @@ enum RulesTables {
         sourceURL: URL(string: "https://www.gesetze-bayern.de/Content/Document/BayAVFiG-ANL_1")!,
         version: "gültig ab 01.06.2025",
         checked: "28.11.2026",
+        reviewBy: "31.12.2027",
         rules: [
             .eel: FishRule(minSizeCm: 50, minSizeArea: "area.by.erw", seasons: [.range(MonthDay(1, 10), MonthDay(31, 12), area: "area.by.erw")]),
             .grayling: FishRule(minSizeCm: 35, seasons: [.range(MonthDay(1, 1), MonthDay(30, 4))]),
@@ -119,6 +140,7 @@ enum RulesTables {
         sourceURL: URL(string: "https://recht.nrw.de/lrgv/rechtsverordnung/03072026-landesfischereiverordnung-lfischvo/")!,
         version: "gültig ab 03.07.2026",
         checked: "28.11.2026",
+        reviewBy: "31.12.2027",
         rules: [
             .sturgeon: FishRule(minSizeCm: nil, seasons: [.allYear()]),
             .bullhead: FishRule(minSizeCm: nil, seasons: [.allYear()]),

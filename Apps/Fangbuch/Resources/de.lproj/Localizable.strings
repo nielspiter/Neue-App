@@ -241,7 +241,7 @@
 "result.species.edit" = "Andere Art wählen";
 "rules.allYear" = "ganzjährig geschont";
 "rules.range" = "%@ bis %@";
-"rules.source" = "Quelle: %@, %@. Geprüft am %@.";
+"rules.source" = "Quelle: %@, %@. Geprüft am %@, gilt bis zur nächsten Prüfung am %@.";
 "rules.notVerified" = "Für %@ haben wir die Regeln noch nicht geprüft. Bitte bei der Fischereibehörde oder im Erlaubnisschein nachsehen.";
 "rules.speciesNotListed" = "Diese Art steht nicht in unserer geprüften Tabelle. Bitte selbst nachsehen.";
 "rules.stricter" = "Vereins- und Gewässerregeln können strenger sein. Bitte selbst prüfen.";

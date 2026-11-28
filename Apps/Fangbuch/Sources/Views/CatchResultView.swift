@@ -397,7 +397,7 @@ struct RulesSummary: View {
                     Text(T("rules.speciesNotListed")).font(theme.font(.subheadline))
                 }
                 Link(destination: table.sourceURL) {
-                    Label(T("rules.source", table.source, table.version, table.checked), systemImage: "doc.text")
+                    Label(T("rules.source", table.source, table.version, table.checked, table.reviewBy), systemImage: "doc.text")
                         .font(theme.font(.caption))
                 }
             } else {
