@@ -9,17 +9,17 @@
 "scan.button" = "Correct work";
 
 /* Fragebogen */
-"q.welcome.title" = "Corrected in a minute";
-"q.welcome.sub" = "Take a photo of homework, a quiz or a class test. Rotstift checks it task by task.";
-"q.welcome.b1" = "Right or wrong, with points and a suggested grade";
+"q.welcome.title" = "A second pair of eyes";
+"q.welcome.sub" = "Take a photo of homework, a quiz or a test. Rotstift checks it task by task with you, you decide.";
+"q.welcome.b1" = "Right or wrong, with points you can change";
 "q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
-"q.welcome.b3" = "No names needed. Everything stays on your iPhone.";
+"q.welcome.b3" = "No names needed. The photo is only sent for the analysis; your work stays on your iPhone.";
 "q.role.title" = "Who is correcting?";
 "q.role.sub" = "This sets the tone and the explanations.";
 "q.role.parent" = "I'm a parent";
 "q.role.parent.sub" = "Check homework and practise together";
 "q.role.teacher" = "I'm a teacher";
-"q.role.teacher.sub" = "Correct quickly, suggest points and a grade";
+"q.role.teacher.sub" = "Check and adjust suggested points, share a marking sheet";
 "q.role.tutor" = "I'm a tutor";
 "q.role.tutor.sub" = "Find gaps and practise them";
 "q.level.title" = "Which school level?";
@@ -260,3 +260,30 @@
 "badge.improved.d" = "Improved by 10 points in a subject.";
 "badge.perfect" = "All correct";
 "badge.perfect.d" = "A work without mistakes.";
+
+/* Runde 1 Schleife */
+"task.check.badge" = "Please check yourself";
+"task.reading" = "Hard to read. Read as: “%@”";
+"task.edit.points" = "Points: %@";
+"task.edit.max" = "Maximum: %@";
+"task.check.ok" = "Looks right";
+"task.check.done" = "Checked by you";
+"hold.open.title" = "Feedback instead of a grade";
+"hold.open.body" = "For essays and free writing, Rotstift gives feedback but no grade. A person is best placed to grade such texts.";
+"hold.check.title" = "Check %d tasks first";
+"hold.check.body" = "The handwriting was hard to read here, or the marking is a judgement call. Tap the highlighted tasks, check the points and confirm. Then you get a suggested grade.";
+"hold.points.title" = "Points are estimated";
+"hold.points.body" = "No points were printed on the sheet. Check the points for each task, then Rotstift calculates a suggested grade.";
+"hold.points.confirm" = "Points are right";
+"result.points.caption" = "POINTS";
+"result.tasks.edit" = "Tap a task to change its points. The grade updates right away.";
+"result.teacher.hint" = "For school use: your school and state decide whether you may use AI tools for marking. Ask if unsure. Don't photograph names.";
+"reminder.repeat.title" = "Time to review";
+"reminder.repeat.body" = "A week has passed: solve the exercises on “%@” again without hints.";
+"sheet.share" = "Marking sheet";
+"sheet.title" = "Marking sheet";
+"sheet.filename" = "Marking sheet %@";
+"sheet.answer" = "Answer: %@";
+"sheet.correct" = "Correct: %@";
+"sheet.grade" = "Suggested grade %@ (%@)";
+"sheet.footer" = "Made with Rotstift. No names, created on the iPhone.";

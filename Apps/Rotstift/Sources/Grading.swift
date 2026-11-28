@@ -103,6 +103,22 @@ enum FollowUp {
         Calendar.current.date(byAdding: .day, value: repeatAfterDays, to: correction.createdAt) ?? correction.createdAt
     }
 
+    /// Lokale Erinnerung zum Wiederholen nach einer Woche (nur auf dem iPhone, kein Server).
+    @MainActor
+    static func scheduleRepeatReminder(for correction: Correction) {
+        let id = "rotstift.repeat.\(correction.id.uuidString)"
+        let topic = correction.topic.isEmpty ? correction.subject.title : correction.topic
+        Task {
+            guard await Reminders.requestPermission() else { return }
+            await Reminders.scheduleOnce(id: id, afterDays: repeatAfterDays, hour: 17,
+                                         title: T("reminder.repeat.title"), body: T("reminder.repeat.body", topic))
+        }
+    }
+
+    static func cancelRepeatReminder(for correction: Correction) {
+        Reminders.cancel(["rotstift.repeat.\(correction.id.uuidString)"])
+    }
+
     static func isDone(_ step: FollowUpStep, _ c: Correction) -> Bool {
         switch step {
         case .discuss: return c.discussedAt != nil

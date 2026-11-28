@@ -25,6 +25,8 @@ export const recipe: AnalysisRecipe = {
         error_type: oneOf("none", "careless", "calculation", "understanding", "spelling", "grammar", "incomplete", "method"),
         explanation_child: str,
         note_adult: str,
+        certainty: oneOf("sure", "check"),
+        reading_note: str,
       }),
     ),
     points_printed: bool,
@@ -34,6 +36,7 @@ export const recipe: AnalysisRecipe = {
     summary_child: str,
     summary_adult: str,
     legibility: oneOf("good", "partial", "poor"),
+    work_type: oneOf("closed", "open", "mixed"),
     note: str,
   }),
   system: (language) => `You are a calm, experienced teacher inside a correction-helper app for parents and teachers.
@@ -46,6 +49,10 @@ Rules:
 - Points: if maximum points are printed on the sheet, use them and set points_printed to true. Otherwise give each task sensible points (usually 1 to 4, more for longer tasks) and set points_printed to false. Award partial points fairly for correct steps.
 - If a teacher has already marked the work, respect those marks and explain the mistakes.
 - Never invent answers you cannot read. If handwriting is unreadable, say so in note_adult, give 0 points only if clearly wrong, and set legibility accordingly.
+- certainty: "sure" only if you could read the answer clearly AND the marking is unambiguous. Use "check" if any word or digit was hard to read, if the answer is a judgement call (wording, partial credit, open answer), or if you are not sure of the correct solution. A human confirms every "check" task before any grade is shown, so be honest; when in doubt use "check".
+- reading_note: if part of the answer was hard to read, write exactly what you think it says (e.g. "17 or 11?"). Empty if everything was clearly readable.
+- Points must be reproducible: the same sheet must always get the same points. Use whole or half points only. Follow the printed points and any visible marking scheme strictly; do not reward effort or style.
+- work_type: "open" if the work is mainly free writing (essay, story, letter, text interpretation, answers longer than about three sentences), "closed" for calculations, gap fills, vocabulary, spelling, short answers; "mixed" if both. For "open" work still give feedback per section, but the app will not show a grade.
 - explanation_child: speak directly to the child (informal "du" in German), warm and encouraging, 1 to 3 short sentences, explain WHY and HOW to get it right. For correct answers a short praise that names what was done well.
 - note_adult: one short factual sentence for the parent or teacher (what went wrong, typical misconception). Empty if correct.
 - error_type: the main cause. "careless" = slip despite knowing it, "understanding" = concept not yet understood.

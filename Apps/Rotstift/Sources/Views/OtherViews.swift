@@ -71,12 +71,12 @@ struct CorrectionRow: View {
     var showLearner = false
 
     var body: some View {
-        let grade = GradingScale.current.grade(percent: correction.percent, passMark: GradingScale.currentPassMark)
         HStack(spacing: 12) {
             SheetThumb(data: correction.photo, subject: correction.subject, width: 38)
             VStack(alignment: .leading, spacing: 3) {
                 Text(correction.topic.isEmpty ? correction.subject.title : correction.topic)
-                    .font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                    .font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     if showLearner {
                         Image(systemName: correction.learner.symbol).foregroundStyle(theme.accentSecondary)
@@ -93,7 +93,12 @@ struct CorrectionRow: View {
                 .foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
-            GradeBadge(grade: grade)
+            if let grade = correction.grade {
+                GradeBadge(grade: grade)
+            } else {
+                Text(T("task.points", correction.pointsAwarded.points, correction.pointsMax.points))
+                    .font(theme.font(.caption, weight: .semibold)).monospacedDigit().foregroundStyle(.secondary)
+            }
         }
         .accessibilityElement(children: .combine)
     }

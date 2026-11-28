@@ -17,11 +17,49 @@ struct CorrectionAnalysis: Codable, Equatable {
     var summaryAdult: String
     var legibility: String
     var note: String
+    /// Art der Arbeit: "closed" (Rechnen, Lücken, kurze Antworten), "open" (Aufsatz, freier Text), "mixed".
+    var workType: String = "closed"
+    /// Ob die erwachsene Person die geschätzten Punkte bestätigt hat (nur auf dem Gerät, nicht von der KI).
+    var pointsConfirmed: Bool = false
 
     enum CodingKeys: String, CodingKey {
         case isSchoolwork = "is_schoolwork", subject, topic, levelGuess = "level_guess", tasks
         case pointsPrinted = "points_printed", strengths, practiceFocus = "practice_focus", practice
         case summaryChild = "summary_child", summaryAdult = "summary_adult", legibility, note
+        case workType = "work_type", pointsConfirmed = "points_confirmed"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isSchoolwork = try c.decode(Bool.self, forKey: .isSchoolwork)
+        subject = try c.decodeIfPresent(String.self, forKey: .subject) ?? "other"
+        topic = try c.decodeIfPresent(String.self, forKey: .topic) ?? ""
+        levelGuess = try c.decodeIfPresent(String.self, forKey: .levelGuess) ?? ""
+        tasks = try c.decodeIfPresent([TaskResult].self, forKey: .tasks) ?? []
+        pointsPrinted = try c.decodeIfPresent(Bool.self, forKey: .pointsPrinted) ?? false
+        strengths = try c.decodeIfPresent([String].self, forKey: .strengths) ?? []
+        practiceFocus = try c.decodeIfPresent([String].self, forKey: .practiceFocus) ?? []
+        practice = try c.decodeIfPresent([PracticeItem].self, forKey: .practice) ?? []
+        summaryChild = try c.decodeIfPresent(String.self, forKey: .summaryChild) ?? ""
+        summaryAdult = try c.decodeIfPresent(String.self, forKey: .summaryAdult) ?? ""
+        legibility = try c.decodeIfPresent(String.self, forKey: .legibility) ?? "good"
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        workType = try c.decodeIfPresent(String.self, forKey: .workType) ?? "closed"
+        pointsConfirmed = try c.decodeIfPresent(Bool.self, forKey: .pointsConfirmed) ?? false
+    }
+
+    /// Aufsatz oder freier Text: Rotstift gibt Hinweise, aber keine Note.
+    var isOpenWork: Bool { workType == "open" }
+
+    /// Aufgaben, bei denen die KI unsicher war und die noch niemand bestätigt hat.
+    var tasksToCheck: [Int] { tasks.indices.filter { tasks[$0].needsCheck } }
+
+    /// Ob ein Notenvorschlag gezeigt werden darf. Gründe dagegen siehe `GradeHold`.
+    var gradeHold: GradeHold? {
+        if isOpenWork { return .openWork }
+        if !tasksToCheck.isEmpty { return .needsCheck(tasksToCheck.count) }
+        if !pointsPrinted && !pointsConfirmed { return .estimatedPoints }
+        return nil
     }
 
     var pointsAwarded: Double { tasks.reduce(0) { $0 + max(0, min($1.pointsAwarded, $1.pointsMax)) } }
@@ -59,6 +97,12 @@ struct TaskResult: Codable, Equatable, Identifiable {
     var errorType: String
     var explanationChild: String
     var noteAdult: String
+    /// "sure" oder "check" (Handschrift unklar, Bewertung Ermessenssache).
+    var certainty: String = "sure"
+    /// Was schwer zu lesen war, wörtlich wie gelesen; leer, wenn alles lesbar war.
+    var readingNote: String = ""
+    /// Von der erwachsenen Person geprüft oder geändert (nur auf dem Gerät).
+    var confirmed: Bool = false
 
     var id: String { number + question }
 
@@ -66,6 +110,38 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case number, question, studentAnswer = "student_answer", correctAnswer = "correct_answer", verdictRaw = "verdict"
         case pointsAwarded = "points_awarded", pointsMax = "points_max", errorType = "error_type"
         case explanationChild = "explanation_child", noteAdult = "note_adult"
+        case certainty, readingNote = "reading_note", confirmed
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        number = try c.decodeIfPresent(String.self, forKey: .number) ?? ""
+        question = try c.decodeIfPresent(String.self, forKey: .question) ?? ""
+        studentAnswer = try c.decodeIfPresent(String.self, forKey: .studentAnswer) ?? ""
+        correctAnswer = try c.decodeIfPresent(String.self, forKey: .correctAnswer) ?? ""
+        verdictRaw = try c.decodeIfPresent(String.self, forKey: .verdictRaw) ?? "wrong"
+        pointsAwarded = try c.decodeIfPresent(Double.self, forKey: .pointsAwarded) ?? 0
+        pointsMax = try c.decodeIfPresent(Double.self, forKey: .pointsMax) ?? 0
+        errorType = try c.decodeIfPresent(String.self, forKey: .errorType) ?? "none"
+        explanationChild = try c.decodeIfPresent(String.self, forKey: .explanationChild) ?? ""
+        noteAdult = try c.decodeIfPresent(String.self, forKey: .noteAdult) ?? ""
+        certainty = try c.decodeIfPresent(String.self, forKey: .certainty) ?? "sure"
+        readingNote = try c.decodeIfPresent(String.self, forKey: .readingNote) ?? ""
+        confirmed = try c.decodeIfPresent(Bool.self, forKey: .confirmed) ?? false
+    }
+
+    /// Muss noch von einem Menschen geprüft werden.
+    var needsCheck: Bool { !confirmed && (certainty == "check" || !readingNote.isEmpty) }
+
+    /// Punkte ändern: bleiben zwischen 0 und Höchstpunkten; das Urteil folgt den Punkten.
+    mutating func setPoints(_ value: Double) {
+        pointsAwarded = min(max(value, 0), pointsMax)
+        confirmed = true
+        if pointsMax > 0 {
+            if pointsAwarded >= pointsMax { verdictRaw = Verdict.correct.rawValue }
+            else if pointsAwarded > 0 { verdictRaw = Verdict.partly.rawValue }
+            else if verdict != .unanswered { verdictRaw = Verdict.wrong.rawValue }
+        }
     }
 
     var verdict: Verdict { Verdict(rawValue: verdictRaw) ?? .wrong }
@@ -76,6 +152,16 @@ struct PracticeItem: Codable, Equatable {
     var question: String
     var hint: String
     var answer: String
+}
+
+/// Warum (noch) keine Note gezeigt wird.
+enum GradeHold: Equatable {
+    /// Aufsatz oder freier Text: nur Hinweise, keine Note.
+    case openWork
+    /// Einige Aufgaben muss ein Mensch erst prüfen.
+    case needsCheck(Int)
+    /// Höchstpunkte standen nicht auf dem Blatt und sind nur geschätzt.
+    case estimatedPoints
 }
 
 enum Verdict: String {
@@ -187,6 +273,19 @@ final class Correction {
     var practiceDone: Set<Int> {
         get { Set(practiceDoneRaw.split(separator: ",").compactMap { Int($0) }) }
         set { practiceDoneRaw = newValue.sorted().map(String.init).joined(separator: ",") }
+    }
+
+    /// Neue Fassung nach dem Ändern von Punkten speichern.
+    func update(_ analysis: CorrectionAnalysis) {
+        analysisData = try? JSONEncoder().encode(analysis)
+        pointsAwarded = analysis.pointsAwarded
+        pointsMax = analysis.pointsMax
+    }
+
+    /// Notenvorschlag, wenn einer gezeigt werden darf.
+    var grade: Grade? {
+        guard analysis?.gradeHold == nil else { return nil }
+        return GradingScale.current.grade(percent: percent, passMark: GradingScale.currentPassMark)
     }
 
     var practiceCount: Int { analysis?.practice.count ?? 0 }

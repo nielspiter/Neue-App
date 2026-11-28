@@ -38,7 +38,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "rotstift.premium.yearly",
             monthlyID: "rotstift.premium.monthly",
-            weeklyID: "rotstift.premium.weekly",
+            // Bewusst kein Wochenabo (Messlatte A4: Wochenabos gelten in der Nische als Abzocke).
             trialDays: 3
         ),
         legal: LegalLinks(

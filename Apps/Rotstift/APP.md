@@ -11,7 +11,7 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 | Name | Rotstift (Arbeitsname) |
 | Bundle-ID | `com.nielspiter.rotstift` |
 | Proxy-ID | `correction` (`proxy/src/recipes/correction.ts`) |
-| Abos | `rotstift.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `rotstift.premium.monthly` (5,99 €), `rotstift.premium.weekly` (2,49 €) |
+| Abos | `rotstift.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `rotstift.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Korrekturen (unlesbare Fotos zählen nicht) |
 | Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Antworten als Zeilen, linksbündig, direkt zur Kamera, Bezahlseite „Vergleich“, Analyse als Liste zum Abhaken, Hochformat-Rahmen, Fahrplan als nummerierte Karten |
 | Aussehen | Rotstift-Rot `#C62F3A`, Tinten-Blau `#2D4E9E`, Schrift mit Serifen, Karten mit Rand |

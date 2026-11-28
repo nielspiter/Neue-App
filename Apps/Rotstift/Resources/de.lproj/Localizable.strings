@@ -9,17 +9,17 @@
 "scan.button" = "Arbeit korrigieren";
 
 /* Fragebogen */
-"q.welcome.title" = "Korrigieren in einer Minute";
-"q.welcome.sub" = "Foto von Hausaufgabe, Test oder Klassenarbeit machen. Rotstift prüft Aufgabe für Aufgabe.";
-"q.welcome.b1" = "Richtig oder falsch, mit Punkten und Notenvorschlag";
+"q.welcome.title" = "Ein zweites Paar Augen";
+"q.welcome.sub" = "Foto von Hausaufgabe, Test oder Klassenarbeit machen. Rotstift prüft Aufgabe für Aufgabe mit, du entscheidest.";
+"q.welcome.b1" = "Richtig oder falsch, mit Punkten, die du ändern kannst";
 "q.welcome.b2" = "Fehler kindgerecht erklärt, dazu passende Übungen";
-"q.welcome.b3" = "Keine Namen nötig. Alles bleibt auf deinem iPhone.";
+"q.welcome.b3" = "Keine Namen nötig. Das Foto wird nur zur Auswertung gesendet, deine Arbeiten bleiben auf deinem iPhone.";
 "q.role.title" = "Wer korrigiert?";
 "q.role.sub" = "Danach richten sich Ton und Erklärungen.";
 "q.role.parent" = "Ich bin Mutter oder Vater";
 "q.role.parent.sub" = "Hausaufgaben prüfen und gemeinsam üben";
 "q.role.teacher" = "Ich bin Lehrkraft";
-"q.role.teacher.sub" = "Schnell korrigieren, Punkte und Note vorschlagen";
+"q.role.teacher.sub" = "Punktevorschlag prüfen, anpassen, Korrekturbogen teilen";
 "q.role.tutor" = "Ich gebe Nachhilfe";
 "q.role.tutor.sub" = "Lücken finden und gezielt üben";
 "q.level.title" = "Welche Schulstufe?";
@@ -260,3 +260,30 @@
 "badge.improved.d" = "In einem Fach um 10 Punkte besser geworden.";
 "badge.perfect" = "Alles richtig";
 "badge.perfect.d" = "Eine Arbeit ohne Fehler.";
+
+/* Runde 1 Schleife */
+"task.check.badge" = "Bitte selbst prüfen";
+"task.reading" = "Schwer zu lesen. Gelesen als: „%@“";
+"task.edit.points" = "Punkte: %@";
+"task.edit.max" = "Höchstpunkte: %@";
+"task.check.ok" = "Stimmt so";
+"task.check.done" = "Von dir geprüft";
+"hold.open.title" = "Hinweise statt Note";
+"hold.open.body" = "Bei Aufsätzen und freien Texten gibt Rotstift Hinweise, aber keine Note. Solche Texte bewertet am besten ein Mensch.";
+"hold.check.title" = "Erst %d Aufgaben prüfen";
+"hold.check.body" = "Hier war die Schrift schwer zu lesen oder die Bewertung ist Ermessenssache. Tippe die markierten Aufgaben an, prüfe die Punkte und bestätige. Dann gibt es einen Notenvorschlag.";
+"hold.points.title" = "Punkte sind geschätzt";
+"hold.points.body" = "Auf dem Blatt standen keine Punkte. Prüfe die Punkte je Aufgabe, dann rechnet Rotstift einen Notenvorschlag.";
+"hold.points.confirm" = "Punkte stimmen so";
+"result.points.caption" = "PUNKTE";
+"result.tasks.edit" = "Tippe eine Aufgabe an, um Punkte zu ändern. Die Note rechnet sofort neu.";
+"result.teacher.hint" = "Für den Unterricht: Ob du KI-Hilfen dienstlich nutzen darfst, regeln Schule und Land. Frag im Zweifel nach. Keine Namen fotografieren.";
+"reminder.repeat.title" = "Zeit zum Wiederholen";
+"reminder.repeat.body" = "Eine Woche ist um: Löst die Übungen zu „%@“ noch einmal ohne Tipp.";
+"sheet.share" = "Korrekturbogen";
+"sheet.title" = "Korrekturbogen";
+"sheet.filename" = "Korrekturbogen %@";
+"sheet.answer" = "Antwort: %@";
+"sheet.correct" = "Richtig wäre: %@";
+"sheet.grade" = "Notenvorschlag %@ (%@)";
+"sheet.footer" = "Erstellt mit Rotstift. Ohne Namen, auf dem iPhone erzeugt.";

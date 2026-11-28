@@ -142,10 +142,16 @@ struct VerdictMark: View {
 }
 
 /// Eine Aufgabe: Randzeichen, Frage, Punkte. Aufklappbar mit Antwort, Lösung und Erklärung.
+/// Für Erwachsene lassen sich die Punkte ändern; unsichere Aufgaben sind markiert und werden bestätigt.
 struct TaskCard: View {
     @Environment(\.theme) private var theme
-    let task: TaskResult
+    @Binding var task: TaskResult
     let audience: Audience
+    /// Punkte ändern und bestätigen erlaubt.
+    var editable = true
+    /// Ändern auch der Höchstpunkte (wenn sie nicht auf dem Blatt standen).
+    var maxEditable = false
+    var onChange: (() -> Void)?
     @State private var expanded = false
 
     var body: some View {
@@ -160,6 +166,11 @@ struct TaskCard: View {
                         Text(task.question).font(theme.font(.subheadline, weight: .semibold))
                             .multilineTextAlignment(.leading)
                             .lineLimit(expanded ? nil : 2)
+                        if task.needsCheck && audience == .adult {
+                            Label(T("task.check.badge"), systemImage: "questionmark.circle.fill")
+                                .font(theme.font(.caption, weight: .semibold))
+                                .foregroundStyle(Color(hex: 0xB86E00))
+                        }
                     }
                     Spacer(minLength: 6)
                     Text(T("task.points", task.pointsAwarded.points, task.pointsMax.points))
@@ -180,12 +191,23 @@ struct TaskCard: View {
         }
         .padding(14)
         .cardSurface()
+        .overlay {
+            if task.needsCheck && audience == .adult {
+                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                    .strokeBorder(Color(hex: 0xB86E00).opacity(0.7), lineWidth: 1.5)
+            }
+        }
     }
 
     @ViewBuilder
     private var details: some View {
         VStack(alignment: .leading, spacing: 10) {
             if audience == .adult {
+                if !task.readingNote.isEmpty {
+                    Label(T("task.reading", task.readingNote), systemImage: "eye.trianglebadge.exclamationmark")
+                        .font(theme.font(.subheadline)).foregroundStyle(Color(hex: 0xB86E00))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 answerLine(T("task.answer"), task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer,
                            strike: task.verdict == .wrong)
                 if task.verdict != .correct {
@@ -200,6 +222,7 @@ struct TaskCard: View {
                         .font(theme.font(.caption, weight: .semibold))
                         .foregroundStyle(theme.accentSecondary)
                 }
+                if editable { editor }
             } else {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: task.verdict == .correct ? "star.fill" : "lightbulb.fill")
@@ -215,6 +238,42 @@ struct TaskCard: View {
         .padding(.leading, 46)
     }
 
+    /// Punkte selbst festlegen; bei unsicheren Aufgaben zusätzlich „Stimmt so“.
+    private var editor: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Divider()
+            Stepper(value: Binding(get: { task.pointsAwarded }, set: { task.setPoints($0); onChange?() }),
+                    in: 0...max(task.pointsMax, 0), step: 0.5) {
+                Text(T("task.edit.points", task.pointsAwarded.points))
+                    .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+            }
+            if maxEditable {
+                Stepper(value: Binding(get: { task.pointsMax }, set: {
+                    task.pointsMax = max($0, 0.5)
+                    task.setPoints(task.pointsAwarded)
+                    onChange?()
+                }), in: 0.5...50, step: 0.5) {
+                    Text(T("task.edit.max", task.pointsMax.points))
+                        .font(theme.font(.subheadline)).monospacedDigit()
+                }
+            }
+            if task.needsCheck {
+                Button {
+                    Haptics.tick()
+                    task.confirmed = true
+                    onChange?()
+                } label: {
+                    Label(T("task.check.ok"), systemImage: "checkmark")
+                }
+                .buttonStyle(.bordered)
+                .tint(Color(hex: 0x2E8B57))
+            } else if task.confirmed {
+                Label(T("task.check.done"), systemImage: "checkmark.seal")
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
     private func answerLine(_ label: String, _ value: String, strike: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(theme.font(.caption)).foregroundStyle(.secondary)
@@ -222,6 +281,55 @@ struct TaskCard: View {
                 .font(.system(.body, design: .monospaced))
                 .strikethrough(strike, color: theme.accent)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Statt einer Note: warum (noch) keine Note da ist und was zu tun ist.
+struct GradeHoldCard: View {
+    @Environment(\.theme) private var theme
+    let hold: GradeHold
+    var onConfirmPoints: (() -> Void)?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol).font(.title2).foregroundStyle(Color(hex: 0xB86E00))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title).font(theme.font(.headline, weight: .semibold))
+                Text(message).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if hold == .estimatedPoints, let onConfirmPoints {
+                    Button(T("hold.points.confirm"), action: onConfirmPoints)
+                        .buttonStyle(.bordered)
+                        .tint(theme.accentSecondary)
+                        .padding(.top, 2)
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var symbol: String {
+        switch hold {
+        case .openWork: return "text.quote"
+        case .needsCheck: return "questionmark.circle.fill"
+        case .estimatedPoints: return "scalemass"
+        }
+    }
+
+    private var title: String {
+        switch hold {
+        case .openWork: return T("hold.open.title")
+        case .needsCheck(let n): return T("hold.check.title", n)
+        case .estimatedPoints: return T("hold.points.title")
+        }
+    }
+
+    private var message: String {
+        switch hold {
+        case .openWork: return T("hold.open.body")
+        case .needsCheck: return T("hold.check.body")
+        case .estimatedPoints: return T("hold.points.body")
         }
     }
 }
