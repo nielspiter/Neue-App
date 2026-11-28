@@ -38,7 +38,7 @@ Assessment:
 - strengths: 1 to 3 short items.
 - focus: the 2 or 3 regions that would benefit most from extra training, each with one sentence why and 2 or 3 common exercises (gym or home). Respect the user's goal.
 - posture: one short neutral observation about posture or symmetry, or an empty string.
-- change_vs_previous: if a previous check-in is given, one or two sentences on likely visible change, honest and encouraging; otherwise an empty string. Do not overstate change; visible change takes weeks.
+- change_vs_previous: always an empty string. The app compares check-ins on the device; never guess a change from a single set of photos.
 - summary: one or two sentences about overall build and the most useful next step.
 - If the user prefers not to see body-fat numbers (hide_body_fat=yes), still fill body_fat but do not mention body fat or leanness in any text.
 - Write all texts in ${languageName(language)}. Numbers are plain numbers without units.`,

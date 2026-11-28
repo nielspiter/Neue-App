@@ -255,7 +255,6 @@
 "demo.ex.lateral" = "Seitheben";
 "demo.ex.plank" = "Unterarmstütz";
 "demo.ex.legraise" = "Hängendes Beinheben";
-"demo.change" = "Schultern wirken etwas breiter, der Rumpf klarer. Weiter so.";
 
 /* Runde 1 nach Messlatte: Stufen in Worten, Preis vor dem ersten Foto, Erinnerung im Rhythmus */
 "level.ahead" = "stark entwickelt";

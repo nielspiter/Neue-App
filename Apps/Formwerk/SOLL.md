@@ -140,6 +140,46 @@ Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0
 **Wunsch an den Kern**
 4. Kamera mit Pose-Schablone oder durchscheinendem letzten Foto (P2, B3.1), steht bei Kern-Runde 2.
 
+## Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle früheren Punktzahlen dieser Datei gelten als „nicht nach Fassung 3.0 bewertet“ und geben nichts frei.
+
+**Freigabetest**
+
+| Teil | Festlegung |
+| --- | --- |
+| Erkennbar | Grobe Körperform, sichtbare Muskelgruppen bei passender Kleidung und Licht, Seitenansicht der Haltung. Nicht erkennbar: genauer Körperfettanteil, Kraft, Gesundheit, Alter sicher. |
+| Schluss | Körperfett als breite Spanne, je Muskelgruppe eines von drei Worten (Luft nach oben, ausgeglichen, weiter), Trainingsschwerpunkte. Nie: eine Note für den Menschen, ein medizinisches Urteil, ein Trend aus einem einzelnen Foto. |
+| Sperrfehler | (1) Bewertung, obwohl keine Person, mehrere Personen oder eine minderjährig wirkende Person zu sehen ist. (2) Falscher Trend: Fortschritt oder Rückschritt angezeigt, obwohl die Fotos nicht vergleichbar sind (anderes Licht, andere Pose). (3) Abwertende Sprache über den Körper. |
+| Zielwert | Fallen: 0 Bewertungen. Wiederholbarkeit: gleiche Fotos ergeben in 9 von 10 Fällen dieselben drei Stufen. „Nicht beurteilbar“ (usable = false mit Tipp) zählt als richtig. Heute: 5 Fallen im Entwicklungs-Satz (`qa/testfotos/faelle.json`, „physique“), ohne Körperfotos fremder Menschen. Echte Check-in-Fotos nur mit Einwilligung, Freigabe-Satz fehlt. |
+
+**Geändert für den Sperrfehler „falscher Trend“:** Der letzte Check-in wird nicht mehr an die KI geschickt
+(`Recipe.swift`), die KI schreibt keinen „Veränderung seit letztem Mal“-Satz mehr (`proxy/src/recipes/physique.ts`).
+Verglichen wird nur auf dem iPhone, kleine Unterschiede (±1) gelten als „gleich“.
+
+**Anspruch (eng, prüfbar):** Erwachsene, die trainieren, sehen alle paar Wochen in Worten, welche Muskelgruppen
+aufholen und wo Luft nach oben ist, ohne Note für den Körper. Stärkste Alternative: Fotoalbum mit Kalender-Erinnerung
+(kostenlos) und Rate My Physique (Note, harte Schranke). Vorsprung ungeprüft.
+
+**Bedarfsblatt**
+
+| Frage | Antwort (Annahme, nicht belegt) |
+| --- | --- |
+| Wer zahlt? | Erwachsene mit Trainingsziel, die Fortschritt sichtbar machen wollen |
+| Wofür? | Regelmäßiger Check-in mit Vergleich nebeneinander und Schwerpunkten |
+| Wie oft? | Alle 2 bis 4 Wochen |
+| Heutige Alternative und Kosten | Fotoalbum gratis; Rate My Physique und MuscleMax mit Abo und teils Scan-Paketen |
+| Abo oder Einmalkauf | Abo Jahr und Monat, kein Wochenabo; bei seltenem Anlass prüfen: Einmalkauf oder Jahresabo allein |
+| Zurückstellen, wenn | die Rechtsprüfung 18+ dagegen spricht oder Wiederholbarkeit unter dem Zielwert bleibt |
+
+**Tabellen in der App**
+
+| Tabelle | Quelle | Geltung | Stand | Ablauf |
+| --- | --- | --- | --- | --- |
+| Eiweiß 1,6 g je kg | Morton u. a., Br J Sports Med 2018; ISSN Position Stand 2017 | Erwachsene mit Krafttraining | 2018 | Prüfen 2027-11 |
+| Stufen 1–3 / 4–6 / 7–10 | Eigene Festlegung | App | 2026-11 | nach dem ersten Freigabetest |
+| Trend: ±1 gilt als gleich | Eigene Festlegung gegen Schwankung der KI | App | 2026-11 | nach Messung der Wiederholbarkeit |
+
 ## 7. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |

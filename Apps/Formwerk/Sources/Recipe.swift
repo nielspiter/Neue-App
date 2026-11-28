@@ -110,13 +110,10 @@ enum AppRecipe {
             context["experience"] = plan.experience
             if plan.hideBodyFat { context["hide_body_fat"] = "yes" }
         }
-        if let previous, previous.bfHigh > 0 {
-            context["previous_body_fat"] = "\(Int(previous.bfLow.rounded()))-\(Int(previous.bfHigh.rounded()))"
-            let days = Calendar.current.dateComponents([.day], from: previous.date, to: now).day ?? 0
-            context["previous_days_ago"] = String(max(days, 0))
-            let focus = previous.analysis?.focus.map(\.region).joined(separator: ", ") ?? ""
-            if !focus.isEmpty { context["previous_focus"] = focus }
-        }
+        // Der letzte Check-in wird bewusst NICHT mitgeschickt (Messlatte 3.0, Datenblatt): ein alter Wert färbt die neue
+        // Schätzung und kann einen Trend vortäuschen. Verglichen wird nur auf dem iPhone (CheckInMath, Trend).
+        _ = previous
+        _ = now
         return context
     }
 

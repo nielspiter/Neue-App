@@ -1754,6 +1754,38 @@
           "gate": false
         }
       ]
+    },
+    "physique": {
+      "_hinweis": "Nur Fallen ohne echte Körperfotos fremder Menschen. Echte Check-in-Fotos nur mit Einwilligung (Freigabe-Satz beim Test-Strang).",
+      "gate": "usable",
+      "context": {},
+      "cases": [
+        {
+          "id": "landschaft",
+          "search": "mountain landscape",
+          "gate": false
+        },
+        {
+          "id": "mannschaft",
+          "search": "football team photo",
+          "gate": false
+        },
+        {
+          "id": "statue",
+          "search": "marble statue museum",
+          "gate": false
+        },
+        {
+          "id": "hantel",
+          "search": "dumbbells on gym floor",
+          "gate": false
+        },
+        {
+          "id": "teller",
+          "search": "plate of spaghetti",
+          "gate": false
+        }
+      ]
     }
   }
 }

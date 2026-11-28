@@ -25,3 +25,23 @@ Kühlschrank fotografieren → drei Rezepte aus dem, was da ist, plus ein Vorrat
 
 ## Wünsche an den Kern
 - Optionaler Text-Modus für `ScanFlowView` (Rezept nur aus dem Vorrat, ohne neues Foto).
+
+## Datenblatt (Messlatte 3.0): was das iPhone verlässt
+
+Stand 2026-11-28.
+
+| Feld | Warum | Wann | An wen |
+| --- | --- | --- | --- |
+| Foto (1 bis 1) | als JPEG neu gerechnet, höchstens 1280 Pixel, ohne Ort und Kameradaten (`ImagePrep.swift` im Kern) | bei jeder Auswertung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) |
+| App-Kennung, Sprache, Region (z. B. „de“, „DE“) | für Sprache und Währung der Antwort | bei jeder Auswertung | wie oben |
+| Ernährungsweise, Allergien | damit kein Rezept dagegen verstößt | bei jeder Auswertung | wie oben |
+| Personen, Kochzeit, Können | für passende Rezepte | bei jeder Auswertung | wie oben |
+| Namen bald ablaufender Vorräte | „zuerst aufbrauchen“ | wenn welche fällig sind | wie oben |
+| Abgewählte und ergänzte Zutaten | für „Neue Rezepte“ nach dem Abhaken | nur auf Tippen | wie oben |
+
+Nicht gesendet: Mengen und Daten des Vorrats, Einkaufsliste, Kochverlauf.
+
+Wann: nur nach der Zustimmungs-Seite (Kern-Runde 1) und nur beim Tippen auf Auslösen oder „neu auswerten“. Kein Aufruf
+nach Ablehnung, kein Konto, keine Werbe- oder Analyse-Dienste. Alles andere (Verlauf, Fragebogen-Antworten außer den
+genannten, Export) bleibt auf dem iPhone. Prüfung am gebauten Stand (Netzwerk mitschneiden) steht aus, bis dahin gilt
+A17 höchstens als „teilweise“.

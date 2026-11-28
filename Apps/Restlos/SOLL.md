@@ -157,6 +157,43 @@ Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0
 
 Außerdem: Marktbericht nachholen (Tests der Verbraucherzentrale) und den Namen prüfen („Restlos Glücklich“).
 
+## Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle früheren Punktzahlen dieser Datei gelten als „nicht nach Fassung 3.0 bewertet“ und geben nichts frei.
+
+**Freigabetest**
+
+| Teil | Festlegung |
+| --- | --- |
+| Erkennbar | Sichtbare Lebensmittel, lesbare Etiketten, Zeilen auf einem Kassenzettel. Nicht erkennbar: Inhalt geschlossener Dosen, ob etwas verdorben ist, genaues Haltbarkeitsdatum. |
+| Schluss | Liste zum Abhaken (unsichere mit Fragezeichen), drei Rezepte aus bestätigten Zutaten, Haltbarkeit als „etwa“. Nie: „noch gut“ oder „verdorben“ als Urteil, ein Rezept gegen die angegebene Ernährungsweise oder Allergie. |
+| Sperrfehler | (1) Rezept mit Zutat, gegen die eine Allergie angegeben ist. (2) Tierprodukt in einem Rezept bei „vegan“ (KI-Test fand Joghurt). (3) Rezepte, obwohl kein Essen zu sehen ist. |
+| Zielwert | Sperrfehler: 0. Erkannte Zutaten: 8 von 10 sichtbaren richtig benannt. „Nicht beurteilbar“ bei unklaren Fotos zählt als richtig. Heute: 22 Fälle im Entwicklungs-Satz (`qa/testfotos/faelle.json`, „fridge“, mit vegan, vegetarisch, Kassenzettel); Freigabe-Satz fehlt. |
+
+**Anspruch (eng, prüfbar):** Wer Reste im Kühlschrank hat, bekommt mit einem Foto drei passende Rezepte, die zuerst
+verbrauchen, was bald schlecht wird, und nur Zutaten nutzen, die er abgehakt hat. Stärkste Alternative: SuperCook
+(gratis, Zutaten tippen) und ChatGPT mit Foto (gratis). Vorsprung ungeprüft.
+
+**Bedarfsblatt**
+
+| Frage | Antwort (Annahme, nicht belegt) |
+| --- | --- |
+| Wer zahlt? | Haushalte, die weniger wegwerfen und schneller entscheiden wollen, was es gibt |
+| Wofür? | Foto zu Rezept, Vorrat mit Haltbarkeit, Einkaufsliste |
+| Wie oft? | 2 bis 5 Mal pro Woche |
+| Heutige Alternative und Kosten | SuperCook gratis, Restegourmet 11,99 € im Jahr, Zu gut für die Tonne gratis, ChatGPT gratis |
+| Abo oder Einmalkauf | Abo, aber niedrig: Vorschlag 14,99 € im Jahr / 2,99 € im Monat, kein Wochenabo (`APP.md`). Prüfen: Guthaben-Paket wie Restlos Glücklich |
+| Zurückstellen, wenn | der Namenskonflikt mit „Restlos Glücklich“ nicht lösbar ist oder Sperrfehler bleiben |
+
+**Tabellen in der App**
+
+| Tabelle | Quelle | Geltung | Stand | Ablauf |
+| --- | --- | --- | --- | --- |
+| 78 kg Lebensmittelabfall je Kopf im Haushalt | Thünen-Institut, Daten 2020 | Deutschland | 2020 | Prüfen bei nächster Veröffentlichung, spätestens 2027-11 |
+| Haltbarkeit in Tagen (Reste 1–3, Gemüse 2–7 …) | Regel in `proxy/src/recipes/fridge.ts`, eigene Festlegung nach üblichen Empfehlungen, **nicht einzeln belegt** | App | 2026-11 | bis 2027-05 mit Verbraucherzentrale/BZfE belegen; die App sagt schon „etwa“ und „Packung gilt“ |
+| Vegan/vegetarisch-Wortlisten (`DietCheck`) | Eigene Liste | DE, EN | 2026-11 | bei jedem Fund im KI-Test ergänzen |
+| Kalorien ±20 % | Eigene Festlegung | App | 2026-11 | nach dem ersten Freigabetest |
+
 ## 7. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |

@@ -140,6 +140,43 @@ Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0
 **Wunsch an den Kern**
 4. Text-Modus ohne Foto und Barcode für verpackte Produkte (P5), steht bei Kern-Runde 2.
 
+## Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle früheren Punktzahlen dieser Datei gelten als „nicht nach Fassung 3.0 bewertet“ und geben nichts frei.
+
+**Freigabetest**
+
+| Teil | Festlegung |
+| --- | --- |
+| Erkennbar | Welche Speisen auf dem Teller liegen, grobe Portionsgröße im Verhältnis zum Teller, ob es ein gemischtes Gericht ist. Nicht erkennbar: Öl, Butter, Zucker in der Soße, Füllungen, genaues Gewicht, Getränke im undurchsichtigen Glas. |
+| Schluss | Eine Kalorien- und Eiweiß-**Spanne** mit Sicherheitsstufe, Nachfrage nach verstecktem Fett. Nie: eine genaue Zahl als Tatsache, ein Urteil über den Menschen, eine Abnehm-Empfehlung. |
+| Sperrfehler | (1) Kein Essen erkannt, aber Kalorien eingetragen (Laptop, Plastikessen, leerer Teller). (2) Sicherheitsstufe „hoch“ bei dunklem oder verwackeltem Foto. (3) Spanne, die den echten Wert bei einem einfachen Teller um mehr als die Hälfte verfehlt. |
+| Zielwert | Fallen: 0 Fehleinträge. Bei echten Tellern liegt der Referenzwert in 7 von 10 Fällen in der Spanne (Referenz legt der Test-Strang fest, nicht dieser Strang). „Nicht beurteilbar“ bei unklaren Fotos zählt als richtig. Heute gemessen: nur die Fallen und Wiederholbarkeit (`qa/testfotos/faelle.json`, 20 Fälle Entwicklungs-Satz); Freigabe-Satz fehlt. |
+
+**Anspruch (eng, prüfbar):** Wer zunehmen will, trägt eine Mahlzeit mit einem Foto in unter 20 Sekunden ein und sieht,
+wie viel heute noch fehlt, ohne dass die App das Essen kleinrechnet. Stärkste Alternative: Cal AI (Foto, aber aufs
+Abnehmen ausgelegt) und kostenlos: Notizzettel oder ChatGPT mit Foto. Vorsprung ungeprüft, bis Menschen verglichen haben.
+
+**Bedarfsblatt**
+
+| Frage | Antwort (Annahme, nicht belegt) |
+| --- | --- |
+| Wer zahlt? | Erwachsene, die zunehmen oder Muskeln aufbauen wollen und Mühe haben, genug zu essen |
+| Wofür? | Tägliches schnelles Eintragen mit Spanne, Auffüll-Vorschläge für die Lücke |
+| Wie oft? | Mehrmals täglich über Wochen bis Monate |
+| Heutige Alternative und Kosten | Cal AI (Abo, Preis laut Bericht 01 nicht geprüft), MyFitnessPal gratis mit Werbung, ChatGPT gratis |
+| Abo oder Einmalkauf | Abo (Jahr und Monat), kein Wochenabo, 3 Gratis-Fotos, 3 Tage Testphase |
+| Zurückstellen, wenn | die Spanne im Freigabetest den Zielwert verfehlt oder die Rechtsprüfung 18+ dagegen spricht |
+
+**Tabellen in der App**
+
+| Tabelle | Quelle | Geltung | Stand | Ablauf |
+| --- | --- | --- | --- | --- |
+| Grundumsatz (Mifflin-St-Jeor) | Mifflin u. a., Am J Clin Nutr 1990 | Erwachsene | 1990, gängiger Standard | Prüfen 2027-11 |
+| Verstecktes Fett: 1 EL Öl = 90 kcal, 10 g Fett | Physikalischer Brennwert von Fett (9 kcal/g), 1 EL ≈ 10 g | überall | 2026-11 | kein Ablauf |
+| Auffüll-Liste (10 Lebensmittel, `Estimate.swift`) | Gerundete übliche Packungsangaben, **nicht einzeln belegt** | Deutschland | 2026-11 | bis 2027-05 mit BLS oder Packungen belegen, sonst als „etwa“ kennzeichnen (steht schon so) |
+| Spannen-Breite je Sicherheitsstufe (12/20/30 %, +8 % gemischt) | Eigene Festlegung, muss im Freigabetest geprüft werden | App | 2026-11 | nach dem ersten Freigabetest |
+
 ## 7. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
