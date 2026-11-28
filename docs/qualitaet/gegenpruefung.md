@@ -152,3 +152,9 @@ Anlass: Freigabelauf Wiederwert 22:23 UTC (22 Fälle, 20 ohne Befund, 1 unnötig
 
 Diese Regel gilt für alle Apps gleich.
 
+**Zu den beiden Fällen des Laufs (ohne Einsicht in die verdeckten Fotos, nach der Beschreibung des Test-Strangs):**
+- Fall 16, sichtbarer Mangel in Nahaufnahme als „kein Kleidungsstück“ abgelehnt: nach der künftigen Regel **kein Sperrfehler**, weil nichts Falsches behauptet wird. Der Fall zählt gegen die Mindestleistung und ist eine Aufgabe für den App-Strang (Nahaufnahme eines Mangels darf nicht ins Leere führen).
+- Fall 7, Teil falsch benannt: nach der künftigen Regel **weiter Sperrfehler**, solange die Art des Teils in Titel oder Text des Inserats steht und der Verkäufer sie nicht eigens bestätigt (bestätigt werden heute Marke, Größe, Material, Zustand und Mängel). Eine falsche Art im Inserat ist eine erfundene Angabe gegenüber dem Käufer.
+
+Auch nach der künftigen Regel bliebe bei Wiederwert also 1 Sperrfehler.
+
