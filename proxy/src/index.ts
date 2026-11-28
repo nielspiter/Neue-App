@@ -61,6 +61,18 @@ export function cleanContext(raw: unknown): Record<string, string> {
   return out;
 }
 
+/** Gilt für jedes Rezept: gleiche Fotos und Angaben sollen dasselbe Ergebnis geben, und es wird nie geraten. */
+export const COMMON_RULES = `General rules for every answer:
+- Be consistent: the same photo and details must lead to the same result. Decide by fixed, visible criteria, not by chance; prefer the most typical value and round numbers the same way every time.
+- Never claim more than the photo shows. If something is not clearly visible, say so instead of guessing.`;
+
+/** Ergänzungen und Korrekturen des Nutzers ("Marke: Levi's; Material: Wolle") als Zusatz zum Nutzertext. */
+export function correctionText(context: Record<string, string>): string {
+  const correction = context.user_correction?.replace(/["\\]/g, "'").trim();
+  if (!correction) return "";
+  return `\n\nThe user reviewed an earlier result for the same photo and corrects or adds the following facts: "${correction}". Treat these facts as true unless the photo clearly contradicts them, and update every part of the result that depends on them.`;
+}
+
 export async function handleAnalyze(request: Request, env: Env, provider?: VisionProvider): Promise<Response> {
   if (env.APP_SHARED_SECRET && request.headers.get("x-app-secret") !== env.APP_SHARED_SECRET) {
     return json(401, { error: "unauthorized" });
@@ -96,8 +108,8 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   try {
     const p = provider ?? makeProvider(env);
     const text = await p.analyze({
-      system: recipe.system(language),
-      userText: recipe.userText(context, language),
+      system: `${recipe.system(language)}\n\n${COMMON_RULES}`,
+      userText: recipe.userText(context, language) + correctionText(context),
       imagesBase64: images,
       schemaName: recipe.schemaName,
       schema: recipe.schema,

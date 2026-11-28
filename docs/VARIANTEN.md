@@ -17,7 +17,7 @@ dass auch die gemeinsamen Teile (Fragebogen, Kamera, Bezahlseite, Menü) zum The
 | Fragebogen: Fortschritt | `layout.onboardingProgress` | `.bar` Balken · `.segments` Abschnitte · `.counter` "2 von 7" |
 | Fragebogen: Antworten | `layout.onboardingOptions` | `.rows` Zeilen · `.tiles` Kacheln in zwei Spalten |
 | Fragebogen: Ausrichtung | `layout.onboardingCentered` | linksbündig · mittig |
-| Einstieg | `layout.entry` | `.planThenPaywall` Fragen → Plan → Bezahlseite · `.planThenMain` Fragen → Plan → App (Bezahlseite erst nach den Gratis-Analysen) · `.straightToScan` kurze Begrüßung → sofort erstes Foto |
+| Einstieg | `layout.entry` | `.planThenPaywall` Fragen → Plan → erstes Foto → Ergebnis, danach einmal die Bezahlseite (nie vor dem ersten Ergebnis) · `.planThenMain` Fragen → Plan → App (Bezahlseite erst nach den Gratis-Analysen) · `.straightToScan` kurze Begrüßung → sofort erstes Foto |
 | Bezahlseite | `layout.paywall` | `.timeline` Liste + Test-Zeitleiste · `.comparison` Tabelle Gratis/Premium · `.spotlight` farbiger Kopf, Kacheln, Abos nebeneinander |
 | Analyse-Moment | `layout.discovery` | `.beam` Scan-Strahl · `.rings` kreisender Ring · `.checklist` Liste zum Abhaken |
 | Kamerarahmen | `layout.captureFrame` | `.corners` · `.rounded` · `.portrait` (hochkant) · `.none` |
