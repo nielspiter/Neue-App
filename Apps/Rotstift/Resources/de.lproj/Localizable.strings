@@ -216,6 +216,7 @@
 "progress.pass.caption" = "Gestrichelt: Bestehensgrenze (%@ %%)";
 "progress.subjects" = "Fächer";
 "progress.count" = "%d Arbeiten";
+"progress.count.one" = "1 Arbeit";
 "progress.trend.up" = "%@ Punkte besser";
 "progress.trend.down" = "%@ Punkte schwächer";
 "progress.errors" = "Typische Fehler";

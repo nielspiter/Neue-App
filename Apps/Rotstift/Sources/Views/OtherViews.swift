@@ -219,7 +219,7 @@ struct ProgressScreen: View {
                             ProgressView(value: summary.average, total: 100)
                                 .tint(gradeColor(summary.average / 100))
                             HStack(spacing: 6) {
-                                Text(T("progress.count", summary.count))
+                                Text(summary.count == 1 ? T("progress.count.one") : T("progress.count", summary.count))
                                 if let trend = summary.trend, abs(trend) >= 1 {
                                     Text("·")
                                     Label(trend > 0 ? T("progress.trend.up", abs(trend).points) : T("progress.trend.down", abs(trend).points),
