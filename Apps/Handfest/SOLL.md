@@ -137,6 +137,39 @@ Wunsch an den Kern:
 
 Außerdem vor Runde 1: Konkurrenz nachrecherchieren (Store-Seiten öffnen), sonst bleibt Abschnitt 2 vorläufig.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 28.11.2026 abends)
+
+Grundlage: `docs/branche/funktionen/Handfest.md`. Vorlagen sind die drei Apps, die unserer Aufgabe am nächsten kommen:
+**Toolbox** (für Bewohner, Schaden filmen, Kosten, Ampel), **BauSmart** (deutsch, Rückfragen, Positionen, lokale Preise),
+**BauBudget** (deutsch, Angebot prüfen). Eigene Umsetzung, keine fremden Texte, Bilder oder Namen.
+
+| Übernommen von | Funktion oder Ablauf | Stand |
+| --- | --- | --- |
+| Toolbox | Ein Foto ergibt: was ist es, wie dringend, eine Karte mit Ursache, Kosten, Stufe | gebaut |
+| Toolbox | Klare Grenze „das macht ein Fachbetrieb“ (Strom, Gas, Statik, Asbest sperrt die App selbst) | gebaut |
+| Toolbox | Selbst machen: Schritte zum Abhaken, Werkzeug, Teile mit Preis, „Aufhören, wenn …“ | gebaut |
+| Toolbox | Zu jedem Schritt nachfragen | fehlt (braucht Nachfragen im Kern) |
+| Toolbox | Beschreibung sprechen statt tippen | teilweise (Diktat der Tastatur); eigener Mikrofon-Knopf fehlt |
+| BauSmart | Höchstens zwei Rückfragen zum Antippen, die den Preis bewegen | fehlt (nächster Punkt) |
+| BauSmart | Kosten nach Arbeit, Material, Anfahrt | gebaut, als Spanne |
+| BauSmart | Ort und Preisstand am Ergebnis | gebaut („Preise für …, Stand 2026“) |
+| BauSmart | Umfang je Position aufklappen, Annahmen sehen | gebaut (Karte „Davon gehe ich aus“); Ändern per Antippen fehlt |
+| BauSmart | Ergebnis im Gespräch anpassen | fehlt (später, mit Nachfragen im Kern) |
+| BauBudget | Angebot Posten für Posten prüfen | teilweise: übliche Posten zum Abhaken, fehlende werden genannt; Angebot fotografieren und Zeile für Zeile erklären fehlt |
+| BauBudget | Offene Fragen an den Handwerker | gebaut (Bericht zum Teilen) |
+| alle | Drumherum: Fälle gemerkt, Verlauf, Bilanz „gespart“, Erinnerung, Bericht als PDF | gebaut |
+| alle | Mehrere Angebote nebeneinander | gebaut |
+
+**Weggelassene Nachteile:** Telefonnummer-Pflicht und Rückrufe (Handoff, SimplyWise), genaue Summe auf den Cent (BauSmart),
+gleicher Preis für verschiedene Mengen (Construction+), Vermittlung mit vielen Anrufen (MyHammer), Wochenabo und Guthaben-Pakete,
+Abbuchung trotz Gratis-Zeit. Handfest vermittelt nicht und verdient nichts an Handwerkern.
+
+**Eigenes obendrauf:** Spanne statt Scheinpreis, Ersparnis als Spanne, Meldung an den Vermieter mit „wer zahlt?“,
+Wasser läuft = mindestens dringend (auch ohne KI), Neutralitäts-Zeile am Angebotsvergleich.
+
+**Lücken, in dieser Reihenfolge:** 1) zwei Rückfragen zum Antippen vor der Schätzung, 2) Angebot fotografieren und Zeile für
+Zeile erklären, 3) Annahmen antippen und neu schätzen (Kern), 4) Mikrofon-Knopf.
+
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 ### Freigabetest (vor dem Bau festgelegt)

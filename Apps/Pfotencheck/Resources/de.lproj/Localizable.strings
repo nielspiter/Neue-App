@@ -272,6 +272,7 @@
 "paywall.b.checks" = "Foto-Checks mit Tierarzt-Ampel";
 "paywall.b.followup" = "Kontrollfotos mit Vergleich";
 "paywall.b.record" = "Gesundheits-Akte und Praxis-Bericht";
+"paywall.b.allpets" = "Alle deine Tiere, ohne Aufpreis";
 "paywall.b.emergency" = "Notfall-Hilfe, immer frei";
 "badge.first_check" = "Erster Blick";
 "badge.first_check.d" = "Den ersten Check gemacht";

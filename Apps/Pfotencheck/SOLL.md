@@ -138,6 +138,36 @@ Wunsch an den Kern:
 
 Außerdem vor Runde 1: Konkurrenz nachrecherchieren (TTcare und zwei KI-Scanner im Store öffnen), sonst bleibt Abschnitt 2 vorläufig.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 28.11.2026 abends)
+
+Grundlage: `docs/branche/funktionen/Pfotencheck.md`. Vorlagen: **VetGPT** (Urteil zuerst, viele Tierarten),
+**Voyage** (Tierprofil, das mitdenkt, zeigt seine Gründe), **FellAkte** (deutsch, Akte je Tier, Veränderungen früh bemerken).
+Eigene Umsetzung, keine fremden Texte, Bilder oder Namen.
+
+| Übernommen von | Funktion oder Ablauf | Stand |
+| --- | --- | --- |
+| VetGPT | Urteil zuerst, darunter „Achte auf …“ und „Das tust du jetzt“ | gebaut |
+| VetGPT | Viele Tierarten (Hund, Katze, Kaninchen, Kleintier, Vogel) | gebaut |
+| Voyage | Zwei Rückfragen vor dem Foto (seit wann, wie wirkt das Tier) | gebaut |
+| Voyage | Tierprofil mit Gewicht und Vorerkrankungen fließt in die Einschätzung | gebaut |
+| Voyage | Frühere Checks desselben Tiers fließen ein | gebaut |
+| Voyage | Zeigen, worauf sich das Urteil stützt, mit Sicherheit in Worten | gebaut |
+| FellAkte | Akte je Tier mit Checks und Fotos | gebaut |
+| FellAkte | Veränderungen früh bemerken (einmal im Monat drei Fragen) | fehlt |
+| FellAkte | Nächste Impfung als eine Zeile | fehlt |
+| FellAkte, Voyage | Futter prüfen (Etikett fotografieren, feste Gift-Liste) | fehlt (nächster großer Punkt) |
+| Pet Check AI | Blatt für die Praxis mit Foto, Datum, Antworten, Verlauf | gebaut (PDF) |
+| alle | Drumherum: Verlauf, Kontrollfoto mit Vergleich, Erinnerung ans Kontrollfoto, Teilen | gebaut |
+| alle | Mehrere Tiere ohne Aufpreis | gebaut, auf der Bezahlseite genannt |
+
+**Weggelassene Nachteile:** Gesundheits- oder Schmerz-Zahl (VetGPT, CatsMe), Krankheitsnamen als Befund (Voyage),
+Tierarzt-Chat mit langen Wartezeiten (Dr.Tail), Anmeldung mit Code, der nicht ankommt (AnimalChat), Familien-Aufpreis.
+
+**Eigenes obendrauf:** feste Notfall-Liste ohne KI, Notfall-Hilfe immer frei, schlechtes Foto zählt nicht,
+Kontrollfoto kostet keinen Gratis-Check.
+
+**Lücken, in dieser Reihenfolge:** 1) Futter prüfen, 2) Monatsfrage „Wie geht es …?“, 3) Impfung als eine Zeile.
+
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 ### Freigabetest (vor dem Bau festgelegt)

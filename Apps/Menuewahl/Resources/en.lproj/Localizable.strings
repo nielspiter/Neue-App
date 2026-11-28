@@ -72,7 +72,7 @@
 "dish.kcal.range" = "approx. %d–%d kcal";
 "dish.kcal.unknown" = "Calories unknown";
 "dish.tips" = "How to order it better";
-"dish.watch" = "Ask about: %@";
+"dish.watch" = "Not on the menu, but often in it: %@. Please ask.";
 "dish.choose" = "I'll have this";
 "dish.chosen" = "Chosen";
 "dish.waiter" = "Show at the table";

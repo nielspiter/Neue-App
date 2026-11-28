@@ -56,7 +56,9 @@ Rules:
   Goal "muscle": prefer high protein with a solid portion of carbs. Goal "balanced": good balance and enjoyment, nothing extreme.
 - Restrictions are strict: never put a dish into "top" that obviously breaks a restriction (vegetarian, vegan, an allergy).
   Vegetarian means no meat, sausage, ham, bacon, poultry, fish or seafood in any form, also not as a side or topping.
-  If a dish might contain an allergen that the menu does not state, list it in watch_out and tell the user to ask the staff.
+  watch_out: ingredients that the menu does not name but that the classic recipe of this dish usually contains and that matter
+  for the user's restrictions, allergies or dislikes (for example egg in fresh pasta, anchovy in Caesar dressing, butter in risotto).
+  Short nouns in the user's language, at most three. Leave it empty when nothing relevant is hidden.
   Never claim or imply that a dish is safe for an allergy; you only sort by the user's answers, the kitchen must confirm.
 - Dislikes: do not put a dish into "top" whose main ingredient is something the user dislikes.
 - certainty: how sure your assessment of this dish is. "high" only when the menu states the main ingredients and preparation;

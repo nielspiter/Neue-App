@@ -58,7 +58,8 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "stethoscope", text: T("paywall.b.checks"), freeValue: "3×", premiumValue: "∞"),
             PaywallBenefit(systemImage: "arrow.triangle.2.circlepath.camera.fill", text: T("paywall.b.followup"), freeValue: "✓"),
             PaywallBenefit(systemImage: "folder.fill.badge.plus", text: T("paywall.b.record"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "cross.case.fill", text: T("paywall.b.emergency"), freeValue: "✓")
+            PaywallBenefit(systemImage: "cross.case.fill", text: T("paywall.b.emergency"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "pawprint.2.fill", text: T("paywall.b.allpets"), freeValue: "✓")
         ],
         symbol: "pawprint.fill"
     )

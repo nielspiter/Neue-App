@@ -135,6 +135,37 @@ Wunsch an den Kern:
 
 Außerdem vor Runde 1: Konkurrenz nachrecherchieren (zwei Menü-Scanner im Store öffnen), sonst bleibt Abschnitt 2 vorläufig.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 28.11.2026 abends)
+
+Grundlage: `docs/branche/funktionen/Menuewahl.md`. Vorlagen: **Menu Order AI** (drei Empfehlungen in Sekunden, Bestell-Kniffe),
+**VikSchewa** (deutsch, Allergie-Pass in der Landessprache, versteckte Zutaten), **Nellie** (viele Einschränkungen, Rangliste).
+Eigene Umsetzung, keine fremden Texte, Bilder oder Namen.
+
+| Übernommen von | Funktion oder Ablauf | Stand |
+| --- | --- | --- |
+| Menu Order AI | Foto der Karte, drei Empfehlungen mit Grund | gebaut, dazu „Lieber nicht“ |
+| Menu Order AI | Bestell-Kniffe je Gericht | gebaut |
+| Menu Order AI | Ziele (leicht, viel Eiweiß, wenig Kohlenhydrate) | gebaut |
+| Speisekarten Übersetzer | Mehrere Seiten auf einmal | gebaut (bis drei) |
+| Speisekarten Übersetzer | Foto aus einer anderen App teilen (Karte von der Webseite) | fehlt (Auswahl aus Fotos geht über den Kern) |
+| MenuGuide | Zahl der gelesenen Gerichte, antippbar zur Liste | gebaut |
+| Nellie, VikSchewa | Viele Einschränkungen und freie „mag ich nicht“-Wörter | gebaut: 13 Einträge; Lupine, Sulfite, Weichtiere, Krebstiere getrennt fehlen |
+| Nellie | Unpassende Gerichte nie oben | gebaut, auf dem iPhone nachgeprüft |
+| VikSchewa | Versteckte Zutat aus dem üblichen Rezept | gebaut: Zeile „Steht nicht auf der Karte, ist aber oft drin: …“, Rezept-Regel im Vermittler |
+| VikSchewa | Fertiger Satz für die Bedienung in der Landessprache, mit Vorlesen, Allergie immer drin | gebaut |
+| VikSchewa | Gericht erklärt und übersetzt | gebaut |
+| GradePlate | Alle Gerichte nach Passung | teilweise (Liste der gelesenen, noch ohne Sortierung) |
+| alle | Drumherum: Verlauf der Besuche, „gut gewählt“, Orte, Profil gemerkt | gebaut; „hat geschmeckt“ fließt noch nicht in die nächste Empfehlung |
+
+**Weggelassene Nachteile:** erfundene Bilder der Gerichte, Passung als Schulnote oder Prozent, Einzelzahl bei Kalorien,
+Wort „sicher“ bei Allergien (Fig, Spoonful), Punkte für Abnehm-Spritzen, neun Preise und Wochenabo (Menu Order AI).
+
+**Eigenes obendrauf:** „Lieber nicht“ mit Grund, Schwere als Wort mit Spanne zum Antippen, Sicherheit je Gericht in Worten,
+Nicht-Speisekarten (Fahrplan, Kassenbon) werden erkannt statt erfunden.
+
+**Lücken, in dieser Reihenfolge:** 1) fehlende EU-Allergene, 2) alle Gerichte nach Passung sortiert,
+3) „hat geschmeckt“ in die nächste Empfehlung, 4) Urlaubs-Pass (Geldfrage an Niels).
+
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 ### Freigabetest (vor dem Bau festgelegt)

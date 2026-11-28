@@ -272,6 +272,7 @@
 "paywall.b.checks" = "Photo checks with vet urgency";
 "paywall.b.followup" = "Follow-up photos with comparison";
 "paywall.b.record" = "Health record and vet report";
+"paywall.b.allpets" = "All your pets, no extra charge";
 "paywall.b.emergency" = "Emergency help, always free";
 "badge.first_check" = "First look";
 "badge.first_check.d" = "Did the first check";

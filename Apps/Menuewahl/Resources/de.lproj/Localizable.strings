@@ -72,7 +72,7 @@
 "dish.kcal.range" = "ca. %d–%d kcal";
 "dish.kcal.unknown" = "Kalorien unbekannt";
 "dish.tips" = "So bestellst du es besser";
-"dish.watch" = "Nachfragen: %@";
+"dish.watch" = "Steht nicht auf der Karte, ist aber oft drin: %@. Bitte nachfragen.";
 "dish.choose" = "Das nehme ich";
 "dish.chosen" = "Gewählt";
 "dish.waiter" = "Am Tisch zeigen";
