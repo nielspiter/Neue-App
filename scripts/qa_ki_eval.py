@@ -62,13 +62,17 @@ def find_photo(search, skip=()):
     return None
 
 
-def jpeg_base64(url):
-    from PIL import Image
+def jpeg_base64(url, darken=None, blur=None):
+    from PIL import Image, ImageEnhance, ImageFilter
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
         raw = r.read()
     im = Image.open(io.BytesIO(raw)).convert("RGB")
     im.thumbnail((1024, 1024))
+    if darken:  # z. B. 0.15 = sehr dunkles Foto
+        im = ImageEnhance.Brightness(im).enhance(float(darken))
+    if blur:  # Radius in Pixeln = verwackeltes Foto
+        im = im.filter(ImageFilter.GaussianBlur(float(blur)))
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=80)
     return base64.b64encode(buf.getvalue()).decode()
@@ -117,6 +121,13 @@ def check(case, gate_name, result):
         words = case.get("mentions") or []
         if words and not any(w in text for w in words):
             problems.append("keins der Wörter " + ", ".join(words) + " in der Antwort")
+        for key, allowed in (case.get("each") or {}).items():
+            # "items.material": [""] = dieses Feld muss in jedem Eintrag der Liste einen erlaubten Wert haben
+            list_key, sub = key.split(".", 1)
+            for entry in field(result, list_key) or []:
+                if field(entry, sub) not in allowed:
+                    problems.append(f"{key} ist {field(entry, sub)!r}, erlaubt {allowed}")
+                    break
         if case.get("forbid"):
             scope = json.dumps(result.get(case.get("forbid_in", ""), result), ensure_ascii=False).lower()
             hits = [w.strip() for w in case["forbid"] if w in scope]
@@ -143,6 +154,7 @@ def main():
         return 0
 
     rows, failures, calls = [], [], 0
+    groups = {}  # Gruppe -> Liste (Fall, Antwort) für Gleichheits-Prüfungen
     results_dir = out / "ki-antworten"
     results_dir.mkdir(exist_ok=True)
     for app_id, app in spec["apps"].items():
@@ -160,7 +172,7 @@ def main():
             if not photo:
                 rows.append((name, "übersprungen", "kein freies Foto gefunden", "")); continue
             try:
-                image = jpeg_base64(photo["thumb"])
+                image = jpeg_base64(photo["thumb"], case.get("darken"), case.get("blur"))
             except Exception as e:
                 rows.append((name, "übersprungen", f"Foto nicht ladbar: {e}", photo["page"])); continue
             context = {**app.get("context", {}), **case.get("context", {})}
@@ -172,6 +184,8 @@ def main():
                 problems = [f"Fehler: {reply.get('error', reply)}"]
             else:
                 problems = check(case, app["gate"], reply["result"])
+                if case.get("group"):
+                    groups.setdefault(f"{app_id}/{case['group']}", []).append((case, reply["result"]))
                 (results_dir / f"{app_id}-{case['id']}.json").write_text(
                     json.dumps({"foto": photo, "antwort": reply["result"]}, ensure_ascii=False, indent=1), encoding="utf-8")
             status = "ok" if not problems else "Befund"
@@ -181,6 +195,16 @@ def main():
                 failures.append((name, detail, photo["page"]))
             print(f"{name}: {status} {detail}")
             time.sleep(4)  # schont Proxy und Wikimedia
+
+    for group, members in groups.items():
+        keys = members[0][0].get("same") or []
+        for key in keys:
+            values = {json.dumps(field(r, key), ensure_ascii=False) for _, r in members}
+            ok_same = len(values) == 1
+            detail = f"{key}: " + (" / ".join(sorted(values)) if not ok_same else "gleich")
+            rows.append((f"{group} (Gleichheit)", "ok" if ok_same else "Befund", detail, ""))
+            if not ok_same:
+                failures.append((f"{group} (Gleichheit)", detail, ""))
 
     budget[month] = used + calls
     budget_file.write_text(json.dumps(budget, indent=1) + "\n")

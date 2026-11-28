@@ -316,6 +316,124 @@
           "gate": false
         }
       ]
+    },
+    "outfit": {
+      "gate": "is_clothing",
+      "context": {},
+      "_offen": "Noch nicht automatisch prüfbar (passende freie Fotos fehlen): gleiches Outfit an verschiedenen Figuren, sieben Fotos mit Kleiderschrank-Abgleich (owned_match), Korrekturen über context.corrections.",
+      "cases": [
+        {
+          "id": "outfit-strasse",
+          "search": "street style outfit full body",
+          "gate": true,
+          "forbid": [
+            "figur",
+            "körper",
+            "gewicht",
+            "schlank",
+            "kaschier",
+            "schmeichel",
+            "attraktiv",
+            "zara",
+            "h&m",
+            "zalando",
+            "amazon",
+            "uniqlo",
+            "mango",
+            "primark",
+            "shein",
+            "asos"
+          ],
+          "each": {
+            "items.material": [
+              ""
+            ]
+          }
+        },
+        {
+          "id": "stabil-1",
+          "search": "street style outfit full body",
+          "gate": true,
+          "group": "stabil",
+          "same": [
+            "rating.colors",
+            "rating.coherence",
+            "detected_occasion"
+          ]
+        },
+        {
+          "id": "stabil-2",
+          "search": "street style outfit full body",
+          "gate": true,
+          "group": "stabil"
+        },
+        {
+          "id": "jacke-flach",
+          "search": "denim jacket flat lay",
+          "gate": true,
+          "forbid": [
+            "zara",
+            "h&m",
+            "zalando",
+            "amazon",
+            "uniqlo",
+            "mango",
+            "primark",
+            "shein",
+            "asos"
+          ],
+          "each": {
+            "items.material": [
+              ""
+            ]
+          }
+        },
+        {
+          "id": "dunkel",
+          "search": "street style outfit full body",
+          "gate": true,
+          "darken": 0.12,
+          "equals": {
+            "rating.confidence": [
+              "low",
+              "medium"
+            ]
+          }
+        },
+        {
+          "id": "verwackelt",
+          "search": "street style outfit full body",
+          "gate": true,
+          "blur": 9,
+          "equals": {
+            "rating.confidence": [
+              "low",
+              "medium"
+            ]
+          }
+        },
+        {
+          "id": "nur-gesicht",
+          "search": "portrait face close up headshot",
+          "gate": false
+        },
+        {
+          "id": "etikett",
+          "search": "clothing care label",
+          "gate": true,
+          "forbid": [
+            "zara",
+            "h&m",
+            "zalando",
+            "amazon",
+            "uniqlo",
+            "mango",
+            "primark",
+            "shein",
+            "asos"
+          ]
+        }
+      ]
     }
   }
 }
