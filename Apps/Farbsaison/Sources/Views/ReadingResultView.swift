@@ -26,6 +26,7 @@ struct ReadingResultView: View {
     @State private var stored: ColorAnalysis?
     @State private var keepPhoto = false
     @State private var revealed = false
+    @State private var showCorrection = false
 
     /// Das gültige Ergebnis: bei bekanntem Foto das gespeicherte, sonst das neue.
     private var result: ColorAnalysis { stored ?? analysis }
@@ -237,6 +238,16 @@ struct ReadingResultView: View {
                 if !result.eyes.isEmpty { feature(T("reading.eyes"), result.eyes, "eye.fill") }
                 if !result.hair.isEmpty { feature(T("reading.hair"), result.hair, "scissors") }
                 feature(T("reading.metal"), T("metal.\(result.metal)"), "sparkle")
+                Button { showCorrection = true } label: {
+                    Label(T("correct.button"), systemImage: "pencil")
+                }
+                .font(theme.font(.subheadline, weight: .semibold))
+            }
+        }
+        .sheet(isPresented: $showCorrection) {
+            HintCorrectionSheet {
+                showCorrection = false
+                onRetake()
             }
         }
     }
@@ -287,7 +298,7 @@ struct ReadingResultView: View {
 
     private func save() {
         guard reading == nil, stored == nil else { return }
-        let hash = ColorInsights.fingerprint(image)
+        let hash = ColorInsights.fingerprint(image, hints: SelfHints(answers: OnboardingStore.load()).promptValue)
         if let known = ColorInsights.sameImage(hash, in: readings), let old = known.analysis {
             // Gleiches Foto, gleiches Ergebnis (Messlatte A9): nichts neu speichern.
             stored = old

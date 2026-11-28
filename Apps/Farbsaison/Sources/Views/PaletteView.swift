@@ -19,6 +19,9 @@ struct PaletteView: View {
                     if let reading = readings.first {
                         paletteCard(reading.type)
                         avoidCard(reading.type)
+                        if let other = ColorInsights.latestAnalysis(readings)?.runnerUpType, other != reading.type {
+                            compareCard(reading.type, other)
+                        }
                         styleCard(reading.type)
                         passCard(reading.type)
                         SectionHeader(T("palette.path"))
@@ -88,6 +91,43 @@ struct PaletteView: View {
                 }
             }
         }
+    }
+
+    /// Haupttyp und Nachbartyp nebeneinander: Wo liegen die Unterschiede?
+    private func compareCard(_ type: SeasonType, _ other: SeasonType) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("palette.compare")).font(theme.font(.headline, weight: .semibold))
+                HStack(alignment: .top, spacing: 14) {
+                    compareColumn(type)
+                    Divider()
+                    compareColumn(other)
+                }
+                if let difference = ColorInsights.latestAnalysis(readings)?.runnerUpDifference, !difference.isEmpty {
+                    Text(difference).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func compareColumn(_ type: SeasonType) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(type.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 4) {
+                ForEach(Array(type.palette.enumerated()), id: \.offset) { _, color in
+                    Button {
+                        shown = ShownColor(value: color)
+                    } label: {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(Color(hex: color))
+                            .aspectRatio(1, contentMode: .fit)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(ColorMath.word(color))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Schmuck, Make-up und Haar als kurze, feste Hinweise je Jahreszeit (keine KI).

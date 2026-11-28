@@ -19,6 +19,11 @@
 "hair.black" = "Black";
 "hair.red" = "Red or copper";
 "hair.grey" = "Grey or white";
+"eyes.blue_grey" = "Blue or grey";
+"eyes.green" = "Green";
+"eyes.hazel" = "Hazel";
+"eyes.light_brown" = "Light brown";
+"eyes.dark_brown" = "Dark brown";
 "q.veins.title" = "Veins on your wrist";
 "q.veins.sub" = "Look at the inside of your wrist in daylight.";
 "veins.blue" = "Mostly blue or purple";
@@ -318,3 +323,11 @@
 "badge.drape.d" = "First colour held under your face";
 "badge.neighbour" = "Cross-check";
 "badge.neighbour.d" = "Compared the neighbouring type in the drape test";
+"palette.compare" = "Your type and the neighbouring type";
+"correct.button" = "Hair or eyes not right?";
+"correct.title" = "Correct your details";
+"correct.eyes" = "Your eye colour";
+"correct.footer" = "Dyed hair? Enter the natural colour. Farbsaison then analyses your selfie again with these details, even the same photo.";
+"correct.save" = "Save and analyse again";
+"eyes.blue" = "Blue";
+"eyes.grey" = "Grey";

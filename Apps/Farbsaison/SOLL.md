@@ -99,6 +99,14 @@ direkt neben dem eigenen Gesicht vergleichen kann.
 - **„Make-up-/Haarfarben-Hinweise“:** Der Marktbericht warnt vor einer überladenen App zum Start. Vorschlag: nur als kurze Textliste aus der festen Palette, ohne Anprobe-Funktion.
 - **Preis:** Dressika kostet 12,49 $ für 12 Monate. Über den Preis gewinnt Farbsaison nicht; der Jahrespreis sollte trotzdem nicht weit darüber liegen. Preisfrage für den Inhaber vormerken.
 
+## 15. Funktionsvergleich: übernommen
+
+- Beide Paletten nebeneinander (Haupt- und Nachbartyp): gebaut, Reiter „Palette“.
+- Erkannte Haar- und Augenfarbe anzeigen und ändern: angezeigt im Ergebnis, „Haar oder Augen stimmen nicht?“ berichtigt
+  und wertet neu aus; auch im Profil.
+- Palette an Stilfaden übergeben: zurückgestellt, bis die Zusammenlegung im Bereich Stil entschieden ist.
+- Bezahlform: Standard 7 Tage gratis, dann Abo (Entscheidung des Inhabers); Einmalkauf bleibt als Frage vorgemerkt.
+
 ## 11. Freigabetest (Messlatte 3.0)
 
 - **Erkennbar:** Farbwirkung von Haut, Haar und Augen auf einem Foto bei Tageslicht; Kontrast zwischen ihnen; ob das

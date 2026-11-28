@@ -111,11 +111,12 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(SelfHints(hair: .golden).firstGuess, .neutral)
         XCTAssertFalse(SelfHints(answers: OnboardingAnswers()).hasAny)
         XCTAssertFalse(SelfHints(dyed: .natural).promptValue.contains("dyed"))
+        XCTAssertTrue(SelfHints(eyes: .lightBrown).promptValue.contains("eyes are light brown"))
     }
 
     func testSelfHintsRoundTrip() {
         var answers = OnboardingAnswers(values: ["birth": "1990"])
-        let hints = SelfHints(hair: .ash, dyed: .dyed, sun: .burnsThenTans, veins: .mixed)
+        let hints = SelfHints(hair: .ash, dyed: .dyed, sun: .burnsThenTans, veins: .mixed, eyes: .hazel)
         hints.apply(to: &answers)
         XCTAssertEqual(SelfHints(answers: answers), hints)
         XCTAssertEqual(answers["birth"], "1990")
@@ -180,6 +181,9 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertFalse(ColorInsights.fingerprint(red).isEmpty)
         XCTAssertEqual(ColorInsights.fingerprint(red), ColorInsights.fingerprint(red))
         XCTAssertNotEqual(ColorInsights.fingerprint(red), ColorInsights.fingerprint(image(.blue)))
+        // Nach einer Berichtigung der Angaben wird dasselbe Foto neu ausgewertet
+        XCTAssertNotEqual(ColorInsights.fingerprint(red), ColorInsights.fingerprint(red, hints: "eyes are hazel"))
+        XCTAssertEqual(ColorInsights.fingerprint(red, hints: "x"), ColorInsights.fingerprint(red, hints: "x"))
     }
 
     func testScale() {

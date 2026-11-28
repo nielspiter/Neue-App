@@ -41,7 +41,7 @@ enum AppRecipe {
             yearlyID: "farbsaison.premium.yearly",
             monthlyID: "farbsaison.premium.monthly",
             weeklyID: nil,
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/farbsaison/privacy.html")!,

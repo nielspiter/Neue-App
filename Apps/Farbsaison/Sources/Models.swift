@@ -88,6 +88,13 @@ enum DyedHint: String, CaseIterable, Identifiable {
     var title: String { T("dyed.\(rawValue)") }
 }
 
+/// Augenfarbe: nicht im Fragebogen, nur zum Berichtigen, wenn die KI sie falsch erkannt hat (Messlatte A11).
+enum EyeHint: String, CaseIterable, Identifiable {
+    case blue, grey, green, hazel, lightBrown = "light_brown", darkBrown = "dark_brown"
+    var id: String { rawValue }
+    var title: String { T("eyes.\(rawValue)") }
+}
+
 enum VeinHint: String, CaseIterable, Identifiable {
     case blue, green, mixed
     var id: String { rawValue }
@@ -125,12 +132,14 @@ struct SelfHints: Equatable {
     var dyed: DyedHint?
     var sun: SunHint?
     var veins: VeinHint?
+    var eyes: EyeHint?
 
-    init(hair: HairHint? = nil, dyed: DyedHint? = nil, sun: SunHint? = nil, veins: VeinHint? = nil) {
+    init(hair: HairHint? = nil, dyed: DyedHint? = nil, sun: SunHint? = nil, veins: VeinHint? = nil, eyes: EyeHint? = nil) {
         self.hair = hair
         self.dyed = dyed
         self.sun = sun
         self.veins = veins
+        self.eyes = eyes
     }
 
     init(answers: OnboardingAnswers) {
@@ -138,6 +147,7 @@ struct SelfHints: Equatable {
         dyed = DyedHint(rawValue: answers["dyed"] ?? "")
         sun = SunHint(rawValue: answers["sun"] ?? "")
         veins = VeinHint(rawValue: answers["veins"] ?? "")
+        eyes = EyeHint(rawValue: answers["eyes"] ?? "")
     }
 
     /// Summe der Hinweise: positiv = warm, negativ = kühl.
@@ -152,7 +162,7 @@ struct SelfHints: Equatable {
         }
     }
 
-    var hasAny: Bool { hair != nil || dyed != nil || sun != nil || veins != nil }
+    var hasAny: Bool { hair != nil || dyed != nil || sun != nil || veins != nil || eyes != nil }
 
     /// Kurzer Text für die KI (höchstens 300 Zeichen erlaubt).
     var promptValue: String {
@@ -161,6 +171,7 @@ struct SelfHints: Equatable {
         if dyed == .dyed { parts.append("hair is dyed right now, judge with the natural colour") }
         if let sun { parts.append("in the sun: \(sun.rawValue.replacingOccurrences(of: "_", with: " "))") }
         if let veins { parts.append("wrist veins look \(veins.rawValue)") }
+        if let eyes { parts.append("eyes are \(eyes.rawValue.replacingOccurrences(of: "_", with: " "))") }
         return parts.joined(separator: "; ")
     }
 
@@ -169,6 +180,7 @@ struct SelfHints: Equatable {
         answers["dyed"] = dyed?.rawValue
         answers["sun"] = sun?.rawValue
         answers["veins"] = veins?.rawValue
+        answers["eyes"] = eyes?.rawValue
     }
 }
 
@@ -243,9 +255,11 @@ enum ColorInsights {
     }
 
     /// Fingerabdruck eines Bildes aus einer kleinen Fassung, damit dasselbe Foto wiedererkannt wird.
-    static func fingerprint(_ image: UIImage) -> String {
+    /// Die eigenen Angaben gehören dazu: Nach einer Berichtigung wird dasselbe Foto neu ausgewertet.
+    static func fingerprint(_ image: UIImage, hints: String = "") -> String {
         let small = ImagePrep.resized(image, maxSide: 64)
-        guard let data = small.pngData() else { return "" }
+        guard var data = small.pngData() else { return "" }
+        data.append(Data(hints.utf8))
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 

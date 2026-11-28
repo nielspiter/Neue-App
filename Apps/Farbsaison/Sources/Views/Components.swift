@@ -354,3 +354,51 @@ struct DrapeShape: Shape {
         return path
     }
 }
+
+/// Erkannte Haar- oder Augenfarbe berichtigen und danach neu auswerten (Messlatte A11).
+/// Weil die Angaben in den Fingerabdruck eingehen, wird auch dasselbe Foto neu ausgewertet.
+struct HintCorrectionSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var hints = SelfHints(answers: OnboardingStore.load())
+    let onReanalyse: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(T("q.hair.title"), selection: $hints.hair) {
+                        Text(T("profile.unset")).tag(HairHint?.none)
+                        ForEach(HairHint.allCases) { Text($0.title).tag(HairHint?.some($0)) }
+                    }
+                    Picker(T("q.dyed.title"), selection: $hints.dyed) {
+                        Text(T("profile.unset")).tag(DyedHint?.none)
+                        ForEach(DyedHint.allCases) { Text($0.title).tag(DyedHint?.some($0)) }
+                    }
+                    Picker(T("correct.eyes"), selection: $hints.eyes) {
+                        Text(T("profile.unset")).tag(EyeHint?.none)
+                        ForEach(EyeHint.allCases) { Text($0.title).tag(EyeHint?.some($0)) }
+                    }
+                } footer: {
+                    Text(T("correct.footer"))
+                }
+                Section {
+                    Button(T("correct.save")) {
+                        save()
+                        onReanalyse()
+                    }
+                }
+            }
+            .navigationTitle(T("correct.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+            }
+        }
+    }
+
+    private func save() {
+        var answers = OnboardingStore.load()
+        hints.apply(to: &answers)
+        OnboardingStore.save(answers)
+    }
+}

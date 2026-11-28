@@ -12,7 +12,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 | Ordner / Anzeigename | `Apps/Farbsaison` / „Farbsaison“ |
 | Bundle-ID | `com.nielspiter.farbsaison` |
 | Proxy-ID | `colortype` (`proxy/src/recipes/colortype.ts`) |
-| Abos | `farbsaison.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `farbsaison.premium.monthly` (5,99 €); kein Wochenabo |
+| Abos | `farbsaison.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `farbsaison.premium.monthly` (5,99 €); kein Wochenabo |
 | Gratis | 3 Selfie-Auswertungen; Typ, Palette, Tücher-Probe, Verlauf und Farbpass bleiben immer frei; abgelehnte Fotos zählen nicht |
 | Aufbau | Menü „Dock“ mit Mittelknopf, Fragebogen mit Balken, Kacheln, Titel links, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Auswertungen), Bezahlseite „Spotlight“, Analyse als Liste zum Abhaken, runder Rahmen, Fahrplan als Punkte-Leiste, Karten mit Rand, Knöpfe Kapsel mit Verlauf, Hintergrund schlicht, Schrift normal/fett |
 | Menü | Typ · Palette · Tücher-Probe · Verlauf · Profil |
@@ -33,11 +33,12 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
   wird auf dem iPhone gerechnet (Lab-Farbraum, feste Tabellen) und so gekennzeichnet.
 - **Feste Paletten:** zwölf Farben und vier Meide-Farben je Typ; Farbe bildschirmfüllend zeigen; Farbpass als Bild.
   Schmuck, Make-up und Haarfarbe als kurze, feste Hinweise je Jahreszeit (keine Anprobe-Funktion).
+- **Beide Paletten nebeneinander:** Haupttyp und Nachbartyp unter „Palette“, mit dem Satz zum Unterschied.
 - **Verlauf:** jedes Selfie mit Licht-Angabe und ob es den Typ bestätigt; Erinnerung an das Bestätigungs-Selfie
   (morgen 11 Uhr), Abzeichen.
 - **Nächster Schritt:** bestätigen → Tücher-Probe → Farben nutzen.
 - **Kurzer Fragebogen:** natürliche Haarfarbe, gefärbt ja/nein, Sonnenreaktion, Adern. Daraus die erste Richtung auf
-  der Plan-Seite; die KI bekommt die Angaben als Hinweise. Im Profil berichtigbar; Typ selbst wählen oder zurück zum
+  der Plan-Seite; die KI bekommt die Angaben als Hinweise. Im Profil berichtigbar, dazu die Augenfarbe; im Ergebnis „Haar oder Augen stimmen nicht?“ berichtigt die Angaben und wertet neu aus (auch dasselbe Foto); Typ selbst wählen oder zurück zum
   erkannten Typ.
 - Ehrlicher Hinweis: Farbtypen sind eine Stil-Methode, keine Wissenschaft.
 
@@ -59,7 +60,7 @@ nichts) → KI-Dienst (derzeit OpenAI).
 | `app` | `colortype` | je Auswertung | nein |
 | `locale`, `region` | Sprache und Land des iPhones | je Auswertung | nein, nur Sprache der Antwort |
 | `context.shots` | fester Text „selfie, then optional inner wrist“ | je Auswertung | nein |
-| `context.hints` | natürliche Haarfarbe, gefärbt ja/nein, Reaktion auf Sonne, Farbe der Adern (nur wenn angegeben) | je Auswertung | ja, gewollt als Hinweis zur Naturfarbe; die KI-Anweisung sagt, dass das Foto entscheidet |
+| `context.hints` | natürliche Haarfarbe, gefärbt ja/nein, Reaktion auf Sonne, Farbe der Adern, berichtigte Augenfarbe (nur wenn angegeben) | je Auswertung | ja, gewollt als Hinweis zur Naturfarbe; die KI-Anweisung sagt, dass das Foto entscheidet |
 | Kopfzeile `X-Device-Id` | zufällige Kennung ohne Personenbezug, nur gegen Missbrauch | je Auswertung | nein |
 
 Nicht übertragen: Geburtsjahr, Verlauf, gewählter Typ, Fotos der Tücher-Probe (die bleiben immer auf dem Gerät).

@@ -19,6 +19,11 @@
 "hair.black" = "Schwarz";
 "hair.red" = "Rot oder Kupfer";
 "hair.grey" = "Grau oder Weiß";
+"eyes.blue_grey" = "Blau oder Grau";
+"eyes.green" = "Grün";
+"eyes.hazel" = "Haselnuss";
+"eyes.light_brown" = "Hellbraun";
+"eyes.dark_brown" = "Dunkelbraun";
 "q.veins.title" = "Adern am Handgelenk";
 "q.veins.sub" = "Schau bei Tageslicht auf die Innenseite deines Handgelenks.";
 "veins.blue" = "Eher blau oder lila";
@@ -318,3 +323,11 @@
 "badge.drape.d" = "Erste Farbe unter dein Gesicht gelegt";
 "badge.neighbour" = "Gegenprobe";
 "badge.neighbour.d" = "Nachbartyp in der Tücher-Probe verglichen";
+"palette.compare" = "Dein Typ und der Nachbartyp";
+"correct.button" = "Haar oder Augen stimmen nicht?";
+"correct.title" = "Angaben berichtigen";
+"correct.eyes" = "Deine Augenfarbe";
+"correct.footer" = "Gefärbtes Haar? Gib die Naturfarbe an. Danach wertet Farbsaison dein Selfie mit diesen Angaben neu aus, auch dasselbe Foto.";
+"correct.save" = "Speichern und neu auswerten";
+"eyes.blue" = "Blau";
+"eyes.grey" = "Grau";

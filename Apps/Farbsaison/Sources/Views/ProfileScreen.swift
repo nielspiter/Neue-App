@@ -53,6 +53,10 @@ struct ProfileScreen: View {
                         Text(T("profile.unset")).tag(SunHint?.none)
                         ForEach(SunHint.allCases) { Text($0.title).tag(SunHint?.some($0)) }
                     }
+                    Picker(T("correct.eyes"), selection: $hints.eyes) {
+                        Text(T("profile.unset")).tag(EyeHint?.none)
+                        ForEach(EyeHint.allCases) { Text($0.title).tag(EyeHint?.some($0)) }
+                    }
                     Picker(T("q.veins.title"), selection: $hints.veins) {
                         Text(T("profile.unset")).tag(VeinHint?.none)
                         ForEach(VeinHint.allCases) { Text($0.title).tag(VeinHint?.some($0)) }
