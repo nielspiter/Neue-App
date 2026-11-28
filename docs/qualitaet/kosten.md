@@ -14,3 +14,4 @@
 | 2026-11-28 19:40 UTC | Konzept-Gegenlesen | 1 | 0.28 $ |
 | 2026-11-28 20:00 | Testfotos entwicklung (claude/project-thread-hebc7k) | 21 | 0.06 € |
 | 2026-11-28 21:02 | Testfotos entwicklung (claude/project-thread-hebc7k) | 49 | 0.24 € |
+| 2026-11-28 21:46 | Testfotos entwicklung (claude/project-thread-hebc7k) | 13 | 0.08 € |

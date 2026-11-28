@@ -90,11 +90,11 @@ enum ScreenshotSupport {
               let url = Bundle.main.url(forResource: "DemoColor", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(ColorAnalysis.self, from: data) else { return }
-        // Erfundener Verlauf: zwei Selfies bestätigen den Typ, eines bei Kunstlicht wich ab und wurde festgehalten.
+        // Ein Selfie bestätigt den Typ, eines bei Kunstlicht wich ab und wurde festgehalten.
+        // Das Demo-Ergebnis ist dann das zweite bestätigende Selfie: überall „Sicherheit: mittel“.
         let samples: [(String, String, Int)] = [
-            ("soft_summer", "good", 9),
-            ("soft_autumn", "ok", 5),
-            ("soft_summer", "good", 1)
+            ("soft_summer", "good", 6),
+            ("soft_autumn", "ok", 2)
         ]
         var previous: SeasonType?
         for (index, sample) in samples.enumerated() {
@@ -107,10 +107,31 @@ enum ScreenshotSupport {
                 reading.chosenRaw = locked.rawValue
             }
             previous = reading.type
+            if index == 0 { reading.photo = demoPortrait().jpegData(compressionQuality: 0.85) }
             context.insert(reading)
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
+    }
+
+    /// Gezeichnetes Platzhalter-Porträt (kein echtes Gesicht) für das Bildschirmfoto der Tücher-Probe.
+    static func demoPortrait() -> UIImage {
+        let size = CGSize(width: 600, height: 800)
+        return UIGraphicsImageRenderer(size: size).image { ctx in
+            UIColor(red: 0.90, green: 0.90, blue: 0.88, alpha: 1).setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+            UIColor(red: 0.62, green: 0.55, blue: 0.47, alpha: 1).setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 130, y: 90, width: 340, height: 420))
+            ctx.cgContext.fill(CGRect(x: 130, y: 300, width: 340, height: 300))
+            UIColor(red: 0.93, green: 0.80, blue: 0.74, alpha: 1).setFill()
+            ctx.cgContext.fill(CGRect(x: 250, y: 470, width: 100, height: 140))
+            ctx.cgContext.fillEllipse(in: CGRect(x: 175, y: 160, width: 250, height: 330))
+            UIColor(red: 0.42, green: 0.48, blue: 0.47, alpha: 1).setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 230, y: 290, width: 30, height: 20))
+            ctx.cgContext.fillEllipse(in: CGRect(x: 340, y: 290, width: 30, height: 20))
+            UIColor(red: 0.78, green: 0.55, blue: 0.56, alpha: 1).setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 265, y: 405, width: 70, height: 22))
+        }
     }
 }

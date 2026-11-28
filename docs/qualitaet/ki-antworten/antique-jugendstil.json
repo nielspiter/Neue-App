@@ -8,103 +8,126 @@
  "antwort": {
   "is_antique_or_art": true,
   "object": {
-   "title": "Jugendstil-Vase mit silhouettenartiger Frauenfigur und Landschaftsdekor",
-   "category": "glass",
-   "material": "Glas, vermutlich mit Metalloxid-/Überfangdekor",
+   "title": "Jugendstil-Vase mit Frauenfigur und Pflanzenmotiv",
+   "category": "porcelain_ceramics",
+   "material": "Keramik mit Glasur",
    "maker": "",
    "style": "Jugendstil",
-   "origin": ""
+   "origin": "wahrscheinlich Europa, eventuell Deutschland"
   },
   "identification": {
    "confidence": "medium",
-   "reason": "Die ovale Form, der flächige Natur-/Landschaftsdekor und die dunkel ausgesparte Figurensilhouette sprechen für eine dekorative Jugendstil-Vase; ein Hersteller ist auf dem Foto nicht lesbar."
+   "reason": "Die bauchige Form, die matte/irisiert wirkende Oberfläche und das stilisierte figürliche Relief passen gut zu Jugendstil-Keramik; ein klar lesbares Herstellerzeichen ist auf dem Foto nicht erkennbar."
   },
+  "alternatives": [
+   {
+    "title": "Reproduzierte dekorative Kunstkeramik um 1900",
+    "why": "Die dekorative Wirkung und die stark stilisierte Oberfläche könnten auch für eine spätere Nachahmung sprechen."
+   },
+   {
+    "title": "Steinzeug- oder Fayence-Vase eines kleineren Ateliers",
+    "why": "Form und Dekor sind typisch für kleinere Werkstätten, ohne sichtbares Markenmerkmal lässt sich der Hersteller nicht eingrenzen."
+   }
+  ],
   "period": {
    "label": "um 1900 bis 1925",
    "year_from": 1900,
    "year_to": 1925,
-   "confidence": "medium"
+   "confidence": "low"
   },
-  "period_reason": "Die organische Form, die stilisierte Figur und der ornamental-fließende Dekor wirken typisch für den Jugendstil bzw. die frühe Art-Nouveau- bis Art-Déco-Übergangszeit.",
+  "period_reason": "Die organische Form, die asymmetrische Linienführung und das Jugendstil-Relief sprechen für die Zeit um 1900; ohne Unterseite/Marke bleibt die Datierung unsicher.",
   "reproduction_risk": "medium",
   "authenticity_signals": [
-   "Dekor und Form wirken handwerklich und nicht wie ein modernes Massenprodukt",
-   "die unruhige, matt glänzende Oberfläche kann auf ältere Technik oder auch auf spätere Dekoration hindeuten",
-   "ohne Bodenfoto sind Glasart, Marke und eventuelle Signatur nicht prüfbar",
-   "keine eindeutig moderne Naht oder Serienkennzeichnung erkennbar"
+   "Oberfläche und Dekor wirken altersgerecht und nicht wie glatter Massen-Druck.",
+   "Die Form ist aufwendig und spricht eher für kunstgewerbliche Produktion als für modernes Dekor.",
+   "Ohne Foto von Boden, Marke und Glasurunterseite ist eine spätere Reproduktion nicht auszuschließen."
   ],
   "marks": [],
   "checklist": [
    {
     "id": "maker_mark",
-    "title": "Boden auf Herstellerzeichen prüfen",
-    "where": "Unterseite des Fußes und am Standring",
-    "why": "Ein lesbares Zeichen könnte Herkunft, Werkstatt und Wert deutlich erhöhen.",
+    "title": "Herstellerzeichen prüfen",
+    "where": "am Boden und am Fußrand",
+    "why": "Ein lesbares Markenzeichen kann Hersteller, Herkunft und Preis stark verändern.",
     "status": "not_visible"
    },
    {
     "id": "signature",
-    "title": "Eventuelle Signatur oder Ätzung suchen",
-    "where": "Am unteren Rand der Wandung und nahe dem Fuß",
-    "why": "Eine Signatur kann die Zuschreibung und den Preis stark beeinflussen.",
+    "title": "Signatur oder Modellnummer suchen",
+    "where": "unterseitig, nahe Sockel oder in der Glasurvertiefung",
+    "why": "Ein Künstler- oder Modellvermerk kann das Objekt genauer zuordnen.",
     "status": "not_visible"
    },
    {
     "id": "construction",
-    "title": "Glasaufbau auf Schichten/Überfang prüfen",
-    "where": "Am Rand, an hellen Stellen und im Mundrand",
-    "why": "So lässt sich erkennen, ob es sich um geätztes, bemaltes oder gegossenes Glas handelt.",
+    "title": "Boden und Aufbau kontrollieren",
+    "where": "Unterseite des Fußes, Innenrand der Öffnung",
+    "why": "Handwerkliche Spuren, Formnaht oder Schleifspuren helfen bei Datierung und Originalität.",
+    "status": "not_visible"
+   },
+   {
+    "id": "material",
+    "title": "Material und Glasur genau prüfen",
+    "where": "an Rand, Fuß und unauffälligen Stellen",
+    "why": "Keramik, Steinzeug oder Porzellan sind für die Einordnung wichtig.",
     "status": "unclear"
    },
    {
     "id": "wear",
-    "title": "Stand- und Randabrieb kontrollieren",
-    "where": "Am Fußring und am oberen Rand",
-    "why": "Echter Alterungsverschleiß passt besser zu älterem Glas als neuere Gebrauchsspuren.",
+    "title": "Abnutzung an hochstehenden Stellen ansehen",
+    "where": "Kanten, Fuß, Relief und Öffnungsrand",
+    "why": "Echte Alterung zeigt sich oft an exponierten Stellen und beeinflusst den Wert.",
     "status": "unclear"
-   },
-   {
-    "id": "damage",
-    "title": "Haarrisse, Chips und Restaurierungen suchen",
-    "where": "Am Mundrand, an den Ecken der Schulter und am Fuß",
-    "why": "Schäden wirken sich bei dekorativem Glas deutlich auf den Verkaufspreis aus.",
-    "status": "not_visible"
    }
   ],
   "condition": {
    "grade": "good",
    "damages": [
-    "Keine eindeutigen Schäden im Foto erkennbar; Boden und Rand nicht geprüft."
+    "Keine sicheren Brüche oder Chips auf dem Foto erkennbar; mögliche kleine Oberflächenalterung und ungleichmäßige Glasur."
    ],
-   "summary": "Der äußere Eindruck ist gut, aber die genaue Erhaltung kann ohne Boden- und Detailfotos nur eingeschränkt beurteilt werden."
+   "summary": "Von vorn insgesamt guter Eindruck; der genaue Erhaltungszustand ist ohne Unterseite und Detailfotos nur eingeschränkt beurteilbar."
   },
   "value": {
    "low": 120,
    "typical": 250,
-   "high": 450,
+   "high": 500,
    "currency": "EUR"
   },
-  "value_confidence": "low",
-  "value_basis": "Schätzung anhand des Fotos für eine dekorative Jugendstil- oder Jugendstil-nahe Glasvase ohne gesicherten Hersteller; vergleichbare Stücke erzielen privat meist nur mittlere dreistellige Beträge, wenn kein namhafter Entwerfer nachweisbar ist.",
+  "value_confidence": "medium",
+  "value_basis": "Schätzung anhand von Fotos für eine dekorative Jugendstil-Keramik ohne lesbare Marke; vergleichbare Stücke erzielen privat meist niedrige bis mittlere dreistellige Beträge, je nach Größe, Zustand und Hersteller.",
   "dealer_price": {
-   "low": 220,
-   "high": 650
+   "low": 250,
+   "high": 800
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 250,
+    "high": 500
+   },
+   "used": {
+    "low": 120,
+    "high": 250
+   },
+   "damaged": {
+    "low": 40,
+    "high": 100
+   }
   },
   "appraisal": {
-   "recommended": false,
-   "reason": "Der Wert liegt voraussichtlich unter 500 EUR und ein Hersteller ist nicht erkennbar; eine Fachprüfung lohnt vor allem nur bei vermutetem Namen oder sichtbarer Signatur.",
+   "recommended": true,
+   "reason": "Eine sichere Zuschreibung ist ohne Bodenfoto nicht möglich, und bei Jugendstil-Keramik kann die Marke den Wert deutlich verändern.",
    "expert": "specialist_dealer"
   },
   "selling": {
-   "best_channel": "online_auction",
-   "note": "Für dekoratives Glas ohne klaren Namen ist ein gut fotografierter Online-Verkauf meist am sinnvollsten."
+   "best_channel": "specialist_dealer",
+   "note": "Für eine dekorative Vase mit möglichem Sammlerwert ist ein Händler für Jugendstil/Keramik meist sinnvoller als ein Flohmarktverkauf."
   },
   "care_tips": [
-   "Nicht reinigen oder polieren, bevor der Boden und eventuelle Zeichen dokumentiert sind.",
-   "Vor direkter Sonne und starken Temperaturschwankungen schützen.",
-   "Keine Klebe- oder Poliermittel an Rand und Fuß verwenden."
+   "Nicht mit Scheuermitteln oder Metallpolitur reinigen, das kann die Oberfläche beschädigen.",
+   "Nicht am Rand oder Relief anheben, sondern unten am Fuß.",
+   "Vor direkter Sonne und großen Temperaturschwankungen schützen."
   ],
-  "search_query": "Jugendstil Glasvase Figur",
-  "note": "Ohne Foto von Unterseite und eventuellen Marken bleibt die Zuschreibung unsicher."
+  "search_query": "Jugendstil Vase Frau Relief",
+  "note": "Die Einschätzung bleibt unsicher, weil Boden, Marke und Maßangaben fehlen."
  }
 }

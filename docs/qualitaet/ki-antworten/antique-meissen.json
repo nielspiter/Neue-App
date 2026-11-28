@@ -8,101 +8,125 @@
  "antwort": {
   "is_antique_or_art": true,
   "object": {
-   "title": "Porzellanservice mit Zwiebelmuster-Dekor",
+   "title": "Porzellan-Gedeck mit Zwiebelmuster, vermutlich aus mehreren Teilen zusammengetragen",
    "category": "porcelain_ceramics",
    "material": "Porzellan",
    "maker": "",
-   "style": "Delft-/Zwiebelmuster-inspiriert, dekorativ",
-   "origin": "unbekannt"
+   "style": "Zwiebelmuster / Blau-Weiß",
+   "origin": "Deutschland oder Böhmen"
   },
   "identification": {
    "confidence": "medium",
-   "reason": "Mehrteiliges weiß-blaues Porzellanservice mit durchbrochenem Teller und typischem Zwiebelmuster-/Blumenmotiv; kein Lesemark oder Herstellerzeichen sichtbar."
+   "reason": "Die blau-weiße Zwiebelmuster-Dekoration und die typische Formensprache von Teller, Tasse, Schälchen und Krug sind klar erkennbar; ein Hersteller ist auf dem Foto nicht lesbar."
   },
+  "alternatives": [
+   {
+    "title": "spätere Reproduktion im Zwiebelmuster",
+    "why": "Das Dekor ist sehr verbreitet und wird oft neu produziert; ohne Bodenmarken bleibt das offen."
+   },
+   {
+    "title": "zusammengestelltes Service aus verschiedenen Serien",
+    "why": "Die sichtbaren Teile wirken stilistisch passend, aber nicht zwingend aus einem einzigen kompletten Service."
+   }
+  ],
   "period": {
-   "label": "20. Jahrhundert, vermutlich Mitte bis spätes 20. Jahrhundert",
+   "label": "20. Jahrhundert, wohl Mitte bis spätes 20. Jh.",
    "year_from": 1950,
    "year_to": 1990,
    "confidence": "low"
   },
-  "period_reason": "Die gleichmäßige Bemalung, die saubere Glasur und die dekorative, eher moderne Formgebung sprechen eher für eine spätere Serienfertigung als für ein älteres Stück.",
+  "period_reason": "Die saubere, gleichmäßige Blaudekoration und die wohl maschinell/serienmäßig wirkende Form deuten eher auf eine spätere Produktion als auf frühes historisches Porzellan.",
   "reproduction_risk": "high",
   "authenticity_signals": [
-   "Sehr sauberes, gleichmäßiges Blau-Weiß-Dekor ohne erkennbare Alterungsspuren",
-   "Kein Marken- oder Manufakturzeichen auf der sichtbaren Unterseite erkennbar",
-   "Die durchbrochene Schale wirkt dekorativ und wahrscheinlich industriell gefertigt",
-   "Das Zwiebelmuster ist ein häufig reproduzierter Klassiker"
+   "gleichmäßige, sehr saubere Unterglasur-Blauzeichnung",
+   "gängiges, häufig reproduziertes Zwiebelmuster",
+   "keine Bodenmarken oder Manufakturzeichen sichtbar",
+   "mehrere unterschiedliche Teile, vermutlich nicht als Original-Set nachweisbar"
   ],
   "marks": [],
   "checklist": [
    {
     "id": "maker_mark",
-    "title": "Bodenmarke prüfen",
-    "where": "Auf der Unterseite von Teller, Schale, Tasse und Kännchen",
-    "why": "Eine Manufakturmarke oder ein Herkunftsstempel kann Hersteller, Alter und Wert deutlich verändern.",
-    "status": "not_visible"
-   },
-   {
-    "id": "label",
-    "title": "Papieretikett oder Aufkleber suchen",
-    "where": "Unterseiten und Standringe aller Teile",
-    "why": "Ein alter Händleraufkleber oder Exportstempel kann die Einordnung präzisieren.",
+    "title": "Bodenmarken aller Teile prüfen",
+    "where": "Unterseite von Teller, Tasse, Schälchen und Krug",
+    "why": "Eine lesbare Marke kann Hersteller, Zeitraum und Sammlerwert deutlich ändern.",
     "status": "not_visible"
    },
    {
     "id": "construction",
-    "title": "Masse und Klang prüfen",
-    "where": "An den dünnen Rändern und beim leichten Anschlagen",
-    "why": "Feines, hartes Porzellan unterscheidet sich oft von billigerem Steingut oder späteren Dekorstücken.",
-    "status": "unclear"
+    "title": "Form und Fußringe vergleichen",
+    "where": "Unterseiten und Standringe der Stücke",
+    "why": "Handgemachte oder ältere Stücke zeigen oft andere Bodenformen als spätere Serienware.",
+    "status": "not_visible"
    },
    {
-    "id": "wear",
-    "title": "Abrieb an den Standringen ansehen",
-    "where": "Unterseiten und Bodenkanten",
-    "why": "Gleichmäßiger, echter Gebrauch kann für Alter sprechen; frische Schleifspuren deuten eher auf jüngere Ware.",
+    "id": "material",
+    "title": "Lichtdurchlässigkeit und Porzellanmasse prüfen",
+    "where": "Dünnere Wandungen gegen Licht halten",
+    "why": "Feines Hartporzellan unterscheidet sich oft von einfacherem Gebrauchsporzellan.",
     "status": "not_visible"
    },
    {
     "id": "damage",
-    "title": "Haarrisse und Chips kontrollieren",
-    "where": "Ränder der durchbrochenen Schale, Tassenrand, Tüllenrand des Kännchens",
-    "why": "Schäden drücken den Verkaufspreis bei Porzellan oft deutlich.",
+    "title": "Risse, Chips und Haarrisse suchen",
+    "where": "Rand, Tülle, Henkel, Unterseiten der Ränder",
+    "why": "Zustand beeinflusst den Verkaufspreis bei solchen Gebrauchsobjekten stark.",
     "status": "unclear"
+   },
+   {
+    "id": "label",
+    "title": "Etiketten oder alte Inventaraufkleber suchen",
+    "where": "Unterseiten, Kanten, Karton falls vorhanden",
+    "why": "Alte Händler- oder Haushaltsaufkleber helfen bei Datierung und Herkunft.",
+    "status": "not_visible"
    }
   ],
   "condition": {
    "grade": "good",
    "damages": [],
-   "summary": "Auf dem Foto sind keine klaren Chips, Risse oder Reparaturen erkennbar; eine sichere Zustandsprüfung ist wegen der Perspektive nur eingeschränkt möglich."
+   "summary": "Auf dem Foto keine klaren Chips oder Brüche erkennbar; der tatsächliche Zustand aller Teile ist aber nur eingeschränkt beurteilbar."
   },
   "value": {
    "low": 20,
-   "typical": 45,
-   "high": 90,
+   "typical": 50,
+   "high": 120,
    "currency": "EUR"
   },
-  "value_confidence": "low",
-  "value_basis": "Schätzung nach Foto für ein dekoratives, vermutlich seriengefertigtes Blau-Weiß-Porzellanservice ohne erkennbaren Hersteller; vergleichbare Stücke erzielen privat meist nur niedrige zweistellige Beträge.",
+  "value_confidence": "medium",
+  "value_basis": "Schätzung nach Foto für ein häufiges Zwiebelmuster-Gebrauchsensemble ohne sichtbare Marke; vergleichbare Stücke erzielen privat meist nur niedrige zweistellige bis niedrige dreistellige Eurobeträge.",
   "dealer_price": {
-   "low": 60,
-   "high": 140
+   "low": 40,
+   "high": 180
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 50,
+    "high": 120
+   },
+   "used": {
+    "low": 20,
+    "high": 60
+   },
+   "damaged": {
+    "low": 10,
+    "high": 30
+   }
   },
   "appraisal": {
    "recommended": false,
-   "reason": "Der Wert ist wahrscheinlich eher gering; nur bei einer gefundenen Marken- oder Manufakturzuordnung könnte sich eine genauere Prüfung lohnen.",
+   "reason": "Der Marktwert ist eher niedrig bis moderat und ohne sichtbare Marke ist eine Vor-Ort-Prüfung meist nicht wirtschaftlich.",
    "expert": "specialist_dealer"
   },
   "selling": {
    "best_channel": "online_auction",
-   "note": "Als Set lässt sich so ein dekoratives Porzellanservice online meist besser verkaufen als im lokalen Handel."
+   "note": "Als Konvolut mit guten Fotos und Maßangaben lässt sich so etwas online meist besser verkaufen als im Antiquitätenladen."
   },
   "care_tips": [
-   "Nicht in die Spülmaschine geben und nicht aggressiv reinigen.",
-   "Keine Chips oder Risse selbst kleben.",
-   "Staub nur trocken oder mit leicht feinem Tuch entfernen, nicht scheuern."
+   "Nicht in die Spülmaschine geben, wenn alte Dekore oder Vergoldungen vorhanden sind.",
+   "Keine Risse selbst kleben, das senkt den Wert deutlich.",
+   "Trocken und stoßgeschützt lagern, besonders an Rand und Tülle."
   ],
   "search_query": "Zwiebelmuster Porzellan blau weiß",
-  "note": "Ohne Bodenmarke bleibt die Zuordnung zu Hersteller und genauer Zeitspanne unsicher."
+  "note": "Ohne Bodenmarken und Detailfotos ist Hersteller und genaue Datierung nicht sicher."
  }
 }

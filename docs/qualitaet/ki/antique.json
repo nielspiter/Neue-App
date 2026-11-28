@@ -1,22 +1,45 @@
 {
  "app": "Fundwert",
  "recipe": "antique",
- "stand": "2026-11-28 18:26 UTC",
- "erkennungsrate": 1.0,
- "faelle_positiv": 7,
- "fehlfoto_ablehnung": 0.5,
+ "satz": "entwicklung",
+ "stand": "2026-11-28 21:46 UTC",
+ "code_stand": "153ae88",
+ "faelle": 11,
+ "faelle_ok": 9,
+ "uebersprungen": 0,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 2,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 1,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "erkennungsrate": 0.778,
+ "faelle_positiv": 9,
+ "positiv_ok": 7,
+ "fehlfoto_ablehnung": 1.0,
  "faelle_negativ": 2,
- "dauer_mittel_s": 6.4,
- "dauer_max_s": 7.1,
- "tokens_ein_mittel": 2728,
- "tokens_aus_mittel": 862,
- "kosten_cent_mittel": 0.56,
+ "negativ_ok": 2,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 6.7,
+ "dauer_max_s": 8.1,
+ "tokens_ein_mittel": 3025,
+ "tokens_aus_mittel": 887,
+ "kosten_cent_mittel": 0.59,
  "wiederholbarkeit": {
   "same": 3,
   "of": 3,
-  "max_spread": 0.375,
+  "max_spread": 0.344,
   "problems": [
-   "Wiederholung: Zahlen streuen bis 38%"
+   "Wiederholung: Zahlen streuen bis 34%"
   ]
- }
+ },
+ "pruef_stand": "8255e09010e0882b"
 }
