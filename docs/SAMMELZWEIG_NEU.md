@@ -2,6 +2,12 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 22:25 Wien (Mac-Stau: Einmischen in den Sammelzweig mit [skip ci])
+- Wer einen **auf dem eigenen Zweig grünen** Stand in den Sammelzweig einmischt, schreibt **`[skip ci]`** in die Merge-Nachricht.
+  Sonst baut der Sammelzweig dieselbe App ein zweites Mal und belegt einen der 5 Mac-Plätze (16 solche Läufe wurden am 28.11. abgebrochen).
+- Ändert der Stand ein Proxy-Rezept, danach `proxy.yml` von Hand starten (workflow_dispatch auf hebc7k) oder dem Übersichts-Strang Bescheid geben.
+- Kern-Stände (`Packages/`) bauen alle Apps: nur gebündelt einmischen, nach grünen Kern-Tests.
+
 ## 28.11.2026, 22:20 Wien (Messlatte 3.2 nach dem iPhone-Test des Inhabers)
 - **Messlatte 3.2** (`docs/MESSLATTE.md`). Neue Sperrpunkte für jede App:
   - **Nr. 24 Direktvergleich mit der allgemeinen KI:** zehn typische Fotos durch die App und durch ChatGPT oder Claude.
