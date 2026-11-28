@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 20:45 UTC",
+ "stand": "2026-11-28 22:08 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -439,7 +439,7 @@
    }
   },
   "Restlos": {
-   "gemessen": 10,
+   "gemessen": 14,
    "gesamt": 18,
    "befunde": [
     "Sperrfehler im verdeckten Freigabesatz",
@@ -465,10 +465,10 @@
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
-    "absturze": null,
-    "kontrast_verstoesse": null,
-    "abgeschnitten_grosse_schrift": null,
-    "ohne_beschriftung": null,
+    "absturze": 0,
+    "kontrast_verstoesse": 0,
+    "abgeschnitten_grosse_schrift": 0,
+    "ohne_beschriftung": 0,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.816,
     "aehnlichkeit_text": 0.016
@@ -563,12 +563,16 @@
    }
   },
   "Verkaufsklar": {
-   "gemessen": 9,
+   "gemessen": 16,
    "gesamt": 18,
    "befunde": [
     "Erkennungsrate Testfotos",
     "Wiederholbarkeit (gleiches Foto 5×)",
-    "Dauer je Auswertung (längste)"
+    "Dauer je Auswertung (längste)",
+    "Startzeit im Simulator",
+    "Kontrast-Verstöße",
+    "Abgeschnitten bei größter Schrift",
+    "Knöpfe ohne Vorlese-Beschriftung"
    ],
    "werte": {
     "freigabe_sperrfehler": 0,
@@ -588,15 +592,15 @@
     "dauer_mittel_s": 7.9,
     "dauer_max_s": 69.6,
     "kosten_cent_mittel": 0.59,
-    "startzeit_s": null,
+    "startzeit_s": 14.74,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
-    "absturze": null,
-    "kontrast_verstoesse": null,
-    "abgeschnitten_grosse_schrift": null,
-    "ohne_beschriftung": null,
-    "app_groesse_mb": null,
-    "aehnlichkeit_bild": null,
+    "absturze": 0,
+    "kontrast_verstoesse": 45,
+    "abgeschnitten_grosse_schrift": 2,
+    "ohne_beschriftung": 6,
+    "app_groesse_mb": 11.1,
+    "aehnlichkeit_bild": 0.828,
     "aehnlichkeit_text": 0.009
    }
   },
@@ -635,11 +639,15 @@
    }
   },
   "Wiederwert": {
-   "gemessen": 10,
+   "gemessen": 16,
    "gesamt": 18,
    "befunde": [
     "Erkennungsrate Testfotos",
-    "Wiederholbarkeit (gleiches Foto 5×)"
+    "Wiederholbarkeit (gleiches Foto 5×)",
+    "Startzeit im Simulator",
+    "Kontrast-Verstöße",
+    "Abgeschnitten bei größter Schrift",
+    "Knöpfe ohne Vorlese-Beschriftung"
    ],
    "werte": {
     "freigabe_sperrfehler": 0,
@@ -657,14 +665,14 @@
     "dauer_mittel_s": 2.3,
     "dauer_max_s": 3.2,
     "kosten_cent_mittel": 0.32,
-    "startzeit_s": null,
+    "startzeit_s": 18.76,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
-    "absturze": null,
-    "kontrast_verstoesse": null,
-    "abgeschnitten_grosse_schrift": null,
-    "ohne_beschriftung": null,
-    "app_groesse_mb": null,
+    "absturze": 0,
+    "kontrast_verstoesse": 44,
+    "abgeschnitten_grosse_schrift": 2,
+    "ohne_beschriftung": 3,
+    "app_groesse_mb": 9.8,
     "aehnlichkeit_bild": 0.832,
     "aehnlichkeit_text": 0.014
    }
