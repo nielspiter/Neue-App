@@ -173,4 +173,34 @@ final class StilfadenTests: XCTestCase {
         XCTAssertTrue(text.contains("Leder"))
         XCTAssertLessThanOrEqual(text.count, 290)
     }
+
+    func testEverySuggestionHasAReason() {
+        let pieces = [piece(.top, "#C62828", formality: 1), piece(.top, "#2E7D4F", formality: 5),
+                      piece(.bottom, "#E8B931", formality: 5), piece(.bottom, "#2F6FD1", formality: 1)]
+        for occasion in Occasion.allCases {
+            for weather in Weather.allCases {
+                for suggestion in OutfitPlanner.suggest(from: pieces, occasion: occasion, weather: weather) {
+                    XCTAssertFalse(suggestion.reasons.isEmpty, "\(occasion) \(weather)")
+                }
+            }
+        }
+    }
+
+    func testWearCalendar() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        calendar.firstWeekday = 2
+        let day = { (d: Int, m: Int) in calendar.date(from: DateComponents(year: 2026, month: m, day: d, hour: 9))! }
+        let marks = WearCalendar.days([day(3, 11), day(3, 11), day(28, 11), day(1, 12)], in: day(15, 11), calendar: calendar)
+        XCTAssertEqual(marks, [3: 2, 28: 1])
+        let layout = WearCalendar.layout(for: day(15, 11), calendar: calendar)
+        XCTAssertEqual(layout.count, 30)
+        XCTAssertEqual(layout.leading, 6) // 1. November 2026 ist ein Sonntag
+    }
+
+    func testStarterPiecesAreUniqueAndCoverBasics() {
+        XCTAssertEqual(Set(StarterPiece.all.map(\.key)).count, StarterPiece.all.count)
+        let categories = Set(StarterPiece.all.map(\.category))
+        XCTAssertTrue(categories.isSuperset(of: [.top, .bottom, .shoes]))
+    }
 }

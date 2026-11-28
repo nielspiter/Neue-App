@@ -59,6 +59,12 @@ Ganze Tabelle: `docs/branche/funktionen/Stilfaden.md` (14 Apps, 21 Funktionen). 
 - **Vorsprung:** Nutzen ab dem ersten Foto, kein Wort zum Körper, kein Konto, keine Obergrenze, kein Guthaben,
   Sicherung frei, Lücken statt Kauf-Tipps.
 - **Weglassen:** Körpertyp und Noten, Anprobe im Bild, Postfach durchsuchen, Gemeinschaft und Läden, Farbtyp (das ist Farbsaison).
+- **Umgesetzt (2026-11-28, Beleg: Code + Test, Foto folgt):** Grund zu jedem Vorschlag (`testEverySuggestionHasAReason`;
+  neue Gründe „Schick-Stufe passt“, „Länger nicht getragen“, „Beste Wahl aus deinem Schrank“); Monatsansicht der
+  getragenen Tage in der Bilanz (`WearCalendar`, `testWearCalendar`); eine Zahl zum Erzählen („Ich trage 72 % meines
+  Schranks“, Teilen-Knopf in der Bilanz); Start-Auswahl „Das trage ich oft“ bei leerem Schrank (zehn Grundteile, ohne Foto,
+  kostet keinen Check). Wiedererkennen messen: Fälle beim Test-Strang angefragt, braucht passende Fotos.
+  Offen: „Lohnt sich der Kauf?“ per Foto gegen den eigenen Schrank (eigener Auswerte-Modus, nächste Runde).
 
 ## 1. Für wen und wofür (ein Satz)
 
