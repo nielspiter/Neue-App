@@ -1,0 +1,119 @@
+import XCTest
+import SwiftData
+import PhotoCore
+@testable import Menuewahl
+
+final class MenuewahlTests: XCTestCase {
+    private func demo() throws -> MenuAnalysis {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoMenu", withExtension: "json"))
+        return try JSONDecoder().decode(MenuAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    func testDemoDecodes() throws {
+        let analysis = try demo()
+        XCTAssertTrue(analysis.isUsable)
+        XCTAssertEqual(analysis.top.count, 3)
+        XCTAssertEqual(analysis.top[0].rank, 1)
+        XCTAssertFalse(analysis.top[0].orderPhrase.isEmpty)
+        XCTAssertTrue(analysis.top[0].showsOriginal)
+    }
+
+    func testCleanedSortsClampsAndLimits() throws {
+        var analysis = try demo()
+        var extra = analysis.top[0]
+        extra.rank = 0
+        extra.fitScore = 140
+        extra.kcalLow = 900
+        extra.kcalHigh = 300
+        extra.price = -2
+        analysis.top.append(extra)
+        let cleaned = analysis.cleaned
+        XCTAssertEqual(cleaned.top.count, 3)
+        XCTAssertEqual(cleaned.top.map(\.rank), [1, 2, 3])
+        XCTAssertEqual(cleaned.top[0].fitScore, 100)
+        XCTAssertEqual(cleaned.top[0].kcalLow, 300)
+        XCTAssertEqual(cleaned.top[0].kcalHigh, 900)
+        XCTAssertEqual(cleaned.top[0].price, 0)
+    }
+
+    func testNotAMenuIsNotUsable() throws {
+        var analysis = try demo()
+        analysis.isMenu = false
+        XCTAssertFalse(analysis.isUsable)
+        analysis.isMenu = true
+        analysis.top = []
+        XCTAssertFalse(analysis.isUsable)
+    }
+
+    func testProfileContext() {
+        let answers = OnboardingAnswers(values: ["goal": "muscle", "restrictions": "vegetarian,vegan,nuts"])
+        let profile = DinerProfile(answers: answers)
+        XCTAssertEqual(profile.goal, .muscle)
+        let context = profile.context(hunger: .big)
+        XCTAssertEqual(context["goal"], "muscle")
+        XCTAssertEqual(context["restrictions"], "vegan, nut allergy")
+        XCTAssertNotNil(context["hunger"])
+        XCTAssertNil(DinerProfile(answers: OnboardingAnswers(values: ["restrictions": "none"])).context(hunger: .normal)["restrictions"])
+    }
+
+    func testProfileRoundTrip() {
+        var answers = OnboardingAnswers()
+        DinerProfile(goal: .lighter, restrictions: [.gluten, .seafood]).apply(to: &answers)
+        XCTAssertEqual(DinerProfile(answers: answers), DinerProfile(goal: .lighter, restrictions: [.gluten, .seafood]))
+        DinerProfile(goal: .balanced, restrictions: []).apply(to: &answers)
+        XCTAssertEqual(answers["restrictions"], "none")
+    }
+
+    func testPlaceKeyIgnoresCaseAccentsAndPunctuation() {
+        XCTAssertEqual(MenuInsights.placeKey("Café  Müller!"), MenuInsights.placeKey("cafe muller"))
+        XCTAssertEqual(MenuInsights.placeKey("  "), "")
+    }
+
+    @MainActor
+    func testPlacesAndAverages() throws {
+        let analysis = try demo()
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        func visit(_ name: String, rank: Int?, fit: Int, daysAgo: Int) -> Visit {
+            var copy = analysis
+            copy.restaurant.name = name
+            let visit = Visit(analysis: copy, goal: .lighter, photo: nil)
+            container.mainContext.insert(visit)
+            visit.date = Date.now.addingTimeInterval(Double(-daysAgo) * 86_400)
+            if let rank { visit.choose(analysis.top[rank - 1]); visit.chosenFit = fit }
+            return visit
+        }
+        let visits = [
+            visit("Trattoria da Lucia", rank: 1, fit: 90, daysAgo: 1),
+            visit("trattoria DA lucia", rank: 1, fit: 80, daysAgo: 5),
+            visit("Saigon Kitchen", rank: 2, fit: 60, daysAgo: 3),
+            visit("", rank: nil, fit: 0, daysAgo: 0)
+        ]
+        let places = MenuInsights.places(visits)
+        XCTAssertEqual(places.count, 2)
+        XCTAssertEqual(places[0].name, "Trattoria da Lucia")
+        XCTAssertEqual(places[0].visits, 2)
+        XCTAssertEqual(places[0].favourite, analysis.top[0].dish)
+        XCTAssertEqual(MenuInsights.averageFit(visits), 77)
+        XCTAssertEqual(MenuInsights.goodChoices(visits), 2)
+        XCTAssertEqual(MenuInsights.topPickShare(visits), 2.0 / 3.0, accuracy: 0.001)
+        XCTAssertNil(MenuInsights.averageFit([]))
+    }
+
+    @MainActor
+    func testForeignMenu() throws {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let visit = Visit(analysis: try demo(), goal: .balanced, photo: nil)
+        container.mainContext.insert(visit)
+        XCTAssertTrue(MenuInsights.isForeign(visit, deviceLanguage: "de"))
+        XCTAssertFalse(MenuInsights.isForeign(visit, deviceLanguage: "it"))
+        visit.menuLanguage = ""
+        XCTAssertFalse(MenuInsights.isForeign(visit, deviceLanguage: "de"))
+    }
+
+    func testFitWords() {
+        XCTAssertEqual(MenuInsights.fitWord(90), T("fit.great"))
+        XCTAssertEqual(MenuInsights.fitWord(70), T("fit.good"))
+        XCTAssertEqual(MenuInsights.fitWord(55), T("fit.ok"))
+        XCTAssertEqual(MenuInsights.fitWord(10), T("fit.low"))
+    }
+}

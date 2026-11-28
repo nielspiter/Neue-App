@@ -8,5 +8,64 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(analysis.isFoodScene)
         XCTAssertEqual(analysis.recipes.count, 3)
         XCTAssertFalse(analysis.recipes[0].steps.isEmpty)
+        XCTAssertTrue(analysis.ingredients.contains { $0.useWithinDays <= 2 })
+    }
+
+    func testOldAnswerWithoutShelfLifeStillDecodes() throws {
+        let json = #"{"name":"Milch","amount":"1 l"}"#.data(using: .utf8)!
+        let item = try JSONDecoder().decode(Ingredient.self, from: json)
+        XCTAssertEqual(item.category, "other")
+        XCTAssertEqual(item.useWithinDays, 5)
+        XCTAssertEqual(item.estValue, 0)
+    }
+
+    func testUrgency() {
+        XCTAssertEqual(Pantry.urgency(daysLeft: -1), .expired)
+        XCTAssertEqual(Pantry.urgency(daysLeft: 0), .today)
+        XCTAssertEqual(Pantry.urgency(daysLeft: 2), .soon)
+        XCTAssertEqual(Pantry.urgency(daysLeft: 3), .fine)
+    }
+
+    func testMatching() {
+        XCTAssertTrue(Pantry.matches("Eier", "eier"))
+        XCTAssertTrue(Pantry.matches("Reis", "Reis vom Vortag"))
+        XCTAssertTrue(Pantry.matches("Möhren", "mohren"))
+        XCTAssertFalse(Pantry.matches("Feta", "Zucchini"))
+        XCTAssertFalse(Pantry.matches("", "Zucchini"))
+    }
+
+    func testMergeDoesNotDuplicateAndKeepsEarlierDate() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let existing = PantryItem(name: "Feta", amount: "1 Packung", category: "dairy",
+                                  useBy: now.addingTimeInterval(86_400), estValue: 1.2, addedAt: now)
+        let result = Pantry.merge([
+            Ingredient(name: "feta", amount: "1/2 Packung", category: "dairy", useWithinDays: 5, estValue: 1),
+            Ingredient(name: "Spinat", amount: "", category: "produce", useWithinDays: 2, estValue: 1.5)
+        ], into: [existing], now: now)
+        XCTAssertEqual(result.refreshed, 1)
+        XCTAssertEqual(result.new.map(\.name), ["Spinat"])
+        XCTAssertEqual(existing.useBy, now.addingTimeInterval(86_400))
+        XCTAssertEqual(existing.amount, "1/2 Packung")
+    }
+
+    func testBalance() {
+        let a = PantryItem(name: "A", amount: "", category: "other", useBy: .now, estValue: 2)
+        a.usedAt = .now
+        let b = PantryItem(name: "B", amount: "", category: "other", useBy: .now, estValue: 1)
+        b.discardedAt = .now
+        let c = PantryItem(name: "C", amount: "", category: "other", useBy: .now, estValue: 5)
+        let balance = Pantry.balance([a, b, c])
+        XCTAssertEqual(balance.usedCount, 1)
+        XCTAssertEqual(balance.wastedCount, 1)
+        XCTAssertEqual(balance.usedValue, 2)
+        XCTAssertEqual(balance.rescueRate, 0.5)
+    }
+
+    func testTimerMinutes() {
+        XCTAssertEqual(Pantry.timerMinutes(in: "In der Pfanne 4 Minuten anbraten."), 4)
+        XCTAssertEqual(Pantry.timerMinutes(in: "Bake for 20 minutes."), 20)
+        XCTAssertEqual(Pantry.timerMinutes(in: "8-10 Min. köcheln lassen"), 8)
+        XCTAssertNil(Pantry.timerMinutes(in: "Zucchini würfeln."))
+        XCTAssertNil(Pantry.timerMinutes(in: "Ofen auf 200 Grad vorheizen."))
     }
 }
