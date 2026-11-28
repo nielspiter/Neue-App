@@ -128,11 +128,13 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
 
     var body: some View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 Section {
+                    Toggle(T("profile.showPrice"), isOn: $showPrice)
                     Stepper(value: Binding(get: { goalStored > 0 ? goalStored : 100 }, set: { goalStored = $0 }), in: 25...5000, step: 25) {
                         HStack {
                             Text(T("profile.goal"))

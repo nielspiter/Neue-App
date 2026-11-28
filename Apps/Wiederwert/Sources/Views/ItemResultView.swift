@@ -22,6 +22,8 @@ struct ItemResultView: View {
     @State private var savedItem: ClosetItem?
     @State private var showPlan = false
     @State private var showCorrection = false
+    /// Preis-Schätzung zeigen (abschaltbar für den Pilot „geprüftes Inserat ohne Euro-Schätzung“).
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
 
     var body: some View {
         NavigationStack {
@@ -69,30 +71,33 @@ struct ItemResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                VerdictCard(verdict: SellVerdict.judge(analysis))
                 if Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
                     Label(T("result.fakes"), systemImage: "exclamationmark.shield.fill")
                         .font(theme.font(.footnote, weight: .medium))
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                priceCard
-                ConditionCard(condition: analysis.condition)
-                if canReanalyze {
-                    Button {
-                        showCorrection = true
-                    } label: {
-                        Label(T("correct.button"), systemImage: "pencil")
-                    }
-                    .buttonStyle(.secondary)
+                if showPrice {
+                    VerdictCard(verdict: SellVerdict.judge(analysis))
+                    priceCard
                 }
-                SectionHeader(T("result.markets"))
-                MarketComparison(
-                    quotes: Selling.orderedMarkets(analysis),
-                    currency: analysis.price.normalized.currency,
-                    searchQuery: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery,
-                    recommended: analysis.bestMarket
+                ListingCheckCard(
+                    analysis: analysis,
+                    price: showPrice ? Money.roundedToFriendly(analysis.price.price(for: strategy)) : nil,
+                    canCorrect: canReanalyze,
+                    onChange: { showCorrection = true },
+                    onCopied: markCopied
                 )
+                ConditionCard(condition: analysis.condition)
+                if showPrice {
+                    SectionHeader(T("result.markets"))
+                    MarketComparison(
+                        quotes: Selling.orderedMarkets(analysis),
+                        currency: analysis.price.normalized.currency,
+                        searchQuery: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery,
+                        recommended: analysis.bestMarket
+                    )
+                }
                 if !analysis.tips.isEmpty { TipsCard(tips: analysis.tips) }
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
@@ -188,6 +193,15 @@ struct ItemResultView: View {
             CorrectionField(label: T("correct.material"), placeholder: T("correct.material.ph"), value: analysis.item.material),
             CorrectionField(label: T("correct.condition"), placeholder: T("correct.condition.ph"), value: analysis.condition.title)
         ]
+    }
+
+    /// Inserat kopiert: Teil ablegen und festhalten, wann das geprüfte Inserat fertig war (nur auf dem iPhone).
+    private func markCopied() {
+        saveOnly()
+        if let savedItem, savedItem.listingReadyAt == nil {
+            savedItem.listingReadyAt = .now
+            try? context.save()
+        }
     }
 
     /// Speichert das Teil, ohne den Fahrplan zu öffnen.

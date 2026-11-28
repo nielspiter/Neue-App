@@ -196,3 +196,25 @@
 "reason.condition" = "condition %@";
 "reason.noflaws" = "no visible flaws";
 "reason.flaws" = "%d visible flaws";
+
+/* Geprüftes Inserat */
+"check.title" = "Check and copy your listing";
+"check.body" = "Tap every detail that is correct. Only then can you copy the listing, so nothing in it is wrong.";
+"check.brand" = "Brand";
+"check.noBrand" = "No brand visible";
+"check.size" = "Size";
+"check.material" = "Material";
+"check.noMaterial" = "No label read, material is left out";
+"check.condition" = "Condition and flaws";
+"check.ok" = "Correct";
+"check.tap" = "Tap";
+"check.change" = "Something wrong? Change details";
+"check.platform" = "Platform";
+"check.first" = "Please confirm all details first.";
+"listing.f.brand" = "Brand: %@";
+"listing.f.size" = "Size: %@";
+"listing.f.material" = "Material: %@";
+"listing.f.condition" = "Condition: %@";
+"listing.f.flaws" = "Flaws: %@";
+"listing.f.price" = "Price: %@";
+"profile.showPrice" = "Show price estimate";

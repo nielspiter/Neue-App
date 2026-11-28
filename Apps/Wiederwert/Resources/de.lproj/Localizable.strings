@@ -196,3 +196,25 @@
 "reason.condition" = "Zustand %@";
 "reason.noflaws" = "keine sichtbaren Mängel";
 "reason.flaws" = "%d sichtbare Mängel";
+
+/* Geprüftes Inserat */
+"check.title" = "Inserat prüfen und kopieren";
+"check.body" = "Tippe jede Angabe an, die stimmt. Erst dann lässt sich das Inserat kopieren. So steht nichts drin, was nicht stimmt.";
+"check.brand" = "Marke";
+"check.noBrand" = "Keine Marke erkennbar";
+"check.size" = "Größe";
+"check.material" = "Material";
+"check.noMaterial" = "Kein Etikett gelesen, Material wird nicht genannt";
+"check.condition" = "Zustand und Mängel";
+"check.ok" = "Stimmt";
+"check.tap" = "Antippen";
+"check.change" = "Etwas stimmt nicht? Angaben ändern";
+"check.platform" = "Plattform";
+"check.first" = "Bitte zuerst alle Angaben bestätigen.";
+"listing.f.brand" = "Marke: %@";
+"listing.f.size" = "Größe: %@";
+"listing.f.material" = "Material: %@";
+"listing.f.condition" = "Zustand: %@";
+"listing.f.flaws" = "Mängel: %@";
+"listing.f.price" = "Preis: %@";
+"profile.showPrice" = "Preis-Schätzung zeigen";

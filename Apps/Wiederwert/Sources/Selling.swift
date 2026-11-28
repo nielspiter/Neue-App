@@ -159,3 +159,88 @@ extension Selling {
         return parts.joined(separator: ", ")
     }
 }
+
+// MARK: Geprüftes Inserat (Pilot: vom Stapel zum einstellbaren Inserat, docs/KOMPROMISS.md)
+
+/// Plattform, für die das Inserat zugeschnitten wird.
+enum ListingPlatform: String, CaseIterable, Identifiable {
+    case vinted, kleinanzeigen, ebay
+
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .vinted: return "Vinted"
+        case .kleinanzeigen: return "Kleinanzeigen"
+        case .ebay: return "eBay"
+        }
+    }
+
+    /// Vorsichtige Titellänge: eBay erlaubt 80 Zeichen, sonst kurz halten.
+    var titleLimit: Int { self == .ebay ? 80 : 60 }
+
+    /// Suchwörter mit # sind nur auf Vinted üblich.
+    var usesHashtags: Bool { self == .vinted }
+}
+
+/// Eine Angabe, die der Verkäufer vor dem Kopieren bestätigt.
+struct CheckedFact: Identifiable, Hashable {
+    var id: String
+    var label: String
+    var value: String
+}
+
+extension Selling {
+    /// Schalter im Profil: Preis-Schätzung zeigen (an) oder nur das geprüfte Inserat (aus).
+    static let showPriceKey = "wiederwert.showPrice"
+
+    /// Angaben, die vor dem Inserat bestätigt werden müssen (Sperrfehler: erfundene Marke, Material oder Zustand).
+    static func factsToConfirm(_ analysis: ResaleAnalysis) -> [CheckedFact] {
+        let item = analysis.item
+        var facts: [CheckedFact] = [
+            CheckedFact(id: "brand", label: T("check.brand"), value: clean(item.brand).isEmpty ? T("check.noBrand") : clean(item.brand))
+        ]
+        if !clean(item.size).isEmpty { facts.append(CheckedFact(id: "size", label: T("check.size"), value: clean(item.size))) }
+        facts.append(CheckedFact(id: "material", label: T("check.material"), value: clean(item.material).isEmpty ? T("check.noMaterial") : clean(item.material)))
+        let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
+        let condition = ([analysis.condition.title] + flaws).joined(separator: ", ")
+        facts.append(CheckedFact(id: "condition", label: T("check.condition"), value: condition))
+        return facts
+    }
+
+    /// Titel und Text für eine Plattform. Die Angaben-Liste stammt nur aus bestätigten, nicht leeren Feldern.
+    /// `price` ist `nil`, wenn die Preis-Schätzung ausgeschaltet ist; dann steht kein Preis im Inserat.
+    static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?) -> (title: String, text: String) {
+        let item = analysis.item
+        let title = shorten(clean(analysis.listing.title).isEmpty ? clean(item.title) : clean(analysis.listing.title), to: platform.titleLimit)
+        var lines: [String] = []
+        if !clean(item.brand).isEmpty { lines.append(T("listing.f.brand", clean(item.brand))) }
+        if !clean(item.size).isEmpty { lines.append(T("listing.f.size", clean(item.size))) }
+        if !clean(item.material).isEmpty { lines.append(T("listing.f.material", clean(item.material))) }
+        lines.append(T("listing.f.condition", analysis.condition.title))
+        let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
+        if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
+        if let price, price > 0 {
+            lines.append(T("listing.f.price", Money.format(price, currency: analysis.price.normalized.currency)))
+        }
+        var blocks = [clean(analysis.listing.description), lines.joined(separator: "\n")]
+        if platform.usesHashtags {
+            blocks.append(analysis.listing.hashtags.map { "#" + $0.replacingOccurrences(of: " ", with: "") }.joined(separator: " "))
+        }
+        return (title, blocks.filter { !$0.isEmpty }.joined(separator: "\n\n"))
+    }
+
+    /// Kürzt an einer Wortgrenze, ohne Auslassungszeichen (Plattformen zählen jedes Zeichen).
+    static func shorten(_ text: String, to limit: Int) -> String {
+        guard text.count > limit else { return text }
+        let cut = String(text.prefix(limit))
+        if let space = cut.lastIndex(of: " "), cut.distance(from: cut.startIndex, to: space) > limit / 2 {
+            return String(cut[..<space])
+        }
+        return cut
+    }
+
+    private static func clean(_ value: String) -> String {
+        value.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}

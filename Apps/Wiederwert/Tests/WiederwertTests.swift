@@ -67,4 +67,37 @@ final class WiederwertTests: XCTestCase {
         analysis.item.brand = ""
         XCTAssertNotEqual(Selling.confidence(of: analysis), .high)
     }
+
+    func testListingWithoutPriceHasNoPriceAndNoInventedFacts() throws {
+        var analysis = try demo()
+        analysis.item.brand = ""
+        analysis.item.material = ""
+        analysis.listing.description = "Schöne Jacke."
+        let text = Selling.listing(analysis, for: .kleinanzeigen, price: nil).text
+        XCTAssertFalse(text.contains(T("listing.f.price", "")))
+        XCTAssertFalse(text.contains("€"))
+        XCTAssertFalse(text.contains(T("listing.f.brand", "")))
+        XCTAssertFalse(text.contains(T("listing.f.material", "")))
+        XCTAssertFalse(text.contains("#"), "Kleinanzeigen ohne Hashtags")
+        let facts = Selling.factsToConfirm(analysis).map(\.value)
+        XCTAssertTrue(facts.contains(T("check.noBrand")))
+        XCTAssertTrue(facts.contains(T("check.noMaterial")))
+    }
+
+    func testListingWithPriceUsesSamePriceAndVintedHashtags() throws {
+        var analysis = try demo()
+        analysis.listing.hashtags = ["levis", "jeans"]
+        let text = Selling.listing(analysis, for: .vinted, price: 28).text
+        XCTAssertTrue(text.contains(T("listing.f.price", Money.format(28, currency: analysis.price.normalized.currency))))
+        XCTAssertTrue(text.contains("#levis"))
+    }
+
+    func testTitleIsShortenedAtWordBoundary() {
+        let long = "Levi's 501 Original Fit Jeans Dunkelblau Herren W32 L34 sehr guter Zustand kaum getragen"
+        let short = Selling.shorten(long, to: 60)
+        XCTAssertLessThanOrEqual(short.count, 60)
+        XCTAssertFalse(short.hasSuffix(" "))
+        XCTAssertTrue(long.hasPrefix(short))
+        XCTAssertEqual(Selling.shorten("Kurz", to: 60), "Kurz")
+    }
 }

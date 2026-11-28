@@ -170,6 +170,16 @@ In der App:
 Wunsch an den Kern:
 5. Zustimmungs-Bildschirm vor dem ersten Foto mit Namen des KI-Dienstes (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); Mindestwartezeit von 2,4 s abschaltbar (A5); Knopf „Teil bewerten“ darf keine Inhalte verdecken (A19); Export der Liste und Erinnerung für liegende Inserate (A15, A17).
 
+## 7b. Pilot-Weg „vom Stapel zum geprüften Inserat“ (2026-11-28 spät, Vorschlag docs/KOMPROMISS.md, noch nicht vom Inhaber entschieden)
+
+Gebaut, damit der enge Pilot sofort testbar ist, ohne den bisherigen Weg zu entfernen:
+- Karte „Inserat prüfen und kopieren“: Marke, Größe, Material, Zustand und Mängel einzeln bestätigen; erst dann lässt sich kopieren (Sperrfehler erfundene Marke/Material/Zustand). Fehlt das Etikett, steht „Keine Marke erkennbar“ bzw. Material wird nicht genannt.
+- Ein Inserat je Plattform (Vinted mit Suchwörtern, Kleinanzeigen und eBay ohne; eBay-Titel bis 80 Zeichen, sonst 60), Angaben-Liste nur aus bestätigten Feldern.
+- Schalter im Profil „Preis-Schätzung zeigen“. Aus: kein Urteil, keine Preiskarte, keine Marktplatz-Preise, kein Preis im Inserat. An: der Preis im Inserat ist genau der gewählte Preis aus demselben Vorgang (Sperrfehler „Preis weicht ab“).
+- Rezept `resale.ts`: Material und Größe nur vom Etikett, nie Marke/Material/Größe im Text, die im Ergebnis leer sind, nie ein Preis im Text.
+- Messpunkt für die Prüffrage (20 % schneller): Zeitpunkt des ersten Kopierens wird am Teil gespeichert (`listingReadyAt`, nur auf dem iPhone).
+Offen: Stapel-Foto mit mehreren Teilen nacheinander (heute: „Ablegen und nächstes Teil“), Standard des Schalters (bleibt an, bis der Inhaber entscheidet), Fahrplan ohne Preis.
+
 ## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
 
 Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 50,0. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 82**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.
