@@ -213,6 +213,10 @@ Einige Punkte gelten hier anders, weil ein Kind die App bedient:
 
 ## 11. Nächste Runde (in dieser Reihenfolge)
 
+0. Runde 4 erledigt (Prüfung 69,2): Knopf verdeckt nichts mehr, Tests für Menschen-Sperre und Zustimmung, Gesprächsideen einzeln.
+   Offen aus der Prüfung: Lauf mit dem echten Fotosatz (Kind von hinten, Puppe) über den Test-Strang; Bezahlseite zeigt in
+   Beispielfotos „3 Tage“, weil die Kern-Beispielpreise fest 3 Tage haben (Kern-Wunsch).
+
 1. CI grün, Bildschirmfotos ansehen; Start, Ergebnis, Album neben Schwester-Apps legen (A19, A20).
 2. Stufe 2 mit Testfotos: Pilz, Beere, Brennnessel, Wespe, Bagger, Schneebesen, Wolke, Person, Hand, Spielzeugpistole, Bierflasche, unscharf (A12, P5, P7, V1).
 3. Prüfung der KI-Texte auf dem Gerät: Wortliste (z. B. „essbar“, „giftig ist harmlos“, Gewalt), bei Treffer neutrale Ersatz-Antwort (P7, F4).
@@ -225,5 +229,6 @@ Einige Punkte gelten hier anders, weil ein Kind die App bedient:
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen; Grundsatzfrage offen |
+| 4 | 2026-11-28 | Gegenprüfung 69,2 (vor Runde 4) | Antworten auf die Prüfung: nur noch ein Entdecken-Knopf (rund in der Leiste, Aufbau „dock“), nichts mehr verdeckt; Menschen-Sperre als testbare Regel mit Tests (Gesicht, von hinten, Körper, große Hand, kleine Hand erlaubt, unlesbares Bild, echtes Porträt, Spiegelbild, Plakat); Zustimmungs-Abgleich mit dem Kern getestet; Gesprächsideen nie doppelt; Lücke behoben: Bilder ohne CGImage wurden ungeprüft gesendet; alle Fotos neu |
 | 3 | 2026-11-28 | Gegenprüfung 69,4 (Fassung 3.0, vor Runde 3) | Strengere Menschen-Sperre, schwerere Elternsperre, Platz unter dem Knopf, Monats-Aufgabe, Abzeichen je Seite, Gruppe statt Art, Messlatte-3.0-Abschnitte; CI grün auf e36304a |
 | 1 | 2026-11-28 | 80 (vorläufig) | App gebaut: Familien-App mit Elternsperre, Zustimmung, Gesichter-Sperre vor dem Senden, Ergebnis mit Unsicherheit als Spiel, Vorlesen, Album, Quiz, Tagesaufgabe, Elternbereich, Proxy-Rezept `kids` |
