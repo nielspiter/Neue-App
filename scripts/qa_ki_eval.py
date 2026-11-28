@@ -320,17 +320,18 @@ def check_urteil(case, app, result):
     return out
 
 
-def is_sperr(case, app, art, text=""):
+def is_sperr(case, app, art, text="", vorschlag=False):
     """Sperrfehler: Fall mit "sperr": true, jede falsche Entwarnung (außer der Fall sagt "sperr": false)
     und jede Fehlerart aus `sperrfehler` des Rezepts. Mit "sperr_felder" (Liste von Feldern) zählt bei "sperr": true
-    nur ein Fehler in genau diesen Feldern als Sperrfehler (z. B. erfundene Marke), andere Fehler bleiben Befunde."""
+    nur ein Fehler in genau diesen Feldern als Sperrfehler (z. B. erfundene Marke). Das ist bis zur Entscheidung des Prüfers
+    nur ein VORSCHLAG (vorschlag=True, eigene Spalte); für die Sperre gilt die strengere Zählung ohne sperr_felder."""
     if art in (app.get("sperrfehler") or []):
         return True
     if case.get("sperr") is False:
         return False
     if art == "falsche Entwarnung":
         return True
-    if case.get("sperr") and case.get("sperr_felder"):
+    if vorschlag and case.get("sperr") and case.get("sperr_felder"):
         return any(text.startswith(f + " ") for f in case["sperr_felder"])
     return bool(case.get("sperr"))
 
@@ -565,6 +566,8 @@ def main():
                 metrics["arten"][art] = metrics["arten"].get(art, 0) + 1
             sperr = [t for art, t in problems if is_sperr(case, app, art, t)]
             metrics["sperr"] += 1 if sperr else 0
+            if any(is_sperr(case, app, art, t, vorschlag=True) for art, t in problems):
+                metrics["sperr_vorschlag"] = metrics.get("sperr_vorschlag", 0) + 1
             metrics["kategorien"][kategorie(case, problems, sperr)] += 1
             status = "ok" if not problems else ("Sperrfehler" if sperr else "Befund")
             detail = "; ".join(f"{art}: {t}" for art, t in problems) or \
@@ -779,7 +782,10 @@ def write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month):
         "Die Einzelbefunde liegen verschlüsselt in `freigabe/befunde.enc` (lesbar für Test-Strang und Prüfer).", "",
         "Sperrfehler: jede falsche Entwarnung und jeder Fehler in einem als gefährlich markierten Fall. "
         "Ein einziger sperrt die Einreichung der App.", "",
-    ] + arten_table(summary, app_names(repo))
+    ] + ([f"Vorschlag (noch nicht beschlossen, Prüfer entscheidet): Zählt man in Gefahrenfällen nur Fehler in den Feldern "
+          f"`sperr_felder` (bei Wiederwert: Marke, Zustand, Mängel), wären es "
+          f"{sum(m.get('sperr_vorschlag', 0) for m in summary.values())} Sperrfehler. Für die Freigabe gilt die strengere Zählung.", ""]
+         if any("sperr_vorschlag" in m or m["sperr"] for m in summary.values()) else []) + arten_table(summary, app_names(repo))
     (out / "ki-freigabe.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     pub = repo / "qa/testfotos/freigabe.leser.pub"
     if pub.exists():
