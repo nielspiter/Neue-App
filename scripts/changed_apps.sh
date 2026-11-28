@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Welche Apps muss die CI bauen? Gibt eine JSON-Liste der Ordnernamen unter Apps/ aus.
-# Alle Apps: auf dem Basis-Zweig, bei Änderungen am Kern, an Skripten oder Abläufen, oder wenn
+# Alle Apps: auf dem Basis-Zweig, bei Änderungen am Kern oder an Bau-Skripten, oder wenn
 # kein Vergleichsstand gefunden wird. Sonst nur die Apps, deren Ordner sich geändert hat.
 # Aufruf: scripts/changed_apps.sh <vorheriger-commit oder leer>
 set -euo pipefail
@@ -25,9 +25,10 @@ else
 fi
 [ -z "$base" ] && all
 
-# Reine Text-Dateien (SOLL.md, APP.md, Berichte) bauen nichts neu.
+# Reine Text-Dateien (SOLL.md, APP.md, Berichte) bauen nichts neu. Änderungen an Abläufen oder am
+# Foto-Skript bauen nicht alle 30 Apps (das würde die Mac-Server für Stunden belegen).
 files=$(git diff --name-only "$base" HEAD | grep -vE '\.md$' || true)
-if echo "$files" | grep -qE '^(Packages/|scripts/(pick_simulator|screenshots|make_icon)\.sh|\.github/workflows/(ci|screenshots)\.yml)'; then all; fi
+if echo "$files" | grep -qE '^(Packages/|scripts/(pick_simulator|make_icon)\.sh)'; then all; fi
 # Ohne geänderte App eine leere Liste ausgeben (kein Fehler).
 { echo "$files" | grep -E '^Apps/[^/]+/' || true; } | cut -d/ -f2 | sort -u \
   | while read -r app; do if [ -n "$app" ] && [ -f "Apps/$app/project.yml" ]; then echo "$app"; fi; done \
