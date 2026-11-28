@@ -91,6 +91,12 @@ nicht erkannter Gelenke (Formlit), Sätze zu Verletzungen, Echtzeit-Zählen, Tra
 **Eigenes obendrauf:** Foto reicht bei Liegestütz und Plank; keine Note, höchstens drei Fehlerbilder mit Sicherheitsstufe;
 Winkel als Bereich; zwei Aufnahmen nebeneinander; Startbild und tiefster Punkt getrennt; Skizze je Übung.
 
+**Familie (28.11. abends):** Haltungscheck gehört zur Familie „Körper-Verlauf“ (Formwerk, Haarbild, Lächelcheck). Tagebuch,
+Verlauf und Vorher-Nachher werden später vom Familien-Baustein ersetzt; bis dahin keine großen Umbauten dort.
+Offen aus den Mustern der Wiederwert-Prüfung: Beispiel-Einträge mit echten, selbst erzeugten oder frei nutzbaren Fotos
+statt Linien-Figuren; der schwebende Aufnahme-Knopf doppelt die Kachel „Foto“ auf der Startseite (beide öffnen die
+Übungswahl) und muss eine eigene Aufgabe bekommen oder die Kachel entfällt.
+
 **Noch offen:** Nachfragen zum Ergebnis (Nr. 32) braucht einen Frage-Weg im Vermittler; Direktvergleich mit ChatGPT an zehn
 Fotos (Nr. 24) über den Test-Strang; Video-Standbild an die KI (P1).
 
