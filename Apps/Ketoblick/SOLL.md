@@ -2,6 +2,30 @@
 
 Stand: 2026-11-28 abends · Messlatte-Fassung: 1.2 · Punktzahl: **80 von 100** (Selbstbewertung des App-Strangs nach Code und Tests; nicht einreichbar. Offene Sperrpunkte: A3, A4 (Belegfoto), A12/A19 (Testfotos, Rundgang), A21 (Kern))
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `88643df` (App-Code `65ad391`, 20:00 UTC) · 15 Bildschirmfotos: 3 neuer als der Code (21:02 UTC: Ergebnis hell, dunkel, große Schrift), 9 von 19:59 UTC (eine Minute vor dem letzten Commit, gezählt), 3 von 19:00 UTC (Plan, Woche, eine Fragebogen-Seite, nicht neu gezählt)
+
+Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
+Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. „3 Tage“ auf dem Bezahlfoto ist ein Kern-Fehler und nicht gezählt.
+
+**Geprüfte Punktzahl (F3.0): 74,7 von 100** (Selbstbewertung: 80 nach Fassung 1.2) · Teil A 30,5 (32 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 31,8 (27 von 34)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden, mit Regel „Versprechen verkleinern“ |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
+
+**Belegt und gut:** Größte Zahl ist eine Spanne („43–79 g“) mit „Ungefähre Schätzung“. Die Begrüßung sagt genau, was mitgeschickt wird (Keto-Stil, Rest-Budget, was man nicht isst). Budget-Ampel nach der Mahlzeit, Tausch mit Spanne und „Übernehmen“, „Morgen ist ein neuer Tag“ statt Tadel, Budget frei wählbar, Zustimmung mit Namen des KI-Dienstes, Kündigen und Gratis-Rest im Profil, dunkle Ansicht, kein Wochen-Abo. Als einzige App bisher mit Fotos in großer Schrift.
+
+**Die drei wichtigsten Mängel**
+1. Der Freigabe-Lauf fehlt: Ob der wahre Wert bei echten Mischgerichten in der Spanne liegt und ob eine gesüßte Soße nie „passt“ ergibt, ist nie gemessen. Das Ergebnis im Foto ist ein Beispiel (A12 teilweise).
+2. Die Fotos in großer Schrift zeigen Fehler: Im Ergebnis steht „43–79 g“ und darunter noch einmal „g Netto-Kohlenhydrate“, auf „Heute“ ist „Beschreiben statt fotografieren“ von der Menüleiste abgeschnitten. Gut, dass es geprüft wird; bestanden ist es so nicht (A19 teilweise).
+3. Der Plan nennt genaue Tageswerte („111 g Eiweiß, 204 g Fett, 2.400 kcal“) und gibt Rat zur Umstellung („ruhig salzen“). Bei einer strengen Ernährungsform für Erwachsene braucht das eine Quelle mit Stand im Bildschirm und gehört zur 18+-Rechtsprüfung des Inhabers. Die Überschrift der Bezahlseite „Bleib jeden Tag unter 30 g“ liest sich wie eine Vorgabe; die Liste darunter sagt nicht, was gratis bleibt. Preis wird erst auf der Bezahlseite genannt (A2 offen).
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Ketoblick“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 20 (Ordner `Ketoblick`,
 Proxy-ID `keto`, 18+).
