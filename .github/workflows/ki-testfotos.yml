@@ -121,7 +121,14 @@ jobs:
           [ -f qa/testfotos/freigabe.ci.pub ] && git add qa/testfotos/freigabe.ci.pub
           git diff --cached --quiet && exit 0
           git commit -m "KI-Testfotos: Bericht aktualisiert [skip ci]"
-          for i in 1 2 3; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+          # Berichte sind abgeleitete Dateien: bei Konflikten gilt der neue Bericht dieses Laufs (-X theirs beim
+          # Rebase), danach werden die Kennzahlen aus dem zusammengeführten Stand neu berechnet.
+          for i in 1 2 3 4; do
+            git fetch -q origin "${GITHUB_REF_NAME}"
+            if ! git rebase -X theirs "origin/${GITHUB_REF_NAME}"; then git rebase --abort; sleep 5; continue; fi
+            python3 scripts/qa_kennzahlen.py . >/dev/null 2>&1 || true
+            git add docs/qualitaet
+            git diff --cached --quiet || git commit -q --amend --no-edit
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             sleep 5
           done
