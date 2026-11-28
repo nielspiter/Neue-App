@@ -19,14 +19,14 @@
 "q.goal.calm" = "Mehr Ruhe im Kopf";
 "q.goal.moving" = "Umzug steht an";
 "q.goal.time" = "Weniger Zeit mit Aufräumen";
-"q.minutes.title" = "Wie lange soll ein Block dauern?";
+"q.minutes.title" = "5 Minuten, 15 Minuten oder eine Stunde?";
 "q.minutes.sub" = "Kurze Blöcke schafft man auch an vollen Tagen.";
 "q.minutes.5" = "5 Minuten";
 "q.minutes.5.sub" = "Ein Fach, eine Schublade";
 "q.minutes.15" = "15 Minuten";
 "q.minutes.15.sub" = "Empfohlen: spürbar und machbar";
-"q.minutes.30" = "30 Minuten";
-"q.minutes.30.sub" = "Für alle, die richtig loslegen wollen";
+"q.minutes.60" = "Eine Stunde";
+"q.minutes.60.sub" = "Für einen ganzen Schrank oder ein Regal";
 "q.finish" = "Meinen Ausmist-Plan zeigen";
 
 /* Plan nach dem Fragebogen */
@@ -243,3 +243,8 @@
 "export.open" = "Noch offen (%d)";
 "paywall.b.keep" = "Deine Räume bleiben immer offen, auch ohne Abo";
 "consent.note" = "Bitte möglichst keine Personen oder privaten Dokumente fotografieren. Leichtraum braucht nur den Raum.";
+"timer.read" = "Schritte vorlesen";
+"grow.title" = "Wird jeden Tag leichter";
+"grow.letgo" = "%lld Dinge weg";
+"grow.empty" = "Nach deinem ersten Block wächst hier jeden Tag ein Balken.";
+"grow.sub" = "%lld Ausmist-Tage, zusammen %lld Minuten";

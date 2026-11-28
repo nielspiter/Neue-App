@@ -215,3 +215,53 @@ enum TimeText {
         task.minutesMin == task.minutesMax ? T("time.single", task.minutesMax) : T("time.range", task.minutesMin, task.minutesMax)
     }
 }
+
+/// Wächst mit jedem Ausmist-Tag: eine Treppe aus aufsummierten Minuten, ein Balken je aktivem Tag.
+struct GrowingSteps: View {
+    @Environment(\.theme) private var theme
+    let sessions: [FocusSession]
+    let letGo: Int
+
+    private var days: [(day: Date, total: Int)] {
+        let calendar = Calendar.current
+        var perDay: [Date: Int] = [:]
+        for session in sessions { perDay[calendar.startOfDay(for: session.date), default: 0] += session.minutes }
+        var running = 0
+        var out: [(day: Date, total: Int)] = []
+        for day in perDay.keys.sorted() {
+            running += perDay[day] ?? 0
+            out.append((day, running))
+        }
+        return Array(out.suffix(21))
+    }
+
+    var body: some View {
+        let points = days
+        let top = max(points.last?.total ?? 1, 1)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("grow.title")).font(theme.font(.headline, weight: .bold))
+                Spacer()
+                Text(T("grow.letgo", letGo)).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
+            }
+            if points.isEmpty {
+                Text(T("grow.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            } else {
+                HStack(alignment: .bottom, spacing: 4) {
+                    ForEach(Array(points.enumerated()), id: \.offset) { index, point in
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                            .fill(index == points.count - 1 ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.35)))
+                            .frame(maxWidth: 18)
+                            .frame(height: max(6, 70 * CGFloat(point.total) / CGFloat(top)))
+                    }
+                    Spacer(minLength: 0)
+                }
+                .frame(height: 72, alignment: .bottom)
+                Text(T("grow.sub", points.count, points.last?.total ?? 0)).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(16)
+        .cardSurface()
+        .accessibilityElement(children: .combine)
+    }
+}

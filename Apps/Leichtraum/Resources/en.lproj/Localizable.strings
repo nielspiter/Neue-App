@@ -19,14 +19,14 @@
 "q.goal.calm" = "A calmer mind";
 "q.goal.moving" = "I'm moving soon";
 "q.goal.time" = "Less time tidying up";
-"q.minutes.title" = "How long should a session be?";
+"q.minutes.title" = "5 minutes, 15 minutes or an hour?";
 "q.minutes.sub" = "Short sessions fit even into busy days.";
 "q.minutes.5" = "5 minutes";
 "q.minutes.5.sub" = "One shelf, one drawer";
 "q.minutes.15" = "15 minutes";
 "q.minutes.15.sub" = "Recommended: noticeable and doable";
-"q.minutes.30" = "30 minutes";
-"q.minutes.30.sub" = "For when you really want to dig in";
+"q.minutes.60" = "One hour";
+"q.minutes.60.sub" = "For a whole wardrobe or shelf";
 "q.finish" = "Show my decluttering plan";
 
 /* Plan after the questions */
@@ -243,3 +243,8 @@
 "export.open" = "Still open (%d)";
 "paywall.b.keep" = "Your spaces always stay open, even without a subscription";
 "consent.note" = "Please avoid photographing people or private documents. Leichtraum only needs the space.";
+"timer.read" = "Read steps aloud";
+"grow.title" = "Lighter every day";
+"grow.letgo" = "%lld things gone";
+"grow.empty" = "After your first session, a bar grows here every day.";
+"grow.sub" = "%lld decluttering days, %lld minutes in total";

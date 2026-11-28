@@ -135,7 +135,7 @@ enum AppRecipe {
                 kind: .choice([
                     OnboardingOption("5", title: T("q.minutes.5"), subtitle: T("q.minutes.5.sub"), systemImage: "hare.fill"),
                     OnboardingOption("15", title: T("q.minutes.15"), subtitle: T("q.minutes.15.sub"), systemImage: "timer"),
-                    OnboardingOption("30", title: T("q.minutes.30"), subtitle: T("q.minutes.30.sub"), systemImage: "tortoise.fill")
+                    OnboardingOption("60", title: T("q.minutes.60"), subtitle: T("q.minutes.60.sub"), systemImage: "tortoise.fill")
                 ])
             )
         ]

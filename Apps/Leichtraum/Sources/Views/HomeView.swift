@@ -35,6 +35,7 @@ struct HomeView: View {
                         newSpaceCard
                     }
                     if let readyForAfter { afterCard(readyForAfter) }
+                    GrowingSteps(sessions: sessions, letGo: Achievements.letGoTotal(spaces))
                     statsRow
                     if !open.isEmpty {
                         SectionHeader(T("home.inprogress"), trailing: "\(open.count)")

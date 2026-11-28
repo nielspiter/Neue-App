@@ -17,6 +17,7 @@ struct FocusTimerView: View {
     @State private var pausedLeft: Int?
     @State private var checked: Set<Int> = []
     @State private var finished = false
+    @State private var reader = StepReader()
 
     private var reminderID: String { "leichtraum.timer" }
 
@@ -34,13 +35,24 @@ struct FocusTimerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { Reminders.cancel([reminderID]); dismiss() }
+                    Button(T("common.close")) { Reminders.cancel([reminderID]); reader.stop(); dismiss() }
+                }
+                if !finished {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            Haptics.tap()
+                            reader.read(title: task.title, steps: task.steps)
+                        } label: {
+                            Label(T("timer.read"), systemImage: "speaker.wave.2.fill")
+                        }
+                    }
                 }
             }
             .safeAreaInset(edge: .bottom) { controls }
             .overlay { if finished { ConfettiView(count: 60).allowsHitTesting(false) } }
         }
         .onAppear { total = max(1, task.timerMinutes) * 60 }
+        .onDisappear { reader.stop() }
         .interactiveDismissDisabled(endDate != nil && !finished)
     }
 

@@ -165,6 +165,17 @@ Rechenweg wie in `docs/MESSLATTE.md` (erfüllt 2, teilweise 1, offen 0; je Teil 
   Prüf-Strangs. Erlebnis-Zahl: vergibt der Prüfer.
 - Offene Sperrpunkte: **A19** (kein Rundgang). Teilweise: A3, A4, A20.
 
+### Funktionsvergleich (Sammelzweig, 2026-11-28) eingebaut
+
+- Frage vor dem Plan „5 Minuten, 15 Minuten oder eine Stunde?“ (Vorbild Mopkin, Cozymus): Fragebogen-Frage 2, statt
+  30 Minuten jetzt eine Stunde.
+- Schritte vorlesen: Lautsprecher-Knopf oben im Ausmist-Block liest Aufgabe und Schritte vor.
+- Etwas, das mit jedem Tag sichtbar wächst: Karte „Wird jeden Tag leichter“ auf „Heute“, ein Balken je Ausmist-Tag,
+  aufsummierte Minuten, dazu „Dinge weg“.
+- Datenschutz-Satz vor dem ersten Foto: vor der Kamera und im Plan-Überblick, Zustimmung aus dem Kern.
+- Fehlversuch zählt nie: unbrauchbare Fotos und Nachher-Fotos kosten keine Gratis-Auswertung.
+- Preis: Einmalkauf oder günstiges Jahr entscheidet Niels (vorgemerkt in APP.md).
+
 ### Neue Marktfunde (Runde 3) eingearbeitet
 
 - Pflicht „Plan bleibt auffindbar, abhakbar und änderbar“: erfüllt durch Reiter „Räume“ (jeder Raum mit Aufgaben,
