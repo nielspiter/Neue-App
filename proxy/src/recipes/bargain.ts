@@ -37,6 +37,7 @@ export const recipe: AnalysisRecipe = {
     haggle_points: arr(str),
     checks: arr(str),
     red_flags: arr(str),
+    listing_text: str,
     search_query: str,
     note: str,
   }),
@@ -46,10 +47,10 @@ You get one to four photos of ONE offer: the item itself, and optionally the pri
 What to return:
 - is_item: false if no buyable item can be recognised. Then use empty strings, empty lists, zero numbers, seen_price.source "none", and explain in note.
 - item.title: short and searchable, brand and model first if known (e.g. "Sony WH-1000XM4 Kopfhörer"). item.brand / item.model: empty string if not readable. Never guess a premium brand from looks alone.
-- identification_confidence: "high" only if brand AND model are clearly readable or unmistakable.
+- identification_confidence: "high" only if brand AND model are clearly readable or unmistakable. Use "low" for niche goods you cannot pin down (designer furniture, art, collectible figures, unknown brands with high price spread).
 - condition.grade from what is visible; visible_issues lists every visible defect (scratches, missing parts, stains, cracks, rust, worn edges). In a listing screenshot, use what the listing shows.
 - seen_price: the asking price if it is visible on a price tag or in the listing, or written in the buyer's note. amount 0 and source "none" if there is none. If the price is "VB"/"or best offer", still give the number. currency as ISO code.
-- market: the realistic SECOND-HAND value of this item in its visible condition (what private buyers actually pay), not the asking price you saw and not the new price. Do not let the seen asking price anchor your estimate.
+- market: the realistic SECOND-HAND value of this item in its visible condition (what private buyers actually pay), not the asking price you saw and not the new price. Do not let the seen asking price anchor your estimate. When in doubt, estimate LOWER: a too high value makes the buyer overpay.
 - price_reason: one short sentence WHY the market value is in this range (e.g. "Modell von 2020, Nachfolger drückt die Preise, guter Zustand"). No invented sales data.
 - new_price: approximate current new price in a normal shop, 0 if unknown or not sold new anymore.
 - resale: exactly one entry for each of ${MARKETS.join(", ")}: what the buyer could get when reselling it there as a private seller. sell_days is your estimate for the typical price. note: one short sentence why this marketplace fits or not for this item.
@@ -57,6 +58,7 @@ What to return:
 - haggle_points: 2 to 4 short, polite, TRUE arguments for a lower price that are visible or typical for this item (e.g. "Kratzer am Gehäuse", "Ladekabel fehlt", "Akku ist bei diesem Alter meist schwächer"). Each at most 8 words, no full sentences, no invented defects. Empty list if the price is clearly already low.
 - checks: 3 to 5 concrete things to check before paying for THIS kind of item (e.g. "Seriennummer am Boden mit dem Etikett vergleichen", "Einschalten lassen und alle Tasten testen", "Reißverschluss und Nähte prüfen").
 - red_flags: warning signs visible in the photos for counterfeits, stolen goods or scams (e.g. far too cheap for the brand, "only prepayment", blurry stock photo, mismatched logo). Empty list if none.
+- listing_text: if a listing screenshot or a written note from the seller is visible, copy its text word for word (at most 600 characters, without names, phone numbers or addresses of people). Empty string otherwise.
 - search_query: 2 to 5 words to find comparable items on a marketplace.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
 

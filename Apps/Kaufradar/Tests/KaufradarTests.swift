@@ -25,12 +25,14 @@ final class KaufradarTests: XCTestCase {
     }
 
     func testVerdictZones() {
-        XCTAssertEqual(Deal.verdict(asking: 80, market: market), .steal)
-        XCTAssertEqual(Deal.verdict(asking: 95, market: market), .steal)
-        XCTAssertEqual(Deal.verdict(asking: 110, market: market), .good)
+        XCTAssertEqual(Deal.verdict(asking: 80, market: market), .good)
+        XCTAssertEqual(Deal.verdict(asking: 115, market: market), .good)
         XCTAssertEqual(Deal.verdict(asking: 120, market: market), .fair)
         XCTAssertEqual(Deal.verdict(asking: 160, market: market), .pricey)
         XCTAssertEqual(Deal.verdict(asking: 0, market: market), .unknown)
+        // Unsichere Erkennung: nie "guter Preis".
+        XCTAssertEqual(Deal.verdict(asking: 80, market: market, confidence: "low"), .uncertain)
+        XCTAssertTrue(Deal.isBelowQuickSale(asking: 80, market: market))
     }
 
     func testScoreIsBounded() {
@@ -66,6 +68,26 @@ final class KaufradarTests: XCTestCase {
         XCTAssertEqual(options.first?.profit, 20)
     }
 
+    func testConditionShiftsRange() {
+        let worse = Deal.adjusted(market, from: "good", to: "poor")
+        let better = Deal.adjusted(market, from: "good", to: "new")
+        XCTAssertLessThan(worse.typical, market.typical)
+        XCTAssertGreaterThan(better.typical, market.typical)
+        XCTAssertEqual(Deal.adjusted(market, from: "good", to: "good"), market)
+    }
+
+    func testFraudSignalsFromListingText() {
+        let signals = Deal.fraudSignals(listingText: "Nur Vorkasse, Versand aus dem Ausland. Schreib mir auf WhatsApp", asking: 100, market: market)
+        XCTAssertEqual(signals, [.prepayment, .abroad, .offPlatform])
+        XCTAssertEqual(Deal.fraudSignals(listingText: "Abholung in Köln", asking: 40, market: market), [.tooCheap])
+        XCTAssertTrue(Deal.fraudSignals(listingText: "", asking: 100, market: market).isEmpty)
+    }
+
+    func testNextStepNamesOffer() {
+        XCTAssertTrue(Deal.nextStep(verdict: .fair, offer: 100, currency: "EUR").contains("100"))
+        XCTAssertFalse(Deal.nextStep(verdict: .good, offer: 100, currency: "EUR").contains("100"))
+    }
+
     func testSuspiciouslyCheap() {
         XCTAssertTrue(Deal.isSuspiciouslyCheap(asking: 40, market: market))
         XCTAssertFalse(Deal.isSuspiciouslyCheap(asking: 80, market: market))
@@ -86,7 +108,7 @@ final class KaufradarTests: XCTestCase {
         XCTAssertTrue(text.contains("Lampe"))
         XCTAssertTrue(text.contains("30"))
         XCTAssertTrue(text.contains("Kratzer"))
-        let steal = Deal.message(tone: .direct, verdict: .steal, title: "Lampe", offer: 30, currency: "EUR", points: [])
+        let steal = Deal.message(tone: .direct, verdict: .good, title: "Lampe", offer: 30, currency: "EUR", points: [])
         XCTAssertFalse(steal.contains("30"))
     }
 

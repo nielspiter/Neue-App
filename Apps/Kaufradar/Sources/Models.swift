@@ -17,13 +17,14 @@ struct BargainAnalysis: Codable, Equatable {
     var hagglePoints: [String]
     var checks: [String]
     var redFlags: [String]
+    var listingText: String
     var searchQuery: String
     var note: String
 
     enum CodingKeys: String, CodingKey {
         case isItem = "is_item", item, identificationConfidence = "identification_confidence", condition
         case seenPrice = "seen_price", market, priceReason = "price_reason", newPrice = "new_price", resale, bestResaleMarket = "best_resale_market"
-        case hagglePoints = "haggle_points", checks, redFlags = "red_flags", searchQuery = "search_query", note
+        case hagglePoints = "haggle_points", checks, redFlags = "red_flags", listingText = "listing_text", searchQuery = "search_query", note
     }
 
     /// Brauchbar heißt: Gegenstand erkannt und ein Marktwert größer null.
@@ -34,6 +35,14 @@ struct BargainAnalysis: Codable, Equatable {
     /// Sicherheit der Erkennung in Worten: "high", "medium" oder "low".
     var confidenceTitle: String {
         T("confidence.\(["high", "medium", "low"].contains(identificationConfidence) ? identificationConfidence : "medium")")
+    }
+
+    /// Spanne über alle Marktplätze, falls man es später wieder verkauft (Schätzung).
+    var resaleRange: PriceEstimate? {
+        let quotes = resale.map { $0.estimate(currency: currency) }.filter { !$0.isZero }
+        guard let low = quotes.map(\.low).min(), let high = quotes.map(\.high).max() else { return nil }
+        let typical = quotes.map(\.typical).reduce(0, +) / Double(quotes.count)
+        return PriceEstimate(low: low, typical: typical, high: high, currency: currency)
     }
 
     /// Suchbegriff für die Links zum Nachprüfen.
@@ -129,6 +138,7 @@ final class Find {
     /// Urteil zum verlangten Preis (bei Käufen zum bezahlten Preis).
     var verdict: Verdict {
         guard let analysis else { return .unknown }
-        return Deal.verdict(asking: status.isBought && paidPrice > 0 ? paidPrice : askingPrice, market: analysis.market)
+        return Deal.verdict(asking: status.isBought && paidPrice > 0 ? paidPrice : askingPrice, market: analysis.market,
+                            confidence: analysis.identificationConfidence)
     }
 }

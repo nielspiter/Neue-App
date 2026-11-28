@@ -126,7 +126,7 @@ struct BalanceView: View {
                                 CountUp(max(summary.saved, 0), font: .system(size: 48, weight: .heavy, design: theme.fontDesign))
                                 Text("€").font(theme.font(.title2, weight: .bold))
                             }
-                            .foregroundStyle(Verdict.steal.color)
+                            .foregroundStyle(Verdict.cheaper)
                             Text(T("balance.saved.sub", Money.format(summary.spent))).font(theme.font(.footnote)).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -134,7 +134,7 @@ struct BalanceView: View {
                     HStack(spacing: 10) {
                         StatTile(value: "\(summary.boughtCount)", label: T("balance.bought"), systemImage: "bag.fill")
                         StatTile(value: summary.averageDiscount.formatted(.percent.precision(.fractionLength(0))), label: T("balance.discount"), systemImage: "percent")
-                        StatTile(value: Money.format(summary.flipProfit), label: T("balance.flip"), systemImage: "arrow.triangle.2.circlepath")
+                        StatTile(value: "\(finds.count)", label: T("balance.checked"), systemImage: "scope")
                     }
                     if best.isEmpty {
                         Card {
@@ -160,7 +160,7 @@ struct BalanceView: View {
                                         Spacer()
                                         Text((entry.saved >= 0 ? "−" : "+") + Money.format(abs(entry.saved), currency: entry.find.currency))
                                             .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
-                                            .foregroundStyle(entry.saved >= 0 ? Verdict.steal.color : Verdict.pricey.color)
+                                            .foregroundStyle(entry.saved >= 0 ? Verdict.cheaper : Verdict.dearer)
                                     }
                                     .accessibilityElement(children: .combine)
                                 }

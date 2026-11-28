@@ -19,6 +19,7 @@ struct RadarHomeView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     radarHero
                     nextStep
+                    screenshotCard
                     if !open.isEmpty {
                         HStack(alignment: .firstTextBaseline) {
                             SectionHeader(T("home.open"))
@@ -129,6 +130,25 @@ struct RadarHomeView: View {
         case .negotiating: return T("next.buy")
         case .bought: return T("next.after")
         default: return ""
+        }
+    }
+
+    /// Zweiter Eingang: Bildschirmfoto einer Online-Anzeige.
+    private var screenshotCard: some View {
+        Card {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "rectangle.and.text.magnifyingglass")
+                    .font(.title2).foregroundStyle(theme.accent)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("home.screenshot.title")).font(theme.font(.headline, weight: .bold))
+                    Text(T("home.screenshot.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(action: onScan) { Label(T("home.screenshot.action"), systemImage: "photo.on.rectangle") }
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .tint(theme.accent)
+                }
+            }
         }
     }
 

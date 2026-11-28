@@ -55,7 +55,7 @@ enum AppRecipe {
         id: appID,
         displayName: "Kaufradar",
         theme: theme,
-        freeScans: 3,
+        freeScans: 5,
         subscriptions: SubscriptionConfig(
             yearlyID: "kaufradar.premium.yearly",
             monthlyID: "kaufradar.premium.monthly",
@@ -75,9 +75,9 @@ enum AppRecipe {
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
-            PaywallBenefit(systemImage: "scope", text: T("paywall.b.checks"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "scope", text: T("paywall.b.checks"), freeValue: "5×", premiumValue: "∞"),
             PaywallBenefit(systemImage: "bubble.left.and.text.bubble.right.fill", text: T("paywall.b.haggle"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.resale"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "exclamationmark.shield.fill", text: T("paywall.b.fraud"), freeValue: "✓"),
             PaywallBenefit(systemImage: "bookmark.fill", text: T("paywall.b.watch"), freeValue: "✓")
         ],
         symbol: "scope"
@@ -156,7 +156,9 @@ enum Achievements {
     static func evaluate(finds: [Find], badges: BadgeStore) {
         let summary = Deal.summary(of: finds)
         badges.evaluate("first_check", when: !finds.isEmpty)
-        badges.evaluate("first_steal", when: finds.contains { $0.verdict == .steal })
+        badges.evaluate("first_steal", when: finds.contains { find in
+            find.analysis.map { Deal.isBelowQuickSale(asking: find.askingPrice, market: $0.market) } ?? false
+        })
         badges.evaluate("first_haggle", when: finds.contains { $0.status != .watching && $0.status != .passed })
         badges.evaluate("first_buy", when: summary.boughtCount >= 1)
         badges.evaluate("saved_50", when: summary.saved >= 50)

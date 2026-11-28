@@ -1,16 +1,16 @@
 import SwiftUI
 import PhotoCore
 
-/// Urteil über einen Preis im Vergleich zum Marktwert gebraucht.
+/// Urteil über einen Preis im Vergleich zum üblichen Gebrauchtpreis (drei Stufen, dazu "unsicher" und "Preis fehlt").
 enum Verdict: String, CaseIterable {
-    /// Unter dem schnellen Verkaufspreis: zuschlagen.
-    case steal
-    /// Unter dem realistischen Marktwert.
+    /// Bis zum üblichen Preis: einfach nehmen.
     case good
     /// Bis zur oberen Grenze: in Ordnung, aber handeln.
     case fair
     /// Über der Spanne: zu teuer.
     case pricey
+    /// Erkennung unsicher: kein Urteil "guter Preis", selbst vergleichen.
+    case uncertain
     /// Ohne verlangten Preis kein Urteil.
     case unknown
 
@@ -19,21 +19,43 @@ enum Verdict: String, CaseIterable {
 
     var systemImage: String {
         switch self {
-        case .steal: return "bolt.fill"
         case .good: return "hand.thumbsup.fill"
         case .fair: return "bubble.left.and.bubble.right.fill"
         case .pricey: return "exclamationmark.triangle.fill"
+        case .uncertain: return "magnifyingglass"
         case .unknown: return "questionmark.circle.fill"
         }
     }
 
     var color: Color {
         switch self {
-        case .steal: return Color(hex: 0x2F9E44)
-        case .good: return Color(hex: 0x74B816)
+        case .good: return Color(hex: 0x2F9E44)
         case .fair: return Color(hex: 0xE8A40C)
         case .pricey: return Color(hex: 0xE03131)
+        case .uncertain: return Color(hex: 0x6C757D)
         case .unknown: return .secondary
+        }
+    }
+
+    /// Farbe für "günstiger als üblich" bzw. "teurer als üblich".
+    static let cheaper = Verdict.good.color
+    static let dearer = Verdict.pricey.color
+}
+
+/// Ein festes Warnzeichen für Betrug bei Online-Anzeigen.
+enum FraudSignal: String, CaseIterable {
+    case prepayment, friendsPayment, abroad, offPlatform, tooCheap
+
+    var text: String { T("fraud.\(rawValue)") }
+
+    /// Suchwörter (klein geschrieben) im gelesenen Anzeigentext.
+    var keywords: [String] {
+        switch self {
+        case .prepayment: return ["vorkasse", "vorauskasse", "nur überweisung", "überweisung vorab", "prepayment", "pay in advance", "bank transfer only"]
+        case .friendsPayment: return ["freunde und familie", "freunde & familie", "friends and family", "friends & family"]
+        case .abroad: return ["im ausland", "aus dem ausland", "versand aus", "spedition", "western union", "moneygram", "shipping from abroad"]
+        case .offPlatform: return ["whatsapp", "telegram", "schreib mir per mail", "e-mail an", "contact me by email"]
+        case .tooCheap: return []
         }
     }
 }
@@ -47,10 +69,11 @@ enum Tone: String, CaseIterable, Identifiable {
 
 /// Rechenlogik rund um Angebote (ohne Oberfläche, damit sie sich gut testen lässt).
 enum Deal {
-    static func verdict(asking: Double, market: PriceEstimate) -> Verdict {
+    /// Gleicher Preis, gleiche Spanne und gleiche Sicherheit ergeben immer dasselbe Urteil.
+    static func verdict(asking: Double, market: PriceEstimate, confidence: String = "medium") -> Verdict {
         let value = market.normalized
         guard asking > 0, asking.isFinite, value.high > 0 else { return .unknown }
-        if asking <= value.low { return .steal }
+        if confidence == "low" { return .uncertain }
         if asking <= value.typical { return .good }
         if asking <= value.high { return .fair }
         return .pricey
@@ -133,7 +156,7 @@ enum Deal {
     /// Fertige Nachricht an den Verkäufer, zum Kopieren oder Sagen.
     static func message(tone: Tone, verdict: Verdict, title: String, offer: Double, currency: String, points: [String]) -> String {
         let name = title.isEmpty ? T("msg.item") : title
-        if verdict == .steal { return T("msg.accept", name) }
+        if verdict == .good { return T("msg.accept", name) }
         let amount = Money.format(offer, currency: currency)
         var text: String
         switch tone {
@@ -151,6 +174,51 @@ enum Deal {
     static func isSuspiciouslyCheap(asking: Double, market: PriceEstimate) -> Bool {
         let low = market.normalized.low
         return asking > 0 && low > 0 && asking < low * 0.6
+    }
+
+    /// Unter dem Preis für einen schnellen Verkauf: ein echter Glücksgriff.
+    static func isBelowQuickSale(asking: Double, market: PriceEstimate) -> Bool {
+        asking > 0 && asking < market.normalized.low
+    }
+
+    /// Faktor je Zustand (bezogen auf "gut").
+    static func conditionFactor(_ grade: String) -> Double {
+        switch grade {
+        case "new": return 1.3
+        case "like_new": return 1.12
+        case "fair": return 0.78
+        case "poor": return 0.45
+        default: return 1
+        }
+    }
+
+    /// Spanne umrechnen, wenn der Nutzer den Zustand ändert (von der KI erkannt → vom Nutzer gewählt).
+    static func adjusted(_ market: PriceEstimate, from detected: String, to chosen: String) -> PriceEstimate {
+        let value = market.normalized
+        guard detected != chosen else { return value }
+        let factor = conditionFactor(chosen) / conditionFactor(detected)
+        return PriceEstimate(low: (value.low * factor).rounded(), typical: (value.typical * factor).rounded(),
+                             high: (value.high * factor).rounded(), currency: value.currency)
+    }
+
+    /// Feste Warnzeichen aus dem gelesenen Anzeigentext und dem Preis (auf dem Gerät, ohne KI).
+    static func fraudSignals(listingText: String, asking: Double, market: PriceEstimate) -> [FraudSignal] {
+        let text = listingText.lowercased()
+        var found = FraudSignal.allCases.filter { signal in signal.keywords.contains { text.contains($0) } }
+        if isSuspiciouslyCheap(asking: asking, market: market) { found.append(.tooCheap) }
+        return found
+    }
+
+    /// Der eine Hauptschritt: bieten, nehmen, lassen oder selbst vergleichen.
+    static func nextStep(verdict: Verdict, offer: Double, currency: String) -> String {
+        let amount = Money.format(offer, currency: currency)
+        switch verdict {
+        case .good: return T("step.good")
+        case .fair: return T("step.fair", amount)
+        case .pricey: return T("step.pricey", amount)
+        case .uncertain: return T("step.uncertain")
+        case .unknown: return T("step.unknown")
+        }
     }
 
     /// Betrag aus einem Eingabefeld ("45", "45,50", "45.5"); `nil` bei Unsinn.

@@ -17,10 +17,12 @@ struct CheckResultView: View {
 
     @State private var askingText: String
     @State private var tone: Tone = .friendly
+    @State private var grade: String
     @State private var savedFind: Find?
     @State private var showDetail = false
     @State private var toast: String?
     @FocusState private var priceFocused: Bool
+    @Environment(\.openURL) private var openURL
 
     private let purpose = AppRecipe.purpose(OnboardingStore.load())
 
@@ -30,12 +32,26 @@ struct CheckResultView: View {
         self.isDemo = isDemo
         self.onRetake = onRetake
         self.onDone = onDone
+        _grade = State(initialValue: OfferCondition.grades.contains(analysis.condition.grade) ? analysis.condition.grade : "good")
         _askingText = State(initialValue: analysis.seenPrice.isKnown ? Deal.fieldText(analysis.seenPrice.amount) : "")
     }
 
     private var asking: Double { Deal.parsePrice(askingText) ?? 0 }
-    private var verdict: Verdict { Deal.verdict(asking: asking, market: analysis.market) }
-    private var offer: Double { Deal.openingOffer(asking: asking, market: analysis.market) }
+    /// Auswertung mit dem vom Nutzer gewählten Zustand (Spanne umgerechnet).
+    private var current: BargainAnalysis {
+        var value = analysis
+        value.market = Deal.adjusted(analysis.market, from: analysis.condition.grade, to: grade)
+        value.resale = analysis.resale.map { quote in
+            let range = Deal.adjusted(quote.estimate(currency: analysis.currency), from: analysis.condition.grade, to: grade)
+            return MarketQuote(marketplace: quote.marketplace, low: range.low, typical: range.typical, high: range.high,
+                               sellDays: quote.sellDays, note: quote.note)
+        }
+        value.condition.grade = grade
+        return value
+    }
+    private var market: PriceEstimate { current.market }
+    private var verdict: Verdict { Deal.verdict(asking: asking, market: market, confidence: analysis.identificationConfidence) }
+    private var offer: Double { Deal.openingOffer(asking: asking, market: market) }
 
     var body: some View {
         NavigationStack {
@@ -81,14 +97,9 @@ struct CheckResultView: View {
                 photoHeader
                 askingCard
                 verdictCard
-                if purpose.showsResaleFirst {
-                    resaleCard
-                    negotiationCard
-                } else {
-                    negotiationCard
-                    resaleCard
-                }
+                negotiationCard
                 checksCard
+                laterCard
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -143,7 +154,7 @@ struct CheckResultView: View {
     }
 
     private var facts: [String] {
-        var list = [analysis.condition.title]
+        var list: [String] = []
         if !analysis.item.category.isEmpty { list.append(analysis.item.category) }
         list.append(T("result.confidence", analysis.confidenceTitle))
         return list
@@ -191,43 +202,51 @@ struct CheckResultView: View {
     private var verdictCard: some View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("result.verdict")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                        Text(verdict.title).font(theme.heading(.largeTitle)).foregroundStyle(verdict.color)
-                    }
-                    Spacer()
-                    if verdict != .unknown {
-                        ZStack {
-                            ProgressRing(progress: Double(Deal.score(asking: asking, market: analysis.market)) / 100, lineWidth: 8, color: verdict.color)
-                            Text("\(Deal.score(asking: asking, market: analysis.market))")
-                                .font(theme.font(.headline, weight: .heavy)).monospacedDigit()
-                        }
-                        .frame(width: 62, height: 62)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(T("a11y.score", Deal.score(asking: asking, market: analysis.market)))
-                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("result.verdict")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                    Label(verdict.title, systemImage: verdict.systemImage)
+                        .font(theme.heading(.largeTitle)).foregroundStyle(verdict.color)
                 }
-                Text(verdict.advice).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
-                DealMeter(market: analysis.market, asking: asking)
+                Text(Deal.nextStep(verdict: verdict, offer: offer, currency: analysis.currency))
+                    .font(theme.font(.title3, weight: .bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verdict.advice).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("result.range.title")).font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary)
+                DealMeter(market: market, asking: asking)
                 if !analysis.priceReason.isEmpty {
                     Label(T("result.reason", analysis.priceReason), systemImage: "text.magnifyingglass")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if asking > 0 {
-                    let diff = Deal.savings(price: asking, market: analysis.market)
+                if asking > 0 && verdict != .uncertain {
+                    let diff = Deal.savings(price: asking, market: market)
                     Label(diff >= 0
                           ? T("result.below", Money.format(diff, currency: analysis.currency))
                           : T("result.above", Money.format(-diff, currency: analysis.currency)),
                           systemImage: diff >= 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill")
                         .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(diff >= 0 ? Verdict.steal.color : Verdict.pricey.color)
+                        .foregroundStyle(diff >= 0 ? Verdict.cheaper : Verdict.dearer)
+                }
+                HStack {
+                    Label(T("result.condition"), systemImage: "wrench.and.screwdriver")
+                        .font(theme.font(.subheadline))
+                    Spacer()
+                    Picker(T("result.condition"), selection: $grade) {
+                        ForEach(OfferCondition.grades, id: \.self) { Text(T("condition.\($0)")).tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(theme.accent)
+                }
+                if grade != analysis.condition.grade {
+                    Text(T("result.condition.changed")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
                 if analysis.newPrice > 0 {
                     KeyValueRow(T("result.new"), value: "≈ " + Money.format(analysis.newPrice, currency: analysis.currency), systemImage: "bag")
                 }
-                Text(T("result.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("result.estimate", Date.now.formatted(date: .abbreviated, time: .omitted)))
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -240,10 +259,10 @@ struct CheckResultView: View {
                 Label(T("nego.title"), systemImage: "bubble.left.and.text.bubble.right.fill")
                     .font(theme.font(.headline, weight: .bold))
                     .foregroundStyle(theme.accent)
-                if asking > 0 && verdict != .steal {
+                if asking > 0 && verdict != .good {
                     HStack(spacing: 10) {
                         StatTile(value: Money.format(offer, currency: analysis.currency), label: T("nego.offer"), systemImage: "hand.point.right.fill")
-                        StatTile(value: Money.format(Deal.walkAway(asking: asking, analysis: analysis, purpose: purpose), currency: analysis.currency),
+                        StatTile(value: Money.format(Deal.walkAway(asking: asking, analysis: current, purpose: purpose), currency: analysis.currency),
                                  label: T("nego.max"), systemImage: "hand.raised.fill")
                     }
                     Picker(T("nego.tone"), selection: $tone) {
@@ -275,7 +294,7 @@ struct CheckResultView: View {
                     .tint(theme.accent)
                     .accessibilityLabel(T("nego.share"))
                 }
-                if !analysis.hagglePoints.isEmpty && verdict != .steal {
+                if !analysis.hagglePoints.isEmpty && verdict != .good {
                     Text(T("nego.points")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                     FlowLayout(spacing: 6) {
                         ForEach(analysis.hagglePoints, id: \.self) { Chip($0, systemImage: "checkmark") }
@@ -285,22 +304,36 @@ struct CheckResultView: View {
         }
     }
 
-    private var resaleCard: some View {
-        let buy = asking > 0 ? asking : analysis.market.normalized.typical
-        return Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Label(T("resale.title"), systemImage: "arrow.triangle.2.circlepath")
+    /// Klein und am Ende: was es später gebraucht noch bringt, und Links zum Selbst-Nachsehen.
+    private var laterCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("later.title"), systemImage: "magnifyingglass")
                     .font(theme.font(.headline, weight: .bold))
                     .foregroundStyle(theme.accent)
-                Text(T("resale.sub", Money.format(buy, currency: analysis.currency)))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                ForEach(Deal.resaleOptions(analysis, buyPrice: buy), id: \.quote.marketplace) { option in
-                    ResaleRow(quote: option.quote, profit: option.profit, currency: analysis.currency, query: analysis.query,
-                              isBest: option.quote.marketplace == analysis.bestResaleMarket)
+                Text(T("later.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    ForEach(["kleinanzeigen", "ebay", "vinted"], id: \.self) { id in
+                        if let place = Marketplaces.find(id), let url = place.searchURL(for: analysis.query) {
+                            Button { openURL(url) } label: {
+                                Label(place.name, systemImage: place.systemImage)
+                                    .font(theme.font(.caption, weight: .semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 9)
+                                    .background(place.tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(T("later.look", place.name))
+                        }
+                    }
                 }
-                KeyValueRow(T("resale.maxbuy"), value: Money.format(Deal.roundDown(Deal.maxBuyForResale(analysis)), currency: analysis.currency),
-                            systemImage: "target")
-                Text(T("resale.fees", Marketplaces.feesAsOf)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                if let range = current.resaleRange {
+                    KeyValueRow(T("later.resale"), value: Money.range(range), systemImage: "arrow.uturn.forward")
+                    Text(T("later.resale.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
             }
         }
     }
@@ -311,16 +344,22 @@ struct CheckResultView: View {
                 Label(T("checks.title"), systemImage: "checklist")
                     .font(theme.font(.headline, weight: .bold))
                     .foregroundStyle(theme.accent)
-                if Deal.isSuspiciouslyCheap(asking: asking, market: analysis.market) {
-                    Label(T("checks.tooCheap"), systemImage: "exclamationmark.octagon.fill")
+                ForEach(signals, id: \.self) { signal in
+                    Label(signal.text, systemImage: "exclamationmark.octagon.fill")
                         .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(Verdict.pricey.color)
+                        .foregroundStyle(Verdict.dearer)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if analysis.seenPrice.source == "listing" {
+                if !analysis.item.brand.isEmpty {
+                    Label(T("checks.brand"), systemImage: "checkmark.seal")
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if analysis.seenPrice.source == "listing" || !analysis.listingText.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Label(T("checks.online.title"), systemImage: "lock.shield.fill")
+                        Label(signals.isEmpty ? T("checks.online.none") : T("checks.online.title"), systemImage: "lock.shield.fill")
                             .font(theme.font(.subheadline, weight: .bold))
+                            .fixedSize(horizontal: false, vertical: true)
                         ForEach(["checks.online.1", "checks.online.2", "checks.online.3"], id: \.self) { key in
                             Text("• " + T(key)).font(theme.font(.footnote)).fixedSize(horizontal: false, vertical: true)
                         }
@@ -332,7 +371,7 @@ struct CheckResultView: View {
                 ForEach(analysis.redFlags, id: \.self) { flag in
                     Label(flag, systemImage: "exclamationmark.octagon.fill")
                         .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(Verdict.pricey.color)
+                        .foregroundStyle(Verdict.dearer)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(analysis.condition.visibleIssues, id: \.self) { issue in
@@ -346,21 +385,26 @@ struct CheckResultView: View {
         }
     }
 
+    private var signals: [FraudSignal] {
+        Deal.fraudSignals(listingText: analysis.listingText, asking: asking, market: market)
+    }
+
     // MARK: Aktionen
 
     private func save() {
         Haptics.tap()
         priceFocused = false
         if savedFind == nil {
-            let find = Find(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image), askingPrice: asking, offerPrice: offer)
+            let find = Find(analysis: current, photo: ImagePrep.thumbnailJPEG(image), askingPrice: asking, offerPrice: offer)
             context.insert(find)
             try? context.save()
             savedFind = find
             let all = (try? context.fetch(FetchDescriptor<Find>())) ?? []
             Achievements.evaluate(finds: all, badges: badges)
-        } else if let savedFind, savedFind.askingPrice != asking {
+        } else if let savedFind {
             savedFind.askingPrice = asking
             savedFind.offerPrice = offer
+            savedFind.analysisData = try? JSONEncoder().encode(current)
             try? context.save()
         }
         showDetail = true
@@ -372,50 +416,6 @@ struct CheckResultView: View {
             try? await Task.sleep(nanoseconds: 1_800_000_000)
             withAnimation { toast = nil }
         }
-    }
-}
-
-/// Eine Zeile im Wiederverkaufs-Vergleich.
-struct ResaleRow: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.openURL) private var openURL
-    let quote: MarketQuote
-    let profit: Double
-    let currency: String
-    let query: String
-    let isBest: Bool
-
-    private var market: Marketplace? { Marketplaces.find(quote.marketplace) }
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: market?.systemImage ?? "cart.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(width: 34, height: 34)
-                .background(market?.tint ?? theme.accent, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(market?.name ?? quote.marketplace).font(theme.font(.subheadline, weight: .bold))
-                    if isBest { InfoPill(T("resale.best"), systemImage: "star.fill", tint: theme.accent) }
-                }
-                Text(T("resale.days", Money.format(quote.estimate(currency: currency).typical, currency: currency), quote.sellDays))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 4)
-            VStack(alignment: .trailing, spacing: 2) {
-                Text((profit >= 0 ? "+" : "−") + Money.format(abs(profit), currency: currency))
-                    .font(theme.font(.headline, weight: .heavy)).monospacedDigit()
-                    .foregroundStyle(profit >= 0 ? Verdict.steal.color : Verdict.pricey.color)
-                if let url = market?.searchURL(for: query) {
-                    Button(T("resale.look")) { openURL(url) }
-                        .font(theme.font(.caption, weight: .semibold))
-                        .tint(theme.accent)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -434,7 +434,7 @@ struct CheckList: View {
                 } label: {
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: done.contains(item) ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(done.contains(item) ? Verdict.steal.color : .secondary)
+                            .foregroundStyle(done.contains(item) ? Verdict.cheaper : .secondary)
                             .font(.title3)
                         Text(item)
                             .font(theme.font(.subheadline))

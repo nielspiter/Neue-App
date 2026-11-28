@@ -43,7 +43,7 @@ struct FindDetailView: View {
                             }
                         }
                     }
-                    Text(T("result.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("detail.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
@@ -56,6 +56,9 @@ struct FindDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button { sheet = .asking } label: { Label(T("detail.edit.asking"), systemImage: "pencil") }
+                    if find.status.isOpen {
+                        Button(action: remindLater) { Label(T("detail.remind"), systemImage: "bell") }
+                    }
                     Button(role: .destructive) { confirmDelete = true } label: { Label(T("detail.delete"), systemImage: "trash") }
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -145,7 +148,7 @@ struct FindDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Label(T("nego.title"), systemImage: "bubble.left.and.text.bubble.right.fill")
                     .font(theme.font(.headline, weight: .bold)).foregroundStyle(theme.accent)
-                if find.verdict != .steal {
+                if find.verdict != .good {
                     Picker(T("nego.tone"), selection: $tone) {
                         ForEach(Tone.allCases) { Text($0.title).tag($0) }
                     }
@@ -173,11 +176,11 @@ struct FindDetailView: View {
                                  : T("detail.overpaid", Money.format(-saved, currency: find.currency)),
                       systemImage: saved >= 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill")
                     .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(saved >= 0 ? Verdict.steal.color : Verdict.pricey.color)
+                    .foregroundStyle(saved >= 0 ? Verdict.cheaper : Verdict.dearer)
                 if find.status == .resold {
                     let profit = find.soldPrice - find.paidPrice
                     KeyValueRow(T("detail.sold.for"), value: Money.format(find.soldPrice, currency: find.currency), systemImage: "banknote")
-                    KeyValueRow(T("detail.profit"), value: Money.format(profit, currency: find.currency), systemImage: "chart.line.uptrend.xyaxis")
+                    KeyValueRow(T("detail.difference"), value: Money.format(profit, currency: find.currency), systemImage: "arrow.left.arrow.right")
                 }
             }
         }
@@ -197,6 +200,20 @@ struct FindDetailView: View {
         withAnimation { toast = T("nego.copied") }
         setStatus(.negotiating)
         Task {
+            try? await Task.sleep(nanoseconds: 1_800_000_000)
+            withAnimation { toast = nil }
+        }
+    }
+
+    /// "Später entscheiden": einmalige Erinnerung morgen um 18 Uhr.
+    private func remindLater() {
+        let id = "find-\(find.id.uuidString)"
+        let title = find.title
+        Task {
+            guard await Reminders.requestPermission() else { return }
+            await Reminders.scheduleOnce(id: id, afterDays: 1, hour: 18, title: T("remind.title"), body: T("remind.body", title))
+            Haptics.success()
+            withAnimation { toast = T("remind.set") }
             try? await Task.sleep(nanoseconds: 1_800_000_000)
             withAnimation { toast = nil }
         }

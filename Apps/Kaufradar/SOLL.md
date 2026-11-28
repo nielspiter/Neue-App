@@ -1,116 +1,166 @@
 # Soll-Konzept: Kaufradar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 71 von 100 (A 23,8 + B 13,3 + Soll 34,7), Selbstmessung beim Bau
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 78 von 100 (A 25,7 + B 16,7 + Soll 35,3), strenge Selbstbewertung aus Code; Bildschirmfotos folgen aus der CI
 
-Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Kaufradar“ (Belegstand dünn) und
-„Gruppenübergreifende Lehren“. Deutsche Store-Daten und Reddit fehlen noch.
+Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Kaufradar“ und „Gruppenübergreifende
+Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 22. Gruppe der Messlatte: B4.
+
+Übernommen aus der Bauvorgabe `docs/soll/Kaufradar.md`; die Bauvorgabe geht dem Steckbrief vor.
+
+**Datenlage: dünn, vorläufig, wird nachrecherchiert.** Für Kaufradar wurde keine eigene Seite geöffnet. Die Aussagen
+stützen sich auf die Scanner-Apps aus dem Abschnitt Wiederwert (ThriftAI und Price Snap wurden geöffnet) und auf
+Suchtreffer. Deutscher Store und Reddit fehlen.
 
 ## 1. Für wen und wofür (ein Satz)
 
-Für Privatleute in Deutschland, die auf dem Flohmarkt, im Second-Hand-Laden oder bei Kleinanzeigen etwas kaufen
-wollen und am Stand in Sekunden wissen möchten: Ist der Preis gut, was biete ich, wie viel zahle ich höchstens?
+Für Privatleute in Deutschland, die auf dem Flohmarkt oder vor einer Kleinanzeige stehen und in wenigen Sekunden
+wissen wollen, ob der Preis gut ist, worauf sie achten müssen und was sie höflich bieten können.
 
 ## 2. Die drei stärksten Konkurrenten
 
 | App | Größte Stärke | Größte Schwäche |
 | --- | --- | --- |
-| Google Lens (kostenlos) | Erkennt fast alles, jeder hat es | Zeigt Händler-Angebotspreise, kein Urteil, keine Verhandlungshilfe |
-| ThriftAI (4,8 Sterne, 21.000 Bewertungen, US) | Größte Spezial-App für den Einkauf im Laden | Zu hohe Schätzungen führen zu Fehlkäufen, Dollar, Abo-Pflicht nach 3 Tagen, Zusatzkäufe |
-| Underpriced (klein, Eigenangabe) | Urteil „kaufen oder lassen“, Gewinn nach Gebühren | Nur USA, nur für Händler |
+| Google Lens (vorläufig, nur Vorwissen) | Kostenlos, erkennt fast alles, jeder hat es schon | Zeigt Angebotspreise von Händlern, kein Urteil, keine Verhandlungshilfe |
+| ThriftAI: Profit Identifier (4,8 bei 21.000 Bewertungen, US, geöffnet) | Größte Spezial-App, für den Einkauf im Laden gedacht | Zu hohe Schätzungen führen zu Fehlkäufen („lured into bad buys“); Dollar und US-Plattformen; Abo-Pflicht nach 3 Tagen, teure Zusatzkäufe |
+| Underpriced (Eigenangabe des Entwicklers, Bewertung nicht gefunden, vorläufig) | Urteil „kaufen oder lassen“, Gewinn nach Gebühren, 10 Analysen gratis | USA, für Händler gedacht |
 
-Lücke laut Bericht: Niemand bedient den normalen Käufer, und keine App liefert einen fertigen, höflichen
-Verhandlungs-Satz auf Deutsch.
+Price Snap (4,1 bei 31 Bewertungen): ungenau bei Möbeln und Sammelstücken, tut „90% confident“ bei falschem Preis.
+Alle gefundenen Apps richten sich an Wiederverkäufer. Einen fertigen deutschen Verhandlungs-Satz hat der Bericht bei
+keiner App gesehen (nicht abschließend belegt).
 
 ## 3. Pflicht (ohne das wirkt die App unfertig)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Klares Urteil in Stufen (Schnäppchen, guter Preis, okay und handeln, zu teuer) mit Preisspanne in Euro | Ergebnis: Stempel auf dem Foto, Skala mit vier Zonen und drei Beträgen | erfüllt (`Deal.verdict`, `DealMeter`) |
-| P2 | Sehr schnelle Antwort am Stand | Zeit vom Auslösen bis zum Ergebnis | teilweise. Ein Foto genügt, Zusatzfotos freiwillig; der Kern wartet aber mindestens 2,4 s, nicht gemessen |
-| P3 | Foto vom Gegenstand oder Bildschirmfoto einer Anzeige; verlangter Preis wird abgelesen | Testfoto mit Preisschild: Feld „Verlangter Preis“ ist ausgefüllt, Hinweis „vom Preisschild abgelesen“ | erfüllt (`seen_price` im Rezept, `CheckResultView`) |
-| P4 | Sicherheit der Einschätzung in Worten | Ergebnis zeigt „Erkennung: sicher / mittel / unsicher“ | erfüllt |
-| P5 | Verlangten Preis ändern, Urteil und Angebot rechnen sich sofort neu (auf dem Gerät) | Rundgang: Preis ändern, Stempel und Skala wechseln | erfüllt (Test `testVerdictZones`) |
+| P1 | Klares Urteil in drei Stufen (guter Preis, fair, zu teuer) mit üblicher Preisspanne in Euro. Das Urteil rechnet das Gerät aus verlangtem Preis und Spanne | Ergebnis zeigt Stufe, Spanne „von … bis … €“ und den verlangten Preis darin; gleicher Preis und gleiche Spanne ergeben immer dieselbe Stufe | erfüllt. Drei Stufen (guter Preis, fair, zu teuer) plus „unsicher“ und „Preis fehlt“; Skala mit drei Zonen und den Beträgen; `Deal.verdict` auf dem Gerät, Test `testVerdictZones` |
+| P2 | Sehr schnelle Antwort und nie ein stummer Abbruch | Zeit vom Foto bis zum Urteil messen (Zielwert festlegen, Vorschlag des Marktberichts 00: unter 8 Sekunden); ohne Netz klare Meldung | teilweise. Ein Foto genügt, direkt zur Kamera; der Kern hält das Ergebnis mindestens 2,4 s zurück; Zeit nicht gemessen; Netzfehler zeigt der Kern |
+| P3 | Zwei Eingänge: Foto vom Gegenstand und Bildschirmfoto einer Kleinanzeige (Preis und Text werden gelesen) | Beide Wege auf der Startseite; beim Bildschirmfoto ist der Preis schon ausgefüllt und änderbar | erfüllt. Start: Kamera-Knopf und Karte „Anzeige im Netz gesehen?“ (Bildschirmfoto über das Bild-Symbol); Preis aus `seen_price` vorausgefüllt und änderbar |
+| P4 | Sicherheitsstufe der Einschätzung; bei „unsicher“ kein Urteil „guter Preis“ | Testfoto Nischenware (Designer-Möbel, Sammelfigur) ergibt „unsicher“ mit Rat, selbst zu vergleichen | teilweise. „Erkennung: sicher / mittel / unsicher“; bei „unsicher“ Urteil „Unsicher“ mit Rat zum Selbst-Vergleichen (`Deal.verdict`); nicht mit Nischen-Testfotos geprüft |
+| P5 | Zustand abfragen und in den Preis einrechnen (neu, gut, Gebrauchsspuren, defekt) | Zustand ändern verschiebt die Spanne sichtbar | erfüllt. Zustand im Ergebnis wählbar (neu bis defekt), Spanne rechnet sich um (`Deal.adjusted`, Test `testConditionShiftsRange`) |
+| P6 | Merkliste: geprüfte Angebote mit Foto, Preis, Urteil und Datum | Ergebnis speichern; Liste zeigt es wieder, ohne neue Auswertung | erfüllt. Merkliste mit Foto, Preis, Urteil, Datum; gespeicherte Auswertung ohne Neuauswertung |
+| P7 | Preisquelle ehrlich: „KI-Schätzung“ steht an der Spanne, dazu Links zum Selbst-Nachsehen bei Kleinanzeigen, eBay, Vinted | Kein „echte Verkäufe“, kein „live“; Kennzeichnung und Datum sichtbar | erfüllt. „Übliche Preise gebraucht, geschätzt“, „KI-Schätzung … vom <Datum>, keine echten Verkaufsdaten“, Links zu Kleinanzeigen, eBay (verkaufte Artikel), Vinted |
 
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Fertiger, höflicher Verhandlungs-Satz in drei Tönen mit echtem Grund aus dem Foto, zum Kopieren, Teilen oder Sagen | Ergebnis: Satz mit Betrag und „Mir ist aufgefallen: …“, Knopf „Satz kopieren“ | erfüllt (`Deal.message`) |
-| V2 | Eigenes Angebot und Obergrenze („biete 100, zahl höchstens 115“) passend zum Zweck | Zwei Kacheln „Dein Angebot“ und „Höchstens zahlen“; Zweck „Weiterverkaufen“ senkt die Obergrenze | erfüllt (`Deal.openingOffer`, `Deal.walkAway`, Tests) |
-| V3 | Prüfliste für genau diesen Gegenstand zum Abhaken | Ergebnis: 3 bis 5 Punkte mit Haken | erfüllt |
-| V4 | Warnzeichen für Fälschung und Betrug (zu billig, nur Vorkasse) | Testfoto Anzeige: Kasten „Sicher kaufen bei Online-Anzeigen“; Preis unter 60 % des schnellen Verkaufspreises: roter Hinweis | erfüllt. KI meldet sichtbare Zeichen (`red_flags`), dazu fester Kasten bei Anzeigen und Warnung bei Unterpreis (`Deal.isSuspiciouslyCheap`) |
+| V1 | Fertiger Verhandlungs-Satz auf Deutsch zum Vorlesen oder Kopieren, höflich, mit sachlichem Grund (Zustand, übliche Preise) | Ergebnis zeigt ein bis zwei Sätze mit Kopier-Knopf; kein Druck, keine Unwahrheit; bei „guter Preis“ steht dort „einfach nehmen“ statt eines Drück-Satzes | erfüllt. Drei Töne, Grund aus dem Foto; bei „guter Preis“ steht „zum genannten Preis nehmen“ (`Deal.message`) |
+| V2 | Zielpreis und Schmerzgrenze („biete 35, geh bis 45“), vom Gerät aus der Spanne gerechnet | Zwei Zahlen in Euro; gleiche Spanne ergibt immer dieselben Zahlen | erfüllt. Kacheln „Dein Angebot“ und „Höchstens zahlen“ (`Deal.openingOffer`, `Deal.walkAway`, Tests) |
+| V3 | Prüfliste für genau diesen Gegenstand („Akku testen“, „Reißverschluss prüfen“) zum Abhaken am Stand | Drei bis fünf Punkte passend zur Warengruppe; abhakbar | erfüllt. 3 bis 5 Punkte von der KI, abhakbar (`CheckList`) |
+| V4 | Warnzeichen für Betrug bei Kleinanzeigen (viel zu billig, nur Vorkasse, Versand ins Ausland) aus einer festen Liste auf dem Gerät | Test-Bildschirmfoto mit „nur Vorkasse“ löst einen Warnkasten aus; ohne Treffer steht nie „sicher“, nur „kein Warnzeichen erkannt, bleib trotzdem vorsichtig“ | erfüllt. Feste Liste auf dem Gerät (`FraudSignal`: Vorkasse, Freunde und Familie, Ausland, außerhalb der Plattform, zu billig) über den gelesenen Anzeigentext; ohne Treffer „Kein Warnzeichen erkannt. Bleib trotzdem vorsichtig“ (Test `testFraudSignalsFromListingText`) |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
-| F1 | Zu optimistische Werte führen zu Fehlkäufen | Testfotos mit bekanntem Preis | teilweise. Anweisung „vorsichtig schätzen, nicht vom verlangten Preis leiten lassen“; nicht getestet |
-| F2 | „Profit“-Sprache für Privatkäufer | Zweck „für mich“: Verhandeln steht vor dem Weiterverkauf | erfüllt |
-| F3 | Echtheitsversprechen bei Markenware | Kein Text sagt „echt“ oder „garantiert“ | erfüllt |
-| F4 | Druck erzeugende oder unfaire Verhandlungstexte, erfundene Mängel | Sätze freundlich, Argumente nur aus dem Foto | erfüllt (Rezept verbietet erfundene Mängel) |
-| F5 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | erfüllt (kein Wochenabo eingetragen) |
-| F6 | Schwankende Werte für dasselbe Angebot | Dasselbe Testfoto zweimal | nicht prüfbar (keine Testfotos, Stufe 2) |
+| F1 | Zu optimistische Werte, die zu Fehlkäufen führen | KI-Anweisung „im Zweifel niedriger“; Testfotos mit bekanntem Preis: Schätzung nie deutlich darüber | teilweise. Anweisung „im Zweifel niedriger“, nicht vom verlangten Preis leiten lassen; ohne Testfotos nicht belegt |
+| F2 | „Profit“-Sprache für Händler | Texte DE und EN ohne „Profit“, „Flip“, „Marge“ im Vordergrund | erfüllt. Kein „Gewinn“, „Profit“, „Flip“ in den Texten; kein Wiederverkaufs-Spielraum, nur eine kleine Zeile „Falls du es später wieder verkaufst“ |
+| F3 | Echtheitsversprechen bei Markenware | Bei Marken steht „Echtheit lässt sich aus einem Foto nicht prüfen“, dazu Prüfpunkte | erfüllt. Fester Satz „Echtheit lässt sich aus einem Foto nicht prüfen“ bei Markenware, Warnzeichen von der KI |
+| F4 | Druck erzeugende oder unfaire Verhandlungstexte | Kein Schlechtreden, keine erfundenen Mängel, kein „letztes Angebot“ | erfüllt. Feste, freundliche Satzvorlagen; Argumente nur aus dem Foto, keine erfundenen Mängel |
+| F5 | Übertriebene Sicherheit („90 % sicher“) | Keine Prozentwerte; nur „sicher / mittel / unsicher“ | erfüllt. Keine Prozentwerte zur Sicherheit, nur Worte; Preis-Punkte nicht angezeigt |
+| F6 | Wochenabo, Zusatzkäufe, künstlich langsame Auswertung | Kein Wochen-Produkt, keine Scan-Pakete | teilweise. Kein Wochenabo, keine Pakete; 2,4 s Mindestwartezeit im Kern |
 
-## 6. Punktzahl
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
 
-### Teil A (je 2 / 1 / 0, 42 Rohpunkte auf 40)
+- **A1 Erstes Ergebnis gratis:** mindestens ein volles Urteil vor der Bezahlseite. Weil die App im entscheidenden Moment am Stand gebraucht wird, lieber mehrere Gratis-Urteile (Underpriced gibt laut Eigenangabe 10).
+- **A7 Spanne und Sicherheitsstufe:** P1, P4.
+- **A8 Begründung:** „weil …“ zu Urteil und Spanne (Zustand, Modell, übliche Preise).
+- **A9 Gleiches Foto, gleiches Ergebnis:** Ergebnisse speichern (P6); Testfotos zweimal auswerten und Abweichung der Spanne messen.
+- **A10 Schlechte Fotos ablehnen:** Gegenstand nicht erkennbar oder Bildschirmfoto ohne Angebot: Absage mit Tipp, zählt nicht mit.
+- **A11 Korrigieren und neu auswerten:** Marke, Modell, Zustand, verlangter Preis änderbar; Urteil rechnet neu.
+- **A12 Nicht mehr behaupten als das Foto hergibt:** F3, V4; „kein Warnzeichen“ ist nie „sicher“.
+- **A13 Quelle und Stand:** P7.
+- **A14 Nächster Schritt:** ein Hauptschritt: „Biete 35 €“, „Nimm es“ oder „Lass es“.
+- **A15 Verlauf:** Merkliste; Erinnerung nur, wenn der Nutzer ein Angebot „später entscheiden“ markiert.
+- **A16 Mehr als ChatGPT:** Urteil, Zielpreis, Schmerzgrenze und Betrugs-Liste rechnet das Gerät.
+- **A17 Ehrlicher Datenschutz-Satz vor dem ersten Foto:** „Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf dem iPhone.“ Hinweis, dass auf Bildschirmfotos Namen anderer stehen können.
+- **A18 Fragebogen kurz:** höchstens „Was kaufst du meist?“; besser direkt zur Kamera.
+- **B4.1 Euro und deutsche Plattformen zuerst**, **B4.2 erzielte und Angebotspreise trennen, nichts „echte Verkäufe“ nennen, was geschätzt ist**. B4.3 sinngemäß für den Verhandlungs-Satz (sachlich, ohne Floskeln). B4.4 passt nicht.
+- **Kein Wochenabo im Vordergrund (A4), keine Zusatzkäufe (A5).**
+
+## 7. Kommt aus dem Kern, nicht selbst bauen
+
+- Zustimmung vor dem ersten Foto an den KI-Dienst (A21). Fehlt im Kern noch; als Wunsch in `APP.md`.
+- Bezahlseite (A3, A4), Abo verwalten und Kündigen im Profil (A6).
+- Preis-Baustein `Pricing/` (`PriceEstimate`, `Marketplaces`, `MarketComparison`): Spanne, Plattformen und Links zum Nachsehen von dort nehmen, nicht neu bauen (so verlangt es auch der Steckbrief).
+- Kamera-Ablauf (`ScanFlowView`), Menüleiste, Profil.
+- Eigene Dateien der App: Urteil in drei Stufen, Verhandlungs-Satz, Zielpreis und Schmerzgrenze, Prüfliste, Betrugs-Liste, Merkliste.
+
+## 8. Die fünf wichtigsten Dinge für diese App
+
+1. Vorsichtige Spanne in Euro mit Sicherheitsstufe und ehrlicher Kennzeichnung „KI-Schätzung“. Ein zu hoher Wert kostet den Nutzer hier echtes Geld.
+2. Tempo: Urteil in Sekunden, direkt zur Kamera, beide Eingänge (Foto und Bildschirmfoto).
+3. Verhandlungs-Satz mit Zielpreis und Schmerzgrenze: der sichtbare Unterschied, den keine geprüfte App hat.
+4. Sprache und Aufbau für Privatkäufer, nicht für Händler.
+5. Prüfliste und Betrugs-Warnzeichen aus festen Listen auf dem Gerät.
+
+## 9. Widersprüche zum Steckbrief
+
+- **„Wiederverkaufs-Spielraum“ passt nicht zur Zielgruppe.** Der Marktbericht sieht die Lücke gerade beim Privatkäufer und rät von Händler-Sprache ab; Gewinn nach Gebühren bieten ThriftAI und Underpriced schon. Vorschlag: nicht als Hauptfunktion bauen. Höchstens eine kleine Zeile „Falls du es später wieder verkaufst: etwa … bis … €“, klar als Schätzung.
+- **„Marktpreis-Spanne“ ohne belegte Quelle:** Der Kern-Baustein liefert eine KI-Schätzung, keine echten Verkaufsdaten. Die Spanne darf deshalb nicht „Marktpreis“ ohne Zusatz heißen; sie heißt „übliche Preise, geschätzt“ mit Links zum Selbst-Nachsehen. Echte Preisdaten wären ein Geld- und Rechtsthema für den Inhaber.
+- Sonst passt der Steckbrief (Verhandlungs-Satz zum Kopieren, Merkliste, Preise als Schätzung).
+
+## 10. Punktzahl (Messlatte 1.2, streng, nur aus Code; Bildschirmfotos und Testfotos fehlen noch)
+
+### Teil A (erfüllt 2, teilweise 1, offen 0; 42 Rohpunkte auf 40)
 
 | Punkt | Stand | Beleg |
 | --- | --- | --- |
-| A1 ⛔ | erfüllt | Direkt zur Kamera, 3 Prüfungen gratis |
-| A2 | offen | Begrüßung nennt keinen Preis |
-| A3 ⛔ | teilweise | Kern-Bezahlseite „Spotlight“; Abbuchungstag fehlt (Kern) |
-| A4 ⛔ | teilweise | Kein Wochenabo, Jahresabo vorausgewählt; nicht mit geladenen Abos belegt |
+| A1 ⛔ | erfüllt | Direkt zur Kamera, 5 Prüfungen gratis |
+| A2 | offen | Begrüßung nennt keinen Preis (Kern-Wunsch) |
+| A3 ⛔ | teilweise | Kern-Bezahlseite; Abbuchungstag fehlt |
+| A4 ⛔ | teilweise | Kein Wochenabo eingetragen; nicht mit geladenen Abos belegt |
 | A5 | teilweise | Keine Zusatzkäufe; 2,4 s Mindestwartezeit im Kern |
 | A6 | teilweise | Wie Kern-Profil |
 | A7 | erfüllt | Spanne und „Erkennung: sicher / mittel / unsicher“ |
-| A8 | erfüllt | „Weil: …“ am Marktwert, Grund je Marktplatz, Argumente beim Verhandeln |
-| A9 | teilweise | Funde werden gespeichert; Stabilität nicht gemessen |
-| A10 | teilweise | Falsches Motiv wird abgelehnt und zählt nicht; unscharf nicht getestet |
-| A11 | teilweise | Preis änderbar mit sofortiger Neuberechnung; Marke/Modell nicht korrigierbar |
-| A12 ⛔ | teilweise | Keine Garantie-Wörter; ohne Testfotos mit Fallen |
-| A13 | teilweise | „KI-Schätzung, keine echten Verkaufsdaten“ und Gebühren-Stand sichtbar; kein Datum der Preisdaten |
-| A14 | erfüllt | Konkreter Betrag zum Bieten plus fertiger Satz; Fahrplan je Fund |
-| A15 | teilweise | Merkliste und Bilanz; keine Erinnerung |
-| A16 | erfüllt | Urteil, Angebot, Obergrenze, Gewinn nach Gebühren rechnet das Gerät (`Deal.swift`, 10 Tests) |
-| A17 | teilweise | Ehrlicher Satz in der Begrüßung; kein Export |
+| A8 | erfüllt | „Weil: …“ an der Spanne, Ratschlag je Urteil, Argumente beim Verhandeln |
+| A9 | teilweise | Gespeichert; Stabilität nicht gemessen |
+| A10 | teilweise | Falsches Motiv: Absage mit Tipp, zählt nicht; unscharf nicht getestet |
+| A11 | teilweise | Preis und Zustand änderbar, rechnet neu; Marke/Modell nicht |
+| A12 ⛔ | teilweise | Keine Garantie-Wörter, „kein Warnzeichen“ ist nie „sicher“; ohne Testfotos mit Fallen |
+| A13 | erfüllt | „KI-Schätzung vom <Datum>, keine echten Verkaufsdaten“, Links zum Nachsehen |
+| A14 | erfüllt | Ein Hauptschritt groß: „Biete 100 €.“ / „Nimm es …“ / „Lass es oder biete …“ / „Erst selbst vergleichen.“ |
+| A15 | erfüllt | Merkliste, Bilanz; Erinnerung nur über „Später entscheiden“ |
+| A16 | erfüllt | Urteil, Angebot, Obergrenze, Zustand-Umrechnung, Betrugs-Liste auf dem Gerät (`Deal.swift`, 14 Tests) |
+| A17 | teilweise | Ehrlicher Satz in der Begrüßung, Hinweis „Namen anderer abschneiden“ in den Kamera-Tipps; kein Export |
 | A21 ⛔ | offen | Zustimmungs-Bildschirm fehlt im Kern |
-| A18 | erfüllt | 3 Seiten; Zweck ändert Obergrenze und Reihenfolge, Orte gehen an die KI |
+| A18 | erfüllt | 3 Seiten; Zweck ändert die Obergrenze, Orte gehen an die KI |
 | A19 ⛔ | teilweise | Kein Bericht Stufe 1 |
-| A20 ⛔ | teilweise | Eigene Aufbau-Zeile und eigene Ansichten; Abgrenzung zu Wiederwert/Verkaufsklar: Kaufen statt Verkaufen. Noch keine Zweitprüfung |
+| A20 ⛔ | teilweise | Eigene Aufbau-Zeile, Radar-Start, Stempel und Drei-Zonen-Skala, eigene Texte; Zweitprüfung gegen Schwester-Apps steht aus |
 
-Summe: 25 von 42 = **23,8 von 40**.
+Summe: 27 von 42 = **25,7 von 40**.
 
-### Teil B (Gruppe B4, B4.3 Inseratstexte passt nicht und zählt nicht)
+### Teil B (B4; B4.4 passt nicht)
 
 | Punkt | Stand | Beleg |
 | --- | --- | --- |
-| B4.1 Euro und deutsche Plattformen | erfüllt | Kleinanzeigen, eBay, Vinted in Euro |
-| B4.2 Schätzung von echten Preisen trennen | teilweise | Klar als KI-Schätzung benannt, Links zum Nachprüfen; keine echten Vergleichsverkäufe |
-| B4.4 keine harte Schranke | teilweise | 3 gratis, gespeicherte Funde bleiben nutzbar |
+| B4.1 | erfüllt | Euro, Kleinanzeigen, eBay, Vinted |
+| B4.2 | teilweise | Klar „KI-Schätzung“, keine echten Vergleichsverkäufe in der App (nur Links) |
+| B4.3 sinngemäß | erfüllt | Verhandlungs-Satz sachlich aus festen Vorlagen |
 
-Summe: 4 von 6 = **13,3 von 20**.
+Summe: 5 von 6 = **16,7 von 20**.
 
 ### Eigenes Soll
 
-12 erfüllt, 2 teilweise, 1 nicht prüfbar von 15: 26 von 30 = **34,7 von 40**.
+13 erfüllt, 4 teilweise von 17: 30 von 34 = **35,3 von 40**.
 
 ### Ergebnis
 
-- **Summe: 71 von 100** (Grundniveau erreicht, nicht einreichbar)
-- Offene Sperrpunkte: A21 (offen, Kern), A3, A4, A12, A19, A20 (teilweise)
-- Offene Pflichtpunkte: P2 (teilweise)
+- **Summe: 78 von 100** (Grundniveau erreicht, nicht einreichbar)
+- Offene Sperrpunkte: A21 (offen, Kern); A3, A4, A12, A19, A20 (teilweise)
+- Offene Pflichtpunkte: P2, P4 (teilweise)
 
-## 7. Nächste Runde
+### Nächste Runde
 
-1. Marke und Modell im Ergebnis korrigierbar machen und neu auswerten (A11).
-3. Erinnerung für gemerkte Funde („Noch im Gespräch?“) und Export der Merkliste (A15, A17).
-4. Testfotos mit bekanntem Preis für Stufe 2 (F1, F6, A9, A12).
-5. Kern: Zustimmung vor dem ersten Foto (A21), Abbuchungstag (A3), Mindestwartezeit (A5, P2), Preis in der Begrüßung (A2).
+1. Marke und Modell im Ergebnis korrigieren und neu auswerten (A11).
+2. Testfotos mit bekanntem Preis, Nischenware und Anzeige mit „nur Vorkasse“ (Stufe 2: F1, P4, V4, A9, A12).
+3. Export der Merkliste (A17).
+4. Kern: Zustimmung (A21), Abbuchungstag (A3), Mindestwartezeit (A5, P2, F6), Preis in der Begrüßung (A2).
 
-## 8. Verlauf der Runden
+## 11. Verlauf
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
-| 0 (erste Messung) | 2026-11-28 | 70 | Erste Fassung beim Bau, schon mit Sicherheitsstufe, Begründung, ehrlichem Datenschutz-Satz, ohne Wochenabo |
-| 1 | 2026-11-28 | 71 | Fester Betrugsschutz-Kasten bei Online-Anzeigen, Warnung bei ungewöhnlich billigen Angeboten (V4) |
+| Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
+| 0 | 2026-11-28 | 71 (Fassung 1.1, eigene Vorlage) | Erste Fassung der App |
+| 1 | 2026-11-28 | 78 (Fassung 1.2) | Nach Bauvorgabe: drei Stufen plus „unsicher“, Zustand umstellbar, feste Betrugs-Liste aus dem Anzeigentext, Hauptschritt groß, Echtheits-Hinweis, kein Wiederverkaufs-Spielraum, 5 gratis, Erinnerung „Später entscheiden“, zweiter Eingang Bildschirmfoto |

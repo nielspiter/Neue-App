@@ -24,7 +24,7 @@ struct VerdictStamp: View {
     }
 }
 
-/// Preis-Skala in vier Zonen (Schnäppchen, gut, okay, zu teuer) mit Markierung für den verlangten Preis.
+/// Preis-Skala in drei Zonen (guter Preis, okay, zu teuer) mit Markierung für den verlangten Preis.
 struct DealMeter: View {
     @Environment(\.theme) private var theme
     let market: PriceEstimate
@@ -44,8 +44,7 @@ struct DealMeter: View {
             GeometryReader { proxy in
                 let width = proxy.size.width
                 let zones: [(Double, Double, Verdict)] = [
-                    (lower, value.low, .steal), (value.low, value.typical, .good),
-                    (value.typical, value.high, .fair), (value.high, upper, .pricey)
+                    (lower, value.typical, .good), (value.typical, value.high, .fair), (value.high, upper, .pricey)
                 ]
                 ZStack(alignment: .topLeading) {
                     HStack(spacing: 3) {
