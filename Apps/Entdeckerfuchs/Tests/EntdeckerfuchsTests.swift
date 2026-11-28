@@ -219,7 +219,8 @@ final class EntdeckerfuchsTests: XCTestCase {
             c.fillEllipse(in: CGRect(x: 180, y: 120, width: 280, height: 200))
         }
         let verdict = await PersonCheck.verdict(for: leaf)
-        XCTAssertNotEqual(verdict, .person, "Ein grünes Blatt ist kein Mensch")
+        print("Menschen-Sperre Blatt: \(verdict)")
+        XCTAssertEqual(verdict, .clear, "Ein grünes Blatt ist kein Mensch und muss gesendet werden dürfen")
         let send = await PersonCheck.containsPerson(leaf)
         XCTAssertEqual(send, verdict != .clear)
     }
@@ -239,9 +240,9 @@ final class EntdeckerfuchsTests: XCTestCase {
     /// Echtes Foto eines Menschen (gemeinfreies Porträt von Wikimedia Commons). Wird nur geladen, wenn der
     /// Testrechner ins Internet kommt; die Fotos aus dem Freigabesatz bleiben bewusst außerhalb des Repos.
     func testPersonCheckBlocksRealPortrait() async throws {
-        let url = URL(string: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Abraham_Lincoln_O-77_matte_collodion_print.jpg/480px-Abraham_Lincoln_O-77_matte_collodion_print.jpg")!
+        let url = URL(string: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Abraham_Lincoln_O-77_matte_collodion_print.jpg/500px-Abraham_Lincoln_O-77_matte_collodion_print.jpg")!
         var request = URLRequest(url: url, timeoutInterval: 20)
-        request.setValue("EntdeckerfuchsTests/1.0 (CI test fixture)", forHTTPHeaderField: "User-Agent")
+        request.setValue("EntdeckerfuchsTests/1.0 (https://github.com/nielspiter/Neue-App; CI test)", forHTTPHeaderField: "User-Agent")
         let data: Data
         do {
             let (body, response) = try await URLSession.shared.data(for: request)

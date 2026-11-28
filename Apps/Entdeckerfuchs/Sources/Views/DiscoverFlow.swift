@@ -261,11 +261,16 @@ enum PersonCheck {
         let hands = VNDetectHumanHandPoseRequest()
         hands.maximumHandCount = 2
         let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation)
+        // Gesichter und Menschen-Umrisse sind Pflicht: geht das nicht, wird nicht gesendet.
         do {
-            try handler.perform([faces, humans, bodies, hands])
+            try handler.perform([faces, humans])
         } catch {
             return .unknown
         }
+        // Körperhaltung und Hände sind Zusatz: Manche Geräte (und der Simulator) haben diese Modelle nicht.
+        // Fehlen sie, entscheiden Gesicht und Umriss allein, statt jedes Foto abzulehnen.
+        try? handler.perform([bodies])
+        try? handler.perform([hands])
         var f = Findings()
         f.faceConfidences = (faces.results ?? []).map(\.confidence)
         f.humans = (humans.results ?? []).map { (confidence: $0.confidence, area: $0.boundingBox.width * $0.boundingBox.height) }
