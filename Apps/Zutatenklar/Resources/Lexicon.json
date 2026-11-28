@@ -1,0 +1,2150 @@
+{
+ "version": "2026-11",
+ "entries": [
+  {
+   "id": "e120",
+   "e": "E120",
+   "keys": [
+    "karmin",
+    "karminsäure",
+    "echtes karmin",
+    "cochenille",
+    "carmine",
+    "cochineal",
+    "carminic acid"
+   ],
+   "de": "Karmin (Echtes Karmin)",
+   "en": "Carmine (cochineal)",
+   "origins": [
+    "insect"
+   ],
+   "halal": "unclear_strict_no",
+   "kosher": "no",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Roter Farbstoff aus Schildläusen. Ob Insekten erlaubt sind, sehen die Rechtsschulen verschieden. Nicht vegetarisch.",
+   "why_en": "Red colour made from scale insects. Schools of thought differ on insects. Not vegetarian.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e441",
+   "e": "",
+   "keys": [
+    "gelatine",
+    "gelatin",
+    "speisegelatine",
+    "kollagen",
+    "collagen",
+    "kollagenhydrolysat"
+   ],
+   "de": "Gelatine",
+   "en": "Gelatine",
+   "origins": [
+    "pork",
+    "beef",
+    "fish"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+   "why_en": "Usually from pork or beef, sometimes fish. The animal is often not stated on the pack.",
+   "ask_de": "Aus welchem Tier stammt die Gelatine in Ihrem Produkt, und ist sie halal oder koscher zertifiziert?",
+   "ask_en": "Which animal is the gelatine in your product made from, and is it halal or kosher certified?",
+   "group": "additive"
+  },
+  {
+   "id": "e470a",
+   "e": "E470a",
+   "keys": [
+    "natrium-, kalium- und calciumsalze von speisefettsäuren"
+   ],
+   "de": "Salze von Speisefettsäuren",
+   "en": "Salts of fatty acids",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Salze von Speisefettsäuren (E470a) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Salts of fatty acids (E470a) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e470b",
+   "e": "E470b",
+   "keys": [
+    "magnesiumsalze von speisefettsäuren"
+   ],
+   "de": "Magnesiumsalze von Speisefettsäuren",
+   "en": "Magnesium salts of fatty acids",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Magnesiumsalze von Speisefettsäuren (E470b) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Magnesium salts of fatty acids (E470b) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e471",
+   "e": "E471",
+   "keys": [
+    "mono- und diglyceride",
+    "mono- und diglyceride von speisefettsäuren",
+    "mono- and diglycerides",
+    "mono and diglycerides"
+   ],
+   "de": "Mono- und Diglyceride von Speisefettsäuren",
+   "en": "Mono- and diglycerides of fatty acids",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Mono- und Diglyceride von Speisefettsäuren (E471) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Mono- and diglycerides of fatty acids (E471) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e472a",
+   "e": "E472a",
+   "keys": [
+    "essigsäureester"
+   ],
+   "de": "Essigsäureester von Mono- und Diglyceriden",
+   "en": "Acetic acid esters of mono- and diglycerides",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Essigsäureester von Mono- und Diglyceriden (E472a) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Acetic acid esters of mono- and diglycerides (E472a) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e472b",
+   "e": "E472b",
+   "keys": [
+    "milchsäureester"
+   ],
+   "de": "Milchsäureester von Mono- und Diglyceriden",
+   "en": "Lactic acid esters of mono- and diglycerides",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Milchsäureester von Mono- und Diglyceriden (E472b) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Lactic acid esters of mono- and diglycerides (E472b) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e472c",
+   "e": "E472c",
+   "keys": [
+    "citronensäureester",
+    "zitronensäureester"
+   ],
+   "de": "Citronensäureester von Mono- und Diglyceriden",
+   "en": "Citric acid esters of mono- and diglycerides",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Citronensäureester von Mono- und Diglyceriden (E472c) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Citric acid esters of mono- and diglycerides (E472c) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e472e",
+   "e": "E472e",
+   "keys": [
+    "mono- und diacetylweinsäureester",
+    "diacetylweinsäureester",
+    "datem"
+   ],
+   "de": "Mono- und Diacetylweinsäureester",
+   "en": "Mono- and diacetyl tartaric acid esters",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Mono- und Diacetylweinsäureester (E472e) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Mono- and diacetyl tartaric acid esters (E472e) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e473",
+   "e": "E473",
+   "keys": [
+    "zuckerester von speisefettsäuren"
+   ],
+   "de": "Zuckerester von Speisefettsäuren",
+   "en": "Sucrose esters of fatty acids",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Zuckerester von Speisefettsäuren (E473) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Sucrose esters of fatty acids (E473) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e475",
+   "e": "E475",
+   "keys": [
+    "polyglycerinester von speisefettsäuren"
+   ],
+   "de": "Polyglycerinester von Speisefettsäuren",
+   "en": "Polyglycerol esters of fatty acids",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Polyglycerinester von Speisefettsäuren (E475) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Polyglycerol esters of fatty acids (E475) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e477",
+   "e": "E477",
+   "keys": [
+    "propylenglycolester"
+   ],
+   "de": "Propylenglycolester von Speisefettsäuren",
+   "en": "Propane-1,2-diol esters of fatty acids",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Propylenglycolester von Speisefettsäuren (E477) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Propane-1,2-diol esters of fatty acids (E477) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e481",
+   "e": "E481",
+   "keys": [
+    "natriumstearoyl-2-lactylat",
+    "natriumstearoyllactylat",
+    "sodium stearoyl lactylate"
+   ],
+   "de": "Natriumstearoyl-2-lactylat",
+   "en": "Sodium stearoyl-2-lactylate",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Natriumstearoyl-2-lactylat (E481) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Sodium stearoyl-2-lactylate (E481) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e482",
+   "e": "E482",
+   "keys": [
+    "calciumstearoyl-2-lactylat",
+    "calcium stearoyl lactylate"
+   ],
+   "de": "Calciumstearoyl-2-lactylat",
+   "en": "Calcium stearoyl-2-lactylate",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Calciumstearoyl-2-lactylat (E482) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Calcium stearoyl-2-lactylate (E482) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e491",
+   "e": "E491",
+   "keys": [
+    "sorbitanmonostearat",
+    "sorbitan monostearate"
+   ],
+   "de": "Sorbitanmonostearat",
+   "en": "Sorbitan monostearate",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Sorbitanmonostearat (E491) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Sorbitan monostearate (E491) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e570",
+   "e": "E570",
+   "keys": [
+    "stearinsäure",
+    "fettsäuren",
+    "stearic acid"
+   ],
+   "de": "Fettsäuren (Stearinsäure)",
+   "en": "Fatty acids (stearic acid)",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Fettsäuren (Stearinsäure) (E570) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Fatty acids (stearic acid) (E570) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
+   "id": "e476",
+   "e": "E476",
+   "keys": [
+    "polyglycerin-polyricinoleat",
+    "pgpr"
+   ],
+   "de": "Polyglycerin-Polyricinoleat",
+   "en": "Polyglycerol polyricinoleate",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok",
+   "vegan": "ok_strict_unclear",
+   "why_de": "Meist aus Rizinusöl. Das Glycerin darin kann selten tierisch sein.",
+   "why_en": "Usually from castor oil. The glycerol in it can rarely be animal.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e422",
+   "e": "E422",
+   "keys": [
+    "glycerin",
+    "glycerol",
+    "glyzerin"
+   ],
+   "de": "Glycerin",
+   "en": "Glycerol",
+   "origins": [
+    "plant",
+    "animal_unspecified",
+    "synthetic_or_mineral"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Kann aus Pflanzenöl, aus tierischem Fett oder chemisch hergestellt sein.",
+   "why_en": "Can be made from plant oil, animal fat or synthetically.",
+   "ask_de": "Woraus wird das Glycerin (E422) in Ihrem Produkt gewonnen?",
+   "ask_en": "What is the glycerol (E422) in your product made from?",
+   "group": "additive"
+  },
+  {
+   "id": "e542",
+   "e": "E542",
+   "keys": [
+    "knochenphosphat",
+    "speisknochenphosphat",
+    "bone phosphate"
+   ],
+   "de": "Knochenphosphat",
+   "en": "Edible bone phosphate",
+   "origins": [
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Wird aus Tierknochen hergestellt.",
+   "why_en": "Made from animal bones.",
+   "ask_de": "Von welchem Tier stammt das Knochenphosphat (E542)?",
+   "ask_en": "Which animal is the bone phosphate (E542) from?",
+   "group": "additive"
+  },
+  {
+   "id": "e901",
+   "e": "E901",
+   "keys": [
+    "bienenwachs",
+    "beeswax"
+   ],
+   "de": "Bienenwachs",
+   "en": "Beeswax",
+   "origins": [
+    "bee"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "no",
+   "why_de": "Wachs von Bienen, oft als Überzug von Süßigkeiten. Nicht vegan.",
+   "why_en": "Wax made by bees, often a coating on sweets. Not vegan.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e904",
+   "e": "E904",
+   "keys": [
+    "schellack",
+    "shellac"
+   ],
+   "de": "Schellack",
+   "en": "Shellac",
+   "origins": [
+    "insect"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok_strict_unclear",
+   "vegan": "no",
+   "why_de": "Harz, das Lackschildläuse ausscheiden; Überzug für Süßes und Obst. Die meisten Auslegungen erlauben es, strenge nicht.",
+   "why_en": "Resin secreted by lac insects, used to glaze sweets and fruit. Most interpretations allow it, strict ones do not.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e913",
+   "e": "E913",
+   "keys": [
+    "lanolin",
+    "wollfett"
+   ],
+   "de": "Lanolin (Wollfett)",
+   "en": "Lanolin (wool grease)",
+   "origins": [
+    "animal_unspecified"
+   ],
+   "halal": "ok",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok",
+   "vegan": "no",
+   "why_de": "Fett aus Schafwolle, auch Ausgangsstoff für Vitamin D3. Das Tier wird dafür nicht geschlachtet.",
+   "why_en": "Grease from sheep's wool, also the source of vitamin D3. The animal is not slaughtered for it.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e920",
+   "e": "E920",
+   "keys": [
+    "l-cystein",
+    "cystein",
+    "l-cysteine",
+    "cysteine"
+   ],
+   "de": "L-Cystein",
+   "en": "L-cysteine",
+   "origins": [
+    "animal_unspecified",
+    "synthetic_or_mineral",
+    "microbial"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Mehlbehandlungsmittel in Backwaren. Kann aus Federn oder Haaren, aber auch mikrobiell hergestellt sein.",
+   "why_en": "Flour treatment agent in baked goods. Can come from feathers or hair, or be made by microbes.",
+   "ask_de": "Wie wird das L-Cystein (E920) in Ihrem Produkt hergestellt: aus Federn oder Haaren oder mikrobiell?",
+   "ask_en": "How is the L-cysteine (E920) in your product made: from feathers or hair, or by fermentation?",
+   "group": "additive"
+  },
+  {
+   "id": "e966",
+   "e": "E966",
+   "keys": [
+    "lactit",
+    "lactitol"
+   ],
+   "de": "Lactit",
+   "en": "Lactitol",
+   "origins": [
+    "dairy"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "no",
+   "why_de": "Zuckeraustauschstoff aus Milchzucker. Nicht vegan.",
+   "why_en": "Sweetener made from milk sugar. Not vegan.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e1105",
+   "e": "E1105",
+   "keys": [
+    "lysozym",
+    "lysozyme"
+   ],
+   "de": "Lysozym",
+   "en": "Lysozyme",
+   "origins": [
+    "egg"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "no",
+   "why_de": "Konservierungsstoff aus Hühnereiweiß, oft in Käse. Nicht vegan.",
+   "why_en": "Preservative from hen's egg white, often in cheese. Not vegan.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e1510",
+   "e": "E1510",
+   "keys": [
+    "ethanol",
+    "alkohol",
+    "alcohol",
+    "trinkalkohol",
+    "weingeist"
+   ],
+   "de": "Alkohol (Ethanol)",
+   "en": "Alcohol (ethanol)",
+   "origins": [
+    "alcohol"
+   ],
+   "halal": "no",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Alkohol als Zutat. Für die meisten, die halal essen, ausgeschlossen.",
+   "why_en": "Alcohol as an ingredient. Ruled out for most people who eat halal.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e627",
+   "e": "E627",
+   "keys": [
+    "dinatriumguanylat",
+    "guanylat",
+    "disodium guanylate"
+   ],
+   "de": "Dinatriumguanylat",
+   "en": "Disodium guanylate",
+   "origins": [
+    "microbial",
+    "fish",
+    "animal_unspecified"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Geschmacksverstärker. Meist aus Hefe, kann aber aus Fisch oder Fleisch stammen.",
+   "why_en": "Flavour enhancer. Usually from yeast, but can come from fish or meat.",
+   "ask_de": "Stammt das Dinatriumguanylat (E627) aus Hefe oder aus Fisch oder Fleisch?",
+   "ask_en": "Is the disodium guanylate (E627) made from yeast, or from fish or meat?",
+   "group": "additive"
+  },
+  {
+   "id": "e631",
+   "e": "E631",
+   "keys": [
+    "dinatriuminosinat",
+    "inosinat",
+    "disodium inosinate"
+   ],
+   "de": "Dinatriuminosinat",
+   "en": "Disodium inosinate",
+   "origins": [
+    "microbial",
+    "fish",
+    "animal_unspecified"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Geschmacksverstärker. Oft aus Fleisch oder Fisch, manchmal aus Stärke vergoren.",
+   "why_en": "Flavour enhancer. Often from meat or fish, sometimes fermented from starch.",
+   "ask_de": "Stammt das Dinatriuminosinat (E631) aus Fleisch, Fisch oder pflanzlicher Fermentation?",
+   "ask_en": "Is the disodium inosinate (E631) made from meat, fish or plant fermentation?",
+   "group": "additive"
+  },
+  {
+   "id": "e635",
+   "e": "E635",
+   "keys": [
+    "dinatrium-5'-ribonukleotid",
+    "ribonukleotide",
+    "ribonucleotides"
+   ],
+   "de": "Dinatrium-5'-ribonukleotid",
+   "en": "Disodium 5'-ribonucleotides",
+   "origins": [
+    "microbial",
+    "fish",
+    "animal_unspecified"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Mischung aus E627 und E631, Herkunft wie bei diesen.",
+   "why_en": "A mix of E627 and E631, same possible sources.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e322",
+   "e": "E322",
+   "keys": [
+    "lecithin",
+    "lecithine",
+    "lezithin",
+    "sojalecithin",
+    "sonnenblumenlecithin"
+   ],
+   "de": "Lecithin",
+   "en": "Lecithin",
+   "origins": [
+    "plant",
+    "egg"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok_strict_unclear",
+   "why_de": "Meist aus Soja oder Sonnenblumen, selten aus Ei.",
+   "why_en": "Usually from soy or sunflower, rarely from egg.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e160a",
+   "e": "E160a",
+   "keys": [
+    "beta-carotin",
+    "carotin",
+    "beta-carotene"
+   ],
+   "de": "Beta-Carotin",
+   "en": "Beta-carotene",
+   "origins": [
+    "plant",
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok_strict_unclear",
+   "why_de": "Gelber Farbstoff. Als Pulver manchmal mit Gelatine als Träger.",
+   "why_en": "Yellow colour. As a powder sometimes carried in gelatine.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "vitd3",
+   "e": "",
+   "keys": [
+    "vitamin d3",
+    "cholecalciferol",
+    "cholecalciferol (vitamin d3)"
+   ],
+   "de": "Vitamin D3",
+   "en": "Vitamin D3",
+   "origins": [
+    "animal_unspecified",
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok",
+   "vegan": "unclear",
+   "why_de": "Meist aus Schafwolle (Lanolin) gewonnen, selten aus Flechten.",
+   "why_en": "Mostly made from sheep's wool (lanolin), rarely from lichen.",
+   "ask_de": "Woraus wird das Vitamin D3 in Ihrem Produkt gewonnen?",
+   "ask_en": "What is the vitamin D3 in your product made from?",
+   "group": "additive"
+  },
+  {
+   "id": "aroma",
+   "e": "",
+   "keys": [
+    "aroma",
+    "aromen",
+    "natürliches aroma",
+    "natürliche aromen",
+    "aromaextrakt",
+    "flavouring",
+    "flavourings",
+    "flavoring",
+    "natural flavouring",
+    "natural flavour",
+    "butteraroma"
+   ],
+   "de": "Aroma",
+   "en": "Flavouring",
+   "origins": [
+    "plant",
+    "animal_unspecified",
+    "alcohol",
+    "microbial"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok_strict_unclear",
+   "vegan": "ok_strict_unclear",
+   "why_de": "Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt.",
+   "why_en": "Flavourings are often dissolved in alcohol, and the source is not stated. Usually plant-based or produced.",
+   "ask_de": "Enthält das Aroma in Ihrem Produkt Alkohol als Trägerstoff oder Bestandteile tierischer Herkunft?",
+   "ask_en": "Does the flavouring in your product contain alcohol as a carrier, or anything of animal origin?",
+   "group": "ingredient"
+  },
+  {
+   "id": "rennet",
+   "e": "",
+   "keys": [
+    "lab",
+    "kälberlab",
+    "tierisches lab",
+    "rennet",
+    "animal rennet"
+   ],
+   "de": "Lab (Kälberlab)",
+   "en": "Rennet",
+   "origins": [
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Lab zum Dicklegen von Käse stammt ohne Zusatz meist aus dem Kälbermagen.",
+   "why_en": "Rennet without a qualifier usually comes from calves' stomachs.",
+   "ask_de": "Verwenden Sie tierisches Lab oder mikrobielles Lab, und wenn tierisch, von halal oder koscher geschlachteten Tieren?",
+   "ask_en": "Do you use animal or microbial rennet, and if animal, from halal or kosher slaughtered animals?",
+   "group": "ingredient"
+  },
+  {
+   "id": "microrennet",
+   "e": "",
+   "keys": [
+    "mikrobielles lab",
+    "labaustauschstoff",
+    "labersatz",
+    "microbial rennet",
+    "vegetarian rennet"
+   ],
+   "de": "Mikrobielles Lab",
+   "en": "Microbial rennet",
+   "origins": [
+    "microbial"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Lab aus Mikroorganismen statt aus dem Kälbermagen.",
+   "why_en": "Rennet made by microorganisms instead of from calves.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "cheese",
+   "e": "",
+   "keys": [
+    "käse",
+    "hartkäse",
+    "parmesan",
+    "parmigiano",
+    "grana padano",
+    "pecorino",
+    "emmentaler",
+    "gouda",
+    "schafskäse",
+    "ziegenkäse",
+    "feta",
+    "mozzarella",
+    "cheddar",
+    "cheese"
+   ],
+   "de": "Käse",
+   "en": "Cheese",
+   "origins": [
+    "dairy"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "no",
+   "why_de": "Käse wird oft mit tierischem Lab hergestellt; welches Lab, steht selten auf der Packung.",
+   "why_en": "Cheese is often made with animal rennet; which one is rarely stated.",
+   "ask_de": "Wird der Käse in Ihrem Produkt mit tierischem oder mikrobiellem Lab hergestellt?",
+   "ask_en": "Is the cheese in your product made with animal or microbial rennet?",
+   "group": "ingredient"
+  },
+  {
+   "id": "dairy",
+   "e": "",
+   "keys": [
+    "milch",
+    "vollmilch",
+    "magermilch",
+    "milchpulver",
+    "vollmilchpulver",
+    "magermilchpulver",
+    "butter",
+    "butterreinfett",
+    "sahne",
+    "rahm",
+    "joghurt",
+    "quark",
+    "molke",
+    "molkenpulver",
+    "molkenerzeugnis",
+    "süßmolkenpulver",
+    "milchzucker",
+    "laktose",
+    "lactose",
+    "kasein",
+    "casein",
+    "milcheiweiß",
+    "milchprotein",
+    "buttermilch",
+    "kondensmilch",
+    "sauerrahm",
+    "schmand",
+    "crème fraîche",
+    "kefir",
+    "milk",
+    "whole milk powder",
+    "skimmed milk powder",
+    "cream",
+    "whey",
+    "yoghurt",
+    "milk protein"
+   ],
+   "de": "Milch und Milchprodukte",
+   "en": "Milk and dairy",
+   "origins": [
+    "dairy"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "no",
+   "why_de": "Milchprodukt. Nicht vegan. Für koscher: gilt als milchig.",
+   "why_en": "Dairy. Not vegan. For kosher: counts as dairy (milchig).",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "plantmilk",
+   "e": "",
+   "keys": [
+    "kokosmilch",
+    "mandelmilch",
+    "hafermilch",
+    "sojamilch",
+    "kakaobutter",
+    "erdnussbutter",
+    "sheabutter",
+    "kokosnussmilch",
+    "coconut milk",
+    "cocoa butter",
+    "peanut butter",
+    "milchsäure",
+    "milchsäurebakterien",
+    "lactic acid",
+    "fleischtomate",
+    "fleischtomaten",
+    "honigmelone",
+    "eisbergsalat",
+    "eistee"
+   ],
+   "de": "Klingt tierisch, ist pflanzlich",
+   "en": "Sounds animal-based, is plant-based",
+   "origins": [
+    "plant",
+    "microbial"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Der Name klingt nach Milch, Fleisch oder Honig, die Zutat ist aber pflanzlich oder vergoren (z. B. Kakaobutter, Kokosmilch, Milchsäure E270).",
+   "why_en": "The name sounds like dairy, meat or honey, but the ingredient is plant-based or fermented (e.g. cocoa butter, coconut milk, lactic acid E270).",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "egg",
+   "e": "",
+   "keys": [
+    "ei",
+    "eier",
+    "hühnerei",
+    "hühnereier",
+    "vollei",
+    "volleipulver",
+    "eigelb",
+    "eigelbpulver",
+    "eiklar",
+    "eiklarpulver",
+    "hühnereiweiß",
+    "egg",
+    "eggs",
+    "egg yolk",
+    "egg white"
+   ],
+   "de": "Ei",
+   "en": "Egg",
+   "origins": [
+    "egg"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "no",
+   "why_de": "Vom Huhn. Vegetarisch, aber nicht vegan.",
+   "why_en": "From hens. Vegetarian, but not vegan.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "honey",
+   "e": "",
+   "keys": [
+    "honig",
+    "honey",
+    "blütenhonig",
+    "propolis",
+    "gelée royale"
+   ],
+   "de": "Honig",
+   "en": "Honey",
+   "origins": [
+    "bee"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "no",
+   "why_de": "Von Bienen. Für die meisten Veganer ausgeschlossen.",
+   "why_en": "Made by bees. Ruled out by most vegans.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "pork",
+   "e": "",
+   "keys": [
+    "schwein",
+    "schweinefleisch",
+    "schweinegelatine",
+    "schweinefett",
+    "schmalz",
+    "schweineschmalz",
+    "speck",
+    "bauchspeck",
+    "schinken",
+    "lachsschinken",
+    "schweinespeck",
+    "schwarte",
+    "pork",
+    "bacon",
+    "ham",
+    "lard",
+    "pork gelatine",
+    "pork gelatin"
+   ],
+   "de": "Schwein",
+   "en": "Pork",
+   "origins": [
+    "pork"
+   ],
+   "halal": "no",
+   "kosher": "no",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Vom Schwein.",
+   "why_en": "From pork.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "beef",
+   "e": "",
+   "keys": [
+    "rind",
+    "rindfleisch",
+    "rindergelatine",
+    "rindertalg",
+    "talg",
+    "rinderfett",
+    "kalb",
+    "kalbfleisch",
+    "beef",
+    "tallow",
+    "veal",
+    "beef gelatine"
+   ],
+   "de": "Rind",
+   "en": "Beef",
+   "origins": [
+    "beef"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Rind ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+   "why_en": "Beef is allowed if properly slaughtered. Whether it was is not on the ingredient list.",
+   "ask_de": "Stammt das Rindfleisch aus halal oder koscher zertifizierter Schlachtung?",
+   "ask_en": "Is the beef from halal or kosher certified slaughter?",
+   "group": "ingredient"
+  },
+  {
+   "id": "poultry",
+   "e": "",
+   "keys": [
+    "huhn",
+    "hähnchen",
+    "hähnchenfleisch",
+    "hühnerfleisch",
+    "hühnerfett",
+    "pute",
+    "putenfleisch",
+    "putenschinken",
+    "truthahnschinken",
+    "geflügelschinken",
+    "putenspeck",
+    "truthahn",
+    "geflügel",
+    "geflügelfleisch",
+    "ente",
+    "chicken",
+    "turkey",
+    "poultry",
+    "duck"
+   ],
+   "de": "Geflügel",
+   "en": "Poultry",
+   "origins": [
+    "poultry"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+   "why_en": "Poultry is allowed if properly slaughtered. Whether it was is not on the ingredient list.",
+   "ask_de": "Stammt das Geflügel aus halal oder koscher zertifizierter Schlachtung?",
+   "ask_en": "Is the poultry from halal or kosher certified slaughter?",
+   "group": "ingredient"
+  },
+  {
+   "id": "meat",
+   "e": "",
+   "keys": [
+    "lamm",
+    "lammfleisch",
+    "hammel",
+    "schaffleisch",
+    "ziegenfleisch",
+    "wildfleisch",
+    "fleisch",
+    "fleischextrakt",
+    "fleischbrühe",
+    "tierisches fett",
+    "tierische fette",
+    "lamb",
+    "mutton",
+    "goat",
+    "meat",
+    "meat extract",
+    "animal fat"
+   ],
+   "de": "Fleisch oder tierisches Fett",
+   "en": "Meat or animal fat",
+   "origins": [
+    "other_meat",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Tierisch. Tierart oder Schlachtung stehen nicht immer dabei.",
+   "why_en": "Animal. The species or slaughter is not always stated.",
+   "ask_de": "Von welchem Tier stammt die Zutat, und ist die Schlachtung halal oder koscher zertifiziert?",
+   "ask_en": "Which animal is this from, and is the slaughter halal or kosher certified?",
+   "group": "ingredient"
+  },
+  {
+   "id": "fish",
+   "e": "",
+   "keys": [
+    "fisch",
+    "fischgelatine",
+    "fischöl",
+    "lachs",
+    "thunfisch",
+    "sardellen",
+    "sardelle",
+    "kabeljau",
+    "hering",
+    "makrele",
+    "fish",
+    "fish oil",
+    "salmon",
+    "tuna",
+    "anchovy",
+    "anchovies",
+    "cod"
+   ],
+   "de": "Fisch",
+   "en": "Fish",
+   "origins": [
+    "fish"
+   ],
+   "halal": "ok",
+   "kosher": "unclear",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Fisch passt nach allen Auslegungen zu halal. Für koscher braucht der Fisch Flossen und Schuppen; die Art steht nicht immer dabei.",
+   "why_en": "Fish fits halal under all interpretations. For kosher the fish needs fins and scales; the species is not always stated.",
+   "ask_de": "Welche Fischart ist in Ihrem Produkt enthalten?",
+   "ask_en": "Which species of fish is in your product?",
+   "group": "ingredient"
+  },
+  {
+   "id": "shellfish",
+   "e": "",
+   "keys": [
+    "garnelen",
+    "garnele",
+    "krabben",
+    "shrimps",
+    "scampi",
+    "muscheln",
+    "miesmuscheln",
+    "tintenfisch",
+    "kalmar",
+    "krebs",
+    "hummer",
+    "austern",
+    "shrimp",
+    "prawn",
+    "prawns",
+    "mussels",
+    "squid",
+    "crab",
+    "lobster",
+    "oyster"
+   ],
+   "de": "Meeresfrüchte",
+   "en": "Shellfish and seafood",
+   "origins": [
+    "shellfish"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "no",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Für koscher ausgeschlossen. Halal nach den meisten Auslegungen, nach hanafitischer nicht.",
+   "why_en": "Not kosher. Halal for most schools, not for the Hanafi school.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "wine",
+   "e": "",
+   "keys": [
+    "wein",
+    "rotwein",
+    "weißwein",
+    "sekt",
+    "sherry",
+    "portwein",
+    "marsala",
+    "weinbrand",
+    "cognac",
+    "brandy",
+    "wine",
+    "red wine",
+    "white wine",
+    "port"
+   ],
+   "de": "Wein und Weinbrand",
+   "en": "Wine and brandy",
+   "origins": [
+    "alcohol"
+   ],
+   "halal": "no",
+   "kosher": "unclear",
+   "vegetarian": "ok",
+   "vegan": "ok_strict_unclear",
+   "why_de": "Alkohol aus Trauben. Für halal ausgeschlossen; für koscher braucht Wein eine Aufsicht. Wein wird manchmal mit tierischen Stoffen geklärt.",
+   "why_en": "Alcohol made from grapes. Not halal; for kosher wine needs supervision. Wine is sometimes fined with animal products.",
+   "ask_de": "Ist der Wein in Ihrem Produkt koscher zertifiziert, und wird er mit tierischen Stoffen geklärt?",
+   "ask_en": "Is the wine in your product kosher certified, and is it fined with animal products?",
+   "group": "ingredient"
+  },
+  {
+   "id": "spirits",
+   "e": "",
+   "keys": [
+    "rum",
+    "likör",
+    "bier",
+    "whisky",
+    "whiskey",
+    "wodka",
+    "kirschwasser",
+    "obstbrand",
+    "gin",
+    "amaretto",
+    "eierlikör",
+    "liqueur",
+    "beer",
+    "vodka"
+   ],
+   "de": "Bier und Spirituosen",
+   "en": "Beer and spirits",
+   "origins": [
+    "alcohol"
+   ],
+   "halal": "no",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok",
+   "vegan": "ok_strict_unclear",
+   "why_de": "Alkohol als Zutat. Für halal ausgeschlossen.",
+   "why_en": "Alcohol as an ingredient. Not halal.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "grape",
+   "e": "",
+   "keys": [
+    "traubensaft",
+    "traubensaftkonzentrat",
+    "traubenmost",
+    "grape juice",
+    "grape juice concentrate"
+   ],
+   "de": "Traubensaft",
+   "en": "Grape juice",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "unclear",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Pflanzlich. Für koscher brauchen Traubenerzeugnisse eine Aufsicht.",
+   "why_en": "Plant-based. For kosher, grape products need supervision.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "winevinegar",
+   "e": "",
+   "keys": [
+    "weinessig",
+    "rotweinessig",
+    "weißweinessig",
+    "balsamico",
+    "aceto balsamico",
+    "balsamessig",
+    "wine vinegar",
+    "balsamic vinegar"
+   ],
+   "de": "Weinessig",
+   "en": "Wine vinegar",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "unclear",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Essig ist kein Alkohol mehr; die meisten Auslegungen erlauben ihn. Für koscher braucht er als Traubenerzeugnis eine Aufsicht.",
+   "why_en": "Vinegar is no longer alcohol; most interpretations allow it. For kosher, as a grape product, it needs supervision.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "insectprotein",
+   "e": "",
+   "keys": [
+    "insektenmehl",
+    "mehlwurm",
+    "grille",
+    "heuschrecke",
+    "insect flour",
+    "cricket"
+   ],
+   "de": "Insekten",
+   "en": "Insects",
+   "origins": [
+    "insect"
+   ],
+   "halal": "unclear_strict_no",
+   "kosher": "no",
+   "vegetarian": "no",
+   "vegan": "no",
+   "why_de": "Zutat aus Insekten. Ob erlaubt, sehen die Rechtsschulen verschieden; Heuschrecken gelten meist als erlaubt.",
+   "why_en": "Made from insects. Schools differ; locusts are usually allowed.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "e100",
+   "e": "E100",
+   "keys": [
+    "kurkumin",
+    "curcumin"
+   ],
+   "de": "Kurkumin",
+   "en": "Curcumin",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Gelber Farbstoff aus der Gelbwurz.",
+   "why_en": "Yellow colour from turmeric.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e150a",
+   "e": "E150a",
+   "keys": [
+    "zuckerkulör",
+    "einfache zuckerkulör",
+    "caramel colour"
+   ],
+   "de": "Zuckerkulör",
+   "en": "Plain caramel",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Brauner Farbstoff aus erhitztem Zucker.",
+   "why_en": "Brown colour made from heated sugar.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e150d",
+   "e": "E150d",
+   "keys": [
+    "ammoniumsulfit-zuckerkulör"
+   ],
+   "de": "Ammoniumsulfit-Zuckerkulör",
+   "en": "Sulphite ammonia caramel",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Brauner Farbstoff aus Zucker, z. B. in Cola.",
+   "why_en": "Brown colour from sugar, e.g. in cola.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e160c",
+   "e": "E160c",
+   "keys": [
+    "paprikaextrakt",
+    "capsanthin",
+    "paprika extract"
+   ],
+   "de": "Paprikaextrakt",
+   "en": "Paprika extract",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Roter Farbstoff aus Paprika.",
+   "why_en": "Red colour from peppers.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e162",
+   "e": "E162",
+   "keys": [
+    "rote bete rot",
+    "betanin",
+    "beetroot red"
+   ],
+   "de": "Rote-Bete-Rot",
+   "en": "Beetroot red",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Roter Farbstoff aus Roter Bete, pflanzliche Alternative zu Karmin.",
+   "why_en": "Red colour from beetroot, a plant alternative to carmine.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e163",
+   "e": "E163",
+   "keys": [
+    "anthocyane",
+    "anthocyanins"
+   ],
+   "de": "Anthocyane",
+   "en": "Anthocyanins",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Farbstoff aus Beeren, Trauben oder Rotkohl. Aus Traubenschalen kann er für koscher eine Aufsicht brauchen.",
+   "why_en": "Colour from berries, grapes or red cabbage. From grape skins it may need kosher supervision.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e170",
+   "e": "E170",
+   "keys": [
+    "calciumcarbonat",
+    "calcium carbonate"
+   ],
+   "de": "Calciumcarbonat",
+   "en": "Calcium carbonate",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Kalk, mineralisch.",
+   "why_en": "Chalk, mineral.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e200",
+   "e": "E200",
+   "keys": [
+    "sorbinsäure",
+    "sorbic acid"
+   ],
+   "de": "Sorbinsäure",
+   "en": "Sorbic acid",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Konservierungsstoff, chemisch hergestellt.",
+   "why_en": "Preservative, made synthetically.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e202",
+   "e": "E202",
+   "keys": [
+    "kaliumsorbat",
+    "potassium sorbate"
+   ],
+   "de": "Kaliumsorbat",
+   "en": "Potassium sorbate",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Konservierungsstoff, chemisch hergestellt.",
+   "why_en": "Preservative, made synthetically.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e211",
+   "e": "E211",
+   "keys": [
+    "natriumbenzoat",
+    "sodium benzoate"
+   ],
+   "de": "Natriumbenzoat",
+   "en": "Sodium benzoate",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Konservierungsstoff, chemisch hergestellt.",
+   "why_en": "Preservative, made synthetically.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e250",
+   "e": "E250",
+   "keys": [
+    "natriumnitrit",
+    "nitritpökelsalz",
+    "sodium nitrite"
+   ],
+   "de": "Natriumnitrit",
+   "en": "Sodium nitrite",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Pökelsalz für Wurst. Der Stoff selbst ist mineralisch; auf die Wurst kommt es an.",
+   "why_en": "Curing salt for sausages. The substance is mineral; what matters is the meat.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e270",
+   "e": "E270",
+   "keys": [
+    "milchsäure",
+    "lactic acid"
+   ],
+   "de": "Milchsäure",
+   "en": "Lactic acid",
+   "origins": [
+    "microbial"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Wird durch Gärung aus Zucker gewonnen, nicht aus Milch.",
+   "why_en": "Made by fermenting sugar, not from milk.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e290",
+   "e": "E290",
+   "keys": [
+    "kohlendioxid",
+    "kohlensäure",
+    "carbon dioxide"
+   ],
+   "de": "Kohlendioxid",
+   "en": "Carbon dioxide",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Kohlensäure, mineralisch.",
+   "why_en": "Carbon dioxide, mineral.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e300",
+   "e": "E300",
+   "keys": [
+    "ascorbinsäure",
+    "vitamin c",
+    "ascorbic acid"
+   ],
+   "de": "Ascorbinsäure (Vitamin C)",
+   "en": "Ascorbic acid (vitamin C)",
+   "origins": [
+    "microbial"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Vitamin C, meist durch Gärung hergestellt.",
+   "why_en": "Vitamin C, mostly made by fermentation.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e306",
+   "e": "E306",
+   "keys": [
+    "tocopherol",
+    "tocopherole",
+    "vitamin e",
+    "tocopherols"
+   ],
+   "de": "Tocopherole (Vitamin E)",
+   "en": "Tocopherols (vitamin E)",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Vitamin E aus Pflanzenölen.",
+   "why_en": "Vitamin E from plant oils.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e330",
+   "e": "E330",
+   "keys": [
+    "citronensäure",
+    "zitronensäure",
+    "citric acid"
+   ],
+   "de": "Citronensäure",
+   "en": "Citric acid",
+   "origins": [
+    "microbial"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Säuerungsmittel, durch Gärung hergestellt.",
+   "why_en": "Acidity regulator, made by fermentation.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e331",
+   "e": "E331",
+   "keys": [
+    "natriumcitrat",
+    "natriumcitrate",
+    "sodium citrate"
+   ],
+   "de": "Natriumcitrate",
+   "en": "Sodium citrates",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Salze der Citronensäure.",
+   "why_en": "Salts of citric acid.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e406",
+   "e": "E406",
+   "keys": [
+    "agar-agar",
+    "agar"
+   ],
+   "de": "Agar-Agar",
+   "en": "Agar",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Geliermittel aus Algen, pflanzliche Alternative zu Gelatine.",
+   "why_en": "Gelling agent from seaweed, a plant alternative to gelatine.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e407",
+   "e": "E407",
+   "keys": [
+    "carrageen",
+    "carrageenan"
+   ],
+   "de": "Carrageen",
+   "en": "Carrageenan",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Verdickungsmittel aus Rotalgen.",
+   "why_en": "Thickener from red seaweed.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e410",
+   "e": "E410",
+   "keys": [
+    "johannisbrotkernmehl",
+    "locust bean gum",
+    "carob gum"
+   ],
+   "de": "Johannisbrotkernmehl",
+   "en": "Locust bean gum",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Verdickungsmittel aus Samen des Johannisbrotbaums.",
+   "why_en": "Thickener from carob seeds.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e412",
+   "e": "E412",
+   "keys": [
+    "guarkernmehl",
+    "guar gum"
+   ],
+   "de": "Guarkernmehl",
+   "en": "Guar gum",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Verdickungsmittel aus der Guarbohne.",
+   "why_en": "Thickener from guar beans.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e414",
+   "e": "E414",
+   "keys": [
+    "gummi arabicum",
+    "akaziengummi",
+    "gum arabic",
+    "acacia gum"
+   ],
+   "de": "Gummi arabicum",
+   "en": "Gum arabic",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Pflanzensaft der Akazie.",
+   "why_en": "Sap of the acacia tree.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e415",
+   "e": "E415",
+   "keys": [
+    "xanthan",
+    "xanthan gum"
+   ],
+   "de": "Xanthan",
+   "en": "Xanthan gum",
+   "origins": [
+    "microbial"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Verdickungsmittel, durch Bakterien aus Zucker gewonnen.",
+   "why_en": "Thickener made by bacteria from sugar.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e440",
+   "e": "E440",
+   "keys": [
+    "pektin",
+    "pektine",
+    "pectin"
+   ],
+   "de": "Pektin",
+   "en": "Pectin",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Geliermittel aus Äpfeln oder Zitrusschalen.",
+   "why_en": "Gelling agent from apples or citrus peel.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e450",
+   "e": "E450",
+   "keys": [
+    "diphosphate",
+    "diphosphates"
+   ],
+   "de": "Diphosphate",
+   "en": "Diphosphates",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Backtriebmittel, mineralisch.",
+   "why_en": "Raising agent, mineral.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e500",
+   "e": "E500",
+   "keys": [
+    "natriumcarbonate",
+    "natron",
+    "natriumhydrogencarbonat",
+    "sodium carbonates",
+    "baking soda"
+   ],
+   "de": "Natriumcarbonate (Natron)",
+   "en": "Sodium carbonates",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Backtriebmittel, mineralisch.",
+   "why_en": "Raising agent, mineral.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e621",
+   "e": "E621",
+   "keys": [
+    "mononatriumglutamat",
+    "glutamat",
+    "monosodium glutamate"
+   ],
+   "de": "Mononatriumglutamat",
+   "en": "Monosodium glutamate",
+   "origins": [
+    "microbial"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Geschmacksverstärker, durch Gärung aus Zucker oder Stärke hergestellt.",
+   "why_en": "Flavour enhancer, made by fermenting sugar or starch.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e950",
+   "e": "E950",
+   "keys": [
+    "acesulfam k",
+    "acesulfam-k",
+    "acesulfame k"
+   ],
+   "de": "Acesulfam-K",
+   "en": "Acesulfame K",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Süßstoff, chemisch hergestellt.",
+   "why_en": "Sweetener, made synthetically.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e951",
+   "e": "E951",
+   "keys": [
+    "aspartam",
+    "aspartame"
+   ],
+   "de": "Aspartam",
+   "en": "Aspartame",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Süßstoff, chemisch hergestellt.",
+   "why_en": "Sweetener, made synthetically.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e955",
+   "e": "E955",
+   "keys": [
+    "sucralose"
+   ],
+   "de": "Sucralose",
+   "en": "Sucralose",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Süßstoff, chemisch hergestellt.",
+   "why_en": "Sweetener, made synthetically.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e960",
+   "e": "E960",
+   "keys": [
+    "steviolglycoside",
+    "stevia",
+    "steviol glycosides"
+   ],
+   "de": "Steviolglycoside",
+   "en": "Steviol glycosides",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Süßstoff aus der Stevia-Pflanze.",
+   "why_en": "Sweetener from the stevia plant.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e965",
+   "e": "E965",
+   "keys": [
+    "maltit",
+    "maltitol"
+   ],
+   "de": "Maltit",
+   "en": "Maltitol",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Zuckeraustauschstoff aus Stärke.",
+   "why_en": "Sugar substitute made from starch.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e1442",
+   "e": "E1442",
+   "keys": [
+    "hydroxypropyliertes distärkephosphat",
+    "modifizierte stärke",
+    "modified starch"
+   ],
+   "de": "Modifizierte Stärke",
+   "en": "Modified starch",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Aus Mais-, Kartoffel- oder Weizenstärke.",
+   "why_en": "From maize, potato or wheat starch.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  }
+ ]
+}

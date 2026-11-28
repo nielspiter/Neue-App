@@ -1,0 +1,167 @@
+import SwiftUI
+import PhotoCore
+
+/// E-Nummern- und Zutaten-Lexikon: ganz auf dem iPhone, ohne Netz, ohne Abo (P3, V4).
+struct LexiconView: View {
+    @Environment(\.theme) private var theme
+    @Binding var query: String
+    @State private var filter: Filter = .all
+
+    enum Filter: String, CaseIterable, Identifiable {
+        case all, mine, additives, ingredients
+        var id: String { rawValue }
+        var title: String { T("lex.filter.\(rawValue)") }
+    }
+
+    @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
+    @AppStorage(DietProfile.strictKey) private var strictRaw = ""
+    private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
+
+    private var entries: [LexiconEntry] {
+        let found = Lexicon.shared.search(query)
+        let filtered: [LexiconEntry]
+        switch filter {
+        case .all: filtered = found
+        case .additives: filtered = found.filter(\.isAdditive)
+        case .ingredients: filtered = found.filter { !$0.isAdditive }
+        case .mine:
+            let p = profile
+            filtered = found.filter { entry in p.diets.contains { entry.rule($0).verdict(p.strictness) != .fits } }
+        }
+        return filtered.sorted(by: LexiconView.order)
+    }
+
+    /// E-Nummern nach Zahl, Zutaten nach Name dahinter.
+    static func order(_ a: LexiconEntry, _ b: LexiconEntry) -> Bool {
+        switch (a.isAdditive, b.isAdditive) {
+        case (true, false): return true
+        case (false, true): return false
+        case (true, true): return a.e.localizedStandardCompare(b.e) == .orderedAscending
+        case (false, false): return a.name.localizedCompare(b.name) == .orderedAscending
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Picker(T("lex.filter"), selection: $filter) {
+                        ForEach(Filter.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+                Section {
+                    if entries.isEmpty {
+                        Text(T("lex.empty")).foregroundStyle(.secondary)
+                    }
+                    ForEach(entries) { entry in
+                        NavigationLink { LexiconDetailView(entry: entry) } label: { LexiconRow(entry: entry, profile: profile) }
+                    }
+                } footer: {
+                    Text(T("lex.footer", Lexicon.shared.version, Lexicon.shared.entries.count))
+                }
+            }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .screenBackground()
+            .searchable(text: $query, prompt: T("lex.search"))
+            .navigationTitle(T("tab.lexicon"))
+        }
+    }
+}
+
+struct LexiconRow: View {
+    @Environment(\.theme) private var theme
+    let entry: LexiconEntry
+    let profile: DietProfile
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(entry.isAdditive ? entry.e : "Aa")
+                .font(theme.font(.caption, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(entry.isAdditive ? theme.onAccent : theme.accent)
+                .frame(width: 54, height: 30)
+                .background(entry.isAdditive ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)),
+                            in: RoundedRectangle(cornerRadius: 7))
+                .accessibilityHidden(!entry.isAdditive)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
+                HStack(spacing: 10) {
+                    ForEach(profile.diets) { diet in DietDot(diet: diet, verdict: entry.rule(diet).verdict(profile.strictness)) }
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+struct LexiconDetailView: View {
+    @Environment(\.theme) private var theme
+    let entry: LexiconEntry
+    @State private var copied = false
+
+    @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
+    @AppStorage(DietProfile.strictKey) private var strictRaw = ""
+    private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
+
+    var body: some View {
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    if entry.isAdditive {
+                        Text(entry.e).font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                    }
+                    Text(entry.name).font(theme.heading(.title2))
+                    Text(entry.why).font(theme.font(.body))
+                    FlowLayout(spacing: 6) {
+                        ForEach(entry.origins, id: \.self) { Chip($0.title) }
+                    }
+                    .padding(.top, 2)
+                }
+                .padding(.vertical, 4)
+            } header: {
+                Text(T("lex.origin"))
+            }
+            Section {
+                ForEach(Diet.allCases) { diet in
+                    let rule = entry.rule(diet)
+                    HStack {
+                        Text(diet.title).font(theme.font(.subheadline, weight: profile.diets.contains(diet) ? .semibold : .regular))
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            VerdictMark(verdict: rule.verdict(profile.strictness), compact: true)
+                            if rule.isDisputed {
+                                Text(T("lex.disputed", rule.verdict(.normal).word, rule.verdict(.strict).word))
+                                    .font(theme.font(.caption2)).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text(T("lex.rules"))
+            } footer: {
+                Text(T("lex.rules.footer", profile.strictness.title))
+            }
+            if !entry.ask.isEmpty {
+                Section {
+                    Text(entry.ask).font(theme.font(.subheadline)).textSelection(.enabled)
+                    Button {
+                        UIPasteboard.general.string = entry.ask
+                        copied = true
+                        Haptics.success()
+                    } label: { Label(copied ? T("ask.copied") : T("lex.copy"), systemImage: copied ? "checkmark" : "doc.on.doc") }
+                } header: {
+                    Text(T("lex.ask"))
+                }
+            }
+            Section {
+                Text(T("lex.source", Lexicon.shared.version)).font(theme.font(.caption)).foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle(entry.isAdditive ? entry.e : entry.name)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

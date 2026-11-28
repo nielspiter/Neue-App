@@ -1,0 +1,164 @@
+import Foundation
+
+/// Regel einer Zutat für eine Ernährungsweise, wie sie in der Tabelle steht.
+enum RuleValue: String, Codable {
+    case ok, unclear, no
+    /// Passt normalerweise, bei strenger Auslegung fraglich (wird unterschiedlich gesehen).
+    case okStrictUnclear = "ok_strict_unclear"
+    /// Fraglich, bei strenger Auslegung passt es nicht (wird unterschiedlich gesehen).
+    case unclearStrictNo = "unclear_strict_no"
+
+    func verdict(_ strictness: Strictness) -> Verdict {
+        switch self {
+        case .ok: return .fits
+        case .unclear: return .unclear
+        case .no: return .conflicts
+        case .okStrictUnclear: return strictness == .strict ? .unclear : .fits
+        case .unclearStrictNo: return strictness == .strict ? .conflicts : .unclear
+        }
+    }
+
+    /// Strittig: Auslegungen unterscheiden sich.
+    var isDisputed: Bool { self == .okStrictUnclear || self == .unclearStrictNo }
+}
+
+/// Ein Eintrag der Zutaten-Tabelle (Resources/Lexicon.json), auf dem Gerät, ohne Netz.
+struct LexiconEntry: Codable, Identifiable, Equatable {
+    let id: String
+    let e: String
+    let keys: [String]
+    let de: String
+    let en: String
+    let origins: [Source]
+    let halal: RuleValue
+    let kosher: RuleValue
+    let vegetarian: RuleValue
+    let vegan: RuleValue
+    let whyDe: String
+    let whyEn: String
+    let askDe: String
+    let askEn: String
+    let group: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, e, keys, de, en, origins, halal, kosher, vegetarian, vegan, group
+        case whyDe = "why_de", whyEn = "why_en", askDe = "ask_de", askEn = "ask_en"
+    }
+
+    func rule(_ diet: Diet) -> RuleValue {
+        switch diet {
+        case .halal: return halal
+        case .kosher: return kosher
+        case .vegetarian: return vegetarian
+        case .vegan: return vegan
+        }
+    }
+
+    private static var isGerman: Bool { (Locale.current.language.languageCode?.identifier ?? "de") == "de" }
+    var name: String { Self.isGerman ? de : en }
+    var why: String { Self.isGerman ? whyDe : whyEn }
+    var ask: String { Self.isGerman ? askDe : askEn }
+    var isAdditive: Bool { !e.isEmpty }
+    var title: String { e.isEmpty ? name : "\(e) · \(name)" }
+    /// Mehrere mögliche Herkünfte: Die Angabe auf der Packung entscheidet.
+    var isAmbiguous: Bool { origins.count > 1 }
+}
+
+struct LexiconFile: Codable {
+    let version: String
+    let entries: [LexiconEntry]
+}
+
+/// Die Zutaten-Tabelle der App. Namen und Nummern nach der EU-Zusatzstoffliste, Herkunft und Einstufung
+/// von Zutatenklar zusammengestellt (Stand in `version`).
+final class Lexicon {
+    static let shared = Lexicon.load()
+
+    let version: String
+    let entries: [LexiconEntry]
+    private let byENumber: [String: LexiconEntry]
+    /// Alle Suchwörter, längste zuerst (damit "Kakaobutter" vor "Butter" greift).
+    private let keyIndex: [(key: String, entry: LexiconEntry)]
+
+    init(file: LexiconFile) {
+        version = file.version
+        entries = file.entries
+        var map: [String: LexiconEntry] = [:]
+        for entry in file.entries where !entry.e.isEmpty { map[entry.e.uppercased()] = entry }
+        byENumber = map
+        keyIndex = file.entries
+            .flatMap { entry in entry.keys.map { (key: Lexicon.fold($0), entry: entry) } }
+            .sorted { $0.key.count > $1.key.count }
+    }
+
+    static func load(bundle: Bundle = .main) -> Lexicon {
+        guard let url = bundle.url(forResource: "Lexicon", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let file = try? JSONDecoder().decode(LexiconFile.self, from: data) else {
+            return Lexicon(file: LexiconFile(version: "", entries: []))
+        }
+        return Lexicon(file: file)
+    }
+
+    /// Klein, ohne Akzente, Satzzeichen als Leerzeichen.
+    static func fold(_ text: String) -> String {
+        let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de"))
+        let cleaned = folded.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "'" ? Character($0) : " " }
+        return String(cleaned).split(separator: " ").joined(separator: " ")
+    }
+
+    /// "e 471", "E-471", "e471 " → "E471"; alles andere → "".
+    static func normalizedENumber(_ text: String) -> String {
+        let compact = text.uppercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "-", with: "")
+        guard let match = compact.range(of: #"^E\d{3,4}[A-J]?(\([IVX]+\))?$"#, options: .regularExpression) else { return "" }
+        return String(compact[match]).replacingOccurrences(of: #"\(.*\)"#, with: "", options: .regularExpression)
+    }
+
+    func entry(forENumber e: String) -> LexiconEntry? {
+        let key = Self.normalizedENumber(e)
+        guard !key.isEmpty else { return nil }
+        if let exact = byENumber[key] { return exact }
+        // "E472f" ist nicht einzeln geführt, aber wie die Familie E472 zu behandeln.
+        let family = String(key.prefix { $0.isNumber || $0 == "E" })
+        return byENumber.first { $0.key.hasPrefix(family) && family.count >= 4 }?.value
+    }
+
+    /// Eintrag für eine Zutat: zuerst die E-Nummer, dann das längste passende Wort im gedruckten Text, dann im Namen.
+    func match(_ ingredient: ReadIngredient) -> LexiconEntry? {
+        if let entry = entry(forENumber: ingredient.eNumber) { return entry }
+        for text in [ingredient.printed, ingredient.name] {
+            if let entry = entry(forText: text) { return entry }
+        }
+        return nil
+    }
+
+    func entry(forText text: String) -> LexiconEntry? {
+        let folded = " " + Self.fold(text) + " "
+        // Eine E-Nummer im Text ("Emulgator E471")?
+        if let range = text.range(of: #"[Ee]\s?-?\d{3,4}[a-jA-J]?"#, options: .regularExpression),
+           let entry = entry(forENumber: String(text[range])) {
+            return entry
+        }
+        for item in keyIndex {
+            // Kurze Wörter (Ei, Lab, Rum) nur als ganzes Wort, lange auch in Wortzusammensetzungen (Schweinegelatine).
+            if item.key.count < 5 {
+                if folded.contains(" \(item.key) ") { return item.entry }
+            } else if folded.contains(item.key) {
+                return item.entry
+            }
+        }
+        return nil
+    }
+
+    /// Suche im Lexikon (Name, Nummer, Suchwort).
+    func search(_ query: String) -> [LexiconEntry] {
+        let q = Self.fold(query).replacingOccurrences(of: " ", with: "")
+        guard !q.isEmpty else { return entries }
+        return entries.filter { entry in
+            entry.e.lowercased().replacingOccurrences(of: " ", with: "").contains(q)
+                || Self.fold(entry.de).replacingOccurrences(of: " ", with: "").contains(q)
+                || Self.fold(entry.en).replacingOccurrences(of: " ", with: "").contains(q)
+                || entry.keys.contains { Self.fold($0).replacingOccurrences(of: " ", with: "").contains(q) }
+        }
+    }
+}

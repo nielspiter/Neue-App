@@ -1,0 +1,221 @@
+import Foundation
+
+/// Stufe einer Zutat oder eines Produkts. Bewusst kein religiöses Urteil:
+/// "passt" heißt nur "keine fragliche Zutat gefunden".
+enum Verdict: Int, Comparable, CaseIterable {
+    case fits = 0, unclear = 1, conflicts = 2
+
+    static func < (a: Verdict, b: Verdict) -> Bool { a.rawValue < b.rawValue }
+
+    var word: String {
+        switch self {
+        case .fits: return T("verdict.fits")
+        case .unclear: return T("verdict.unclear")
+        case .conflicts: return T("verdict.conflicts")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .fits: return "checkmark.circle.fill"
+        case .unclear: return "questionmark.circle.fill"
+        case .conflicts: return "xmark.octagon.fill"
+        }
+    }
+}
+
+/// Woher die Einstufung stammt (A13: Tabelle und KI-Vermutung getrennt).
+enum Basis: String {
+    /// Zutaten-Tabelle der App.
+    case table
+    /// Herkunft steht auf der Packung.
+    case label
+    /// Eigene Angabe des Nutzers (z. B. Antwort des Herstellers).
+    case user
+    /// Nicht in der Tabelle; Herkunft von der KI vermutet.
+    case ai
+
+    var title: String { T("basis.\(rawValue)") }
+}
+
+struct DietVerdict: Equatable {
+    var verdict: Verdict
+    var reason: String
+    var basis: Basis
+    var disputed: Bool
+}
+
+struct IngredientResult: Identifiable, Equatable {
+    var id: Int { index }
+    let index: Int
+    let ingredient: ReadIngredient
+    let entry: LexiconEntry?
+    let perDiet: [Diet: DietVerdict]
+    let overridden: Bool
+
+    /// Schlechteste Stufe über alle gewählten Ernährungsweisen.
+    var worst: Verdict { perDiet.values.map(\.verdict).max() ?? .fits }
+
+    /// Fertige Frage an den Hersteller, wenn die Herkunft unklar ist.
+    var question: String? {
+        guard worst == .unclear else { return nil }
+        if let ask = entry?.ask, !ask.isEmpty { return ask }
+        return T("ask.generic", ingredient.name)
+    }
+
+    var displayName: String {
+        if let entry, entry.isAdditive { return "\(ingredient.name) (\(entry.e))" }
+        if !ingredient.eNumber.isEmpty { return "\(ingredient.name) (\(ingredient.eNumber))" }
+        return ingredient.name
+    }
+}
+
+struct ProductResult: Equatable {
+    let diet: Diet
+    let verdict: Verdict
+    let unclearCount: Int
+    let conflictCount: Int
+    /// Zusätzliche Gründe auf Produktebene (Liste unvollständig, Fleisch und Milch zusammen).
+    let notes: [String]
+
+    var headline: String {
+        switch verdict {
+        case .fits: return T("product.fits")
+        case .unclear: return unclearCount > 0 ? T("product.unclear.n", unclearCount) : T("product.unclear")
+        case .conflicts: return T("product.conflicts.n", conflictCount)
+        }
+    }
+}
+
+/// Der Abgleich auf dem Gerät. Gleicher gelesener Text + gleiches Profil = immer gleiches Ergebnis (A9).
+enum Rules {
+    static func evaluate(_ ingredient: ReadIngredient, override: Override?, diet: Diet, strictness: Strictness,
+                         lexicon: Lexicon = .shared) -> DietVerdict {
+        let entry = lexicon.match(ingredient)
+        let source = override?.source ?? ingredient.source
+        let stated = override != nil || ingredient.sourceStated
+        let alcohol = override.map { !$0.alcoholFree && ingredient.alcohol } ?? ingredient.alcohol
+
+        var result: DietVerdict
+        if stated, entry == nil || entry!.isAmbiguous, source != .unknown {
+            // Die Packung (oder der Nutzer) sagt, woher es kommt: das schlägt die "kann tierisch sein"-Regel.
+            let rule = sourceRule(source, diet)
+            result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.\(source.rawValue)"),
+                                 basis: override != nil ? .user : .label, disputed: rule.isDisputed)
+        } else if let entry {
+            let rule = entry.rule(diet)
+            result = DietVerdict(verdict: rule.verdict(strictness), reason: entry.why, basis: .table, disputed: rule.isDisputed)
+        } else {
+            let rule = sourceRule(source, diet)
+            result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.\(source.rawValue)"),
+                                 basis: .ai, disputed: rule.isDisputed)
+        }
+
+        // Alkohol als Trägerstoff (z. B. im Aroma): nur für halal von Bedeutung, Auslegungen unterscheiden sich.
+        let isAlcoholItself = source == .alcohol || entry?.origins == [.alcohol]
+        if diet == .halal, alcohol, !isAlcoholItself {
+            let carrier = RuleValue.okStrictUnclear.verdict(strictness)
+            if carrier > result.verdict || result.verdict == .fits {
+                result = DietVerdict(verdict: max(carrier, result.verdict), reason: T("why.alcohol_carrier"),
+                                     basis: result.basis, disputed: true)
+            }
+        }
+        return result
+    }
+
+    /// Regel nach Herkunft, wenn die Tabelle die Zutat nicht kennt oder die Packung die Herkunft nennt.
+    static func sourceRule(_ source: Source, _ diet: Diet) -> RuleValue {
+        switch (source, diet) {
+        case (.plant, _), (.syntheticOrMineral, _), (.microbial, _): return .ok
+        case (.dairy, .vegan), (.egg, .vegan), (.bee, .vegan): return .no
+        case (.dairy, _), (.egg, _), (.bee, _): return .ok
+        case (.fish, .halal): return .ok
+        case (.fish, .kosher): return .unclear
+        case (.shellfish, .halal): return .okStrictUnclear
+        case (.insect, .halal): return .unclearStrictNo
+        case (.pork, _): return .no
+        case (.beef, .halal), (.poultry, .halal), (.otherMeat, .halal), (.animalUnspecified, .halal): return .unclear
+        case (.beef, .kosher), (.poultry, .kosher), (.otherMeat, .kosher), (.animalUnspecified, .kosher): return .unclear
+        case (.fish, _), (.shellfish, _), (.insect, _), (.beef, _), (.poultry, _), (.otherMeat, _), (.animalUnspecified, _): return .no
+        case (.alcohol, .halal): return .no
+        case (.alcohol, .kosher), (.alcohol, .vegan): return .okStrictUnclear
+        case (.alcohol, .vegetarian): return .ok
+        case (.unknown, _): return .unclear
+        }
+    }
+
+    static func results(for reading: LabelReading, overrides: [String: Override], profile: DietProfile,
+                        lexicon: Lexicon = .shared) -> [IngredientResult] {
+        reading.ingredients.enumerated().map { index, ingredient in
+            let override = overrides[key(ingredient)]
+            var perDiet: [Diet: DietVerdict] = [:]
+            for diet in profile.diets {
+                perDiet[diet] = evaluate(ingredient, override: override, diet: diet, strictness: profile.strictness, lexicon: lexicon)
+            }
+            return IngredientResult(index: index, ingredient: ingredient, entry: lexicon.match(ingredient),
+                                    perDiet: perDiet, overridden: override != nil)
+        }
+    }
+
+    static func product(_ diet: Diet, results: [IngredientResult], reading: LabelReading) -> ProductResult {
+        let verdicts = results.compactMap { $0.perDiet[diet]?.verdict }
+        var verdict = verdicts.max() ?? .unclear
+        var notes: [String] = []
+        // A12: "Nichts gefunden" ist nur gut, wenn die ganze Liste lesbar war.
+        if reading.readable != .full || results.isEmpty {
+            verdict = max(verdict, .unclear)
+            notes.append(T("note.partial"))
+        }
+        if diet == .kosher {
+            let meat = results.contains { r in
+                let source = r.ingredient.source
+                return source.isMeat || (r.entry.map { e in e.origins.contains { $0.isMeat } && !e.isAmbiguous } ?? false)
+            }
+            let dairy = results.contains { $0.ingredient.source == .dairy || $0.entry?.origins == [.dairy] }
+            if meat && dairy {
+                verdict = .conflicts
+                notes.append(T("note.meat_dairy"))
+            }
+        }
+        return ProductResult(
+            diet: diet, verdict: verdict,
+            unclearCount: results.filter { $0.perDiet[diet]?.verdict == .unclear }.count,
+            conflictCount: max(results.filter { $0.perDiet[diet]?.verdict == .conflicts }.count, verdict == .conflicts ? 1 : 0),
+            notes: notes
+        )
+    }
+
+    /// Schlüssel für eigene Angaben je Zutat (unabhängig von der Reihenfolge).
+    static func key(_ ingredient: ReadIngredient) -> String {
+        Lexicon.fold(ingredient.printed)
+    }
+
+    /// Gesamtstufe über alle gewählten Ernährungsweisen (für Regal und Verlauf).
+    static func overall(_ reading: LabelReading, overrides: [String: Override], profile: DietProfile) -> Verdict {
+        let results = results(for: reading, overrides: overrides, profile: profile)
+        return profile.diets.map { product($0, results: results, reading: reading).verdict }.max() ?? .unclear
+    }
+}
+
+/// Fertige Frage an den Hersteller (A16: entsteht auf dem Gerät).
+enum MakerQuestion {
+    static func text(productName: String, brand: String, results: [IngredientResult]) -> String {
+        let product = [productName, brand].filter { !$0.isEmpty }.joined(separator: ", ")
+        let questions = uniqueQuestions(results)
+        var lines = [T("ask.greeting"), "", product.isEmpty ? T("ask.intro.noname") : T("ask.intro", product), ""]
+        for (number, question) in questions.enumerated() {
+            lines.append("\(number + 1). \(question)")
+        }
+        lines += ["", T("ask.seal"), "", T("ask.thanks")]
+        return lines.joined(separator: "\n")
+    }
+
+    static func subject(productName: String) -> String {
+        productName.isEmpty ? T("ask.subject.noname") : T("ask.subject", productName)
+    }
+
+    static func uniqueQuestions(_ results: [IngredientResult]) -> [String] {
+        var seen = Set<String>()
+        return results.compactMap(\.question).filter { seen.insert($0).inserted }
+    }
+}
