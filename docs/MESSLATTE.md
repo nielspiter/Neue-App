@@ -1,6 +1,6 @@
 # Gemeinsame Messlatte für alle Apps
 
-Fassung 3.1 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
+Fassung 3.2 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
 
 Abgeleitet aus der Branchenanalyse Runde 1 (`docs/branche/`). Runde 1 hat Lücken (begrenztes Seiten-Kontingent,
 vieles nur aus US-Store-Seiten, kaum Reddit). Jede Fassung wird strenger: Neue Punkte kommen dazu, sobald
@@ -262,6 +262,44 @@ Prüfrunden für die ganze Familie laufen. Welche App, steht in `docs/PORTFOLIO.
 Abo. Preis und Datum der ersten Abbuchung stehen klar sichtbar vor dem Start der Probezeit, Kündigen ist erklärt, kein
 Wochenabo. Der Gegenleser hält bei seltenem Anlass Einmalkauf oder Paket für passender; ob es das bei einzelnen Apps
 zusätzlich gibt, ist offen und entscheidet der Inhaber. Zahlmodelle in `docs/PORTFOLIO.md` sind bis dahin nur Vorschlag.
+
+## Fassung 3.2: Rückmeldung des Inhabers nach dem Ausprobieren auf dem iPhone (28.11.2026 spät)
+
+Der Inhaber hat die Apps selbst bedient. Befund: Die Apps sind zu gleich aufgebaut, können weniger als die
+Branchenführer, und bei Rotstift liefert dasselbe Foto in ChatGPT oder Claude ein vielfach besseres Ergebnis (ein
+englischer Satz mit Fehlern wurde nicht korrigiert). Diese Regeln gehen älteren Stellen vor.
+
+**24. Direktvergleich mit der allgemeinen KI ist Sperrpunkt.** Für jede App werden mindestens zehn typische Fotos der
+Zielgruppe einmal durch die App und einmal durch eine allgemeine KI-App geschickt (dasselbe Foto, die naheliegende
+Frage eines Laien). Verglichen wird das, was der Nutzer am Ende in der Hand hat. Die App muss in mindestens acht von
+zehn Fällen gleich gut oder besser sein und darf in keinem Fall an einer Aufgabe scheitern, die ihr Name verspricht
+(Rotstift muss jedes gängige Schulfach korrigieren, nicht nur Rechnen). Verliert die App, wird sie nicht freigegeben.
+A16 („mehr als ChatGPT“) gilt erst als erfüllt, wenn dieser Vergleich bestanden ist, nicht schon durch eine
+Rechen- oder Exportfunktion.
+
+**25. Das Foto-Modell darf nicht schwächer sein als das, was der Nutzer gratis bekommt.** Stand heute nutzt der
+Vermittler ein kleines, älteres Modell (`gpt-5.4-mini`). Das ist die wahrscheinlichste Ursache für Nr. 24. Je App wird
+gemessen, mit welchem Modell der Direktvergleich bestanden wird; das Modell ist je Rezept wählbar. Kosten je
+Auswertung gehören in die Preisrechnung der App. Die Wahl eines teureren Modells für den Betrieb ist eine
+Geldentscheidung des Inhabers.
+
+**26. Das Rezept darf die KI nicht einengen.** Ein starres Antwortschema, das nur einen Aufgabentyp kennt, macht die
+App dümmer als die KI dahinter. Jedes Rezept braucht einen offenen Weg für alles, was zur versprochenen Aufgabe
+gehört, und wird mit Fällen aus der ganzen Breite der Aufgabe geprüft (bei Rotstift: Mathe, Deutsch, Englisch,
+Sachfächer, Handschrift, gemischte Blätter).
+
+**27. Funktionsumfang mindestens wie der Branchenführer.** Grundlage sind die Tabellen in
+`docs/branche/funktionen/<App>.md`. Pflicht: alle Muss-Funktionen des Führenden der Nische, in brauchbarem Umfang,
+nicht als Knopf ohne Tiefe; dazu mindestens zwei Funktionen, die kein Konkurrent hat (N5 wird damit vom Messwert zum
+Sperrpunkt). Das widerspricht dem engen Anspruch aus Nr. 13 bis 15 nicht: Eng bleiben die *Aussagen* (keine
+Entwarnung, kein Preis ohne Beleg), breit wird das *Werkzeug* rund um die Aufgabe. Eine Funktion, die nur mit einer
+unhaltbaren Aussage möglich wäre, wird nicht nachgebaut, sondern im Soll als bewusst weggelassen begründet.
+
+**28. Sichtbar verschiedener Aufbau.** A20 prüft weiter Zielgruppe, Aufgabe und Ergebnis. Zusätzlich gilt nach dem
+Eindruck des Inhabers: Der Hauptbildschirm und der Weg zum Ergebnis folgen der Aufgabe der App, nicht dem Baukasten.
+Eine Verkaufs-App beginnt beim Stapel und endet beim Inserat, eine Korrektur-App beim Blatt und endet bei Erklärung
+und Übung, ein Inventar bei Räumen. Wer zwei Apps nebeneinander öffnet, muss am ersten Bildschirm ohne Lesen sehen,
+dass es verschiedene Produkte sind. Prüfung: Bildschirmfotos der ersten drei Schritte aller Apps nebeneinander.
 
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
