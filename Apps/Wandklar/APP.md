@@ -1,0 +1,61 @@
+# Wandklar
+
+**Zweck:** Fleck an Wand, Decke, Fenster oder Fuge fotografieren und sofort wissen: Schimmel, Feuchte oder
+Bauschaden? Wie dringend, wie groß, warum, und was jetzt hilft. Danach begleitet die App die Stelle über Wochen,
+bis sie weg ist.
+
+**Zielgruppe:** Mieter und Eigentümer in Deutschland, Österreich und der Schweiz, die einen Fleck entdeckt haben
+und nicht wissen, ob sie lüften, putzen, den Vermieter informieren oder eine Fachfirma holen sollen.
+
+| Was | Wert |
+|---|---|
+| Bundle-ID | `com.nielspiter.wandklar` |
+| Proxy-ID | `mold` (`proxy/src/recipes/mold.ts`) |
+| Abos | `wandklar.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wandklar.premium.monthly` (5,99 €), `wandklar.premium.weekly` (2,49 €) |
+| Gratis | 3 Befunde (Nachkontrollen zählen als Befund); alles andere ohne Abo |
+| Aufbau | Leiste mit Mittelknopf, Fragebogen mit Balken, Zeilen, linksbündig, drei Seiten → sofort erstes Foto, Bezahlseite „Vergleich“, Analyse mit Scan-Strahl, ohne Kamerarahmen, Fahrplan als Zeitleiste, Karten mit Schatten, kantige einfarbige Knöpfe, reiner Hintergrund, Serifenschrift sehr fett (Zeile „Wandklar“ in `docs/VARIANTEN.md`) |
+| Farben | Salbeigrün `#4F7D57`, Ocker `#C98A2B` |
+| Bereiche | Heute · Stellen · (Kamera) · Lüften · Profil |
+
+## Eigener Nutzen
+- **Befund im Gutachten-Stil:** Art (Schimmel, Feuchtefleck, Kondenswasser, Salzausblühung, Wasserschaden, Riss ...),
+  Dringlichkeit in drei Stufen, geschätzte Fläche mit Alltagsvergleich und Leiste bis zur 0,5-m²-Grenze,
+  wahrscheinliche Ursachen in Prozent, was heute zu tun ist, Gesundheitshinweis.
+- **Ursachen-Check:** neun Ja/Nein-Fragen (Außenwand, beschlagene Fenster, Wäsche, Möbel, nach Regen, Bad darüber,
+  Sockel mit Salzrand, Neubau/neue Fenster, auch im Sommer). Die Antworten verschieben die Einschätzung aus dem Foto
+  auf dem Gerät; dazu passender Rat je Ursache.
+- **Fotoverlauf je Stelle:** jede Stelle (Raum + eigene Bezeichnung) sammelt ihre Fotos. Bei der Nachkontrolle
+  vergleicht die App vorher/jetzt, zeigt „wächst / unverändert / wird kleiner“ (erst ab 20 % Unterschied) und
+  eine Kurve der Fläche. Erinnerung zur Nachkontrolle.
+- **Lüftungsplan mit Erinnerungen:** wie oft und wie lange stoßlüften, je nach Personen, Wäsche in der Wohnung und
+  Jahreszeit; Termine zum Abhaken, Serie.
+- **Wohnklima:** Hygrometer-Werte eintragen; Bewertung, Taupunkt und geschätzte Feuchte an einer kalten Ecke
+  (ab 80 % Schimmelgefahr), Verlauf mit Wohlfühlbereich 40–60 %.
+- **Mängelanzeige an den Vermieter:** fertiger Text mit Ort, Beschreibung, erstem Datum, Anzahl Fotos, Entwicklung
+  und Frist (7/14/21 Tage) zum Anpassen und Teilen; letztes Foto teilen; „als gemeldet“ markieren.
+- **Fahrplan je Stelle:** Foto → Ursache prüfen → Lüftungsplan → entfernen *oder* Fachleute → Vermieter (nur Mieter)
+  → Nachkontrolle → abschließen.
+
+**Abgrenzung zu Handfest:** keine Reparaturkosten, keine Angebote. Wandklar geht um Wohnklima, Ursache und den
+Verlauf einer Stelle über die Zeit.
+
+## Sicherheit (in der App selbst geprüft und getestet)
+- Anleitung zum Selbst-Entfernen nur bei wahrscheinlichem Schimmel unter 0,5 m², nur oberflächlich, ohne empfindliche
+  Personen im Haushalt (Kinder, Asthma/Allergie, Schwangerschaft, schwaches Immunsystem) und ohne Hinweis auf Leck
+  oder aufsteigende Feuchte (Schimmelleitfaden des Umweltbundesamts). Sonst „Fachleute nötig“, auch wenn die KI
+  etwas anderes meint.
+- Die App setzt die Dringlichkeit nie herunter, nur hinauf (große Fläche, empfindliche Personen, Wasserschaden).
+- Keine medizinische Beratung (Hinweis bei jedem Befund und im Profil). Hinweise zum Mietrecht sind allgemein,
+  die Mängelanzeige ist ein Muster, keine Rechtsberatung.
+- Kein Mindestalter über die App-Store-Einstufung hinaus.
+
+## Offene Punkte (Niels)
+- Name „Wandklar“ ist ein Arbeitsname: vor dem Start im App Store prüfen, ob er frei ist.
+- Datenschutz- und Hilfeseite: Name, Anschrift und Support-Adresse eintragen (`docs/wandklar/`).
+- App-ID, App in App Store Connect und die drei Abos anlegen (wie in `docs/EINRICHTUNG.md`).
+
+## Wünsche an den Kern
+- `RoadmapView`: eigenes Symbol je Schritt (hier z. B. Kamera, Wind, Brief).
+- Kamera: optional ein halbtransparentes Vorher-Foto als Überlagerung, damit Nachkontrollen aus demselben Blickwinkel
+  gelingen (gelöst ist es hier nur über den Hinweis im Titel).
+- `ScanFlowConfig`: Kontext auch als Zahl übergeben können (jetzt Text ohne Tausenderpunkt).
