@@ -178,6 +178,8 @@ struct TodayView: View {
         if let existing = logs.first(where: { $0.itemID == item.id && Calendar.current.isDateInToday($0.date) }) {
             context.delete(existing)
             try? context.save()
+            let stillDone = logs.contains { $0 !== existing && Calendar.current.isDateInToday($0.date) }
+            Task { await CareReminder.refresh(doneToday: stillDone) }
             return
         }
         let before = HairMath.weekProgress(routine: routine, logs: logs)
@@ -189,5 +191,7 @@ struct TodayView: View {
             core.notePositiveMoment()
         }
         Achievements.evaluate(context: context, badges: badges, plan: plan)
+        // Heute abgehakt: heute Abend keine Erinnerung mehr.
+        Task { await CareReminder.refresh(doneToday: true) }
     }
 }

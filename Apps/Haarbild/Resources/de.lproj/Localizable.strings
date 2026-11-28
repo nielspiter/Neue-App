@@ -278,8 +278,8 @@
 "profile.routine.reset" = "Grund-Routine wiederherstellen";
 "profile.reminders" = "Erinnerungen";
 "profile.rem.check" = "Am Tag des nächsten Checks";
-"profile.rem.care" = "Routine am Abend (21 Uhr)";
-"profile.reminders.footer" = "Nach jedem Check plant Haarbild die Erinnerung für den nächsten Termin, nicht täglich: Haar verändert sich erst über Wochen. Erinnerungen kommen nur von deinem iPhone, ohne Konto.";
+"profile.rem.care" = "Routine am Abend (21 Uhr, nur wenn noch nichts abgehakt ist)";
+"profile.reminders.footer" = "Nach jedem Check plant Haarbild die Erinnerung für den nächsten Check, nicht täglich: Haar verändert sich erst über Wochen. Die Routine-Erinnerung schweigt an Tagen, an denen du schon etwas abgehakt hast. Erinnerungen kommen nur von deinem iPhone, ohne Konto.";
 "rem.check" = "Zeit für deinen Haar-Check. Gleiches Licht wie beim letzten Mal.";
 "rem.care" = "Schon an deine Kopfhaut-Routine gedacht?";
 

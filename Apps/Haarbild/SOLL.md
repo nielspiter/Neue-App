@@ -207,6 +207,51 @@ Stärkste Alternative: **Fotoalbum plus Kalender-Erinnerung** (kostenlos). Danac
 | „Haar wächst etwa 1 cm im Monat“, Check frühestens nach 2 Wochen | Lehrbuchwert Dermatologie (ohne Einzelquelle) | 2026-11 | 2027-11 prüfen, Quelle nachtragen |
 | Schwelle „unverändert“ (Abstand 1,5 auf der inneren Skala) | eigene Festlegung, im Freigabetest zu messen | 2026-11 | nach erstem Freigabetest |
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Grundlage: `docs/branche/funktionen/Haarbild.md`. Vorlagen sind die drei Apps, die im Feld die Arbeit am besten machen
+(nicht die mit den meisten Bewertungen: Hair Snap und Hair Scan haben schlechte geschriebene Bewertungen und taugen nur als
+Liste der Fehler). Keine fremden Texte, Bilder, Namen oder Abläufe 1:1.
+
+| Vorlage | Warum | Was wir übernehmen |
+| --- | --- | --- |
+| **HairKit** | beste Aufnahme: vier Regionen, Neigungssensor, Gesichtserkennung | feste Aufnahmepunkte, gleicher Winkel jedes Mal |
+| **Plume** | bester Verlauf: Ausgangsfoto gegen Nachkontrolle mit Originalfotos, Routine abhaken, Widgets gelobt | Vergleich zweier Termine, Routine mit Serie, Widget |
+| **Regrowl** (mit TrackHair) | bestes Drumherum: Behandlungen mit Zeitraum, fragt nach, wenn nichts abgehakt ist | Behandlungen im Verlauf, Erinnerung nur bei Bedarf |
+
+### Übernommen (Summe der Vorteile)
+
+| Vorteil | Vorlage | Stand |
+| --- | --- | --- |
+| Feste Aufnahmepunkte (Ansatz, Oberkopf, Hinterkopf) mit Vorlage „wie beim letzten Mal“ | HairKit | gebaut |
+| Neigungsanzeige und halbdurchsichtiges Vorher-Foto in der Kamera | HairKit | **fehlt** (Kern; Wunsch an den Kern-Strang 28.11.) |
+| Zwei Termine nebeneinander und übereinander, mit Originalfotos | Plume | gebaut (Zeitreise, Überblenden) |
+| Routine täglich abhaken, Serie, Wochenfortschritt | Plume, Regrowl | gebaut (Heute, Fahrplan) |
+| Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | **fehlt** (eigenes Erweiterungs-Ziel, nächste Runde) |
+| Behandlungen mit Beginn und Ende, im Verlauf sichtbar | TrackHair, Regrowl | gebaut |
+| Nachfragen, wenn die Routine nicht abgehakt ist | Regrowl | gebaut Runde 3: Abend-Erinnerung schweigt, sobald heute etwas abgehakt ist |
+| Ältere Galerie-Fotos mit Datum einlesen | Hairly | gebaut Runde 2 |
+| Einzelne Fotos und alles löschen | (Klage bei Hair Scan) | gebaut Runde 2 |
+| Erstes Ergebnis gratis, kein Wochenabo | Hairly, Plume | gebaut (3 Gratis-Checks, Monat oder Jahr) |
+
+### Weggelassene Nachteile
+
+| Nachteil | Bei wem | Bei uns |
+| --- | --- | --- |
+| Haar-Wert als Zahl, springt von Foto zu Foto | Hair Snap, BaldingAI, HairKit, Kera | Stufe als Bereich und Worte, Unterschied erst wenn deutlich |
+| Ergebnis erst nach dem Bezahlen | Hair Snap, Hair Scan, Kera, Regrowl | erstes Ergebnis gratis, Bezahlseite sagt was gratis bleibt |
+| Tägliche Scans | Regrow AI, Plume | Takt von 4 Wochen, offen begründet |
+| Dosis-Erinnerungen und Medikamenten-Auskunft | TrackHair, Regrowl, Folik | nur Hautarzt-Hinweis |
+| Bitte um Bewertung vor dem ersten Ergebnis | Hair Scan | nie vor dem zweiten Termin |
+
+### Eigenes obendrauf
+
+1. Ehrlich „kein Unterschied erkennbar“ und Vergleich nur bei vergleichbaren Fotos.
+2. Gleich gut für Frauen (Ludwig, Scheitel).
+3. Begründung je Zone am eigenen Foto.
+4. Blatt für den Hautarzt (PDF).
+5. Nachfragen zum Ergebnis und Nahaufnahmen von Kopfhaut und Längen (Runde 3).
+
 ## Messlatte 3.2: Direktvergleich, Spezialität, Tipper
 
 ### Nr. 24 Direktvergleich mit ChatGPT (Sperrpunkt, **nicht gemessen**)
@@ -274,4 +319,4 @@ von Kopfhaut und Längen sind gültig, neues Feld „Zustand der Haare“, und j
 | 1 (Bau) | 2026-11-28 | 83,0 (Selbst, Fassung 1.2; gegengeprüft 64,5) | Gebaut nach Vorgabe: Stufen in Worten statt Zahl, ehrliches Urteil, Vergleichbarkeit, Behandlungen, PDF-Bericht, kein Wochenabo, Erinnerung im Takt |
 | 2 | 2026-11-28 | nicht nach Fassung 3.0 bewertet | Nach Gegenprüfung: ehrliche Datenschutz-Sätze (A17-Wortlaut), eigener Zustimmungs-Satz, keine „1 bis 10“-Skala mehr, „schätzt“ statt „misst“, Ergebnis nachträglich korrigieren (A11), Gründe in der Grund-Routine (F4), Fragebogen 8 Seiten, Menüleiste verdeckt nichts mehr, kein „sicher“ bei Schätzungen. Messlatte 3.0: Behandlungen und frühere Werte gehen nicht mehr an die KI (Datenblatt), Freigabetest, Anspruch, Bedarfsblatt, Tabellen |
 | Geprüft | 2026-11-28 | **80,7 (Gegenprüfung, Fassung 3.2)** | gesperrt bis Freigabetest und Direktvergleich |
-| 3 | 2026-11-28 | nicht selbst bewertet | Messlatte 3.2: Nachfragen zum Ergebnis, Nahaufnahmen von Kopfhaut und Längen, Zustand der Haare, Teilen, Bezahlseite nennt was gratis bleibt, 3 Gratis-Checks, Direktvergleich und Tipper im Soll |
+| 3 | 2026-11-28 | nicht selbst bewertet | Messlatte 3.2: Nachfragen zum Ergebnis, Nahaufnahmen von Kopfhaut und Längen, Zustand der Haare, Teilen, Bezahlseite nennt was gratis bleibt, 3 Gratis-Checks, Direktvergleich und Tipper im Soll, Vorlagen-Blatt, Routine-Erinnerung nur wenn nichts abgehakt |

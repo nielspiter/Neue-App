@@ -278,8 +278,8 @@
 "profile.routine.reset" = "Restore basic routine";
 "profile.reminders" = "Reminders";
 "profile.rem.check" = "On the day of the next check";
-"profile.rem.care" = "Routine in the evening (9 pm)";
-"profile.reminders.footer" = "After each check Haarbild schedules the reminder for the next date, never daily: hair only changes over weeks. Reminders come only from your iPhone, without an account.";
+"profile.rem.care" = "Routine in the evening (9 pm, only if nothing is ticked yet)";
+"profile.reminders.footer" = "After each check Haarbild schedules the reminder for your next check, not daily: hair only changes over weeks. The routine reminder stays quiet on days you have already ticked something. Reminders come only from your iPhone, without an account.";
 "rem.check" = "Time for your hair check. Same light as last time.";
 "rem.care" = "Have you thought of your scalp routine?";
 
