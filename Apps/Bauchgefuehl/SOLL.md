@@ -4,12 +4,11 @@ Stand: 2026-11-28 · Code-Stand 10bacfb · Messlatte-Fassung: 3.0 · Punktzahl: 
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 10 Bildschirmfotos (19:17 UTC), älter als die letzte Code-Änderung (`11680c6`, 19:26 UTC, Ergebnis-Ansicht); das Ergebnis-Foto belegt den neuen Stand nicht
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `34879a2` (App-Code `16aaa7e`, 19:58 UTC) · 11 Bildschirmfotos, 5 davon neuer als der Code (20:55 UTC: Begrüßung, Zustimmung, Ergebnis, Liste, Verlauf); Profil, Bezahlseite und Zutaten sind von 19:46 UTC, Woche, Heute und Heute dunkel von 17:54 UTC
 
-Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
-Test; nur Code zählt als „teilweise“. Eine nachweislich falsche Aussage zählt als „offen“.
+Zweite Prüfung (erste: 60,0 am Stand `03cc531`). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
 
-**Geprüfte Punktzahl (F3.0): 60,0 von 100** (Selbstbewertung: keine nach 3.0, zuletzt 61 nach 2.2) · Teil A 26,7 (28 von 42) · Teil B 10,0 (4 von 8) · Eigenes Soll 23,3 (21 von 36)
+**Geprüfte Punktzahl (F3.0): 65,5 von 100** · Teil A 28,6 (30 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 24,4 (22 von 36)
 
 | Freigabe nach 3.0 | Stand |
 | --- | --- |
@@ -17,25 +16,14 @@ Test; nur Code zählt als „teilweise“. Eine nachweislich falsche Aussage zä
 | Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
 | Anspruch formuliert | vorhanden |
 | Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
-| Nicht voll erfüllte Sperrpunkte | A3, A4 (Bezahlseite im Foto ohne Preis: „Abos konnten nicht geladen werden“), A12, A19, A20 |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
 
-**Belegt und gut:** Zustimmung nennt den KI-Dienst (Foto), Ampel mit Grund und „Sicherheit: mittel“, „sehe ich auf dem Foto nicht“ beim Ei, Liste ohne Internet mit Quelle je Eintrag, Koffein-Zähler mit Quelle, Kündigen und Gratis-Rest im Profil, dunkle Ansicht, kein Wochen-Abo.
+**Behoben und belegt:** Die Zustimmung nennt jetzt auch das Koffein (`consent.note`), die Begrüßung sagt ehrlich „zusammen mit Woche und deinen Angaben“ (Foto). Die Liste zeigt je Eintrag „zu prüfen bis Ende 2027“ (Foto). Der Verlauf hat je Gericht einen eigenen Text (Foto). Kündigen und Gratis-Rest im Profil, Bezahlseite mit Preis und Abbuchungstag.
 
 **Die drei wichtigsten Mängel**
-1. Falsche Aussage zu den Daten (A17 offen): `Recipe.swift:95` schickt den Koffein-Stand des Tages mit, die Zustimmung (`consent.note`) nennt nur Woche, Toxoplasmose und Ernährung. Auf derselben Seite steht „deine Angaben liegen nur auf diesem Gerät“, die Begrüßung sagt „Alles andere bleibt auf deinem iPhone“. Bei Schwangerschaftsdaten wiegt das schwer.
-2. Der Sperrfehler (Entwarnung bei rohem Ei, Rohmilch, rohem Fisch) ist nie gemessen. Die Quellen sind alt (Gesund ins Leben 2018, EFSA 2015) und haben kein Ablaufdatum, wie es 3.0 für Tabellen verlangt. Bis dahin bleiben A12 und B2.4 offen bzw. teilweise.
-3. Der Verlauf im Foto zeigt bei Pizza Margherita („Passt“) und Sushi denselben Carbonara-Text mit rohem Ei. Das ist ein Fehler in den Beispieldaten oder in der Anzeige und beweist nichts für den Verlauf. Dazu: Bezahlseite ohne Preise im Foto, also kein Beleg für ehrliche Preisangabe.
-
-Berichtigung 28.11., 20:45 UTC: A21 (Zustimmung mit Namen des KI-Dienstes) ist durch das Foto der Zustimmung belegt und zählt jetzt wie bei den anderen Apps als erfüllt. Die Zahl steigt dadurch um einen Punkt in Teil A.
-
-Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Bauchgefühl“, dazu die gruppenübergreifenden
-Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 17
-(Ordner `Bauchgefuehl`, Proxy-ID `pregnancy`).
-
-Übernommen aus der Bauvorgabe `docs/soll/Bauchgefuehl.md` (Runde 1). Bewertet nach Messlatte 2.0: Jeder Punkt nennt
-seine Belegstufe (*Code*, *Foto*, *gemessen*). „Erfüllt“ nur aus *Code* zählt als „teilweise“, solange ein Foto oder
-eine Messung möglich wäre. Fotos: `docs/screenshots/Bauchgefuehl-*.jpg`. Diese Nische ist gut belegt (acht Store-Seiten und ein Fachartikel geöffnet), aber
-nur aus dem US-Store. Deutsche Store-Daten und Reddit-Stimmen fehlen.
+1. Der Sperrfehler (Entwarnung bei rohem Ei, Rohmilch, rohem Fisch) ist nie gemessen, und das Ergebnis im Foto ist ein Beispiel. Bei einer App für Schwangere entscheidet nur dieser Lauf. Bis dahin bleibt A12 teilweise und die App gesperrt.
+2. Die Empfehlungen stammen weiter aus Quellen von 2018 und 2015. Das Prüfdatum ist jetzt da, aber wer die Liste fachlich gegengelesen hat, steht nirgends. Im Koffein-Zähler fehlt das Prüfdatum noch („EFSA, Stand 2015“, altes Foto). Für diese Zielgruppe sollte eine Fachperson (Hebamme, Ernährungsberatung) die Liste einmal prüfen; das kostet Geld und ist eine Entscheidung des Inhabers.
+3. In der Begrüßung ist der Datenschutz-Satz vom Knopf abgeschnitten („werden nur auf deinem…“). Die Bezahlseite führt Liste ohne Internet, Koffein-Zähler und Erinnerung als Vorteile auf, ohne zu sagen, was davon gratis ist. Sechs der elf Fotos sind älter als der Code; die dunkle Ansicht und „Heute“ sind damit nicht neu belegt.
 
 ## 0. Fassung 3.0: Freigabetest, Anspruch, Tabellen
 

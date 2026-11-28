@@ -178,6 +178,10 @@ struct ConditionCard: View {
                     }
                     Spacer(minLength: 0)
                 }
+                GradeScale(current: condition.safeGrade)
+                Text(T("grade.\(condition.safeGrade).help"))
+                    .font(theme.font(.subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
                 SubScores(condition: condition)
                 if !condition.summary.isEmpty {
                     Text(condition.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
@@ -289,6 +293,12 @@ struct LivePriceRow: View {
                         .font(theme.font(.subheadline, weight: .semibold))
                     Text(T("live.source", quote.source, quote.fetchedAt.formatted(.relative(presentation: .named))))
                         .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    if let link = quote.link {
+                        Link(destination: link) {
+                            Label(T("live.proof", quote.source), systemImage: "arrow.up.right.square")
+                        }
+                        .font(theme.font(.caption, weight: .semibold))
+                    }
                 } else {
                     Text(isSupported ? T("live.none") : T("live.unsupported")).font(theme.font(.subheadline, weight: .semibold))
                     Text(T("live.estimateOnly")).font(theme.font(.caption)).foregroundStyle(.secondary)
@@ -305,6 +315,48 @@ struct LivePriceRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Weitere Karten auf demselben Foto: je Karte „einzeln / Paket / behalten“ und die Summe der Seite.
+struct OtherCardsCard: View {
+    @Environment(\.theme) private var theme
+    let others: [OtherCard]
+    let mainValue: Double
+    let currency: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(T("pile.title", others.count))
+            ForEach(others, id: \.self) { card in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(card.label).font(theme.font(.subheadline, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(Valuation.pileAdvice(card.typical).title)
+                            .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 6)
+                    Text(card.typical > 0 ? T("pile.value", Money.format(card.typical, currency: currency, cents: card.typical < 10)) : T("pile.unknown"))
+                        .font(theme.font(.subheadline)).monospacedDigit()
+                }
+                Divider()
+            }
+            HStack {
+                Text(T("pile.total")).font(theme.font(.subheadline, weight: .bold))
+                Spacer()
+                let total = Valuation.pageTotal(main: mainValue, others: others)
+                Text(T("pile.value", Money.format(total, currency: currency, cents: total < 10)))
+                    .font(theme.font(.headline)).monospacedDigit()
+            }
+            Label(T("pile.hint"), systemImage: "info.circle")
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            SourceNote(.estimated)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
     }
 }
 
@@ -373,5 +425,56 @@ enum PriceRefresher {
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
         return updated
+    }
+}
+
+/// Zustands-Leiste von "neu" bis "stark bespielt" mit Markierung, damit Laien die Stufe einordnen können (Soll V2).
+struct GradeScale: View {
+    @Environment(\.theme) private var theme
+    let current: String
+
+    var body: some View {
+        let grades = CardCondition.grades
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 3) {
+                ForEach(grades, id: \.self) { grade in
+                    Capsule()
+                        .fill(grade == current ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.18)))
+                        .frame(height: grade == current ? 10 : 6)
+                }
+            }
+            HStack {
+                Text(T("grade.scale.best")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                Spacer()
+                Text(T("grade.scale.worst")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("grade.\(current)"))
+    }
+}
+
+/// Laien-Urteil ganz oben: wertvoll, mittel oder Kleinkram, mit Verkaufs-Tipp (Soll V1, V3).
+struct TierCard: View {
+    @Environment(\.theme) private var theme
+    let tier: Valuation.Tier
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: tier.systemImage)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(theme.gradient)
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tier.title).font(theme.heading(.headline))
+                Text(tier.tip).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .accessibilityElement(children: .combine)
     }
 }

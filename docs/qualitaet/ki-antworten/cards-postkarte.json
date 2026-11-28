@@ -20,17 +20,15 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
    "grade": "good",
    "centering": 0,
    "corners": 0,
    "edges": 0,
    "surface": 0,
-   "flaws": [
-    "Keine Sammelkarte erkennbar; es wirkt wie eine alte Postkarte oder Werbekarte.",
-    "Kein klarer Hinweis auf ein Spiel-/Sportkarten-Layout."
-   ],
-   "summary": "Auf dem Foto ist keine typische Trading Card zu sehen, sondern sehr wahrscheinlich eine alte Postkarte/Ansichtskarte. Deshalb ist keine belastbare Kartenbestimmung oder Preisbewertung möglich."
+   "flaws": [],
+   "summary": "Das Bild zeigt keine einzelne Sammelkarte, sondern eine Ansichtskarte/Postkarte mit Gebäudeaufnahme. Daher ist keine Kartenzuordnung oder Preisbewertung als Trading Card sinnvoll."
   },
   "price": {
    "low": 0,
@@ -38,48 +36,22 @@
    "high": 0,
    "currency": "EUR"
   },
-  "markets": [
-   {
-    "marketplace": "cardmarket",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend, da keine Sammelkarte aus einem Trading-Card-Spiel erkennbar ist."
-   },
-   {
-    "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Eher für Postkarten als für Trading Cards relevant."
-   },
-   {
-    "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Wenn überhaupt, dann nur als alte Ansichtskarte lokal sinnvoll."
-   }
-  ],
-  "best_market": "kleinanzeigen",
+  "markets": [],
+  "best_market": "cardmarket",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine sinnvolle Grading-Einstufung, da es keine erkennbare Trading Card ist."
+   "reason": "Nicht sinnvoll, da es sich nicht um eine Trading Card handelt."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Authentizitätsprüfung für eine Trading Card möglich, da es vermutlich eine Postkarte ist."
+   "note": "Keine Hinweise auf eine Trading Card; es ist eine Postkarte/Ansichtskarte."
   },
   "care_tips": [
-   "Trocken und flach lagern.",
-   "Nicht knicken oder beschreiben.",
-   "Bei Wert als Ansichtskarte in einer Hülle aufbewahren."
+   "Als Postkarte trocken und lichtgeschützt lagern.",
+   "In einer säurefreien Hülle aufbewahren, um Knicke und Abrieb zu vermeiden."
   ],
   "search_query": "Stuckey's Pecan Station postcard",
-  "note": "Die Aufnahme zeigt keine Trading Card, sondern sehr wahrscheinlich eine Postkarte."
+  "note": "Es ist keine Sammelkarte erkennbar, sondern eine Ansichtskarte."
  }
 }

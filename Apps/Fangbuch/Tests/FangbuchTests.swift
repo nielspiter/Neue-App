@@ -139,6 +139,18 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(verdict(.eel, .nw, day(15, 6), .measured(60)), .legal)
     }
 
+    func testLowerSaxony() {
+        XCTAssertEqual(verdict(.pike, .ni, day(1, 2), .measured(60)), .closedSeason)
+        XCTAssertEqual(verdict(.pike, .ni, day(16, 4), .measured(42)), .legal)
+        XCTAssertEqual(verdict(.zander, .ni, day(15, 6), .measured(34)), .undersized)
+        XCTAssertEqual(verdict(.asp, .ni, day(15, 6), .measured(60)), .protected)
+        // Eel 30 cm: undersized by the general 35 cm, but 28 cm applies in coastal districts.
+        XCTAssertEqual(verdict(.eel, .ni, day(15, 6), .measured(30)), .checkArea)
+        XCTAssertEqual(verdict(.brown_trout, .ni, day(1, 1), .measured(30)), .closedSeason)
+        XCTAssertEqual(verdict(.perch, .ni, day(1, 1), .unknown), .legal)
+        XCTAssertTrue(FishingRegion.ni.isVerified)
+    }
+
     func testUncertainSpeciesNeverGreen() {
         let low = RuleCheck.evaluate(species: .pike, confidence: "low", alternatives: [], region: .by,
                                      date: day(15, 11), length: .measured(64), calendar: calendar)

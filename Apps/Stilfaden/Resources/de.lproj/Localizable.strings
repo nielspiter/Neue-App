@@ -1,4 +1,7 @@
 /* Stilfaden */
+"paywall.b.export" = "Export und Sicherung gratis";
+"paywall.b.free" = "Schrank und Kombis gratis";
+"paywall.b.pieces" = "Unbegrenzt Teile per Foto";
 "reason.formality" = "Schick-Stufe passt";
 "reason.fresh" = "Länger nicht getragen";
 "reason.closest" = "Beste Wahl aus deinem Schrank";
@@ -23,7 +26,7 @@
 "starter.leather.shoes" = "Braune Lederschuhe";
 "starter.coat" = "Heller Mantel";
 "starter.dress" = "Schwarzes Kleid";
-"core.privacy.body" = "Kein Konto, keine Cloud. Das Foto und die Namen deiner Teile gehen nur zur Auswertung an den KI-Dienst %@ werden von uns nicht gespeichert und nicht zum Training verwendet; der Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf diesem iPhone.";
+"core.privacy.body" = "Kein Konto, keine Cloud. Das Foto, die Namen deiner Teile, Anlass, Wetter und deine Antworten zu Stil, Farben und Ziel gehen nur zur Auswertung an den KI-Dienst %@ werden von uns nicht gespeichert und nicht zum Training verwendet; der Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf diesem iPhone.";
 "correct.open" = "Korrigieren";
 "correct.title" = "Teile korrigieren";
 "correct.intro" = "Stimmt etwas nicht? Ändere Name, Art, Farbe oder Material. Danach wertet Stilfaden dasselbe Foto mit deinen Angaben neu aus.";
@@ -62,11 +65,8 @@
 "weather.mild" = "Mild";
 "weather.warm" = "Warm";
 "paywall.headline" = "Jeden Morgen gut angezogen, mit dem, was du hast";
-"paywall.sub" = "Unbegrenzt Outfits prüfen und deinen ganzen Schrank nutzen.";
-"paywall.b.checks" = "Outfit-Checks";
-"paywall.b.closet" = "Digitaler Schrank";
-"paywall.b.today" = "Kombis für jeden Tag";
-"paywall.b.cost" = "Kosten pro Tragen";
+"paywall.sub" = "Mit dem Abo prüfst du Outfits und Teile ohne Grenze. Schrank, Kombis und Kosten pro Tragen bleiben auch ohne Abo frei.";
+"paywall.b.checks" = "Unbegrenzt Outfit-Checks";
 "q.finish" = "Meinen Stilfaden knüpfen";
 "q.welcome.title" = "Willkommen bei Stilfaden";
 "q.welcome.sub" = "Dein Kleiderschrank, endlich übersichtlich.";
@@ -117,7 +117,7 @@
 "plan.step.1" = "Outfit fotografieren, Rückmeldung bekommen";
 "plan.step.2" = "Teile wandern mit einem Tipp in deinen Schrank";
 "plan.step.3" = "Jeden Morgen drei Kombis für Anlass und Wetter";
-"plan.privacy" = "Stilfaden schaut nur auf Kleidung, nie auf deinen Körper. Das Foto und die Namen deiner Teile werden zur Auswertung kurz übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf dem iPhone.";
+"plan.privacy" = "Stilfaden schaut nur auf Kleidung, nie auf deinen Körper. Das Foto, die Namen deiner Teile, Anlass, Wetter und deine Antworten zu Stil, Farben und Ziel werden zur Auswertung kurz übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf dem iPhone.";
 "plan.cta" = "Los geht's";
 "scan.title" = "Outfit checken";
 "scan.tip.1" = "Ganzkörper im Spiegel oder mit Selbstauslöser";
@@ -262,7 +262,7 @@
 "profile.redo" = "Fragebogen neu ausfüllen";
 "profile.reminder" = "Morgens um 7:15 an Vorschläge erinnern";
 "profile.style" = "Stil";
-"profile.privacy" = "Das Foto und die Namen deiner Teile werden zur Auswertung kurz übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf dem iPhone. Unter Schrank kannst du alles jederzeit als Tabelle teilen.";
+"profile.privacy" = "Das Foto, die Namen deiner Teile, Anlass, Wetter und deine Antworten zu Stil, Farben und Ziel werden zur Auswertung kurz übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf dem iPhone. Unter Schrank kannst du alles jederzeit als Tabelle teilen.";
 "closet.add.photo" = "Mit Foto (KI erkennt es)";
 "closet.add.manual" = "Ohne Foto eintragen";
 "manual.name.placeholder" = "Name, z. B. Blaue Jeansjacke";
@@ -294,7 +294,7 @@
 "today.match.ok" = "Geht gut zusammen";
 "today.gap.shoes" = "Lücke: keine passenden Schuhe im Schrank";
 "today.gap.coat" = "Lücke: keine Jacke im Schrank";
-"scan.privacy" = "Das Foto und die Namen deiner Teile werden zur Auswertung kurz übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf dem iPhone.";
+"scan.privacy" = "Das Foto, die Namen deiner Teile, Anlass, Wetter und deine Antworten zu Stil, Farben und Ziel werden zur Auswertung kurz übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf dem iPhone.";
 "backup.header" = "Sicherung";
 "backup.save" = "Sicherung als Datei speichern";
 "backup.load" = "Sicherung einlesen";

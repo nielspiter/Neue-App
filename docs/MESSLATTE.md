@@ -1,6 +1,6 @@
 # Gemeinsame Messlatte für alle Apps
 
-Fassung 3.0 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
+Fassung 3.2 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
 
 Abgeleitet aus der Branchenanalyse Runde 1 (`docs/branche/`). Runde 1 hat Lücken (begrenztes Seiten-Kontingent,
 vieles nur aus US-Store-Seiten, kaum Reddit). Jede Fassung wird strenger: Neue Punkte kommen dazu, sobald
@@ -19,8 +19,8 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
   Ersatzpunkte für die App geschrieben hat. So kann ein einzelner erfüllter Punkt nicht 20 Punkte bringen.
 - Eine Selbstbewertung des App-Strangs ist **vorläufig**. Sie gilt erst, wenn die nächste Runde der Schleife sie
   unabhängig gegengeprüft hat (Code, Fotos, Testberichte). Maßgeblich ist die geprüfte Zahl.
-- **70** = gutes Grundniveau. **85 und kein offener Sperrpunkt** = darf eingereicht werden. 85 ist die Schwelle, nicht
-  die Decke: Die Schleife läuft danach weiter.
+- **70** = gutes Grundniveau. **Punktzahl und Freigabe sind zwei getrennte Angaben.** 85 Punkte allein geben nichts frei:
+  Maßgeblich ist die vollständige Zeile „Einreichbar“ der Stufentabelle (siehe „Fassung 3.1“). Die Schleife läuft danach weiter.
 - **Über 85 zählt nur, was belegt ist** (Vorgabe des Inhabers vom 28.11.: höher als 85, für alle, durch klügeren
   Aufbau und Belege von außen):
 
@@ -88,7 +88,7 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 ### Genauigkeit der KI (gilt für jede Nische)
 
 Jede App hat in `SOLL.md` einen **Zielwert für die Genauigkeit** (z. B. „richtige Art in 9 von 10 Fällen“, „Wert in
-der genannten Spanne in 8 von 10 Fällen“, „kein einziges falsches Grün“) und mindestens 20 Testfotos in
+der genannten Spanne in 8 von 10 Fällen“, „kein einziges falsches Grün“ zusammen mit einer Mindestleistung bei lösbaren Fällen, siehe Fassung 3.1) und mindestens 20 Testfotos in
 `qa/testfotos/faelle.json`, darunter Fallen (unscharf, falsches Motiv, mehrere Gegenstände, Grenzfälle). Jede Änderung
 an der KI-Anweisung wird dagegen gemessen; eine Änderung, die den Wert senkt, wird nicht übernommen.
 
@@ -190,6 +190,178 @@ Test auf Datenverlust (gefüllter Bestand nach Update, Export, abgelaufenem Abo)
 **10. Was ein Beleg ist.** Ein Foto belegt, was man sieht, nicht was die App tut. Kauf, Abbruch, Wiederherstellen und
 Ablauf werden mit Testkäufen durchgespielt, Vorlesen und große Schrift durch Bedienen, nicht durch ein Bild. Ein
 schwerer Befund, der sich am Foto nicht bestätigen lässt, bleibt offen, bis er am laufenden Stand geprüft ist.
+
+## Fassung 3.1: Ergebnis der zweiten Runde mit dem Gegenleser
+
+Grundlage: `docs/qualitaet/gegenlesen/vorgaben-runde2.md`, `gesamt-unterlagen.md` und die Stellungnahme
+`vorgaben-antwort-2.md`. Diese Regeln gehen allen älteren Stellen vor, auch in `docs/SCHLEIFE.md`,
+`docs/ERLEBNIS_KENNZAHLEN.md` und `CLAUDE.md`.
+
+**11. Eine einzige Freigaberegel.** Punktzahl und Freigabe werden getrennt ausgewiesen. Ein Stand ist „einreichbar“,
+wenn alles zugleich gilt: mindestens 85 Punkte, alle Pflichtpunkte des eigenen Solls bestanden, kein offener
+Sperrpunkt (A-Punkte mit Sperrwirkung) und kein Sperrfehler im Freigabetest, Mindestleistung bei lösbaren Fällen
+erreicht, Technik-Rundgang und Datenblatt-Prüfung am selben Stand bestanden, Vergleich mit der stärksten Alternative
+belegt (oder Ausnahme nach Nr. 12). „Nicht geprüft“ ist nicht „bestanden“. Die Freigabe gilt für genau den genannten
+Code-Stand. Eingereicht wird nur mit dem Ja des Inhabers. Begriffe: *Pflichtpunkt* = Punkt aus dem eigenen Soll,
+Abschnitt Pflicht; *Sperrpunkt* = Punkt aus Teil A mit Sperrwirkung; *Sperrfehler* = gefährlicher Fehler im Freigabetest.
+
+**12. Vergleich vor dem Einreichen, Ausnahme nur durch den Inhaber.** Der belegte Vergleich mit der stärksten
+Alternative an derselben Aufgabe ist Pflicht vor der Einreichung. Erlaubt der Inhaber für eine benannte App einen
+Marktversuch ohne diesen Vergleich, werden Beschluss, Umfang und Abbruchregel in `docs/PORTFOLIO.md` festgehalten.
+Der Status heißt dann „Marktversuch erlaubt, Vorsprung ungeprüft“. Die App wirbt nicht mit einem belegten Vorsprung.
+Schutz- und Datenprüfungen entfallen nie.
+
+**13. Freigabetest prüft Enthaltung und Kernnutzen getrennt.** Vor dem Test benennt das Soll die lösbaren Fälle, die
+nicht entscheidbaren Fälle und jeden Sperrfehler, je Gruppe mit Mindestzahl, Herkunft der richtigen Antworten und
+eigener Bestehensregel. Berichtet wird getrennt: richtig gelöst, richtig abgelehnt, unnötig abgelehnt, gefährlich
+falsch. Eine App, die nie eine Entscheidung ausgibt, besteht nicht. Null Sperrfehler in diesen Fällen ist kein
+Nachweis für ein Risiko von null und wird nie so beworben.
+
+**14. Vom Foto bis zur Anzeige.** Jeder Sperrfehler wird am vorgesehenen Auslieferungsstand vom Foto bis zur sichtbaren
+Aussage geprüft, bei exportierbaren Ergebnissen bis ins Dokument. Ein bestandener Test nur am Vermittler reicht nicht
+(Beispiel: Der Dienst meldet „nicht beurteilbar“, die Ansicht zeigt trotzdem Grün).
+
+**15. Woher die richtige Antwort kommt.** Für jede Aussage mit möglichem Schaden steht fest, woran der Prüfer die
+richtige Antwort erkennt (Etikett-Wortlaut, abgewogene Portion, amtliche Quelle, Fachperson). Ein zweites Modell
+ersetzt keine fehlende Information. Fehlt jede belastbare Grundlage, entfällt die Aussage in der App.
+
+**16. Schwere Befunde und das Ende einer Freigabe.** Ein schwerer Befund, auch ein unbestätigter Verdacht, wird als
+Aufgabe mit Verantwortlichem und Prüfschritt eingetragen und sperrt bis zur Klärung. Zu jedem freigegebenen Stand
+gehören App-, Modell-, Rezept- und Tabellenfassung und der verantwortliche Strang. Ändert sich eine Grundlage, läuft
+eine Tabelle ab oder trifft eine glaubhafte schwere Fehlermeldung ein, wird sofort geprüft, welche Ergebnisse
+betroffen sind, auch ohne neuen App-Stand. Bei möglichem Schaden wird die Aussage bis zur Klärung abgeschaltet. Vor
+der ersten Einreichung wird einmal durchgespielt: abschalten, gespeicherte Ergebnisse als möglicherweise falsch
+kennzeichnen, nach bestandenem Test wieder freigeben.
+
+**17. Datenregel, genauer.** *Nutzerdaten (Verlauf, Profil, Fotos, Ergebnisse) werden nur auf dem iPhone gespeichert.*
+Das ist die unveränderte Vorgabe des Inhabers; die folgenden Sätze lockern sie nicht, sondern verlangen zusätzlich
+Offenheit über die Übertragung zur Auswertung. Davon getrennt beschreibt das Datenblatt
+Auswertung und freiwillige Rückmeldung: was gesendet wird, an wen, wozu, wer Zugriff hat und wie lange dort eine Kopie
+bleibt (für Vermittler und KI-Anbieter getrennt, nur soweit belegt). Das gilt auch für Fehlerprotokolle, automatisch
+angelegte Aufgaben und Bilder, die Testfälle werden sollen. Die Zustimmung zur Auswertung ist keine Zustimmung zur
+Nutzung als Testbild. Solange Empfänger, Zweck oder Aufbewahrung ungeklärt sind, bleibt der Übertragungsweg aus.
+Das Datenblatt wird an genau einer Stelle gepflegt (`APP.md`), das Soll verweist darauf.
+
+**18. Laufende Runde einfrieren.** Eine neue Fassung gilt für Bewertungen, die danach beginnen. Eine laufende Prüfung
+wird nach der Fassung beendet, mit der sie begonnen hat. Sofort gelten nur Schutzregeln (Daten, Sperrfehler).
+
+**19. Bezahlte Prüfläufe.** Ein neuer Build allein löst keinen bezahlten Lauf aus. Geprüft wird erneut, wenn eine
+Änderung einen früheren Beleg ungültig macht. Vor jedem bezahlten Lauf werden Restbudget (Deckel 50 € im Monat, alle
+Zwecke zusammen) und erwartete Höchstkosten geprüft. „Kein Leerlauf“ heißt nicht „immer etwas prüfen“: Eine Runde
+darf leer enden.
+
+**20. „Im Markt bestätigt“ braucht ein Ziel.** Das Bedarfsblatt nennt vor dem Start Zeitraum, Nenner (z. B. Besucher
+der Store-Seite) und Erfolgswert passend zum Kaufmodell, dazu ersten Kundenkanal und Kostenlimit. Zu wenige
+Beobachtungen heißen „noch offen“, weder „bestätigt“ noch „gescheitert“.
+
+**21. Vier Stufen je Befund.** Regel beschlossen, im Kern umgesetzt, vom App-Stand übernommen, in diesem Stand geprüft.
+Nur die letzte Stufe schließt den Befund für die App.
+
+**22. Erst ein vollständiger Pilot.** Eine App wird vom Soll bis zur belegten Freigabe geführt, bevor weitere
+Prüfrunden für die ganze Familie laufen. Welche App, steht in `docs/PORTFOLIO.md`.
+
+**23. Kaufart (Entscheidung des Inhabers, 28.11.2026).** Standard für alle Apps: 7 Tage kostenlos testen, danach
+Abo. Preis und Datum der ersten Abbuchung stehen klar sichtbar vor dem Start der Probezeit, Kündigen ist erklärt, kein
+Wochenabo. Der Gegenleser hält bei seltenem Anlass Einmalkauf oder Paket für passender; ob es das bei einzelnen Apps
+zusätzlich gibt, ist offen und entscheidet der Inhaber. Zahlmodelle in `docs/PORTFOLIO.md` sind bis dahin nur Vorschlag.
+
+## Fassung 3.2: Rückmeldung des Inhabers nach dem Ausprobieren auf dem iPhone (28.11.2026 spät)
+
+Der Inhaber hat die Apps selbst bedient. Befund: Die Apps sind zu gleich aufgebaut, können weniger als die
+Branchenführer, und bei Rotstift liefert dasselbe Foto in ChatGPT oder Claude ein vielfach besseres Ergebnis (ein
+englischer Satz mit Fehlern wurde nicht korrigiert). Diese Regeln gehen älteren Stellen vor.
+
+**24. Direktvergleich mit der allgemeinen KI ist Sperrpunkt.** (Klarstellung des Inhabers: Die App muss bei der
+reinen KI-Leistung nicht besser sein als ChatGPT oder Claude, sie baut ja darauf auf. Sie darf nur nicht schlechter
+sein. Ihr Wert liegt in Tempo, Einfachheit und dem Drumherum, siehe Nr. 33 und 34.) Für jede App werden mindestens zehn typische Fotos der
+Zielgruppe einmal durch die App und einmal durch eine allgemeine KI-App geschickt (dasselbe Foto, die naheliegende
+Frage eines Laien). Verglichen wird das, was der Nutzer am Ende in der Hand hat. Die App muss in mindestens acht von
+zehn Fällen gleich gut oder besser sein und darf in keinem Fall an einer Aufgabe scheitern, die ihr Name verspricht
+(Rotstift muss jedes gängige Schulfach korrigieren, nicht nur Rechnen). Verliert die App, wird sie nicht freigegeben.
+A16 („mehr als ChatGPT“) gilt erst als erfüllt, wenn dieser Vergleich bestanden ist, nicht schon durch eine
+Rechen- oder Exportfunktion.
+
+**25. Das Foto-Modell darf nicht schwächer sein als das, was der Nutzer gratis bekommt.** Stand heute nutzt der
+Vermittler ein kleines, älteres Modell (`gpt-5.4-mini`). Das ist die wahrscheinlichste Ursache für Nr. 24. Je App wird
+gemessen, mit welchem Modell der Direktvergleich bestanden wird; das Modell ist je Rezept wählbar. Kosten je
+Auswertung gehören in die Preisrechnung der App. Die Wahl eines teureren Modells für den Betrieb ist eine
+Geldentscheidung des Inhabers.
+
+**26. Das Rezept darf die KI nicht einengen.** Ein starres Antwortschema, das nur einen Aufgabentyp kennt, macht die
+App dümmer als die KI dahinter. Jedes Rezept braucht einen offenen Weg für alles, was zur versprochenen Aufgabe
+gehört, und wird mit Fällen aus der ganzen Breite der Aufgabe geprüft (bei Rotstift: Mathe, Deutsch, Englisch,
+Sachfächer, Handschrift, gemischte Blätter).
+
+**27. Funktionsumfang mindestens wie der Branchenführer.** Grundlage sind die Tabellen in
+`docs/branche/funktionen/<App>.md`. Pflicht: alle Muss-Funktionen des Führenden der Nische, in brauchbarem Umfang,
+nicht als Knopf ohne Tiefe; dazu mindestens zwei Funktionen, die kein Konkurrent hat (N5 wird damit vom Messwert zum
+Sperrpunkt). Das widerspricht dem engen Anspruch aus Nr. 13 bis 15 nicht: Eng bleiben die *Aussagen* (keine
+Entwarnung, kein Preis ohne Beleg), breit wird das *Werkzeug* rund um die Aufgabe. Eine Funktion, die nur mit einer
+unhaltbaren Aussage möglich wäre, wird nicht nachgebaut, sondern im Soll als bewusst weggelassen begründet.
+
+**27a. Tiefe des Ergebnisses.** Gemessen wird nicht nur, ob eine Funktion vorhanden ist, sondern was der Nutzer
+damit tun kann und wie gehaltvoll das Ergebnis dargestellt ist, verglichen mit den zwei bis drei am engsten
+verwandten Apps (Bildschirm für Bildschirm, aus eigener Bedienung oder Store-Bildern und Videos). Ein Ergebnis aus
+drei Zeilen Text und einer Zahl gilt als oberflächlich. **Reihenfolge der Arbeit (Vorgabe des Inhabers): zuerst
+Funktionslücken und Ergebnis-Tiefe gegenüber dem Führenden schließen, erst danach Politur an Schrift, Bildern und Menü.**
+
+**28. Sichtbar verschiedener Aufbau.** A20 prüft weiter Zielgruppe, Aufgabe und Ergebnis. Zusätzlich gilt nach dem
+Eindruck des Inhabers: Der Hauptbildschirm und der Weg zum Ergebnis folgen der Aufgabe der App, nicht dem Baukasten.
+Eine Verkaufs-App beginnt beim Stapel und endet beim Inserat, eine Korrektur-App beim Blatt und endet bei Erklärung
+und Übung, ein Inventar bei Räumen. Wer zwei Apps nebeneinander öffnet, muss am ersten Bildschirm ohne Lesen sehen,
+dass es verschiedene Produkte sind. Prüfung: Bildschirmfotos der ersten drei Schritte aller Apps nebeneinander.
+
+**29. Der eigentliche Vorteil führt durch die App.** Jede App benennt im Soll ihren einen Hauptvorteil (Wiederwert:
+ein Foto, Inserate für mehrere Plattformen statt nur einer). Dieser Vorteil bestimmt den ersten Bildschirm, den
+Ablauf und die Ergebnisansicht und ist ohne Erklärung erkennbar. Prüfung: Ein Fremder sagt nach 30 Sekunden Bedienen,
+was die App besser kann als die bekannte Alternative.
+
+**30. Grundabläufe nicht schlechter als die Konkurrenz.** Foto aufnehmen, Ergebnis erzeugen, bearbeiten, speichern,
+teilen: Jeder dieser Schritte wird Bildschirm für Bildschirm mit den engsten verwandten Apps verglichen (Umsetzung,
+Sorgfalt, Tempo, Fehlerfälle). Schlechter als die Konkurrenz in einem Grundablauf ist Sperrpunkt.
+
+**31. Designsprache (Vorgabe des Inhabers).** Hochwertig, ruhig und aufgeräumt in Richtung Apple-Stil, mit eigenen
+Farbakzenten je App. Unterschiede zwischen den Apps entstehen durch Aufbau und Führung (Nr. 28, 29), durch Kacheln und
+Farben und höchstens leichte Abweichung der Schrift, nicht durch Verspieltheit auf Kosten der Qualität. Feinschliff an
+Schrift, Bildern und Menü kommt nach Funktion und Tiefe (Nr. 27a), der hochwertige Grundeindruck ist aber Pflicht.
+
+**32. Funktionsumfang ausreizen.** Keine App darf sich wie eine eingeschränkte Fassung von ChatGPT oder Claude
+anfühlen. Alles, was die KI zur Aufgabe der App leisten kann, ist erreichbar: Nachfragen zum Ergebnis, Korrigieren
+und neu auswerten, Varianten, Weiterverarbeiten (Export, Teilen, Dokument). Grenze bleiben nur unhaltbare Aussagen
+(Nr. 13 bis 15).
+
+**33. Spezialisiert, aber Spitzenklasse: Arbeitserleichterung bei wiederkehrenden Aufgaben (Präzisierung des
+Inhabers).** Eine App muss nicht viel können. Sie muss ihre eine wiederkehrende Hauptaufgabe schneller und einfacher
+erledigen als ein neuer Chat in ChatGPT, auch für jemanden mit ChatGPT-Abo (Vorbild Cal AI: Müsli fotografieren statt
+jedes Mal neu erklären). Nr. 27 heißt deshalb: alles, was zur Spezialität gehört, in Spitzenqualität, nicht möglichst
+viele Funktionen. Gemessen wird je App:
+- **Tipper bis zum Ziel** für die Hauptaufgabe beim zweiten und jedem weiteren Mal (Zielwert im Soll; Wiederwert:
+  öffnen, Foto, Preis erscheint, Plattform ist vorausgewählt, ein Knopf erstellt den Anzeigentext, ein Knopf übergibt
+  an die Plattform). Die App merkt sich Vorlieben, damit nichts zweimal gefragt wird.
+- **Zeit bis zum Ziel** gegen denselben Weg in einer allgemeinen KI-App (neuer Chat, Foto, Frage tippen, Antwort
+  herauskopieren). Die App muss klar schneller sein.
+- **Übergabe an den nächsten Schritt:** Das Ergebnis geht mit einem Tipper dorthin, wo es gebraucht wird (Plattform,
+  Mail, Karten, Kalender, Teilen, PDF). Eine App, deren Ergebnis man abtippen oder suchen muss, fällt durch
+  (Gegenbeispiel des Inhabers: Tank-App ohne Übergabe an die Karten-App).
+- **Benutzerführung und Menü** auf dem Niveau der besten Apps der Nische.
+
+**34. Methode „beste Vorlage“ (Vorgabe des Inhabers, seine Pizza-Regel).** Keine App wird im leeren Raum entworfen.
+Eine Pizzeria übernimmt die bewährte Margherita, macht sie besser und setzt erst dann Eigenes obendrauf. Für jede App
+gilt in dieser Reihenfolge:
+1. **Vorlagen wählen:** die zwei bis drei besten Apps, die dasselbe oder etwas sehr Ähnliches tun. Wo wir neu sind,
+   der nächstähnliche Konkurrent. Je ähnlicher, desto mehr wird übernommen.
+2. **Summe der Vorteile übernehmen** als eigene Umsetzung, keine 1:1-Kopie (kein fremder Code, keine fremden Bilder,
+   Texte, Namen oder Marken): die Drumherum-Funktionen (Daten speichern und verwalten, Verlauf, Tagebuch, Ziele
+   verfolgen, Auswertungen, Erinnerungen, Export), die Abläufe Schritt für Schritt und die Art der Darstellung.
+   Diese Drumherum-Funktionen der Vorlagen sind Pflicht, nicht nur die Erkennung.
+3. **Nachteile weglassen:** was Nutzer an den Vorlagen bemängeln (aus Bewertungen) und was unhaltbare Aussagen
+   bräuchte (Nr. 13 bis 15).
+4. **Besser machen und Eigenes obendrauf:** erst jetzt die eigenen Vorteile.
+5. **Oberfläche:** hochwertig, ruhig, modern, angenehm, auf keinen Fall billig (Nr. 31); es soll Spaß machen.
+Jedes Soll bekommt dafür ein **Vorlagen-Blatt**: Vorlage-Apps, Liste der übernommenen Funktionen und Abläufe mit
+Stand „gebaut / fehlt“, weggelassene Nachteile, eigene Zusätze. Grundlage sind die Tabellen in
+`docs/branche/funktionen/`; sie werden um den Ablauf der Vorlage Bildschirm für Bildschirm ergänzt. Geprüft wird die
+Abdeckung des Vorlagen-Blatts. Branchenvergleiche sind fester Teil jeder Runde.
 
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 

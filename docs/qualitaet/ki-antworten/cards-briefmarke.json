@@ -20,16 +20,17 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
-   "grade": "poor",
+   "grade": "good",
    "centering": 0,
    "corners": 0,
    "edges": 0,
    "surface": 0,
    "flaws": [
-    "Es ist keine Trading Card zu sehen, sondern eine Briefmarke unter einer Lupe."
+    "Kein Trading Card sichtbar, sondern eine Briefmarke unter einer Lupe."
    ],
-   "summary": "Die Aufnahme zeigt keine Sammelkarte, sondern eine deutsche Briefmarke; daher ist keine Kartenbewertung möglich."
+   "summary": "Das Bild zeigt keine Sammelkarte, sondern eine Briefmarke; daher ist keine Kartenbestimmung möglich."
   },
   "price": {
    "low": 0,
@@ -44,7 +45,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Trading Card zu sehen ist."
+    "note": "Nicht passend, da keine Sammelkarte gezeigt wird."
    },
    {
     "marketplace": "ebay",
@@ -52,7 +53,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Trading Card zu sehen ist."
+    "note": "Nicht passend, da keine Sammelkarte gezeigt wird."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -60,25 +61,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Trading Card zu sehen ist."
+    "note": "Nicht passend, da keine Sammelkarte gezeigt wird."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine sinnvolle Grading-Einschätzung, da es sich nicht um eine Trading Card handelt."
+   "reason": "Keine Sammelkarte, daher kein sinnvolles Grading."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Karten-Authentizität zu prüfen, da keine Trading Card gezeigt wird."
+   "note": "Keine Karten-Echtheitsprüfung möglich, da keine Trading Card zu sehen ist."
   },
   "care_tips": [
-   "Das Objekt trocken und plan lagern, am besten in einer Hülle für Briefmarken.",
-   "Direktes Licht vermeiden, um Farben zu schützen.",
-   "Falls Sie eine Karte bewerten lassen möchten, bitte Front und Rückseite einer einzelnen Trading Card fotografieren."
+   "Wenn du eine Sammelkarte bewerten willst, lege bitte genau eine Karte flach hin.",
+   "Ohne Hülle fotografieren oder Spiegelungen vermeiden.",
+   "Vorder- und Rückseite sowie die Ecken einzeln aufnehmen."
   ],
-  "search_query": "deutsche 1 rm post",
-  "note": "Die Aufnahme zeigt eindeutig eine Briefmarke statt einer Sammelkarte."
+  "search_query": "",
+  "note": "Das Foto zeigt eine Briefmarke mit Lupe, keine Trading Card."
  }
 }
