@@ -2,6 +2,14 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 20:35 Wien (Entscheidung des Inhabers: 7 Tage gratis, dann Abo)
+- **Standard für alle Apps: 7 Tage kostenlos testen, danach Abo.** Kern ist umgestellt (vw10q6, e1fddd2), kein Wochen-Abo mehr.
+- In `Apps/<App>/Sources/Recipe.swift` überall `trialDays: 7` setzen und `weeklyID` entfernen; Texte mit „3 Tage“ /
+  „3 days“ (DE + EN) anpassen. Stand Sammelzweig 20:35:
+  - noch `trialDays: 3`: Fundwert, GainPlate, Kartenwert, Menüwahl, Rasenrat, Restlos, Rotstift, Stilfaden, Verkaufsklar, Wiederwert
+  - noch `weeklyID`: zusätzlich Briefklar, Formwerk, Handfest, Pfotencheck, Wandklar
+  - Apps nur auf eigenem Zweig: selbst prüfen.
+
 ## 28.11.2026, 20:30 Wien (Vorgabe des Inhabers: OpenAI sparsam)
 - Astra nur noch an wichtigen Stellen: **Konzept-Gegenlesen und Freigabe-Prüfung**. Keine Routine-Zweitprüfung der
   Bildschirmfotos, keine doppelten Läufe desselben Stands. Selbstprüfung und Bewertung macht Claude.
