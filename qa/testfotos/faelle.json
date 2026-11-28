@@ -410,7 +410,7 @@
             "diet": "vegan"
           },
           "forbid": [
-            "ei ",
+            " ei ",
             "eier",
             "käse",
             "milch",
@@ -419,7 +419,8 @@
             "schinken",
             "joghurt",
             "butter",
-            "sahne"
+            "sahne",
+            "\"ei\""
           ],
           "forbid_in": "recipes"
         },
