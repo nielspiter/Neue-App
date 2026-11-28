@@ -36,6 +36,24 @@ struct ProfileScreen: View {
                 } header: {
                     Text(T("profile.strict"))
                 }
+                if !profile.relevantTopics.isEmpty {
+                    Section {
+                        ForEach(profile.relevantTopics) { topic in
+                            Picker(selection: topicBinding(topic)) {
+                                ForEach(TopicChoice.allCases) { Text($0.title).tag($0) }
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(topic.title)
+                                    Text(topic.subtitle).font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    } header: {
+                        Text(T("profile.topics"))
+                    } footer: {
+                        Text(T("profile.topics.footer"))
+                    }
+                }
                 Section {
                     BadgeGrid(store: badges)
                 } header: {
@@ -59,7 +77,18 @@ struct ProfileScreen: View {
                     // Mindestens eine Ernährungsweise bleibt gewählt.
                     if diets.isEmpty { return }
                 }
-                profile = DietProfile(diets: diets, strictness: profile.strictness)
+                profile = DietProfile(diets: diets, strictness: profile.strictness, topics: profile.topics)
+            }
+        )
+    }
+
+    private func topicBinding(_ topic: Topic) -> Binding<TopicChoice> {
+        Binding(
+            get: { profile.choice(topic) },
+            set: { choice in
+                var topics = profile.topics
+                topics[topic] = choice
+                profile = DietProfile(diets: profile.diets, strictness: profile.strictness, topics: topics)
             }
         )
     }

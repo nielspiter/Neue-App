@@ -139,14 +139,45 @@ enum Strictness: String, CaseIterable, Identifiable, Codable {
     var symbol: String { self == .strict ? "checkmark.shield.fill" : "scalemass.fill" }
 }
 
+/// Strittige Punkte, die Auslegungen unterschiedlich sehen. Statt Rechtsschulen zu nennen, entscheidet jeder selbst
+/// (Funktionsvergleich Nr. 4). Gilt nur für Einstufungen, die in der Tabelle als strittig markiert sind.
+enum Topic: String, CaseIterable, Identifiable, Codable {
+    case alcoholCarrier = "alcohol", insect, shellfish
+    var id: String { rawValue }
+    var title: String { T("topic.\(rawValue)") }
+    var subtitle: String { T("topic.\(rawValue).sub") }
+    /// Für welche Ernährungsweisen der Punkt überhaupt strittig ist.
+    var diets: [Diet] {
+        switch self {
+        case .alcoholCarrier, .shellfish: return [.halal]
+        case .insect: return [.halal, .kosher, .vegetarian]
+        }
+    }
+}
+
+enum TopicChoice: String, CaseIterable, Identifiable, Codable {
+    /// Wie die allgemeine Strenge.
+    case auto, acceptable = "ok", avoid
+    var id: String { rawValue }
+    var title: String { T("topic.choice.\(rawValue)") }
+}
+
 struct DietProfile: Equatable {
     var diets: [Diet]
     var strictness: Strictness
+    /// Nur abweichende Wahl; fehlt ein Punkt, gilt die Strenge.
+    var topics: [Topic: TopicChoice]
 
-    init(diets: [Diet], strictness: Strictness) {
+    init(diets: [Diet], strictness: Strictness, topics: [Topic: TopicChoice] = [:]) {
         self.diets = diets.isEmpty ? [.halal] : Diet.allCases.filter { diets.contains($0) }
         self.strictness = strictness
+        self.topics = topics.filter { $0.value != .auto }
     }
+
+    func choice(_ topic: Topic) -> TopicChoice { topics[topic] ?? .auto }
+
+    /// Strittige Punkte, die zu den gewählten Ernährungsweisen passen.
+    var relevantTopics: [Topic] { Topic.allCases.filter { topic in topic.diets.contains { diets.contains($0) } } }
 
     init(answers: OnboardingAnswers) {
         let diets = answers.list("diets").compactMap(Diet.init(rawValue:))
@@ -165,12 +196,28 @@ struct DietProfile: Equatable {
     static func from(dietsRaw: String, strictRaw: String) -> DietProfile {
         guard !dietsRaw.isEmpty else { return DietProfile(answers: OnboardingStore.load()) }
         let diets = dietsRaw.split(separator: ",").compactMap { Diet(rawValue: String($0)) }
-        return DietProfile(diets: diets, strictness: Strictness(rawValue: strictRaw) ?? .normal)
+        // Strenge und strittige Punkte teilen sich einen Schlüssel ("normal;alcohol=ok;insect=avoid"),
+        // damit jede Ansicht mit einem einzigen @AppStorage sofort neu abgleicht.
+        let parts = strictRaw.split(separator: ";").map(String.init)
+        var topics: [Topic: TopicChoice] = [:]
+        for part in parts.dropFirst() {
+            let pair = part.split(separator: "=").map(String.init)
+            if pair.count == 2, let topic = Topic(rawValue: pair[0]), let choice = TopicChoice(rawValue: pair[1]) {
+                topics[topic] = choice
+            }
+        }
+        return DietProfile(diets: diets, strictness: Strictness(rawValue: parts.first ?? "") ?? .normal, topics: topics)
+    }
+
+    var strictRaw: String {
+        ([strictness.rawValue] + Topic.allCases.compactMap { topic in
+            topics[topic].map { "\(topic.rawValue)=\($0.rawValue)" }
+        }).joined(separator: ";")
     }
 
     func save() {
         UserDefaults.standard.set(diets.map(\.rawValue).joined(separator: ","), forKey: Self.dietsKey)
-        UserDefaults.standard.set(strictness.rawValue, forKey: Self.strictKey)
+        UserDefaults.standard.set(strictRaw, forKey: Self.strictKey)
         var answers = OnboardingStore.load()
         answers["diets"] = diets.map(\.rawValue).joined(separator: ",")
         answers["strictness"] = strictness.rawValue

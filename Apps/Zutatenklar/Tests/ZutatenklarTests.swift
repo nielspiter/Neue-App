@@ -147,6 +147,30 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(Rules.product(.halal, results: Rules.results(for: full, overrides: [:], profile: halal), reading: full).verdict, .fits)
     }
 
+    func testOwnChoiceOnDisputedPoints() {
+        let shellac = item("Überzugsmittel Schellack", e: "E904")
+        let aroma = item("Aroma", alcohol: true)
+        let pork = item("Schweinefleisch", source: .pork, stated: true)
+        let ok = DietProfile(diets: [.halal], strictness: .strict, topics: [.insect: .acceptable, .alcoholCarrier: .acceptable])
+        let avoid = DietProfile(diets: [.halal], strictness: .normal, topics: [.insect: .avoid, .alcoholCarrier: .avoid])
+        func v(_ i: ReadIngredient, _ p: DietProfile) -> Verdict {
+            Rules.evaluate(i, override: nil, diet: .halal, strictness: p.strictness, topics: p.topics).verdict
+        }
+        XCTAssertEqual(v(shellac, ok), .fits)
+        XCTAssertEqual(v(shellac, avoid), .conflicts)
+        XCTAssertEqual(v(aroma, ok), Rules.evaluate(item("Aroma"), override: nil, diet: .halal, strictness: .strict).verdict)
+        XCTAssertEqual(v(aroma, avoid), .conflicts)
+        // Eine eigene Wahl macht nie etwas Unstrittiges passend.
+        XCTAssertEqual(v(pork, ok), .conflicts)
+        // Vegan bleibt bei Schellack "passt nicht", egal was gewählt ist (dort nicht strittig).
+        XCTAssertEqual(Rules.evaluate(shellac, override: nil, diet: .vegan, strictness: .normal, topics: [.insect: .acceptable]).verdict, .conflicts)
+        // Speichern und Lesen über den einen Schlüssel.
+        let back = DietProfile.from(dietsRaw: "halal", strictRaw: avoid.strictRaw)
+        XCTAssertEqual(back, avoid)
+        XCTAssertEqual(DietProfile.from(dietsRaw: "halal", strictRaw: "strict").strictness, .strict)
+        XCTAssertEqual(DietProfile(diets: [.vegan], strictness: .normal).relevantTopics, [])
+    }
+
     func testExpiredTableGivesNoAllClear() throws {
         let full = reading([item("Zucker", source: .plant, stated: true)])
         let results = Rules.results(for: full, overrides: [:], profile: halal)

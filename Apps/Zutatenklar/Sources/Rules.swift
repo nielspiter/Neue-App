@@ -90,7 +90,7 @@ struct ProductResult: Equatable {
 /// Der Abgleich auf dem Gerät. Gleicher gelesener Text + gleiches Profil = immer gleiches Ergebnis (A9).
 enum Rules {
     static func evaluate(_ ingredient: ReadIngredient, override: Override?, diet: Diet, strictness: Strictness,
-                         lexicon: Lexicon = .shared) -> DietVerdict {
+                         topics: [Topic: TopicChoice] = [:], lexicon: Lexicon = .shared) -> DietVerdict {
         let entry = lexicon.match(ingredient)
         let source = override?.source ?? ingredient.source
         let stated = override != nil || ingredient.sourceStated
@@ -111,16 +111,51 @@ enum Rules {
                                  basis: .ai, disputed: rule.isDisputed)
         }
 
+        // Strittiger Punkt mit eigener Wahl: "für mich in Ordnung" oder "meide ich" statt der allgemeinen Strenge.
+        if result.disputed, let topic = topic(source: source, entry: entry), let choice = topics[topic], choice != .auto {
+            result = DietVerdict(verdict: choice == .acceptable ? .fits : .conflicts,
+                                 reason: result.reason + " " + T("topic.applied.\(choice.rawValue)", topic.title),
+                                 basis: result.basis, disputed: true)
+        }
+
         // Alkohol als Trägerstoff (z. B. im Aroma): nur für halal von Bedeutung, Auslegungen unterscheiden sich.
         let isAlcoholItself = source == .alcohol || entry?.origins == [.alcohol]
         if diet == .halal, alcohol, !isAlcoholItself {
-            let carrier = RuleValue.okStrictUnclear.verdict(strictness)
-            if carrier > result.verdict || result.verdict == .fits {
-                result = DietVerdict(verdict: max(carrier, result.verdict), reason: T("why.alcohol_carrier"),
-                                     basis: result.basis, disputed: true)
+            let choice = topics[.alcoholCarrier] ?? .auto
+            let carrier: Verdict
+            switch choice {
+            case .auto: carrier = RuleValue.okStrictUnclear.verdict(strictness)
+            case .acceptable: carrier = .fits
+            case .avoid: carrier = .conflicts
+            }
+            if carrier > result.verdict || (result.verdict == .fits && choice == .auto) {
+                let reason = choice == .auto ? T("why.alcohol_carrier")
+                    : T("why.alcohol_carrier") + " " + T("topic.applied.\(choice.rawValue)", Topic.alcoholCarrier.title)
+                result = DietVerdict(verdict: max(carrier, result.verdict), reason: reason, basis: result.basis, disputed: true)
             }
         }
         return result
+    }
+
+    /// Zu welchem strittigen Punkt eine Zutat gehört (Alkohol als Trägerstoff wird oben getrennt behandelt).
+    static func topic(source: Source, entry: LexiconEntry?) -> Topic? {
+        let origins = entry?.origins ?? []
+        if source == .insect || origins.contains(.insect) { return .insect }
+        if source == .shellfish || origins.contains(.shellfish) { return .shellfish }
+        return nil
+    }
+
+    /// Einstufung eines Tabelleneintrags für das Lexikon, mit eigener Wahl bei strittigen Punkten.
+    static func verdict(_ entry: LexiconEntry, diet: Diet, profile: DietProfile) -> Verdict {
+        let rule = entry.rule(diet)
+        if rule.isDisputed, let topic = topic(source: .unknown, entry: entry) {
+            switch profile.choice(topic) {
+            case .acceptable: return .fits
+            case .avoid: return .conflicts
+            case .auto: break
+            }
+        }
+        return rule.verdict(profile.strictness)
     }
 
     /// Regel nach Herkunft, wenn die Tabelle die Zutat nicht kennt oder die Packung die Herkunft nennt.
@@ -150,7 +185,8 @@ enum Rules {
             let override = overrides[key(ingredient)]
             var perDiet: [Diet: DietVerdict] = [:]
             for diet in profile.diets {
-                perDiet[diet] = evaluate(ingredient, override: override, diet: diet, strictness: profile.strictness, lexicon: lexicon)
+                perDiet[diet] = evaluate(ingredient, override: override, diet: diet, strictness: profile.strictness,
+                                         topics: profile.topics, lexicon: lexicon)
             }
             return IngredientResult(index: index, ingredient: ingredient, entry: lexicon.match(ingredient),
                                     perDiet: perDiet, overridden: override != nil)

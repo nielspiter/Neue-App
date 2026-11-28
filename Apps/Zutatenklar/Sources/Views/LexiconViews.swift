@@ -26,7 +26,7 @@ struct LexiconView: View {
         case .ingredients: filtered = found.filter { !$0.isAdditive }
         case .mine:
             let p = profile
-            filtered = found.filter { entry in p.diets.contains { entry.rule($0).verdict(p.strictness) != .fits } }
+            filtered = found.filter { entry in p.diets.contains { Rules.verdict(entry, diet: $0, profile: p) != .fits } }
         }
         return filtered.sorted(by: LexiconView.order)
     }
@@ -90,7 +90,7 @@ struct LexiconRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(entry.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
                 HStack(spacing: 10) {
-                    ForEach(profile.diets) { diet in DietDot(diet: diet, verdict: entry.rule(diet).verdict(profile.strictness)) }
+                    ForEach(profile.diets) { diet in DietDot(diet: diet, verdict: Rules.verdict(entry, diet: diet, profile: profile)) }
                 }
             }
         }
@@ -132,7 +132,7 @@ struct LexiconDetailView: View {
                         Text(diet.title).font(theme.font(.subheadline, weight: profile.diets.contains(diet) ? .semibold : .regular))
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
-                            VerdictMark(verdict: rule.verdict(profile.strictness), compact: true)
+                            VerdictMark(verdict: Rules.verdict(entry, diet: diet, profile: profile), compact: true)
                             if rule.isDisputed {
                                 Text(T("lex.disputed", rule.verdict(.normal).word, rule.verdict(.strict).word))
                                     .font(theme.font(.caption2)).foregroundStyle(.secondary)

@@ -56,6 +56,16 @@ Niels' Ja; bis dahin gilt die Tabelle als „Stand ohne Fremdprüfung“. Ablauf
 Tabelle; nach Ablauf oder ohne Datum gibt kein Produkt mehr „passt“, sondern höchstens „fraglich“ mit Hinweis (Test
 `testExpiredTableGivesNoAllClear`).
 
+### Funktionsvergleich (docs/branche/funktionen/Zutatenklar.md) übernommen
+1. **Strenge-Fragen je strittiger Zutat** (Nr. 4): gebaut. Im Profil „Strittige Punkte“ mit „Wie Strenge / Für mich in
+   Ordnung / Meide ich“ für Alkohol als Trägerstoff, Schellack und Karmin, Meeresfrüchte; nur sichtbar, wenn eine
+   passende Ernährungsweise gewählt ist. Wirkt nur auf Einstufungen, die die Tabelle als strittig führt (Schwein bleibt
+   „passt nicht“). Keine Rechtsschulen-Namen. Test `testOwnChoiceOnDisputedPoints`.
+2. **Einmal-Kauf neben dem Abo** (Nr. 13): offen, Preisentscheidung für Niels (gebündelt).
+3. **Familienfreigabe** (Nr. 14): Einstellung in App Store Connect beim Anlegen des Abos; vorgemerkt.
+4. **Store-Text:** „Kein Strichcode nötig, weil die echte Liste auf der Packung zählt“ (in APP.md vorgemerkt).
+5. Gegenlesen der festen Texte durch je eine Person aus der Gemeinschaft: vorgemerkt für Niels, gebündelt.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen, die halal, koscher, vegetarisch oder vegan einkaufen und an der echten Zutatenliste sehen wollen,
