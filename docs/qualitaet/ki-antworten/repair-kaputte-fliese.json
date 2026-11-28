@@ -1,0 +1,91 @@
+{
+ "foto": {
+  "title": "File:Broken Tile Floor Lyric Theatre Historic Overtown (33124092910).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Broken_Tile_Floor_Lyric_Theatre_Historic_Overtown_(33124092910).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Broken_Tile_Floor_Lyric_Theatre_Historic_Overtown_%2833124092910%29.jpg/1280px-Broken_Tile_Floor_Lyric_Theatre_Historic_Overtown_%2833124092910%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Rissiger Mosaikboden / lose Fugen",
+   "category": "tiles_floor",
+   "summary": "Zu sehen ist ein dekorativer Fliesen- bzw. Mosaikboden mit vielen Rissen in den Fugen und einzelnen unregelmäßigen Schadstellen. Die Oberfläche wirkt insgesamt alt und stellenweise ausgebessert, aber ohne klar erkennbare Brüche durch den Untergrund.",
+   "likely_cause": "Am wahrscheinlichsten sind altersbedingte Materialermüdung und Bewegungen im Untergrund, eventuell auch schlechte oder nachträglich ausgebesserte Fugen."
+  },
+  "severity": "moderate",
+  "if_you_wait": "Wenn nichts gemacht wird, können sich Fugen weiter auswaschen, einzelne Stücke lösen und Feuchtigkeit in den Aufbau eindringen.",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "Fliesenleger",
+  "pro_cost": {
+   "low": 180,
+   "typical": 450,
+   "high": 900,
+   "currency": "EUR"
+  },
+  "pro_hours": 4,
+  "cost_parts": [
+   {
+    "label": "Anfahrt / Kleinauftragszuschlag",
+    "low": 50,
+    "high": 100
+   },
+   {
+    "label": "Arbeitszeit für Ausbesserung und Neuverfugung",
+    "low": 100,
+    "high": 350
+   },
+   {
+    "label": "Materialien (Fugenmörtel, ggf. Ersatzstücke, Grundierung)",
+    "low": 30,
+    "high": 150
+   }
+  ],
+  "diy": {
+   "verdict": "moderate",
+   "cost_low": 20,
+   "cost_high": 80,
+   "minutes": 180,
+   "tools": [
+    "Fugenkratzer oder Multitool mit Fugenaufsatz",
+    "Spachtel",
+    "Eimer",
+    "Schwamm",
+    "Gummihandschuhe"
+   ],
+   "materials": [
+    "Fugenmörtel passend für Bodenfliesen",
+    "ggf. Reparaturmörtel",
+    "Reinigungsmittel",
+    "Abdeckband"
+   ],
+   "steps": [
+    "Bereich reinigen und lose Fugenreste entfernen.",
+    "Prüfen, ob einzelne Fliesen hohl klingen oder sich bewegen; lose Stellen markieren.",
+    "Fugenmörtel nach Herstellerangabe anmischen und in die offenen Fugen einarbeiten.",
+    "Überschuss mit feuchtem Schwamm abnehmen, ohne die Fuge auszuwaschen.",
+    "Nach der Trocknung die Fläche kontrollieren und bei Bedarf nacharbeiten.",
+    "Wenn einzelne Plättchen locker sind, diese nicht nur verfugen, sondern neu befestigen lassen."
+   ],
+   "stop_if": [
+    "Wenn Fliesen deutlich locker sind oder kippen.",
+    "Wenn Feuchtigkeit aus dem Bodenaufbau kommt.",
+    "Wenn darunter ein Riss im Estrich sichtbar wird."
+   ]
+  },
+  "who_pays": "",
+  "questions_for_pro": [
+   "Sind nur die Fugen zu erneuern oder müssen auch lose Fliesen neu gesetzt werden?",
+   "Ist die Anfahrt und ein Mindestaufwand im Preis enthalten?",
+   "Welche Materialien verwenden Sie für einen stark beanspruchten Boden?",
+   "Muss der alte Fugenmörtel komplett entfernt werden oder reicht partielle Ausbesserung?"
+  ],
+  "confidence": "medium",
+  "note": "Auf dem Foto ist kein klarer Untergrundschaden zu sehen; ob einzelne Fliesen lose sind, lässt sich nur vor Ort prüfen."
+ }
+}

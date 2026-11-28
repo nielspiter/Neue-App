@@ -1,0 +1,32 @@
+{
+ "foto": {
+  "title": "File:Hand and power stone bracelets.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hand_and_power_stone_bracelets.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Hand_and_power_stone_bracelets.jpg/1280px-Hand_and_power_stone_bracelets.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Foto ist kein Tier zu sehen, nur eine Hand mit Armbändern.",
+  "headline": "Kein Tier auf dem Foto sichtbar",
+  "observations": [
+   "Zu sehen ist eine menschliche Hand mit mehreren Armbändern.",
+   "Es sind keine Merkmale eines Tieres erkennbar.",
+   "Ich kann keine Tierstelle oder Verletzung beurteilen."
+  ],
+  "possible_causes": [],
+  "warning_signs": [],
+  "until_vet": [],
+  "vet_questions": [],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Bitte lade ein Foto von deinem Tier hoch, möglichst nah und bei gutem Licht."
+ }
+}

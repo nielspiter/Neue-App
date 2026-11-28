@@ -8,11 +8,11 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Ärmelloses gelbes Kleid mit Rollkragen",
+   "title": "Gelbes ärmelloses Kleid",
    "brand": "",
    "category": "Kleid",
    "size": "",
-   "color": "Gelb",
+   "color": "gelb",
    "material": "",
    "audience": "women"
   },
@@ -20,7 +20,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Flecken, Löcher oder starken Gebrauchsspuren erkennbar. Eine genaue Zustandsprüfung ist aus dem Bild allein nur eingeschränkt möglich."
+   "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Flecken, Löcher oder starken Abnutzungen erkennbar. Details zu Material und Etikett sind nicht sichtbar."
   },
   "price": {
    "low": 8,
@@ -35,43 +35,43 @@
     "typical": 15,
     "high": 25,
     "sell_days": 14,
-    "note": "Gute Plattform für einfache Damenmode und schnelle Verkäufe."
+    "note": "Passt gut zu günstiger Damenmode und erzielt dort meist den besten Privatverkaufspreis."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
     "typical": 12,
     "high": 20,
-    "sell_days": 10,
-    "note": "Lokal gut verkäuflich, aber oft mit Preisverhandlung."
+    "sell_days": 21,
+    "note": "Lokal gut verkäuflich, aber oft mit mehr Verhandlung und etwas niedrigerem Preis."
    },
    {
     "marketplace": "ebay",
     "low": 7,
-    "typical": 14,
+    "typical": 13,
     "high": 22,
-    "sell_days": 21,
-    "note": "Möglich, aber eher schwächer für ein markenloses Kleid."
+    "sell_days": 28,
+    "note": "Geeignet, wenn Käufer gezielt nach einem einfachen Kleid suchen, aber weniger stark als Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Gelbes ärmelloses Kleid Rollkragen",
-   "description": "Gelbes ärmelloses Kleid mit Rollkragen. Größe ist nicht angegeben, bitte Fotos beachten. Material ist auf dem Bild nicht erkennbar. Der Zustand wirkt gut, keine klaren Flecken oder Löcher auf dem Foto sichtbar. Privatverkauf.",
+   "title": "Gelbes ärmelloses Kleid, One-Size",
+   "description": "Gelbes ärmelloses Kleid aus Privatverkauf. Die Größe ist auf dem Foto nicht erkennbar, bitte Fotos beachten. Material und Marke sind nicht sichtbar. Der Zustand wirkt gut, keine klar erkennbaren Flecken oder Löcher auf dem Foto. Privatverkauf.",
    "hashtags": [
-    "kleid",
-    "gelb",
+    "gelbeskleid",
     "ärmellos",
-    "rollkragen",
-    "damenmode"
+    "kleid",
+    "damenmode",
+    "vintage"
    ]
   },
   "tips": [
-   "Das Pflegeetikett und die Größenangabe noch separat fotografieren.",
-   "Den Stoff glatt aufhängen und bei Tageslicht fotografieren.",
-   "Für Vinted mit passenden Keywords wie Sommerkleid oder Minikleid einstellen."
+   "Ein Foto vom Etikett ergänzen, falls vorhanden, damit Größe und Material klar sind.",
+   "Das Kleid glatt aufhängen und bei Tageslicht fotografieren, das verbessert den Eindruck.",
+   "Für Vinted mit klaren Maßen oder mehr Detailfotos einstellen, das erhöht die Verkaufschance."
   ],
-  "search_query": "gelbes Kleid Rollkragen",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine grobe Schätzung."
+  "search_query": "gelbes ärmelloses Kleid",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
  }
 }

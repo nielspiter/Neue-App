@@ -1,0 +1,93 @@
+{
+ "foto": {
+  "title": "File:Franke faucet FF 380 kitchen sink showing drip.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Franke_faucet_FF_380_kitchen_sink_showing_drip.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/8/84/Franke_faucet_FF_380_kitchen_sink_showing_drip.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Undichtes Küchenarmatur-Standventil",
+   "category": "plumbing",
+   "summary": "Auf dem Foto ist eine Küchenarmatur mit sichtbarer Feuchtigkeit am Fuß bzw. an der Arbeitsplatte zu sehen. Das deutet auf eine Undichtigkeit an der Armatur, am Anschluss oder an der Befestigung unter der Platte hin.",
+   "likely_cause": "Am wahrscheinlichsten ist eine verschlissene Dichtung oder Kartusche in der Armatur; möglich ist auch eine undichte Verschraubung oder ein Anschluss unter der Spüle."
+  },
+  "severity": "moderate",
+  "if_you_wait": "Die Undichtigkeit kann die Arbeitsplatte und den Unterschrank aufquellen lassen und mit der Zeit mehr Wasser hinter oder unter die Spüle ziehen.",
+  "safety": {
+   "hazard": "water",
+   "pro_only": false,
+   "immediate_actions": [
+    "Wasser unter der Spüle am Eckventil bzw. an der Zuleitung abstellen, wenn es weiter tropft.",
+    "Bereich trocken wischen und beobachten, ob es nur nach Benutzung oder auch im Ruhezustand austritt.",
+    "Unterschrank leeren, damit Sie Feuchtigkeit und mögliche Folgeschäden sehen."
+   ],
+   "warning": "Austretendes Wasser kann die Küchenarbeitsplatte und angrenzende Möbel schnell beschädigen."
+  },
+  "trade": "Installateur / Klempner",
+  "pro_cost": {
+   "low": 120,
+   "typical": 220,
+   "high": 450,
+   "currency": "EUR"
+  },
+  "pro_hours": 1.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt / Mindestpauschale",
+    "low": 30,
+    "high": 90
+   },
+   {
+    "label": "Arbeitszeit 1–2 Stunden",
+    "low": 70,
+    "high": 180
+   },
+   {
+    "label": "Dichtungen / Kartusche / Kleinmaterial",
+    "low": 20,
+    "high": 80
+   }
+  ],
+  "diy": {
+   "verdict": "moderate",
+   "cost_low": 10,
+   "cost_high": 60,
+   "minutes": 60,
+   "tools": [
+    "Wasserpumpenzange",
+    "Inbusschlüssel oder Schraubendreher je nach Modell",
+    "Lappen",
+    "Eimer",
+    "Taschenlampe"
+   ],
+   "materials": [
+    "passende Dichtungssätze oder Kartusche für die Armatur",
+    "PTFE-Band oder Hanf nur falls Anschlussgewinde nachzuarbeiten sind"
+   ],
+   "steps": [
+    "Wasser an den Eckventilen unter der Spüle abstellen.",
+    "Armatur und Bereich gründlich trocken wischen, dann genau prüfen, wo es zuerst wieder feucht wird.",
+    "Falls zugänglich: Befestigung und Anschlüsse unter der Spüle auf Handfestigkeit prüfen, nicht überdrehen.",
+    "Bei passendem Modell Kartusche oder Dichtungen gemäß Herstelleranleitung tauschen.",
+    "Wasser wieder aufdrehen und mehrere Male testen, auch bei warm und kalt.",
+    "Wenn die Undichtigkeit am Fuß bleibt, Armatur demontieren und Dichtungen bzw. Anschluss unten prüfen."
+   ],
+   "stop_if": [
+    "Wasser läuft trotz geschlossenem Eckventil weiter nach.",
+    "Die Armatur ist von unten nicht zugänglich oder fest korrodiert.",
+    "Feuchtigkeit kommt aus der Arbeitsplatte oder aus dem Schrankboden, nicht nur aus der Armatur selbst."
+   ]
+  },
+  "who_pays": "",
+  "questions_for_pro": [
+   "Ist die Undichtigkeit auf die Kartusche, eine Dichtung oder den Anschluss unter der Spüle zurückzuführen?",
+   "Ist die Anfahrt und Mindestpauschale im Preis enthalten?",
+   "Werden nur Verschleißteile getauscht oder muss die ganze Armatur ersetzt werden?",
+   "Kann die Arbeitsplatte durch die Feuchtigkeit bereits Schaden genommen haben?"
+  ],
+  "confidence": "medium",
+  "note": "Auf dem Foto ist die genaue Leckstelle nicht vollständig sichtbar; ein Bild von der Unterseite der Spüle wäre hilfreich."
+ }
+}

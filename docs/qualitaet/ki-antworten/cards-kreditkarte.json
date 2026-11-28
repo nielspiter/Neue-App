@@ -1,0 +1,85 @@
+{
+ "foto": {
+  "title": "File:Credit card sized solar calculator, without brand-1650.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Credit_card_sized_solar_calculator,_without_brand-1650.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Credit_card_sized_solar_calculator%2C_without_brand-1650.jpg/1280px-Credit_card_sized_solar_calculator%2C_without_brand-1650.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Kein Trading Card erkannt",
+    "Bild zeigt ein anderes Objekt (Taschenrechner/Spielzeug), keine Karte"
+   ],
+   "summary": "Auf dem Foto ist keine Sammel- oder Trading-Card zu sehen, daher ist keine sinnvolle Identifikation oder Preisbewertung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card sichtbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card sichtbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card sichtbar ist."
+   }
+  ],
+  "best_market": "cardmarket",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine Karte erkennbar, daher ist Grading nicht sinnvoll."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Authentizitätsprüfung möglich, da kein Trading-Card-Objekt zu sehen ist."
+  },
+  "care_tips": [
+   "Falls du eine Karte meinst, bitte ein scharfes Foto von Vorder- und Rückseite hochladen.",
+   "Bei Sammelkarten immer in Soft Sleeve und Toploader aufbewahren.",
+   "Direktes Sonnenlicht und Feuchtigkeit vermeiden."
+  ],
+  "search_query": "",
+  "note": "Das Foto zeigt keinen Sammelkartenartikel, sondern ein anderes Objekt."
+ }
+}

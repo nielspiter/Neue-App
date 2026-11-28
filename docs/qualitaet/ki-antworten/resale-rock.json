@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Damage to textile from clips on pants-skirt hanger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg/1280px-Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Unbekannte Hose dunkelblau mit braunem Streifen",
+   "brand": "",
+   "category": "Hose",
+   "size": "",
+   "color": "dunkelblau / braun",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Flecken, Löcher oder starke Abnutzung erkennbar. Eine genaue Beurteilung ist wegen der Aufnahme und fehlender Detailbilder nur eingeschränkt möglich."
+  },
+  "price": {
+   "low": 8,
+   "typical": 15,
+   "high": 25,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 8,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Gut für einfache Kleidung, wenn die Beschreibung knapp und ehrlich ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 21,
+    "note": "Lokaler Verkauf funktioniert, aber ohne Marke meist eher günstiger."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 8,
+    "typical": 14,
+    "high": 22,
+    "sell_days": 30,
+    "note": "Nur sinnvoll, wenn das Teil vintage oder besonders ist; sonst eher langsamer Verkauf."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Unbekannte Hose dunkelblau braun Streifen",
+   "description": "Dunkelblaue Hose mit braunem Streifen, Marke nicht erkennbar. Größe ist auf dem Foto nicht lesbar. Material ist ebenfalls nicht sicher bestimmbar. Zustand insgesamt gut, keine klaren Flecken oder Löcher erkennbar. Privatverkauf.",
+   "hashtags": [
+    "hose",
+    "dunkelblau",
+    "streifen",
+    "vintage",
+    "unisex"
+   ]
+  },
+  "tips": [
+   "Ein Foto vom Etikett und der Größe ergänzen.",
+   "Die Hose gebügelt und bei gutem Licht fotografieren.",
+   "Wenn es eine Marken- oder Vintagehose ist, gezielt in der Beschreibung nennen."
+  ],
+  "search_query": "Hose dunkelblau braun Streifen",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher ist die Schätzung konservativ."
+ }
+}

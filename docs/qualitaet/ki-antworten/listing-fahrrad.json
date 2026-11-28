@@ -8,74 +8,78 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "Rennrad / Fahrrad, silber-schwarz",
+   "title": "Rennrad / Citybike, silberfarben",
    "brand": "",
    "model": "",
    "kind": "sports",
    "condition": "good",
-   "condition_note": "Das Fahrrad wirkt gebraucht, mit sichtbaren Gebrauchsspuren und ohne erkennbare Schäden auf dem Foto.",
+   "condition_note": "Das Fahrrad wirkt gebraucht und vollständig, mit sichtbaren Gebrauchsspuren am Rahmen und an den Anbauteilen.",
    "details": [
     {
-     "label": "Typ",
-     "value": "Rennrad / Fahrrad"
+     "label": "Farbe",
+     "value": "Silber / Grau"
     },
     {
-     "label": "Farbe",
-     "value": "silber, schwarz"
+     "label": "Typ",
+     "value": "Rennrad oder leichtes Citybike"
     },
     {
      "label": "Rahmen",
      "value": "Metallrahmen"
     },
     {
-     "label": "Reifen",
-     "value": "schmale Laufräder"
+     "label": "Bereifung",
+     "value": "schmale Rennradreifen"
     },
     {
-     "label": "Einsatz",
-     "value": "Stadt und Freizeit"
+     "label": "Lenker",
+     "value": "gerader Lenker"
+    },
+    {
+     "label": "Zustand",
+     "value": "gebraucht"
     }
    ],
    "flaws": [
-    "sichtbare Gebrauchsspuren",
-    "mögliche kleine Kratzer durch Nutzung"
+    "Sichtbare Gebrauchsspuren am Rahmen",
+    "Kratzer und Abrieb an mehreren Stellen"
    ],
    "included": [
     "Fahrrad"
    ]
   },
   "price": {
-   "low": 150,
-   "typical": 250,
-   "high": 380,
+   "low": 120,
+   "typical": 180,
+   "high": 260,
    "currency": "EUR"
   },
-  "asking_price": 279,
-  "min_price": 170,
+  "asking_price": 199,
+  "min_price": 120,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 150,
-    "typical": 220,
-    "high": 320,
-    "sell_days": 18,
-    "note": "Für kleine bis mittlere Fahrräder okay, aber Versand und Abholung begrenzen den Käuferkreis."
+    "low": 110,
+    "typical": 160,
+    "high": 220,
+    "sell_days": 14,
+    "note": "Für leichte Fahrräder möglich, aber Versand und Größe machen es etwas schwerer."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 180,
-    "typical": 260,
-    "high": 380,
-    "sell_days": 12,
-    "note": "Vor Ort meist die beste Wahl für Fahrräder mit lokaler Abholung."
+    "low": 120,
+    "typical": 180,
+    "high": 260,
+    "sell_days": 10,
+    "note": "Hier passt ein Fahrrad mit lokalem Abholmarkt am besten."
    },
    {
     "marketplace": "ebay",
-    "low": 140,
-    "typical": 210,
-    "high": 320,
-    "sell_days": 25,
-    "note": "Bundesweit möglich, aber Versand bei Fahrrädern ist oft unpraktisch."
+    "low": 100,
+    "typical": 150,
+    "high": 220,
+    "sell_days": 18,
+    "note": "Bundesweit möglich, aber Versand ist bei Rädern aufwendig."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -83,27 +87,28 @@
    {
     "marketplace": "vinted",
     "fit": "ok",
-    "title": "Rennrad Fahrrad silber schwarz",
-    "description": "Schönes gebrauchtes Fahrrad/Rennrad in silber-schwarz.\nEs hat sichtbare Gebrauchsspuren, siehe Foto.\nAbholung oder Versand nach Absprache.\nZustand: gebraucht.",
-    "category": "Sport & Freizeit > Fahrräder > Rennräder",
+    "title": "Rennrad / Citybike silberfarben",
+    "description": "Schlichtes Fahrrad in silber/grau mit schmalen Reifen.\nDas Rad zeigt sichtbare Gebrauchsspuren und Kratzer am Rahmen.\nGern bei Fragen einfach schreiben.\nZustand: gebraucht mit deutlichen Gebrauchsspuren.",
+    "category": "Fahrräder und Zubehör > Fahrräder",
     "condition_label": "Gut",
     "keywords": [
-     "rennrad",
      "fahrrad",
-     "silber",
-     "schwarz"
+     "rennrad",
+     "citybike",
+     "silber"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Rennrad/Fahrrad silber-schwarz, gebraucht",
-    "description": "Verkaufe ein gebrauchtes Rennrad/Fahrrad in silber-schwarz.\nZustand: sichtbare Gebrauchsspuren und kleinere Kratzer durch Nutzung, ansonsten wie auf den Fotos zu sehen.\nIm Lieferumfang ist das Fahrrad enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Freizeit, Hobby & Nachbarschaft > Fahrräder & Zubehör > Fahrräder",
+    "title": "Fahrrad silberfarben, leichtes Rennrad",
+    "description": "Verkaufe ein silberfarbenes Fahrrad mit schmalen Reifen und geradem Lenker.\nDas Fahrrad ist gebraucht und hat sichtbare Gebrauchsspuren sowie Kratzer am Rahmen.\nNur das abgebildete Fahrrad ist enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Fahrräder & Zubehör > Fahrräder",
     "condition_label": "Gebraucht",
     "keywords": [
-     "rennrad",
      "fahrrad",
+     "rennrad",
+     "citybike",
      "silber",
      "gebraucht"
     ]
@@ -111,13 +116,14 @@
    {
     "marketplace": "ebay",
     "fit": "great",
-    "title": "Rennrad Fahrrad silber schwarz gebraucht",
-    "description": "Gebrauchtes Rennrad/Fahrrad in silber-schwarz.\nZustand: gebraucht mit sichtbaren Gebrauchsspuren, siehe Fotos.\nDetails: Metallrahmen, schmale Laufräder, für Stadt und Freizeit geeignet.\nLieferumfang: Fahrrad wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Sport > Fahrradteile & -zubehör > Fahrräder",
+    "title": "Fahrrad silber rennrad citybike gebraucht schmale reifen",
+    "description": "Verkauft wird ein gebrauchtes Fahrrad in Silber/Grau.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren und Kratzern am Rahmen.\nDetails: schmale Reifen, gerader Lenker, Metallrahmen.\nLieferumfang: 1 Fahrrad wie auf den Bildern.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sport > Radsport > Fahrräder",
     "condition_label": "Gebraucht",
     "keywords": [
-     "rennrad",
      "fahrrad",
+     "rennrad",
+     "citybike",
      "silber",
      "gebraucht"
     ]
@@ -126,40 +132,40 @@
   "shipping": {
    "method": "pickup_only",
    "weight_kg": 12,
-   "packing_tip": "Für den Versand müssten Pedale und Lenker gut geschützt werden; sinnvoller ist Abholung vor Ort."
+   "packing_tip": "Am besten nur zur Abholung anbieten, da ein Fahrrad sperrig ist und beim Versand viel Demontage und Verpackung braucht."
   },
   "photo_check": {
-   "score": 62,
+   "score": 72,
    "good": [
-    "Fahrrad ist als Hauptmotiv klar erkennbar",
-    "Ganzkörperansicht zeigt Form und Farbe",
-    "Umgebung macht den Zustand gut sichtbar"
+    "Das Fahrrad ist als Hauptmotiv klar erkennbar.",
+    "Das Foto zeigt das Rad komplett von der Seite.",
+    "Die allgemeine Farbe und der Stil sind gut sichtbar."
    ],
    "missing": [
-    "Nahaufnahme von Rahmen und eventuellen Kratzern",
-    "Foto von Reifen, Bremsen und Schaltung",
-    "Bild des Typenschilds oder der Marke"
+    "Nahaufnahme von Rahmen und Schalt-/Bremsbereich",
+    "Foto von Reifen, Sattel und eventuellen Mängeln",
+    "Falls vorhanden: Foto von Marke oder Rahmennummer"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Welche Marke und welches Modell ist das Fahrrad?",
-    "answer": "Auf dem Foto ist keine Marke oder Modellbezeichnung klar lesbar. Ich schaue gern noch einmal nach."
+    "question": "Ist die Marke oder das Modell bekannt?",
+    "answer": "Auf dem Foto ist keine eindeutig lesbare Marke oder Modellbezeichnung zu erkennen."
    },
    {
-    "question": "Ist das Fahrrad fahrbereit?",
-    "answer": "Das kann ich anhand des Fotos nicht sicher bestätigen. Ich prüfe es gern und melde mich."
+    "question": "Gibt es technische Mängel oder ist nur die Optik betroffen?",
+    "answer": "Ich kann auf dem Foto nur die sichtbaren Gebrauchsspuren erkennen; technische Details müsste ich bei Bedarf gern noch prüfen."
    },
    {
-    "question": "Gibt es Schäden oder Defekte?",
-    "answer": "Auf dem Foto sind nur normale Gebrauchsspuren zu erkennen. Weitere Details kann ich bei Bedarf noch nachreichen."
+    "question": "Ist das Fahrrad sofort fahrbereit?",
+    "answer": "Das kann ich anhand des Fotos nicht sicher bestätigen, ich schaue gern nochmal nach."
    },
    {
-    "question": "Ist Abholung möglich?",
-    "answer": "Ja, Abholung ist die sinnvollste Option. Versand kann ich nur nach Absprache prüfen."
+    "question": "Ist Versand möglich?",
+    "answer": "Wegen der Größe ist Abholung am sinnvollsten; Versand müsste ich individuell prüfen."
    }
   ],
-  "search_query": "Rennrad gebraucht silber",
-  "note": "Marke, Modell und technische Details sind auf dem Foto nicht erkennbar, daher ist die Preisrange bewusst konservativ."
+  "search_query": "Fahrrad silber gebraucht",
+  "note": "Marke, Modell und technische Funktion sind auf dem Foto nicht erkennbar."
  }
 }

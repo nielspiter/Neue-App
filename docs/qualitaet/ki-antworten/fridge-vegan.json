@@ -9,203 +9,169 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Milch",
-    "amount": "ca. 1 Liter-Karton",
-    "category": "dairy",
-    "use_within_days": 4,
-    "est_value": 1.2
-   },
-   {
     "name": "Eier",
     "amount": "ca. 6 Stück",
     "category": "other",
     "use_within_days": 14,
-    "est_value": 1.8
+    "est_value": 2
    },
    {
-    "name": "Joghurt/Quark-Becher",
-    "amount": "2 Becher",
+    "name": "Milch",
+    "amount": "ca. 1 Liter",
     "category": "dairy",
-    "use_within_days": 5,
+    "use_within_days": 4,
+    "est_value": 1.2
+   },
+   {
+    "name": "Butter",
+    "amount": "ein Stück/Packung",
+    "category": "dairy",
+    "use_within_days": 10,
     "est_value": 1.5
    },
    {
-    "name": "Pesto im Glas",
-    "amount": "1 geöffnetes Glas",
-    "category": "other",
-    "use_within_days": 10,
-    "est_value": 2.5
-   },
-   {
-    "name": "Ketchup",
-    "amount": "1 Flasche",
-    "category": "other",
-    "use_within_days": 90,
-    "est_value": 1.2
-   },
-   {
-    "name": "Senf",
-    "amount": "1 Flasche",
-    "category": "other",
-    "use_within_days": 90,
-    "est_value": 1.2
-   },
-   {
-    "name": "Salatgrün/Blattgemüse",
-    "amount": "1 Schublade mit frischem Grün",
-    "category": "produce",
-    "use_within_days": 3,
-    "est_value": 2.5
-   },
-   {
-    "name": "Gurke",
-    "amount": "1 Stück",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 1
-   },
-   {
-    "name": "Tomaten",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 2.5
-   },
-   {
-    "name": "Paprika",
-    "amount": "1-2 Stück",
-    "category": "produce",
+    "name": "Joghurt",
+    "amount": "mehrere Becher",
+    "category": "dairy",
     "use_within_days": 5,
     "est_value": 2
    },
    {
+    "name": "Salat/Gemüse im unteren Fach",
+    "amount": "1 Schublade, Inhalt nicht klar erkennbar",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 3
+   },
+   {
     "name": "Zwiebeln",
-    "amount": "mehrere",
+    "amount": "mindestens 1",
     "category": "produce",
     "use_within_days": 10,
-    "est_value": 1
+    "est_value": 0.5
    },
    {
     "name": "Knoblauch",
-    "amount": "1 Knolle",
+    "amount": "mindestens 1 Knolle",
     "category": "produce",
     "use_within_days": 14,
+    "est_value": 0.5
+   },
+   {
+    "name": "Ingwer",
+    "amount": "kleines Stück",
+    "category": "produce",
+    "use_within_days": 7,
     "est_value": 0.8
    },
    {
-    "name": "Brot/Brötchen",
-    "amount": "einige Scheiben/Packung",
-    "category": "grains",
-    "use_within_days": 3,
-    "est_value": 1.5
-   },
-   {
-    "name": "Tortillas/Wraps",
-    "amount": "1 Packung",
-    "category": "grains",
+    "name": "Zitronen/Limetten",
+    "amount": "mehrere Stück",
+    "category": "produce",
     "use_within_days": 7,
     "est_value": 2
    },
    {
-    "name": "Pasta",
-    "amount": "eine Packung",
-    "category": "grains",
-    "use_within_days": 180,
+    "name": "Spinat/Blattgemüse",
+    "amount": "unten im Fach nur teilweise sichtbar",
+    "category": "produce",
+    "use_within_days": 3,
     "est_value": 1.5
    },
    {
-    "name": "Gewürzgurken",
-    "amount": "1 Glas",
+    "name": "Kondimente/Saucen",
+    "amount": "mehrere Flaschen und Gläser",
     "category": "other",
-    "use_within_days": 60,
-    "est_value": 1.5
+    "use_within_days": 120,
+    "est_value": 12
    },
    {
-    "name": "Hot Sauce/Scharfe Saucen",
-    "amount": "mehrere Flaschen",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 2
+    "name": "Käse/Frischkäse",
+    "amount": "einige Becher/Packungen, nicht klar erkennbar",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 3
    }
   ],
   "recipes": [
    {
-    "title": "Vegane Wraps mit Hummus, Salat und Gurke",
-    "minutes": 15,
+    "title": "Veganes Ofengemüse mit Zitronen-Knoblauch-Dressing",
+    "minutes": 35,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Tortillas/Wraps",
-     "Salatgrün/Blattgemüse",
-     "Gurke",
-     "Tomaten",
-     "Zwiebeln"
+     "Salat/Gemüse im unteren Fach",
+     "Zwiebeln",
+     "Knoblauch",
+     "Zitronen/Limetten",
+     "Kondimente/Saucen"
     ],
     "missing": [
-     "Hummus",
-     "Kichererbsen",
-     "Zitrone"
+     "Kartoffeln",
+     "Paprika",
+     "Kichererbsen"
     ],
     "steps": [
-     "Gemüse waschen und Gurke, Tomaten sowie Zwiebel fein schneiden.",
-     "Tortillas kurz erwärmen.",
-     "Hummus auf die Wraps streichen.",
-     "Salat und Gemüse darauf verteilen, mit Salz, Pfeffer und etwas Zitronensaft abschmecken.",
-     "Fest aufrollen und halbieren."
+     "Ofen auf 220 °C vorheizen.",
+     "Gemüse und Zwiebeln grob schneiden und auf ein Blech geben.",
+     "Mit Öl, Salz, Pfeffer, Knoblauch und etwas Zitronensaft mischen.",
+     "20–25 Minuten rösten, einmal wenden.",
+     "Mit zusätzlichem Zitronensaft oder einer Sauce aus dem Kühlschrank servieren."
     ],
-    "kcal_per_serving": 320
+    "kcal_per_serving": 260
    },
    {
-    "title": "Schnelle Tomaten-Pasta mit Pesto",
+    "title": "Schnelle vegane Pfanne mit Blattgemüse und Ingwer",
     "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Pasta",
-     "Pesto im Glas",
-     "Tomaten",
+     "Spinat/Blattgemüse",
+     "Zwiebeln",
      "Knoblauch",
-     "Zwiebeln"
+     "Ingwer",
+     "Kondimente/Saucen"
     ],
     "missing": [
-     "Pasta",
-     "Parmesan oder Hefeflocken"
+     "Reis",
+     "Sojasauce",
+     "Sesam"
     ],
     "steps": [
-     "Pasta in Salzwasser garen.",
-     "Zwiebel und Knoblauch fein hacken und in etwas Öl anschwitzen.",
-     "Tomaten würfeln, kurz mitbraten und leicht zerfallen lassen.",
-     "Pesto unterrühren und mit etwas Nudelwasser cremig machen.",
-     "Pasta untermischen und sofort servieren."
+     "Reis oder eine Beilage vorbereiten, falls vorhanden.",
+     "Zwiebel, Knoblauch und Ingwer fein hacken.",
+     "Alles in einer Pfanne anbraten, dann das Blattgemüse dazugeben.",
+     "Mit Sojasauce oder einer anderen passenden Sauce abschmecken.",
+     "Kurz zusammenfallen lassen und sofort mit der Beilage servieren."
     ],
-    "kcal_per_serving": 540
+    "kcal_per_serving": 220
    },
    {
-    "title": "Bunter Brot-Salat mit Senf-Dressing",
-    "minutes": 15,
+    "title": "Cremige Zitronen-Dip-Schale mit Rohkost",
+    "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Brot/Brötchen",
-     "Salatgrün/Blattgemüse",
-     "Gurke",
-     "Tomaten",
-     "Senf"
+     "Joghurt",
+     "Zitronen/Limetten",
+     "Knoblauch",
+     "Salat/Gemüse im unteren Fach"
     ],
     "missing": [
-     "Balsamico oder Essig",
-     "weiße Bohnen oder Kichererbsen"
+     "Gurke",
+     "Karotten",
+     "Kräuter"
     ],
     "steps": [
-     "Brot würfeln und in der Pfanne knusprig rösten.",
-     "Salat, Gurke und Tomaten klein schneiden.",
-     "Aus Senf, Essig und Öl ein einfaches Dressing rühren.",
-     "Alles in einer Schüssel mischen und die Brotwürfel darüber geben.",
-     "Nach Wunsch mit etwas Zwiebel und scharfer Sauce abrunden."
+     "Joghurt in eine Schüssel geben.",
+     "Mit Zitronensaft, etwas fein geriebenem Knoblauch und Salz verrühren.",
+     "Falls vorhanden, mit gehackten Kräutern oder etwas Pfeffer abschmecken.",
+     "Gemüse in Sticks oder Stücke schneiden.",
+     "Als Dip oder leichter Snack zusammen servieren."
     ],
-    "kcal_per_serving": 290
+    "kcal_per_serving": 140
    }
   ],
-  "tip": "Verarbeite das Blattgemüse und die Tomaten zuerst, sie halten am kürzesten."
+  "tip": "Verbrauche das Blattgemüse und den Joghurt zuerst, da sie am schnellsten verderben."
  }
 }

@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Tattoo dog ear.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tattoo_dog_ear.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Tattoo_dog_ear.jpg/1280px-Tattoo_dog_ear.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "ear",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "Ich sehe eine leicht gerötete Innenseite des Ohres, aber keine starke Schwellung oder akuten Notfallzeichen.",
+  "headline": "Leicht gerötete Innenseite des Ohres",
+  "observations": [
+   "Die Innenseite der Ohrmuschel wirkt rosig bis leicht gerötet.",
+   "Ich sehe keine offene Wunde und keine deutliche Schwellung.",
+   "Das Ohr sieht sauber aus, soweit auf dem Foto erkennbar.",
+   "Die Haut wirkt etwas empfindlich, aber nicht stark entzündet."
+  ],
+  "possible_causes": [
+   {
+    "name": "leichte Reizung oder Allergie",
+    "likelihood": "possible",
+    "explanation": "So eine Rötung kann durch Reibung, Kratzen oder eine Reizung entstehen."
+   },
+   {
+    "name": "frühe Ohrenentzündung",
+    "likelihood": "possible",
+    "explanation": "Am Anfang kann ein Ohr innen gerötet sein, bevor mehr Symptome dazukommen."
+   },
+   {
+    "name": "Druck oder Zug am Ohr",
+    "likelihood": "less_likely",
+    "explanation": "Auch äußere Belastung kann eine vorübergehende Rötung machen."
+   }
+  ],
+  "warning_signs": [
+   "Das Ohr wird heiß, schwillt an oder riecht stark.",
+   "Dein Tier schüttelt den Kopf sehr oft oder kratzt ständig.",
+   "Es kommt Ausfluss, Blut oder das Ohr bleibt schief gehalten.",
+   "Dein Tier wirkt schlapp oder hat Schmerzen beim Berühren."
+  ],
+  "until_vet": [
+   "Halte das Ohr trocken.",
+   "Lass dein Tier nicht stark am Ohr kratzen oder reiben.",
+   "Mache in 2 bis 3 Tagen ein neues Foto im gleichen Licht.",
+   "Beobachte, ob Geruch, Ausfluss oder Kopfschütteln dazukommen."
+  ],
+  "vet_questions": [
+   "Seit wann ist die Rötung da und wird sie schlimmer?",
+   "Gibt es Juckreiz, Geruch oder Ausfluss aus dem Ohr?",
+   "Soll das Ohr auf eine Entzündung oder Allergie untersucht werden?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": ""
+ }
+}

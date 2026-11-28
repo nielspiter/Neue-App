@@ -1,0 +1,88 @@
+{
+ "foto": {
+  "title": "File:Peeling wall paint, Manuel da Maia Avenue, Lisbon, Portugal julesvernex2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peeling_wall_paint,_Manuel_da_Maia_Avenue,_Lisbon,_Portugal_julesvernex2.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Peeling_wall_paint%2C_Manuel_da_Maia_Avenue%2C_Lisbon%2C_Portugal_julesvernex2.jpg/1280px-Peeling_wall_paint%2C_Manuel_da_Maia_Avenue%2C_Lisbon%2C_Portugal_julesvernex2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Kleine Wandlöcher im Putz",
+   "category": "walls_plaster",
+   "summary": "Auf der Wand sind mehrere kleine Löcher bzw. Ausbrüche im Putz zu sehen. Es wirkt wie eine oberflächliche Beschädigung ohne erkennbare Feuchte- oder Rissbildung.",
+   "likely_cause": "Am wahrscheinlichsten sind ehemalige Dübel-/Schraubenlöcher oder kleine Abplatzungen durch Befestigungen, die entfernt wurden."
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "Optisch bleibt die Stelle sichtbar; wenn die Löcher offen bleiben, kann sich der Putz an den Kanten leicht weiter ausbrechen.",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "Maler / Trockenbauer",
+  "pro_cost": {
+   "low": 120,
+   "typical": 180,
+   "high": 300,
+   "currency": "EUR"
+  },
+  "pro_hours": 1.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt / Kleinauftrag",
+    "low": 40,
+    "high": 80
+   },
+   {
+    "label": "Spachteln und Schleifen",
+    "low": 50,
+    "high": 120
+   },
+   {
+    "label": "Material (Spachtelmasse, Schleifmittel, Grundierung)",
+    "low": 10,
+    "high": 25
+   }
+  ],
+  "diy": {
+   "verdict": "easy",
+   "cost_low": 15,
+   "cost_high": 35,
+   "minutes": 60,
+   "tools": [
+    "Spachtel",
+    "Schleifpapier Körnung 120–180",
+    "kleiner Farbroller oder Pinsel"
+   ],
+   "materials": [
+    "Fertigspachtel oder Reparaturspachtel",
+    "ggf. Tiefgrund",
+    "ggf. Wandfarbe"
+   ],
+   "steps": [
+    "Bereich reinigen und lose Putzreste entfernen.",
+    "Löcher mit Spachtelmasse füllen und glatt abziehen.",
+    "Nach dem Trocknen leicht schleifen.",
+    "Bei Bedarf eine zweite dünne Schicht auftragen.",
+    "Stelle entstauben und ggf. grundieren.",
+    "Zum Schluss mit passender Wandfarbe ausbessern."
+   ],
+   "stop_if": [
+    "Die Löcher sind deutlich tiefer oder größer als erwartet.",
+    "Der Putz bröselt großflächig ab.",
+    "Unter dem Schaden ist Feuchtigkeit, Schimmel oder ein weicher Untergrund zu sehen."
+   ]
+  },
+  "who_pays": "",
+  "questions_for_pro": [
+   "Können Sie die Stellen spachteln, schleifen und in einem Arbeitsgang mit ausbessern?",
+   "Ist Anfahrt bzw. Kleinauftragspauschale im Preis enthalten?",
+   "Wird die Stelle nur gespachtelt oder auch an die vorhandene Wandstruktur angepasst?",
+   "Muss danach grundiert werden, damit die Farbe gleichmäßig deckt?"
+  ],
+  "confidence": "medium",
+  "note": "Das Foto ist unscharf; falls die Stelle größer ist oder die Wand feucht wirkt, kann der Aufwand deutlich steigen."
+ }
+}

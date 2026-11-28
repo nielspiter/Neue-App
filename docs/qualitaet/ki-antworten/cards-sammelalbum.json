@@ -1,0 +1,85 @@
+{
+ "foto": {
+  "title": "File:Net Price Catalog 1905 Printers and Binders Manufacturing Stationers. A. B. Farnham Printing & Stationary Co. - DPLA - 0efae7b27d7b4b2c6dee67ff935a1c75 (page 84).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Net_Price_Catalog_1905_Printers_and_Binders_Manufacturing_Stationers._A._B._Farnham_Printing_%26_Stationary_Co._-_DPLA_-_0efae7b27d7b4b2c6dee67ff935a1c75_(page_84).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Net_Price_Catalog_1905_Printers_and_Binders_Manufacturing_Stationers._A._B._Farnham_Printing_%26_Stationary_Co._-_DPLA_-_0efae7b27d7b4b2c6dee67ff935a1c75_%28page_84%29.jpg/1280px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Kein einzelner Sammel-/Trading-Card-Gegenstand erkennbar",
+    "Zu sehen ist eine gedruckte Buch-/Katalogseite mit Stempelabdrücken bzw. Anzeigen, kein Karton-Sammelkarte"
+   ],
+   "summary": "Das Bild zeigt eine alte gedruckte Seite mit mehreren runden Stempel-/Inserat-Abbildungen, aber keine einzelne Sammelkarte."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da keine Trading Card erkennbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da es sich um eine Druckseite und nicht um eine Karte handelt."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nur relevant als Vintage-Druck/Seite, nicht als Sammelkarte."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Eine Graduierung ist hier nicht sinnvoll, weil keine einzelne Trading Card vorliegt."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Echtheitsprüfung für eine Trading Card möglich, da keine Karte sichtbar ist."
+  },
+  "care_tips": [
+   "Falls die Seite gesammelt werden soll, flach und trocken lagern.",
+   "Direktes Sonnenlicht vermeiden, um Vergilbung zu reduzieren.",
+   "In eine säurefreie Hülle oder Mappe legen, wenn sie erhalten bleiben soll."
+  ],
+  "search_query": "vintage print page",
+  "note": "Das Foto zeigt eine historische Druckseite mit Anzeigen/Stempeln, keine einzelne Sammelkarte."
+ }
+}

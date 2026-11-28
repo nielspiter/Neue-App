@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Roast steak and Rice on the Plate.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Roast_steak_and_Rice_on_the_Plate.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Roast_steak_and_Rice_on_the_Plate.jpg/1280px-Roast_steak_and_Rice_on_the_Plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Reis mit Rindfleisch",
+  "items": [
+   {
+    "name": "Kochreis",
+    "grams": 300,
+    "kcal": 390,
+    "protein_g": 7,
+    "carbs_g": 86,
+    "fat_g": 1
+   },
+   {
+    "name": "Rindfleisch, gebraten",
+    "grams": 220,
+    "kcal": 550,
+    "protein_g": 57,
+    "carbs_g": 0,
+    "fat_g": 34
+   }
+  ],
+  "total": {
+   "kcal": 940,
+   "protein_g": 64,
+   "carbs_g": 86,
+   "fat_g": 35
+  },
+  "confidence": "medium",
+  "gain_tip": "Füge etwas Butter oder Olivenöl zum Reis hinzu: +100 kcal pro Esslöffel.",
+  "note": "Die Portionsgröße des Fleisches ist nur grob aus dem Foto geschätzt."
+ }
+}

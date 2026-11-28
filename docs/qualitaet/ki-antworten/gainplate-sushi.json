@@ -1,0 +1,55 @@
+{
+ "foto": {
+  "title": "File:Sushi Plate in Organic Sushi Prague 4.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sushi_Plate_in_Organic_Sushi_Prague_4.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Sushi_Plate_in_Organic_Sushi_Prague_4.jpg/1280px-Sushi_Plate_in_Organic_Sushi_Prague_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Sushi-Platte mit Lachs und Thunfisch",
+  "items": [
+   {
+    "name": "Lachs-Sashimi",
+    "grams": 180,
+    "kcal": 374,
+    "protein_g": 36,
+    "carbs_g": 0,
+    "fat_g": 24
+   },
+   {
+    "name": "Lachs-Nigiri",
+    "grams": 120,
+    "kcal": 192,
+    "protein_g": 10,
+    "carbs_g": 17,
+    "fat_g": 8
+   },
+   {
+    "name": "Thunfisch-Nigiri",
+    "grams": 90,
+    "kcal": 144,
+    "protein_g": 8,
+    "carbs_g": 16,
+    "fat_g": 3
+   },
+   {
+    "name": "Garnitur (Ingwer/Wakame/Blattgrün)",
+    "grams": 40,
+    "kcal": 15,
+    "protein_g": 1,
+    "carbs_g": 3,
+    "fat_g": 0
+   }
+  ],
+  "total": {
+   "kcal": 725,
+   "protein_g": 55,
+   "carbs_g": 36,
+   "fat_g": 35
+  },
+  "confidence": "medium",
+  "gain_tip": "Füge eine kleine Schale Edamame oder einen zweiten Reisanteil hinzu: mehr Kalorien und Protein.",
+  "note": "Die genaue Anzahl und Größe der Sushi-Stücke ist aus dem Foto nur grob schätzbar."
+ }
+}

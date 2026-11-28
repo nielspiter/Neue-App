@@ -1,0 +1,23 @@
+{
+ "app": "Verkaufsklar",
+ "recipe": "listing",
+ "stand": "2026-11-28 18:27 UTC",
+ "erkennungsrate": 0.875,
+ "faelle_positiv": 16,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 5,
+ "dauer_mittel_s": 6.1,
+ "dauer_max_s": 7.4,
+ "tokens_ein_mittel": 2772,
+ "tokens_aus_mittel": 943,
+ "kosten_cent_mittel": 0.6,
+ "wiederholbarkeit": {
+  "same": 4,
+  "of": 5,
+  "max_spread": 1.327,
+  "problems": [
+   "Wiederholung item.kind: nur 4 von 5 gleich",
+   "Wiederholung: Zahlen streuen bis 133%"
+  ]
+ }
+}

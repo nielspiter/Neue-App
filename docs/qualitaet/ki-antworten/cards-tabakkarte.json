@@ -1,0 +1,86 @@
+{
+ "foto": {
+  "title": "File:Ogden's cigarette card of Fred Darling, racehorse trainer with Lord Woolavington's colours 1925.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ogden%27s_cigarette_card_of_Fred_Darling,_racehorse_trainer_with_Lord_Woolavington%27s_colours_1925.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/94/Ogden%27s_cigarette_card_of_Fred_Darling%2C_racehorse_trainer_with_Lord_Woolavington%27s_colours_1925.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "MR. F. DARLING (TRAINER) / LORD WOOLAVINGTON'S COLOURS",
+   "name_en": "Mr. F. Darling (Trainer) / Lord Woolavington's Colours",
+   "game": "other",
+   "set_name": "Ogden's Cigarettes",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": ""
+  },
+  "identification_confidence": "medium",
+  "condition": {
+   "grade": "good",
+   "centering": 8,
+   "corners": 4,
+   "edges": 4,
+   "surface": 5,
+   "flaws": [
+    "deutliche Alterung/Verfärbung",
+    "Rand- und Oberflächenabnutzung",
+    "kleine Flecken und Druckpunkt-Abnutzung"
+   ],
+   "summary": "Das Stück zeigt klare Alters- und Gebrauchsspuren, ist aber noch vollständig und gut erkennbar; genaue Unterserie und Nummer sind auf dem Foto nicht sichtbar."
+  },
+  "price": {
+   "low": 8,
+   "typical": 18,
+   "high": 35,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für solche historischen Sammelkarten meist kein relevanter Standardmarkt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 8,
+    "typical": 18,
+    "high": 35,
+    "sell_days": 30,
+    "note": "Eignet sich am besten für seltene Vintage-Sammelkarten mit internationaler Nachfrage."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 12,
+    "high": 25,
+    "sell_days": 45,
+    "note": "Lokal oft günstiger, aber für schnelle Verkäufe brauchbar."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "keine sinnvolle Graduierung",
+   "graded_value": 0,
+   "reason": "Bei dem sichtbaren Zustandsniveau und dem eher niedrigen Einzelwert lohnt Grading meist nicht."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Die Karte wirkt stimmig für eine ältere Ogden's-Werbekarte; zur Sicherheit Rückseite, Papier und Druckraster prüfen."
+  },
+  "care_tips": [
+   "In eine säurefreie Hülle und danach in eine feste Kartontasche oder Toploader legen.",
+   "Vor Licht und Feuchtigkeit schützen, da das Papier bereits deutlich gealtert ist.",
+   "Nicht reinigen oder biegen, um weitere Druck- und Randschäden zu vermeiden."
+  ],
+  "search_query": "Ogden's Mr. Darling Trainer",
+  "note": "Set-Variante und exakte Katalognummer sind auf dem Foto nicht erkennbar, daher nur eine vorsichtige Einordnung."
+ }
+}

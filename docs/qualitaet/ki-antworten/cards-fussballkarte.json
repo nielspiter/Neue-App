@@ -1,0 +1,87 @@
+{
+ "foto": {
+  "title": "File:Harry Beecher (football card).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Harry_Beecher_(football_card).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Harry_Beecher_%28football_card%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "BEECHER",
+   "name_en": "Beecher",
+   "game": "sports",
+   "set_name": "Old Judge & Gypsy Queen Cigarettes",
+   "set_code": "",
+   "number": "",
+   "rarity": "Common",
+   "variant": "",
+   "language": "English",
+   "year": "1888"
+  },
+  "identification_confidence": "medium",
+  "condition": {
+   "grade": "good",
+   "centering": 6,
+   "corners": 3,
+   "edges": 3,
+   "surface": 5,
+   "flaws": [
+    "deutliche Rand- und Eckabnutzung",
+    "Verfärbungen und altersbedingtes Vergilben",
+    "leichte Bildabnutzung/Schmutzspuren",
+    "oben und an den Kanten sichtbar abgerieben"
+   ],
+   "summary": "Antike Sammelkarte in deutlich gebrauchtem, aber noch sammelwürdigem Zustand; die genaue Unterserie ist auf dem Foto nicht vollständig sicher."
+  },
+  "price": {
+   "low": 120,
+   "typical": 220,
+   "high": 400,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 80,
+    "typical": 160,
+    "high": 300,
+    "sell_days": 120,
+    "note": "Für so alte Sportkarten ist Cardmarket nicht die Hauptplattform, kann aber dennoch Käufer finden."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 120,
+    "typical": 220,
+    "high": 450,
+    "sell_days": 60,
+    "note": "eBay ist für antike Sportkarten meist der beste breite Markt mit echten Vergleichsverkäufen."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 90,
+    "typical": 180,
+    "high": 320,
+    "sell_days": 90,
+    "note": "Lokal möglich, aber die Käuferschicht ist kleiner und die Preise liegen oft unter eBay."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "PSA 3–4",
+   "graded_value": 0,
+   "reason": "Bei dem sichtbaren Zustand wäre eine professionelle Bewertung nur für spezielle Sammler sinnvoll; der Kartenwert liegt vermutlich nicht hoch genug, um Grading wirtschaftlich sicher zu machen."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Bei so alten Karten sind Reproduktionen möglich; Papier, Druckraster, Rückseite und exakte Maße sollten geprüft werden."
+  },
+  "care_tips": [
+   "Nur in eine säurefreie Hülle legen und nicht direkt anfassen.",
+   "Trocken, dunkel und plan lagern, am besten in einem toploaderähnlichen Schutz für Vintage-Karten.",
+   "Für einen Verkauf unbedingt Rückseite und Maße dokumentieren."
+  ],
+  "search_query": "Beecher Old Judge Gypsy Queen",
+  "note": "Die genaue Unterserie und der exakte Katalogeintrag sind auf dem Foto nicht vollständig lesbar."
+ }
+}

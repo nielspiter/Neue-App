@@ -1,0 +1,36 @@
+{
+ "foto": {
+  "title": "File:Sidewalk with dog paw prints.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sidewalk_with_dog_paw_prints.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Sidewalk_with_dog_paw_prints.jpg/1280px-Sidewalk_with_dog_paw_prints.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Foto ist kein Tier zu sehen, nur ein Gehweg mit Spuren.",
+  "headline": "Kein Tier auf dem Foto sichtbar",
+  "observations": [
+   "Zu sehen ist ein Gehweg mit mehreren Pfotenabdrücken oder ähnlichen Spuren.",
+   "Ein Tier ist im Bild nicht erkennbar.",
+   "Es gibt keine sichtbaren Verletzungen oder Körperstellen eines Tieres."
+  ],
+  "possible_causes": [],
+  "warning_signs": [],
+  "until_vet": [
+   "Wenn du die Tierstelle prüfen willst, lade bitte ein klares Foto von deinem Tier hoch.",
+   "Am besten von nah dran, bei gutem Licht und ohne Bewegung.",
+   "Zeig bitte die betroffene Stelle direkt, zum Beispiel Auge, Ohr, Haut, Pfote oder den ganzen Körper."
+  ],
+  "vet_questions": [],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Es ist kein Tier sichtbar; deshalb ist keine Beurteilung möglich."
+ }
+}

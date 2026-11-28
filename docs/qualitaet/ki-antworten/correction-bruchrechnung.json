@@ -1,0 +1,59 @@
+{
+ "foto": {
+  "title": "File:Wi-Fi challenge Pi equation in microMathematics Plus 2.15.6 on Android 2.3.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Wi-Fi_challenge_Pi_equation_in_microMathematics_Plus_2.15.6_on_Android_2.3.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Wi-Fi_challenge_Pi_equation_in_microMathematics_Plus_2.15.6_on_Android_2.3.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "GPLv3"
+ },
+ "antwort": {
+  "is_schoolwork": true,
+  "subject": "math",
+  "topic": "Integralrechnung / numerische Berechnung",
+  "level_guess": "Sekundarstufe II",
+  "tasks": [
+   {
+    "number": "2",
+    "question": "Bestimme den Wert des Integrals",
+    "student_answer": "Nicht lesbar / nicht erkennbar.",
+    "correct_answer": "Das Integral ist nicht eindeutig als Schülerlösung erkennbar; der dargestellte Ausdruck entspricht ungefähr \\(\\int_{-2}^{2} (x^3\\cdot \\cos(x/2)+\\tfrac12)\\sqrt{4-x^2}\\,dx\\).",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 4,
+    "error_type": "incomplete",
+    "explanation_child": "Ich kann deine Rechnung hier nicht lesen. Schreib die Terme beim nächsten Mal klar und ordentlich auf, dann kann ich sehen, ob dein Ergebnis stimmt.",
+    "note_adult": "Auf dem Foto ist keine Schülerlösung erkennbar, nur die Aufgabenstellung auf dem Bildschirm."
+   }
+  ],
+  "points_printed": false,
+  "strengths": [
+   "Die Aufgabe ist eindeutig als Integralaufgabe erkannt.",
+   "Der Integrand und die Grenzen sind sichtbar abgeschrieben."
+  ],
+  "practice_focus": [
+   "Sauberes Abschreiben mathematischer Terme",
+   "Integrale mit Grenzen und Klammern korrekt notieren",
+   "Rechenweg so darstellen, dass Zwischenschritte lesbar sind"
+  ],
+  "practice": [
+   {
+    "question": "Berechne \\(\\int_{0}^{1} (2x+1)\\,dx\\).",
+    "hint": "Bilde zuerst eine Stammfunktion und setze dann 1 und 0 ein.",
+    "answer": "2"
+   },
+   {
+    "question": "Berechne \\(\\int_{-1}^{1} x\\,dx\\).",
+    "hint": "Achte auf Symmetrie: Was passiert bei einer ungeraden Funktion?",
+    "answer": "0"
+   },
+   {
+    "question": "Berechne \\(\\int_{-2}^{2} 1\\,dx\\).",
+    "hint": "Das ist die Länge des Intervalls mal 1.",
+    "answer": "4"
+   }
+  ],
+  "summary_child": "Auf dem Foto ist leider keine eigene Rechnung von dir lesbar. Wenn du sauber und deutlich schreibst, kann ich dir viel genauer helfen.",
+  "summary_adult": "Es ist nur die Aufgabenstellung sichtbar, keine auswertbare Schülerlösung. Daher ist keine inhaltliche Korrektur möglich; bitte ein besser lesbares Foto oder den schriftlichen Rechenweg hochladen.",
+  "legibility": "poor",
+  "note": "Auf dem Bild ist nur die Aufgabenstellung bzw. ein Bildschirm zu sehen, keine lesbare Schülerantwort."
+ }
+}

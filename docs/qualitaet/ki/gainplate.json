@@ -1,0 +1,22 @@
+{
+ "app": "GainPlate",
+ "recipe": "gainplate",
+ "stand": "2026-11-28 18:39 UTC",
+ "erkennungsrate": 0.875,
+ "faelle_positiv": 16,
+ "fehlfoto_ablehnung": 0.75,
+ "faelle_negativ": 4,
+ "dauer_mittel_s": 1.7,
+ "dauer_max_s": 2.4,
+ "tokens_ein_mittel": 1376,
+ "tokens_aus_mittel": 180,
+ "kosten_cent_mittel": 0.18,
+ "wiederholbarkeit": {
+  "same": 5,
+  "of": 5,
+  "max_spread": 0.484,
+  "problems": [
+   "Wiederholung: Zahlen streuen bis 48%"
+  ]
+ }
+}

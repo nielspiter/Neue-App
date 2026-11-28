@@ -8,8 +8,8 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "Cracker Jack Ball Players - Rickey, St. Louis-Americans",
-   "name_en": "Rickey, St. Louis-Americans",
+   "name": "Rickey, St. Louis - Americans",
+   "name_en": "Rickey, St. Louis - Americans",
    "game": "sports",
    "set_name": "Cracker Jack Ball Players",
    "set_code": "",
@@ -21,23 +21,23 @@
   },
   "identification_confidence": "medium",
   "condition": {
-   "grade": "excellent",
+   "grade": "good",
    "centering": 6,
    "corners": 4,
-   "edges": 5,
-   "surface": 6,
+   "edges": 4,
+   "surface": 5,
    "flaws": [
-    "deutliche Alters- und Abnutzungsspuren",
-    "abgerundete Ecken",
-    "leichte Kantenabnutzung",
-    "Farb-/Druckalterung"
+    "Deutliche Alters-/Abnutzungsspuren",
+    "Abgerundete/Eingestoßene Ecken",
+    "Leichte Flecken/Verfärbungen",
+    "Mögliche kleine Knicke bzw. Abrieb an den Rändern"
    ],
-   "summary": "Das Bild ist ausreichend für eine grobe Identifikation, aber Details zu Nummer/Variante sind nicht sichtbar; der Zustand wirkt deutlich gebraucht, aber nicht stark beschädigt."
+   "summary": "Das Motiv passt zu einem alten Cracker-Jack-Baseballbild von Rickey; Nummer und genaue Variante sind auf dem Foto nicht erkennbar."
   },
   "price": {
-   "low": 200,
-   "typical": 400,
-   "high": 700,
+   "low": 1200,
+   "typical": 1800,
+   "high": 2600,
    "currency": "EUR"
   },
   "markets": [
@@ -46,42 +46,42 @@
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 999,
-    "note": "Für diese frühe Sportkarte ist Cardmarket kaum relevant; dort findet man solche Karten selten."
+    "sell_days": 0,
+    "note": "Für so alte Sportkarten kaum relevant und meist kein guter Preisanker."
    },
    {
     "marketplace": "ebay",
-    "low": 220,
-    "typical": 400,
-    "high": 750,
+    "low": 1200,
+    "typical": 1800,
+    "high": 2600,
     "sell_days": 60,
-    "note": "Ebay ist für Vintage-Sportkarten und seltene Einzelkarten meist der beste Vergleichsmarkt."
+    "note": "Am ehesten passend für seltene Vintage-Sportkarten mit internationalem Käuferkreis."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 180,
-    "typical": 320,
-    "high": 550,
+    "low": 900,
+    "typical": 1500,
+    "high": 2200,
     "sell_days": 120,
-    "note": "Privatverkauf lokal bringt oft weniger, kann aber für Sammler in Deutschland trotzdem funktionieren."
+    "note": "Lokal oft etwas günstiger, weil die Sammlerschaft kleiner ist."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "PSA 3–4",
    "graded_value": 0,
-   "reason": "Für ein professionelles Grading ist diese Karte nur bei höherem Wert sinnvoll; aus dem Bild wirkt sie eher im unteren Sammlerzustand."
+   "reason": "Bei dem gezeigten Zustand ist eine hohe Note unwahrscheinlich; ohne sichere Identifikation und angesichts der sichtbaren Abnutzung ist Grading hier kaum sinnvoll einzuschätzen."
   },
   "authenticity": {
-   "concerns": true,
-   "note": "Die Authentizität lässt sich aus dem Foto nicht sicher bestätigen; bitte Druckbild, Kartonstärke, Rückseite und Alterung mit bekannten Originalen vergleichen."
+   "concerns": false,
+   "note": "Die Druckoptik und das Layout wirken grundsätzlich stimmig, aber aus dem Foto allein sollte man vor dem Kauf Rückseite, Papier und Maße prüfen."
   },
   "care_tips": [
-   "Nicht reinigen oder biegen; nur in eine passende Hülle legen.",
-   "Für Verkauf/Archivierung eine weiche Penny-Sleeve plus Toploader verwenden.",
-   "Vor Licht und Feuchtigkeit schützen, da die Karte sichtbar gealtert ist."
+   "Nicht reinigen oder biegen; alte Kartonbilder sind sehr empfindlich.",
+   "In eine säurefreie Hülle und einen stabilen Toploader legen.",
+   "Für den Verkauf Vorder- und Rückseite sowie genaue Maße fotografieren."
   ],
   "search_query": "Cracker Jack Rickey 1914",
-  "note": "Ohne Rückseite und ohne schärfere Nahaufnahme bleiben genaue Ausgabe und Echtheit unsicher."
+  "note": "Die genaue Rückseiten-/Variantenbestimmung ist auf dem Foto nicht möglich."
  }
 }

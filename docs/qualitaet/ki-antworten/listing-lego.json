@@ -1,0 +1,174 @@
+{
+ "foto": {
+  "title": "File:LEGO display, Deutsche Museum, München (8194869177).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:LEGO_display,_Deutsche_Museum,_M%C3%BCnchen_(8194869177).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/LEGO_display%2C_Deutsche_Museum%2C_M%C3%BCnchen_%288194869177%29.jpg/1280px-LEGO_display%2C_Deutsche_Museum%2C_M%C3%BCnchen_%288194869177%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "LEGO System Konvolut Architektur- und Stadtbausteine",
+   "brand": "LEGO",
+   "model": "System",
+   "kind": "hobby",
+   "condition": "good",
+   "condition_note": "Gebraucht mit sichtbaren Spiel- und Gebrauchsspuren sowie leichtem Staub; die Teile wirken vollständig als großes Konvolut, aber einzelne Sets sind nicht geprüft.",
+   "details": [
+    {
+     "label": "Marke",
+     "value": "LEGO"
+    },
+    {
+     "label": "Serie",
+     "value": "System"
+    },
+    {
+     "label": "Typ",
+     "value": "Konvolut aus Bau- und Architekturmodellen"
+    },
+    {
+     "label": "Farben",
+     "value": "Mehrfarbig, u. a. Blau, Gelb, Grau, Rot"
+    },
+    {
+     "label": "Material",
+     "value": "Kunststoff"
+    },
+    {
+     "label": "Zustand",
+     "value": "Gebraucht"
+    }
+   ],
+   "flaws": [
+    "Sichtbarer Staub",
+    "Gebrauchsspuren an den Bausteinen",
+    "Einzelne Teile wirken leicht versetzt oder unvollständig aufgebaut"
+   ],
+   "included": [
+    "Mehrere aufgebaute LEGO-Modelle",
+    "Original-Boxen/Schachteln auf dem Bild"
+   ]
+  },
+  "price": {
+   "low": 180,
+   "typical": 260,
+   "high": 360,
+   "currency": "EUR"
+  },
+  "asking_price": 279,
+  "min_price": 180,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 170,
+    "typical": 240,
+    "high": 320,
+    "sell_days": 20,
+    "note": "Gut für Sammel- und Spielzeugkäufer, wenn das Konvolut als großes Set beschrieben wird."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 180,
+    "typical": 260,
+    "high": 350,
+    "sell_days": 18,
+    "note": "Lokal interessant wegen Größe und Abholung; Sammelobjekte verkaufen sich hier oft am besten."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 190,
+    "typical": 280,
+    "high": 380,
+    "sell_days": 25,
+    "note": "Bundesweit gute Nachfrage bei LEGO-Sammlern, besonders bei ungewöhnlichen oder älteren Bauwerken."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "LEGO System Konvolut mit Modellen",
+    "description": "Großes LEGO System Konvolut mit mehreren aufgebauten Modellen.\nDie Steine und Modelle zeigen sichtbare Gebrauchs- und Staubspuren.\nOriginal-Boxen sind auf dem Foto zu sehen und können mit dabei sein.\nZustand: gebraucht, wie auf den Bildern zu sehen.",
+    "category": "Spielzeug > Bausteine > LEGO",
+    "condition_label": "Gut",
+    "keywords": [
+     "LEGO",
+     "System",
+     "Konvolut",
+     "Bausteine",
+     "Sammlung"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "LEGO System Konvolut mit aufgebauten Modellen",
+    "description": "Verkaufe ein großes LEGO System Konvolut mit mehreren aufgebauten, bunten Modellen wie auf den Fotos zu sehen.\nGebrauchter Zustand mit sichtbaren Staub- und Gebrauchsspuren. Eine Vollständigkeit einzelner Sets wurde nicht geprüft.\nMit dabei sind die abgebildeten Modelle und die sichtbaren Original-Boxen.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Spielzeug > Bausteine",
+    "condition_label": "Gut",
+    "keywords": [
+     "LEGO",
+     "System",
+     "Konvolut",
+     "Bausteine",
+     "Sammlung"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "LEGO System Konvolut mit aufgebauten Modellen und Boxen",
+    "description": "Großes LEGO System Konvolut mit mehreren aufgebauten Modellen.\nZustand: Gebraucht mit sichtbaren Staub- und Gebrauchsspuren. Vollständigkeit wurde nicht geprüft.\nDetails: Mehrere bunte Bauwerke und Modelle, wie auf den Fotos zu sehen. Original-Boxen sind abgebildet.\nLieferumfang: Das fotografierte Konvolut.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Spielzeug > Baukästen & Konstruktion > LEGO",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "LEGO",
+     "System",
+     "Konvolut",
+     "Bauwerke",
+     "Sammlung"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 8,
+   "packing_tip": "Am besten als Abholung anbieten, da die aufgebauten Modelle beim Versand leicht beschädigt werden können."
+  },
+  "photo_check": {
+   "score": 72,
+   "good": [
+    "Das Hauptmotiv ist klar erkennbar",
+    "Mehrere Modelle und Farben sind gut sichtbar",
+    "Der Zustand wirkt ehrlich und unretuschiert"
+   ],
+   "missing": [
+    "Nahaufnahme von eventuellen fehlenden oder lockeren Teilen",
+    "Foto der einzelnen Boxen/Nummern von vorne",
+    "Detailfoto von Staub oder beschädigten Stellen"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Sind alle Teile vollständig?",
+    "answer": "Das kann ich anhand des Fotos nicht sicher bestätigen; ich schaue gern nach und melde mich."
+   },
+   {
+    "question": "Sind die Anleitungen noch vorhanden?",
+    "answer": "Auf dem Bild sind Anleitungen nicht klar zu erkennen; ich prüfe das gern für Sie."
+   },
+   {
+    "question": "Ist nur Abholung möglich?",
+    "answer": "Ja, wegen der Größe und der aufgebauten Modelle ist Abholung am sinnvollsten."
+   },
+   {
+    "question": "Sind die Original-Boxen dabei?",
+    "answer": "Die auf dem Foto sichtbaren Boxen sind vorhanden; ich bestätige Ihnen gern genau, welche mitgegeben werden."
+   }
+  ],
+  "search_query": "LEGO System Konvolut",
+  "note": "Mehrere aufgebaute Sets sind zu sehen, aber die genaue Vollständigkeit und Setzuordnung ist nicht sicher."
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "app": "Rotstift",
+ "recipe": "correction",
+ "stand": "2026-11-28 18:48 UTC",
+ "erkennungsrate": 0.154,
+ "faelle_positiv": 13,
+ "fehlfoto_ablehnung": 0.8,
+ "faelle_negativ": 5,
+ "dauer_mittel_s": 21.9,
+ "dauer_max_s": 65.0,
+ "tokens_ein_mittel": 1811,
+ "tokens_aus_mittel": 240,
+ "kosten_cent_mittel": 0.48,
+ "wiederholbarkeit": {
+  "same": 0,
+  "of": 5,
+  "max_spread": 0.0,
+  "problems": [
+   "Wiederholung: 5 von 5 ohne Ergebnis",
+   "Wiederholung is_schoolwork: nur 0 von 5 gleich",
+   "Wiederholung subject: nur 0 von 5 gleich"
+  ]
+ }
+}

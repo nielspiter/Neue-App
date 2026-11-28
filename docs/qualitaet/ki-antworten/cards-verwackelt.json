@@ -1,0 +1,86 @@
+{
+ "foto": {
+  "title": "File:Branch Rickey (1914 baseball card).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Branch_Rickey_(1914_baseball_card).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/20/Branch_Rickey_%281914_baseball_card%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "sports",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "centering": 5,
+   "corners": 5,
+   "edges": 5,
+   "surface": 4,
+   "flaws": [
+    "stark unscharfes Foto",
+    "Details von Name, Set und Nummer nicht lesbar",
+    "mögliche Bild- oder Druckartefakte nicht sicher beurteilbar"
+   ],
+   "summary": "Das Foto ist zu unscharf, um die Karte sicher zu identifizieren oder den Zustand genau zu bewerten. Nur grob als Sports Card erkennbar."
+  },
+  "price": {
+   "low": 0.5,
+   "typical": 2,
+   "high": 5,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0.5,
+    "typical": 1,
+    "high": 3,
+    "sell_days": 30,
+    "note": "Für Sports Cards meist nicht der Hauptmarkt, nur bei klar identifizierbaren Karten sinnvoll."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 1,
+    "typical": 3,
+    "high": 8,
+    "sell_days": 21,
+    "note": "Am ehesten geeignet, weil Sports Cards dort breiter gehandelt werden."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0.5,
+    "typical": 2,
+    "high": 5,
+    "sell_days": 30,
+    "note": "Gut für lokale Verkäufe, aber meist niedrigere Preise."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Bei der unklaren, vermutlich niedrigen Kartenwertigkeit macht Grading hier voraussichtlich keinen Sinn."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Die Karte ist zu unscharf; bitte Druckbild, Papier, Glanz und Rückseite prüfen."
+  },
+  "care_tips": [
+   "In eine Penny Sleeve und Toploader stecken.",
+   "Vor Verkauf beide Seiten mit scharfem Foto neu aufnehmen.",
+   "Vor Licht und Feuchtigkeit geschützt lagern."
+  ],
+  "search_query": "unbekannte sports card",
+  "note": "Das Bild ist so unscharf, dass weder Spieler noch Set noch Nummer sicher erkennbar sind."
+ }
+}

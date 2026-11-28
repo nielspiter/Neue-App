@@ -1,0 +1,185 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "ca. 6 Stück",
+    "category": "dairy",
+    "use_within_days": 10,
+    "est_value": 2
+   },
+   {
+    "name": "Milch",
+    "amount": "ca. 1 Liter",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 1.5
+   },
+   {
+    "name": "Joghurt/Quark-Becher",
+    "amount": "mehrere kleine Becher",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 2.5
+   },
+   {
+    "name": "Käseaufschnitt/Weichkäse",
+    "amount": "einige Packungen",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 4
+   },
+   {
+    "name": "Hummus/Dip",
+    "amount": "1 Becher",
+    "category": "other",
+    "use_within_days": 4,
+    "est_value": 2
+   },
+   {
+    "name": "Ketchup",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5
+   },
+   {
+    "name": "Saucen und Dressings",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 6
+   },
+   {
+    "name": "Eingelegte/fermentierte Gemüse",
+    "amount": "1 bis 2 Gläser",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 3
+   },
+   {
+    "name": "Salat/Blattsalat",
+    "amount": "eine Packung im Gemüsefach",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 2
+   },
+   {
+    "name": "Gemischtes frisches Gemüse",
+    "amount": "im Gemüsefach, teils nicht klar erkennbar",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 4
+   },
+   {
+    "name": "Brot/Wraps",
+    "amount": "eine Packung im unteren Fach",
+    "category": "grains",
+    "use_within_days": 4,
+    "est_value": 2.5
+   },
+   {
+    "name": "Reis oder andere trockene Beilage",
+    "amount": "nicht klar erkennbar",
+    "category": "grains",
+    "use_within_days": 60,
+    "est_value": 0
+   },
+   {
+    "name": "Getränke/Juice",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 8
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Vegetarische Eierpfanne mit Gemüse und Käse",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Gemüse",
+     "Käseaufschnitt/Weichkäse",
+     "Senf oder scharfe Sauce nach Wunsch"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Paprika",
+     "Brot"
+    ],
+    "steps": [
+     "Gemüse klein schneiden und in einer Pfanne kurz anbraten.",
+     "Eier verquirlen und darübergeben.",
+     "Wenn die Eier stocken, Käse darauflegen und schmelzen lassen.",
+     "Mit Salz, Pfeffer und etwas Senf oder scharfer Sauce servieren."
+    ],
+    "kcal_per_serving": 380
+   },
+   {
+    "title": "Kalte Wraps mit Hummus, Salat und eingelegtem Gemüse",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Brot/Wraps",
+     "Hummus/Dip",
+     "Salat/Blattsalat",
+     "eingelegte/fermentierte Gemüse"
+    ],
+    "missing": [
+     "Wraps oder Tortillas",
+     "Gurke",
+     "Karotte"
+    ],
+    "steps": [
+     "Wraps auslegen und mit Hummus bestreichen.",
+     "Salat und eingelegte Gemüse darauf verteilen.",
+     "Optional weiteres frisches Gemüse in Streifen ergänzen.",
+     "Fest aufrollen und direkt servieren oder halbieren."
+    ],
+    "kcal_per_serving": 320
+   },
+   {
+    "title": "Joghurt-Quark-Bowl mit Obst oder Müsli",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Joghurt/Quark-Becher",
+     "Milch",
+     "optional: trockene Beilage für Crunch, falls vorhanden"
+    ],
+    "missing": [
+     "Obst",
+     "Haferflocken oder Müsli",
+     "Honig"
+    ],
+    "steps": [
+     "Joghurt oder Quark in Schüsseln geben.",
+     "Mit etwas Milch cremig rühren.",
+     "Falls vorhanden, Obst und Müsli darübergeben.",
+     "Kalt servieren."
+    ],
+    "kcal_per_serving": 250
+   }
+  ],
+  "tip": "Den Salat und das offene Milchprodukt am besten heute oder morgen verbrauchen."
+ }
+}
