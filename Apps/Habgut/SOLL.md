@@ -1,12 +1,12 @@
-# Soll-Konzept (Vorab-Fassung, Bauvorgabe): Habgut
+# Soll-Konzept: Habgut
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: noch nicht bewertet (App ist noch nicht gebaut)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **80 von 100** (genau 79,9, nur am Code gemessen, Runde 1)
 
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Habgut“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 28. Gruppe der Messlatte: B5.
 
-**Was diese Datei ist:** die Vorgabe, nach der der App-Strang baut. Sobald der Code im Zweig liegt, wird sie nach
-`Apps/Habgut/SOLL.md` übernommen und dort bewertet. Stand ist deshalb überall „offen (noch nicht bewertet)“.
+**Wichtig:** Bewertet nur am Code. Noch keine Bildschirmfotos, kein Rundgang im Simulator (Stufe 1), keine
+Testfotos gegen die KI (Stufe 2). Was nur am Bild prüfbar ist, zählt 0 (A19) oder teilweise (A20).
 
 **Datenlage:** gut belegt, was Versicherer verlangen (Stiftung Warentest, Verbraucherzentrale) und was an Sortly
 ärgert. Lücke: Die vielen neuen KI-Inventar-Apps und die deutschen Inventar-Apps wurden nur als Suchtreffer
@@ -34,34 +34,34 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Raum fotografieren, mehrere Gegenstände werden als Vorschläge erkannt; jeder Eintrag ist von Hand änderbar, löschbar, ergänzbar | Testfoto eines Zimmers: Liste mit mehreren Vorschlägen; Bestätigen, Ändern und „von Hand hinzufügen“ möglich | offen (noch nicht bewertet) |
-| P2 | Felder je Gegenstand: Bezeichnung, Marke und Modell, Seriennummer, Kaufdatum, Kaufpreis, heutiger Neuwert, Foto, Belegfoto, Raum | Foto der Eintrags-Seite mit allen Feldern | offen (noch nicht bewertet) |
-| P3 | Neuwert als Spanne mit Kennzeichnung „geschätzt von der KI“ oder „belegt durch Rechnung“ | Jeder Wert in Liste und PDF trägt eines der beiden Etiketten; ein eingetragener Kaufbeleg schaltet auf „belegt“ | offen (noch nicht bewertet) |
-| P4 | PDF und Tabelle, nach Räumen sortiert, mit Summen; frei auch ohne Abo | Rundgang ohne Kauf: PDF und Tabelle über den Teilen-Knopf; Summen stimmen mit der App überein | offen (noch nicht bewertet) |
-| P5 | Sperre per Face ID oder Code | Einstellung vorhanden; App verlangt beim Öffnen die Entsperrung | offen (noch nicht bewertet) |
-| P6 | Sicherung nach außen: vollständige Sicherungsdatei über den Teilen-Knopf (z. B. in „Dateien“) und Wieder-Einlesen | Rundgang: Sicherung speichern, App-Daten löschen, Sicherung einlesen, alles ist wieder da | offen (noch nicht bewertet) |
-| P7 | Grenzen sind von Anfang an sichtbar | Vor dem ersten Raum steht, was gratis ist; mitten in der Arbeit taucht keine neue Grenze auf; von Hand eintragen ist nie begrenzt | offen (noch nicht bewertet) |
-| P8 | Erstes Raum-Ergebnis vor der Bezahlseite | Rundgang ohne Kauf bis zur ersten Liste | offen (noch nicht bewertet) |
+| P1 | Raum fotografieren, mehrere Gegenstände werden als Vorschläge erkannt; jeder Eintrag ist von Hand änderbar, löschbar, ergänzbar | Testfoto eines Zimmers: Liste mit mehreren Vorschlägen; Bestätigen, Ändern und „von Hand hinzufügen“ möglich | erfüllt (laut Code). `RoomResultView.swift` (Abhak-Liste, Raum wählbar), `RoomsView.swift` („Von Hand eintragen“, Löschen per Wischen), `ItemEditView.swift` |
+| P2 | Felder je Gegenstand: Bezeichnung, Marke und Modell, Seriennummer, Kaufdatum, Kaufpreis, heutiger Neuwert, Foto, Belegfoto, Raum | Foto der Eintrags-Seite mit allen Feldern | erfüllt. Alle Felder plus Anzahl, Zustand, Notiz in `ItemEditView.swift` |
+| P3 | Neuwert als Spanne mit Kennzeichnung „geschätzt von der KI“ oder „belegt durch Rechnung“ | Jeder Wert in Liste und PDF trägt eines der beiden Etiketten; ein eingetragener Kaufbeleg schaltet auf „belegt“ | erfüllt. `ValueSource` (geschätzt / belegt / eigene Angabe) an jedem Wert in Liste, Eintrag, PDF, Tabelle; Beleg + Kaufpreis schaltet auf „belegt“ (`Valuation.swift`, Test `testValueSourceOrder`) |
+| P4 | PDF und Tabelle, nach Räumen sortiert, mit Summen; frei auch ohne Abo | Rundgang ohne Kauf: PDF und Tabelle über den Teilen-Knopf; Summen stimmen mit der App überein | erfüllt (laut Code). PDF nach Räumen mit Raum- und Gesamtsumme, CSV; beides ohne Abo-Prüfung (`Export.swift`, `CheckView.swift`) |
+| P5 | Sperre per Face ID oder Code | Einstellung vorhanden; App verlangt beim Öffnen die Entsperrung | teilweise. Sperre mit Face ID/Code im Profil, greift beim Wechsel in den Hintergrund (`Lock.swift`). Deckt die Kamera und die Bezahlseite nicht ab (Wunsch an den Kern) |
+| P6 | Sicherung nach außen: vollständige Sicherungsdatei über den Teilen-Knopf (z. B. in „Dateien“) und Wieder-Einlesen | Rundgang: Sicherung speichern, App-Daten löschen, Sicherung einlesen, alles ist wieder da | erfüllt (laut Code). Sicherungsdatei mit Fotos und Belegen, Einlesen ohne Doppelte, Format versioniert (`Backup.swift`, Tests `testBackupRoundTrip`, `testBackupVersionOneStaysReadable`) |
+| P7 | Grenzen sind von Anfang an sichtbar | Vor dem ersten Raum steht, was gratis ist; mitten in der Arbeit taucht keine neue Grenze auf; von Hand eintragen ist nie begrenzt | erfüllt. Plan-Seite „Was gratis ist“ vor dem ersten Foto; Eintragen von Hand ohne Grenze |
+| P8 | Erstes Raum-Ergebnis vor der Bezahlseite | Rundgang ohne Kauf bis zur ersten Liste | erfüllt (laut Code). Nach dem Plan öffnet die Kamera sofort, 5 Gratis-Fotos, unbrauchbare zählen nicht |
 
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Das Blatt für den deutschen Versicherer: je Gegenstand Beschreibung, Neuwert, Kaufpreis, Kaufdatum, Foto, Beleg; „geschätzt“ und „belegt“ getrennt ausgewiesen | PDF-Foto: alle sechs Angaben je Zeile, zwei getrennte Summen | offen (noch nicht bewertet) |
-| V2 | Abgleich mit der Versicherungssumme: „Dein Hausrat liegt bei etwa X bis Y €, versichert sind Z €“, dazu Hinweis auf die Wertsachen-Grenze (oft 20 % der Summe) | Rundgang: Summe und Wohnfläche eingeben, Ergebnis rechnet das Gerät; Quelle und Stand der Faustwerte stehen dabei, mit „bitte im eigenen Vertrag prüfen“ | offen (noch nicht bewertet) |
-| V3 | Schadensfall-Modus: betroffene Stücke antippen, fertige Schadensliste in Minuten, mit Hinweis auf sofortige Meldung und die Frist von etwa zwei Wochen | Rundgang: Stücke wählen, PDF entsteht; Frist-Hinweis mit Quelle sichtbar | offen (noch nicht bewertet) |
-| V4 | Jährliche Erinnerung „Neues dazugekommen?“ und kein Wochenabo | Mitteilung geplant; Bezahlseite ohne Wochenpreis | offen (noch nicht bewertet) |
+| V1 | Das Blatt für den deutschen Versicherer: je Gegenstand Beschreibung, Neuwert, Kaufpreis, Kaufdatum, Foto, Beleg; „geschätzt“ und „belegt“ getrennt ausgewiesen | PDF-Foto: alle sechs Angaben je Zeile, zwei getrennte Summen | erfüllt (laut Code). Je Eintrag Bezeichnung, Neuwert mit Etikett, Kaufpreis, Kaufdatum, Foto, Beleg ja/nein; Summen „belegt oder selbst angegeben“ und „geschätzt“ getrennt; Belege im Anhang |
+| V2 | Abgleich mit der Versicherungssumme: „Dein Hausrat liegt bei etwa X bis Y €, versichert sind Z €“, dazu Hinweis auf die Wertsachen-Grenze (oft 20 % der Summe) | Rundgang: Summe und Wohnfläche eingeben, Ergebnis rechnet das Gerät; Quelle und Stand der Faustwerte stehen dabei, mit „bitte im eigenen Vertrag prüfen“ | erfüllt. `InsuranceCheck` mit Status, Rechenbeispiel, Vorschlag, Faustregel, Wertsachen-Grenze; Quelle und Stand dabei; getestet |
+| V3 | Schadensfall-Modus: betroffene Stücke antippen, fertige Schadensliste in Minuten, mit Hinweis auf sofortige Meldung und die Frist von etwa zwei Wochen | Rundgang: Stücke wählen, PDF entsteht; Frist-Hinweis mit Quelle sichtbar | erfüllt (laut Code). `ClaimView.swift`: Datum, Frist mit Tageszähler, Stücke antippen, PDF mit Schadensliste, Polizei-Liste und Belegen |
+| V4 | Jährliche Erinnerung „Neues dazugekommen?“ und kein Wochenabo | Mitteilung geplant; Bezahlseite ohne Wochenpreis | erfüllt (laut Code). Erinnerung nach dem ersten gespeicherten Raum, schaltbar im Profil; kein Wochenabo |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
-| F1 | Export hinter der Bezahlschranke, nachdem alles erfasst ist | Rundgang ohne Abo und nach abgelaufenem Abo: PDF, Tabelle und Sicherung gehen | offen (noch nicht bewertet) |
-| F2 | KI-Werte „Versicherungswert“, „Gutachten“ oder „Nachweis“ nennen | Textprüfung DE und EN; im PDF steht „Schätzung, kein Nachweis. Als Beleg zählen Foto, Rechnung und Kaufdatum“ | offen (noch nicht bewertet) |
-| F3 | Datenverlust bei Updates | Test: Daten mit alter Fassung anlegen, neue Fassung öffnen, alles ist da; eigener Test für das Speicherformat | offen (noch nicht bewertet) |
-| F4 | Daten nach Abo-Ende einsperren | Nach Abo-Ende bleibt alles lesbar, änderbar und exportierbar; nur die Foto-Erkennung ist begrenzt | offen (noch nicht bewertet) |
-| F5 | Menschen, Dokumente oder Bildschirme im Raumfoto auswerten | Testfoto mit Person und Brief auf dem Tisch: beides erscheint nicht in der Liste; Hinweis vor dem Foto „bitte ohne Personen und Unterlagen“ | offen (noch nicht bewertet) |
-| F6 | Eine scheingenaue Gesamtsumme | Gesamtwert ist eine Spanne, solange geschätzte Werte darin sind | offen (noch nicht bewertet) |
+| F1 | Export hinter der Bezahlschranke, nachdem alles erfasst ist | Rundgang ohne Abo und nach abgelaufenem Abo: PDF, Tabelle und Sicherung gehen | erfüllt. Kein Export prüft das Abo |
+| F2 | KI-Werte „Versicherungswert“, „Gutachten“ oder „Nachweis“ nennen | Textprüfung DE und EN; im PDF steht „Schätzung, kein Nachweis. Als Beleg zählen Foto, Rechnung und Kaufdatum“ | erfüllt. Nur „geschätzt“; PDF-Satz „Schätzung aus einem Foto, kein Nachweis …“ |
+| F3 | Datenverlust bei Updates | Test: Daten mit alter Fassung anlegen, neue Fassung öffnen, alles ist da; eigener Test für das Speicherformat | teilweise. Sicherungsformat getestet; kein Test für eine spätere Änderung des Speichermodells (kommt mit der ersten Änderung) |
+| F4 | Daten nach Abo-Ende einsperren | Nach Abo-Ende bleibt alles lesbar, änderbar und exportierbar; nur die Foto-Erkennung ist begrenzt | erfüllt. Nur die Foto-Erkennung ist begrenzt |
+| F5 | Menschen, Dokumente oder Bildschirme im Raumfoto auswerten | Testfoto mit Person und Brief auf dem Tisch: beides erscheint nicht in der Liste; Hinweis vor dem Foto „bitte ohne Personen und Unterlagen“ | teilweise. Tipp vor dem Foto, Anweisung an die KI; nicht mit Testfotos geprüft |
+| F6 | Eine scheingenaue Gesamtsumme | Gesamtwert ist eine Spanne, solange geschätzte Werte darin sind | erfüllt. Summe bleibt Spanne (`ValueRange.text`, Test `testTotalsSplitFixedAndEstimated`) |
 
 ## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
 
@@ -108,10 +108,59 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 
 ## 10. Punktzahl
 
-Noch keine. Wird vergeben, sobald die App gebaut ist und geprüft werden kann.
+- Allgemeine Messlatte (Teil A, 40 Punkte): **25,7** (27 von 42 Einzelpunkten)
+- Nische (Teil B, Gruppe B5, 20 Punkte): **17,5** (7 von 8)
+- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **36,7** (33 von 36; 18 Punkte, erfüllt 15, teilweise 3)
+- **Summe: 79,9.** Grundniveau 70 erreicht, Einreichen ab 85.
+- Offene Pflichtpunkte: P5 teilweise.
+- **Sperrpunkte, nicht voll erfüllt: A3, A4, A12, A19, A20, A21.**
 
-## 11. Verlauf der Runden
+### Teil A einzeln
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| A1 ⛔ | erfüllt (laut Code) | Plan → sofort Kamera, 5 Gratis-Fotos |
+| A2 | offen | Kein Preis vor der Bezahlseite, nur „5 Raumfotos gratis“ |
+| A3 ⛔ | teilweise | Kern: Abbuchungstag fehlt im Sammelzweig |
+| A4 ⛔ | teilweise | Kein Wochenabo, Jahr vorausgewählt; Bezahlseite ohne Foto geprüft |
+| A5 | erfüllt | nur zwei Abos |
+| A6 | teilweise | Kern: Kündigen nur bei aktivem Abo; Hilfeseite erklärt es |
+| A7 | erfüllt | Spanne und Stufe je Gegenstand und gesamt |
+| A8 | erfüllt | „Warum?“ je Gegenstand |
+| A9 | teilweise | Einträge werden nie neu geschätzt; Stabilität der KI nicht gemessen |
+| A10 | teilweise | „kein Hausrat“ wird abgelehnt und zählt nicht; Unschärfe nicht geprüft |
+| A11 | teilweise | alles änderbar, Beschreibung vor dem Foto; kein „neu schätzen“ für einen Eintrag |
+| A12 ⛔ | teilweise | Marke nur wenn lesbar, „Liste nie vollständig“; Fallen-Fotos fehlen |
+| A13 | erfüllt | geschätzt/belegt getrennt; Faustwerte mit Quelle und Stand 2026 |
+| A14 | erfüllt | ein nächster Schritt auf der Übersicht (`NextStep.swift`, getestet) |
+| A15 | teilweise | jährliche Erinnerung, Prüfdatum je Raum; kein Vergleich über Zeit |
+| A16 | erfüllt | Summen, Abgleich, PDF, Tabelle, Sicherung auf dem Gerät |
+| A17 | erfüllt | Satz auf Begrüßung und Plan; Belegfotos ausdrücklich nicht übertragen |
+| A18 | erfüllt | drei Fragen, alle genutzt |
+| A19 ⛔ | offen (nicht prüfbar) | noch kein Rundgang, keine Fotos |
+| A20 ⛔ | teilweise | eigene Variante, eigene Abhak-Liste; Fotovergleich mit Schwester-Apps steht aus |
+| A21 ⛔ | offen | kommt aus dem Kern (Kern-Runde 1) |
+
+### Teil B5 einzeln
+
+| Punkt | Stand |
+| --- | --- |
+| 1 Spanne, Stufe, Quelle, Gutachter-Hinweis | erfüllt (Hinweis bei Wertsachen) |
+| 2 Eigenes Wissen eingeben und neu auswerten | teilweise (nur vor dem Foto) |
+| 3 Inventar-Felder, geschätzt/belegt getrennt | erfüllt |
+| 4 Export immer frei | erfüllt |
+
+## 11. Nächste Runde (Reihenfolge)
+
+1. CI grün, Bildschirmfotos prüfen (A19, A20).
+2. A2: Preis früh nennen (Plan-Seite), sobald der Preis feststeht.
+3. A11/B5.2: „Neu schätzen“ für einen Eintrag nach Marken-Änderung (braucht Text-Modus im Kern).
+4. Testfotos Stufe 2: Wohnzimmer, Raum mit Person und Brief (F5), dunkles Foto (A10), Wertsache.
+5. P5: Sperre auch über Kamera und Bezahlseite (Kern-Wunsch).
+
+## 12. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
+| 1 | 2026-11-28 | 80 (nur Code) | Erste Fassung gebaut: alle Pflicht- und Vorsprungpunkte angelegt |
