@@ -56,7 +56,7 @@
 "q.welcome.sub" = "Ein Foto genügt, und du siehst, wie viele Netto-Kohlenhydrate auf deinem Teller sind.";
 "q.welcome.b1" = "Netto-Kohlenhydrate je Bestandteil, aus dem Foto geschätzt";
 "q.welcome.b2" = "Tagesbudget und Budget-Ampel für heute";
-"q.welcome.b3" = "Low-Carb-Tausch zu jedem Gericht. Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf deinem iPhone.";
+"q.welcome.b3" = "Low-Carb-Tausch zu jedem Gericht. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mitgeschickt werden nur dein Keto-Stil, dein Rest-Budget und was du nicht isst.";
 "q.goal.title" = "Was ist dein Ziel mit Keto?";
 "q.goal.lose" = "Abnehmen";
 "q.goal.energy" = "Mehr Energie und Fokus";

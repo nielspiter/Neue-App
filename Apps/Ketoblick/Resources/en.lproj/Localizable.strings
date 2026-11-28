@@ -56,7 +56,7 @@
 "q.welcome.sub" = "One photo is all it takes to see the net carbs on your plate.";
 "q.welcome.b1" = "Net carbs per ingredient, estimated from the photo";
 "q.welcome.b2" = "Daily budget and budget traffic light for today";
-"q.welcome.b3" = "A low-carb swap for every dish. Your photo is sent briefly for analysis and not stored; everything else stays on your iPhone.";
+"q.welcome.b3" = "A low-carb swap for every dish. Your photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only your keto style, remaining budget and foods you avoid are sent along.";
 "q.goal.title" = "What is your goal with keto?";
 "q.goal.lose" = "Lose weight";
 "q.goal.energy" = "More energy and focus";
