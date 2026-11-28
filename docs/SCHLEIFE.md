@@ -32,6 +32,20 @@ Arbeitsstrang, der an einer App, am Kern oder an den Tests arbeitet.
 6. **Messlatte anheben.** Was diese Runde gerade gereicht hat, wird Pflicht. Punktzahl der App in `SOLL.md`
    neu berechnen. Dann wieder Schritt 1.
 
+## Übertragen, aber nicht gleichmachen (Apple-Regel 4.3)
+
+Jede Erkenntnis gilt für die App, aus der sie stammt, und wird für alle anderen geprüft. Übertragen wird das
+**Was** (die Funktion, die Regel, der Schutz), nicht das **Wie** (Aussehen, Anordnung, Ablauf, Wortlaut).
+
+- Vor jeder Übertragung `docs/VARIANTEN.md` lesen: Jede App behält ihre zugeteilte Aufbau-Variante.
+- Lösungen im Kern kommen in mehreren Ausführungen (`LayoutVariants`), nicht als ein Bildschirm, der in 30 Apps
+  gleich aussieht. Beispiel Zustimmung vor dem ersten Foto: gleiche Aussage, aber je App eigener Text, eigener Platz
+  im Ablauf und eigenes Aussehen.
+- Texte je App eigen formulieren, nie denselben Satz in mehrere Apps kopieren.
+- Unterschiede müssen schon vor der Bezahlseite sichtbar sein (Start, Kamera, Ergebnis).
+- Nach jeder Übertragung prüfen: Sehen zwei Apps an dieser Stelle jetzt gleich aus? Wenn ja, eine von beiden ändern.
+  Das ist Sperrpunkt A20 der Messlatte.
+
 ## Regeln
 
 - Kein Leerlauf: Schritte 1, 2 und die Teststufen 2 und 3 brauchen keinen Mac-Bauserver und laufen immer.
