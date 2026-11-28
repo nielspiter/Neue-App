@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Sweater (PSF).png",
+  "page": "https://commons.wikimedia.org/wiki/File:Sweater_(PSF).png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Sweater_%28PSF%29.png/1280px-Sweater_%28PSF%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Unbekannte Strickjacke mit Knopfleiste",
+   "brand": "",
+   "category": "Strickjacke",
+   "size": "",
+   "color": "Schwarz-Weiß",
+   "material": "",
+   "audience": "women"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand ist auf dem Bild nicht sicher beurteilbar; keine klaren sichtbaren Schäden erkennbar."
+  },
+  "price": {
+   "low": 5,
+   "typical": 12,
+   "high": 20,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 6,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 14,
+    "note": "Passt gut zu modeorientierten Käufern, wenn die Optik besonders ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 4,
+    "typical": 10,
+    "high": 16,
+    "sell_days": 21,
+    "note": "Eher lokal und mit Verhandlung, daher oft etwas niedriger."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 5,
+    "typical": 11,
+    "high": 18,
+    "sell_days": 28,
+    "note": "Ohne erkennbare Marke meist nur bei passender Retro-Optik interessant."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Unbekannte Strickjacke schwarz-weiß",
+   "description": "Strickjacke mit Knopfleiste in Schwarz-Weiß. Größe ist nicht erkennbar, bitte den Zustand den Fotos entnehmen. Material und Marke sind nicht bekannt. Keine sichtbaren Mängel auf dem Bild erkennbar. Privatverkauf.",
+   "hashtags": [
+    "strickjacke",
+    "cardigan",
+    "schwarzweiss",
+    "retro",
+    "damenmode"
+   ]
+  },
+  "tips": [
+   "Ein Foto vom Etikett oder der Innenseite erhöhen das Vertrauen beim Kauf.",
+   "Die Jacke sauber und glatt fotografieren, damit die Struktur besser wirkt.",
+   "Mit gutem Licht und komplett geöffnet/geschlossen einstellen, um die Passform zu zeigen."
+  ],
+  "search_query": "Strickjacke schwarz weiß",
+  "note": "Marke, Größe und Material sind nicht erkennbar, daher ist die Schätzung konservativ."
+ }
+}

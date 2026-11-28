@@ -1,0 +1,70 @@
+{
+ "foto": {
+  "title": "File:Dura-Europos archival photograph, YUAG negative number 1933'510c-a~01 -object-id-3285.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Dura-Europos_archival_photograph%2C_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg/1280px-Dura-Europos_archival_photograph%2C_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "flaws": [],
+   "summary": "Es ist kein Fashion-Artikel erkennbar, sondern ein stark beschädigtes Textilfragment bzw. eine Museums-/Archivprobe ohne erkennbaren verkäuflichen Gebrauchswert."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet für Vinted, da kein regulärer Kleidungs- oder Accessoire-Artikel erkennbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet für Kleinanzeigen, außer als Sammlungs-/Archivobjekt mit klarer Provenienz."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nur relevant, falls es sich nachweislich um ein historisches Sammlerstück handelt; sonst kein Marktwert."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "",
+   "description": "",
+   "hashtags": []
+  },
+  "tips": [
+   "Falls vorhanden, die Herkunft, Provenienz oder Datierung dokumentieren.",
+   "Nur als Sammlungs-/Archivobjekt anbieten, nicht als Kleidung."
+  ],
+  "search_query": "Textilfragment historisch",
+  "note": "Ohne erkennbares Fashion-Objekt und ohne Provenienz ist keine belastbare Preisbildung möglich."
+ }
+}

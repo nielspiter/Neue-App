@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Black worn leather jacket detail 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Black_worn_leather_jacket_detail_1.jpg/1280px-Black_worn_leather_jacket_detail_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Schwarze Lederjacke",
+   "brand": "",
+   "category": "Jacke",
+   "size": "",
+   "color": "schwarz",
+   "material": "Leder",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt gut, aber bei dem dunklen Foto sind Details schwer zu erkennen."
+  },
+  "price": {
+   "low": 25,
+   "typical": 50,
+   "high": 80,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 30,
+    "typical": 50,
+    "high": 80,
+    "sell_days": 14,
+    "note": "Gute Plattform für Mode und Lederjacken mit schnellerer Nachfrage."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 20,
+    "typical": 40,
+    "high": 70,
+    "sell_days": 10,
+    "note": "Lokal oft schneller verkaufbar, aber meist mit mehr Verhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 25,
+    "typical": 45,
+    "high": 75,
+    "sell_days": 21,
+    "note": "Geeignet, wenn die Jacke markant oder gut präsentiert ist."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Schwarze Lederjacke, Größe unbekannt",
+   "description": "Schwarze Lederjacke in gutem gebrauchten Zustand. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Material: Leder. Keine sichtbaren Mängel erkennbar, aber das Foto ist sehr dunkel. Privatverkauf.",
+   "hashtags": [
+    "lederjacke",
+    "schwarz",
+    "jacke",
+    "leder",
+    "vintage"
+   ]
+  },
+  "tips": [
+   "Helle Fotos bei Tageslicht machen, damit Struktur und Zustand sichtbar werden.",
+   "Etikett, Größe und Reißverschlüsse separat fotografieren.",
+   "Wenn möglich gereinigt und glatt aufgehängt anbieten."
+  ],
+  "search_query": "Lederjacke schwarz",
+  "note": "Die Marken- und Größenbestimmung ist wegen des sehr dunklen Fotos unsicher."
+ }
+}

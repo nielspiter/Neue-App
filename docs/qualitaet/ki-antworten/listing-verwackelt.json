@@ -1,0 +1,161 @@
+{
+ "foto": {
+  "title": "File:Santorin (GR), Fira -- 2017 -- 2598.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Santorin_(GR),_Fira_--_2017_--_2598.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Santorin_%28GR%29%2C_Fira_--_2017_--_2598.jpg/1280px-Santorin_%28GR%29%2C_Fira_--_2017_--_2598.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Bistro-Set weiß/blau für Balkon oder Terrasse",
+   "brand": "",
+   "model": "",
+   "kind": "furniture",
+   "condition": "good",
+   "condition_note": "Das Set ist gebraucht und zeigt normale Nutzungsspuren, wirkt aber insgesamt ordentlich.",
+   "details": [
+    {
+     "label": "Set",
+     "value": "1 Tisch und 2 Stühle"
+    },
+    {
+     "label": "Farbe",
+     "value": "Weiß und Blau"
+    },
+    {
+     "label": "Einsatz",
+     "value": "Balkon, Terrasse oder Garten"
+    },
+    {
+     "label": "Stil",
+     "value": "Bistro-/Gartenset"
+    }
+   ],
+   "flaws": [],
+   "included": [
+    "1 Tisch",
+    "2 Stühle"
+   ]
+  },
+  "price": {
+   "low": 25,
+   "typical": 45,
+   "high": 70,
+   "currency": "EUR"
+  },
+  "asking_price": 49,
+  "min_price": 25,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 20,
+    "typical": 35,
+    "high": 50,
+    "sell_days": 18,
+    "note": "Auf Vinted nur mit Versand interessant, eher für kleine Outdoor-Sets."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 25,
+    "typical": 45,
+    "high": 70,
+    "sell_days": 10,
+    "note": "Für lokale Abholung ist das die beste Plattform."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 20,
+    "typical": 40,
+    "high": 60,
+    "sell_days": 21,
+    "note": "Bundesweit möglich, aber wegen Größe und Versand eher langsamer."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "Bistro-Set weiß blau 3-teilig",
+    "description": "Schönes kleines Bistro-Set in Weiß und Blau.\nIdeal für Balkon, Terrasse oder den Garten.\nGebraucht, aber insgesamt ordentlich.\nZustand: gut, normale Gebrauchsspuren.",
+    "category": "Haus & Wohnen > Möbel > Gartenmöbel",
+    "condition_label": "Gut",
+    "keywords": [
+     "bistroset",
+     "gartenset",
+     "balkonmöbel",
+     "tisch",
+     "stühle"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Bistro-Set für Balkon/Terrasse, weiß blau",
+    "description": "Verkaufe ein kleines Bistro-Set bestehend aus 1 Tisch und 2 Stühlen in Weiß und Blau.\nDas Set ist gebraucht und zeigt normale Gebrauchsspuren, insgesamt aber ordentlich.\nNur das abgebildete Set ist enthalten.\nAbholung bevorzugt, Versand nach Absprache.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haus & Garten > Garten & Balkon > Gartenmöbel",
+    "condition_label": "Gut",
+    "keywords": [
+     "bistroset",
+     "gartenmöbel",
+     "balkon",
+     "tisch",
+     "stühle"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "ok",
+    "title": "Bistro-Set weiß blau 3-teilig tisch und 2 stühle gebraucht",
+    "description": "Kleines Bistro-Set für Balkon, Terrasse oder Garten.\nZustand: gebraucht, insgesamt ordentlich mit normalen Nutzungsspuren.\nDetails: 1 Tisch und 2 Stühle, Farbe weiß/blau.\nLieferumfang: nur das abgebildete Set.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haus & Garten > Gartenmöbel > Gartenmöbel-Sets",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "bistro set",
+     "gartenset",
+     "balkonmöbel",
+     "weiß blau",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 12,
+   "packing_tip": "Am besten nur zur Abholung anbieten, da Tisch und Stühle sperrig sind."
+  },
+  "photo_check": {
+   "score": 38,
+   "good": [
+    "Das Set ist als Möbelgruppe erkennbar.",
+    "Farbkombination Weiß/Blau ist sichtbar."
+   ],
+   "missing": [
+    "Schärferes Foto des gesamten Sets von vorne.",
+    "Detailfoto von eventuellen Kratzern oder Lackschäden.",
+    "Nahaufnahme von Tischplatte und Sitzflächen."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Wie viele Teile sind dabei?",
+    "answer": "Es sind 1 Tisch und 2 Stühle dabei."
+   },
+   {
+    "question": "Gibt es sichtbare Schäden?",
+    "answer": "Auf dem Foto sind keine klar erkennbaren Schäden zu sehen; ich prüfe gern noch einmal genau nach."
+   },
+   {
+    "question": "Ist nur das Set aus dem Foto enthalten?",
+    "answer": "Ja, im Angebot ist nur das abgebildete Set enthalten."
+   },
+   {
+    "question": "Ist Versand möglich?",
+    "answer": "Wegen der Größe ist Abholung am sinnvollsten; Versand kann ich bei Bedarf gern prüfen."
+   }
+  ],
+  "search_query": "Bistro Set Garten weiß blau",
+  "note": "Das Foto ist stark unscharf, daher sind Marke, Material und genaue Größe nicht sicher erkennbar."
+ }
+}

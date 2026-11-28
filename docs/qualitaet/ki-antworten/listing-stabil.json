@@ -1,0 +1,123 @@
+{
+ "foto": {
+  "title": "File:Man playing an acoustic brazilian guitar (Violão) on Marco Zero Square, Refice, Pernambuco, Brazil.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Man_playing_an_acoustic_brazilian_guitar_(Viol%C3%A3o)_on_Marco_Zero_Square,_Refice,_Pernambuco,_Brazil.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Man_playing_an_acoustic_brazilian_guitar_%28Viol%C3%A3o%29_on_Marco_Zero_Square%2C_Refice%2C_Pernambuco%2C_Brazil.jpg/1280px-Man_playing_an_acoustic_brazilian_guitar_%28Viol%C3%A3o%29_on_Marco_Zero_Square%2C_Refice%2C_Pernambuco%2C_Brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist kein klar als verkäuflich erkennbarer Gegenstand zu sehen, sondern eine Nahaufnahme einer Hand an einem Saiteninstrument. ",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll als Vinted-Artikel bestimmbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll als Kleinanzeigen-Artikel bestimmbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll als eBay-Artikel bestimmbar."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein eindeutig verkäuflicher Artikel erkennbar.\nWenn Sie den Gegenstand separat fotografieren, kann ich eine passende Anzeige erstellen.\nZustand: nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht angegeben",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein eindeutig verkäuflicher Gegenstand erkennbar.\nEs liegt nur eine Nahaufnahme mit einer Hand an einem Saiteninstrument vor, daher kann ich den Artikel nicht sicher beschreiben.\nBitte weitere Fotos vom kompletten Objekt und ggf. vom Typenschild senden.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht angegeben",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein klar identifizierbarer Verkaufsartikel zu sehen.\nZustand: Nicht beurteilbar.\nDetails: Bitte weitere Fotos vom kompletten Gegenstand und eventuellen Typenschildern ergänzen.\nLieferumfang: Nur das auf dem Foto sichtbare, nicht eindeutig identifizierbare Objekt.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Ohne klare Identifikation lässt sich keine verlässliche Verpackung empfehlen."
+  },
+  "photo_check": {
+   "score": 10,
+   "good": [
+    "Das Foto ist scharf und gut beleuchtet.",
+    "Die Hand zeigt eine Nutzungsszene."
+   ],
+   "missing": [
+    "Gesamtansicht des Objekts",
+    "Typenschild oder Marke",
+    "Nahaufnahme von eventuellen Schäden"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Was genau ist das für ein Artikel?",
+    "answer": "Das lässt sich auf dem Foto leider nicht sicher erkennen. Ich schaue gern nach, wenn Sie mir weitere Fotos schicken."
+   },
+   {
+    "question": "Ist der Zustand gut?",
+    "answer": "Der genaue Zustand ist auf Basis dieses Fotos nicht beurteilbar. Ich kann gern weitere Details nachreichen."
+   },
+   {
+    "question": "Ist Zubehör dabei?",
+    "answer": "Auf dem Foto ist kein Zubehör sicher erkennbar. Ich prüfe das gern für Sie."
+   },
+   {
+    "question": "Kann ich den Artikel abholen oder Versand bekommen?",
+    "answer": "Das kann ich erst nach Klärung des Artikels sicher sagen. Ich melde mich gern mit den passenden Infos."
+   }
+  ],
+  "search_query": "unbekanntes objekt nahaufnahme",
+  "note": "Der Gegenstand ist auf dem Foto nicht eindeutig identifizierbar, daher ist keine seriöse Preis- oder Markt-Einstufung möglich."
+ }
+}

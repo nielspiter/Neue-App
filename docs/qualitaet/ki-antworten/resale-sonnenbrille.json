@@ -1,0 +1,81 @@
+{
+ "foto": {
+  "title": "File:2 الحداد.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg/1280px-2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Arbeitsanzug / Overall dunkelblau",
+   "brand": "",
+   "category": "Arbeitskleidung",
+   "size": "",
+   "color": "dunkelblau",
+   "material": "",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "fair",
+   "flaws": [
+    "deutliche Gebrauchsspuren",
+    "verschmutzt",
+    "abgenutzte Stellen an Hosenbeinen und Kniebereich möglich"
+   ],
+   "summary": "Der Anzug wirkt stark gebraucht und ist für den Arbeitseinsatz sichtbar beansprucht. Eine genaue Zustandsbeurteilung ist wegen der Szene und fehlender Detailaufnahmen nur eingeschränkt möglich."
+  },
+  "price": {
+   "low": 5,
+   "typical": 12,
+   "high": 20,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 5,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 30,
+    "note": "Nur interessant für günstige Arbeitskleidung, aber die Plattform ist dafür eher zweitrangig."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 14,
+    "note": "Lokale Abholung und schnelle Nachfrage nach Arbeitskleidung passen hier am besten."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 4,
+    "typical": 10,
+    "high": 18,
+    "sell_days": 25,
+    "note": "Weniger passend, da es kein sammelbares oder markenstarkes Teil ist."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Arbeitsanzug dunkelblau, robust, unisex",
+   "description": "Dunkelblauer Arbeitsanzug/Overall in gebrauchtem Zustand. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Material ist nicht bekannt. Sichtbare Gebrauchsspuren und Verschmutzungen vorhanden, Verkauf wie gesehen. Privatverkauf.",
+   "hashtags": [
+    "arbeitsanzug",
+    "overall",
+    "arbeitskleidung",
+    "unisex",
+    "dunkelblau"
+   ]
+  },
+  "tips": [
+   "Den Anzug vor dem Einstellen reinigen und gut ausleuchten fotografieren.",
+   "Ein Foto vom Etikett oder der Größe erhöht die Chancen deutlich.",
+   "Als günstiges Bundle mit weiteren Arbeitskleidungsstücken anbieten."
+  ],
+  "search_query": "Arbeitsanzug Overall dunkelblau",
+  "note": "Ohne sichtbares Etikett sind Marke, Größe und Material nicht sicher bestimmbar."
+ }
+}

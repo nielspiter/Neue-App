@@ -1,0 +1,79 @@
+{
+ "foto": {
+  "title": "File:Leather boots men's.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Leather_boots_men%27s.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Leather_boots_men%27s.jpg/1280px-Leather_boots_men%27s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Schwarze Leder-Schnürboots",
+   "brand": "",
+   "category": "Schuhe",
+   "size": "",
+   "color": "schwarz",
+   "material": "Leder",
+   "audience": "men"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "leichte Tragespuren",
+    "leichte Knickfalten am Leder"
+   ],
+   "summary": "Der Zustand wirkt insgesamt gut, mit sichtbaren normalen Tragespuren. Die genaue Marke und Größe sind auf dem Foto nicht erkennbar."
+  },
+  "price": {
+   "low": 20,
+   "typical": 35,
+   "high": 50,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 20,
+    "typical": 35,
+    "high": 50,
+    "sell_days": 14,
+    "note": "Gut für modische Boots ohne klare Marke, oft schneller Verkauf an Privatkäufer."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 15,
+    "typical": 30,
+    "high": 45,
+    "sell_days": 10,
+    "note": "Lokale Abholung und Verhandlung machen das für Standard-Boots passend, aber meist etwas niedriger."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 20,
+    "typical": 35,
+    "high": 55,
+    "sell_days": 21,
+    "note": "Kann funktionieren, wenn das Design gut gesucht ist, sonst eher längere Verkaufsdauer."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Schwarze Leder-Schnürboots Gr. unbekannt",
+   "description": "Schwarze Schnürboots aus Leder. Größe ist nicht erkennbar, bitte dem Foto entnehmen. Der Zustand ist gut mit normalen Tragespuren und leichten Knickfalten am Leder. Privatverkauf.",
+   "hashtags": [
+    "lederboots",
+    "schnürboots",
+    "schwarze schuhe",
+    "boots"
+   ]
+  },
+  "tips": [
+   "Innen- und Außensohle sowie das Größenetikett fotografieren, falls vorhanden.",
+   "Schuhe gründlich reinigen und das Leder leicht pflegen, damit sie hochwertiger wirken.",
+   "Mit klaren Detailfotos von Sohle und Spitze einstellen, da Käufer darauf achten."
+  ],
+  "search_query": "Leder Schnürboots schwarz",
+  "note": "Marke und Größe sind auf den Fotos nicht sicher erkennbar, daher konservativ bewertet."
+ }
+}

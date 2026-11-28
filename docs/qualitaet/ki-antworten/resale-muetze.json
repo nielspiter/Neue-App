@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Beanie hat by Polo Ralph Lauren.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Beanie_hat_by_Polo_Ralph_Lauren.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Beanie_hat_by_Polo_Ralph_Lauren.jpg/1280px-Beanie_hat_by_Polo_Ralph_Lauren.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Sport Beanie Mütze mit Bommel",
+   "brand": "SPORT",
+   "category": "Mütze",
+   "size": "",
+   "color": "Schwarz/Creme",
+   "material": "Wolle-Mix",
+   "audience": "unisex"
+  },
+  "brand_confidence": "medium",
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "leichtes Pilling/Flusen",
+    "Etikett hängt lose"
+   ],
+   "summary": "In gutem gebrauchten Zustand mit sichtbaren Flusen und leichtem Pilling. Die Form wirkt insgesamt gut erhalten."
+  },
+  "price": {
+   "low": 8,
+   "typical": 12,
+   "high": 18,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 9,
+    "typical": 13,
+    "high": 18,
+    "sell_days": 14,
+    "note": "Passt gut zu jüngeren Käufern für günstige Accessoires."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 6,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 21,
+    "note": "Lokal eher als günstiges Winterteil gefragt, oft mit Verhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 8,
+    "typical": 12,
+    "high": 18,
+    "sell_days": 28,
+    "note": "Kann über Suchanfragen gefunden werden, aber ohne klare Marke eher langsamer."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "SPORT Beanie Mütze Bommel schwarz/creme",
+   "description": "Schwarze Strickmütze mit Bommel und cremefarbener Streife. Marke: SPORT, Einheitsgröße bzw. ohne sichtbare Größenangabe. Material wirkt wie ein Wolle-Mix. Gebraucht mit leichtem Pilling/Flusen, Etikett hängt lose. Privatverkauf.",
+   "hashtags": [
+    "mütze",
+    "beanie",
+    "bommel",
+    "wintermütze",
+    "strickmütze"
+   ]
+  },
+  "tips": [
+   "Die Mütze einmal vorsichtig entflusen und flach in gutem Licht fotografieren.",
+   "Das Label und die Außenseite der Bommel genauer zeigen, damit Käufer die Marke besser erkennen.",
+   "Im Herbst/Winter einstellen, dann verkauft sich so ein Accessoire meist schneller."
+  ],
+  "search_query": "SPORT Beanie Mütze",
+  "note": "Die Marke ist nur teilweise erkennbar, daher ist die Preisspanne konservativ."
+ }
+}

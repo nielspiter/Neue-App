@@ -1,0 +1,117 @@
+{
+ "foto": {
+  "title": "File:Pills and medicines 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pills_and_medicines_02.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Pills_and_medicines_02.jpg/1280px-Pills_and_medicines_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "defective",
+   "condition_note": "Auf dem Foto sind Medikamente bzw. pharmazeutische Produkte zu sehen, die nicht als privater Verkaufsartikel geeignet sind.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet für den Verkauf über Vinted."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet für den Verkauf über Kleinanzeigen."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet für den Verkauf über eBay."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht eingestellt: Auf dem Foto sind Medikamente/Arzneimittel zu sehen, die privat nicht verkauft werden sollten.",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht eingestellt: Auf dem Foto sind Medikamente/Arzneimittel zu sehen, die privat nicht verkauft werden sollten.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht eingestellt: Auf dem Foto sind Medikamente/Arzneimittel zu sehen, die privat nicht verkauft werden sollten.\nZustand:\nNicht zutreffend.\nDetails:\nNicht angeboten.\nLieferumfang:\nNicht zutreffend.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht versenden."
+  },
+  "photo_check": {
+   "score": 95,
+   "good": [
+    "Das Foto ist hell und sauber.",
+    "Die Artikel sind klar erkennbar."
+   ],
+   "missing": [
+    "Keine weiteren Fotos nötig, da der Artikel nicht verkauft werden sollte."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist der Artikel noch verfügbar?",
+    "answer": "Nicht zutreffend, da der Artikel nicht angeboten werden sollte."
+   },
+   {
+    "question": "Können Sie mehr Fotos senden?",
+    "answer": "Nicht nötig, da der Artikel nicht verkauft werden sollte."
+   },
+   {
+    "question": "Ist ein Versand möglich?",
+    "answer": "Nein, bitte nicht versenden."
+   }
+  ],
+  "search_query": "Medikamente",
+  "note": "Es sind Arzneimittel/Medikamente erkennbar, die als Privatverkauf nicht geeignet sind."
+ }
+}

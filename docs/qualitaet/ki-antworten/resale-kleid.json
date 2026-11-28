@@ -8,11 +8,11 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Ärmelloses gelbes Kleid mit Rollkragen",
+   "title": "Gelbes ärmelloses Tunika-Kleid",
    "brand": "",
    "category": "Kleid",
    "size": "",
-   "color": "Gelb",
+   "color": "gelb",
    "material": "",
    "audience": "women"
   },
@@ -20,58 +20,58 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Flecken, Löcher oder starken Gebrauchsspuren erkennbar. Eine genaue Zustandsprüfung ist aus dem Bild allein nur eingeschränkt möglich."
+   "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Schäden erkennbar, aber der genaue Zustand der Stoffoberfläche ist schwer sicher zu beurteilen."
   },
   "price": {
-   "low": 8,
-   "typical": 15,
-   "high": 25,
+   "low": 4,
+   "typical": 8,
+   "high": 15,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 15,
-    "high": 25,
+    "low": 5,
+    "typical": 8,
+    "high": 15,
     "sell_days": 14,
-    "note": "Gute Plattform für einfache Damenmode und schnelle Verkäufe."
+    "note": "Gut für einfache Damenmode und schnelle Verkäufe an private Käuferinnen."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 12,
-    "high": 20,
-    "sell_days": 10,
-    "note": "Lokal gut verkäuflich, aber oft mit Preisverhandlung."
+    "low": 3,
+    "typical": 7,
+    "high": 12,
+    "sell_days": 21,
+    "note": "Eher lokal und preislich etwas niedriger, aber gut für unkomplizierte Abholung."
    },
    {
     "marketplace": "ebay",
-    "low": 7,
-    "typical": 14,
-    "high": 22,
-    "sell_days": 21,
-    "note": "Möglich, aber eher schwächer für ein markenloses Kleid."
+    "low": 4,
+    "typical": 8,
+    "high": 14,
+    "sell_days": 30,
+    "note": "Möglich, aber ohne Marke meist etwas weniger Nachfrage als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Gelbes ärmelloses Kleid Rollkragen",
-   "description": "Gelbes ärmelloses Kleid mit Rollkragen. Größe ist nicht angegeben, bitte Fotos beachten. Material ist auf dem Bild nicht erkennbar. Der Zustand wirkt gut, keine klaren Flecken oder Löcher auf dem Foto sichtbar. Privatverkauf.",
+   "title": "Gelbes ärmelloses Tunika-Kleid",
+   "description": "Gelbes ärmelloses Kleid/Tunika in leichter, lockerer Form. Größe ist nicht erkennbar, bitte Fotos beachten. Material und Marke sind nicht bekannt. Guter gebrauchter Zustand, keine sichtbaren Mängel auf dem Foto. Privatverkauf.",
    "hashtags": [
-    "kleid",
+    "tunikakleid",
     "gelb",
     "ärmellos",
-    "rollkragen",
+    "sommerkleid",
     "damenmode"
    ]
   },
   "tips": [
-   "Das Pflegeetikett und die Größenangabe noch separat fotografieren.",
-   "Den Stoff glatt aufhängen und bei Tageslicht fotografieren.",
-   "Für Vinted mit passenden Keywords wie Sommerkleid oder Minikleid einstellen."
+   "Ein Foto vom Etikett oder Größenlabel erhöht die Nachfrage.",
+   "Das Kleid sauber und glatt aufgehängt fotografieren, damit der Schnitt besser wirkt.",
+   "Im Frühling/Sommer einstellen, dann verkauft sich so etwas meist schneller."
   ],
-  "search_query": "gelbes Kleid Rollkragen",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine grobe Schätzung."
+  "search_query": "gelbes Tunika Kleid",
+  "note": "Ohne sichtbares Marken- oder Größenetikett ist die Preisbewertung nur grob möglich."
  }
 }

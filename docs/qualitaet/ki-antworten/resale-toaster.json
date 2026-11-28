@@ -18,14 +18,18 @@
   },
   "brand_confidence": "low",
   "condition": {
-   "grade": "good",
-   "flaws": [],
-   "summary": "Kein Modeartikel erkennbar. Es handelt sich um einen gebrauchten Toaster/kleinen Ofen mit sichtbarer Abnutzung und Verschmutzung, aber ohne klar erkennbare gravierende Beschädigung."
+   "grade": "fair",
+   "flaws": [
+    "deutliche Gebrauchsspuren",
+    "Rost/Verfärbungen an der Türkante",
+    "verschmutzt"
+   ],
+   "summary": "Das Gerät wirkt gebraucht und sichtbar abgenutzt; der genaue Funktionszustand ist aus dem Foto nicht sicher erkennbar."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 5,
+   "typical": 15,
+   "high": 25,
    "currency": "EUR"
   },
   "markets": [
@@ -35,37 +39,42 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend für Vinted, da kein Fashion-Artikel."
+    "note": "Nicht geeignet, da kein Modeartikel."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für Kleinanzeigen in dieser Kategorie ohne genauere Geräteangaben."
+    "low": 5,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 10,
+    "note": "Für lokale Abholung geeignet, aber wegen Zustand eher niedriger Preis."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für eBay als Mode-Resale-Schätzung; genaue Gerätekategorie fehlt."
+    "low": 5,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 20,
+    "note": "Kann als kleiner Toaster/Ofen mit Versand angeboten werden, aber der Zustand drückt den Preis."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "Kein Modeartikel auf dem Foto erkennbar. Daher keine belastbare Mode-Resale-Schätzung möglich. Bitte ein besseres Foto oder die genaue Artikelart senden. Private sale.",
-   "hashtags": []
+   "title": "Hamilton Beach Toasterofen gebraucht",
+   "description": "Gebrauchter Toasterofen von Hamilton Beach. Der Zustand ist sichtbar gebraucht mit deutlichen Gebrauchsspuren und Rost/Verfärbungen an der Türkante. Der Funktionszustand konnte auf dem Foto nicht geprüft werden. Privatverkauf.",
+   "hashtags": [
+    "Toasterofen",
+    "HamiltonBeach",
+    "Küchengerät",
+    "gebraucht"
+   ]
   },
   "tips": [
-   "Für eine genaue Bewertung bitte die genaue Geräteart und das Typenschild fotografieren.",
-   "Vor dem Verkauf gründlich reinigen und innen wie außen sauber fotografieren.",
-   "Falls es funktioniert, den Funktionszustand in der Anzeige klar angeben."
+   "Vor dem Verkauf gründlich reinigen und die Türkante möglichst säubern.",
+   "Ein Foto vom Typenschild und vom eingeschalteten Funktionstest erhöht das Vertrauen.",
+   "Am besten als Abholung anbieten, da das Gerät klein ist und der Zustand eher einfach."
   ],
-  "search_query": "",
-  "note": "Das Bild zeigt kein Kleidungsstück, keine Schuhe, Tasche oder Accessoire, sondern ein Küchengerät."
+  "search_query": "Hamilton Beach Toasterofen",
+  "note": "Der genaue Funktionszustand und das Modell sind auf dem Foto nicht sicher erkennbar."
  }
 }

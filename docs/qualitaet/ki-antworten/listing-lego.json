@@ -1,0 +1,170 @@
+{
+ "foto": {
+  "title": "File:LEGO display, Deutsche Museum, München (8194869177).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:LEGO_display,_Deutsche_Museum,_M%C3%BCnchen_(8194869177).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/LEGO_display%2C_Deutsche_Museum%2C_M%C3%BCnchen_%288194869177%29.jpg/1280px-LEGO_display%2C_Deutsche_Museum%2C_M%C3%BCnchen_%288194869177%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "LEGO System Bausteine Konvolut groß",
+   "brand": "LEGO",
+   "model": "System",
+   "kind": "hobby",
+   "condition": "good",
+   "condition_note": "Gebrauchter Zustand mit sichtbarer Spielnutzung; die Bausteine und Modelle wirken vollständig gemischt, eine Vollständigkeit kann ich aus dem Foto nicht bestätigen.",
+   "details": [
+    {
+     "label": "Marke",
+     "value": "LEGO"
+    },
+    {
+     "label": "Serie",
+     "value": "System"
+    },
+    {
+     "label": "Farbe",
+     "value": "mehrfarbig"
+    },
+    {
+     "label": "Art",
+     "value": "Baustein-Konvolut / Modelle"
+    },
+    {
+     "label": "Zustand",
+     "value": "gebraucht"
+    }
+   ],
+   "flaws": [
+    "sichtbare Gebrauchsspuren",
+    "Staub/Verunreinigungen möglich",
+    "Vollständigkeit nicht geprüft"
+   ],
+   "included": [
+    "mehrere LEGO-Bausteine und gebaute Modelle",
+    "mindestens 2 LEGO-Schachteln"
+   ]
+  },
+  "price": {
+   "low": 120,
+   "typical": 220,
+   "high": 380,
+   "currency": "EUR"
+  },
+  "asking_price": 240,
+  "min_price": 180,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 120,
+    "typical": 200,
+    "high": 320,
+    "sell_days": 21,
+    "note": "Für ein großes LEGO-Konvolut gut geeignet, aber nur mit guter Beschreibung und vielen Fotos."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 140,
+    "typical": 240,
+    "high": 400,
+    "sell_days": 18,
+    "note": "Kleinanzeigen ist stark für große Sammlungen und Abholung vor Ort."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 150,
+    "typical": 230,
+    "high": 380,
+    "sell_days": 24,
+    "note": "Auf eBay erreicht LEGO oft gute Preise, wenn die Fotos und Suchbegriffe stimmen."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "LEGO System Konvolut groß",
+    "description": "Großes LEGO-Konvolut mit vielen gebauten Modellen und gemischten Steinen.\nEs sind mehrere größere Bauwerke und auch Schachteln zu sehen.\nBitte die Fotos genau ansehen, Vollständigkeit kann ich nicht bestätigen.\nZustand: gebraucht mit sichtbaren Gebrauchsspuren.",
+    "category": "Spielzeug > Bausteine",
+    "condition_label": "Gut",
+    "keywords": [
+     "lego",
+     "bausteine",
+     "konvolut",
+     "system",
+     "spielzeug"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Großes LEGO System Konvolut mit Modellen",
+    "description": "Großes LEGO-Konvolut mit mehreren gebauten Modellen und vielen Steinen.\nZustand gebraucht mit sichtbaren Gebrauchsspuren; Vollständigkeit nicht geprüft, Staub/Verunreinigungen möglich.\nMit dabei sind die abgebildeten LEGO-Teile und Schachteln.\nNur Abholung sinnvoll, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Spielzeug & Familie > LEGO & Duplo",
+    "condition_label": "Gut",
+    "keywords": [
+     "LEGO",
+     "Konvolut",
+     "System",
+     "Bausteine",
+     "Sammlung"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "LEGO System großes bausteine-konvolut mit modellen gebraucht",
+    "description": "Großes LEGO System-Konvolut mit mehreren gebauten Modellen und gemischten Steinen.\nZustand: gebraucht, sichtbare Gebrauchsspuren; Vollständigkeit nicht geprüft.\nDetails: mehrfarbiges Konvolut, mehrere Bauwerke, Schachteln auf den Fotos sichtbar.\nLieferumfang: nur die auf den Fotos abgebildeten LEGO-Teile und Schachteln.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Spielzeug > Baukästen & Konstruktion > LEGO > LEGO Sets",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "LEGO",
+     "System",
+     "Konvolut",
+     "Bausteine",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "large_parcel",
+   "weight_kg": 15,
+   "packing_tip": "Die Teile am besten in mehrere stabile Kartons sortieren und Hohlräume mit Papier oder Luftpolster füllen."
+  },
+  "photo_check": {
+   "score": 58,
+   "good": [
+    "großes Motiv mit klar erkennbaren LEGO-Modellen",
+    "mehrere Ansichten des Konvoluts in einem Bild",
+    "Boxen/Verpackungen sind mit im Bild"
+   ],
+   "missing": [
+    "Nahaufnahme der Schachteln und möglicher Set-Nummern",
+    "Foto von fehlenden oder beschädigten Teilen, falls vorhanden",
+    "ein Bild des Gesamtumfangs ohne starke Spiegelung"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Sind alle Sets vollständig?",
+    "answer": "Das kann ich anhand der Fotos nicht sicher sagen; ich habe es nicht vollständig geprüft."
+   },
+   {
+    "question": "Sind die Originalkartons dabei?",
+    "answer": "Ja, die abgebildeten Schachteln sind mit dabei."
+   },
+   {
+    "question": "Gibt es viele Gebrauchsspuren?",
+    "answer": "Ja, es sind sichtbare Gebrauchsspuren und etwas Staub möglich."
+   },
+   {
+    "question": "Versand möglich?",
+    "answer": "Wegen des Umfangs ist Abholung am sinnvollsten; Versand kann ich gern prüfen."
+   }
+  ],
+  "search_query": "LEGO System Konvolut",
+  "note": "Die genaue Set-Zuordnung und Vollständigkeit sind auf dem Foto nicht sicher erkennbar."
+ }
+}

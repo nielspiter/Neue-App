@@ -1,0 +1,71 @@
+{
+ "foto": {
+  "title": "File:Parked bicycle with graffitied building facade and doors in Amsterdam.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg/1280px-Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Das Foto zeigt kein Fashion-Item, sondern ein Fahrrad. Der Zustand wirkt gebraucht, eine genaue Bewertung von Marke, Modell und möglichen Mängeln ist aus dem Bild nicht sicher möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet, da es sich nicht um Kleidung, Schuhe oder Accessoires handelt."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Fashion-Verkauf, aber als Fahrrad eher lokal auf Kleinanzeigen."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Fashion-Verkauf; für ein Fahrrad wäre eBay nur mit genauer Modellangabe sinnvoll."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "",
+   "description": "",
+   "hashtags": []
+  },
+  "tips": [
+   "Fotos von Marke, Rahmennummer und Schaltung machen.",
+   "Bremsen, Reifen und Kette vor dem Verkauf prüfen.",
+   "Fahrräder verkaufen sich meist lokal besser als per Versand."
+  ],
+  "search_query": "Fahrrad gebraucht",
+  "note": "Es ist kein Fashion-Artikel, daher keine belastbare Fashion-Resale-Schätzung."
+ }
+}

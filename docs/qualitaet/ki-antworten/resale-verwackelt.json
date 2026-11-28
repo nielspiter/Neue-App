@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Denimjeans2.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Denimjeans2.JPG/1280px-Denimjeans2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Jeans blau, Bootcut/weit",
+   "brand": "",
+   "category": "Jeans",
+   "size": "",
+   "color": "Blau",
+   "material": "Denim",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Auf dem Foto erkennbar insgesamt in gutem Zustand; die Aufnahme ist jedoch unscharf, daher sind Details zu Verschleiß, Waschung und eventuellen kleinen Mängeln nur eingeschränkt beurteilbar."
+  },
+  "price": {
+   "low": 5,
+   "typical": 10,
+   "high": 18,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 6,
+    "typical": 11,
+    "high": 18,
+    "sell_days": 14,
+    "note": "Gut für günstige Jeans mit großer Käuferbasis."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 9,
+    "high": 15,
+    "sell_days": 10,
+    "note": "Regional oft schnell verkaufbar, aber meist mit Verhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 5,
+    "typical": 10,
+    "high": 16,
+    "sell_days": 21,
+    "note": "Nur sinnvoll, wenn Schnitt oder Marke später noch klarer erkennbar wird."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Jeans blau Bootcut/weit",
+   "description": "Blaue Jeans in Bootcut-/weit geschnittener Form. Größe ist auf dem Foto nicht erkennbar, bitte der Etikettierung entnehmen. Material: Denim. Zustand insgesamt gut, keine sichtbaren Mängel auf dem Foto erkennbar. Privatverkauf.",
+   "hashtags": [
+    "jeans",
+    "blau",
+    "bootcut",
+    "denim",
+    "weit"
+   ]
+  },
+  "tips": [
+   "Ein scharfes Foto vom Etikett und Bund erhöht das Vertrauen.",
+   "Vor dem Einstellen waschen und glatt aufhängen.",
+   "Schnitt und Taille genau angeben, da das die Suche erleichtert."
+  ],
+  "search_query": "blaue bootcut jeans",
+  "note": "Die Bildqualität ist zu unscharf, daher sind Marke, Größe und Details nicht sicher bestimmbar."
+ }
+}
