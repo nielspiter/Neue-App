@@ -1,2 +1,2 @@
-# Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 7, 2026-11-28: Dialog Runde 1, Auftrag des Inhabers)
-dialog-astra-1: docs/qualitaet/gegenlesen/plan-einreichen.md docs/qualitaet/gegenlesen/dialog-claude-1.md docs/PORTFOLIO.md
+# Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 8, 2026-11-28: Dialog Runde 2, letzte)
+dialog-astra-2: docs/qualitaet/gegenlesen/plan-einreichen.md docs/qualitaet/gegenlesen/dialog-claude-1.md docs/qualitaet/gegenlesen/dialog-astra-1.md docs/qualitaet/gegenlesen/dialog-claude-2.md
