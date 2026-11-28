@@ -1,0 +1,86 @@
+{
+ "foto": {
+  "title": "File:Print, trade-card (BM 2004,1031.2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Print,_trade-card_(BM_2004,1031.2).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Print%2C_trade-card_%28BM_2004%2C1031.2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Motiv, Text und Rückseite nicht erkennbar",
+    "deutliche Abnutzung und Verschmutzung",
+    "Kanten/Ecken sichtbar beschädigt"
+   ],
+   "summary": "Auf dem Bild ist keine einzelne Sammelkarte erkennbar, sondern nur eine stark abgenutzte, textlose Rückseite oder ein anderes Objekt. Eine Identifikation ist daher nicht möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine Trading Card erkennbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine Trading Card erkennbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine Trading Card erkennbar ist."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Nicht sinnvoll, da keine identifizierbare Sammelkarte zu sehen ist."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Es lässt sich nicht prüfen, ob es sich überhaupt um eine Sammelkarte handelt; bitte Vorder- und Rückseite scharf und vollständig fotografieren."
+  },
+  "care_tips": [
+   "Falls es doch eine Karte ist, bitte in eine Schutzhülle legen.",
+   "Vorder- und Rückseite bei gutem Licht separat fotografieren.",
+   "Nicht weiter biegen oder knicken."
+  ],
+  "search_query": "",
+  "note": "Das Foto zeigt keine identifizierbare Trading Card, daher ist keine Preisabschätzung möglich."
+ }
+}

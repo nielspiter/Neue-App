@@ -1,0 +1,103 @@
+{
+ "foto": {
+  "title": "File:Peanuts, Egg, and Milk (33000737773).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peanuts,_Egg,_and_Milk_(33000737773).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg/1280px-Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Milch",
+    "amount": "ca. 250 ml im Glas",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.3
+   },
+   {
+    "name": "Ei",
+    "amount": "1 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 0.3
+   },
+   {
+    "name": "Nüsse",
+    "amount": "ca. 1 kleine Schale",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Nuss-Milch-Porridge mit Ei",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse"
+    ],
+    "missing": [
+     "Haferflocken",
+     "Honig oder Zucker"
+    ],
+    "steps": [
+     "Milch in einem Topf erhitzen.",
+     "Haferflocken einrühren und 5–7 Minuten sanft köcheln lassen.",
+     "Nüsse grob hacken und unterrühren oder darüber streuen.",
+     "Optional mit Honig oder Zucker süßen.",
+     "Das Ei separat hart kochen oder als Spiegelei dazu servieren."
+    ],
+    "kcal_per_serving": 320
+   },
+   {
+    "title": "Schnelles Milch-Omelett mit Nüssen",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse"
+    ],
+    "missing": [
+     "Mehl"
+    ],
+    "steps": [
+     "Ei mit etwas Milch verquirlen.",
+     "Optional 1–2 Esslöffel Mehl einrühren, damit es etwas stabiler wird.",
+     "Die Masse in einer Pfanne bei mittlerer Hitze stocken lassen.",
+     "Nüsse grob hacken und als Topping darübergeben.",
+     "Das Omelett zusammenklappen und sofort servieren."
+    ],
+    "kcal_per_serving": 220
+   },
+   {
+    "title": "Warmer Nussmilch-Drink mit Ei-Snack",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse",
+     "Ei"
+    ],
+    "missing": [
+     "Zimt oder Vanille"
+    ],
+    "steps": [
+     "Milch vorsichtig erwärmen, nicht kochen lassen.",
+     "Nüsse fein hacken und in Tassen verteilen.",
+     "Die warme Milch darüber gießen und kurz ziehen lassen.",
+     "Das Ei parallel weich oder hart kochen.",
+     "Mit etwas Zimt oder Vanille abschmecken und mit dem Ei servieren."
+    ],
+    "kcal_per_serving": 190
+   }
+  ],
+  "tip": "Die Milch zuerst verbrauchen und Nüsse trocken, kühl und luftdicht lagern."
+ }
+}

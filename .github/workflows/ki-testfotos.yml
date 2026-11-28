@@ -1,0 +1,136 @@
+# KI-Qualität mit echten Testfotos: schickt freie Fotos (Wikimedia Commons) über den lokal gestarteten Proxy
+# dieses Zweigs an die KI und prüft die Antworten. Zwei Fotosätze (Messlatte 3.0):
+#  - Entwicklung: qa/testfotos/faelle.json, öffentlich, läuft bei Änderungen an Rezepten oder Fällen.
+#  - Freigabe: verdeckt, verschlüsselt in qa/testfotos/freigabe.enc. Läuft nur, wenn qa/freigabe-anfrage.txt
+#    geändert wird. Öffentlich erscheinen nur Anzahlen (docs/qualitaet/ki-freigabe.md). Ein Sperrfehler macht ihn rot.
+# Kostenbremse im Skript (Monatsgrenze in scripts/qa_ki_eval.py).
+name: KI-Testfotos
+
+on:
+  workflow_dispatch:
+    inputs:
+      recipes:
+        description: "Rezept-IDs (Leerzeichen getrennt, leer = alle)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - claude/project-thread-hebc7k
+      - claude/project-thread-3eas0q
+    paths:
+      - "proxy/src/**"
+      - "qa/testfotos/**"
+      - "scripts/qa_ki_eval.py"
+      - "qa/freigabe-anfrage.txt"
+      - ".github/workflows/ki-testfotos.yml"
+
+concurrency:
+  group: ki-testfotos-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Proxy dieses Zweigs lokal starten
+        id: proxy
+        working-directory: proxy
+        run: |
+          [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
+          npm ci --silent
+          npm run registry
+          nohup node --experimental-strip-types ../qa/testfotos/local_proxy.ts > ../proxy.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/health && break; sleep 1; done
+          echo "PROXY_URL=http://127.0.0.1:8787" >> "$GITHUB_ENV"
+      - name: Testfotos auswerten
+        run: |
+          pip install --quiet pillow
+          python3 scripts/qa_ki_eval.py . --before "$BEFORE" $INPUT
+        env:
+          BEFORE: ${{ github.event.before }}
+          INPUT: ${{ github.event.inputs.recipes }}
+      - name: Verdeckten Freigabesatz prüfen
+        id: freigabe
+        if: always() && steps.proxy.outcome == 'success'
+        env:
+          BEFORE: ${{ github.event.before }}
+          QA_FREIGABE_SEED: ${{ secrets.OPENAI_API_KEY }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          pip install --quiet pillow cryptography
+          if [ ! -f qa/testfotos/freigabe.ci.pub ]; then
+            python3 scripts/qa_geheim.py ci-pub > qa/testfotos/freigabe.ci.pub
+            echo "Öffentlicher CI-Schlüssel neu abgelegt: qa/testfotos/freigabe.ci.pub" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          want=no
+          if [ "$EVENT" = workflow_dispatch ]; then want=yes
+          elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git diff --name-only "$BEFORE" HEAD | grep -qx 'qa/freigabe-anfrage.txt'; then want=yes; fi
+          # Nur auf dem Test-Zweig, damit das Einmischen in den Sammelzweig keinen zweiten (doppelt bezahlten) Lauf startet.
+          if [ "$EVENT" != workflow_dispatch ] && [ "$GITHUB_REF_NAME" != claude/project-thread-3eas0q ]; then want=no; fi
+          if [ "$want" != yes ]; then echo "Freigabesatz nicht angefragt."; exit 0; fi
+          if [ ! -f qa/testfotos/freigabe.enc ]; then echo "::warning::Freigabesatz fehlt (qa/testfotos/freigabe.enc)."; exit 0; fi
+          plain="$RUNNER_TEMP/freigabe.json"
+          if ! python3 scripts/qa_geheim.py decrypt-ci qa/testfotos/freigabe.enc "$plain" 2>/dev/null; then
+            echo "::error::Freigabesatz nicht entschlüsselbar (Secret erneuert?). CI-Schlüssel neu ausgeben lassen und Satz neu verschlüsseln."
+            rm -f qa/testfotos/freigabe.ci.pub; exit 1
+          fi
+          set +e
+          python3 scripts/qa_ki_eval.py . --satz freigabe --faelle "$plain"
+          code=$?
+          rm -f "$plain"
+          [ -f docs/qualitaet/ki-freigabe.md ] && cat docs/qualitaet/ki-freigabe.md >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+      - name: Kennzahlen zusammenführen
+        if: always()
+        run: |
+          python3 scripts/qa_kennzahlen.py . || true
+          [ -f docs/qualitaet/ki-auswertung.md ] && cat docs/qualitaet/ki-auswertung.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Aufgabe aktualisieren
+        if: always() && hashFiles('ki-issue.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create qualitaet --color FBCA04 --description "Automatische Qualitätsprüfung" 2>/dev/null || true
+          title="KI-Auswertung: Befunde"
+          n=$(cat ki-failures)
+          num=$(gh issue list --label qualitaet --state all --json number,title --jq ".[] | select(.title==\"$title\") | .number" | head -1)
+          if [ -z "$num" ]; then
+            if [ "$n" -gt 0 ]; then gh issue create --title "$title" --label qualitaet --body-file ki-issue.md; fi
+          else
+            gh issue edit "$num" --body-file ki-issue.md
+            if [ "$n" -gt 0 ]; then gh issue reopen "$num" 2>/dev/null || true
+            else gh issue close "$num" --comment "Alle Testfotos bestanden." 2>/dev/null || true; fi
+          fi
+      - name: Bericht ins Repo legen
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/qualitaet
+          [ -f qa/testfotos/freigabe.ci.pub ] && git add qa/testfotos/freigabe.ci.pub
+          git diff --cached --quiet && exit 0
+          git commit -m "KI-Testfotos: Bericht aktualisiert [skip ci]"
+          # Berichte sind abgeleitete Dateien: bei Konflikten gilt der neue Bericht dieses Laufs (-X theirs beim
+          # Rebase), danach werden die Kennzahlen aus dem zusammengeführten Stand neu berechnet.
+          for i in 1 2 3 4; do
+            git fetch -q origin "${GITHUB_REF_NAME}"
+            if ! git rebase -X theirs "origin/${GITHUB_REF_NAME}"; then git rebase --abort; sleep 5; continue; fi
+            python3 scripts/qa_kennzahlen.py . >/dev/null 2>&1 || true
+            git add docs/qualitaet
+            git diff --cached --quiet || git commit -q --amend --no-edit
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done

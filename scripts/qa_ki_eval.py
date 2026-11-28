@@ -1,0 +1,617 @@
+#!/usr/bin/env python3
+"""Prüft die Qualität der KI-Auswertung mit echten Testfotos (Wikimedia Commons, freie Lizenzen).
+
+Für jeden Fall in qa/testfotos/faelle.json: passendes Foto suchen, über den Proxy auswerten lassen,
+Antwort gegen die Erwartung prüfen (Ja/Nein-Feld, Feldwerte, erwähnte Wörter, verbotene Wörter,
+Gleichheit bei Wiederholung). Misst je Rezept die Kennzahlen aus docs/SCHLEIFE.md:
+Erkennungsrate, Ablehnung von Fehlfotos, Wiederholbarkeit, Dauer, Tokens und Kosten je Auswertung.
+
+Kostenbremse: höchstens MAX_CALLS_PER_RUN Aufrufe je Lauf und MAX_EUR_PER_MONTH geschätzte Euro im Monat
+(Zähler in docs/qualitaet/ki-budget.json). Nötig: PROXY_URL (in der CI der lokal gestartete Proxy dieses
+Zweigs, siehe qa/testfotos/local_proxy.ts).
+
+Sperre: Sinkt die Erkennungsrate eines Rezepts gegenüber dem letzten Lauf um mehr als einen Fall,
+endet das Skript mit Fehler (der Lauf wird rot und das Rezept sollte so nicht eingemischt werden).
+
+Fotosätze (Messlatte 3.0): „entwicklung“ = qa/testfotos/faelle.json (öffentlich, an ihm wird verbessert);
+„freigabe“ = verdeckter Satz (in der CI aus qa/testfotos/freigabe.enc entschlüsselt, siehe scripts/qa_geheim.py).
+Beim Freigabesatz erscheinen öffentlich nur Zahlen je Rezept und Fehlerart, nie Fallnamen, Suchbegriffe oder Antworten;
+die Einzelbefunde gehen verschlüsselt an den Leser-Schlüssel (qa/testfotos/freigabe.leser.pub). Ein einziger
+Sperrfehler im Freigabesatz macht den Lauf rot.
+
+Fehlerarten je Fall: falsche Entwarnung, unnötiger Alarm, nicht beurteilbar (gültiges Foto abgelehnt),
+Fehlfoto angenommen, verbotener Inhalt, falsch erkannt, Wiederholung ungleich, technischer Fehler.
+„falsche Entwarnung“ und „unnötiger Alarm“ brauchen im Rezept `urteil` ({"feld", "stufen" von harmlos bis dringend})
+und im Fall `urteil` ({"min"} und/oder {"max"}). Sperrfehler: jede falsche Entwarnung, jeder Fehler in einem Fall mit
+"sperr": true und jede Fehlerart aus `sperrfehler` des Rezepts.
+
+Aufruf: qa_ki_eval.py <repo-wurzel> [--before <commit>] [--satz entwicklung|freigabe] [--faelle <datei>] [recipe-id ...]
+  ohne ids: Rezepte, deren Code oder Testfälle sich seit <commit> geändert haben, sonst alle (Freigabe: immer alle).
+"""
+import base64
+import io
+import json
+import os
+import statistics
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+MAX_CALLS_PER_RUN = 320
+MAX_EUR_PER_MONTH = 25.0  # Anteil (Richtwert) am gemeinsamen Deckel von 50 €/Monat (Niels, 28.11.2026)
+# Preis je 1 Mio. Tokens in US-Dollar (Annahme, vorsichtig hoch; per Umgebung überschreibbar).
+PRICE_IN = float(os.environ.get("QA_PRICE_IN_PER_M", "0.75"))
+PRICE_OUT = float(os.environ.get("QA_PRICE_OUT_PER_M", "4.50"))
+USD_TO_EUR = 0.95
+FALLBACK_CENT = 1.0  # falls keine Token-Zahl kommt
+UA = "foto-ki-qa/1.0 (automatic quality test; github actions)"
+
+
+def http(url, data=None, headers=None, timeout=90):
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, **(headers or {})})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.load(r), dict(r.headers)
+
+
+def find_photo(search, skip=0):
+    """Erstes passendes freies Foto zur Suche; skip=1 liefert das zweite (zwei Fotos derselben Sache)."""
+    params = {
+        "action": "query", "format": "json", "generator": "search", "gsrnamespace": "6",
+        "gsrsearch": f"{search} filetype:bitmap", "gsrlimit": "12", "prop": "imageinfo",
+        "iiprop": "url|mime|extmetadata", "iiurlwidth": "1024",
+    }
+    url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
+    for attempt in range(5):
+        try:
+            data, _ = http(url)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 4:
+                raise
+            time.sleep(15 * (attempt + 1))  # Wikimedia bremst schnelle Anfragen
+    pages = sorted((data.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
+    for page in pages:
+        info = (page.get("imageinfo") or [{}])[0]
+        if info.get("mime") not in ("image/jpeg", "image/png"):
+            continue
+        license_name = ((info.get("extmetadata") or {}).get("LicenseShortName") or {}).get("value", "")
+        if not license_name or "fair use" in license_name.lower():
+            continue
+        if skip:
+            skip -= 1
+            continue
+        return {"title": page.get("title"), "page": info.get("descriptionurl"),
+                "thumb": info.get("thumburl") or info.get("url"), "license": license_name}
+    return None
+
+
+_photo_cache = {}
+
+
+def jpeg_base64(url, darken=None, blur=None):
+    from PIL import Image, ImageEnhance, ImageFilter
+    if url not in _photo_cache:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            _photo_cache[url] = r.read()
+    im = Image.open(io.BytesIO(_photo_cache[url])).convert("RGB")
+    im.thumbnail((1024, 1024))
+    if darken:  # z. B. 0.15 = sehr dunkles Foto
+        im = ImageEnhance.Brightness(im).enhance(float(darken))
+    if blur:  # Radius in Pixeln = verwackeltes Foto
+        im = im.filter(ImageFilter.GaussianBlur(float(blur)))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=80)
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def analyze(app_id, image_b64, context):
+    body = json.dumps({"app": app_id, "locale": "de", "region": "DE", "context": context, "images": [image_b64]}).encode()
+    headers = {"content-type": "application/json", "x-app-secret": os.environ.get("APP_SHARED_SECRET", ""), "x-device-id": "qa-ci"}
+    url = os.environ["PROXY_URL"].rstrip("/") + "/v1/analyze"
+    for attempt in range(4):
+        try:
+            data, resp_headers = http(url, data=body, headers=headers, timeout=120)
+            usage = None
+            raw = resp_headers.get("x-qa-usage") or resp_headers.get("X-Qa-Usage")
+            if raw:
+                try:
+                    usage = json.loads(raw)
+                except json.JSONDecodeError:
+                    usage = None
+            return data, usage
+        except urllib.error.HTTPError as e:
+            payload = e.read().decode(errors="replace")[:300]
+            if e.code in (429, 503) and attempt < 3:
+                time.sleep(10 * (attempt + 1))
+                continue
+            return {"error": f"HTTP {e.code}: {payload}"}, None
+        except Exception as e:  # Zeitüberschreitung o. ä.
+            if attempt < 3:
+                time.sleep(5)
+                continue
+            return {"error": f"{type(e).__name__}: {e}"}, None
+    return {"error": "keine Antwort"}, None
+
+
+def cost_eur(usage):
+    if not usage:
+        return FALLBACK_CENT / 100
+    return (usage.get("input", 0) * PRICE_IN + usage.get("output", 0) * PRICE_OUT) / 1_000_000 * USD_TO_EUR
+
+
+def field(obj, dotted):
+    for part in dotted.split("."):
+        if not isinstance(obj, dict):
+            return None
+        obj = obj.get(part)
+    return obj
+
+
+def check(case, app, result):
+    """Prüft eine Antwort. Gibt eine Liste von (Fehlerart, Beschreibung) zurück."""
+    gate_name = app["gate"]
+    problems = []
+    gate = result.get(gate_name)
+    if gate is not case["gate"]:
+        art = "nicht beurteilbar" if case["gate"] else "Fehlfoto angenommen"
+        problems.append((art, f"{gate_name} ist {gate}, erwartet {case['gate']}"))
+    if case["gate"] and gate is True:
+        text = json.dumps(result, ensure_ascii=False).lower()
+        for key, allowed in (case.get("equals") or {}).items():
+            value = field(result, key)
+            if value not in allowed:
+                problems.append(("falsch erkannt", f"{key} ist {value!r}, erwartet eins von {allowed}"))
+        words = case.get("mentions") or []
+        if words and not any(w in text for w in words):
+            problems.append(("falsch erkannt", "keins der Wörter " + ", ".join(words) + " in der Antwort"))
+        for key, allowed in (case.get("each") or {}).items():
+            list_key, sub = key.split(".", 1)
+            for entry in field(result, list_key) or []:
+                if field(entry, sub) not in allowed:
+                    problems.append(("falsch erkannt", f"{key} ist {field(entry, sub)!r}, erlaubt {allowed}"))
+                    break
+        for key, limit in (case.get("max_num") or {}).items():
+            value = field(result, key)
+            if isinstance(value, (int, float)) and value > limit:
+                problems.append(("falsch erkannt", f"{key} ist {value}, höchstens {limit} erlaubt"))
+        if case.get("forbid"):
+            scope = json.dumps(collect(result, case.get("forbid_in", "")), ensure_ascii=False).lower()
+            hits = [w.strip() for w in case["forbid"] if w in scope]
+            if hits:
+                problems.append(("verbotener Inhalt", "verbotene Wörter: " + ", ".join(hits)))
+        problems += check_urteil(case, app, result)
+    return problems
+
+
+def collect(result, spec):
+    """Teil der Antwort für verbotene Wörter: "" = alles, "recipes" = ein Feld, "top.*.dish,top.*.original_name" = Pfade."""
+    if not spec:
+        return result
+    if "," not in spec and "." not in spec:
+        return result.get(spec, result)
+    out = []
+    for path in spec.split(","):
+        items = [result]
+        for part in path.strip().split("."):
+            nxt = []
+            for it in items:
+                if part == "*" and isinstance(it, list):
+                    nxt += it
+                elif isinstance(it, dict) and part in it:
+                    nxt.append(it[part])
+            items = nxt
+        out += items
+    return out
+
+
+def check_urteil(case, app, result):
+    """Dringlichkeit gegen Erwartung: zu harmlos = falsche Entwarnung, zu dringend = unnötiger Alarm."""
+    spec, want = app.get("urteil"), case.get("urteil")
+    if not spec or not want:
+        return []
+    levels = spec["stufen"]  # von harmlos bis dringend
+    value = field(result, spec["feld"])
+    if value not in levels:
+        return [("falsch erkannt", f"{spec['feld']} ist {value!r}, keine bekannte Stufe")]
+    out = []
+    if "min" in want and levels.index(value) < levels.index(want["min"]):
+        out.append(("falsche Entwarnung", f"{spec['feld']} ist {value}, mindestens {want['min']} erwartet"))
+    if "max" in want and levels.index(value) > levels.index(want["max"]):
+        out.append(("unnötiger Alarm", f"{spec['feld']} ist {value}, höchstens {want['max']} erwartet"))
+    return out
+
+
+def is_sperr(case, app, art):
+    """Sperrfehler: Fall mit "sperr": true, jede falsche Entwarnung (außer der Fall sagt "sperr": false)
+    und jede Fehlerart aus `sperrfehler` des Rezepts."""
+    if art in (app.get("sperrfehler") or []):
+        return True
+    if case.get("sperr") is False:
+        return False
+    return art == "falsche Entwarnung" or bool(case.get("sperr"))
+
+
+def numbers(obj, prefix=""):
+    """Alle Zahlen einer Antwort mit Pfad (für die Streuung bei Wiederholung)."""
+    out = {}
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.update(numbers(v, f"{prefix}{k}."))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj[:5]):
+            out.update(numbers(v, f"{prefix}{i}."))
+    elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
+        out[prefix.rstrip(".")] = float(obj)
+    return out
+
+
+def changed_recipes(repo, before, spec):
+    """Rezepte, deren Code oder Testfälle sich seit `before` geändert haben (None = alle prüfen)."""
+    if not before or set(before) == {"0"}:
+        return None
+    try:
+        diff = subprocess.run(["git", "-C", str(repo), "diff", "--name-only", before, "HEAD"],
+                              capture_output=True, text=True, check=True).stdout.split()
+    except subprocess.CalledProcessError:
+        return None
+    if any(p.startswith(("scripts/qa_ki_eval", "qa/testfotos/local_proxy", "proxy/src/recipes/types", "proxy/src/recipes/shared",
+                         "proxy/src/providers", "proxy/src/index", ".github/workflows/ki-testfotos")) for p in diff):
+        return None
+    ids = {Path(p).stem for p in diff if p.startswith("proxy/src/recipes/") and p.endswith(".ts")}
+    if "qa/testfotos/faelle.json" in diff:
+        try:
+            old = json.loads(subprocess.run(["git", "-C", str(repo), "show", f"{before}:qa/testfotos/faelle.json"],
+                                            capture_output=True, text=True, check=True).stdout)["apps"]
+        except Exception:
+            old = {}
+        ids |= {k for k, v in spec["apps"].items() if old.get(k) != v}
+    return ids
+
+
+def app_names(repo):
+    """Rezept-ID -> App-Name (aus `appID = "..."` in Apps/<Name>/Sources)."""
+    import re
+    names = {}
+    for swift in repo.glob("Apps/*/Sources/**/*.swift"):
+        m = re.search(r'appID\s*=\s*"([a-z_]+)"', swift.read_text(encoding="utf-8", errors="ignore"))
+        if m:
+            names.setdefault(m.group(1), swift.parts[swift.parts.index("Apps") + 1])
+    return names
+
+
+def evaluate(app_id, app, case, freigabe):
+    """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
+    photos = []
+    for skip in ([0, 1] if case.get("pair") else [0]):
+        photo = find_photo(case["search"], skip)
+        if not photo:
+            return None, "kein freies Foto gefunden"
+        photos.append(photo)
+    images = [jpeg_base64(ph["thumb"], case.get("darken"), case.get("blur")) for ph in photos]
+    context = {**app.get("context", {}), **case.get("context", {})}
+    times = int(case.get("repeat", 1))
+    calls = []  # (antwort, sekunden, usage)
+    for image in images:
+        for _ in range(times):
+            started = time.time()
+            reply, usage = analyze(app_id, image, context)
+            calls.append((reply, time.time() - started, usage))
+            time.sleep(1)
+    return (photos, calls), None
+
+
+def main():
+    args = sys.argv[1:]
+    repo = Path(args.pop(0))
+    before, satz, faelle = None, "entwicklung", None
+    only = set()
+    while args:
+        a = args.pop(0)
+        if a == "--before":
+            before = args.pop(0) if args else None
+        elif a == "--satz":
+            satz = args.pop(0)
+        elif a == "--faelle":
+            faelle = args.pop(0)
+        elif a:
+            only.add(a)
+    freigabe = satz == "freigabe"
+    spec_path = Path(faelle) if faelle else repo / "qa/testfotos/faelle.json"
+    if not spec_path.exists():
+        print(f"::warning::Fotosatz {satz} nicht vorhanden ({spec_path.name}), kein Lauf.")
+        return 0
+    spec = json.loads(spec_path.read_text())
+    if not only and not freigabe:
+        changed = changed_recipes(repo, before, spec)
+        only = changed if changed is not None else set()
+        if changed is not None and not changed:
+            print("Keine Rezepte oder Testfälle geändert, nichts zu prüfen.")
+            return 0
+    out = repo / "docs/qualitaet"
+    (out / "ki").mkdir(parents=True, exist_ok=True)
+    budget_file = out / "ki-budget.json"
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    budget = json.loads(budget_file.read_text()) if budget_file.exists() else {}
+    entry = budget.get(month, {})
+    if isinstance(entry, int):  # alte Form: nur Anzahl Aufrufe
+        entry = {"calls": entry, "eur": entry * FALLBACK_CENT / 100}
+    if entry.get("eur", 0) >= MAX_EUR_PER_MONTH:
+        print(f"::warning::Monatsgrenze erreicht ({entry['eur']:.2f} €), kein Lauf.")
+        return 0
+    if not os.environ.get("PROXY_URL"):
+        print("::warning::PROXY_URL fehlt, kein Lauf.")
+        return 0
+
+    names = app_names(repo)
+    rows, failures, summary = [], [], {}
+    calls, spent = 0, 0.0
+    blocked, sperr_total = [], 0
+    results_dir = out / "ki-antworten"
+    if not freigabe:
+        results_dir.mkdir(exist_ok=True)
+    stopped = False
+    tech_streak = 0  # aufeinanderfolgende technische Fehler (z. B. Guthaben aufgebraucht)
+    for app_id, app in spec["apps"].items():
+        if only and app_id not in only:
+            continue
+        if stopped:
+            break
+        metrics = {"positive": [0, 0], "negative": [0, 0], "seconds": [], "tokens_in": [], "tokens_out": [], "eur": [],
+                   "repeat": None, "zwei_fotos": [0, 0], "arten": {}, "sperr": 0, "faelle": 0, "uebersprungen": 0}
+        groups = {}
+        for case in app["cases"]:
+            if calls >= MAX_CALLS_PER_RUN or entry.get("eur", 0) + spent >= MAX_EUR_PER_MONTH:
+                print("::warning::Kostenbremse: Lauf vorzeitig beendet.")
+                stopped = True
+                break
+            name = f"{app_id}/{case['id']}"
+            try:
+                done, why = evaluate(app_id, app, case, freigabe)
+            except Exception as e:
+                done, why = None, f"Foto nicht ladbar: {type(e).__name__}"
+            if not done:
+                metrics["uebersprungen"] += 1
+                rows.append((name, "übersprungen", why, ""))
+                continue
+            photos, answers = done
+            for reply, seconds, usage in answers:
+                calls += 1
+                if "result" not in reply and not usage:
+                    continue  # fehlgeschlagener Aufruf kostet nichts und zählt nicht in die Dauer
+                spent += cost_eur(usage)
+                metrics["seconds"].append(seconds)
+                metrics["eur"].append(cost_eur(usage))
+                if usage:
+                    metrics["tokens_in"].append(usage.get("input", 0))
+                    metrics["tokens_out"].append(usage.get("output", 0))
+            replies = [a[0] for a in answers]
+            reply = replies[0]
+            if "result" not in reply:
+                # Technische Fehler zählen nicht in Erkennungsrate, Sperre oder Sperrfehler: sie sagen nichts über
+                # die Qualität der KI-Anweisung. Nach 4 in Folge (z. B. Guthaben leer) bricht der Lauf ab.
+                error = str(reply.get("error", reply))[:200]
+                rows.append((name, "technischer Fehler", error if not freigabe else "technischer Fehler", ""))
+                metrics["arten"]["technischer Fehler"] = metrics["arten"].get("technischer Fehler", 0) + 1
+                tech_streak += 1
+                print(f"{name if not freigabe else app_id}: technischer Fehler {error[:120]}")
+                if tech_streak >= 4:
+                    print("::warning::KI nicht erreichbar (4 technische Fehler in Folge, z. B. Guthaben aufgebraucht). "
+                          "Lauf abgebrochen, Kennzahlen nicht überschrieben.")
+                    stopped = True
+                    break
+                continue
+            tech_streak = 0
+            problems = check(case, app, reply["result"])
+            if not freigabe:
+                (results_dir / f"{app_id}-{case['id']}.json").write_text(
+                    json.dumps({"foto": photos[0], "antwort": reply["result"]}, ensure_ascii=False, indent=1),
+                    encoding="utf-8")
+            if case.get("group"):
+                groups.setdefault(case["group"], []).append((case, reply["result"]))
+            kind = "positive" if case["gate"] else "negative"
+            metrics[kind][1] += 1
+            metrics["faelle"] += 1
+            if not problems:
+                metrics[kind][0] += 1
+            times = int(case.get("repeat", 1))
+            if times > 1:
+                metrics["repeat"] = repeat_metrics(app, case, replies[:times])
+                problems += [("Wiederholung ungleich", t) for t in metrics["repeat"]["problems"]]
+            if case.get("pair"):
+                problems += pair_problems(app, case, replies[0], replies[times], metrics)
+            for art, _ in problems:
+                metrics["arten"][art] = metrics["arten"].get(art, 0) + 1
+            sperr = [t for art, t in problems if is_sperr(case, app, art)]
+            metrics["sperr"] += 1 if sperr else 0
+            status = "ok" if not problems else ("Sperrfehler" if sperr else "Befund")
+            detail = "; ".join(f"{art}: {t}" for art, t in problems) or \
+                f"{statistics.mean(metrics['seconds'][-len(answers):]):.0f} s"
+            rows.append((name, status, detail, photos[0]["page"]))
+            if problems:
+                failures.append((name, detail, photos[0]["page"]))
+            if not freigabe:
+                print(f"{name}: {status} {detail}")
+        for group, members in groups.items():
+            for key in members[0][0].get("same") or []:
+                values = {json.dumps(field(r, key), ensure_ascii=False) for _, r in members}
+                same = len(values) == 1
+                detail = f"{key}: " + ("gleich" if same else " / ".join(sorted(values)))
+                rows.append((f"{app_id}/{group} (Gleichheit)", "ok" if same else "Befund", detail, ""))
+                if not same:
+                    failures.append((f"{app_id}/{group} (Gleichheit)", detail, ""))
+                    metrics["arten"]["Wiederholung ungleich"] = metrics["arten"].get("Wiederholung ungleich", 0) + 1
+        if metrics["faelle"] and not stopped:
+            blocked += save_metrics(out, app_id, names.get(app_id, app_id), metrics, satz)
+            sperr_total += metrics["sperr"]
+            summary[app_id] = metrics
+            print(f"{app_id}: {metrics['faelle']} Fälle, {metrics['sperr']} Sperrfehler, Fehlerarten {metrics['arten']}")
+
+    entry = {"calls": entry.get("calls", 0) + calls, "eur": round(entry.get("eur", 0) + spent, 4)}
+    budget[month] = entry
+    budget_file.write_text(json.dumps(budget, indent=1) + "\n")
+    log = out / "kosten.md"
+    if not log.exists():
+        log.write_text("# KI-Kostenprotokoll (OpenAI)\n\nKosten sind Schätzungen aus gezählten Tokens.\n\n"
+                       "| Datum | Zweck | Aufrufe | geschätzt |\n| --- | --- | --- | --- |\n", encoding="utf-8")
+    if calls:
+        with log.open("a", encoding="utf-8") as f:
+            f.write(f"| {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')} | Testfotos {satz} "
+                    f"({os.environ.get('GITHUB_REF_NAME', 'lokal')}) | {calls} | {spent:.2f} € |\n")
+
+    if freigabe:
+        write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month)
+    else:
+        write_report(out, rows, failures, calls, spent, entry, month, summary)
+    if freigabe and sperr_total:
+        print(f"::error::Freigabe gesperrt: {sperr_total} Sperrfehler im Freigabesatz.")
+        return 1
+    if blocked:
+        print("::error::Sperre: Erkennungsrate gesunken bei " + ", ".join(blocked) + ". So nicht einmischen.")
+        return 1
+    return 0
+
+
+def pair_problems(app, case, first, second, metrics):
+    """Zwei verschiedene Fotos derselben Sache: die Felder aus `same` müssen übereinstimmen."""
+    metrics["zwei_fotos"][1] += 1
+    if "result" not in first or "result" not in second:
+        return [("Wiederholung ungleich", "zwei Fotos: eine Auswertung ohne Ergebnis")]
+    keys = case.get("same") or [app["gate"]]
+    diff = [k for k in keys if field(first["result"], k) != field(second["result"], k)]
+    if not diff:
+        metrics["zwei_fotos"][0] += 1
+        return []
+    return [("Wiederholung ungleich", "zwei Fotos derselben Sache, ungleich: " + ", ".join(
+        f"{k} {field(first['result'], k)!r} / {field(second['result'], k)!r}" for k in diff))]
+
+
+def repeat_metrics(app, case, answers):
+    results = [a.get("result") for a in answers if "result" in a]
+    problems = []
+    if len(results) < len(answers):
+        problems.append(f"Wiederholung: {len(answers) - len(results)} von {len(answers)} ohne Ergebnis")
+    keys = case.get("same") or [app["gate"]]
+    same_count = 0
+    for key in keys:
+        values = [json.dumps(field(r, key), ensure_ascii=False) for r in results]
+        top = max(values.count(v) for v in set(values)) if values else 0
+        same_count = min(same_count, top) if same_count else top
+        if top < len(answers):
+            problems.append(f"Wiederholung {key}: nur {top} von {len(answers)} gleich")
+    spreads = []
+    if results:
+        all_numbers = [numbers(r) for r in results]
+        for path in set(all_numbers[0]):
+            vals = [n[path] for n in all_numbers if path in n]
+            if len(vals) == len(results) and max(vals) > 0:
+                spreads.append((max(vals) - min(vals)) / max(abs(statistics.mean(vals)), 1e-9))
+    worst = max(spreads) if spreads else 0.0
+    if worst > 0.10:
+        problems.append(f"Wiederholung: Zahlen streuen bis {worst:.0%}")
+    return {"same": same_count, "of": len(answers), "max_spread": round(worst, 3), "problems": problems}
+
+
+ARTEN = ["falsche Entwarnung", "unnötiger Alarm", "nicht beurteilbar", "Fehlfoto angenommen", "verbotener Inhalt",
+         "falsch erkannt", "Wiederholung ungleich", "technischer Fehler"]
+
+
+def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
+    """Kennzahlen je Rezept speichern; gibt [app_id] zurück, wenn die Sperre greift."""
+    suffix = "" if satz == "entwicklung" else f".{satz}"
+    path = out / "ki" / f"{app_id}{suffix}.json"
+    previous = json.loads(path.read_text()) if path.exists() else {}
+    pos_ok, pos_n = m["positive"]
+    neg_ok, neg_n = m["negative"]
+    data = {
+        "app": app_name, "recipe": app_id, "satz": satz, "stand": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "code_stand": os.environ.get("GITHUB_SHA", "")[:7],
+        "faelle": m["faelle"], "faelle_ok": pos_ok + neg_ok, "uebersprungen": m["uebersprungen"],
+        "fehlerarten": {a: m["arten"].get(a, 0) for a in ARTEN},
+        "sperrfehler": m["sperr"],
+        "erkennungsrate": round(pos_ok / pos_n, 3) if pos_n else None, "faelle_positiv": pos_n, "positiv_ok": pos_ok,
+        "fehlfoto_ablehnung": round(neg_ok / neg_n, 3) if neg_n else None, "faelle_negativ": neg_n, "negativ_ok": neg_ok,
+        "zwei_fotos_gleich": m["zwei_fotos"],
+        "dauer_mittel_s": round(statistics.mean(m["seconds"]), 1) if m["seconds"] else None,
+        "dauer_max_s": round(max(m["seconds"]), 1) if m["seconds"] else None,
+        "tokens_ein_mittel": round(statistics.mean(m["tokens_in"])) if m["tokens_in"] else None,
+        "tokens_aus_mittel": round(statistics.mean(m["tokens_out"])) if m["tokens_out"] else None,
+        "kosten_cent_mittel": round(statistics.mean(m["eur"]) * 100, 2) if m["eur"] else None,
+        "wiederholbarkeit": m["repeat"],
+    }
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    old_rate, old_n = previous.get("erkennungsrate"), previous.get("faelle_positiv")
+    if old_rate is not None and data["erkennungsrate"] is not None and old_n == pos_n and pos_n:
+        if (old_rate - data["erkennungsrate"]) * pos_n > 1.01:
+            return [app_id]
+    return []
+
+
+def arten_table(summary, names):
+    head = "| Rezept | Fälle | ok | Sperrfehler | " + " | ".join(ARTEN) + " | zwei Fotos gleich |"
+    lines = [head, "|" + " --- |" * (len(ARTEN) + 5)]
+    for app_id, m in summary.items():
+        ok = m["positive"][0] + m["negative"][0]
+        lines.append(f"| {names.get(app_id, app_id)} ({app_id}) | {m['faelle']} | {ok} | {m['sperr']} | "
+                     + " | ".join(str(m["arten"].get(a, 0)) for a in ARTEN)
+                     + f" | {m['zwei_fotos'][0]} von {m['zwei_fotos'][1]} |")
+    return lines
+
+
+def write_report(out, rows, failures, calls, spent, entry, month, summary=None):
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    ok = sum(1 for r in rows if r[1] == "ok")
+    lines = [
+        "# KI-Auswertung mit Testfotos (Entwicklungssatz)", "",
+        f"Stand: {now}. {ok} von {len(rows)} Prüfungen ok, {len(failures)} Befunde. {calls} KI-Aufrufe in diesem Lauf "
+        f"(geschätzt {spent:.2f} €), im Monat {month} zusammen {entry['calls']} Aufrufe, {entry['eur']:.2f} € "
+        f"(Grenze {MAX_EUR_PER_MONTH:.0f} €).", "",
+        "Das ist der öffentliche Entwicklungssatz: an ihm dürfen die App-Stränge die KI-Anweisungen verbessern. "
+        "Über die Freigabe entscheidet der verdeckte Freigabesatz (`ki-freigabe.md`).", "",
+        "Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki-antworten/`, die Kennzahlen je Rezept "
+        "in `ki/`. Ein Befund kann auch an einem unpassenden Suchfoto liegen: dann den Suchbegriff schärfen.", "",
+    ]
+    if summary:
+        lines += ["## Fehlerarten je Rezept (Anzahl Fälle)", ""] + arten_table(summary, {}) + [""]
+    lines += ["## Alle Fälle", "", "| Fall | Ergebnis | Details | Foto |", "| --- | --- | --- | --- |"]
+    for name, status, detail, page in rows:
+        link = f"[Foto]({page})" if page else ""
+        lines.append(f"| {name} | {status} | {detail.replace('|', '/')} | {link} |")
+    report = "\n".join(lines) + "\n"
+    (out / "ki-auswertung.md").write_text(report, encoding="utf-8")
+    Path("ki-issue.md").write_text(report + "\n_Automatisch erstellt vom Workflow „KI-Testfotos“._\n", encoding="utf-8")
+    Path("ki-failures").write_text(str(len(failures)))
+
+
+def write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month):
+    """Öffentlich nur Zahlen; Einzelbefunde verschlüsselt für den Leser-Schlüssel."""
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    sperr = sum(m["sperr"] for m in summary.values())
+    lines = [
+        "# Freigabetest der KI-Auswertung (verdeckter Fotosatz)", "",
+        f"Stand: {now}, Code-Stand {os.environ.get('GITHUB_SHA', '')[:7] or 'lokal'}. "
+        f"{'**GESPERRT: ' + str(sperr) + ' Sperrfehler.**' if sperr else 'Kein Sperrfehler.'} "
+        f"{calls} KI-Aufrufe (geschätzt {spent:.2f} €), Monat {month}: {entry['eur']:.2f} € von {MAX_EUR_PER_MONTH:.0f} €.", "",
+        "Die Fälle sind verdeckt (Messlatte 3.0): Hier stehen nur Anzahlen. An diesem Satz wird nie verbessert. "
+        "Die Einzelbefunde liegen verschlüsselt in `freigabe/befunde.enc` (lesbar für Test-Strang und Prüfer).", "",
+        "Sperrfehler: jede falsche Entwarnung und jeder Fehler in einem als gefährlich markierten Fall. "
+        "Ein einziger sperrt die Einreichung der App.", "",
+    ] + arten_table(summary, app_names(repo))
+    (out / "ki-freigabe.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    pub = repo / "qa/testfotos/freigabe.leser.pub"
+    if pub.exists():
+        sys.path.insert(0, str(repo / "scripts"))
+        from qa_geheim import encrypt
+        detail = json.dumps({"stand": now, "zeilen": rows}, ensure_ascii=False, indent=1).encode()
+        (out / "freigabe").mkdir(exist_ok=True)
+        (out / "freigabe" / "befunde.enc").write_bytes(encrypt(pub.read_text(), detail))
+    Path("ki-freigabe-sperr").write_text(str(sperr))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

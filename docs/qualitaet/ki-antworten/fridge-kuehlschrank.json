@@ -1,0 +1,161 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "ca. 4 Stück",
+    "category": "other",
+    "use_within_days": 14,
+    "est_value": 1
+   },
+   {
+    "name": "Milch",
+    "amount": "ca. 1 kleine Flasche/Karton",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.2
+   },
+   {
+    "name": "Joghurt/Quark im Becher",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.9
+   },
+   {
+    "name": "Leerdose mit geschnittenen Tomaten oder ähnlichem Inhalt",
+    "amount": "1 kleiner Behälter",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1.5
+   },
+   {
+    "name": "Salat-/Gemüsebeutel im unteren Fach",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 2
+   },
+   {
+    "name": "Paprika bzw. längliche Gemüse-Schote",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 0.9
+   },
+   {
+    "name": "Käse/Frischkäse in kleinen Bechern",
+    "amount": "2–3 kleine Behälter",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 2.5
+   },
+   {
+    "name": "Brot/Wraps nicht klar erkennbar",
+    "amount": "unbestimmt",
+    "category": "grains",
+    "use_within_days": 5,
+    "est_value": 0
+   },
+   {
+    "name": "Saucen und Dressings in den Türfächern",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 8
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 120,
+    "est_value": 1.2
+   },
+   {
+    "name": "Ketchup",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 120,
+    "est_value": 1.2
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gemüse-Omelett mit Käse",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Milch",
+     "Paprika bzw. längliche Gemüse-Schote",
+     "Käse/Frischkäse in kleinen Bechern"
+    ],
+    "missing": [
+     "Butter oder Öl zum Braten"
+    ],
+    "steps": [
+     "Eier mit etwas Milch verquirlen und würzen.",
+     "Paprika klein schneiden.",
+     "Gemüse in einer Pfanne kurz anbraten.",
+     "Eimasse dazugeben und stocken lassen.",
+     "Käse darübergeben, zusammenklappen und servieren."
+    ],
+    "kcal_per_serving": 320
+   },
+   {
+    "title": "Schneller Salat mit Joghurt-Dressing",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Salat-/Gemüsebeutel im unteren Fach",
+     "Joghurt/Quark im Becher",
+     "Saucen und Dressings in den Türfächern"
+    ],
+    "missing": [
+     "Zitrone oder Essig"
+    ],
+    "steps": [
+     "Salat waschen oder direkt verwenden, falls schon vorbereitet.",
+     "Joghurt mit etwas Essig oder Zitronensaft verrühren.",
+     "Mit Salz, Pfeffer und einem Spritzer Dressing abschmecken.",
+     "Salat mischen und auf zwei Teller verteilen.",
+     "Optional mit Käse oder einem gekochten Ei ergänzen."
+    ],
+    "kcal_per_serving": 180
+   },
+   {
+    "title": "Tomaten-Käse-Eierpfanne",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Leerdose mit geschnittenen Tomaten oder ähnlichem Inhalt",
+     "Eier",
+     "Käse/Frischkäse in kleinen Bechern",
+     "Paprika bzw. längliche Gemüse-Schote"
+    ],
+    "missing": [
+     "Zwiebel"
+    ],
+    "steps": [
+     "Paprika klein schneiden und in einer Pfanne anbraten.",
+     "Tomaten bzw. den sichtbaren Behälterinhalt dazugeben.",
+     "Alles 3–5 Minuten köcheln lassen.",
+     "Eier direkt in die Pfanne schlagen oder verquirlt zugeben.",
+     "Käse unterrühren oder obenauf schmelzen lassen und warm servieren."
+    ],
+    "kcal_per_serving": 290
+   }
+  ],
+  "tip": "Verbrauche zuerst die offenen Becher und frischen Gemüseteile, weil sie am schnellsten verderben."
+ }
+}

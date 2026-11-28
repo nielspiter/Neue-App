@@ -1,0 +1,27 @@
+# Restlos (Arbeitsname)
+
+Kühlschrank fotografieren → drei Rezepte aus dem, was da ist, plus ein Vorrat, der weiß, was zuerst weg muss.
+
+- Zielgruppe: Haushalte, die weniger wegwerfen und weniger einkaufen wollen.
+- Bundle-ID `com.nielspiter.restlos`, Proxy-ID `fridge`.
+- Abos `restlos.premium.yearly/monthly/weekly`, Vorschlag 29,99 € / 6,99 € / 2,99 €, 3 Tage gratis, 3 Gratis-Fotos.
+- Aufbau-Variante: Zeile „Restlos“ in `docs/VARIANTEN.md`.
+
+## Was die App kann
+- Foto → erkannte Zutaten mit geschätzter Haltbarkeit (was bald weg muss, steht vorn und ist markiert) und drei Rezepte.
+  Rezepte, die bald Fälliges retten, sind gekennzeichnet.
+- **Vorrat:** Zutaten mit einem Tipp übernehmen, sortiert nach „heute“, „1 bis 2 Tage“, „hält noch“.
+  Wischen: verbraucht, weggeworfen, 2 Tage länger. Von Hand ergänzen. Beim nächsten Foto bekommt die KI die
+  fälligen Sachen als Hinweis, damit sie zuerst verwendet werden.
+- **Einkaufsliste:** fehlende Zutaten aus Rezepten mit einem Tipp, eigene Einträge, teilen.
+- **Kochmodus:** Schritt für Schritt, Bildschirm bleibt an, Timer aus dem Schritt („8 Minuten“) mit Mitteilung.
+  Nach dem Kochen werden passende Vorrats-Dinge als verbraucht markiert.
+- **Bilanz:** verbraucht gegen weggeworfen, Rettungsquote, geretteter Wert (Schätzung), Wochenziel, Serie, Abzeichen.
+- Erinnerungen (abschaltbar): vor dem Abendessen und am Vortag, bevor etwas fällig wird.
+
+## Hinweise
+- Haltbarkeit und Wert sind KI-Schätzungen aus dem Foto und so beschriftet.
+- Alle Daten nur auf dem iPhone.
+
+## Wünsche an den Kern
+- Optionaler Text-Modus für `ScanFlowView` (Rezept nur aus dem Vorrat, ohne neues Foto).

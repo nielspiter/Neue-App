@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Hamilton Beach Toaster Oven Model 31300 - In corner.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg/1280px-Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "fair",
+   "flaws": [
+    "sichtbare Verschmutzungen",
+    "Rost/Verfärbungen an der Klappe",
+    "deutliche Gebrauchsspuren"
+   ],
+   "summary": "Der Toaster/kleine Ofen wirkt gebraucht und ungepflegt; der Zustand ist nur fair. Eine genaue Funktionsprüfung ist auf dem Foto nicht erkennbar."
+  },
+  "price": {
+   "low": 5,
+   "typical": 15,
+   "high": 25,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Nicht passend für Haushaltsgerät dieser Art."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Für lokale Abholung geeignet, aber wegen Zustand eher günstig."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 8,
+    "typical": 18,
+    "high": 30,
+    "sell_days": 21,
+    "note": "Kann bundesweit Interessenten finden, aber nur bei funktionierendem Gerät sinnvoll."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Hamilton Beach Mini-Ofen / Toaster",
+   "description": "Kleiner Ofen/Toaster von Hamilton Beach. Sichtbar gebraucht mit Verschmutzungen und Rost/Verfärbungen an der Klappe. Funktionszustand wurde nicht geprüft bzw. ist auf dem Foto nicht erkennbar. Privatverkauf.",
+   "hashtags": [
+    "Mini-Ofen",
+    "Toaster",
+    "HamiltonBeach",
+    "Kleinanzeige"
+   ]
+  },
+  "tips": [
+   "Vor dem Fotografieren gründlich reinigen, das erhöht den Verkaufspreis deutlich.",
+   "Ein Foto vom Typenschild und ein Funktionsvideo ergänzen.",
+   "Nur als Abholung anbieten, wenn das Gerät schwer ist oder der Zustand unsicher wirkt."
+  ],
+  "search_query": "Hamilton Beach Toaster Ofen",
+  "note": "Die Marke ist nur teilweise erkennbar und die Funktion ist nicht überprüfbar."
+ }
+}

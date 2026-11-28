@@ -26,7 +26,7 @@ struct RestlosApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: SavedRecipe.self)
+        .modelContainer(for: [SavedRecipe.self, PantryItem.self, ShoppingItem.self])
     }
 }
 

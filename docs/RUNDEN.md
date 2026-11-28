@@ -1,0 +1,62 @@
+# Runden der Optimierungs-Schleife
+
+Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
+
+## Runde 3 · 2026-11-28 abends
+
+- **Markt:** Lücken in den Berichten 01 bis 05 nachrecherchiert (86 Seiten geöffnet), neuer Bericht 07 zu Tests mit
+  Menschen. Wichtigste Funde: Kleinanzeigen kündigt eigenen Foto-Scanner an (trifft Wiederwert, Verkaufsklar,
+  Kaufradar); Handfest hat einen deutschen Konkurrenten (BauBudget); Stilfaden hat starke Gratis-Konkurrenz; deutsche
+  Nutzer kritisieren fehlendes Deutsch und Wochen-Abos; Mechanical Turk ist geschlossen. Weiter offen: Reddit (von
+  hier gesperrt), Markenprüfung „Restlos“.
+- **Messlatte 2.0:** Stufen über 85 nur gegen Beleg (Gemessen bis 92, von Menschen bestätigt bis 96). Selbstnoten
+  gelten als vorläufig. A21 ist seit Kern-Runde 1 im Kern vorhanden.
+- **Schleife:** Maßnahmenkatalog (95) im Konzept-Dokument; feste Sofort-Regeln, Kennzahlen mit Schwellen,
+  Varianten-Vergleich und Regeln für mehrere KI-Prüfer in `docs/SCHLEIFE.md`; Register `docs/ERKENNTNISSE.md`.
+  Zweitprüfung auf gpt-6.2-sol (Standard) und gpt-6.2-astra (Fokus-Gruppe) umgestellt.
+- **Neue Stränge und Ergebnisse:** unabhängiger Prüf-Strang „Apps unabhängig gegenprüfen“ gestartet. Kern-Runde 1
+  fertig (A1 bis A4, A6, A9, A17, A21 im Kern). Test-Strang misst Kennzahlen (12 Rezepte mit je 20 bis 22 Testfotos).
+- **Punktzahlen, vom unabhängigen Prüfer bestätigt (Selbstnote in Klammern):** Haarbild 64,5 (83), Stilfaden 60,9
+  (81), Fundwert 58,2 (76), Rasenrat 56,0 (81), Haltungscheck 52,5 vorläufig (80). Die Selbstnoten lagen 18 bis 28
+  Punkte zu hoch. Noch ungeprüft: Farbsaison 85, Habgut 80. Übersicht: `docs/qualitaet/gegenpruefung.md`.
+- **Messlatte 2.1 (aus der Gegenprüfung):** Mustersatz A17 ehrlicher gefasst; Pflicht-Belegfotos je App; Texte gegen
+  das eigene Soll prüfen (drei Apps versprachen eine verbotene Note).
+- **Verteilte Aufträge:** Marktfunde je App in `SOLL.md` bzw. `docs/soll/` unter „Neue Marktfunde (Runde 3)“; Kern:
+  Fotoprüfung auf dem iPhone und „War das richtig?“; Test-Strang: Kennzahlen; Bau-Strang: Selbstnoten als vorläufig.
+- **Offen für Runde 4:** bestätigte Punktzahlen des Prüfers übernehmen; Apps auf Kern-Runde 1 umstellen und neu
+  fotografieren; erste Kennzahlen auswerten und Schwellen eichen; Ersatz-Nischenpunkte für Stilfaden; Zweitprüfung
+  für die umgestellten Apps.
+
+## Runde 2 · 2026-11-28 abends
+
+- **Soll-Konzepte:** Handfest 64, Pfotencheck 71, Menüwahl 57 bewertet. Bauvorgaben für alle 18 Apps der Welle 2
+  unter `docs/soll/<Name>.md` (ohne Punktzahl; der App-Strang übernimmt sie als `Apps/<Name>/SOLL.md`).
+- **Messlatte 1.2:** Sperrpunkt A20 verschärft (Varianz zwischen den Apps erhalten, Vorgabe des Inhabers);
+  Abschnitt „Übertragen, aber nicht gleichmachen“ und „Selbstlauf“ in `docs/SCHLEIFE.md`.
+- **Konzept-Änderungen aus den Bauvorgaben:** Haltungscheck mit Weg „Aus Video“ auf dem Gerät; Farbsaison setzt auf
+  Verlässlichkeit und Tücher-Probe; Lächelcheck braucht einen anderen Vorsprung (Weißabgleich mit weißem Blatt);
+  Ketoblick Budget-Ampel statt „Ketose-Ampel“; Bauchgefühl Gelb mit Entscheidungsfrage statt „im Zweifel Rot“;
+  Spurenfrei markiert im gelesenen Text, nicht im Gericht-Foto; Rasenrat ohne „Rasen-Note“; Fangbuch braucht eine
+  geprüfte Regel-Tabelle; Grünteller muss Tabletten und angereicherte Produkte mitzählen.
+- **Verteilte Aufträge:** vier Umsetzungs-Stränge für die zwölf bewerteten Apps; Kern-Strang mit Varianz-Vorgabe.
+- **Offen, braucht den Inhaber (gebündelt, nicht eilig):** Entdeckerfuchs und Apples Kinder-Kategorie (Foto an
+  fremden KI-Dienst); Abo oder Einmalkauf bei Habgut, Leichtraum, Fangbuch, Haltungscheck, Bauchgefühl; Name Restlos.
+- **Offen für Runde 3:** Lücken der Marktberichte; Neubewertung nach Kern-Runde und Umsetzung.
+
+## Runde 1 · 2026-11-28
+
+- **Markt:** Berichte für alle 30 Nischen in `docs/branche/` (00 bis 06). Lücken: begrenztes Seiten-Kontingent,
+  kaum deutsche Store-Daten und Reddit; dünn belegt sind Stilfaden, Kaufradar, Zutatenklar, Pfotencheck,
+  Entdeckerfuchs, Lächelcheck, Leichtraum, Handfest, Restlos, Menüwahl.
+- **Messlatte:** Fassung 1.1 mit 21 allgemeinen Punkten, Nischen-Punkten und Sperrpunkten. Neu entdeckt: Zustimmung
+  vor der Weitergabe an den KI-Dienst (A21) fehlt im Kern.
+- **Punktzahlen (erste Bewertung, nur Code und Fotos):** Wandklar 72, Formwerk 62, Verkaufsklar 60, Briefklar 58,
+  GainPlate 58, Kartenwert 57, Rotstift 55, Wiederwert 55, Restlos 53.
+- **Tests:** Zweitprüfung durch ein zweites Modell gebaut und für Wiederwert, Verkaufsklar, Restlos gelaufen
+  (0,21 $). Test-Strang: Testfotos für die KI-Qualität, StoreKit-Testdatei für die Bezahlseite im Rundgang.
+- **Verteilte Aufträge:** Kern-Strang gestartet (Zustimmung, Bezahlseite, Preis früh, Kündigen, Datenschutz-Satz,
+  stabile Ergebnisse, Frontkamera). Haltungscheck: Weg „Aus Video“. Farbsaison: Vorsprung Verlässlichkeit und
+  Tücher-Probe.
+- **Offen für Runde 2:** Lücken der Marktberichte füllen; Soll-Konzepte für Handfest, Pfotencheck, Menüwahl;
+  Bauvorgaben für die 18 Apps der Welle 2 (`docs/soll/`); Umsetzung der „Nächste Runde“-Punkte je App; Neubewertung
+  nach der Kern-Runde.

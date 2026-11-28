@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Kelly Bag.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kelly_Bag.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Kelly_Bag.jpg/1280px-Kelly_Bag.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Hermès Kelly Bag aus Straußenleder",
+   "brand": "Hermès",
+   "category": "Tasche",
+   "size": "M",
+   "color": "Grün",
+   "material": "Straußenleder",
+   "audience": "women"
+  },
+  "brand_confidence": "high",
+  "condition": {
+   "grade": "very_good",
+   "flaws": [
+    "leichte Gebrauchsspuren an den Kanten",
+    "mögliche Druck- und Reibespuren auf dem Leder"
+   ],
+   "summary": "Der Zustand wirkt insgesamt sehr gut mit nur leichten sichtbaren Gebrauchsspuren. Die genaue Echtheit und der komplette Material-/Modellnachweis sind anhand des Fotos nicht sicher prüfbar."
+  },
+  "price": {
+   "low": 1200,
+   "typical": 2500,
+   "high": 4500,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 1000,
+    "typical": 2200,
+    "high": 4000,
+    "sell_days": 30,
+    "note": "Für Luxus-Mode sichtbar, aber Käufer erwarten dort oft einen günstigeren Preis."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 1100,
+    "typical": 2300,
+    "high": 4200,
+    "sell_days": 21,
+    "note": "Gut für lokale Abholung und direkte Verhandlungen bei hochpreisigen Taschen."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 1300,
+    "typical": 2600,
+    "high": 4500,
+    "sell_days": 35,
+    "note": "Geeignet für teure Markenartikel und größere Reichweite, aber mit mehr Konkurrenz."
+   }
+  ],
+  "best_market": "ebay",
+  "listing": {
+   "title": "Hermès Kelly Tasche grün Straußenleder",
+   "description": "Hermès Tasche in Grün, laut Foto aus Straußenleder. Zustand insgesamt sehr gut mit leichten Gebrauchsspuren an den Kanten und möglichen Druckspuren am Leder. Bitte Fotos genau ansehen; Echtheit kann ich anhand der Bilder nicht sicher bestätigen. Privater Verkauf.",
+   "hashtags": [
+    "Hermès",
+    "Kelly",
+    "Luxus Tasche",
+    "Straußenleder",
+    "grün"
+   ]
+  },
+  "tips": [
+   "Ein klares Foto von Logo, Schloss, Schlüsseln und Innenetikett erhöht das Vertrauen.",
+   "Authentizitätspapiere, Staubbeutel und Rechnung mitfotografieren, falls vorhanden.",
+   "Hochwertige Nahaufnahmen der Ecken und des Leders machen, damit der Zustand besser bewertet wird."
+  ],
+  "search_query": "Hermès Kelly Straußenleder",
+  "note": "Die Echtheit und das exakte Modell sind auf Basis des Fotos nicht vollständig verifizierbar."
+ }
+}

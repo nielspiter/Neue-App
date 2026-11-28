@@ -1,0 +1,119 @@
+{
+ "foto": {
+  "title": "File:Colored pen and smartphone on a table (Unsplash 36nRvt6EP2I).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Colored_pen_and_smartphone_on_a_table_(Unsplash_36nRvt6EP2I).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Colored_pen_and_smartphone_on_a_table_%28Unsplash_36nRvt6EP2I%29.jpg/1280px-Colored_pen_and_smartphone_on_a_table_%28Unsplash_36nRvt6EP2I%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Bild ist kein eigenständig verkäuflicher Gegenstand erkennbar, sondern eine Person, die ein Smartphone hält.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein verkäuflicher Einzelartikel erkennbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein verkäuflicher Einzelartikel erkennbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein verkäuflicher Einzelartikel erkennbar."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Kein verkäuflicher Gegenstand erkennbar.\n\nZustand: Nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein eigenständiger Verkaufsartikel erkennbar.\nZustand: nicht beurteilbar.\nLieferumfang: kein Artikel erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Bild ist kein verkäuflicher Artikel erkennbar.\nZustand: Nicht beurteilbar.\nDetails: Kein einzelner Verkaufsgegenstand sichtbar.\nLieferumfang: Kein Artikel erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Kein Versand möglich, da kein verkäuflicher Artikel erkennbar ist."
+  },
+  "photo_check": {
+   "score": 0,
+   "good": [
+    "Lichtstimmung ist ansprechend.",
+    "Bild ist scharf genug für die Szene."
+   ],
+   "missing": [
+    "Einzelnen Verkaufsgegenstand klar zeigen.",
+    "Typenschild oder Markenlogo fotografieren.",
+    "Nahaufnahme von Vorder- und Rückseite ergänzen."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Welcher Artikel wird verkauft?",
+    "answer": "Auf dem Foto ist kein eigenständiger Artikel erkennbar, daher kann ich dazu nichts Seriöses angeben."
+   },
+   {
+    "question": "Gibt es Zubehör dazu?",
+    "answer": "Das ist auf dem Bild nicht erkennbar. Ich schaue gern nach und melde mich."
+   },
+   {
+    "question": "In welchem Zustand ist der Artikel?",
+    "answer": "Der Zustand lässt sich aus diesem Foto nicht beurteilen, weil kein Verkaufsgegenstand sichtbar ist."
+   }
+  ],
+  "search_query": "kein artikel erkennbar",
+  "note": "Das Foto zeigt nur eine Person mit Smartphone und keinen klaren Verkaufsgegenstand."
+ }
+}

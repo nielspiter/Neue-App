@@ -1,0 +1,40 @@
+{
+ "foto": {
+  "title": "File:Sylvia--Headshot 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sylvia--Headshot_2.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Sylvia--Headshot_2.jpg/1280px-Sylvia--Headshot_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Kein Outfit sichtbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es sind keine Kleidungsstücke klar erkennbar, nur ein Gesicht und Haare.",
+   "coherence_why": "Die Kleidung ist im Bild nicht sichtbar genug, um Passform oder Kombination zu beurteilen.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich der Anlass nicht bewerten.",
+   "confidence": "high",
+   "summary": "Ich sehe in diesem Bild keine klar sichtbare Kleidung. Bitte lade ein Foto hoch, auf dem das Outfit vollständig zu sehen ist."
+  },
+  "strengths": [],
+  "improvements": [
+   {
+    "tip": "Bitte ein Foto mit sichtbarer Kleidung bis mindestens Oberkörper oder Ganzkörper hochladen.",
+    "swap_from": "",
+    "swap_to": ""
+   },
+   {
+    "tip": "Mehr Abstand oder helleres Licht hilft, damit die Kleidung erkennbar wird.",
+    "swap_from": "",
+    "swap_to": ""
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Im Bild ist vor allem das Gesicht zu sehen; die Kleidung ist nicht ausreichend erkennbar."
+ }
+}

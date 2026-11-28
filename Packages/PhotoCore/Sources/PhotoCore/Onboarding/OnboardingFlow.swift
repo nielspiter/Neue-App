@@ -12,6 +12,7 @@ public struct OnboardingFlow: View {
     @State private var index: Int
     @State private var forward = true
     @State private var blockedByAge = false
+    @Environment(CoreServices.self) private var core: CoreServices?
 
     /// - Parameter finishTitle: Beschriftung des letzten Knopfs; `nil` = "Meinen Plan erstellen".
     public init(questions: [OnboardingQuestion], minimumAge: Int?, initial: OnboardingAnswers = OnboardingAnswers(), finishTitle: String? = nil, onFinish: @escaping (OnboardingAnswers) -> Void) {
@@ -21,7 +22,11 @@ public struct OnboardingFlow: View {
         self.onFinish = onFinish
         _answers = State(initialValue: initial)
         // Nur für automatische Bildschirmfotos: `-shotQuestion 2` beginnt bei der dritten Frage.
-        _index = State(initialValue: min(max(UserDefaults.standard.integer(forKey: "shotQuestion"), 0), max(questions.count - 1, 0)))
+        // Sonst dort weitermachen, wo der Nutzer beim letzten Mal war (Antworten werden nach jeder Frage gespeichert).
+        let shot = UserDefaults.standard.integer(forKey: "shotQuestion")
+        let start = shot > 0 ? shot : OnboardingStore.savedIndex
+        let visibleCount = questions.filter { $0.isVisible(initial) }.count
+        _index = State(initialValue: min(max(start, 0), max(visibleCount - 1, 0)))
     }
 
     private var visible: [OnboardingQuestion] { questions.filter { $0.isVisible(answers) } }
@@ -126,10 +131,27 @@ public struct OnboardingFlow: View {
                 .buttonStyle(.primary)
                 .disabled(question.needsAnswer && answers[question.id] == nil)
             }
+            // Der Preis wird schon hier genannt, nicht erst nach dem Fragebogen (Messlatte A2).
+            if index == visible.count - 1, let core, !core.purchases.hasAccess {
+                Text(priceHint(core))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, hideButton ? 0 : 6)
+            }
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
         .frame(minHeight: hideButton ? 16 : 80)
+    }
+
+    private func priceHint(_ core: CoreServices) -> String {
+        let free = core.gate.freeScans
+        if let product = core.purchases.yearly ?? core.purchases.monthly {
+            return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
+        }
+        return L("onboarding.price.free", free)
     }
 
     /// `id` schützt vor doppeltem Weiterspringen, wenn eine Antwort schnell zweimal angetippt wird.
@@ -142,9 +164,13 @@ public struct OnboardingFlow: View {
             return
         }
         forward = true
+        // Nach jeder Frage speichern: Wer die App zwischendurch schließt, fängt nicht von vorn an.
+        OnboardingStore.save(answers)
         if index + 1 < visible.count {
             index += 1
+            OnboardingStore.savedIndex = index
         } else {
+            OnboardingStore.savedIndex = 0
             onFinish(answers)
         }
     }

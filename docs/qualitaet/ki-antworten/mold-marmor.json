@@ -1,0 +1,41 @@
+{
+ "foto": {
+  "title": "File:Blue Marble Western Hemisphere.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Blue_Marble_Western_Hemisphere.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Blue_Marble_Western_Hemisphere.jpg/1280px-Blue_Marble_Western_Hemisphere.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_wall_issue": false,
+  "finding": {
+   "kind": "other",
+   "title": "Kein Innenbauschaden sichtbar",
+   "summary": "Auf dem Bild ist die Erde aus dem Weltraum zu sehen, keine Wand-, Decken- oder Fensterfläche in einem Gebäude. Daher lässt sich kein Wand- oder Feuchteschaden beurteilen.",
+   "look": "Kein Innenraum, keine bauliche Oberfläche, nur eine Satellitenansicht der Erde."
+  },
+  "mold_likely": false,
+  "area_cm2": 0,
+  "depth": "unknown",
+  "surface": "other",
+  "causes": [],
+  "urgency": "observe",
+  "health_note": "",
+  "immediate_steps": [],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": []
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "",
+  "defect_description": "",
+  "recheck_days": 14,
+  "confidence": "high",
+  "note": "Bitte ein Foto der betroffenen Innenfläche hochladen, am besten Gesamtansicht und Nahaufnahme."
+ }
+}

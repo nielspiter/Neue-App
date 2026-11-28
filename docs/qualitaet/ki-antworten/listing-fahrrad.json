@@ -1,0 +1,166 @@
+{
+ "foto": {
+  "title": "File:Parked bicycle with graffitied building facade and doors in Amsterdam.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg/1280px-Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Rennrad mit Dropbar, silber/schwarz",
+   "brand": "",
+   "model": "",
+   "kind": "sports",
+   "condition": "good",
+   "condition_note": "Das Fahrrad wirkt gebraucht und funktional, mit sichtbaren Gebrauchsspuren und ohne erkennbaren Defekt auf dem Foto.",
+   "details": [
+    {
+     "label": "Typ",
+     "value": "Rennrad / Speedbike"
+    },
+    {
+     "label": "Farbe",
+     "value": "Silber, schwarz"
+    },
+    {
+     "label": "Lenker",
+     "value": "Dropbar"
+    },
+    {
+     "label": "Reifen",
+     "value": "schmale Rennradreifen"
+    },
+    {
+     "label": "Rahmen",
+     "value": "Metallrahmen"
+    }
+   ],
+   "flaws": [
+    "Sichtbare Gebrauchsspuren am Rahmen und an den Anbauteilen"
+   ],
+   "included": [
+    "Fahrrad"
+   ]
+  },
+  "price": {
+   "low": 180,
+   "typical": 280,
+   "high": 420,
+   "currency": "EUR"
+  },
+  "asking_price": 299,
+  "min_price": 180,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 180,
+    "typical": 250,
+    "high": 350,
+    "sell_days": 14,
+    "note": "Für kleinere Räder gut, wenn Abholung oder Versand möglich ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 220,
+    "typical": 320,
+    "high": 450,
+    "sell_days": 10,
+    "note": "Auf Kleinanzeigen verkaufen sich Fahrräder meist am besten lokal."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 170,
+    "typical": 260,
+    "high": 380,
+    "sell_days": 18,
+    "note": "Bundesweit interessant, aber Versand bei Fahrrädern ist aufwendiger."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "Rennrad silber/schwarz Dropbar",
+    "description": "Schönes gebrauchtes Rennrad in Silber/Schwarz mit Dropbar.\nEs hat sichtbare Gebrauchsspuren, ist aber insgesamt ordentlich erhalten.\nWeitere Details gerne auf Anfrage.\nZustand: gut, gebraucht mit sichtbaren Spuren.",
+    "category": "Sport & Freizeit > Fahrräder > Rennräder",
+    "condition_label": "Gut",
+    "keywords": [
+     "rennrad",
+     "fahrrad",
+     "dropbar",
+     "silber",
+     "sport"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Rennrad silber/schwarz mit Dropbar",
+    "description": "Verkaufe ein gebrauchtes Rennrad in Silber/Schwarz mit Dropbar.\nEs sind sichtbare Gebrauchsspuren vorhanden, siehe Fotos.\nIm Angebot ist nur das Fahrrad enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Fahrräder & Zubehör > Fahrräder > Rennräder",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "rennrad",
+     "fahrrad",
+     "dropbar",
+     "silber",
+     "gebraucht"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "Rennrad silber schwarz Dropbar gebraucht Fahrrad",
+    "description": "Gebrauchtes Rennrad in Silber/Schwarz mit Dropbar.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren.\nDetails: Rennrad / Speedbike, Metallrahmen, schmale Reifen, silber-schwarze Optik.\nLieferumfang: Fahrrad wie auf den Fotos abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sporting Goods > Cycling > Bikes",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "rennrad",
+     "dropbar",
+     "fahrrad",
+     "silber",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 10,
+   "packing_tip": "Wegen Größe und Gewicht am besten nur Abholung anbieten und das Rad vor Übergabe kurz prüfen lassen."
+  },
+  "photo_check": {
+   "score": 68,
+   "good": [
+    "Das Fahrrad ist als Hauptmotiv klar erkennbar.",
+    "Das Bild zeigt die Gesamtansicht des Rads."
+   ],
+   "missing": [
+    "Nahaufnahme von Rahmen, Schaltung und Bremsen",
+    "Foto von eventuellen Kratzern oder Roststellen",
+    "Detailfoto von Typenschild oder Rahmennummer"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Welche Rahmengröße hat das Rad?",
+    "answer": "Die Rahmengröße ist auf dem Foto nicht erkennbar, ich schaue gern nach und melde mich."
+   },
+   {
+    "question": "Funktionieren Schaltung und Bremsen?",
+    "answer": "Das kann ich vom Foto nicht sicher bestätigen, ich prüfe es gern für dich."
+   },
+   {
+    "question": "Gibt es Zubehör dazu?",
+    "answer": "Zu sehen ist nur das Fahrrad selbst."
+   },
+   {
+    "question": "Ist Versand möglich?",
+    "answer": "Bevorzugt ist Abholung; Versand kann ich bei Bedarf prüfen."
+   }
+  ],
+  "search_query": "Rennrad Dropbar gebraucht",
+  "note": "Marke und genaue Ausstattung sind auf dem Foto nicht lesbar, daher nur vorsichtige Preisbewertung."
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Denimjeans2.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Denimjeans2.JPG/1280px-Denimjeans2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Unbekannte Jeans mit Waschung",
+   "brand": "",
+   "category": "Jeans",
+   "size": "",
+   "color": "Blau",
+   "material": "Denim",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt gebraucht, genaue Details sind wegen der starken Unschärfe nicht sicher beurteilbar."
+  },
+  "price": {
+   "low": 5,
+   "typical": 12,
+   "high": 20,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 6,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 14,
+    "note": "Gut für modische Jeans und schnelle Verkäufe an Privatpersonen."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 10,
+    "high": 18,
+    "sell_days": 10,
+    "note": "Lokale Abholung und Verhandlung machen Jeans hier oft etwas günstiger."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 7,
+    "typical": 13,
+    "high": 22,
+    "sell_days": 21,
+    "note": "Für markenlose Jeans möglich, aber meist langsamer als auf Vinted."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Unbekannte Jeans blau, Größe unbekannt",
+   "description": "Blaue Jeans in gebrauchtem Zustand. Größe ist nicht erkennbar, Material wirkt wie Denim. Der Zustand ist auf den Fotos nur eingeschränkt beurteilbar. Keine sichtbaren Flaws erkennbar, aber wegen der Unschärfe nicht sicher. Privatverkauf.",
+   "hashtags": [
+    "Jeans",
+    "blau",
+    "Denim",
+    "gebraucht",
+    "unisex"
+   ]
+  },
+  "tips": [
+   "Ein scharfes Foto vom Etikett erhöht die Chancen auf einen besseren Preis.",
+   "Sauber gewaschen und glatt fotografiert wirkt die Jeans deutlich attraktiver.",
+   "Wenn die Marke unbekannt bleibt, eher günstig einstellen und Verhandlung einplanen."
+  ],
+  "search_query": "blaue Jeans",
+  "note": "Die starke Unschärfe macht Marke, Größe und genaue Qualität schwer beurteilbar."
+ }
+}

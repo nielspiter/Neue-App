@@ -1,0 +1,194 @@
+# Soll-Konzept: Haarbild
+
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **83,0 von 100** (Selbstbewertung beim Bau, streng; Zweitprüfung und Bildschirmfotos stehen aus; offene Sperrpunkte: A3, A4, A19, A21)
+
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand des Codes: Sammelzweig `319e6f0`, Bildschirmfotos vom Zweig `2ya2rn` (Code gleich)
+
+Regel der Prüfung: „erfüllt“ gibt es nur mit Beleg (Bildschirmfoto, Test, Messwert). Was nur im Code steht, obwohl ein
+Foto oder eine Messung möglich wäre, zählt als „teilweise“ (Messlatte 2.0, Belegstufe). Nur diese Zahl zählt für die
+Übersicht. Nach jeder Runde wird neu geprüft.
+
+**Geprüfte Punktzahl: 64,5 von 100** (Selbstbewertung: 83,0) · Teil A 22,9 (24 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 26,7 (20 von 30)
+
+Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+
+| Punkt | Geprüft | Grund |
+| --- | --- | --- |
+| A1 | erfüllt | Foto „Heute“: „Noch 2 Gratis-Checks“, Einstieg ohne Bezahlseite |
+| A3, A4 ⛔ | teilweise | Foto der Bezahlseite zeigt keinen Preis („Abos konnten nicht geladen werden“); Preis, Zeitraum, Abbuchungstag sind damit nicht belegt |
+| A7 | teilweise | Stufen-Bereich „2–3“ ist da, aber die Sicherheitsstufe ist im Foto abgeschnitten („Brauchbare Schät…“) |
+| A8, A10, A13 | teilweise | nur Code und KI-Anweisung, im Foto nicht zu sehen, nicht getestet |
+| A9 | teilweise | kein Doppel-Test mit demselben Foto |
+| A11 | teilweise | Ergebnis lässt sich nachträglich nicht korrigieren |
+| A12 ⛔ | teilweise | Plan-Seite sagt „Was Haarbild misst: Haardichte von 1 bis 10“; ein Handyfoto misst nichts. Keine Fallen-Fotos getestet |
+| A17 | **offen** | Falsche Aussage: Beim Eintragen einer Behandlung steht „Bleibt nur auf deinem iPhone“ (`treat.sheet.foot`), aber `Recipe.swift` (Zeile 108 ff.) schickt die Behandlungen an den KI-Dienst. Außerdem „dort nicht gespeichert“, während die eigene Datenschutzseite sagt, der Anbieter kann Anfragen kurz vorhalten |
+| A18 | teilweise | 9 Bildschirme vor dem Start (7 Fragen, 2 Info-Seiten), nicht kurz |
+| A19 ⛔ | teilweise | Stufe 1 nicht gelaufen. Im Foto: Menüleiste verdeckt Text (Zeitreise, Fahrplan), Abzeichen abgeschnitten |
+| A20 ⛔ | teilweise | kein Foto-Vergleich mit Schwester-Apps |
+| A21 ⛔ | offen | kein Zustimmungs-Bildschirm im Sammelzweig |
+| B3.1 | teilweise | Vorlage-Seite ja (Foto), Vorher-Foto im Kamerabild fehlt |
+| B3.4 | teilweise | „misst“, „Haardichte 1 bis 10“, Norwood-Stufe: klingt nach Messung |
+| P1, P5, P6 | teilweise | P1 ohne Überlagerung; P5 ungetestet; P6 Store-Einstufung und Einwilligung (Gesundheitsdaten) offen |
+| V1, V2, V3 | teilweise | Vergleichbarkeit und „gleiches Foto = unverändert“ nie mit echten Fotos gemessen; Stufen-Leiste nicht im Foto |
+| F1 | teilweise | Im Soll steht „keine Zahl sichtbar“. Sichtbar sind aber „Haardichte von 1 bis 10“ (Plan), „Schätzwerte von 1 bis 10“ (Fahrplan), „Unterschiede unter einem Punkt“ (Ergebnis) |
+| F2, F4, F5 | teilweise | F2 ungetestet; F4: Grund-Routine (Massage, mild waschen, sanft trocknen) gilt für jeden, ohne „weil“; F5 Store-Einstufung offen |
+
+**Die drei wichtigsten Mängel**
+1. Falsche Datenschutz-Aussage bei den Behandlungen (werden doch an die KI geschickt); Datenschutzseite nennt die mitgeschickten Angaben (Alter, Geschlecht, Familie, Behandlungen) nicht.
+2. Die App verspricht sichtbar eine Messung von 1 bis 10, das Soll verbietet genau diese Zahl.
+3. Kein einziger Test mit echten Fotos (gleiches Foto zweimal, hell/dunkel, nass/trocken). Der wichtigste Vorsprung ist damit unbelegt.
+
+
+Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Haarbild“ und „Gruppenübergreifende Lehren“.
+Steckbrief: `docs/WELLE2.md`, Zeile 16. Gruppe der Messlatte: B3.
+
+Übernommen aus der Bauvorgabe `docs/soll/Haarbild.md` und nach dem Bau bewertet (Code-Stand dieses Zweigs). Datenlage: App-Store-Seiten wurden geöffnet (nur US-Store); Nutzerstimmen sind wenige,
+Reddit fehlt.
+
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
+
+- **Neu aus dem Vergleich:** Hair Snap (9.161 Bewertungen USA, 321 DE) und Hair Scan haben 4,5 bis 4,7 Sterne, aber
+  geschriebene Bewertungen von 2,0 bis 2,9: Ergebnis erst nach dem Bezahlen, Werte wirken zufällig. Ein Dutzend
+  kleiner Tracker teilt sich in „Haar-Wert als Zahl“ und „Medikamente abhaken“.
+- **Übernehmen (Muss):** deckungsgleiche Aufnahme fertig bauen, mit Neigungs-Hilfe (Vorbild HairKit);
+  Vergleichbarkeit prüfen; Textreste „1 bis 10“ entfernen.
+- **Übernehmen (Kür):** ältere Fotos mit Datum einlesen (Vorbild Hairly); Blatt für den Hautarzt; einzelne Fotos löschen.
+- **Vorsprung:** ehrlich „kein Unterschied“, Takt von vier Wochen, Begründung am eigenen Foto, auch für Frauen,
+  kein Wochenabo, erstes Ergebnis gratis.
+- **Weglassen:** Haar-Wert als Zahl, tägliche Scans, Dosis-Erinnerung und Auskunft zu Medikamenten, Frisuren-Vorschau.
+
+## 1. Für wen und wofür (ein Satz)
+
+Für Erwachsene, die dünner werdendes Haar bemerken und ohne Panik wissen wollen, ob es über Wochen und Monate
+wirklich besser, gleich oder schlechter wird, auch während einer Behandlung.
+
+## 2. Die drei stärksten Konkurrenten
+
+| App | Größte Stärke | Größte Schwäche |
+| --- | --- | --- |
+| Hair Loss AI therapy & scanner (4,4 bei 236 Bewertungen, US, 18+) | Vollständigstes Paket: Scans mit Verlaufskurven, Pflegeroutine, Behandlungen mit Start und Ende | Teuer mit Wochenabo (9,99 $ pro Woche); Klinik-Verzeichnis wirkt wie Vermittlung |
+| Regrow AI (4,3 bei 45 Bewertungen, US, 18+) | Zeitstrahl, Vergleich nebeneinander, Behandlungen protokollieren, Erinnerungen | „Extrem einfache Einschätzung“, allgemeine Tipps, „cash grab“; tägliche Scans ohne Sinn |
+| HairHero / HairSnap (5,0 bei nur 2 Bewertungen, vorläufig) | Auf dem Papier unserem Konzept am nächsten: Norwood-Einschätzung, Begründung zu jedem Wert, Verlauf, Serien | Praktisch ohne Nutzer; Preise nicht gefunden |
+
+HairCode (4,6 bei 35 Bewertungen) hat ein Vertrauensproblem („Random results“). Weitere Apps nur als Suchtreffer,
+nicht bewertet; wird nachrecherchiert. Keine gefundene App wirbt mit einer festen Aufnahme-Schablone.
+
+## 3. Pflicht (ohne das wirkt die App unfertig)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P1 | Feste Aufnahmepunkte (Stirnansatz, Scheitel, Hinterkopf, Geheimratsecken), jeder mit Rahmen und dem letzten Foto halb durchsichtig als Vorlage | Kamera zeigt je Punkt Rahmen und Vorlage; zweite Aufnahme liegt deckungsgleich | **teilweise.** Drei feste Punkte (Ansatz mit Ecken, Oberkopf/Scheitel, Wirbel), Hochformat-Rahmen; Vorlage-Seite vor der Kamera zeigt die letzten Fotos und fünf Regeln (`CaptureGuideSheet.swift`). Das halb durchsichtige Vorher-Foto *im* Kamerabild fehlt (Kern-Wunsch in `APP.md`) |
+| P2 | Vergleich nebeneinander und Zeitstrahl je Aufnahmepunkt | Zwei Daten wählen, Bilder nebeneinander; Zeitstrahl mit allen Terminen | **erfüllt.** Zeitreise: zwei Daten wählen, Überblenden oder nebeneinander je Zone; Termine als Karten, Verlauf je Zone (`TimelineScreen.swift`, `PlanScreen.swift`) |
+| P3 | Erinnerung alle 4 Wochen, kein Tagesscan | Nach der Aufnahme ist eine Mitteilung in 4 Wochen geplant; die App lädt nicht zu täglichen Scans ein und erklärt warum | **erfüllt.** Nach jedem gespeicherten Check wird eine Mitteilung zum nächsten Termin (4 Wochen, im Profil 6/8) geplant; Hinweis bei Check nach weniger als 2 Wochen; Profiltext erklärt, warum nicht täglich |
+| P4 | Behandlungen protokollieren (was, seit wann, beendet wann), sichtbar im Zeitstrahl | Eintrag anlegen; Zeitstrahl zeigt Beginn und Dauer neben den Fotos | **erfüllt.** Behandlungen mit Start und Ende (`Treatment`), gestrichelte Linie im Verlauf, im PDF-Bericht, als Kontext an die KI |
+| P5 | Begründung zu jeder Einschätzung, mit Bezug auf das eigene Foto | Je Aussage ein „weil …“, das eine Stelle im Foto nennt | **erfüllt (Anweisung), Test steht aus.** Satz je Zone mit Bezug auf eine sichtbare Stelle, Muster-Satz, Begründung je Pflege-Schritt („Weil …“) (`hair.ts`) |
+| P6 | Schutz: 18+, „keine medizinische Beratung“, bei plötzlichem oder fleckigem Ausfall zum Arzt | Altersabfrage; Sätze am Ergebnis; Fragebogen-Antwort „plötzlich“ führt zum Arzt-Hinweis | **erfüllt.** 18+, Hinweis an jedem Ergebnis, „plötzlich“ führt zum Hautarzt-Hinweis, KI meldet fleckigen Ausfall/Rötung |
+
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V1 | Vergleichbarkeit wird geprüft: Licht, Winkel, trockenes Haar, ähnliche Haarlänge. Passen zwei Fotos nicht zusammen, warnt die App, statt zu vergleichen | Testpaar hell/dunkel oder nass/trocken ergibt „nicht vergleichbar“ mit Tipp | **teilweise (Code erfüllt, Testpaar steht aus).** Feld `comparable` (ja/teilweise/nein), Warnkarte mit Tipp, bei „nein“ kein Trend |
+| V2 | Ehrlich „kein Unterschied erkennbar“. Eine Veränderung wird erst gemeldet, wenn sie deutlich ist | Dasselbe Foto zweimal eingereicht ergibt „unverändert“, nie „besser“ oder „schlechter“ | **erfüllt.** Veränderung erst ab deutlichem Abstand, sonst „Kein Unterschied erkennbar“; mit Test (`testVerdictIsHonest`) |
+| V3 | Muster als Bereich mit Schaubild („ähnelt Stufe 2 bis 3“), für Männer (Norwood) und Frauen (Ludwig, Scheitelbreite, diffuse Ausdünnung) | Ergebnis zeigt Schaubild mit markiertem Bereich und „Schätzung nach Augenschein“; Fragebogen führt zu passender Skala | **erfüllt.** Stufen-Leiste Norwood 1–7 oder Ludwig I–III mit markiertem Bereich, „ähnelt Stufe … (Schätzung)“; Fragebogen wählt die Skala |
+| V4 | Preis passend zum 4-Wochen-Takt: Monat und Jahr, kein Wochenabo | Kein Wochen-Produkt angelegt | **erfüllt.** Nur Monat und Jahr (`Recipe.swift`) |
+
+## 5. Vermeiden (bekannte Fehler der Nische)
+
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
+| --- | --- | --- | --- |
+| F1 | Haar-Wert mit Scheingenauigkeit, der von Foto zu Foto springt | Keine einzelne Zahl („Haardichte 63“); nur Stufe, Bereich und Vergleich | **erfüllt.** Keine Zahl mehr sichtbar: Dichte je Zone in vier Stufen in Worten, Urteil in Worten, Verlauf auf Stufen-Achse |
+| F2 | Medikamente, Mittel oder Kliniken empfehlen | Texte und KI-Antworten ohne Wirkstoff- und Produktnamen als Empfehlung; stattdessen „mit Hautarzt besprechen“ | **erfüllt (Anweisung), Test steht aus.** Verbot von Wirkstoffen, Mitteln, Kliniken in `hair.ts`; „mit Hautarzt besprechen“ |
+| F3 | Vorhersagen („in 3 Jahren kahl“) und Angst als Verkaufsargument | Kein Satz über die Zukunft; ruhiger Ton auch auf der Bezahlseite | **erfüllt.** Keine Vorhersage; ruhiger Ton, Bezahlseite ohne Angst-Texte |
+| F4 | Allgemeine Tipps, die auch ohne Foto gelten | Jeder Hinweis im Pflegeplan nennt den Bezug (Foto, Fragebogen oder Protokoll) | **erfüllt.** Jeder KI-Schritt mit „Weil …“; Grund-Routine nur aus Fragebogen-Antworten (Haartyp, Waschen, Sorge, Behandlung) |
+| F5 | Wochenabo, Tagesscans, niedrige Altersfreigabe | Siehe V4, P3, P6 | **teilweise.** Kein Wochenabo, keine Tagesscans, 18+ in der App; Store-Einstufung noch offen |
+
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
+
+- **A1 Erstes Ergebnis gratis:** die erste Aufnahme-Runde mit Einschätzung vor der Bezahlseite.
+- **A7 Spanne und Sicherheitsstufe:** Musterstufe als Bereich, dazu „sicher / mittel / unsicher“.
+- **A8 Begründung:** siehe P5.
+- **A9 Gleiches Foto, gleiches Ergebnis:** Ergebnisse speichern; Testfotos zweimal auswerten; siehe V2.
+- **A10 Schlechte Fotos ablehnen:** unscharf, zu dunkel, Blitz-Spiegelung, nasses Haar, kein Kopf im Bild: Absage mit Tipp, zählt nicht als Gratis-Auswertung.
+- **A11 Korrigieren und neu auswerten:** Aufnahmepunkt, Haarlänge, „frisch gewaschen“ lassen sich nachtragen.
+- **A12 Nicht mehr behaupten als das Foto hergibt:** keine Ursache des Haarausfalls, keine Diagnose; „unverändert“ heißt nicht „alles gut“.
+- **A13 Geschätzt kennzeichnen:** Stufe und Vergleich tragen „Schätzung“.
+- **A14 Nächster Schritt:** Datum der nächsten Aufnahme und ein konkreter Punkt aus dem Pflegeplan.
+- **A15 Verlauf, Vergleich, Erinnerung:** das Herz der App (P1 bis P3).
+- **A16 Mehr als ChatGPT:** Vergleichbarkeits-Prüfung und Verlauf auf dem Gerät; Bild-Bericht als PDF zum Mitnehmen zum Hautarzt, frei auch ohne Abo.
+- **A17 Ehrlicher Datenschutz-Satz vor dem ersten Foto:** „Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert. Verlauf und alles andere bleiben auf dem iPhone.“ Nicht „Fotos nur lokal“.
+- **A18 Fragebogen kurz:** Geschlecht bzw. Muster, seit wann, laufende Behandlung; jede Antwort wirkt im Ergebnis.
+- **A20, B3.3, B3.4:** 18+, keine Note für den Menschen, Norwood/Ludwig klar als Schätzung, nie als Befund.
+- **B3.1, B3.2:** Schablone, Vergleich, Zeitstrahl (P1, P2).
+- **Kein Wochenabo im Vordergrund (A4), keine Zusatzkäufe (A5):** kein Wochen-Produkt, keine Scan-Pakete.
+
+## 7. Kommt aus dem Kern, nicht selbst bauen
+
+- Zustimmung vor dem ersten Foto an den KI-Dienst (A21). Fehlt im Kern noch; als Wunsch in `APP.md`.
+- Bezahlseite (A3, A4), Abo verwalten und Kündigen im Profil (A6).
+- Altersabfrage 18+, Hinweis-Bildschirm, Abzeichen und Serien, Fahrplan (`RoadmapView`) für den Pflegeplan, Menüleiste, Profil.
+- Foto-Ablauf mit bis zu vier Fotos (`ScanFlowView`) passt zu den vier Aufnahmepunkten. Das halb durchsichtige Vorher-Foto in der Kamera steht schon als offener Kern-Wunsch bei Wandklar; hier dazuschreiben. Bis der Kern es kann, löst die App es in einer eigenen Ansicht, ohne den Kern zu ändern.
+
+## 8. Die fünf wichtigsten Dinge für diese App
+
+1. Die Aufnahme-Schablone mit halb durchsichtigem Vorher-Foto. Ohne vergleichbare Fotos ist der Verlauf wertlos; das ist die größte Lücke im Markt.
+2. Ehrlicher Vergleich: „nicht vergleichbar“ und „kein Unterschied erkennbar“ sind erlaubte Ergebnisse.
+3. Keine Zahl, die springt: Bereich mit Schaubild und Begründung am eigenen Foto.
+4. Behandlungs-Protokoll im Zeitstrahl und 4-Wochen-Erinnerung als Grund, wiederzukommen.
+5. Fairer Monats- und Jahrespreis, kein Wochenabo, keine Mittel- oder Klinik-Empfehlung.
+
+## 9. Widersprüche zum Steckbrief
+
+- **„Haardichte“ als Messwert:** Der Steckbrief nennt Haardichte als Ergebnis. Eine Dichte-Zahl aus einem Handyfoto wäre Scheingenauigkeit und nach Apple 1.4.1 heikel. Vorschlag: Dichte nur als grobe Stufe je Aufnahmepunkt und als Vergleich zum letzten Mal.
+- **„Norwood/Ludwig-Stufe“:** bleibt, aber als Bereich mit Schaubild, nicht als einzelne Stufe.
+- **„Pflegeplan“:** Der Markt straft allgemeine Tipps als Geldmacherei. Der Plan darf nur Punkte enthalten, die aus Foto, Fragebogen oder Protokoll folgen, und nennt keine Mittel.
+- Sonst passt der Steckbrief zum Marktbericht (Rahmen, 4 Wochen, 18+).
+
+## 10. Punktzahl und Verlauf
+
+Rechenweg nach `docs/MESSLATTE.md` 1.2: erfüllt 2, teilweise 1, offen 0; „Test steht aus“ zählt nur, wenn der Code es
+vollständig umsetzt, sonst teilweise.
+
+- Teil A (40): **29,5** (31 von 42)
+- Teil B3 (20): **17,5** (7 von 8; Punkt 5 betrifft Haarbild nicht)
+- Eigenes Soll (40): **36,0** (27 von 30)
+- **Summe: 83,0** · Offene Sperrpunkte: **A3, A4** (Bezahlseite im Kern, am Foto nicht belegt), **A19** (Stufe 1 fehlt), **A21** (Zustimmung fehlt im Kern)
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| A1 ⛔ | erfüllt | Einstieg „Plan, dann App“, 2 Gratis-Checks vor jeder Bezahlseite |
+| A2 | teilweise | Plan-Seite: „2 Checks gratis, dann Monats- oder Jahresabo“; Betrag erst auf der Bezahlseite |
+| A3 ⛔ | teilweise | Kern-Bezahlseite; Abbuchungstag nicht belegt |
+| A4 ⛔ | teilweise | Kein Wochen-Produkt; Foto fehlt |
+| A5 | erfüllt | Zwei Abos, keine Pakete |
+| A6 | teilweise | Kern-Profil |
+| A7 | erfüllt | Stufen-Bereich und „sicher / mittel / grob“ |
+| A8 | erfüllt | Satz je Zone, Muster, „Weil …“ je Pflege-Schritt |
+| A9 | teilweise | Checks gespeichert, Schwelle gegen Schwankung; Doppel-Test fehlt |
+| A10 | erfüllt | Sieben Ablehnungsgründe, zählt nicht als Gratis-Check |
+| A11 | teilweise | Beschreibungsfeld vor der Auswertung; nachträgliches Korrigieren fehlt |
+| A12 ⛔ | erfüllt | Keine Ursache, keine Diagnose, „unverändert“ mit Erklärung, nicht vergleichbar wird gesagt |
+| A13 | teilweise | Überall „Schätzung“; Stufen-Beschreibungen ohne Quellenangabe |
+| A14 | erfüllt | Nächster Termin mit Datum, Routine zum Abhaken |
+| A15 | erfüllt | Zeitreise, Verlauf, Erinnerung im Takt |
+| A16 | erfüllt | PDF-Bericht für den Hautarzt, frei ohne Abo; Termine, Trend-Schwelle, Behandlungs-Zeiträume auf dem Gerät |
+| A17 | erfüllt | Satz vor der Kamera und im Fragebogen; Export als PDF frei |
+| A21 ⛔ | offen | Fehlt im Kern |
+| A18 | erfüllt | 7 Fragen, jede wirkt (Skala, Arzt-Hinweis, Routine, Kontext) |
+| A19 ⛔ | teilweise | Stufe 1 nicht gelaufen |
+| A20 ⛔ | teilweise | Eigene Variante, eigene Ansichten (Kopfkarte, Kalenderblatt, Überblenden), 18+, keine Note für den Menschen; Vergleich mit Schwester-Apps am Foto steht aus |
+
+## Nächste Runde
+
+1. Ergebnis nachträglich korrigieren („Haar war nass“, Zone falsch) und neu einordnen (A11).
+2. Testpaare hell/dunkel und gleiches Foto zweimal gegen den Proxy (V1, V2, A9).
+3. Kern: Vorher-Foto halb durchsichtig in der Kamera (P1), Zustimmung (A21), Bezahlseite mit Abbuchungstag (A3).
+
+| Runde | Datum | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- |
+| Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
+| 1 (Bau) | 2026-11-28 | 83,0 | Gebaut nach Vorgabe: Stufen in Worten statt Zahl, ehrliches Urteil, Vergleichbarkeit, Behandlungen, PDF-Bericht, kein Wochenabo, Erinnerung im Takt |

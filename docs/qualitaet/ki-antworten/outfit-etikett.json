@@ -1,0 +1,40 @@
+{
+ "foto": {
+  "title": "File:Label with care symbols.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Label_with_care_symbols.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Label_with_care_symbols.JPG/1280px-Label_with_care_symbols.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Kein Outfit sichtbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es ist nur ein Pflegeetikett zu sehen, keine Kleidungsstücke oder Farbkombinationen.",
+   "coherence_why": "Ohne sichtbare Kleidung kann ich Passform oder Zusammenspiel nicht beurteilen.",
+   "occasion_why": "Das Foto zeigt kein Outfit, daher ist keine Anlassbewertung möglich.",
+   "confidence": "low",
+   "summary": "Ich sehe nur ein Pflegeetikett und keinen tragbaren Kleidungsartikel. Bitte lade ein Foto hoch, auf dem das ganze Outfit gut sichtbar ist."
+  },
+  "strengths": [],
+  "improvements": [
+   {
+    "tip": "Mach ein weiteres Foto mit dem kompletten Outfit im Bild.",
+    "swap_from": "",
+    "swap_to": "Ein gut ausgeleuchtetes Ganzkörper- oder Komplettoutfit-Foto"
+   },
+   {
+    "tip": "Achte darauf, dass Kleidung, Schuhe und ggf. Tasche sichtbar sind.",
+    "swap_from": "",
+    "swap_to": "Ein Bild mit den sichtbaren Kleidungsstücken"
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Es ist nur ein Pflegeetikett zu sehen, kein Outfit."
+ }
+}

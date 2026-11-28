@@ -1,0 +1,167 @@
+# Soll-Konzept: Wiederwert
+
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B 12,5 + Soll 21,3)
+
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 50,0 von 100** (bisher: 55) · Teil A 20,0 (21 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 17,5 (14 von 32)
+
+Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. „Realistischer Verkaufspreis“ und „Preisvergleich der Marktplätze“ klingen nach Marktdaten, es ist eine KI-Schätzung; keine Sicherheitsstufe im Ergebnis.
+2. „Deine Daten bleiben auf deinem iPhone“ in Begrüßung und Profil (Fotos), A17 offen; Wochenabo 2,99 € angelegt.
+3. Knopf „Teil bewerten“ verdeckt „Alle Daten löschen“ und Abzeichen; vier eigene Soll-Punkte offen (P6, V3, F3, F5); Ergebnis nicht korrigierbar (A11 offen).
+
+
+Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Wiederwert“ und „Gruppenübergreifende Lehren“.
+Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
+
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
+Kennzahl N5 heute: 8 von 16 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+
+- **Neu aus dem Vergleich:** Underpriced, SnapFlip und RKFY sind inzwischen deutsch und rechnen in Euro; Underpriced
+  zeigt erzielte eBay.de-Preise. „Deutsch und Euro“ allein ist kein Vorsprung mehr.
+- **Übernehmen (Muss):** Angaben berichtigen und neu rechnen; Urteil „Lohnt sich das Einstellen?“ oben im Ergebnis;
+  Sicherheitsstufe in Worten mit Grund; drei „weil“-Zeilen am Preis; Versand in „bleibt dir übrig“; Rückfrage bei
+  Unsicherheit; Prüfliste statt Echtheits-Urteil.
+- **Übernehmen (Kür):** „In deinem Schrank liegen noch … €“ auf dem Start; Einstellpreis und Untergrenze fürs
+  Verhandeln; Name eintippen statt Foto; Liste als Datei; Teilen-Karte; Neupreis-Zeile; „Das macht dein Teil besonders“.
+- **Grundsatzfrage:** echte eBay.de-Angebote neben der KI-Schätzung (Kern-Wunsch „Live-Preis“).
+- **Vorsprung, den keiner hat:** Ausmist-Runde mit Summe am Ende; Preis nach Geduld (vorhanden); Vinted richtig
+  gerechnet; Erinnerung mit Anlass; Schätzung gegen Erlös über alle Teile.
+- **Weglassen:** Kauf-Tipps und Wochenplan, öffentlicher Feed, freier KI-Chat, Läden-Karte, Farbtyp und Anprobe,
+  Echtheits-Urteil, Wochenabo und Zusatzkäufe.
+
+## 1. Für wen und wofür (ein Satz)
+
+Für Menschen in Deutschland, die Kleidung, Schuhe und Accessoires privat verkaufen und mit einem Foto wissen wollen:
+Was bringt das Teil in Euro, auf welcher Plattform, und lohnt sich das Einstellen überhaupt?
+
+## 2. Die drei stärksten Konkurrenten
+
+| App | Größte Stärke | Größte Schwäche |
+| --- | --- | --- |
+| ThriftAI: Profit Identifier (4,8 Sterne, 21.000 Bewertungen, US) | Einzige App mit Masse; zwei Fotos je Artikel, Liste der Käufe, Beispielverkäufe | Schätzungen teils weit daneben (60 $ genannt, 20 $ erzielt), fremde Währung, Zusatzkäufe trotz Abo, künstlich langsame Scans, Abo-Pflicht nach 3 Tagen |
+| Underpriced (klein, Eigenangabe des Entwicklers, Bewertung nicht gefunden: vorläufig) | Urteil „kaufen oder lassen“, Gewinn nach Gebühren und Versand, 3 bis 5 echte eBay-Verkäufe neben der KI-Zahl, 10 Analysen gratis | USA, eBay-lastig |
+| Thrifted: Scan & Price Clothes (4,2 Sterne, nur 23 Bewertungen) | Günstig (24,99 $ im Jahr), auf Kleidung zugeschnitten | Erkennt keine Fälschungen, winzig |
+
+Größte Lücke laut Bericht: Keine der geöffneten Apps rechnet für Deutschland (Euro, Vinted, Kleinanzeigen, eBay.de, deutsche Versandkosten).
+
+## 3. Pflicht (ohne das wirkt die App unfertig)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P1 | Preisspanne in Euro und eine Sicherheitsstufe (sicher / mittel / unsicher) | Ergebnis-Foto zeigt Spanne und Stufe in Worten | teilweise. Spanne ja (`Wiederwert-4-ergebnis.jpg`: „Spanne 22–40 €“). Eine Stufe fehlt; nur ein kleines Fragezeichen bei unsicherer Marke (`ItemResultView.swift`) |
+| P2 | Bis zu drei Fotos: Teil, Etikett, Mängel | Kamera bietet nach dem ersten Foto „Jetzt das Etikett“ und „Gibt es Mängel?“ an | erfüllt (`Recipe.swift`, `extraShots`) |
+| P3 | Zustand wird erkannt und lässt sich vom Nutzer ändern; der Preis ändert sich mit | Rundgang: Zustand von „Sehr gut“ auf „Gut“ stellen, Preis sinkt | teilweise. Zustand wird erkannt und gezeigt, ist aber nicht änderbar |
+| P4 | Verlauf der eigenen Teile mit Stand des Verkaufs | Foto der Liste „Teile“ | erfüllt (`Wiederwert-4-teile.jpg`) |
+| P5 | Erstes Ergebnis ohne Bezahlung | Rundgang: Foto bis Ergebnis ohne Kauf | erfüllt. 3 Bewertungen gratis, Einstieg direkt zur Kamera (`Recipe.swift`, Kern `ScanFlow.swift`) |
+| P6 | Marke, Größe und Material am Ergebnis korrigieren und neu bewerten | Rundgang: Marke ändern, neue Spanne erscheint | offen. Es gibt nur ein freies Textfeld vor dem Foto |
+| P7 | Je Plattform steht, was nach Gebühren und Versand übrig bleibt | Ergebnis: Zeile „bleibt dir ca. … €“ je Plattform, Versand genannt | teilweise. Gebühren werden gerechnet (Kern `MarketComparison`), Versandkosten nicht |
+
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V1 | Empfehlung je Plattform (Vinted, Kleinanzeigen, eBay.de) mit Grund, Verkaufsdauer und Link zum Selbst-Prüfen | Ergebnis: drei Zeilen, eine „Empfohlen“, je ein Satz und „Preise ansehen“ | erfüllt (`ItemResultView.swift`, Kern `PriceViews.swift`; auf dem Foto nicht zu sehen, weil weiter unten) |
+| V2 | Ehrliche Herkunft direkt am Preis: „KI-Schätzung, keine echten Verkaufsdaten“ | Das Wort „Schätzung“ steht an der großen Zahl, nicht nur im Kleingedruckten | teilweise. An der Zahl steht „Realistischer Verkaufspreis“; „Schätzungen“ steht nur klein unter dem Marktvergleich |
+| V3 | Klares Urteil „Lohnt sich das Einstellen?“ (unter etwa 5 Euro: spenden oder im Paket verkaufen) | Testfoto No-Name-Shirt: Ergebnis sagt „lohnt kaum“ mit Vorschlag | offen |
+| V4 | Warnhinweis bei Marken, die oft gefälscht werden, statt Echtheit vorzutäuschen | Testfoto Luxusmarke: Hinweis „Echtheit können wir nicht prüfen“ | teilweise. Die KI schreibt nur bei Anzeichen einen Satz in die Notiz (`proxy/src/recipes/resale.ts`); kein fester Hinweis |
+
+## 5. Vermeiden (bekannte Fehler der Nische)
+
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
+| --- | --- | --- | --- |
+| F1 | Preise in Dollar oder aus US-Märkten | Ergebnis zeigt nur Euro und deutsche Plattformen | erfüllt (vermieden; `resale.ts`, `shared/price.ts`) |
+| F2 | Zusatzkäufe auf das Abo obendrauf, künstliche Wartezeit | Durchsicht aller Kaufstellen; Zeit bis zum Ergebnis | teilweise. Keine Zusatzkäufe. Aber der Kern hält jedes Ergebnis mindestens 2,4 Sekunden zurück (`ScanFlow.swift`) |
+| F3 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | offen. `wiederwert.premium.weekly` (2,99 €) ist eingetragen (`Recipe.swift`, `APP.md`) |
+| F4 | Mit „echten Verkaufspreisen“ werben, wenn nur die KI schätzt | Kein Text behauptet einen Vergleich, der nicht stattfindet | teilweise. Während der Auswertung steht „Vergleiche Preise auf den Marktplätzen …“ (`scan.step.3`), obwohl nur die KI schätzt |
+| F5 | Schwankende Werte für dasselbe Teil | Dasselbe Testfoto zweimal: Spanne weicht höchstens wenig ab | nicht prüfbar (0 Punkte). Es gibt noch keine Testfotos (Stufe 2) |
+
+## 6. Punktzahl
+
+Rechenweg: Teil A 21 Punkte, erfüllt 2, teilweise 1, offen 0, umgerechnet auf 40. Teil B 4 Punkte zu je 5. Eigenes Soll 16 Punkte zu je 2,5.
+
+### Teil A
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| A1 ⛔ | erfüllt | Einstieg direkt zur Kamera, 3 gratis, Ergebnis bleibt sichtbar (`Recipe.swift`, Kern `ScanFlow.swift`) |
+| A2 | offen | Begrüßung nennt keinen Preis (`Wiederwert-1-begruessung.jpg`) |
+| A3 ⛔ | teilweise | Schließen und Wiederherstellen sichtbar (`Wiederwert-7-bezahlseite.jpg`). Preis, Zeitraum und Testphase stehen laut Code im Kleingedruckten; ein Abbuchungstag als Datum fehlt. Auf dem Foto sind keine Abos geladen, also nicht am Bild belegt |
+| A4 ⛔ | teilweise | Laut Code echter Preis, Jahresabo vorausgewählt, kein zweites Angebot (Kern `PaywallView.swift`). Am Foto nicht belegt, kein Rundgang mit geladenen Abos |
+| A5 | teilweise | Keine Zusatzkäufe; Mindestwartezeit 2,4 s im Kern |
+| A6 | teilweise | Profil zeigt „Wiederherstellen“; „Abo verwalten“ nur für zahlende Nutzer, keine Erklärung zum Kündigen (`Wiederwert-6-profil.jpg`, Kern `CoreSettingsView.swift`) |
+| A7 | teilweise | Spanne ja, Sicherheitsstufe nein |
+| A8 | teilweise | Grund je Plattform und beim Zustand; der Preis selbst hat kein „weil“ |
+| A9 | teilweise | Ergebnisse werden gespeichert; Stabilität nicht gemessen |
+| A10 | teilweise | Falsches Motiv wird abgelehnt und zählt nicht (`result.none.*`); unscharfe Fotos nicht eigens behandelt, nicht getestet |
+| A11 | offen | Ergebnis lässt sich nicht korrigieren und neu auswerten |
+| A12 ⛔ | teilweise | Hinweis „Schätzungen, keine Garantie“ vorhanden; aber „Vergleiche Preise auf den Marktplätzen …“ und „Realistischer Verkaufspreis“ behaupten mehr, als geschieht. Keine Testfotos mit Fallen |
+| A13 | teilweise | Stand der Gebühren sichtbar („Stand 11/2026“); der Preis ist nicht klar als KI-Schätzung gekennzeichnet |
+| A14 | erfüllt | „Verkauf starten“, „Dein nächster Schritt“ (`Wiederwert-3-start.jpg`) |
+| A15 | teilweise | Verlauf und Einnahmen ja (`Wiederwert-5-einnahmen.jpg`); keine Erinnerung |
+| A16 | erfüllt | Gebühren, Inseratspreis und Einnahmen rechnet das Gerät (`Selling.swift`, Kern `Pricing/`) |
+| A17 | teilweise | Satz „deine Daten bleiben auf deinem iPhone“ in der Begrüßung; kein Export der Liste |
+| A21 ⛔ | offen | Kein Zustimmungs-Bildschirm vor dem ersten Foto (fehlt im Kern). Datenschutzseite nennt OpenAI (`docs/wiederwert/privacy.html`) |
+| A18 | erfüllt | 3 Seiten, Antworten gehen in Empfehlung und Preis ein (`Recipe.swift`) |
+| A19 ⛔ | teilweise | Kein Bericht der Stufe 1 vorhanden. Auf Fotos verdeckt der Knopf „Teil bewerten“ Inhalte („Sparziel err…“ in `Wiederwert-5-einnahmen.jpg`, „Alle Daten löschen“ in `Wiederwert-6-profil.jpg`). Große Schrift nicht geprüft |
+| A20 ⛔ | teilweise | Keine Note für Menschen, kein Schutzthema. Aber große Überschneidung mit Verkaufsklar (beide: Foto, Preis je Plattform, Inseratstext, Verkaufs-Fahrplan): Risiko bei Apple-Regel 4.3 |
+
+Summe Teil A: 22 von 42 Rohpunkten = **21,0 von 40**.
+
+### Teil B (Gruppe B4)
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| B4.1 Euro und deutsche Plattformen zuerst | erfüllt | `resale.ts`, Kern `Marketplace.swift` |
+| B4.2 Erzielte Preise von Angebotspreisen trennen, nichts „echt“ nennen | teilweise | Link zu verkauften eBay-Artikeln vorhanden; Schätzung nicht klar als KI-Schätzung benannt, siehe F4 |
+| B4.3 Inseratstext sachlich, mit abgefragtem Zustand und Mängeln | teilweise | Anweisung an die KI ist sachlich (`resale.ts`); Zustand wird nicht abgefragt, Texte nicht getestet, Text in der App nicht änderbar |
+| B4.4 Preise nicht hinter harter Schranke (sinngemäß, der Punkt nennt Karten) | teilweise | 3 gratis, danach Schranke; gespeicherte Teile bleiben nutzbar |
+
+Summe Teil B: **12,5 von 20**.
+
+### Eigenes Soll
+
+5 erfüllt (P2, P4, P5, V1, F1), 7 teilweise (P1, P3, P7, V2, V4, F2, F4), 4 offen oder nicht prüfbar (P6, V3, F3, F5): **21,3 von 40**.
+
+### Ergebnis
+
+- Allgemeine Messlatte (Teil A, 40 Punkte): 21,0
+- Nische (Teil B, 20 Punkte): 12,5
+- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): 21,3
+- **Summe: 55 von 100** (Grundniveau 70 nicht erreicht)
+- Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+- Offene Pflichtpunkte: P6 (offen), P1, P3, P7 (teilweise)
+
+## 7. Nächste Runde: die 5 wirksamsten Änderungen
+
+In der App:
+1. Ehrliche Texte: „Vergleiche Preise auf den Marktplätzen …“ ersetzen, die große Zahl als „KI-Schätzung“ benennen, Sicherheitsstufe in Worten zeigen (A7, A12, A13, B4.2, P1, V2, F4).
+2. Ergebnis korrigierbar machen: Marke, Größe, Material und Zustand ändern und neu bewerten (A11, P3, P6, B4.3).
+3. Urteil „Lohnt sich das Einstellen?“ und fester Hinweis bei oft gefälschten Marken; Versandkosten in „bleibt dir übrig“ einrechnen (V3, V4, P7).
+4. Wochenabo streichen und den Unterschied zu Verkaufsklar schärfen (nur Kleidung, Schrank-Wert, Urteil je Teil), damit Apple die Apps nicht als doppelt wertet (F3, A20).
+
+Wunsch an den Kern:
+5. Zustimmungs-Bildschirm vor dem ersten Foto mit Namen des KI-Dienstes (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); Mindestwartezeit von 2,4 s abschaltbar (A5); Knopf „Teil bewerten“ darf keine Inhalte verdecken (A19); Export der Liste und Erinnerung für liegende Inserate (A15, A17).
+
+## 8. Verlauf der Runden
+
+| Runde | Datum | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- |
+| 0 (erste Messung) | 2026-11-28 | 55 | Ausgangswert, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Kleinanzeigen kündigt einen eigenen Foto-Scanner für Wert und Nachfrage an: Vorsprung muss plattformübergreifend und bei Kleidung genauer sein (Marke, Zustand, Größe).

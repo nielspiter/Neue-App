@@ -1,0 +1,200 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "ca. 6 Stück",
+    "category": "other",
+    "use_within_days": 14,
+    "est_value": 2.5
+   },
+   {
+    "name": "Milch",
+    "amount": "ca. 1 Liter",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.2
+   },
+   {
+    "name": "Joghurt",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 0.8
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.5
+   },
+   {
+    "name": "Mayonnaise",
+    "amount": "1 Glas/Flasche",
+    "category": "other",
+    "use_within_days": 30,
+    "est_value": 1.8
+   },
+   {
+    "name": "Ketchup",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5
+   },
+   {
+    "name": "Zitronensaft",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.5
+   },
+   {
+    "name": "Chilisauce",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 2
+   },
+   {
+    "name": "Hot Sauce",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 2
+   },
+   {
+    "name": "Butter",
+    "amount": "1 Packung",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 2
+   },
+   {
+    "name": "Salatgurke",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 1
+   },
+   {
+    "name": "Sprossen/Keimlinge",
+    "amount": "kleine Menge",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 1
+   },
+   {
+    "name": "Karotten",
+    "amount": "mehrere Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 1.2
+   },
+   {
+    "name": "Weißkohl oder Salat",
+    "amount": "teilweise sichtbar",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 1.5
+   },
+   {
+    "name": "Apfelmus oder Fruchtpüree",
+    "amount": "1 Behälter",
+    "category": "other",
+    "use_within_days": 7,
+    "est_value": 1.5
+   },
+   {
+    "name": "Konserven/Gläser mit Gemüse und Saucen",
+    "amount": "mehrere Gläser",
+    "category": "other",
+    "use_within_days": 120,
+    "est_value": 8
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gurkensalat mit Joghurt-Dressing",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Salatgurke",
+     "Joghurt",
+     "Zitronensaft",
+     "Senf"
+    ],
+    "missing": [
+     "Dill oder Kräuter",
+     "Zucker"
+    ],
+    "steps": [
+     "Salatgurke in dünne Scheiben schneiden.",
+     "Joghurt mit etwas Zitronensaft und Senf verrühren.",
+     "Mit Salz, Pfeffer und optional etwas Zucker abschmecken.",
+     "Gurkenscheiben unterheben und 5 Minuten ziehen lassen.",
+     "Kalt servieren."
+    ],
+    "kcal_per_serving": 120
+   },
+   {
+    "title": "Schneller Gemüsereis mit Ei",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Karotten",
+     "Sprossen/Keimlinge",
+     "Butter"
+    ],
+    "missing": [
+     "Reis",
+     "Sojasauce"
+    ],
+    "steps": [
+     "Reis nach Packung garen.",
+     "Karotten fein würfeln oder raspeln und in Butter kurz anbraten.",
+     "Sprossen dazugeben und 1–2 Minuten mitbraten.",
+     "Eier verquirlen und in der Pfanne zu Rührei stocken lassen.",
+     "Reis untermischen und mit Sojasauce würzen."
+    ],
+    "kcal_per_serving": 420
+   },
+   {
+    "title": "Kalter Gemüseteller mit Senf-Dip",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Karotten",
+     "Salatgurke",
+     "Weißkohl oder Salat",
+     "Senf",
+     "Joghurt"
+    ],
+    "missing": [
+     "Brot oder Cracker"
+    ],
+    "steps": [
+     "Karotten, Gurke und Kohl/Salat in mundgerechte Stücke schneiden.",
+     "Joghurt mit Senf und etwas Zitronensaft zu einem Dip verrühren.",
+     "Gemüse auf zwei Teller verteilen.",
+     "Dip dazureichen und alles frisch servieren.",
+     "Optional mit etwas Chilisauce schärfen."
+    ],
+    "kcal_per_serving": 160
+   }
+  ],
+  "tip": "Verderbliche Zutaten wie Joghurt, Gurke und Sprossen am besten in den nächsten 1–2 Tagen verbrauchen."
+ }
+}

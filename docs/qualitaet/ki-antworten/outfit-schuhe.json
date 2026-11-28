@@ -1,0 +1,69 @@
+{
+ "foto": {
+  "title": "File:Foot binding shoes 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Foot_binding_shoes_1.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Foot_binding_shoes_1.jpg/1280px-Foot_binding_shoes_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Gemusterte Schuhe mit Keilabsatz",
+    "category": "shoes",
+    "color_name": "Türkis und Pink",
+    "color_hex": "#4FB7B3",
+    "pattern": "floral",
+    "material": "",
+    "formality": 2,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "festive"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "festive",
+  "rating": {
+   "verdict": "Auffällig und kreativ",
+   "colors": "good",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Das Türkis, Pink und Blau harmonieren lebendig und wirken bewusst kombiniert.",
+   "coherence_why": "Die dekorative Verarbeitung und der ungewöhnliche Schnitt ziehen als Statement-Piece zusammen.",
+   "occasion_why": "Die Schuhe passen gut zu einem kreativen oder festlichen Look, weniger zu formellen Anlässen.",
+   "confidence": "medium",
+   "summary": "Das ist ein sehr auffälliges, kunstvolles Schuh-Statement. Die Farbkombination wirkt stimmig und hat viel Charakter."
+  },
+  "strengths": [
+   "Sehr individuelle Optik mit starkem Wiedererkennungswert.",
+   "Die Farben wirken lebendig und gut aufeinander abgestimmt.",
+   "Als Statement-Piece bringt es viel Persönlichkeit in ein Outfit."
+  ],
+  "improvements": [
+   {
+    "tip": "Kombiniere sie mit schlichteren Teilen, damit die Schuhe im Mittelpunkt bleiben.",
+    "swap_from": "",
+    "swap_to": "Einfache einfarbige Kleidung in ruhigeren Tönen"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Weiße Hose",
+    "idea": "Für einen frischen, ruhigen Kontrast."
+   },
+   {
+    "owned_piece": "Schwarzes Kleid",
+    "idea": "Damit die Schuhe als Blickfang wirken."
+   },
+   {
+    "owned_piece": "Jeansjacke",
+    "idea": "Für einen lässigen, kreativen Stil."
+   }
+  ],
+  "care_tip": "Am besten trocken reinigen oder vorsichtig punktuell säubern, damit die Verzierungen geschützt bleiben.",
+  "note": "Es ist nur das Schuhpaar sichtbar, kein komplettes Outfit."
+ }
+}

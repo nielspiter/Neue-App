@@ -1,0 +1,32 @@
+{
+ "foto": {
+  "title": "File:Puppy de Jeff Koons -- 2021 -- Bilbao, España.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Puppy_de_Jeff_Koons_--_2021_--_Bilbao,_Espa%C3%B1a.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Puppy_de_Jeff_Koons_--_2021_--_Bilbao%2C_Espa%C3%B1a.jpg/1280px-Puppy_de_Jeff_Koons_--_2021_--_Bilbao%2C_Espa%C3%B1a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "poor",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Bild ist kein Tier zu sehen, nur eine Pflanzen-/Formstruktur vor blauem Himmel.",
+  "headline": "Kein Tier auf dem Foto sichtbar",
+  "observations": [
+   "Auf dem Bild ist kein Hund, keine Katze und kein anderes Tier erkennbar.",
+   "Zu sehen ist eine große, bunt blühende Form vor blauem Himmel.",
+   "Es sind keine Körperstellen, Augen, Ohren, Pfoten oder Fell sichtbar."
+  ],
+  "possible_causes": [],
+  "warning_signs": [],
+  "until_vet": [],
+  "vet_questions": [],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Ich kann kein Tier erkennen. Wenn du eine Tieraufnahme willst, lade bitte ein klares Foto deines Tieres hoch."
+ }
+}

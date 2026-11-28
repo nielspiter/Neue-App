@@ -1,0 +1,164 @@
+{
+ "foto": {
+  "title": "File:Magnavox-Odyssey-Console-Set.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Magnavox-Odyssey-Console-Set.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Magnavox-Odyssey-Console-Set.jpg/1280px-Magnavox-Odyssey-Console-Set.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Dyson Luftreiniger mit Fernbedienung",
+   "brand": "Dyson",
+   "model": "",
+   "kind": "electronics",
+   "condition": "good",
+   "condition_note": "Der Luftreiniger wirkt gebraucht und sauber, kleinere Gebrauchsspuren sind möglich.",
+   "details": [
+    {
+     "label": "Marke",
+     "value": "Dyson"
+    },
+    {
+     "label": "Farbe",
+     "value": "Weiß / Schwarz"
+    },
+    {
+     "label": "Typ",
+     "value": "Luftreiniger"
+    },
+    {
+     "label": "Bedienung",
+     "value": "Fernbedienung vorhanden"
+    },
+    {
+     "label": "Design",
+     "value": "Holzoptik-Akzent"
+    }
+   ],
+   "flaws": [],
+   "included": [
+    "Luftreiniger",
+    "Fernbedienung"
+   ]
+  },
+  "price": {
+   "low": 120,
+   "typical": 180,
+   "high": 260,
+   "currency": "EUR"
+  },
+  "asking_price": 199,
+  "min_price": 120,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 120,
+    "typical": 170,
+    "high": 230,
+    "sell_days": 14,
+    "note": "Gut für kleinere Elektronik mit Zubehör und Versand."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 140,
+    "typical": 190,
+    "high": 260,
+    "sell_days": 10,
+    "note": "Lokale Käufer suchen solche Geräte oft für Abholung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 130,
+    "typical": 180,
+    "high": 250,
+    "sell_days": 12,
+    "note": "Marken-Elektronik verkauft sich bundesweit meist am besten."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "Dyson Luftreiniger mit Fernbedienung",
+    "description": "Verkaufe einen Dyson Luftreiniger in Weiß/Schwarz.\nDie Fernbedienung ist dabei.\nOptisch gepflegt, normale Gebrauchsspuren sind möglich.\nZustand: gebraucht.",
+    "category": "Elektronik / Haushaltsgeräte",
+    "condition_label": "Gut",
+    "keywords": [
+     "Dyson",
+     "Luftreiniger",
+     "Fernbedienung",
+     "Elektronik"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Dyson Luftreiniger mit Fernbedienung",
+    "description": "Verkaufe einen Dyson Luftreiniger in Weiß/Schwarz.\nDer Zustand ist gebraucht, kleinere Gebrauchsspuren sind möglich.\nDie Fernbedienung ist im Lieferumfang enthalten.\nAbholung oder Versand nach Absprache.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Haushaltsgeräte",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Dyson",
+     "Luftreiniger",
+     "Fernbedienung",
+     "Haushaltsgerät"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "Dyson luftreiniger weiß schwarz mit fernbedienung gebraucht",
+    "description": "Dyson Luftreiniger in Weiß/Schwarz mit Fernbedienung.\nZustand: Gebraucht, optisch gepflegt, normale Gebrauchsspuren sind möglich.\nDetails: Marke Dyson, Farbkombination Weiß/Schwarz, Fernbedienung vorhanden.\nLieferumfang: Luftreiniger und Fernbedienung.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Haushaltsgeräte > Luftreiniger",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Dyson",
+     "Luftreiniger",
+     "Fernbedienung",
+     "weiß",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "parcel",
+   "weight_kg": 8,
+   "packing_tip": "Gerät und Fernbedienung gut polstern und die Oberflächen vor Kratzern mit weichem Material schützen."
+  },
+  "photo_check": {
+   "score": 52,
+   "good": [
+    "Produkt ist klar erkennbar",
+    "Freisteller mit sauberem Hintergrund",
+    "Fernbedienung ist sichtbar"
+   ],
+   "missing": [
+    "Typenschild oder genaue Modellbezeichnung",
+    "Nahaufnahme möglicher Gebrauchsspuren",
+    "Foto von Anschlüssen und Unterseite"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Welches genaue Modell ist das?",
+    "answer": "Das genaue Modell ist auf dem Foto nicht lesbar; ich schaue gern noch nach."
+   },
+   {
+    "question": "Ist die Fernbedienung im Lieferumfang?",
+    "answer": "Ja, die Fernbedienung ist auf dem Foto zu sehen und dabei."
+   },
+   {
+    "question": "Gibt es Kratzer oder andere Mängel?",
+    "answer": "Auf dem Foto sind keine starken Schäden erkennbar, kleinere Gebrauchsspuren sind aber möglich."
+   },
+   {
+    "question": "Kann das Gerät verschickt werden?",
+    "answer": "Ja, Versand ist grundsätzlich möglich; ich packe es sicher ein."
+   }
+  ],
+  "search_query": "Dyson Luftreiniger Fernbedienung",
+  "note": "Das genaue Modell ist auf dem Foto nicht erkennbar, daher ist die Preisangabe nur grob."
+ }
+}

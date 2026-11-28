@@ -1,0 +1,21 @@
+{
+ "foto": {
+  "title": "File:Old man reading newspaper early in the morning at Basantapur-IMG 6800.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Old_man_reading_newspaper_early_in_the_morning_at_Basantapur-IMG_6800.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Old_man_reading_newspaper_early_in_the_morning_at_Basantapur-IMG_6800.jpg/1280px-Old_man_reading_newspaper_early_in_the_morning_at_Basantapur-IMG_6800.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_menu": false,
+  "restaurant": {
+   "name": "",
+   "cuisine": "",
+   "menu_language": "de"
+  },
+  "currency": "EUR",
+  "top": [],
+  "avoid": [],
+  "allergen_note": "",
+  "tip": "Das ist kein Menüfoto. Bitte lade ein scharfes, frontales Foto der Speisekarte hoch, möglichst ohne Schräglage, mit gut lesbarem Text und am besten die ganze Seite komplett im Bild."
+ }
+}

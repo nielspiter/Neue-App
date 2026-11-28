@@ -1,0 +1,200 @@
+{
+ "foto": {
+  "title": "File:Frans Snijders-Le garde-manger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Frans_Snijders-Le_garde-manger.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Frans_Snijders-Le_garde-manger.jpg/1280px-Frans_Snijders-Le_garde-manger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Austern",
+    "amount": "eine große Schale",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 18
+   },
+   {
+    "name": "Hummer",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 25
+   },
+   {
+    "name": "Ente",
+    "amount": "1 großer Vogel",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 20
+   },
+   {
+    "name": "Hasen- oder Kaninchenfleisch",
+    "amount": "2 Tiere/Teile",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 22
+   },
+   {
+    "name": "Wildvogel",
+    "amount": "mehrere Stücke",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
+   },
+   {
+    "name": "Fische",
+    "amount": "mehrere Stücke",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
+   },
+   {
+    "name": "Trauben",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 3
+   },
+   {
+    "name": "Äpfel",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 3
+   },
+   {
+    "name": "Birnen",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 3
+   },
+   {
+    "name": "Kohl",
+    "amount": "1 Kopf",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 3
+   },
+   {
+    "name": "Blumenkohl",
+    "amount": "1 Kopf",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 3
+   },
+   {
+    "name": "Rote Bete",
+    "amount": "1 Bündel",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 2
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "1 Bündel",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 2
+   },
+   {
+    "name": "Pilze",
+    "amount": "einige",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 0
+   },
+   {
+    "name": "Honigmelone oder Kürbis",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 4
+   },
+   {
+    "name": "Brot",
+    "amount": "1 Laib",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 3
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Ofenente mit Äpfeln, Birnen und Trauben",
+    "minutes": 90,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Ente",
+     "Äpfel",
+     "Birnen",
+     "Trauben",
+     "Zwiebeln"
+    ],
+    "missing": [
+     "Senf",
+     "Butter"
+    ],
+    "steps": [
+     "Ofen auf 180 °C vorheizen und die Ente trocken tupfen.",
+     "Äpfel, Birnen und Zwiebeln grob schneiden und in eine Form legen.",
+     "Ente salzen, pfeffern und auf das Obst setzen.",
+     "Mit etwas Butter bestreichen und 75–90 Minuten braten, zwischendurch mit Bratensaft begießen.",
+     "Trauben die letzten 10 Minuten zugeben und mit dem Braten servieren."
+    ],
+    "kcal_per_serving": 820
+   },
+   {
+    "title": "Austern-Platte mit geröstetem Brot und Zitronen-Dressing",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Austern",
+     "Brot",
+     "Zwiebeln"
+    ],
+    "missing": [
+     "Zitrone",
+     "Essig"
+    ],
+    "steps": [
+     "Austern gründlich prüfen und nur geschlossene verwenden.",
+     "Brot in Scheiben schneiden und knusprig toasten oder rösten.",
+     "Zwiebel sehr fein würfeln und mit Zitronensaft, Essig und etwas Öl verrühren.",
+     "Austern öffnen und auf Eis oder einem kalten Teller anrichten.",
+     "Mit dem Dressing und dem Brot servieren."
+    ],
+    "kcal_per_serving": 260
+   },
+   {
+    "title": "Gebratene Fischpfanne mit Kohl und Blumenkohl",
+    "minutes": 35,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Fische",
+     "Kohl",
+     "Blumenkohl",
+     "Zwiebeln",
+     "Pilze"
+    ],
+    "missing": [
+     "Brühe"
+    ],
+    "steps": [
+     "Kohl und Blumenkohl in kleine Röschen bzw. Streifen teilen.",
+     "Zwiebeln und Pilze in einer großen Pfanne anbraten.",
+     "Kohl und Blumenkohl zugeben und 8–10 Minuten garen.",
+     "Fischstücke würzen, in die Pfanne legen und bei mittlerer Hitze gar ziehen lassen.",
+     "Alles mit etwas Brühe oder Wasser ablöschen und sofort servieren."
+    ],
+    "kcal_per_serving": 390
+   }
+  ],
+  "tip": "Verderbliche Stücke wie Fisch, Austern und Wild zuerst verwenden und kühl lagern."
+ }
+}
