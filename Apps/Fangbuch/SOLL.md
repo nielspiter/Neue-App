@@ -258,7 +258,7 @@ Stand 28.11.2026. Vorlagen sind die drei besten gleichen Apps aus `docs/branche/
 | Statistik und Rekorde je Art | LogIT, AngelStratege | gebaut | Reiter Rekorde |
 | Eigener Beißindex aus den eigenen Fängen | AngelStratege | gebaut | „Wann es bei dir beißt“: Tageszeit, Monat, Mond |
 | Mond zum Fang | AngelStratege | gebaut | Fang-Detail und Beißindex, rein aus dem Datum berechnet |
-| Wetter und Luftdruck zum Fang | AngelStratege | gebaut, automatisch erst nach Apple-Freigabe | Fang-Detail (von Hand jederzeit), automatisch beim Speichern über Apples Wetterdienst; Beißindex nach Luftdruck |
+| Wetter und Luftdruck zum Fang | AngelStratege | gebaut | Fang-Detail (von Hand jederzeit), automatisch beim Speichern über Apples Wetterdienst; Beißindex nach Luftdruck |
 | Schonzeiten aller Arten im Überblick | Fangzeit | gebaut | Gewässer → Schonzeiten-Kalender mit Quelle |
 | Eigene Vereinsregel, die strenger zählt | Fangzeit | gebaut | Ergebnis → Vereinsregel je Art |
 | Erinnerung vor Schonzeit-Ende | Fangzeit | gebaut | Saison-Plan mit Erinnerungen |
@@ -287,8 +287,8 @@ Stand 28.11.2026. Vorlagen sind die drei besten gleichen Apps aus `docs/branche/
 
 Entscheidung des Übersichts-Strangs (28.11.2026): Apples Wetterdienst (WeatherKit, in der Mitgliedschaft enthalten,
 kein neuer Vertrag). Abruf nur einmal beim Speichern eines frischen Fangs, ungefährer Ort „beim Benutzen“, Ort und
-Wetter nur lokal, im Datenblatt (APP.md) eingetragen. Bis die App-ID die Fähigkeit hat, steht der Schalter
-`FANGBUCH_WEATHERKIT` auf `NO`: dann gibt es nur das Eingabefeld, und der Upload scheitert nicht.
+Wetter nur lokal, im Datenblatt (APP.md) eingetragen. Die App-ID hat die Fähigkeit seit 28.11.2026, der Schalter
+`FANGBUCH_WEATHERKIT` steht auf `YES`. Ohne Standort-Freigabe oder Netz bleibt das Eingabefeld.
 
 ## 11. Verlauf der Runden
 

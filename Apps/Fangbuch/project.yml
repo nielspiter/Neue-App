@@ -45,9 +45,10 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.fangbuch
-        # Wetter zum Fang: erst auf YES stellen und CODE_SIGN_ENTITLEMENTS: Config/WeatherKit.entitlements
-        # ergänzen, wenn die App-ID die Fähigkeit WeatherKit hat (sonst scheitert die Signatur).
-        FANGBUCH_WEATHERKIT: "NO"
+        # Wetter zum Fang: die App-ID hat die Fähigkeit WeatherKit (seit 28.11.2026). Zum Abschalten
+        # NO setzen und die Zeile CODE_SIGN_ENTITLEMENTS entfernen.
+        FANGBUCH_WEATHERKIT: "YES"
+        CODE_SIGN_ENTITLEMENTS: Config/WeatherKit.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"

@@ -341,7 +341,7 @@ final class FangbuchTests: XCTestCase {
     }
 
     func testWeatherHelpers() {
-        XCTAssertFalse(CatchWeather.isEnabled, "Wetter bleibt aus, bis die App-ID WeatherKit hat")
+        XCTAssertEqual(CatchWeather.legalURL.host, "weatherkit.apple.com")
         XCTAssertEqual(CatchWeather.Sky.from(symbolName: "cloud.bolt.rain"), .storm)
         XCTAssertEqual(CatchWeather.Sky.from(symbolName: "cloud.drizzle"), .rain)
         XCTAssertEqual(CatchWeather.Sky.from(symbolName: "sun.max"), .clear)
