@@ -125,6 +125,8 @@ Der Inhaber hat die Apps selbst bedient: zu gleich aufgebaut, weniger Funktion a
 
 Was die Fotos schon jetzt zu Nr. 28 zeigen (alle 16 geprüften Apps nebeneinander gesehen): Zustimmung („Kurz vorab: So wird dein Foto ausgewertet“), Profil (Abo-Block, Gratis-Zähler), Bezahlseite (drei Ausführungen) und die schwebende Leiste mit rundem Knopf sind bei fast allen Apps bis auf die Farbe gleich. Eigen wirken vor allem der Start und das Ergebnis.
 
+Abstimmung mit dem Messlatte-Strang (28.11., 21:27 UTC): Zustimmung, Bezahlseite und rechtliche Texte dürfen gleich sein (vertraute Muster, kein Mangel). Für Nr. 28 zählen Start, Weg zum Ergebnis und Ergebnisansicht. Je App werden als eigene Zeilen ausgewiesen: Nr. 24, 27/27a, 28, 29, 30, 31, 32 und vor allem Nr. 33 (Tipper und Zeit bis zum Ziel bei der wiederkehrenden Hauptaufgabe, Übergabe an den nächsten Schritt). Belege für Nr. 24 liegen künftig unter `docs/qualitaet/direktvergleich/<App>/`. Vorrang hat der Pilot Wiederwert.
+
 Ab jetzt gilt für neue Prüfungen 3.2: A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich; die neuen Sperrpunkte werden je App als „nicht geprüft“ ausgewiesen. Zahlen nach 3.0 bleiben stehen und tragen ihre Fassung; sie werden beim nächsten Stand der App nach 3.2 neu vergeben.
 
 ## Als Nächstes
