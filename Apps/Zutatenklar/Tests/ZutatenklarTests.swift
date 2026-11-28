@@ -64,6 +64,8 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(lexicon.entry(forText: "Emulgator E 471")?.id, "e471")
         XCTAssertEqual(lexicon.entry(forText: "Schafskäse")?.id, "cheese")
         XCTAssertNil(lexicon.entry(forText: "Weizenmehl"))
+        XCTAssertEqual(lexicon.entry(forText: "Aroma (mit Alkohol)")?.id, "aroma", "Alkohol als Trägerstoff")
+        XCTAssertEqual(lexicon.entry(forText: "Alkohol")?.id, "e1510")
         XCTAssertEqual(lexicon.entry(forText: "Weinsäure")?.id, "e334", "Weinsäure ist kein Wein")
         XCTAssertNil(lexicon.entry(forText: "Weinbergpfirsich"), "Kurze Wörter wie Wein nur als ganzes Wort")
     }
@@ -194,7 +196,11 @@ final class ZutatenklarTests: XCTestCase {
     func testNoReligiousRulingInTexts() throws {
         for lang in ["de", "en"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
-            let text = try String(contentsOf: url, encoding: .utf8).lowercased()
+            // Im Bündel liegen die Texte je nach Build als Text- oder Binär-Liste; beides liest PropertyListSerialization.
+            let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            let table = try XCTUnwrap(plist as? [String: String])
+            XCTAssertGreaterThan(table.count, 100)
+            let text = table.values.joined(separator: "\n").lowercased()
             for word in ["ist halal", "ist koscher", "is halal", "is kosher", "haram", "verboten", "forbidden"] {
                 XCTAssertFalse(text.contains(word), "\(lang): \(word)")
             }

@@ -139,15 +139,20 @@ final class Lexicon {
            let entry = entry(forENumber: String(text[range])) {
             return entry
         }
+        // Alkohol in einer Zusammensetzung ("Aroma (mit Alkohol)") ist meist nur Trägerstoff:
+        // dann zählt die eigentliche Zutat, der Alkohol wird über das Alkohol-Merkmal bewertet.
+        var alcoholOnly: LexiconEntry?
         for item in keyIndex {
             // Kurze Wörter (Ei, Lab, Rum) nur als ganzes Wort, lange auch in Wortzusammensetzungen (Schweinegelatine).
-            if item.key.count < 5 {
-                if folded.contains(" \(item.key) ") { return item.entry }
-            } else if folded.contains(item.key) {
-                return item.entry
+            let hit = item.key.count < 5 ? folded.contains(" \(item.key) ") : folded.contains(item.key)
+            guard hit else { continue }
+            if item.entry.origins == [.alcohol] {
+                if alcoholOnly == nil { alcoholOnly = item.entry }
+                continue
             }
+            return item.entry
         }
-        return nil
+        return alcoholOnly
     }
 
     /// Suche im Lexikon (Name, Nummer, Suchwort).
