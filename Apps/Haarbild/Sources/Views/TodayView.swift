@@ -155,13 +155,12 @@ struct TodayView: View {
                         .frame(width: 96)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("today.last", check.date.shortDay)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(check.densityIndex.oneDecimal)
-                                .font(.system(size: 34, weight: .semibold, design: theme.fontDesign))
+                        if let analysis = check.analysis {
+                            VerdictText(verdict: HairMath.verdict(from: checks.dropFirst().first?.analysis, to: analysis))
+                                .font(.system(.title3, design: theme.fontDesign).weight(.semibold))
                                 .foregroundStyle(theme.gradient)
-                            Text("/ 10").font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        Text(T("today.index")).font(theme.font(.caption)).foregroundStyle(.secondary)
                         if let analysis = check.analysis, analysis.hasStage {
                             InfoPill(T("today.stage", analysis.hairScale.title, analysis.stageText), systemImage: "chart.bar.xaxis", tint: theme.accent)
                         }

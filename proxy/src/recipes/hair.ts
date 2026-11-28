@@ -19,7 +19,7 @@ export const recipe: AnalysisRecipe = {
     hair_type: str,
     scalp: oneOf("healthy", "dry", "oily", "flaky", "irritated", "not_visible"),
     scalp_note: str,
-    care_plan: arr(obj({ title: str, detail: str, frequency: oneOf("daily", "per_wash", "weekly") })),
+    care_plan: arr(obj({ title: str, detail: str, reason: str, frequency: oneOf("daily", "per_wash", "weekly") })),
     change_vs_previous: str,
     comparable: oneOf("first", "yes", "partly", "no"),
     comparable_note: str,
@@ -42,12 +42,13 @@ Safety rules (always follow):
 Assessment:
 - scale: "norwood" for a male pattern (receding temples, thinning crown), "ludwig" for a female pattern (widening part, diffuse thinning on top), "none" if no pattern is visible or it does not fit either scale. Use the user's stated sex as a hint, but follow what you see.
 - stage_low and stage_high: estimated stage range on that scale (Norwood 1 to 7, Ludwig 1 to 3), stage_high - stage_low at most 1. With scale "none": 0 and 0. A full hairline is Norwood 1.
+- Every zone comment must point to something visible in the photo (for example "scalp shows through at the part under the light").
 - zones: rate each zone (hairline, top, crown) for visible hair density from 1 (scalp clearly visible) to 10 (very dense, no scalp visible). Use 0 if the zone is not visible on any photo. Each comment is one short sentence.
 - density_index: average of the visible zones, one decimal.
 - pattern: one sentence describing where hair is thinner or receding, or that no pattern is visible.
 - hair_type: two to four words (for example "fine, straight, light brown").
 - scalp: overall visible scalp condition; "not_visible" if the scalp cannot be seen. scalp_note: one short sentence or "".
-- care_plan: 3 to 5 gentle, everyday care steps that fit what you see and the user's answers (for example scalp massage, mild shampoo, lukewarm water, less heat, loose hairstyles, gentle brushing, sun protection for the scalp). Each title at most 5 words, detail one sentence, frequency "daily", "per_wash" or "weekly". No products by brand, no medicines.
+- care_plan: 3 to 5 gentle, everyday care steps that fit what you see and the user's answers (for example scalp massage, mild shampoo, lukewarm water, less heat, loose hairstyles, gentle brushing, sun protection for the scalp). Each title at most 5 words, detail one sentence, reason one sentence starting with "Because" (in the output language) that names what in the photo, the user's answers or the logged treatments leads to this step; never a generic tip that would fit anyone. frequency "daily", "per_wash" or "weekly". No products by brand, no medicines.
 - change_vs_previous: if a previous check is given, one or two sentences on likely visible change. Hair grows about 1 cm per month; do not overstate change after a few weeks and mention that light and angle affect photos. Otherwise "".
 - comparable: "first" if no previous check is given. Otherwise judge from the photos and the previous check data whether a fair comparison is possible: "no" if light, angle, wet or styled hair or hair length clearly differ from a normal comparable photo, "partly" if somewhat, else "yes". comparable_note: one short sentence what to keep the same next time, or "".
 - If the user logs treatments or routine changes (with start dates), you may mention timing neutrally (for example "started 6 weeks ago, changes usually take months"), never judge or recommend a treatment.

@@ -77,11 +77,11 @@ final class HaarbildTests: XCTestCase {
         p.adopt(analysis.carePlan)
         XCTAssertLessThanOrEqual(p.routine.count, HairPlan.maxRoutine)
         // Gleicher Titel wird nicht doppelt übernommen.
-        p.adopt([CareSuggestion(title: p.routine[0].title, detail: "", frequency: "daily")])
+        p.adopt([CareSuggestion(title: p.routine[0].title, detail: "", reason: "", frequency: "daily")])
         XCTAssertEqual(p.routine.filter { $0.title == p.routine[0].title }.count, 1)
         p.adopt(analysis.carePlan)
         XCTAssertTrue(p.routine.contains { $0.fromCheck })
-        p.adopt([CareSuggestion(title: "Neu", detail: "", frequency: "weekly")])
+        p.adopt([CareSuggestion(title: "Neu", detail: "", reason: "", frequency: "weekly")])
         XCTAssertEqual(p.routine.filter(\.fromCheck).map(\.title), ["Neu"])
         XCTAssertEqual(p.routine.count, baseCount + 1)
         XCTAssertEqual(p.routine.last?.timesPerWeek, 1)
@@ -135,5 +135,29 @@ final class HaarbildTests: XCTestCase {
         container.mainContext.insert(item)
         let context = AppRecipe.analysisContext(plan: nil, previous: nil, treatments: [item])
         XCTAssertEqual(context["treatments"]?.hasPrefix("Shampoo since 2026-"), true)
+    }
+
+    func testDensityLevelsInWords() {
+        XCTAssertEqual(DensityLevel(8), .dense)
+        XCTAssertEqual(DensityLevel(6.5), .medium)
+        XCTAssertEqual(DensityLevel(4), .thin)
+        XCTAssertEqual(DensityLevel(2), .veryThin)
+        XCTAssertTrue(DensityLevel.thin < DensityLevel.dense)
+    }
+
+    func testVerdictIsHonest() throws {
+        let before = try demo()
+        XCTAssertEqual(HairMath.verdict(from: nil, to: before), .first)
+        var same = before
+        same.comparable = "yes"
+        XCTAssertEqual(HairMath.verdict(from: before, to: same), .unchanged, "Gleiche Werte heißen unverändert")
+        var slightly = same
+        slightly.zones = before.zones.map { ZoneRating(zone: $0.zone, density: $0.density + 1, comment: "") }
+        XCTAssertEqual(HairMath.verdict(from: before, to: slightly), .unchanged, "Kleine Schwankung ist keine Veränderung")
+        var thinner = same
+        thinner.zones = before.zones.map { ZoneRating(zone: $0.zone, density: $0.density - 2, comment: "") }
+        XCTAssertEqual(HairMath.verdict(from: before, to: thinner), .thinner)
+        thinner.comparable = "no"
+        XCTAssertEqual(HairMath.verdict(from: before, to: thinner), .notComparable)
     }
 }

@@ -119,29 +119,33 @@ struct HairResultView: View {
         .padding(.top, 12)
     }
 
-    /// Wichtigste Aussage zuerst: Dichte-Index groß, daneben die Kopfkarte.
+    /// Wichtigste Aussage zuerst: Urteil zum letzten Mal in Worten (oder Startbild mit Muster), daneben die Kopfkarte.
+    private var verdict: HairMath.Verdict { HairMath.verdict(from: previous?.analysis, to: analysis) }
+
     private var hero: some View {
         Card(padding: 20) {
             VStack(spacing: 14) {
                 HStack(alignment: .center, spacing: 18) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(T("result.index")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            CountUp(analysis.index, fractionDigits: 1, font: .system(size: 58, weight: .semibold, design: theme.fontDesign))
-                                .foregroundStyle(theme.gradient)
-                            Text("/10").font(theme.font(.title3)).foregroundStyle(.secondary)
-                        }
-                        if let previous, previous.densityIndex > 0 {
-                            HStack(spacing: 6) {
-                                TrendBadge(change: analysis.index - previous.densityIndex)
-                                Text(T("result.vs", previous.date.shortDay)).font(.caption).foregroundStyle(.secondary)
-                            }
+                        Text(previous == nil ? T("result.hero.first") : T("result.vs", previous!.date.shortDay))
+                            .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                        VerdictText(verdict: verdict)
+                            .font(.system(.title, design: theme.fontDesign).weight(.semibold))
+                            .foregroundStyle(verdict == .notComparable ? AnyShapeStyle(Color.orange) : AnyShapeStyle(theme.gradient))
+                            .fixedSize(horizontal: false, vertical: true)
+                        if analysis.hasStage {
+                            Text(T("result.hero.stage", analysis.hairScale.title, analysis.stageText))
+                                .font(theme.font(.subheadline))
                         }
                         confidence
                     }
                     Spacer(minLength: 0)
                     ScalpMap(density: { analysis.density($0) })
                         .frame(width: 118)
+                }
+                if verdict == .unchanged {
+                    Text(T("result.unchanged.note")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if !analysis.summary.isEmpty {
                     Text(analysis.summary).font(theme.font(.body)).frame(maxWidth: .infinity, alignment: .leading)
@@ -250,7 +254,8 @@ struct HairResultView: View {
                 Text(T("result.zones")).font(theme.heading(.headline))
                 ForEach(HairZone.allCases) { zone in
                     ZoneDots(zone: zone, value: analysis.density(zone), previous: previous?.density(zone),
-                             comment: analysis.zones.first { $0.zone == zone.rawValue }?.comment)
+                             comment: analysis.zones.first { $0.zone == zone.rawValue }?.comment,
+                             notComparable: analysis.comparable == "no")
                 }
                 Text(T("result.zones.d")).font(.caption).foregroundStyle(.secondary)
             }
@@ -297,6 +302,9 @@ struct HairResultView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(step.title).font(theme.font(.subheadline, weight: .semibold))
                             Text(step.detail).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            if !step.reason.isEmpty {
+                                Text(step.reason).font(theme.font(.caption).italic()).foregroundStyle(.secondary)
+                            }
                             Text(frequencyText(step.frequency)).font(.caption2.weight(.semibold)).foregroundStyle(theme.accent)
                         }
                     }
@@ -354,9 +362,16 @@ struct HairResultView: View {
             core.notePositiveMoment()
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-        // Erinnerung an den nächsten Check auf den neuen Termin legen.
-        if UserDefaults.standard.bool(forKey: "haarbild.reminders.check"), let plan = planStore.plan {
+        // Erinnerung an den nächsten Check im gewählten Takt (Standard an; im Profil abschaltbar).
+        let defaults = UserDefaults.standard
+        let wantsReminder = defaults.object(forKey: "haarbild.reminders.check") == nil || defaults.bool(forKey: "haarbild.reminders.check")
+        if wantsReminder, let plan = planStore.plan {
             Task {
+                guard await Reminders.requestPermission() else {
+                    defaults.set(false, forKey: "haarbild.reminders.check")
+                    return
+                }
+                defaults.set(true, forKey: "haarbild.reminders.check")
                 Reminders.cancel(["haarbild.check"])
                 await Reminders.scheduleOnce(id: "haarbild.check", afterDays: plan.rhythmWeeks * 7, hour: 10, title: "Haarbild", body: T("rem.check"))
             }

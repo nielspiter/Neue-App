@@ -42,7 +42,7 @@ struct ScalpMap: View {
         .aspectRatio(0.8, contentMode: .fit)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(HairZone.allCases.map { zone in
-            "\(zone.title): \(density(zone).map { $0.formatted(.number.precision(.fractionLength(0...1))) } ?? T("zone.notVisible"))"
+            "\(zone.title): \(density(zone).map { DensityLevel($0).title } ?? T("zone.notVisible"))"
         }.joined(separator: ", "))
     }
 
@@ -74,9 +74,10 @@ struct ScalpMap: View {
 
     private func label(_ zone: HairZone) -> some View {
         VStack(spacing: 0) {
-            Text(density(zone).map { $0.formatted(.number.precision(.fractionLength(0...1))) } ?? "–")
-                .font(.system(.title3, design: theme.fontDesign).weight(.bold))
-                .monospacedDigit()
+            Text(density(zone).map { DensityLevel($0).title } ?? "–")
+                .font(.system(.caption, design: theme.fontDesign).weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(zone.title).font(.caption2.weight(.semibold))
         }
         .foregroundStyle(density(zone) == nil ? AnyShapeStyle(Color.secondary) : AnyShapeStyle(Color.white))
@@ -130,13 +131,17 @@ struct StageScale: View {
     }
 }
 
-/// Dichte einer Zone (1 bis 10) als Punkte-Reihe, optional mit Veränderung.
+/// Dichte einer Zone als grobe Stufe in Worten (vier Felder), optional mit Veränderung zum letzten Mal.
 struct ZoneDots: View {
     @Environment(\.theme) private var theme
     let zone: HairZone
     let value: Double?
     var previous: Double?
     var comment: String?
+    /// Fotos laut KI nicht vergleichbar: keine Veränderung anzeigen.
+    var notComparable = false
+
+    private var level: DensityLevel? { value.map(DensityLevel.init) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -147,17 +152,21 @@ struct ZoneDots: View {
                 Text(zone.title).font(theme.font(.subheadline, weight: .semibold))
                 Spacer()
                 if let value, let previous {
-                    TrendBadge(change: value - previous)
+                    if notComparable {
+                        Text(T("trend.notComparable")).font(.caption.weight(.bold)).foregroundStyle(.orange)
+                    } else {
+                        TrendBadge(change: value - previous)
+                    }
                 }
-                Text(value.map { $0.formatted(.number.precision(.fractionLength(0...1))) + "/10" } ?? T("zone.notVisible"))
-                    .font(.subheadline.monospacedDigit())
+                Text(level?.title ?? T("zone.notVisible"))
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
             HStack(spacing: 4) {
-                ForEach(1...10, id: \.self) { dot in
-                    Circle()
-                        .fill(Double(dot) <= (value ?? 0).rounded() ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.15)))
-                        .frame(height: 12)
+                ForEach(DensityLevel.allCases, id: \.self) { step in
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(level.map { step <= $0 } == true ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.15)))
+                        .frame(height: 10)
                 }
             }
             .accessibilityHidden(true)
@@ -169,7 +178,7 @@ struct ZoneDots: View {
     }
 }
 
-/// Pfeil mit Veränderung; unter einem Punkt gilt es als gleich geblieben (Licht und Winkel).
+/// Veränderung in Worten; kleine Unterschiede gelten als unverändert (Licht und Winkel).
 struct TrendBadge: View {
     @Environment(\.theme) private var theme
     let change: Double
@@ -178,8 +187,8 @@ struct TrendBadge: View {
         let trend = HairMath.trend(change)
         let (icon, text): (String, String) = {
             switch trend {
-            case .up: return ("arrow.up.right", "+" + change.formatted(.number.precision(.fractionLength(0...1))))
-            case .down: return ("arrow.down.right", change.formatted(.number.precision(.fractionLength(0...1))))
+            case .up: return ("arrow.up.right", T("trend.up"))
+            case .down: return ("arrow.down.right", T("trend.down"))
             case .stable: return ("equal", T("trend.stable"))
             }
         }()
@@ -188,6 +197,23 @@ struct TrendBadge: View {
             .foregroundStyle(trend == .up ? theme.accent : trend == .down ? theme.accentSecondary : .secondary)
             .labelStyle(.titleAndIcon)
     }
+}
+
+/// Gesamturteil zum Vergleich mit dem letzten Check, groß und in Worten.
+struct VerdictText: View {
+    let verdict: HairMath.Verdict
+
+    var title: String {
+        switch verdict {
+        case .first: return T("verdict.first")
+        case .unchanged: return T("verdict.unchanged")
+        case .denser: return T("verdict.denser")
+        case .thinner: return T("verdict.thinner")
+        case .notComparable: return T("verdict.notComparable")
+        }
+    }
+
+    var body: some View { Text(title) }
 }
 
 /// Hinweis auf Hautarzt (plötzlicher oder fleckiger Ausfall, Rötung).
@@ -289,6 +315,3 @@ extension Date {
     var longDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide)) }
 }
 
-extension Double {
-    var compact: String { formatted(.number.precision(.fractionLength(0...1))) }
-}

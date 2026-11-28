@@ -9,6 +9,8 @@ struct TimelineScreen: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \HairCheck.date) private var checks: [HairCheck]
+    @Query(sort: \Treatment.start) private var treatments: [Treatment]
+    @State private var reportURL: URL?
 
     let onCheck: () -> Void
 
@@ -74,6 +76,18 @@ struct TimelineScreen: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.timeline"))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if let reportURL {
+                        ShareLink(item: reportURL) {
+                            Label(T("report.share"), systemImage: "doc.richtext")
+                        }
+                    }
+                }
+            }
+            .task(id: "\(checks.count)-\(treatments.count)") {
+                reportURL = HairReport.makePDF(checks: checks, treatments: treatments)
+            }
             .confirmationDialog(T("timeline.delete.title"), isPresented: Binding(
                 get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }
             ), titleVisibility: .visible) {
@@ -184,10 +198,15 @@ struct TimelineScreen: View {
                         VStack(spacing: 4) {
                             Text(zone.title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                             if let old = before.density(zone), let new = after.density(zone) {
-                                Text("\(old.compact) → \(new.compact)")
+                                Text(DensityLevel(new).title)
                                     .font(.system(.subheadline, design: theme.fontDesign).weight(.semibold))
-                                    .monospacedDigit()
-                                TrendBadge(change: new - old)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                                if after.analysis?.comparable == "no" {
+                                    Text(T("trend.notComparable")).font(.caption2.weight(.bold)).foregroundStyle(.orange)
+                                } else {
+                                    TrendBadge(change: new - old)
+                                }
                             } else {
                                 Text("–").font(theme.font(.subheadline))
                                 Text(T("zone.notVisible")).font(.caption2).foregroundStyle(.secondary)
@@ -214,7 +233,8 @@ struct CheckRow: View {
                 ZonePhoto(data: check.photo, cornerRadius: 12).frame(width: 52, height: 68)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(check.date.formatted(date: .long, time: .omitted)).font(theme.font(.subheadline, weight: .semibold))
-                    Text(T("timeline.row", check.densityIndex.oneDecimal)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(HairZone.allCases.compactMap { zone in check.level(zone).map { "\(zone.title): \($0.title)" } }.joined(separator: " · "))
+                        .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(2)
                     if let analysis = check.analysis, analysis.hasStage {
                         Text(T("today.stage", analysis.hairScale.title, analysis.stageText)).font(.caption2).foregroundStyle(.secondary)
                     }
@@ -247,13 +267,11 @@ struct CheckDetailView: View {
                         HStack(spacing: 16) {
                             ScalpMap(density: { analysis.density($0) }).frame(width: 100)
                             VStack(alignment: .leading, spacing: 6) {
-                                Text(T("result.index")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                                Text(analysis.index.oneDecimal + " / 10")
+                                Text(T("result.stage")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                Text(analysis.hasStage ? analysis.stageText : "–")
                                     .font(.system(.title, design: theme.fontDesign).weight(.semibold))
                                     .foregroundStyle(theme.gradient)
-                                if analysis.hasStage {
-                                    Text(T("today.stage", analysis.hairScale.title, analysis.stageText)).font(theme.font(.caption))
-                                }
+                                Text(analysis.hasStage ? analysis.hairScale.title : T("scale.none")).font(theme.font(.caption))
                             }
                         }
                     }

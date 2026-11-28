@@ -43,9 +43,9 @@ enum ScreenshotSupport {
                 pattern: T("demo.pattern"), hairType: T("demo.hairType"),
                 scalp: "healthy", scalpNote: "",
                 carePlan: [
-                    CareSuggestion(title: T("demo.care.1"), detail: T("demo.care.1.d"), frequency: "daily"),
-                    CareSuggestion(title: T("demo.care.2"), detail: T("demo.care.2.d"), frequency: "per_wash"),
-                    CareSuggestion(title: T("demo.care.3"), detail: T("demo.care.3.d"), frequency: "weekly")
+                    CareSuggestion(title: T("demo.care.1"), detail: T("demo.care.1.d"), reason: T("demo.care.1.r"), frequency: "daily"),
+                    CareSuggestion(title: T("demo.care.2"), detail: T("demo.care.2.d"), reason: T("demo.care.2.r"), frequency: "per_wash"),
+                    CareSuggestion(title: T("demo.care.3"), detail: T("demo.care.3.d"), reason: T("demo.care.3.r"), frequency: "weekly")
                 ],
                 changeVsPrevious: index > 0 ? T("demo.change") : "",
                 comparable: index > 0 ? "yes" : "first", comparableNote: "",

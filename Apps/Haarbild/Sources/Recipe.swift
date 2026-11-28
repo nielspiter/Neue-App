@@ -167,14 +167,6 @@ enum AppRecipe {
                 isVisible: { $0["concern"] != "care" }
             ),
             OnboardingQuestion(
-                id: "family", title: T("q.family.title"), subtitle: T("q.family.sub"),
-                kind: .choice([
-                    OnboardingOption("yes", title: T("q.family.yes"), systemImage: "person.3.fill"),
-                    OnboardingOption("no", title: T("q.family.no"), systemImage: "person.fill.xmark"),
-                    OnboardingOption("unknown", title: T("q.family.unknown"), systemImage: "questionmark.circle")
-                ])
-            ),
-            OnboardingQuestion(
                 id: "hairType", title: T("q.type.title"),
                 kind: .choice([
                     OnboardingOption("straight", title: T("q.type.straight"), systemImage: "line.3.horizontal"),
@@ -194,14 +186,6 @@ enum AppRecipe {
                     OnboardingOption("massage", title: T("q.care.massage"), systemImage: "hand.raised.fingers.spread.fill"),
                     OnboardingOption("doctor", title: T("q.care.doctor"), subtitle: T("q.care.doctor.sub"), systemImage: "stethoscope"),
                     OnboardingOption("nothing", title: T("q.care.nothing"), systemImage: "minus.circle")
-                ])
-            ),
-            OnboardingQuestion(
-                id: "rhythm", title: T("q.rhythm.title"), subtitle: T("q.rhythm.sub"),
-                kind: .choice([
-                    OnboardingOption("4", title: T("q.rhythm.4"), subtitle: T("q.rhythm.4.sub"), systemImage: "calendar.badge.checkmark"),
-                    OnboardingOption("6", title: T("q.rhythm.6"), systemImage: "calendar"),
-                    OnboardingOption("8", title: T("q.rhythm.8"), systemImage: "calendar.circle")
                 ])
             ),
             OnboardingQuestion(

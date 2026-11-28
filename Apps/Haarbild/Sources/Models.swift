@@ -37,6 +37,31 @@ enum HairZone: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+/// Grobe Dichte-Stufe in Worten. Eine genaue Zahl aus einem Handyfoto wäre Scheingenauigkeit.
+enum DensityLevel: Int, CaseIterable, Comparable {
+    case veryThin = 1, thin, medium, dense
+
+    init(_ density: Double) {
+        switch density {
+        case 7.5...: self = .dense
+        case 5.5..<7.5: self = .medium
+        case 3.5..<5.5: self = .thin
+        default: self = .veryThin
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .dense: return T("level.dense")
+        case .medium: return T("level.medium")
+        case .thin: return T("level.thin")
+        case .veryThin: return T("level.veryThin")
+        }
+    }
+
+    static func < (lhs: DensityLevel, rhs: DensityLevel) -> Bool { lhs.rawValue < rhs.rawValue }
+}
+
 /// Skala für das Muster: Norwood (eher männlich, 1–7) oder Ludwig (eher weiblich, 1–3).
 enum HairScale: String, Codable {
     case norwood, ludwig, none
@@ -154,6 +179,8 @@ struct CareSuggestion: Codable, Equatable, Identifiable {
     var id: String { title }
     var title: String
     var detail: String
+    /// Warum dieser Schritt, mit Bezug auf Foto, Fragebogen oder Protokoll.
+    var reason: String
     var frequency: String
 }
 
@@ -202,6 +229,8 @@ final class HairCheck {
     }
 
     func density(_ zone: HairZone) -> Double? { analysis?.density(zone) }
+
+    func level(_ zone: HairZone) -> DensityLevel? { density(zone).map(DensityLevel.init) }
 
     var stageText: String { analysis?.stageText ?? "–" }
 }

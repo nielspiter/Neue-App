@@ -32,13 +32,13 @@
 "stage.less" = "less recession";
 "stage.more" = "more recession";
 "stage.a11y" = "%@, estimated stage %@";
-"trend.stable" = "same";
+"trend.stable" = "unchanged";
 
 "q.welcome.title" = "Keep an eye on your hair, calmly";
 "q.welcome.sub" = "Haarbild compares your photos over months. You see what really changes instead of searching the mirror every day.";
-"q.welcome.b1" = "Hair density for hairline, top and crown";
+"q.welcome.b1" = "Density in words for hairline, top and crown, no jumping number";
 "q.welcome.b2" = "Photos every few weeks, with the same light and distance";
-"q.welcome.b3" = "A care routine to tick off, everything only on your iPhone";
+"q.welcome.b3" = "Photos are only sent briefly for the analysis and not stored there. Everything else stays on your iPhone.";
 "q.concern.title" = "What concerns you most?";
 "q.concern.sub" = "The analysis pays special attention to it.";
 "q.concern.temples" = "Receding temples";
@@ -67,11 +67,6 @@
 "q.onset.months" = "For a few months";
 "q.onset.years" = "For more than a year";
 "q.onset.unsure" = "Not sure";
-"q.family.title" = "Is there thinning hair in your family?";
-"q.family.sub" = "For example parents or grandparents.";
-"q.family.yes" = "Yes";
-"q.family.no" = "No";
-"q.family.unknown" = "I don't know";
 "q.type.title" = "What is your hair like?";
 "q.type.straight" = "Straight";
 "q.type.wavy" = "Wavy";
@@ -87,10 +82,7 @@
 "q.care.doctor" = "Treatment from a doctor";
 "q.care.doctor.sub" = "Haarbild only helps you stick with it";
 "q.care.nothing" = "Nothing yet";
-"q.rhythm.title" = "How often would you like a hair check?";
-"q.rhythm.sub" = "Hair grows about one centimetre a month. Less often is more honest.";
 "q.rhythm.4" = "Every 4 weeks";
-"q.rhythm.4.sub" = "Recommended";
 "q.rhythm.6" = "Every 6 weeks";
 "q.rhythm.8" = "Every 8 weeks";
 "q.ready.title" = "How to take the first photo";
@@ -171,7 +163,6 @@
 "today.streak" = "%d days in a row";
 "today.last" = "Last check on %@";
 "today.last.hint" = "Opens time travel";
-"today.index" = "Hair density index";
 "today.stage" = "%@: %@";
 
 "care.massage" = "Scalp massage";
@@ -200,8 +191,7 @@
 "disclaimer" = "Haarbild gives estimates from photos and does not replace medical advice. With sudden hair loss, redness or pain, please see a dermatologist.";
 
 "result.title" = "Your hair check";
-"result.index" = "Hair density index";
-"result.vs" = "vs. %@";
+"result.vs" = "Since %@";
 "result.missing" = "not photographed";
 "result.change" = "Since last time";
 "result.stage" = "Pattern";
@@ -258,7 +248,6 @@
 "timeline.weeks" = "over %d weeks";
 "timeline.change.d" = "A difference of less than one point counts as unchanged.";
 "timeline.all" = "All checks";
-"timeline.row" = "Density %@ of 10";
 "timeline.deleteHint" = "Press and hold to delete a check.";
 "timeline.delete.title" = "Delete check?";
 "timeline.delete.body" = "The photos and values of this check will be deleted from your iPhone.";
@@ -295,7 +284,7 @@
 "profile.reminders" = "Reminders";
 "profile.rem.check" = "On the day of the next check";
 "profile.rem.care" = "Routine in the evening (9 pm)";
-"profile.reminders.footer" = "Reminders come only from your iPhone, without an account.";
+"profile.reminders.footer" = "After each check Haarbild schedules the reminder for the next date, never daily: hair only changes over weeks. Reminders come only from your iPhone, without an account.";
 "rem.check" = "Time for your hair check. Same light as last time.";
 "rem.care" = "Have you thought of your scalp routine?";
 
@@ -348,3 +337,28 @@
 "treat.save" = "Save";
 "treat.sheet.foot" = "Stays only on your iPhone.";
 "demo.treatment" = "Mild shampoo";
+
+"level.dense" = "dense";
+"level.medium" = "medium";
+"level.thin" = "thin";
+"level.veryThin" = "very thin";
+"trend.up" = "denser";
+"trend.down" = "thinner";
+"trend.notComparable" = "not comparable";
+"verdict.first" = "Your starting picture";
+"verdict.unchanged" = "No visible difference";
+"verdict.denser" = "A little denser";
+"verdict.thinner" = "A little thinner";
+"verdict.notComparable" = "Not comparable";
+"result.hero.first" = "First check";
+"result.hero.stage" = "%@: resembles stage %@ (estimate)";
+"result.unchanged.note" = "Unchanged means: these photos show no clear difference. It says nothing about the health of your hair.";
+"report.title" = "Haarbild: history for the talk with your dermatologist";
+"report.range" = "Checks from %@ to %@";
+"report.note" = "Self-taken photos with a visual estimate by an AI. No diagnosis, no measurement.";
+"report.ongoing" = "ongoing";
+"report.file" = "Haarbild-history";
+"report.share" = "Report as PDF";
+"demo.care.1.r" = "Because the questionnaire mentions receding temples and the scalp at the hairline looks calm.";
+"demo.care.2.r" = "Because the hair in the photo is fine and slightly breaks at the ends.";
+"demo.care.3.r" = "Because on top the scalp shows through slightly in the light.";

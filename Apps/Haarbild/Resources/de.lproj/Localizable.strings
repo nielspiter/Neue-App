@@ -32,13 +32,13 @@
 "stage.less" = "weniger Rückgang";
 "stage.more" = "mehr Rückgang";
 "stage.a11y" = "%@, geschätzte Stufe %@";
-"trend.stable" = "gleich";
+"trend.stable" = "unverändert";
 
 "q.welcome.title" = "Dein Haar im Blick, ganz ruhig";
 "q.welcome.sub" = "Haarbild vergleicht deine Fotos über Monate. So siehst du, was sich wirklich tut, statt jeden Tag im Spiegel zu suchen.";
-"q.welcome.b1" = "Haardichte für Ansatz, Oberkopf und Wirbel";
+"q.welcome.b1" = "Dichte in Worten für Ansatz, Oberkopf und Wirbel, keine springende Zahl";
 "q.welcome.b2" = "Fotos alle paar Wochen, mit gleichem Licht und Abstand";
-"q.welcome.b3" = "Pflege-Routine zum Abhaken, alles nur auf deinem iPhone";
+"q.welcome.b3" = "Fotos gehen nur zur Auswertung kurz raus und werden dort nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
 "q.concern.title" = "Was beschäftigt dich am meisten?";
 "q.concern.sub" = "Darauf achtet die Auswertung besonders.";
 "q.concern.temples" = "Geheimratsecken";
@@ -67,11 +67,6 @@
 "q.onset.months" = "Seit einigen Monaten";
 "q.onset.years" = "Seit mehr als einem Jahr";
 "q.onset.unsure" = "Weiß ich nicht genau";
-"q.family.title" = "Gibt es lichtes Haar in deiner Familie?";
-"q.family.sub" = "Zum Beispiel bei Eltern oder Großeltern.";
-"q.family.yes" = "Ja";
-"q.family.no" = "Nein";
-"q.family.unknown" = "Weiß ich nicht";
 "q.type.title" = "Wie ist dein Haar?";
 "q.type.straight" = "Glatt";
 "q.type.wavy" = "Wellig";
@@ -87,10 +82,7 @@
 "q.care.doctor" = "Behandlung vom Arzt";
 "q.care.doctor.sub" = "Haarbild hilft dir nur beim Dranbleiben";
 "q.care.nothing" = "Noch nichts";
-"q.rhythm.title" = "Wie oft möchtest du einen Haar-Check?";
-"q.rhythm.sub" = "Haar wächst etwa einen Zentimeter im Monat. Seltener ist ehrlicher.";
 "q.rhythm.4" = "Alle 4 Wochen";
-"q.rhythm.4.sub" = "Empfohlen";
 "q.rhythm.6" = "Alle 6 Wochen";
 "q.rhythm.8" = "Alle 8 Wochen";
 "q.ready.title" = "So gelingt das erste Foto";
@@ -171,7 +163,6 @@
 "today.streak" = "%d Tage am Stück";
 "today.last" = "Letzter Check am %@";
 "today.last.hint" = "Öffnet die Zeitreise";
-"today.index" = "Haardichte-Index";
 "today.stage" = "%@: %@";
 
 "care.massage" = "Kopfhaut-Massage";
@@ -200,8 +191,7 @@
 "disclaimer" = "Haarbild gibt Schätzungen aus Fotos und ersetzt keine ärztliche Beratung. Bei plötzlichem Ausfall, Rötung oder Schmerzen bitte zur Hautärztin oder zum Hautarzt.";
 
 "result.title" = "Dein Haar-Check";
-"result.index" = "Haardichte-Index";
-"result.vs" = "zum %@";
+"result.vs" = "Seit dem %@";
 "result.missing" = "nicht fotografiert";
 "result.change" = "Seit dem letzten Mal";
 "result.stage" = "Muster";
@@ -258,7 +248,6 @@
 "timeline.weeks" = "über %d Wochen";
 "timeline.change.d" = "Weniger als ein Punkt Unterschied zählt als gleich geblieben.";
 "timeline.all" = "Alle Checks";
-"timeline.row" = "Dichte %@ von 10";
 "timeline.deleteHint" = "Lange drücken, um einen Check zu löschen.";
 "timeline.delete.title" = "Check löschen?";
 "timeline.delete.body" = "Fotos und Werte dieses Checks werden von deinem iPhone gelöscht.";
@@ -295,7 +284,7 @@
 "profile.reminders" = "Erinnerungen";
 "profile.rem.check" = "Am Tag des nächsten Checks";
 "profile.rem.care" = "Routine am Abend (21 Uhr)";
-"profile.reminders.footer" = "Erinnerungen kommen nur von deinem iPhone, ohne Konto.";
+"profile.reminders.footer" = "Nach jedem Check plant Haarbild die Erinnerung für den nächsten Termin, nicht täglich: Haar verändert sich erst über Wochen. Erinnerungen kommen nur von deinem iPhone, ohne Konto.";
 "rem.check" = "Zeit für deinen Haar-Check. Gleiches Licht wie beim letzten Mal.";
 "rem.care" = "Schon an deine Kopfhaut-Routine gedacht?";
 
@@ -348,3 +337,28 @@
 "treat.save" = "Sichern";
 "treat.sheet.foot" = "Bleibt nur auf deinem iPhone.";
 "demo.treatment" = "Mildes Shampoo";
+
+"level.dense" = "dicht";
+"level.medium" = "mittel";
+"level.thin" = "licht";
+"level.veryThin" = "sehr licht";
+"trend.up" = "dichter";
+"trend.down" = "lichter";
+"trend.notComparable" = "nicht vergleichbar";
+"verdict.first" = "Dein Startbild";
+"verdict.unchanged" = "Kein Unterschied erkennbar";
+"verdict.denser" = "Etwas dichter";
+"verdict.thinner" = "Etwas lichter";
+"verdict.notComparable" = "Nicht vergleichbar";
+"result.hero.first" = "Erster Check";
+"result.hero.stage" = "%@: ähnelt Stufe %@ (Schätzung)";
+"result.unchanged.note" = "Unverändert heißt: auf diesen Fotos ist kein deutlicher Unterschied zu sehen. Es ist keine Aussage über die Gesundheit deiner Haare.";
+"report.title" = "Haarbild: Verlauf für das Gespräch mit der Hautärztin oder dem Hautarzt";
+"report.range" = "Checks vom %@ bis %@";
+"report.note" = "Selbst aufgenommene Fotos mit Einschätzung nach Augenschein durch eine KI. Keine Diagnose, keine Messung.";
+"report.ongoing" = "läuft";
+"report.file" = "Haarbild-Verlauf";
+"report.share" = "Bericht als PDF";
+"demo.care.1.r" = "Weil der Fragebogen Geheimratsecken nennt und die Kopfhaut am Ansatz ruhig aussieht.";
+"demo.care.2.r" = "Weil das Haar auf dem Foto fein ist und an den Spitzen leicht bricht.";
+"demo.care.3.r" = "Weil am Oberkopf die Kopfhaut im Licht leicht durchscheint.";

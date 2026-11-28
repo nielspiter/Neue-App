@@ -27,8 +27,9 @@ struct PlanScreen: View {
 
     private var points: [Point] {
         checks.flatMap { check in
-            HairZone.allCases.compactMap { zone in
-                check.density(zone).map { Point(date: check.date, zone: zone.title, value: $0) }
+            HairZone.allCases.enumerated().compactMap { index, zone in
+                // Leicht versetzt, damit sich gleiche Stufen nicht verdecken.
+                check.level(zone).map { Point(date: check.date, zone: zone.title, value: Double($0.rawValue) + Double(index - 1) * 0.08) }
             }
         }
     }
@@ -131,7 +132,17 @@ struct PlanScreen: View {
                         HairZone.top.title: theme.accentSecondary,
                         HairZone.crown.title: Color.gray
                     ])
-                    .chartYScale(domain: 0...10)
+                    .chartYScale(domain: 0.5...4.5)
+                    .chartYAxis {
+                        AxisMarks(values: DensityLevel.allCases.map { Double($0.rawValue) }) { value in
+                            AxisGridLine()
+                            AxisValueLabel {
+                                if let raw = value.as(Double.self), let level = DensityLevel(rawValue: Int(raw.rounded())) {
+                                    Text(level.title)
+                                }
+                            }
+                        }
+                    }
                     .frame(height: 200)
                     Text(treatments.isEmpty ? T("plan.chart.d") : T("plan.chart.d.treat")).font(.caption).foregroundStyle(.secondary)
                 }

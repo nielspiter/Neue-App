@@ -82,7 +82,7 @@ struct HairPlan: Codable, Equatable {
         for suggestion in suggestions where !keptTitles.contains(suggestion.title.lowercased()) {
             guard kept.count < Self.maxRoutine else { break }
             kept.append(CareItem(id: "ai." + HairPlan.slug(suggestion.title), title: suggestion.title,
-                                 detail: suggestion.detail, timesPerWeek: timesPerWeek(for: suggestion.frequency), fromCheck: true))
+                                 detail: suggestion.reason.isEmpty ? suggestion.detail : "\(suggestion.detail) \(suggestion.reason)", timesPerWeek: timesPerWeek(for: suggestion.frequency), fromCheck: true))
         }
         routine = kept
     }
@@ -194,14 +194,31 @@ enum HairMath {
         }
     }
 
-    /// Kleine Unterschiede (unter 1 Punkt) kommen oft von Licht und Winkel: dann "gleich geblieben".
+    /// Kleine Unterschiede kommen oft von Licht und Winkel: erst ab 1,5 Punkten auf der internen Skala
+    /// wird eine Veränderung gemeldet, sonst "unverändert".
     static func trend(_ delta: Double) -> Trend {
-        if delta >= 1 { return .up }
-        if delta <= -1 { return .down }
+        if delta >= 1.5 { return .up }
+        if delta <= -1.5 { return .down }
         return .stable
     }
 
     enum Trend { case up, stable, down }
+
+    /// Gesamturteil zum letzten Check: Durchschnitt der Veränderung aller Zonen, die beide Male sichtbar waren.
+    static func verdict(from before: HairAnalysis?, to after: HairAnalysis) -> Verdict {
+        guard let before else { return .first }
+        if after.comparable == "no" { return .notComparable }
+        let deltas = zoneDeltas(from: before, to: after)
+        guard !deltas.isEmpty else { return .notComparable }
+        let mean = deltas.reduce(0) { $0 + $1.change } / Double(deltas.count)
+        switch trend(mean) {
+        case .up: return .denser
+        case .down: return .thinner
+        case .stable: return .unchanged
+        }
+    }
+
+    enum Verdict { case first, unchanged, denser, thinner, notComparable }
 
     static func daysUntil(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
