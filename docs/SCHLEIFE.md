@@ -50,3 +50,15 @@ Arbeitsstrang, der an einer App, am Kern oder an den Tests arbeitet.
 | Bau aller Apps, Fortschrittsübersicht | „Alle 30 Apps fertigstellen und Fortschritt zeigen“ |
 | Test-Roboter (Stufe 1), Rückmeldungen von Apple | „Testen automatisieren und Startstrategie bewerten“ |
 | Kern | ein eigener Kern-Strang |
+
+## Selbstlauf: die nächste Runde startet von allein
+
+- Eine wiederkehrende Aufgabe weckt den Strang „Apps zum Branchenführer optimieren“ alle zwei Stunden. Er holt den
+  Stand, liest den Markt nach, schreibt die Messlatte fort, bewertet geänderte Apps neu, verteilt Aufträge und
+  trägt die Runde in `docs/RUNDEN.md` ein. Der Inhaber muss nichts anstoßen.
+- Jeder App-Strang gilt erst als fertig mit seiner Runde, wenn er `Apps/<Name>/SOLL.md` (Stand, Punktzahl, Verlauf)
+  aktualisiert und die offenen Punkte unter „Nächste Runde“ neu geordnet hat. Danach beginnt er ohne Rückfrage mit
+  dem obersten offenen Punkt.
+- Für Apps, die noch gebaut werden, liegt die Bauvorgabe unter `docs/soll/<Name>.md`. Der App-Strang übernimmt sie
+  als `Apps/<Name>/SOLL.md` und bewertet sich selbst streng nach `docs/MESSLATTE.md`.
+- Eine neue Fassung der Messlatte gilt sofort für alle. Punktzahlen dürfen dadurch sinken.
