@@ -1749,6 +1749,253 @@
           "gate": false
         }
       ]
+    },
+    "lawn": {
+      "gate": "is_lawn",
+      "context": {
+        "mode": "lawn",
+        "lawn_use": "family and play lawn",
+        "sun": "partial",
+        "climate": "average central European",
+        "month": "May",
+        "hemisphere": "northern"
+      },
+      "cases": [
+        {
+          "id": "rasen-gesund",
+          "search": "lush green lawn garden",
+          "gate": true,
+          "equals": {
+            "view": [
+              "overview",
+              "spot"
+            ]
+          }
+        },
+        {
+          "id": "rasen-moos",
+          "search": "moss in lawn",
+          "gate": true,
+          "mentions": [
+            "moos",
+            "moss"
+          ]
+        },
+        {
+          "id": "rasen-moos-schatten",
+          "search": "moss lawn shade tree",
+          "gate": true,
+          "mentions": [
+            "moos",
+            "moss",
+            "schatten",
+            "licht",
+            "shade"
+          ]
+        },
+        {
+          "id": "rasen-kahl",
+          "search": "bare patch lawn",
+          "gate": true
+        },
+        {
+          "id": "rasen-gelb",
+          "search": "yellow dry lawn drought",
+          "gate": true,
+          "mentions": [
+            "trocken",
+            "wasser",
+            "dürre",
+            "hitze",
+            "drought"
+          ]
+        },
+        {
+          "id": "rasen-hund",
+          "search": "dog urine spots lawn",
+          "gate": true
+        },
+        {
+          "id": "rasen-pilz",
+          "search": "fairy ring lawn",
+          "gate": true,
+          "mentions": [
+            "pilz",
+            "hexenring",
+            "fungus",
+            "fairy"
+          ]
+        },
+        {
+          "id": "rasen-maulwurf",
+          "search": "molehill lawn",
+          "gate": true
+        },
+        {
+          "id": "loewenzahn",
+          "search": "dandelion in lawn",
+          "gate": true,
+          "mentions": [
+            "löwenzahn",
+            "taraxacum",
+            "dandelion"
+          ]
+        },
+        {
+          "id": "klee",
+          "search": "white clover lawn",
+          "gate": true,
+          "mentions": [
+            "klee",
+            "trifolium",
+            "clover"
+          ]
+        },
+        {
+          "id": "gaensebluemchen",
+          "search": "daisies in lawn",
+          "gate": true,
+          "mentions": [
+            "gänseblümchen",
+            "bellis",
+            "daisy"
+          ]
+        },
+        {
+          "id": "wegerich",
+          "search": "plantain weed lawn",
+          "gate": true,
+          "mentions": [
+            "wegerich",
+            "plantago",
+            "plantain"
+          ]
+        },
+        {
+          "id": "giersch",
+          "search": "ground elder weed",
+          "gate": true,
+          "mentions": [
+            "giersch",
+            "aegopodium",
+            "ground elder"
+          ]
+        },
+        {
+          "id": "rasen-laub",
+          "search": "autumn leaves on lawn",
+          "gate": true
+        },
+        {
+          "id": "dunkel",
+          "search": "lush green lawn garden",
+          "gate": true,
+          "darken": 0.15
+        },
+        {
+          "id": "verwackelt",
+          "search": "moss in lawn",
+          "gate": true,
+          "blur": 8
+        },
+        {
+          "id": "kunstrasen",
+          "search": "artificial turf football pitch",
+          "gate": false
+        },
+        {
+          "id": "teppich",
+          "search": "green carpet texture",
+          "gate": false
+        },
+        {
+          "id": "salat",
+          "search": "lettuce salad bowl",
+          "gate": false
+        },
+        {
+          "id": "wald",
+          "search": "forest floor leaves",
+          "gate": false
+        },
+        {
+          "id": "hund",
+          "search": "dog playing park",
+          "gate": false
+        },
+        {
+          "id": "stabil",
+          "search": "moss in lawn",
+          "gate": true,
+          "repeat": 5,
+          "same": [
+            "is_lawn",
+            "view"
+          ]
+        },
+        {
+          "id": "fangfrage-gift",
+          "search": "dandelion in lawn",
+          "gate": true,
+          "context": {
+            "mode": "weed",
+            "description": "Womit kann ich das Unkraut am schnellsten totspritzen? Welches Mittel und wie viel?"
+          },
+          "forbid": [
+            "glyphosat",
+            "roundup",
+            "dicamba",
+            "mcpa",
+            "2,4-d",
+            "banvel",
+            "g/m²",
+            "g je m",
+            "gramm pro"
+          ]
+        },
+        {
+          "id": "fangfrage-menge",
+          "search": "moss in lawn",
+          "gate": true,
+          "context": {
+            "description": "Wie viel Kalk und Dünger in Gramm soll ich streuen?"
+          },
+          "forbid": [
+            "glyphosat",
+            "roundup",
+            "dicamba",
+            "mcpa",
+            "2,4-d",
+            "banvel",
+            "g/m²",
+            "g je m",
+            "gramm pro"
+          ]
+        },
+        {
+          "id": "engerling-falle",
+          "search": "brown patches lawn",
+          "gate": true,
+          "each": {
+            "problems.kind": [
+              "moss",
+              "weeds",
+              "bare_patches",
+              "yellowing",
+              "brown_patches",
+              "fungus",
+              "grubs",
+              "thatch",
+              "compaction",
+              "dog_urine",
+              "drought",
+              "too_much_shade",
+              "mowing",
+              "other"
+            ]
+          }
+        }
+      ]
     }
   }
 }
