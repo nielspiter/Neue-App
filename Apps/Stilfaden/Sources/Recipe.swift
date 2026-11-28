@@ -67,9 +67,9 @@ enum AppRecipe {
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "camera.aperture", text: T("paywall.b.checks"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "square.grid.2x2.fill", text: T("paywall.b.closet"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "wand.and.stars", text: T("paywall.b.today"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "eurosign.circle.fill", text: T("paywall.b.cost"), freeValue: "✓")
+            PaywallBenefit(systemImage: "hanger", text: T("paywall.b.pieces"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "gift.fill", text: T("paywall.b.free"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"), freeValue: "✓")
         ],
         symbol: "tshirt.fill"
     )

@@ -2,6 +2,29 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 22:45 Wien — WICHTIGSTE VORGABE: „beste Vorlage“ (Messlatte 3.2 Nr. 34, Pizza-Regel des Inhabers)
+Keine App wird im leeren Raum entworfen. Je App:
+1. Die **zwei bis drei besten gleichen oder sehr ähnlichen Apps** als Vorlage nehmen.
+2. Die **Summe ihrer Vorteile** als eigene Umsetzung übernehmen, ausdrücklich die Drumherum-Funktionen (Daten speichern und
+   verwalten, Verlauf, Tagebuch, Ziele verfolgen, Auswertungen, Erinnerungen, Export), die Abläufe Schritt für Schritt und die Art
+   der Darstellung. Keine 1:1-Kopie, kein fremder Code, keine fremden Bilder, Texte, Namen oder Marken.
+3. Deren **Nachteile weglassen**.
+4. Erst dann **Eigenes** obendrauf.
+5. Oberfläche hochwertig, ruhig, modern, auf keinen Fall billig.
+
+Klarstellung zu Nr. 24: Bei der reinen KI-Leistung muss die App nicht besser sein als ChatGPT, nur **nicht schlechter**; ihr Wert
+ist Tempo, Einfachheit und Drumherum (Nr. 33).
+
+**Jeder App-Strang** ergänzt in `SOLL.md` ein **Vorlagen-Blatt** (Vorlage-Apps; übernommene Funktionen und Abläufe mit Stand
+„gebaut“/„fehlt“; weggelassene Nachteile; eigene Zusätze) auf Grundlage von `docs/branche/funktionen/<App>.md` und arbeitet die
+fehlenden Punkte ab. **An keiner App wird angehalten**; die Listen in `docs/KOMPROMISS.md` ordnen nur die Reihenfolge des Einreichens.
+
+## 28.11.2026, 22:25 Wien (Mac-Stau: Einmischen in den Sammelzweig mit [skip ci])
+- Wer einen **auf dem eigenen Zweig grünen** Stand in den Sammelzweig einmischt, schreibt **`[skip ci]`** in die Merge-Nachricht.
+  Sonst baut der Sammelzweig dieselbe App ein zweites Mal und belegt einen der 5 Mac-Plätze (16 solche Läufe wurden am 28.11. abgebrochen).
+- Ändert der Stand ein Proxy-Rezept, danach `proxy.yml` von Hand starten (workflow_dispatch auf hebc7k) oder dem Übersichts-Strang Bescheid geben.
+- Kern-Stände (`Packages/`) bauen alle Apps: nur gebündelt einmischen, nach grünen Kern-Tests.
+
 ## 28.11.2026, 22:20 Wien (Messlatte 3.2 nach dem iPhone-Test des Inhabers)
 - **Messlatte 3.2** (`docs/MESSLATTE.md`). Neue Sperrpunkte für jede App:
   - **Nr. 24 Direktvergleich mit der allgemeinen KI:** zehn typische Fotos durch die App und durch ChatGPT oder Claude.
@@ -15,6 +38,11 @@ Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was si
   - **Nr. 30** Grundabläufe (Foto, Ergebnis erzeugen, bearbeiten, speichern, teilen) dürfen in keinem Schritt schlechter sein als bei den engsten verwandten Apps, sonst Sperrpunkt.
   - **Nr. 31** Designsprache hochwertig, ruhig, aufgeräumt in Richtung Apple-Stil mit eigenen Farbakzenten; Unterschiede über Aufbau, Kacheln und Farben.
   - **Nr. 32** Funktionsumfang ausreizen: Nachfragen zum Ergebnis, korrigieren und neu auswerten, Varianten, Export und Teilen. Keine eingeschränkte Fassung von ChatGPT.
+- **Nr. 33 Spezialisiert, aber Spitzenklasse:** Maßstab ist Arbeitserleichterung bei der wiederkehrenden Hauptaufgabe, also weniger
+  Tipper und weniger Zeit als ein neuer ChatGPT-Chat (auch mit ChatGPT-Abo). Jedes Soll hält fest: die eine wiederkehrende Hauptaufgabe,
+  Zahl der Tipper bis zum Ziel beim zweiten Mal (mit Zielwert), was die App sich merkt (nichts doppelt fragen), Übergabe des Ergebnisses
+  mit einem Tipper an den nächsten Schritt (Plattform, Mail, Karten, Kalender, Teilen, PDF). Nr. 27 heißt damit: alles, was zur
+  Spezialität gehört, in Spitzenqualität, nicht möglichst viele Funktionen.
 - **Reihenfolge der Arbeit für jeden App-Strang:** 1) Direktvergleich mit ChatGPT bestehen und Funktionslücken zum Führenden schließen,
   2) Aufbau und Führung, 3) Feinschliff.
 - Neu: `docs/KOMPROMISS.md`, `docs/PORTFOLIO.md` (Vorschlag an den Inhaber, **noch nicht entschieden**: Pilot Wiederwert, dann Habgut).

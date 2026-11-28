@@ -187,6 +187,12 @@ Eingearbeitet aus den Marktfunden Runde 3: Ergebnis zeigt groß nur die grobe Gr
 dunkler), die Stufe 1–16 klein als Spanne; neuer Datenschutz-Satz (nicht gespeichert, nicht zum Training, Dienst kann
 kurz vorhalten). Foto-Prüfung vor der Auswertung kommt aus dem Kern; 3 Gratis-Auswertungen.
 
+## 10b. Antwort auf die Gegenprüfung (72,9, 28.11. abends)
+
+- Mangel 1 (A17): `scan.consentNote` angeglichen: „Wir speichern es nicht … der KI-Dienst kann Anfragen kurz zur Missbrauchsprüfung vorhalten“.
+- Mangel 2 (A12): Sicherheitsstufe auf dem iPhone höchstens „mittel“, bis Testfotos die Licht-Schwankung messen. Messung selbst offen (Punkt 2 unten).
+- Mangel 3: Bezahlseite zeigt nur noch, was das Abo freischaltet (Auswertungen, Vergleich nach jeder Aufnahme). Das Ergebnis im Verlauf steht vor den Fotos, nicht mehr unter dem Knopf. „3 Tage“ auf dem Bildschirmfoto kommt aus den Beispielpreisen des Kerns (fest 3 Tage), als Kern-Wunsch gemeldet; im echten Kauf gilt die Testdauer aus App Store Connect.
+
 ## 11. Nächste Runde (oben zuerst)
 
 1. CI grün (A19), Bildschirmfotos ansehen und mit Farbsaison, Haarbild, Formwerk nebeneinander prüfen (A20).

@@ -95,20 +95,20 @@ struct HairPlan: Codable, Equatable {
     /// Grund-Routine aus den Antworten: sanfte, alltägliche Schritte.
     static func baseRoutine(hairType: String, washes: Int, concern: String, currentCare: [String], sex: Sex) -> [CareItem] {
         var items: [CareItem] = [
-            CareItem(id: "massage", title: T("care.massage"), detail: T("care.massage.d"), timesPerWeek: 7),
-            CareItem(id: "wash", title: T("care.wash"), detail: T("care.wash.d"), timesPerWeek: min(max(washes, 1), 7))
+            CareItem(id: "massage", title: T("care.massage"), detail: T("care.massage.d") + " " + T("care.massage.why"), timesPerWeek: 7),
+            CareItem(id: "wash", title: T("care.wash"), detail: T("care.wash.d") + " " + T("care.wash.why", min(max(washes, 1), 7)), timesPerWeek: min(max(washes, 1), 7))
         ]
         if hairType == "curly" || hairType == "coily" {
-            items.append(CareItem(id: "moisture", title: T("care.moisture"), detail: T("care.moisture.d"), timesPerWeek: 2))
+            items.append(CareItem(id: "moisture", title: T("care.moisture"), detail: T("care.moisture.d") + " " + T("care.moisture.why"), timesPerWeek: 2))
         }
         if concern == "part" || sex == .female || hairType == "coily" {
-            items.append(CareItem(id: "loose", title: T("care.loose"), detail: T("care.loose.d"), timesPerWeek: 7))
+            items.append(CareItem(id: "loose", title: T("care.loose"), detail: T("care.loose.d") + " " + T("care.loose.why"), timesPerWeek: 7))
         } else {
-            items.append(CareItem(id: "heat", title: T("care.heat"), detail: T("care.heat.d"), timesPerWeek: min(max(washes, 1), 7)))
+            items.append(CareItem(id: "heat", title: T("care.heat"), detail: T("care.heat.d") + " " + T("care.heat.why"), timesPerWeek: min(max(washes, 1), 7)))
         }
         if currentCare.contains("doctor") {
             // Nur zum Festhalten, was ärztlich besprochen wurde: Haarbild gibt dazu keinen Rat.
-            items.append(CareItem(id: "doctor", title: T("care.doctor"), detail: T("care.doctor.d"), timesPerWeek: 7))
+            items.append(CareItem(id: "doctor", title: T("care.doctor"), detail: T("care.doctor.d") + " " + T("care.doctor.why"), timesPerWeek: 7))
         }
         return items
     }

@@ -12,7 +12,7 @@ Merkmale man prüfen sollte und was es grob wert ist.
 |---|---|
 | Bundle-ID | `com.nielspiter.fundwert` |
 | Proxy-ID | `antique` (`proxy/src/recipes/antique.ts`) |
-| Abos | `fundwert.premium.yearly` (Vorschlag 34,99 €, 3 Tage gratis), `fundwert.premium.monthly` (7,99 €). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`) |
+| Abos | `fundwert.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `fundwert.premium.monthly` (7,99 €). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`) |
 | Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
 | Aufbau (Zeile „Welle 2“ in `docs/VARIANTEN.md`) | Menü klassisch, Fragebogen mit Balken und Kacheln, linksbündig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Scan-Strahl, Ecken-Rahmen, Fahrplan als Stufen, gefüllte Karten, abgerundete einfarbige Knöpfe, getönter Hintergrund, Serifenschrift sehr fett |
 | Farben | Ochsenblut `#7A2836`, Messing `#B8862E` |
@@ -67,3 +67,53 @@ Merkmale man prüfen sollte und was es grob wert ist.
 - Bestandsliste als PDF teilen (Kern-Baustein für Export), heute als Text.
 - Analyse darf beim kurzen Wechsel in eine andere App nicht verloren gehen (Bauvorgabe P7).
 - `PriceRangeBar` optional ohne Mittelwert-Zahl (Fundwert zeigt bewusst nur Spannen und nutzt dafür `AskingBar`).
+
+## Bereich Möbel (aus Möbelwert, Entscheidung des Inhabers vom 28.11.2026)
+
+Möbelwert wird nicht eigenständig eingereicht (Apple 4.3). Fundwert enthält den Bereich „Möbel“: Kachel auf der
+Startseite, Abschnitt „Möbel“ in der Sammlung, eigenes Proxy-Rezept `furniture` (`proxy/src/recipes/furniture.ts`),
+eigene Fotos (Etikett/Unterseite, Verbindungen/Beschläge, Schäden), Ergebnis mit Einordnung (Etikett passt zum
+Hersteller / Lizenz-Neuauflage / späterer Nachbau / im Stil von / nicht zu klären), Wert-Leiter (so wie es ist,
+aufgefrischt, restauriert, Händlerpreis), Herrichten-Rechnung auf dem Gerät (selbst oder Werkstatt, Mindestgewinn),
+Sperre bei erhaltenswerter Originaloberfläche, Maße, Transport, bearbeitbarer Anzeigentext, Merkmal-Fibel.
+Quelle: `Apps/Moebelwert` auf Zweig `claude/project-thread-xg2ueg` (Commit b6825c7), Code in `Sources/Furniture/`,
+Texte mit Präfix `mw.`, Tests in `Tests/FurnitureTests.swift`. Übergabe: `Apps/Moebelwert/UEBERGABE_FUNDWERT.md` dort.
+
+Technik: Der Kern kennt je App nur ein Rezept. Der Bereich Möbel nutzt deshalb einen zweiten `CoreServices` mit
+`id = "furniture"` (`FurnitureRecipe.makeCore()`); Abos, Gratis-Zähler (Schlüsselbund) und Zustimmung sind geteilt.
+Bekannte Lücke: Die Anzeige „noch X gratis“ im Antik-Bereich aktualisiert sich erst nach einem Neustart.
+Wunsch an den Kern: Rezept-ID je Scan in `ScanFlowConfig`.
+
+## Datenblatt (Messlatte 3.0): was das iPhone verlässt
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier genannten Angaben übertragen, und zwar
+erst nach der Zustimmung (Kern, `AIConsent`), verschlüsselt an unseren Vermittler (Cloudflare Worker) und von dort an
+den KI-Dienst (derzeit OpenAI). Der Vermittler speichert nichts.
+
+| Feld | Wann | Inhalt | Färbt es das Urteil? |
+| --- | --- | --- | --- |
+| Fotos (1 bis 4, JPEG, verkleinert, ohne Standort- und Kameradaten) | jede Einschätzung | Hauptfoto, optional Marke/Signatur, Unterseite, Schaden | nein, ist die Grundlage |
+| `app`, `locale`, `region` | jede Einschätzung | „antique“, Sprache, Land (für Währung) | nein |
+| Geräte-Kennung (`X-Device-Id`) | jede Einschätzung | zufällig erzeugt, nur zur Begrenzung der Anfragen | nein |
+| `context.situation` | wenn im Fragebogen beantwortet | Erbe / Flohmarkt / Sammlung / Dachboden, als englischer Satz | Rezept verbietet Einfluss auf Bestimmung, Datierung und Wert; nur für den Rat |
+| `context.description` | nur wenn eingetippt (normale Einschätzung) | freie Beschreibung des Besitzers | ja, gewollt (eigenes Wissen) |
+| `context.flea_market` | nur im Flohmarkt-Modus | „yes“ | nein; der **Stand-Preis wird nicht gesendet**, das Urteil rechnet das Gerät |
+| `context.owner_facts` | nur bei „Neu einschätzen“ | Marke, Material, Maße, Herkunft wie eingetippt; dazu bis zu 3 Belegfotos aus der Mediathek | ja, gewollt (A11, P4) |
+
+| Bereich Möbel: Fotos (1 bis 4) und `context.photos` | jede Möbel-Einschätzung | Reihenfolge der Fotos als fester englischer Satz | nein |
+| Bereich Möbel: `context.skill` | jede Möbel-Einschätzung | Geschick (Standard „kann reinigen, ölen, leimen“) | nur für Arbeiten und Kosten, nicht für den Wert |
+| Bereich Möbel: `context.description` | nur wenn eingetippt oder bei „Ich weiß mehr“ | eigene Angaben (Stempel, Hersteller) | ja, gewollt; Rezept wertet sie als Hinweis, nicht als Beleg |
+
+Nie gesendet: Maße, Kaufpreis der Möbel, Notizen, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos außer bei „Neu einschätzen“.
+Offen (Kern/Test-Strang): Prüfung am gebauten Stand, dass vor der Zustimmung und nach Ablehnung kein Aufruf erfolgt.
+
+## Bedarfsblatt (Messlatte 3.0)
+
+| Frage | Antwort (Annahmen sind als solche markiert) |
+| --- | --- |
+| Wer zahlt? | Erben bei einer Haushaltsauflösung (einmaliger Anlass, viele Stücke in wenigen Wochen); Flohmarkt- und Trödel-Gänger (wiederkehrend, Saison Frühjahr bis Herbst); kleine Sammler (gelegentlich) |
+| Wofür? | Schnell wissen, welche Stücke einen zweiten Blick oder einen Fachmann lohnen, und am Stand nicht zu viel zahlen |
+| Wie oft? | Erben: 20 bis 200 Stücke in 1 bis 3 Monaten, danach selten (Annahme). Flohmarkt: 2 bis 6 Besuche im Monat in der Saison (Annahme) |
+| Heutige Alternative und Kosten | Google Lens (gratis, nur Angebotspreise), ChatGPT mit Foto (gratis/20 $ im Monat, keine Sammlung, keine Kaufgrenze), eBay „verkaufte Artikel“ (gratis, mühsam), Auktionshaus-Schätztag (meist gratis, Termin nötig), Gutachter (ab etwa 50 bis 150 € je Stück, Annahme) |
+| Abo oder Einmalkauf? | Heute Monat (7,99 €) und Jahr (34,99 €), kein Wochenabo. Für Erben passt ein **kurzer Zeitraum** besser als ein Jahresabo; Vorschlag an den Inhaber: Monatsabo als Hauptangebot für Erben prüfen oder ein Paket „Haushaltsauflösung“ (Einmalkauf, z. B. 100 Einschätzungen). Entscheidung trifft der Inhaber |
+| Wann zurückstellen? | Wenn der Freigabetest den Zielwert nicht erreicht oder ein Sperrfehler auftritt (siehe `SOLL.md`), oder wenn Möbelwert dieselbe Zielgruppe mit demselben Ergebnis bedient: dann Zusammenlegen prüfen |
