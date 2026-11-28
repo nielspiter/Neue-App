@@ -7,7 +7,14 @@ struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
+    @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
+    private var pantry: [PantryItem]
     let onScan: () -> Void
+    var onOpenPantry: () -> Void = {}
+
+    private var urgent: [PantryItem] { pantry.filter { $0.daysLeft() <= 2 } }
+    @Query private var allPantry: [PantryItem]
+    private var weekValue: Double { Pantry.valueUsedThisWeek(allPantry) }
 
     private var cookedWeek: Int { Achievements.cookedThisWeek(recipes) }
     private var goal: Int { Achievements.weeklyGoal }
@@ -18,6 +25,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     weekCard
+                    if !urgent.isEmpty { useFirstCard }
                     nextStep
                     if !recipes.isEmpty {
                         SectionHeader(T("home.recent"))
@@ -53,12 +61,45 @@ struct HomeView: View {
                     Text(cookedWeek >= goal ? T("home.week.done") : T("home.week.left", goal - cookedWeek))
                         .font(theme.font(.subheadline))
                         .foregroundStyle(.secondary)
+                    if weekValue > 0 {
+                        Text(T("home.week.saved", LocalMoney.local(weekValue)))
+                            .font(theme.font(.footnote, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                    }
                     if !core.purchases.hasAccess {
                         InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
                     }
                 }
             }
         }
+    }
+
+    private var useFirstCard: some View {
+        Button(action: onOpenPantry) {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Label(T("home.useFirst"), systemImage: "clock.badge.exclamationmark.fill")
+                            .font(theme.font(.headline, weight: .bold))
+                            .foregroundStyle(.orange)
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                    }
+                    ForEach(urgent.prefix(3)) { item in
+                        HStack {
+                            Text(item.name).font(theme.font(.body))
+                            Spacer()
+                            DaysLeftPill(daysLeft: item.daysLeft())
+                        }
+                    }
+                    if urgent.count > 3 {
+                        Text(T("home.useFirst.more", urgent.count - 3)).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("home.useFirst.hint"))
     }
 
     @ViewBuilder

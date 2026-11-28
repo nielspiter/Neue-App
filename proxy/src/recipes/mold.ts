@@ -1,0 +1,90 @@
+import { arr, bool, int, languageName, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+
+/** Was auf dem Foto zu sehen ist. */
+export const FINDING_KINDS = [
+  "mold", "damp_stain", "condensation", "efflorescence", "water_damage", "crack", "paint_damage", "other",
+] as const;
+
+/** Mögliche Ursachen (die App fragt im Ursachen-Check nach und verrechnet das auf dem Gerät). */
+export const CAUSES = ["ventilation", "thermal_bridge", "leak", "rising_damp", "new_building", "other"] as const;
+
+/**
+ * Wandklar: Fleck an Wand oder Decke → Schimmel, Feuchte oder Bauschaden? Mit Ursachen, Fläche, Gesundheits-
+ * hinweis, Entfernen (nur kleine Flächen) und sachlicher Beschreibung für eine Mängelanzeige.
+ * Die App prüft die Regeln für "Fachfirma nötig" zusätzlich selbst (Fläche, empfindliche Personen, Tiefe).
+ */
+export const recipe: AnalysisRecipe = {
+  id: "mold",
+  schemaName: "wall_stain_assessment",
+  schema: obj({
+    is_wall_issue: bool,
+    finding: obj({
+      kind: oneOf(...FINDING_KINDS),
+      title: str,
+      summary: str,
+      look: str,
+    }),
+    mold_likely: bool,
+    area_cm2: num,
+    depth: oneOf("surface", "into_material", "unknown"),
+    surface: oneOf("wallpaper", "plaster", "paint", "silicone_joint", "tile_grout", "wood", "window_frame", "ceiling", "other"),
+    causes: arr(obj({ cause: oneOf(...CAUSES), likelihood: int, reason: str })),
+    urgency: oneOf("observe", "act_soon", "act_now"),
+    health_note: str,
+    immediate_steps: arr(str),
+    removal: obj({
+      diy_ok: bool,
+      steps: arr(str),
+      materials: arr(str),
+      avoid: arr(str),
+    }),
+    professional: obj({ needed: bool, trade: str, reason: str }),
+    tenant_note: str,
+    defect_description: str,
+    recheck_days: int,
+    confidence: oneOf("low", "medium", "high"),
+    note: str,
+  }),
+  system: (language) => `You are an experienced building biologist and damp/mould surveyor inside an app for tenants and home owners.
+You get one to three photos of ONE spot on a wall, ceiling, window reveal, silicone joint or similar (overview, close-up, sometimes the room), and sometimes a short description.
+
+Your job: say calmly and honestly what it most likely is (mould, damp stain, condensation, salt efflorescence, water damage, crack, paint damage), why it happens and what to do next.
+
+What to return:
+- is_wall_issue: false if the photos do not show a wall, ceiling, window area, joint or similar surface inside a building. Then use empty strings, empty lists, zeros, kind "other", urgency "observe", depth "unknown", surface "other", and explain briefly in note.
+- finding.kind: the most likely type. finding.title: short and plain, e.g. "Black mould in the outer wall corner" or "Old water stain on the ceiling". finding.summary: 1 to 2 sentences on what you see. finding.look: the visible features that led you there (colour, pattern, edges, fluffy or flat).
+- mold_likely: true if visible mould growth is likely, also when it is a damp stain with first mould spots.
+- area_cm2: estimated visibly affected area in square centimetres (e.g. a 20 x 30 cm patch = 600). Use objects in the photo for scale (sockets ~8 cm, door frames, tiles). 0 if nothing is affected.
+- depth: "surface" if it sits only on paint, wallpaper or a joint; "into_material" if plaster, wood or a joint looks penetrated or crumbling; "unknown" if unclear.
+- causes: 2 to 4 entries, the most likely first, likelihood 0 to 100 (together roughly 100), each with one sentence reason.
+  ventilation = humid indoor air (too little airing, laundry drying, furniture against cold outer walls); thermal_bridge = cold spot in the building (corners of outer walls, window reveals, lintels, ring beams, balcony slabs); leak = water from outside or pipes (roof, gutter, bathroom above, pipe, facade); rising_damp = moisture from below (basement, ground floor, base of walls, salt lines); new_building = drying of a new or freshly renovated building; other.
+  Typical patterns: mould in corners of outer walls, behind wardrobes, around windows → ventilation and thermal_bridge; sharp-edged rings or brown edges, stains under bathrooms or roofs → leak; tide lines near the floor with white salt crystals → rising_damp.
+- urgency: observe (cosmetic, watch it), act_soon (within days to a couple of weeks), act_now (large or fast-growing mould, active water, sensitive people affected).
+- health_note: one or two sentences on health in plain language. Mould spores can cause allergies and breathing problems; babies, small children, pregnant people, older people, people with asthma, allergies or a weak immune system should keep away and not clean it themselves.
+- immediate_steps: 2 to 4 things to do today (e.g. "Move the wardrobe 10 cm away from the wall", "Air the room with windows wide open for 5 to 10 minutes several times a day", "Take a photo with a ruler for later comparison"). If water is actively coming in: first steps to stop it.
+- removal: follow the guidance of the German Federal Environment Agency (UBA) for small areas.
+  diy_ok = true ONLY if mold_likely and area_cm2 < 5000 (less than 0.5 m²) and depth is "surface" and nobody sensitive is mentioned. Otherwise false and steps, materials empty.
+  If diy_ok: steps 4 to 6 short concrete steps (protection: FFP2 mask, gloves, goggles; moisten instead of dry brushing; wipe with 70 to 80 % ethanol (spirit) or, on mineral plaster, a suitable product; double-bag waste; air well; let it dry; observe). materials: concrete items. avoid: 2 to 3 things not to do (no vinegar on plaster, never mix chlorine products with acids, do not just paint over it, do not dry-brush or vacuum without a HEPA filter).
+  If not diy_ok: avoid may still list what not to do.
+  If it is not mould (e.g. efflorescence, old dry stain, crack), removal.diy_ok = false and steps can be empty; put useful hints in immediate_steps.
+- professional.needed: true if area_cm2 >= 5000, depth "into_material", the cause is likely a leak, rising damp or a structural crack, it keeps coming back, or sensitive people live there. professional.trade: who to call in the user's language (e.g. "Mould remediation company", "Roofer", "Building surveyor", "Plumber"). professional.reason: one sentence.
+- tenant_note: if the user rents: one or two sentences that mould and damp are usually reported to the landlord in writing, ideally with photos and dates, and that they should not start large repairs or reduce rent on their own. Empty string for owners. General information only, not legal advice.
+- defect_description: two to three neutral, factual sentences describing the defect for a written defect notice to a landlord (location if visible, approximate size, appearance, since when if given). No guesses about blame, no medical claims.
+- recheck_days: in how many days the user should photograph the same spot again to see whether it grows (usually 7, 3 for act_now, 14 to 30 for observe).
+- confidence: how sure you are from the photos.
+- note: one short sentence on what made the assessment uncertain or what to photograph additionally, or an empty string.
+
+Be honest and calm: do not exaggerate risks to scare people and never downplay them. Never claim a diagnosis; this is an assessment from photos. Never recommend mixing cleaning chemicals.
+
+Write all text in ${languageName(language)}.`,
+  userText: (ctx) => {
+    const lines = ["Assess this spot."];
+    if (ctx.region) lines.push(`Country: ${ctx.region}.`);
+    if (ctx.description) lines.push(`The user adds: "${ctx.description}".`);
+    if (ctx.housing) lines.push(`Housing: ${ctx.housing}.`);
+    if (ctx.sensitive) lines.push(`Sensitive people in the household: ${ctx.sensitive}.`);
+    if (ctx.room) lines.push(`Room: ${ctx.room}.`);
+    if (ctx.previous_area) lines.push(`At the last check of this same spot the affected area was about ${ctx.previous_area} cm².`);
+    return lines.join("\n");
+  },
+};

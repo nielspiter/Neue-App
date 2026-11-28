@@ -1,4 +1,5 @@
-# Prüft bei jedem Hochladen: Übersetzungen, Proxy, Kern-Tests und baut alle Apps.
+# Prüft bei jedem Hochladen: Übersetzungen, Proxy, Kern-Tests und baut die geänderten Apps
+# (alle Apps auf dem Basis-Zweig und bei Änderungen am Kern, siehe scripts/changed_apps.sh).
 name: CI
 
 on:
@@ -7,8 +8,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.ref }}-${{ github.ref == 'refs/heads/claude/project-thread-hebc7k' && github.sha || 'latest' }}
+  # Auf dem Sammelzweig baut jeder Lauf nur die neu eingemischte App, deshalb dort nicht abbrechen.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/claude/project-thread-hebc7k' }}
 
 jobs:
   checks:
@@ -33,13 +35,25 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       apps: ${{ steps.list.outputs.apps }}
+      core: ${{ steps.list.outputs.core }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - id: list
-        run: echo "apps=$(ls Apps/*/project.yml 2>/dev/null | cut -d/ -f2 | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          apps=$(scripts/changed_apps.sh "$BEFORE")
+          echo "Zu bauen: $apps"
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+          all=$(ls Apps/*/project.yml | wc -l | tr -d ' ')
+          [ "$(echo "$apps" | jq length)" = "$all" ] && echo "core=true" >> "$GITHUB_OUTPUT" || echo "core=false" >> "$GITHUB_OUTPUT"
 
   core:
     name: Kern-Tests
+    needs: list-apps
+    if: needs.list-apps.outputs.core == 'true'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
