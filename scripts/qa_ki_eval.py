@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 MAX_CALLS_PER_RUN = 320
-MAX_EUR_PER_MONTH = 7.0  # Anteil am gemeinsamen Deckel von 10 €/Monat (Niels, 28.11.2026)
+MAX_EUR_PER_MONTH = 25.0  # Anteil (Richtwert) am gemeinsamen Deckel von 50 €/Monat (Niels, 28.11.2026)
 # Preis je 1 Mio. Tokens in US-Dollar (Annahme, vorsichtig hoch; per Umgebung überschreibbar).
 PRICE_IN = float(os.environ.get("QA_PRICE_IN_PER_M", "0.75"))
 PRICE_OUT = float(os.environ.get("QA_PRICE_OUT_PER_M", "4.50"))
