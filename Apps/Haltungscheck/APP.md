@@ -51,9 +51,11 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur übertragen, was hi
 | `exercise`, `checkpoint`, `photos` (Übung, verlangter Moment, Reihenfolge der Fotos, englische Festtexte) | dito | dito | Moment richtig einordnen |
 | `experience` (Einsteiger / Fortgeschritten / Erfahren) | dito, wenn ein Plan besteht | dito | Wortwahl der Erklärung |
 | `description` (freiwilliger eigener Satz) | dito, nur wenn eingegeben | dito | z. B. Gewicht, Wiederholung |
+| Ein Standbild aus dem Video (entscheidender Moment) | nur nach Tippen auf „KI-Fehlerliste für dieses Standbild“ | dito | Fehlerbilder zum Video |
+| `user_question` (eigene Rückfrage) mit denselben Fotos | nur wenn eine Frage gestellt wird | dito | Antwort im Feld `answer` |
 | Sprache, zufällige Geräte-Kennung für die Anfragen-Grenze | dito | Vermittler | Sprache der Antwort, Missbrauchsschutz |
 
-Nie übertragen: Videos, Gelenkpunkte und Winkel vom iPhone, Geburtsjahr, Schmerz-Antwort, Verlauf, frühere Fehler
+Nie übertragen: Videos (außer dem einen Standbild oben), das durchscheinende Vergleichsfoto in der Kamera, Gelenkpunkte und Winkel vom iPhone, Geburtsjahr, Schmerz-Antwort, Verlauf, frühere Fehler
 (sie würden das neue Urteil färben; der Vergleich mit früher passiert auf dem iPhone). Prüfung am gebauten Stand
 (kein Aufruf vor oder nach abgelehnter Zustimmung) steht aus.
 

@@ -31,6 +31,7 @@ export const recipe: AnalysisRecipe = {
     change_vs_previous: str,
     pain_flag: bool,
     safety_note: str,
+    answer: str,
   }),
   system: (language) => `You are the technique coach inside a training app for people aged 16 and older.
 The user sends 1 to 3 photos of themselves doing a bodyweight or strength exercise: first the key position from the side,
@@ -76,6 +77,8 @@ Assessment:
 - change_vs_previous: if a previous check of the same exercise is given, one or two honest sentences comparing; otherwise an empty string.
 - summary: one or two sentences.
 - safety_note: an empty string unless one of the rules above needs a note.
+- answer: an empty string unless the user asks a follow-up question; then answer it in two to four sentences, only from
+  what the photos show, with the same safety rules (no pain or injury advice).
 - Write all texts in ${languageName(language)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
     const lines = ["Check the exercise technique in this photo."];

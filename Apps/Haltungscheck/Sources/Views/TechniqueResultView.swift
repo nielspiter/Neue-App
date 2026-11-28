@@ -17,6 +17,9 @@ struct TechniqueResultView: View {
     let isDemo: Bool
     let onDone: () -> Void
     let onRetake: () -> Void
+    /// Rückfrage zum Ergebnis (aus dem Kern): gestellte Frage und Weg, eine neue zu stellen.
+    var question: String? = nil
+    var onAsk: ((String) -> Void)?
     /// Falsche Übung erkannt oder gewählt: Ablauf schließen und Übung neu wählen.
     var onOtherExercise: (() -> Void)?
 
@@ -26,6 +29,7 @@ struct TechniqueResultView: View {
     @State private var saved = false
     @State private var celebrate = false
     @State private var reminderSet = false
+    @State private var draftQuestion = ""
     /// Fehlerbilder der vorherigen Foto-Aufnahme, beim Öffnen festgehalten (nach dem Speichern wäre es sonst diese).
     @State private var previousFaults: Int?
 
@@ -140,6 +144,7 @@ struct TechniqueResultView: View {
                             .foregroundStyle(.green)
                     }
                 }
+                askCard
                 if !analysis.strengths.isEmpty {
                     SectionHeader(T("result.strengths"))
                     FlowLayout(spacing: 8) {
@@ -187,6 +192,39 @@ struct TechniqueResultView: View {
         .frame(maxWidth: .infinity, maxHeight: 380)
         .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
         .padding(.top, 12)
+    }
+
+    /// Rückfrage zum Ergebnis, z. B. „Warum ist das ein Problem?“. Dieselben Fotos, keine weitere Gratis-Auswertung.
+    @ViewBuilder private var askCard: some View {
+        if let question, let answer = analysis.answer, !answer.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(question, systemImage: "questionmark.bubble.fill")
+                        .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
+                    Text(answer).font(theme.font(.subheadline))
+                }
+            }
+        }
+        if let onAsk, !isDemo, !analysis.painFlag {
+            HStack(spacing: 8) {
+                TextField(T("result.ask.placeholder"), text: $draftQuestion)
+                    .textFieldStyle(.roundedBorder)
+                    .submitLabel(.send)
+                    .onSubmit { send(onAsk) }
+                Button { send(onAsk) } label: {
+                    Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundStyle(theme.accent)
+                }
+                .disabled(draftQuestion.trimmingCharacters(in: .whitespaces).isEmpty)
+                .accessibilityLabel(T("result.ask.send"))
+            }
+        }
+    }
+
+    private func send(_ onAsk: (String) -> Void) {
+        let text = draftQuestion.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        draftQuestion = ""
+        onAsk(text)
     }
 
     /// Startposition und Blick von vorn klein unter dem Hauptfoto (Messlatte V4: Start und tiefster Punkt getrennt).

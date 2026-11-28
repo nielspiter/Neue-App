@@ -324,7 +324,7 @@
 "video.finding.low" = "%@ unter dem Zielbereich";
 "video.finding.d" = "Geschätzt etwa %d–%d°, Ziel etwa %d–%d°.";
 "video.ai.title" = "Fehler mit Merksatz und Übung";
-"video.ai.body" = "Die Video-Messung zeigt Winkel, aber keine Ursachen wie runden Rücken oder einknickende Knie. Für die Fehlerliste mit Merksatz mach ein Foto. %@";
+"video.ai.body" = "Die Video-Messung zeigt Winkel, aber keine Ursachen wie runden Rücken oder einknickende Knie. Für die Fehlerliste mit Merksatz kann die KI das Standbild des entscheidenden Moments ansehen. %@";
 "video.privacy" = "Das Video wurde nur auf deinem iPhone ausgewertet und nirgends hingeschickt. Winkel aus einem Video sind Messungen aus 2D-Bildern, keine medizinischen Werte.";
 "video.summary" = "Video-Messung auf dem iPhone.";
 "detail.compare" = "Vorher und nachher";
@@ -401,3 +401,6 @@
 "diary.note" = "Notiz";
 "diary.note.placeholder" = "Wie hat es sich angefühlt?";
 "diary.footer" = "Bleibt auf deinem iPhone und wird nie an die KI geschickt.";
+"video.analyzeStill" = "KI-Fehlerliste für dieses Standbild";
+"result.ask.placeholder" = "Frage zum Ergebnis, z. B. „Warum ist das wichtig?“";
+"result.ask.send" = "Frage senden";

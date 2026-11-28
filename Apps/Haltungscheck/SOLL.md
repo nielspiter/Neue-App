@@ -97,7 +97,11 @@ Offen aus den Mustern der Wiederwert-Prüfung: Beispiel-Einträge mit echten, se
 statt Linien-Figuren; der schwebende Aufnahme-Knopf doppelt die Kachel „Foto“ auf der Startseite (beide öffnen die
 Übungswahl) und muss eine eigene Aufgabe bekommen oder die Kachel entfällt.
 
-**Noch offen:** Nachfragen zum Ergebnis (Nr. 32) braucht einen Frage-Weg im Vermittler; Direktvergleich mit ChatGPT an zehn
+**Neu mit Kern 2954c9a:** Video-Standbild an die KI („KI-Fehlerliste für dieses Standbild“, nur dieses eine Bild geht
+hinaus, P1/V2); Rückfrage zum Ergebnis (Feld `answer`, Nr. 32); letztes Foto derselben Übung durchscheinend in der Kamera
+(gleiche Position, B3.1). Gebaut, ungebaut auf dem Mac.
+
+**Noch offen:** Direktvergleich mit ChatGPT an zehn
 Fotos (Nr. 24) über den Test-Strang; Video-Standbild an die KI (P1).
 
 ## 2. Die drei stärksten Konkurrenten

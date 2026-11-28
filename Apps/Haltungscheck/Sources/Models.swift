@@ -17,9 +17,11 @@ struct TechniqueAnalysis: Codable, Equatable {
     var changeVsPrevious: String
     var painFlag: Bool
     var safetyNote: String
+    /// Antwort auf eine Rückfrage des Nutzers (leer oder fehlend, wenn keine gestellt wurde).
+    var answer: String? = nil
 
     enum CodingKeys: String, CodingKey {
-        case usable, issue, exercise, view, phase, confidence, summary, angles, faults, strengths
+        case usable, issue, exercise, view, phase, confidence, summary, angles, faults, strengths, answer
         case mainCue = "main_cue", changeVsPrevious = "change_vs_previous", painFlag = "pain_flag", safetyNote = "safety_note"
     }
 

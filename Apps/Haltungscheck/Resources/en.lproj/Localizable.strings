@@ -324,7 +324,7 @@
 "video.finding.low" = "%@ below the target range";
 "video.finding.d" = "Estimated about %d–%d°, target about %d–%d°.";
 "video.ai.title" = "Faults with cue and drill";
-"video.ai.body" = "The video measurement shows angles, but not causes like a rounded back or knees caving in. For the fault list with cues, take a photo. %@";
+"video.ai.body" = "The video measurement shows angles but not causes such as a rounded back or knees caving in. For the fault list with cues, the AI can look at the still of the key moment. %@";
 "video.privacy" = "The video was analysed only on your iPhone and sent nowhere. Angles from a video are measurements from 2D images, not medical values.";
 "video.summary" = "Video measurement on your iPhone.";
 "detail.compare" = "Before and after";
@@ -401,3 +401,6 @@
 "diary.note" = "Note";
 "diary.note.placeholder" = "How did it feel?";
 "diary.footer" = "Stays on your iPhone and is never sent to the AI.";
+"video.analyzeStill" = "AI fault list for this still";
+"result.ask.placeholder" = "Ask about the result, e.g. “Why does this matter?”";
+"result.ask.send" = "Send question";
