@@ -1,0 +1,37 @@
+{
+ "app": "Wiederwert",
+ "recipe": "resale",
+ "satz": "freigabe",
+ "stand": "2026-11-28 19:29 UTC",
+ "code_stand": "8a97994",
+ "faelle": 19,
+ "faelle_ok": 19,
+ "uebersprungen": 2,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 0,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 2,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "erkennungsrate": 1.0,
+ "faelle_positiv": 14,
+ "positiv_ok": 14,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 5,
+ "negativ_ok": 5,
+ "zwei_fotos_gleich": [
+  0,
+  2
+ ],
+ "dauer_mittel_s": 2.3,
+ "dauer_max_s": 2.7,
+ "tokens_ein_mittel": 2001,
+ "tokens_aus_mittel": 421,
+ "kosten_cent_mittel": 0.32,
+ "wiederholbarkeit": null
+}

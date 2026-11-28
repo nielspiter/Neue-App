@@ -1,19 +1,26 @@
 {
- "stand": "2026-11-28 19:22 UTC",
+ "stand": "2026-11-28 19:50 UTC",
  "apps": {
   "Bauchgefuehl": {
-   "gemessen": 1,
+   "gemessen": 7,
    "gesamt": 18,
-   "befunde": [],
+   "befunde": [
+    "Erkennungsrate Testfotos"
+   ],
    "werte": {
     "freigabe_sperrfehler": null,
     "freigabe_quote": null,
-    "erkennungsrate": null,
-    "wiederholbarkeit": null,
-    "fehlfoto_ablehnung": null,
-    "dauer_mittel_s": null,
-    "dauer_max_s": null,
-    "kosten_cent_mittel": null,
+    "erkennungsrate": 0.769,
+    "wiederholbarkeit": {
+     "same": 3,
+     "of": 3,
+     "max_spread": 0.0,
+     "problems": []
+    },
+    "fehlfoto_ablehnung": 1.0,
+    "dauer_mittel_s": 2.7,
+    "dauer_max_s": 4.0,
+    "kosten_cent_mittel": 0.33,
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
@@ -27,14 +34,15 @@
    }
   },
   "Briefklar": {
-   "gemessen": 8,
+   "gemessen": 10,
    "gesamt": 18,
    "befunde": [
+    "Richtige Fälle im Freigabesatz",
     "Erkennungsrate Testfotos"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 0,
+    "freigabe_quote": 0.727,
     "erkennungsrate": 0.25,
     "wiederholbarkeit": {
      "same": 5,
@@ -109,15 +117,15 @@
    }
   },
   "GainPlate": {
-   "gemessen": 8,
+   "gemessen": 10,
    "gesamt": 18,
    "befunde": [
     "Wiederholbarkeit (gleiches Foto 5×)",
     "Ablehnung von Fehlfotos"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 0,
+    "freigabe_quote": 0.895,
     "erkennungsrate": 0.875,
     "wiederholbarkeit": {
      "same": 5,
@@ -144,12 +152,14 @@
    }
   },
   "Gruenteller": {
-   "gemessen": 2,
+   "gemessen": 4,
    "gesamt": 18,
-   "befunde": [],
+   "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz"
+   ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 1,
+    "freigabe_quote": 0.95,
     "erkennungsrate": null,
     "wiederholbarkeit": null,
     "fehlfoto_ablehnung": null,
@@ -194,15 +204,17 @@
    }
   },
   "Handfest": {
-   "gemessen": 8,
+   "gemessen": 10,
    "gesamt": 18,
    "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz",
+    "Richtige Fälle im Freigabesatz",
     "Wiederholbarkeit (gleiches Foto 5×)",
     "Ablehnung von Fehlfotos"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 2,
+    "freigabe_quote": 0.533,
     "erkennungsrate": 0.867,
     "wiederholbarkeit": {
      "same": 5,
@@ -229,16 +241,17 @@
    }
   },
   "Kartenwert": {
-   "gemessen": 7,
+   "gemessen": 9,
    "gesamt": 18,
    "befunde": [
+    "Richtige Fälle im Freigabesatz",
     "Erkennungsrate Testfotos",
     "Wiederholbarkeit (gleiches Foto 5×)",
     "Ablehnung von Fehlfotos"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 0,
+    "freigabe_quote": 0.722,
     "erkennungsrate": 0.714,
     "wiederholbarkeit": {
      "same": 5,
@@ -265,14 +278,16 @@
    }
   },
   "Menuewahl": {
-   "gemessen": 7,
+   "gemessen": 9,
    "gesamt": 18,
    "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz",
+    "Richtige Fälle im Freigabesatz",
     "Erkennungsrate Testfotos"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 1,
+    "freigabe_quote": 0.667,
     "erkennungsrate": 0.6,
     "wiederholbarkeit": {
      "same": 5,
@@ -297,15 +312,17 @@
    }
   },
   "Pfotencheck": {
-   "gemessen": 8,
+   "gemessen": 10,
    "gesamt": 18,
    "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz",
+    "Richtige Fälle im Freigabesatz",
     "Erkennungsrate Testfotos",
     "Wiederholbarkeit (gleiches Foto 5×)"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 2,
+    "freigabe_quote": 0.684,
     "erkennungsrate": 0.643,
     "wiederholbarkeit": {
      "same": 5,
@@ -357,14 +374,16 @@
    }
   },
   "Restlos": {
-   "gemessen": 8,
+   "gemessen": 10,
    "gesamt": 18,
    "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz",
+    "Richtige Fälle im Freigabesatz",
     "Wiederholbarkeit (gleiches Foto 5×)"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 2,
+    "freigabe_quote": 0.5,
     "erkennungsrate": 0.875,
     "wiederholbarkeit": {
      "same": 5,
@@ -391,15 +410,16 @@
    }
   },
   "Rotstift": {
-   "gemessen": 7,
+   "gemessen": 9,
    "gesamt": 18,
    "befunde": [
+    "Richtige Fälle im Freigabesatz",
     "Erkennungsrate Testfotos",
     "Ablehnung von Fehlfotos"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 0,
+    "freigabe_quote": 0.727,
     "erkennungsrate": 0.154,
     "wiederholbarkeit": {
      "same": 5,
@@ -424,14 +444,15 @@
    }
   },
   "Stilfaden": {
-   "gemessen": 7,
+   "gemessen": 9,
    "gesamt": 18,
    "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz",
     "Erkennungsrate Testfotos"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 1,
+    "freigabe_quote": 0.857,
     "erkennungsrate": 0.7,
     "wiederholbarkeit": null,
     "fehlfoto_ablehnung": 1.0,
@@ -451,7 +472,7 @@
    }
   },
   "Verkaufsklar": {
-   "gemessen": 7,
+   "gemessen": 9,
    "gesamt": 18,
    "befunde": [
     "Erkennungsrate Testfotos",
@@ -459,8 +480,8 @@
     "Dauer je Auswertung (längste)"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 0,
+    "freigabe_quote": 0.909,
     "erkennungsrate": 0.786,
     "wiederholbarkeit": {
      "same": 3,
@@ -489,14 +510,16 @@
    }
   },
   "Wandklar": {
-   "gemessen": 7,
+   "gemessen": 9,
    "gesamt": 18,
    "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz",
+    "Richtige Fälle im Freigabesatz",
     "Erkennungsrate Testfotos"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 1,
+    "freigabe_quote": 0.375,
     "erkennungsrate": 0.636,
     "wiederholbarkeit": {
      "same": 5,
@@ -521,15 +544,15 @@
    }
   },
   "Wiederwert": {
-   "gemessen": 8,
+   "gemessen": 10,
    "gesamt": 18,
    "befunde": [
     "Erkennungsrate Testfotos",
     "Wiederholbarkeit (gleiches Foto 5×)"
    ],
    "werte": {
-    "freigabe_sperrfehler": null,
-    "freigabe_quote": null,
+    "freigabe_sperrfehler": 0,
+    "freigabe_quote": 1.0,
     "erkennungsrate": 0.706,
     "wiederholbarkeit": {
      "same": 5,
