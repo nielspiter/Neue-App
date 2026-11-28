@@ -97,3 +97,5 @@ andere App hat, und trägt die Änderung hier ein.
 - **Bezahlseite `.spotlight`** sieht je App anders aus: Der Kopf folgt der Knopfform (`capsule` → farbige Fläche, `rounded` → rundes
   Zeichen mit Ringen, `block` → sachlicher Kopf linksbündig), Vorteile und Abos folgen der Menüleiste (`dock` → Kacheln und Abos
   nebeneinander, `floating` → Vorteile als Liste in einer Karte, `classic` → Abos untereinander).
+
+Neu seit 28.11. abends: Analyse-Moment `.calm` (Foto, Satz, Balken) und Bezahlseite `.calm` (ohne Farbverlauf, mit Abbuchungstag und „was gratis bleibt“). Beide sind die ruhige Apple-Richtung; zuerst für Wiederwert gedacht, weitere Apps nur mit eigener Farbe, eigener Menüleiste und eigenem Einstieg kombinieren.

@@ -42,6 +42,9 @@ public struct ScanFlowConfig {
     /// Frühere Fotos, die in der Kamera durchscheinend über dem Bild liegen (eines je Aufnahme), damit
     /// Vorher und Nachher aus derselben Position entstehen. Ein- und ausblendbar, bleibt auf dem Gerät.
     public var referenceImages: [UIImage]
+    /// Gleich nach dem ersten Foto auswerten, ohne zweiten Fingertipp. Zusatzfotos (`extraShots`) bleiben
+    /// freiwillig: Wer vor dem Auslösen „Weitere Fotos" antippt, nimmt sie wie gewohnt auf.
+    public var autoAnalyzeAfterFirstShot: Bool
     /// Zusätzliche Angaben für die KI (z. B. Restkalorien des Tages).
     public var context: () -> [String: String]
 
@@ -58,6 +61,7 @@ public struct ScanFlowConfig {
         recipeID: String? = nil,
         sendsFineDetail: Bool = false,
         referenceImages: [UIImage] = [],
+        autoAnalyzeAfterFirstShot: Bool = false,
         context: @escaping () -> [String: String] = { [:] }
     ) {
         self.title = title
@@ -72,6 +76,7 @@ public struct ScanFlowConfig {
         self.recipeID = recipeID
         self.sendsFineDetail = sendsFineDetail
         self.referenceImages = Array(referenceImages.prefix(4))
+        self.autoAnalyzeAfterFirstShot = autoAnalyzeAfterFirstShot
         self.context = context
     }
 }
@@ -241,6 +246,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         freeScansLeft: core.purchases.hasAccess || config.isFreeOfCharge || (core.gate.freeScansLeft == 0 && core.gate.paidScansLeft > 0) ? nil : core.gate.freeScansLeft,
                         startsWithFrontCamera: config.startsWithFrontCamera,
                         referenceImages: config.referenceImages,
+                        analyzesAfterFirstShot: config.autoAnalyzeAfterFirstShot,
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
                         onClose: close
@@ -381,7 +387,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 let (output, fromCache) = try await core.analysis.analyzeDetailed(Output.self, imagesJPEG: jpegs, context: context, recipeID: config.recipeID)
                 // Kein künstliches Warten: nur so lange, dass der Übergang nicht flackert.
                 let elapsed = Date().timeIntervalSince(started)
-                let minimum = fromCache ? 0.4 : 0.9
+                let minimum = 0.4
                 if elapsed < minimum { try await Task.sleep(nanoseconds: UInt64((minimum - elapsed) * 1_000_000_000)) }
                 try Task.checkCancellation()
                 if let rejected = rejection(output) {

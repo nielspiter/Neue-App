@@ -364,3 +364,27 @@ final class DarkModeAccentTests: XCTestCase {
         XCTAssertEqual(orange.blue, 0.1, accuracy: 0.001)
     }
 }
+
+final class PhotoStudioTests: XCTestCase {
+    func testComposePutsSubjectOnSquareOpaqueCanvasWithMargin() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let subject = UIGraphicsImageRenderer(size: CGSize(width: 100, height: 50), format: format).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 100, height: 50))
+        }
+        let cut = try XCTUnwrap(subject.cgImage)
+        let studio = PhotoStudio.compose(cut, backdrop: .white, margin: 0.1, shadow: false)
+        XCTAssertEqual(studio.size.width, 120, accuracy: 0.5)
+        XCTAssertEqual(studio.size.height, 120, accuracy: 0.5)
+    }
+
+    func testUprightShrinksLargePhotos() {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let big = UIGraphicsImageRenderer(size: CGSize(width: 4000, height: 2000), format: format).image { _ in }
+        let small = PhotoStudio.upright(big, maxSide: 2048)
+        XCTAssertEqual(small.size.width, 2048, accuracy: 1)
+        XCTAssertEqual(small.size.height, 1024, accuracy: 1)
+    }
+}

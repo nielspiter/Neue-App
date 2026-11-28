@@ -18,6 +18,8 @@ struct CaptureView: View {
     /// Frühere Fotos als durchscheinende Vorlage, eines je Aufnahme (Hauptfoto, dann Zusatzfotos).
     /// Hilft, wieder aus derselben Position zu fotografieren. Bleibt auf dem Gerät.
     var referenceImages: [UIImage] = []
+    /// Nach dem ersten Foto sofort auswerten, außer der Nutzer hat vorher „Weitere Fotos" gewählt.
+    var analyzesAfterFirstShot = false
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
     let onImages: ([UIImage]) -> Void
@@ -30,6 +32,7 @@ struct CaptureView: View {
     @State private var isCapturing = false
     @State private var loadFailed = false
     @State private var showsReference = true
+    @State private var wantsMoreShots = false
     @FocusState private var descriptionFocused: Bool
 
     private var maxShots: Int { 1 + extraShots.count }
@@ -238,7 +241,10 @@ struct CaptureView: View {
         VStack(spacing: 16) {
             if !shots.isEmpty {
                 shotStrip
-            } else if let descriptionPrompt {
+            } else if analyzesAfterFirstShot, !extraShots.isEmpty {
+                moreShotsChip
+            }
+            if shots.isEmpty, let descriptionPrompt {
                 TextField("", text: $userDescription, prompt: Text(descriptionPrompt).foregroundStyle(.white.opacity(0.6)))
                     .focused($descriptionFocused)
                     .submitLabel(.done)
@@ -298,6 +304,28 @@ struct CaptureView: View {
             if theme.layout.privacyLine == .belowShutter { privacyLine }
         }
         .padding(.bottom, 14)
+    }
+
+    /// Freiwillig mehr Fotos, wenn sonst gleich nach dem ersten ausgewertet wird.
+    private var moreShotsChip: some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.spring(response: 0.3)) { wantsMoreShots.toggle() }
+        } label: {
+            Label(L("capture.moreShots"), systemImage: wantsMoreShots ? "checkmark" : "plus")
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(wantsMoreShots ? theme.onAccent : .white)
+                .padding(.horizontal, 14)
+                .frame(height: 38)
+                .background {
+                    if wantsMoreShots {
+                        Capsule().fill(theme.actionFill)
+                    } else {
+                        Capsule().fill(.ultraThinMaterial)
+                    }
+                }
+        }
+        .accessibilityAddTraits(wantsMoreShots ? .isSelected : [])
     }
 
     /// Schon aufgenommene Fotos, antippen entfernt eines wieder.
@@ -365,7 +393,7 @@ struct CaptureView: View {
     private func add(_ image: UIImage) {
         var next = shots
         next.append(image)
-        if next.count >= maxShots {
+        if next.count >= maxShots || (analyzesAfterFirstShot && !wantsMoreShots) {
             onImages(next)
         } else {
             withAnimation(.spring) { shots = next }
