@@ -15,6 +15,15 @@ export interface Env {
   OPENAI_API_KEY?: string;
   ANTHROPIC_API_KEY?: string;
   APP_SHARED_SECRET?: string;
+  /** Not-Schalter: Rezepte (App-Kennungen), die gerade nichts auswerten, mit Komma getrennt; "*" = alle. */
+  DISABLED_APPS?: string;
+  /** Modell je Rezept, als JSON: {"correction":"gpt-5.4"}. Fehlt ein Rezept, gilt das Standard-Modell. */
+  MODELS?: string;
+  /** Stärkeres Modell für Rezepte mit `model: "strong"`. Leer = diese Rezepte nutzen das Standard-Modell. */
+  /** Bildgenauigkeit für alle Rezepte erzwingen ("high" oder "auto"), z. B. für Vergleichsmessungen. Leer = wie im Rezept. */
+  DETAIL?: string;
+  OPENAI_MODEL_STRONG?: string;
+  ANTHROPIC_MODEL_STRONG?: string;
   PER_DEVICE?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
 }
 
@@ -40,13 +49,34 @@ export function json(status: number, body: unknown): Response {
   });
 }
 
-export function makeProvider(env: Env): VisionProvider {
+/**
+ * Welches Modell wertet dieses Rezept aus? Reihenfolge: Einstellung `MODELS` (ohne neue App-Version änderbar),
+ * dann für Rezepte mit `model: "strong"` das stärkere Modell (falls eingetragen), sonst das Standard-Modell.
+ */
+export function modelFor(env: Env, app: string, recipeModel?: string): string {
+  const fallback = env.PROVIDER === "anthropic" ? env.ANTHROPIC_MODEL : env.OPENAI_MODEL;
+  if (env.MODELS) {
+    try {
+      const chosen = (JSON.parse(env.MODELS) as Record<string, unknown>)[app];
+      if (typeof chosen === "string" && /^[A-Za-z0-9._:-]{1,80}$/.test(chosen)) return chosen;
+    } catch {
+      // Kaputte Einstellung: lieber mit dem Standard weiterarbeiten als gar nicht.
+    }
+  }
+  if (recipeModel === "strong") {
+    const strong = (env.PROVIDER === "anthropic" ? env.ANTHROPIC_MODEL_STRONG : env.OPENAI_MODEL_STRONG)?.trim();
+    if (strong && /^[A-Za-z0-9._:-]{1,80}$/.test(strong)) return strong;
+  }
+  return fallback;
+}
+
+export function makeProvider(env: Env, model?: string): VisionProvider {
   if (env.PROVIDER === "anthropic") {
     if (!env.ANTHROPIC_API_KEY) throw new ProviderError("missing_anthropic_key", false);
-    return new AnthropicProvider(env.ANTHROPIC_API_KEY, env.ANTHROPIC_MODEL);
+    return new AnthropicProvider(env.ANTHROPIC_API_KEY, model ?? env.ANTHROPIC_MODEL);
   }
   if (!env.OPENAI_API_KEY) throw new ProviderError("missing_openai_key", false);
-  return new OpenAIProvider(env.OPENAI_API_KEY, env.OPENAI_MODEL);
+  return new OpenAIProvider(env.OPENAI_API_KEY, model ?? env.OPENAI_MODEL);
 }
 
 /** Nur einfache Text-Werte, gekürzt, damit niemand den Proxy als freien Chat missbraucht. */
@@ -73,6 +103,12 @@ export function correctionText(context: Record<string, string>): string {
   return `\n\nThe user reviewed an earlier result for the same photo and corrects or adds the following facts: "${correction}". Treat these facts as true unless the photo clearly contradicts them, and update every part of the result that depends on them.`;
 }
 
+export function isDisabled(list: string | undefined, app: string): boolean {
+  if (!list) return false;
+  const names = list.split(",").map((name) => name.trim()).filter(Boolean);
+  return names.includes("*") || names.includes(app);
+}
+
 export async function handleAnalyze(request: Request, env: Env, provider?: VisionProvider): Promise<Response> {
   if (env.APP_SHARED_SECRET && request.headers.get("x-app-secret") !== env.APP_SHARED_SECRET) {
     return json(401, { error: "unauthorized" });
@@ -91,6 +127,9 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   }
   const recipe = recipes[body.app];
   if (!recipe) return json(400, { error: "unknown_app" });
+  // Not-Schalter: Ein einzelnes Rezept lässt sich abschalten, ohne die App neu zu veröffentlichen.
+  // Die App zeigt dann eine freundliche Meldung; es geht kein Foto an den KI-Dienst.
+  if (isDisabled(env.DISABLED_APPS, body.app)) return json(423, { error: "paused", retryable: false });
   const images = Array.isArray(body.images) ? body.images : body.image !== undefined ? [body.image] : [];
   if (images.length === 0) return json(400, { error: "missing_image" });
   if (images.length > MAX_IMAGES) return json(413, { error: "too_many_images" });
@@ -106,13 +145,16 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   if (typeof body.region === "string" && /^[A-Za-z]{2}$/.test(body.region)) context.region = body.region.toUpperCase();
 
   try {
-    const p = provider ?? makeProvider(env);
+    const model = modelFor(env, body.app, recipe.model);
+    const p = provider ?? makeProvider(env, model);
     const text = await p.analyze({
       system: `${recipe.system(language)}\n\n${COMMON_RULES}`,
       userText: recipe.userText(context, language) + correctionText(context),
       imagesBase64: images,
       schemaName: recipe.schemaName,
       schema: recipe.schema,
+      // Rezepte mit viel kleiner Schrift (Briefe, Schularbeiten, Zutatenlisten) können `detail: "high"` angeben.
+      detail: env.DETAIL === "high" || env.DETAIL === "auto" ? env.DETAIL : recipe.detail === "high" ? "high" : "auto",
     });
     let result: unknown;
     try {
@@ -120,7 +162,9 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
     } catch {
       return json(502, { error: "bad_model_output", retryable: true });
     }
-    return json(200, { result, provider: p.name });
+    // Herkunft des Ergebnisses: Die App speichert sie mit dem Ergebnis auf dem Gerät.
+    const recipeVersion = recipe.version ?? "1";
+    return json(200, { result, provider: p.name, meta: { provider: p.name, model, recipe: `${body.app}@${recipeVersion}` } });
   } catch (err) {
     if (err instanceof ProviderError) {
       return json(err.retryable ? 503 : 502, { error: err.message, retryable: err.retryable });

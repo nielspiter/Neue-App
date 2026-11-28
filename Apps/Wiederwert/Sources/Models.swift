@@ -103,6 +103,8 @@ final class ClosetItem {
     var soldAt: Date?
     var soldPrice: Double = 0
     var shippedAt: Date?
+    /// Zeitpunkt, an dem das vom Verkäufer bestätigte Inserat zum ersten Mal kopiert wurde (Pilot-Messung, nur lokal).
+    var listingReadyAt: Date?
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
         self.title = analysis.item.title

@@ -2,6 +2,15 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 23:30 Wien — FAMILIEN UND CHAMPIONS (docs/PORTFOLIO.md „Familien und Champions“, Zustimmung des Inhabers)
+Acht Familien. Je Familie wird zuerst der **Champion** perfekt, daraus entsteht ein Familien-Baustein im Kern, erst dann werden die
+Geschwister umgebaut. Champions: Wiederwert (Kartenwert, Fundwert, Habgut) · Rotstift (Briefklar) · GainPlate (Grünteller, Ketoblick,
+Restlos, Menüwahl) · Wandklar (Handfest, Pfotencheck, Rasenrat, Leichtraum) · Zutatenklar (Spurenfrei, Bauchgefühl) · Körper-Verlauf
+offen (Formwerk, Haltungscheck, Haarbild, Lächelcheck) · Stilfaden (Farbsaison) · Fangbuch (Entdeckerfuchs).
+**Geschwister:** keine großen Umbauten mehr, die der Baustein später ersetzt (Sammlung, Tagebuch, Fall-Akte, Verlauf); sinnvoll sind
+Soll, Vorlagen-Blatt (jetzt für alle 27 Apps am Ende von `docs/branche/funktionen/<App>.md`), Rezept-Qualität und Fehler. Den Baustein
+nicht selbst nachbauen. Neue Apps nur in Familien mit fertigem Champion.
+
 ## 28.11.2026, 23:05 Wien — REIHENFOLGE: erst Wiederwert ganz fertig (docs/SCHLEIFE.md „Reihenfolge: erst eine App ganz fertig“)
 Zuerst wird **Wiederwert** nach allen Vorgaben zur Perfektion gebracht, danach **Rotstift** und **GainPlate**, dann die übrigen.
 - Die Mac-Rechner gehören zuerst Wiederwert und dem Kern. Wartende Bau-Läufe anderer Apps, die sie aufhalten, werden vom

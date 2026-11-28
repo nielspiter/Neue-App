@@ -101,7 +101,7 @@ Größte Lücke laut Bericht: Keine der geöffneten Apps rechnet für Deutschlan
 | --- | --- | --- | --- |
 | F1 | Preise in Dollar oder aus US-Märkten | Ergebnis zeigt nur Euro und deutsche Plattformen | erfüllt (vermieden; `resale.ts`, `shared/price.ts`) |
 | F2 | Zusatzkäufe auf das Abo obendrauf, künstliche Wartezeit | Durchsicht aller Kaufstellen; Zeit bis zum Ergebnis | teilweise. Keine Zusatzkäufe. Aber der Kern hält jedes Ergebnis mindestens 2,4 Sekunden zurück (`ScanFlow.swift`) |
-| F3 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | offen. `wiederwert.premium.weekly` (2,99 €) ist eingetragen (`Recipe.swift`, `APP.md`) |
+| F3 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | erfüllt (28.11.): Wochenabo gestrichen, 7 Tage gratis, dann Monats- oder Jahresabo |
 | F4 | Mit „echten Verkaufspreisen“ werben, wenn nur die KI schätzt | Kein Text behauptet einen Vergleich, der nicht stattfindet | teilweise. Während der Auswertung steht „Vergleiche Preise auf den Marktplätzen …“ (`scan.step.3`), obwohl nur die KI schätzt |
 | F5 | Schwankende Werte für dasselbe Teil | Dasselbe Testfoto zweimal: Spanne weicht höchstens wenig ab | nicht prüfbar (0 Punkte). Es gibt noch keine Testfotos (Stufe 2) |
 
@@ -130,7 +130,7 @@ Rechenweg: Teil A 21 Punkte, erfüllt 2, teilweise 1, offen 0, umgerechnet auf 4
 | A15 | teilweise | Verlauf und Einnahmen ja (`Wiederwert-5-einnahmen.jpg`); keine Erinnerung |
 | A16 | erfüllt | Gebühren, Inseratspreis und Einnahmen rechnet das Gerät (`Selling.swift`, Kern `Pricing/`) |
 | A17 | teilweise | Satz „deine Daten bleiben auf deinem iPhone“ in der Begrüßung; kein Export der Liste |
-| A21 ⛔ | offen | Kein Zustimmungs-Bildschirm vor dem ersten Foto (fehlt im Kern). Datenschutzseite nennt OpenAI (`docs/wiederwert/privacy.html`) |
+| A21 ⛔ | erfüllt im Code (Kern-Runde 1, 28.11.) | Zustimmungs-Bildschirm vor dem ersten Foto aus dem Kern, Bildschirmfoto „zustimmung“ in docs/screenshots; Freigabe-Lauf steht aus |
 | A18 | erfüllt | 3 Seiten, Antworten gehen in Empfehlung und Preis ein (`Recipe.swift`) |
 | A19 ⛔ | teilweise | Kein Bericht der Stufe 1 vorhanden. Auf Fotos verdeckt der Knopf „Teil bewerten“ Inhalte („Sparziel err…“ in `Wiederwert-5-einnahmen.jpg`, „Alle Daten löschen“ in `Wiederwert-6-profil.jpg`). Große Schrift nicht geprüft |
 | A20 ⛔ | teilweise | Keine Note für Menschen, kein Schutzthema. Aber große Überschneidung mit Verkaufsklar (beide: Foto, Preis je Plattform, Inseratstext, Verkaufs-Fahrplan): Risiko bei Apple-Regel 4.3 |
@@ -158,7 +158,7 @@ Summe Teil B: **12,5 von 20**.
 - Nische (Teil B, 20 Punkte): 12,5
 - Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): 21,3
 - **Summe: 55 von 100** (Grundniveau 70 nicht erreicht)
-- Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+- Offene Sperrpunkte (Stand 28.11. spät: A21 im Code erfüllt): A3, A4, A12, A19, A20 (teilweise)
 - Offene Pflichtpunkte: P6 (offen), P1, P3, P7 (teilweise)
 
 ## 7. Nächste Runde: die 5 wirksamsten Änderungen
@@ -171,6 +171,96 @@ In der App:
 
 Wunsch an den Kern:
 5. Zustimmungs-Bildschirm vor dem ersten Foto mit Namen des KI-Dienstes (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); Mindestwartezeit von 2,4 s abschaltbar (A5); Knopf „Teil bewerten“ darf keine Inhalte verdecken (A19); Export der Liste und Erinnerung für liegende Inserate (A15, A17).
+
+## 7b. Pilot-Weg „vom Stapel zum geprüften Inserat“ (2026-11-28 spät, Vorschlag docs/KOMPROMISS.md, noch nicht vom Inhaber entschieden)
+
+Gebaut, damit der enge Pilot sofort testbar ist, ohne den bisherigen Weg zu entfernen:
+- Karte „Inserat prüfen und kopieren“: Marke, Größe, Material, Zustand und Mängel einzeln bestätigen; erst dann lässt sich kopieren (Sperrfehler erfundene Marke/Material/Zustand). Fehlt das Etikett, steht „Keine Marke erkennbar“ bzw. Material wird nicht genannt.
+- Ein Inserat je Plattform (Vinted mit Suchwörtern, Kleinanzeigen und eBay ohne; eBay-Titel bis 80 Zeichen, sonst 60), Angaben-Liste nur aus bestätigten Feldern.
+- Schalter im Profil „Preis-Schätzung zeigen“. Aus: kein Urteil, keine Preiskarte, keine Marktplatz-Preise, kein Preis im Inserat. An: der Preis im Inserat ist genau der gewählte Preis aus demselben Vorgang (Sperrfehler „Preis weicht ab“).
+- Rezept `resale.ts`: Material und Größe nur vom Etikett, nie Marke/Material/Größe im Text, die im Ergebnis leer sind, nie ein Preis im Text.
+- Messpunkt für die Prüffrage (20 % schneller): Zeitpunkt des ersten Kopierens wird am Teil gespeichert (`listingReadyAt`, nur auf dem iPhone).
+- Haupteinstieg ist jetzt der **Stapel** (Reiter „Stapel“ statt „Start“, Messlatte 3.2 Nr. 28): Zähler „Prüfen / Inserat fertig / Online“, großer Knopf „Nächstes Teil fotografieren“, Teile nach Stand gruppiert. Im Ergebnis ist „Ablegen und nächstes Teil“ der Hauptknopf. Je Teil im Stapel: Angaben bestätigen, Inserat je Plattform kopieren, „Ist online“. Ein Inseratspreis je Vorgang (`Selling.listingPrice`, gleiche Rechnung wie im Fahrplan).
+- Bildschirmfotos ohne Preis: `3-stapel-ohne-preis`, `4-ergebnis-ohne-preis`.
+Offen: Standard des Preis-Schalters (bleibt an, bis der Inhaber entscheidet), Fahrplan ohne Preis, mehrere Teile auf einem Foto.
+
+## 7c. Zielablauf des Inhabers: Foto, Preis, ein Knopf zur Plattform (2026-11-28 spät, Messlatte 3.2 Nr. 24–33)
+
+Der Preis erscheint sofort nach dem Foto als Spanne, gekennzeichnet als KI-Schätzung (Schalter bleibt an, abschaltbar im Profil). Gebaut:
+- Plattform vorausgewählt: die zuletzt genutzte, sonst die Empfehlung (`Selling.preselectedPlatform`), wird gemerkt.
+- Versandart einmal im Profil festlegen („Versand oder Abholung“ usw.), steht dann in jedem Inserat; nie von der KI angenommen.
+- Ein Knopf „Angaben stimmen – an Vinted übergeben“: bestätigt die sichtbar aufgelisteten Angaben, legt das Teil im Stapel ab, merkt den Inseratspreis, kopiert Titel und Text und öffnet das Teilen-Menü von iOS mit Foto und Text. Danach ist der Hauptknopf „Nächstes Teil fotografieren“.
+- Übergabe: Teilen-Menü (Foto und Text). Offizielle Schnittstellen zum Einstellen: Vinted und Kleinanzeigen bieten privaten Verkäufern keine offene Schnittstelle (Stand eigene Kenntnis, nicht belegt, vor dem Einreichen prüfen); eBay hat eine Verkaufs-Schnittstelle mit Anmeldung, das wäre ein eigenes Vorhaben mit Entscheidung des Inhabers. Deshalb jetzt: Teilen-Menü plus Text in der Zwischenablage.
+- Erster Bildschirm: „Ein Foto. Inserat für jede Plattform.“ und „Nicht an eine Plattform gebunden“ (Nr. 33, Hauptvorteil vorn).
+
+**Tipper beim zweiten Teil, vom Foto bis zur Übergabe (gezählt am Code):** 1 Auslöser, 2 „Weiter“ (weil Etikett- und Mängelfoto möglich sind), 3 „Angaben stimmen – an … übergeben“, 4 App im Teilen-Menü wählen = **4 Tipper**, Zielwert erreicht. Das Öffnen der Kamera für das zweite Teil ist der Knopf „Nächstes Teil fotografieren“ am Ende des ersten. Nicht gemessen: Zeit gegen einen neuen ChatGPT-Chat (Test-Strang), ob die Plattform-App Text aus dem Teilen-Menü übernimmt (sonst Einfügen aus der Zwischenablage, ein Tipper mehr).
+
+## Offen für den Inhaber
+
+- **eBay-Verkaufs-Schnittstelle (eigenes Vorhaben, nicht gebaut):** Bringt: das Inserat geht mit einem Tipper direkt zu eBay, ohne Einfügen. Kostet: ein eBay-Entwicklerkonto auf den Namen des Inhabers, die Anmeldung jedes Nutzers bei eBay in der App (Zugangsschlüssel nur auf dem iPhone), Pflege bei Änderungen der Schnittstelle und deren Regeln, ein neues Datenblatt (Inserat geht an eBay). Entscheidung beim Inhaber.
+
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28 spät)
+
+Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-Daten 28.11.2026). Keine 1:1-Kopie, keine fremden Texte, Bilder oder Namen.
+
+**Vorlagen:** Bidstitch (beste Noten, Begründung am Preis, Teilen-Karte, Freude-Moment), Underpriced (Spanne mit Sicherheit, Rechnung bis „bleibt dir“, Verhandeln, Prüfliste statt Echtheits-Urteil), SnapFlip (deutsch, je Marktplatz ein Entwurf, Rückfrage bei Unsicherheit). Für das Inserat zusätzlich Vintly/VintSnap (Vinted-Entwurf, „schnell / fair / maximal“).
+
+| Nr. | Übernommen aus der Vorlage | Stand |
+| --- | --- | --- |
+| 2 | Mehrere Fotos je Teil mit klarer Aufgabe (Teil, Etikett, Mangel) | gebaut |
+| 3 | Mehrere Teile in einem Durchgang | gebaut als Stapel (Haupteinstieg), ohne Aufpreis |
+| 4 | Ohne Foto: Name eintippen, Bildschirmfoto einer Anzeige | fehlt (Kern „Text-Modus“) |
+| 7 | Rückfrage bei Unsicherheit | fehlt (Kern „Antipp-Fragen“) |
+| 8, 16 | Angaben prüfen und ändern, Preis rechnet neu | gebaut (Korrektur + Neubewertung, Bestätigen je Angabe) |
+| 9 | „Das macht dein Teil besonders“ | fehlt |
+| 10 | Prüfliste statt Echtheits-Urteil bei oft gefälschten Marken | gebaut |
+| 11, 12, 13 | Spanne, Sicherheit in Worten mit Grund, „weil“-Zeile am Preis | gebaut |
+| 14 | Echte Marktdaten neben der Schätzung | fehlt (Grundsatzfrage, nur erlaubte Quellen) |
+| 15 | Neupreis-Zeile fürs Inserat | fehlt (Rezept-Feld nötig) |
+| 18 | Urteil in einem Wort („Lohnt sich das Einstellen?“) | gebaut |
+| 19 | Was nach Gebühren und Versand bleibt | teilweise (Versand fehlt) |
+| 20 | Beste Plattform mit Grund | gebaut |
+| 22 | Verhandeln: Einstellpreis und Untergrenze | gebaut („Stell für … ein, nimm Angebote ab … an“) |
+| 23 | Je Plattform ein eigener Entwurf, kopieren | gebaut, dazu Übergabe mit einem Knopf |
+| 25, 26 | Verlauf und Stand je Teil | gebaut (Stapel mit Stand, Einnahmen) |
+| 27 | Gesamtwert des Schranks | gebaut (nur bei eingeschaltetem Preis, als KI-Schätzung) |
+| 28 | Liste als Datei | gebaut (Tabelle teilen, ohne Abo) |
+| 29 | Teilen-Karte mit Foto und Besonderheit | gebaut (ohne Besonderheit) |
+| 30 | Sparziel | gebaut |
+
+**Übernahme-Liste nach dem Vorlagen-Blatt des Übersichts-Strangs** (Hauptvorlage Vendly, dazu Bidstitch und Flippr; `docs/branche/funktionen/Wiederwert.md`, Abschnitt „Vorlagen-Blatt“, Zweig cznay1 e38b949; Abläufe aus Store-Fotos, Tipper geschätzt):
+
+| Funktion der Vorlage | Stand bei uns |
+| --- | --- |
+| Inserat-Seite mit Reitern je Plattform, „Kopieren“ je Feld (Vendly) | gebaut |
+| Stift je Feld zum Ändern (Vendly) | gebaut (Ändern je Plattform, Übergabe nimmt die eigene Fassung) |
+| Ein Knopf „Plattform öffnen“, kopiert Text und sichert Fotos (Vendly) | gebaut als „Angaben stimmen – an … übergeben“ (Teilen-Menü mit Foto und Text, Text in der Zwischenablage) |
+| Fotostudio: sauberer Hintergrund (Vendly) | offen (braucht Bildfreistellung, Kern-Wunsch) |
+| Inventar mit drei Zuständen, Suche (Vendly) | gebaut (Stapel: Prüfen, Inserat fertig, Online, Verkauft; Suche nach Teil oder Marke) |
+| Gewinn je Teil, drei Geld-Zahlen (Vendly) | teilweise (Erlös je Teil und Einnahmen; Einkaufspreis bewusst nicht, wir verkaufen Eigenes) |
+| Ziel-Ring (Vendly) | gebaut (Sparziel in Euro) |
+| Abend-Runde (Vendly) | gebaut (Erinnerung um 19 Uhr, im Profil einschaltbar) |
+| Ladenhüter mit Preisvorschlag (Vendly) | gebaut (nach 14 Tagen online: Karte im Stapel und Erinnerung; nie unter dem schnellen Preis) |
+| Wochen-Rückblick (Vendly) | offen |
+| Ratgeber-Reiter (Vendly) | bewusst weggelassen: Tipps stehen je Teil im Ergebnis, ein eigener Reiter lenkt vom Stapel ab |
+| Echtheits-Prüfung mit Begründung, nie Zertifikat (Vendly) | gebaut als Prüfliste zum Aufklappen bei oft gefälschten Marken, ausdrücklich ohne Urteil |
+| Wert mit Belegen und Sicherheitsstufe (Bidstitch) | teilweise (Spanne, Sicherheit mit Grund, „weil“-Zeile; keine echten Vergleichsverkäufe) |
+| Sammlung mit Gesamtwert (Bidstitch) | gebaut |
+| Ergebnis als Karte teilen (Bidstitch) | gebaut (eigene Karte mit Foto, Name und geschätzter Spanne) |
+| Viele Teile aus einem Foto (Flippr) | offen (Stapel nacheinander gebaut) |
+| Treffer bestätigen oder ändern, neu rechnen (Flippr) | gebaut |
+| Export als Tabelle (Flippr) | gebaut |
+| Menü mit Plus in der Mitte (Vendly) | gebaut (Kern-Menüleiste mit Knopf in der Mitte) |
+| Start mit zwei Knöpfen „Wert und Inserat“ / „Angebot prüfen“ | teilweise (ein Knopf; „Angebot prüfen“ kommt mit der Zusammenlegung) |
+
+**Abdeckung:** 13 gebaut, 4 teilweise, 3 offen, 1 bewusst weggelassen. Gezählt ohne die weggelassene Zeile: (13 + 4 × 0,5) / 20 = **75 %**.
+**Größte Lücken:** 1. „Angebot prüfen“ als zweiter Einstieg (Zusammenlegung mit Kaufradar), 2. echte Belege am Preis (nur aus erlaubter Quelle), 3. viele Teile aus einem Foto.
+
+**Weggelassene Nachteile:** Bezahlschranke ohne Gratis-Ergebnis, Wochenabo, Zusatzkäufe, scheingenaue Zahlen, Echtheits-Urteil, langer Fragebogen vor dem Nutzen, Feed und Konto.
+
+**Eigenes obendrauf:** Preis nach Geduld, Stapel mit 4 Tippern bis zur Übergabe, Versandart und Plattform gemerkt, jede Angabe vom Verkäufer bestätigt, alles nur auf dem iPhone.
+
+**Nächste Lücken in dieser Reihenfolge:** 19 Versand, 10 Prüfliste, 29 Teilen-Karte, 15 Neupreis, 9 Besonderheit, dann 4 und 7 mit dem Kern.
 
 ## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
 
