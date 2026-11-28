@@ -1,0 +1,349 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Ergebnis eines Haar-Checks: Kopfkarte mit Dichte je Zone, Stufe als Schätzung, Kopfhaut, Pflegeplan, Speichern.
+struct HairResultView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
+    @Query(sort: \HairCheck.date, order: .reverse) private var checks: [HairCheck]
+
+    let images: [UIImage]
+    let analysis: HairAnalysis
+    let isDemo: Bool
+    let onDone: () -> Void
+    let onRetake: () -> Void
+
+    @State private var adoptCare = true
+    @State private var saved = false
+    @State private var celebrate = false
+
+    private var previous: HairCheck? { checks.first }
+
+    var body: some View {
+        ZStack {
+            if analysis.isUsable {
+                content
+            } else {
+                unusable
+            }
+            if celebrate { ConfettiView() }
+        }
+        .screenBackground()
+    }
+
+    // MARK: Unbrauchbares Foto
+
+    private var unusable: some View {
+        VStack(spacing: 18) {
+            Spacer()
+            Image(uiImage: images[0]).resizable().scaledToFill()
+                .frame(width: 150, height: 200)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            Text(issueTitle).font(theme.heading(.title2)).multilineTextAlignment(.center)
+            Text(analysis.issue == "looks_underage" ? T("issue.looks_underage.d") : T("issue.generic.d"))
+                .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            if !analysis.note.isEmpty {
+                Text(analysis.note).font(theme.font(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+            Text(T("result.notCounted")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            Spacer()
+            if analysis.issue != "looks_underage" {
+                Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
+            }
+            Button(T("common.close"), action: onDone).buttonStyle(.secondary)
+        }
+        .padding(28)
+    }
+
+    private var issueTitle: String {
+        switch analysis.issue {
+        case "several_people": return T("issue.several_people")
+        case "looks_underage": return T("issue.looks_underage")
+        case "too_dark": return T("issue.too_dark")
+        case "blurry": return T("issue.blurry")
+        case "covered": return T("issue.covered")
+        default: return T("issue.no_hair")
+        }
+    }
+
+    // MARK: Ergebnis
+
+    private var content: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                topBar
+                if analysis.seeDoctor {
+                    DoctorCard(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
+                }
+                hero
+                photoStrip
+                if !analysis.changeVsPrevious.isEmpty, previous != nil {
+                    changeCard
+                }
+                stageCard
+                zonesCard
+                observations
+                if !analysis.carePlan.isEmpty {
+                    careCard
+                }
+                if isDemo { DemoPill() }
+                Text(T("result.estimate")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                MedicalDisclaimer(text: T("disclaimer"))
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .safeAreaInset(edge: .bottom) { actions }
+    }
+
+    private var topBar: some View {
+        HStack {
+            Text(T("result.title")).font(theme.heading(.title2))
+            Spacer()
+            Button(action: onDone) {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 38, height: 38)
+                    .background(.thinMaterial, in: Circle())
+            }
+            .accessibilityLabel(T("common.close"))
+        }
+        .padding(.top, 12)
+    }
+
+    /// Wichtigste Aussage zuerst: Dichte-Index groß, daneben die Kopfkarte.
+    private var hero: some View {
+        Card(padding: 20) {
+            VStack(spacing: 14) {
+                HStack(alignment: .center, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("result.index")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            CountUp(analysis.index, fractionDigits: 1, font: .system(size: 58, weight: .semibold, design: theme.fontDesign))
+                                .foregroundStyle(theme.gradient)
+                            Text("/10").font(theme.font(.title3)).foregroundStyle(.secondary)
+                        }
+                        if let previous, previous.densityIndex > 0 {
+                            HStack(spacing: 6) {
+                                TrendBadge(change: analysis.index - previous.densityIndex)
+                                Text(T("result.vs", previous.date.shortDay)).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        confidence
+                    }
+                    Spacer(minLength: 0)
+                    ScalpMap(density: { analysis.density($0) })
+                        .frame(width: 118)
+                }
+                if !analysis.summary.isEmpty {
+                    Text(analysis.summary).font(theme.font(.body)).frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+    }
+
+    private var confidence: some View {
+        let (text, icon, tint): (String, String, Color) = {
+            switch analysis.confidence {
+            case "high": return (T("conf.high"), "checkmark.shield.fill", .green)
+            case "low": return (T("conf.low"), "questionmark.circle.fill", .orange)
+            default: return (T("conf.medium"), "shield.lefthalf.filled", .blue)
+            }
+        }()
+        return InfoPill(text, systemImage: icon, tint: tint)
+    }
+
+    private var photoStrip: some View {
+        HStack(spacing: 10) {
+            ForEach(Array(images.prefix(3).enumerated()), id: \.offset) { index, image in
+                VStack(spacing: 6) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(height: 140)
+                        .frame(maxWidth: .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    Text(HairZone.allCases[index].title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                }
+            }
+            ForEach(min(images.count, 3)..<3, id: \.self) { index in
+                VStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
+                        .foregroundStyle(Color.secondary.opacity(0.4))
+                        .frame(height: 140)
+                        .overlay {
+                            Text(T("result.missing")).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(6)
+                        }
+                    Text(HairZone.allCases[index].title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private var changeCard: some View {
+        Card {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "square.2.layers.3d")
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 36, height: 36)
+                    .background(theme.gradient, in: Circle())
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("result.change")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
+                    Text(analysis.changeVsPrevious).font(theme.font(.subheadline))
+                }
+            }
+        }
+    }
+
+    private var stageCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text(T("result.stage")).font(theme.heading(.headline))
+                    Spacer()
+                    Text(analysis.hairScale.title).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                }
+                if analysis.hasStage {
+                    StageScale(scale: analysis.hairScale, low: analysis.stageLow, high: analysis.stageHigh)
+                    Text(T("result.stage.value", analysis.stageText)).font(theme.font(.subheadline, weight: .semibold))
+                    Text(analysis.hairScale.describe(analysis.stageLow)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                } else {
+                    Text(T("scale.none.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                }
+                if !analysis.pattern.isEmpty {
+                    Text(analysis.pattern).font(theme.font(.subheadline))
+                }
+                Text(T("result.stage.foot")).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var zonesCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("result.zones")).font(theme.heading(.headline))
+                ForEach(HairZone.allCases) { zone in
+                    ZoneDots(zone: zone, value: analysis.density(zone), previous: previous?.density(zone),
+                             comment: analysis.zones.first { $0.zone == zone.rawValue }?.comment)
+                }
+                Text(T("result.zones.d")).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var observations: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("result.about")).font(theme.heading(.headline))
+                if !analysis.hairType.isEmpty {
+                    KeyValueRow(T("result.hairType"), value: analysis.hairType, systemImage: "scribble")
+                }
+                KeyValueRow(T("result.scalp"), value: scalpTitle, systemImage: "circle.hexagongrid")
+                if !analysis.scalpNote.isEmpty {
+                    Text(analysis.scalpNote).font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private var scalpTitle: String {
+        switch analysis.scalp {
+        case "healthy": return T("scalp.healthy")
+        case "dry": return T("scalp.dry")
+        case "oily": return T("scalp.oily")
+        case "flaky": return T("scalp.flaky")
+        case "irritated": return T("scalp.irritated")
+        default: return T("scalp.not_visible")
+        }
+    }
+
+    private var careCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("result.care")).font(theme.heading(.headline))
+                ForEach(Array(analysis.carePlan.prefix(5).enumerated()), id: \.offset) { index, step in
+                    HStack(alignment: .top, spacing: 12) {
+                        Text("\(index + 1)")
+                            .font(.system(.subheadline, design: theme.fontDesign).weight(.bold))
+                            .foregroundStyle(theme.onAccent)
+                            .frame(width: 28, height: 28)
+                            .background(theme.gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(step.title).font(theme.font(.subheadline, weight: .semibold))
+                            Text(step.detail).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(frequencyText(step.frequency)).font(.caption2.weight(.semibold)).foregroundStyle(theme.accent)
+                        }
+                    }
+                }
+                Toggle(T("result.adopt"), isOn: $adoptCare)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .tint(theme.accent)
+            }
+        }
+    }
+
+    private func frequencyText(_ frequency: String) -> String {
+        switch frequency {
+        case "daily": return T("freq.daily")
+        case "weekly": return T("freq.weekly")
+        default: return T("freq.per_wash")
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: 10) {
+            Button {
+                save()
+            } label: {
+                Label(saved ? T("result.saved") : T("result.save"), systemImage: saved ? "checkmark" : "square.and.arrow.down.fill")
+            }
+            .buttonStyle(.primary)
+            .disabled(saved)
+            if !saved {
+                Button(T("result.discard"), action: onDone)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+
+    private func save() {
+        let hadOne = !checks.isEmpty
+        let main = ImagePrep.resized(images[0], maxSide: 1280).jpegData(compressionQuality: 0.75)
+        // Alle Zonen in guter Größe: sie werden später übereinander verglichen.
+        let extras = images.dropFirst().prefix(2).compactMap { ImagePrep.resized($0, maxSide: 1024).jpegData(compressionQuality: 0.7) }
+        context.insert(HairCheck(photo: main, extraPhotos: Array(extras), analysis: analysis))
+        if adoptCare, !analysis.carePlan.isEmpty, var plan = planStore.plan {
+            plan.adopt(analysis.carePlan)
+            planStore.plan = plan
+        }
+        try? context.save()
+        Haptics.success()
+        withAnimation(.spring) { saved = true }
+        if hadOne {
+            celebrate = true
+            core.notePositiveMoment()
+        }
+        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        // Erinnerung an den nächsten Check auf den neuen Termin legen.
+        if UserDefaults.standard.bool(forKey: "haarbild.reminders.check"), let plan = planStore.plan {
+            Task {
+                Reminders.cancel(["haarbild.check"])
+                await Reminders.scheduleOnce(id: "haarbild.check", afterDays: plan.rhythmWeeks * 7, hour: 10, title: "Haarbild", body: T("rem.check"))
+            }
+        }
+        Task {
+            try? await Task.sleep(nanoseconds: celebrate ? 2_000_000_000 : 900_000_000)
+            onDone()
+        }
+    }
+}

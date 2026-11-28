@@ -1,0 +1,282 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Zeitreise: zwei Checks derselben Zone überblenden oder nebeneinander zeigen, Veränderung je Zone, alle Checks.
+struct TimelineScreen: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \HairCheck.date) private var checks: [HairCheck]
+
+    let onCheck: () -> Void
+
+    enum Mode: String, CaseIterable, Identifiable {
+        case blend, side
+        var id: String { rawValue }
+    }
+
+    @State private var zone: HairZone = .hairline
+    @State private var beforeID: UUID?
+    @State private var afterID: UUID?
+    @State private var blend: Double = 1
+    @State private var mode: Mode = .blend
+    @State private var pendingDelete: HairCheck?
+
+    private var before: HairCheck? { checks.first { $0.id == beforeID } ?? checks.first }
+    private var after: HairCheck? { checks.first { $0.id == afterID } ?? checks.last }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if checks.count < 2 {
+                        Card {
+                            EmptyStateView(
+                                systemImage: "square.2.layers.3d",
+                                title: T("timeline.empty.title"),
+                                message: checks.isEmpty ? T("timeline.empty.none") : T("timeline.empty.one"),
+                                actionTitle: T("today.first.cta"),
+                                action: onCheck
+                            )
+                        }
+                    } else if let before, let after {
+                        Picker(T("timeline.zone"), selection: $zone) {
+                            ForEach(HairZone.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        datePickers(before: before, after: after)
+                        viewer(before: before, after: after)
+                        deltas(before: before, after: after)
+                    }
+                    if !checks.isEmpty {
+                        SectionHeader(T("timeline.all"), trailing: "\(checks.count)")
+                        ForEach(Array(checks.reversed())) { check in
+                            NavigationLink {
+                                CheckDetailView(check: check)
+                            } label: {
+                                CheckRow(check: check)
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button(role: .destructive) { pendingDelete = check } label: {
+                                    Label(T("common.delete"), systemImage: "trash")
+                                }
+                            }
+                        }
+                        Text(T("timeline.deleteHint")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Label(T("timeline.private"), systemImage: "lock.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 110)
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.timeline"))
+            .confirmationDialog(T("timeline.delete.title"), isPresented: Binding(
+                get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }
+            ), titleVisibility: .visible) {
+                Button(T("common.delete"), role: .destructive) {
+                    if let pendingDelete { context.delete(pendingDelete) }
+                    try? context.save()
+                    pendingDelete = nil
+                }
+                Button(T("common.cancel"), role: .cancel) { pendingDelete = nil }
+            } message: {
+                Text(T("timeline.delete.body"))
+            }
+        }
+    }
+
+    private func datePickers(before: HairCheck, after: HairCheck) -> some View {
+        HStack(spacing: 10) {
+            dateMenu(title: T("timeline.before"), selected: before) { beforeID = $0 }
+            Image(systemName: "arrow.right").foregroundStyle(.secondary)
+            dateMenu(title: T("timeline.after"), selected: after) { afterID = $0 }
+        }
+    }
+
+    private func dateMenu(title: String, selected: HairCheck, choose: @escaping (UUID) -> Void) -> some View {
+        Menu {
+            ForEach(checks) { check in
+                Button(check.date.formatted(date: .abbreviated, time: .omitted)) { choose(check.id) }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    Text(selected.date.shortDay).font(theme.font(.subheadline, weight: .semibold))
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2)
+                }
+                .foregroundStyle(theme.accent)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardSurface()
+        }
+        .accessibilityLabel("\(title): \(selected.date.formatted(date: .long, time: .omitted))")
+    }
+
+    @ViewBuilder
+    private func viewer(before: HairCheck, after: HairCheck) -> some View {
+        let old = before.zonePhoto(zone)
+        let new = after.zonePhoto(zone)
+        Card(padding: 12) {
+            VStack(spacing: 12) {
+                Picker(T("timeline.mode"), selection: $mode) {
+                    Text(T("timeline.mode.blend")).tag(Mode.blend)
+                    Text(T("timeline.mode.side")).tag(Mode.side)
+                }
+                .pickerStyle(.segmented)
+
+                if old == nil || new == nil {
+                    EmptyStateView(systemImage: zone.symbol, title: T("timeline.noZone.title"),
+                                   message: T("timeline.noZone.body", zone.title))
+                } else if mode == .blend {
+                    ZStack {
+                        ZonePhoto(data: old, cornerRadius: 16)
+                        ZonePhoto(data: new, cornerRadius: 16).opacity(blend)
+                    }
+                    .frame(height: 380)
+                    .overlay(alignment: .topLeading) {
+                        tag(blend < 0.5 ? before.date.shortDay : after.date.shortDay)
+                    }
+                    HStack(spacing: 10) {
+                        Text(before.date.shortDay).font(.caption).foregroundStyle(.secondary)
+                        Slider(value: $blend, in: 0...1)
+                            .tint(theme.accent)
+                            .accessibilityLabel(T("timeline.blend.a11y"))
+                        Text(after.date.shortDay).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Text(T("timeline.blend.hint")).font(.caption).foregroundStyle(.secondary)
+                } else {
+                    HStack(spacing: 8) {
+                        ZonePhoto(data: old, cornerRadius: 14).frame(height: 260).overlay(alignment: .topLeading) { tag(before.date.shortDay) }
+                        ZonePhoto(data: new, cornerRadius: 14).frame(height: 260).overlay(alignment: .topLeading) { tag(after.date.shortDay) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func tag(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(.black.opacity(0.45), in: Capsule())
+            .padding(8)
+    }
+
+    private func deltas(before: HairCheck, after: HairCheck) -> some View {
+        let weeks = max((Calendar.current.dateComponents([.day], from: before.date, to: after.date).day ?? 0) / 7, 0)
+        return Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text(T("timeline.change")).font(theme.heading(.headline))
+                    Spacer()
+                    Text(T("timeline.weeks", weeks)).font(.caption).foregroundStyle(.secondary)
+                }
+                HStack(spacing: 10) {
+                    ForEach(HairZone.allCases) { zone in
+                        VStack(spacing: 4) {
+                            Text(zone.title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                            if let old = before.density(zone), let new = after.density(zone) {
+                                Text("\(old.compact) → \(new.compact)")
+                                    .font(.system(.subheadline, design: theme.fontDesign).weight(.semibold))
+                                    .monospacedDigit()
+                                TrendBadge(change: new - old)
+                            } else {
+                                Text("–").font(theme.font(.subheadline))
+                                Text(T("zone.notVisible")).font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                Text(T("timeline.change.d")).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Zeile in der Liste aller Checks.
+struct CheckRow: View {
+    @Environment(\.theme) private var theme
+    let check: HairCheck
+
+    var body: some View {
+        Card(padding: 12) {
+            HStack(spacing: 12) {
+                ZonePhoto(data: check.photo, cornerRadius: 12).frame(width: 52, height: 68)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(check.date.formatted(date: .long, time: .omitted)).font(theme.font(.subheadline, weight: .semibold))
+                    Text(T("timeline.row", check.densityIndex.oneDecimal)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    if let analysis = check.analysis, analysis.hasStage {
+                        Text(T("today.stage", analysis.hairScale.title, analysis.stageText)).font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Ein gespeicherter Check im Detail.
+struct CheckDetailView: View {
+    @Environment(\.theme) private var theme
+    let check: HairCheck
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 8) {
+                    ForEach(HairZone.allCases) { zone in
+                        VStack(spacing: 4) {
+                            ZonePhoto(data: check.zonePhoto(zone), cornerRadius: 14).frame(height: 150)
+                            Text(zone.title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                if let analysis = check.analysis {
+                    Card {
+                        HStack(spacing: 16) {
+                            ScalpMap(density: { analysis.density($0) }).frame(width: 100)
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(T("result.index")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                Text(analysis.index.oneDecimal + " / 10")
+                                    .font(.system(.title, design: theme.fontDesign).weight(.semibold))
+                                    .foregroundStyle(theme.gradient)
+                                if analysis.hasStage {
+                                    Text(T("today.stage", analysis.hairScale.title, analysis.stageText)).font(theme.font(.caption))
+                                }
+                            }
+                        }
+                    }
+                    if !analysis.summary.isEmpty {
+                        Card { Text(analysis.summary).font(theme.font(.subheadline)) }
+                    }
+                    if analysis.seeDoctor {
+                        DoctorCard(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
+                    }
+                    Card {
+                        VStack(alignment: .leading, spacing: 12) {
+                            ForEach(HairZone.allCases) { zone in
+                                ZoneDots(zone: zone, value: analysis.density(zone),
+                                         comment: analysis.zones.first { $0.zone == zone.rawValue }?.comment)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(20)
+        }
+        .screenBackground()
+        .navigationTitle(check.date.formatted(date: .abbreviated, time: .omitted))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
