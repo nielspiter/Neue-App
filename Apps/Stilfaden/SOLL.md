@@ -1,7 +1,8 @@
 # Soll-Konzept: Stilfaden
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 81 von 100 (A 26,7 + B 20,0 + Soll 34,7), Selbstbewertung des
-Bau-Strangs aus Code und Bildschirmfotos; Teststufen 1 bis 3 stehen noch aus
+Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: 67,3 von 100 (A 26,7 + B 10,0 + Soll 30,7), unabhängig geprüft
+auf Sammelzweig `f6d1e87`; Freigabetest noch nicht geprüft. Danach behoben (Stand nach `f6d1e87`): Datenschutz-Satz nennt alle
+übertragenen Angaben, Bezahlseite zeigt nur, was das Abo bringt, 7 Tage gratis. Frühere 81 (Fassung 1.2) gelten nicht mehr.
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -21,6 +22,8 @@ Zweite Prüfung. Die erste (Fassung 2.0, Stand `319e6f0`) ergab 60,9; die Zahlen
 | Nicht voll erfüllte Sperrpunkte | A3, A4, A12, A19, A20 |
 
 **Behoben und belegt:** kein Wochen-Abo mehr (`Recipe.swift`: nur Jahr und Monat), keine „Stil-Note“ mehr (Ergebnis-Foto: Stufe in Worten mit Grund), Zustimmung nennt den KI-Dienst, dunkle Ansicht lesbar (Fotos 9), Bezahlseite ohne Worttrennung, Bilanz mit Kosten pro Tragen und Monatsansicht, Kündigen im Profil, Sicherung und Korrigieren mit Tests.
+
+**Nachtrag 28.11., 21:30 UTC (Stand `8f9cc05`, keine neue Zahl):** Mangel 1 ist behoben und am Text geprüft (`scan.privacy` nennt Foto, Namen der Teile, Anlass, Wetter und die Antworten zu Stil, Farben und Ziel). Bei Mangel 2 sagt die Bezahlseite jetzt, was gratis bleibt (`paywall.sub`); „3 Tage“ ist ein Kern-Fehler. Die Zahl bleibt 69,2, weil A17 und A15 ohnehin erst mit Prüfung am gebauten Stand und echten Preisen voll zählen. Die nächste Zahl wird nach Fassung 3.2 vergeben (Direktvergleich mit allgemeiner KI, Tipper bis zum Ziel), sobald der Freigabe-Lauf vorliegt.
 
 **Die drei wichtigsten Mängel**
 1. Der Datenschutz-Satz ist besser, aber noch nicht ganz richtig: Er nennt „das Foto und die Namen deiner Teile“ und sagt „Alles andere bleibt auf dem iPhone“. Mitgeschickt werden laut `Recipe.swift` und Datenblatt aber auch Stil, Farben, Ziel, Anlass und Wetter. Der Satz sollte die Antworten aus dem Fragebogen nennen.

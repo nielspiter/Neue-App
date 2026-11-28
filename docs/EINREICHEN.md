@@ -73,3 +73,9 @@ jedem Fall die Freigabe nach `docs/MESSLATTE.md`; wer sie nicht hat, rückt nach
 
 Zahlmodell: Für rund die Hälfte der Apps passt Einmalkauf oder Paket besser als ein Abo (seltener Anlass). Der Kern
 kann bisher nur Abos; Auftrag an den Kern-Strang.
+
+## Nachtrag 28.11. abends: Vorschlag nach dem Dialog mit dem Gegenleser
+
+Die Reihenfolge und die Abstände oben sind überholt. Maßgeblicher Vorschlag: `docs/KOMPROMISS.md` (zwei Apps auf der
+Startliste, Freigabeweg nach Risikoklasse A und B, keine Kalenderabstände als Schutz, Stopp aller Einreichungen bei der
+ersten 4.3-Ablehnung, Entscheidung über die dritte App 30 Tage nach dem zweiten Start). Entscheidung des Inhabers steht aus.

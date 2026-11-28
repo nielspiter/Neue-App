@@ -113,6 +113,23 @@ Kein Lob. Trenne Beleg von Vermutung.
 """
 
 
+DIALOG = """Du bist der unabhängige Gegenleser in einem Streitgespräch über ein App-Portfolio. Du hast früher einen
+Einreich-Plan geschrieben (beigelegt). Dein Gegenüber, der Arbeitsstrang, der die Apps baut und steuert, hat darauf
+eine Gegenposition geschrieben (beigelegt, ggf. mit früheren Runden). Der Inhaber will, dass ihr euch auf einen
+Kompromiss einigt, den er entscheiden kann. Gib nicht aus Höflichkeit nach und beharre nicht aus Prinzip: Ändere deine
+Position dort, wo das Gegenargument trägt, und sage genau, warum; bleibe dort hart, wo Schaden für Nutzer, ein
+Apple-Risiko für das ganze Konto oder Selbsttäuschung droht. Antworte auf Deutsch, einfache Sprache, Markdown:
+## Je Streitpunkt (Tabelle: Punkt, überzeugt / teilweise / nicht überzeugt, was du von deiner früheren Position
+aufgibst, was du behältst und warum, Kompromiss im Wortlaut)
+## Wo dein Gegenüber sich selbst täuscht oder dem Inhaber nach dem Mund redet
+## Antworten auf die gestellten Fragen
+## Gemeinsamer Vorschlag, Stand dieser Runde (Startliste, Warteliste, Archiv, Funktionen; Reihenfolge; Freigabeweg je
+Risikoklasse; Kaufarten; Stoppregeln; Fassung der Produktionsstraße)
+## Was offen bleibt und nur der Inhaber entscheiden kann (als Fragen mit Optionen und deiner Empfehlung)
+## Sind wir uns einig? (ja / fast: was fehlt / nein)
+"""
+
+
 def sauber(t):
     """Keine persönlichen Angaben an den Dienst schicken."""
     t = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[E-Mail entfernt]", t)
@@ -175,7 +192,9 @@ def main():
         name, _, rest = z.partition(":")
         # Liegt eine frühere Kritik oder Stellungnahme bei, ist es eine Erwiderungs-Runde.
         name = name.strip()
-        if name.startswith("plan"):
+        if name.startswith("dialog"):
+            text = DIALOG
+        elif name.startswith("plan"):
             text = PLAN
         elif name.startswith("apps"):
             text = APPS

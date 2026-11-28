@@ -1,0 +1,277 @@
+import UIKit
+
+/// Fertige Dateien zum Weitergeben: Inventarliste und Schadensliste als PDF, Tabelle als CSV.
+/// Alles entsteht auf dem iPhone. Export ist immer frei, auch ohne Abo.
+enum Export {
+    enum Kind {
+        /// Ganze Liste, nach Räumen.
+        case inventory
+        /// Nur betroffene Stücke, mit Schadensdatum und Frist.
+        case claim(date: Date)
+    }
+
+    /// Ein Raum mit seinen Einträgen, so wie er in der Datei stehen soll.
+    struct Section {
+        var title: String
+        var items: [Item]
+    }
+
+    static func sections(rooms: [Room], only selected: Set<UUID>? = nil) -> [Section] {
+        rooms.compactMap { room in
+            let items = room.sortedItems.filter { selected?.contains($0.id) ?? true }
+            return items.isEmpty ? nil : Section(title: room.name, items: items)
+        }
+    }
+
+    static func fileURL(_ base: String, ext: String) -> URL {
+        let day = Date.now.formatted(.iso8601.year().month().day())
+        return FileManager.default.temporaryDirectory.appendingPathComponent("\(base)-\(day).\(ext)")
+    }
+
+    // MARK: CSV
+
+    static func csv(sections: [Section]) -> String {
+        let header = [T("col.room"), T("col.item"), T("col.brand"), T("col.serial"), T("col.category"), T("col.qty"),
+                      T("col.date"), T("col.price"), T("col.newvalue.low"), T("col.newvalue.high"), T("col.source"),
+                      T("col.receipt"), T("col.valuable"), T("col.warranty"), T("col.note")]
+        var lines = [header.map(cell).joined(separator: ";")]
+        for section in sections {
+            for item in section.items {
+                let range = item.totalRange
+                let row: [String] = [
+                    section.title, item.name, item.brandModel, item.serial, item.category.title, "\(item.count)",
+                    item.purchaseDate.map { $0.formatted(date: .numeric, time: .omitted) } ?? "",
+                    (item.purchasePrice ?? 0) > 0 ? Euro.plain((item.purchasePrice ?? 0) * Double(item.count)) : "",
+                    Euro.plain(range.low), Euro.plain(range.high), item.valueSource.title,
+                    item.hasReceipt ? T("common.yes") : T("common.no"),
+                    item.isValuable ? T("common.yes") : T("common.no"),
+                    item.warrantyUntil.map { $0.formatted(date: .numeric, time: .omitted) } ?? "", item.note
+                ]
+                lines.append(row.map(cell).joined(separator: ";"))
+            }
+        }
+        // Mit BOM, damit Excel die Umlaute richtig liest.
+        return "\u{FEFF}" + lines.joined(separator: "\r\n") + "\r\n"
+    }
+
+    static func cell(_ value: String) -> String {
+        let clean = value.replacingOccurrences(of: "\n", with: " ")
+        guard clean.contains(";") || clean.contains("\"") || clean.hasPrefix("=") || clean.hasPrefix("+") || clean.hasPrefix("-") || clean.hasPrefix("@") else {
+            return clean
+        }
+        // Anführungszeichen verdoppeln; Formeln entschärfen (Tabellenprogramme würden sie sonst ausführen).
+        let safe = (clean.hasPrefix("=") || clean.hasPrefix("+") || clean.hasPrefix("@") || (clean.hasPrefix("-") && Double(clean) == nil)) ? "'" + clean : clean
+        return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+
+    static func writeCSV(sections: [Section]) -> URL? {
+        let url = fileURL(T("file.inventory"), ext: "csv")
+        do {
+            try csv(sections: sections).write(to: url, atomically: true, encoding: .utf8)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
+    // MARK: PDF
+
+    static func writePDF(kind: Kind, sections: [Section], check: InsuranceCheck?) -> URL? {
+        let base: String
+        switch kind {
+        case .inventory: base = T("file.inventory")
+        case .claim: base = T("file.claim")
+        }
+        let url = fileURL(base, ext: "pdf")
+        let data = pdfData(kind: kind, sections: sections, check: check)
+        do {
+            try data.write(to: url)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
+    static func pdfData(kind: Kind, sections: [Section], check: InsuranceCheck?) -> Data {
+        let page = CGRect(x: 0, y: 0, width: 595, height: 842) // A4
+        let renderer = UIGraphicsPDFRenderer(bounds: page)
+        return renderer.pdfData { context in
+            var writer = PDFWriter(context: context, page: page)
+            writer.newPage()
+            let all = sections.flatMap(\.items)
+            let totals = Totals(items: all)
+
+            switch kind {
+            case .inventory:
+                writer.title(T("pdf.inventory.title"))
+                writer.line(T("pdf.created", Date.now.formatted(date: .long, time: .omitted)), style: .small)
+                writer.gap(8)
+                writer.line(T("pdf.total", totals.all.text, "\(totals.itemCount)", "\(totals.pieceCount)"), style: .bold)
+                writer.line(T("pdf.split", Euro.euro(totals.fixed), totals.estimated.text, "\(totals.receiptCount)"), style: .body)
+                if let check, check.insuredSum > 0 {
+                    writer.line(T("pdf.insured", Euro.euro(check.insuredSum), check.status.title), style: .body)
+                }
+            case .claim(let date):
+                writer.title(T("pdf.claim.title"))
+                writer.line(T("pdf.claim.date", date.formatted(date: .long, time: .omitted)), style: .bold)
+                writer.line(T("pdf.claim.deadline", Claim.deadline(from: date).formatted(date: .long, time: .omitted)), style: .body)
+                writer.line(T("pdf.claim.count", "\(totals.itemCount)", "\(totals.pieceCount)", totals.all.text), style: .body)
+            }
+            writer.gap(6)
+            writer.line(T("pdf.honest"), style: .small)
+            writer.gap(14)
+
+            for section in sections {
+                let sum = Totals(items: section.items)
+                writer.heading("\(section.title) · \(sum.all.text)")
+                for item in section.items { writer.item(item) }
+                writer.gap(10)
+            }
+
+            if case .claim = kind {
+                // Liste für die Polizei: gleiche Stücke, gleiche Anzahl, nur Beschreibung.
+                writer.newPage()
+                writer.title(T("pdf.police.title"))
+                writer.line(T("pdf.police.sub"), style: .small)
+                writer.gap(10)
+                var number = 1
+                for item in all {
+                    let brand = item.brandModel.isEmpty ? "" : ", \(item.brandModel)"
+                    let serial = item.serial.isEmpty ? "" : ", \(T("pdf.serial")) \(item.serial)"
+                    writer.line("\(number). \(item.count) × \(item.name)\(brand)\(serial)", style: .body)
+                    number += 1
+                }
+            }
+
+            var receipts: [(String, UIImage)] = []
+            for item in all {
+                if let data = item.receipt, let image = UIImage(data: data) { receipts.append((item.name, image)) }
+            }
+            if !receipts.isEmpty {
+                writer.newPage()
+                writer.title(T("pdf.receipts.title"))
+                for (name, image) in receipts { writer.image(image, caption: name) }
+            }
+        }
+    }
+}
+
+/// Schreibt Text und Bilder untereinander auf A4-Seiten und beginnt bei Bedarf eine neue Seite.
+struct PDFWriter {
+    enum Style { case title, heading, bold, body, small }
+
+    let context: UIGraphicsPDFRendererContext
+    let page: CGRect
+    let margin: CGFloat = 42
+    var y: CGFloat = 0
+    var pageNumber = 0
+
+    init(context: UIGraphicsPDFRendererContext, page: CGRect) {
+        self.context = context
+        self.page = page
+    }
+
+    var width: CGFloat { page.width - margin * 2 }
+
+    mutating func newPage() {
+        context.beginPage()
+        pageNumber += 1
+        y = margin
+        let footer = NSAttributedString(string: "Habgut · \(T("pdf.page")) \(pageNumber)", attributes: Self.attributes(.small))
+        footer.draw(at: CGPoint(x: margin, y: page.height - margin + 12))
+    }
+
+    mutating func ensure(_ height: CGFloat) {
+        if y + height > page.height - margin { newPage() }
+    }
+
+    mutating func gap(_ height: CGFloat) { y += height }
+
+    mutating func title(_ text: String) { line(text, style: .title); gap(4) }
+
+    mutating func heading(_ text: String) {
+        ensure(60)
+        gap(4)
+        line(text, style: .heading)
+        let cg = context.cgContext
+        cg.setStrokeColor(UIColor.gray.withAlphaComponent(0.5).cgColor)
+        cg.setLineWidth(0.5)
+        cg.move(to: CGPoint(x: margin, y: y + 2))
+        cg.addLine(to: CGPoint(x: margin + width, y: y + 2))
+        cg.strokePath()
+        gap(8)
+    }
+
+    mutating func line(_ text: String, style: Style, indent: CGFloat = 0) {
+        let string = NSAttributedString(string: text, attributes: Self.attributes(style))
+        let size = string.boundingRect(with: CGSize(width: width - indent, height: .greatestFiniteMagnitude),
+                                       options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+        ensure(ceil(size.height))
+        string.draw(with: CGRect(x: margin + indent, y: y, width: width - indent, height: ceil(size.height)),
+                    options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+        y += ceil(size.height) + 2
+    }
+
+    /// Ein Eintrag: kleines Foto links, rechts Bezeichnung und alle Angaben, die ein Versicherer sehen will.
+    mutating func item(_ item: Item) {
+        let thumb: CGFloat = 54
+        ensure(thumb + 8)
+        let top = y
+        if let data = item.photo, let image = UIImage(data: data) {
+            draw(image, in: CGRect(x: margin, y: top, width: thumb, height: thumb))
+        }
+        let indent = thumb + 10
+        let brand = item.brandModel.isEmpty ? "" : " · \(item.brandModel)"
+        line("\(item.count) × \(item.name)\(brand)", style: .bold, indent: indent)
+        var facts: [String] = []
+        facts.append("\(T("pdf.newvalue")) \(item.totalRange.text) (\(item.valueSource.title))")
+        if let price = item.purchasePrice, price > 0 { facts.append("\(T("pdf.price")) \(Euro.euro(price * Double(item.count)))") }
+        if let date = item.purchaseDate { facts.append("\(T("pdf.date")) \(date.formatted(.dateTime.month(.twoDigits).year()))") }
+        facts.append(item.hasReceipt ? T("pdf.receipt.yes") : T("pdf.receipt.no"))
+        if let until = item.warrantyUntil { facts.append("\(T("pdf.warranty")) \(until.formatted(date: .numeric, time: .omitted))") }
+        line(facts.joined(separator: " · "), style: .body, indent: indent)
+        var extra: [String] = [item.category.title, item.condition.title]
+        if !item.serial.isEmpty { extra.append("\(T("pdf.serial")) \(item.serial)") }
+        if item.isValuable { extra.append(T("pdf.valuable")) }
+        if !item.note.isEmpty { extra.append(item.note) }
+        line(extra.joined(separator: " · "), style: .small, indent: indent)
+        y = max(y, top + thumb) + 8
+    }
+
+    mutating func image(_ image: UIImage, caption: String) {
+        let maxHeight: CGFloat = 320
+        let scale = min(width / max(image.size.width, 1), maxHeight / max(image.size.height, 1))
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        ensure(size.height + 30)
+        line(caption, style: .bold)
+        draw(image, in: CGRect(x: margin, y: y, width: size.width, height: size.height))
+        y += size.height + 16
+    }
+
+    private func draw(_ image: UIImage, in rect: CGRect) {
+        let cg = context.cgContext
+        cg.saveGState()
+        UIBezierPath(roundedRect: rect, cornerRadius: 4).addClip()
+        // Seitenverhältnis halten und mittig zuschneiden.
+        let ratio = max(rect.width / max(image.size.width, 1), rect.height / max(image.size.height, 1))
+        let drawSize = CGSize(width: image.size.width * ratio, height: image.size.height * ratio)
+        image.draw(in: CGRect(x: rect.midX - drawSize.width / 2, y: rect.midY - drawSize.height / 2,
+                              width: drawSize.width, height: drawSize.height))
+        cg.restoreGState()
+    }
+
+    static func attributes(_ style: Style) -> [NSAttributedString.Key: Any] {
+        let font: UIFont
+        var color = UIColor.black
+        switch style {
+        case .title: font = .systemFont(ofSize: 22, weight: .heavy)
+        case .heading: font = .systemFont(ofSize: 15, weight: .bold)
+        case .bold: font = .systemFont(ofSize: 11, weight: .semibold)
+        case .body: font = .systemFont(ofSize: 10)
+        case .small:
+            font = .systemFont(ofSize: 8.5)
+            color = .darkGray
+        }
+        return [.font: font, .foregroundColor: color]
+    }
+}
