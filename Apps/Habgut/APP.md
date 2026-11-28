@@ -44,6 +44,38 @@ das heute neu zu kaufen, und kann ich es belegen?
   Die KI ist angewiesen, Personen und Unterlagen nicht auszuwerten; Tipp vor dem Foto.
 - Versicherungs-Check als Hinweis mit Quelle, nie als Urteil.
 
+## Datenblatt (was das Gerät verlässt)
+
+Gespeichert wird nur auf dem iPhone. Bei jeder Foto-Erfassung, erst nach der Zustimmung im Kern, geht an den
+Vermittler (Cloudflare Worker) und von dort an den KI-Dienst (OpenAI):
+
+| Feld | Wann | Inhalt |
+| --- | --- | --- |
+| Fotos | jede Erfassung | 1 bis 3 verkleinerte Fotos (Raum, andere Raumseite, Typenschild), ohne Ort und Kameradaten |
+| `room` | wenn für einen Raum fotografiert wird | Raumart auf Englisch, z. B. „living room“ (nicht der eigene Raumname) |
+| `known_items` | wenn der Raum schon Einträge hat | Namen von bis zu 20 Einträgen, höchstens 280 Zeichen |
+| `description` | nur wenn eingetippt | freiwillige Beschreibung |
+| `region`, Sprache | immer (Kern) | Land und Sprache des iPhones |
+| Gerätekennung | immer (Kern) | zufällige Kennung zur Begrenzung der Anfragen, nicht gespeichert |
+
+**Nie übertragen:** Belegfotos, Kaufpreise, Kaufdaten, Seriennummern, Notizen, Wohnfläche, Versicherungssumme,
+Sicherungsdateien. PDFs, Tabellen und Sicherungen gehen nur dorthin, wohin der Nutzer sie selbst teilt.
+Urteilsfärbende Angaben: keine (die frühere Frage nach der Ausstattungsklasse wurde entfernt).
+Noch nicht am gebauten Stand geprüft (kein Aufruf vor Zustimmung, keine Ortsdaten): deshalb A17 höchstens teilweise.
+
+## Bedarfsblatt
+
+| Frage | Antwort (Annahmen gekennzeichnet) |
+| --- | --- |
+| Wer zahlt? | Haushalte mit Hausratversicherung, die einmal ordentlich erfassen wollen; Anlass oft Umzug, neuer Vertrag, Einbruch in der Nachbarschaft, Schaden |
+| Wie oft? | Einmal groß (ein Abend), danach selten (Neukauf, jährliche Erinnerung). Schadensfall selten, dann dringend |
+| Heutige Alternative | Kostenlos: Raumvideo mit dem Handy, Rechnungsordner. Handarbeits-Apps einmalig ca. 24 $ (Home Inventory) oder gratis bis 200 Einträge (HouseBook) |
+| Abo oder Einmalkauf? | Der Nutzen ist überwiegend einmalig. Empfehlung: **Einmalkauf** für unbegrenzte Raumfotos (Vorschlag 14,99 €), alternativ Jahresabo 9,99 €. Annahme, keine Kaufquote belegt. Entscheidung: Niels |
+| Zurückstellen, wenn | der Freigabetest den Zielwert verfehlt oder Nutzer im Vergleich mit dem Raumvideo keine Zeit sparen; dann Versprechen verkleinern auf „Liste und Belege ordnen“ ohne Wertschätzung |
+
+Technik-Hinweis: Ein Einmalkauf braucht im Kern ein Kaufprodukt ohne Laufzeit (heute nur Abos). Bis zur Entscheidung
+bleiben Jahr und Monat eingerichtet.
+
 ## Offen für Niels
 - Name und Anschrift in `docs/habgut/privacy.html`, Support-E-Mail in `docs/habgut/support.html`.
 - Preisfrage Abo oder Einmalkauf.

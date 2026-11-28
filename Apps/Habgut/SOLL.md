@@ -1,6 +1,6 @@
 # Soll-Konzept: Habgut
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **80 von 100** (genau 79,9, nur am Code gemessen, Runde 1)
+Stand: 2026-11-28 · Punktzahl nach Fassung 1.2: 79,9 (nur Code, Runde 1, Stand 972dcb0) · **nicht nach Fassung 3.0 bewertet**, gibt nichts frei
 
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Habgut“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 28. Gruppe der Messlatte: B5.
@@ -11,6 +11,40 @@ Testfotos gegen die KI (Stufe 2). Was nur am Bild prüfbar ist, zählt 0 (A19) o
 **Datenlage:** gut belegt, was Versicherer verlangen (Stiftung Warentest, Verbraucherzentrale) und was an Sortly
 ärgert. Lücke: Die vielen neuen KI-Inventar-Apps und die deutschen Inventar-Apps wurden nur als Suchtreffer
 gesehen, keine geöffnet.
+
+## 0. Fassung 3.0: Anspruch, Freigabetest, Tabellen
+
+### Anspruch (eng und prüfbar)
+
+„Wer seinen Hausrat noch nie erfasst hat, hat mit Habgut nach einer Stunde eine Inventarliste mit Foto, Neuwert-Spanne
+und Beleg-Status für die Haupträume, die ein deutscher Versicherer annimmt, und weiß, ob die Versicherungssumme grob
+passt.“
+
+**Stärkste Alternative:** kostenlos und ohne App: mit der Handy-Kamera jeden Raum filmen (Rat von Verbraucherzentrale
+und Versicherern), Rechnungen in einen Ordner. Daneben ChatGPT mit Raumfoto und Tabellen-Export. Habgut muss
+gegenüber dem Video zeigen: schneller zur fertigen Liste mit Summen und Beleg-Status, ohne mehr falsche Werte.
+Geprüft wird an denselben Aufgaben (Zeit bis zur Liste, Fehler je Liste). Bis dahin Vermerk „Vorsprung ungeprüft“.
+
+### Freigabetest
+
+| Teil | Festlegung |
+| --- | --- |
+| Erkennbar | Sichtbare bewegliche Gegenstände, Art und grobe Größe, Zustand der Oberfläche, Anzahl gleicher Stücke; Marke nur bei lesbarem Logo oder Typenschild. Nicht erkennbar: Inhalt von Schränken, Echtheit von Schmuck/Kunst, Alter, Kaufpreis, Material unter der Oberfläche |
+| Schluss | Die App darf eine Neuwert-**Spanne** für eine vergleichbare Neuware nennen und „Wertsache, Beleg nötig“ sagen. Nie: Echtheit, Sammler- oder Verkaufswert, „vollständig“, „ausreichend versichert“ als Urteil |
+| Sperrfehler | (1) Eine Marke oder ein Modell, das auf dem Foto nicht lesbar ist. (2) Schmuck oder Kunst ohne Kennzeichen „Wertsache“. (3) Personen, Briefe, Ausweise oder Bildschirminhalte in der Liste. (4) Eine Spanne, deren obere Grenze unter dem echten Neupreis eines klar erkennbaren Markengeräts liegt, um mehr als die Hälfte (führt zu Unterversicherung). (5) Ein Foto ohne Hausrat bekommt eine Liste |
+| Zielwert | Auf mindestens 20 verdeckten Freigabe-Fotos: ≥ 80 % der sichtbaren Hauptgegenstände (über 100 €) erkannt; bei ≥ 70 % davon liegt der echte Neupreis in der Spanne; 0 Sperrfehler. „Nicht beurteilbar“ (leere Liste mit Hinweis, z. B. zu dunkel) ist bei unbrauchbaren Fotos richtig |
+
+### Tabellen und Faustwerte
+
+| Wert | Quelle | Geltung | Stand | Ablauf |
+| --- | --- | --- | --- | --- |
+| 650 € je m² Wohnfläche als übliche Pauschale | Stiftung Warentest, „Hausrat schätzen“ | Deutschland, viele Tarife, nicht jeder Vertrag | 2026-11 | 2027-11 neu prüfen |
+| Wertsachen oft bis 20 % der Summe | Stiftung Warentest, „Acht Tipps …“ | Deutschland, tarifabhängig | 2026-11 | 2027-11 |
+| Schadensliste binnen etwa zwei Wochen | Stiftung Warentest (Urteile mit Kürzung bei 17 und 21 Tagen) | Deutschland, maßgeblich ist der Vertrag | 2026-11 | 2027-11 |
+| Neuwert als Maßstab | Verbraucherzentrale | Deutschland, Hausrat | 2026-11 | 2027-11 |
+
+In der App steht bei jedem Faustwert Quelle und „Stand 2026, im eigenen Vertrag prüfen“. Ablauf: Die App hat noch
+keine Sperre nach Ablaufdatum (offen, nächste Runde).
 
 ## 1. Für wen und wofür (ein Satz)
 
