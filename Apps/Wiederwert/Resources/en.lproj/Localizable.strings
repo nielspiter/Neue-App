@@ -271,3 +271,16 @@
 "profile.evening" = "Evening round at 7 pm";
 "evening.push.title" = "Your evening round";
 "evening.push.body" = "Photograph and list a few items? Your pile is waiting.";
+
+/* Checklist */
+"fakes.check.title" = "Check yourself before listing";
+"fakes.check.1" = "Label and care tag: even lettering, no typos, neatly sewn";
+"fakes.check.2" = "Seams: straight, even, no loose threads";
+"fakes.check.3" = "Hardware and zip: sharp engraving, maker stamped";
+"fakes.check.4" = "Receipt, card or serial number? Photograph it too";
+"fakes.check.5" = "Logo: spacing and shape as on the brand’s official site";
+"fakes.check.note" = "This list does not replace a professional check. A photo cannot settle authenticity.";
+
+/* Share card */
+"sharecard.button" = "Share as card";
+"sharecard.price" = "AI estimate: %@";

@@ -271,3 +271,16 @@
 "profile.evening" = "Abend-Runde um 19 Uhr";
 "evening.push.title" = "Deine Abend-Runde";
 "evening.push.body" = "Ein paar Teile fotografieren und einstellen? Dein Stapel wartet.";
+
+/* Prüfliste */
+"fakes.check.title" = "Selbst prüfen, bevor du einstellst";
+"fakes.check.1" = "Etikett und Pflegeetikett: Schrift gleichmäßig, keine Tippfehler, sauber angenäht";
+"fakes.check.2" = "Nähte: gerade, gleich lang, keine losen Fäden";
+"fakes.check.3" = "Metallteile und Reißverschluss: Prägung scharf, Hersteller eingeprägt";
+"fakes.check.4" = "Kaufbeleg, Karte oder Seriennummer vorhanden? Mit fotografieren";
+"fakes.check.5" = "Logo: Abstände und Form wie auf der offiziellen Seite der Marke";
+"fakes.check.note" = "Die Liste ersetzt keine Prüfung durch einen Fachdienst. Ein Foto kann Echtheit nicht klären.";
+
+/* Teilen-Karte */
+"sharecard.button" = "Als Karte teilen";
+"sharecard.price" = "KI-Schätzung: %@";

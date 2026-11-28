@@ -45,6 +45,17 @@ struct ItemResultView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(savedItem != nil) }
                 }
+                if analysis.isUsable {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            if let card = ShareCard.render(image: image, analysis: analysis, showPrice: showPrice, theme: theme) {
+                                shareItems = [card]
+                            }
+                        } label: {
+                            Label(T("sharecard.button"), systemImage: "rectangle.portrait.on.rectangle.portrait")
+                        }
+                    }
+                }
             }
             .navigationDestination(isPresented: $showPlan) {
                 if let savedItem { SellPlanView(item: savedItem) }
@@ -78,10 +89,7 @@ struct ItemResultView: View {
             VStack(alignment: .leading, spacing: 18) {
                 header
                 if Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
-                    Label(T("result.fakes"), systemImage: "exclamationmark.shield.fill")
-                        .font(theme.font(.footnote, weight: .medium))
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
+                    FakeChecklist()
                 }
                 if showPrice {
                     VerdictCard(verdict: SellVerdict.judge(analysis))
@@ -287,6 +295,74 @@ struct ItemResultView: View {
         }
         savedItem?.strategy = strategy
         showPlan = true
+    }
+}
+
+/// Teilen-Karte: Foto, Name und (wenn eingeschaltet) die geschätzte Spanne, im Stil der App (Vorlage Bidstitch, eigenes Aussehen).
+struct ShareCard: View {
+    let image: UIImage
+    let analysis: ResaleAnalysis
+    let showPrice: Bool
+    let theme: Theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Image(uiImage: image).resizable().scaledToFill()
+                .frame(width: 320, height: 380).clipped()
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            if !analysis.item.brand.isEmpty {
+                Text(analysis.item.brand.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(theme.accent)
+            }
+            Text(analysis.item.title).font(.title2.weight(.bold)).foregroundStyle(.black).lineLimit(2)
+            if showPrice {
+                let price = analysis.price.normalized
+                Text(T("sharecard.price", EstimateRange.text(low: price.low, high: price.high) { Money.format($0, currency: price.currency) }))
+                    .font(.headline).foregroundStyle(.black.opacity(0.75))
+            }
+            Text("Wiederwert").font(.footnote.weight(.semibold)).foregroundStyle(theme.accent)
+        }
+        .padding(24)
+        .frame(width: 368)
+        .background(Color.white)
+    }
+
+    @MainActor
+    static func render(image: UIImage, analysis: ResaleAnalysis, showPrice: Bool, theme: Theme) -> UIImage? {
+        let renderer = ImageRenderer(content: ShareCard(image: image, analysis: analysis, showPrice: showPrice, theme: theme))
+        renderer.scale = 3
+        return renderer.uiImage
+    }
+}
+
+/// Prüfliste statt Echtheits-Urteil bei oft gefälschten Marken (Vorlage Underpriced/Vendly, ohne Zertifikat).
+struct FakeChecklist: View {
+    @Environment(\.theme) private var theme
+    @State private var open = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(T("result.fakes"), systemImage: "exclamationmark.shield.fill")
+                .font(theme.font(.footnote, weight: .medium))
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+            DisclosureGroup(isExpanded: $open) {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(1...5, id: \.self) { index in
+                        Label(T("fakes.check.\(index)"), systemImage: "checkmark.circle")
+                            .font(theme.font(.footnote))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(T("fakes.check.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 6)
+            } label: {
+                Text(T("fakes.check.title")).font(theme.font(.footnote, weight: .semibold))
+            }
+            .tint(theme.accent)
+        }
+        .padding(12)
+        .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
     }
 }
 

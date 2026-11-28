@@ -211,7 +211,7 @@ Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-
 | 7 | Rückfrage bei Unsicherheit | fehlt (Kern „Antipp-Fragen“) |
 | 8, 16 | Angaben prüfen und ändern, Preis rechnet neu | gebaut (Korrektur + Neubewertung, Bestätigen je Angabe) |
 | 9 | „Das macht dein Teil besonders“ | fehlt |
-| 10 | Prüfliste statt Echtheits-Urteil bei oft gefälschten Marken | teilweise (Hinweis, noch keine Liste) |
+| 10 | Prüfliste statt Echtheits-Urteil bei oft gefälschten Marken | gebaut |
 | 11, 12, 13 | Spanne, Sicherheit in Worten mit Grund, „weil“-Zeile am Preis | gebaut |
 | 14 | Echte Marktdaten neben der Schätzung | fehlt (Grundsatzfrage, nur erlaubte Quellen) |
 | 15 | Neupreis-Zeile fürs Inserat | fehlt (Rezept-Feld nötig) |
@@ -223,7 +223,7 @@ Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-
 | 25, 26 | Verlauf und Stand je Teil | gebaut (Stapel mit Stand, Einnahmen) |
 | 27 | Gesamtwert des Schranks | gebaut (nur bei eingeschaltetem Preis, als KI-Schätzung) |
 | 28 | Liste als Datei | gebaut (Tabelle teilen, ohne Abo) |
-| 29 | Teilen-Karte mit Foto und Besonderheit | fehlt |
+| 29 | Teilen-Karte mit Foto und Besonderheit | gebaut (ohne Besonderheit) |
 | 30 | Sparziel | gebaut |
 
 **Übernahme-Liste nach dem Vorlagen-Blatt des Übersichts-Strangs** (Hauptvorlage Vendly, dazu Bidstitch und Flippr; `docs/branche/funktionen/Wiederwert.md`, Abschnitt „Vorlagen-Blatt“, Zweig cznay1 e38b949; Abläufe aus Store-Fotos, Tipper geschätzt):
@@ -241,17 +241,17 @@ Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-
 | Ladenhüter mit Preisvorschlag (Vendly) | gebaut (nach 14 Tagen online: Karte im Stapel und Erinnerung; nie unter dem schnellen Preis) |
 | Wochen-Rückblick (Vendly) | offen |
 | Ratgeber-Reiter (Vendly) | bewusst weggelassen: Tipps stehen je Teil im Ergebnis, ein eigener Reiter lenkt vom Stapel ab |
-| Echtheits-Prüfung mit Begründung, nie Zertifikat (Vendly) | teilweise (Hinweis bei oft gefälschten Marken, Prüfliste fehlt) |
+| Echtheits-Prüfung mit Begründung, nie Zertifikat (Vendly) | gebaut als Prüfliste zum Aufklappen bei oft gefälschten Marken, ausdrücklich ohne Urteil |
 | Wert mit Belegen und Sicherheitsstufe (Bidstitch) | teilweise (Spanne, Sicherheit mit Grund, „weil“-Zeile; keine echten Vergleichsverkäufe) |
 | Sammlung mit Gesamtwert (Bidstitch) | gebaut |
-| Ergebnis als Karte teilen (Bidstitch) | offen |
+| Ergebnis als Karte teilen (Bidstitch) | gebaut (eigene Karte mit Foto, Name und geschätzter Spanne) |
 | Viele Teile aus einem Foto (Flippr) | offen (Stapel nacheinander gebaut) |
 | Treffer bestätigen oder ändern, neu rechnen (Flippr) | gebaut |
 | Export als Tabelle (Flippr) | gebaut |
 | Menü mit Plus in der Mitte (Vendly) | gebaut (Kern-Menüleiste mit Knopf in der Mitte) |
 | Start mit zwei Knöpfen „Wert und Inserat“ / „Angebot prüfen“ | teilweise (ein Knopf; „Angebot prüfen“ kommt mit der Zusammenlegung) |
 
-**Abdeckung:** 11 gebaut, 5 teilweise, 4 offen, 1 bewusst weggelassen. Gezählt ohne die weggelassene Zeile: (11 + 5 × 0,5) / 20 = **68 %**.
+**Abdeckung:** 13 gebaut, 4 teilweise, 3 offen, 1 bewusst weggelassen. Gezählt ohne die weggelassene Zeile: (13 + 4 × 0,5) / 20 = **75 %**.
 **Größte Lücken:** 1. „Angebot prüfen“ als zweiter Einstieg (Zusammenlegung mit Kaufradar), 2. echte Belege am Preis (nur aus erlaubter Quelle), 3. viele Teile aus einem Foto.
 
 **Weggelassene Nachteile:** Bezahlschranke ohne Gratis-Ergebnis, Wochenabo, Zusatzkäufe, scheingenaue Zahlen, Echtheits-Urteil, langer Fragebogen vor dem Nutzen, Feed und Konto.
