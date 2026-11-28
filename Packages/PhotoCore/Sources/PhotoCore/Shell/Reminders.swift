@@ -38,6 +38,26 @@ public enum Reminders {
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 
+    /// Einmalig zu einem bestimmten Zeitpunkt. Liegt er in der Vergangenheit, passiert nichts.
+    public static func scheduleOnce(id: String, at date: Date, title: String, body: String) async {
+        guard date > Date() else { return }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+
+    /// Einmalig in einigen Tagen zur angegebenen Stunde (z. B. Kontrollfoto in 3 Tagen um 18 Uhr).
+    public static func scheduleOnce(id: String, afterDays days: Int, hour: Int = 18, title: String, body: String) async {
+        let calendar = Calendar.current
+        guard let day = calendar.date(byAdding: .day, value: max(days, 0), to: Date()),
+              let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) else { return }
+        await scheduleOnce(id: id, at: date, title: title, body: body)
+    }
+
     public static func cancel(_ ids: [String]) {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
     }

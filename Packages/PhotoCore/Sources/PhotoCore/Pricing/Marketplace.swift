@@ -35,8 +35,13 @@ public struct Marketplace: Identifiable, Sendable {
     public let buyerPaysShipping: Bool
     /// Baut den Such-Link für einen Suchbegriff.
     public let searchURLTemplate: String
+    /// Seite, auf der man ein neues Inserat aufgibt (falls bekannt).
+    public let sellURL: URL?
 
-    public init(id: String, name: String, systemImage: String, tint: Color, fee: SellerFee, buyerPaysShipping: Bool, searchURLTemplate: String) {
+    public init(
+        id: String, name: String, systemImage: String, tint: Color, fee: SellerFee, buyerPaysShipping: Bool,
+        searchURLTemplate: String, sellURL: URL? = nil
+    ) {
         self.id = id
         self.name = name
         self.systemImage = systemImage
@@ -44,6 +49,7 @@ public struct Marketplace: Identifiable, Sendable {
         self.fee = fee
         self.buyerPaysShipping = buyerPaysShipping
         self.searchURLTemplate = searchURLTemplate
+        self.sellURL = sellURL
     }
 
     /// Link zu aktuellen Angeboten bzw. verkauften Artikeln für den Suchbegriff (zum Selbst-Prüfen der Preise).
@@ -76,17 +82,20 @@ public enum Marketplaces {
     public static let vinted = Marketplace(
         id: "vinted", name: "Vinted", systemImage: "tshirt.fill", tint: Color(hex: 0x007782),
         fee: .none, buyerPaysShipping: true,
-        searchURLTemplate: "https://www.vinted.de/catalog?search_text={q}"
+        searchURLTemplate: "https://www.vinted.de/catalog?search_text={q}",
+        sellURL: URL(string: "https://www.vinted.de/items/new")
     )
     public static let kleinanzeigen = Marketplace(
         id: "kleinanzeigen", name: "Kleinanzeigen", systemImage: "mappin.and.ellipse", tint: Color(hex: 0x4B8B1D),
         fee: .none, buyerPaysShipping: true,
-        searchURLTemplate: "https://www.kleinanzeigen.de/s-{q-dashed}/k0"
+        searchURLTemplate: "https://www.kleinanzeigen.de/s-{q-dashed}/k0",
+        sellURL: URL(string: "https://www.kleinanzeigen.de/p-anzeige-aufgeben.html")
     )
     public static let ebay = Marketplace(
         id: "ebay", name: "eBay", systemImage: "hammer.fill", tint: Color(hex: 0x0064D2),
         fee: .none, buyerPaysShipping: true,
-        searchURLTemplate: "https://www.ebay.de/sch/i.html?_nkw={q}&LH_Sold=1&LH_Complete=1"
+        searchURLTemplate: "https://www.ebay.de/sch/i.html?_nkw={q}&LH_Sold=1&LH_Complete=1",
+        sellURL: URL(string: "https://www.ebay.de/sl/sell")
     )
     public static let cardmarket = Marketplace(
         id: "cardmarket", name: "Cardmarket", systemImage: "rectangle.portrait.on.rectangle.portrait.fill", tint: Color(hex: 0x1B4F9C),

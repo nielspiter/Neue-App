@@ -97,10 +97,15 @@ public struct HelpResourcesView: View {
 public struct MedicalDisclaimer: View {
     @Environment(\.theme) private var theme
 
-    public init() {}
+    let text: String?
+
+    /// - Parameter text: eigener Hinweis der App (z. B. "ersetzt keinen Tierarzt"); ohne Angabe der allgemeine Text.
+    public init(text: String? = nil) {
+        self.text = text
+    }
 
     public var body: some View {
-        Label(L("disclaimer.medical"), systemImage: "info.circle")
+        Label(text ?? L("disclaimer.medical"), systemImage: "info.circle")
             .font(theme.font(.footnote))
             .foregroundStyle(.secondary)
     }

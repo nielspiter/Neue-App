@@ -10,14 +10,23 @@ public struct RoadmapStep: Identifiable {
     public let state: Status
     public let actionTitle: String?
     public let action: (() -> Void)?
+    /// Optional: zweiter, zurückhaltender Knopf beim aktuellen Schritt (z. B. "Rückgängig").
+    public let secondaryTitle: String?
+    public let secondaryAction: (() -> Void)?
 
-    public init(id: String, title: String, detail: String, state: Status, actionTitle: String? = nil, action: (() -> Void)? = nil) {
+    public init(
+        id: String, title: String, detail: String, state: Status,
+        actionTitle: String? = nil, action: (() -> Void)? = nil,
+        secondaryTitle: String? = nil, secondaryAction: (() -> Void)? = nil
+    ) {
         self.id = id
         self.title = title
         self.detail = detail
         self.state = state
         self.actionTitle = actionTitle
         self.action = action
+        self.secondaryTitle = secondaryTitle
+        self.secondaryAction = secondaryAction
     }
 }
 
@@ -132,12 +141,8 @@ public struct RoadmapView: View {
                 .font(theme.font(.footnote))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            if step.state == .current, let actionTitle = step.actionTitle, let action = step.action {
-                Button(actionTitle, action: action)
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                    .tint(theme.accent)
+            if step.state == .current {
+                stepActions(step)
                     .padding(.top, 4)
             }
         }
@@ -183,12 +188,8 @@ public struct RoadmapView: View {
                     .font(theme.font(.footnote))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if step.state == .current, let actionTitle = step.actionTitle, let action = step.action {
-                    Button(actionTitle, action: action)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.capsule)
-                        .tint(theme.accent)
+                if step.state == .current {
+                    stepActions(step)
                         .padding(.top, 4)
                 }
             }
@@ -199,6 +200,29 @@ public struct RoadmapView: View {
     }
 
     @ViewBuilder
+    /// Knöpfe des aktuellen Schritts: Hauptaktion gefüllt, zweite Aktion schlicht daneben.
+    @ViewBuilder
+    private func stepActions(_ step: RoadmapStep) -> some View {
+        if step.action != nil || step.secondaryAction != nil {
+            HStack(spacing: 10) {
+                if let actionTitle = step.actionTitle, let action = step.action {
+                    Button(actionTitle, action: action)
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.capsule)
+                        .tint(theme.accent)
+                }
+                if let secondaryTitle = step.secondaryTitle, let secondaryAction = step.secondaryAction {
+                    Button(secondaryTitle, action: secondaryAction)
+                        .font(theme.font(.subheadline, weight: .medium))
+                        .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
+                        .tint(theme.accent)
+                }
+            }
+        }
+    }
+
     private func marker(_ state: RoadmapStep.Status) -> some View {
         switch state {
         case .done:

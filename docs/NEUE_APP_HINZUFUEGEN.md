@@ -113,3 +113,15 @@ Hinweise), offene Punkte, "Wünsche an den Kern".
 - Gesundheit: Mindestalter, „keine medizinische Beratung“, Hilfe-Adressen (`showsEatingDisorderHelp`).
 - Texte immer in Deutsch und Englisch. Ganze Sätze, einfache Wörter.
 - Bedienhilfen: Beschriftungen für Symbole-Knöpfe, Schriftgrößen des Systems (`theme.font(...)`), heller und dunkler Modus.
+
+## Stand der Wünsche an den Kern (28.11.2026)
+
+Erledigt: einmalige Erinnerungen (`Reminders.scheduleOnce(id:at:…)` und `…afterDays:hour:…`), zweiter Knopf beim
+aktuellen Fahrplan-Schritt (`RoadmapStep(secondaryTitle:secondaryAction:)`), eigener Hinweistext
+(`MedicalDisclaimer(text:)`), Adresse „Inserat aufgeben“ je Marktplatz (`Marketplace.sellURL`).
+`Color.cardBackground` war bereits öffentlich. Die Apps dürfen ihre eigenen Lösungen dafür in der Feinschliff-Runde
+auf den Kern umstellen.
+
+Noch offen (für die Feinschliff-Runde): Preise mit Nachkommastellen in `PriceHero`, Live-Preis in `MarketComparison`,
+eigenes Symbol je Fahrplan-Schritt, Einwilligungs-Seite im Fragebogen, Schritt vor der Kamera, Fotos nachträglich
+umsortieren/löschen/ergänzen, Schließen-Knopf in `HelpResourcesView`, Nachschritt für Rezepte im Proxy.
