@@ -21,6 +21,11 @@ Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was si
   - **Nr. 30** Grundabläufe (Foto, Ergebnis erzeugen, bearbeiten, speichern, teilen) dürfen in keinem Schritt schlechter sein als bei den engsten verwandten Apps, sonst Sperrpunkt.
   - **Nr. 31** Designsprache hochwertig, ruhig, aufgeräumt in Richtung Apple-Stil mit eigenen Farbakzenten; Unterschiede über Aufbau, Kacheln und Farben.
   - **Nr. 32** Funktionsumfang ausreizen: Nachfragen zum Ergebnis, korrigieren und neu auswerten, Varianten, Export und Teilen. Keine eingeschränkte Fassung von ChatGPT.
+- **Nr. 33 Spezialisiert, aber Spitzenklasse:** Maßstab ist Arbeitserleichterung bei der wiederkehrenden Hauptaufgabe, also weniger
+  Tipper und weniger Zeit als ein neuer ChatGPT-Chat (auch mit ChatGPT-Abo). Jedes Soll hält fest: die eine wiederkehrende Hauptaufgabe,
+  Zahl der Tipper bis zum Ziel beim zweiten Mal (mit Zielwert), was die App sich merkt (nichts doppelt fragen), Übergabe des Ergebnisses
+  mit einem Tipper an den nächsten Schritt (Plattform, Mail, Karten, Kalender, Teilen, PDF). Nr. 27 heißt damit: alles, was zur
+  Spezialität gehört, in Spitzenqualität, nicht möglichst viele Funktionen.
 - **Reihenfolge der Arbeit für jeden App-Strang:** 1) Direktvergleich mit ChatGPT bestehen und Funktionslücken zum Führenden schließen,
   2) Aufbau und Führung, 3) Feinschliff.
 - Neu: `docs/KOMPROMISS.md`, `docs/PORTFOLIO.md` (Vorschlag an den Inhaber, **noch nicht entschieden**: Pilot Wiederwert, dann Habgut).
