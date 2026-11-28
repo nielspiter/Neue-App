@@ -79,3 +79,17 @@ Gezählt wird ein echter Kauf nach einer nutzbaren Probe, nicht „würde ich za
 Personen. Kandidaten mit fertiger Prüffrage: GainPlate (3,99 € Monat), Wiederwert (4,99 € für zehn), Briefklar
 (4,99 € für drei Briefe), Wandklar (6,99 € je Fall), Bauchgefühl (19,99 € einmalig), Habgut (9,99 € einmalig),
 Fundwert (4,99 € Tagespass), Stilfaden (2,99 € Monat), Fangbuch (9,99 € Jahr), Rasenrat (6,99 € Saison).
+
+## Abstand zum Vorlagen-Blatt (Dauerauftrag des Inhabers, wird jede Runde fortgeschrieben)
+
+Ziel je App: so gut wie die besten ähnlichen Apps bei Funktionen, Design und Nutzererlebnis (Messlatte Nr. 34, 33, 31).
+„Abdeckung“ = Anteil der Punkte des Vorlagen-Blatts, die gebaut und belegt sind; gültig ist die Zahl des Prüfers.
+An keiner App wird angehalten.
+
+| App | Vorlage-Apps benannt | Vorlagen-Blatt im Soll | Abdeckung (Strang) | Abdeckung (Prüfer) | Größte Lücke |
+|---|---|---|---|---|---|
+| Wiederwert | in Arbeit | in Arbeit | offen | offen | Übergabe an Plattformen, Zeitvergleich |
+| Habgut | in Arbeit | offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
+| Rotstift | in Arbeit | offen | offen | offen | alle Fächer korrigieren, stärkeres Modell |
+| GainPlate | in Arbeit | offen | offen | offen | Tagebuch und Ziele wie Cal AI |
+| alle übrigen | offen | offen | offen | offen | Vorlagen-Blatt fehlt |
