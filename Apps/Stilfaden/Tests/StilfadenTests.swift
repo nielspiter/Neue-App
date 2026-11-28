@@ -102,4 +102,11 @@ final class StilfadenTests: XCTestCase {
         XCTAssertEqual(lines.count, 2)
         XCTAssertEqual(lines[1], "\"Hemd; weiß\";Oberteil;Weiß;40.00;8;5.00;")
     }
+
+    func testPaletteIsTranslated() {
+        for shade in ManualGarmentView.palette {
+            XCTAssertNotEqual(T(shade.key), shade.key, "Farbname fehlt: \(shade.key)")
+            XCTAssertNotNil(ColorHarmony.hsb(hex: shade.hex))
+        }
+    }
 }

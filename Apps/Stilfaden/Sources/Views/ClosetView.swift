@@ -8,6 +8,7 @@ struct ClosetView: View {
     @Query(sort: \Garment.addedAt, order: .reverse) private var garments: [Garment]
     @State private var filter: GarmentCategory?
     @State private var sort: Sort = .recent
+    @State private var showManual = false
     let onAddPiece: () -> Void
 
     enum Sort: String, CaseIterable, Identifiable {
@@ -59,6 +60,7 @@ struct ClosetView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.closet"))
+            .sheet(isPresented: $showManual) { ManualGarmentView() }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
@@ -75,7 +77,12 @@ struct ClosetView: View {
                             Label(T("closet.export"), systemImage: "square.and.arrow.up")
                         }
                     }
-                    Button(action: onAddPiece) { Label(T("closet.add"), systemImage: "plus") }
+                    Menu {
+                        Button(action: onAddPiece) { Label(T("closet.add.photo"), systemImage: "camera.aperture") }
+                        Button { showManual = true } label: { Label(T("closet.add.manual"), systemImage: "square.and.pencil") }
+                    } label: {
+                        Label(T("closet.add"), systemImage: "plus")
+                    }
                 }
             }
         }
@@ -277,5 +284,100 @@ struct GarmentDetailView: View {
                 .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+/// Teil ohne Foto eintragen: schnell, kostet keinen Check. Gegen die größte Hürde der Nische (mühsames Einpflegen).
+struct ManualGarmentView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Environment(BadgeStore.self) private var badges
+    @State private var name = ""
+    @State private var category: GarmentCategory = .top
+    @State private var color = ManualGarmentView.palette[0]
+    @State private var warmth: Warmth = .medium
+    @State private var formality = 3
+    @State private var occasions: Set<Occasion> = [.casual]
+    @State private var priceText = ""
+
+    struct Shade: Hashable { let key: String; let hex: String }
+
+    static let palette: [Shade] = [
+        Shade(key: "shade.black", hex: "#1B1B1D"), Shade(key: "shade.white", hex: "#F4F2EE"),
+        Shade(key: "shade.grey", hex: "#8E8E93"), Shade(key: "shade.navy", hex: "#1F2A44"),
+        Shade(key: "shade.beige", hex: "#D8C3A5"), Shade(key: "shade.brown", hex: "#5A3A25"),
+        Shade(key: "shade.olive", hex: "#6B6B3A"), Shade(key: "shade.green", hex: "#2E7D4F"),
+        Shade(key: "shade.blue", hex: "#2F6FD1"), Shade(key: "shade.red", hex: "#C62828"),
+        Shade(key: "shade.pink", hex: "#E79AB5"), Shade(key: "shade.yellow", hex: "#E8B931")
+    ]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(T("detail.section.piece")) {
+                    TextField(T("manual.name.placeholder"), text: $name)
+                    Picker(T("detail.category"), selection: $category) {
+                        ForEach(GarmentCategory.allCases) { Text($0.title).tag($0) }
+                    }
+                    Picker(T("detail.warmth"), selection: $warmth) {
+                        ForEach(Warmth.allCases) { Text($0.title).tag($0) }
+                    }
+                    Stepper(T("detail.formality", formality), value: $formality, in: 1...5)
+                }
+                Section(T("detail.color")) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 6), spacing: 10) {
+                        ForEach(Self.palette, id: \.self) { shade in
+                            Button { color = shade } label: {
+                                Swatch(hex: shade.hex, category: category, size: 40)
+                                    .overlay(Circle().strokeBorder(theme.accent, lineWidth: color == shade ? 3 : 0).padding(-4))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(T(shade.key))
+                            .accessibilityAddTraits(color == shade ? .isSelected : [])
+                        }
+                    }
+                    .padding(.vertical, 6)
+                    Text(T(color.key)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                Section(T("detail.section.occasions")) {
+                    ForEach(Occasion.allCases) { occasion in
+                        Toggle(isOn: Binding(
+                            get: { occasions.contains(occasion) },
+                            set: { on in if on { occasions.insert(occasion) } else { occasions.remove(occasion) } }
+                        )) { Label(occasion.title, systemImage: occasion.symbol) }
+                    }
+                }
+                Section {
+                    TextField(T("detail.price.placeholder"), text: $priceText).keyboardType(.decimalPad)
+                } header: {
+                    Text(T("detail.price"))
+                } footer: {
+                    Text(T("manual.footer"))
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .screenBackground()
+            .navigationTitle(T("closet.add.manual"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("manual.save"), action: save)
+                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
+    }
+
+    private func save() {
+        let garment = Garment(name: name.trimmingCharacters(in: .whitespaces), category: category, colorName: T(color.key),
+                              colorHex: color.hex, formality: formality, warmth: warmth,
+                              occasions: Occasion.allCases.filter(occasions.contains), price: WearMath.parsePrice(priceText))
+        context.insert(garment)
+        try? context.save()
+        Wardrobe.evaluate(context: context, badges: badges)
+        Haptics.success()
+        dismiss()
     }
 }
