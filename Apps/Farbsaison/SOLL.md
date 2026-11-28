@@ -1,6 +1,6 @@
 # Soll-Konzept: Farbsaison
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 87 (Selbstbewertung, streng, Gegenprüfung offen)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 87 vorläufig (Selbstbewertung nach Fassung 1.2; nach Messlatte 2.2 gilt sie erst mit Belegfotos und Gegenprüfung)
 
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Farbsaison“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 23. Gruppe der Messlatte: B3 (dort Punkt 5: Farbsaison braucht einen
@@ -106,8 +106,7 @@ zählt höchstens „teilweise“.
 
 **Teil A (40):** A1 2 · A2 0 (Preis erst auf der Bezahlseite) · A3 2 · A4 2 · A5 2 · A6 2 (Kern) · A7 2 · A8 2 · A9 2 ·
 A10 2 · A11 1 (Angaben im Profil änderbar, wirken aber erst beim nächsten Selfie) · A12 2 · A13 1 (KI-Einschätzung und
-„vom iPhone gerechnet“ getrennt, Stand der Paletten nicht sichtbar) · A14 2 · A15 2 · A16 2 · A17 1 (gleicher Satz
-überall, aber kein Export des Verlaufs) · A21 ⛔ 2 (Zustimmungs-Seite aus dem Kern, Runde 1) · A18 2 · A19 ⛔ 1 (Bildschirmfotos und Prüfung stehen aus) ·
+„vom iPhone gerechnet“ getrennt, Stand der Paletten nicht sichtbar) · A14 2 · A15 2 · A16 2 · A17 1 (neuer Satz nach 2.2 überall gleich, nennt das Mitsenden der Fragebogen-Antworten; kein Export des Verlaufs) · A21 ⛔ 2 (Zustimmungs-Seite aus dem Kern, Runde 1) · A18 2 · A19 ⛔ 1 (Bildschirmfotos und Prüfung stehen aus) ·
 A20 ⛔ 1 (eigene Variante, Abgleich mit Schwester-Apps steht aus). Zusammen 35 von 42 = **33 von 40**.
 
 **Teil B3 (20):** B3.1 2 · B3.2 1 (Verlauf mit Erinnerung, kein Vergleich nebeneinander) · B3.3 2 · B3.4 2 · B3.5 2.
@@ -115,7 +114,7 @@ Zusammen 9 von 10 = **18 von 20**.
 
 **Eigenes Soll (40):** Pflicht 11 von 14, Vorsprung 8 von 8, Vermeiden 12 von 12. Zusammen 31 von 34 = **36 von 40**.
 
-**Summe: 87.** Nicht einreichbar, solange A19 / A20 nicht mit Bildschirmfotos belegt sind und die unabhängige
+**Summe: 87 (vorläufig).** Nach Messlatte 2.2 zählt „steht im Code“ nicht: Belege kommen mit den Bildschirmfotos des nächsten CI-Laufs, die maßgebliche Zahl setzt die Gegenprüfung. Nicht einreichbar, solange A19 / A20 nicht mit Bildschirmfotos belegt sind und die unabhängige
 Gegenprüfung fehlt.
 
 Nächste Runde: Zuschnitt prüfen und verschieben (P6, Kern), Vorderkamera (Kern), Preis früher zeigen (A2), Verlauf

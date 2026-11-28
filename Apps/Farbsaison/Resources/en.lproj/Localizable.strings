@@ -48,7 +48,7 @@
 "plan.step.2.d" = "One of 12 types, twelve colours for you and four to avoid.";
 "plan.step.3" = "Confirm and drape test";
 "plan.step.3.d" = "A second selfie on another day makes your type certain. Then hold colours under your face.";
-"plan.privacy" = "Your selfie is sent briefly for the analysis and not stored. Everything else stays on your iPhone.";
+"plan.privacy" = "Your selfie is sent for the analysis, not stored by us and not used for training; the AI provider may keep requests briefly. Your questionnaire answers are sent along as hints. Results and history stay on your iPhone.";
 "plan.continue" = "Let us start";
 "paywall.headline" = "Your type, safely confirmed";
 "paywall.sub" = "Type, palette and drape test stay free. With Premium you can analyse as many selfies as you like.";
@@ -74,7 +74,7 @@
 "light.3.d" = "White or grey. Strong colours reflect onto your face.";
 "light.4" = "No filter";
 "light.4.d" = "No beauty mode and no portrait effect.";
-"light.privacy" = "Your selfie is sent briefly for the analysis and not stored. Everything else stays on your iPhone.";
+"light.privacy" = "Your selfie is sent for the analysis, not stored by us and not used for training; the AI provider may keep requests briefly. Your questionnaire answers are sent along as hints. Results and history stay on your iPhone.";
 "light.camera" = "Farbsaison uses the back camera: have someone take the photo or pick a selfie from your photos.";
 "light.start" = "Open camera";
 "light.start.ready" = "All set, open camera";
@@ -226,7 +226,7 @@
 "q.dyed.sub" = "Then the natural colour you gave above counts for your colour type.";
 "dyed.natural" = "No, natural";
 "dyed.dyed" = "Yes, dyed or tinted";
-"privacy.selfie" = "Your selfie is sent briefly for the analysis and not stored. Everything else stays on your iPhone.";
+"privacy.selfie" = "Your selfie is sent for the analysis, not stored by us and not used for training; the AI provider may keep requests briefly. Your questionnaire answers are sent along as hints. Results and history stay on your iPhone.";
 "privacy.kept" = "You keep this photo for the drape test. It stays only on this iPhone and can be deleted in your profile.";
 "paywall.b.drape" = "Drape test with your photo";
 "paywall.b.confirm" = "History and confirmation of your type";

@@ -48,7 +48,7 @@
 "plan.step.2.d" = "Einer von 12 Typen, zwölf Farben für dich und vier, die du meiden solltest.";
 "plan.step.3" = "Bestätigen und Tücher-Probe";
 "plan.step.3.d" = "Ein zweites Selfie an einem anderen Tag macht den Typ sicher. Dann Farben unter dein Gesicht legen.";
-"plan.privacy" = "Dein Selfie wird zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf dem iPhone.";
+"plan.privacy" = "Dein Selfie wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Antworten aus dem Fragebogen gehen als Hinweis mit. Ergebnisse und Verlauf bleiben auf dem iPhone.";
 "plan.continue" = "Los geht es";
 "paywall.headline" = "Dein Typ, sicher bestätigt";
 "paywall.sub" = "Typ, Palette und Tücher-Probe bleiben gratis. Mit Premium wertest du so viele Selfies aus, wie du willst.";
@@ -74,7 +74,7 @@
 "light.3.d" = "Weiß oder Grau. Kräftige Farben spiegeln sich im Gesicht.";
 "light.4" = "Kein Filter";
 "light.4.d" = "Kein Beauty-Modus und kein Porträt-Effekt.";
-"light.privacy" = "Dein Selfie wird zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf dem iPhone.";
+"light.privacy" = "Dein Selfie wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Antworten aus dem Fragebogen gehen als Hinweis mit. Ergebnisse und Verlauf bleiben auf dem iPhone.";
 "light.camera" = "Die Kamera in Farbsaison ist die Rückkamera: Lass dich fotografieren oder wähle ein Selfie aus deinen Fotos.";
 "light.start" = "Zur Kamera";
 "light.start.ready" = "Alles bereit, zur Kamera";
@@ -226,7 +226,7 @@
 "q.dyed.sub" = "Dann zählt für den Farbtyp die natürliche Farbe, die du oben angegeben hast.";
 "dyed.natural" = "Nein, natürlich";
 "dyed.dyed" = "Ja, gefärbt oder getönt";
-"privacy.selfie" = "Dein Selfie wird zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf dem iPhone.";
+"privacy.selfie" = "Dein Selfie wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Antworten aus dem Fragebogen gehen als Hinweis mit. Ergebnisse und Verlauf bleiben auf dem iPhone.";
 "privacy.kept" = "Du behältst dieses Foto für die Tücher-Probe. Es bleibt nur auf diesem iPhone und ist im Profil löschbar.";
 "paywall.b.drape" = "Tücher-Probe mit deinem Foto";
 "paywall.b.confirm" = "Verlauf und Bestätigung deines Typs";
