@@ -44,6 +44,25 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 - Vor dem Start: Schätzungen mit echten Fotos prüfen, ideal ein kurzer Blick einer Ernährungsfachkraft auf
   die Zielwerte (`Sources/Nutrition.swift`) und die Lebensmittel-Liste (Texte `food.*`).
 
+## Datenblatt (was das iPhone verlässt)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung gehen erst nach der Zustimmung und nur beim Tippen auf
+„Auswerten“ an unseren Vermittler (Cloudflare) und von dort an den KI-Dienst (OpenAI):
+
+| Feld | Inhalt | Wozu |
+| --- | --- | --- |
+| Foto(s) | bis zu 4 Tellerfotos als JPEG | Auswertung |
+| Beschreibung | nur wenn selbst eingetippt (z. B. „mit Hafermilch“) | Auswertung |
+| `focus` | Namen der Nährstoffe, die diese Woche schwach erfasst sind | Tausch-Ideen auf die Lücke richten |
+| `supplements` | welche Präparate angehakt sind (b12, iodine, algae) | keine Tausch-Ideen für schon gedeckte Nährstoffe |
+| App, Sprache, Region | `vegan`, z. B. `de`, `DE` | Antwortsprache |
+| Geräte-Kennung | zufällige Kennung ohne Namen (Kern) | Missbrauchsschutz am Vermittler |
+
+Nicht gesendet: Gewicht, Alter, Geschlecht, Schwangerschaft, Verlauf, Einkaufsliste. Urteilsfärbend ist keins der
+Felder: `focus` und `supplements` ändern nur die Tausch-Ideen, nicht die geschätzten Nährwerte (steht so in
+`proxy/src/recipes/vegan.ts`). Noch zu prüfen am gebauten Stand (Fassung 3.0): kein Aufruf vor der Zustimmung,
+keiner nach Ablehnung, keine Ortsangaben im Foto.
+
 ## Wünsche an den Kern
 - ~~Zustimmung vor dem ersten Foto (A21)~~: erledigt in Kern-Runde 1.
 - Bezahlseite: Kopfbild je App (hier ein Teller) statt nur Symbol.

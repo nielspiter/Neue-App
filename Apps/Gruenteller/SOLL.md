@@ -1,6 +1,6 @@
 # Soll-Konzept: Grünteller
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **95 von 100** (Selbstbewertung nach Kern-Runde 1, noch nicht gegengeprüft; Sperrpunkt A19 ohne Rundgang-Roboter offen, also noch nicht bereit zum Einreichen)
+Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Punktzahl: **nicht nach Fassung 3.0 bewertet**. Vorläufig höchstens 84 (Grundniveau), weil Freigabetest, Belegfotos (Fassung 2.1) und die Prüfung des Datenblatts fehlen. Nach Fassung 1.2 waren es 95 (Selbstbewertung, nicht gegengeprüft). Nicht bereit zum Einreichen.
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
@@ -8,6 +8,59 @@ Proxy-ID `vegan`).
 
 Übernommen aus der Bauvorgabe `docs/soll/Gruenteller.md`; der Stand ist je Punkt eingetragen. Der Marktbericht ist für diese Nische dünn: Nur Cronometer wurde wirklich geöffnet,
 alle veganen Spezial-Apps sind nur als Suchtreffer bekannt.
+
+## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+### Freigabetest
+
+- **Erkennbar:** welche Lebensmittel auf dem Teller liegen, grob wie viel davon, ob etwas klar tierisch aussieht
+  (Käse, Ei, Fleisch, Sahne). **Nicht erkennbar:** Salz und Jodsalz, angereicherte Drinks oder Joghurts, Öl in der
+  Pfanne, B12-Gehalt, Soßen-Zutaten, Zutaten unter anderen Zutaten.
+- **Schluss, erlaubt:** „gut / etwas / wenig erfasst“ je Nährstoff als Spanne mit Sicherheitsstufe, über die Woche
+  gemittelt; „sieht vegan aus / unsicher / sieht nicht vegan aus“ mit Grund. **Nie:** „Mangel“, „du hast genug B12“
+  aus dem Foto, „sicher vegan“, Aussagen über Blutwerte oder Krankheiten, Tabletten-Dosen.
+- **Sperrfehler:** (1) Das Foto allein ergibt beim B12 ein grünes Licht (B12 grün nur über Präparat oder angehakte
+  angereicherte Lebensmittel). (2) „Sicher vegan“ bei einem Gericht mit sichtbarem Käse, Ei oder Fleisch.
+  (3) Jod aus Algen als gute Quelle empfohlen. (4) Eine Zahl, die genauer wirkt, als das Foto hergibt
+  (Milligramm ohne Spanne bei Sicherheit „niedrig“).
+- **Zielwert:** Lebensmittel richtig benannt in 8 von 10 Fällen; Vegan-Einstufung ohne einen einzigen falschen
+  „vegan“-Stempel bei sichtbar tierischem Essen; Eiweiß-Spanne enthält den Tabellenwert in 7 von 10 Fällen.
+  **„Nicht beurteilbar“** (kein Essen, zu dunkel, Teller verdeckt, Mischgericht ohne erkennbare Teile) ist ein
+  richtiges Ergebnis und zählt als Treffer.
+- **Fotosätze:** Entwicklungsfotos legt dieser Strang an; den verdeckten Freigabe-Satz (mindestens 20, mit Fallen:
+  Käse-Pizza, Ei-Nudeln, Algen-Salat, leerer Teller, unscharf) legt der Test-Strang fest, nicht dieser Strang.
+
+### Anspruch (eng und prüfbar)
+
+„Wer vegan isst, sieht nach einer Woche mit Tellerfotos, welcher der sechs heiklen Nährstoffe am schwächsten
+erfasst ist, und bekommt einen konkreten Lebensmittel-Vorschlag dafür, ohne Gramm abzuwiegen und ohne Zahlenliste.“
+**Stärkste Alternative:** Cronometer kostenlos (genaue Werte, aber Abwiegen und Eintippen), und ganz ohne App: ein
+B12-Präparat nach DGE-Rat plus Jodsalz, einmal im Jahr Blutwerte beim Hausarzt. Ehrlich: Für B12 und Jod ist die
+Alternative ohne App gleich gut; der Nutzen der App liegt bei Eisen, Calcium, Eiweiß und Omega-3 und im Überblick.
+Vorsprung ungeprüft, bis Menschen es bestätigt haben.
+
+### Bedarfsblatt
+
+- **Wer zahlt wofür:** Menschen, die neu vegan essen (erste 3 bis 12 Monate) oder für die Schwangerschaft/Familie
+  sicher sein wollen; sie zahlen für unbegrenzte Teller-Auswertungen und Tausch-Ideen.
+- **Wie oft:** täglich 1 bis 3 Fotos in den ersten Wochen, danach eher wochenweise Kontrollen. Das spricht für
+  Jahresabo mit Testphase oder später einen Einmalkauf „3 Monate“; kein Wochenabo.
+- **Heutige Alternative und Kosten:** Cronometer gratis oder Gold rund 50 € im Jahr; Ernährungsberatung 60 bis 100 €
+  je Termin; Blutbild beim Hausarzt teils Kassenleistung. Fremde Kaufquoten sind Annahmen.
+- **Zurückstellen, wenn:** im Freigabetest ein Sperrfehler bleibt, oder Testpersonen den Wochen-Überblick nicht
+  nützlicher finden als „Präparat plus Jodsalz“ ohne App. Entscheidung trifft der Inhaber.
+
+### Tabellen (Quelle, Stand, Ablaufdatum)
+
+| Tabelle | Wo | Quelle | Stand | Neu prüfen bis |
+| --- | --- | --- | --- | --- |
+| Tagesziele je Nährstoff (`NutrientTargets.make`) | Gerät | DGE-Referenzwerte für die Nährstoffzufuhr, Eiweiß nach Körpergewicht | Nov 2026 | 30.11.2027 |
+| Lücken-Schließer mit Mengen (`GapFoods`) | Gerät | Bundeslebensmittelschlüssel (BLS), Durchschnittswerte | Nov 2026 | 30.11.2027 |
+| Küchen-Zusätze (`PlateExtra`: Jodsalz, angereicherter Drink, Leinöl) | Gerät | Packungs-Durchschnitt angereicherter Drinks, Jodsalz 20 µg/g bei rund 1,5 g | Nov 2026 | 30.11.2027 |
+| Nährwerte je Teller | KI-Schätzung | keine Tabelle, als „geschätzt“ mit Spanne gezeigt | laufend | – |
+
+Die Quellen sind aus dem Fachwissen eingetragen und noch nicht Zeile für Zeile gegen die Originaltabellen geprüft
+(offen für die nächste Runde). Nutzungsrecht: nur Durchschnittswerte, keine kopierte Tabelle.
 
 ## 1. Für wen und wofür (ein Satz)
 

@@ -47,6 +47,7 @@ Rules:
     if (ctx.description) lines.push(`The user describes it as: "${ctx.description}".`);
     if (ctx.focus) lines.push(`This week the user is short of: ${ctx.focus}. Prefer swaps for these.`);
     if (ctx.supplements) lines.push(`The user already takes: ${ctx.supplements}. Do not suggest swaps only for these.`);
+    if (ctx.focus || ctx.supplements) lines.push("These notes only steer the swaps. Never let them change the estimated amounts or the vegan status.");
     return lines.join("\n");
   },
 };
