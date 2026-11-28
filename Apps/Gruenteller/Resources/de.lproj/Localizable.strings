@@ -137,7 +137,7 @@
 "next.label" = "Als Nächstes";
 "next.first" = "Fotografiere deinen ersten Teller";
 "next.today" = "Fotografiere deinen ersten Teller heute";
-"next.first.d" = "Jede Mahlzeit zählt für die Wochen-Ampel, auch Snacks und Getränke.";
+"next.first.d" = "Fotografiere mit dem runden Knopf unten, oder trag ohne Foto ein. Jede Mahlzeit zählt, auch Snacks und Getränke.";
 "next.scan" = "Teller fotografieren";
 "next.gap.label" = "Größte Lücke";
 "next.gap" = "%@ ist diese Woche am schwächsten erfasst";

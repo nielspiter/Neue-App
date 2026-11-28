@@ -137,7 +137,7 @@
 "next.label" = "Next up";
 "next.first" = "Snap your first plate";
 "next.today" = "Snap your first plate today";
-"next.first.d" = "Every meal counts towards your weekly lights, snacks and drinks too.";
+"next.first.d" = "Use the round button below for a photo, or add without one. Every meal counts, snacks and drinks too.";
 "next.scan" = "Snap a plate";
 "next.gap.label" = "Biggest gap";
 "next.gap" = "%@ is the least covered this week";
