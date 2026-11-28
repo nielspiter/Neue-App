@@ -212,6 +212,9 @@ public struct LayoutVariants: Sendable {
         case comparison
         /// Farbiger Kopf, Vorteile als Kacheln, Abos nebeneinander.
         case spotlight
+        /// Ruhig wie eine Apple-Seite: kein Farbverlauf, kurze Liste, Tag der ersten Abbuchung und der Satz,
+        /// was ohne Abo gratis bleibt, gut sichtbar über den Abos.
+        case calm
     }
 
     /// Aufbau der Zustimmungs-Seite vor dem ersten Foto und der Hinweis-Seite bei unbrauchbaren Fotos.
@@ -250,6 +253,8 @@ public struct LayoutVariants: Sendable {
         case rings
         /// Kleine Fotokarte, darunter eine Liste, die Punkt für Punkt abgehakt wird.
         case checklist
+        /// Ruhig: das Foto, ein Satz und ein schmaler Fortschrittsbalken, keine Ringe, kein Leuchten.
+        case calm
     }
 
     /// Hilfsrahmen im Kamerabild.
@@ -319,7 +324,7 @@ public struct LayoutVariants: Sendable {
     public var resolvedConsent: Consent {
         if let consent { return consent }
         switch paywall {
-        case .timeline: return .rows
+        case .timeline, .calm: return .rows
         case .comparison: return .cards
         case .spotlight: return .panel
         }
