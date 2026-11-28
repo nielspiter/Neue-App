@@ -147,6 +147,12 @@ enum Deal {
         return text
     }
 
+    /// Deutlich unter dem schnellen Verkaufspreis (weniger als 60 %): Warnung vor Fälschung oder Betrug.
+    static func isSuspiciouslyCheap(asking: Double, market: PriceEstimate) -> Bool {
+        let low = market.normalized.low
+        return asking > 0 && low > 0 && asking < low * 0.6
+    }
+
     /// Betrag aus einem Eingabefeld ("45", "45,50", "45.5"); `nil` bei Unsinn.
     static func parsePrice(_ text: String) -> Double? {
         let cleaned = text

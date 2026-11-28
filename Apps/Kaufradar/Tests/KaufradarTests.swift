@@ -66,6 +66,12 @@ final class KaufradarTests: XCTestCase {
         XCTAssertEqual(options.first?.profit, 20)
     }
 
+    func testSuspiciouslyCheap() {
+        XCTAssertTrue(Deal.isSuspiciouslyCheap(asking: 40, market: market))
+        XCTAssertFalse(Deal.isSuspiciouslyCheap(asking: 80, market: market))
+        XCTAssertFalse(Deal.isSuspiciouslyCheap(asking: 0, market: market))
+    }
+
     func testParsePrice() {
         XCTAssertEqual(Deal.parsePrice("45"), 45)
         XCTAssertEqual(Deal.parsePrice("45,50"), 45.5)

@@ -103,6 +103,11 @@
 "resale.maxbuy" = "Für Gewinn höchstens zahlen";
 "resale.fees" = "Gebühren Stand %@, ohne Gewähr. Aufwand und Versand sind nicht eingerechnet.";
 "checks.title" = "Vor dem Bezahlen prüfen";
+"checks.tooCheap" = "Ungewöhnlich billig. Das kann ein Glücksfund sein, aber auch eine Fälschung oder ein Betrugsversuch: genau hinsehen.";
+"checks.online.title" = "Sicher kaufen bei Online-Anzeigen";
+"checks.online.1" = "Nie per Vorkasse oder Überweisung an Fremde zahlen, wenn du die Ware nicht gesehen hast.";
+"checks.online.2" = "Keine Links aus Nachrichten öffnen und keine Zahlung über „Freunde und Familie“.";
+"checks.online.3" = "Am besten abholen, prüfen und bar oder über die Bezahlfunktion der Plattform zahlen.";
 "condition.new" = "Neu";
 "condition.like_new" = "Wie neu";
 "condition.good" = "Gut";

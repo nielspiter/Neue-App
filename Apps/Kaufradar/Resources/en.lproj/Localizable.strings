@@ -103,6 +103,11 @@
 "resale.maxbuy" = "Pay at most for a profit";
 "resale.fees" = "Fees as of %@, without guarantee. Effort and shipping are not included.";
 "checks.title" = "Check before you pay";
+"checks.tooCheap" = "Unusually cheap. It may be a lucky find, but also a fake or a scam: look closely.";
+"checks.online.title" = "Buying safely from online ads";
+"checks.online.1" = "Never prepay strangers by transfer before you have seen the item.";
+"checks.online.2" = "Do not open links from messages and do not pay via friends and family.";
+"checks.online.3" = "Best: pick it up, check it and pay cash or through the platform's payment service.";
 "condition.new" = "New";
 "condition.like_new" = "Like new";
 "condition.good" = "Good";

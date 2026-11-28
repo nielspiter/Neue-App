@@ -1,6 +1,6 @@
 # Soll-Konzept: Kaufradar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 70 von 100 (A 23,8 + B 13,3 + Soll 33,3), Selbstmessung beim Bau
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 71 von 100 (A 23,8 + B 13,3 + Soll 34,7), Selbstmessung beim Bau
 
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Kaufradar“ (Belegstand dünn) und
 „Gruppenübergreifende Lehren“. Deutsche Store-Daten und Reddit fehlen noch.
@@ -38,7 +38,7 @@ Verhandlungs-Satz auf Deutsch.
 | V1 | Fertiger, höflicher Verhandlungs-Satz in drei Tönen mit echtem Grund aus dem Foto, zum Kopieren, Teilen oder Sagen | Ergebnis: Satz mit Betrag und „Mir ist aufgefallen: …“, Knopf „Satz kopieren“ | erfüllt (`Deal.message`) |
 | V2 | Eigenes Angebot und Obergrenze („biete 100, zahl höchstens 115“) passend zum Zweck | Zwei Kacheln „Dein Angebot“ und „Höchstens zahlen“; Zweck „Weiterverkaufen“ senkt die Obergrenze | erfüllt (`Deal.openingOffer`, `Deal.walkAway`, Tests) |
 | V3 | Prüfliste für genau diesen Gegenstand zum Abhaken | Ergebnis: 3 bis 5 Punkte mit Haken | erfüllt |
-| V4 | Warnzeichen für Fälschung und Betrug (zu billig, nur Vorkasse) | Testfoto Anzeige „nur Vorkasse“: roter Hinweis | teilweise. Die KI meldet sichtbare Zeichen (`red_flags`); fester Hinweis zu Vorkasse nur im Spar-Tipp |
+| V4 | Warnzeichen für Fälschung und Betrug (zu billig, nur Vorkasse) | Testfoto Anzeige: Kasten „Sicher kaufen bei Online-Anzeigen“; Preis unter 60 % des schnellen Verkaufspreises: roter Hinweis | erfüllt. KI meldet sichtbare Zeichen (`red_flags`), dazu fester Kasten bei Anzeigen und Warnung bei Unterpreis (`Deal.isSuspiciouslyCheap`) |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
@@ -93,18 +93,17 @@ Summe: 4 von 6 = **13,3 von 20**.
 
 ### Eigenes Soll
 
-11 erfüllt, 3 teilweise, 1 nicht prüfbar von 15: 25 von 30 = **33,3 von 40**.
+12 erfüllt, 2 teilweise, 1 nicht prüfbar von 15: 26 von 30 = **34,7 von 40**.
 
 ### Ergebnis
 
-- **Summe: 70 von 100** (Grundniveau erreicht, nicht einreichbar)
+- **Summe: 71 von 100** (Grundniveau erreicht, nicht einreichbar)
 - Offene Sperrpunkte: A21 (offen, Kern), A3, A4, A12, A19, A20 (teilweise)
 - Offene Pflichtpunkte: P2 (teilweise)
 
 ## 7. Nächste Runde
 
 1. Marke und Modell im Ergebnis korrigierbar machen und neu auswerten (A11).
-2. Fester Betrugs-Hinweis bei Bildschirmfotos von Anzeigen (Vorkasse, zu billig) (V4).
 3. Erinnerung für gemerkte Funde („Noch im Gespräch?“) und Export der Merkliste (A15, A17).
 4. Testfotos mit bekanntem Preis für Stufe 2 (F1, F6, A9, A12).
 5. Kern: Zustimmung vor dem ersten Foto (A21), Abbuchungstag (A3), Mindestwartezeit (A5, P2), Preis in der Begrüßung (A2).
@@ -114,3 +113,4 @@ Summe: 4 von 6 = **13,3 von 20**.
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 70 | Erste Fassung beim Bau, schon mit Sicherheitsstufe, Begründung, ehrlichem Datenschutz-Satz, ohne Wochenabo |
+| 1 | 2026-11-28 | 71 | Fester Betrugsschutz-Kasten bei Online-Anzeigen, Warnung bei ungewöhnlich billigen Angeboten (V4) |

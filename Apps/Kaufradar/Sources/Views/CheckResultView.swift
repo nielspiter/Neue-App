@@ -311,6 +311,24 @@ struct CheckResultView: View {
                 Label(T("checks.title"), systemImage: "checklist")
                     .font(theme.font(.headline, weight: .bold))
                     .foregroundStyle(theme.accent)
+                if Deal.isSuspiciouslyCheap(asking: asking, market: analysis.market) {
+                    Label(T("checks.tooCheap"), systemImage: "exclamationmark.octagon.fill")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(Verdict.pricey.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if analysis.seenPrice.source == "listing" {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label(T("checks.online.title"), systemImage: "lock.shield.fill")
+                            .font(theme.font(.subheadline, weight: .bold))
+                        ForEach(["checks.online.1", "checks.online.2", "checks.online.3"], id: \.self) { key in
+                            Text("• " + T(key)).font(theme.font(.footnote)).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
                 ForEach(analysis.redFlags, id: \.self) { flag in
                     Label(flag, systemImage: "exclamationmark.octagon.fill")
                         .font(theme.font(.subheadline, weight: .semibold))
