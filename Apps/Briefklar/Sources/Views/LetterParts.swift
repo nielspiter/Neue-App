@@ -1,0 +1,417 @@
+import SwiftUI
+import PhotoCore
+
+/// Symbol des Absenders im runden Quadrat.
+struct SenderIcon: View {
+    @Environment(\.theme) private var theme
+    let kind: String
+    var size: CGFloat = 44
+
+    var body: some View {
+        Image(systemName: Letters.symbol(forSender: kind))
+            .font(.system(size: size * 0.42, weight: .semibold))
+            .foregroundStyle(theme.accent)
+            .frame(width: size, height: size)
+            .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Kopf eines Briefs: Absender, Art, Betreff.
+struct LetterHeader: View {
+    @Environment(\.theme) private var theme
+    let analysis: LetterAnalysis
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            SenderIcon(kind: analysis.sender.kind, size: 52)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(analysis.sender.name.isEmpty ? Letters.senderLabel(analysis.sender.kind) : analysis.sender.name)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Text(analysis.subject)
+                    .font(theme.heading(.title2))
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    Chip(Letters.letterTypeLabel(analysis.letterType))
+                    if let date = analysis.dateOfLetter {
+                        Text(T("letter.dated", date.formatted(date: .abbreviated, time: .omitted)))
+                            .font(theme.font(.caption))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Die wichtigste Aussage groß: bis wann, was zu tun ist.
+struct DeadlineBanner: View {
+    @Environment(\.theme) private var theme
+    let deadline: Date?
+    let description: String
+    let urgency: Urgency
+    let isEstimated: Bool
+    var onEdit: (() -> Void)?
+
+    private var days: Int? { deadline.map { Letters.daysLeft(until: $0) } }
+    private var tint: Color { Letters.tint(days: days, urgency: urgency) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Label(deadline == nil ? T("deadline.none.title") : T("deadline.title"),
+                      systemImage: deadline == nil ? "checkmark.circle.fill" : "calendar.badge.clock")
+                    .font(theme.font(.caption, weight: .bold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(tint)
+                Spacer()
+                if let onEdit {
+                    Button(T("deadline.edit"), action: onEdit)
+                        .font(theme.font(.footnote, weight: .semibold))
+                        .tint(theme.accent)
+                }
+            }
+            if let deadline, let days {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(deadline.formatted(.dateTime.day().month(.wide)))
+                        .font(.system(size: 34, weight: .bold, design: theme.fontDesign))
+                    Text(Letters.countdownText(days))
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(tint)
+                }
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+            } else {
+                Text(T("deadline.none.body"))
+                    .font(theme.font(.headline, weight: .semibold))
+            }
+            if !description.isEmpty {
+                Text(description)
+                    .font(theme.font(.subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if isEstimated && deadline != nil {
+                Label(T("deadline.estimated"), systemImage: "info.circle")
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.09), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .overlay(alignment: .leading) {
+            UnevenRoundedRectangle(topLeadingRadius: theme.cornerRadius, bottomLeadingRadius: theme.cornerRadius)
+                .fill(tint)
+                .frame(width: 5)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// "In einfachen Worten": Zusammenfassung und das Wichtigste.
+struct PlainWordsCard: View {
+    @Environment(\.theme) private var theme
+    let analysis: LetterAnalysis
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Label(T("result.plain"), systemImage: "text.bubble.fill")
+                    .font(theme.font(.subheadline, weight: .bold))
+                    .foregroundStyle(theme.accent)
+                Text(analysis.summary)
+                    .font(theme.font(.body))
+                    .fixedSize(horizontal: false, vertical: true)
+                if !analysis.keyPoints.isEmpty {
+                    Divider()
+                    ForEach(Array(analysis.keyPoints.enumerated()), id: \.offset) { index, point in
+                        HStack(alignment: .top, spacing: 10) {
+                            Text("\(index + 1)")
+                                .font(theme.font(.caption, weight: .bold))
+                                .foregroundStyle(theme.onAccent)
+                                .frame(width: 22, height: 22)
+                                .background(theme.accent, in: Circle())
+                            Text(point)
+                                .font(theme.font(.subheadline))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Beträge und Nummern, die man zum Antworten oder Zahlen braucht. Antippen kopiert.
+struct FactsCard: View {
+    @Environment(\.theme) private var theme
+    let amounts: [LetterAnalysis.Amount]
+    let references: [LetterAnalysis.Reference]
+    @State private var copied: String?
+
+    var body: some View {
+        if !amounts.isEmpty || !references.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: 12) {
+                    Label(T("result.facts"), systemImage: "number")
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(theme.accent)
+                    ForEach(amounts, id: \.self) { amount in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(amount.label).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            Spacer(minLength: 8)
+                            Text(Letters.money(amount)).font(theme.font(.headline, weight: .bold)).monospacedDigit()
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    if !amounts.isEmpty && !references.isEmpty { Divider() }
+                    ForEach(references, id: \.self) { reference in
+                        Button {
+                            UIPasteboard.general.string = reference.value
+                            Haptics.tap()
+                            copied = reference.value
+                        } label: {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(reference.label).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                Spacer(minLength: 8)
+                                Text(reference.value)
+                                    .font(.system(.subheadline, design: .monospaced).weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                    .multilineTextAlignment(.trailing)
+                                Image(systemName: copied == reference.value ? "checkmark" : "doc.on.doc")
+                                    .font(.caption)
+                                    .foregroundStyle(theme.accent)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(T("result.copyHint"))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Antwortentwurf mit Kopieren und Teilen.
+struct ReplyCard: View {
+    @Environment(\.theme) private var theme
+    let reply: LetterAnalysis.Reply
+    var onUsed: (() -> Void)?
+    @State private var expanded = false
+    @State private var copied = false
+
+    var body: some View {
+        if reply.needed && !reply.body.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Label(T("reply.title"), systemImage: "square.and.pencil")
+                            .font(theme.font(.subheadline, weight: .bold))
+                            .foregroundStyle(theme.accent)
+                        Spacer()
+                        Text(T("reply.draft")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    }
+                    if !reply.subject.isEmpty {
+                        Text(reply.subject).font(theme.font(.subheadline, weight: .semibold))
+                    }
+                    Text(reply.body)
+                        .font(.system(.callout, design: .serif))
+                        .lineLimit(expanded ? nil : 6)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    Button(expanded ? T("reply.less") : T("reply.more")) {
+                        withAnimation { expanded.toggle() }
+                    }
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .tint(theme.accent)
+                    Text(T("reply.placeholders"))
+                        .font(theme.font(.footnote))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 10) {
+                        Button {
+                            UIPasteboard.general.string = reply.fullText
+                            Haptics.success()
+                            copied = true
+                            onUsed?()
+                        } label: {
+                            Label(copied ? T("reply.copied") : T("reply.copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
+                        }
+                        .buttonStyle(.secondary)
+                        ShareLink(item: reply.fullText, subject: Text(reply.subject)) {
+                            Label(T("reply.share"), systemImage: "square.and.arrow.up")
+                        }
+                        .buttonStyle(.secondary)
+                        .simultaneousGesture(TapGesture().onEnded { onUsed?() })
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Schwierige Wörter aus dem Brief.
+struct TermsCard: View {
+    @Environment(\.theme) private var theme
+    let terms: [LetterAnalysis.Term]
+
+    var body: some View {
+        if !terms.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: 12) {
+                    Label(T("result.terms"), systemImage: "character.book.closed.fill")
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(theme.accent)
+                    ForEach(terms, id: \.self) { term in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(term.term).font(theme.font(.subheadline, weight: .semibold))
+                            Text(term.meaning).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Hinweis auf Beratung, wenn die Sache ernst ist. Immer mit dem Satz "keine Rechtsberatung".
+struct HelpCard: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.openURL) private var openURL
+    let help: LetterAnalysis.HelpAdvice
+
+    private var centers: [AdviceCenter] {
+        AdviceCenters.list(topic: help.topic, level: help.level, country: Letters.country)
+    }
+
+    var body: some View {
+        if help.level != "none" {
+            Card {
+                VStack(alignment: .leading, spacing: 12) {
+                    Label(help.level == "lawyer" ? T("help.card.lawyer") : T("help.card.advice"),
+                          systemImage: help.level == "lawyer" ? "scalemass.fill" : "person.2.wave.2.fill")
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(help.level == "lawyer" ? Color.red : theme.accent)
+                    if !help.reason.isEmpty {
+                        Text(help.reason).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(centers) { center in
+                        AdviceRow(center: center)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct AdviceRow: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.openURL) private var openURL
+    let center: AdviceCenter
+
+    var body: some View {
+        Button {
+            if let url = center.url { openURL(url) }
+        } label: {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(center.name).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
+                    Text(center.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+                if center.url != nil {
+                    Image(systemName: "arrow.up.right.square").foregroundStyle(theme.accent)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(center.url == nil)
+    }
+}
+
+/// Fester Hinweis unter jeder Erklärung.
+struct LegalNote: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Label(T("legal.note"), systemImage: "info.circle")
+            .font(theme.font(.caption))
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Kleines Vorschaubild einer Seite.
+struct PageThumb: View {
+    @Environment(\.theme) private var theme
+    let data: Data?
+    var width: CGFloat = 44
+
+    var body: some View {
+        Group {
+            if let data, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                Image(systemName: "doc.text").font(.title3).foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: width, height: width * 1.35)
+        .background(Color.secondary.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.secondary.opacity(0.2)))
+    }
+}
+
+/// Zeile eines Briefs in Listen: Absender, Betreff, Frist.
+struct LetterRow: View {
+    @Environment(\.theme) private var theme
+    let item: LetterCase
+
+    private var days: Int? { item.deadline.map { Letters.daysLeft(until: $0) } }
+
+    var body: some View {
+        Card(padding: 12) {
+            HStack(spacing: 12) {
+                SenderIcon(kind: item.senderKind, size: 40)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(item.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                    Text(item.sender).font(theme.font(.footnote)).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 6)
+                VStack(alignment: .trailing, spacing: 3) {
+                    if item.isClosed {
+                        Label(T("letters.closed"), systemImage: "checkmark.circle.fill")
+                            .font(theme.font(.caption, weight: .semibold))
+                            .foregroundStyle(.green)
+                    } else if let days {
+                        Text(Letters.countdownText(days))
+                            .font(theme.font(.caption, weight: .bold))
+                            .foregroundStyle(Letters.tint(days: days, urgency: item.urgency))
+                        if let deadline = item.deadline {
+                            Text(deadline.formatted(.dateTime.day().month(.abbreviated)))
+                                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Text(T("deadline.none.short")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                    if !item.isClosed, !item.steps.isEmpty {
+                        Text(T("letters.progress", min(item.completedSteps, item.steps.count), item.steps.count))
+                            .font(theme.font(.caption2)).foregroundStyle(.secondary).monospacedDigit()
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
