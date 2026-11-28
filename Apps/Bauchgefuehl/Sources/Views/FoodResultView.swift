@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis direkt nach dem Foto: große Ampel, Zutaten, Koffein, sichere Zubereitung, speichern.
+/// Ergebnis direkt nach dem Foto: große Ampel, Zutaten mit Entscheidungsfragen, Koffein, speichern.
 struct FoodResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -17,9 +17,10 @@ struct FoodResultView: View {
     let onDone: (_ saved: Bool) -> Void
 
     @State private var addCaffeine = true
+    @State private var answers: SafetyRules.Answers = [:]
 
     private var caffeineToday: Int { Caffeine.total(caffeine) }
-    private var verdict: Verdict { SafetyRules.finalVerdict(analysis, caffeineToday: caffeineToday) }
+    private var verdict: Verdict { SafetyRules.finalVerdict(analysis, caffeineToday: caffeineToday, answers: answers) }
 
     var body: some View {
         ScrollView {
@@ -36,11 +37,17 @@ struct FoodResultView: View {
                     .accessibilityLabel(T("common.close"))
                 }
                 if analysis.isUsable {
-                    CheckDetailContent(analysis: analysis, verdict: verdict, photo: images.first, caffeineToday: caffeineToday)
+                    CheckDetailContent(analysis: analysis, verdict: verdict, photo: images.first, answers: $answers)
                     if analysis.caffeineMg > 0 { caffeineCard }
                     Button(action: onRetake) {
                         Label(T("result.correct"), systemImage: "square.and.pencil")
                             .font(theme.font(.subheadline, weight: .semibold))
+                    }
+                    if verdict >= .avoid, let support = core.config.legal.support {
+                        Link(destination: support) {
+                            Label(T("result.report"), systemImage: "exclamationmark.bubble")
+                                .font(theme.font(.subheadline, weight: .semibold))
+                        }
                     }
                     SourceNote()
                 } else {
@@ -111,6 +118,7 @@ struct FoodResultView: View {
         let week = Pregnancy.currentWeek ?? 0
         let check = FoodCheck(analysis: analysis, verdict: verdict, week: week,
                               photo: images.first.flatMap { ImagePrep.thumbnailJPEG($0) })
+        check.answers = answers
         context.insert(check)
         if analysis.caffeineMg > 0, addCaffeine {
             context.insert(CaffeineEntry(mg: analysis.caffeineMg, kind: "photo"))
@@ -129,20 +137,17 @@ struct CheckDetailContent: View {
     let analysis: FoodCheckAnalysis
     let verdict: Verdict
     let photo: UIImage?
-    var caffeineToday: Int = 0
+    /// Antworten auf die Entscheidungsfragen; im Verlauf nur lesend (`.constant`).
+    @Binding var answers: SafetyRules.Answers
+    var editable = true
 
+    /// Reihenfolge einmal ohne Antworten festlegen, damit Zeilen beim Antworten nicht springen.
     private var items: [FoodItem] { SafetyRules.sortedItems(analysis) }
-    private var aiVerdict: Verdict { Verdict(raw: analysis.verdict) }
-    private var confidenceKey: String { ["high", "medium", "low"].contains(analysis.confidence) ? analysis.confidence : "low" }
+    private var isMenu: Bool { analysis.photoKind == "menu" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             header
-            if verdict > aiVerdict, verdict != .unclear {
-                Label(T("result.stricter"), systemImage: "shield.lefthalf.filled")
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
-            }
             itemsCard
             if !analysis.labelText.isEmpty { labelCard }
             if !analysis.makeItSafe.isEmpty {
@@ -186,12 +191,12 @@ struct CheckDetailContent: View {
             Text(analysis.dishName)
                 .font(theme.heading(.title3))
                 .multilineTextAlignment(.center)
-            Text(analysis.verdictReason)
+            Text(verdict == .ok && answers.isEmpty ? T("result.ok.sub") : analysis.verdictReason)
                 .font(theme.font(.body))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             HStack(spacing: 8) {
-                InfoPill(T("confidence.\(confidenceKey)"), systemImage: "gauge.with.dots.needle.33percent", tint: .secondary)
+                InfoPill(T("confidence.\(analysis.shownConfidence)"), systemImage: "gauge.with.dots.needle.33percent", tint: .secondary)
                 if analysis.containsAlcohol {
                     InfoPill(T("result.alcohol"), systemImage: "wineglass", tint: Verdict.avoid.color)
                 }
@@ -204,30 +209,90 @@ struct CheckDetailContent: View {
     private var itemsCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 14) {
-                Text(T("result.items.title")).font(theme.heading(.headline))
+                Text(T(isMenu ? "result.menu.title" : "result.items.title")).font(theme.heading(.headline))
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                    let level = SafetyRules.itemVerdict(item)
-                    HStack(alignment: .top, spacing: 12) {
-                        VerdictDot(verdict: level, size: 26)
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(item.name).font(theme.font(.body, weight: .semibold))
-                                Spacer(minLength: 6)
-                                VerdictTag(verdict: level)
-                            }
-                            if !item.reason.isEmpty {
-                                Text(item.reason).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                            }
-                            if !item.saferOption.isEmpty {
-                                Label(item.saferOption, systemImage: "arrow.turn.down.right")
-                                    .font(theme.font(.subheadline))
-                                    .foregroundStyle(theme.accent)
-                            }
-                        }
-                    }
+                    itemRow(item)
                     if index < items.count - 1 { Divider() }
                 }
             }
+        }
+    }
+
+    private func itemRow(_ item: FoodItem) -> some View {
+        let answer = answers[item.name]
+        let level = SafetyRules.itemVerdict(item, answer: answer)
+        let question = SafetyRules.decidingQuestion(item)
+        let table = SafetyRules.fromTable(item)
+        return HStack(alignment: .top, spacing: 12) {
+            VerdictDot(verdict: level, size: 26)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(item.name).font(theme.font(.body, weight: .semibold))
+                    Spacer(minLength: 6)
+                    VerdictTag(verdict: level)
+                }
+                if level != .ok, let risk = RiskName.text(item.risk) {
+                    Label(risk, systemImage: "exclamationmark.shield")
+                        .font(theme.font(.caption, weight: .semibold))
+                        .foregroundStyle(level.color)
+                }
+                if !item.reason.isEmpty {
+                    Text(item.reason).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                }
+                if !item.saferOption.isEmpty {
+                    Label(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption, systemImage: "arrow.turn.down.right")
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(theme.accent)
+                }
+                if let question { questionBox(item: item, question: question.text, answer: answer) }
+                Text(table.map { T("result.from.table", $0.sourceText) } ?? T("result.from.ai"))
+                    .font(theme.font(.caption2))
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Gelb heißt „kommt darauf an“: die eine Frage, die Antwort entscheidet die Stufe auf dem Gerät.
+    private func questionBox(item: FoodItem, question: String, answer: Bool?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(question, systemImage: "questionmark.bubble.fill")
+                .font(theme.font(.subheadline, weight: .semibold))
+            if editable {
+                HStack(spacing: 8) {
+                    answerButton(T("answer.yes"), selected: answer == true) { set(item, true) }
+                    answerButton(T("answer.no"), selected: answer == false) { set(item, false) }
+                    if answer == nil {
+                        Text(T("answer.unknown")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                }
+            } else if let answer {
+                Text(answer ? T("answer.was.yes") : T("answer.was.no"))
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Verdict.caution.color.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func answerButton(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 7)
+                .foregroundStyle(selected ? theme.onAccent : theme.accent)
+                .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func set(_ item: FoodItem, _ value: Bool) {
+        Haptics.tick()
+        withAnimation(.snappy) {
+            if answers[item.name] == value { answers[item.name] = nil } else { answers[item.name] = value }
         }
     }
 

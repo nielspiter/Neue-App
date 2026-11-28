@@ -1,112 +1,181 @@
 # Soll-Konzept: Bauchgefühl
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 65 von 100 (genau 64,5)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **69,5 von 100** (Grundniveau 70 knapp verfehlt, 6 Sperrpunkte nicht voll erfüllt; nur am Code gemessen, Stufe 2 mit echten Testfotos fehlt)
 
-Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Bauchgefühl“ (gut belegt, 8 Store-Seiten
-geöffnet, nur US-Store). Geprüft nur am Code; noch kein Rundgang im Simulator (Stufe 1), keine Testfotos gegen die KI
-(Stufe 2). Was nur so zu prüfen wäre, ist höchstens „teilweise“.
+Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Bauchgefühl“, dazu die gruppenübergreifenden
+Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 17
+(Ordner `Bauchgefuehl`, Proxy-ID `pregnancy`).
+
+Übernommen aus der Bauvorgabe `docs/soll/Bauchgefuehl.md` (Runde 1). Streng bewertet: „erfüllt“ nur, wenn der Code es
+sicher leistet; was von der KI-Antwort abhängt und noch nicht mit Testfotos geprüft ist, zählt höchstens „teilweise“. Diese Nische ist gut belegt (acht Store-Seiten und ein Fachartikel geöffnet), aber
+nur aus dem US-Store. Deutsche Store-Daten und Reddit-Stimmen fehlen.
 
 ## 1. Für wen und wofür (ein Satz)
 
-Schwangere im deutschsprachigen Raum, die beim Essen, Einkaufen und im Restaurant per Foto in Sekunden wissen wollen,
-ob etwas nach deutschen Empfehlungen passt, nur mit Vorsicht geht oder lieber nicht, mit Grund und sicherer Alternative.
+Für Schwangere im deutschsprachigen Raum, die im Laden, in der Küche oder im Restaurant ruhig und mit Grund wissen
+wollen, ob ein Essen oder ein Produkt jetzt passt, worauf es ankommt und wann sie Hebamme oder Ärztin fragen sollten.
 
 ## 2. Die drei stärksten Konkurrenten
 
 | App | Größte Stärke | Größte Schwäche |
 | --- | --- | --- |
-| The Prenatal Nutrition Library | Echte Fachleute, Nutzerinnen fühlen „endlich Ruhe“ | Sehr teuer (19,99 $/Monat), kein Foto |
-| SafeMom | Breiter Scanner, Deutsch vorhanden | Erkennung unzuverlässig, Zutaten stimmen nicht mit Packung |
-| Pregnancy AI Food Companion | Foto von Essen und Speisekarte | Wochenabo, teuer, keine Quellen |
+| The Prenatal Nutrition Library (4,6 bei 215 Bewertungen, US; 19,99 $/Monat oder 189 $/Jahr) | Von Ernährungsberaterinnen gemacht, Fragen an echte Fachleute; Nutzerinnen beschreiben „endlich Ruhe“ | Sehr teuer, kein Foto, nur Nachschlagen |
+| SafeMom (4,7 bei 116 Bewertungen, US; 9,99 bis 12,99 $/Monat oder 69,99 $/Jahr) | Breitester Scanner (auch Kosmetik, Nahrungsergänzung), Deutsch vorhanden, Testen vor dem Zahlen wird gelobt | „Produkt nicht erkannt“, Zeitüberschreitung, Zutaten stimmen nicht mit der Packung überein |
+| Pregnancy AI Food Companion (4,9 bei 105 Bewertungen, US; 4,99 $/Woche, 14,99 $/Monat) | Kommt unserem Prinzip am nächsten: Foto vom Essen, Speisekarte, Rezept | Teuer, Wochenabo, keine sichtbaren Nutzertexte |
 
-Größte Lücke laut Bericht: Foto + deutsche Empfehlungen in gutem Deutsch + sichtbarer Grund. Die einzige deutsche
-Ampel-App (Lebensmittelampel) ist seit 2022 nicht aktualisiert und kann nicht scannen. Einen Koffein-Zähler hat keine.
+Dazu als Vorbild im Aufbau: PEAR (vier Stufen mit Erklärung, Einmalkauf für die Schwangerschaft; nur 4 Bewertungen,
+wird als „zu vorsichtig“ kritisiert) und MamaCheck (48 Stunden frei, dann 3 Analysen pro Woche; nur 1 Bewertung).
+Einzige deutsche Ampel-App: Schwangerschaft Lebensmittelampel (3,7 bei 9 Bewertungen im US-Store), seit November
+2022 ohne Update, kann nicht scannen.
 
 ## 3. Pflicht (ohne das wirkt die App unfertig)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Ampel je Zutat mit Grund und Namen des Risikos | Ergebnis-Foto: jede Zeile Farbe, Grund, ggf. sichere Alternative | erfüllt |
-| P2 | Drei Wege: Gericht, Etikett (Zusatzfoto), Suche ohne Netz | Kamera mit Zusatzfoto „Etikett“; Reiter „Liste“ mit Suche | erfüllt |
-| P3 | Speisekarten-Foto | Testfoto Speisekarte ergibt riskante Gerichte als Liste | teilweise (Rezept kann es, keine eigene Ansicht, ungeprüft) |
-| P4 | Verlauf ohne Netz | Reiter „Verlauf“ mit Filter | erfüllt |
-| P5 | Hinweis „Hebamme oder Ärztin“ im Ergebnis selbst | Ergebnis-Foto unten | erfüllt |
+| P1 | Einstufung je Zutat mit kurzem Grund und dem Namen des Risikos (Listerien, Toxoplasmose, Quecksilber, Vitamin A, Alkohol, Koffein) | Ergebnis-Foto: jede gelbe oder rote Zeile hat „weil …“ und das Risiko beim Namen | erfüllt: Grund je Zutat, bei Gelb und Rot zusätzlich „Risiko: Listerien“ usw. (`RiskName`) |
+| P2 | Drei Wege: Foto vom Gericht, Foto vom Etikett, Suche nach Name. Die Suche ist gratis und geht ohne Netz | Flugmodus: Suche nach „Camembert“ liefert eine Einstufung; ohne Abo nutzbar | erfüllt: Gericht, Etikett (Zusatzfoto), Suche in der Liste (45 Einträge, auf dem Gerät, ohne Abo) |
+| P3 | Speisekarte fotografieren: je Gericht eine Einstufung und die Frage an die Bedienung | Testfoto Speisekarte: Liste der Gerichte mit Stufe und einer Nachfrage | teilweise: Speisekarte ergibt bis zu 8 Gerichte mit „Frag nach: …“; mit echtem Foto ungeprüft |
+| P4 | Gelesenen Text der Zutatenliste zeigen; Nutzerin kann ihn mit der Packung vergleichen und berichtigen | Ergebnis zeigt den gelesenen Text; nach einer Korrektur wird neu ausgewertet | teilweise: gelesener Text wird gezeigt; Berichtigen nur über „Ergänzen und neu prüfen“, nicht im Text selbst |
+| P5 | Unlesbares oder abgeschnittenes Etikett ergibt kein Urteil, sondern „bitte neu fotografieren“ | Testfoto abgeschnitten oder unscharf: kein Grün, kein Gelb, sondern Bitte um neues Foto | erfüllt: auf dem Gerät erzwungen (`isUsable`), kein Urteil, kostet keine Gratis-Prüfung; Test vorhanden |
+| P6 | Verlauf der Prüfungen, auch ohne Netz lesbar | Flugmodus: frühere Ergebnisse öffnen sich vollständig | erfüllt: Verlauf liegt auf dem iPhone (SwiftData) mit Foto und Antworten |
+| P7 | „Ersetzt nicht Hebamme oder Ärztin“ im Ergebnis selbst, dazu „Fehler melden“ bei jedem roten oder unklaren Ergebnis | Beides steht auf dem Ergebnis-Bildschirm, nicht nur im Profil | erfüllt: Hinweis Hebamme/Ärztin unter jedem Ergebnis, „Ergebnis falsch? Melden“ bei Rot; Unklar führt zum Neu-Fotografieren |
+| P8 | Fehlerfreies, ruhiges Deutsch; feste Regel-Texte von Hand geschrieben, nicht maschinell | Durchsicht aller festen Texte; kein Angst-Wort in Überschriften | teilweise: Texte von Hand, „sicher/unbedenklich“ entfernt; eine unabhängige Durchsicht fehlt |
 
-## 4. Vorsprung
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Deutsche Fachempfehlungen, Quelle sichtbar | Quellenzeile unter jedem Ergebnis und in der Liste | teilweise (Quelle allgemein, nicht je Aussage antippbar, kein Stand-Datum) |
-| V2 | Gelb nennt die eine entscheidende Frage („Steht ‚aus Rohmilch‘ drauf?“) | Karte „Bitte selbst prüfen“ | erfüllt |
-| V3 | Profil: Woche, Toxoplasmose-Status, Ernährung gehen in die Auswertung | Profil-Foto; Kontext im Rezept | teilweise (Schwangerschaftsdiabetes fehlt) |
-| V4 | Koffein-Zähler über den Tag, Koffein aus dem Foto zählt mit | Start-Foto mit Balken, Schnell-Knöpfen | erfüllt |
-| V5 | Einmalpreis „für die ganze Schwangerschaft“ | Bezahlseite | offen (Kern kann noch keine Einmalkäufe; Wochenabo dafür gestrichen) |
+| V1 | Regeln nach deutschen Fachempfehlungen als geprüfte Tabelle auf dem Gerät; Quelle und Stand bei jeder Aussage antippbar | Jede Einstufung nennt Quelle und Stand-Datum; die Einstufung der Grund-Lebensmittel kommt aus der Tabelle, nicht aus der KI-Antwort | erfüllt: Tabelle auf dem Gerät setzt die Mindeststufe; jede Zeile nennt „Aus der Tabelle: Gesund ins Leben, Stand 2018“ oder „KI-Einschätzung“; Liste zeigt die Quelle |
+| V2 | Gelb heißt „kommt darauf an“ mit der einen entscheidenden Frage („Steht ‚pasteurisiert‘ drauf?“, „durchgegart?“); die Antwort ergibt sofort Grün oder Rot | Testfall Käse: Frage erscheint, Antwort ändert die Stufe auf dem Gerät | erfüllt: Ja/Nein-Frage je gelber Zutat (KI oder Tabelle, 12 Tabellen-Fragen), Antwort ändert die Stufe auf dem Gerät; Tests (Ei, Camembert) |
+| V3 | Koffein-Tageszähler: Getränke eintragen, Summe gegen einen Richtwert mit Quelle (bei den geöffneten Konkurrenz-Apps nicht gesehen, vorläufig) | Zähler rechnet auf dem Gerät; Richtwert nennt Quelle und Stand | erfüllt: Tageszähler mit Schnell-Knöpfen, 200 mg mit Quelle EFSA 2015 |
+| V4 | Ein Preis „einmal für die ganze Schwangerschaft“ statt Dauerabo, kein Wochenabo | Bezahlseite zeigt den Einmalpreis oder einen kurzen Zeitraum; kein Wochenpreis | offen: Kern kann keinen Einmalkauf (Wunsch in `APP.md`); Jahr und Monat ohne Wochenabo |
 
-## 5. Vermeiden
+## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
-| F1 | Pauschales „meiden“ ohne Grund, zu streng (Ingwer-Fehler) | Testfoto Ingwertee ist Grün; jede rote Zeile hat Grund | erfüllt im Rezept (ungeprüft mit Fotos); App zeigt „strenger eingestuft“, wenn ihre Wortliste greift |
-| F2 | Grün bei unlesbarem Etikett | Testfoto halbes Etikett ist mindestens Gelb | teilweise (Regel in KI-Anweisung und `SafetyRules`: geringe Sicherheit nie Grün; ungeprüft) |
-| F3 | Wochenabos, viele Preisstufen | Bezahlseite | erfüllt (nur Jahr und Monat) |
-| F4 | Zusatzfunktionen stapeln (Tritte, Sprüche) | Reiter | erfüllt (nur Essen, Koffein, Folsäure/Jod) |
-| F5 | Maschinelle Texte mit Sprachfehlern | Durchsicht DE und EN | teilweise (sorgfältig geschrieben, keine Zweitprüfung) |
+| F1 | Pauschales „meiden“ ohne Grund (der Ingwer-Fehler bei MomEats) | Testliste üblicher, empfohlener Lebensmittel (Ingwer, gegartes Gemüse, pasteurisierter Käse) wird nicht rot | erfüllt: Ingwer, Weintrauben, pasteurisierter Käse bleiben grün; Rot nur bei belegtem Risiko; Tests |
+| F2 | Grün bei unlesbarem oder unvollständigem Etikett; „nichts gefunden“ als „passt“ | Siehe P5; Text bei Grün lautet „in dieser Liste nichts Auffälliges gefunden“, nie „sicher“ | erfüllt: Grün heißt „Nichts Auffälliges“, Etikett mit geringer Sicherheit ergibt kein Urteil |
+| F3 | Beim Foto vom Gericht so tun, als sähe man Garstufe oder Rohmilch | Testfoto Spiegelei oder Käseplatte: Die App sagt „das sehe ich auf dem Foto nicht“ und fragt | teilweise: Anweisung „sehe ich auf dem Foto nicht“ plus Frage, Gericht-Foto nie „hoch“; mit Spiegelei-Foto ungeprüft |
+| F4 | Wochenabos und viele Preisstufen („cash grab“ bei PregnancyPlate) | Höchstens zwei bis drei klare Preise | erfüllt: zwei Preise |
+| F5 | Zusatzfunktionen stapeln (Tritte zählen, Sprüche, Stimmung) | Funktionsliste: nur Essen, Etikett, Koffein, Erinnerung | teilweise: Kern ist Essen, Etikett, Koffein, Erinnerung; dazu Wochen-Tipps, Fahrplan und Abzeichen |
+| F6 | Angst als Verkaufsargument | Ton der Bezahlseite und der roten Ergebnisse sachlich | erfüllt: sachliche Texte auf Bezahlseite und bei Rot |
 
-## 6. Punktzahl
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
 
-- Allgemeine Messlatte (Teil A, 40 Punkte): **23,8** (25 von 42 Einzelpunkten)
-- Nische (Teil B, Gruppe B2, 20 Punkte): **10,0** (4 von 8)
-- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **30,7** (23 von 30)
-- **Summe: 64,5.** Ziel Grundniveau 70, Einreichen ab 85.
-- Offene Pflichtpunkte: P3 teilweise.
+- **A1 ⛔:** Die erste Foto-Prüfung läuft vollständig vor jeder Bezahlseite. Die Suche nach Name bleibt immer frei.
+- **A2:** Der Preis steht spätestens am Ende des Fragebogens.
+- **A4 ⛔:** Die App richtet kein Wochenabo ein.
+- **A7:** Je Ergebnis eine Sicherheitsstufe (sicher / mittel / unsicher). Hier heißt das: Wie vollständig konnte ich
+  lesen oder sehen? Gericht-Foto ist nie „sicher“.
+- **A8:** Siehe P1.
+- **A9:** Gleiches Produkt, gleiches Ergebnis: Ergebnisse speichern; Grund-Einstufung aus der Tabelle auf dem Gerät.
+- **A10:** Siehe P5; abgelehnte Fotos zählen nicht als Gratis-Auswertung.
+- **A11:** Siehe P4; außerdem Antworten auf die Gelb-Frage ändern das Ergebnis.
+- **A12 ⛔:** Das Wort „sicher“ nie als Urteil über ein Lebensmittel; kein „garantiert“, kein „unbedenklich“.
+- **A13:** Quelle und Stand je Regel (V1). Der Steckbrief nennt DGE und BZfE: Der App-Strang muss die Regeln dort
+  selbst nachlesen und mit Datum ablegen. „Aus der Tabelle“ und „von der KI geschätzt“ getrennt kennzeichnen.
+- **A14:** Ein Hauptschritt je Ergebnis („Frag, ob der Käse pasteurisiert ist“, „Gut durchgaren, dann passt es“).
+- **A15:** Verlauf; Koffein über den Tag; Erinnerungen abschaltbar.
+- **A16:** Tabelle, Koffein-Rechnung und Gelb-Fragen laufen auf dem Gerät.
+- **A17:** Vor dem ersten Foto der ehrliche Satz: Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert,
+  alles andere bleibt auf dem iPhone. Schwangerschaftswoche und Profil verlassen das Gerät nicht als Personen-Daten.
+- **A18:** Kurzer Fragebogen: Schwangerschaftswoche oder Termin, Toxoplasmose-Status (mit „weiß ich nicht“),
+  Ernährungsform. Jede Antwort ändert Ergebnisse sichtbar.
+- **A20 ⛔:** Eigene Ansichten nach `docs/VARIANTEN.md`; sichtbar anders als Spurenfrei und Zutatenklar.
+- **B2.1:** Siehe P4. **B2.2:** Ampel mit Grund, Gelb als „kommt darauf an“ (V2), weder zu lasch noch pauschal zu
+  streng. **B2.3:** Siehe P7. **B2.4:** Siehe V4.
 
-**Sperrpunkte, die nicht voll erfüllt sind: A3, A4, A12, A19, A20, A21.**
+## 7. Kommt aus dem Kern, nicht selbst bauen
+
+- **A21 ⛔** Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (fehlt im Kern, Stand 2026-11-28; als Wunsch
+  in `APP.md` vermerken).
+- **A3 ⛔, A4 ⛔** Aufbau der Bezahlseite (Preis, Zeitraum, Testphase, Abbuchungstag, Schließen, Wiederherstellen).
+- **A6** „Abo verwalten“ und „so kündigst du“ im Profil.
+- Kamera und Analyse-Ablauf, Gesundheits-Hinweis, Profil.
+- **Einmalpreis (V4):** Ob der Kern einen Einmalkauf oder einen festen Zeitraum ohne Verlängerung anbieten kann,
+  ist zu prüfen. Wenn nicht: Wunsch an den Kern in `APP.md`, nicht selbst eine zweite Bezahlseite bauen.
+
+## 8. Die fünf wichtigsten Dinge für diese App (in dieser Reihenfolge)
+
+1. Nie falsches Grün: unlesbar heißt neu fotografieren, Gericht-Foto heißt nachfragen (P5, F2, F3, A12).
+2. Nicht zu streng: Gelb mit der einen entscheidenden Frage statt pauschal Rot (V2, F1).
+3. Deutsche Regeln als geprüfte Tabelle mit Quelle und Stand, in sauberem Deutsch (V1, P8, A13).
+4. Gelesenen Text zeigen, berichtigen, Fehler melden (P4, P7).
+5. Ehrliches Geld-Modell: Suche frei, erste Prüfung frei, Einmalpreis für die Schwangerschaft (P2, V4, A1).
+
+## 9. Widersprüche zum Steckbrief
+
+- **„Im Zweifel Rot“ widerspricht dem Marktbefund.** Nutzerinnen strafen zu strenge Apps ab (Ingwer bei MomEats,
+  „zu vorsichtig“ bei PEAR); wer immer warnt, wird nicht mehr ernst genommen. Vorschlag: **Rot nur bei belegtem
+  Risiko. Im Zweifel Gelb mit der entscheidenden Frage. Nicht lesbar heißt gar kein Urteil.** Das ist weiterhin
+  vorsichtig, aber begründet.
+- **Dauerabo passt nicht zur begrenzten Zeit.** Messlatte B2.4 und der Marktbericht verlangen einen Einmalpreis oder
+  kurzen Zeitraum. Der Steckbrief sagt dazu nichts. Hängt am Kern (siehe Abschnitt 7).
+- **Folsäure/Jod-Erinnerung:** Der Marktbericht nennt sie nicht als Vorsprung und warnt vor gestapelten
+  Zusatzfunktionen. Vorschlag: nur als schlichte, abschaltbare Erinnerung ohne Dosis („wie mit deiner Ärztin
+  besprochen“). Der eigentliche Vorsprung sind V1 bis V3.
+- **Im Steckbrief fehlen** Suche nach Name ohne Netz, Speisekarte und Toxoplasmose-Status. Laut Marktbericht hat die
+  Konkurrenz das schon; hier als Pflicht aufgenommen.
+
+
+## 11. Punktzahl (Runde 1, Messlatte 1.2)
+
+- Teil A (40 Punkte): **24,8** (26 von 42 Einzelpunkten)
+- Teil B, Gruppe B2 (20 Punkte): **12,5** (5 von 8)
+- Eigenes Soll, Abschnitte 3 bis 5 (40 Punkte): **32,2** (29 von 36)
+- **Summe: 69,5.** Grundniveau 70 knapp verfehlt, Einreichen ab 85.
+- **Sperrpunkte nicht voll erfüllt: A3, A4, A12, A19, A20, A21.** A3, A4, A21 hängen am Kern; A12, A19, A20 brauchen
+  Stufe 2 (Testfotos, Rundgang im Simulator, Fotos neben Schwester-Apps).
 
 ### Teil A einzeln
 
 | Punkt | Stand | Beleg |
 | --- | --- | --- |
-| A1 ⛔ | erfüllt | Drei Seiten, dann sofort Kamera (`.straightToScan`), 3 Gratis-Prüfungen; unbrauchbare Fotos zählen nicht |
+| A1 ⛔ | erfüllt | Drei Seiten, dann Kamera (`.straightToScan`), 3 Gratis-Prüfungen; Suche immer frei |
 | A2 | offen | Kein Preis vor der Bezahlseite |
-| A3 ⛔ | teilweise | Kern-Bezahlseite (Zeitleiste); Abbuchungstag als Datum ungeprüft |
-| A4 ⛔ | teilweise | Kein Wochenabo mehr; Vorauswahl und Angebot nach „Nein“ liegen im Kern, ungeprüft |
+| A3 ⛔ | teilweise | Kern-Bezahlseite (Zeitleiste); Abbuchungstag ungeprüft |
+| A4 ⛔ | teilweise | Kein Wochenabo; Vorauswahl im Kern ungeprüft |
 | A5 | erfüllt | Nur zwei Abos |
-| A6 | teilweise | Kern-Profil, Erklärung zum Kündigen ungeprüft |
-| A7 | teilweise | Sicherheitsstufe hoch/mittel/gering im Ergebnis, Koffein als „etwa“; ungeprüft |
-| A8 | erfüllt | Grund je Zutat und für das Gesamturteil |
-| A9 | teilweise | Wird gespeichert; Stabilität nicht gemessen |
-| A10 | teilweise | Kein Essen oder unscharf: eigene Seite mit Tipp, kostet nichts; ungeprüft |
-| A11 | teilweise | „Ergänzen und neu prüfen“ führt zurück zur Kamera mit Beschreibungsfeld; Zutaten nicht direkt änderbar |
-| A12 ⛔ | teilweise | „Im Zweifel strenger“, geringe Sicherheit nie Grün, Wortliste; Fallen-Fotos ungeprüft |
-| A13 | teilweise | Quelle genannt, ohne Stand-Datum |
-| A14 | erfüllt | „So wird es sicherer“ und „Bitte selbst prüfen“ mit konkreten Handlungen |
-| A15 | teilweise | Verlauf, Folsäure-Serie mit täglicher Erinnerung; kein Vergleich über Zeit nötig/vorhanden |
-| A16 | erfüllt | Lebensmittel-Liste, Koffein-Rechnung, Wochen-Rechnung, Regeln auf dem Gerät |
+| A6 | teilweise | Kern-Profil, ungeprüft |
+| A7 | teilweise | Sicherheitsstufe je Ergebnis, Gericht-Foto höchstens „mittel“; ungeprüft |
+| A8 | erfüllt | Grund je Zutat und Risiko beim Namen |
+| A9 | teilweise | Gespeichert, Grundstufe aus der Tabelle; Stabilität nicht gemessen |
+| A10 | teilweise | Unbrauchbar: eigene Seite mit Tipp, kostet nichts; Testfotos fehlen |
+| A11 | teilweise | Antworten auf Gelb-Fragen ändern das Ergebnis; Zutaten nicht direkt änderbar |
+| A12 ⛔ | teilweise | Wortwahl bereinigt, unlesbar ohne Urteil, gering nie Grün; Fallen-Fotos ungeprüft |
+| A13 | erfüllt | Quelle und Stand; „Aus der Tabelle“ und „KI-Einschätzung“ getrennt |
+| A14 | erfüllt | „So sinkt das Risiko“, „Frag nach: …“ |
+| A15 | teilweise | Verlauf, Koffein über den Tag, abschaltbare Erinnerung; kein Vergleich |
+| A16 | erfüllt | Tabelle, Gelb-Fragen, Koffein- und Wochen-Rechnung auf dem Gerät |
 | A17 | teilweise | Ehrlicher Satz in der Begrüßung; kein Export |
-| A21 ⛔ | offen | Kein Zustimmungs-Bildschirm (Kern); Datenschutzseite nennt den Dienst |
-| A18 | erfüllt | Drei Seiten: Begrüßung, Woche, Ernährung; beide Antworten gehen in die Auswertung |
+| A21 ⛔ | offen | Zustimmungs-Bildschirm fehlt im Kern |
+| A18 | erfüllt | Begrüßung, Woche, Toxoplasmose (mit „weiß ich nicht“); Ernährung im Profil; alles geht in die Auswertung |
 | A19 ⛔ | teilweise | Hell/dunkel, DE/EN vollständig; kein Rundgang |
-| A20 ⛔ | teilweise | Eigene Zeile in `docs/VARIANTEN.md`, eigene Ansichten; Altersfreigabe und Store-Prüfung offen |
+| A20 ⛔ | teilweise | Eigene Zeile in `docs/VARIANTEN.md`; Fotos neben Spurenfrei/Zutatenklar fehlen |
 
 ### Teil B (B2) einzeln
 
 | Punkt | Stand | Beleg |
 | --- | --- | --- |
-| B2.1 Gelesenen Etikett-Text zeigen | erfüllt | Karte „Gelesener Text vom Etikett“ zum Vergleichen |
-| B2.2 Ampel mit Grund, Gelb = „kommt darauf an“ | teilweise | Grund und „Bitte selbst prüfen“; Wortliste könnte zu streng sein (z. B. Tiramisu ohne Ei) |
-| B2.3 Fehler melden, Fachquelle bei Rot | teilweise | Hebamme/Ärztin-Hinweis immer; „Ergänzen und neu prüfen“, aber kein Melden |
-| B2.4 Einmalpreis für die Schwangerschaft | offen | Kern-Wunsch |
+| B2.1 Gelesenen Text zeigen | erfüllt | Karte mit gelesenem Etikett-Text |
+| B2.2 Gelb = „kommt darauf an“ | erfüllt | Eine entscheidende Frage, Antwort ergibt Grün oder Rot; Rot nur bei belegtem Risiko |
+| B2.3 Melden und Fachquelle | teilweise | Melden-Link bei Rot, Hinweis immer; kein eingebauter Melden-Baustein |
+| B2.4 Einmalpreis | offen | Kern-Wunsch |
 
-## 7. Nächste Runde: die wirksamsten Änderungen
+## 12. Nächste Runde: die wirksamsten Änderungen
 
-1. Stufe 2: zehn Testfotos mit bekannter Antwort (Carbonara, Sushi, Brie-Etikett mit/ohne „Rohmilch“, Ingwertee,
-   halbes Etikett, Speisekarte, Espresso, Tiramisu, Pizza Salami, kein Essen) gegen das Rezept laufen lassen.
-2. Speisekarten-Ansicht: riskante Gerichte der Karte als eigene Liste mit „bestell lieber …“ (P3).
-3. Schwangerschaftsdiabetes im Profil (V3), Stand-Datum der Empfehlungen in der Quellenzeile (A13, V1).
-4. Kern: Einmalkauf, Zustimmung vor erstem Foto, Melden-Baustein (V5, B2.4, A21, B2.3).
+1. Stufe 2: zehn Testfotos mit bekannter Antwort (Carbonara, Sushi, Brie mit/ohne „Rohmilch“, Ingwertee, halbes
+   Etikett, Speisekarte, Espresso, Tiramisu, Pizza Salami, kein Essen) gegen das Rezept laufen lassen (A12, P3, F3).
+2. Gelesenen Etikett-Text direkt berichtigen und neu auswerten lassen (P4, A11).
+3. Export des Verlaufs als Text (A17).
+4. Wochen-Tipps und Fahrplan prüfen, ob sie den Kern verwässern (F5).
+5. Kern: Einmalkauf, Zustimmung vor dem ersten Foto, Melden-Baustein (V4, B2.4, A21, B2.3).
 
-## 8. Verlauf der Runden
+## 13. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
-| 0 | 2026-11-28 | 64,5 | Erste Messung nach Einbau von Sicherheitsstufe, Etikett-Text, Toxoplasmose-Profil, „Ergänzen und neu prüfen“, ehrlichem Datenschutz-Satz, ohne Wochenabo |
+| Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
+| 0 | 2026-11-28 | 64,5 | Erste Messung (eigenes Soll, Messlatte 1.1) |
+| 1 | 2026-11-28 | 69,5 | Bauvorgabe umgesetzt: Gelb mit Ja/Nein-Frage, Tabelle mit Quelle und Stand, Risiko beim Namen, Speisekarte, kein Urteil bei unlesbarem Etikett, Toxoplasmose im Fragebogen, „sicher“ aus allen Texten |

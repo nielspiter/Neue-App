@@ -112,6 +112,9 @@ struct HomeView: View {
                 Text(caffeineHint)
                     .font(theme.font(.footnote))
                     .foregroundStyle(.secondary)
+                Text(T("home.caffeine.source"))
+                    .font(theme.font(.caption2))
+                    .foregroundStyle(.tertiary)
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
                         ForEach(Caffeine.Drink.allCases) { drink in

@@ -146,7 +146,8 @@ struct CheckDetailSheet: View {
                 VStack(alignment: .leading, spacing: 18) {
                     if let analysis = check.analysis {
                         CheckDetailContent(analysis: analysis, verdict: check.verdict,
-                                           photo: check.photo.flatMap { UIImage(data: $0) })
+                                           photo: check.photo.flatMap { UIImage(data: $0) },
+                                           answers: .constant(check.answers), editable: false)
                     }
                     if check.week > 0 {
                         Label(T("history.detail.week", check.week, check.date.formatted(date: .abbreviated, time: .shortened)),

@@ -10,14 +10,14 @@
 /* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
 "q.welcome.title" = "Darf ich das essen?";
 "q.welcome.sub" = "Fotografiere dein Essen, eine Packung oder die Speisekarte. Bauchgefühl sagt dir, ob es in der Schwangerschaft passt.";
-"q.welcome.b1" = "Ampel für jede Zutat, mit Grund und sicherer Alternative";
+"q.welcome.b1" = "Ampel für jede Zutat, mit Grund und besserer Alternative";
 "q.welcome.b2" = "Koffein-Zähler für den Tag und Erinnerung an Folsäure und Jod";
-"q.welcome.b3" = "Vorsichtig nach den Empfehlungen von Gesund ins Leben. Bei Fragen zu deiner Gesundheit: Hebamme oder Ärztin";
+"q.welcome.b3" = "Nach den Empfehlungen von Gesund ins Leben. Bei Fragen zu deiner Gesundheit: Hebamme oder Ärztin";
 "q.week.title" = "In welcher Woche bist du?";
 "q.week.sub" = "Wir rechnen daraus deinen Termin. Du kannst ihn im Profil genau eintragen.";
 "q.week.unit" = "SSW";
 "q.diet.title" = "Wie isst du?";
-"q.diet.sub" = "Damit wir passende Tipps und sichere Alternativen vorschlagen.";
+"q.diet.sub" = "Damit wir passende Tipps und Alternativen vorschlagen.";
 "q.finish" = "Erstes Essen prüfen";
 "diet.mixed" = "Alles";
 "diet.pescetarian" = "Mit Fisch, ohne Fleisch";
@@ -39,18 +39,18 @@
 "scan.step.4" = "Zähle Koffein …";
 
 /* Ampel */
-"verdict.ok" = "Passt";
+"verdict.ok" = "Nichts Auffälliges";
 "verdict.ok.short" = "Passt";
 "verdict.caution" = "Mit Vorsicht";
 "verdict.caution.short" = "Vorsicht";
 "verdict.avoid" = "Lieber nicht";
 "verdict.avoid.short" = "Lieber nicht";
-"verdict.unclear" = "Nicht sicher erkennbar";
-"verdict.unclear.short" = "Unklar";
+"verdict.unclear" = "Bitte neu fotografieren";
+"verdict.unclear.short" = "Kein Urteil";
 
 /* Ergebnis */
 "result.items.title" = "Zutaten im Blick";
-"result.safe.title" = "So wird es sicherer";
+"result.safe.title" = "So sinkt das Risiko";
 "result.check.title" = "Bitte selbst prüfen";
 "result.good.title" = "Gut für dich";
 "result.stricter" = "Bauchgefühl hat strenger eingestuft: im Zweifel lieber vorsichtig.";
@@ -61,11 +61,11 @@
 "result.save" = "Im Verlauf speichern";
 "result.another" = "Noch etwas prüfen";
 "result.retake" = "Neues Foto";
-"result.unusable.title" = "Darauf erkenne ich kein Essen";
-"result.unusable.body" = "Fotografiere den Teller, die Packung oder das Etikett näher und bei gutem Licht.";
+"result.unusable.title" = "Das kann ich nicht zuverlässig lesen";
+"result.unusable.body" = "Fotografiere den Teller, die Packung oder die ganze Zutatenliste näher und bei gutem Licht. Ohne vollständiges Bild gebe ich lieber kein Urteil.";
 "result.unusable.free" = "Diese Prüfung hat dich nichts gekostet.";
-"disclaimer.midwife" = "Eine vorsichtige Einschätzung, keine Garantie und keine medizinische Beratung. Bei Fragen zu deiner Gesundheit frag deine Hebamme oder Ärztin.";
-"disclaimer.sources" = "Grundlage: Empfehlungen des Netzwerks Gesund ins Leben (BZfE), der DGE und der EFSA.";
+"disclaimer.midwife" = "Eine Einschätzung, keine Garantie und keine medizinische Beratung. Bei Fragen zu deiner Gesundheit frag deine Hebamme oder Ärztin.";
+"disclaimer.sources" = "Grundlage: Netzwerk Gesund ins Leben, Handlungsempfehlungen (Stand 2018), Koffein: EFSA (2015). Bei jeder Zutat steht, ob die Stufe aus dieser Tabelle kommt oder eine KI-Einschätzung ist.";
 "caffeine.a11y" = "Koffein heute %d von %d Milligramm";
 
 /* Nährstoffe */
@@ -115,14 +115,14 @@
 "home.recent.all" = "Ganzen Verlauf ansehen";
 
 /* Tipps je Drittel */
-"tip.t1.1" = "Folsäure zählt jetzt besonders: Empfohlen sind 400 µg am Tag bis zum Ende der 12. Woche. Sprich die Einnahme mit deiner Ärztin ab.";
+"tip.t1.1" = "Folsäure zählt jetzt besonders, am besten täglich bis zum Ende der 12. Woche. Wie viel, besprichst du mit deiner Ärztin.";
 "tip.t1.2" = "Du musst nicht für zwei essen. Im ersten Drittel brauchst du keine zusätzlichen Kalorien, aber mehr Vitamine.";
 "tip.t1.3" = "Gemüse und Obst gut waschen, Fleisch und Eier ganz durchgaren: so schützt du dich vor Toxoplasmose und Listerien.";
 "tip.t2.1" = "Ab jetzt reichen etwa 250 kcal mehr am Tag, zum Beispiel ein Vollkornbrot mit Käse und Tomate.";
 "tip.t2.2" = "Fisch ein- bis zweimal pro Woche, gut gegart: Lachs oder Hering bringen Omega-3 für das Gehirn deines Babys.";
 "tip.t2.3" = "Eisen steckt in Hülsenfrüchten, Haferflocken und Fleisch. Mit Vitamin C, zum Beispiel Paprika, wird es besser aufgenommen.";
 "tip.t3.1" = "Im letzten Drittel sind etwa 500 kcal mehr am Tag empfohlen. Mehrere kleine Mahlzeiten sind oft angenehmer.";
-"tip.t3.2" = "Jod brauchst du bis zum Ende der Stillzeit. Jodsalz beim Kochen hilft, die Tablette besprichst du mit deiner Ärztin.";
+"tip.t3.2" = "Jod brauchst du bis zum Ende der Stillzeit. Jodsalz beim Kochen hilft, Tabletten besprichst du mit deiner Ärztin.";
 "tip.t3.3" = "Viel trinken: Wasser und ungesüßte Tees. Kräutertees lieber abwechseln und nicht literweise von einer Sorte.";
 
 /* Fahrplan */
@@ -153,43 +153,43 @@
 "lex.rawmilkcheese" = "Käse aus Rohmilch (Weichkäse)";
 "lex.rawmilkcheese.d" = "Steht „aus Rohmilch“ auf dem Etikett, lieber nicht. Ausnahme: lang gereifter Hartkäse ohne Rinde.";
 "lex.softcheese" = "Brie, Camembert (pasteurisiert)";
-"lex.softcheese.d" = "Aus pasteurisierter Milch frisch und ohne Rinde essen. Überbacken bis er heiß ist, passt er.";
+"lex.softcheese.d" = "Kommt auf Milch und Rinde an. Aus pasteurisierter Milch, frisch und ohne Rinde passt er. Überbacken, bis er heiß ist, auch.";
 "lex.bluecheese" = "Blauschimmelkäse (Gorgonzola, Roquefort)";
-"lex.bluecheese.d" = "Lieber meiden, auch pasteurisiert schwer einzuschätzen. Durcherhitzt in einer Soße ist er unbedenklich.";
+"lex.bluecheese.d" = "Kommt auf die Zubereitung an. Kalt lieber nicht, durcherhitzt in einer Soße passt er.";
 "lex.hardcheese" = "Hartkäse (Gouda, Emmentaler, Parmesan)";
-"lex.hardcheese.d" = "Unbedenklich, die Rinde aber nicht mitessen. Reibekäse aus der Packung lieber erhitzen.";
+"lex.hardcheese.d" = "Passt, die Rinde aber nicht mitessen. Reibekäse aus der Packung lieber erhitzen.";
 "lex.mozzarella" = "Mozzarella, Frischkäse, Quark";
-"lex.mozzarella.d" = "Aus pasteurisierter Milch unbedenklich. Packung nach dem Öffnen schnell aufbrauchen.";
+"lex.mozzarella.d" = "Aus pasteurisierter Milch passt er. Packung nach dem Öffnen schnell aufbrauchen.";
 "lex.feta" = "Feta, Schafskäse";
 "lex.feta.d" = "Pasteurisiert in Ordnung. Offen von der Theke oder aus Rohmilch lieber nicht.";
 "lex.yogurt" = "Joghurt, pasteurisierte Milch";
-"lex.yogurt.d" = "Unbedenklich und eine gute Quelle für Calcium und Jod.";
+"lex.yogurt.d" = "Passt und liefert Calcium und Jod.";
 "lex.softice" = "Softeis, offenes Eis";
-"lex.softice.d" = "Aus Automaten können Keime kommen. Abgepacktes Eis aus dem Supermarkt ist die sichere Wahl.";
+"lex.softice.d" = "Aus Automaten können Keime kommen. Abgepacktes Eis aus dem Supermarkt ist die bessere Wahl.";
 "lex.mett" = "Mett, Tatar, Carpaccio";
 "lex.mett.d" = "Rohes Fleisch kann Toxoplasmen und Salmonellen enthalten. In der Schwangerschaft meiden.";
 "lex.salami" = "Salami, Teewurst, Rohwurst";
-"lex.salami.d" = "Roh gereift, deshalb lieber nicht. Auf der Pizza mitgebacken und richtig heiß ist sie in Ordnung.";
+"lex.salami.d" = "Kalt ist sie roh gereift, also lieber nicht. Auf der Pizza mitgebacken und richtig heiß passt sie.";
 "lex.rawham" = "Roher Schinken (Parma, Serrano)";
-"lex.rawham.d" = "Luftgetrocknet und nicht erhitzt. Kochschinken ist die sichere Wahl.";
+"lex.rawham.d" = "Luftgetrocknet und nicht erhitzt. Kochschinken ist die bessere Wahl.";
 "lex.cookedham" = "Kochschinken, Putenbrust";
-"lex.cookedham.d" = "Gegart und unbedenklich. Frisch aufschneiden lassen oder Packung schnell aufbrauchen.";
+"lex.cookedham.d" = "Gegart, passt. Frisch aufschneiden lassen oder Packung schnell aufbrauchen.";
 "lex.steakrare" = "Steak rosa oder blutig";
 "lex.steakrare.d" = "Innen nicht durchgegart. Bestelle es „durch“, ohne rosa Stellen.";
 "lex.steakdone" = "Fleisch ganz durchgegart";
-"lex.steakdone.d" = "Unbedenklich und eine gute Quelle für Eisen.";
+"lex.steakdone.d" = "Passt und liefert Eisen.";
 "lex.liver" = "Leber, Leberwurst, Leberpastete";
 "lex.liver.d" = "Sehr viel Vitamin A, das dem Baby schaden kann. Besonders im ersten Drittel meiden.";
 "lex.doener" = "Döner, Gyros";
-"lex.doener.d" = "Das Fleisch muss frisch und heiß abgeschnitten sein. Salat und Soße lieber weglassen.";
+"lex.doener.d" = "Kommt auf das Fleisch an: frisch und heiß abgeschnitten passt es. Salat und Soße lieber weglassen.";
 "lex.sushiraw" = "Sushi mit rohem Fisch, Sashimi";
 "lex.sushiraw.d" = "Roher Fisch kann Listerien und Parasiten enthalten. Lieber Sushi mit gegartem Fisch oder Gemüse.";
 "lex.sushiveg" = "Sushi vegetarisch oder mit gegartem Fisch";
 "lex.sushiveg.d" = "Mit Gurke, Avocado, Omelett oder gegarter Garnele in Ordnung. Frisch zubereitet essen.";
 "lex.smokedsalmon" = "Räucherlachs, Graved Lachs";
-"lex.smokedsalmon.d" = "Kalt geräuchert oder gebeizt, also roh. Im Ofen oder in der Pfanne durcherhitzt passt er.";
+"lex.smokedsalmon.d" = "Kalt geräuchert oder gebeizt ist er roh. Im Ofen oder in der Pfanne durcherhitzt passt er.";
 "lex.hotsmoked" = "Heiß geräucherter Fisch (Makrele, Forelle)";
-"lex.hotsmoked.d" = "Kann trotzdem Listerien enthalten. Am sichersten noch einmal richtig erhitzen.";
+"lex.hotsmoked.d" = "Kann trotzdem Listerien enthalten. Noch einmal richtig erhitzt passt er.";
 "lex.tuna" = "Thunfisch aus der Dose";
 "lex.tuna.d" = "Kann Quecksilber enthalten. Ab und zu eine kleine Portion ist in Ordnung.";
 "lex.salmoncooked" = "Lachs, Hering, Seelachs gegart";
@@ -201,19 +201,19 @@
 "lex.softegg" = "Weiches Ei, Spiegelei mit flüssigem Dotter";
 "lex.softegg.d" = "Kann Salmonellen enthalten. Eier kochen oder braten, bis Eiweiß und Dotter fest sind.";
 "lex.hardegg" = "Hart gekochtes Ei, Rührei durch";
-"lex.hardegg.d" = "Unbedenklich und eine gute Quelle für Eiweiß.";
+"lex.hardegg.d" = "Passt und liefert Eiweiß.";
 "lex.homemayo" = "Selbst gemachte Mayonnaise, Aioli";
-"lex.homemayo.d" = "Mit rohem Ei gemacht. Fertige Mayonnaise aus dem Glas ist die sichere Wahl.";
+"lex.homemayo.d" = "Mit rohem Ei gemacht. Mayonnaise aus dem Glas ist die bessere Wahl.";
 "lex.jarmayo" = "Mayonnaise aus dem Glas";
-"lex.jarmayo.d" = "Wird mit erhitztem Ei hergestellt und ist unbedenklich.";
+"lex.jarmayo.d" = "Wird mit erhitztem Ei hergestellt und passt.";
 "lex.tiramisu" = "Tiramisu, Mousse au Chocolat";
-"lex.tiramisu.d" = "Meist mit rohem Ei. Nur, wenn sicher ohne rohes Ei gemacht, zum Beispiel selbst mit Sahne.";
+"lex.tiramisu.d" = "Kommt auf das Ei an. Meist mit rohem Ei, dann lieber nicht. Ohne rohes Ei gemacht, zum Beispiel mit Sahne, passt es.";
 "lex.dough" = "Roher Kuchen- oder Keksteig";
 "lex.dough.d" = "Rohes Ei und rohes Mehl können Keime enthalten. Erst gebacken naschen.";
 "lex.liquorice" = "Lakritz";
 "lex.liquorice.d" = "Größere Mengen lieber meiden. Ab und zu ein Stück ist in Ordnung.";
 "lex.alcohol" = "Wein, Bier, Sekt, Cocktails";
-"lex.alcohol.d" = "Es gibt keine sichere Menge Alkohol in der Schwangerschaft. Auch Desserts mit Alkohol meiden.";
+"lex.alcohol.d" = "Für Alkohol in der Schwangerschaft gibt es keine Menge ohne Risiko. Auch Desserts mit Alkohol meiden.";
 "lex.alcfreebeer" = "Alkoholfreies Bier";
 "lex.alcfreebeer.d" = "Darf bis zu 0,5 % Alkohol enthalten. Lieber Varianten mit 0,0 % wählen.";
 "lex.coffee" = "Kaffee, Espresso, schwarzer Tee";
@@ -229,13 +229,13 @@
 "lex.baggedsalad" = "Abgepackter, geschnittener Salat";
 "lex.baggedsalad.d" = "Vorgeschnittener Salat kann Listerien enthalten. Lieber frisch selbst waschen und schneiden.";
 "lex.sprouts" = "Rohe Sprossen und Keimlinge";
-"lex.sprouts.d" = "Roh lieber nicht. Kurz gekocht oder gebraten sind sie in Ordnung.";
+"lex.sprouts.d" = "Roh lieber nicht. Kurz gekocht oder gebraten passen sie.";
 "lex.frozenberries" = "Tiefgekühlte Beeren";
 "lex.frozenberries.d" = "Vor dem Essen kurz aufkochen, zum Beispiel für Grütze oder Soße.";
 "lex.fruit" = "Obst und Gemüse, gut gewaschen";
 "lex.fruit.d" = "Sehr empfohlen. Gründlich waschen, um Erde und Keime zu entfernen.";
 "lex.delisalad" = "Feinkostsalate (Nudel-, Kartoffelsalat)";
-"lex.delisalad.d" = "Aus der Theke schwer einzuschätzen. Selbst gemacht und gekühlt ist die sichere Wahl.";
+"lex.delisalad.d" = "Aus der Theke schwer einzuschätzen. Selbst gemacht und gekühlt ist die bessere Wahl.";
 "lex.honey" = "Honig";
 "lex.honey.d" = "Für dich in Ordnung. Erst Babys unter einem Jahr sollen keinen Honig bekommen.";
 
@@ -306,3 +306,44 @@
 "toxo.unknown" = "Weiß ich nicht";
 "toxo.immune" = "Antikörper vorhanden";
 "toxo.not_immune" = "Keine Antikörper";
+
+/* Runde 1: Bauvorgabe */
+"q.toxo.title" = "Hattest du schon Toxoplasmose?";
+"q.toxo.sub" = "Das Ergebnis des Tests steht im Mutterpass. Wir erklären rohes Fleisch dann genauer. Du kannst es später im Profil ändern.";
+"result.ok.sub" = "In diesem Bild nichts Auffälliges gefunden. Was das Foto nicht zeigt, steht unten bei den Zutaten.";
+"result.menu.title" = "Gerichte auf der Karte";
+"result.menu.ask" = "Frag nach: %@";
+"result.from.table" = "Aus der Tabelle: %@";
+"result.from.ai" = "KI-Einschätzung aus dem Foto";
+"result.report" = "Ergebnis falsch? Melden";
+"answer.yes" = "Ja";
+"answer.no" = "Nein";
+"answer.unknown" = "Weiß ich nicht: bleibt Gelb";
+"answer.was.yes" = "Deine Antwort: ja";
+"answer.was.no" = "Deine Antwort: nein";
+"source.gil" = "Gesund ins Leben, Stand 2018";
+"source.efsa" = "EFSA, Stand 2015";
+"lexicon.depends" = "Kommt darauf an:";
+"lexq.softcheese" = "Ist er aus pasteurisierter Milch und isst du ihn ohne Rinde (oder heiß überbacken)?";
+"lexq.bluecheese" = "Ist er in einer Soße oder im Ofen durcherhitzt?";
+"lexq.feta" = "Steht „pasteurisiert“ oder „aus wärmebehandelter Milch“ auf der Packung?";
+"lexq.softice" = "Ist es abgepacktes Eis aus dem Supermarkt?";
+"lexq.salami" = "Ist sie mitgebacken und richtig heiß, zum Beispiel auf der Pizza?";
+"lexq.doener" = "Ist das Fleisch frisch und heiß abgeschnitten?";
+"lexq.smokedsalmon" = "Wird er im Ofen oder in der Pfanne ganz durcherhitzt?";
+"lexq.hotsmoked" = "Wird er vor dem Essen noch einmal richtig erhitzt?";
+"lexq.tiramisu" = "Ist es bestimmt ohne rohes Ei gemacht?";
+"lexq.sprouts" = "Werden sie gekocht oder gebraten?";
+"lexq.frozenberries" = "Werden sie vor dem Essen aufgekocht?";
+"lexq.delisalad" = "Ist er selbst gemacht und durchgehend gekühlt?";
+"risk.listeria" = "Risiko: Listerien";
+"risk.toxoplasma" = "Risiko: Toxoplasmose";
+"risk.salmonella" = "Risiko: Salmonellen";
+"risk.raw_egg" = "Risiko: rohes Ei (Salmonellen)";
+"risk.alcohol" = "Risiko: Alkohol";
+"risk.caffeine" = "Risiko: Koffein";
+"risk.mercury" = "Risiko: Quecksilber";
+"risk.vitamin_a" = "Risiko: zu viel Vitamin A";
+"risk.herbal" = "Risiko: Kräuter und Wirkstoffe";
+"risk.sweetener" = "Risiko: Süßstoff";
+"home.caffeine.source" = "Richtwert höchstens 200 mg am Tag (EFSA, Stand 2015). Mengen je Getränk sind Durchschnittswerte.";

@@ -48,6 +48,7 @@ enum Pregnancy {
             defaults.set(dueDate(fromWeek: week).timeIntervalSince1970, forKey: dueKey)
         }
         if let diet = answers["diet"] { defaults.set(diet, forKey: dietKey) }
+        if let toxo = answers["toxo"] { defaults.set(toxo, forKey: toxoKey) }
     }
 
     /// "SSW 23+4" bzw. "Week 23 + 4 days".
@@ -153,20 +154,26 @@ enum SupplementLog {
     }
 }
 
-// MARK: - Sicherheits-Regeln der App
+// MARK: - Regeln der App
 
-/// Die App kann die Einschätzung der KI nur strenger machen, nie milder ("im Zweifel Rot").
+/// Ampel aus KI-Antwort, Tabelle auf dem Gerät und Antworten der Nutzerin.
+/// Rot nur bei belegtem Risiko; was von Zubereitung oder Herkunft abhängt, ist Gelb mit einer Frage.
+/// Unlesbar oder kein Essen ergibt kein Urteil ("bitte neu fotografieren").
 enum SafetyRules {
-    /// Endgültige Ampel aus KI-Antwort, eigener Wortliste und Koffein des Tages.
-    static func finalVerdict(_ analysis: FoodCheckAnalysis, caffeineToday: Int = 0) -> Verdict {
-        guard analysis.isFood, analysis.photoQuality != "poor" else { return .unclear }
-        var verdict = Verdict(raw: analysis.verdict)
+    /// Antworten auf die Entscheidungsfragen, je Zutat-Name: `true` = ja.
+    typealias Answers = [String: Bool]
+
+    static func finalVerdict(_ analysis: FoodCheckAnalysis, caffeineToday: Int = 0, answers: Answers = [:]) -> Verdict {
+        guard analysis.isUsable else { return .unclear }
+        var verdict: Verdict = .ok
         for item in analysis.items {
-            verdict = max(verdict, itemVerdict(item))
+            verdict = max(verdict, itemVerdict(item, answer: answers[item.name]))
         }
-        if let net = KeywordNet.level(for: analysis.dishName) { verdict = max(verdict, net) }
+        // Ohne Zutaten-Treffer gilt das KI-Urteil, außer es wurde durch Antworten geklärt.
+        if answers.isEmpty { verdict = max(verdict, Verdict(raw: analysis.verdict) == .unclear ? .caution : Verdict(raw: analysis.verdict)) }
+        if let table = Lexicon.match(analysis.dishName), table.ifYes == nil { verdict = max(verdict, table.verdict) }
         if analysis.containsAlcohol { verdict = max(verdict, .avoid) }
-        // "Nichts gefunden" ist nie Grün, wenn die KI selbst unsicher ist (Messlatte A12).
+        // Unsicher gelesen ist nie Grün (Messlatte A12).
         if analysis.confidence == "low" { verdict = max(verdict, .caution) }
         if analysis.caffeineMg > 0, caffeineToday + analysis.caffeineMg > Caffeine.dailyLimit {
             verdict = max(verdict, .caution)
@@ -174,54 +181,69 @@ enum SafetyRules {
         return verdict
     }
 
-    /// Ampel einer Zutat: KI-Stufe oder strenger, wenn die Wortliste anschlägt.
-    static func itemVerdict(_ item: FoodItem) -> Verdict {
+    /// Die Frage, die eine gelbe Zutat entscheidet (von der KI, sonst aus der Tabelle), mit den Stufen je Antwort.
+    static func decidingQuestion(_ item: FoodItem) -> (text: String, yes: Verdict, no: Verdict)? {
+        guard baseVerdict(item) == .caution, item.risk != "alcohol" else { return nil }
+        if !item.question.isEmpty {
+            return (item.question, Verdict(raw: item.ifYes), Verdict(raw: item.ifNo))
+        }
+        if let entry = Lexicon.match(item.name), let question = entry.question, let yes = entry.ifYes, let no = entry.ifNo {
+            return (question, yes, no)
+        }
+        return nil
+    }
+
+    /// Stufe einer Zutat ohne Antwort: KI-Stufe, mindestens die Stufe aus der Tabelle; Alkohol immer Rot.
+    static func baseVerdict(_ item: FoodItem) -> Verdict {
         var verdict = Verdict(raw: item.status)
         if verdict == .unclear { verdict = .caution }
-        if let net = KeywordNet.level(for: item.name) { verdict = max(verdict, net) }
-        if item.risk == "alcohol" { verdict = max(verdict, .avoid) }
+        if let table = Lexicon.match(item.name) { verdict = max(verdict, table.verdict) }
+        if item.risk == "alcohol" || AlcoholNet.contains(item.name) { verdict = .avoid }
         return verdict
     }
 
-    /// Zutaten nach Strenge sortiert (Rot zuerst).
-    static func sortedItems(_ analysis: FoodCheckAnalysis) -> [FoodItem] {
+    /// Stufe einer Zutat; eine Antwort auf die Entscheidungsfrage ersetzt Gelb durch das Ergebnis der Antwort.
+    static func itemVerdict(_ item: FoodItem, answer: Bool? = nil) -> Verdict {
+        let base = baseVerdict(item)
+        guard let answer, let question = decidingQuestion(item) else { return base }
+        let decided = answer ? question.yes : question.no
+        return decided == .unclear ? .caution : decided
+    }
+
+    /// Kommt die Einstufung aus der Tabelle auf dem Gerät?
+    static func fromTable(_ item: FoodItem) -> LexiconEntry? { Lexicon.match(item.name) }
+
+    /// Zutaten nach Stufe sortiert (Rot zuerst).
+    static func sortedItems(_ analysis: FoodCheckAnalysis, answers: Answers = [:]) -> [FoodItem] {
         analysis.items.enumerated().sorted { lhs, rhs in
-            let left = itemVerdict(lhs.element), right = itemVerdict(rhs.element)
+            let left = itemVerdict(lhs.element, answer: answers[lhs.element.name])
+            let right = itemVerdict(rhs.element, answer: answers[rhs.element.name])
             return left == right ? lhs.offset < rhs.offset : left > right
         }.map(\.element)
     }
 }
 
-/// Sicherheitsnetz: bekannte Risiko-Lebensmittel, falls die KI sie milder bewertet.
-enum KeywordNet {
-    /// Ganze Wörter (kurz und mehrdeutig, z. B. "Wein" nicht in "Weintrauben").
-    private static let avoidWords = ["wein", "wine", "bier", "beer", "sekt", "rum", "gin", "wodka", "vodka", "likör",
-                                     "mett", "leber", "liver", "austern", "auster", "oyster", "oysters", "sake"]
-    /// Wortteile (eindeutig genug, um auch in zusammengesetzten Wörtern zu gelten).
-    private static let avoidParts = ["rohmilch", "raw milk", "raw-milk", "sushi", "sashimi", "tatar", "tartare", "carpaccio",
-                                     "räucherlachs", "raeucherlachs", "smoked salmon", "graved", "gravlax", "ceviche",
-                                     "tiramisu", "energy", "rotwein", "weißwein", "weisswein", "prosecco", "champagner",
-                                     "champagne", "cocktail", "aperol", "parmaschinken", "serrano", "prosciutto",
-                                     "teewurst", "zwiebelmett", "leberwurst", "leberpastete", "pâté", "schwertfisch",
-                                     "swordfish", "haifisch", "shark", "tonic", "bitter lemon", "rohes ei", "raw egg",
-                                     "mousse au chocolat", "zabaione", "mascarpone-creme", "keksteig", "cookie dough"]
-    private static let cautionWords = ["brie", "camembert", "gorgonzola", "roquefort", "feta", "kaffee", "coffee",
-                                       "espresso", "cappuccino", "latte", "cola", "matcha"]
-    private static let cautionParts = ["thunfisch", "tuna", "lakritz", "liquorice", "licorice", "softeis", "soft serve",
-                                       "sprossen", "sprouts", "schimmelkäse", "blauschimmel", "salbeitee", "sage tea",
-                                       "himbeerblättertee", "raspberry leaf", "räucherforelle", "makrele", "feinkostsalat"]
+/// Alkohol ist in jeder Menge Rot (ganze Wörter, damit "Weintrauben" nicht anschlägt).
+enum AlcoholNet {
+    private static let words = ["wein", "wine", "bier", "beer", "sekt", "rum", "gin", "wodka", "vodka", "likör", "sake",
+                                "prosecco", "champagner", "champagne", "rotwein", "weißwein", "weisswein", "aperol", "amaretto"]
 
-    static func level(for text: String) -> Verdict? {
+    static func contains(_ text: String) -> Bool {
         let lower = text.lowercased()
-        guard !lower.isEmpty else { return nil }
-        let words = Set(lower.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty })
-        if avoidParts.contains(where: { lower.contains($0) }) || avoidWords.contains(where: { words.contains($0) }) {
-            return .avoid
-        }
-        if cautionParts.contains(where: { lower.contains($0) }) || cautionWords.contains(where: { words.contains($0) }) {
-            return .caution
-        }
-        return nil
+        if lower.contains("alkoholfrei") || lower.contains("alcohol-free") || lower.contains("non-alcoholic") { return false }
+        let found = Set(lower.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty })
+        return words.contains { found.contains($0) }
+    }
+}
+
+// MARK: - Name des Risikos
+
+/// Name des Risikos (Listerien, Toxoplasmose …) für gelbe und rote Zutaten.
+enum RiskName {
+    static let known = ["listeria", "toxoplasma", "salmonella", "raw_egg", "alcohol", "caffeine", "mercury", "vitamin_a", "herbal", "sweetener"]
+
+    static func text(_ risk: String) -> String? {
+        known.contains(risk) ? T("risk.\(risk)") : nil
     }
 }
 

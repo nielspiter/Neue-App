@@ -115,12 +115,11 @@ enum AppRecipe {
                 kind: .number(unit: T("q.week.unit"), range: 1...42, step: 1, defaultValue: { _ in 12 })
             ),
             OnboardingQuestion(
-                id: "diet", title: T("q.diet.title"), subtitle: T("q.diet.sub"),
+                id: "toxo", title: T("q.toxo.title"), subtitle: T("q.toxo.sub"),
                 kind: .choice([
-                    OnboardingOption("mixed", title: T("diet.mixed"), systemImage: "fork.knife"),
-                    OnboardingOption("pescetarian", title: T("diet.pescetarian"), systemImage: "fish.fill"),
-                    OnboardingOption("vegetarian", title: T("diet.vegetarian"), systemImage: "carrot.fill"),
-                    OnboardingOption("vegan", title: T("diet.vegan"), systemImage: "leaf.fill")
+                    OnboardingOption("unknown", title: T("toxo.unknown"), systemImage: "questionmark.circle"),
+                    OnboardingOption("immune", title: T("toxo.immune"), systemImage: "checkmark.shield"),
+                    OnboardingOption("not_immune", title: T("toxo.not_immune"), systemImage: "shield.slash")
                 ])
             )
         ]

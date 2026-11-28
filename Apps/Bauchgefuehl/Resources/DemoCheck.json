@@ -12,29 +12,41 @@
       "name": "Ei in der Soße",
       "status": "caution",
       "risk": "raw_egg",
-      "reason": "In Carbonara stockt das Ei oft nur leicht, so können Salmonellen überleben.",
-      "safer_option": "Soße so lange erhitzen, bis das Ei fest ist, oder eine Variante mit Sahne wählen."
+      "reason": "Ob das Ei durchgegart ist, sehe ich auf dem Foto nicht. In Carbonara stockt es oft nur leicht.",
+      "safer_option": "Soße so lange erhitzen, bis das Ei fest ist, oder eine Variante mit Sahne wählen.",
+      "question": "Ist das Ei in der Soße ganz fest geworden?",
+      "if_yes": "ok",
+      "if_no": "avoid"
     },
     {
       "name": "Speck (Pancetta)",
       "status": "ok",
       "risk": "none",
       "reason": "Knusprig gebraten ist Speck durcherhitzt.",
-      "safer_option": ""
+      "safer_option": "",
+      "question": "",
+      "if_yes": "ok",
+      "if_no": "ok"
     },
     {
       "name": "Parmesan",
       "status": "ok",
       "risk": "listeria",
       "reason": "Lang gereifter Hartkäse gilt als unbedenklich, auch aus Rohmilch.",
-      "safer_option": "Die Rinde nicht mitessen."
+      "safer_option": "Die Rinde nicht mitessen.",
+      "question": "",
+      "if_yes": "ok",
+      "if_no": "ok"
     },
     {
       "name": "Spaghetti",
       "status": "ok",
       "risk": "none",
       "reason": "Gekochte Nudeln sind unproblematisch.",
-      "safer_option": ""
+      "safer_option": "",
+      "question": "",
+      "if_yes": "ok",
+      "if_no": "ok"
     }
   ],
   "caffeine_mg": 0,

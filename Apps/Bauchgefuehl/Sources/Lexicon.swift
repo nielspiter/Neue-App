@@ -1,11 +1,18 @@
 import Foundation
 
-/// Lebensmittel-Liste zum Nachschlagen, ohne Foto und ohne Internet.
-/// Einstufung nach den Empfehlungen des Netzwerks „Gesund ins Leben“ (BZfE); Texte unter `lex.<id>` und `lex.<id>.d`.
+/// Geprüfte Tabelle auf dem Gerät: Lebensmittel mit Einstufung, Grund, Entscheidungsfrage und Quelle.
+/// Sie dient zum Nachschlagen (ohne Foto, ohne Internet) und als Grund-Einstufung für erkannte Zutaten.
+/// Texte unter `lex.<id>`, `lex.<id>.d` und, falls es eine Frage gibt, `lexq.<id>`.
 struct LexiconEntry: Identifiable, Hashable {
     let id: String
     let verdict: Verdict
     let category: Category
+    /// Suchwörter (klein geschrieben). Kurze Wörter zählen nur als ganzes Wort, lange auch als Wortteil.
+    let keywords: [String]
+    /// Bei Gelb: Antwort "ja" bzw. "nein" auf die Frage `lexq.<id>` ergibt diese Stufe. `nil` = keine Frage.
+    let ifYes: Verdict?
+    let ifNo: Verdict?
+    let source: Source
 
     enum Category: String, CaseIterable, Identifiable {
         case dairy, meat, fish, eggs, drinks, plants
@@ -23,70 +30,106 @@ struct LexiconEntry: Identifiable, Hashable {
         }
     }
 
+    /// Quelle mit Stand. Texte unter `source.<rawValue>`.
+    enum Source: String {
+        /// Netzwerk Gesund ins Leben (BZfE): Handlungsempfehlungen Ernährung in der Schwangerschaft, Stand 2018.
+        case gil
+        /// EFSA: Gutachten zur Sicherheit von Koffein, 2015 (höchstens 200 mg am Tag in der Schwangerschaft).
+        case efsa
+    }
+
+    init(_ id: String, _ verdict: Verdict, _ category: Category, _ keywords: [String],
+         yes: Verdict? = nil, no: Verdict? = nil, source: Source = .gil) {
+        self.id = id
+        self.verdict = verdict
+        self.category = category
+        self.keywords = keywords
+        self.ifYes = yes
+        self.ifNo = no
+        self.source = source
+    }
+
     var name: String { T("lex.\(id)") }
     var detail: String { T("lex.\(id).d") }
+    var question: String? { ifYes == nil ? nil : T("lexq.\(id)") }
+    var sourceText: String { T("source.\(source.rawValue)") }
 }
 
 enum Lexicon {
     static let entries: [LexiconEntry] = [
         // Milch und Käse
-        LexiconEntry(id: "rawmilk", verdict: .avoid, category: .dairy),
-        LexiconEntry(id: "rawmilkcheese", verdict: .avoid, category: .dairy),
-        LexiconEntry(id: "softcheese", verdict: .caution, category: .dairy),
-        LexiconEntry(id: "bluecheese", verdict: .avoid, category: .dairy),
-        LexiconEntry(id: "hardcheese", verdict: .ok, category: .dairy),
-        LexiconEntry(id: "mozzarella", verdict: .ok, category: .dairy),
-        LexiconEntry(id: "feta", verdict: .caution, category: .dairy),
-        LexiconEntry(id: "yogurt", verdict: .ok, category: .dairy),
-        LexiconEntry(id: "softice", verdict: .caution, category: .dairy),
+        LexiconEntry("rawmilk", .avoid, .dairy, ["rohmilch", "vorzugsmilch", "raw milk"]),
+        LexiconEntry("rawmilkcheese", .avoid, .dairy, ["rohmilchkäse", "raw-milk cheese", "raw milk cheese", "au lait cru"]),
+        LexiconEntry("softcheese", .caution, .dairy, ["brie", "camembert", "weichkäse", "soft cheese"], yes: .ok, no: .avoid),
+        LexiconEntry("bluecheese", .caution, .dairy, ["gorgonzola", "roquefort", "blauschimmel", "blue cheese"], yes: .ok, no: .avoid),
+        LexiconEntry("hardcheese", .ok, .dairy, ["gouda", "emmentaler", "parmesan", "bergkäse", "cheddar", "hartkäse"]),
+        LexiconEntry("mozzarella", .ok, .dairy, ["mozzarella", "frischkäse", "quark", "cream cheese", "ricotta"]),
+        LexiconEntry("feta", .caution, .dairy, ["feta", "schafskäse", "hirtenkäse"], yes: .ok, no: .avoid),
+        LexiconEntry("yogurt", .ok, .dairy, ["joghurt", "yogurt", "yoghurt"]),
+        LexiconEntry("softice", .caution, .dairy, ["softeis", "soft serve"], yes: .ok, no: .caution),
         // Fleisch und Wurst
-        LexiconEntry(id: "mett", verdict: .avoid, category: .meat),
-        LexiconEntry(id: "salami", verdict: .avoid, category: .meat),
-        LexiconEntry(id: "rawham", verdict: .avoid, category: .meat),
-        LexiconEntry(id: "cookedham", verdict: .ok, category: .meat),
-        LexiconEntry(id: "steakrare", verdict: .avoid, category: .meat),
-        LexiconEntry(id: "steakdone", verdict: .ok, category: .meat),
-        LexiconEntry(id: "liver", verdict: .avoid, category: .meat),
-        LexiconEntry(id: "doener", verdict: .caution, category: .meat),
+        LexiconEntry("mett", .avoid, .meat, ["mett", "tatar", "tartare", "carpaccio", "hackepeter"]),
+        LexiconEntry("salami", .caution, .meat, ["salami", "teewurst", "rohwurst", "chorizo", "pepperoni"], yes: .ok, no: .avoid),
+        LexiconEntry("rawham", .avoid, .meat, ["parmaschinken", "serrano", "prosciutto", "rohschinken", "schwarzwälder schinken", "cured ham"]),
+        LexiconEntry("cookedham", .ok, .meat, ["kochschinken", "putenbrust", "cooked ham"]),
+        LexiconEntry("steakrare", .avoid, .meat, ["medium rare", "blutig", "rosa gebraten", "rare steak"]),
+        LexiconEntry("steakdone", .ok, .meat, ["durchgebraten", "well done"]),
+        LexiconEntry("liver", .avoid, .meat, ["leber", "liver", "leberwurst", "leberpastete", "pâté"]),
+        LexiconEntry("doener", .caution, .meat, ["döner", "doener", "gyros", "kebab"], yes: .ok, no: .avoid),
         // Fisch
-        LexiconEntry(id: "sushiraw", verdict: .avoid, category: .fish),
-        LexiconEntry(id: "sushiveg", verdict: .ok, category: .fish),
-        LexiconEntry(id: "smokedsalmon", verdict: .avoid, category: .fish),
-        LexiconEntry(id: "hotsmoked", verdict: .caution, category: .fish),
-        LexiconEntry(id: "tuna", verdict: .caution, category: .fish),
-        LexiconEntry(id: "salmoncooked", verdict: .ok, category: .fish),
-        LexiconEntry(id: "oysters", verdict: .avoid, category: .fish),
-        LexiconEntry(id: "swordfish", verdict: .avoid, category: .fish),
+        LexiconEntry("sushiraw", .avoid, .fish, ["sashimi", "roher fisch", "raw fish", "ceviche", "poke mit lachs"]),
+        LexiconEntry("sushiveg", .ok, .fish, ["maki gurke", "avocado maki", "kappa maki", "inside out vegetarisch"]),
+        LexiconEntry("smokedsalmon", .caution, .fish, ["räucherlachs", "raeucherlachs", "smoked salmon", "graved", "gravlax"], yes: .ok, no: .avoid),
+        LexiconEntry("hotsmoked", .caution, .fish, ["räucherforelle", "makrele geräuchert", "stremellachs", "hot-smoked", "smoked mackerel"], yes: .ok, no: .avoid),
+        LexiconEntry("tuna", .caution, .fish, ["thunfisch", "tuna"]),
+        LexiconEntry("salmoncooked", .ok, .fish, ["lachsfilet gebraten", "hering", "seelachs", "fischstäbchen", "fish fingers"]),
+        LexiconEntry("oysters", .avoid, .fish, ["austern", "auster", "oyster", "oysters"]),
+        LexiconEntry("swordfish", .avoid, .fish, ["schwertfisch", "swordfish", "haifisch", "shark", "königsmakrele", "king mackerel"]),
         // Eier und Süßes
-        LexiconEntry(id: "softegg", verdict: .avoid, category: .eggs),
-        LexiconEntry(id: "hardegg", verdict: .ok, category: .eggs),
-        LexiconEntry(id: "homemayo", verdict: .avoid, category: .eggs),
-        LexiconEntry(id: "jarmayo", verdict: .ok, category: .eggs),
-        LexiconEntry(id: "tiramisu", verdict: .avoid, category: .eggs),
-        LexiconEntry(id: "dough", verdict: .avoid, category: .eggs),
-        LexiconEntry(id: "liquorice", verdict: .caution, category: .eggs),
+        LexiconEntry("softegg", .avoid, .eggs, ["weiches ei", "wachsweich", "soft-boiled", "runny yolk", "spiegelei flüssig"]),
+        LexiconEntry("hardegg", .ok, .eggs, ["hartgekocht", "hart gekocht", "hard-boiled", "rührei"]),
+        LexiconEntry("homemayo", .avoid, .eggs, ["hausgemachte mayonnaise", "selbst gemachte mayo", "aioli", "homemade mayo"]),
+        LexiconEntry("jarmayo", .ok, .eggs, ["mayonnaise aus dem glas", "jar mayo"]),
+        LexiconEntry("tiramisu", .caution, .eggs, ["tiramisu", "mousse au chocolat", "zabaione", "chocolate mousse"], yes: .ok, no: .avoid),
+        LexiconEntry("dough", .avoid, .eggs, ["keksteig", "kuchenteig roh", "cookie dough", "roher teig"]),
+        LexiconEntry("liquorice", .caution, .eggs, ["lakritz", "liquorice", "licorice"]),
         // Getränke
-        LexiconEntry(id: "alcohol", verdict: .avoid, category: .drinks),
-        LexiconEntry(id: "alcfreebeer", verdict: .avoid, category: .drinks),
-        LexiconEntry(id: "coffee", verdict: .caution, category: .drinks),
-        LexiconEntry(id: "energy", verdict: .avoid, category: .drinks),
-        LexiconEntry(id: "tonic", verdict: .avoid, category: .drinks),
-        LexiconEntry(id: "herbaltea", verdict: .caution, category: .drinks),
-        LexiconEntry(id: "water", verdict: .ok, category: .drinks),
+        LexiconEntry("alcohol", .avoid, .drinks, ["wein", "wine", "bier", "beer", "sekt", "prosecco", "cocktail", "likör", "schnaps"]),
+        LexiconEntry("alcfreebeer", .avoid, .drinks, ["alkoholfreies bier", "alcohol-free beer", "non-alcoholic beer"]),
+        LexiconEntry("coffee", .caution, .drinks, ["kaffee", "coffee", "espresso", "cappuccino", "latte macchiato", "schwarztee", "black tea"], source: .efsa),
+        LexiconEntry("energy", .avoid, .drinks, ["energydrink", "energy drink", "energy-drink"], source: .efsa),
+        LexiconEntry("tonic", .avoid, .drinks, ["tonic", "bitter lemon"]),
+        LexiconEntry("herbaltea", .caution, .drinks, ["salbeitee", "pfefferminztee", "himbeerblättertee", "fencheltee", "herbal tea"]),
+        LexiconEntry("water", .ok, .drinks, ["wasser", "water", "saftschorle"]),
         // Obst, Gemüse, Sonstiges
-        LexiconEntry(id: "baggedsalad", verdict: .avoid, category: .plants),
-        LexiconEntry(id: "sprouts", verdict: .avoid, category: .plants),
-        LexiconEntry(id: "frozenberries", verdict: .caution, category: .plants),
-        LexiconEntry(id: "fruit", verdict: .ok, category: .plants),
-        LexiconEntry(id: "delisalad", verdict: .caution, category: .plants),
-        LexiconEntry(id: "honey", verdict: .ok, category: .plants)
+        LexiconEntry("baggedsalad", .avoid, .plants, ["abgepackter salat", "salatmischung", "bagged salad", "pre-cut salad"]),
+        LexiconEntry("sprouts", .caution, .plants, ["sprossen", "keimlinge", "sprouts"], yes: .ok, no: .avoid),
+        LexiconEntry("frozenberries", .caution, .plants, ["tiefkühlbeeren", "tk-beeren", "frozen berries"], yes: .ok, no: .avoid),
+        LexiconEntry("fruit", .ok, .plants, ["obst", "gemüse", "fruit", "vegetables", "ingwer", "ginger"]),
+        LexiconEntry("delisalad", .caution, .plants, ["nudelsalat", "kartoffelsalat", "fleischsalat", "eiersalat", "pasta salad", "potato salad"], yes: .ok, no: .caution),
+        LexiconEntry("honey", .ok, .plants, ["honig", "honey"])
     ]
 
     static func search(_ query: String, in category: LexiconEntry.Category? = nil) -> [LexiconEntry] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return entries.filter { entry in
             (category == nil || entry.category == category)
-                && (trimmed.isEmpty || entry.name.lowercased().contains(trimmed) || entry.detail.lowercased().contains(trimmed))
+                && (trimmed.isEmpty || entry.name.lowercased().contains(trimmed) || entry.detail.lowercased().contains(trimmed)
+                    || entry.keywords.contains { $0.contains(trimmed) })
         }
+    }
+
+    /// Tabellen-Eintrag zu einer erkannten Zutat (strengster Treffer zuerst), oder `nil`.
+    static func match(_ text: String) -> LexiconEntry? {
+        let lower = text.lowercased()
+        guard !lower.isEmpty else { return nil }
+        let words = Set(lower.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty })
+        let hits = entries.filter { entry in
+            entry.keywords.contains { keyword in
+                // Kurze Wörter nur ganz ("Wein" nicht in "Weintrauben", "Mett" nicht in "Mettwurst-frei").
+                keyword.count < 6 && !keyword.contains(" ") ? words.contains(keyword) : lower.contains(keyword)
+            }
+        }
+        return hits.max { $0.verdict < $1.verdict }
     }
 }

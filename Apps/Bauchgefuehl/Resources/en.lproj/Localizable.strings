@@ -10,14 +10,14 @@
 /* Questions (at most three pages before the first photo) */
 "q.welcome.title" = "Can I eat this?";
 "q.welcome.sub" = "Take a photo of your meal, a package or the menu. Bauchgefühl tells you whether it suits your pregnancy.";
-"q.welcome.b1" = "Traffic light for every ingredient, with the reason and a safe alternative";
+"q.welcome.b1" = "Traffic light for every ingredient, with the reason and a better alternative";
 "q.welcome.b2" = "Daily caffeine counter and a reminder for folic acid and iodine";
-"q.welcome.b3" = "Careful, based on public guidance for pregnancy. For questions about your health: ask your midwife or doctor";
+"q.welcome.b3" = "Based on public pregnancy guidance. For questions about your health: ask your midwife or doctor";
 "q.week.title" = "Which week are you in?";
 "q.week.sub" = "We use it to work out your due date. You can enter the exact date in your profile.";
 "q.week.unit" = "weeks";
 "q.diet.title" = "How do you eat?";
-"q.diet.sub" = "So we can suggest fitting tips and safe alternatives.";
+"q.diet.sub" = "So we can suggest fitting tips and alternatives.";
 "q.finish" = "Check my first meal";
 "diet.mixed" = "Everything";
 "diet.pescetarian" = "Fish, no meat";
@@ -39,18 +39,18 @@
 "scan.step.4" = "Counting caffeine …";
 
 /* Traffic light */
-"verdict.ok" = "Fine";
+"verdict.ok" = "Nothing stands out";
 "verdict.ok.short" = "Fine";
 "verdict.caution" = "With care";
 "verdict.caution.short" = "Care";
 "verdict.avoid" = "Better not";
 "verdict.avoid.short" = "Better not";
-"verdict.unclear" = "Can't tell for sure";
-"verdict.unclear.short" = "Unclear";
+"verdict.unclear" = "Please take a new photo";
+"verdict.unclear.short" = "No verdict";
 
 /* Result */
 "result.items.title" = "Ingredients at a glance";
-"result.safe.title" = "How to make it safer";
+"result.safe.title" = "How to lower the risk";
 "result.check.title" = "Please check yourself";
 "result.good.title" = "Good for you";
 "result.stricter" = "Bauchgefühl rated this more strictly: when in doubt, better be careful.";
@@ -61,11 +61,11 @@
 "result.save" = "Save to history";
 "result.another" = "Check something else";
 "result.retake" = "New photo";
-"result.unusable.title" = "I can't see any food here";
-"result.unusable.body" = "Take a closer photo of the plate, package or label in good light.";
+"result.unusable.title" = "I can't read this reliably";
+"result.unusable.body" = "Take a closer photo of the plate, the package or the whole ingredient list in good light. Without the full picture I'd rather not give a verdict.";
 "result.unusable.free" = "This check didn't cost you anything.";
-"disclaimer.midwife" = "A careful estimate, no guarantee and no medical advice. For questions about your health, ask your midwife or doctor.";
-"disclaimer.sources" = "Based on the guidance of the German network Gesund ins Leben (BZfE), the DGE and the EFSA.";
+"disclaimer.midwife" = "An estimate, no guarantee and no medical advice. For questions about your health, ask your midwife or doctor.";
+"disclaimer.sources" = "Based on: German network Gesund ins Leben, recommendations (as of 2018); caffeine: EFSA (2015). Each ingredient says whether its level comes from this table or is an AI estimate.";
 "caffeine.a11y" = "Caffeine today %d of %d milligrams";
 
 /* Nutrients */
@@ -115,7 +115,7 @@
 "home.recent.all" = "See full history";
 
 /* Tips per trimester */
-"tip.t1.1" = "Folic acid matters most now: 400 µg a day are recommended until the end of week 12. Talk to your doctor about taking it.";
+"tip.t1.1" = "Folic acid matters most now, ideally every day until the end of week 12. Discuss the amount with your doctor.";
 "tip.t1.2" = "You don't need to eat for two. In the first trimester you need no extra calories, but more vitamins.";
 "tip.t1.3" = "Wash fruit and vegetables well and cook meat and eggs through: this protects you from toxoplasmosis and listeria.";
 "tip.t2.1" = "From now on about 250 extra kcal a day are enough, for example a slice of wholegrain bread with cheese and tomato.";
@@ -153,9 +153,9 @@
 "lex.rawmilkcheese" = "Raw-milk cheese (soft)";
 "lex.rawmilkcheese.d" = "If the label says \"raw milk\", better not. Exception: long-matured hard cheese without the rind.";
 "lex.softcheese" = "Brie, camembert (pasteurised)";
-"lex.softcheese.d" = "From pasteurised milk, eat fresh and without the rind. Baked until hot, it's fine.";
+"lex.softcheese.d" = "Depends on the milk and the rind. From pasteurised milk, fresh and without the rind, it's fine. Baked until hot, too.";
 "lex.bluecheese" = "Blue cheese (gorgonzola, roquefort)";
-"lex.bluecheese.d" = "Better avoid, hard to judge even when pasteurised. Heated through in a sauce it is fine.";
+"lex.bluecheese.d" = "Depends on how it's served. Better not cold; heated through in a sauce it's fine.";
 "lex.hardcheese" = "Hard cheese (gouda, emmental, parmesan)";
 "lex.hardcheese.d" = "Fine, but don't eat the rind. Grated cheese from a bag is best heated.";
 "lex.mozzarella" = "Mozzarella, cream cheese, quark";
@@ -165,13 +165,13 @@
 "lex.yogurt" = "Yoghurt, pasteurised milk";
 "lex.yogurt.d" = "Fine and a good source of calcium and iodine.";
 "lex.softice" = "Soft serve, loose ice cream";
-"lex.softice.d" = "Machines can carry germs. Packaged ice cream from the supermarket is the safe choice.";
+"lex.softice.d" = "Machines can carry germs. Packaged ice cream from the supermarket is the better choice.";
 "lex.mett" = "Raw minced meat, tartare, carpaccio";
 "lex.mett.d" = "Raw meat can contain toxoplasma and salmonella. Avoid during pregnancy.";
 "lex.salami" = "Salami and other raw sausages";
-"lex.salami.d" = "Cured raw, so better not. Baked on a pizza and piping hot, it is fine.";
+"lex.salami.d" = "Cold, it's cured raw, so better not. Baked on a pizza and piping hot, it's fine.";
 "lex.rawham" = "Cured ham (Parma, Serrano)";
-"lex.rawham.d" = "Air-dried and not heated. Cooked ham is the safe choice.";
+"lex.rawham.d" = "Air-dried and not heated. Cooked ham is the better choice.";
 "lex.cookedham" = "Cooked ham, turkey breast";
 "lex.cookedham.d" = "Cooked and fine. Have it sliced fresh or use the pack up quickly.";
 "lex.steakrare" = "Steak pink or rare";
@@ -181,15 +181,15 @@
 "lex.liver" = "Liver, liver sausage, pâté";
 "lex.liver.d" = "Very high in vitamin A, which can harm the baby. Avoid, especially in the first trimester.";
 "lex.doener" = "Doner kebab, gyros";
-"lex.doener.d" = "The meat must be freshly cut and hot. Better skip the salad and sauce.";
+"lex.doener.d" = "Depends on the meat: freshly cut and hot, it's fine. Better skip the salad and sauce.";
 "lex.sushiraw" = "Sushi with raw fish, sashimi";
 "lex.sushiraw.d" = "Raw fish can contain listeria and parasites. Choose sushi with cooked fish or vegetables.";
 "lex.sushiveg" = "Vegetarian sushi or with cooked fish";
 "lex.sushiveg.d" = "Fine with cucumber, avocado, omelette or cooked prawn. Eat it freshly made.";
 "lex.smokedsalmon" = "Smoked salmon, gravlax";
-"lex.smokedsalmon.d" = "Cold-smoked or cured, so raw. Heated through in the oven or pan, it's fine.";
+"lex.smokedsalmon.d" = "Cold-smoked or cured means raw. Heated through in the oven or pan, it's fine.";
 "lex.hotsmoked" = "Hot-smoked fish (mackerel, trout)";
-"lex.hotsmoked.d" = "Can still contain listeria. Safest to heat it through again.";
+"lex.hotsmoked.d" = "Can still contain listeria. Heated through again, it's fine.";
 "lex.tuna" = "Canned tuna";
 "lex.tuna.d" = "Can contain mercury. A small portion now and then is fine.";
 "lex.salmoncooked" = "Salmon, herring, pollock cooked";
@@ -203,17 +203,17 @@
 "lex.hardegg" = "Hard-boiled egg, well-done scrambled egg";
 "lex.hardegg.d" = "Fine and a good source of protein.";
 "lex.homemayo" = "Homemade mayonnaise, aioli";
-"lex.homemayo.d" = "Made with raw egg. Mayonnaise from a jar is the safe choice.";
+"lex.homemayo.d" = "Made with raw egg. Mayonnaise from a jar is the better choice.";
 "lex.jarmayo" = "Mayonnaise from a jar";
 "lex.jarmayo.d" = "Made with heat-treated egg and fine.";
 "lex.tiramisu" = "Tiramisu, chocolate mousse";
-"lex.tiramisu.d" = "Usually made with raw egg. Only if surely made without raw egg, for example at home with cream.";
+"lex.tiramisu.d" = "Depends on the egg. Usually made with raw egg, then better not. Made without raw egg, for example with cream, it's fine.";
 "lex.dough" = "Raw cake or cookie dough";
 "lex.dough.d" = "Raw egg and raw flour can carry germs. Only nibble once baked.";
 "lex.liquorice" = "Liquorice";
 "lex.liquorice.d" = "Better avoid larger amounts. A piece now and then is fine.";
 "lex.alcohol" = "Wine, beer, sparkling wine, cocktails";
-"lex.alcohol.d" = "There is no safe amount of alcohol in pregnancy. Avoid desserts with alcohol too.";
+"lex.alcohol.d" = "There is no amount of alcohol in pregnancy without risk. Avoid desserts with alcohol too.";
 "lex.alcfreebeer" = "Alcohol-free beer";
 "lex.alcfreebeer.d" = "May contain up to 0.5 % alcohol. Choose 0.0 % versions instead.";
 "lex.coffee" = "Coffee, espresso, black tea";
@@ -235,7 +235,7 @@
 "lex.fruit" = "Fruit and vegetables, well washed";
 "lex.fruit.d" = "Highly recommended. Wash thoroughly to remove soil and germs.";
 "lex.delisalad" = "Deli salads (pasta, potato salad)";
-"lex.delisalad.d" = "Hard to judge from the counter. Homemade and chilled is the safe choice.";
+"lex.delisalad.d" = "Hard to judge from the counter. Homemade and chilled is the better choice.";
 "lex.honey" = "Honey";
 "lex.honey.d" = "Fine for you. Only babies under one year should not have honey.";
 
@@ -306,3 +306,44 @@
 "toxo.unknown" = "Don't know";
 "toxo.immune" = "Antibodies found";
 "toxo.not_immune" = "No antibodies";
+
+/* Runde 1: Bauvorgabe */
+"q.toxo.title" = "Have you had toxoplasmosis?";
+"q.toxo.sub" = "Your test result is in your maternity records. We then explain raw meat more precisely. You can change it later in your profile.";
+"result.ok.sub" = "Nothing stands out in this picture. What the photo can't show is listed with the ingredients below.";
+"result.menu.title" = "Dishes on the menu";
+"result.menu.ask" = "Ask: %@";
+"result.from.table" = "From the table: %@";
+"result.from.ai" = "AI estimate from the photo";
+"result.report" = "Result wrong? Report it";
+"answer.yes" = "Yes";
+"answer.no" = "No";
+"answer.unknown" = "Don't know: stays yellow";
+"answer.was.yes" = "Your answer: yes";
+"answer.was.no" = "Your answer: no";
+"source.gil" = "Gesund ins Leben, as of 2018";
+"source.efsa" = "EFSA, as of 2015";
+"lexicon.depends" = "It depends:";
+"lexq.softcheese" = "Is it made from pasteurised milk and eaten without the rind (or baked hot)?";
+"lexq.bluecheese" = "Is it heated through in a sauce or in the oven?";
+"lexq.feta" = "Does the package say “pasteurised” or “heat-treated milk”?";
+"lexq.softice" = "Is it packaged ice cream from the supermarket?";
+"lexq.salami" = "Is it baked and piping hot, for example on a pizza?";
+"lexq.doener" = "Is the meat freshly cut and hot?";
+"lexq.smokedsalmon" = "Will it be fully heated through in the oven or pan?";
+"lexq.hotsmoked" = "Will it be properly heated again before eating?";
+"lexq.tiramisu" = "Is it definitely made without raw egg?";
+"lexq.sprouts" = "Will they be boiled or fried?";
+"lexq.frozenberries" = "Will they be brought to the boil before eating?";
+"lexq.delisalad" = "Is it homemade and kept chilled the whole time?";
+"risk.listeria" = "Risk: listeria";
+"risk.toxoplasma" = "Risk: toxoplasmosis";
+"risk.salmonella" = "Risk: salmonella";
+"risk.raw_egg" = "Risk: raw egg (salmonella)";
+"risk.alcohol" = "Risk: alcohol";
+"risk.caffeine" = "Risk: caffeine";
+"risk.mercury" = "Risk: mercury";
+"risk.vitamin_a" = "Risk: too much vitamin A";
+"risk.herbal" = "Risk: herbs and active substances";
+"risk.sweetener" = "Risk: sweetener";
+"home.caffeine.source" = "Guide: at most 200 mg a day (EFSA, as of 2015). Amounts per drink are averages.";

@@ -8,7 +8,7 @@ final class BauchgefuehlTests: XCTestCase {
     }
 
     private func item(_ name: String, _ status: String, risk: String = "none") -> FoodItem {
-        FoodItem(name: name, status: status, risk: risk, reason: "", saferOption: "")
+        FoodItem(name: name, status: status, risk: risk, reason: "", saferOption: "", question: "", ifYes: status, ifNo: status)
     }
 
     func testDemoDecodes() throws {
@@ -27,15 +27,49 @@ final class BauchgefuehlTests: XCTestCase {
         XCTAssertEqual(SafetyRules.finalVerdict(analysis), .avoid)
     }
 
-    func testKeywordNetCatchesRiskyFoodsTheAIRatedOk() throws {
+    func testTableSetsTheFloorButIsNotStricterThanTheGuidance() throws {
         var analysis = try demo()
         analysis.verdict = "ok"
+        analysis.items = [item("Sashimi vom Lachs", "ok")]
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis), .avoid, "roher Fisch ist ein belegtes Risiko")
         analysis.items = [item("Räucherlachs", "ok")]
-        XCTAssertEqual(SafetyRules.finalVerdict(analysis), .avoid)
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis), .caution, "kommt auf das Erhitzen an: Gelb mit Frage")
         analysis.items = [item("Thunfisch aus der Dose", "ok")]
         XCTAssertEqual(SafetyRules.finalVerdict(analysis), .caution)
         analysis.items = [item("Weintrauben", "ok")]
         XCTAssertEqual(SafetyRules.finalVerdict(analysis), .ok, "Wein in Weintrauben darf nicht anschlagen")
+        analysis.items = [item("Ingwer", "ok")]
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis), .ok, "Ingwer ist nicht zu meiden")
+    }
+
+    func testAnswerDecidesYellow() throws {
+        let analysis = try demo()
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis), .caution)
+        let egg = try XCTUnwrap(analysis.items.first { !$0.question.isEmpty })
+        XCTAssertNotNil(SafetyRules.decidingQuestion(egg))
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis, answers: [egg.name: true]), .ok)
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis, answers: [egg.name: false]), .avoid)
+    }
+
+    func testTableQuestionWhenTheAIGaveNone() throws {
+        var analysis = try demo()
+        analysis.verdict = "caution"
+        analysis.items = [item("Camembert", "caution")]
+        let question = try XCTUnwrap(SafetyRules.decidingQuestion(analysis.items[0]))
+        XCTAssertEqual(question.yes, .ok)
+        XCTAssertEqual(question.no, .avoid)
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis, answers: ["Camembert": true]), .ok)
+    }
+
+    func testUnreadableLabelGivesNoVerdict() throws {
+        var analysis = try demo()
+        analysis.photoKind = "label"
+        analysis.confidence = "low"
+        XCTAssertFalse(analysis.isUsable)
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis), .unclear)
+        analysis.photoKind = "dish"
+        analysis.confidence = "high"
+        XCTAssertEqual(analysis.shownConfidence, "medium", "Gericht-Foto ist nie hoch")
     }
 
     func testAlcoholAlwaysAvoid() throws {
@@ -43,6 +77,9 @@ final class BauchgefuehlTests: XCTestCase {
         analysis.verdict = "ok"
         analysis.items = [item("Soße", "ok")]
         analysis.containsAlcohol = true
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis), .avoid)
+        analysis.containsAlcohol = false
+        analysis.items = [item("Schuss Rotwein", "caution")]
         XCTAssertEqual(SafetyRules.finalVerdict(analysis), .avoid)
     }
 
@@ -128,6 +165,9 @@ final class BauchgefuehlTests: XCTestCase {
 
     func testLexiconSearchFindsEntries() {
         XCTAssertFalse(Lexicon.entries.isEmpty)
+        XCTAssertTrue(Lexicon.entries.allSatisfy { ($0.ifYes == nil) == ($0.ifNo == nil) })
+        XCTAssertTrue(Lexicon.entries.filter { $0.ifYes != nil }.allSatisfy { $0.verdict == .caution })
+        XCTAssertEqual(Lexicon.search("camembert").first?.id, "softcheese")
         XCTAssertEqual(Set(Lexicon.entries.map(\.id)).count, Lexicon.entries.count)
         XCTAssertTrue(Lexicon.search("", in: .fish).allSatisfy { $0.category == .fish })
     }

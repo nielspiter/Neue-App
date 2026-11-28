@@ -27,8 +27,19 @@ struct FoodCheckAnalysis: Codable, Equatable {
         case goodForYou = "good_for_you", note
     }
 
-    /// Kein Essen erkannt oder Foto unbrauchbar: kostet keine Gratis-Prüfung.
-    var isUsable: Bool { isFood && photoQuality != "poor" && !items.isEmpty }
+    /// Kein Essen erkannt, Foto unbrauchbar oder Etikett nicht vollständig lesbar: kein Urteil,
+    /// sondern "bitte neu fotografieren". Kostet keine Gratis-Prüfung.
+    var isUsable: Bool {
+        guard isFood, photoQuality != "poor", !items.isEmpty, verdict != "unclear" else { return false }
+        let isLabel = photoKind == "label" || photoKind == "packaged"
+        return !(isLabel && confidence == "low")
+    }
+
+    /// Ein Foto vom Gericht zeigt nie alles (Garstufe, Rohmilch): höchstens "mittel".
+    var shownConfidence: String {
+        let known = ["high", "medium", "low"].contains(confidence) ? confidence : "low"
+        return photoKind != "label" && photoKind != "packaged" && known == "high" ? "medium" : known
+    }
 }
 
 struct FoodItem: Codable, Equatable, Hashable, Identifiable {
@@ -38,9 +49,13 @@ struct FoodItem: Codable, Equatable, Hashable, Identifiable {
     var risk: String
     var reason: String
     var saferOption: String
+    /// Bei Gelb: die eine Ja/Nein-Frage, die entscheidet, und die Stufe je Antwort.
+    var question: String
+    var ifYes: String
+    var ifNo: String
 
     enum CodingKeys: String, CodingKey {
-        case name, status, risk, reason, saferOption = "safer_option"
+        case name, status, risk, reason, saferOption = "safer_option", question, ifYes = "if_yes", ifNo = "if_no"
     }
 }
 
@@ -92,6 +107,8 @@ final class FoodCheck {
     var week: Int = 0
     var caffeineMg: Int = 0
     var analysisData: Data?
+    /// Antworten auf die Entscheidungsfragen (Zutat → ja/nein).
+    var answersData: Data?
     @Attribute(.externalStorage) var photo: Data?
 
     init(date: Date = .now, analysis: FoodCheckAnalysis, verdict: Verdict, week: Int, photo: Data?) {
@@ -106,6 +123,11 @@ final class FoodCheck {
     }
 
     var verdict: Verdict { Verdict(raw: verdictRaw) }
+
+    var answers: [String: Bool] {
+        get { answersData.flatMap { try? JSONDecoder().decode([String: Bool].self, from: $0) } ?? [:] }
+        set { answersData = try? JSONEncoder().encode(newValue) }
+    }
 
     var analysis: FoodCheckAnalysis? {
         analysisData.flatMap { try? JSONDecoder().decode(FoodCheckAnalysis.self, from: $0) }

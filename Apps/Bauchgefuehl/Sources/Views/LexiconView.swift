@@ -32,6 +32,14 @@ struct LexiconView: View {
                                 Text(entry.detail)
                                     .font(theme.font(.subheadline))
                                     .foregroundStyle(.secondary)
+                                if let question = entry.question {
+                                    Text(T("lexicon.depends") + " " + question)
+                                        .font(theme.font(.footnote, weight: .medium))
+                                        .foregroundStyle(entry.verdict.color)
+                                }
+                                Text(entry.sourceText)
+                                    .font(theme.font(.caption2))
+                                    .foregroundStyle(.tertiary)
                             }
                         }
                         .padding(.vertical, 4)
