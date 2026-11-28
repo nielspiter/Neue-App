@@ -9,6 +9,8 @@ struct PiecesView: View {
     @Query(sort: \Piece.createdAt, order: .reverse) private var pieces: [Piece]
     @State private var filter: Filter = .all
     @State private var search = ""
+    /// Nur für Bildschirmfotos (`-shotDetail YES`): erstes Stück direkt öffnen.
+    @State private var opened: Piece?
     let onScan: (String) -> Void
 
     enum Filter: String, CaseIterable, Identifiable {
@@ -68,6 +70,13 @@ struct PiecesView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.pieces"))
+            .navigationDestination(item: $opened) { PieceDetailView(piece: $0) }
+            .task {
+                if UserDefaults.standard.bool(forKey: "shotDetail"), opened == nil {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    opened = pieces.first { $0.photoCount >= 3 } ?? pieces.first
+                }
+            }
             .toolbar {
                 if !pieces.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {

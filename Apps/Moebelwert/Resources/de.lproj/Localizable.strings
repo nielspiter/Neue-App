@@ -4,7 +4,7 @@
 "common.close" = "Schließen";
 "common.cancel" = "Abbrechen";
 "common.save" = "Speichern";
-"privacy.sentence" = "Deine Fotos werden zur Auswertung kurz an den KI-Dienst übertragen und dort nicht gespeichert. Alles andere, auch deine Stücke und Notizen, bleibt auf deinem iPhone.";
+"privacy.sentence" = "Deine Fotos und deine Antworten zu Ziel und Geschick werden zur Auswertung an den KI-Dienst übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Stücke, Notizen, Maße und Preise bleiben auf deinem iPhone.";
 
 /* Menü */
 "tab.bench" = "Werkbank";

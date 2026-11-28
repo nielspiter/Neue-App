@@ -4,7 +4,7 @@
 "common.close" = "Close";
 "common.cancel" = "Cancel";
 "common.save" = "Save";
-"privacy.sentence" = "Your photos are briefly sent to the AI service for the assessment and are not stored there. Everything else, including your pieces and notes, stays on your iPhone.";
+"privacy.sentence" = "Your photos and your answers about goal and skill are sent to the AI service for the assessment, not stored by us and not used for training; the AI service may keep requests briefly. Your pieces, notes, dimensions and prices stay on your iPhone.";
 
 /* Menü */
 "tab.bench" = "Workbench";

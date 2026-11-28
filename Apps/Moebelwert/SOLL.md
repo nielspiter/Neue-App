@@ -1,6 +1,6 @@
 # Soll-Konzept: Möbelwert
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **84 von 100** (nur am Code gemessen, Runde 2)
+Stand: 2026-11-28 · Messlatte-Fassung: 2.2 · Punktzahl: **65 von 100** (vorläufig, Selbstbewertung nach Code und 11 Bildschirmfotos; maßgeblich ist die Gegenprüfung)
 
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Möbelwert“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 29 (Ordner `Moebelwert`, Anzeigename „Möbelwert“). Gruppe der Messlatte: B5.
@@ -103,31 +103,37 @@ restaurieren oder verkaufen?“, und niemand führt durch die Fotos, die eine si
 - **„Verkaufsplattform-Tipp“:** nur hiesige Plattformen und ohne Händlerpreise als Versprechen (F2).
 - **Vorläufig, wird nachrecherchiert:** echte Nutzerstimmen zu Möbel-Apps, deutsche Store-Daten, die Marktplätze (nur Suchtreffer).
 
-## 10. Punktzahl (Messlatte 1.2, Runde 1, nur Code)
+## 10. Punktzahl (Messlatte 2.2, Runde 3, vorläufig)
 
-- Allgemeine Messlatte (Teil A, 40 Punkte): **28,6** (30 von 42 Einzelpunkten). Erfüllt: A1, A5, A7, A8, A11, A13,
-  A14, A16, A17, A18. Teilweise: A2 (Preis auf der Plan-Seite nur, wenn Apple die Preise geliefert hat), A3, A4, A6
-  (Kern), A9, A10, A12 (ohne Testfotos), A15 (Erinnerung nach dem Inserieren, kein Vergleich über Zeit), A19 (CI und
-  Rundgang stehen aus), A20 (kein Bildvergleich mit Schwester-Apps). A21: Zustimmungs-Seite kommt seit Kern-Runde 1 (5af485a) aus dem Kern, mit eigenem Zusatzsatz der App; Bewertung nach den Fotos.
-- Nische (Teil B5, 20 Punkte): **17,5**. B5.1, B5.2, B5.4 erfüllt (Liste als Tabelle frei teilbar, noch kein PDF);
-  B5.3 teilweise (Foto, Beschreibung, Maße, Wert, Kaufpreis, Kaufdatum; noch kein Beleg-Foto).
-- Eigenes Soll (17 Punkte, 40): **37,6** (15 erfüllt, 2 teilweise: V4, F1 brauchen Testfotos).
-- **Summe: 83,7.** Grundniveau erreicht; Einreichen erst ab 85 und ohne offenen Sperrpunkt.
-- **Sperrpunkte nicht voll erfüllt:** A3, A4 (Kern-Bezahlseite), A12, A19, A20 (Tests fehlen), A21 (Kern).
+Neu bewertet nach Messlatte 2.2: „erfüllt“ nur mit Beleg *Foto* oder *gemessen*; was nur im *Code* steht, zählt als
+„teilweise“. Belege: 11 Bildschirmfotos in `docs/screenshots/Moebelwert-*.jpg` (Stand Commit b4f7710), CI-Tests grün
+(13 Tests der Rechnung und Anzeige). Kein Rundgang (Stufe 1), keine KI-Testfotos (Stufe 2), keine Zweitprüfung.
+
+- Teil A (40): **24,8** (26 von 42). Erfüllt mit Foto: A1, A7 (Spanne, „wahrscheinlich“), A8 („Woran erkannt“), A14
+  („Dein nächster Schritt“), A18 (vier kurze Fragen). Teilweise: alle übrigen; A2 und A3 zeigen auf dem Foto nur den
+  Hinweis ohne Preise, weil Apple im Simulator keine Preise liefert; A17 Satz in Runde 3 auf den neuen Wortlaut
+  umgestellt, Foto steht aus; A21 Zustimmung aus dem Kern, Foto `3-zustimmung` steht aus.
+- Teil B5 (20): **15,0**. B5.1 und B5.4 mit Foto erfüllt (Spanne mit Stufe; „Liste teilen“), B5.2 und B5.3 teilweise.
+- Eigenes Soll (40): **24,7** (4 mit Foto erfüllt: P1, P2, P3, P7; 13 teilweise, weil nur Code oder Beispieldaten).
+- **Summe: 64,5.** Unter dem Grundniveau, weil die Belege fehlen, nicht weil Funktionen fehlen.
+- **Sperrpunkte nicht voll erfüllt:** A3, A4, A12, A19, A20, A21.
 
 ## 11. Nächste Runde (oben zuerst)
 
-1. CI grün, Bildschirmfotos ansehen (A19, A20): Gutachten, Werkbank, Plan-Seite neben Fundwert, Wiederwert und Kartenwert legen.
-2. Testfotos (Stufe 2): Stück ohne Etikett (F1), nur ein Foto (F5), alter Schrank mit Originaloberfläche (V2),
+1. Neue Fotos `3-zustimmung` und `6b-stueck-entscheidung` (Rechnung, Zustand, Kosten) auswerten: belegt P4, V1, V2, F4, A16, A21.
+2. Rundgang (Stufe 1) über `qa/anfrage.txt` anfordern, sobald die Mac-Server frei sind (A19).
+3. Fotos neben Fundwert, Wiederwert und Kartenwert legen (A20).
+4. Testfotos (Stufe 2, `qa/testfotos`): Stück ohne Etikett (F1), nur ein Foto (F5), alter Schrank mit Originaloberfläche (V2),
    Gelsenkirchener Barock (Wert nahe null), Spanplatten-Möbel, kein Möbel (A10).
-3. Beleg-Foto beim Stück (B5.3), Liste zusätzlich als PDF (B5.4).
-4. Nach jedem neuen Foto desselben Stücks Vorher-Nachher (A15).
-5. Geprüfte Kostentabelle fürs Herrichten (Nachrecherche, statt nur KI-Spannen).
+5. Beleg-Foto beim Stück (B5.3), Liste zusätzlich als PDF (B5.4).
+6. Nach jedem neuen Foto desselben Stücks Vorher-Nachher (A15).
+7. Geprüfte Kostentabelle fürs Herrichten (Nachrecherche, statt nur KI-Spannen).
 
 ## 12. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
+| 3 | 2026-11-28 | 65 (vorläufig, Messlatte 2.2) | Neu bewertet mit Belegstufen; A17-Satz neu (sagt jetzt, dass Ziel und Geschick mitgehen); Foto der Rechnung und der Zustimmung angefordert; „1 Foto“ in Einzahl |
 | 2 | 2026-11-28 | 84 (nur Code) | Anzeigentext frei bearbeitbar, Stil mit Sicherheitsstufe, Kaufpreis und Kaufdatum (auch in der Liste) |
 | 1 | 2026-11-28 | 81 (nur Code) | Erster Bau: Gutachten-Blatt mit Stempel, Rechnung auf dem Gerät, Spurensuche, Verkaufswege, Anzeige mit Maßen, Merkmal-Fibel |

@@ -6,6 +6,7 @@
 4-werkbank -shotStage 2 -seedDemo YES
 5-gutachten -shotStage 2 -seedDemo YES -shotScan YES
 6-stuecke -shotStage 2 -seedDemo YES -startTab pieces
+6b-stueck-entscheidung -shotStage 2 -seedDemo YES -startTab pieces -shotDetail YES
 7-fibel -shotStage 2 -seedDemo YES -startTab guide
 8-profil -shotStage 2 -seedDemo YES -startTab profile
 9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
