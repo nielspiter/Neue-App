@@ -4,28 +4,26 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 76 von 100 (genau 76,5
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 12 Bildschirmfotos, neuer als der Code
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `d2b2797` (App-Code `7c716c1`, 19:56 UTC) · 13 Bildschirmfotos, 9 davon neuer als der Code (20:25 UTC); „Am Wasser“, Rekorde und zwei Fragebogen-Fotos sind älter und zählen nicht für Runde 2
 
-Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
-Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+Zweite Prüfung (erste: 71,8 am Stand `03cc531`). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
 
-**Geprüfte Punktzahl (F3.0): 71,8 von 100** (Selbstbewertung: 76,5) · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 28,2 (24 von 34)
+**Geprüfte Punktzahl (F3.0): 79,5 von 100** · Teil A 31,4 (33 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 30,6 (26 von 34)
 
 | Freigabe nach 3.0 | Stand |
 | --- | --- |
 | Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
-| Sperrfehler und Zielwert im Soll festgelegt | fehlt |
-| Anspruch formuliert | fehlt |
-| Datenblatt in `APP.md` | fehlt |
-| Nicht voll erfüllte Sperrpunkte | A3, A4 (Bezahlseite im Foto ohne Preis), A12, A19, A20, A21 (kein Foto der Zustimmung) |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden und stimmig mit `Models.swift:148` (Bundesland, Zielfische), am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
 
-**Belegt und gut:** Quelle, Gültigkeit und Prüfdatum der Tabelle im Profil (Foto), ehrlich „Regeln für dein Bundesland noch nicht geprüft“, „woran erkannt“ mit „Art stimmt / Andere Art wählen“, Länge als Bereich, Eintragen ohne Foto frei, Ampel rechnet das Gerät.
+**Behoben und belegt:** Bei geschätzter Länge steht „Bitte nachmessen. Grün gibt es nur mit selbst gemessener Länge“ (Foto, Tests `testBavariaPike`, `testUncertainSpeciesNeverGreen`). „Gut erkennbar“ statt „Sicher erkannt“. Tabelle mit Quelle, Prüfdatum und Ablauf 31.12.2027 im Profil (Foto, `testExpiredTableGivesNoAnswer`). Begrüßung nennt „geprüft: Bayern und NRW“. Datenschutz-Satz nennt Bundesland und Zielfische. Zustimmung mit Namen des KI-Dienstes (Foto). „Abo verwalten oder kündigen“ im Profil (Foto). Bezahlseite mit ehrlicher Tabelle, Preis und Abbuchungstag.
 
 **Die drei wichtigsten Mängel**
-1. Sperrfehler nicht festgelegt und nicht getestet: grüne Ampel „maßig, keine Schonzeit“ bei falscher Art oder überschätzter Länge. Das kann ein Bußgeld kosten. Im Foto steht „Sicher erkannt“ direkt über dem grünen Urteil.
-2. Tabellen nur für 2 von 16 Bundesländern geprüft, die Begrüßung verspricht aber allgemein „aus der amtlichen Tabelle“. Ablaufdatum der Tabelle fehlt (3.0, Punkt 7). „Gewicht ca. 1,9 kg“ ist eine Einzelzahl aus einem Foto.
-3. Kein Foto der Zustimmung und kein „Kündigen“ im Profil-Foto (bei den anderen neuen Apps vorhanden); alter Satz „wird nicht gespeichert“; Knopf „Fang fotografieren“ verdeckt Zeilen in Fangbuch, Rekorde und Profil.
-
+1. Der Freigabe-Lauf fehlt. Die Regeln rechnet das Gerät inzwischen vorsichtig, aber ob die KI Arten verwechselt (Zander und Barsch, Bachforelle und Meerforelle) und was dann auf der Karte steht, ist nie mit echten Fotos gemessen. Das Ergebnis im Foto ist ein Beispiel. Bis dahin bleibt A12 teilweise.
+2. Der Knopf „Fang fotografieren“ verdeckt weiter Zeilen in Fangbuch, Rekorde und Profil, und auf der Fangkarte ist „Schonmaß 50 cm“ vom unteren Knopf abgeschnitten, also genau die wichtigste Zahl. Dunkle Ansicht: „Schließen“, „Art stimmt“ und „Andere Art wählen“ sind dunkelgrün auf Schwarz kaum lesbar (A19 teilweise).
+3. Regeln nur für 2 von 16 Bundesländern; für alle anderen ist die App ein Fangbuch ohne Ampel. Das ist ehrlich gesagt, begrenzt aber den Nutzen und sollte im Store-Text stehen. Bezahlfoto zeigt „3 Tage“, das Rezept 7 Tage.
 
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Fangbuch“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 24. Gruppe der Messlatte: B6.

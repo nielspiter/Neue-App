@@ -9,7 +9,7 @@ Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3
 Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
 Test; nur Code zählt als „teilweise“. Eine nachweislich falsche Aussage zählt als „offen“.
 
-**Geprüfte Punktzahl (F3.0): 67,0 von 100** (Selbstbewertung: keine nach 3.0, zuletzt 87 nach 1.2) · Teil A 25,7 (27 von 42) · Teil B 14,0 (7 von 10) · Eigenes Soll 27,3 (15 von 22)
+**Geprüfte Punktzahl (F3.0): 68,0 von 100** (Selbstbewertung: keine nach 3.0, zuletzt 87 nach 1.2) · Teil A 26,7 (28 von 42) · Teil B 14,0 (7 von 10) · Eigenes Soll 27,3 (15 von 22)
 
 | Freigabe nach 3.0 | Stand |
 | --- | --- |
@@ -17,7 +17,7 @@ Test; nur Code zählt als „teilweise“. Eine nachweislich falsche Aussage zä
 | Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
 | Anspruch formuliert | vorhanden |
 | Datenblatt in `APP.md` | vorhanden und stimmig mit `Recipe.swift`, am gebauten Stand noch nicht geprüft |
-| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20, A21 |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
 
 **Belegt und gut:** ehrlicher Datenschutz-Satz vor dem Selfie und im Ergebnis („Deine Antworten aus dem Fragebogen gehen als Hinweis mit“), Zustimmung mit Namen des KI-Dienstes, gleiches Foto ergibt gleiches Ergebnis und zählt nicht doppelt (Foto und Test), Typ springt nicht bei jedem Selfie („Bestätigt: 3 Selfies“, Verlauf mit „anderer Typ“), Palette ohne Netz, Tücher-Foto bleibt auf dem Gerät, nur Farben und keine Note, kein Wochen-Abo.
 
@@ -25,6 +25,8 @@ Test; nur Code zählt als „teilweise“. Eine nachweislich falsche Aussage zä
 1. Falsche Aussage im Profil (A17 offen): Unter „Deine Angaben“ steht laut `profile.hints.footer` „Sie bleiben nur auf deinem iPhone“. Genau diese Angaben (Haar, gefärbt, Sonne, Adern, Augen) gehen laut `Recipe.swift:80` und Datenblatt als Hinweis mit. Der Satz widerspricht dem richtigen Satz an den anderen Stellen.
 2. Die App verspricht mehr Sicherheit, als sie belegen kann: „Sicherheit: hoch“ im Ergebnis, „Dein Typ, sicher bestätigt“ auf der Bezahlseite, und auf der Typ-Seite steht für denselben Typ „Sicherheit: mittel“. Der eigene Zielwert liegt bei 70 % richtiger Jahreszeit und ist nie gemessen (A12 teilweise). Das Ergebnis im Foto ist ein Beispiel.
 3. Bezahlseite: Foto „3 Tage“ gegen 7 Tage im Rezept; „Eigene Palette“ und „Tücher-Probe“ stehen als Kacheln da, obwohl sie laut Text darüber gratis bleiben; „Bester Preis“ ist abgeschnitten. Dunkle Ansicht: „Schließen“ kaum sichtbar, gewählter Reiter „Palette“ nicht lesbar. Zuschnitt des Gesichts ohne Prüfen (P6 offen). Tücher-Probe nur als leerer Bildschirm belegt.
+
+Berichtigung 28.11., 20:45 UTC: A21 (Zustimmung mit Namen des KI-Dienstes) ist durch das Foto der Zustimmung belegt und zählt jetzt wie bei den anderen Apps als erfüllt. Die Zahl steigt dadurch um einen Punkt in Teil A.
 
 Hinweis für den Inhaber: Die App schickt Gesichtsfotos an einen KI-Dienst in den USA. Das gehört mit Formwerk, Haarbild und Entdeckerfuchs in die gesammelte Rechtsfrage vor dem Einreichen.
 
