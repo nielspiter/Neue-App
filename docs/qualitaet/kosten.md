@@ -10,3 +10,4 @@
 | 2026-11-28 19:09 UTC | Konzept-Gegenlesen | 6 | 2.51 $ |
 | 2026-11-28 19:24 | Testfotos entwicklung (claude/project-thread-3eas0q) | 16 | 0.05 € |
 | 2026-11-28 19:50 | Testfotos freigabe (claude/project-thread-3eas0q) | 231 | 0.79 € |
+| 2026-11-28 19:56 | Testfotos entwicklung (claude/project-thread-3eas0q) | 25 | 0.06 € |
