@@ -17,6 +17,7 @@ struct CollectionView: View {
     @State private var backupItem: BackupItem?
     @State private var showImporter = false
     @State private var backupMessage: String?
+    @State private var shotFind: Find?
 
     private var sortOrder: Valuation.SortOrder { Valuation.SortOrder(rawValue: sortRaw) ?? .newest }
     private var sortedFinds: [Find] { Valuation.sorted(finds, by: sortOrder) }
@@ -60,7 +61,7 @@ struct CollectionView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        if !finds.isEmpty {
+                        if !finds.isEmpty || !pieces.isEmpty {
                             Picker(T("sort.title"), selection: $sortRaw) {
                                 ForEach(Valuation.SortOrder.allCases) { Text($0.title).tag($0.rawValue) }
                             }
@@ -76,8 +77,13 @@ struct CollectionView: View {
                     .accessibilityLabel(T("collection.more"))
                 }
             }
+            .navigationDestination(item: $shotFind) { FindDetailView(find: $0) }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos: `-shotDetail YES` öffnet das neueste Stück.
+                if UserDefaults.standard.bool(forKey: "shotDetail"), shotFind == nil { shotFind = sortedFinds.first }
+            }
             .sheet(item: $backupItem) { item in
-                BackupShareSheet(url: item.url, count: finds.count)
+                BackupShareSheet(url: item.url, count: finds.count + pieces.count)
                     .presentationDetents([.medium])
             }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
@@ -116,13 +122,13 @@ struct CollectionView: View {
                     Button { makeBackup() } label: { Label(T("backup.short"), systemImage: "externaldrive.badge.plus") }
                 }
                 .font(theme.font(.subheadline, weight: .semibold))
-                .disabled(finds.isEmpty)
+                .disabled(finds.isEmpty && pieces.isEmpty)
             }
         }
     }
 
     private func makeBackup() {
-        do { backupItem = BackupItem(url: try Backup.write(sortedFinds)) } catch { backupMessage = T("backup.failed") }
+        do { backupItem = BackupItem(url: try Backup.write(sortedFinds, pieces: pieces)) } catch { backupMessage = T("backup.failed") }
     }
 
     private func restoreBackup(_ result: Result<URL, Error>) {
@@ -132,6 +138,7 @@ struct CollectionView: View {
         do {
             let file = try Backup.decode(Data(contentsOf: url))
             let existing = Set((try? context.fetch(FetchDescriptor<Find>()))?.map(\.id) ?? [])
+                .union((try? context.fetch(FetchDescriptor<Piece>()))?.map(\.id) ?? [])
             let added = Backup.restore(file, existing: existing, into: context)
             try? context.save()
             backupMessage = T("backup.restored", added)

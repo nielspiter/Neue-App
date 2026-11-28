@@ -20,26 +20,71 @@ enum Backup {
         var appraisedValue: Double
         var notes: String
         var ownerFacts: String
+        var questionsData: Data?
+    }
+
+    /// Möbelstück aus dem Bereich Möbel (alle eigenen Angaben, Foto, Einschätzung).
+    struct PieceEntry: Codable {
+        var id: UUID
+        var createdAt: Date
+        var title: String
+        var analysisData: Data?
+        var photo: Data?
+        var photoCount: Int
+        var decisionRaw: String
+        var planRaw: String
+        var doItYourself: Bool
+        var width: Double
+        var height: Double
+        var depth: Double
+        var ownMaker: String
+        var ownEra: String
+        var ownNote: String
+        var askingPrice: Double
+        var channel: String
+        var listedAt: Date?
+        var soldPrice: Double
+        var soldAt: Date?
+        var workDone: Bool
+        var ownCondition: String
+        var ownCost: Double
+        var listingEdited: String
+        var purchasePrice: Double
+        var purchaseDate: Date?
     }
 
     struct File: Codable {
         var app = "Fundwert"
-        var version = 1
+        var version = 2
         var exportedAt: Date
         var finds: [Entry]
+        /// Ab Version 2; fehlt in älteren Sicherungen.
+        var pieces: [PieceEntry]?
+    }
+
+    static func entry(_ p: Piece) -> PieceEntry {
+        PieceEntry(id: p.id, createdAt: p.createdAt, title: p.title, analysisData: p.analysisData, photo: p.photo,
+                   photoCount: p.photoCount, decisionRaw: p.decisionRaw, planRaw: p.planRaw, doItYourself: p.doItYourself,
+                   width: p.width, height: p.height, depth: p.depth, ownMaker: p.ownMaker, ownEra: p.ownEra,
+                   ownNote: p.ownNote, askingPrice: p.askingPrice, channel: p.channel, listedAt: p.listedAt,
+                   soldPrice: p.soldPrice, soldAt: p.soldAt, workDone: p.workDone, ownCondition: p.ownCondition,
+                   ownCost: p.ownCost, listingEdited: p.listingEdited, purchasePrice: p.purchasePrice,
+                   purchaseDate: p.purchaseDate)
     }
 
     static func entry(_ find: Find) -> Entry {
         Entry(id: find.id, createdAt: find.createdAt, title: find.title, analysisData: find.analysisData,
               photo: find.photo, evidenceData: find.evidenceData, checkedRaw: find.checkedRaw, stageRaw: find.stageRaw,
               decisionRaw: find.decisionRaw, inCollection: find.inCollection, askingPrice: find.askingPrice,
-              paidPrice: find.paidPrice, appraisedValue: find.appraisedValue, notes: find.notes, ownerFacts: find.ownerFacts)
+              paidPrice: find.paidPrice, appraisedValue: find.appraisedValue, notes: find.notes, ownerFacts: find.ownerFacts,
+              questionsData: find.questionsData)
     }
 
-    static func encode(_ finds: [Find], now: Date = .now) throws -> Data {
+    static func encode(_ finds: [Find], pieces: [Piece] = [], now: Date = .now) throws -> Data {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        return try encoder.encode(File(exportedAt: now, finds: finds.map(entry)))
+        let file = File(exportedAt: now, finds: finds.map { entry($0) }, pieces: pieces.map { entry($0) })
+        return try encoder.encode(file)
     }
 
     static func decode(_ data: Data) throws -> File {
@@ -51,17 +96,31 @@ enum Backup {
     }
 
     /// Schreibt die Sicherung in eine Datei zum Teilen oder Ablegen.
-    static func write(_ finds: [Find], now: Date = .now) throws -> URL {
+    static func write(_ finds: [Find], pieces: [Piece] = [], now: Date = .now) throws -> URL {
         let day = now.formatted(.iso8601.year().month().day())
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Fundwert-Sicherung-\(day).json")
-        try encode(finds, now: now).write(to: url, options: .atomic)
+        try encode(finds, pieces: pieces, now: now).write(to: url, options: .atomic)
         return url
     }
 
-    /// Fügt Stücke aus einer Sicherung hinzu, die es noch nicht gibt. Gibt die Zahl der neuen Stücke zurück.
+    /// Fügt Stücke (Fundstücke und Möbel) aus einer Sicherung hinzu, die es noch nicht gibt.
+    /// Gibt die Zahl der neuen Stücke zurück.
     @discardableResult
     static func restore(_ file: File, existing: Set<UUID>, into context: ModelContext) -> Int {
         var added = 0
+        for e in file.pieces ?? [] where !existing.contains(e.id) {
+            guard let data = e.analysisData,
+                  let analysis = try? JSONDecoder().decode(FurnitureAppraisal.self, from: data) else { continue }
+            let p = Piece(analysis: analysis, photo: e.photo, photoCount: e.photoCount)
+            p.id = e.id; p.createdAt = e.createdAt; p.title = e.title; p.decisionRaw = e.decisionRaw
+            p.planRaw = e.planRaw; p.doItYourself = e.doItYourself; p.width = e.width; p.height = e.height
+            p.depth = e.depth; p.ownMaker = e.ownMaker; p.ownEra = e.ownEra; p.ownNote = e.ownNote
+            p.askingPrice = e.askingPrice; p.channel = e.channel; p.listedAt = e.listedAt; p.soldPrice = e.soldPrice
+            p.soldAt = e.soldAt; p.workDone = e.workDone; p.ownCondition = e.ownCondition; p.ownCost = e.ownCost
+            p.listingEdited = e.listingEdited; p.purchasePrice = e.purchasePrice; p.purchaseDate = e.purchaseDate
+            context.insert(p)
+            added += 1
+        }
         for entry in file.finds where !existing.contains(entry.id) {
             guard let data = entry.analysisData,
                   let analysis = try? JSONDecoder().decode(AntiqueAnalysis.self, from: data) else { continue }
@@ -78,6 +137,7 @@ enum Backup {
             find.appraisedValue = entry.appraisedValue
             find.notes = entry.notes
             find.ownerFacts = entry.ownerFacts
+            find.questionsData = entry.questionsData
             context.insert(find)
             added += 1
         }

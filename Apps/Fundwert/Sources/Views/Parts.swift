@@ -108,10 +108,18 @@ struct VerdictBanner: View {
     var certainty: Certainty = .medium
     var reproductionRisk = "medium"
 
+    /// „Schnäppchen“ nur bei sicherem Wert; sonst nüchtern „Unter der Schätzung“.
+    var cautiousBargain: Bool { verdict == .bargain && certainty != .high }
+
+    var title: String {
+        if unclear { return T("verdict.unclear") }
+        return cautiousBargain ? T("verdict.below") : verdict.title
+    }
+
     var tint: Color {
         if unclear { return .orange }
         switch verdict {
-        case .bargain: return .green
+        case .bargain: return cautiousBargain ? .teal : .green
         case .fair: return .teal
         case .pricey: return .orange
         case .tooExpensive: return .red
@@ -123,7 +131,7 @@ struct VerdictBanner: View {
             HStack(spacing: 10) {
                 Image(systemName: unclear ? "questionmark.circle.fill" : verdict.symbol).font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(unclear ? T("verdict.unclear") : verdict.title).font(theme.heading(.title3))
+                    Text(title).font(theme.heading(.title3))
                     Text(T("flea.asking", Money.format(asking, currency: currency)))
                         .font(theme.font(.subheadline, weight: .semibold))
                 }

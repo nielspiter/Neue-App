@@ -77,10 +77,10 @@ enum AppRecipe {
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
+            // Ehrlich: begrenzt ist nur die Zahl der Einschätzungen. Sammlung, Checkliste, Sicherung bleiben gratis.
             PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "checklist", text: T("paywall.b.checklist"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "cart.fill", text: T("paywall.b.flea"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "building.columns.fill", text: T("paywall.b.collection"), freeValue: "✓")
+            PaywallBenefit(systemImage: "bubble.left.and.text.bubble.right.fill", text: T("paywall.b.ask"),
+                           freeValue: T("paywall.free.whileScans"), premiumValue: "∞")
         ],
         symbol: "building.columns.fill"
     )

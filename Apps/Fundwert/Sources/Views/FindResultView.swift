@@ -23,6 +23,7 @@ struct FindResultView: View {
     @State private var showBuyPrice = false
     @State private var paidText = ""
     @State private var showRefine = false
+    @State private var showAsk = false
 
     private var isFlea: Bool { askingPrice > 0 }
     private var value: PriceEstimate { analysis.value.normalized }
@@ -45,6 +46,9 @@ struct FindResultView: View {
                         showDetail = true
                     }
                 }
+            }
+            .sheet(isPresented: $showAsk, onDismiss: { try? context.save() }) {
+                if let savedFind { AskSheet(find: savedFind) }
             }
             .navigationDestination(isPresented: $showDetail) {
                 if let savedFind { FindDetailView(find: savedFind) }
@@ -155,14 +159,23 @@ struct FindResultView: View {
             if let identification = analysis.identification { IdentityNote(identification: identification) }
             AlternativesNote(alternatives: analysis.alternatives ?? [])
             if !isFlea {
-                Button {
-                    _ = insertFind()
-                    evaluate()
-                    showRefine = true
-                } label: {
-                    Label(T("result.refine"), systemImage: "pencil.and.list.clipboard")
-                        .font(theme.font(.subheadline, weight: .semibold))
+                HStack(spacing: 18) {
+                    Button {
+                        _ = insertFind()
+                        evaluate()
+                        showAsk = true
+                    } label: {
+                        Label(T("result.ask"), systemImage: "bubble.left.and.text.bubble.right")
+                    }
+                    Button {
+                        _ = insertFind()
+                        evaluate()
+                        showRefine = true
+                    } label: {
+                        Label(T("result.refine"), systemImage: "pencil.and.list.clipboard")
+                    }
                 }
+                .font(theme.font(.subheadline, weight: .semibold))
                 .buttonStyle(.plain)
                 .foregroundStyle(theme.accent)
             }

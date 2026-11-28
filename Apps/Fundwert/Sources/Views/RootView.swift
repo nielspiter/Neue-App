@@ -158,6 +158,9 @@ enum ScreenshotSupport {
             find.paidPrice = sample.paid
             find.inCollection = sample.asking <= 0 || sample.paid > 0
             find.checked = Set(analysis.checklist.prefix(sample.checked).map(\.id))
+            if index == 0 && defaults.bool(forKey: "shotAsk") {
+                find.questions = [PieceQuestion(question: T("ask.s.clean"), answer: T("sample.answer"), date: .now)]
+            }
             find.decision = sample.decision
             if sample.decision != nil { find.stage = .decided }
             context.insert(find)
