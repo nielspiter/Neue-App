@@ -1,73 +1,74 @@
 # Zweitprüfung Wiederwert
 
-Stand: 2026-11-28 16:52 UTC · Modell: gpt-5.4 · Fotos: 9 · geschätzte Kosten: 0.070 $
+Stand: 2026-11-28 17:04 UTC · Modell: gpt-5.4 · Fotos: 9 · geschätzte Kosten: 0.070 $
 
 Diese Befunde stammen von einem zweiten KI-Modell und sind noch nicht gegengeprüft.
 
 ## Gesamturteil
-Wiederwert wirkt klarer und nützlicher als viele einfache Foto-KI-Apps, weil es schon vor der Bezahlseite echte Ergebnisse, Verlauf und Einnahmen zeigt. Im Vergleich zu den besten Apps dieser Nische ist es aber nur **Note 6/10**, weil wichtige Vertrauens- und Bezahlangaben auf den gezeigten Fotos fehlen.
+Wiederwert wirkt klar, modern und nah am Soll-Konzept, aber die gezeigten Bilder reichen noch nicht für eine starke Verkaufs- und Preis-App auf Spitzenniveau. Im Vergleich zu den besten Apps dieser Nische ist das aktuell eine **6 von 10**.
 
 ## Die 5 größten Schwächen
 
-1. **Bezahlseite ohne Preisangaben**
-   - **Zu sehen auf:** `Wiederwert-7-bezahlseite.jpg`
-   - **Warum es stört:** Man sieht „Jetzt starten“, aber keinen Preis, keinen Zeitraum und keine Testphase. Nutzer wissen also nicht, was sie kaufen würden.
-   - **Vorschlag:** Direkt auf der Bezahlseite klar anzeigen: „2,99 €/Woche“, „6,99 €/Monat“ oder „29,99 €/Jahr“, dazu Testphase und wann abgebucht wird.
+1. **Bezahlseite ist nicht ehrlich und nicht klar genug**  
+   - **Zu sehen auf:** `Wiederwert-7-bezahlseite.jpg`  
+   - **Warum es stört:** Es ist kein Preis zu sehen, kein Zeitraum, keine Testphase und kein Abbuchungstag. Nutzer wissen also nicht, was „Jetzt starten“ kostet.  
+   - **Vorschlag:** Direkt auf der Bezahlseite den vollständigen Text zeigen, zum Beispiel: „6,99 € pro Monat“, „29,99 € pro Jahr nach 3 Tagen gratis“, „Abo verlängert sich automatisch am …“.
 
-2. **Kein sichtbarer Marktplatz-Vergleich im Ergebnis**
-   - **Zu sehen auf:** `Wiederwert-4-ergebnis.jpg`
-   - **Warum es stört:** Das Soll verspricht, wo man am besten verkauft. Im Ergebnis sieht man aber nur Preisstufen wie „Schnell“, „Realistisch“ und „Mit Geduld“, nicht aber Vinted, Kleinanzeigen oder eBay.
-   - **Vorschlag:** Im Ergebnis eine Tabelle mit Plattform, erwarteter Preis, mögliche Verkaufsdauer und Gebühren zeigen.
+2. **Der versprochene Marktplatz-Vergleich ist im Ergebnis nicht zu sehen**  
+   - **Zu sehen auf:** `Wiederwert-4-ergebnis.jpg`, angekündigt auch auf `Wiederwert-7-bezahlseite.jpg`  
+   - **Warum es stört:** Das Soll nennt, wo es sich am besten verkauft, mit Vergleich der Marktplätze. Im gezeigten Ergebnis sieht man nur einen Preis und drei Preisvarianten, aber keinen Vergleich von Vinted, Kleinanzeigen oder eBay.  
+   - **Vorschlag:** Im Ergebnis eine klare Tabelle oder Karten zeigen: Plattform, geschätzter Erlös, Gebühren, typische Dauer, Hinweis „geschätzt“.
 
-3. **Zu wenig Begründung für den Preis**
-   - **Zu sehen auf:** `Wiederwert-4-ergebnis.jpg`
-   - **Warum es stört:** Es steht „Realistischer Verkaufspreis 30 €“ und eine Spanne, aber kaum warum genau. Ohne kurze Begründung wirkt die Schätzung beliebig.
-   - **Vorschlag:** Unter dem Preis kurz erklären: „weil Marke Levi’s, Zustand sehr gut, Jeans-Modell gefragt, Material 100 % Baumwolle“.
+3. **Die Preisbewertung erklärt sich zu wenig**  
+   - **Zu sehen auf:** `Wiederwert-4-ergebnis.jpg`  
+   - **Warum es stört:** Es steht „Realistischer Verkaufspreis 30 €“ und „Spanne 22–40 €“, aber nicht, warum genau. Für eine Preis-App ist die Begründung entscheidend, sonst wirkt es geraten.  
+   - **Vorschlag:** Unter dem Preis kurze Gründe anzeigen, zum Beispiel: „weil Levi’s“, „Zustand sehr gut“, „100 % Baumwolle“, „mittlere Nachfrage“, „Schätzung, keine Live-Daten“.
 
-4. **Datenschutzaussage widersprüchlich und unklar**
-   - **Zu sehen auf:** `Wiederwert-1-begruessung.jpg`, `Wiederwert-6-profil.jpg`
-   - **Warum es stört:** Auf `Wiederwert-1-begruessung.jpg` steht „deine Daten bleiben auf deinem iPhone“. Auf `Wiederwert-6-profil.jpg` steht zugleich „Fotos werden nur kurz zur Auswertung übertragen“. Beides zusammen ist für Nutzer verwirrend.
-   - **Vorschlag:** Einen klaren, einheitlichen Satz verwenden: was bleibt lokal, was wird übertragen, wie lange und an wen.
+4. **Unsicherheit, Quelle und Datenstand fehlen im Ergebnis**  
+   - **Zu sehen auf:** `Wiederwert-4-ergebnis.jpg`  
+   - **Warum es stört:** Nutzer sehen keine Sicherheitsstufe und keinen Stand der Daten. Gerade bei gebrauchten Preisen ist wichtig, ob etwas sicher, mittel oder unsicher ist und ob die Zahl geschätzt oder belegt ist.  
+   - **Vorschlag:** Im Ergebnis sichtbar ergänzen: „Sicherheitsstufe: mittel“, „Quelle: KI-Schätzung“, „Stand: nicht zu sehen / Datum einblenden“.
 
-5. **Wichtige Abo-Hilfe im Profil fehlt**
-   - **Zu sehen auf:** `Wiederwert-6-profil.jpg`
-   - **Warum es stört:** Man sieht „Premium freischalten“ und „Wiederherstellen“, aber keinen Hinweis zum Kündigen oder Abo-Verwalten. Gerade bei Abos erwarten Nutzer das.
-   - **Vorschlag:** Im Profil einen Punkt ergänzen: „Abo verwalten / kündigen“ mit kurzer Erklärung.
+5. **Der fertige Inseratstext und der Fahrplan sind in den Fotos nicht belegt**  
+   - **Zu sehen auf:** `Wiederwert-7-bezahlseite.jpg` kündigt beides an, aber in `Wiederwert-4-ergebnis.jpg`, `Wiederwert-4-teile.jpg`, `Wiederwert-3-start.jpg` nicht sichtbar  
+   - **Warum es stört:** Das sind Kernnutzen der App. Wenn Nutzer sie nicht schnell sehen oder verstehen, wirkt die App kleiner als versprochen.  
+   - **Vorschlag:** Im Ergebnis direkt Tabs oder Blöcke zeigen: „Inseratstext kopieren“ und „Fahrplan“ mit klaren Stufen.
 
 ## Was fehlt gegenüber dem Soll-Konzept
 - **Bis zu drei Fotos: Teil, Etikett, Mängel**: nicht zu sehen.
 - **Direkt zur Kamera**: nicht zu sehen.
-- **Vergleich der Marktplätze mit Verkaufsdauer und Link zum Nachprüfen**: auf den Fotos nicht zu sehen.
-- **Fertiger Inseratstext zum Kopieren**: auf den Fotos nicht zu sehen.
-- **Verkaufs-Fahrplan als Stufen wie Paketverfolgung**: auf den Fotos nur angedeutet durch Status wie „Im Verkauf“ oder „Preis steht, Inserat fehlt“ in `Wiederwert-3-start.jpg` und `Wiederwert-4-teile.jpg`, aber nicht als klarer Stufen-Fahrplan zu sehen.
-- **Analyse mit Ringen**: auf der Ergebnisseite `Wiederwert-4-ergebnis.jpg` nicht zu sehen.
+- **Analyse mit Ringen**: auf `Wiederwert-5-einnahmen.jpg` ist ein Ring für Einnahmen zu sehen, aber nicht klar als Analyse eines Kleidungsstücks.
 - **Hochformat-Rahmen für Fotos**: nicht zu sehen.
-- **Hinweis auf deutsche Plattformen im Kernnutzen**: auf `Wiederwert-7-bezahlseite.jpg` steht nur „Preisvergleich der Marktplätze“, aber keine Nennung von Vinted, Kleinanzeigen oder eBay.
-- **Link zum Nachprüfen der Preise**: nicht zu sehen.
-- **Sicherheitsstufe der Schätzung**: nicht zu sehen.
-- **Quelle und Stand der Daten**: nicht zu sehen.
+- **Vergleich der Marktplätze mit Verkaufsdauer und Link zum Nachprüfen**: nicht zu sehen.
+- **Fertiger Inseratstext zum Kopieren**: nicht zu sehen.
+- **Verkaufs-Fahrplan als Stufen wie Paketverfolgung**: nicht zu sehen.
+- **Einnahmen-Übersicht mit Sparziel und Abzeichen**: zu sehen auf `Wiederwert-5-einnahmen.jpg`.
+- **Hinweis auf Unabhängigkeit und Schätzungen**: zu sehen auf `Wiederwert-6-profil.jpg`.
+- **Preis früh genannt, spätestens am Ende des Fragebogens**: nicht zu sehen.
+- **Gratis 3 Bewertungen**: indirekt zu sehen auf `Wiederwert-6-profil.jpg` mit „Gratis-Analysen übrig 3“.
 
 ## Bezahlseite: ehrlich und klar? (Preis, Zeitraum, Testphase, Schließen, Wiederherstellen)
-- **Preis:** auf `Wiederwert-7-bezahlseite.jpg` **nicht zu sehen**
-- **Zeitraum:** **nicht zu sehen**
-- **Testphase:** **nicht zu sehen**
-- **Schließen:** sichtbar, links oben als X in `Wiederwert-7-bezahlseite.jpg`
-- **Wiederherstellen:** sichtbar, unten in `Wiederwert-7-bezahlseite.jpg` und auch im Profil auf `Wiederwert-6-profil.jpg`
-- **Ehrlichkeit/Klarheit insgesamt:** eher schwach, weil fast alle Pflichtangaben zum Kauf fehlen. Dazu kommt die Fehlermeldung „Die Abos konnten gerade nicht geladen werden“, während trotzdem ein großer Start-Knopf sichtbar bleibt in `Wiederwert-7-bezahlseite.jpg`.
+- **Preis:** nicht zu sehen in `Wiederwert-7-bezahlseite.jpg`
+- **Zeitraum:** nicht zu sehen
+- **Testphase:** nicht zu sehen
+- **Abbuchung / Verlängerung:** nicht zu sehen
+- **Schließen:** zu sehen, oben links als „X“ in `Wiederwert-7-bezahlseite.jpg`
+- **Wiederherstellen:** zu sehen, unten in `Wiederwert-7-bezahlseite.jpg`
+- **Bewertung:** **nicht ehrlich und nicht klar genug**, weil die kaufentscheidenden Pflichtinfos fehlen. Dazu kommt: Es wird ein Abo beworben, aber im Screenshot steht auch „Die Abos konnten gerade nicht geladen werden“, dadurch bleibt völlig offen, was der Nutzer tatsächlich abschließt.
 
 ## Apple-Risiken (mögliche Ablehnungsgründe)
-- **A3-Risiko / In-App-Kauf zu unklar:** `Wiederwert-7-bezahlseite.jpg` zeigt keinen Preis, keinen Zeitraum, keine Testphase und keinen Abbuchungshinweis.
-- **A21-Risiko / Zustimmung vor KI-Übertragung nicht sichtbar:** Auf den Fotos ist keine ausdrückliche Zustimmung vor der ersten Auswertung zu sehen. Dazu passt der Konflikt zwischen „bleiben auf deinem iPhone“ und „werden kurz zur Auswertung übertragen“ aus `Wiederwert-1-begruessung.jpg` und `Wiederwert-6-profil.jpg`.
-- **Irreführungsrisiko bei Datenschutz:** Die Aussagen zur lokalen Speicherung und Übertragung können als unklar oder widersprüchlich gelten.
-- **A13-Risiko / Quellenlage unklar:** In `Wiederwert-4-ergebnis.jpg` ist nicht zu sehen, woher Preisdaten kommen und von wann sie sind. Bei einer Preis-App ist das heikel.
-- **Dark-Mode-/Kontrast-Risiko gering, aber prüfen:** `Wiederwert-8-start-dunkel.jpg` wirkt grundsätzlich ordentlich, aber manche dunklen Flächen und kleine Texte sollten auf Lesbarkeit geprüft werden.
+- **A3-Risiko / Apple 3.1.2:** `Wiederwert-7-bezahlseite.jpg` zeigt keinen Preis, keinen Zeitraum, keine Testphase und keine Abbuchungsinfo.
+- **A21-Risiko / Apple 5.1.2(i):** Eine ausdrückliche Zustimmung vor der ersten Foto-Auswertung mit Nennung des KI-Dienstes ist auf keinem Bild zu sehen.
+- **Irreführungsrisiko bei Datenschutz-Texten:** In `Wiederwert-1-begruessung.jpg` steht „deine Daten bleiben auf deinem iPhone“, aber `Wiederwert-6-profil.jpg` sagt „Fotos werden nur kurz zur Auswertung übertragen“. Das ist widersprüchlich.
+- **A13-Risiko bei Preisquellen:** Im Ergebnis `Wiederwert-4-ergebnis.jpg` fehlt die klare Trennung zwischen Schätzung und belegten Daten.
+- **Mögliche Verwirrung auf der Paywall:** `Wiederwert-7-bezahlseite.jpg` zeigt starke Kaufaufforderung trotz Fehler „Abos konnten gerade nicht geladen werden“.
 
 ## Was gut ist und bleiben soll
-- **Erstes Ergebnis vor Paywall sichtbar:** `Wiederwert-4-ergebnis.jpg` zeigt eine echte Auswertung ohne sichtbare Kaufblockade.
-- **Klare, ruhige Oberfläche:** Start, Teile, Einnahmen und Profil sind auf `Wiederwert-3-start.jpg`, `Wiederwert-4-teile.jpg`, `Wiederwert-5-einnahmen.jpg`, `Wiederwert-6-profil.jpg` einfach aufgebaut.
-- **Nützlicher Mehrwert über reine KI hinaus:** Einnahmen, Sparziel und Abzeichen in `Wiederwert-5-einnahmen.jpg` schaffen echten Verlauf statt nur einer Einmal-Antwort.
+1. **Klares, ruhiges Design mit passender Farbwelt** ist auf fast allen Bildern zu sehen, besonders `Wiederwert-3-start.jpg` und `Wiederwert-8-start-dunkel.jpg`.
+2. **Gratis-Nutzen vor Abo ist erkennbar**, weil auf `Wiederwert-6-profil.jpg` „Gratis-Analysen übrig 3“ steht.
+3. **Profil zeigt nützliche Vertrauenshinweise**, vor allem Unabhängigkeit und Schätzungs-Hinweis auf `Wiederwert-6-profil.jpg`.
 
 ## Übertragbar auf andere Foto-KI-Apps
-- **Verlauf schlägt Einmal-Analyse:** `Wiederwert-5-einnahmen.jpg` zeigt, dass Sammeln, Ziele und Status mehr binden als nur ein KI-Ergebnis.
-- **Vor dem Kauf muss schon echter Nutzen sichtbar sein:** `Wiederwert-4-ergebnis.jpg` ist deutlich vertrauenswürdiger als Apps, die direkt zur Paywall springen.
-- **Bezahlseiten müssen glasklar sein:** `Wiederwert-7-bezahlseite.jpg` zeigt, wie schnell Vertrauen verloren geht, wenn Preis und Zeitraum fehlen.
+1. **Paywall ohne Preis ist ein schwerer Fehler**, auch wenn das Design gut ist.
+2. **Eine Schätzung braucht immer Grund, Quelle und Unsicherheit**, sonst wirkt KI beliebig.
+3. **Wenn die App einen Kernnutzen verspricht, muss er im ersten Ergebnis sichtbar sein**, nicht nur auf einer Werbeseite.

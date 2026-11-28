@@ -117,14 +117,58 @@ Hinweise), offene Punkte, "Wünsche an den Kern".
 - Texte immer in Deutsch und Englisch. Ganze Sätze, einfache Wörter.
 - Bedienhilfen: Beschriftungen für Symbole-Knöpfe, Schriftgrößen des Systems (`theme.font(...)`), heller und dunkler Modus.
 
+## Kern-Runde 1 zur Messlatte (28.11.2026): was der Kern jetzt selbst macht
+
+Diese Punkte gelten ohne Änderung an der App für alle Apps:
+
+- **Zustimmung (A21):** Vor der ersten Auswertung zeigt `ScanFlowView` einen Zustimmungs-Bildschirm, der den KI-Dienst
+  beim Namen nennt (`AppConfig.aiService`, Standard OpenAI; muss zu `PROVIDER` im Proxy passen). Zurücknehmen im Profil.
+  Extra-Satz für heikle Fotos: `ScanFlowConfig(consentNote:)`. Bildschirmfoto: `-shotScan YES -shotConsent YES`.
+- **Bezahlen (A1 bis A4, A6):** immer mindestens eine Gratis-Auswertung; bei `.planThenPaywall` kommt die Bezahlseite
+  einmal nach dem ersten Ergebnis, kein zweites Angebot. Preis auf dem Kauf-Knopf, Abbuchungstag als Datum,
+  Jahresabo vorausgewählt. Preis-Hinweis schon auf der letzten Fragebogen-Seite. Kündigen im Profil erklärt.
+- **Datenschutz-Satz (A17):** steht an der Kamera und im Zustimmungs-Bildschirm. Apps schreiben nicht mehr pauschal
+  „deine Daten bleiben auf dem iPhone“, sondern: Foto wird nur zur Auswertung übertragen und nicht gespeichert,
+  alles andere bleibt lokal.
+- **Schlechte Fotos (A10):** zu dunkle oder unscharfe Fotos fängt der Kern vor dem Verschicken ab (mit Tipp und
+  „Trotzdem auswerten“). Abschalten: `ScanFlowConfig(checksPhotoQuality: false)`.
+- **Gleiche Fotos, gleiches Ergebnis (A9):** Ergebnisse werden je Foto 14 Tage auf dem iPhone gespeichert; ein
+  gespeichertes Ergebnis kostet keine Gratis-Auswertung. Der Proxy verlangt von jedem Rezept gleichbleibende Antworten.
+- Kein künstliches Warten mehr bei der Auswertung; der Fragebogen speichert nach jeder Frage.
+
+Diese Bausteine muss jede App selbst einbauen (in ihrer Ergebnis-Ansicht, in eigener Anordnung):
+
+| Messlatte | Baustein | Kurz |
+| --- | --- | --- |
+| A7 | `EstimateRange(low:high:typical:caption:style:format:)`, `ConfidenceBadge(_:reason:style:)`, `Confidence` | Spanne statt einer Zahl; Stufe „recht sicher / mittel sicher / unsicher“. `Confidence` liest "high/medium/low" direkt aus dem Rezept. |
+| A8 | `ReasonRow(_:because:systemImage:confidence:)` | Aussage mit „Weil: …“ |
+| A13 | `SourceNote(.estimated / .verified / .calculated, source:asOf:)` | trennt KI-Schätzung, belegten Wert und Rechnung auf dem Gerät; mit Quelle und Stand |
+| A14 | `NextStepCard(title:detail:actionTitle:action:)` | der eine nächste Schritt |
+| A10 | `ScanFlowView(..., rejection: { output in ... })` | `ScanRejection(tip:)` zurückgeben, wenn das Motiv nicht passt; der Kern zeigt Tipp und „Neues Foto“ |
+| A11 | `CorrectionSheet(fields:onSubmit:)` + `scan.reanalyze(_:)` | Nutzer ergänzt Marke, Menge usw.; dasselbe Foto wird neu ausgewertet (höchstens dreimal, kostet nichts). Der Proxy reicht die Angaben an jedes Rezept weiter, am Rezept ist nichts zu ändern. |
+
+Beispiel für A11 in der Ergebnis-Ansicht:
+
+```swift
+.sheet(isPresented: $showCorrection) {
+    CorrectionSheet(fields: [CorrectionField(label: T("result.brand"), value: scan.output.item.brand)]) { changes in
+        scan.reanalyze(changes)
+    }
+}
+```
+
+Damit sich die Apps unterscheiden: `style` je Baustein bewusst wählen (`ConfidenceBadge`: `.pill`, `.dots`, `.meter`;
+`EstimateRange`: `.text`, `.bar`) und die Bausteine unterschiedlich anordnen.
+
 ## Stand der Wünsche an den Kern (28.11.2026)
 
 Erledigt: einmalige Erinnerungen (`Reminders.scheduleOnce(id:at:…)` und `…afterDays:hour:…`), zweiter Knopf beim
 aktuellen Fahrplan-Schritt (`RoadmapStep(secondaryTitle:secondaryAction:)`), eigener Hinweistext
-(`MedicalDisclaimer(text:)`), Adresse „Inserat aufgeben“ je Marktplatz (`Marketplace.sellURL`).
-`Color.cardBackground` war bereits öffentlich. Die Apps dürfen ihre eigenen Lösungen dafür in der Feinschliff-Runde
-auf den Kern umstellen.
+(`MedicalDisclaimer(text:)`), Adresse „Inserat aufgeben“ je Marktplatz (`Marketplace.sellURL`),
+Preise mit Nachkommastellen (`PriceHero(estimate:caption:cents: true)`), eigenes Symbol je Fahrplan-Schritt
+(`RoadmapStep(systemImage:)`), Schließen-Knopf (`HelpResourcesView(onClose:)`), Einwilligung vor dem ersten Foto
+(Zustimmungs-Bildschirm, siehe oben), Frontkamera (`ScanFlowConfig(startsWithFrontCamera: true)`; ein Knopf zum
+Wechseln der Kamera ist jetzt in jeder App da).
 
-Noch offen (für die Feinschliff-Runde): Preise mit Nachkommastellen in `PriceHero`, Live-Preis in `MarketComparison`,
-eigenes Symbol je Fahrplan-Schritt, Einwilligungs-Seite im Fragebogen, Schritt vor der Kamera, Fotos nachträglich
-umsortieren/löschen/ergänzen, Schließen-Knopf in `HelpResourcesView`, Nachschritt für Rezepte im Proxy.
+Noch offen (Kern-Runde 2): Live-Preis in `MarketComparison`, Schritt vor der Kamera, Text-Modus ohne Foto,
+Fotos nachträglich umsortieren oder ergänzen, Vorher-Foto als Überlagerung in der Kamera, Nachschritt für Rezepte im Proxy.

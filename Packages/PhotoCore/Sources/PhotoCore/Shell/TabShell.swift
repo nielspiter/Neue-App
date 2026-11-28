@@ -176,8 +176,17 @@ public struct TabShell: View {
             .accessibilityLabel(scanLabel)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.top, 14)
         .padding(.bottom, 6)
+        // Weicher Übergang hinter der Pille, damit durchscheinender Inhalt nicht mit ihr verschwimmt.
+        .background {
+            LinearGradient(
+                colors: [Color.screenBackground.opacity(0), Color.screenBackground.opacity(0.92)],
+                startPoint: .top, endPoint: .center
+            )
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
     }
 
     // MARK: Klassische Leiste, Kamera-Knopf mit Beschriftung darüber
