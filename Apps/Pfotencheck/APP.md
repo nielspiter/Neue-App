@@ -47,7 +47,5 @@ ob etwas harmlos ist oder in die Praxis gehört.
   Warnzeichen-Liste (`Sources/Triage.swift`, Texte `flag.*`).
 
 ## Wünsche an den Kern
-- Einmalige Erinnerung zu einem Datum (`Reminders.scheduleOnce`). Die App plant das Kontrollfoto derzeit selbst.
-- Hinweis-Text von `MedicalDisclaimer` je App einstellbar (z. B. Tierarzt statt Arzt), dann könnte die App den
-  Kern-Hinweis im Profil nutzen.
+- Erledigt: einmalige Erinnerung (`Reminders.scheduleOnce`) wird für das Kontrollfoto genutzt.
 - `ScanFlowConfig` mit einem Schritt vor der Kamera (Kurz-Abfrage); die App löst das über ein eigenes Blatt vor dem Ablauf.

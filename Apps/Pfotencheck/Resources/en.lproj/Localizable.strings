@@ -58,6 +58,7 @@
 "area.paw.hint" = "Pads, claws, limping";
 "area.other.hint" = "The AI works out the area";
 "setup.pet.title" = "What is your %@ called?";
+"setup.pet.title.other" = "What is your pet called?";
 "pet.namePlaceholder" = "Name";
 "setup.plan.title" = "Your health plan";
 "setup.plan.checkup" = "Vet check-up";

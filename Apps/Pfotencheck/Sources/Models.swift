@@ -72,8 +72,8 @@ enum Species: String, CaseIterable, Identifiable {
         switch self {
         case .dog: return "dog.fill"
         case .cat: return "cat.fill"
-        case .rabbit: return "rabbit.fill"
-        case .small_pet: return "hare.fill"
+        case .rabbit: return "hare.fill"
+        case .small_pet: return "pawprint.circle.fill"
         case .bird: return "bird.fill"
         case .other: return "pawprint.fill"
         }

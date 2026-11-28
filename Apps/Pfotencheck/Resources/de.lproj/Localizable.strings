@@ -58,6 +58,7 @@
 "area.paw.hint" = "Ballen, Krallen, Humpeln";
 "area.other.hint" = "Die KI erkennt den Bereich";
 "setup.pet.title" = "Wie heißt dein %@?";
+"setup.pet.title.other" = "Wie heißt dein Tier?";
 "pet.namePlaceholder" = "Name";
 "setup.plan.title" = "Dein Gesundheitsplan";
 "setup.plan.checkup" = "Vorsorge beim Tierarzt";
