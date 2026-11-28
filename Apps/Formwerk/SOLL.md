@@ -8,6 +8,23 @@ Die Zahlen dort stammen aus dem US- und UK-Store; der deutsche Store ist nicht g
 Hinweis zum Ist-Stand: Bewertet wurden Code und die zehn Bildschirmfotos `docs/screenshots/Formwerk-*.jpg`. Die Fotos
 zeigen ein Beispiel-Ergebnis. Echte KI-Qualität (Stufe 2) und Rundgang-Roboter (Stufe 1) sind noch nicht gelaufen.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle von dreizehn Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Formwerk.md`.
+Kennzahl N5 heute: 5 von 12 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+
+- **Neu aus dem Vergleich:** Häufigste Klage der ganzen Nische ist „alles eingegeben, Fotos gemacht, dann erst
+  Bezahlseite“ (Vscale, trackBod, Rate My Physique, Recomp AI; geschriebene Bewertungen 1,5 bis 1,6 Sterne).
+  Neuer direkter Vergleich: GainFrame (seit 03/2026, Pose-Vorlagen, Vergleich, Muskelgruppen).
+- **Übernehmen (Muss):** Bezahlseite erst nach dem ersten Ergebnis (wichtigste Lücke, Soll P6); Worte statt
+  Kommazahlen; Kamera mit durchscheinendem letzten Foto und Selbstauslöser; Mitteilung am eigenen Termin.
+- **Übernehmen (Kür):** Körperfigur mit eingefärbten Muskelgruppen (eigene Zeichnung); Fotos nachträglich angleichen;
+  ein Satz „Das hat sich verändert“; ältere Fotos als Startpunkt einlesen.
+- **Vorsprung, den keiner hat:** erst sehen, dann zahlen und nie Geld pro Scan; Körperfett als Spanne; Foto wird
+  geprüft statt geraten; gleiches Foto, gleiches Ergebnis (noch messen); Fotos nur auf dem iPhone, ab 18.
+- **Weglassen:** Note für den ganzen Körper (auch unser Form-Index), Zentimeter-Maße aus dem Foto, Zukunftskörper-Bild,
+  Ranglisten, Essen und Schlaf, Wochenabo.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Erwachsene, die Krafttraining machen und sehen wollen, ob es wirkt: alle paar Wochen ein Foto in gleicher Pose,
