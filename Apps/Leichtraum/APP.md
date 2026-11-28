@@ -47,3 +47,21 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 - Analyse, die keine Gratis-Analyse verbraucht, auch wenn alle aufgebraucht sind (für Nachher-Fotos). Heute zählt
   das Nachher-Foto zwar nicht, wird aber ohne Abo gesperrt, sobald die Gratis-Analysen aufgebraucht sind.
 - Kamerarahmen „wie beim letzten Foto“ (halbdurchsichtiges Vorher-Foto als Hilfe für dieselbe Perspektive).
+
+## Datenblatt (was das iPhone verlässt)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden, erst nach der Zustimmung und nur beim Tippen auf
+„Auswerten“, über den Vermittler (Cloudflare Worker, speichert nichts) an den KI-Dienst (OpenAI) geschickt:
+
+| Feld | Wann | Inhalt |
+| --- | --- | --- |
+| Foto | jede Auswertung | verkleinertes JPEG, ohne Ortsangaben |
+| Beschreibung | nur wenn eingetippt | freier Text zum Raum |
+| `session_minutes` | jede Auswertung | gewählte Blocklänge (5, 15 oder 30) |
+| `goal` | wenn im Fragebogen gewählt | Ziel (space, calm, moving, time, guests) |
+| `always_keep` | wenn vorhanden | Namen von Dingen, die der Mensch gegen den Vorschlag behalten hat (höchstens 30) |
+| `phase`, `space_name`, `before_summary` | nur beim Nachher-Foto | „after“, Raumname, kurze Beschreibung vom Vorher-Foto |
+
+Nicht gesendet: Stapel-Entscheidungen, Serie, Zeiten, Erinnerungen, Fotos anderer Räume. Urteilsfärbende Angaben gibt
+es nicht; `always_keep` lenkt nur die Vorschläge Richtung „behalten“. Noch am gebauten Stand zu prüfen (A17 bis dahin
+„teilweise“): kein Aufruf vor der Zustimmung, keiner nach Ablehnung, keine Fotos in Fehlerprotokollen des Vermittlers.

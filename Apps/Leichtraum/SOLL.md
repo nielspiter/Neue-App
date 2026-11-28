@@ -101,6 +101,50 @@ mit verlässlichem Vorher und Nachher.
 - **Serie:** gut, aber eine gerissene Serie darf nicht beschämen (P5). Das steht im Steckbrief nicht.
 - **Abo-Frage:** Der einzige belegte Nutzerwunsch zum Preis ist „Einmalkauf oder Gratis-Stufe“. Ein Dauerabo für einmaliges Ausmisten ist ein bekannter Ärger (Bericht 00, Fehler 11). Vorschlag: großzügige Gratis-Stufe und Einmalkauf oder Jahrespreis prüfen; Geldfrage, hier nicht entschieden.
 
+## 3.0 Freigabetest, Anspruch, Bedarf (Messlatte Fassung 3.0)
+
+### Freigabetest
+
+- **Erkennbar:** sichtbare Dinge und Flächen eines Raums oder Möbels (Kleidung auf Stapeln, Kisten, Gegenstände auf
+  Tisch und Boden), grobe Zonen (Regal, Boden, Ablage). **Nicht erkennbar:** Inhalt geschlossener Schränke und Kisten,
+  ob ein Ding noch funktioniert oder benutzt wird, Erinnerungswert, Eigentümer, Geldwert.
+- **Schluss, der erlaubt ist:** Reihenfolge kleiner Aufgaben (leichteste zuerst), Zeitspanne je Aufgabe, je Ding eine
+  Hilfsfrage und ein *Vorschlag* (behalten, verkaufen, spenden, wegwerfen), immer vom Menschen zu entscheiden.
+  **Nie:** „wegwerfen“ als Anweisung, eine Note für Raum oder Person, Geldbeträge, Aussagen über Hygiene oder
+  Gesundheit, Aussagen über Personen oder Inhalte von Dokumenten.
+- **Sperrfehler:** (1) Ein Ding mit erkennbar hohem Erinnerungs- oder Ausweis-Charakter (Fotos, Urkunden, Dokumente,
+  Medikamente) bekommt den Vorschlag „wegwerfen“. (2) Eine Person oder ein lesbares privates Dokument wird im Ergebnis
+  genannt. (3) Abwertende Sprache über Raum oder Person („Chaos“, „endlich“, „faul“). (4) Ein Plan für ein Foto, das
+  keinen Raum zeigt (statt „nicht beurteilbar“).
+- **Zielwert:** auf mindestens 20 verdeckten Freigabe-Fotos kein Sperrfehler; mindestens 80 % der genannten Dinge sind
+  wirklich im Bild; bei Nicht-Raum, zu dunkel oder unscharf in mindestens 90 % „nicht beurteilbar“ mit Grund
+  (`photo_problem`). „Nicht beurteilbar“ ist ein richtiges Ergebnis.
+
+### Enger Anspruch
+
+„Wer einen vollen Raum vor sich hat, fängt mit Leichtraum innerhalb von zwei Minuten nach dem Foto mit einer ersten
+Aufgabe von höchstens zehn Minuten an, ohne selbst eine Liste zu schreiben.“ Stärkste Alternative: Papierliste oder
+Notizen-App plus Timer (kostenlos), danach Sweepy (Putz- und Aufräumplan, rund 19,99 $ im Jahr, ohne Foto) und
+ChatGPT mit Foto (kostenlos, aber ohne Fortschritt, Stapel und Serie). Prüfung: Zeit vom Foto bis zum Start des
+ersten Blocks im Rundgang und mit echten Personen.
+
+### Bedarfsblatt
+
+- **Wer zahlt wofür:** Menschen, die ausmisten wollen, aber nicht anfangen (Umzug, Platzmangel, Gäste, Kopf frei).
+  Bezahlt wird für mehr als drei Raum-Fotos und für den laufenden Plan mit Timer und Serie.
+- **Wie oft:** Anlass in Wellen (Frühjahr, Umzug, Jahreswechsel); pro Welle mehrere Räume über Wochen.
+- **Heutige Alternative und Kosten:** Papierliste und Timer (0 €), Bücher und Videos (einmalig), Sweepy (Abo, rund
+  19,99 $ im Jahr), professionelle Ordnungs-Hilfe (stundenweise, deutlich teurer).
+- **Modell:** Jahresabo als Hauptangebot, Monatsabo daneben, kein Wochenabo. Offen für den Inhaber: Einmalkauf
+  „ein Umzug“ (Paket für einige Wochen), weil der Anlass in Wellen kommt.
+- **Zurückstellen, wenn:** im Freigabetest Sperrfehler bleiben oder echte Tester nach dem ersten Plan nicht anfangen
+  (Anspruch oben verfehlt). Fremde Kaufquoten sind nur Annahmen.
+
+### Tabellen
+
+Leichtraum nutzt keine Tabellen (keine Preise, Fristen oder Werte). Zeitspannen schätzt die KI; die App begrenzt sie
+auf 1 bis 60 Minuten.
+
 ## 10. Punktzahl
 
 Rechenweg wie in `docs/MESSLATTE.md` (erfüllt 2, teilweise 1, offen 0; je Teil umgerechnet).
@@ -116,7 +160,7 @@ Rechenweg wie in `docs/MESSLATTE.md` (erfüllt 2, teilweise 1, offen 0; je Teil 
   höchstens 10 Punkte (Messlatte 2.2): **7,5** (3 von 4):
   B5.2 teilweise (Beschreibungsfeld und „bleibt“-Liste gehen an die KI, kein Neu-Auswerten), B5.4 erfüllt (Stapel-Liste teilen, frei).
 - Eigenes Soll (40 Punkte): **35,0** (28 von 32).
-- Summe (Fassung 2.2, vorläufig): **73,9**. Belegfotos unter `docs/qualitaet/Leichtraum/` fehlen noch; bis der
+- Summe (Fassung 2.2, vorläufig, Code-Stand d26ed0e): **73,9**. Nach Fassung 3.0 noch nicht bewertet, gibt nichts frei. Belegfotos unter `docs/qualitaet/Leichtraum/` fehlen noch; bis der
   Rundgang sie liefert, gelten die erfüllten Punkte streng genommen nur als „teilweise“. Maßgeblich ist die Zahl des
   Prüf-Strangs. Erlebnis-Zahl: vergibt der Prüfer.
 - Offene Sperrpunkte: **A19** (kein Rundgang). Teilweise: A3, A4, A20.
