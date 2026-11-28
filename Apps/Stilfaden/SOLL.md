@@ -5,45 +5,27 @@ Bau-Strangs aus Code und Bildschirmfotos; Teststufen 1 bis 3 stehen noch aus
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand des Codes: Sammelzweig `319e6f0`. Achtung: Die 11 Bildschirmfotos (15:57 UTC) sind älter als der Code der Runde 1 (17:32 UTC)
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `f6d1e87` · 11 Bildschirmfotos (19:59 UTC), neuer als der Code (19:41 UTC)
 
-Regel der Prüfung: „erfüllt“ gibt es nur mit Beleg (Bildschirmfoto, Test, Messwert). Was nur im Code steht, obwohl ein
-Foto oder eine Messung möglich wäre, zählt als „teilweise“ (Messlatte 2.0, Belegstufe). Nur diese Zahl zählt für die
-Übersicht. Nach jeder Runde wird neu geprüft.
+Zweite Prüfung. Die erste (Fassung 2.0, Stand `319e6f0`) ergab 60,9; die Zahlen sind wegen der neuen Fassung nicht direkt vergleichbar.
+„Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
 
-**Geprüfte Punktzahl: 60,9 von 100** (Selbstbewertung: 81) · Teil A 22,9 (24 von 42) · Teil B 10,0 (gedeckelt) · Eigenes Soll 28,0 (21 von 30)
+**Geprüfte Punktzahl (F3.0): 67,4 von 100** (Kopfzeile oben nennt noch 81 nach Fassung 1.2, bitte ersetzen) · Teil A 26,7 (28 von 42) · Teil B 10,0 (nur ein passender Punkt, darum höchstens 10) · Eigenes Soll 30,7 (23 von 30)
 
-Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden und vollständig gegen `Recipe.swift` gelesen, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A3, A4, A12, A19, A20, A21 |
 
-| Punkt | Geprüft | Grund |
-| --- | --- | --- |
-| A1, A13, A14, A15, A16, A18, P1, P3, P4, P5, F1, F3 | erfüllt | an Fotos oder am Text belegt |
-| A2 | offen | kein Preis vor der Bezahlseite |
-| A4 ⛔ | teilweise | **Es ist ein Wochenabo angelegt** (`Recipe.swift` Zeile 42: `stilfaden.premium.weekly`). Im Soll steht davon nichts. Bezahlseite im Foto ohne Preise |
-| A7, V2 | teilweise | Das neueste Foto zeigt „82 Stil-Note“ und „Passt zu 93 %“. Der Code soll das entfernt haben, belegt ist es nicht. Die Texte versprechen weiter „Stil-Note und Tipps“ (`today.check.sub`, `road.look.d`) und „bewerten lassen“ |
-| A17, P7 | **offen** / teilweise | Foto Profil: „Deine Daten bleiben auf deinem iPhone … nirgends gespeichert“ (genau der Satz, den die Messlatte verbietet). Vor der Kamera: „Dein Schrank bleibt auf dem iPhone“, aber `Recipe.swift` (Zeile 87) schickt die Schrankliste an die KI |
-| A19 ⛔ | teilweise | dunkler Modus: Auswahl-Knöpfe und Menü-Beschriftung kaum lesbar; Worttrennung „Kom-bis“ auf der Bezahlseite; kein Bericht Stufe 1 |
-| A21 ⛔ | offen | kein Zustimmungs-Bildschirm |
-| Teil B | 10 von 20 | Nur ein Punkt der Gruppe passt. Nach Messlatte 2.0 gibt es dann höchstens 10 Punkte, nicht 20 |
-| V3 | teilweise | Foto zeigt „Seit 30 Tagen nicht getragen“, Soll und Text sagen 90 Tage (Foto veraltet) |
-| V1, F2, F4, P2, P6, F5 | teilweise | nicht getestet oder nicht im Foto; Sicherung ist „ohne Fotos“ |
-| A20 ⛔ | teilweise | Altersfreigabe nicht gesetzt, kein Foto-Vergleich |
+**Behoben und belegt:** kein Wochen-Abo mehr (`Recipe.swift`: nur Jahr und Monat), keine „Stil-Note“ mehr (Ergebnis-Foto: Stufe in Worten mit Grund), Zustimmung nennt den KI-Dienst, dunkle Ansicht lesbar (Fotos 9), Bezahlseite ohne Worttrennung, Bilanz mit Kosten pro Tragen und Monatsansicht, Kündigen im Profil, Sicherung und Korrigieren mit Tests.
 
 **Die drei wichtigsten Mängel**
-1. Verstecktes Wochenabo im Rezept, im Soll verschwiegen.
-2. Zwei falsche Datenschutz-Aussagen (Profil pauschal; Schrank geht doch an die KI).
-3. Fotos und Texte zeigen weiter eine Note und Prozentzahl; die Selbstbewertung berief sich auf veraltete Fotos.
-
-
-Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Stilfaden“ und „Gruppenübergreifende
-Lehren“; zu Style DNA zusätzlich `docs/branche/03-koerper-aussehen.md`, Abschnitt „Farbsaison“. Steckbrief:
-`docs/WELLE2.md`, Zeile 14. Gruppe der Messlatte: B4.
-
-Übernommen aus der Bauvorgabe `docs/soll/Stilfaden.md`; Stände unten nach dem Bau eingetragen.
-
-**Datenlage: sehr dünn, vorläufig, wird nachrecherchiert.** Zu dieser Nische wurde keine einzige Seite geöffnet.
-Fast alles im Marktbericht ist Vorwissen oder Suchtreffer. Nur Style DNA ist belegt (Bericht 03). Vor dem Feinschliff
-müssen Acloset, Whering und Indyx im Store nachgelesen werden.
+1. Der Datenschutz-Satz ist besser, aber noch nicht ganz richtig: Er nennt „das Foto und die Namen deiner Teile“ und sagt „Alles andere bleibt auf dem iPhone“. Mitgeschickt werden laut `Recipe.swift` und Datenblatt aber auch Stil, Farben, Ziel, Anlass und Wetter. Der Satz sollte die Antworten aus dem Fragebogen nennen.
+2. Bezahlseite: Das Foto zeigt „3 Tage kostenlos testen“ mit Beispielpreisen, das Rezept sagt 7 Tage. Damit gibt es weiter keinen Beleg für die echte Preisangabe (A15 teilweise). Dazu zeigt die Seite „Digitaler Schrank“, „Kombis für jeden Tag“ und „Kosten pro Tragen“ als Kacheln unter „Unbegrenzt“, obwohl alle drei gratis sind.
+3. Kein Freigabe-Lauf: „kein Wort über den Körper“ und „keine Marke ohne lesbares Etikett“ sind nur als Anweisung vorhanden, nicht gemessen (A12, F2, V2 teilweise). Erstes Ergebnis ist im Foto weiter nur ein Beispiel (Demo).
 
 ## Funktionsvergleich (Stand 2026-11-28)
 
