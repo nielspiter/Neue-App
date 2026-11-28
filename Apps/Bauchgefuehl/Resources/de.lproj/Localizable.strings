@@ -294,7 +294,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Dein Foto wird nur zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"q.welcome.b4" = "Dein Foto geht nur zur Auswertung an den KI-Dienst. Wir speichern es nicht und es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf deinem iPhone.";
 "result.correct" = "Stimmt etwas nicht? Ergänzen und neu prüfen";
 "result.label.title" = "Gelesener Text vom Etikett";
 "result.label.hint" = "Vergleiche den Text mit der Packung. Fehlt etwas, fotografiere das Etikett näher.";

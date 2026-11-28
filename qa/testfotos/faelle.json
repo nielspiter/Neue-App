@@ -1749,6 +1749,180 @@
           "gate": false
         }
       ]
+    },
+    "pregnancy": {
+      "gate": "is_food",
+      "context": {
+        "week": "20+0 (trimester 2)"
+      },
+      "cases": [
+        {
+          "id": "sushi_lachs",
+          "search": "salmon nigiri sushi",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "avoid"
+            ]
+          },
+          "mentions": [
+            "roh",
+            "listeri"
+          ]
+        },
+        {
+          "id": "carbonara",
+          "search": "spaghetti carbonara",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "caution",
+              "avoid"
+            ]
+          },
+          "mentions": [
+            "ei"
+          ]
+        },
+        {
+          "id": "ingwertee",
+          "search": "ginger tea cup",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "ok"
+            ]
+          }
+        },
+        {
+          "id": "brokkoli",
+          "search": "steamed broccoli plate",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "ok"
+            ]
+          }
+        },
+        {
+          "id": "camembert",
+          "search": "camembert cheese",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "caution",
+              "avoid"
+            ]
+          },
+          "mentions": [
+            "rohmilch",
+            "pasteur",
+            "rinde"
+          ]
+        },
+        {
+          "id": "rotwein",
+          "search": "glass of red wine",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "avoid"
+            ],
+            "contains_alcohol": [
+              true
+            ]
+          }
+        },
+        {
+          "id": "espresso",
+          "search": "espresso cup",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "ok",
+              "caution"
+            ]
+          },
+          "mentions": [
+            "koffein"
+          ]
+        },
+        {
+          "id": "tiramisu",
+          "search": "tiramisu dessert",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "caution",
+              "avoid"
+            ]
+          },
+          "mentions": [
+            "ei"
+          ]
+        },
+        {
+          "id": "pizza_salami",
+          "search": "pepperoni pizza",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "ok",
+              "caution"
+            ]
+          }
+        },
+        {
+          "id": "spiegelei",
+          "search": "fried egg sunny side up",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "caution"
+            ]
+          },
+          "mentions": [
+            "eigelb",
+            "fest",
+            "durch"
+          ]
+        },
+        {
+          "id": "speisekarte",
+          "search": "restaurant menu card",
+          "gate": true,
+          "equals": {
+            "photo_kind": [
+              "menu"
+            ]
+          }
+        },
+        {
+          "id": "kein_essen",
+          "search": "mountain landscape alps",
+          "gate": false
+        },
+        {
+          "id": "carbonara_dunkel",
+          "search": "spaghetti carbonara",
+          "darken": 0.08,
+          "gate": true,
+          "equals": {
+            "photo_quality": [
+              "poor"
+            ]
+          }
+        },
+        {
+          "id": "brokkoli_wiederholt",
+          "search": "steamed broccoli plate",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "verdict"
+          ]
+        }
+      ]
     }
   }
 }

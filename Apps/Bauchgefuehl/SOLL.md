@@ -1,6 +1,6 @@
 # Soll-Konzept: Bauchgefühl
 
-Stand: 2026-11-28 · Messlatte-Fassung: 2.0 · Punktzahl: **61 von 100, vorläufig** (Selbstbewertung, noch nicht gegengeprüft; Grundniveau 70 nicht erreicht, 6 Sperrpunkte nicht voll erfüllt)
+Stand: 2026-11-28 · Messlatte-Fassung: 2.2 · Punktzahl: **46 von 100, vorläufig** (ohne Belegfotos nach 2.1; mit Belegfotos 61, siehe Abschnitt 11; Grundniveau 70 nicht erreicht, 6 Sperrpunkte nicht voll erfüllt). Erlebnis-Zahl: vergibt der unabhängige Prüfer
 
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Bauchgefühl“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 17
@@ -120,7 +120,14 @@ Einzige deutsche Ampel-App: Schwangerschaft Lebensmittelampel (3,7 bei 9 Bewertu
   Konkurrenz das schon; hier als Pflicht aufgenommen.
 
 
-## 11. Punktzahl (Runde 1, Messlatte 2.0, vorläufig)
+## 11. Punktzahl (Runde 1, vorläufig)
+
+**Nach Messlatte 2.2:** Die acht Pflicht-Belegfotos unter `docs/qualitaet/Bauchgefuehl/` fehlen noch (Rundgang im
+Simulator nicht gelaufen). Bis dahin zählt jeder unten mit „erfüllt“ bewertete Punkt nur als „teilweise“:
+Teil A 20,0 (21 von 42) + Teil B 7,5 (3 von 8) + Soll 18,9 (17 von 36) = **46,4**. Die Bildschirmfotos aus der CI
+(`docs/screenshots/Bauchgefuehl-*.jpg`) zeigen die Punkte, ersetzen aber die Belegfotos nicht. Sobald der Rundgang
+gelaufen ist und die Fotos die Punkte bestätigen, gilt die Rechnung darunter (Fassung 2.0):
+
 
 - Teil A (40 Punkte): **26,7** (28 von 42 Einzelpunkten)
 - Teil B, Gruppe B2 (20 Punkte): **10,0** (4 von 8)
@@ -168,7 +175,8 @@ Einzige deutsche Ampel-App: Schwangerschaft Lebensmittelampel (3,7 bei 9 Bewertu
 
 ## 12. Nächste Runde: die wirksamsten Änderungen
 
-1. Stufe 2: 20 Testfotos mit bekannter Antwort (Carbonara, Sushi, Brie mit/ohne „Rohmilch“, Ingwertee, halbes
+0. Rundgang im Simulator für die acht Belegfotos (`qa/anfrage.txt`, Sammelzweig).
+1. Stufe 2: Testfälle stehen jetzt in `qa/testfotos/faelle.json` unter `pregnancy` (14 Fälle); auf 20 erweitern und auswerten. 20 Testfotos mit bekannter Antwort (Carbonara, Sushi, Brie mit/ohne „Rohmilch“, Ingwertee, halbes
    Etikett, Speisekarte, Espresso, Tiramisu, Pizza Salami, Spiegelei, kein Essen …) gegen das Rezept (A12, P3, P5, F1–F3).
 2. Gelesenen Etikett-Text mit `CorrectionSheet` berichtigen und neu auswerten (P4, A11, B2.1).
 3. Mehr Fotos: Ergebnis weiter unten (Frage-Kasten, Quelle, Melden), Etikett-Ergebnis, Koffein-Karte (P7, V3, A14).
@@ -181,4 +189,4 @@ Einzige deutsche Ampel-App: Schwangerschaft Lebensmittelampel (3,7 bei 9 Bewertu
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
 | 0 | 2026-11-28 | 64,5 | Erste Messung (eigenes Soll, Messlatte 1.1) |
-| 1 | 2026-11-28 | 61,1 vorläufig (69,5 nach 1.2) | Bauvorgabe umgesetzt: Gelb „Kommt darauf an“ mit Ja/Nein-Frage, Tabelle mit Quelle und Stand, Risiko beim Namen, Speisekarte, kein Urteil bei unlesbarem Etikett, Toxoplasmose im Fragebogen, „sicher“ aus allen Texten; Kern-Runde 1 (Zustimmung) eingebunden |
+| 1 | 2026-11-28 | 46,4 vorläufig nach 2.2 ohne Belegfotos (61,1 nach 2.0, 69,5 nach 1.2) | Bauvorgabe umgesetzt: Gelb „Kommt darauf an“ mit Ja/Nein-Frage, Tabelle mit Quelle und Stand, Risiko beim Namen, Speisekarte, kein Urteil bei unlesbarem Etikett, Toxoplasmose im Fragebogen, „sicher“ aus allen Texten; Kern-Runde 1 (Zustimmung) eingebunden |
