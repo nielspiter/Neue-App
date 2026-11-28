@@ -34,9 +34,12 @@ struct AllergenAnalysis: Codable, Equatable {
     var product: ProductInfo
     var listReadable: Readability
     var labelLanguage: String
+    /// Der gelesene Text der Zutatenliste, Zutat für Zutat, mit Übersetzung.
     var ingredients: [Ingredient]
+    /// Was die KI selbst vermutet (alle 14 Allergene). Nur Rückfall, wenn der Abgleich im Text nichts findet.
     var findings: [Finding]
-    var customFindings: [CustomFinding]
+    /// Der Spuren-Satz im Original und übersetzt.
+    var tracesOriginal: String
     var tracesStatement: String
     var dishes: [MenuDish]
     var note: String
@@ -44,14 +47,14 @@ struct AllergenAnalysis: Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", kind, product, listReadable = "list_readable", labelLanguage = "label_language"
-        case ingredients, findings, customFindings = "custom_findings", tracesStatement = "traces_statement"
+        case ingredients, findings, tracesOriginal = "traces_original", tracesStatement = "traces_statement"
         case dishes, note, tip
     }
 
     /// Brauchbar = Lebensmittel erkannt. Sonst kostet das Foto keine Gratis-Analyse.
     var isUsable: Bool { isFood && kind != .other }
 
-    /// Aufgeräumt: je Allergen nur der stärkste Befund, leere Einträge entfernt, Listen begrenzt.
+    /// Aufgeräumt: je Allergen nur der stärkste KI-Befund, leere Einträge entfernt, Listen begrenzt.
     var cleaned: AllergenAnalysis {
         var copy = self
         var best: [Allergen: Finding] = [:]
@@ -60,27 +63,36 @@ struct AllergenAnalysis: Codable, Equatable {
             best[finding.allergen] = finding
         }
         copy.findings = Allergen.allCases.compactMap { best[$0] }
-        var customBest: [String: CustomFinding] = [:]
-        var order: [String] = []
-        for finding in customFindings {
-            let key = Matching.key(finding.name)
-            guard !key.isEmpty else { continue }
-            if let existing = customBest[key] {
-                if existing.status >= finding.status { continue }
-            } else {
-                order.append(key)
-            }
-            customBest[key] = finding
-        }
-        copy.customFindings = order.compactMap { customBest[$0] }
-        copy.ingredients = Array(ingredients.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(60))
+        copy.ingredients = Array(ingredients.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(80))
         copy.dishes = Array(dishes.filter { !$0.name.isEmpty }.prefix(12))
         copy.labelLanguage = labelLanguage.lowercased()
         return copy
     }
 
-    func status(of allergen: Allergen) -> FindingStatus? {
+    func aiStatus(of allergen: Allergen) -> FindingStatus? {
         findings.first { $0.allergen == allergen }?.status
+    }
+
+    /// Gelesener Text, eine Zutat pro Zeile (zum Berichtigen).
+    var ingredientText: String { ingredients.map(\.text).joined(separator: "\n") }
+
+    /// Nach einer Berichtigung: neue Zutaten aus dem Text, die Liste gilt dann als vollständig gelesen.
+    func corrected(text: String, traces: String) -> AllergenAnalysis {
+        var copy = self
+        let old = Dictionary(ingredients.map { ($0.text, $0.translation) }, uniquingKeysWith: { a, _ in a })
+        copy.ingredients = text.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .map { Ingredient(text: $0, translation: old[$0] ?? "") }
+        if traces.trimmingCharacters(in: .whitespaces) != tracesStatement {
+            copy.tracesOriginal = ""
+            copy.tracesStatement = traces.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        copy.listReadable = .full
+        if copy.kind == .other { copy.kind = .label }
+        // Die KI-Vermutungen passen nicht mehr zum berichtigten Text: nur noch der Abgleich zählt.
+        copy.findings = []
+        return copy
     }
 }
 
@@ -92,7 +104,6 @@ struct ProductInfo: Codable, Equatable {
 struct Ingredient: Codable, Equatable, Hashable {
     var text: String
     var translation: String
-    var allergens: [Allergen]
 
     /// Übersetzung nur zeigen, wenn sie sich vom Original unterscheidet.
     var shownTranslation: String? {
@@ -107,16 +118,9 @@ struct Finding: Codable, Equatable, Hashable {
     var evidence: String
 }
 
-struct CustomFinding: Codable, Equatable, Hashable {
-    var name: String
-    var status: FindingStatus
-    var evidence: String
-}
-
 struct MenuDish: Codable, Equatable, Hashable {
     var name: String
     var allergens: [Allergen]
-    var custom: [String]
     var note: String
 }
 
@@ -128,8 +132,10 @@ struct Hit: Identifiable, Equatable, Hashable {
     let key: String
     let title: String
     let status: FindingStatus
-    let evidence: String
+    /// Begründung, z. B. "„Molke“ gehört zu Milch".
+    let reason: String
     let allergen: Allergen?
+    let fromText: Bool
 }
 
 /// Gesamturteil. Es gibt bewusst kein "sicher": Das beste Ergebnis ist "nichts gefunden".
@@ -156,49 +162,126 @@ struct Verdict: Equatable {
     var avoid: Bool { level == .contains || (level == .traces && tracesMatter) }
 }
 
+/// Befund für ein Allergen aus Text-Abgleich und KI-Vermutung.
+struct Detection: Equatable {
+    let status: FindingStatus
+    let reason: String
+    let fromText: Bool
+}
+
+/// Allergen im Produkt, das nicht im eigenen Profil steht.
+struct OtherFinding: Identifiable {
+    let allergen: Allergen
+    let detection: Detection
+    var id: String { allergen.rawValue }
+}
+
 enum AllergenCheck {
-    /// Eigene Treffer aus der Auswertung heraussuchen und das Urteil bilden.
+    /// Befund für ein Hauptallergen. Der Text-Abgleich auf dem Gerät hat Vorrang. Findet er nichts, gilt die
+    /// Vermutung der KI (bei Packungen höchstens als "möglich", weil sie im Text nicht belegt ist).
+    static func detect(_ allergen: Allergen, in analysis: AllergenAnalysis) -> Detection? {
+        if analysis.kind == .label || !analysis.ingredients.isEmpty, let match = Detector.match(allergen, in: analysis) {
+            let reason: String
+            switch match.status {
+            case .contains: reason = T("reason.contains", match.term, allergen.title, match.source)
+            case .traces: reason = T("reason.traces", match.term)
+            case .possible: reason = T("reason.unsure", match.term, allergen.title)
+            }
+            return Detection(status: match.status, reason: reason, fromText: true)
+        }
+        guard let finding = analysis.findings.first(where: { $0.allergen == allergen }) else { return nil }
+        switch analysis.kind {
+        case .label:
+            // Nicht im Text belegt: nie stärker als "möglich" (Fehler der KI beim Lesen bleiben sichtbar, ohne zu übertreiben).
+            return Detection(status: .possible, reason: T("reason.ai.label", finding.evidence), fromText: false)
+        default:
+            // Gericht oder Speisekarte: "sichtbar oder typisch enthalten".
+            let status: FindingStatus = finding.status == .contains ? .contains : .possible
+            return Detection(status: status, reason: T("reason.ai.dish", finding.evidence), fromText: false)
+        }
+    }
+
+    /// Befund für einen eigenen Eintrag (nur im gelesenen Text, die KI kennt das Profil nicht).
+    static func detectCustom(_ entry: String, in analysis: AllergenAnalysis) -> Detection? {
+        guard let match = Detector.matchCustom(entry, in: analysis) else { return nil }
+        let reason = match.status == .traces ? T("reason.traces", entry) : T("reason.custom", match.source)
+        return Detection(status: match.status, reason: reason, fromText: true)
+    }
+
+    /// Eigene Treffer heraussuchen und das Urteil bilden.
     static func verdict(for analysis: AllergenAnalysis, profile: AllergyProfile) -> Verdict {
-        var hits: [Hit] = analysis.findings
-            .filter { profile.contains($0.allergen) }
-            .map { Hit(key: $0.allergen.rawValue, title: $0.allergen.title, status: $0.status, evidence: $0.evidence, allergen: $0.allergen) }
-        for finding in analysis.customFindings where profile.containsCustom(finding.name) {
-            let name = profile.custom.first { Matching.key($0) == Matching.key(finding.name) } ?? finding.name
-            hits.append(Hit(key: "custom:" + Matching.key(name), title: name, status: finding.status, evidence: finding.evidence, allergen: nil))
+        var hits: [Hit] = profile.allergens.compactMap { allergen in
+            detect(allergen, in: analysis).map {
+                Hit(key: allergen.rawValue, title: allergen.title, status: $0.status, reason: $0.reason, allergen: allergen, fromText: $0.fromText)
+            }
+        }
+        for entry in profile.custom {
+            if let d = detectCustom(entry, in: analysis) {
+                hits.append(Hit(key: "custom:" + Matching.key(entry), title: entry, status: d.status, reason: d.reason, allergen: nil, fromText: true))
+            }
+        }
+        if analysis.kind == .menu {
+            for dish in analysis.dishes {
+                for name in personalHits(dish, profile: profile) where !hits.contains(where: { $0.title == name }) {
+                    let allergen = Allergen.allCases.first { $0.title == name }
+                    hits.append(Hit(key: allergen?.rawValue ?? "custom:" + Matching.key(name), title: name, status: .possible,
+                                    reason: T("reason.menu", dish.name), allergen: allergen, fromText: false))
+                }
+            }
         }
         hits.sort { $0.status == $1.status ? $0.title < $1.title : $0.status > $1.status }
 
-        let level: VerdictLevel
+        var level: VerdictLevel
         switch hits.first?.status {
         case .contains: level = .contains
         case .traces: level = .traces
         case .possible: level = .unclear
         case nil:
-            // Nichts gefunden ist nur dann "nichts gefunden", wenn die Zutatenliste vollständig lesbar war.
-            level = (analysis.kind == .label && analysis.listReadable == .full) ? .nothingFound : .unclear
+            // "Nichts gefunden" gibt es nur bei vollständig gelesener Zutatenliste einer Packung.
+            level = (analysis.kind == .label && analysis.listReadable == .full && !analysis.ingredients.isEmpty) ? .nothingFound : .unclear
         }
+        // Gerichte und Speisekarten: Zutaten sind nie vollständig sichtbar, also nie "nichts gefunden".
+        if level == .nothingFound && analysis.kind != .label { level = .unclear }
         return Verdict(level: level, hits: hits, tracesMatter: profile.severity.tracesMatter,
                        readable: analysis.listReadable, kind: analysis.kind)
     }
 
     /// Weitere Allergene im Produkt, die nicht im eigenen Profil stehen (z. B. wenn man für andere einkauft).
-    static func others(in analysis: AllergenAnalysis, profile: AllergyProfile) -> [Finding] {
-        analysis.findings.filter { !profile.contains($0.allergen) }
-    }
-
-    /// Zutat enthält eines der eigenen Allergene (für die Markierung in der Zutatenliste).
-    static func isPersonal(_ ingredient: Ingredient, profile: AllergyProfile) -> Bool {
-        if ingredient.allergens.contains(where: profile.contains) { return true }
-        let words = Matching.key(ingredient.text + " " + ingredient.translation)
-        return profile.custom.contains { entry in
-            let key = Matching.key(entry)
-            return !key.isEmpty && (" " + words + " ").contains(" " + key + " ")
+    static func others(in analysis: AllergenAnalysis, profile: AllergyProfile) -> [OtherFinding] {
+        Allergen.allCases.filter { !profile.contains($0) }.compactMap { a in
+            detect(a, in: analysis).map { OtherFinding(allergen: a, detection: $0) }
         }
     }
 
-    /// Gericht auf der Speisekarte mit eigenen Allergenen?
+    /// Zutat enthält eines der eigenen Allergene oder einen eigenen Eintrag (für die Markierung im gelesenen Text).
+    static func isPersonal(_ ingredient: Ingredient, profile: AllergyProfile) -> Bool {
+        let text = Detector.texts(of: ingredient)
+        if profile.allergens.contains(where: { Detector.find($0, in: text) != nil }) { return true }
+        return profile.custom.contains { Detector.findCustom($0, in: text) }
+    }
+
+    /// Gericht auf der Speisekarte mit eigenen Allergenen? (KI-Vermutung und Text-Abgleich im Namen)
     static func personalHits(_ dish: MenuDish, profile: AllergyProfile) -> [String] {
-        dish.allergens.filter(profile.contains).map(\.title) + dish.custom.filter(profile.containsCustom)
+        let fromAI = dish.allergens.filter(profile.contains)
+        let fromText = profile.allergens.filter { Detector.find($0, in: dish.name + " " + dish.note)?.sure == true }
+        let allergens = Allergen.allCases.filter { fromAI.contains($0) || fromText.contains($0) }
+        return allergens.map(\.title) + profile.custom.filter { Detector.findCustom($0, in: dish.name + " " + dish.note) }
+    }
+
+    /// Ein Hauptschritt, der sagt, was jetzt zu tun ist.
+    static func nextStep(_ verdict: Verdict, personName: String?) -> String {
+        let who = personName ?? T("person.you")
+        let names = verdict.hits.prefix(2).map(\.title).joined(separator: ", ")
+        switch verdict.level {
+        case .contains: return T("next.contains", who, names)
+        case .traces: return verdict.tracesMatter ? T("next.traces.severe", who, names) : T("next.traces", names)
+        case .unclear:
+            switch verdict.kind {
+            case .dish, .menu: return verdict.hits.isEmpty ? T("next.ask.general") : T("next.ask", names)
+            default: return verdict.readable == .full ? T("next.check", names) : T("next.retake")
+            }
+        case .nothingFound: return T("next.none")
+        }
     }
 }
 
@@ -227,6 +310,12 @@ final class Check {
 
     var analysis: AllergenAnalysis? {
         analysisData.flatMap { try? JSONDecoder().decode(AllergenAnalysis.self, from: $0) }
+    }
+
+    /// Nach einer Berichtigung des gelesenen Texts.
+    func update(_ analysis: AllergenAnalysis) {
+        kindRaw = analysis.kind.rawValue
+        analysisData = try? JSONEncoder().encode(analysis)
     }
 
     var kind: CheckKind { CheckKind(rawValue: kindRaw) ?? .label }
@@ -274,21 +363,18 @@ enum ShelfInsights {
     }
 
     /// Unterschiede der Allergene zwischen zwei Prüfungen (alle 14 und die eigenen Einträge).
-    static func changes(from old: AllergenAnalysis, to new: AllergenAnalysis) -> [RecipeChange] {
+    static func changes(from old: AllergenAnalysis, to new: AllergenAnalysis, custom: [String] = []) -> [RecipeChange] {
         var out: [RecipeChange] = []
         for allergen in Allergen.allCases {
-            let before = old.status(of: allergen), after = new.status(of: allergen)
+            let before = AllergenCheck.detect(allergen, in: old)?.status, after = AllergenCheck.detect(allergen, in: new)?.status
             if before != after {
                 out.append(RecipeChange(key: allergen.rawValue, title: allergen.title, before: before, after: after))
             }
         }
-        let oldCustom = Dictionary(old.customFindings.map { (Matching.key($0.name), $0) }, uniquingKeysWith: { a, _ in a })
-        let newCustom = Dictionary(new.customFindings.map { (Matching.key($0.name), $0) }, uniquingKeysWith: { a, _ in a })
-        for key in Set(oldCustom.keys).union(newCustom.keys).sorted() {
-            let before = oldCustom[key]?.status, after = newCustom[key]?.status
+        for entry in custom {
+            let before = AllergenCheck.detectCustom(entry, in: old)?.status, after = AllergenCheck.detectCustom(entry, in: new)?.status
             if before != after {
-                let title = newCustom[key]?.name ?? oldCustom[key]?.name ?? key
-                out.append(RecipeChange(key: "custom:" + key, title: title, before: before, after: after))
+                out.append(RecipeChange(key: "custom:" + Matching.key(entry), title: entry, before: before, after: after))
             }
         }
         return out.sorted { $0.isWorse && !$1.isWorse }

@@ -23,7 +23,7 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 - Prüfbericht: großes Urteil oben (enthält / Spuren / unklar / nichts gefunden), eigene Treffer mit Fundstelle,
   „Spuren von“ als eigener Abschnitt mit dem Originalsatz, „möglich“ getrennt. Bei schwerer Allergie werden Spuren
   als „meiden“ gewertet.
-- Zutatenliste Zeile für Zeile mit Markierung der eigenen Allergene und Übersetzung bei fremder Sprache.
+- Zutatenliste Zeile für Zeile mit Buchstaben der gefundenen Allergene, Markierung der eigenen Allergene und Übersetzung bei fremder Sprache.
 - Gerichte und Speisekarten: Gerichte mit den eigenen Allergenen zuerst, der Rest mit „bitte nachfragen“.
 - Weitere Allergene im Produkt (für andere einkaufen oder kochen), aufklappbar.
 - Allergie-Karte in neun Sprachen (DE, EN, FR, ES, IT, PT, NL, TR, EL), fest in der App, also ohne Internet;
@@ -43,7 +43,11 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
   Speisekarten oder abgeschnittenen Listen lautet das Urteil „unklar, bitte prüfen/nachfragen“.
 - Hinweis überall: KI kann Fehler machen, keine medizinische Beratung, maßgeblich ist die Packung.
   Bei schwerer Allergie: Notfall-Medikamente, Notruf 112 (EU).
-- Kein Mindestalter (keine Körperfotos). Allergene werden nur für die jeweilige Auswertung mitgeschickt.
+- Kein Mindestalter (keine Körperfotos). Das Allergenprofil verlässt das iPhone nie: Die KI liest nur den Text
+  (Zutaten, Spuren-Satz, Übersetzung), der Abgleich läuft auf dem Gerät mit einer Allergen- und Decknamen-Liste
+  (`Sources/Detector.swift`, Stand im Ergebnis sichtbar). KI-Vermutungen ohne Beleg im Text zählen bei Packungen
+  höchstens als „möglich“.
+- Gelesenen Text berichtigen: falsch gelesene Zutaten ändern, Spurenfrei prüft ohne neues Foto neu.
 
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).

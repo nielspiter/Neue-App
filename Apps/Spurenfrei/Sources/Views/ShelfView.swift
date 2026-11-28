@@ -126,6 +126,7 @@ struct CheckDetailView: View {
     let check: Check
 
     @State private var confirmDelete = false
+    @State private var correcting = false
 
     var body: some View {
         ScrollView {
@@ -137,8 +138,10 @@ struct CheckDetailView: View {
                         analysis: analysis, profile: person.profile,
                         productName: check.productName, brand: check.brand,
                         photos: check.photo.flatMap(UIImage.init(data:)).map { [$0] } ?? [],
-                        changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: analysis) },
-                        previousDate: previous?.date
+                        changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: analysis, custom: person.profile.custom) },
+                        previousDate: previous?.date,
+                        personName: person.isMe ? nil : person.name,
+                        onCorrect: analysis.kind == .label ? { correcting = true } : nil
                     )
                     Text(T("detail.date", check.date.formatted(date: .long, time: .shortened)))
                         .font(.footnote).foregroundStyle(.secondary)
@@ -162,6 +165,14 @@ struct CheckDetailView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash") }
                     .accessibilityLabel(T("common.delete"))
+            }
+        }
+        .sheet(isPresented: $correcting) {
+            if let analysis = check.analysis {
+                CorrectionView(photo: check.photo.flatMap(UIImage.init(data:)), analysis: analysis) { new in
+                    check.update(new)
+                    try? context.save()
+                }
             }
         }
         .confirmationDialog(T("detail.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {

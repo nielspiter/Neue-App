@@ -17,6 +17,11 @@ struct CheckResultView: View {
     let onDone: () -> Void
 
     @State private var check: Check?
+    @State private var corrected: AllergenAnalysis?
+    @State private var correcting = false
+
+    /// Gelesener Stand: berichtigt, sonst so wie von der KI gelesen.
+    private var current: AllergenAnalysis { corrected ?? analysis }
     @State private var previous: Check?
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
     @AppStorage(Household.extrasKey) private var extrasData = Data()
@@ -28,7 +33,7 @@ struct CheckResultView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if analysis.isUsable {
+                if current.isUsable {
                     content
                 } else {
                     EmptyStateView(systemImage: "text.viewfinder", title: T("result.none.title"),
@@ -49,6 +54,13 @@ struct CheckResultView: View {
             }
         }
         .onAppear(perform: save)
+        .sheet(isPresented: $correcting) {
+            CorrectionView(photo: images.first, analysis: current) { new in
+                corrected = new
+                check?.update(new)
+                try? context.save()
+            }
+        }
     }
 
     private var content: some View {
@@ -56,11 +68,13 @@ struct CheckResultView: View {
             VStack(alignment: .leading, spacing: 18) {
                 PersonPicker(people: people, activeID: $activeID)
                 CheckReport(
-                    analysis: analysis, profile: profile,
-                    productName: analysis.product.name, brand: analysis.product.brand,
+                    analysis: current, profile: profile,
+                    productName: current.product.name, brand: current.product.brand,
                     photos: images,
-                    changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: analysis) },
-                    previousDate: previous?.date
+                    changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: current, custom: profile.custom) },
+                    previousDate: previous?.date,
+                    personName: person.isMe ? nil : person.name,
+                    onCorrect: current.kind == .label ? { correcting = true } : nil
                 )
                 if isDemo { DemoPill() }
             }
@@ -72,13 +86,13 @@ struct CheckResultView: View {
 
     private var actions: some View {
         VStack(spacing: 10) {
-            switch analysis.kind {
+            switch current.kind {
             case .dish, .menu:
                 Button(action: onShowCard) { Label(T("result.card"), systemImage: "person.text.rectangle.fill") }
                     .buttonStyle(.primary)
                 Button(T("result.done"), action: onDone).buttonStyle(.secondary)
             default:
-                if analysis.listReadable != .full {
+                if current.listReadable != .full {
                     Button(action: onRetake) { Label(T("result.retakeBetter"), systemImage: "camera.fill") }
                         .buttonStyle(.primary)
                     Button(T("result.done"), action: onDone).buttonStyle(.secondary)

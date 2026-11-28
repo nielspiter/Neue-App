@@ -80,10 +80,10 @@
 "verdict.traces.sub" = "Der Hersteller warnt vor Spuren. Entscheide nach deiner Verträglichkeit.";
 "verdict.traces.severe" = "Bei schwerer Allergie bitte meiden.";
 "verdict.unclear" = "Unklar, bitte prüfen";
-"verdict.unclear.empty" = "Nicht sicher zu beurteilen";
+"verdict.unclear.empty" = "Nicht eindeutig zu beurteilen";
 "verdict.unclear.sub" = "Etwas könnte deine Allergene enthalten. Lies die Packung genau.";
 "verdict.unclear.unreadable" = "Die Zutatenliste war nicht vollständig lesbar. Bitte selbst prüfen oder neu fotografieren.";
-"verdict.unclear.ask" = "Bei Gerichten sieht man Zutaten nicht sicher. Bitte beim Personal nachfragen.";
+"verdict.unclear.ask" = "Bei Gerichten sieht man nicht alle Zutaten. Bitte beim Personal nachfragen.";
 "verdict.none" = "Keine deiner Allergene gefunden";
 "verdict.none.sub" = "Das ist keine Garantie. Bei schwerer Allergie das Etikett immer selbst lesen.";
 
@@ -98,8 +98,7 @@
 "report.contains" = "Enthält";
 "report.traces" = "Spuren von";
 "report.possible" = "Möglich";
-"report.possible.footer" = "Nicht sicher erkennbar. Im Zweifel lieber nachfragen oder meiden.";
-"report.evidence" = "Gefunden: %@";
+"report.possible.footer" = "Nicht eindeutig erkennbar. Im Zweifel lieber nachfragen oder meiden.";
 "report.same" = "Gleiche Allergene wie bei deiner Prüfung am %@.";
 "report.changed" = "Anders als bei deiner Prüfung am %@";
 "report.changed.hint" = "Hersteller ändern manchmal ihre Rezeptur. Lies die Packung genau.";
@@ -214,7 +213,7 @@
 "home.profile.for" = "Schutzprofil: %@";
 "favorite.add" = "Auf die Merkliste";
 "favorite.remove" = "Von der Merkliste nehmen";
-"report.ask.source" = "Im Zweifel beim Hersteller (Kontakt steht auf der Packung), beim Personal oder in deiner Allergie-Praxis nachfragen.";
+"report.ask.source" = "Bei schwerer Allergie immer das Etikett selbst lesen. Im Zweifel beim Hersteller (Kontakt steht auf der Packung), beim Personal oder in deiner Allergie-Praxis nachfragen.";
 "report.wrong" = "Fehler melden";
 "profile.section.people" = "Personen";
 "profile.people.footer" = "Jede Prüfung gilt für alle Personen. Oben in der App wählst du, für wen du gerade schaust. Zum Löschen nach links wischen.";
@@ -223,3 +222,34 @@
 "profile.person.new" = "Person %d";
 "profile.person.name" = "Name";
 "shelf.filter.saved" = "Merkliste";
+
+"common.cancel" = "Abbrechen";
+"person.you" = "dich";
+"reason.contains" = "„%1$@“ gehört zu %2$@ (Zutat: %3$@)";
+"reason.traces" = "Im Spuren-Hinweis: „%@“";
+"reason.unsure" = "„%1$@“ kann aus %2$@ stammen, die Herkunft steht nicht da";
+"reason.custom" = "Steht in der Zutat: %@";
+"reason.ai.label" = "Nicht im gelesenen Text gefunden, aber von der KI vermutet: %@";
+"reason.ai.dish" = "Sichtbar oder typisch enthalten: %@";
+"reason.menu" = "Wahrscheinlich in: %@";
+"next.contains" = "Nicht für %1$@: enthält %2$@.";
+"next.traces" = "Spuren von %@ möglich. Entscheide nach deiner Verträglichkeit.";
+"next.traces.severe" = "Für %1$@ lieber meiden: Spuren von %2$@ möglich.";
+"next.ask" = "Beim Personal nach %@ fragen, bevor du bestellst.";
+"next.ask.general" = "Beim Personal nachfragen, wie das Gericht zubereitet wird.";
+"next.check" = "Packung genau lesen: %@ ist möglich.";
+"next.retake" = "Die Rückseite noch einmal fotografieren, damit die ganze Liste lesbar ist.";
+"next.none" = "Beim Kauf kurz mit der Packung vergleichen. Rezepturen ändern sich.";
+"report.fromAI" = "Nur von der KI vermutet, nicht im Text belegt";
+"report.matching" = "Abgleich auf deinem iPhone mit der Allergen- und Decknamen-Liste (EU-Verordnung 1169/2011, Stand %@). Dein Profil wird nicht verschickt.";
+"report.correct" = "Gelesenen Text berichtigen";
+"report.read.full" = "Ganze Zutatenliste gelesen (%d Zutaten)";
+"report.read.partial" = "Zutatenliste nur teilweise gelesen";
+"report.read.none" = "Zutatenliste nicht lesbar";
+"correct.title" = "Text berichtigen";
+"correct.photo" = "Vergleiche mit deinem Foto.";
+"correct.ingredients" = "Zutaten, eine pro Zeile";
+"correct.ingredients.footer" = "Ändere falsch gelesene Wörter oder ergänze fehlende Zutaten. Danach prüft Spurenfrei neu, ohne neues Foto.";
+"correct.traces" = "Spuren-Hinweis";
+"correct.traces.placeholder" = "z. B. Kann Spuren von Erdnüssen enthalten.";
+"correct.save" = "Neu prüfen";

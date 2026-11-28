@@ -36,7 +36,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<AllergenAnalysis, CheckResultView>(
-                config: AppRecipe.scanConfig(profile: Household.combined(Household.loadPeople())),
+                config: AppRecipe.scanConfig(),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
@@ -81,26 +81,31 @@ enum ScreenshotSupport {
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(AllergenAnalysis.self, from: data).cleaned else { return }
 
-        // Erfundene Beispielprodukte: Name, Marke, Tage zurück, Befunde.
-        let samples: [(String, String, Int, [Finding], CheckKind)] = [
-            ("Knusper-Müsli Beere", "Hofgold", 0, demo.findings, .label),
-            ("Hafer-Kekse", "Backstube Nord", 2, [Finding(allergen: .gluten, status: .contains, evidence: "Haferflocken")], .label),
-            ("Pad Thai", "", 5, [Finding(allergen: .peanuts, status: .possible, evidence: "Erdnusssauce typisch")], .dish),
-            ("Tomaten-Pesto", "Sole Verde", 12, [Finding(allergen: .milk, status: .contains, evidence: "formaggio")], .label),
-            ("Knusper-Müsli Beere", "Hofgold", 120, [Finding(allergen: .gluten, status: .contains, evidence: "Haferflocken"),
-                                                    Finding(allergen: .nuts, status: .traces, evidence: "Spuren von Nüssen")], .label),
-            ("Sesam-Cracker", "Kornkraft", 130, [Finding(allergen: .sesame, status: .contains, evidence: "Sesam"),
-                                                 Finding(allergen: .gluten, status: .contains, evidence: "Weizenmehl")], .label)
+        // Erfundene Beispielprodukte: Name, Marke, Tage zurück, Zutaten, Spuren-Satz, Art, Sprache.
+        let samples: [(String, String, Int, [String], String, CheckKind, String)] = [
+            ("Knusper-Müsli Beere", "Hofgold", 0, [], "", .label, "de"),
+            ("Hafer-Kekse", "Backstube Nord", 2, ["Haferflocken", "Zucker", "Kokosfett", "Kokosraspeln", "Backtriebmittel: Natron"], "", .label, "de"),
+            ("Pad Thai", "", 5, [], "", .dish, ""),
+            ("Pesto alla Genovese", "Sole Verde", 12, ["Basilico (45 %)", "Olio di girasole", "Formaggio Grana Padano", "Pinoli", "Sale"],
+             "Può contenere tracce di frutta a guscio.", .label, "it"),
+            ("Knusper-Müsli Beere", "Hofgold", 120, ["Haferflocken", "Dinkelflakes", "Zucker", "Haselnüsse", "Fruchtmischung (Erdbeere, Himbeere)", "Honig"],
+             "Kann Spuren von Erdnüssen enthalten.", .label, "de"),
+            ("Sesam-Cracker", "Kornkraft", 130, ["Weizenmehl", "Sesam (12 %)", "Rapsöl", "Salz"], "", .label, "de")
         ]
+        let translations = ["Basilico (45 %)": "Basilikum (45 %)", "Olio di girasole": "Sonnenblumenöl",
+                            "Formaggio Grana Padano": "Käse Grana Padano", "Pinoli": "Pinienkerne", "Sale": "Salz"]
         for sample in samples {
             var analysis = demo
             analysis.product = ProductInfo(name: sample.0, brand: sample.1)
-            analysis.kind = sample.4
+            analysis.kind = sample.5
+            analysis.labelLanguage = sample.6
             if sample.2 != 0 {
-                analysis.findings = sample.3
-                analysis.customFindings = []
-                analysis.labelLanguage = sample.0 == "Tomaten-Pesto" ? "it" : "de"
-                analysis.listReadable = sample.4 == .dish ? .partial : .full
+                analysis.ingredients = sample.3.map { Ingredient(text: $0, translation: translations[$0] ?? "") }
+                analysis.tracesOriginal = sample.4
+                analysis.tracesStatement = sample.4.isEmpty ? "" : (sample.6 == "it" ? "Kann Spuren von Schalenfrüchten enthalten." : sample.4)
+                analysis.listReadable = sample.5 == .dish ? .partial : .full
+                analysis.findings = sample.5 == .dish ? [Finding(allergen: .peanuts, status: .contains, evidence: "Erdnüsse auf dem Teller sichtbar")] : []
+                analysis.note = ""
             }
             let check = Check(analysis: analysis, photo: nil)
             check.isFavorite = sample.0 == "Hafer-Kekse"

@@ -63,7 +63,8 @@ enum AppRecipe {
         symbol: "checkmark.shield.fill"
     )
 
-    static func scanConfig(profile: AllergyProfile) -> ScanFlowConfig {
+    /// Das Allergenprofil wird nicht mitgeschickt: Die KI liest nur den Text, der Abgleich läuft auf dem iPhone.
+    static func scanConfig() -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -72,8 +73,7 @@ enum AppRecipe {
             extraShots: [
                 ExtraShot(title: T("scan.extra.back"), hint: T("scan.extra.back.hint")),
                 ExtraShot(title: T("scan.extra.more"), hint: T("scan.extra.more.hint"))
-            ],
-            context: { profile.context }
+            ]
         )
     }
 

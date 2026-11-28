@@ -14,6 +14,10 @@ struct CheckReport: View {
     /// Unterschiede zur letzten Prüfung desselben Produkts (nil = keine frühere Prüfung).
     let changes: [RecipeChange]?
     let previousDate: Date?
+    /// Name der Person, wenn nicht "ich".
+    var personName: String? = nil
+    /// Berichtigung des gelesenen Texts (nil = nicht möglich).
+    var onCorrect: (() -> Void)? = nil
 
     @State private var showOthers = false
     @State private var showTranslations = true
@@ -23,6 +27,8 @@ struct CheckReport: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VerdictBanner(verdict: verdict, productName: productName, brand: brand)
+            nextStepCard
+            if analysis.kind == .label { readingLine }
             if !photos.isEmpty { photoStrip }
             if let changes { changeCard(changes) }
             if profile.isEmpty { emptyProfileCard }
@@ -37,6 +43,32 @@ struct CheckReport: View {
             if !others.isEmpty { othersSection(others) }
             notes
         }
+    }
+
+    // MARK: Hauptschritt und Lesestand
+
+    private var nextStepCard: some View {
+        Label {
+            Text(AllergenCheck.nextStep(verdict, personName: personName))
+                .font(theme.font(.headline, weight: .semibold))
+        } icon: {
+            Image(systemName: "arrow.right.circle.fill").foregroundStyle(theme.accent)
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private var readingLine: some View {
+        let (symbol, text): (String, String) = {
+            switch analysis.listReadable {
+            case .full: return ("checkmark.circle", T("report.read.full", analysis.ingredients.count))
+            case .partial: return ("circle.lefthalf.filled", T("report.read.partial"))
+            case .none: return ("xmark.circle", T("report.read.none"))
+            }
+        }()
+        return Label(text, systemImage: symbol)
+            .font(theme.font(.footnote, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 4)
     }
 
     // MARK: Fotos
@@ -127,8 +159,9 @@ struct CheckReport: View {
                                 }
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(hit.title).font(theme.font(.headline, weight: .semibold))
-                                    if !hit.evidence.isEmpty {
-                                        Text(T("report.evidence", hit.evidence)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                    Text(hit.reason).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                    if !hit.fromText {
+                                        Text(T("report.fromAI")).font(theme.font(.caption2, weight: .semibold)).foregroundStyle(.secondary)
                                     }
                                 }
                                 Spacer(minLength: 0)
@@ -207,16 +240,27 @@ struct CheckReport: View {
                     ForEach(Array(analysis.ingredients.enumerated()), id: \.offset) { _, ingredient in
                         ingredientRow(ingredient)
                     }
+                    if !analysis.tracesStatement.isEmpty {
+                        Divider()
+                        Text(analysis.tracesOriginal.isEmpty ? analysis.tracesStatement : analysis.tracesOriginal)
+                            .font(theme.font(.subheadline, weight: .semibold))
+                    }
                 }
+            }
+            Text(T("report.matching", AllergenTable.stand)).font(theme.font(.caption)).foregroundStyle(.secondary)
+            if let onCorrect {
+                Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line") }
+                    .buttonStyle(.secondary)
             }
         }
     }
 
     private func ingredientRow(_ ingredient: Ingredient) -> some View {
         let personal = AllergenCheck.isPersonal(ingredient, profile: profile)
+        let found = Detector.allergens(in: ingredient)
         return HStack(alignment: .top, spacing: 10) {
             Circle()
-                .fill(personal ? FindingStatus.contains.color : (ingredient.allergens.isEmpty ? Color.secondary.opacity(0.3) : Color.secondary))
+                .fill(personal ? FindingStatus.contains.color : (found.isEmpty ? Color.secondary.opacity(0.3) : Color.secondary))
                 .frame(width: 8, height: 8)
                 .padding(.top, 7)
             VStack(alignment: .leading, spacing: 2) {
@@ -229,7 +273,7 @@ struct CheckReport: View {
             }
             Spacer(minLength: 0)
             HStack(spacing: 3) {
-                ForEach(ingredient.allergens, id: \.self) { allergen in
+                ForEach(found, id: \.self) { allergen in
                     AllergenLetter(allergen: allergen, tint: profile.contains(allergen) ? FindingStatus.contains.color : .secondary,
                                    filled: profile.contains(allergen))
                 }
@@ -241,16 +285,16 @@ struct CheckReport: View {
 
     // MARK: Weitere Allergene
 
-    private func othersSection(_ others: [Finding]) -> some View {
+    private func othersSection(_ others: [OtherFinding]) -> some View {
         Card {
             DisclosureGroup(isExpanded: $showOthers) {
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(others, id: \.self) { finding in
+                    ForEach(others) { other in
                         HStack(spacing: 10) {
-                            AllergenLetter(allergen: finding.allergen, tint: .secondary, filled: false)
-                            Text(finding.allergen.title).font(theme.font(.subheadline))
+                            AllergenLetter(allergen: other.allergen, tint: .secondary, filled: false)
+                            Text(other.allergen.title).font(theme.font(.subheadline))
                             Spacer()
-                            Text(finding.status.title).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(other.detection.status.title).font(theme.font(.footnote)).foregroundStyle(.secondary)
                         }
                     }
                     Text(T("report.others.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
