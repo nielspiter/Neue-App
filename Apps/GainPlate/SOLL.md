@@ -1,6 +1,6 @@
 # Soll-Konzept: GainPlate
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **57,9 von 100** (Grundniveau 70 nicht erreicht, 6 Sperrpunkte nicht voll erfüllt)
+Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **87 von 100** nach Code (vorher 57,9); 4 Sperrpunkte noch nicht voll belegt (A3, A4, A12, A19), deshalb nicht bereit zum Einreichen
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
@@ -104,19 +104,27 @@ Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht 
 | 3 Schnelles Nachtragen ohne Foto | teilweise | Schnell-Eintrag ja; „gleiche Mahlzeit noch einmal“ fehlt |
 | 4 Essstörungs-Hilfe, keine Abnehm-Versprechen, Ziel klar | erfüllt | `Recipe.swift`, `gainplate.ts` (keine Einschränkungs-Tipps) |
 
-## Nächste Runde: die 5 wirksamsten Änderungen
+## Stand nach Runde 1 (2026-11-28)
+
+Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0):
+
+- **Erfüllt neu:** A1, A2, A6, A7, A10, A11, A21 (Kern-Runde 1 plus Einstieg planThenMain), P2, P3, P6, V1, V2, V4, F1, F3, F4, B1.1 bis B1.4.
+- **Weiter teilweise:** A3, A4 (Kern zeigt Preis am Knopf und Abbuchungstag, am Foto noch nicht belegt), A8 (Grund kommt von der KI), A9 und A12 (nicht gemessen), A13, A17 (Export da, Satz an der Kamera da; offen: Foto), A18, A19, P1, P5, V3, F2.
+- Rechnung: Teil A 34 von 42 = 32,4 · Teil B1 8 von 8 = 20 · eigenes Soll 28 von 32 = 35,0 · **Summe 87,4**.
+
+## Nächste Runde: die wirksamsten offenen Punkte
 
 **In der App**
-1. Einstieg umstellen: erst Plan, dann direkt das erste Foto, Bezahlseite erst nach den Gratis-Fotos (löst A1 und P6).
-2. Ergebnis als Spanne zeigen, danach fragen „War Öl, Butter oder Soße dabei?“ und einzelne Posten änderbar machen (A7, A11, A12, B1.1, V2).
-3. Sprache und Startseite auf Zunehmen drehen: „noch offen“ statt „übrig“, dazu zwei bis drei Auffüll-Vorschläge mit Kalorien aus einer festen Liste auf dem Gerät; „gleiche Mahlzeit noch einmal“ im Tagebuch (P3, V1, B1.3). Die ungenutzte Appetit-Frage dafür verwenden oder streichen (A18).
+1. Bildschirmfotos neu erzeugen (Ergebnis mit Spanne und Fett-Frage, Bezahlseite mit Test-Preisen), damit A3, A4, A7 und V2 am Foto belegt sind.
+2. KI-Qualität messen (Teststufe 2): drei Testfotos zweimal auswerten (A9, A12, P1-Tempo); Fallen: leerer Teller, Verpackung, gemischtes Gericht.
+3. Große Schrift prüfen (A19) und Fragebogen kürzen: Info-Seite „So hilft dir GainPlate“ mit der Plan-Seite zusammenlegen (A18).
 
 **Wunsch an den Kern**
-4. Zustimmungs-Seite vor dem ersten Foto mit Namen des KI-Dienstes (A21, Sperrpunkt für alle Apps).
-5. Bezahlseite und Profil: Preis schon am Ende des Fragebogens, Abbuchungstag als Datum, Kauf-Knopf mit Preis, „So kündigst du“ im Profil auch ohne Abo; dazu Bildschirmfotos mit geladenen Test-Preisen, damit A3 und A4 belegbar werden.
+4. Text-Modus ohne Foto und Barcode für verpackte Produkte (P5), steht bei Kern-Runde 2.
 
 ## 7. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 57,9 | Ausgangsstand, noch nichts geändert |
+| 1 | 2026-11-28 | 87 (nach Code, Fotos und KI-Test stehen aus) | Erstes Foto direkt nach dem Plan, Bezahlseite erst nach den Gratis-Fotos (planThenMain); Kalorien als Spanne mit Sicherheitsstufe und Grund; Frage „Öl, Butter oder Soße?“; Posten abwählbar; Ergänzen und neu schätzen; gemischte Gerichte breiter; „noch offen“ statt „übrig“; Auffüll-Ideen aus fester Liste, Appetit-Antwort genutzt; „Noch einmal eintragen“; Zustimmungs-Seite und Datenschutz-Satz mit eigenem Wortlaut; Export als CSV; Quelle der Plan-Formel; Zieldatum nur als Monat |

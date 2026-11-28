@@ -1,6 +1,6 @@
 # Soll-Konzept: Restlos
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **52,7 von 100** (Grundniveau 70 nicht erreicht, 5 Sperrpunkte nicht voll erfüllt)
+Stand: 2026-11-28 (Runde 2) · Messlatte-Fassung: 1.2 · Punktzahl: **77 von 100** nach Code (Runde 0: 52,7); Sperrpunkte A3, A4, A12, A19 noch nicht voll belegt
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Restlos“ und „Gruppenübergreifende Lehren“.
 
@@ -108,18 +108,33 @@ Die Punkte der Gruppe sind für Kalorien-Apps geschrieben und passen auf Restlos
 | 3 Schnelles Nachtragen ohne Foto | teilweise | Vorrat von Hand, gespeicherte Rezepte noch einmal kochen; kein Rezept aus dem Vorrat ohne Foto |
 | 4 Essstörungs-Hilfe, keine Abnehm-Versprechen, Ziel klar | teilweise | Ziel klar, keine Abnehm-Versprechen; Kalorien werden gezeigt, eine Hilfe-Seite gibt es nicht |
 
-## Nächste Runde: die 5 wirksamsten Änderungen
+## Stand nach Runde 2 (2026-11-28)
+
+Neuer Pflichtpunkt aus dem KI-Test (Teststufe 2):
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P7 | Kein Rezept verletzt die Ernährungsweise (vegan, vegetarisch) | Testfall fridge/vegan in `qa/testfotos/faelle.json`; Rezepte mit Tierprodukten werden in der App rot markiert | **teilweise.** Regel in `proxy/src/recipes/fridge.ts` verschärft, Prüfung `DietCheck` auf dem iPhone mit Warnung; neuer Testlauf steht aus |
+
+Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0):
+
+- **Erfüllt neu:** A2, A6, A10, A11, A21 (Kern-Runde 1), P1, P2, P3, P5, V3, V4, F1, F2.
+- **Teilweise neu:** A7 (Kalorien als Spanne, Haltbarkeit als „etwa“; keine Sicherheitsstufe je Zutat), B1.2.
+- **Weiter teilweise:** A3, A4 (am Foto nicht belegt), A8, A9, A12 (nicht gemessen), A13, A17, A19, V1, V2, B1.1, B1.3, B1.4, P7.
+- Rechnung: Teil A 33 von 42 = 31,4 · Teil B1 4 von 8 = 10,0 · eigenes Soll 27 von 30 = 36,0 · **Summe 77,4**, gerundet 77.
+
+## Nächste Runde: die wirksamsten offenen Punkte
 
 **In der App**
-1. Nach dem Foto zuerst die Zutatenliste zum Abhaken und Ergänzen zeigen, dann die Rezepte in zwei Gruppen „alles da“ und „es fehlt …“, das Dringendste oben (P1, P2, V1, A11).
-2. Haltbarkeit ehrlich machen: „riechen, probieren“ streichen; bei Fleisch, Fisch und Ei fester Warnhinweis; „mindestens haltbar bis“ und „zu verbrauchen bis“ erklären; Haltbarkeit als „etwa“ mit freiem Ändern; Allergie-Satz abschwächen und Rezepte auf dem Gerät gegen die Allergie-Liste prüfen (F1, V3, P3, P5, A7, A12).
-3. Wochen-Bilanz sichtbar auf Start und Fortschritt („diese Woche gerettet: ca. … €, Schätzung“), Bildschirmfotos neu erzeugen samt Vorrat und Einkaufsliste, Menüleiste darf nichts verdecken (V4, A19).
+1. KI-Test „vegan“ und „vegetarisch“ erneut laufen lassen (qa/testfotos/faelle.json), danach Pflichtpunkt P7 abhaken; gleiches Foto zweimal (A9).
+2. Sicherheitsstufe je erkannter Zutat („sicher erkannt / vermutlich“) aus dem Rezept liefern und anzeigen (A7, A8).
+3. Bildschirmfotos neu erzeugen (Zutaten zum Abhaken, Gruppen, Vorrat, Einkaufsliste, Bezahlseite mit Test-Preisen) und prüfen, dass die Menüleiste nichts verdeckt (A3, A4, A19).
+4. Kassenzettel-Foto füllt den Vorrat (V2).
 
 **Wunsch an den Kern**
-4. Zustimmungs-Seite vor dem ersten Foto mit Namen des KI-Dienstes (A21).
-5. Auswertung ohne neues Foto (Rezept nur aus dem Vorrat) und Bezahlseite mit sichtbarem Preis, Abbuchungstag und Kündigungs-Erklärung im Profil (B1.3, A2, A3, A4, A6).
+5. Rezept nur aus dem Vorrat, ohne neues Foto (Text-Modus, B1.3), steht bei Kern-Runde 2.
 
-Außerdem vor jeder weiteren Runde: Marktbericht nachholen (die beiden Tests der Verbraucherzentrale lesen) und den Namen prüfen.
+Außerdem: Marktbericht nachholen (Tests der Verbraucherzentrale) und den Namen prüfen („Restlos Glücklich“).
 
 ## 7. Verlauf der Runden
 
@@ -127,3 +142,4 @@ Außerdem vor jeder weiteren Runde: Marktbericht nachholen (die beiden Tests der
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 52,7 | Ausgangsstand, noch nichts geändert |
 | 1 | 2026-11-28 | (neu messen) | Zutaten zum Abhaken und Ergänzen, Rezepte nach „alles da“ / „es fehlt“, Allergie-Prüfung auf dem Gerät, ehrliche Haltbarkeit (MHD/Verbrauchsdatum erklärt, Warnung bei Fleisch/Fisch, Datum frei änderbar), Wochen-Bilanz in Euro auf Start und Fortschritt, doppelte Rezepte behoben |
+| 2 | 2026-11-28 | 77 (nach Code, Fotos und KI-Test stehen aus) | Neue Rezepte nach dem Abhaken (gleiches Foto, kostet nichts); Hinweis bei Rezepten mit abgewählten Zutaten; Ernährungsweise doppelt geprüft (klare Regel im Rezept, Prüfung auf dem iPhone, Anlass: Joghurt bei „vegan“ im KI-Test); Kalorien als Spanne; Grundzutaten genannt; Ablehnung unpassender Fotos über den Kern; Zustimmungs-Seite und Datenschutz-Satz mit eigenem Wortlaut; Export als CSV; Quelle 78 kg mit Jahr |

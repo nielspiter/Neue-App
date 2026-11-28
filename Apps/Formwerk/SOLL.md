@@ -1,6 +1,6 @@
 # Soll-Konzept: Formwerk
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **61,5 von 100** (Grundniveau 70 nicht erreicht, 7 Sperrpunkte nicht voll erfüllt)
+Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **85 von 100** nach Code (vorher 61,5); Sperrpunkte A3, A4, A12, A19 noch nicht voll belegt; Rechtsprüfung für Körperfotos steht aus, nichts einreichen
 
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Formwerk“ und „Gruppenübergreifende Lehren“.
 Die Zahlen dort stammen aus dem US- und UK-Store; der deutsche Store ist nicht geprüft.
@@ -104,19 +104,27 @@ zutreffenden Punkte gewertet, je 5 Punkte.
 | 3 Keine Gesamtnote, nur Merkmale und Verlauf, 18+ | teilweise | 18+ ja; Form-Index als Gesamtzahl |
 | 4 Keine medizinisch klingenden Messwerte ohne Einordnung | teilweise | Körperfett als Spanne mit „Schätzung“; Verlaufslinie durch die Mitte der Spanne und „−3,0 %“ wirken wie Messwerte |
 
-## Nächste Runde: die 5 wirksamsten Änderungen
+## Stand nach Runde 1 (2026-11-28)
+
+Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0):
+
+- **Erfüllt neu:** A1, A2, A6, A20 (keine Zahl mehr für den ganzen Körper), A21, P1, P4, P6, V1, V4, F1, B3.2, B3.3, B3.4.
+- **Weiter teilweise:** A3, A4 (am Foto nicht belegt), A9, A12 (nicht gemessen), A11 (Ergänzen da, Wirkung nicht getestet), A13, A17, A18, A19, P2 und B3.1 (keine Pose-Schablone), F4, F5 (Store-Einstufung offen).
+- Rechnung: Teil A 33 von 42 = 31,4 · Teil B3 7 von 8 = 17,5 · eigenes Soll 27 von 30 = 36,0 · **Summe 84,9**.
+
+## Nächste Runde: die wirksamsten offenen Punkte
 
 **In der App**
-1. Form-Index und Noten 1 bis 10 ersetzen: je Muskelgruppe drei Stufen in Worten mit Pfeil für die Veränderung; keine Zahl für den ganzen Körper; im Vergleich „etwas niedriger“ statt „−3,0 %“ (löst A20, A12, B3.3, B3.4, F1, P1).
-2. Einstieg umstellen: nach dem Plan direkt das Startbild, Bezahlseite erst nach den Gratis-Check-ins; auf der Plan-Seite Preis und „2 Check-ins gratis“ nennen (A1, A2, P6, V1).
-3. Erinnerung an den gewählten Rhythmus koppeln (Mitteilung am Tag des nächsten Termins, beim ersten Speichern anbieten) und das letzte Foto beim Aufnehmen als Vorlage zeigen, soweit die App das ohne Kern kann (P2, P4, B3.1, B3.2).
+1. Bildschirmfotos neu erzeugen (Stufen statt Noten, Vergleich in Worten, Zustimmung, Bezahlseite mit Test-Preisen) und prüfen, dass die schwebende Menüleiste nichts verdeckt (A3, A4, A19).
+2. KI-Qualität messen (Teststufe 2): gleiche Fotos zweimal, Fallen (zwei Personen, jung wirkend, zu dunkel); prüfen, ob die Stufen stabil bleiben (A9, A12, V3).
+3. Fragebogen kürzen (11 Fragen): Trainingstage und Erfahrung zusammenlegen (A18).
 
 **Wunsch an den Kern**
-4. Zustimmungs-Seite vor dem ersten Foto mit Namen des KI-Dienstes, für Formwerk mit Zusatz zu Gesundheitsdaten (A21; steht schon in `APP.md` als Wunsch).
-5. Kamera mit Pose-Schablone oder durchscheinendem letzten Foto; schwebende Menüleiste darf keinen Inhalt verdecken; Bezahlseite mit Abbuchungsdatum, Preis am Kauf-Knopf und Kündigungs-Erklärung im Profil (B3.1, A19, A3, A4, A6).
+4. Kamera mit Pose-Schablone oder durchscheinendem letzten Foto (P2, B3.1), steht bei Kern-Runde 2.
 
 ## 7. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 61,5 | Ausgangsstand, noch nichts geändert |
+| 1 | 2026-11-28 | 85 (nach Code, Fotos und KI-Test stehen aus) | Noten 1–10 und Form-Index entfernt: Stufen in Worten (Nachholbedarf, ausgeglichen, stark entwickelt) mit Pfeil; Körperfett-Veränderung in Worten; Verlauf als Stufen je Muskelgruppe; Einstieg planThenMain mit Preis und Gratis-Check-ins auf der Plan-Seite; Erinnerung am Tag des nächsten Termins im eigenen Rhythmus, beim ersten Speichern angeboten; Zustimmungs-Seite mit Hinweis auf Körperfotos; ehrlicher Datenschutz-Satz, „kein Tracking, keine Werbung“; Ergänzen und neu einschätzen; Export als CSV; Quelle der Eiweiß-Spanne |
