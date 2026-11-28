@@ -72,6 +72,20 @@ Foto, ein Hygrometer für 10 bis 20 €. Fachleute (Gutachter) sind die teure, a
 | Flächengrenze 0,5 m² (`Rules.swift`) | Umweltbundesamt, Schimmelleitfaden 2017 (Kategorien nach Ausdehnung) | Inhalt sinngemäß, kein Abdruck | DE; AT/CH sinngemäß mit Hinweis | 11/2026 | 11/2027 |
 | Meldefristen im Schreiben | übliche Mieterbriefe (angemessene Frist), keine feste gesetzliche Zahl | eigene Formulierung | nur DE geprüft; sonst ohne festen Fristvorschlag | 11/2026 | 05/2027 |
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Wandklar.md` (13 Apps, 21 Funktionen). N5: 7 von 9 Muss-Funktionen ganz.
+
+- **Neu aus dem Vergleich:** Rund ein Dutzend fast gleicher Schimmel-Erkenner (Artname, „giftig“, Wochenabo), alle
+  winzig. Zwei kleine deutsche Apps machen je einen unserer Bausteine sehr gut: „Soll ich lüften?“ und
+  „Luftfeuchtigkeit - Taupunkt“.
+- **Übernehmen (Muss):** immer eine zweite mögliche Erklärung (P2); Wochenabo streichen; „Black mould“ aus der
+  KI-Anweisung nehmen; falschen Datenschutz-Satz berichtigen.
+- **Übernehmen (Kür):** Messgerät fotografieren statt abtippen; Zeile „Jetzt lüften bringt etwas / nichts“; Satz
+  „Bleib in diesem Raum unter … %“; fehlendes Foto gezielt erbitten (Vorbild RepairLens); Mängelanzeige als ein Dokument.
+- **Vorsprung:** Ursache statt Art, Verlauf mit Wachstum, feste Grenze zum Fachbetrieb, Mängelanzeige, Erinnerung.
+- **Weglassen:** Artname und Giftigkeit, Trefferquote in Prozent, KI-Gespräch, Werbung, Produkt-Tipps.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Mieter und Eigentümer in Deutschland, Österreich und der Schweiz, die einen Fleck an Wand oder Decke entdeckt

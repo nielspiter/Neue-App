@@ -1,0 +1,120 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+struct RootView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.modelContext) private var context
+    @State private var tab = "check"
+    @State private var showScan = false
+
+    var body: some View {
+        TabShell(
+            tabs: [
+                ShellTab(id: "check", title: T("tab.check"), systemImage: "checkmark.shield") {
+                    ShieldView(onScan: { showScan = true }, onShowCard: { tab = "card" }, onShowShelf: { tab = "shelf" })
+                },
+                ShellTab(id: "shelf", title: T("tab.shelf"), systemImage: "square.stack.3d.up") {
+                    ShelfView(onScan: { showScan = true })
+                },
+                ShellTab(id: "card", title: T("tab.card"), systemImage: "person.text.rectangle") {
+                    AllergyCardScreen()
+                },
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
+                    ProfileScreen()
+                }
+            ],
+            selection: $tab,
+            scanLabel: T("scan.button"),
+            onScan: { showScan = true }
+        )
+        .badgeCelebration(store: badges)
+        .onAppear {
+            if let start = ScreenshotSupport.startTab { tab = start }
+            ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+        }
+        .fullScreenCover(isPresented: $showScan) {
+            ScanFlowView<AllergenAnalysis, CheckResultView>(
+                config: AppRecipe.scanConfig(),
+                countsAsScan: { $0.isUsable },
+                onClose: { showScan = false }
+            ) { scan in
+                CheckResultView(
+                    images: scan.images, analysis: scan.output.cleaned, isDemo: scan.isDemo,
+                    onRetake: scan.retake,
+                    onShowCard: {
+                        tab = "card"
+                        scan.close()
+                    },
+                    onDone: scan.close
+                )
+            }
+        }
+        .reviewPrompt(core: core, isBusy: showScan)
+        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+            guard wants else { return }
+            core.wantsImmediateScan = false
+            showScan = true
+        }
+    }
+}
+
+/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab shelf`).
+@MainActor
+enum ScreenshotSupport {
+    static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+
+    static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "seedDemo") else { return }
+        // Für Bildschirmfotos ein Beispielprofil, falls der Fragebogen übersprungen wurde.
+        if AllergyProfile.load().isEmpty {
+            AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe).save()
+        }
+        if Household.extras(from: defaults.data(forKey: Household.extrasKey) ?? Data()).isEmpty {
+            Household.saveExtras([ExtraPerson(id: "mia", name: "Mia",
+                                              profile: AllergyProfile(allergens: [.milk, .eggs], severity: .allergy))])
+        }
+        guard ((try? context.fetchCount(FetchDescriptor<Check>())) ?? 0) == 0,
+              let url = Bundle.main.url(forResource: "DemoCheck", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let demo = try? JSONDecoder().decode(AllergenAnalysis.self, from: data).cleaned else { return }
+
+        // Erfundene Beispielprodukte: Name, Marke, Tage zurück, Zutaten, Spuren-Satz, Art, Sprache.
+        let samples: [(String, String, Int, [String], String, CheckKind, String)] = [
+            ("Knusper-Müsli Beere", "Hofgold", 0, [], "", .label, "de"),
+            ("Hafer-Kekse", "Backstube Nord", 2, ["Haferflocken", "Zucker", "Kokosfett", "Kokosraspeln", "Backtriebmittel: Natron"], "", .label, "de"),
+            ("Pad Thai", "", 5, [], "", .dish, ""),
+            ("Pesto alla Genovese", "Sole Verde", 12, ["Basilico (45 %)", "Olio di girasole", "Formaggio Grana Padano", "Pinoli", "Sale"],
+             "Può contenere tracce di frutta a guscio.", .label, "it"),
+            ("Knusper-Müsli Beere", "Hofgold", 120, ["Haferflocken", "Dinkelflakes", "Zucker", "Haselnüsse", "Fruchtmischung (Erdbeere, Himbeere)", "Honig"],
+             "Kann Spuren von Erdnüssen enthalten.", .label, "de"),
+            ("Sesam-Cracker", "Kornkraft", 130, ["Weizenmehl", "Sesam (12 %)", "Rapsöl", "Salz"], "", .label, "de")
+        ]
+        let translations = ["Basilico (45 %)": "Basilikum (45 %)", "Olio di girasole": "Sonnenblumenöl",
+                            "Formaggio Grana Padano": "Käse Grana Padano", "Pinoli": "Pinienkerne", "Sale": "Salz"]
+        for sample in samples {
+            var analysis = demo
+            analysis.product = ProductInfo(name: sample.0, brand: sample.1)
+            analysis.kind = sample.5
+            analysis.labelLanguage = sample.6
+            if sample.2 != 0 {
+                analysis.ingredients = sample.3.map { Ingredient(text: $0, translation: translations[$0] ?? "") }
+                analysis.tracesOriginal = sample.4
+                analysis.tracesStatement = sample.4.isEmpty ? "" : (sample.6 == "it" ? "Kann Spuren von Schalenfrüchten enthalten." : sample.4)
+                analysis.listReadable = sample.5 == .dish ? .partial : .full
+                analysis.findings = sample.5 == .dish ? [Finding(allergen: .peanuts, status: .contains, evidence: "Erdnüsse auf dem Teller sichtbar")] : []
+                analysis.note = ""
+            }
+            let check = Check(analysis: analysis, photo: nil)
+            check.isFavorite = sample.0 == "Hafer-Kekse"
+            check.date = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
+            context.insert(check)
+        }
+        try? context.save()
+        UserDefaults.standard.set(true, forKey: Keys.cardShown)
+        Achievements.evaluate(context: context, badges: badges)
+        badges.justUnlocked = nil
+    }
+}

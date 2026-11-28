@@ -3,6 +3,7 @@
 1-fragebogen-stil -shotStage 0 -shotQuestion 1
 2-stilfaden -shotStage 1 -seedDemo YES
 3-heute -shotStage 2 -seedDemo YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-schrank -shotStage 2 -seedDemo YES -startTab closet
 6-bilanz -shotStage 2 -seedDemo YES -startTab balance

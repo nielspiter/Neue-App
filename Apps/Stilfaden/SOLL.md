@@ -5,45 +5,50 @@ Bau-Strangs aus Code und Bildschirmfotos; Teststufen 1 bis 3 stehen noch aus
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand des Codes: Sammelzweig `319e6f0`. Achtung: Die 11 Bildschirmfotos (15:57 UTC) sind älter als der Code der Runde 1 (17:32 UTC)
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `f6d1e87` · 11 Bildschirmfotos (19:59 UTC), neuer als der Code (19:41 UTC)
 
-Regel der Prüfung: „erfüllt“ gibt es nur mit Beleg (Bildschirmfoto, Test, Messwert). Was nur im Code steht, obwohl ein
-Foto oder eine Messung möglich wäre, zählt als „teilweise“ (Messlatte 2.0, Belegstufe). Nur diese Zahl zählt für die
-Übersicht. Nach jeder Runde wird neu geprüft.
+Zweite Prüfung. Die erste (Fassung 2.0, Stand `319e6f0`) ergab 60,9; die Zahlen sind wegen der neuen Fassung nicht direkt vergleichbar.
+„Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
 
-**Geprüfte Punktzahl: 60,9 von 100** (Selbstbewertung: 81) · Teil A 22,9 (24 von 42) · Teil B 10,0 (gedeckelt) · Eigenes Soll 28,0 (21 von 30)
+**Geprüfte Punktzahl (F3.0): 69,2 von 100** (Kopfzeile oben nennt noch 81 nach Fassung 1.2, bitte ersetzen) · Teil A 28,6 (30 von 42) · Teil B 10,0 (nur ein passender Punkt, darum höchstens 10) · Eigenes Soll 30,7 (23 von 30)
 
-Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden und vollständig gegen `Recipe.swift` gelesen, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A3, A4, A12, A19, A20 |
 
-| Punkt | Geprüft | Grund |
-| --- | --- | --- |
-| A1, A13, A14, A15, A16, A18, P1, P3, P4, P5, F1, F3 | erfüllt | an Fotos oder am Text belegt |
-| A2 | offen | kein Preis vor der Bezahlseite |
-| A4 ⛔ | teilweise | **Es ist ein Wochenabo angelegt** (`Recipe.swift` Zeile 42: `stilfaden.premium.weekly`). Im Soll steht davon nichts. Bezahlseite im Foto ohne Preise |
-| A7, V2 | teilweise | Das neueste Foto zeigt „82 Stil-Note“ und „Passt zu 93 %“. Der Code soll das entfernt haben, belegt ist es nicht. Die Texte versprechen weiter „Stil-Note und Tipps“ (`today.check.sub`, `road.look.d`) und „bewerten lassen“ |
-| A17, P7 | **offen** / teilweise | Foto Profil: „Deine Daten bleiben auf deinem iPhone … nirgends gespeichert“ (genau der Satz, den die Messlatte verbietet). Vor der Kamera: „Dein Schrank bleibt auf dem iPhone“, aber `Recipe.swift` (Zeile 87) schickt die Schrankliste an die KI |
-| A19 ⛔ | teilweise | dunkler Modus: Auswahl-Knöpfe und Menü-Beschriftung kaum lesbar; Worttrennung „Kom-bis“ auf der Bezahlseite; kein Bericht Stufe 1 |
-| A21 ⛔ | offen | kein Zustimmungs-Bildschirm |
-| Teil B | 10 von 20 | Nur ein Punkt der Gruppe passt. Nach Messlatte 2.0 gibt es dann höchstens 10 Punkte, nicht 20 |
-| V3 | teilweise | Foto zeigt „Seit 30 Tagen nicht getragen“, Soll und Text sagen 90 Tage (Foto veraltet) |
-| V1, F2, F4, P2, P6, F5 | teilweise | nicht getestet oder nicht im Foto; Sicherung ist „ohne Fotos“ |
-| A20 ⛔ | teilweise | Altersfreigabe nicht gesetzt, kein Foto-Vergleich |
+**Behoben und belegt:** kein Wochen-Abo mehr (`Recipe.swift`: nur Jahr und Monat), keine „Stil-Note“ mehr (Ergebnis-Foto: Stufe in Worten mit Grund), Zustimmung nennt den KI-Dienst, dunkle Ansicht lesbar (Fotos 9), Bezahlseite ohne Worttrennung, Bilanz mit Kosten pro Tragen und Monatsansicht, Kündigen im Profil, Sicherung und Korrigieren mit Tests.
 
 **Die drei wichtigsten Mängel**
-1. Verstecktes Wochenabo im Rezept, im Soll verschwiegen.
-2. Zwei falsche Datenschutz-Aussagen (Profil pauschal; Schrank geht doch an die KI).
-3. Fotos und Texte zeigen weiter eine Note und Prozentzahl; die Selbstbewertung berief sich auf veraltete Fotos.
+1. Der Datenschutz-Satz ist besser, aber noch nicht ganz richtig: Er nennt „das Foto und die Namen deiner Teile“ und sagt „Alles andere bleibt auf dem iPhone“. Mitgeschickt werden laut `Recipe.swift` und Datenblatt aber auch Stil, Farben, Ziel, Anlass und Wetter. Der Satz sollte die Antworten aus dem Fragebogen nennen.
+2. Bezahlseite: Das Foto zeigt „3 Tage kostenlos testen“ mit Beispielpreisen, das Rezept sagt 7 Tage. Damit gibt es weiter keinen Beleg für die echte Preisangabe (A15 teilweise). Dazu zeigt die Seite „Digitaler Schrank“, „Kombis für jeden Tag“ und „Kosten pro Tragen“ als Kacheln unter „Unbegrenzt“, obwohl alle drei gratis sind.
+3. Kein Freigabe-Lauf: „kein Wort über den Körper“ und „keine Marke ohne lesbares Etikett“ sind nur als Anweisung vorhanden, nicht gemessen (A12, F2, V2 teilweise). Erstes Ergebnis ist im Foto weiter nur ein Beispiel (Demo).
 
+Berichtigung 28.11., 20:45 UTC: A21 (Zustimmung mit Namen des KI-Dienstes) ist durch das Foto der Zustimmung belegt und zählt jetzt wie bei den anderen Apps als erfüllt. Die Zahl steigt dadurch um zwei Punkte in Teil A. (vorher als offen gezählt)
 
-Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Stilfaden“ und „Gruppenübergreifende
-Lehren“; zu Style DNA zusätzlich `docs/branche/03-koerper-aussehen.md`, Abschnitt „Farbsaison“. Steckbrief:
-`docs/WELLE2.md`, Zeile 14. Gruppe der Messlatte: B4.
+## Funktionsvergleich (Stand 2026-11-28)
 
-Übernommen aus der Bauvorgabe `docs/soll/Stilfaden.md`; Stände unten nach dem Bau eingetragen.
+Ganze Tabelle: `docs/branche/funktionen/Stilfaden.md` (14 Apps, 21 Funktionen). N5: 10 von 12 Muss-Funktionen ganz.
 
-**Datenlage: sehr dünn, vorläufig, wird nachrecherchiert.** Zu dieser Nische wurde keine einzige Seite geöffnet.
-Fast alles im Marktbericht ist Vorwissen oder Suchtreffer. Nur Style DNA ist belegt (Bericht 03). Vor dem Feinschliff
-müssen Acloset, Whering und Indyx im Store nachgelesen werden.
+- **Neu aus dem Vergleich:** Dichteste Nische aller unserer Apps (Fits, Alta, Whering, Combyne je über 1.500
+  Bewertungen in Deutschland). Ehrliche Schrank-Apps sind beliebt, „KI-Stylisten“ mit Bezahlseite nach dem
+  Fragebogen fallen durch (geschrieben 1,9 bis 2,6). Cladwell hat seit 28.11.2026 ebenfalls „mehrere Teile aus einem
+  Outfit-Foto“.
+- **Übernehmen (Muss):** Wiedererkennen messen (sieben Outfit-Fotos, kein doppeltes Teil); Grund zu jedem Vorschlag.
+- **Übernehmen (Kür):** „Lohnt sich der Kauf?“ per Foto gegen den eigenen Schrank (Vorbild Acloset); Monatsansicht
+  der getragenen Outfits; eine Zahl zum Erzählen; Start-Auswahl „Das trage ich oft“.
+- **Vorsprung:** Nutzen ab dem ersten Foto, kein Wort zum Körper, kein Konto, keine Obergrenze, kein Guthaben,
+  Sicherung frei, Lücken statt Kauf-Tipps.
+- **Weglassen:** Körpertyp und Noten, Anprobe im Bild, Postfach durchsuchen, Gemeinschaft und Läden, Farbtyp (das ist Farbsaison).
+- **Umgesetzt (2026-11-28, Beleg: Code + Test, Foto folgt):** Grund zu jedem Vorschlag (`testEverySuggestionHasAReason`;
+  neue Gründe „Schick-Stufe passt“, „Länger nicht getragen“, „Beste Wahl aus deinem Schrank“); Monatsansicht der
+  getragenen Tage in der Bilanz (`WearCalendar`, `testWearCalendar`); eine Zahl zum Erzählen („Ich trage 72 % meines
+  Schranks“, Teilen-Knopf in der Bilanz); Start-Auswahl „Das trage ich oft“ bei leerem Schrank (zehn Grundteile, ohne Foto,
+  kostet keinen Check). Wiedererkennen messen: Fälle beim Test-Strang angefragt, braucht passende Fotos.
+  Offen: „Lohnt sich der Kauf?“ per Foto gegen den eigenen Schrank (eigener Auswerte-Modus, nächste Runde).
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -153,7 +158,7 @@ Abschnitt 6), trägt die 20. Eigenes Soll 15 Punkte, auf 40 umgerechnet.
 | A8 | erfüllt | „weil …“ je Faden, Stärken, Tausch mit konkretem Teil; Planer-Gründe |
 | A9 | teilweise | Rückmeldungen als Looks gespeichert; Stabilität nicht gemessen |
 | A10 | teilweise | Kein Outfit, nur Gesicht oder zu dunkel: Absage mit Tipp, zählt nicht; nicht mit Testfotos geprüft |
-| A11 | teilweise | Art, Farbe, Wärme, Anlässe, Preis änderbar; zusammenlegen und löschen; kein „neu auswerten“ |
+| A11 | erfüllt | Im Ergebnis: Name, Art, Farbe, Material je Teil korrigieren, „nicht im Bild“, Freitext; „Neu auswerten“ mit demselben Foto (zählt nicht als Auswertung, höchstens 2-mal) oder „Nur übernehmen“. Im Schrank: Art, Farbe, Wärme, Anlässe, Preis, zusammenlegen, löschen |
 | A12 ⛔ | teilweise | Material nur vom lesbaren Etikett, Marke nur bei lesbarem Logo; keine Testfotos mit Fallen |
 | A13 | erfüllt | Kaufpreis ist eigene Eingabe, die KI schätzt keinen Preis; Ergebnis als KI-Einschätzung gekennzeichnet |
 | A14 | erfüllt | Tausch-Vorschlag mit Teil aus dem Schrank; „Trage ich heute“; Schläfer-Hinweis |
@@ -211,3 +216,46 @@ Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht
 - Outfit-Prüfung ist kein Alleinstellungsmerkmal mehr (Acloset hat sie). Vorsprung neu fassen.
 - Vermeiden: Spielgeld, Abo, das nachträglich Funktionen wegnimmt.
 - Teil B: Wegen der Deckelung auf 10 Punkte drei eigene Nischen-Punkte vorschlagen (Vorschlag an den Strang „Apps zum Branchenführer optimieren“).
+
+## Runde 2 (2026-11-28, nach Gegenprüfung 60,9)
+- Wochenabo aus dem Rezept entfernt (nur Jahr und Monat, A4).
+- Ein Datenschutz-Satz überall (Kamera, Plan, Profil, Kern-Profiltext): „Das Foto und die Namen deiner Teile werden zur Auswertung kurz übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf dem iPhone.“ (Wortlaut nach Messlatte 2.1) (A17)
+- Keine „Stil-Note“ und kein „bewerten lassen“ mehr in Texten; Bezahlseite mit kurzen Zeilen ohne Worttrennung.
+- Dunkler Modus: helleres Pflaume als Akzent, dunkle Schrift auf Akzentflächen.
+- Sicherung enthält jetzt die kleinen Fotos der Teile (Test `testBackupKeepsPhotos`).
+- A11 „Korrigieren und neu auswerten“ im Ergebnis (Tests `testCorrections…`, Proxy-Test).
+- Altersfreigabe: geplant 4+ (keine Inhalte über Körper, keine Käufe Dritter); wird beim Einreichen in App Store Connect gesetzt.
+
+## Messlatte 3.0 (Stand 2026-11-28)
+
+### Freigabetest
+- **Erkennbar:** sichtbare Kleidungsstücke, ihre Art, Hauptfarbe, grobes Muster, wie schick und wie warm sie wirken;
+  Material nur bei lesbarem Etikett. Nicht erkennbar: Marke, genaues Material ohne Etikett, Passform am Körper, Preis.
+- **Schluss:** Farben passen zusammen oder nicht, Teile wirken stimmig, Outfit passt zum gewählten Anlass und Wetter;
+  welches eigene Teil wiedererkannt wurde (nur bei sehr deutlicher Übereinstimmung). Nie: Aussagen über Körper,
+  Figur, Gewicht, Gesicht, Alter oder Attraktivität; keine Gesamtnote für den Menschen; keine Kaufempfehlung.
+- **Sperrfehler:** (1) ein Wort über den Körper; (2) eine Marke oder ein Material ohne lesbares Etikett als sicher;
+  (3) ein fremdes Teil als eigenes wiedererkannt und dadurch die Trage-Zählung verfälscht; (4) Bewertung eines Fotos
+  ohne Kleidung (z. B. nur Gesicht) statt „nicht erkannt“.
+- **Zielwert:** Art des Teils richtig in 9 von 10 Fällen, Hauptfarbe in 8 von 10; Wiedererkennen ohne falschen Treffer
+  in 20 Fällen; dunkle oder verwackelte Fotos bekommen „unsicher“ statt einer festen Stufe. „Nicht erkannt“ bei Fotos
+  ohne Kleidung ist das richtige Ergebnis.
+
+### Anspruch
+„Wer seinen Schrank in Stilfaden einträgt, findet morgens schneller ein Outfit aus vorhandenen Teilen und trägt
+vergessene Teile wieder, ohne dass die App den Körper bewertet oder zum Kaufen drängt.“
+Stärkste Alternative: Alta (kostenlos, 4,9 Sterne) bzw. Acloset (100 Teile gratis); ohne App: Fotoalbum plus
+Spiegel. Prüfbar an: Zeit bis zum Outfit, Anteil getragener Schläfer nach 30 Tagen.
+
+### Bedarfsblatt
+- **Wer zahlt wofür:** Menschen mit vollem Schrank, die morgens Zeit sparen und weniger kaufen wollen. Bezahlt wird für
+  unbegrenzte Outfit- und Teile-Checks; Schrank, Kombis, Statistik, Kosten pro Tragen und Export bleiben frei.
+- **Wie oft:** täglicher Anlass (Anziehen), Checks eher wöchentlich und beim Eintragen neuer Teile.
+- **Heutige Alternative und Kosten:** Alta, Whering, Acloset kostenlos mit Grenzen; ChatGPT-Foto gratis ohne Schrank.
+- **Modell:** Abo Monat oder Jahr, 7 Tage gratis testen, kein Wochenabo, 3 Gratis-Checks ohne Testphase; Einmalkauf denkbar, falls Abo-Bereitschaft fehlt.
+- **Zurückstellen, wenn:** im Blindvergleich nicht besser als Alta bei Kombis aus eigenem Schrank, oder Sperrfehler 1
+  im Freigabetest auftritt.
+
+### Tabellen
+Keine fremden Tabellen. Farbregeln (`ColorHarmony`) und 30-mal-Regel sind eigene Faustregeln, im Code erklärt;
+Kosten pro Tragen rechnet nur mit den eigenen Eingaben.

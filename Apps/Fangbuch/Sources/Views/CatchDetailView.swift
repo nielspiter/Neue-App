@@ -1,0 +1,153 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Ein Fang im Fangbuch: Ampel, Messbrett, Regel aus der Tabelle, Angaben nachträglich ändern, löschen.
+/// Jede Änderung (Art, Länge) rechnet die Einordnung sofort neu, ohne neue KI-Anfrage.
+struct CatchDetailView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Environment(BadgeStore.self) private var badges
+    @Bindable var item: Catch
+    @State private var confirmDelete = false
+    @State private var pickingSpecies = false
+    @AppStorage(ClubRules.storageKey) private var clubRaw = ""
+
+    private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
+    private var range: ClosedRange<Double>? {
+        if case .estimated(let low, _, let high) = item.lengthInfo { return low...high }
+        return nil
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote)
+                header
+                Card {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(item.measured ? T("result.length.measured") : T("result.length.estimated"))
+                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                        if item.lengthCm > 0 {
+                            MeasureBoard(length: item.lengthCm, range: range, minSize: item.minSizeCm)
+                        } else {
+                            Label(T("result.length.noReference"), systemImage: "ruler").foregroundStyle(.orange)
+                        }
+                        Stepper(value: lengthBinding, in: 1...250, step: 0.5) {
+                            Text(T("result.measure.value", item.lengthCm > 0 ? CatchInsights.cm(item.lengthCm) : "–"))
+                                .font(theme.font(.body, weight: .semibold)).monospacedDigit()
+                        }
+                        Text(T("detail.measure.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                }
+                Card {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(T("result.log")).font(theme.heading(.headline))
+                        Button { pickingSpecies = true } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: "fish").foregroundStyle(theme.accent)
+                                Text(item.species).foregroundStyle(.primary)
+                                Spacer()
+                                Text(T("result.species.edit")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            }
+                        }
+                        .accessibilityLabel(T("detail.species"))
+                        HStack(spacing: 10) {
+                            Image(systemName: "mappin.and.ellipse").foregroundStyle(theme.accent)
+                            TextField(T("result.log.water.placeholder"), text: $item.water)
+                                .textInputAutocapitalization(.words)
+                        }
+                        BaitPicker(selection: Binding(get: { item.bait }, set: { item.bait = $0 }), baits: profile.orderedBaits)
+                        HStack(spacing: 10) {
+                            Image(systemName: "link").foregroundStyle(theme.accent)
+                            TextField(T("log.rig.placeholder"), text: $item.rig)
+                        }
+                        Picker(T("result.log.fate"), selection: $item.released) {
+                            Text(T("result.log.released")).tag(true)
+                            Text(T("result.log.kept")).tag(false)
+                        }
+                        .pickerStyle(.segmented)
+                        KeyValueRow(T("detail.date"), value: item.date.formatted(date: .long, time: .shortened), systemImage: "calendar")
+                    }
+                }
+                Card {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(T("result.rules")).font(theme.heading(.headline))
+                            Spacer()
+                            InfoPill(item.region.title, systemImage: "mappin", tint: .secondary)
+                        }
+                        RulesSummary(species: item.fishSpecies, region: item.region)
+                        Text(T("rules.stricter")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    }
+                }
+                if let tip = item.analysis?.tip, !tip.isEmpty {
+                    Label(tip, systemImage: "lightbulb.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                Button(role: .destructive) { confirmDelete = true } label: {
+                    Label(T("detail.delete"), systemImage: "trash")
+                }
+                .buttonStyle(.secondary)
+            }
+            .padding(.horizontal, 18)
+            .padding(.bottom, 24)
+        }
+        .screenBackground()
+        .navigationTitle(item.species)
+        .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $pickingSpecies) {
+            SpeciesPicker(selection: Binding(get: { item.fishSpecies }, set: { new in
+                item.fishSpecies = new
+                item.refreshVerdict()
+            }))
+        }
+        .onDisappear {
+            try? context.save()
+            Achievements.evaluate(context: context, badges: badges)
+        }
+        .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("detail.delete"), role: .destructive) {
+                context.delete(item)
+                try? context.save()
+                dismiss()
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+    }
+
+    private var lengthBinding: Binding<Double> {
+        Binding(
+            get: { item.lengthCm > 0 ? item.lengthCm : 30 },
+            set: { value in
+                item.lengthCm = value
+                item.measured = true
+                item.refreshVerdict()
+            }
+        )
+    }
+
+    private var header: some View {
+        HStack(spacing: 14) {
+            Group {
+                if let data = item.photo, let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    ZStack { theme.accent.opacity(0.12); Image(systemName: "fish.fill").font(.title).foregroundStyle(theme.accent) }
+                }
+            }
+            .frame(width: 96, height: 96)
+            .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.species).font(theme.heading(.title2))
+                if !item.latinName.isEmpty {
+                    Text(item.latinName).font(theme.font(.subheadline)).italic().foregroundStyle(.secondary)
+                }
+                Text(item.displayWater).font(theme.font(.caption)).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}

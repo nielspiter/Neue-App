@@ -1,0 +1,44 @@
+{
+ "app": "Restlos",
+ "recipe": "fridge",
+ "satz": "entwicklung",
+ "stand": "2026-11-28 19:03 UTC",
+ "code_stand": "e56de7b",
+ "faelle": 20,
+ "faelle_ok": 18,
+ "uebersprungen": 0,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 1,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 1,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 1,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 1,
+ "erkennungsrate": 0.875,
+ "faelle_positiv": 16,
+ "positiv_ok": 14,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 4,
+ "negativ_ok": 4,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 3.7,
+ "dauer_max_s": 8.3,
+ "tokens_ein_mittel": 1487,
+ "tokens_aus_mittel": 589,
+ "kosten_cent_mittel": 0.36,
+ "wiederholbarkeit": {
+  "same": 5,
+  "of": 5,
+  "max_spread": 1.279,
+  "problems": [
+   "Wiederholung: Zahlen streuen bis 128%"
+  ]
+ }
+}

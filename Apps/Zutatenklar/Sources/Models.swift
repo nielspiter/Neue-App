@@ -1,0 +1,272 @@
+import Foundation
+import SwiftData
+import PhotoCore
+
+// MARK: - Antwort der KI (Format im Proxy unter recipes/halal.ts)
+// Die KI liest nur und ordnet die Herkunft ein. Das Urteil rechnet die App selbst (siehe Rules.swift).
+
+struct LabelReading: Codable, Equatable {
+    var isIngredientList: Bool
+    var readable: Readability
+    var product: ProductInfo
+    var rawText: String
+    var ingredients: [ReadIngredient]
+    var seals: [Seal]
+    var mayContain: [String]
+    var photoTip: String
+
+    enum CodingKeys: String, CodingKey {
+        case isIngredientList = "is_ingredient_list", readable, product, rawText = "raw_text", ingredients, seals
+        case mayContain = "may_contain", photoTip = "photo_tip"
+    }
+
+    /// Brauchbar = eine Zutatenliste, die wenigstens teilweise lesbar ist. Sonst kostet das Foto keine Gratis-Prüfung.
+    var isUsable: Bool { isIngredientList && readable != .unreadable && !ingredients.isEmpty }
+
+    /// Aufgeräumt: leere Einträge weg, E-Nummern einheitlich ("e 471" → "E471").
+    var cleaned: LabelReading {
+        var copy = self
+        copy.ingredients = ingredients.compactMap { item in
+            var item = item
+            item.printed = item.printed.trimmingCharacters(in: .whitespacesAndNewlines)
+            item.name = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            item.eNumber = Lexicon.normalizedENumber(item.eNumber)
+            if item.printed.isEmpty && item.name.isEmpty { return nil }
+            if item.printed.isEmpty { item.printed = item.name }
+            if item.name.isEmpty { item.name = item.printed }
+            return item
+        }
+        copy.seals = seals.filter { !$0.label.trimmingCharacters(in: .whitespaces).isEmpty }
+        copy.mayContain = mayContain.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return copy
+    }
+}
+
+enum Readability: String, Codable, CaseIterable {
+    case full, partial, unreadable
+    var title: String { T("readable.\(rawValue)") }
+}
+
+struct ProductInfo: Codable, Equatable {
+    var name: String
+    var brand: String
+    var labelLanguage: String
+
+    enum CodingKeys: String, CodingKey {
+        case name, brand, labelLanguage = "label_language"
+    }
+}
+
+/// Woher eine Zutat stammt (gleiche Liste wie `SOURCES` im Proxy).
+enum Source: String, Codable, CaseIterable {
+    case plant
+    case syntheticOrMineral = "synthetic_or_mineral"
+    case microbial, dairy, egg, bee, fish, shellfish, insect, pork, beef, poultry
+    case otherMeat = "other_meat"
+    case animalUnspecified = "animal_unspecified"
+    case alcohol, unknown
+
+    var title: String { T("source.\(rawValue)") }
+
+    /// Unbekannte Werte (neue Proxy-Fassung) werden zu "unbekannt" statt die ganze Antwort zu verwerfen.
+    init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = Source(rawValue: raw) ?? .unknown
+    }
+
+    var isLandMeat: Bool { [.beef, .poultry, .otherMeat].contains(self) }
+    var isMeat: Bool { isLandMeat || self == .pork }
+}
+
+struct ReadIngredient: Codable, Equatable, Hashable {
+    var printed: String
+    var name: String
+    var eNumber: String
+    var source: Source
+    var sourceStated: Bool
+    var alcohol: Bool
+    var note: String
+
+    enum CodingKeys: String, CodingKey {
+        case printed, name, eNumber = "e_number", source, sourceStated = "source_stated", alcohol, note
+    }
+
+    /// Eine Zutat, die der Nutzer selbst eingetippt hat (die KI hat sie nicht gesehen).
+    static func typed(_ text: String) -> ReadIngredient {
+        let e = Lexicon.normalizedENumber(text)
+        return ReadIngredient(printed: text, name: text, eNumber: e.isEmpty ? "" : e, source: .unknown,
+                              sourceStated: false, alcohol: false, note: "")
+    }
+}
+
+enum SealKind: String, Codable, CaseIterable {
+    case halal, kosher, vegan, vegetarian, other
+
+    init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = SealKind(rawValue: raw) ?? .other
+    }
+}
+
+struct Seal: Codable, Equatable, Hashable {
+    var label: String
+    var kind: SealKind
+}
+
+// MARK: - Profil (bleibt auf dem iPhone, wird nie verschickt)
+
+enum Diet: String, CaseIterable, Identifiable, Codable {
+    case halal, kosher, vegetarian, vegan
+    var id: String { rawValue }
+    var title: String { T("diet.\(rawValue)") }
+    var subtitle: String { T("diet.\(rawValue).sub") }
+    /// Neutrale Zeichen, für alle vier gleich gewählt (keine religiösen Symbole).
+    var symbol: String {
+        switch self {
+        case .halal: return "h.square.fill"
+        case .kosher: return "k.square.fill"
+        case .vegetarian: return "carrot.fill"
+        case .vegan: return "leaf.fill"
+        }
+    }
+}
+
+enum Strictness: String, CaseIterable, Identifiable, Codable {
+    case normal, strict
+    var id: String { rawValue }
+    var title: String { T("strict.\(rawValue)") }
+    var subtitle: String { T("strict.\(rawValue).sub") }
+    var symbol: String { self == .strict ? "checkmark.shield.fill" : "scalemass.fill" }
+}
+
+/// Strittige Punkte, die Auslegungen unterschiedlich sehen. Statt Rechtsschulen zu nennen, entscheidet jeder selbst
+/// (Funktionsvergleich Nr. 4). Gilt nur für Einstufungen, die in der Tabelle als strittig markiert sind.
+enum Topic: String, CaseIterable, Identifiable, Codable {
+    case alcoholCarrier = "alcohol", insect, shellfish
+    var id: String { rawValue }
+    var title: String { T("topic.\(rawValue)") }
+    var subtitle: String { T("topic.\(rawValue).sub") }
+    /// Für welche Ernährungsweisen der Punkt überhaupt strittig ist.
+    var diets: [Diet] {
+        switch self {
+        case .alcoholCarrier, .shellfish: return [.halal]
+        case .insect: return [.halal, .kosher, .vegetarian]
+        }
+    }
+}
+
+enum TopicChoice: String, CaseIterable, Identifiable, Codable {
+    /// Wie die allgemeine Strenge.
+    case auto, acceptable = "ok", avoid
+    var id: String { rawValue }
+    var title: String { T("topic.choice.\(rawValue)") }
+}
+
+struct DietProfile: Equatable {
+    var diets: [Diet]
+    var strictness: Strictness
+    /// Nur abweichende Wahl; fehlt ein Punkt, gilt die Strenge.
+    var topics: [Topic: TopicChoice]
+
+    init(diets: [Diet], strictness: Strictness, topics: [Topic: TopicChoice] = [:]) {
+        self.diets = diets.isEmpty ? [.halal] : Diet.allCases.filter { diets.contains($0) }
+        self.strictness = strictness
+        self.topics = topics.filter { $0.value != .auto }
+    }
+
+    func choice(_ topic: Topic) -> TopicChoice { topics[topic] ?? .auto }
+
+    /// Strittige Punkte, die zu den gewählten Ernährungsweisen passen.
+    var relevantTopics: [Topic] { Topic.allCases.filter { topic in topic.diets.contains { diets.contains($0) } } }
+
+    init(answers: OnboardingAnswers) {
+        let diets = answers.list("diets").compactMap(Diet.init(rawValue:))
+        self.init(diets: diets, strictness: Strictness(rawValue: answers["strictness"] ?? "") ?? .normal)
+    }
+
+    /// Eigene Schlüssel, damit Ansichten über `@AppStorage` sofort neu abgleichen, wenn sich das Profil ändert.
+    static let dietsKey = "zutatenklar.diets"
+    static let strictKey = "zutatenklar.strictness"
+
+    static func load() -> DietProfile {
+        let defaults = UserDefaults.standard
+        return from(dietsRaw: defaults.string(forKey: dietsKey) ?? "", strictRaw: defaults.string(forKey: strictKey) ?? "")
+    }
+
+    static func from(dietsRaw: String, strictRaw: String) -> DietProfile {
+        guard !dietsRaw.isEmpty else { return DietProfile(answers: OnboardingStore.load()) }
+        let diets = dietsRaw.split(separator: ",").compactMap { Diet(rawValue: String($0)) }
+        // Strenge und strittige Punkte teilen sich einen Schlüssel ("normal;alcohol=ok;insect=avoid"),
+        // damit jede Ansicht mit einem einzigen @AppStorage sofort neu abgleicht.
+        let parts = strictRaw.split(separator: ";").map(String.init)
+        var topics: [Topic: TopicChoice] = [:]
+        for part in parts.dropFirst() {
+            let pair = part.split(separator: "=").map(String.init)
+            if pair.count == 2, let topic = Topic(rawValue: pair[0]), let choice = TopicChoice(rawValue: pair[1]) {
+                topics[topic] = choice
+            }
+        }
+        return DietProfile(diets: diets, strictness: Strictness(rawValue: parts.first ?? "") ?? .normal, topics: topics)
+    }
+
+    var strictRaw: String {
+        ([strictness.rawValue] + Topic.allCases.compactMap { topic in
+            topics[topic].map { "\(topic.rawValue)=\($0.rawValue)" }
+        }).joined(separator: ";")
+    }
+
+    func save() {
+        UserDefaults.standard.set(diets.map(\.rawValue).joined(separator: ","), forKey: Self.dietsKey)
+        UserDefaults.standard.set(strictRaw, forKey: Self.strictKey)
+        var answers = OnboardingStore.load()
+        answers["diets"] = diets.map(\.rawValue).joined(separator: ",")
+        answers["strictness"] = strictness.rawValue
+        OnboardingStore.save(answers)
+    }
+
+    var summary: String { diets.map(\.title).joined(separator: " · ") }
+}
+
+// MARK: - Geprüftes Produkt (nur auf dem iPhone)
+
+@Model
+final class Check {
+    var date: Date = Date()
+    var productName: String = ""
+    var brand: String = ""
+    var readingData: Data?
+    /// Eigene Angaben des Nutzers je Zutat (z. B. "Hersteller sagt: pflanzlich"), als JSON.
+    var overridesData: Data?
+    var onShelf: Bool = false
+    var askedMakerAt: Date?
+    var makerAnswered: Bool = false
+    @Attribute(.externalStorage) var photo: Data?
+
+    init(reading: LabelReading, photo: Data?) {
+        self.productName = reading.product.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.brand = reading.product.brand.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.readingData = try? JSONEncoder().encode(reading)
+        self.photo = photo
+    }
+
+    var reading: LabelReading? {
+        get { readingData.flatMap { try? JSONDecoder().decode(LabelReading.self, from: $0) } }
+        set { readingData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+
+    var overrides: [String: Override] {
+        get { overridesData.flatMap { try? JSONDecoder().decode([String: Override].self, from: $0) } ?? [:] }
+        set { overridesData = try? JSONEncoder().encode(newValue) }
+    }
+
+    var displayName: String {
+        let name = productName.isEmpty ? T("product.unknown") : productName
+        return brand.isEmpty ? name : "\(name) · \(brand)"
+    }
+}
+
+/// Was der Nutzer über eine Zutat besser weiß (z. B. Antwort des Herstellers).
+struct Override: Codable, Equatable, Hashable {
+    var source: Source
+    var alcoholFree: Bool
+}

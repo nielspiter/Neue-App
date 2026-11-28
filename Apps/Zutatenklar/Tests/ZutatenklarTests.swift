@@ -1,0 +1,259 @@
+import XCTest
+import PhotoCore
+@testable import Zutatenklar
+
+final class ZutatenklarTests: XCTestCase {
+    private func demo() throws -> LabelReading {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoLabel", withExtension: "json"))
+        return try JSONDecoder().decode(LabelReading.self, from: Data(contentsOf: url)).cleaned
+    }
+
+    private let halal = DietProfile(diets: [.halal], strictness: .normal)
+    private let halalStrict = DietProfile(diets: [.halal], strictness: .strict)
+
+    private func item(_ printed: String, e: String = "", source: Source = .unknown, stated: Bool = false, alcohol: Bool = false) -> ReadIngredient {
+        ReadIngredient(printed: printed, name: printed, eNumber: e, source: source, sourceStated: stated, alcohol: alcohol, note: "")
+    }
+
+    private func reading(_ items: [ReadIngredient], readable: Readability = .full) -> LabelReading {
+        LabelReading(isIngredientList: true, readable: readable, product: ProductInfo(name: "Test", brand: "", labelLanguage: "de"),
+                     rawText: "", ingredients: items, seals: [], mayContain: [], photoTip: "")
+    }
+
+    private func verdict(_ ingredient: ReadIngredient, _ diet: Diet, _ strictness: Strictness = .normal, override: Override? = nil) -> Verdict {
+        Rules.evaluate(ingredient, override: override, diet: diet, strictness: strictness).verdict
+    }
+
+    // MARK: Demo und Tabelle
+
+    func testDemoDecodesAndIsUsable() throws {
+        let reading = try demo()
+        XCTAssertTrue(reading.isUsable)
+        XCTAssertEqual(reading.ingredients.count, 12)
+        XCTAssertEqual(reading.mayContain, ["Milch"])
+    }
+
+    func testLexiconLoadsOfflineWithVersion() {
+        let lexicon = Lexicon.shared
+        XCTAssertGreaterThanOrEqual(lexicon.entries.count, 80)
+        XCTAssertFalse(lexicon.version.isEmpty)
+        let e471 = lexicon.entry(forENumber: "E471")
+        XCTAssertNotNil(e471)
+        XCTAssertTrue(e471?.isAmbiguous ?? false)
+        XCTAssertTrue(e471?.origins.contains(.animalUnspecified) ?? false)
+        XCTAssertFalse(lexicon.search("e471").isEmpty)
+        XCTAssertFalse(lexicon.search("Gelatine").isEmpty)
+    }
+
+    func testENumberNormalisation() {
+        XCTAssertEqual(Lexicon.normalizedENumber("e 471"), "E471")
+        XCTAssertEqual(Lexicon.normalizedENumber("E-150d"), "E150D")
+        XCTAssertEqual(Lexicon.normalizedENumber("Zucker"), "")
+        XCTAssertNotNil(Lexicon.shared.entry(forENumber: "E472f"), "Familie E472 greift auch ohne eigenen Eintrag")
+    }
+
+    func testMatchingPrefersLongestAndWholeWords() {
+        let lexicon = Lexicon.shared
+        XCTAssertEqual(lexicon.entry(forText: "Kakaobutter")?.id, "plantmilk")
+        XCTAssertEqual(lexicon.entry(forText: "Kokosmilch")?.id, "plantmilk")
+        XCTAssertEqual(lexicon.entry(forText: "Butter")?.id, "dairy")
+        XCTAssertEqual(lexicon.entry(forText: "Schweinegelatine")?.id, "pork")
+        XCTAssertEqual(lexicon.entry(forText: "Putenschinken")?.id, "poultry")
+        XCTAssertEqual(lexicon.entry(forText: "Labaustauschstoff")?.id, "microrennet")
+        XCTAssertEqual(lexicon.entry(forText: "Lab")?.id, "rennet")
+        XCTAssertEqual(lexicon.entry(forText: "Emulgator E 471")?.id, "e471")
+        XCTAssertEqual(lexicon.entry(forText: "Schafskäse")?.id, "cheese")
+        XCTAssertNil(lexicon.entry(forText: "Weizenmehl"))
+        XCTAssertEqual(lexicon.entry(forText: "Aroma (mit Alkohol)")?.id, "aroma", "Alkohol als Trägerstoff")
+        XCTAssertEqual(lexicon.entry(forText: "Alkohol")?.id, "e1510")
+        XCTAssertEqual(lexicon.entry(forText: "Weinsäure")?.id, "e334", "Weinsäure ist kein Wein")
+        XCTAssertNil(lexicon.entry(forText: "Weinbergpfirsich"), "Kurze Wörter wie Wein nur als ganzes Wort")
+    }
+
+    // MARK: Abgleich
+
+    func testDemoHalalNormalIsUnclearAndStrictConflicts() throws {
+        let reading = try demo()
+        let normal = Rules.results(for: reading, overrides: [:], profile: halal)
+        let gelatine = try XCTUnwrap(normal.first { $0.ingredient.printed == "Gelatine" })
+        XCTAssertEqual(gelatine.perDiet[.halal]?.verdict, .unclear)
+        XCTAssertEqual(gelatine.perDiet[.halal]?.basis, .table)
+        let aroma = try XCTUnwrap(normal.first { $0.ingredient.printed == "Aroma" })
+        XCTAssertEqual(aroma.perDiet[.halal]?.verdict, .fits)
+        XCTAssertTrue(aroma.perDiet[.halal]?.disputed ?? false)
+        XCTAssertEqual(Rules.product(.halal, results: normal, reading: reading).verdict, .unclear)
+
+        let strict = Rules.results(for: reading, overrides: [:], profile: halalStrict)
+        let carmine = try XCTUnwrap(strict.first { $0.entry?.e == "E120" })
+        XCTAssertEqual(carmine.perDiet[.halal]?.verdict, .conflicts)
+        XCTAssertEqual(Rules.product(.halal, results: strict, reading: reading).verdict, .conflicts)
+    }
+
+    func testSameTextSameResult() throws {
+        let reading = try demo()
+        let profile = DietProfile(diets: Diet.allCases, strictness: .normal)
+        XCTAssertEqual(Rules.results(for: reading, overrides: [:], profile: profile),
+                       Rules.results(for: reading, overrides: [:], profile: profile))
+    }
+
+    func testProfileChangesResultWithoutNewPhoto() throws {
+        let reading = try demo()
+        let vegan = DietProfile(diets: [.vegan], strictness: .normal)
+        let results = Rules.results(for: reading, overrides: [:], profile: vegan)
+        let wax = try XCTUnwrap(results.first { $0.ingredient.printed == "Bienenwachs" })
+        XCTAssertEqual(wax.perDiet[.vegan]?.verdict, .conflicts)
+        let halalWax = Rules.results(for: reading, overrides: [:], profile: halal).first { $0.ingredient.printed == "Bienenwachs" }
+        XCTAssertEqual(halalWax?.perDiet[.halal]?.verdict, .fits)
+    }
+
+    func testStatedPlantOriginClearsAmbiguousAdditive() {
+        let unstated = item("Mono- und Diglyceride von Speisefettsäuren", e: "E471")
+        XCTAssertEqual(verdict(unstated, .halal), .unclear)
+        XCTAssertEqual(verdict(unstated, .vegan), .unclear)
+        let stated = item("Mono- und Diglyceride von Speisefettsäuren (pflanzlich)", e: "E471", source: .plant, stated: true)
+        XCTAssertEqual(verdict(stated, .halal), .fits)
+        XCTAssertEqual(verdict(stated, .vegan), .fits)
+        XCTAssertEqual(Rules.evaluate(stated, override: nil, diet: .halal, strictness: .normal).basis, .label)
+    }
+
+    func testOverrideFromManufacturerRechecks() {
+        let e471 = item("E471", e: "E471")
+        XCTAssertEqual(verdict(e471, .halal), .unclear)
+        XCTAssertEqual(verdict(e471, .halal, override: Override(source: .plant, alcoholFree: true)), .fits)
+        XCTAssertEqual(verdict(e471, .halal, override: Override(source: .pork, alcoholFree: true)), .conflicts)
+        XCTAssertEqual(Rules.evaluate(e471, override: Override(source: .plant, alcoholFree: true), diet: .halal, strictness: .normal).basis, .user)
+    }
+
+    func testPorkNeverFits() {
+        let pork = item("Schweinefleisch", source: .pork, stated: true)
+        for diet in Diet.allCases { XCTAssertEqual(verdict(pork, diet), .conflicts, diet.rawValue) }
+    }
+
+    func testAlcoholCarrierDependsOnStrictness() {
+        let aroma = item("Aroma (mit Alkohol)", alcohol: true)
+        XCTAssertEqual(verdict(aroma, .halal, .normal), .fits)
+        XCTAssertEqual(verdict(aroma, .halal, .strict), .unclear)
+        XCTAssertEqual(verdict(aroma, .vegetarian, .normal), .fits)
+        let rum = item("Rum", source: .alcohol, stated: true, alcohol: true)
+        XCTAssertEqual(verdict(rum, .halal), .conflicts)
+    }
+
+    func testPartialListIsNeverFits() {
+        let r = reading([item("Zucker", source: .plant, stated: true)], readable: .partial)
+        let results = Rules.results(for: r, overrides: [:], profile: halal)
+        XCTAssertEqual(results.first?.worst, .fits)
+        XCTAssertEqual(Rules.product(.halal, results: results, reading: r).verdict, .unclear)
+        let full = reading([item("Zucker", source: .plant, stated: true)])
+        XCTAssertEqual(Rules.product(.halal, results: Rules.results(for: full, overrides: [:], profile: halal), reading: full).verdict, .fits)
+    }
+
+    func testOwnChoiceOnDisputedPoints() {
+        let shellac = item("Überzugsmittel Schellack", e: "E904")
+        let aroma = item("Aroma", alcohol: true)
+        let pork = item("Schweinefleisch", source: .pork, stated: true)
+        let ok = DietProfile(diets: [.halal], strictness: .strict, topics: [.insect: .acceptable, .alcoholCarrier: .acceptable])
+        let avoid = DietProfile(diets: [.halal], strictness: .normal, topics: [.insect: .avoid, .alcoholCarrier: .avoid])
+        func v(_ i: ReadIngredient, _ p: DietProfile) -> Verdict {
+            Rules.evaluate(i, override: nil, diet: .halal, strictness: p.strictness, topics: p.topics).verdict
+        }
+        XCTAssertEqual(v(shellac, ok), .fits)
+        XCTAssertEqual(v(shellac, avoid), .conflicts)
+        XCTAssertEqual(v(aroma, ok), Rules.evaluate(item("Aroma"), override: nil, diet: .halal, strictness: .strict).verdict)
+        XCTAssertEqual(v(aroma, avoid), .conflicts)
+        // Eine eigene Wahl macht nie etwas Unstrittiges passend.
+        XCTAssertEqual(v(pork, ok), .conflicts)
+        // Vegan bleibt bei Schellack "passt nicht", egal was gewählt ist (dort nicht strittig).
+        XCTAssertEqual(Rules.evaluate(shellac, override: nil, diet: .vegan, strictness: .normal, topics: [.insect: .acceptable]).verdict, .conflicts)
+        // Speichern und Lesen über den einen Schlüssel.
+        let back = DietProfile.from(dietsRaw: "halal", strictRaw: avoid.strictRaw)
+        XCTAssertEqual(back, avoid)
+        XCTAssertEqual(DietProfile.from(dietsRaw: "halal", strictRaw: "strict").strictness, .strict)
+        XCTAssertEqual(DietProfile(diets: [.vegan], strictness: .normal).relevantTopics, [])
+    }
+
+    func testExpiredTableGivesNoAllClear() throws {
+        let full = reading([item("Zucker", source: .plant, stated: true)])
+        let results = Rules.results(for: full, overrides: [:], profile: halal)
+        let formatter = ISO8601DateFormatter()
+        let before = try XCTUnwrap(formatter.date(from: "2027-11-30T12:00:00Z"))
+        let after = try XCTUnwrap(formatter.date(from: "2027-12-01T12:00:00Z"))
+        XCTAssertEqual(Lexicon.shared.validUntil, "2027-11")
+        XCTAssertFalse(Lexicon.shared.isExpired(now: before))
+        XCTAssertTrue(Lexicon.shared.isExpired(now: after))
+        XCTAssertEqual(Rules.product(.halal, results: results, reading: full, now: before).verdict, .fits)
+        let expired = Rules.product(.halal, results: results, reading: full, now: after)
+        XCTAssertEqual(expired.verdict, .unclear)
+        XCTAssertFalse(expired.notes.isEmpty)
+        // Ohne Ablaufdatum gilt eine Tabelle als abgelaufen.
+        XCTAssertTrue(Lexicon(file: LexiconFile(version: "x", entries: [])).isExpired())
+    }
+
+    func testUnknownIngredientNotInTableIsUnclear() {
+        let odd = item("Zutat X", source: .unknown)
+        XCTAssertEqual(verdict(odd, .halal), .unclear)
+        XCTAssertEqual(Rules.evaluate(odd, override: nil, diet: .halal, strictness: .normal).basis, .ai)
+    }
+
+    func testKosherMeatAndDairyTogetherConflicts() {
+        let r = reading([item("Rindfleisch", source: .beef, stated: true), item("Sahne", source: .dairy, stated: true)])
+        let kosher = DietProfile(diets: [.kosher], strictness: .normal)
+        let product = Rules.product(.kosher, results: Rules.results(for: r, overrides: [:], profile: kosher), reading: r)
+        XCTAssertEqual(product.verdict, .conflicts)
+        XCTAssertFalse(product.notes.isEmpty)
+    }
+
+    func testNotAnIngredientListIsNotUsable() throws {
+        var r = try demo()
+        r.isIngredientList = false
+        XCTAssertFalse(r.isUsable)
+        var unreadable = try demo()
+        unreadable.readable = .unreadable
+        XCTAssertFalse(unreadable.isUsable)
+    }
+
+    // MARK: Text berichtigen und Hersteller-Frage
+
+    func testTextEditKeepsKnownLinesAndTypesNewOnes() throws {
+        let reading = try demo()
+        let text = "Zucker\nGelatine\n\nSchweineschmalz"
+        let edited = TextEdit.apply(text, to: reading)
+        XCTAssertEqual(edited.ingredients.map(\.printed), ["Zucker", "Gelatine", "Schweineschmalz"])
+        XCTAssertEqual(edited.ingredients[0].source, .plant, "Bekannte Zeile behält die Angaben der KI")
+        let results = Rules.results(for: edited, overrides: [:], profile: halal)
+        XCTAssertEqual(results[2].perDiet[.halal]?.verdict, .conflicts)
+    }
+
+    func testMakerQuestionIsBuiltOnDevice() throws {
+        let reading = try demo()
+        let results = Rules.results(for: reading, overrides: [:], profile: halal)
+        let questions = MakerQuestion.uniqueQuestions(results)
+        XCTAssertFalse(questions.isEmpty)
+        XCTAssertEqual(questions.count, Set(questions).count)
+        let text = MakerQuestion.text(productName: "Waldbeer-Fruchtgummi", brand: "Beispielmarke", results: results)
+        XCTAssertTrue(text.contains("Waldbeer-Fruchtgummi"))
+        XCTAssertTrue(text.contains("E471"))
+    }
+
+    func testNoReligiousRulingInTexts() throws {
+        for lang in ["de", "en"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
+            // Im Bündel liegen die Texte je nach Build als Text- oder Binär-Liste; beides liest PropertyListSerialization.
+            let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            let table = try XCTUnwrap(plist as? [String: String])
+            XCTAssertGreaterThan(table.count, 100)
+            let text = table.values.joined(separator: "\n").lowercased()
+            for word in ["ist halal", "ist koscher", "is halal", "is kosher", "haram", "verboten", "forbidden"] {
+                XCTAssertFalse(text.contains(word), "\(lang): \(word)")
+            }
+        }
+    }
+
+    func testShelfExportListsProductsAndOpenPoints() throws {
+        let check = Check(reading: try demo(), photo: nil)
+        check.onShelf = true
+        let text = ShelfExport.text([check], profile: halal)
+        XCTAssertTrue(text.contains("Waldbeer-Fruchtgummi"))
+        XCTAssertTrue(text.contains("★"))
+        XCTAssertTrue(text.contains("E471"))
+    }
+}

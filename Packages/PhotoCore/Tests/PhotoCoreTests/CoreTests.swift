@@ -255,3 +255,19 @@ final class CoreTextTests: XCTestCase {
         XCTAssertEqual(LayoutVariants(paywall: .comparison, consent: .panel).resolvedConsent, .panel)
     }
 }
+
+final class PlanOfferTests: XCTestCase {
+    func testSamplesFollowTheAppsPlansAndNeverStartWithWeekly() {
+        let all = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y", monthlyID: "m", weeklyID: "w"))
+        XCTAssertEqual(all.map(\.id), ["y", "m", "w"])
+        XCTAssertTrue(all[0].isYearly)
+        XCTAssertNotNil(all[0].weeklyEquivalent)
+        XCTAssertNil(all[0].product)
+        let yearlyOnly = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y"))
+        XCTAssertEqual(yearlyOnly.count, 1)
+    }
+
+    func testClockIsNotShiftedWithoutTestArgument() {
+        XCTAssertEqual(CoreClock.now.timeIntervalSinceNow, 0, accuracy: 5)
+    }
+}

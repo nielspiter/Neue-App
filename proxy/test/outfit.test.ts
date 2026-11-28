@@ -14,3 +14,9 @@ test("outfit: defaults to outfit mode and forbids body comments", () => {
   assert.match(recipe.system("de"), /Never comment on the person's body/);
   assert.match(recipe.system("de"), /German/);
 });
+
+test("outfit: user corrections reach the model and win over the photo", () => {
+  const text = recipe.userText({ corrections: "Piece 1 is: Jeans, bottom, dark blue" }, "en");
+  assert.match(text, /My corrections .*Piece 1 is: Jeans/);
+  assert.match(recipe.system("en"), /trust them over what you see/);
+});

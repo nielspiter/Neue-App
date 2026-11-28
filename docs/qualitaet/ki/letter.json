@@ -1,0 +1,42 @@
+{
+ "app": "Briefklar",
+ "recipe": "letter",
+ "satz": "entwicklung",
+ "stand": "2026-11-28 19:15 UTC",
+ "code_stand": "e56de7b",
+ "faelle": 15,
+ "faelle_ok": 6,
+ "uebersprungen": 5,
+ "fehlerarten": {
+  "falsche Entwarnung": 1,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 8,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 1,
+ "erkennungsrate": 0.25,
+ "faelle_positiv": 12,
+ "positiv_ok": 3,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 3,
+ "negativ_ok": 3,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 2.6,
+ "dauer_max_s": 6.0,
+ "tokens_ein_mittel": 2522,
+ "tokens_aus_mittel": 318,
+ "kosten_cent_mittel": 0.32,
+ "wiederholbarkeit": {
+  "same": 5,
+  "of": 5,
+  "max_spread": 0.0,
+  "problems": []
+ }
+}

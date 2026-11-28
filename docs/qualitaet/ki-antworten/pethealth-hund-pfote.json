@@ -1,0 +1,50 @@
+{
+ "foto": {
+  "title": "File:Sidewalk with dog paw prints.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sidewalk_with_dog_paw_prints.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Sidewalk_with_dog_paw_prints.jpg/1280px-Sidewalk_with_dog_paw_prints.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Foto ist kein Tier zu sehen, nur ein Gehweg mit Pfotenabdrücken.",
+  "headline": "Kein Tier sichtbar",
+  "observations": [
+   "Auf dem Foto sieht man einen hellen Gehweg mit mehreren Pfotenabdrücken.",
+   "Ein Tier ist nicht im Bild.",
+   "Es sind keine Körperstellen, Wunden oder andere Tierzeichen erkennbar."
+  ],
+  "possible_causes": [
+   {
+    "name": "Kein Tier im Bild",
+    "likelihood": "likely",
+    "explanation": "Das Foto zeigt nur den Boden und Spuren."
+   }
+  ],
+  "warning_signs": [
+   "Wenn du ein Tier mit Atemnot, Kollaps oder starken Schmerzen siehst, ist das ein Notfall.",
+   "Wenn ein Auge verletzt wirkt, stark blutet oder zugeschwollen ist, sofort zum Tierarzt.",
+   "Wenn dein Tier nicht frisst oder sehr matt ist, bitte rasch prüfen lassen."
+  ],
+  "until_vet": [
+   "Lade bitte ein Foto hoch, auf dem dein Tier gut zu sehen ist.",
+   "Am besten seitlich oder von oben, bei gutem Licht.",
+   "Zeige die betroffene Stelle nah und scharf.",
+   "Wenn möglich, mehrere Fotos aus etwas Abstand und aus der Nähe machen."
+  ],
+  "vet_questions": [
+   "Ich kann auf diesem Foto kein Tier erkennen.",
+   "Bitte schicke ein neues Foto vom Tier und von der betroffenen Stelle."
+  ],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Auf dem Bild ist kein Tier zu sehen, deshalb ist keine Beurteilung der Gesundheit möglich."
+ }
+}
