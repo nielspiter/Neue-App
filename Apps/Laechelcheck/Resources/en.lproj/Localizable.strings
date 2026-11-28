@@ -149,7 +149,7 @@
 "history.all" = "All photos";
 "history.delete" = "Delete photo";
 "history.delete.hint" = "Long-press to delete a photo.";
-"result.stage.caption" = "Estimated shade level";
+"result.stage.caption" = "How the colour appears in the photo";
 "result.stage" = "Level %d of %d";
 "result.range" = "Probably between level %d and %d";
 "result.conditions" = "How comparable is this photo?";
@@ -274,3 +274,14 @@
 "group.2" = "Light";
 "group.3" = "Medium";
 "group.4" = "Darker";
+"intro.title" = "Make even your first photo comparable";
+"intro.sub" = "One minute of preparation. Later you take every comparison photo the same way.";
+"intro.1.title" = "Go to a window";
+"intro.1.detail" = "Daylight from the front, no lamp from the side. Ideally the same window at the same time of day.";
+"intro.2.title" = "Have white paper ready";
+"intro.2.detail" = "Hold plain printer paper next to your cheek. The app uses it to check whether the light is yellowish or bluish.";
+"intro.3.title" = "Flash off";
+"intro.3.detail" = "The flash reflects on your teeth and makes the colour useless.";
+"intro.4.title" = "Smile broadly";
+"intro.4.detail" = "Look straight into the camera until your upper front teeth are fully visible.";
+"intro.go" = "Open camera";

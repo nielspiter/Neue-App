@@ -9,15 +9,17 @@ struct RootView: View {
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     @State private var tab = "today"
     @State private var showScan = false
+    @State private var showIntro = false
+    @AppStorage("laechelcheck.introSeen") private var introSeen = false
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.horizon") {
-                    TodayView(onScan: { showScan = true }, onDiary: { tab = "diary" }, onProfile: { tab = "profile" })
+                    TodayView(onScan: startScan, onDiary: { tab = "diary" }, onProfile: { tab = "profile" })
                 },
                 ShellTab(id: "history", title: T("tab.history"), systemImage: "chart.line.uptrend.xyaxis") {
-                    HistoryView(onScan: { showScan = true })
+                    HistoryView(onScan: startScan)
                 },
                 ShellTab(id: "diary", title: T("tab.diary"), systemImage: "book.closed") {
                     DiaryView()
@@ -28,7 +30,7 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            onScan: { showScan = true }
+            onScan: startScan
         )
         .badgeCelebration(store: badges)
         .onAppear {
@@ -54,6 +56,23 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
+            startScan()
+        }
+        .sheet(isPresented: $showIntro) {
+            IntroSheet {
+                introSeen = true
+                showIntro = false
+                showScan = true
+            }
+            .presentationDetents([.large])
+        }
+    }
+
+    /// Vor dem allerersten Foto eine kurze Einweisung (Fenster, Blatt, Blitz aus), danach direkt zur Kamera.
+    private func startScan() {
+        if !introSeen && checks.isEmpty && !UserDefaults.standard.bool(forKey: "shotScan") {
+            showIntro = true
+        } else {
             showScan = true
         }
     }

@@ -135,6 +135,17 @@ Verlauf und keine Schwelle. Vermerk: **Vorsprung ungeprüft**, bis der Vergleich
 - **„Bleaching-Erwartung ehrlich“:** nur als allgemeine Einordnung („Kronen und Füllungen hellen nicht auf“, „Ergebnis je Mensch verschieden, Zahnarzt fragen“), ohne Vorhersage einer Stufe und ohne Produkt.
 - **Preis:** WhiteSmile kostet werbefrei 4,99 $ im Monat oder 49,99 $ im Jahr und ist mit Werbung gratis. Ein Abo ist hier schwer zu begründen, solange V1 und V2 nicht spürbar besser sind. Preisfrage für den Inhaber vormerken.
 
+## 9b. Funktionsvergleich (aus docs/soll/Laechelcheck.md, „Ins Soll aufnehmen“)
+
+| Punkt | Stand 28.11. | Wo |
+| --- | --- | --- |
+| Kurze Einweisung beim ersten Foto | gebaut: Blatt mit vier Schritten (Fenster, weißes Blatt, Blitz aus, breit lächeln) vor der ersten Kamera | `Views/IntroSheet.swift`, `RootView.startScan` |
+| Vorsichtige Wortwahl | gebaut: Überschrift im Ergebnis „So erscheint die Farbe auf dem Foto“, Quelle „Handyfoto, kein Messgerät“ | `Localizable.strings` |
+| Zwei Aufnahmen mit Vergleich gratis | erfüllt: 3 Gratis-Auswertungen, ab dem zweiten Foto erscheint der Vergleich; unbrauchbare Fotos zählen nicht | `Recipe.swift` (freeScans 3) |
+| Altersfreigabe nicht für Kinder | erfüllt: Mindestalter 16 im Fragebogen | `Recipe.swift` (minimumAge 16) |
+| Eigene Skala statt Zahnarzt-Skala | erfüllt: vier Gruppen groß, 16 Stufen nur als Leiste, kein Farbcode im Export | `Models.swift`, `HistoryExport` |
+| 7 Tage gratis, dann Abo | erfüllt: trialDays 7, nur Monat und Jahr | `Recipe.swift` |
+
 ## 10. Punktzahl und Verlauf
 
 Bewertung Runde 1 nach Messlatte 1.2, streng, aus der Durchsicht des Codes. Noch ohne Bildschirmfotos, ohne

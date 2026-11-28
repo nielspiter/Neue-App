@@ -149,7 +149,7 @@
 "history.all" = "Alle Fotos";
 "history.delete" = "Foto löschen";
 "history.delete.hint" = "Lange drücken, um ein Foto zu löschen.";
-"result.stage.caption" = "Geschätzte Farbstufe";
+"result.stage.caption" = "So erscheint die Farbe auf dem Foto";
 "result.stage" = "Stufe %d von %d";
 "result.range" = "Wahrscheinlich zwischen Stufe %d und %d";
 "result.conditions" = "Wie vergleichbar ist dieses Foto?";
@@ -274,3 +274,14 @@
 "group.2" = "Hell";
 "group.3" = "Mittel";
 "group.4" = "Dunkler";
+"intro.title" = "So wird schon dein erstes Foto vergleichbar";
+"intro.sub" = "Eine Minute Vorbereitung. Später machst du jedes Vergleichsfoto genauso.";
+"intro.1.title" = "Ans Fenster";
+"intro.1.detail" = "Tageslicht von vorn, keine Lampe von der Seite. Am besten immer dasselbe Fenster zur selben Tageszeit.";
+"intro.2.title" = "Weißes Blatt bereithalten";
+"intro.2.detail" = "Normales Druckerpapier neben die Wange halten. Daran prüft die App, ob das Licht gelblich oder bläulich ist.";
+"intro.3.title" = "Blitz aus";
+"intro.3.detail" = "Der Blitz spiegelt auf den Zähnen und macht die Farbe unbrauchbar.";
+"intro.4.title" = "Breit lächeln";
+"intro.4.detail" = "Gerade in die Kamera, bis die oberen Schneidezähne ganz zu sehen sind.";
+"intro.go" = "Kamera öffnen";
