@@ -6,7 +6,7 @@
 | Freigabe | `freigabe.enc` (verschlüsselt) | nur Test-Strang und Prüfer | entscheidet über „einreichbar“; an ihm wird nie verbessert |
 | Praxis | später aus Rückmeldungen | – | – |
 
-**Freigabelauf starten:** eine Zeile in `qa/freigabe-anfrage.txt` ändern (z. B. Datum) und pushen. Öffentlich erscheinen
+**Freigabelauf starten:** auf dem Test-Zweig `claude/project-thread-3eas0q` eine Zeile in `qa/freigabe-anfrage.txt` ändern (z. B. Datum) und pushen. Öffentlich erscheinen
 nur Anzahlen je Rezept und Fehlerart in `docs/qualitaet/ki-freigabe.md`; Fallnamen, Suchbegriffe und Antworten nicht.
 Ein einziger Sperrfehler macht den Lauf rot. Die Einzelbefunde liegen verschlüsselt in
 `docs/qualitaet/freigabe/befunde.enc` und sind mit dem Leser-Schlüssel lesbar (Projektordner, nicht im Repo).
