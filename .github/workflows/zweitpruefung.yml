@@ -24,7 +24,7 @@ jobs:
       - name: Zweites Modell befragen
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python3 scripts/zweitpruefung.py $(grep -v '^#' docs/qualitaet/zweitpruefung/anfrage.txt | tr '\n' ' ')
+        run: python3 qa/zweitpruefung.py $(grep -v '^#' docs/qualitaet/zweitpruefung/anfrage.txt | tr '\n' ' ')
       - name: Berichte ins Repo legen
         run: |
           git config user.name "github-actions[bot]"

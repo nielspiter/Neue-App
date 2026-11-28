@@ -5,7 +5,7 @@ Schickt die Bildschirmfotos einer App zusammen mit Soll-Konzept und Messlatte an
 Kritik als Bericht nach docs/qualitaet/zweitpruefung/<App>.md. Das zweite Modell prüft nur; gebaut wird
 woanders. Jeder Befund muss vor der Umsetzung am Foto gegengeprüft werden (siehe docs/SCHLEIFE.md).
 
-Aufruf: python3 scripts/zweitpruefung.py App1 App2 ...   (braucht OPENAI_API_KEY)
+Aufruf: python3 qa/zweitpruefung.py App1 App2 ...   (braucht OPENAI_API_KEY)
 Kostenbremse: höchstens MAX_APPS Apps je Lauf, höchstens MAX_FOTOS Fotos je App, Fotos in kleiner Auflösung.
 """
 import base64, datetime, glob, json, os, sys, urllib.error, urllib.request
