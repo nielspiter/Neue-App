@@ -15,6 +15,7 @@ struct PieceDetailView: View {
     @State private var soldInput = ""
     @State private var copied = false
     @State private var confirmDelete = false
+    @State private var editingListing = false
 
     private let answers = OnboardingStore.load()
     private var skill: Skill { Skill(answers: answers) }
@@ -175,8 +176,7 @@ struct PieceDetailView: View {
 
     private func listNow(_ channel: SaleChannel?) {
         if let analysis = piece.effectiveAnalysis {
-            UIPasteboard.general.string = analysis.listing.title + "\n\n" + Selling.listingText(
-                analysis, measurements: piece.measurements, ownMaker: piece.ownMaker, ownNote: piece.ownNote)
+            UIPasteboard.general.string = analysis.listing.title + "\n\n" + finalListing(analysis)
         }
         piece.listedAt = .now
         persist()
@@ -208,6 +208,17 @@ struct PieceDetailView: View {
                     }
                 }
                 .onChange(of: piece.ownCondition) { _, _ in persist() }
+                HStack {
+                    Text(T("detail.own.paid"))
+                    Spacer()
+                    TextField("0", value: $piece.purchasePrice, format: .number.precision(.fractionLength(0)))
+                        .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(width: 90)
+                        .textFieldStyle(.roundedBorder)
+                }
+                DatePicker(T("detail.own.paidOn"), selection: Binding(
+                    get: { piece.purchaseDate ?? piece.createdAt },
+                    set: { piece.purchaseDate = $0 }
+                ), displayedComponents: .date)
                 TextField(T("detail.own.note"), text: $piece.ownNote, axis: .vertical)
                     .lineLimit(2...4).textFieldStyle(.roundedBorder)
                 if !piece.ownMaker.isEmpty || !piece.ownCondition.isEmpty {
@@ -242,15 +253,48 @@ struct PieceDetailView: View {
         }
     }
 
+    private func generatedListing(_ analysis: FurnitureAppraisal) -> String {
+        Selling.listingText(analysis, measurements: piece.measurements, ownMaker: piece.ownMaker, ownNote: piece.ownNote)
+    }
+
+    /// Selbst geänderter Text hat Vorrang vor dem erzeugten.
+    private func finalListing(_ analysis: FurnitureAppraisal) -> String {
+        piece.listingEdited.isEmpty ? generatedListing(analysis) : piece.listingEdited
+    }
+
     private func listingCard(_ analysis: FurnitureAppraisal) -> some View {
-        let text = Selling.listingText(analysis, measurements: piece.measurements, ownMaker: piece.ownMaker, ownNote: piece.ownNote)
+        let text = finalListing(analysis)
         return VStack(alignment: .leading, spacing: 10) {
             SectionHeader(T("detail.listing"))
             Card {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(analysis.listing.title).font(theme.font(.headline, weight: .bold))
-                    Text(text).font(theme.font(.subheadline)).textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if editingListing {
+                        TextEditor(text: $piece.listingEdited)
+                            .font(theme.font(.subheadline))
+                            .frame(minHeight: 200)
+                            .scrollContentBackground(.hidden)
+                            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+                            .accessibilityLabel(T("detail.listing"))
+                    } else {
+                        Text(text).font(theme.font(.subheadline)).textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    HStack(spacing: 16) {
+                        Button(editingListing ? T("detail.listing.done") : T("detail.listing.edit")) {
+                            if !editingListing && piece.listingEdited.isEmpty { piece.listingEdited = generatedListing(analysis) }
+                            if editingListing { persist() }
+                            editingListing.toggle()
+                        }
+                        if !piece.listingEdited.isEmpty {
+                            Button(T("detail.listing.reset"), role: .destructive) {
+                                piece.listingEdited = ""
+                                editingListing = false
+                                persist()
+                            }
+                        }
+                    }
+                    .font(theme.font(.footnote, weight: .semibold))
                     if !piece.hasMeasurements {
                         Label(T("detail.listing.measure"), systemImage: "ruler").font(theme.font(.caption)).foregroundStyle(.orange)
                     }

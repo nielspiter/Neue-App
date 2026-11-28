@@ -214,7 +214,7 @@
 "pieces.sold.for" = "verkauft";
 "export.button" = "Liste teilen";
 "export.name" = "Möbelwert-Liste";
-"export.header" = "Stück;Hersteller;Epoche;Einordnung;Wert von;Wert typisch;Wert bis;Währung;Entscheidung;Maße";
+"export.header" = "Stück;Hersteller;Epoche;Einordnung;Wert von;Wert typisch;Wert bis;Währung;Entscheidung;Maße;Kaufpreis;Kaufdatum";
 
 /* Stück im Detail */
 "detail.valueNow" = "Wert so wie es ist";
@@ -363,3 +363,11 @@
 "know.placeholder" = "Zum Beispiel: Brandstempel „Made in Denmark“ in der Schublade, von Oma 1965 gekauft";
 "know.footer" = "Wir geben deine Angaben bei der neuen Auswertung mit. Die KI nimmt sie als Hinweis und sagt, ob die Fotos dazu passen. Mach dafür die Fotos noch einmal.";
 "know.rerun" = "Neu auswerten";
+
+/* Runde 2 */
+"result.style" = "Stil";
+"detail.listing.edit" = "Text bearbeiten";
+"detail.listing.done" = "Fertig";
+"detail.listing.reset" = "Zurücksetzen";
+"detail.own.paid" = "Kaufpreis (für deine Unterlagen)";
+"detail.own.paidOn" = "Gekauft am";

@@ -223,7 +223,9 @@ enum Selling {
             let maker = piece.ownMaker.isEmpty ? aiMaker : piece.ownMaker
             let era = piece.ownEra.isEmpty ? analysis.piece.era : piece.ownEra
             let row = [piece.title, maker, era, T("attribution.\(analysis.attribution)"), v.low.whole, v.typical.whole, v.high.whole,
-                       v.currency, piece.decision.title, piece.measurements.isComplete ? piece.measurements.line : ""]
+                       v.currency, piece.decision.title, piece.measurements.isComplete ? piece.measurements.line : "",
+                       piece.purchasePrice > 0 ? piece.purchasePrice.whole : "",
+                       piece.purchaseDate.map { $0.formatted(date: .numeric, time: .omitted) } ?? ""]
             lines.append(row.map { "\"" + $0.replacingOccurrences(of: "\"", with: "'") + "\"" }.joined(separator: ";"))
         }
         return lines.joined(separator: "\n")

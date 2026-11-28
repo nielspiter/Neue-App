@@ -127,6 +127,11 @@ struct AppraisalResultView: View {
                 Divider()
                 FactRow(label: T("result.era"), value: analysis.piece.era.isEmpty ? T("result.unknown") : analysis.piece.era,
                         confidence: analysis.piece.eraConfidence, reason: analysis.piece.eraReason, photoCount: photoCount)
+                if !analysis.piece.style.isEmpty {
+                    Divider()
+                    FactRow(label: T("result.style"), value: analysis.piece.style,
+                            confidence: analysis.piece.styleConfidence, reason: "", photoCount: photoCount)
+                }
                 if !analysis.piece.materials.isEmpty {
                     Divider()
                     FactRow(label: T("result.material"), value: analysis.piece.materials.joined(separator: ", "),

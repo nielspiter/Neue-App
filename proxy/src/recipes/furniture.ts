@@ -27,6 +27,7 @@ export const recipe: AnalysisRecipe = {
       era_confidence: oneOf("low", "medium", "high"),
       era_reason: str,
       style: str,
+      style_confidence: oneOf("low", "medium", "high"),
       origin: str,
       materials: arr(str),
     }),
@@ -89,7 +90,7 @@ Identify honestly:
 - photo_quality: "unusable" if blurry, too dark or the piece is cut off so that nothing can be judged; "limited" if only the front is visible.
 - piece.title: short and searchable (e.g. "Teak sideboard, Danish design 1960s"). piece.kind: the type of furniture.
 - piece.maker and piece.designer: ONLY if a label, stamp, branding or an unmistakable, well-documented design proves it. Otherwise empty string. Never name a famous designer just because the style is similar. piece.model: model name or number only if known, else empty.
-- piece.era in words (e.g. "1960s", "Gründerzeit around 1890"), decade_from and decade_to as years (e.g. 1960 and 1969; 0 and 0 if unknown). era_confidence and era_reason: how sure and because of which visible features (construction, materials, hardware, style).
+- piece.era in words (e.g. "1960s", "Gründerzeit around 1890"), decade_from and decade_to as years (e.g. 1960 and 1969; 0 and 0 if unknown). era_confidence and era_reason: how sure and because of which visible features (construction, materials, hardware, style). style_confidence: how clearly the style can be named.
 - attribution: "original" (period piece by the named maker, backed by label or construction), "licensed_reissue" (newer authorised production), "later_copy" (reproduction or replica), "in_the_style_of" (same look, no link to a maker), "unknown".
 - attribution_confidence: "high" only if a readable label/stamp AND matching construction are visible. With only an overall photo it is at most "medium", usually "low".
 - attribution_reason: one or two sentences: because of which visible features.

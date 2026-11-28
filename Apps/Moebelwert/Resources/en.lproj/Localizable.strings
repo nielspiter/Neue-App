@@ -214,7 +214,7 @@
 "pieces.sold.for" = "sold";
 "export.button" = "Share list";
 "export.name" = "Möbelwert list";
-"export.header" = "Piece;Maker;Period;Classification;Value from;Value typical;Value to;Currency;Decision;Dimensions";
+"export.header" = "Piece;Maker;Period;Classification;Value from;Value typical;Value to;Currency;Decision;Dimensions;Purchase price;Purchase date";
 
 /* Stück im Detail */
 "detail.valueNow" = "Value as it is";
@@ -363,3 +363,11 @@
 "know.placeholder" = "For example: branded stamp “Made in Denmark” in the drawer, bought by grandma in 1965";
 "know.footer" = "We pass your details along with the new assessment. The AI treats them as a hint and says whether the photos match. Take the photos again for this.";
 "know.rerun" = "Assess again";
+
+/* Runde 2 */
+"result.style" = "Style";
+"detail.listing.edit" = "Edit text";
+"detail.listing.done" = "Done";
+"detail.listing.reset" = "Reset";
+"detail.own.paid" = "Purchase price (for your records)";
+"detail.own.paidOn" = "Bought on";

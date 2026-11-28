@@ -1,6 +1,6 @@
 # Soll-Konzept: Möbelwert
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **81 von 100** (nur am Code gemessen, Runde 1)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **84 von 100** (nur am Code gemessen, Runde 2)
 
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Möbelwert“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 29 (Ordner `Moebelwert`, Anzeigename „Möbelwert“). Gruppe der Messlatte: B5.
@@ -35,7 +35,7 @@ restaurieren oder verkaufen?“, und niemand führt durch die Fotos, die eine si
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Hersteller oder Designer, Epoche und Stil, jede Angabe mit Begründung und Sicherheitsstufe | Ergebnis-Foto: „woran erkannt“ und „sicher / wahrscheinlich / unklar“ je Angabe | teilweise. Herkunft und Epoche je mit Stufe und „Woran erkannt“ (`FactRow`, `furniture.ts` era_confidence/era_reason). Stil nur als Schild ohne eigene Stufe |
+| P1 | Hersteller oder Designer, Epoche und Stil, jede Angabe mit Begründung und Sicherheitsstufe | Ergebnis-Foto: „woran erkannt“ und „sicher / wahrscheinlich / unklar“ je Angabe | erfüllt (Code). Herkunft, Epoche und Stil je mit Stufe, Herkunft und Epoche mit „Woran erkannt“ (`FactRow`, `furniture.ts`) |
 | P2 | Geführte Fotos: Gesamt, Unterseite oder Rückseite, Verbindungen und Beschläge, Etikett oder Stempel | Rundgang: Die App nennt je Foto, was zu sehen sein soll; fehlende Fotos senken die Sicherheitsstufe sichtbar | erfüllt (Code). Plan-Seite mit vier Foto-Schritten, drei Zusatzfotos mit Hinweis (`Recipe.swift`), bei einem Foto höchstens „wahrscheinlich“ auf dem Gerät (`Certainty`) plus Warnzeile |
 | P3 | Einordnung „Original / späterer Nachbau / im Stil von / am Foto nicht zu klären“ | Ergebnis-Foto zeigt genau eine dieser vier Stufen mit Grund | erfüllt (Code). Stempel oben im Gutachten, dazu „Lizenz-Neuauflage“ als fünfte Stufe; Grund in der Bestimmung |
 | P4 | Wertspanne in Euro, getrennt nach Zustand | Ergebnis-Foto: Spanne für den jetzigen Zustand; Zustand ist abgefragt (z. B. gut, gebraucht, beschädigt) und änderbar | erfüllt (Code). Drei Spannen (jetzt, aufgefrischt, hergerichtet); Zustand beim Stück änderbar, Wert jetzt wird auf dem Gerät umgerechnet (`ConditionAdjust`) |
@@ -49,7 +49,7 @@ restaurieren oder verkaufen?“, und niemand führt durch die Fotos, die eine si
 | --- | --- | --- | --- |
 | V1 | Die Entscheidung „behalten, herrichten oder verkaufen“ mit einer Rechnung: Wert jetzt, grobe Kosten, Wert danach, klare Empfehlung | Ergebnis-Foto: drei Zeilen als Spannen und ein Satz „Herrichten lohnt eher / eher nicht, weil …“; die Rechnung macht das Gerät | erfüllt (Code). `RestoreMath` mit 13 Tests; selbst oder Werkstatt je Geschick und Schwierigkeit; eigener Kostenvoranschlag möglich |
 | V2 | Warnung, wenn Herrichten den Wert mindern kann (Originaloberfläche, alte Lackierung) | Testfoto eines alten Stücks mit Originaloberfläche: Hinweis „nicht abschleifen, erst fragen“ steht vor der Empfehlung | erfüllt (Code). Warnung steht über der Empfehlung; „Herrichten“ wird dann nie empfohlen. Testfoto fehlt |
-| V3 | Fertiger, sachlicher Anzeigentext für Kleinanzeigen und eBay mit Maßen, Zustand und Mängeln | Rundgang: Text entsteht aus den abgefragten Angaben, ist änderbar und teilbar; ohne Floskeln, ohne „Designerstück“, wenn nicht belegt | teilweise. Text mit Maßen, Abholung/Versand, Privatverkauf, eigenem Zusatz; kopieren und teilen. Text selbst noch nicht frei bearbeitbar |
+| V3 | Fertiger, sachlicher Anzeigentext für Kleinanzeigen und eBay mit Maßen, Zustand und Mängeln | Rundgang: Text entsteht aus den abgefragten Angaben, ist änderbar und teilbar; ohne Floskeln, ohne „Designerstück“, wenn nicht belegt | erfüllt (Code). Text mit Maßen, Abholung/Versand, Privatverkauf, eigenem Zusatz; frei bearbeitbar, zurücksetzbar, kopieren und teilen |
 | V4 | Deutsche und europäische Hersteller und hiesiger Markt in Euro; kein Wochenabo | Testfotos mit hiesigen Möbeln; Bezahlseite ohne Wochenpreis | teilweise. Kein Wochenabo, Euro, DACH-Wege, „Gelsenkirchener Barock“ als Beispiel in der Anweisung. Testfotos fehlen |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
@@ -110,9 +110,9 @@ restaurieren oder verkaufen?“, und niemand führt durch die Fotos, die eine si
   (Kern), A9, A10, A12 (ohne Testfotos), A15 (Erinnerung nach dem Inserieren, kein Vergleich über Zeit), A19 (CI und
   Rundgang stehen aus), A20 (kein Bildvergleich mit Schwester-Apps). Offen: A21 (Kern).
 - Nische (Teil B5, 20 Punkte): **17,5**. B5.1, B5.2, B5.4 erfüllt (Liste als Tabelle frei teilbar, noch kein PDF);
-  B5.3 teilweise (Foto, Beschreibung, Maße, Wert; kein Kaufpreis, Kaufdatum, Beleg).
-- Eigenes Soll (17 Punkte, 40): **35,3** (13 erfüllt, 4 teilweise).
-- **Summe: 81,4.** Grundniveau erreicht; Einreichen erst ab 85 und ohne offenen Sperrpunkt.
+  B5.3 teilweise (Foto, Beschreibung, Maße, Wert, Kaufpreis, Kaufdatum; noch kein Beleg-Foto).
+- Eigenes Soll (17 Punkte, 40): **37,6** (15 erfüllt, 2 teilweise: V4, F1 brauchen Testfotos).
+- **Summe: 83,7.** Grundniveau erreicht; Einreichen erst ab 85 und ohne offenen Sperrpunkt.
 - **Sperrpunkte nicht voll erfüllt:** A3, A4 (Kern-Bezahlseite), A12, A19, A20 (Tests fehlen), A21 (Kern).
 
 ## 11. Nächste Runde (oben zuerst)
@@ -120,14 +120,14 @@ restaurieren oder verkaufen?“, und niemand führt durch die Fotos, die eine si
 1. CI grün, Bildschirmfotos ansehen (A19, A20): Gutachten, Werkbank, Plan-Seite neben Fundwert, Wiederwert und Kartenwert legen.
 2. Testfotos (Stufe 2): Stück ohne Etikett (F1), nur ein Foto (F5), alter Schrank mit Originaloberfläche (V2),
    Gelsenkirchener Barock (Wert nahe null), Spanplatten-Möbel, kein Möbel (A10).
-3. Anzeigentext frei bearbeitbar machen (V3).
-4. Stil mit eigener Sicherheitsstufe (P1).
-5. Kaufpreis und Kaufdatum beim Stück (B5.3), Liste zusätzlich als PDF (B5.4).
-6. Nach jedem neuen Foto desselben Stücks Vorher-Nachher (A15).
+3. Beleg-Foto beim Stück (B5.3), Liste zusätzlich als PDF (B5.4).
+4. Nach jedem neuen Foto desselben Stücks Vorher-Nachher (A15).
+5. Geprüfte Kostentabelle fürs Herrichten (Nachrecherche, statt nur KI-Spannen).
 
 ## 12. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
+| 2 | 2026-11-28 | 84 (nur Code) | Anzeigentext frei bearbeitbar, Stil mit Sicherheitsstufe, Kaufpreis und Kaufdatum (auch in der Liste) |
 | 1 | 2026-11-28 | 81 (nur Code) | Erster Bau: Gutachten-Blatt mit Stempel, Rechnung auf dem Gerät, Spurensuche, Verkaufswege, Anzeige mit Maßen, Merkmal-Fibel |

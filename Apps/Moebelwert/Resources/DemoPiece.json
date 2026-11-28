@@ -13,6 +13,7 @@
     "era_confidence": "medium",
     "era_reason": "maschinell gefräste Zinken, Kreuzschlitzschrauben und dünnes Teakfurnier auf Spanplatte passen zu dieser Zeit",
     "style": "Skandinavisches Design",
+    "style_confidence": "high",
     "origin": "vermutlich Dänemark oder Deutschland",
     "materials": ["Teakfurnier", "Spanplatte", "Messingbeschläge"]
   },

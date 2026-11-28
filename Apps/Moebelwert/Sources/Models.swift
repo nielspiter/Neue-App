@@ -54,12 +54,13 @@ struct PieceFacts: Codable, Equatable {
     var eraConfidence: String
     var eraReason: String
     var style: String
+    var styleConfidence: String
     var origin: String
     var materials: [String]
 
     enum CodingKeys: String, CodingKey {
         case title, kind, maker, designer, model, era, decadeFrom = "decade_from", decadeTo = "decade_to"
-        case eraConfidence = "era_confidence", eraReason = "era_reason", style, origin, materials
+        case eraConfidence = "era_confidence", eraReason = "era_reason", style, styleConfidence = "style_confidence", origin, materials
     }
 }
 
@@ -216,6 +217,11 @@ final class Piece {
     var ownCondition: String = ""
     /// Eigene Kosten fürs Herrichten (z. B. aus einem Angebot); 0 = Schätzung verwenden.
     var ownCost: Double = 0
+    /// Selbst geänderter Anzeigentext; leer = automatisch erzeugt.
+    var listingEdited: String = ""
+    /// Für die eigenen Unterlagen (z. B. Versicherung): Kaufpreis und Kaufdatum.
+    var purchasePrice: Double = 0
+    var purchaseDate: Date?
 
     init(analysis: FurnitureAppraisal, photo: Data?, photoCount: Int) {
         self.title = analysis.piece.title
