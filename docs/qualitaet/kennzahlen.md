@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-28 19:52 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-28 20:12 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
@@ -12,12 +12,12 @@ Stand: 2026-11-28 19:52 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Fundwert](Fundwert/kennzahlen.md) | 2 von 18 | – |
 | [GainPlate](GainPlate/kennzahlen.md) | 8 von 18 | Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Gruenteller](Gruenteller/kennzahlen.md) | 2 von 18 | – |
-| [Haarbild](Haarbild/kennzahlen.md) | 1 von 18 | – |
+| [Haarbild](Haarbild/kennzahlen.md) | 2 von 18 | – |
 | [Handfest](Handfest/kennzahlen.md) | 8 von 18 | Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Kartenwert](Kartenwert/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Menuewahl](Menuewahl/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos |
 | [Pfotencheck](Pfotencheck/kennzahlen.md) | 8 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×) |
-| [Rasenrat](Rasenrat/kennzahlen.md) | 1 von 18 | – |
+| [Rasenrat](Rasenrat/kennzahlen.md) | 2 von 18 | – |
 | [Restlos](Restlos/kennzahlen.md) | 8 von 18 | Wiederholbarkeit (gleiches Foto 5×) |
 | [Rotstift](Rotstift/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos, Ablehnung von Fehlfotos |
 | [Spurenfrei](Spurenfrei/kennzahlen.md) | 1 von 18 | – |
