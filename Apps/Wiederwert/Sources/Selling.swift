@@ -382,3 +382,30 @@ extension Selling {
     }
 }
 
+// MARK: Wochen-Rückblick (Vorlage Vendly „Deine Woche“)
+
+struct WeekReview: Equatable {
+    var added = 0
+    var listed = 0
+    var sold = 0
+    var earned: Double = 0
+}
+
+extension Selling {
+    /// Was in den letzten 7 Tagen passiert ist.
+    static func week(_ items: [ClosetItem], now: Date = .now) -> WeekReview {
+        week(entries: items.map { ($0.createdAt, $0.listedAt, $0.soldAt, $0.soldPrice) }, now: now)
+    }
+
+    static func week(entries: [(created: Date, listed: Date?, sold: Date?, soldPrice: Double)], now: Date = .now) -> WeekReview {
+        let start = now.addingTimeInterval(-7 * 24 * 3600)
+        var review = WeekReview()
+        for entry in entries {
+            if entry.created >= start { review.added += 1 }
+            if let listed = entry.listed, listed >= start { review.listed += 1 }
+            if let sold = entry.sold, sold >= start { review.sold += 1; review.earned += entry.soldPrice }
+        }
+        return review
+    }
+}
+

@@ -153,5 +153,12 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(edited.text, "Text")
         XCTAssertEqual(Selling.applying(["vinted.title": "X"], to: draft, platform: .ebay).title, "Entwurf")
     }
+
+    func testWeekReviewCountsOnlyLastSevenDays() {
+        let now = Date()
+        let old = now.addingTimeInterval(-10 * 24 * 3600), recent = now.addingTimeInterval(-2 * 24 * 3600)
+        let review = Selling.week(entries: [(old, old, old, 50), (recent, recent, recent, 20), (recent, nil, nil, 0)], now: now)
+        XCTAssertEqual(review, WeekReview(added: 2, listed: 1, sold: 1, earned: 20))
+    }
 }
 

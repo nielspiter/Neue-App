@@ -284,3 +284,10 @@
 /* Teilen-Karte */
 "sharecard.button" = "Als Karte teilen";
 "sharecard.price" = "KI-Schätzung: %@";
+
+/* Wochen-Rückblick */
+"week.title" = "Deine letzten 7 Tage";
+"week.added" = "erfasst";
+"week.listed" = "eingestellt";
+"week.sold" = "verkauft";
+"week.earned" = "eingenommen";

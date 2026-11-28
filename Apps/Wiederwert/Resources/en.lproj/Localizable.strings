@@ -284,3 +284,10 @@
 /* Share card */
 "sharecard.button" = "Share as card";
 "sharecard.price" = "AI estimate: %@";
+
+/* Week review */
+"week.title" = "Your last 7 days";
+"week.added" = "added";
+"week.listed" = "listed";
+"week.sold" = "sold";
+"week.earned" = "earned";

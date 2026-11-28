@@ -239,7 +239,7 @@ Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-
 | Ziel-Ring (Vendly) | gebaut (Sparziel in Euro) |
 | Abend-Runde (Vendly) | gebaut (Erinnerung um 19 Uhr, im Profil einschaltbar) |
 | Ladenhüter mit Preisvorschlag (Vendly) | gebaut (nach 14 Tagen online: Karte im Stapel und Erinnerung; nie unter dem schnellen Preis) |
-| Wochen-Rückblick (Vendly) | offen |
+| Wochen-Rückblick (Vendly) | gebaut (Karte „Deine letzten 7 Tage“ in Einnahmen) |
 | Ratgeber-Reiter (Vendly) | bewusst weggelassen: Tipps stehen je Teil im Ergebnis, ein eigener Reiter lenkt vom Stapel ab |
 | Echtheits-Prüfung mit Begründung, nie Zertifikat (Vendly) | gebaut als Prüfliste zum Aufklappen bei oft gefälschten Marken, ausdrücklich ohne Urteil |
 | Wert mit Belegen und Sicherheitsstufe (Bidstitch) | teilweise (Spanne, Sicherheit mit Grund, „weil“-Zeile; keine echten Vergleichsverkäufe) |
@@ -251,7 +251,7 @@ Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-
 | Menü mit Plus in der Mitte (Vendly) | gebaut (Kern-Menüleiste mit Knopf in der Mitte) |
 | Start mit zwei Knöpfen „Wert und Inserat“ / „Angebot prüfen“ | teilweise (ein Knopf; „Angebot prüfen“ kommt mit der Zusammenlegung) |
 
-**Abdeckung:** 13 gebaut, 4 teilweise, 3 offen, 1 bewusst weggelassen. Gezählt ohne die weggelassene Zeile: (13 + 4 × 0,5) / 20 = **75 %**.
+**Abdeckung:** 14 gebaut, 4 teilweise, 2 offen, 1 bewusst weggelassen. Gezählt ohne die weggelassene Zeile: (14 + 4 × 0,5) / 20 = **80 %**.
 **Größte Lücken:** 1. „Angebot prüfen“ als zweiter Einstieg (Zusammenlegung mit Kaufradar), 2. echte Belege am Preis (nur aus erlaubter Quelle), 3. viele Teile aus einem Foto.
 
 **Weggelassene Nachteile:** Bezahlschranke ohne Gratis-Ergebnis, Wochenabo, Zusatzkäufe, scheingenaue Zahlen, Echtheits-Urteil, langer Fragebogen vor dem Nutzen, Feed und Konto.
