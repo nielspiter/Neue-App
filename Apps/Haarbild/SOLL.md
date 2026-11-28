@@ -224,7 +224,8 @@ Liste der Fehler). Keine fremden Texte, Bilder, Namen oder Abläufe 1:1.
 | Vorteil | Vorlage | Stand |
 | --- | --- | --- |
 | Feste Aufnahmepunkte (Ansatz, Oberkopf, Hinterkopf) mit Vorlage „wie beim letzten Mal“ | HairKit | gebaut |
-| Neigungsanzeige und halbdurchsichtiges Vorher-Foto in der Kamera | HairKit | **fehlt** (Kern; Wunsch an den Kern-Strang 28.11.) |
+| Halbdurchsichtiges Vorher-Foto in der Kamera | HairKit | gebaut Runde 3 (Kern `referenceImages`, Fotos des letzten verlässlichen Checks) |
+| Neigungsanzeige in der Kamera | HairKit | **fehlt** (Kern; Wunsch an den Kern-Strang 28.11.) |
 | Zwei Termine nebeneinander und übereinander, mit Originalfotos | Plume | gebaut (Zeitreise, Überblenden) |
 | Routine täglich abhaken, Serie, Wochenfortschritt | Plume, Regrowl | gebaut (Heute, Fahrplan) |
 | Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | **fehlt**: braucht eine App-Gruppe für die Daten (Apple-Einrichtung, nicht von App-Strängen anzufassen); erst mit Freigabe des Übersichts-Strangs |

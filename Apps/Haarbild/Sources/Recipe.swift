@@ -85,8 +85,21 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.crown"), hint: T("scan.extra.crown.hint"))
             ],
             consentNote: T("scan.consent"),
+            referenceImages: referenceImages(previous),
             context: { analysisContext(plan: plan, previous: previous, treatments: treatments) }
         )
+    }
+
+    /// Fotos des letzten verlässlichen Checks als durchscheinende Vorlage in der Kamera, in Aufnahme-Reihenfolge.
+    /// Fehlt eine Zone, endet die Reihe dort, damit kein Foto über der falschen Aufnahme liegt. Bleibt auf dem Gerät.
+    static func referenceImages(_ previous: HairCheck?) -> [UIImage] {
+        guard let previous else { return [] }
+        var images: [UIImage] = []
+        for zone in HairZone.allCases {
+            guard let data = previous.zonePhoto(zone), let image = UIImage(data: data) else { break }
+            images.append(image)
+        }
+        return images
     }
 
     /// Angaben für die KI (Datenblatt in APP.md). Keine Namen, keine Behandlungen, keine früheren Werte.
