@@ -103,4 +103,4 @@ An keiner App wird angehalten.
 | Fundwert | im Soll benannt | ja | offen | offen | Direktvergleich nach Nr. 24 angefragt |
 | Briefklar | Brief verstanden, Levamio, Amtwise, Postklar | ja | 73 % | offen | Rückfragen, Abdecken vor dem Senden, PDF oder Bildschirmfoto statt Kamera (alle Kern) |
 | Wandklar | MoldIQ, RepairLens, „Soll ich lüften?“ | ja | 75 % | offen | Messgerät fotografieren, Rückfrage (Kern), Außenwerte von Hand |
-| alle übrigen | offen | offen | offen | offen | Vorlagen-Blatt fehlt |
+| alle übrigen | ja, siehe `docs/branche/funktionen/README.md` | Blatt liegt vor, Übernahme ins Soll offen | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |
