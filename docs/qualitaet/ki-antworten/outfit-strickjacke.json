@@ -10,31 +10,34 @@
   "items": [],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Nicht sichtbar",
+   "verdict": "Kein Outfit sichtbar",
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es sind keine Kleidungsstücke erkennbar.",
-   "coherence_why": "Auf dem Bild ist keine Person in Kleidung sichtbar.",
-   "occasion_why": "Ohne sichtbares Outfit lässt sich der Anlass nicht beurteilen.",
+   "colors_why": "Im Bild sind keine Kleidungsstücke zu sehen.",
+   "coherence_why": "Es ist nur eine Landschafts- bzw. Stadtansicht ohne erkennbare Kleidung sichtbar.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass bewerten.",
    "confidence": "low",
-   "summary": "Ich sehe auf diesem Foto keine Kleidung oder Person, nur eine Landschaftsaufnahme. Bitte lade ein Bild hoch, auf dem das Outfit klar zu sehen ist."
+   "summary": "Ich kann hier kein Outfit beurteilen, weil auf dem Bild keine Kleidung zu sehen ist. Wenn du möchtest, lade bitte ein Foto hoch, auf dem das Outfit vollständig sichtbar ist."
   },
-  "strengths": [],
+  "strengths": [
+   "Das Bild ist hell und klar aufgenommen.",
+   "Die Szene ist gut erkennbar."
+  ],
   "improvements": [
    {
-    "tip": "Lade ein Foto hoch, auf dem dein komplettes Outfit sichtbar ist.",
+    "tip": "Bitte ein Foto mit sichtbarer Kleidung hochladen.",
     "swap_from": "",
-    "swap_to": ""
+    "swap_to": "Ein vollständiges Outfit-Foto"
    },
    {
-    "tip": "Achte auf gutes Licht und dass keine wichtigen Teile abgeschnitten sind.",
+    "tip": "Achte darauf, dass der ganze Look im Bild ist.",
     "swap_from": "",
-    "swap_to": ""
+    "swap_to": "Mehr Abstand oder einen Spiegel nutzen"
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Auf dem Bild ist keine Kleidung zu sehen, nur eine Stadtansicht."
+  "note": "Auf dem Foto sind keine Kleidungsstücke, Schuhe oder Taschen sichtbar."
  }
 }

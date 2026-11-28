@@ -1,0 +1,145 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Regal: alle geprüften Produkte, oben die offenen Fragen an Hersteller, dann nach Stufe sortiert.
+struct ShelfView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Check.date, order: .reverse) private var checks: [Check]
+    let onScan: () -> Void
+    @State private var onlyShelf = false
+
+    @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
+    @AppStorage(DietProfile.strictKey) private var strictRaw = ""
+    private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
+
+    private var visible: [Check] { onlyShelf ? checks.filter(\.onShelf) : checks }
+
+    private func verdict(_ check: Check) -> Verdict {
+        guard let reading = check.reading else { return .unclear }
+        return Rules.overall(reading, overrides: check.overrides, profile: profile)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if checks.isEmpty {
+                    EmptyStateView(systemImage: "square.grid.3x2", title: T("shelf.empty.title"),
+                                   message: T("shelf.empty.body"), actionTitle: T("scan.button"), action: onScan)
+                } else {
+                    list
+                }
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.shelf"))
+            .toolbar {
+                if !checks.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        // A17: Daten nie einsperren. Export als Text, auch ohne Abo.
+                        ShareLink(item: ShelfExport.text(checks, profile: profile), subject: Text(T("shelf.export.subject"))) {
+                            Label(T("shelf.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var list: some View {
+        let open = visible.filter { $0.askedMakerAt != nil && !$0.makerAnswered }
+        let rest = visible.filter { !($0.askedMakerAt != nil && !$0.makerAnswered) }
+        let grouped = Dictionary(grouping: rest, by: { verdict($0) })
+        return List {
+            Section {
+                Toggle(T("shelf.only"), isOn: $onlyShelf)
+                HStack(spacing: 12) {
+                    StatTile(value: "\(checks.count)", label: T("shelf.stat.checked"))
+                    StatTile(value: "\(checks.filter(\.onShelf).count)", label: T("shelf.stat.kept"))
+                    StatTile(value: "\(checks.filter(\.makerAnswered).count)", label: T("shelf.stat.answers"))
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+            }
+            if !open.isEmpty {
+                Section(T("shelf.section.asked")) { rows(open) }
+            }
+            ForEach(Verdict.allCases, id: \.self) { v in
+                if let items = grouped[v], !items.isEmpty {
+                    Section(T("shelf.section.\(v.rawValue)")) { rows(items) }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+    }
+
+    @ViewBuilder private func rows(_ items: [Check]) -> some View {
+        ForEach(items) { check in
+            NavigationLink { CheckDetailView(check: check) } label: {
+                ShelfRow(check: check, verdict: verdict(check))
+            }
+            .swipeActions {
+                Button(role: .destructive) {
+                    context.delete(check)
+                    try? context.save()
+                } label: { Label(T("shelf.delete"), systemImage: "trash") }
+                Button {
+                    check.onShelf.toggle()
+                    try? context.save()
+                } label: { Label(check.onShelf ? T("shelf.unkeep") : T("shelf.keep"), systemImage: "bookmark") }
+                .tint(theme.accentSecondary)
+            }
+        }
+    }
+}
+
+struct ShelfRow: View {
+    @Environment(\.theme) private var theme
+    let check: Check
+    let verdict: Verdict
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ProductThumb(data: check.photo, verdict: verdict)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 4) {
+                    Text(check.displayName).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                    if check.onShelf { Image(systemName: "bookmark.fill").font(.caption2).foregroundStyle(theme.accentSecondary) }
+                }
+                Text(subtitle).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            Text(verdict.word).font(theme.font(.caption, weight: .semibold)).foregroundStyle(verdict.color)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var subtitle: String {
+        let date = check.date.formatted(.dateTime.day().month().year())
+        if check.makerAnswered { return "\(date) · \(T("shelf.answered"))" }
+        if let asked = check.askedMakerAt {
+            return "\(date) · \(T("shelf.asked.since", asked.formatted(.dateTime.day().month())))"
+        }
+        return date
+    }
+}
+
+/// Regal als Liste zum Teilen (Notizen, Mail, Drucken). Reine Rechenlogik, getestet.
+enum ShelfExport {
+    static func text(_ checks: [Check], profile: DietProfile) -> String {
+        var lines = [T("shelf.export.head", profile.summary), ""]
+        for check in checks {
+            guard let reading = check.reading else { continue }
+            let verdict = Rules.overall(reading, overrides: check.overrides, profile: profile)
+            let date = check.date.formatted(.dateTime.day().month().year())
+            var line = "\(check.onShelf ? "★ " : "")\(check.displayName) · \(verdict.word) · \(date)"
+            let open = Rules.results(for: reading, overrides: check.overrides, profile: profile)
+                .filter { $0.worst != .fits }.map(\.displayName)
+            if !open.isEmpty { line += "\n   " + open.joined(separator: ", ") }
+            lines.append(line)
+        }
+        lines += ["", T("shelf.export.foot")]
+        return lines.joined(separator: "\n")
+    }
+}

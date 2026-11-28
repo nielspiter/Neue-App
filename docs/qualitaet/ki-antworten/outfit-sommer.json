@@ -1,0 +1,98 @@
+{
+ "foto": {
+  "title": "File:Austrian Olympic Team 2012 a Fabian Leimlehner.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Austrian_Olympic_Team_2012_a_Fabian_Leimlehner.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/4/44/Austrian_Olympic_Team_2012_a_Fabian_Leimlehner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Graue Uniformjacke",
+    "category": "outerwear",
+    "color_name": "Grau",
+    "color_hex": "#4B4F4A",
+    "pattern": "plain",
+    "material": "",
+    "formality": 4,
+    "warmth": "warm",
+    "occasions": [
+     "work",
+     "festive",
+     "outdoor"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Weißes Hemd",
+    "category": "top",
+    "color_name": "Weiß",
+    "color_hex": "#F5F5F0",
+    "pattern": "plain",
+    "material": "",
+    "formality": 3,
+    "warmth": "light",
+    "occasions": [
+     "work",
+     "festive"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Dunkle Krawatte",
+    "category": "accessory",
+    "color_name": "Dunkelgrau",
+    "color_hex": "#3B3B3B",
+    "pattern": "plain",
+    "material": "",
+    "formality": 4,
+    "warmth": "light",
+    "occasions": [
+     "work",
+     "festive"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "work",
+  "rating": {
+   "verdict": "Klar und passend",
+   "colors": "strong",
+   "coherence": "strong",
+   "occasion_match": "strong",
+   "colors_why": "Grau, Weiß und Dunkelgrau wirken sehr ruhig und stimmig zusammen.",
+   "coherence_why": "Die Uniformjacke, das Hemd und die Krawatte passen in Stil und Formalität sauber zusammen.",
+   "occasion_why": "Das Outfit wirkt eindeutig dienstlich und ist damit sehr passend für Arbeit oder offizielle Anlässe.",
+   "confidence": "high",
+   "summary": "Ein sehr ordentliches, einheitliches Outfit mit klarer formeller Wirkung. Die Kombination wirkt professionell und gut abgestimmt."
+  },
+  "strengths": [
+   "Saubere, formelle Farbkombination",
+   "Stimmige Abstimmung von Jacke, Hemd und Krawatte",
+   "Einheitliche, professionelle Wirkung"
+  ],
+  "improvements": [
+   {
+    "tip": "Für einen etwas moderneren Eindruck könnte die Krawatte minimal heller oder strukturierter sein.",
+    "swap_from": "Dunkle Krawatte",
+    "swap_to": "Eine etwas hellere oder dezent gemusterte Krawatte"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Schwarze Lederschuhe",
+    "idea": "Dazu passen klassische schwarze Lederschuhe sehr gut."
+   },
+   {
+    "owned_piece": "Schwarzer Gürtel",
+    "idea": "Ein schlichter schwarzer Gürtel würde das Outfit abrunden."
+   }
+  ],
+  "care_tip": "Die Uniformjacke am besten bürsten und nur nach Pflegeetikett reinigen.",
+  "note": ""
+ }
+}
