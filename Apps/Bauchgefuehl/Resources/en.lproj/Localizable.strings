@@ -10,9 +10,9 @@
 /* Questions (at most three pages before the first photo) */
 "q.welcome.title" = "Can I eat this?";
 "q.welcome.sub" = "Take a photo of your meal, a package or the menu. Bauchgefühl tells you whether it suits your pregnancy.";
-"q.welcome.b1" = "Traffic light for every ingredient, with the reason and a better alternative";
-"q.welcome.b2" = "Daily caffeine counter and a reminder for folic acid and iodine";
-"q.welcome.b3" = "Based on public pregnancy guidance. For questions about your health: ask your midwife or doctor";
+"q.welcome.b1" = "Traffic light per ingredient, with reason and alternative";
+"q.welcome.b2" = "Caffeine counter and folic acid reminder";
+"q.welcome.b3" = "Based on Gesund ins Leben. No medication checks; health questions go to your midwife or doctor";
 "q.week.title" = "Which week are you in?";
 "q.week.sub" = "We use it to work out your due date. You can enter the exact date in your profile.";
 "q.week.unit" = "weeks";
@@ -280,11 +280,11 @@
 /* Paywall */
 "paywall.headline" = "Eat with peace of mind";
 "paywall.sub" = "Check every meal, package and menu as often as you like.";
-"paywall.b.checks" = "Check meals, packages and menus with a photo";
+"paywall.b.checks" = "Photo checks: 3 free, unlimited with subscription";
 "paywall.b.label" = "Check the label and ingredient list too";
-"paywall.b.lexicon" = "Food list that works offline";
-"paywall.b.caffeine" = "Caffeine counter for every day";
-"paywall.b.reminder" = "Reminder for folic acid and iodine";
+"paywall.b.lexicon" = "Food list without internet (always free)";
+"paywall.b.caffeine" = "Caffeine counter (always free)";
+"paywall.b.reminder" = "Folic acid and iodine reminder (always free)";
 
 /* Sample data for screenshots */
 "demo.s.pizza" = "Pizza margherita";
@@ -294,7 +294,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Your photo only goes to the AI service for the analysis, together with your week and answers, without your name. We don't store it and it isn't used for training; the AI service may keep requests briefly. Due date, history and results are only stored on your iPhone.";
+"q.welcome.b4" = "Photo, week and answers go to the AI service without your name, only for the analysis, not stored, not used for training. Due date and history are only stored on your iPhone.";
 "result.correct" = "Something wrong? Add details and check again";
 "result.label.title" = "Text read from the label";
 "result.label.hint" = "Compare the text with the package. If something is missing, take a closer photo of the label.";
@@ -346,7 +346,7 @@
 "risk.vitamin_a" = "Risk: too much vitamin A";
 "risk.herbal" = "Risk: herbs and active substances";
 "risk.sweetener" = "Risk: sweetener";
-"home.caffeine.source" = "Guide: at most 200 mg a day (EFSA, as of 2015). Amounts per drink are averages.";
+"home.caffeine.source" = "Guide: at most 200 mg a day (EFSA, as of 2015, to be reviewed by end of 2027). Amounts per drink are averages.";
 "consent.title.own" = "Before you check your first meal";
 "consent.note" = "Sent with the photo, without your name: your pregnancy week, your toxoplasmosis and diet answers and today's caffeine. None of it is stored.";
 

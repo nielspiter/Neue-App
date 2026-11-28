@@ -10,9 +10,9 @@
 /* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
 "q.welcome.title" = "Darf ich das essen?";
 "q.welcome.sub" = "Fotografiere dein Essen, eine Packung oder die Speisekarte. Bauchgefühl sagt dir, ob es in der Schwangerschaft passt.";
-"q.welcome.b1" = "Ampel für jede Zutat, mit Grund und besserer Alternative";
-"q.welcome.b2" = "Koffein-Zähler für den Tag und Erinnerung an Folsäure und Jod";
-"q.welcome.b3" = "Nach den Empfehlungen von Gesund ins Leben. Bei Fragen zu deiner Gesundheit: Hebamme oder Ärztin";
+"q.welcome.b1" = "Ampel je Zutat, mit Grund und Alternative";
+"q.welcome.b2" = "Koffein-Zähler und Folsäure-Erinnerung";
+"q.welcome.b3" = "Nach Gesund ins Leben. Keine Medikamente; Gesundheitsfragen an Hebamme oder Ärztin";
 "q.week.title" = "In welcher Woche bist du?";
 "q.week.sub" = "Wir rechnen daraus deinen Termin. Du kannst ihn im Profil genau eintragen.";
 "q.week.unit" = "SSW";
@@ -280,11 +280,11 @@
 /* Bezahlseite */
 "paywall.headline" = "Mit gutem Gefühl essen";
 "paywall.sub" = "Prüfe jedes Essen, jede Packung und jede Speisekarte, so oft du willst.";
-"paywall.b.checks" = "Essen, Packungen und Speisekarten mit Foto prüfen";
+"paywall.b.checks" = "Foto-Prüfungen: 3 gratis, mit Abo unbegrenzt";
 "paywall.b.label" = "Etikett und Zutatenliste mitprüfen";
-"paywall.b.lexicon" = "Lebensmittel-Liste ohne Internet";
-"paywall.b.caffeine" = "Koffein-Zähler für jeden Tag";
-"paywall.b.reminder" = "Erinnerung an Folsäure und Jod";
+"paywall.b.lexicon" = "Lebensmittel-Liste ohne Internet (immer gratis)";
+"paywall.b.caffeine" = "Koffein-Zähler (immer gratis)";
+"paywall.b.reminder" = "Erinnerung an Folsäure und Jod (immer gratis)";
 
 /* Beispieldaten für Bildschirmfotos */
 "demo.s.pizza" = "Pizza Margherita";
@@ -294,7 +294,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Dein Foto geht nur zur Auswertung an den KI-Dienst, zusammen mit Woche und deinen Angaben, ohne Namen. Wir speichern es nicht und es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Termin, Verlauf und Ergebnisse werden nur auf deinem iPhone gespeichert.";
+"q.welcome.b4" = "Foto, Woche und Angaben gehen ohne Namen nur zur Auswertung an den KI-Dienst, nicht gespeichert, nicht zum Training. Termin und Verlauf speichern wir nur auf deinem iPhone.";
 "result.correct" = "Stimmt etwas nicht? Ergänzen und neu prüfen";
 "result.label.title" = "Gelesener Text vom Etikett";
 "result.label.hint" = "Vergleiche den Text mit der Packung. Fehlt etwas, fotografiere das Etikett näher.";
@@ -346,7 +346,7 @@
 "risk.vitamin_a" = "Risiko: zu viel Vitamin A";
 "risk.herbal" = "Risiko: Kräuter und Wirkstoffe";
 "risk.sweetener" = "Risiko: Süßstoff";
-"home.caffeine.source" = "Richtwert höchstens 200 mg am Tag (EFSA, Stand 2015). Mengen je Getränk sind Durchschnittswerte.";
+"home.caffeine.source" = "Richtwert höchstens 200 mg am Tag (EFSA, Stand 2015, zu prüfen bis Ende 2027). Mengen je Getränk sind Durchschnittswerte.";
 "consent.title.own" = "Bevor du dein erstes Essen prüfst";
 "consent.note" = "Mit dem Foto gehen ohne Namen mit: deine Schwangerschaftswoche, deine Angaben zu Toxoplasmose und Ernährung und dein Koffein von heute. Gespeichert wird davon nichts.";
 
