@@ -1,6 +1,6 @@
 # Soll-Konzept: Zutatenklar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: **75,8 (Gegenprüfung, Sammelzweig 251e98a)** · Freigabetest: **nicht geprüft** · Die frühere 86 war nach Fassung 1.2 und nur am Code gemessen; sie gibt nichts frei.
+Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: **76,8 nach 3.0 (Gegenprüfung, Sammelzweig 251e98a, einheitliche Wertung der Zustimmung)** · Freigabetest: **nicht geprüft** · Die frühere 86 war nach Fassung 1.2 und nur am Code gemessen; sie gibt nichts frei.
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -301,7 +301,7 @@ und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung eh
 2. Freigabetest und Direktvergleich mit ChatGPT (Nr. 24) über den verdeckten Fotosatz des Test-Strangs.
 3. Tipper und Zeit bis zum Ziel am Gerät messen (Rundgang über `qa/anfrage.txt`, sparsam).
 4. Tabelle erweitern (häufige „KI-Vermutungen“ aus den Testfotos) und fachkundig gegenlesen lassen (nur mit Niels' Ja).
-5. Nach Kern-Update: Beispielpreise der Bezahlseite mit 7 Tagen (Kern-Wunsch gemeldet), tägliche Gratis-Prüfungen (V4).
+5. Nach Kern-Update: Sammelzweig einmischen (7 Tage in Beispielpreisen ab 20e9033), `sampleYearlyPrice: 19.99, sampleMonthlyPrice: 2.99` setzen, sobald der Kern-Schub (77a6a79) im Sammelzweig ist; tägliche Gratis-Prüfungen (V4).
 
 ## 12. Verlauf der Runden
 
@@ -309,4 +309,4 @@ und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung eh
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen |
 | 1 | 2026-11-28 | 86 nach 1.2 (nur Code, überholt) | App gebaut: Tabelle auf dem Gerät, Hersteller-Frage, Lexikon, Regal, Text berichtigen, kein Wochenabo |
-| 3 | 2026-11-28 | 75,8 nach 3.0 (Gegenprüfung) | Mängel der Gegenprüfung behoben: Tintenblau in dunkler Ansicht heller (Knöpfe und Links lesbar), Inhalte unter dem schwebenden Knopf frei, Bezahlseite nennt Freies nicht mehr als Abo-Vorteil, Ergebnis zeigt Stand und Ablauf der Tabelle. Offen: Freigabetest mit Fotos, neue Belegfotos |
+| 3 | 2026-11-28 | 76,8 nach 3.0 (Gegenprüfung) | Mängel der Gegenprüfung behoben: Tintenblau in dunkler Ansicht heller (Knöpfe und Links lesbar), Inhalte unter dem schwebenden Knopf frei, Bezahlseite nennt Freies nicht mehr als Abo-Vorteil, Ergebnis zeigt Stand und Ablauf der Tabelle. Offen: Freigabetest mit Fotos, neue Belegfotos |
