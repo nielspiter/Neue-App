@@ -2,6 +2,15 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 22:50 Wien — DAUERAUFTRAG des Inhabers (docs/SCHLEIFE.md „Dauerauftrag und Ende“)
+Alle Apps werden in Schleifen gegen den strengen Vergleich mit den Wettbewerbern überarbeitet, ohne Pause und über Nacht, bis
+jede App bei Funktionen, Design und Nutzererlebnis so gut ist wie die besten ähnlichen Apps. Maß: Vorlagen-Blatt (Nr. 34) plus
+Nr. 33 (Tipper, Zeit, Übergabe) und Nr. 31 (Design). Erreicht ist es erst, wenn der Prüfer es bestätigt.
+**Meldung nach jeder Runde an den Fortschritts-Strang** („Alle 30 Apps fertigstellen…“): Abdeckung des Vorlagen-Blatts in
+Prozent, die drei größten Lücken, nächster Schritt. Er trägt das in die Tabelle „Abstand zum Vorlagen-Blatt“ am Ende von
+`docs/PORTFOLIO.md` ein. Fehlt das Vorlagen-Blatt des Funktionsvergleich-Strangs noch, nimm `docs/branche/funktionen/<App>.md`
+und benenne die Vorlage-Apps selbst.
+
 ## 28.11.2026, 22:45 Wien — WICHTIGSTE VORGABE: „beste Vorlage“ (Messlatte 3.2 Nr. 34, Pizza-Regel des Inhabers)
 Keine App wird im leeren Raum entworfen. Je App:
 1. Die **zwei bis drei besten gleichen oder sehr ähnlichen Apps** als Vorlage nehmen.
