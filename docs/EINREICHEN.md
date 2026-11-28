@@ -48,7 +48,10 @@ zum Teil wörtlich geladen). Vor der ersten Einreichung die Abschnitte 4.2, 4.3 
 | Einzelstücke | Rotstift, Briefklar, Pfotencheck, Handfest, Wandklar, Entdeckerfuchs, Stilfaden, Leichtraum, Rasenrat, Fangbuch | niedrig | Getrennt; gute Kandidaten für die ersten Wochen |
 
 Folge der Zusammenlegungen: aus 30 würden 27 Apps (Verkaufen 3 zu 1, Werte 2 zu 1). Die Arbeit an den zusammengelegten
-Apps geht nicht verloren, sie wird zu Bereichen einer App. **Entscheidung beim Inhaber.**
+Apps geht nicht verloren, sie wird zu Bereichen einer App. **Entschieden vom Inhaber am 28.11.2026: beide Gruppen werden zusammengelegt.** Träger-Apps (Vorschlag des
+Messlatten-Strangs): *Verkaufsklar* nimmt Wertschätzung (aus Wiederwert) und Angebots-Prüfung (aus Kaufradar) als
+Bereiche auf; *Fundwert* nimmt Möbel (aus Möbelwert) als Bereich auf. Die nicht mehr eigenständigen Apps werden nicht
+eingereicht; ihr Code und ihre Rezepte werden übernommen, nichts wird gelöscht.
 
 ## Reihenfolge
 
