@@ -4,6 +4,7 @@ import PhotoCore
 
 /// Start: Was steckt im Schrank, was ist als Nächstes zu tun, was läuft gerade.
 struct HomeView: View {
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
@@ -49,12 +50,16 @@ struct HomeView: View {
 
     private var valueHero: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(items.isEmpty ? T("home.hero.empty") : T("home.hero.caption"))
+            Text(items.isEmpty ? T("home.hero.empty") : (showPrice ? T("home.hero.caption") : T("home.hero.count")))
                 .font(theme.font(.subheadline, weight: .semibold))
                 .foregroundStyle(theme.onAccent.opacity(0.85))
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                CountUp(summary.openValue, font: .system(size: 58, weight: .heavy, design: theme.fontDesign))
-                Text("€").font(.system(size: 32, weight: .bold, design: theme.fontDesign))
+                if showPrice {
+                    CountUp(summary.openValue, font: .system(size: 58, weight: .heavy, design: theme.fontDesign))
+                    Text("€").font(.system(size: 32, weight: .bold, design: theme.fontDesign))
+                } else {
+                    Text("\(summary.openCount)").font(.system(size: 58, weight: .heavy, design: theme.fontDesign)).monospacedDigit()
+                }
             }
             .foregroundStyle(theme.onAccent)
             HStack(spacing: 0) {

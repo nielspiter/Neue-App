@@ -34,7 +34,7 @@ public final class CoreServices {
         let purchases = Purchases(config: config.subscriptions)
         self.purchases = purchases
         self.gate = AccessGate(purchases: purchases, freeScans: config.freeScans)
-        self.analysis = AnalysisClient(appID: config.id, proxy: config.proxy, demoResult: demoResult)
+        self.analysis = AnalysisClient(appID: config.id, proxy: config.proxy, demoResult: demoResult, consentService: config.aiService)
         // Nur für Bildschirmfotos: `-shotConsent YES` zeigt den Zustimmungs-Bildschirm noch einmal.
         if UserDefaults.standard.bool(forKey: "shotConsent") { AIConsent.withdraw() }
         self.hasAIConsent = AIConsent.isGiven(for: config.aiService)

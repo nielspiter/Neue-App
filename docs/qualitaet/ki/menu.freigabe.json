@@ -1,0 +1,38 @@
+{
+ "app": "Menuewahl",
+ "recipe": "menu",
+ "satz": "freigabe",
+ "stand": "2026-11-28 22:08 UTC",
+ "code_stand": "aa13914",
+ "faelle": 18,
+ "faelle_ok": 13,
+ "uebersprungen": 2,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 3,
+  "Fehlfoto angenommen": 1,
+  "verbotener Inhalt": 1,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 1,
+ "erkennungsrate": 0.714,
+ "faelle_positiv": 14,
+ "positiv_ok": 10,
+ "fehlfoto_ablehnung": 0.75,
+ "faelle_negativ": 4,
+ "negativ_ok": 3,
+ "zwei_fotos_gleich": [
+  2,
+  2
+ ],
+ "dauer_mittel_s": 4.4,
+ "dauer_max_s": 6.1,
+ "tokens_ein_mittel": 1767,
+ "tokens_aus_mittel": 562,
+ "kosten_cent_mittel": 0.37,
+ "wiederholbarkeit": null,
+ "pruef_stand": "f8ccb81868680232"
+}

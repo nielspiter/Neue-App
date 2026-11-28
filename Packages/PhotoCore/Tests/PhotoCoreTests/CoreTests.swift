@@ -1,4 +1,6 @@
 import XCTest
+import ImageIO
+import UIKit
 @testable import PhotoCore
 
 final class StreakTests: XCTestCase {
@@ -259,7 +261,7 @@ final class CoreTextTests: XCTestCase {
 final class PlanOfferTests: XCTestCase {
     func testSamplesFollowTheAppsPlansAndNeverStartWithWeekly() {
         let all = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y", monthlyID: "m", weeklyID: "w"))
-        XCTAssertEqual(all.map(\.id), ["y", "m", "w"])
+        XCTAssertEqual(all.map(\.id), ["y", "m"])
         XCTAssertTrue(all[0].isYearly)
         XCTAssertNotNil(all[0].weeklyEquivalent)
         XCTAssertNil(all[0].product)
@@ -269,5 +271,120 @@ final class PlanOfferTests: XCTestCase {
 
     func testClockIsNotShiftedWithoutTestArgument() {
         XCTAssertEqual(CoreClock.now.timeIntervalSinceNow, 0, accuracy: 5)
+    }
+}
+
+/// Datenweg (Messlatte 3.0): Vor der Zustimmung und nach dem Widerruf geht kein Aufruf ab,
+/// und verschickte Fotos tragen keine Ortsangaben.
+final class DataPathTests: XCTestCase {
+    final class Recorder: URLProtocol {
+        static var requests = 0
+        override class func canInit(with request: URLRequest) -> Bool { true }
+        override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+        override func startLoading() {
+            Self.requests += 1
+            let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Data(#"{"result":{"ok":true}}"#.utf8))
+            client?.urlProtocolDidFinishLoading(self)
+        }
+        override func stopLoading() {}
+    }
+
+    struct Answer: Decodable { let ok: Bool }
+
+    func testNoRequestWithoutConsentAndAfterWithdrawal() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [Recorder.self]
+        let service = AIService(name: "Test-KI-\(UUID().uuidString)", privacy: URL(string: "https://example.com")!)
+        let client = AnalysisClient(
+            appID: "datapath-\(UUID().uuidString)",
+            proxy: ProxyConfig(baseURL: URL(string: "https://proxy.invalid"), sharedSecret: "x"),
+            consentService: service, session: URLSession(configuration: configuration)
+        )
+        Recorder.requests = 0
+        AIConsent.withdraw()
+        do {
+            _ = try await client.analyze(Answer.self, imageJPEG: Data([1, 2, 3]))
+            XCTFail("Ohne Zustimmung darf nichts verschickt werden")
+        } catch let error as AnalysisError {
+            XCTAssertEqual(error, .consentMissing)
+        }
+        XCTAssertEqual(Recorder.requests, 0)
+
+        AIConsent.give(for: service)
+        let answer = try await client.analyze(Answer.self, imageJPEG: Data([4, 5, 6]))
+        XCTAssertTrue(answer.ok)
+        XCTAssertEqual(Recorder.requests, 1)
+
+        AIConsent.withdraw()
+        do {
+            _ = try await client.analyze(Answer.self, imageJPEG: Data([7, 8, 9]))
+            XCTFail("Nach dem Widerruf darf nichts verschickt werden")
+        } catch let error as AnalysisError {
+            XCTAssertEqual(error, .consentMissing)
+        }
+        XCTAssertEqual(Recorder.requests, 1)
+    }
+
+    func testUploadedPhotoCarriesNoLocationOrCameraData() throws {
+        let image = ImagePrep.placeholder(color: .red, size: CGSize(width: 200, height: 200))
+        let jpeg = try XCTUnwrap(ImagePrep.uploadJPEG(image))
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(jpeg as CFData, nil))
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
+        XCTAssertNil(properties[kCGImagePropertyGPSDictionary])
+        XCTAssertNil(properties[kCGImagePropertyTIFFDictionary].flatMap { ($0 as? [CFString: Any])?[kCGImagePropertyTIFFModel] })
+    }
+}
+
+final class OneTimeOfferTests: XCTestCase {
+    func testOneTimeOffersComeFirstAndAreLabelledAsOneTime() {
+        let config = SubscriptionConfig(yearlyID: "y", oneTime: OneTimeOffers(passID: "p", passDays: 30, packID: "k", packScans: 20))
+        let offers = PlanOffer.samples(for: config)
+        XCTAssertEqual(offers.map(\.id), ["p", "k", "y"])
+        XCTAssertTrue(offers[0].isOneTime)
+        XCTAssertEqual(offers[1].oneTime, .pack(scans: 20))
+        XCTAssertFalse(offers[2].isOneTime)
+        XCTAssertEqual(config.allIDs.sorted(), ["k", "p", "y"])
+    }
+
+    func testAppWithoutSubscription() {
+        let config = SubscriptionConfig(oneTime: OneTimeOffers(lifetimeID: "l"))
+        XCTAssertEqual(config.subscriptionIDs, [])
+        XCTAssertEqual(PlanOffer.samples(for: config).map(\.id), ["l"])
+    }
+}
+
+final class DarkModeAccentTests: XCTestCase {
+    func testVeryDarkAccentIsLiftedAndBrightOneIsKept() {
+        let navy = Theme.lifted(red: 0.10, green: 0.14, blue: 0.30)
+        XCTAssertGreaterThanOrEqual(Theme.luminance(red: navy.red, green: navy.green, blue: navy.blue), 0.2)
+        let orange = Theme.lifted(red: 1.0, green: 0.55, blue: 0.1)
+        XCTAssertEqual(orange.red, 1.0, accuracy: 0.001)
+        XCTAssertEqual(orange.blue, 0.1, accuracy: 0.001)
+    }
+}
+
+final class PhotoStudioTests: XCTestCase {
+    func testComposePutsSubjectOnSquareOpaqueCanvasWithMargin() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let subject = UIGraphicsImageRenderer(size: CGSize(width: 100, height: 50), format: format).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 100, height: 50))
+        }
+        let cut = try XCTUnwrap(subject.cgImage)
+        let studio = PhotoStudio.compose(cut, backdrop: .white, margin: 0.1, shadow: false)
+        XCTAssertEqual(studio.size.width, 120, accuracy: 0.5)
+        XCTAssertEqual(studio.size.height, 120, accuracy: 0.5)
+    }
+
+    func testUprightShrinksLargePhotos() {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let big = UIGraphicsImageRenderer(size: CGSize(width: 4000, height: 2000), format: format).image { _ in }
+        let small = PhotoStudio.upright(big, maxSide: 2048)
+        XCTAssertEqual(small.size.width, 2048, accuracy: 1)
+        XCTAssertEqual(small.size.height, 1024, accuracy: 1)
     }
 }

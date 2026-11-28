@@ -24,6 +24,8 @@ struct CheckReport: View {
 
     private var verdict: Verdict { AllergenCheck.verdict(for: analysis, profile: profile) }
 
+    static let ingredientsID = "ingredients"
+
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VerdictBanner(verdict: verdict, productName: productName, brand: brand)
@@ -38,7 +40,7 @@ struct CheckReport: View {
                        footer: analysis.tracesStatement.isEmpty ? nil : "„\(analysis.tracesStatement)“")
             hitSection(T("report.possible"), hits: verdict.possible, footer: T("report.possible.footer"))
             if analysis.kind == .menu && !analysis.dishes.isEmpty { dishesSection }
-            if !analysis.ingredients.isEmpty { ingredientsSection }
+            if !analysis.ingredients.isEmpty { ingredientsSection.id(CheckReport.ingredientsID) }
             let others = AllergenCheck.others(in: analysis, profile: profile)
             if !others.isEmpty { othersSection(others) }
             notes

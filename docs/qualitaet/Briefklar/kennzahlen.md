@@ -1,12 +1,12 @@
 # Kennzahlen Briefklar
 
-Stand: 2026-11-28 21:46 UTC. 8 von 18 gemessen, 1 unter der Schwelle.
+Stand: 2026-11-28 22:10 UTC. 10 von 18 gemessen, 1 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
-| Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
-| Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
+| Sperrfehler im verdeckten Freigabesatz | 0 | 0 | erfüllt | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | 89 % (8 von 9) | ≥ 85 % | erfüllt | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | 25 % (3 von 12) | ≥ 85 % | Befund |  |
 | Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 0 % | 5 von 5 gleich, Streuung ≤ 10 % | erfüllt |  |
 | Ablehnung von Fehlfotos | 100 % (3 von 3) | ≥ 90 % | erfüllt |  |
