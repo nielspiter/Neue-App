@@ -199,7 +199,6 @@ public struct RoadmapView: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
     /// Knöpfe des aktuellen Schritts: Hauptaktion gefüllt, zweite Aktion schlicht daneben.
     @ViewBuilder
     private func stepActions(_ step: RoadmapStep) -> some View {
@@ -223,6 +222,7 @@ public struct RoadmapView: View {
         }
     }
 
+    @ViewBuilder
     private func marker(_ state: RoadmapStep.Status) -> some View {
         switch state {
         case .done:
