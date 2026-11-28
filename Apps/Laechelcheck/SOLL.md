@@ -21,12 +21,18 @@ sich die Zahnfarbe wirklich verändert hat oder ob nur das Licht anders war.
 | App | Größte Stärke | Größte Schwäche |
 | --- | --- | --- |
 | WhiteSmile - Whitening Tracker (geöffnet; zu wenige Bewertungen) | Fast unser ganzes Konzept: Leiter mit 16 Stufen, Vorher-Nachher mit Schieberegler, Getränke-Protokoll, Erinnerungen, Kurven; mit Werbung kostenlos | Keine Nutzer erkennbar; Werbung; nichts zu Licht oder Vergleichbarkeit der Fotos |
-| Tooth Shade Scanner (nur Suchtreffer, vorläufig, wird nachrecherchiert) | Nicht geprüft | Nicht geprüft |
-| Smile AI: Improve Your Teeth (nur Suchtreffer, vorläufig, wird nachrecherchiert) | Nicht geprüft | Nicht geprüft |
+| Tooth Shade Scanner (geöffnet 28.11., 4,8 bei 11 Bewertungen, 4+) | Foto-Prüfung (Unschärfe, Dunkel, Spiegelung, Filter), 3 Start-Scans dann 1 gratis pro Tag, sagt ehrlich „Schätzung, keine Gesundheitsmessung“ | Gesamtnote je Foto; Wochenabo 4,99 $ (Jahr 24,99 $); Licht nur als Rat „ähnliches Licht“, kein Abgleich |
+| Smile AI: Improve Your Teeth (geöffnet 28.11., 4,5 bei 11 Bewertungen, 13+) | Pflege-Routinen morgens/abends, günstig (Monat 3,99 $) | Bewertet Zähne, Zahnfleisch, Zunge und wirbt mit „reduce decay“ (Diagnose-Nähe); Wochenabo; nichts zu Licht |
 
 Eine Rangfolge ist nicht möglich. Die Nische wirkt sehr jung und voll kleiner, ähnlicher Apps (Schätzung, nicht
 belegt). Folge: Die Funktionsliste ist kein Unterschied. Lächelcheck muss über Verlässlichkeit und Aufmachung
 besser sein.
+
+Nachrecherche 28.11. (vier Store-Seiten geöffnet, US-Store): TeethMax (zu wenige Bewertungen) wirbt mit „exakter
+Farbe“ und Bewertungen; Mouthy (16+, 9,99 $ / 59,99 $) setzt auf Serien, Erinnerungen und Produktempfehlungen.
+Keine der vier Apps gleicht Licht ab oder erzwingt eine gleiche Aufnahme; nur Tooth Shade Scanner prüft die Fotoqualität.
+Nutzerstimmen gibt es fast keine. Bestätigt unseren Vorsprung V1/V2 und F1, F4, F6. Neu für uns: tägliche Gratis-Auswertung
+als Alternative zu „3 und Schluss“ prüfen (wie Tooth Shade Scanner, Messlatte B6.4 sinngemäß).
 
 ## 3. Pflicht (ohne das wirkt die App unfertig)
 
@@ -116,7 +122,7 @@ Simulator-Rundgang und ohne Testfotos; deshalb sind A9, A10, A19, A20 und F5 hö
 
 1. CI grün (A19), Bildschirmfotos ansehen und mit Farbsaison, Haarbild, Formwerk nebeneinander prüfen (A20).
 2. Testfotos (Stufe 2): gleiches Lächeln bei Tageslicht und Lampenlicht, mit und ohne Blatt; Abweichung messen (V1, F5).
-3. Konkurrenz nachrecherchieren (Tooth Shade Scanner, Smile AI, TeethMax, Mouthy), dann Soll schärfen.
+3. Erledigt 28.11.: Konkurrenz nachgelesen (siehe Abschnitt 2). Offen: Nutzerstimmen (Reddit, deutsche Store-Seiten); Gratis-Regel „1 pro Tag“ als Kern-Wunsch prüfen.
 4. Nach Kern-Runde 2: Mund-Schablone, Weißabgleich vor dem Senden, Vorher-Foto in der Kamera einbauen (P1, V1).
 5. Farbstich bei Blitz als Absage statt Markierung prüfen (P6, A10), wenn Testfotos zeigen, dass die Stufe dann springt.
 6. Preisfrage an Niels mit den Einrichtungs-Schritten bündeln (Vorschlag 19,99 €/Jahr, 3,99 €/Monat).

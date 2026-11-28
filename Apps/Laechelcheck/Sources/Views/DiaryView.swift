@@ -25,7 +25,7 @@ struct DiaryView: View {
                     if !diary.isEmpty { recentCard }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 28)
+                .padding(.bottom, 96)
             }
             .screenBackground()
             .navigationTitle(T("tab.diary"))

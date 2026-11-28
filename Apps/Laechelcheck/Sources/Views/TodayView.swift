@@ -31,7 +31,7 @@ struct TodayView: View {
                     dentistCard
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 28)
+                .padding(.bottom, 96)
             }
             .screenBackground()
             .navigationTitle(T("tab.today"))
