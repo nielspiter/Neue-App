@@ -9,7 +9,9 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 ## Punktzahl
 
 - Teil A (allgemein): 21 Punkte, zusammen 40 (gleichmäßig verteilt). Erfüllt 2, teilweise 1, offen 0.
-- Teil B (Nische): die Punkte der eigenen Gruppe, zusammen 20 (gleichmäßig verteilt).
+- Teil B (Nische): die Punkte der eigenen Gruppe, zusammen 20 (gleichmäßig verteilt). Ein Punkt, der auf eine App
+  sachlich nicht passt (z. B. Inseratstext bei Kartenwert), zählt nicht mit; die 20 Punkte verteilen sich auf die übrigen.
+  Punkte, die nur eine App nennen, gelten für die anderen sinngemäß.
 - Eigenes Soll (`Apps/<Name>/SOLL.md`, Pflicht, Vorsprung, Vermeiden): 40.
 - **70** = gutes Grundniveau. **85 und kein offener Sperrpunkt** = bereit zum Einreichen.
 - Sperrpunkte (mit ⛔ markiert) müssen voll erfüllt sein, egal wie hoch die Summe ist.
