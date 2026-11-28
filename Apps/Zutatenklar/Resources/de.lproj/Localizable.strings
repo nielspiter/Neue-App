@@ -123,6 +123,8 @@
 "topic.applied.avoid" = "Deine Wahl bei „%@“: meidest du.";
 "profile.topics" = "Strittige Punkte";
 "profile.topics.footer" = "Hier sehen Auslegungen es unterschiedlich. Du entscheidest selbst, die App nennt keine Rechtsschule und urteilt nicht.";
+"result.share" = "Ergebnis teilen";
+"shelf.search" = "Produkt oder Marke suchen";
 "note.expired" = "Die Zutaten-Tabelle galt bis %@ und wird gerade überarbeitet. Bis dahin höchstens „fraglich“.";
 "note.partial" = "Die Liste war nicht vollständig lesbar. Deshalb höchstens „fraglich“.";
 "note.meat_dairy" = "Fleisch und Milch zusammen in einem Produkt.";

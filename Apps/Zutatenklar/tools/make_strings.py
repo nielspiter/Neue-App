@@ -133,6 +133,8 @@ S = {
 "topic.applied.avoid": ("Deine Wahl bei „%@“: meidest du.", "Your choice for “%@”: you avoid it."),
 "profile.topics": ("Strittige Punkte", "Disputed points"),
 "profile.topics.footer": ("Hier sehen Auslegungen es unterschiedlich. Du entscheidest selbst, die App nennt keine Rechtsschule und urteilt nicht.", "Interpretations differ on these. You decide; the app names no school of thought and gives no ruling."),
+"result.share": ("Ergebnis teilen", "Share result"),
+"shelf.search": ("Produkt oder Marke suchen", "Search product or brand"),
 "note.expired": ("Die Zutaten-Tabelle galt bis %@ und wird gerade überarbeitet. Bis dahin höchstens „fraglich“.", "The ingredient table was valid until %@ and is being reviewed. Until then the best rating is “unclear”."),
 "note.partial": ("Die Liste war nicht vollständig lesbar. Deshalb höchstens „fraglich“.", "The list was not fully readable. That is why the best rating is “unclear”."),
 "note.meat_dairy": ("Fleisch und Milch zusammen in einem Produkt.", "Meat and dairy together in one product."),

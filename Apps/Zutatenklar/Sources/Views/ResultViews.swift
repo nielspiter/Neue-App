@@ -65,12 +65,22 @@ struct ScanResultScreen: View {
 /// Aus dem Regal oder vom Start geöffnet.
 struct CheckDetailView: View {
     let check: Check
+    @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
+    @AppStorage(DietProfile.strictKey) private var strictRaw = ""
+    private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
 
     var body: some View {
         CheckResultContent(check: check, isDemo: false, onRetake: nil)
             .screenBackground()
             .navigationTitle(check.productName.isEmpty ? T("product.unknown") : check.productName)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    ShareLink(item: ShelfExport.single(check, profile: profile), subject: Text(check.displayName)) {
+                        Label(T("result.share"), systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
     }
 }
 
