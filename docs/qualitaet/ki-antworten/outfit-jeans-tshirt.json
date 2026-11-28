@@ -12,23 +12,7 @@
     "name": "Weißes T-Shirt",
     "category": "top",
     "color_name": "weiß",
-    "color_hex": "#FFFFFF",
-    "pattern": "plain",
-    "material": "",
-    "formality": 1,
-    "warmth": "light",
-    "occasions": [
-     "casual",
-     "work"
-    ],
-    "confidence": "sure",
-    "owned_match": ""
-   },
-   {
-    "name": "Dunkle Jeans",
-    "category": "bottom",
-    "color_name": "dunkelblau",
-    "color_hex": "#2F3B4F",
+    "color_hex": "#F5F5F5",
     "pattern": "plain",
     "material": "",
     "formality": 2,
@@ -41,67 +25,82 @@
     "owned_match": ""
    },
    {
-    "name": "Pumps mit Schleife",
-    "category": "shoes",
-    "color_name": "hell",
-    "color_hex": "#D9D2C8",
+    "name": "Dunkle Jeans",
+    "category": "bottom",
+    "color_name": "dunkelblau",
+    "color_hex": "#1F2A44",
     "pattern": "plain",
     "material": "",
-    "formality": 3,
+    "formality": 2,
+    "warmth": "medium",
+    "occasions": [
+     "casual",
+     "work"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Weiße Schuhe mit Schleife",
+    "category": "shoes",
+    "color_name": "weiß",
+    "color_hex": "#F5F5F5",
+    "pattern": "plain",
+    "material": "",
+    "formality": 2,
     "warmth": "light",
     "occasions": [
-     "date",
-     "festive",
-     "work"
+     "casual",
+     "date"
     ],
     "confidence": "medium",
     "owned_match": ""
    }
   ],
-  "detected_occasion": "date",
+  "detected_occasion": "casual",
   "rating": {
-   "verdict": "Clean und schick",
+   "verdict": "Schlicht und stimmig",
    "colors": "strong",
    "coherence": "good",
-   "occasion_match": "good",
-   "colors_why": "Das weiße T-Shirt, die dunkle Jeans und die hellen Schuhe bilden einen klaren, harmonischen Kontrast.",
-   "coherence_why": "Das schlichte T-Shirt und die schmale Jeans passen gut zusammen; die verspielten Schuhe setzen einen eleganteren Akzent.",
-   "occasion_why": "Für ein entspanntes Date funktioniert der Mix aus Basic-Teilen und schickerem Schuhwerk sehr gut.",
+   "occasion_match": "strong",
+   "colors_why": "Das weiße T-Shirt, die dunkle Jeans und die hellen Schuhe bilden einen klaren, ruhigen Kontrast.",
+   "coherence_why": "Die Teile sind alle lässig und schlicht, daher wirkt das Outfit insgesamt sehr geschlossen.",
+   "occasion_why": "Mit T-Shirt, Jeans und dekorativen Flats passt der Look sehr gut in einen entspannten Alltag.",
    "confidence": "high",
-   "summary": "Ein schlichtes, stimmiges Outfit mit moderner Basis. Die Schuhe geben dem Look eine elegantere Note."
+   "summary": "Ein unkomplizierter, sauberer Alltagslook mit gutem Farbkontrast. Die Kombination wirkt ruhig und zusammenhängend."
   },
   "strengths": [
-   "Klare, klassische Farbkombination",
-   "Schlichte Basics wirken zusammen sehr ruhig",
-   "Die Schuhe werten den Look sichtbar auf"
+   "Klarer Farbkontrast zwischen Oberteil und Jeans",
+   "Die Silhouette wirkt klassisch und unkompliziert",
+   "Die Schuhe setzen einen feinen, femininen Akzent"
   ],
   "improvements": [
    {
-    "tip": "Wenn du es noch lässiger willst, tausche die Pumps gegen schlichte Sneaker.",
-    "swap_from": "Pumps mit Schleife",
-    "swap_to": "Schlichte weiße Sneaker"
+    "tip": "Für mehr Spannung könntest du eine Jacke oder ein Accessoire ergänzen.",
+    "swap_from": "",
+    "swap_to": "Jeansjacke oder leichte Overshirt"
    },
    {
-    "tip": "Für mehr Eleganz könntest du ein strukturiertes Oberteil ergänzen.",
-    "swap_from": "Weißes T-Shirt",
-    "swap_to": "Enges Shirt mit stärkerem Stoff"
+    "tip": "Wenn du es etwas lässiger möchtest, funktionieren schlichte Sneaker statt der dekorativen Schuhe.",
+    "swap_from": "Weiße Schuhe mit Schleife",
+    "swap_to": "schlichte weiße Sneaker"
    }
   ],
   "pairings": [
    {
-    "owned_piece": "Dunkle Jeans",
-    "idea": "Mit einem schwarzen Blazer für einen saubereren Look kombinieren."
+    "owned_piece": "Blazer",
+    "idea": "Mit einem schwarzen oder grauen Blazer wirkt der Look direkt etwas angezogener."
    },
    {
-    "owned_piece": "Weißes T-Shirt",
-    "idea": "Mit einer hellen Hose für ein noch leichteres Outfit tragen."
+    "owned_piece": "Strickcardigan",
+    "idea": "Ein weicher Cardigan würde das Outfit noch gemütlicher machen."
    },
    {
-    "owned_piece": "Pumps mit Schleife",
-    "idea": "Zu einem schlichten Kleid für einen festlicheren Anlass tragen."
+    "owned_piece": "Lederjacke",
+    "idea": "Eine Lederjacke gibt dem schlichten Look mehr Kante."
    }
   ],
-  "care_tip": "Weiße Oberteile getrennt und bei niedriger Temperatur waschen, damit sie länger frisch bleiben.",
-  "note": "Das Bild ist schwarzweiß, daher sind die Farbangaben nur aus den Helligkeitskontrasten abgeleitet."
+  "care_tip": "Weiße Oberteile am besten bei niedriger Temperatur waschen, damit sie lange klar bleiben.",
+  "note": ""
  }
 }

@@ -16,12 +16,22 @@ struct ListingAnalysis: Codable, Equatable {
     var photoCheck: PhotoCheck
     var buyerFaq: [BuyerQuestion]
     var searchQuery: String
+    /// Angaben, die der Verkäufer vor dem Einstellen prüfen und ergänzen sollte (ältere Antworten: fehlt).
+    var missingInfo: [String]?
+    /// Hinweis, wenn der Privatverkauf dieser Art von Gegenstand eingeschränkt oder heikel ist.
+    var saleWarning: String?
     var note: String
 
     enum CodingKeys: String, CodingKey {
         case isSellable = "is_sellable", item, price, askingPrice = "asking_price", minPrice = "min_price", markets
         case bestMarket = "best_market", listings, shipping, photoCheck = "photo_check", buyerFaq = "buyer_faq"
-        case searchQuery = "search_query", note
+        case searchQuery = "search_query", missingInfo = "missing_info", saleWarning = "sale_warning", note
+    }
+
+    var toComplete: [String] { (missingInfo ?? []).filter { !$0.isEmpty } }
+    var warning: String? {
+        let text = (saleWarning ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : text
     }
 
     /// Brauchbar heißt: verkaufbarer Gegenstand, ein Preis und mindestens ein Inserat.

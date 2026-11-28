@@ -56,6 +56,10 @@ struct LexiconEntry: Identifiable, Hashable {
 }
 
 enum Lexicon {
+    /// Bis dahin muss die Tabelle mit den Quellen neu abgeglichen sein (Messlatte 3.0, Tabellen mit Ablaufdatum).
+    static let reviewBy: Date = DateComponents(calendar: Calendar(identifier: .gregorian), year: 2027, month: 12, day: 31).date ?? .distantFuture
+    static func isExpired(now: Date = .now) -> Bool { now > reviewBy }
+
     static let entries: [LexiconEntry] = [
         // Milch und Käse
         LexiconEntry("rawmilk", .avoid, .dairy, ["rohmilch", "vorzugsmilch", "raw milk"]),

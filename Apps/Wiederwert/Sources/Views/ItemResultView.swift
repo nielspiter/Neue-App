@@ -12,12 +12,16 @@ struct ItemResultView: View {
     let analysis: ResaleAnalysis
     let isDemo: Bool
     let onRetake: () -> Void
+    /// Noch erlaubte Neubewertungen mit geänderten Angaben (Kern: `ScanResult.reanalyze`).
+    var canReanalyze: Bool = false
+    var onCorrect: ([String: String]) -> Void = { _ in }
     /// Schließen; `true`, wenn das Teil gespeichert wurde.
     let onDone: (Bool) -> Void
 
     @State private var strategy = AppRecipe.defaultStrategy(answers: OnboardingStore.load())
     @State private var savedItem: ClosetItem?
     @State private var showPlan = false
+    @State private var showCorrection = false
 
     var body: some View {
         NavigationStack {
@@ -36,6 +40,11 @@ struct ItemResultView: View {
             }
             .navigationDestination(isPresented: $showPlan) {
                 if let savedItem { SellPlanView(item: savedItem) }
+            }
+            .sheet(isPresented: $showCorrection) {
+                CorrectionSheet(title: T("correct.title"), fields: correctionFields) { changes in
+                    onCorrect(changes)
+                }
             }
         }
     }
@@ -60,8 +69,23 @@ struct ItemResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                VerdictCard(verdict: SellVerdict.judge(analysis))
+                if Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
+                    Label(T("result.fakes"), systemImage: "exclamationmark.shield.fill")
+                        .font(theme.font(.footnote, weight: .medium))
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 priceCard
                 ConditionCard(condition: analysis.condition)
+                if canReanalyze {
+                    Button {
+                        showCorrection = true
+                    } label: {
+                        Label(T("correct.button"), systemImage: "pencil")
+                    }
+                    .buttonStyle(.secondary)
+                }
                 SectionHeader(T("result.markets"))
                 MarketComparison(
                     quotes: Selling.orderedMarkets(analysis),
@@ -81,12 +105,23 @@ struct ItemResultView: View {
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) {
-            Button {
-                startSelling()
-            } label: {
-                Label(T("result.start"), systemImage: "arrow.right")
+            VStack(spacing: 8) {
+                Button {
+                    startSelling()
+                } label: {
+                    Label(T("result.start"), systemImage: "arrow.right")
+                }
+                .buttonStyle(.primary)
+                // Ausmist-Runde: Teil ablegen und gleich das nächste fotografieren.
+                Button {
+                    saveOnly()
+                    onRetake()
+                } label: {
+                    Label(T("result.next"), systemImage: "camera.fill")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+                .tint(theme.accent)
             }
-            .buttonStyle(.primary)
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .background(.bar)
@@ -132,11 +167,39 @@ struct ItemResultView: View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 16) {
                 PriceHero(estimate: analysis.price, caption: T("result.price"))
+                ConfidenceBadge(Selling.confidence(of: analysis), reason: Selling.confidenceReason(of: analysis), style: .meter)
                 PriceRangeBar(estimate: analysis.price, selected: analysis.price.price(for: strategy))
                 PriceStrategyPicker(estimate: analysis.price, selection: $strategy)
                 Text(strategy.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Label(T("result.keep"), systemImage: "banknote")
+                    .font(theme.font(.footnote, weight: .medium))
+                    .fixedSize(horizontal: false, vertical: true)
+                ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
+                SourceNote(.estimated)
             }
         }
+    }
+
+    /// Was der Nutzer am Ergebnis ändern kann (Soll P3, P6).
+    private var correctionFields: [CorrectionField] {
+        [
+            CorrectionField(label: T("correct.brand"), placeholder: T("correct.brand.ph"), value: analysis.item.brand),
+            CorrectionField(label: T("correct.size"), placeholder: "M, 38, W32/L34", value: analysis.item.size),
+            CorrectionField(label: T("correct.material"), placeholder: T("correct.material.ph"), value: analysis.item.material),
+            CorrectionField(label: T("correct.condition"), placeholder: T("correct.condition.ph"), value: analysis.condition.title)
+        ]
+    }
+
+    /// Speichert das Teil, ohne den Fahrplan zu öffnen.
+    private func saveOnly() {
+        Haptics.tap()
+        guard savedItem == nil else { return }
+        let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy)
+        context.insert(item)
+        try? context.save()
+        savedItem = item
+        let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+        Achievements.evaluate(items: all, badges: badges)
     }
 
     /// Speichert das Teil und öffnet den Verkaufs-Fahrplan.
@@ -208,5 +271,39 @@ struct TipsCard: View {
                 }
             }
         }
+    }
+}
+
+/// Urteil "Lohnt sich das Einstellen?" ganz oben (Soll V3).
+struct VerdictCard: View {
+    @Environment(\.theme) private var theme
+    let verdict: SellVerdict
+
+    private var tint: Color {
+        switch verdict {
+        case .worthIt: return .green
+        case .bundle: return .orange
+        case .donate: return .pink
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: verdict.systemImage)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(tint)
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("verdict.question")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                Text(verdict.title).font(theme.heading(.headline))
+                Text(verdict.detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }

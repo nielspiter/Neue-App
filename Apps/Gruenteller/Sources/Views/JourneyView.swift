@@ -99,7 +99,7 @@ struct JourneyView: View {
         }
         lines.append("")
         for plate in plates.prefix(60) {
-            let values = Nutrient.allCases.map { "\($0.title) \($0.estimate(plate.amounts[$0]))" }.joined(separator: ", ")
+            let values = Nutrient.allCases.filter(\.photoEstimable).map { "\($0.title) \($0.estimate(plate.amounts[$0]))" }.joined(separator: ", ")
             lines.append("\(plate.date.formatted(date: .abbreviated, time: .shortened)) · \(plate.name): \(values)")
         }
         lines.append("")

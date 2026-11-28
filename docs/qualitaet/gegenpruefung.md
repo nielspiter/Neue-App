@@ -83,6 +83,37 @@ Zusätzliche Muster aus diesem Teil:
 | M18 | Große Einzelzahlen aus Schätzungen als Blickfang: 649 kcal, 150 €, 92 €, 225 €, 166 € gespart, 108 €, −3,0 % | Fotos | jede App: Spanne groß, Zahl nie allein |
 | M19 | Fotos zeigen „◀ Name der Nachbar-App“ in der Statusleiste | mehrere erste Fotos | Foto-Lauf |
 
+## Stand 2026-11-28, dritter Teil (Fassung 3.0, Sammelzweig `03cc531`)
+
+Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabetest bei allen **nicht geprüft**.
+
+| App | Selbst | Geprüft (F3.0) | Sperrfehler im Soll | Anspruch | Wichtigster Mangel |
+| --- | --- | --- | --- | --- | --- |
+| Spurenfrei | 84 | **72,2** | ja | ja | Sperrfehler (Entwarnung bei unlesbarer Liste) nie gemessen; Allergie-Karte gratis versprochen, auf der Bezahlseite als Premium |
+| Fangbuch | 76,5 | **71,8** | fehlt | fehlt | Grüne Ampel bei falscher Art oder Länge nicht als Sperrfehler festgelegt; Tabellen nur für 2 von 16 Ländern |
+| Entdeckerfuchs | 80 | **69,4** | fehlt | fehlt | Schutz „Menschen werden nie ausgewertet“ nur im Code; Kinder-App mit KI-Dienst ist eine Rechtsfrage für den Inhaber |
+| Grünteller | 95 / 84 | **67,3** | ja | ja | Milligramm-Werte für Jod, B12, Calcium aus Tellerfotos; Fragebogen mit 12 Schritten |
+| Bauchgefühl | keine (zuletzt 61 nach 2.2) | **60,0** | ja | ja | Koffein-Stand wird mitgeschickt, die Zustimmung nennt ihn nicht (A17 offen); Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne Ablaufdatum |
+| Stilfaden (zweite Prüfung, `f6d1e87`) | 81 (alt, F1.2) | **69,2** (vorher 60,9 nach 2.0) | ja | ja | Datenschutz-Satz nennt die Fragebogen-Antworten nicht; Bezahlseiten-Foto „3 Tage“ gegen 7 Tage im Rezept; kein Freigabe-Lauf |
+| Entdeckerfuchs (zweite Prüfung, `cdf7298`) | keine nach 3.0 | **69,2** (vorher 69,4) | ja | ja | Menschen-Sperre weiter ohne Test; Knopf „Entdecken“ verdeckt weiter Inhalte; Gesprächsidee dreimal gleich |
+| Zutatenklar (`251e98a`) | 86 (F1.2, nur Code) | **76,8** | ja | ja | Sperrfehler nie gemessen; dunkle Ansicht mit Lesefehlern, schwebender Knopf verdeckt Inhalte; Bezahlfoto 3 statt 7 Tage |
+| Farbsaison (`1f41d02`) | keine (zuletzt 87 nach 1.2) | **68,0** | ja | ja | Profil sagt „bleiben nur auf deinem iPhone“, die Angaben werden aber mitgeschickt (A17 offen); „Sicherheit: hoch“ und „sicher bestätigt“ ohne Messung |
+| Fangbuch (zweite Prüfung, `d2b2797`) | keine nach 3.0 | **79,5** (vorher 71,8) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen und das Schonmaß; Regeln nur für 2 von 16 Bundesländern |
+| Lächelcheck (`44e0375`) | keine (zuletzt 87 nach 1.2) | **72,9** | ja | ja | Ein Satz sagt „beim KI-Dienst nicht gespeichert“, die anderen „kann kurz vorhalten“ (A17 offen); falscher Trend durch Licht nie gemessen; Knopf verdeckt Inhalte |
+| Grünteller (zweite Prüfung, `f1fcfef`) | keine nach 3.0 | **74,5** (vorher 67,3) | ja | ja | Freigabe-Lauf fehlt („Sieht vegan aus“); Einstieg führt laut Rezept zur Bezahlseite; genaue Tagesziele neben Ampel ohne Zahlen |
+| Bauchgefühl (zweite Prüfung, `34879a2`) | keine nach 3.0 | **65,5** (vorher 60,0) | ja | ja | Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne fachliches Gegenlesen; Datenschutz-Satz in der Begrüßung abgeschnitten |
+| Kartenwert (`8e23c72`) | ca. 81 | **65,8** (Kurzprüfung 2.0: 49,7) | ja | ja | Freigabe-Lauf fehlt; Nutzungsrecht der Preis-Datenbanken ungeklärt; Leiste verdeckt „Herkunft der Preise“ |
+| Wiederwert (`8e23c72`) | ca. 82 | **64,8** (Kurzprüfung 2.0: 50,0) | ja | ja | Preis reine KI-Schätzung ohne Messung; Korrigieren nicht belegt; vier alte Fotos |
+| Verkaufsklar (`8e23c72`) | ca. 85 | **64,8** (Kurzprüfung 2.0: 53,5) | ja | ja | Einzelpreis ohne Spanne im Inserat; kein Profil-Foto; Leiste verdeckt Text |
+
+Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
+
+Neue Muster: M20 Sperrfehler steht im Soll, aber kein Freigabe-Lauf (alle). M21 Bezahlseite auch im neuen Foto-Lauf ohne Preis; in der Ausführung „Bühne“ werden Gratis-Funktionen als Premium-Kacheln gezeigt (Spurenfrei). M22 Schwebender Knopf verdeckt weiter Inhalte (Entdeckerfuchs, Fangbuch), schwebende Pille bei Spurenfrei. M24 Angaben, die still mitgeschickt werden, fehlen in der Zustimmung (Bauchgefühl: Koffein), und Beispieldaten im Verlauf zeigen denselben Text bei allen Einträgen. M23 Höchste Stufe heißt weiter „Sicher erkannt“ direkt über einem Urteil mit Folgen (Fangbuch).
+
+Hinweis zur Methode: Ob ein Foto neuer ist als der Code, wird ab jetzt am Commit-Datum (`git log`) geprüft, nicht an der Datei-Zeit. Bei Bauchgefühl waren die Fotos danach älter als die letzte Code-Änderung; der Eintrag ist berichtigt, die Zahl bleibt.
+
+Berichtigung 20:45 UTC: A21 zählt mit Foto der Zustimmung überall als erfüllt (wie bei Spurenfrei und Entdeckerfuchs). Dadurch Zutatenklar 76,8, Stilfaden 69,2, Farbsaison 68,0, Bauchgefühl 60,0.
+
 ## Als Nächstes
 
 Alle 16 Apps des Sammelzweigs sind einmal geprüft, Haltungscheck vorläufig. Neu geprüft wird, sobald eine App neue Belege oder eine neue Runde meldet, und jede neue App, sobald sie im Sammelzweig ist. Welle 1, Wandklar und Menüwahl bekommen dabei die volle Prüfung Punkt für Punkt.

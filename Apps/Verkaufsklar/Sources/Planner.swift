@@ -189,7 +189,48 @@ enum Planner {
             "[PREIS]": item.map { Money.format($0.askingPrice, currency: currency) } ?? T("reply.generic.price"),
             "[MINDESTPREIS]": item.map { Money.format($0.minPrice, currency: currency) } ?? T("reply.generic.price")
         ]
-        return replacements.reduce(template) { $0.replacingOccurrences(of: $1.key, with: $1.value) }
+        var text = template
+        // Steht der Gegenstand am Satzanfang, beginnt er groß ("Das Teil gebe ich ...").
+        if text.hasPrefix("[ARTIKEL]"), let name = replacements["[ARTIKEL]"], let first = name.first {
+            text = first.uppercased() + name.dropFirst() + text.dropFirst("[ARTIKEL]".count)
+        }
+        return replacements.reduce(text) { $0.replacingOccurrences(of: $1.key, with: $1.value) }
+    }
+
+    /// Inseratspreis je nach Wunsch "schnell weg", "fair" oder "geduldig" (Soll V3).
+    static func askingPrice(_ analysis: ListingAnalysis, pace: PriceStrategy) -> Double {
+        switch pace {
+        case .fair: return initialAskingPrice(analysis)
+        case .quick: return Money.roundedToFriendly(max(analysis.price.normalized.low, initialMinPrice(analysis)))
+        case .patient: return max(analysis.price.normalized.listingPrice(for: .patient), initialAskingPrice(analysis))
+        }
+    }
+
+    /// Wie sicher ist der Preis? Unsichere Notiz oder schwache Fotos senken die Stufe.
+    static func confidence(_ analysis: ListingAnalysis) -> Confidence {
+        var level = 3
+        if !analysis.note.isEmpty { level -= 1 }
+        if analysis.item.brand.isEmpty && analysis.item.model.isEmpty { level -= 1 }
+        if analysis.photoCheck.clampedScore < 50 { level -= 1 }
+        switch level {
+        case 3...: return .high
+        case 2: return .medium
+        default: return .low
+        }
+    }
+
+    /// Bei diesen Arten fragt die App, ob der Gegenstand funktioniert.
+    static func asksFunction(_ kind: String) -> Bool {
+        ["electronics", "home", "hobby", "kids", "sports", "vehicle_parts", "other"].contains(kind)
+    }
+
+    /// Antworten aus "Kurz nachgefragt" als Angaben für die KI.
+    static func quickFacts(condition: String?, function: String?, flaws: String?) -> [String: String] {
+        var result: [String: String] = [:]
+        if let condition { result[T("ask.condition")] = T("condition.\(condition)") }
+        if let function { result[T("ask.function")] = T("ask.function.\(function)") }
+        if let flaws { result[T("ask.flaws")] = T("ask.flaws.\(flaws)") }
+        return result
     }
 
     /// Wie viele Tage es vom ersten Einstellen bis zum Verkauf gedauert hat.

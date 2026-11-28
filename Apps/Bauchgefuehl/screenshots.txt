@@ -3,6 +3,7 @@
 2-woche -shotStage 0 -shotQuestion 1
 3-heute -shotStage 2 -seedDemo YES
 3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+4a-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotConfirm YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-liste -shotStage 2 -seedDemo YES -startTab lexicon
 6-verlauf -shotStage 2 -seedDemo YES -startTab history

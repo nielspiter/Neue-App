@@ -47,9 +47,10 @@ struct VerdictDot: View {
 struct VerdictTag: View {
     @Environment(\.theme) private var theme
     let verdict: Verdict
+    var text: String?
 
     var body: some View {
-        Text(verdict.short)
+        Text(text ?? verdict.short)
             .font(theme.font(.caption, weight: .semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
@@ -99,6 +100,9 @@ struct BauchSourceNote: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             MedicalDisclaimer(text: T("disclaimer.midwife"))
+            Label(T("disclaimer.noMedication"), systemImage: "pills")
+                .font(theme.font(.footnote, weight: .semibold))
+                .foregroundStyle(.secondary)
             Label(T("disclaimer.sources"), systemImage: "books.vertical")
                 .font(theme.font(.footnote))
                 .foregroundStyle(.secondary)

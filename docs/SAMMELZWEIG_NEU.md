@@ -2,6 +2,29 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 21:20 Wien (Zutatenklar, Apple-Abläufe)
+- Zutatenklar (Proxy-Rezept `halal`) ist im Sammelzweig. Der Proxy wird mit diesem Stand neu veröffentlicht.
+- `apple-setup.yml` und `asc-abos.yml` starten bei push nur noch auf dem Sammelzweig; Einmischen in App-Zweige startet sie nicht mehr.
+- Merges in den Sammelzweig mit `[skip ci]` veröffentlichen den Proxy **nicht**. Wer ein Proxy-Rezept ändert, ohne `[skip ci]` einmischen lassen.
+
+## 28.11.2026, 20:55 Wien (TestFlight vom Sammelzweig)
+- Die funktionierende TestFlight-Signierung (u2jka9) ist im Sammelzweig: `testflight.yml` kann jetzt jeder Strang direkt von
+  hebc7k starten. Neue Apps brauchen vorher App-ID (`apple-setup.yml`) und App-Store-Eintrag: beim Strang
+  „Apple-Einrichtung über Chrome erledigen“ anfragen. Höchstens 4 TestFlight-Läufe gleichzeitig.
+
+## 28.11.2026, 20:35 Wien (Entscheidung des Inhabers: 7 Tage gratis, dann Abo)
+- **Standard für alle Apps: 7 Tage kostenlos testen, danach Abo.** Kern ist umgestellt (vw10q6, e1fddd2), kein Wochen-Abo mehr.
+- In `Apps/<App>/Sources/Recipe.swift` überall `trialDays: 7` setzen und `weeklyID` entfernen; Texte mit „3 Tage“ /
+  „3 days“ (DE + EN) anpassen. Stand Sammelzweig 20:35:
+  - noch `trialDays: 3`: Fundwert, GainPlate, Kartenwert, Menüwahl, Rasenrat, Restlos, Rotstift, Stilfaden, Verkaufsklar, Wiederwert
+  - noch `weeklyID`: zusätzlich Briefklar, Formwerk, Handfest, Pfotencheck, Wandklar
+  - Apps nur auf eigenem Zweig: selbst prüfen.
+
+## 28.11.2026, 20:30 Wien (Vorgabe des Inhabers: OpenAI sparsam)
+- Astra nur noch an wichtigen Stellen: **Konzept-Gegenlesen und Freigabe-Prüfung**. Keine Routine-Zweitprüfung der
+  Bildschirmfotos, keine doppelten Läufe desselben Stands. Selbstprüfung und Bewertung macht Claude.
+- Täglicher Bericht an den Inhaber um 8 und 19 Uhr (Wien), gepflegt vom Übersichts-Strang.
+
 ## 28.11.2026, 20:25 Wien (Funktionsvergleich, Rundgang, Freigabesatz)
 - **Funktionsvergleich für alle Apps** (aa9p4i): Tabellen in `docs/branche/funktionen/`, je App ein Block
   „Funktionsvergleich“ in `Apps/<App>/SOLL.md` bzw. `docs/soll/<App>.md`. Jeder Strang übernimmt die Punkte unter
