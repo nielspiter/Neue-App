@@ -317,3 +317,6 @@
 "history.pdf.share" = "PDF teilen";
 "report.weight" = "Gewicht: etwa %@ kg";
 "report.conditions" = "Vorerkrankungen: %@";
+"result.line.watch" = "Achte auf: %@";
+"result.line.now" = "Das tust du jetzt: %@";
+"result.line.now.emergency" = "Ruf jetzt die Praxis oder den Notdienst an.";

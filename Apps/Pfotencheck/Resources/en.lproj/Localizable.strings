@@ -317,3 +317,6 @@
 "history.pdf.share" = "Share PDF";
 "report.weight" = "Weight: about %@ kg";
 "report.conditions" = "Known conditions: %@";
+"result.line.watch" = "Watch for: %@";
+"result.line.now" = "Do this now: %@";
+"result.line.now.emergency" = "Call your vet or the emergency service now.";

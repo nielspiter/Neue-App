@@ -131,6 +131,11 @@ struct CheckResultView: View {
 
     // MARK: Teile
 
+    /// "Das tust du jetzt": im Notfall immer der Anruf, sonst der erste sichere Schritt der KI.
+    private var nowLine: String? {
+        level == .emergency ? T("result.line.now.emergency") : analysis.untilVet.first
+    }
+
     /// Unbrauchbares Foto: Bitte um ein neues, ohne einen Gratis-Check zu verbrauchen. Die Dringlichkeit bleibt
     /// trotzdem sichtbar (nie "beobachten"), damit ein Warnzeichen nicht untergeht.
     private var poorPhotoBanner: some View {
@@ -173,6 +178,17 @@ struct CheckResultView: View {
                                 : (analysis.confidenceReason ?? ""))
             if !analysis.urgencyReason.isEmpty {
                 Text(analysis.urgencyReason).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            }
+            // Zwei feste Zeilen direkt unter dem Urteil: worauf achten, was jetzt tun.
+            if let watch = analysis.warningSigns.first {
+                Label(T("result.line.watch", watch), systemImage: "eye.trianglebadge.exclamationmark")
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let now = nowLine {
+                Label(T("result.line.now", now), systemImage: "hand.point.right.fill")
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if raisedByAnswers {
                 Label(T("result.raised"), systemImage: "arrow.up.circle.fill")
