@@ -10,6 +10,7 @@ struct DiscoverView: View {
     let onScan: () -> Void
     let onFlea: () -> Void
     let onCollection: () -> Void
+    var onFurniture: () -> Void = {}
 
     private var totals: Valuation.Totals { Valuation.totals(of: finds) }
 
@@ -27,6 +28,7 @@ struct DiscoverView: View {
                         ModeTile(title: T("home.mode.scan"), detail: T("home.mode.scan.d"), symbol: "magnifyingglass", action: onScan)
                         ModeTile(title: T("home.mode.flea"), detail: T("home.mode.flea.d"), symbol: "cart.fill", action: onFlea)
                     }
+                    furnitureTile
                     if !finds.isEmpty { recent }
                 }
                 .padding(.horizontal, 20)
@@ -42,6 +44,28 @@ struct DiscoverView: View {
                 }
             }
         }
+    }
+
+    /// Bereich Möbel als breite Kachel: eigene Frage „behalten, herrichten oder verkaufen?“.
+    private var furnitureTile: some View {
+        Button(action: onFurniture) {
+            HStack(spacing: 14) {
+                Image(systemName: "chair.lounge.fill")
+                    .font(.title2).foregroundStyle(theme.onAccent)
+                    .frame(width: 48, height: 48)
+                    .background(AppRecipe.brass, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("home.mode.furniture")).font(theme.heading(.headline)).foregroundStyle(.primary)
+                    Text(T("home.mode.furniture.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.tertiary)
+            }
+            .padding(16)
+            .cardSurface()
+        }
+        .buttonStyle(.plain)
     }
 
     /// Vitrine: Gesamtwert als Spanne, in Messing auf Ochsenblut.

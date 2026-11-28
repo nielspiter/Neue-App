@@ -46,6 +46,14 @@ Steckbrief: `docs/WELLE2.md`, Zeile 15. Gruppe der Messlatte: B5. Übernommen au
 **Datenlage:** gut belegt (vier Store-Seiten und zwei Vergleichsartikel geöffnet). Aber: fast alles ist US-Sicht,
 Reddit fehlt, und beide Vergleichsartikel stammen von Anbietern, die selbst verkaufen.
 
+## Zusammenlegung mit Möbelwert (28.11.2026)
+
+Fundwert ist die Träger-App, Möbel sind ein eigener Bereich (siehe `APP.md`). Das zusammengelegte Soll-Konzept
+schreibt der Strang „Apps zum Branchenführer optimieren“. Bis dahin gelten für den Bereich Möbel Freigabetest,
+Sperrfehler und Bedarfsblatt aus `Apps/Moebelwert/SOLL.md` Abschnitt 0 (Zweig `claude/project-thread-xg2ueg`),
+insbesondere: nie „restaurieren“ bei erhaltenswerter Originaloberfläche, kein Designer ohne sichtbaren Beleg,
+Gutachter-Hinweis ab 1.000 €, Händlerpreise sind keine Privatpreise.
+
 ## Messlatte 3.0: Freigabetest, Anspruch, Tabellen
 
 **Stand der Punktzahl:** nicht nach Fassung 3.0 bewertet; die bisherigen Zahlen (76 selbst nach 1.2, 58,2 geprüft

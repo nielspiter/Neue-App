@@ -7,6 +7,8 @@
 4-ergebnis-wert -shotStage 2 -seedDemo YES -shotScan YES -shotScroll value
 4-ergebnis-rat -shotStage 2 -seedDemo YES -shotScan YES -shotScroll advice
 4-flohmarkt-urteil -shotStage 2 -seedDemo YES -shotScan YES -fleaShot YES
+4-moebel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -furnitureShot YES
+5-moebel -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode furniture
 5-sammlung -shotStage 2 -seedDemo YES -startTab collection
 5-flohmarkt -shotStage 2 -seedDemo YES -startTab flea
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

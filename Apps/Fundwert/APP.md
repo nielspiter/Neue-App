@@ -68,6 +68,22 @@ Merkmale man prüfen sollte und was es grob wert ist.
 - Analyse darf beim kurzen Wechsel in eine andere App nicht verloren gehen (Bauvorgabe P7).
 - `PriceRangeBar` optional ohne Mittelwert-Zahl (Fundwert zeigt bewusst nur Spannen und nutzt dafür `AskingBar`).
 
+## Bereich Möbel (aus Möbelwert, Entscheidung des Inhabers vom 28.11.2026)
+
+Möbelwert wird nicht eigenständig eingereicht (Apple 4.3). Fundwert enthält den Bereich „Möbel“: Kachel auf der
+Startseite, Abschnitt „Möbel“ in der Sammlung, eigenes Proxy-Rezept `furniture` (`proxy/src/recipes/furniture.ts`),
+eigene Fotos (Etikett/Unterseite, Verbindungen/Beschläge, Schäden), Ergebnis mit Einordnung (Etikett passt zum
+Hersteller / Lizenz-Neuauflage / späterer Nachbau / im Stil von / nicht zu klären), Wert-Leiter (so wie es ist,
+aufgefrischt, restauriert, Händlerpreis), Herrichten-Rechnung auf dem Gerät (selbst oder Werkstatt, Mindestgewinn),
+Sperre bei erhaltenswerter Originaloberfläche, Maße, Transport, bearbeitbarer Anzeigentext, Merkmal-Fibel.
+Quelle: `Apps/Moebelwert` auf Zweig `claude/project-thread-xg2ueg` (Commit b6825c7), Code in `Sources/Furniture/`,
+Texte mit Präfix `mw.`, Tests in `Tests/FurnitureTests.swift`. Übergabe: `Apps/Moebelwert/UEBERGABE_FUNDWERT.md` dort.
+
+Technik: Der Kern kennt je App nur ein Rezept. Der Bereich Möbel nutzt deshalb einen zweiten `CoreServices` mit
+`id = "furniture"` (`FurnitureRecipe.makeCore()`); Abos, Gratis-Zähler (Schlüsselbund) und Zustimmung sind geteilt.
+Bekannte Lücke: Die Anzeige „noch X gratis“ im Antik-Bereich aktualisiert sich erst nach einem Neustart.
+Wunsch an den Kern: Rezept-ID je Scan in `ScanFlowConfig`.
+
 ## Datenblatt (Messlatte 3.0): was das iPhone verlässt
 
 Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier genannten Angaben übertragen, und zwar
@@ -84,7 +100,11 @@ den KI-Dienst (derzeit OpenAI). Der Vermittler speichert nichts.
 | `context.flea_market` | nur im Flohmarkt-Modus | „yes“ | nein; der **Stand-Preis wird nicht gesendet**, das Urteil rechnet das Gerät |
 | `context.owner_facts` | nur bei „Neu einschätzen“ | Marke, Material, Maße, Herkunft wie eingetippt; dazu bis zu 3 Belegfotos aus der Mediathek | ja, gewollt (A11, P4) |
 
-Nie gesendet: Notizen, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos außer bei „Neu einschätzen“.
+| Bereich Möbel: Fotos (1 bis 4) und `context.photos` | jede Möbel-Einschätzung | Reihenfolge der Fotos als fester englischer Satz | nein |
+| Bereich Möbel: `context.skill` | jede Möbel-Einschätzung | Geschick (Standard „kann reinigen, ölen, leimen“) | nur für Arbeiten und Kosten, nicht für den Wert |
+| Bereich Möbel: `context.description` | nur wenn eingetippt oder bei „Ich weiß mehr“ | eigene Angaben (Stempel, Hersteller) | ja, gewollt; Rezept wertet sie als Hinweis, nicht als Beleg |
+
+Nie gesendet: Maße, Kaufpreis der Möbel, Notizen, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos außer bei „Neu einschätzen“.
 Offen (Kern/Test-Strang): Prüfung am gebauten Stand, dass vor der Zustimmung und nach Ablehnung kein Aufruf erfolgt.
 
 ## Bedarfsblatt (Messlatte 3.0)

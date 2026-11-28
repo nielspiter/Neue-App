@@ -7,15 +7,19 @@ struct CollectionView: View {
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(filter: #Predicate<Find> { $0.inCollection == true }, sort: \Find.createdAt, order: .reverse) private var finds: [Find]
-    @State private var byCategory = false
+    @Query(sort: \Piece.createdAt, order: .reverse) private var pieces: [Piece]
+    /// timeline | category | furniture
+    @AppStorage("fundwert.collectionMode") private var mode = "timeline"
+    @State private var showGuide = false
     let onScan: () -> Void
+    var onFurniture: () -> Void = {}
 
     private var totals: Valuation.Totals { Valuation.totals(of: finds) }
 
     var body: some View {
         NavigationStack {
             Group {
-                if finds.isEmpty {
+                if finds.isEmpty && pieces.isEmpty {
                     EmptyStateView(systemImage: "building.columns", title: T("collection.empty.title"),
                                    message: T("collection.empty.body"), actionTitle: T("scan.button"), action: onScan)
                         .frame(maxHeight: .infinity)
@@ -23,12 +27,17 @@ struct CollectionView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
                             summary
-                            Picker("", selection: $byCategory) {
-                                Text(T("collection.timeline")).tag(false)
-                                Text(T("collection.byCategory")).tag(true)
+                            Picker("", selection: $mode) {
+                                Text(T("collection.timeline")).tag("timeline")
+                                Text(T("collection.byCategory")).tag("category")
+                                Text(T("collection.furniture")).tag("furniture")
                             }
                             .pickerStyle(.segmented)
-                            if byCategory { categories } else { timeline }
+                            switch mode {
+                            case "category": categories
+                            case "furniture": furniture
+                            default: timeline
+                            }
                             SectionHeader(T("collection.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
                             Card { BadgeGrid(store: badges) }
                         }
@@ -98,6 +107,28 @@ struct CollectionView: View {
                     .padding(.bottom, 18)
                 }
             }
+        }
+    }
+
+    /// Bereich Möbel: behalten, herrichten oder verkaufen, mit eigener Rechnung je Stück.
+    private var furniture: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button(action: onFurniture) {
+                Label(T("furniture.scan"), systemImage: "chair.lounge.fill")
+            }
+            .buttonStyle(.primary)
+            Text(T("furniture.lead")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            ForEach(pieces) { piece in
+                NavigationLink { PieceDetailView(piece: piece) } label: {
+                    PieceRow(piece: piece).padding(12).cardSurface()
+                }
+                .buttonStyle(.plain)
+            }
+            Button { showGuide = true } label: {
+                Label(T("furniture.guide"), systemImage: "book.closed.fill")
+                    .font(theme.font(.subheadline, weight: .semibold))
+            }
+            .sheet(isPresented: $showGuide) { FurnitureGuideView() }
         }
     }
 
@@ -274,6 +305,7 @@ struct ProfileScreen: View {
 
     private func deleteAll() {
         try? context.delete(model: Find.self)
+        try? context.delete(model: Piece.self)
         try? context.save()
         badges.reset()
     }
