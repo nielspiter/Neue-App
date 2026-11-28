@@ -1,0 +1,119 @@
+# Gemeinsame Messlatte für alle Apps
+
+Fassung 1 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
+
+Abgeleitet aus der Branchenanalyse Runde 1 (`docs/branche/`). Runde 1 hat Lücken (begrenztes Seiten-Kontingent,
+vieles nur aus US-Store-Seiten, kaum Reddit). Jede Fassung wird strenger: Neue Punkte kommen dazu, sobald
+Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
+
+## Punktzahl
+
+- Teil A (allgemein): 20 Punkte zu je 2 = 40. Erfüllt 2, teilweise 1, offen 0.
+- Teil B (Nische): die Punkte der eigenen Gruppe, zusammen 20 (gleichmäßig verteilt).
+- Eigenes Soll (`Apps/<Name>/SOLL.md`, Pflicht, Vorsprung, Vermeiden): 40.
+- **70** = gutes Grundniveau. **85 und kein offener Sperrpunkt** = bereit zum Einreichen.
+- Sperrpunkte (mit ⛔ markiert) müssen voll erfüllt sein, egal wie hoch die Summe ist.
+
+## Teil A: Ideal jeder Foto-KI-App
+
+### Erstes Ergebnis und Bezahlen
+
+| Nr. | Punkt | Woran ein Test es erkennt | Beleg |
+| --- | --- | --- | --- |
+| A1 ⛔ | Erstes echtes Ergebnis vor der Bezahlseite (mindestens eine Gratis-Auswertung) | Rundgang: Foto bis Ergebnis ohne Kauf möglich | Hauptärger bei Cal AI, Rate My Physique, ThriftAI (01, 03, 04) |
+| A2 | Preis wird früh genannt, nicht erst nach dem Fragebogen | Preis steht spätestens am Ende des Fragebogens sichtbar | 01, 03 |
+| A3 ⛔ | Bezahlseite nennt Preis, Zeitraum, Testphase und Abbuchungstag; Schließen sofort sichtbar; Wiederherstellen vorhanden | Foto der Bezahlseite | PictureThis: verstecktes x (06); Apple-Regel 3.1.2 |
+| A4 ⛔ | Angezeigter Preis ist der abgebuchte Betrag; kein vorausgewähltes Wochenabo; kein zweites Angebot nach „Nein“ | Foto der Bezahlseite, Rundgang nach Schließen | Apple nahm Cal AI im April 2026 kurz aus dem Store (01); Wochenabos als Hauptärger (05, 06) |
+| A5 | Keine Zusatzkäufe neben dem Abo, keine künstliche Wartezeit | Durchsicht aller Kaufstellen | ThriftAI, Umax, Style DNA (03, 04) |
+| A6 | Kündigen und Abo verwalten sind im Profil erklärt und verlinkt | Foto Profil | Abo-Ärger branchenweit (01, 05, 06) |
+
+### Vertrauen in das Ergebnis
+
+| Nr. | Punkt | Woran ein Test es erkennt | Beleg |
+| --- | --- | --- | --- |
+| A7 | Spanne und Sicherheitsstufe statt einer scheingenauen Zahl | Ergebnis-Foto zeigt Spanne und „sicher / mittel / unsicher“ | Falsche Werte sind Beschwerde Nr. 1 (01, 04, 05) |
+| A8 | Jede Aussage hat eine kurze Begründung | Ergebnis-Foto: „weil …“ je Kernaussage | „zu vorsichtig“, „Random results“ (02, 03) |
+| A9 | Gleiches Foto, gleiches Ergebnis: Ergebnisse werden gespeichert, die Auswertung ist stabil | Testfotos zweimal auswerten, Abweichung messen | Cal AI, Dressika (01, 03) |
+| A10 | Schlechte Fotos werden erkannt und mit Tipp abgelehnt, statt geraten | Testfoto unscharf oder falsches Motiv | 03, 02 |
+| A11 | Nutzer kann ergänzen oder korrigieren (Marke, Material, Zutat, Menge) und neu auswerten | Rundgang: Ergebnis bearbeiten | Wunsch bei Curio/Relic, Cal AI (01, 05) |
+| A12 ⛔ | Nie mehr behaupten, als ein Foto hergibt; „nichts gefunden“ ist nie „sicher“ | Testfotos mit Fallen; Texte ohne „garantiert“, „sicher“ | Fig: Erdnussbutter als passend (02); Schimmelart, Schulnoten (06) |
+| A13 | Quelle und Stand der Daten sichtbar; KI-Schätzung und belegte Werte getrennt | Ergebnis-Foto: Quelle, Datum, Kennzeichnung „geschätzt“ | „echte Verkäufe“ ohne Beleg (04); Versicherer (05) |
+| A14 | Konkreter nächster Schritt mit Datum, Menge oder Handlung statt Allgemeinplatz | Ergebnis-Foto: ein klarer Hauptschritt | „Captain Obvious“ bei Rasen-KI (06) |
+
+### Bindung und Mehrwert
+
+| Nr. | Punkt | Woran ein Test es erkennt | Beleg |
+| --- | --- | --- | --- |
+| A15 | Verlauf und Vergleich über Zeit, mit Erinnerung | Fotos Verlauf und Erinnerung | Fast das Einzige, was bei Körper-Apps gelobt wird (03) |
+| A16 | Mehr als ChatGPT: geprüfte Tabellen und Rechnungen auf dem Gerät, fertiges Schriftstück oder Export | Mindestens eine Funktion, die ohne KI-Antwort rechnet oder ein fertiges Dokument erzeugt | Ableitung aus 06, noch nicht belegt |
+| A17 | Datenschutz-Satz vor dem ersten Foto („bleibt auf deinem iPhone“); Export frei, Daten nie eingesperrt | Foto vor der Kamera; Export ohne Abo | Cal-AI-Datenleck (01), Sortly (05) |
+
+### Handwerk
+
+| Nr. | Punkt | Woran ein Test es erkennt | Beleg |
+| --- | --- | --- | --- |
+| A18 | Fragebogen kurz; jede Frage hat sichtbaren Nutzen für das Ergebnis | Anzahl Fragen, Ergebnis nutzt die Antworten | Onboarding-Kritik Cal AI (01) |
+| A19 ⛔ | Technik sauber: keine Abstürze, nichts abgeschnitten, dunkler Modus, große Schrift, Deutsch und Englisch vollständig | Stufe 1 ohne Befund „hoch“ | `qa/CHECKLISTE.md` |
+| A20 ⛔ | Eigenständig (Apple 4.3), passende Altersfreigabe und Schutzhinweise; keine Gesamtnote für einen Menschen | Abgleich `docs/VARIANTEN.md`; Texte | Fachleute warnen vor Rating-Apps; Apple 1.4.1 (03) |
+
+## Teil B: Ideal je Nische
+
+### B1 Essen und Ziele (GainPlate, Ketoblick, Grünteller, Restlos, Menüwahl) · Bericht 01
+
+1. Nach verstecktem Fett fragen (Öl, Soße, Butter) und Portion anpassbar machen.
+2. Gemischte Gerichte als unsicherer kennzeichnen als Einzelzutaten.
+3. Schnelles Nachtragen ohne Foto (gleiche Mahlzeit noch einmal).
+4. Essstörungs-Hilfe und keine Abnehm-Versprechen; Ziel der App bleibt klar (zunehmen, keto, vegan).
+
+### B2 Etiketten, Vorsicht und Familie (Bauchgefühl, Spurenfrei, Zutatenklar, Pfotencheck, Entdeckerfuchs) · Bericht 02
+
+1. Den gelesenen Text der Zutatenliste zeigen, damit der Nutzer ihn mit der Packung vergleichen kann.
+2. Ampel mit Grund; Gelb heißt „kommt darauf an, worauf“; weder zu lasch noch pauschal zu streng.
+3. „Fehler melden“ und Hinweis auf Fachquelle (Arzt, Hebamme, Tierarzt, Zertifikat) bei jedem roten oder unklaren Ergebnis.
+4. Für begrenzte Lebensphasen (Schwangerschaft) ein Einmalpreis oder kurzer Zeitraum statt Dauerabo.
+
+### B3 Körper und Aussehen (Formwerk, Haltungscheck, Haarbild, Farbsaison, Lächelcheck) · Bericht 03
+
+1. Feste Aufnahme-Schablone (gleiche Perspektive, Licht-Tipp), sonst kein Vergleich.
+2. Vergleich nebeneinander und Zeitstrahl mit Erinnerung alle paar Wochen.
+3. Keine Gesamtnote für den Menschen; nur Merkmale, Verlauf und Tipps; 18+ wo üblich.
+4. Keine Messwerte, die nach Medizin klingen, ohne klare Einordnung als Schätzung.
+5. Offene Konzeptfrage: Haltungscheck gegen Video-Konkurrenz; Farbsaison braucht einen anderen Vorsprung als „Kleidung im Laden prüfen“.
+
+### B4 Verkaufen, Preise und Kleidung (Wiederwert, Verkaufsklar, Kartenwert, Kaufradar, Stilfaden) · Bericht 04
+
+1. Euro und deutsche Plattformen (Vinted, Kleinanzeigen, eBay, Cardmarket) zuerst.
+2. Erzielte Preise von Angebotspreisen trennen; nichts „echte Verkäufe“ nennen, was geschätzt ist.
+3. Inseratstexte sachlich, mit abgefragtem Zustand und Mängeln, ohne Floskeln.
+4. Kartenpreise nicht hinter einer harten Schranke (die Konkurrenz zeigt sie gratis).
+
+### B5 Besitz, Werte und Zuhause (Fundwert, Möbelwert, Habgut, Leichtraum, Handfest) · Bericht 05
+
+1. Wert immer als Spanne mit Sicherheitsstufe und Preisquelle; Hinweis auf Gutachter bei hohen Werten.
+2. Eigenes Wissen eingeben (Marke, Stempel, Material) und neu auswerten.
+3. Inventar: je Gegenstand Beschreibung, Neuwert, Kaufpreis, Kaufdatum, Foto, Beleg; „geschätzt“ und „belegt“ getrennt.
+4. Export immer frei (PDF, Liste), auch ohne Abo.
+
+### B6 Alltag, Natur und Schriftliches (Wandklar, Rasenrat, Fangbuch, Briefklar, Rotstift) · Bericht 06
+
+1. Foto, deutsches Fachwissen und fertiges Schriftstück verbinden (Mängelanzeige, Antwortbrief, Fangbuch).
+2. Regeln aus geprüften Tabellen mit Stand und „bitte selbst prüfen“ (Schonmaß, Notenschlüssel, Fristen).
+3. Noten und Fristen auf dem Gerät rechnen, nicht von der KI raten lassen.
+4. Tägliche Gratis-Auswertungen statt harter Schranke.
+
+## Fehlerliste (gilt für alle)
+
+- Bezahlschranke direkt nach dem Fragebogen, bevor ein Ergebnis zu sehen war.
+- Wochenabo als Standard, verstecktes Schließen, Jahresabbuchung nach vergessener Testphase.
+- Eine einzelne, scheingenaue Zahl; wechselnde Ergebnisse für dasselbe Foto.
+- Erfundene oder nicht belegte Datenquellen.
+- Allgemeinplätze statt eines nächsten Schritts.
+- Gesamtnoten für Menschen, medizinisch klingende Aussagen.
+- Daten einsperren (kein Export, Verlust nach Abo-Ende).
+
+## Offen für Fassung 2
+
+- Übergreifender Bericht `docs/branche/00-uebergreifend.md` (Zahlen zu Testphasen, Bezahlschranken, Bindung).
+- Deutsche Store-Daten, Reddit-Stimmen, die dünn belegten Apps (Stilfaden, Kaufradar, Zutatenklar, Pfotencheck,
+  Entdeckerfuchs, Lächelcheck, Leichtraum, Handfest, Restlos, Menüwahl).
+- Namensprüfung Restlos (im Store gibt es „Restlos Glücklich“).

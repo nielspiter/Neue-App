@@ -1,0 +1,35 @@
+# Zweitprüfung: ein zweites KI-Modell (OpenAI) sieht die Bildschirmfotos gegen Soll-Konzept und Messlatte durch.
+# Start: App-Namen (einer je Zeile) in docs/qualitaet/zweitpruefung/anfrage.txt eintragen und hochladen.
+# Kosten: wenige Cent je App; Deckel und Protokoll siehe docs/qualitaet/kosten.md.
+name: Zweitprüfung
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "docs/qualitaet/zweitpruefung/anfrage.txt"
+
+concurrency:
+  group: zweitpruefung-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zweites Modell befragen
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python3 scripts/zweitpruefung.py $(grep -v '^#' docs/qualitaet/zweitpruefung/anfrage.txt | tr '\n' ' ')
+      - name: Berichte ins Repo legen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/qualitaet/zweitpruefung docs/qualitaet/kosten.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Zweitprüfung: Berichte"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
