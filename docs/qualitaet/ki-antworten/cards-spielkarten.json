@@ -1,0 +1,86 @@
+{
+ "foto": {
+  "title": "File:Print, trade-card (BM 2004,1031.2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Print,_trade-card_(BM_2004,1031.2).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Print%2C_trade-card_%28BM_2004%2C1031.2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Kein einzelnes Trading Card erkennbar",
+    "Bild zeigt eher ein Buch, Heft oder Karton als eine Sammelkarte",
+    "starke Unschärfe und keine Kartendetails sichtbar"
+   ],
+   "summary": "Auf dem Foto ist keine einzelne Sammelkarte zu erkennen, daher ist keine seriöse Identifikation oder Preisbestimmung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine Sammelkarte erkennbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine Sammelkarte erkennbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine Sammelkarte erkennbar ist."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine sinnvolle Bewertung oder Grading-Empfehlung möglich, da keine Karte identifizierbar ist."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Kartenmerkmale sichtbar; Echtheit nicht beurteilbar."
+  },
+  "care_tips": [
+   "Bitte ein scharfes Foto der Vorderseite und Rückseite einer einzelnen Karte hochladen.",
+   "Die Karte möglichst gerade, bei gutem Licht und ohne Hülle fotografieren.",
+   "Falls vorhanden, ein Nahbild von Ecken und Kanten ergänzen."
+  ],
+  "search_query": "",
+  "note": "Das Bild zeigt keine erkennbare Sammelkarte, sondern wirkt wie ein Buch oder ein anderes Objekt."
+ }
+}
