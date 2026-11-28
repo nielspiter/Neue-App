@@ -1,0 +1,55 @@
+{
+ "foto": {
+  "title": "File:Papyrus Berlin 8155 (paper) (back).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Papyrus_Berlin_8155_(paper)_(back).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Papyrus_Berlin_8155_%28paper%29_%28back%29.jpg/1280px-Papyrus_Berlin_8155_%28paper%29_%28back%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_letter": false,
+  "sender": {
+   "name": "",
+   "kind": "other"
+  },
+  "subject": "",
+  "letter_date": "",
+  "letter_type": "other",
+  "summary": "Das Bild zeigt keinen modernen amtlichen Brief aus Deutschland. Es ist ein altes handgeschriebenes arabisches Dokument oder Papyrus, aber der Inhalt ist hier nicht sicher lesbar.",
+  "key_points": [],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Bild prüfen",
+    "detail": "Das Dokument wirkt historisch und nicht wie ein aktuelles Schreiben von einer Behörde, Bank oder Versicherung."
+   },
+   {
+    "title": "Lesbarkeit klären",
+    "detail": "Für eine genaue Übersetzung braucht man eine bessere Aufnahme oder eine Transkription des Textes."
+   },
+   {
+    "title": "Archiv kontaktieren",
+    "detail": "Da unten ein Museumsvermerk steht, kann das SMB Ägyptisches Museum und Papyrussammlung vielleicht bei der Einordnung helfen."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": "Es geht nicht um einen aktuellen deutschen Bescheid oder eine formale Forderung, sondern um ein historisches Schriftstück."
+  },
+  "note": "Der Text ist alt und stark verblasst; einzelne Wörter sind nicht zuverlässig lesbar."
+ }
+}
