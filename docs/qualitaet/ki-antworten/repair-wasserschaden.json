@@ -1,0 +1,83 @@
+{
+ "foto": {
+  "title": "File:Ceiling water damage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ceiling_water_damage.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Ceiling_water_damage.jpg/1280px-Ceiling_water_damage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 3.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Feuchtigkeits- und Wasserschaden an der Decke",
+   "category": "damp_mold",
+   "summary": "Auf der abgehängten Decke ist ein deutlich verfärbter, aufgewölbter und beschädigter Bereich zu sehen. Das spricht für länger eingedrungene Feuchtigkeit oder einen aktiven Wasserschaden oberhalb der Decke.",
+   "likely_cause": "Am wahrscheinlichsten ist ein Leck aus einer Leitung, einem Bad darüber, einer undichten Fuge oder eindringendes Wasser von oben; durch die beschädigte Deckenkonstruktion ist auch ein verdeckter Folgeschaden möglich."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Wenn das nicht bald behoben wird, kann sich der Schaden ausbreiten, Schimmel entstehen und die Decke weiter aufweichen oder Teile können abfallen.",
+  "safety": {
+   "hazard": "water",
+   "pro_only": true,
+   "immediate_actions": [
+    "Bereich darunter nicht weiter benutzen und nichts unter der betroffenen Stelle lagern.",
+    "Falls darüber Wasserleitungen, Bad oder Heizung verlaufen: Wasserzufuhr nach Möglichkeit prüfen und bei sichtbarem Austritt sofort absperren.",
+    "Wenn die Decke weich wird, sich weiter verfärbt oder tropft: Bereich absperren und nicht unter der Stelle aufhalten."
+   ],
+   "warning": "Es kann noch aktiv Wasser nachlaufen und die Decke kann plötzlich nachgeben."
+  },
+  "trade": "Installateur / Sanitärbetrieb, ggf. zusätzlich Trocknungsfirma und Maler nach der Lecksuche",
+  "pro_cost": {
+   "low": 350,
+   "typical": 900,
+   "high": 2200,
+   "currency": "EUR"
+  },
+  "pro_hours": 2.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Leckprüfung / Ursachenprüfung",
+    "low": 120,
+    "high": 250
+   },
+   {
+    "label": "Kleinreparatur an Leitung oder Dichtung, falls zugänglich",
+    "low": 80,
+    "high": 350
+   },
+   {
+    "label": "Öffnen/Sichern der beschädigten Deckenstelle",
+    "low": 100,
+    "high": 400
+   },
+   {
+    "label": "Trocknung und anschließende Wiederherstellung der Oberfläche",
+    "low": 50,
+    "high": 1200
+   }
+  ],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": [
+    "Sobald die Ursache nicht eindeutig oberflächlich sichtbar ist.",
+    "Wenn die Decke weich, aufgequollen oder instabil wirkt.",
+    "Wenn Wasser aus einer Leitung, dem Bad darüber oder der Decke kommt."
+   ]
+  },
+  "who_pays": "Wenn Sie Mieter sind, ist so ein Feuchtigkeits- oder Wasserschaden meist Sache des Vermieters; melden Sie ihn sofort schriftlich und reparieren Sie nichts auf eigene Faust.",
+  "questions_for_pro": [
+   "Ist die Lecksuche im Preis enthalten oder wird sie separat berechnet?",
+   "Prüfen Sie nur die sichtbare Stelle oder auch Leitungen / Bad darüber?",
+   "Müssen Teile der Decke geöffnet werden, um die Ursache sicher zu finden?",
+   "Ist Trocknung, Schimmelprüfung und Wiederherstellung im Angebot enthalten?",
+   "Bekomme ich einen schriftlichen Bericht für Vermieter oder Versicherung?"
+  ],
+  "confidence": "high",
+  "note": "Auf dem Foto ist nur der Wasserschaden an der Decke zu sehen; die eigentliche Ursache darüber ist nicht sichtbar."
+ }
+}

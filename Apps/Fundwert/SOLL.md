@@ -3,6 +3,42 @@
 Stand: 2026-11-28 · Punktzahl: Selbstbewertung 76 (Messlatte 1.2), **Gegenprüfung 58,2** (Messlatte 2.0: „erfüllt“ nur
 mit Foto, Test oder Messwert). Runde 2 behebt die Befunde der Gegenprüfung; neue Prüfung steht aus.
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand des Codes: Sammelzweig `319e6f0`, 10 Bildschirmfotos in `docs/screenshots`
+
+Regel der Prüfung: „erfüllt“ gibt es nur mit Beleg (Bildschirmfoto, Test, Messwert). Was nur im Code steht, obwohl ein
+Foto oder eine Messung möglich wäre, zählt als „teilweise“ (Messlatte 2.0, Belegstufe). Nur diese Zahl zählt für die
+Übersicht. Nach jeder Runde wird neu geprüft.
+
+**Geprüfte Punktzahl: 58,2 von 100** (Selbstbewertung: 76) · Teil A 23,8 (25 von 42) · Teil B 10,0 (4 von 8) · Eigenes Soll 24,4 (22 von 36)
+
+Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+
+| Punkt | Geprüft | Grund |
+| --- | --- | --- |
+| A1, A8, A14, A16, A18, P1, P5, P6, V4 | erfüllt | an Fotos zu sehen (3 gratis, „Erkannt an“, „Datiert nach“, „Als Nächstes“, Bestandsliste frei, 2 Seiten Fragen) |
+| A3, A4 ⛔ | teilweise | Foto der Bezahlseite ohne Preis („Abos konnten nicht geladen werden“) |
+| A7, P2 | teilweise | Im Soll: „keine einzelne Wertzahl“. Im Foto Flohmarkt steht „180 € Wertvorsprung“, im Ergebnis „um 1890“. Die Wert-Spanne selbst ist im Ergebnis-Foto nicht zu sehen (unterhalb) |
+| A11, B5.2, P4 | teilweise | „Angaben ergänzen“ nur im Code, kein Foto, nicht im Ergebnis |
+| A12 ⛔, F3 | teilweise | Foto: „Meissen … Bestimmung: sicher“ und am Flohmarkt „Schnäppchen. Zugreifen lohnt sich.“ Meissen-Marken werden sehr oft nachgemacht. „Sicher“ plus Kaufaufforderung wirkt wie eine Echtheitsaussage, obwohl weiter unten das Gegenteil steht |
+| A13, B5.1 | teilweise | keine Preisquelle, kein Stand; Text „Was Privatleute heute realistisch bekommen“ behauptet mehr, als eine KI-Schätzung hergibt |
+| A17 | teilweise | Satz vor der Kamera nur im Code; „dort nicht gespeichert“ ist zu absolut |
+| A19 ⛔ | teilweise | Knopf „Stück einschätzen“ verdeckt Zeilen und Preise (Sammlung, Flohmarkt, Start); dunkler Modus: rote Zahl und Link kaum lesbar |
+| A21 ⛔ | offen | kein Zustimmungs-Bildschirm |
+| B5.3, B5.4 | teilweise | Kaufpreis und Neuwert fehlen; Export nur als Text |
+| V1, V2, P8 | teilweise | zwei Stufen, zwei Preise und Gutachter-Karte sind in keinem Foto zu sehen |
+| V3 | teilweise | Foto zeigt das Urteil, aber ohne Sicherheitsstufe |
+| F1, F4 | teilweise | keine Testfotos |
+| F2 | teilweise | Entscheidung „Versichern“ auf Grundlage einer KI-Schätzung, obwohl das Soll Versicherungswerte ausschließt |
+| F5 | teilweise | „Geschätzter Gesamtwert 890–1.960 €“ ist groß und golden der Blickfang der Startseite und ein Verkaufsargument der Bezahlseite |
+
+**Die drei wichtigsten Mängel**
+1. „Bestimmung: sicher“ bei Meissen und „Schnäppchen, zugreifen“: Die App drängt zum Kauf auf Basis eines Fotos. Das ist der Fehler der Konkurrenz (überhöhte Werte) in neuer Form.
+2. Der Vorsprung (zwei Sicherheitsstufen, zwei Preise, Gutachter-Hinweis) ist in keinem Foto belegt und nie mit Testfotos geprüft (Alltagsware, Nachbau).
+3. Schwebender Knopf verdeckt Inhalte; Bezahlseite ohne sichtbaren Preis.
+
+
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Fundwert“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 15. Gruppe der Messlatte: B5. Übernommen aus der Bauvorgabe `docs/soll/Fundwert.md`
 (Abschnitte 1 bis 9 unverändert bis auf die Spalte „Stand“).
