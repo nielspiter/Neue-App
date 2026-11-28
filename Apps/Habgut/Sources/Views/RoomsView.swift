@@ -1,0 +1,175 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Alle Räume; ein Raum öffnet seine Liste.
+struct RoomsView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Room.createdAt) private var rooms: [Room]
+    @Binding var openRoom: Room?
+    let onScan: (Room?) -> Void
+
+    @State private var showAdd = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 10) {
+                    ForEach(rooms) { room in
+                        Button { openRoom = room } label: { RoomRow(room: room) }
+                            .buttonStyle(.plain)
+                    }
+                    Button { showAdd = true } label: {
+                        Label(T("rooms.add"), systemImage: "plus")
+                            .font(theme.font(.body, weight: .semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(14)
+                            .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius).stroke(style: StrokeStyle(lineWidth: 1, dash: [5])).foregroundStyle(theme.accent.opacity(0.6)))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(theme.accent)
+                }
+                .padding(20)
+                .padding(.bottom, 80)
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.rooms"))
+            .navigationDestination(item: $openRoom) { room in
+                RoomDetailView(room: room, onScan: { onScan(room) })
+            }
+            .confirmationDialog(T("rooms.add"), isPresented: $showAdd, titleVisibility: .visible) {
+                ForEach(RoomKind.allCases) { kind in
+                    Button(kind.title) { add(kind) }
+                }
+            }
+        }
+    }
+
+    private func add(_ kind: RoomKind) {
+        let sameKind = rooms.filter { $0.kind == kind }.count
+        let room = Room(kind: kind, name: sameKind == 0 ? kind.title : "\(kind.title) \(sameKind + 1)")
+        context.insert(room)
+        try? context.save()
+        openRoom = room
+    }
+}
+
+/// Liste eines Raums mit Summe, Foto-Erfassung und Eintragen von Hand.
+struct RoomDetailView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Bindable var room: Room
+    let onScan: () -> Void
+
+    @State private var editing: Item?
+    @State private var confirmDelete = false
+    @State private var renaming = false
+    @State private var newName = ""
+
+    var body: some View {
+        List {
+            Section {
+                TotalsBlock(totals: room.totals)
+                    .padding(.vertical, 6)
+                Button(action: onScan) {
+                    Label(room.items.isEmpty ? T("roomdetail.scan.first") : T("roomdetail.scan.more"), systemImage: "camera.viewfinder")
+                        .font(theme.font(.body, weight: .semibold))
+                }
+                Button(action: addManually) {
+                    Label(T("roomdetail.manual"), systemImage: "square.and.pencil")
+                }
+            } footer: {
+                Text(T("roomdetail.manual.free"))
+            }
+
+            if !room.items.isEmpty {
+                Section(T("roomdetail.items")) {
+                    ForEach(room.sortedItems) { item in
+                        Button { editing = item } label: { ItemRow(item: item) }
+                            .buttonStyle(.plain)
+                    }
+                    .onDelete { offsets in
+                        let list = room.sortedItems
+                        for index in offsets { context.delete(list[index]) }
+                        try? context.save()
+                    }
+                }
+            }
+
+            Section {
+                Button(T("roomdetail.rename")) {
+                    newName = room.name
+                    renaming = true
+                }
+                Button(T("roomdetail.delete"), role: .destructive) { confirmDelete = true }
+            }
+        }
+        .navigationTitle(room.name)
+        .sheet(item: $editing) { item in
+            NavigationStack { ItemEditView(item: item) }
+        }
+        .alert(T("roomdetail.rename"), isPresented: $renaming) {
+            TextField(T("roomdetail.rename"), text: $newName)
+            Button(T("common.save")) {
+                let trimmed = newName.trimmingCharacters(in: .whitespaces)
+                if !trimmed.isEmpty { room.name = trimmed }
+                try? context.save()
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+        .confirmationDialog(T("roomdetail.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("roomdetail.delete"), role: .destructive) {
+                context.delete(room)
+                try? context.save()
+                dismiss()
+            }
+        } message: {
+            Text(T("roomdetail.delete.message", "\(room.items.count)"))
+        }
+    }
+
+    private func addManually() {
+        let item = Item(name: "", category: .other)
+        context.insert(item)
+        item.room = room
+        editing = item
+    }
+}
+
+/// Zeile eines Eintrags: Foto, Name, Wert mit Herkunft, was noch fehlt.
+struct ItemRow: View {
+    @Environment(\.theme) private var theme
+    let item: Item
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ItemThumb(data: item.photo, category: item.category)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.count > 1 ? "\(item.count) × \(displayName)" : displayName)
+                    .font(theme.font(.body, weight: .semibold))
+                    .lineLimit(2)
+                HStack(spacing: 6) {
+                    SourceTag(source: item.valueSource)
+                    if item.isValuable {
+                        Image(systemName: "diamond.fill").font(.caption2).foregroundStyle(theme.accentSecondary)
+                            .accessibilityLabel(T("result.valuable"))
+                    }
+                }
+                if !item.missingForClaim.isEmpty {
+                    Text(T("item.missing", item.missingForClaim.joined(separator: ", ")))
+                        .font(theme.font(.caption2)).foregroundStyle(.secondary).lineLimit(2)
+                }
+            }
+            Spacer(minLength: 6)
+            Text(item.totalRange.isZero ? "–" : item.totalRange.text)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .multilineTextAlignment(.trailing)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+
+    private var displayName: String { item.name.isEmpty ? T("item.unnamed") : item.name }
+}
