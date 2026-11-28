@@ -321,3 +321,5 @@
 "bargain.verdict.pricey.body" = "Der Preis liegt über dem üblichen Gebrauchtpreis. Mit Geduld zu bekommen, aber handeln lohnt sich.";
 "bargain.verdict.tooHigh.body" = "Solche Teile gehen gebraucht meist deutlich günstiger weg. Gegenangebot machen oder weitersuchen.";
 "result.studio" = "Fotostudio";
+"check.kind" = "Art";
+"listing.f.kind" = "Art: %@";

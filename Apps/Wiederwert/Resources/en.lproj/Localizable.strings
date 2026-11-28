@@ -321,3 +321,5 @@
 "bargain.verdict.pricey.body" = "The price is above the usual second-hand price. Possible with patience, but haggling pays off.";
 "bargain.verdict.tooHigh.body" = "Such items usually sell for clearly less second-hand. Make a counter-offer or keep looking.";
 "result.studio" = "Photo studio";
+"check.kind" = "Item";
+"listing.f.kind" = "Item: %@";

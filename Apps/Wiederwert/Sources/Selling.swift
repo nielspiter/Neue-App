@@ -233,7 +233,10 @@ extension Selling {
     /// Angaben, die vor dem Inserat bestätigt werden müssen (Sperrfehler: erfundene Marke, Material oder Zustand).
     static func factsToConfirm(_ analysis: ResaleAnalysis) -> [CheckedFact] {
         let item = analysis.item
+        let kind = clean(item.category).isEmpty ? clean(item.title) : clean(item.category)
         var facts: [CheckedFact] = [
+            // Art des Teils zuerst (Gegenprüfung 28.11.: falsch benannte Teile müssen beim Bestätigen auffallen).
+            CheckedFact(id: "kind", label: T("check.kind"), value: kind),
             CheckedFact(id: "brand", label: T("check.brand"), value: clean(item.brand).isEmpty ? T("check.noBrand") : clean(item.brand))
         ]
         if !clean(item.size).isEmpty { facts.append(CheckedFact(id: "size", label: T("check.size"), value: clean(item.size))) }
@@ -250,6 +253,7 @@ extension Selling {
         let item = analysis.item
         let title = shorten(clean(analysis.listing.title).isEmpty ? clean(item.title) : clean(analysis.listing.title), to: platform.titleLimit)
         var lines: [String] = []
+        if !clean(item.category).isEmpty { lines.append(T("listing.f.kind", clean(item.category))) }
         if !clean(item.brand).isEmpty { lines.append(T("listing.f.brand", clean(item.brand))) }
         if !clean(item.size).isEmpty { lines.append(T("listing.f.size", clean(item.size))) }
         if !clean(item.material).isEmpty { lines.append(T("listing.f.material", clean(item.material))) }
