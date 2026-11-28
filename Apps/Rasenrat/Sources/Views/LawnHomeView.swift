@@ -44,7 +44,6 @@ struct LawnHomeView: View {
                             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                             .cardSurface()
                     }
-                    actions.rise(appeared, delay: 0.05)
                     monthCard.rise(appeared, delay: 0.1)
                     if lawnChecks.count >= 2 { historyCard.rise(appeared, delay: 0.15) }
                     if !Spots.names(checks).isEmpty { spotsSection.rise(appeared, delay: 0.15) }
@@ -110,19 +109,6 @@ struct LawnHomeView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
             }
-        }
-    }
-
-    private var actions: some View {
-        HStack(spacing: 12) {
-            Button { onScan(.lawn, "") } label: {
-                Label(T("mode.lawn.short"), systemImage: "square.grid.3x3.fill").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.primary)
-            Button { onScan(.weed, "") } label: {
-                Label(T("mode.weed.short"), systemImage: "camera.macro").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.secondary)
         }
     }
 
