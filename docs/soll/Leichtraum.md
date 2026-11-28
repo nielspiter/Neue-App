@@ -74,7 +74,7 @@ mit verlässlichem Vorher und Nachher.
 - **A16 Mehr als ChatGPT:** Plan mit Gedächtnis, Zähler und Serie auf dem Gerät, Vorher-Nachher-Vergleich; zum Mitnehmen eine Spenden- und Verkaufsliste zum Teilen.
 - **A17 Datenschutz-Satz vor dem ersten Foto**, wörtlich nach Messlatte. Zimmerfotos sind sehr privat; der Satz gehört groß vor die Kamera. Export der Listen frei (B5.4).
 - **A18 Fragebogen kurz:** höchstens: Wie viel Zeit am Tag? Was ist dein Warum? Beides steuert Aufgaben und Erinnerung.
-- **A20 ⛔ Schutz und Eigenständigkeit:** keine Bewertung von Menschen oder ihrer Wohnung („Rasen-Note“ für Zimmer gibt es nicht). Kein Heilsversprechen bei ADHS oder ähnlichem; die App ist eine Ordnungshilfe, keine Behandlung.
+- **A20 ⛔ Schutz und Eigenständigkeit:** keine Bewertung von Menschen oder ihrer Wohnung, also auch keine „Ordnungs-Note“ für das Zimmer. Kein Heilsversprechen bei ADHS oder ähnlichem; die App ist eine Ordnungshilfe, keine Behandlung.
 - **A4 ⛔ Kein Wochenabo:** nur Monats- und Jahresprodukt.
 - **B5.1 bis B5.3 (Wert, Inventar):** passen auf diese App sachlich nicht und zählen nach der Regel der Messlatte nicht mit, wenn die App keine Werte zeigt (Vorschlag in Abschnitt 9).
 
