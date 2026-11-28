@@ -10,169 +10,206 @@
   "ingredients": [
    {
     "name": "Eier",
-    "amount": "ca. 6 Stück",
-    "category": "other",
-    "use_within_days": 14,
-    "est_value": 2
+    "amount": "4 Stück",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 1,
+    "confidence": "high"
    },
    {
     "name": "Milch",
-    "amount": "ca. 1,5 Liter",
+    "amount": "ca. 1 Liter",
     "category": "dairy",
-    "use_within_days": 4,
-    "est_value": 1.8
+    "use_within_days": 3,
+    "est_value": 1.2,
+    "confidence": "high"
    },
    {
-    "name": "Joghurt/Drink-Becher",
+    "name": "Joghurt/Quark-Becher",
     "amount": "1 Becher",
     "category": "dairy",
     "use_within_days": 5,
-    "est_value": 0.8
+    "est_value": 0.9,
+    "confidence": "medium"
    },
    {
-    "name": "Butter/Margarine",
+    "name": "Geriebener Käse",
     "amount": "1 Packung",
     "category": "dairy",
-    "use_within_days": 14,
-    "est_value": 1.5
-   },
-   {
-    "name": "Zitronensaft / Zitronenprodukt",
-    "amount": "1 Flasche/Behälter",
-    "category": "other",
-    "use_within_days": 30,
-    "est_value": 2
+    "use_within_days": 7,
+    "est_value": 1.8,
+    "confidence": "medium"
    },
    {
     "name": "Senf",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 60,
-    "est_value": 1.2
-   },
-   {
-    "name": "Mayonnaise",
-    "amount": "1 Flasche",
-    "category": "other",
-    "use_within_days": 30,
-    "est_value": 2
+    "use_within_days": 180,
+    "est_value": 1,
+    "confidence": "high"
    },
    {
     "name": "Ketchup",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 30,
-    "est_value": 1.8
+    "use_within_days": 180,
+    "est_value": 1.2,
+    "confidence": "high"
    },
    {
-    "name": "Saucen und Dressings",
-    "amount": "mehrere Flaschen",
+    "name": "Hot Sauce / scharfe Soße",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Essiggurken",
+    "amount": "1 Glas",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 0
+    "est_value": 1.5,
+    "confidence": "high"
    },
    {
-    "name": "Eingelegtes Gemüse / Gurken / Peperoni",
-    "amount": "mehrere Gläser",
+    "name": "Aubergine",
+    "amount": "1 Stück",
     "category": "produce",
-    "use_within_days": 14,
-    "est_value": 0
+    "use_within_days": 5,
+    "est_value": 1.8,
+    "confidence": "medium"
    },
    {
-    "name": "Käse (Packung/Behälter, vermutlich)",
-    "amount": "1 bis 2 Behälter",
-    "category": "dairy",
-    "use_within_days": 10,
-    "est_value": 2.5
-   },
-   {
-    "name": "Blattsalat / grünes Gemüse",
-    "amount": "1 Schublade mit Gemüse",
+    "name": "Tomaten",
+    "amount": "mehrere",
     "category": "produce",
     "use_within_days": 4,
-    "est_value": 3
+    "est_value": 2.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Blattsalat",
+    "amount": "1 Beutel/Schale",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Zitrone/Limette",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 0.6,
+    "confidence": "low"
+   },
+   {
+    "name": "Bananen",
+    "amount": "2 Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 0.8,
+    "confidence": "medium"
+   },
+   {
+    "name": "Kräuter/Gewürze im Glas",
+    "amount": "mehrere Gläser",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 6,
+    "confidence": "low"
    }
   ],
   "recipes": [
    {
-    "title": "Schnelle Gemüse-Omeletts mit Käse",
-    "minutes": 15,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Eier",
-     "Milch",
-     "Käse (Packung/Behälter, vermutlich)",
-     "Butter/Margarine",
-     "Blattsalat / grünes Gemüse"
-    ],
-    "missing": [
-     "Zwiebel",
-     "Paprika",
-     "Brot"
-    ],
-    "steps": [
-     "Eier mit einem Schuss Milch verquirlen und leicht würzen.",
-     "Gemüse klein schneiden und in Butter kurz anbraten.",
-     "Eimasse in die Pfanne geben und stocken lassen.",
-     "Käse darüberstreuen, zusammenklappen und fertig garen.",
-     "Mit etwas Salat oder eingelegtem Gemüse servieren."
-    ],
-    "kcal_per_serving": 420
-   },
-   {
-    "title": "Warmer Kartoffel-Eiersalat ohne Kartoffeln? - Frischer Fridge-Salat mit Ei und Pickles",
+    "title": "Gemüse-Omelett mit Käse",
     "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Eier",
-     "Senf",
-     "Mayonnaise",
-     "Eingelegtes Gemüse / Gurken / Peperoni",
-     "Blattsalat / grünes Gemüse"
+     "Milch",
+     "Geriebener Käse",
+     "Tomaten",
+     "Blattsalat",
+     "Senf"
     ],
     "missing": [
-     "Kartoffeln",
-     "Apfel",
-     "Joghurt"
+     "Butter oder Öl"
     ],
     "steps": [
-     "Eier hart kochen, abschrecken und grob hacken.",
-     "Salat/Gemüse aus dem Kühlschrank putzen und klein schneiden.",
-     "Senf und Mayonnaise zu einem schnellen Dressing verrühren.",
-     "Eier, Gemüse und einige eingelegte Stücke mischen.",
-     "Mit Dressing vermengen und sofort servieren."
+     "Eier mit Milch verquirlen und mit Salz und Pfeffer würzen.",
+     "Tomaten klein schneiden und kurz in einer Pfanne anbraten.",
+     "Eimasse in die Pfanne geben und bei mittlerer Hitze stocken lassen.",
+     "Käse darüberstreuen, kurz schmelzen lassen und zusammenklappen.",
+     "Mit etwas Blattsalat und einem kleinen Senf-Dressing servieren."
     ],
-    "kcal_per_serving": 350
-   },
-   {
-    "title": "Schneller Auflauf mit Ei, Milch und Käse",
-    "minutes": 35,
-    "difficulty": "medium",
-    "servings": 2,
-    "uses": [
+    "kcal_per_serving": 380,
+    "animal_products": [
      "Eier",
      "Milch",
-     "Käse (Packung/Behälter, vermutlich)",
-     "Butter/Margarine",
-     "Blattsalat / grünes Gemüse"
+     "Geriebener Käse"
+    ]
+   },
+   {
+    "title": "Ofengemüse mit Joghurt-Dip",
+    "minutes": 35,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Aubergine",
+     "Tomaten",
+     "Joghurt/Quark-Becher",
+     "Zitrone/Limette",
+     "Kräuter/Gewürze im Glas"
     ],
     "missing": [
-     "Toastbrot",
-     "Mehl",
-     "Muskat"
+     "Knoblauch",
+     "Zwiebel"
     ],
     "steps": [
-     "Ofen auf 180 °C vorheizen und eine kleine Form einfetten.",
-     "Eier mit Milch verquirlen und kräftig würzen.",
-     "Gemüse klein schneiden und in die Form geben.",
-     "Eiermilch darüber gießen und Käse darüberstreuen.",
-     "30 Minuten backen, bis die Mitte gestockt ist."
+     "Ofen auf 220 °C vorheizen und Aubergine sowie Tomaten in Stücke schneiden.",
+     "Gemüse mit Öl, Salz und Pfeffer mischen und auf ein Blech geben.",
+     "Alles 20 bis 25 Minuten rösten, bis es weich und leicht gebräunt ist.",
+     "Joghurt mit etwas Zitronen- oder Limettensaft und Kräutern verrühren.",
+     "Ofengemüse mit dem Dip servieren."
     ],
-    "kcal_per_serving": 460
+    "kcal_per_serving": 220,
+    "animal_products": [
+     "Joghurt/Quark-Becher"
+    ]
+   },
+   {
+    "title": "Herzhafter Salat mit Gurken, Tomaten und Ei",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Blattsalat",
+     "Tomaten",
+     "Essiggurken",
+     "Eier",
+     "Senf",
+     "Ketchup"
+    ],
+    "missing": [
+     "Essig",
+     "Öl"
+    ],
+    "steps": [
+     "Eier hart kochen, abschrecken und schälen.",
+     "Blattsalat, Tomaten und Essiggurken in eine Schüssel geben.",
+     "Eier in Scheiben schneiden und darüber verteilen.",
+     "Aus Senf, etwas Ketchup, Essig und Öl ein schnelles Dressing rühren.",
+     "Alles mischen und sofort servieren."
+    ],
+    "kcal_per_serving": 290,
+    "animal_products": [
+     "Eier"
+    ]
    }
   ],
-  "tip": "Verbrauche die Milch, den Käse und das Blattgemüse zuerst, weil sie am schnellsten verderben."
+  "tip": "Verbrauch zuerst die Milch, den Joghurt und die frischen Tomaten, da sie am schnellsten verderben."
  }
 }

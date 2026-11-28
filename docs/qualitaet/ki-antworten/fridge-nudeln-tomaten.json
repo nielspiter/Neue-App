@@ -1,0 +1,94 @@
+{
+ "foto": {
+  "title": "File:Pasta e fagioli cannellini.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pasta_e_fagioli_cannellini.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Pasta_e_fagioli_cannellini.jpg/1280px-Pasta_e_fagioli_cannellini.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Pasta (Penne) mit weißen Bohnen",
+    "amount": "ca. 1 Teller Portion",
+    "category": "grains",
+    "use_within_days": 2,
+    "est_value": 2.5,
+    "confidence": "medium"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Schnelle Bohnen-Pasta aus der Pfanne",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Pasta (Penne) mit weißen Bohnen"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Knoblauch",
+     "Tomatenmark"
+    ],
+    "steps": [
+     "Zwiebel und Knoblauch fein hacken und in etwas Öl anschwitzen.",
+     "Tomatenmark kurz mitrösten und mit etwas Wasser oder Brühe ablöschen.",
+     "Die Bohnen-Pasta dazugeben und alles 3–5 Minuten sanft erhitzen.",
+     "Falls nötig mit Salz und Pfeffer abschmecken und sofort servieren."
+    ],
+    "kcal_per_serving": 420,
+    "animal_products": []
+   },
+   {
+    "title": "Überbackene Bohnen-Pasta",
+    "minutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Pasta (Penne) mit weißen Bohnen"
+    ],
+    "missing": [
+     "Käse",
+     "Milch",
+     "Butter"
+    ],
+    "steps": [
+     "Den Ofen auf 200 °C vorheizen.",
+     "Die Bohnen-Pasta in eine kleine Auflaufform geben und mit etwas Milch cremiger machen.",
+     "Mit geriebenem Käse bestreuen und ein paar Butterflöckchen daraufgeben.",
+     "10–12 Minuten backen, bis die Oberfläche goldbraun ist."
+    ],
+    "kcal_per_serving": 520,
+    "animal_products": [
+     "Käse",
+     "Milch",
+     "Butter"
+    ]
+   },
+   {
+    "title": "Bohnen-Pasta-Suppe",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Pasta (Penne) mit weißen Bohnen"
+    ],
+    "missing": [
+     "Karotte",
+     "Sellerie",
+     "Gemüsebrühe"
+    ],
+    "steps": [
+     "Karotte und Sellerie klein würfeln und kurz anschwitzen.",
+     "Mit Wasser und Gemüsebrühe aufgießen und 8 Minuten köcheln lassen.",
+     "Die Bohnen-Pasta einrühren und weitere 3–4 Minuten erhitzen.",
+     "Mit Pfeffer abschmecken und heiß servieren."
+    ],
+    "kcal_per_serving": 360,
+    "animal_products": []
+   }
+  ],
+  "tip": "Das Gericht am besten noch heute essen, da es bereits gekocht aussieht und schnell an Qualität verliert."
+ }
+}

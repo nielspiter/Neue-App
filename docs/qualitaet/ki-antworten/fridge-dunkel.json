@@ -1,0 +1,171 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "etwa 6 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.8,
+    "confidence": "medium"
+   },
+   {
+    "name": "Milch",
+    "amount": "1 Flasche (teilweise sichtbar)",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Joghurt/Quark-Becher",
+    "amount": "mehrere Becher (teils verdeckt)",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 2.5,
+    "confidence": "low"
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1,
+    "confidence": "high"
+   },
+   {
+    "name": "Mayonnaise",
+    "amount": "1 Glas/Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Ketchup/Grillsauce",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Getränke (Limonade/Cola)",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 6,
+    "confidence": "medium"
+   },
+   {
+    "name": "Einlegegemüse/Glaswaren (vermutlich Gurken/Antipasti)",
+    "amount": "1-2 Gläser",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2.5,
+    "confidence": "low"
+   },
+   {
+    "name": "Brot/Toast",
+    "amount": "1 Packung",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 2,
+    "confidence": "low"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Eiersalat-Sandwich mit Senf und Mayo",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Senf",
+     "Mayonnaise",
+     "Brot/Toast"
+    ],
+    "missing": [
+     "Salatblätter",
+     "Zwiebel"
+    ],
+    "steps": [
+     "Eier hart kochen, abschrecken und schälen.",
+     "Eier klein schneiden und mit Mayonnaise sowie etwas Senf verrühren.",
+     "Nach Wunsch mit Salz und Pfeffer abschmecken.",
+     "Brot toasten oder frisch verwenden und den Eiersalat darauf verteilen.",
+     "Mit Salat oder Zwiebel belegen und servieren."
+    ],
+    "kcal_per_serving": 420,
+    "animal_products": [
+     "Eier",
+     "Mayonnaise"
+    ]
+   },
+   {
+    "title": "Schnelles Rührei mit Joghurt-Dip",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Milch",
+     "Joghurt/Quark-Becher"
+    ],
+    "missing": [
+     "Frühlingszwiebel",
+     "Kräuter"
+    ],
+    "steps": [
+     "Eier mit einem Schuss Milch verquirlen.",
+     "Die Mischung in einer Pfanne bei mittlerer Hitze stocken lassen und zu Rührei rühren.",
+     "Joghurt oder Quark glatt rühren und mit Salz sowie Pfeffer würzen.",
+     "Rührei zusammen mit dem Dip servieren.",
+     "Nach Wunsch mit Kräutern oder Frühlingszwiebel toppen."
+    ],
+    "kcal_per_serving": 260,
+    "animal_products": [
+     "Eier",
+     "Milch",
+     "Joghurt/Quark-Becher"
+    ]
+   },
+   {
+    "title": "Warmer Kartoffel-Eiersalat mit Senf-Mayo",
+    "minutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Senf",
+     "Mayonnaise"
+    ],
+    "missing": [
+     "Kartoffeln",
+     "Essig"
+    ],
+    "steps": [
+     "Kartoffeln kochen und in Scheiben schneiden.",
+     "Eier hart kochen und grob hacken.",
+     "Mayonnaise mit etwas Senf und einem Spritzer Essig verrühren.",
+     "Kartoffeln und Eier mit dem Dressing mischen.",
+     "Warm oder lauwarm servieren und nach Wunsch mit Gewürzgurken ergänzen."
+    ],
+    "kcal_per_serving": 380,
+    "animal_products": [
+     "Eier",
+     "Mayonnaise"
+    ]
+   }
+  ],
+  "tip": "Verderbliche Milchprodukte und Eier am besten vorne lagern und in den nächsten Tagen verbrauchen."
+ }
+}

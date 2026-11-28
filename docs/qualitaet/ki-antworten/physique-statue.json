@@ -1,0 +1,25 @@
+{
+ "foto": {
+  "title": "File:Marble statue of Hermes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Marble_statue_of_Hermes.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Marble_statue_of_Hermes.jpg/1280px-Marble_statue_of_Hermes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "usable": false,
+  "issue": "no_person",
+  "body_fat": {
+   "low": 0,
+   "high": 0
+  },
+  "confidence": "low",
+  "summary": "",
+  "regions": [],
+  "strengths": [],
+  "focus": [],
+  "posture": "",
+  "change_vs_previous": "",
+  "wellbeing_flag": false,
+  "note": "Auf dem Bild ist keine echte Person erkennbar. Bitte lade ein klares Frontfoto von dir hoch, idealerweise zusätzlich ein Seiten- oder Rückenfoto, in guter Beleuchtung, aufrechter entspannter Haltung und mit eng anliegender Kleidung oder Sportkleidung."
+ }
+}

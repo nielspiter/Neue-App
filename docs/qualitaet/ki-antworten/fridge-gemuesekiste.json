@@ -1,0 +1,175 @@
+{
+ "foto": {
+  "title": "File:Outdoor market fruit and vegetable stall Market Place Romford London 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg/1280px-Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Weißkohl",
+    "amount": "3 Köpfe",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 4.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Blumenkohl",
+    "amount": "1 Kiste",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 3.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Auberginen",
+    "amount": "1 Kiste",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 5,
+    "confidence": "high"
+   },
+   {
+    "name": "Grüne Trauben",
+    "amount": "mehrere Schalen",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 6,
+    "confidence": "high"
+   },
+   {
+    "name": "Bananen",
+    "amount": "1 Kiste",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 4,
+    "confidence": "high"
+   },
+   {
+    "name": "Kokosnüsse",
+    "amount": "1 Kiste",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 4,
+    "confidence": "high"
+   },
+   {
+    "name": "Gurken",
+    "amount": "1 Kiste",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 5,
+    "confidence": "high"
+   },
+   {
+    "name": "Lauch",
+    "amount": "1 Kiste",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 4,
+    "confidence": "high"
+   },
+   {
+    "name": "Dill",
+    "amount": "mehrere Bündel",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 3,
+    "confidence": "high"
+   },
+   {
+    "name": "Petersilie",
+    "amount": "1 Bündel",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1.5,
+    "confidence": "high"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gebratene Auberginen mit Gurke-Dill-Salat",
+    "minutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Auberginen",
+     "Gurken",
+     "Dill",
+     "Petersilie"
+    ],
+    "missing": [
+     "Zitrone",
+     "Joghurt",
+     "Knoblauch"
+    ],
+    "steps": [
+     "Auberginen in Scheiben schneiden und in etwas Öl goldbraun braten.",
+     "Gurken klein würfeln und mit gehacktem Dill und Petersilie mischen.",
+     "Für das Dressing Zitronensaft, Joghurt und fein gehackten Knoblauch verrühren.",
+     "Die warmen Auberginen mit dem Gurkensalat anrichten und das Dressing darübergeben.",
+     "Nach Wunsch mit Salz und Pfeffer abschmecken."
+    ],
+    "kcal_per_serving": 210,
+    "animal_products": [
+     "Joghurt"
+    ]
+   },
+   {
+    "title": "Blumenkohl-Bananen-Curry mit Lauch",
+    "minutes": 30,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Blumenkohl",
+     "Lauch",
+     "Bananen"
+    ],
+    "missing": [
+     "Currypaste oder Currypulver",
+     "Kokosmilch",
+     "Reis"
+    ],
+    "steps": [
+     "Lauch in Ringe schneiden und kurz in Öl anschwitzen.",
+     "Blumenkohl in Röschen teilen und dazugeben.",
+     "Bananen in Stücke schneiden, mit Currypaste und Kokosmilch in den Topf geben.",
+     "Alles 15 bis 20 Minuten sanft köcheln lassen, bis der Blumenkohl weich ist.",
+     "Mit Reis servieren und nach Geschmack würzen."
+    ],
+    "kcal_per_serving": 380,
+    "animal_products": []
+   },
+   {
+    "title": "Weißkohl-Pfanne mit Trauben und Kräutern",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Weißkohl",
+     "Grüne Trauben",
+     "Dill",
+     "Petersilie"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Essig",
+     "Brot"
+    ],
+    "steps": [
+     "Weißkohl fein schneiden und in einer großen Pfanne anbraten.",
+     "Eine kleine Zwiebel dazugeben und alles weich und leicht gebräunt garen.",
+     "Grüne Trauben halbieren und in den letzten 2 Minuten unterheben.",
+     "Mit gehacktem Dill und Petersilie abschließen und mit etwas Essig abrunden.",
+     "Warm mit Brot servieren."
+    ],
+    "kcal_per_serving": 180,
+    "animal_products": []
+   }
+  ],
+  "tip": "Empfindliche Kräuter und Gurken am besten heute oder morgen verbrauchen."
+ }
+}

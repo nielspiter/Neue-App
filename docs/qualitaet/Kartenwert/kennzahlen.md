@@ -1,6 +1,6 @@
 # Kennzahlen Kartenwert
 
-Stand: 2026-11-28 18:17 UTC. 1 von 16 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-28 19:58 UTC. 1 von 16 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
@@ -20,4 +20,4 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
 | Bild-Ähnlichkeit zur ähnlichsten Schwester-App | noch nicht gemessen | < 90 % (vorläufig) | offen | Grenzwert nach erster Messung festlegen |
-| Gleiche Sätze wie die ähnlichste Schwester-App | 2 % (mit Stilfaden) | < 15 % (vorläufig) | erfüllt |  |
+| Gleiche Sätze wie die ähnlichste Schwester-App | 2 % (mit Fundwert) | < 15 % (vorläufig) | erfüllt |  |

@@ -1,0 +1,174 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Milch",
+    "amount": "ca. 1/2 Gallone",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 2,
+    "confidence": "high"
+   },
+   {
+    "name": "Eier",
+    "amount": "ca. 6 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Joghurt/Quark-Becher",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 0.8,
+    "confidence": "medium"
+   },
+   {
+    "name": "Zitronen oder Limetten",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Sauerteig- oder Sandwichbrot",
+    "amount": "1 Laib/Packung",
+    "category": "grains",
+    "use_within_days": 4,
+    "est_value": 2.5,
+    "confidence": "low"
+   },
+   {
+    "name": "Salatblätter bzw. Blattgemüse",
+    "amount": "1 Behälter/Packung",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2.5,
+    "confidence": "low"
+   },
+   {
+    "name": "Ketchup",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.2,
+    "confidence": "high"
+   },
+   {
+    "name": "Mayonnaise",
+    "amount": "1 Flasche/Glas",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2,
+    "confidence": "high"
+   },
+   {
+    "name": "Salsa/Chili-Sauce",
+    "amount": "1 Glas/Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2,
+    "confidence": "medium"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gemüse-Omelett mit Kräutern und Käse",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Milch",
+     "Joghurt/Quark-Becher",
+     "Salatblätter bzw. Blattgemüse"
+    ],
+    "missing": [
+     "Käse"
+    ],
+    "steps": [
+     "Eier mit etwas Milch, Salz und Pfeffer verquirlen.",
+     "Blattgemüse kurz in einer Pfanne zusammenfallen lassen.",
+     "Eiermasse dazugeben und bei mittlerer Hitze stocken lassen.",
+     "Optional etwas Käse darüberstreuen und das Omelett halbieren."
+    ],
+    "kcal_per_serving": 320,
+    "animal_products": [
+     "Eier",
+     "Milch",
+     "Joghurt/Quark-Becher",
+     "Käse"
+    ]
+   },
+   {
+    "title": "Frühstücks-Toast mit Senf, Ei und Salat",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Sauerteig- oder Sandwichbrot",
+     "Eier",
+     "Senf",
+     "Salatblätter bzw. Blattgemüse",
+     "Ketchup"
+    ],
+    "missing": [],
+    "steps": [
+     "Eier hart oder weich kochen und schälen.",
+     "Brot toasten oder in der Pfanne rösten.",
+     "Mit Senf bestreichen, Salat darauflegen und Ei in Scheiben draufsetzen.",
+     "Nach Wunsch mit etwas Ketchup servieren."
+    ],
+    "kcal_per_serving": 280,
+    "animal_products": [
+     "Eier"
+    ]
+   },
+   {
+    "title": "Joghurt-Zitronen-Dip mit Salat und Brot",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Joghurt/Quark-Becher",
+     "Zitronen oder Limetten",
+     "Salatblätter bzw. Blattgemüse",
+     "Sauerteig- oder Sandwichbrot"
+    ],
+    "missing": [
+     "Knoblauch",
+     "Kräuter"
+    ],
+    "steps": [
+     "Joghurt mit Zitronensaft, Salz und Pfeffer verrühren.",
+     "Falls vorhanden, fein gehackten Knoblauch und Kräuter unterrühren.",
+     "Salatblätter waschen und das Brot rösten.",
+     "Als Dip zum Brot oder als leichter Salat-Dressing servieren."
+    ],
+    "kcal_per_serving": 190,
+    "animal_products": [
+     "Joghurt/Quark-Becher"
+    ]
+   }
+  ],
+  "tip": "Die frischen Sachen wie Milch, Eier und Blattgemüse am besten ganz vorne lagern und zuerst verwenden."
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "foto": {
+  "title": "File:Pizza Bread - Sausage and Red Wine.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pizza_Bread_-_Sausage_and_Red_Wine.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Pizza_Bread_-_Sausage_and_Red_Wine.jpg/1280px-Pizza_Bread_-_Sausage_and_Red_Wine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Zwiebeln",
+    "amount": "mehrere Scheiben auf dem Brot",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 0.2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Tomate",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 0.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Knoblauch",
+    "amount": "1 Knolle",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 0.6,
+    "confidence": "high"
+   },
+   {
+    "name": "Butter",
+    "amount": "1 Becher, teilweise genutzt",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Käse",
+    "amount": "mehrere Scheiben und ein Stück",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 2.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Salami",
+    "amount": "mehrere Scheiben",
+    "category": "meat_fish",
+    "use_within_days": 3,
+    "est_value": 2,
+    "confidence": "high"
+   },
+   {
+    "name": "Brot",
+    "amount": "1 Scheibe belegt, weiteres Brot sichtbar",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 1,
+    "confidence": "medium"
+   },
+   {
+    "name": "Cracker oder Grissini",
+    "amount": "1 Schale",
+    "category": "grains",
+    "use_within_days": 60,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Getränke (Wein/Spirituosen)",
+    "amount": "mehrere Gläser und Flasche",
+    "category": "other",
+    "use_within_days": 365,
+    "est_value": 0,
+    "confidence": "medium"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Überbackenes Brot mit Tomate, Zwiebel und Käse",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Brot",
+     "Tomate",
+     "Zwiebeln",
+     "Käse",
+     "Butter"
+    ],
+    "missing": [
+     "Knoblauch"
+    ],
+    "steps": [
+     "Ofen oder Grill auf hohe Hitze vorheizen.",
+     "Brot mit etwas Butter bestreichen.",
+     "Tomate und Zwiebel in dünne Scheiben schneiden und auflegen.",
+     "Mit Käse belegen und 8–10 Minuten überbacken, bis der Käse schmilzt.",
+     "Optional mit etwas Knoblauch einreiben und sofort servieren."
+    ],
+    "kcal_per_serving": 320,
+    "animal_products": [
+     "Butter",
+     "Käse"
+    ]
+   },
+   {
+    "title": "Antipasti-Teller mit Salami, Käse und Crackern",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Salami",
+     "Käse",
+     "Cracker oder Grissini",
+     "Tomate"
+    ],
+    "missing": [
+     "keine"
+    ],
+    "steps": [
+     "Käse und Salami in Scheiben aufschneiden.",
+     "Tomate in Spalten schneiden.",
+     "Alles auf einem Teller mit Crackern anrichten.",
+     "Nach Wunsch mit etwas Brot ergänzen.",
+     "Sofort als Snack oder Vorspeise servieren."
+    ],
+    "kcal_per_serving": 360,
+    "animal_products": [
+     "Salami",
+     "Käse"
+    ]
+   },
+   {
+    "title": "Warmer Pfannenbrot-Snack mit Butter, Zwiebeln und Käse",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Brot",
+     "Butter",
+     "Zwiebeln",
+     "Käse"
+    ],
+    "missing": [
+     "keine"
+    ],
+    "steps": [
+     "Zwiebeln fein schneiden und in etwas Butter in einer Pfanne glasig braten.",
+     "Brot in derselben Pfanne kurz anrösten oder separat toasten.",
+     "Die Zwiebeln auf das Brot geben und mit Käse belegen.",
+     "Kurz zugedeckt erhitzen, bis der Käse schmilzt.",
+     "Heiß servieren."
+    ],
+    "kcal_per_serving": 280,
+    "animal_products": [
+     "Butter",
+     "Käse"
+    ]
+   }
+  ],
+  "tip": "Die Tomate und die aufgeschnittene Wurst zuerst verbrauchen, Käse und Butter halten meist etwas länger."
+ }
+}

@@ -1,0 +1,171 @@
+{
+ "foto": {
+  "title": "File:Food over a kitchen - 20111001.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Food_over_a_kitchen_-_20111001.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Food_over_a_kitchen_-_20111001.jpg/1280px-Food_over_a_kitchen_-_20111001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Nutella",
+    "amount": "2 Gläser",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 10,
+    "confidence": "high"
+   },
+   {
+    "name": "Kinderschokolade",
+    "amount": "1 Packung",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 2.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Prinzenrolle Kekse",
+    "amount": "1 Packung",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Chips",
+    "amount": "2 Beutel",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 4,
+    "confidence": "medium"
+   },
+   {
+    "name": "Brot",
+    "amount": "mehrere Laibe/Brötchen",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Bananen",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2,
+    "confidence": "high"
+   },
+   {
+    "name": "Tomaten",
+    "amount": "1 Packung",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 2.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Kartoffeln",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 3,
+    "confidence": "medium"
+   },
+   {
+    "name": "Joghurt/Quark-Becher",
+    "amount": "2 Becher",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 2,
+    "confidence": "low"
+   },
+   {
+    "name": "Milch",
+    "amount": "2 Packungen",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 2,
+    "confidence": "medium"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Banane-Nutella-Toast mit Keks-Crunch",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Brot",
+     "Nutella",
+     "Bananen",
+     "Prinzenrolle Kekse"
+    ],
+    "missing": [],
+    "steps": [
+     "Brot toasten oder in der Pfanne kurz rösten.",
+     "Nutella dünn auf beide Portionen streichen.",
+     "Banane in Scheiben schneiden und darauf verteilen.",
+     "Prinzenrolle grob zerbröseln und als Topping darüber geben."
+    ],
+    "kcal_per_serving": 420,
+    "animal_products": [
+     "Milch",
+     "Kakao in Nutella"
+    ]
+   },
+   {
+    "title": "Herzhafte Ofenkartoffeln mit Tomaten",
+    "minutes": 35,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Kartoffeln",
+     "Tomaten"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Käse",
+     "Joghurt"
+    ],
+    "steps": [
+     "Kartoffeln waschen, halbieren und mit Öl, Salz und Pfeffer mischen.",
+     "Im Ofen bei 200 °C etwa 25 bis 30 Minuten backen.",
+     "Tomaten klein schneiden und kurz mitbacken oder roh dazu servieren.",
+     "Mit etwas Joghurt oder Käse servieren, wenn vorhanden."
+    ],
+    "kcal_per_serving": 380,
+    "animal_products": [
+     "Joghurt",
+     "Käse"
+    ]
+   },
+   {
+    "title": "Joghurt-Bananen-Bowl mit Keksstreuseln",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Joghurt/Quark-Becher",
+     "Bananen",
+     "Prinzenrolle Kekse"
+    ],
+    "missing": [
+     "Honig"
+    ],
+    "steps": [
+     "Joghurt in zwei Schalen verteilen.",
+     "Bananen in Scheiben schneiden und darauf geben.",
+     "Kekse zerbröseln und darüberstreuen.",
+     "Nach Wunsch mit etwas Honig süßen."
+    ],
+    "kcal_per_serving": 260,
+    "animal_products": [
+     "Joghurt",
+     "Honig"
+    ]
+   }
+  ],
+  "tip": "Bananen und Tomaten am besten jetzt verbrauchen und Brot bei Nichtgebrauch einfrieren."
+ }
+}

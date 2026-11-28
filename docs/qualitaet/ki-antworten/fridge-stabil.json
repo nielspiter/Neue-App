@@ -1,0 +1,116 @@
+{
+ "foto": {
+  "title": "File:Peanuts, Egg, and Milk (33000737773).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peanuts,_Egg,_and_Milk_(33000737773).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg/1280px-Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Milch",
+    "amount": "ca. 250 ml im Glas",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.2,
+    "confidence": "high"
+   },
+   {
+    "name": "Ei",
+    "amount": "1 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 0.3,
+    "confidence": "high"
+   },
+   {
+    "name": "Kichererbsen (geröstet/gekocht, in der Schale oder als Snack)",
+    "amount": "ca. 1 kleine Schale",
+    "category": "grains",
+    "use_within_days": 5,
+    "est_value": 1.5,
+    "confidence": "medium"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Schnelles Omelett mit Milch",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch"
+    ],
+    "missing": [
+     "Käse"
+    ],
+    "steps": [
+     "Ei mit etwas Milch verquirlen.",
+     "Eine Pfanne erhitzen und die Mischung hineingeben.",
+     "Bei mittlerer Hitze stocken lassen.",
+     "Optional mit Käse füllen, zusammenklappen und servieren."
+    ],
+    "kcal_per_serving": 110,
+    "animal_products": [
+     "Ei",
+     "Milch",
+     "Käse"
+    ]
+   },
+   {
+    "title": "Warme Milch mit Ei-Hafer-Style Frühstückscreme",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Ei"
+    ],
+    "missing": [
+     "Haferflocken",
+     "Zimt"
+    ],
+    "steps": [
+     "Milch in einem kleinen Topf erwärmen.",
+     "Ei in einer Schüssel verquirlen.",
+     "Das Ei unter ständigem Rühren in die warme Milch geben, bis die Mischung leicht andickt.",
+     "Mit Haferflocken und etwas Zimt servieren."
+    ],
+    "kcal_per_serving": 140,
+    "animal_products": [
+     "Milch",
+     "Ei"
+    ]
+   },
+   {
+    "title": "Geröstete Kichererbsen mit Spiegelei und Milchdip",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Kichererbsen",
+     "Ei",
+     "Milch"
+    ],
+    "missing": [
+     "Paprikapulver",
+     "Zitrone"
+    ],
+    "steps": [
+     "Kichererbsen in einer Pfanne kurz anrösten.",
+     "Mit Paprikapulver würzen.",
+     "Das Ei als Spiegelei braten.",
+     "Milch mit etwas Zitronensaft zu einem einfachen Dip verrühren und alles zusammen servieren."
+    ],
+    "kcal_per_serving": 180,
+    "animal_products": [
+     "Ei",
+     "Milch"
+    ]
+   }
+  ],
+  "tip": "Milch und Ei am besten bald verbrauchen und bis dahin kühl lagern."
+ }
+}

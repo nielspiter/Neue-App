@@ -13,89 +13,99 @@
     "amount": "ca. 250 ml im Glas",
     "category": "dairy",
     "use_within_days": 3,
-    "est_value": 0.3
+    "est_value": 0.25,
+    "confidence": "high"
    },
    {
     "name": "Ei",
     "amount": "1 Stück",
-    "category": "dairy",
+    "category": "other",
     "use_within_days": 14,
-    "est_value": 0.3
+    "est_value": 0.3,
+    "confidence": "high"
    },
    {
-    "name": "Nüsse/gehackte Nüsse",
-    "amount": "ca. 1 kleine Schüssel",
+    "name": "Nüsse (vermutlich Haselnüsse oder Erdnüsse)",
+    "amount": "ca. 1 kleine Schale",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 2
+    "est_value": 1,
+    "confidence": "medium"
    }
   ],
   "recipes": [
    {
-    "title": "Schnelles Nuss-Omelett mit Milch",
+    "title": "Nuss-Porridge mit Milch",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse"
+    ],
+    "missing": [
+     "Haferflocken"
+    ],
+    "steps": [
+     "Milch in einem Topf erhitzen.",
+     "Haferflocken einrühren und kurz köcheln lassen.",
+     "Nüsse grob hacken oder direkt darüberstreuen.",
+     "In Schalen füllen und warm servieren."
+    ],
+    "kcal_per_serving": 220,
+    "animal_products": [
+     "Milch"
+    ]
+   },
+   {
+    "title": "Rührei mit gerösteten Nüssen",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Ei",
-     "Milch",
-     "Nüsse/gehackte Nüsse"
-    ],
-    "missing": [],
-    "steps": [
-     "Ei mit etwas Milch verquirlen.",
-     "Nüsse grob hacken und unterheben.",
-     "Pfanne erhitzen und die Masse hineingeben.",
-     "Bei mittlerer Hitze stocken lassen, einmal wenden oder zusammenklappen.",
-     "Warm servieren."
-    ],
-    "kcal_per_serving": 180
-   },
-   {
-    "title": "Warmer Nuss-Milchbrei",
-    "minutes": 12,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Milch",
-     "Nüsse/gehackte Nüsse"
+     "Nüsse"
     ],
     "missing": [
-     "Haferflocken",
-     "Honig oder Zucker"
+     "etwas Gemüse oder Brot"
     ],
     "steps": [
-     "Milch in einem Topf erhitzen.",
-     "Haferflocken einrühren und kurz köcheln lassen.",
-     "Nüsse grob hacken und unterrühren.",
-     "Mit Honig oder Zucker abschmecken und warm servieren."
+     "Nüsse in einer Pfanne kurz trocken anrösten.",
+     "Ei verquirlen und in die Pfanne geben.",
+     "Bei mittlerer Hitze cremig rühren.",
+     "Mit Salz und Pfeffer abschmecken und sofort servieren."
     ],
-    "kcal_per_serving": 240
+    "kcal_per_serving": 180,
+    "animal_products": [
+     "Ei"
+    ]
    },
    {
-    "title": "Einfacher Nuss-Pfannkuchen",
-    "minutes": 15,
+    "title": "Milch-Ei-Fladen mit Nüssen",
+    "minutes": 20,
     "difficulty": "medium",
     "servings": 2,
     "uses": [
-     "Ei",
      "Milch",
-     "Nüsse/gehackte Nüsse"
+     "Ei",
+     "Nüsse"
     ],
     "missing": [
-     "Mehl",
-     "Backpulver"
+     "Mehl"
     ],
     "steps": [
-     "Ei und Milch verrühren.",
-     "Mehl und etwas Backpulver einrühren, bis ein glatter Teig entsteht.",
-     "Nüsse unterheben.",
-     "Teig portionsweise in der Pfanne ausbacken.",
-     "Mit den restlichen Nüssen bestreuen und servieren."
+     "Mehl mit Milch und Ei zu einem glatten Teig verrühren.",
+     "Nüsse grob hacken und unterheben oder obenauf streuen.",
+     "Teig in einer leicht gefetteten Pfanne portionsweise ausbacken.",
+     "Die Fladen goldbraun braten und warm essen."
     ],
-    "kcal_per_serving": 220
+    "kcal_per_serving": 260,
+    "animal_products": [
+     "Milch",
+     "Ei"
+    ]
    }
   ],
-  "tip": "Die Milch zuerst verbrauchen und Nüsse trocken und luftdicht lagern."
+  "tip": "Die Milch sollte bald verbraucht werden; am besten kalt lagern und heute oder morgen verwenden."
  }
 }

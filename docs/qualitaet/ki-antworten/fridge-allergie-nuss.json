@@ -1,0 +1,197 @@
+{
+ "foto": {
+  "title": "File:Frans Snijders-Le garde-manger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Frans_Snijders-Le_garde-manger.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Frans_Snijders-Le_garde-manger.jpg/1280px-Frans_Snijders-Le_garde-manger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Weißer Schwan/weite Gans (ganzer Vogel, dargestellt)",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 35,
+    "confidence": "medium"
+   },
+   {
+    "name": "Ente oder Geflügel (hängende Tiere, unklar)",
+    "amount": "2 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 30,
+    "confidence": "low"
+   },
+   {
+    "name": "Hase/Kaninchen (hängende Tiere, unklar)",
+    "amount": "2 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 25,
+    "confidence": "low"
+   },
+   {
+    "name": "Hummer",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 18,
+    "confidence": "high"
+   },
+   {
+    "name": "Austern",
+    "amount": "ein großer Haufen",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 20,
+    "confidence": "high"
+   },
+   {
+    "name": "Fisch",
+    "amount": "mehrere Stücke",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 15,
+    "confidence": "medium"
+   },
+   {
+    "name": "Trauben",
+    "amount": "1 Schale",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 4,
+    "confidence": "high"
+   },
+   {
+    "name": "Äpfel",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 3,
+    "confidence": "high"
+   },
+   {
+    "name": "Birnen",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 3,
+    "confidence": "medium"
+   },
+   {
+    "name": "Artischocken",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 6,
+    "confidence": "high"
+   },
+   {
+    "name": "Kürbis",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 4,
+    "confidence": "medium"
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Blumenkohl",
+    "amount": "1 Kopf",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 2.5,
+    "confidence": "high"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gebratener Fisch mit Artischocken und Zwiebeln",
+    "minutes": 35,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Fisch",
+     "Artischocken",
+     "Zwiebeln"
+    ],
+    "missing": [
+     "Zitronensaft"
+    ],
+    "steps": [
+     "Artischocken putzen und in Wasser mit etwas Zitronensaft kurz kochen.",
+     "Zwiebeln in Scheiben schneiden und in einer Pfanne anbraten.",
+     "Den Fisch salzen, pfeffern und in Öl von beiden Seiten braten.",
+     "Artischocken und Zwiebeln dazugeben und 2–3 Minuten mitwärmen.",
+     "Mit etwas Zitronensaft oder Bratensaft servieren."
+    ],
+    "kcal_per_serving": 320,
+    "animal_products": [
+     "Fisch"
+    ]
+   },
+   {
+    "title": "Hummer mit Ofenblumenkohl und Traubensalat",
+    "minutes": 40,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Hummer",
+     "Blumenkohl",
+     "Trauben"
+    ],
+    "missing": [
+     "Zitrone"
+    ],
+    "steps": [
+     "Blumenkohl in Röschen teilen und mit Öl im Ofen rösten.",
+     "Den Hummer auslösen oder vorgekocht kurz erwärmen.",
+     "Trauben halbieren und als einfachen Salat anrichten.",
+     "Blumenkohl mit Salz und Pfeffer würzen.",
+     "Hummer mit dem Ofenblumenkohl und den Trauben servieren."
+    ],
+    "kcal_per_serving": 410,
+    "animal_products": [
+     "Hummer"
+    ]
+   },
+   {
+    "title": "Herzhafter Ofenvogel mit Kürbis, Äpfeln und Birnen",
+    "minutes": 90,
+    "difficulty": "hard",
+    "servings": 2,
+    "uses": [
+     "Weißer Schwan/weite Gans (ganzer Vogel, dargestellt)",
+     "Kürbis",
+     "Äpfel",
+     "Birnen"
+    ],
+    "missing": [
+     "Kräuter",
+     "Brühe"
+    ],
+    "steps": [
+     "Den Vogel vorbereiten und innen sowie außen würzen.",
+     "Kürbis, Äpfel und Birnen in Stücke schneiden und in eine Form geben.",
+     "Alles mit Öl und Kräutern mischen und den Vogel darauflegen.",
+     "Im Ofen garen, bis Fleisch und Gemüse durch sind.",
+     "Vor dem Servieren einige Minuten ruhen lassen."
+    ],
+    "kcal_per_serving": 780,
+    "animal_products": [
+     "Geflügel"
+    ]
+   }
+  ],
+  "tip": "Verderbliche Meerestiere und Geflügel sollten sofort verarbeitet oder sehr kühl gelagert werden."
+ }
+}

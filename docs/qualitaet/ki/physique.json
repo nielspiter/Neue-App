@@ -1,0 +1,15 @@
+{
+ "app": "Formwerk",
+ "recipe": "physique",
+ "stand": "2026-11-28 19:58 UTC",
+ "erkennungsrate": null,
+ "faelle_positiv": 0,
+ "fehlfoto_ablehnung": 0.8,
+ "faelle_negativ": 5,
+ "dauer_mittel_s": 1.4,
+ "dauer_max_s": 2.4,
+ "tokens_ein_mittel": 1840,
+ "tokens_aus_mittel": 183,
+ "kosten_cent_mittel": 0.21,
+ "wiederholbarkeit": null
+}
