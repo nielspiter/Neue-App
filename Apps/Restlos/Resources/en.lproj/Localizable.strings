@@ -262,3 +262,5 @@
 "export.saved" = "saved";
 "result.unsure" = "not sure";
 "result.unsure.hint" = "Question mark: only guessed (hidden or packed). Please check quickly.";
+
+"recipe.have" = "%1$d of %2$d ingredients on hand";

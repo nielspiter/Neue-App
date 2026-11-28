@@ -135,6 +135,7 @@ Neuer Pflichtpunkt aus dem KI-Test (Teststufe 2):
 | P7 | Kein Rezept verletzt die Ernährungsweise (vegan, vegetarisch) | Testfall fridge/vegan in `qa/testfotos/faelle.json`; Rezepte mit Tierprodukten werden in der App rot markiert | **teilweise.** Regel in `proxy/src/recipes/fridge.ts` verschärft, Prüfung `DietCheck` auf dem iPhone mit Warnung; neuer Testlauf steht aus |
 | P8 (Marktfund Runde 3) | Niedriger Preis, kein Wochenabo | Bezahlseite zeigt Jahres- und Monatsabo, kein Wochenabo; Jahrespreis nahe Restegourmet (11,99 €) | **teilweise.** Wochenabo entfernt (`Recipe.swift`), Vorschlag 14,99 € im Jahr / 2,99 € im Monat in `APP.md`; Preis setzt der Inhaber in App Store Connect |
 | P9 (Marktfund Runde 3) | Kassenzettel als Eingang | Foto eines Kassenzettels liefert Lebensmittel (ohne Pfand, Tüten, Putzmittel) für Vorrat und Rezepte | **teilweise.** Regel in `proxy/src/recipes/fridge.ts`, Hinweis in der Kamera; Testfoto fehlt |
+| P11 (Funktionsvergleich) | „5 von 6 da“ je Rezept | Rezept-Karte zeigt Balken und „x von y Zutaten da“ | **erfüllt (Code).** `FridgeResultView.swift`, abgewählte Zutaten zählen als fehlend; Foto steht aus |
 | P10 (Marktfund Runde 3) | Rezepte nur aus bestätigten Zutaten | Abgewählte Zutat taucht in neuen Rezepten nicht auf | **erfüllt (Code).** „Neue Rezepte“ nach dem Abhaken schickt „Nicht vorhanden“ an die KI (`FridgeResultView.swift`), Hinweis bei alten Rezepten |
 
 Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0):

@@ -262,3 +262,5 @@
 "export.saved" = "gemerkt";
 "result.unsure" = "unsicher erkannt";
 "result.unsure.hint" = "Mit Fragezeichen: nur vermutet (verdeckt oder verpackt). Bitte kurz prüfen.";
+
+"recipe.have" = "%1$d von %2$d Zutaten da";

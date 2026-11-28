@@ -286,6 +286,19 @@ struct IdeaCard: View {
                     InfoPill(difficulty, systemImage: "chart.bar.fill", tint: .secondary)
                     InfoPill(idea.kcalText, systemImage: "flame", tint: .secondary)
                 }
+                if haveTotal > 0 {
+                    // „5 von 6 da“ wie bei Foodoholic: auf einen Blick, wie viel noch fehlt.
+                    HStack(spacing: 8) {
+                        ProgressView(value: Double(haveCount), total: Double(haveTotal))
+                            .tint(haveCount == haveTotal ? theme.accent : .orange)
+                            .frame(maxWidth: 90)
+                            .accessibilityHidden(true)
+                        Text(T("recipe.have", haveCount, haveTotal))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(haveCount == haveTotal ? theme.accent : .orange)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
                 if !usesRemoved.isEmpty {
                     Label(T("recipe.usesRemoved", usesRemoved.joined(separator: ", ")), systemImage: "minus.circle")
                         .font(.footnote.weight(.semibold))
@@ -314,6 +327,10 @@ struct IdeaCard: View {
             }
         }
     }
+
+    /// Zutaten, die da sind (genutzt und nicht abgewählt), und alle, die das Rezept braucht.
+    private var haveCount: Int { max(idea.uses.count - usesRemoved.count, 0) }
+    private var haveTotal: Int { idea.uses.count + idea.missing.count }
 
     private var difficulty: String {
         switch idea.difficulty {
