@@ -1,0 +1,74 @@
+# Portfolio: die einzige gültige Liste der Apps
+
+Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“. Andere Listen (Wellen, Varianten, alte
+Ranglisten) sind Geschichte. Beschlüsse trifft der Inhaber; alles andere hier ist **Vorschlag** und so markiert.
+
+## Beschlossen (Inhaber, 28.11.2026)
+
+- Aus 30 Konzepten werden 27 Apps. Wiederwert + Verkaufsklar + Kaufradar = ein Produkt. Fundwert + Möbelwert = ein
+  Produkt. Für aufgehende Apps wird keine eigene Store-Seite und keine Einreichung mehr vorbereitet; Code und Rezepte
+  dürfen übernommen werden.
+- Träger Wiederwert und Fundwert: Vorschlag, noch nicht ausdrücklich bestätigt.
+- Einreichen eilt nicht. Bewertung und Gegenlesen nur mit dem stärksten OpenAI-Modell, sparsam (siehe SCHLEIFE).
+
+## Urteil des Gegenlesers je App (Vorschlag, noch nicht entschieden)
+
+Quelle: `docs/qualitaet/gegenlesen/apps-1.md` bis `apps-4.md` (dort mit Begründung, gefährlichstem Fehler, Zahlmodell
+und genauer Prüffrage für echte Menschen). „Beleg“ = Stufe aus `docs/ZAHLUNGSBEREITSCHAFT.md`.
+
+| App | Beleg Zahlung | Urteil Gegenleser | Wichtigste Änderung am Konzept | Zahlmodell (Vorschlag) |
+|---|---|---|---|---|
+| GainPlate | stark | bauen, zuerst als Testversion | Zielgewichts-Datum streichen, Spanne statt genauer Zahl, Essensvorschlag | Monatsabo nach Gratis-Ergebnis |
+| Wiederwert (mit Verkaufsklar, Kaufradar) | mittel | bauen (zusammengelegt) | Kleidung und Verkäuferfrage zuerst; belegte Verkäufe von Schätzung trennen | Paket (10 Auswertungen) |
+| Habgut | mittel | bauen, nur Inventar-Pilot | Deckungsurteil streichen; Kaufpreis, Beleg, Schätzwert getrennt | Einmalkauf |
+| Fundwert (mit Möbelwert) | stark | verkleinern | kein Kaufaufruf, kein Preisurteil ohne Vergleichsverkäufe, Sortierhilfe | Tagespass oder Paket |
+| Kartenwert | stark | verkleinern | ein Kartenspiel; ohne erlaubte Preisquelle kein Euro-Wert | Stapelpaket |
+| Briefklar | mittel | verkleinern | nur ausdrücklich genannte Termine mit Textstelle; schwärzen vor dem Senden | Einzelbrief oder Paket |
+| Wandklar | dünn | verkleinern, früh testen | Mängelmeldung mit datierter Fotoreihe, keine Ursachen-Prozente | Einmalkauf je Fall |
+| Bauchgefühl | mittel | verkleinern | Etikett und Suche; Frage statt Grün; fachliche Prüfung der Regeln | Einmalpreis je Schwangerschaft |
+| Fangbuch | mittel | verkleinern | ein Bundesland, Regel mit Quelle und Stand statt Ampel | kleines Jahresabo nur bei gepflegten Regeln |
+| Rasenrat | mittel | verkleinern | „Was prüfe ich als Nächstes?“ statt Streumenge | Einmalkauf je Saison |
+| Rotstift | mittel | verkleinern | ein Aufgabentyp ohne Noten; gelesene Antwort bestätigen lassen | Übungspaket |
+| Handfest | dünn | verkleinern | Angebote vergleichen statt Schaden schätzen | Einmalkauf je Vorhaben |
+| Stilfaden | dünn | verkleinern | Wiedererkennen von Teilen; Schrankliste nicht ungefragt senden | kleines Monatsabo erst bei Dauernutzung |
+| Farbsaison | mittel | verkleinern | zwei Paletten vergleichen lassen, kein „objektiver“ Typ | Einmalkauf |
+| Haarbild | mittel | verkleinern | Dichteskala streichen; Aufnahmehilfe, Vergleich, Bericht | Einmalkauf |
+| Spurenfrei | mittel | verkleinern | Lesehilfe, kein grünes Urteil | kleiner Einmalkauf |
+| Zutatenklar | mittel | zusammenlegen mit Spurenfrei (Vorschlag) | ein Profil; „Herkunft nicht angegeben“ plus nächster Schritt | Zusatz |
+| Ketoblick | mittel | zusammenlegen mit GainPlate (Vorschlag) | EU- und US-Etikett getrennt rechnen; „unklar“ statt „passt“ | im Ernährungsabo |
+| Menüwahl | dünn | zusammenlegen mit GainPlate (Vorschlag) | Bestellhilfe ohne Passungszahl und ohne Allergie-Freigabe | im Zugang enthalten |
+| Grünteller | dünn | zurückstellen | erst ohne KI eine Woche Protokoll testen | keines |
+| Restlos | dünn (Gegenbeleg) | zurückstellen | nur bestätigte Vorräte; messen, was im Müll landet | keines |
+| Formwerk | mittel | zurückstellen | Körpernoten und Upload streichen | allenfalls Einmalkauf |
+| Pfotencheck | dünn | zurückstellen | nur Verlauf und Bericht für die Praxis | Notfallhilfe frei |
+| Haltungscheck | dünn | zurückstellen | erst eine statische Position gegen Trainerurteil prüfen | allenfalls Einmalkauf |
+| Entdeckerfuchs | dünn | zurückstellen | Kinderfotos an fremden Dienst ungeklärt | keines |
+| Leichtraum | dünn | zurückstellen | nur 5- oder 15-Minuten-Aufgabe | allenfalls Einmalkauf |
+| Lächelcheck | dünn | zurückstellen | erst zeigen, welche Veränderung messbar ist | keines |
+
+Zählung des Gegenlesers: 3 bauen, 13 verkleinern, 3 weitere Zusammenlegungen, 8 zurückstellen. Würden alle Vorschläge
+angenommen, blieben 16 Apps zum Einreichen und 8 auf Vorrat. Das entscheidet der Inhaber; bis dahin wird nichts
+davon umgesetzt. Die gesonderte Prüfung zu weiteren Zusammenlegungen und einem Zeitplan in Wellen steht in
+`docs/qualitaet/gegenlesen/plan-einreichen.md` und als Vorschlag in `docs/EINREICHEN.md`.
+
+## Wo der Gegenleser der Rangliste widerspricht
+
+- Fremde Bewertungszahlen (Yazio, Curio, PictureThis, Umax) belegen Reichweite oder Interesse, keine Käufe für unser
+  Angebot. Kein einziger deutscher Kauf ist belegt. Die Rangliste ist deshalb eine Reihenfolge von Vermutungen.
+- Höher als in der Rangliste: Habgut, Wandklar, Briefklar (billig prüfbar, Fehler korrigierbar, kein fremder Preis nötig).
+- Tiefer: Kartenwert (Preisquelle ungeklärt), Formwerk, Pfotencheck, Rasenrat.
+- Fast überall passt Einmalkauf oder Paket besser als ein Abo. Der Kern kann bisher nur Abos: Auftrag an den Kern.
+
+## Pilot (Messlatte Nr. 22)
+
+Vorschlag: **Wiederwert** als erste App, die vollständig vom Soll bis zur belegten Freigabe geführt wird (keine
+Gesundheits- oder Rechtsfrage, Fehler kosten wenig, Nutzen in Minuten und Euro messbar). Ersatz: Habgut. GainPlate
+hat den stärksten Markt, braucht aber vorher die Klärung von Alters- und Essstörungs-Schutz. Kartenwert rückt erst
+vor, wenn eine erlaubte Preisquelle belegt ist.
+
+## Erste Tests mit echten Menschen (Vorschlag des Gegenlesers, braucht Ja und Geld des Inhabers)
+
+Gezählt wird ein echter Kauf nach einer nutzbaren Probe, nicht „würde ich zahlen“. Je Test zunächst rund zehn
+Personen. Kandidaten mit fertiger Prüffrage: GainPlate (3,99 € Monat), Wiederwert (4,99 € für zehn), Briefklar
+(4,99 € für drei Briefe), Wandklar (6,99 € je Fall), Bauchgefühl (19,99 € einmalig), Habgut (9,99 € einmalig),
+Fundwert (4,99 € Tagespass), Stilfaden (2,99 € Monat), Fangbuch (9,99 € Jahr), Rasenrat (6,99 € Saison).

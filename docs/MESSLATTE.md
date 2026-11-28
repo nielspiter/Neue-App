@@ -1,6 +1,6 @@
 # Gemeinsame Messlatte für alle Apps
 
-Fassung 3.0 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
+Fassung 3.1 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
 
 Abgeleitet aus der Branchenanalyse Runde 1 (`docs/branche/`). Runde 1 hat Lücken (begrenztes Seiten-Kontingent,
 vieles nur aus US-Store-Seiten, kaum Reddit). Jede Fassung wird strenger: Neue Punkte kommen dazu, sobald
@@ -19,8 +19,8 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
   Ersatzpunkte für die App geschrieben hat. So kann ein einzelner erfüllter Punkt nicht 20 Punkte bringen.
 - Eine Selbstbewertung des App-Strangs ist **vorläufig**. Sie gilt erst, wenn die nächste Runde der Schleife sie
   unabhängig gegengeprüft hat (Code, Fotos, Testberichte). Maßgeblich ist die geprüfte Zahl.
-- **70** = gutes Grundniveau. **85 und kein offener Sperrpunkt** = darf eingereicht werden. 85 ist die Schwelle, nicht
-  die Decke: Die Schleife läuft danach weiter.
+- **70** = gutes Grundniveau. **Punktzahl und Freigabe sind zwei getrennte Angaben.** 85 Punkte allein geben nichts frei:
+  Maßgeblich ist die vollständige Zeile „Einreichbar“ der Stufentabelle (siehe „Fassung 3.1“). Die Schleife läuft danach weiter.
 - **Über 85 zählt nur, was belegt ist** (Vorgabe des Inhabers vom 28.11.: höher als 85, für alle, durch klügeren
   Aufbau und Belege von außen):
 
@@ -88,7 +88,7 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 ### Genauigkeit der KI (gilt für jede Nische)
 
 Jede App hat in `SOLL.md` einen **Zielwert für die Genauigkeit** (z. B. „richtige Art in 9 von 10 Fällen“, „Wert in
-der genannten Spanne in 8 von 10 Fällen“, „kein einziges falsches Grün“) und mindestens 20 Testfotos in
+der genannten Spanne in 8 von 10 Fällen“, „kein einziges falsches Grün“ zusammen mit einer Mindestleistung bei lösbaren Fällen, siehe Fassung 3.1) und mindestens 20 Testfotos in
 `qa/testfotos/faelle.json`, darunter Fallen (unscharf, falsches Motiv, mehrere Gegenstände, Grenzfälle). Jede Änderung
 an der KI-Anweisung wird dagegen gemessen; eine Änderung, die den Wert senkt, wird nicht übernommen.
 
@@ -190,6 +190,73 @@ Test auf Datenverlust (gefüllter Bestand nach Update, Export, abgelaufenem Abo)
 **10. Was ein Beleg ist.** Ein Foto belegt, was man sieht, nicht was die App tut. Kauf, Abbruch, Wiederherstellen und
 Ablauf werden mit Testkäufen durchgespielt, Vorlesen und große Schrift durch Bedienen, nicht durch ein Bild. Ein
 schwerer Befund, der sich am Foto nicht bestätigen lässt, bleibt offen, bis er am laufenden Stand geprüft ist.
+
+## Fassung 3.1: Ergebnis der zweiten Runde mit dem Gegenleser
+
+Grundlage: `docs/qualitaet/gegenlesen/vorgaben-runde2.md`, `gesamt-unterlagen.md` und die Stellungnahme
+`vorgaben-antwort-2.md`. Diese Regeln gehen allen älteren Stellen vor, auch in `docs/SCHLEIFE.md`,
+`docs/ERLEBNIS_KENNZAHLEN.md` und `CLAUDE.md`.
+
+**11. Eine einzige Freigaberegel.** Punktzahl und Freigabe werden getrennt ausgewiesen. Ein Stand ist „einreichbar“,
+wenn alles zugleich gilt: mindestens 85 Punkte, alle Pflichtpunkte des eigenen Solls bestanden, kein offener
+Sperrpunkt (A-Punkte mit Sperrwirkung) und kein Sperrfehler im Freigabetest, Mindestleistung bei lösbaren Fällen
+erreicht, Technik-Rundgang und Datenblatt-Prüfung am selben Stand bestanden, Vergleich mit der stärksten Alternative
+belegt (oder Ausnahme nach Nr. 12). „Nicht geprüft“ ist nicht „bestanden“. Die Freigabe gilt für genau den genannten
+Code-Stand. Eingereicht wird nur mit dem Ja des Inhabers. Begriffe: *Pflichtpunkt* = Punkt aus dem eigenen Soll,
+Abschnitt Pflicht; *Sperrpunkt* = Punkt aus Teil A mit Sperrwirkung; *Sperrfehler* = gefährlicher Fehler im Freigabetest.
+
+**12. Vergleich vor dem Einreichen, Ausnahme nur durch den Inhaber.** Der belegte Vergleich mit der stärksten
+Alternative an derselben Aufgabe ist Pflicht vor der Einreichung. Erlaubt der Inhaber für eine benannte App einen
+Marktversuch ohne diesen Vergleich, werden Beschluss, Umfang und Abbruchregel in `docs/PORTFOLIO.md` festgehalten.
+Der Status heißt dann „Marktversuch erlaubt, Vorsprung ungeprüft“. Die App wirbt nicht mit einem belegten Vorsprung.
+Schutz- und Datenprüfungen entfallen nie.
+
+**13. Freigabetest prüft Enthaltung und Kernnutzen getrennt.** Vor dem Test benennt das Soll die lösbaren Fälle, die
+nicht entscheidbaren Fälle und jeden Sperrfehler, je Gruppe mit Mindestzahl, Herkunft der richtigen Antworten und
+eigener Bestehensregel. Berichtet wird getrennt: richtig gelöst, richtig abgelehnt, unnötig abgelehnt, gefährlich
+falsch. Eine App, die nie eine Entscheidung ausgibt, besteht nicht. Null Sperrfehler in diesen Fällen ist kein
+Nachweis für ein Risiko von null und wird nie so beworben.
+
+**14. Vom Foto bis zur Anzeige.** Jeder Sperrfehler wird am vorgesehenen Auslieferungsstand vom Foto bis zur sichtbaren
+Aussage geprüft, bei exportierbaren Ergebnissen bis ins Dokument. Ein bestandener Test nur am Vermittler reicht nicht
+(Beispiel: Der Dienst meldet „nicht beurteilbar“, die Ansicht zeigt trotzdem Grün).
+
+**15. Woher die richtige Antwort kommt.** Für jede Aussage mit möglichem Schaden steht fest, woran der Prüfer die
+richtige Antwort erkennt (Etikett-Wortlaut, abgewogene Portion, amtliche Quelle, Fachperson). Ein zweites Modell
+ersetzt keine fehlende Information. Fehlt jede belastbare Grundlage, entfällt die Aussage in der App.
+
+**16. Schwere Befunde und das Ende einer Freigabe.** Ein schwerer Befund, auch ein unbestätigter Verdacht, wird als
+Aufgabe mit Verantwortlichem und Prüfschritt eingetragen und sperrt bis zur Klärung. Zu jedem freigegebenen Stand
+gehören App-, Modell-, Rezept- und Tabellenfassung und der verantwortliche Strang. Ändert sich eine Grundlage, läuft
+eine Tabelle ab oder trifft eine glaubhafte schwere Fehlermeldung ein, wird sofort geprüft, welche Ergebnisse
+betroffen sind, auch ohne neuen App-Stand. Bei möglichem Schaden wird die Aussage bis zur Klärung abgeschaltet. Vor
+der ersten Einreichung wird einmal durchgespielt: abschalten, gespeicherte Ergebnisse als möglicherweise falsch
+kennzeichnen, nach bestandenem Test wieder freigeben.
+
+**17. Datenregel, genauer.** *Der Verlauf wird auf dem iPhone gespeichert.* Davon getrennt beschreibt das Datenblatt
+Auswertung und freiwillige Rückmeldung: was gesendet wird, an wen, wozu, wer Zugriff hat und wie lange dort eine Kopie
+bleibt (für Vermittler und KI-Anbieter getrennt, nur soweit belegt). Das gilt auch für Fehlerprotokolle, automatisch
+angelegte Aufgaben und Bilder, die Testfälle werden sollen. Die Zustimmung zur Auswertung ist keine Zustimmung zur
+Nutzung als Testbild. Solange Empfänger, Zweck oder Aufbewahrung ungeklärt sind, bleibt der Übertragungsweg aus.
+Das Datenblatt wird an genau einer Stelle gepflegt (`APP.md`), das Soll verweist darauf.
+
+**18. Laufende Runde einfrieren.** Eine neue Fassung gilt für Bewertungen, die danach beginnen. Eine laufende Prüfung
+wird nach der Fassung beendet, mit der sie begonnen hat. Sofort gelten nur Schutzregeln (Daten, Sperrfehler).
+
+**19. Bezahlte Prüfläufe.** Ein neuer Build allein löst keinen bezahlten Lauf aus. Geprüft wird erneut, wenn eine
+Änderung einen früheren Beleg ungültig macht. Vor jedem bezahlten Lauf werden Restbudget (Deckel 50 € im Monat, alle
+Zwecke zusammen) und erwartete Höchstkosten geprüft. „Kein Leerlauf“ heißt nicht „immer etwas prüfen“: Eine Runde
+darf leer enden.
+
+**20. „Im Markt bestätigt“ braucht ein Ziel.** Das Bedarfsblatt nennt vor dem Start Zeitraum, Nenner (z. B. Besucher
+der Store-Seite) und Erfolgswert passend zum Kaufmodell, dazu ersten Kundenkanal und Kostenlimit. Zu wenige
+Beobachtungen heißen „noch offen“, weder „bestätigt“ noch „gescheitert“.
+
+**21. Vier Stufen je Befund.** Regel beschlossen, im Kern umgesetzt, vom App-Stand übernommen, in diesem Stand geprüft.
+Nur die letzte Stufe schließt den Befund für die App.
+
+**22. Erst ein vollständiger Pilot.** Eine App wird vom Soll bis zur belegten Freigabe geführt, bevor weitere
+Prüfrunden für die ganze Familie laufen. Welche App, steht in `docs/PORTFOLIO.md`.
 
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
