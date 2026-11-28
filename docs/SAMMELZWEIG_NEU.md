@@ -2,6 +2,11 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 20:05 Wien (Vorgabe des Inhabers: nur Astra)
+- Für Verbesserung, Funktionalität, Bewertung und Kritik der Apps wird als OpenAI-Modell **nur gpt-6.2-astra** verwendet,
+  nicht gpt-6.2-sol (keine stille Rückfall-Lösung). Gesamtdeckel 50 € im Monat; wenn er absehbar nicht reicht, früh melden.
+  Das Modell, das die Apps selbst für Nutzer verwenden (`proxy/wrangler.toml`), ist davon nicht betroffen.
+
 ## 28.11.2026, 20:00 Wien (27 statt 30 Apps)
 - **Zusammenlegung** (Entscheidung des Inhabers, `docs/EINREICHEN.md`): Verkaufsklar nimmt Wiederwert („Wert schätzen“)
   und Kaufradar („Angebot prüfen“) als Bereiche auf; Fundwert nimmt Möbelwert („Möbel“) auf. 27 Apps.
