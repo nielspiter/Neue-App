@@ -168,6 +168,12 @@ Abnehmen ausgelegt) und kostenlos: Notizzettel oder ChatGPT mit Foto. Vorsprung 
 | Abo oder Einmalkauf | Abo (Jahr und Monat), kein Wochenabo, 3 Gratis-Fotos, 3 Tage Testphase |
 | Zurückstellen, wenn | die Spanne im Freigabetest den Zielwert verfehlt oder die Rechtsprüfung 18+ dagegen spricht |
 
+
+**Neu nach dem Funktionsvergleich (BULKR, MacroFactor):** Wochen-Abgleich im Reiter Fortschritt (`WeeklyCheck.swift`).
+Aus den Gewichtseinträgen der letzten 4 Wochen (mindestens 2, 10 Tage Abstand) rechnet das iPhone den Trend, vergleicht
+ihn mit dem Plan und schlägt ein neues Tagesziel vor (höchstens +250 oder −200 kcal, nie unter 1,2 × Grundumsatz, bei
+Essstörung in der Vorgeschichte nie weniger). Der Nutzer übernimmt oder lehnt ab; danach eine Woche Ruhe. Belegstufe: Code und Tests.
+
 **Tabellen in der App**
 
 | Tabelle | Quelle | Geltung | Stand | Ablauf |
@@ -175,6 +181,7 @@ Abnehmen ausgelegt) und kostenlos: Notizzettel oder ChatGPT mit Foto. Vorsprung 
 | Grundumsatz (Mifflin-St-Jeor) | Mifflin u. a., Am J Clin Nutr 1990 | Erwachsene | 1990, gängiger Standard | Prüfen 2027-11 |
 | Verstecktes Fett: 1 EL Öl = 90 kcal, 10 g Fett | Physikalischer Brennwert von Fett (9 kcal/g), 1 EL ≈ 10 g | überall | 2026-11 | kein Ablauf |
 | Auffüll-Liste (10 Lebensmittel, `Estimate.swift`) | Gerundete übliche Packungsangaben, **nicht einzeln belegt** | Deutschland | 2026-11 | bis 2027-05 mit BLS oder Packungen belegen, sonst als „etwa“ kennzeichnen (steht schon so) |
+| Wochen-Abgleich: 1 kg ≈ 7.700 kcal | Faustwert, Hall, Int J Obes 2008 (grobe Näherung, daher Deckel ±250/−200 kcal) | Erwachsene | 2008 | Prüfen 2027-11 |
 | Spannen-Breite je Sicherheitsstufe (12/20/30 %, +8 % gemischt) | Eigene Festlegung, muss im Freigabetest geprüft werden | App | 2026-11 | nach dem ersten Freigabetest |
 
 ## 7. Verlauf der Runden

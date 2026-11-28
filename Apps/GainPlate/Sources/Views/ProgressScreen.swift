@@ -13,6 +13,12 @@ struct ProgressScreen: View {
     @Query(sort: \Meal.date) private var meals: [Meal]
 
     @State private var showWeight = false
+    @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
+
+    private var weeklyCheck: WeeklyCheck? {
+        guard let plan = planStore.plan else { return nil }
+        return WeeklyCheck.evaluate(plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) })
+    }
 
     private var current: Double? { weights.last?.kg ?? planStore.plan?.startWeight }
     private var gained: Double {
@@ -25,6 +31,7 @@ struct ProgressScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     chartCard
+                    weeklyCard
                     stats
                     if planStore.plan != nil {
                         SectionHeader(T("progress.roadmap"))
@@ -49,6 +56,52 @@ struct ProgressScreen: View {
             }
         }
     }
+
+    /// Wochen-Abgleich: Ziel an das echte Gewicht anpassen (nur Vorschlag, der Nutzer entscheidet).
+    @ViewBuilder private var weeklyCard: some View {
+        if planStore.plan != nil {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(T("weekly.title"), systemImage: "arrow.triangle.2.circlepath")
+                        .font(theme.font(.headline, weight: .bold))
+                    if let check = weeklyCheck {
+                        Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
+                            .font(theme.font(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                        if WeeklyCheck.isDue(lastHandled: weeklyHandled) {
+                            switch check.kind {
+                            case .keep:
+                                Text(T("weekly.keep", check.newTarget.whole)).font(theme.font(.subheadline, weight: .semibold))
+                            case .raise, .lower:
+                                Text(T(check.kind == .raise ? "weekly.raise" : "weekly.lower",
+                                       abs(check.deltaKcal).whole, check.newTarget.whole))
+                                    .font(theme.font(.subheadline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                HStack {
+                                    Button(T("weekly.apply")) {
+                                        if let plan = planStore.plan { planStore.plan = check.applied(to: plan) }
+                                        weeklyHandled = Date().timeIntervalSince1970
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .tint(theme.accent)
+                                    Button(T("weekly.later")) { weeklyHandled = Date().timeIntervalSince1970 }
+                                        .buttonStyle(.bordered)
+                                }
+                            }
+                        } else {
+                            Text(T("weekly.done")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        }
+                        SourceNote(.calculated, source: T("weekly.source"))
+                    } else {
+                        Text(T("weekly.need")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+
+    private func signed(_ value: Double) -> String { (value >= 0 ? "+" : "") + value.formatted(.number.precision(.fractionLength(0...2))) }
 
     private var chartCard: some View {
         Card {

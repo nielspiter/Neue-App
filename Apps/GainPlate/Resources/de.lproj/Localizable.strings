@@ -267,3 +267,15 @@
 "export.meal" = "Mahlzeit";
 "export.weight" = "Gewicht";
 "plan.source" = "Mifflin-St-Jeor-Formel plus Überschuss für dein Ziel";
+
+/* Wochen-Abgleich */
+"weekly.title" = "Wochen-Abgleich";
+"weekly.actual" = "Deine Waage zeigt etwa %1$@ kg pro Woche, geplant sind %2$@ kg.";
+"weekly.raise" = "Vorschlag: %1$@ kcal mehr am Tag, neues Ziel %2$@ kcal.";
+"weekly.lower" = "Vorschlag: %1$@ kcal weniger am Tag, neues Ziel %2$@ kcal.";
+"weekly.keep" = "Passt: Dein Ziel bleibt bei %1$@ kcal.";
+"weekly.apply" = "Übernehmen";
+"weekly.later" = "Jetzt nicht";
+"weekly.done" = "Nächster Abgleich in einer Woche.";
+"weekly.need" = "Trag dein Gewicht mindestens zweimal im Abstand von 10 Tagen ein. Dann passt GainPlate dein Ziel an dein echtes Gewicht an.";
+"weekly.source" = "Gerechnet auf dem iPhone aus deinen Gewichtseinträgen der letzten 4 Wochen. Faustwert: 1 kg entspricht etwa 7.700 kcal";

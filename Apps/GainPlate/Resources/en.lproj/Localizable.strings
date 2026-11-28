@@ -267,3 +267,15 @@
 "export.meal" = "Meal";
 "export.weight" = "Weight";
 "plan.source" = "Mifflin-St Jeor formula plus a surplus for your goal";
+
+/* Weekly check */
+"weekly.title" = "Weekly check";
+"weekly.actual" = "Your scale shows about %1$@ kg per week; the plan is %2$@ kg.";
+"weekly.raise" = "Suggestion: %1$@ kcal more per day, new goal %2$@ kcal.";
+"weekly.lower" = "Suggestion: %1$@ kcal less per day, new goal %2$@ kcal.";
+"weekly.keep" = "On track: your goal stays at %1$@ kcal.";
+"weekly.apply" = "Apply";
+"weekly.later" = "Not now";
+"weekly.done" = "Next check in one week.";
+"weekly.need" = "Log your weight at least twice, 10 days apart. Then GainPlate adjusts your goal to your real weight.";
+"weekly.source" = "Calculated on your iPhone from your weight entries of the last 4 weeks. Rule of thumb: 1 kg is about 7,700 kcal";

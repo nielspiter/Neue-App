@@ -99,4 +99,45 @@ final class GainPlanTests: XCTestCase {
         let plan = GainPlan.make(from: answers(["weight": "60", "height": "175", "appetite": "hard"]))
         XCTAssertEqual(plan.appetite, "hard")
     }
+
+    // MARK: Wochen-Abgleich
+
+    private func weekly(_ perWeek: Double, days: Int = 21, ed: Bool = false) -> (GainPlan, WeeklyCheck?) {
+        let year = Calendar.current.component(.year, from: .now) - 25
+        var values = ["goal": "gain", "sex": "male", "birthYear": String(year), "height": "180", "weight": "65", "target": "75"]
+        if ed { values["edHistory"] = "yes" }
+        let plan = GainPlan.make(from: answers(values))
+        let now = Date()
+        let entries = stride(from: days, through: 0, by: -7).map { d -> (date: Date, kg: Double) in
+            (date: now.addingTimeInterval(Double(-d) * 86_400), kg: 65 + perWeek * Double(days - d) / 7)
+        }
+        return (plan, WeeklyCheck.evaluate(plan: plan, weights: entries, now: now))
+    }
+
+    func testWeeklyCheckNeedsTwoEntriesTenDaysApart() {
+        XCTAssertNil(weekly(0.4, days: 7).1)
+        XCTAssertNotNil(weekly(0.4, days: 14).1)
+    }
+
+    func testWeeklyCheckKeepsWhenOnPlan() {
+        let (plan, check) = weekly(0.4)
+        XCTAssertEqual(check?.kind, .keep)
+        XCTAssertEqual(check?.newTarget, plan.kcalTarget)
+    }
+
+    func testWeeklyCheckRaisesWhenNotGaining() {
+        let (plan, check) = weekly(0.0)
+        XCTAssertEqual(check?.kind, .raise)
+        // 0,4 kg zu wenig pro Woche wären 440 kcal am Tag, gedeckelt auf 250.
+        XCTAssertEqual(check?.deltaKcal, 250)
+        XCTAssertEqual(check?.newTarget, plan.kcalTarget + 250)
+        let applied = check!.applied(to: plan)
+        XCTAssertEqual(applied.kcalTarget, plan.kcalTarget + 250)
+        XCTAssertEqual(applied.proteinTarget, plan.proteinTarget)
+    }
+
+    func testWeeklyCheckLowersButNeverWithEatingDisorderHistory() {
+        XCTAssertEqual(weekly(1.0).1?.kind, .lower)
+        XCTAssertEqual(weekly(1.0, ed: true).1?.kind, .keep)
+    }
 }
