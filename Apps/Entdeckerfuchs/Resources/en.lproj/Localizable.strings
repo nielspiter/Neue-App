@@ -228,3 +228,4 @@
 "seed.whisk" = "Whisk";
 "seed.bridge" = "Stone bridge";
 "guard.refusal" = "I'd rather not explain this one. Ask a grown-up.";
+"result.wrong.reask" = "Ask the fox again with this hint";

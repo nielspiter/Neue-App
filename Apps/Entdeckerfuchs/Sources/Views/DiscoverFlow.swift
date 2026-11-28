@@ -69,6 +69,7 @@ struct DiscoverFlow: View {
                 FindResultView(
                     image: image, analysis: analysis, profile: profile, keepPhoto: keepPhotos, isDemo: core.analysis.isDemo,
                     onAgain: { withAnimation { phase = .intro } },
+                    onReask: { hint in send(image, hint: hint) },
                     onDone: { saved in onClose(saved) }
                 )
             case .failed(let image, let error):
@@ -164,7 +165,8 @@ struct DiscoverFlow: View {
         }
     }
 
-    private func send(_ image: UIImage) {
+    /// - Parameter hint: Hinweis der Familie nach „Das stimmt nicht“; dann zählt es nicht als neue Entdeckung.
+    private func send(_ image: UIImage, hint: String? = nil) {
         phase = .thinking(image)
         task?.cancel()
         task = Task { @MainActor in
@@ -174,13 +176,15 @@ struct DiscoverFlow: View {
                 return
             }
             do {
-                let raw = try await core.analysis.analyze(FindAnalysis.self, imageJPEG: jpeg, context: profile.context)
+                var context = profile.context
+                if let hint { context["description"] = String(hint.prefix(80)) }
+                let raw = try await core.analysis.analyze(FindAnalysis.self, imageJPEG: jpeg, context: context)
                 let analysis = raw.cleaned
                 let elapsed = Date().timeIntervalSince(started)
                 if elapsed < 2.0 { try await Task.sleep(nanoseconds: UInt64((2.0 - elapsed) * 1_000_000_000)) }
                 try Task.checkCancellation()
                 if analysis.isUsable {
-                    if !core.purchases.hasAccess { DailyAllowance.record() }
+                    if !core.purchases.hasAccess && hint == nil { DailyAllowance.record() }
                     core.notePositiveMoment()
                     Haptics.success()
                 }

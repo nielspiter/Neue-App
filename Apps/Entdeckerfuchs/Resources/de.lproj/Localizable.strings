@@ -228,3 +228,4 @@
 "seed.whisk" = "Schneebesen";
 "seed.bridge" = "Steinbrücke";
 "guard.refusal" = "Dazu erzähle ich lieber nichts. Frag einen Erwachsenen.";
+"result.wrong.reask" = "Fuchs mit diesem Hinweis nochmal fragen";

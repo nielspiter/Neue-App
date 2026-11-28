@@ -16,6 +16,8 @@ struct FindResultView: View {
     let keepPhoto: Bool
     let isDemo: Bool
     let onAgain: () -> Void
+    /// Mit dem Hinweis der Familie neu auswerten (zählt nicht als neue Entdeckung).
+    var onReask: ((String) -> Void)? = nil
     let onDone: (_ saved: Bool) -> Void
 
     /// Antwort auf "Schau mal genau hin" (nil = noch nicht beantwortet).
@@ -81,6 +83,13 @@ struct FindResultView: View {
         .alert(T("result.wrong.title"), isPresented: $showWrong) {
             TextField(T("result.wrong.placeholder"), text: $correctedName)
             Button(T("common.ok")) {}
+            if let onReask {
+                Button(T("result.wrong.reask")) {
+                    let hint = correctedName
+                    correctedName = ""
+                    if !hint.trimmingCharacters(in: .whitespaces).isEmpty { onReask(hint) }
+                }
+            }
             Button(T("common.cancel"), role: .cancel) { correctedName = "" }
         } message: {
             Text(T("result.wrong.message"))
