@@ -11,63 +11,81 @@ final class LeichtraumTests: XCTestCase {
         let plan = try load("DemoPlan")
         XCTAssertTrue(plan.isUsable)
         XCTAssertEqual(plan.space.kind, "wardrobe")
-        XCTAssertEqual(plan.items.count, 9)
-        XCTAssertEqual(plan.letGoCount, 6)
-        XCTAssertEqual(plan.count(.sell), 2)
-        XCTAssertFalse(plan.tasks.isEmpty)
-        XCTAssertEqual(plan.saleRange.low, 55)
-        XCTAssertEqual(plan.saleRange.high, 100)
+        XCTAssertFalse(plan.space.hiddenNote.isEmpty)
+        XCTAssertEqual(plan.items.count, 8)
+        // Der Mensch entscheidet: zu Beginn ist nichts entschieden.
+        XCTAssertTrue(plan.items.allSatisfy { $0.decision == nil })
+        XCTAssertTrue(plan.items.contains { !$0.sure })
+        // Die erste Aufgabe ist die kürzeste.
+        XCTAssertEqual(plan.tasks.first?.minutesMax, plan.tasks.map(\.minutesMax).min())
+        XCTAssertTrue(plan.tasks.allSatisfy { !$0.why.isEmpty })
     }
 
-    func testAfterDemoIsBetter() throws {
-        let before = try load("DemoPlan")
+    func testAfterDemoHasChangesAndNoTasks() throws {
         let after = try load("DemoAfter")
         XCTAssertTrue(after.isUsable)
         XCTAssertTrue(after.tasks.isEmpty)
-        XCTAssertEqual(Tally.improvement(before: before.space.score, after: after.space.score), 43)
+        XCTAssertEqual(after.changes.count, 3)
     }
 
-    func testImprovementNeverNegative() {
-        XCTAssertEqual(Tally.improvement(before: 60, after: 40), 0)
-        XCTAssertEqual(Tally.improvement(before: 60, after: nil), 0)
+    func testBadPhotoIsNotUsable() throws {
+        let json = #"{"is_space":false,"photo_problem":"too_dark","space":{"name":"","kind":"other","summary":"Zu dunkel.","hidden_note":""},"zones":[],"tasks":[],"items":[],"changes":[],"storage_tip":"","encouragement":""}"#
+        let plan = try JSONDecoder().decode(DeclutterPlan.self, from: Data(json.utf8))
+        XCTAssertFalse(plan.isUsable)
+        XCTAssertEqual(plan.photoProblem, "too_dark")
     }
 
-    func testProgressCountsItemsAndTasks() {
+    func testProgressCountsDecisionsAndTasks() {
         let items = [
-            PlanItem(name: "A", zone: "z", decision: .donate, reason: "", isDone: true),
-            PlanItem(name: "B", zone: "z", decision: .keep, reason: "")
+            PlanItem(name: "A", zone: "z", decision: .donate),
+            PlanItem(name: "B", zone: "z")
         ]
-        let tasks = [PlanTask(title: "T", zone: "z", minutes: 15, steps: [], isDone: true), PlanTask(title: "U", zone: "z", minutes: 15, steps: [])]
+        let tasks = [PlanTask(title: "T", zone: "z", isDone: true), PlanTask(title: "U", zone: "z")]
         XCTAssertEqual(Tally.of(items: items, tasks: tasks), 0.5, accuracy: 0.001)
         XCTAssertEqual(Tally.of(items: [], tasks: []), 0)
     }
 
-    func testSoldValueUsesMiddleOfDoneSales() {
+    func testLetGoCountsOnlyDoneNonKeep() {
         let items = [
-            PlanItem(name: "Jacke", zone: "z", decision: .sell, reason: "", valueLow: 30, valueHigh: 50, isDone: true),
-            PlanItem(name: "Tasche", zone: "z", decision: .sell, reason: "", valueLow: 20, valueHigh: 40),
-            PlanItem(name: "Shirt", zone: "z", decision: .donate, reason: "", isDone: true)
+            PlanItem(name: "A", zone: "z", decision: .donate, isDone: true),
+            PlanItem(name: "B", zone: "z", decision: .keep, isDone: true),
+            PlanItem(name: "C", zone: "z", decision: .trash),
+            PlanItem(name: "D", zone: "z", isDone: true)
         ]
-        XCTAssertEqual(Tally.soldValue(items), 40, accuracy: 0.001)
+        XCTAssertEqual(Tally.letGo(items), 1)
+        XCTAssertEqual(Tally.counts(items)[.donate], 1)
+        XCTAssertNil(Tally.counts(items)[.sell])
     }
 
     func testOddValuesAreCleaned() throws {
-        let json = #"{"name":"X","zone":"","decision":"burn","reason":"","value_low":-5,"value_high":-9}"#
+        let json = #"{"name":"X","zone":"","sure":true,"question":"","suggestion":"burn","reason":"","worth_a_look":false}"#
         let item = try JSONDecoder().decode(PlanItem.self, from: Data(json.utf8))
-        XCTAssertEqual(item.decision, .keep)
-        XCTAssertEqual(item.valueLow, 0)
-        XCTAssertEqual(item.valueHigh, 0)
-        let task = try JSONDecoder().decode(PlanTask.self, from: Data(#"{"title":"T","zone":"z","minutes":200,"steps":[]}"#.utf8))
-        XCTAssertEqual(task.minutes, 60)
+        XCTAssertEqual(item.suggestion, .keep)
+        XCTAssertNil(item.decision)
+        let task = try JSONDecoder().decode(PlanTask.self, from: Data(#"{"title":"T","zone":"z","why":"","minutes_min":200,"minutes_max":3,"steps":[]}"#.utf8))
+        XCTAssertEqual(task.minutesMin, 3)
+        XCTAssertEqual(task.minutesMax, 60)
         XCTAssertFalse(task.isDone)
     }
 
-    func testDoneStateSurvivesSaving() throws {
+    func testGentleStreakAllowsOneRestDay() {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: 12))!
+        func day(_ back: Int) -> Date { calendar.date(byAdding: .day, value: -back, to: now)! }
+        XCTAssertEqual(Tally.gentleStreak([day(0), day(1), day(3), day(4)], now: now, calendar: calendar), 4)
+        XCTAssertEqual(Tally.gentleStreak([day(0), day(3)], now: now, calendar: calendar), 1)
+        // Heute noch nichts getan bricht die Serie nicht.
+        XCTAssertEqual(Tally.gentleStreak([day(1), day(2)], now: now, calendar: calendar), 2)
+        XCTAssertEqual(Tally.gentleStreak([], now: now, calendar: calendar), 0)
+    }
+
+    func testDecisionSurvivesSaving() throws {
         var items = try load("DemoPlan").items
+        items[0].decision = .trash
         items[0].isDone = true
-        let data = try JSONEncoder().encode(items)
-        let back = try JSONDecoder().decode([PlanItem].self, from: data)
+        let back = try JSONDecoder().decode([PlanItem].self, from: JSONEncoder().encode(items))
+        XCTAssertEqual(back[0].decision, .trash)
         XCTAssertTrue(back[0].isDone)
-        XCTAssertEqual(back[0].decision, items[0].decision)
+        XCTAssertNil(back[1].decision)
     }
 }

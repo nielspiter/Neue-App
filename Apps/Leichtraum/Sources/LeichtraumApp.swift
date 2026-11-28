@@ -52,6 +52,6 @@ enum Achievements {
         badges.evaluate("letgo_25", when: letGo >= 25)
         badges.evaluate("letgo_100", when: letGo >= 100)
         badges.evaluate("space_done", when: spaces.contains { $0.isFinished })
-        badges.evaluate("streak_7", when: Streaks.compute(dates: sessions.map(\.date)).current >= 7)
+        badges.evaluate("streak_7", when: Tally.gentleStreak(sessions.map(\.date)) >= 7)
     }
 }

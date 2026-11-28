@@ -27,50 +27,6 @@ struct SpacePhoto: View {
     }
 }
 
-/// Die vier Kisten als ein geteilter Balken mit Legende.
-struct FourBoxesBar: View {
-    @Environment(\.theme) private var theme
-    let items: [PlanItem]
-
-    private var total: Int { max(items.count, 1) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            GeometryReader { geo in
-                HStack(spacing: 3) {
-                    ForEach(Decision.allCases) { decision in
-                        let count = items.filter { $0.decision == decision }.count
-                        if count > 0 {
-                            Rectangle()
-                                .fill(color(decision))
-                                .frame(width: max(8, (geo.size.width - 9) * CGFloat(count) / CGFloat(total)))
-                        }
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            }
-            .frame(height: 16)
-            HStack(spacing: 0) {
-                ForEach(Decision.allCases) { decision in
-                    VStack(spacing: 2) {
-                        Text("\(items.filter { $0.decision == decision }.count)")
-                            .font(theme.font(.title3, weight: .bold)).monospacedDigit()
-                        Label(decision.title, systemImage: decision.systemImage)
-                            .font(.caption2.weight(.semibold))
-                            .labelStyle(.titleAndIcon)
-                            .foregroundStyle(color(decision))
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    func color(_ decision: Decision) -> Color { DecisionColor.of(decision, theme: theme) }
-}
-
 enum DecisionColor {
     static func of(_ decision: Decision, theme: Theme) -> Color {
         switch decision {
@@ -82,22 +38,30 @@ enum DecisionColor {
     }
 }
 
-/// Ordnungsgrad als zehn Kästchen ("Leichtigkeit"), statt einer Tacho-Anzeige.
-struct TidyMeter: View {
+/// Vier Stapel mit Zähler: was der Mensch schon entschieden hat.
+struct PileCounter: View {
     @Environment(\.theme) private var theme
-    let score: Int
-    var compact = false
+    let items: [PlanItem]
 
     var body: some View {
-        HStack(spacing: compact ? 3 : 5) {
-            ForEach(0..<10, id: \.self) { index in
-                RoundedRectangle(cornerRadius: compact ? 2 : 4, style: .continuous)
-                    .fill(index < Int((Double(score) / 10).rounded()) ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.18)))
-                    .frame(height: compact ? 6 : 14)
+        let counts = Tally.counts(items)
+        HStack(spacing: 8) {
+            ForEach(Decision.allCases) { decision in
+                VStack(spacing: 4) {
+                    Image(systemName: decision.systemImage)
+                        .font(.headline)
+                        .foregroundStyle(DecisionColor.of(decision, theme: theme))
+                    Text("\(counts[decision] ?? 0)")
+                        .font(theme.font(.title3, weight: .bold)).monospacedDigit()
+                    Text(decision.title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(DecisionColor.of(decision, theme: theme).opacity(0.1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .accessibilityElement(children: .combine)
             }
         }
-        .accessibilityElement()
-        .accessibilityLabel(T("meter.a11y", score))
     }
 }
 
@@ -153,56 +117,79 @@ struct BeforeAfterSlider: View {
     }
 }
 
-/// Eine Zeile je Gegenstand mit Kiste und Haken.
-struct ItemRow: View {
+/// Ein Ding: Hilfsfrage, Vorschlag mit Grund, vier Stapel zum Wählen. Der Mensch entscheidet.
+struct ItemDecisionRow: View {
     @Environment(\.theme) private var theme
     let item: PlanItem
-    let currency: String
-    var onToggle: (() -> Void)?
-    var onChange: ((Decision) -> Void)?
+    let onDecide: (Decision) -> Void
+    var onToggleDone: (() -> Void)?
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            if let onToggle {
-                Button(action: { Haptics.tick(); onToggle() }) {
-                    Image(systemName: item.isDone ? "checkmark.square.fill" : "square")
-                        .font(.title3)
-                        .foregroundStyle(item.isDone ? DecisionColor.of(item.decision, theme: theme) : .secondary)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(item.isDone ? T("item.undo") : item.decision.doneLabel)
-            }
-            VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(item.name).font(theme.font(.subheadline, weight: .semibold))
-                    .strikethrough(item.isDone && item.decision != .keep)
-                if !item.reason.isEmpty {
-                    Text(item.reason).font(.caption).foregroundStyle(.secondary)
+                    .strikethrough(item.isDone && (item.decision ?? .keep) != .keep)
+                if !item.sure {
+                    Text(T("item.unsure")).font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Color.orange.opacity(0.15), in: Capsule())
+                        .foregroundStyle(.orange)
                 }
-                if item.decision == .sell && item.valueHigh > 0 {
-                    Text(T("item.value", Money.range(PriceEstimate(low: item.valueLow, typical: (item.valueLow + item.valueHigh) / 2, high: item.valueHigh, currency: currency))))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(DecisionColor.of(.sell, theme: theme))
-                    if item.valueHigh >= 150 {
-                        Text(T("item.expert")).font(.caption2).foregroundStyle(.secondary)
+                Spacer(minLength: 4)
+                if let onToggleDone, let decision = item.decision {
+                    Button(action: { Haptics.tick(); onToggleDone() }) {
+                        Image(systemName: item.isDone ? "checkmark.square.fill" : "square")
+                            .font(.title3)
+                            .foregroundStyle(item.isDone ? DecisionColor.of(decision, theme: theme) : .secondary)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(item.isDone ? T("item.undo") : decision.doneLabel)
                 }
             }
-            Spacer(minLength: 4)
-            Menu {
+            if item.decision == nil && !item.question.isEmpty {
+                Label(item.question, systemImage: "questionmark.bubble")
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+            }
+            if !item.reason.isEmpty {
+                Text(T("item.hint", item.suggestion.title, item.reason))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if item.worthALook {
+                Label(T("item.worth"), systemImage: "magnifyingglass")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(DecisionColor.of(.sell, theme: theme))
+            }
+            HStack(spacing: 6) {
                 ForEach(Decision.allCases) { decision in
-                    Button { onChange?(decision) } label: { Label(decision.title, systemImage: decision.systemImage) }
+                    let chosen = item.decision == decision
+                    let tint = DecisionColor.of(decision, theme: theme)
+                    Button {
+                        Haptics.tick()
+                        onDecide(decision)
+                    } label: {
+                        Label(decision.title, systemImage: decision.systemImage)
+                            .labelStyle(.titleAndIcon)
+                            .font(.caption.weight(.bold))
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 7)
+                            .background(chosen ? AnyShapeStyle(tint) : AnyShapeStyle(tint.opacity(0.12)), in: RoundedRectangle(cornerRadius: 6))
+                            .foregroundStyle(chosen ? AnyShapeStyle(Color.white) : AnyShapeStyle(tint))
+                            .overlay {
+                                if item.decision == nil && decision == item.suggestion {
+                                    RoundedRectangle(cornerRadius: 6).strokeBorder(tint, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(decision.title)
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                    .accessibilityHint(decision == item.suggestion ? T("item.suggested.a11y") : "")
                 }
-            } label: {
-                Label(item.decision.title, systemImage: item.decision.systemImage)
-                    .font(.caption.weight(.bold))
-                    .padding(.horizontal, 8).padding(.vertical, 5)
-                    .background(DecisionColor.of(item.decision, theme: theme).opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
-                    .foregroundStyle(DecisionColor.of(item.decision, theme: theme))
             }
-            .disabled(onChange == nil)
-            .accessibilityLabel(T("item.change.a11y", item.decision.title))
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
     }
 }
 
@@ -219,5 +206,12 @@ struct LightStat: View {
             Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Zeitspanne einer Aufgabe, z. B. "10–15 Min.".
+enum TimeText {
+    static func range(_ task: PlanTask) -> String {
+        task.minutesMin == task.minutesMax ? T("time.single", task.minutesMax) : T("time.range", task.minutesMin, task.minutesMax)
     }
 }

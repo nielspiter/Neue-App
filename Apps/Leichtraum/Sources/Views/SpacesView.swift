@@ -43,11 +43,11 @@ struct SpacesView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 5) {
                     Text(space.name).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
-                    TidyMeter(score: space.afterScore ?? space.beforeScore, compact: true)
+                    ProgressView(value: space.progress).tint(theme.accent)
                     Text(space.isFinished
-                         ? T("spaces.row.done", space.beforeScore, space.afterScore ?? space.beforeScore)
-                         : T("space.progress", Int((space.progress * 100).rounded())))
-                        .font(.caption).foregroundStyle(.secondary)
+                         ? T("spaces.row.done", space.letGoDone)
+                         : (space.currentZone.map { T("spaces.row.zone", $0) } ?? T("space.progress", Int((space.progress * 100).rounded()))))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             .padding(.vertical, 4)
@@ -55,7 +55,7 @@ struct SpacesView: View {
     }
 }
 
-/// Ein Raum mit Aufgaben, den vier Kisten und Vorher/Nachher.
+/// Ein Raum: Zone für Zone, Aufgaben (änderbar), die vier Stapel und Vorher/Nachher.
 struct SpaceDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -67,6 +67,10 @@ struct SpaceDetailView: View {
 
     @State private var section = 0
     @State private var confirmDelete = false
+    @State private var addingTask = false
+    @State private var newTaskTitle = ""
+    @State private var renamingZone: String?
+    @State private var newZoneName = ""
 
     var body: some View {
         ScrollView {
@@ -79,13 +83,13 @@ struct SpaceDetailView: View {
                         .frame(height: 200).frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                 }
-                scoreRow
+                statsRow
                 Picker(T("space.view"), selection: $section) {
                     Text(T("space.tasks")).tag(0)
                     Text(T("space.boxes")).tag(1)
                 }
                 .pickerStyle(.segmented)
-                if section == 0 { tasksList } else { boxes }
+                if section == 0 { tasksByZone } else { piles }
                 if !space.storageTip.isEmpty {
                     Label(space.storageTip, systemImage: "archivebox").font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
@@ -96,7 +100,7 @@ struct SpaceDetailView: View {
                 if space.afterPhoto != nil {
                     Button(T("space.after.delete"), role: .destructive) {
                         space.afterPhoto = nil
-                        space.afterScore = nil
+                        space.changes = []
                         space.finishedAt = nil
                         try? context.save()
                     }
@@ -115,7 +119,7 @@ struct SpaceDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                // Export ist immer frei: Liste der vier Kisten als Text (z. B. für die Spenden-Abgabe).
+                // Export ist immer frei: Liste der vier Stapel als Text (z. B. für die Spenden-Abgabe).
                 ShareLink(item: ExportText.boxes(for: space)) {
                     Image(systemName: "square.and.arrow.up")
                 }
@@ -133,67 +137,114 @@ struct SpaceDetailView: View {
                 }
             }
         }
+        .alert(T("task.add"), isPresented: $addingTask) {
+            TextField(T("task.add.placeholder"), text: $newTaskTitle)
+            Button(T("task.add.save")) { addTask() }
+            Button(T("task.add.cancel"), role: .cancel) { newTaskTitle = "" }
+        }
+        .alert(T("zone.rename"), isPresented: Binding(get: { renamingZone != nil }, set: { if !$0 { renamingZone = nil } })) {
+            TextField(T("zone.rename"), text: $newZoneName)
+            Button(T("task.add.save")) { renameZone() }
+            Button(T("task.add.cancel"), role: .cancel) { renamingZone = nil }
+        }
     }
 
-    private var scoreRow: some View {
+    private var statsRow: some View {
         HStack(spacing: 10) {
-            LightStat(value: "\(space.beforeScore)", label: T("compare.before"))
-            LightStat(value: space.afterScore.map { "\($0)" } ?? "–", label: T("compare.after"))
-            LightStat(value: "\(Int((space.progress * 100).rounded())) %", label: T("space.done.label"))
+            LightStat(value: "\(space.tasks.filter(\.isDone).count)/\(space.tasks.count)", label: T("stat.tasksdone"))
+            LightStat(value: "\(space.items.filter { $0.decision != nil }.count)/\(space.items.count)", label: T("stat.decided"))
+            LightStat(value: "\(space.letGoDone)", label: T("stat.letgo"))
         }
         .padding(14)
         .cardSurface()
     }
 
-    private var tasksList: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(space.tasks) { task in
-                Card(padding: 14) {
-                    HStack(alignment: .top, spacing: 12) {
-                        Button { toggle(task) } label: {
-                            Image(systemName: task.isDone ? "checkmark.square.fill" : "square")
-                                .font(.title3).foregroundStyle(task.isDone ? theme.accent : .secondary)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(task.isDone ? T("item.undo") : T("task.mark"))
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(task.title).font(theme.font(.subheadline, weight: .semibold))
-                                .strikethrough(task.isDone)
-                            Text(T("task.meta", task.minutes, task.zone)).font(.caption).foregroundStyle(.secondary)
+    /// Aufgaben gruppiert nach Zone; die aktuelle Zone ist markiert.
+    private var tasksByZone: some View {
+        let zoneNames = orderedZones
+        return VStack(alignment: .leading, spacing: 14) {
+            if !space.hiddenNote.isEmpty {
+                Label(space.hiddenNote, systemImage: "eye.slash")
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
+            ForEach(zoneNames, id: \.self) { zone in
+                let tasks = space.tasks.filter { $0.zone == zone }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(zone.isEmpty ? T("zone.other") : zone).font(theme.font(.headline, weight: .bold))
+                        if zone == space.currentZone {
+                            InfoPill(T("zone.now"), systemImage: "arrow.right.circle.fill", tint: theme.accent)
                         }
                         Spacer()
-                        if !task.isDone && task.id == space.nextTask?.id {
-                            Button { onStart(space) } label: { Image(systemName: "play.fill") }
-                                .buttonStyle(.primary).frame(width: 54)
-                                .accessibilityLabel(T("home.next.start", min(task.minutes, AppRecipe.sessionMinutes)))
+                        if !zone.isEmpty {
+                            Button {
+                                newZoneName = zone
+                                renamingZone = zone
+                            } label: { Image(systemName: "pencil") }
+                            .accessibilityLabel(T("zone.rename"))
                         }
                     }
+                    ForEach(tasks) { task in taskCard(task) }
                 }
             }
+            Button {
+                newTaskTitle = ""
+                addingTask = true
+            } label: { Label(T("task.add"), systemImage: "plus") }
+            .buttonStyle(.secondary)
         }
     }
 
-    private var boxes: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            FourBoxesBar(items: space.items)
-            ForEach(Decision.allCases) { decision in
-                let items = space.items.filter { $0.decision == decision }
-                if !items.isEmpty {
-                    SectionHeader(decision.title, trailing: "\(items.filter(\.isDone).count)/\(items.count)")
-                    Card(padding: 14) {
-                        VStack(spacing: 0) {
-                            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                                ItemRow(item: item, currency: space.currency,
-                                        onToggle: { toggle(item) }, onChange: { change(item, to: $0) })
-                                if index < items.count - 1 { Divider() }
-                            }
-                        }
+    private var orderedZones: [String] {
+        var names: [String] = []
+        for zone in space.zones.map(\.name) + space.tasks.map(\.zone) where !names.contains(zone) {
+            if space.tasks.contains(where: { $0.zone == zone }) { names.append(zone) }
+        }
+        return names
+    }
+
+    private func taskCard(_ task: PlanTask) -> some View {
+        Card(padding: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                Button { toggle(task) } label: {
+                    Image(systemName: task.isDone ? "checkmark.square.fill" : "square")
+                        .font(.title3).foregroundStyle(task.isDone ? theme.accent : .secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(task.isDone ? T("item.undo") : T("task.mark"))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(task.title).font(theme.font(.subheadline, weight: .semibold))
+                        .strikethrough(task.isDone)
+                    Text(T("task.meta", TimeText.range(task), task.isOwn ? T("task.own") : task.zone))
+                        .font(.caption).foregroundStyle(.secondary)
+                    if !task.why.isEmpty && !task.isDone {
+                        Text(T("task.why", task.why)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
+                Spacer()
+                if !task.isDone && task.id == space.nextTask?.id {
+                    Button { onStart(space) } label: { Image(systemName: "play.fill") }
+                        .buttonStyle(.primary).frame(width: 54)
+                        .accessibilityLabel(T("home.next.start", task.timerMinutes))
+                }
             }
-            if Tally.soldValue(space.items) > 0 {
-                Text(T("space.sold", Money.format(Tally.soldValue(space.items), currency: space.currency)))
-                    .font(.caption).foregroundStyle(.secondary)
+        }
+        .contextMenu {
+            Button(role: .destructive) { remove(task) } label: { Label(T("task.remove"), systemImage: "trash") }
+        }
+    }
+
+    private var piles: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            PileCounter(items: space.items)
+            Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
+            Card(padding: 14) {
+                VStack(spacing: 0) {
+                    ForEach(Array(space.items.enumerated()), id: \.element.id) { index, item in
+                        ItemDecisionRow(item: item, onDecide: { decide(item, $0) }, onToggleDone: { toggle(item) })
+                        if index < space.items.count - 1 { Divider() }
+                    }
+                }
             }
         }
     }
@@ -206,6 +257,34 @@ struct SpaceDetailView: View {
         save()
     }
 
+    private func remove(_ task: PlanTask) {
+        space.tasks = space.tasks.filter { $0.id != task.id }
+        save()
+    }
+
+    private func addTask() {
+        let title = newTaskTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        newTaskTitle = ""
+        guard !title.isEmpty else { return }
+        var tasks = space.tasks
+        let minutes = AppRecipe.sessionMinutes
+        tasks.append(PlanTask(title: title, zone: space.currentZone ?? space.zones.first?.name ?? "",
+                              minutesMin: max(1, minutes / 2), minutesMax: minutes, isOwn: true))
+        space.tasks = tasks
+        save()
+    }
+
+    private func renameZone() {
+        guard let old = renamingZone else { return }
+        renamingZone = nil
+        let name = newZoneName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name != old else { return }
+        space.zones = space.zones.map { var z = $0; if z.name == old { z.name = name }; return z }
+        space.tasks = space.tasks.map { var t = $0; if t.zone == old { t.zone = name }; return t }
+        space.items = space.items.map { var i = $0; if i.zone == old { i.zone = name }; return i }
+        save()
+    }
+
     private func toggle(_ item: PlanItem) {
         var items = space.items
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
@@ -214,12 +293,13 @@ struct SpaceDetailView: View {
         save()
     }
 
-    private func change(_ item: PlanItem, to decision: Decision) {
+    private func decide(_ item: PlanItem, _ decision: Decision) {
         var items = space.items
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
-        items[index].decision = decision
-        if decision != .sell { items[index].valueLow = 0; items[index].valueHigh = 0 }
+        items[index].decision = items[index].decision == decision ? nil : decision
+        if items[index].decision == nil { items[index].isDone = false }
         space.items = items
+        if decision == .keep && item.suggestion != .keep { AppRecipe.alwaysKeep.append(item.name) }
         save()
     }
 

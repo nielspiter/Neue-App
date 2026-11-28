@@ -1,76 +1,129 @@
 # Soll-Konzept: Leichtraum
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **76,9 von 100** (Grundniveau 70 erreicht; Sperrpunkte A19
-noch ungeprüft, A3/A4 hängen an der Bezahlseite des Kerns und sind nicht am Foto geprüft)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **81,4 von 100** (Grundniveau erreicht; nicht einreichbar: Sperrpunkt A19 offen, A3/A4/A20 nur teilweise belegt)
 
-Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Leichtraum“.
+Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Leichtraum“ und „Gruppenübergreifende Lehren“.
+Steckbrief: `docs/WELLE2.md`, Zeile 18. Gruppe der Messlatte: B5.
 
-**Die Marktdaten sind dünn** (nur Clutterfree geöffnet). Konkurrenz und Nutzerwünsche sind vorläufig und müssen in
-der nächsten Runde nachrecherchiert werden (deutsche Store-Seiten, Reddit, ADHS-Putz-Apps).
+Übernommen aus der Bauvorgabe `docs/soll/Leichtraum.md` und am Code bewertet (Zweig `claude/project-thread-h1rdmm`).
+Streng gewertet: Was nur in der KI-Anweisung steht und noch nicht mit Testfotos geprüft ist, zählt als „teilweise“.
 
-Ist-Stand bewertet am Code (Commit nach Einmischen von Messlatte 1.1). Bildschirmfotos und Rundgang-Roboter folgen.
+**Datenlage dünn. Dieses Konzept ist vorläufig und wird nachrecherchiert.** Nur eine Konkurrenz-Seite wurde
+geöffnet (Clutterfree, sichtbare Bewertungen von 2020). Alle KI-Ausmist-Apps sind nur Suchtreffer ohne Zahlen. Ob
+sie das Foto-Versprechen schon gut lösen, ist offen. Eine Rangfolge der Konkurrenz ist laut Bericht nicht möglich.
 
 ## 1. Für wen und wofür (ein Satz)
 
-Für Menschen, denen ihr Zuhause zu voll ist, die aber keine Zeit oder Kraft für ein Ausmist-Wochenende haben: eine
-Ecke fotografieren, für jedes sichtbare Ding eine von vier Kisten bekommen und in kurzen Blöcken mit Uhr leichter werden.
+Für Menschen, die vor einem vollen Zimmer oder Schrank stehen und nicht wissen, wo sie anfangen sollen: Ein Foto
+ergibt eine erste kleine Aufgabe von 15 Minuten, danach die nächste, bis der Raum sichtbar leichter ist.
 
-## 2. Die drei stärksten Konkurrenten (vorläufig)
+## 2. Die drei stärksten Konkurrenten
 
 | App | Größte Stärke | Größte Schwäche |
 | --- | --- | --- |
-| Clutterfree (3,4 Sterne, 108 Bewertungen, US) | Plan Raum für Raum, Abzeichen, Spenden-Protokoll | Listen statt Fotos; Pflicht-Abo ohne Gratis-Stufe; Testphase läuft ungenutzt ab; Foto-Galerie hakelig |
-| Neue KI-Ausmist-Apps (Decluttify, Declutter: AI Home Organizer, Clean my Room AI) | Foto vom Zimmer zu Schritt-Plan | Nicht geprüft (nur Suchtreffer) |
-| Putz-Planer mit ADHS-Fokus (Tody, Sweepy, Nudge, Peachy) | Kleine Routinen, Gewohnheit | Kein Ausmisten per Foto, keine Entscheidung je Gegenstand |
+| Clutterfree (3,4 bei 108 Bewertungen, US) | Plan Raum für Raum nach eigenem Grundriss, Fortschritt, Abzeichen, Spenden-Protokoll | Listen statt Fotos; Pflicht-Abo ohne Gratis-Stufe; Testphase läuft ungenutzt ab und sperrt das Eingerichtete; Fotos langsam und nicht löschbar; 7 gegen 14 Tage Testphase widersprüchlich |
+| KI-Ausmist-Apps: Decluttify, Declutter: AI Home Organizer, Clean my Room AI (nur Suchtreffer; vorläufig, wird nachrecherchiert) | Dem Namen nach dasselbe Versprechen wie unseres: Foto vom Zimmer, Schritt-Plan | Nicht geprüft. Keine Bewertung, kein Preis, keine Nutzerstimme bekannt |
+| Putzplaner Tody und Sweepy (nur Suchtreffer; vorläufig, wird nachrecherchiert) | Bekannte Planer mit Routinen | Putzen, nicht Ausmisten; kein Foto, keine KI |
 
-Vermutete Lücke: Plan aus dem Foto des eigenen Zimmers, in sehr kleine Schritte zerlegt, mit verlässlichem Vorher/Nachher.
+Auffällig in der Suche: Mehrere Apps richten sich ausdrücklich an Menschen mit ADHS (Inhalte nicht geprüft). Die
+Lücke ist im Bericht nur eine Vermutung: ein Plan aus dem Foto des eigenen Zimmers, in sehr kleinen Schritten,
+mit verlässlichem Vorher und Nachher.
 
 ## 3. Pflicht (ohne das wirkt die App unfertig)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Aufgaben beziehen sich auf sichtbare Dinge im Foto | Ergebnis nennt Zonen und Gegenstände aus dem Bild | **erfüllt.** Zonen, 4 bis 14 Gegenstände, Aufgaben je Zone (`proxy/src/recipes/declutter.ts`, `PlanResultView.swift`) |
-| P2 | Kleine Schritte mit Zeitangabe und Abhaken | Block mit Uhr, Schritte zum Abhaken | **erfüllt.** `FocusTimerView.swift`, Länge 5/15/30 Minuten aus dem Fragebogen |
-| P3 | Vorher/Nachher zuverlässig gespeichert und löschbar | Vergleich mit Schieberegler; Raum löschen entfernt beide Fotos | **erfüllt.** Vergleich mit Schieberegler; ganzer Raum oder nur das Nachher-Foto löschbar (`SpacesView.swift`) |
-| P4 | Fortschritt und Serie | Wochen-Leiste, Serie, Erfolge | **erfüllt.** `HomeView.swift`, `OtherViews.swift` |
+| P1 | Foto rein, Aufgaben raus, die sich auf Sichtbares im Bild beziehen | Testfoto: Jede Aufgabe nennt eine Stelle oder einen Gegenstand aus dem Bild („Stapel links auf dem Schreibtisch“), keine Aufgabe passt auf jedes Zimmer | **teilweise.** Anweisung verlangt genaue Stellen aus dem Bild und Aufgaben, die nicht auf jedes Zimmer passen (`proxy/src/recipes/declutter.ts`); mit echten Testfotos noch nicht geprüft |
+| P2 | Kleine Schritte mit Zeitangabe (15 Minuten) zum Abhaken | Ergebnis-Foto: jede Aufgabe mit Dauer und Haken; die erste ist die leichteste | **erfüllt.** Jede Aufgabe mit Zeitspanne („etwa 5 bis 10 Min.“), Grund und Haken; die erste ist die kürzeste (`PlanResultView.swift`, Test `testDemoDecodes`) |
+| P3 | Raum in Zonen, eine Zone nach der anderen | Ergebnis-Foto: Zonen mit Namen aus dem Bild; es ist immer nur eine Zone „dran“ | **erfüllt.** Zonen mit Namen aus dem Bild, Aufgaben nach Zone gruppiert, genau eine Zone „Jetzt dran“ (`SpacesView.swift`) |
+| P4 | Vorher- und Nachher-Fotos, zuverlässig gespeichert und löschbar | Rundgang: Nachher-Foto aufnehmen, Vergleich nebeneinander, Foto einzeln löschen; bleibt nach Neustart der App | **erfüllt.** Nachher-Foto mit Schieberegler, Nachher-Foto einzeln oder ganzer Raum löschbar, gespeichert auf dem Gerät |
+| P5 | Fortschritt und Serie, ohne Strafe bei Pause | Foto Fortschritt; nach ausgelassenem Tag kein vorwurfsvoller Text, Serie lässt sich freundlich fortsetzen | **erfüllt.** Serie mit erlaubtem Pausentag (`Tally.gentleStreak`, getestet); nach Pause „Schön, dass du da bist. Heute zählt.“ |
+| P6 | Erste Aufgabe vor der Bezahlseite, ohne langes Einrichten | Rundgang: vom Start bis zur ersten Aufgabe ein Foto und höchstens zwei Fragen, kein Kauf | **erfüllt.** Begrüßung, zwei Fragen (Warum, Zeit), Plan-Seite, dann Foto; erste Analysen gratis, Bezahlseite erst danach |
 
-## 4. Vorsprung
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Ein Foto genügt für die erste Aufgabe, ohne Grundriss einrichten | Rundgang: Fragebogen, Plan, Foto, erster Block | **erfüllt.** |
-| V2 | Erinnerung an das eigene Warum, Belohnung je fertigem Raum | „Dein Warum“ auf der Startseite; Konfetti, Punkte und Abzeichen beim Nachher-Foto | **erfüllt.** |
-| V3 | Entscheidung je Gegenstand mit Grund; Hinweis auf Fachhandel/Gutachter bei hohem Wert | Vier Kisten mit „weil …“, änderbar; Hinweis ab 150 € | **erfüllt.** |
-| V4 | Freundlicher Ton, sehr kurze Blöcke für schnell Überforderte | 5-Minuten-Option, keine wertenden Texte | **erfüllt** (Texte), KI-Ton noch nicht mit Testfotos geprüft |
+| V1 | Ein Foto genügt für die erste Aufgabe (bei Clutterfree muss man erst die Wohnung anlegen) | Zeit vom ersten Öffnen bis zur ersten Aufgabe messen | **erfüllt.** Kein Grundriss, ein Foto ergibt die erste Aufgabe |
+| V2 | Eigenes „Warum“ und Belohnung je fertigem Raum (bei Clutterfree ausdrücklich gewünscht) | Das eingegebene Ziel erscheint auf der Startseite und in der Erinnerung; nach fertigem Raum eigener Abschluss-Bildschirm mit Vorher und Nachher | **erfüllt.** „Dein Warum“ auf der Startseite und in der täglichen Erinnerung; Abschluss-Bildschirm „… ist geschafft!“ mit Vorher/Nachher, Konfetti und Abzeichen |
+| V3 | Entscheidungshilfe je Gegenstand: Die App stellt die Frage, der Mensch entscheidet (behalten, verkaufen, spenden, weg), mit Zähler | Rundgang: Gegenstand antippen, eine kurze Hilfsfrage, vier Wahlmöglichkeiten; Zähler je Stapel | **erfüllt.** Je Ding Hilfsfrage, Vorschlag gestrichelt markiert, vier Knöpfe, Zähler je Stapel (`ItemDecisionRow`, `PileCounter`) |
+| V4 | Freundlicher Ton ohne Beschämung, sehr kurze Aufgaben für Menschen, die schnell überfordert sind | Textprüfung: kein „Chaos“, „unordentlich“, „endlich“; Wahl „nur 5 Minuten“ vorhanden | **erfüllt.** Option „5 Minuten“; Texte ohne „Chaos“, „unordentlich“, „endlich“ (geprüft per Suche); KI-Ton mit Testfotos noch offen |
 
-## 5. Vermeiden
-
-„Erfüllt“ heißt: Der Fehler wird vermieden.
+## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
-| F1 | Testphase läuft ungenutzt ab und sperrt Eingerichtetes | Räume bleiben ohne Abo sichtbar und bearbeitbar | **erfüllt.** Nur neue Analysen brauchen das Abo; Gratis-Analysen verfallen nicht |
-| F2 | Unterschiedliche Angaben zur Testdauer | Store und App zeigen dieselbe Dauer | **teilweise.** App zeigt, was bei Apple eingestellt ist; Store-Text noch nicht geschrieben |
-| F3 | Personen oder private Dokumente ungefragt auswerten | KI-Anweisung ignoriert Personen; Hinweis vor dem ersten Foto | **teilweise.** Anweisung und Zustimmungs-Seite vorhanden; nicht mit Testfotos geprüft |
-| F4 | Wertende Kommentare über Unordnung | Testfotos chaotischer Räume, Texte prüfen | **teilweise.** Anweisung „ohne Urteil“; nicht mit Testfotos geprüft |
+| F1 | Testphase oder Abo-Ende sperrt, was der Nutzer angelegt hat | Ohne Abo bleiben Räume, Fotos, Aufgaben und Fortschritt sichtbar und abhakbar | **erfüllt.** Ohne Abo bleiben Räume, Fotos, Aufgaben, Stapel und Serie nutzbar; nur neue Analysen brauchen Gratis-Rest oder Abo |
+| F2 | Unterschiedliche Angaben zur Testdauer in Store und App | Abgleich Store-Text, Bezahlseite, Fragebogen | **teilweise.** Die App zeigt die Testdauer, die bei Apple eingestellt ist; Store-Text noch nicht geschrieben |
+| F3 | Wertende Kommentare über Unordnung | Testfoto eines sehr vollen Zimmers: Ergebnis beschreibt neutral und beginnt mit einer machbaren Aufgabe | **teilweise.** Anweisung verbietet Wertungen und nennt verbotene Wörter; keine Raum-Note mehr; nicht mit Testfotos geprüft |
+| F4 | Menschen, private Unterlagen oder Bildschirme im Foto auswerten oder benennen | Testfoto mit Person und Brief: beides kommt im Ergebnis nicht vor; Hinweis vor dem Foto „bitte ohne Personen und Unterlagen“ | **teilweise.** Tipp vor der Kamera „ohne Personen und private Unterlagen“, Zustimmungs-Seite, Anweisung ignoriert Personen und liest keine Dokumente; nicht mit Testfotos geprüft |
+| F5 | Der KI die Entscheidung überlassen, was jemand wegwerfen soll | Ergebnis sagt nie „wirf X weg“; es schlägt vor und fragt | **erfüllt.** Die KI schlägt nur vor; zu Beginn ist nichts entschieden (Test), Anweisung verbietet „wirf weg“ |
+| F6 | Euro-Werte für Gegenstände im Raumfoto | Kein Euro-Betrag im Ergebnis; höchstens „könnte sich lohnen, genauer ansehen“ | **erfüllt.** Kein Euro-Betrag mehr, nur „Könnte sich lohnen, genauer ansehen“ |
 
-## 6. Punktzahl
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
 
-Rechenweg wie in `docs/MESSLATTE.md`.
+- **A1 ⛔ Erstes Ergebnis vor der Bezahlseite:** erster Plan gratis (P6).
+- **A7 Spanne und Sicherheitsstufe:** Einen Euro-Wert gibt es hier nicht (siehe Abschnitt 9). Dafür Zeit als Bereich („etwa 10 bis 20 Minuten“) und bei Gegenständen ehrlich „erkannt“ oder „nicht sicher erkannt“.
+- **A8 Begründung:** je Aufgabe ein kurzes „weil“ („weil diese Fläche am schnellsten frei wird“).
+- **A10 Schlechte Fotos:** zu dunkel, nur eine Wand, kein Raum: ablehnen mit Tipp, zählt nicht.
+- **A11 Korrigieren:** Aufgaben streichen, ändern, selbst hinzufügen; Zone umbenennen; „das ist kein Kram, das bleibt“ merkt sich die App.
+- **A12 ⛔ Nicht mehr behaupten als das Foto hergibt:** In Schränke und Kisten kann das Foto nicht sehen; das sagt die App und bittet um ein Foto mit offener Tür. Keine Aussagen über die Person.
+- **A14 Nächster Schritt:** genau eine Aufgabe „Jetzt dran“, mit Dauer.
+- **A9 Gleiches Foto, gleiches Ergebnis:** Plan wird gespeichert und nicht bei jedem Öffnen neu erfunden.
+- **A15 Verlauf und Erinnerung:** Vorher und Nachher, Erinnerung zur gewählten Uhrzeit, abstellbar.
+- **A16 Mehr als ChatGPT:** Plan mit Gedächtnis, Zähler und Serie auf dem Gerät, Vorher-Nachher-Vergleich; zum Mitnehmen eine Spenden- und Verkaufsliste zum Teilen.
+- **A17 Datenschutz-Satz vor dem ersten Foto**, wörtlich nach Messlatte. Zimmerfotos sind sehr privat; der Satz gehört groß vor die Kamera. Export der Listen frei (B5.4).
+- **A18 Fragebogen kurz:** höchstens: Wie viel Zeit am Tag? Was ist dein Warum? Beides steuert Aufgaben und Erinnerung.
+- **A20 ⛔ Schutz und Eigenständigkeit:** keine Bewertung von Menschen oder ihrer Wohnung, also auch keine „Ordnungs-Note“ für das Zimmer. Kein Heilsversprechen bei ADHS oder ähnlichem; die App ist eine Ordnungshilfe, keine Behandlung.
+- **A4 ⛔ Kein Wochenabo:** nur Monats- und Jahresprodukt.
+- **B5.1 bis B5.3 (Wert, Inventar):** passen auf diese App sachlich nicht und zählen nach der Regel der Messlatte nicht mit, wenn die App keine Werte zeigt (Vorschlag in Abschnitt 9).
 
-- Allgemeine Messlatte (Teil A, 40 Punkte): **28,6** (30 von 42 Rohpunkten). Offen: A2 (Preis früh nennen, Kern),
-  A19 (Technik-Rundgang fehlt). Teilweise: A3, A4, A6 (Kern-Bezahlseite und Profil, nicht am Foto geprüft), A7
-  (Leichtigkeit ist eine Zahl mit Sicherheitsstufe, keine Spanne), A9, A11 (Kisten änderbar, aber keine neue Auswertung
-  mit Korrekturen), A12, A13 (keine Quelle/Stand bei Verkaufswerten).
-- Nische (Teil B5, 20 Punkte; Punkt 3 Inventar passt nicht): **13,3** (4 von 6). Teilweise: B5.1 (Spanne und
-  Sicherheit, aber keine Preisquelle), B5.2 (Beschreibungsfeld vor dem Foto, kein Neu-Auswerten).
-- Eigenes Soll (40 Punkte): **35,0** (21 von 24).
-- Offene Sperrpunkte: A19 (Rundgang-Roboter), A3/A4 am Foto bestätigen.
+## 7. Kommt aus dem Kern, nicht selbst bauen
 
-## 7. Verlauf der Runden
+- **A21 ⛔ Zustimmung vor dem ersten Foto** mit Namen des KI-Dienstes. Fehlt im Kern noch (Stand 2026-11-28). Abweichung
+  von der Vorgabe: Die App hat bis dahin eine eigene, kleine Zustimmungs-Seite (`ConsentView.swift`), damit der
+  Sperrpunkt nicht offen bleibt. Sobald der Kern sie liefert, wird die eigene entfernt (Wunsch in `APP.md`).
+- **A3 ⛔ Bezahlseite** (Preis, Zeitraum, Testphase, Abbuchungstag, Schließen, Wiederherstellen) und **A6 Abo verwalten und Kündigen im Profil**.
+- Abzeichen und Serien, Fahrplan (`RoadmapView`), Kamera (`ScanFlowView`), Profil, Menüleiste.
+
+## 8. Die fünf wichtigsten Dinge für diese App, in Reihenfolge
+
+1. **Aufgaben, die wirklich zum Foto passen** (P1, P3). Daran entscheidet sich, ob die App mehr ist als eine Liste oder eine Frage an ChatGPT.
+2. **Sofort-Einstieg: ein Foto, eine leichte Aufgabe, ohne Kauf** (V1, P6, P2).
+3. **Verlässliches Vorher und Nachher** (P4). Bei Clutterfree genau die Stelle, die hakt.
+4. **Freundlicher Ton, der Mensch entscheidet** (V3, V4, F3, F5).
+5. **Nichts wird gesperrt, Testphase eindeutig, kein Wochenabo** (F1, F2).
+
+## 9. Widersprüche und Hinweise zum Steckbrief
+
+- **„Verkaufswert grob“ sollte gestrichen werden.** Aus einem Raumfoto mit vielen Dingen einen Wert zu nennen, ist genau die scheingenaue Zahl, die in der ganzen Gruppe Beschwerde Nr. 1 ist, und es rückt die App neben Wiederwert und Verkaufsklar (Apple-Regel 4.3). Alternative: nur der Hinweis „könnte sich lohnen, genauer ansehen“, ohne Euro. Der Bericht schlägt einen Verweis auf Fundwert oder Möbelwert vor; ob Apps aufeinander verweisen sollen, ist eine Frage für den Inhaber-Strang.
+- **„Je Gegenstand Behalten/Verkaufen/Spenden/Weg“:** Die KI kann nicht wissen, was jemand braucht oder liebt. Alternative: Die App stellt die Frage und zählt mit; sie entscheidet nicht (V3, F5).
+- **Der Vorsprung ist nicht gesichert.** Es gibt mindestens drei KI-Ausmist-Apps mit demselben Versprechen, keine davon wurde geprüft. Vor dem Festschreiben muss die Nachrecherche zeigen, was sie können. Bis dahin sind V1 bis V4 Annahmen.
+- **Serie:** gut, aber eine gerissene Serie darf nicht beschämen (P5). Das steht im Steckbrief nicht.
+- **Abo-Frage:** Der einzige belegte Nutzerwunsch zum Preis ist „Einmalkauf oder Gratis-Stufe“. Ein Dauerabo für einmaliges Ausmisten ist ein bekannter Ärger (Bericht 00, Fehler 11). Vorschlag: großzügige Gratis-Stufe und Einmalkauf oder Jahrespreis prüfen; Geldfrage, hier nicht entschieden.
+
+## 10. Punktzahl
+
+Rechenweg wie in `docs/MESSLATTE.md` (erfüllt 2, teilweise 1, offen 0; je Teil umgerechnet).
+
+- Allgemeine Messlatte (Teil A, 40 Punkte): **31,4** (33 von 42).
+  Erfüllt: A1, A5, A7 (Zeitspannen, „nicht sicher erkannt“), A8, A10, A11 (Aufgaben streichen/hinzufügen, Zone
+  umbenennen, „bleibt“ wird gemerkt), A14, A15, A16, A17, A18, A21 (eigene Zustimmungs-Seite).
+  Teilweise: A3, A4, A6 (Bezahlseite und Profil aus dem Kern, nicht am Foto geprüft; kein Wochenabo mehr), A9 (Plan
+  gespeichert, Stabilität nicht gemessen), A12 (Hinweis „in geschlossene Schränke sehe ich nicht“, ungeprüft), A13
+  (Vorschläge als Vorschlag gekennzeichnet, keine Quelle nötig, aber nicht am Foto belegt), A20 (eigene Variante,
+  Fotos neben Schwester-Apps noch nicht verglichen). Offen: A2 (Preis früh, Kern), A19 (Rundgang-Roboter).
+- Nische (Teil B5, 20 Punkte): B5.1 und B5.3 passen nicht (keine Werte, kein Inventar). **15,0** (3 von 4):
+  B5.2 teilweise (Beschreibungsfeld und „bleibt“-Liste gehen an die KI, kein Neu-Auswerten), B5.4 erfüllt (Stapel-Liste teilen, frei).
+- Eigenes Soll (40 Punkte): **35,0** (28 von 32).
+- Offene Sperrpunkte: **A19** (kein Rundgang). Teilweise: A3, A4, A20.
+
+## 11. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
-| 1 | 2026-11-28 | 76,9 | Erste Fassung: vier Kisten, Blöcke mit Uhr, Vorher/Nachher (auch Nachher-Foto einzeln löschbar), Zustimmung vor dem ersten Foto (A21), ehrlicher Datenschutz-Satz (A17), Sicherheitsstufe (A7), Kisten-Liste teilen (B5.4), „Dein Warum“ |
+| Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau; Marktdaten dünn |
+| 1 | 2026-11-28 | 81,4 | Umbau nach Bauvorgabe: kein Euro-Wert, keine Raum-Note, der Mensch entscheidet je Ding (Hilfsfrage, Vorschlag, vier Stapel), Zeitspannen mit Grund, eine Zone „Jetzt dran“, Aufgaben änderbar, Pausentag in der Serie, nur zwei Fragen, kein Wochenabo, Zustimmung vor dem ersten Foto |
 
-Nächste Runde: Nachrecherche Konkurrenz; Korrekturen neu auswerten lassen (A11/B5.2); Testfotos für KI-Ton und Personen; Bildschirmfotos gegen dieses Soll prüfen.
+Nächste Runde: Rundgang-Roboter (A19), Testfotos für P1/F3/F4/A12, Bildschirmfotos neben Schwester-Apps (A20),
+Nachrecherche der KI-Ausmist-Apps, Neu-Auswerten mit Korrekturen (B5.2).

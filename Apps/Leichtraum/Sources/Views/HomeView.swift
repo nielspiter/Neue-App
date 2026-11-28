@@ -16,7 +16,7 @@ struct HomeView: View {
     private var open: [Space] { spaces.filter { !$0.isFinished } }
     private var nextSpace: Space? { open.first { $0.nextTask != nil } }
     private var readyForAfter: Space? { open.first { $0.nextTask == nil && $0.afterPhoto == nil } }
-    private var streak: Int { Streaks.compute(dates: sessions.map(\.date)).current }
+    private var streak: Int { Tally.gentleStreak(sessions.map(\.date)) }
     private var doneToday: Bool { sessions.contains { Calendar.current.isDateInToday($0.date) } }
 
     var body: some View {
@@ -94,10 +94,16 @@ struct HomeView: View {
                     if streak > 0 { InfoPill(T("home.streak", streak), systemImage: "flame.fill", tint: theme.accentSecondary) }
                 }
                 Text(task.title).font(theme.font(.title2, weight: .bold))
-                Label(T("home.next.meta", space.name, task.minutes), systemImage: AppRecipe.spaceSymbol(space.kind))
+                if streak == 0 && !sessions.isEmpty {
+                    Text(T("home.welcomeback")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                if !task.why.isEmpty {
+                    Text(T("task.why", task.why)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                Label(T("home.next.meta", space.name, TimeText.range(task)), systemImage: AppRecipe.spaceSymbol(space.kind))
                     .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                 Button { onStart(space) } label: {
-                    Label(T("home.next.start", min(task.minutes, AppRecipe.sessionMinutes)), systemImage: "timer")
+                    Label(T("home.next.start", task.timerMinutes), systemImage: "timer")
                 }
                 .buttonStyle(.primary)
             }

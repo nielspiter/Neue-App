@@ -24,7 +24,7 @@ struct ProgressScreen: View {
                     HStack(spacing: 10) {
                         LightStat(value: "\(Achievements.minutesTotal(sessions))", label: T("stat.minutes"))
                         LightStat(value: "\(Achievements.sessionsThisWeek(sessions))", label: T("progress.week"))
-                        LightStat(value: "\(Streaks.compute(dates: sessions.map(\.date)).best)", label: T("progress.best"))
+                        LightStat(value: "\(Tally.gentleStreak(sessions.map(\.date)))", label: T("progress.streak"))
                     }
                     .padding(14)
                     .cardSurface()
@@ -36,7 +36,7 @@ struct ProgressScreen: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 BeforeAfterSlider(before: space.beforePhoto, after: space.afterPhoto, kind: space.kind)
                                     .frame(height: 180)
-                                Text(T("spaces.row.done.named", space.name, space.beforeScore, space.afterScore ?? space.beforeScore))
+                                Text(T("spaces.row.done.named", space.name, space.letGoDone))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
@@ -66,11 +66,6 @@ struct ProgressScreen: View {
                             .accessibilityLabel("\(decision.title): \(allItems.filter { $0.decision == decision && $0.isDone }.count)")
                     }
                 }
-                let sold = Tally.soldValue(allItems)
-                if sold > 0 {
-                    Text(T("progress.sold", Money.format(sold, currency: spaces.first?.currency ?? "EUR")))
-                        .font(.caption).foregroundStyle(.secondary)
-                }
             }
         }
     }
@@ -83,7 +78,7 @@ struct ProgressScreen: View {
     }
 
     private var journey: [RoadmapStep] {
-        let best = Streaks.compute(dates: sessions.map(\.date)).best
+        let best = max(Streaks.compute(dates: sessions.map(\.date)).best, Tally.gentleStreak(sessions.map(\.date)))
         var goals: [Goal] = []
         goals.append(Goal(id: "photo", done: !spaces.isEmpty, actionTitle: T("scan.title"), action: onScan))
         goals.append(Goal(id: "block", done: !sessions.isEmpty, actionTitle: T("progress.j.block.cta"), action: onStartNext))
@@ -150,7 +145,7 @@ struct ProfileScreen: View {
             guard reminder else { return }
             if await Reminders.requestPermission() {
                 await Reminders.scheduleDaily(id: "leichtraum.daily", hour: hour, minute: 0, title: "Leichtraum",
-                                              body: T("rem.daily", AppRecipe.sessionMinutes))
+                                              body: T("rem.daily", AppRecipe.goalText(OnboardingStore.load()["goal"])))
             } else {
                 reminder = false
             }
@@ -196,7 +191,7 @@ struct PlanIntroView: View {
                 .offset(y: appeared ? 0 : 24)
                 HStack(spacing: 10) {
                     InfoPill(AppRecipe.goalText(answers["goal"]), systemImage: "target", tint: theme.accent)
-                    InfoPill(AppRecipe.strictText(answers["strict"]), systemImage: "slider.horizontal.3", tint: theme.accent)
+                    InfoPill(T("profile.minutes", minutes), systemImage: "timer", tint: theme.accent)
                 }
                 Text(T("intro.note")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

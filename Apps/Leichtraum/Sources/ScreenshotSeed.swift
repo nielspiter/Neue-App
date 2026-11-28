@@ -17,18 +17,22 @@ enum ScreenshotSeed {
             for index in tasks.indices where index < 2 { tasks[index].isDone = true }
             wardrobe.tasks = tasks
             var items = wardrobe.items
-            for index in items.indices where index % 2 == 0 && items[index].decision != .keep { items[index].isDone = true }
+            // Einige Dinge schon entschieden (wie vorgeschlagen), ein paar davon erledigt.
+            for index in items.indices where index < 5 {
+                items[index].decision = items[index].suggestion
+                if index % 2 == 0 { items[index].isDone = true }
+            }
             wardrobe.items = items
             context.insert(wardrobe)
 
             // Fertiger Raum mit Vorher/Nachher.
             var deskPlan = plan
-            deskPlan.space = SpaceFacts(name: T("seed.desk"), kind: "desk", tidinessScore: 31, summary: "")
+            deskPlan.space = SpaceFacts(name: T("seed.desk"), kind: "desk", summary: "")
             let desk = Space(plan: deskPlan, photo: nil)
             desk.createdAt = Calendar.current.date(byAdding: .day, value: -9, to: .now) ?? .now
             desk.tasks = desk.tasks.map { var task = $0; task.isDone = true; return task }
-            desk.items = desk.items.map { var item = $0; item.isDone = true; return item }
-            desk.afterScore = after.space.score
+            desk.items = desk.items.map { var item = $0; item.decision = item.suggestion; item.isDone = true; return item }
+            desk.changes = after.changes
             desk.finishedAt = Calendar.current.date(byAdding: .day, value: -6, to: .now)
             context.insert(desk)
 

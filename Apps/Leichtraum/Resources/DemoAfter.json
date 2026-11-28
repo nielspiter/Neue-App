@@ -1,22 +1,20 @@
 {
   "is_space": true,
+  "photo_problem": "none",
   "space": {
     "name": "Kleiderschrank",
     "kind": "wardrobe",
-    "tidiness_score": 81,
-    "confidence": "high",
-    "summary": "Der Boden ist frei, die Fächer sind luftig und alles hat einen Platz. Nur das obere Fach könnte noch einheitlicher gefaltet sein."
+    "summary": "Der Schrankboden ist frei, die Fächer sind luftig gefaltet.",
+    "hidden_note": ""
   },
-  "zones": [
-    { "name": "Oberes Fach", "tidiness_score": 72, "note": "Deutlich weniger, Stapel noch etwas ungleich." },
-    { "name": "Kleiderstange", "tidiness_score": 85, "note": "Luftig, Bügel einheitlich." },
-    { "name": "Schrankboden", "tidiness_score": 88, "note": "Zwei Kisten, alles sichtbar." }
-  ],
-  "items": [
-    { "name": "Pullover-Stapel", "zone": "Oberes Fach", "decision": "keep", "reason": "Hochkant falten, dann siehst du jedes Teil.", "value_low": 0, "value_high": 0 }
-  ],
+  "zones": [],
   "tasks": [],
-  "currency": "EUR",
+  "items": [],
+  "changes": [
+    "Der Schrankboden ist frei, zwei Kisten stehen ordentlich nebeneinander.",
+    "Im oberen Fach liegen die Shirts hochkant, jedes ist sichtbar.",
+    "Auf der Kleiderstange ist zwischen den Bügeln wieder Luft."
+  ],
   "storage_tip": "Einmal im Monat fünf Minuten: ein Teil rein, ein Teil raus.",
-  "encouragement": "Großartig, von 38 auf 81. Genieß den Platz!"
+  "encouragement": "Geschafft. Genieß den Platz!"
 }
