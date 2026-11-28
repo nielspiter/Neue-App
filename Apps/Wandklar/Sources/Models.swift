@@ -1,0 +1,260 @@
+import Foundation
+import SwiftData
+import PhotoCore
+
+/// Antwort der KI (Format im Proxy unter recipes/mold.ts).
+struct MoldAnalysis: Codable, Equatable {
+    var isWallIssue: Bool
+    var finding: Finding
+    var moldLikely: Bool
+    var areaCm2: Double
+    var depth: String
+    var surface: String
+    var causes: [CauseEstimate]
+    var urgency: String
+    var healthNote: String
+    var immediateSteps: [String]
+    var removal: Removal
+    var professional: Professional
+    var tenantNote: String
+    var defectDescription: String
+    var recheckDays: Int
+    var confidence: String
+    var note: String
+
+    enum CodingKeys: String, CodingKey {
+        case isWallIssue = "is_wall_issue", finding, moldLikely = "mold_likely", areaCm2 = "area_cm2", depth, surface
+        case causes, urgency, healthNote = "health_note", immediateSteps = "immediate_steps", removal, professional
+        case tenantNote = "tenant_note", defectDescription = "defect_description", recheckDays = "recheck_days"
+        case confidence, note
+    }
+
+    /// Brauchbar heißt: Es ist wirklich eine Stelle an Wand, Decke, Fenster oder Fuge zu sehen.
+    var isUsable: Bool { isWallIssue }
+
+    var kind: FindingKind { FindingKind(rawValue: finding.kind) ?? .other }
+    var aiUrgency: Urgency { Urgency(rawValue: urgency) ?? .actSoon }
+    var isIntoMaterial: Bool { depth == "into_material" }
+}
+
+struct Finding: Codable, Equatable {
+    var kind: String
+    var title: String
+    var summary: String
+    var look: String
+}
+
+struct CauseEstimate: Codable, Equatable, Hashable {
+    var cause: String
+    var likelihood: Int
+    var reason: String
+}
+
+struct Removal: Codable, Equatable {
+    var diyOk: Bool
+    var steps: [String]
+    var materials: [String]
+    var avoid: [String]
+
+    enum CodingKeys: String, CodingKey { case diyOk = "diy_ok", steps, materials, avoid }
+}
+
+struct Professional: Codable, Equatable {
+    var needed: Bool
+    var trade: String
+    var reason: String
+}
+
+/// Was auf dem Foto zu sehen ist.
+enum FindingKind: String, CaseIterable {
+    case mold, dampStain = "damp_stain", condensation, efflorescence, waterDamage = "water_damage", crack
+    case paintDamage = "paint_damage", other
+
+    var title: String { T("kind.\(rawValue)") }
+
+    var symbol: String {
+        switch self {
+        case .mold: return "allergens.fill"
+        case .dampStain: return "drop.circle.fill"
+        case .condensation: return "humidity.fill"
+        case .efflorescence: return "snowflake"
+        case .waterDamage: return "drop.triangle.fill"
+        case .crack: return "bolt.horizontal.fill"
+        case .paintDamage: return "paintbrush.pointed.fill"
+        case .other: return "questionmark.square.dashed"
+        }
+    }
+}
+
+/// Wie dringend: drei Stufen, die die App selbst nachschärft (siehe `Rules`).
+enum Urgency: String, CaseIterable, Comparable {
+    case observe
+    case actSoon = "act_soon"
+    case actNow = "act_now"
+
+    var rank: Int { Urgency.allCases.firstIndex(of: self) ?? 1 }
+    static func < (lhs: Urgency, rhs: Urgency) -> Bool { lhs.rank < rhs.rank }
+
+    var title: String { T("urg.\(rawValue)") }
+    var detail: String { T("urg.\(rawValue).d") }
+}
+
+/// Mögliche Ursachen.
+enum Cause: String, CaseIterable {
+    case ventilation, thermalBridge = "thermal_bridge", leak, risingDamp = "rising_damp", newBuilding = "new_building", other
+
+    var title: String { T("cause.\(rawValue)") }
+    var fix: String { T("cause.\(rawValue).fix") }
+
+    var symbol: String {
+        switch self {
+        case .ventilation: return "wind"
+        case .thermalBridge: return "thermometer.snowflake"
+        case .leak: return "drop.fill"
+        case .risingDamp: return "arrow.up.to.line"
+        case .newBuilding: return "building.2.crop.circle"
+        case .other: return "questionmark.circle"
+        }
+    }
+
+    /// Ursachen, bei denen richtiges Lüften und Heizen der wichtigste Hebel ist.
+    var airingHelps: Bool { [.ventilation, .thermalBridge, .newBuilding].contains(self) }
+}
+
+/// Räume für die Stellen.
+enum Room: String, CaseIterable, Identifiable {
+    case bedroom, living, kids, bathroom, kitchen, hallway, basement, other
+    var id: String { rawValue }
+    var title: String { T("room.\(rawValue)") }
+
+    var symbol: String {
+        switch self {
+        case .bedroom: return "bed.double.fill"
+        case .living: return "sofa.fill"
+        case .kids: return "teddybear.fill"
+        case .bathroom: return "shower.fill"
+        case .kitchen: return "frying.pan.fill"
+        case .hallway: return "door.left.hand.open"
+        case .basement: return "stairs"
+        case .other: return "square.dashed"
+        }
+    }
+
+    /// Englischer Name für die KI (nichts Persönliches).
+    var aiName: String {
+        switch self {
+        case .bedroom: return "bedroom"
+        case .living: return "living room"
+        case .kids: return "children's room"
+        case .bathroom: return "bathroom"
+        case .kitchen: return "kitchen"
+        case .hallway: return "hallway"
+        case .basement: return "basement"
+        case .other: return "other room"
+        }
+    }
+}
+
+/// Eine Stelle in der Wohnung, die man über die Zeit beobachtet. Liegt nur auf dem iPhone.
+@Model
+final class Spot {
+    var id: UUID = UUID()
+    var createdAt: Date = Date()
+    var roomRaw: String = "other"
+    /// Eigene Bezeichnung, z. B. "Ecke hinter dem Schrank".
+    var label: String = ""
+    var kindRaw: String = "other"
+    /// Antworten im Ursachen-Check, z. B. "outer_wall:y,laundry:n".
+    var causeAnswersRaw: String = ""
+    /// Von Hand erledigte Schritte des Fahrplans.
+    var doneStepsRaw: String = ""
+    var landlordNotifiedAt: Date?
+    var nextCheckAt: Date?
+    var resolvedAt: Date?
+    @Relationship(deleteRule: .cascade, inverse: \SpotCheck.spot) var checks: [SpotCheck] = []
+
+    init(room: Room, label: String, kind: FindingKind) {
+        self.roomRaw = room.rawValue
+        self.label = label
+        self.kindRaw = kind.rawValue
+    }
+
+    var room: Room { Room(rawValue: roomRaw) ?? .other }
+    var kind: FindingKind { FindingKind(rawValue: kindRaw) ?? .other }
+    var isResolved: Bool { resolvedAt != nil }
+
+    var title: String { label.isEmpty ? room.title : "\(room.title) · \(label)" }
+
+    /// Alle Fotos, ältestes zuerst.
+    var timeline: [SpotCheck] { checks.sorted { $0.date < $1.date } }
+    var first: SpotCheck? { timeline.first }
+    var latest: SpotCheck? { timeline.last }
+    var latestAnalysis: MoldAnalysis? { latest?.analysis }
+
+    var trend: Growth.Trend {
+        let points = timeline
+        guard points.count >= 2 else { return .unknown }
+        return Growth.trend(previous: points[points.count - 2].areaCm2, latest: points[points.count - 1].areaCm2)
+    }
+
+    var causeAnswers: [String: CauseCheck.Answer] {
+        get { CauseCheck.decode(causeAnswersRaw) }
+        set { causeAnswersRaw = CauseCheck.encode(newValue) }
+    }
+
+    var doneSteps: Set<String> {
+        get { Set(doneStepsRaw.split(separator: ",").map(String.init)) }
+        set { doneStepsRaw = newValue.sorted().joined(separator: ",") }
+    }
+
+    /// Ursachen nach KI-Einschätzung und eigenem Check, wahrscheinlichste zuerst.
+    var rankedCauses: [CauseCheck.Ranked] {
+        CauseCheck.rank(ai: latestAnalysis?.causes ?? [], answers: causeAnswers)
+    }
+
+    var isCheckDue: Bool {
+        guard !isResolved, let nextCheckAt else { return false }
+        return nextCheckAt <= Calendar.current.startOfDay(for: .now).addingTimeInterval(86_400)
+    }
+}
+
+/// Ein Foto einer Stelle mit Einschätzung.
+@Model
+final class SpotCheck {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    @Attribute(.externalStorage) var photo: Data?
+    var analysisData: Data?
+    var areaCm2: Double = 0
+    var spot: Spot?
+
+    init(analysis: MoldAnalysis, photo: Data?, date: Date = .now) {
+        self.date = date
+        self.photo = photo
+        self.analysisData = try? JSONEncoder().encode(analysis)
+        self.areaCm2 = max(0, analysis.areaCm2)
+    }
+
+    var analysis: MoldAnalysis? {
+        analysisData.flatMap { try? JSONDecoder().decode(MoldAnalysis.self, from: $0) }
+    }
+}
+
+/// Ein Messwert vom Hygrometer (Luftfeuchte und Temperatur).
+@Model
+final class ClimateReading {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var roomRaw: String = "living"
+    var humidity: Double = 50
+    var temperature: Double = 20
+
+    init(room: Room, humidity: Double, temperature: Double, date: Date = .now) {
+        self.roomRaw = room.rawValue
+        self.humidity = humidity
+        self.temperature = temperature
+        self.date = date
+    }
+
+    var room: Room { Room(rawValue: roomRaw) ?? .other }
+}
