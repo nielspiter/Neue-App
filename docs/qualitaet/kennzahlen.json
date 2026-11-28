@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 21:04 UTC",
+ "stand": "2026-11-28 21:25 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 1,
@@ -268,6 +268,31 @@
     "aehnlichkeit_text": 0.013
    }
   },
+  "Habgut": {
+   "gemessen": 2,
+   "gesamt": 18,
+   "befunde": [],
+   "werte": {
+    "freigabe_sperrfehler": null,
+    "freigabe_quote": null,
+    "erkennungsrate": null,
+    "wiederholbarkeit": null,
+    "fehlfoto_ablehnung": null,
+    "dauer_mittel_s": null,
+    "dauer_max_s": null,
+    "kosten_cent_mittel": null,
+    "startzeit_s": null,
+    "tipps_bis_hauptbereich": null,
+    "zeit_bis_hauptbereich_s": null,
+    "absturze": null,
+    "kontrast_verstoesse": null,
+    "abgeschnitten_grosse_schrift": null,
+    "ohne_beschriftung": null,
+    "app_groesse_mb": null,
+    "aehnlichkeit_bild": 0.746,
+    "aehnlichkeit_text": 0.009
+   }
+  },
   "Haltungscheck": {
    "gemessen": 2,
    "gesamt": 18,
@@ -412,6 +437,31 @@
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.762,
     "aehnlichkeit_text": 0.015
+   }
+  },
+  "Leichtraum": {
+   "gemessen": 2,
+   "gesamt": 18,
+   "befunde": [],
+   "werte": {
+    "freigabe_sperrfehler": null,
+    "freigabe_quote": null,
+    "erkennungsrate": null,
+    "wiederholbarkeit": null,
+    "fehlfoto_ablehnung": null,
+    "dauer_mittel_s": null,
+    "dauer_max_s": null,
+    "kosten_cent_mittel": null,
+    "startzeit_s": null,
+    "tipps_bis_hauptbereich": null,
+    "zeit_bis_hauptbereich_s": null,
+    "absturze": null,
+    "kontrast_verstoesse": null,
+    "abgeschnitten_grosse_schrift": null,
+    "ohne_beschriftung": null,
+    "app_groesse_mb": null,
+    "aehnlichkeit_bild": 0.812,
+    "aehnlichkeit_text": 0.014
    }
   },
   "Menuewahl": {

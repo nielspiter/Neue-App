@@ -1,6 +1,6 @@
 # KI-Auswertung mit Testfotos (Entwicklungssatz)
 
-Stand: 2026-11-28 21:03 UTC. 0 von 0 Prüfungen ok, 0 Befunde. 0 KI-Aufrufe in diesem Lauf (geschätzt 0.00 €), im Monat 2026-11 zusammen 435 Aufrufe, 2.21 € (Grenze 25 €).
+Stand: 2026-11-28 21:25 UTC. 0 von 0 Prüfungen ok, 0 Befunde. 0 KI-Aufrufe in diesem Lauf (geschätzt 0.00 €), im Monat 2026-11 zusammen 435 Aufrufe, 2.21 € (Grenze 25 €).
 
 Das ist der öffentliche Entwicklungssatz: an ihm dürfen die App-Stränge die KI-Anweisungen verbessern. Über die Freigabe entscheidet der verdeckte Freigabesatz (`ki-freigabe.md`).
 
