@@ -1,0 +1,392 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "stiefel",
+  "file": "File:Leather boots men's.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Leather_boots_men%27s.jpg",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 2.5,
+   "tokens": {
+    "input": 2762,
+    "output": 437,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0037,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Schwarze Leder-Boots mit Schnürung",
+     "brand": "",
+     "category": "Schuhe",
+     "size": "",
+     "color": "Schwarz",
+     "material": "Leder",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Guter sichtbarer Zustand mit normalen leichten Tragespuren; Details zum Innenleben und zur Sohle sind nur eingeschränkt beurteilbar."
+    },
+    "price": {
+     "low": 25,
+     "typical": 40,
+     "high": 60,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 25,
+      "typical": 40,
+      "high": 60,
+      "sell_days": 14,
+      "note": "Geeignet für Modekäufer, wenn die Boots sauber und gut fotografiert sind."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 20,
+      "typical": 35,
+      "high": 55,
+      "sell_days": 10,
+      "note": "Gut für lokale Abholung, oft mit etwas Verhandlung."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 25,
+      "typical": 40,
+      "high": 65,
+      "sell_days": 21,
+      "note": "Sinnvoll, wenn Marke oder Modell später noch erkennbar wird."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Schwarze Leder-Boots mit Schnürung Gr. ?",
+     "description": "Schwarze Boots aus Leder mit Schnürung. Größe ist auf den Fotos nicht erkennbar, bitte der Anzeige entnehmen. Zustand gut mit normalen Tragespuren; weitere Details sind auf den Fotos zu sehen. Privatverkauf.",
+     "hashtags": [
+      "lederboots",
+      "boots",
+      "schnuerstiefel",
+      "schwarz",
+      "herrenschuhe"
+     ]
+    },
+    "tips": [
+     "Sohle, Innenraum und Zunge separat fotografieren.",
+     "Die Boots gründlich reinigen und mit etwas Lederpflege auffrischen.",
+     "Größe und Etikett sichtbar nachreichen, das erhöht die Kaufbereitschaft."
+    ],
+    "search_query": "schwarze Leder Boots",
+    "note": "Ohne erkennbares Branding ist die Preisfindung nur nach Stil und sichtbarem Zustand möglich."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 2.7,
+   "tokens": {
+    "input": 2762,
+    "output": 466,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0038,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Unbekannte Leder-Boots Schnürstiefeletten schwarz",
+     "brand": "",
+     "category": "Schuhe",
+     "size": "",
+     "color": "Schwarz",
+     "material": "Leder",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Tragespuren am Leder",
+      "leichte Knickfalten",
+      "mögliche Abriebstellen an der Sohle"
+     ],
+     "summary": "Der Zustand wirkt insgesamt gut, genaue Beurteilung von Innen- und Sohlenzustand ist auf dem Foto nur eingeschränkt möglich."
+    },
+    "price": {
+     "low": 20,
+     "typical": 35,
+     "high": 50,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 20,
+      "typical": 35,
+      "high": 50,
+      "sell_days": 14,
+      "note": "Gut für modische Schuhe und schnellen Privatverkauf."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 15,
+      "typical": 30,
+      "high": 45,
+      "sell_days": 10,
+      "note": "Lokale Abholung kann bei Boots den Verkauf beschleunigen."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 20,
+      "typical": 35,
+      "high": 55,
+      "sell_days": 21,
+      "note": "Geeignet, wenn sie hochwertig wirken und gute Fotos vorhanden sind."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Leder-Boots schwarz Schnürstiefeletten Gr. ?",
+     "description": "Schwarze Schnürstiefeletten aus Leder, Marke nicht erkennbar. Größe ist auf dem Foto nicht lesbar, bitte den Bildern entnehmen. Der Zustand ist gebraucht mit leichten Tragespuren und Knickfalten, mögliche Abriebspuren an der Sohle. Privater Verkauf.",
+     "hashtags": [
+      "lederboots",
+      "stiefeletten",
+      "schwarz",
+      "boots",
+      "herrenschuhe"
+     ]
+    },
+    "tips": [
+     "Die Größe und das Innenetikett separat fotografieren.",
+     "Sohle und Ferse von unten zeigen, das schafft Vertrauen.",
+     "Vor dem Einstellen reinigen und leicht auspolieren."
+    ],
+    "search_query": "Leder Boots schwarz",
+    "note": "Marke und Größe sind auf dem Foto nicht erkennbar, deshalb nur eine konservative Schätzung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 8.7,
+   "tokens": {
+    "input": 2762,
+    "output": 663,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0056,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Schwarze Schnürboots",
+     "brand": "",
+     "category": "Schuhe",
+     "size": "Nicht erkennbar",
+     "color": "Schwarz",
+     "material": "Nicht erkennbar, Lederoptik",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Falten am Obermaterial"
+     ],
+     "summary": "Optisch guter Zustand mit leichten Falten; der Innenbereich und beide Sohlen sind nicht vollständig beurteilbar."
+    },
+    "price": {
+     "low": 8,
+     "typical": 15,
+     "high": 25,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 25,
+      "note": "Geeignet für den Verkauf gebrauchter Schuhe."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 7,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 30,
+      "note": "Lokale Abholung ist möglich, allerdings wird häufig gehandelt."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 35,
+      "note": "Größere Reichweite, aber ohne erkennbare Marke schwieriger zu finden."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Schwarze Schnürboots, Größe unbekannt",
+     "description": "Schwarze Schnürboots in Lederoptik. Größe und Passform sind anhand des Fotos nicht erkennbar. Das Material ist nicht bestätigt; am Obermaterial sind leichte Falten sichtbar. Privatverkauf.",
+     "hashtags": [
+      "Schnürboots",
+      "Stiefeletten",
+      "Schwarz",
+      "Lederoptik"
+     ]
+    },
+    "tips": [
+     "Größen- und Materialangaben im Schuh fotografieren und ergänzen.",
+     "Beide Sohlen und den Innenbereich für eine bessere Zustandsbeurteilung fotografieren.",
+     "Die Boots vor dem Fotografieren vorsichtig reinigen."
+    ],
+    "search_query": "Schnürboots schwarz Lederoptik",
+    "note": "Marke, Größe und Material sind nicht eindeutig erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 13.6,
+   "tokens": {
+    "input": 2890,
+    "output": 717,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0477,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Dunkelbraune Schnürboots mit Zehenkappe",
+     "brand": "",
+     "category": "Schnürstiefel",
+     "size": "Nicht erkennbar",
+     "color": "Dunkelbraun mit schwarz abgesetzter Spitze",
+     "material": "Obermaterial in Glattlederoptik; Zusammensetzung nicht erkennbar",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Falten im Obermaterial am Vorderfuß"
+     ],
+     "summary": "Die Spitze wirkt gepflegt und das sichtbare Sohlenprofil ist deutlich ausgeprägt. Der Zustand beider Schuhe lässt sich in dieser Ansicht nicht vollständig beurteilen."
+    },
+    "price": {
+     "low": 10,
+     "typical": 18,
+     "high": 30,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10,
+      "typical": 18,
+      "high": 30,
+      "sell_days": 24,
+      "note": "Mit Größenangabe sind die Boots über die Schuhfilter gut auffindbar."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 8,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 28,
+      "note": "Eine Anprobe bei Abholung kann den Verkauf erleichtern."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 10,
+      "typical": 17,
+      "high": 28,
+      "sell_days": 35,
+      "note": "Ohne erkennbaren Markennamen fehlt ein gezielter Suchanreiz."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Dunkelbraune Schnürboots mit Zehenkappe und Profilsohle",
+     "description": "Knöchelhohe, dunkelbraune Schnürboots mit dunkel abgesetzter Zehenkappe und Profilsohle. Das Obermaterial hat eine glatte Lederoptik; die genaue Zusammensetzung ist nicht bekannt. Die Größe ist auf dem Foto nicht ablesbar, die Passform nicht sicher einzuschätzen. Am Vorderfuß sind leichte Falten sichtbar. Privatverkauf.",
+     "hashtags": [
+      "Schnürboots",
+      "Herrenstiefel",
+      "Zehenkappe",
+      "Profilsohle",
+      "Dunkelbraun"
+     ]
+    },
+    "tips": [
+     "Innenseite und Zungenunterseite auf Größen-, Marken- und Materialangaben prüfen; die Größe im Titel ergänzen.",
+     "Beide Laufsohlen und Absatzkanten bei Tageslicht fotografieren, damit Käufer den Abrieb vergleichen können."
+    ],
+    "search_query": "Herren Schnürboots braun Zehenkappe",
+    "note": "Marke, Größe und Lederqualität sind nicht belegt, daher ist die Spanne als Schätzung für Boots ohne Markenaufschlag zu verstehen."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "resale@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 10.6,
+   "tokens": {
+    "input": 1665,
+    "output": 357
+   },
+   "eur": 0.0254,
+   "antwort": "**Was ist es?** Ein Paar dunkelbraune, knöchelhohe Schnürstiefel in Glattlederoptik. Auffällig sind die abgesetzte Zehenkappe, die Metallösen und die profilierte Sohle. Ob es Echtleder ist, lässt sich am Foto allein nicht sicher erkennen.\n\n**Zustand:** Auf dem Foto wirken die Stiefel gepflegt und wenig getragen. Das Obermaterial zeigt leichte Falten, aber keine auffälligen Kratzer oder Risse. Das sichtbare Profil ist deutlich ausgeprägt. Für die Angabe „sehr guter Zustand“ würde ich noch beide Absätze und das Innenfutter auf Abrieb prüfen.\n\n**Preis:** Ohne bekannte Marke würde ich mit **35 € VB** starten. Als grobe Orientierung sind **20–30 € Verkaufspreis** plausibel. Schau vor dem Einstellen auf die Innenseite der Zunge: Sind dort Marke, Größe oder Material angegeben, ergänze sie in der Anzeige. Bei einer hochwertigen Marke kann sich ein höherer Ansatz lohnen.\n\n**Anzeigentitel:** Dunkelbraune Schnürstiefel Gr. [Größe] – gepflegt, mit Profilsohle\n\n**Anzeigentext:**  \nIch verkaufe ein Paar knöchelhohe Schnürstiefel in Dunkelbraun, Größe [Größe]. Die abgesetzte Zehenkappe und die dunklen Metallösen geben ihnen einen klassischen Look. Die Stiefel sind gebraucht und gepflegt, mit leichten Tragefalten im Obermaterial. Das Sohlenprofil ist gut erhalten.\n\n**Preis: 35 € VB**  \nAbholung in [Ort]. [Versand möglich / nur Abholung.]",
+   "meta": null
+  }
+ }
+}
