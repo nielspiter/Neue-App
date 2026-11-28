@@ -341,7 +341,8 @@ struct TextReview: Codable, Equatable {
     /// Fehler nach Art gezählt, häufigste zuerst (für "Das übst du als Nächstes").
     var kindCounts: [(TextCorrection.Kind, Int)] {
         let counts = Dictionary(grouping: corrections.map(\.errorKind), by: { $0 }).mapValues(\.count)
-        return counts.sorted { $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value > $1.value }
+        let sorted = counts.sorted { a, b in a.value == b.value ? a.key.rawValue < b.key.rawValue : a.value > b.value }
+        return sorted.map { ($0.key, $0.value) }
     }
 
     /// Bereiche im Originaltext, die als Fehler markiert werden (in Reihenfolge, ohne Überlappung).

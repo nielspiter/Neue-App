@@ -205,7 +205,8 @@ enum Insights {
 
     /// "Das kommt immer wieder": Sprachregeln und Übungsschwerpunkte, die in mindestens zwei Arbeiten auftauchen.
     static func recurring(_ corrections: [Correction], minWorks: Int = 2) -> [(text: String, works: Int)] {
-        var seen: [String: (text: String, works: Int)] = [:]
+        var texts: [String: String] = [:]
+        var counts: [String: Int] = [:]
         for analysis in corrections.compactMap(\.analysis) {
             let rules = (analysis.shownTextReview?.corrections ?? []).map(\.rule)
             var inThisWork = Set<String>()
@@ -213,11 +214,15 @@ enum Insights {
                 let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
                 let key = text.lowercased()
                 guard !key.isEmpty, inThisWork.insert(key).inserted else { continue }
-                seen[key, default: (text, 0)].works += 1
+                if texts[key] == nil { texts[key] = text }
+                counts[key, default: 0] += 1
             }
         }
-        return seen.values.filter { $0.works >= minWorks }
-            .sorted { $0.works == $1.works ? $0.text < $1.text : $0.works > $1.works }
+        let all: [(text: String, works: Int)] = counts.compactMap { key, works in
+            guard works >= minWorks, let text = texts[key] else { return nil }
+            return (text: text, works: works)
+        }
+        return all.sorted { a, b in a.works == b.works ? a.text < b.text : a.works > b.works }
     }
 
     /// Fehlerarten über alle Arbeiten, häufigste zuerst.

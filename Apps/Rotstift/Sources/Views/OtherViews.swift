@@ -261,7 +261,6 @@ struct ProgressScreen: View {
     }
 
     @ViewBuilder
-    @ViewBuilder
     private var recurringCard: some View {
         let items = Insights.recurring(shown)
         if !items.isEmpty {
