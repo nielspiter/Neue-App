@@ -193,6 +193,10 @@ Der Preis erscheint sofort nach dem Foto als Spanne, gekennzeichnet als KI-Schä
 
 **Tipper beim zweiten Teil, vom Foto bis zur Übergabe (gezählt am Code):** 1 Auslöser, 2 „Weiter“ (weil Etikett- und Mängelfoto möglich sind), 3 „Angaben stimmen – an … übergeben“, 4 App im Teilen-Menü wählen = **4 Tipper**, Zielwert erreicht. Das Öffnen der Kamera für das zweite Teil ist der Knopf „Nächstes Teil fotografieren“ am Ende des ersten. Nicht gemessen: Zeit gegen einen neuen ChatGPT-Chat (Test-Strang), ob die Plattform-App Text aus dem Teilen-Menü übernimmt (sonst Einfügen aus der Zwischenablage, ein Tipper mehr).
 
+## Offen für den Inhaber
+
+- **eBay-Verkaufs-Schnittstelle (eigenes Vorhaben, nicht gebaut):** Bringt: das Inserat geht mit einem Tipper direkt zu eBay, ohne Einfügen. Kostet: ein eBay-Entwicklerkonto auf den Namen des Inhabers, die Anmeldung jedes Nutzers bei eBay in der App (Zugangsschlüssel nur auf dem iPhone), Pflege bei Änderungen der Schnittstelle und deren Regeln, ein neues Datenblatt (Inserat geht an eBay). Entscheidung beim Inhaber.
+
 ## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
 
 Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 50,0. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 82**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.
