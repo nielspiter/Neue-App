@@ -1,0 +1,71 @@
+{
+ "foto": {
+  "title": "File:Hamilton Beach Toaster Oven Model 31300 - In corner.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg/1280px-Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Kein Modeartikel erkennbar. Es handelt sich um einen gebrauchten Toaster/kleinen Ofen mit sichtbarer Abnutzung und Verschmutzung, aber ohne klar erkennbare gravierende Beschädigung."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Vinted, da kein Fashion-Artikel."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Kleinanzeigen in dieser Kategorie ohne genauere Geräteangaben."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für eBay als Mode-Resale-Schätzung; genaue Gerätekategorie fehlt."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "",
+   "description": "Kein Modeartikel auf dem Foto erkennbar. Daher keine belastbare Mode-Resale-Schätzung möglich. Bitte ein besseres Foto oder die genaue Artikelart senden. Private sale.",
+   "hashtags": []
+  },
+  "tips": [
+   "Für eine genaue Bewertung bitte die genaue Geräteart und das Typenschild fotografieren.",
+   "Vor dem Verkauf gründlich reinigen und innen wie außen sauber fotografieren.",
+   "Falls es funktioniert, den Funktionszustand in der Anzeige klar angeben."
+  ],
+  "search_query": "",
+  "note": "Das Bild zeigt kein Kleidungsstück, keine Schuhe, Tasche oder Accessoire, sondern ein Küchengerät."
+ }
+}
