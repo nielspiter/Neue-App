@@ -53,7 +53,10 @@ def original(case, synth_dir):
         try:
             req = urllib.request.Request(u, headers={"User-Agent": q.UA})
             with urllib.request.urlopen(req, timeout=60) as r:
-                data = r.read()
+                body = r.read()
+            from PIL import Image
+            Image.open(io.BytesIO(body)).verify()  # kein Bild (z. B. Fehlerseite) -> nächste Fassung
+            data = body
             break
         except Exception:  # noqa: BLE001
             time.sleep(3)
@@ -123,12 +126,15 @@ def main():
     for case in spec["faelle"]:
         try:
             raw, page = original(case, synth_dir)
+            from PIL import Image
+            prev = io.BytesIO()
+            im = Image.open(io.BytesIO(raw)).convert("RGB")
+            im.thumbnail((1400, 1400))
+            im.save(prev, "JPEG", quality=82)
         except Exception as e:  # noqa: BLE001
-            print(f"{case['id']}: übersprungen ({e})")
+            print(f"{case['id']}: übersprungen ({type(e).__name__}: {e})")
             continue
         images[case["id"]] = (raw, page)
-        prev = io.BytesIO(); from PIL import Image  # noqa: E401,E702
-        im = Image.open(io.BytesIO(raw)).convert("RGB"); im.thumbnail((1400, 1400)); im.save(prev, "JPEG", quality=82)
         (out / "fotos" / f"{case['recipe']}-{case['id']}.jpg").write_bytes(prev.getvalue())
 
     def run(case, v):
