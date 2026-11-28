@@ -107,7 +107,9 @@ final class RundgangTests: XCTestCase {
 
     private func launch(_ arguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = arguments
+        // Standard: deutsche Fassung (Hauptmarkt), außer der Test verlangt ausdrücklich eine andere Sprache.
+        let language = arguments.contains("-AppleLanguages") ? [] : ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launchArguments = arguments + language
         app.launch()
         path = []
         _ = app.wait(for: .runningForeground, timeout: 15)
@@ -291,7 +293,9 @@ final class RundgangTests: XCTestCase {
         do {
             try app.performAccessibilityAudit(for: types) { issue in
                 let label = issue.element?.label ?? ""
-                self.record(test: test, kind: "barrierefreiheit", severity: "mittel", screen: screen,
+                // „Knapp verfehlt“ ist weniger dringend als ein echter Verstoß.
+                let severity = issue.compactDescription.localizedCaseInsensitiveContains("nearly") ? "niedrig" : "mittel"
+                self.record(test: test, kind: "barrierefreiheit", severity: severity, screen: screen,
                             detail: "\(Self.name(of: issue.auditType)): \(issue.compactDescription)" + (label.isEmpty ? "" : " [\(label.prefix(50))]"))
                 return true // nur melden, Test läuft weiter
             }
