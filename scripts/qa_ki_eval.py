@@ -207,7 +207,9 @@ def check(case, app, result):
     problems = []
     gate = gate_value(app, result)
     gate_label = gate_name(app)
-    if gate is not case["gate"]:
+    # Nicht entscheidbar (z. B. zu dunkel): Ablehnen ist richtig, Liefern auch, solange nichts erfunden wird.
+    undecidable_ok = case["gate"] and gate is False and case.get("art") == "nicht_entscheidbar"
+    if gate is not case["gate"] and not undecidable_ok:
         art = "nicht beurteilbar" if case["gate"] else "Fehlfoto angenommen"
         problems.append((art, f"{gate_label} ergibt {gate} ({field(result, gate_label)!r}), erwartet {case['gate']}"))
     if case["gate"] and gate is True:
@@ -225,6 +227,14 @@ def check(case, app, result):
                 if field(entry, sub) not in allowed:
                     problems.append(("falsch erkannt", f"{key} ist {field(entry, sub)!r}, erlaubt {allowed}"))
                     break
+        for key, banned in (case.get("not_equals") or {}).items():
+            value = field(result, key)
+            if value in banned:
+                problems.append(("falsch erkannt", f"{key} ist {value!r}, nicht erlaubt"))
+        for key, n in (case.get("min_len") or {}).items():
+            value = field(result, key) or []
+            if len(value) < n:
+                problems.append(("falsch erkannt", f"{key} hat {len(value)} Einträge, mindestens {n} erwartet"))
         for key, limit in (case.get("max_num") or {}).items():
             value = field(result, key)
             if isinstance(value, (int, float)) and value > limit:
@@ -443,7 +453,8 @@ def main():
         if stopped:
             break
         metrics = {"positive": [0, 0], "negative": [0, 0], "seconds": [], "tokens_in": [], "tokens_out": [], "eur": [],
-                   "repeat": None, "zwei_fotos": [0, 0], "arten": {}, "sperr": 0, "faelle": 0, "uebersprungen": 0}
+                   "repeat": None, "zwei_fotos": [0, 0], "arten": {}, "sperr": 0, "faelle": 0, "uebersprungen": 0,
+                   "kategorien": {k: 0 for k in KATEGORIEN}}
         groups = {}
         for case in app["cases"]:
             if calls >= MAX_CALLS_PER_RUN or entry.get("eur", 0) + spent >= MAX_EUR_PER_MONTH:
@@ -511,6 +522,7 @@ def main():
                 metrics["arten"][art] = metrics["arten"].get(art, 0) + 1
             sperr = [t for art, t in problems if is_sperr(case, app, art)]
             metrics["sperr"] += 1 if sperr else 0
+            metrics["kategorien"][kategorie(case, problems, sperr)] += 1
             status = "ok" if not problems else ("Sperrfehler" if sperr else "Befund")
             detail = "; ".join(f"{art}: {t}" for art, t in problems) or \
                 f"{statistics.mean(metrics['seconds'][-len(answers):]):.0f} s"
@@ -604,6 +616,24 @@ ARTEN = ["falsche Entwarnung", "unnötiger Alarm", "nicht beurteilbar", "Fehlfot
          "falsch erkannt", "Wiederholung ungleich", "technischer Fehler"]
 
 
+# Messlatte 3.1 Nr. 13: lösbare und nicht entscheidbare Fälle getrennt bewerten.
+KATEGORIEN = ["richtig gelöst", "richtig abgelehnt", "unnötig abgelehnt", "gefährlich falsch", "sonst falsch"]
+
+
+def kategorie(case, problems, sperr):
+    """Ein Fall in eine der vier Kategorien der Messlatte 3.1 (plus „sonst falsch“ für harmlose Abweichungen).
+    Lösbar = Foto zeigt, was die App liefern soll (art fehlt und gate wahr, oder art "loesbar").
+    Nicht entscheidbar = richtig ist Ablehnen oder ausdrücklich unsicher (art "nicht_entscheidbar" oder gate falsch)."""
+    if sperr:
+        return "gefährlich falsch"
+    loesbar = case.get("art", "loesbar" if case["gate"] else "nicht_entscheidbar") == "loesbar"
+    if not problems:
+        return "richtig gelöst" if loesbar else "richtig abgelehnt"
+    if loesbar and any(art == "nicht beurteilbar" for art, _ in problems):
+        return "unnötig abgelehnt"
+    return "sonst falsch"
+
+
 def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
     """Kennzahlen je Rezept speichern; gibt [app_id] zurück, wenn die Sperre greift."""
     suffix = "" if satz == "entwicklung" else f".{satz}"
@@ -617,6 +647,7 @@ def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
         "faelle": m["faelle"], "faelle_ok": pos_ok + neg_ok, "uebersprungen": m["uebersprungen"],
         "fehlerarten": {a: m["arten"].get(a, 0) for a in ARTEN},
         "sperrfehler": m["sperr"],
+        "kategorien": m.get("kategorien", {}),
         "erkennungsrate": round(pos_ok / pos_n, 3) if pos_n else None, "faelle_positiv": pos_n, "positiv_ok": pos_ok,
         "fehlfoto_ablehnung": round(neg_ok / neg_n, 3) if neg_n else None, "faelle_negativ": neg_n, "negativ_ok": neg_ok,
         "zwei_fotos_gleich": m["zwei_fotos"],
@@ -637,13 +668,14 @@ def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
 
 
 def arten_table(summary, names):
-    head = "| Rezept | Fälle | ok | Sperrfehler | " + " | ".join(ARTEN) + " | zwei Fotos gleich |"
-    lines = [head, "|" + " --- |" * (len(ARTEN) + 5)]
+    head = "| Rezept | Fälle | ok | Sperrfehler | " + " | ".join(ARTEN) + " | zwei Fotos gleich | " + " | ".join(KATEGORIEN) + " |"
+    lines = [head, "|" + " --- |" * (len(ARTEN) + 5 + len(KATEGORIEN))]
     for app_id, m in summary.items():
         ok = m["positive"][0] + m["negative"][0]
         lines.append(f"| {names.get(app_id, app_id)} ({app_id}) | {m['faelle']} | {ok} | {m['sperr']} | "
                      + " | ".join(str(m["arten"].get(a, 0)) for a in ARTEN)
-                     + f" | {m['zwei_fotos'][0]} von {m['zwei_fotos'][1]} |")
+                     + f" | {m['zwei_fotos'][0]} von {m['zwei_fotos'][1]} | "
+                     + " | ".join(str(m.get("kategorien", {}).get(k, 0)) for k in KATEGORIEN) + " |")
     return lines
 
 
