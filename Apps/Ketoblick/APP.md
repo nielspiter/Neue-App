@@ -1,0 +1,52 @@
+# Ketoblick (Arbeitsname)
+
+**Zweck:** Mahlzeit fotografieren und sofort sehen, wie viele **Netto-Kohlenhydrate** darauf sind, ob sie ins
+Tagesbudget passen und wie man sie mit einem **Low-Carb-Tausch** senkt. Für Menschen, die Keto oder Low-Carb essen.
+
+**Zielgruppe:** Erwachsene (18+) in Deutschland, Österreich und weltweit, die Keto, sanftes Keto oder Low-Carb
+ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben.
+
+| Was | Wert |
+|---|---|
+| Bundle-ID | `com.nielspiter.ketoblick` |
+| Proxy-ID | `keto` (`proxy/src/recipes/keto.ts`) |
+| Abos | `ketoblick.premium.yearly` (Vorschlag 39,99 €, 3 Tage gratis), `ketoblick.premium.monthly` (7,99 €), `ketoblick.premium.weekly` (2,99 €) |
+| Gratis | 3 Foto-Analysen; Eintragen ohne Foto, Ampel, Woche und Etappen bleiben frei |
+| Aufbau (Zeile „Ketoblick“ in `docs/VARIANTEN.md`, Welle 2) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten, Zeilen, mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Analysen), Bezahlseite mit Zeitleiste, Analyse als Abhak-Liste, Kamerarahmen mit Ecken, Fahrplan als Punkte-Leiste, gefüllte Karten, Kapsel-Knöpfe mit Verlauf, getönter Hintergrund, Standard-Schrift extra fett |
+| Farben | Kakao `#8A4B2A`, Butter `#E0A33A`; Ampel grün `#22A35A`, gelb `#F2B705`, rot `#E5484D` |
+| Datenschutz | `docs/ketoblick/privacy.html`, `docs/ketoblick/support.html` |
+
+## Eigener Nutzen (anders als die anderen Apps)
+- **Tagesbudget Netto-Kohlenhydrate** aus dem Fragebogen: streng 20 g, Keto 30 g, sanft 50 g, Low-Carb 100 g
+  (jederzeit im Profil änderbar). Eiweiß und Fett als Richtwert dazu.
+- **Ketose-Ampel für den Tag:** grün im Budget, gelb bis 50 % darüber, rot darüber. Ehrlich beschriftet:
+  Die Ampel zeigt das Budget, keine Messung.
+- **Ergebnis:** Netto-Kohlenhydrate groß, Anteil am Tagesbudget, Ampel *nach* dieser Mahlzeit, Bestandteile mit
+  Hauptquelle markiert, versteckte Kohlenhydrate (Soßen, Getränke), Energie-Aufteilung Fett/Eiweiß/Kohlenhydrate,
+  Portion ½ bis 2×.
+- **Low-Carb-Tausch zum Foto:** bis zu drei Vorschläge (z. B. Reis → Blumenkohlreis, −45 g). Antippen rechnet den
+  Tausch sofort ein; gespeichert wird das getauschte Gericht, die Ersparnis wird gezählt.
+- **Wochenverlauf:** Balken je Tag in Ampelfarbe mit Budget-Linie, Durchschnitt, grüne Tage, grüne Serie,
+  gesparte Gramm; Tagebuch der letzten zwei Wochen.
+- **Weg:** Etappen 1, 3, 7, 14, 30 grüne Tage, Tipp passend zur Phase (erste Tage, Umstellung, Routine), Abzeichen.
+- Eintragen ohne Foto (Kaffee mit Sahne, Packungen).
+
+## Schutz
+- Ab 18 (Geburtsjahr im Fragebogen). Hinweis „keine medizinische Beratung“, eigener Text mit „kein Rat zu Medikamenten“.
+- **Diabetes- oder Blutdruck-Medikamente** (Ja oder „weiß nicht“): Hinweis, Keto vorher ärztlich zu besprechen.
+  Die KI-Anleitung verbietet jeden Rat zu Medikamenten, Insulin, Fasten und extremem Verzicht.
+- **Schwanger oder stillend:** Budget automatisch mindestens 100 g (kein strenges Keto) plus Hinweis.
+- **Essstörung** (jetzt/früher oder keine Angabe): keine Kalorien in der App, kein Kaloriendefizit,
+  Hilfe-Adressen (Kern-Baustein `HelpResourcesView`) auf der Startseite und im Profil.
+- Niedriger BMI: kein Defizit, Hinweis auf ärztliche Beratung.
+
+## Offene Punkte (Niels)
+- Name prüfen (Markenrecht, App Store). „Ketoblick“ ist ein Arbeitsname.
+- Datenschutz- und Hilfeseite: Name, Anschrift, E-Mail eintragen (gelb markiert).
+- App-ID, App in App Store Connect und die drei Abos anlegen (wie in `docs/EINRICHTUNG.md`).
+- App-Store-Kategorie „Gesundheit und Fitness“, Altersfreigabe 18+ wie bei GainPlate.
+
+## Wünsche an den Kern
+- `CountUp` zählt nur beim ersten Erscheinen; für live geänderte Zahlen (Tausch, Portion) wird die Ansicht über
+  `.id(...)` neu erzeugt. Schöner wäre ein Kern-Baustein, der von altem zu neuem Wert zählt.
+- Schließen-Knopf in `HelpResourcesView` (die App legt ihn selbst in die Werkzeugleiste).

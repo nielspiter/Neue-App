@@ -1,0 +1,284 @@
+/* Allgemein */
+"common.close" = "Schließen";
+"common.done" = "Fertig";
+"common.cancel" = "Abbrechen";
+"common.save" = "Speichern";
+"common.delete" = "Löschen";
+
+/* Menü */
+"tab.today" = "Heute";
+"tab.week" = "Woche";
+"tab.journey" = "Weg";
+"tab.profile" = "Profil";
+
+/* Kamera und Analyse */
+"scan.title" = "Mahlzeit prüfen";
+"scan.tip.1" = "Fotografiere von schräg oben, damit man alles auf dem Teller sieht.";
+"scan.tip.2" = "Soßen, Dressing und Getränke mit aufs Bild nehmen: Dort verstecken sich oft Kohlenhydrate.";
+"scan.tip.3" = "Bei Packungen ruhig die Nährwerttabelle fotografieren.";
+"scan.step.1" = "Erkenne Bestandteile …";
+"scan.step.2" = "Schätze Portionen …";
+"scan.step.3" = "Rechne Netto-Kohlenhydrate …";
+"scan.step.4" = "Suche Low-Carb-Tausch …";
+"scan.describe" = "Optional: Was ist drin? (z. B. „mit Sahnesoße“)";
+
+/* Bezahlseite */
+"paywall.headline" = "Bleib mit jedem Foto in deinem Carb-Budget";
+"paywall.headline.plan" = "Bleib jeden Tag unter %@ g Netto-Kohlenhydraten";
+"paywall.sub" = "Unbegrenzt Mahlzeiten prüfen, mit Tausch-Ideen und Wochenverlauf.";
+"paywall.b.scans" = "Unbegrenzt Mahlzeiten fotografieren und auswerten";
+"paywall.b.swaps" = "Low-Carb-Tausch zu jedem Foto, sofort eingerechnet";
+"paywall.b.light" = "Ketose-Ampel für deinen Tag";
+"paywall.b.week" = "Wochenverlauf, Serien und Etappen";
+
+/* Abzeichen */
+"badge.first_scan" = "Erster Blick";
+"badge.first_scan.d" = "Erste Mahlzeit fotografiert.";
+"badge.first_swap" = "Clever getauscht";
+"badge.first_swap.d" = "Den ersten Low-Carb-Tausch übernommen.";
+"badge.green_day" = "Grüner Tag";
+"badge.green_day.d" = "Einen Tag im Budget geblieben.";
+"badge.green_3" = "Drei in Folge";
+"badge.green_3.d" = "Drei grüne Tage hintereinander.";
+"badge.green_7" = "Grüne Woche";
+"badge.green_7.d" = "Sieben grüne Tage hintereinander.";
+"badge.green_30" = "30 grüne Tage";
+"badge.green_30.d" = "Insgesamt 30 Tage im Budget.";
+"badge.meals_25" = "25 Mahlzeiten";
+"badge.meals_25.d" = "25 Mahlzeiten eingetragen.";
+"badge.saved_100" = "100 g gespart";
+"badge.saved_100.d" = "Mit Tauschen 100 g Kohlenhydrate eingespart.";
+"badge.week_full" = "Volle Woche";
+"badge.week_full.d" = "Sieben Tage hintereinander etwas eingetragen.";
+
+/* Fragebogen */
+"q.welcome.title" = "Willkommen bei Ketoblick";
+"q.welcome.sub" = "Ein Foto genügt, und du siehst, wie viele Netto-Kohlenhydrate auf deinem Teller sind.";
+"q.welcome.b1" = "Netto-Kohlenhydrate je Bestandteil, aus dem Foto geschätzt";
+"q.welcome.b2" = "Tagesbudget und Ketose-Ampel für heute";
+"q.welcome.b3" = "Low-Carb-Tausch zu jedem Gericht";
+"q.goal.title" = "Was ist dein Ziel mit Keto?";
+"q.goal.lose" = "Abnehmen";
+"q.goal.energy" = "Mehr Energie und Fokus";
+"q.goal.bloodSugar" = "Weniger Zucker, ruhigerer Tag";
+"q.goal.explore" = "Low-Carb einfach ausprobieren";
+"q.style.title" = "Wie streng möchtest du starten?";
+"q.style.sub" = "Das ist dein Tagesbudget an Netto-Kohlenhydraten. Du kannst es später ändern.";
+"q.style.strict" = "Streng: 20 g";
+"q.style.strict.sub" = "Klassisches Keto, kaum Brot, Obst und Süßes";
+"q.style.standard" = "Keto: 30 g";
+"q.style.standard.sub" = "Etwas mehr Gemüse und Beeren";
+"q.style.moderate" = "Sanft: 50 g";
+"q.style.moderate.sub" = "Guter Einstieg, leichter durchzuhalten";
+"q.style.lowcarb" = "Low-Carb: 100 g";
+"q.style.lowcarb.sub" = "Weniger Kohlenhydrate ohne Ketose";
+"q.avoid.title" = "Was isst du nicht?";
+"q.avoid.sub" = "Damit schlagen wir nur passende Tausch-Ideen vor.";
+"q.avoid.none" = "Ich esse alles";
+"q.avoid.pork" = "Schwein";
+"q.avoid.dairy" = "Milchprodukte";
+"q.avoid.nuts" = "Nüsse";
+"q.avoid.fish" = "Fisch";
+"q.avoid.eggs" = "Eier";
+"q.sex.title" = "Dein Körper";
+"q.sex.sub" = "Für die Schätzung deines Bedarfs an Eiweiß und Fett.";
+"q.sex.female" = "Weiblich";
+"q.sex.male" = "Männlich";
+"q.sex.other" = "Divers / möchte ich nicht sagen";
+"q.birth.title" = "In welchem Jahr bist du geboren?";
+"q.birth.sub" = "Ketoblick ist für Erwachsene ab 18 Jahren.";
+"q.height.title" = "Wie groß bist du?";
+"q.weight.title" = "Wie viel wiegst du ungefähr?";
+"q.weight.sub" = "Bleibt nur auf deinem iPhone.";
+"q.activity.title" = "Wie aktiv ist dein Alltag?";
+"q.activity.low" = "Eher wenig";
+"q.activity.low.sub" = "Viel Sitzen, wenig Sport";
+"q.activity.medium" = "Mittel";
+"q.activity.medium.sub" = "Viel zu Fuß oder 1–3 × Sport pro Woche";
+"q.activity.high" = "Sehr aktiv";
+"q.activity.high.sub" = "Körperliche Arbeit oder 4 × Sport und mehr";
+"q.meds.title" = "Nimmst du Medikamente gegen Diabetes oder Bluthochdruck?";
+"q.meds.sub" = "Zum Beispiel Insulin oder Tabletten gegen hohen Blutzucker. Weniger Kohlenhydrate können deren Wirkung verändern.";
+"q.meds.no" = "Nein";
+"q.meds.yes" = "Ja";
+"q.meds.unsure" = "Weiß ich nicht genau";
+"q.pregnant.title" = "Bist du schwanger oder stillst du?";
+"q.pregnant.no" = "Nein";
+"q.pregnant.yes" = "Ja";
+"q.ed.title" = "Hattest du schon einmal eine Essstörung?";
+"q.ed.sub" = "Wir fragen, um dich zu schützen. Die Antwort bleibt auf deinem iPhone.";
+"q.ed.no" = "Nein";
+"q.ed.yes" = "Ja, jetzt oder früher";
+"q.ed.skip" = "Möchte ich nicht sagen";
+"q.ready.title" = "Gleich geht’s los";
+"q.ready.sub" = "Wir berechnen dein Tagesbudget und erklären dir die Ampel.";
+"q.ready.b1" = "Fotografiere jede Mahlzeit, bevor du isst";
+"q.ready.b2" = "Übernimm Tausch-Ideen mit einem Tipp";
+"q.ready.b3" = "Behalte deine Woche im Blick";
+"q.finish" = "Mein Budget berechnen";
+
+/* Beispieldaten für Bildschirmfotos */
+"seed.breakfast" = "Rührei mit Speck und Spinat";
+"seed.breakfast2" = "Griechischer Joghurt mit Walnüssen";
+"seed.lunch" = "Lachs mit Brokkoli und Kräuterbutter";
+"seed.lunch2" = "Burger ohne Brötchen mit Salat";
+"seed.lunch3" = "Caesar Salad mit Hähnchen";
+"seed.dinner" = "Zucchini-Nudeln mit Bolognese";
+"seed.dinner2" = "Pizza mit Blumenkohlboden";
+"seed.dinner3" = "Hähnchen-Curry mit Blumenkohlreis";
+
+/* Ampel */
+"light.green" = "Im Ketose-Bereich";
+"light.green.d" = "Dein Tag liegt im Budget. Das spricht für Ketose, sicher zeigt es nur eine Messung.";
+"light.yellow" = "Knapp drüber";
+"light.yellow.d" = "Etwas über dem Budget. Mit einer Low-Carb-Mahlzeit bleibt der Tag im Rahmen.";
+"light.red" = "Über dem Budget";
+"light.red.d" = "Heute deutlich mehr Kohlenhydrate. Kein Problem: Morgen ist ein neuer Tag.";
+"light.a11y" = "Ampel: %@";
+"bar.a11y" = "%@ von %@ Gramm Netto-Kohlenhydraten";
+
+/* Hinweise */
+"care.help" = "Hilfe-Adressen ansehen";
+"care.meds.title" = "Erst mit Ärztin oder Arzt sprechen";
+"care.meds" = "Mit Medikamenten gegen Diabetes oder Bluthochdruck kann weniger Kohlenhydrate zu Unterzuckerung oder zu niedrigem Blutdruck führen. Bitte besprich Keto vorher mit deiner Praxis. Ketoblick gibt keinen Rat zu Medikamenten.";
+"care.pregnant.title" = "Kein strenges Keto in Schwangerschaft und Stillzeit";
+"care.pregnant" = "Wir haben dein Budget deshalb auf Low-Carb mit 100 g gesetzt. Bitte sprich mit deiner Hebamme oder Ärztin, bevor du deine Ernährung umstellst.";
+"care.ed.title" = "Gut auf dich achten";
+"care.ed" = "Wir zeigen dir keine Kalorien und rechnen kein Defizit ein. Wenn Zählen dich belastet, mach eine Pause. Hier findest du Menschen, die dir zuhören.";
+"care.lowbmi" = "Dein Gewicht liegt eher niedrig. Wir rechnen deshalb kein Kaloriendefizit ein. Sprich vor einer Diät bitte mit deiner Ärztin oder deinem Arzt.";
+
+/* Einheiten und Zeilen */
+"unit.net" = "%@ g netto";
+"row.saved" = "−%@ g getauscht";
+
+/* Ohne Foto eintragen */
+"manual.title" = "Ohne Foto eintragen";
+"manual.name" = "Was hast du gegessen oder getrunken?";
+"manual.footer" = "Praktisch für Kaffee mit Sahne oder Packungen mit Nährwerttabelle.";
+"manual.values" = "Werte (geschätzt)";
+
+/* Nährwerte */
+"macro.netCarbs" = "Netto-Kohlenhydrate";
+"macro.carbsShort" = "Kohlenhydrate";
+"macro.protein" = "Eiweiß";
+"macro.fat" = "Fett";
+"macro.fiber" = "Ballaststoffe";
+"macro.kcal" = "kcal";
+
+/* Plan */
+"plan.title" = "Dein Keto-Plan";
+"plan.budget.label" = "Dein Tagesbudget";
+"plan.budget.sub" = "Netto-Kohlenhydrate pro Tag: Kohlenhydrate ohne Ballaststoffe.";
+"plan.style.strict" = "Strenges Keto";
+"plan.style.standard" = "Keto";
+"plan.style.moderate" = "Sanftes Keto";
+"plan.style.lowcarb" = "Low-Carb";
+"plan.light.title" = "So liest du die Ampel";
+"plan.light.green" = "Grün: bis %@ g, im Budget";
+"plan.light.yellow" = "Gelb: bis %@ g, knapp drüber";
+"plan.light.red" = "Rot: über %@ g";
+"plan.first.title" = "Deine ersten Tage";
+"plan.first.1" = "Tag 1 bis 3: viel trinken und ruhig salzen, zum Beispiel mit einer Brühe. Müdigkeit am Anfang ist häufig.";
+"plan.first.2" = "Ab Tag 4: Gemüse über der Erde, Eier, Fisch, Fleisch und gute Fette als Grundlage.";
+"plan.first.3" = "Ab Woche 2: Tausch-Ideen werden zur Gewohnheit. Achte auf Soßen und Getränke.";
+"plan.start" = "Los geht’s";
+"disclaimer" = "Ketoblick schätzt Nährwerte aus Fotos. Die Werte können abweichen. Keine medizinische Beratung und kein Rat zu Medikamenten. Bei Diabetes, Nieren- oder Herzerkrankungen vor einer Umstellung ärztlich beraten lassen.";
+
+/* Heute */
+"today.measureHint" = "Die Ampel zeigt dein Kohlenhydrat-Budget, keine Messung. Ob du in Ketose bist, zeigt nur ein Messgerät.";
+"today.left" = "noch übrig von %@ g netto";
+"today.over" = "über deinem Budget von %@ g";
+"today.scan" = "Mahlzeit fotografieren";
+"today.meals" = "Heute gegessen";
+"today.empty.title" = "Noch nichts eingetragen";
+"today.empty.body" = "Fotografiere deine nächste Mahlzeit, bevor du isst. So siehst du vorher, ob sie in dein Budget passt.";
+"today.manual" = "Ohne Foto eintragen";
+
+/* Ergebnis */
+"result.notFood.title" = "Kein Essen erkannt";
+"result.notFood.body" = "Auf dem Foto haben wir keine Mahlzeit gefunden. Versuche es mit mehr Licht und dem ganzen Teller im Bild.";
+"result.notFood.free" = "Dieser Versuch zählt nicht als Analyse.";
+"result.retake" = "Neues Foto";
+"result.netCarbs" = "Netto-Kohlenhydrate (geschätzt)";
+"result.share" = "≈ %@ deines Tagesbudgets";
+"rating.keto" = "Keto";
+"rating.low_carb" = "Low-Carb";
+"rating.high_carb" = "Viele Kohlenhydrate";
+"result.after" = "Danach heute";
+"result.after.sub" = "%@ von %@ g netto";
+"result.after.green" = "Passt. Danach bleiben dir noch %@ g für heute.";
+"result.swaps" = "Low-Carb-Tausch";
+"result.swaps.hint" = "Tippe einen Tausch an, dann rechnen wir ihn sofort ein.";
+"result.swap.saving" = "−%@ g";
+"result.swap.on" = "übernommen";
+"result.swap.off" = "nicht übernommen";
+"result.hidden" = "Versteckte Kohlenhydrate";
+"result.portion" = "Wie viel isst du davon?";
+"result.items" = "Auf dem Teller";
+"result.mainSource" = "Hauptquelle für Kohlenhydrate";
+"result.item.detail" = "%@ g · %@ g Ballaststoffe";
+"result.conf.high" = "Gut erkannt";
+"result.conf.medium" = "Ungefähre Schätzung";
+"result.conf.low" = "Grobe Schätzung";
+"result.name" = "Name der Mahlzeit";
+"result.save" = "Zum Tag hinzufügen";
+"result.saved" = "Eingetragen";
+
+/* Woche */
+"week.empty.title" = "Deine Woche ist noch leer";
+"week.empty.body" = "Sobald du Mahlzeiten einträgst, siehst du hier jeden Tag in Ampelfarbe.";
+"week.average" = "Durchschnitt pro Tag";
+"week.day" = "Tag";
+"week.budget" = "Budget";
+"week.budgetValue" = "Budget %@ g";
+"week.streak" = "grün in Folge";
+"week.greenDays" = "grüne Tage";
+"week.saved" = "getauscht";
+"week.diary" = "Tagebuch";
+"week.dayTotal" = "%@ / %@ g netto";
+
+/* Weg */
+"journey.road" = "Deine Etappen";
+"journey.greenCount" = "%d grüne Tage";
+"journey.badges" = "Abzeichen";
+"journey.streak" = "Grüne Serie";
+"journey.streak.on" = "%d Tage in Folge im Budget. Weiter so!";
+"journey.streak.off" = "Ein grüner Tag startet deine Serie.";
+"journey.day" = "Tag %d mit Ketoblick";
+"journey.m1" = "Erster grüner Tag";
+"journey.m1.d" = "Einen Tag im Budget bleiben.";
+"journey.m3" = "3 grüne Tage";
+"journey.m3.d" = "Die Umstellung beginnt.";
+"journey.m7" = "7 grüne Tage";
+"journey.m7.d" = "Eine Woche Keto-Alltag.";
+"journey.m14" = "14 grüne Tage";
+"journey.m14.d" = "Tausch-Ideen werden Gewohnheit.";
+"journey.m30" = "30 grüne Tage";
+"journey.m30.d" = "Ein Monat Low-Carb-Routine.";
+"journey.reached" = "Geschafft";
+"journey.toGo" = "Noch %d grüne Tage bis hierher.";
+"tip.start.title" = "Die ersten Tage";
+"tip.start" = "Trink genug und salze ruhig etwas mehr, zum Beispiel mit einer Tasse Brühe. Kopfschmerzen oder Müdigkeit am Anfang sind häufig und gehen meist vorbei.";
+"tip.adapt.title" = "Umstellung";
+"tip.adapt" = "Iss genug Gemüse für die Ballaststoffe und plane Eiweiß zu jeder Mahlzeit ein. Prüfe Soßen und Getränke: Dort stecken oft heimliche Kohlenhydrate.";
+"tip.routine.title" = "Routine";
+"tip.routine" = "Du kennst deine Lieblings-Tausche jetzt. Fotografiere auch auswärts, gerade bei Restaurant-Gerichten.";
+"tip.long.title" = "Langfristig";
+"tip.long" = "Lass deine Blutwerte ab und zu bei deiner Hausärztin oder deinem Hausarzt prüfen, wenn du länger Keto isst.";
+
+/* Profil */
+"profile.goals" = "Budget und Ziele";
+"profile.budget" = "Netto-Kohlenhydrate pro Tag";
+"profile.budget.footer" = "Die Ampel richtet sich nach diesem Budget.";
+"profile.budget.pregnant" = "In Schwangerschaft und Stillzeit bleibt das Budget bei mindestens 100 g.";
+"profile.style" = "Stil";
+"profile.redo" = "Fragebogen neu ausfüllen";
+"profile.reminders" = "Erinnerungen";
+"profile.rem.meals" = "Vor dem Mittag- und Abendessen";
+"profile.rem.week" = "Wochenrückblick am Sonntag";
+"profile.reminders.footer" = "Erinnerungen laufen nur auf deinem iPhone.";
+"profile.help" = "Hilfe bei Essstörungen";
+"profile.help.footer" = "Kostenlose Beratung, anonym und vertraulich.";
+"rem.lunch" = "Vor dem Essen: kurz fotografieren und sehen, ob es in dein Budget passt.";
+"rem.dinner" = "Wie sieht dein Tag aus? Fotografiere dein Abendessen.";
+"rem.week" = "Deine Woche in Ampelfarben wartet auf dich.";

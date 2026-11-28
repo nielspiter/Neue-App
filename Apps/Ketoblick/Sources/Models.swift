@@ -1,0 +1,254 @@
+import Foundation
+import SwiftData
+
+/// Eine erfasste Mahlzeit. Liegt nur auf dem iPhone.
+@Model
+final class KetoMeal {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var name: String = ""
+    var netCarbs: Double = 0
+    var fiber: Double = 0
+    var protein: Double = 0
+    var fat: Double = 0
+    var kcal: Double = 0
+    /// "low", "medium", "high" oder "manual"
+    var confidence: String = "manual"
+    /// So viele Low-Carb-Tausche wurden übernommen.
+    var swapsUsed: Int = 0
+    /// Durch Tausche eingesparte Netto-Kohlenhydrate in Gramm.
+    var carbsSaved: Double = 0
+    @Attribute(.externalStorage) var photo: Data?
+    var itemsData: Data?
+
+    init(date: Date = .now, name: String, macros: KetoMacros, confidence: String = "manual",
+         swapsUsed: Int = 0, carbsSaved: Double = 0, photo: Data? = nil, items: [KetoItem] = []) {
+        self.date = date
+        self.name = name
+        self.netCarbs = macros.netCarbs
+        self.fiber = macros.fiber
+        self.protein = macros.protein
+        self.fat = macros.fat
+        self.kcal = macros.kcal
+        self.confidence = confidence
+        self.swapsUsed = swapsUsed
+        self.carbsSaved = carbsSaved
+        self.photo = photo
+        self.itemsData = try? JSONEncoder().encode(items)
+    }
+
+    var items: [KetoItem] {
+        guard let itemsData else { return [] }
+        return (try? JSONDecoder().decode([KetoItem].self, from: itemsData)) ?? []
+    }
+
+    var macros: KetoMacros {
+        KetoMacros(netCarbs: netCarbs, fiber: fiber, protein: protein, fat: fat, kcal: kcal)
+    }
+}
+
+/// Antwort der KI (Format im Proxy unter recipes/keto.ts).
+struct KetoAnalysis: Codable, Equatable {
+    var isFood: Bool
+    var mealName: String
+    var items: [KetoItem]
+    var total: KetoMacros
+    var swaps: [KetoSwap]
+    var hiddenCarbs: [String]
+    var ketoRating: String
+    var confidence: String
+    var note: String
+
+    enum CodingKeys: String, CodingKey {
+        case isFood = "is_food", mealName = "meal_name", items, total, swaps, hiddenCarbs = "hidden_carbs"
+        case ketoRating = "keto_rating", confidence, note
+    }
+}
+
+struct KetoItem: Codable, Equatable, Hashable {
+    var name: String
+    var grams: Double
+    var netCarbs: Double
+    var fiber: Double
+    var protein: Double
+    var fat: Double
+    var kcal: Double
+    var mainCarbSource: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case name, grams, netCarbs = "net_carbs_g", fiber = "fiber_g", protein = "protein_g", fat = "fat_g", kcal
+        case mainCarbSource = "main_carb_source"
+    }
+}
+
+struct KetoMacros: Codable, Equatable {
+    var netCarbs: Double
+    var fiber: Double
+    var protein: Double
+    var fat: Double
+    var kcal: Double
+
+    enum CodingKeys: String, CodingKey {
+        case netCarbs = "net_carbs_g", fiber = "fiber_g", protein = "protein_g", fat = "fat_g", kcal
+    }
+
+    static let zero = KetoMacros(netCarbs: 0, fiber: 0, protein: 0, fat: 0, kcal: 0)
+
+    static func + (lhs: KetoMacros, rhs: KetoMacros) -> KetoMacros {
+        KetoMacros(netCarbs: lhs.netCarbs + rhs.netCarbs, fiber: lhs.fiber + rhs.fiber, protein: lhs.protein + rhs.protein,
+                   fat: lhs.fat + rhs.fat, kcal: lhs.kcal + rhs.kcal)
+    }
+
+    /// Anteile an den Kalorien (Fett, Eiweiß, Kohlenhydrate), zusammen 1. Aus den Gramm berechnet.
+    var energyShares: (fat: Double, protein: Double, carbs: Double) {
+        let fatK = fat * 9, proteinK = protein * 4, carbK = netCarbs * 4
+        let sum = fatK + proteinK + carbK
+        guard sum > 0 else { return (0, 0, 0) }
+        return (fatK / sum, proteinK / sum, carbK / sum)
+    }
+}
+
+struct KetoSwap: Codable, Equatable, Hashable {
+    var item: String
+    var swapTo: String
+    var newNetCarbs: Double
+    var reason: String
+
+    enum CodingKeys: String, CodingKey {
+        case item, swapTo = "swap_to", newNetCarbs = "new_net_carbs_g", reason
+    }
+}
+
+// MARK: - Rechenlogik für das Ergebnis (Tausch übernehmen, Portion ändern)
+
+extension KetoAnalysis {
+    /// Index des Bestandteils, auf den sich ein Tausch bezieht (Name ohne Groß-/Kleinschreibung), sonst `nil`.
+    func itemIndex(for swap: KetoSwap) -> Int? {
+        let key = swap.item.trimmingCharacters(in: .whitespaces).lowercased()
+        return items.firstIndex { $0.name.trimmingCharacters(in: .whitespaces).lowercased() == key }
+    }
+
+    /// Bestandteile nach übernommenen Tauschen (Indizes in `swaps`) und Portion.
+    func adjustedItems(applying applied: Set<Int>, portion: Double) -> [KetoItem] {
+        var result = items
+        for index in applied.sorted() where swaps.indices.contains(index) {
+            let swap = swaps[index]
+            guard let itemIndex = itemIndex(for: swap) else { continue }
+            var item = result[itemIndex]
+            let newCarbs = max(swap.newNetCarbs, 0)
+            let saved = item.netCarbs - newCarbs
+            item.name = swap.swapTo
+            item.kcal = max(item.kcal - saved * 4, 0)
+            item.netCarbs = newCarbs
+            item.mainCarbSource = false
+            result[itemIndex] = item
+        }
+        return result.map { item in
+            var scaled = item
+            scaled.grams = item.grams * portion
+            scaled.netCarbs = item.netCarbs * portion
+            scaled.fiber = item.fiber * portion
+            scaled.protein = item.protein * portion
+            scaled.fat = item.fat * portion
+            scaled.kcal = item.kcal * portion
+            return scaled
+        }
+    }
+
+    /// Summe nach Tauschen und Portion. Ohne Bestandteile wird die Summe der KI genommen.
+    func adjustedTotal(applying applied: Set<Int>, portion: Double) -> KetoMacros {
+        guard !items.isEmpty else {
+            return KetoMacros(netCarbs: total.netCarbs * portion, fiber: total.fiber * portion, protein: total.protein * portion,
+                              fat: total.fat * portion, kcal: total.kcal * portion)
+        }
+        return adjustedItems(applying: applied, portion: portion).reduce(KetoMacros.zero) { sum, item in
+            sum + KetoMacros(netCarbs: item.netCarbs, fiber: item.fiber, protein: item.protein, fat: item.fat, kcal: item.kcal)
+        }
+    }
+
+    /// Eingesparte Netto-Kohlenhydrate durch die übernommenen Tausche.
+    func carbsSaved(applying applied: Set<Int>, portion: Double) -> Double {
+        max(adjustedTotal(applying: [], portion: portion).netCarbs - adjustedTotal(applying: applied, portion: portion).netCarbs, 0)
+    }
+}
+
+// MARK: - Tag und Woche
+
+extension Array where Element == KetoMeal {
+    var totals: KetoMacros { reduce(KetoMacros.zero) { $0 + $1.macros } }
+
+    func on(_ day: Date, calendar: Calendar = .current) -> [KetoMeal] {
+        filter { calendar.isDate($0.date, inSameDayAs: day) }
+    }
+}
+
+/// Ein Tag im Wochenverlauf.
+struct DaySummary: Identifiable, Equatable {
+    var id: Date { day }
+    let day: Date
+    let netCarbs: Double
+    let mealCount: Int
+    let light: CarbLight
+
+    var hasMeals: Bool { mealCount > 0 }
+}
+
+enum KetoStats {
+    /// Die letzten `count` Tage bis heute, ältester zuerst.
+    static func days(_ meals: [KetoMeal], budget: Double, count: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [DaySummary] {
+        let today = calendar.startOfDay(for: now)
+        return (0..<count).reversed().compactMap { offset in
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
+            let list = meals.on(day, calendar: calendar)
+            let carbs = list.reduce(0.0) { $0 + $1.netCarbs }
+            return DaySummary(day: day, netCarbs: carbs, mealCount: list.count, light: CarbLight.forDay(netCarbs: carbs, budget: budget))
+        }
+    }
+
+    /// Tage in Folge mit Einträgen und grüner Ampel. Heute zählt mit, wenn schon etwas eingetragen ist
+    /// und es grün ist; ein noch leerer heutiger Tag unterbricht die Serie nicht.
+    static func greenStreak(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> Int {
+        var day = calendar.startOfDay(for: now)
+        var streak = 0
+        var isToday = true
+        while true {
+            let list = meals.on(day, calendar: calendar)
+            let carbs = list.reduce(0.0) { $0 + $1.netCarbs }
+            if list.isEmpty {
+                if !isToday { break }
+            } else if CarbLight.forDay(netCarbs: carbs, budget: budget) == .green {
+                streak += 1
+            } else if isToday {
+                // Heute schon drüber: Serie ist heute gerissen.
+                return 0
+            } else {
+                break
+            }
+            isToday = false
+            guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
+            day = previous
+        }
+        return streak
+    }
+
+    /// Anzahl aller Tage mit Einträgen und grüner Ampel.
+    static func greenDays(_ meals: [KetoMeal], budget: Double, calendar: Calendar = .current) -> Int {
+        let grouped = Dictionary(grouping: meals) { calendar.startOfDay(for: $0.date) }
+        return grouped.values.filter { list in
+            CarbLight.forDay(netCarbs: list.reduce(0.0) { $0 + $1.netCarbs }, budget: budget) == .green
+        }.count
+    }
+}
+
+/// Ketose-Ampel für den Tag: grün im Budget, gelb bis 50 % darüber, rot darüber.
+/// Eine Schätzung aus den Fotos, keine Messung.
+enum CarbLight: String, CaseIterable {
+    case green, yellow, red
+
+    static func forDay(netCarbs: Double, budget: Double) -> CarbLight {
+        guard budget > 0 else { return .green }
+        if netCarbs <= budget + 0.5 { return .green }
+        if netCarbs <= budget * 1.5 { return .yellow }
+        return .red
+    }
+}

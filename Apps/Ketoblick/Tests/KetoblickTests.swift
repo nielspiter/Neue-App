@@ -1,0 +1,93 @@
+import XCTest
+import PhotoCore
+@testable import Ketoblick
+
+final class KetoblickTests: XCTestCase {
+    private func demo() throws -> KetoAnalysis {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoKeto", withExtension: "json"))
+        return try JSONDecoder().decode(KetoAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    func testDemoDecodes() throws {
+        let analysis = try demo()
+        XCTAssertTrue(analysis.isFood)
+        XCTAssertEqual(analysis.items.count, 5)
+        XCTAssertEqual(analysis.swaps.count, 2)
+        XCTAssertEqual(analysis.adjustedTotal(applying: [], portion: 1).netCarbs, 61, accuracy: 0.01)
+    }
+
+    func testSwapLowersNetCarbs() throws {
+        let analysis = try demo()
+        let swapped = analysis.adjustedTotal(applying: [0], portion: 1)
+        XCTAssertEqual(swapped.netCarbs, 16, accuracy: 0.01)
+        XCTAssertEqual(analysis.carbsSaved(applying: [0, 1], portion: 1), 53, accuracy: 0.01)
+        let items = analysis.adjustedItems(applying: [0], portion: 1)
+        XCTAssertTrue(items.contains { $0.name == "Blumenkohlreis" })
+        XCTAssertFalse(items.contains { $0.name == "Basmatireis, gekocht" })
+    }
+
+    func testPortionScalesAndUnknownSwapIsIgnored() throws {
+        var analysis = try demo()
+        XCTAssertEqual(analysis.adjustedTotal(applying: [], portion: 0.5).netCarbs, 30.5, accuracy: 0.01)
+        analysis.swaps.append(KetoSwap(item: "Gibt es nicht", swapTo: "Etwas", newNetCarbs: 0, reason: ""))
+        XCTAssertNil(analysis.itemIndex(for: analysis.swaps[2]))
+        XCTAssertEqual(analysis.adjustedTotal(applying: [2], portion: 1).netCarbs, 61, accuracy: 0.01)
+    }
+
+    func testCarbLight() {
+        XCTAssertEqual(CarbLight.forDay(netCarbs: 0, budget: 25), .green)
+        XCTAssertEqual(CarbLight.forDay(netCarbs: 25, budget: 25), .green)
+        XCTAssertEqual(CarbLight.forDay(netCarbs: 30, budget: 25), .yellow)
+        XCTAssertEqual(CarbLight.forDay(netCarbs: 37.5, budget: 25), .yellow)
+        XCTAssertEqual(CarbLight.forDay(netCarbs: 40, budget: 25), .red)
+    }
+
+    func testPlanBudgetsAndSafety() {
+        let base: [String: String] = ["goal": "lose", "style": "strict", "sex": "female", "birthYear": "1985",
+                                      "height": "168", "weight": "80", "activity": "medium",
+                                      "meds": "no", "pregnant": "no", "edHistory": "no"]
+        let plan = KetoPlan.make(from: OnboardingAnswers(values: base))
+        XCTAssertEqual(plan.netCarbBudget, 20)
+        XCTAssertFalse(plan.hasCaution)
+        XCTAssertGreaterThanOrEqual(plan.kcalTarget, 1400)
+        XCTAssertGreaterThan(plan.fatTarget, plan.netCarbBudget)
+
+        var pregnant = base
+        pregnant["pregnant"] = "yes"
+        let pregnantPlan = KetoPlan.make(from: OnboardingAnswers(values: pregnant))
+        XCTAssertEqual(pregnantPlan.netCarbBudget, 100, "In der Schwangerschaft kein strenges Keto")
+        XCTAssertTrue(pregnantPlan.pregnancyCaution)
+
+        var ed = base
+        ed["edHistory"] = "skip"
+        let edPlan = KetoPlan.make(from: OnboardingAnswers(values: ed))
+        XCTAssertTrue(edPlan.edCaution)
+        XCTAssertFalse(edPlan.showsCalories)
+        XCTAssertGreaterThan(edPlan.kcalTarget, plan.kcalTarget, "Kein Kaloriendefizit bei Hinweis auf Essstörung")
+
+        var meds = base
+        meds["meds"] = "unsure"
+        XCTAssertTrue(KetoPlan.make(from: OnboardingAnswers(values: meds)).medsCaution)
+    }
+
+    @MainActor
+    func testGreenStreak() {
+        let calendar = Calendar.current
+        let now = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: .now) ?? .now
+        func meal(_ daysAgo: Int, _ carbs: Double) -> KetoMeal {
+            let date = calendar.date(byAdding: .day, value: -daysAgo, to: now) ?? now
+            return KetoMeal(date: date, name: "x", macros: KetoMacros(netCarbs: carbs, fiber: 0, protein: 0, fat: 0, kcal: 0))
+        }
+        // Heute noch leer, gestern und vorgestern grün, davor rot.
+        let meals = [meal(1, 18), meal(2, 10), meal(2, 12), meal(3, 60)]
+        XCTAssertEqual(KetoStats.greenStreak(meals, budget: 25, now: now), 2)
+        XCTAssertEqual(KetoStats.greenDays(meals, budget: 25), 2)
+        // Heute schon drüber: Serie gerissen.
+        XCTAssertEqual(KetoStats.greenStreak(meals + [meal(0, 50)], budget: 25, now: now), 0)
+        let week = KetoStats.days(meals, budget: 25, count: 7, now: now)
+        XCTAssertEqual(week.count, 7)
+        XCTAssertEqual(week.last?.mealCount, 0)
+        XCTAssertEqual(Journey.currentIndex(greenDays: 2), 1)
+        XCTAssertNil(Journey.currentIndex(greenDays: 30))
+    }
+}
