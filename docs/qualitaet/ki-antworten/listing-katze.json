@@ -1,0 +1,118 @@
+{
+ "foto": {
+  "title": "File:Cat playing with a lizard.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cat_playing_with_a_lizard.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Cat_playing_with_a_lizard.jpg/1280px-Cat_playing_with_a_lizard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "defective",
+   "condition_note": "Auf dem Foto ist kein zulässiger Verkaufsartikel erkennbar, sondern nur ein Tier in einer Szene.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkaufbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkaufbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkaufbar."
+   }
+  ],
+  "best_market": "vinted",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Dieser Gegenstand kann nicht eingestellt werden.\nAuf dem Foto ist kein zulässiger Verkaufsartikel erkennbar.\nZustand: nicht verkaufbar.",
+    "category": "",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein verkaufbarer Artikel erkennbar.\nEs ist nur ein Tier zu sehen, daher kein zulässiges Verkaufsangebot.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein zulässiger Verkaufsartikel erkennbar.\nZustand: nicht verkaufbar.\nDetails: Es ist nur ein Tier zu sehen.\nLieferumfang: kein Artikel.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Kein Versand möglich."
+  },
+  "photo_check": {
+   "score": 0,
+   "good": [
+    "Das Foto ist scharf und gut belichtet.",
+    "Das Motiv ist klar erkennbar."
+   ],
+   "missing": [
+    "Ein verkaufbarer Gegenstand fehlt vollständig.",
+    "Weitere Fotos des Artikels von allen Seiten fehlen."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Was genau wird verkauft?",
+    "answer": "Es ist kein verkaufbarer Artikel auf dem Foto erkennbar."
+   },
+   {
+    "question": "Gibt es Zubehör oder Verpackung?",
+    "answer": "Nein, dazu ist auf dem Foto nichts zu sehen."
+   },
+   {
+    "question": "Kann ich das abholen oder versenden?",
+    "answer": "Es handelt sich nicht um einen zulässigen Verkaufsartikel, daher nicht verfügbar."
+   }
+  ],
+  "search_query": "kein artikel",
+  "note": "Das Bild zeigt nur ein Tier; deshalb ist kein Verkauf über den Marktplatz möglich."
+ }
+}

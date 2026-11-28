@@ -1,0 +1,70 @@
+{
+ "foto": {
+  "title": "File:Damage to textile from clips on pants-skirt hanger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg/1280px-Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Auf dem Bild ist kein klar identifizierbares Fashion-Item zu sehen, sondern eher ein technisches/sonstiges Objekt mit Farbkarte und Halterung. Eine Zustandsbewertung als Kleidung/Modeartikel ist daher nicht sinnvoll möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Vinted, da kein erkennbares Mode- oder Accessoire-Item."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Eher nur relevant, wenn es sich um ein technisches Zubehör oder Dekostück handelt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nur sinnvoll, falls das Objekt als Sammler-, Technik- oder Spezialteil identifizierbar wäre."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "",
+   "description": "Das Foto zeigt kein eindeutig erkennbares Fashion-Item. Daher kann ich dazu keine seriöse Beschreibung für einen Modeverkauf erstellen. Privater Verkauf.",
+   "hashtags": []
+  },
+  "tips": [
+   "Bitte ein Gesamtfoto und Nahaufnahmen von Etikett oder Beschriftung hochladen.",
+   "Falls es doch ein Kleidungsstück oder Accessoire ist, die Marke und Größe sichtbar zeigen."
+  ],
+  "search_query": "",
+  "note": "Das gezeigte Objekt ist auf dem Bild nicht als Kleidung, Schuh, Tasche oder Accessoire erkennbar."
+ }
+}

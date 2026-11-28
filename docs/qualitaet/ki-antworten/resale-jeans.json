@@ -8,19 +8,22 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Jeans mit Bootcut-Fit",
+   "title": "Unbekannte Jeanshose dunkelblau",
    "brand": "",
    "category": "Jeans",
    "size": "",
-   "color": "Blau",
+   "color": "dunkelblau",
    "material": "Denim",
    "audience": "unisex"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Gebrauchter Zustand mit sichtbarer Waschung und Tragespuren, keine klar erkennbaren Schäden auf dem Foto. Die Beurteilung ist wegen der Bildqualität nur eingeschränkt möglich."
+   "flaws": [
+    "sichtbare Waschung/Tragespuren",
+    "leichte Abnutzung an den Säumen"
+   ],
+   "summary": "In gutem gebrauchten Zustand; der genaue Zustand ist wegen der Bildqualität nur eingeschränkt beurteilbar."
   },
   "price": {
    "low": 8,
@@ -31,47 +34,47 @@
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 10,
-    "typical": 16,
-    "high": 25,
-    "sell_days": 21,
-    "note": "Gut für modische Jeans und schnelle private Verkäufe."
+    "low": 8,
+    "typical": 15,
+    "high": 22,
+    "sell_days": 14,
+    "note": "Passt gut für günstige Jeans in modeorientierten Verkäufen."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 6,
+    "low": 5,
     "typical": 12,
     "high": 20,
-    "sell_days": 18,
-    "note": "Lokal oft etwas günstiger, aber für Jeans gut geeignet."
+    "sell_days": 21,
+    "note": "Eignet sich für lokale Abholung, wird aber oft stärker verhandelt."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 14,
-    "high": 22,
+    "low": 9,
+    "typical": 16,
+    "high": 25,
     "sell_days": 28,
-    "note": "Funktioniert, wenn Käufer gezielt nach Jeans suchen."
+    "note": "Okay für eine breite Reichweite, aber ohne erkennbare Marke eher durchschnittlich."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Jeans blau Bootcut Fit, unisex",
-   "description": "Blaue Jeans mit Bootcut-Fit. Größe ist nicht ablesbar, bitte Fotos beachten. Material ist Denim. Zustand gebraucht mit sichtbarer Waschung und Tragespuren, keine klar erkennbaren Schäden auf dem Foto. Privatverkauf.",
+   "title": "Unbekannte Jeanshose dunkelblau W?",
+   "description": "Dunkelblaue Jeanshose in gebrauchten, guten Zustand. Größe ist auf den Fotos nicht sicher erkennbar, bitte nach den Bildern kaufen. Material: Denim. Sichtbare Waschung und leichte Abnutzung an den Säumen. Privatverkauf.",
    "hashtags": [
     "jeans",
-    "bootcut",
+    "dunkelblau",
     "denim",
-    "blau",
+    "gebraucht",
     "unisex"
    ]
   },
   "tips": [
-   "Ein Foto vom Innenetikett mit Größe und Material erhöht den Preis.",
-   "Die Jeans frisch waschen und glatt fotografieren.",
-   "Im Herbst und Winter verkaufen sich Jeans oft besser."
+   "Größenetikett und Bund-/Längenmaß zusätzlich fotografieren.",
+   "Die Jeans gewaschen und glatt gelegt einstellen, das verbessert den Eindruck.",
+   "Mit einer genauen Zustandsbeschreibung und Nahaufnahme der Säume verkaufen."
   ],
-  "search_query": "Jeans Bootcut blau",
-  "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher konservativ bewertet."
+  "search_query": "dunkle Jeans Hose",
+  "note": "Marke und Größe sind auf dem Bild nicht lesbar, daher nur eine konservative Schätzung."
  }
 }

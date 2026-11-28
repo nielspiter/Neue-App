@@ -1,0 +1,81 @@
+{
+ "foto": {
+  "title": "File:Shirt, dress (AM 2015.38.9-1).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Shirt,_dress_(AM_2015.38.9-1).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Shirt%2C_dress_%28AM_2015.38.9-1%29.jpg/1280px-Shirt%2C_dress_%28AM_2015.38.9-1%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Unbekanntes Vintage-Hemd/Bluse mit Stehkragen",
+   "brand": "",
+   "category": "Hemd/Bluse",
+   "size": "",
+   "color": "Creme",
+   "material": "",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "fair",
+   "flaws": [
+    "starke Knitterfalten",
+    "sichtbare Verfärbungen/Schmutzspuren",
+    "leichte Gebrauchsspuren an den Ärmeln und am Saum"
+   ],
+   "summary": "Der Zustand wirkt gebraucht und deutlich getragen; genaue Beurteilung ist wegen des Fotos ohne Etikett schwierig."
+  },
+  "price": {
+   "low": 8,
+   "typical": 15,
+   "high": 25,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 8,
+    "typical": 15,
+    "high": 22,
+    "sell_days": 21,
+    "note": "Passt gut für Vintage-/Secondhand-Mode mit breiter Käuferschaft."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 18,
+    "note": "Lokal und günstig verkäuflich, vor allem wenn jemand nach Vintage oder Arbeitskleidung sucht."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 10,
+    "typical": 18,
+    "high": 25,
+    "sell_days": 30,
+    "note": "Sinnvoll für Vintage-Sammler, aber ohne Marke eher langsamer."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Vintage Hemd/Bluse Creme Stehkragen",
+   "description": "Vintage Hemd/Bluse in Creme mit Stehkragen. Größe ist nicht ablesbar, bitte die Fotos beachten. Material und Marke sind nicht erkennbar. Gebraucht mit sichtbaren Verfärbungen/Schmutzspuren und Knitterfalten. Privatverkauf.",
+   "hashtags": [
+    "vintage",
+    "hemd",
+    "bluse",
+    "stehkragen",
+    "creme"
+   ]
+  },
+  "tips": [
+   "Das Etikett und die Nähte noch fotografieren, falls vorhanden.",
+   "Vor dem Verkauf waschen und gut bügeln, das verbessert den Eindruck deutlich.",
+   "Mit Vintage- oder Trachten-Keywords einstellen, falls das Design dazu passt."
+  ],
+  "search_query": "Vintage Stehkragen Hemd",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher ist die Schätzung konservativ."
+ }
+}

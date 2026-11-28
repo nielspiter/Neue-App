@@ -1,0 +1,123 @@
+{
+ "foto": {
+  "title": "File:Santorin (GR), Fira -- 2017 -- 2598.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Santorin_(GR),_Fira_--_2017_--_2598.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Santorin_%28GR%29%2C_Fira_--_2017_--_2598.jpg/1280px-Santorin_%28GR%29%2C_Fira_--_2017_--_2598.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist keine einzelne verkäufliche Ware zu sehen, sondern eine Terrassenszene mit Möbeln im Hintergrund.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll auf Vinted, da kein klar abgegrenzter einzelner Artikel sichtbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll, weil die Aufnahme eher eine Umgebung als ein konkretes Verkaufsobjekt zeigt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll, da kein klarer Artikel identifizierbar ist."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein einzelner verkäuflicher Artikel erkennbar.\nEs ist eine Terrassenszene mit Möbeln im Hintergrund zu sehen.\nBitte lade Fotos vom eigentlichen Gegenstand hoch.\nZustand: nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein klarer einzelner Verkaufsgegenstand zu erkennen, sondern eine Terrassenszene mit Möbeln im Hintergrund.\nDer Zustand eines konkreten Artikels lässt sich so nicht sinnvoll beschreiben.\nBitte lade Nahaufnahmen des eigentlichen Gegenstands hoch.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf diesem Foto ist kein eindeutig identifizierbarer Verkaufsartikel zu sehen.\nZustand:\nNicht beurteilbar.\nDetails:\nTerrassenszene mit Möbeln im Hintergrund, kein klarer Einzelartikel erkennbar.\nLieferumfang:\nNicht bestimmbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht anwendbar, da kein verkäuflicher Einzelartikel erkennbar ist."
+  },
+  "photo_check": {
+   "score": 10,
+   "good": [
+    "Helle Außenaufnahme",
+    "Objektbereich gut sichtbar"
+   ],
+   "missing": [
+    "Foto des eigentlichen Artikels",
+    "Nahaufnahme von Zustand/Details",
+    "Ein Bild des Typenschilds oder der Maße"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Was genau wird verkauft?",
+    "answer": "Auf dem Foto ist kein einzelner Artikel klar erkennbar. Bitte senden Sie ein Foto vom eigentlichen Verkaufsgegenstand."
+   },
+   {
+    "question": "In welchem Zustand ist der Artikel?",
+    "answer": "Das lässt sich anhand dieses Bildes nicht sicher beurteilen. Ich schaue gern nach und melde mich."
+   },
+   {
+    "question": "Ist Zubehör dabei?",
+    "answer": "Das ist auf dem Foto nicht erkennbar. Ich prüfe das gern und gebe Bescheid."
+   },
+   {
+    "question": "Ist Versand möglich?",
+    "answer": "Dazu kann ich erst etwas sagen, wenn der konkrete Artikel sichtbar ist. Ich schaue gern nach."
+   }
+  ],
+  "search_query": "kein artikel erkennbar",
+  "note": "Es ist kein einzelner verkäuflicher Gegenstand sichtbar, daher keine seriöse Preisangabe möglich."
+ }
+}

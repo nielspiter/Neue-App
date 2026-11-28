@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Dress, girls (AM 1999.107.126-5).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dress,_girls_(AM_1999.107.126-5).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/92/Dress%2C_girls_%28AM_1999.107.126-5%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Unbekanntes Pferde-Pullover/Shirt",
+   "brand": "",
+   "category": "Pullover/Shirt",
+   "size": "",
+   "color": "Rot",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Druck mit dem Pferdemotiv wirkt insgesamt intakt. Die genaue Größe, Marke und das Material sind auf dem Foto nicht erkennbar, daher ist die Einschätzung vorsichtig."
+  },
+  "price": {
+   "low": 5,
+   "typical": 10,
+   "high": 15,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 5,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 14,
+    "note": "Gut für günstige Mode mit Motiv und schnelle Verkäufe."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 4,
+    "typical": 8,
+    "high": 12,
+    "sell_days": 21,
+    "note": "Eher lokal und mit etwas Verhandlung, daher oft etwas niedriger."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 5,
+    "typical": 10,
+    "high": 16,
+    "sell_days": 30,
+    "note": "Kann für ausgefallenere Motive funktionieren, aber ohne Marke eher begrenzt."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Pferde-Motiv Pullover/Shirt rot",
+   "description": "Roten Pullover/Shirt mit großem Pferde-Motiv auf der Vorderseite. Größe und Material sind nicht erkennbar, bitte Fotos beachten. Zustand insgesamt gut, keine sichtbaren Schäden auf dem Foto. Privatverkauf.",
+   "hashtags": [
+    "pferdemotiv",
+    "rot",
+    "pullover",
+    "shirt",
+    "vintage"
+   ]
+  },
+  "tips": [
+   "Zusätzliche Fotos vom Etikett und der Innenseite einstellen.",
+   "Das Motiv scharf und frontal fotografieren, das erhöht die Klickrate.",
+   "Als Vintage-/Motivteil mit passenden Suchbegriffen einstellen."
+  ],
+  "search_query": "Pferde Motiv Pullover",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "foto": {
+  "title": "File:Spelende hond van Engelsen (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Spelende_hond_van_Engelsen_%282%29.jpg/1280px-Spelende_hond_van_Engelsen_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Auf dem Foto ist keine Kleidung, kein Schuh, keine Tasche und kein Accessoire zu sehen, sondern offenbar eine Garten- oder Parkskulptur. Zustand wirkt insgesamt ordentlich, einzelne Oberflächen- oder Witterungsspuren sind möglich, aber nicht sicher beurteilbar."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da kein Fashion-Artikel."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da kein Fashion-Artikel."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da kein Fashion-Artikel."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "",
+   "description": "",
+   "hashtags": []
+  },
+  "tips": [
+   "Das ist kein Fashion-Artikel und kann so nicht sinnvoll nach den vorgegebenen Kategorien bepreist werden.",
+   "Falls du die Skulptur verkaufen willst, nenne Material, Maße, Standort und ob Abholung nötig ist.",
+   "Für eine realistische Schätzung wären Detailfotos und Angaben zu Künstler/Hersteller hilfreich."
+  ],
+  "search_query": "",
+  "note": "Die Anfrage passt nicht zu Kleidung/Schuhen/Taschen/Accessoires; daher keine verwertbare Fashion-Bewertung."
+ }
+}

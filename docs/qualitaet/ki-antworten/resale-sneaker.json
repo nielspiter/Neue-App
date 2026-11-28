@@ -8,7 +8,7 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Weiße Sneaker mit schwarzem Innenfutter",
+   "title": "Weiße Sneaker mit schwarzem Futter",
    "brand": "",
    "category": "Sneaker",
    "size": "",
@@ -19,59 +19,62 @@
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Gebrauchter, insgesamt gepflegter Zustand. Keine klar erkennbaren größeren Schäden auf dem Foto, die genaue Abnutzung an Sohle und Obermaterial ist aber nur eingeschränkt beurteilbar."
+   "flaws": [
+    "leichte Gebrauchsspuren an den Sohlen",
+    "leichte Verschmutzungen an der Oberfläche"
+   ],
+   "summary": "Insgesamt ordentlicher, gebrauchter Zustand. Die Schuhe wirken getragen, aber ohne klar erkennbare schwere Schäden."
   },
   "price": {
-   "low": 8,
-   "typical": 15,
-   "high": 25,
+   "low": 10,
+   "typical": 18,
+   "high": 28,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 15,
+    "low": 12,
+    "typical": 18,
     "high": 25,
-    "sell_days": 14,
-    "note": "Gut für günstige Sneaker und schnelle Verkäufe an private Käufer."
+    "sell_days": 12,
+    "note": "Gut für günstige Sneaker und schnelle Sichtbarkeit bei privaten Käufern."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 12,
-    "high": 20,
-    "sell_days": 21,
-    "note": "Lokal interessant, aber meist nur mit Verhandlung und eher niedrigerem Preis."
+    "low": 10,
+    "typical": 16,
+    "high": 22,
+    "sell_days": 10,
+    "note": "Passt für lokale Abholung, preislich meist etwas niedriger."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 14,
-    "high": 22,
-    "sell_days": 28,
-    "note": "Möglich, aber ohne erkennbare Marke eher weniger stark nachgefragt."
+    "low": 12,
+    "typical": 20,
+    "high": 28,
+    "sell_days": 18,
+    "note": "Okay, wenn du mehr Reichweite willst, aber ohne Marke meist langsamer."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Weiße Sneaker unisex, Gr. unbekannt",
-   "description": "Weiße Sneaker mit schwarzem Innenfutter. Größe ist nicht ablesbar. Material und Marke sind nicht erkennbar. Gebraucht, insgesamt guter Zustand ohne klar sichtbare größere Mängel. Privater Verkauf.",
+   "title": "Weiße Sneaker unisex Gr. ?",
+   "description": "Weiße Sneaker mit schwarzem Innenfutter in gebrauchtem, gutem Zustand. Größe ist nicht erkennbar. Material wurde nicht sicher identifiziert. Leichte Gebrauchsspuren an den Sohlen und leichte Verschmutzungen an der Oberfläche, private sale.",
    "hashtags": [
     "sneaker",
-    "weiß",
+    "weiss",
     "unisex",
-    "turnschuhe",
+    "schuhe",
     "casual"
    ]
   },
   "tips": [
-   "Sohlen und Kanten gründlich reinigen, das hebt den Eindruck deutlich.",
-   "Ein Foto vom Größenetikett und von der Sohle ergänzen, das schafft Vertrauen.",
-   "Als günstiges Paar auf Vinted einstellen, um schneller zu verkaufen."
+   "Sohlen und Obermaterial vor dem Fotografieren gründlich reinigen.",
+   "Die Größe im Etikett oder an der Innensohle nachtragen.",
+   "Hell vor neutralem Hintergrund fotografieren, damit der Zustand besser wirkt."
   ],
   "search_query": "weiße Sneaker unisex",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+  "note": "Ohne erkennbare Marke und ohne sichtbare Größenangabe ist die Preisabschätzung nur grob möglich."
  }
 }

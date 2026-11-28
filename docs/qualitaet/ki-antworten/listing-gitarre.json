@@ -1,0 +1,119 @@
+{
+ "foto": {
+  "title": "File:Man playing an acoustic brazilian guitar (Violão) on Marco Zero Square, Refice, Pernambuco, Brazil.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Man_playing_an_acoustic_brazilian_guitar_(Viol%C3%A3o)_on_Marco_Zero_Square,_Refice,_Pernambuco,_Brazil.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Man_playing_an_acoustic_brazilian_guitar_%28Viol%C3%A3o%29_on_Marco_Zero_Square%2C_Refice%2C_Pernambuco%2C_Brazil.jpg/1280px-Man_playing_an_acoustic_brazilian_guitar_%28Viol%C3%A3o%29_on_Marco_Zero_Square%2C_Refice%2C_Pernambuco%2C_Brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "acceptable",
+   "condition_note": "Auf dem Foto ist kein klar eigenständig verkäuflicher Gegenstand zu erkennen, sondern eine Person bzw. eine private Szene mit einem Musikinstrument/Detailaufnahme.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll als Verkaufsartikel einstellbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll als Verkaufsartikel einstellbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll als Verkaufsartikel einstellbar."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht als Artikel erkennbar.\n\nZu sehen ist keine klar verkaufbare Einzelware.\nZustand: nicht beurteilbar.",
+    "category": "",
+    "condition_label": "Nicht angegeben",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein klar verkaufbarer Gegenstand erkennbar, sondern eine Aufnahme mit Person und Instrument/Detail.\nZustand und Lieferumfang sind nicht sinnvoll zu beschreiben.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "Nicht angegeben",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein eindeutig verkäuflicher Artikel erkennbar.\nZustand: nicht beurteilbar.\nDetails: keine sichere Identifikation möglich.\nLieferumfang: nur das abgebildete Motiv, kein klarer Verkaufsgegenstand.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "Nicht angegeben",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht verpacken, da kein klarer Verkaufsartikel erkennbar ist."
+  },
+  "photo_check": {
+   "score": 5,
+   "good": [
+    "Starke Nahaufnahme",
+    "Gute Schärfe der Details"
+   ],
+   "missing": [
+    "Gesamte Ansicht des Artikels",
+    "Typenschild oder Markenhinweis",
+    "Foto der tatsächlichen Mängel"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Was genau wird verkauft?",
+    "answer": "Auf dem Foto ist kein klar abgrenzbarer Verkaufsartikel erkennbar; ich kann das bei Bedarf noch genauer prüfen."
+   },
+   {
+    "question": "Gibt es eine Marke oder Modellbezeichnung?",
+    "answer": "Nicht erkennbar auf dem Foto. Ich schaue gern noch einmal nach, falls weitere Bilder vorhanden sind."
+   },
+   {
+    "question": "Ist der Zustand gut?",
+    "answer": "Das lässt sich aus dem Bild nicht seriös beurteilen; bitte weitere Fotos senden."
+   }
+  ],
+  "search_query": "nicht erkennbar",
+  "note": "Auf dem Foto ist kein eigenständig verkäuflicher Gegenstand eindeutig identifizierbar."
+ }
+}

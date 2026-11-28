@@ -1,0 +1,165 @@
+{
+ "foto": {
+  "title": "File:Magnavox-Odyssey-Console-Set.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Magnavox-Odyssey-Console-Set.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Magnavox-Odyssey-Console-Set.jpg/1280px-Magnavox-Odyssey-Console-Set.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Dynavox Plattenspieler-Unterlage mit Bubble Level",
+   "brand": "Dynavox",
+   "model": "",
+   "kind": "electronics",
+   "condition": "good",
+   "condition_note": "Der Unterlage- und Wasserwaagen-Satz wirkt gebraucht, aber ordentlich erhalten mit leichten Gebrauchsspuren.",
+   "details": [
+    {
+     "label": "Marke",
+     "value": "Dynavox"
+    },
+    {
+     "label": "Farbe",
+     "value": "Weiß / Schwarz / Holzoptik"
+    },
+    {
+     "label": "Typ",
+     "value": "Plattenspieler-Unterlage mit Wasserwaage"
+    },
+    {
+     "label": "Zubehör",
+     "value": "Bubble Level und Kabel/Schlauch sichtbar"
+    },
+    {
+     "label": "Einsatz",
+     "value": "HiFi / Plattenspieler"
+    }
+   ],
+   "flaws": [],
+   "included": [
+    "Unterlage",
+    "Bubble Level",
+    "sichtbares Kabel/Schlauch"
+   ]
+  },
+  "price": {
+   "low": 25,
+   "typical": 40,
+   "high": 55,
+   "currency": "EUR"
+  },
+  "asking_price": 45,
+  "min_price": 25,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 20,
+    "typical": 35,
+    "high": 45,
+    "sell_days": 18,
+    "note": "Kleine HiFi-Teile verkaufen sich hier gut, wenn der Versand unkompliziert ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 25,
+    "typical": 40,
+    "high": 55,
+    "sell_days": 14,
+    "note": "Für lokale Käufer und Abholung gut geeignet, besonders bei Zubehör für Plattenspieler."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 25,
+    "typical": 42,
+    "high": 58,
+    "sell_days": 16,
+    "note": "Bundesweit interessant für HiFi-Sammler und Zubehörkäufer."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "Dynavox Plattenspieler-Unterlage mit Level",
+    "description": "Verkaufe eine Dynavox Unterlage für den Plattenspieler mit passender Wasserwaage.\nOptisch in gutem gebrauchten Zustand, leichte Gebrauchsspuren möglich.\nBitte die Fotos beachten.\nZustand: Gut gebraucht.",
+    "category": "Elektronik > Audio > Plattenspielerzubehör",
+    "condition_label": "Gut",
+    "keywords": [
+     "dynavox",
+     "plattenspieler",
+     "hi-fi",
+     "wasserwaage"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Dynavox Plattenspieler-Unterlage mit Wasserwaage",
+    "description": "Verkaufe eine Dynavox Unterlage für den Plattenspieler mit Wasserwaage wie auf den Fotos zu sehen.\nZustand gebraucht, optisch ordentlich mit leichten Gebrauchsspuren.\nIm Lieferumfang sind die Unterlage und die sichtbare Wasserwaage enthalten.\nAbholung oder Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Audio & Hifi > Sonstiges Audio & Hifi",
+    "condition_label": "Gut",
+    "keywords": [
+     "dynavox",
+     "plattenspieler",
+     "wasserwaage",
+     "hifi"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "Dynavox plattenspieler unterlage mit wasserwaage gebraucht",
+    "description": "Dynavox Plattenspieler-Unterlage mit Wasserwaage, gebraucht und wie abgebildet.\nZustand: Gut gebraucht, optisch ordentlicher Eindruck.\nDetails: Unterlage für Plattenspieler, weiß/schwarz mit Holzoptik, sichtbare Wasserwaage.\nLieferumfang: Unterlage und Wasserwaage wie auf den Fotos.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Audio & Hifi > Plattenspielerzubehör",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Dynavox",
+     "Plattenspieler",
+     "Wasserwaage",
+     "Unterlage",
+     "HiFi"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "small_parcel",
+   "weight_kg": 3.5,
+   "packing_tip": "Die Teile einzeln in Luftpolsterfolie wickeln und in einem stabilen Karton mit viel Füllmaterial fixieren."
+  },
+  "photo_check": {
+   "score": 72,
+   "good": [
+    "Produkt ist klar erkennbar",
+    "Marke ist sichtbar",
+    "saubere Freistellung auf hellem Hintergrund"
+   ],
+   "missing": [
+    "Foto von der Rückseite oder Anschlüssen",
+    "Nahaufnahme möglicher Gebrauchsspuren",
+    "Foto des kompletten Lieferumfangs"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist die Wasserwaage mit dabei?",
+    "answer": "Ja, die Wasserwaage ist auf den Fotos sichtbar und im Lieferumfang enthalten."
+   },
+   {
+    "question": "Gibt es sichtbare Beschädigungen?",
+    "answer": "Auf dem Foto sind keine klaren Defekte zu erkennen; leichte Gebrauchsspuren können vorhanden sein."
+   },
+   {
+    "question": "Ist das nur für Plattenspieler gedacht?",
+    "answer": "Ja, es wirkt wie Zubehör für den Einsatz am Plattenspieler."
+   },
+   {
+    "question": "Kannst du Versand machen?",
+    "answer": "Ja, ich kann den Versand gern prüfen und melde mich mit den Kosten."
+   }
+  ],
+  "search_query": "Dynavox Plattenspieler Unterlage",
+  "note": "Modellbezeichnung ist auf dem Foto nicht lesbar, daher nur die Marke sicher angegeben."
+ }
+}
