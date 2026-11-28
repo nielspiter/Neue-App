@@ -154,7 +154,7 @@
 "home.climate" = "Last reading";
 "home.climate.sub" = "%1$@, %2$@";
 "home.climate.more" = "Go to indoor climate";
-"home.privacy" = "Your spots, photos and readings stay on your iPhone. Only the photo is sent for the assessment.";
+"home.privacy" = "Spots, photo history and readings stay on your iPhone. For the assessment the photo is sent, not stored by us and not used for training.";
 "spots.empty.title" = "No spots yet";
 "spots.empty.body" = "Every photographed spot gets its own history and plan here.";
 "spots.resolved" = "Resolved";
@@ -295,7 +295,7 @@
 "paywall.b.air" = "Airing plan with reminders";
 "paywall.b.letter" = "Defect notice for the landlord";
 "profile.home" = "Your home";
-"profile.home.footer" = "These details improve the assessment. They stay on your iPhone.";
+"profile.home.footer" = "These details improve the assessment. They are sent without names together with the photo to the AI service and are otherwise only stored on your iPhone.";
 "profile.housing" = "Housing";
 "profile.household" = "Sensitive people";
 "profile.redo" = "Answer the questions again";
@@ -337,7 +337,7 @@
 "likely.likely" = "likely";
 "likely.possible" = "possible";
 "likely.unlikely" = "unlikely";
-"q.welcome.b4" = "The photo is only sent for the assessment and not stored. Your spots and photos stay on your iPhone.";
+"q.welcome.b4" = "The photo is sent for the assessment, not stored by us and not used for training; the AI service may keep requests briefly. Your spots and photo history stay on your iPhone.";
 "letter.sender" = "YOUR DETAILS";
 "letter.sender.name" = "First and last name";
 "letter.sender.address" = "Street, postcode and town";

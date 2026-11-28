@@ -9,7 +9,7 @@
 "q.welcome.b1" = "What it says, in plain language";
 "q.welcome.b2" = "The deadline and what to do by then";
 "q.welcome.b3" = "A draft for your reply";
-"q.welcome.b4" = "No account. The photo is only sent for the explanation; your letters stay on your iPhone.";
+"q.welcome.b4" = "No account. The photo is sent for the explanation, not stored by us and not used for training; the AI service may keep requests briefly. Your archive stays on your iPhone.";
 "q.language.title" = "Which language should we explain in?";
 "q.language.sub" = "We always write the reply to the sender in the language of the letter. You can change this in your profile.";
 "q.country.title" = "Where do you live?";
@@ -150,7 +150,7 @@
 "home.how.3" = "Get it done step by step, with a reminder before the deadline";
 "home.done.title" = "All done";
 "home.done.body" = "No open letters. New post? Just take a photo.";
-"home.privacy" = "Your letters stay on this iPhone. For the explanation the photo is sent briefly and not stored.";
+"home.privacy" = "Your archive stays on this iPhone. For the explanation the photo is sent, not stored by us and not used for training; the AI service may keep requests briefly.";
 "letters.open" = "Open";
 "letters.done" = "Done";
 "letters.closed" = "Done";
@@ -190,7 +190,7 @@
 "paywall.b.deadlines" = "Deadlines with reminders";
 "paywall.b.reply" = "Replies as a letter and PDF";
 "paywall.b.language" = "Explanations in your language";
-"paywall.b.private" = "Your letters stay on your iPhone";
+"paywall.b.private" = "Your archive stays on your iPhone";
 "profile.letters" = "Explanations";
 "profile.language" = "Explanation language";
 "profile.country" = "Country";

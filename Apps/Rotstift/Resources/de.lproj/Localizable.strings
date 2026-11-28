@@ -13,7 +13,7 @@
 "q.welcome.sub" = "Foto von Hausaufgabe, Test oder Klassenarbeit machen. Rotstift prüft Aufgabe für Aufgabe mit, du entscheidest.";
 "q.welcome.b1" = "Richtig oder falsch, mit Punkten, die du ändern kannst";
 "q.welcome.b2" = "Fehler kindgerecht erklärt, dazu passende Übungen";
-"q.welcome.b3" = "Keine Namen nötig. Das Foto wird nur zur Auswertung gesendet, deine Arbeiten bleiben auf deinem iPhone.";
+"q.welcome.b3" = "Keine Namen nötig. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Mappe bleibt auf deinem iPhone.";
 "q.role.title" = "Wer korrigiert?";
 "q.role.sub" = "Danach richten sich Ton und Erklärungen.";
 "q.role.parent" = "Ich bin Mutter oder Vater";

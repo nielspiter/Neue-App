@@ -13,7 +13,7 @@
 "q.welcome.sub" = "Take a photo of homework, a quiz or a test. Rotstift checks it task by task with you, you decide.";
 "q.welcome.b1" = "Right or wrong, with points you can change";
 "q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
-"q.welcome.b3" = "No names needed. The photo is only sent for the analysis; your work stays on your iPhone.";
+"q.welcome.b3" = "No names needed. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your folder stays on your iPhone.";
 "q.role.title" = "Who is correcting?";
 "q.role.sub" = "This sets the tone and the explanations.";
 "q.role.parent" = "I'm a parent";

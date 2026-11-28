@@ -154,7 +154,7 @@
 "home.climate" = "Letzte Messung";
 "home.climate.sub" = "%1$@, %2$@";
 "home.climate.more" = "Zum Wohnklima";
-"home.privacy" = "Deine Stellen, Fotos und Messwerte bleiben auf deinem iPhone. Zur Einschätzung wird nur das Foto gesendet.";
+"home.privacy" = "Stellen, Fotoverlauf und Messwerte bleiben auf deinem iPhone. Zur Einschätzung wird das Foto übertragen, von uns nicht gespeichert und nicht zum Training verwendet.";
 "spots.empty.title" = "Noch keine Stellen";
 "spots.empty.body" = "Jede fotografierte Stelle bekommt hier einen eigenen Verlauf mit Fahrplan.";
 "spots.resolved" = "Erledigt";
@@ -295,7 +295,7 @@
 "paywall.b.air" = "Lüftungsplan mit Erinnerungen";
 "paywall.b.letter" = "Mängelanzeige für den Vermieter";
 "profile.home" = "Dein Zuhause";
-"profile.home.footer" = "Diese Angaben verbessern die Einschätzung. Sie bleiben auf dem iPhone.";
+"profile.home.footer" = "Diese Angaben verbessern die Einschätzung. Sie gehen ohne Namen zusammen mit dem Foto an den KI-Dienst und sind sonst nur auf deinem iPhone gespeichert.";
 "profile.housing" = "Wohnen";
 "profile.household" = "Empfindliche Personen";
 "profile.redo" = "Fragen neu beantworten";
@@ -337,7 +337,7 @@
 "likely.likely" = "wahrscheinlich";
 "likely.possible" = "möglich";
 "likely.unlikely" = "eher nicht";
-"q.welcome.b4" = "Das Foto wird nur zur Einschätzung gesendet und nicht gespeichert. Deine Stellen und Fotos bleiben auf deinem iPhone.";
+"q.welcome.b4" = "Das Foto wird zur Einschätzung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Stellen und dein Fotoverlauf bleiben auf deinem iPhone.";
 "letter.sender" = "DEIN ABSENDER";
 "letter.sender.name" = "Vor- und Nachname";
 "letter.sender.address" = "Straße, PLZ und Ort";

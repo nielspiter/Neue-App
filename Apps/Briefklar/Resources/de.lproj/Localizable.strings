@@ -9,7 +9,7 @@
 "q.welcome.b1" = "Was drinsteht, in einfacher Sprache";
 "q.welcome.b2" = "Die Frist und was bis dahin zu tun ist";
 "q.welcome.b3" = "Ein Entwurf für deine Antwort";
-"q.welcome.b4" = "Kein Konto. Das Foto wird nur zur Erklärung gesendet, deine Briefe bleiben auf deinem iPhone.";
+"q.welcome.b4" = "Kein Konto. Das Foto wird zur Erklärung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Ablage bleibt auf deinem iPhone.";
 "q.language.title" = "In welcher Sprache sollen wir erklären?";
 "q.language.sub" = "Die Antwort an den Absender schreiben wir immer in der Sprache des Briefs. Du kannst das im Profil ändern.";
 "q.country.title" = "Wo wohnst du?";
@@ -150,7 +150,7 @@
 "home.how.3" = "Schritt für Schritt erledigen, mit Erinnerung vor der Frist";
 "home.done.title" = "Alles erledigt";
 "home.done.body" = "Keine offenen Briefe. Neue Post? Einfach fotografieren.";
-"home.privacy" = "Deine Briefe bleiben auf diesem iPhone. Zum Erklären wird das Foto kurz übertragen und nicht gespeichert.";
+"home.privacy" = "Deine Ablage bleibt auf diesem iPhone. Zum Erklären wird das Foto übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
 "letters.open" = "Offen";
 "letters.done" = "Erledigt";
 "letters.closed" = "Erledigt";
@@ -190,7 +190,7 @@
 "paywall.b.deadlines" = "Fristen mit Erinnerung";
 "paywall.b.reply" = "Antworten als Brief und PDF";
 "paywall.b.language" = "Erklärung in deiner Sprache";
-"paywall.b.private" = "Deine Briefe bleiben auf deinem iPhone";
+"paywall.b.private" = "Deine Ablage bleibt auf deinem iPhone";
 "profile.letters" = "Erklärungen";
 "profile.language" = "Sprache der Erklärung";
 "profile.country" = "Land";
