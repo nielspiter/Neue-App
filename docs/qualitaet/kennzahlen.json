@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 20:00 UTC",
+ "stand": "2026-11-28 20:12 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 1,
@@ -219,7 +219,7 @@
    }
   },
   "Haarbild": {
-   "gemessen": 1,
+   "gemessen": 2,
    "gesamt": 18,
    "befunde": [],
    "werte": {
@@ -239,7 +239,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": null,
+    "aehnlichkeit_bild": 0.629,
     "aehnlichkeit_text": 0.013
    }
   },
@@ -382,7 +382,7 @@
    }
   },
   "Rasenrat": {
-   "gemessen": 1,
+   "gemessen": 2,
    "gesamt": 18,
    "befunde": [],
    "werte": {
@@ -402,7 +402,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": null,
+    "aehnlichkeit_bild": 0.641,
     "aehnlichkeit_text": 0.008
    }
   },
