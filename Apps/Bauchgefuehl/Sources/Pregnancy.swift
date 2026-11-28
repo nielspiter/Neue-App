@@ -258,6 +258,20 @@ enum ShareSummary {
         lines.append(T("share.footer"))
         return lines.joined(separator: "\n")
     }
+
+    /// Ganzer Verlauf als Text (Export, z. B. für die Hebamme). Ohne Fotos.
+    static func history(_ checks: [FoodCheck]) -> String {
+        var lines = [T("history.export.title"), ""]
+        for check in checks {
+            let date = check.date.formatted(date: .abbreviated, time: .shortened)
+            let week = check.week > 0 ? " · " + T("history.export.week", check.week) : ""
+            lines.append("\(date)\(week) · \(check.dishName): \(check.verdict.short)")
+            if let reason = check.analysis?.verdictReason, !reason.isEmpty { lines.append("  \(reason)") }
+        }
+        lines.append("")
+        lines.append(T("share.footer"))
+        return lines.joined(separator: "\n")
+    }
 }
 
 // MARK: - Name des Risikos

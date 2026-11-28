@@ -428,3 +428,6 @@
 "lex.tofu.d" = "Fine. Choose plant milks fortified with calcium.";
 "share.button" = "Share result";
 "share.footer" = "Checked with Bauchgefühl. An estimate, not medical advice.";
+"history.export" = "Export history";
+"history.export.title" = "My Bauchgefühl history";
+"history.export.week" = "Week %d";

@@ -428,3 +428,6 @@
 "lex.tofu.d" = "Passt. Pflanzendrinks mit Calcium angereichert wählen.";
 "share.button" = "Ergebnis teilen";
 "share.footer" = "Geprüft mit Bauchgefühl. Eine Einschätzung, keine medizinische Beratung.";
+"history.export" = "Verlauf exportieren";
+"history.export.title" = "Mein Verlauf in Bauchgefühl";
+"history.export.week" = "SSW %d";

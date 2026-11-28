@@ -112,7 +112,7 @@ Bumpie (Gericht, Etikett und Speisekarte in einer App, Preis für einen Zeitraum
 | Nach Schwangerschafts-Drittel anpassen | Prenascan, Bumpie | gebaut (Woche geht in die Auswertung, Tipps je Drittel) |
 | Preis für die Dauer | Bumpie, MamaCheck | nicht gebaut: Vorgabe des Inhabers 7 Tage gratis, dann Abo |
 | Nachfrage zum Ergebnis („und wenn ich es durchbrate?“) | ChatGPT (Nr. 24/32) | fehlt; braucht einen Nachfrage-Baustein im Kern |
-| Export des ganzen Verlaufs | Drumherum (Nr. 34) | fehlt |
+| Export des ganzen Verlaufs | Drumherum (Nr. 34) | gebaut (Verlauf als Text teilen, ohne Fotos) |
 
 **Weggelassene Nachteile:** übertriebene Verbotslisten (Ingwer), Wochenabo und viele Preisstufen, Gratis-Umfang
 nachträglich streichen, „Produkt nicht erkannt“ ohne Ausweg, Barcode-Datenbank, Nährstoff-Tagebuch, Wochen-Begleiter,

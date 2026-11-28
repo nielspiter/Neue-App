@@ -53,6 +53,15 @@ struct HistoryView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.history"))
+            .toolbar {
+                if !checks.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: ShareSummary.history(checks)) {
+                            Label(T("history.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
         }
     }
 
