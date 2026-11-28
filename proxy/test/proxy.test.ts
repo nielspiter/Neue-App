@@ -147,3 +147,11 @@ test("model can be chosen per recipe, default stays otherwise", async () => {
   const body = (await res.json()) as { meta: { model: string } };
   assert.equal(body.meta.model, "gpt-strong");
 });
+
+test("photo detail follows the recipe unless the setting forces it", async () => {
+  const fake = new FakeProvider("{}");
+  await handleAnalyze(req({ app: "gainplate", image }), env, fake);
+  assert.equal(fake.last!.detail, recipes.gainplate.detail === "high" ? "high" : "auto");
+  await handleAnalyze(req({ app: "gainplate", image }), { ...env, DETAIL: "high" }, fake);
+  assert.equal(fake.last!.detail, "high");
+});

@@ -20,6 +20,8 @@ export interface Env {
   /** Modell je Rezept, als JSON: {"correction":"gpt-5.4"}. Fehlt ein Rezept, gilt das Standard-Modell. */
   MODELS?: string;
   /** Stärkeres Modell für Rezepte mit `model: "strong"`. Leer = diese Rezepte nutzen das Standard-Modell. */
+  /** Bildgenauigkeit für alle Rezepte erzwingen ("high" oder "auto"), z. B. für Vergleichsmessungen. Leer = wie im Rezept. */
+  DETAIL?: string;
   OPENAI_MODEL_STRONG?: string;
   ANTHROPIC_MODEL_STRONG?: string;
   PER_DEVICE?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
@@ -152,7 +154,7 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
       schemaName: recipe.schemaName,
       schema: recipe.schema,
       // Rezepte mit viel kleiner Schrift (Briefe, Schularbeiten, Zutatenlisten) können `detail: "high"` angeben.
-      detail: recipe.detail === "high" ? "high" : "auto",
+      detail: env.DETAIL === "high" || env.DETAIL === "auto" ? env.DETAIL : recipe.detail === "high" ? "high" : "auto",
     });
     let result: unknown;
     try {
