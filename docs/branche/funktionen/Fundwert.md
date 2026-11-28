@@ -35,8 +35,8 @@ Stand 2026-11-28 · Methode, Kürzel und Noten: `README.md` in diesem Ordner · 
 | AQ | Antiqly (Antiquitäten: Wert schätzen) | 4,2 / 97 | 4,7 / 3 | 3,3 (20) | ja | einmal 3,99 €, Woche 5,99 und 6,99 €, Jahr 35,99 €, einmalig 42,99 € | 23.11.2026 |
 | AB | Antiqueby | 4,6 / 38 | 4,8 / 11 | zu wenige | ja | nicht auslesbar | 14.11.2026 |
 | MD | **Antiquitäten erkennen per Foto** (beste Umsetzung) | 5,0 / 3 | 5,0 / 2 | keine | ja | Woche 3,99 €, Jahr 34,99 € | 05.11.2026 |
-| FD | **FlohmarktDealer** (deutsch) | keine | 4,7 / 14 | – / 5,0 (nur 2) | ja | Monat und Jahr, Preise nicht auslesbar | 26.11.2026 |
-| VN | Vintage Snap (Kleidung, Etikett) | 3,8 / 4 | 5,0 / 7 | – / 5,0 (4) | Store-Text deutsch | nicht auslesbar | 21.11.2026 |
+| FD | **FlohmarktDealer** (deutsch) | keine | 4,7 / 14 | – / 5,0 (nur 2) | ja | Pro 4,99 € Monat / 44,99 € Jahr, Premium 14,99 / 134,99 € | 26.11.2026 |
+| VN | Vintage Snap (Kleidung, Etikett) | 3,8 / 4 | 5,0 / 7 | – / 5,0 (4) | Store-Text deutsch | Monat 22,99 €, Jahr 69,99 € | 21.11.2026 |
 | VQ | Vintiq | 3,8 / 5 | 3,7 / 3 | zu wenige | ja | nicht auslesbar | 26.08.2026 |
 
 ## Funktionen
