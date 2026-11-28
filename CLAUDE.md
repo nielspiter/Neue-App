@@ -21,7 +21,7 @@ Neue App: `docs/NEUE_APP_HINZUFUEGEN.md`, Aufbau-Zuteilung je App: `docs/VARIANT
 Basis-Zweig für neue Apps: `claude/project-thread-t4magn`. Neue Apps legen nur eigene Dateien an und ändern den Kern nicht. Einrichtung durch den Inhaber: `docs/EINRICHTUNG.md`.
 Der Inhaber (Niels) ist kein Entwickler: mit ihm Deutsch, einfach, ohne Fachbegriffe.
 
-Regeln: Der Verlauf der Nutzer wird nur lokal gespeichert (zur Auswertung übertragen wird nur, was im Datenblatt der App steht). Texte DE + EN (`scripts/check_strings.py`). Ehrliche Bezahlseite.
+Regeln: Nutzerdaten werden nur lokal gespeichert (zur Auswertung übertragen wird nur, was im Datenblatt der App steht). Texte DE + EN (`scripts/check_strings.py`). Ehrliche Bezahlseite.
 Jede App braucht echten eigenen Nutzen (Apple-Regel 4.3) und eine eigene Aufbau-Variante.
 
 Optimierung: Jede Arbeit an Apps, Kern und Tests folgt der Schleife in `docs/SCHLEIFE.md` (Markt lesen, Soll-Konzept,

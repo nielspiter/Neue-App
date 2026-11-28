@@ -233,7 +233,9 @@ betroffen sind, auch ohne neuen App-Stand. Bei möglichem Schaden wird die Aussa
 der ersten Einreichung wird einmal durchgespielt: abschalten, gespeicherte Ergebnisse als möglicherweise falsch
 kennzeichnen, nach bestandenem Test wieder freigeben.
 
-**17. Datenregel, genauer.** *Der Verlauf wird auf dem iPhone gespeichert.* Davon getrennt beschreibt das Datenblatt
+**17. Datenregel, genauer.** *Nutzerdaten (Verlauf, Profil, Fotos, Ergebnisse) werden nur auf dem iPhone gespeichert.*
+Das ist die unveränderte Vorgabe des Inhabers; die folgenden Sätze lockern sie nicht, sondern verlangen zusätzlich
+Offenheit über die Übertragung zur Auswertung. Davon getrennt beschreibt das Datenblatt
 Auswertung und freiwillige Rückmeldung: was gesendet wird, an wen, wozu, wer Zugriff hat und wie lange dort eine Kopie
 bleibt (für Vermittler und KI-Anbieter getrennt, nur soweit belegt). Das gilt auch für Fehlerprotokolle, automatisch
 angelegte Aufgaben und Bilder, die Testfälle werden sollen. Die Zustimmung zur Auswertung ist keine Zustimmung zur

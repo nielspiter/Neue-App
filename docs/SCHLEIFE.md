@@ -189,7 +189,7 @@ ein- bis zweimal am Tag kurz informiert, was neu dazugekommen ist.
   Apps neu baut.
 - Der Inhaber wird nur gebraucht für Sicherheit, Geheimnisse, Geld und Rechtliches, und dann gebündelt.
 - Nichts in seinem Namen veröffentlichen oder verschicken, nichts Kostenpflichtiges ohne sein vorheriges Ja.
-- Keine gekauften oder erfundenen Bewertungen. Ehrliche Bezahlseite. Der Verlauf wird auf dem iPhone gespeichert; was zur
+- Keine gekauften oder erfundenen Bewertungen. Ehrliche Bezahlseite. Nutzerdaten werden nur auf dem iPhone gespeichert; was zur
   Auswertung an wen übertragen wird und wie lange dort eine Kopie bleibt, steht im Datenblatt der App (Messlatte Nr. 17).
 - Jede Runde endet mit einem kurzen Bericht: was besser wurde, Punktzahl vorher und nachher, was offen ist.
 
