@@ -4,24 +4,26 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 57 von 100 (A 21,9 + B
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `8e23c72` (App-Code `777d501`, 19:39 UTC) · 9 Bildschirmfotos, 8 davon neuer als der Code (20:09 UTC)
 
-Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
-Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
-zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+Erste Prüfung nach Fassung 3.0 (Kurzprüfung nach 2.0 am Stand `fcac965`: 49,7; wegen der neuen Fassung nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Status-Tabelle weiter unten ist veraltet (nennt noch das Wochen-Abo) und wurde nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl: 49,7 von 100** (bisher: 57) · Teil A 21,0 (22 von 42) · Teil B 10,0 (4 von 8) · Eigenes Soll 18,8 (15 von 32)
+**Geprüfte Punktzahl (F3.0): 65,8 von 100** (Selbstbewertung des Strangs: ca. 81, zählt nicht) · Teil A 28,6 (30 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 24,7 (21 von 34)
 
-Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
+
+**Belegt und gut:** Zustimmung mit Namen des KI-Dienstes, „ca. 225 €, geschätzt 190–268 €“ statt einer Einzelzahl, „Recht sicher“ mit „Erkennung der Karte“, sichtbarer Weg „Falsche Karte oder falscher Zustand? Korrigieren“, 5 Gratis-Auswertungen gezählt, Kündigen im Profil, kein Wochen-Abo mehr, Datenblatt nennt auch die Abfragen bei den Karten-Datenbanken, dunkle Ansicht lesbar.
 
 **Die drei wichtigsten Mängel**
-1. Große Einzelzahlen: „92 €“ (Spanne nur klein darunter), „Wert deiner Sammlung 225 €“, „+46 € seit Kauf“.
-2. „Schätzt den Zustand wie ein Händler“ verspricht mehr, als ein Foto hergibt (A12).
-3. „Aktuelle Marktpreise“ steht als Premium-Vorteil auf der Bezahlseite, obwohl B4.4 Preise nicht hinter einer Schranke will; Ergebnis nicht korrigierbar (A11 offen); Menüleiste verdeckt Zeilen.
-
-
-Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Kartenwert“ und „Gruppenübergreifende Lehren“.
-Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
+1. Der Freigabe-Lauf fehlt, und das Ergebnis im Foto ist eine erfundene Beispielkarte. Ob die App echte Karten, Ausgabe und Sprache richtig erkennt und nie eine teure Karte als Kleinkram einstuft, ist nie gemessen (A12, P1, P2, P7, F2 teilweise). Für Platz 1 der Einreich-Reihenfolge ist das der entscheidende Schritt.
+2. Nutzungsrecht der Preisquellen ungeklärt: `APP.md` sagt selbst „vor dem Start prüfen“ für Scryfall, TCGdex und YGOPRODeck. Die Bezahlseite führt „Marktpreise aus Karten-Datenbanken“ als Vorteil auf; manche freien Datenbanken verbieten, ihre Daten hinter einer Bezahlung anzubieten. Das muss vor dem Einreichen gelesen und im Soll mit Stand und Ablaufdatum eingetragen werden (3.0, Punkt 7). Dazu die Markennamen Pokémon, Magic, Yu-Gi-Oh! im Text: Rechtsfrage für den Inhaber.
+3. Anzeige: Die schwebende Leiste verdeckt im Profil den Abschnitt „Herkunft der Preise“ fast ganz, im Reiter „Wert“ die Liste; „Gesamtwert (gesc…“ ist abgeschnitten (A19 teilweise). Die Überschrift der Bezahlseite „Jede Karte, jeder Wert“ verspricht mehr, als die App kann (Marktpreise nur für drei Spiele). Begrüßung sagt „sieh sofort, was sie bringt“; Bezahlfoto „3 Tage“ ist ein Kern-Fehler und nicht gezählt.
 
 ## Funktionsvergleich (Stand 2026-11-28)
 
