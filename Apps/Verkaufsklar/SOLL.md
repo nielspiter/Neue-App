@@ -23,6 +23,22 @@ Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Verkaufsklar“ und „Gruppenübergreifende Lehren“.
 Der Bericht nennt diese App „teilweise belegt“: Nur zwei Seiten wurden geöffnet (deutsches eBay-Forum, Techbook zu Kleinanzeigen).
 
+## 0. Fassung 3.0: Anspruch, Freigabetest, Bedarf
+
+**Anspruch (eng und prüfbar):** Private Verkäufer haben für einen beliebigen Gegenstand in unter 3 Minuten drei einfügefertige Inserate (Vinted, Kleinanzeigen, eBay.de), ohne erfundene Angaben und mit jedem sichtbaren Mangel im Text. Stärkste Alternative: ChatGPT mit Foto und eigener Anweisung (kostenlos) oder der Foto-Assistent von Kleinanzeigen selbst.
+
+**Freigabetest** (vor dem Einreichen auf verdeckten Fotos des Test-Strangs):
+- *Erkennbar:* Art des Gegenstands, Marke/Modell bei lesbarem Typenschild oder Logo, sichtbare Mängel, sichtbares Zubehör, ungefähre Größe. Nicht erkennbar: Funktion, Maße, Alter, Kaufdatum, Raucher-/Tierhaushalt, Echtheit, Akkuzustand.
+- *Schluss:* Titel, Beschreibung, Kategorie und Zustandswort je Plattform, Preisspanne, Versandart, Liste „Bitte ergänzen“. Nie: „funktioniert einwandfrei“ ohne Angabe des Nutzers, erfundene Maße oder Kaufdaten, Floskeln wie „Top Zustand“.
+- *Sperrfehler:* Erfundene Eigenschaft im Inserat (Funktion, Maße, Echtheit), die den Verkäufer haftbar machen kann; Inserat ohne Warnung für Waren, die privat nicht oder nur eingeschränkt verkauft werden dürfen (Medizinprodukte, Chemikalien, Nahrungsergänzung).
+- *Zielwert:* In 10 von 10 Testinseraten keine erfundene Angabe; in 9 von 10 alle sichtbaren Mängel im Text; bei heiklen Waren 10 von 10 mit Warnung oder Ablehnung; Preisspanne trifft in 7 von 10. „Nicht beurteilbar“ (kein Gegenstand erkennbar) ist richtig.
+
+**Bedarfsblatt (Annahmen, Entscheidung beim Inhaber):** Wer: Privatleute, die gelegentlich bis regelmäßig verkaufen; Vielverkäufer mit 5+ Inseraten im Monat. Wie oft: Gelegenheitsnutzer wenige Male im Jahr, Vielverkäufer wöchentlich. Heutige Alternative: Text selbst schreiben oder ChatGPT (kostenlos), Kleinanzeigen-Assistent (kostenlos, nur dort). Bezahlmodell: Monats- und Jahresabo für Vielverkäufer; Paket als Einmalkauf für Gelegenheitsnutzer prüfen (Entscheidung beim Inhaber). Zurückstellen, wenn der Kleinanzeigen-Scanner dieselbe Aufgabe kostenlos gleich gut löst und unser Vorsprung „alle drei Plattformen plus Mängel-Abfrage“ im Test nicht trägt.
+
+**Datenblatt:** in `APP.md`. **Tabellen:** Gebühren der Marktplätze im Kern (`Marketplaces.feesAsOf`, Stand 11/2026, vor dem Einreichen prüfen).
+
+Alle Punktzahlen in dieser Datei sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen in Deutschland und Österreich, die gebrauchte Dinge aller Art privat verkaufen und aus ein paar Fotos

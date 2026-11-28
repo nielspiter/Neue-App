@@ -33,3 +33,19 @@ Kleinanzeigen, eBay).
 
 ## Wünsche an den Kern
 - Keine.
+
+## Datenblatt (Messlatte 3.0, Punkt 4)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgenden Angaben übertragen. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Noch nicht am gebauten Stand geprüft (kein Aufruf vor der Zustimmung, keiner nach Ablehnung, keine Ortsangaben), deshalb A17 höchstens „teilweise“.
+
+| Angabe | Wann | An wen | Wofür |
+| --- | --- | --- | --- |
+| Fotos (1 bis 4, als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
+| Sprache und Land des iPhones (z. B. „de“, „DE“) | mit jeder Auswertung | Vermittler → KI-Dienst | Sprache der Antwort, Währung und Marktplätze |
+| Optionaler Text des Nutzers zum Foto | nur wenn eingetippt | Vermittler → KI-Dienst | Auswertung |
+| Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
+| Bevorzugte Marktplätze und Verkaufsziel aus dem Fragebogen (`preferred_markets`, `goal`) | mit jeder Auswertung | Vermittler → KI-Dienst | Empfehlung des Marktplatzes, Preisstrategie. Färbt das Urteil nicht über Echtheit oder Zustand |
+| Gemeinsamer App-Schlüssel und App-Kennung | mit jeder Auswertung | Vermittler | Zugang, Wahl des Rezepts |
+
+Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
+

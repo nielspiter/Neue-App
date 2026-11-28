@@ -23,6 +23,22 @@ Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Wiederwert“ und „Gruppenübergreifende Lehren“.
 Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
 
+## 0. Fassung 3.0: Anspruch, Freigabetest, Bedarf
+
+**Anspruch (eng und prüfbar):** Private Verkäufer erfahren für ein Kleidungsstück in unter einer Minute, ob sich das Einstellen lohnt und auf welcher deutschen Plattform, mit einer Preisspanne, die in 8 von 10 Fällen die später erzielten Preise vergleichbarer Teile trifft. Stärkste Alternative: auf Vinted oder eBay.de nach verkauften Artikeln suchen (kostenlos, 5 bis 10 Minuten je Teil).
+
+**Freigabetest** (vor dem Einreichen auf verdeckten Fotos des Test-Strangs):
+- *Erkennbar:* Art des Teils, Farbe, sichtbare Mängel (Flecken, Pilling, Löcher), Marke und Größe nur bei lesbarem Etikett. Nicht erkennbar: Echtheit, Material ohne Etikett, Gerüche, verdeckte Mängel, tatsächliche Nachfrage.
+- *Schluss:* Preisspanne für den Privatverkauf, Urteil einzeln / Paket / spenden, passende Plattform. Nie: „echt“, „Originalware“, ein genauer Preis ohne Spanne, Marke ohne lesbares Etikett oder Logo.
+- *Sperrfehler:* Teure Marke ohne Hinweis auf Fälschungsgefahr als echt bepreisen; ein No-Name-Teil hoch bepreisen (Nutzer verliert Zeit, Käufer ärgern sich); Preis in Dollar.
+- *Zielwert:* Spanne enthält den mittleren erzielten Preis vergleichbarer Teile in 8 von 10 Fällen; Urteil „lohnt kaum“ bei No-Name-Basics in 9 von 10; kein einziger Fall „echt“ bei Luxusmarken. „Nicht beurteilbar“ (kein Kleidungsstück, Etikett unlesbar bei Luxusmarke) ist richtig.
+
+**Bedarfsblatt (Annahmen, Entscheidung beim Inhaber):** Wer: Privatleute beim Ausmisten (Frühjahr, Umzug, Kinder wachsen). Wie oft: in Wellen, 10 bis 40 Teile pro Ausmist-Runde, wenige Runden im Jahr. Heutige Alternative: verkaufte Artikel auf Vinted/eBay suchen (kostenlos) oder Underpriced/SnapFlip. Bezahlmodell: Monatsabo passt zur Welle, Jahresabo für Vielverkäufer; Einmalkauf eines Pakets (z. B. 30 Bewertungen) wäre ehrlicher für Gelegenheitsnutzer, Entscheidung beim Inhaber. Zurückstellen, wenn der Freigabetest die Spanne in weniger als 6 von 10 Fällen trifft oder Verkaufsklar die gleiche Aufgabe besser löst (dann zusammenlegen prüfen).
+
+**Datenblatt:** in `APP.md`. **Tabellen:** Gebühren der Marktplätze im Kern (`Marketplaces.feesAsOf`, Stand 11/2026, vor dem Einreichen prüfen).
+
+Alle Punktzahlen in dieser Datei sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen in Deutschland, die Kleidung, Schuhe und Accessoires privat verkaufen und mit einem Foto wissen wollen:

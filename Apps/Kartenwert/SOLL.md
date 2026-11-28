@@ -23,6 +23,22 @@ Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Kartenwert“ und „Gruppenübergreifende Lehren“.
 Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
 
+## 0. Fassung 3.0: Anspruch, Freigabetest, Bedarf
+
+**Anspruch (eng und prüfbar):** Laien mit einem alten Kartenstapel erfahren je Karte in unter 30 Sekunden, ob sie wertvoll, ein paar Euro oder Kleinkram ist, mit Spanne und ehrlichem Hinweis, wenn der Preis nur für die englische Ausgabe gilt. Stärkste Alternative: kostenlose Scanner (z. B. Dragon Shield, Collectr) oder Suche auf Cardmarket.
+
+**Freigabetest** (vor dem Einreichen auf verdeckten Fotos des Test-Strangs):
+- *Erkennbar:* Name, Set-Symbol, Nummer und Sprache bei scharfem Foto; grobe Mängel (Knicke, weiße Kanten, Kratzer). Nicht erkennbar: kleine Oberflächenkratzer, Fälschungen sicher, exakte Grading-Note, Unterschiede zwischen sehr ähnlichen Ausgaben ohne lesbare Nummer.
+- *Schluss:* Karte und Ausgabe mit Sicherheitsstufe, Zustandsstufe mit Erklärung, Wertspanne, Laien-Urteil, ob Grading sich rechnerisch lohnen könnte. Nie: „echt“, eine sichere Grading-Note, Preis einer anderen Ausgabe als Wert ohne Hinweis.
+- *Sperrfehler:* Wertvolle Karte als Kleinkram einstufen (Nutzer verschenkt Geld); Kleinkram als wertvoll einstufen bei unsicherer Erkennung ohne Hinweis; Preis der englischen Ausgabe für eine deutsche Karte ohne Hinweis.
+- *Zielwert:* Richtige Karte und Ausgabe in 8 von 10 Fällen, sonst Auswahl oder „nicht sicher“; Laien-Urteil in 9 von 10 richtig; kein einziger Fall „Kleinkram“ bei einer Karte über 20 €. „Nicht beurteilbar“ (unscharf, Hülle spiegelt) ist richtig.
+
+**Bedarfsblatt (Annahmen, Entscheidung beim Inhaber):** Wer: Eltern und Erben mit alten Sammlungen (einmaliger Anlass, viele Karten), aktive Sammler (laufend). Wie oft: Laien einmal mit 50 bis 500 Karten, Sammler wöchentlich. Heutige Alternative: kostenlose Scanner mit Cardmarket-Preisen, Cardmarket-Suche. Bezahlmodell: für Laien ein Einmalkauf oder Monatsabo für den Anlass; Sammler eher Jahresabo; tägliche Gratis-Scans wegen kostenloser Konkurrenz nötig (Kern-Wunsch). Zurückstellen, wenn der Freigabetest unter 7 von 10 richtigen Karten liegt.
+
+**Datenblatt:** in `APP.md`. **Tabellen:** Gebühren der Marktplätze im Kern (`Marketplaces.feesAsOf`, Stand 11/2026, vor dem Einreichen prüfen); Zustands-Faktoren und Grading-Kosten in `Valuation.swift` (Richtwerte, Stand 11/2026, Ablauf 05/2027).
+
+Alle Punktzahlen in dieser Datei sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Laien und Eltern in Deutschland und Österreich, die Sammelkarten gefunden oder geerbt haben und auf Deutsch wissen
