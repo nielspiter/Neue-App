@@ -252,13 +252,13 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Before you snap your first plate";
 "kern.consent.send.title" = "%@ estimates your meal photo";
-"kern.consent.send.detail" = "It is sent encrypted only for this estimate and not stored afterwards. Location and camera data stay out.";
+"kern.consent.send.detail" = "It is sent encrypted for this estimate only. We do not store it and it is not used for training; the AI service may keep requests briefly. Location and camera data stay out.";
 "kern.consent.local.title" = "Plan, diary and weight stay with you";
 "kern.consent.local.detail" = "Everything lives on this iPhone only, no account.";
 "kern.consent.control.title" = "Change it anytime";
 "kern.consent.control.detail" = "You can withdraw your consent in your profile.";
 "kern.consent.agree" = "Got it, snap my plate";
-"kern.capture.private" = "Meal photo sent only for the estimate, not stored. Your diary stays on your iPhone.";
+"kern.capture.private" = "Meal photo used for the estimate only: not stored by us, not used for training. Diary stays on your iPhone.";
 "export.button" = "Export diary as a table";
 "export.footer" = "All meals and weights as a CSV file, e.g. for Excel or Numbers. Always free.";
 "export.col.type" = "Type";

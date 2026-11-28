@@ -35,7 +35,7 @@
 "q.welcome.sub" = "Formwerk vergleicht deine Check-in-Fotos über Wochen und sagt dir, worauf du dich im Training konzentrieren kannst.";
 "q.welcome.b1" = "Körperfett als ehrliche Spanne, nicht als falsche Genauigkeit";
 "q.welcome.b2" = "Vorher und Nachher mit Schieberegler";
-"q.welcome.b3" = "Check-in-Fotos liegen auf deinem iPhone; zur Auswertung werden sie kurz übertragen und nicht gespeichert. Kein Tracking, keine Werbung";
+"q.welcome.b3" = "Check-in-Fotos liegen auf deinem iPhone; zur Auswertung werden sie kurz übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Kein Tracking, keine Werbung";
 "q.goal.title" = "Was ist dein Ziel?";
 "q.goal.muscle" = "Muskeln aufbauen";
 "q.goal.muscle.sub" = "Mehr Kraft und Masse";
@@ -94,7 +94,7 @@
 "q.ready.sub" = "Alles Weitere misst Formwerk daran.";
 "q.ready.b1" = "Vorne, dann optional Seite und Rücken";
 "q.ready.b2" = "Keine medizinische Beratung, sondern eine Trainingshilfe";
-"q.ready.b3" = "Fotos werden zur Auswertung übertragen und dort nicht gespeichert";
+"q.ready.b3" = "Fotos gehen nur zur Auswertung hinaus, von uns nicht gespeichert";
 "q.finish" = "Meinen Plan erstellen";
 "plan.building" = "Dein Plan entsteht …";
 "plan.building.1" = "Check-in-Termine festlegen";
@@ -281,13 +281,13 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Deine Körperfotos: so gehen wir damit um";
 "kern.consent.send.title" = "%@ wertet deine Check-in-Fotos aus";
-"kern.consent.send.detail" = "Körperfotos sind besonders schützenswert. Sie gehen verschlüsselt und nur für diese eine Auswertung hinaus und werden dort nicht gespeichert. Ohne Ort, ohne Kameradaten.";
+"kern.consent.send.detail" = "Körperfotos sind besonders schützenswert. Sie gehen verschlüsselt nur für diese eine Auswertung hinaus. Wir speichern sie nicht, sie werden nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ohne Ort, ohne Kameradaten.";
 "kern.consent.local.title" = "Fotos und Verlauf liegen nur auf deinem iPhone";
 "kern.consent.local.detail" = "Kein Konto, kein Tracking, keine Werbung.";
 "kern.consent.control.title" = "Deine Entscheidung";
 "kern.consent.control.detail" = "Zurücknehmen kannst du die Zustimmung jederzeit im Profil.";
 "kern.consent.agree" = "Zustimmen und Check-in starten";
-"kern.capture.private" = "Körperfotos nur zur Auswertung übertragen, nicht gespeichert. Verlauf bleibt auf dem iPhone.";
+"kern.capture.private" = "Körperfotos nur für die Auswertung: von uns nicht gespeichert, nicht zum Training. Verlauf bleibt auf dem iPhone.";
 "correct.title" = "Check-in ergänzen";
 "correct.hidden" = "Was war auf den Fotos schlecht zu sehen?";
 "correct.hidden.ph" = "z. B. Rücken im Schatten, weites Shirt";

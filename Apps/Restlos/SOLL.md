@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 (Runde 2) · Messlatte-Fassung: 1.2 · Punktzahl: **77 von 100** nach Code (Runde 0: 52,7); Sperrpunkte A3, A4, A12, A19 noch nicht voll belegt
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 47,0 von 100** (bisher: 52,7) · Teil A 21,0 (22 von 42) · Teil B 7,5 (übernommen/angepasst) · Eigenes Soll 18,6 (13 von 28)
+
+Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. „Deine Daten bleiben auf deinem iPhone“ in Begrüßung und Profil (Fotos), A17 offen.
+2. Fünf Einträge in der schwebenden Menüleiste: Beschriftungen überlagern die Nachbar-Symbole (Fotos Vorrat, Rezepte, Gerettet).
+3. Bezahlseite „Nie wieder Reste wegwerfen“ ist ein Versprechen; erkannte Zutaten ohne Sicherheitsstufe (A7 offen); Wochenabo, 3 Tage Testphase. Gut im Foto: „Stimmt das?“ zum Korrigieren. Das Soll ist älter als der Code und sollte nachgezogen werden.
+
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Restlos“ und „Gruppenübergreifende Lehren“.
 
 **Wichtig: Die Marktdaten für diese Nische sind dünn.** Keine Konkurrenz-Seite konnte geöffnet werden. Alles zur
@@ -143,3 +161,12 @@ Außerdem: Marktbericht nachholen (Tests der Verbraucherzentrale) und den Namen 
 | 0 (erste Messung) | 2026-11-28 | 52,7 | Ausgangsstand, noch nichts geändert |
 | 1 | 2026-11-28 | (neu messen) | Zutaten zum Abhaken und Ergänzen, Rezepte nach „alles da“ / „es fehlt“, Allergie-Prüfung auf dem Gerät, ehrliche Haltbarkeit (MHD/Verbrauchsdatum erklärt, Warnung bei Fleisch/Fisch, Datum frei änderbar), Wochen-Bilanz in Euro auf Start und Fortschritt, doppelte Rezepte behoben |
 | 2 | 2026-11-28 | 77 (nach Code, Fotos und KI-Test stehen aus) | Neue Rezepte nach dem Abhaken (gleiches Foto, kostet nichts); Hinweis bei Rezepten mit abgewählten Zutaten; Ernährungsweise doppelt geprüft (klare Regel im Rezept, Prüfung auf dem iPhone, Anlass: Joghurt bei „vegan“ im KI-Test); Kalorien als Spanne; Grundzutaten genannt; Ablehnung unpassender Fotos über den Kern; Zustimmungs-Seite und Datenschutz-Satz mit eigenem Wortlaut; Export als CSV; Quelle 78 kg mit Jahr |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- „Foto zu Rezept“ gibt es gratis oder sehr billig (SuperCook gratis, Restegourmet 11,99 € im Jahr). Der Preis muss niedrig sein.
+- Pflicht neu: Rezepte nur aus bestätigten Zutaten; Kassenzettel und Foto als Eingang.
+- Vorsprung bleibt „zuerst aufbrauchen“.
+- Namensrisiko: „Restlos Glücklich“ macht im Kern dasselbe. Frage an den Inhaber ist gebündelt vorgemerkt.

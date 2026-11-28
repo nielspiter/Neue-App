@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **85 von 100** nach Code (vorher 61,5); Sperrpunkte A3, A4, A12, A19 noch nicht voll belegt; Rechtsprüfung für Körperfotos steht aus, nichts einreichen
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 55,9 von 100** (bisher: 61,5) · Teil A 21,9 (23 von 42) · Teil B 10,0 (übernommen/angepasst) · Eigenes Soll 24,0 (18 von 30)
+
+Nicht voll erfüllte Sperrpunkte: A1, A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. Falsche Datenschutz-Aussage: „Fotos bleiben auf deinem iPhone“ auf der Bezahlseite und in der Begrüßung (Fotos). Körperfotos, Gewicht und Größe gehen an die KI. A17 offen.
+2. Fotos zeigen Zahlen, die das Soll verbietet: „6,5/10“ je Muskelgruppe, „+1,0“ Form-Index, „−3,0 %“ Körperfett in 42 Tagen aus zwei Schätz-Spannen (B3.3, B3.4).
+3. Einstieg führt nach dem Fragebogen zur Bezahlseite, Wochenabo angelegt; Menüleiste verdeckt Inhalte (Vergleich, Fortschritt, Schalter im Profil).
+
+
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Formwerk“ und „Gruppenübergreifende Lehren“.
 Die Zahlen dort stammen aus dem US- und UK-Store; der deutsche Store ist nicht geprüft.
 

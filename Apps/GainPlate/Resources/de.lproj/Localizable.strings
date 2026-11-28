@@ -252,13 +252,13 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Bevor du deinen ersten Teller fotografierst";
 "kern.consent.send.title" = "Das Essensfoto schätzt %@ für dich";
-"kern.consent.send.detail" = "Es wird nur für diese Schätzung verschlüsselt übertragen und danach nicht gespeichert. Ort und Kameradaten bleiben weg.";
+"kern.consent.send.detail" = "Es geht verschlüsselt nur für diese Schätzung hinaus. Wir speichern es nicht, es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ort und Kameradaten bleiben weg.";
 "kern.consent.local.title" = "Plan, Tagebuch und Gewicht bleiben bei dir";
 "kern.consent.local.detail" = "Alles liegt nur auf diesem iPhone, ohne Konto.";
 "kern.consent.control.title" = "Jederzeit änderbar";
 "kern.consent.control.detail" = "Im Profil kannst du die Zustimmung zurücknehmen.";
 "kern.consent.agree" = "Passt, Teller fotografieren";
-"kern.capture.private" = "Essensfoto nur zur Schätzung übertragen und nicht gespeichert. Dein Tagebuch bleibt auf dem iPhone.";
+"kern.capture.private" = "Essensfoto nur für die Schätzung: von uns nicht gespeichert, nicht zum Training. Tagebuch bleibt auf dem iPhone.";
 "export.button" = "Tagebuch als Tabelle exportieren";
 "export.footer" = "Alle Mahlzeiten und Gewichte als CSV-Datei, z. B. für Excel oder Numbers. Immer gratis.";
 "export.col.type" = "Art";
