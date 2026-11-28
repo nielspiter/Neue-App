@@ -99,6 +99,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Zutatenklar (`251e98a`) | 86 (F1.2, nur Code) | **76,8** | ja | ja | Sperrfehler nie gemessen; dunkle Ansicht mit Lesefehlern, schwebender Knopf verdeckt Inhalte; Bezahlfoto 3 statt 7 Tage |
 | Farbsaison (`1f41d02`) | keine (zuletzt 87 nach 1.2) | **68,0** | ja | ja | Profil sagt „bleiben nur auf deinem iPhone“, die Angaben werden aber mitgeschickt (A17 offen); „Sicherheit: hoch“ und „sicher bestätigt“ ohne Messung |
 | Fangbuch (zweite Prüfung, `d2b2797`) | keine nach 3.0 | **79,5** (vorher 71,8) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen und das Schonmaß; Regeln nur für 2 von 16 Bundesländern |
+| Lächelcheck (`44e0375`) | keine (zuletzt 87 nach 1.2) | **72,9** | ja | ja | Ein Satz sagt „beim KI-Dienst nicht gespeichert“, die anderen „kann kurz vorhalten“ (A17 offen); falscher Trend durch Licht nie gemessen; Knopf verdeckt Inhalte |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 

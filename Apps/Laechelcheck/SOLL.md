@@ -2,6 +2,30 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: nicht nach Fassung 3.0 bewertet (Code-Stand e686e1b+; Belegfotos und Freigabetest fehlen). Nach Fassung 1.2 aus dem Code: 87, gibt nichts frei. Die gültige Zahl vergibt der Prüf-Strang.
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `44e0375` (App-Code `af4c225`, 19:43 UTC) · 12 Bildschirmfotos, 7 davon neuer als der Code (20:22 UTC); Plan, Zustimmung, Heute (hell und dunkel) und eine Fragebogen-Seite sind von 19:21 UTC und damit älter
+
+Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
+Test; nur Code zählt als „teilweise“. Eine nachweislich falsche Aussage zählt als „offen“.
+
+**Geprüfte Punktzahl (F3.0): 72,9 von 100** (Selbstbewertung: keine nach 3.0, zuletzt 87 nach 1.2) · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 29,3 (22 von 30)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden, mit Regel „Versprechen verkleinern, wenn der Zielwert nicht erreicht wird“ |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden und stimmig mit dem Rezept (Fragebogen und Tagebuch werden nicht gesendet), am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
+
+**Belegt und gut:** Die ehrlichste Wortwahl aller bisher geprüften Apps: „So erscheint die Farbe auf dem Foto“, Spanne statt Einzelzahl, „Handyfoto, kein Messgerät“, eigene Karte „Wie vergleichbar ist dieses Foto?“. Verlauf mit Spanne je Foto und Vergleich nebeneinander, Tagebuch bleibt auf dem Gerät, Kündigen im Profil, dunkle Ansicht gut lesbar, kein Wochen-Abo, keine Note, keine Produkte.
+
+**Die drei wichtigsten Mängel**
+1. Widerspruch beim Datenschutz (A17 offen): `scan.consentNote` (in `Recipe.swift:91` verwendet) sagt, das Foto werde „danach beim KI-Dienst nicht gespeichert“. Die Zustimmung und die Kamera-Seite sagen richtig, der Dienst könne Anfragen kurz vorhalten. Der eine Satz muss angeglichen werden. Die App schickt Gesichtsfotos; das gehört in die gesammelte Rechtsfrage für den Inhaber.
+2. Der Kern des Versprechens ist nie gemessen: ob zwei Fotos mit anderem Licht fälschlich „3 Stufen heller“ ergeben. Im Foto steht „Recht sicher“ neben der Stufe, und der Verlauf zeigt eine klare Kurve aus Beispieldaten. Bis zum Freigabe-Lauf bleibt A12 teilweise und die App gesperrt.
+3. Der Knopf „Lächeln“ verdeckt Inhalte in Heute (Quellenzeile), Verlauf (das Ergebnis „3 Stufen heller“), Tagebuch und Profil („Nächste Kontrolle“). Bezahlseite: Foto „3 Tage“ gegen 7 im Rezept, und Verlauf, Tagebuch, Erinnerung und Export stehen als Vorteile da, obwohl sie laut Satz darüber gratis bleiben.
+
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Lächelcheck“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 30 (Ordner `Laechelcheck`). Gruppe der Messlatte: B3.
 
