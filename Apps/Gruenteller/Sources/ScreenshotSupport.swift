@@ -20,14 +20,17 @@ enum ScreenshotSupport {
         targetsStore.targets = targets
         let calendar = Calendar.current
         let de = Locale.current.language.languageCode?.identifier != "en"
-        typealias Sample = (hour: Int, name: String, en: String, amounts: NutrientAmounts)
+        typealias Sample = (hour: Int, name: String, en: String, amounts: NutrientAmounts, plants: [String])
         let samples: [Sample] = [
             (8, "Haferbrei mit Sojadrink und Walnüssen", "Oat porridge with soy drink and walnuts",
-             NutrientAmounts(kcal: 470, protein: 17, iron: 3.6, calcium: 330, iodine: 4, b12: 0.4, omega3: 1.4)),
+             NutrientAmounts(kcal: 470, protein: 17, iron: 3.6, calcium: 330, iodine: 4, b12: 0.4, omega3: 1.4),
+             ["oats", "soydrink", "walnuts", "banana"]),
             (13, "Linsen-Curry mit Reis", "Lentil curry with rice",
-             NutrientAmounts(kcal: 610, protein: 28, iron: 7.5, calcium: 150, iodine: 6, b12: 0, omega3: 0.2)),
+             NutrientAmounts(kcal: 610, protein: 28, iron: 7.5, calcium: 150, iodine: 6, b12: 0, omega3: 0.2),
+             ["lentils", "rice", "spinach", "tomato", "carrot"]),
             (19, "Tofu-Bowl mit Brokkoli und Sesam", "Tofu bowl with broccoli and sesame",
-             NutrientAmounts(kcal: 540, protein: 27, iron: 4.1, calcium: 380, iodine: 8, b12: 0, omega3: 0.4))
+             NutrientAmounts(kcal: 540, protein: 27, iron: 4.1, calcium: 380, iodine: 8, b12: 0, omega3: 0.4),
+             ["tofu", "broccoli", "tahini", "quinoa", "avocado"])
         ]
         let todayIndex = (calendar.component(.weekday, from: .now) + 5) % 7
         for dayOffset in 0...max(todayIndex, 3) {
@@ -35,7 +38,8 @@ enum ScreenshotSupport {
             for (index, sample) in samples.enumerated() {
                 guard dayOffset > 0 || index < 2 else { continue }
                 let date = calendar.date(bySettingHour: sample.hour, minute: 10, second: 0, of: day) ?? day
-                context.insert(Plate(date: date, name: de ? sample.name : sample.en, amounts: sample.amounts, confidence: "high"))
+                context.insert(Plate(date: date, name: de ? sample.name : sample.en, amounts: sample.amounts, confidence: "high",
+                                     plantNames: sample.plants.map { T("quick.\($0)") }))
             }
             context.insert(SupplementLog(date: calendar.date(bySettingHour: 8, minute: 0, second: 0, of: day) ?? day, supplement: .b12))
         }

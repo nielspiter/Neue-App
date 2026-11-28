@@ -294,7 +294,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Your photo only goes to the AI service for the analysis. We don't store it and it isn't used for training; the AI service may keep requests briefly. Results, history and your answers stay on your iPhone.";
+"q.welcome.b4" = "Your photo only goes to the AI service for the analysis, together with your week and answers, without your name. We don't store it and it isn't used for training; the AI service may keep requests briefly. Due date, history and results are only stored on your iPhone.";
 "result.correct" = "Something wrong? Add details and check again";
 "result.label.title" = "Text read from the label";
 "result.label.hint" = "Compare the text with the package. If something is missing, take a closer photo of the label.";
@@ -321,8 +321,8 @@
 "answer.unknown" = "Don't know: stays yellow";
 "answer.was.yes" = "Your answer: yes";
 "answer.was.no" = "Your answer: no";
-"source.gil" = "Gesund ins Leben, as of 2018";
-"source.efsa" = "EFSA, as of 2015";
+"source.gil" = "Gesund ins Leben, as of 2018, to be reviewed by end of 2027";
+"source.efsa" = "EFSA, as of 2015, to be reviewed by end of 2027";
 "lexicon.depends" = "It depends:";
 "lexq.softcheese" = "Is it made from pasteurised milk and eaten without the rind (or baked hot)?";
 "lexq.bluecheese" = "Is it heated through in a sauce or in the oven?";
@@ -348,7 +348,7 @@
 "risk.sweetener" = "Risk: sweetener";
 "home.caffeine.source" = "Guide: at most 200 mg a day (EFSA, as of 2015). Amounts per drink are averages.";
 "consent.title.own" = "Before you check your first meal";
-"consent.note" = "Only your pregnancy week and your toxoplasmosis and diet answers go along with the photo, without your name. None of it is stored.";
+"consent.note" = "Sent with the photo, without your name: your pregnancy week, your toxoplasmosis and diet answers and today's caffeine. None of it is stored.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "In moderation";
@@ -364,3 +364,10 @@
 "correct.ingredients.hint" = "e.g. egg, bacon, parmesan";
 "correct.label" = "Ingredient list (as on the package)";
 "q.welcome.b5" = "The app doesn't check medication or supplements.";
+
+"lexicon.expired" = "This list is older than planned. Ratings may be out of date: if in doubt, ask your midwife or doctor.";
+"demo.s.pizza.r" = "Baked pizza with mozzarella and tomato: nothing stands out.";
+"demo.s.sushi.r" = "Raw salmon can contain listeria. Cooked or vegetarian rolls are the better choice.";
+"demo.s.cheese.r" = "Pasteurised camembert without the rind is fine; with the rind only when baked hot.";
+"demo.s.soup.r" = "Cooked lentils provide iron and folate.";
+"demo.s.tiramisu.r" = "Usually made with raw egg. Without raw egg, for example with cream, it's fine.";

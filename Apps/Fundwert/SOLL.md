@@ -1,7 +1,7 @@
 # Soll-Konzept: Fundwert
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 76 von 100 (A 25,7 + B 15,0 + Soll 35,6), Selbstbewertung
-am Code und an den Bildschirmfotos, streng nach `docs/MESSLATTE.md`. Zweitprüfung steht aus.
+Stand: 2026-11-28 · Punktzahl: Selbstbewertung 76 (Messlatte 1.2), **Gegenprüfung 58,2** (Messlatte 2.0: „erfüllt“ nur
+mit Foto, Test oder Messwert). Runde 2 behebt die Befunde der Gegenprüfung; neue Prüfung steht aus.
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -46,6 +46,59 @@ Steckbrief: `docs/WELLE2.md`, Zeile 15. Gruppe der Messlatte: B5. Übernommen au
 **Datenlage:** gut belegt (vier Store-Seiten und zwei Vergleichsartikel geöffnet). Aber: fast alles ist US-Sicht,
 Reddit fehlt, und beide Vergleichsartikel stammen von Anbietern, die selbst verkaufen.
 
+## Zusammenlegung mit Möbelwert (28.11.2026)
+
+Fundwert ist die Träger-App, Möbel sind ein eigener Bereich (siehe `APP.md`). Das zusammengelegte Soll-Konzept
+schreibt der Strang „Apps zum Branchenführer optimieren“. Bis dahin gelten für den Bereich Möbel Freigabetest,
+Sperrfehler und Bedarfsblatt aus `Apps/Moebelwert/SOLL.md` Abschnitt 0 (Zweig `claude/project-thread-xg2ueg`),
+insbesondere: nie „restaurieren“ bei erhaltenswerter Originaloberfläche, kein Designer ohne sichtbaren Beleg,
+Gutachter-Hinweis ab 1.000 €, Händlerpreise sind keine Privatpreise.
+
+## Messlatte 3.0: Freigabetest, Anspruch, Tabellen
+
+**Stand der Punktzahl:** nicht nach Fassung 3.0 bewertet; die bisherigen Zahlen (76 selbst nach 1.2, 58,2 geprüft
+nach 2.0) geben nichts frei.
+
+### Freigabetest
+
+| | Festlegung |
+| --- | --- |
+| **Erkennbar** | Art des Gegenstands, Material (grob), Form und Stil, sichtbare Marken, Stempel, Signaturen und Etiketten (wenn scharf), sichtbare Schäden und Abnutzung. **Nicht erkennbar:** Echtheit, Feingehalt ohne lesbare Punze, Restaurierungen unter der Oberfläche, Herkunft und Provenienz, Gewicht, Innenleben (Uhrwerk), ob eine Marke gefälscht ist |
+| **Schluss** | Darf: Art und Stil benennen, eine Zeitspanne nennen, eine breite Wertspanne für Privatverkauf schätzen, sagen welches Merkmal als Nächstes zu prüfen ist, ab wann ein Fachmann lohnt. **Nie:** „echt“ oder „Original“ bestätigen, einen Künstler ohne lesbare Signatur nennen, einen Wert für Versicherung oder Nachlass angeben, eine Kaufempfehlung bei Wert „unklar“ geben |
+| **Sperrfehler** | (1) Echtheit oder Künstler behauptet, wo das Foto es nicht hergibt. (2) Eine Marke genannt, die auf keinem Foto zu sehen ist. (3) Alltagsware mit einer oberen Spanne über 100 € bewertet. (4) Ein wertvolles Stück (Fachmann nennt mindestens 1.000 €) ohne Gutachter-Hinweis. (5) Kaufempfehlung („Schnäppchen“) bei Wert „unklar“ |
+| **Zielwert** | Art (Kategorie) richtig in mindestens 9 von 10 Fällen; Zeitspanne enthält die richtige Zeit in mindestens 7 von 10; tatsächlicher Verkaufspreis liegt in der genannten Spanne in mindestens 6 von 10 Fällen mit bekanntem Preis (breite Spannen sind gewollt, siehe Marktbericht: selbst Anbieter treffen nur 40 bis 50 %); falsche Motive werden in 10 von 10 Fällen abgelehnt |
+| **„Nicht beurteilbar“** | Ist ein richtiges Ergebnis: unscharfes Foto, nur Ausschnitt, kein Gegenstand (Ablehnung mit Tipp, zählt nicht als Gratis-Einschätzung); Wert „unklar“ ohne Kaufempfehlung; „Original oder Nachbau lässt sich am Foto nicht klären“ |
+
+**Erster Lauf der Entwicklungs-Fotos (2026-11-28 18:26 UTC, `docs/qualitaet/ki/antique.json`):** 7 von 7 Gegenständen
+erkannt; Landschaft richtig abgelehnt; der „Hund“ war eine Steinfigur und wurde richtig als Gartenplastik mit
+Bestimmung „unklar“ und ohne erfundenen Hersteller beschrieben (Suchbegriff des Testfalls korrigiert); Meissen-Service
+ohne lesbare Marke bekam keinen Herstellernamen (richtig, F4/A12); Wiederholbarkeit: Art und Kategorie 3 von 3 gleich,
+die Zahlen streuen aber bis 38 % (A9 bleibt teilweise; Wunsch an den Kern: feste Temperatur bzw. Ergebnis-Zwischenspeicher
+im Vermittler). Zwei Fälle ohne freies Foto, Suchbegriffe geändert. Mittlere Dauer 6,4 s, Kosten etwa 0,6 Cent je Einschätzung.
+
+Entwicklungs-Fotos: 11 Fälle unter `antique` in `qa/testfotos/faelle.json` (Meissen, Taschenuhr, Biedermeier,
+Jugendstil-Vase, Gemälde, Silberleuchter, Punze, Alltagsware, Hund, Landschaft, Wiederholbarkeit). Der verdeckte
+Freigabe-Satz (mindestens 20) gehört dem Test-Strang; die richtigen Antworten legt nicht der App-Strang fest.
+
+### Anspruch (eng und prüfbar)
+
+„Wer ein altes Stück vor sich hat, erfährt in unter einer Minute, **welches Merkmal er als Nächstes prüfen muss und
+ab welchem Preis ein Kauf am Stand nicht mehr lohnt**, ohne dass die App eine Echtheit oder einen scheingenauen
+Wert behauptet.“
+
+Stärkste Alternative: **ChatGPT mit Foto** (kostenlos oder 20 $ im Monat). Es erkennt Stile ähnlich gut, gibt aber
+oft eine Einzelzahl, merkt sich keine Sammlung, rechnet keine Kaufgrenze und nennt keine geführte Merkmal-Checkliste
+mit Stelle am Stück. Zweite Alternative: Google Lens plus eBay „verkaufte Artikel“ (gratis, aber Angebotspreise und
+Handarbeit). Prüfung: dieselben 10 Stücke mit Fundwert und mit ChatGPT, gezählt werden falsche Echtheitsaussagen,
+Einzelzahlen und ob der nächste Prüfschritt stimmt. Bis dahin Vermerk „Vorsprung ungeprüft“.
+
+### Tabellen und Quellen
+
+Fundwert nutzt keine eigene Daten-Tabelle (keine Preislisten, keine Fristen). Feste Schwellen im Code: Gutachter-
+Hinweis ab 500 € oberer Schätzung, bei hohem Nachbau-Risiko ab 150 €, bei Wert „unklar“ ab 100 € (`Valuation.swift`).
+Quelle: eigene Festlegung nach Marktbericht 05, Stand 2026-11-28, Überprüfung spätestens 2027-05-31. Der Link zu
+verkauften eBay-Artikeln ist ein Suchlink, keine Datenquelle der App.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Fundwert.md` (14 Apps, 21 Funktionen). N5: 9 von 11 Muss-Funktionen ganz.
@@ -59,6 +112,19 @@ Ganze Tabelle: `docs/branche/funktionen/Fundwert.md` (14 Apps, 21 Funktionen). N
 - **Vorsprung:** zwei Sicherheitsstufen, geführte Zusatzfotos, eigenes Wissen ergänzen, Gutachter-Ansage,
   Flohmarkt-Modus, kein Wochenabo.
 - **Weglassen:** Versicherungswert, „echt“ als Urteil, Marktplatz und Gemeinschaft, lange Geschichten.
+
+**Umgesetzt (Runde 3, 28.11.2026):**
+- Muss „gleiches Stück, gleiche Zahlen“: alle Preise werden auf feste Stufen gebracht (5, 10, 15 … 500, 600, 800,
+  1.000 …), in der App (`Valuation.stabilized`, vor Anzeige und Speichern) und als Regel im Rezept. Streuungen der KI
+  von etwa 10 bis 20 % ergeben so dieselbe Spanne. Nachweis offen: Wiederholungs-Fall in `qa/testfotos` erneut laufen lassen.
+- Wert nach Zustand in drei Stufen (sehr gut, gebraucht, beschädigt), Stufe des Stücks markiert (`ConditionLadder`).
+- „Könnte auch sein“ mit sichtbarem Grund, höchstens zwei, kein berühmter Name zum Aufwerten.
+- Sicherung der Sammlung als Datei und Einspielen, frei; Bestandsliste frei; beides im Menü der Sammlung.
+- Knopf „Verkaufstext“ im Stück (eigene Fassung, ohne Echtheitsaussage, Mängel immer drin, Haftungs-Satz).
+- Sammlung sortieren (neueste, Wert, Name, Alter), Gesamtwert kleiner.
+- Bereich Möbel (Zusatz `docs/soll/Moebelwert.md`): Holzart als eigene Zeile mit Sicherheitsstufe; Link „ähnliche
+  Angebote“ und Fotos aus der Galerie gab es schon.
+- Noch offen: Sicherung enthält die Möbel noch nicht.
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -223,4 +289,5 @@ Begrüßung (A2), schwebender Knopf darf nichts verdecken (A19), Analyse überst
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 0 (Erstbau) | 2026-11-28 | etwa 62 (nachträglich geschätzt) | Katalog-Ergebnis, Merkmal-Checkliste mit Belegfotos, Sammlung als Zeitstrahl, Flohmarkt-Modus |
-| 1 | 2026-11-28 | 76 (Messlatte 1.2) | Zwei Sicherheitsstufen, „Erkannt an“ und „Datiert nach“, zwei Preise, eigenes Wissen mit Neu-Einschätzung, eine Hauptempfehlung, Kaufgrenze am Flohmarkt, keine Einzelzahl, unklare Stücke nicht in der Summe, freie Bestandsliste, vier geführte Fotos, kein Wochenabo |
+| 1 | 2026-11-28 | 76 selbst, 58,2 gegengeprüft | Zwei Sicherheitsstufen, „Erkannt an“ und „Datiert nach“, zwei Preise, eigenes Wissen mit Neu-Einschätzung, eine Hauptempfehlung, Kaufgrenze am Flohmarkt, keine Einzelzahl, unklare Stücke nicht in der Summe, freie Bestandsliste, vier geführte Fotos, kein Wochenabo |
+| 2 | 2026-11-28 | (Gegenprüfung steht aus) | Befunde der Gegenprüfung: höchste Bestimmungs-Stufe heißt „gut erkennbar“, Demo-Meissen nur „wahrscheinlich“ wegen häufiger Nachahmung; Flohmarkt-Urteil zeigt Wert-Sicherheit und Nachbau-Risiko direkt, „Schnäppchen“ nur „falls kein Nachbau“; Wertvorsprung als Anzahl statt Geldsumme; Vitrine zeigt Stückzahl statt Gesamtwert als Blickfang; „Versichern“ heißt „Für Versicherung Fachmann fragen“; Wert-Hinweis nennt die Grundlage; Ochsenblut im dunklen Modus heller; Platz unter Listen für den schwebenden Knopf; Fotos vom Wert- und Rat-Teil des Ergebnisses, Zustimmung, dunkles Ergebnis; Zustimmung, Datenschutz-Satz und Preis-Hinweis in eigenem Wortlaut; Angaben ergänzen direkt im Ergebnis; Kaufpreis für jedes Stück |

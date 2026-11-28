@@ -1,0 +1,143 @@
+import SwiftUI
+import PhotoCore
+
+/// Datei, die über das Teilen-Menü weitergegeben wird.
+struct SharedFile: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+/// Teilen-Menü des Systems (Dateien sichern, Mail, AirDrop ...).
+struct ActivitySheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+extension View {
+    /// Öffnet das Teilen-Menü, sobald `file` gesetzt ist.
+    func shareSheet(_ file: Binding<SharedFile?>) -> some View {
+        sheet(item: file) { shared in
+            ActivitySheet(items: [shared.url])
+                .presentationDetents([.medium, .large])
+        }
+    }
+}
+
+/// Kleines Etikett "geschätzt" / "belegt" / "eigene Angabe": steht an jedem Wert.
+struct SourceTag: View {
+    @Environment(\.theme) private var theme
+    let source: ValueSource
+
+    var body: some View {
+        Label(source.title, systemImage: source.symbol)
+            .font(theme.font(.caption2, weight: .semibold))
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .foregroundStyle(color)
+            .overlay(Capsule().stroke(color.opacity(0.6), lineWidth: 1))
+            .accessibilityLabel(source.title)
+    }
+
+    private var color: Color {
+        switch source {
+        case .receipt, .own: return theme.accent
+        case .estimated: return theme.accentSecondary
+        case .none: return .secondary
+        }
+    }
+}
+
+/// Sicherheitsstufe der KI.
+struct ConfidenceTag: View {
+    @Environment(\.theme) private var theme
+    let level: Certainty
+
+    var body: some View {
+        Label(level.title, systemImage: level.symbol)
+            .font(theme.font(.caption2))
+            .foregroundStyle(.secondary)
+    }
+}
+
+/// Quadratisches Vorschaubild oder Symbol der Warengruppe.
+struct ItemThumb: View {
+    @Environment(\.theme) private var theme
+    let data: Data?
+    let category: ItemCategory
+    var size: CGFloat = 48
+
+    var body: some View {
+        Group {
+            if let data, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                Image(systemName: category.symbol)
+                    .font(.system(size: size * 0.42))
+                    .foregroundStyle(theme.accent)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(theme.accent.opacity(0.08))
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.secondary.opacity(0.2), lineWidth: 1))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Große Wertspanne mit kleiner Aufteilung "belegt" und "geschätzt".
+struct TotalsBlock: View {
+    @Environment(\.theme) private var theme
+    let totals: Totals
+
+    var body: some View {
+        VStack(alignment: .center, spacing: 6) {
+            Text(T("totals.title")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            Text(totals.all.text)
+                .font(theme.heading(.largeTitle))
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+            Text(T("totals.count", "\(totals.itemCount)", "\(totals.pieceCount)"))
+                .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            HStack(spacing: 10) {
+                part(T("totals.fixed"), Euro.euro(totals.fixed), .receipt)
+                part(T("totals.estimated"), totals.estimated.text, .estimated)
+            }
+            .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func part(_ title: String, _ value: String, _ source: ValueSource) -> some View {
+        VStack(spacing: 4) {
+            SourceTag(source: source)
+            Text(value).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(title).font(theme.font(.caption2)).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Fortschrittsbalken in der Akzentfarbe.
+struct ShareBar: View {
+    @Environment(\.theme) private var theme
+    let value: Double
+    var tint: Color?
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.secondary.opacity(0.15))
+                Capsule().fill(tint ?? theme.accent).frame(width: proxy.size.width * min(max(value, 0), 1))
+            }
+        }
+        .frame(height: 8)
+        .accessibilityHidden(true)
+    }
+}

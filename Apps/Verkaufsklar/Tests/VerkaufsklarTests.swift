@@ -129,6 +129,24 @@ final class VerkaufsklarTests: XCTestCase {
         XCTAssertFalse(Planner.fill("[ARTIKEL]", item: nil).contains("["))
     }
 
+    func testGenericItemIsCapitalisedAtSentenceStart() {
+        let start = Planner.fill("[ARTIKEL] ist da.", item: nil)
+        XCTAssertEqual(start.first.map { String($0) }, start.first.map { String($0).uppercased() })
+        let middle = Planner.fill("Ja, [ARTIKEL] ist da.", item: nil)
+        XCTAssertEqual(middle, "Ja, " + T("reply.generic.item") + " ist da.")
+    }
+
+    func testPaceOrdersPrices() throws {
+        let item = try makeItem()
+        let analysis = try XCTUnwrap(item.analysis)
+        let quick = Planner.askingPrice(analysis, pace: .quick)
+        let fair = Planner.askingPrice(analysis, pace: .fair)
+        let patient = Planner.askingPrice(analysis, pace: .patient)
+        XCTAssertLessThanOrEqual(quick, fair)
+        XCTAssertLessThanOrEqual(fair, patient)
+        XCTAssertGreaterThanOrEqual(quick, analysis.price.normalized.low - 1)
+    }
+
     func testClipboardTextHasAllParts() {
         let text = Planner.clipboardText(title: "Titel", description: "Text", price: 20, currency: "EUR", platform: "ebay")
         XCTAssertTrue(text.hasPrefix("Titel"))

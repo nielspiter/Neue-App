@@ -331,7 +331,12 @@ struct CatchResultView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
-        .background(.bar)
+        // Deckend, damit keine Zeile halb hinter dem Knopf verschwindet.
+        .background {
+            Color(uiColor: .systemGroupedBackground)
+                .overlay(alignment: .top) { Divider() }
+                .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     // MARK: Aktionen

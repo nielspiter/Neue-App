@@ -1,0 +1,89 @@
+{
+ "foto": {
+  "title": "File:Zagedan Lakes, Mountain cirque, Caucasus Mountains.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Zagedan_Lakes,_Mountain_cirque,_Caucasus_Mountains.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Zagedan_Lakes%2C_Mountain_cirque%2C_Caucasus_Mountains.jpg/1280px-Zagedan_Lakes%2C_Mountain_cirque%2C_Caucasus_Mountains.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_antique_or_art": false,
+  "object": {
+   "title": "",
+   "category": "other",
+   "material": "",
+   "maker": "",
+   "style": "",
+   "origin": ""
+  },
+  "identification": {
+   "confidence": "low",
+   "reason": "Das Foto zeigt keine Antiquität oder Kunstobjekt, sondern eine Landschaftsaufnahme mit Bergsee und Felsmassiv."
+  },
+  "period": {
+   "label": "",
+   "year_from": 0,
+   "year_to": 0,
+   "confidence": "low"
+  },
+  "period_reason": "",
+  "reproduction_risk": "low",
+  "authenticity_signals": [],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "label",
+    "title": "Aufdruck oder Beschriftung prüfen",
+    "where": "Rückseite, Rand oder im Dateiname/Exif der Datei",
+    "why": "Eine Beschriftung kann zeigen, ob es sich um einen Kunstdruck, eine Postkarte oder ein Foto handelt.",
+    "status": "not_visible"
+   },
+   {
+    "id": "signature",
+    "title": "Signatur des Fotografen prüfen",
+    "where": "Vorne unten im Bild oder auf der Rückseite",
+    "why": "Eine erkennbare Signatur kann den Sammlerwert beeinflussen.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Trägermaterial prüfen",
+    "where": "Papier, Karton, Leinwand oder Rahmen",
+    "why": "Material und Ausführung bestimmen, ob es ein Druck, Foto oder Poster ist.",
+    "status": "not_visible"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [],
+   "summary": "Vom sichtbaren Bildinhalt her gut erhalten; als Foto selbst lassen sich Material, Druckqualität oder mögliche Schäden nicht beurteilen."
+  },
+  "value": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Aus dem Foto ist kein sammelwürdiges Einzelobjekt erkennbar; daher kein belastbarer Marktwert für eine Antiquität oder Kunst. Es handelt sich nur um eine Landschaftsaufnahme, bewertet nicht nach einem konkreten Kunstwerk.",
+  "dealer_price": {
+   "low": 0,
+   "high": 0
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Keine Antiquität oder kunsthistorisch erkennbare Einzelarbeit sichtbar.",
+   "expert": "none"
+  },
+  "selling": {
+   "best_channel": "keep",
+   "note": "Als Motivfoto oder Dekobild hat es ohne erkennbare Urheberschaft und ohne Originalträger nur sehr geringen Wiederverkaufswert."
+  },
+  "care_tips": [
+   "Vor Feuchtigkeit und direkter Sonne schützen, falls es ein Papierabzug ist.",
+   "Nicht knicken oder ohne Hülle lagern.",
+   "Falls eine Rückseite vorhanden ist, diese sauber und trocken aufbewahren."
+  ],
+  "search_query": "Bergsee Landschaftsaufnahme",
+  "note": "Auf dem Bild ist kein konkretes Sammlerobjekt erkennbar, daher ist eine Wertermittlung nicht sinnvoll."
+ }
+}

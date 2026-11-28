@@ -1,0 +1,111 @@
+{
+ "foto": {
+  "title": "File:Byzantine - Pair of Lampstands - Walters 57634, 57635.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Byzantine_-_Pair_of_Lampstands_-_Walters_57634,_57635.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Byzantine_-_Pair_of_Lampstands_-_Walters_57634%2C_57635.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Paar Silber-Kerzenständer",
+   "category": "silver_metal",
+   "material": "Silber, möglicherweise montierter Metallkern",
+   "maker": "",
+   "style": "historistisch / Barockrevival",
+   "origin": "Deutschland oder Mitteleuropa"
+  },
+  "identification": {
+   "confidence": "medium",
+   "reason": "Die hohe, symmetrische Form mit tief gezogener Tülle, balusterartigem Schaft und dreifüßigem Stand weist klar auf ein Paar Kerzenständer aus Silber oder versilbertem Metall hin."
+  },
+  "period": {
+   "label": "spätes 19. bis frühes 20. Jahrhundert",
+   "year_from": 1880,
+   "year_to": 1920,
+   "confidence": "medium"
+  },
+  "period_reason": "Die historistische Formensprache, die gegossenen Ornamentzonen am Schaft und der insgesamt fabrikmäßige Eindruck sprechen für eine Fertigung um 1900.",
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+   "Gleichmäßige Paarform und sauber gegossene Details sprechen für industrielle Fertigung.",
+   "Die Oberfläche zeigt leichte altersbedingte Patina und Gebrauchsspuren an den Füßen.",
+   "Ohne Marken- oder Punzenfoto bleibt offen, ob es Silber oder nur versilbertes Metall ist.",
+   "Die Form ist häufig nachgearbeitet oder später reproduziert worden, daher ist eine Prüfung am Objekt sinnvoll."
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "hallmark",
+    "title": "Punzen und Feingehaltsmarken prüfen",
+    "where": "Unterseite des Fußes und am Schaftansatz",
+    "why": "Eine Silberpunze würde Material, Land und oft auch den Wert deutlich klären.",
+    "status": "not_visible"
+   },
+   {
+    "id": "maker_mark",
+    "title": "Hersteller- oder Firmenmarke suchen",
+    "where": "Unterseite, Standrand, Sockelzarge",
+    "why": "Ein lesbarer Hersteller kann die Zuordnung und den Marktwert verbessern.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Nahtstellen und Lötungen ansehen",
+    "where": "Übergang von Tülle, Schaft und Fuß",
+    "why": "Handarbeit, Gussteile oder spätere Reparaturen verändern Datierung und Preis.",
+    "status": "unclear"
+   },
+   {
+    "id": "material",
+    "title": "Materialtest auf Silber oder Versilberung",
+    "where": "Unauffällige Stelle am Fußrand oder durch Fachprüfung",
+    "why": "Massives Silber ist deutlich wertvoller als versilbertes Metall.",
+    "status": "not_visible"
+   },
+   {
+    "id": "wear",
+    "title": "Boden und Füße auf Abnutzung prüfen",
+    "where": "Unterseiten der drei Füße und Standring",
+    "why": "Starke Schleifspuren oder Verformungen zeigen Gebrauch und können den Zustand mindern.",
+    "status": "unclear"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [
+    "leichte Anlaufspuren",
+    "Gebrauchsspuren an den Standfüßen"
+   ],
+   "summary": "Von der Fotoansicht her guter Gesamtzustand; genaue Material- und Oberflächenbeurteilung ist ohne Nahaufnahmen der Unterseite nicht möglich."
+  },
+  "value": {
+   "low": 120,
+   "typical": 250,
+   "high": 450,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Geschätzt nach typischen deutschen Privatverkaufs- und Auktionspreisen für ein ungemarktes Paar historistischer Kerzenständer; der Wert hängt stark davon ab, ob es Silber oder nur versilbertes Metall ist und ob Punzen vorhanden sind.",
+  "dealer_price": {
+   "low": 220,
+   "high": 700
+  },
+  "appraisal": {
+   "recommended": true,
+   "reason": "Ab etwa 500 EUR wäre eine Fachprüfung sinnvoll; außerdem ist das Material ohne Punzenfoto nicht sicher bestimmbar.",
+   "expert": "specialist_dealer"
+  },
+  "selling": {
+   "best_channel": "specialist_dealer",
+   "note": "Für Silber oder hochwertig versilberte Stücke ist ein Fachhändler oder eine Auktion meist besser als ein schneller Privatverkauf."
+  },
+  "care_tips": [
+   "Nicht polieren, wenn Patina erhalten bleiben soll.",
+   "Keine aggressive Silberreinigung oder Schleifmittel verwenden.",
+   "Trocken lagern und die Unterseiten nicht unnötig abriebbelasten."
+  ],
+  "search_query": "Paar Silber Kerzenständer historistisch",
+  "note": "Die Zuordnung und der Preis bleiben unsicher, weil keine Punzen oder Unterseiten sichtbar sind."
+ }
+}
