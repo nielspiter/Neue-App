@@ -19,12 +19,26 @@ struct PetCheckAnalysis: Codable, Equatable {
     var followUpDays: Int
     var bodyCondition: BodyCondition
     var note: String
+    /// Wie sicher die Einschätzung ist ("high", "medium", "low") und warum. Fehlt bei älteren Checks.
+    var confidence: String?
+    var confidenceReason: String?
+
+    /// Sicherheitsstufe für die Anzeige: nie sicherer, als das Foto hergibt.
+    var confidenceLevel: Confidence {
+        let fromPhoto: Confidence = photoQuality == "good" ? .medium : .low
+        guard let confidence else { return fromPhoto }
+        let level = Confidence(confidence)
+        if photoQuality == "poor" { return .low }
+        if photoQuality == "limited" && level == .high { return .medium }
+        return level
+    }
 
     enum CodingKeys: String, CodingKey {
         case isAnimal = "is_animal", speciesSeen = "species_seen", areaSeen = "area_seen"
         case photoQuality = "photo_quality", urgency, urgencyReason = "urgency_reason", headline, observations
         case possibleCauses = "possible_causes", warningSigns = "warning_signs", untilVet = "until_vet"
         case vetQuestions = "vet_questions", followUpDays = "follow_up_days", bodyCondition = "body_condition", note
+        case confidence, confidenceReason = "confidence_reason"
     }
 
     /// Unbrauchbare Fotos (kein Tier) kosten keine Gratis-Analyse.

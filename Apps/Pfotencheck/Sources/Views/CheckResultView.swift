@@ -167,10 +167,10 @@ struct CheckResultView: View {
             }
             UrgencyScale(level: level)
             Text(level.advice).font(theme.font(.subheadline, weight: .semibold))
-            Label(T("quality.\(["good", "limited", "poor"].contains(analysis.photoQuality) ? analysis.photoQuality : "limited")"),
-                  systemImage: analysis.photoQuality == "good" ? "checkmark.seal" : "camera.metering.unknown")
-                .font(theme.font(.caption, weight: .semibold))
-                .foregroundStyle(.secondary)
+            ConfidenceBadge(analysis.confidenceLevel,
+                            reason: (analysis.confidenceReason ?? "").isEmpty
+                                ? T("quality.\(["good", "limited", "poor"].contains(analysis.photoQuality) ? analysis.photoQuality : "limited")")
+                                : (analysis.confidenceReason ?? ""))
             if !analysis.urgencyReason.isEmpty {
                 Text(analysis.urgencyReason).font(theme.font(.subheadline)).foregroundStyle(.secondary)
             }
