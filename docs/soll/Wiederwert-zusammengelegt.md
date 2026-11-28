@@ -37,3 +37,20 @@ Alternative kostenlos. Deshalb: mehrere Gratis-Vorgänge, Abo nur für Vielverk�
 ## Was wegfällt
 Eigene Symbole, Store-Einträge und Bezahlseiten von Verkaufsklar und Kaufradar. Der Name der App bleibt Wiederwert;
 ob der Store-Untertitel „verkaufen und kaufen“ nennt, entscheidet der App-Strang.
+
+## Fernziel (Idee des Inhabers, 28.11.2026): vom Verkaufs-Helfer zur eigenen Plattform
+
+Nichts davon wird jetzt gebaut. Der Pilot bleibt eng (Kleiderstapel zum geprüften Inserat, ohne Euro-Schätzung,
+siehe `docs/KOMPROMISS.md`). Jede Stufe braucht eine eigene Entscheidung des Inhabers.
+
+| Stufe | Was der Nutzer bekommt | Bedingung für den Schritt | Folgen, ehrlich benannt |
+|---|---|---|---|
+| 1 Verkaufs-Helfer | Foto rein, fertiges Inserat raus; zum Einstellen auf den bestehenden Plattformen vorbereitet (kopieren, teilen, wo erlaubt direkt übergeben) | Pilot-Test bestanden: mindestens 20 % weniger Zeit bis zum einstellbaren Inserat, keine erfundenen Angaben | Abhängig von fremden Plattformen. Automatisches Einstellen nur über offizielle Schnittstellen und deren Regeln, nie durch Fernsteuern fremder Seiten. |
+| 2 Schaufenster-Link | Jedes Inserat hat zusätzlich eine eigene teilbare Seite für WhatsApp, Instagram, TikTok | Stufe 1 wird nachweislich wiederholt genutzt; Gewerbe und Anbieterpflichten geklärt | Erstmals liegen Inserate auf eigenen Servern: Das ändert die Regel „gespeichert wird nur auf dem iPhone“ für diese Funktion und braucht eine eigene Zustimmung und ein neues Datenblatt. Dazu Meldeweg für verbotene Ware, Löschen, Impressum, Kosten für Speicher und Aufsicht. |
+| 3 Eigene Suche und Marktplatz | Käufer finden Angebote direkt, „Trivago für Gebrauchtes“ | Viele aktive Verkäufer und messbare Nachfrage von Käufern über die Links | Plattform-Pflichten (Meldestelle, Händlerprüfung, Streitfälle), Betrugsschutz, Zahlungsabwicklung nur über zugelassene Dienste, Kundendienst. Das ist ein eigenes Unternehmen, nicht mehr eine Foto-App. |
+
+Wachstum über TikTok und Influencer passt zu Stufe 1, sobald der Pilot zeigt, dass das Erfassen wirklich im
+Handumdrehen geht: Ein kurzes Video „Stapel fotografiert, zehn Inserate fertig“ ist dann der Beleg und die Werbung
+zugleich. Bezahlte Zusammenarbeit braucht das Ja des Inhabers und eine vorher festgelegte Kostengrenze. Offene
+Prüffrage für Stufe 2: Teilen Verkäufer den Link wirklich, und kommt darüber ein Käufer? Erst das zeigt, ob eine
+eigene Plattform einen Keim hat.
