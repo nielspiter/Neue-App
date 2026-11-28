@@ -91,5 +91,9 @@ An keiner App wird angehalten.
 | Wiederwert | Vendly, Bidstitch, Flippr | Blatt liegt in docs/branche/funktionen/Wiederwert.md, Übernahme ins Soll offen | offen | offen | Übergabe an Plattformen, Zeitvergleich |
 | Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
 | Rotstift | GradeUp, ZipGrade, teachify | Blatt liegt in docs/branche/funktionen/Rotstift.md, Übernahme ins Soll offen | offen | offen | alle Fächer korrigieren, stärkeres Modell |
-| GainPlate | BULKR, MacroFactor, Yazio | Blatt liegt in docs/branche/funktionen/GainPlate.md, Übernahme ins Soll offen | offen | offen | Tagebuch und Ziele wie Cal AI |
+| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 63 % | offen | Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Tage wechseln |
+| Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
+| Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
+| Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | offen | offen | Zahl fehlt noch |
+| Fundwert | im Soll benannt | ja | offen | offen | Direktvergleich nach Nr. 24 angefragt |
 | alle übrigen | offen | offen | offen | offen | Vorlagen-Blatt fehlt |
