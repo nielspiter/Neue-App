@@ -60,11 +60,11 @@ vor den laufenden Umsetzungsrunden).
 | Handfest | 14 | 7 von 10 | Toolbox (USA), BauBudget, BauSmart | Angebot Posten für Posten prüfen, Annahmen zeigen | neutral für den Auftraggeber, Hilfen für Mieter |
 | Restlos | 14 | 8 von 13 | Foodoholic, Restlos Glücklich | Rezepte in zwei Gruppen, Rezept-Güte messen | Vorrat ohne Tippen, Euro-Bilanz |
 | Briefklar | 15 | 6 von 10 | Brief verstanden, Postklar, Amtwise | Angaben abdecken, Frist mit Rechenweg, Antwort als Brief | geprüfte Textbausteine, Beratungsstellen |
-| Verkaufsklar | 12 | 6 von 11 | Vendoo, SellRaze, VintSnap | siehe Datei | Kopier-Weg statt Einstellen, Antworten an Käufer |
-| Wiederwert | 12 | 8 von 16 | Underpriced, SnapFlip, RKFY | siehe Datei | Ausmist-Runde, Vinted, Preis nach Geduld |
+| Verkaufsklar | 12 | 6 von 11 | Vendoo, SellRaze, VintSnap | Antipp-Fragen zu Zustand und Mängeln, Preis nach Tempo | Kopier-Weg statt Einstellen, Antworten an Käufer |
+| Wiederwert | 12 | 8 von 16 | Underpriced, SnapFlip, RKFY | Angaben berichtigen und neu rechnen, Urteil „Lohnt sich das?“ oben | Ausmist-Runde, Vinted, Preis nach Geduld |
 | GainPlate | 11 | 5 von 11 | BULKR, MacroFactor | Ziel passt sich wöchentlich ans Gewicht an | Hilfe für Wenig-Esser |
 | Formwerk | 13 | 5 von 12 | GainFrame, Vscale | Bezahlseite erst nach dem ersten Ergebnis | erst sehen, dann zahlen; Ehrlichkeit |
 | Rotstift | 12 | 3 von 9 | GradeUp; für Eltern keine | Punkte ändern, Handschrift bestätigen, Namen abdecken | App für Eltern |
-| Kartenwert | 14 | 3 von 12 | Collectr, PriceCharting, Dragon Shield | deutsche Karten, echte Preisquelle | altes Album für Laien auf Deutsch |
+| Kartenwert | 14 | 3 von 12 | Collectr, PriceCharting, Dragon Shield | Laien-Urteil oben, Sprache der Karte erkennen, Preis-Herkunft ehrlich nennen | altes Album für Laien auf Deutsch |
 
 Was sich durch alle zehn Nischen zieht, steht in `docs/ERKENNTNISSE.md`, Zeilen 14 bis 21.
