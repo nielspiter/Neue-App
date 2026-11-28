@@ -4,48 +4,31 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **83,0 von 100** (Selb
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand des Codes: Sammelzweig `319e6f0`, Bildschirmfotos vom Zweig `2ya2rn` (Code gleich)
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.2** · Code-Stand: Sammelzweig `9a78d28` (App-Code `b768595`, 19:26 UTC) · 11 Bildschirmfotos, alle neuer als der Code (21:30 UTC)
 
-Regel der Prüfung: „erfüllt“ gibt es nur mit Beleg (Bildschirmfoto, Test, Messwert). Was nur im Code steht, obwohl ein
-Foto oder eine Messung möglich wäre, zählt als „teilweise“ (Messlatte 2.0, Belegstufe). Nur diese Zahl zählt für die
-Übersicht. Nach jeder Runde wird neu geprüft.
+Zweite Prüfung (erste: 64,5 nach Fassung 2.0 am Stand `319e6f0`; wegen der neuen Fassung nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. A16 höchstens „teilweise“, bis der Direktvergleich mit einer allgemeinen KI bestanden ist.
 
-**Geprüfte Punktzahl: 64,5 von 100** (Selbstbewertung: 83,0) · Teil A 22,9 (24 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 26,7 (20 von 30)
+**Geprüfte Punktzahl (F3.2): 80,7 von 100** · Teil A 28,6 (30 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 34,7 (26 von 30)
 
-Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+Die Zahl sagt: Ehrlichkeit, Belege und das eigene Soll sind an der Oberfläche gut nachgewiesen. Sie sagt nicht, dass die Einschätzung der KI stimmt; alle Ergebnisse in den Fotos sind Beispiele.
 
-| Punkt | Geprüft | Grund |
-| --- | --- | --- |
-| A1 | erfüllt | Foto „Heute“: „Noch 2 Gratis-Checks“, Einstieg ohne Bezahlseite |
-| A3, A4 ⛔ | teilweise | Foto der Bezahlseite zeigt keinen Preis („Abos konnten nicht geladen werden“); Preis, Zeitraum, Abbuchungstag sind damit nicht belegt |
-| A7 | teilweise | Stufen-Bereich „2–3“ ist da, aber die Sicherheitsstufe ist im Foto abgeschnitten („Brauchbare Schät…“) |
-| A8, A10, A13 | teilweise | nur Code und KI-Anweisung, im Foto nicht zu sehen, nicht getestet |
-| A9 | teilweise | kein Doppel-Test mit demselben Foto |
-| A11 | teilweise | Ergebnis lässt sich nachträglich nicht korrigieren |
-| A12 ⛔ | teilweise | Plan-Seite sagt „Was Haarbild misst: Haardichte von 1 bis 10“; ein Handyfoto misst nichts. Keine Fallen-Fotos getestet |
-| A17 | **offen** | Falsche Aussage: Beim Eintragen einer Behandlung steht „Bleibt nur auf deinem iPhone“ (`treat.sheet.foot`), aber `Recipe.swift` (Zeile 108 ff.) schickt die Behandlungen an den KI-Dienst. Außerdem „dort nicht gespeichert“, während die eigene Datenschutzseite sagt, der Anbieter kann Anfragen kurz vorhalten |
-| A18 | teilweise | 9 Bildschirme vor dem Start (7 Fragen, 2 Info-Seiten), nicht kurz |
-| A19 ⛔ | teilweise | Stufe 1 nicht gelaufen. Im Foto: Menüleiste verdeckt Text (Zeitreise, Fahrplan), Abzeichen abgeschnitten |
-| A20 ⛔ | teilweise | kein Foto-Vergleich mit Schwester-Apps |
-| A21 ⛔ | offen | kein Zustimmungs-Bildschirm im Sammelzweig |
-| B3.1 | teilweise | Vorlage-Seite ja (Foto), Vorher-Foto im Kamerabild fehlt |
-| B3.4 | teilweise | „misst“, „Haardichte 1 bis 10“, Norwood-Stufe: klingt nach Messung |
-| P1, P5, P6 | teilweise | P1 ohne Überlagerung; P5 ungetestet; P6 Store-Einstufung und Einwilligung (Gesundheitsdaten) offen |
-| V1, V2, V3 | teilweise | Vergleichbarkeit und „gleiches Foto = unverändert“ nie mit echten Fotos gemessen; Stufen-Leiste nicht im Foto |
-| F1 | teilweise | Im Soll steht „keine Zahl sichtbar“. Sichtbar sind aber „Haardichte von 1 bis 10“ (Plan), „Schätzwerte von 1 bis 10“ (Fahrplan), „Unterschiede unter einem Punkt“ (Ergebnis) |
-| F2, F4, F5 | teilweise | F2 ungetestet; F4: Grund-Routine (Massage, mild waschen, sanft trocknen) gilt für jeden, ohne „weil“; F5 Store-Einstufung offen |
+| Freigabe nach 3.2 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Nr. 24 Direktvergleich mit allgemeiner KI (Sperrpunkt) | **nicht geprüft** |
+| Nr. 27/27a Umfang und Tiefe, Nr. 30 Grundabläufe, Nr. 32 | **nicht geprüft** |
+| Nr. 28 eigener Aufbau, Nr. 29 Hauptvorteil führt | teilweise belegt: Start („Nächster Haar-Check in 26 Tagen“), Vorlage „Wie beim letzten Mal“, Zeitreise und Ergebnis sind klar eigen und folgen der Aufgabe |
+| Nr. 33 Tipper und Zeit bis zum Ziel | **nicht geprüft** (kein Zielwert im Soll gemessen) |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Datenblatt in `APP.md` | vorhanden und stimmig mit `Recipe.swift`, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A16, A19, A20 |
+
+**Behoben und belegt:** Behandlungen werden nicht mehr mitgeschickt, der Satz „Bleibt nur auf deinem iPhone“ stimmt jetzt (`Recipe.swift:95–104`). Die Kamera-Seite nennt alle gesendeten Angaben. „Kein Unterschied erkennbar“ statt Trend, „Schätzung mittel“, „keine Aussage über die Gesundheit deiner Haare“, „Noch etwas früh“ bei zu kurzem Abstand, „Dass Massage Haar wachsen lässt, ist nicht belegt“. Zeitreise mit Überblenden, Behandlungen im Verlauf, Vorlage mit drei festen Zonen, Kündigen im Profil, dunkle Ansicht, kein Wochen-Abo, alle Fotos aktuell.
 
 **Die drei wichtigsten Mängel**
-1. Falsche Datenschutz-Aussage bei den Behandlungen (werden doch an die KI geschickt); Datenschutzseite nennt die mitgeschickten Angaben (Alter, Geschlecht, Familie, Behandlungen) nicht.
-2. Die App verspricht sichtbar eine Messung von 1 bis 10, das Soll verbietet genau diese Zahl.
-3. Kein einziger Test mit echten Fotos (gleiches Foto zweimal, hell/dunkel, nass/trocken). Der wichtigste Vorsprung ist damit unbelegt.
-
-
-Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Haarbild“ und „Gruppenübergreifende Lehren“.
-Steckbrief: `docs/WELLE2.md`, Zeile 16. Gruppe der Messlatte: B3.
-
-Übernommen aus der Bauvorgabe `docs/soll/Haarbild.md` und nach dem Bau bewertet (Code-Stand dieses Zweigs). Datenlage: App-Store-Seiten wurden geöffnet (nur US-Store); Nutzerstimmen sind wenige,
-Reddit fehlt.
+1. Die Kernaussage ist nie gemessen: ob zwei Fotos mit anderem Licht oder nassem Haar fälschlich „lichter“ ergeben, und ob die Stufe („Norwood 2–3“) bei echten Köpfen stimmt. Dazu fehlt der Direktvergleich mit einer allgemeinen KI. Bis dahin bleiben A12 und A16 teilweise und die App gesperrt.
+2. Rechtsfrage für den Inhaber: Fotos der Kopfhaut mit Alter, Geschlecht und „Sorge“ sind Gesundheitsangaben und gehen an einen KI-Dienst in den USA; dazu eine Einstufung nach einer ärztlichen Skala. Das gehört vor dem Einreichen in die gesammelte Rechtsprüfung (18+ ist gesetzt).
+3. Die schwebende Leiste verdeckt Inhalte in Heute, Zeitreise, Fahrplan und Profil (Kern). Die Bezahlseite führt Zeitreise und Pflege-Plan als Vorteile auf, ohne zu sagen, was gratis bleibt. Nur 2 Gratis-Checks bei einem Abstand von vier Wochen: Ein Vergleich ist damit gerade einmal gratis möglich; ob das reicht, um den Nutzen zu zeigen, sollte der Test mit Menschen klären.
 
 ## Funktionsvergleich (Stand 2026-11-28)
 
