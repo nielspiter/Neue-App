@@ -52,6 +52,7 @@ Stand 2026-11-28.
 | --- | --- | --- | --- |
 | Foto (1 bis 3) | als JPEG neu gerechnet, höchstens 1280 Pixel, ohne Ort und Kameradaten (`ImagePrep.swift` im Kern) | bei jeder Auswertung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) |
 | App-Kennung, Sprache, Region (z. B. „de“, „DE“) | für Sprache und Währung der Antwort | bei jeder Auswertung | wie oben |
+| Geräte-Kennung (X-Device-Id) | zufällige Kennung aus dem Schlüsselbund ohne Personenbezug, nur für die Begrenzung auf 30 Anfragen pro Minute; der Vermittler speichert und protokolliert sie nicht, Cloudflare hält nur etwa eine Minute einen Zähler | bei jeder Auswertung | nur Vermittler |
 | Geschlecht, Alter, Größe, Gewicht (selbst angegeben) | für die Körperfett-Spanne | bei jeder Auswertung | wie oben |
 | Ziel und Trainingserfahrung | für die Schwerpunkte und Übungen | bei jeder Auswertung | wie oben |
 | „Körperfett ausblenden“ ja/nein | damit Texte ohne Körperfett-Bezug kommen | wenn eingestellt | wie oben |
