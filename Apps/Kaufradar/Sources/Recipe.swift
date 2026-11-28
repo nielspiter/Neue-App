@@ -97,6 +97,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.price"), hint: T("scan.extra.price.hint")),
                 ExtraShot(title: T("scan.extra.detail"), hint: T("scan.extra.detail.hint"))
             ],
+            consentNote: T("scan.consent"),
             context: {
                 var context: [String: String] = [:]
                 switch purpose(answers) {

@@ -249,3 +249,4 @@
 "home.screenshot.title" = "Seen an ad online?";
 "home.screenshot.body" = "Take a screenshot of the ad and pick it in the camera via the picture icon. We read the price and text too.";
 "home.screenshot.action" = "Check a screenshot";
+"scan.consent" = "Screenshots of ads may show other people's names or phone numbers. Crop them out before sending.";

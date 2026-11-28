@@ -48,5 +48,5 @@ Menschen, die günstig kaufen und mit Gewinn weiterverkaufen.
 ## Wünsche an den Kern
 - Eigene Lösung: Angebote werden nach unten gerundet, `Deal.roundDown`, damit ein Vorschlag nie über dem
   Marktwert liegt; `Money.roundedToFriendly` rundet kaufmännisch.
-- Für die Feinschliff-Runde (siehe `SOLL.md`): Zustimmungs-Bildschirm vor dem ersten Foto (Messlatte A21),
+- Für die Feinschliff-Runde (siehe `SOLL.md`), Zustimmung vor dem ersten Foto ist seit Kern-Runde 1 erledigt:
   Abbuchungstag auf der Bezahlseite (A3), Mindestwartezeit im Analyse-Ablauf abschaltbar (A5).

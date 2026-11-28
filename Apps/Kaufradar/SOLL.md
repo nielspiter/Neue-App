@@ -1,6 +1,6 @@
 # Soll-Konzept: Kaufradar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 78 von 100 (A 25,7 + B 16,7 + Soll 35,3), strenge Selbstbewertung aus Code; Bildschirmfotos folgen aus der CI
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 80 von 100 (A 27,6 + B 16,7 + Soll 35,3), strenge Selbstbewertung aus Code; Bildschirmfotos folgen aus der CI
 
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Kaufradar“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 22. Gruppe der Messlatte: B4.
@@ -123,12 +123,12 @@ keiner App gesehen (nicht abschließend belegt).
 | A15 | erfüllt | Merkliste, Bilanz; Erinnerung nur über „Später entscheiden“ |
 | A16 | erfüllt | Urteil, Angebot, Obergrenze, Zustand-Umrechnung, Betrugs-Liste auf dem Gerät (`Deal.swift`, 14 Tests) |
 | A17 | teilweise | Ehrlicher Satz in der Begrüßung, Hinweis „Namen anderer abschneiden“ in den Kamera-Tipps; kein Export |
-| A21 ⛔ | offen | Zustimmungs-Bildschirm fehlt im Kern |
+| A21 ⛔ | erfüllt | Zustimmungs-Seite des Kerns (Kern-Runde 1) vor der ersten Auswertung, mit eigenem Zusatz zu Namen auf Bildschirmfotos (`consentNote`); Foto `3-zustimmung` |
 | A18 | erfüllt | 3 Seiten; Zweck ändert die Obergrenze, Orte gehen an die KI |
 | A19 ⛔ | teilweise | Kein Bericht Stufe 1 |
 | A20 ⛔ | teilweise | Eigene Aufbau-Zeile, Radar-Start, Stempel und Drei-Zonen-Skala, eigene Texte; Zweitprüfung gegen Schwester-Apps steht aus |
 
-Summe: 27 von 42 = **25,7 von 40**.
+Summe: 29 von 42 = **27,6 von 40**.
 
 ### Teil B (B4; B4.4 passt nicht)
 
@@ -146,8 +146,8 @@ Summe: 5 von 6 = **16,7 von 20**.
 
 ### Ergebnis
 
-- **Summe: 78 von 100** (Grundniveau erreicht, nicht einreichbar)
-- Offene Sperrpunkte: A21 (offen, Kern); A3, A4, A12, A19, A20 (teilweise)
+- **Summe: 80 von 100** (Grundniveau erreicht, nicht einreichbar)
+- Offene Sperrpunkte: A3, A4, A12, A19, A20 (teilweise)
 - Offene Pflichtpunkte: P2, P4 (teilweise)
 
 ### Nächste Runde
@@ -155,7 +155,7 @@ Summe: 5 von 6 = **16,7 von 20**.
 1. Marke und Modell im Ergebnis korrigieren und neu auswerten (A11).
 2. Testfotos mit bekanntem Preis, Nischenware und Anzeige mit „nur Vorkasse“ (Stufe 2: F1, P4, V4, A9, A12).
 3. Export der Merkliste (A17).
-4. Kern: Zustimmung (A21), Abbuchungstag (A3), Mindestwartezeit (A5, P2, F6), Preis in der Begrüßung (A2).
+4. Kern: Abbuchungstag (A3), Mindestwartezeit (A5, P2, F6), Preis in der Begrüßung (A2).
 
 ## 11. Verlauf
 
@@ -163,4 +163,4 @@ Summe: 5 von 6 = **16,7 von 20**.
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
 | 0 | 2026-11-28 | 71 (Fassung 1.1, eigene Vorlage) | Erste Fassung der App |
-| 1 | 2026-11-28 | 78 (Fassung 1.2) | Nach Bauvorgabe: drei Stufen plus „unsicher“, Zustand umstellbar, feste Betrugs-Liste aus dem Anzeigentext, Hauptschritt groß, Echtheits-Hinweis, kein Wiederverkaufs-Spielraum, 5 gratis, Erinnerung „Später entscheiden“, zweiter Eingang Bildschirmfoto |
+| 1 | 2026-11-28 | 78, mit Kern-Runde 1 (Zustimmung) 80 (Fassung 1.2) | Nach Bauvorgabe: drei Stufen plus „unsicher“, Zustand umstellbar, feste Betrugs-Liste aus dem Anzeigentext, Hauptschritt groß, Echtheits-Hinweis, kein Wiederverkaufs-Spielraum, 5 gratis, Erinnerung „Später entscheiden“, zweiter Eingang Bildschirmfoto |

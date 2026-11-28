@@ -249,3 +249,4 @@
 "home.screenshot.title" = "Anzeige im Netz gesehen?";
 "home.screenshot.body" = "Mach ein Bildschirmfoto der Anzeige und wähle es in der Kamera über das Bild-Symbol. Preis und Text lesen wir mit.";
 "home.screenshot.action" = "Bildschirmfoto prüfen";
+"scan.consent" = "Auf Bildschirmfotos von Anzeigen können Namen oder Telefonnummern anderer stehen. Schneide sie vor dem Senden ab.";
