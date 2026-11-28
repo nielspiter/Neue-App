@@ -200,6 +200,16 @@ Noch offen (nächste Runde):
 - V4, F2: Testreihe mit echten Karten bekannter Preise (Datenbanken aus der Arbeitsumgebung gesperrt, also über den Test-Strang)
 - Yu-Gi-Oh!: Preis je Ausgabe braucht eine Euro-Quelle je Set
 
+## 7c. Nutzungsrecht der Preis-Datenbanken (geprüft 2026-11-28, Stand der Seiten an diesem Tag, gültig bis zur nächsten Änderung der Seiten, spätestens neu prüfen vor dem Einreichen)
+
+Gelesen: scryfall.com/docs/api, ygoprodeck.com/api-guide, tcgdex.dev/markets-prices, tcgdex.dev/faq. Eigene Lesart, keine Rechtsberatung.
+
+| Quelle | Bezahlte App erlaubt? | Pflichten | Folge für Kartenwert |
+| --- | --- | --- | --- |
+| Scryfall (Magic) | **Nur ohne Bezahlschranke vor den Daten.** Wörtlich: „You may not 'paywall' access to Scryfall data“, keine Zahlung oder kein Abo „in exchange for access“; Nutzer müssen die Kartendaten ohne Konto oder mit Gratis-Konto sehen können; die App muss eigenen Mehrwert bieten, kein reines Weiterreichen. | 50–100 ms Abstand zwischen Abfragen, Preise mindestens 24 Stunden zwischenspeichern (ändern sich nur täglich); Name Scryfall nicht so nutzen, als sei man empfohlen; Kartenbilder nicht beschneiden oder verändern. | Marktpreis-Abfrage ist heute für alle frei (Bezahlseite: „✓“ auch ohne Abo), aber eine neue Karte kommt nur über einen Scan in die App, und Scans sind nach der Probe bezahlt. **Offen, Freigabe nötig:** entweder (a) Magic-Karte gratis von Hand nach Name/Set/Nummer nachsehen (ohne KI, ohne Abo) oder (b) Scryfall-Preise weglassen und für Magic nur die Schätzung zeigen. Empfehlung: (a). Bis dahin vor dem Einreichen klären, Sperrfehler. |
+| YGOPRODeck (Yu-Gi-Oh!) | Kein Verbot für bezahlte Apps, aber auch kein ausdrückliches Recht. „Completely free to use“. | Höchstens 20 Abfragen pro Sekunde (sonst 1 Stunde gesperrt); Daten lokal speichern, Abfragen sparsam; Bilder nicht direkt verlinken. Preis ist „the lowest price found across multiple versions“ (Hinweis-Text am 28.11. auf „niedrigster Preis über alle Ausgaben“ geändert). | Nutzbar. |
+| TCGdex (Pokémon) | Kein Verbot, kein ausdrückliches Recht; Datenbank „open source“, Lizenz nicht auf den gelesenen Seiten genannt; ob sie die Preisdaten (von Cardmarket/TCGplayer) abdeckt, steht nirgends. | Keine festen Grenzen, „be considerate“, lokal zwischenspeichern. Preise bei gleichnamigen Karten verschiedener Seltenheit „with some caution“. | Nutzbar mit Vorsicht; Lizenz im Repo github.com/tcgdex/cards-database noch prüfen. |
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |

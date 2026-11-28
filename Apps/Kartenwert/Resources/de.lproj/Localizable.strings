@@ -203,7 +203,7 @@
 "tier.bulk" = "Kleinkram (Cent-Bereich)";
 "tier.bulk.tip" = "Einzeln lohnt sich nicht. Sammle solche Karten und verkaufe sie als Sammlung (Konvolut), zum Beispiel auf Kleinanzeigen.";
 "live.caveat.english" = "Der Marktpreis gilt für die englische Ausgabe. Karten in anderen Sprachen erzielen oft andere Preise.";
-"live.caveat.prints" = "Bei Yu-Gi-Oh! ist es ein Durchschnitt über alle Ausgaben dieser Karte; Set und Seltenheit können den Preis stark ändern.";
+"live.caveat.prints" = "Bei Yu-Gi-Oh! ist es der niedrigste Preis über alle Ausgaben dieser Karte; Set und Seltenheit können den Preis stark ändern.";
 "result.idConfidence" = "Erkennung der Karte";
 "fix.title" = "Karte korrigieren";
 "fix.button" = "Falsche Karte oder falscher Zustand? Korrigieren";

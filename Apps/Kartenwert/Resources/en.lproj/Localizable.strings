@@ -203,7 +203,7 @@
 "tier.bulk" = "Bulk (cents)";
 "tier.bulk.tip" = "Not worth selling alone. Collect cards like this and sell them as a lot, for example on Kleinanzeigen.";
 "live.caveat.english" = "The market price is for the English print. Cards in other languages often sell for different prices.";
-"live.caveat.prints" = "For Yu-Gi-Oh! it is an average across all prints of this card; set and rarity can change the price a lot.";
+"live.caveat.prints" = "For Yu-Gi-Oh! it is the lowest price across all prints of this card; set and rarity can change the price a lot.";
 "result.idConfidence" = "Card identification";
 "fix.title" = "Correct card";
 "fix.button" = "Wrong card or condition? Correct it";
