@@ -1,0 +1,2 @@
+# Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 2, 2026-11-28: Erwiderung auf die Stellungnahme)
+vorgaben-runde2: docs/qualitaet/gegenlesen/vorgaben.md docs/qualitaet/gegenlesen/vorgaben-antwort-1.md docs/MESSLATTE.md docs/SCHLEIFE.md docs/ERLEBNIS_KENNZAHLEN.md
