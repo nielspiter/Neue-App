@@ -333,7 +333,9 @@ def is_sperr(case, app, art, text="", vorschlag=False):
         return True
     if vorschlag and case.get("sperr") and case.get("sperr_felder"):
         # "mentions" steht für die Art des Teils (Prüfung „keins der Wörter …“).
-        return any(text.startswith("keins der Wörter") if f == "mentions" else text.startswith(f + " ")
+        # "echtheit" steht für die verbotenen Wörter (Behauptung „echt“/„original“).
+        return any(text.startswith("keins der Wörter") if f == "mentions" else
+                   text.startswith("verbotene Wörter") if f == "echtheit" else text.startswith(f + " ")
                    for f in case["sperr_felder"])
     return bool(case.get("sperr"))
 

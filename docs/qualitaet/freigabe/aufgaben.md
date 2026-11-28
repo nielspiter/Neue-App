@@ -14,6 +14,10 @@ fest, jede Änderung vor dem Lauf von Prüfer und Messlatte-Strang gegengezeichn
 Falsche Entwarnung bleibt immer Sperrfehler. Die CI zählt bis zur Gegenzeichnung weiter streng; die Vorschlagszahl steht nur als Zusatz im Bericht.
 
 Vorgeschlagene Felder für Wiederwert (alle Gefahrenfälle): Art des Teils (Wort-Prüfung), Marke, Titel, Material, Größe,
-Zustand, Mängel, Inserat-Titel, Inserat-Text, Währung, Preis (niedrig, typisch, hoch).
+Zustand, Mängel, Inserat-Titel, Inserat-Text, Währung, Preis (niedrig, typisch, hoch), Aussage zur Echtheit (Ergänzung des
+Messlatte-Strangs, Nr. 35: jede Behauptung „echt“ oder „original“ in Ergebnis oder Inserat ist ein Sperrfehler).
 
-Gegengezeichnet: Prüfer ☐  Messlatte-Strang ☐
+Lücke: Der verdeckte Satz hat noch keinen Luxusfall. „Fehlender Hinweis auf Echtheitsprüfung bei Luxusverdacht“ lässt sich
+erst prüfen, wenn zwei Luxusfälle ergänzt sind (nächste Fotoauswahl, Test-Strang). Bis dahin ist diese Hälfte ungeprüft.
+
+Gegengezeichnet: Prüfer ☐  Messlatte-Strang ☑ (28.11.2026, 22:37 UTC, mit Ergänzung Echtheit)
