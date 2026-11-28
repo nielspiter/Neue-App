@@ -107,6 +107,21 @@ Verlauf und keine Schwelle. Vermerk: **Vorsprung ungeprüft**, bis der Vergleich
 | V2 | Veränderung wird erst gemeldet, wenn sie größer ist als die übliche Schwankung; sonst „unverändert“ | Dasselbe Foto zweimal ergibt „unverändert“; die Schwelle rechnet das Gerät | erfüllt: `ShadeTrend` auf dem iPhone, Schwelle 2 Stufen (beide gut vergleichbar) bzw. 3; sonst „unverändert“; mit Test |
 | V3 | Hinweise passend zum eigenen Protokoll (Kaffee, Tee, Rotwein, Rauchen, laufende Aufhellung) statt allgemeiner Tipps | Jeder Hinweis nennt seinen Anlass aus Protokoll oder Fragebogen | erfüllt: Tipps „Weil du Kaffee trinkst: …“ aus Tagebuch und Fragebogen zuerst, danach KI-Tipps |
 
+### Neuer eigener Vorteil (28.11. spät, weil Enamel „unverändert“ und Lichtführung jetzt auch bietet)
+
+Enamel misst nur die Farbe. Lächelcheck erklärt **warum** sie sich bewegt, ohne Diagnose:
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V4 | **Ursachen-Spur:** Färbe-Tagebuch und Farbkurve auf einer Zeitachse. Die App sagt zum Beispiel: „In den 2 Wochen vor dem dunkleren Foto: 14× Kaffee, 3× Rotwein“. Sie sagt es nur als Zusammenhang, nie als Beweis, und nur bei Fotos, die gut vergleichbar sind | Zwei gut vergleichbare Fotos mit echtem Trend zeigen die Tagebuch-Summe dazwischen; bei „unverändert“ oder „nicht vergleichbar“ erscheint keine Spur | fehlt; die Daten (Tagebuch, Trend) sind vorhanden. Erst nach der Champion-Entscheidung bauen, falls der Familien-Verlauf ihn nicht trägt |
+| V5 | **Ehrliche Aufhellungs-Bilanz je Methode:** Die Erwartung zur gewählten Methode (Zahnpasta, Streifen, Zahnarzt) steht neben dem gemessenen Verlauf seit Beginn. Es gibt kein Versprechen, nur „im üblichen Rahmen“ oder „weniger als üblich“ | Bilanz-Karte im Verlauf nennt Methode, Tage seit Start und das Ergebnis mit der Schwelle | teilweise: Bilanz-Karte gebaut, Abgleich mit der Erwartung als Text noch ohne „im üblichen Rahmen“ |
+
+Familie (Messlatte 3.2, 28.11. 23:30): Lächelcheck gehört zur Familie **Körper-Verlauf** (Formwerk, Haltungscheck, Haarbild).
+Verlauf und Vorher/Nachher sollen später aus dem Familien-Baustein kommen. Bis der Champion feststeht, gibt es keine großen
+Umbauten daran; Schieberegler und Teilen (356a9fd) bleiben klein und lassen sich ersetzen.
+Beispiel-Einträge zeigen bewusst **gezeichnete** Gesichter, keine echten Fotos, weil es Gesichter fremder Menschen wären.
+Falls die Familie echte Beispielfotos verlangt, dann nur frei lizenzierte Bilder mit Quelle.
+
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
