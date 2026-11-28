@@ -97,3 +97,75 @@ Verhandlungs-Satz, Zielpreis, Prüfliste und Betrugs-Warnzeichen zeigt keine.
 4. **Alle drei Aufgaben in einer App hat niemand.** FlohmarktDealer (Wert und Text) kommt am nächsten.
 5. **Preis:** Die beliebtesten kleinen deutschen Apps haben kein Abo (VintSnap Guthaben, FlipFast 7,99 € einmalig,
    Rescalu 4,99 € für 7 Tage). Die US-Apps mit Wochenabo haben die schlechtesten geschriebenen Bewertungen.
+
+## 5. Nachsuche: Gibt es eine App, die alles verbindet? (Stand 2026-11-28, abends)
+
+Zweite, breitere Suche: deutscher, österreichischer und Schweizer Store mit zehn Suchbegriffen, dazu Web-Dienste.
+**Berichtigung zu Abschnitt 1:** Die Liste dort war nicht vollständig. Die Nachsuche hat rund 25 weitere kleine
+Apps gebracht, fast alle aus den letzten Wochen und ohne Bewertungen. Im österreichischen und im Schweizer Store gibt
+es keine eigene, dort größere App; es sind dieselben wie in Deutschland (SellRaze: AT 24, CH 33 Bewertungen).
+
+### 5.1 Wer verspricht „Foto, fertiges Inserat, auf mehreren Plattformen einstellen“?
+
+| Anbieter | Herkunft | Plattformen laut eigener Angabe | Wie angebunden | Bewertungen | Einschätzung |
+| --- | --- | --- | --- | --- | --- |
+| **FLUF Connect** | Großbritannien | „50+ Marktplätze“: Depop, Vinted, eBay, Etsy, Facebook, **Kleinanzeigen**, Vestiaire, Shopify, Amazon | nicht genannt | DE 5,0 / 1 | größtes Versprechen, praktisch ohne Nutzer hier; ob Kleinanzeigen wirklich geht, ist nicht belegt |
+| **SellRaze** | USA, auf Deutsch | eBay und US-Plattformen | Konto-Verknüpfung | DE 4,7 / 242, AT 24, CH 33 | in Deutschland beklagt: „nur USA“, Einstellen scheitert |
+| **Ruit** | Spanien, auf Deutsch | Vinted (24 Länder), eBay (10 Länder), eigene Shops | Chrome-Erweiterung am Computer, liest die Anmeldung im Browser aus | App 0; Erweiterung 4,8 / 21, 692 Nutzer | für Händler; Browser muss offen bleiben |
+| **FillSell** | Frankreich | Vinted, eBay, Depop | App plus Chrome-Erweiterung am Computer | 0 | ohne Computer geht das Einstellen nicht |
+| **Just List** | unbekannt | eBay, Vinted, Depop, Shopify | App nimmt auf, Veröffentlichen über die Webseite | 0 | für Händler |
+| **Vendix** | unbekannt, auf Deutsch | „Multi-Marketplace“, Kleinanzeigen „synchronisieren“ | nicht genannt | 0 | Versprechen ohne Beleg |
+| **SnapBot** | unbekannt, auf Deutsch | Vinted | legt Entwürfe im eigenen Vinted-Konto an | 0 | nur Vinted; verstößt nach Lesart unten gegen Vinteds Regeln |
+| **ResellEngine** | Deutschland | eBay | veröffentlicht mit dem eBay-Konto (eBay erlaubt das offiziell) | 0 | nur eBay, dafür sauber |
+| **SellRight** | unbekannt, auf Deutsch | Facebook, Depop, eBay | nicht genannt | 0 | keine deutsche Plattform außer eBay |
+| **Kleidio**, **GenV** (Web-Dienste) | deutschsprachig | laut Überschrift: Vinted, Kleinanzeigen, eBay; „KI-Listings, Crossposting, Buchhaltung“ | nicht gelesen | unbekannt | für Händler („Reseller-Software“). Nur die Überschriften der Suchtreffer gesehen, die Seiten selbst konnte ich nicht öffnen |
+
+**Mit willhaben oder Ricardo verbunden ist keine einzige gefundene App.**
+
+Daneben gibt es viele kleine deutschsprachige Apps, die aus dem Foto ein Inserat machen, das man **selbst** einstellt
+oder kopiert: TrödelBot (8 Bewertungen), ScanlyAI (9, deutsche GmbH), AI Listing Assistant (14), VintBay (3),
+Thriftly (2), ResellPro (1) und ohne Bewertung RESAVO, Sellaroo, Sellmora, QuickWorth, Cockpit, Vintapp, Piqgo,
+Postfast, Kororā, Relisto. **RESAVO** (0 Bewertungen, seit November 2026) ist unserer Idee am ähnlichsten:
+„Was ist das wert? … und schreibt gleich die Anzeige dazu. Ideal beim Ausmisten.“
+
+### 5.2 Was die Plattformen erlauben
+
+| Plattform | Automatisch einstellen erlaubt? | Beleg |
+| --- | --- | --- |
+| **eBay** | **Ja,** offizielle Schnittstelle für Apps | allgemein bekannt; ResellEngine und SellRaze nutzen sie. Heute nicht eigens nachgelesen |
+| **Vinted** | **Nein für Private.** Offizielle Schnittstelle nur für ausgewählte, freigeschaltete Gewerbe-Händler („only selected Pro sellers may apply“, vor allem Luxus-Mode, 4 bis 6 Wochen Einrichtung) | Vinted-Seiten zu „Pro Integrations“, heute gelesen |
+| Vinted, fremde Werkzeuge | Laut dem Anbieter Crosslist verbieten Vinteds Regeln alle fremden Werkzeuge, auch mit letztem Klick von Hand; seit September 2026 gibt es Sperren von 24 Stunden bis 30 Tagen. Crosslist nimmt deshalb keine neuen Vinted-Nutzer mehr auf | Crosslist-Blog vom 20.10.2026 (Auslegung eines Anbieters; Vinteds Regeln selbst nicht nachgelesen) |
+| **Kleinanzeigen** | Keine offene Schnittstelle für Private gefunden; die Suche zeigt nur inoffizielle Ausleser | Web-Suche heute; die Nutzungsbedingungen selbst nicht nachgelesen |
+| **willhaben, Ricardo** | Nach meinem Wissen nur Schnittstellen für gewerbliche Händler | **heute nicht geprüft** |
+
+Darum scheitert „ein Klick, überall eingestellt“ bei allen: Außer eBay geht es nur über Umwege im Browser des
+Nutzers, und die können das Konto des Nutzers kosten.
+
+### 5.3 USA: Wer deckt den ganzen Umfang ab?
+
+**Niemand.** Die vier Aufgaben sind auf verschiedene Apps verteilt:
+
+| Aufgabe | Wer | Anmerkung |
+| --- | --- | --- |
+| Wert schätzen | ThriftAI, Flippr, Bidstitch | siehe Abschnitt 2 |
+| Inserat mit KI und auf mehreren Plattformen einstellen | **Nifty** (39,99 $ im Monat; Poshmark, eBay, Mercari, Depop, Etsy; nur USA), **Crosslist** (29,99 $), **Vendoo** (14,99 bis 24,99 $), List Perfectly (29 $), PrimeLister (49,99 $), SellRaze, Hero | alles Händler-Werkzeuge mit Monatsabo; laut Vergleichsartikel nutzt keines eine offizielle Schnittstelle der Plattformen, mehrere füllen nur Formulare im Browser aus (Quelle ist der Blog eines Anbieters) |
+| Wert **und** Inserat **und** Einstellen | am nächsten: Hero, SellRaze | beide mit Klagen über Fehler beim Einstellen |
+| Angebot prüfen (Käufer) | niemand | |
+
+Die US-Werkzeuge können mehr einstellen, weil die dortigen Plattformen (Poshmark, Mercari, Depop) geduldiger sind.
+Keine davon spielt im deutschsprachigen Raum eine Rolle.
+
+### 5.4 Was Wiederwert ehrlich versprechen darf
+
+1. **Ja:** „Ein Foto, und dein Inserat ist für Kleinanzeigen, Vinted, eBay und willhaben fertig“, je Plattform
+   passend, zum Einfügen Feld für Feld.
+2. **Später möglich:** direktes Einstellen bei **eBay** über die offizielle Schnittstelle.
+3. **Nein:** „Mit einem Klick überall eingestellt“. Bei Vinted und Kleinanzeigen wäre das nur mit Tricks möglich
+   und brächte die Konten unserer Nutzer in Gefahr. Das wäre auch ein Risiko bei Apples Prüfung.
+4. **Der freie Platz bleibt:** für Privatleute statt Händler, Wert und Inserat und Angebot prüfen in einer App,
+   ohne Computer, ohne Monatsabo für Händler.
+
+Quellen der Nachsuche: Apples Store-Daten (DE, AT, CH), Vinted „Pro Integrations“ (vinted.co.uk/pro/integrations,
+pro-docs.svc.vinted.com), Crosslist-Blog (crosslist.com/blog/does-vinted-allow-resellers und
+/best-crosslisting-apps-for-resellers), Chrome Web Store (Ruit), Suchtreffer kleidio.com und
+genv-resellingautomation.com.
