@@ -232,4 +232,11 @@ final class WandklarTests: XCTestCase {
         spot.setMeasured(widthCm: 80, heightCm: 70)
         XCTAssertTrue(Rules.needsProfessional(spot, sensitive: false))
     }
+
+    /// Bei 20 °C und 5 Grad kälterer Ecke darf die Raumluft höchstens etwa 58 % haben.
+    func testMaxRoomHumidityAndAiring() {
+        XCTAssertEqual(Climate.maxRoomHumidity(temperature: 20), 58)
+        XCTAssertTrue(Climate.airingHelps(insideTemperature: 20, insideHumidity: 60, outsideTemperature: 5, outsideHumidity: 85))
+        XCTAssertFalse(Climate.airingHelps(insideTemperature: 20, insideHumidity: 40, outsideTemperature: 22, outsideHumidity: 70))
+    }
 }

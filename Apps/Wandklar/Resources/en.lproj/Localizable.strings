@@ -364,3 +364,10 @@
 "measure.result" = "Area";
 "measure.save" = "Use";
 "measure.footer" = "Measure the spot with a folding rule or tape, including the lighter edges. The measured size replaces the estimate from the photo and is used for the advice.";
+"air.limit" = "Keep this room below %d %% humidity (at %@ °C), then the cold corner stays dry enough.";
+"air.outside.title" = "Does airing help right now?";
+"air.outside.temp" = "Outside";
+"air.outside.humidity" = "Humidity outside";
+"air.outside.yes" = "Yes: the outside air is drier. Airing now lowers the humidity.";
+"air.outside.no" = "Hardly: the outside air is about as humid right now. Air later or heat a little.";
+"result.missing.retake" = "Retake with this photo";

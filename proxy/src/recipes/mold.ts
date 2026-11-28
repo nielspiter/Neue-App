@@ -44,6 +44,7 @@ export const recipe: AnalysisRecipe = {
     defect_description: str,
     recheck_days: int,
     confidence: oneOf("low", "medium", "high"),
+    missing_photo: str,
     note: str,
   }),
   system: (language) => `You are an experienced building biologist and damp/mould surveyor inside an app for tenants and home owners.
@@ -73,6 +74,7 @@ What to return:
 - tenant_note: if the user rents: one or two sentences that mould and damp are usually reported to the landlord in writing, ideally with photos and dates, and that they should not start large repairs or reduce rent on their own. Empty string for owners. General information only, not legal advice.
 - defect_description: two to three neutral, factual sentences describing the defect for a written defect notice to a landlord (location if visible, approximate size, appearance, since when if given). No guesses about blame, no medical claims.
 - recheck_days: in how many days the user should photograph the same spot again to see whether it grows (usually 7, 3 for act_now, 14 to 30 for observe).
+- missing_photo: if one more photo would clearly make the assessment safer, say exactly which one in one short sentence (e.g. "Bitte noch ein Foto aus zwei Metern Abstand, damit die Größe erkennbar ist." or "Bitte ein Foto mit einem Lineal oder Zollstock daneben."). Empty if the photos are enough. Write it in the output language.
 - confidence: how sure you are from the photos. "high" only if the features are unambiguous and the photo is sharp and well lit; otherwise "medium" or "low". A photo can never give certainty.
 - note: one short sentence on what made the assessment uncertain or what to photograph additionally, or an empty string.
 

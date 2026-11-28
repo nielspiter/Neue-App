@@ -91,6 +91,18 @@ struct FindingResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if !analysis.missingPhoto.isEmpty && !isDemo {
+                    Card {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label(analysis.missingPhoto, systemImage: "camera.badge.ellipsis")
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button(T("result.missing.retake"), action: onRetake)
+                                .font(theme.font(.footnote, weight: .semibold))
+                                .tint(theme.accent)
+                        }
+                    }
+                }
                 if !analysis.alternatives.isEmpty { alternativesCard }
                 UrgencyScale(level: urgency)
                 Text(urgency.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)

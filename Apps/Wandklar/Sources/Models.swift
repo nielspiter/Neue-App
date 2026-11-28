@@ -25,9 +25,12 @@ struct MoldAnalysis: Codable, Equatable {
     var alternativesRaw: [Alternative]?
     /// Fläche vom Nutzer nachgemessen (nicht von der KI). Fehlt bei älteren Befunden.
     var measuredRaw: Bool?
+    /// Welches Foto noch fehlt, damit die Einschätzung sicherer wird (fehlt bei älteren Befunden).
+    var missingPhotoRaw: String?
+    var missingPhoto: String { missingPhotoRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
 
     enum CodingKeys: String, CodingKey {
-        case alternativesRaw = "alternatives", measuredRaw = "measured_by_user"
+        case alternativesRaw = "alternatives", measuredRaw = "measured_by_user", missingPhotoRaw = "missing_photo"
         case isWallIssue = "is_wall_issue", finding, moldLikely = "mold_likely", areaCm2 = "area_cm2", depth, surface
         case causes, urgency, healthNote = "health_note", immediateSteps = "immediate_steps", removal, professional
         case tenantNote = "tenant_note", defectDescription = "defect_description", recheckDays = "recheck_days"

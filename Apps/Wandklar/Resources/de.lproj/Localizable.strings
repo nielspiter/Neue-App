@@ -364,3 +364,10 @@
 "measure.result" = "Fläche";
 "measure.save" = "Übernehmen";
 "measure.footer" = "Miss die Stelle mit Zollstock oder Maßband, auch die hellen Ränder. Die gemessene Größe ersetzt die Schätzung aus dem Foto und gilt für die Empfehlung.";
+"air.limit" = "Bleib in diesem Raum unter %d %% Luftfeuchte (bei %@ °C), dann bleibt die kalte Ecke trocken genug.";
+"air.outside.title" = "Bringt Lüften jetzt etwas?";
+"air.outside.temp" = "Draußen";
+"air.outside.humidity" = "Feuchte draußen";
+"air.outside.yes" = "Ja: Die Luft draußen ist trockener. Jetzt Stoßlüften senkt die Feuchte.";
+"air.outside.no" = "Kaum: Draußen ist die Luft gerade ähnlich feucht. Lieber später lüften oder heizen.";
+"result.missing.retake" = "Neu fotografieren mit diesem Foto";
