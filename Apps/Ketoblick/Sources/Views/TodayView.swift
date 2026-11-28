@@ -74,10 +74,7 @@ struct TodayView: View {
                     Text(light.title).font(theme.font(.subheadline, weight: .bold))
                 }
                 Text(light.detail).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                Button(action: onScan) {
-                    Label(T("today.scan"), systemImage: "viewfinder")
-                }
-                .buttonStyle(.primary)
+                // Fotografieren macht der große Mittelknopf der Menüleiste; hier nur der Weg ohne Foto.
                 Button(action: onDescribe) {
                     Label(T("today.describe"), systemImage: "text.bubble")
                 }

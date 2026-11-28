@@ -263,6 +263,12 @@ einem Tipp übernommen; ein Hauptschritt („Tausche … dann passt es“); deut
 „Zum Tag hinzufügen“ = 3 (Ziel ≤ 3); bei Wiederholung 1 Tipp über „Schnell wieder eintragen“. Die App merkt sich Budget, Stil,
 was man nicht isst, und häufige Mahlzeiten.
 
+## Familie (ab 28.11. spät): Champion GainPlate
+
+Nur noch Soll, Vorlagen-Blatt, Rezept-Qualität und Fehler; Tagebuch und Verlauf ersetzt später der Familien-Baustein.
+- Doppelter Foto-Knopf auf Heute entfernt (der Mittelknopf der Menüleiste ist der eine Weg zum Foto).
+- Offen: Beispiel-Einträge mit echten, frei nutzbaren Essensfotos für die Bildschirmfotos.
+
 ## Runde 3 nach Gegenprüfung (74,7 nach Fassung 3.0)
 
 - Doppeltes „g“ im Ergebnis entfernt (Zahl trägt das g, darunter nur „Netto-Kohlenhydrate, geschätzt“).
