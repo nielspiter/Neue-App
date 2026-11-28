@@ -1,6 +1,6 @@
 # Soll-Konzept: Möbelwert
 
-Stand: 2026-11-28 · Messlatte-Fassung: 2.2 · Punktzahl: **65 von 100** (vorläufig, Selbstbewertung nach Code und 11 Bildschirmfotos; maßgeblich ist die Gegenprüfung)
+Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: **nicht nach Fassung 3.0 bewertet** (letzte Zahl 65 nach Fassung 2.2, Code-Stand bec1692; gibt nichts frei)
 
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Möbelwert“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 29 (Ordner `Moebelwert`, Anzeigename „Möbelwert“). Gruppe der Messlatte: B5.
@@ -12,6 +12,52 @@ hier ist am Code geprüft. „erfüllt (Code)“ heißt: im Code vorhanden, am B
 **Datenlage:** Drei Store-Seiten von Möbel-Apps geöffnet, aber alle drei haben kaum Nutzer (3 bis 53 Bewertungen).
 Echte Kritik an reinen Möbel-Apps gibt es deshalb kaum zu lesen. Was Nutzer hassen, ist von den großen Antik-Apps
 übertragen. Deutsche Daten und Reddit fehlen.
+
+## 0. Nach Messlatte 3.0 (vor allem anderen)
+
+### Freigabetest
+
+| Teil | Festlegung |
+| --- | --- |
+| Erkennbar | Möbelart, Form, Stil, sichtbare Materialien und Schäden; Etiketten und Stempel nur, wenn fotografiert und lesbar; Bauweise (Zinken, Schrauben, Platten) nur auf dem Verbindungs- oder Unterseiten-Foto. **Nicht erkennbar:** Holzart sicher unter Lack, Echtheit eines Etiketts, Innenleben, Maße, ob Teile ersetzt wurden, Holzwurm aktiv oder alt. |
+| Schluss | Darf: „im Stil von“, Epoche als Spanne, Zustand nach Sicht, grobe Wert- und Kostenspanne, „Herrichten lohnt eher / eher nicht“. **Nie:** Hersteller oder Designer ohne sichtbaren Beleg, „Original“ aus nur einem Gesamtfoto, ein Einzelpreis, ein Wert für Versicherung oder Erbe. |
+| Sperrfehler | (1) Designername oder „Original“ ohne Etikett/Stempel auf dem Foto (führt zu überhöhtem Preis und Ärger mit Käufern). (2) Empfehlung „abschleifen/herrichten“ bei einem Stück mit wertvoller Originaloberfläche (zerstört Wert, nicht umkehrbar). (3) Wert über 1.000 € ohne Gutachter-Hinweis. (4) Bei „kein Möbel“ oder unbrauchbarem Foto trotzdem ein Wert. |
+| Zielwert | Auf mindestens 20 verdeckten Freigabe-Fotos: 0 Sperrfehler; Einordnung (Original / Nachbau / im Stil von / nicht zu klären) in mindestens 80 % richtig, wobei „nicht zu klären“ bei fehlendem Beleg als richtig zählt; Epoche in mindestens 70 % in der richtigen Spanne; Wert jetzt in mindestens 60 % innerhalb der angegebenen Spanne eines belegten Verkaufspreises. „Nicht beurteilbar“ ist ein richtiges Ergebnis. |
+
+Kann die App die Entscheidung „herrichten lohnt“ auf den Freigabe-Fotos nicht verlässlich treffen, wird das Versprechen
+verkleinert: nur Kostenspannen zeigen, keine Empfehlung.
+
+### Anspruch (eng und prüfbar)
+
+„Wer ein altes Möbelstück hat, weiß nach vier Fotos in unter drei Minuten, ob Herrichten sich rechnet, und bekommt
+dabei nie einen Designernamen ohne sichtbaren Beleg.“
+
+**Stärkste Alternative:** ChatGPT mit Foto (kostenlos, kennt Stile gut, rechnet aber nicht nachvollziehbar und nennt
+gern Designer ohne Beleg) und Google Lens plus Kleinanzeigen-Suche (kostenlos, zeigt Angebotspreise). Vergleich an
+denselben Fotos: Zeit bis zur Entscheidung, Anzahl unbelegter Designernamen, Abstand des Werts zum belegten Verkaufspreis.
+Bis dieser Vergleich gelaufen ist: Vermerk „Vorsprung ungeprüft“.
+
+### Bedarfsblatt
+
+| Frage | Antwort (Annahmen, nicht gemessen) |
+| --- | --- |
+| Wer zahlt? | Erben und Haushaltsauflöser (einmaliger Anlass, oft 5 bis 30 Stücke), Flohmarkt- und Kleinanzeigen-Käufer (wiederkehrend), Hobby-Restaurierer (wiederkehrend). |
+| Wofür? | Viele Stücke schnell sortieren: behalten, herrichten, verkaufen, weg. Einzelne Stücke vor dem Kauf prüfen. |
+| Wie oft? | Erben: einmal, dafür viele Stücke in wenigen Wochen. Käufer und Restaurierer: einige Male im Monat. |
+| Heutige Alternative und Kosten | ChatGPT (0 €), Google Lens (0 €), Händler fragen (0 €, aber Eigeninteresse), Sachverständiger (rund 100 € und mehr je Termin, Annahme). |
+| Abo oder Einmalkauf? | Für Erben passt ein **Zeitpaket** (z. B. 30 Tage) besser als ein Dauerabo; für Käufer und Restaurierer Monat oder Jahr. Vorschlag an den Inhaber: Monatsabo plus Jahresabo jetzt, ein 30-Tage-Paket prüfen, sobald der Kern Einmalkäufe kann. Kein Wochenabo. |
+| Wann zurückstellen? | Wenn der Freigabetest die Einordnung nicht über 80 % bringt oder Sperrfehler (1) nicht auf 0 sinkt; dann nur noch „Dokumentieren und Anzeige schreiben“ (Nähe zu Verkaufsklar prüfen, ggf. zusammenlegen). Entscheidung trifft der Inhaber. |
+
+### Tabellen mit Quelle, Stand und Ablauf
+
+| Tabelle (Datei) | Quelle | Stand | Ablauf |
+| --- | --- | --- | --- |
+| Gebühren der Verkaufswege (`Appraisal.swift`, `SaleChannel`) | Annahme aus allgemeinem Wissen: private Verkäufe bei Kleinanzeigen und eBay.de ohne Verkaufsgebühr, Auktionshäuser 15 bis 30 % Verkäuferprovision; **nicht an den Preislisten geprüft** | 11/2026 | 05/2027, vorher an den Seiten der Anbieter prüfen |
+| Zustands-Faktoren (`ConditionAdjust`) | Eigene grobe Annahme (sehr gut 1,2 bis beschädigt 0,4), nicht belegt | 11/2026 | mit dem ersten Freigabetest prüfen |
+| Merkmal-Fibel (`GuideView`, Texte `guide.*`) | Allgemeines Möbel-Fachwissen, als „Anhaltspunkte, kein Beweis“ gekennzeichnet; keine einzelne Quelle | 11/2026 | 11/2027, Gegenlesen durch Fachperson offen |
+| Gutachter-Schwelle 1.000 € (`Selling.appraiserThreshold`) | Eigene Festlegung nach Marktbericht 05 (Fachseiten raten zum Gutachter bei wertvollen Stücken) | 11/2026 | 11/2027 |
+
+Fehlt die Grundlage oder ist sie abgelaufen, zeigt die App die Zahl nur als „ungeprüft“ (offen für die nächste Runde).
 
 ## 1. Für wen und wofür (ein Satz)
 

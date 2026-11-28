@@ -34,6 +34,24 @@ dazu Flohmarkt-Käufer und Leute, die selbst herrichten.
   Holzwurm, Teak), ohne KI und ohne Abo.
 - Liste aller Stücke als Tabelle teilbar, auch ohne Abo.
 
+## Datenblatt (was das iPhone verlässt)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur das hier Genannte übertragen, erst nach der Zustimmung
+(Kern), über den Vermittler (Cloudflare Worker) an den KI-Dienst (derzeit OpenAI). Der Vermittler speichert nichts.
+
+| Feld | Wann | Inhalt | Warum |
+| --- | --- | --- | --- |
+| Fotos (1 bis 4) | jedes Gutachten | verkleinerte JPEGs ohne Ort und Kameradaten (Kern `ImagePrep`) | Bestimmung |
+| `photos` | jedes Gutachten | fester Text, welche Foto-Reihenfolge gemeint ist | Zuordnung der Fotos |
+| `goal` | jedes Gutachten, wenn beantwortet | Ziel aus dem Fragebogen (entscheiden, verkaufen, kaufen, herrichten) als fester englischer Satz | Empfehlung, Kaufpreis |
+| `skill` | jedes Gutachten | Geschick (keins, etwas, erfahren) als fester Satz | Art der Kosten |
+| `preferred_channels` | wenn gewählt | Kennungen der Verkaufswege | Empfehlung Verkaufsweg |
+| `description` | nur wenn der Nutzer etwas eintippt | freier Text „Was weißt du schon?“ oder „Ich weiß mehr dazu“ | eigenes Wissen (P5). **Färbt das Urteil:** die Anweisung behandelt es nur als Hinweis, nicht als Beleg; Freigabetest prüft, ob ein falscher Hinweis den Sperrfehler (1) auslöst |
+| `region`, Sprache | jedes Gutachten (Kern) | Land und Sprache des iPhones | Währung, Texte |
+
+Nicht übertragen: Maße, eigene Angaben beim Stück, Verkaufspreise, Kaufpreis, Notizen, Entscheidungen.
+Am gebauten Stand noch nicht geprüft (kein Aufruf vor Zustimmung, keiner nach Ablehnung): bis dahin gilt A17 als „teilweise“.
+
 ## Besonderheiten
 - Gebühren der Verkaufswege in `Sources/Appraisal.swift` (`SaleChannel`, Stand 11/2026, ohne Gewähr). Vor dem Start prüfen.
 - Gutachter-Hinweis ab 1.000 € möglicher Wert oder wenn die KI ihn rät.
