@@ -1,2 +1,3 @@
 # Änderung dieser Datei startet den verdeckten Freigabelauf (siehe qa/testfotos/FREIGABE.md).
 2026-11-28 erster Freigabelauf (13 Rezepte)
+2026-11-28 20:30 UTC Wiederwert-Pilot nach Messlatte 3.1 (feste Fotos; unveränderte Rezepte werden übersprungen)
