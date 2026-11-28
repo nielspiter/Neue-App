@@ -16,8 +16,11 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
   Zweitprüfung auf gpt-6.2-sol (Standard) und gpt-6.2-astra (Fokus-Gruppe) umgestellt.
 - **Neue Stränge und Ergebnisse:** unabhängiger Prüf-Strang „Apps unabhängig gegenprüfen“ gestartet. Kern-Runde 1
   fertig (A1 bis A4, A6, A9, A17, A21 im Kern). Test-Strang misst Kennzahlen (12 Rezepte mit je 20 bis 22 Testfotos).
-- **Punktzahlen:** keine neuen bestätigten. Vorläufige Selbstnoten: Farbsaison 85, Haarbild 83, Rasenrat 81,
-  Stilfaden 81 (nach Deckelung etwa 71), Haltungscheck 80, Habgut 80, Fundwert 76. Bestätigung durch den Prüf-Strang.
+- **Punktzahlen, vom unabhängigen Prüfer bestätigt (Selbstnote in Klammern):** Haarbild 64,5 (83), Stilfaden 60,9
+  (81), Fundwert 58,2 (76), Rasenrat 56,0 (81), Haltungscheck 52,5 vorläufig (80). Die Selbstnoten lagen 18 bis 28
+  Punkte zu hoch. Noch ungeprüft: Farbsaison 85, Habgut 80. Übersicht: `docs/qualitaet/gegenpruefung.md`.
+- **Messlatte 2.1 (aus der Gegenprüfung):** Mustersatz A17 ehrlicher gefasst; Pflicht-Belegfotos je App; Texte gegen
+  das eigene Soll prüfen (drei Apps versprachen eine verbotene Note).
 - **Verteilte Aufträge:** Marktfunde je App in `SOLL.md` bzw. `docs/soll/` unter „Neue Marktfunde (Runde 3)“; Kern:
   Fotoprüfung auf dem iPhone und „War das richtig?“; Test-Strang: Kennzahlen; Bau-Strang: Selbstnoten als vorläufig.
 - **Offen für Runde 4:** bestätigte Punktzahlen des Prüfers übernehmen; Apps auf Kern-Runde 1 umstellen und neu
