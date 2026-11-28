@@ -13,6 +13,8 @@ struct HomeView: View {
     var onOpenPantry: () -> Void = {}
 
     private var urgent: [PantryItem] { pantry.filter { $0.daysLeft() <= 2 } }
+    @Query private var allPantry: [PantryItem]
+    private var weekValue: Double { Pantry.valueUsedThisWeek(allPantry) }
 
     private var cookedWeek: Int { Achievements.cookedThisWeek(recipes) }
     private var goal: Int { Achievements.weeklyGoal }
@@ -59,6 +61,11 @@ struct HomeView: View {
                     Text(cookedWeek >= goal ? T("home.week.done") : T("home.week.left", goal - cookedWeek))
                         .font(theme.font(.subheadline))
                         .foregroundStyle(.secondary)
+                    if weekValue > 0 {
+                        Text(T("home.week.saved", LocalMoney.local(weekValue)))
+                            .font(theme.font(.footnote, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                    }
                     if !core.purchases.hasAccess {
                         InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
                     }

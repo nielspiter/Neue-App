@@ -44,6 +44,7 @@ private struct PantryList: View {
     private var items: [PantryItem]
     let onScan: () -> Void
     @State private var showAdd = false
+    @State private var editing: PantryItem?
 
     private func group(_ urgencies: [Pantry.Urgency]) -> [PantryItem] {
         items.filter { urgencies.contains(Pantry.urgency(daysLeft: $0.daysLeft())) }
@@ -71,11 +72,14 @@ private struct PantryList: View {
                     section(T("pantry.group.today"), urgent)
                     section(T("pantry.group.soon"), soon)
                     section(T("pantry.group.fine"), fine)
-                    Text(T("pantry.hint"))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
+                    SwiftUI.Section {
+                        DisclosureGroup(T("pantry.dates.title")) {
+                            Text(T("pantry.dates.body")).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .font(theme.font(.subheadline, weight: .semibold))
+                    } footer: {
+                        Text(T("pantry.hint"))
+                    }
                 }
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
@@ -88,6 +92,7 @@ private struct PantryList: View {
             }
         }
         .sheet(isPresented: $showAdd) { AddPantryItemSheet().presentationDetents([.medium]) }
+        .sheet(item: $editing) { item in EditPantryItemSheet(item: item).presentationDetents([.medium]) }
     }
 
     @ViewBuilder
@@ -95,7 +100,9 @@ private struct PantryList: View {
         if !list.isEmpty {
             SwiftUI.Section(title) {
                 ForEach(list) { item in
-                    PantryRow(item: item)
+                    Button { editing = item } label: { PantryRow(item: item) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(T("pantry.edit.hint"))
                         .swipeActions(edge: .leading) {
                             Button { mark(item, used: true) } label: { Label(T("pantry.used"), systemImage: "checkmark") }
                                 .tint(theme.accent)
@@ -145,6 +152,11 @@ struct PantryRow: View {
                 Text(item.name).font(theme.font(.body, weight: .semibold))
                 if !item.amount.isEmpty {
                     Text(item.amount).font(.caption).foregroundStyle(.secondary)
+                }
+                if item.category == "meat_fish" {
+                    Label(T("pantry.meatWarn"), systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.red)
                 }
             }
             Spacer()
@@ -215,6 +227,39 @@ private struct AddPantryItemSheet: View {
                         dismiss()
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
+    }
+}
+
+/// Haltbarkeit und Menge frei ändern (die Schätzung aus dem Foto ist nur ein Vorschlag).
+private struct EditPantryItemSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Bindable var item: PantryItem
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField(T("pantry.add.name"), text: $item.name)
+                TextField(T("pantry.add.amount"), text: $item.amount)
+                DatePicker(T("pantry.edit.date"), selection: $item.useBy, displayedComponents: .date)
+                if item.category == "meat_fish" {
+                    Text(T("pantry.meatWarn.long")).font(.footnote).foregroundStyle(.red)
+                } else {
+                    Text(T("pantry.edit.note")).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle(T("pantry.edit"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.done")) {
+                        try? context.save()
+                        Task { await PantryReminder.refresh(context: context) }
+                        dismiss()
+                    }
                 }
             }
         }
