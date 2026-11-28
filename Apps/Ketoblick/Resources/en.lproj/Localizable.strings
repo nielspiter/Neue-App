@@ -27,9 +27,9 @@
 "paywall.headline.plan" = "Your budget: %@ g a day. Check every meal before you eat";
 "paywall.sub" = "Free forever: logging without a photo, the light, week and milestones. The subscription unlocks unlimited photos and descriptions.";
 "paywall.b.scans" = "Photograph and analyse unlimited meals";
+"paywall.b.describe" = "Describe meals in one sentence, no photo needed";
+"paywall.b.hidden" = "Follow-up on hidden carbs in sauces and breading";
 "paywall.b.swaps" = "Low-carb swap for every photo, applied instantly";
-"paywall.b.light" = "Budget traffic light before you eat";
-"paywall.b.week" = "Weekly history, streaks and milestones";
 
 /* Badges */
 "badge.first_scan" = "First look";

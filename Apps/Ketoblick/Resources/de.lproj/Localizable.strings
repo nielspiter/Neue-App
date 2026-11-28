@@ -27,9 +27,9 @@
 "paywall.headline.plan" = "Dein Budget: %@ g am Tag. Prüf jede Mahlzeit, bevor du isst";
 "paywall.sub" = "Gratis bleiben: Eintragen ohne Foto, Ampel, Woche und Etappen. Das Abo schaltet unbegrenzt Fotos und Beschreibungen frei.";
 "paywall.b.scans" = "Unbegrenzt Mahlzeiten fotografieren und auswerten";
+"paywall.b.describe" = "Mahlzeiten in einem Satz beschreiben, ohne Foto";
+"paywall.b.hidden" = "Nachfrage zu versteckten Kohlenhydraten in Soße und Panade";
 "paywall.b.swaps" = "Low-Carb-Tausch zu jedem Foto, sofort eingerechnet";
-"paywall.b.light" = "Budget-Ampel vor dem Essen";
-"paywall.b.week" = "Wochenverlauf, Serien und Etappen";
 
 /* Abzeichen */
 "badge.first_scan" = "Erster Blick";
