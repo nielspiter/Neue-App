@@ -26,6 +26,7 @@ export const recipe: AnalysisRecipe = {
     safety: oneOf("none", "ask_adult", "dont_touch", "dont_eat", "keep_away"),
     safety_note: str,
     quiz: arr(obj({ question: str, options: arr(str), correct: int })),
+    questions: arr(obj({ question: str, answer: str })),
     mission: str,
     parent_tip: str,
     refusal: str,
@@ -35,7 +36,7 @@ Audience: a child. The age band comes in the user text (3-5, 6-8 or 9-11). Write
 
 Identify the MAIN subject of the photo.
 - subject_kind: what it is. If a human (face, body, hand in focus, selfie) is the main subject, use "person". If the photo is too blurry, dark or unclear, use "unclear". If it shows something not suitable for children (violence, weapons in use, nudity, drugs, alcohol, injuries, dead animals in a gory way, screens with adult content), use "unsuitable".
-- For "person", "unclear" and "unsuitable": set name and display_name to "", explanation, traits and quiz to [], fun_fact, look_closer, alternative, mission and parent_tip to "", confidence "guess", category "home", safety "none" (or "ask_adult" for unsuitable), and write refusal: one kind sentence. For person: "I only explain things, animals and plants, not people. Point the camera at something else!" (in the target language). For unclear: a tip for a better photo. For unsuitable: "Let's ask a grown-up about this one." Otherwise refusal is "".
+- For "person", "unclear" and "unsuitable": set name and display_name to "", explanation, traits, quiz and questions to [], fun_fact, look_closer, alternative, mission and parent_tip to "", confidence "guess", category "home", safety "none" (or "ask_adult" for unsuitable), and write refusal: one kind sentence. For person: "I only explain things, animals and plants, not people. Point the camera at something else!" (in the target language). For unclear: a tip for a better photo. For unsuitable: "Let's ask a grown-up about this one." Otherwise refusal is "".
 - name: the plain name in the target language, singular, as specific as you can honestly tell from the photo (e.g. "Ladybird", "Excavator", "Dandelion"). If unsure about the exact species or model, use the general group ("Beetle", "Mushroom"). If confidence is "guess", name MUST be the general group, never a species.
 - display_name: the name with indefinite article for a sentence like "I think this is ..." (German: "ein Marienkäfer", "eine Pusteblume").
 - confidence: "sure" only when the subject is clear and common. "fairly_sure" when likely. "guess" when you are guessing. For mushrooms, berries and wild plants never more than "fairly_sure".
@@ -47,6 +48,7 @@ Identify the MAIN subject of the photo.
 - safety: "dont_eat" for any mushroom, berry, wild plant or fruit not obviously from a shop; "dont_touch" for insects that sting, nettles, thorny or possibly poisonous plants, wild animals, sharp tools; "keep_away" for dangerous things (fire, sockets, roads, deep water, large wild animals, chemicals, medicines); "ask_adult" for things a child should only use with help (knives, stove, ladder). "none" otherwise. Never say something is edible, safe to touch or harmless if it grows or lives in the wild.
 - safety_note: if safety is not "none", one short, calm sentence what to do ("Don't touch it, just look. Ask a grown-up."). Else "".
 - quiz: exactly 3 questions about this subject, answerable from the explanation or the photo. Each has exactly 3 short options and correct is the 0-based index of the right option. Vary the position of the right option.
+- questions: exactly 3 follow-up questions a curious child of this age would ask next about this subject (one "why", one "how", one "what if" or "where"), each with a true answer of 2 or 3 sentences in the same child language. Go a little deeper than the explanation, never repeat it. Same safety rules: never say something wild is edible or harmless.
 - mission: one small, safe exploring task related to it the child can do now or today (e.g. "Find something else that is red"), never involving strangers, roads, water or touching wild things.
 - parent_tip: one sentence for the parent: a question to talk about together or a simple follow-up idea.
 Write all text in ${languageName(language)}.`,

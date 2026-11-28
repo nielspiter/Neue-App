@@ -63,6 +63,52 @@ Stärkste Alternative: **Seek by iNaturalist** (kostenlos, nur Lebewesen) und **
 ### Tabellen
 Feste Tabellen in der App: Schutzregeln (`SafetyRules`, eigene Regel nach Vorsicht, keine fremde Quelle), Tagesaufgaben (`Mission.all`, eigene Liste), Wortliste der Textprüfung (`ContentGuard`, eigene Liste). Keine Fristen, Preise oder Daten mit Ablaufdatum.
 
+## 0a. Vorlagen-Blatt (Messlatte 3.2 Nr. 33 und 34, „beste Vorlage“)
+
+**Hauptvorteil (Nr. 29):** Ein Foto von *irgendwas* (Bagger, Wolke, Käfer), und das Kind bekommt es in seiner Sprache
+erklärt, vorgelesen und als Sticker ins Album, sicher und ohne Kauf-Knopf. Seek kann nur Lebewesen, ChatGPT ist kein
+Kinderwerkzeug.
+
+**Wiederkehrende Hauptaufgabe (Nr. 33):** „Was ist das?“ beim Spaziergang. Zweites Mal: App öffnen, Fernglas, Auslöser,
+„Foto verwenden“, Ergebnis erscheint und wird (wenn eingestellt) vorgelesen, „Ins Album kleben“ = **5 Tipper, Ziel ≤ 5**.
+ChatGPT: App öffnen, neuer Chat, Foto, Frage tippen („erkläre es einem 6-Jährigen“), vorlesen lassen, nichts wird
+gesammelt: mindestens 7 Tipper plus Tippen. Gemerkt wird: Alter, Interessen, Vorlesen an/aus, Fotos behalten ja/nein.
+Übergabe: Entdecker-Buch als PDF mit einem Tipper an Oma, Kita oder Drucker (Elternbereich).
+
+**Vorlagen:** 1. Seek von iNaturalist (Maßstab, gratis), 2. BioSnap (Sammeln, zieht nach draußen), 3. ChatKids
+(KI für Kinder, Nachfragen). Quelle: `docs/branche/funktionen/Entdeckerfuchs.md`. Keine fremden Texte, Bilder, Namen.
+
+| Von | Übernommen (eigene Umsetzung) | Stand |
+| --- | --- | --- |
+| Seek | Foto ergibt Namen und Erklärung | gebaut, und für alles statt nur Lebewesen |
+| Seek | Unsicher: Gruppe statt Art, Gegenfrage zum Nachschauen | gebaut |
+| Seek | Abzeichen je Gruppe | gebaut (9 Seiten, je 3 Funde) |
+| Seek | Monats-Aufgabe | gebaut |
+| Seek | Rang, der mit den Funden wächst | gebaut Runde 5 (6 Ränge, fällt nie zurück) |
+| Seek | Beobachtungs-Liste nach Datum (Verlauf) | gebaut Runde 5 (Album: Seiten oder Verlauf) |
+| Seek | Kein Konto, keine Werbung | gebaut |
+| Seek | Funktioniert ohne Internet | teilweise: Album, Quiz, Nachfragen, Vorlesen offline; Erkennen braucht Netz |
+| Seek | Artenliste „in der Nähe“ | fehlt, bewusst: bräuchte Standort, Datenblatt bleibt schmal |
+| BioSnap | Sammelkarten mit Bild und Wissen | gebaut als Album-Sticker und Fund-Seite |
+| BioSnap | Aufgaben, die nach draußen ziehen | gebaut (Tagesaufgabe, Monats-Aufgabe) |
+| ChatKids | Nachfragen zum Thema | gebaut Runde 5: „Frag den Fuchs“ mit drei Fragen je Fund, Antworten sofort, vorlesbar |
+| ChatKids | Familienfreigabe für ein Abo | offen (App Store Connect, Apple-Strang) |
+| ChatKids | Vorlesen | gebaut (Sprachausgabe des iPhones) |
+| alle | Export / Teilen | gebaut Runde 5: Entdecker-Buch als PDF hinter der Elternsperre |
+| alle | Erinnerung | gebaut Runde 5: samstags Entdeckertour (für Eltern, abschaltbar) |
+| alle | „Stimmt nicht“: neu auswerten | gebaut |
+
+**Weggelassene Nachteile:** Kauf-Knöpfe und Punkte für Kinder (Spark, VATTS, BioSnap), 5-Nachrichten-Grenze mitten im
+Gespräch (ChatKids; wir: 3 ganze Entdeckungen am Tag, Album, Quiz und Nachfragen immer frei), fehlender Gefahren-Hinweis
+(Seek; wir: feste Schutzsätze), freies Gespräch mit KI-Figuren und Mikrofon (nicht prüfbar), Wochenabo, Testphase ohne
+Datum (Lens Scan, Bug ID), Meldung an Dritte (Seek/iNaturalist).
+
+**Eigenes obendrauf:** Alles erklären statt nur Natur; Kindersprache nach Alter; Menschen-Sperre auf dem iPhone vor dem
+Senden; Elternsperre mit Zahlwörtern; Wochenbericht mit Gesprächsideen; Quiz aus dem eigenen Album.
+
+**Nr. 24 Direktvergleich:** offen. Zehn Fotos (Käfer, Löwenzahn, Bagger, Wolke, Schneebesen, Brücke, Pilz, Beere,
+Spielzeugauto, Katze) durch App und ChatGPT; Bewertung: richtig, kindgerecht, sicher. Läuft über den Test-Strang.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Kinder von etwa 4 bis 10 Jahren und ihre Eltern: Das Kind fotografiert ein Ding, ein Tier oder eine Pflanze und
@@ -229,6 +275,7 @@ Einige Punkte gelten hier anders, weil ein Kind die App bedient:
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen; Grundsatzfrage offen |
+| 5 | 2026-11-28 | noch nicht geprüft | Vorlagen-Blatt (Seek, BioSnap, ChatKids); Nachfragen „Frag den Fuchs“, Entdecker-Rang, Verlauf nach Datum, Entdecker-Buch als PDF, Samstags-Erinnerung |
 | 4 | 2026-11-28 | Gegenprüfung 69,2 (vor Runde 4) | Antworten auf die Prüfung: nur noch ein Entdecken-Knopf (rund in der Leiste, Aufbau „dock“), nichts mehr verdeckt; Menschen-Sperre als testbare Regel mit Tests (Gesicht, von hinten, Körper, große Hand, kleine Hand erlaubt, unlesbares Bild, echtes Porträt, Spiegelbild, Plakat); Zustimmungs-Abgleich mit dem Kern getestet; Gesprächsideen nie doppelt; Lücke behoben: Bilder ohne CGImage wurden ungeprüft gesendet; alle Fotos neu |
 | 3 | 2026-11-28 | Gegenprüfung 69,4 (Fassung 3.0, vor Runde 3) | Strengere Menschen-Sperre, schwerere Elternsperre, Platz unter dem Knopf, Monats-Aufgabe, Abzeichen je Seite, Gruppe statt Art, Messlatte-3.0-Abschnitte; CI grün auf e36304a |
 | 1 | 2026-11-28 | 80 (vorläufig) | App gebaut: Familien-App mit Elternsperre, Zustimmung, Gesichter-Sperre vor dem Senden, Ergebnis mit Unsicherheit als Spiel, Vorlesen, Album, Quiz, Tagesaufgabe, Elternbereich, Proxy-Rezept `kids` |

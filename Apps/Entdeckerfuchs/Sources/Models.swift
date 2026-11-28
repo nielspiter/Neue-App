@@ -18,6 +18,12 @@ struct QuizQuestion: Codable, Hashable {
     }
 }
 
+/// Nachfrage eines neugierigen Kindes mit Antwort ("Warum ...?"). Kommt mit der ersten Antwort, kostet nichts extra.
+struct FollowUp: Codable, Hashable {
+    var question: String
+    var answer: String
+}
+
 struct FindAnalysis: Codable, Hashable {
     var subjectKind: String
     var name: String
@@ -35,11 +41,15 @@ struct FindAnalysis: Codable, Hashable {
     var mission: String
     var parentTip: String
     var refusal: String
+    /// Optional, damit ältere gespeicherte Funde (ohne Nachfragen) weiter lesbar sind.
+    var questions: [FollowUp]?
+
+    var followUps: [FollowUp] { questions ?? [] }
 
     enum CodingKeys: String, CodingKey {
         case subjectKind = "subject_kind", name, displayName = "display_name", category, confidence
         case lookCloser = "look_closer", alternative, explanation, funFact = "fun_fact", traits, safety
-        case safetyNote = "safety_note", quiz, mission, parentTip = "parent_tip", refusal
+        case safetyNote = "safety_note", quiz, mission, parentTip = "parent_tip", refusal, questions
     }
 
     /// Menschen, unklare und ungeeignete Fotos werden nie erklärt und kosten keine Gratis-Entdeckung.
@@ -67,6 +77,11 @@ struct FindAnalysis: Codable, Hashable {
         if copy.displayName.isEmpty { copy.displayName = copy.name }
         copy.explanation = copy.explanation.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.prefix(3).map { $0 }
         copy.quiz = copy.quiz.filter(\.isValid).prefix(3).map { $0 }
+        copy.questions = copy.followUps
+            .map { FollowUp(question: $0.question.trimmingCharacters(in: .whitespacesAndNewlines),
+                            answer: $0.answer.trimmingCharacters(in: .whitespacesAndNewlines)) }
+            .filter { !$0.question.isEmpty && !$0.answer.isEmpty }
+            .prefix(3).map { $0 }
         copy.traits = Array(Set(copy.traits.filter { Trait(rawValue: $0) != nil })).sorted()
         if ["fungus", "plant"].contains(copy.subjectKind), copy.certainty == .sure { copy.confidence = Certainty.fairlySure.rawValue }
         if copy.certainty == .sure { copy.lookCloser = ""; copy.alternative = "" }
@@ -74,6 +89,7 @@ struct FindAnalysis: Codable, Hashable {
             copy.explanation = []
             copy.quiz = []
             copy.traits = []
+            copy.questions = []
         }
         return copy
     }
@@ -469,6 +485,7 @@ enum ContentGuard {
         var a = analysis
         let all = [a.name, a.displayName, a.funFact, a.mission, a.parentTip, a.lookCloser, a.alternative]
             + a.explanation + a.quiz.flatMap { [$0.question] + $0.options }
+            + a.followUps.flatMap { [$0.question, $0.answer] }
         if all.contains(where: { contains($0, any: blocked) }) {
             a.subjectKind = "unsuitable"
             a.name = ""
@@ -480,12 +497,14 @@ enum ContentGuard {
             a.funFact = ""
             a.mission = ""
             a.parentTip = ""
+            a.questions = []
             return a
         }
         a.explanation = a.explanation.filter { !contains($0, any: falseSafety) }
         if contains(a.funFact, any: falseSafety) { a.funFact = "" }
         if contains(a.safetyNote, any: falseSafety) { a.safetyNote = "" }
         a.quiz = a.quiz.filter { q in !([q.question] + q.options).contains { contains($0, any: falseSafety) } }
+        a.questions = a.followUps.filter { !contains($0.question, any: falseSafety) && !contains($0.answer, any: falseSafety) }
         return a
     }
 }

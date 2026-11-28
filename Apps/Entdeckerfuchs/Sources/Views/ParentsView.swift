@@ -12,6 +12,7 @@ struct ParentsView: View {
     @AppStorage("kids.keepPhotos") private var keepPhotos = false
     @State private var profile = FamilyProfile(answers: OnboardingStore.load())
     @State private var showConsent = false
+    @AppStorage(WeekendReminder.key) private var weekendReminder = false
     let unlocked: Bool
     let onUnlock: () -> Void
     let onLeave: () -> Void
@@ -21,6 +22,7 @@ struct ParentsView: View {
             NavigationStack {
                 CoreSettingsView(onDeleteAllData: deleteAll) {
                     weekSection
+                    bookSection
                     childSection
                     photoSection
                     consentSection
@@ -83,6 +85,35 @@ struct ParentsView: View {
             if result.count == limit { break }
         }
         return result
+    }
+
+    /// Entdecker-Buch (PDF) und Erinnerung: das Ergebnis mit einem Tipper zu Oma, Kita oder Drucker.
+    private var bookSection: some View {
+        Section {
+            ShareLink(item: book, preview: SharePreview(T("book.file"), image: Image(systemName: "book.closed.fill"))) {
+                Label(T("parents.book"), systemImage: "book.closed.fill")
+            }
+            .disabled(finds.isEmpty)
+            Toggle(isOn: Binding(get: { weekendReminder }, set: { on in
+                weekendReminder = on
+                Task { weekendReminder = await WeekendReminder.set(on) }
+            })) {
+                Label(T("parents.reminder"), systemImage: "bell.fill")
+            }
+            .tint(theme.accent)
+        } header: {
+            Text(T("parents.share"))
+        } footer: {
+            Text(T("parents.share.footer"))
+        }
+    }
+
+    private var book: ExplorerBook {
+        ExplorerBook(title: T("book.title"), entries: finds.reversed().map { find in
+            let a = find.analysis
+            return BookEntry(name: find.name, date: find.date, category: find.category.title,
+                             explanation: a?.explanation ?? [], funFact: a?.funFact ?? "", photo: find.photo)
+        })
     }
 
     private var childSection: some View {
@@ -153,5 +184,7 @@ struct ParentsView: View {
         badges.reset()
         ParentConsent.withdraw(core: core)
         UserDefaults.standard.removeObject(forKey: "kids.keepPhotos")
+        weekendReminder = false
+        Task { _ = await WeekendReminder.set(false) }
     }
 }

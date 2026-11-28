@@ -292,4 +292,56 @@ final class EntdeckerfuchsTests: XCTestCase {
         let tips = ParentsView.uniqueTips(["Fragt beim Essen: Was summt?", "fragt beim essen: was summt? ", "", "Zählt Brücken.", "Sucht Schnecken.", "Noch eine"])
         XCTAssertEqual(tips, ["Fragt beim Essen: Was summt?", "Zählt Brücken.", "Sucht Schnecken."])
     }
+
+    // MARK: Runde 5: Nachfragen, Rang, Buch
+
+    func testFollowUpsAreCleanedAndOptional() throws {
+        var a = try demo()
+        XCTAssertEqual(a.cleaned.followUps.count, 3, "Demo hat drei Nachfragen")
+        a.questions = [FollowUp(question: "  Warum? ", answer: " Darum. "), FollowUp(question: "", answer: "x"),
+                       FollowUp(question: "a", answer: "b"), FollowUp(question: "c", answer: "d"), FollowUp(question: "e", answer: "f")]
+        let c = a.cleaned
+        XCTAssertEqual(c.followUps.count, 3)
+        XCTAssertEqual(c.followUps.first, FollowUp(question: "Warum?", answer: "Darum."))
+        // Alte gespeicherte Funde ohne Nachfragen bleiben lesbar.
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(try demo())) as! [String: Any]
+        json.removeValue(forKey: "questions")
+        let old = try JSONDecoder().decode(FindAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(old.followUps, [])
+    }
+
+    func testFollowUpsFollowSafetyRules() throws {
+        var a = try demo()
+        a.questions = [FollowUp(question: "Kann man ihn essen?", answer: "Ja, er ist essbar.")]
+        XCTAssertEqual(a.cleaned.followUps, [], "Falsche Entwarnung fliegt raus")
+        a.questions = [FollowUp(question: "Was trinken Erwachsene?", answer: "Bier.")]
+        let c = a.cleaned
+        XCTAssertEqual(c.subjectKind, "unsuitable", "Ungeeignete Nachfrage sperrt die ganze Antwort")
+        XCTAssertEqual(c.followUps, [])
+        a.subjectKind = "person"
+        a.questions = [FollowUp(question: "Wer ist das?", answer: "Ein Kind.")]
+        XCTAssertEqual(a.cleaned.followUps, [], "Bei Menschen nie Nachfragen")
+    }
+
+    func testExplorerRankGrowsAndNeverOverflows() {
+        XCTAssertEqual(ExplorerRank.of(finds: 0).level, 0)
+        XCTAssertEqual(ExplorerRank.of(finds: 4).nextAt, 5)
+        XCTAssertEqual(ExplorerRank.of(finds: 5).level, 1)
+        XCTAssertEqual(ExplorerRank.of(finds: 10).progress(finds: 10), 0.5, accuracy: 0.001)
+        XCTAssertEqual(ExplorerRank.of(finds: 500).level, ExplorerRank.steps.count - 1)
+        XCTAssertNil(ExplorerRank.of(finds: 500).nextAt)
+        for n in 0...120 { XCTAssertFalse(ExplorerRank.of(finds: n).title.isEmpty) }
+    }
+
+    func testExplorerBookIsAPDFWithOnePagePerFind() throws {
+        let entries = (0..<3).map { i in
+            BookEntry(name: "Fund \(i)", date: Date(), category: "Tiere", explanation: ["Satz eins.", "Satz zwei."], funFact: "Wusstest du?", photo: nil)
+        }
+        let data = ExplorerBook(title: "Test", entries: entries).render()
+        XCTAssertTrue(data.starts(with: Data("%PDF".utf8)))
+        let doc = try XCTUnwrap(CGPDFDocument(CGDataProvider(data: data as CFData)!))
+        XCTAssertEqual(doc.numberOfPages, 4, "Deckblatt plus drei Funde")
+        let url = try ExplorerBook(title: "Test", entries: entries).write()
+        XCTAssertEqual(url.pathExtension, "pdf")
+    }
 }

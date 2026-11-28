@@ -59,6 +59,9 @@ struct FindResultView: View {
                 }
                 explanationCard
                 if !analysis.funFact.isEmpty { funFactCard }
+                if !analysis.followUps.isEmpty {
+                    FollowUpBlock(followUps: analysis.followUps, reader: reader, bigText: profile.ageBand == .small)
+                }
                 if !analysis.quiz.isEmpty { quizCard }
                 if !analysis.mission.isEmpty { missionCard }
                 Text(T("result.ai"))

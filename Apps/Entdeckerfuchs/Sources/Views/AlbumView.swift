@@ -10,28 +10,77 @@ struct AlbumView: View {
     let onDiscover: () -> Void
 
     private let columns = [GridItem(.adaptive(minimum: 150), spacing: 14)]
+    enum Mode: Hashable { case pages, timeline }
+    @State private var mode: Mode = UserDefaults.standard.string(forKey: "albumMode") == "timeline" ? .timeline : .pages
+
+    /// Verlauf: alle Funde nach Tagen, neueste oben (wie ein Entdecker-Tagebuch).
+    @ViewBuilder private var timeline: some View {
+        if finds.isEmpty {
+            EmptyStateView(systemImage: "calendar", title: T("album.empty.title"), message: T("album.empty.body"),
+                           actionTitle: T("home.discover"), action: onDiscover)
+        } else {
+            let days = Dictionary(grouping: finds) { Calendar.current.startOfDay(for: $0.date) }
+            ForEach(days.keys.sorted(by: >), id: \.self) { day in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(.secondary)
+                    ForEach(days[day] ?? []) { find in
+                        NavigationLink {
+                            FindDetailView(find: find)
+                        } label: {
+                            HStack(spacing: 14) {
+                                FindThumb(find: find, size: 52)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(find.name).font(theme.font(.headline, weight: .semibold))
+                                    Text(find.category.title).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                            }
+                            .padding(12)
+                            .cardSurface()
+                            .accessibilityElement(children: .combine)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text(T("album.count", finds.count, FindCategory.allCases.filter { c in finds.contains { $0.category == c } }.count))
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                    LazyVGrid(columns: columns, spacing: 14) {
-                        ForEach(FindCategory.allCases) { category in
-                            NavigationLink(value: category) {
-                                pageTile(category)
-                            }
-                            .buttonStyle(.plain)
-                        }
+                    RankCard(count: finds.count)
+                    Picker(T("album.mode"), selection: $mode) {
+                        Text(T("album.mode.pages")).tag(Mode.pages)
+                        Text(T("album.mode.timeline")).tag(Mode.timeline)
                     }
-                    SectionHeader(T("album.badges"))
-                    BadgeGrid(store: badges)
+                    .pickerStyle(.segmented)
+                    if mode == .pages {
+                        Text(T("album.count", finds.count, FindCategory.allCases.filter { c in finds.contains { $0.category == c } }.count))
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                        LazyVGrid(columns: columns, spacing: 14) {
+                            ForEach(FindCategory.allCases) { category in
+                                NavigationLink(value: category) {
+                                    pageTile(category)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        SectionHeader(T("album.badges"))
+                        BadgeGrid(store: badges)
+                    } else {
+                        timeline
+                    }
                 }
                 .padding(20)
             }
             .screenBackground()
+            .onChange(of: mode) { _, new in UserDefaults.standard.set(new == .timeline ? "timeline" : "pages", forKey: "albumMode") }
             .navigationTitle(T("tab.album"))
             .navigationDestination(for: FindCategory.self) { category in
                 AlbumPageView(category: category, finds: finds.filter { $0.category == category }, onDiscover: onDiscover)
@@ -135,6 +184,9 @@ struct FindDetailView: View {
                         .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .cardSurface()
+                    }
+                    if !analysis.followUps.isEmpty {
+                        FollowUpBlock(followUps: analysis.followUps, reader: reader)
                     }
                 }
             }
