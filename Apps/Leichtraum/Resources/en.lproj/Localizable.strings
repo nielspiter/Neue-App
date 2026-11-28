@@ -183,6 +183,7 @@
 "space.done.label" = "done";
 "space.after" = "Take after photo";
 "space.after.again" = "New after photo";
+"space.after.delete" = "Delete only the after photo";
 "space.delete" = "Delete space";
 "space.delete.confirm" = "Delete this space with photos and plan?";
 "space.sold" = "Sold for roughly %@ (middle of the estimate)";

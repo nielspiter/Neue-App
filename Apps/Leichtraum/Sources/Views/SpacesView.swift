@@ -93,6 +93,16 @@ struct SpaceDetailView: View {
                     Label(space.afterPhoto == nil ? T("space.after") : T("space.after.again"), systemImage: "rectangle.split.2x1.fill")
                 }
                 .buttonStyle(.secondary)
+                if space.afterPhoto != nil {
+                    Button(T("space.after.delete"), role: .destructive) {
+                        space.afterPhoto = nil
+                        space.afterScore = nil
+                        space.finishedAt = nil
+                        try? context.save()
+                    }
+                    .font(.footnote)
+                    .frame(maxWidth: .infinity)
+                }
                 Button(T("space.delete"), role: .destructive) { confirmDelete = true }
                     .font(.footnote)
                     .frame(maxWidth: .infinity)

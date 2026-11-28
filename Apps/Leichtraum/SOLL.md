@@ -1,6 +1,6 @@
 # Soll-Konzept: Leichtraum
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **75,2 von 100** (Grundniveau 70 erreicht; Sperrpunkte A19
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **76,9 von 100** (Grundniveau 70 erreicht; Sperrpunkte A19
 noch ungeprüft, A3/A4 hängen an der Bezahlseite des Kerns und sind nicht am Foto geprüft)
 
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Leichtraum“.
@@ -31,7 +31,7 @@ Vermutete Lücke: Plan aus dem Foto des eigenen Zimmers, in sehr kleine Schritte
 | --- | --- | --- | --- |
 | P1 | Aufgaben beziehen sich auf sichtbare Dinge im Foto | Ergebnis nennt Zonen und Gegenstände aus dem Bild | **erfüllt.** Zonen, 4 bis 14 Gegenstände, Aufgaben je Zone (`proxy/src/recipes/declutter.ts`, `PlanResultView.swift`) |
 | P2 | Kleine Schritte mit Zeitangabe und Abhaken | Block mit Uhr, Schritte zum Abhaken | **erfüllt.** `FocusTimerView.swift`, Länge 5/15/30 Minuten aus dem Fragebogen |
-| P3 | Vorher/Nachher zuverlässig gespeichert und löschbar | Vergleich mit Schieberegler; Raum löschen entfernt beide Fotos | **teilweise.** Vergleich und Löschen des ganzen Raums vorhanden; einzelnes Nachher-Foto nicht getrennt löschbar |
+| P3 | Vorher/Nachher zuverlässig gespeichert und löschbar | Vergleich mit Schieberegler; Raum löschen entfernt beide Fotos | **erfüllt.** Vergleich mit Schieberegler; ganzer Raum oder nur das Nachher-Foto löschbar (`SpacesView.swift`) |
 | P4 | Fortschritt und Serie | Wochen-Leiste, Serie, Erfolge | **erfüllt.** `HomeView.swift`, `OtherViews.swift` |
 
 ## 4. Vorsprung
@@ -64,14 +64,13 @@ Rechenweg wie in `docs/MESSLATTE.md`.
   mit Korrekturen), A12, A13 (keine Quelle/Stand bei Verkaufswerten).
 - Nische (Teil B5, 20 Punkte; Punkt 3 Inventar passt nicht): **13,3** (4 von 6). Teilweise: B5.1 (Spanne und
   Sicherheit, aber keine Preisquelle), B5.2 (Beschreibungsfeld vor dem Foto, kein Neu-Auswerten).
-- Eigenes Soll (40 Punkte): **33,3** (20 von 24).
+- Eigenes Soll (40 Punkte): **35,0** (21 von 24).
 - Offene Sperrpunkte: A19 (Rundgang-Roboter), A3/A4 am Foto bestätigen.
 
 ## 7. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
-| 1 | 2026-11-28 | 75,2 | Erste Fassung: vier Kisten, Blöcke mit Uhr, Vorher/Nachher, Zustimmung vor dem ersten Foto (A21), ehrlicher Datenschutz-Satz (A17), Sicherheitsstufe (A7), Kisten-Liste teilen (B5.4), „Dein Warum“ |
+| 1 | 2026-11-28 | 76,9 | Erste Fassung: vier Kisten, Blöcke mit Uhr, Vorher/Nachher (auch Nachher-Foto einzeln löschbar), Zustimmung vor dem ersten Foto (A21), ehrlicher Datenschutz-Satz (A17), Sicherheitsstufe (A7), Kisten-Liste teilen (B5.4), „Dein Warum“ |
 
-Nächste Runde: Nachrecherche Konkurrenz; Korrekturen neu auswerten lassen (A11/B5.2); Nachher-Foto einzeln löschen;
-Testfotos für KI-Ton und Personen; Bildschirmfotos gegen dieses Soll prüfen.
+Nächste Runde: Nachrecherche Konkurrenz; Korrekturen neu auswerten lassen (A11/B5.2); Testfotos für KI-Ton und Personen; Bildschirmfotos gegen dieses Soll prüfen.

@@ -183,6 +183,7 @@
 "space.done.label" = "erledigt";
 "space.after" = "Nachher-Foto machen";
 "space.after.again" = "Neues Nachher-Foto";
+"space.after.delete" = "Nur das Nachher-Foto löschen";
 "space.delete" = "Raum löschen";
 "space.delete.confirm" = "Raum mit Fotos und Plan löschen?";
 "space.sold" = "Verkauft für grob %@ (Mitte der Schätzung)";
