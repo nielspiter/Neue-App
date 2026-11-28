@@ -4,12 +4,11 @@ Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Geprüf
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 10 Bildschirmfotos, neuer als der Code
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `f1fcfef` (App-Code `6529738`, 19:57 UTC) · 11 Bildschirmfotos, 9 davon neuer als der Code (20:24 UTC); „Ziele“ und „Verlauf“ sind von 18:18 UTC und zählen nicht für Runde 3
 
-Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
-Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+Zweite Prüfung (erste: 67,3 am Stand `03cc531`). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
 
-**Geprüfte Punktzahl (F3.0): 67,3 von 100** (Selbstbewertung: 95 nach 1.2, vom Strang selbst auf „höchstens 84“ begrenzt) · Teil A 25,7 (27 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 29,1 (16 von 22)
+**Geprüfte Punktzahl (F3.0): 74,5 von 100** · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,9 (17 von 22)
 
 | Freigabe nach 3.0 | Stand |
 | --- | --- |
@@ -17,14 +16,14 @@ Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis d
 | Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
 | Anspruch formuliert | vorhanden |
 | Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
-| Nicht voll erfüllte Sperrpunkte | A1 (Einstieg führt laut Rezept zur Bezahlseite, Rundgang nicht belegt), A3, A4, A12, A19, A20 |
+| Nicht voll erfüllte Sperrpunkte | A1 (Einstieg laut Rezept weiter „Bezahlseite nach dem Plan“, Rundgang nicht belegt), A4, A12, A19, A20 |
 
-**Belegt und gut:** Zustimmung mit KI-Dienst (Foto), „Was das Foto sieht“ mit Ergänzen (Jodsalz, Pflanzendrink), Wochen-Ampel, Einkaufsliste, vorsichtige Wörter „gut erfasst“ statt „gedeckt“, Jod-Tablette nur nach Rücksprache, Kündigen im Profil, Vergleichstabelle Gratis/Premium.
+**Behoben und belegt:** Die Ampel zeigt Wörter statt Milligramm („gut erfasst“, „wenig erfasst“, „Jod ist diese Woche am schwächsten erfasst“). Eigene Karte „Was das Foto nicht sieht“ mit Abhaken (Jodsalz, Pflanzendrink, Leinöl). Quelle der Tabelle mit Nutzungsrecht, Stand und Prüfdatum im Einkauf sichtbar (USDA FoodData Central, gemeinfrei, Stand November 2026, neu prüfen bis November 2027). Fragebogen kürzer. Eintragen ohne Foto auf dem Gerät, ohne Verbrauch. Bezahlseite mit ehrlicher Tabelle und Preis. Abzeichen heißt „B12 im Blick“ statt „B12 sicher“.
 
 **Die drei wichtigsten Mängel**
-1. Die App rechnet aus Tellerfotos Jod, B12, Calcium und Omega-3 in Milligramm und Mikrogramm („fehlt ca. 203 mg pro Tag“, „Jod liegt bei 11 %“). Diese Stoffe sieht man auf einem Foto nicht. Das ist Scheingenauigkeit (A7, A12); dazu das Abzeichen „B12 sicher“.
-2. Fragebogen mit 12 Schritten (Foto), A18 offen. Einstieg im Rezept ist „Bezahlseite nach dem Plan“; dass vorher ein Gratis-Ergebnis kommt, ist nicht als Rundgang belegt.
-3. Quelle der Nährwerte nur „gängige Tabellen, z. B. Bundeslebensmittelschlüssel“: Nutzungsrecht, Stand und Ablaufdatum fehlen (3.0, Punkt 7). Freigabetest nicht gelaufen.
+1. Der Freigabe-Lauf fehlt. Die App sagt aus einem Foto weiter „Stark bei Eisen und Protein“, „Sieht vegan aus“ und „Gut erkannt“. Ob das bei echten Tellern stimmt (verstecktes Ei, Käse, Sahne), ist nie gemessen; ein falsches „Sieht vegan aus“ ist der Sperrfehler. Das Ergebnis im Foto ist ein Beispiel.
+2. Einstieg: Das Rezept führt nach dem Plan weiter zur Bezahlseite (`entry: .planThenPaywall`). Dass man vorher ein Gratis-Ergebnis sieht, ist nicht belegt (A1 teilweise). Die Begrüßung verspricht weiter „Nährstoffe in Sekunden“, obwohl die App jetzt zu Recht nur „erfasst“ sagt.
+3. Im Profil stehen die Tagesziele als genaue Zahlen (Jod 150 µg, B12 4,0 µg) neben einer Ampel, die bewusst keine Zahlen mehr zeigt; das passt nicht zusammen und sollte erklärt werden. Der schwebende Knopf verdeckt im Profil die Zeile „Jod-Tablette“. Kündigen ist im Profil-Foto nicht zu sehen. „Verlauf“ hat kein neues Foto.
 
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
