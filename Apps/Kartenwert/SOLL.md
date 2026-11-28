@@ -126,3 +126,11 @@ Wunsch an den Kern:
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 57 | Ausgangswert, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Dragon Shield (4,6 Sterne, 14.000 Bewertungen) zeigt Cardmarket-Preise. Cardmarket vergibt keine neuen Daten-Zugänge.
+- Cardmarket nirgends als Quelle nennen, nur „KI-Schätzung“ mit Spanne.
+- Fotos mit mehreren Karten dürfen nicht abgelehnt werden (Befund des Test-Strangs).
