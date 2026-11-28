@@ -22,6 +22,7 @@ export const recipe: AnalysisRecipe = {
       origin: str,
     }),
     identification: obj({ confidence: oneOf("low", "medium", "high"), reason: str }),
+    alternatives: arr(obj({ title: str, why: str })),
     period: obj({ label: str, year_from: int, year_to: int, confidence: oneOf("low", "medium", "high") }),
     period_reason: str,
     reproduction_risk: oneOf("low", "medium", "high"),
@@ -33,6 +34,11 @@ export const recipe: AnalysisRecipe = {
     value_confidence: oneOf("low", "medium", "high"),
     value_basis: str,
     dealer_price: obj({ low: num, high: num }),
+    value_by_condition: obj({
+      very_good: obj({ low: num, high: num }),
+      used: obj({ low: num, high: num }),
+      damaged: obj({ low: num, high: num }),
+    }),
     appraisal: obj({
       recommended: bool,
       reason: str,
@@ -55,6 +61,7 @@ What to return:
 - object.title: short and searchable, e.g. "Meissen Kaffeekanne mit Zwiebelmuster". object.maker: only if a mark, signature or label is readable or the design is unmistakable; otherwise an empty string. Never guess a famous maker or artist from style alone.
 - object.style: art period or style (e.g. Biedermeier, Gründerzeit, Jugendstil, Art Déco, Mid-Century), empty if unclear. object.origin: country or region, empty if unclear.
 - identification: how sure you are WHAT the object is (type, maker, style). reason: one sentence naming the concrete visible clues it is identified by (e.g. "blue onion pattern and crossed-swords mark on the base"). Use "low" when it rests on style alone.
+- alternatives: 0 to 2 other things this object could plausibly be (e.g. a later reproduction, a similar maker, another period), each with why in one short sentence (which visible feature speaks for it). Empty list if the identification is clear. Never list a famous maker just to sound exciting.
 - period_reason: one sentence on which visible features the dating rests on (form, decoration, mark style, construction).
 - period: label in plain words (e.g. "um 1900" / "around 1900", "1920 bis 1935"); year_from and year_to as a plausible range (year_to >= year_from). Use a wide range when unsure and set confidence to "low".
 - reproduction_risk and authenticity_signals: 2 to 4 short observations for and against age and originality (patina, tool marks, screws, glaze, printing dots, wear in the right places). Reproductions are common: say so when signs point that way. Never state that an object is genuine or authentic; from photos, original versus reproduction cannot be settled. Never name an artist without a readable signature.
@@ -65,6 +72,8 @@ What to return:
 - value_confidence: how reliable the price range is. "high" only with a readable mark AND a common, well-traded type; "low" for unclear maker, age or originality, unique pieces or art by unknown artists.
 - value_basis: one sentence on what the range is based on (type, maker, condition, typical German auction and private-sale results). Say plainly that it is an estimate from photos, not real sales data.
 - dealer_price: the range a dealer, antique shop or auction house would typically ASK or estimate for a comparable piece (asking prices, usually clearly above value.high). Zero if not meaningful. This helps owners understand that asking prices are not selling prices.
+- value_by_condition: the same type of object in three states: very_good (complete, hardly worn), used (normal signs of age), damaged (chips, cracks, missing parts or heavy repairs). The state that matches this object must equal value.low to value.high. All zero if value is zero.
+- Rounding for all prices: use only these steps so that the same object gets the same numbers on every try: 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000, then thousands. Round low down and high up to the nearest step.
 - appraisal.recommended: true if high >= 500 in the given currency, if the maker or artist could be significant, or if reproduction risk makes a hands-on check necessary. reason: one sentence. expert: who to ask (auction house for valuable art and silver, certified appraiser for estates and insurance, specialist dealer for clocks, toys, furniture, "none" if not worth it).
 - selling.best_channel: the best way to sell it, or "keep" if selling makes little sense. note: one sentence why.
 - care_tips: 2 or 3 short tips what NOT to do and how to keep the value (e.g. do not polish away the patina, do not glue a crack yourself, keep away from sunlight).

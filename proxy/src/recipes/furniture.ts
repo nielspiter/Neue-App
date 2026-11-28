@@ -31,6 +31,7 @@ export const recipe: AnalysisRecipe = {
       origin: str,
       materials: arr(str),
     }),
+    wood: obj({ name: str, confidence: oneOf("low", "medium", "high"), reason: str }),
     attribution: oneOf(...ATTRIBUTIONS),
     attribution_confidence: oneOf("low", "medium", "high"),
     attribution_reason: str,
@@ -91,6 +92,7 @@ Identify honestly:
 - piece.title: short and searchable (e.g. "Teak sideboard, Danish design 1960s"). piece.kind: the type of furniture.
 - piece.maker and piece.designer: ONLY if a label, stamp, branding or an unmistakable, well-documented design proves it. Otherwise empty string. Never name a famous designer just because the style is similar. piece.model: model name or number only if known, else empty.
 - piece.era in words (e.g. "1960s", "Gründerzeit around 1890"), decade_from and decade_to as years (e.g. 1960 and 1969; 0 and 0 if unknown). era_confidence and era_reason: how sure and because of which visible features (construction, materials, hardware, style). style_confidence: how clearly the style can be named.
+- wood: the main wood or surface (e.g. "Teak", "Eiche massiv", "Nussbaum furniert", "Spanplatte mit Folie"); empty name if it cannot be seen. confidence: "high" only if grain and an edge or cut surface are clearly visible; veneer and solid wood often look alike from the front, then at most "medium". reason: one sentence which visible feature (grain, colour, edge, back panel) it rests on.
 - attribution: "original" (period piece by the named maker, backed by label or construction), "licensed_reissue" (newer authorised production), "later_copy" (reproduction or replica), "in_the_style_of" (same look, no link to a maker), "unknown".
 - attribution_confidence: "high" only if a readable label/stamp AND matching construction are visible. With only an overall photo it is at most "medium", usually "low".
 - attribution_reason: one or two sentences: because of which visible features.

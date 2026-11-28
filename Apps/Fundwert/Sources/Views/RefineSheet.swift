@@ -93,7 +93,7 @@ struct RefineSheet: View {
                 errorText = result.note.isEmpty ? T("refine.unusable") : result.note
                 return
             }
-            find.apply(result)
+            find.apply(Valuation.stabilized(result))
             find.ownerFacts = facts
             Haptics.success()
             onSaved()

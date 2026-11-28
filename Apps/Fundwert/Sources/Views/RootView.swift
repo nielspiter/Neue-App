@@ -51,7 +51,7 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 FindResultView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    image: scan.image, analysis: Valuation.stabilized(scan.output), isDemo: scan.isDemo,
                     askingPrice: askingPrice,
                     onRetake: scan.retake,
                     onDone: { destination in

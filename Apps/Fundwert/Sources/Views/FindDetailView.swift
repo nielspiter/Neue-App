@@ -33,6 +33,13 @@ struct FindDetailView: View {
                     }
                     if find.isFleaFind { fleaInfo } else { acquisition }
                     notes
+                    if let analysis = find.analysis {
+                        ShareLink(item: Valuation.listingText(for: analysis, ownerFacts: find.ownerFacts),
+                                  subject: Text(analysis.object.title)) {
+                            Label(T("listing.button"), systemImage: "text.badge.plus")
+                        }
+                        .buttonStyle(.secondary)
+                    }
                     ShareLink(item: Valuation.dossier(for: find), subject: Text(find.title)) {
                         Label(T("detail.share"), systemImage: "square.and.arrow.up")
                     }
@@ -360,6 +367,7 @@ struct CatalogSheet: View {
                 Text(analysis.period.label).font(theme.font(.headline)).italic().foregroundStyle(.secondary)
                 if analysis.period.yearTo > 0 { EraBar(period: analysis.period) }
                 if let identification = analysis.identification { IdentityNote(identification: identification) }
+                AlternativesNote(alternatives: analysis.alternatives ?? [])
                 CatalogHeading(T("result.value"))
                 ValueRange(estimate: analysis.value)
                 ValueEvidence(analysis: analysis)

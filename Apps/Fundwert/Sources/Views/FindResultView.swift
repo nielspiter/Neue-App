@@ -153,6 +153,7 @@ struct FindResultView: View {
                 Text(analysis.object.material).font(theme.font(.subheadline)).foregroundStyle(.secondary)
             }
             if let identification = analysis.identification { IdentityNote(identification: identification) }
+            AlternativesNote(alternatives: analysis.alternatives ?? [])
             if !isFlea {
                 Button {
                     _ = insertFind()

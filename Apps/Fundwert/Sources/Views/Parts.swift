@@ -300,6 +300,72 @@ struct ValueEvidence: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            if let ladder = analysis.valueByCondition, !ladder.isZero {
+                ConditionLadder(ladder: ladder, current: Valuation.conditionStage(analysis.condition),
+                                currency: analysis.value.normalized.currency)
+            }
+        }
+    }
+}
+
+/// Wert nach Zustand in drei Stufen; die Stufe dieses Stücks ist hervorgehoben.
+struct ConditionLadder: View {
+    @Environment(\.theme) private var theme
+    let ladder: ConditionValues
+    let current: String
+    let currency: String
+
+    private var rows: [(String, DealerPrice)] {
+        [("very_good", ladder.veryGood), ("used", ladder.used), ("damaged", ladder.damaged)]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("ladder.title")).font(theme.font(.subheadline, weight: .semibold))
+            ForEach(rows, id: \.0) { key, range in
+                let isCurrent = key == current
+                HStack {
+                    Image(systemName: isCurrent ? "arrowtriangle.right.fill" : "circle")
+                        .font(.caption2).foregroundStyle(isCurrent ? theme.accent : .secondary).frame(width: 14)
+                    Text(T("ladder.\(key)")).font(theme.font(.subheadline, weight: isCurrent ? .bold : .regular))
+                    if isCurrent {
+                        Text(T("ladder.this")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accent)
+                    }
+                    Spacer()
+                    Text(range.high > 0 ? "\(Money.format(range.low, currency: currency))–\(Money.format(range.high, currency: currency))" : "–")
+                        .font(theme.font(.subheadline, weight: isCurrent ? .bold : .regular)).monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Text(T("ladder.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .background(theme.accent.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+/// „Könnte auch sein“: andere plausible Bestimmungen mit sichtbarem Grund.
+struct AlternativesNote: View {
+    @Environment(\.theme) private var theme
+    let alternatives: [Alternative]
+
+    var body: some View {
+        if !alternatives.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(T("alt.title"), systemImage: "arrow.triangle.swap")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                ForEach(alternatives, id: \.self) { alt in
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(alt.title).font(theme.font(.subheadline))
+                        if !alt.why.isEmpty {
+                            Text(alt.why).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
         }
     }
 }

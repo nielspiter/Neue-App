@@ -113,6 +113,19 @@ Ganze Tabelle: `docs/branche/funktionen/Fundwert.md` (14 Apps, 21 Funktionen). N
   Flohmarkt-Modus, kein Wochenabo.
 - **Weglassen:** Versicherungswert, „echt“ als Urteil, Marktplatz und Gemeinschaft, lange Geschichten.
 
+**Umgesetzt (Runde 3, 28.11.2026):**
+- Muss „gleiches Stück, gleiche Zahlen“: alle Preise werden auf feste Stufen gebracht (5, 10, 15 … 500, 600, 800,
+  1.000 …), in der App (`Valuation.stabilized`, vor Anzeige und Speichern) und als Regel im Rezept. Streuungen der KI
+  von etwa 10 bis 20 % ergeben so dieselbe Spanne. Nachweis offen: Wiederholungs-Fall in `qa/testfotos` erneut laufen lassen.
+- Wert nach Zustand in drei Stufen (sehr gut, gebraucht, beschädigt), Stufe des Stücks markiert (`ConditionLadder`).
+- „Könnte auch sein“ mit sichtbarem Grund, höchstens zwei, kein berühmter Name zum Aufwerten.
+- Sicherung der Sammlung als Datei und Einspielen, frei; Bestandsliste frei; beides im Menü der Sammlung.
+- Knopf „Verkaufstext“ im Stück (eigene Fassung, ohne Echtheitsaussage, Mängel immer drin, Haftungs-Satz).
+- Sammlung sortieren (neueste, Wert, Name, Alter), Gesamtwert kleiner.
+- Bereich Möbel (Zusatz `docs/soll/Moebelwert.md`): Holzart als eigene Zeile mit Sicherheitsstufe; Link „ähnliche
+  Angebote“ und Fotos aus der Galerie gab es schon.
+- Noch offen: Sicherung enthält die Möbel noch nicht.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen in Deutschland, Österreich und der Schweiz, die auf dem Flohmarkt, bei einer Haushaltsauflösung oder

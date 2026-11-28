@@ -24,13 +24,16 @@ struct AntiqueAnalysis: Codable, Equatable {
     var valueBasis: String?
     var dealerPrice: DealerPrice?
     var periodReason: String?
+    /// Runde 3: „Könnte auch sein“ und Wert nach Zustand.
+    var alternatives: [Alternative]?
+    var valueByCondition: ConditionValues?
 
     enum CodingKeys: String, CodingKey {
         case isAntiqueOrArt = "is_antique_or_art", object, period, reproductionRisk = "reproduction_risk"
         case authenticitySignals = "authenticity_signals", marks, checklist, condition, value, appraisal, selling
         case careTips = "care_tips", searchQuery = "search_query", note
         case identification, valueConfidence = "value_confidence", valueBasis = "value_basis", dealerPrice = "dealer_price"
-        case periodReason = "period_reason"
+        case periodReason = "period_reason", alternatives, valueByCondition = "value_by_condition"
     }
 
     /// Brauchbar heißt: Fundstück erkannt und eine Wertspanne größer null.
@@ -41,6 +44,23 @@ struct AntiqueAnalysis: Codable, Equatable {
 struct Identification: Codable, Equatable {
     var confidence: String
     var reason: String
+}
+
+/// Was das Stück sonst noch sein könnte, mit dem sichtbaren Grund.
+struct Alternative: Codable, Equatable, Hashable {
+    var title: String
+    var why: String
+}
+
+/// Dieselbe Art Stück in drei Zuständen (sehr gut, gebraucht, beschädigt).
+struct ConditionValues: Codable, Equatable {
+    var veryGood: DealerPrice
+    var used: DealerPrice
+    var damaged: DealerPrice
+
+    enum CodingKeys: String, CodingKey { case veryGood = "very_good", used, damaged }
+
+    var isZero: Bool { veryGood.high <= 0 && used.high <= 0 && damaged.high <= 0 }
 }
 
 /// Was ein Händler für ein vergleichbares Stück typischerweise verlangt (Ladenpreis).

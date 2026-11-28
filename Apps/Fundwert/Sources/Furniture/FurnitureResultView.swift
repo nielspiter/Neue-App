@@ -132,6 +132,11 @@ struct AppraisalResultView: View {
                     FactRow(label: T("mw.result.style"), value: analysis.piece.style,
                             confidence: analysis.piece.styleConfidence, reason: "", photoCount: photoCount)
                 }
+                if let wood = analysis.wood, !wood.name.isEmpty {
+                    Divider()
+                    FactRow(label: T("mw.result.wood"), value: wood.name,
+                            confidence: wood.confidence, reason: wood.reason, photoCount: photoCount)
+                }
                 if !analysis.piece.materials.isEmpty {
                     Divider()
                     FactRow(label: T("mw.result.material"), value: analysis.piece.materials.joined(separator: ", "),

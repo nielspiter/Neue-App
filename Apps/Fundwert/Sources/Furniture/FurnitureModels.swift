@@ -26,8 +26,11 @@ struct FurnitureAppraisal: Codable, Equatable {
     var searchQuery: String
     var appraiserAdvised: Bool
     var note: String
+    /// Holzart bzw. Oberfläche mit eigener Sicherheitsstufe (neu, optional für ältere Einträge).
+    var wood: WoodFact?
 
     enum CodingKeys: String, CodingKey {
+        case wood
         case isFurniture = "is_furniture", photoQuality = "photo_quality", piece, attribution
         case attributionConfidence = "attribution_confidence", attributionReason = "attribution_reason", clues
         case missingChecks = "missing_checks", condition, value, valueConfidence = "value_confidence"
@@ -40,6 +43,13 @@ struct FurnitureAppraisal: Codable, Equatable {
     var isUsable: Bool { isFurniture && photoQuality != "unusable" && !value.asIs.isZero }
 
     var currency: String { value.asIs.currency.isEmpty ? "EUR" : value.asIs.currency }
+}
+
+/// Holzart oder Oberfläche, mit Sicherheit und sichtbarem Grund.
+struct WoodFact: Codable, Equatable {
+    var name: String
+    var confidence: String
+    var reason: String
 }
 
 struct PieceFacts: Codable, Equatable {

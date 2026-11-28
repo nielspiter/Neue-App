@@ -15,56 +15,176 @@
     "style": "Skandinavisches Design",
     "style_confidence": "high",
     "origin": "vermutlich Dänemark oder Deutschland",
-    "materials": ["Teakfurnier", "Spanplatte", "Messingbeschläge"]
+    "materials": [
+      "Teakfurnier",
+      "Spanplatte",
+      "Messingbeschläge"
+    ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
   "attribution_reason": "Form und Griffe sind typisch dänisch, aber es ist kein Etikett und kein Brandstempel zu sehen.",
   "clues": [
-    { "clue": "Gleichmäßige, schmale Schwalbenschwanz-Zinken an der Schublade", "place": "joints", "points_to": "maschinell gefertigt, nach etwa 1900", "strength": "strong" },
-    { "clue": "Kreuzschlitzschrauben an den Scharnieren", "place": "hardware", "points_to": "eher nach 1950", "strength": "medium" },
-    { "clue": "Rückwand aus Hartfaser, kein Stempel sichtbar", "place": "underside", "points_to": "Serienmöbel, Hersteller unbekannt", "strength": "medium" },
-    { "clue": "Eingelassene Griffleisten aus Teak", "place": "overall", "points_to": "typisch für skandinavisches Design der 1960er", "strength": "weak" }
+    {
+      "clue": "Gleichmäßige, schmale Schwalbenschwanz-Zinken an der Schublade",
+      "place": "joints",
+      "points_to": "maschinell gefertigt, nach etwa 1900",
+      "strength": "strong"
+    },
+    {
+      "clue": "Kreuzschlitzschrauben an den Scharnieren",
+      "place": "hardware",
+      "points_to": "eher nach 1950",
+      "strength": "medium"
+    },
+    {
+      "clue": "Rückwand aus Hartfaser, kein Stempel sichtbar",
+      "place": "underside",
+      "points_to": "Serienmöbel, Hersteller unbekannt",
+      "strength": "medium"
+    },
+    {
+      "clue": "Eingelassene Griffleisten aus Teak",
+      "place": "overall",
+      "points_to": "typisch für skandinavisches Design der 1960er",
+      "strength": "weak"
+    }
   ],
   "missing_checks": [
-    { "check": "Innenseite der oberen Schublade fotografieren", "why": "Dort sitzen oft Brandstempel oder Kontrollmarken dänischer Hersteller." },
-    { "check": "Füße von unten ansehen", "why": "Original-Füße und Schraubplatten helfen, Nachbauten zu erkennen." }
+    {
+      "check": "Innenseite der oberen Schublade fotografieren",
+      "why": "Dort sitzen oft Brandstempel oder Kontrollmarken dänischer Hersteller."
+    },
+    {
+      "check": "Füße von unten ansehen",
+      "why": "Original-Füße und Schraubplatten helfen, Nachbauten zu erkennen."
+    }
   ],
   "condition": {
     "grade": "worn",
-    "issues": ["Wasserränder auf der Oberseite", "Kratzer an der linken Tür", "Furnier an einer Ecke leicht abgestoßen"],
+    "issues": [
+      "Wasserränder auf der Oberseite",
+      "Kratzer an der linken Tür",
+      "Furnier an einer Ecke leicht abgestoßen"
+    ],
     "original_finish": "intact",
     "summary": "Gebraucht mit deutlichen Spuren, aber stabil; die Oberfläche ist original geölt."
   },
   "value": {
-    "as_is": { "low": 180, "typical": 260, "high": 340, "currency": "EUR" },
-    "refreshed": { "low": 300, "typical": 400, "high": 520, "currency": "EUR" },
-    "restored": { "low": 360, "typical": 480, "high": 620, "currency": "EUR" },
-    "dealer_asking": { "low": 690, "typical": 890, "high": 1190, "currency": "EUR" }
+    "as_is": {
+      "low": 180,
+      "typical": 260,
+      "high": 340,
+      "currency": "EUR"
+    },
+    "refreshed": {
+      "low": 300,
+      "typical": 400,
+      "high": 520,
+      "currency": "EUR"
+    },
+    "restored": {
+      "low": 360,
+      "typical": 480,
+      "high": 620,
+      "currency": "EUR"
+    },
+    "dealer_asking": {
+      "low": 690,
+      "typical": 890,
+      "high": 1190,
+      "currency": "EUR"
+    }
   },
   "value_confidence": "medium",
   "value_reason": "Vergleichbare Teak-Sideboards ohne Hersteller erzielen privat meist 200 bis 450 Euro, je nach Zustand.",
   "work": [
-    { "task": "Reinigen und mit Teaköl auffrischen", "level": "refresh", "diy_cost_low": 15, "diy_cost_high": 30, "pro_cost_low": 80, "pro_cost_high": 150, "diy_hours": 3, "skill": "easy" },
-    { "task": "Wasserränder mit feinem Vlies behandeln", "level": "refresh", "diy_cost_low": 5, "diy_cost_high": 15, "pro_cost_low": 50, "pro_cost_high": 100, "diy_hours": 1, "skill": "medium" },
-    { "task": "Abgestoßene Furnierecke ergänzen", "level": "restore", "diy_cost_low": 20, "diy_cost_high": 40, "pro_cost_low": 90, "pro_cost_high": 180, "diy_hours": 2, "skill": "hard" }
+    {
+      "task": "Reinigen und mit Teaköl auffrischen",
+      "level": "refresh",
+      "diy_cost_low": 15,
+      "diy_cost_high": 30,
+      "pro_cost_low": 80,
+      "pro_cost_high": 150,
+      "diy_hours": 3,
+      "skill": "easy"
+    },
+    {
+      "task": "Wasserränder mit feinem Vlies behandeln",
+      "level": "refresh",
+      "diy_cost_low": 5,
+      "diy_cost_high": 15,
+      "pro_cost_low": 50,
+      "pro_cost_high": 100,
+      "diy_hours": 1,
+      "skill": "medium"
+    },
+    {
+      "task": "Abgestoßene Furnierecke ergänzen",
+      "level": "restore",
+      "diy_cost_low": 20,
+      "diy_cost_high": 40,
+      "pro_cost_low": 90,
+      "pro_cost_high": 180,
+      "diy_hours": 2,
+      "skill": "hard"
+    }
   ],
   "keep_original_finish": false,
   "work_warning": "Das Teakfurnier ist dünn: nicht maschinell schleifen.",
   "channels": [
-    { "channel": "kleinanzeigen", "low": 200, "typical": 280, "high": 360, "sell_days": 14, "note": "Hier suchen die meisten Käufer nach Vintage-Möbeln zum Abholen." },
-    { "channel": "ebay", "low": 180, "typical": 260, "high": 380, "sell_days": 21, "note": "Nur mit Abholung oder Spedition sinnvoll." },
-    { "channel": "auction", "low": 150, "typical": 250, "high": 350, "sell_days": 60, "note": "Ohne Hersteller lohnt ein Auktionshaus kaum." },
-    { "channel": "dealer", "low": 100, "typical": 150, "high": 200, "sell_days": 2, "note": "Schnell und ohne Aufwand, aber deutlich weniger." }
+    {
+      "channel": "kleinanzeigen",
+      "low": 200,
+      "typical": 280,
+      "high": 360,
+      "sell_days": 14,
+      "note": "Hier suchen die meisten Käufer nach Vintage-Möbeln zum Abholen."
+    },
+    {
+      "channel": "ebay",
+      "low": 180,
+      "typical": 260,
+      "high": 380,
+      "sell_days": 21,
+      "note": "Nur mit Abholung oder Spedition sinnvoll."
+    },
+    {
+      "channel": "auction",
+      "low": 150,
+      "typical": 250,
+      "high": 350,
+      "sell_days": 60,
+      "note": "Ohne Hersteller lohnt ein Auktionshaus kaum."
+    },
+    {
+      "channel": "dealer",
+      "low": 100,
+      "typical": 150,
+      "high": 200,
+      "sell_days": 2,
+      "note": "Schnell und ohne Aufwand, aber deutlich weniger."
+    }
   ],
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
     "title": "Teak-Sideboard 60er Jahre, skandinavischer Stil",
     "description": "Sideboard aus Teakfurnier im skandinavischen Stil, vermutlich 1960er-Jahre. Zwei Türen, drei Schubladen, eingelassene Griffleisten. Gebrauchsspuren: Wasserränder oben, Kratzer an der linken Tür, eine Furnierecke leicht abgestoßen. Stabil, alle Schubladen laufen gut.",
-    "keywords": ["Teak", "Sideboard", "Mid Century", "Vintage", "60er"]
+    "keywords": [
+      "Teak",
+      "Sideboard",
+      "Mid Century",
+      "Vintage",
+      "60er"
+    ]
   },
   "search_query": "Teak Sideboard 60er",
   "appraiser_advised": false,
-  "note": ""
+  "note": "",
+  "wood": {
+    "name": "Teak, furniert",
+    "confidence": "medium",
+    "reason": "Warme, goldbraune Maserung mit feinen Poren; an der Kante ist eine dünne Furnierschicht zu sehen."
+  }
 }
