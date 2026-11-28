@@ -1,0 +1,66 @@
+{
+ "foto": {
+  "title": "File:Portrait of College Football Team, The \"Pirates,\" in Partial Uniform, and with Man in Business Suit 1879.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_College_Football_Team,_The_%22Pirates,%22_in_Partial_Uniform,_and_with_Man_in_Business_Suit_1879.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Portrait_of_College_Football_Team%2C_The_%22Pirates%2C%22_in_Partial_Uniform%2C_and_with_Man_in_Business_Suit_1879.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Dunkles Sakko",
+    "category": "outerwear",
+    "color_name": "dunkel",
+    "color_hex": "#2E2E2E",
+    "pattern": "plain",
+    "material": "",
+    "formality": 4,
+    "warmth": "medium",
+    "occasions": [
+     "work",
+     "date",
+     "festive"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "festive",
+  "rating": {
+   "verdict": "Klassisch und formell",
+   "colors": "strong",
+   "coherence": "strong",
+   "occasion_match": "good",
+   "colors_why": "Das dunkle Sakko hebt sich klar von den helleren Teilen ab und wirkt ruhig und stimmig.",
+   "coherence_why": "Der formelle Schnitt passt gut zur insgesamt sehr klassischen, zurückhaltenden Kleidung.",
+   "occasion_why": "Für festliche oder formelle Anlässe wirkt das Sakko passend, für sehr legere Situationen etwas zu streng.",
+   "confidence": "low",
+   "summary": "Ein sehr klassischer, formeller Look mit ruhiger Wirkung. Das Sakko macht den Eindruck ordentlich und zeitlos."
+  },
+  "strengths": [
+   "Klarer, klassischer Stil",
+   "Ruhige Farbwirkung",
+   "Wirkt gepflegt und formell"
+  ],
+  "improvements": [
+   {
+    "tip": "Für einen legereren Eindruck das Sakko mit einer helleren, weicheren Oberbekleidung ersetzen.",
+    "swap_from": "Dunkles Sakko",
+    "swap_to": "Helles Hemd"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Helles Hemd",
+    "idea": "Mit einem hellen Hemd wirkt das Sakko etwas weniger streng."
+   },
+   {
+    "owned_piece": "Dunkle Hose",
+    "idea": "Eine dunkle Hose würde die formelle Wirkung sauber abrunden."
+   }
+  ],
+  "care_tip": "Sakkos am besten auf einem breiten Bügel aufbewahren, damit die Form erhalten bleibt.",
+  "note": "Das Bild ist schwarzweiß und zeigt nur einen Teil der Kleidung klar, daher ist die Farbbewertung eingeschränkt."
+ }
+}

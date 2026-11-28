@@ -1,0 +1,170 @@
+{
+ "foto": {
+  "title": "File:Sony Cybershot DSC W210.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sony_Cybershot_DSC_W210.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Sony_Cybershot_DSC_W210.jpg/1280px-Sony_Cybershot_DSC_W210.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Sony Cyber-shot 12.1 MP Digitalkamera",
+   "brand": "Sony",
+   "model": "Cyber-shot",
+   "kind": "electronics",
+   "condition": "good",
+   "condition_note": "Die Kamera ist äußerlich gebraucht mit sichtbaren Gebrauchsspuren, wirkt aber insgesamt ordentlich.",
+   "details": [
+    {
+     "label": "Marke",
+     "value": "Sony"
+    },
+    {
+     "label": "Modellreihe",
+     "value": "Cyber-shot"
+    },
+    {
+     "label": "Auflösung",
+     "value": "12,1 MP"
+    },
+    {
+     "label": "Zoom",
+     "value": "4x optischer Zoom"
+    },
+    {
+     "label": "Objektiv",
+     "value": "Carl Zeiss"
+    },
+    {
+     "label": "Anzeige",
+     "value": "Full HD 1080 auf dem Gehäuse"
+    }
+   ],
+   "flaws": [
+    "sichtbare Gebrauchsspuren am Gehäuse",
+    "leichte Kratzer/Abnutzung an der Front"
+   ],
+   "included": []
+  },
+  "price": {
+   "low": 25,
+   "typical": 35,
+   "high": 50,
+   "currency": "EUR"
+  },
+  "asking_price": 39,
+  "min_price": 25,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 25,
+    "typical": 35,
+    "high": 45,
+    "sell_days": 18,
+    "note": "Gut für eine kompakte Digitalkamera mit Versand."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 25,
+    "typical": 30,
+    "high": 45,
+    "sell_days": 12,
+    "note": "Lokale Käufer mögen einfache Abholung und Verhandlungsspielraum."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 30,
+    "typical": 40,
+    "high": 50,
+    "sell_days": 14,
+    "note": "Bundesweite Suche ist für ältere Sony-Kameras oft am stärksten."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "Sony Cyber-shot 12,1 MP Digitalkamera",
+    "description": "Kompakte Sony Cyber-shot Digitalkamera mit 12,1 MP.\nAuf dem Gehäuse stehen u. a. Carl Zeiss, 4x optischer Zoom und SteadyShot.\nGebraucht mit sichtbaren Gebrauchsspuren an der Front.\nZustand: gebraucht.",
+    "category": "Elektronik > Kameras & Zubehör > Digitalkameras",
+    "condition_label": "Gut",
+    "keywords": [
+     "sony",
+     "cyber-shot",
+     "digitalkamera",
+     "12mp",
+     "carlzeiss"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Sony Cyber-shot 12,1 MP Digitalkamera",
+    "description": "Verkaufe eine Sony Cyber-shot Digitalkamera mit 12,1 MP.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren und leichten Kratzern/Abnutzung an der Front.\nMit enthalten ist nur die abgebildete Kamera.\nAbholung oder Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Kameras",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Sony",
+     "Cyber-shot",
+     "Digitalkamera",
+     "12,1 MP",
+     "Carl Zeiss"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "Sony Cyber-shot 12,1 MP Digitalkamera Carl Zeiss 4x gebraucht",
+    "description": "Kompakte Sony Cyber-shot Digitalkamera mit Carl Zeiss Optik.\nZustand: Gebraucht, mit sichtbaren Gebrauchsspuren an der Front.\nDetails: 12,1 Megapixel, 4x optischer Zoom, SteadyShot, Full HD 1080 steht auf dem Gehäuse.\nLieferumfang: Nur die abgebildete Kamera.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik & Foto > Digitalkameras",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Sony",
+     "Cyber-shot",
+     "Digitalkamera",
+     "Carl Zeiss",
+     "12,1 MP"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "small_parcel",
+   "weight_kg": 0.4,
+   "packing_tip": "Die Kamera in weiches Papier oder Luftpolsterfolie wickeln und in einen kleinen stabilen Karton legen."
+  },
+  "photo_check": {
+   "score": 74,
+   "good": [
+    "Marke und Modellreihe sind gut erkennbar",
+    "Frontansicht ist scharf und gut ausgeleuchtet",
+    "Gehäusezustand ist insgesamt gut sichtbar"
+   ],
+   "missing": [
+    "Rückseite mit Display und Tasten",
+    "Foto vom Akku-/Speicherkartenfach oder Typenschild",
+    "Nahaufnahme eventueller Kratzer an Objektiv und Gehäuse"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Funktioniert die Kamera einwandfrei?",
+    "answer": "Das kann ich aus dem Foto nicht sicher bestätigen; ich schaue gern nach und melde mich."
+   },
+   {
+    "question": "Ist Akku oder Ladegerät dabei?",
+    "answer": "Auf dem Foto ist nur die Kamera zu sehen; ich prüfe gern, ob Zubehör vorhanden ist."
+   },
+   {
+    "question": "Gibt es Kratzer oder weitere Mängel?",
+    "answer": "Sichtbar sind Gebrauchsspuren an der Front; weitere Details schaue ich gern nach."
+   },
+   {
+    "question": "Welche Speicherkarte wird benötigt?",
+    "answer": "Das ist auf dem Foto nicht erkennbar; ich schaue gern nach und melde mich."
+   }
+  ],
+  "search_query": "Sony Cyber-shot 12.1",
+  "note": "Das genaue Funktionsniveau und Zubehör sind auf dem Foto nicht erkennbar."
+ }
+}

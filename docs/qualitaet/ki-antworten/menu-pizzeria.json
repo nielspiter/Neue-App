@@ -1,0 +1,100 @@
+{
+ "foto": {
+  "title": "File:Fatto a Mano Pizzeria specials menu (Oct 2022).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fatto_a_Mano_Pizzeria_specials_menu_(Oct_2022).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Fatto_a_Mano_Pizzeria_specials_menu_%28Oct_2022%29.jpg/1280px-Fatto_a_Mano_Pizzeria_specials_menu_%28Oct_2022%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_menu": true,
+  "restaurant": {
+   "name": "Fatto a Mano Pizzeria",
+   "cuisine": "Italienisch / Pizza",
+   "menu_language": "en"
+  },
+  "currency": "EUR",
+  "top": [
+   {
+    "rank": 1,
+    "dish": "Guanciale Carbonara Pizza",
+    "original_name": "Guanciale Carbonara Pizza",
+    "price": 14.5,
+    "fit_score": 58,
+    "why": "Die Pizza ist die klar sichtbare Hauptspeise auf dieser Seite und bringt mit Ei und etwas Fleisch eine ordentliche Sättigung. Für „balanced“ passt sie, auch wenn sie eher reichhaltig ist.",
+    "tags": [
+     "Pizza",
+     "Herzhaft",
+     "Eiweiß"
+    ],
+    "kcal_low": 850,
+    "kcal_high": 1100,
+    "protein": "medium",
+    "order_tips": [
+     "Wenn möglich, extra Chives/Frühlingszwiebeln beibehalten für etwas Frische.",
+     "Keine Extra-Käse- oder Sauce-Zugaben."
+    ],
+    "order_phrase": "Could I please have the Guanciale Carbonara Pizza as it is?",
+    "order_phrase_translation": "Ich hätte bitte die Guanciale Carbonara Pizza so, wie sie ist.",
+    "watch_out": [
+     "Enthält sicher Gluten, Ei und Milchprodukte.",
+     "Guanciale ist Schweinefleisch; nicht geeignet für vegetarisch/halal."
+    ]
+   },
+   {
+    "rank": 2,
+    "dish": "Barbera Frizzante SansaLuto (glass)",
+    "original_name": "Barbera Frizzante SansaLuto",
+    "price": 7.5,
+    "fit_score": 55,
+    "why": "Als Begleitung ist das ein leichterer, unkomplizierter Menüpunkt ohne schweres Essen dazu. Für ein ausgewogenes Essen passt ein einzelnes Glas besser als eine große Karaffe oder Flasche.",
+    "tags": [
+     "Getränk",
+     "Leicht",
+     "Wein"
+    ],
+    "kcal_low": 120,
+    "kcal_high": 150,
+    "protein": "low",
+    "order_tips": [
+     "Ein Glas statt Karaffe oder Flasche nehmen.",
+     "Langsam trinken und dazu Wasser bestellen."
+    ],
+    "order_phrase": "Could I have a glass of the Barbera Frizzante SansaLuto, please?",
+    "order_phrase_translation": "Ich hätte bitte ein Glas Barbera Frizzante SansaLuto.",
+    "watch_out": [
+     "Alkoholisch.",
+     "Kann Sulfite enthalten."
+    ]
+   },
+   {
+    "rank": 3,
+    "dish": "Barbera Frizzante SansaLuto (carafe)",
+    "original_name": "Barbera Frizzante SansaLuto",
+    "price": 21,
+    "fit_score": 36,
+    "why": "Die Karaffe ist geschmacklich ähnlich, aber für „balanced“ meist zu viel Alkohol auf einmal. Wenn du Wein willst, ist das aber noch die vernünftigere Größe als die Flasche.",
+    "tags": [
+     "Getränk",
+     "Wein",
+     "Zum Teilen"
+    ],
+    "kcal_low": 250,
+    "kcal_high": 330,
+    "protein": "low",
+    "order_tips": [
+     "Nur wählen, wenn ihr zu zweit oder mehr seid.",
+     "Am besten mit Wasser kombinieren."
+    ],
+    "order_phrase": "Could I have the 500ml carafe of the Barbera Frizzante SansaLuto, please?",
+    "order_phrase_translation": "Ich hätte bitte die 500-ml-Karaffe Barbera Frizzante SansaLuto.",
+    "watch_out": [
+     "Alkoholisch.",
+     "Kann Sulfite enthalten."
+    ]
+   }
+  ],
+  "avoid": [],
+  "allergen_note": "Auf dieser Seite sind Gluten, Ei und Milchprodukte klar erkennbar; beim Wein sind Sulfite möglich.",
+  "tip": "Bei Pizza für ein ausgewogenes Essen lieber eine einzelne Pizza plus Wasser statt zusätzlicher Vorspeisen oder viel Käse wählen."
+ }
+}

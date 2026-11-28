@@ -150,9 +150,13 @@ Grenzwerte: bei Dauer, Kosten, Abstürzen, Tipps und Ähnlichkeit ist weniger be
 
 ## Mehrere KIs als Prüfer
 
-- Zweitprüfer ist OpenAI über die Programmierschnittstelle (`qa/zweitpruefung.py`). Standard: `gpt-6.2-sol` für alle
-  Apps (etwa 3 Cent je App). Für die Fokus-Gruppe und strittige Fälle: `gpt-6.2-astra` (etwa 12 Cent je App).
-  Ein ChatGPT-Abo ändert daran nichts; bezahlt wird je Aufruf, im Deckel von 50 € im Monat.
+- Zweitprüfer ist OpenAI über die Programmierschnittstelle (`qa/zweitpruefung.py`, `qa/gegenlesen.py`). **Vorgabe des
+  Inhabers vom 28.11.2026: Für Bewertung, Kritik, Verbesserung und Soll-Konzepte nur das stärkste Modell
+  (`gpt-6.2-astra`), kein schwächeres, auch nicht als stiller Rückfall.** Kosten etwa 12 Cent je App mit Fotos, 20 bis
+  90 Cent je Gegenlese-Auftrag. Ein ChatGPT-Abo ändert daran nichts; bezahlt wird je Aufruf, im Deckel von 50 € im
+  Monat. Droht der Deckel zu reißen, wird das früh gemeldet und nicht auf ein schwächeres Modell gewechselt. (Das
+  Modell, das in den Apps die Fotos auswertet, ist eine andere Frage: Dort entscheidet der Modellvergleich nach Güte
+  und Kosten je Auswertung.)
 - Gegenseitige Kritik in höchstens zwei Durchgängen: Befund des einen wird dem anderen vorgelegt („stimmt das am
   Foto?“). Widerspruch ist das Signal. Entschieden wird nach Beleg (Foto, Messung, Mensch), nie nach Mehrheit.
 - Ein dritter Prüfer eines anderen Herstellers nur für die Fokus-Gruppe und nur, wenn er im Probelauf Befunde

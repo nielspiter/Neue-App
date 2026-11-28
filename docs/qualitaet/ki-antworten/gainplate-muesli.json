@@ -1,0 +1,47 @@
+{
+ "foto": {
+  "title": "File:Customised Muesli Bowl.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Customised_Muesli_Bowl.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Customised_Muesli_Bowl.jpg/1280px-Customised_Muesli_Bowl.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 3.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Müsli mit Nüssen und Trockenfrüchten",
+  "items": [
+   {
+    "name": "Müsli",
+    "grams": 80,
+    "kcal": 300,
+    "protein_g": 8,
+    "carbs_g": 52,
+    "fat_g": 5
+   },
+   {
+    "name": "Nüsse",
+    "grams": 15,
+    "kcal": 90,
+    "protein_g": 3,
+    "carbs_g": 3,
+    "fat_g": 8
+   },
+   {
+    "name": "Trockenfrüchte",
+    "grams": 15,
+    "kcal": 45,
+    "protein_g": 0,
+    "carbs_g": 11,
+    "fat_g": 0
+   }
+  ],
+  "total": {
+   "kcal": 435,
+   "protein_g": 11,
+   "carbs_g": 66,
+   "fat_g": 13
+  },
+  "confidence": "medium",
+  "gain_tip": "Füge Joghurt oder Milch hinzu: +120 kcal und +6 g Protein.",
+  "note": "Die Mengen sind nur grob geschätzt, da keine Referenzgröße und keine genaue Füllhöhe erkennbar sind."
+ }
+}

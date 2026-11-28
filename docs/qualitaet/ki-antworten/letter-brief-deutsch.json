@@ -1,0 +1,73 @@
+{
+ "foto": {
+  "title": "File:Brief Erzbischof Innitzer (28. Juni 1945) - OCR (13,9x18,4cm 300dpi).png",
+  "page": "https://commons.wikimedia.org/wiki/File:Brief_Erzbischof_Innitzer_(28._Juni_1945)_-_OCR_(13,9x18,4cm_300dpi).png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Brief_Erzbischof_Innitzer_%2828._Juni_1945%29_-_OCR_%2813%2C9x18%2C4cm_300dpi%29.png/1280px-Brief_Erzbischof_Innitzer_%2828._Juni_1945%29_-_OCR_%2813%2C9x18%2C4cm_300dpi%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_letter": true,
+  "sender": {
+   "name": "Der Erzbischof von Wien",
+   "kind": "other"
+  },
+  "subject": "Einladung zur Akademie",
+  "letter_date": "1945-06-28",
+  "letter_type": "request",
+  "summary": "Der Erzbischof von Wien schreibt dir. Er schlägt vor, den morgigen Festtag als Gründungstag der geplanten „Wiener Katholischen Akademie“ zu nehmen. Er bittet dich außerdem, das Amt des Kurators der Akademie zu übernehmen und Räume in deinem Stift zur Verfügung zu stellen.",
+  "key_points": [
+   "Es geht um die Gründung einer geplanten „Wiener Katholischen Akademie“.",
+   "Der nächste Festtag St. Peter und Paul soll der Gründungstag sein.",
+   "Du sollst das Amt des Kurators übernehmen.",
+   "Es wird gebeten, Räume im Stift für die Akademie bereitzustellen."
+  ],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Brief prüfen",
+    "detail": "Lies die Bitte genau und überlege, ob du die Aufgaben und Räume anbieten kannst."
+   },
+   {
+    "title": "Antwort vorbereiten",
+    "detail": "Wenn du antworten willst, schreibe eine kurze Zusage oder eine höfliche Rückmeldung in der gleichen Sprache des Briefes."
+   },
+   {
+    "title": "Unterlagen ablegen",
+    "detail": "Bewahre den Brief gut auf, falls du später auf die Anfrage zurückkommen musst."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [
+   {
+    "term": "Kurator",
+    "meaning": "Eine Person, die eine Einrichtung mit betreut oder vertritt."
+   },
+   {
+    "term": "Stift",
+    "meaning": "Ein kirchliches Kloster oder eine ähnliche geistliche Einrichtung."
+   },
+   {
+    "term": "Apostolischer Stuhl",
+    "meaning": "Die Leitung der katholischen Kirche in Rom."
+   }
+  ],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": "Es ist eine kirchliche Anfrage, keine amtliche oder rechtliche Entscheidung."
+  },
+  "note": ""
+ }
+}
