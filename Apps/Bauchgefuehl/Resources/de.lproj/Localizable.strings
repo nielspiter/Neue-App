@@ -294,7 +294,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Dein Foto geht nur zur Auswertung an den KI-Dienst. Wir speichern es nicht und es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf deinem iPhone.";
+"q.welcome.b4" = "Dein Foto geht nur zur Auswertung an den KI-Dienst. Wir speichern es nicht und es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ergebnisse, Verlauf und deine Angaben bleiben auf deinem iPhone.";
 "result.correct" = "Stimmt etwas nicht? Ergänzen und neu prüfen";
 "result.label.title" = "Gelesener Text vom Etikett";
 "result.label.hint" = "Vergleiche den Text mit der Packung. Fehlt etwas, fotografiere das Etikett näher.";
@@ -349,3 +349,18 @@
 "home.caffeine.source" = "Richtwert höchstens 200 mg am Tag (EFSA, Stand 2015). Mengen je Getränk sind Durchschnittswerte.";
 "consent.title.own" = "Bevor du dein erstes Essen prüfst";
 "consent.note" = "Mit dem Foto gehen nur deine Schwangerschaftswoche und deine Angaben zu Toxoplasmose und Ernährung mit, ohne Namen. Gespeichert wird davon nichts.";
+
+/* Runde 2: Funktionsvergleich */
+"verdict.moderate" = "In Maßen";
+"disclaimer.noMedication" = "Medikamente und Nahrungsergänzung prüfen wir nicht. Frag dazu deine Ärztin oder Apotheke.";
+"confirm.title" = "Stimmen die Zutaten?";
+"confirm.sub" = "Ich sehe: %@. Bevor ich einstufe, prüf kurz, ob die Liste passt.";
+"confirm.why" = "Was nicht auf dem Foto zu sehen ist (Soße, Füllung, Garstufe), kann ich nur mit deiner Hilfe einbeziehen.";
+"confirm.yes" = "Ja, stimmt: Einstufung zeigen";
+"confirm.change" = "Zutaten ändern";
+"correct.title" = "Zutaten berichtigen";
+"correct.dish" = "Gericht";
+"correct.ingredients" = "Zutaten";
+"correct.ingredients.hint" = "z. B. Ei, Speck, Parmesan";
+"correct.label" = "Zutatenliste (wie auf der Packung)";
+"q.welcome.b5" = "Medikamente und Nahrungsergänzung prüft die App nicht.";

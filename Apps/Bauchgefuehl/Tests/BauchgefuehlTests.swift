@@ -171,4 +171,13 @@ final class BauchgefuehlTests: XCTestCase {
         XCTAssertEqual(Set(Lexicon.entries.map(\.id)).count, Lexicon.entries.count)
         XCTAssertTrue(Lexicon.search("", in: .fish).allSatisfy { $0.category == .fish })
     }
+
+    func testModerateWordOnlyForAmountRisks() {
+        let coffee = item("Espresso", "caution", risk: "caffeine")
+        XCTAssertTrue(SafetyRules.isModerate(coffee, level: SafetyRules.itemVerdict(coffee)))
+        let cheese = item("Camembert", "caution", risk: "listeria")
+        XCTAssertFalse(SafetyRules.isModerate(cheese, level: SafetyRules.itemVerdict(cheese)))
+        let wine = item("Rotwein", "avoid", risk: "alcohol")
+        XCTAssertFalse(SafetyRules.isModerate(wine, level: SafetyRules.itemVerdict(wine)))
+    }
 }
