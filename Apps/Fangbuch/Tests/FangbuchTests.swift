@@ -112,7 +112,7 @@ final class FangbuchTests: XCTestCase {
     }
 
     func testOtherRegionsAreNotVerified() {
-        XCTAssertEqual(verdict(.pike, .he, day(15, 11), .measured(64)), .notVerified)
+        XCTAssertEqual(verdict(.pike, .sh, day(15, 11), .measured(64)), .notVerified)
         XCTAssertEqual(verdict(.pike, .at, day(15, 11), .measured(64)), .notVerified)
         XCTAssertEqual(verdict(.other, .by, day(15, 11), .measured(64)), .notVerified)
         XCTAssertNil(RulesTables.table(for: .other))
@@ -149,6 +149,27 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(verdict(.brown_trout, .ni, day(1, 1), .measured(30)), .closedSeason)
         XCTAssertEqual(verdict(.perch, .ni, day(1, 1), .unknown), .legal)
         XCTAssertTrue(FishingRegion.ni.isVerified)
+    }
+
+    func testBadenWuerttemberg() {
+        XCTAssertEqual(verdict(.pike, .bw, day(1, 3), .measured(60)), .closedSeason)
+        // Main: pike closed from 1 February, elsewhere from 15 February.
+        XCTAssertEqual(verdict(.pike, .bw, day(5, 2), .measured(60)), .checkArea)
+        XCTAssertEqual(verdict(.pike, .bw, day(1, 7), .measured(60)), .legal)
+        XCTAssertEqual(verdict(.brown_trout, .bw, day(1, 7), .measured(30)), .checkArea)
+        XCTAssertEqual(verdict(.brown_trout, .bw, day(1, 7), .measured(40)), .legal)
+        XCTAssertEqual(verdict(.whitefish, .bw, day(5, 1), .measured(40)), .closedSeason)
+        XCTAssertEqual(verdict(.sea_trout, .bw, day(1, 7), .measured(60)), .protected)
+    }
+
+    func testHesseHarvestSlot() {
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(70)), .legal)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(95)), .oversized)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(89.5)), .borderline)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(45)), .undersized)
+        XCTAssertEqual(verdict(.zander, .he, day(1, 7), .measured(80)), .legal)
+        XCTAssertEqual(verdict(.burbot, .he, day(1, 7), .measured(40)), .protected)
+        XCTAssertTrue(Verdict.oversized.suggestsRelease)
     }
 
     func testUncertainSpeciesNeverGreen() {
@@ -206,7 +227,7 @@ final class FangbuchTests: XCTestCase {
         XCTAssertFalse(events[1].starts)
         XCTAssertEqual(calendar.component(.month, from: events[1].date), 5)
         XCTAssertEqual(calendar.component(.day, from: events[1].date), 1)
-        XCTAssertTrue(RuleCheck.upcomingSeasonEvents(targets: [.pike], region: .he, after: day(1, 1), calendar: calendar).isEmpty)
+        XCTAssertTrue(RuleCheck.upcomingSeasonEvents(targets: [.pike], region: .sh, after: day(1, 1), calendar: calendar).isEmpty)
         XCTAssertTrue(RuleCheck.upcomingSeasonEvents(targets: [.perch], region: .by, after: day(1, 1), calendar: calendar).isEmpty)
     }
 
@@ -227,7 +248,7 @@ final class FangbuchTests: XCTestCase {
         profile.apply(to: &back)
         XCTAssertEqual(AnglerProfile(answers: back), profile)
         XCTAssertTrue(FishingRegion.by.isVerified)
-        XCTAssertFalse(FishingRegion.he.isVerified)
+        XCTAssertFalse(FishingRegion.sh.isVerified)
     }
 
     // MARK: Fangbuch

@@ -13,10 +13,10 @@
 "q.welcome.title" = "Dein Fangbuch";
 "q.welcome.sub" = "Fang aufs Foto, Rest erledigt Fangbuch.";
 "q.welcome.b1" = "Fischart und Länge in Sekunden";
-"q.welcome.b2" = "Schonmaß und Schonzeit aus der amtlichen Tabelle, mit Quelle und Stand (geprüft: Bayern, Niedersachsen, NRW)";
+"q.welcome.b2" = "Schonmaß und Schonzeit aus der amtlichen Tabelle, mit Quelle und Stand (geprüft: Bayern, Baden-Württemberg, Hessen, Niedersachsen, NRW)";
 "q.welcome.b3" = "Fangbuch, Rekorde und Fangstellen bleiben auf deinem iPhone. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
 "q.state.title" = "Wo angelst du meistens?";
-"q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Geprüft sind bisher Bayern, Niedersachsen und Nordrhein-Westfalen.";
+"q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Geprüft sind bisher Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen.";
 "q.finish" = "Mein Fangbuch anlegen";
 "region.bw" = "Baden-Württemberg";
 "region.by" = "Bayern";
@@ -298,3 +298,11 @@
 "club.delete" = "Eigene Regel löschen";
 "log.rig.placeholder" = "Köder und Montage, z. B. Gummifisch 12 cm, Jigkopf 10 g";
 "area.ni.eel" = "In den Landkreisen Leer, Aurich, Friesland, Wittmund, Ammerland, Wesermarsch, Cuxhaven, Stade sowie Emden und Wilhelmshaven gilt 28 cm.";
+"rules.window" = "%@ bis %@ (Entnahmefenster)";
+"verdict.oversized" = "Über dem Entnahmefenster: zurücksetzen";
+"verdict.oversized.d" = "Laut Tabelle darf nur innerhalb des Entnahmefensters entnommen werden. Große Laichfische bitte schonend zurücksetzen.";
+"area.bw.trout" = "Mindestmaß Bachforelle: im Hochrhein 35 cm, in Fließgewässern über 800 m 20 cm, sonst 25 cm.";
+"area.bw.danube" = "Gilt laut Verordnung nur in der Donau und ihrem Gewässersystem.";
+"area.bw.rhine" = "Gilt laut Verordnung nur im Rhein und seinem Gewässersystem.";
+"area.bw.main" = "Im Main gilt für Hecht und Zander: Schonzeit 1. Februar bis 30. April, Mindestmaß 50 cm.";
+"area.bw.zander" = "Zander: Mindestmaß 45 cm, im Main 50 cm.";
