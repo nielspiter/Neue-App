@@ -15,7 +15,7 @@ struct CardLanguage: Identifiable, Equatable {
 
     var id: String { code }
 
-    func name(_ allergen: Allergen) -> String { names[allergen] ?? allergen.title }
+    func label(for allergen: Allergen) -> String { names[allergen] ?? allergen.title }
 
     static func == (lhs: CardLanguage, rhs: CardLanguage) -> Bool { lhs.code == rhs.code }
 

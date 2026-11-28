@@ -93,7 +93,7 @@ struct AllergyCard: View {
                 ForEach(profile.allergens) { allergen in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         AllergenLetter(allergen: allergen, tint: Color(red: 0.80, green: 0.16, blue: 0.20))
-                        Text(language.name(allergen)).font(.system(large ? .title2 : .body, weight: .bold))
+                        Text(language.label(for: allergen)).font(.system(large ? .title2 : .body, weight: .bold))
                     }
                 }
                 if !profile.custom.isEmpty {
@@ -113,7 +113,7 @@ struct AllergyCard: View {
                 Divider()
                 VStack(alignment: .leading, spacing: 4) {
                     Text(CardLanguage.english.intro).font(.system(.footnote, weight: .semibold))
-                    Text(profile.allergens.map { CardLanguage.english.name($0) }.joined(separator: " · "))
+                    Text(profile.allergens.map { CardLanguage.english.label(for: $0) }.joined(separator: " · "))
                         .font(.system(.footnote))
                     if profile.severity.tracesMatter { Text(CardLanguage.english.severe).font(.system(.footnote)) }
                 }
