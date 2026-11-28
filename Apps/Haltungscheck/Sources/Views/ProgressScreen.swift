@@ -1,0 +1,243 @@
+import SwiftUI
+import SwiftData
+import Charts
+import PhotoCore
+
+/// Verlauf: 4-Wochen-Technikplan als Zeitleiste, Fortschritt je Übung, Abzeichen.
+struct ProgressScreen: View {
+    @Environment(\.theme) private var theme
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
+    @Query(sort: \DrillLog.date) private var drills: [DrillLog]
+
+    let onCheck: (Exercise?) -> Void
+
+    private var exercises: [Exercise] {
+        let mine = planStore.plan?.exercises ?? []
+        let checked = Exercise.allCases.filter { ex in checks.contains { $0.exercise == ex.rawValue } }
+        return mine + checked.filter { !mine.contains($0) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    totals
+                    SectionHeader(T("progress.exercises"))
+                    ForEach(exercises) { exercise in
+                        NavigationLink {
+                            ExerciseDetailView(exercise: exercise, onCheck: onCheck)
+                        } label: {
+                            ExerciseProgressCard(exercise: exercise, checks: checks.filter { $0.exercise == exercise.rawValue })
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if let plan = planStore.plan {
+                        SectionHeader(T("progress.plan"), trailing: T("progress.plan.until", plan.blockEnd.formatted(.dateTime.day().month(.abbreviated))))
+                        RoadmapView(steps: roadmapSteps(plan))
+                    }
+                    SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
+                    Card { BadgeGrid(store: badges) }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 110)
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.progress"))
+        }
+    }
+
+    private var totals: some View {
+        HStack(spacing: 10) {
+            StatTile(value: "\(checks.count)", label: T("progress.checks"), systemImage: "camera.viewfinder")
+            StatTile(value: "\(drills.count)", label: T("progress.drills"), systemImage: "repeat")
+            StatTile(value: "\(ProgressMath.fixedFaults(checks).count)", label: T("progress.fixed"), systemImage: "checkmark.seal")
+        }
+    }
+
+    private func roadmapSteps(_ plan: TechniquePlan) -> [RoadmapStep] {
+        let flags = PlanProgress.flags(plan: plan, checks: checks, drills: drills)
+        let states = PlanProgress.states(flags.list)
+        let missing = plan.exercises.first { ex in !checks.contains { $0.exercise == ex.rawValue } }
+        let recheck = ProgressMath.latestPerExercise(checks).last?.exercise
+        let titles: [(String, String, String?, (() -> Void)?)] = [
+            (T("road.1"), T("road.1.d"), T("road.1.cta"), { onCheck(missing) }),
+            (T("road.2"), T("road.2.d", plan.drillGoal), nil, nil),
+            (T("road.3"), T("road.3.d"), T("road.3.cta"), { onCheck(recheck.flatMap(Exercise.init(rawValue:))) }),
+            (T("road.4"), T("road.4.d"), nil, nil),
+            (T("road.5"), T("road.5.d"), nil, nil)
+        ]
+        return titles.enumerated().map { index, item in
+            RoadmapStep(id: "step\(index)", title: item.0, detail: item.1, state: states[index],
+                        actionTitle: item.2, action: item.3)
+        }
+    }
+}
+
+/// Karte je Übung: letzte Punktzahl, Veränderung, kleiner Verlauf.
+struct ExerciseProgressCard: View {
+    @Environment(\.theme) private var theme
+    let exercise: Exercise
+    let checks: [TechniqueCheck]
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Image(systemName: exercise.symbol).foregroundStyle(theme.accent).font(.title3)
+                    Text(exercise.title).font(theme.font(.headline))
+                    Spacer()
+                    if let stats = ProgressMath.stats(for: exercise.rawValue, in: checks) {
+                        if stats.count > 1 {
+                            Text(stats.delta >= 0 ? "+\(stats.delta)" : "\(stats.delta)")
+                                .font(.subheadline.weight(.bold).monospacedDigit())
+                                .foregroundStyle(stats.delta >= 0 ? Color.green : Color.orange)
+                        }
+                        Text("\(stats.last)").font(theme.heading(.title3).monospacedDigit())
+                    }
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
+                }
+                if checks.count >= 2 {
+                    Chart(checks) { check in
+                        LineMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.score"), check.score))
+                            .interpolationMethod(.catmullRom)
+                            .foregroundStyle(theme.accent)
+                        PointMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.score"), check.score))
+                            .foregroundStyle(theme.accent)
+                    }
+                    .chartYScale(domain: 0...100)
+                    .chartXAxis(.hidden)
+                    .chartYAxis(.hidden)
+                    .frame(height: 60)
+                } else if checks.isEmpty {
+                    Text(T("progress.notYet")).font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text(T("progress.oneMore")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+}
+
+/// Fortschritt einer Übung: Verlauf, Kennzahlen, häufigste Fehler, alle Aufnahmen.
+struct ExerciseDetailView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Query(sort: \TechniqueCheck.date, order: .reverse) private var allChecks: [TechniqueCheck]
+
+    let exercise: Exercise
+    let onCheck: (Exercise?) -> Void
+
+    private var checks: [TechniqueCheck] { allChecks.filter { $0.exercise == exercise.rawValue } }
+
+    struct FaultCount: Identifiable {
+        var id: String { title }
+        let title: String
+        let count: Int
+    }
+
+    private var frequentFaults: [FaultCount] {
+        var counts: [String: (String, Int)] = [:]
+        for check in checks {
+            for fault in check.analysis?.faults ?? [] {
+                counts[fault.code] = (counts[fault.code]?.0 ?? fault.title, (counts[fault.code]?.1 ?? 0) + 1)
+            }
+        }
+        return counts.values.map { FaultCount(title: $0.0, count: $0.1) }.sorted { $0.count > $1.count }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if let stats = ProgressMath.stats(for: exercise.rawValue, in: allChecks) {
+                    HStack(spacing: 10) {
+                        StatTile(value: "\(stats.last)", label: T("detail.last"), systemImage: "camera.viewfinder")
+                        StatTile(value: "\(stats.best)", label: T("detail.best"), systemImage: "star.fill")
+                        StatTile(value: stats.delta >= 0 ? "+\(stats.delta)" : "\(stats.delta)", label: T("detail.delta"),
+                                 systemImage: "arrow.up.right")
+                    }
+                    if checks.count >= 2 {
+                        Card {
+                            Chart(checks) { check in
+                                AreaMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.score"), check.score))
+                                    .foregroundStyle(theme.accent.opacity(0.15))
+                                    .interpolationMethod(.catmullRom)
+                                LineMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.score"), check.score))
+                                    .foregroundStyle(theme.accent)
+                                    .interpolationMethod(.catmullRom)
+                                PointMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.score"), check.score))
+                                    .foregroundStyle(theme.accent)
+                            }
+                            .chartYScale(domain: 0...100)
+                            .frame(height: 190)
+                        }
+                    }
+                    if !frequentFaults.isEmpty {
+                        SectionHeader(T("detail.frequent"))
+                        Card {
+                            VStack(alignment: .leading, spacing: 10) {
+                                ForEach(frequentFaults) { item in
+                                    HStack {
+                                        Text(item.title).font(theme.font(.subheadline))
+                                        Spacer()
+                                        Text(T("detail.times", item.count)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    SectionHeader(T("detail.history"))
+                    ForEach(checks) { check in
+                        historyRow(check)
+                    }
+                } else {
+                    Card {
+                        EmptyStateView(systemImage: exercise.symbol, title: T("detail.empty.title"), message: exercise.checkpoint,
+                                       actionTitle: T("detail.empty.cta"), action: { onCheck(exercise) })
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 40)
+        }
+        .screenBackground()
+        .navigationTitle(exercise.title)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button { onCheck(exercise) } label: { Image(systemName: "camera.fill") }
+                    .accessibilityLabel(T("detail.empty.cta"))
+            }
+        }
+    }
+
+    private func historyRow(_ check: TechniqueCheck) -> some View {
+        HStack(spacing: 12) {
+            if let data = check.photo, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: 56, height: 72)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(theme.font(.subheadline, weight: .semibold))
+                Text(check.analysis?.sortedFaults.first?.title ?? T("result.noFaults"))
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                if check.anglesTotal > 0 {
+                    Text(T("result.hits", check.anglesInside, check.anglesTotal)).font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            ScoreRing(score: check.score, size: 44)
+        }
+        .padding(12)
+        .cardSurface()
+        .contextMenu {
+            Button(role: .destructive) {
+                context.delete(check)
+                try? context.save()
+            } label: {
+                Label(T("common.delete"), systemImage: "trash")
+            }
+        }
+    }
+}

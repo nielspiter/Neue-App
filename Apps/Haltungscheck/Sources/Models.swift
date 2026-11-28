@@ -1,0 +1,269 @@
+import Foundation
+import SwiftData
+
+/// Antwort der KI (Format: proxy/src/recipes/exercise.ts).
+struct TechniqueAnalysis: Codable, Equatable {
+    var usable: Bool
+    var issue: String
+    var exercise: String
+    var view: String
+    var phase: String
+    var score: Int
+    var confidence: String
+    var summary: String
+    var angles: [AngleReading]
+    var faults: [TechniqueFault]
+    var strengths: [String]
+    var mainCue: String
+    var changeVsPrevious: String
+    var painFlag: Bool
+    var safetyNote: String
+
+    enum CodingKeys: String, CodingKey {
+        case usable, issue, exercise, view, phase, score, confidence, summary, angles, faults, strengths
+        case mainCue = "main_cue", changeVsPrevious = "change_vs_previous", painFlag = "pain_flag", safetyNote = "safety_note"
+    }
+
+    /// Nur ein brauchbares Foto zählt als Analyse.
+    var isUsable: Bool { usable && issue == "none" }
+
+    /// Punktzahl, sicher zwischen 0 und 100.
+    var clampedScore: Int { min(max(score, 0), 100) }
+
+    /// Fehler nach Wichtigkeit sortiert (hoch zuerst), höchstens vier.
+    var sortedFaults: [TechniqueFault] {
+        Array(faults.enumerated()
+            .sorted { lhs, rhs in
+                lhs.element.severityRank != rhs.element.severityRank
+                    ? lhs.element.severityRank > rhs.element.severityRank
+                    : lhs.offset < rhs.offset
+            }
+            .map(\.element)
+            .prefix(4))
+    }
+
+    func aiAngle(_ joint: Joint) -> AngleReading? {
+        angles.first { $0.joint == joint.rawValue }
+    }
+}
+
+struct AngleReading: Codable, Equatable {
+    var joint: String
+    var degrees: Double
+    var comment: String
+}
+
+struct TechniqueFault: Codable, Equatable, Identifiable {
+    var id: String { code }
+    var code: String
+    var title: String
+    var severity: String
+    var bodyPart: String
+    var why: String
+    var cue: String
+    var drill: String
+
+    enum CodingKeys: String, CodingKey {
+        case code, title, severity, bodyPart = "body_part", why, cue, drill
+    }
+
+    var severityRank: Int {
+        switch severity {
+        case "high": return 3
+        case "medium": return 2
+        default: return 1
+        }
+    }
+}
+
+/// Ein Winkel, wie er in der Ergebnis-Ansicht erscheint: gemessen oder geschätzt, mit Zielbereich.
+struct AngleResult: Identifiable, Equatable {
+    var id: String { joint.rawValue }
+    let joint: Joint
+    let degrees: Double
+    /// `true` = auf dem iPhone aus den erkannten Gelenkpunkten berechnet, `false` = von der KI geschätzt.
+    let measured: Bool
+    let check: AngleCheck?
+    let comment: String
+
+    var status: AngleStatus? { check?.status(for: degrees) }
+}
+
+/// Reine Rechenlogik rund um ein Ergebnis (testbar ohne Ansichten).
+enum TechniqueMath {
+    /// Führt eigene Messung und KI-Schätzung zusammen. Gemessene Winkel zählen nur bei Blick von der Seite,
+    /// weil Winkel auf einem Foto von vorn verzerrt sind.
+    static func combine(analysis: TechniqueAnalysis, measured: [Joint: Double], exercise: Exercise) -> [AngleResult] {
+        let useMeasured = analysis.view == "side"
+        var results: [AngleResult] = []
+        for check in exercise.checks {
+            let ai = analysis.aiAngle(check.joint)
+            if useMeasured, let value = measured[check.joint] {
+                results.append(AngleResult(joint: check.joint, degrees: value.rounded(), measured: true, check: check, comment: ai?.comment ?? ""))
+            } else if let ai, ai.degrees > 0 {
+                results.append(AngleResult(joint: check.joint, degrees: ai.degrees, measured: false, check: check, comment: ai.comment))
+            }
+        }
+        // Weitere Winkel, die die KI für wichtig hält, ohne Zielbereich.
+        for reading in analysis.angles {
+            guard let joint = Joint(rawValue: reading.joint), exercise.check(for: joint) == nil, reading.degrees > 0,
+                  !results.contains(where: { $0.joint == joint }) else { continue }
+            results.append(AngleResult(joint: joint, degrees: reading.degrees, measured: false, check: nil, comment: reading.comment))
+        }
+        return results
+    }
+
+    /// Wie viele Winkel mit Zielbereich im grünen Bereich liegen.
+    static func hits(_ results: [AngleResult]) -> (inside: Int, total: Int) {
+        let rated = results.filter { $0.check != nil }
+        return (rated.filter { $0.status == .ok }.count, rated.count)
+    }
+
+    /// Kurzes Urteil zur Punktzahl.
+    static func gradeKey(_ score: Int) -> String {
+        switch score {
+        case 90...: return "grade.clean"
+        case 70..<90: return "grade.good"
+        case 50..<70: return "grade.faults"
+        default: return "grade.basics"
+        }
+    }
+}
+
+/// Eine gespeicherte Technik-Aufnahme. Foto und Werte liegen nur auf dem iPhone.
+@Model
+final class TechniqueCheck {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var exercise: String = ""
+    var score: Int = 0
+    @Attribute(.externalStorage) var photo: Data?
+    var analysisData: Data?
+    var poseData: Data?
+    var poseAspect: Double = 0
+    /// Komma-Liste der Fehler-Kennungen (für schnelle Auswertungen).
+    var faultCodes: String = ""
+    var anglesInside: Int = 0
+    var anglesTotal: Int = 0
+
+    init(date: Date = .now, exercise: String, photo: Data?, analysis: TechniqueAnalysis,
+         pose: BodyPose? = nil, poseAspect: Double = 0, hits: (inside: Int, total: Int) = (0, 0)) {
+        self.date = date
+        self.exercise = exercise
+        self.score = analysis.clampedScore
+        self.photo = photo
+        self.analysisData = try? JSONEncoder().encode(analysis)
+        self.poseData = pose.flatMap { try? JSONEncoder().encode($0) }
+        self.poseAspect = poseAspect
+        self.faultCodes = analysis.faults.map(\.code).joined(separator: ",")
+        self.anglesInside = hits.inside
+        self.anglesTotal = hits.total
+    }
+
+    var analysis: TechniqueAnalysis? {
+        guard let analysisData else { return nil }
+        return try? JSONDecoder().decode(TechniqueAnalysis.self, from: analysisData)
+    }
+
+    var pose: BodyPose? {
+        guard let poseData else { return nil }
+        return try? JSONDecoder().decode(BodyPose.self, from: poseData)
+    }
+
+    var codes: [String] {
+        faultCodes.split(separator: ",").map(String.init).filter { !$0.isEmpty }
+    }
+}
+
+/// Eine geübte Korrektur (Übung gegen einen Fehler).
+@Model
+final class DrillLog {
+    var date: Date = Date()
+    var exercise: String = ""
+    var faultCode: String = ""
+
+    init(date: Date = .now, exercise: String, faultCode: String) {
+        self.date = date
+        self.exercise = exercise
+        self.faultCode = faultCode
+    }
+}
+
+/// Ein offener oder behobener Fehler über alle Aufnahmen einer Übung.
+struct FaultStatus: Identifiable, Equatable {
+    var id: String { exercise + "/" + fault.code }
+    let exercise: String
+    let fault: TechniqueFault
+    /// In wie vielen Aufnahmen dieser Übung der Fehler vorkam.
+    let seen: Int
+}
+
+/// Kennzahlen je Übung.
+struct ExerciseStats: Equatable {
+    let count: Int
+    let best: Int
+    let last: Int
+    let first: Int
+    let lastDate: Date?
+
+    var delta: Int { last - first }
+}
+
+/// Auswertung des Verlaufs (testbar ohne Ansichten).
+enum ProgressMath {
+    /// `checks` in beliebiger Reihenfolge.
+    static func stats(for exercise: String, in checks: [TechniqueCheck]) -> ExerciseStats? {
+        let own = checks.filter { $0.exercise == exercise }.sorted { $0.date < $1.date }
+        guard let first = own.first, let last = own.last else { return nil }
+        return ExerciseStats(count: own.count, best: own.map(\.score).max() ?? 0, last: last.score,
+                             first: first.score, lastDate: last.date)
+    }
+
+    /// Fehler aus der jüngsten Aufnahme je Übung: daran wird gerade gearbeitet.
+    static func openFaults(_ checks: [TechniqueCheck]) -> [FaultStatus] {
+        latestPerExercise(checks).flatMap { latest -> [FaultStatus] in
+            let own = checks.filter { $0.exercise == latest.exercise }
+            return (latest.analysis?.sortedFaults ?? []).map { fault in
+                FaultStatus(exercise: latest.exercise, fault: fault, seen: own.filter { $0.codes.contains(fault.code) }.count)
+            }
+        }
+        .sorted { lhs, rhs in
+            lhs.fault.severityRank != rhs.fault.severityRank ? lhs.fault.severityRank > rhs.fault.severityRank : lhs.seen > rhs.seen
+        }
+    }
+
+    /// Fehler, die in einer früheren Aufnahme vorkamen, in der jüngsten derselben Übung aber nicht mehr.
+    static func fixedFaults(_ checks: [TechniqueCheck]) -> [FaultStatus] {
+        latestPerExercise(checks).flatMap { latest -> [FaultStatus] in
+            let earlier = checks.filter { $0.exercise == latest.exercise && $0.date < latest.date }
+            var seenCodes = Set<String>()
+            var result: [FaultStatus] = []
+            for check in earlier.sorted(by: { $0.date > $1.date }) {
+                for fault in check.analysis?.faults ?? [] where !latest.codes.contains(fault.code) && !seenCodes.contains(fault.code) {
+                    seenCodes.insert(fault.code)
+                    result.append(FaultStatus(exercise: latest.exercise, fault: fault,
+                                              seen: earlier.filter { $0.codes.contains(fault.code) }.count))
+                }
+            }
+            return result
+        }
+    }
+
+    static func latestPerExercise(_ checks: [TechniqueCheck]) -> [TechniqueCheck] {
+        var latest: [String: TechniqueCheck] = [:]
+        for check in checks where latest[check.exercise].map({ $0.date < check.date }) ?? true {
+            latest[check.exercise] = check
+        }
+        return latest.values.sorted { $0.date > $1.date }
+    }
+
+    /// Geübte Korrekturen in der Woche von `day`.
+    static func drillsThisWeek(_ drills: [DrillLog], day: Date = .now, calendar: Calendar = .current) -> Int {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: day) else { return 0 }
+        return drills.filter { week.contains($0.date) }.count
+    }
+
+    static func drilledToday(_ drills: [DrillLog], exercise: String, code: String, now: Date = .now, calendar: Calendar = .current) -> Bool {
+        drills.contains { $0.exercise == exercise && $0.faultCode == code && calendar.isDate($0.date, inSameDayAs: now) }
+    }
+}

@@ -1,0 +1,313 @@
+/* Haltungscheck */
+"tab.train" = "Training";
+"tab.faults" = "Fixes";
+"tab.progress" = "History";
+"tab.profile" = "Profile";
+"common.cancel" = "Cancel";
+"common.close" = "Close";
+"common.delete" = "Delete";
+"common.done" = "Done";
+
+/* Exercises */
+"ex.squat" = "Squat";
+"ex.deadlift" = "Deadlift";
+"ex.pushup" = "Push-up";
+"ex.plank" = "Forearm plank";
+"ex.lunge" = "Lunge";
+"ex.press" = "Overhead press";
+"ex.other" = "Other exercise";
+"ex.squat.cp" = "Take the photo at the lowest point of the squat.";
+"ex.deadlift.cp" = "Take the photo in the start position, just before the weight leaves the floor.";
+"ex.pushup.cp" = "Take the photo at the lowest point, chest just above the floor.";
+"ex.plank.cp" = "Take the photo while you hold the plank.";
+"ex.lunge.cp" = "Take the photo at the lowest point of the lunge.";
+"ex.press.cp" = "Take the photo at the top, arms locked out overhead.";
+
+/* Joints */
+"joint.knee" = "Knee angle";
+"joint.hip" = "Hip angle";
+"joint.elbow" = "Elbow angle";
+"joint.shoulder" = "Shoulder angle";
+"joint.trunk" = "Torso lean";
+"joint.line" = "Body line";
+"joint.knee.d" = "Angle between thigh and shin, 180° = straight leg.";
+"joint.hip.d" = "Angle between upper body and thigh, 180° = standing upright.";
+"joint.elbow.d" = "Angle between upper arm and forearm, 180° = straight arm.";
+"joint.shoulder.d" = "Angle between upper body and upper arm, 180° = arm straight overhead.";
+"joint.trunk.d" = "How far the upper body leans forward from vertical.";
+"joint.line.d" = "Line shoulder – hip – ankle, 180° = perfectly straight.";
+"status.ok" = "In target range";
+"status.watch" = "Slightly off";
+"status.fix" = "Fix this";
+"angle.measured" = "Measured on your iPhone";
+"angle.estimated" = "Estimated by the AI";
+"angle.target" = "Target range about %d–%d°";
+"severity.high" = "Important";
+"severity.medium" = "Medium";
+"severity.low" = "Minor";
+"score.a11y" = "Technique score %d out of 100";
+
+/* Camera */
+"scan.button" = "Check exercise";
+"scan.tip.side" = "Place your phone to the side, at hip height, two to three metres away. Whole body in the frame.";
+"scan.tip.timer" = "A self-timer or a second person helps. Fitted clothing shows the joints better.";
+"scan.step.1" = "Finding joint points …";
+"scan.step.2" = "Estimating angles …";
+"scan.step.3" = "Comparing with your last photo …";
+"scan.step.4" = "Putting together fixes …";
+"scan.describe" = "Optional: e.g. “with 40 kg” or “last rep”";
+"scan.extra.front" = "Now from the front";
+"scan.extra.front.hint" = "Optional: shows whether knees or hips shift sideways.";
+
+/* Pick exercise */
+"picker.title" = "Which exercise?";
+"picker.sub" = "Choose the exercise. We then show you which position to photograph.";
+"picker.setup" = "How to set up your phone";
+"picker.start" = "Open camera";
+"picker.last" = "Last %@";
+"picker.new" = "Not checked yet";
+"setup.distance" = "2–3 m";
+"setup.1" = "To your side, at hip height (e.g. leaning against a bottle).";
+"setup.2" = "Whole body in the frame, head to toe, good light from the front.";
+"setup.3" = "Photograph the key position of the exercise.";
+
+/* Result */
+"result.photo.a11y" = "Your photo with detected joint points and angles";
+"result.angles" = "Joint angles";
+"result.hits" = "%d of %d on target";
+"result.noPose" = "Your iPhone could not reliably detect the joint points. The angles are therefore estimated.";
+"result.faults" = "What you can improve";
+"result.noFaults" = "No faults found. Clean position!";
+"result.strengths" = "What you already do well";
+"result.change" = "Compared with last time";
+"result.cue" = "For your next set";
+"result.delta" = "%@ since last time";
+"result.otherExercise" = "Detected: %@";
+"result.estimate" = "Angles and score are estimates from a single photo. One position does not show the whole movement.";
+"result.notCounted" = "This photo does not count as an analysis.";
+"result.retake" = "New photo";
+"result.save" = "Save to history";
+"result.saved" = "Saved";
+"confidence.high" = "Confident";
+"confidence.medium" = "Fairly confident";
+"confidence.low" = "Uncertain";
+"grade.clean" = "Very clean";
+"grade.good" = "Good, small faults";
+"grade.faults" = "Clear things to fix";
+"grade.basics" = "Basics first";
+"issue.no_person" = "No person visible";
+"issue.several" = "Please only one person in the photo";
+"issue.underage" = "Haltungscheck is for ages 16 and up";
+"issue.underage.d" = "We can not analyse this photo.";
+"issue.dark" = "Too dark or blurry";
+"issue.cut" = "Not the whole body in the frame";
+"issue.view" = "Position hard to see";
+"issue.no_exercise" = "No exercise visible";
+"issue.generic.d" = "Place your phone to the side at hip height, two to three metres away, with good light. Then it will work.";
+"pain.title" = "If it hurts: stop";
+"pain.result" = "You mentioned pain. Please stop the exercise and have it checked by a doctor or physiotherapist. Haltungscheck gives no advice on this.";
+"pain.onboarding" = "You said you feel pain when moving. Please have this checked by a doctor or physiotherapist first. Haltungscheck helps with technique, not with complaints.";
+"disclaimer" = "Haltungscheck gives technique hints, not medical advice. Stop immediately if anything hurts.";
+
+/* Training */
+"train.greeting" = "One clean rep is worth more than ten fast ones.";
+"train.first.title" = "Your first photo";
+"train.first.body" = "Photograph an exercise from the side. You get joint angles, faults and a cue for your next set.";
+"train.first.cta" = "Check first exercise";
+"train.focus" = "Practise today";
+"train.focus.all" = "All fixes";
+"train.week" = "%d of %d fixes this week";
+"train.week.body" = "Before each workout, briefly practise your most important fix.";
+"train.week.done" = "Weekly goal reached. Great!";
+"train.mine" = "Your exercises";
+"train.more" = "More exercises";
+"train.row.last" = "%@ · %d open points";
+"train.row.new" = "Not checked yet. Tap to take a photo.";
+"train.row.a11y" = "Check %@";
+
+/* Fixes */
+"faults.intro" = "These are the faults from your latest photos. Practise the fix, then check the exercise again.";
+"faults.open" = "Working on";
+"faults.fixed" = "Fixed";
+"faults.none" = "No open faults. Check another exercise!";
+"faults.filter.all" = "All";
+"faults.seen" = "seen %d×";
+"faults.recheck" = "Check again";
+"faults.drill" = "Practised today";
+"faults.drilled" = "Done today";
+"faults.empty.title" = "No fixes yet";
+"faults.empty.body" = "After your first photo, your faults appear here with a cue and a drill to fix them.";
+
+/* History */
+"progress.checks" = "Photos";
+"progress.drills" = "Practised";
+"progress.fixed" = "Fixed";
+"progress.exercises" = "By exercise";
+"progress.plan" = "Your technique plan";
+"progress.plan.until" = "until %@";
+"progress.badges" = "Badges";
+"progress.notYet" = "No photo yet.";
+"progress.oneMore" = "One more photo and you will see your progress.";
+"chart.date" = "Date";
+"chart.score" = "Score";
+"detail.last" = "Latest";
+"detail.best" = "Best";
+"detail.delta" = "Since start";
+"detail.frequent" = "Most common faults";
+"detail.times" = "%d×";
+"detail.history" = "All photos";
+"detail.empty.title" = "No photo yet";
+"detail.empty.cta" = "Check now";
+
+/* Roadmap */
+"road.1" = "Starting photo";
+"road.1.d" = "Photograph each of your exercises once from the side.";
+"road.1.cta" = "Check next exercise";
+"road.2" = "Practise fixes";
+"road.2.d" = "Practise your most important fix %d times, ideally while warming up.";
+"road.3" = "Follow-up photo";
+"road.3.d" = "Check an exercise again and compare it with the start.";
+"road.3.cta" = "Check again";
+"road.4" = "First fault fixed";
+"road.4.d" = "A fault no longer shows up in the new photo.";
+"road.5" = "Technique block done";
+"road.5.d" = "Four weeks of sticking with it. Then the next block starts with new goals.";
+
+/* Plan */
+"plan.building" = "Building your technique plan …";
+"plan.building.1" = "Exercises selected";
+"plan.building.2" = "Target angles loaded per exercise";
+"plan.building.3" = "Weekly goal set";
+"plan.title" = "Your 4-week technique plan";
+"plan.subtitle" = "Goal: %@. Clean technique by %@.";
+"plan.exercises" = "Exercises";
+"plan.drills" = "Fixes/week";
+"plan.weeks" = "Weeks";
+"plan.yours" = "Your exercises";
+"plan.steps" = "How the plan works";
+"plan.cta" = "Let’s go";
+
+/* Paywall */
+"paywall.headline" = "Clean technique, rep by rep";
+"paywall.headline.plan" = "Technique check for your %d exercises";
+"paywall.sub" = "Check unlimited exercises, fix faults and see your progress.";
+"paywall.b.angles" = "Joint angles measured right on your iPhone";
+"paywall.b.faults" = "Fault list with a cue and a drill to fix it";
+"paywall.b.progress" = "Progress per exercise and fixed faults";
+"paywall.b.private" = "Photos stay on your iPhone";
+
+/* Badges */
+"badge.first_check" = "First photo";
+"badge.first_check.d" = "Checked your first exercise.";
+"badge.three_exercises" = "All-rounder";
+"badge.three_exercises.d" = "Checked three different exercises.";
+"badge.score_80" = "Clean form";
+"badge.score_80.d" = "Reached a score of 80 or more.";
+"badge.score_90" = "Textbook";
+"badge.score_90.d" = "Reached a score of 90 or more.";
+"badge.fault_fixed" = "Fault fixed";
+"badge.fault_fixed.d" = "A fault disappeared in the new photo.";
+"badge.drills_10" = "Consistent";
+"badge.drills_10.d" = "Practised a fix ten times.";
+"badge.plus_15" = "Plus 15";
+"badge.plus_15.d" = "15 points better than at the start in one exercise.";
+"badge.all_green" = "All on target";
+"badge.all_green.d" = "All angles of one photo in the target range.";
+
+/* Questionnaire */
+"q.welcome.title" = "Check your technique with one photo";
+"q.welcome.sub" = "For squats, deadlifts, push-ups, planks and more.";
+"q.welcome.b1" = "Joint angles measured right on your iPhone";
+"q.welcome.b2" = "Faults with a cue and a matching drill";
+"q.welcome.b3" = "Progress per exercise, everything stays on your iPhone";
+"q.goal.title" = "What is your goal?";
+"q.goal.strength" = "Get stronger";
+"q.goal.strength.sub" = "More weight, moved cleanly";
+"q.goal.muscle" = "Build muscle";
+"q.goal.muscle.sub" = "Hit the right muscles";
+"q.goal.fitness" = "Stay fit";
+"q.goal.fitness.sub" = "Move healthy and well";
+"q.goal.comeback" = "Get back into it";
+"q.goal.comeback.sub" = "Start gently after a break";
+"q.birth.title" = "What year were you born?";
+"q.birth.sub" = "Haltungscheck is for ages 16 and up.";
+"q.exp.title" = "How long have you been training?";
+"q.exp.beginner" = "Beginner";
+"q.exp.beginner.sub" = "Less than six months";
+"q.exp.intermediate" = "Intermediate";
+"q.exp.intermediate.sub" = "Six months to three years";
+"q.exp.advanced" = "Experienced";
+"q.exp.advanced.sub" = "More than three years";
+"q.equipment.title" = "Where do you train?";
+"q.equipment.sub" = "The suggested exercises depend on this.";
+"q.equipment.home" = "At home";
+"q.equipment.home.sub" = "With bodyweight";
+"q.equipment.gym" = "At the gym";
+"q.equipment.gym.sub" = "With weights and machines";
+"q.equipment.both" = "Both";
+"q.exercises.title" = "Which exercises do you want to check?";
+"q.exercises.sub" = "Pick several. You can change this later.";
+"q.sessions.title" = "How often do you train per week?";
+"q.sessions.sub" = "That is also how often you practise a fix.";
+"q.sessions.2" = "2 times";
+"q.sessions.3" = "3 times";
+"q.sessions.4" = "4 times";
+"q.sessions.5" = "5 times or more";
+"q.pain.title" = "Do you feel pain when moving?";
+"q.pain.sub" = "Honest is best. Haltungscheck does not replace a medical examination.";
+"q.pain.no" = "No";
+"q.pain.sometimes" = "Sometimes a twinge";
+"q.pain.yes" = "Yes";
+"q.pain.yes.sub" = "Please have it checked by a doctor first";
+"q.setup.title" = "How to get a good photo";
+"q.setup.sub" = "Three things, and the app measures the angles accurately.";
+"q.setup.b1" = "Place your phone to the side at hip height";
+"q.setup.b2" = "Two to three metres away, whole body in the frame";
+"q.setup.b3" = "Photograph the key position, e.g. the lowest point";
+"q.finish" = "Create my technique plan";
+
+/* Profile */
+"profile.plan" = "Your plan";
+"profile.plan.footer" = "At least one exercise stays selected.";
+"profile.goal" = "Goal";
+"profile.sessions" = "Training per week";
+"profile.sessions.value" = "%d times";
+"profile.redo" = "Redo the questionnaire";
+"profile.reminders" = "Reminders";
+"profile.reminders.footer" = "Only on this iPhone. You can turn them off at any time.";
+"profile.rem.drill" = "Daily: practise a fix (6 pm)";
+"profile.rem.recheck" = "Saturdays: check an exercise again";
+"profile.safety" = "Safety";
+"profile.safety.1" = "Stop the exercise immediately if it hurts.";
+"profile.safety.2" = "Haltungscheck does not replace advice from a doctor or physiotherapist.";
+"profile.safety.3" = "Photos and results stay on your iPhone.";
+"rem.drill" = "Briefly practise your most important fix before you start.";
+"rem.recheck" = "Time for a new photo: is the fault gone yet?";
+
+/* Examples for screenshots */
+"demo.summary" = "Example: Solid position with one clear thing to fix.";
+"demo.strength" = "Calm, controlled position";
+"demo.f.knees_cave_in.title" = "Knees cave in";
+"demo.f.knees_cave_in.why" = "Loads the inside of the knees and costs power from the hips.";
+"demo.f.knees_cave_in.cue" = "Push your knees out.";
+"demo.f.knees_cave_in.drill" = "Squat with a mini band above the knees, 3 × 10.";
+"demo.f.heels_lift.title" = "Heels lift";
+"demo.f.heels_lift.why" = "Your weight shifts forward and balance gets shaky.";
+"demo.f.heels_lift.cue" = "Whole foot stays on the floor.";
+"demo.f.heels_lift.drill" = "Box squat with a pause at the bottom, 3 × 8.";
+"demo.f.not_deep_enough.title" = "Not deep enough yet";
+"demo.f.not_deep_enough.why" = "The hips only partly do their work.";
+"demo.f.not_deep_enough.cue" = "Hips back and down, as if sitting down.";
+"demo.f.not_deep_enough.drill" = "Goblet squat with a weight at your chest, 3 × 8.";
+"demo.f.hips_sag.title" = "Hips sag";
+"demo.f.hips_sag.why" = "The lower back takes over work your core should do.";
+"demo.f.hips_sag.cue" = "Squeeze your glutes lightly, belly button to spine.";
+"demo.f.hips_sag.drill" = "Forearm plank, 3 × 30 seconds looking at the floor.";
+"demo.f.elbows_flare.title" = "Elbows flare out";
+"demo.f.elbows_flare.why" = "More stress on the shoulders, less power from the chest.";
+"demo.f.elbows_flare.cue" = "Elbows angled back, about 45° to your body.";
+"demo.f.elbows_flare.drill" = "Wall or bench push-ups, 3 × 10 slowly.";
+"demo.f.head_drops.title" = "Head drops";
+"demo.f.head_drops.why" = "The neck bends and the body line breaks.";
+"demo.f.head_drops.cue" = "Look slightly ahead at the floor, long neck.";
+"demo.f.head_drops.drill" = "Forearm plank in front of a mirror, 3 × 20 seconds.";

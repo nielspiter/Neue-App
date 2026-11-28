@@ -1,0 +1,313 @@
+/* Haltungscheck */
+"tab.train" = "Training";
+"tab.faults" = "Korrekturen";
+"tab.progress" = "Verlauf";
+"tab.profile" = "Profil";
+"common.cancel" = "Abbrechen";
+"common.close" = "Schließen";
+"common.delete" = "Löschen";
+"common.done" = "Fertig";
+
+/* Übungen */
+"ex.squat" = "Kniebeuge";
+"ex.deadlift" = "Kreuzheben";
+"ex.pushup" = "Liegestütz";
+"ex.plank" = "Unterarmstütz";
+"ex.lunge" = "Ausfallschritt";
+"ex.press" = "Schulterdrücken";
+"ex.other" = "Andere Übung";
+"ex.squat.cp" = "Foto am tiefsten Punkt der Kniebeuge.";
+"ex.deadlift.cp" = "Foto in der Startposition, kurz bevor das Gewicht den Boden verlässt.";
+"ex.pushup.cp" = "Foto am tiefsten Punkt, Brust knapp über dem Boden.";
+"ex.plank.cp" = "Foto während du den Unterarmstütz hältst.";
+"ex.lunge.cp" = "Foto am tiefsten Punkt des Ausfallschritts.";
+"ex.press.cp" = "Foto oben, wenn die Arme über dem Kopf gestreckt sind.";
+
+/* Gelenke */
+"joint.knee" = "Kniewinkel";
+"joint.hip" = "Hüftwinkel";
+"joint.elbow" = "Ellbogenwinkel";
+"joint.shoulder" = "Schulterwinkel";
+"joint.trunk" = "Oberkörper-Neigung";
+"joint.line" = "Körperlinie";
+"joint.knee.d" = "Winkel zwischen Ober- und Unterschenkel, 180° = gestrecktes Bein.";
+"joint.hip.d" = "Winkel zwischen Oberkörper und Oberschenkel, 180° = aufrechter Stand.";
+"joint.elbow.d" = "Winkel zwischen Ober- und Unterarm, 180° = gestreckter Arm.";
+"joint.shoulder.d" = "Winkel zwischen Oberkörper und Oberarm, 180° = Arm gerade über dem Kopf.";
+"joint.trunk.d" = "Wie weit sich der Oberkörper aus der Senkrechten nach vorn neigt.";
+"joint.line.d" = "Linie Schulter – Hüfte – Knöchel, 180° = ganz gerade.";
+"status.ok" = "Im Zielbereich";
+"status.watch" = "Knapp daneben";
+"status.fix" = "Korrigieren";
+"angle.measured" = "Auf dem iPhone gemessen";
+"angle.estimated" = "Von der KI geschätzt";
+"angle.target" = "Zielbereich etwa %d–%d°";
+"severity.high" = "Wichtig";
+"severity.medium" = "Mittel";
+"severity.low" = "Klein";
+"score.a11y" = "Technik-Punkte %d von 100";
+
+/* Kamera */
+"scan.button" = "Übung prüfen";
+"scan.tip.side" = "Handy seitlich aufstellen, auf Hüfthöhe, zwei bis drei Meter entfernt. Ganzer Körper im Bild.";
+"scan.tip.timer" = "Selbstauslöser oder eine zweite Person hilft. Eng anliegende Kleidung zeigt die Gelenke besser.";
+"scan.step.1" = "Gelenkpunkte finden …";
+"scan.step.2" = "Winkel einschätzen …";
+"scan.step.3" = "Mit deiner letzten Aufnahme vergleichen …";
+"scan.step.4" = "Korrekturen zusammenstellen …";
+"scan.describe" = "Optional: z. B. „mit 40 kg“ oder „letzte Wiederholung“";
+"scan.extra.front" = "Jetzt von vorn";
+"scan.extra.front.hint" = "Optional: zeigt, ob Knie oder Hüfte zur Seite ausweichen.";
+
+/* Übung wählen */
+"picker.title" = "Welche Übung?";
+"picker.sub" = "Wähle die Übung. Dann zeigen wir dir, welche Position du fotografierst.";
+"picker.setup" = "So stellst du das Handy auf";
+"picker.start" = "Kamera öffnen";
+"picker.last" = "Zuletzt %@";
+"picker.new" = "Noch nicht geprüft";
+"setup.distance" = "2–3 m";
+"setup.1" = "Seitlich zu dir, auf Hüfthöhe (z. B. an eine Flasche gelehnt).";
+"setup.2" = "Ganzer Körper im Bild, von Kopf bis Fuß, gutes Licht von vorn.";
+"setup.3" = "Fotografiere die entscheidende Position der Übung.";
+
+/* Ergebnis */
+"result.photo.a11y" = "Dein Foto mit erkannten Gelenkpunkten und Winkeln";
+"result.angles" = "Gelenkwinkel";
+"result.hits" = "%d von %d im Ziel";
+"result.noPose" = "Die Gelenkpunkte konnten auf dem iPhone nicht sicher erkannt werden. Die Winkel sind deshalb geschätzt.";
+"result.faults" = "Was du verbessern kannst";
+"result.noFaults" = "Keine Fehler gefunden. Saubere Position!";
+"result.strengths" = "Das machst du schon gut";
+"result.change" = "Im Vergleich zum letzten Mal";
+"result.cue" = "Für deinen nächsten Satz";
+"result.delta" = "%@ seit letztem Mal";
+"result.otherExercise" = "Erkannt wurde: %@";
+"result.estimate" = "Winkel und Punkte sind Schätzungen aus einem einzelnen Foto. Eine Position zeigt nicht die ganze Bewegung.";
+"result.notCounted" = "Diese Aufnahme zählt nicht als Analyse.";
+"result.retake" = "Neues Foto";
+"result.save" = "Im Verlauf speichern";
+"result.saved" = "Gespeichert";
+"confidence.high" = "Sicher";
+"confidence.medium" = "Recht sicher";
+"confidence.low" = "Unsicher";
+"grade.clean" = "Sehr sauber";
+"grade.good" = "Gut, kleine Fehler";
+"grade.faults" = "Klare Baustellen";
+"grade.basics" = "Erst die Grundlagen";
+"issue.no_person" = "Keine Person zu sehen";
+"issue.several" = "Bitte nur eine Person im Bild";
+"issue.underage" = "Haltungscheck ist ab 16 Jahren";
+"issue.underage.d" = "Diese Aufnahme können wir nicht auswerten.";
+"issue.dark" = "Zu dunkel oder unscharf";
+"issue.cut" = "Nicht der ganze Körper im Bild";
+"issue.view" = "Position schwer zu erkennen";
+"issue.no_exercise" = "Keine Übung zu erkennen";
+"issue.generic.d" = "Stell das Handy seitlich auf Hüfthöhe, zwei bis drei Meter entfernt, mit gutem Licht. Dann klappt es.";
+"pain.title" = "Bei Schmerzen: abbrechen";
+"pain.result" = "Du hast Schmerzen erwähnt. Bitte brich die Übung ab und lass das ärztlich oder physiotherapeutisch abklären. Haltungscheck gibt dazu keinen Rat.";
+"pain.onboarding" = "Du hast Schmerzen bei Bewegung angegeben. Bitte lass das zuerst ärztlich oder physiotherapeutisch abklären. Haltungscheck hilft bei der Technik, nicht bei Beschwerden.";
+"disclaimer" = "Haltungscheck gibt Hinweise zur Technik, keine medizinische Beratung. Bei Schmerzen sofort aufhören.";
+
+/* Training */
+"train.greeting" = "Eine saubere Wiederholung ist mehr wert als zehn schnelle.";
+"train.first.title" = "Deine erste Aufnahme";
+"train.first.body" = "Fotografiere eine Übung von der Seite. Du bekommst Gelenkwinkel, Fehler und einen Merksatz für den nächsten Satz.";
+"train.first.cta" = "Erste Übung prüfen";
+"train.focus" = "Heute üben";
+"train.focus.all" = "Alle Korrekturen";
+"train.week" = "%d von %d Korrekturen diese Woche";
+"train.week.body" = "Übe vor jedem Training kurz die wichtigste Korrektur.";
+"train.week.done" = "Wochenziel geschafft. Stark!";
+"train.mine" = "Deine Übungen";
+"train.more" = "Weitere Übungen";
+"train.row.last" = "%@ · %d offene Punkte";
+"train.row.new" = "Noch nicht geprüft. Tippen zum Fotografieren.";
+"train.row.a11y" = "%@ prüfen";
+
+/* Korrekturen */
+"faults.intro" = "Das sind die Fehler aus deinen letzten Aufnahmen. Übe die Korrektur, dann prüfe die Übung neu.";
+"faults.open" = "Daran arbeitest du";
+"faults.fixed" = "Behoben";
+"faults.none" = "Keine offenen Fehler. Prüfe eine weitere Übung!";
+"faults.filter.all" = "Alle";
+"faults.seen" = "%d× gesehen";
+"faults.recheck" = "Neu prüfen";
+"faults.drill" = "Heute geübt";
+"faults.drilled" = "Heute erledigt";
+"faults.empty.title" = "Noch keine Korrekturen";
+"faults.empty.body" = "Nach deiner ersten Aufnahme stehen hier deine Fehler mit Merksatz und Übung zum Korrigieren.";
+
+/* Verlauf */
+"progress.checks" = "Aufnahmen";
+"progress.drills" = "Geübt";
+"progress.fixed" = "Behoben";
+"progress.exercises" = "Je Übung";
+"progress.plan" = "Dein Technikplan";
+"progress.plan.until" = "bis %@";
+"progress.badges" = "Abzeichen";
+"progress.notYet" = "Noch keine Aufnahme.";
+"progress.oneMore" = "Noch eine Aufnahme, dann siehst du deinen Verlauf.";
+"chart.date" = "Datum";
+"chart.score" = "Punkte";
+"detail.last" = "Zuletzt";
+"detail.best" = "Bestwert";
+"detail.delta" = "Seit Start";
+"detail.frequent" = "Häufigste Fehler";
+"detail.times" = "%d×";
+"detail.history" = "Alle Aufnahmen";
+"detail.empty.title" = "Noch keine Aufnahme";
+"detail.empty.cta" = "Jetzt prüfen";
+
+/* Fahrplan */
+"road.1" = "Ausgangs-Aufnahme";
+"road.1.d" = "Jede deiner Übungen einmal von der Seite fotografieren.";
+"road.1.cta" = "Nächste Übung prüfen";
+"road.2" = "Korrekturen üben";
+"road.2.d" = "%d-mal die wichtigste Korrektur üben, am besten beim Aufwärmen.";
+"road.3" = "Nach-Aufnahme";
+"road.3.d" = "Eine Übung erneut prüfen und mit dem Start vergleichen.";
+"road.3.cta" = "Neu prüfen";
+"road.4" = "Erster Fehler behoben";
+"road.4.d" = "Ein Fehler taucht in der neuen Aufnahme nicht mehr auf.";
+"road.5" = "Technik-Block geschafft";
+"road.5.d" = "Vier Wochen dabeigeblieben. Danach startet der nächste Block mit neuen Zielen.";
+
+/* Plan */
+"plan.building" = "Dein Technikplan entsteht …";
+"plan.building.1" = "Übungen ausgewählt";
+"plan.building.2" = "Zielwinkel je Übung geladen";
+"plan.building.3" = "Wochenziel festgelegt";
+"plan.title" = "Dein 4-Wochen-Technikplan";
+"plan.subtitle" = "Ziel: %@. Saubere Technik bis %@.";
+"plan.exercises" = "Übungen";
+"plan.drills" = "Korrekturen/Woche";
+"plan.weeks" = "Wochen";
+"plan.yours" = "Deine Übungen";
+"plan.steps" = "So läuft der Plan";
+"plan.cta" = "Los geht’s";
+
+/* Bezahlseite */
+"paywall.headline" = "Saubere Technik, Wiederholung für Wiederholung";
+"paywall.headline.plan" = "Technik-Check für deine %d Übungen";
+"paywall.sub" = "Unbegrenzt Übungen prüfen, Fehler korrigieren und den Fortschritt sehen.";
+"paywall.b.angles" = "Gelenkwinkel direkt auf dem iPhone gemessen";
+"paywall.b.faults" = "Fehlerliste mit Merksatz und Übung zum Korrigieren";
+"paywall.b.progress" = "Fortschritt je Übung und behobene Fehler";
+"paywall.b.private" = "Fotos bleiben auf deinem iPhone";
+
+/* Abzeichen */
+"badge.first_check" = "Erste Aufnahme";
+"badge.first_check.d" = "Die erste Übung geprüft.";
+"badge.three_exercises" = "Allrounder";
+"badge.three_exercises.d" = "Drei verschiedene Übungen geprüft.";
+"badge.score_80" = "Saubere Form";
+"badge.score_80.d" = "80 Punkte oder mehr erreicht.";
+"badge.score_90" = "Lehrbuch";
+"badge.score_90.d" = "90 Punkte oder mehr erreicht.";
+"badge.fault_fixed" = "Fehler behoben";
+"badge.fault_fixed.d" = "Ein Fehler ist in der neuen Aufnahme verschwunden.";
+"badge.drills_10" = "Dranbleiber";
+"badge.drills_10.d" = "Zehnmal eine Korrektur geübt.";
+"badge.plus_15" = "Plus 15";
+"badge.plus_15.d" = "Bei einer Übung 15 Punkte besser als beim Start.";
+"badge.all_green" = "Alles im Ziel";
+"badge.all_green.d" = "Alle Winkel einer Aufnahme im Zielbereich.";
+
+/* Fragebogen */
+"q.welcome.title" = "Prüf deine Technik mit einem Foto";
+"q.welcome.sub" = "Für Kniebeuge, Kreuzheben, Liegestütz, Unterarmstütz und mehr.";
+"q.welcome.b1" = "Gelenkwinkel direkt auf dem iPhone gemessen";
+"q.welcome.b2" = "Fehler mit Merksatz und passender Übung";
+"q.welcome.b3" = "Fortschritt je Übung, alles bleibt auf deinem iPhone";
+"q.goal.title" = "Was ist dein Ziel?";
+"q.goal.strength" = "Stärker werden";
+"q.goal.strength.sub" = "Mehr Gewicht, sauber bewegt";
+"q.goal.muscle" = "Muskeln aufbauen";
+"q.goal.muscle.sub" = "Die richtigen Muskeln treffen";
+"q.goal.fitness" = "Fit bleiben";
+"q.goal.fitness.sub" = "Gesund und gut bewegen";
+"q.goal.comeback" = "Wieder einsteigen";
+"q.goal.comeback.sub" = "Nach einer Pause behutsam starten";
+"q.birth.title" = "In welchem Jahr bist du geboren?";
+"q.birth.sub" = "Haltungscheck ist ab 16 Jahren.";
+"q.exp.title" = "Wie lange trainierst du schon?";
+"q.exp.beginner" = "Einsteiger";
+"q.exp.beginner.sub" = "Weniger als ein halbes Jahr";
+"q.exp.intermediate" = "Fortgeschritten";
+"q.exp.intermediate.sub" = "Ein halbes Jahr bis drei Jahre";
+"q.exp.advanced" = "Erfahren";
+"q.exp.advanced.sub" = "Mehr als drei Jahre";
+"q.equipment.title" = "Wo trainierst du?";
+"q.equipment.sub" = "Danach richten sich die vorgeschlagenen Übungen.";
+"q.equipment.home" = "Zu Hause";
+"q.equipment.home.sub" = "Mit eigenem Körpergewicht";
+"q.equipment.gym" = "Im Fitnessstudio";
+"q.equipment.gym.sub" = "Mit Hanteln und Geräten";
+"q.equipment.both" = "Beides";
+"q.exercises.title" = "Welche Übungen willst du prüfen?";
+"q.exercises.sub" = "Mehrere möglich. Du kannst das später ändern.";
+"q.sessions.title" = "Wie oft trainierst du pro Woche?";
+"q.sessions.sub" = "So oft übst du auch eine Korrektur.";
+"q.sessions.2" = "2-mal";
+"q.sessions.3" = "3-mal";
+"q.sessions.4" = "4-mal";
+"q.sessions.5" = "5-mal oder öfter";
+"q.pain.title" = "Hast du Schmerzen bei Bewegung?";
+"q.pain.sub" = "Ehrlich ist am besten. Haltungscheck ersetzt keine ärztliche Untersuchung.";
+"q.pain.no" = "Nein";
+"q.pain.sometimes" = "Manchmal ein Ziehen";
+"q.pain.yes" = "Ja";
+"q.pain.yes.sub" = "Bitte zuerst ärztlich abklären lassen";
+"q.setup.title" = "So gelingt das Foto";
+"q.setup.sub" = "Drei Dinge, dann misst die App die Winkel genau.";
+"q.setup.b1" = "Handy seitlich auf Hüfthöhe aufstellen";
+"q.setup.b2" = "Zwei bis drei Meter Abstand, ganzer Körper im Bild";
+"q.setup.b3" = "Die entscheidende Position fotografieren, z. B. den tiefsten Punkt";
+"q.finish" = "Meinen Technikplan erstellen";
+
+/* Profil */
+"profile.plan" = "Dein Plan";
+"profile.plan.footer" = "Mindestens eine Übung bleibt ausgewählt.";
+"profile.goal" = "Ziel";
+"profile.sessions" = "Training pro Woche";
+"profile.sessions.value" = "%d-mal";
+"profile.redo" = "Fragebogen neu ausfüllen";
+"profile.reminders" = "Erinnerungen";
+"profile.reminders.footer" = "Nur auf diesem iPhone. Du kannst sie jederzeit ausschalten.";
+"profile.rem.drill" = "Täglich: Korrektur üben (18 Uhr)";
+"profile.rem.recheck" = "Samstags: Übung neu prüfen";
+"profile.safety" = "Sicherheit";
+"profile.safety.1" = "Bei Schmerzen die Übung sofort abbrechen.";
+"profile.safety.2" = "Haltungscheck ersetzt keine ärztliche oder physiotherapeutische Beratung.";
+"profile.safety.3" = "Fotos und Ergebnisse bleiben auf deinem iPhone.";
+"rem.drill" = "Kurz die wichtigste Korrektur üben, bevor du loslegst.";
+"rem.recheck" = "Zeit für eine neue Aufnahme: Ist der Fehler schon weg?";
+
+/* Beispiele für Bildschirmfotos */
+"demo.summary" = "Beispiel: Solide Position mit einer klaren Baustelle.";
+"demo.strength" = "Ruhige, kontrollierte Position";
+"demo.f.knees_cave_in.title" = "Knie fallen nach innen";
+"demo.f.knees_cave_in.why" = "Belastet die Innenseite der Knie und kostet Kraft aus der Hüfte.";
+"demo.f.knees_cave_in.cue" = "Knie nach außen drücken.";
+"demo.f.knees_cave_in.drill" = "Kniebeuge mit Miniband über den Knien, 3 × 10.";
+"demo.f.heels_lift.title" = "Fersen heben ab";
+"demo.f.heels_lift.why" = "Das Gewicht rutscht nach vorn, die Balance wird wackelig.";
+"demo.f.heels_lift.cue" = "Ganzer Fuß bleibt am Boden.";
+"demo.f.heels_lift.drill" = "Kniebeuge zur Box mit Pause unten, 3 × 8.";
+"demo.f.not_deep_enough.title" = "Noch nicht tief genug";
+"demo.f.not_deep_enough.why" = "Die Hüfte arbeitet nur teilweise mit.";
+"demo.f.not_deep_enough.cue" = "Hüfte nach hinten unten, als wolltest du dich setzen.";
+"demo.f.not_deep_enough.drill" = "Kniebeuge mit Gewicht vor der Brust (Goblet), 3 × 8.";
+"demo.f.hips_sag.title" = "Hüfte hängt durch";
+"demo.f.hips_sag.why" = "Der untere Rücken übernimmt Arbeit, die der Rumpf leisten sollte.";
+"demo.f.hips_sag.cue" = "Po leicht anspannen, Bauchnabel zur Wirbelsäule.";
+"demo.f.hips_sag.drill" = "Unterarmstütz, 3 × 30 Sekunden mit Blick zum Boden.";
+"demo.f.elbows_flare.title" = "Ellbogen zeigen zur Seite";
+"demo.f.elbows_flare.why" = "Mehr Druck auf die Schultern, weniger Kraft aus der Brust.";
+"demo.f.elbows_flare.cue" = "Ellbogen schräg nach hinten, etwa 45° zum Körper.";
+"demo.f.elbows_flare.drill" = "Liegestütz an der Wand oder Bank, 3 × 10 langsam.";
+"demo.f.head_drops.title" = "Kopf sinkt nach unten";
+"demo.f.head_drops.why" = "Der Nacken knickt ab, die Körperlinie bricht.";
+"demo.f.head_drops.cue" = "Blick schräg nach vorn auf den Boden, langer Nacken.";
+"demo.f.head_drops.drill" = "Unterarmstütz vor dem Spiegel, 3 × 20 Sekunden.";
