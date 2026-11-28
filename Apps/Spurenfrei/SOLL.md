@@ -2,6 +2,31 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewertung Runde 2 nach Messlatte 1.2; nach 2.x mit Belegfotos neu zu bewerten; Sperrpunkte A3, A19, A20 offen)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 12 Bildschirmfotos, neuer als der Code
+
+Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
+Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+
+**Geprüfte Punktzahl (F3.0): 72,2 von 100** (Selbstbewertung: 84) · Teil A 29,5 (31 von 42) · Teil B 13,3 (4 von 6) · Eigenes Soll 29,4 (25 von 34)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A3, A4 (Bezahlseite im Foto ohne Preis), A12, A19, A20 |
+
+**Belegt und gut:** Zustimmung mit KI-Dienst (Foto), Profil wird nie verschickt und auf dem Gerät abgeglichen, „Spuren“ getrennt von „enthält“, „Ganze Zutatenliste gelesen (10 Zutaten)“, Allergie-Karte in mehreren Sprachen, mehrere Personen, Kündigen im Profil, ehrlicher Datenschutz-Satz.
+
+**Die drei wichtigsten Mängel**
+1. Der Sperrfehler (Entwarnung bei abgeschnittener oder unscharfer Liste) ist gut beschrieben, aber nie gemessen. Bei einer Allergie-App entscheidet nur dieser Test. Bis dahin bleibt A12 teilweise und die App gesperrt.
+2. Widerspruch beim Bezahlen: Die Begrüßung sagt „Allergie-Karte in neun Sprachen immer ohne Abo“, die Bezahlseite führt sie als Vorteil von Premium auf. „Warnung bei geänderter Rezeptur“ verspricht mehr, als die App kann (sie merkt es nur, wenn man selbst neu fotografiert).
+3. Modus „Gericht“: Allergene sind auf einem Tellerfoto nicht zu sehen. Nach 3.0 sollte das Versprechen hier verkleinert werden (nur Fragen an das Personal, kein Urteil). Dazu: Menüleiste verdeckt Inhalte (Produkte, Karte), Testphase nur 3 Tage.
+
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Spurenfrei“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 21
 (Ordner `Spurenfrei`, Proxy-ID `allergy`).

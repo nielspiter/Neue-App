@@ -2,6 +2,31 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **80 (vorläufig, nur nach Code; nicht bereit: Sperrpunkte A3, A12, A19, A20 offen oder teilweise)**
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 12 Bildschirmfotos, neuer als der Code
+
+Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
+Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+
+**Geprüfte Punktzahl (F3.0): 69,4 von 100** (Selbstbewertung: 80) · Teil A 30,5 (32 von 42) · Teil B 10,0 (gedeckelt, nur zwei Punkte passen) · Eigenes Soll 28,9 (26 von 36)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | fehlt |
+| Anspruch formuliert | fehlt |
+| Datenblatt in `APP.md` | fehlt |
+| Nicht voll erfüllte Sperrpunkte | A3, A4 (Bezahlseite im Foto ohne Preis), A12, A19, A20 |
+
+**Belegt und gut:** Zustimmung mit Namen des KI-Dienstes und ehrlichem Satz zum Vorhalten (Foto), Elternsperre, „Ziemlich sicher“ mit Rückfrage Ja/Nein, Sicherheits-Hinweis „Nur anschauen“, 3 Entdeckungen am Tag frei, Kündigen im Elternbereich, Vergleichstabelle Gratis/Premium.
+
+**Die drei wichtigsten Mängel**
+1. Der wichtigste Schutz ist unbelegt: „Menschen werden nie ausgewertet, das iPhone prüft vorher selbst“. Das ist nur Code. Ein Kinderfoto, das doch an die KI geht, wäre der Sperrfehler dieser App; er steht nicht im Soll und wurde nie getestet.
+2. Kinder-App und Übertragung an einen KI-Dienst in den USA: Das ist eine Rechtsfrage (Einwilligung der Eltern, Apples Regeln für Kinder-Apps). Sie muss vor dem Einreichen der Inhaber klären lassen. Die Elternsperre „fünf mal fünf“ hält ein Schulkind nicht auf.
+3. Knopf „Entdecken“ verdeckt Inhalte in Album und Elternbereich; Bezahlseite ohne Preis, der Hinweistext ist abgeschnitten; Sperrfehler, Anspruch und Datenblatt nach 3.0 fehlen.
+
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Entdeckerfuchs“, dazu die gruppenübergreifenden
 Lehren dort und die Apple-Regeln in `docs/branche/00-uebergreifend.md`. Gruppe der Messlatte: B2 (Etiketten, Vorsicht
 und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 26 (Ordner `Entdeckerfuchs`, Proxy-ID `kids`).
