@@ -261,7 +261,7 @@ final class CoreTextTests: XCTestCase {
 final class PlanOfferTests: XCTestCase {
     func testSamplesFollowTheAppsPlansAndNeverStartWithWeekly() {
         let all = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y", monthlyID: "m", weeklyID: "w"))
-        XCTAssertEqual(all.map(\.id), ["y", "m", "w"])
+        XCTAssertEqual(all.map(\.id), ["y", "m"])
         XCTAssertTrue(all[0].isYearly)
         XCTAssertNotNil(all[0].weeklyEquivalent)
         XCTAssertNil(all[0].product)

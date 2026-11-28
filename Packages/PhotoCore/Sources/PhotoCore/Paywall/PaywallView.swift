@@ -41,7 +41,7 @@ public struct PaywallContent: Sendable {
 /// Feste Regeln (Messlatte A3, A4), die keine App abschalten kann:
 /// - Der groß gezeigte Preis ist immer der Betrag, den Apple abbucht. Umrechnungen ("entspricht ... pro Woche")
 ///   stehen nur klein daneben.
-/// - Vorausgewählt ist das Jahres- oder Monatsabo, nie ein Wochenabo, solange es ein anderes gibt.
+/// - Vorausgewählt ist das Jahresabo. Wochenabos gibt es nicht.
 /// - Mit Gratis-Test steht der Tag der ersten Abbuchung im Text unter dem Knopf.
 /// - Wer schließt, bekommt kein zweites Angebot und keinen Rabatt hinterher.
 public struct PaywallView: View {
@@ -86,7 +86,7 @@ public struct PaywallView: View {
     private var offers: [PlanOffer] {
         if showsSamplePrices { return PlanOffer.samples(for: purchases.config) }
         let config = purchases.config
-        let subscriptions = [purchases.yearly, purchases.monthly, purchases.weekly].compactMap { $0 }.map { product in
+        let subscriptions = [purchases.yearly, purchases.monthly].compactMap { $0 }.map { product in
             PlanOffer(product: product, isYearly: product.id == config.yearlyID, trialDays: purchases.trialDays(for: product))
         }
         // Käufe ohne Verlängerung: Zugang auf Zeit, Paket, Einmalkauf.
@@ -626,10 +626,6 @@ struct PlanOffer: Identifiable {
         }
         if let monthly = config.monthlyID {
             result.append(PlanOffer(id: monthly, title: L("plan.monthly"), price: money(4.99), period: L("period.month"),
-                                    weeklyEquivalent: nil, trialDays: 0, isYearly: false))
-        }
-        if let weekly = config.weeklyID {
-            result.append(PlanOffer(id: weekly, title: L("plan.weekly"), price: money(2.99), period: L("period.week"),
                                     weeklyEquivalent: nil, trialDays: 0, isYearly: false))
         }
         var oneTime: [PlanOffer] = []

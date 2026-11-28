@@ -133,7 +133,9 @@ public struct SubscriptionConfig: Sendable {
     }
 
     /// Nur die Abos.
-    public var subscriptionIDs: [String] { [yearlyID, monthlyID, weeklyID].compactMap { $0 }.filter { !$0.isEmpty } }
+    /// Wochenabos bietet der Kern nicht an (Entscheidung des Inhabers, häufigster Geld-Ärger in der Branche):
+    /// `weeklyID` wird nicht geladen und nie gezeigt, auch wenn eine App sie noch einträgt.
+    public var subscriptionIDs: [String] { [yearlyID, monthlyID].compactMap { $0 }.filter { !$0.isEmpty } }
     public var allIDs: [String] { subscriptionIDs + oneTime.allIDs }
 }
 
