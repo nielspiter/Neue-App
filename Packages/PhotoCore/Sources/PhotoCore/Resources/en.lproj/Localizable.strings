@@ -91,7 +91,7 @@
 "settings.getPremium" = "Unlock Premium";
 "settings.privacy" = "Privacy";
 "settings.privacy.title" = "Photos only for analysis, everything else stays here";
-"settings.privacy.body" = "No account, no cloud. A photo is only sent to the AI service %@ for analysis and is not stored by us. Results and history are kept on this iPhone only.";
+"settings.privacy.body" = "No account, no cloud. A photo is only sent to the AI service %@ for analysis, not stored by us and not used for training; the service may keep requests briefly. Results and history are kept on this iPhone only.";
 "settings.delete" = "Delete all data";
 "settings.delete.confirmTitle" = "Really delete everything?";
 "settings.delete.confirm" = "Delete everything";
@@ -141,9 +141,9 @@
 /* Messlatte Runde 1: Zustimmung, Foto-Prüfung, Vertrauen, Ergänzen, Abo */
 "consent.title" = "Before you start: how your photo is analysed";
 "consent.send.title" = "Your photo is sent to the AI service %@";
-"consent.send.detail" = "Only for the analysis, encrypted via our relay at Cloudflare and without location or camera data. Only what the analysis needs is sent along. We do not store your photo.";
+"consent.send.detail" = "Only for the analysis, encrypted via our relay at Cloudflare and without location or camera data. Only details the analysis needs are sent along. We do not store your photo and it is not used for training. The AI service may keep requests briefly to detect abuse.";
 "consent.local.title" = "Everything else stays on your iPhone";
-"consent.local.detail" = "Results, history and your answers are kept on this device only. You do not need an account.";
+"consent.local.detail" = "Results and history are kept on this device only. You do not need an account.";
 "consent.control.title" = "You decide";
 "consent.control.detail" = "You can withdraw your consent at any time in your profile.";
 "consent.privacyOf" = "Privacy at %@";
@@ -178,7 +178,7 @@
 "settings.cancel.helpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
 "settings.consent.withdraw" = "Withdraw consent to analysis by %@";
 "settings.consent.none" = "No consent to analysis by %@. You will be asked before the next photo.";
-"capture.private" = "Your photo is only sent for analysis and not stored. Everything else stays on your iPhone.";
+"capture.private" = "Your photo is only sent for analysis, not stored by us and not used for training. Results stay on your iPhone.";
 "onboarding.price" = "Free analyses to start: %1$d. Premium afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "onboarding.price.free" = "Free analyses to start: %d. You will see the Premium price before anything is charged.";
 "capture.switch" = "Switch camera";
