@@ -86,8 +86,7 @@ enum CardGame: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .sports: return "sportscourt.fill"
-        case .other: return "rectangle.portrait.fill"
-        default: return "sparkles.rectangle.stack.fill"
+        default: return "sparkles"
         }
     }
 }
