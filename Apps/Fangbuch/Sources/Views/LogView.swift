@@ -1,0 +1,159 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Das Fangbuch: alle Fänge nach Angeltagen, filterbar nach Art, mit Fangliste zum Teilen.
+struct LogView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
+    @State private var speciesFilter: String?
+    @State private var showManual = false
+    let onScan: () -> Void
+
+    private var filtered: [Catch] {
+        guard let speciesFilter else { return catches }
+        return catches.filter { CatchInsights.speciesKey($0.species) == speciesFilter }
+    }
+
+    private struct Day: Identifiable {
+        let id: Date
+        let items: [Catch]
+    }
+
+    private var days: [Day] {
+        let groups = Dictionary(grouping: filtered) { Calendar.current.startOfDay(for: $0.date) }
+        return groups.keys.sorted(by: >).map { Day(id: $0, items: groups[$0] ?? []) }
+    }
+
+    private var year: Int { Calendar.current.component(.year, from: .now) }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if catches.isEmpty {
+                    EmptyStateView(systemImage: "book.closed", title: T("log.empty.title"), message: T("log.empty.body"),
+                                   actionTitle: T("scan.button"), action: onScan)
+                } else {
+                    list
+                }
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.log"))
+            .sheet(isPresented: $showManual) { ManualEntryView() }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showManual = true } label: { Label(T("manual.title"), systemImage: "plus") }
+                }
+                if !catches.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) { filterMenu }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        ShareLink(item: CatchInsights.seasonList(catches, year: year)) {
+                            Label(T("log.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var list: some View {
+        List {
+            Section {
+                HStack(spacing: 10) {
+                    StatTile(value: "\(CatchInsights.thisYear(catches).count)", label: T("log.stat.year"), systemImage: "fish.fill")
+                    StatTile(value: "\(CatchInsights.fishingDays(CatchInsights.thisYear(catches)))", label: T("log.stat.days"), systemImage: "calendar")
+                    StatTile(value: "\(Int((CatchInsights.releaseShare(catches) * 100).rounded())) %", label: T("log.stat.released"), systemImage: "arrow.uturn.backward")
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+            ForEach(days) { group in
+                let items = group.items
+                Section {
+                    ForEach(items) { item in
+                        NavigationLink { CatchDetailView(item: item) } label: { LogRow(item: item) }
+                    }
+                    .onDelete { offsets in delete(offsets.map { items[$0] }) }
+                } header: {
+                    HStack {
+                        Text(group.id.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                        Spacer()
+                        Text(waters(items)).lineLimit(1)
+                    }
+                }
+            }
+            Section {
+                Text(T("log.export.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
+            }
+        }
+        .scrollContentBackground(.hidden)
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            Button {
+                speciesFilter = nil
+            } label: {
+                menuLabel(T("log.filter.all"), selected: speciesFilter == nil)
+            }
+            ForEach(CatchInsights.records(catches)) { record in
+                Button {
+                    speciesFilter = record.key
+                } label: {
+                    menuLabel("\(record.name) (\(record.count))", selected: speciesFilter == record.key)
+                }
+            }
+        } label: {
+            Label(T("log.filter"), systemImage: speciesFilter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+        }
+    }
+
+    @ViewBuilder
+    private func menuLabel(_ text: String, selected: Bool) -> some View {
+        if selected {
+            Label(text, systemImage: "checkmark")
+        } else {
+            Text(text)
+        }
+    }
+
+    private func waters(_ items: [Catch]) -> String {
+        CatchInsights.waters(items).joined(separator: ", ")
+    }
+
+    private func delete(_ items: [Catch]) {
+        for item in items { context.delete(item) }
+        try? context.save()
+    }
+}
+
+/// Kompakte Zeile in der Liste.
+struct LogRow: View {
+    @Environment(\.theme) private var theme
+    let item: Catch
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: item.verdict.symbol)
+                .foregroundStyle(VerdictBanner.tint(item.verdict, theme: theme))
+                .frame(width: 24)
+                .accessibilityLabel(item.verdict.title)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.species).font(theme.font(.body, weight: .semibold))
+                Text("\(item.bait.title) · \(item.date.formatted(date: .omitted, time: .shortened))")
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(CatchInsights.cm(item.lengthCm)).font(theme.font(.body, weight: .bold)).monospacedDigit()
+                Text(item.released ? T("result.log.released") : T("result.log.kept"))
+                    .font(theme.font(.caption2))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
