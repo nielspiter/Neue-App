@@ -8,9 +8,9 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "MR. F. DARLING. (TRAINER). / LORD WOOLAVINGTON'S COLOURS.",
-   "name_en": "Mr. F. Darling (Trainer) / Lord Woolavington's Colours",
-   "game": "other",
+   "name": "MR. F. DARLING (TRAINER). / LORD WOOLAVINGTON'S COLOURS.",
+   "name_en": "Mr. F. Darling (Trainer). / Lord Woolavington's Colours.",
+   "game": "sports",
    "set_name": "Ogden's Cigarettes",
    "set_code": "",
    "number": "",
@@ -20,68 +20,69 @@
    "year": ""
   },
   "identification_confidence": "medium",
+  "alternatives": [],
   "condition": {
-   "grade": "excellent",
-   "centering": 8,
-   "corners": 6,
-   "edges": 6,
-   "surface": 6,
+   "grade": "good",
+   "centering": 6,
+   "corners": 4,
+   "edges": 4,
+   "surface": 4,
    "flaws": [
-    "leichte Alterung/Verfärbung",
-    "sichtbare Abrieb- und Druckspuren",
-    "kleine Rand- und Eckabnutzung",
-    "etwas ungleichmäßiger Schnitt"
+    "deutliche Abnutzung an Kanten und Ecken",
+    "mehrere Flecken/Verfärbungen",
+    "leichte Knicke bzw. Abrieb",
+    "gedruckte Fläche wirkt gealtert und fleckig"
    ],
-   "summary": "Für ein sehr altes Sammelbild wirkt die Karte ordentlich erhalten, aber mit klarer Alterung und sichtbaren Gebrauchsspuren; der genaue Ausgabe-Typ ist aus dem Bild nicht sicher lesbar."
+   "summary": "Die Karte ist klar erkennbar, aber die genaue Nummer fehlt; der Zustand wirkt deutlich gebraucht, jedoch noch sammelbar."
   },
   "price": {
-   "low": 10,
-   "typical": 20,
+   "low": 8,
+   "typical": 18,
    "high": 35,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "cardmarket",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Für solche historischen Sammelbilder meist kein relevanter Standardmarkt."
+    "low": 6,
+    "typical": 15,
+    "high": 28,
+    "sell_days": 60,
+    "note": "Für alte Sport-/Cigarette-Karten in Europa brauchbar, aber dieses Segment ist dort nicht immer stark gelistet."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
-    "typical": 20,
+    "low": 8,
+    "typical": 18,
     "high": 35,
     "sell_days": 45,
-    "note": "Eignet sich am ehesten für Einzelstücke und alte Sammelbilder mit Sammlerinteresse."
+    "note": "Für seltenere Vintage-Karten oft der beste Ort mit den meisten Vergleichsverkäufen."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
-    "typical": 15,
-    "high": 25,
-    "sell_days": 60,
-    "note": "Lokale Käufer zahlen oft weniger, aber es kann für Sammlungsauflösungen passen."
+    "typical": 12,
+    "high": 22,
+    "sell_days": 90,
+    "note": "Eher für lokale Käufe geeignet, meist etwas unter eBay-Niveau."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Eine professionelle Bewertung lohnt bei diesem Marktwert in der Regel nicht."
+   "reason": "Der Erhaltungszustand ist für eine professionelle Grading-Einreichung eher durchschnittlich und der Marktwert ist dafür wahrscheinlich zu niedrig."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Das Stück wirkt plausibel, aber aus einem Foto lassen sich Papier, Druck und Originalität nicht sicher prüfen."
+   "note": "Keine offensichtlichen Fälschungsmerkmale erkennbar; bei solchen alten Cigarette Cards sind Druckbild, Papier und Rückseite am besten direkt zu prüfen."
   },
   "care_tips": [
-   "In eine säurefreie Hülle legen und flach lagern.",
+   "In eine säurefreie Hülle und ein Toploader stecken.",
    "Vor Licht und Feuchtigkeit schützen.",
-   "Nicht reinigen oder biegen, um die Alterung nicht zu verschlimmern."
+   "Nicht weiter aus dem Album oder Papierverbund lösen, falls noch vorhanden."
   ],
-  "search_query": "Ogden's Cigarettes Mr. F. Darling",
-  "note": "Die genaue Ausgabe und der komplette Satz sind im Bild nicht sicher bestimmbar, daher nur eine vorsichtige Schätzung."
+  "search_query": "Ogden's Mr. F. Darling",
+  "note": "Die genaue Ausgabe/Nummer ist auf dem Foto nicht lesbar, daher ist die Preisangabe nur grob."
  }
 }

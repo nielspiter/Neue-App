@@ -14,6 +14,11 @@ struct LexiconView: View {
     var body: some View {
         NavigationStack {
             List {
+                if Lexicon.isExpired() {
+                    Label(T("lexicon.expired"), systemImage: "calendar.badge.exclamationmark")
+                        .font(theme.font(.footnote, weight: .semibold))
+                        .foregroundStyle(Verdict.caution.color)
+                }
                 Section {
                     categoryPicker
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))

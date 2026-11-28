@@ -20,14 +20,15 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
-   "grade": "good",
+   "grade": "near_mint",
    "centering": 0,
    "corners": 0,
    "edges": 0,
    "surface": 0,
    "flaws": [],
-   "summary": "Das Bild zeigt keine Trading Card, sondern ein Vintage-Poster/Plakat mit einem Werbemotiv. Eine Card-Bewertung ist daher nicht sinnvoll."
+   "summary": "Kein Trading Card erkennbar, sondern ein Vintage-Poster/Plakat mit politischer Werbegrafik."
   },
   "price": {
    "low": 0,
@@ -42,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zutreffend, da keine Trading Card erkennbar ist."
+    "note": "Nicht passend für Trading-Card-Singles."
    },
    {
     "marketplace": "ebay",
@@ -50,7 +51,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zutreffend, da kein Sammler-Kartenspiel- oder Sportkartenobjekt vorliegt."
+    "note": "Eher als Poster/Kunstprint zu bewerten, nicht als Karte."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -58,25 +59,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zutreffend, da es sich eher um ein Poster als um eine Karte handelt."
+    "note": "Für Trading Cards nicht geeignet."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine Karte erkennbar, daher ist Grading nicht sinnvoll."
+   "reason": "Keine Sammelkarte, daher keine Kartengradings sinnvoll."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Authentizitätsprüfung für Trading Cards möglich, da das Objekt keine Trading Card ist."
+   "note": "Keine Hinweise auf eine Trading Card, daher keine Karten-Autentizität zu prüfen."
   },
   "care_tips": [
-   "Flach und trocken lagern, um Knicke und Wellen zu vermeiden.",
-   "Vor Sonne schützen, damit die Farben nicht ausbleichen.",
-   "Wenn verkaufbar, eher als Poster/Print statt als Karte anbieten."
+   "Als Poster flach und trocken lagern.",
+   "Vor Licht und Feuchtigkeit schützen.",
+   "Wenn Sie den Sammlerwert wissen wollen, bitte als Poster/Kunstobjekt separat fotografieren."
   ],
-  "search_query": "Vintage Werbeplakat",
-  "note": "Das gezeigte Objekt ist kein einzelnes Sammelkärtchen, sondern ein Plakat."
+  "search_query": "",
+  "note": "Das Bild zeigt kein einzelnes Sammelkärtchen, sondern ein Poster."
  }
 }

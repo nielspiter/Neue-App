@@ -11,7 +11,11 @@ struct OutfitResultView: View {
     @Query private var garments: [Garment]
 
     let image: UIImage
+    /// Alle Fotos der Auswertung (Hauptfoto plus Zusatzfotos), für „neu auswerten“.
+    let images: [UIImage]
     let analysis: OutfitAnalysis
+    /// Angaben der ursprünglichen Auswertung (Anlass, Wetter, Schrank), für „neu auswerten“.
+    let requestContext: [String: String]
     let isDemo: Bool
     let isPiece: Bool
     let occasion: Occasion
@@ -22,11 +26,17 @@ struct OutfitResultView: View {
     @State private var selected: Set<Int> = []
     @State private var saved = false
     @State private var prepared = false
+    @State private var current: OutfitAnalysis?
+    @State private var reruns = 0
+    @State private var showCorrect = false
+
+    /// Ergebnis nach Korrekturen, sonst das ursprüngliche.
+    private var shown: OutfitAnalysis { current ?? analysis }
 
     var body: some View {
         NavigationStack {
             Group {
-                if analysis.isUsable { content } else { notRecognised }
+                if shown.isUsable { content } else { notRecognised }
             }
             .screenBackground()
             .toolbar {
@@ -35,6 +45,12 @@ struct OutfitResultView: View {
                 }
             }
             .onAppear(perform: prepare)
+            .sheet(isPresented: $showCorrect) {
+                CorrectPiecesView(
+                    items: shown.items, rerunsLeft: Corrections.maxReruns - reruns, canRerun: !isDemo,
+                    onRerun: rerun, onApply: { edits in adopt(Corrections.apply(edits, to: shown)) }
+                )
+            }
         }
     }
 
@@ -45,7 +61,7 @@ struct OutfitResultView: View {
                 .frame(width: 150, height: 200)
                 .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
             Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
-            Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
+            Text(shown.note.isEmpty ? T("result.none.body") : shown.note)
                 .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
             Spacer()
@@ -59,7 +75,7 @@ struct OutfitResultView: View {
             VStack(alignment: .leading, spacing: 18) {
                 hero
                 if isDemo { DemoPill() }
-                LookReport(analysis: analysis, isPiece: isPiece, ownedNames: Set(garments.map { $0.name.lowercased() }))
+                LookReport(analysis: shown, isPiece: isPiece, ownedNames: Set(garments.map { $0.name.lowercased() }))
                 piecesCard
                 Text(T("result.only.clothes")).font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
@@ -87,10 +103,20 @@ struct OutfitResultView: View {
 
     private var piecesCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(isPiece ? T("result.pieces.piece") : T("result.pieces"))
+            HStack(alignment: .firstTextBaseline) {
+                SectionHeader(isPiece ? T("result.pieces.piece") : T("result.pieces"))
+                Spacer()
+                if !saved {
+                    Button { showCorrect = true } label: {
+                        Label(T("correct.open"), systemImage: "pencil")
+                            .font(theme.font(.footnote, weight: .semibold))
+                    }
+                    .foregroundStyle(theme.accent)
+                }
+            }
             Card(padding: 14) {
                 VStack(spacing: 12) {
-                    ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, item in
+                    ForEach(Array(shown.items.enumerated()), id: \.offset) { index, item in
                         let match = Wardrobe.match(item, in: garments)
                         let owned = match != nil
                         Button {
@@ -117,7 +143,7 @@ struct OutfitResultView: View {
                         .buttonStyle(.plain)
                         .disabled(owned && !isPiece && saved)
                         .accessibilityAddTraits(selected.contains(index) ? .isSelected : [])
-                        if index < analysis.items.count - 1 { SeamDivider() }
+                        if index < shown.items.count - 1 { SeamDivider() }
                     }
                 }
             }
@@ -155,30 +181,54 @@ struct OutfitResultView: View {
         }
     }
 
+    /// Mit den Korrekturen noch einmal auswerten (gleiches Foto, zählt nicht als neue Auswertung).
+    private func rerun(_ edits: [PieceEdit], _ note: String) async -> String? {
+        let jpegs = (images.isEmpty ? [image] : images).compactMap { ImagePrep.uploadJPEG($0) }
+        guard reruns < Corrections.maxReruns, !jpegs.isEmpty else { return T("correct.failed") }
+        var request = requestContext
+        request["corrections"] = Corrections.summary(edits, original: shown.items, note: note)
+        do {
+            let fresh = try await core.analysis.analyze(OutfitAnalysis.self, imagesJPEG: jpegs, context: request)
+            guard fresh.isUsable else { return T("correct.failed") }
+            reruns += 1
+            adopt(fresh)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    private func adopt(_ fresh: OutfitAnalysis) {
+        Haptics.success()
+        withAnimation(.spring) { current = fresh }
+        prepared = false
+        prepare()
+    }
+
     /// Neue Teile sind vorausgewählt, vorhandene nicht.
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        selected = Set(analysis.items.indices.filter { Wardrobe.match(analysis.items[$0], in: garments) == nil })
+        selected = Set(shown.items.indices.filter { Wardrobe.match(shown.items[$0], in: garments) == nil })
     }
 
     private func save() {
         let photo = image.jpegData(compressionQuality: 0.7)
         let thumb = image.preparingThumbnail(of: CGSize(width: 480, height: 640))?.jpegData(compressionQuality: 0.75)
         var worn: [Garment] = []
-        for (index, item) in analysis.items.enumerated() {
+        for (index, item) in shown.items.enumerated() {
             if let existing = Wardrobe.match(item, in: garments) {
                 if !isPiece { worn.append(existing) }
                 continue
             }
             guard selected.contains(index) else { continue }
             // Einzelteil-Fotos zeigen nur dieses Teil und taugen als Bild im Schrank.
-            let garment = Garment(item: item, photo: isPiece && analysis.items.count == 1 ? thumb : nil)
+            let garment = Garment(item: item, photo: isPiece && shown.items.count == 1 ? thumb : nil)
             context.insert(garment)
             if !isPiece { worn.append(garment) }
         }
         if !isPiece {
-            context.insert(Look(analysis: analysis, occasion: occasion, isPiece: false, photo: thumb ?? photo))
+            context.insert(Look(analysis: shown, occasion: occasion, isPiece: false, photo: thumb ?? photo))
         }
         try? context.save()
         if !worn.isEmpty {

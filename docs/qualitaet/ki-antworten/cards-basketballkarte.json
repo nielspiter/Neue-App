@@ -20,24 +20,44 @@
    "year": ""
   },
   "identification_confidence": "medium",
+  "alternatives": [
+   {
+    "name": "Bill Russell",
+    "set_name": "Bazooka Basketball",
+    "number": "",
+    "variant": ""
+   },
+   {
+    "name": "Bill Russell",
+    "set_name": "Topps Basketball",
+    "number": "",
+    "variant": ""
+   },
+   {
+    "name": "Bill Russell",
+    "set_name": "Philadelphia Gum Basketball",
+    "number": "",
+    "variant": ""
+   }
+  ],
   "condition": {
-   "grade": "light_played",
+   "grade": "good",
    "centering": 7,
-   "corners": 4,
-   "edges": 4,
-   "surface": 5,
+   "corners": 3,
+   "edges": 3,
+   "surface": 4,
    "flaws": [
-    "deutliche Randabnutzung",
-    "abgeriebene/angestoßene Ecken",
-    "sichtbare Kratzer und Knick-/Falzspuren auf der Oberfläche",
-    "leichte Verfärbung/Alterung am Rand"
+    "starke Rand- und Eckabnutzung",
+    "Vergilbung/Alterung am Rand",
+    "mehrere Kratzer und Abrieb auf der Vorderseite",
+    "sichtbare Knick-/Falzspuren links unten"
    ],
-   "summary": "Die Karte wirkt deutlich gebraucht, aber noch komplett; die exakte Ausgabe ist aus dem Foto nicht sicher bestimmbar."
+   "summary": "Die Karte ist deutlich gebraucht, aber noch vollständig und gut als Vintage-Karte erkennbar."
   },
   "price": {
-   "low": 40,
-   "typical": 90,
-   "high": 180,
+   "low": 80,
+   "typical": 180,
+   "high": 350,
    "currency": "EUR"
   },
   "markets": [
@@ -47,41 +67,41 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für solche Vintage-Sportkarten kaum relevanter Marktplatz in Europa."
+    "note": "Für alte Sportkarten in Europa oft weniger passend als eBay."
    },
    {
     "marketplace": "ebay",
-    "low": 40,
-    "typical": 90,
-    "high": 180,
-    "sell_days": 30,
-    "note": "Hier werden historische Bill-Russell-Karten am ehesten über verkaufte Auktionen gefunden."
+    "low": 80,
+    "typical": 180,
+    "high": 350,
+    "sell_days": 45,
+    "note": "Für Vintage-Sportkarten und internationale Sammler meist der beste Markt."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 25,
-    "typical": 60,
-    "high": 120,
-    "sell_days": 45,
-    "note": "Lokaler Verkauf ist meist günstiger, kann aber ohne Gebühren interessant sein."
+    "low": 60,
+    "typical": 140,
+    "high": 250,
+    "sell_days": 60,
+    "note": "Lokal oft günstiger, aber für Direktverkauf praktisch."
    }
   ],
   "best_market": "ebay",
   "grading": {
-   "expected_grade": "PSA 3–4",
-   "graded_value": 220,
-   "reason": "Eine professionelle Bewertung lohnt nur bei sammelstarker Vintage-Ausgabe; der sichtbare Zustand ist aber klar nicht hoch."
+   "expected_grade": "PSA 2–3",
+   "graded_value": 0,
+   "reason": "Bei diesem sichtbaren Zustand ist eine hohe Grading-Stufe unwahrscheinlich; der Mehrwert gegenüber raw ist hier voraussichtlich gering."
   },
   "authenticity": {
-   "concerns": true,
-   "note": "Bitte Rückseite, Papierstruktur und Druckraster prüfen; aus dem Frontfoto allein lässt sich die Echtheit nicht sicher bestätigen."
+   "concerns": false,
+   "note": "Keine offensichtlichen Auffälligkeiten erkennbar; für eine sichere Echtheitsprüfung wären Rückseite, Kanten und Papierstock wichtig."
   },
   "care_tips": [
-   "In eine weiche Penny Sleeve und dann in eine Toploader-Hülle legen.",
-   "Vor Licht und Feuchtigkeit schützen, da der Rand bereits gealtert wirkt.",
-   "Nicht weiter biegen oder reinigen, um zusätzliche Schäden zu vermeiden."
+   "Nur in Penny Sleeve und Toploader lagern.",
+   "Nicht weiter reinigen oder biegen, um zusätzliche Schäden zu vermeiden.",
+   "Vor dem Verkauf Rückseite und Kanten separat fotografieren."
   ],
-  "search_query": "Bill Russell Boston Celtics",
-  "note": "Die genaue Set- und Kartennummer ist auf dem Foto nicht erkennbar, daher ist die Einordnung nur grob."
+  "search_query": "Bill Russell Boston Celtics vintage",
+  "note": "Die exakte Karte und das Set sind aus dem Foto nicht sicher genug bestimmbar."
  }
 }
