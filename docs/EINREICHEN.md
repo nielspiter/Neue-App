@@ -1,0 +1,62 @@
+# Einreichen: Reihenfolge, Abstände, Ähnlichkeits-Risiko
+
+Stand 2026-11-28 · Messlatten-Strang. Vorgabe des Inhabers: alle 30 Apps fertig bauen, nach und nach veröffentlichen.
+
+## Was Apple dazu sagt
+
+Quelle: App Store Review Guidelines (developer.apple.com/app-store/review/guidelines, Stand laut Seite 16.10.2026),
+am 28.11.2026 abgerufen. **Belegstufe: Zusammenfassung des Abrufs, nicht Wort für Wort geprüft** (die Seite wurde nur
+zum Teil wörtlich geladen). Vor der ersten Einreichung die Abschnitte 4.2, 4.3 und 5.6 noch einmal wörtlich lesen.
+
+- **4.3(a):** Nicht dieselbe App mehrfach unter verschiedenen Kennungen einreichen.
+- **4.3(b):** Keine Apps, die sich von dem, was es schon reichlich gibt, nicht unterscheiden; neue Einreichungen in
+  gesättigten Feldern nur mit spürbar anderem oder besserem Erlebnis. Wiederholte Einreichungen dieser Art können
+  zum Ausschluss aus dem Entwicklerprogramm führen.
+- **4.2.6:** Apps aus einer gekauften Vorlage oder einem App-Baukasten werden abgelehnt. Unser Kern ist kein gekaufter
+  Baukasten, aber der Prüfer urteilt nach dem, was er sieht: sehen zwei Apps gleich aus, wirkt es wie Baukasten.
+- **KI-gebaute Apps:** Dazu steht dort nichts. Es gibt kein Verbot und keine Pflicht, es anzugeben. Geprüft wird das
+  Ergebnis, nicht das Werkzeug.
+- **Tempo:** Eine Höchstzahl von Apps oder Einreichungen je Woche steht dort nicht.
+- **Mehrere Konten:** Steht dort nicht ausdrücklich. Wer Regeln durch Tricks umgeht, riskiert nach Abschnitt 5.6 den
+  Ausschluss. Mehrere Konten, um ähnliche Apps zu verteilen, wären genau so ein Trick: **nicht machen.** Alle Apps
+  über ein Konto.
+- **Firma:** Apple verlangt für viele Apps keine Firma. Eine Firma ändert den angezeigten Anbieternamen und die
+  Haftung; ob und wo, ist eine Frage für Steuerberatung und Recht (gebündelt vorgemerkt), kein Mittel gegen 4.3.
+
+## Empfohlenes Vorgehen
+
+1. **Eine App zuerst, allein.** Die erste Einreichung zeigt, wie Apple Zustimmung zur KI, Bezahlseite und Datenschutz
+   bei uns beurteilt. Was dort beanstandet wird, wird im Kern für alle behoben, bevor die zweite App geht.
+2. **Danach ein bis zwei Apps je Woche**, nie zwei aus derselben Gruppe (unten) innerhalb von drei Wochen.
+3. **Die unterschiedlichsten zuerst.** Jede App braucht eigene Store-Bilder, eigenen Text, eigenes Symbol, eigenen
+   ersten Bildschirm und ein Ergebnis, das es in keiner Schwester-App gibt.
+4. **Bei der ersten 4.3-Ablehnung anhalten**, nicht neu einreichen: Ursache klären, betroffene Gruppe zusammenlegen
+   oder stärker unterscheiden. Wiederholtes Einreichen ist das eigentliche Risiko.
+5. Eingereicht wird nur, was die Freigabe nach `docs/MESSLATTE.md` hat.
+
+## Gruppen mit Ähnlichkeits-Risiko
+
+| Gruppe | Apps | Risiko | Empfehlung |
+| --- | --- | --- | --- |
+| Verkaufen | Wiederwert, Verkaufsklar, Kaufradar | **hoch**: alle drei „Foto von einer Sache, Preis und Inserat“ | **Zusammenlegen zu einer App** mit drei Wegen (Wert schätzen, Inserat schreiben, Angebot prüfen). Eine starke App schlägt hier drei schwache, auch weil Kleinanzeigen einen eigenen Scanner angekündigt hat |
+| Werte | Fundwert, Möbelwert | **hoch**: „Foto von altem Stück, Wert“ | **Zusammenlegen** (Möbel als Bereich in Fundwert) |
+| Werte, eigen | Kartenwert, Habgut | mittel | Getrennt lassen: Kartenwert hat eigene Zielgruppe und Sammlung, Habgut ist ein Inventar für die Versicherung |
+| Essen mit Ziel | GainPlate, Ketoblick, Grünteller | **hoch**: „Foto vom Teller, Nährwerte“ mit anderem Ziel | Getrennt bauen, aber nur eine zuerst einreichen. Kommt sie durch und zahlt jemand, die zweite mit deutlich anderem Ergebnis-Bildschirm; sonst als Ziele in einer App zusammenlegen |
+| Etiketten | Bauchgefühl, Spurenfrei, Zutatenklar | mittel bis hoch: „Etikett fotografieren, Ampel“ | Wie bei Essen: eine zuerst; die Zielgruppen (Schwangere, Allergiker, Veganer) sind verschieden genug für getrennte Apps, wenn Ergebnis und Ablauf verschieden sind |
+| Körper und Aussehen | Formwerk, Haltungscheck, Haarbild, Farbsaison, Lächelcheck | mittel | Verschiedene Motive und Ergebnisse; mit Abstand einreichen. Formwerk und GainPlate nicht nacheinander |
+| Küche | Restlos, Menüwahl | niedrig | Getrennt |
+| Einzelstücke | Rotstift, Briefklar, Pfotencheck, Handfest, Wandklar, Entdeckerfuchs, Stilfaden, Leichtraum, Rasenrat, Fangbuch | niedrig | Getrennt; gute Kandidaten für die ersten Wochen |
+
+Folge der Zusammenlegungen: aus 30 würden 27 Apps (Verkaufen 3 zu 1, Werte 2 zu 1). Die Arbeit an den zusammengelegten
+Apps geht nicht verloren, sie wird zu Bereichen einer App. **Entschieden vom Inhaber am 28.11.2026: beide Gruppen werden zusammengelegt.** Träger-Apps (Vorschlag des
+Messlatten-Strangs): *Verkaufsklar* nimmt Wertschätzung (aus Wiederwert) und Angebots-Prüfung (aus Kaufradar) als
+Bereiche auf; *Fundwert* nimmt Möbel (aus Möbelwert) als Bereich auf. Die nicht mehr eigenständigen Apps werden nicht
+eingereicht; ihr Code und ihre Rezepte werden übernommen, nichts wird gelöscht.
+
+## Reihenfolge
+
+Die genaue Reihenfolge folgt aus drei Dingen: Freigabe nach Messlatte, Rang in `docs/ZAHLUNGSBEREITSCHAFT.md` und
+Abstand innerhalb der Gruppen. Grundmuster: zuerst Einzelstücke mit niedrigem Risiko und ohne Gesundheits- oder
+Rechtsfragen, dann je Gruppe die stärkste App, Apps mit Rechtsfragen (Entdeckerfuchs, Formwerk, GainPlate,
+Bauchgefühl, Spurenfrei, Pfotencheck) erst nach deren Klärung. Die Liste wird hier eingetragen, sobald die Rangliste
+steht.
