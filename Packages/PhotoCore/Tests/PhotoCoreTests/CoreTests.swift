@@ -336,3 +336,21 @@ final class DataPathTests: XCTestCase {
         XCTAssertNil(properties[kCGImagePropertyTIFFDictionary].flatMap { ($0 as? [CFString: Any])?[kCGImagePropertyTIFFModel] })
     }
 }
+
+final class OneTimeOfferTests: XCTestCase {
+    func testOneTimeOffersComeFirstAndAreLabelledAsOneTime() {
+        let config = SubscriptionConfig(yearlyID: "y", oneTime: OneTimeOffers(passID: "p", passDays: 30, packID: "k", packScans: 20))
+        let offers = PlanOffer.samples(for: config)
+        XCTAssertEqual(offers.map(\.id), ["p", "k", "y"])
+        XCTAssertTrue(offers[0].isOneTime)
+        XCTAssertEqual(offers[1].oneTime, .pack(scans: 20))
+        XCTAssertFalse(offers[2].isOneTime)
+        XCTAssertEqual(config.allIDs.sorted(), ["k", "p", "y"])
+    }
+
+    func testAppWithoutSubscription() {
+        let config = SubscriptionConfig(oneTime: OneTimeOffers(lifetimeID: "l"))
+        XCTAssertEqual(config.subscriptionIDs, [])
+        XCTAssertEqual(PlanOffer.samples(for: config).map(\.id), ["l"])
+    }
+}

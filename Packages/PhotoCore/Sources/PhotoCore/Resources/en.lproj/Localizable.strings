@@ -189,3 +189,17 @@
 "settings.freeLeft.banner" = "%d free analyses left";
 "error.paused" = "Analysis is paused for a short while because we are improving something. Please try again later. This attempt does not count.";
 "error.consentMissing" = "No photo is sent without your consent. Agree to the analysis to continue.";
+"plan.once" = "one-time";
+"plan.lifetime" = "Forever";
+"plan.lifetime.detail" = "Pay once, no subscription";
+"plan.pass" = "%d days of access";
+"plan.pass.detail" = "Ends by itself, no subscription";
+"plan.pack" = "%d analyses";
+"plan.pack.detail" = "No expiry, no subscription";
+"paywall.cta.buy" = "Buy once";
+"paywall.cta.once" = "%@ one-time, no subscription";
+"paywall.fine.lifetime" = "One-time payment of %@. No subscription, no further charges. Use “Restore” to get it on a new iPhone.";
+"paywall.fine.pass" = "One-time payment of %1$@ for %2$d days of access. Ends by itself, does not renew, nothing to cancel.";
+"paywall.fine.pack" = "One-time payment of %1$@ for %2$d analyses. No subscription, no expiry. The pack is valid on this iPhone and cannot be moved to another device.";
+"settings.paidLeft" = "Purchased analyses left";
+"settings.passUntil" = "Access until %@. It ends by itself.";

@@ -60,9 +60,10 @@ public struct AnalysisClient: Sendable {
     public func analyze<Output: Decodable>(
         _ type: Output.Type,
         imagesJPEG: [Data],
-        context: [String: String] = [:]
+        context: [String: String] = [:],
+        recipeID: String? = nil
     ) async throws -> Output {
-        try await analyzeDetailed(type, imagesJPEG: imagesJPEG, context: context).output
+        try await analyzeDetailed(type, imagesJPEG: imagesJPEG, context: context, recipeID: recipeID).output
     }
 
     /// Wie `analyze`, sagt aber zusätzlich, ob das Ergebnis schon auf dem iPhone gespeichert war
@@ -70,8 +71,11 @@ public struct AnalysisClient: Sendable {
     public func analyzeDetailed<Output: Decodable>(
         _ type: Output.Type,
         imagesJPEG: [Data],
-        context: [String: String] = [:]
+        context: [String: String] = [:],
+        recipeID: String? = nil
     ) async throws -> (output: Output, fromCache: Bool) {
+        // Apps mit mehreren Auswertungen nennen das Rezept; sonst gilt die Kennung der App.
+        let appID = recipeID ?? self.appID
         guard let baseURL = proxy.baseURL else {
             guard let demoResult else { throw AnalysisError.notConfigured }
             try await Task.sleep(nanoseconds: 2_600_000_000)

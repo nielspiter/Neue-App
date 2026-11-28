@@ -189,3 +189,17 @@
 "settings.freeLeft.banner" = "Noch %d Auswertungen gratis";
 "error.paused" = "Die Auswertung macht gerade eine kurze Pause, weil wir etwas verbessern. Versuche es später noch einmal. Dieser Versuch zählt nicht.";
 "error.consentMissing" = "Ohne deine Zustimmung wird kein Foto verschickt. Stimme der Auswertung zu, dann geht es weiter.";
+"plan.once" = "einmalig";
+"plan.lifetime" = "Für immer";
+"plan.lifetime.detail" = "Einmal zahlen, kein Abo";
+"plan.pass" = "%d Tage Zugang";
+"plan.pass.detail" = "Endet von selbst, kein Abo";
+"plan.pack" = "%d Auswertungen";
+"plan.pack.detail" = "Kein Ablaufdatum, kein Abo";
+"paywall.cta.buy" = "Einmal kaufen";
+"paywall.cta.once" = "%@ einmalig, kein Abo";
+"paywall.fine.lifetime" = "Einmalige Zahlung von %@. Kein Abo, keine weiteren Abbuchungen. Über „Wiederherstellen“ auch auf einem neuen iPhone nutzbar.";
+"paywall.fine.pass" = "Einmalige Zahlung von %1$@ für %2$d Tage Zugang. Endet von selbst, verlängert sich nicht, nichts zu kündigen.";
+"paywall.fine.pack" = "Einmalige Zahlung von %1$@ für %2$d Auswertungen. Kein Abo, kein Ablaufdatum. Das Paket gilt auf diesem iPhone und lässt sich nicht auf ein anderes Gerät übertragen.";
+"settings.paidLeft" = "Gekaufte Auswertungen übrig";
+"settings.passUntil" = "Zugang bis %@. Er endet von selbst.";
