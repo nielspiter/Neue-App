@@ -168,6 +168,15 @@ Einige Punkte gelten hier anders, weil ein Kind die App bedient:
 - Gefahrenhinweise (fehlen bei Seek): siehe P6, gebaut.
 - **F7 (neu, Vermeiden):** Spielgeld oder Münzen. Stand: gibt es nicht (nur Sticker, Sterne im Quiz, Abzeichen ohne Kauf).
 
+## 9b. Funktionsvergleich (Runde 3): aufgenommen und gebaut
+
+- Bei Unsicherheit die Gruppe statt einer Art nennen: im Rezept Pflicht („guess“ → nur Gruppe), Pilze und Wildpflanzen nie „sicher“ (App).
+- Abzeichen je Album-Gruppe (alle neun Seiten) und **Monats-Aufgabe** (Vorbild Seek; auf der Startseite mit Pfoten-Fortschritt, ohne Zeitdruck, verfällt still).
+- **Familienfreigabe:** Abo für die ganze Familie. Muss Niels in App Store Connect beim Abo einschalten (`APP.md`); erst dann in der Bezahlseite erwähnen.
+- **Kein Mikrofon:** Die App fragt nie nach dem Mikrofon; Vorlesen nutzt nur die Sprachausgabe.
+- Weggelassen wie empfohlen: Gespräch mit KI-Figuren, Punkte und Energie, Tierstimmen, Meldung an die Forschung, Kämpfe.
+- Erste Antwort kostet nie etwas (3 pro Tag frei).
+
 ## 10. Punktzahl (Runde 1, streng nach Messlatte 1.2, nur nach Code)
 
 - **Teil A (40):** 30. Erfüllt: A1, A2 (Preis bei der Eltern-Freigabe), A4 (kein Wochenabo), A5, A7, A10, A14, A16, A17, A18, A21 (eigene Zustimmung hinter Elternsperre). Teilweise: A3 (Kern-Bezahlseite, Kern-Strang arbeitet daran), A6, A8, A9 (gleicher Name = gleicher Album-Eintrag; Stabilität nicht gemessen), A11 (nur Name berichtigen, kein Neu-Auswerten), A12 (Regeln da, Testfotos fehlen), A13, A15 (keine Erinnerung, bewusst), A20 (Fotos nebeneinander fehlen). Offen: A19 (CI und Bildschirmfotos ausstehend).

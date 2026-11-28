@@ -67,6 +67,7 @@ Nicht übertragen: Name, Alter in Jahren, Ort, Album, Quizergebnisse, Erlaubnis-
 - Name, Anschrift und Support-Adresse in `docs/entdeckerfuchs/privacy.html` und `support.html`.
 - App-ID, App in App Store Connect und zwei Abos (ohne Wochenabo) anlegen, wie in `docs/EINRICHTUNG.md`.
 - Altersfreigabe im App Store: 4+.
+- In App Store Connect bei beiden Abos **Familienfreigabe** einschalten (gilt dann für die ganze Familie).
 
 ## Wünsche an den Kern
 - `ScanFlowView`: Prüfschritt vor dem Senden (`beforeUpload: (UIImage) async -> Bool`), z. B. Gesichter-Sperre, damit

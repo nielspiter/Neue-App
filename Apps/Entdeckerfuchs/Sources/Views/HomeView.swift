@@ -19,6 +19,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     greeting
                     missionCard
+                    monthCard
                     Button(action: onDiscover) {
                         Label(T("home.discover"), systemImage: "binoculars.fill")
                     }
@@ -70,6 +71,28 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
         .accessibilityElement(children: .combine)
+    }
+
+    private var monthCard: some View {
+        let month = MonthChallenge.ofTheMonth()
+        let done = month.progress(finds: finds)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(T("home.month")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(.secondary)
+            Text(month.title).font(theme.heading(.headline))
+            HStack(spacing: 6) {
+                ForEach(0..<month.target, id: \.self) { i in
+                    Image(systemName: i < done ? "pawprint.fill" : "pawprint")
+                        .foregroundStyle(i < done ? theme.accent : Color.secondary)
+                        .font(.title3)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("home.month.progress", done, month.target))
+            Text(T("home.month.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
     }
 
     @ViewBuilder private var recent: some View {

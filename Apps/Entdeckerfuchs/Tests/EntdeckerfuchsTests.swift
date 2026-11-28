@@ -166,4 +166,21 @@ final class EntdeckerfuchsTests: XCTestCase {
         // Harmlose Tier-Wörter bleiben erlaubt.
         XCTAssertFalse(ContentGuard.contains("Die Mücke trinkt Blut.", any: ContentGuard.blocked))
     }
+
+    @MainActor
+    func testMonthChallengeCountsOnlyThisMonth() throws {
+        let cal = Calendar(identifier: .gregorian)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let a = Find(analysis: try demo().cleaned, photo: nil)
+        a.date = now
+        let b = Find(analysis: try demo().cleaned, photo: nil)
+        b.date = now.addingTimeInterval(-40 * 86_400)
+        container?.mainContext.insert(a)
+        container?.mainContext.insert(b)
+        let animals = MonthChallenge(id: "animals", category: .animals, target: 5)
+        XCTAssertEqual(animals.progress(finds: [a, b], now: now, calendar: cal), 1)
+        let pages = MonthChallenge(id: "pages", category: nil, target: 4)
+        XCTAssertEqual(pages.progress(finds: [a, b], now: now, calendar: cal), 1)
+        XCTAssertNotEqual(MonthChallenge.ofTheMonth(now, calendar: cal), MonthChallenge.ofTheMonth(now.addingTimeInterval(32 * 86_400), calendar: cal))
+    }
 }
