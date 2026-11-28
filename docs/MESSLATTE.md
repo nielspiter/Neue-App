@@ -328,6 +328,21 @@ anfühlen. Alles, was die KI zur Aufgabe der App leisten kann, ist erreichbar: N
 und neu auswerten, Varianten, Weiterverarbeiten (Export, Teilen, Dokument). Grenze bleiben nur unhaltbare Aussagen
 (Nr. 13 bis 15).
 
+**33. Spezialisiert, aber Spitzenklasse: Arbeitserleichterung bei wiederkehrenden Aufgaben (Präzisierung des
+Inhabers).** Eine App muss nicht viel können. Sie muss ihre eine wiederkehrende Hauptaufgabe schneller und einfacher
+erledigen als ein neuer Chat in ChatGPT, auch für jemanden mit ChatGPT-Abo (Vorbild Cal AI: Müsli fotografieren statt
+jedes Mal neu erklären). Nr. 27 heißt deshalb: alles, was zur Spezialität gehört, in Spitzenqualität, nicht möglichst
+viele Funktionen. Gemessen wird je App:
+- **Tipper bis zum Ziel** für die Hauptaufgabe beim zweiten und jedem weiteren Mal (Zielwert im Soll; Wiederwert:
+  öffnen, Foto, Preis erscheint, Plattform ist vorausgewählt, ein Knopf erstellt den Anzeigentext, ein Knopf übergibt
+  an die Plattform). Die App merkt sich Vorlieben, damit nichts zweimal gefragt wird.
+- **Zeit bis zum Ziel** gegen denselben Weg in einer allgemeinen KI-App (neuer Chat, Foto, Frage tippen, Antwort
+  herauskopieren). Die App muss klar schneller sein.
+- **Übergabe an den nächsten Schritt:** Das Ergebnis geht mit einem Tipper dorthin, wo es gebraucht wird (Plattform,
+  Mail, Karten, Kalender, Teilen, PDF). Eine App, deren Ergebnis man abtippen oder suchen muss, fällt durch
+  (Gegenbeispiel des Inhabers: Tank-App ohne Übergabe an die Karten-App).
+- **Benutzerführung und Menü** auf dem Niveau der besten Apps der Nische.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben
