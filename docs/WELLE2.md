@@ -6,6 +6,9 @@ Fortschritt: https://claude.ai/artifact/4LWiX5526K6AKvFNbXTEqK
 
 ## Regeln für jeden App-Strang
 
+- **Vorrang:** Die Bauvorgabe `docs/soll/<Name>.md` geht diesem Steckbrief vor. Sie wird als `Apps/<Name>/SOLL.md`
+  übernommen; gebaut und selbst bewertet wird nach `docs/SCHLEIFE.md` und `docs/MESSLATTE.md`.
+
 - **Basis:** Zweig `claude/project-thread-hebc7k` (Sammelzweig Welle 2, enthält den Stand von
   `claude/project-thread-t4magn`). Eigenen Arbeitszweig davon ableiten. Wenn die App fertig und die CI grün ist,
   den eigenen Zweig in `claude/project-thread-hebc7k` einmischen (fetch + merge, kein rebase, kein force-push)
