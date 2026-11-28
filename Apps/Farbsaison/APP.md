@@ -13,7 +13,7 @@ ordnen oder passende Make-up- und Haarfarben finden wollen.
 | Proxy-ID | `colortype` (`proxy/src/recipes/colortype.ts`) |
 | Abos | `farbsaison.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `farbsaison.premium.monthly` (5,99 €), `farbsaison.premium.weekly` (2,99 €) |
 | Gratis | 3 Auswertungen (Selfie oder Kleidung); unbrauchbare Fotos zählen nicht |
-| Aufbau | Menü „Dock“ mit Mittelknopf, Fragebogen mit Balken, Kacheln, Titel links, Fragen → Plan → Bezahlseite, Bezahlseite „Spotlight“, Analyse als Liste zum Abhaken, runder Rahmen, Fahrplan als Punkte-Leiste, Karten mit Rand, Knöpfe Kapsel mit Verlauf, Hintergrund schlicht, Schrift normal/fett |
+| Aufbau | Menü „Dock“ mit Mittelknopf, Fragebogen mit Balken, Kacheln, Titel links, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Auswertungen), Bezahlseite „Spotlight“, Analyse als Liste zum Abhaken, runder Rahmen, Fahrplan als Punkte-Leiste, Karten mit Rand, Knöpfe Kapsel mit Verlauf, Hintergrund schlicht, Schrift normal/fett |
 | Farben | Pflaume `#7A2E6E`, Pfirsich `#F29E7A` |
 | Mindestalter | 16 (Geburtsjahr im Fragebogen) |
 
@@ -34,13 +34,17 @@ ordnen oder passende Make-up- und Haarfarben finden wollen.
 - **Entscheidung je Teil:** Kaufe ich, Lasse ich, Ist schon meins. Bilanz: geprüft, Anteil passend,
   Fehlkäufe vermieden; Filter Alle, Passt, Vorsicht, Schrank.
 - **Look:** Lippen-, Wangen-, Augen- und Haarfarben mit Namen, Kontrast-Regel und Grundregeln der Jahreszeit.
+- **Typ festschreiben:** Ein neues Selfie ändert den Typ nicht von selbst. Gleicher Typ = „Bestätigt: n Selfies“,
+  anderer Typ = Hinweis und Knopf zum Wechseln.
+- **Tücher-Probe:** Farben wie ein Tuch unter das eigene Gesicht legen, Palette gegen Meide-Farben. Das Foto bleibt
+  nur, wenn man „Foto für die Tücher-Probe behalten“ einschaltet, und dann nur auf dem iPhone (im Profil löschbar).
 - **Farbpass:** Palette als Bild zum Teilen oder Speichern.
 - **Typ selbst wählen:** wer den Typ schon kennt (z. B. aus einer Farbberatung), wählt ihn ohne Foto; Typ und Angaben
   jederzeit im Profil änderbar.
 - Fahrplan (5 Schritte) und 7 Abzeichen.
 
 ## Besonderheiten
-- **Gesicht nur für die Analyse:** Das Selfie wird nie gespeichert, auch nicht auf dem iPhone, nur das Ergebnis.
+- **Gesicht nur für die Analyse:** Das Selfie wird nicht gespeichert, nur das Ergebnis; Ausnahme nur auf ausdrücklichen Wunsch für die Tücher-Probe, dann nur lokal.
   Die KI-Anweisung verbietet Identifizierung und jede Aussage zu Alter, Herkunft, Aussehen oder Körper.
 - Ergebnisse als Einschätzung gekennzeichnet (Licht und Kamera beeinflussen Farben).
 - Ein Rezept, zwei Arten: Die App schickt `mode` = `face` oder `garment` mit; das Format enthält beide Teile.

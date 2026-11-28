@@ -27,6 +27,7 @@ struct PaletteView: View {
                         SeasonHeader(type: reading.type, reading: reading)
                         shopCard
                         paletteCard(reading.type)
+                        drapeCard(reading)
                         avoidCard(reading.type)
                         passCard(reading.type)
                         SectionHeader(T("palette.path"))
@@ -136,6 +137,24 @@ struct PaletteView: View {
                     }
                 }
                 Text(type.season.rules).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func drapeCard(_ reading: TypeReading) -> some View {
+        if let data = readings.lazy.compactMap(\.photo).first, let image = UIImage(data: data) {
+            DrapeView(image: image, type: reading.type)
+        } else {
+            Card {
+                Label {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("drape.title")).font(theme.font(.headline, weight: .semibold))
+                        Text(T("drape.none")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: "person.crop.square.filled.and.at.rectangle").foregroundStyle(theme.accent)
+                }
             }
         }
     }

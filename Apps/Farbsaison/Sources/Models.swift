@@ -293,6 +293,8 @@ final class TypeReading {
     var chosenRaw: String = ""
     var confidence: Int = 0
     var analysisData: Data?
+    /// Nur wenn man es ausdrücklich will: Selfie für die Tücher-Probe, nur auf diesem iPhone.
+    @Attribute(.externalStorage) var photo: Data?
 
     init(analysis: ColorAnalysis) {
         detectedRaw = analysis.face.subtype
@@ -354,6 +356,18 @@ final class GarmentCheck {
 // MARK: - Auswertungen (reine Rechenlogik, getestet)
 
 enum ColorInsights {
+    /// Typ festschreiben: Ein neues Selfie ändert den Typ nicht von selbst. Weicht es ab, bleibt der bisherige Typ
+    /// gewählt, bis man selbst wechselt. Gibt den Typ zurück, der für die neue Bestimmung gelten soll (`nil` = erkannter Typ).
+    static func lockedChoice(previous: SeasonType?, detected: SeasonType) -> SeasonType? {
+        guard let previous, previous != detected else { return nil }
+        return previous
+    }
+
+    /// Wie viele Selfies den Typ bestätigt haben (erkannter Typ gleich dem Typ).
+    static func confirmations(_ readings: [TypeReading], for type: SeasonType) -> Int {
+        readings.filter { !$0.isManual && $0.detectedRaw == type.rawValue }.count
+    }
+
     /// Aktueller Farbtyp: die neueste Bestimmung.
     static func current(_ readings: [TypeReading]) -> TypeReading? {
         readings.max { $0.date < $1.date }

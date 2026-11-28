@@ -16,7 +16,11 @@ struct ReadingResultView: View {
     let onRetake: () -> Void
     let onDone: () -> Void
 
+    @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
     @State private var reading: TypeReading?
+    /// Typ vor diesem Selfie (für das Festschreiben).
+    @State private var previousType: SeasonType?
+    @State private var keepPhoto = false
     @State private var revealed = false
     @State private var shown: ShownColor?
 
@@ -50,7 +54,10 @@ struct ReadingResultView: View {
             VStack(alignment: .leading, spacing: 18) {
                 reveal
                 if analysis.photo.lighting != "good" { lightingWarning }
-                if let other = face.runnerUpType { runnerUp(other) }
+                stability
+                if let other = face.runnerUpType, previousType == nil { runnerUp(other) }
+                DrapeView(image: image, type: type)
+                keepPhotoToggle
                 traits
                 features
                 paletteCard
@@ -104,7 +111,7 @@ struct ReadingResultView: View {
             if !face.why.isEmpty {
                 Text(face.why).font(theme.font(.body)).frame(maxWidth: .infinity, alignment: .leading)
             }
-            Label(T("reading.notSaved"), systemImage: "lock.fill")
+            Label(keepPhoto ? T("reading.savedLocal") : T("reading.notSaved"), systemImage: "lock.fill")
                 .font(theme.font(.caption))
                 .foregroundStyle(.secondary)
         }
@@ -123,6 +130,53 @@ struct ReadingResultView: View {
             } icon: {
                 Image(systemName: "sun.haze.fill").foregroundStyle(.orange)
             }
+        }
+    }
+
+    // MARK: Typ festschreiben
+
+    @ViewBuilder
+    private var stability: some View {
+        if let previousType, let detected = face.type {
+            let confirmations = ColorInsights.confirmations(readings, for: previousType)
+            Card {
+                VStack(alignment: .leading, spacing: 8) {
+                    if detected == previousType {
+                        Label(T("reading.confirmed", confirmations), systemImage: "checkmark.seal.fill")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                        Text(T("reading.confirmed.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    } else {
+                        Label(T("reading.differs", detected.title, previousType.title), systemImage: "lock.fill")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                        Text(T("reading.differs.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        let usingNew = reading?.chosenRaw.isEmpty ?? false
+                        Button(usingNew ? T("reading.keep.old", previousType.title) : T("reading.take.new", detected.title)) {
+                            guard let reading else { return }
+                            reading.chosenRaw = usingNew ? previousType.rawValue : ""
+                            try? context.save()
+                            Haptics.tick()
+                        }
+                        .font(theme.font(.footnote, weight: .semibold))
+                    }
+                }
+            }
+        }
+    }
+
+    private var keepPhotoToggle: some View {
+        Toggle(isOn: $keepPhoto) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("reading.keepPhoto")).font(theme.font(.subheadline, weight: .semibold))
+                Text(T("reading.keepPhoto.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
+        }
+        .tint(theme.accent)
+        .padding(16)
+        .cardSurface()
+        .onChange(of: keepPhoto) { _, keep in
+            reading?.photo = keep ? ImagePrep.resized(image, maxSide: 1200).jpegData(compressionQuality: 0.8) : nil
+            try? context.save()
         }
     }
 
@@ -207,8 +261,13 @@ struct ReadingResultView: View {
     // MARK: Speichern (nur das Ergebnis, nie das Foto)
 
     private func save() {
-        guard reading == nil, analysis.isUsableFace else { return }
+        guard reading == nil, analysis.isUsableFace, let detected = face.type else { return }
+        let previous = readings.first?.type
+        previousType = previous
         let new = TypeReading(analysis: analysis)
+        if let locked = ColorInsights.lockedChoice(previous: previous, detected: detected) {
+            new.chosenRaw = locked.rawValue
+        }
         context.insert(new)
         try? context.save()
         reading = new

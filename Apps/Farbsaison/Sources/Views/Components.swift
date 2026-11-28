@@ -296,3 +296,75 @@ struct ShownColor: Identifiable {
     let value: UInt32
     var id: UInt32 { value }
 }
+
+/// Tücher-Probe: eine Farbe wie ein Tuch unter das eigene Gesicht legen und zwischen Palette und
+/// Meide-Farben wechseln. So sieht man selbst, welche Farbe das Gesicht frischer wirken lässt.
+struct DrapeView: View {
+    @Environment(\.theme) private var theme
+    let image: UIImage
+    let type: SeasonType
+    @State private var showAvoid = false
+    @State private var selected: UInt32?
+
+    private var colors: [UInt32] { showAvoid ? type.avoid : type.palette }
+    private var current: UInt32 { selected ?? colors[0] }
+
+    var body: some View {
+        Card(padding: 14) {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("drape.title")).font(theme.font(.headline, weight: .semibold))
+                    Text(T("drape.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                ZStack(alignment: .bottom) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(height: 300)
+                        .frame(maxWidth: .infinity)
+                        .clipped()
+                    DrapeShape()
+                        .fill(Color(hex: current))
+                        .frame(height: 110)
+                        .shadow(color: .black.opacity(0.18), radius: 6, y: -2)
+                        .animation(.easeInOut(duration: 0.25), value: current)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("drape.a11y", ColorMath.word(current)))
+                Picker(T("drape.title"), selection: $showAvoid) {
+                    Text(T("drape.palette")).tag(false)
+                    Text(T("drape.avoid")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: showAvoid) { _, _ in selected = nil }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
+                            SwatchView(color: color, size: 40, marked: color == current) { selected = color }
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+        }
+    }
+}
+
+/// Form eines umgelegten Tuchs: unten breit, oben mit Ausschnitt in der Mitte.
+struct DrapeShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.25))
+        path.addQuadCurve(to: CGPoint(x: rect.midX - rect.width * 0.18, y: rect.minY + rect.height * 0.1),
+                          control: CGPoint(x: rect.width * 0.15, y: rect.minY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX + rect.width * 0.18, y: rect.minY + rect.height * 0.1),
+                          control: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.75))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.25),
+                          control: CGPoint(x: rect.width * 0.85, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}

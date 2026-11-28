@@ -17,6 +17,12 @@ struct ProfileScreen: View {
                         Picker(T("profile.type"), selection: typeBinding(reading)) {
                             ForEach(SeasonType.allCases) { Text($0.title).tag($0) }
                         }
+                        if readings.contains(where: { $0.photo != nil }) {
+                            Button(T("profile.drape.delete"), role: .destructive) {
+                                readings.forEach { $0.photo = nil }
+                                try? context.save()
+                            }
+                        }
                     } else {
                         Text(T("profile.type.none")).foregroundStyle(.secondary)
                     }

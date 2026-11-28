@@ -170,6 +170,24 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(checks[0].colors.count, 2)
     }
 
+    @MainActor
+    func testTypeIsLockedAndConfirmed() throws {
+        XCTAssertNil(ColorInsights.lockedChoice(previous: nil, detected: .coolSummer))
+        XCTAssertNil(ColorInsights.lockedChoice(previous: .coolSummer, detected: .coolSummer))
+        XCTAssertEqual(ColorInsights.lockedChoice(previous: .softSummer, detected: .softAutumn), .softSummer)
+
+        let container = try ModelContainer(for: TypeReading.self, GarmentCheck.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let first = TypeReading(analysis: try demo())
+        var other = try demo()
+        other.face.subtype = SeasonType.softAutumn.rawValue
+        let second = TypeReading(analysis: other)
+        second.chosenRaw = SeasonType.softSummer.rawValue
+        let manual = TypeReading(manual: .softSummer)
+        [first, second, manual].forEach { container.mainContext.insert($0) }
+        XCTAssertEqual(second.type, .softSummer)
+        XCTAssertEqual(ColorInsights.confirmations([first, second, manual], for: .softSummer), 1)
+    }
+
     func testScaleAndConfidenceWords() {
         XCTAssertLessThan(ColorInsights.scale("cool"), 0.5)
         XCTAssertGreaterThan(ColorInsights.scale("warm"), 0.5)
