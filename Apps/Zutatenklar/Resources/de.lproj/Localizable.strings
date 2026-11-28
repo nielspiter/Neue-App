@@ -45,7 +45,7 @@
 "plan.step.shelf.d" = "Geprüfte Produkte merken, damit du beim nächsten Einkauf nicht neu suchst.";
 "plan.kosher" = "Hinweis zu koscher: Ob ein Produkt koscher ist, hängt auch von Herstellung und Aufsicht ab. Das steht nicht auf der Zutatenliste; Zutatenklar findet nur Zutaten, die nicht passen.";
 "privacy.title" = "Was mit deinen Daten passiert";
-"privacy.photo" = "Das Foto der Zutatenliste wird zum Lesen kurz an einen KI-Dienst übertragen und dort nicht gespeichert.";
+"privacy.photo" = "Das Foto der Zutatenliste wird zum Lesen an einen KI-Dienst übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten.";
 "privacy.profile" = "Alles andere bleibt auf deinem iPhone: dein Profil, deine Prüfungen, dein Regal.";
 "plan.price.title" = "Was es kostet";
 "plan.price.both" = "%d Prüfungen sind gratis, das Lexikon ist immer frei. Danach %@ im Jahr oder %@ im Monat, jederzeit kündbar.";
@@ -70,7 +70,7 @@
 "scan.button" = "Zutaten prüfen";
 "scan.tip.1" = "Die ganze Liste ins Bild, von „Zutaten“ bis zum letzten Wort.";
 "scan.tip.2" = "Gerade halten, ohne Spiegelung. Gewölbte Packungen glatt ziehen.";
-"scan.tip.3" = "Das Foto wird kurz zum Lesen übertragen und nicht gespeichert. Dein Profil bleibt auf dem iPhone.";
+"scan.tip.3" = "Das Foto geht nur zum Lesen an den KI-Dienst, wird von uns nicht gespeichert und nicht zum Training verwendet. Dein Profil bleibt auf dem iPhone.";
 "scan.step.1" = "Zutatenliste lesen";
 "scan.step.2" = "Zutaten und E-Nummern trennen";
 "scan.step.3" = "Herkunft und Siegel erkennen";

@@ -161,6 +161,15 @@ keine Testfotos gegen die KI. Was nur am Bild zu prüfen ist, zählt höchstens 
 | A20 ⛔ | teilweise | Eigene Zeile aus `docs/VARIANTEN.md`, eigene Ansichten (Lexikon, Regal, Prüfprofil); Fotovergleich mit Spurenfrei steht aus |
 | A21 ⛔ | offen | Zustimmung fehlt im Kern (Wunsch in `APP.md`) |
 
+### Neue Marktfunde (Runde 3) eingearbeitet
+
+- Versteckte tierische Herkunft prüfen: Kern der App (Tabelle mit „kann tierisch sein“, Frage an den Hersteller).
+- Mehrere Gratis-Scans: 10 Prüfungen frei, Lexikon und Regal immer frei.
+- Keine Werbung: Zutatenklar hat keine Werbung (Datenschutzseite).
+
+**Hinweis Messlatte 2.1/2.2:** „Steht im Code“ zählt nicht mehr als erfüllt. Die Zahl 86 oben ist deshalb überholt
+und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung ehrlich: deutlich niedriger.
+
 ## 11. Nächste Runde (in dieser Reihenfolge)
 
 1. CI grün, Bildschirmfotos ansehen (A19, A20, F6) und mit Spurenfrei vergleichen, sobald es sie gibt.

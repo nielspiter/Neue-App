@@ -45,7 +45,7 @@
 "plan.step.shelf.d" = "Keep checked products so you do not search again next time.";
 "plan.kosher" = "Note on kosher: whether a product counts as kosher also depends on production and supervision. That is not on the ingredient list; Zutatenklar only finds ingredients that do not fit.";
 "privacy.title" = "What happens to your data";
-"privacy.photo" = "The photo of the ingredient list is briefly sent to an AI service to be read and is not stored there.";
+"privacy.photo" = "The photo of the ingredient list is sent to an AI service to be read. We do not store it and it is not used for training. The AI service may keep requests briefly.";
 "privacy.profile" = "Everything else stays on your iPhone: your profile, your checks, your shelf.";
 "plan.price.title" = "What it costs";
 "plan.price.both" = "%d checks are free, the lexicon is always free. After that %@ per year or %@ per month, cancel any time.";
@@ -70,7 +70,7 @@
 "scan.button" = "Check ingredients";
 "scan.tip.1" = "Get the whole list in, from “Ingredients” to the last word.";
 "scan.tip.2" = "Hold it straight, without glare. Flatten curved packs.";
-"scan.tip.3" = "The photo is briefly sent to be read and is not stored. Your profile stays on your iPhone.";
+"scan.tip.3" = "The photo only goes to the AI service to be read; we do not store it or use it for training. Your profile stays on your iPhone.";
 "scan.step.1" = "Reading the ingredient list";
 "scan.step.2" = "Separating ingredients and E-numbers";
 "scan.step.3" = "Spotting origins and seals";
