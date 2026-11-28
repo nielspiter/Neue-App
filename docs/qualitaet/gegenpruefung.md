@@ -96,6 +96,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Bauchgefühl | keine (zuletzt 61 nach 2.2) | **59,0** | ja | ja | Koffein-Stand wird mitgeschickt, die Zustimmung nennt ihn nicht (A17 offen); Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne Ablaufdatum |
 | Stilfaden (zweite Prüfung, `f6d1e87`) | 81 (alt, F1.2) | **67,3** (vorher 60,9 nach 2.0) | ja | ja | Datenschutz-Satz nennt die Fragebogen-Antworten nicht; Bezahlseiten-Foto „3 Tage“ gegen 7 Tage im Rezept; kein Freigabe-Lauf |
 | Entdeckerfuchs (zweite Prüfung, `cdf7298`) | keine nach 3.0 | **69,2** (vorher 69,4) | ja | ja | Menschen-Sperre weiter ohne Test; Knopf „Entdecken“ verdeckt weiter Inhalte; Gesprächsidee dreimal gleich |
+| Zutatenklar (`251e98a`) | 86 (F1.2, nur Code) | **75,8** | ja | ja | Sperrfehler nie gemessen; dunkle Ansicht mit Lesefehlern, schwebender Knopf verdeckt Inhalte; Bezahlfoto 3 statt 7 Tage |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
