@@ -10,7 +10,7 @@
 "q.welcome.sub" = "Fotografiere eine Zutatenliste, ein Gericht oder eine Speisekarte. Spurenfrei markiert, was du meiden musst.";
 "q.welcome.b1" = "Treffer und „Spuren von“ getrennt markiert";
 "q.welcome.b2" = "Allergie-Karte für das Restaurant in neun Sprachen";
-"q.welcome.b3" = "Dein Profil bleibt nur auf deinem iPhone";
+"q.welcome.b3" = "Das Foto wird nur zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
 "q.allergens.title" = "Was musst du meiden?";
 "q.allergens.sub" = "Die 14 Hauptallergene der EU. Eigene Einträge wie „Kiwi“ fügst du später im Profil hinzu.";
 "q.allergens.none" = "Weiß ich noch nicht";
@@ -150,7 +150,7 @@
 "shelf.filter" = "Filter";
 "shelf.filter.all" = "Alle";
 "shelf.filter.avoid" = "Meiden";
-"shelf.filter.nothing" = "Nichts gefunden";
+"shelf.filter.nothing" = "Ohne Treffer";
 "shelf.search" = "Produkt oder Marke suchen";
 "shelf.noMatch" = "Keine passenden Prüfungen.";
 "shelf.empty.title" = "Noch keine Produkte";
@@ -208,3 +208,18 @@
 "badge.abroad.d" = "Eine Zutatenliste in einer anderen Sprache geprüft.";
 "badge.menu" = "Am Tisch";
 "badge.menu.d" = "Eine Speisekarte geprüft.";
+
+"person.me" = "Ich";
+"person.for" = "Prüfen für %@";
+"home.profile.for" = "Schutzprofil: %@";
+"favorite.add" = "Auf die Merkliste";
+"favorite.remove" = "Von der Merkliste nehmen";
+"report.ask.source" = "Im Zweifel beim Hersteller (Kontakt steht auf der Packung), beim Personal oder in deiner Allergie-Praxis nachfragen.";
+"report.wrong" = "Fehler melden";
+"profile.section.people" = "Personen";
+"profile.people.footer" = "Jede Prüfung gilt für alle Personen. Oben in der App wählst du, für wen du gerade schaust. Zum Löschen nach links wischen.";
+"profile.person.add" = "Person hinzufügen";
+"profile.person.none" = "Noch keine Allergene gewählt";
+"profile.person.new" = "Person %d";
+"profile.person.name" = "Name";
+"shelf.filter.saved" = "Merkliste";

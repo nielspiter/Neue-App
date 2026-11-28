@@ -8,10 +8,14 @@ struct ShelfView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Check.date, order: .reverse) private var checks: [Check]
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
+    @AppStorage(Household.extrasKey) private var extrasData = Data()
+    @AppStorage(Household.activeKey) private var activeID = Person.meID
+    private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
+    private var person: Person { Household.active(people, id: activeID) }
     let onScan: () -> Void
 
     enum Filter: String, CaseIterable, Identifiable {
-        case all, avoid, nothing
+        case all, avoid, nothing, saved
         var id: String { rawValue }
         var title: String { T("shelf.filter.\(rawValue)") }
     }
@@ -19,19 +23,21 @@ struct ShelfView: View {
     @State private var filter: Filter = .all
     @State private var search = ""
 
-    private var profile: AllergyProfile { AllergyProfile(storedData: answersData) }
+    private var profile: AllergyProfile { person.profile }
 
     private var shown: [Check] {
         let profile = profile
         let key = Matching.key(search)
         return checks.filter { check in
             if !key.isEmpty && !Matching.key(check.brand + " " + check.displayName).contains(key) { return false }
+            if filter == .saved { return check.isFavorite }
             guard let analysis = check.analysis else { return filter == .all }
             let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
             switch filter {
             case .all: return true
             case .avoid: return verdict.level >= .traces
             case .nothing: return verdict.level == .nothingFound
+            case .saved: return check.isFavorite
             }
         }
     }
@@ -54,6 +60,7 @@ struct ShelfView: View {
     private var list: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                PersonPicker(people: people, activeID: $activeID)
                 stats
                 let due = ShelfInsights.dueForRecheck(checks)
                 if !due.isEmpty && search.isEmpty && filter == .all {
@@ -112,6 +119,10 @@ struct CheckDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var all: [Check]
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
+    @AppStorage(Household.extrasKey) private var extrasData = Data()
+    @AppStorage(Household.activeKey) private var activeID = Person.meID
+    private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
+    private var person: Person { Household.active(people, id: activeID) }
     let check: Check
 
     @State private var confirmDelete = false
@@ -121,8 +132,9 @@ struct CheckDetailView: View {
             if let analysis = check.analysis {
                 let previous = ShelfInsights.previous(of: check, in: all)
                 VStack(alignment: .leading, spacing: 18) {
+                    PersonPicker(people: people, activeID: $activeID)
                     CheckReport(
-                        analysis: analysis, profile: AllergyProfile(storedData: answersData),
+                        analysis: analysis, profile: person.profile,
                         productName: check.productName, brand: check.brand,
                         photos: check.photo.flatMap(UIImage.init(data:)).map { [$0] } ?? [],
                         changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: analysis) },
@@ -144,6 +156,9 @@ struct CheckDetailView: View {
         .navigationTitle(check.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                FavoriteButton(check: check)
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash") }
                     .accessibilityLabel(T("common.delete"))

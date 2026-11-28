@@ -8,10 +8,14 @@ struct AllergyCardScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
+    @AppStorage(Household.extrasKey) private var extrasData = Data()
+    @AppStorage(Household.activeKey) private var activeID = Person.meID
+    private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
+    private var person: Person { Household.active(people, id: activeID) }
+    private var profile: AllergyProfile { person.profile }
     @AppStorage(Keys.cardLanguage) private var languageCode = CardLanguage.deviceDefault.code
     @State private var fullScreen = false
 
-    private var profile: AllergyProfile { AllergyProfile(storedData: answersData) }
     private var language: CardLanguage { CardLanguage.find(languageCode) ?? .english }
 
     var body: some View {
@@ -19,11 +23,12 @@ struct AllergyCardScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(T("card.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    PersonPicker(people: people, activeID: $activeID)
                     languagePicker
                     if profile.isEmpty {
                         EmptyStateView(systemImage: "person.text.rectangle", title: T("card.empty.title"), message: T("card.empty.body"))
                     } else {
-                        AllergyCard(profile: profile, language: language, large: false)
+                        AllergyCard(profile: profile, name: person.isMe ? nil : person.name, language: language, large: false)
                             .onTapGesture { show() }
                         Button(action: show) { Label(T("card.show"), systemImage: "arrow.up.left.and.arrow.down.right") }
                             .buttonStyle(.primary)
@@ -41,7 +46,7 @@ struct AllergyCardScreen: View {
             .navigationTitle(T("tab.card"))
         }
         .fullScreenCover(isPresented: $fullScreen) {
-            FullCardView(profile: profile, language: language) { fullScreen = false }
+            FullCardView(profile: profile, name: person.isMe ? nil : person.name, language: language) { fullScreen = false }
         }
     }
 
@@ -78,6 +83,8 @@ struct AllergyCardScreen: View {
 struct AllergyCard: View {
     @Environment(\.theme) private var theme
     let profile: AllergyProfile
+    /// Name, wenn die Karte nicht für einen selbst ist (z. B. für das Kind).
+    let name: String?
     let language: CardLanguage
     let large: Bool
 
@@ -88,6 +95,7 @@ struct AllergyCard: View {
                 Text(language.title).font(.system(large ? .title : .title3, weight: .bold))
             }
             .foregroundStyle(theme.accent)
+            if let name { Text(name).font(.system(large ? .largeTitle : .title2, weight: .heavy)) }
             Text(language.intro).font(.system(large ? .title3 : .body, weight: .semibold))
             VStack(alignment: .leading, spacing: large ? 12 : 8) {
                 ForEach(profile.allergens) { allergen in
@@ -140,6 +148,7 @@ struct AllergyCard: View {
 /// Vollbild zum Hinüberreichen. Stellt den Bildschirm hell und lässt ihn nicht ausgehen, solange die Karte offen ist.
 struct FullCardView: View {
     let profile: AllergyProfile
+    let name: String?
     let language: CardLanguage
     let onClose: () -> Void
 
@@ -149,7 +158,7 @@ struct FullCardView: View {
         ZStack(alignment: .topTrailing) {
             Color(white: 0.95).ignoresSafeArea()
             ScrollView {
-                AllergyCard(profile: profile, language: language, large: true)
+                AllergyCard(profile: profile, name: name, language: language, large: true)
                     .padding(20)
                     .padding(.top, 44)
             }

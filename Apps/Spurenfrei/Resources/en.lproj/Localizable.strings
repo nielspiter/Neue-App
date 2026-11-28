@@ -10,7 +10,7 @@
 "q.welcome.sub" = "Photograph an ingredient list, a dish or a menu. Spurenfrei marks what you need to avoid.";
 "q.welcome.b1" = "Matches and “may contain traces” shown separately";
 "q.welcome.b2" = "Allergy card for restaurants in nine languages";
-"q.welcome.b3" = "Your profile stays on your iPhone only";
+"q.welcome.b3" = "The photo is only sent briefly for the analysis and not stored. Everything else stays on your iPhone.";
 "q.allergens.title" = "What do you need to avoid?";
 "q.allergens.sub" = "The 14 major EU allergens. Add your own entries like “kiwi” later in your profile.";
 "q.allergens.none" = "Not sure yet";
@@ -150,7 +150,7 @@
 "shelf.filter" = "Filter";
 "shelf.filter.all" = "All";
 "shelf.filter.avoid" = "Avoid";
-"shelf.filter.nothing" = "Nothing found";
+"shelf.filter.nothing" = "No matches";
 "shelf.search" = "Search product or brand";
 "shelf.noMatch" = "No matching checks.";
 "shelf.empty.title" = "No products yet";
@@ -208,3 +208,18 @@
 "badge.abroad.d" = "Checked an ingredient list in another language.";
 "badge.menu" = "At the table";
 "badge.menu.d" = "Checked a menu.";
+
+"person.me" = "Me";
+"person.for" = "Check for %@";
+"home.profile.for" = "Protection profile: %@";
+"favorite.add" = "Add to saved list";
+"favorite.remove" = "Remove from saved list";
+"report.ask.source" = "If in doubt, ask the maker (contact details are on the pack), the staff or your allergy clinic.";
+"report.wrong" = "Report a mistake";
+"profile.section.people" = "People";
+"profile.people.footer" = "Every check applies to everyone. At the top of the app you choose who you are looking at. Swipe left to delete.";
+"profile.person.add" = "Add person";
+"profile.person.none" = "No allergens chosen yet";
+"profile.person.new" = "Person %d";
+"profile.person.name" = "Name";
+"shelf.filter.saved" = "Saved";

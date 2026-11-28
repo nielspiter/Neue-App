@@ -133,3 +133,53 @@ struct VerdictDot: View {
             .accessibilityLabel(style.title)
     }
 }
+
+/// Auswahl, für wen gerade geprüft wird. Erscheint nur, wenn es mehr als eine Person gibt.
+struct PersonPicker: View {
+    @Environment(\.theme) private var theme
+    let people: [Person]
+    @Binding var activeID: String
+
+    var body: some View {
+        if people.count > 1 {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(people) { person in
+                        let selected = person.id == Household.active(people, id: activeID).id
+                        Button {
+                            Haptics.tick()
+                            activeID = person.id
+                        } label: {
+                            Label(person.name, systemImage: person.isMe ? "person.fill" : "person.2.fill")
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .foregroundStyle(selected ? theme.onAccent : .primary)
+                                .background(Capsule().fill(selected ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(theme.accent.opacity(0.1))))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("person.for", person.name))
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Stern für die Merkliste "passt für mich".
+struct FavoriteButton: View {
+    @Environment(\.modelContext) private var context
+    @Bindable var check: Check
+
+    var body: some View {
+        Button {
+            Haptics.tick()
+            check.isFavorite.toggle()
+            try? context.save()
+        } label: {
+            Image(systemName: check.isFavorite ? "star.fill" : "star")
+        }
+        .accessibilityLabel(check.isFavorite ? T("favorite.remove") : T("favorite.add"))
+    }
+}

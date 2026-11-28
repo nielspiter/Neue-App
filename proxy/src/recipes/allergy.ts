@@ -43,7 +43,9 @@ The photo shows a food label (ingredient list), a dish, or a restaurant menu. Fi
 Allergen ids (the 14 EU major allergens): ${ALLERGENS.join(", ")}.
 gluten = wheat, rye, barley, oats, spelt, kamut and products of them. nuts = tree nuts (almond, hazelnut, walnut, cashew,
 pecan, brazil nut, pistachio, macadamia), not peanuts. milk includes lactose, butter, cream, cheese, whey, casein.
-sulphites = sulphur dioxide / E220-E228. crustaceans = shrimp, prawns, crab, lobster. molluscs = mussels, squid, octopus, snails.
+sulphites = sulphur dioxide / E220-E228. Watch hidden names: whey, casein, ghee = milk; albumin, lysozyme = eggs;
+lecithin (E322) is often soy, say "possible" if the source is not stated; semolina, couscous, bulgur, malt = gluten;
+tahini = sesame; marzipan, praline, nougat = nuts. Coconut is NOT a tree nut for EU labelling; do not report it as nuts. crustaceans = shrimp, prawns, crab, lobster. molluscs = mussels, squid, octopus, snails.
 Rules:
 - kind: "label" for a packaged food with an ingredient list, "dish" for a plate of food, "menu" for a menu, "other" if no food.
 - findings: one entry for EVERY of the 14 allergens that is or may be present, never for absent ones.

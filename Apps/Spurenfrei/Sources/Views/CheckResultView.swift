@@ -18,7 +18,12 @@ struct CheckResultView: View {
 
     @State private var check: Check?
     @State private var previous: Check?
-    @State private var profile = AllergyProfile.load()
+    @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
+    @AppStorage(Household.extrasKey) private var extrasData = Data()
+    @AppStorage(Household.activeKey) private var activeID = Person.meID
+    private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
+    private var person: Person { Household.active(people, id: activeID) }
+    private var profile: AllergyProfile { person.profile }
 
     var body: some View {
         NavigationStack {
@@ -38,6 +43,9 @@ struct CheckResultView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close"), action: onDone)
                 }
+                if let check {
+                    ToolbarItem(placement: .primaryAction) { FavoriteButton(check: check) }
+                }
             }
         }
         .onAppear(perform: save)
@@ -46,6 +54,7 @@ struct CheckResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                PersonPicker(people: people, activeID: $activeID)
                 CheckReport(
                     analysis: analysis, profile: profile,
                     productName: analysis.product.name, brand: analysis.product.brand,

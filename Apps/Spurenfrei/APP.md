@@ -11,7 +11,7 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 | Ordner / Anzeigename | `Apps/Spurenfrei` / „Spurenfrei“ |
 | Bundle-ID | `com.nielspiter.spurenfrei` |
 | Proxy-ID | `allergy` (`proxy/src/recipes/allergy.ts`) |
-| Abos | `spurenfrei.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `spurenfrei.premium.monthly` (4,99 €), `spurenfrei.premium.weekly` (1,99 €) |
+| Abos | `spurenfrei.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `spurenfrei.premium.monthly` (4,99 €); bewusst kein Wochenabo (Messlatte A4) |
 | Gratis | 3 Prüfungen; Allergie-Karte, Produktliste und Rezeptur-Vergleich immer gratis |
 | Aufbau | Menü schwebend, Fragebogen mit Zähler, Zeilen, Titel links, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse als Checkliste, ohne Kamerarahmen, Fahrplan als Zeitleiste, Karten gefüllt, Knöpfe Kapsel mit Verlauf, Hintergrund gruppiert, Schrift Standard/halbfett |
 | Farben | Pflaume `#7A2E8E`, Pfirsich `#FF8A65` (bewusst kein Ampel-Grün: nichts soll nach „sicher“ aussehen) |
@@ -30,7 +30,10 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
   Vollbild mit heller Anzeige, englische Zeile als Rückfall. Bei schwerer Allergie mit Satz zu Spuren und sauberen Geräten.
 - Rezeptur-Wächter: Wird ein Produkt erneut geprüft, zeigt Spurenfrei, ob sich die Allergene geändert haben.
   Produkte, die älter als drei Monate geprüft sind, erscheinen unter „Erneut prüfen“.
-- Produktliste mit Suche und Filter (Alle, Meiden, Nichts gefunden); alte Prüfungen werden mit dem aktuellen Profil
+- Mehrere Personen (ich plus bis zu fünf, z. B. Kind oder Partner), jede mit eigenem Profil und eigener Allergie-Karte;
+  jede Prüfung wird für alle ausgewertet, oben wählt man, für wen man schaut.
+- Merkliste „passt für mich“ (Stern), „Fehler melden“ und Hinweis auf Hersteller/Allergie-Praxis bei roten oder unklaren Ergebnissen.
+- Produktliste mit Suche und Filter (Alle, Meiden, Ohne Treffer, Merkliste); alte Prüfungen werden mit dem aktuellen Profil
   neu bewertet, ohne neues Foto.
 
 ## Besonderheiten (Sicherheit)
@@ -50,3 +53,6 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 
 ## Wünsche an den Kern
 - Ein Texteingabe-Schritt im Fragebogen (für eigene Allergene schon beim Einstieg).
+- Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21), Abbuchungstag als Datum auf der Bezahlseite (A3),
+  „so kündigst du“ im Profil (A6).
+- Fundstelle im Foto markieren (braucht Textpositionen, z. B. über die Texterkennung des iPhones im Kern).

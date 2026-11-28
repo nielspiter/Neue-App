@@ -13,7 +13,11 @@ struct ShieldView: View {
     let onShowShelf: () -> Void
 
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
-    private var profile: AllergyProfile { AllergyProfile(storedData: answersData) }
+    @AppStorage(Household.extrasKey) private var extrasData = Data()
+    @AppStorage(Household.activeKey) private var activeID = Person.meID
+    private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
+    private var person: Person { Household.active(people, id: activeID) }
+    private var profile: AllergyProfile { person.profile }
 
     private var due: [Check] { ShelfInsights.dueForRecheck(checks) }
 
@@ -21,6 +25,7 @@ struct ShieldView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    PersonPicker(people: people, activeID: $activeID)
                     shieldCard
                     scanCard
                     if !due.isEmpty { recheckCard }
@@ -45,7 +50,7 @@ struct ShieldView: View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Label(T("home.profile"), systemImage: "checkmark.shield.fill")
+                    Label(person.isMe ? T("home.profile") : T("home.profile.for", person.name), systemImage: "checkmark.shield.fill")
                         .font(theme.font(.headline, weight: .semibold))
                         .foregroundStyle(theme.accent)
                     Spacer()

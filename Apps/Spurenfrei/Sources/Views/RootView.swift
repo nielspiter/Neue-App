@@ -36,7 +36,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<AllergenAnalysis, CheckResultView>(
-                config: AppRecipe.scanConfig(profile: AllergyProfile.load()),
+                config: AppRecipe.scanConfig(profile: Household.combined(Household.loadPeople())),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
@@ -72,6 +72,10 @@ enum ScreenshotSupport {
         if AllergyProfile.load().isEmpty {
             AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe).save()
         }
+        if Household.extras(from: defaults.data(forKey: Household.extrasKey) ?? Data()).isEmpty {
+            Household.saveExtras([ExtraPerson(id: "mia", name: "Mia",
+                                              profile: AllergyProfile(allergens: [.milk, .eggs], severity: .allergy))])
+        }
         guard ((try? context.fetchCount(FetchDescriptor<Check>())) ?? 0) == 0,
               let url = Bundle.main.url(forResource: "DemoCheck", withExtension: "json"),
               let data = try? Data(contentsOf: url),
@@ -99,6 +103,7 @@ enum ScreenshotSupport {
                 analysis.listReadable = sample.4 == .dish ? .partial : .full
             }
             let check = Check(analysis: analysis, photo: nil)
+            check.isFavorite = sample.0 == "Hafer-Kekse"
             check.date = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             context.insert(check)
         }

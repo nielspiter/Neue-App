@@ -166,4 +166,21 @@ final class SpurenfreiTests: XCTestCase {
     func testAllergenLettersAreUnique() {
         XCTAssertEqual(Set(Allergen.allCases.map(\.letter)).count, 14)
     }
+
+    func testHouseholdCombinedAndActive() {
+        var answers = OnboardingAnswers()
+        AllergyProfile(allergens: [.nuts], custom: ["Kiwi"], severity: .allergy).apply(to: &answers)
+        let answersData = try! JSONEncoder().encode(answers)
+        let extras = [ExtraPerson(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk], custom: ["kiwi", "Erdbeere"], severity: .severe))]
+        let people = Household.people(answersData: answersData, extrasData: Household.encode(extras))
+        XCTAssertEqual(people.map(\.id), [Person.meID, "mia"])
+        XCTAssertEqual(people[1].profile.allergens, [.milk])
+        let combined = Household.combined(people)
+        XCTAssertEqual(combined.allergens, [.milk, .nuts])
+        XCTAssertEqual(combined.custom, ["Kiwi", "Erdbeere"])
+        XCTAssertEqual(combined.severity, .severe)
+        XCTAssertEqual(Household.active(people, id: "mia").name, "Mia")
+        XCTAssertEqual(Household.active(people, id: "gone").id, Person.meID)
+        XCTAssertTrue(Household.extras(from: Data()).isEmpty)
+    }
 }

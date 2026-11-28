@@ -59,7 +59,7 @@ enum Allergen: String, CaseIterable, Identifiable, Codable {
 
 // MARK: - Wie stark die Reaktion ist
 
-enum Severity: String, CaseIterable, Identifiable {
+enum Severity: String, CaseIterable, Identifiable, Codable {
     case intolerance, allergy, severe
     var id: String { rawValue }
 
@@ -87,7 +87,7 @@ enum Severity: String, CaseIterable, Identifiable {
 
 /// Was die Person meiden muss: Hauptallergene, eigene Einträge (z. B. "Kiwi") und die Stärke der Reaktion.
 /// Gespeichert in den Fragebogen-Antworten (nur lokal).
-struct AllergyProfile: Equatable {
+struct AllergyProfile: Equatable, Codable {
     var allergens: [Allergen]
     var custom: [String]
     var severity: Severity

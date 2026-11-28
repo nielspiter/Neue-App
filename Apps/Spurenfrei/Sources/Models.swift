@@ -211,6 +211,8 @@ final class Check {
     var productName: String = ""
     var brand: String = ""
     var labelLanguage: String = ""
+    /// Auf der Merkliste "passt für mich".
+    var isFavorite: Bool = false
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
 

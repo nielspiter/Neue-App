@@ -5,6 +5,7 @@ import PhotoCore
 /// dann die Zutatenliste mit Markierungen. Wird im Ergebnis direkt nach dem Foto und im Verlauf genutzt.
 struct CheckReport: View {
     @Environment(\.theme) private var theme
+    @Environment(CoreServices.self) private var core
     let analysis: AllergenAnalysis
     let profile: AllergyProfile
     let productName: String
@@ -279,6 +280,18 @@ struct CheckReport: View {
                 Label(T("report.severe"), systemImage: "cross.case.fill")
                     .font(theme.font(.footnote, weight: .semibold))
                     .foregroundStyle(FindingStatus.contains.color)
+            }
+            if verdict.level != .nothingFound {
+                Label(T("report.ask.source"), systemImage: "person.fill.questionmark")
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+            }
+            if let support = core.config.legal.support {
+                Link(destination: support) {
+                    Label(T("report.wrong"), systemImage: "exclamationmark.bubble")
+                        .font(theme.font(.footnote, weight: .semibold))
+                }
+                .tint(theme.accent)
             }
             MedicalDisclaimer(text: T("report.disclaimer"))
         }
