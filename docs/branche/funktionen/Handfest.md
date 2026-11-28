@@ -145,3 +145,67 @@ Reihenfolge nach Wirkung:
 4. **Angebots-Check in Alltagssprache** auf Deutsch (noch zu bauen): jede Zeile verständlich, Auffälliges sachlich
    benannt, nie „Abzocke“.
 5. **Harte Sicherheitsgrenze in der App selbst**, unabhängig von der KI.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. BauSmart** (deutsch, DE 4,8 / 106) | **Hauptvorlage:** Ablauf Foto, Rückfragen, Positionen, Dokument | Einzige eingeführte deutsche App; zeigt den gründlichsten Weg vom Foto zur Schätzung mit Rückfragen, Annahmen je Position und Dokument. Für Betriebe gebaut, der Ablauf passt aber genau |
+| **2. Toolbox** (USA, klein, geschrieben 5,0) | Sicht des Bewohners | Nächster Verwandter für unsere Zielperson: Schaden zeigen, Ursache, Kosten, Sicherheitsstufe, Anleitung Schritt für Schritt, „hat das geholfen?“ |
+| **3. BauBudget** (deutsch, klein) | Angebot prüfen und Kosten führen | Liest Angebote und Rechnungen, führt Budget, Lieferanten, Fälligkeiten |
+
+### Ablauf der Hauptvorlage BauSmart: „Vorhaben schätzen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. „Neue Schätzung“ | Großes Textfeld mit dem Vorhaben in zwei Sätzen, darunter die aufgenommenen Fotos als Reihe, Knöpfe „Fotos hinzufügen“, Ort („Ludwigsburg“), Mikrofon, Kamera. Menü: Projekte, Neue Schätzung, Profil | Fotos (bis 12), Satz tippen oder diktieren, Weiter (4 bis 6 Tipper) | F, S |
+| 2. „Ein paar Fragen“ | „Frage 2“: eine Frage („Welche Ausführung ist für die bodengleiche Dusche vorgesehen?“), vier Antworten zum Antippen, eine mit Marke **„Empfohlen“**, dazu „Andere Antwort“. Zurück und Weiter | je Frage 1 bis 2 Tipper | F |
+| 3. „Projektaufstellung“ | „Prüfe den von der KI erstellten Leistungsumfang. Bearbeite, ergänze oder entferne etwas, bevor wir kalkulieren.“ Abschnitte mit Punkten, je Punkt löschen, „Leistung hinzufügen“. Knopf **„Kalkulieren“** | prüfen, 1 Tipper | F |
+| 4. Ergebnis | Oben Ort und Kunde, Karte mit Kosten, Marge, Steuer, Nachlass und großer Summe. Reiter Kosten, Plan, Notizen. Darunter Abschnitte mit Summe, aufklappbar bis zur Position: **Material und Arbeit getrennt, je Zeile Menge × Einzelpreis** („25 m² × 50,60 €“) | aufklappen | F |
+| 5. Anpassen per Satz | Eingabe „Hochwertigere Wandfliesen nehmen und den Boden auf 8 m² erhöhen“, danach Marke **„3 geändert“**, geänderte Zeilen grün umrandet | Satz tippen | F |
+| 6. Dokument | „Dokumentdetails“: wählen, wie genau die Preise erscheinen (Einzelpreise, Abschnittssummen, Zusammenfassung). PDF oder Word | 2 bis 3 Tipper | F, S |
+
+**Tipper bis zur Schätzung:** etwa 10 bis 14 (Fotos, Text, drei bis vier Fragen, Kalkulieren). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Projekt-Liste** | BauSmart | alle Schätzungen als Projekte, mit Ort und Namen | F |
+| **Positionen ändern** | BauSmart | jede Position bearbeiten, ergänzen, entfernen; Annahmen je Position sichtbar | S, F |
+| **Plan und Notizen** | BauSmart | eigene Reiter je Projekt | F |
+| **Dokument** | BauSmart | PDF oder Word, Genauigkeit wählbar, Kurzfassung in einfachen Worten | S, F |
+| **Diktieren, Sprachen** | BauSmart | sprechen statt tippen; Fragen in der eigenen Sprache | S, F |
+| **Erinnerungen** | BauSmart | Mitteilungen (wofür, ist nicht belegt) | V |
+| **Sicherheitsstufe** | Toolbox | drei Stufen; bei „Fachbetrieb“ wird keine Anleitung gezeigt, sondern die Gefahr erklärt | S |
+| **Anleitung Schritt für Schritt** | Toolbox | mit Werkzeug und Teilen; Rückfrage zu jedem Schritt; am Ende „Hat das geholfen?“ | S |
+| **Verlauf als Gespräch** | Toolbox | jede Diagnose bleibt als Faden, neue Aufnahme anhängen | S |
+| **Angebot und Rechnung lesen** | BauBudget | Foto oder PDF, mehrere Belege auf einmal, prüfen vor dem Anlegen | S, V |
+| **Budget-Übersicht** | BauBudget | geplant, ausgegeben, offen, verbleibend; nach Bereichen | S |
+| **Fälligkeiten** | BauBudget | offene Rechnungen mit Datum und Erinnerung, Summe in der Übersicht | S, V |
+| **Firmen merken** | BauBudget | Lieferanten einmal anlegen, wiederverwenden | S |
+| **Belege am Kostenpunkt, Suche, Teilen** | BauBudget | Fotos und PDFs anhängen; Suche über alles; Projekt per Link teilen | S |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- BauSmart: Marge, Briefkopf, Angebot schreiben sind für Betriebe; für Private zu viel.
+- Toolbox: Vermittlung an Firmen (bei Vermittlern klagen Nutzer über Anrufe); nur USA.
+- BauBudget: für den ganzen Hausbau, KI nur im Abo mit Kontingent.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Eingabe:** Fotos plus zwei Sätze, tippen oder diktieren, Ort.
+2. **Zwei bis vier Rückfragen zum Antippen** mit „Empfohlen“ und „Andere Antwort“.
+3. **Leistungsumfang prüfen, bevor gerechnet wird.**
+4. **Ergebnis bis zur Position** mit Material und Arbeit getrennt, Menge × Preis, Annahmen sichtbar; bei uns als Spanne.
+5. **Anpassen per Satz** mit Marke „geändert“.
+6. **Projekt-Liste** mit Notizen; **PDF** für das Gespräch mit dem Betrieb.
+7. **Sicherheitsstufe** und bei Gefahr keine Anleitung.
+8. **Angebot Posten für Posten prüfen**, Fälligkeiten und Belege je Projekt.
+9. Eigenes obendrauf: neutral für den Auftraggeber, Fragen an den Betrieb, Hilfen für Mieter.
