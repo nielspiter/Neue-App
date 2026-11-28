@@ -2,6 +2,13 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 20:00 Wien (Kern-Runde 2, Teil 1 und 2)
+- Beispielpreise auf der Bezahlseite bei `-showPaywall YES` (A3/A4 an Fotos prüfbar).
+- Test-Schalter `-qaPhoto` (Beispielfoto statt Kamera) und `-qaDateOffset` (`CoreClock.now`) für den Test-Strang.
+- Profil in drei Ausführungen (richtet sich nach `Theme.backdrop`), Bezahlseite „Bühne“ je App verschieden.
+- `scripts/check_strings.py` warnt bei „Alles bleibt auf deinem iPhone“ (nicht mehr ehrlich, siehe A17-Satz).
+- Statusleisten-Fix in `scripts/screenshots.sh`. Alles ergänzend, keine App muss etwas ändern.
+
 ## 28.11.2026, 19:50 Wien (Messlatte 3.0)
 - **Messlatte 3.0** (`docs/MESSLATTE.md`, Abschnitt „Fassung 3.0“). Neu je App in SOLL.md bzw. APP.md:
   1. **Freigabetest**: „Erkennbar / Schluss / Sperrfehler / Zielwert“; „nicht beurteilbar“ ist ein richtiges Ergebnis.
