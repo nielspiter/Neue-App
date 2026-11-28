@@ -13,7 +13,7 @@
    "model": "",
    "kind": "electronics",
    "condition": "new",
-   "condition_note": "Das Produkt ist nur als Darstellung zu sehen; Marke und Modell sind nicht erkennbar.",
+   "condition_note": "Auf dem Bild ist nur ein Produktbild mit einem weißen On-Ear-Kopfhörer zu sehen; Zustand und Funktion sind nicht prüfbar.",
    "details": [
     {
      "label": "Farbe",
@@ -21,19 +21,15 @@
     },
     {
      "label": "Bauart",
-     "value": "On-Ear/Over-Ear"
+     "value": "On-Ear"
+    },
+    {
+     "label": "Nutzung",
+     "value": "Kabellos wirkend"
     },
     {
      "label": "Zustand",
-     "value": "neu, nur Produktdarstellung"
-    },
-    {
-     "label": "Seite",
-     "value": "ohne sichtbare Kabel"
-    },
-    {
-     "label": "Marke",
-     "value": "nicht erkennbar"
+     "value": "Neu / unbenutzt nicht verifizierbar"
     }
    ],
    "flaws": [],
@@ -47,7 +43,7 @@
    "high": 35,
    "currency": "EUR"
   },
-  "asking_price": 24,
+  "asking_price": 25,
   "min_price": 10,
   "markets": [
    {
@@ -55,16 +51,16 @@
     "low": 10,
     "typical": 20,
     "high": 30,
-    "sell_days": 12,
-    "note": "Gut für günstige, schlichte Kopfhörer mit Versand."
+    "sell_days": 14,
+    "note": "Für kleine Elektronik gut, wenn Versand möglich ist."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 10,
     "typical": 18,
-    "high": 28,
+    "high": 30,
     "sell_days": 10,
-    "note": "Lokale Käufer nehmen einfache Kopfhörer meist schnell mit."
+    "note": "Lokale Käufer nehmen einfache Kopfhörer oft schnell mit."
    },
    {
     "marketplace": "ebay",
@@ -72,7 +68,7 @@
     "typical": 22,
     "high": 35,
     "sell_days": 14,
-    "note": "Bundesweit interessant, auch ohne erkennbare Marke."
+    "note": "Bundesweite Nachfrage ist da, wenn Marke und Funktion klar sind."
    }
   ],
   "best_market": "ebay",
@@ -80,43 +76,43 @@
    {
     "marketplace": "vinted",
     "fit": "ok",
-    "title": "Weiße Kopfhörer on-ear",
-    "description": "Weiße Kopfhörer in schlichter Optik.\nDie Marke ist nicht erkennbar, daher ideal für jemanden, der einfach ein neutrales Modell sucht.\nZustand: neu bzw. nur als Produktdarstellung gezeigt.",
-    "category": "Elektronik > Audio & Kopfhörer",
+    "title": "Weiße On-Ear Kopfhörer",
+    "description": "Weiße On-Ear Kopfhörer im schlichten Design.\nDas Modell ist auf dem Bild nicht erkennbar, daher verkaufe ich sie ohne weitere Angaben zur Marke.\nZustand: neu / unbenutzt nicht verifiziert.\n\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Audio > Kopfhörer",
     "condition_label": "Neu mit Etikett",
     "keywords": [
      "kopfhörer",
-     "weiß",
      "on-ear",
+     "weiß",
      "audio"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "ok",
-    "title": "Weiße Kopfhörer, schlichtes Modell",
-    "description": "Verkaufe weiße Kopfhörer in schlichter Optik. Marke und Modell sind auf dem Bild nicht erkennbar.\nZustand: neu bzw. nur als Produktdarstellung gezeigt. Keine weiteren Flaws sichtbar.\nLieferumfang: Kopfhörer wie abgebildet.\nVersand oder Abholung möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "title": "Weiße On-Ear Kopfhörer, schlichtes Design",
+    "description": "Verkaufe weiße On-Ear Kopfhörer wie auf dem Foto zu sehen.\nDer Zustand und die Funktion sind anhand des Bildes nicht sicher prüfbar.\nEs ist nur der Kopfhörer enthalten, weiteres Zubehör ist nicht erkennbar.\nVersand oder Abholung nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "Elektronik > Audio & Hifi > Kopfhörer",
     "condition_label": "Neu",
     "keywords": [
      "Kopfhörer",
+     "On-Ear",
      "weiß",
-     "Audio",
-     "On-Ear"
+     "Audio"
     ]
    },
    {
     "marketplace": "ebay",
-    "fit": "great",
-    "title": "weiße kopfhörer on-ear kopfhörer neu ohne marke",
-    "description": "Schlichte weiße Kopfhörer ohne erkennbares Markenlogo.\nZustand: Neu bzw. nur als Produktdarstellung gezeigt.\nDetails: Weiße Farbe, On-Ear/Over-Ear-Bauart, Marke und Modell nicht erkennbar.\nLieferumfang: Kopfhörer wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Elektronik > Kopfhörer & Headsets",
+    "fit": "ok",
+    "title": "weiße on-ear kopfhörer kabellos wirkend neu",
+    "description": "Weiße On-Ear Kopfhörer im schlichten Design.\nZustand: Neu / unbenutzt nicht verifizierbar.\nDetails: Farbe Weiß, On-Ear Bauart, Modell nicht erkennbar.\nLieferumfang: 1x Kopfhörer wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik & Technik > Kopfhörer",
     "condition_label": "Neu",
     "keywords": [
      "kopfhörer",
-     "weiß",
      "on-ear",
-     "neu",
+     "weiß",
+     "kabellos",
      "audio"
     ]
    }
@@ -124,45 +120,41 @@
   "shipping": {
    "method": "small_parcel",
    "weight_kg": 0.4,
-   "packing_tip": "In einen kleinen Karton mit Polsterung um die Ohrmuscheln legen, damit beim Versand nichts verkratzt oder verbogen wird."
+   "packing_tip": "Die Hörer in Luftpolsterfolie wickeln und in einen kleinen Karton legen, damit die Bügel nicht gedrückt werden."
   },
   "photo_check": {
-   "score": 35,
+   "score": 18,
    "good": [
-    "Das Produkt ist klar als Kopfhörer erkennbar.",
-    "Die seitliche Ansicht zeigt die Form gut."
+    "Das Produkt ist klar und zentriert erkennbar.",
+    "Neutraler Hintergrund lenkt nicht ab."
    ],
    "missing": [
-    "Foto von vorne und von beiden Seiten",
-    "Nahaufnahme von Marke/Typenschild",
-    "Foto vom tatsächlichen Lieferumfang"
+    "Foto von Marke/Typenschild",
+    "Foto der Seiten und des Kabels bzw. Anschlusses",
+    "Nahaufnahme von möglichen Gebrauchsspuren"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Ist eine Marke oder ein Modell erkennbar?",
-    "answer": "Nein, auf dem Foto ist keine Marke oder Modellbezeichnung klar sichtbar."
+    "question": "Ist eine Marke erkennbar?",
+    "answer": "Auf dem Foto ist keine Marke lesbar. Ich schaue gern noch einmal nach, falls ein Typenschild vorhanden ist."
    },
    {
-    "question": "Sind die Kopfhörer neu?",
-    "answer": "Auf dem Bild wirken sie neu bzw. als Produktdarstellung gezeigt; ich würde den tatsächlichen Zustand vor dem Einstellen kurz prüfen."
+    "question": "Sind Kabel oder Adapter dabei?",
+    "answer": "Auf dem Bild ist nur der Kopfhörer zu sehen. Falls Zubehör dabei ist, kann ich es gern separat prüfen."
    },
    {
-    "question": "Ist ein Kabel oder Zubehör dabei?",
-    "answer": "Auf dem Foto ist kein Zubehör zu sehen. Ich schaue gern nach und melde mich."
-   },
-   {
-    "question": "Gibt es Gebrauchsspuren oder Defekte?",
-    "answer": "Auf dem Bild sind keine Flaws erkennbar. Ich würde vor dem Inserat noch einmal alles prüfen."
+    "question": "Ist der Kopfhörer neu oder gebraucht?",
+    "answer": "Das lässt sich am Foto nicht sicher bestätigen. Ich würde den Zustand vor dem Einstellen noch einmal prüfen."
    }
   ],
-  "search_query": "weiße kopfhörer on-ear",
+  "search_query": "weiße on-ear kopfhörer",
   "missing_info": [
    "Marke/Modell prüfen",
-   "Funktion prüfen",
-   "Lieferumfang prüfen"
+   "Funktion testen",
+   "Zubehör prüfen"
   ],
   "sale_warning": "",
-  "note": "Marke, Modell und tatsächlicher Zustand sind auf dem Bild nicht sicher erkennbar."
+  "note": "Das Bild wirkt eher wie ein Produktfoto als ein echtes Gebrauchtfoto, daher ist die Preis- und Zustandsangabe unsicher."
  }
 }

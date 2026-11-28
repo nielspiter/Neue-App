@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 22:23 UTC",
+ "stand": "2026-11-28 22:33 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -424,7 +424,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": null,
-    "aehnlichkeit_text": 0.013
+    "aehnlichkeit_text": 0.011
    }
   },
   "Ketoblick": {
@@ -845,7 +845,7 @@
     "ohne_beschriftung": 2,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.832,
-    "aehnlichkeit_text": 0.012
+    "aehnlichkeit_text": 0.009
    }
   },
   "Zutatenklar": {
