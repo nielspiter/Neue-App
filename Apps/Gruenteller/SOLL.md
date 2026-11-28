@@ -1,6 +1,6 @@
 # Soll-Konzept: Grünteller
 
-Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Punktzahl: **nicht nach Fassung 3.0 bewertet**. Vorläufig höchstens 84 (Grundniveau), weil Freigabetest, Belegfotos (Fassung 2.1) und die Prüfung des Datenblatts fehlen. Nach Fassung 1.2 waren es 95 (Selbstbewertung, nicht gegengeprüft). Nicht bereit zum Einreichen.
+Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Geprüfte Punktzahl: **67,3** (Fassung 3.0, Stand 03cc531, siehe „Geprüft“). Befunde danach behoben (Verlauf, Runde 3b), neue Gegenprüfung steht aus. Nicht bereit zum Einreichen.
 
 ## Geprüft (unabhängige Gegenprüfung)
 
