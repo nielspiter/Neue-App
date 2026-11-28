@@ -64,7 +64,7 @@ dazu kostenlose Musterbriefe (Verbraucherzentrale) und Beratungsstellen. Bei Nic
 | Tabelle | Quelle | Nutzungsrecht | Geltung | Stand | Ablauf |
 |---|---|---|---|---|---|
 | Zugangsvermutung (`Deadlines.swift`) | DE: § 41 Abs. 2 VwVfG, § 122 Abs. 2 AO (4. Tag seit 2025); AT/CH: 3 Tage als vorsichtige Annahme | Gesetzestext, frei | DE belastbar, AT/CH nur Annahme mit Hinweis | 11/2026 | 11/2027 |
-| Fristende am Wochenende (`Deadlines.swift`) | § 193 BGB, § 31 Abs. 3 VwVfG | Gesetzestext, frei | DE; Feiertage noch nicht berücksichtigt (Hinweis in der App) | 11/2026 | 11/2027 |
+| Fristende an Wochenende und Feiertag (`Deadlines.swift`, `Holidays`) | § 193 BGB, § 31 Abs. 3 VwVfG, AT § 33 AVG, CH Art. 78 OR; Feiertage der Länder | Gesetzestext, frei | DE, AT, CH; nur landesweite Feiertage (CH nur 1. August), regionale nicht, damit nie ein zu spätes Ende erscheint | 11/2026 | 11/2027 |
 | Beratungsstellen (`Letters.swift`) | Webseiten der Stellen | nur Name und Link | DE, AT, CH | 11/2026 | 05/2027 |
 
 ## 1. Für wen und wofür (ein Satz)

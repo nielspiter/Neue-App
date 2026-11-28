@@ -19,9 +19,11 @@ enum DeadlineRules {
         return min(guess, now)
     }
 
-    /// Fristende: Beginn plus Zeitraum. Fällt das Ende auf Samstag oder Sonntag, gilt der nächste Montag
-    /// (§ 193 BGB, § 31 VwVfG; in AT und CH ebenso). Feiertage werden nicht verschoben, darauf weist die App hin.
-    static func end(start: Date, amount: Int, unit: String, calendar: Calendar = .current) -> (date: Date, movedFromWeekend: Bool)? {
+    /// Fristende: Beginn plus Zeitraum. Fällt das Ende auf Samstag, Sonntag oder einen landesweiten Feiertag,
+    /// gilt der nächste Werktag (§ 193 BGB, § 31 VwVfG; AT § 33 AVG; CH Art. 78 OR). Nur landesweite Feiertage:
+    /// regionale verschieben nicht, damit die App nie ein zu spätes Ende zeigt.
+    static func end(start: Date, amount: Int, unit: String, country: String = "DE",
+                    calendar: Calendar = .current) -> (date: Date, movedFromWeekend: Bool)? {
         guard amount >= 1 else { return nil }
         let component: Calendar.Component
         var value = amount
@@ -33,7 +35,7 @@ enum DeadlineRules {
         }
         guard var date = calendar.date(byAdding: component, value: value, to: calendar.startOfDay(for: start)) else { return nil }
         var moved = false
-        while calendar.isDateInWeekend(date) {
+        while calendar.isDateInWeekend(date) || Holidays.isHoliday(date, country: country, calendar: calendar) {
             guard let next = calendar.date(byAdding: .day, value: 1, to: date) else { break }
             date = next
             moved = true
@@ -60,7 +62,7 @@ enum DeadlineRules {
         let amount = Int(d.periodAmount.rounded())
         if d.hasPeriod, d.basis == "after_receipt" {
             let start = receivedAt ?? suggestedReceipt(letterDate: analysis.dateOfLetter, country: country, now: now, calendar: calendar)
-            if let end = end(start: start, amount: amount, unit: d.periodUnit, calendar: calendar) {
+            if let end = end(start: start, amount: amount, unit: d.periodUnit, country: country, calendar: calendar) {
                 return Plan(date: end.date, isEstimated: receivedAt == nil,
                             calculation: calculationText(startLabel: T("calc.received"), start: start, amount: amount,
                                                          unit: d.periodUnit, end: end.date, moved: end.movedFromWeekend),
@@ -68,7 +70,7 @@ enum DeadlineRules {
             }
         }
         if d.hasPeriod, d.basis == "after_letter_date", let start = analysis.dateOfLetter,
-           let end = end(start: start, amount: amount, unit: d.periodUnit, calendar: calendar) {
+           let end = end(start: start, amount: amount, unit: d.periodUnit, country: country, calendar: calendar) {
             return Plan(date: end.date, isEstimated: false,
                         calculation: calculationText(startLabel: T("calc.dated"), start: start, amount: amount,
                                                      unit: d.periodUnit, end: end.date, moved: end.movedFromWeekend),
@@ -95,5 +97,47 @@ enum DeadlineRules {
         var text = T("calc.line", startLabel, start.formatted(day), periodText(amount: amount, unit: unit), end.formatted(day))
         if moved { text += " " + T("calc.weekend") }
         return text
+    }
+}
+
+/// Landesweite gesetzliche Feiertage (Stand siehe `DeadlineRules.asOf`). Regionale Feiertage fehlen bewusst.
+enum Holidays {
+    static func isHoliday(_ date: Date, country: String, calendar: Calendar = .current) -> Bool {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        guard let year = parts.year, let month = parts.month, let day = parts.day else { return false }
+        let fixed: [(Int, Int)]
+        var easterOffsets: [Int]
+        switch country {
+        case "DE":
+            fixed = [(1, 1), (5, 1), (10, 3), (12, 25), (12, 26)]
+            easterOffsets = [-2, 1, 39, 50] // Karfreitag, Ostermontag, Himmelfahrt, Pfingstmontag
+        case "AT":
+            fixed = [(1, 1), (1, 6), (5, 1), (8, 15), (10, 26), (11, 1), (12, 8), (12, 25), (12, 26)]
+            easterOffsets = [1, 39, 50, 60] // Ostermontag, Himmelfahrt, Pfingstmontag, Fronleichnam
+        case "CH":
+            fixed = [(8, 1)] // einziger landesweiter Feiertag, alle anderen regeln die Kantone
+            easterOffsets = []
+        default:
+            return false
+        }
+        if fixed.contains(where: { $0.0 == month && $0.1 == day }) { return true }
+        guard !easterOffsets.isEmpty, let easter = easterSunday(year: year, calendar: calendar) else { return false }
+        let target = calendar.startOfDay(for: date)
+        return easterOffsets.contains { offset in
+            calendar.date(byAdding: .day, value: offset, to: easter).map { calendar.isDate($0, inSameDayAs: target) } ?? false
+        }
+    }
+
+    /// Ostersonntag nach der gregorianischen Rechnung (Gauß, anonyme Fassung).
+    static func easterSunday(year: Int, calendar: Calendar = .current) -> Date? {
+        let a = year % 19, b = year / 100, c = year % 100
+        let d = b / 4, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3
+        let h = (19 * a + b - d - g + 15) % 30
+        let i = c / 4, k = c % 4
+        let l = (32 + 2 * e + 2 * i - h - k) % 7
+        let m = (a + 11 * h + 22 * l) / 451
+        let month = (h + l - 7 * m + 114) / 31
+        let day = ((h + l - 7 * m + 114) % 31) + 1
+        return calendar.date(from: DateComponents(year: year, month: month, day: day))
     }
 }

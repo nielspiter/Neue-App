@@ -219,14 +219,14 @@
 "calc.dated" = "Letter date";
 "calc.line" = "%@ %@ + %@ = %@";
 "calc.fixed" = "This date is printed in the letter.";
-"calc.weekend" = "The end fell on a weekend, so the Monday counts.";
+"calc.weekend" = "The end fell on a weekend or public holiday, so the next working day counts.";
 "period.day" = "1 day";
 "period.days" = "%d days";
 "period.week" = "1 week";
 "period.weeks" = "%d weeks";
 "period.month" = "1 month";
 "period.months" = "%d months";
-"deadline.rule" = "Briefklar calculates the deadline itself using a fixed rule (as of %@). Public holidays are not included. If unsure, act earlier.";
+"deadline.rule" = "Briefklar calculates the deadline itself using a fixed rule (as of %@). Nationwide public holidays are included, regional ones are not. If unsure, act earlier.";
 "deadline.calendar" = "Add to calendar";
 "calendar.title" = "Deadline: %@";
 "receipt.title" = "When did the letter arrive?";

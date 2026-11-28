@@ -98,6 +98,26 @@ final class BriefklarTests: XCTestCase {
         XCTAssertTrue(end.movedFromWeekend)
     }
 
+    func testEasterSunday() {
+        XCTAssertEqual(Holidays.easterSunday(year: 2027, calendar: berlin).map { berlin.dateComponents([.month, .day], from: $0) },
+                       DateComponents(month: 3, day: 28))
+        XCTAssertEqual(Holidays.easterSunday(year: 2026, calendar: berlin).map { berlin.dateComponents([.month, .day], from: $0) },
+                       DateComponents(month: 4, day: 5))
+    }
+
+    func testHolidaysMoveToNextWorkingDay() throws {
+        // 26.2.2027 + 1 Monat = Fr 26.3.2027 (Karfreitag) -> Sa, So, Mo Ostermontag -> Di 30.3.
+        let de = try XCTUnwrap(DeadlineRules.end(start: day("2027-02-26"), amount: 1, unit: "months", country: "DE", calendar: berlin))
+        XCTAssertEqual(berlin.dateComponents([.month, .day], from: de.date), DateComponents(month: 3, day: 30))
+        XCTAssertTrue(de.movedFromWeekend)
+        // In der Schweiz ist Karfreitag nicht landesweit frei: bleibt beim Freitag (nie zu spät).
+        let ch = try XCTUnwrap(DeadlineRules.end(start: day("2027-02-26"), amount: 1, unit: "months", country: "CH", calendar: berlin))
+        XCTAssertEqual(berlin.dateComponents([.month, .day], from: ch.date), DateComponents(month: 3, day: 26))
+        // 3. Oktober 2028 ist ein Dienstag: DE -> Mi 4.10.
+        let unity = try XCTUnwrap(DeadlineRules.end(start: day("2028-09-19"), amount: 2, unit: "weeks", country: "DE", calendar: berlin))
+        XCTAssertEqual(berlin.dateComponents([.month, .day], from: unity.date), DateComponents(month: 10, day: 4))
+    }
+
     func testSuggestedReceiptPerCountry() {
         let letter = day("2026-11-20")
         let now = day("2026-12-31")
