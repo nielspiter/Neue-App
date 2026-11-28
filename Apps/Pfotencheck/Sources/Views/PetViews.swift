@@ -25,7 +25,7 @@ struct PetSetupView: View {
                 PetAvatar(species: species, size: 96)
                     .scaleEffect(appeared ? 1 : 0.5)
                     .padding(.top, 28)
-                Text(T("setup.pet.title", T("species.\(species.rawValue)"))).font(theme.heading(.title2))
+                Text(species == .other ? T("setup.pet.title.other") : T("setup.pet.title", T("species.\(species.rawValue)"))).font(theme.heading(.title2))
                     .multilineTextAlignment(.center)
                 TextField(T("pet.namePlaceholder"), text: $name)
                     .font(theme.font(.title2, weight: .semibold))

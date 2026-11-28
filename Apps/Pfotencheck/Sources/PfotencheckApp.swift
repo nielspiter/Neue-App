@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import UserNotifications
 import PhotoCore
 
 @main
@@ -54,26 +53,21 @@ enum Achievements {
 /// Einmalige Erinnerung an ein Kontrollfoto (lokal auf dem iPhone).
 enum FollowUpReminder {
     static func schedule(for check: HealthCheck) {
-        guard let date = check.followUpDate, date > .now else { return }
+        // Bei automatischen Bildschirmfotos keine Mitteilungs-Abfrage (sie bliebe über allen Fotos stehen).
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: "shotScan"), !defaults.bool(forKey: "seedDemo") else { return }
+        guard let followUp = check.followUpDate,
+              let date = Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: followUp), date > .now else { return }
         let body = T("rem.followup", check.petName.isEmpty ? T("pet.yours") : check.petName, T("area.\(check.areaRaw)"))
         let identifier = id(check)
-        var parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
-        parts.hour = 18
         Task {
             guard await Reminders.requestPermission() else { return }
-            let content = UNMutableNotificationContent()
-            content.title = "Pfotencheck"
-            content.body = body
-            content.sound = .default
-            let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
-            try? await UNUserNotificationCenter.current().add(
-                UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-            )
+            await Reminders.scheduleOnce(id: identifier, at: date, title: "Pfotencheck", body: body)
         }
     }
 
     static func cancel(for check: HealthCheck) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id(check)])
+        Reminders.cancel([id(check)])
     }
 
     private static func id(_ check: HealthCheck) -> String { "pfote.followup.\(check.id.uuidString)" }
