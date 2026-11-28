@@ -290,14 +290,18 @@ keine Testfotos gegen die KI. Was nur am Bild zu prüfen ist, zählt höchstens 
 **Hinweis Messlatte 2.1/2.2:** „Steht im Code“ zählt nicht mehr als erfüllt. Die Zahl 86 oben ist deshalb überholt
 und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung ehrlich: deutlich niedriger.
 
-## 11. Nächste Runde (in dieser Reihenfolge)
+## 11. Nächste Runde (in dieser Reihenfolge; nachrangig, höchstens ein Mac-Lauf je Runde, erst nach Wiederwert)
 
-1. CI grün, Bildschirmfotos ansehen (A19, A20, F6) und mit Spurenfrei vergleichen, sobald es sie gibt.
-2. Markt weiter lesen: Reddit und deutsche Store-Seiten (bisher nur US/CA), Mustakshif-Preise.
-3. Testfotos (Stufe 2): echte deutsche und fremdsprachige Zutatenlisten, abgeschnittene Liste, Liste mit Siegel (A10, A12, P5, P6, V3).
-4. Export des Regals als Liste (A17), auch ohne Abo.
-5. Tabelle erweitern (häufige Zutaten aus den Testfotos, die als „KI-Vermutung“ auftauchen) und von einer fachkundigen Person gegenlesen lassen (nur mit Niels' Ja).
-6. Nach Kern-Update: Zustimmung (A21) und tägliche Gratis-Prüfungen (V4) übernehmen.
+1. **Nachfragen zum Ergebnis (Nr. 32, einzige offene Vorlagen-Lücke).** Entwurf: Knopf „Frage zu dieser Zutat“ an jeder
+   fraglichen Zutat mit fertigen Fragen („Woraus wird das meist gemacht?“, „Gibt es das auch pflanzlich?“) und freiem
+   Feld. Gesendet wird nur der gelesene Zutatentext und die Frage, kein neues Foto und **nie das Profil**; die Antwort
+   darf kein religiöses Urteil enthalten und ändert die Stufe nicht (nur „Ich weiß mehr“ tut das). Braucht ein
+   Folge-Rezept ohne Bild im Vermittler; der Kern kennt heute nur Aufrufe mit Foto, deshalb erst als Kern-Wunsch
+   (Text-Aufruf) klären. Datenblatt in APP.md dann ergänzen.
+2. Freigabetest und Direktvergleich mit ChatGPT (Nr. 24) über den verdeckten Fotosatz des Test-Strangs.
+3. Tipper und Zeit bis zum Ziel am Gerät messen (Rundgang über `qa/anfrage.txt`, sparsam).
+4. Tabelle erweitern (häufige „KI-Vermutungen“ aus den Testfotos) und fachkundig gegenlesen lassen (nur mit Niels' Ja).
+5. Nach Kern-Update: Beispielpreise der Bezahlseite mit 7 Tagen (Kern-Wunsch gemeldet), tägliche Gratis-Prüfungen (V4).
 
 ## 12. Verlauf der Runden
 
