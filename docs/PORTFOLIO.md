@@ -88,8 +88,8 @@ An keiner App wird angehalten.
 
 | App | Vorlage-Apps benannt | Vorlagen-Blatt im Soll | Abdeckung (Strang) | Abdeckung (Prüfer) | Größte Lücke |
 |---|---|---|---|---|---|
-| Wiederwert | in Arbeit | in Arbeit | offen | offen | Übergabe an Plattformen, Zeitvergleich |
-| Habgut | in Arbeit | offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
-| Rotstift | in Arbeit | offen | offen | offen | alle Fächer korrigieren, stärkeres Modell |
-| GainPlate | in Arbeit | offen | offen | offen | Tagebuch und Ziele wie Cal AI |
+| Wiederwert | Vendly, Bidstitch, Flippr | Blatt liegt in docs/branche/funktionen/Wiederwert.md, Übernahme ins Soll offen | offen | offen | Übergabe an Plattformen, Zeitvergleich |
+| Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
+| Rotstift | GradeUp, ZipGrade, teachify | Blatt liegt in docs/branche/funktionen/Rotstift.md, Übernahme ins Soll offen | offen | offen | alle Fächer korrigieren, stärkeres Modell |
+| GainPlate | BULKR, MacroFactor, Yazio | Blatt liegt in docs/branche/funktionen/GainPlate.md, Übernahme ins Soll offen | offen | offen | Tagebuch und Ziele wie Cal AI |
 | alle übrigen | offen | offen | offen | offen | Vorlagen-Blatt fehlt |
