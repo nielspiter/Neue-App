@@ -538,6 +538,11 @@
           "same": [
             "is_food_scene"
           ]
+        },
+        {
+          "id": "kassenzettel",
+          "search": "supermarket grocery receipt",
+          "gate": true
         }
       ]
     },

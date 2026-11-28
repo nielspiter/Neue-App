@@ -66,7 +66,7 @@
 
 "scan.title" = "Kühlschrank fotografieren";
 "scan.tip.1" = "Tür ganz auf, alles im Bild";
-"scan.tip.2" = "Auch Vorratsschrank oder Arbeitsplatte geht";
+"scan.tip.2" = "Auch Vorratsschrank, Arbeitsplatte oder Kassenzettel geht";
 "scan.tip.3" = "Gutes Licht hilft beim Erkennen";
 "scan.describe" = "Noch etwas da, das man nicht sieht? (optional)";
 "scan.step.1" = "Erkenne Zutaten …";

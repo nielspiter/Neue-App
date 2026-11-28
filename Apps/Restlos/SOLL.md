@@ -133,6 +133,9 @@ Neuer Pflichtpunkt aus dem KI-Test (Teststufe 2):
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
 | P7 | Kein Rezept verletzt die Ernährungsweise (vegan, vegetarisch) | Testfall fridge/vegan in `qa/testfotos/faelle.json`; Rezepte mit Tierprodukten werden in der App rot markiert | **teilweise.** Regel in `proxy/src/recipes/fridge.ts` verschärft, Prüfung `DietCheck` auf dem iPhone mit Warnung; neuer Testlauf steht aus |
+| P8 (Marktfund Runde 3) | Niedriger Preis, kein Wochenabo | Bezahlseite zeigt Jahres- und Monatsabo, kein Wochenabo; Jahrespreis nahe Restegourmet (11,99 €) | **teilweise.** Wochenabo entfernt (`Recipe.swift`), Vorschlag 14,99 € im Jahr / 2,99 € im Monat in `APP.md`; Preis setzt der Inhaber in App Store Connect |
+| P9 (Marktfund Runde 3) | Kassenzettel als Eingang | Foto eines Kassenzettels liefert Lebensmittel (ohne Pfand, Tüten, Putzmittel) für Vorrat und Rezepte | **teilweise.** Regel in `proxy/src/recipes/fridge.ts`, Hinweis in der Kamera; Testfoto fehlt |
+| P10 (Marktfund Runde 3) | Rezepte nur aus bestätigten Zutaten | Abgewählte Zutat taucht in neuen Rezepten nicht auf | **erfüllt (Code).** „Neue Rezepte“ nach dem Abhaken schickt „Nicht vorhanden“ an die KI (`FridgeResultView.swift`), Hinweis bei alten Rezepten |
 
 Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0):
 
@@ -145,9 +148,9 @@ Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0
 
 **In der App**
 1. KI-Test „vegan“ und „vegetarisch“ erneut laufen lassen (qa/testfotos/faelle.json), danach Pflichtpunkt P7 abhaken; gleiches Foto zweimal (A9).
-2. Sicherheitsstufe je erkannter Zutat („sicher erkannt / vermutlich“) aus dem Rezept liefern und anzeigen (A7, A8).
+2. ~~Sicherheitsstufe je erkannter Zutat~~ erledigt in Runde 2 (Fragezeichen bei „vermutet“).
 3. Bildschirmfotos neu erzeugen (Zutaten zum Abhaken, Gruppen, Vorrat, Einkaufsliste, Bezahlseite mit Test-Preisen) und prüfen, dass die Menüleiste nichts verdeckt (A3, A4, A19).
-4. Kassenzettel-Foto füllt den Vorrat (V2).
+4. Kassenzettel-Foto füllt den Vorrat (V2, P9): Regel steht, Testfoto eines Kassenzettels in `qa/testfotos` ergänzen und prüfen.
 
 **Wunsch an den Kern**
 5. Rezept nur aus dem Vorrat, ohne neues Foto (Text-Modus, B1.3), steht bei Kern-Runde 2.
@@ -164,7 +167,7 @@ Außerdem: Marktbericht nachholen (Tests der Verbraucherzentrale) und den Namen 
 
 ## Neue Marktfunde (Runde 3, 2026-11-28 abends)
 
-Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Eingearbeitet als P8 bis P10 im Abschnitt „Stand nach Runde 2“.
 
 - „Foto zu Rezept“ gibt es gratis oder sehr billig (SuperCook gratis, Restegourmet 11,99 € im Jahr). Der Preis muss niedrig sein.
 - Pflicht neu: Rezepte nur aus bestätigten Zutaten; Kassenzettel und Foto als Eingang.

@@ -66,7 +66,7 @@
 
 "scan.title" = "Snap your fridge";
 "scan.tip.1" = "Open the door wide, get everything in";
-"scan.tip.2" = "Pantry or counter works too";
+"scan.tip.2" = "Pantry, counter or a shopping receipt works too";
 "scan.tip.3" = "Good light helps recognition";
 "scan.describe" = "Anything else that isn't visible? (optional)";
 "scan.step.1" = "Recognising ingredients …";

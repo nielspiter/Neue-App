@@ -39,7 +39,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "restlos.premium.yearly",
             monthlyID: "restlos.premium.monthly",
-            weeklyID: "restlos.premium.weekly",
             trialDays: 3
         ),
         legal: LegalLinks(
