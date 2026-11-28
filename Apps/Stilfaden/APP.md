@@ -56,3 +56,23 @@ Fehlkäufe machen wollen.
 - `ScanFlowView`: Ergebnis-Ansicht erfährt nicht, mit welchem Modus der Ablauf gestartet wurde; die App merkt sich den
   Modus selbst (`scanMode` in `RootView`).
 - `Chip`/`InfoPill` als auswählbare Variante (gewählt/nicht gewählt) für Filter; die App nutzt eigene `TagLabel`.
+
+## Datenblatt (Messlatte 3.0, Stand 2026-11-28, Code-Stand nach A11)
+Gespeichert wird nur auf dem iPhone (Schrank, Looks, Fotos, Preise, Trage-Tage). Zur Auswertung verlässt nur das hier
+Genannte das Gerät, und erst nach der Zustimmung im Kern (A21), nur beim Tippen auf „Auswerten“ oder „Neu auswerten“.
+Empfänger: Vermittler (Cloudflare Worker, speichert nichts) und von dort der KI-Dienst (derzeit OpenAI).
+
+| Feld | Inhalt | Wann | Warum |
+| --- | --- | --- | --- |
+| images | 1 bis 2 Fotos, verkleinert als JPEG neu erzeugt (keine Orts- und Kameradaten) | jede Auswertung | Kleidung erkennen |
+| app, locale, region | „outfit“, Sprache, Ländercode | jede Auswertung | Rezept und Sprache |
+| X-Device-Id | zufällige Kennung dieser Installation | jede Auswertung | Missbrauchsschutz im Vermittler |
+| mode, occasion, weather | Outfit oder Teil, gewählter Anlass, Wetter-Stufe | jede Auswertung | Rückmeldung zum Anlass |
+| style, colors, goal | Antworten aus dem Fragebogen | jede Auswertung | Tipps passend zum Stil |
+| wardrobe | Namen der eigenen Teile, höchstens 290 Zeichen, keine Preise, keine Fotos | wenn der Schrank Teile hat | Wiedererkennen und Kombis nur aus Vorhandenem |
+| description | freiwilliger eigener Satz | nur wenn eingetragen | Zusatzwissen |
+| corrections | Korrekturen an erkannten Teilen | nur bei „Neu auswerten“ | A11 |
+
+Nicht gesendet: Preise, Trage-Zählungen, Verlauf, Fotos aus dem Schrank, Alter, Körperangaben. Urteilsfärbend wäre am
+ehesten `goal` („wohler fühlen“, „schicker wirken“); es steuert nur die Tipps, das Rezept bewertet Stufen nach Kleidung,
+Anlass und Wetter. Am gebauten Stand noch zu prüfen (Test-Strang): kein Aufruf vor oder nach abgelehnter Zustimmung.

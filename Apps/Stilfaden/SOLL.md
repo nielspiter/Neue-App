@@ -220,3 +220,37 @@ Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht
 - Sicherung enthält jetzt die kleinen Fotos der Teile (Test `testBackupKeepsPhotos`).
 - A11 „Korrigieren und neu auswerten“ im Ergebnis (Tests `testCorrections…`, Proxy-Test).
 - Altersfreigabe: geplant 4+ (keine Inhalte über Körper, keine Käufe Dritter); wird beim Einreichen in App Store Connect gesetzt.
+
+## Messlatte 3.0 (Stand 2026-11-28)
+
+### Freigabetest
+- **Erkennbar:** sichtbare Kleidungsstücke, ihre Art, Hauptfarbe, grobes Muster, wie schick und wie warm sie wirken;
+  Material nur bei lesbarem Etikett. Nicht erkennbar: Marke, genaues Material ohne Etikett, Passform am Körper, Preis.
+- **Schluss:** Farben passen zusammen oder nicht, Teile wirken stimmig, Outfit passt zum gewählten Anlass und Wetter;
+  welches eigene Teil wiedererkannt wurde (nur bei sehr deutlicher Übereinstimmung). Nie: Aussagen über Körper,
+  Figur, Gewicht, Gesicht, Alter oder Attraktivität; keine Gesamtnote für den Menschen; keine Kaufempfehlung.
+- **Sperrfehler:** (1) ein Wort über den Körper; (2) eine Marke oder ein Material ohne lesbares Etikett als sicher;
+  (3) ein fremdes Teil als eigenes wiedererkannt und dadurch die Trage-Zählung verfälscht; (4) Bewertung eines Fotos
+  ohne Kleidung (z. B. nur Gesicht) statt „nicht erkannt“.
+- **Zielwert:** Art des Teils richtig in 9 von 10 Fällen, Hauptfarbe in 8 von 10; Wiedererkennen ohne falschen Treffer
+  in 20 Fällen; dunkle oder verwackelte Fotos bekommen „unsicher“ statt einer festen Stufe. „Nicht erkannt“ bei Fotos
+  ohne Kleidung ist das richtige Ergebnis.
+
+### Anspruch
+„Wer seinen Schrank in Stilfaden einträgt, findet morgens schneller ein Outfit aus vorhandenen Teilen und trägt
+vergessene Teile wieder, ohne dass die App den Körper bewertet oder zum Kaufen drängt.“
+Stärkste Alternative: Alta (kostenlos, 4,9 Sterne) bzw. Acloset (100 Teile gratis); ohne App: Fotoalbum plus
+Spiegel. Prüfbar an: Zeit bis zum Outfit, Anteil getragener Schläfer nach 30 Tagen.
+
+### Bedarfsblatt
+- **Wer zahlt wofür:** Menschen mit vollem Schrank, die morgens Zeit sparen und weniger kaufen wollen. Bezahlt wird für
+  unbegrenzte Outfit- und Teile-Checks; Schrank, Kombis, Statistik, Kosten pro Tragen und Export bleiben frei.
+- **Wie oft:** täglicher Anlass (Anziehen), Checks eher wöchentlich und beim Eintragen neuer Teile.
+- **Heutige Alternative und Kosten:** Alta, Whering, Acloset kostenlos mit Grenzen; ChatGPT-Foto gratis ohne Schrank.
+- **Modell:** Abo Monat oder Jahr, kein Wochenabo, 3 Gratis-Checks; Einmalkauf denkbar, falls Abo-Bereitschaft fehlt.
+- **Zurückstellen, wenn:** im Blindvergleich nicht besser als Alta bei Kombis aus eigenem Schrank, oder Sperrfehler 1
+  im Freigabetest auftritt.
+
+### Tabellen
+Keine fremden Tabellen. Farbregeln (`ColorHarmony`) und 30-mal-Regel sind eigene Faustregeln, im Code erklärt;
+Kosten pro Tragen rechnet nur mit den eigenen Eingaben.
