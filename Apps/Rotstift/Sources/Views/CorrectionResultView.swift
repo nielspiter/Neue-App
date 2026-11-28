@@ -92,6 +92,8 @@ struct CorrectionResultView: View {
                         .font(theme.font(.footnote)).foregroundStyle(.orange)
                 }
 
+                if let review = analysis.shownTextReview { TextReviewCard(review: review) }
+
                 SectionHeader(T("result.tasks"), trailing: T("result.tasks.count", analysis.correctCount, analysis.tasks.count))
                 if audience == .adult {
                     Text(T("result.tasks.edit")).font(theme.font(.footnote)).foregroundStyle(.secondary)

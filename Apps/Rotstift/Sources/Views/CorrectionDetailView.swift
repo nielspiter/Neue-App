@@ -35,6 +35,7 @@ struct CorrectionDetailView: View {
                             }
                             SectionHeader(T("follow.title"))
                             RoadmapView(steps: steps(analysis, proxy: proxy))
+                            if let review = analysis.shownTextReview { TextReviewCard(review: review) }
                             if !analysis.practice.isEmpty { practice(analysis).id("practice") }
                             tasks(analysis).id("tasks")
                             if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {

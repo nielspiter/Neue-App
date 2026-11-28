@@ -21,12 +21,14 @@ struct CorrectionAnalysis: Codable, Equatable {
     var workType: String = "closed"
     /// Ob die erwachsene Person die geschätzten Punkte bestätigt hat (nur auf dem Gerät, nicht von der KI).
     var pointsConfirmed: Bool = false
+    /// Sprach- und Textkorrektur: jeder Fehler mit Verbesserung und Regel (fehlt bei älteren Arbeiten).
+    var textReview: TextReview?
 
     enum CodingKeys: String, CodingKey {
         case isSchoolwork = "is_schoolwork", subject, topic, levelGuess = "level_guess", tasks
         case pointsPrinted = "points_printed", strengths, practiceFocus = "practice_focus", practice
         case summaryChild = "summary_child", summaryAdult = "summary_adult", legibility, note
-        case workType = "work_type", pointsConfirmed = "points_confirmed"
+        case workType = "work_type", pointsConfirmed = "points_confirmed", textReview = "text_review"
     }
 
     init(from decoder: Decoder) throws {
@@ -46,6 +48,13 @@ struct CorrectionAnalysis: Codable, Equatable {
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
         workType = try c.decodeIfPresent(String.self, forKey: .workType) ?? "closed"
         pointsConfirmed = try c.decodeIfPresent(Bool.self, forKey: .pointsConfirmed) ?? false
+        textReview = try? c.decodeIfPresent(TextReview.self, forKey: .textReview)
+    }
+
+    /// Text zum Anzeigen: nur, wenn die KI wirklich einen Text des Lernenden geprüft hat.
+    var shownTextReview: TextReview? {
+        guard let textReview, textReview.present, !textReview.originalText.isEmpty else { return nil }
+        return textReview
     }
 
     /// Aufsatz oder freier Text: Rotstift gibt Hinweise, aber keine Note.
@@ -290,4 +299,92 @@ final class Correction {
 
     var practiceCount: Int { analysis?.practice.count ?? 0 }
     var practiceOpen: Int { max(0, practiceCount - practiceDone.count) }
+}
+
+/// Sprach- und Textkorrektur wie von einer guten Lehrkraft: Original, Fehler, Verbesserung, bessere Fassung.
+struct TextReview: Codable, Equatable {
+    var present: Bool
+    var language: String
+    var originalText: String
+    var correctedText: String
+    var improvedText: String
+    var corrections: [TextCorrection]
+    var levelFeedback: String
+
+    enum CodingKeys: String, CodingKey {
+        case present, language, originalText = "original_text", correctedText = "corrected_text"
+        case improvedText = "improved_text", corrections, levelFeedback = "level_feedback"
+    }
+
+    init(present: Bool, language: String, originalText: String, correctedText: String, improvedText: String,
+         corrections: [TextCorrection], levelFeedback: String) {
+        self.present = present
+        self.language = language
+        self.originalText = originalText
+        self.correctedText = correctedText
+        self.improvedText = improvedText
+        self.corrections = corrections
+        self.levelFeedback = levelFeedback
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        present = try c.decodeIfPresent(Bool.self, forKey: .present) ?? false
+        language = try c.decodeIfPresent(String.self, forKey: .language) ?? ""
+        originalText = try c.decodeIfPresent(String.self, forKey: .originalText) ?? ""
+        correctedText = try c.decodeIfPresent(String.self, forKey: .correctedText) ?? ""
+        improvedText = try c.decodeIfPresent(String.self, forKey: .improvedText) ?? ""
+        corrections = try c.decodeIfPresent([TextCorrection].self, forKey: .corrections) ?? []
+        levelFeedback = try c.decodeIfPresent(String.self, forKey: .levelFeedback) ?? ""
+    }
+
+    /// Fehler nach Art gezählt, häufigste zuerst (für "Das übst du als Nächstes").
+    var kindCounts: [(TextCorrection.Kind, Int)] {
+        let counts = Dictionary(grouping: corrections.map(\.errorKind), by: { $0 }).mapValues(\.count)
+        return counts.sorted { $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value > $1.value }
+    }
+
+    /// Bereiche im Originaltext, die als Fehler markiert werden (in Reihenfolge, ohne Überlappung).
+    func markedRanges() -> [(range: Range<String.Index>, correction: TextCorrection)] {
+        var result: [(range: Range<String.Index>, correction: TextCorrection)] = []
+        var searchStart = originalText.startIndex
+        for correction in corrections where !correction.original.isEmpty {
+            let found = wordRange(of: correction.original, from: searchStart) ?? wordRange(of: correction.original, from: originalText.startIndex)
+            guard let range = found, !result.contains(where: { $0.range.overlaps(range) }) else { continue }
+            result.append((range: range, correction: correction))
+            if range.lowerBound >= searchStart { searchStart = range.upperBound }
+        }
+        return result.sorted { $0.range.lowerBound < $1.range.lowerBound }
+    }
+
+    /// Fundstelle als ganzes Wort ("go" nicht in "good"); sonst die erste Fundstelle überhaupt.
+    private func wordRange(of needle: String, from start: String.Index) -> Range<String.Index>? {
+        var lower = start
+        var fallback: Range<String.Index>?
+        while lower < originalText.endIndex,
+              let range = originalText.range(of: needle, range: lower..<originalText.endIndex) {
+            if fallback == nil { fallback = range }
+            let before = range.lowerBound > originalText.startIndex ? originalText[originalText.index(before: range.lowerBound)] : " "
+            let after = range.upperBound < originalText.endIndex ? originalText[range.upperBound] : " "
+            if !before.isLetter && !after.isLetter { return range }
+            lower = originalText.index(after: range.lowerBound)
+        }
+        return fallback
+    }
+}
+
+struct TextCorrection: Codable, Equatable, Hashable {
+    var original: String
+    var corrected: String
+    var kind: String
+    var explanation: String
+    var rule: String
+
+    enum Kind: String, CaseIterable {
+        case spelling, grammar, wordChoice = "word_choice", wordOrder = "word_order", punctuation, capitalization, tense, style
+
+        var title: String { T("text.kind.\(rawValue)") }
+    }
+
+    var errorKind: Kind { Kind(rawValue: kind) ?? .grammar }
 }

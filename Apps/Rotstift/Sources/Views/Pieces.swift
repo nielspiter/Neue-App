@@ -442,3 +442,119 @@ extension Double {
 extension Date {
     var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
 }
+
+/// Sprach- und Textkorrektur: Fehler im Original markiert, richtige Fassung, bessere Fassung, jede Regel erklärt.
+struct TextReviewCard: View {
+    @Environment(\.theme) private var theme
+    let review: TextReview
+    @State private var copied: String?
+
+    private let red = Color(hex: 0xC62F3A)
+    private let green = Color(hex: 0x2E8B57)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionHeader(T("text.title"), trailing: T("text.count", review.corrections.count))
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(T("text.marked"), systemImage: "pencil.line")
+                        .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(red)
+                    Text(marked)
+                        .font(.system(.body, design: .serif))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                    if let top = review.kindCounts.first, review.corrections.count > 1 {
+                        Label(T("text.mostly", top.0.title, top.1), systemImage: "target")
+                            .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                    }
+                }
+            }
+            if !review.correctedText.isEmpty {
+                versionCard(title: T("text.corrected"), symbol: "checkmark.seal.fill", text: review.correctedText, tint: green)
+            }
+            if !review.improvedText.isEmpty && review.improvedText != review.correctedText {
+                versionCard(title: T("text.improved"), symbol: "sparkles", text: review.improvedText, tint: theme.accentSecondary)
+            }
+            if !review.corrections.isEmpty {
+                Card {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label(T("text.errors"), systemImage: "list.bullet.rectangle")
+                            .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(theme.accent)
+                        ForEach(Array(review.corrections.enumerated()), id: \.offset) { index, correction in
+                            if index > 0 { Divider() }
+                            row(correction)
+                        }
+                    }
+                }
+            }
+            if !review.levelFeedback.isEmpty {
+                Label(review.levelFeedback, systemImage: "lightbulb")
+                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Original mit durchgestrichenen Fehlern und grüner Verbesserung direkt dahinter.
+    private var marked: AttributedString {
+        let text = review.originalText
+        var result = AttributedString()
+        var cursor = text.startIndex
+        for mark in review.markedRanges() where mark.range.lowerBound >= cursor {
+            result += AttributedString(String(text[cursor..<mark.range.lowerBound]))
+            var wrong = AttributedString(String(text[mark.range]))
+            wrong.foregroundColor = red
+            wrong.strikethroughStyle = Text.LineStyle(pattern: .solid, color: red)
+            result += wrong
+            var fix = AttributedString(" " + mark.correction.corrected)
+            fix.foregroundColor = green
+            fix.inlinePresentationIntent = .stronglyEmphasized
+            result += fix
+            cursor = mark.range.upperBound
+        }
+        result += AttributedString(String(text[cursor...]))
+        return result
+    }
+
+    private func versionCard(title: String, symbol: String, text: String, tint: Color) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label(title, systemImage: symbol).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(tint)
+                    Spacer()
+                    Button {
+                        UIPasteboard.general.string = text
+                        Haptics.tap()
+                        copied = text
+                    } label: {
+                        Image(systemName: copied == text ? "checkmark" : "doc.on.doc")
+                    }
+                    .tint(tint)
+                    .accessibilityLabel(T("text.copy"))
+                }
+                Text(text)
+                    .font(.system(.body, design: .serif))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            }
+        }
+    }
+
+    private func row(_ correction: TextCorrection) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(correction.original).strikethrough().foregroundStyle(red)
+                Image(systemName: "arrow.right").font(.caption).foregroundStyle(.secondary)
+                Text(correction.corrected).bold().foregroundStyle(green)
+            }
+            .font(.system(.subheadline, design: .serif))
+            Text(correction.errorKind.title + (correction.rule.isEmpty ? "" : " · " + correction.rule))
+                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+            if !correction.explanation.isEmpty {
+                Text(correction.explanation).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}

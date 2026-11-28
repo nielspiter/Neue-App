@@ -169,4 +169,23 @@ final class RotstiftTests: XCTestCase {
         XCTAssertNil(GradingScale.customLimits(for: .austria, defaults: defaults))
         XCTAssertFalse(GradingScale.isValid([90, 80], for: .germany))
     }
+
+    /// Ein englischer Satz mit Fehlern: Fehler werden im Original gefunden, alte Arbeiten ohne Textteil bleiben lesbar.
+    func testTextReviewMarksErrors() throws {
+        let json = """
+        {"present": true, "language": "en", "original_text": "A good day: yesterday I go to school and he dont like it.",
+         "corrected_text": "A good day: yesterday I went to school and he doesn't like it.", "improved_text": "",
+         "corrections": [
+           {"original": "go", "corrected": "went", "kind": "tense", "explanation": "Yesterday = past.", "rule": "simple past"},
+           {"original": "dont", "corrected": "doesn't", "kind": "grammar", "explanation": "he = 3rd person.", "rule": "he doesn't"}
+         ], "level_feedback": ""}
+        """
+        let review = try JSONDecoder().decode(TextReview.self, from: Data(json.utf8))
+        let marks = review.markedRanges()
+        XCTAssertEqual(marks.count, 2)
+        XCTAssertEqual(String(review.originalText[marks[0].range]), "go")
+        XCTAssertEqual(String(review.originalText[marks[1].range]), "dont")
+        XCTAssertEqual(review.kindCounts.count, 2)
+        XCTAssertNil(try demo().shownTextReview)
+    }
 }

@@ -10,8 +10,8 @@
 
 /* Fragebogen */
 "q.welcome.title" = "Ein zweites Paar Augen";
-"q.welcome.sub" = "Foto von Hausaufgabe, Test oder Klassenarbeit machen. Rotstift prüft Aufgabe für Aufgabe mit, du entscheidest.";
-"q.welcome.b1" = "Richtig oder falsch, mit Punkten, die du ändern kannst";
+"q.welcome.sub" = "Foto von Hausaufgabe, Test, Aufsatz oder einem Satz in jeder Sprache machen. Rotstift prüft alles mit, du entscheidest.";
+"q.welcome.b1" = "Mathe, Deutsch, Englisch und mehr: jeder Fehler markiert, verbessert und erklärt";
 "q.welcome.b2" = "Fehler kindgerecht erklärt, dazu passende Übungen";
 "q.welcome.b3" = "Keine Namen nötig. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Mappe bleibt auf deinem iPhone.";
 "q.role.title" = "Wer korrigiert?";
@@ -291,3 +291,19 @@
 "key.custom.footer" = "Schulen, Fächer und Bundesländer nutzen oft andere Grenzen. Schalte das ein und trage die Prozent-Grenzen deines Notenschlüssels ein. Die Note rechnet dann mit deinem Schlüssel.";
 "scan.key" = "Lösungsblatt (freiwillig)";
 "scan.key.hint" = "Hast du die Lösungen aus dem Buch oder von der Lehrkraft? Fotografiere sie mit, dann richtet sich Rotstift danach.";
+"text.title" = "Text und Sprache";
+"text.count" = "%d Fehler";
+"text.marked" = "Fehler im Text";
+"text.mostly" = "Am häufigsten: %@ (%d×)";
+"text.corrected" = "Richtig geschrieben";
+"text.improved" = "So klingt es noch besser";
+"text.errors" = "Jeder Fehler erklärt";
+"text.copy" = "Kopieren";
+"text.kind.spelling" = "Rechtschreibung";
+"text.kind.grammar" = "Grammatik";
+"text.kind.word_choice" = "Wortwahl";
+"text.kind.word_order" = "Satzstellung";
+"text.kind.punctuation" = "Zeichensetzung";
+"text.kind.capitalization" = "Groß und klein";
+"text.kind.tense" = "Zeitform";
+"text.kind.style" = "Ausdruck";

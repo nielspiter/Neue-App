@@ -10,8 +10,8 @@
 
 /* Fragebogen */
 "q.welcome.title" = "A second pair of eyes";
-"q.welcome.sub" = "Take a photo of homework, a quiz or a test. Rotstift checks it task by task with you, you decide.";
-"q.welcome.b1" = "Right or wrong, with points you can change";
+"q.welcome.sub" = "Take a photo of homework, a test, an essay or a sentence in any language. Rotstift checks it with you, you decide.";
+"q.welcome.b1" = "Maths, languages and more: every mistake marked, fixed and explained";
 "q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
 "q.welcome.b3" = "No names needed. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your folder stays on your iPhone.";
 "q.role.title" = "Who is correcting?";
@@ -291,3 +291,19 @@
 "key.custom.footer" = "Schools, subjects and states often use different limits. Turn this on and enter the percentage limits of your grading scale. Grades are then calculated with your scale.";
 "scan.key" = "Answer key (optional)";
 "scan.key.hint" = "Do you have the answers from the book or the teacher? Add a photo and Rotstift will follow them.";
+"text.title" = "Text and language";
+"text.count" = "%d mistakes";
+"text.marked" = "Mistakes in the text";
+"text.mostly" = "Most often: %@ (%d×)";
+"text.corrected" = "Correct version";
+"text.improved" = "Sounds even better like this";
+"text.errors" = "Every mistake explained";
+"text.copy" = "Copy";
+"text.kind.spelling" = "Spelling";
+"text.kind.grammar" = "Grammar";
+"text.kind.word_choice" = "Word choice";
+"text.kind.word_order" = "Word order";
+"text.kind.punctuation" = "Punctuation";
+"text.kind.capitalization" = "Capitalisation";
+"text.kind.tense" = "Tense";
+"text.kind.style" = "Style";
