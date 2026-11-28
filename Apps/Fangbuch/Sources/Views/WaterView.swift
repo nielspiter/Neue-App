@@ -63,8 +63,7 @@ struct WaterView: View {
                         baits: profile.orderedBaits
                     )
                 }
-                Button(action: onScan) { Label(T("scan.button"), systemImage: "fish.fill") }
-                    .buttonStyle(.primary)
+                // Fotografieren läuft über den schwebenden Knopf der Menüleiste (nicht doppeln).
                 Button { showManual = true } label: { Label(T("manual.button"), systemImage: "square.and.pencil") }
                     .buttonStyle(.secondary)
                 if !core.purchases.hasAccess {

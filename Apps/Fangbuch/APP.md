@@ -40,6 +40,23 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/fangbuch/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 
+## Familien-Baustein (Fangbuch ist Champion der Familie mit Entdeckerfuchs)
+
+Aus Fangbuch soll ein Kern-Baustein **„Fundbuch“** werden, den Entdeckerfuchs (Natur-Funde: Pflanzen, Tiere, Pilze) übernimmt.
+Er entsteht erst, wenn Fangbuch fertig ist (nach Wiederwert, Rotstift, GainPlate), und wird nicht von den Geschwistern nachgebaut.
+
+| Teil | Heute in Fangbuch | Was der Baustein werden soll |
+| --- | --- | --- |
+| Fundbuch | `Catch` (SwiftData), `LogView`, `CatchDetailView` | Eintrag mit Foto, Art (bestätigt oder geschätzt), Maß, Ort-Name, Notiz, Datum, Wetter; Liste mit Suche und Filter nach Art und Ort |
+| Verlauf | `CatchInsights` (Rekorde, Tageszeit, Monat, Mond, Luftdruck), `RecordsView` | Auswertung je Art und Zeit, Rekorde, Abzeichen; app-eigene Kennzahlen als Erweiterung |
+| Teilen | `Catch.shareText`, ShareLink im Detail, Jahresliste | Eintrag mit Foto teilen (nie Koordinaten), Jahres- oder Sammelliste als Text/PDF |
+| Wetter zum Fund | `CatchWeather` (WeatherKit, gerundeter Ort, nur lokal) | einmal beim Speichern, mit Eingabe von Hand als Rückfall |
+| Regel-Ampel | `Rules.swift` (Tabellen mit Quelle und Ablaufdatum) | bleibt app-eigen (Entdeckerfuchs: z. B. geschützte Arten), nur die Form „Tabelle mit Ablaufdatum“ wird geteilt |
+
+Trennlinie im Code: alles Fisch-Spezifische (Arten, Schonmaß, Köder, Montage) steckt in `Fish.swift`, `Rules.swift` und den
+Ansichten; `CatchInsights`, `CatchWeather` und das Teilen hängen nur an Datum, Art-Namen, Länge und Wetter und lassen sich
+herauslösen.
+
 ## Wünsche an den Kern / Apple-Einrichtung
 - **Apple-Einrichtung (erledigt 28.11.2026):** Die App-ID `com.nielspiter.fangbuch` hat die Fähigkeit **WeatherKit**.
   `project.yml` setzt `FANGBUCH_WEATHERKIT: "YES"` und `CODE_SIGN_ENTITLEMENTS: Config/WeatherKit.entitlements`.
