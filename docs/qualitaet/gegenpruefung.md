@@ -110,6 +110,8 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Habgut (`0bcc7e6`) | 79,9 (F1.2, nur Code) | **71,4** | ja | ja | „Summe reicht für deine Liste“ als grüne Entwarnung bei 16 % erfasster Liste; Freigabe-Lauf fehlt; Knopf verdeckt Abo-Abschnitt |
 | Fangbuch (dritte Prüfung, `4e88726`) | keine nach 3.0 | **80,7** (vorher 79,5) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen (Kern); Regeln für 3 von 16 Bundesländern |
 | Leichtraum (`83274f8`, **Fassung 3.2**) | 81,4 (F1.2) | **69,5** | ja | ja | Direktvergleich mit allgemeiner KI fehlt; Testphase 3 statt 7 Tage; Hauptfunktionen ohne Foto |
+| Haarbild (zweite Prüfung, `9a78d28`, **Fassung 3.2**) | keine | **80,7** (vorher 64,5 nach 2.0) | ja | ja | Trend und Stufe nie gemessen, Direktvergleich fehlt; Gesundheitsangaben an KI-Dienst (Rechtsfrage); Leiste verdeckt Inhalte |
+| Fundwert mit Bereich Möbel (zweite Prüfung, `153ae88`, **Fassung 3.2**) | 76 (alt) | **74,7** (vorher 58,2 nach 2.0) | ja | ja | Bereich Möbel ungeprüft und nennt eigenes Ergebnis „Gutachten“; Kernaussage nicht gemessen, „Schnäppchen“ bei Wert mittel; Knopf verdeckt Inhalte, Bezahlseite wirbt mit freien Funktionen |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
@@ -124,6 +126,8 @@ Berichtigung 20:45 UTC: A21 zählt mit Foto der Zustimmung überall als erfüllt
 Der Inhaber hat die Apps selbst bedient: zu gleich aufgebaut, weniger Funktion als die Führenden, bei Rotstift ist dasselbe Foto in ChatGPT besser. Das trifft auch diese Gegenprüfung: Alle Zahlen bis hierher (Fassung 2.0 und 3.0) messen Ehrlichkeit, Belege, Bezahlseite, Datenschutz und Anzeige. Sie messen **nicht**, ob das Ergebnis besser ist als bei einer allgemeinen KI (Nr. 24), ob Umfang und Tiefe an den Führenden heranreichen (Nr. 27, 27a), ob die Grundabläufe mithalten (Nr. 30) und ob die Apps sichtbar verschieden sind (Nr. 28). Eine hohe Zahl nach 3.0 heißt deshalb nicht „gutes Produkt“.
 
 Was die Fotos schon jetzt zu Nr. 28 zeigen (alle 16 geprüften Apps nebeneinander gesehen): Zustimmung („Kurz vorab: So wird dein Foto ausgewertet“), Profil (Abo-Block, Gratis-Zähler), Bezahlseite (drei Ausführungen) und die schwebende Leiste mit rundem Knopf sind bei fast allen Apps bis auf die Farbe gleich. Eigen wirken vor allem der Start und das Ergebnis.
+
+Abstimmung mit dem Messlatte-Strang (28.11., 21:27 UTC): Zustimmung, Bezahlseite und rechtliche Texte dürfen gleich sein (vertraute Muster, kein Mangel). Für Nr. 28 zählen Start, Weg zum Ergebnis und Ergebnisansicht. Je App werden als eigene Zeilen ausgewiesen: Nr. 24, 27/27a, 28, 29, 30, 31, 32 und vor allem Nr. 33 (Tipper und Zeit bis zum Ziel bei der wiederkehrenden Hauptaufgabe, Übergabe an den nächsten Schritt). Belege für Nr. 24 liegen künftig unter `docs/qualitaet/direktvergleich/<App>/`. Vorrang hat der Pilot Wiederwert.
 
 Ab jetzt gilt für neue Prüfungen 3.2: A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich; die neuen Sperrpunkte werden je App als „nicht geprüft“ ausgewiesen. Zahlen nach 3.0 bleiben stehen und tragen ihre Fassung; sie werden beim nächsten Stand der App nach 3.2 neu vergeben.
 

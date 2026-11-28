@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 21:25 UTC",
+ "stand": "2026-11-28 21:46 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 1,
@@ -130,7 +130,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": null,
-    "aehnlichkeit_text": 0.008
+    "aehnlichkeit_text": 0.015
    }
   },
   "Formwerk": {
@@ -159,18 +159,28 @@
    }
   },
   "Fundwert": {
-   "gemessen": 2,
+   "gemessen": 8,
    "gesamt": 18,
-   "befunde": [],
+   "befunde": [
+    "Erkennungsrate Testfotos",
+    "Wiederholbarkeit (gleiches Foto 5×)"
+   ],
    "werte": {
     "freigabe_sperrfehler": null,
     "freigabe_quote": null,
-    "erkennungsrate": null,
-    "wiederholbarkeit": null,
-    "fehlfoto_ablehnung": null,
-    "dauer_mittel_s": null,
-    "dauer_max_s": null,
-    "kosten_cent_mittel": null,
+    "erkennungsrate": 0.778,
+    "wiederholbarkeit": {
+     "same": 3,
+     "of": 3,
+     "max_spread": 0.344,
+     "problems": [
+      "Wiederholung: Zahlen streuen bis 34%"
+     ]
+    },
+    "fehlfoto_ablehnung": 1.0,
+    "dauer_mittel_s": 6.7,
+    "dauer_max_s": 8.1,
+    "kosten_cent_mittel": 0.59,
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
@@ -179,8 +189,8 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.66,
-    "aehnlichkeit_text": 0.008
+    "aehnlichkeit_bild": 0.652,
+    "aehnlichkeit_text": 0.003
    }
   },
   "GainPlate": {
@@ -264,8 +274,8 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.664,
-    "aehnlichkeit_text": 0.013
+    "aehnlichkeit_bild": 0.656,
+    "aehnlichkeit_text": 0.012
    }
   },
   "Habgut": {

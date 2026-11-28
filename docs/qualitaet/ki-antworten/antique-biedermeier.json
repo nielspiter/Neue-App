@@ -1,0 +1,134 @@
+{
+ "foto": {
+  "title": "File:1820 Schreibsekretär Empire-Biedermeier anagoria.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:1820_Schreibsekret%C3%A4r_Empire-Biedermeier_anagoria.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/1820_Schreibsekret%C3%A4r_Empire-Biedermeier_anagoria.JPG/1280px-1820_Schreibsekret%C3%A4r_Empire-Biedermeier_anagoria.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 3.0"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Biedermeier-Sekretär mit Aufsatz und Spiegelfront",
+   "category": "furniture",
+   "material": "Holz, vermutlich Nussbaumfurnier, Spiegelglas, Einlagen",
+   "maker": "",
+   "style": "Biedermeier",
+   "origin": "Deutschland"
+  },
+  "identification": {
+   "confidence": "medium",
+   "reason": "Die strenge architektonische Form, das furnierte Holz, die eingesetzte Spiegel-/Schachbrettgestaltung im Aufsatz und die klassische Biedermeier-Anmutung sprechen klar für ein Möbelstück dieser Art."
+  },
+  "alternatives": [
+   {
+    "title": "Späteres historisierendes Möbel im Biedermeierstil",
+    "why": "Die Oberfläche und die Dekorelemente könnten auch auf eine spätere Nachahmung des Biedermeier verweisen."
+   },
+   {
+    "title": "Aufsatzsekretär oder Schreibschrank aus dem 20. Jahrhundert",
+    "why": "Die Bauweise wirkt insgesamt neuwertiger und könnte eine jüngere Fertigung mit alt wirkendem Stil sein."
+   }
+  ],
+  "period": {
+   "label": "um 1900 bis 1930",
+   "year_from": 1900,
+   "year_to": 1930,
+   "confidence": "low"
+  },
+  "period_reason": "Die Formensprache erinnert an Biedermeier, aber die insgesamt gleichmäßige Oberfläche und die dekorative Ausführung wirken eher nach einer späteren stilistischen Anfertigung als nach einem frühen Original.",
+  "reproduction_risk": "high",
+  "authenticity_signals": [
+   "Gleichmäßige Furnieroptik und recht saubere Kanten sprechen eher für spätere Fertigung.",
+   "Die Biedermeier-Form ist stilistisch plausibel, aber aus Fotos nicht als Original sicher belegbar.",
+   "Keine lesbaren Marken oder Konstruktionsdetails an der Rückseite/Unterseite sichtbar.",
+   "Die eingesetzten Spiegel- und Dekorelemente können bei späteren Reproduktionen häufig vorkommen."
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "maker_mark",
+    "title": "Hersteller- oder Werkstattmarke suchen",
+    "where": "Innen an Schubladen, Rückwand, Unterseite der Platte und im Korpus",
+    "why": "Eine Marke würde die Datierung und den Marktwert deutlich verbessern oder korrigieren.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Holzverbindungen und Rückwand prüfen",
+    "where": "Innen an Schubladen, Eckverbindungen, Rückwand und Unterseite",
+    "why": "Handwerkliche Verbindungen und alte Rückwände helfen, Original oder spätere Nachfertigung zu erkennen.",
+    "status": "not_visible"
+   },
+   {
+    "id": "label",
+    "title": "Papieretiketten oder Händlerzettel suchen",
+    "where": "Innen im Korpus, auf der Rückwand oder unter der Abdeckplatte",
+    "why": "Ein alter Etikettrest kann Herkunft und Alter eingrenzen.",
+    "status": "not_visible"
+   },
+   {
+    "id": "wear",
+    "title": "Abnutzung an Griffen, Kanten und Schlossbereichen prüfen",
+    "where": "An Türen, Schubladenkanten, Schlüsselrosetten und der Tischplatte",
+    "why": "Echte Nutzungsalterung zeigt sich meist an den Kontaktstellen.",
+    "status": "unclear"
+   },
+   {
+    "id": "damage",
+    "title": "Furnierschäden und Reparaturen kontrollieren",
+    "where": "An Kanten, an den dekorativen Einlagen und an den unteren Frontflächen",
+    "why": "Abplatzungen, Retuschen oder Ergänzungen beeinflussen den Preis stark.",
+    "status": "unclear"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [
+    "Leichte altersbedingte Gebrauchsspuren und mögliche kleinere Kantenabriebe sind auf dem Foto erkennbar."
+   ],
+   "summary": "Insgesamt ordentlich erhalten; aus dem Foto sind keine großen Brüche oder fehlenden Hauptteile erkennbar, die genaue Zustandsbeurteilung bleibt aber eingeschränkt."
+  },
+  "value": {
+   "low": 300,
+   "typical": 600,
+   "high": 1200,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Die Schätzung basiert auf vergleichbaren Biedermeier- oder Biedermeierstil-Möbeln im deutschen Privatmarkt; ohne Sicht auf Konstruktion, Rückseite und eventuelle Marken ist es nur eine Foto-Schätzung.",
+  "dealer_price": {
+   "low": 800,
+   "high": 2000
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 600,
+    "high": 1200
+   },
+   "used": {
+    "low": 300,
+    "high": 600
+   },
+   "damaged": {
+    "low": 100,
+    "high": 300
+   }
+  },
+  "appraisal": {
+   "recommended": true,
+   "reason": "Bei Möbeln dieser Art ist wegen möglicher Reproduktion und stilistischer Nachfertigung eine Begutachtung vor Ort sinnvoll.",
+   "expert": "specialist_dealer"
+  },
+  "selling": {
+   "best_channel": "specialist_dealer",
+   "note": "Für ein solches Möbel ist ein spezialisierter Händler oder Antiquitätenhaus meist sinnvoller als ein Schnellverkauf."
+  },
+  "care_tips": [
+   "Nicht mit Möbelpolitur oder Öl überpflegen, das kann die Oberfläche verfälschen.",
+   "Keine losen Furnierstellen selbst kleben, sondern vom Fachbetrieb prüfen lassen.",
+   "Vor direkter Sonne und starker Luftfeuchte schützen."
+  ],
+  "search_query": "Biedermeier Sekretär Aufsatz",
+  "note": "Die Datierung bleibt unsicher, weil Rückseite, Innere und eventuelle Marken nicht zu sehen sind."
+ }
+}
