@@ -85,6 +85,30 @@ Fundwert (4,99 € Tagespass), Stilfaden (2,99 € Monat), Fangbuch (9,99 € Ja
 Erst eine App ganz fertig, dann zwei bis drei weitere, dann die übrigen: **1. Wiederwert, 2. Rotstift, 3. GainPlate.**
 Was „fertig“ heißt, steht in `docs/SCHLEIFE.md` („Reihenfolge: erst eine App ganz fertig“).
 
+## Familien und Champions (Inhaber, 28.11. 23:26 Wien)
+
+Vorgehen: Die Apps sind nach Ähnlichkeit ihrer Abläufe in Familien geordnet. Je Familie wird **eine App (Champion)
+zur Perfektion gebracht**, der Inhaber testet nach jeder Runde über TestFlight. Was dabei entsteht, wird ein
+**Familien-Baustein** im gemeinsamen Code. Erst danach werden die Geschwister umgebaut. Neue Apps entstehen nur noch
+in Familien, die schon einen Champion haben. Die Familie ist für Kunden unsichtbar; jede App behält eigenen Nutzen
+und eigenen Aufbau (Apple-Regel 4.3, Messlatte Nr. 28).
+
+| Nr. | Familie (gemeinsamer Ablauf) | Champion | Geschwister | Familien-Baustein |
+|---|---|---|---|---|
+| 1 | Verkaufen und Wert: Foto, Wert, Liste der Stücke, Übergabe | **Wiederwert** | Kartenwert, Fundwert, Habgut | Sammlung mit Wert und Verlauf, Stapel-Aufnahme, Übergabe an den nächsten Schritt, Export |
+| 2 | Verstehen und Korrigieren: Dokument, markierte Stellen, Erklärung | **Rotstift** | Briefklar | Dokument mit markierten Stellen, Rückfrage, Ablage mit Suche, PDF, Schwärzen vor dem Senden |
+| 3 | Essen und Tagesziel: Mahlzeit, Werte, Tagebuch | **GainPlate** | Grünteller, Ketoblick, Restlos, Menüwahl | Tagebuch mit Tagesziel, schnelles Wieder-Eintragen, Wochenblick, Eintragen ohne Foto |
+| 4 | Schaden und Rat: Problem-Foto, Einschätzung, Plan, Nachkontrolle | Wandklar | Handfest, Pfotencheck, Rasenrat, Leichtraum | Fall-Akte mit Dringlichkeit, Schritte, Erinnerung und Vergleichsfoto |
+| 5 | Verträglichkeit prüfen: Packung oder Karte gegen eigenes Profil | Zutatenklar | Spurenfrei, Bauchgefühl | Profil, Ampel-Ergebnis mit Begründung und Quelle, Nachschlagen, Merkliste |
+| 6 | Verlauf am Körper: gleiches Foto in Abständen, Vorher und Nachher | offen (Vorschlag Haltungscheck) | Formwerk, Haarbild, Lächelcheck | Aufnahme-Hilfe mit letztem Foto, Vergleich, Verlauf, Erinnerung |
+| 7 | Stil und Kleiderschrank | Stilfaden | Farbsaison | Schrank als Sammlung, Kombinieren, Planen |
+| 8 | Entdecken und Logbuch | Fangbuch | Entdeckerfuchs | Logbuch mit Ort und Datum, Sammlung, Regeln und Wissen zum Fund |
+
+Reihenfolge: 1 Wiederwert, 2 Rotstift, 3 GainPlate; die Champions der Familien 4 bis 8 folgen in dieser Reihenfolge,
+wenn die ersten drei durch sind. Menüwahl und Restlos passen nur lose zur Familie 3 (Auswahl und Rezept statt
+Tagebuch); ob sie dort bleiben, zeigt sich beim Umbau. Verkaufsklar, Kaufradar und Möbelwert sind schon in Wiederwert
+und Fundwert aufgegangen.
+
 ## Abstand zum Vorlagen-Blatt (Dauerauftrag des Inhabers, wird jede Runde fortgeschrieben)
 
 Ziel je App: so gut wie die besten ähnlichen Apps bei Funktionen, Design und Nutzererlebnis (Messlatte Nr. 34, 33, 31).
