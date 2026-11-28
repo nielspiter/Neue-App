@@ -3,6 +3,7 @@
 1-fragebogen-ziel -shotStage 0 -shotQuestion 1
 1-fragebogen-achten -shotStage 0 -shotQuestion 2
 3-am-tisch -shotStage 2 -seedDemo YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4-restaurants -shotStage 2 -seedDemo YES -startTab places
 5-bilanz -shotStage 2 -seedDemo YES -startTab record

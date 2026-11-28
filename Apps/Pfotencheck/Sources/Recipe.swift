@@ -76,6 +76,8 @@ enum AppRecipe {
                     ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint")),
                     ExtraShot(title: T("scan.extra.compare"), hint: T("scan.extra.compare.hint"))
                 ],
+            // Kontrollfoto zu einem früheren Check: immer frei, auch nach den Gratis-Checks (Bezahlseite verspricht das).
+            isFreeOfCharge: session.followUpOf != nil,
             context: {
                 var context: [String: String] = ["area": area.rawValue, "since": since(session.since), "general": general(session.general)]
                 if let pet {
