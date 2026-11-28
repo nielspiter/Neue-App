@@ -69,3 +69,4 @@ Tagebuch. Am gebauten Stand noch nicht geprüft (Messlatte 3.0 Punkt 4), daher A
 - `CountUp` zählt nur beim ersten Erscheinen; für live geänderte Zahlen (Tausch, Portion) wird die Ansicht über
   `.id(...)` neu erzeugt. Schöner wäre ein Kern-Baustein, der von altem zu neuem Wert zählt.
 - Schließen-Knopf in `HelpResourcesView` (die App legt ihn selbst in die Werkzeugleiste).
+- Beispielpreise der Bezahlseite (`PlanOffer.samples`) zeigen fest „3 Tage gratis“; mit `trialDays: 7` sollte das Foto 7 Tage zeigen (`config.trialDays` statt 3).

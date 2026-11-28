@@ -6,6 +6,7 @@ import PhotoCore
 struct KetoResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -103,11 +104,13 @@ struct KetoResultView: View {
                 confidence
                 if isDemo { DemoPill() }
                 MedicalDisclaimer(text: T("disclaimer"))
+                // Bei sehr großer Schrift würden feste Knöpfe unten den halben Bildschirm verdecken: dann mitscrollen.
+                if typeSize.isAccessibilitySize { actions }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) { actions }
+        .safeAreaInset(edge: .bottom) { if !typeSize.isAccessibilitySize { actions } }
     }
 
     // MARK: Kopf: Foto klein links, Zahl groß rechts
