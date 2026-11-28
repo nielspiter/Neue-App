@@ -1,0 +1,47 @@
+{
+ "foto": {
+  "title": "File:Spaghetti-prepared.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Spaghetti-prepared.jpg/1280px-Spaghetti-prepared.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Spaghetti mit Tomatensauce und Parmesan",
+  "items": [
+   {
+    "name": "Spaghetti gekocht",
+    "grams": 250,
+    "kcal": 395,
+    "protein_g": 14,
+    "carbs_g": 78,
+    "fat_g": 2
+   },
+   {
+    "name": "Tomatensauce",
+    "grams": 180,
+    "kcal": 90,
+    "protein_g": 3,
+    "carbs_g": 14,
+    "fat_g": 3
+   },
+   {
+    "name": "Parmesan",
+    "grams": 15,
+    "kcal": 65,
+    "protein_g": 6,
+    "carbs_g": 1,
+    "fat_g": 4
+   }
+  ],
+  "total": {
+   "kcal": 550,
+   "protein_g": 23,
+   "carbs_g": 93,
+   "fat_g": 9
+  },
+  "confidence": "medium",
+  "gain_tip": "Ein Stück Brot dazu und etwas Olivenöl über die Pasta: mehr Kalorien und Energie.",
+  "note": "Die Portionsgröße ist nur anhand der sichtbaren Tellergröße und der Sauce geschätzt."
+ }
+}

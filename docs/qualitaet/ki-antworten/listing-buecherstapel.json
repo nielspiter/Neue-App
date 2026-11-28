@@ -8,12 +8,12 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "Lauren Weisberger Buchset 5 Romane",
+   "title": "Lauren Weisberger Bücher Set 5 Romane",
    "brand": "Lauren Weisberger",
-   "model": "Revenge Wears Prada / Last Night at Chateau Marmont / Chasing Harry Winston / Conrad & Co.",
+   "model": "Bücher-Set",
    "kind": "media",
    "condition": "good",
-   "condition_note": "Die Bücher sind gebraucht und wirken insgesamt gut erhalten, mit normalen Lager- und Lesespuren an den Einbänden.",
+   "condition_note": "Die Bücher sind gebraucht mit sichtbaren Gebrauchsspuren an den Kanten und Umschlägen, insgesamt aber ordentlich.",
    "details": [
     {
      "label": "Autorin",
@@ -29,15 +29,16 @@
     },
     {
      "label": "Format",
-     "value": "Taschenbuch / Hardcover gemischt"
+     "value": "Taschenbuch/gebundene Ausgabe"
     },
     {
-     "label": "Thema",
-     "value": "Romane / Chick-Lit"
+     "label": "Genre",
+     "value": "Roman"
     }
    ],
    "flaws": [
-    "Leichte Lager- und Gebrauchsspuren an den Umschlägen und Kanten"
+    "Leichte Abriebe und Gebrauchsspuren an den Buchkanten",
+    "Teilweise kleine Knicke an Einbänden/Umschlägen"
    ],
    "included": [
     "5 Bücher"
@@ -45,36 +46,36 @@
   },
   "price": {
    "low": 10,
-   "typical": 18,
-   "high": 25,
+   "typical": 15,
+   "high": 22,
    "currency": "EUR"
   },
-  "asking_price": 20,
+  "asking_price": 18,
   "min_price": 10,
   "markets": [
    {
     "marketplace": "vinted",
     "low": 10,
-    "typical": 16,
-    "high": 22,
-    "sell_days": 14,
-    "note": "Gute Nachfrage für günstige Buchsets, besonders mit mehreren Titeln zusammen."
+    "typical": 15,
+    "high": 20,
+    "sell_days": 10,
+    "note": "Als günstiges Bücherpaket verkauft es sich auf Vinted meist zügig."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 8,
-    "typical": 14,
-    "high": 20,
+    "typical": 12,
+    "high": 18,
     "sell_days": 21,
-    "note": "Als Paket lokal oder mit Versand gut verkäuflich, Einzelverkauf wäre langsamer."
+    "note": "Auf Kleinanzeigen eher als Bundle mit Abholung interessant."
    },
    {
     "marketplace": "ebay",
-    "low": 12,
-    "typical": 18,
-    "high": 25,
-    "sell_days": 18,
-    "note": "Über eBay findet ein komplettes Autorinnen-Set meist die besten bundesweiten Käufer."
+    "low": 10,
+    "typical": 15,
+    "high": 22,
+    "sell_days": 14,
+    "note": "Bei eBay findet ein Sammelset von Lauren Weisberger meist bundesweit Käufer."
    }
   ],
   "best_market": "ebay",
@@ -82,86 +83,83 @@
    {
     "marketplace": "vinted",
     "fit": "great",
-    "title": "Lauren Weisberger Buchset 5 Romane",
-    "description": "5 Bücher von Lauren Weisberger im Set.\nEnglisch, gemischte Ausgaben wie auf den Fotos zu sehen.\nIdeal für Fans von leichten Romanen und zum Sammeln.\nZustand: gebraucht, mit normalen Lager- und Lesespuren.",
-    "category": "Bücher > Belletristik",
+    "title": "Lauren Weisberger Bücher-Set 5 Romane",
+    "description": "5 Bücher von Lauren Weisberger im Set.\nGebraucht mit normalen Gebrauchsspuren an Kanten und Umschlägen, siehe Fotos.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Bücher, Zeitschriften > Belletristik > Romane",
     "condition_label": "Gut",
     "keywords": [
      "LaurenWeisberger",
-     "Buchset",
      "Romane",
-     "englisch",
-     "ChickLit"
+     "BücherSet",
+     "Lesen"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Lauren Weisberger Buchset 5 Romane auf Englisch",
-    "description": "Verkaufe ein Set mit 5 Büchern von Lauren Weisberger.\nZustand: gebraucht mit normalen Lager- und Gebrauchsspuren an Einbänden und Kanten, siehe Fotos.\nIm Lieferumfang sind genau die 5 abgebildeten Bücher enthalten.\nAbholung oder Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Freizeit, Hobby & Nachbarschaft > Bücher & Zeitschriften",
+    "title": "Lauren Weisberger Bücher-Set mit 5 Romanen",
+    "description": "Verkaufe ein Bücher-Set mit 5 Romanen von Lauren Weisberger.\nZustand: gebraucht mit sichtbaren Gebrauchsspuren an Kanten und Umschlägen, einzelne kleine Knicke möglich.\nEnthalten sind die 5 Bücher wie auf den Fotos zu sehen.\nAbholung oder Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Bücher & Zeitschriften > Bücher",
     "condition_label": "Gut",
     "keywords": [
      "Lauren Weisberger",
-     "Buchset",
+     "Bücher",
      "Romane",
-     "Englisch",
-     "Paket"
+     "Set"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "great",
-    "title": "Lauren Weisberger Buchset 5 Romane Englisch Taschenbuch Hardcover",
-    "description": "5 Romane von Lauren Weisberger im Set.\nZustand: gebraucht, mit normalen Lager- und Gebrauchsspuren an den Umschlägen und Kanten.\nDetails: englische Ausgaben, gemischte Formate, siehe Fotos.\nLieferumfang: genau die 5 abgebildeten Bücher.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Bücher > Belletristik > Romane",
+    "title": "Lauren Weisberger bücher set 5 romane gebraucht",
+    "description": "Bücher-Set mit 5 Romanen von Lauren Weisberger.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren an Kanten und Umschlägen.\nDetails: 5 Bücher, englisch, Roman/Unterhaltung.\nLieferumfang: alle 5 Bücher wie auf den Fotos.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Bücher & Zeitschriften > Bücher",
     "condition_label": "Gebraucht",
     "keywords": [
      "Lauren Weisberger",
-     "Buchset",
+     "Bücher",
      "Romane",
-     "englisch",
-     "Taschenbuch"
+     "Set",
+     "gebraucht"
     ]
    }
   ],
   "shipping": {
    "method": "small_parcel",
-   "weight_kg": 2,
-   "packing_tip": "Die Bücher flach in einen stabilen Karton legen und die Ecken mit Papier oder Luftpolsterfolie polstern."
+   "weight_kg": 2.3,
+   "packing_tip": "Die Bücher flach und eng in einen stabilen Karton legen, damit die Ecken beim Versand nicht zusätzlich beschädigt werden."
   },
   "photo_check": {
-   "score": 74,
+   "score": 68,
    "good": [
-    "Mehrere Bücher sind gut erkennbar",
-    "Frontansicht zeigt Titel und Autorin teilweise",
-    "Gesamtpaket ist klar als Set fotografiert"
+    "Das Set ist als mehrere Bücher gut erkennbar.",
+    "Die Cover sind größtenteils lesbar.",
+    "Die Aufnahme zeigt den Zustand grundsätzlich glaubwürdig."
    ],
    "missing": [
-    "Rückseiten der Bücher",
-    "Nahaufnahme von möglichen Macken an Kanten oder Einbänden",
-    "Ein Foto aller Bücher nebeneinander"
+    "Ein Foto der Rückseiten und der Seitenkanten ergänzen.",
+    "Nahaufnahme von eventuellen stärkeren Macken oder Knicken machen."
    ]
   },
   "buyer_faq": [
    {
-    "question": "Sind es alle Bücher von Lauren Weisberger auf dem Foto?",
-    "answer": "Ja, verkauft werden genau die abgebildeten 5 Bücher."
+    "question": "Sind alle 5 Bücher von Lauren Weisberger?",
+    "answer": "Ja, auf dem Foto sind 5 Bücher von Lauren Weisberger zu sehen."
    },
    {
-    "question": "In welcher Sprache sind die Bücher?",
-    "answer": "Die sichtbaren Titel sind auf Englisch."
+    "question": "Sind die Bücher auf Deutsch oder Englisch?",
+    "answer": "Die sichtbaren Titel wirken englisch; ich kann das gern noch einmal für alle Exemplare prüfen."
    },
    {
-    "question": "Gibt es starke Beschädigungen?",
-    "answer": "Auf dem Foto sehe ich vor allem normale Lager- und Gebrauchsspuren; bei Bedarf schaue ich gern noch einmal genau nach."
+    "question": "Gibt es starke Beschädigungen oder fehlende Seiten?",
+    "answer": "Starke Schäden sind auf dem Foto nicht zu sehen; bei Bedarf schaue ich gern noch genauer nach."
    },
    {
-    "question": "Ist Versand möglich?",
+    "question": "Wird Versand angeboten?",
     "answer": "Ja, Versand ist nach Absprache möglich."
    }
   ],
-  "search_query": "Lauren Weisberger Buchset",
-  "note": "Die exakten Ausgaben sind teils nur teilweise lesbar, daher ist die Preisbewertung als Set etwas konservativ."
+  "search_query": "Lauren Weisberger Bücher Set",
+  "note": "Die genaue Titelzusammenstellung ist auf dem Foto nur teilweise lesbar."
  }
 }

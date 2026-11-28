@@ -10,6 +10,23 @@ Proxy-ID `vegan`).
 und trägt dort den Stand ein. Der Marktbericht ist für diese Nische dünn: Nur Cronometer wurde wirklich geöffnet,
 alle veganen Spezial-Apps sind nur als Suchtreffer bekannt.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Gruenteller.md` (11 Apps, 17 Funktionen). Das Soll deckt 8 von 9
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich, wichtig:** Zwei ganz neue Gratis-Apps treffen die Idee fast wörtlich: GapPlate (11/2026,
+  Nährstofflücken und was sie füllt, bei vegan B12, Eisen, Kalzium, Vitamin D, Jod zuerst; ohne Konto, ohne Abo) und
+  MyNutriTracker (11/2026, deutsch, 39 Nährstoffe, kostenlos). Beide noch ohne Bewertungen und ohne belegtes Foto.
+  Die Lücken-Anzeige allein lässt sich nicht verkaufen.
+- **Ins Soll aufnehmen:** kleine Suche über die geprüfte Tabelle; Mahlzeit in einem Satz beschreiben statt Foto;
+  Vitamin D als siebten Nährstoff prüfen; Pflanzen-Vielfalt je Woche als eine Zahl (Vorbild Plant Power);
+  Erinnerung nennt die fehlende Mahlzeit.
+- **Preis:** Lücken-Anzeige und Einkaufsliste frei, kleiner Preis nur für Foto-Auswertung (Entscheidung Niels).
+- **Vorsprung laut Soll:** Wochen-Sicht (P2), Tabletten und Angereichertes zählen mit (P3, P4), Tausch am Foto (V2),
+  Einkaufsliste (V3), ruhige Oberfläche (V4).
+- **Weglassen:** Milligramm-Listen, Kalorien als Hauptwert, Barcode-Datenbank, Fasten, Blut- und Darm-Tests.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen, die vegan essen und ohne Zahlenwüste wissen wollen, ob sie über die Woche genug von den sechs

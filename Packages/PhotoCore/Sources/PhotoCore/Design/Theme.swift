@@ -111,6 +111,16 @@ public struct Theme: Sendable {
         .system(style, design: fontDesign, weight: headingWeight)
     }
 
+    /// Aufbau des Abo-Blocks im Profil: ausdrücklich gewählt oder passend zum Hintergrund.
+    public var resolvedProfile: LayoutVariants.Profile {
+        if let profile = layout.profile { return profile }
+        switch backdrop {
+        case .grouped: return .list
+        case .tinted: return .card
+        case .plain: return .banner
+        }
+    }
+
     public static let `default` = Theme(accent: .blue, accentSecondary: .purple)
 }
 
@@ -171,6 +181,16 @@ public struct LayoutVariants: Sendable {
         case panel
     }
 
+    /// Aufbau des Abo-Blocks im Profil.
+    public enum Profile: Sendable {
+        /// Schlichte Zeilen wie in den iOS-Einstellungen.
+        case list
+        /// Karte mit großer Zahl der freien Auswertungen und Fortschrittsbalken.
+        case card
+        /// Farbiges Band zum Antippen; der Abo-Block steht unter den Einstellungen der App.
+        case banner
+    }
+
     /// Wo der Datenschutz-Satz an der Kamera steht.
     public enum PrivacyLine: Sendable {
         /// Klein unter dem Auslöser.
@@ -221,6 +241,8 @@ public struct LayoutVariants: Sendable {
     /// `nil` = richtet sich nach dem Aufbau der Bezahlseite.
     public var consent: Consent?
     public var privacyLine: PrivacyLine
+    /// `nil` = richtet sich nach dem Hintergrund der App (`Theme.backdrop`).
+    public var profile: Profile?
 
     public init(
         shell: Shell = .dock,
@@ -233,8 +255,10 @@ public struct LayoutVariants: Sendable {
         captureFrame: CaptureFrame = .corners,
         roadmap: Roadmap = .timeline,
         consent: Consent? = nil,
-        privacyLine: PrivacyLine = .belowShutter
+        privacyLine: PrivacyLine = .belowShutter,
+        profile: Profile? = nil
     ) {
+        self.profile = profile
         self.consent = consent
         self.privacyLine = privacyLine
         self.shell = shell
