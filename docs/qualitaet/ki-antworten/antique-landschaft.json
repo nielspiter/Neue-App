@@ -17,8 +17,9 @@
   },
   "identification": {
    "confidence": "low",
-   "reason": "Das Foto zeigt keine Antiquität oder Kunstobjekt, sondern eine Landschaftsaufnahme mit Bergsee und Felsmassiv."
+   "reason": "Auf dem Foto ist keine Antiquität oder Kunstobjekt zu sehen, sondern eine Landschaftsaufnahme mit See und Bergen."
   },
+  "alternatives": [],
   "period": {
    "label": "",
    "year_from": 0,
@@ -29,33 +30,11 @@
   "reproduction_risk": "low",
   "authenticity_signals": [],
   "marks": [],
-  "checklist": [
-   {
-    "id": "label",
-    "title": "Aufdruck oder Beschriftung prüfen",
-    "where": "Rückseite, Rand oder im Dateiname/Exif der Datei",
-    "why": "Eine Beschriftung kann zeigen, ob es sich um einen Kunstdruck, eine Postkarte oder ein Foto handelt.",
-    "status": "not_visible"
-   },
-   {
-    "id": "signature",
-    "title": "Signatur des Fotografen prüfen",
-    "where": "Vorne unten im Bild oder auf der Rückseite",
-    "why": "Eine erkennbare Signatur kann den Sammlerwert beeinflussen.",
-    "status": "not_visible"
-   },
-   {
-    "id": "construction",
-    "title": "Trägermaterial prüfen",
-    "where": "Papier, Karton, Leinwand oder Rahmen",
-    "why": "Material und Ausführung bestimmen, ob es ein Druck, Foto oder Poster ist.",
-    "status": "not_visible"
-   }
-  ],
+  "checklist": [],
   "condition": {
    "grade": "good",
    "damages": [],
-   "summary": "Vom sichtbaren Bildinhalt her gut erhalten; als Foto selbst lassen sich Material, Druckqualität oder mögliche Schäden nicht beurteilen."
+   "summary": "Keine Objektbeurteilung möglich, da nur eine Landschaftsaufnahme gezeigt wird."
   },
   "value": {
    "low": 0,
@@ -64,26 +43,39 @@
    "currency": "EUR"
   },
   "value_confidence": "low",
-  "value_basis": "Aus dem Foto ist kein sammelwürdiges Einzelobjekt erkennbar; daher kein belastbarer Marktwert für eine Antiquität oder Kunst. Es handelt sich nur um eine Landschaftsaufnahme, bewertet nicht nach einem konkreten Kunstwerk.",
+  "value_basis": "Nicht anwendbar, da auf dem Foto kein sammelwürdiges Objekt erkennbar ist.",
   "dealer_price": {
    "low": 0,
    "high": 0
   },
+  "value_by_condition": {
+   "very_good": {
+    "low": 0,
+    "high": 0
+   },
+   "used": {
+    "low": 0,
+    "high": 0
+   },
+   "damaged": {
+    "low": 0,
+    "high": 0
+   }
+  },
   "appraisal": {
    "recommended": false,
-   "reason": "Keine Antiquität oder kunsthistorisch erkennbare Einzelarbeit sichtbar.",
+   "reason": "Es ist kein bewertbares Objekt zu sehen.",
    "expert": "none"
   },
   "selling": {
    "best_channel": "keep",
-   "note": "Als Motivfoto oder Dekobild hat es ohne erkennbare Urheberschaft und ohne Originalträger nur sehr geringen Wiederverkaufswert."
+   "note": "Für dieses Bild als Motivfoto ist keine Antiquitätenvermarktung sinnvoll."
   },
   "care_tips": [
-   "Vor Feuchtigkeit und direkter Sonne schützen, falls es ein Papierabzug ist.",
-   "Nicht knicken oder ohne Hülle lagern.",
-   "Falls eine Rückseite vorhanden ist, diese sauber und trocken aufbewahren."
+   "Falls Sie ein Objekt beurteilt haben möchten, laden Sie bitte scharfe Nahaufnahmen des Gegenstands selbst hoch.",
+   "Zeigen Sie bei Bedarf zusätzlich Unterseite, Rückseite und eventuelle Marken oder Signaturen."
   ],
-  "search_query": "Bergsee Landschaftsaufnahme",
-  "note": "Auf dem Bild ist kein konkretes Sammlerobjekt erkennbar, daher ist eine Wertermittlung nicht sinnvoll."
+  "search_query": "Bergsee Landschaft Foto",
+  "note": "Das Bild zeigt keine Antiquität, sondern eine Landschaft."
  }
 }
