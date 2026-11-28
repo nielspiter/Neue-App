@@ -210,3 +210,9 @@
 "allDishes.ok" = "Fine";
 "allDishes.poor" = "Less of a fit";
 "allDishes.clash" = "Doesn't match your settings";
+
+/* Hat es geschmeckt? */
+"taste.question" = "Did you enjoy “%@”?";
+"taste.liked" = "Yes, again";
+"taste.disliked" = "Not really";
+"taste.footer" = "Menüwahl remembers this on your iPhone and suggests something similar next time, or not.";

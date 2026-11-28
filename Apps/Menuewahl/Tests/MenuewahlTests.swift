@@ -201,4 +201,23 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertTrue(analysis.groupedDishes().isEmpty)
         XCTAssertEqual(analysis.dishesRead, ["Suppe"])
     }
+
+    @MainActor
+    func testTasteMemoryRemembersLikedAndNotLiked() throws {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let analysis = try demo()
+        var visits: [Visit] = []
+        for (index, taste) in ["liked", "disliked", "", "liked"].enumerated() {
+            let visit = Visit(analysis: analysis, goal: .balanced, photo: nil)
+            container.mainContext.insert(visit)
+            visit.choose(analysis.top[index % analysis.top.count])
+            visit.tasteRaw = taste
+            visit.date = Date(timeIntervalSince1970: Double(index) * 1000)
+            visits.append(visit)
+        }
+        let context = TasteMemory.context(visits: visits)
+        XCTAssertEqual(context["liked_before"], analysis.top[0].dish, "doppelte Gerichte nur einmal")
+        XCTAssertEqual(context["not_liked_before"], analysis.top[1].dish)
+        XCTAssertTrue(TasteMemory.context(visits: []).isEmpty)
+    }
 }

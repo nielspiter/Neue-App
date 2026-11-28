@@ -460,6 +460,8 @@ final class Visit {
     var chosenFit: Int = 0
     var usedWaiterCard: Bool = false
     var goalRaw: String = DinerGoal.balanced.rawValue
+    /// „liked“ oder „disliked“ nach dem Essen; leer = nicht bewertet. Fließt in die nächste Empfehlung.
+    var tasteRaw: String = ""
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
 
@@ -599,5 +601,25 @@ enum MenuInsights {
         case 50..<goodFit: return T("fit.ok")
         default: return T("fit.low")
         }
+    }
+}
+
+
+/// Was geschmeckt hat (und was nicht), als kurze Liste für die nächste Empfehlung. Bleibt auf dem iPhone,
+/// nur die Gerichtnamen gehen mit der nächsten Auswertung an den KI-Dienst.
+enum TasteMemory {
+    static func context(visits: [Visit], limit: Int = 6) -> [String: String] {
+        let rated = visits.sorted { $0.date > $1.date }.filter { !$0.chosenDish.isEmpty }
+        let liked = names(rated.filter { $0.tasteRaw == "liked" }, limit: limit)
+        let disliked = names(rated.filter { $0.tasteRaw == "disliked" }, limit: limit)
+        var context: [String: String] = [:]
+        if !liked.isEmpty { context["liked_before"] = liked.joined(separator: "; ") }
+        if !disliked.isEmpty { context["not_liked_before"] = disliked.joined(separator: "; ") }
+        return context
+    }
+
+    private static func names(_ visits: [Visit], limit: Int) -> [String] {
+        var seen = Set<String>()
+        return visits.map(\.chosenDish).filter { seen.insert($0.lowercased()).inserted }.prefix(limit).map { $0 }
     }
 }

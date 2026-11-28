@@ -210,3 +210,9 @@
 "allDishes.ok" = "Geht";
 "allDishes.poor" = "Passt weniger";
 "allDishes.clash" = "Passt nicht zu deinen Angaben";
+
+/* Hat es geschmeckt? */
+"taste.question" = "Hat „%@“ geschmeckt?";
+"taste.liked" = "Ja, gern wieder";
+"taste.disliked" = "Eher nicht";
+"taste.footer" = "Menüwahl merkt sich das auf deinem iPhone und schlägt beim nächsten Mal Ähnliches vor oder eben nicht.";

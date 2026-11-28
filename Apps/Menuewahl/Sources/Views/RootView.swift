@@ -9,6 +9,7 @@ struct RootView: View {
     @AppStorage(Hunger.storageKey) private var hungerRaw = Hunger.normal.rawValue
     @State private var tab = "table"
     @State private var showScan = false
+    @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
 
     var body: some View {
         TabShell(
@@ -37,7 +38,8 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<MenuAnalysis, MenuResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), hunger: Hunger(rawValue: hungerRaw) ?? .normal),
+                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), hunger: Hunger(rawValue: hungerRaw) ?? .normal,
+                                            taste: TasteMemory.context(visits: Array(visits.prefix(40)))),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in

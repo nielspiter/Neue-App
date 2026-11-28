@@ -98,6 +98,8 @@ Rules:
     if (ctx.allergies) lines.push(`Allergies (the staff must be asked every time): ${ctx.allergies}.`);
     if (ctx.dislikes) lines.push(`Dislikes (avoid as main ingredient): ${ctx.dislikes}.`);
     if (ctx.hunger) lines.push(`Hunger right now: ${ctx.hunger}.`);
+    if (ctx.liked_before) lines.push(`Dishes the user enjoyed before (prefer similar dishes when they fit the goal and restrictions; mention it in why): ${ctx.liked_before}.`);
+    if (ctx.not_liked_before) lines.push(`Dishes the user did not enjoy before (rank similar dishes lower): ${ctx.not_liked_before}.`);
     if (ctx.region) lines.push(`Region: ${ctx.region}.`);
     return lines.join("\n");
   },
