@@ -13,7 +13,10 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.home"), systemImage: "house") {
-                    HomeView(onScan: { showScan = true })
+                    HomeView(onScan: { showScan = true }, onOpenPantry: { tab = "pantry" })
+                },
+                ShellTab(id: "pantry", title: T("tab.pantry"), systemImage: "refrigerator") {
+                    PantryView(onScan: { showScan = true })
                 },
                 ShellTab(id: "recipes", title: T("tab.recipes"), systemImage: "book") {
                     SavedRecipesView(onScan: { showScan = true })
@@ -33,7 +36,7 @@ struct RootView: View {
         .onAppear { seedForScreenshots() }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<FridgeAnalysis, FridgeResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
+                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), useFirst: urgentNames()),
                 countsAsScan: { $0.isFoodScene && !$0.recipes.isEmpty },
                 onClose: { showScan = false }
             ) { scan in
@@ -51,6 +54,12 @@ struct RootView: View {
         }
     }
 
+    /// Was im Vorrat in den nächsten zwei Tagen weg muss: geht als Hinweis an die KI.
+    private func urgentNames() -> [String] {
+        let open = ((try? context.fetch(FetchDescriptor<PantryItem>(sortBy: [SortDescriptor(\.useBy)]))) ?? []).filter(\.isOpen)
+        return open.filter { $0.daysLeft() <= 2 }.prefix(6).map(\.name)
+    }
+
     /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab progress`).
     private func seedForScreenshots() {
         let defaults = UserDefaults.standard
@@ -60,6 +69,7 @@ struct RootView: View {
               let url = Bundle.main.url(forResource: "DemoFridge", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(FridgeAnalysis.self, from: data) else { return }
+        seedPantry(demo)
         for (index, idea) in demo.recipes.enumerated() {
             let recipe = SavedRecipe(idea: idea, photo: nil)
             recipe.savedAt = Calendar.current.date(byAdding: .day, value: -index, to: .now) ?? .now
@@ -69,5 +79,28 @@ struct RootView: View {
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
+    }
+
+    private func seedPantry(_ demo: FridgeAnalysis) {
+        let calendar = Calendar.current
+        func day(_ n: Int) -> Date { calendar.date(byAdding: .day, value: n, to: .now) ?? .now }
+        for item in Pantry.merge(demo.ingredients, into: [], now: day(-1)).new { context.insert(item) }
+        let extra: [(String, String, String, Int, Double)] = T("demo.pantry").split(separator: "|").enumerated().map { index, name in
+            let days = [0, 6, 21][index % 3]
+            let category = ["produce", "dairy", "grains"][index % 3]
+            return (String(name), "", category, days, [1.2, 1.9, 0.9][index % 3])
+        }
+        for (name, amount, category, days, value) in extra {
+            context.insert(PantryItem(name: name, amount: amount, category: category, useBy: day(days), estValue: value, addedAt: day(-2)))
+        }
+        for (index, name) in T("demo.used").split(separator: "|").enumerated() {
+            let item = PantryItem(name: String(name), amount: "", category: "produce", useBy: day(-index), estValue: 1.5, addedAt: day(-6))
+            item.usedAt = day(-index - 1)
+            context.insert(item)
+        }
+        let wasted = PantryItem(name: T("demo.wasted"), amount: "", category: "dairy", useBy: day(-3), estValue: 0.8, addedAt: day(-9))
+        wasted.discardedAt = day(-2)
+        context.insert(wasted)
+        for name in T("demo.shopping").split(separator: "|") { context.insert(ShoppingItem(name: String(name), fromRecipe: demo.recipes.last?.title)) }
     }
 }
