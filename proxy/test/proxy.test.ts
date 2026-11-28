@@ -136,9 +136,11 @@ test("nothing is written to the log, not even when the AI service fails", async 
 
 test("model can be chosen per recipe, default stays otherwise", async () => {
   assert.equal(modelFor(env, "gainplate"), "x");
-  assert.equal(modelFor(env, "gainplate", "big-model"), "big-model");
+  assert.equal(modelFor(env, "gainplate", "strong"), "x");
+  assert.equal(modelFor({ ...env, OPENAI_MODEL_STRONG: "big-model" }, "gainplate", "strong"), "big-model");
+  assert.equal(modelFor({ ...env, OPENAI_MODEL_STRONG: "big-model" }, "gainplate"), "x");
   const chosen = { ...env, MODELS: '{"correction":"gpt-strong","gainplate":"bad model name!"}' };
-  assert.equal(modelFor(chosen, "correction", "big-model"), "gpt-strong");
+  assert.equal(modelFor(chosen, "correction", "strong"), "gpt-strong");
   assert.equal(modelFor(chosen, "gainplate"), "x");
   assert.equal(modelFor({ ...env, MODELS: "not json" }, "correction"), "x");
   const res = await handleAnalyze(req({ app: "correction", image }), chosen, new FakeProvider("{}"));

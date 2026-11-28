@@ -19,6 +19,9 @@ export interface Env {
   DISABLED_APPS?: string;
   /** Modell je Rezept, als JSON: {"correction":"gpt-5.4"}. Fehlt ein Rezept, gilt das Standard-Modell. */
   MODELS?: string;
+  /** Stärkeres Modell für Rezepte mit `model: "strong"`. Leer = diese Rezepte nutzen das Standard-Modell. */
+  OPENAI_MODEL_STRONG?: string;
+  ANTHROPIC_MODEL_STRONG?: string;
   PER_DEVICE?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
 }
 
@@ -46,7 +49,7 @@ export function json(status: number, body: unknown): Response {
 
 /**
  * Welches Modell wertet dieses Rezept aus? Reihenfolge: Einstellung `MODELS` (ohne neue App-Version änderbar),
- * dann die Angabe im Rezept (`model`), sonst das Standard-Modell des Anbieters.
+ * dann für Rezepte mit `model: "strong"` das stärkere Modell (falls eingetragen), sonst das Standard-Modell.
  */
 export function modelFor(env: Env, app: string, recipeModel?: string): string {
   const fallback = env.PROVIDER === "anthropic" ? env.ANTHROPIC_MODEL : env.OPENAI_MODEL;
@@ -58,7 +61,11 @@ export function modelFor(env: Env, app: string, recipeModel?: string): string {
       // Kaputte Einstellung: lieber mit dem Standard weiterarbeiten als gar nicht.
     }
   }
-  return recipeModel && /^[A-Za-z0-9._:-]{1,80}$/.test(recipeModel) ? recipeModel : fallback;
+  if (recipeModel === "strong") {
+    const strong = (env.PROVIDER === "anthropic" ? env.ANTHROPIC_MODEL_STRONG : env.OPENAI_MODEL_STRONG)?.trim();
+    if (strong && /^[A-Za-z0-9._:-]{1,80}$/.test(strong)) return strong;
+  }
+  return fallback;
 }
 
 export function makeProvider(env: Env, model?: string): VisionProvider {
@@ -136,7 +143,7 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   if (typeof body.region === "string" && /^[A-Za-z]{2}$/.test(body.region)) context.region = body.region.toUpperCase();
 
   try {
-    const model = modelFor(env, body.app, (recipe as { model?: string }).model);
+    const model = modelFor(env, body.app, recipe.model);
     const p = provider ?? makeProvider(env, model);
     const text = await p.analyze({
       system: `${recipe.system(language)}\n\n${COMMON_RULES}`,
@@ -145,7 +152,7 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
       schemaName: recipe.schemaName,
       schema: recipe.schema,
       // Rezepte mit viel kleiner Schrift (Briefe, Schularbeiten, Zutatenlisten) können `detail: "high"` angeben.
-      detail: (recipe as { detail?: "auto" | "high" }).detail === "high" ? "high" : "auto",
+      detail: recipe.detail === "high" ? "high" : "auto",
     });
     let result: unknown;
     try {
@@ -154,7 +161,7 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
       return json(502, { error: "bad_model_output", retryable: true });
     }
     // Herkunft des Ergebnisses: Die App speichert sie mit dem Ergebnis auf dem Gerät.
-    const recipeVersion = (recipe as { version?: string }).version ?? "1";
+    const recipeVersion = recipe.version ?? "1";
     return json(200, { result, provider: p.name, meta: { provider: p.name, model, recipe: `${body.app}@${recipeVersion}` } });
   } catch (err) {
     if (err instanceof ProviderError) {
