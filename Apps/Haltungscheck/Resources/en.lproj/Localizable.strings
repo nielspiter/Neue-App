@@ -186,7 +186,7 @@
 "paywall.b.angles" = "Technique check with AI fault list and joint angles";
 "paywall.b.faults" = "Fault list with a cue and a drill to fix it";
 "paywall.b.progress" = "Progress per exercise and fixed faults";
-"paywall.b.private" = "One photo is briefly sent for analysis and not stored, everything else stays on your iPhone";
+"paywall.b.private" = "Photo only sent for analysis, not stored by us; videos and history stay on your iPhone";
 
 /* Badges */
 "badge.first_check" = "First photo";
@@ -205,7 +205,7 @@
 "q.welcome.sub" = "For squats, deadlifts, push-ups, planks and more.";
 "q.welcome.b1" = "Joint angles estimated right on the iPhone";
 "q.welcome.b2" = "Faults with a cue and a matching drill";
-"q.welcome.b3" = "Progress per exercise. One photo is briefly sent for analysis and not stored, everything else stays on your iPhone";
+"q.welcome.b3" = "Progress per exercise. One photo is only sent for analysis and not stored by us; videos and history stay on your iPhone";
 "q.goal.title" = "What is your goal?";
 "q.goal.strength" = "Get stronger";
 "q.goal.strength.sub" = "More weight, moved cleanly";
@@ -266,7 +266,7 @@
 "profile.safety" = "Safety";
 "profile.safety.1" = "Stop the exercise immediately if it hurts.";
 "profile.safety.2" = "Haltungscheck does not replace advice from a doctor or physiotherapist.";
-"profile.safety.3" = "One photo is briefly sent for analysis and not stored. Videos, results and history stay on your iPhone.";
+"profile.safety.3" = "One photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Videos, photos and history stay on your iPhone.";
 "rem.drill" = "Briefly practise your most important fix before you start.";
 "rem.recheck" = "Time for a new photo: is the fault gone yet?";
 
@@ -302,7 +302,7 @@
 "scan.extra.start" = "Now the start position";
 "scan.extra.start.hint" = "Optional: from the side, at the top before the movement. Lets the AI see more of the movement.";
 "paywall.b.video" = "Video analysis on your iPhone, always free";
-"privacy.photo" = "One still image is briefly sent for analysis and not stored. Your video and everything else stay on your iPhone.";
+"privacy.photo" = "One still image is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your video, photos and history stay on your iPhone.";
 "picker.video" = "Check from video";
 "picker.video.loading" = "Loading video …";
 "picker.video.d" = "The video stays on your iPhone and is analysed only there.";
