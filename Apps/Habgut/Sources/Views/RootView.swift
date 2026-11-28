@@ -89,8 +89,7 @@ enum ScreenshotSupport {
 
     nonisolated static func seedAnswersIfRequested() {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), OnboardingStore.load().values.isEmpty else { return }
-        OnboardingStore.save(OnboardingAnswers(values: ["rooms": "living,kitchen,bedroom,office", "area": "78", "insured": "45000"]))
-        UserDefaults.standard.set(78.0, forKey: Household.areaKey)
+        OnboardingStore.save(OnboardingAnswers(values: ["rooms": "living,kitchen,bedroom,office", "insured": "45000"]))
         UserDefaults.standard.set(45_000.0, forKey: Household.insuredKey)
     }
 

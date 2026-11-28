@@ -94,3 +94,59 @@ im Soll abgedeckt: 9 von 9.** Ins Soll aufnehmen:
 3. **Deutsche Fachempfehlungen mit Stand-Datum.**
 4. **Koffein-Zähler.**
 5. **Speisekarte mit fertiger Frage an die Bedienung.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. MamaCheck** (deutsch, DE 4,8 / 4, sehr jung) | **Hauptvorlage:** vier Wege zur selben Antwort | Einzige deutsche App mit genau unserer Aufgabe und dem ganzen Kreis: Barcode, Gericht, Speisekarte, Zutatenliste, je mit Ampel, Begründung und Alternative, dazu Verlauf |
+| **2. SafeMom** (US) | Tiefe der Begründung | Markiert die einzelne Zutat und sagt warum; drei Stufen; auch Kosmetik, Nahrungsergänzung, rezeptfreie Mittel |
+| **3. PregnancyPlate** (US) | Essen im Alltag | aus der Tabelle oben: Teller und Nährstoffe statt nur Verbote |
+
+### Ablauf der Hauptvorlage MamaCheck: „Darf ich das essen?“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | Vier große Einstiege: „Barcodes & Verpackungen prüfen“, „Gerichte fotografieren“, „Speisekarten verstehen“, „Produkte & Inhaltsstoffe prüfen“. Menü: Start, Prüfen, Meine Checks | einen Einstieg (1 Tipper) | F |
+| 2a. Barcode | Kamera mit Rahmen, erkennt von selbst | nichts | F |
+| 2b. Gericht (bezahlt) | Kamera, Foto vom Teller | Auslöser | F, S |
+| 2c. Speisekarte | Foto der Karte, danach Liste **„Erkannte Gerichte“**, jedes mit farbigem Punkt und Urteil, Hinweis „Tippe auf ein Gericht …“ | Auslöser, dann Gericht | F |
+| 2d. Von Hand | Felder „Produkt“ und „Zutaten (optional)“, Knopf „prüfen“ | tippen, 1 Tipper | F |
+| 3. Ergebnis | Name („Salami“), farbiger Punkt mit Wort („unsicher“, „bedingt sicher“, „sicher“), zwei bis drei Sätze Begründung mit **besserer Alternative**, Block **„Worauf du achten solltest“**, Kasten: automatische Einschätzung, kein ärztlicher Rat | lesen | F |
+| 4. Meine Checks | Liste aller früheren Prüfungen mit Punkt und Datum | antippen | F |
+
+**Tipper bis zur Antwort:** Barcode 1, Foto 2, Speisekarte 3. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Vier Eingabewege** | MamaCheck | Barcode, Tellerfoto, Speisekarte, Text | F, S |
+| **Speisekarte als Liste** | MamaCheck | alle Gerichte auf einmal bewertet | F |
+| **Zutat markiert mit Grund** | SafeMom | die auslösende Zutat hervorgehoben | S |
+| **Alternative** | MamaCheck | im Ergebnistext | F |
+| **Verlauf** | beide | „Meine Checks“, letzte Scans | F, S |
+| **Mehr als Essen** | SafeMom | Kosmetik, Ergänzungsmittel, rezeptfreie Mittel | S |
+| **Gratis-Kontingent** | MamaCheck | 3 einfache Prüfungen am Tag, Foto bezahlt | S |
+
+Nicht gefunden bei beiden: Schwangerschaftswoche, Merkliste „für später“, Teilen mit Partner, Quellenangabe je Urteil.
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Das Wort **„sicher“** als Urteil (Versprechen, das keine App halten kann).
+- MamaCheck: Tellerfoto hinter der Bezahlschranke, also genau der schnellste Weg.
+- SafeMom: nur Englisch, US-Empfehlungen.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Start mit vier Einstiegen**, Kamera als größter.
+2. **Speisekarte: alle Gerichte als Liste mit Punkt**, Antippen für Begründung.
+3. **Ergebnis: Urteil in Worten, auslösende Zutat markiert, Grund, Alternative, „Worauf achten“.**
+4. **Verlauf „Meine Checks“** mit Suche.
+5. Eigenes obendrauf: Quelle je Urteil (deutsche Empfehlungen), Wörter „üblich unbedenklich / mit Vorsicht / besser meiden“ statt „sicher“, Merkliste für Restaurant und Einkauf.

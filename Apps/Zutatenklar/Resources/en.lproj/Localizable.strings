@@ -104,7 +104,7 @@
 "result.edit" = "Correct the text and recheck";
 "result.traces" = "May contain traces of: %@. Traces are not an ingredient; you decide whether they matter to you.";
 "result.disclaimer" = "Zutatenklar does not give a religious ruling. “No questionable ingredient found” only means nothing on the list speaks against it. If in doubt, the seal, the manufacturer or your religious authority decide.";
-"result.source" = "Rating from the Zutatenklar table (as of %@). Ingredients not in the table are marked “guessed by the AI”.";
+"result.source" = "Rating from the Zutatenklar table (as of %@, valid until %@). Ingredients not in the table are marked “guessed by the AI”.";
 "product.unknown" = "Unnamed product";
 "product.fits" = "No questionable ingredient found";
 "product.unclear" = "Unclear";
@@ -123,6 +123,8 @@
 "topic.applied.avoid" = "Your choice for “%@”: you avoid it.";
 "profile.topics" = "Disputed points";
 "profile.topics.footer" = "Interpretations differ on these. You decide; the app names no school of thought and gives no ruling.";
+"result.share" = "Share result";
+"shelf.search" = "Search product or brand";
 "note.expired" = "The ingredient table was valid until %@ and is being reviewed. Until then the best rating is “unclear”.";
 "note.partial" = "The list was not fully readable. That is why the best rating is “unclear”.";
 "note.meat_dairy" = "Meat and dairy together in one product.";
@@ -248,10 +250,8 @@
 "profile.badges" = "Badges";
 "paywall.headline" = "Zutatenklar without limits";
 "paywall.sub" = "%d checks were free. With a plan you can check as many ingredient lists as you like. Lexicon, manufacturer questions and shelf always stay free.";
-"paywall.b.scans" = "Check ingredient lists";
-"paywall.b.lexicon" = "Offline E-number lexicon";
-"paywall.b.ask" = "Ready questions for manufacturers";
-"paywall.b.shelf" = "Shelf and history";
+"paywall.b.scans" = "Check unlimited ingredient lists";
+"paywall.b.free" = "Free without a plan: lexicon, manufacturer questions, shelf";
 "badge.first_check" = "First list";
 "badge.first_check.d" = "Checked your first ingredient list.";
 "badge.checks_10" = "Looked closely";

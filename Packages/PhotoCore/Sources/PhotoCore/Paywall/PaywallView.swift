@@ -26,12 +26,16 @@ public struct PaywallContent: Sendable {
     public var benefits: [PaywallBenefit]
     /// Symbol im Kopf der Seite (SF Symbol).
     public var symbol: String
+    /// Ein Satz, was ohne Abo gratis bleibt (z. B. „Dein Verlauf und der Export bleiben immer frei.").
+    /// `nil` = der Kern nennt die Zahl der Gratis-Auswertungen.
+    public var freeNote: String?
 
-    public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles") {
+    public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles", freeNote: String? = nil) {
         self.headline = headline
         self.subheadline = subheadline
         self.benefits = benefits
         self.symbol = symbol
+        self.freeNote = freeNote
     }
 }
 
@@ -41,7 +45,7 @@ public struct PaywallContent: Sendable {
 /// Feste Regeln (Messlatte A3, A4), die keine App abschalten kann:
 /// - Der groß gezeigte Preis ist immer der Betrag, den Apple abbucht. Umrechnungen ("entspricht ... pro Woche")
 ///   stehen nur klein daneben.
-/// - Vorausgewählt ist das Jahres- oder Monatsabo, nie ein Wochenabo, solange es ein anderes gibt.
+/// - Vorausgewählt ist das Jahresabo. Wochenabos gibt es nicht.
 /// - Mit Gratis-Test steht der Tag der ersten Abbuchung im Text unter dem Knopf.
 /// - Wer schließt, bekommt kein zweites Angebot und keinen Rabatt hinterher.
 public struct PaywallView: View {
@@ -80,14 +84,21 @@ public struct PaywallView: View {
     /// Nur für automatische Bildschirmfotos (`-showPaywall YES`): Lädt Apple im Simulator keine Abos,
     /// zeigt die Seite Beispielpreise, damit Aufbau, Vorauswahl und Preisangaben prüfbar sind.
     private var showsSamplePrices: Bool {
-        purchases.products.isEmpty && !purchases.isLoading && UserDefaults.standard.bool(forKey: "showPaywall")
+        purchases.products.isEmpty && UserDefaults.standard.bool(forKey: "showPaywall")
     }
     /// Angebote in der Reihenfolge Jahr, Monat, Woche.
     private var offers: [PlanOffer] {
         if showsSamplePrices { return PlanOffer.samples(for: purchases.config) }
-        return [purchases.yearly, purchases.monthly, purchases.weekly].compactMap { $0 }.map { product in
-            PlanOffer(product: product, isYearly: product.id == purchases.config.yearlyID, trialDays: purchases.trialDays(for: product))
+        let config = purchases.config
+        let subscriptions = [purchases.yearly, purchases.monthly].compactMap { $0 }.map { product in
+            PlanOffer(product: product, isYearly: product.id == config.yearlyID, trialDays: purchases.trialDays(for: product))
         }
+        // Käufe ohne Verlängerung: Zugang auf Zeit, Paket, Einmalkauf.
+        var oneTime: [PlanOffer] = []
+        if let product = purchases.pass { oneTime.append(PlanOffer(oneTime: .pass(days: config.oneTime.passDays), id: product.id, price: product.displayPrice, product: product)) }
+        if let product = purchases.pack { oneTime.append(PlanOffer(oneTime: .pack(scans: config.oneTime.packScans), id: product.id, price: product.displayPrice, product: product)) }
+        if let product = purchases.lifetime { oneTime.append(PlanOffer(oneTime: .lifetime, id: product.id, price: product.displayPrice, product: product)) }
+        return config.oneTime.listedFirst ? oneTime + subscriptions : subscriptions + oneTime
     }
 
     public var body: some View {
@@ -116,6 +127,11 @@ public struct PaywallView: View {
                         }
                         plans(sideBySide: theme.layout.shell != .classic)
                         if bestTrialDays > 0 { trialNote }
+                    case .calm:
+                        calmTop
+                        calmBenefits
+                        plans(sideBySide: false)
+                        calmFacts
                     }
                 }
                 .padding(.horizontal, 22)
@@ -176,6 +192,78 @@ public struct PaywallView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    // MARK: Ruhiger Aufbau
+
+    /// Kleines Zeichen in der Akzentfarbe, Überschrift, sonst nichts.
+    private var calmTop: some View {
+        VStack(spacing: 16) {
+            Image(systemName: content.symbol)
+                .font(.system(size: 40, weight: .semibold))
+                .foregroundStyle(theme.accent)
+                .accessibilityHidden(true)
+            headlineTexts
+        }
+        .padding(.top, 8)
+    }
+
+    /// Vorteile als schlichte Zeilen mit Trennlinien, wie eine Liste in den iPhone-Einstellungen.
+    private var calmBenefits: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(content.benefits.enumerated()), id: \.element.id) { index, benefit in
+                if index > 0 { Divider().padding(.leading, 44) }
+                HStack(spacing: 14) {
+                    Image(systemName: benefit.systemImage)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(theme.accent)
+                        .frame(width: 30)
+                    Text(benefit.text)
+                        .font(theme.font(.body))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 12)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .cardSurface()
+    }
+
+    /// Die zwei Sätze, die Vertrauen schaffen: wann zum ersten Mal abgebucht wird und was gratis bleibt.
+    private var calmFacts: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let selected, selected.trialDays > 0, !selected.isOneTime {
+                calmFact("calendar", L("paywall.calm.charge", selected.trialDays, chargeDay(for: selected).formatted(date: .long, time: .omitted)))
+                calmFact("bell", L("paywall.trialNote", max(selected.trialDays - 1, 1)))
+            }
+            if let freeNote = content.freeNote {
+                calmFact("gift", freeNote)
+            } else if core.gate.freeScans > 0 {
+                calmFact("gift", L("paywall.calm.free", core.gate.freeScans))
+            }
+            calmFact("xmark.circle", L("paywall.calm.cancel"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func calmFact(_ symbol: String, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 20)
+            Text(text)
+                .font(theme.font(.footnote))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func chargeDay(for offer: PlanOffer) -> Date {
+        let today = CoreClock.now
+        return Calendar.current.date(byAdding: .day, value: offer.trialDays, to: today) ?? today
     }
 
     @ViewBuilder
@@ -405,10 +493,11 @@ public struct PaywallView: View {
                 } else {
                     // Der Preis steht direkt auf dem Kauf-Knopf.
                     VStack(spacing: 2) {
-                        Text(selectedTrialDays > 0 ? L("paywall.cta.trial", selectedTrialDays) : L("paywall.cta.start"))
+                        Text(ctaTitle)
                         if let selected {
-                            Text(L(selectedTrialDays > 0 ? "paywall.cta.then" : "paywall.cta.price",
-                                   selected.price, selected.period))
+                            Text(selected.isOneTime
+                                 ? L("paywall.cta.once", selected.price)
+                                 : L(selectedTrialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", selected.price, selected.period))
                                 .font(theme.font(.caption, weight: .medium))
                                 .opacity(0.9)
                         }
@@ -441,7 +530,19 @@ public struct PaywallView: View {
         .background(.bar)
     }
 
+    private var ctaTitle: String {
+        if selected?.isOneTime == true { return L("paywall.cta.buy") }
+        return selectedTrialDays > 0 ? L("paywall.cta.trial", selectedTrialDays) : L("paywall.cta.start")
+    }
+
     private func finePrint(for offer: PlanOffer) -> String {
+        if let oneTime = offer.oneTime {
+            switch oneTime {
+            case .lifetime: return L("paywall.fine.lifetime", offer.price)
+            case .pass(let days): return L("paywall.fine.pass", offer.price, days)
+            case .pack(let scans): return L("paywall.fine.pack", offer.price, scans)
+            }
+        }
         if offer.trialDays > 0 {
             let today = CoreClock.now
             let chargeDay = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: today) ?? today
@@ -500,8 +601,50 @@ struct PlanOffer: Identifiable {
     let trialDays: Int
     let isYearly: Bool
     let product: Product?
+    /// Gesetzt bei Käufen ohne Verlängerung.
+    let oneTime: OneTime?
+
+    /// Kauf ohne Verlängerung.
+    enum OneTime: Equatable {
+        /// Einmal kaufen, für immer nutzen.
+        case lifetime
+        /// Zugang für eine feste Zahl Tage, endet von selbst.
+        case pass(days: Int)
+        /// Feste Zahl Auswertungen.
+        case pack(scans: Int)
+    }
+
+    var isOneTime: Bool { oneTime != nil }
+    /// Zeile unter dem Preis: "pro Jahr" oder "einmalig".
+    var priceNote: String { isOneTime ? L("plan.once") : L("plan.per", period) }
+    /// Kurze Erklärung unter dem Titel bei Käufen ohne Verlängerung.
+    var detail: String? {
+        switch oneTime {
+        case .some(.lifetime): return L("plan.lifetime.detail")
+        case .some(.pass): return L("plan.pass.detail")
+        case .some(.pack): return L("plan.pack.detail")
+        case .none: return nil
+        }
+    }
+
+    init(oneTime: OneTime, id: String, price: String, product: Product?) {
+        self.id = id
+        switch oneTime {
+        case .lifetime: title = L("plan.lifetime")
+        case .pass(let days): title = L("plan.pass", days)
+        case .pack(let scans): title = L("plan.pack", scans)
+        }
+        self.price = price
+        period = ""
+        weeklyEquivalent = nil
+        trialDays = 0
+        isYearly = false
+        self.product = product
+        self.oneTime = oneTime
+    }
 
     init(product: Product, isYearly: Bool, trialDays: Int) {
+        oneTime = nil
         id = product.id
         title = Self.title(product)
         price = product.displayPrice
@@ -521,6 +664,7 @@ struct PlanOffer: Identifiable {
         self.trialDays = trialDays
         self.isYearly = isYearly
         self.product = nil
+        self.oneTime = nil
     }
 
     static func periodName(_ product: Product) -> String {
@@ -554,19 +698,28 @@ struct PlanOffer: Identifiable {
         func money(_ amount: Double) -> String {
             amount.formatted(.currency(code: "EUR"))
         }
-        var result = [PlanOffer(
-            id: config.yearlyID, title: L("plan.yearly"), price: money(29.99), period: L("period.year"),
-            weeklyEquivalent: money(29.99 / 52), trialDays: 3, isYearly: true
-        )]
+        var result: [PlanOffer] = []
+        if !config.yearlyID.isEmpty {
+            result.append(PlanOffer(
+                id: config.yearlyID, title: L("plan.yearly"), price: money(29.99), period: L("period.year"),
+                weeklyEquivalent: money(29.99 / 52), trialDays: max(config.trialDays, 0), isYearly: true
+            ))
+        }
         if let monthly = config.monthlyID {
             result.append(PlanOffer(id: monthly, title: L("plan.monthly"), price: money(4.99), period: L("period.month"),
                                     weeklyEquivalent: nil, trialDays: 0, isYearly: false))
         }
-        if let weekly = config.weeklyID {
-            result.append(PlanOffer(id: weekly, title: L("plan.weekly"), price: money(2.99), period: L("period.week"),
-                                    weeklyEquivalent: nil, trialDays: 0, isYearly: false))
+        var oneTime: [PlanOffer] = []
+        if let id = config.oneTime.passID {
+            oneTime.append(PlanOffer(oneTime: .pass(days: config.oneTime.passDays), id: id, price: money(6.99), product: nil))
         }
-        return result
+        if let id = config.oneTime.packID {
+            oneTime.append(PlanOffer(oneTime: .pack(scans: config.oneTime.packScans), id: id, price: money(4.99), product: nil))
+        }
+        if let id = config.oneTime.lifetimeID {
+            oneTime.append(PlanOffer(oneTime: .lifetime, id: id, price: money(19.99), product: nil))
+        }
+        return config.oneTime.listedFirst ? oneTime + result : result + oneTime
     }
 }
 
@@ -588,8 +741,12 @@ struct PlanRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(offer.title).font(theme.font(.headline, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         if isYearly {
                             Text(L("plan.best"))
+                                .lineLimit(1)
+                                .fixedSize()
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(theme.onAccent)
                                 .padding(.horizontal, 8)
@@ -601,12 +758,15 @@ struct PlanRow: View {
                         Text(L("plan.trialNote", trialDays)).font(.subheadline).foregroundStyle(theme.accent)
                     } else if let perWeek = offer.weeklyEquivalent {
                         Text(L("plan.perWeek", perWeek)).font(.subheadline).foregroundStyle(.secondary)
+                    } else if let detail = offer.detail {
+                        Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
-                    Text(L("plan.per", offer.period)).font(.caption).foregroundStyle(.secondary)
+                    Text(offer.priceNote).font(.caption).foregroundStyle(.secondary)
                 }
             }
             .foregroundStyle(.primary)
@@ -648,7 +808,7 @@ struct PlanTile: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text(L("plan.per", offer.period))
+                Text(offer.priceNote)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(trialDays > 0 ? L("plan.trialShort", trialDays) : " ")

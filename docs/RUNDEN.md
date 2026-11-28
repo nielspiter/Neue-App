@@ -80,3 +80,18 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 - **Offen für Runde 2:** Lücken der Marktberichte füllen; Soll-Konzepte für Handfest, Pfotencheck, Menüwahl;
   Bauvorgaben für die 18 Apps der Welle 2 (`docs/soll/`); Umsetzung der „Nächste Runde“-Punkte je App; Neubewertung
   nach der Kern-Runde.
+
+## Runde 5 (28.11.2026, 22:21 UTC): eine App zuerst, Modellvergleich
+
+- **Reihenfolge des Inhabers:** erst Wiederwert ganz fertig, dann Rotstift und GainPlate, dann die übrigen
+  (`docs/SCHLEIFE.md`, „Reihenfolge: erst eine App ganz fertig“). Bau-Schlange dafür freigeräumt; Ursache der langen
+  Wartezeit bei Wiederwert waren eigene Pushes, die den wartenden Lauf jeweils abbrachen.
+- **Vorlagen-Blätter** für alle 27 Apps liegen vor (`docs/branche/funktionen/`); Abstand je App in `docs/PORTFOLIO.md`
+  (Angaben der Stränge, vom Prüfer noch nicht bestätigt).
+- **Modellvergleich** (Test-Strang, 130 Auswertungen, 2,57 €; Belege auf 3eas0q in `docs/qualitaet/modellvergleich/`):
+  Wiederwert richtig von 11: heutiges Modell 5, Terra 8, Astra mit Rezept 9, Astra ohne Rezept 11. Rotstift richtig
+  von 15: 12, 12, 14, 14. Haupthebel ist das Modell, Bildschärfe allein bringt nichts; die Rezepte bremsen (Marke
+  trotz Beiwerk leer, Preisschild nicht erkannt, Rotstift ohne Fehlerliste). Rezeptlücken an die Stränge gegeben.
+  Modellwahl liegt als Geldfrage beim Inhaber (Empfehlung Terra).
+- **Kern:** Text-Modus, Rückfrage zum Ergebnis und durchscheinendes letztes Foto gebaut (vw10q6), Schwärzen folgt.
+

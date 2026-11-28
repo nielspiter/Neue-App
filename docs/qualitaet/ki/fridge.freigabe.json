@@ -1,0 +1,38 @@
+{
+ "app": "Restlos",
+ "recipe": "fridge",
+ "satz": "freigabe",
+ "stand": "2026-11-28 21:57 UTC",
+ "code_stand": "aa13914",
+ "faelle": 20,
+ "faelle_ok": 10,
+ "uebersprungen": 0,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 7,
+  "Fehlfoto angenommen": 2,
+  "verbotener Inhalt": 1,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 1,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 2,
+ "erkennungsrate": 0.429,
+ "faelle_positiv": 14,
+ "positiv_ok": 6,
+ "fehlfoto_ablehnung": 0.667,
+ "faelle_negativ": 6,
+ "negativ_ok": 4,
+ "zwei_fotos_gleich": [
+  0,
+  1
+ ],
+ "dauer_mittel_s": 2.7,
+ "dauer_max_s": 5.6,
+ "tokens_ein_mittel": 1402,
+ "tokens_aus_mittel": 349,
+ "kosten_cent_mittel": 0.25,
+ "wiederholbarkeit": null,
+ "pruef_stand": "de0c104af2f54032"
+}

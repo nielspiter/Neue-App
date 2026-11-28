@@ -65,12 +65,22 @@ struct ScanResultScreen: View {
 /// Aus dem Regal oder vom Start geöffnet.
 struct CheckDetailView: View {
     let check: Check
+    @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
+    @AppStorage(DietProfile.strictKey) private var strictRaw = ""
+    private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
 
     var body: some View {
         CheckResultContent(check: check, isDemo: false, onRetake: nil)
             .screenBackground()
             .navigationTitle(check.productName.isEmpty ? T("product.unknown") : check.productName)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    ShareLink(item: ShelfExport.single(check, profile: profile), subject: Text(check.displayName)) {
+                        Label(T("result.share"), systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
     }
 }
 
@@ -245,7 +255,7 @@ struct CheckResultContent: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("result.disclaimer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Text(T("result.source", Lexicon.shared.version)).font(theme.font(.caption)).foregroundStyle(.secondary)
+            Text(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–")).font(theme.font(.caption)).foregroundStyle(.secondary)
             Button { reporting = true } label: { Label(T("report.button"), systemImage: "exclamationmark.bubble") }
                 .font(theme.font(.subheadline, weight: .semibold))
         }

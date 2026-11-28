@@ -22,6 +22,14 @@ struct ItemResultView: View {
     @State private var savedItem: ClosetItem?
     @State private var showPlan = false
     @State private var showCorrection = false
+    /// Preis-Schätzung zeigen (abschaltbar für den Pilot „geprüftes Inserat ohne Euro-Schätzung“).
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @AppStorage(Selling.lastPlatformKey) private var lastPlatform = ""
+    @State private var confirmed: Set<String> = []
+    @State private var platform: ListingPlatform = .vinted
+    @State private var handedOver = false
+    @State private var edits: [String: String] = [:]
+    @State private var shareItems: [Any]?
 
     var body: some View {
         NavigationStack {
@@ -36,6 +44,17 @@ struct ItemResultView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(savedItem != nil) }
+                }
+                if analysis.isUsable {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            if let card = ShareCard.render(image: image, analysis: analysis, showPrice: showPrice, theme: theme) {
+                                shareItems = [card]
+                            }
+                        } label: {
+                            Label(T("sharecard.button"), systemImage: "rectangle.portrait.on.rectangle.portrait")
+                        }
+                    }
                 }
             }
             .navigationDestination(isPresented: $showPlan) {
@@ -69,30 +88,32 @@ struct ItemResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                VerdictCard(verdict: SellVerdict.judge(analysis))
                 if Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
-                    Label(T("result.fakes"), systemImage: "exclamationmark.shield.fill")
-                        .font(theme.font(.footnote, weight: .medium))
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
+                    FakeChecklist()
                 }
-                priceCard
-                ConditionCard(condition: analysis.condition)
-                if canReanalyze {
-                    Button {
-                        showCorrection = true
-                    } label: {
-                        Label(T("correct.button"), systemImage: "pencil")
-                    }
-                    .buttonStyle(.secondary)
+                if showPrice {
+                    priceCard
+                    VerdictCard(verdict: SellVerdict.judge(analysis))
                 }
-                SectionHeader(T("result.markets"))
-                MarketComparison(
-                    quotes: Selling.orderedMarkets(analysis),
-                    currency: analysis.price.normalized.currency,
-                    searchQuery: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery,
-                    recommended: analysis.bestMarket
+                ListingCheckCard(
+                    analysis: analysis,
+                    price: listingPrice,
+                    canCorrect: canReanalyze,
+                    confirmed: $confirmed,
+                    platform: $platform,
+                    edits: $edits,
+                    onChange: { showCorrection = true },
+                    onCopied: markCopied
                 )
+                if showPrice {
+                    SectionHeader(T("result.markets"))
+                    MarketComparison(
+                        quotes: Selling.orderedMarkets(analysis),
+                        currency: analysis.price.normalized.currency,
+                        searchQuery: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery,
+                        recommended: analysis.bestMarket
+                    )
+                }
                 if !analysis.tips.isEmpty { TipsCard(tips: analysis.tips) }
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
@@ -106,26 +127,69 @@ struct ItemResultView: View {
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
-                Button {
-                    startSelling()
-                } label: {
-                    Label(T("result.start"), systemImage: "arrow.right")
+                if handedOver {
+                    // Übergeben: sofort das nächste Teil (Stapel).
+                    Button {
+                        onRetake()
+                    } label: {
+                        Label(T("result.next.only"), systemImage: "camera.fill")
+                    }
+                    .buttonStyle(.primary)
+                } else {
+                    // Ein Knopf: Angaben bestätigen, ablegen, Text kopieren, Teilen-Menü mit Foto und Text öffnen.
+                    Button {
+                        handOver()
+                    } label: {
+                        Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.primary)
+                    Button {
+                        saveOnly()
+                        onRetake()
+                    } label: {
+                        Label(T("result.next"), systemImage: "camera")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                    }
+                    .tint(theme.accent)
                 }
-                .buttonStyle(.primary)
-                // Ausmist-Runde: Teil ablegen und gleich das nächste fotografieren.
-                Button {
-                    saveOnly()
-                    onRetake()
-                } label: {
-                    Label(T("result.next"), systemImage: "camera.fill")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                }
-                .tint(theme.accent)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .background(.bar)
         }
+        .onAppear {
+            platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: analysis.bestMarket)
+        }
+        .onChange(of: platform) { _, new in lastPlatform = new.rawValue }
+        .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
+            if let shareItems {
+                ShareSheet(items: shareItems) { _ in }
+                    .presentationDetents([.medium, .large])
+            }
+        }
+    }
+
+    private var listingPrice: Double? {
+        showPrice ? Selling.listingPrice(analysis, marketplace: platform.rawValue, strategy: strategy) : nil
+    }
+
+    /// „Stimmt, an … übergeben“: zählt als Bestätigung aller Angaben durch den Verkäufer (Tipp auf den Knopf, der sie nennt).
+    private func handOver() {
+        Haptics.success()
+        confirmed = Set(Selling.factsToConfirm(analysis).map(\.id))
+        lastPlatform = platform.rawValue
+        markCopied()
+        if let savedItem {
+            savedItem.marketplace = platform.rawValue
+            if showPrice, let price = listingPrice, savedItem.askingPrice == 0 {
+                savedItem.askingPrice = price
+                if savedItem.stage < .priced { savedItem.stage = .priced }
+            }
+            try? context.save()
+        }
+        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping), platform: platform)
+        shareItems = Handover.items(title: text.title, text: text.text, photo: image)
+        handedOver = true
     }
 
     private var header: some View {
@@ -165,16 +229,19 @@ struct ItemResultView: View {
 
     private var priceCard: some View {
         Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 PriceHero(estimate: analysis.price, caption: T("result.price"))
                 ConfidenceBadge(Selling.confidence(of: analysis), reason: Selling.confidenceReason(of: analysis), style: .meter)
-                PriceRangeBar(estimate: analysis.price, selected: analysis.price.price(for: strategy))
                 PriceStrategyPicker(estimate: analysis.price, selection: $strategy)
-                Text(strategy.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                Label(T("result.keep"), systemImage: "banknote")
+                Label(T("result.haggle",
+                        Money.format(Selling.listingPrice(analysis, marketplace: platform.rawValue, strategy: strategy), currency: analysis.price.normalized.currency),
+                        Money.format(Selling.acceptFrom(analysis, marketplace: platform.rawValue, strategy: strategy), currency: analysis.price.normalized.currency)),
+                      systemImage: "arrow.left.arrow.right")
                     .font(theme.font(.footnote, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
                 ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
+                Text(T("result.keep")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 SourceNote(.estimated)
             }
         }
@@ -188,6 +255,15 @@ struct ItemResultView: View {
             CorrectionField(label: T("correct.material"), placeholder: T("correct.material.ph"), value: analysis.item.material),
             CorrectionField(label: T("correct.condition"), placeholder: T("correct.condition.ph"), value: analysis.condition.title)
         ]
+    }
+
+    /// Inserat kopiert: Teil ablegen und festhalten, wann das geprüfte Inserat fertig war (nur auf dem iPhone).
+    private func markCopied() {
+        saveOnly()
+        if let savedItem, savedItem.listingReadyAt == nil {
+            savedItem.listingReadyAt = .now
+            try? context.save()
+        }
     }
 
     /// Speichert das Teil, ohne den Fahrplan zu öffnen.
@@ -215,6 +291,74 @@ struct ItemResultView: View {
         }
         savedItem?.strategy = strategy
         showPlan = true
+    }
+}
+
+/// Teilen-Karte: Foto, Name und (wenn eingeschaltet) die geschätzte Spanne, im Stil der App (Vorlage Bidstitch, eigenes Aussehen).
+struct ShareCard: View {
+    let image: UIImage
+    let analysis: ResaleAnalysis
+    let showPrice: Bool
+    let theme: Theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Image(uiImage: image).resizable().scaledToFill()
+                .frame(width: 320, height: 380).clipped()
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            if !analysis.item.brand.isEmpty {
+                Text(analysis.item.brand.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(theme.accent)
+            }
+            Text(analysis.item.title).font(.title2.weight(.bold)).foregroundStyle(.black).lineLimit(2)
+            if showPrice {
+                let price = analysis.price.normalized
+                Text(T("sharecard.price", EstimateRange.text(low: price.low, high: price.high) { Money.format($0, currency: price.currency) }))
+                    .font(.headline).foregroundStyle(.black.opacity(0.75))
+            }
+            Text("Wiederwert").font(.footnote.weight(.semibold)).foregroundStyle(theme.accent)
+        }
+        .padding(24)
+        .frame(width: 368)
+        .background(Color.white)
+    }
+
+    @MainActor
+    static func render(image: UIImage, analysis: ResaleAnalysis, showPrice: Bool, theme: Theme) -> UIImage? {
+        let renderer = ImageRenderer(content: ShareCard(image: image, analysis: analysis, showPrice: showPrice, theme: theme))
+        renderer.scale = 3
+        return renderer.uiImage
+    }
+}
+
+/// Prüfliste statt Echtheits-Urteil bei oft gefälschten Marken (Vorlage Underpriced/Vendly, ohne Zertifikat).
+struct FakeChecklist: View {
+    @Environment(\.theme) private var theme
+    @State private var open = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(T("result.fakes"), systemImage: "exclamationmark.shield.fill")
+                .font(theme.font(.footnote, weight: .medium))
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+            DisclosureGroup(isExpanded: $open) {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(1...5, id: \.self) { index in
+                        Label(T("fakes.check.\(index)"), systemImage: "checkmark.circle")
+                            .font(theme.font(.footnote))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(T("fakes.check.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 6)
+            } label: {
+                Text(T("fakes.check.title")).font(theme.font(.footnote, weight: .semibold))
+            }
+            .tint(theme.accent)
+        }
+        .padding(12)
+        .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
     }
 }
 

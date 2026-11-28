@@ -162,3 +162,61 @@ Gegen Collectr, Dragon Shield oder PokéCardex gewinnt Kartenwert als Sammlungs-
 Vorsprung und geben Preise gratis. Als „Was ist das alte Album wert und was mache ich damit?“ für Laien auf Deutsch
 ist der Platz frei. Die App sollte deshalb Sammler-Funktionen (Grading-Kürzel, Portfolio-Sprache) zurücknehmen und
 die Laien-Antworten nach vorn stellen. Das ist eine Richtungsfrage für das Soll-Konzept, keine Kleinigkeit.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Collectr** (US 4,9 / 71.133, DE 4,7 / 1.497) | **Hauptvorlage:** Sammlung als Depot mit Wertkurve | Größte und bestbewertete App des Feldes; setzt den Standard für Sammlung, Gesamtwert, Gewinner und Verlierer, Preis-Alarm |
+| **2. Dragon Shield** (US 4,6 / 13.831, geschrieben 4,4) | Europäische Preise, Ordner, Export | Zeigt Cardmarket-Preise, scannt Karten in jeder Sprache und übersetzt, Ordner, Export, Tausch-Rechner |
+| **3. PokéCardex** (DE 4,8 / 718, geschrieben 4,2) | Deutsche Nutzer | Beste geschriebene Noten im deutschen Store; Cardmarket-Preise (aus der Tabelle oben, heute nicht erneut abgerufen) |
+
+### Ablauf der Hauptvorlage Collectr: „Karte scannen, zur Sammlung, Wert verfolgen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Suchen oder Scannen | Suchfeld mit **Kamera-Knopf links**, Filter-Knöpfe rechts. Treffer als Kacheln: Kartenbild, Name, Serie, Nummer, Preis, „Qty: 1“ und ein **Plus direkt an der Karte** | Kamera oder Name, Plus (2 bis 3 Tipper) | F |
+| 2. Depot | „Showing your value for: Vintage“ (Sammlung wählbar), **Gesamtwert groß**, darunter Veränderung der letzten 30 Tage, grüne Flächen-Kurve, Zeiträume 1 Tag bis Max. Darunter **„Top Gainers“** mit Karte, Preis, Prozent, „View All“ | Zeitraum wählen | F |
+| 3. Karte | Großes Kartenbild, Name, Serie, Nummer, Stern zum Merken, Preis mit Veränderung, Kurve mit Zeiträumen, Reiter für unbewertet, bewertet, „Pop“ | – | F |
+| 4. Mitteilung | „Your portfolio increased by +7,50 % this week!“ | – | F |
+
+**Tipper je Karte:** 2 bis 3. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Sammlung mit Gesamtwert und Kurve** | Collectr | mehrere Sammlungen, Zeiträume, Währung wählbar | F, S |
+| **Gewinner und Verlierer** | Collectr, Dragon Shield | größte Bewegungen in der eigenen Sammlung | F, S |
+| **Preis-Alarm** | Collectr | Zielpreis nach oben oder unten, Mitteilung | V |
+| **Wochen-Meldung** | Collectr, Dragon Shield | Mitteilung oder E-Mail mit Wertänderung und Neuzugängen | F, S |
+| **Unbewertet, bewertet, versiegelt** | Collectr | Zustand je Stück | S |
+| **Merkliste** | Collectr, Dragon Shield | Wunsch- und Tauschliste | F, S |
+| **Ordner** | Dragon Shield | eigene Ordner mit Bild, Wert je Ordner über die Zeit | S |
+| **Export** | Dragon Shield (frei), Collectr (Kauf) | Tabelle oder Text | S |
+| **Zwei Preisquellen** | Dragon Shield | TCGPlayer und Cardmarket, 30-Tage-Verlauf | S |
+| **Jede Sprache scannen, übersetzen** | Dragon Shield | Karte in Fremdsprache erkennen | S |
+| **Tausch-Rechner** | Dragon Shield, Collectr | wer liegt vorn und um wie viel | S, V |
+| **Freunde, Gemeinschaft** | beide | Sammlungen ansehen, Beiträge | S, F |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Collectr: deutsche Karten falsch erkannt oder mit englischem Preis (B DE 3,2); Scannen ohne Grenze und Export nur im Abo; Gemeinschaft, Auktionen, Angebote lenken Laien ab.
+- Dragon Shield: für Spieler (Decks, Regeln); deutsche geschriebene Bewertungen 2,9.
+- Alle: Sprache für Sammler, nichts für Laien.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Sammlung mit Gesamtwert groß, Kurve und Zeiträumen.**
+2. **Plus direkt an der Karte**, Anzahl, Zustand.
+3. **„Was hat sich bewegt“** und **Preis-Alarm**, Wochen-Meldung.
+4. **Ordner** (bei uns: „Album vom Dachboden“), **Export frei**.
+5. **Cardmarket-Preis in Euro mit Quelle und 30-Tage-Verlauf**; Sprache der Karte erkennen.
+6. Weglassen: Decks, Gemeinschaft, Auktionen, Tausch-Rechner.
+7. Eigenes obendrauf: Laien-Urteil oben („drei Karten lohnen sich, der Rest zusammen etwa 10 €“), Hinweis, was man damit tut.

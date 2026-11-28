@@ -96,3 +96,63 @@ Werbung, Angst-Themen ohne Beleg.
 3. **Gelesener Text sichtbar und berichtigbar**, Treffer farbig.
 4. **Karte zum Vorzeigen im Restaurant, frei.**
 5. **Abgleich auf dem Gerät** aus geprüfter Tabelle mit Stand.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Ampelo** (deutsch, DE 4,7 / 42, geschrieben 4,9) | **Hauptvorlage:** Ergebnis-Seite | Beste geschriebene Noten: je Unverträglichkeit eine farbige Karte mit Grund, „enthält“ getrennt von „Spuren von“, Verlauf und Favoriten |
+| **2. SafeBite** (deutsch, jung) | Profil und Strenge | Profil mit den 14 Allergenen als Kacheln, Empfindlichkeit je Allergen, einzelne Nüsse getrennt, Angabe zur Datenqualität |
+| **3. ALLiCANEAT** (DE 4,3 / 433, geschrieben 4,4) | Nachschlagen | aus der Tabelle oben: von Ernährungsberatung empfohlen, ohne Konto |
+
+Alle drei arbeiten über den **Barcode**. Unser Weg ist das Foto der Zutatenliste; übernommen werden Ergebnis, Profil und Drumherum, nicht der Eingabeweg.
+
+### Ablauf der Hauptvorlage Ampelo: „Passt das Produkt zu mir?“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | Kamera sofort offen („Kamera auf Barcode richten“), oben Uhr (Verlauf), Herz, Zahnrad | nichts, hinhalten | F |
+| 2. Ergebnis | Produktname; **je gewählter Unverträglichkeit eine farbige Karte:** rot „Gluten: ENTHÄLT GLUTEN“ mit den auslösenden Zutaten als Marken, orange „Laktose: VORSICHT“ mit Satz, grün „LAKTOSEFREI“ oder „WAHRSCHEINLICH SICHER: kein Gluten in der Zutatenliste gefunden“ | scrollen | F |
+| 3. Allergene | Block „EU-Allergene“: **„Enthält:“** Marken, **„Spuren von:“** Marken, sonst „Keine Angaben zu Spuren“ | – | F |
+| 4. Nährwerte | vier Ringe (Eiweiß, Kohlenhydrate, Fett, Salz) mit Farbe, Antippen erklärt | antippen | F, S |
+| 5. Zusatzstoffe | E-Nummern als Marken mit Erklärung, „Zutatenliste anzeigen“ | antippen | F |
+| 6. Weiter | Knopf „Weiteres Produkt scannen“; Herz für Favorit | 1 Tipper | F |
+| 7. Verlauf | Reiter Verlauf / Favoriten, Liste mit farbigem Punkt | antippen | F |
+
+**Tipper bis zum Ergebnis:** 0 bis 1 (Kamera ist der Start). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Kamera als Startseite** | Ampelo | kein Zwischenschritt | F |
+| **Eine Karte je Stoff mit Grund und auslösender Zutat** | Ampelo | Farbe, Wort, Zutat | F |
+| **„Enthält“ getrennt von „Spuren“** | beide | eigene Zeilen | F, S |
+| **Strenge je Allergen** | SafeBite | Spuren zählen oder nicht; „Spuren vorhanden, aber deine Empfindlichkeit ist moderat“ | F, S |
+| **Profil als Kacheln, Nüsse einzeln** | SafeBite | 14 Allergene mit Bild | F, S |
+| **„Frei von“-Kennzeichnung berücksichtigen** | SafeBite | laktosefrei, glutenfrei | S |
+| **Angabe, wie gut die Daten sind** | SafeBite | Balken „Datenqualität: sehr gut“ | F |
+| **Verlauf und Favoriten** | beide | „Zuletzt gescannt“ auf dem Start | F |
+| **Zusatzstoffe erklärt** | Ampelo | je E-Nummer | F, S |
+| **Unverträglichkeiten (Laktose, Fruktose, Polyole)** | Ampelo | neben den 14 Allergenen | F, S |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- **Wörter „Sicher“ und „Nicht sicher“** (SafeBite groß in Grün und Rot, Ampelo „wahrscheinlich sicher“, „Sicher essen“).
+- Barcode: Rezeptur kann sich ändern, Produkt fehlt in der Datenbank.
+- SafeBite: Konto mit E-Mail, Wochenabo. Ampelo: Nährwerte lenken vom Kern ab.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Kamera als Startseite,** „Zuletzt geprüft“ darunter.
+2. **Ergebnis: je Stoff eine Karte** mit Farbe, klarem Wort und der auslösenden Zutat; „enthält“ und „Spuren“ getrennt.
+3. **Profil als Kacheln, Strenge je Allergen, Nüsse einzeln,** Unverträglichkeiten als Gruppen.
+4. **Angabe, wie vollständig gelesen wurde** (statt Datenqualität), unvollständig heißt nie „gut“.
+5. **Verlauf, Favoriten, „weiteres Produkt“ mit einem Tipper.**
+6. Eigenes obendrauf: Foto der echten Zutatenliste, gelesener Text sichtbar, Wörter „nichts gefunden / Spuren / enthält“ statt „sicher“, Karte zum Vorzeigen im Restaurant, mehrere Profile.

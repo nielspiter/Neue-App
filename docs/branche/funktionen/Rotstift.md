@@ -132,3 +132,63 @@ Reihenfolge nach Wirkung:
 3. **Ehrliche Rolle:** zweites Paar Augen; unsichere Stellen werden gefragt, nicht geraten.
 4. **Kinderdaten geschützt:** Namen abgedeckt, nichts gespeichert, kein Konto (Abdecken noch zu bauen).
 5. **Muster über die Zeit:** „Das kommt immer wieder“, damit gezielt geübt wird (noch zu bauen).
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen. Eine App genau für Eltern gibt es nicht; die Vorlagen sind die nächstähnlichen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. GradeUp** (DE 4,7 / 1.045, geschrieben 3,9) | **Hauptvorlage:** Ablauf Blatt scannen, Fehler markieren, sammeln, neu üben | Einziger größerer Nachbar im deutschen Store, nennt Eltern ausdrücklich. Hat genau das Drumherum, das uns fehlt: Fehler-Sammlung nach Fach, Übungsblatt, Export, Druck |
+| **2. ZipGrade** (US 4,9 / 36.868, geschrieben 4,9) | Verwaltung und Auswertung | Beste Noten des Feldes. Ergebnisse nach Schüler, Fach und Arbeit, Berichte, Export; einmalige kleine Gebühr |
+| **3. teachify** (deutsch, neu) | Datenschutz und Noten-Drumherum | Deutsche Lehrer-App: Namen werden vor der KI durch Platzhalter ersetzt, Erlaubnis vor der ersten Anfrage, Notenspiegel, Sprechen statt Tippen |
+
+### Ablauf der Hauptvorlage GradeUp: „Bearbeitetes Blatt fotografieren, Fehler sammeln, neu üben“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start „Meine Aufgaben“ | Oben zwei große Kacheln (Handschrift entfernen; Aufgabe lösen), darunter Liste der gescannten Blätter: kleines Bild, Name mit Datum („Examen 2024-06-28“), Zahl der Fragen, Fach als Marke, Teilen und drei Punkte. Filter nach Art (Prüfungen, Tests). Menü unten: Meine Aufgaben, großer Kamera-Knopf in der Mitte, Fragen | Kamera-Knopf (1 Tipper) | F |
+| 2. Aufnahme | Kamera mit Rahmen, Ränder werden von selbst erkannt und gerade gezogen | Auslöser (1 Tipper) | F, S |
+| 3. „Neuaufnahme“ | Das Blatt; eine Linie wandert darüber und entfernt die Handschrift. Leiste unten: Zuschneiden, Drehen, Radiergummi, Löschen, **„Fragen markieren“**. Knöpfe „Speichern“ und „Exportieren“ | „Fragen markieren“ (1 Tipper) | F |
+| 4. „Falsche Fragen markieren“ | Jede Aufgabe ist eingerahmt, falsche tragen ein rotes Kreuz. Unten „+ Hinzufügen“ und „Zu Fragen speichern“ | Aufgaben antippen, speichern (2 bis 5 Tipper) | F |
+| 5. Fehler-Sammlung „Fragen“ | Gespeicherte Fehler, nach Fach geordnet; „Erstellen Sie Ihren eigenen Test“ | Fach wählen, Fragen wählen | F, S |
+| 6. Übergabe | Blatt „2 Seiten“, Wahl PDF oder JPEG, „Testpapier drucken (3 bewertete Fragen)“, darunter E-Mail, Nachrichten, Album, Drucken, Mehr | Format, Ziel (2 Tipper) | F |
+| Nebenweg: Erklärung | Aufgabe im Bild, darunter Schritt-für-Schritt-Lösung als Gespräch, Feld „Frag mich alles“ | Aufgabe wählen | F |
+
+**Tipper bis zum neuen Übungsblatt:** etwa 7 bis 10. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Ablage aller Blätter** | GradeUp | Liste mit Bild, Datum, Fach, Zahl der Fragen; Filter nach Art | F |
+| **Fehler-Sammlung** | GradeUp | Fehler einzeln gespeichert, nach Fach und eigenen Gruppen geordnet | S, F |
+| **Übungsblatt aus Fehlern** | GradeUp | eigener Test aus gewählten Fehlern; Handschrift entfernt, damit das Kind neu rechnet | S, F |
+| **Export und Druck** | GradeUp | PDF, Word, Bild; direkt drucken; teilen | S, F |
+| **Bearbeiten des Scans** | GradeUp | Zuschneiden, Drehen, Radiergummi, Ränder von selbst | F |
+| **Erklärung mit Nachfragen** | GradeUp | Schritt für Schritt, Rückfrage im Gespräch | F |
+| **Ergebnisse je Kind, Fach, Arbeit** | ZipGrade | gespeichert nach Schüler, Fach, Arbeit; Dutzende Berichte auf der Webseite; Export als PDF und Tabelle | S |
+| **Durchsicht einzelner Blätter** | ZipGrade | durch die Blätter wischen, Lösungsschlüssel ändern | V |
+| **Notenspiegel, Profile** | teachify | Noten, Tests, Klassenarbeiten mit Notenspiegel; Profil je Schüler mit Beobachtungen | S |
+| **Datenschutz vor der KI** | teachify | Erlaubnis vor der ersten Anfrage; Namen durch Platzhalter ersetzt; Daten verschlüsselt auf dem Gerät; ohne Konto | S |
+| **Sprechen statt Tippen** | teachify | Satz diktieren, App macht daraus Eintrag, ein Tipper zum Bestätigen | S |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- GradeUp: Antworten teils falsch, ohne Abo geht nichts (B); löst Aufgaben für Schüler, statt die Arbeit des Kindes zu prüfen.
+- ZipGrade: nur Ankreuzbögen; Auswertung nur über die Webseite.
+- teachify: Abo auch für den Teil ohne KI; für Lehrkräfte, nicht für Eltern.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Ablage:** jede geprüfte Arbeit mit Bild, Datum, Fach, Kind, Punktzahl; Filter nach Fach und Kind.
+2. **Fehler direkt im Foto markiert**, einzeln antippbar, von Hand änderbar (Punkte ändern ist bei uns ohnehin Pflicht).
+3. **Fehler-Sammlung je Kind und Fach** mit der Erklärung fürs Kind.
+4. **Übungsblatt aus den Fehlern**, als PDF und zum Drucken.
+5. **Verlauf je Fach:** welche Fehler-Arten kommen wieder (unser Eigenes: „das kommt immer wieder“).
+6. **Datenschutz wie teachify:** Name abdecken oder ersetzen, Erlaubnis vor dem ersten Senden.
+7. Weglassen: Aufgaben lösen für Schüler, Webseiten-Zwang.
