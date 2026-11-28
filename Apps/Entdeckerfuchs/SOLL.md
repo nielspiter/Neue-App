@@ -238,4 +238,5 @@ Einige Punkte gelten hier anders, weil ein Kind die App bedient:
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen; Grundsatzfrage offen |
+| 3 | 2026-11-28 | Gegenprüfung 69,4 (Fassung 3.0, vor Runde 3) | Strengere Menschen-Sperre, schwerere Elternsperre, Platz unter dem Knopf, Monats-Aufgabe, Abzeichen je Seite, Gruppe statt Art, Messlatte-3.0-Abschnitte; CI grün auf e36304a |
 | 1 | 2026-11-28 | 80 (vorläufig) | App gebaut: Familien-App mit Elternsperre, Zustimmung, Gesichter-Sperre vor dem Senden, Ergebnis mit Unsicherheit als Spiel, Vorlesen, Album, Quiz, Tagesaufgabe, Elternbereich, Proxy-Rezept `kids` |
