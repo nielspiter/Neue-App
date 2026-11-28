@@ -1,0 +1,119 @@
+{
+ "foto": {
+  "title": "File:Baby pram stroller parking foyer Silkeborg Library Denmark 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Baby_pram_stroller_parking_foyer_Silkeborg_Library_Denmark_02.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Baby_pram_stroller_parking_foyer_Silkeborg_Library_Denmark_02.jpg/1280px-Baby_pram_stroller_parking_foyer_Silkeborg_Library_Denmark_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist kein einzelner verkaufbarer Artikel erkennbar, sondern eine Raum-/Lobbyansicht mit Einrichtung und Deko.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein privater Einzelartikel erkennbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein privater Einzelartikel erkennbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein privater Einzelartikel erkennbar."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein einzelner verkaufbarer Artikel erkennbar.\nEs handelt sich um eine Raum-/Lobbyansicht mit Einrichtung und Deko.\nWenn Sie einen bestimmten Gegenstand anbieten möchten, laden Sie bitte Nahaufnahmen davon hoch.\nZustand: nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein einzelner verkaufbarer Artikel erkennbar, sondern eine Raumansicht mit Einrichtung und Deko.\nZustand: nicht beurteilbar, da kein separates Verkaufsgut sichtbar ist.\nBitte stellen Sie bei Interesse Fotos des konkreten Artikels ein.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein einzelner Artikel erkennbar.\nZustand:\nNicht beurteilbar.\nDetails:\nEs ist nur eine Innenraum-/Lobbyansicht mit Einrichtung und Deko zu sehen.\nLieferumfang:\nKein konkreter Verkaufsgegenstand erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Kein Versand sinnvoll, da kein einzelner Artikel erkennbar ist."
+  },
+  "photo_check": {
+   "score": 5,
+   "good": [
+    "Das Foto ist hell und zeigt die Umgebung klar.",
+    "Die Szene ist scharf und gut ausgeleuchtet."
+   ],
+   "missing": [
+    "Bitte ein Foto des konkreten Verkaufsartikels hochladen.",
+    "Nahaufnahme von Marke/Typenschild, falls vorhanden.",
+    "Alle relevanten Seiten und eventuelle Schäden zeigen."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Welcher Artikel wird verkauft?",
+    "answer": "Auf dem Foto ist kein einzelner Verkaufsartikel eindeutig erkennbar. Bitte nennen oder zeigen Sie den konkreten Gegenstand."
+   },
+   {
+    "question": "Ist der Zustand beurteilbar?",
+    "answer": "Nein, auf Basis dieses Fotos lässt sich kein einzelner Artikel sicher bewerten."
+   },
+   {
+    "question": "Gibt es Zubehör oder weiteres Bildmaterial?",
+    "answer": "Das kann ich erst sagen, wenn der konkrete Artikel erkennbar ist. Bitte gern weitere Fotos hochladen."
+   }
+  ],
+  "search_query": "kein artikel erkennbar",
+  "note": "Das Bild zeigt eine Innenraum-/Lobbyansicht statt eines klaren Verkaufsartikels."
+ }
+}

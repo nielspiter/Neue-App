@@ -1,0 +1,51 @@
+{
+ "foto": {
+  "title": "File:Spelende hond van Engelsen (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Spelende_hond_van_Engelsen_%282%29.jpg/1280px-Spelende_hond_van_Engelsen_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_letter": false,
+  "sender": {
+   "name": "",
+   "kind": "other"
+  },
+  "subject": "",
+  "letter_date": "",
+  "letter_type": "other",
+  "summary": "Das Foto zeigt keine Briefseite oder amtliche Mitteilung. Es ist ein Steinobjekt im Freien, wahrscheinlich eine Skulptur in einem Park.",
+  "key_points": [],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Bild prüfen",
+    "detail": "Es gibt hier kein Schreiben, das man erklären kann. Das Foto zeigt eine Statue im Grünen."
+   },
+   {
+    "title": "Neue Seite senden",
+    "detail": "Wenn du ein Schreiben hast, lade bitte die gut lesbaren Seiten hoch, am besten vollständig und gerade fotografiert."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": "Es ist kein Brief oder Bescheid zu sehen, sondern ein Foto von einer Skulptur."
+  },
+  "note": "Keine Schrift oder Briefseite erkennbar."
+ }
+}
