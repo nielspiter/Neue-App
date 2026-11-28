@@ -201,3 +201,13 @@ Summe: **20 von 20**.
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
 | 1 | 2026-11-28 | 81 | Nach Bauvorgabe: keine Note mehr, Stufen mit „weil“, Sicherheit je Teil, Wiedererkennen bekannter Teile, Lücken statt Kauftipps, Teile ohne Foto, Sicherung und Einlesen, Zusammenlegen, 90-Tage-Liste, Datenschutz-Satz vor der Kamera |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Starke Gratis-Konkurrenz: Alta 4,9 Sterne bei 21.000 Bewertungen und kostenlos, Whering 4,7, Acloset (100 Teile gratis).
+- Pflicht neu: Grundstatistik gratis.
+- Outfit-Prüfung ist kein Alleinstellungsmerkmal mehr (Acloset hat sie). Vorsprung neu fassen.
+- Vermeiden: Spielgeld, Abo, das nachträglich Funktionen wegnimmt.
+- Teil B: Wegen der Deckelung auf 10 Punkte drei eigene Nischen-Punkte vorschlagen (Vorschlag an den Strang „Apps zum Branchenführer optimieren“).

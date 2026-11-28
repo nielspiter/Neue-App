@@ -125,3 +125,10 @@ Außerdem vor Runde 1: Konkurrenz nachrecherchieren (TTcare und zwei KI-Scanner 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 70,7 | Erste Messung an Code und Bildschirmfotos, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Pflicht neu: Zusammenfassung für den Tierarzt.
+- Nachfrage unbelegt: kaum Bewertungen in der ganzen Nische.

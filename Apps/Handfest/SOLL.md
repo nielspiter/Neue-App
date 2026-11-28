@@ -124,3 +124,12 @@ Außerdem vor Runde 1: Konkurrenz nachrecherchieren (Store-Seiten öffnen), sons
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 64,0 | Erste Messung an Code und Bildschirmfotos, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Die Idee ist nicht mehr frei: BauBudget (29,99 € für 6 Monate) bietet Foto-Schätzung plus Angebotsprüfung, hat aber kaum Nutzer. Klare Abgrenzung nötig.
+- Pflicht neu: Rückfragen vor der Schätzung, Stundensatz nach Region, Ergebnis als PDF, erste Diagnose gratis.
+- Vorsprung: erste Kostenspanne gratis, keine Vermittlung von Handwerkern (haben alle Konkurrenten), kein Dauer-Abo.
+- Vermeiden: Urteile wie „fair“ oder „überteuert“ über ein fremdes Angebot.

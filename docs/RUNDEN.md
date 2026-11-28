@@ -2,6 +2,31 @@
 
 Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 
+## Runde 3 · 2026-11-28 abends
+
+- **Markt:** Lücken in den Berichten 01 bis 05 nachrecherchiert (86 Seiten geöffnet), neuer Bericht 07 zu Tests mit
+  Menschen. Wichtigste Funde: Kleinanzeigen kündigt eigenen Foto-Scanner an (trifft Wiederwert, Verkaufsklar,
+  Kaufradar); Handfest hat einen deutschen Konkurrenten (BauBudget); Stilfaden hat starke Gratis-Konkurrenz; deutsche
+  Nutzer kritisieren fehlendes Deutsch und Wochen-Abos; Mechanical Turk ist geschlossen. Weiter offen: Reddit (von
+  hier gesperrt), Markenprüfung „Restlos“.
+- **Messlatte 2.0:** Stufen über 85 nur gegen Beleg (Gemessen bis 92, von Menschen bestätigt bis 96). Selbstnoten
+  gelten als vorläufig. A21 ist seit Kern-Runde 1 im Kern vorhanden.
+- **Schleife:** Maßnahmenkatalog (95) im Konzept-Dokument; feste Sofort-Regeln, Kennzahlen mit Schwellen,
+  Varianten-Vergleich und Regeln für mehrere KI-Prüfer in `docs/SCHLEIFE.md`; Register `docs/ERKENNTNISSE.md`.
+  Zweitprüfung auf gpt-6.2-sol (Standard) und gpt-6.2-astra (Fokus-Gruppe) umgestellt.
+- **Neue Stränge und Ergebnisse:** unabhängiger Prüf-Strang „Apps unabhängig gegenprüfen“ gestartet. Kern-Runde 1
+  fertig (A1 bis A4, A6, A9, A17, A21 im Kern). Test-Strang misst Kennzahlen (12 Rezepte mit je 20 bis 22 Testfotos).
+- **Punktzahlen, vom unabhängigen Prüfer bestätigt (Selbstnote in Klammern):** Haarbild 64,5 (83), Stilfaden 60,9
+  (81), Fundwert 58,2 (76), Rasenrat 56,0 (81), Haltungscheck 52,5 vorläufig (80). Die Selbstnoten lagen 18 bis 28
+  Punkte zu hoch. Noch ungeprüft: Farbsaison 85, Habgut 80. Übersicht: `docs/qualitaet/gegenpruefung.md`.
+- **Messlatte 2.1 (aus der Gegenprüfung):** Mustersatz A17 ehrlicher gefasst; Pflicht-Belegfotos je App; Texte gegen
+  das eigene Soll prüfen (drei Apps versprachen eine verbotene Note).
+- **Verteilte Aufträge:** Marktfunde je App in `SOLL.md` bzw. `docs/soll/` unter „Neue Marktfunde (Runde 3)“; Kern:
+  Fotoprüfung auf dem iPhone und „War das richtig?“; Test-Strang: Kennzahlen; Bau-Strang: Selbstnoten als vorläufig.
+- **Offen für Runde 4:** bestätigte Punktzahlen des Prüfers übernehmen; Apps auf Kern-Runde 1 umstellen und neu
+  fotografieren; erste Kennzahlen auswerten und Schwellen eichen; Ersatz-Nischenpunkte für Stilfaden; Zweitprüfung
+  für die umgestellten Apps.
+
 ## Runde 2 · 2026-11-28 abends
 
 - **Soll-Konzepte:** Handfest 64, Pfotencheck 71, Menüwahl 57 bewertet. Bauvorgaben für alle 18 Apps der Welle 2

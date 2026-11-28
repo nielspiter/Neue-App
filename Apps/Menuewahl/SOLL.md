@@ -122,3 +122,11 @@ Außerdem vor Runde 1: Konkurrenz nachrecherchieren (zwei Menü-Scanner im Store
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 57,2 | Erste Messung, nur am Code, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Kein Konkurrent hat mehr als 6 Bewertungen: Nachfrage unbelegt, Feld frei.
+- Pflicht neu: Online-Karte vorab auswerten (Link oder Bildschirmfoto), Allergie-Hinweise gratis.
+- Vermeiden: Guthaben neben Abo, erfundene Gerichtsbilder.
