@@ -192,6 +192,8 @@ final class Catch {
     var water: String = ""
     var released: Bool = false
     var note: String = ""
+    /// Köder und Montage als freier Text, z. B. "Gummifisch 12 cm, Jigkopf 10 g".
+    var rig: String = ""
     var minSizeCm: Double = 0
     var verdictRaw: String = Verdict.notVerified.rawValue
     var analysisData: Data?
@@ -251,7 +253,7 @@ final class Catch {
     var outcome: RuleOutcome {
         RuleCheck.evaluate(species: fishSpecies, confidence: confidence,
                            alternatives: alternativesRaw.split(separator: ",").compactMap { FishSpecies(rawValue: String($0)) },
-                           region: region, date: date, length: lengthInfo)
+                           region: region, date: date, length: lengthInfo, club: ClubRules.rule(for: fishSpecies))
     }
 
     /// Nach einer Änderung (Länge, Art) die Einordnung neu berechnen und merken.

@@ -158,6 +158,28 @@ final class FangbuchTests: XCTestCase {
         XCTAssertFalse(Verdict.confirmSpecies.isGreen)
     }
 
+    func testClubRuleStricterWins() {
+        var club = ClubRule()
+        club.minSizeCm = 60
+        // State says legal (min 50), club says 60: undersized by club rule.
+        let outcome = RuleCheck.evaluate(species: .pike, region: .by, date: day(15, 11), length: .measured(55),
+                                         club: club, calendar: calendar)
+        XCTAssertEqual(outcome.verdict, .undersized)
+        XCTAssertEqual(outcome.areaNote, "club.applied")
+        // A looser club rule never makes the state rule weaker.
+        club.minSizeCm = 30
+        XCTAssertEqual(RuleCheck.evaluate(species: .pike, region: .by, date: day(15, 11), length: .measured(45),
+                                          club: club, calendar: calendar).verdict, .undersized)
+        // Club closed season across the year end.
+        var season = ClubRule()
+        season.fromDay = 1; season.fromMonth = 12; season.toDay = 31; season.toMonth = 1
+        XCTAssertEqual(RuleCheck.evaluate(species: .perch, region: .by, date: day(10, 1), length: .measured(25),
+                                          club: season, calendar: calendar).verdict, .closedSeason)
+        XCTAssertEqual(RuleCheck.evaluate(species: .perch, region: .by, date: day(10, 3), length: .measured(25),
+                                          club: season, calendar: calendar).verdict, .legal)
+        XCTAssertTrue(ClubRule().isEmpty)
+    }
+
     func testUpcomingSeasonEvents() {
         let events = RuleCheck.upcomingSeasonEvents(targets: [.pike], region: .by, after: day(1, 1, 2027), calendar: calendar)
         XCTAssertEqual(events.count, 2)

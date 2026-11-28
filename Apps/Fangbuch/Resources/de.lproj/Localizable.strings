@@ -286,3 +286,14 @@
 "profile.targets.footer" = "Erinnerungen gibt es nur für Bundesländer mit geprüfter Tabelle.";
 "profile.reminders.denied" = "Mitteilungen sind ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.";
 "plan.subtitle.other" = "Fang, Ampel und Fangbuch in einer App.";
+"club.applied" = "Nach deiner eigenen Vereins- oder Gewässerregel.";
+"club.title" = "Eigene Regel";
+"club.add" = "Vereins- oder Gewässerregel eintragen";
+"club.edit" = "Eigene Regel ändern";
+"club.min" = "Eigenes Schonmaß";
+"club.season" = "Eigene Schonzeit";
+"club.from" = "Von";
+"club.to" = "Bis";
+"club.footer" = "Zum Beispiel aus deinem Erlaubnisschein. Gilt zusätzlich zur Landesregel, die strengere zählt. Bleibt auf diesem iPhone.";
+"club.delete" = "Eigene Regel löschen";
+"log.rig.placeholder" = "Köder und Montage, z. B. Gummifisch 12 cm, Jigkopf 10 g";

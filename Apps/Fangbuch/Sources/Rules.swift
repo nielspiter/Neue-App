@@ -217,6 +217,26 @@ struct RuleOutcome: Equatable {
 }
 
 enum RuleCheck {
+    /// Einordnung mit eigener Vereins- oder Gewässerregel: Die strengere Einordnung zählt.
+    static func evaluate(species: FishSpecies, region: FishingRegion, date: Date, length: LengthInfo,
+                         club: ClubRule?, calendar: Calendar = .current) -> RuleOutcome {
+        let primary = evaluate(species: species, region: region, date: date, length: length, calendar: calendar)
+        return applying(club, to: primary, date: date, length: length, calendar: calendar)
+    }
+
+    static func applying(_ club: ClubRule?, to primary: RuleOutcome, date: Date, length: LengthInfo,
+                         calendar: Calendar = .current) -> RuleOutcome {
+        guard let club, !club.isEmpty else { return primary }
+        var verdict = Verdict.legal
+        if let season = club.season, season.contains(MonthDay(date: date, calendar: calendar)) {
+            verdict = .closedSeason
+        } else if let min = club.minSize {
+            verdict = sizeVerdict(min: min, length: length)
+        }
+        guard verdict.strictness < primary.verdict.strictness else { return primary }
+        return RuleOutcome(verdict: verdict, rule: primary.rule, tableFound: primary.tableFound, areaNote: "club.applied")
+    }
+
     /// Einordnung einer Art an einem Tag in einer Region.
     static func evaluate(species: FishSpecies, region: FishingRegion, date: Date, length: LengthInfo,
                          calendar: Calendar = .current) -> RuleOutcome {
@@ -266,8 +286,8 @@ enum RuleCheck {
     /// Mit Unsicherheit der Art: Ist die Art unsicher oder hätte eine Verwechslungsart eine andere Regel,
     /// gibt es kein Grün, sondern "Art bestätigen" (oder die strengere Einordnung).
     static func evaluate(species: FishSpecies, confidence: String, alternatives: [FishSpecies], region: FishingRegion,
-                         date: Date, length: LengthInfo, calendar: Calendar = .current) -> RuleOutcome {
-        let primary = evaluate(species: species, region: region, date: date, length: length, calendar: calendar)
+                         date: Date, length: LengthInfo, club: ClubRule? = nil, calendar: Calendar = .current) -> RuleOutcome {
+        let primary = evaluate(species: species, region: region, date: date, length: length, club: club, calendar: calendar)
         guard primary.verdict.isGreen else { return primary }
         let others = alternatives.filter { $0 != species }
             .map { evaluate(species: $0, region: region, date: date, length: length, calendar: calendar).verdict }
@@ -295,5 +315,50 @@ enum RuleCheck {
             }
         }
         return events.sorted { $0.date < $1.date }
+    }
+}
+
+// MARK: - Eigene Vereins- oder Gewässerregel (nur auf dem iPhone)
+
+struct ClubRule: Codable, Equatable {
+    /// Schonmaß in cm, 0 = keins.
+    var minSizeCm: Double = 0
+    /// Schonzeit als Tag/Monat, 0 = keine.
+    var fromDay = 0, fromMonth = 0, toDay = 0, toMonth = 0
+
+    var minSize: Double? { minSizeCm > 0 ? minSizeCm : nil }
+    var season: SeasonRule? {
+        guard (1...12).contains(fromMonth), (1...12).contains(toMonth), fromDay > 0, toDay > 0 else { return nil }
+        return .range(MonthDay(fromDay, fromMonth), MonthDay(toDay, toMonth))
+    }
+    var isEmpty: Bool { minSize == nil && season == nil }
+
+    var summary: String {
+        var parts: [String] = []
+        if let min = minSize { parts.append(CatchInsights.cm(min)) }
+        if let season { parts.append(season.text) }
+        return parts.joined(separator: " · ")
+    }
+}
+
+enum ClubRules {
+    static let storageKey = "fangbuch.clubRules"
+
+    static func all(_ raw: String? = UserDefaults.standard.string(forKey: storageKey)) -> [String: ClubRule] {
+        guard let raw, let data = raw.data(using: .utf8),
+              let rules = try? JSONDecoder().decode([String: ClubRule].self, from: data) else { return [:] }
+        return rules
+    }
+
+    static func rule(for species: FishSpecies) -> ClubRule? {
+        all()[species.rawValue].flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    static func set(_ rule: ClubRule?, for species: FishSpecies) {
+        var rules = all()
+        rules[species.rawValue] = (rule?.isEmpty ?? true) ? nil : rule
+        if let data = try? JSONEncoder().encode(rules), let raw = String(data: data, encoding: .utf8) {
+            UserDefaults.standard.set(raw, forKey: storageKey)
+        }
     }
 }

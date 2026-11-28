@@ -286,3 +286,14 @@
 "profile.targets.footer" = "Reminders are only available for regions with a checked table.";
 "profile.reminders.denied" = "Notifications are off. You can allow them in iPhone Settings.";
 "plan.subtitle.other" = "Catch, verdict and logbook in one app.";
+"club.applied" = "According to your own club or water rule.";
+"club.title" = "Own rule";
+"club.add" = "Add club or water rule";
+"club.edit" = "Edit own rule";
+"club.min" = "Own minimum size";
+"club.season" = "Own closed season";
+"club.from" = "From";
+"club.to" = "To";
+"club.footer" = "For example from your permit. Applies in addition to the state rule; the stricter one counts. Stays on this iPhone.";
+"club.delete" = "Delete own rule";
+"log.rig.placeholder" = "Bait and rig, e.g. 12 cm soft bait, 10 g jig head";

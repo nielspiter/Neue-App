@@ -79,7 +79,7 @@ struct SeasonPlanView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("plan.today")).font(theme.heading(.headline))
                 ForEach(profile.targets) { species in
-                    let outcome = RuleCheck.evaluate(species: species, region: profile.region, date: now, length: .unknown)
+                    let outcome = RuleCheck.evaluate(species: species, region: profile.region, date: now, length: .unknown, club: ClubRules.rule(for: species))
                     HStack(spacing: 10) {
                         Image(systemName: statusSymbol(outcome))
                             .foregroundStyle(statusTint(outcome))
