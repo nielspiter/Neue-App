@@ -55,7 +55,6 @@
 /* Bezahlseite */
 "paywall.cta.trial" = "%d Tage kostenlos testen";
 "paywall.cta.start" = "Jetzt starten";
-"paywall.fine.trial" = "%1$d Tage gratis, danach %2$@ pro %3$@. Jederzeit in den Einstellungen kündbar, spätestens 24 Stunden vor Ablauf.";
 "paywall.fine.plain" = "%1$@ pro %2$@. Verlängert sich automatisch, jederzeit in den Einstellungen kündbar.";
 "paywall.restore" = "Wiederherstellen";
 "paywall.terms" = "Nutzungsbedingungen";
@@ -66,7 +65,7 @@
 "plan.yearly" = "Jährlich";
 "plan.monthly" = "Monatlich";
 "plan.weekly" = "Wöchentlich";
-"plan.perWeek" = "nur %@ pro Woche";
+"plan.perWeek" = "entspricht %@ pro Woche";
 "plan.trialNote" = "%d Tage gratis testen";
 "period.year" = "Jahr";
 "period.month" = "Monat";
@@ -86,14 +85,13 @@
 /* Einstellungen */
 "settings.subscription" = "Abo";
 "settings.premiumActive" = "Premium ist aktiv";
-"settings.manage" = "Abo verwalten";
 "settings.devActive" = "Testzugang aktiv";
 "settings.devOff" = "Testzugang beenden";
 "settings.freeLeft" = "Gratis-Analysen übrig";
 "settings.getPremium" = "Premium freischalten";
 "settings.privacy" = "Datenschutz";
-"settings.privacy.title" = "Deine Daten bleiben auf deinem iPhone";
-"settings.privacy.body" = "Kein Konto, keine Cloud. Fotos werden nur kurz zur Auswertung übertragen und nirgends gespeichert.";
+"settings.privacy.title" = "Fotos nur zur Auswertung, alles andere bleibt hier";
+"settings.privacy.body" = "Kein Konto, keine Cloud. Ein Foto wird nur zur Auswertung an den KI-Dienst %@ übertragen und von uns nicht gespeichert. Ergebnisse und Verlauf liegen nur auf diesem iPhone.";
 "settings.delete" = "Alle Daten löschen";
 "settings.delete.confirmTitle" = "Wirklich alles löschen?";
 "settings.delete.confirm" = "Alles löschen";
@@ -139,3 +137,48 @@
 "price.payout.fee" = "Nach Gebühren ca. %@";
 "price.check" = "Preise ansehen";
 "price.feesNote" = "Preise sind Schätzungen, keine Garantie. Gebühren für private Verkäufer, Stand %@, ohne Gewähr.";
+
+/* Messlatte Runde 1: Zustimmung, Foto-Prüfung, Vertrauen, Ergänzen, Abo */
+"consent.title" = "Kurz vorab: So wird dein Foto ausgewertet";
+"consent.send.title" = "Dein Foto geht an den KI-Dienst %@";
+"consent.send.detail" = "Nur zur Auswertung, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare und ohne Standort- und Kameradaten. Mitgeschickt wird nur, was die Auswertung braucht. Wir speichern dein Foto nicht.";
+"consent.local.title" = "Alles andere bleibt auf deinem iPhone";
+"consent.local.detail" = "Ergebnisse, Verlauf und deine Angaben liegen nur auf diesem Gerät. Du brauchst kein Konto.";
+"consent.control.title" = "Du entscheidest";
+"consent.control.detail" = "Du kannst deine Zustimmung jederzeit im Profil zurücknehmen.";
+"consent.privacyOf" = "Datenschutz von %@";
+"consent.agree" = "Einverstanden, weiter zur Kamera";
+"consent.decline" = "Nicht jetzt";
+"consent.fine" = "Ohne deine Zustimmung wird kein Foto übertragen.";
+"quality.dark.title" = "Das Foto ist zu dunkel";
+"quality.dark.tip" = "Geh näher ans Fenster oder schalte oben rechts den Blitz ein. Dann erkennt die Auswertung deutlich mehr.";
+"quality.blurry.title" = "Das Foto wirkt unscharf";
+"quality.blurry.tip" = "Halte das iPhone ruhig, tippe zum Scharfstellen auf das Motiv und geh etwas näher heran.";
+"quality.anyway" = "Trotzdem auswerten";
+"rejection.title" = "Dieses Foto passt nicht";
+"trust.confidence.high" = "Recht sicher";
+"trust.confidence.medium" = "Mittel sicher";
+"trust.confidence.low" = "Unsicher";
+"trust.because" = "Weil: %@";
+"trust.kind.estimated" = "KI-Schätzung aus dem Foto";
+"trust.kind.verified" = "Belegter Wert";
+"trust.kind.calculated" = "Auf dem iPhone berechnet";
+"trust.source" = "Quelle: %@";
+"trust.asOf" = "Stand: %@";
+"trust.nextStep" = "Dein nächster Schritt";
+"correction.title" = "Ergänzen oder korrigieren";
+"correction.free" = "Sonst noch etwas?";
+"correction.footer" = "Trag ein, was du besser weißt. Danach wird dasselbe Foto mit deinen Angaben neu ausgewertet. Das kostet keine weitere Auswertung.";
+"correction.submit" = "Neu auswerten";
+"paywall.fine.trialDate" = "%1$d Tage gratis. Erste Abbuchung am %2$@: %3$@ pro %4$@. Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.";
+"paywall.cta.then" = "danach %1$@ pro %2$@";
+"paywall.cta.price" = "%1$@ pro %2$@";
+"settings.cancel" = "Abo verwalten oder kündigen";
+"settings.cancel.help" = "Kündigen geht jederzeit direkt bei Apple. Der Knopf öffnet die richtige Seite. Anderer Weg: iPhone-Einstellungen, dein Name, Abonnements. Nach dem Kündigen bleibt Premium bis zum Ende des bezahlten Zeitraums.";
+"settings.cancel.helpFree" = "Du hast gerade kein Abo, dir wird nichts abgebucht. Abos schließt und kündigst du immer direkt bei Apple: iPhone-Einstellungen, dein Name, Abonnements.";
+"settings.consent.withdraw" = "Zustimmung zur Auswertung durch %@ zurücknehmen";
+"settings.consent.none" = "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto wirst du gefragt.";
+"capture.private" = "Foto wird nur zur Auswertung übertragen, nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"onboarding.price" = "Gratis-Auswertungen zum Start: %1$d. Premium danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"onboarding.price.free" = "Gratis-Auswertungen zum Start: %d. Den Preis für Premium siehst du, bevor irgendetwas abgebucht wird.";
+"capture.switch" = "Kamera wechseln";

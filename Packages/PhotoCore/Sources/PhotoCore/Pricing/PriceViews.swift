@@ -5,11 +5,15 @@ public struct PriceHero: View {
     @Environment(\.theme) private var theme
     let estimate: PriceEstimate
     let caption: String
+    let cents: Bool
 
-    /// - Parameter caption: Zeile über dem Preis, z. B. "Realistischer Verkaufspreis".
-    public init(estimate: PriceEstimate, caption: String) {
+    /// - Parameters:
+    ///   - caption: Zeile über dem Preis, z. B. "Realistischer Verkaufspreis".
+    ///   - cents: Nachkommastellen zeigen (für Kleinbeträge, z. B. Sammelkarten unter 1 €).
+    public init(estimate: PriceEstimate, caption: String, cents: Bool = false) {
         self.estimate = estimate.normalized
         self.caption = caption
+        self.cents = cents
     }
 
     public var body: some View {
@@ -18,7 +22,7 @@ public struct PriceHero: View {
                 .font(theme.font(.subheadline, weight: .semibold))
                 .foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                CountUp(estimate.typical, font: .system(size: 60, weight: .heavy, design: theme.fontDesign))
+                CountUp(estimate.typical, fractionDigits: cents ? 2 : 0, font: .system(size: 60, weight: .heavy, design: theme.fontDesign))
                 Text(currencySymbol)
                     .font(.system(size: 34, weight: .bold, design: theme.fontDesign))
             }
@@ -28,7 +32,7 @@ public struct PriceHero: View {
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(caption): \(Money.format(estimate.typical, currency: estimate.currency)). \(L("price.range", Money.range(estimate)))")
+        .accessibilityLabel("\(caption): \(Money.format(estimate.typical, currency: estimate.currency, cents: cents)). \(L("price.range", Money.range(estimate)))")
     }
 
     private var currencySymbol: String {
