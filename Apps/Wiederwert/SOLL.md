@@ -5,6 +5,24 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Wiederwert“ und „Gruppenübergreifende Lehren“.
 Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
+Kennzahl N5 heute: 8 von 16 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+
+- **Neu aus dem Vergleich:** Underpriced, SnapFlip und RKFY sind inzwischen deutsch und rechnen in Euro; Underpriced
+  zeigt erzielte eBay.de-Preise. „Deutsch und Euro“ allein ist kein Vorsprung mehr.
+- **Übernehmen (Muss):** Angaben berichtigen und neu rechnen; Urteil „Lohnt sich das Einstellen?“ oben im Ergebnis;
+  Sicherheitsstufe in Worten mit Grund; drei „weil“-Zeilen am Preis; Versand in „bleibt dir übrig“; Rückfrage bei
+  Unsicherheit; Prüfliste statt Echtheits-Urteil.
+- **Übernehmen (Kür):** „In deinem Schrank liegen noch … €“ auf dem Start; Einstellpreis und Untergrenze fürs
+  Verhandeln; Name eintippen statt Foto; Liste als Datei; Teilen-Karte; Neupreis-Zeile; „Das macht dein Teil besonders“.
+- **Grundsatzfrage:** echte eBay.de-Angebote neben der KI-Schätzung (Kern-Wunsch „Live-Preis“).
+- **Vorsprung, den keiner hat:** Ausmist-Runde mit Summe am Ende; Preis nach Geduld (vorhanden); Vinted richtig
+  gerechnet; Erinnerung mit Anlass; Schätzung gegen Erlös über alle Teile.
+- **Weglassen:** Kauf-Tipps und Wochenplan, öffentlicher Feed, freier KI-Chat, Läden-Karte, Farbtyp und Anprobe,
+  Echtheits-Urteil, Wochenabo und Zusatzkäufe.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen in Deutschland, die Kleidung, Schuhe und Accessoires privat verkaufen und mit einem Foto wissen wollen:
