@@ -193,3 +193,15 @@ Packungsfotos: Zeit bis zur Entscheidung, übersehene Allergene, falsche Entwarn
 | Allergie-Karte (9 Sprachen) | amtliche EU-Bezeichnungen je Sprachfassung der Verordnung 1169/2011 | Restaurant im Ausland | 28.11.2026 | 30.11.2027; Muttersprachler gegenlesen |
 
 Nach dem Ablaufdatum zeigt die App den Stand weiter an; die Tabellen müssen dann neu geprüft werden.
+
+### Funktionsvergleich (Runde 3, umgesetzt)
+
+| Punkt aus „Ins Soll aufnehmen“ | Stand |
+| --- | --- |
+| Falsche Packungsseite erkennen und zur Zutatenliste führen | gebaut: Vorderseite ohne Liste ergibt „Keine Zutatenliste zu sehen, dreh die Packung um“ |
+| Fehlversuch zählt nie | gebaut: falsche Seite, kein Lebensmittel und unbrauchbare Fotos verbrauchen keine Gratis-Prüfung |
+| Unverträglichkeiten als fertige Gruppen | gebaut: Laktose, Fruktose, Sorbit, Glutamat mit eigener Begriffsliste, im Profil mit einem Tipp |
+| Familienfreigabe | offen: muss beim Abo in App Store Connect eingeschaltet werden (Apple-Einrichtung, nicht in diesem Strang) |
+| Im Store-Text erklären, warum Foto statt Barcode | Text in `APP.md`, Abschnitt „Store-Text“ |
+| Einstieg klar anders als Menüwahl und Zutatenklar (4.3) | gebaut: Fragebogen, dann eigene Seite „Dein Schutzplan“ (Allergene, Spuren-Regel, drei Prüf-Schritte), dann Hauptbereich; Bezahlseite erst nach dem ersten Ergebnis. Menüwahl öffnet sofort die Kamera, Zutatenklar geht über Plan ohne Schutz-Inhalte |
+| Probezeit 7 Tage, kein Wochen-Abo | gebaut (`trialDays: 7`) |

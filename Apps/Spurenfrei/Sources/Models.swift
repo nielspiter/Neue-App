@@ -52,7 +52,10 @@ struct AllergenAnalysis: Codable, Equatable {
     }
 
     /// Brauchbar = Lebensmittel erkannt. Sonst kostet das Foto keine Gratis-Analyse.
-    var isUsable: Bool { isFood && kind != .other }
+    var isUsable: Bool { isFood && kind != .other && !isWrongSide }
+
+    /// Packung, aber keine Zutatenliste zu sehen (z. B. Vorderseite): zählt nicht als Prüfung, die App bittet um die Rückseite.
+    var isWrongSide: Bool { kind == .label && listReadable == .none && ingredients.isEmpty && tracesOriginal.isEmpty }
 
     /// Aufgeräumt: je Allergen nur der stärkste KI-Befund, leere Einträge entfernt, Listen begrenzt.
     var cleaned: AllergenAnalysis {

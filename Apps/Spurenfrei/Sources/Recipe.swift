@@ -23,7 +23,7 @@ enum AppRecipe {
             onboardingProgress: .counter,
             onboardingOptions: .rows,
             onboardingCentered: false,
-            entry: .straightToScan,
+            entry: .planThenPaywall,
             paywall: .spotlight,
             discovery: .checklist,
             captureFrame: .none,
@@ -39,7 +39,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "spurenfrei.premium.yearly",
             monthlyID: "spurenfrei.premium.monthly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/spurenfrei/privacy.html")!,

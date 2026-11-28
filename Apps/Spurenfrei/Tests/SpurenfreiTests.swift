@@ -240,4 +240,26 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(Household.active(people, id: "gone").id, Person.meID)
         XCTAssertTrue(Household.extras(from: Data()).isEmpty)
     }
+
+    func testIntoleranceGroups() {
+        XCTAssertEqual(IntoleranceGroup.group(for: "fructose")?.id, "fructose")
+        XCTAssertTrue(Detector.findCustom("Fruktose", in: "Agavendicksaft"))
+        XCTAssertTrue(Detector.findCustom("Laktose", in: "Süßmolkenpulver"))
+        XCTAssertFalse(Detector.findCustom("Laktose", in: "Kokosmilch"))
+        XCTAssertFalse(Detector.findCustom("Laktose", in: "laktosefrei"))
+        XCTAssertTrue(Detector.findCustom("Glutamat", in: "Geschmacksverstärker E 621"))
+        XCTAssertNil(IntoleranceGroup.group(for: "Kiwi"))
+    }
+
+    func testWrongSideDoesNotCount() throws {
+        var analysis = try demo()
+        analysis.ingredients = []
+        analysis.tracesOriginal = ""
+        analysis.tracesStatement = ""
+        analysis.listReadable = .none
+        XCTAssertTrue(analysis.isWrongSide)
+        XCTAssertFalse(analysis.isUsable)
+        analysis.listReadable = .partial
+        XCTAssertFalse(analysis.isWrongSide)
+    }
 }
