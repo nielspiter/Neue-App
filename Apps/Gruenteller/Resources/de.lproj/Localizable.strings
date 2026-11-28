@@ -20,7 +20,7 @@
 "nut.omega3.why" = "Für Herz und Gehirn. Leinöl, Walnüsse und Algenöl decken den Bedarf.";
 "light.green" = "Im grünen Bereich";
 "light.yellow" = "Knapp";
-"light.red" = "Lücke";
+"light.red" = "Wenig erfasst";
 "light.empty" = "Noch keine Daten";
 "sup.b12" = "Vitamin B12";
 "sup.iodine" = "Jod-Tablette";
@@ -77,6 +77,16 @@
 "food.chia.d" = "ca. 1,8 g Omega-3 je Esslöffel";
 "food.algaeoil" = "Algenöl (DHA/EPA)";
 "food.algaeoil.d" = "liefert die langkettigen Omega-3-Fette direkt";
+"extra.title" = "Was das Foto nicht sieht";
+"extra.iodisedSalt" = "Mit Jodsalz gekocht";
+"extra.iodisedSalt.d" = "+ ca. 30 µg Jod";
+"extra.fortifiedDrink" = "Ein Glas Pflanzendrink mit Calcium und B12";
+"extra.fortifiedDrink.d" = "200 ml: + ca. 240 mg Calcium, 0,8 µg B12";
+"extra.linseedOil" = "1 EL Leinöl darüber";
+"extra.linseedOil.d" = "+ ca. 5 g Omega-3";
+"detail.again" = "Heute nochmal gegessen";
+"detail.again.done" = "Eingetragen";
+"detail.again.hint" = "Trägt den gleichen Teller ohne neues Foto ein.";
 "week.range" = "Woche vom %@ bis %@";
 "week.streak" = "%d Tage in Folge";
 "week.free" = "%d Gratis-Fotos";
@@ -89,7 +99,7 @@
 "week.today" = "Heute";
 "week.platesCount" = "%d Teller";
 "week.noPlates.title" = "Noch kein Teller heute";
-"week.noPlates.body" = "Ein Foto genügt. Zutaten, Nährstoffe und Tausch-Ideen kommen in Sekunden.";
+"week.noPlates.body" = "Ein Foto genügt. Es wird nur kurz zur Auswertung übertragen und nicht gespeichert; alles andere bleibt auf deinem iPhone.";
 "next.label" = "Als Nächstes";
 "next.first" = "Fotografiere deinen ersten Teller";
 "next.today" = "Fotografiere deinen ersten Teller heute";
@@ -135,7 +145,7 @@
 "vegan.not" = "Enthält vermutlich Tierisches";
 "vegan.check" = "Nur eine Einschätzung vom Foto. Zutatenliste oder Nachfragen bringt Gewissheit.";
 "result.shares" = "Anteil an deinem Tagesziel";
-"result.shares.hint" = "Geschätzt aus dem Foto. Ergänzungen sind hier nicht eingerechnet.";
+"result.shares.hint" = "Schätzung aus den erkannten Zutaten. Jod und B12 kann ein Foto nicht messen. Ergänzungen sind hier nicht eingerechnet.";
 "result.swaps" = "Tausch-Ideen für diesen Teller";
 "result.swap.from" = "Statt: %@";
 "result.swap.add" = "Auf die Einkaufsliste";
@@ -239,7 +249,7 @@
 "q.ready.sub" = "Gleich siehst du, wie viel du von jedem Nährstoff am Tag brauchst.";
 "q.ready.b1" = "Persönliche Tagesziele";
 "q.ready.b2" = "Hinweis, wenn B12 fehlt";
-"q.ready.b3" = "Alles bleibt auf deinem iPhone";
+"q.ready.b3" = "Kein Konto: deine Teller und Ziele bleiben auf deinem iPhone";
 "q.finish" = "Meine Ziele zeigen";
 "journey.chart" = "Grüne Lichter je Woche";
 "journey.chart.hint" = "Ziel: alle sechs im grünen Bereich.";

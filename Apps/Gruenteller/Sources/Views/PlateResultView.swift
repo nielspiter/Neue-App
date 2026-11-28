@@ -21,9 +21,10 @@ struct PlateResultView: View {
     @State private var saved = false
     @State private var addedSwaps: Set<String> = []
     @State private var showItems = false
+    @State private var extras: Set<PlateExtra> = []
 
     private var targets: NutrientTargets { targetsStore.current }
-    private var scaled: NutrientAmounts { analysis.total.scaled(portion) }
+    private var scaled: NutrientAmounts { analysis.total.scaled(portion) + PlateExtra.total(extras) }
     private var ratios: [Nutrient: Double] {
         Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, scaled[$0] / max(targets.daily[$0], 0.0001)) })
     }
@@ -66,6 +67,7 @@ struct PlateResultView: View {
                     .padding(.top, 4)
                 headline
                 veganCard
+                extrasCard
                 sharesCard
                 if !analysis.swaps.isEmpty { swapsSection }
                 if !analysis.absorptionTip.isEmpty { absorptionCard }
@@ -175,6 +177,38 @@ struct PlateResultView: View {
                     .accessibilityElement(children: .combine)
                 }
                 Text(T("result.shares.hint")).font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Angereichertes sieht kein Foto: mit einem Tipp ergänzen, die App rechnet es auf dem Gerät dazu.
+    private var extrasCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("extra.title")).font(theme.font(.subheadline, weight: .semibold))
+                ForEach(PlateExtra.allCases) { extra in
+                    let on = extras.contains(extra)
+                    Button {
+                        Haptics.tick()
+                        withAnimation(.snappy) {
+                            if on { extras.remove(extra) } else { extras.insert(extra) }
+                        }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: on ? "checkmark.circle.fill" : "plus.circle")
+                                .font(.title3)
+                                .foregroundStyle(on ? theme.accent : .secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(extra.title).font(theme.font(.subheadline, weight: .semibold))
+                                Text(extra.detail).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
             }
         }
     }
@@ -323,7 +357,20 @@ struct PlateDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(TargetsStore.self) private var targetsStore
+    @Environment(BadgeStore.self) private var badges
     let plate: Plate
+
+    @State private var again = false
+
+    /// Gleichen Teller noch einmal eintragen, ohne neues Foto und ohne neue Auswertung (spart eine Gratis-Analyse).
+    private func eatAgain() {
+        context.insert(Plate(name: plate.name, amounts: plate.amounts, confidence: plate.confidence,
+                             veganStatus: plate.veganStatus, photo: plate.photo, swaps: plate.swaps))
+        try? context.save()
+        Haptics.success()
+        withAnimation(.spring) { again = true }
+        Achievements.evaluate(context: context, badges: badges, targets: targetsStore.current)
+    }
 
     private var ratios: [Nutrient: Double] {
         Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, plate.amounts[$0] / max(targetsStore.current.daily[$0], 0.0001)) })
@@ -349,6 +396,14 @@ struct PlateDetailView: View {
                         }
                     }
                 }
+                Button {
+                    eatAgain()
+                } label: {
+                    Label(again ? T("detail.again.done") : T("detail.again"), systemImage: again ? "checkmark" : "arrow.counterclockwise")
+                }
+                .buttonStyle(.primary)
+                .disabled(again)
+                Text(T("detail.again.hint")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 if !plate.swaps.isEmpty {
                     SectionHeader(T("result.swaps"))
                     ForEach(plate.swaps) { swap in

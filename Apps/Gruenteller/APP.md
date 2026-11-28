@@ -12,7 +12,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 | Proxy-ID | `vegan` (`proxy/src/recipes/vegan.ts`) |
 | Abos | `gruenteller.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `gruenteller.premium.monthly` (5,99 €), `gruenteller.premium.weekly` (2,49 €) |
 | Gratis | 3 Teller-Fotos; Wochen-Ampel, Einkaufsliste, Ergänzungen, Erinnerungen und Verlauf immer frei |
-| Aufbau (Zeile „Grünteller“ in `docs/VARIANTEN.md`, Welle 2) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten, Zeilen, mittig, Fragen → Ziele → Bezahlseite, Bezahlseite als Vergleichstabelle, Analyse als Liste zum Abhaken, Kamerarahmen mit Ecken, Fahrplan als nummerierte Karten, erhabene Karten, abgerundete Knöpfe mit Verlauf, schlichter Hintergrund, runde Schrift fett |
+| Aufbau (Zeile „Grünteller“ in `docs/VARIANTEN.md`, Welle 2) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten, Zeilen, mittig, Fragen → Ziele → App (Bezahlseite erst nach den 3 Gratis-Fotos, Messlatte A1), Bezahlseite als Vergleichstabelle, Analyse als Liste zum Abhaken, Kamerarahmen mit Ecken, Fahrplan als nummerierte Karten, erhabene Karten, abgerundete Knöpfe mit Verlauf, schlichter Hintergrund, runde Schrift fett |
 | Farben | Waldgrün `#3B8F5A`, Kurkuma-Gelb `#E0A526`; je Nährstoff eine eigene Farbe |
 | Datenschutz | `docs/gruenteller/privacy.html`, `docs/gruenteller/support.html` |
 
@@ -45,5 +45,6 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
   die Zielwerte (`Sources/Nutrition.swift`) und die Lebensmittel-Liste (Texte `food.*`).
 
 ## Wünsche an den Kern
+- Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21), für alle Apps im Kern.
 - Bezahlseite: Kopfbild je App (hier ein Teller) statt nur Symbol.
 - `ScanFlowConfig`: Teller aus dem Verlauf erneut einfügen ohne neues Foto (für Lieblingsgerichte).

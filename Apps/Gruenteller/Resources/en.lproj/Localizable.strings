@@ -20,7 +20,7 @@
 "nut.omega3.why" = "For heart and brain. Linseed oil, walnuts and algae oil cover your needs.";
 "light.green" = "On track";
 "light.yellow" = "A bit low";
-"light.red" = "Gap";
+"light.red" = "Little logged";
 "light.empty" = "No data yet";
 "sup.b12" = "Vitamin B12";
 "sup.iodine" = "Iodine tablet";
@@ -77,6 +77,16 @@
 "food.chia.d" = "about 1.8 g omega-3 per tablespoon";
 "food.algaeoil" = "Algae oil (DHA/EPA)";
 "food.algaeoil.d" = "provides long-chain omega-3 directly";
+"extra.title" = "What the photo can't see";
+"extra.iodisedSalt" = "Cooked with iodised salt";
+"extra.iodisedSalt.d" = "+ about 30 µg iodine";
+"extra.fortifiedDrink" = "A glass of plant drink with calcium and B12";
+"extra.fortifiedDrink.d" = "200 ml: + about 240 mg calcium, 0.8 µg B12";
+"extra.linseedOil" = "1 tbsp linseed oil on top";
+"extra.linseedOil.d" = "+ about 5 g omega-3";
+"detail.again" = "Ate this again today";
+"detail.again.done" = "Logged";
+"detail.again.hint" = "Logs the same plate without a new photo.";
 "week.range" = "Week of %@ to %@";
 "week.streak" = "%d-day streak";
 "week.free" = "%d free photos";
@@ -89,7 +99,7 @@
 "week.today" = "Today";
 "week.platesCount" = "%d plates";
 "week.noPlates.title" = "No plate yet today";
-"week.noPlates.body" = "One photo is enough. Ingredients, nutrients and swap ideas arrive in seconds.";
+"week.noPlates.body" = "One photo is enough. It is sent briefly for analysis and not stored; everything else stays on your iPhone.";
 "next.label" = "Next up";
 "next.first" = "Snap your first plate";
 "next.today" = "Snap your first plate today";
@@ -135,7 +145,7 @@
 "vegan.not" = "Probably contains animal products";
 "vegan.check" = "Only an estimate from the photo. The ingredient list or asking brings certainty.";
 "result.shares" = "Share of your daily target";
-"result.shares.hint" = "Estimated from the photo. Supplements are not included here.";
+"result.shares.hint" = "Estimate from the recognised ingredients. A photo cannot measure iodine or B12. Supplements are not included here.";
 "result.swaps" = "Swap ideas for this plate";
 "result.swap.from" = "Instead of: %@";
 "result.swap.add" = "Add to shopping list";
@@ -239,7 +249,7 @@
 "q.ready.sub" = "In a moment you'll see how much of each nutrient you need per day.";
 "q.ready.b1" = "Personal daily targets";
 "q.ready.b2" = "A heads-up if B12 is missing";
-"q.ready.b3" = "Everything stays on your iPhone";
+"q.ready.b3" = "No account: your plates and targets stay on your iPhone";
 "q.finish" = "Show my targets";
 "journey.chart" = "Green lights per week";
 "journey.chart.hint" = "Goal: all six on track.";

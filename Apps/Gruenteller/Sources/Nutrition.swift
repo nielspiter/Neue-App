@@ -340,3 +340,29 @@ final class TargetsStore {
         }
     }
 }
+
+/// Was ein Foto nicht zeigen kann: angereicherte Zutaten. Der Nutzer tippt sie an, die App rechnet sie auf dem Gerät dazu.
+enum PlateExtra: String, CaseIterable, Identifiable, Sendable {
+    /// Mit Jodsalz gekocht (etwa 1,5 g Salz je Portion, ca. 20 µg Jod je Gramm).
+    case iodisedSalt
+    /// 200 ml Pflanzendrink mit Calcium und B12 (typisch 120 mg Calcium und 0,4 µg B12 je 100 ml).
+    case fortifiedDrink
+    /// 1 Esslöffel Leinöl (ca. 5 g Omega-3).
+    case linseedOil
+
+    var id: String { rawValue }
+    var title: String { T("extra.\(rawValue)") }
+    var detail: String { T("extra.\(rawValue).d") }
+
+    var amounts: NutrientAmounts {
+        switch self {
+        case .iodisedSalt: return NutrientAmounts(iodine: 30)
+        case .fortifiedDrink: return NutrientAmounts(kcal: 70, protein: 6, calcium: 240, b12: 0.8)
+        case .linseedOil: return NutrientAmounts(kcal: 90, omega3: 5)
+        }
+    }
+
+    static func total(_ extras: Set<PlateExtra>) -> NutrientAmounts {
+        extras.reduce(NutrientAmounts.zero) { $0 + $1.amounts }
+    }
+}

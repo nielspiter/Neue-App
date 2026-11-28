@@ -134,4 +134,12 @@ final class GruentellerTests: XCTestCase {
         XCTAssertEqual(Light.from(ratio: 0.7), .yellow)
         XCTAssertEqual(Light.from(ratio: 0.2), .red)
     }
+
+    func testExtrasAddUpLocally() {
+        let total = PlateExtra.total([.iodisedSalt, .fortifiedDrink])
+        XCTAssertEqual(total.iodine, 30)
+        XCTAssertEqual(total.calcium, 240)
+        XCTAssertEqual(total.b12, 0.8, accuracy: 0.001)
+        XCTAssertEqual(PlateExtra.total([]), .zero)
+    }
 }

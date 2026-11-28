@@ -23,7 +23,7 @@ enum AppRecipe {
             onboardingProgress: .segments,
             onboardingOptions: .rows,
             onboardingCentered: true,
-            entry: .planThenPaywall,
+            entry: .planThenMain,
             paywall: .comparison,
             discovery: .checklist,
             captureFrame: .corners,
