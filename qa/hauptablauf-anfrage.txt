@@ -1,0 +1,2 @@
+# Hauptablauf im Simulator (Messlatte 3.2 Nr. 28/33). Zeile: App und Commons-Dateinamen der Fotos mit | getrennt (je Foto ein Teil).
+Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg
