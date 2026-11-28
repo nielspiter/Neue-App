@@ -67,6 +67,11 @@ Für jedes Abo einen Anzeigenamen und eine kurze Beschreibung eintragen (DE und 
 
 ## Schritt 2: KI-Dienst und Proxy
 
+> **Erledigt am 28.11.2026.** Der Vermittler läuft bei Cloudflare, und ein Probelauf hat für alle zehn Apps eine
+> echte Auswertung geliefert. Der Probelauf wiederholt sich automatisch bei jeder Änderung am Vermittler
+> (Lauf „Proxy veröffentlichen“). Die Apps nutzen die echte Auswertung, sobald sie über TestFlight gebaut werden
+> (Schritt 1 und 3); in den automatischen Bildschirmfotos bleiben Beispiel-Daten.
+
 ### 2a. OpenAI (KI für die Foto-Auswertung)
 1. https://platform.openai.com/signup → Konto anlegen.
 2. **Billing** → 10 $ Guthaben aufladen (reicht für tausende Fotos), automatisches Aufladen aus lassen.
