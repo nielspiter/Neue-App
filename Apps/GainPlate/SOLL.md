@@ -174,6 +174,15 @@ Aus den Gewichtseinträgen der letzten 4 Wochen (mindestens 2, 10 Tage Abstand) 
 ihn mit dem Plan und schlägt ein neues Tagesziel vor (höchstens +250 oder −200 kcal, nie unter 1,2 × Grundumsatz, bei
 Essstörung in der Vorgeschichte nie weniger). Der Nutzer übernimmt oder lehnt ab; danach eine Woche Ruhe. Belegstufe: Code und Tests.
 
+**Belege aus den Bildschirmfotos (CI-Lauf 46178463731, Stand 35b7596, 28.11. 20:40 Wien)**
+- *Foto* belegt: Zustimmung vor dem ersten Foto mit Dienst „OpenAI“ und A17-Satz (`GainPlate-3b-zustimmung.jpg`, A17/A21);
+  Ergebnis mit Spanne 510–780 kcal, „Mittel sicher“ mit Begründung, „KI-Schätzung aus dem Foto“ und Fett-Frage
+  (`GainPlate-4-ergebnis.jpg`, A7, A8, A13, B1.1, B1.2); Auffüll-Vorschläge und nächster Schritt (`GainPlate-3-start.jpg`, A14);
+  Wochen-Abgleich mit Vorschlag und Quelle (`GainPlate-5-fortschritt.jpg`); Plan ohne Zieldatum-Versprechen
+  (`GainPlate-2-plan.jpg`); Kündigen im Profil (`GainPlate-6-profil.jpg`, A6); dunkler Modus (`GainPlate-8-start-dunkel.jpg`).
+- *Nicht belegbar am Foto:* Bezahlseite zeigt im Simulator „Die Abos konnten gerade nicht geladen werden“, Preis und
+  Testphase fehlen deshalb (A3, A4 bleiben offen, braucht eine StoreKit-Testdatei im Kern oder einen Testkauf).
+
 **Tabellen in der App**
 
 | Tabelle | Quelle | Geltung | Stand | Ablauf |

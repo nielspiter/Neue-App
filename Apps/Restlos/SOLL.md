@@ -186,6 +186,15 @@ verbrauchen, was bald schlecht wird, und nur Zutaten nutzen, die er abgehakt hat
 | Abo oder Einmalkauf | Abo, aber niedrig: Vorschlag 14,99 € im Jahr / 2,99 € im Monat, kein Wochenabo (`APP.md`). Prüfen: Guthaben-Paket wie Restlos Glücklich |
 | Zurückstellen, wenn | der Namenskonflikt mit „Restlos Glücklich“ nicht lösbar ist oder Sperrfehler bleiben |
 
+**Belege aus den Bildschirmfotos (CI-Lauf 46178463731, Stand 35b7596, 28.11. 20:20 Wien)**
+- *Foto* belegt: Zustimmung mit „OpenAI“ und A17-Satz (`Restlos-3b-zustimmung.jpg`, A17/A21); Menüleiste mit vier
+  Reitern ohne Überdeckung (`Restlos-4-einkaufsliste.jpg`, `Restlos-5-fortschritt.jpg`); Profil mit Kündigen und Export
+  (`Restlos-6-profil.jpg`, A6, A17); Bezahlseite „Weniger Reste wegwerfen, jede Woche“ mit Vergleich gratis/Premium
+  (`Restlos-7-bezahlseite.jpg`); dunkler Modus (`Restlos-8-start-dunkel.jpg`); Thünen-Quelle mit Jahr (`Restlos-2-plan.jpg`, A13).
+- *Fehler gefunden:* `Restlos-3-start.jpg` und `Restlos-4-vorrat.jpg` waren weiß (wohl zu früh aufgenommen); die beiden
+  Aufnahmen kommen jetzt später in `screenshots.txt`. `Restlos-9-ergebnis.jpg` zeigt noch den Analyse-Moment statt der Rezepte.
+- *Nicht belegbar am Foto:* Preis auf der Bezahlseite (Abos im Simulator nicht geladen, A3/A4 offen).
+
 **Tabellen in der App**
 
 | Tabelle | Quelle | Geltung | Stand | Ablauf |
