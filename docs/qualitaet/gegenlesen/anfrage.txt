@@ -1,2 +1,3 @@
-# Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 2, 2026-11-28: Erwiderung auf die Stellungnahme)
+# Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 3, 2026-11-28: Erwiderung und Gesamtbewertung aller Unterlagen)
 vorgaben-runde2: docs/qualitaet/gegenlesen/vorgaben.md docs/qualitaet/gegenlesen/vorgaben-antwort-1.md docs/MESSLATTE.md docs/SCHLEIFE.md docs/ERLEBNIS_KENNZAHLEN.md
+gesamt-unterlagen: docs/PROJEKTWISSEN.md docs/KONZEPT.md docs/SOLL_VORLAGE.md docs/VARIANTEN.md docs/ERKENNTNISSE.md docs/RUNDEN.md CLAUDE.md
