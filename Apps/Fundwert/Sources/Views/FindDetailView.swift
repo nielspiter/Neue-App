@@ -18,8 +18,6 @@ struct FindDetailView: View {
     @State private var confirmDelete = false
     @State private var showRefine = false
     @State private var showAsk = false
-    @State private var showReminder = false
-    @State private var reminderDenied = false
     @State private var showPaid = false
     @State private var paidText = ""
 
@@ -36,7 +34,6 @@ struct FindDetailView: View {
                         if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
                     }
                     if find.isFleaFind { fleaInfo } else { acquisition }
-                    reminderCard
                     notes
                     if let analysis = find.analysis {
                         ShareLink(item: Valuation.listingText(for: analysis, ownerFacts: find.ownerFacts),
@@ -92,24 +89,6 @@ struct FindDetailView: View {
         .sheet(isPresented: $showRefine) {
             RefineSheet(find: find) { save() }
         }
-        .confirmationDialog(T("reminder.choose"), isPresented: $showReminder, titleVisibility: .visible) {
-            ForEach(FindReminder.allCases) { kind in
-                Button(kind.title) { Task { await setReminder(kind) } }
-            }
-            if find.reminderAt != nil {
-                Button(T("reminder.cancel"), role: .destructive) {
-                    FindReminder.cancel(for: find)
-                    find.reminderAt = nil
-                    find.reminderRaw = ""
-                    save()
-                }
-            }
-        }
-        .alert(T("reminder.denied.title"), isPresented: $reminderDenied) {
-            Button(T("common.ok")) {}
-        } message: {
-            Text(T("reminder.denied.body"))
-        }
         .sheet(isPresented: $showAsk, onDismiss: save) {
             AskSheet(find: find)
         }
@@ -150,37 +129,6 @@ struct FindDetailView: View {
                 dismiss()
             }
         }
-    }
-
-    /// Erinnerung an den nächsten Schritt (Belegfoto, Gutachter, Verkauf), nur als Mitteilung auf dem iPhone.
-    private var reminderCard: some View {
-        Button { showReminder = true } label: {
-            HStack(spacing: 14) {
-                Image(systemName: find.reminderAt == nil ? "bell" : "bell.badge.fill")
-                    .font(.title3).foregroundStyle(theme.accent).frame(width: 30)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("reminder.card.title")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
-                    if let date = find.reminderAt, let kind = FindReminder(rawValue: find.reminderRaw) {
-                        Text(T("reminder.card.set", kind.title, date.formatted(date: .abbreviated, time: .omitted)))
-                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    } else {
-                        Text(T("reminder.card.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    }
-                }
-                Spacer(minLength: 4)
-            }
-            .padding(14)
-            .cardSurface()
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func setReminder(_ kind: FindReminder) async {
-        FindReminder.cancel(for: find)
-        guard let date = await kind.schedule(for: find) else { reminderDenied = true; return }
-        find.reminderRaw = kind.rawValue
-        find.reminderAt = date
-        save()
     }
 
     /// Frage zum Stück stellen (Pflege, Verkauf, Marke, Nachbau …), mit Verlauf.

@@ -278,9 +278,6 @@ final class Find {
     var ownerFacts: String = ""
     /// Fragen des Besitzers zu diesem Stück mit den Antworten (JSON, nur auf dem Gerät).
     var questionsData: Data?
-    /// Geplante Erinnerung (Art und Datum); nil = keine.
-    var reminderRaw: String = ""
-    var reminderAt: Date?
 
     init(analysis: AntiqueAnalysis, photo: Data?, askingPrice: Double = 0) {
         self.title = analysis.object.title

@@ -207,31 +207,6 @@ enum Valuation {
         var estimate: PriceEstimate { PriceEstimate(low: low, typical: typical, high: high, currency: currency) }
     }
 
-    /// Ein Punkt im Wert-Verlauf: geschätzte Spanne der Sammlung an einem Tag.
-    struct HistoryPoint: Equatable, Identifiable {
-        var date: Date
-        var low: Double
-        var high: Double
-        var id: Date { date }
-    }
-
-    /// Wert-Verlauf der Sammlung: an jedem Tag, an dem ein Stück dazukam, die Summe aller bis dahin aufgenommenen
-    /// Stücke (nach heutigem Stand der Schätzung bzw. des Gutachtens). Verkaufte und unklare Stücke zählen wie in
-    /// `totals(of:)` nicht mit. Mehrere Stücke am selben Tag ergeben einen Punkt.
-    static func history(of finds: [Find], calendar: Calendar = .current) -> [HistoryPoint] {
-        let sorted = finds.sorted { $0.createdAt < $1.createdAt }
-        var points: [HistoryPoint] = []
-        var included: [Find] = []
-        for find in sorted {
-            included.append(find)
-            let day = calendar.startOfDay(for: find.createdAt)
-            let sum = totals(of: included)
-            let point = HistoryPoint(date: day, low: sum.low, high: sum.high)
-            if let last = points.last, last.date == day { points[points.count - 1] = point } else { points.append(point) }
-        }
-        return points
-    }
-
     /// Gesamtwert der Sammlung. Ein eingetragenes Gutachten ersetzt die Schätzung des Stücks.
     static func totals(of finds: [Find]) -> Totals {
         var totals = Totals()

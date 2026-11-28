@@ -246,7 +246,7 @@ Was sich seit der Prüfung geändert hat (Runde 4, eigener Zweig, Belegfotos fol
 
 1. Direktvergleich mit ChatGPT (Nr. 24) über den Modellvergleich des Test-Strangs, je 10 Fotos Antiquitäten und Möbel.
 2. KI-Testfotos neu laufen lassen (feste Preisstufen, Möbel, Nachbau, Alltagsware), Ergebnis hier eintragen.
-3. Vorlagen-Blatt (unten): PDF-Export (Kern-Wunsch) und Nachweis am Gerät.
+3. Familie Wiederwert (seit 28.11. 23:30): Sammlung, Wert-Verlauf, Erinnerungen und Export kommen als Familien-Baustein; hier nur Soll, Rezept-Qualität und Fehler. Offen nach dem Familien-Muster: Beispiel-Einträge mit echten, frei nutzbaren Fotos (Wikimedia ist aus dieser Arbeitsumgebung gesperrt, also über die CI holen).
 4. Fotos der Schwester-Apps nebeneinander prüfen (Nr. 28), vor allem Kartenwert und Wiederwert.
 
 ## Vorlagen-Blatt (Messlatte 3.2 Nr. 27, 29, 33)
@@ -265,8 +265,8 @@ Foto“ (MD, beste Umsetzung)**, **AntiqSnap (AS, größte Verbreitung)**, **Cur
 | Sammlung mit Gesamtwert | AS, CU | Spanne statt Zahl, Zeitstrahl, nach Art, Möbel; Sortieren | gebaut |
 | Fertiger Verkaufstext | FD | eigener Text ohne Echtheitsaussage, Mängel immer drin | gebaut (Runde 3) |
 | Export und Sicherung | CU | Bestandsliste, Mappe, Sicherung als Datei, alles gratis | gebaut; PDF fehlt (Kern) |
-| Erinnerungen | CU (Sammel-Ziele) | je Stück: Belegfoto nachreichen, Gutachter anfragen, Verkauf angehen (Mitteilung auf dem iPhone) | gebaut (Runde 4) |
-| Wert-Verlauf der Sammlung | AS | Band von unterer bis oberer Schätzung je Tag, kein Marktverlauf vorgetäuscht | gebaut (Runde 4) |
+| Erinnerungen | CU (Sammel-Ziele) | – | kommt mit dem Familien-Baustein (Champion Wiederwert), nicht selbst bauen |
+| Wert-Verlauf der Sammlung | AS | – | kommt mit dem Familien-Baustein (Champion Wiederwert), nicht selbst bauen |
 | **Nachteile, die wir weglassen** | AS, VS, AQ | keine Echtheitsurteile, keine Einzelzahlen, kein Wochenabo, keine Testphase, die still zur Jahresrechnung wird, gleiches Stück gleiche Zahlen | gebaut |
 | **Eigenes** | – | Flohmarkt-Modus mit Kaufgrenze, Gutachter-Ansage, geführte Zusatzfotos, Merkmal-Checkliste mit Belegfotos, Bereich Möbel mit Herrichten-Rechnung | gebaut |
 
