@@ -210,6 +210,13 @@ enum SafetyRules {
         return decided == .unclear ? .caution : decided
     }
 
+    /// Gelb ohne Frage bei einem Mengen-Risiko (Koffein, Quecksilber, Vitamin A, Kräuter, Süßstoff): „In Maßen“.
+    /// Keine vierte Farbe, nur ein genaueres Wort für Gelb.
+    static func isModerate(_ item: FoodItem, level: Verdict) -> Bool {
+        level == .caution && decidingQuestion(item) == nil
+            && ["caffeine", "mercury", "vitamin_a", "herbal", "sweetener"].contains(item.risk)
+    }
+
     /// Kommt die Einstufung aus der Tabelle auf dem Gerät?
     static func fromTable(_ item: FoodItem) -> LexiconEntry? { Lexicon.match(item.name) }
 

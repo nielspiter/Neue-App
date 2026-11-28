@@ -127,4 +127,80 @@ final class StilfadenTests: XCTestCase {
         XCTAssertEqual(ClosetBackup.newPieces(back, existing: []).count, 1)
         XCTAssertThrowsError(try ClosetBackup.decode(Data("{\"app\":\"andere\"}".utf8)))
     }
+
+    func testBackupKeepsPhotos() throws {
+        var piece = ClosetBackup.Piece(uid: UUID(), name: "Bluse", category: "top", colorName: "Weiß", colorHex: "#F4F2EE",
+                                       pattern: "plain", material: "", formality: 3, warmth: "light", occasions: "work",
+                                       price: nil, wearCount: 0, lastWorn: nil, addedAt: Date(timeIntervalSince1970: 1_700_000_000))
+        piece.photo = Data([0xFF, 0xD8, 0xFF, 0x00, 0x42])
+        let backup = ClosetBackup(createdAt: Date(timeIntervalSince1970: 1_700_000_000), pieces: [piece], worn: [])
+        let back = try ClosetBackup.decode(ClosetBackup.encoder().encode(backup))
+        XCTAssertEqual(back.pieces.first?.photo, piece.photo)
+    }
+
+    private func demo() throws -> OutfitAnalysis {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "DemoOutfit", withExtension: "json")
+            ?? Bundle.main.url(forResource: "DemoOutfit", withExtension: "json"))
+        return try JSONDecoder().decode(OutfitAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    func testCorrectionsApplyLocally() throws {
+        let analysis = try demo()
+        var edits = analysis.items.enumerated().map { PieceEdit(index: $0.offset, item: $0.element) }
+        XCTAssertEqual(Corrections.apply(edits, to: analysis), analysis)
+        edits[0].removed = true
+        edits[2].name = "Schwarze Jeans"
+        edits[2].colorHex = "#1B1B1D"
+        edits[2].colorName = "Schwarz"
+        let fixed = Corrections.apply(edits, to: analysis)
+        XCTAssertEqual(fixed.items.count, analysis.items.count - 1)
+        let jeans = try XCTUnwrap(fixed.items.first { $0.name == "Schwarze Jeans" })
+        XCTAssertEqual(jeans.colorHex, "#1B1B1D")
+        XCTAssertEqual(jeans.confidence, "sure")
+        XCTAssertEqual(jeans.ownedMatch, "")
+        XCTAssertFalse(fixed.items.contains { $0.name == analysis.items[0].name })
+    }
+
+    func testCorrectionSummaryFitsProxyLimit() throws {
+        let analysis = try demo()
+        var edits = analysis.items.enumerated().map { PieceEdit(index: $0.offset, item: $0.element) }
+        XCTAssertEqual(Corrections.summary(edits, original: analysis.items, note: ""), "")
+        edits[1].removed = true
+        edits[3].material = "Leder"
+        let text = Corrections.summary(edits, original: analysis.items, note: String(repeating: "lang ", count: 100))
+        XCTAssertTrue(text.contains("Piece 2"))
+        XCTAssertTrue(text.contains("not in the photo"))
+        XCTAssertTrue(text.contains("Leder"))
+        XCTAssertLessThanOrEqual(text.count, 290)
+    }
+
+    func testEverySuggestionHasAReason() {
+        let pieces = [piece(.top, "#C62828", formality: 1), piece(.top, "#2E7D4F", formality: 5),
+                      piece(.bottom, "#E8B931", formality: 5), piece(.bottom, "#2F6FD1", formality: 1)]
+        for occasion in Occasion.allCases {
+            for weather in Weather.allCases {
+                for suggestion in OutfitPlanner.suggest(from: pieces, occasion: occasion, weather: weather) {
+                    XCTAssertFalse(suggestion.reasons.isEmpty, "\(occasion) \(weather)")
+                }
+            }
+        }
+    }
+
+    func testWearCalendar() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        calendar.firstWeekday = 2
+        let day = { (d: Int, m: Int) in calendar.date(from: DateComponents(year: 2026, month: m, day: d, hour: 9))! }
+        let marks = WearCalendar.days([day(3, 11), day(3, 11), day(28, 11), day(1, 12)], in: day(15, 11), calendar: calendar)
+        XCTAssertEqual(marks, [3: 2, 28: 1])
+        let layout = WearCalendar.layout(for: day(15, 11), calendar: calendar)
+        XCTAssertEqual(layout.count, 30)
+        XCTAssertEqual(layout.leading, 6) // 1. November 2026 ist ein Sonntag
+    }
+
+    func testStarterPiecesAreUniqueAndCoverBasics() {
+        XCTAssertEqual(Set(StarterPiece.all.map(\.key)).count, StarterPiece.all.count)
+        let categories = Set(StarterPiece.all.map(\.category))
+        XCTAssertTrue(categories.isSuperset(of: [.top, .bottom, .shoes]))
+    }
 }

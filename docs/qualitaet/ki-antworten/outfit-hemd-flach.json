@@ -12,7 +12,7 @@
     "name": "Weißes T-Shirt",
     "category": "top",
     "color_name": "Weiß",
-    "color_hex": "#F5F5F0",
+    "color_hex": "#FFFFFF",
     "pattern": "plain",
     "material": "",
     "formality": 1,
@@ -30,45 +30,45 @@
    "verdict": "Schlicht und sauber",
    "colors": "strong",
    "coherence": "good",
-   "occasion_match": "strong",
+   "occasion_match": "good",
    "colors_why": "Das einfarbige Weiß wirkt klar und unkompliziert.",
-   "coherence_why": "Das einfache T-Shirt ist in Form und Material optisch stimmig und sehr konsistent.",
-   "occasion_why": "Ein weißes T-Shirt passt sehr gut zu einem lässigen Alltagslook.",
+   "coherence_why": "Die lockere T-Shirt-Form ist in sich stimmig und sehr alltagstauglich.",
+   "occasion_why": "Für einen lässigen, entspannten Anlass passt das weiße T-Shirt gut.",
    "confidence": "high",
-   "summary": "Ein sehr minimalistischer, clean wirkender Look. Für den Alltag funktioniert das T-Shirt gut, wirkt aber bewusst sehr reduziert."
+   "summary": "Ein sehr schlichtes, minimalistisches Teil, das leicht zu kombinieren ist. Für casual wirkt es passend und unkompliziert."
   },
   "strengths": [
-   "Klarer, zeitloser Look",
-   "Vielseitige Farbe",
-   "Sehr alltagstauglich"
+   "Klares, einfarbiges Design",
+   "Vielseitig kombinierbar",
+   "Lässige, einfache Silhouette"
   ],
   "improvements": [
    {
-    "tip": "Mit einer Hose in dunklerem Ton bekommt der Look mehr Kontrast.",
+    "tip": "Für mehr Spannung eine Schicht hinzufügen.",
     "swap_from": "Weißes T-Shirt",
-    "swap_to": "Dunkle Jeans"
+    "swap_to": "Eine offene Overshirt- oder Hemdschicht"
    },
    {
-    "tip": "Ein leichtes Overshirt oder eine Jacke würde den Look vollständiger machen.",
-    "swap_from": "",
-    "swap_to": "Leichte Jacke"
+    "tip": "Mit farbigen Hosen oder Accessoires mehr Kontrast setzen.",
+    "swap_from": "Weißes T-Shirt",
+    "swap_to": "Dunkle Jeans oder farbige Shorts"
    }
   ],
   "pairings": [
    {
     "owned_piece": "Jeans",
-    "idea": "Mit einer Jeans wird der Look sofort alltagstauglicher."
+    "idea": "Mit Jeans wirkt es klassisch und unkompliziert."
    },
    {
-    "owned_piece": "Sneakers",
-    "idea": "Mit Sneakers bleibt der Stil lässig und sauber."
+    "owned_piece": "Sneaker",
+    "idea": "Mit Sneakern bleibt der Look sportlich und alltagstauglich."
    },
    {
     "owned_piece": "Hoodie",
-    "idea": "Mit einem Hoodie wird es entspannter und etwas wärmer."
+    "idea": "Mit einem Hoodie darüber wird es entspannter und etwas wärmer."
    }
   ],
-  "care_tip": "Weißes Baumwollshirt am besten kalt waschen und getrennt von dunkler Wäsche.",
-  "note": "Das Foto zeigt nur das Oberteil, daher bewerte ich den Look als Einzelteil im Outfit-Kontext."
+  "care_tip": "Weißes Baumwollshirt am besten hell und schonend waschen, damit es lange klar bleibt.",
+  "note": ""
  }
 }

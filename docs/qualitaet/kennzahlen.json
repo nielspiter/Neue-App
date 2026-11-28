@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 19:57 UTC",
+ "stand": "2026-11-28 20:01 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -539,12 +539,12 @@
    "werte": {
     "freigabe_sperrfehler": 1,
     "freigabe_quote": 0.857,
-    "erkennungsrate": 0.7,
+    "erkennungsrate": 0.529,
     "wiederholbarkeit": null,
     "fehlfoto_ablehnung": 1.0,
-    "dauer_mittel_s": 3.2,
-    "dauer_max_s": 6.4,
-    "kosten_cent_mittel": 0.34,
+    "dauer_mittel_s": 2.6,
+    "dauer_max_s": 4.0,
+    "kosten_cent_mittel": 0.31,
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
@@ -553,8 +553,8 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.77,
-    "aehnlichkeit_text": 0.01
+    "aehnlichkeit_bild": 0.781,
+    "aehnlichkeit_text": 0.009
    }
   },
   "Verkaufsklar": {

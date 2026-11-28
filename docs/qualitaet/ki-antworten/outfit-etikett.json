@@ -14,27 +14,30 @@
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es ist nur ein Pflegeetikett zu sehen, keine Kleidungsstücke oder Farbkombinationen.",
-   "coherence_why": "Ohne sichtbare Kleidung kann ich Passform oder Zusammenspiel nicht beurteilen.",
-   "occasion_why": "Das Foto zeigt kein Outfit, daher ist keine Anlassbewertung möglich.",
-   "confidence": "low",
-   "summary": "Ich sehe nur ein Pflegeetikett und keinen tragbaren Kleidungsartikel. Bitte lade ein Foto hoch, auf dem das ganze Outfit gut sichtbar ist."
+   "colors_why": "Zu sehen ist nur ein Pflegeetikett, keine tragbaren Kleidungsstücke.",
+   "coherence_why": "Ohne sichtbare Kleidung lässt sich das Zusammenspiel der Teile nicht beurteilen.",
+   "occasion_why": "Das Foto zeigt nur ein Label, daher kann kein Anlass bestimmt werden.",
+   "confidence": "high",
+   "summary": "Auf dem Bild ist nur das Pflegeetikett eines Kleidungsstücks zu sehen. Für eine Outfit-Bewertung brauche ich ein Foto, auf dem die Kleidung sichtbar ist."
   },
-  "strengths": [],
+  "strengths": [
+   "Das Etikett ist gut lesbar.",
+   "Die Aufnahme ist nah und scharf."
+  ],
   "improvements": [
    {
-    "tip": "Mach ein weiteres Foto mit dem kompletten Outfit im Bild.",
+    "tip": "Bitte ein Foto machen, auf dem das ganze Outfit zu sehen ist.",
     "swap_from": "",
-    "swap_to": "Ein gut ausgeleuchtetes Ganzkörper- oder Komplettoutfit-Foto"
+    "swap_to": "Etwas weiter weg fotografieren"
    },
    {
-    "tip": "Achte darauf, dass Kleidung, Schuhe und ggf. Tasche sichtbar sind.",
+    "tip": "Mehr Licht hilft, damit die Kleidung klar erkennbar ist.",
     "swap_from": "",
-    "swap_to": "Ein Bild mit den sichtbaren Kleidungsstücken"
+    "swap_to": "Bessere Beleuchtung"
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Es ist nur ein Pflegeetikett zu sehen, kein Outfit."
+  "note": "Es ist nur das Pflegeetikett sichtbar, nicht das Outfit."
  }
 }

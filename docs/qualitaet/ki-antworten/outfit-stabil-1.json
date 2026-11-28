@@ -10,25 +10,35 @@
   "items": [],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Kein Outfit sichtbar",
+   "verdict": "Kein Outfit erkennbar",
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Im Bild ist keine Kleidung erkennbar, sondern ein technisches Objekt.",
-   "coherence_why": "Es sind keine Kleidungsstücke zu sehen, die zusammen beurteilt werden könnten.",
-   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass bewerten.",
+   "colors_why": "Es sind keine Kleidungsstücke sichtbar, nur ein technisches Möbel/Objekt.",
+   "coherence_why": "Ohne sichtbare Kleidung kann ich keine Kombination oder Abstimmung beurteilen.",
+   "occasion_why": "Das Bild zeigt kein Outfit, daher lässt sich kein Anlass bewerten.",
    "confidence": "high",
-   "summary": "Auf dem Foto ist kein Outfit zu sehen, sondern ein antikes Gerät. Lade bitte ein Bild mit sichtbarer Kleidung oder einem ganzen Outfit hoch."
+   "summary": "Ich sehe in diesem Foto keine Kleidung, sondern ein technisches Objekt. Lade bitte ein Bild hoch, auf dem das ganze Outfit sichtbar ist."
   },
   "strengths": [
-   "Das Bild ist klar und scharf.",
-   "Das Objekt ist deutlich erkennbar."
+   "Das Objekt ist klar erkennbar und gut im Bild.",
+   "Die Aufnahme ist scharf genug für die Analyse des Motivs."
   ],
   "improvements": [
    {
-    "tip": "Fotografiere das ganze Outfit bei gutem Licht.",
+    "tip": "Bitte ein Foto mit sichtbarer Kleidung hochladen.",
     "swap_from": "",
-    "swap_to": "Ein vollständiges Outfitfoto"
+    "swap_to": "Ganzes Outfit im Bild"
+   },
+   {
+    "tip": "Mehr Abstand nehmen, damit Oberteil, Hose/Rock und Schuhe zu sehen sind.",
+    "swap_from": "",
+    "swap_to": "Weiter zurückgehen"
+   },
+   {
+    "tip": "Für besseres Licht sorgen, falls Kleidung schwer erkennbar ist.",
+    "swap_from": "",
+    "swap_to": "Helleres Foto"
    }
   ],
   "pairings": [],

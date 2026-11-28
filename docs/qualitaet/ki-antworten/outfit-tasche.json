@@ -1,0 +1,70 @@
+{
+ "foto": {
+  "title": "File:Handbag (drawing).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Handbag_(drawing).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Handbag_%28drawing%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Schwarze Handtasche",
+    "category": "bag",
+    "color_name": "schwarz",
+    "color_hex": "#000000",
+    "pattern": "striped",
+    "material": "",
+    "formality": 3,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "work",
+     "date"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Schlicht und tragbar",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Die schwarze Tasche wirkt farblich sehr vielseitig und unaufdringlich.",
+   "coherence_why": "Form und Material wirken stimmig für eine strukturierte Alltagstasche.",
+   "occasion_why": "Als einzelne Tasche passt sie gut zu einem legeren oder alltagstauglichen Look.",
+   "confidence": "medium",
+   "summary": "Ich sehe nur eine schwarze Handtasche, daher bewerte ich nur dieses Teil. Sie wirkt schlicht, vielseitig und gut für den Alltag geeignet."
+  },
+  "strengths": [
+   "Zeitlose schwarze Farbe",
+   "Strukturierte Form",
+   "Vielseitig kombinierbar"
+  ],
+  "improvements": [
+   {
+    "tip": "Wenn du das komplette Outfit bewerten willst, lade ein Foto mit allen Kleidungsstücken hoch.",
+    "swap_from": "",
+    "swap_to": "Ganzes Outfit sichtbar machen"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Weiße Bluse",
+    "idea": "Zusammen mit einer hellen Bluse wirkt die Tasche sauber und elegant."
+   },
+   {
+    "owned_piece": "Jeans",
+    "idea": "Mit Jeans entsteht ein unkomplizierter Alltagslook."
+   },
+   {
+    "owned_piece": "Schwarzer Blazer",
+    "idea": "Mit einem schwarzen Blazer wirkt der Look stimmiger und etwas formeller."
+   }
+  ],
+  "care_tip": "Die Oberfläche regelmäßig vorsichtig abwischen und trocken lagern.",
+  "note": "Es ist nur eine Tasche zu sehen, keine vollständige Outfit-Kombination."
+ }
+}
