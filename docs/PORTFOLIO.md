@@ -9,6 +9,8 @@ Ranglisten) sind Geschichte. Beschlüsse trifft der Inhaber; alles andere hier i
   Produkt. Für aufgehende Apps wird keine eigene Store-Seite und keine Einreichung mehr vorbereitet; Code und Rezepte
   dürfen übernommen werden.
 - Träger Wiederwert und Fundwert: Vorschlag, noch nicht ausdrücklich bestätigt.
+- Kaufart: 7 Tage kostenlos testen, danach Abo, als Standard für alle Apps (Messlatte Nr. 23). Die Spalte
+  „Zahlmodell“ unten ist die abweichende Meinung des Gegenlesers, kein Beschluss.
 - Einreichen eilt nicht. Bewertung und Gegenlesen nur mit dem stärksten OpenAI-Modell, sparsam (siehe SCHLEIFE).
 
 ## Urteil des Gegenlesers je App (Vorschlag, noch nicht entschieden)

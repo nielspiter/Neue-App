@@ -258,6 +258,11 @@ Nur die letzte Stufe schließt den Befund für die App.
 **22. Erst ein vollständiger Pilot.** Eine App wird vom Soll bis zur belegten Freigabe geführt, bevor weitere
 Prüfrunden für die ganze Familie laufen. Welche App, steht in `docs/PORTFOLIO.md`.
 
+**23. Kaufart (Entscheidung des Inhabers, 28.11.2026).** Standard für alle Apps: 7 Tage kostenlos testen, danach
+Abo. Preis und Datum der ersten Abbuchung stehen klar sichtbar vor dem Start der Probezeit, Kündigen ist erklärt, kein
+Wochenabo. Der Gegenleser hält bei seltenem Anlass Einmalkauf oder Paket für passender; ob es das bei einzelnen Apps
+zusätzlich gibt, ist offen und entscheidet der Inhaber. Zahlmodelle in `docs/PORTFOLIO.md` sind bis dahin nur Vorschlag.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben
