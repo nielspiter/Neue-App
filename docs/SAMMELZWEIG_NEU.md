@@ -10,6 +10,13 @@ Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was si
   - **Nr. 27** Alle Muss-Funktionen des Branchenführers aus `docs/branche/funktionen/<App>.md` in brauchbarem Umfang plus
     zwei eigene („eng bleiben die Aussagen, breit wird das Werkzeug“).
   - **Nr. 28** Sichtbar eigener Aufbau: Hauptbildschirm und Weg zum Ergebnis folgen der Aufgabe der App, nicht dem Baukasten.
+- Weitere Vorgaben des Inhabers (Messlatte 3.2 Nr. 29 bis 32):
+  - **Nr. 29** Der eine Hauptvorteil der App bestimmt ersten Bildschirm, Ablauf und Ergebnis (Wiederwert: ein Foto, Inserate für mehrere Plattformen).
+  - **Nr. 30** Grundabläufe (Foto, Ergebnis erzeugen, bearbeiten, speichern, teilen) dürfen in keinem Schritt schlechter sein als bei den engsten verwandten Apps, sonst Sperrpunkt.
+  - **Nr. 31** Designsprache hochwertig, ruhig, aufgeräumt in Richtung Apple-Stil mit eigenen Farbakzenten; Unterschiede über Aufbau, Kacheln und Farben.
+  - **Nr. 32** Funktionsumfang ausreizen: Nachfragen zum Ergebnis, korrigieren und neu auswerten, Varianten, Export und Teilen. Keine eingeschränkte Fassung von ChatGPT.
+- **Reihenfolge der Arbeit für jeden App-Strang:** 1) Direktvergleich mit ChatGPT bestehen und Funktionslücken zum Führenden schließen,
+  2) Aufbau und Führung, 3) Feinschliff.
 - Neu: `docs/KOMPROMISS.md`, `docs/PORTFOLIO.md` (Vorschlag an den Inhaber, **noch nicht entschieden**: Pilot Wiederwert, dann Habgut).
 - Das Foto-Modell (bisher gpt-5.4-mini) macht der Kern je Rezept wählbar, der Test-Strang vergleicht. **App-Stränge stellen nichts selbst um.**
 
