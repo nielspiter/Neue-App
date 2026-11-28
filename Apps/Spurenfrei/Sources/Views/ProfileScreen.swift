@@ -124,6 +124,17 @@ struct PersonEditor: View {
                 }
                 .onDelete { offsets in profile.custom.remove(atOffsets: offsets) }
                 if profile.custom.count < AllergyProfile.maxCustom {
+                    ForEach(IntoleranceGroup.all.filter { group in !profile.custom.contains { IntoleranceGroup.group(for: $0)?.id == group.id } }) { group in
+                        Button {
+                            profile.custom = AllergyProfile.cleanedCustom(profile.custom + [group.title])
+                            Haptics.tick()
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label(T("profile.group.add", group.title), systemImage: "plus.circle")
+                                Text(group.examples).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
                     HStack {
                         TextField(T("profile.custom.placeholder"), text: $newEntry)
                             .submitLabel(.done)

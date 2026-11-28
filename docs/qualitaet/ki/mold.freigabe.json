@@ -1,0 +1,38 @@
+{
+ "app": "Wandklar",
+ "recipe": "mold",
+ "satz": "freigabe",
+ "stand": "2026-11-28 22:00 UTC",
+ "code_stand": "aa13914",
+ "faelle": 13,
+ "faelle_ok": 4,
+ "uebersprungen": 7,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 8,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 1,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 1,
+ "erkennungsrate": 0.0,
+ "faelle_positiv": 9,
+ "positiv_ok": 0,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 4,
+ "negativ_ok": 4,
+ "zwei_fotos_gleich": [
+  2,
+  2
+ ],
+ "dauer_mittel_s": 3.6,
+ "dauer_max_s": 5.8,
+ "tokens_ein_mittel": 2492,
+ "tokens_aus_mittel": 404,
+ "kosten_cent_mittel": 0.35,
+ "wiederholbarkeit": null,
+ "pruef_stand": "96b8a94fd46b29df"
+}

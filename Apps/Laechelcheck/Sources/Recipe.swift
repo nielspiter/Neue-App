@@ -64,16 +64,14 @@ enum AppRecipe {
         ]
     )
 
-    /// Ehrlich: Verlauf, Tagebuch, Putz-Serie, Zahnarzt-Erinnerung und Export gehen auch ohne Abo.
+    /// Ehrlich: Nur was das Abo wirklich freischaltet steht als Vorteil da. Verlauf, Tagebuch, Putz-Serie,
+    /// Zahnarzt-Erinnerung und Export bleiben gratis (steht im Untertitel), werden also nicht als Kaufgrund gezeigt.
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "mouth.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.history"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "cup.and.saucer.fill", text: T("paywall.b.diary"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "calendar.badge.clock", text: T("paywall.b.dentist"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"), freeValue: "✓")
+            PaywallBenefit(systemImage: "arrow.left.arrow.right", text: T("paywall.b.trend"), freeValue: "3×", premiumValue: "∞")
         ],
         symbol: "mouth.fill"
     )

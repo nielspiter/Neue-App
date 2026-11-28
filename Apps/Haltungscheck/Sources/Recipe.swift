@@ -1,0 +1,146 @@
+import SwiftUI
+import PhotoCore
+
+/// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
+enum AppRecipe {
+    static let appID = "exercise"
+
+    /// Aufbau-Zeile „Haltungscheck“ aus docs/VARIANTEN.md.
+    static let theme = Theme(
+        accent: Color(hex: 0xC026D3),
+        accentSecondary: Color(hex: 0x6D28D9),
+        onAccent: .white,
+        fontDesign: .default,
+        cornerRadius: 18,
+        scanSymbol: "figure.strengthtraining.functional",
+        surface: .elevated,
+        buttonShape: .capsule,
+        buttonFill: .solid,
+        backdrop: .grouped,
+        headingWeight: .bold,
+        layout: LayoutVariants(
+            shell: .floating,
+            onboardingProgress: .segments,
+            onboardingOptions: .tiles,
+            onboardingCentered: false,
+            entry: .planThenMain,
+            paywall: .spotlight,
+            discovery: .rings,
+            captureFrame: .corners,
+            roadmap: .timeline
+        )
+    )
+
+    static let config = AppConfig(
+        id: appID,
+        displayName: "Haltungscheck",
+        theme: theme,
+        freeScans: 3,
+        subscriptions: SubscriptionConfig(
+            yearlyID: "haltungscheck.premium.yearly",
+            monthlyID: "haltungscheck.premium.monthly",
+            trialDays: 7
+        ),
+        legal: LegalLinks(
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html")!,
+            terms: LegalLinks.appleStandardTerms,
+            support: URL(string: "https://nielspiter.github.io/Neue-App/haltungscheck/support.html")
+        ),
+        minimumAge: 16,
+        showsEatingDisorderHelp: false,
+        showsMedicalDisclaimer: true
+    )
+
+    static func paywall(plan: TechniquePlan?) -> PaywallContent {
+        let headline: String
+        if let plan {
+            headline = T("paywall.headline.plan", plan.exercises.count)
+        } else {
+            headline = T("paywall.headline")
+        }
+        return PaywallContent(
+            headline: headline,
+            subheadline: T("paywall.sub"),
+            benefits: [
+                PaywallBenefit(systemImage: "angle", text: T("paywall.b.angles"), freeValue: "3×"),
+                PaywallBenefit(systemImage: "video.fill", text: T("paywall.b.video"), freeValue: "✓"),
+                PaywallBenefit(systemImage: "list.bullet.clipboard.fill", text: T("paywall.b.faults")),
+                PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.progress")),
+                PaywallBenefit(systemImage: "lock.shield.fill", text: T("paywall.b.private"))
+            ],
+            symbol: "figure.strengthtraining.functional"
+        )
+    }
+
+    /// Analyse-Ablauf für eine Übung: Foto von der Seite, optional von vorn.
+    static func scanConfig(exercise: Exercise, plan: TechniquePlan?, previous: TechniqueCheck?) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: exercise.title,
+            tips: [T("scan.tip.side"), exercise.checkpoint, T("scan.tip.timer")],
+            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
+            descriptionPrompt: T("scan.describe"),
+            extraShots: [
+                ExtraShot(title: T("scan.extra.start"), hint: T("scan.extra.start.hint")),
+                ExtraShot(title: T("scan.extra.front"), hint: T("scan.extra.front.hint"))
+            ],
+            context: { analysisContext(exercise: exercise, plan: plan, previous: previous) }
+        )
+    }
+
+    /// Angaben für die KI (Datenblatt in APP.md). Keine Namen. Frühere Fehler werden bewusst nicht mitgeschickt,
+    /// damit sie das neue Urteil nicht färben; der Vergleich mit früher passiert auf dem iPhone.
+    static func analysisContext(exercise: Exercise, plan: TechniquePlan?, previous: TechniqueCheck?, now: Date = .now) -> [String: String] {
+        var context: [String: String] = [
+            "exercise": exercise.rawValue,
+            "checkpoint": exercise.checkpointPrompt,
+            "photos": "side view of the key position, then optional side view of the start position, then optional front view"
+        ]
+        if let plan {
+            context["experience"] = plan.experience
+        }
+        return context
+    }
+
+    static let badges: [Badge] = [
+        Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "camera.viewfinder"),
+        Badge(id: "three_exercises", title: T("badge.three_exercises"), detail: T("badge.three_exercises.d"), systemImage: "square.grid.3x1.below.line.grid.1x2"),
+        Badge(id: "one_fault", title: T("badge.one_fault"), detail: T("badge.one_fault.d"), systemImage: "star.circle.fill"),
+        Badge(id: "no_fault", title: T("badge.no_fault"), detail: T("badge.no_fault.d"), systemImage: "crown.fill"),
+        Badge(id: "fault_fixed", title: T("badge.fault_fixed"), detail: T("badge.fault_fixed.d"), systemImage: "wrench.and.screwdriver.fill"),
+        Badge(id: "drills_10", title: T("badge.drills_10"), detail: T("badge.drills_10.d"), systemImage: "repeat.circle.fill"),
+        Badge(id: "two_fewer", title: T("badge.two_fewer"), detail: T("badge.two_fewer.d"), systemImage: "arrow.down.right.circle.fill"),
+        Badge(id: "all_green", title: T("badge.all_green"), detail: T("badge.all_green.d"), systemImage: "checkmark.seal.fill")
+    ]
+
+    static var questions: [OnboardingQuestion] {
+        [
+            OnboardingQuestion(
+                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
+                kind: .info(systemImage: "figure.strengthtraining.functional", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+            ),
+            OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
+            OnboardingQuestion(
+                id: "exercises", title: T("q.exercises.title"), subtitle: T("q.exercises.sub"),
+                kind: .multiChoice(Exercise.allCases.map { exercise in
+                    OnboardingOption(exercise.rawValue, title: exercise.title, systemImage: exercise.symbol)
+                })
+            ),
+            OnboardingQuestion(
+                id: "experience", title: T("q.exp.title"),
+                kind: .choice([
+                    OnboardingOption("beginner", title: T("q.exp.beginner"), subtitle: T("q.exp.beginner.sub"), systemImage: "leaf.fill"),
+                    OnboardingOption("intermediate", title: T("q.exp.intermediate"), subtitle: T("q.exp.intermediate.sub"), systemImage: "flame.fill"),
+                    OnboardingOption("advanced", title: T("q.exp.advanced"), subtitle: T("q.exp.advanced.sub"), systemImage: "bolt.horizontal.fill")
+                ])
+            ),
+            OnboardingQuestion(
+                id: "pain", title: T("q.pain.title"), subtitle: T("q.pain.sub"),
+                kind: .choice([
+                    OnboardingOption("no", title: T("q.pain.no"), systemImage: "checkmark.circle.fill"),
+                    OnboardingOption("sometimes", title: T("q.pain.sometimes"), systemImage: "exclamationmark.circle.fill"),
+                    OnboardingOption("yes", title: T("q.pain.yes"), subtitle: T("q.pain.yes.sub"), systemImage: "cross.case.fill")
+                ])
+            )
+        ]
+    }
+}

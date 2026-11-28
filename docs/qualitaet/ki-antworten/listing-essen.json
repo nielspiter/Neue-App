@@ -13,7 +13,7 @@
    "model": "",
    "kind": "other",
    "condition": "defective",
-   "condition_note": "Auf dem Foto ist nur ein Teller mit Essen zu sehen, kein verkaufbarer Gegenstand.",
+   "condition_note": "Auf dem Foto ist nur ein Teller mit Essen zu sehen, kein privates Verkaufsobjekt.",
    "details": [],
    "flaws": [],
    "included": []
@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht verkäuflich, da nur Essen auf einem Teller zu sehen ist."
+    "note": "Nicht verkäuflich als privater Artikel."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht verkäuflich, da kein privater Verkaufsgegenstand erkennbar ist."
+    "note": "Nicht verkäuflich als privater Artikel."
    },
    {
     "marketplace": "ebay",
@@ -49,70 +49,73 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht verkäuflich, da nur ein Mahlzeitfoto vorliegt."
+    "note": "Nicht verkäuflich als privater Artikel."
    }
   ],
-  "best_market": "ebay",
+  "best_market": "kleinanzeigen",
   "listings": [
    {
     "marketplace": "vinted",
     "fit": "poor",
     "title": "",
-    "description": "",
-    "category": "",
-    "condition_label": "",
+    "description": "Auf dem Foto ist nur ein Teller mit Essen zu sehen.\nDas ist kein geeigneter Verkaufsartikel für einen privaten Marktplatz.",
+    "category": "Sonstiges",
+    "condition_label": "Defekt",
     "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "poor",
     "title": "",
-    "description": "",
-    "category": "",
-    "condition_label": "",
+    "description": "Auf dem Foto ist nur ein Teller mit Essen zu sehen, kein verkäuflicher Gegenstand.\nZustand: nicht verkäuflich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "In Ordnung",
     "keywords": []
    },
    {
     "marketplace": "ebay",
     "fit": "poor",
     "title": "",
-    "description": "",
-    "category": "",
-    "condition_label": "",
+    "description": "Auf dem Foto ist nur ein Teller mit Essen zu sehen.\nZustand: nicht verkäuflich.\nDetails: kein Artikel für einen privaten Verkauf erkennbar.\nLieferumfang: nur das auf dem Foto sichtbare Essen auf dem Teller.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Gebraucht",
     "keywords": []
    }
   ],
   "shipping": {
-   "method": "letter",
-   "weight_kg": 0,
-   "packing_tip": "Nicht zutreffend."
+   "method": "pickup_only",
+   "weight_kg": 0.5,
+   "packing_tip": "Nicht versenden; auf dem Foto ist kein sinnvoller Verkaufsartikel erkennbar."
   },
   "photo_check": {
-   "score": 0,
+   "score": 100,
    "good": [
-    "Das Foto ist scharf genug, um das Motiv zu erkennen."
+    "Das Motiv ist klar erkennbar.",
+    "Das Foto ist scharf und gut beleuchtet."
    ],
    "missing": [
-    "Kein verkaufbarer Gegenstand sichtbar",
-    "Mehrere Ansichten des Artikels",
-    "Detailfoto von Etikett oder Zustand"
+    "Kein verkäuflicher Gegenstand sichtbar."
    ]
   },
   "buyer_faq": [
    {
     "question": "Was genau wird verkauft?",
-    "answer": "Hier ist kein verkaufbarer Artikel zu sehen, sondern nur Essen auf einem Teller."
+    "answer": "Auf dem Foto ist nur ein Teller mit Essen zu sehen, daher wird kein Artikel verkauft."
    },
    {
-    "question": "Ist ein Versand möglich?",
-    "answer": "Nein, dafür ist kein Verkaufsgegenstand erkennbar."
+    "question": "Ist der Artikel funktionstüchtig?",
+    "answer": "Dazu gibt es hier nichts Sinnvolles zu prüfen, weil kein Verkaufsobjekt erkennbar ist."
    },
    {
-    "question": "Gibt es Mängel oder Zubehör?",
-    "answer": "Nicht zutreffend, da kein Artikel erkennbar ist."
+    "question": "Gibt es Zubehör?",
+    "answer": "Nein, auf dem Foto ist kein Zubehör erkennbar."
    }
   ],
-  "search_query": "Essen Teller",
-  "note": "Nur ein Teller mit Mahlzeit ist zu sehen, daher kein Verkauf möglich."
+  "search_query": "kein artikel",
+  "missing_info": [
+   "Kein verkäufliches Objekt erkennbar."
+  ],
+  "sale_warning": "",
+  "note": "Es ist nur Essen auf einem Teller zu sehen, kein privates Verkaufsobjekt."
  }
 }

@@ -1,0 +1,119 @@
+# Portfolio: die einzige gültige Liste der Apps
+
+Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“. Andere Listen (Wellen, Varianten, alte
+Ranglisten) sind Geschichte. Beschlüsse trifft der Inhaber; alles andere hier ist **Vorschlag** und so markiert.
+
+## Beschlossen (Inhaber, 28.11.2026)
+
+- Aus 30 Konzepten werden 27 Apps. Wiederwert + Verkaufsklar + Kaufradar = ein Produkt. Fundwert + Möbelwert = ein
+  Produkt. Für aufgehende Apps wird keine eigene Store-Seite und keine Einreichung mehr vorbereitet; Code und Rezepte
+  dürfen übernommen werden.
+- Träger Wiederwert und Fundwert: Vorschlag, noch nicht ausdrücklich bestätigt.
+- Kaufart: 7 Tage kostenlos testen, danach Abo, als Standard für alle Apps (Messlatte Nr. 23). Die Spalte
+  „Zahlmodell“ unten ist die abweichende Meinung des Gegenlesers, kein Beschluss.
+- Einreichen eilt nicht. Bewertung und Gegenlesen nur mit dem stärksten OpenAI-Modell, sparsam (siehe SCHLEIFE).
+
+## Gemeinsamer Vorschlag nach dem Dialog (maßgeblicher Vorschlag, noch nicht entschieden)
+
+Siehe `docs/KOMPROMISS.md`: Startliste Wiederwert, Habgut · Warteliste 10 · Archiv 11 · nur als Funktion 4.
+Die Tabelle darunter ist das ältere Einzelurteil des Gegenlesers und bleibt als Begründung je App stehen.
+
+## Urteil des Gegenlesers je App (Vorschlag, noch nicht entschieden)
+
+Quelle: `docs/qualitaet/gegenlesen/apps-1.md` bis `apps-4.md` (dort mit Begründung, gefährlichstem Fehler, Zahlmodell
+und genauer Prüffrage für echte Menschen). „Beleg“ = Stufe aus `docs/ZAHLUNGSBEREITSCHAFT.md`.
+
+| App | Beleg Zahlung | Urteil Gegenleser | Wichtigste Änderung am Konzept | Zahlmodell (Vorschlag) |
+|---|---|---|---|---|
+| GainPlate | stark | bauen, zuerst als Testversion | Zielgewichts-Datum streichen, Spanne statt genauer Zahl, Essensvorschlag | Monatsabo nach Gratis-Ergebnis |
+| Wiederwert (mit Verkaufsklar, Kaufradar) | mittel | bauen (zusammengelegt) | Kleidung und Verkäuferfrage zuerst; belegte Verkäufe von Schätzung trennen | Paket (10 Auswertungen) |
+| Habgut | mittel | bauen, nur Inventar-Pilot | Deckungsurteil streichen; Kaufpreis, Beleg, Schätzwert getrennt | Einmalkauf |
+| Fundwert (mit Möbelwert) | stark | verkleinern | kein Kaufaufruf, kein Preisurteil ohne Vergleichsverkäufe, Sortierhilfe | Tagespass oder Paket |
+| Kartenwert | stark | verkleinern | ein Kartenspiel; ohne erlaubte Preisquelle kein Euro-Wert | Stapelpaket |
+| Briefklar | mittel | verkleinern | nur ausdrücklich genannte Termine mit Textstelle; schwärzen vor dem Senden | Einzelbrief oder Paket |
+| Wandklar | dünn | verkleinern, früh testen | Mängelmeldung mit datierter Fotoreihe, keine Ursachen-Prozente | Einmalkauf je Fall |
+| Bauchgefühl | mittel | verkleinern | Etikett und Suche; Frage statt Grün; fachliche Prüfung der Regeln | Einmalpreis je Schwangerschaft |
+| Fangbuch | mittel | verkleinern | ein Bundesland, Regel mit Quelle und Stand statt Ampel | kleines Jahresabo nur bei gepflegten Regeln |
+| Rasenrat | mittel | verkleinern | „Was prüfe ich als Nächstes?“ statt Streumenge | Einmalkauf je Saison |
+| Rotstift | mittel | verkleinern | ein Aufgabentyp ohne Noten; gelesene Antwort bestätigen lassen | Übungspaket |
+| Handfest | dünn | verkleinern | Angebote vergleichen statt Schaden schätzen | Einmalkauf je Vorhaben |
+| Stilfaden | dünn | verkleinern | Wiedererkennen von Teilen; Schrankliste nicht ungefragt senden | kleines Monatsabo erst bei Dauernutzung |
+| Farbsaison | mittel | verkleinern | zwei Paletten vergleichen lassen, kein „objektiver“ Typ | Einmalkauf |
+| Haarbild | mittel | verkleinern | Dichteskala streichen; Aufnahmehilfe, Vergleich, Bericht | Einmalkauf |
+| Spurenfrei | mittel | verkleinern | Lesehilfe, kein grünes Urteil | kleiner Einmalkauf |
+| Zutatenklar | mittel | zusammenlegen mit Spurenfrei (Vorschlag) | ein Profil; „Herkunft nicht angegeben“ plus nächster Schritt | Zusatz |
+| Ketoblick | mittel | zusammenlegen mit GainPlate (Vorschlag) | EU- und US-Etikett getrennt rechnen; „unklar“ statt „passt“ | im Ernährungsabo |
+| Menüwahl | dünn | zusammenlegen mit GainPlate (Vorschlag) | Bestellhilfe ohne Passungszahl und ohne Allergie-Freigabe | im Zugang enthalten |
+| Grünteller | dünn | zurückstellen | erst ohne KI eine Woche Protokoll testen | keines |
+| Restlos | dünn (Gegenbeleg) | zurückstellen | nur bestätigte Vorräte; messen, was im Müll landet | keines |
+| Formwerk | mittel | zurückstellen | Körpernoten und Upload streichen | allenfalls Einmalkauf |
+| Pfotencheck | dünn | zurückstellen | nur Verlauf und Bericht für die Praxis | Notfallhilfe frei |
+| Haltungscheck | dünn | zurückstellen | erst eine statische Position gegen Trainerurteil prüfen | allenfalls Einmalkauf |
+| Entdeckerfuchs | dünn | zurückstellen | Kinderfotos an fremden Dienst ungeklärt | keines |
+| Leichtraum | dünn | zurückstellen | nur 5- oder 15-Minuten-Aufgabe | allenfalls Einmalkauf |
+| Lächelcheck | dünn | zurückstellen | erst zeigen, welche Veränderung messbar ist | keines |
+
+Zählung des Gegenlesers: 3 bauen, 13 verkleinern, 3 weitere Zusammenlegungen, 8 zurückstellen. Würden alle Vorschläge
+angenommen, blieben 16 Apps zum Einreichen und 8 auf Vorrat. Das entscheidet der Inhaber; bis dahin wird nichts
+davon umgesetzt. Die gesonderte Prüfung zu weiteren Zusammenlegungen und einem Zeitplan in Wellen steht in
+`docs/qualitaet/gegenlesen/plan-einreichen.md` und als Vorschlag in `docs/EINREICHEN.md`.
+
+## Wo der Gegenleser der Rangliste widerspricht
+
+- Fremde Bewertungszahlen (Yazio, Curio, PictureThis, Umax) belegen Reichweite oder Interesse, keine Käufe für unser
+  Angebot. Kein einziger deutscher Kauf ist belegt. Die Rangliste ist deshalb eine Reihenfolge von Vermutungen.
+- Höher als in der Rangliste: Habgut, Wandklar, Briefklar (billig prüfbar, Fehler korrigierbar, kein fremder Preis nötig).
+- Tiefer: Kartenwert (Preisquelle ungeklärt), Formwerk, Pfotencheck, Rasenrat.
+- Fast überall passt Einmalkauf oder Paket besser als ein Abo. Der Kern kann bisher nur Abos: Auftrag an den Kern.
+
+## Pilot (Messlatte Nr. 22)
+
+Geeinigt mit dem Gegenleser: **Wiederwert** als erste App (ohne Euro-Schätzung im Pilot), die vollständig vom Soll bis zur belegten Freigabe geführt wird (keine
+Gesundheits- oder Rechtsfrage, Fehler kosten wenig, Nutzen in Minuten und Euro messbar). Ersatz: Habgut. GainPlate
+hat den stärksten Markt, braucht aber vorher die Klärung von Alters- und Essstörungs-Schutz. Kartenwert rückt erst
+vor, wenn eine erlaubte Preisquelle belegt ist.
+
+## Erste Tests mit echten Menschen (Vorschlag des Gegenlesers, braucht Ja und Geld des Inhabers)
+
+Gezählt wird ein echter Kauf nach einer nutzbaren Probe, nicht „würde ich zahlen“. Je Test zunächst rund zehn
+Personen. Kandidaten mit fertiger Prüffrage: GainPlate (3,99 € Monat), Wiederwert (4,99 € für zehn), Briefklar
+(4,99 € für drei Briefe), Wandklar (6,99 € je Fall), Bauchgefühl (19,99 € einmalig), Habgut (9,99 € einmalig),
+Fundwert (4,99 € Tagespass), Stilfaden (2,99 € Monat), Fangbuch (9,99 € Jahr), Rasenrat (6,99 € Saison).
+
+## Reihenfolge der Arbeit (Inhaber, 28.11. 23:05 Wien)
+
+Erst eine App ganz fertig, dann zwei bis drei weitere, dann die übrigen: **1. Wiederwert, 2. Rotstift, 3. GainPlate.**
+Was „fertig“ heißt, steht in `docs/SCHLEIFE.md` („Reihenfolge: erst eine App ganz fertig“).
+
+## Abstand zum Vorlagen-Blatt (Dauerauftrag des Inhabers, wird jede Runde fortgeschrieben)
+
+Ziel je App: so gut wie die besten ähnlichen Apps bei Funktionen, Design und Nutzererlebnis (Messlatte Nr. 34, 33, 31).
+„Abdeckung“ = Anteil der Punkte des Vorlagen-Blatts, die gebaut und belegt sind; gültig ist die Zahl des Prüfers.
+An keiner App wird angehalten.
+
+| App | Vorlage-Apps benannt | Vorlagen-Blatt im Soll | Abdeckung (Strang) | Abdeckung (Prüfer) | Größte Lücke |
+|---|---|---|---|---|---|
+| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 75 % | offen | „Angebot prüfen“ als zweiter Einstieg, echte Belege am Preis aus erlaubter Quelle, viele Teile auf einem Foto |
+| Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
+| Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 75 % | offen | Rückfrage zum Ergebnis, Namen vor dem Senden abdecken, Fehler im Foto anstreichen; Modell-Entscheidung offen |
+| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 63 % | offen | Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Tage wechseln |
+| Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
+| Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
+| Fundwert | im Soll benannt | ja | 79 % | offen | Direktvergleich Nr. 24, Erinnerungen, Wert-Verlauf der Sammlung |
+| Briefklar | Brief verstanden, Levamio, Amtwise, Postklar | ja | 73 % | offen | Rückfragen, Abdecken vor dem Senden, PDF oder Bildschirmfoto statt Kamera (alle Kern) |
+| Wandklar | MoldIQ, RepairLens, „Soll ich lüften?“ | ja | 75 % | offen | Messgerät fotografieren, Rückfrage (Kern), Außenwerte von Hand |
+| Fangbuch | LogIT, AngelStratege, Fangzeit, FishVerify | ja | 92 % | offen | 11 Bundesländer ungeprüft, Direktvergleich Nr. 24, Stand mit Wetter noch ungebaut |
+| Zutatenklar | TagHalal, Halal Check, Halal AI, KosherScan | ja | 93 % | offen | Nachfragen zum Ergebnis, Direktvergleich Nr. 24, Tipper am Gerät messen |
+| Haltungscheck | im Soll benannt | ja | 89 % | offen | Prüfung vor dem Senden (Kern), erste Auswertung je Übung gratis (Kern), Nachfragen und Video-Standbild |
+| Farbsaison | Palette Hunt u. a. | ja | 86 % | offen | Ausschnitt vor dem Senden (Kern), Übergabe an Stilfaden, Direktvergleich Nr. 24 |
+| Leichtraum | Clean AI u. a. | ja | 86 % | offen | Direktvergleich Nr. 24, Plan mit Korrekturen neu auswerten, Familien-Zuhause (später) |
+| Grünteller | Foodnoms, GapPlate, Plant Power | ja | 86 % | offen | Nachfragen zum Ergebnis (Kern), Zutat ergänzen und neu auswerten (Kern), CSV-Export |
+| Lächelcheck | Enamel, WhiteSmile, Tooth Shade Scanner | ja | 85 % | offen | Nachfragen (Kern), Mund-Schablone und Vorher-Foto (Kern-Runde 2), Direktvergleich Nr. 24; Vorsprung gegenüber Enamel fehlt |
+| Rasenrat | RasenCoach, Lawn Dominator, RASN/Rasenfreude | ja | 75 % | offen | Direktvergleich Nr. 24, Regen und Bodentemperatur, Widget und Kalender-Datei |
+| Haarbild | HairKit, Plume, Regrowl | ja | 80 % (Code, ungebaut) | offen | Neigung und Vorher-Foto in der Kamera (Kern), Widget, Direktvergleich Nr. 24 |
+| Entdeckerfuchs | Seek, BioSnap, ChatKids | ja | 88 % (Code, ungebaut) | offen | Direktvergleich Nr. 24, Familienfreigabe des Abos, Erkennen ohne Internet |
+| Bauchgefühl | Nevie u. a. | ja | 82 % (Code, ungebaut) | offen | Lebensmittel-Liste 69 statt 400, Nachfragen (Kern), Quelle antippbar |
+| Ketoblick | Carb Manager, Stupid Simple Keto, CarbZen | ja | 100 % (2 Zeilen ungebaut) | offen | Freigabe und Direktvergleich Nr. 24, Preis erst auf der Bezahlseite (Kern), Belegfotos |
+| Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | 94 % (ungebaut) | offen | Bau und Fotos, Erinnerung als Mitteilung, Familienfreigabe des Abos |
+| Stilfaden | Alta, Whering, Indyx (dazu Acloset, Fits) | ja | 87 % | offen | Nachfragen zum Ergebnis, Wochenplan, Belege Nr. 24 |
+| alle übrigen | ja, siehe `docs/branche/funktionen/README.md` | Blatt liegt vor, Übernahme ins Soll offen | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |

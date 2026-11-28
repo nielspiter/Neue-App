@@ -1,0 +1,125 @@
+{
+ "foto": {
+  "title": "File:Blue Onion Pattern.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Blue_Onion_Pattern.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Blue_Onion_Pattern.jpg/1280px-Blue_Onion_Pattern.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Meissen/Zwiebelmuster-Sammelteller und Teileservice",
+   "category": "porcelain_ceramics",
+   "material": "Porzellan",
+   "maker": "",
+   "style": "Zwiebelmuster, Blau-Weiß",
+   "origin": "Deutschland"
+  },
+  "identification": {
+   "confidence": "medium",
+   "reason": "Die blau-weiße Zwiebelmuster-Dekoration und die Form von Teller, Tasse, Kännchen und Schalen sind klar erkennbar; ein Markenboden ist auf dem Foto aber nicht sichtbar."
+  },
+  "alternatives": [
+   {
+    "title": "Anderes blau-weißes Porzellanservice im Zwiebelmuster",
+    "why": "Das Dekor ist typisch für mehrere deutsche und tschechische Hersteller, nicht nur für Meissen."
+   },
+   {
+    "title": "Neuere Reproduktion oder Re-Edition",
+    "why": "Die Beschlagung mit Gitterrand und das dekorative Blau-Weiß-Muster werden oft nachgeahmt; ohne Bodenmarke bleibt das offen."
+   }
+  ],
+  "period": {
+   "label": "20. Jahrhundert, wahrscheinlich Mitte bis späteres 20. Jahrhundert",
+   "year_from": 1950,
+   "year_to": 1995,
+   "confidence": "low"
+  },
+  "period_reason": "Form und Dekor wirken industriell gefertigt; ohne Bodenmarke und Detailfotos lässt sich die genaue Datierung nur grob über Stil und Ausführung abschätzen.",
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+   "Das Zwiebelmuster ist ein häufiges, oft nachgefertigtes Dekor.",
+   "Die Stücke wirken sauber glasiert und seriell gefertigt.",
+   "Eine Bodenmarke oder ein Herstellungszeichen ist nicht zu sehen.",
+   "Kein altersbedingter Gebrauch an den Kanten ist aus der Entfernung sicher erkennbar."
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "maker_mark",
+    "title": "Bodenmarke prüfen",
+    "where": "Unterseite aller Teile, besonders Teller und Kännchen",
+    "why": "Eine lesbare Marke entscheidet über Hersteller, Alter und oft auch über den Preis.",
+    "status": "not_visible"
+   },
+   {
+    "id": "label",
+    "title": "Papieretiketten oder Händleraufkleber suchen",
+    "where": "Unterseite und Innenrand von Schalen und Untertassen",
+    "why": "Solche Etiketten können Herkunft und Verkaufszeitraum eingrenzen.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Randdurchbruch und Formqualität ansehen",
+    "where": "Am durchbrochenen Teller und an den Henkelansätzen",
+    "why": "Saubere, gleichmäßige Ausführung spricht eher für spätere Serienware, grobere Details können auf ältere Fertigung hinweisen.",
+    "status": "found"
+   },
+   {
+    "id": "damage",
+    "title": "Risse, Chips und Restaurierungen prüfen",
+    "where": "An Rändern, Tüllen, Henkeln und Standringen",
+    "why": "Beschädigungen drücken den Sammler- und Verkaufspreis deutlich.",
+    "status": "not_visible"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [],
+   "summary": "Auf dem Foto sind keine klaren Chips oder Risse erkennbar; der genaue Zustand ist aber wegen der Gesamtansicht nur eingeschränkt beurteilbar."
+  },
+  "value": {
+   "low": 30,
+   "typical": 80,
+   "high": 150,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Schätzung aus Fotovergleich für ein blau-weißes Porzellan-Teileservice ohne sichtbare Marke; private Verkaufspreise liegen bei solchen Stücken meist im niedrigen zweistelligen bis unteren dreistelligen Bereich.",
+  "dealer_price": {
+   "low": 80,
+   "high": 250
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 80,
+    "high": 150
+   },
+   "used": {
+    "low": 30,
+    "high": 80
+   },
+   "damaged": {
+    "low": 10,
+    "high": 30
+   }
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Der Marktwert ist eher moderat und ohne sichtbare Marke ist eine Vor-Ort-Prüfung nur bei besonderem Interesse sinnvoll.",
+   "expert": "specialist_dealer"
+  },
+  "selling": {
+   "best_channel": "online_auction",
+   "note": "Einzeln oder als kleines Konvolut erzielt das meist online besser als im Laden, wenn gute Fotos von Unterseiten und Marke vorhanden sind."
+  },
+  "care_tips": [
+   "Nicht mit Scheuermitteln oder in der Spülmaschine reinigen.",
+   "Keine Restaurierung oder Klebung an Chips selbst vornehmen.",
+   "Trocken und stoßgeschützt lagern, besonders die durchbrochenen Ränder."
+  ],
+  "search_query": "Zwiebelmuster Porzellan blau weiß",
+  "note": "Ohne sichtbare Bodenmarke bleibt die genaue Zuordnung unsicher."
+ }
+}

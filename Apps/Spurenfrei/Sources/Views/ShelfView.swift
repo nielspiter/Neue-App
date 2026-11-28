@@ -92,7 +92,7 @@ struct ShelfView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.bottom, 110) // Platz für die schwebende Menüleiste
         }
         .searchable(text: $search, prompt: T("shelf.search"))
     }
@@ -152,7 +152,7 @@ struct CheckDetailView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, 110) // Platz für die schwebende Menüleiste
             }
         }
         .screenBackground()
