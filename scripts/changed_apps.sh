@@ -11,16 +11,23 @@ all() { ls Apps/*/project.yml 2>/dev/null | cut -d/ -f2 | jq -R . | jq -cs .; ex
 [ "${GITHUB_REF_NAME:-}" = "$BASE_BRANCH" ] && all
 [ "${GITHUB_EVENT_NAME:-push}" = "workflow_dispatch" ] && all
 
+SAMMEL="claude/project-thread-hebc7k"
 base=""
-if [ -n "$BEFORE" ] && ! [[ "$BEFORE" =~ ^0+$ ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-  base="$BEFORE"
-elif git fetch -q origin "$BASE_BRANCH" 2>/dev/null; then
-  base=$(git merge-base HEAD FETCH_HEAD || true)
+if [ "${GITHUB_REF_NAME:-}" = "$SAMMEL" ]; then
+  # Sammelzweig: nur was dieser Push neu bringt (meist eine eingemischte App).
+  if [ -n "$BEFORE" ] && ! [[ "$BEFORE" =~ ^0+$ ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then base="$BEFORE"; fi
+else
+  # App-Zweig: alles, was der Zweig gegenüber dem Sammelzweig (sonst dem Basis-Zweig) ändert.
+  # So baut ein Einmischen des Sammelzweigs nicht alle Apps neu, sondern nur die eigene.
+  for ref in "$SAMMEL" "$BASE_BRANCH"; do
+    if git fetch -q origin "$ref" 2>/dev/null; then base=$(git merge-base HEAD FETCH_HEAD || true); [ -n "$base" ] && break; fi
+  done
 fi
 [ -z "$base" ] && all
 
-files=$(git diff --name-only "$base" HEAD)
-if echo "$files" | grep -qE '^(Packages/|scripts/|\.github/workflows/(ci|screenshots)\.yml)'; then all; fi
+# Reine Text-Dateien (SOLL.md, APP.md, Berichte) bauen nichts neu.
+files=$(git diff --name-only "$base" HEAD | grep -vE '\.md$' || true)
+if echo "$files" | grep -qE '^(Packages/|scripts/(pick_simulator|screenshots|make_icon)\.sh|\.github/workflows/(ci|screenshots)\.yml)'; then all; fi
 # Ohne geänderte App eine leere Liste ausgeben (kein Fehler).
 { echo "$files" | grep -E '^Apps/[^/]+/' || true; } | cut -d/ -f2 | sort -u \
   | while read -r app; do if [ -n "$app" ] && [ -f "Apps/$app/project.yml" ]; then echo "$app"; fi; done \
