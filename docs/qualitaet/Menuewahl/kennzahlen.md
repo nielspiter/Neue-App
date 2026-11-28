@@ -1,6 +1,6 @@
 # Kennzahlen Menuewahl
 
-Stand: 2026-11-28 19:22 UTC. 7 von 18 gemessen, 1 unter der Schwelle.
+Stand: 2026-11-28 19:52 UTC. 7 von 18 gemessen, 1 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |

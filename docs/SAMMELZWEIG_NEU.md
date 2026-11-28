@@ -2,6 +2,11 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 20:55 Wien (TestFlight vom Sammelzweig)
+- Die funktionierende TestFlight-Signierung (u2jka9) ist im Sammelzweig: `testflight.yml` kann jetzt jeder Strang direkt von
+  hebc7k starten. Neue Apps brauchen vorher App-ID (`apple-setup.yml`) und App-Store-Eintrag: beim Strang
+  „Apple-Einrichtung über Chrome erledigen“ anfragen. Höchstens 4 TestFlight-Läufe gleichzeitig.
+
 ## 28.11.2026, 20:35 Wien (Entscheidung des Inhabers: 7 Tage gratis, dann Abo)
 - **Standard für alle Apps: 7 Tage kostenlos testen, danach Abo.** Kern ist umgestellt (vw10q6, e1fddd2), kein Wochen-Abo mehr.
 - In `Apps/<App>/Sources/Recipe.swift` überall `trialDays: 7` setzen und `weeklyID` entfernen; Texte mit „3 Tage“ /

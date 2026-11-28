@@ -55,7 +55,9 @@ struct RootView: View {
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()
-                    }
+                    },
+                    reanalyze: (scan.canReanalyze && !scan.isDemo) ? Optional(scan.reanalyze) : nil,
+                    corrected: !scan.corrections.isEmpty
                 )
             }
         }
