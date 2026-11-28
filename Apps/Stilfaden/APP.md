@@ -78,3 +78,17 @@ Empfänger: Vermittler (Cloudflare Worker, speichert nichts) und von dort der KI
 Nicht gesendet: Preise, Trage-Zählungen, Verlauf, Fotos aus dem Schrank, Alter, Körperangaben. Urteilsfärbend wäre am
 ehesten `goal` („wohler fühlen“, „schicker wirken“); es steuert nur die Tipps, das Rezept bewertet Stufen nach Kleidung,
 Anlass und Wetter. Am gebauten Stand noch zu prüfen (Test-Strang): kein Aufruf vor oder nach abgelehnter Zustimmung.
+
+## Familien-Baustein (Stilfaden ist Champion der Familie mit Farbsaison, Stand 2026-11-28)
+Was später als gemeinsamer Baustein herausgelöst werden soll (erst nach Wiederwert, Rotstift, GainPlate; Kern-Strang entscheidet):
+- **Schrank** (`Garment`, `ClosetView`, `StarterPicker`, `Backup.swift`, `ClosetExport`): Teile mit Kategorie, Farbe,
+  Preis, Trage-Zählung; Sicherung als Datei mit Fotos; Tabelle teilen. Für Farbsaison: Teile nach Farbtyp markieren.
+- **Verlauf und Kalender** (`WearEvent`, `WearCalendar`, `WearMonthCard`, `PlanStore`): getragene Tage, Monatsansicht,
+  für morgen vormerken. Reine Rechnungen ohne SwiftData, getestet.
+- **Nachfragen und Korrigieren** (`FollowUpSection`, `CorrectPiecesView`, `Corrections`): Folgefrage und neu auswerten mit
+  demselben Foto, ohne Check zu verbrauchen. Braucht im Rezept nur die Felder `question`, `previous`, `corrections`, `answer`.
+- Schnittstellen sind schon getrennt: Rechnungen in `Planner.swift`/`Corrections.swift` ohne Ansicht, Ansichten bekommen
+  Daten und Rückrufe übergeben.
+
+Offen aus der Wiederwert-Prüfung: Beispiel-Einträge mit echten, selbst erzeugten Fotos statt Farbtupfern (für die
+Bildschirmfotos). Der schwebende Kamera-Knopf doppelt den Hauptknopf nicht mehr (Karte „Outfit checken“ auf „Heute“ entfernt).

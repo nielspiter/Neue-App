@@ -37,7 +37,6 @@ struct TodayView: View {
                     pickers
                     if let plannedToday { plannedCard(plannedToday) }
                     if suggestions.isEmpty { emptyCloset } else { carousel }
-                    checkCard
                     buyCard
                     if garments.count >= 3 { tripRow }
                     if !looks.isEmpty { recentLooks }
@@ -57,6 +56,10 @@ struct TodayView: View {
                 .tracking(1.2)
                 .foregroundStyle(theme.accent)
             Text(T("today.title")).font(theme.heading(.largeTitle))
+            if !core.purchases.hasAccess {
+                Label(T("today.check.free", core.gate.freeScansLeft), systemImage: "camera.aperture")
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
             if Wardrobe.wornToday(events) {
                 Label(T("today.worn"), systemImage: "checkmark.seal.fill")
                     .font(theme.font(.subheadline, weight: .semibold))
@@ -138,29 +141,6 @@ struct TodayView: View {
             }
         }
         .stitched()
-    }
-
-    private var checkCard: some View {
-        Button(action: onCheckOutfit) {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle().fill(theme.accent)
-                    Image(systemName: "camera.aperture").font(.title2).foregroundStyle(theme.onAccent)
-                }
-                .frame(width: 52, height: 52)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T("today.check.title")).font(theme.font(.headline, weight: .semibold)).foregroundStyle(.primary)
-                    Text(core.purchases.hasAccess ? T("today.check.sub") : T("today.check.free", core.gate.freeScansLeft))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-            }
-            .padding(16)
-            .cardSurface()
-            .stitched(theme.accentSecondary)
-        }
-        .buttonStyle(.plain)
     }
 
     /// Kauf-Check: im Laden ein Teil fotografieren und mit dem eigenen Schrank abgleichen.
