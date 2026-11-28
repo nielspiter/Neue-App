@@ -99,7 +99,7 @@ den KI-Dienst (derzeit OpenAI). Der Vermittler speichert nichts.
 | `context.description` | nur wenn eingetippt (normale Einschätzung) | freie Beschreibung des Besitzers | ja, gewollt (eigenes Wissen) |
 | `context.flea_market` | nur im Flohmarkt-Modus | „yes“ | nein; der **Stand-Preis wird nicht gesendet**, das Urteil rechnet das Gerät |
 | `context.owner_facts` | nur bei „Neu einschätzen“ und bei „Frage zum Stück“ (wenn vorher eingetragen) | Marke, Material, Maße, Herkunft wie eingetippt; dazu bis zu 3 Belegfotos aus der Mediathek | ja, gewollt (A11, P4) |
-| `context.owner_question` | nur bei „Frage zum Stück“ | die eingetippte Frage; dazu gespeichertes Foto und bis zu 3 Belegfotos | nein, beantwortet nur die Frage; die gespeicherte Einschätzung bleibt unverändert |
+| `context.user_question` | nur bei „Frage zum Stück“ | die eingetippte Frage; dazu gespeichertes Foto und bis zu 3 Belegfotos | nein, beantwortet nur die Frage; die gespeicherte Einschätzung bleibt unverändert |
 | Bereich Möbel: Fotos (1 bis 4) und `context.photos` | jede Möbel-Einschätzung | Reihenfolge der Fotos als fester englischer Satz | nein |
 | Bereich Möbel: `context.skill` | jede Möbel-Einschätzung | Geschick (Standard „kann reinigen, ölen, leimen“) | nur für Arbeiten und Kosten, nicht für den Wert |
 | Bereich Möbel: `context.goal` | wenn im Fragebogen ein Ziel gewählt ist (derzeit fragt Fundwert es nicht, also nie) | behalten / verkaufen / herrichten als englischer Satz | nur für Rat und Arbeiten, nicht für Bestimmung und Wert |

@@ -80,7 +80,7 @@ What to return:
 - care_tips: 2 or 3 short tips what NOT to do and how to keep the value (e.g. do not polish away the patina, do not glue a crack yourself, keep away from sunlight).
 - search_query: 2 to 6 words to look up comparable sold objects in auction results.
 - note: one short sentence on what made the assessment uncertain, or an empty string.
-- answer: only when the owner asks a question (see the user message). Answer it fully and practically in 2 to 8 sentences for THIS object, like a knowledgeable antiques dealer would: cleaning and care, how to sell, what a mark means, how to tell a reproduction, history of the style or maker, what to ask an appraiser. Any question about the object is allowed. The same honesty rules apply: no authenticity guarantee, no single exact price, say when photos cannot answer it and what would. Empty string if there is no question.
+- answer: only when the user asks a follow-up question (see the end of the user message). Answer it fully and practically in 2 to 8 sentences for THIS object, like a knowledgeable antiques dealer would: cleaning and care, how to sell, what a mark means, how to tell a reproduction, history of the style or maker, what to ask an appraiser. Any question about the object is allowed. The same honesty rules apply: no authenticity guarantee, no single exact price, say when photos cannot answer it and what would. Empty string if there is no question.
 
 ${PRICE_RULES}
 - Antiques: give a wide range when maker, age or originality are unclear. The value is only an estimate from photos; never confirm authenticity.
@@ -97,9 +97,6 @@ Write all text in ${languageName(language)}. Keep names of makers, marks and sty
     }
     if (ctx.situation) {
       lines.push(`The owner's situation: ${ctx.situation}. Use this only for the selling advice and next steps, never for identification, dating or value.`);
-    }
-    if (ctx.owner_question) {
-      lines.push(`The owner asks about this object: "${ctx.owner_question}". Answer it in answer. Keep the rest of the assessment consistent with the photos.`);
     }
     if (ctx.flea_market) lines.push("The owner is standing at a flea market stand and needs a quick, conservative assessment.");
     return lines.join("\n");

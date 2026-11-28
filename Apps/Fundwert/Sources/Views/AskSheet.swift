@@ -84,7 +84,7 @@ struct AskSheet: View {
         errorText = nil
         defer { isWorking = false }
         let images = [photo] + find.evidence.sorted { $0.key < $1.key }.map(\.value).prefix(3)
-        var context = ["owner_question": text]
+        var context = ["user_question": text]
         if !find.ownerFacts.isEmpty { context["owner_facts"] = find.ownerFacts }
         do {
             let result = try await core.analysis.analyze(AntiqueAnalysis.self, imagesJPEG: Array(images), context: context)
