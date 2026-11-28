@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Cracked Cream Walls (Unsplash).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cracked_Cream_Walls_(Unsplash).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Cracked_Cream_Walls_%28Unsplash%29.jpg/1280px-Cracked_Cream_Walls_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Starke Wasserschäden mit abblätternder Decke und Putz",
+   "category": "walls_plaster",
+   "summary": "Die Decke, die Wände und Teile des Bodenbelags sind massiv beschädigt; großflächig blättert Putz/Farbe ab und es gibt Verfärbungen sowie Risse. Das Bild spricht klar für einen länger bestehenden Feuchte- oder Wasserschaden mit möglichem Schimmel- und Folgeschadenrisiko.",
+   "likely_cause": "Am wahrscheinlichsten ist ein länger andauernder Wassereintritt von oben, aus einer undichten Leitung, einem Dach-/Fassadenschaden oder aufsteigender/seitlicher Feuchtigkeit."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Der Schaden wird sehr wahrscheinlich weiter wachsen, Bauteile können weiter aufweichen und Schimmel kann sich ausbreiten.",
+  "safety": {
+   "hazard": "water",
+   "pro_only": true,
+   "immediate_actions": [
+    "Wenn noch aktiv Wasser eintritt: Hauptwasserhahn bzw. betroffene Absperrung schließen.",
+    "Strom in dem Bereich abschalten, wenn Leitungen, Leuchten oder Steckdosen betroffen sein könnten.",
+    "Raum gut lüften, aber keine nassen Decken- oder Wandteile unnötig bewegen.",
+    "Lose Putzteile nur sichern, nicht unter beschädigte Deckenbereiche gehen."
+   ],
+   "warning": "Es besteht akute Gefahr durch weitere Wasserschäden, mögliche verdeckte Schimmelbildung und herabfallende Putzteile."
+  },
+  "trade": "Bausanierer / Trocknungsfirma, zusätzlich ggf. Installateur oder Dachdecker nach der Ursache",
+  "pro_cost": {
+   "low": 400,
+   "typical": 1500,
+   "high": 6000,
+   "currency": "EUR"
+  },
+  "pro_hours": 6,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Erstprüfung",
+    "low": 80,
+    "high": 180
+   },
+   {
+    "label": "Feuchteortung / Lecksuche",
+    "low": 120,
+    "high": 600
+   },
+   {
+    "label": "Sicherung, Rückbau, Trocknung oder kleine Sofortmaßnahme",
+    "low": 200,
+    "high": 2500
+   },
+   {
+    "label": "Entsorgung und Kleinmaterial",
+    "low": 40,
+    "high": 300
+   }
+  ],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "Wenn du mietest, ist so ein Feuchte- oder Wasserschaden meist Sache von Vermieter oder Gebäudeversicherung; melde ihn sofort schriftlich und repariere nichts Eigenes ohne Freigabe.",
+  "questions_for_pro": [
+   "Wo genau liegt die Ursache des Wassereintritts, und prüfen Sie auch angrenzende Räume oder das Dach?",
+   "Ist im Angebot die Feuchteortung, Trocknung, Rückbau und Entsorgung enthalten?",
+   "Müssen Putz, Dämmung oder Deckenverkleidung geöffnet werden, um verdeckte Schäden zu prüfen?",
+   "Wie lange dauert die Trocknung und welche Nachmessungen sind im Preis enthalten?",
+   "Können Sie einschätzen, ob Schimmel vorhanden ist und ob eine Schimmelsanierung nötig wird?"
+  ],
+  "confidence": "high",
+  "note": "Das Bild zeigt nur die Folgen, nicht die eigentliche Schadensursache; die Kosten steigen stark, wenn Decke oder Wände geöffnet werden müssen."
+ }
+}

@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **57,9 von 100** (Grundniveau 70 nicht erreicht, 6 Sperrpunkte nicht voll erfüllt)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 51,2 von 100** (bisher: 57,9) · Teil A 20,0 (21 von 42) · Teil B 10,0 (übernommen/angepasst) · Eigenes Soll 21,2 (17 von 32)
+
+Nicht voll erfüllte Sperrpunkte: A1, A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. Ergebnis zeigt eine einzelne Zahl „649 kcal“ ohne Spanne (Foto). A7 offen. Das ist Beschwerde Nummer eins der Branche.
+2. Versprechen: „Mit diesem Plan erreichst du 74,0 kg etwa am 6. Mai 2027“ und Bezahlseite „Erreiche 74,0 kg bis 6. Mai“ (A12, B1.4).
+3. „Deine Daten bleiben auf deinem iPhone“ in der Begrüßung (Foto), A17 offen; Bezahlseite direkt nach dem Fragebogen, Wochenabo, 3 Tage Testphase.
+
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.

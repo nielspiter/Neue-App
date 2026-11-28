@@ -1,0 +1,211 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Milch",
+    "amount": "ca. 1 Liter-Karton",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.2
+   },
+   {
+    "name": "Eier",
+    "amount": "ca. 6 Stück",
+    "category": "other",
+    "use_within_days": 14,
+    "est_value": 1.8
+   },
+   {
+    "name": "Joghurt/Quark-Becher",
+    "amount": "2 Becher",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 1.5
+   },
+   {
+    "name": "Pesto im Glas",
+    "amount": "1 geöffnetes Glas",
+    "category": "other",
+    "use_within_days": 10,
+    "est_value": 2.5
+   },
+   {
+    "name": "Ketchup",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.2
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.2
+   },
+   {
+    "name": "Salatgrün/Blattgemüse",
+    "amount": "1 Schublade mit frischem Grün",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2.5
+   },
+   {
+    "name": "Gurke",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 1
+   },
+   {
+    "name": "Tomaten",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 2.5
+   },
+   {
+    "name": "Paprika",
+    "amount": "1-2 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 2
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 10,
+    "est_value": 1
+   },
+   {
+    "name": "Knoblauch",
+    "amount": "1 Knolle",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 0.8
+   },
+   {
+    "name": "Brot/Brötchen",
+    "amount": "einige Scheiben/Packung",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 1.5
+   },
+   {
+    "name": "Tortillas/Wraps",
+    "amount": "1 Packung",
+    "category": "grains",
+    "use_within_days": 7,
+    "est_value": 2
+   },
+   {
+    "name": "Pasta",
+    "amount": "eine Packung",
+    "category": "grains",
+    "use_within_days": 180,
+    "est_value": 1.5
+   },
+   {
+    "name": "Gewürzgurken",
+    "amount": "1 Glas",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5
+   },
+   {
+    "name": "Hot Sauce/Scharfe Saucen",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 2
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Vegane Wraps mit Hummus, Salat und Gurke",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Tortillas/Wraps",
+     "Salatgrün/Blattgemüse",
+     "Gurke",
+     "Tomaten",
+     "Zwiebeln"
+    ],
+    "missing": [
+     "Hummus",
+     "Kichererbsen",
+     "Zitrone"
+    ],
+    "steps": [
+     "Gemüse waschen und Gurke, Tomaten sowie Zwiebel fein schneiden.",
+     "Tortillas kurz erwärmen.",
+     "Hummus auf die Wraps streichen.",
+     "Salat und Gemüse darauf verteilen, mit Salz, Pfeffer und etwas Zitronensaft abschmecken.",
+     "Fest aufrollen und halbieren."
+    ],
+    "kcal_per_serving": 320
+   },
+   {
+    "title": "Schnelle Tomaten-Pasta mit Pesto",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Pasta",
+     "Pesto im Glas",
+     "Tomaten",
+     "Knoblauch",
+     "Zwiebeln"
+    ],
+    "missing": [
+     "Pasta",
+     "Parmesan oder Hefeflocken"
+    ],
+    "steps": [
+     "Pasta in Salzwasser garen.",
+     "Zwiebel und Knoblauch fein hacken und in etwas Öl anschwitzen.",
+     "Tomaten würfeln, kurz mitbraten und leicht zerfallen lassen.",
+     "Pesto unterrühren und mit etwas Nudelwasser cremig machen.",
+     "Pasta untermischen und sofort servieren."
+    ],
+    "kcal_per_serving": 540
+   },
+   {
+    "title": "Bunter Brot-Salat mit Senf-Dressing",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Brot/Brötchen",
+     "Salatgrün/Blattgemüse",
+     "Gurke",
+     "Tomaten",
+     "Senf"
+    ],
+    "missing": [
+     "Balsamico oder Essig",
+     "weiße Bohnen oder Kichererbsen"
+    ],
+    "steps": [
+     "Brot würfeln und in der Pfanne knusprig rösten.",
+     "Salat, Gurke und Tomaten klein schneiden.",
+     "Aus Senf, Essig und Öl ein einfaches Dressing rühren.",
+     "Alles in einer Schüssel mischen und die Brotwürfel darüber geben.",
+     "Nach Wunsch mit etwas Zwiebel und scharfer Sauce abrunden."
+    ],
+    "kcal_per_serving": 290
+   }
+  ],
+  "tip": "Verarbeite das Blattgemüse und die Tomaten zuerst, sie halten am kürzesten."
+ }
+}
