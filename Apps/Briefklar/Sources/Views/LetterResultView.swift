@@ -80,6 +80,7 @@ struct LetterResultView: View {
             VStack(alignment: .leading, spacing: 16) {
                 LetterHeader(analysis: analysis)
                     .padding(.top, 4)
+                ScamCard(signs: ScamCheck.signs(for: analysis))
                 if plan.asksForReceipt {
                     ReceiptCard(receivedAt: $receivedAt, confirmed: $receiptConfirmed, letterDate: analysis.dateOfLetter)
                 }

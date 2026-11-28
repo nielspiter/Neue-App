@@ -55,6 +55,7 @@ struct LetterDetailView: View {
                         }
                     }
                     Group {
+                        ScamCard(signs: ScamCheck.signs(for: analysis))
                         PlainWordsCard(analysis: analysis)
                         FactsCard(amounts: analysis.amounts, references: analysis.references)
                         ReplyCard(analysis: analysis, onUsed: { badges.evaluate("replied", when: true) })

@@ -441,3 +441,29 @@ struct LetterRow: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Warnzeichen für einen gefälschten Brief. Sagt nie "gefälscht", nur was auffällt und wie man es prüft.
+struct ScamCard: View {
+    @Environment(\.theme) private var theme
+    let signs: [String]
+
+    var body: some View {
+        if !signs.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(T("scam.title"), systemImage: "exclamationmark.shield.fill")
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(.orange)
+                    ForEach(signs, id: \.self) { sign in
+                        Label(sign, systemImage: "exclamationmark.triangle")
+                            .font(theme.font(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(T("scam.advice")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}

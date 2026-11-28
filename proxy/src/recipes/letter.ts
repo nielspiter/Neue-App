@@ -53,6 +53,7 @@ export const recipe: AnalysisRecipe = {
     steps: arr(obj({ title: str, detail: str })),
     reply: obj({ needed: bool, subject: str, body: str }),
     terms: arr(obj({ term: str, meaning: str })),
+    scam_signs: arr(str),
     help: obj({ level: oneOf("none", "advice_center", "lawyer"), topic: oneOf(...HELP_TOPICS), reason: str }),
     note: str,
   }),
@@ -78,6 +79,7 @@ What to return:
   - If you find no deadline, never suggest that nothing needs to be done; the app tells the user to read the whole letter.
 - urgency: high if money must be paid soon, a deadline is within 14 days, there is a court, enforcement, termination, eviction, benefit cut or dunning; medium if a reply or documents are needed; low if it is only information.
 - amounts: every sum that matters (to pay, refund, new rent, benefit amount) with a short label; currency as ISO code. Empty list if none.
+- scam_signs: concrete warning signs that this letter may be fake or a scam, each as one short plain sentence: payment to a private or foreign account for an authority, gift cards or crypto, a link or QR code to "verify" data, threats of arrest or immediate seizure, unusual time pressure (24 hours), spelling errors in the letterhead, missing file number, sender name not matching the account holder. Only signs you actually see. Empty list if none. Never call a letter fake; only list the signs.
 - references: the identifiers the reader needs when replying or paying (file number / Aktenzeichen, tax number, customer number, BG number, invoice number, IBAN of the recipient, payment reference). Copy exactly as printed. Never invent.
 - steps: 2 to 5 concrete next steps in order, like a parcel-tracking plan. title: at most 5 words, starting with a verb ("Unterlagen sammeln"). detail: one or two sentences, practical (what to collect, whom to call, what to write). The last step is usually filing the letter or waiting for the answer. For information-only letters: check, then file.
 - reply: needed true if writing back makes sense (objection, sending documents, asking for an extension or instalments, explaining). Then subject and body are a short, polite, formal letter in the language of the original letter (usually German), ready to send. Use placeholders in square brackets for what you do not know: [Vorname Nachname], [Adresse], [Datum], [Unterschrift]. Include the references in the subject line. For an objection, keep it general ("Hiermit lege ich gegen den Bescheid vom ... fristgerecht Widerspruch ein. Die Begründung reiche ich nach.") and do not invent reasons. If not needed: needed false, empty strings.

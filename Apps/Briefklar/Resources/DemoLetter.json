@@ -17,9 +17,10 @@
     {"label": "Nachzahlung", "value": 412.00, "currency": "EUR"},
     {"label": "Festgesetzte Einkommensteuer", "value": 3865.00, "currency": "EUR"}
   ],
+  "scam_signs": [],
   "references": [
     {"label": "Steuernummer", "value": "214/5032/1187"},
-    {"label": "IBAN Finanzamt", "value": "DE86 3705 0198 0000 1234 56"},
+    {"label": "IBAN Finanzamt", "value": "DE46 3705 0198 0000 1234 56"},
     {"label": "Verwendungszweck", "value": "214/5032/1187 ESt 2025"}
   ],
   "steps": [

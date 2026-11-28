@@ -289,3 +289,5 @@
 "sheet.footer" = "Erstellt mit Rotstift. Ohne Namen, auf dem iPhone erzeugt.";
 "key.custom" = "Eigener Schlüssel meiner Schule";
 "key.custom.footer" = "Schulen, Fächer und Bundesländer nutzen oft andere Grenzen. Schalte das ein und trage die Prozent-Grenzen deines Notenschlüssels ein. Die Note rechnet dann mit deinem Schlüssel.";
+"scan.key" = "Lösungsblatt (freiwillig)";
+"scan.key.hint" = "Hast du die Lösungen aus dem Buch oder von der Lehrkraft? Fotografiere sie mit, dann richtet sich Rotstift danach.";

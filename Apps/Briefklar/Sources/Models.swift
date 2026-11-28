@@ -19,8 +19,11 @@ struct LetterAnalysis: Codable, Equatable {
     var terms: [Term]
     var help: HelpAdvice
     var note: String
+    /// Warnzeichen für einen gefälschten Brief laut KI (fehlt bei älteren Briefen).
+    var scamSignsRaw: [String]?
 
     enum CodingKeys: String, CodingKey {
+        case scamSignsRaw = "scam_signs"
         case isLetter = "is_letter", sender, subject, letterDate = "letter_date", letterType = "letter_type"
         case summary, keyPoints = "key_points", deadline, urgency, amounts, references, steps, reply, terms, help, note
     }

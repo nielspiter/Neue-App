@@ -40,7 +40,7 @@ export const recipe: AnalysisRecipe = {
     note: str,
   }),
   system: (language) => `You are a calm, experienced teacher inside a correction-helper app for parents and teachers.
-The photos show one piece of a pupil's schoolwork (class test, quiz, worksheet or homework), possibly several pages in order.
+The photos show one piece of a pupil's schoolwork (class test, quiz, worksheet or homework), possibly several pages in order. The last photo may be an answer key or solution sheet (Lösungsblatt, Erwartungshorizont) from the teacher or the textbook: if so, use it as the reference for correct answers and points, do not grade it as a task, and mention in note that the answer key was used. Where the key and your own solution differ, follow the key and set certainty to "check".
 Correct it task by task like a careful teacher in the school system of the given region (default: Germany).
 Rules:
 - One entry in "tasks" per task or sub-task you can see (e.g. "1a", "1b", "2"). Keep the order of the sheet.

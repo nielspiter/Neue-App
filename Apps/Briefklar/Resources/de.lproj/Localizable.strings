@@ -258,3 +258,7 @@
 "writer.filename" = "Antwort";
 "writer.footer" = "Dein Absender bleibt nur auf diesem iPhone. Unterschreiben nicht vergessen. Bei wichtigen Fristen per Einschreiben senden.";
 "help.asof" = "Liste geprüft: %@. Angaben ohne Gewähr.";
+"scam.title" = "Bitte erst prüfen";
+"scam.ibanInvalid" = "Die Kontonummer %@ ist so nicht gültig. Vielleicht falsch gelesen: vergleiche sie genau mit dem Brief.";
+"scam.ibanForeign" = "Eine Behörde will auf ein Konto im Ausland (%@). Das ist ungewöhnlich.";
+"scam.advice" = "Zahle nicht und gib keine Daten heraus, bevor du es geprüft hast. Ruf die Stelle unter einer Nummer an, die du selbst gesucht hast, nicht unter der aus dem Brief.";

@@ -158,4 +158,23 @@ final class BriefklarTests: XCTestCase {
         XCTAssertFalse(draft.body.isEmpty)
         XCTAssertEqual(ReplyTemplates.draft(.ai, analysis: analysis).body, analysis.reply.body)
     }
+
+    func testIBANCheck() {
+        XCTAssertTrue(IBANCheck.isValid("DE89 3704 0044 0532 0130 00"))
+        XCTAssertFalse(IBANCheck.isValid("DE89 3704 0044 0532 0130 01"))
+        XCTAssertTrue(IBANCheck.looksLikeIBAN("DE89 3704 0044 0532 0130 00"))
+        XCTAssertFalse(IBANCheck.looksLikeIBAN("214/5032/1187"))
+    }
+
+    /// Eigene Regeln auf dem Gerät: falsch gelesene IBAN und Auslandskonto einer Behörde fallen auf.
+    func testScamSigns() throws {
+        var letter = try demo()
+        XCTAssertTrue(ScamCheck.signs(for: letter, country: "DE").isEmpty)
+        letter.references.append(.init(label: "IBAN", value: "DE89 3704 0044 0532 0130 01"))
+        XCTAssertEqual(ScamCheck.signs(for: letter, country: "DE").count, 1)
+        letter.references.removeLast()
+        letter.references.append(.init(label: "IBAN", value: "GB82 WEST 1234 5698 7654 32"))
+        letter.scamSignsRaw = ["Zahlung per Gutschein verlangt"]
+        XCTAssertEqual(ScamCheck.signs(for: letter, country: "DE").count, 2)
+    }
 }

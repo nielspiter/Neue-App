@@ -258,3 +258,7 @@
 "writer.filename" = "Reply";
 "writer.footer" = "Your details stay on this iPhone only. Don't forget to sign. For important deadlines send by registered mail.";
 "help.asof" = "List checked: %@. No guarantee.";
+"scam.title" = "Please check first";
+"scam.ibanInvalid" = "The account number %@ is not valid as written. It may have been misread: compare it carefully with the letter.";
+"scam.ibanForeign" = "An authority wants payment to a foreign account (%@). That is unusual.";
+"scam.advice" = "Do not pay or hand over data until you have checked. Call the office on a number you looked up yourself, not the one in the letter.";

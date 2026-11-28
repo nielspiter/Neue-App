@@ -289,3 +289,5 @@
 "sheet.footer" = "Made with Rotstift. No names, created on the iPhone.";
 "key.custom" = "My school's own scale";
 "key.custom.footer" = "Schools, subjects and states often use different limits. Turn this on and enter the percentage limits of your grading scale. Grades are then calculated with your scale.";
+"scan.key" = "Answer key (optional)";
+"scan.key.hint" = "Do you have the answers from the book or the teacher? Add a photo and Rotstift will follow them.";
