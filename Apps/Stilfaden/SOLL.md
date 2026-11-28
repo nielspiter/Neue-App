@@ -169,3 +169,12 @@ Summe: **20 von 20**.
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
 | 1 | 2026-11-28 | 81 | Nach Bauvorgabe: keine Note mehr, Stufen mit „weil“, Sicherheit je Teil, Wiedererkennen bekannter Teile, Lücken statt Kauftipps, Teile ohne Foto, Sicherung und Einlesen, Zusammenlegen, 90-Tage-Liste, Datenschutz-Satz vor der Kamera |
+
+## Runde 2 (2026-11-28, nach Gegenprüfung 60,9)
+- Wochenabo aus dem Rezept entfernt (nur Jahr und Monat, A4).
+- Ein Datenschutz-Satz überall (Kamera, Plan, Profil, Kern-Profiltext): „Das Foto und die Namen deiner Teile werden zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf dem iPhone.“ (A17)
+- Keine „Stil-Note“ und kein „bewerten lassen“ mehr in Texten; Bezahlseite mit kurzen Zeilen ohne Worttrennung.
+- Dunkler Modus: helleres Pflaume als Akzent, dunkle Schrift auf Akzentflächen.
+- Sicherung enthält jetzt die kleinen Fotos der Teile (Test `testBackupKeepsPhotos`).
+- A11 „Korrigieren und neu auswerten“ im Ergebnis (Tests `testCorrections…`, Proxy-Test).
+- Altersfreigabe: geplant 4+ (keine Inhalte über Körper, keine Käufe Dritter); wird beim Einreichen in App Store Connect gesetzt.

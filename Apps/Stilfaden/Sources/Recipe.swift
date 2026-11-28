@@ -7,9 +7,9 @@ enum AppRecipe {
 
     /// Pflaume und Safran, Serifenschrift: wie ein Etikett aus der Schneiderei.
     static let theme = Theme(
-        accent: Color(hex: 0x712D61),
+        accent: adaptive(light: 0x712D61, dark: 0xD7A1CC),
         accentSecondary: Color(hex: 0xD99A2B),
-        onAccent: .white,
+        onAccent: adaptive(light: 0xFFFFFF, dark: 0x24101F),
         fontDesign: .serif,
         cornerRadius: 20,
         scanSymbol: "camera.aperture",
@@ -31,6 +31,15 @@ enum AppRecipe {
         )
     )
 
+    /// Im dunklen Modus ein helleres Pflaume, damit Auswahl-Knöpfe und Texte gut lesbar bleiben.
+    private static func adaptive(light: UInt32, dark: UInt32) -> Color {
+        func ui(_ hex: UInt32) -> UIColor {
+            UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                    blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        }
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+    }
+
     static let config = AppConfig(
         id: appID,
         displayName: "Stilfaden",
@@ -39,7 +48,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "stilfaden.premium.yearly",
             monthlyID: "stilfaden.premium.monthly",
-            weeklyID: "stilfaden.premium.weekly",
             trialDays: 3
         ),
         legal: LegalLinks(
@@ -49,7 +57,9 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        // Gleicher, ehrlicher Datenschutz-Satz wie vor der Kamera (die Namen der eigenen Teile gehen mit an die KI).
+        texts: ["settings.privacy.body": T("core.privacy.body")]
     )
 
     static let paywall = PaywallContent(

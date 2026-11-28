@@ -128,6 +128,16 @@ final class StilfadenTests: XCTestCase {
         XCTAssertThrowsError(try ClosetBackup.decode(Data("{\"app\":\"andere\"}".utf8)))
     }
 
+    func testBackupKeepsPhotos() throws {
+        var piece = ClosetBackup.Piece(uid: UUID(), name: "Bluse", category: "top", colorName: "Weiß", colorHex: "#F4F2EE",
+                                       pattern: "plain", material: "", formality: 3, warmth: "light", occasions: "work",
+                                       price: nil, wearCount: 0, lastWorn: nil, addedAt: Date(timeIntervalSince1970: 1_700_000_000))
+        piece.photo = Data([0xFF, 0xD8, 0xFF, 0x00, 0x42])
+        let backup = ClosetBackup(createdAt: Date(timeIntervalSince1970: 1_700_000_000), pieces: [piece], worn: [])
+        let back = try ClosetBackup.decode(ClosetBackup.encoder().encode(backup))
+        XCTAssertEqual(back.pieces.first?.photo, piece.photo)
+    }
+
     private func demo() throws -> OutfitAnalysis {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "DemoOutfit", withExtension: "json")
             ?? Bundle.main.url(forResource: "DemoOutfit", withExtension: "json"))

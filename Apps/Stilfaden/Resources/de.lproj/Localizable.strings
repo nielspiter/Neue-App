@@ -1,4 +1,5 @@
 /* Stilfaden */
+"core.privacy.body" = "Kein Konto, keine Cloud. Das Foto und die Namen deiner Teile gehen nur zur Auswertung an den KI-Dienst %@ und werden von uns nicht gespeichert. Alles andere bleibt auf diesem iPhone.";
 "correct.open" = "Korrigieren";
 "correct.title" = "Teile korrigieren";
 "correct.intro" = "Stimmt etwas nicht? Ändere Name, Art, Farbe oder Material. Danach wertet Stilfaden dasselbe Foto mit deinen Angaben neu aus.";
@@ -38,10 +39,10 @@
 "weather.warm" = "Warm";
 "paywall.headline" = "Jeden Morgen gut angezogen, mit dem, was du hast";
 "paywall.sub" = "Unbegrenzt Outfits prüfen und deinen ganzen Schrank nutzen.";
-"paywall.b.checks" = "Outfit- und Teile-Checks";
-"paywall.b.closet" = "Digitaler Kleiderschrank";
-"paywall.b.today" = "Tägliche Kombis aus deinem Schrank";
-"paywall.b.cost" = "Kosten pro Tragen und Schläfer-Finder";
+"paywall.b.checks" = "Outfit-Checks";
+"paywall.b.closet" = "Digitaler Schrank";
+"paywall.b.today" = "Kombis für jeden Tag";
+"paywall.b.cost" = "Kosten pro Tragen";
 "q.finish" = "Meinen Stilfaden knüpfen";
 "q.welcome.title" = "Willkommen bei Stilfaden";
 "q.welcome.sub" = "Dein Kleiderschrank, endlich übersichtlich.";
@@ -89,10 +90,10 @@
 "plan.knot.occasions" = "Anlässe";
 "plan.knot.colors" = "Farben";
 "plan.knot.goal" = "Ziel";
-"plan.step.1" = "Outfit fotografieren und bewerten lassen";
+"plan.step.1" = "Outfit fotografieren, Rückmeldung bekommen";
 "plan.step.2" = "Teile wandern mit einem Tipp in deinen Schrank";
 "plan.step.3" = "Jeden Morgen drei Kombis für Anlass und Wetter";
-"plan.privacy" = "Stilfaden bewertet nur Kleidung, nie deinen Körper. Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf deinem iPhone.";
+"plan.privacy" = "Stilfaden schaut nur auf Kleidung, nie auf deinen Körper. Das Foto und die Namen deiner Teile werden zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf dem iPhone.";
 "plan.cta" = "Los geht's";
 "scan.title" = "Outfit checken";
 "scan.tip.1" = "Ganzkörper im Spiegel oder mit Selbstauslöser";
@@ -146,7 +147,7 @@
 "today.empty.body" = "Für Vorschläge brauche ich mindestens ein Oberteil und eine Hose oder einen Rock, oder ein Kleid, das zum Wetter passt.";
 "today.empty.closet" = "Zum Schrank";
 "today.check.title" = "Outfit checken";
-"today.check.sub" = "Foto machen, Stil-Note und Tipps bekommen";
+"today.check.sub" = "Foto machen, Rückmeldung und Tipps bekommen";
 "today.check.free" = "Noch %d Gratis-Checks";
 "today.looks" = "Deine Looks";
 "piece.meta" = "%@ · %d× getragen";
@@ -205,7 +206,7 @@
 "balance.badges" = "Abzeichen";
 "balance.note" = "Alle Zahlen beruhen auf deinen Einträgen und bleiben auf deinem iPhone.";
 "road.look" = "Erstes Outfit checken";
-"road.look.d" = "Ein Foto genügt für Stil-Note und Tipps.";
+"road.look.d" = "Ein Foto genügt für Rückmeldung und Tipps.";
 "road.closet" = "%d Teile im Schrank";
 "road.closet.d" = "Jetzt %d von %d. Je mehr Teile, desto bessere Kombis.";
 "road.wear" = "Erste Kombi aus dem Schrank tragen";
@@ -237,7 +238,7 @@
 "profile.redo" = "Fragebogen neu ausfüllen";
 "profile.reminder" = "Morgens um 7:15 an Vorschläge erinnern";
 "profile.style" = "Stil";
-"profile.privacy" = "Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert. Schrank, Looks und Preise bleiben auf diesem iPhone. Unter Schrank kannst du alles jederzeit als Tabelle teilen.";
+"profile.privacy" = "Das Foto und die Namen deiner Teile werden zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf dem iPhone. Unter Schrank kannst du alles jederzeit als Tabelle teilen.";
 "closet.add.photo" = "Mit Foto (KI erkennt es)";
 "closet.add.manual" = "Ohne Foto eintragen";
 "manual.name.placeholder" = "Name, z. B. Blaue Jeansjacke";
@@ -269,11 +270,11 @@
 "today.match.ok" = "Geht gut zusammen";
 "today.gap.shoes" = "Lücke: keine passenden Schuhe im Schrank";
 "today.gap.coat" = "Lücke: keine Jacke im Schrank";
-"scan.privacy" = "Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert. Dein Schrank bleibt auf dem iPhone.";
+"scan.privacy" = "Das Foto und die Namen deiner Teile werden zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf dem iPhone.";
 "backup.header" = "Sicherung";
 "backup.save" = "Sicherung als Datei speichern";
 "backup.load" = "Sicherung einlesen";
-"backup.footer" = "Für ein neues iPhone: Datei in iCloud Drive oder Dateien sichern und dort wieder einlesen. Ohne Fotos, frei ohne Abo.";
+"backup.footer" = "Für ein neues iPhone: Datei in iCloud Drive oder Dateien sichern und dort wieder einlesen. Mit den Fotos der Teile, frei ohne Abo.";
 "backup.saved" = "Gesichert: %d Teile.";
 "backup.loaded" = "Eingelesen: %d neue Teile.";
 "backup.failed" = "Diese Datei ist keine Stilfaden-Sicherung.";
