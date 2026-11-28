@@ -1,21 +1,21 @@
-# Kaufradar: Übergabe an Verkaufsklar (Bereich „Angebots-Prüfung“)
+# Kaufradar: Übergabe an Wiederwert (Bereich „Angebot prüfen“)
 
 Stand 28.11.2026, Zweig `claude/project-thread-5f3wwa` (Commit 86b447b und folgende). Entscheidung des Inhabers vom
-28.11.2026 (`docs/EINREICHEN.md`): Kaufradar wird nicht eingereicht, sondern Bereich der App Verkaufsklar. Nichts
-löschen; der Ordner `Apps/Kaufradar` bleibt als Vorlage stehen, bis Verkaufsklar den Bereich hat.
+28.11.2026 (`docs/EINREICHEN.md`): Kaufradar wird nicht eingereicht, sondern Bereich der zusammengelegten Verkaufs-App. **Träger ist Wiederwert** (Korrektur 28.11., Bauvorgabe `docs/soll/Wiederwert-zusammengelegt.md`). Nichts
+löschen; der Ordner `Apps/Kaufradar` bleibt als Vorlage stehen, bis Wiederwert den Bereich hat.
 
 ## Was übernommen werden kann
 
 | Teil | Datei | Übernahme | Hinweis |
 | --- | --- | --- | --- |
-| KI-Anweisung + Schema | `proxy/src/recipes/bargain.ts` | **unverändert** (eigene Rezept-Kennung `bargain`) | Eine App darf mehrere Rezepte rufen (`AnalysisClient` mit anderer Kennung) – mit dem Kern-Strang klären, ob `CoreServices` eine zweite Kennung je App zulässt; sonst eigenes Feld `mode: offer` im Verkaufsklar-Rezept. 14 Proxy-Tests grün. Zweck und Fundorte werden absichtlich **nicht** gesendet (Datenblatt). |
-| Rechenlogik | `Sources/Deal.swift` | **unverändert**, nur in `Apps/Verkaufsklar/Sources/Offer/` legen | Urteil (gut/fair/teuer/**unsicher**), Gegenvorschlag (abgerundet, nie über Angebot), Schmerzgrenze, Zustandsfaktoren, Betrugs-Warnwörter aus Anzeigentext, „verdächtig billig“, Nachricht in drei Tönen, Preis aus Text lesen. Reine Funktionen, keine Kern-Abhängigkeit außer `Money`/`PriceEstimate`. |
-| Datenmodell | `Sources/Models.swift` | `BargainAnalysis` unverändert; `Find` (@Model) nur, wenn Verkaufsklar eine eigene Merkliste für Kaufangebote will | Sonst `Find` in das bestehende Verkaufsklar-Modell als Art „Kaufangebot“ einfügen. |
-| Ergebnis-Bildschirm | `Sources/Views/CheckResultView.swift` | übernehmen, Aussehen an Verkaufsklar anpassen | Reihenfolge: Foto mit Stempel → Angebotspreis eingeben → Urteil mit großem nächsten Schritt und Spanne „übliche Preise, geschätzt“ → Verhandeln (Gegenvorschlag, Schmerzgrenze, Ton, Satz kopieren) → Prüfen (Warnzeichen, Übergabe-Liste) → Links zum Selbst-Vergleichen. |
+| KI-Anweisung + Schema | `proxy/src/recipes/bargain.ts` | **unverändert** (eigene Rezept-Kennung `bargain`) | Eine App darf mehrere Rezepte rufen (`AnalysisClient` mit anderer Kennung) – mit dem Kern-Strang klären, ob `CoreServices` eine zweite Kennung je App zulässt; sonst eigenes Feld `mode: offer` im Wiederwert-Rezept. 14 Proxy-Tests grün. Zweck und Fundorte werden absichtlich **nicht** gesendet (Datenblatt). |
+| Rechenlogik | `Sources/Deal.swift` | **unverändert**, nur in `Apps/Wiederwert/Sources/Offer/` legen | Urteil (gut/fair/teuer/**unsicher**), Gegenvorschlag (abgerundet, nie über Angebot), Schmerzgrenze, Zustandsfaktoren, Betrugs-Warnwörter aus Anzeigentext, „verdächtig billig“, Nachricht in drei Tönen, Preis aus Text lesen. Reine Funktionen, keine Kern-Abhängigkeit außer `Money`/`PriceEstimate`. |
+| Datenmodell | `Sources/Models.swift` | `BargainAnalysis` unverändert; `Find` (@Model) nur, wenn die App eine eigene Merkliste für Kaufangebote will | Sonst `Find` in das bestehende Wiederwert-Modell als Art „Kaufangebot“ einfügen. |
+| Ergebnis-Bildschirm | `Sources/Views/CheckResultView.swift` | übernehmen, Aussehen an Wiederwert anpassen | Reihenfolge: Foto mit Stempel → Angebotspreis eingeben → Urteil mit großem nächsten Schritt und Spanne „übliche Preise, geschätzt“ → Verhandeln (Gegenvorschlag, Schmerzgrenze, Ton, Satz kopieren) → Prüfen (Warnzeichen, Übergabe-Liste) → Links zum Selbst-Vergleichen. |
 | Bausteine | `Sources/Views/DealViews.swift` | `VerdictStamp`, `DealMeter` übernehmen; `RadarScope` war das Kaufradar-Markenzeichen und kann entfallen | |
-| Ablauf nach dem Kauf | `Sources/Views/FindDetailView.swift` | optional | Fahrplan prüfen → verhandeln → gekauft (Preis) → behalten/weiterverkaufen; Weiterverkaufen kann direkt in den Inserat-Weg von Verkaufsklar führen. |
+| Ablauf nach dem Kauf | `Sources/Views/FindDetailView.swift` | optional | Fahrplan prüfen → verhandeln → gekauft (Preis) → behalten/weiterverkaufen; Weiterverkaufen kann direkt in den Weg „Inserat schreiben“ führen. |
 | Tests | `Tests/KaufradarTests.swift` | mit `Deal.swift` übernehmen | Urteils-Zonen, Gegenvorschlag 120→100 / 300→110 / 60→60, Schmerzgrenze, Zustand, Warnwörter, Preis lesen, Nachricht, Zusammenfassung. **Noch nie auf dem Mac gelaufen** (alle CI-Läufe wurden durch neue Pushes abgebrochen); Lauf 46177923127 prüft das gerade. |
-| Texte | `Resources/*/Localizable.strings` (≈ 250 Schlüssel DE+EN) | Schlüssel `verdict.*`, `fraud.*`, `tone.*`, `msg.*`, `check.*`, `result.*`, `cond.*` | Erzeugt mit einer Liste (Schlüssel, de, en); vor Übernahme mit Präfix `offer.` versehen, damit nichts mit Verkaufsklar kollidiert. |
+| Texte | `Resources/*/Localizable.strings` (≈ 250 Schlüssel DE+EN) | Schlüssel `verdict.*`, `fraud.*`, `tone.*`, `msg.*`, `check.*`, `result.*`, `cond.*` | Erzeugt mit einer Liste (Schlüssel, de, en); vor Übernahme mit Präfix `offer.` versehen, damit nichts mit Wiederwert kollidiert. |
 | KI-Testfotos | `qa/testfotos/faelle.json`, Eintrag `apps.bargain` | unverändert | Kopfhörer (2×), Fahrrad, Skulptur (Nischenware → unsicher), dunkles Foto, Landschaft, Katze. |
 | Demo | `Resources/DemoOffer.json` | für Bildschirmfotos | Sony WH-1000XM4, 120 € am Preisschild, übliche Preise 95–135 €. |
 
