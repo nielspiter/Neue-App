@@ -1,0 +1,248 @@
+import Foundation
+import Observation
+import PhotoCore
+
+/// Ein Schritt der persönlichen Pflege-Routine, den man abhaken kann.
+struct CareItem: Codable, Equatable, Identifiable {
+    var id: String
+    var title: String
+    var detail: String
+    /// Wie oft pro Woche (7 = täglich).
+    var timesPerWeek: Int
+    /// Vorschlag aus einem Haar-Check (statt aus dem Fragebogen).
+    var fromCheck: Bool = false
+
+    var isDaily: Bool { timesPerWeek >= 7 }
+}
+
+/// Persönlicher 6-Monats-Plan aus dem Fragebogen. Wird nur auf dem iPhone gespeichert.
+struct HairPlan: Codable, Equatable {
+    enum Sex: String, Codable { case male, female, other }
+    enum Onset: String, Codable { case sudden, months, years, unsure }
+
+    /// Länge des Beobachtungs-Zeitraums (Haar wächst langsam: Veränderung sieht man erst nach Monaten).
+    static let blockWeeks = 24
+    static let maxRoutine = 6
+
+    var sex: Sex
+    var age: Int
+    var concern: String
+    var onset: Onset
+    var family: String
+    var hairType: String
+    var washesPerWeek: Int
+    var rhythmWeeks: Int
+    var currentCare: [String]
+    var routine: [CareItem]
+    var startDate: Date
+
+    /// Plötzlicher Ausfall gehört ärztlich abgeklärt.
+    var suggestsDoctor: Bool { onset == .sudden }
+
+    /// Erwartete Skala aus dem Fragebogen (die KI entscheidet nach dem Foto).
+    var expectedScale: HairScale {
+        switch sex {
+        case .male: return .norwood
+        case .female: return .ludwig
+        case .other: return .none
+        }
+    }
+
+    var blockEnd: Date {
+        Calendar.current.date(byAdding: .weekOfYear, value: Self.blockWeeks, to: startDate) ?? startDate
+    }
+
+    /// Termine im Zeitraum (erster Termin = Startbild).
+    var checkDates: [Date] {
+        let step = max(rhythmWeeks, 1)
+        return stride(from: 0, through: Self.blockWeeks, by: step).compactMap {
+            Calendar.current.date(byAdding: .weekOfYear, value: $0, to: startDate)
+        }
+    }
+
+    func nextCheck(after last: Date?) -> Date {
+        guard let last else { return startDate }
+        return Calendar.current.date(byAdding: .day, value: rhythmWeeks * 7, to: last) ?? last
+    }
+
+    /// Wie oft eine Empfehlung der KI pro Woche gemeint ist.
+    func timesPerWeek(for frequency: String) -> Int {
+        switch frequency {
+        case "daily": return 7
+        case "weekly": return 1
+        default: return min(max(washesPerWeek, 1), 7)
+        }
+    }
+
+    /// Übernimmt die Vorschläge eines Checks in die Routine. Eigene Schritte aus dem Fragebogen bleiben,
+    /// ältere Vorschläge aus Checks werden ersetzt. Höchstens `maxRoutine` Schritte.
+    mutating func adopt(_ suggestions: [CareSuggestion]) {
+        var kept = routine.filter { !$0.fromCheck }
+        let keptTitles = Set(kept.map { $0.title.lowercased() })
+        for suggestion in suggestions where !keptTitles.contains(suggestion.title.lowercased()) {
+            guard kept.count < Self.maxRoutine else { break }
+            kept.append(CareItem(id: "ai." + HairPlan.slug(suggestion.title), title: suggestion.title,
+                                 detail: suggestion.reason.isEmpty ? suggestion.detail : "\(suggestion.detail) \(suggestion.reason)", timesPerWeek: timesPerWeek(for: suggestion.frequency), fromCheck: true))
+        }
+        routine = kept
+    }
+
+    static func slug(_ text: String) -> String {
+        let allowed = text.lowercased().unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? Character($0) : "-" }
+        return String(allowed).split(separator: "-").joined(separator: "-")
+    }
+
+    /// Grund-Routine aus den Antworten: sanfte, alltägliche Schritte.
+    static func baseRoutine(hairType: String, washes: Int, concern: String, currentCare: [String], sex: Sex) -> [CareItem] {
+        var items: [CareItem] = [
+            CareItem(id: "massage", title: T("care.massage"), detail: T("care.massage.d"), timesPerWeek: 7),
+            CareItem(id: "wash", title: T("care.wash"), detail: T("care.wash.d"), timesPerWeek: min(max(washes, 1), 7))
+        ]
+        if hairType == "curly" || hairType == "coily" {
+            items.append(CareItem(id: "moisture", title: T("care.moisture"), detail: T("care.moisture.d"), timesPerWeek: 2))
+        }
+        if concern == "part" || sex == .female || hairType == "coily" {
+            items.append(CareItem(id: "loose", title: T("care.loose"), detail: T("care.loose.d"), timesPerWeek: 7))
+        } else {
+            items.append(CareItem(id: "heat", title: T("care.heat"), detail: T("care.heat.d"), timesPerWeek: min(max(washes, 1), 7)))
+        }
+        if currentCare.contains("doctor") {
+            // Nur zum Festhalten, was ärztlich besprochen wurde: Haarbild gibt dazu keinen Rat.
+            items.append(CareItem(id: "doctor", title: T("care.doctor"), detail: T("care.doctor.d"), timesPerWeek: 7))
+        }
+        return items
+    }
+
+    static func make(from answers: OnboardingAnswers, now: Date = .now) -> HairPlan {
+        let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
+        let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 30
+        let washes = min(max(answers.int("washes") ?? 3, 1), 7)
+        let rhythm = answers.int("rhythm") ?? 4
+        let hairType = answers["hairType"] ?? "straight"
+        let concern = answers["concern"] ?? "general"
+        let care = answers.list("care")
+        return HairPlan(
+            sex: sex,
+            age: max(18, AgeGate.age(birthYear: year, now: now)),
+            concern: concern,
+            onset: Onset(rawValue: answers["onset"] ?? "") ?? .unsure,
+            family: answers["family"] ?? "unknown",
+            hairType: hairType,
+            washesPerWeek: washes,
+            rhythmWeeks: [4, 6, 8].contains(rhythm) ? rhythm : 4,
+            currentCare: care,
+            routine: baseRoutine(hairType: hairType, washes: washes, concern: concern, currentCare: care, sex: sex),
+            startDate: now
+        )
+    }
+}
+
+extension HairPlan {
+    /// Sorge in einfachen englischen Worten für die KI.
+    var concernPrompt: String {
+        switch concern {
+        case "temples": return "receding temples"
+        case "top": return "thinning on top"
+        case "crown": return "thinning crown"
+        case "part": return "widening part"
+        case "care": return "no hair loss, wants healthy hair and scalp"
+        default: return "hair feels thinner overall"
+        }
+    }
+
+    var onsetPrompt: String {
+        switch onset {
+        case .sudden: return "suddenly, within the last weeks"
+        case .months: return "a few months"
+        case .years: return "more than a year"
+        case .unsure: return "not sure"
+        }
+    }
+}
+
+/// Lädt und speichert den Plan.
+@MainActor
+@Observable
+final class PlanStore {
+    private static let key = "haarbild.plan"
+    var plan: HairPlan? {
+        didSet { save() }
+    }
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: Self.key) {
+            plan = try? JSONDecoder().decode(HairPlan.self, from: data)
+        }
+    }
+
+    private func save() {
+        if let plan, let data = try? JSONEncoder().encode(plan) {
+            UserDefaults.standard.set(data, forKey: Self.key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.key)
+        }
+    }
+}
+
+/// Reine Rechenlogik rund um Haar-Checks (testbar ohne Ansichten).
+enum HairMath {
+    /// Veränderung je Zone zwischen zwei Checks (nur Zonen, die beide Male sichtbar waren).
+    static func zoneDeltas(from before: HairAnalysis, to after: HairAnalysis) -> [ZoneDelta] {
+        HairZone.allCases.compactMap { zone in
+            guard let old = before.density(zone), let new = after.density(zone) else { return nil }
+            return ZoneDelta(zone: zone, before: old, after: new)
+        }
+    }
+
+    /// Kleine Unterschiede kommen oft von Licht und Winkel: erst ab 1,5 Punkten auf der internen Skala
+    /// wird eine Veränderung gemeldet, sonst "unverändert".
+    static func trend(_ delta: Double) -> Trend {
+        if delta >= 1.5 { return .up }
+        if delta <= -1.5 { return .down }
+        return .stable
+    }
+
+    enum Trend { case up, stable, down }
+
+    /// Gesamturteil zum letzten Check: Durchschnitt der Veränderung aller Zonen, die beide Male sichtbar waren.
+    static func verdict(from before: HairAnalysis?, to after: HairAnalysis) -> Verdict {
+        guard let before else { return .first }
+        if after.comparable == "no" { return .notComparable }
+        let deltas = zoneDeltas(from: before, to: after)
+        guard !deltas.isEmpty else { return .notComparable }
+        let mean = deltas.reduce(0) { $0 + $1.change } / Double(deltas.count)
+        switch trend(mean) {
+        case .up: return .denser
+        case .down: return .thinner
+        case .stable: return .unchanged
+        }
+    }
+
+    enum Verdict { case first, unchanged, denser, thinner, notComparable }
+
+    static func daysUntil(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
+        calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
+    }
+
+    /// Ein Check nach weniger als zwei Wochen zeigt kaum etwas (Haar wächst etwa 1 cm im Monat).
+    static func isTooSoon(last: Date?, now: Date = .now) -> Bool {
+        guard let last else { return false }
+        return now.timeIntervalSince(last) < 14 * 24 * 3600
+    }
+
+    /// Anteil der Pflege-Ziele dieser Woche, 0 bis 1.
+    static func weekProgress(routine: [CareItem], logs: [CareLog], now: Date = .now) -> Double {
+        let goal = routine.reduce(0) { $0 + $1.timesPerWeek }
+        guard goal > 0 else { return 0 }
+        let done = routine.reduce(0) { $0 + min(logs.count(for: $1.id, inWeekOf: now), $1.timesPerWeek) }
+        return Double(done) / Double(goal)
+    }
+}
+
+struct ZoneDelta: Identifiable, Equatable {
+    var id: String { zone.rawValue }
+    let zone: HairZone
+    let before: Double
+    let after: Double
+    var change: Double { after - before }
+}
