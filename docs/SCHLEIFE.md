@@ -67,11 +67,79 @@ Die Hebel, nach Wirkung je Aufwand geordnet:
    - *klein bezahlt:* Vergleichstests ohne Installation (Bildschirmfotos, Bezahlseite, Store-Seite) mit 20 bis 50
      Personen der Zielgruppe.
    - *groß bezahlt:* Nutzertests mit Video, nur für Apps über 85.
-   Anbieter und Preise: `docs/branche/07-menschen-tests.md`.
+   Anbieter und Preise: `docs/branche/07-menschen-tests.md`. Empfehlung: TestFlight-Link (kostenlos), Prolific-Umfrage
+   mit Bildschirmfotos (rund 45 $ je App), TestFi-Videos (30 bis 60 $ je App), Userbrain nur für 3 bis 5 Apps.
+   Mechanical Turk gibt es seit 30.09.2026 nicht mehr.
 6. **Nach der Veröffentlichung:** Apples kostenlose A/B-Tests der Store-Seite, Bewertungen, Bindung, Umwandlung.
 
 Jede Rückmeldung von außen läuft wie jeder andere Befund durch Schritt 5 (einstufen: allgemein, Nische, einzeln) und
 landet in Messlatte oder `SOLL.md`. Dabei gilt die Varianz-Regel.
+
+## Das gilt ab sofort (aus dem Maßnahmenkatalog)
+
+Der ganze Katalog (95 Maßnahmen) steht im Konzept-Dokument. Diese sind feste Regel:
+
+1. **Unabhängiger Prüfer.** Die Punktzahl einer App zählt erst, wenn ein Strang sie bestätigt hat, der die App nicht
+   gebaut hat. Er nimmt auch die Soll-Punkte ab (keine leichten Ziele). Selbstnoten heißen bis dahin „vorläufig“.
+2. **Angreifer-Prüfer.** Vor jeder Bestätigung über 85 versucht der Prüfer gezielt, die App zu Fehlern zu bringen
+   (falsches Motiv, mehrere Dinge, schlechtes Licht, Abbruch mitten im Ablauf).
+3. **Genauigkeit:** je App Zielwert, mindestens 20 Testfotos mit Fallen (`qa/testfotos/faelle.json`), dasselbe Foto
+   fünfmal (Streuung), Anweisungs-Schleife (Variante schreiben, messen, nur Besseres behalten). Eine Änderung am
+   Rezept, die ungenauer ist als der letzte Stand, wird nicht eingespielt.
+4. **Fotoprüfung auf dem iPhone** vor dem Senden (unscharf, dunkel, kein Motiv) und **„War das richtig?“** unter
+   jedem Ergebnis: beides Kern-Aufträge, jeweils in mehreren Ausführungen.
+5. **Konkurrenz-Bewertungen:** einmal im Monat die neuesten 1- und 2-Sterne-Bewertungen der drei stärksten
+   Konkurrenten je Nische lesen; daraus Vermeiden-Punkte.
+6. **Blindvergleich:** Ergebnis-Bildschirm gegen den des Besten, ohne Namen, erst simuliert und mit Zweitmodell.
+7. **Ähnlichkeit messen:** Bildschirmfotos und Sätze aller Apps gegeneinander prüfen; zu ähnliche Paare sind A20.
+8. **Erkenntnis-Register** `docs/ERKENNTNISSE.md`: jede Lehre mit Quelle, Einstufung und Stand je App.
+9. **Reihenfolge nach Hebel:** Punktgewinn mal Zahl der betroffenen Apps, geteilt durch Aufwand.
+
+## Kennzahlen: messen, was messbar ist
+
+Jede Runde misst der Test-Strang diese Werte je App und trägt sie in `docs/qualitaet/<App>/kennzahlen.md` ein. Die
+Schwellen sind Startwerte und werden mit den ersten Messungen geeicht. Ein Wert unter der Schwelle ist ein Befund.
+
+| Kennzahl | Schwelle (Start) | Wie gemessen |
+| --- | --- | --- |
+| Erkennungsrate auf den Testfotos | Zielwert der App, mindestens 85 % | `scripts/qa_ki_eval.py` |
+| Wiederholbarkeit (gleiches Foto fünfmal) | gleiche Einstufung in 5 von 5, Zahlen höchstens 10 % Streuung | wie oben |
+| Ablehnung von Fehlfotos | mindestens 90 % werden erkannt statt bewertet | wie oben |
+| Dauer der Auswertung | Mittel unter 8 Sekunden, kein Lauf über 15 | Proxy-Zeitmessung |
+| Kosten je Auswertung | unter 1 Cent, sonst Begründung | Token-Zählung im Proxy-Test |
+| Startzeit der App | unter 2 Sekunden im Simulator | Rundgang-Roboter |
+| Tipps vom Start bis zum ersten Ergebnis | höchstens so viele wie beim stärksten Konkurrenten | Rundgang-Roboter |
+| Zeit vom ersten Öffnen bis zum ersten Ergebnis | unter 90 Sekunden einschließlich Fragebogen | Rundgang-Roboter |
+| Abstürze im Rundgang | 0 | Rundgang-Roboter |
+| Lesbarkeit: Kontrast und große Schrift | Kontrast mindestens 4,5 zu 1, nichts abgeschnitten bei größter Schrift | Bildschirmfotos |
+| Beschriftung für Vorlesen | jede Schaltfläche beschriftet | Rundgang-Roboter |
+| Größe der App | unter 30 MB | Bauserver |
+| Ähnlichkeit zur ähnlichsten Schwester-App | unter dem Grenzwert, der nach der ersten Messung festgelegt wird | Bildvergleich |
+
+Gemessene Werte schlagen Meinungen: Widerspricht eine Messung einer Bewertung, gilt die Messung.
+
+## Varianten vergleichen (A/B)
+
+- **Vor dem Start:** Zwei Ausführungen eines Bildschirms (Bezahlseite, erster Bildschirm, Ergebnis) bauen, beide
+  fotografieren, blind von simulierten Nutzern und dem Zweitmodell beurteilen lassen; bei der Fokus-Gruppe zusätzlich
+  mit echten Personen (bezahlt, nur mit Ja des Inhabers). KI-Anweisungen werden immer gegen Testfotos verglichen.
+- **Nach dem Start:** Apples kostenlose Vergleichstests der Store-Seite; Zahlen aus App Store Connect.
+- **Nicht:** eigene Nutzungsmessung auf Servern. Nutzerdaten bleiben lokal.
+- Simulierte Urteile sind ein Filter, kein Beweis. Sie sortieren schlechte Varianten aus; welche von zwei guten
+  gewinnt, entscheiden nur Menschen oder Marktzahlen.
+
+## Mehrere KIs als Prüfer
+
+- Zweitprüfer ist OpenAI über die Programmierschnittstelle (`qa/zweitpruefung.py`). Standard: `gpt-6.2-sol` für alle
+  Apps (etwa 3 Cent je App). Für die Fokus-Gruppe und strittige Fälle: `gpt-6.2-astra` (etwa 12 Cent je App).
+  Ein ChatGPT-Abo ändert daran nichts; bezahlt wird je Aufruf, im Deckel von 10 € im Monat.
+- Gegenseitige Kritik in höchstens zwei Durchgängen: Befund des einen wird dem anderen vorgelegt („stimmt das am
+  Foto?“). Widerspruch ist das Signal. Entschieden wird nach Beleg (Foto, Messung, Mensch), nie nach Mehrheit.
+- Ein dritter Prüfer eines anderen Herstellers nur für die Fokus-Gruppe und nur, wenn er im Probelauf Befunde
+  liefert, die die ersten beiden nicht hatten. Er braucht einen eigenen Schlüssel des Inhabers.
+- Kostenlose oder lokale KIs übernehmen keine Bau- oder Prüfarbeit: Der Engpass ist nicht Rechenleistung, und
+  schwächere Modelle erzeugen Fehler, die geprüft werden müssen. Ausnahme und ausdrücklich gewünscht: Apples
+  eingebaute Bilderkennung auf dem iPhone (kostenlos, lokal) für die Fotoprüfung vor dem Senden.
 
 ## Regeln
 

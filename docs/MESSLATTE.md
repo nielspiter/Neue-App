@@ -133,6 +133,12 @@ an der KI-Anweisung wird dagegen gemessen; eine Änderung, die den Wert senkt, w
 3. Noten und Fristen auf dem Gerät rechnen, nicht von der KI raten lassen.
 4. Tägliche Gratis-Auswertungen statt harter Schranke.
 
+## Kennzahlen
+
+Die messbaren Werte mit Schwellen stehen in `docs/SCHLEIFE.md` unter „Kennzahlen“. Für die Stufe „Gemessen“ (bis 92)
+müssen Erkennungsrate, Wiederholbarkeit, Dauer der Auswertung und Abstürze über der Schwelle liegen. Eine Messung
+schlägt jede Einschätzung.
+
 ## Fehlerliste (gilt für alle)
 
 - Eine Verbesserung wortgleich und im gleichen Aussehen in alle Apps kopieren (Apple wertet das als Spam, Regel 4.3).
