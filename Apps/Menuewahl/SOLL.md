@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 57 von 100 (genau 57,2, nur am Code gemessen)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · kein Bildschirmfoto vorhanden
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 44,6 von 100** (bisher: 57) · Teil A 17,1 (18 von 42) · Teil B 7,5 (3 von 8) · Eigenes Soll 20,0 (15 von 30)
+
+Nicht voll erfüllte Sperrpunkte: A1, A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. Es gibt kein einziges Bildschirmfoto; A19 offen.
+2. Falsche Datenschutz-Aussage in der Begrüßung: „Alles bleibt auf deinem iPhone“ (`q.welcome.b3`). Foto der Karte, Hunger und Unverträglichkeiten gehen an die KI. A17 offen.
+3. Wochenabo angelegt und nur 3 Tage Testphase.
+
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Menüwahl“.
 
 **Wichtig, zweimal:**
@@ -122,3 +140,11 @@ Außerdem vor Runde 1: Konkurrenz nachrecherchieren (zwei Menü-Scanner im Store
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 57,2 | Erste Messung, nur am Code, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Kein Konkurrent hat mehr als 6 Bewertungen: Nachfrage unbelegt, Feld frei.
+- Pflicht neu: Online-Karte vorab auswerten (Link oder Bildschirmfoto), Allergie-Hinweise gratis.
+- Vermeiden: Guthaben neben Abo, erfundene Gerichtsbilder.
