@@ -10,7 +10,7 @@ Kleinanzeigen, eBay).
 |---|---|
 | Bundle-ID | `com.nielspiter.wiederwert` |
 | Proxy-ID | `resale` (`proxy/src/recipes/resale.ts`) |
-| Abos | `wiederwert.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `wiederwert.premium.monthly` (6,99 €) |
+| Abos | `wiederwert.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wiederwert.premium.monthly` (6,99 €) |
 | Gratis | 3 Bewertungen |
 | Aufbau | Menü klassisch, Fragebogen mit Zähler und mittig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Stufen |
 | Farben | Violett `#5B3DF5`, Pink `#E0457B` |

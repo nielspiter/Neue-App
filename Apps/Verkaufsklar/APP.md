@@ -14,7 +14,7 @@ alles, was man verkaufen will, und liefert das fertige Inserat je Plattform plus
 |---|---|
 | Bundle-ID | `com.nielspiter.verkaufsklar` |
 | Proxy-ID | `listing` (`proxy/src/recipes/listing.ts`) |
-| Abos | `verkaufsklar.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `verkaufsklar.premium.monthly` (5,99 €) (kein Wochenabo) |
+| Abos | `verkaufsklar.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `verkaufsklar.premium.monthly` (5,99 €) (kein Wochenabo) |
 | Gratis | 3 Inserate |
 | Aufbau | schwebende Menüleiste, Fragebogen mit Abschnitten, Zeilen, mittig, direkt zur Kamera, Bezahlseite als Vergleichs-Tabelle, Analyse mit Scan-Strahl, runder Kamerarahmen, Fahrplan als Punkte-Leiste, Karten mit Rand, Kapsel-Knöpfe mit Verlauf, weißer Hintergrund, Serifen-Schrift |
 | Farben | Tintenblau `#2348D6`, Türkis `#00A6C8` |
