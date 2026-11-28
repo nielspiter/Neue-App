@@ -30,6 +30,9 @@ public struct ScanFlowConfig {
     public var consentNote: String?
     /// Mit der Frontkamera beginnen (Selfie-Apps wie Farbtyp, Haare, Lächeln). Wechseln kann der Nutzer immer.
     public var startsWithFrontCamera: Bool
+    /// Dieser Ablauf ist immer frei (z. B. Kontrollfoto zu einem gespeicherten Befund): Er startet auch ohne Abo
+    /// und nach verbrauchten Gratis-Auswertungen und zählt nie als Gratis-Auswertung.
+    public var isFreeOfCharge: Bool
     /// Zusätzliche Angaben für die KI (z. B. Restkalorien des Tages).
     public var context: () -> [String: String]
 
@@ -42,6 +45,7 @@ public struct ScanFlowConfig {
         checksPhotoQuality: Bool = true,
         consentNote: String? = nil,
         startsWithFrontCamera: Bool = false,
+        isFreeOfCharge: Bool = false,
         context: @escaping () -> [String: String] = { [:] }
     ) {
         self.title = title
@@ -52,6 +56,7 @@ public struct ScanFlowConfig {
         self.checksPhotoQuality = checksPhotoQuality
         self.consentNote = consentNote
         self.startsWithFrontCamera = startsWithFrontCamera
+        self.isFreeOfCharge = isFreeOfCharge
         self.context = context
     }
 }
@@ -160,7 +165,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     /// Die Bezahlseite erscheint nur vor einem neuen Foto, nie mitten in einer Auswertung.
     private var needsPaywall: Bool {
         switch phase {
-        case .capture, .quality: return !core.gate.canScan
+        case .capture, .quality: return !config.isFreeOfCharge && !core.gate.canScan
         case .analyzing, .result, .rejected, .failed: return false
         }
     }
@@ -200,7 +205,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         tips: config.tips,
                         descriptionPrompt: config.descriptionPrompt,
                         extraShots: config.extraShots,
-                        freeScansLeft: core.purchases.hasAccess ? nil : core.gate.freeScansLeft,
+                        freeScansLeft: core.purchases.hasAccess || config.isFreeOfCharge ? nil : core.gate.freeScansLeft,
                         startsWithFrontCamera: config.startsWithFrontCamera,
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
@@ -329,7 +334,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 }
                 // Neu auswerten und schon gespeicherte Ergebnisse kosten keine Gratis-Auswertung.
                 if countsAsScan(output), !reanalysis {
-                    if !fromCache { core.gate.recordSuccessfulScan() }
+                    if !fromCache, !config.isFreeOfCharge { core.gate.recordSuccessfulScan() }
                     core.noteSuccessfulScan()
                     countedScan = true
                 }
