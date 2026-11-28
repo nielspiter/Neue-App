@@ -106,10 +106,17 @@ struct BinderView: View {
                 .font(theme.font(.subheadline, weight: .semibold))
                 .foregroundStyle(theme.onAccent.opacity(0.85))
             HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(T("approx")).font(.system(size: 28, weight: .bold, design: theme.fontDesign))
                 CountUp(summary.totalValue, font: .system(size: 54, weight: .heavy, design: theme.fontDesign))
                 Text("€").font(.system(size: 28, weight: .bold, design: theme.fontDesign))
             }
             .foregroundStyle(theme.onAccent)
+            if !cards.isEmpty {
+                let range = Valuation.collectionRange(cards)
+                Text(T("binder.hero.range", EstimateRange.text(low: range.low, high: range.high) { Money.format($0) }))
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.onAccent.opacity(0.9))
+            }
             Text(T("binder.hero.count", summary.cardCount, summary.uniqueCount))
                 .font(theme.font(.footnote, weight: .medium))
                 .foregroundStyle(theme.onAccent.opacity(0.85))

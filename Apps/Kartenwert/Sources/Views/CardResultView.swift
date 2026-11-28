@@ -29,6 +29,7 @@ struct CardResultView: View {
     private var currency: String { analysis.price.normalized.currency }
     private var supportsLive: Bool { !isDemo && LivePrices.isSupported(analysis.card, currency: currency) }
     private var unitValue: Double { Valuation.unitValue(analysis: analysis, live: live) }
+    private var unitRange: (low: Double, high: Double) { Valuation.unitRange(analysis: analysis, live: live) }
 
     var body: some View {
         NavigationStack {
@@ -161,15 +162,14 @@ struct CardResultView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("result.value")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        CountUp(unitValue, fractionDigits: unitValue < 10 ? 2 : 0, font: .system(size: 56, weight: .heavy, design: theme.fontDesign))
-                        Text(currency == "EUR" ? "€" : currency).font(.system(size: 30, weight: .bold, design: theme.fontDesign))
-                    }
-                    .foregroundStyle(theme.gradient)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(valueText(unitValue, currency: currency))
-                    Text(T("result.value.range", Money.range(analysis.price)))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    // Die Spanne ist die Hauptaussage, nicht eine scheingenaue Einzelzahl.
+                    Text(EstimateRange.text(low: unitRange.low, high: unitRange.high) { Money.format($0, currency: currency, cents: $0 < 10) })
+                        .font(.system(size: 40, weight: .heavy, design: theme.fontDesign))
+                        .foregroundStyle(theme.gradient)
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                    Text(T("result.value.likely", valueText(unitValue, currency: currency)))
+                        .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                 }
                 PriceRangeBar(estimate: analysis.price, selected: min(max(unitValue, analysis.price.normalized.low), analysis.price.normalized.high))
                 Divider()

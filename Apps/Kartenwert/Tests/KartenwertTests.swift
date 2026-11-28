@@ -171,4 +171,16 @@ final class KartenwertTests: XCTestCase {
         XCTAssertEqual(lines.count, 2)
         XCTAssertTrue(lines[1].hasPrefix("\"Test; Karte\""))
     }
+
+    @MainActor
+    func testCollectionRangeContainsValue() throws {
+        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let card = CollectedCard(analysis: try demo(), photo: nil)
+        card.quantity = 2
+        container.mainContext.insert(card)
+        let range = Valuation.collectionRange([card])
+        let total = Valuation.summary(of: [card]).totalValue
+        XCTAssertLessThanOrEqual(range.low, total + 0.001)
+        XCTAssertGreaterThanOrEqual(range.high, total - 0.001)
+    }
 }

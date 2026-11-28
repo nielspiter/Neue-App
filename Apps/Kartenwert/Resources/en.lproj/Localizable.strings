@@ -241,3 +241,6 @@
 "grade.light_played.help" = "Lightly played: clear wear, but no creases.";
 "grade.played.help" = "Played: heavy wear, maybe small creases.";
 "grade.poor.help" = "Heavily played: creases, tears or stains.";
+"approx" = "approx.";
+"binder.hero.range" = "estimated %@";
+"result.value.likely" = "Most likely: approx. %@";

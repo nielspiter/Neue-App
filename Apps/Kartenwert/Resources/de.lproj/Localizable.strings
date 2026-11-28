@@ -241,3 +241,6 @@
 "grade.light_played.help" = "Leicht bespielt: deutliche Spuren, aber keine Knicke.";
 "grade.played.help" = "Bespielt: starke Spuren, eventuell kleine Knicke.";
 "grade.poor.help" = "Stark bespielt: Knicke, Risse oder Flecken.";
+"approx" = "ca.";
+"binder.hero.range" = "geschätzt %@";
+"result.value.likely" = "Am wahrscheinlichsten: ca. %@";

@@ -231,4 +231,30 @@ enum Valuation {
         }
         return lines.joined(separator: "\n")
     }
+
+    // MARK: Spannen statt Einzelzahlen (Befund Prüf-Strang)
+
+    /// Spanne eines Exemplars: die KI-Spanne, verschoben auf den aktuellen Wert (Live-Preis und Zustand).
+    static func unitRange(of card: CollectedCard) -> (low: Double, high: Double) {
+        guard let analysis = card.analysis else { return (0, 0) }
+        return unitRange(analysis: analysis, live: card.liveQuote)
+    }
+
+    static func unitRange(analysis: CardAnalysis, live: LiveQuote?) -> (low: Double, high: Double) {
+        let estimate = analysis.price.normalized
+        let value = unitValue(analysis: analysis, live: live)
+        guard estimate.typical > 0 else { return (value, value) }
+        let low = value * min(estimate.low / estimate.typical, 1)
+        let high = value * max(estimate.high / estimate.typical, 1)
+        return (low, high)
+    }
+
+    /// Spanne der ganzen Sammlung (Summe der Spannen aller Exemplare).
+    static func collectionRange(_ cards: [CollectedCard]) -> (low: Double, high: Double) {
+        cards.reduce((0, 0)) { sum, card in
+            let range = unitRange(of: card)
+            let quantity = Double(max(card.quantity, 1))
+            return (sum.0 + range.low * quantity, sum.1 + range.high * quantity)
+        }
+    }
 }
