@@ -70,6 +70,7 @@ S = {
 "home.lookup.go": ("Suchen", "Search"),
 "home.lookup.free": ("Ohne Netz und ohne Abo.", "Offline and free."),
 "home.questions": ("%d offene Fragen an Hersteller", "%d open questions to manufacturers"),
+"home.questions.one": ("1 offene Frage an einen Hersteller", "1 open question to a manufacturer"),
 "home.questions.hint": ("Antwort bekommen? Öffne das Produkt und tippe bei der Zutat auf „Ich weiß mehr“.", "Got an answer? Open the product and tap “I know more” on the ingredient."),
 "home.how": ("So geht es", "How it works"),
 "home.recent": ("Zuletzt geprüft", "Recently checked"),

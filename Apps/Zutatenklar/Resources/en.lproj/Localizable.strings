@@ -62,6 +62,7 @@
 "home.lookup.go" = "Search";
 "home.lookup.free" = "Offline and free.";
 "home.questions" = "%d open questions to manufacturers";
+"home.questions.one" = "1 open question to a manufacturer";
 "home.questions.hint" = "Got an answer? Open the product and tap “I know more” on the ingredient.";
 "home.how" = "How it works";
 "home.recent" = "Recently checked";

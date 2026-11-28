@@ -62,6 +62,7 @@
 "home.lookup.go" = "Suchen";
 "home.lookup.free" = "Ohne Netz und ohne Abo.";
 "home.questions" = "%d offene Fragen an Hersteller";
+"home.questions.one" = "1 offene Frage an einen Hersteller";
 "home.questions.hint" = "Antwort bekommen? Öffne das Produkt und tippe bei der Zutat auf „Ich weiß mehr“.";
 "home.how" = "So geht es";
 "home.recent" = "Zuletzt geprüft";

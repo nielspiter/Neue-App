@@ -78,6 +78,12 @@ keine Ortsangaben im übertragenen Foto. Bis dahin gilt A17 als „teilweise“.
   oder Testnutzer die App nach dem ersten Ergebnis nicht wieder öffnen; oder eine fachkundige Prüfung der Tabelle
   grundlegende Fehler findet. Die Entscheidung trifft Niels. Fremde Kaufquoten sind nur Annahmen.
 
+## Store-Text (Bausteine)
+- „Kein Strichcode nötig: Zutatenklar liest die echte Zutatenliste auf der Packung, auch bei Importware und neuen
+  Rezepturen, die in keiner Datenbank stehen.“
+- „Kein religiöses Urteil: Du siehst je Zutat, was die Packung sagt, was offen ist und was du den Hersteller fragen kannst.“
+- Familienfreigabe für das Abo einschalten (App Store Connect).
+
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/zutatenklar/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).

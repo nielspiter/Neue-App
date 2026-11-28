@@ -107,7 +107,7 @@ struct HomeView: View {
 
     private var questionsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(T("home.questions", openQuestions.count), systemImage: "envelope.badge")
+            Label(openQuestions.count == 1 ? T("home.questions.one") : T("home.questions", openQuestions.count), systemImage: "envelope.badge")
                 .font(theme.font(.headline, weight: .semibold))
             ForEach(openQuestions.prefix(3)) { check in
                 Button { opened = check } label: {
