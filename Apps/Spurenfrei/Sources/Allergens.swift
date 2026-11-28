@@ -1,0 +1,181 @@
+import Foundation
+import PhotoCore
+
+// MARK: - Die 14 Hauptallergene der EU
+
+/// Die 14 Hauptallergene nach EU-Verordnung 1169/2011, Anhang II. Die Kennungen sind dieselben wie im Proxy
+/// (`proxy/src/recipes/allergy.ts`).
+enum Allergen: String, CaseIterable, Identifiable, Codable {
+    case gluten, crustaceans, eggs, fish, peanuts, soy, milk, nuts, celery, mustard, sesame, sulphites, lupin, molluscs
+
+    var id: String { rawValue }
+
+    var title: String { T("allergen.\(rawValue)") }
+    /// Beispiele, woran man es erkennt (z. B. "Weizen, Roggen, Gerste, Hafer").
+    var examples: String { T("allergen.\(rawValue).ex") }
+
+    /// Buchstabe der österreichischen Allergen-Kennzeichnung (A bis R), die auch viele Speisekarten in Deutschland nutzen.
+    var letter: String {
+        switch self {
+        case .gluten: return "A"
+        case .crustaceans: return "B"
+        case .eggs: return "C"
+        case .fish: return "D"
+        case .peanuts: return "E"
+        case .soy: return "F"
+        case .milk: return "G"
+        case .nuts: return "H"
+        case .celery: return "L"
+        case .mustard: return "M"
+        case .sesame: return "N"
+        case .sulphites: return "O"
+        case .lupin: return "P"
+        case .molluscs: return "R"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .gluten: return "laurel.leading"
+        case .crustaceans: return "water.waves"
+        case .eggs: return "oval.portrait.fill"
+        case .fish: return "fish.fill"
+        case .peanuts: return "allergens"
+        case .soy: return "leaf.fill"
+        case .milk: return "drop.fill"
+        case .nuts: return "tree.fill"
+        case .celery: return "carrot.fill"
+        case .mustard: return "circle.hexagongrid.fill"
+        case .sesame: return "circle.grid.3x3.fill"
+        case .sulphites: return "wineglass.fill"
+        case .lupin: return "camera.macro"
+        case .molluscs: return "tortoise.fill"
+        }
+    }
+
+    /// Begriff für die KI.
+    var promptValue: String { rawValue }
+}
+
+// MARK: - Wie stark die Reaktion ist
+
+enum Severity: String, CaseIterable, Identifiable {
+    case intolerance, allergy, severe
+    var id: String { rawValue }
+
+    var title: String { T("severity.\(rawValue)") }
+    var subtitle: String { T("severity.\(rawValue).sub") }
+    var symbol: String {
+        switch self {
+        case .intolerance: return "stomach"
+        case .allergy: return "allergens"
+        case .severe: return "exclamationmark.octagon.fill"
+        }
+    }
+    var promptValue: String {
+        switch self {
+        case .intolerance: return "intolerance (small amounts may be tolerated)"
+        case .allergy: return "allergy"
+        case .severe: return "severe allergy, risk of anaphylaxis: even traces matter"
+        }
+    }
+    /// Bei schwerer Allergie zählen auch Spuren als "meiden".
+    var tracesMatter: Bool { self == .severe }
+}
+
+// MARK: - Eigenes Allergenprofil (nur auf dem iPhone)
+
+/// Was die Person meiden muss: Hauptallergene, eigene Einträge (z. B. "Kiwi") und die Stärke der Reaktion.
+/// Gespeichert in den Fragebogen-Antworten (nur lokal).
+struct AllergyProfile: Equatable {
+    var allergens: [Allergen]
+    var custom: [String]
+    var severity: Severity
+
+    static let maxCustom = 12
+
+    init(allergens: [Allergen], custom: [String] = [], severity: Severity = .allergy) {
+        self.allergens = allergens
+        self.custom = custom
+        self.severity = severity
+    }
+
+    init(answers: OnboardingAnswers) {
+        let ids = answers.list("allergens")
+        allergens = Allergen.allCases.filter { ids.contains($0.rawValue) }
+        severity = Severity(rawValue: answers["severity"] ?? "") ?? .allergy
+        if let raw = answers["custom"], let data = raw.data(using: .utf8),
+           let list = try? JSONDecoder().decode([String].self, from: data) {
+            custom = AllergyProfile.cleanedCustom(list)
+        } else {
+            custom = []
+        }
+    }
+
+    static func load() -> AllergyProfile { AllergyProfile(answers: OnboardingStore.load()) }
+
+    /// Schlüssel, unter dem der Kern die Antworten speichert. Ansichten beobachten ihn über `@AppStorage`,
+    /// damit Änderungen im Profil sofort überall sichtbar sind.
+    static let storageKey = "core.onboarding.answers"
+
+    init(storedData: Data) {
+        let answers = (try? JSONDecoder().decode(OnboardingAnswers.self, from: storedData)) ?? OnboardingAnswers()
+        self.init(answers: answers)
+    }
+
+    func save() {
+        var answers = OnboardingStore.load()
+        apply(to: &answers)
+        OnboardingStore.save(answers)
+    }
+
+    func apply(to answers: inout OnboardingAnswers) {
+        answers["allergens"] = allergens.isEmpty ? "none" : allergens.map(\.rawValue).joined(separator: ",")
+        answers["severity"] = severity.rawValue
+        let list = AllergyProfile.cleanedCustom(custom)
+        answers["custom"] = (try? JSONEncoder().encode(list)).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    var isEmpty: Bool { allergens.isEmpty && custom.isEmpty }
+    var count: Int { allergens.count + custom.count }
+
+    /// Eigene Einträge ohne Leerzeichen am Rand, ohne Dopplungen (auch nicht zu Hauptallergenen), höchstens 12.
+    static func cleanedCustom(_ list: [String]) -> [String] {
+        var seen = Set<String>()
+        var out: [String] = []
+        for entry in list {
+            let trimmed = String(entry.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+            let key = Matching.key(trimmed)
+            guard !key.isEmpty, !seen.contains(key) else { continue }
+            seen.insert(key)
+            out.append(trimmed)
+            if out.count == maxCustom { break }
+        }
+        return out
+    }
+
+    /// Angaben für die KI: eigene Allergene, eigene Einträge, Stärke.
+    var context: [String: String] {
+        var context: [String: String] = ["severity": severity.promptValue]
+        if !allergens.isEmpty { context["allergens"] = allergens.map(\.promptValue).joined(separator: ", ") }
+        if !custom.isEmpty { context["custom"] = custom.joined(separator: "; ") }
+        return context
+    }
+
+    func contains(_ allergen: Allergen) -> Bool { allergens.contains(allergen) }
+
+    func containsCustom(_ name: String) -> Bool {
+        let key = Matching.key(name)
+        return custom.contains { Matching.key($0) == key }
+    }
+}
+
+/// Vergleich von Namen unabhängig von Groß-/Kleinschreibung, Akzenten und Satzzeichen.
+enum Matching {
+    static func key(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+}

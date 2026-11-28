@@ -1,0 +1,52 @@
+# Spurenfrei
+
+**Zweck:** Zutatenliste, Gericht oder Speisekarte fotografieren und sofort sehen, ob die eigenen Allergene drin sind,
+mit „Spuren von“ getrennt markiert, und eine Allergie-Karte für das Restaurant in der Landessprache.
+
+**Zielgruppe:** Menschen mit Lebensmittelallergien oder -unverträglichkeiten und Eltern allergischer Kinder, beim
+Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
+
+| Was | Wert |
+|---|---|
+| Ordner / Anzeigename | `Apps/Spurenfrei` / „Spurenfrei“ |
+| Bundle-ID | `com.nielspiter.spurenfrei` |
+| Proxy-ID | `allergy` (`proxy/src/recipes/allergy.ts`) |
+| Abos | `spurenfrei.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `spurenfrei.premium.monthly` (4,99 €), `spurenfrei.premium.weekly` (1,99 €) |
+| Gratis | 3 Prüfungen; Allergie-Karte, Produktliste und Rezeptur-Vergleich immer gratis |
+| Aufbau | Menü schwebend, Fragebogen mit Zähler, Zeilen, Titel links, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse als Checkliste, ohne Kamerarahmen, Fahrplan als Zeitleiste, Karten gefüllt, Knöpfe Kapsel mit Verlauf, Hintergrund gruppiert, Schrift Standard/halbfett |
+| Farben | Pflaume `#7A2E8E`, Pfirsich `#FF8A65` (bewusst kein Ampel-Grün: nichts soll nach „sicher“ aussehen) |
+
+## Eigener Nutzen
+- Eigenes Allergenprofil: die 14 EU-Hauptallergene mit Beispielen und den Buchstaben A bis R (wie auf vielen
+  Speisekarten in Österreich und Deutschland), dazu bis zu 12 eigene Einträge (z. B. „Kiwi“) und die Stärke der
+  Reaktion (Unverträglichkeit, Allergie, schwere Allergie).
+- Prüfbericht: großes Urteil oben (enthält / Spuren / unklar / nichts gefunden), eigene Treffer mit Fundstelle,
+  „Spuren von“ als eigener Abschnitt mit dem Originalsatz, „möglich“ getrennt. Bei schwerer Allergie werden Spuren
+  als „meiden“ gewertet.
+- Zutatenliste Zeile für Zeile mit Markierung der eigenen Allergene und Übersetzung bei fremder Sprache.
+- Gerichte und Speisekarten: Gerichte mit den eigenen Allergenen zuerst, der Rest mit „bitte nachfragen“.
+- Weitere Allergene im Produkt (für andere einkaufen oder kochen), aufklappbar.
+- Allergie-Karte in neun Sprachen (DE, EN, FR, ES, IT, PT, NL, TR, EL), fest in der App, also ohne Internet;
+  Vollbild mit heller Anzeige, englische Zeile als Rückfall. Bei schwerer Allergie mit Satz zu Spuren und sauberen Geräten.
+- Rezeptur-Wächter: Wird ein Produkt erneut geprüft, zeigt Spurenfrei, ob sich die Allergene geändert haben.
+  Produkte, die älter als drei Monate geprüft sind, erscheinen unter „Erneut prüfen“.
+- Produktliste mit Suche und Filter (Alle, Meiden, Nichts gefunden); alte Prüfungen werden mit dem aktuellen Profil
+  neu bewertet, ohne neues Foto.
+
+## Besonderheiten (Sicherheit)
+- Nie „sicher“: das beste Urteil heißt „Keine deiner Allergene gefunden“, mit dem Hinweis „keine Garantie“.
+  Kein grünes Häkchen.
+- „Nichts gefunden“ gibt es nur bei vollständig lesbarer Zutatenliste auf einer Packung. Bei Gerichten,
+  Speisekarten oder abgeschnittenen Listen lautet das Urteil „unklar, bitte prüfen/nachfragen“.
+- Hinweis überall: KI kann Fehler machen, keine medizinische Beratung, maßgeblich ist die Packung.
+  Bei schwerer Allergie: Notfall-Medikamente, Notruf 112 (EU).
+- Kein Mindestalter (keine Körperfotos). Allergene werden nur für die jeweilige Auswertung mitgeschickt.
+
+## Offene Punkte
+- Name im App Store und Marke prüfen (Niels).
+- Name und Anschrift in `docs/spurenfrei/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
+- Übersetzungen der Allergie-Karte (FR, ES, IT, PT, NL, TR, EL) folgen den amtlichen EU-Bezeichnungen; vor dem Start
+  einmal gegenlesen lassen, wenn sich die Gelegenheit ergibt.
+
+## Wünsche an den Kern
+- Ein Texteingabe-Schritt im Fragebogen (für eigene Allergene schon beim Einstieg).

@@ -1,0 +1,82 @@
+import { arr, bool, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+
+/** Die 14 Hauptallergene der EU (Lebensmittelinformations-Verordnung, Anhang II). Gleiche Kennungen wie in der App. */
+export const ALLERGENS = [
+  "gluten",
+  "crustaceans",
+  "eggs",
+  "fish",
+  "peanuts",
+  "soy",
+  "milk",
+  "nuts",
+  "celery",
+  "mustard",
+  "sesame",
+  "sulphites",
+  "lupin",
+  "molluscs",
+] as const;
+
+const status = oneOf("contains", "traces", "possible");
+
+/** Allergie-Check: Zutatenliste, Gericht oder Speisekarte fotografieren, eigene Allergene finden. */
+export const recipe: AnalysisRecipe = {
+  id: "allergy",
+  schemaName: "allergen_check",
+  schema: obj({
+    is_food: bool,
+    kind: oneOf("label", "dish", "menu", "other"),
+    product: obj({ name: str, brand: str }),
+    list_readable: oneOf("full", "partial", "none"),
+    label_language: str,
+    ingredients: arr(obj({ text: str, translation: str, allergens: arr(oneOf(...ALLERGENS)) })),
+    findings: arr(obj({ allergen: oneOf(...ALLERGENS), status, evidence: str })),
+    custom_findings: arr(obj({ name: str, status, evidence: str })),
+    traces_statement: str,
+    dishes: arr(obj({ name: str, allergens: arr(oneOf(...ALLERGENS)), custom: arr(str), note: str })),
+    note: str,
+    tip: str,
+  }),
+  system: (language) => `You are the allergen checker inside an app for people with food allergies and intolerances.
+The photo shows a food label (ingredient list), a dish, or a restaurant menu. Find the allergens. Safety comes first.
+Allergen ids (the 14 EU major allergens): ${ALLERGENS.join(", ")}.
+gluten = wheat, rye, barley, oats, spelt, kamut and products of them. nuts = tree nuts (almond, hazelnut, walnut, cashew,
+pecan, brazil nut, pistachio, macadamia), not peanuts. milk includes lactose, butter, cream, cheese, whey, casein.
+sulphites = sulphur dioxide / E220-E228. crustaceans = shrimp, prawns, crab, lobster. molluscs = mussels, squid, octopus, snails.
+Rules:
+- kind: "label" for a packaged food with an ingredient list, "dish" for a plate of food, "menu" for a menu, "other" if no food.
+- findings: one entry for EVERY of the 14 allergens that is or may be present, never for absent ones.
+  status "contains": the label lists it as an ingredient (often printed in bold) or it is an obvious main part of the dish.
+  status "traces": only in a precautionary statement like "may contain traces of" / "kann Spuren enthalten".
+  status "possible": not confirmed but plausible (a dish typically made with it, an unclear word, a cut-off list).
+  evidence: the exact word(s) from the label in its original language, or for a dish what you see; short.
+- The user's own allergens are listed in the request. Be extra careful with them; when in doubt use "possible", never omit.
+- custom_findings: for each of the user's custom entries that is or may be present, same status logic. Use the user's spelling in name.
+- ingredients (labels only, else empty): the ingredient list in order as printed, one entry per ingredient (keep sub-ingredients
+  in brackets inside text). translation: the same ingredient in ${languageName(language)} (empty if identical).
+  allergens: ids of allergens in this ingredient.
+- traces_statement: the precautionary sentence translated to ${languageName(language)}, empty if there is none.
+- list_readable: "full" if the whole ingredient list is readable, "partial" if cut off, blurry or covered, "none" if not visible.
+  For a dish or menu always "partial" unless the allergens are printed.
+- label_language: ISO 639-1 code of the printed text (e.g. "de", "es"), empty for a dish.
+- product.name / product.brand: as printed on the package, for a dish a short name of the dish, for a menu the restaurant name if visible.
+- dishes (menus only, else empty): up to 12 dishes, prioritise those that contain or may contain the user's allergens.
+  allergens: ids that are likely in the dish, including those marked with allergen codes on the menu (many menus in Austria
+  and Germany use letters: A gluten, B crustaceans, C eggs, D fish, E peanuts, F soy, G milk, H nuts, L celery, M mustard,
+  N sesame, O sulphites, P lupin, R molluscs; check the menu's own legend first). custom: matching custom entries.
+  note: very short reason, e.g. "Pesto enthält meist Pinienkerne und Käse".
+- note: one or two short sentences summarising what matters for this user. Never say a food is safe or allergen-free;
+  say "no listed ingredient matched" at most and remind to check the label.
+- If the photo shows no food, set is_food false, kind "other", empty lists, and explain in tip how to take a better photo.
+- tip: one short practical tip (e.g. photograph the back of the pack, ask staff about the kitchen).
+- Never give medical advice. Write all text except evidence and ingredient text in ${languageName(language)}.`,
+  userText: (ctx) => {
+    const lines = ["Check this photo for allergens."];
+    lines.push(`My allergens: ${ctx.allergens || "none selected, report all 14 anyway"}.`);
+    if (ctx.custom) lines.push(`My custom entries (check these too): ${ctx.custom}.`);
+    if (ctx.severity) lines.push(`Severity: ${ctx.severity}.`);
+    if (ctx.region) lines.push(`Region: ${ctx.region}.`);
+    return lines.join("\n");
+  },
+};

@@ -1,0 +1,32 @@
+{
+  "is_food": true,
+  "kind": "label",
+  "product": { "name": "Knusper-Müsli Beere", "brand": "Hofgold" },
+  "list_readable": "full",
+  "label_language": "de",
+  "ingredients": [
+    { "text": "Haferflocken (52 %)", "translation": "", "allergens": ["gluten"] },
+    { "text": "Dinkelflakes", "translation": "", "allergens": ["gluten"] },
+    { "text": "Zucker", "translation": "", "allergens": [] },
+    { "text": "Haselnüsse (8 %)", "translation": "", "allergens": ["nuts"] },
+    { "text": "Fruchtmischung (Erdbeere, Kiwi, Himbeere)", "translation": "", "allergens": [] },
+    { "text": "Sonnenblumenöl", "translation": "", "allergens": [] },
+    { "text": "Honig", "translation": "", "allergens": [] },
+    { "text": "Speisesalz", "translation": "", "allergens": [] },
+    { "text": "Antioxidationsmittel: Tocopherole", "translation": "", "allergens": [] }
+  ],
+  "findings": [
+    { "allergen": "gluten", "status": "contains", "evidence": "Haferflocken, Dinkelflakes" },
+    { "allergen": "nuts", "status": "contains", "evidence": "Haselnüsse" },
+    { "allergen": "peanuts", "status": "traces", "evidence": "Kann Spuren von Erdnüssen enthalten" },
+    { "allergen": "sesame", "status": "traces", "evidence": "Kann Spuren von Sesam enthalten" },
+    { "allergen": "milk", "status": "traces", "evidence": "Kann Spuren von Milch enthalten" }
+  ],
+  "custom_findings": [
+    { "name": "Kiwi", "status": "contains", "evidence": "Fruchtmischung (Erdbeere, Kiwi, Himbeere)" }
+  ],
+  "traces_statement": "Kann Spuren von Erdnüssen, Sesam und Milch enthalten.",
+  "dishes": [],
+  "note": "Enthält Haselnüsse und Kiwi. Der Hersteller warnt außerdem vor Spuren von Erdnüssen und Sesam.",
+  "tip": "Müsli-Mischungen ändern oft die Rezeptur. Prüfe die Packung bei jedem Kauf kurz nach."
+}
