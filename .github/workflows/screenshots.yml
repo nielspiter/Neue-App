@@ -1,13 +1,11 @@
-# Macht Bildschirmfotos aller Apps im Simulator (zum Ansehen ohne iPhone).
+# Macht Bildschirmfotos im Simulator (zum Ansehen ohne iPhone), nur noch per Hand ("Run workflow").
+# Bei jedem Push macht die CI (ci.yml, Job "App bauen") die Fotos der geänderten Apps gleich mit,
+# damit nicht für jeden Push ein zweiter Mac-Server belegt wird.
 # Ergebnis: unter dem Lauf als Download "screenshots" und verkleinert in docs/screenshots/.
 name: Bildschirmfotos
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "Apps/**"
-      - "Packages/**"
 
 concurrency:
   group: shots-${{ github.ref }}
