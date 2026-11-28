@@ -24,6 +24,11 @@ struct ItemResultView: View {
     @State private var showCorrection = false
     /// Preis-Schätzung zeigen (abschaltbar für den Pilot „geprüftes Inserat ohne Euro-Schätzung“).
     @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @AppStorage(Selling.lastPlatformKey) private var lastPlatform = ""
+    @State private var confirmed: Set<String> = []
+    @State private var platform: ListingPlatform = .vinted
+    @State private var handedOver = false
+    @State private var shareItems: [Any]?
 
     var body: some View {
         NavigationStack {
@@ -83,8 +88,10 @@ struct ItemResultView: View {
                 }
                 ListingCheckCard(
                     analysis: analysis,
-                    price: showPrice ? Selling.listingPrice(analysis, marketplace: analysis.bestMarket, strategy: strategy) : nil,
+                    price: listingPrice,
                     canCorrect: canReanalyze,
+                    confirmed: $confirmed,
+                    platform: $platform,
                     onChange: { showCorrection = true },
                     onCopied: markCopied
                 )
@@ -111,26 +118,69 @@ struct ItemResultView: View {
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
-                // Stapel: Teil ablegen und gleich das nächste fotografieren (Haupteinstieg).
-                Button {
-                    saveOnly()
-                    onRetake()
-                } label: {
-                    Label(T("result.next"), systemImage: "camera.fill")
+                if handedOver {
+                    // Übergeben: sofort das nächste Teil (Stapel).
+                    Button {
+                        onRetake()
+                    } label: {
+                        Label(T("result.next.only"), systemImage: "camera.fill")
+                    }
+                    .buttonStyle(.primary)
+                } else {
+                    // Ein Knopf: Angaben bestätigen, ablegen, Text kopieren, Teilen-Menü mit Foto und Text öffnen.
+                    Button {
+                        handOver()
+                    } label: {
+                        Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.primary)
+                    Button {
+                        saveOnly()
+                        onRetake()
+                    } label: {
+                        Label(T("result.next"), systemImage: "camera")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                    }
+                    .tint(theme.accent)
                 }
-                .buttonStyle(.primary)
-                Button {
-                    startSelling()
-                } label: {
-                    Label(T("result.start"), systemImage: "arrow.right")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                }
-                .tint(theme.accent)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .background(.bar)
         }
+        .onAppear {
+            platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: analysis.bestMarket)
+        }
+        .onChange(of: platform) { _, new in lastPlatform = new.rawValue }
+        .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
+            if let shareItems {
+                ShareSheet(items: shareItems) { _ in }
+                    .presentationDetents([.medium, .large])
+            }
+        }
+    }
+
+    private var listingPrice: Double? {
+        showPrice ? Selling.listingPrice(analysis, marketplace: platform.rawValue, strategy: strategy) : nil
+    }
+
+    /// „Stimmt, an … übergeben“: zählt als Bestätigung aller Angaben durch den Verkäufer (Tipp auf den Knopf, der sie nennt).
+    private func handOver() {
+        Haptics.success()
+        confirmed = Set(Selling.factsToConfirm(analysis).map(\.id))
+        lastPlatform = platform.rawValue
+        markCopied()
+        if let savedItem {
+            savedItem.marketplace = platform.rawValue
+            if showPrice, let price = listingPrice, savedItem.askingPrice == 0 {
+                savedItem.askingPrice = price
+                if savedItem.stage < .priced { savedItem.stage = .priced }
+            }
+            try? context.save()
+        }
+        let text = Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping)
+        shareItems = Handover.items(title: text.title, text: text.text, photo: image)
+        handedOver = true
     }
 
     private var header: some View {

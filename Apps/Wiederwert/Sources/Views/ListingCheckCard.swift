@@ -1,29 +1,21 @@
 import SwiftUI
 import PhotoCore
 
-/// Geprüftes Inserat: Angaben bestätigen, dann je Plattform Titel und Text kopieren (Pilot, docs/KOMPROMISS.md).
+/// Geprüftes Inserat: Angaben bestätigen, Plattform wählen (die zuletzt genutzte ist vorausgewählt),
+/// Titel und Text je Plattform. Zustand liegt beim Aufrufer, damit ein einziger Knopf „Stimmt, übergeben“ reicht.
 struct ListingCheckCard: View {
     @Environment(\.theme) private var theme
     let analysis: ResaleAnalysis
     /// Preis im Inserat, oder `nil`, wenn die Preis-Schätzung ausgeschaltet ist.
     let price: Double?
     let canCorrect: Bool
+    @Binding var confirmed: Set<String>
+    @Binding var platform: ListingPlatform
     let onChange: () -> Void
-    /// Wird beim ersten Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
+    /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
-    @State private var confirmed: Set<String> = []
-    @State private var platform: ListingPlatform
     @State private var copied: String?
-
-    init(analysis: ResaleAnalysis, price: Double?, canCorrect: Bool, onChange: @escaping () -> Void, onCopied: @escaping () -> Void) {
-        self.analysis = analysis
-        self.price = price
-        self.canCorrect = canCorrect
-        self.onChange = onChange
-        self.onCopied = onCopied
-        _platform = State(initialValue: ListingPlatform(rawValue: analysis.bestMarket) ?? .vinted)
-    }
 
     private var facts: [CheckedFact] { Selling.factsToConfirm(analysis) }
     private var allConfirmed: Bool { facts.allSatisfy { confirmed.contains($0.id) } }
@@ -52,13 +44,9 @@ struct ListingCheckCard: View {
                     ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                let text = Selling.listing(analysis, for: platform, price: price)
+                let text = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping)
                 copyBlock(label: T("plan.listing.title"), text: text.title)
                 copyBlock(label: T("plan.listing.text"), text: text.text)
-                if !allConfirmed {
-                    Label(T("check.first"), systemImage: "hand.raised.fill")
-                        .font(theme.font(.footnote, weight: .medium)).foregroundStyle(.orange)
-                }
                 if let copied {
                     Text(copied).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accent)
                 }
@@ -82,7 +70,6 @@ struct ListingCheckCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Text(isOn ? T("check.ok") : T("check.tap")).font(theme.font(.caption)).foregroundStyle(.secondary)
             }
             .contentShape(Rectangle())
         }
@@ -118,5 +105,29 @@ struct ListingCheckCard: View {
                 .foregroundStyle(allConfirmed ? .primary : .secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// Teilen-Menü von iOS mit Foto und Text, damit der Nutzer direkt in die App der Plattform übergeben kann.
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+    var onFinish: (Bool) -> Void = { _ in }
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, completed, _, _ in onFinish(completed) }
+        return controller
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+/// Übergabe an die Plattform: Text in die Zwischenablage (manche Apps übernehmen nur das Foto) und Teilen-Menü.
+enum Handover {
+    static func items(title: String, text: String, photo: UIImage?) -> [Any] {
+        UIPasteboard.general.string = title + "\n\n" + text
+        var items: [Any] = [title + "\n\n" + text]
+        if let photo { items.insert(photo, at: 0) }
+        return items
     }
 }

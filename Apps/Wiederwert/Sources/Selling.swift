@@ -183,6 +183,14 @@ enum ListingPlatform: String, CaseIterable, Identifiable {
     var usesHashtags: Bool { self == .vinted }
 }
 
+/// Versand oder Abholung, vom Verkäufer gewählt (wird nie von der KI angenommen).
+enum ShippingChoice: String, CaseIterable, Identifiable {
+    case unset = "", ship, pickup, both
+    var id: String { rawValue }
+    var title: String { T("shipping.\(self == .unset ? "unset" : rawValue)") }
+    var listingLine: String { T("listing.f.shipping.\(rawValue)") }
+}
+
 /// Eine Angabe, die der Verkäufer vor dem Kopieren bestätigt.
 struct CheckedFact: Identifiable, Hashable {
     var id: String
@@ -193,6 +201,19 @@ struct CheckedFact: Identifiable, Hashable {
 extension Selling {
     /// Schalter im Profil: Preis-Schätzung zeigen (an) oder nur das geprüfte Inserat (aus).
     static let showPriceKey = "wiederwert.showPrice"
+    /// Zuletzt genutzte Plattform (vorausgewählt beim nächsten Teil).
+    static let lastPlatformKey = "wiederwert.lastPlatform"
+    /// Versandart, die der Verkäufer einmal festlegt.
+    static let shippingKey = "wiederwert.shipping"
+
+    static var shipping: ShippingChoice {
+        ShippingChoice(rawValue: UserDefaults.standard.string(forKey: shippingKey) ?? "") ?? .unset
+    }
+
+    /// Vorausgewählte Plattform: die zuletzt genutzte, sonst die Empfehlung der Auswertung, sonst Vinted.
+    static func preselectedPlatform(lastUsed: String, recommended: String) -> ListingPlatform {
+        ListingPlatform(rawValue: lastUsed) ?? ListingPlatform(rawValue: recommended) ?? .vinted
+    }
 
     /// Angaben, die vor dem Inserat bestätigt werden müssen (Sperrfehler: erfundene Marke, Material oder Zustand).
     static func factsToConfirm(_ analysis: ResaleAnalysis) -> [CheckedFact] {
@@ -210,7 +231,7 @@ extension Selling {
 
     /// Titel und Text für eine Plattform. Die Angaben-Liste stammt nur aus bestätigten, nicht leeren Feldern.
     /// `price` ist `nil`, wenn die Preis-Schätzung ausgeschaltet ist; dann steht kein Preis im Inserat.
-    static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?) -> (title: String, text: String) {
+    static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset) -> (title: String, text: String) {
         let item = analysis.item
         let title = shorten(clean(analysis.listing.title).isEmpty ? clean(item.title) : clean(analysis.listing.title), to: platform.titleLimit)
         var lines: [String] = []
@@ -220,6 +241,7 @@ extension Selling {
         lines.append(T("listing.f.condition", analysis.condition.title))
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
+        if shipping != .unset { lines.append(shipping.listingLine) }
         if let price, price > 0 {
             lines.append(T("listing.f.price", Money.format(price, currency: analysis.price.normalized.currency)))
         }

@@ -122,7 +122,18 @@ struct StackItemView: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @AppStorage(Selling.lastPlatformKey) private var lastPlatform = ""
     @Bindable var item: ClosetItem
+    @State private var confirmed: Set<String> = []
+    @State private var platform: ListingPlatform = .vinted
+    @State private var shareItems: [Any]?
+
+    private var price: Double? {
+        guard showPrice else { return nil }
+        if item.askingPrice > 0 { return item.askingPrice }
+        guard let analysis = item.analysis else { return nil }
+        return Selling.listingPrice(analysis, marketplace: platform.rawValue, strategy: item.strategy)
+    }
 
     var body: some View {
         ScrollView {
@@ -137,11 +148,25 @@ struct StackItemView: View {
                 if let analysis = item.analysis {
                     ListingCheckCard(
                         analysis: analysis,
-                        price: showPrice ? Selling.listingPrice(of: item) : nil,
+                        price: price,
                         canCorrect: false,
+                        confirmed: $confirmed,
+                        platform: $platform,
                         onChange: {},
                         onCopied: markReady
                     )
+                    Button {
+                        Haptics.success()
+                        confirmed = Set(Selling.factsToConfirm(analysis).map(\.id))
+                        lastPlatform = platform.rawValue
+                        item.marketplace = platform.rawValue
+                        markReady()
+                        let text = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping)
+                        shareItems = Handover.items(title: text.title, text: text.text, photo: item.photo.flatMap(UIImage.init(data:)))
+                    } label: {
+                        Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.primary)
                 }
                 if item.stage < .listed {
                     Button {
@@ -153,7 +178,7 @@ struct StackItemView: View {
                     } label: {
                         Label(T("stack.online"), systemImage: "megaphone.fill")
                     }
-                    .buttonStyle(.primary)
+                    .buttonStyle(.secondary)
                 }
                 NavigationLink { SellPlanView(item: item) } label: {
                     Label(T("stack.plan"), systemImage: "list.bullet.clipboard")
@@ -165,6 +190,17 @@ struct StackItemView: View {
         }
         .screenBackground()
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: item.marketplace)
+            if item.listingReadyAt != nil, let analysis = item.analysis {
+                confirmed = Set(Selling.factsToConfirm(analysis).map(\.id))
+            }
+        }
+        .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
+            if let shareItems {
+                ShareSheet(items: shareItems).presentationDetents([.medium, .large])
+            }
+        }
     }
 
     private func markReady() {

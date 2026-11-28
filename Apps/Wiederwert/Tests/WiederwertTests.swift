@@ -115,4 +115,18 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(price, Selling.estimate(for: analysis, marketplace: "vinted").listingPrice(for: .fair))
         XCTAssertGreaterThan(price, 0)
     }
+
+    func testPlatformPreselectionPrefersLastUsed() {
+        XCTAssertEqual(Selling.preselectedPlatform(lastUsed: "ebay", recommended: "vinted"), .ebay)
+        XCTAssertEqual(Selling.preselectedPlatform(lastUsed: "", recommended: "kleinanzeigen"), .kleinanzeigen)
+        XCTAssertEqual(Selling.preselectedPlatform(lastUsed: "", recommended: "unbekannt"), .vinted)
+    }
+
+    func testShippingLineOnlyWhenChosen() throws {
+        let analysis = try demo()
+        let none = Selling.listing(analysis, for: .kleinanzeigen, price: nil).text
+        let both = Selling.listing(analysis, for: .kleinanzeigen, price: nil, shipping: .both).text
+        XCTAssertFalse(none.contains(T("listing.f.shipping.both")))
+        XCTAssertTrue(both.contains(T("listing.f.shipping.both")))
+    }
 }

@@ -182,6 +182,17 @@ Gebaut, damit der enge Pilot sofort testbar ist, ohne den bisherigen Weg zu entf
 - Bildschirmfotos ohne Preis: `3-stapel-ohne-preis`, `4-ergebnis-ohne-preis`.
 Offen: Standard des Preis-Schalters (bleibt an, bis der Inhaber entscheidet), Fahrplan ohne Preis, mehrere Teile auf einem Foto.
 
+## 7c. Zielablauf des Inhabers: Foto, Preis, ein Knopf zur Plattform (2026-11-28 spät, Messlatte 3.2 Nr. 24–33)
+
+Der Preis erscheint sofort nach dem Foto als Spanne, gekennzeichnet als KI-Schätzung (Schalter bleibt an, abschaltbar im Profil). Gebaut:
+- Plattform vorausgewählt: die zuletzt genutzte, sonst die Empfehlung (`Selling.preselectedPlatform`), wird gemerkt.
+- Versandart einmal im Profil festlegen („Versand oder Abholung“ usw.), steht dann in jedem Inserat; nie von der KI angenommen.
+- Ein Knopf „Angaben stimmen – an Vinted übergeben“: bestätigt die sichtbar aufgelisteten Angaben, legt das Teil im Stapel ab, merkt den Inseratspreis, kopiert Titel und Text und öffnet das Teilen-Menü von iOS mit Foto und Text. Danach ist der Hauptknopf „Nächstes Teil fotografieren“.
+- Übergabe: Teilen-Menü (Foto und Text). Offizielle Schnittstellen zum Einstellen: Vinted und Kleinanzeigen bieten privaten Verkäufern keine offene Schnittstelle (Stand eigene Kenntnis, nicht belegt, vor dem Einreichen prüfen); eBay hat eine Verkaufs-Schnittstelle mit Anmeldung, das wäre ein eigenes Vorhaben mit Entscheidung des Inhabers. Deshalb jetzt: Teilen-Menü plus Text in der Zwischenablage.
+- Erster Bildschirm: „Ein Foto. Inserat für jede Plattform.“ und „Nicht an eine Plattform gebunden“ (Nr. 33, Hauptvorteil vorn).
+
+**Tipper beim zweiten Teil, vom Foto bis zur Übergabe (gezählt am Code):** 1 Auslöser, 2 „Weiter“ (weil Etikett- und Mängelfoto möglich sind), 3 „Angaben stimmen – an … übergeben“, 4 App im Teilen-Menü wählen = **4 Tipper**, Zielwert erreicht. Das Öffnen der Kamera für das zweite Teil ist der Knopf „Nächstes Teil fotografieren“ am Ende des ersten. Nicht gemessen: Zeit gegen einen neuen ChatGPT-Chat (Test-Strang), ob die Plattform-App Text aus dem Teilen-Menü übernimmt (sonst Einfügen aus der Zwischenablage, ein Tipper mehr).
+
 ## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
 
 Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 50,0. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 82**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.

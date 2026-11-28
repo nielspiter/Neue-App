@@ -4,8 +4,8 @@
 "tab.items" = "Items";
 "tab.earnings" = "Earnings";
 "tab.profile" = "Profile";
-"q.welcome.title" = "What is your wardrobe worth?";
-"q.welcome.sub" = "Only for clothing, shoes and bags: one photo is enough and Wiederwert estimates what an item sells for second-hand, whether listing it is worth it and where.";
+"q.welcome.title" = "One photo. A listing for every platform.";
+"q.welcome.sub" = "For clothes, shoes and bags: Wiederwert estimates the price as a range and writes the listing for Vinted, Kleinanzeigen and eBay. Not tied to one platform.";
 "q.welcome.b1" = "Brand, condition and a realistic price";
 "q.welcome.b2" = "Ready-made text for your listing";
 "q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo";
@@ -224,7 +224,7 @@
 "tab.stack" = "Pile";
 "stack.title" = "Your pile";
 "stack.hero.empty" = "Get started: one item per photo";
-"stack.hero.caption" = "Where your pile stands";
+"stack.hero.caption" = "Your pile for Vinted, Kleinanzeigen and eBay";
 "stack.status.toCheck" = "To check";
 "stack.status.ready" = "Listing ready";
 "stack.status.online" = "Online";
@@ -237,3 +237,13 @@
 "stack.row.check" = "Confirm details";
 "stack.online" = "It is online";
 "stack.plan" = "Continue selling";
+"result.handover" = "Details correct – hand over to %@";
+"result.next.only" = "Photograph next item";
+"shipping.unset" = "Don’t say";
+"shipping.ship" = "Shipping only";
+"shipping.pickup" = "Pickup only";
+"shipping.both" = "Shipping or pickup";
+"listing.f.shipping.ship" = "Shipping available";
+"listing.f.shipping.pickup" = "Pickup only";
+"listing.f.shipping.both" = "Shipping or pickup available";
+"profile.shipping" = "Shipping in listing";

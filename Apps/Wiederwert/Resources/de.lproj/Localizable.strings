@@ -4,8 +4,8 @@
 "tab.items" = "Teile";
 "tab.earnings" = "Einnahmen";
 "tab.profile" = "Profil";
-"q.welcome.title" = "Was ist dein Kleiderschrank wert?";
-"q.welcome.sub" = "Nur für Kleidung, Schuhe und Taschen: Ein Foto genügt, und Wiederwert schätzt, was ein Teil gebraucht einbringt, ob sich das Einstellen lohnt und wo.";
+"q.welcome.title" = "Ein Foto. Inserat für jede Plattform.";
+"q.welcome.sub" = "Für Kleidung, Schuhe und Taschen: Wiederwert schätzt den Preis als Spanne und schreibt das Inserat für Vinted, Kleinanzeigen und eBay. Nicht an eine Plattform gebunden.";
 "q.welcome.b1" = "Marke, Zustand und realistischer Preis";
 "q.welcome.b2" = "Fertiger Text für dein Inserat";
 "q.welcome.b3" = "Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mit dem Foto gehen nur Sprache, Land und deine Antworten zu Marktplätzen und Ziel mit";
@@ -224,7 +224,7 @@
 "tab.stack" = "Stapel";
 "stack.title" = "Dein Stapel";
 "stack.hero.empty" = "Leg los: ein Teil pro Foto";
-"stack.hero.caption" = "So weit ist dein Stapel";
+"stack.hero.caption" = "Dein Stapel für Vinted, Kleinanzeigen und eBay";
 "stack.status.toCheck" = "Prüfen";
 "stack.status.ready" = "Inserat fertig";
 "stack.status.online" = "Online";
@@ -237,3 +237,13 @@
 "stack.row.check" = "Angaben bestätigen";
 "stack.online" = "Ist online";
 "stack.plan" = "Verkauf weiter begleiten";
+"result.handover" = "Angaben stimmen – an %@ übergeben";
+"result.next.only" = "Nächstes Teil fotografieren";
+"shipping.unset" = "Nicht angeben";
+"shipping.ship" = "Nur Versand";
+"shipping.pickup" = "Nur Abholung";
+"shipping.both" = "Versand oder Abholung";
+"listing.f.shipping.ship" = "Versand möglich";
+"listing.f.shipping.pickup" = "Nur Abholung";
+"listing.f.shipping.both" = "Versand oder Abholung möglich";
+"profile.shipping" = "Versandart im Inserat";
