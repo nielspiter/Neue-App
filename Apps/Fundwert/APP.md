@@ -12,7 +12,7 @@ Merkmale man prüfen sollte und was es grob wert ist.
 |---|---|
 | Bundle-ID | `com.nielspiter.fundwert` |
 | Proxy-ID | `antique` (`proxy/src/recipes/antique.ts`) |
-| Abos | `fundwert.premium.yearly` (Vorschlag 34,99 €, 3 Tage gratis), `fundwert.premium.monthly` (7,99 €). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`) |
+| Abos | `fundwert.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `fundwert.premium.monthly` (7,99 €). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`) |
 | Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
 | Aufbau (Zeile „Welle 2“ in `docs/VARIANTEN.md`) | Menü klassisch, Fragebogen mit Balken und Kacheln, linksbündig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Scan-Strahl, Ecken-Rahmen, Fahrplan als Stufen, gefüllte Karten, abgerundete einfarbige Knöpfe, getönter Hintergrund, Serifenschrift sehr fett |
 | Farben | Ochsenblut `#7A2836`, Messing `#B8862E` |

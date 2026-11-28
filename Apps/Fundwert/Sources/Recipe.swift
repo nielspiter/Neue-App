@@ -49,7 +49,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "fundwert.premium.yearly",
             monthlyID: "fundwert.premium.monthly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/fundwert/privacy.html")!,
