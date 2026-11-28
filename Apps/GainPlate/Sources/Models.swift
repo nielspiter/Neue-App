@@ -138,3 +138,36 @@ extension Array where Element == Meal {
         filter { calendar.isDate($0.date, inSameDayAs: day) }
     }
 }
+
+/// „Oft gegessen“: Mahlzeiten, die in den letzten 30 Tagen mindestens zweimal eingetragen wurden,
+/// zum Eintragen mit einem Tipp (Vorlage MacroFactor/Yazio „Zuletzt und häufig“). Rechnet nur auf dem Gerät.
+enum FrequentMeals {
+    static let windowDays = 30
+    static let minCount = 2
+
+    /// Gibt je Gericht den Index des jüngsten Eintrags zurück, häufigste zuerst.
+    static func pick(names: [String], dates: [Date], limit: Int = 6, now: Date = .now) -> [Int] {
+        let start = now.addingTimeInterval(-Double(windowDays) * 86_400)
+        var groups: [String: (count: Int, latest: Int)] = [:]
+        for i in names.indices where dates[i] >= start && dates[i] <= now {
+            let key = names[i].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            guard !key.isEmpty else { continue }
+            if let g = groups[key] {
+                groups[key] = (g.count + 1, dates[i] > dates[g.latest] ? i : g.latest)
+            } else {
+                groups[key] = (1, i)
+            }
+        }
+        return groups.values
+            .filter { $0.count >= minCount }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : dates[$0.latest] > dates[$1.latest] }
+            .prefix(limit)
+            .map(\.latest)
+    }
+}
+
+extension Array where Element == Meal {
+    var frequent: [Meal] {
+        FrequentMeals.pick(names: map(\.name), dates: map(\.date)).map { self[$0] }
+    }
+}

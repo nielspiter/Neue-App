@@ -164,4 +164,15 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(MealSlot(date: at(19)), .dinner)
         XCTAssertEqual(MealSlot(date: at(23)), .late)
     }
+
+    func testFrequentMealsNeedTwoEntriesInThirtyDays() {
+        let now = Date()
+        let d = { (days: Double) in now.addingTimeInterval(-days * 86_400) }
+        let names = ["Haferbrei", "haferbrei ", "Pasta", "Pasta", "Pasta", "Toast", "Shake", "Shake"]
+        let dates = [d(1), d(3), d(2), d(5), d(9), d(1), d(40), d(45)]
+        let picked = FrequentMeals.pick(names: names, dates: dates, now: now)
+        // Pasta (3x) vor Haferbrei (2x), Toast nur 1x, Shake zu alt.
+        XCTAssertEqual(picked, [2, 0])
+        XCTAssertTrue(FrequentMeals.pick(names: [], dates: [], now: now).isEmpty)
+    }
 }

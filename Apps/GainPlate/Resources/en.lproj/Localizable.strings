@@ -289,3 +289,7 @@
 "slot.afternoon" = "Afternoon";
 "slot.dinner" = "Dinner";
 "slot.late" = "Late";
+"frequent.title" = "Eaten often";
+"frequent.add" = "Log %@ again";
+"frequent.footer" = "One tap logs the dish with the current time. Shows what you ate at least twice in 30 days.";
+"today.mealsDay" = "Eaten that day";

@@ -31,6 +31,7 @@ struct TodayView: View {
                     if isToday {
                         nextStepCard
                         fillUpCard
+                        frequentSection
                     }
                     mealsSection
                     MedicalDisclaimer().padding(.top, 8)
@@ -212,9 +213,41 @@ struct TodayView: View {
         }
     }
 
+    /// Oft gegessene Gerichte mit einem Tipp noch einmal eintragen (Vorlage MacroFactor, Yazio).
+    @ViewBuilder
+    private var frequentSection: some View {
+        let frequent = meals.frequent
+        if !frequent.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(T("frequent.title"))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(frequent) { meal in
+                            Button {
+                                repeatMeal(meal, in: context)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(meal.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                                    Text("\(meal.kcal.whole) kcal · \(meal.protein.whole) g \(T("macro.proteinShort"))")
+                                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                }
+                                .frame(width: 150, alignment: .leading)
+                                .padding(12)
+                                .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(T("frequent.add", meal.name))
+                        }
+                    }
+                }
+                Text(T("frequent.footer")).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
     private var mealsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("today.meals"), trailing: todayMeals.isEmpty ? nil : T("today.mealsCount", todayMeals.count))
+            SectionHeader(isToday ? T("today.meals") : T("today.mealsDay"), trailing: todayMeals.isEmpty ? nil : T("today.mealsCount", todayMeals.count))
             if todayMeals.isEmpty {
                 Card {
                     EmptyStateView(systemImage: "camera.viewfinder", title: T("today.empty.title"), message: T("today.empty.body"))

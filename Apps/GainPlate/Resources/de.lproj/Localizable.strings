@@ -289,3 +289,7 @@
 "slot.afternoon" = "Nachmittag";
 "slot.dinner" = "Abend";
 "slot.late" = "Spät";
+"frequent.title" = "Oft gegessen";
+"frequent.add" = "%@ noch einmal eintragen";
+"frequent.footer" = "Ein Tipp trägt das Gericht mit der jetzigen Uhrzeit ein. Gezählt wird, was du in 30 Tagen mindestens zweimal gegessen hast.";
+"today.mealsDay" = "An diesem Tag gegessen";

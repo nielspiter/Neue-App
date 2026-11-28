@@ -184,7 +184,7 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 2 | Tage vor und zurück auf „Heute“ | **gebaut 28.11.** (Pfeile, nie in die Zukunft) |
 | 3 | Mahlzeiten getrennt (Frühstück, Mittag …) | **gebaut 28.11.** (aus der Uhrzeit, mit kcal je Gruppe) |
 | 4 | Blatt „Hinzufügen“ mit Menge per Plus/Minus | gebaut (Portion ½ bis 2×, Posten abwählbar) |
-| 5 | Mahlzeit als Vorlage merken | teilweise („Noch einmal eintragen“, keine Favoriten) |
+| 5 | Mahlzeit als Vorlage merken | gebaut: „Oft gegessen“ auf Heute (mind. 2× in 30 Tagen, ein Tipp trägt ein) plus „Noch einmal eintragen“; Test `testFrequentMealsNeedTwoEntriesInThirtyDays` |
 | 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | teilweise (nur Foto; Text-Modus beim Kern gewünscht) |
 | 7 | Wochen-Abgleich: Gewicht gegen Plan, neues Ziel, Übernehmen/Beibehalten | gebaut (Karte im Fortschritt, Foto) |
 | 8 | Gewichts-Trend statt Tageszahl, keine roten Zahlen | **gebaut 28.11.** (Trendlinie, Punkte für Tageswerte) |
@@ -197,9 +197,9 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 15 | Export | gebaut (CSV) |
 | 16 | Serie (Flamme) | gebaut |
 
-**Abdeckung:** 10 gebaut, 3 teilweise, 2 offen, 1 bewusst weggelassen → (10 + 1,5) / 15 = **77 %**.
+**Abdeckung:** 10 gebaut (1–5, 7, 8, 14–16), 2 teilweise (6, 10), 3 offen (9, 12, 13), 1 bewusst weggelassen → (10 + 1) / 15 = **73 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
 **Größte Lücken:** Eintragen ohne Foto (Text, Strichcode; Kern-Text-Modus kommt), Wochenplan mit Einkaufsliste, Körpermaße und Fortschrittsfotos.
-**Nächster Schritt:** Eintragen per Text, sobald der Kern ihn liefert; bis dahin Favoriten („als Vorlage merken“).
+**Nächster Schritt:** Eintragen per Text, sobald der Kern ihn liefert; bis dahin Wochenplan mit Einkaufsliste vorbereiten.
 
 **Weggelassene Nachteile:** Bezahlseite vor dem ersten Ergebnis, Jahresabo ohne Test, US-Einheiten, Werbung, Abnehm-Sprache,
 scheingenaue Einzelzahl.
