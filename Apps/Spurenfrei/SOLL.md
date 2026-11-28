@@ -242,3 +242,36 @@ Nach dem Ablaufdatum zeigt die App den Stand weiter an; die Tabellen müssen dan
 | Im Store-Text erklären, warum Foto statt Barcode | Text in `APP.md`, Abschnitt „Store-Text“ |
 | Einstieg klar anders als Menüwahl und Zutatenklar (4.3) | gebaut: Fragebogen, dann eigene Seite „Dein Schutzplan“ (Allergene, Spuren-Regel, drei Prüf-Schritte), dann Hauptbereich; Bezahlseite erst nach dem ersten Ergebnis. Menüwahl öffnet sofort die Kamera, Zutatenklar geht über Plan ohne Schutz-Inhalte |
 | Probezeit 7 Tage, kein Wochen-Abo | gebaut (`trialDays: 7`) |
+
+## 13. Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+Grundlage: `docs/branche/funktionen/Spurenfrei.md`. Nur eigene Umsetzung, keine fremden Texte, Bilder oder Namen.
+
+**Vorlage-Apps:** SafeBite (Zutatenliste und Speisekarte per Foto, Decknamen, erkennt falsche Seite), Gluten Free
+Scanner (größte Nutzerzahl in DE; sagt den Grund), ALLiCANEAT (deutsch, Unverträglichkeiten, Nachschlagen, ohne
+Konto und Tracking). Dazu einzelne Ideen von Is It GF und AllergySnap.
+
+| Übernommen (Vorteil) | Von | Stand |
+| --- | --- | --- |
+| Zutatenliste fotografieren, gelesen anzeigen | SafeBite | gebaut |
+| Falsche Seite erkennen, zur Zutatenliste führen | SafeBite | gebaut (Runde 3) |
+| Decknamen erkennen und erklären | SafeBite | gebaut (Tabelle auf dem Gerät, Grund je Treffer) |
+| Speisekarte prüfen | SafeBite | gebaut (Allergen-Buchstaben, „nachfragen“) |
+| Grund zu jedem Ergebnis | Gluten Free Scanner | gebaut |
+| Mehrere Profile / Familie | Gluten Free Scanner (Wunsch der Nutzer) | gebaut; Familienfreigabe des Abos: Apple-Einrichtung offen |
+| Unverträglichkeiten als Gruppen | ALLiCANEAT | gebaut: Laktose, Fruktose, Sorbit, Glutamat, Histamin (nur Hinweis) |
+| Nachschlagen ohne Scan | ALLiCANEAT | gebaut: „Decknamen nachschlagen“ im Profil, mit Suche, gratis |
+| Ohne Konto, Profil bleibt privat | ALLiCANEAT | gebaut (Abgleich auf dem Gerät) |
+| Merkliste / Favoriten | ALLiCANEAT, Ampelo | gebaut; je Person getrennt: fehlt |
+| „So entscheidest du selbst“ statt Urteil | Is It GF | gebaut (Spuren getrennt, „unklar“ mit Grund) |
+| Fehlversuch zählt nicht | AllergySnap | gebaut |
+| Verlauf | alle | gebaut (Produkte, Suche, Filter) |
+| Export | – (Drumherum, Nr. 34) | gebaut: Prüfungen als Text teilen, gratis |
+| Erinnerung | – | teilweise: Liste „Erneut prüfen“ nach 90 Tagen; Mitteilung aufs iPhone fehlt |
+| Hinweis „als glutenfrei gekennzeichnet“ | Is It GF | fehlt (nächste Runde) |
+
+**Weggelassene Nachteile:** Barcode-Datenbank („nicht gefunden“), Werbung, Wochenabo, Konto-Zwang, das Wort „sicher“,
+Urteil aus dem Tellerfoto, Angst-Themen (Pestizide, Mikroplastik).
+
+**Eigenes obendrauf:** Allergie-Karte in neun Sprachen (gratis, ohne Netz), Schutzplan nach dem Fragebogen, Text
+berichtigen und offline neu prüfen, Rezeptur-Vergleich beim erneuten Prüfen, Stand der Tabelle sichtbar.

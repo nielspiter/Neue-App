@@ -54,7 +54,38 @@ struct ShelfView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.shelf"))
+            .toolbar {
+                if !checks.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: exportText) {
+                            Label(T("shelf.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    /// Export als Text: alle Prüfungen mit Urteil für die gewählte Person, gelesene Zutaten und Spuren-Satz.
+    /// Frei, ohne Abo (Daten nie eingesperrt).
+    private var exportText: String {
+        let theme = theme
+        var lines = [T("shelf.export.header", person.name, Date.now.formatted(date: .abbreviated, time: .omitted)), ""]
+        for check in checks {
+            guard let analysis = check.analysis, analysis.isUsable else { continue }
+            let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
+            lines.append("• \(check.displayName) (\(check.date.formatted(date: .abbreviated, time: .omitted)))")
+            lines.append("  " + VerdictStyle(verdict, theme: theme).title
+                         + (verdict.hits.isEmpty ? "" : ": " + verdict.hits.map { "\($0.title) (\($0.status.title))" }.joined(separator: ", ")))
+            if !analysis.ingredients.isEmpty {
+                lines.append("  " + T("report.ingredients") + ": " + analysis.ingredients.map(\.text).joined(separator: ", "))
+            }
+            let traces = analysis.tracesOriginal.isEmpty ? analysis.tracesStatement : analysis.tracesOriginal
+            if !traces.isEmpty { lines.append("  " + traces) }
+        }
+        lines.append("")
+        lines.append(T("shelf.export.footer"))
+        return lines.joined(separator: "\n")
     }
 
     private var list: some View {

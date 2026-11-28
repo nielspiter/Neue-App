@@ -251,6 +251,10 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertFalse(Detector.findCustom("Laktose", in: "laktosefrei"))
         XCTAssertTrue(Detector.findCustom("Glutamat", in: "Geschmacksverstärker E 621"))
         XCTAssertNil(IntoleranceGroup.group(for: "Kiwi"))
+        XCTAssertEqual(IntoleranceGroup.group(for: "Histamin (Hinweis)")?.id, "histamine")
+        XCTAssertTrue(Detector.findCustom("Histamin (Hinweis)", in: "Hefeextrakt"))
+        XCTAssertFalse(Detector.findCustom("Histamin (Hinweis)", in: "Kakaobutter"))
+        XCTAssertEqual(AliasLookupView.pretty(["molke", "Molke", "whey"]), ["Molke", "Whey"])
     }
 
     func testWrongSideDoesNotCount() throws {

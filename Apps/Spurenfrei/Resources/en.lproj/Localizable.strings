@@ -280,3 +280,18 @@
 "group.sorbitol.ex" = "Sorbitol, E420";
 "group.glutamate" = "Glutamate";
 "group.glutamate.ex" = "Glutamate, E620 to E625, yeast extract";
+
+"shelf.export" = "Export";
+"shelf.export.header" = "Spurenfrei: checks for %1$@, as of %2$@";
+"shelf.export.footer" = "A reading aid, no guarantee. The label on the pack always takes precedence.";
+"lookup.title" = "Look up hidden names";
+"lookup.intro" = "Allergens appear in ingredient lists under these names. Spurenfrei matches against exactly this list on your iPhone (as of %@). Without guarantee; the list is not complete.";
+"lookup.allergens" = "The 14 major allergens";
+"lookup.groups" = "Intolerances";
+"lookup.unsure" = "Source often unclear (counts as “possible”): %@";
+"lookup.excluded" = "Does not count: %@";
+"lookup.footer" = "Histamine is never listed on the pack. The list names ingredients that are often high in histamine and is only a hint.";
+"lookup.search" = "Search a name, e.g. whey";
+"lookup.link.footer" = "See which names belong to an allergen without a photo. Free.";
+"group.histamine" = "Histamine (hint)";
+"group.histamine.ex" = "Yeast extract, red wine, sauerkraut, salami, aged cheese, tomato paste";
