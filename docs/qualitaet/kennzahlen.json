@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 21:46 UTC",
+ "stand": "2026-11-28 22:08 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 1,
@@ -130,7 +130,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": null,
-    "aehnlichkeit_text": 0.015
+    "aehnlichkeit_text": 0.016
    }
   },
   "Formwerk": {
@@ -567,10 +567,14 @@
    }
   },
   "Restlos": {
-   "gemessen": 8,
+   "gemessen": 16,
    "gesamt": 18,
    "befunde": [
-    "Wiederholbarkeit (gleiches Foto 5×)"
+    "Wiederholbarkeit (gleiches Foto 5×)",
+    "Startzeit im Simulator",
+    "Kontrast-Verstöße",
+    "Abgeschnitten bei größter Schrift",
+    "Knöpfe ohne Vorlese-Beschriftung"
    ],
    "werte": {
     "freigabe_sperrfehler": null,
@@ -588,14 +592,14 @@
     "dauer_mittel_s": 3.7,
     "dauer_max_s": 8.3,
     "kosten_cent_mittel": 0.36,
-    "startzeit_s": null,
-    "tipps_bis_hauptbereich": null,
-    "zeit_bis_hauptbereich_s": null,
-    "absturze": null,
-    "kontrast_verstoesse": null,
-    "abgeschnitten_grosse_schrift": null,
-    "ohne_beschriftung": null,
-    "app_groesse_mb": null,
+    "startzeit_s": 27.45,
+    "tipps_bis_hauptbereich": 9.0,
+    "zeit_bis_hauptbereich_s": 56.48,
+    "absturze": 0,
+    "kontrast_verstoesse": 49,
+    "abgeschnitten_grosse_schrift": 7,
+    "ohne_beschriftung": 6,
+    "app_groesse_mb": 10.3,
     "aehnlichkeit_bild": 0.816,
     "aehnlichkeit_text": 0.016
    }
@@ -655,7 +659,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": null,
-    "aehnlichkeit_text": 0.01
+    "aehnlichkeit_text": 0.009
    }
   },
   "Stilfaden": {
@@ -686,11 +690,15 @@
    }
   },
   "Verkaufsklar": {
-   "gemessen": 7,
+   "gemessen": 14,
    "gesamt": 18,
    "befunde": [
     "Erkennungsrate Testfotos",
-    "Wiederholbarkeit (gleiches Foto 5×)"
+    "Wiederholbarkeit (gleiches Foto 5×)",
+    "Startzeit im Simulator",
+    "Kontrast-Verstöße",
+    "Abgeschnitten bei größter Schrift",
+    "Knöpfe ohne Vorlese-Beschriftung"
    ],
    "werte": {
     "freigabe_sperrfehler": null,
@@ -709,15 +717,15 @@
     "dauer_mittel_s": 4.0,
     "dauer_max_s": 5.5,
     "kosten_cent_mittel": 0.6,
-    "startzeit_s": null,
+    "startzeit_s": 85.26,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
-    "absturze": null,
-    "kontrast_verstoesse": null,
-    "abgeschnitten_grosse_schrift": null,
-    "ohne_beschriftung": null,
-    "app_groesse_mb": null,
-    "aehnlichkeit_bild": null,
+    "absturze": 0,
+    "kontrast_verstoesse": 45,
+    "abgeschnitten_grosse_schrift": 3,
+    "ohne_beschriftung": 6,
+    "app_groesse_mb": 11.1,
+    "aehnlichkeit_bild": 0.793,
     "aehnlichkeit_text": 0.009
    }
   },
@@ -754,11 +762,14 @@
    }
   },
   "Wiederwert": {
-   "gemessen": 8,
+   "gemessen": 13,
    "gesamt": 18,
    "befunde": [
     "Erkennungsrate Testfotos",
-    "Wiederholbarkeit (gleiches Foto 5×)"
+    "Wiederholbarkeit (gleiches Foto 5×)",
+    "Startzeit im Simulator",
+    "Kontrast-Verstöße",
+    "Knöpfe ohne Vorlese-Beschriftung"
    ],
    "werte": {
     "freigabe_sperrfehler": null,
@@ -776,15 +787,15 @@
     "dauer_mittel_s": 2.3,
     "dauer_max_s": 3.2,
     "kosten_cent_mittel": 0.32,
-    "startzeit_s": null,
+    "startzeit_s": 22.26,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
-    "absturze": null,
-    "kontrast_verstoesse": null,
-    "abgeschnitten_grosse_schrift": null,
-    "ohne_beschriftung": null,
+    "absturze": 0,
+    "kontrast_verstoesse": 12,
+    "abgeschnitten_grosse_schrift": 0,
+    "ohne_beschriftung": 2,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.805,
+    "aehnlichkeit_bild": 0.812,
     "aehnlichkeit_text": 0.012
    }
   },

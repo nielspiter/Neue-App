@@ -1,6 +1,6 @@
 # Kennzahlen Fangbuch
 
-Stand: 2026-11-28 21:46 UTC. 1 von 18 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-28 22:08 UTC. 1 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
