@@ -15,6 +15,9 @@ struct CaptureView: View {
     let freeScansLeft: Int?
     /// Mit der Frontkamera beginnen (Selfie-Apps). Wechseln kann der Nutzer immer.
     var startsWithFrontCamera = false
+    /// Frühere Fotos als durchscheinende Vorlage, eines je Aufnahme (Hauptfoto, dann Zusatzfotos).
+    /// Hilft, wieder aus derselben Position zu fotografieren. Bleibt auf dem Gerät.
+    var referenceImages: [UIImage] = []
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
     let onImages: ([UIImage]) -> Void
@@ -26,6 +29,7 @@ struct CaptureView: View {
     @State private var flashScreen = false
     @State private var isCapturing = false
     @State private var loadFailed = false
+    @State private var showsReference = true
     @FocusState private var descriptionFocused: Bool
 
     private var maxShots: Int { 1 + extraShots.count }
@@ -35,13 +39,49 @@ struct CaptureView: View {
         return extraShots[shots.count - 1]
     }
 
+    /// Vorlage für die Aufnahme, die als Nächstes dran ist.
+    private var currentReference: UIImage? {
+        shots.count < referenceImages.count ? referenceImages[shots.count] : nil
+    }
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             cameraLayer
+            if showsReference, let reference = currentReference {
+                Color.clear
+                    .overlay {
+                        Image(uiImage: reference)
+                            .resizable()
+                            .scaledToFill()
+                    }
+                    .clipped()
+                    .ignoresSafeArea()
+                    .opacity(0.35)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             frameOverlay
             VStack(spacing: 0) {
                 topBar
+                if currentReference != nil {
+                    HStack {
+                        Spacer()
+                        Button {
+                            Haptics.tick()
+                            withAnimation(.easeInOut(duration: 0.2)) { showsReference.toggle() }
+                        } label: {
+                            Label(L(showsReference ? "capture.reference.hide" : "capture.reference.show"),
+                                  systemImage: "square.on.square.dashed")
+                                .font(.footnote.weight(.semibold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(.ultraThinMaterial, in: Capsule())
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                }
                 Spacer()
                 bottomControls
             }

@@ -205,3 +205,5 @@
 "settings.passUntil" = "Zugang bis %@. Er endet von selbst.";
 "consent.keep.title" = "Nicht gespeichert, nicht zum Training";
 "consent.keep.detail" = "Wir speichern dein Foto nicht. Der KI-Dienst kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
+"capture.reference.hide" = "Vorlage ausblenden";
+"capture.reference.show" = "Vorlage einblenden";

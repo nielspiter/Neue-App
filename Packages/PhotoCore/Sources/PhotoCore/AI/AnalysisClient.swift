@@ -56,6 +56,20 @@ public struct AnalysisClient: Sendable {
         try await analyze(type, imagesJPEG: [imageJPEG], context: context)
     }
 
+    /// Auswertung ohne Foto: eine Frage oder ein Eintrag als Text (z. B. „2 Scheiben Brot mit Käse").
+    /// Das Rezept im Vermittlungs-Dienst muss das erlauben (`allowsTextOnly`). Zustimmung und Speicher gelten wie bei Fotos;
+    /// ob der Versuch als Auswertung zählt, entscheidet die App (`core.gate.recordSuccessfulScan()`).
+    public func analyze<Output: Decodable>(
+        _ type: Output.Type,
+        text: String,
+        context: [String: String] = [:],
+        recipeID: String? = nil
+    ) async throws -> Output {
+        var context = context
+        context["description"] = text
+        return try await analyzeDetailed(type, imagesJPEG: [], context: context, recipeID: recipeID).output
+    }
+
     /// Bis zu vier Fotos zusammen auswerten (z. B. Vorderseite, Etikett, Mängel).
     public func analyze<Output: Decodable>(
         _ type: Output.Type,

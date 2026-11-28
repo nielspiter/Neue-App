@@ -205,3 +205,5 @@
 "settings.passUntil" = "Access until %@. It ends by itself.";
 "consent.keep.title" = "Not stored, not used for training";
 "consent.keep.detail" = "We do not store your photo. The AI service may keep requests briefly to detect abuse.";
+"capture.reference.hide" = "Hide reference";
+"capture.reference.show" = "Show reference";
