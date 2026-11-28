@@ -2,6 +2,31 @@
 
 Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Punktzahl: **nicht nach Fassung 3.0 bewertet**. Vorläufig höchstens 84 (Grundniveau), weil Freigabetest, Belegfotos (Fassung 2.1) und die Prüfung des Datenblatts fehlen. Nach Fassung 1.2 waren es 95 (Selbstbewertung, nicht gegengeprüft). Nicht bereit zum Einreichen.
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 10 Bildschirmfotos, neuer als der Code
+
+Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
+Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+
+**Geprüfte Punktzahl (F3.0): 67,3 von 100** (Selbstbewertung: 95 nach 1.2, vom Strang selbst auf „höchstens 84“ begrenzt) · Teil A 25,7 (27 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 29,1 (16 von 22)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A1 (Einstieg führt laut Rezept zur Bezahlseite, Rundgang nicht belegt), A3, A4, A12, A19, A20 |
+
+**Belegt und gut:** Zustimmung mit KI-Dienst (Foto), „Was das Foto sieht“ mit Ergänzen (Jodsalz, Pflanzendrink), Wochen-Ampel, Einkaufsliste, vorsichtige Wörter „gut erfasst“ statt „gedeckt“, Jod-Tablette nur nach Rücksprache, Kündigen im Profil, Vergleichstabelle Gratis/Premium.
+
+**Die drei wichtigsten Mängel**
+1. Die App rechnet aus Tellerfotos Jod, B12, Calcium und Omega-3 in Milligramm und Mikrogramm („fehlt ca. 203 mg pro Tag“, „Jod liegt bei 11 %“). Diese Stoffe sieht man auf einem Foto nicht. Das ist Scheingenauigkeit (A7, A12); dazu das Abzeichen „B12 sicher“.
+2. Fragebogen mit 12 Schritten (Foto), A18 offen. Einstieg im Rezept ist „Bezahlseite nach dem Plan“; dass vorher ein Gratis-Ergebnis kommt, ist nicht als Rundgang belegt.
+3. Quelle der Nährwerte nur „gängige Tabellen, z. B. Bundeslebensmittelschlüssel“: Nutzungsrecht, Stand und Ablaufdatum fehlen (3.0, Punkt 7). Freigabetest nicht gelaufen.
+
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
 Proxy-ID `vegan`).
