@@ -96,3 +96,57 @@ Vor dem Bau lohnt ein zweiter Blick auf GapPlate und MyNutriTracker, sobald sie 
 3. **Tausch an genau dieser Mahlzeit.**
 4. **Einkaufsliste der Lücken.**
 5. **Lücken-Schließer mit Menge und Quelle.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. GapPlate** (ohne Konto, Werbung, Abo; englisch) | **Hauptvorlage:** Lücken sehen und füllen | Genau unsere Aufgabe: zeigt, welche Nährstoffe heute fehlen, vegane Sorgen-Nährstoffe zuerst, und schlägt Lebensmittel vor, die die Lücke füllen |
+| **2. Foodnoms** (von Apple ausgezeichnet) | Schnelles Eintragen und Verlauf | Foto, Text, Barcode, Nährwert-Etikett; Ziele auch für Ballaststoffe, Vitamine, Mineralstoffe; Auswertung in Kacheln, Serie, Widgets |
+| **3. Cronometer** | Nährstoff-Tiefe | aus der Tabelle oben |
+
+### Ablauf der Hauptvorlage GapPlate: „Was fehlt mir heute?“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Heute | Oben Kalorien-Ring und **Balken je Nährstoff in Prozent** (Calcium, Eisen, B12 …); Kasten „Deine ersten 7 Tage“: am häufigsten zu wenig, am häufigsten zu viel; darunter Mahlzeiten mit Lebensmitteln. Knopf „Log food“. Menü: Today, Foods, Insights, AI, More | Knopf (1 Tipper) | F |
+| 2. Eintragen | Blatt „Welche Mahlzeit?“ mit Vorschlag nach Uhrzeit und Richtwert je Mahlzeit; danach tippen, scannen, Foto oder Sprache | Mahlzeit, Eingabeweg | F |
+| 3. Lücken füllen | **„Fill my gaps“:** je Nährstoff der Stand („Calcium 79 % bisher“) und darunter **Lebensmittel aus den eigenen** mit Portion und Plus-Knopf | Plus (1 Tipper) | F |
+| 4. Auswertung | Tag, Woche, Monat, Jahr; je Nährstoff Balken gegen das eigene Ziel mit Marke „zu wenig“ / „zu viel“; Gruppen „Warnungen“ und „Mangel“; Berichte | Reiter | F |
+
+**Tipper bis zum Eintrag:** 3 bis 4. **Bis zum Lücken-Vorschlag:** 2. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Lücken-Ansicht zu wenig / im Ziel / zu viel** | GapPlate | je Nährstoff, vegane zuerst (B12, Eisen, Calcium, D, Jod) | F, S |
+| **Lücke füllen aus eigenen Lebensmitteln** | GapPlate | Portion und ein Tipper | F |
+| **Sieben-Tage-Muster** | GapPlate | häufigste Lücken | F |
+| **Vier Eingabewege** | beide | Foto, Barcode, Text, Sprache; Foodnoms liest das Nährwert-Etikett | F, S |
+| **Eigene Ziele je Nährstoff** | beide | auch Vitamine, Mineralstoffe | F, S |
+| **Auswertungs-Kacheln, Serie** | Foodnoms | Tage im Ziel, Gewicht, Durchschnitte | F |
+| **Widgets** | Foodnoms | Startbildschirm | S |
+| **Ohne Konto, ohne Netz** | GapPlate | 4.000 Lebensmittel eingebaut | S |
+
+Nicht gefunden: deutsche Lebensmittel und deutsche Richtwerte, Hinweis auf Blutwerte beim Arzt, Präparate mitzählen.
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- GapPlate: nur Englisch, sehr viele Zahlen auf einmal, Kalorien im Mittelpunkt.
+- Foodnoms: Kalorien- und Gewichts-Fokus, vegan kein Thema.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Start „Heute“ mit Balken je Sorgen-Nährstoff**, nicht mit Kalorien.
+2. **„Lücke füllen“:** je Lücke zwei bis drei Lebensmittel mit Portion, ein Tipper.
+3. **Foto als Haupt-Eingabe**, dazu Barcode, Text, Sprache.
+4. **Sieben-Tage-Muster** als Karte; Wochen- und Monatsblick.
+5. **Ohne Konto**, Widget, Serie.
+6. Eigenes obendrauf: deutsche Richtwerte mit Quelle, Präparate mitzählen (B12), Hinweis, wann ein Blutwert beim Arzt sinnvoll ist.

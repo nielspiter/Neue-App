@@ -1,0 +1,38 @@
+{
+ "app": "Rotstift",
+ "recipe": "correction",
+ "satz": "freigabe",
+ "stand": "2026-11-28 22:03 UTC",
+ "code_stand": "aa13914",
+ "faelle": 11,
+ "faelle_ok": 8,
+ "uebersprungen": 9,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 3,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 1,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "erkennungsrate": 0.4,
+ "faelle_positiv": 5,
+ "positiv_ok": 2,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 6,
+ "negativ_ok": 6,
+ "zwei_fotos_gleich": [
+  0,
+  1
+ ],
+ "dauer_mittel_s": 3.2,
+ "dauer_max_s": 18.8,
+ "tokens_ein_mittel": 1833,
+ "tokens_aus_mittel": 422,
+ "kosten_cent_mittel": 0.31,
+ "wiederholbarkeit": null,
+ "pruef_stand": "c483407e89099c28"
+}

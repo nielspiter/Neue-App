@@ -1,12 +1,12 @@
 # Kennzahlen Wandklar
 
-Stand: 2026-11-28 21:32 UTC. 7 von 18 gemessen, 1 unter der Schwelle.
+Stand: 2026-11-28 22:10 UTC. 9 von 18 gemessen, 3 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
-| Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
-| Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
+| Sperrfehler im verdeckten Freigabesatz | 1 | 0 | Befund | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | 31 % (4 von 13) | ≥ 85 % | Befund | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | 64 % (7 von 11) | ≥ 85 % | Befund |  |
 | Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 0 % | 5 von 5 gleich, Streuung ≤ 10 % | erfüllt |  |
 | Ablehnung von Fehlfotos | 100 % (5 von 5) | ≥ 90 % | erfüllt |  |
