@@ -64,7 +64,8 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(lexicon.entry(forText: "Emulgator E 471")?.id, "e471")
         XCTAssertEqual(lexicon.entry(forText: "Schafskäse")?.id, "cheese")
         XCTAssertNil(lexicon.entry(forText: "Weizenmehl"))
-        XCTAssertNil(lexicon.entry(forText: "Weinsäure"), "Kurze Wörter wie Wein nur als ganzes Wort")
+        XCTAssertEqual(lexicon.entry(forText: "Weinsäure")?.id, "e334", "Weinsäure ist kein Wein")
+        XCTAssertNil(lexicon.entry(forText: "Weinbergpfirsich"), "Kurze Wörter wie Wein nur als ganzes Wort")
     }
 
     // MARK: Abgleich

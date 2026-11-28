@@ -20,7 +20,7 @@ Hersteller, wenn die Herkunft unklar ist.
 ## So funktioniert es
 - Die KI **liest nur**: Text der Zutatenliste, jede Zutat einzeln, E-Nummer, Herkunft (wenn sie draufsteht), Alkohol,
   Siegel, „kann Spuren enthalten“, Lesbarkeit.
-- Das **Urteil rechnet die App selbst** auf dem iPhone mit ihrer Zutaten-Tabelle (`Resources/Lexicon.json`, 84
+- Das **Urteil rechnet die App selbst** auf dem iPhone mit ihrer Zutaten-Tabelle (`Resources/Lexicon.json`, 97
   Einträge, erzeugt mit `tools/make_lexicon.py`) und dem Profil. Gleicher Text ergibt immer dasselbe Ergebnis.
 - Das **Profil wird nie verschickt** (die Ernährungsweise verrät die Religion). Der Proxy bekommt nur das Foto, die
   Sprache und das Land.

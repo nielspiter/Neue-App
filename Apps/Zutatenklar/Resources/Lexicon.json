@@ -2145,6 +2145,286 @@
    "ask_de": "",
    "ask_en": "",
    "group": "additive"
+  },
+  {
+   "id": "vanillaextract",
+   "e": "",
+   "keys": [
+    "vanilleextrakt",
+    "bourbon-vanilleextrakt",
+    "vanilla extract"
+   ],
+   "de": "Vanilleextrakt",
+   "en": "Vanilla extract",
+   "origins": [
+    "plant",
+    "alcohol"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Wird meist mit Alkohol ausgezogen; im fertigen Produkt bleibt wenig davon. Die Auslegungen unterscheiden sich.",
+   "why_en": "Usually extracted with alcohol; little remains in the finished product. Interpretations differ.",
+   "ask_de": "Enthält der Vanilleextrakt in Ihrem Produkt Alkohol?",
+   "ask_en": "Does the vanilla extract in your product contain alcohol?",
+   "group": "ingredient"
+  },
+  {
+   "id": "soysauce",
+   "e": "",
+   "keys": [
+    "sojasauce",
+    "sojasoße",
+    "soja sauce",
+    "soy sauce",
+    "shoyu"
+   ],
+   "de": "Sojasauce",
+   "en": "Soy sauce",
+   "origins": [
+    "plant",
+    "microbial"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Gebraut aus Soja und Weizen; beim Gären entsteht etwas Alkohol, manchmal wird Alkohol zugesetzt.",
+   "why_en": "Brewed from soy and wheat; fermentation creates some alcohol, and alcohol is sometimes added.",
+   "ask_de": "Wird der Sojasauce in Ihrem Produkt Alkohol zugesetzt?",
+   "ask_en": "Is alcohol added to the soy sauce in your product?",
+   "group": "ingredient"
+  },
+  {
+   "id": "mirin",
+   "e": "",
+   "keys": [
+    "mirin",
+    "reiswein",
+    "sake",
+    "rice wine"
+   ],
+   "de": "Reiswein (Mirin, Sake)",
+   "en": "Rice wine (mirin, sake)",
+   "origins": [
+    "alcohol"
+   ],
+   "halal": "no",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Alkohol aus Reis. Für halal ausgeschlossen.",
+   "why_en": "Alcohol made from rice. Not halal.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "ingredient"
+  },
+  {
+   "id": "e334",
+   "e": "E334",
+   "keys": [
+    "weinsäure",
+    "l-weinsäure",
+    "tartaric acid"
+   ],
+   "de": "Weinsäure",
+   "en": "Tartaric acid",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Säuerungsmittel, meist aus Rückständen der Weinherstellung. Kein Alkohol; für koscher kann die Herkunft aus Wein zählen.",
+   "why_en": "Acidity regulator, mostly from wine-making residues. No alcohol; for kosher the wine origin can matter.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e336",
+   "e": "E336",
+   "keys": [
+    "kaliumtartrat",
+    "weinstein",
+    "cream of tartar",
+    "potassium tartrate"
+   ],
+   "de": "Kaliumtartrate (Weinstein)",
+   "en": "Potassium tartrates (cream of tartar)",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Backtriebmittel aus Weinstein, einem Rückstand der Weinherstellung.",
+   "why_en": "Raising agent from cream of tartar, a wine-making residue.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e101",
+   "e": "E101",
+   "keys": [
+    "riboflavin",
+    "lactoflavin"
+   ],
+   "de": "Riboflavin (Vitamin B2)",
+   "en": "Riboflavin (vitamin B2)",
+   "origins": [
+    "microbial"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Gelber Farbstoff, meist durch Gärung hergestellt.",
+   "why_en": "Yellow colour, mostly made by fermentation.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e160b",
+   "e": "E160b",
+   "keys": [
+    "annatto",
+    "bixin",
+    "norbixin"
+   ],
+   "de": "Annatto",
+   "en": "Annatto",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Orangeroter Farbstoff aus Samen des Annattostrauchs.",
+   "why_en": "Orange-red colour from annatto seeds.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e172",
+   "e": "E172",
+   "keys": [
+    "eisenoxide",
+    "eisenhydroxide",
+    "iron oxides"
+   ],
+   "de": "Eisenoxide",
+   "en": "Iron oxides",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Mineralische Farbstoffe.",
+   "why_en": "Mineral colours.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e903",
+   "e": "E903",
+   "keys": [
+    "carnaubawachs",
+    "carnauba wax"
+   ],
+   "de": "Carnaubawachs",
+   "en": "Carnauba wax",
+   "origins": [
+    "plant"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Pflanzliches Wachs von Palmblättern, Überzug für Süßes.",
+   "why_en": "Plant wax from palm leaves, a glaze for sweets.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e1520",
+   "e": "E1520",
+   "keys": [
+    "propylenglykol",
+    "propylene glycol"
+   ],
+   "de": "Propylenglykol",
+   "en": "Propylene glycol",
+   "origins": [
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok",
+   "kosher": "ok",
+   "vegetarian": "ok",
+   "vegan": "ok",
+   "why_de": "Trägerstoff für Aromen, chemisch hergestellt.",
+   "why_en": "Carrier for flavourings, made synthetically.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e1518",
+   "e": "E1518",
+   "keys": [
+    "glycerintriacetat",
+    "triacetin"
+   ],
+   "de": "Glycerintriacetat",
+   "en": "Triacetin",
+   "origins": [
+    "plant",
+    "animal_unspecified",
+    "synthetic_or_mineral"
+   ],
+   "halal": "ok_strict_unclear",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok_strict_unclear",
+   "vegan": "ok_strict_unclear",
+   "why_de": "Trägerstoff aus Glycerin und Essigsäure; das Glycerin kann selten tierisch sein.",
+   "why_en": "Carrier made from glycerol and acetic acid; the glycerol can rarely be animal.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
+  },
+  {
+   "id": "e640",
+   "e": "E640",
+   "keys": [
+    "glycin",
+    "glycine"
+   ],
+   "de": "Glycin",
+   "en": "Glycine",
+   "origins": [
+    "synthetic_or_mineral",
+    "animal_unspecified"
+   ],
+   "halal": "ok",
+   "kosher": "ok_strict_unclear",
+   "vegetarian": "ok_strict_unclear",
+   "vegan": "ok_strict_unclear",
+   "why_de": "Geschmacksverstärker, heute meist chemisch hergestellt, früher aus Gelatine.",
+   "why_en": "Flavour enhancer, today mostly made synthetically, formerly from gelatine.",
+   "ask_de": "",
+   "ask_en": "",
+   "group": "additive"
   }
  ]
 }

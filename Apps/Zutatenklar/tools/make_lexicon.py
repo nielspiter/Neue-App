@@ -185,7 +185,34 @@ safe("e955", "E955", ["sucralose"], "Sucralose", "Sucralose", "Süßstoff, chemi
 safe("e960", "E960", ["steviolglycoside", "stevia", "steviol glycosides"], "Steviolglycoside", "Steviol glycosides", "Süßstoff aus der Stevia-Pflanze.", "Sweetener from the stevia plant.")
 safe("e965", "E965", ["maltit", "maltitol"], "Maltit", "Maltitol", "Zuckeraustauschstoff aus Stärke.", "Sugar substitute made from starch.")
 safe("e1442", "E1442", ["hydroxypropyliertes distärkephosphat", "modifizierte stärke", "modified starch"], "Modifizierte Stärke", "Modified starch", "Aus Mais-, Kartoffel- oder Weizenstärke.", "From maize, potato or wheat starch.")
-# Fix: Käse-Halal-Regel = fraglich
+
+# Runde 2: häufige Zutaten, die sonst nur als KI-Vermutung erscheinen würden
+add("vanillaextract", "", ["vanilleextrakt", "bourbon-vanilleextrakt", "vanilla extract"], "Vanilleextrakt", "Vanilla extract", ["plant", "alcohol"], OS, OK, OK, OK,
+    "Wird meist mit Alkohol ausgezogen; im fertigen Produkt bleibt wenig davon. Die Auslegungen unterscheiden sich.",
+    "Usually extracted with alcohol; little remains in the finished product. Interpretations differ.",
+    "Enthält der Vanilleextrakt in Ihrem Produkt Alkohol?", "Does the vanilla extract in your product contain alcohol?", group="ingredient")
+add("soysauce", "", ["sojasauce", "sojasoße", "soja sauce", "soy sauce", "shoyu"], "Sojasauce", "Soy sauce", ["plant", "microbial"], OS, OS, OK, OK,
+    "Gebraut aus Soja und Weizen; beim Gären entsteht etwas Alkohol, manchmal wird Alkohol zugesetzt.",
+    "Brewed from soy and wheat; fermentation creates some alcohol, and alcohol is sometimes added.",
+    "Wird der Sojasauce in Ihrem Produkt Alkohol zugesetzt?", "Is alcohol added to the soy sauce in your product?", group="ingredient")
+add("mirin", "", ["mirin", "reiswein", "sake", "rice wine"], "Reiswein (Mirin, Sake)", "Rice wine (mirin, sake)", ["alcohol"], NO, OS, OK, OK,
+    "Alkohol aus Reis. Für halal ausgeschlossen.", "Alcohol made from rice. Not halal.", group="ingredient")
+add("e334", "E334", ["weinsäure", "l-weinsäure", "tartaric acid"], "Weinsäure", "Tartaric acid", ["plant"], OK, OS, OK, OK,
+    "Säuerungsmittel, meist aus Rückständen der Weinherstellung. Kein Alkohol; für koscher kann die Herkunft aus Wein zählen.",
+    "Acidity regulator, mostly from wine-making residues. No alcohol; for kosher the wine origin can matter.")
+add("e336", "E336", ["kaliumtartrat", "weinstein", "cream of tartar", "potassium tartrate"], "Kaliumtartrate (Weinstein)", "Potassium tartrates (cream of tartar)", ["plant"], OK, OS, OK, OK,
+    "Backtriebmittel aus Weinstein, einem Rückstand der Weinherstellung.", "Raising agent from cream of tartar, a wine-making residue.")
+safe("e101", "E101", ["riboflavin", "lactoflavin"], "Riboflavin (Vitamin B2)", "Riboflavin (vitamin B2)", "Gelber Farbstoff, meist durch Gärung hergestellt.", "Yellow colour, mostly made by fermentation.", ["microbial"])
+safe("e160b", "E160b", ["annatto", "bixin", "norbixin"], "Annatto", "Annatto", "Orangeroter Farbstoff aus Samen des Annattostrauchs.", "Orange-red colour from annatto seeds.")
+safe("e172", "E172", ["eisenoxide", "eisenhydroxide", "iron oxides"], "Eisenoxide", "Iron oxides", "Mineralische Farbstoffe.", "Mineral colours.", ["synthetic_or_mineral"])
+safe("e903", "E903", ["carnaubawachs", "carnauba wax"], "Carnaubawachs", "Carnauba wax", "Pflanzliches Wachs von Palmblättern, Überzug für Süßes.", "Plant wax from palm leaves, a glaze for sweets.")
+safe("e1520", "E1520", ["propylenglykol", "propylene glycol"], "Propylenglykol", "Propylene glycol", "Trägerstoff für Aromen, chemisch hergestellt.", "Carrier for flavourings, made synthetically.", ["synthetic_or_mineral"])
+add("e1518", "E1518", ["glycerintriacetat", "triacetin"], "Glycerintriacetat", "Triacetin", ["plant", "animal_unspecified", "synthetic_or_mineral"], OS, OS, OS, OS,
+    "Trägerstoff aus Glycerin und Essigsäure; das Glycerin kann selten tierisch sein.", "Carrier made from glycerol and acetic acid; the glycerol can rarely be animal.")
+add("e640", "E640", ["glycin", "glycine"], "Glycin", "Glycine", ["synthetic_or_mineral", "animal_unspecified"], OK, OS, OS, OS,
+    "Geschmacksverstärker, heute meist chemisch hergestellt, früher aus Gelatine.", "Flavour enhancer, today mostly made synthetically, formerly from gelatine.")
+
+# Prüfung
 for x in E:
     for kk in x["keys"]:
         assert kk == kk.lower(), kk
