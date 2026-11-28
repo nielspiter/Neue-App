@@ -1,0 +1,37 @@
+{
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "skin",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "Die Stelle ist klein, trocken und nicht offen. Sie sollte sich aber in den nächsten Tagen jemand ansehen, wenn sie bleibt.",
+  "headline": "Gerötete, leicht schuppige Stelle an der Flanke",
+  "observations": [
+    "Etwa münzgroße, rosa gerötete Stelle mit kurzem, ausgedünntem Fell.",
+    "Am Rand feine helle Schuppen, keine offene oder nässende Haut.",
+    "Keine Schwellung zu sehen, die Umgebung wirkt unauffällig."
+  ],
+  "possible_causes": [
+    { "name": "Hautreizung durch Kratzen oder Lecken", "likelihood": "likely", "explanation": "Häufig nach Juckreiz, zum Beispiel durch Flöhe, Pflanzen oder trockene Haut." },
+    { "name": "Allergie", "likelihood": "possible", "explanation": "Futter oder Umwelt können Haut und Fell an einzelnen Stellen reizen." },
+    { "name": "Pilz- oder Bakterienbefall der Haut", "likelihood": "less_likely", "explanation": "Kann ähnlich aussehen, lässt sich aber nur in der Praxis sicher feststellen." }
+  ],
+  "warning_signs": [
+    "Die Stelle wird feucht, nässt oder riecht.",
+    "Sie wird schnell größer oder es kommen neue Stellen dazu.",
+    "Dein Hund leckt oder kratzt ununterbrochen oder wirkt matt."
+  ],
+  "until_vet": [
+    "Verhindere Lecken und Kratzen, zum Beispiel mit einem Body oder Halskragen.",
+    "Halte die Stelle sauber und trocken, nichts darauf auftragen.",
+    "Mach jeden Tag ein Foto im gleichen Licht, um Veränderungen zu sehen."
+  ],
+  "vet_questions": [
+    "Seit wann ist die Stelle da und kratzt er sich häufiger?",
+    "Gab es neues Futter, ein neues Shampoo oder Spaziergänge durch hohes Gras?",
+    "Ist eine Untersuchung der Haut sinnvoll?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": { "score": 0, "summary": "" },
+  "note": ""
+}
