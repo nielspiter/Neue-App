@@ -11,7 +11,7 @@ final class HabgutTests: XCTestCase {
 
     @MainActor
     private func container() throws -> ModelContainer {
-        try ModelContainer(for: Room.self, Item.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        try ModelContainer(for: Room.self, Item.self, ItemPhoto.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 
     func testDemoDecodes() throws {
@@ -161,6 +161,11 @@ final class HabgutTests: XCTestCase {
         sofa.receipt = Data(repeating: 9, count: 4_096)
         sofa.note = "Bezug 2024 erneuert"
         phone.insert(sofa); sofa.room = living
+        for (index, byte) in [UInt8(3), 4].enumerated() {
+            let extra = ItemPhoto(data: Data(repeating: byte, count: 512))
+            extra.createdAt = sofa.createdAt.addingTimeInterval(Double(index + 1))
+            phone.insert(extra); extra.item = sofa
+        }
         let laptop = Item(name: "Laptop", category: .electronics)
         laptop.serial = "ABC123"
         laptop.quantity = 2
@@ -194,6 +199,7 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(restoredSofa.purchaseTotal, 1_100)
         XCTAssertEqual(restoredSofa.receipt?.count, 4_096)
         XCTAssertEqual(restoredSofa.photo?.count, 2_048)
+        XCTAssertEqual(restoredSofa.morePhotos, [Data(repeating: 3, count: 512), Data(repeating: 4, count: 512)])
         XCTAssertEqual(Totals(items: rooms.flatMap(\.items)), Totals(items: [sofa, laptop]))
 
         // Zweites Einlesen legt nichts doppelt an; eine spätere Berichtigung kommt an.
@@ -237,6 +243,31 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(suggestion.merchant, "Elektromarkt GmbH")
         XCTAssertNil(other.merchant)
         XCTAssertNil(ReceiptReader.merchant(in: ["RECHNUNG", "Filiale 0815", "12345 Berlin"]))
+    }
+
+    /// Bericht einstellbar: nach Raum, Warengruppe oder Wert; mit großen und allen Fotos.
+    @MainActor
+    func testReportGrouping() throws {
+        let context = ModelContext(try container())
+        let living = Room(kind: .living, name: "Wohnzimmer")
+        let office = Room(kind: .office, name: "Büro")
+        context.insert(living); context.insert(office)
+        let sofa = Item(name: "Sofa", category: .furniture); sofa.ownNewValue = 1_000
+        let desk = Item(name: "Tisch", category: .furniture); desk.ownNewValue = 300
+        let tv = Item(name: "TV", category: .electronics); tv.ownNewValue = 700
+        context.insert(sofa); sofa.room = living
+        context.insert(tv); tv.room = living
+        context.insert(desk); desk.room = office
+        XCTAssertEqual(Export.sections(rooms: [living, office], grouping: .room).map(\.title), ["Wohnzimmer", "Büro"])
+        let byCategory = Export.sections(rooms: [living, office], grouping: .category)
+        XCTAssertEqual(byCategory.map { $0.items.count }, [2, 1])
+        XCTAssertEqual(byCategory.first?.title, ItemCategory.furniture.title)
+        let byValue = Export.sections(rooms: [living, office], grouping: .value)
+        XCTAssertEqual(byValue.first?.items.map(\.name), ["Sofa", "TV", "Tisch"])
+        var options = Export.Options()
+        options.largePhotos = true; options.allPhotos = true; options.receipts = false
+        let data = Export.pdfData(kind: .inventory, sections: byValue, check: nil, options: options)
+        XCTAssertEqual(String(data: data.prefix(4), encoding: .ascii), "%PDF")
     }
 
     func testPDFIsCreated() {
