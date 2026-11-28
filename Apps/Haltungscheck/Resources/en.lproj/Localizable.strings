@@ -171,7 +171,7 @@
 "plan.building.2" = "Target angles loaded per exercise";
 "plan.building.3" = "Weekly goal set";
 "plan.title" = "Your 4-week technique plan";
-"plan.subtitle" = "Level: %@. Clean technique by %@.";
+"plan.subtitle" = "Level: %@. Your 4-week block runs until %@.";
 "plan.exercises" = "Exercises";
 "plan.drills" = "Fixes/week";
 "plan.weeks" = "Weeks";
