@@ -203,6 +203,23 @@ enum Insights {
         .sorted { $0.count == $1.count ? $0.subject.rawValue < $1.subject.rawValue : $0.count > $1.count }
     }
 
+    /// "Das kommt immer wieder": Sprachregeln und Übungsschwerpunkte, die in mindestens zwei Arbeiten auftauchen.
+    static func recurring(_ corrections: [Correction], minWorks: Int = 2) -> [(text: String, works: Int)] {
+        var seen: [String: (text: String, works: Int)] = [:]
+        for analysis in corrections.compactMap(\.analysis) {
+            let rules = (analysis.shownTextReview?.corrections ?? []).map(\.rule)
+            var inThisWork = Set<String>()
+            for raw in rules + analysis.practiceFocus {
+                let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                let key = text.lowercased()
+                guard !key.isEmpty, inThisWork.insert(key).inserted else { continue }
+                seen[key, default: (text, 0)].works += 1
+            }
+        }
+        return seen.values.filter { $0.works >= minWorks }
+            .sorted { $0.works == $1.works ? $0.text < $1.text : $0.works > $1.works }
+    }
+
     /// Fehlerarten über alle Arbeiten, häufigste zuerst.
     static func errorCounts(_ corrections: [Correction]) -> [(ErrorType, Int)] {
         let all = corrections.compactMap(\.analysis).flatMap(\.mistakes).map(\.errorKind).filter { $0 != .none }

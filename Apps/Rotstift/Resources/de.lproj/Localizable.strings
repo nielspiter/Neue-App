@@ -307,3 +307,6 @@
 "text.kind.capitalization" = "Groß und klein";
 "text.kind.tense" = "Zeitform";
 "text.kind.style" = "Ausdruck";
+"progress.recurring" = "Das kommt immer wieder";
+"progress.recurring.works" = "in %d Arbeiten";
+"progress.recurring.tip" = "Diese Punkte tauchen in mehreren Arbeiten auf. Hier lohnt sich gezieltes Üben am meisten.";

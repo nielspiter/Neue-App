@@ -307,3 +307,6 @@
 "text.kind.capitalization" = "Capitalisation";
 "text.kind.tense" = "Tense";
 "text.kind.style" = "Style";
+"progress.recurring" = "This keeps coming up";
+"progress.recurring.works" = "in %d pieces";
+"progress.recurring.tip" = "These points appear in several pieces of work. Practising them pays off most.";

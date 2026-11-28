@@ -155,6 +155,7 @@ struct ProgressScreen: View {
                     }
                     if !shown.isEmpty {
                         subjects
+                        recurringCard
                         errors
                     }
                     SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
@@ -243,6 +244,31 @@ struct ProgressScreen: View {
     }
 
     @ViewBuilder
+    @ViewBuilder
+    private var recurringCard: some View {
+        let items = Insights.recurring(shown)
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(T("progress.recurring"))
+                Card {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(items.prefix(5).enumerated()), id: \.offset) { _, item in
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(theme.accentSecondary)
+                                Text(item.text).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 8)
+                                Text(T("progress.recurring.works", item.works)).font(theme.font(.caption, weight: .semibold))
+                                    .foregroundStyle(.secondary).monospacedDigit()
+                            }
+                        }
+                        Text(T("progress.recurring.tip")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+
     private var errors: some View {
         let counts = Insights.errorCounts(shown)
         if let top = counts.first {
