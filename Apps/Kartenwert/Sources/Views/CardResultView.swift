@@ -88,6 +88,10 @@ struct CardResultView: View {
                 if canReanalyze { alternativesAndFix }
                 TierCard(tier: Valuation.tier(unitValue))
                 valueCard
+                let others = Valuation.otherCards(analysis)
+                if !others.isEmpty {
+                    OtherCardsCard(others: others, mainValue: unitValue, currency: currency)
+                }
                 ConditionCard(condition: analysis.condition)
                 GradingCard(analysis: analysis, live: live)
                 if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
