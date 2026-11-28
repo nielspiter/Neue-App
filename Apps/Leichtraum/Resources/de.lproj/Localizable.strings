@@ -103,7 +103,7 @@
 "home.first.sub" = "Ein Foto genügt. Du bekommst einen Plan mit kurzen Blöcken.";
 "home.free" = "Noch %d Gratis-Analysen";
 "home.new.title" = "Nächsten Raum angehen";
-"home.new.sub" = "Alle Blöcke erledigt. Welche Ecke ist als Nächstes dran?";
+"home.new.sub" = "Alle Blöcke erledigt. Fotografiere mit dem Kamera-Knopf unten die nächste Ecke.";
 "home.after.title" = "%@: Zeit fürs Nachher-Foto";
 "home.after.sub" = "Alle Blöcke sind erledigt. Ein Foto zeigt dir, was du geschafft hast.";
 "home.inprogress" = "In Arbeit";

@@ -103,7 +103,7 @@
 "home.first.sub" = "One photo is enough. You get a plan with short sessions.";
 "home.free" = "%d free analyses left";
 "home.new.title" = "Tackle the next space";
-"home.new.sub" = "All sessions done. Which corner is next?";
+"home.new.sub" = "All sessions done. Use the camera button below to photograph the next corner.";
 "home.after.title" = "%@: time for the after photo";
 "home.after.sub" = "All sessions are done. A photo shows you what you've achieved.";
 "home.inprogress" = "In progress";

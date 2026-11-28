@@ -151,9 +151,6 @@ struct HomeView: View {
                     Text(T("home.new.sub")).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button(action: onScan) { Image(systemName: "camera.fill") }
-                    .buttonStyle(.primary).frame(width: 64)
-                    .accessibilityLabel(T("scan.title"))
             }
         }
     }

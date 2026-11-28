@@ -15,7 +15,7 @@ enum ScreenshotSeed {
         try? context.delete(model: FocusSession.self)
         if let plan = load("DemoPlan"), let after = load("DemoAfter") {
             // Raum in Arbeit: zwei Aufgaben und einige Dinge erledigt.
-            let wardrobe = Space(plan: plan, photo: nil)
+            let wardrobe = Space(plan: plan, photo: image("SeedWardrobe"))
             var tasks = wardrobe.tasks
             for index in tasks.indices where index < 2 { tasks[index].isDone = true }
             wardrobe.tasks = tasks
