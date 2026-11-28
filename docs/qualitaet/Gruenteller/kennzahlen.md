@@ -1,6 +1,6 @@
 # Kennzahlen Gruenteller
 
-Stand: 2026-11-28 21:04 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-28 21:46 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |

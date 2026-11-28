@@ -133,7 +133,7 @@ direkt neben dem eigenen Gesicht vergleichen kann.
 - Erkannte Haar- und Augenfarbe anzeigen und ändern: angezeigt im Ergebnis, „Haar oder Augen stimmen nicht?“ berichtigt
   und wertet neu aus; auch im Profil.
 - Palette an Stilfaden übergeben: zurückgestellt, bis die Zusammenlegung im Bereich Stil entschieden ist.
-- Bezahlform: Standard 7 Tage gratis, dann Abo (Entscheidung des Inhabers); Einmalkauf bleibt als Frage vorgemerkt.
+- Bezahlform: 7 Tage gratis, dann Abo, Preis etwa 10 % unter der Konkurrenz (Entscheidung des Inhabers); kein Einmalkauf.
 
 ## 11. Freigabetest (Messlatte 3.0)
 
@@ -169,9 +169,8 @@ gegenüber ChatGPT mit denselben Fotos. Bis zum Vergleich am Gerät gilt der Ver
   zahlen für einen Typ, dem sie trauen, nicht für viele Auswertungen.
 - **Wie oft:** einmaliger Anlass (Typ finden), danach selten (Haarfarbe geändert, Zweifel). Kein wöchentlicher Bedarf.
 - **Heutige Alternative und Preis:** ChatGPT gratis, Dressika 12,49 $/Jahr, Farbberatung 100–250 € einmalig.
-- **Bezahlform:** Der Anlass ist einmalig, deshalb passt ein **Einmalkauf** (Vorschlag 9,99 € für unbegrenzte
-  Selfies und Bestätigung) besser als ein Abo; im Code stehen bisher Jahres- und Monatsabo, kein Wochenabo.
-  Entscheidung für den Inhaber vorgemerkt (Kern müsste Einmalkauf anbieten).
+- **Bezahlform (Vorgabe des Inhabers, 28.11.):** 7 Tage gratis, dann Abo; kein Wochenabo, kein Einmalkauf. Preis etwa
+  10 % unter der Konkurrenz: Jahresabo 10,99 € (Dressika 12,49 $), Monatsabo 2,99 €.
 - **Zurückstellen, wenn:** der Freigabetest den Zielwert der Jahreszeit (70 %) nicht erreicht, oder wenn im Vergleich
   ChatGPT mit denselben Fotos gleich stabil ist.
 
@@ -207,4 +206,5 @@ als Datei exportieren (A17), „Stand der Paletten“ sichtbar machen (A13), Tes
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
-| 1 | 2026-11-28 | 87 | Laden-Prüfung entfernt; Typ festschreiben mit Bestätigung, gleiches Foto gleiches Ergebnis, Nachbartyp mit Grund, Tücher-Probe als eigener Reiter mit Nachbartyp und Farbabstand, Licht-Ablehnung, Verlauf, kürzerer Fragebogen, kein Wochenabo |
+| 1 | 2026-11-28 | 87 (nach 1.2, selbst); 67,0 nach 3.0 (Gegenprüfung auf 1f41d02) | Laden-Prüfung entfernt; Typ festschreiben mit Bestätigung, gleiches Foto gleiches Ergebnis, Nachbartyp mit Grund, Tücher-Probe als eigener Reiter mit Nachbartyp und Farbabstand, Licht-Ablehnung, Verlauf, kürzerer Fragebogen, kein Wochenabo |
+| 2 | 2026-11-28 | noch nicht geprüft | Mängel der Gegenprüfung behoben: Profil-Fußnote nennt das Mitsenden der Angaben (A17); Sicherheit überall gleich („mittel“ im Beispiel, kein „sicher“ in Texten, Bezahlseite ohne „sicher bestätigt“); Bezahlseite nur mit dem, was Premium wirklich bringt (unbegrenzte Selfies); helleres Pflaume im dunklen Modus; Frontkamera; Beispiel-Foto für die Tücher-Probe mit Tuch. Offen: „3 Tage“ auf dem Bezahlseiten-Foto kommt aus der StoreKit-Testdatei des Kerns, „Bester Preis“ abgeschnitten (Kern), P6 Zuschnitt (Kern), Zielwert 70 % (Freigabetest) |

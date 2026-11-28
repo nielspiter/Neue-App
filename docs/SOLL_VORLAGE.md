@@ -1,5 +1,7 @@
 # Soll-Konzept: <App-Name>
 
+> Ab Messlatte 3.2 gehört in jedes Soll zusätzlich ein **Vorlagen-Blatt** (Nr. 34: Vorlage-Apps, übernommene Funktionen und Abläufe mit Stand, weggelassene Nachteile, eigene Zusätze) und die **Hauptaufgabe mit Tippern bis zum Ziel und Übergabe** (Nr. 33).
+
 Stand: <Datum> · Messlatte-Fassung: <Nr.> · Code-Stand: <Commit> · Punktzahl: <0 bis 100, geprüft von wem> ·
 Vermerk: Vorsprung ungeprüft / von Menschen bestätigt
 
