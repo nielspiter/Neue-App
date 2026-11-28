@@ -241,6 +241,54 @@ Nach dem Ablaufdatum gibt die App für diese Region „nicht geprüft“ aus (Co
 
 Baden-Württemberg und Hessen wurden am 28.11.2026 im Browser aus den amtlichen Portalen gelesen (die Cloud-Abfrage war gesperrt).
 
+## Vorlagen-Blatt (Fassung 3.2 Nr. 34)
+
+Stand 28.11.2026. Vorlagen sind die drei besten gleichen Apps aus `docs/branche/funktionen/Fangbuch.md`:
+**LogIT** (privates Fangbuch, 4,8 bei 102 Bewertungen), **AngelStratege** (Beißindex und Angelwetter, 4,7 bei 30),
+**Fangzeit** (Schonzeiten mit eigenen Regeln, 4,6 bei 14). Dazu **FishVerify** (USA) als Vorbild für „Foto plus Regel“.
+
+### Übernommene Vorteile
+
+| Vorteil | Vorbild | Stand | Wo in der App |
+| --- | --- | --- | --- |
+| Fang in Sekunden eintragen, auch ohne Netz | LogIT | gebaut | Eintrag ohne Foto, alles lokal |
+| Köder und Montage als Felder | LogIT | gebaut | Köder-Auswahl, freies Feld „Montage“ |
+| Unbegrenzt loggen ohne Abo | LogIT | gebaut | Fangbuch frei, nur Foto-Auswertung im Abo |
+| Kein Konto, Stellen bleiben privat | LogIT | gebaut | keine Anmeldung, nichts auf Servern |
+| Statistik und Rekorde je Art | LogIT, AngelStratege | gebaut | Reiter Rekorde |
+| Eigener Beißindex aus den eigenen Fängen | AngelStratege | gebaut | „Wann es bei dir beißt“: Tageszeit, Monat, Mond |
+| Mond zum Fang | AngelStratege | gebaut | Fang-Detail und Beißindex, rein aus dem Datum berechnet |
+| Wetter und Luftdruck zum Fang | AngelStratege | **fehlt, blockiert** | braucht Standort und einen Wetterdienst (Apple-Einrichtung oder Lizenz), siehe unten |
+| Schonzeiten aller Arten im Überblick | Fangzeit | gebaut | Gewässer → Schonzeiten-Kalender mit Quelle |
+| Eigene Vereinsregel, die strenger zählt | Fangzeit | gebaut | Ergebnis → Vereinsregel je Art |
+| Erinnerung vor Schonzeit-Ende | Fangzeit | gebaut | Saison-Plan mit Erinnerungen |
+| Foto, Art und Regel in einem Schritt | FishVerify | gebaut | Ampel am Wasser |
+| Alle 16 Bundesländer | Fangzeit | **fehlt teilweise** | geprüft: BY, BW, HE, NI, NW; die anderen zeigen „nicht geprüft“ |
+
+### Bewusst weggelassene Schwächen
+
+| Schwäche | Bei wem | Wie wir es lösen |
+| --- | --- | --- |
+| Drei Apps für Fangbuch, Schonzeit und Wissen | LogIT-Team | alles in einer App |
+| Bitte um Bewertung mitten im Eintragen | LogIT | nie während eines Eintrags |
+| Nur Gemeinschaft, Statistik erst nach Teilen | ALLE ANGELN | alles privat, sofort |
+| Schonzeiten ohne Schonmaß | Fishing Plus | Maß und Zeit je Art, mit Fassung und Prüfdatum |
+| Wenige Fänge frei, dann Abo | Foto-Erkenner | Fangbuch unbegrenzt frei |
+| Grün trotz unsicherer Art | Foto-Erkenner | Grün nur mit bestätigter Art und gemessener Länge |
+
+### Eigenes obendrauf
+
+1. Ampel am Wasser für Deutschland mit Entnahmefenster (Hessen) und „bitte nachmessen“.
+2. Ablaufdatum je Tabelle: danach „nicht geprüft“ statt veralteter Regel.
+3. Jahresliste für Verein oder Fangkarte.
+4. Messbrett im Fang-Detail mit Schonmaß als Marke.
+
+### Offene Lücke: Wetter
+
+Wetter braucht den Standort des Fangs und einen Wetterdienst. Apples Wetterdienst muss in der Apple-Einrichtung
+für die App freigeschaltet werden (nicht Aufgabe dieses Strangs), freie Dienste verlangen für Verkauf eine Lizenz
+(Vertragsfrage). Außerdem müsste der Standort ins Datenblatt. Deshalb nicht gebaut, an den Übersichts-Strang gemeldet.
+
 ## 11. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
@@ -248,3 +296,4 @@ Baden-Württemberg und Hessen wurden am 28.11.2026 im Browser aus den amtlichen 
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 0 | 2026-11-28 | 72,7 (Fassung 1.1) | Erste Fassung: planThenMain, kein Wochenabo, Eintrag ohne Foto |
 | 1 | 2026-11-28 | 76,5 (Fassung 1.2) | Geprüfte Tabellen Bayern und NRW, KI liefert nur Art und Länge, vorsichtige Ampel, Schonzeit-Erinnerungen, Fragebogen auf drei Seiten |
+| 3.2 | 2026-11-28 | offen | Vorlagen-Blatt: Schonzeiten-Kalender, Beißindex nach Tageszeit, Monat und Mond, Mond im Fang-Detail |

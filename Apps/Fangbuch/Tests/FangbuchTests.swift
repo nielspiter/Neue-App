@@ -314,6 +314,31 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(item.species, FishSpecies.sturgeon.title)
     }
 
+    @MainActor
+    func testBiteTimes() throws {
+        let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let base = try demo()
+        let hours = [6, 7, 19, 23]
+        let catches = hours.map { hour in
+            Catch(analysis: base, species: .pike, region: .by, lengthCm: 60, measured: true, bait: .worm, water: "",
+                  released: true, photo: nil, date: calendar.date(from: DateComponents(year: 2026, month: 6, day: 1, hour: hour))!)
+        }
+        catches.forEach { container.mainContext.insert($0) }
+        let times = CatchInsights.biteTimes(catches, calendar: calendar)
+        XCTAssertEqual(times.first { $0.part == .morning }?.count, 2)
+        XCTAssertEqual(times.first { $0.part == .evening }?.count, 1)
+        XCTAssertEqual(times.first { $0.part == .night }?.count, 1)
+        XCTAssertEqual(CatchInsights.biteMonths(catches, calendar: calendar)[5], 4)
+    }
+
+    func testMoonPhase() {
+        // Vollmond 25.01.2024 17:54 UTC, Neumond 11.01.2024 11:57 UTC
+        XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_706_205_240)), .full)
+        XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_704_974_220)), .new)
+        XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_704_974_220 + 7 * 86_400)), .waxing)
+        XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_706_205_240 + 7 * 86_400)), .waning)
+    }
+
     func testLengthText() {
         XCTAssertTrue(CatchInsights.cm(64).hasPrefix("64"))
         XCTAssertNil(CatchInsights.weight(0))

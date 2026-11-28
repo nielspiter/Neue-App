@@ -26,6 +26,7 @@ struct WaterView: View {
                     sessionCard
                     if !today.isEmpty { todayCard }
                     goals
+                    calendarLink
                     if !catches.isEmpty { recent }
                     tip
                 }
@@ -96,6 +97,27 @@ struct WaterView: View {
                 RoadmapView(steps: SeasonGoals.steps(catches: catches, onScan: onScan))
             }
         }
+    }
+
+    // MARK: Schonzeiten-Kalender
+
+    private var calendarLink: some View {
+        NavigationLink {
+            SeasonCalendarView(region: profile.region)
+        } label: {
+            Card {
+                HStack(spacing: 12) {
+                    Image(systemName: "calendar").font(.title3).foregroundStyle(theme.accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("calendar.title")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.primary)
+                        Text(T("calendar.sub", profile.region.title)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: Zuletzt

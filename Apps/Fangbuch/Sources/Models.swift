@@ -347,6 +347,77 @@ enum CatchInsights {
         return names.filter { seen.insert(speciesKey($0)).inserted }
     }
 
+    /// Tageszeit des Fangs, für die Auswertung "Wann es bei dir beißt" (nur aus den eigenen Fängen).
+    enum DayPart: String, CaseIterable, Identifiable {
+        case morning, midday, evening, night
+        var id: String { rawValue }
+        var title: String { T("bite.\(rawValue)") }
+        static func of(_ date: Date, calendar: Calendar = .current) -> DayPart {
+            switch calendar.component(.hour, from: date) {
+            case 5..<10: return .morning
+            case 10..<15: return .midday
+            case 15..<21: return .evening
+            default: return .night
+            }
+        }
+    }
+
+    struct BiteCount: Identifiable, Equatable {
+        let part: DayPart
+        let count: Int
+        var id: String { part.rawValue }
+    }
+
+    static func biteTimes(_ catches: [Catch], calendar: Calendar = .current) -> [BiteCount] {
+        DayPart.allCases.map { part in BiteCount(part: part, count: catches.filter { DayPart.of($0.date, calendar: calendar) == part }.count) }
+    }
+
+    /// Mondphase, rein aus dem Datum berechnet (kein Netz, kein Standort).
+    enum MoonPhase: String, CaseIterable, Identifiable {
+        case new, waxing, full, waning
+        var id: String { rawValue }
+        var title: String { T("moon.\(rawValue)") }
+        var symbol: String {
+            switch self {
+            case .new: return "moonphase.new.moon"
+            case .waxing: return "moonphase.first.quarter"
+            case .full: return "moonphase.full.moon"
+            case .waning: return "moonphase.last.quarter"
+            }
+        }
+        /// Bezug: Neumond am 06.01.2000, 18:14 UTC; mittlere Länge eines Mondmonats.
+        static func of(_ date: Date) -> MoonPhase {
+            let synodic = 29.530588853
+            let reference = Date(timeIntervalSince1970: 947_182_440)
+            var age = date.timeIntervalSince(reference) / 86_400
+            age = age.truncatingRemainder(dividingBy: synodic)
+            if age < 0 { age += synodic }
+            switch Int((age / synodic * 8).rounded()) % 8 {
+            case 0: return .new
+            case 4: return .full
+            case 1, 2, 3: return .waxing
+            default: return .waning
+            }
+        }
+    }
+
+    struct MoonCount: Identifiable, Equatable {
+        let phase: MoonPhase
+        let count: Int
+        var id: String { phase.rawValue }
+    }
+
+    static func biteMoons(_ catches: [Catch]) -> [MoonCount] {
+        MoonPhase.allCases.map { phase in MoonCount(phase: phase, count: catches.filter { MoonPhase.of($0.date) == phase }.count) }
+    }
+
+    /// Fänge je Monat (1 bis 12).
+    static func biteMonths(_ catches: [Catch], calendar: Calendar = .current) -> [Int] {
+        var counts = Array(repeating: 0, count: 12)
+        for item in catches { counts[calendar.component(.month, from: item.date) - 1] += 1 }
+        return counts
+    }
+
     static func releaseShare(_ catches: [Catch]) -> Double {
         guard !catches.isEmpty else { return 0 }
         return Double(catches.filter(\.released).count) / Double(catches.count)

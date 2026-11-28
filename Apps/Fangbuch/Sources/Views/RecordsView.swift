@@ -23,6 +23,7 @@ struct RecordsView: View {
                     } else {
                         recordSection
                         baitSection
+                        biteSection
                     }
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHeader(T("records.badges"))
@@ -127,6 +128,68 @@ struct RecordsView: View {
                     }
                     if let best = baits.first, baits.count > 1 {
                         Label(T("records.bait.insight", best.bait.title), systemImage: "lightbulb.fill")
+                            .font(theme.font(.footnote))
+                            .foregroundStyle(theme.accent)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Beißzeiten (nur aus den eigenen Fängen)
+
+    private var biteSection: some View {
+        let times = CatchInsights.biteTimes(catches)
+        let maxCount = max(times.map(\.count).max() ?? 1, 1)
+        let months = CatchInsights.biteMonths(catches)
+        let maxMonth = max(months.max() ?? 1, 1)
+        let best = times.max { $0.count < $1.count }
+        return VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(T("bite.title"))
+            Card {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(alignment: .bottom, spacing: 10) {
+                        ForEach(times) { entry in
+                            VStack(spacing: 6) {
+                                Text("\(entry.count)").font(theme.font(.caption, weight: .semibold)).monospacedDigit()
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(entry.part == best?.part ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.2)))
+                                    .frame(height: max(70 * CGFloat(entry.count) / CGFloat(maxCount), 6))
+                                Text(entry.part.title).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                    .lineLimit(1).minimumScaleFactor(0.8)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .frame(height: 110, alignment: .bottom)
+                    HStack(alignment: .bottom, spacing: 3) {
+                        ForEach(0..<12, id: \.self) { index in
+                            VStack(spacing: 3) {
+                                Capsule()
+                                    .fill(months[index] > 0 ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.15)))
+                                    .frame(height: max(36 * CGFloat(months[index]) / CGFloat(maxMonth), 4))
+                                Text(Calendar.current.veryShortMonthSymbols[index]).font(.system(size: 9)).foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .frame(height: 52, alignment: .bottom)
+                    .accessibilityHidden(true)
+                    HStack(spacing: 8) {
+                        ForEach(CatchInsights.biteMoons(catches)) { entry in
+                            VStack(spacing: 4) {
+                                Image(systemName: entry.phase.symbol).foregroundStyle(theme.accent)
+                                Text("\(entry.count)").font(theme.font(.caption, weight: .semibold)).monospacedDigit()
+                                Text(entry.phase.title).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    if let best, best.count > 0, catches.count >= 3 {
+                        Label(T("bite.insight", best.part.title), systemImage: "clock.fill")
                             .font(theme.font(.footnote))
                             .foregroundStyle(theme.accent)
                     }

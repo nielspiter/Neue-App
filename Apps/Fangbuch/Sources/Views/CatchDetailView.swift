@@ -69,6 +69,8 @@ struct CatchDetailView: View {
                         }
                         .pickerStyle(.segmented)
                         KeyValueRow(T("detail.date"), value: item.date.formatted(date: .long, time: .shortened), systemImage: "calendar")
+                        let moon = CatchInsights.MoonPhase.of(item.date)
+                        KeyValueRow(T("detail.moon"), value: moon.title, systemImage: moon.symbol)
                     }
                 }
                 Card {
