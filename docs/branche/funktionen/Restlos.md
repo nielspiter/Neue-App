@@ -163,3 +163,67 @@ Reihenfolge nach Wirkung:
 Foodoholic ist beim Kochen und Planen voraus und hat eigene Rezepte mit Fotos. Dort gewinnen wir nicht. Unser Platz
 ist die andere Seite: **weniger wegwerfen und Geld sparen**, mit Vorrat ohne Tippen und Euro-Bilanz. Empfehlung:
 Restlos als „Reste-Retter“ führen, nicht als Koch-App.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Foodoholic** (deutsch, DE 4,8 / 1.337) | **Hauptvorlage:** der ganze Ablauf vom Kühlschrank-Foto bis zur Einkaufsliste | Dieselbe Aufgabe wie wir, deutsch, groß, frisch umgebaut. Zeigt den vollen Kreis: Foto, Zutaten, Rezepte, Kochen, Woche, Einkauf, Haushalt |
+| **2. FoodShiner** (DE 4,7 / 1.005, geschrieben 4,9) | Vorrat verwalten | Beste geschriebene Noten im deutschen Store. Vorrat mit Erinnerungen, klugen Listen, Sicherung; ohne Konto, ohne Werbung, nur Trinkgeld |
+| **3. SuperCook** (US 4,8 / 21.907, gratis) | Rezept-Suche nach Vorrat | Maßstab für „nur Rezepte, die ich jetzt kochen kann“; Filter „eine Zutat fehlt“ |
+
+### Ablauf der Hauptvorlage Foodoholic: „Kühlschrank fotografieren, Rezept wählen, kochen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Menü | Fünf Punkte: Woche, Entdecken, Einkauf, Kühlschrank, Profil | „Kühlschrank“, dann Foto (2 Tipper, vermutet) | F |
+| 2. Geführte Aufnahme | Kamera im Vollbild, oben Marke **„Foto 2 von 3“** und Ansage „Jetzt das untere Fach. Schubladen ruhig aufziehen“. Unten das vorige Foto klein, Auslöser, Knopf „Fertig“ | 3 Auslöser, „Fertig“ (4 Tipper) | F |
+| 3. Ergebnis | Oben die drei Fotos klein, das Kühlschrank-Bild mit Marke **„22 Zutaten erkannt“** und Lauftext der erkannten Zutaten. Darunter groß **„16 Rezepte mit kleinem Einkauf, davon 9 fast da“**, dann Liste: Bild, Name, Balken und „3 / 5“ (so viele Zutaten sind da) | Rezept antippen (1 Tipper) | F |
+| 4. „Heute für dich“ | Große Rezept-Karte mit Foto, einem Satz („Weil Frischkäse bald weg muss“), Dauer, kcal und Marke **„3 von 7 Zutaten“** | wischen oder antippen | F |
+| 5. Kochen | Schritt als Vollbild-Foto, darunter Zutaten dieses Schritts als Marken („1 Hokkaidokürbis“), der Text, Fortschritts-Striche. Mengen stehen im Schritt, Timer tippt man im Satz an, Bildschirm bleibt an | je Schritt 1 Wisch | F, V |
+| 6. Woche | Tage als Kacheln (heute, morgen …), Rezept des Tages mit „1 von 6 Zutaten“, Knopf **„Fehlendes auf die Liste“**, darunter „Was hast du gegessen?“ | 1 Tipper | F |
+| 7. Einkaufsliste | Blatt „Zur Einkaufsliste hinzufügen“: Personenzahl mit Minus und Plus, Kaufliste mit Haken und Mengen. Eigener Kasten **„Bitte kurz prüfen: laut App schon da“** mit Marke „Im Kühlschrank“ oder „Menge unklar“. Knopf „8 hinzufügen“ | 1 bis 3 Tipper | F |
+
+**Tipper vom Öffnen bis zum Rezept:** etwa 7 (Kühlschrank, Foto, drei Auslöser, Fertig, Rezept). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Vorrat als eigener Bereich** | Foodoholic | Zutaten mit Mengen, „was bald weg muss“ oben | S |
+| **Rezepte nach Vorrat** | Foodoholic, SuperCook | „jetzt kochbar“ und „was fehlt“; die eine Zutat, die die meisten neuen Rezepte bringt; Filter „eine Zutat fehlt“, Ausschluss-Filter | S, V |
+| **Wochenplan** | Foodoholic | Rezepte auf Tage ziehen, Tage tauschen, Nährwerte je Tag summiert; Helfer plant die Woche nach Abenden, Zeit, Allergien | S, F |
+| **Einkaufsliste** | Foodoholic, FoodShiner | aus dem Plan, nur die Differenz zum Vorrat, nach Abteilung sortiert, einsprechen, Erinnerung am Einkaufstag | S, F |
+| **Haushalt teilen** | Foodoholic, FoodShiner | Kühlschrank, Plan und Liste gemeinsam, gleichzeitig aktuell | S |
+| **Küchenhelfer zum Fragen** | Foodoholic | per Text oder Sprache, kennt den Vorrat | S |
+| **Eigene Rezepte** | Foodoholic | anlegen und einplanen | S |
+| **Nährwerte** | Foodoholic | Ringe je Tag, vergangene Tage nachtragen, Verpackung oder Strichcode scannen | S, V |
+| **Erinnerungen vor Ablauf** | FoodShiner | einstellbar je Produkt | S |
+| **Kluge Listen** | FoodShiner | „läuft bald ab“, „geöffnet“, „entsorgen“ | S |
+| **Lagerorte, eigene Kategorien** | FoodShiner | Orte mit Unter-Orten (Kühlschrank, Fach), unbegrenzte Listen | S, V |
+| **Kassenbon** | FoodShiner | Bon-Zeilen den Produkten zuordnen | V |
+| **Bilanz und Abzeichen** | FoodShiner | „FoodWaste-Score“ und Erfolge | S |
+| **Sicherung, Sperre** | FoodShiner | Sichern und Wiederherstellen über die Dateien-App, Face ID, ohne Konto | S |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Foodoholic: geschriebene Bewertungen nur 4,0; Konto für das Teilen; Kalorien-Teil lenkt vom Kern ab.
+- FoodShiner: Strichcode und Datum von Hand, kein Foto, keine Rezepte.
+- SuperCook: Vorrat aus 2.000 Zutaten zusammentippen; Rezepte führen auf fremde Webseiten.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Geführte Aufnahme in drei Fotos** mit Ansage je Fach.
+2. **Ergebnis mit zwei Zahlen** („22 Zutaten erkannt“, „16 Rezepte, 9 fast da“) und Rezept-Liste mit „3 von 5 da“. Unsere zwei Gruppen passen genau dazu.
+3. **Grund am Rezept** („weil … bald weg muss“).
+4. **Koch-Ansicht** Schritt für Schritt mit Mengen im Schritt und Timer.
+5. **Vorrat als eigener Menüpunkt** mit klugen Listen, Lagerorten, Erinnerung vor Ablauf.
+6. **Wochenplan und Einkaufsliste**, die nur die Differenz aufschreibt und Unsicheres zur Prüfung zeigt.
+7. **Sicherung und Wiederherstellen** sichtbar im Profil.
+8. Eigenes obendrauf: Haltbarkeit aus dem Foto geschätzt, Euro-Bilanz „diese Woche gerettet“.

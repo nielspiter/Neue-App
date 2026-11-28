@@ -1,0 +1,113 @@
+import SwiftUI
+import PhotoCore
+
+extension Verdict {
+    /// Ampelfarben, in hell und dunkel gut lesbar; immer zusammen mit Zeichen und Wort (nie nur Farbe).
+    var color: Color {
+        switch self {
+        case .fits: return Color(red: 0.18, green: 0.52, blue: 0.33)
+        case .unclear: return Color(red: 0.80, green: 0.55, blue: 0.07)
+        case .conflicts: return Color(red: 0.75, green: 0.18, blue: 0.15)
+        }
+    }
+}
+
+/// Stufe als Zeichen + Wort.
+struct VerdictMark: View {
+    @Environment(\.theme) private var theme
+    let verdict: Verdict
+    var compact = false
+
+    var body: some View {
+        Label {
+            Text(verdict.word)
+        } icon: {
+            Image(systemName: verdict.symbol)
+        }
+        .font(theme.font(compact ? .caption : .subheadline, weight: .semibold))
+        .foregroundStyle(verdict.color)
+        .padding(.horizontal, compact ? 8 : 10)
+        .padding(.vertical, compact ? 3 : 5)
+        .background(verdict.color.opacity(0.12), in: Capsule())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Kleiner Punkt je Ernährungsweise (Lexikon-Liste): Buchstabe + Farbe + Zeichen.
+struct DietDot: View {
+    @Environment(\.theme) private var theme
+    let diet: Diet
+    let verdict: Verdict
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: verdict.symbol).font(.caption2)
+            Text(diet.shortTitle).font(theme.font(.caption2, weight: .semibold))
+        }
+        .foregroundStyle(verdict.color)
+        .accessibilityLabel("\(diet.title): \(verdict.word)")
+    }
+}
+
+extension Diet {
+    var shortTitle: String { T("diet.\(rawValue).short") }
+}
+
+/// Zeile "Siegel gesehen" (P5): nie eine eigene Bestätigung.
+struct SealRow: View {
+    @Environment(\.theme) private var theme
+    let seal: Seal
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "seal").foregroundStyle(theme.accentSecondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("seal.seen", seal.label)).font(theme.font(.subheadline, weight: .semibold))
+                Text(T("seal.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Lesbarkeit als Sicherheitsstufe (A7).
+struct ReadabilityPill: View {
+    let readable: Readability
+
+    var body: some View {
+        switch readable {
+        case .full: InfoPill(T("readable.full"), systemImage: "text.badge.checkmark", tint: Verdict.fits.color)
+        case .partial: InfoPill(T("readable.partial"), systemImage: "text.badge.xmark", tint: Verdict.unclear.color)
+        case .unreadable: InfoPill(T("readable.unreadable"), systemImage: "eye.slash", tint: Verdict.conflicts.color)
+        }
+    }
+}
+
+/// Vorschaubild eines geprüften Produkts.
+struct ProductThumb: View {
+    @Environment(\.theme) private var theme
+    let data: Data?
+    let verdict: Verdict
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Group {
+                if let data, let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    ZStack {
+                        theme.accent.opacity(0.12)
+                        Image(systemName: "text.viewfinder").foregroundStyle(theme.accent)
+                    }
+                }
+            }
+            .frame(width: 52, height: 52)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            Image(systemName: verdict.symbol)
+                .font(.footnote)
+                .foregroundStyle(.white, verdict.color)
+                .background(Circle().fill(Color(uiColor: .systemBackground)).padding(1))
+                .offset(x: 4, y: 4)
+        }
+        .accessibilityHidden(true)
+    }
+}

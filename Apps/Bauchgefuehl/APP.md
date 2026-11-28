@@ -11,7 +11,7 @@ Restaurant und beim Einkaufen unsicher sind, was sie essen dürfen (Rohmilchkäs
 |---|---|
 | Bundle-ID | `com.nielspiter.bauchgefuehl` |
 | Proxy-ID | `pregnancy` (`proxy/src/recipes/pregnancy.ts`) |
-| Abos | `bauchgefuehl.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `bauchgefuehl.premium.monthly` (5,99 €). Bewusst **kein Wochenabo** (Messlatte A4, Branchenbericht 02: Wochenabos wirken bei Schwangerschafts-Apps unseriös). Ziel: Einmalpreis „für die ganze Schwangerschaft“, sobald der Kern Einmalkäufe kann |
+| Abos | `bauchgefuehl.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `bauchgefuehl.premium.monthly` (5,99 €). Bewusst **kein Wochenabo** (Messlatte A4, Branchenbericht 02: Wochenabos wirken bei Schwangerschafts-Apps unseriös). Vorgabe des Inhabers (28.11.): 7 Tage kostenlos, danach Abo; ein Einzelkauf für seltene Anlässe liegt ihm als allgemeine Frage vor |
 | Gratis | 3 Foto-Prüfungen; Lebensmittel-Liste, Koffein-Zähler, Folsäure-/Jod-Erinnerung und Verlauf immer frei |
 | Aufbau (Zeile „Bauchgefühl“ in `docs/VARIANTEN.md`) | Menü mit großem Mittelknopf, Fragebogen mit Balken, Kacheln, mittig, Einstieg direkt mit Foto (drei Seiten vorher), Bezahlseite als Liste mit Test-Zeitleiste, Analyse als Liste zum Abhaken, runder Kamerarahmen, Fahrplan als Zeitleiste, Karten mit Rand, abgerundete Knöpfe mit Verlauf, getönter Hintergrund, runde Schrift halbfett |
 | Farben | Rosé `#C4527A`, Apricot `#F0A27A`; Ampel grün `#2E9E6A`, gelb `#E59A1C`, rot `#D6455D` |

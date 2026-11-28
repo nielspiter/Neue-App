@@ -4,6 +4,6 @@ Stand: 2026-11-28 22:08 UTC. Erstellt von `.github/workflows/qualitaet.yml` (Run
 
 | App | Abstürze | hoch | mittel | Fotos |
 | --- | --- | --- | --- | --- |
-| [Restlos](Restlos.md) | 0 | 0 | 0 | 0 |
-| [Verkaufsklar](Verkaufsklar.md) | 0 | 0 | 136 | 34 |
-| [Wiederwert](Wiederwert.md) | 0 | 0 | 100 | 26 |
+| [Restlos](Restlos.md) | 0 | 0 | 165 | 40 |
+| [Verkaufsklar](Verkaufsklar.md) | 0 | 0 | 138 | 35 |
+| [Wiederwert](Wiederwert.md) | 0 | 0 | 26 | 8 |

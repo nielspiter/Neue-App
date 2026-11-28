@@ -3,15 +3,15 @@
 Stand: 2026-11-28 22:08 UTC. Automatischer Rundgang im Simulator.
 
 - Abstürze: 0
-- Befunde: 189 (hoch 0, mittel 136, niedrig 53)
+- Befunde: 192 (hoch 0, mittel 138, niedrig 54)
 - Testlauf beendet mit Status 0 (0 = ohne Absturz)
-- Bildschirmfotos: 34 (Ordner [Verkaufsklar/](Verkaufsklar/))
+- Bildschirmfotos: 35 (Ordner [Verkaufsklar/](Verkaufsklar/))
 
 ## Ablauf (1)
 
 - [mittel] Roboter hat den Hauptbereich nach 35 Tipps nicht erreicht (Fragebogen endet nicht eindeutig). (fragebogen)
 
-## Barrierefreiheit (183)
+## Barrierefreiheit (186)
 
 - [mittel] Tippfläche zu klein: Hit area is too small [Wiederherstellen] (bezahlseite — bezahlseite-01)
 - [mittel] Tippfläche zu klein: Hit area is too small [Nutzungsbedingungen] (bezahlseite — bezahlseite-01)
@@ -28,13 +28,13 @@ Stand: 2026-11-28 22:08 UTC. Automatischer Rundgang im Simulator.
 - [mittel] Kontrast zu schwach: Contrast failed [pro Monat] (bezahlseite — bezahlseite-01)
 - [mittel] Kontrast zu schwach: Contrast failed [Wöchentlich] (bezahlseite — bezahlseite-01)
 - [mittel] Kontrast zu schwach: Contrast failed [2,99 €] (bezahlseite — bezahlseite-01)
-- [mittel] Text abgeschnitten: Text clipped [danach 29,99 € pro Jahr] (bezahlseite — bezahlseite-01)
 - [mittel] Text abgeschnitten: Text clipped [Datenschutz] (bezahlseite — bezahlseite-01)
 - [mittel] Text abgeschnitten: Text clipped [Nutzungsbedingungen] (bezahlseite — bezahlseite-01)
-- [mittel] Text abgeschnitten: Text clipped [Wiederherstellen] (bezahlseite — bezahlseite-01)
-- [mittel] Text abgeschnitten: Text clipped [3 Tage kostenlos testen] (bezahlseite — bezahlseite-01)
 - [mittel] Text abgeschnitten: Text clipped [Texte für Vinted, Kleinanzeigen und eBay] (bezahlseite — bezahlseite-01)
 - [mittel] Text abgeschnitten: Text clipped [Antwort-Vorlagen und Käuferfragen] (bezahlseite — bezahlseite-01)
+- [mittel] Text abgeschnitten: Text clipped [Wiederherstellen] (bezahlseite — bezahlseite-01)
+- [mittel] Text abgeschnitten: Text clipped [3 Tage kostenlos testen] (bezahlseite — bezahlseite-01)
+- [mittel] Text abgeschnitten: Text clipped [danach 29,99 € pro Jahr] (bezahlseite — bezahlseite-01)
 - [mittel] Tippfläche zu klein: Hit area is too small [Restore] (bezahlseite-en — bezahlseite-en-02)
 - [mittel] Tippfläche zu klein: Hit area is too small [Terms] (bezahlseite-en — bezahlseite-en-02)
 - [mittel] Tippfläche zu klein: Hit area is too small [Privacy] (bezahlseite-en — bezahlseite-en-02)
@@ -50,9 +50,9 @@ Stand: 2026-11-28 22:08 UTC. Automatischer Rundgang im Simulator.
 - [mittel] Kontrast zu schwach: Contrast failed [€4.99] (bezahlseite-en — bezahlseite-en-02)
 - [mittel] Kontrast zu schwach: Contrast failed [per month] (bezahlseite-en — bezahlseite-en-02)
 - [mittel] Text abgeschnitten: Text clipped [Try free for 3 days] (bezahlseite-en — bezahlseite-en-02)
-- [mittel] Text abgeschnitten: Text clipped [then €29.99 per year] (bezahlseite-en — bezahlseite-en-02)
-- [mittel] Text abgeschnitten: Text clipped [Privacy] (bezahlseite-en — bezahlseite-en-02)
 - [mittel] Text abgeschnitten: Text clipped [Terms] (bezahlseite-en — bezahlseite-en-02)
+- [mittel] Text abgeschnitten: Text clipped [Privacy] (bezahlseite-en — bezahlseite-en-02)
+- [mittel] Text abgeschnitten: Text clipped [then €29.99 per year] (bezahlseite-en — bezahlseite-en-02)
 - [mittel] Kontrast zu schwach: Contrast failed [Verkaufstipp] (erkunden — erkunden-01)
 - [mittel] Kontrast zu schwach: Contrast failed [Schnell antworten lohnt sich. Wer zuerst antwortet] (erkunden — erkunden-01)
 - [mittel] Kontrast zu schwach: Contrast failed [Preis auf 40 € senken] (erkunden — erkunden-01)
@@ -63,8 +63,8 @@ Stand: 2026-11-28 22:08 UTC. Automatischer Rundgang im Simulator.
 - [mittel] Text abgeschnitten: Text clipped [Nintendo Switch OLED] (erkunden — erkunden-01)
 - [mittel] Text abgeschnitten: Text clipped [3 gratis] (erkunden — erkunden-01)
 - [mittel] Text abgeschnitten: Text clipped [IKEA Poäng Sessel, Birke] (erkunden — erkunden-01)
-- [mittel] Text abgeschnitten: Text clipped [Paket packen und verschicken] (erkunden — erkunden-01)
 - [mittel] Text abgeschnitten: Text clipped [Lego Technic 42115] (erkunden — erkunden-01)
+- [mittel] Text abgeschnitten: Text clipped [Paket packen und verschicken] (erkunden — erkunden-01)
 - [mittel] Tippfläche zu klein: Hit area is too small [Auf Vinted gelöscht] (erkunden — erkunden-02)
 - [mittel] Tippfläche zu klein: Hit area is too small [Vinted öffnen] (erkunden — erkunden-02)
 - [mittel] Tippfläche zu klein: Hit area is too small [Auf Kleinanzeigen gelöscht] (erkunden — erkunden-02)
@@ -72,8 +72,8 @@ Stand: 2026-11-28 22:08 UTC. Automatischer Rundgang im Simulator.
 - [mittel] Kontrast zu schwach: Contrast failed [Im Etui verschicken und mit Zeitungspapier polster] (erkunden — erkunden-02)
 - [mittel] Kontrast zu schwach: Contrast failed [Erst verschicken, wenn das Geld da ist oder die Pl] (erkunden — erkunden-02)
 - [mittel] Kontrast zu schwach: Contrast failed [Beim Packen ein Foto vom Inhalt machen.] (erkunden — erkunden-02)
-- [mittel] Passt sich großer Schrift nicht an: Dynamic Type font sizes are partially unsupported [Kleinanzeigen] (erkunden — erkunden-02)
-- … und 123 weitere
+- [mittel] Passt sich großer Schrift nicht an: Dynamic Type font sizes are partially unsupported [eBay] (erkunden — erkunden-02)
+- … und 126 weitere
 
 ## Übersetzung (5)
 

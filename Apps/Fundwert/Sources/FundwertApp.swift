@@ -5,7 +5,7 @@ import PhotoCore
 @main
 struct FundwertApp: App {
     @State private var core: CoreServices
-    @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var badges = BadgeStore(badges: AppRecipe.badges + FurnitureRecipe.badges)
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoFind", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -26,6 +26,6 @@ struct FundwertApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: Find.self)
+        .modelContainer(for: [Find.self, Piece.self])
     }
 }

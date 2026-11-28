@@ -17,11 +17,16 @@ struct WeekView: View {
     let onOpenShopping: () -> Void
 
     @State private var selected: Nutrient?
+    @State private var showQuick = false
 
     private var targets: NutrientTargets { targetsStore.current }
     private var week: WeekStatus { WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targets) }
     private var todayPlates: [Plate] { plates.on(.now) }
     private var streak: Int { Streaks.compute(dates: plates.map(\.date)).current }
+    /// Verschiedene Pflanzen auf den Tellern dieser Woche (Vorbild: „30 Pflanzen pro Woche“).
+    private var plantsThisWeek: Int {
+        PlantVariety.count(names: plates.filter { $0.date >= week.weekStart }.map(\.plantNames))
+    }
 
     var body: some View {
         NavigationStack {
@@ -43,6 +48,15 @@ struct WeekView: View {
             .sheet(item: $selected) { nutrient in
                 NutrientDetailSheet(nutrient: nutrient, coverage: week.coverage(for: nutrient), onScan: onScan)
             }
+            .sheet(isPresented: $showQuick) {
+                QuickEntryView(prefill: UserDefaults.standard.bool(forKey: "shotQuick") ? T("quick.sentence.example") : "")
+            }
+            .onAppear {
+                if UserDefaults.standard.bool(forKey: "shotQuick") { showQuick = true }
+            }
+            .task(id: todayPlates.count) {
+                await MealReminder.refresh(todayDates: todayPlates.map(\.date))
+            }
         }
     }
 
@@ -54,6 +68,9 @@ struct WeekView: View {
             HStack(spacing: 8) {
                 if streak > 0 {
                     InfoPill(T("week.streak", streak), systemImage: "flame.fill", tint: theme.accentSecondary)
+                }
+                if plantsThisWeek > 0 {
+                    InfoPill(T("week.plants", plantsThisWeek), systemImage: "leaf.fill", tint: theme.accent)
                 }
                 if !core.purchases.hasAccess {
                     InfoPill(T("week.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
@@ -120,7 +137,7 @@ struct WeekView: View {
             let onList = shopping.contains { !$0.done && $0.nutrient == gap.nutrient }
             stepCard(
                 icon: gap.nutrient.systemImage, label: T("next.gap.label"),
-                title: T("next.gap", gap.nutrient.title, Int((gap.ratio * 100).rounded())),
+                title: T("next.gap", gap.nutrient.title),
                 detail: food.map { T("next.gap.food", $0.title, $0.detail) } ?? gap.nutrient.why,
                 button: onList ? (T("next.openList"), onOpenShopping) : (T("next.addGaps"), addGapsToList)
             )
@@ -218,6 +235,14 @@ struct WeekView: View {
     private var todaySection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(T("week.today"), trailing: todayPlates.isEmpty ? nil : T("week.platesCount", todayPlates.count))
+            Button {
+                showQuick = true
+            } label: {
+                Label(T("quick.open"), systemImage: "text.badge.plus")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.secondary)
             if todayPlates.isEmpty {
                 Card {
                     EmptyStateView(systemImage: "camera.viewfinder", title: T("week.noPlates.title"), message: T("week.noPlates.body"),
@@ -263,7 +288,9 @@ struct NutrientDetailSheet: View {
                             .frame(width: 96)
                         VStack(alignment: .leading, spacing: 4) {
                             Text((coverage?.light ?? .empty).label).font(theme.font(.headline, weight: .bold))
-                            Text(T("detail.avg", nutrient.estimate(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient])))
+                            Text(nutrient.photoEstimable
+                                 ? T("detail.avg", nutrient.estimate(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient]))
+                                 : T("detail.avg.words"))
                                 .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                         }
                     }

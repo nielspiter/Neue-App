@@ -21,7 +21,7 @@ struct HairResultView: View {
     @State private var saved = false
     @State private var celebrate = false
 
-    private var previous: HairCheck? { checks.first }
+    private var previous: HairCheck? { checks.latestReliable }
 
     var body: some View {
         ZStack {

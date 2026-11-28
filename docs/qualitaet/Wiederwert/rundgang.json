@@ -2,10 +2,10 @@
  "stand": "2026-11-28 22:08 UTC",
  "absturze": 0,
  "befunde_hoch": 0,
- "befunde_mittel": 100,
- "kontrast_verstoesse": 44,
- "abgeschnitten_grosse_schrift": 2,
- "ohne_beschriftung": 3,
- "app_groesse_mb": 9.8,
- "startzeit_s": 18.76
+ "befunde_mittel": 26,
+ "kontrast_verstoesse": 12,
+ "abgeschnitten_grosse_schrift": 0,
+ "ohne_beschriftung": 2,
+ "app_groesse_mb": null,
+ "startzeit_s": 22.26
 }

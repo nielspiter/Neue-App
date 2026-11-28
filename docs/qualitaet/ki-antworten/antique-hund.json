@@ -1,0 +1,104 @@
+{
+ "foto": {
+  "title": "File:FBI dog dolce running.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:FBI_dog_dolce_running.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/dd/FBI_dog_dolce_running.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_antique_or_art": false,
+  "object": {
+   "title": "",
+   "category": "other",
+   "material": "",
+   "maker": "",
+   "style": "",
+   "origin": ""
+  },
+  "identification": {
+   "confidence": "low",
+   "reason": "Auf dem Foto ist kein Gegenstand zu sehen, sondern ein Hund auf einer Wiese; daher ist keine sachliche Objekterkennung oder Bewertung möglich."
+  },
+  "alternatives": [],
+  "period": {
+   "label": "",
+   "year_from": 0,
+   "year_to": 0,
+   "confidence": "low"
+  },
+  "period_reason": "",
+  "reproduction_risk": "low",
+  "authenticity_signals": [],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "maker_mark",
+    "title": "Objektfoto statt Motivfoto",
+    "where": "Gesamtes Hauptmotiv",
+    "why": "Für eine Bewertung brauche ich ein Foto des eigentlichen Gegenstands, nicht eines Tieres oder einer Person.",
+    "status": "not_visible"
+   },
+   {
+    "id": "signature",
+    "title": "Marken, Signaturen oder Stempel",
+    "where": "Unterseite, Rückseite oder Innenbereich des Gegenstands",
+    "why": "Eine lesbare Marke kann Typ, Herkunft und Wert erst sinnvoll eingrenzen.",
+    "status": "not_visible"
+   },
+   {
+    "id": "hallmark",
+    "title": "Material- oder Punzenzeichen",
+    "where": "Bei Metallobjekten an verdeckten Stellen",
+    "why": "Punzen sind wichtig für Datierung und Materialbestimmung.",
+    "status": "not_visible"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [],
+   "summary": "Nicht beurteilbar, da kein sammelwürdiger Gegenstand erkennbar ist."
+  },
+  "value": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Keine Bewertung möglich, weil auf dem Foto kein Objekt erkennbar ist; dies ist nur eine Schätzung aus dem Bild und keine Marktanalyse.",
+  "dealer_price": {
+   "low": 0,
+   "high": 0
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 0,
+    "high": 0
+   },
+   "used": {
+    "low": 0,
+    "high": 0
+   },
+   "damaged": {
+    "low": 0,
+    "high": 0
+   }
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Es ist kein Objekt erkennbar, das begutachtet werden könnte.",
+   "expert": "none"
+  },
+  "selling": {
+   "best_channel": "keep",
+   "note": "Nicht verkäuflich als Antiquität oder Kunstobjekt, da kein entsprechender Gegenstand sichtbar ist."
+  },
+  "care_tips": [
+   "Bitte ein scharfes Foto des Gegenstands bei Tageslicht machen.",
+   "Zusätzlich Unterseite/Rückseite und eventuelle Marken fotografieren.",
+   "Den Gegenstand formatfüllend und ohne Personen/Tiere im Bild aufnehmen."
+  ],
+  "search_query": "",
+  "note": "Bitte ein Foto des eigentlichen Objekts hochladen; dieses Bild zeigt nur einen Hund."
+ }
+}
