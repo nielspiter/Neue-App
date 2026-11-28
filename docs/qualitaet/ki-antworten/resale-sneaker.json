@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:A pair of white shoes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_pair_of_white_shoes.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/A_pair_of_white_shoes.jpg/1280px-A_pair_of_white_shoes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Weiße Sneaker mit schwarzem Innenfutter",
+   "brand": "",
+   "category": "Sneaker",
+   "size": "",
+   "color": "weiß/schwarz",
+   "material": "",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Gebrauchter, insgesamt gepflegter Zustand. Keine klar erkennbaren größeren Schäden auf dem Foto, die genaue Abnutzung an Sohle und Obermaterial ist aber nur eingeschränkt beurteilbar."
+  },
+  "price": {
+   "low": 8,
+   "typical": 15,
+   "high": 25,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 8,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Gut für günstige Sneaker und schnelle Verkäufe an private Käufer."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 21,
+    "note": "Lokal interessant, aber meist nur mit Verhandlung und eher niedrigerem Preis."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 8,
+    "typical": 14,
+    "high": 22,
+    "sell_days": 28,
+    "note": "Möglich, aber ohne erkennbare Marke eher weniger stark nachgefragt."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Weiße Sneaker unisex, Gr. unbekannt",
+   "description": "Weiße Sneaker mit schwarzem Innenfutter. Größe ist nicht ablesbar. Material und Marke sind nicht erkennbar. Gebraucht, insgesamt guter Zustand ohne klar sichtbare größere Mängel. Privater Verkauf.",
+   "hashtags": [
+    "sneaker",
+    "weiß",
+    "unisex",
+    "turnschuhe",
+    "casual"
+   ]
+  },
+  "tips": [
+   "Sohlen und Kanten gründlich reinigen, das hebt den Eindruck deutlich.",
+   "Ein Foto vom Größenetikett und von der Sohle ergänzen, das schafft Vertrauen.",
+   "Als günstiges Paar auf Vinted einstellen, um schneller zu verkaufen."
+  ],
+  "search_query": "weiße Sneaker unisex",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

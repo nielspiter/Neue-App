@@ -1,0 +1,38 @@
+{
+ "foto": {
+  "title": "File:American X-ray journal (1902) (14570734968).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:American_X-ray_journal_(1902)_(14570734968).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a3/American_X-ray_journal_%281902%29_%2814570734968%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "No restrictions"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Kein Outfit sichtbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Im Bild ist keine Kleidung erkennbar, sondern ein technisches Objekt.",
+   "coherence_why": "Es sind keine Kleidungsstücke zu sehen, die zusammen beurteilt werden könnten.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass bewerten.",
+   "confidence": "high",
+   "summary": "Auf dem Foto ist kein Outfit zu sehen, sondern ein antikes Gerät. Lade bitte ein Bild mit sichtbarer Kleidung oder einem ganzen Outfit hoch."
+  },
+  "strengths": [
+   "Das Bild ist klar und scharf.",
+   "Das Objekt ist deutlich erkennbar."
+  ],
+  "improvements": [
+   {
+    "tip": "Fotografiere das ganze Outfit bei gutem Licht.",
+    "swap_from": "",
+    "swap_to": "Ein vollständiges Outfitfoto"
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Es ist keine Kleidung, kein Schuh und keine Tasche sichtbar."
+ }
+}

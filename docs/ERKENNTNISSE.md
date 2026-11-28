@@ -15,3 +15,6 @@ Nische (Teil B), einzeln (`SOLL.md`). Beim Übertragen gilt die Varianz-Regel au
 | 8 | 2026-11-28 | Preisquelle nicht nennen, wenn kein Datenzugang besteht (Cardmarket) | Bericht 04 Nachrecherche | einzeln | noch nirgends | Kartenwert |
 | 9 | 2026-11-28 | Plan muss auffindbar, abhakbar und änderbar bleiben | Bericht 05 Nachrecherche | Nische B5/B6 | noch nirgends | Leichtraum, Rasenrat |
 | 10 | 2026-11-28 | Keine erzeugten Bilder, die etwas Erfundenes zeigen (Gerichte, aufgeräumter Raum) | Bericht 05 Nachrecherche | allgemein, Fehlerliste | noch nirgends | Menüwahl, Leichtraum |
+| 11 | 2026-11-28 | Selbstnoten der bauenden Stränge liegen 18 bis 28 Punkte über der Gegenprüfung | Prüf-Strang Runde 1 | allgemein, Prozess | Messlatte 2.0/2.1, SCHLEIFE | alle App-Stränge |
+| 12 | 2026-11-28 | „Bleibt auf dem iPhone“ stimmt nicht, wenn das Rezept Fragebogen-Angaben mitsendet | Prüf-Strang (Haarbild, Stilfaden) | allgemein, A17 | Messlatte 2.1 | alle Apps prüfen |
+| 13 | 2026-11-28 | Alte Werbetexte versprechen Noten oder Zahlen, die das Soll verbietet | Prüf-Strang (Haarbild, Rasenrat, Stilfaden) | allgemein | Messlatte 2.1 | alle Apps nach Umstellung |

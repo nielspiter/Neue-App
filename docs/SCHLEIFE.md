@@ -97,7 +97,7 @@ Der ganze Katalog (95 Maßnahmen) steht im Konzept-Dokument. Diese sind feste Re
 
 ## Kennzahlen: messen, was messbar ist
 
-Jede Runde misst der Test-Strang diese Werte je App und trägt sie in `docs/qualitaet/<App>/kennzahlen.md` ein. Die
+Jede Runde misst der Test-Strang diese Werte je App und trägt sie in `docs/qualitaet/<App>/kennzahlen.md` ein (Übersicht `docs/qualitaet/kennzahlen.md`). Die
 Schwellen sind Startwerte und werden mit den ersten Messungen geeicht. Ein Wert unter der Schwelle ist ein Befund.
 
 | Kennzahl | Schwelle (Start) | Wie gemessen |
@@ -107,14 +107,19 @@ Schwellen sind Startwerte und werden mit den ersten Messungen geeicht. Ein Wert 
 | Ablehnung von Fehlfotos | mindestens 90 % werden erkannt statt bewertet | wie oben |
 | Dauer der Auswertung | Mittel unter 8 Sekunden, kein Lauf über 15 | Proxy-Zeitmessung |
 | Kosten je Auswertung | unter 1 Cent, sonst Begründung | Token-Zählung im Proxy-Test |
-| Startzeit der App | unter 2 Sekunden im Simulator | Rundgang-Roboter |
-| Tipps vom Start bis zum ersten Ergebnis | höchstens so viele wie beim stärksten Konkurrenten | Rundgang-Roboter |
+| Startzeit der App | unter 6 Sekunden im Simulator (vorläufig, Roboter-Start eingerechnet) | Rundgang-Roboter |
+| Tipps vom Start bis zum Hauptbereich | höchstens 12 (vorläufig; Ziel: nicht mehr als der stärkste Konkurrent) | Rundgang-Roboter |
 | Zeit vom ersten Öffnen bis zum ersten Ergebnis | unter 90 Sekunden einschließlich Fragebogen | Rundgang-Roboter |
 | Abstürze im Rundgang | 0 | Rundgang-Roboter |
 | Lesbarkeit: Kontrast und große Schrift | Kontrast mindestens 4,5 zu 1, nichts abgeschnitten bei größter Schrift | Bildschirmfotos |
 | Beschriftung für Vorlesen | jede Schaltfläche beschriftet | Rundgang-Roboter |
-| Größe der App | unter 30 MB | Bauserver |
-| Ähnlichkeit zur ähnlichsten Schwester-App | unter dem Grenzwert, der nach der ersten Messung festgelegt wird | Bildvergleich |
+| Größe der App | nur Trend (Test-Bau ist größer als die Store-Fassung) | Rundgang-Roboter |
+| Ähnlichkeit zur ähnlichsten Schwester-App | Bilder unter 90 %, gleiche Sätze unter 15 % (vorläufig, wird nach der ersten Messung geeicht) | `scripts/qa_kennzahlen.py` |
+
+Diese Tabelle prüft, ob die App *funktioniert*. Ob man sie *gern benutzt*, misst die Erlebnis-Zahl
+(`docs/ERLEBNIS_KENNZAHLEN.md`: Nutzen, Finden, Gefühl, Wiederkommen, Menschen). Grundlage für Schritt 2 jeder Runde
+ist außerdem die Funktionstabelle der Nische (`docs/branche/funktionen/<App>.md`): jede Funktion der Konkurrenz mit
+Note und Urteil übernehmen, besser machen oder weglassen.
 
 Gemessene Werte schlagen Meinungen: Widerspricht eine Messung einer Bewertung, gilt die Messung.
 

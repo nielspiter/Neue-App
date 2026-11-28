@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 60 von 100 (A 22,9 + B 12,5 + Soll 25,0) · Runde 1 (vorläufig, laut Code): 85 von 100
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 53,5 von 100** (bisher: 60) · Teil A 21,0 (22 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 20,0 (16 von 32)
+
+Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. Preis als Einzelzahl „150 €“ ohne Spanne, Sicherheitsstufe und Quelle (Foto). A7 offen.
+2. Falsche Datenschutz-Aussage: „Fotos und Inserate bleiben auf diesem iPhone“ (`profile.independent`). A17 offen.
+3. Menüleiste verdeckt Text (Heute, Antworten); Wochenabo, 3 Tage Testphase; F5 und F6 offen.
+
+
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Verkaufsklar“ und „Gruppenübergreifende Lehren“.
 Der Bericht nennt diese App „teilweise belegt“: Nur zwei Seiten wurden geöffnet (deutsches eBay-Forum, Techbook zu Kleinanzeigen).
 
@@ -147,3 +165,9 @@ Noch offen (nächste Runde):
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 60 | Ausgangswert, noch nichts geändert |
 | 1 | 2026-11-28 | ca. 85 (vorläufig) | siehe Abschnitt 7a |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Kleinanzeigen kündigt einen eigenen Foto-Scanner an: Vorsprung nur noch „für alle Plattformen zugleich“ plus Mängel-Abfrage vor dem Text.
