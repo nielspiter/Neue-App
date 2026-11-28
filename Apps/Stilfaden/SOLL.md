@@ -3,6 +3,38 @@
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 81 von 100 (A 26,7 + B 20,0 + Soll 34,7), Selbstbewertung des
 Bau-Strangs aus Code und Bildschirmfotos; Teststufen 1 bis 3 stehen noch aus
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand des Codes: Sammelzweig `319e6f0`. Achtung: Die 11 Bildschirmfotos (15:57 UTC) sind älter als der Code der Runde 1 (17:32 UTC)
+
+Regel der Prüfung: „erfüllt“ gibt es nur mit Beleg (Bildschirmfoto, Test, Messwert). Was nur im Code steht, obwohl ein
+Foto oder eine Messung möglich wäre, zählt als „teilweise“ (Messlatte 2.0, Belegstufe). Nur diese Zahl zählt für die
+Übersicht. Nach jeder Runde wird neu geprüft.
+
+**Geprüfte Punktzahl: 60,9 von 100** (Selbstbewertung: 81) · Teil A 22,9 (24 von 42) · Teil B 10,0 (gedeckelt) · Eigenes Soll 28,0 (21 von 30)
+
+Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+
+| Punkt | Geprüft | Grund |
+| --- | --- | --- |
+| A1, A13, A14, A15, A16, A18, P1, P3, P4, P5, F1, F3 | erfüllt | an Fotos oder am Text belegt |
+| A2 | offen | kein Preis vor der Bezahlseite |
+| A4 ⛔ | teilweise | **Es ist ein Wochenabo angelegt** (`Recipe.swift` Zeile 42: `stilfaden.premium.weekly`). Im Soll steht davon nichts. Bezahlseite im Foto ohne Preise |
+| A7, V2 | teilweise | Das neueste Foto zeigt „82 Stil-Note“ und „Passt zu 93 %“. Der Code soll das entfernt haben, belegt ist es nicht. Die Texte versprechen weiter „Stil-Note und Tipps“ (`today.check.sub`, `road.look.d`) und „bewerten lassen“ |
+| A17, P7 | **offen** / teilweise | Foto Profil: „Deine Daten bleiben auf deinem iPhone … nirgends gespeichert“ (genau der Satz, den die Messlatte verbietet). Vor der Kamera: „Dein Schrank bleibt auf dem iPhone“, aber `Recipe.swift` (Zeile 87) schickt die Schrankliste an die KI |
+| A19 ⛔ | teilweise | dunkler Modus: Auswahl-Knöpfe und Menü-Beschriftung kaum lesbar; Worttrennung „Kom-bis“ auf der Bezahlseite; kein Bericht Stufe 1 |
+| A21 ⛔ | offen | kein Zustimmungs-Bildschirm |
+| Teil B | 10 von 20 | Nur ein Punkt der Gruppe passt. Nach Messlatte 2.0 gibt es dann höchstens 10 Punkte, nicht 20 |
+| V3 | teilweise | Foto zeigt „Seit 30 Tagen nicht getragen“, Soll und Text sagen 90 Tage (Foto veraltet) |
+| V1, F2, F4, P2, P6, F5 | teilweise | nicht getestet oder nicht im Foto; Sicherung ist „ohne Fotos“ |
+| A20 ⛔ | teilweise | Altersfreigabe nicht gesetzt, kein Foto-Vergleich |
+
+**Die drei wichtigsten Mängel**
+1. Verstecktes Wochenabo im Rezept, im Soll verschwiegen.
+2. Zwei falsche Datenschutz-Aussagen (Profil pauschal; Schrank geht doch an die KI).
+3. Fotos und Texte zeigen weiter eine Note und Prozentzahl; die Selbstbewertung berief sich auf veraltete Fotos.
+
+
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Stilfaden“ und „Gruppenübergreifende
 Lehren“; zu Style DNA zusätzlich `docs/branche/03-koerper-aussehen.md`, Abschnitt „Farbsaison“. Steckbrief:
 `docs/WELLE2.md`, Zeile 14. Gruppe der Messlatte: B4.
@@ -170,9 +202,19 @@ Summe: **20 von 20**.
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
 | 1 | 2026-11-28 | 81 | Nach Bauvorgabe: keine Note mehr, Stufen mit „weil“, Sicherheit je Teil, Wiedererkennen bekannter Teile, Lücken statt Kauftipps, Teile ohne Foto, Sicherung und Einlesen, Zusammenlegen, 90-Tage-Liste, Datenschutz-Satz vor der Kamera |
 
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Starke Gratis-Konkurrenz: Alta 4,9 Sterne bei 21.000 Bewertungen und kostenlos, Whering 4,7, Acloset (100 Teile gratis).
+- Pflicht neu: Grundstatistik gratis.
+- Outfit-Prüfung ist kein Alleinstellungsmerkmal mehr (Acloset hat sie). Vorsprung neu fassen.
+- Vermeiden: Spielgeld, Abo, das nachträglich Funktionen wegnimmt.
+- Teil B: Wegen der Deckelung auf 10 Punkte drei eigene Nischen-Punkte vorschlagen (Vorschlag an den Strang „Apps zum Branchenführer optimieren“).
+
 ## Runde 2 (2026-11-28, nach Gegenprüfung 60,9)
 - Wochenabo aus dem Rezept entfernt (nur Jahr und Monat, A4).
-- Ein Datenschutz-Satz überall (Kamera, Plan, Profil, Kern-Profiltext): „Das Foto und die Namen deiner Teile werden zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf dem iPhone.“ (A17)
+- Ein Datenschutz-Satz überall (Kamera, Plan, Profil, Kern-Profiltext): „Das Foto und die Namen deiner Teile werden zur Auswertung kurz übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Alles andere bleibt auf dem iPhone.“ (Wortlaut nach Messlatte 2.1) (A17)
 - Keine „Stil-Note“ und kein „bewerten lassen“ mehr in Texten; Bezahlseite mit kurzen Zeilen ohne Worttrennung.
 - Dunkler Modus: helleres Pflaume als Akzent, dunkle Schrift auf Akzentflächen.
 - Sicherung enthält jetzt die kleinen Fotos der Teile (Test `testBackupKeepsPhotos`).

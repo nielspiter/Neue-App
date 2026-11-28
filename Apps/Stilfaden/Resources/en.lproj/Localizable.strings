@@ -1,5 +1,5 @@
 /* Stilfaden */
-"core.privacy.body" = "No account, no cloud. The photo and the names of your pieces go to the AI service %@ only for the analysis and are not stored by us. Everything else stays on this iPhone.";
+"core.privacy.body" = "No account, no cloud. The photo and the names of your pieces go to the AI service %@ only for the analysis are not stored by us and not used for training; the service may keep requests briefly. Everything else stays on this iPhone.";
 "correct.open" = "Correct";
 "correct.title" = "Correct pieces";
 "correct.intro" = "Something off? Change name, type, colour or material. Stilfaden then rates the same photo again with your details.";
@@ -93,7 +93,7 @@
 "plan.step.1" = "Photograph your outfit, get feedback";
 "plan.step.2" = "Pieces move into your closet with one tap";
 "plan.step.3" = "Three outfits every morning for occasion and weather";
-"plan.privacy" = "Stilfaden looks at clothes only, never at your body. The photo and the names of your pieces are sent briefly for the analysis and not stored; everything else stays on the iPhone.";
+"plan.privacy" = "Stilfaden looks at clothes only, never at your body. The photo and the names of your pieces are sent briefly for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Everything else stays on the iPhone.";
 "plan.cta" = "Let's go";
 "scan.title" = "Check outfit";
 "scan.tip.1" = "Full length in a mirror or with a timer";
@@ -238,7 +238,7 @@
 "profile.redo" = "Redo the questionnaire";
 "profile.reminder" = "Remind me at 7:15 in the morning";
 "profile.style" = "Style";
-"profile.privacy" = "The photo and the names of your pieces are sent briefly for the analysis and not stored; everything else stays on the iPhone. Share everything as a table any time under Closet.";
+"profile.privacy" = "The photo and the names of your pieces are sent briefly for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Everything else stays on the iPhone. Share everything as a table any time under Closet.";
 "closet.add.photo" = "With photo (AI spots it)";
 "closet.add.manual" = "Add without photo";
 "manual.name.placeholder" = "Name, e.g. Blue denim jacket";
@@ -270,7 +270,7 @@
 "today.match.ok" = "Goes together";
 "today.gap.shoes" = "Gap: no matching shoes in your closet";
 "today.gap.coat" = "Gap: no coat in your closet";
-"scan.privacy" = "The photo and the names of your pieces are sent briefly for the analysis and not stored; everything else stays on the iPhone.";
+"scan.privacy" = "The photo and the names of your pieces are sent briefly for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Everything else stays on the iPhone.";
 "backup.header" = "Backup";
 "backup.save" = "Save backup as a file";
 "backup.load" = "Restore a backup";
