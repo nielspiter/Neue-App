@@ -104,6 +104,14 @@ Versicherungssumme und fragt nichts doppelt. Übergabe mit einem Tipper: PDF, Ta
 | Garantie-Erinnerung (Home Contents, ArchiveShelf, Stash) | 30 Tage vorher Mitteilung; Übersicht „Garantie endet bald“ | gebaut (Runde 3) |
 | Auswertung nach Warengruppe | Übersicht „Wo der Wert steckt“ | gebaut (Runde 3) |
 | Mehrere Fotos je Gegenstand (Home Contents, Retinelle) | – | fehlt (braucht Datenmodell-Erweiterung, nächste Runde) |
+| Schnell-Aufnahme: Kamera bleibt offen, jeder Auslöser ein Gegenstand (Home Contents) | Raumdetail → „Serienaufnahme“ | gebaut (Runde 4) |
+| Gegenstand-Seite mit Blättern, Garantie „abgelaufen“, Duplizieren, Einzelbericht (Home Contents) | Pfeile unten, PDF je Gegenstand | gebaut (Runde 4) |
+| Automatische Sicherung (Retinelle) | still beim Verlassen der App in den App-Ordner (Dateien-App) | gebaut (Runde 4); außer Haus nur per Datei |
+| Bericht einstellbar: nach Warengruppe oder Wert, Bildgröße (Retinelle, Home Contents) | – | fehlt |
+| Abgleich über eigene iCloud (Home Contents) | – | fehlt (bewusst später: Datei weitergeben reicht zuerst) |
+| Eigene Felder, Raster-Ansicht (Retinelle) | – | fehlt |
+| Mehrere Wohnungen (Home Contents) | – | bewusst weggelassen (ein Haushalt) |
+| Verleih, Wartung (Retinelle, Under My Roof) | – | bewusst weggelassen |
 | Ohne Konto, Sperre (additem.to, Retinelle) | Face ID im Profil | gebaut |
 | Grenzen vorab sichtbar, Export immer frei (additem.to) | Plan-Seite und Bezahlseite | gebaut |
 | Preis passend zu seltener Nutzung (Home Contents einmalig) | 7 Tage gratis, dann Abo (Entscheidung des Inhabers) | Einmalkauf offen |
@@ -281,4 +289,5 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 1 | 2026-11-28 | 80 (nur Code) | Erste Fassung gebaut: alle Pflicht- und Vorsprungpunkte angelegt |
 | 2 | 2026-11-28 | offen | Beweis „zweites Gerät“ als Test; kein Urteil über die Versicherungssumme, keine pauschale Frist, Faustregel und Wohnfläche gestrichen; heutiger Wert, Kaufpreis und Beleg getrennt; Wertsachen nach Art; Einlesen bringt Berichtigungen mit |
+| 4 | 2026-11-28 | offen | Serienaufnahme, Blättern, Duplizieren, Einzel-PDF, stille Sicherung; Übersicht hing (Schrift-Verkleinerung im Summenblock), behoben. Abdeckung Vorlagen-Blatt etwa 75 % |
 | 3 | 2026-11-28 | offen | Vorlagen-Blatt; Suche und Filter über alle Gegenstände, Garantie-Erinnerung und „Garantie endet bald“, Auswertung nach Warengruppe, Händler aus dem Beleg |
