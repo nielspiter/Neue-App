@@ -260,3 +260,5 @@
 "export.recipe" = "Recipe";
 "export.cooked" = "cooked";
 "export.saved" = "saved";
+"result.unsure" = "not sure";
+"result.unsure.hint" = "Question mark: only guessed (hidden or packed). Please check quickly.";

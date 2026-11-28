@@ -13,6 +13,7 @@ export const recipe: AnalysisRecipe = {
         category: oneOf("produce", "dairy", "meat_fish", "grains", "other"),
         use_within_days: int,
         est_value: num,
+        confidence: oneOf("high", "medium", "low"),
       }),
     ),
     recipes: arr(
@@ -34,6 +35,7 @@ Identify the food ingredients you can see in the photo (fridge, pantry or counte
 Rules:
 - Prefer recipes that use ingredients that spoil soon (fresh vegetables, dairy, opened packs).
 - For every ingredient estimate use_within_days: typical days until it should be eaten, judged from what you see (opened pack, ripeness, leftovers). Leftovers and opened fresh food 1 to 3, fresh vegetables 2 to 7, hard cheese and eggs 7 to 21, dry goods and cans 60 or more. When unsure, choose the shorter value.
+- confidence per ingredient: "high" if clearly visible and identifiable (label readable, typical shape), "medium" if likely, "low" if guessed (closed container, hidden behind something, unclear contents). Never list something you cannot see at all.
 - est_value: rough supermarket price of the visible amount in the local currency of the user's region (a number, e.g. 1.5). Use 0 if you cannot judge it.
 - "missing" lists at most 3 cheap staples the user may need to buy; basics like salt, pepper, oil and water are assumed available and never listed.
 - Respect the user's diet and allergies strictly. If an allergy is given, never use that ingredient, not in "uses", not in "missing", not in the steps.

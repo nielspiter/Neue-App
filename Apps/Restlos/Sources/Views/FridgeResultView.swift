@@ -132,6 +132,10 @@ struct FridgeResultView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("result.check.title")).font(theme.font(.headline, weight: .bold))
                 Text(T("result.check.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                if sortedIngredients.contains(where: \.isUnsure) {
+                    Label(T("result.unsure.hint"), systemImage: "questionmark.circle")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 FlowLayout(spacing: 8) {
                     ForEach(sortedIngredients, id: \.self) { item in
                         Button {
@@ -334,6 +338,12 @@ struct IngredientChip: View {
                 .font(theme.font(.subheadline))
                 .strikethrough(isOff)
                 .foregroundStyle(isOff ? .secondary : .primary)
+            if item.isUnsure && !isOff {
+                Image(systemName: "questionmark.circle")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(T("result.unsure"))
+            }
             if urgent {
                 Text(item.useWithinDays <= 0 ? T("days.today") : item.useWithinDays == 1 ? T("days.one") : T("days.n", item.useWithinDays))
                     .font(.caption2.weight(.bold))

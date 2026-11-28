@@ -22,18 +22,24 @@ struct Ingredient: Codable, Equatable, Hashable {
     var useWithinDays: Int
     /// Grober Einkaufswert in Landeswährung (KI-Schätzung, 0 = unbekannt).
     var estValue: Double
+    /// Wie sicher die Zutat erkannt wurde: "high", "medium", "low". Selbst ergänzte Zutaten gelten als sicher.
+    var confidence: String
 
     enum CodingKeys: String, CodingKey {
-        case name, amount, category, useWithinDays = "use_within_days", estValue = "est_value"
+        case name, amount, category, useWithinDays = "use_within_days", estValue = "est_value", confidence
     }
 
-    init(name: String, amount: String, category: String = "other", useWithinDays: Int = 5, estValue: Double = 0) {
+    init(name: String, amount: String, category: String = "other", useWithinDays: Int = 5, estValue: Double = 0, confidence: String = "high") {
         self.name = name
         self.amount = amount
         self.category = category
         self.useWithinDays = useWithinDays
         self.estValue = estValue
+        self.confidence = confidence
     }
+
+    /// Nur geraten (verdeckt, geschlossene Dose): in der Liste mit Fragezeichen, bitte prüfen.
+    var isUnsure: Bool { confidence == "low" }
 
     // Ältere Antworten ohne die neuen Felder bleiben lesbar.
     init(from decoder: Decoder) throws {
@@ -43,6 +49,7 @@ struct Ingredient: Codable, Equatable, Hashable {
         category = (try? c.decode(String.self, forKey: .category)) ?? "other"
         useWithinDays = max(0, (try? c.decode(Int.self, forKey: .useWithinDays)) ?? 5)
         estValue = max(0, (try? c.decode(Double.self, forKey: .estValue)) ?? 0)
+        confidence = (try? c.decode(String.self, forKey: .confidence)) ?? "medium"
     }
 }
 
