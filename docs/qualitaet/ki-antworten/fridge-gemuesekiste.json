@@ -1,0 +1,193 @@
+{
+ "foto": {
+  "title": "File:Outdoor market fruit and vegetable stall Market Place Romford London 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg/1280px-Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Weißkohl",
+    "amount": "3 Köpfe",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 6
+   },
+   {
+    "name": "Blumenkohl",
+    "amount": "mehrere Köpfe",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 5
+   },
+   {
+    "name": "Auberginen",
+    "amount": "ein großer Haufen",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 10
+   },
+   {
+    "name": "Trauben (grün)",
+    "amount": "mehrere Schalen",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 8
+   },
+   {
+    "name": "Trauben (dunkel)",
+    "amount": "mehrere Schalen",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 8
+   },
+   {
+    "name": "Bananen",
+    "amount": "2 Kisten",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 10
+   },
+   {
+    "name": "Kokosnüsse",
+    "amount": "eine Kiste",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 6
+   },
+   {
+    "name": "Tomaten",
+    "amount": "mehrere Schalen",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 6
+   },
+   {
+    "name": "Zucchini",
+    "amount": "eine Kiste",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 6
+   },
+   {
+    "name": "Frühlingszwiebeln",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 1.5
+   },
+   {
+    "name": "Dill",
+    "amount": "mehrere Bunde",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 3
+   },
+   {
+    "name": "Petersilie",
+    "amount": "mehrere Bunde",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 3
+   },
+   {
+    "name": "Minze",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2
+   },
+   {
+    "name": "Basilikum",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gebratene Auberginen-Zucchini-Pfanne mit Tomaten und Kräutern",
+    "minutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Auberginen",
+     "Zucchini",
+     "Tomaten",
+     "Frühlingszwiebeln",
+     "Petersilie",
+     "Basilikum"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Knoblauch",
+     "Zitronensaft"
+    ],
+    "steps": [
+     "Auberginen und Zucchini in Stücke schneiden, Tomaten grob würfeln.",
+     "Frühlingszwiebeln in Öl anbraten, dann Auberginen und Zucchini zugeben.",
+     "Alles 8–10 Minuten kräftig braten, bis das Gemüse weich und leicht gebräunt ist.",
+     "Tomaten unterrühren und 3–4 Minuten einkochen lassen.",
+     "Mit Petersilie und Basilikum abschließen und mit Brot oder Reis servieren."
+    ],
+    "kcal_per_serving": 220
+   },
+   {
+    "title": "Krautsalat mit Kräutern und Trauben",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Weißkohl",
+     "Trauben (grün)",
+     "Petersilie",
+     "Minze",
+     "Frühlingszwiebeln"
+    ],
+    "missing": [
+     "Joghurt oder Essig",
+     "Zitrone",
+     "Senf"
+    ],
+    "steps": [
+     "Weißkohl sehr fein schneiden und leicht salzen, dann kurz kneten.",
+     "Trauben halbieren, Frühlingszwiebeln fein schneiden und Kräuter hacken.",
+     "Alles in einer Schüssel mischen.",
+     "Mit Joghurt- oder Essigdressing abschmecken.",
+     "Kalt servieren, ideal als Beilage oder leichtes Mittagessen."
+    ],
+    "kcal_per_serving": 180
+   },
+   {
+    "title": "Ofen-Blumenkohl mit Kokos-Tomaten-Sauce",
+    "minutes": 35,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Blumenkohl",
+     "Tomaten",
+     "Frühlingszwiebeln",
+     "Dill",
+     "Kokosnüsse"
+    ],
+    "missing": [
+     "Kokosmilch",
+     "Currygewürz",
+     "Reis"
+    ],
+    "steps": [
+     "Blumenkohl in Röschen teilen und auf ein Blech geben.",
+     "Mit etwas Öl rösten, bis er leicht Farbe bekommt.",
+     "Tomaten und Frühlingszwiebeln in einer Pfanne weich kochen.",
+     "Falls vorhanden Kokosmilch und Curry zugeben; sonst eine einfache Tomatensauce machen.",
+     "Blumenkohl mit der Sauce und Dill servieren, dazu Reis oder Brot."
+    ],
+    "kcal_per_serving": 260
+   }
+  ],
+  "tip": "Verbrauche die Kräuter und Trauben zuerst, weil sie am schnellsten verderben."
+ }
+}

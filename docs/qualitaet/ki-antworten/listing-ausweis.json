@@ -1,0 +1,117 @@
+{
+ "foto": {
+  "title": "File:French Identity card 1988 - 1994.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:French_Identity_card_1988_-_1994.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/23/French_Identity_card_1988_-_1994.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "defective",
+   "condition_note": "Auf dem Foto ist ein Ausweisdokument zu sehen; solche persönlichen Dokumente sind nicht als Privatverkauf geeignet.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkäuflich auf dieser Plattform."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht als Artikel einstellbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zulässig zum Verkauf."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Dieses Foto zeigt ein persönliches Ausweisdokument.\nSolche Dokumente dürfen privat nicht verkauft werden.",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist ein persönliches Ausweisdokument zu sehen.\nDer Verkauf solcher Dokumente ist nicht zulässig.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist ein persönliches Ausweisdokument zu sehen.\nEin Verkauf ist nicht zulässig.\nZustand: Nicht verkäuflich\nDetails: Persönliches Ausweisdokument\nLieferumfang: Nur das gezeigte Dokument\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht versenden; persönliche Dokumente sind nicht als Verkauf geeignet."
+  },
+  "photo_check": {
+   "score": 0,
+   "good": [
+    "Das Dokument ist frontal gut erkennbar.",
+    "Schrift und Foto sind sichtbar."
+   ],
+   "missing": [
+    "Nicht verkaufen bzw. unkenntlich machen und entsorgen oder offiziell vernichten."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist das Dokument noch gültig?",
+    "answer": "Das lässt sich aus dem Foto nicht sicher beantworten; bitte selbst prüfen."
+   },
+   {
+    "question": "Kann ich es kaufen oder abholen?",
+    "answer": "Nein, das ist ein persönliches Ausweisdokument und nicht verkäuflich."
+   },
+   {
+    "question": "Ist der Name auf dem Ausweis lesbar?",
+    "answer": "Ja, aber ich nenne keine persönlichen Daten weiter."
+   }
+  ],
+  "search_query": "Ausweis Dokument",
+  "note": "Persönliche Ausweisdokumente dürfen nicht verkauft werden."
+ }
+}

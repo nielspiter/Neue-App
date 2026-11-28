@@ -1,0 +1,87 @@
+{
+ "foto": {
+  "title": "File:Ogden's cigarette card of Fred Darling, racehorse trainer with Lord Woolavington's colours 1925.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ogden%27s_cigarette_card_of_Fred_Darling,_racehorse_trainer_with_Lord_Woolavington%27s_colours_1925.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/94/Ogden%27s_cigarette_card_of_Fred_Darling%2C_racehorse_trainer_with_Lord_Woolavington%27s_colours_1925.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "MR. F. DARLING. (TRAINER). / LORD WOOLAVINGTON'S COLOURS.",
+   "name_en": "Mr. F. Darling (Trainer) / Lord Woolavington's Colours",
+   "game": "other",
+   "set_name": "Ogden's Cigarettes",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": ""
+  },
+  "identification_confidence": "medium",
+  "condition": {
+   "grade": "excellent",
+   "centering": 8,
+   "corners": 6,
+   "edges": 6,
+   "surface": 6,
+   "flaws": [
+    "leichte Alterung/Verfärbung",
+    "sichtbare Abrieb- und Druckspuren",
+    "kleine Rand- und Eckabnutzung",
+    "etwas ungleichmäßiger Schnitt"
+   ],
+   "summary": "Für ein sehr altes Sammelbild wirkt die Karte ordentlich erhalten, aber mit klarer Alterung und sichtbaren Gebrauchsspuren; der genaue Ausgabe-Typ ist aus dem Bild nicht sicher lesbar."
+  },
+  "price": {
+   "low": 10,
+   "typical": 20,
+   "high": 35,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für solche historischen Sammelbilder meist kein relevanter Standardmarkt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 10,
+    "typical": 20,
+    "high": 35,
+    "sell_days": 45,
+    "note": "Eignet sich am ehesten für Einzelstücke und alte Sammelbilder mit Sammlerinteresse."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 60,
+    "note": "Lokale Käufer zahlen oft weniger, aber es kann für Sammlungsauflösungen passen."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Eine professionelle Bewertung lohnt bei diesem Marktwert in der Regel nicht."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Das Stück wirkt plausibel, aber aus einem Foto lassen sich Papier, Druck und Originalität nicht sicher prüfen."
+  },
+  "care_tips": [
+   "In eine säurefreie Hülle legen und flach lagern.",
+   "Vor Licht und Feuchtigkeit schützen.",
+   "Nicht reinigen oder biegen, um die Alterung nicht zu verschlimmern."
+  ],
+  "search_query": "Ogden's Cigarettes Mr. F. Darling",
+  "note": "Die genaue Ausgabe und der komplette Satz sind im Bild nicht sicher bestimmbar, daher nur eine vorsichtige Schätzung."
+ }
+}
