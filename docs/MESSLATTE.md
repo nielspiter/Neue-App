@@ -46,7 +46,7 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 | --- | --- | --- | --- |
 | A15 | Verlauf und Vergleich über Zeit, mit Erinnerung | Fotos Verlauf und Erinnerung | Fast das Einzige, was bei Körper-Apps gelobt wird (03) |
 | A16 | Mehr als ChatGPT: geprüfte Tabellen und Rechnungen auf dem Gerät, fertiges Schriftstück oder Export | Mindestens eine Funktion, die ohne KI-Antwort rechnet oder ein fertiges Dokument erzeugt | Ableitung aus 06, noch nicht belegt |
-| A17 | Datenschutz-Satz vor dem ersten Foto („bleibt auf deinem iPhone“); Export frei, Daten nie eingesperrt | Foto vor der Kamera; Export ohne Abo | Cal-AI-Datenleck (01), Sortly (05) |
+| A17 | Ehrlicher Datenschutz-Satz vor dem ersten Foto, überall gleich: Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf dem iPhone. Nie pauschal „deine Daten bleiben auf dem iPhone“. Export frei, Daten nie eingesperrt | Foto vor der Kamera; Export ohne Abo | Cal-AI-Datenleck (01), Sortly (05); Widerspruch Begrüßung/Profil laut Zweitprüfung Wiederwert |
 | A21 ⛔ | Ausdrückliche Zustimmung, bevor das erste Foto an den KI-Dienst geht, mit Namen des Dienstes; in der Datenschutzseite genannt | Rundgang: Zustimmungs-Bildschirm vor der ersten Auswertung | Apple-Regel 5.1.2(i) (00). Fehlt im Kern, Stand 2026-11-28 |
 
 ### Handwerk
