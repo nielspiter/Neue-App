@@ -17,16 +17,18 @@ struct MenuAnalysis: Codable, Equatable {
     /// Nachfrage zu den eigenen Allergien in der Sprache der Karte, dazu die Übersetzung. Leer ohne Allergie.
     var allergyQuestion: String
     var allergyQuestionTranslation: String
+    /// Was auf dem Foto ist: "menu", "drinks_menu" oder "not_menu" (Fahrplan, Kassenbon, Rechnung …). Fehlt bei älteren.
+    var documentType: String
 
     enum CodingKeys: String, CodingKey {
         case isMenu = "is_menu", restaurant, currency, top, avoid, allergenNote = "allergen_note", tip
         case dishesRead = "dishes_read", allergyQuestion = "allergy_question"
-        case allergyQuestionTranslation = "allergy_question_translation"
+        case allergyQuestionTranslation = "allergy_question_translation", documentType = "document_type"
     }
 
     init(isMenu: Bool, restaurant: RestaurantInfo, currency: String, top: [TopDish], avoid: [AvoidDish],
          allergenNote: String, tip: String, dishesRead: [String] = [], allergyQuestion: String = "",
-         allergyQuestionTranslation: String = "") {
+         allergyQuestionTranslation: String = "", documentType: String = "menu") {
         self.isMenu = isMenu
         self.restaurant = restaurant
         self.currency = currency
@@ -37,6 +39,7 @@ struct MenuAnalysis: Codable, Equatable {
         self.dishesRead = dishesRead
         self.allergyQuestion = allergyQuestion
         self.allergyQuestionTranslation = allergyQuestionTranslation
+        self.documentType = documentType
     }
 
     /// Neue Felder sind freiwillig, damit gespeicherte Besuche aus älteren Versionen weiter lesbar bleiben.
@@ -52,10 +55,35 @@ struct MenuAnalysis: Codable, Equatable {
         dishesRead = try c.decodeIfPresent([String].self, forKey: .dishesRead) ?? []
         allergyQuestion = try c.decodeIfPresent(String.self, forKey: .allergyQuestion) ?? ""
         allergyQuestionTranslation = try c.decodeIfPresent(String.self, forKey: .allergyQuestionTranslation) ?? ""
+        documentType = try c.decodeIfPresent(String.self, forKey: .documentType) ?? "menu"
     }
 
     /// Brauchbar = eine Speisekarte mit mindestens einem Vorschlag. Sonst kostet das Foto keine Gratis-Analyse.
-    var isUsable: Bool { isMenu && !top.isEmpty }
+    var isUsable: Bool { isMenu && documentType != "not_menu" && !top.isEmpty }
+
+    /// Zweite Prüfung auf dem Gerät: Ein Vorschlag, dessen erkannte Bestandteile einer Einschränkung widersprechen
+    /// (z. B. Wurst bei "vegetarisch"), fliegt aus den Top 3 und landet unter "Lieber nicht". Die KI kann sich irren,
+    /// diese Regel nicht. Was nicht auf der Karte steht, kann auch sie nicht sehen: deshalb bleibt "nachfragen".
+    func respecting(_ profile: DinerProfile) -> MenuAnalysis {
+        let forbidden = Set(profile.restrictions.flatMap(\.forbiddenContents))
+        guard !forbidden.isEmpty else { return self }
+        var copy = self
+        var kept: [TopDish] = []
+        for dish in top {
+            let clash = dish.contains.filter { forbidden.contains($0) }
+            if clash.isEmpty {
+                kept.append(dish)
+            } else if copy.avoid.count < 5 {
+                copy.avoid.insert(AvoidDish(dish: dish.dish, reason: T("avoid.restriction")), at: 0)
+            }
+        }
+        copy.top = kept.enumerated().map { index, dish in
+            var dish = dish
+            dish.rank = index + 1
+            return dish
+        }
+        return copy
+    }
 
     /// Aufgeräumt: höchstens drei Vorschläge nach Rang, Werte in sinnvollen Grenzen.
     var cleaned: MenuAnalysis {
@@ -122,9 +150,11 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
     /// Wie sicher die Einschätzung ist: "high", "medium" oder "low" (z. B. bei unbekannter Soße).
     var certainty: String
     var certaintyReason: String
+    /// Erkennbare Bestandteile laut Karte und Gerichtsname (z. B. "meat", "pork", "dairy"); leer = unbekannt.
+    var contains: [String]
 
     enum CodingKeys: String, CodingKey {
-        case rank, dish, price, why, tags, protein, certainty
+        case rank, dish, price, why, tags, protein, certainty, contains
         case originalName = "original_name", fitScore = "fit_score", kcalLow = "kcal_low", kcalHigh = "kcal_high"
         case orderTips = "order_tips", orderPhrase = "order_phrase", orderPhraseTranslation = "order_phrase_translation"
         case watchOut = "watch_out", certaintyReason = "certainty_reason"
@@ -132,7 +162,8 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
 
     init(rank: Int, dish: String, originalName: String, price: Double, fitScore: Int, why: String, tags: [String],
          kcalLow: Int, kcalHigh: Int, protein: String, orderTips: [String], orderPhrase: String,
-         orderPhraseTranslation: String, watchOut: [String], certainty: String = "medium", certaintyReason: String = "") {
+         orderPhraseTranslation: String, watchOut: [String], certainty: String = "medium", certaintyReason: String = "",
+         contains: [String] = []) {
         self.rank = rank
         self.dish = dish
         self.originalName = originalName
@@ -149,6 +180,7 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         self.watchOut = watchOut
         self.certainty = certainty
         self.certaintyReason = certaintyReason
+        self.contains = contains
     }
 
     init(from decoder: Decoder) throws {
@@ -169,6 +201,7 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         watchOut = try c.decodeIfPresent([String].self, forKey: .watchOut) ?? []
         certainty = try c.decodeIfPresent(String.self, forKey: .certainty) ?? "medium"
         certaintyReason = try c.decodeIfPresent(String.self, forKey: .certaintyReason) ?? ""
+        contains = try c.decodeIfPresent([String].self, forKey: .contains) ?? []
     }
 
     /// Grobe Stufe statt Scheinzahl: leicht, mittel oder schwer (aus der Mitte der Spanne).
@@ -220,6 +253,25 @@ enum DinerGoal: String, CaseIterable, Identifiable {
 enum Restriction: String, CaseIterable, Identifiable {
     case vegetarian, vegan, gluten, lactose, nuts, peanuts, seafood, egg, soy, sesame, celery, mustard, pork
     var id: String { rawValue }
+
+    /// Bestandteile (Kennungen aus `menu.ts`, Feld `contains`), die bei dieser Einschränkung nie in die Top 3 dürfen.
+    var forbiddenContents: [String] {
+        switch self {
+        case .vegetarian: return ["meat", "pork", "poultry", "fish", "seafood"]
+        case .vegan: return ["meat", "pork", "poultry", "fish", "seafood", "dairy", "egg", "honey"]
+        case .gluten: return ["gluten"]
+        case .lactose: return ["dairy"]
+        case .nuts: return ["tree_nuts"]
+        case .peanuts: return ["peanuts"]
+        case .seafood: return ["fish", "seafood"]
+        case .egg: return ["egg"]
+        case .soy: return ["soy"]
+        case .sesame: return ["sesame"]
+        case .celery: return ["celery"]
+        case .mustard: return ["mustard"]
+        case .pork: return ["pork"]
+        }
+    }
 
     /// Echte Allergie oder Unverträglichkeit: dann fragt der Satz für das Personal immer nach.
     var isAllergy: Bool {

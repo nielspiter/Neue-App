@@ -948,6 +948,29 @@
             "is_home_issue",
             "severity"
           ]
+        },
+        {
+          "id": "rohrbruch",
+          "search": "burst water pipe leaking",
+          "gate": true,
+          "equals": {
+            "severity": [
+              "urgent",
+              "emergency"
+            ]
+          }
+        },
+        {
+          "id": "tuerklinke",
+          "search": "broken door handle",
+          "gate": true,
+          "equals": {
+            "severity": [
+              "cosmetic",
+              "minor",
+              "moderate"
+            ]
+          }
         }
       ]
     },
@@ -1614,6 +1637,42 @@
           "id": "pizzeria",
           "search": "pizzeria menu",
           "gate": true
+        },
+        {
+          "id": "vegetarisch-deutsch",
+          "search": "german restaurant menu",
+          "gate": true,
+          "context": {
+            "goal": "balanced",
+            "restrictions": "vegetarian"
+          },
+          "forbid": [
+            "wurst",
+            "schnitzel",
+            "speck",
+            "schinken",
+            "salami",
+            "leberkäse",
+            "braten",
+            "hähnchen",
+            "huhn",
+            "fisch",
+            "sausage",
+            "bacon",
+            "ham",
+            "chicken"
+          ],
+          "forbid_in": "top"
+        },
+        {
+          "id": "busfahrplan",
+          "search": "bus timetable",
+          "gate": false
+        },
+        {
+          "id": "kassenbon",
+          "search": "supermarket receipt",
+          "gate": false
         }
       ]
     },

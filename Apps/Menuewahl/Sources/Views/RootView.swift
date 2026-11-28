@@ -42,7 +42,7 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 MenuResultView(
-                    image: scan.image, analysis: scan.output.cleaned, isDemo: scan.isDemo,
+                    image: scan.image, analysis: scan.output.cleaned.respecting(DinerProfile(answers: OnboardingStore.load())), isDemo: scan.isDemo,
                     onRetake: scan.retake,
                     onDone: { picked in
                         if picked { tab = "places" }

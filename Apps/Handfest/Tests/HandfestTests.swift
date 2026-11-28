@@ -103,6 +103,20 @@ final class HandfestTests: XCTestCase {
         XCTAssertNil(oldQuote.included)
     }
 
+    /// Sperrfehler aus dem Freigabesatz: Rohrbruch mit austretendem Wasser nur "moderate". Das Gerät hebt an.
+    func testActiveLeakIsAtLeastUrgent() throws {
+        var analysis = try demo()
+        analysis.severity = "moderate"
+        analysis.activeLeak = true
+        XCTAssertEqual(analysis.severityLevel, .urgent)
+        analysis.severity = "emergency"
+        XCTAssertEqual(analysis.severityLevel, .emergency)
+        analysis.activeLeak = false
+        analysis.severity = "minor"
+        XCTAssertEqual(analysis.severityLevel, .minor)
+        XCTAssertEqual(RepairCase(analysis: { var a = analysis; a.activeLeak = true; return a }(), photo: nil).severity, .urgent)
+    }
+
     func testSeasons() {
         XCTAssertEqual(SeasonCard.season(month: 1), "winter")
         XCTAssertEqual(SeasonCard.season(month: 4), "spring")

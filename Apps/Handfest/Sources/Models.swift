@@ -22,11 +22,13 @@ struct RepairAnalysis: Codable, Equatable {
     var assumptions: [String]
     /// Was in einem seriösen Angebot für diesen Schaden stehen sollte (für "Das fehlt im Angebot").
     var quoteItems: [String]
+    /// Tritt gerade Wasser aus (Rohrbruch, undichte Leitung)? Dann ist es auf dem Gerät mindestens "dringend".
+    var activeLeak: Bool
 
     enum CodingKeys: String, CodingKey {
         case isHomeIssue = "is_home_issue", issue, severity, ifYouWait = "if_you_wait", safety, trade
         case proCost = "pro_cost", proHours = "pro_hours", costParts = "cost_parts", diy, whoPays = "who_pays"
-        case questionsForPro = "questions_for_pro", confidence, note, assumptions, quoteItems = "quote_items"
+        case questionsForPro = "questions_for_pro", confidence, note, assumptions, quoteItems = "quote_items", activeLeak = "active_leak"
     }
 
     init(from decoder: Decoder) throws {
@@ -47,6 +49,7 @@ struct RepairAnalysis: Codable, Equatable {
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
         assumptions = try c.decodeIfPresent([String].self, forKey: .assumptions) ?? []
         quoteItems = try c.decodeIfPresent([String].self, forKey: .quoteItems) ?? []
+        activeLeak = try c.decodeIfPresent(Bool.self, forKey: .activeLeak) ?? false
     }
 
     /// Mögliche Ersparnis durch Selbermachen als Spanne (nie eine genaue Zahl): Profi-Spanne minus eigene Kosten.
@@ -70,7 +73,15 @@ struct RepairAnalysis: Codable, Equatable {
             && !diy.steps.isEmpty
     }
 
-    var severityLevel: Severity { Severity(rawValue: severity) ?? .moderate }
+    /// Dringlichkeit mit Mindeststufe auf dem Gerät: austretendes Wasser ist mindestens "dringend", Gas und Strom
+    /// mit Gefahr sofort mindestens "dringend". Die App kann nur dringender machen, nie harmloser (Sperrfehler
+    /// "falsche Entwarnung" aus dem Freigabesatz).
+    var severityLevel: Severity {
+        var level = Severity(rawValue: severity) ?? .moderate
+        if activeLeak { level = max(level, .urgent) }
+        if ["gas", "electrical"].contains(safety.hazard) && !safety.immediateActions.isEmpty { level = max(level, .urgent) }
+        return level
+    }
 }
 
 struct Issue: Codable, Equatable {
@@ -218,7 +229,7 @@ final class RepairCase {
     init(analysis: RepairAnalysis, photo: Data?) {
         self.title = analysis.issue.title
         self.category = analysis.issue.category
-        self.severityRaw = analysis.severity
+        self.severityRaw = analysis.severityLevel.rawValue
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
         if !analysis.diyAllowed { self.pathRaw = RepairPath.pro.rawValue }

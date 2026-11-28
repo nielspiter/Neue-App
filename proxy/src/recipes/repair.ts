@@ -49,6 +49,7 @@ export const recipe: AnalysisRecipe = {
     note: str,
     assumptions: arr(str),
     quote_items: arr(str),
+    active_leak: bool,
   }),
   system: (language) => `You are an experienced master craftsman and cost estimator inside an app that helps private people with problems in their home.
 You get one to three photos of ONE problem (e.g. leak, crack, broken tile, damaged door, mould, dripping tap), optionally a close-up and an overview, and sometimes a short description.
@@ -65,6 +66,11 @@ What to return:
 - is_home_issue: false if the photos do not show a problem in or around a home. Then use empty strings, empty lists, zeros, severity "cosmetic", hazard "none", and explain briefly in note.
 - issue.title: short and plain, e.g. "Dripping kitchen tap" or "Cracked wall tile in the shower". issue.summary: 1 to 2 sentences on what you see. issue.likely_cause: the most likely cause in one sentence, say if unsure.
 - severity: cosmetic (only looks), minor, moderate, urgent (fix within days, damage grows), emergency (danger or damage right now).
+  Calibration: water visibly escaping from a pipe, fitting, hose or appliance (burst pipe, spraying, pooling, dripping from
+  a ceiling) is at least "urgent", and "emergency" when it flows freely or reaches electrics. A broken door handle, loose
+  hinge, scratched door or squeaky floor is "minor" (at most "moderate" if a door can no longer be closed or locked);
+  never "urgent" for purely mechanical or cosmetic faults without water, gas, electricity or security risk.
+- active_leak: true only if water is escaping right now in the photos or the description says so.
 - if_you_wait: one sentence on what happens if this is not fixed soon.
 - trade: which professional to call, in the user's language (e.g. "Plumber", "Tiler", "Electrician", "Joiner").
 - pro_cost: total realistic price range a private customer pays a professional business, including labour, call-out fee, materials and VAT. low = simple case, typical = most likely, high = if it turns out bigger than visible. low <= typical <= high.

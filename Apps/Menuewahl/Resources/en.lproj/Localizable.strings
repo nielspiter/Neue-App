@@ -199,3 +199,4 @@
 "restriction.sesame" = "No sesame";
 "restriction.celery" = "No celery";
 "restriction.mustard" = "No mustard";
+"avoid.restriction" = "Doesn't fit your restrictions";

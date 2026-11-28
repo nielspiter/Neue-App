@@ -109,6 +109,28 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertTrue(read.contains("Branzino alla griglia"))
     }
 
+    /// Sperrfehler aus dem Freigabesatz: Wurst trotz "vegetarisch" unter den Top 3. Das Gerät sortiert selbst aus.
+    func testRestrictionsRemoveClashingDishesOnDevice() throws {
+        var analysis = try demo()
+        analysis.top[0].contains = ["gluten"]
+        analysis.top[1].contains = ["meat", "pork"]
+        analysis.top[2].contains = ["dairy"]
+        let sausage = analysis.top[1].dish
+        let filtered = analysis.respecting(DinerProfile(goal: .balanced, restrictions: [.vegetarian]))
+        XCTAssertEqual(filtered.top.count, 2)
+        XCTAssertEqual(filtered.top.map(\.rank), [1, 2])
+        XCTAssertFalse(filtered.top.contains { $0.dish == sausage })
+        XCTAssertEqual(filtered.avoid.first?.dish, sausage)
+        XCTAssertEqual(filtered.avoid.first?.reason, T("avoid.restriction"))
+        XCTAssertEqual(analysis.respecting(DinerProfile(goal: .balanced, restrictions: [])).top.count, 3)
+    }
+
+    func testNotAMenuDocumentIsNotUsable() throws {
+        var analysis = try demo()
+        analysis.documentType = "not_menu"
+        XCTAssertFalse(analysis.isUsable)
+    }
+
     func testPlaceKeyIgnoresCaseAccentsAndPunctuation() {
         XCTAssertEqual(MenuInsights.placeKey("Café  Müller!"), MenuInsights.placeKey("cafe muller"))
         XCTAssertEqual(MenuInsights.placeKey("  "), "")

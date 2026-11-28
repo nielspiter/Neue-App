@@ -1,6 +1,10 @@
 {
   "is_menu": true,
-  "restaurant": { "name": "Trattoria da Lucia", "cuisine": "Italienisch", "menu_language": "it" },
+  "restaurant": {
+    "name": "Trattoria da Lucia",
+    "cuisine": "Italienisch",
+    "menu_language": "it"
+  },
   "currency": "EUR",
   "top": [
     {
@@ -10,16 +14,27 @@
       "price": 24.5,
       "fit_score": 91,
       "why": "Gegrillter Fisch liefert viel Eiweiß bei wenig Fett. Mit Gemüse statt Kartoffeln bleibt das Gericht leicht und macht trotzdem satt.",
-      "tags": ["Viel Eiweiß", "Gegrillt", "Leicht"],
+      "tags": [
+        "Viel Eiweiß",
+        "Gegrillt",
+        "Leicht"
+      ],
       "kcal_low": 420,
       "kcal_high": 560,
       "protein": "high",
-      "order_tips": ["Gemüse statt Bratkartoffeln", "Olivenöl separat dazu", "Brotkorb lieber weglassen"],
+      "order_tips": [
+        "Gemüse statt Bratkartoffeln",
+        "Olivenöl separat dazu",
+        "Brotkorb lieber weglassen"
+      ],
       "order_phrase": "Il branzino alla griglia, per favore, con verdure al posto delle patate e l'olio a parte.",
       "order_phrase_translation": "Den gegrillten Wolfsbarsch bitte, mit Gemüse statt Kartoffeln und dem Öl separat.",
       "watch_out": [],
       "certainty": "high",
-      "certainty_reason": "Zubereitung steht auf der Karte: gegrillt, mit Gemüse."
+      "certainty_reason": "Zubereitung steht auf der Karte: gegrillt, mit Gemüse.",
+      "contains": [
+        "fish"
+      ]
     },
     {
       "rank": 2,
@@ -28,16 +43,29 @@
       "price": 8.9,
       "fit_score": 84,
       "why": "Viel Gemüse und Ballaststoffe, wärmt und sättigt bei wenigen Kalorien. Gut als Vorspeise oder kleines Hauptgericht.",
-      "tags": ["Viel Gemüse", "Vegetarisch"],
+      "tags": [
+        "Viel Gemüse",
+        "Vegetarisch"
+      ],
       "kcal_low": 180,
       "kcal_high": 260,
       "protein": "low",
-      "order_tips": ["Ohne Parmesan obendrauf", "Dazu ein Salat statt Brot"],
+      "order_tips": [
+        "Ohne Parmesan obendrauf",
+        "Dazu ein Salat statt Brot"
+      ],
       "order_phrase": "Una minestrone, per favore, senza parmigiano.",
       "order_phrase_translation": "Eine Minestrone bitte, ohne Parmesan.",
-      "watch_out": ["Sellerie", "eventuell Gluten in den Nudeln"],
+      "watch_out": [
+        "Sellerie",
+        "eventuell Gluten in den Nudeln"
+      ],
       "certainty": "medium",
-      "certainty_reason": "Ob Nudeln oder Bohnen drin sind, steht nicht auf der Karte."
+      "certainty_reason": "Ob Nudeln oder Bohnen drin sind, steht nicht auf der Karte.",
+      "contains": [
+        "gluten",
+        "celery"
+      ]
     },
     {
       "rank": 3,
@@ -46,26 +74,62 @@
       "price": 14.5,
       "fit_score": 80,
       "why": "Mageres Hähnchen und viel Grün. Mit dem Dressing extra bestimmst du selbst, wie viel Öl auf den Teller kommt.",
-      "tags": ["Viel Eiweiß", "Frisch"],
+      "tags": [
+        "Viel Eiweiß",
+        "Frisch"
+      ],
       "kcal_low": 380,
       "kcal_high": 520,
       "protein": "high",
-      "order_tips": ["Dressing extra", "Ohne Croûtons"],
+      "order_tips": [
+        "Dressing extra",
+        "Ohne Croûtons"
+      ],
       "order_phrase": "L'insalata di pollo, per favore, con il condimento a parte e senza crostini.",
       "order_phrase_translation": "Den Hähnchensalat bitte, mit dem Dressing extra und ohne Croûtons.",
-      "watch_out": ["Senf im Dressing möglich"],
+      "watch_out": [
+        "Senf im Dressing möglich"
+      ],
       "certainty": "low",
-      "certainty_reason": "Dressing und Portion sind unbekannt, das ändert die Kalorien stark."
+      "certainty_reason": "Dressing und Portion sind unbekannt, das ändert die Kalorien stark.",
+      "contains": [
+        "poultry",
+        "gluten",
+        "mustard"
+      ]
     }
   ],
   "avoid": [
-    { "dish": "Lasagne al forno", "reason": "Viel Käse, Sahnesoße und Pasta: schwer und sehr kalorienreich." },
-    { "dish": "Spaghetti Carbonara", "reason": "Speck, Ei und Käse ergeben viel Fett in einer großen Portion." },
-    { "dish": "Fritto misto", "reason": "Frittiert, dadurch viel Öl." }
+    {
+      "dish": "Lasagne al forno",
+      "reason": "Viel Käse, Sahnesoße und Pasta: schwer und sehr kalorienreich."
+    },
+    {
+      "dish": "Spaghetti Carbonara",
+      "reason": "Speck, Ei und Käse ergeben viel Fett in einer großen Portion."
+    },
+    {
+      "dish": "Fritto misto",
+      "reason": "Frittiert, dadurch viel Öl."
+    }
   ],
   "allergen_note": "Auf der Karte stehen keine Allergene; Fisch, Gluten, Milch und Sellerie kommen häufig vor.",
-  "dishes_read": ["Bruschetta al pomodoro", "Minestrone di verdure", "Insalata di pollo e rucola", "Spaghetti Carbonara", "Lasagne al forno", "Penne all'arrabbiata", "Risotto ai funghi", "Branzino alla griglia", "Fritto misto", "Saltimbocca alla romana", "Tiramisù", "Panna cotta"],
+  "dishes_read": [
+    "Bruschetta al pomodoro",
+    "Minestrone di verdure",
+    "Insalata di pollo e rucola",
+    "Spaghetti Carbonara",
+    "Lasagne al forno",
+    "Penne all'arrabbiata",
+    "Risotto ai funghi",
+    "Branzino alla griglia",
+    "Fritto misto",
+    "Saltimbocca alla romana",
+    "Tiramisù",
+    "Panna cotta"
+  ],
   "allergy_question": "",
   "allergy_question_translation": "",
-  "tip": "In italienischen Restaurants sind Vorspeisen oft groß genug für ein leichtes Hauptgericht."
+  "tip": "In italienischen Restaurants sind Vorspeisen oft groß genug für ein leichtes Hauptgericht.",
+  "document_type": "menu"
 }
