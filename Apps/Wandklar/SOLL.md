@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 72 von 100 (genau 72,3, nur am Code gemessen)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · kein Bildschirmfoto vorhanden
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 50,9 von 100** (bisher: 72) · Teil A 17,1 (18 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 21,2 (17 von 32)
+
+Nicht voll erfüllte Sperrpunkte: A1, A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. Es gibt kein einziges Bildschirmfoto. Alles, was nur „laut Code“ erfüllt war, zählt deshalb als teilweise; A19 ist offen.
+2. Falsche Datenschutz-Aussage: „Fotos und Messwerte bleiben auf deinem iPhone“ (`home.privacy`). Das Foto geht an die KI, dazu Angaben zu Wohnung und Empfindlichkeit. A17 offen.
+3. Wochenabo angelegt (`wandklar.premium.weekly`).
+
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Wandklar“.
 
 **Wichtig:** Für Wandklar gibt es noch **keine Bildschirmfotos** in `docs/screenshots/` (die Liste

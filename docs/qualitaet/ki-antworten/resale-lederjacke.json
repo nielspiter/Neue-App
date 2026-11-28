@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Black worn leather jacket detail 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Black_worn_leather_jacket_detail_1.jpg/1280px-Black_worn_leather_jacket_detail_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Unbekannte schwarze Lederjacke",
+   "brand": "",
+   "category": "Jacke",
+   "size": "",
+   "color": "Schwarz",
+   "material": "Leder",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Schäden erkennbar, eine genaue Beurteilung ist aber nur eingeschränkt möglich."
+  },
+  "price": {
+   "low": 25,
+   "typical": 45,
+   "high": 70,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 25,
+    "typical": 45,
+    "high": 65,
+    "sell_days": 14,
+    "note": "Gut für Fashion-Käufer, wenn die Jacke schön fotografiert und sauber beschrieben ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 20,
+    "typical": 40,
+    "high": 60,
+    "sell_days": 10,
+    "note": "Lokal oft schneller verkäuflich, aber meist mit etwas mehr Verhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 30,
+    "typical": 50,
+    "high": 70,
+    "sell_days": 21,
+    "note": "Sinnvoll, wenn die Jacke vintage wirkt oder mehr Interessenten überregional erreicht werden sollen."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Schwarze Lederjacke, Gr. unbekannt",
+   "description": "Schwarze Jacke aus Leder in gutem gebrauchten Zustand. Größe ist nicht erkennbar, bitte den Fotos entnehmen. Material: Leder. Keine klaren Schäden auf dem Foto sichtbar. Privatverkauf.",
+   "hashtags": [
+    "lederjacke",
+    "schwarz",
+    "jacke",
+    "vintage",
+    "gebraucht"
+   ]
+  },
+  "tips": [
+   "Etikett, Größe und Innenfutter fotografieren, falls vorhanden.",
+   "Die Jacke reinigen und glatt aufhängen, damit das Leder besser wirkt.",
+   "Mehrere Detailfotos von Reißverschlüssen und Nähten einstellen."
+  ],
+  "search_query": "schwarze Lederjacke",
+  "note": "Marke, Größe und genauer Stil sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

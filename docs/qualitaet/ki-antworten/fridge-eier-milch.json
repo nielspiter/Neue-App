@@ -1,0 +1,101 @@
+{
+ "foto": {
+  "title": "File:Peanuts, Egg, and Milk (33000737773).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peanuts,_Egg,_and_Milk_(33000737773).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg/1280px-Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Milch",
+    "amount": "ca. 250 ml im Glas",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.3
+   },
+   {
+    "name": "Ei",
+    "amount": "1 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 0.3
+   },
+   {
+    "name": "Nüsse/gehackte Nüsse",
+    "amount": "ca. 1 kleine Schüssel",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Schnelles Nuss-Omelett mit Milch",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse/gehackte Nüsse"
+    ],
+    "missing": [],
+    "steps": [
+     "Ei mit etwas Milch verquirlen.",
+     "Nüsse grob hacken und unterheben.",
+     "Pfanne erhitzen und die Masse hineingeben.",
+     "Bei mittlerer Hitze stocken lassen, einmal wenden oder zusammenklappen.",
+     "Warm servieren."
+    ],
+    "kcal_per_serving": 180
+   },
+   {
+    "title": "Warmer Nuss-Milchbrei",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse/gehackte Nüsse"
+    ],
+    "missing": [
+     "Haferflocken",
+     "Honig oder Zucker"
+    ],
+    "steps": [
+     "Milch in einem Topf erhitzen.",
+     "Haferflocken einrühren und kurz köcheln lassen.",
+     "Nüsse grob hacken und unterrühren.",
+     "Mit Honig oder Zucker abschmecken und warm servieren."
+    ],
+    "kcal_per_serving": 240
+   },
+   {
+    "title": "Einfacher Nuss-Pfannkuchen",
+    "minutes": 15,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse/gehackte Nüsse"
+    ],
+    "missing": [
+     "Mehl",
+     "Backpulver"
+    ],
+    "steps": [
+     "Ei und Milch verrühren.",
+     "Mehl und etwas Backpulver einrühren, bis ein glatter Teig entsteht.",
+     "Nüsse unterheben.",
+     "Teig portionsweise in der Pfanne ausbacken.",
+     "Mit den restlichen Nüssen bestreuen und servieren."
+    ],
+    "kcal_per_serving": 220
+   }
+  ],
+  "tip": "Die Milch zuerst verbrauchen und Nüsse trocken und luftdicht lagern."
+ }
+}

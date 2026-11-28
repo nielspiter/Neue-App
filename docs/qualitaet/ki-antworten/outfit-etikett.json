@@ -1,0 +1,40 @@
+{
+ "foto": {
+  "title": "File:Label with care symbols.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Label_with_care_symbols.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Label_with_care_symbols.JPG/1280px-Label_with_care_symbols.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Kein Outfit sichtbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es ist nur ein Pflegeetikett zu sehen, keine Kleidung zur Farbbeurteilung.",
+   "coherence_why": "Ohne sichtbare Kleidungsstücke lässt sich das Zusammenspiel nicht beurteilen.",
+   "occasion_why": "Die Aufnahme zeigt nur das Etikett und keinen getragenen Look.",
+   "confidence": "low",
+   "summary": "Ich sehe nur ein Pflegeetikett, aber keine Kleidung oder Schuhe. Bitte lade ein Foto hoch, auf dem das komplette Outfit sichtbar ist."
+  },
+  "strengths": [],
+  "improvements": [
+   {
+    "tip": "Mach ein Foto mit dem ganzen Outfit im Bild.",
+    "swap_from": "",
+    "swap_to": "Weiter zurückgehen und den Oberkörper bis zu den Schuhen zeigen"
+   },
+   {
+    "tip": "Sorge für mehr Licht, damit Farben und Teile erkennbar sind.",
+    "swap_from": "",
+    "swap_to": "Helleres, gleichmäßiges Licht"
+   }
+  ],
+  "pairings": [],
+  "care_tip": "Das Etikett nennt 100 % Wolle; meist am besten schonend reinigen.",
+  "note": "Es ist nur ein Pflegeetikett zu sehen, kein getragenes Outfit."
+ }
+}
