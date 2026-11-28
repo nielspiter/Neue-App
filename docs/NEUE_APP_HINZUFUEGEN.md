@@ -16,6 +16,9 @@ Jede App besteht aus einem **Rezept** (Name, Aussehen, Aufbau, Fragebogen, Bezah
   "Wünsche an den Kern" notieren. Nur echte Fehler im Kern beheben, dann klein, ohne Umbenennungen, und im
   Abschlussbericht nennen.
 - **Aufbau-Variante:** die eigene Zeile aus `docs/VARIANTEN.md` nehmen.
+- Die CI baut auf App-Zweigen und dem Sammelzweig nur die Apps, deren Ordner sich geändert hat (alle bei
+  Änderungen an `Packages/`, `scripts/` oder den Abläufen und auf dem Basis-Zweig), siehe `scripts/changed_apps.sh`.
+  Das hält die Mac-Bauserver frei, wenn viele Apps gleichzeitig entstehen.
 - Es gibt keinen Mac in der Arbeitsumgebung. Swift wird nur in der CI gebaut: nach jedem Hochladen den
   Lauf "CI" prüfen und Fehler beheben. Der Lauf "Bildschirmfotos" legt Bilder nach `docs/screenshots/`
   (vor jedem Hochladen `git pull --rebase`, weil der Lauf selbst etwas einträgt).
