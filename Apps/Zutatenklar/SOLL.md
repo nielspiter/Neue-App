@@ -1,14 +1,14 @@
-# Soll-Konzept (Bauvorgabe vorab): Zutatenklar
+# Soll-Konzept: Zutatenklar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: noch nicht bewertet (App ist noch nicht gebaut)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **86 (vorläufig, nur am Code gemessen)** · Sperrpunkte offen: A3, A4, A12, A19, A20, A21
 
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Zutatenklar“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 27
 (Ordner `Zutatenklar`, Proxy-ID `halal`).
 
 **Wichtig:** Dieses Papier ist die Vorgabe für den Bau. Der App-Strang übernimmt es als `Apps/Zutatenklar/SOLL.md`
-und trägt dort den Stand ein. **Für diese Nische wurde keine einzige Seite geöffnet.** Es gibt keine Sterne, keine
-Preise, keine Nutzerstimmen. Alles zur Konkurrenz ist vorläufig. Pflicht, Vorsprung und Vermeiden stammen aus den
+und trägt dort den Stand ein. Runde 1 der Bauvorgabe hatte keine Seite geöffnet; Abschnitt 2 ist inzwischen mit sechs geöffneten Store-Seiten
+nachgetragen. Pflicht, Vorsprung und Vermeiden stammen aus den
 Lehren der ganzen Gruppe und aus der Sachlage, nicht aus Stimmen dieser Nische. Vor der ersten Bewertung muss Schritt 1
 der Schleife (Markt lesen) für diese App nachgeholt werden.
 
@@ -19,30 +19,36 @@ welche Zutaten passen, welche nicht, und bei welchen die Herkunft unklar ist und
 
 ## 2. Die drei stärksten Konkurrenten
 
-Alle drei Zeilen: **vorläufig, wird nachrecherchiert** (nur Suchtreffer und ungeprüftes Vorwissen).
+Markt gelesen am 2026-11-28: sechs App-Store-Seiten selbst geöffnet (Zahlen von dort, Länder in Klammern). Die Suche
+zeigt rund 20 neue KI-Halal-Scanner aus 2025/2026, fast alle mit Wochenabo und wenigen Bewertungen.
 
 | App | Größte Stärke | Größte Schwäche |
 | --- | --- | --- |
-| Scan Halal (vorläufig) | Älteste und bekannteste App, Barcode-Datenbank (Vorwissen, ungeprüft) | Produkte außerhalb Nordamerikas fehlen oft (Vorwissen, ungeprüft) |
-| Mustakshif: Halal Food Scanner (vorläufig) | Barcode plus Zutaten-Scan, dazu Gebetszeiten (Vorwissen, ungeprüft) | Nicht bekannt |
-| Neue KI-Halal-Scanner, zum Beispiel Halal Checker: AI Food Scanner (vorläufig) | Foto der Zutatenliste, also unsere Grundidee | Nicht bekannt; vermutlich wenig Bewertungen |
+| Scan Halal (3,8 Sterne, 2.400 Bewertungen, US) | Bekannteste App, Barcode-Datenbank, zeigt Herkunft der Zutaten (pflanzlich, tierisch, synthetisch) | Nur Barcode; Ärger über Abo-Umstellung ohne Bestandsschutz; Pro 9,99 $/Monat |
+| HalalChecker AI (4,8 Sterne, 127 Bewertungen, CA) | Foto der Zutatenliste, nennt E471, Gelatine, Karmin; „Rechtsschule berücksichtigt“ | Urteil „Halal / Haram / Mushbooh“; Wochenabo 2,99 $; Nutzer: „zu teuer“; Monatsgrenze für Gratis-Scans |
+| HalalFoodScan (4,5 Sterne, 198 Bewertungen, US) | Barcode plus Zusatzstoff-Scan der Rückseite, Offline-Modus (nur Premium) | Nutzer: „nicht genau, sagte halal bei mushbooh“, „wenn es halal sagt, ist es haram“; Änderungsliste voller Korrekturen falscher Einstufungen; Wochenabo 3,99 $ |
 
-Am Rand: CodeCheck und Yuka (in Deutschland bekannt für Inhaltsstoffe, ohne religiösen Schwerpunkt; ungeprüft).
-Belegt aus der Nachbar-Nische: PEAR bietet halal und koscher als Profil in einer Schwangerschafts-App an. Eine
-Rangfolge ist ohne Zahlen nicht möglich. Zwei Überschriften aus Suchtreffern deuten an: Barcode-Apps versagen im
-Ausland, und Bezahlschranken ärgern diese Zielgruppe. Beides ist nicht nachgelesen.
+Am Rand: Mustakshif (Barcode, 2,5 Mio. Produkte laut Anbieter, Werbung trotz Abo als Ärger), HalalProof und
+Halal Scanner AI (Foto der Liste, Wochenabo 5,99 $ bzw. 4,99 $, 1 bis 2 Bewertungen).
+
+**Was wir daraus lernen (Runde 1):**
+- Falsche „halal“-Aussagen sind der Hauptärger. Unsere Antwort: Tabelle auf dem Gerät, „fraglich“ statt Raten, Grund und Herkunft der Einstufung an jeder Zutat.
+- Alle sechs fällen ein Urteil („Halal/Haram“). Nur eine nennt Zertifikate als Maßstab. Unser Abstand: kein Urteil, Siegel nur „gesehen“.
+- Keine der sechs bietet koscher oder vegan, keine eine vom Nutzer wählbare Strenge, keine eine Frage an den Hersteller. Das sind unsere sichtbaren Vorsprünge.
+- Wochenabos und Werbung trotz Abo ärgern. Wir: kein Wochenabo, keine Werbung, Lexikon frei.
+- Offline gibt es nur hinter Bezahlung oder als kleine E-Code-Liste. Wir: ganzes Lexikon und Abgleich ohne Netz und frei (nur das Lesen des Fotos braucht Netz).
 
 ## 3. Pflicht (ohne das wirkt die App unfertig)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Drei Stufen je Zutat: „passt“, „fraglich (Herkunft unklar)“, „passt nicht“, jede mit kurzem Grund | Ergebnis-Foto: Liste der Zutaten, jede mit Stufe und „weil …“ | offen (noch nicht bewertet) |
-| P2 | Gelesenen Text der Zutatenliste zeigen, auffällige Zutaten darin hervorheben; Text berichtigen und neu prüfen | Ergebnis zeigt den gelesenen Text mit Markierungen; Korrektur ändert das Ergebnis | offen (noch nicht bewertet) |
-| P3 | E-Nummern-Lexikon auf dem Gerät: ohne Netz, kostenlos, mit Stand; je E-Nummer Name, übliche Herkunft, Einstufung je Profil | Flugmodus und ohne Abo: E471 nachschlagen liefert Erklärung und „Herkunft kann tierisch oder pflanzlich sein“ | offen (noch nicht bewertet) |
-| P4 | Profil: halal, koscher, vegetarisch, vegan (auch kombiniert); Strenge einstellbar (zum Beispiel Alkohol als Trägerstoff in Aromen) | Gleiche Zutatenliste ergibt je Profil und Strenge ein anderes, nachvollziehbares Ergebnis | offen (noch nicht bewertet) |
-| P5 | Siegel auf der Packung nennen als „Siegel gesehen“, nie als eigene Bestätigung | Testfoto mit Siegel: Zeile „Siegel gesehen: …, bitte selbst prüfen“; die Gesamtstufe wird dadurch nicht automatisch gut | offen (noch nicht bewertet) |
-| P6 | Unvollständige oder unlesbare Liste ergibt kein gutes Ergebnis, sondern „bitte neu fotografieren“ | Testfotos abgeschnitten oder unscharf: kein „passt“ | offen (noch nicht bewertet) |
-| P7 | Bei jedem „fraglich“ oder „passt nicht“: „Fehler melden“ und Hinweis auf Zertifikat, Hersteller oder die eigene religiöse Stelle | Beides steht auf dem Ergebnis-Bildschirm | offen (noch nicht bewertet) |
+| P1 | Drei Stufen je Zutat: „passt“, „fraglich (Herkunft unklar)“, „passt nicht“, jede mit kurzem Grund | Ergebnis-Foto: Liste der Zutaten, jede mit Stufe und „weil …“ | erfüllt (laut Code). `Rules.swift`, `IngredientCard` in `ResultViews.swift` |
+| P2 | Gelesenen Text der Zutatenliste zeigen, auffällige Zutaten darin hervorheben; Text berichtigen und neu prüfen | Ergebnis zeigt den gelesenen Text mit Markierungen; Korrektur ändert das Ergebnis | erfüllt (laut Code). Farbige Zutaten-Kapseln + ganzer Text, `EditTextSheet`, Test `testTextEditKeepsKnownLinesAndTypesNewOnes` |
+| P3 | E-Nummern-Lexikon auf dem Gerät: ohne Netz, kostenlos, mit Stand; je E-Nummer Name, übliche Herkunft, Einstufung je Profil | Flugmodus und ohne Abo: E471 nachschlagen liefert Erklärung und „Herkunft kann tierisch oder pflanzlich sein“ | erfüllt (laut Code). 84 Einträge in `Resources/Lexicon.json` (Quelle `tools/make_lexicon.py`), eigener Reiter, Schnellsuche auf dem Start |
+| P4 | Profil: halal, koscher, vegetarisch, vegan (auch kombiniert); Strenge einstellbar (zum Beispiel Alkohol als Trägerstoff in Aromen) | Gleiche Zutatenliste ergibt je Profil und Strenge ein anderes, nachvollziehbares Ergebnis | erfüllt (laut Code). Zwei Stufen (übliche Auslegung / streng); Tests `testDemoHalalNormalIsUnclearAndStrictConflicts`, `testAlcoholCarrierDependsOnStrictness` |
+| P5 | Siegel auf der Packung nennen als „Siegel gesehen“, nie als eigene Bestätigung | Testfoto mit Siegel: Zeile „Siegel gesehen: …, bitte selbst prüfen“; die Gesamtstufe wird dadurch nicht automatisch gut | erfüllt (laut Code). `SealRow`; Siegel ändern keine Stufe. Kein Testfoto |
+| P6 | Unvollständige oder unlesbare Liste ergibt kein gutes Ergebnis, sondern „bitte neu fotografieren“ | Testfotos abgeschnitten oder unscharf: kein „passt“ | erfüllt (laut Code). Teilweise lesbar = höchstens „fraglich“ + Hauptschritt „Neu fotografieren“; unlesbar zählt nicht als Prüfung. Test `testPartialListIsNeverFits`. Keine Testfotos |
+| P7 | Bei jedem „fraglich“ oder „passt nicht“: „Fehler melden“ und Hinweis auf Zertifikat, Hersteller oder die eigene religiöse Stelle | Beides steht auf dem Ergebnis-Bildschirm | erfüllt (laut Code). Hinweis und „Fehler melden“ stehen auf jedem Ergebnis (`ReportSheet`: selbst berichtigen oder Hinweis teilen, ohne Foto und Profil) |
 
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
@@ -50,21 +56,21 @@ Vorläufig: Ob die Konkurrenz das schon bietet, ist nicht geprüft.
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Ehrliches „fraglich“ mit dem genauen Grund und einer fertigen Frage an den Hersteller zum Kopieren („Ist das E471 in Produkt X pflanzlich?“) | Bei „fraglich“ gibt es einen Knopf, der einen fertigen Text mit Produktname und Zutat erzeugt; die App baut ihn selbst | offen (noch nicht bewertet) |
-| V2 | Einstufung aus einer geprüften Tabelle auf dem Gerät (E-Nummern und häufige Zutaten), nicht aus der KI-Antwort; die KI liest nur | Gleicher gelesener Text ergibt immer dasselbe Ergebnis; ein Test prüft die Tabelle ohne Netz | offen (noch nicht bewertet) |
-| V3 | Deutsche Produkte und deutsche Zutatenbegriffe; geht auch bei Importware und auf Reisen, weil kein Barcode nötig ist | Testfotos deutscher und fremdsprachiger Zutatenlisten werden gelesen und eingestuft | offen (noch nicht bewertet) |
-| V4 | Großzügiger Gratis-Teil: Lexikon ganz frei, tägliche Gratis-Prüfungen | Ohne Abo: Lexikon voll nutzbar, mindestens eine Foto-Prüfung am Tag | offen (noch nicht bewertet) |
+| V1 | Ehrliches „fraglich“ mit dem genauen Grund und einer fertigen Frage an den Hersteller zum Kopieren („Ist das E471 in Produkt X pflanzlich?“) | Bei „fraglich“ gibt es einen Knopf, der einen fertigen Text mit Produktname und Zutat erzeugt; die App baut ihn selbst | erfüllt (laut Code). `MakerQuestion`, `AskMakerSheet` (kopieren, teilen), Erinnerung nach 7 Tagen, Antwort eintragen gleicht neu ab |
+| V2 | Einstufung aus einer geprüften Tabelle auf dem Gerät (E-Nummern und häufige Zutaten), nicht aus der KI-Antwort; die KI liest nur | Gleicher gelesener Text ergibt immer dasselbe Ergebnis; ein Test prüft die Tabelle ohne Netz | erfüllt (laut Code). Proxy-Rezept `halal.ts` hat kein Urteilsfeld; 19 Tests. „Geprüft“ heißt bisher: von Claude zusammengestellt, nicht von einer Fachperson gegengelesen |
+| V3 | Deutsche Produkte und deutsche Zutatenbegriffe; geht auch bei Importware und auf Reisen, weil kein Barcode nötig ist | Testfotos deutscher und fremdsprachiger Zutatenlisten werden gelesen und eingestuft | teilweise. Deutsche und englische Suchwörter; fremde Sprachen über den von der KI übersetzten Namen. Keine Testfotos |
+| V4 | Großzügiger Gratis-Teil: Lexikon ganz frei, tägliche Gratis-Prüfungen | Ohne Abo: Lexikon voll nutzbar, mindestens eine Foto-Prüfung am Tag | teilweise. Lexikon, Hersteller-Frage, Regal frei; 10 Gratis-Prüfungen insgesamt. Tägliche Prüfungen braucht den Kern (Wunsch in `APP.md`) |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
-| F1 | Religiöses Urteil fällen: „ist halal“, „ist koscher“, „haram“, „verboten“, „erlaubt“ | Textsuche DE und EN; bestes Ergebnis lautet „keine fragliche Zutat gefunden“ | offen (noch nicht bewertet) |
-| F2 | Eine einzige Auslegung als Wahrheit ausgeben | Strenge-Einstellungen vorhanden; bei strittigen Zutaten steht „wird unterschiedlich gesehen“ | offen (noch nicht bewertet) |
-| F3 | Beim Profil koscher so tun, als reiche die Zutatenliste | Koscher-Ergebnis trägt immer den Satz, dass Herstellung und Aufsicht zählen und nur ein Siegel das belegt | offen (noch nicht bewertet) |
-| F4 | Die Grundfunktion ganz hinter die Bezahlschranke legen | Siehe V4 | offen (noch nicht bewertet) |
-| F5 | „Nichts gefunden“ bei unlesbarer Liste als „passt“ zeigen | Siehe P6 | offen (noch nicht bewertet) |
-| F6 | Respektlose oder klischeehafte Bild- und Wortwahl | Durchsicht der Texte und Bilder; sachlich und neutral, für alle vier Profile gleich | offen (noch nicht bewertet) |
+| F1 | Religiöses Urteil fällen: „ist halal“, „ist koscher“, „haram“, „verboten“, „erlaubt“ | Textsuche DE und EN; bestes Ergebnis lautet „keine fragliche Zutat gefunden“ | erfüllt. Test `testNoReligiousRulingInTexts` sucht in allen Texten |
+| F2 | Eine einzige Auslegung als Wahrheit ausgeben | Strenge-Einstellungen vorhanden; bei strittigen Zutaten steht „wird unterschiedlich gesehen“ | erfüllt (laut Code). Strittige Regeln in der Tabelle markiert; Lexikon zeigt „üblich: … · streng: …“ |
+| F3 | Beim Profil koscher so tun, als reiche die Zutatenliste | Koscher-Ergebnis trägt immer den Satz, dass Herstellung und Aufsicht zählen und nur ein Siegel das belegt | erfüllt (laut Code). Satz auf jeder Koscher-Karte, im Fragebogen und auf der Profil-Seite; Fleisch mit Milch ergibt „passt nicht“ |
+| F4 | Die Grundfunktion ganz hinter die Bezahlschranke legen | Siehe V4 | erfüllt |
+| F5 | „Nichts gefunden“ bei unlesbarer Liste als „passt“ zeigen | Siehe P6 | erfüllt (laut Code) |
+| F6 | Respektlose oder klischeehafte Bild- und Wortwahl | Durchsicht der Texte und Bilder; sachlich und neutral, für alle vier Profile gleich | erfüllt (laut Code). Buchstaben-Zeichen H/K/VG/V, Tintenblau/Bernstein, keine religiösen Symbole. Bildschirmfotos stehen aus |
 
 ## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
 
@@ -121,8 +127,52 @@ Vorläufig: Ob die Konkurrenz das schon bietet, ist nicht geprüft.
 - Der Steckbrief nennt das Profil „halal, koscher, beides“. Der Marktbericht ergänzt vegetarisch und vegan; das passt
   zum Zweck im Steckbrief und ist hier aufgenommen.
 
-## 10. Verlauf der Runden
+## 10. Punktzahl (Runde 1, streng nach Messlatte 1.2)
+
+**Nur am Code gemessen.** Zum Zeitpunkt der Bewertung gab es keine Bildschirmfotos, keinen Rundgang im Simulator und
+keine Testfotos gegen die KI. Was nur am Bild zu prüfen ist, zählt höchstens „teilweise“.
+
+- Teil A (40): **28,6** (30 von 42 Einzelpunkten)
+- Teil B2 (20): **20,0** (B2.1, B2.2, B2.3 erfüllt; B2.4 passt nicht auf diese App und zählt nicht)
+- Eigenes Soll (40): **37,6** (17 Punkte: 15 erfüllt, 2 teilweise)
+- **Summe: 86,2.** Trotzdem **nicht einreichbar**: Sperrpunkte A3, A4, A12, A19, A20, A21 sind nicht voll belegt.
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| A1 ⛔ | erfüllt | Fragen → Prüfprofil → App, 10 Gratis-Prüfungen, Bezahlseite erst danach (`planThenMain`) |
+| A2 | teilweise | Preis auf der Prüfprofil-Seite direkt nach dem Fragebogen, aber nur, wenn Apple die Preise schon geladen hat |
+| A3 ⛔ | teilweise | Kern: kein Abbuchungstag als Datum; kein Foto |
+| A4 ⛔ | teilweise | Kein Wochenabo eingerichtet; Darstellung der Bezahlseite ohne Foto nicht geprüft |
+| A5 | erfüllt | Nur zwei Abos |
+| A6 | teilweise | Kern: „Abo verwalten“ nur bei aktivem Abo |
+| A7 | erfüllt | Stufe je Zutat + Lesbarkeit („ganze Liste / teilweise“) + Herkunft der Einstufung |
+| A8 | erfüllt | „Weil: …“ bei jeder auffälligen Zutat |
+| A9 | erfüllt | Gelesener Text gespeichert, Abgleich aus der Tabelle, Test `testSameTextSameResult` |
+| A10 | teilweise | Unbrauchbare Fotos zählen nicht (`countsAsScan`); keine Testfotos |
+| A11 | erfüllt | Text berichtigen, „Ich weiß mehr“, Profil ändern gleicht sofort neu ab |
+| A12 ⛔ | teilweise | Regeln laut Code streng (unbekannt = fraglich, teilweise lesbar = höchstens fraglich); ohne Testfotos nicht belegt |
+| A13 | erfüllt | Stand und Quelle der Tabelle; „Tabelle / Packung / deine Angabe / KI-Vermutung“ an jeder Zutat |
+| A14 | erfüllt | Karte „Dein nächster Schritt“ mit genau einem Hauptschritt |
+| A15 | erfüllt | Regal mit Verlauf, Merkliste, „Warten auf Antwort“, Erinnerung nach 7 Tagen |
+| A16 | erfüllt | Tabelle, Abgleich und Hersteller-Frage auf dem Gerät |
+| A17 | teilweise | Ehrlicher Satz auf der Prüfprofil-Seite und vor der Kamera; Profil wird nie verschickt. Kein Export des Regals |
+| A18 | erfüllt | Begrüßung + zwei Fragen, beide verändern das Ergebnis |
+| A19 ⛔ | offen | CI und Bildschirmfotos standen zum Zeitpunkt der Bewertung noch aus |
+| A20 ⛔ | teilweise | Eigene Zeile aus `docs/VARIANTEN.md`, eigene Ansichten (Lexikon, Regal, Prüfprofil); Fotovergleich mit Spurenfrei steht aus |
+| A21 ⛔ | offen | Zustimmung fehlt im Kern (Wunsch in `APP.md`) |
+
+## 11. Nächste Runde (in dieser Reihenfolge)
+
+1. CI grün, Bildschirmfotos ansehen (A19, A20, F6) und mit Spurenfrei vergleichen, sobald es sie gibt.
+2. Markt weiter lesen: Reddit und deutsche Store-Seiten (bisher nur US/CA), Mustakshif-Preise.
+3. Testfotos (Stufe 2): echte deutsche und fremdsprachige Zutatenlisten, abgeschnittene Liste, Liste mit Siegel (A10, A12, P5, P6, V3).
+4. Export des Regals als Liste (A17), auch ohne Abo.
+5. Tabelle erweitern (häufige Zutaten aus den Testfotos, die als „KI-Vermutung“ auftauchen) und von einer fachkundigen Person gegenlesen lassen (nur mit Niels' Ja).
+6. Nach Kern-Update: Zustimmung (A21) und tägliche Gratis-Prüfungen (V4) übernehmen.
+
+## 12. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen |
+| 1 | 2026-11-28 | 86 (vorläufig, nur Code) | App gebaut: Tabelle auf dem Gerät, Hersteller-Frage, Lexikon, Regal, Text berichtigen, kein Wochenabo |
