@@ -172,7 +172,7 @@ struct HomeView: View {
                     Text(T("next.round.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     Button {
                         onCheck(SetupRequest(petID: pet.id, area: area))
-                    } label: { Label(T("check.new"), systemImage: "camera.fill") }
+                    } label: { Label(T("next.round.action", T("area.\(area.rawValue)")), systemImage: "camera.fill") }
                     .buttonStyle(.primary)
                 }
             }

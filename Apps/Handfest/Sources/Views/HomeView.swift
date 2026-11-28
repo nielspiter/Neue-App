@@ -101,8 +101,6 @@ struct HomeView: View {
                     Label(T("next.open"), systemImage: "arrow.right")
                 }
                 .buttonStyle(.primary)
-                Button(action: onScan) { Label(T("next.newScan"), systemImage: "camera") }
-                    .buttonStyle(.secondary)
             }
         }
     }

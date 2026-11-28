@@ -394,3 +394,4 @@
 "checkin.find.energy" = "Calmer than usual two months in a row.";
 "checkin.find.weightDown" = "At least 10% lighter than at the last weigh-in.";
 "checkin.find.weightUp" = "At least 10% heavier than at the last weigh-in.";
+"next.round.action" = "Check %@ now";

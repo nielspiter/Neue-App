@@ -394,3 +394,4 @@
 "checkin.find.energy" = "Zwei Monate in Folge ruhiger als sonst.";
 "checkin.find.weightDown" = "Mindestens 10 % leichter als beim letzten Wiegen.";
 "checkin.find.weightUp" = "Mindestens 10 % schwerer als beim letzten Wiegen.";
+"next.round.action" = "%@ jetzt ansehen";
