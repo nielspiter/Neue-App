@@ -1,0 +1,148 @@
+{
+ "foto": {
+  "title": "File:Cheese platter.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheese_platter.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Cheese_platter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Blauschimmelkäse-Mix (mehrere Käsesorten, Platten/Spalten)",
+    "amount": "große Platte, mehrere Sorten",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 18
+   },
+   {
+    "name": "Weichkäse (runde Käserolle/Brie-ähnlich)",
+    "amount": "1 kleiner Laib",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 6
+   },
+   {
+    "name": "Radieschen",
+    "amount": "ca. 1 Bund/mehrere Stücke",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 1.5
+   },
+   {
+    "name": "grüne Oliven",
+    "amount": "mehrere Handvoll",
+    "category": "other",
+    "use_within_days": 7,
+    "est_value": 3
+   },
+   {
+    "name": "Orangen",
+    "amount": "einige Schalenstücke",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 1
+   },
+   {
+    "name": "grüne Blätter (Feldsalat/ähnlich)",
+    "amount": "kleine Menge als Garnitur",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 1
+   },
+   {
+    "name": "rote Zwiebel",
+    "amount": "einige Scheiben/Ringe",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 0.5
+   },
+   {
+    "name": "kleine Käsewürfel/Weißkäse",
+    "amount": "mehrere Stücke",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 4
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Käseplatte mit Radieschen, Oliven und Orangen",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Blauschimmelkäse-Mix (mehrere Käsesorten, Platten/Spalten)",
+     "Weichkäse (runde Käserolle/Brie-ähnlich)",
+     "Radieschen",
+     "grüne Oliven",
+     "Orangen",
+     "grüne Blätter (Feldsalat/ähnlich)",
+     "rote Zwiebel"
+    ],
+    "missing": [],
+    "steps": [
+     "Käse in mundgerechte Stücke schneiden und auf einer Platte anrichten.",
+     "Radieschen waschen und halbieren oder vierteln.",
+     "Orangen schälen und in kleine Segmente teilen.",
+     "Oliven, Blätter und Zwiebelringe dazulegen.",
+     "Alles mit Brot oder Crackern servieren, falls vorhanden."
+    ],
+    "kcal_per_serving": 420
+   },
+   {
+    "title": "Warmer Ofenkäse mit Oliven und Radieschen",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Weichkäse (runde Käserolle/Brie-ähnlich)",
+     "grüne Oliven",
+     "Radieschen",
+     "rote Zwiebel",
+     "grüne Blätter (Feldsalat/ähnlich)"
+    ],
+    "missing": [
+     "Baguette"
+    ],
+    "steps": [
+     "Den Ofen auf 200 °C vorheizen.",
+     "Weichkäse in eine kleine ofenfeste Form legen und Oliven darauf verteilen.",
+     "Ein paar Zwiebelringe darübergeben und 10–12 Minuten backen.",
+     "Radieschen und Blätter als frische Beilage anrichten.",
+     "Den warmen Käse mit Brot servieren."
+    ],
+    "kcal_per_serving": 390
+   },
+   {
+    "title": "Bunter Käsesalat mit Orange und Radieschen",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Blauschimmelkäse-Mix (mehrere Käsesorten, Platten/Spalten)",
+     "kleine Käsewürfel/Weißkäse",
+     "Radieschen",
+     "Orangen",
+     "grüne Oliven",
+     "grüne Blätter (Feldsalat/ähnlich)",
+     "rote Zwiebel"
+    ],
+    "missing": [
+     "Essig",
+     "Senf",
+     "Honig"
+    ],
+    "steps": [
+     "Blätter in eine Schüssel geben.",
+     "Radieschen und Zwiebel fein schneiden, Orange filetieren.",
+     "Käse in kleine Stücke brechen oder würfeln und zusammen mit Oliven hinzufügen.",
+     "Aus Essig, Senf und Honig ein schnelles Dressing rühren und untermischen.",
+     "Kurz durchheben und sofort servieren."
+    ],
+    "kcal_per_serving": 360
+   }
+  ],
+  "tip": "Weichkäse und geschnittenes Gemüse am besten zuerst verbrauchen und im Kühlschrank gut abgedeckt lagern."
+ }
+}

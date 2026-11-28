@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Ceiling water damage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ceiling_water_damage.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Ceiling_water_damage.jpg/1280px-Ceiling_water_damage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 3.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Wasserfleck und Schimmelverdacht an der Decke",
+   "category": "damp_mold",
+   "summary": "An der Deckenplatte ist ein deutlich verfärbter, großflächiger Fleck mit dunklen Verfärbungen zu sehen. Das wirkt wie ein Feuchte- oder Wasserschaden mit möglichem Schimmelbefall, die genaue Ursache ist im Foto aber nicht sichtbar.",
+   "likely_cause": "Am wahrscheinlichsten ist eine Undichtigkeit von oben, z. B. ein Rohrleck, ein Dach-/Balkonleck oder eindringende Feuchtigkeit; ob die Decke selbst bereits geschädigt ist, lässt sich aus dem Bild nicht sicher sagen."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Wenn das nicht zeitnah behoben wird, kann sich Schimmel ausbreiten und der Putz oder die Deckenplatte weiter geschädigt werden.",
+  "safety": {
+   "hazard": "mold",
+   "pro_only": true,
+   "immediate_actions": [
+    "Bereich möglichst nicht weiter nutzen und nicht unter der Stelle aufhalten, wenn Material bereits weich oder locker wirkt.",
+    "Falls darunter Elektrik, Leuchten oder Leitungen sitzen: Strom zum betroffenen Bereich abschalten.",
+    "Für gute Lüftung sorgen, aber nicht die Oberfläche abbürsten oder trocken abschleifen.",
+    "Wenn die Stelle wächst, tropft oder Teile abfallen: sofort einen Fachbetrieb rufen."
+   ],
+   "warning": "Bei möglichem Schimmel und verdecktem Wasserschaden sollte die Ursache zuerst professionell geklärt werden."
+  },
+  "trade": "Sanierungsbetrieb für Wasserschäden / Maler mit Schimmelsanierung",
+  "pro_cost": {
+   "low": 300,
+   "typical": 900,
+   "high": 2500,
+   "currency": "EUR"
+  },
+  "pro_hours": 3,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose",
+    "low": 80,
+    "high": 180
+   },
+   {
+    "label": "Feuchtigkeitsmessung und Lecksuche",
+    "low": 100,
+    "high": 350
+   },
+   {
+    "label": "Sicherung, Trocknung oder kleine Instandsetzung",
+    "low": 120,
+    "high": 800
+   },
+   {
+    "label": "Schimmelbehandlung und einfache Wiederherstellung",
+    "low": 0,
+    "high": 1170
+   }
+  ],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "Wenn Sie Mieter sind, ist das meist ein Fall für den Vermieter; melden Sie den Schaden sofort schriftlich, bevor Sie etwas selbst veranlassen. Bei Eigentum kann je nach Ursache auch die Gebäudeversicherung für Folgeschäden relevant sein.",
+  "questions_for_pro": [
+   "Woher kommt die Feuchtigkeit genau, und wie wird die Ursache geprüft?",
+   "Ist die Schimmelursache nur oberflächlich oder muss die Decke teilweise geöffnet werden?",
+   "Ist Trocknung im Preis enthalten, oder wird sie separat berechnet?",
+   "Werden kontaminierte Materialien entfernt und entsorgt?",
+   "Erhalte ich einen schriftlichen Befund mit Messwerten und Sanierungsempfehlung?"
+  ],
+  "confidence": "medium",
+  "note": "Das Foto ist sehr dunkel; sichtbar ist vor allem die Verfärbung an der Decke, nicht aber die genaue Ursache oder das Ausmaß im Inneren."
+ }
+}

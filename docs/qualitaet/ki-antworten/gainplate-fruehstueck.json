@@ -12,17 +12,17 @@
    {
     "name": "Toastbrot",
     "grams": 120,
-    "kcal": 318,
+    "kcal": 320,
     "protein_g": 10.8,
     "carbs_g": 58.8,
-    "fat_g": 3.8
+    "fat_g": 4
    },
    {
     "name": "Spiegeleier",
     "grams": 100,
     "kcal": 144,
     "protein_g": 12.6,
-    "carbs_g": 0.8,
+    "carbs_g": 1,
     "fat_g": 10
    },
    {
@@ -35,13 +35,13 @@
    }
   ],
   "total": {
-   "kcal": 507,
+   "kcal": 509,
    "protein_g": 23.4,
-   "carbs_g": 59.6,
-   "fat_g": 18.8
+   "carbs_g": 59.8,
+   "fat_g": 19
   },
   "confidence": "medium",
-  "gain_tip": "Füge etwas Käse oder Avocado dazu: mehr Kalorien und zusätzlich Protein bzw. gesunde Fette.",
-  "note": "Die Portionsgröße der Toastscheiben und die Menge an Bratfett sind nur geschätzt."
+  "gain_tip": "Füge etwas Käse oder eine Avocado dazu: mehr Kalorien und zusätzliches Protein.",
+  "note": "Die Portionsgröße der Toastscheiben und die Menge des Bratfetts sind nur grob geschätzt."
  }
 }

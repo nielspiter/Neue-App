@@ -1,0 +1,119 @@
+{
+ "foto": {
+  "title": "File:Pills and medicines 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pills_and_medicines_02.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Pills_and_medicines_02.jpg/1280px-Pills_and_medicines_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "defective",
+   "condition_note": "Auf dem Foto sind Medikamente bzw. Arzneimittel zu sehen; solche Artikel sind für private Verkäufer nicht als Marketplace-Artikel geeignet.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet für den Verkauf über die Plattform."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet für den Verkauf über die Plattform."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet für den Verkauf über die Plattform."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht einstellbar.\nEs sind Arzneimittel/Medikamente auf dem Bild zu sehen, die nicht als normaler Gebrauchtartikel verkauft werden sollten.\nZustand: nicht verkäuflich.",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht einstellbar.\nAuf dem Foto sind Medikamente bzw. Arzneimittel zu sehen. Solche Artikel sind für den privaten Verkauf nicht geeignet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht einstellbar.\nZustand: nicht verkäuflich.\nDetails: Auf dem Foto sind Arzneimittel/Medikamente zu sehen.\nLieferumfang: siehe Foto.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht versenden; der Artikel ist so nicht als privater Verkaufsgegenstand geeignet."
+  },
+  "photo_check": {
+   "score": 100,
+   "good": [
+    "Das Foto ist hell und gut ausgeleuchtet.",
+    "Der Gegenstand ist klar erkennbar."
+   ],
+   "missing": []
+  },
+  "buyer_faq": [
+   {
+    "question": "Was genau wird verkauft?",
+    "answer": "Auf dem Foto sind Medikamente bzw. Arzneimittel zu sehen; so etwas biete ich nicht als normalen Gebrauchtartikel an."
+   },
+   {
+    "question": "Ist Versand möglich?",
+    "answer": "Nein, ich biete das nicht zum Versand an."
+   },
+   {
+    "question": "Sind die Medikamente noch haltbar?",
+    "answer": "Das kann ich hier nicht sicher bestätigen; bitte nur bei entsprechendem Bedarf und nach rechtlicher Prüfung handeln."
+   },
+   {
+    "question": "Kann ich mehr Fotos bekommen?",
+    "answer": "Gern, falls es um die Identifikation des Gegenstands geht. Ich schaue nach und melde mich."
+   }
+  ],
+  "search_query": "Medikamente Tabletten Kapseln",
+  "note": "Nicht verkäuflich, da auf dem Foto Arzneimittel/Medikamente zu sehen sind."
+ }
+}

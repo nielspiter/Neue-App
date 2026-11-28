@@ -1,0 +1,100 @@
+{
+ "foto": {
+  "title": "File:Peanuts, Egg, and Milk (33000737773).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peanuts,_Egg,_and_Milk_(33000737773).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg/1280px-Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Milch",
+    "amount": "ca. 250 ml im Glas",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.3
+   },
+   {
+    "name": "Ei",
+    "amount": "1 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 0.3
+   },
+   {
+    "name": "Nüsse",
+    "amount": "ca. 1 kleine Schale",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Milch-Ei-Pfannkuchen mit Nüssen",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Ei",
+     "Nüsse"
+    ],
+    "missing": [
+     "Mehl",
+     "Zucker"
+    ],
+    "steps": [
+     "Ei mit Milch verrühren.",
+     "Mehl und eine Prise Zucker zu einem glatten Teig mischen.",
+     "In einer Pfanne kleine Pfannkuchen ausbacken.",
+     "Mit den Nüssen bestreuen und servieren."
+    ],
+    "kcal_per_serving": 260
+   },
+   {
+    "title": "Süßer Milchreis mit Nüssen",
+    "minutes": 30,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse"
+    ],
+    "missing": [
+     "Milchreis",
+     "Zucker"
+    ],
+    "steps": [
+     "Milch mit Milchreis in einen Topf geben.",
+     "Bei niedriger Hitze unter Rühren weich kochen.",
+     "Nach Geschmack Zucker einrühren.",
+     "Mit den Nüssen bestreuen und warm servieren."
+    ],
+    "kcal_per_serving": 320
+   },
+   {
+    "title": "Rührei mit gerösteten Nüssen",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Nüsse"
+    ],
+    "missing": [
+     "Butter"
+    ],
+    "steps": [
+     "Nüsse grob hacken und kurz in einer Pfanne rösten.",
+     "Ei verquirlen und in die Pfanne geben.",
+     "Sanft stocken lassen und cremig rühren.",
+     "Mit den gerösteten Nüssen servieren."
+    ],
+    "kcal_per_serving": 180
+   }
+  ],
+  "tip": "Die Milch zuerst verbrauchen und die Nüsse trocken und luftdicht lagern."
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "foto": {
+  "title": "File:Yellow Tabby Cat Lying on the Floor.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Yellow_Tabby_Cat_Lying_on_the_Floor.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Yellow_Tabby_Cat_Lying_on_the_Floor.jpg/1280px-Yellow_Tabby_Cat_Lying_on_the_Floor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "cat",
+  "area_seen": "figure",
+  "photo_quality": "poor",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe eine Katze, aber das Foto ist sehr dunkel und zeigt keine klare Auffälligkeit.",
+  "headline": "Katze auf dem Boden, keine klare Auffälligkeit erkennbar",
+  "observations": [
+   "Ich sehe eine orange getigerte Katze in Seitenlage.",
+   "Das Foto ist sehr dunkel, daher sind Fell, Augen, Haut und Körperform kaum beurteilbar.",
+   "Ich kann keine deutliche Wunde, Schwellung oder Fehlstellung sicher erkennen."
+  ],
+  "possible_causes": [
+   {
+    "name": "keine klare Auffälligkeit sichtbar",
+    "likelihood": "likely",
+    "explanation": "Auf diesem Foto ist keine eindeutige Veränderung zu sehen."
+   },
+   {
+    "name": "harmlose Ruhe- oder Liegeposition",
+    "likelihood": "possible",
+    "explanation": "Die Katze wirkt einfach liegend und entspannt."
+   },
+   {
+    "name": "versteckte Haut- oder Augenprobleme",
+    "likelihood": "less_likely",
+    "explanation": "Das Bild ist zu dunkel, um kleine Probleme sicher auszuschließen."
+   }
+  ],
+  "warning_signs": [
+   "Die Katze frisst oder trinkt schlecht.",
+   "Sie wirkt sehr matt, versteckt sich oder atmet auffällig.",
+   "Es kommt zu Hinken, Erbrechen oder plötzlicher Schwäche.",
+   "Du siehst eine Schwellung, Blutung oder ein Auge, das geschlossen bleibt."
+  ],
+  "until_vet": [
+   "Mach bitte bei gutem Licht ein neues Foto von der Seite und von vorn.",
+   "Beobachte Fressen, Trinken, Atmung und Verhalten.",
+   "Halte die Katze ruhig und warm, wenn sie sich ungewöhnlich verhält."
+  ],
+  "vet_questions": [
+   "Seit wann fällt dir etwas auf?",
+   "Frisst, trinkt und benutzt sie das Katzenklo normal?",
+   "Gibt es Hinken, Husten, Erbrechen oder eine Schwellung?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Das Foto ist sehr dunkel, darum ist die Beurteilung stark eingeschränkt."
+ }
+}

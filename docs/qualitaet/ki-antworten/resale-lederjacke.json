@@ -20,7 +20,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Schäden erkennbar, eine genaue Beurteilung ist aber nur eingeschränkt möglich."
+   "summary": "Der Zustand wirkt insgesamt gut; sichtbare Gebrauchsspuren sind auf dem Foto nicht eindeutig erkennbar. Details wie Innenetikett, Größe und eventuelle Abnutzung sind nicht sichtbar."
   },
   "price": {
    "low": 25,
@@ -33,45 +33,45 @@
     "marketplace": "vinted",
     "low": 25,
     "typical": 45,
-    "high": 65,
+    "high": 70,
     "sell_days": 14,
-    "note": "Gut für Fashion-Käufer, wenn die Jacke schön fotografiert und sauber beschrieben ist."
+    "note": "Gut für modische Lederjacken und schnellere Verkäufe an Privatkäufer."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 20,
     "typical": 40,
-    "high": 60,
-    "sell_days": 10,
-    "note": "Lokal oft schneller verkäuflich, aber meist mit etwas mehr Verhandlung."
+    "high": 65,
+    "sell_days": 21,
+    "note": "Lokal oft gut verkäuflich, aber meist mit etwas Verhandlungsspielraum."
    },
    {
     "marketplace": "ebay",
-    "low": 30,
+    "low": 25,
     "typical": 50,
-    "high": 70,
-    "sell_days": 21,
-    "note": "Sinnvoll, wenn die Jacke vintage wirkt oder mehr Interessenten überregional erreicht werden sollen."
+    "high": 75,
+    "sell_days": 28,
+    "note": "Geeignet, wenn die Jacke besser fotografiert und bundesweit angeboten wird."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Lederjacke, Gr. unbekannt",
-   "description": "Schwarze Jacke aus Leder in gutem gebrauchten Zustand. Größe ist nicht erkennbar, bitte den Fotos entnehmen. Material: Leder. Keine klaren Schäden auf dem Foto sichtbar. Privatverkauf.",
+   "title": "Schwarze Lederjacke, schwarz",
+   "description": "Schwarze Jacke aus Leder, Größe nicht erkennbar. Der Zustand wirkt gut und ohne klar sichtbare Schäden auf dem Foto. Bitte beachte: Auf den Bildern sind keine Etiketten, Maße oder ein Markenname erkennbar. Privatverkauf.",
    "hashtags": [
     "lederjacke",
     "schwarz",
     "jacke",
-    "vintage",
-    "gebraucht"
+    "leder",
+    "vintage"
    ]
   },
   "tips": [
-   "Etikett, Größe und Innenfutter fotografieren, falls vorhanden.",
-   "Die Jacke reinigen und glatt aufhängen, damit das Leder besser wirkt.",
-   "Mehrere Detailfotos von Reißverschlüssen und Nähten einstellen."
+   "Etikett und Größenlabel fotografieren, falls vorhanden.",
+   "Die Jacke glatt aufhängen und bei Tageslicht von vorne und innen fotografieren.",
+   "Als Lederjacke mit klaren Nahaufnahmen von Reißverschlüssen und Nähten einstellen."
   ],
   "search_query": "schwarze Lederjacke",
-  "note": "Marke, Größe und genauer Stil sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+  "note": "Marke, Größe und genaue Lederart sind nicht erkennbar, daher nur konservativ geschätzt."
  }
 }

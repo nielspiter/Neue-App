@@ -1,0 +1,61 @@
+{
+ "foto": {
+  "title": "File:Human–canine friendship - girl hugging her dog tightly at golden hour in Laos.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Human%E2%80%93canine_friendship_-_girl_hugging_her_dog_tightly_at_golden_hour_in_Laos.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Human%E2%80%93canine_friendship_-_girl_hugging_her_dog_tightly_at_golden_hour_in_Laos.jpg/1280px-Human%E2%80%93canine_friendship_-_girl_hugging_her_dog_tightly_at_golden_hour_in_Laos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "figure",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe keinen klaren Notfall und der Hund wirkt auf dem Foto ruhig.",
+  "headline": "Hund in schlanker, ruhiger Körperhaltung",
+  "observations": [
+   "Der Hund sitzt frontal und ist gut zu sehen.",
+   "Die Figur wirkt eher schlank, mit wenig sichtbarem Fettpolster.",
+   "Das Fell wirkt kurz und gleichmäßig.",
+   "Ich sehe keine klare Wunde, Schwellung oder starke Auffälligkeit."
+  ],
+  "possible_causes": [
+   {
+    "name": "schlanke Körperform",
+    "likelihood": "likely",
+    "explanation": "Die Figur kann einfach schlank sein, wenn Rippen und Taille nicht deutlich hervortreten."
+   },
+   {
+    "name": "zu wenig Körperfett",
+    "likelihood": "possible",
+    "explanation": "Wenn du Rippen, Wirbelsäule oder Hüften deutlich fühlst oder sie sichtbar sind, könnte er zu dünn sein."
+   },
+   {
+    "name": "normale Anatomie mit kurzem Fell",
+    "likelihood": "possible",
+    "explanation": "Kurzes Fell und die Haltung können den Körper schlanker wirken lassen."
+   }
+  ],
+  "warning_signs": [
+   "Wenn er schnell abnimmt oder schlecht frisst.",
+   "Wenn Rippen, Hüften oder Wirbelsäule deutlich sichtbar werden.",
+   "Wenn er matt wirkt, erbricht oder Durchfall hat."
+  ],
+  "until_vet": [
+   "Mach in 1 bis 2 Wochen ein neues Foto im gleichen Licht.",
+   "Vergleiche, ob Taille, Rippen und Hüften gleich bleiben.",
+   "Achte darauf, ob er normal frisst, trinkt und aktiv ist."
+  ],
+  "vet_questions": [
+   "Ist die Körperkondition für Alter und Größe passend?",
+   "Sollte sein Gewicht regelmäßig kontrolliert werden?",
+   "Gibt es Anzeichen, dass er zu dünn ist oder Muskelmasse verliert?"
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 4,
+   "summary": "Die Körperform wirkt eher schlank, aber nicht klar krankhaft mager."
+  },
+  "note": "Ich beurteile nur das Foto; die Körperkondition kann je nach Haltung und Fell täuschen."
+ }
+}

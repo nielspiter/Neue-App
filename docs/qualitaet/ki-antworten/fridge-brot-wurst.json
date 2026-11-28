@@ -1,0 +1,154 @@
+{
+ "foto": {
+  "title": "File:Pizza Bread - Sausage and Red Wine.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pizza_Bread_-_Sausage_and_Red_Wine.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Pizza_Bread_-_Sausage_and_Red_Wine.jpg/1280px-Pizza_Bread_-_Sausage_and_Red_Wine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Zwiebelbrot/Toast mit Belag",
+    "amount": "1 belegte Scheibe auf dem Teller",
+    "category": "grains",
+    "use_within_days": 1,
+    "est_value": 1.5
+   },
+   {
+    "name": "Aufschnitt/Wurstplatte",
+    "amount": "mehrere Scheiben auf dem Teller",
+    "category": "meat_fish",
+    "use_within_days": 2,
+    "est_value": 4
+   },
+   {
+    "name": "Käseplatte",
+    "amount": "mehrere Stücke auf dem Teller",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 5
+   },
+   {
+    "name": "Butter/Margarine",
+    "amount": "1 geöffnete Dose/Schale",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 1.5
+   },
+   {
+    "name": "Tomate",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 0.5
+   },
+   {
+    "name": "Zwiebel",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 0.3
+   },
+   {
+    "name": "Knoblauch",
+    "amount": "1 Knolle",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 0.7
+   },
+   {
+    "name": "Brotstangen/Grissini",
+    "amount": "eine kleine Schale",
+    "category": "grains",
+    "use_within_days": 7,
+    "est_value": 1.5
+   },
+   {
+    "name": "Getränke/Wein",
+    "amount": "mehrere Gläser und eine Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 12
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Herzhafte Käse-Wurst-Toastbrote",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Käseplatte",
+     "Aufschnitt/Wurstplatte",
+     "Butter/Margarine",
+     "Zwiebelbrot/Toast mit Belag",
+     "Zwiebel"
+    ],
+    "missing": [
+     "Senf",
+     "Frische Kräuter"
+    ],
+    "steps": [
+     "Ofen oder Grill auf mittlere Hitze vorheizen.",
+     "Toast oder Brot mit Butter bestreichen und auf ein Blech legen.",
+     "Mit Wurst, Käse und dünnen Zwiebelscheiben belegen.",
+     "5–8 Minuten überbacken, bis der Käse schmilzt.",
+     "Sofort servieren und nach Wunsch mit etwas Pfeffer abschließen."
+    ],
+    "kcal_per_serving": 520
+   },
+   {
+    "title": "Warme Käse-Wurst-Pfanne mit Tomate und Zwiebel",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Aufschnitt/Wurstplatte",
+     "Käseplatte",
+     "Tomate",
+     "Zwiebel",
+     "Knoblauch",
+     "Butter/Margarine"
+    ],
+    "missing": [
+     "Eier",
+     "Brot"
+    ],
+    "steps": [
+     "Zwiebel und Knoblauch fein schneiden, Tomate würfeln.",
+     "In einer Pfanne Butter erhitzen und Zwiebel glasig braten.",
+     "Wurstscheiben kurz mitbraten, dann Tomate dazugeben.",
+     "Käse darüberlegen und mit Deckel 2–3 Minuten schmelzen lassen.",
+     "Mit Brot oder Grissini servieren."
+    ],
+    "kcal_per_serving": 430
+   },
+   {
+    "title": "Käse- und Aufschnittplatte mit warmem Knoblauchbrot",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Käseplatte",
+     "Aufschnitt/Wurstplatte",
+     "Brotstangen/Grissini",
+     "Butter/Margarine",
+     "Knoblauch"
+    ],
+    "missing": [
+     "Frisches Brot"
+    ],
+    "steps": [
+     "Knoblauch fein reiben oder sehr klein hacken.",
+     "Butter mit Knoblauch verrühren und auf Brot oder Grissini streichen.",
+     "Käse und Aufschnitt auf einer Platte anrichten.",
+     "Alles zusammen mit den vorbereiteten Scheiben servieren.",
+     "Optional mit etwas Zwiebel oder Tomate ergänzen."
+    ],
+    "kcal_per_serving": 390
+   }
+  ],
+  "tip": "Verbrauche die belegten Brote, Wurst und den offenen Käse zuerst, da sie am schnellsten verderben."
+ }
+}

@@ -8,24 +8,28 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "",
-   "brand": "",
-   "category": "",
+   "title": "Hamilton Beach Toasterofen",
+   "brand": "Hamilton Beach",
+   "category": "Küchengerät",
    "size": "",
-   "color": "",
+   "color": "Weiß",
    "material": "",
    "audience": "unknown"
   },
-  "brand_confidence": "low",
+  "brand_confidence": "medium",
   "condition": {
-   "grade": "good",
-   "flaws": [],
-   "summary": "Kein Modeartikel erkennbar. Es handelt sich um einen gebrauchten Toaster/kleinen Ofen mit sichtbarer Abnutzung und Verschmutzung, aber ohne klar erkennbare gravierende Beschädigung."
+   "grade": "fair",
+   "flaws": [
+    "sichtbare Vergilbung",
+    "Rost/Verfärbungen an der Türkante",
+    "deutliche Gebrauchsspuren im Innenraum"
+   ],
+   "summary": "Gebraucht mit klar sichtbaren Alterungs- und Gebrauchsspuren. Funktion ist auf dem Foto nicht prüfbar, daher vorsichtig bewertet."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 5,
+   "typical": 15,
+   "high": 25,
    "currency": "EUR"
   },
   "markets": [
@@ -34,38 +38,43 @@
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für Vinted, da kein Fashion-Artikel."
+    "sell_days": 999,
+    "note": "Für Küchenkleingeräte auf Vinted eher ungeeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für Kleinanzeigen in dieser Kategorie ohne genauere Geräteangaben."
+    "low": 5,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Gut für lokale Abholung bei sperrigen, günstigen Haushaltsgeräten."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für eBay als Mode-Resale-Schätzung; genaue Gerätekategorie fehlt."
+    "low": 8,
+    "typical": 18,
+    "high": 28,
+    "sell_days": 21,
+    "note": "Erreicht mehr Käufer, aber Versand lohnt sich nur bei niedrigem Preis."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "Kein Modeartikel auf dem Foto erkennbar. Daher keine belastbare Mode-Resale-Schätzung möglich. Bitte ein besseres Foto oder die genaue Artikelart senden. Private sale.",
-   "hashtags": []
+   "title": "Hamilton Beach Toasterofen weiß",
+   "description": "Hamilton Beach Toasterofen in Weiß. Gebraucht, mit sichtbaren Vergilbungen und Rost/Verfärbungen an der Türkante. Der Innenraum zeigt deutliche Gebrauchsspuren. Privatverkauf.",
+   "hashtags": [
+    "Toasterofen",
+    "HamiltonBeach",
+    "Küchengerät",
+    "gebraucht"
+   ]
   },
   "tips": [
-   "Für eine genaue Bewertung bitte die genaue Geräteart und das Typenschild fotografieren.",
-   "Vor dem Verkauf gründlich reinigen und innen wie außen sauber fotografieren.",
-   "Falls es funktioniert, den Funktionszustand in der Anzeige klar angeben."
+   "Gründlich reinigen und die Türkante sowie den Innenraum extra fotografieren.",
+   "Funktionstest mit Foto oder Video ergänzen, wenn das Gerät heizt.",
+   "Am besten als Abholung anbieten, da das Gerät günstig und sperrig ist."
   ],
-  "search_query": "",
-  "note": "Das Bild zeigt kein Kleidungsstück, keine Schuhe, Tasche oder Accessoire, sondern ein Küchengerät."
+  "search_query": "Hamilton Beach Toasterofen",
+  "note": "Die Funktion ist auf dem Foto nicht erkennbar, deshalb ist die Schätzung konservativ."
  }
 }

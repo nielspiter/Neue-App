@@ -1,0 +1,87 @@
+{
+ "foto": {
+  "title": "File:WMW business card.png",
+  "page": "https://commons.wikimedia.org/wiki/File:WMW_business_card.png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/WMW_business_card.png/1280px-WMW_business_card.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Vergilbung",
+    "Fleckigkeit",
+    "sichtbare Alterung",
+    "abgeriebene Kanten"
+   ],
+   "summary": "Das Foto zeigt keine Trading Card, sondern vermutlich eine alte Visitenkarte oder Firmenkarte; daher ist keine seriöse Kartenzuordnung oder Preisermittlung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da keine Sammelkarte erkennbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nur als historisches Papierdokument relevant, nicht als Trading Card."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Allenfalls als Sammlerstück aus Papier, nicht als Sammelkarte."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Eine Grading-Einreichung ist hier nicht sinnvoll, da keine Trading Card erkennbar ist."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Es handelt sich sehr wahrscheinlich um eine bedruckte Karte/Visitenkarte; bitte prüfen, ob vielleicht die Rückseite oder weitere Seiten eine echte Sammelkarte zeigen."
+  },
+  "care_tips": [
+   "In eine säurefreie Hülle legen, um weiteres Vergilben zu vermeiden.",
+   "Vor Licht und Feuchtigkeit schützen.",
+   "Nicht reinigen oder reiben, da die Oberfläche empfindlich wirkt."
+  ],
+  "search_query": "W. M. Wilson Karte",
+  "note": "Das Objekt ist keine Trading Card, daher ist nur eine sehr grobe Einordnung möglich."
+ }
+}

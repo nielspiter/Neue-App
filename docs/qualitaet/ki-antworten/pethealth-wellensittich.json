@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Budgerigar- Mount Hope.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Budgerigar-_Mount_Hope.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Budgerigar-_Mount_Hope.jpg/1280px-Budgerigar-_Mount_Hope.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "poor",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Foto ist kein Tier erkennbar, nur viele Vögel/Bewegungsunschärfe im Bild.",
+  "headline": "Kein Tier klar sichtbar",
+  "observations": [
+   "Ich sehe kein einzelnes Haustier im Bild.",
+   "Das Foto zeigt viele Vögel in Bewegung oder ein Muster, aber kein klar erkennbares Tier.",
+   "Ich kann deshalb keine Haut, Augen, Ohren, Zähne oder Pfoten beurteilen."
+  ],
+  "possible_causes": [],
+  "warning_signs": [],
+  "until_vet": [
+   "Lade bitte ein neues Foto von deinem Tier hoch.",
+   "Nimm es bei gutem Licht und aus kurzer Nähe auf.",
+   "Zeige die betroffene Stelle deutlich und scharf."
+  ],
+  "vet_questions": [
+   "Was genau soll ich auf dem Foto beurteilen lassen?",
+   "Gibt es eine Stelle am Tier, die dir Sorgen macht?"
+  ],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Das Bild enthält kein klar sichtbares Haustier; bitte ein deutliches Foto senden."
+ }
+}

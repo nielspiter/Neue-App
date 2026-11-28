@@ -1,0 +1,50 @@
+{
+ "foto": {
+  "title": "File:Angry teddy bear.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Angry_teddy_bear.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Angry_teddy_bear.jpg/1280px-Angry_teddy_bear.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Foto ist kein echtes Tier zu sehen, nur ein Stofftier.",
+  "headline": "Kein Tier auf dem Foto sichtbar",
+  "observations": [
+   "Zu sehen ist ein Stofftier mit weißem Fell.",
+   "Es sind keine echten Körpermerkmale eines Tieres erkennbar.",
+   "Ich kann daher keine gesundheitlichen Auffälligkeiten beurteilen."
+  ],
+  "possible_causes": [
+   {
+    "name": "kein Tier im Bild",
+    "likelihood": "likely",
+    "explanation": "Das Foto zeigt ein Kuscheltier, nicht ein lebendes Tier."
+   }
+  ],
+  "warning_signs": [
+   "Wenn du ein echtes Tier prüfen willst, schick bitte ein Foto vom Tier selbst.",
+   "Bei Atemnot, Schwäche oder Verletzungen des echten Tieres bitte sofort zum Tierarzt.",
+   "Wenn dein Tier auffällig ist und du kein gutes Foto hast, lass es direkt ansehen."
+  ],
+  "until_vet": [
+   "Schicke ein klares Foto vom echten Tier bei gutem Licht.",
+   "Zeige möglichst die betroffene Stelle nah und scharf.",
+   "Falls dein Tier Beschwerden hat, beobachte es genau und suche bei Verschlechterung einen Tierarzt auf."
+  ],
+  "vet_questions": [
+   "Welche Stelle ist beim echten Tier betroffen?",
+   "Seit wann besteht das Problem?",
+   "Frisst, trinkt und verhält sich dein Tier normal?"
+  ],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Auf dem Bild ist nur ein Plüschtier zu sehen, daher ist keine Tierbeurteilung möglich."
+ }
+}

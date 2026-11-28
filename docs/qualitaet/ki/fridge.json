@@ -1,0 +1,22 @@
+{
+ "app": "Restlos",
+ "recipe": "fridge",
+ "stand": "2026-11-28 18:31 UTC",
+ "erkennungsrate": 0.875,
+ "faelle_positiv": 16,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 4,
+ "dauer_mittel_s": 3.7,
+ "dauer_max_s": 6.1,
+ "tokens_ein_mittel": 1487,
+ "tokens_aus_mittel": 578,
+ "kosten_cent_mittel": 0.35,
+ "wiederholbarkeit": {
+  "same": 5,
+  "of": 5,
+  "max_spread": 1.196,
+  "problems": [
+   "Wiederholung: Zahlen streuen bis 120%"
+  ]
+ }
+}

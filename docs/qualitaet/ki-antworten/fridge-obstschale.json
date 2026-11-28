@@ -1,0 +1,108 @@
+{
+ "foto": {
+  "title": "File:Fruit bowl paityns kitchen.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fruit_bowl_paityns_kitchen.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Fruit_bowl_paityns_kitchen.jpg/1280px-Fruit_bowl_paityns_kitchen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Äpfel",
+    "amount": "4 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 2.8
+   },
+   {
+    "name": "Avocados",
+    "amount": "2 Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 3
+   },
+   {
+    "name": "Nektarinen/ Pfirsiche",
+    "amount": "3 Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2.4
+   },
+   {
+    "name": "Zitrone",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 0.8
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Fruchtsalat mit Zitrone",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Äpfel",
+     "Avocados",
+     "Nektarinen/ Pfirsiche",
+     "Zitrone"
+    ],
+    "missing": [],
+    "steps": [
+     "Äpfel und Nektarinen waschen, entkernen und würfeln.",
+     "Avocados schälen, entkernen und in Stücke schneiden.",
+     "Alles in eine Schüssel geben und mit Zitronensaft mischen.",
+     "Kurz ziehen lassen und kalt servieren."
+    ],
+    "kcal_per_serving": 220
+   },
+   {
+    "title": "Avocado-Obst-Bowl",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Avocados",
+     "Äpfel",
+     "Zitrone"
+    ],
+    "missing": [
+     "Joghurt",
+     "Honig"
+    ],
+    "steps": [
+     "Avocados mit Zitronensaft zerdrücken oder in Scheiben schneiden.",
+     "Äpfel klein würfeln oder hobeln.",
+     "Obst in Schalen anrichten und Avocado darauf geben.",
+     "Nach Wunsch mit Joghurt und etwas Honig toppen."
+    ],
+    "kcal_per_serving": 240
+   },
+   {
+    "title": "Warmer Apfel-Nektarinen-Salat mit Avocado",
+    "minutes": 20,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Äpfel",
+     "Nektarinen/ Pfirsiche",
+     "Avocados",
+     "Zitrone"
+    ],
+    "missing": [
+     "Nüsse"
+    ],
+    "steps": [
+     "Äpfel und Nektarinen in Spalten schneiden.",
+     "Fruchtstücke in einer Pfanne kurz anrösten, bis sie leicht weich sind.",
+     "Avocado würfeln und mit etwas Zitronensaft mischen.",
+     "Alles auf Tellern anrichten und nach Wunsch mit Nüssen bestreuen."
+    ],
+    "kcal_per_serving": 260
+   }
+  ],
+  "tip": "Die Avocados am besten zuerst verwenden und die Früchte getrennt lagern, damit sie nicht zu schnell nachreifen."
+ }
+}

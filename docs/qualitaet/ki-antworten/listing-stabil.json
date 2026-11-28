@@ -1,0 +1,164 @@
+{
+ "foto": {
+  "title": "File:Man playing an acoustic brazilian guitar (Violão) on Marco Zero Square, Refice, Pernambuco, Brazil.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Man_playing_an_acoustic_brazilian_guitar_(Viol%C3%A3o)_on_Marco_Zero_Square,_Refice,_Pernambuco,_Brazil.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Man_playing_an_acoustic_brazilian_guitar_%28Viol%C3%A3o%29_on_Marco_Zero_Square%2C_Refice%2C_Pernambuco%2C_Brazil.jpg/1280px-Man_playing_an_acoustic_brazilian_guitar_%28Viol%C3%A3o%29_on_Marco_Zero_Square%2C_Refice%2C_Pernambuco%2C_Brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Saiteninstrument mit Resonator",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Gebrauchsspuren sind sichtbar, das Instrument wirkt vollständig und spielbereit, soweit auf dem Foto erkennbar.",
+   "details": [
+    {
+     "label": "Typ",
+     "value": "Saiteninstrument"
+    },
+    {
+     "label": "Bauart",
+     "value": "mit Resonator/Schallkörper"
+    },
+    {
+     "label": "Farbe",
+     "value": "helles Holz und Metall"
+    },
+    {
+     "label": "Saiten",
+     "value": "mehrere Saiten"
+    },
+    {
+     "label": "Zustand",
+     "value": "gebraucht"
+    }
+   ],
+   "flaws": [
+    "sichtbare Gebrauchsspuren am Korpus",
+    "Abnutzung an Oberflächen und Griffbereich"
+   ],
+   "included": [
+    "Instrument"
+   ]
+  },
+  "price": {
+   "low": 80,
+   "typical": 140,
+   "high": 220,
+   "currency": "EUR"
+  },
+  "asking_price": 159,
+  "min_price": 90,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 70,
+    "typical": 120,
+    "high": 180,
+    "sell_days": 30,
+    "note": "Eher Nische, aber mit Versand für Sammler und Musiker noch verkäuflich."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 80,
+    "typical": 140,
+    "high": 220,
+    "sell_days": 21,
+    "note": "Lokale Käufer für Instrumente und Abholung sind hier am sinnvollsten."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 90,
+    "typical": 150,
+    "high": 240,
+    "sell_days": 28,
+    "note": "Bundesweite Suche hilft bei speziellen Instrumenten und Sammlern."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "Saiteninstrument mit Resonator",
+    "description": "Besonderes Saiteninstrument mit Resonator/Schallkörper.\nGebraucht mit sichtbaren Gebrauchsspuren, siehe Foto.\nVerkauf wie abgebildet.\nZustand: gut bis gebraucht.",
+    "category": "Sonstiges > Musikinstrumente",
+    "condition_label": "Gut",
+    "keywords": [
+     "saiteninstrument",
+     "resonator",
+     "instrument",
+     "gebraucht"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Saiteninstrument mit Resonator, gebraucht",
+    "description": "Verkaufe ein Saiteninstrument mit Resonator/Schallkörper, wie auf den Fotos zu sehen.\nGebrauchter Zustand mit sichtbaren Gebrauchsspuren am Korpus und am Bereich der Oberfläche.\nIm Lieferumfang ist nur das abgebildete Instrument enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Musikinstrumente",
+    "condition_label": "Gut",
+    "keywords": [
+     "saiteninstrument",
+     "resonator",
+     "instrument",
+     "gebraucht"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "Saiteninstrument mit Resonator gebraucht schallkörper instrument",
+    "description": "Besonderes Saiteninstrument mit Resonator im gebrauchten Zustand.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren.\nDetails: Saiteninstrument, Resonator/Schallkörper, mehrsaitig, helles Holz/Metall.\nLieferumfang: nur das abgebildete Instrument.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Musikinstrumente & Zubehör > Saiteninstrumente",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "saiteninstrument",
+     "resonator",
+     "musikinstrument",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 5,
+   "packing_tip": "Zum Schutz die Saiten entspannen und das Instrument in eine gepolsterte Decke oder einen Karton mit viel Füllmaterial legen."
+  },
+  "photo_check": {
+   "score": 48,
+   "good": [
+    "Das Instrument ist klar als Hauptmotiv erkennbar.",
+    "Der besondere Resonator fällt sofort auf."
+   ],
+   "missing": [
+    "Gesamtansicht ohne Hand",
+    "Foto von Vorder- und Rückseite komplett",
+    "Nahaufnahme von eventuellen Schäden oder Etiketten"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist das Instrument vollständig?",
+    "answer": "Auf dem Foto wirkt es vollständig, ich prüfe gern bei Bedarf noch einmal Details."
+   },
+   {
+    "question": "Sind Markenname oder Modell bekannt?",
+    "answer": "Ich kann auf dem Foto keinen sicheren Marken- oder Modellschriftzug erkennen."
+   },
+   {
+    "question": "Gibt es Schäden oder Risse?",
+    "answer": "Ich sehe Gebrauchsspuren, aber keinen klaren Bruch auf dem Foto. Ich schaue gern noch einmal genauer nach."
+   },
+   {
+    "question": "Ist Versand möglich?",
+    "answer": "Wegen der Größe ist Abholung am sinnvollsten, Versand kann ich bei Interesse prüfen."
+   }
+  ],
+  "search_query": "saiteninstrument resonator",
+  "note": "Marke und genaues Modell sind auf dem Foto nicht erkennbar, daher konservativ bepreist."
+ }
+}

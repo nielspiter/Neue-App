@@ -1,0 +1,87 @@
+{
+ "foto": {
+  "title": "File:Branch Rickey (1914 baseball card).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Branch_Rickey_(1914_baseball_card).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/20/Branch_Rickey_%281914_baseball_card%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "RICKEY, St. Louis - Americana",
+   "name_en": "JACK RICKEY",
+   "game": "sports",
+   "set_name": "Cracker Jack Ball Players",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": "1915"
+  },
+  "identification_confidence": "medium",
+  "condition": {
+   "grade": "good",
+   "centering": 7,
+   "corners": 3,
+   "edges": 3,
+   "surface": 4,
+   "flaws": [
+    "starke Abnutzung an Kanten und Ecken",
+    "deutliche Alterung/Verfärbung",
+    "sichtbare Oberflächenabnutzung",
+    "mögliche kleine Knicke oder Druckspuren sind wegen der Bildqualität nicht sicher auszuschließen"
+   ],
+   "summary": "Das Motiv passt zu einem frühen Cracker Jack Baseball-Spieler; der Zustand wirkt deutlich gebraucht, aber die Fotoqualität lässt kleine Schäden nicht sicher beurteilen."
+  },
+  "price": {
+   "low": 350,
+   "typical": 650,
+   "high": 1100,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für so alte Sportkarten kaum der relevante Markt; dort werden solche Stücke selten sinnvoll gehandelt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 300,
+    "typical": 650,
+    "high": 1200,
+    "sell_days": 60,
+    "note": "Am ehesten passende Plattform für seltene Vintage-Sportkarten mit Sammlerbasis."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 250,
+    "typical": 500,
+    "high": 900,
+    "sell_days": 90,
+    "note": "Lokale Käufer zahlen meist weniger, kann aber für direkte Sammler interessant sein."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "PSA 2–3",
+   "graded_value": 0,
+   "reason": "In diesem sichtbaren Zustand ist eine professionelle Gradierung eher nicht wertsteigernd genug für eine sichere Schätzung."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Bei so alten Karten sollte man Druckbild, Papier, Rückseite und eventuelle Reprints genau prüfen; aus dem Foto allein ist Echtheit nicht sicher."
+  },
+  "care_tips": [
+   "Nur in eine säurefreie Hülle und Toploader oder Card Saver stecken.",
+   "Nicht reinigen oder geradebiegen, um keine weiteren Schäden zu verursachen.",
+   "Vor dem Verkauf Rückseite, Maße und Druckdetails dokumentieren."
+  ],
+  "search_query": "Cracker Jack Rickey 1915",
+  "note": "Die genaue Spielerbezeichnung ist auf dem Foto nur teilweise lesbar, daher bleibt die Identifikation leicht unsicher."
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "foto": {
+  "title": "File:Kitchen wall in Bud Fields' house, Hale County, Alabama, 8c52253.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kitchen_wall_in_Bud_Fields%27_house,_Hale_County,_Alabama,_8c52253.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Kitchen_wall_in_Bud_Fields%27_house%2C_Hale_County%2C_Alabama%2C_8c52253.jpg/1280px-Kitchen_wall_in_Bud_Fields%27_house%2C_Hale_County%2C_Alabama%2C_8c52253.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Starke Feuchte- und Schimmelspuren an Holzwand",
+   "category": "damp_mold",
+   "summary": "Auf den Holzbohlen sind deutliche dunkle Feuchte-/Schmutzspuren, Verfärbungen und mögliche Schimmelstellen zu sehen. Das Material wirkt bereits geschädigt; an mehreren Fugen und Rissen scheint Feuchtigkeit eingedrungen zu sein.",
+   "likely_cause": "Am wahrscheinlichsten dringt seit längerer Zeit Feuchtigkeit von außen oder aus einer undichten Stelle ein, wodurch das Holz verfärbt und stellenweise bereits befallen oder verrottet ist."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Wenn das nicht behoben wird, verschlimmern sich Holzschäden und möglicher Schimmelbefall weiter und es kann zu Fäulnis, Geruch und teureren Folgeschäden kommen.",
+  "safety": {
+   "hazard": "mold",
+   "pro_only": false,
+   "immediate_actions": [
+    "Bereich möglichst trocken halten und bei Regen/Wasserzutritt die Ursache eingrenzen.",
+    "Wenn sichtbarer Schimmel oder muffiger Geruch vorhanden ist, Kontakt und Aufwirbeln vermeiden.",
+    "Für gute Lüftung sorgen, ohne den betroffenen Bereich unnötig zu bearbeiten."
+   ],
+   "warning": "Feuchtigkeit kann verdeckte Holzschäden und Schimmel verursachen, die ohne Ursachenbeseitigung schnell größer werden."
+  },
+  "trade": "Zimmerer / Holzschutz-Fachbetrieb",
+  "pro_cost": {
+   "low": 250,
+   "typical": 750,
+   "high": 2200,
+   "currency": "EUR"
+  },
+  "pro_hours": 4,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose",
+    "low": 80,
+    "high": 150
+   },
+   {
+    "label": "Arbeitszeit für Freilegung, Prüfung und Kleinreparatur",
+    "low": 120,
+    "high": 600
+   },
+   {
+    "label": "Materialien, Holzschutz und Abdichtungsarbeiten",
+    "low": 50,
+    "high": 800
+   },
+   {
+    "label": "Entsorgung / Zusatzaufwand bei verdecktem Schaden",
+    "low": 0,
+    "high": 650
+   }
+  ],
+  "diy": {
+   "verdict": "hard",
+   "cost_low": 30,
+   "cost_high": 120,
+   "minutes": 180,
+   "tools": [
+    "Schutzhandschuhe",
+    "FFP2-Maske",
+    "Spachtel",
+    "Bürste",
+    "Eimer",
+    "Pinsel",
+    "Schraubendreher",
+    "Feuchtemessgerät optional"
+   ],
+   "materials": [
+    "Holzschutzmittel",
+    "Schleifpapier",
+    "dichtendes Reparaturmaterial je nach Ursache",
+    "Kreppband und Folie"
+   ],
+   "steps": [
+    "Nur wenn der Bereich trocken und sicher zugänglich ist: Oberfläche nicht unnötig aufwirbeln, Handschuhe und FFP2-Maske anlegen.",
+    "Lose, beschädigte Farbreste oder verschmutzte Stellen vorsichtig entfernen.",
+    "Sichtbare Ursache für Feuchtigkeit suchen: undichte Fuge, Riss, offene Stelle oder tropfendes Wasser.",
+    "Kleine offene Stellen provisorisch abdichten und die Fläche gründlich trocknen lassen.",
+    "Danach mit geeignetem Holzschutz behandeln und beobachten, ob die Feuchte wiederkommt.",
+    "Wenn die Verfärbungen weich, bröselig oder größer werden, den Bereich vom Fachbetrieb prüfen lassen."
+   ],
+   "stop_if": [
+    "Das Holz ist weich, bröselig oder gibt nach.",
+    "Es riecht deutlich muffig oder es sind aktive Feuchtigkeitsstellen sichtbar.",
+    "Die Ursache der Feuchtigkeit ist nicht klar erkennbar."
+   ]
+  },
+  "who_pays": "",
+  "questions_for_pro": [
+   "Woher kommt die Feuchtigkeit genau, und ist die Ursache vollständig behoben?",
+   "Ist nur eine Oberflächenreparatur nötig oder muss geschädigtes Holz ersetzt werden?",
+   "Sind Schimmel- oder Holzschutzmaßnahmen im Angebot enthalten?",
+   "Ist die Entsorgung von beschädigtem Material enthalten?",
+   "Gibt es eine Gewährleistung auf die Abdichtung bzw. Reparatur?"
+  ],
+  "confidence": "medium",
+  "note": "Auf dem Foto ist die eigentliche Feuchtigkeitsquelle nicht zu sehen; entscheidend ist, ob das Holz nur verfärbt oder schon weich geschädigt ist."
+ }
+}

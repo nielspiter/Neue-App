@@ -1,0 +1,118 @@
+{
+ "foto": {
+  "title": "File:Cat playing with a lizard.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cat_playing_with_a_lizard.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Cat_playing_with_a_lizard.jpg/1280px-Cat_playing_with_a_lizard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist kein verkaufbares Produkt zu sehen, sondern eine Katze mit einem kleinen Tier davor.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkaufbar, da kein Artikel erkennbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkaufbar, da kein Artikel erkennbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkaufbar, da kein Artikel erkennbar ist."
+   }
+  ],
+  "best_market": "vinted",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf diesem Foto ist kein verkaufbarer Gegenstand zu sehen.\nZu sehen sind eine Katze und ein kleines Tier im Hintergrund.\nFalls du einen Artikel verkaufen möchtest, lade bitte Fotos vom Gegenstand selbst hoch.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein verkaufbarer Artikel erkennbar.\nZu sehen sind eine Katze und ein kleines Tier, aber kein Angebot für einen Verkauf.\nBitte lade Fotos vom eigentlichen Gegenstand hoch.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein verkaufbarer Artikel zu erkennen.\nZustand: Nicht zutreffend\nDetails: Zu sehen sind eine Katze und ein kleines Tier, aber kein Verkaufsobjekt.\nLieferumfang: Kein Artikel erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Kein Versand, da kein verkaufbarer Artikel erkennbar ist."
+  },
+  "photo_check": {
+   "score": 0,
+   "good": [
+    "Das Motiv ist scharf und gut erkennbar."
+   ],
+   "missing": [
+    "Foto vom eigentlichen Verkaufsartikel",
+    "Nahaufnahme von Marke/Etikett",
+    "Alle Seiten oder relevanten Details"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Welcher Artikel wird verkauft?",
+    "answer": "Auf dem Foto ist kein Verkaufsartikel erkennbar."
+   },
+   {
+    "question": "Gibt es Zubehör oder Verpackung?",
+    "answer": "Das lässt sich aus dem Bild nicht ableiten."
+   },
+   {
+    "question": "Ist der Zustand bekannt?",
+    "answer": "Nein, das Foto zeigt keinen verkaufbaren Gegenstand."
+   }
+  ],
+  "search_query": "kein artikel",
+  "note": "Es ist kein verkaufbarer Gegenstand zu sehen."
+ }
+}
