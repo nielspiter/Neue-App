@@ -42,6 +42,10 @@ export const recipe: AnalysisRecipe = {
       kind: oneOf("respond", "pay", "appear", "submit_documents", "objection", "other", "none"),
       description: str,
       is_estimated: bool,
+      basis: oneOf("fixed_date", "after_receipt", "after_letter_date", "none"),
+      period_amount: num,
+      period_unit: oneOf("days", "weeks", "months", "none"),
+      quote: str,
     }),
     urgency: oneOf("low", "medium", "high"),
     amounts: arr(obj({ label: str, value: num, currency: str })),
@@ -65,7 +69,13 @@ What to return:
 - letter_type: information (nothing to do), request (they want something), bill (pay money), decision (official notice / Bescheid), reminder (payment or deadline reminder), warning (dunning, threat of consequences), other.
 - summary: 2 or 3 short sentences in very plain words: who writes, why, and what it means for the reader. Address the reader directly ("you"). Short sentences, everyday words, no legal jargon (level A2-B1).
 - key_points: 2 to 5 short facts the reader must know (what was decided, what is demanded, what happens if they do nothing).
-- deadline: the most important deadline. date as YYYY-MM-DD. If the letter states a period instead of a date (e.g. "within one month of notification"), compute it from letter_date: in Germany a posted notice counts as received 4 days after the letter date; in Austria and Switzerland the delivery date counts, so assume 3 days after the letter date. Then add the period; set is_estimated to true and say in description how it was calculated and that the envelope or delivery date matters. If there is no deadline, date "" and kind "none". description: one plain sentence what must be done by then.
+- deadline: the most important deadline. The app calculates the final date itself from what you report, so report exactly what the letter says:
+  - quote: the sentence of the letter that sets the deadline, copied word for word (original language). "" if there is none.
+  - basis: "fixed_date" if a calendar date is printed (e.g. "bis zum 14.12.2026"); "after_receipt" if the period starts with delivery or notification (e.g. "innerhalb eines Monats nach Bekanntgabe", "binnen zwei Wochen nach Zustellung"); "after_letter_date" if it explicitly counts from the date of the letter; "none" if there is no deadline.
+  - period_amount and period_unit: the period as printed (e.g. 1 and "months", 14 and "days", 2 and "weeks"). For fixed_date or none use 0 and "none".
+  - date as YYYY-MM-DD: for fixed_date the printed date. For a period, your best estimate (in Germany a posted notice counts as received 4 days after the letter date; in Austria and Switzerland assume 3 days), and set is_estimated to true. If there is no deadline, date "" and kind "none".
+  - description: one plain sentence what must be done by then. Do not repeat the calculation.
+  - If you find no deadline, never suggest that nothing needs to be done; the app tells the user to read the whole letter.
 - urgency: high if money must be paid soon, a deadline is within 14 days, there is a court, enforcement, termination, eviction, benefit cut or dunning; medium if a reply or documents are needed; low if it is only information.
 - amounts: every sum that matters (to pay, refund, new rent, benefit amount) with a short label; currency as ISO code. Empty list if none.
 - references: the identifiers the reader needs when replying or paying (file number / Aktenzeichen, tax number, customer number, BG number, invoice number, IBAN of the recipient, payment reference). Copy exactly as printed. Never invent.

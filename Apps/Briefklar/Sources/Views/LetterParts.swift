@@ -55,6 +55,12 @@ struct DeadlineBanner: View {
     let urgency: Urgency
     let isEstimated: Bool
     var onEdit: (() -> Void)?
+    /// Wie die App die Frist gerechnet hat.
+    var calculation: String = ""
+    /// Die Stelle im Brief, wörtlich.
+    var quote: String = ""
+    /// In den Kalender eintragen.
+    var onCalendar: (() -> Void)?
 
     private var days: Int? { deadline.map { Letters.daysLeft(until: $0) } }
     private var tint: Color { Letters.tint(days: days, urgency: urgency) }
@@ -93,11 +99,35 @@ struct DeadlineBanner: View {
                     .font(theme.font(.subheadline))
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if !quote.isEmpty {
+                Text("„\(quote)“")
+                    .font(.system(.footnote, design: .serif).italic())
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !calculation.isEmpty && deadline != nil {
+                Label(calculation, systemImage: "function")
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if isEstimated && deadline != nil {
                 Label(T("deadline.estimated"), systemImage: "info.circle")
                     .font(theme.font(.footnote))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if deadline != nil {
+                Text(T("deadline.rule", DeadlineRules.asOf))
+                    .font(theme.font(.caption2))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if deadline != nil, let onCalendar {
+                Button(action: onCalendar) {
+                    Label(T("deadline.calendar"), systemImage: "calendar.badge.plus")
+                }
+                .font(theme.font(.footnote, weight: .semibold))
+                .tint(theme.accent)
             }
         }
         .padding(18)
@@ -108,7 +138,7 @@ struct DeadlineBanner: View {
                 .fill(tint)
                 .frame(width: 5)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -196,25 +226,27 @@ struct FactsCard: View {
     }
 }
 
-/// Antwortentwurf mit Kopieren und Teilen.
+/// Antwort: Entwurf der KI zum Lesen, dazu „Als Brief schreiben“ mit festen Bausteinen und PDF.
 struct ReplyCard: View {
     @Environment(\.theme) private var theme
-    let reply: LetterAnalysis.Reply
+    let analysis: LetterAnalysis
     var onUsed: (() -> Void)?
     @State private var expanded = false
-    @State private var copied = false
+    @State private var showWriter = false
+
+    private var reply: LetterAnalysis.Reply { analysis.reply }
 
     var body: some View {
-        if reply.needed && !reply.body.isEmpty {
-            Card {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Label(T("reply.title"), systemImage: "square.and.pencil")
-                            .font(theme.font(.subheadline, weight: .bold))
-                            .foregroundStyle(theme.accent)
-                        Spacer()
-                        Text(T("reply.draft")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    }
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Label(T("reply.title"), systemImage: "square.and.pencil")
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(theme.accent)
+                    Spacer()
+                    if reply.needed { Text(T("reply.draft")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary) }
+                }
+                if reply.needed && !reply.body.isEmpty {
                     if !reply.subject.isEmpty {
                         Text(reply.subject).font(theme.font(.subheadline, weight: .semibold))
                     }
@@ -231,28 +263,20 @@ struct ReplyCard: View {
                     }
                     .font(theme.font(.footnote, weight: .semibold))
                     .tint(theme.accent)
-                    Text(T("reply.placeholders"))
-                        .font(theme.font(.footnote))
-                        .foregroundStyle(.secondary)
+                } else {
+                    Text(T("reply.notNeeded")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 10) {
-                        Button {
-                            UIPasteboard.general.string = reply.fullText
-                            Haptics.success()
-                            copied = true
-                            onUsed?()
-                        } label: {
-                            Label(copied ? T("reply.copied") : T("reply.copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
-                        }
-                        .buttonStyle(.secondary)
-                        ShareLink(item: reply.fullText, subject: Text(reply.subject)) {
-                            Label(T("reply.share"), systemImage: "square.and.arrow.up")
-                        }
-                        .buttonStyle(.secondary)
-                        .simultaneousGesture(TapGesture().onEnded { onUsed?() })
-                    }
                 }
+                Button {
+                    showWriter = true
+                } label: {
+                    Label(T("reply.write"), systemImage: "doc.richtext")
+                }
+                .buttonStyle(.secondary)
             }
+        }
+        .sheet(isPresented: $showWriter) {
+            ReplyWriterView(analysis: analysis, onUsed: onUsed)
         }
     }
 }
@@ -307,6 +331,7 @@ struct HelpCard: View {
                     ForEach(centers) { center in
                         AdviceRow(center: center)
                     }
+                    Text(T("help.asof", AdviceCenters.asOf)).font(theme.font(.caption2)).foregroundStyle(.secondary)
                 }
             }
         }
@@ -385,7 +410,8 @@ struct LetterRow: View {
             HStack(spacing: 12) {
                 SenderIcon(kind: item.senderKind, size: 40)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                    Text(item.title).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(item.sender).font(theme.font(.footnote)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 6)

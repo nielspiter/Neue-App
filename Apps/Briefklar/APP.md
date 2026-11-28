@@ -11,7 +11,7 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 |---|---|
 | Bundle-ID | `com.nielspiter.briefklar` |
 | Proxy-ID | `letter` (`proxy/src/recipes/letter.ts`) |
-| Abos | `briefklar.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `briefklar.premium.monthly` (5,99 €), `briefklar.premium.weekly` (2,49 €) |
+| Abos | `briefklar.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `briefklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Briefe |
 | Aufbau | Menü mit Mittelknopf (dock), Fragebogen mit Zähler und linksbündig, direkt zur Kamera, Bezahlseite „Zeitleiste“, Analyse als Liste zum Abhaken, Hochformat-Rahmen (A4), Fahrplan als Stufen, Karten mit Rand, eckige Knöpfe, schlichter Hintergrund |
 | Farben | Blau `#1D4ED8`, Petrol `#0F9F8F` |

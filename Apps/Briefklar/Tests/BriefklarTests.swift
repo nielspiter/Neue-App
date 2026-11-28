@@ -68,4 +68,74 @@ final class BriefklarTests: XCTestCase {
         XCTAssertFalse(AdviceCenters.all(country: "DE").isEmpty)
         XCTAssertEqual(Set(AdviceCenters.all(country: "DE").map(\.name)).count, AdviceCenters.all(country: "DE").count)
     }
+
+    // MARK: Runde 1: Fristen auf dem Gerät
+
+    private var berlin: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        return calendar
+    }
+
+    private func day(_ text: String) -> Date {
+        var c = DateComponents()
+        let p = text.split(separator: "-").map { Int($0)! }
+        c.year = p[0]; c.month = p[1]; c.day = p[2]; c.hour = 12
+        return berlin.date(from: c)!
+    }
+
+    func testOneMonthAfterReceipt() throws {
+        // Angekommen Di 24.11.2026 + 1 Monat = Do 24.12.2026
+        let end = try XCTUnwrap(DeadlineRules.end(start: day("2026-11-24"), amount: 1, unit: "months", calendar: berlin))
+        XCTAssertEqual(berlin.dateComponents([.year, .month, .day], from: end.date), DateComponents(year: 2026, month: 12, day: 24))
+        XCTAssertFalse(end.movedFromWeekend)
+    }
+
+    func testWeekendMovesToMonday() throws {
+        // Fr 4.12.2026 + 2 Wochen = Fr 18.12.; Sa 5.12. + 14 Tage = Sa 19.12. -> Mo 21.12.
+        let end = try XCTUnwrap(DeadlineRules.end(start: day("2026-12-05"), amount: 14, unit: "days", calendar: berlin))
+        XCTAssertEqual(berlin.dateComponents([.month, .day], from: end.date), DateComponents(month: 12, day: 21))
+        XCTAssertTrue(end.movedFromWeekend)
+    }
+
+    func testSuggestedReceiptPerCountry() {
+        let letter = day("2026-11-20")
+        let now = day("2026-12-31")
+        XCTAssertEqual(berlin.dateComponents([.day], from: DeadlineRules.suggestedReceipt(letterDate: letter, country: "DE", now: now, calendar: berlin)).day, 24)
+        XCTAssertEqual(berlin.dateComponents([.day], from: DeadlineRules.suggestedReceipt(letterDate: letter, country: "AT", now: now, calendar: berlin)).day, 23)
+    }
+
+    func testPlanUsesReceiptAndIsConfirmed() throws {
+        let analysis = try demo()
+        let estimated = DeadlineRules.plan(for: analysis, receivedAt: nil, country: "DE", calendar: berlin)
+        XCTAssertTrue(estimated.isEstimated)
+        XCTAssertTrue(estimated.asksForReceipt)
+        let confirmed = DeadlineRules.plan(for: analysis, receivedAt: day("2026-11-24"), country: "DE", calendar: berlin)
+        XCTAssertFalse(confirmed.isEstimated)
+        XCTAssertFalse(confirmed.calculation.isEmpty)
+        let date = try XCTUnwrap(confirmed.date)
+        XCTAssertEqual(berlin.dateComponents([.month, .day], from: date), DateComponents(month: 12, day: 24))
+    }
+
+    func testNoDeadlinePlan() throws {
+        var analysis = try demo()
+        analysis.deadline.kind = "none"
+        analysis.deadline.basis = "none"
+        XCTAssertNil(DeadlineRules.plan(for: analysis, receivedAt: nil).date)
+    }
+
+    func testOldDeadlineStillDecodes() throws {
+        let json = #"{"date": "2026-12-24", "kind": "pay", "description": "", "is_estimated": false}"#
+        let deadline = try JSONDecoder().decode(LetterAnalysis.Deadline.self, from: Data(json.utf8))
+        XCTAssertEqual(deadline.basis, "fixed_date")
+        XCTAssertFalse(deadline.hasPeriod)
+    }
+
+    func testLetterTemplatesFillReferences() throws {
+        let analysis = try demo()
+        let draft = ReplyTemplates.draft(.extensionRequest, analysis: analysis)
+        XCTAssertTrue(draft.subject.contains("214/5032/1187"))
+        XCTAssertFalse(draft.body.isEmpty)
+        XCTAssertEqual(ReplyTemplates.draft(.ai, analysis: analysis).body, analysis.reply.body)
+    }
 }

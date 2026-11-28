@@ -11,7 +11,7 @@
     "Wenn du nicht einverstanden bist, kannst du innerhalb eines Monats Einspruch einlegen.",
     "Ein Einspruch stoppt die Zahlung nicht automatisch."
   ],
-  "deadline": {"date": "2026-12-24", "kind": "pay", "description": "Bis dahin 412,00 € überweisen oder Einspruch einlegen.", "is_estimated": true},
+  "deadline": {"date": "2026-12-24", "kind": "pay", "description": "Bis dahin 412,00 € überweisen oder Einspruch einlegen.", "is_estimated": true, "basis": "after_receipt", "period_amount": 1, "period_unit": "months", "quote": "Die Abschlusszahlung ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids zu entrichten."},
   "urgency": "medium",
   "amounts": [
     {"label": "Nachzahlung", "value": 412.00, "currency": "EUR"},

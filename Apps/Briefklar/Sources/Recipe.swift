@@ -38,7 +38,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "briefklar.premium.yearly",
             monthlyID: "briefklar.premium.monthly",
-            weeklyID: "briefklar.premium.weekly",
+            // Bewusst kein Wochenabo (Messlatte A4, Soll F5).
             trialDays: 7
         ),
         legal: LegalLinks(

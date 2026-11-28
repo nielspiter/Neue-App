@@ -14,6 +14,7 @@ struct LetterDetailView: View {
     @State private var editDeadline = false
     @State private var showPages = false
     @State private var confirmDelete = false
+    @State private var showCalendar = false
 
     private var analysis: LetterAnalysis? { item.analysis }
 
@@ -28,7 +29,10 @@ struct LetterDetailView: View {
                         description: analysis.deadline.description,
                         urgency: item.urgency,
                         isEstimated: !item.deadlineConfirmed,
-                        onEdit: { editDeadline = true }
+                        onEdit: { editDeadline = true },
+                        calculation: calculation(analysis),
+                        quote: analysis.deadline.quote,
+                        onCalendar: item.isClosed ? nil : { showCalendar = true }
                     )
                     if item.deadline != nil && !item.isClosed {
                         Toggle(isOn: $item.remindersOn) {
@@ -53,7 +57,7 @@ struct LetterDetailView: View {
                     Group {
                         PlainWordsCard(analysis: analysis)
                         FactsCard(amounts: analysis.amounts, references: analysis.references)
-                        ReplyCard(reply: analysis.reply, onUsed: { badges.evaluate("replied", when: true) })
+                        ReplyCard(analysis: analysis, onUsed: { badges.evaluate("replied", when: true) })
                         TermsCard(terms: analysis.terms)
                         HelpCard(help: analysis.help)
                     }
@@ -78,6 +82,13 @@ struct LetterDetailView: View {
             }
             .presentationDetents([.medium, .large])
         }
+        .sheet(isPresented: $showCalendar) {
+            if let date = item.deadline {
+                CalendarSheet(title: T("calendar.title", item.title), date: date,
+                              notes: item.analysis?.deadline.description ?? "") { showCalendar = false }
+                    .ignoresSafeArea()
+            }
+        }
         .fullScreenCover(isPresented: $showPages) {
             PagesViewer(pages: item.pages) { showPages = false }
         }
@@ -89,6 +100,14 @@ struct LetterDetailView: View {
                 dismiss()
             }
         }
+    }
+
+    /// Rechnung nur zeigen, solange die Frist nicht von Hand geändert wurde.
+    private func calculation(_ analysis: LetterAnalysis) -> String {
+        let plan = DeadlineRules.plan(for: analysis, receivedAt: item.receivedAt)
+        guard let planned = plan.date, let deadline = item.deadline,
+              Calendar.current.isDate(planned, inSameDayAs: deadline) else { return "" }
+        return plan.calculation
     }
 
     private var closedBanner: some View {
@@ -200,10 +219,30 @@ struct DeadlineEditor: View {
 
     @State private var date = Date()
     @State private var hasDeadline = true
+    @State private var received = Date()
+    @State private var loaded = false
+
+    private var usesReceipt: Bool {
+        guard let analysis = item.analysis else { return false }
+        return analysis.deadline.hasPeriod && analysis.deadline.basis == "after_receipt"
+    }
 
     var body: some View {
         NavigationStack {
             Form {
+                if usesReceipt, let analysis = item.analysis {
+                    Section {
+                        DatePicker(T("receipt.date"), selection: $received, in: min(analysis.dateOfLetter ?? .distantPast, .now)...Date.now,
+                                   displayedComponents: .date)
+                            .tint(theme.accent)
+                            .onChange(of: received) { _, new in
+                                guard loaded else { return }
+                                if let end = DeadlineRules.plan(for: analysis, receivedAt: new).date { date = end }
+                            }
+                    } footer: {
+                        Text(T("editor.receipt.footer", DeadlineRules.periodText(amount: Int(analysis.deadline.periodAmount.rounded()), unit: analysis.deadline.periodUnit)))
+                    }
+                }
                 Section {
                     Toggle(T("editor.has"), isOn: $hasDeadline).tint(theme.accent)
                     if hasDeadline {
@@ -225,6 +264,7 @@ struct DeadlineEditor: View {
                     Button(T("editor.save")) {
                         item.deadline = hasDeadline ? date : nil
                         item.deadlineConfirmed = true
+                        if usesReceipt { item.receivedAt = received }
                         onSave()
                         dismiss()
                     }
@@ -233,6 +273,8 @@ struct DeadlineEditor: View {
             .onAppear {
                 hasDeadline = true
                 date = item.deadline ?? Calendar.current.date(byAdding: .day, value: 14, to: .now) ?? .now
+                received = item.receivedAt ?? DeadlineRules.suggestedReceipt(letterDate: item.analysis?.dateOfLetter, country: Letters.country)
+                DispatchQueue.main.async { loaded = true }
             }
         }
     }
