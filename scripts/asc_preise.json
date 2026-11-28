@@ -1,0 +1,14 @@
+{
+  "_hinweis": "Abo-Preise je App in Euro (Deutschland). Regel (Niels, 28.11.2026): Konkurrenzpreis je Abo-Modell minus etwa 10 %, auf eine Apple-Preisstufe mit ,99 (Monat auch ,49) abgerundet. 7 Tage gratis beim Jahresabo, kein Wochenabo. Herleitung: docs/PREISE.md",
+  "apps": {
+    "GainPlate":   {"bundle": "com.nielspiter.gainplate",   "prefix": "gainplate",   "monat": "5.99", "jahr": "30.99"},
+    "Restlos":     {"bundle": "com.nielspiter.restlos",     "prefix": "restlos",     "monat": "5.99", "jahr": "26.99"},
+    "Wiederwert":  {"bundle": "com.nielspiter.wiederwert",  "prefix": "wiederwert",  "monat": "4.99", "jahr": "30.99"},
+    "Formwerk":    {"bundle": "com.nielspiter.formwerk",    "prefix": "formwerk",    "monat": "6.99", "jahr": "39.99"},
+    "Rotstift":    {"bundle": "com.nielspiter.rotstift",    "prefix": "rotstift",    "monat": "4.99", "jahr": "28.99"},
+    "Briefklar":   {"bundle": "com.nielspiter.briefklar",   "prefix": "briefklar",   "monat": "3.49", "jahr": "21.99"},
+    "Kartenwert":  {"bundle": "com.nielspiter.kartenwert",  "prefix": "kartenwert",  "monat": "5.99", "jahr": "53.99"},
+    "Pfotencheck": {"bundle": "com.nielspiter.pfotencheck", "prefix": "pfotencheck", "monat": "4.49", "jahr": "35.99"},
+    "Handfest":    {"bundle": "com.nielspiter.handfest",    "prefix": "handfest",    "monat": "6.99", "jahr": "39.99"}
+  }
+}

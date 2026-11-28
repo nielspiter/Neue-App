@@ -22,6 +22,10 @@ Laufende Kosten: Apple 99 € im Jahr, KI etwa 0,1 bis 1 Cent pro Foto, Cloudfla
 2. Die **Team-ID** (10 Zeichen, z. B. `AB12CD34EF`) notieren.
 
 ### 1c. App-IDs anlegen (pro App einmal)
+
+> **Erledigt am 28.11.2026** für alle 10 Apps (`com.nielspiter.<name>`). Neue App-IDs legt künftig der Lauf
+> „Apple einrichten“ (`.github/workflows/apple-setup.yml`) automatisch an, sobald `ASC_KEY_P8` eingetragen ist.
+
 1. https://developer.apple.com/account/resources/identifiers/list → **+**.
 2. **App IDs** → **App** → Weiter.
 3. Beschreibung: `GainPlate`, Bundle ID **Explicit**: `com.nielspiter.gainplate` → Weiter → Registrieren.
@@ -29,6 +33,13 @@ Laufende Kosten: Apple 99 € im Jahr, KI etwa 0,1 bis 1 Cent pro Foto, Cloudfla
 5. Für jede weitere App genauso. Name und Kennung stehen jeweils in `Apps/<Name>/APP.md`.
 
 ### 1d. Apps in App Store Connect anlegen
+
+> **Erledigt am 28.11.2026** für alle 10 Apps (Sprache Deutsch, SKU = Ordnername in Kleinbuchstaben).
+> Die kurzen Namen waren im App Store schon vergeben, außer „GainPlate“. Store-Namen (bis 30 Zeichen, später änderbar):
+> GainPlate · Restlos: Rezepte aus Resten · Wiederwert: Kleidung verkaufen · Formwerk: Körper-Check ·
+> Rotstift: Hausaufgaben prüfen · Briefklar: Behördenbriefe · Kartenwert: Sammelkarten · Pfotencheck: Tier-Check ·
+> Handfest: Handwerker-Kosten · Verkaufsklar: Inserat-Helfer. Auf dem iPhone heißt jede App weiter nur „Restlos“ usw.
+
 1. https://appstoreconnect.apple.com/apps → **+** → **Neue App**.
 2. Plattform iOS, Name `GainPlate` (der Name muss im App Store frei sein; sonst z. B. „GainPlate: Zunehmen“),
    Sprache Deutsch, Bundle-ID `com.nielspiter.gainplate` auswählen, SKU `gainplate`.

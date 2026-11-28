@@ -260,8 +260,10 @@ def changed_recipes(repo, before, spec):
                               capture_output=True, text=True, check=True).stdout.split()
     except subprocess.CalledProcessError:
         return None
-    if any(p.startswith(("scripts/qa_ki_eval", "qa/testfotos/local_proxy", "proxy/src/recipes/types", "proxy/src/recipes/shared",
-                         "proxy/src/providers", "proxy/src/index", ".github/workflows/ki-testfotos")) for p in diff):
+    # Nur Änderungen, die die KI-Antwort aller Rezepte beeinflussen, prüfen alles neu (Vorgabe des Inhabers 28.11.:
+    # Testfotos nur bei geändertem Rezept oder Fotosatz). Änderungen am Prüfskript selbst lösen keinen Lauf aus.
+    if any(p.startswith(("proxy/src/recipes/types", "proxy/src/recipes/shared", "proxy/src/providers", "proxy/src/index",
+                         "proxy/wrangler.toml")) for p in diff):
         return None
     ids = {Path(p).stem for p in diff if p.startswith("proxy/src/recipes/") and p.endswith(".ts")}
     if "qa/testfotos/faelle.json" in diff:
@@ -272,6 +274,19 @@ def changed_recipes(repo, before, spec):
             old = {}
         ids |= {k for k, v in spec["apps"].items() if old.get(k) != v}
     return ids
+
+
+def fingerprint(repo, app_id, app_spec):
+    """Prüfstand eines Rezepts: Rezept-Code, gemeinsamer Proxy-Code, Modell und Testfälle. Gleicher Stand = kein neuer Lauf."""
+    import hashlib
+    h = hashlib.sha256(json.dumps(app_spec, sort_keys=True, ensure_ascii=False).encode())
+    src = repo / "proxy" / "src"
+    files = [src / "recipes" / f"{app_id}.ts", src / "recipes" / "types.ts", src / "index.ts", repo / "proxy" / "wrangler.toml"]
+    files += sorted((src / "recipes" / "shared").glob("*.ts")) + sorted((src / "providers").glob("*.ts"))
+    for f in files:
+        if f.exists():
+            h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()[:16]
 
 
 def app_names(repo):
@@ -335,6 +350,21 @@ def main():
             return 0
     out = repo / "docs/qualitaet"
     (out / "ki").mkdir(parents=True, exist_ok=True)
+    prints = {k: fingerprint(repo, k, v) for k, v in spec["apps"].items()}
+    if not os.environ.get("QA_FORCE"):
+        suffix = "" if satz == "entwicklung" else f".{satz}"
+        same = set()
+        for k in (only or set(spec["apps"])):
+            f = out / "ki" / f"{k}{suffix}.json"
+            if f.exists() and json.loads(f.read_text()).get("pruef_stand") == prints.get(k):
+                same.add(k)
+        if same:
+            print("Schon geprüft mit gleichem Stand, übersprungen: " + ", ".join(sorted(same)))
+        todo = (only or set(spec["apps"])) - same
+        if not todo:
+            print("Nichts Neues zu prüfen.")
+            return 0
+        only = todo
     budget_file = out / "ki-budget.json"
     month = datetime.now(timezone.utc).strftime("%Y-%m")
     budget = json.loads(budget_file.read_text()) if budget_file.exists() else {}
@@ -447,6 +477,7 @@ def main():
                     failures.append((f"{app_id}/{group} (Gleichheit)", detail, ""))
                     metrics["arten"]["Wiederholung ungleich"] = metrics["arten"].get("Wiederholung ungleich", 0) + 1
         if metrics["faelle"] and not stopped:
+            metrics["pruef_stand"] = prints[app_id]
             blocked += save_metrics(out, app_id, names.get(app_id, app_id), metrics, satz)
             sperr_total += metrics["sperr"]
             summary[app_id] = metrics
@@ -543,6 +574,7 @@ def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
         "tokens_aus_mittel": round(statistics.mean(m["tokens_out"])) if m["tokens_out"] else None,
         "kosten_cent_mittel": round(statistics.mean(m["eur"]) * 100, 2) if m["eur"] else None,
         "wiederholbarkeit": m["repeat"],
+        "pruef_stand": m.get("pruef_stand"),
     }
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     old_rate, old_n = previous.get("erkennungsrate"), previous.get("faelle_positiv")

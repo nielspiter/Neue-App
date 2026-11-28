@@ -43,6 +43,11 @@ enum Nutrient: String, CaseIterable, Codable, Identifiable, Sendable {
     }
 
     /// Geschätzte Menge ohne Scheingenauigkeit: ganze Zahl mit "ca.", unter 1 als "unter 1".
+    /// Nur Eiweiß und Eisen lassen sich aus sichtbaren Zutaten grob in Zahlen schätzen. Jod, B12, Calcium und Omega-3
+    /// hängen an Unsichtbarem (Salz, Anreicherung, Öl); dafür zeigt die App nur Stufen in Worten, Zahlen nur für
+    /// das, was der Nutzer selbst angehakt hat (Messlatte A7, A12).
+    var photoEstimable: Bool { self == .protein || self == .iron }
+
     func estimate(_ value: Double) -> String {
         if value <= 0 { return "0 \(unit)" }
         if value < 1 { return T("amount.below1", unit) }

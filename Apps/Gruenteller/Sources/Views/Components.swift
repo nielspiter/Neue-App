@@ -45,7 +45,7 @@ struct NutrientFlower: View {
         .frame(width: size + 28, height: size + 28)
         .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.75).delay(0.15)) { grown = true } }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Nutrient.allCases.map { "\($0.title) \(Int(((ratios[$0] ?? 0) * 100).rounded())) %" }.joined(separator: ", "))
+        .accessibilityLabel(Nutrient.allCases.map { "\($0.title): \(T("level.\(NutrientInsight.level(for: ratios[$0] ?? 0).rawValue)"))" }.joined(separator: ", "))
     }
 }
 
@@ -89,7 +89,7 @@ struct NutrientLight: View {
     var target: Double = 0
 
     private var missingText: String? {
-        guard target > 0, coverage.light == .yellow || coverage.light == .red else { return nil }
+        guard target > 0, coverage.nutrient.photoEstimable, coverage.light == .yellow || coverage.light == .red else { return nil }
         return T("week.missing", coverage.nutrient.estimate(target - coverage.averagePerDay))
     }
 
@@ -122,7 +122,7 @@ struct NutrientLight: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(coverage.nutrient.title): \(coverage.light.label), \(Int((coverage.ratio * 100).rounded())) %")
+        .accessibilityLabel("\(coverage.nutrient.title): \(coverage.light.label)")
     }
 }
 
