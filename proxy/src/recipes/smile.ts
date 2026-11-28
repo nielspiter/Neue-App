@@ -68,12 +68,10 @@ Rules: no rating of the person, the face or the smile; no score; no comment on a
 Never promise whiter teeth. Same photo, same answer.
 
 Write all text in ${languageName(language)}.`,
+  // Bewusst ohne Gewohnheiten, Aufhellung oder frühere Stufe: Das würde das Urteil färben (Messlatte 3.0, Datenblatt).
   userText: (ctx) => {
     const lines = ["Estimate the tooth shade in this photo."];
     if (ctx.description) lines.push(`The user adds: "${ctx.description}".`);
-    if (ctx.habits) lines.push(`Habits the user reported: ${ctx.habits}.`);
-    if (ctx.whitening) lines.push(`Current whitening: ${ctx.whitening}.`);
-    if (ctx.previous_shade) lines.push(`At the last photo the estimate was ${ctx.previous_shade}. Judge this photo on its own; do not copy the old value.`);
     return lines.join("\n");
   },
 };

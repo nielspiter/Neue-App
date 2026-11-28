@@ -22,7 +22,7 @@
 "scan.consentNote" = "Dein Foto zeigt dein Gesicht. Es wird nur für die Zahnfarbe ausgewertet, nicht zur Erkennung deiner Person, und danach beim KI-Dienst nicht gespeichert.";
 "kt.consent.title" = "Bevor du lächelst: So geht dein Foto auf die Reise";
 "kt.consent.send.title" = "Zur Auswertung geht das Foto an %@";
-"kt.consent.send.detail" = "Nur zur Einschätzung der Zahnfarbe, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort und Kameradaten. Mit dabei sind nur deine Angaben zu Getränken und Aufhellung. Wir speichern das Foto nicht und nutzen es nicht zum Training; der KI-Dienst kann Anfragen kurz zur Missbrauchsprüfung vorhalten.";
+"kt.consent.send.detail" = "Nur zur Einschätzung der Zahnfarbe, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort und Kameradaten. Mitgeschickt werden nur Sprache und Land, keine Angaben aus dem Fragebogen. Wir speichern das Foto nicht und nutzen es nicht zum Training; der KI-Dienst kann Anfragen kurz zur Missbrauchsprüfung vorhalten.";
 "kt.consent.local.title" = "Verlauf, Tagebuch und Termine bleiben bei dir";
 "kt.consent.local.detail" = "Verlauf, Fotos, Tagebuch und Termine liegen nur auf diesem iPhone. Ein Konto gibt es nicht.";
 "kt.consent.agree" = "Verstanden, Kamera öffnen";

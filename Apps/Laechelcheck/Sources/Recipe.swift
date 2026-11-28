@@ -78,37 +78,19 @@ enum AppRecipe {
         symbol: "mouth.fill"
     )
 
-    /// - Parameter previous: letzter gespeicherter Check (für den Hinweis an die KI), sonst nil.
-    static func scanConfig(previous: SmileCheck?) -> ScanFlowConfig {
-        let previousCode = previous?.shadeCode
-        return ScanFlowConfig(
-            title: previous == nil ? T("scan.title") : T("scan.title.again"),
+    /// Mitgeschickt wird nur das Foto (und vom Kern Sprache und Land). Gewohnheiten, Aufhellung und frühere Stufen
+    /// bleiben bewusst auf dem iPhone: Sie könnten das Urteil färben (Messlatte 3.0, Datenblatt).
+    static func scanConfig(isFollowUp: Bool) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: isFollowUp ? T("scan.title.again") : T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: nil,
             extraShots: [ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint"))],
             checksPhotoQuality: true,
             consentNote: T("scan.consentNote"),
-            startsWithFrontCamera: true,
-            context: {
-                var values = AppRecipe.context(answers: OnboardingStore.load())
-                if let previousCode { values["previous_shade"] = previousCode }
-                return values
-            }
+            startsWithFrontCamera: true
         )
-    }
-
-    /// Was die KI wissen soll: nur Gewohnheiten und laufende Aufhellung, nichts Persönliches.
-    static func context(answers: OnboardingAnswers) -> [String: String] {
-        var context: [String: String] = [:]
-        let names: [String: String] = [
-            "coffee": "coffee", "tea": "black tea", "red_wine": "red wine", "smoking": "smoking", "cola": "cola"
-        ]
-        let habits = answers.list("habits").compactMap { names[$0] }
-        if !habits.isEmpty { context["habits"] = habits.joined(separator: ", ") }
-        let method = WhiteningPlan.method
-        if method != .none { context["whitening"] = method.aiName }
-        return context
     }
 
     static var habits: [String] { OnboardingStore.load().list("habits") }

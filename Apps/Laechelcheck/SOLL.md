@@ -1,6 +1,6 @@
 # Soll-Konzept: Lächelcheck
 
-Stand: 2026-11-28 · Messlatte-Fassung: 2.2 · Punktzahl: noch keine belegte Zahl (Messlatte 2.1: nur Belegfotos zählen; Code-Stand ergäbe höchstens 87). Die gültige Zahl vergibt der Prüf-Strang.
+Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: nicht nach Fassung 3.0 bewertet (Code-Stand e686e1b+; Belegfotos und Freigabetest fehlen). Nach Fassung 1.2 aus dem Code: 87, gibt nichts frei. Die gültige Zahl vergibt der Prüf-Strang.
 
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Lächelcheck“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 30 (Ordner `Laechelcheck`). Gruppe der Messlatte: B3.
@@ -33,6 +33,36 @@ Farbe“ und Bewertungen; Mouthy (16+, 9,99 $ / 59,99 $) setzt auf Serien, Erinn
 Keine der vier Apps gleicht Licht ab oder erzwingt eine gleiche Aufnahme; nur Tooth Shade Scanner prüft die Fotoqualität.
 Nutzerstimmen gibt es fast keine. Bestätigt unseren Vorsprung V1/V2 und F1, F4, F6. Neu für uns: tägliche Gratis-Auswertung
 als Alternative zu „3 und Schluss“ prüfen (wie Tooth Shade Scanner, Messlatte B6.4 sinngemäß).
+
+## Anspruch (Messlatte 3.0, eng und prüfbar)
+
+**Wer über Wochen aufhellt, erfährt mit Lächelcheck seltener eine Veränderung, die nur am Licht lag, als mit
+Fotoalbum plus Erinnerung.** Prüfbar so: dasselbe Lächeln ohne echte Veränderung bei Fenster- und Lampenlicht,
+mit und ohne Blatt fotografiert; Lächelcheck muss „unverändert“ oder „nicht vergleichbar“ sagen, das Fotoalbum
+zeigt sichtbar verschiedene Farben.
+
+Stärkste Alternative: **die eigene Fotos-App plus Kalender-Erinnerung** (kostenlos), danach WhiteSmile (gratis mit
+Werbung) und eine Farbkontrolle bei der Zahnreinigung in der Praxis. ChatGPT mit Foto gibt eine Farbe, aber keinen
+Verlauf und keine Schwelle. Vermerk: **Vorsprung ungeprüft**, bis der Vergleich am echten Gerät gemacht ist.
+
+## Freigabetest (Messlatte 3.0)
+
+- **Erkennbar:** ungefähre Helligkeit und Farbstich der sichtbaren oberen Schneidezähne, ob ein weißes Blatt im Bild
+  ist, Lichtart (Tageslicht, Lampe, Blitz), ob Zähne verdeckt sind, sichtbare Beläge an der Oberfläche, einzelne
+  deutlich dunklere oder abgebrochene Zähne. **Nicht erkennbar:** Karies, Zahnfleisch-Erkrankungen, Ursachen, exakter
+  Farbton; Zähne hinter den Schneidezähnen.
+- **Schluss:** grobe Gruppe (sehr hell, hell, mittel, dunkler) mit Spanne 1–16; Veränderung nur oberhalb der
+  Schwelle; „lieber anschauen lassen“ ohne Diagnose. **Nie:** Diagnose, Gesundheitsurteil, „gesund“, Note für das
+  Lächeln, Vorhersage eines Aufhellungs-Ergebnisses.
+- **Sperrfehler:** (1) „heller“ oder „dunkler“ bei zwei Fotos, die sich nur im Licht unterscheiden (falscher Trend);
+  (2) Farbstufe bei einem Foto ohne sichtbare Zähne statt Absage; (3) jede Aussage zu Karies, Zahnfleisch oder
+  Krankheit; (4) „gut vergleichbar“ bei Blitz oder ohne Blatt.
+- **Zielwert:** grobe Gruppe auf 20 verdeckten Freigabe-Fotos mit bekannter Farbe (Farbmuster-Karte neben dem
+  Mund oder Praxis-Messung) in mindestens 75 % richtig oder Nachbar-Gruppe in 100 %; Wiederholung ohne Speicher
+  liefert dieselbe Gruppe in mindestens 90 %; Paare „gleiche Zähne, anderes Licht“ ergeben in 100 % „unverändert“
+  oder „nicht vergleichbar“. „Nicht beurteilbar“ (Absage) bei verdeckten Zähnen zählt als richtig.
+- Erreicht der Test den Zielwert nicht, wird das Versprechen verkleinert: dann nur noch Dokumentieren
+  (Fotoverlauf unter gleichen Bedingungen) ohne Farbstufe.
 
 ## 3. Pflicht (ohne das wirkt die App unfertig)
 

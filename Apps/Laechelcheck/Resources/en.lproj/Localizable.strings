@@ -22,7 +22,7 @@
 "scan.consentNote" = "Your photo shows your face. It is only used to judge tooth colour, never to identify you, and is not stored by the AI service afterwards.";
 "kt.consent.title" = "Before you smile: where your photo goes";
 "kt.consent.send.title" = "For the estimate your photo goes to %@";
-"kt.consent.send.detail" = "Only to estimate tooth colour, encrypted through our relay service at Cloudflare, without location or camera data. Only your drink and whitening details are sent along. We don't store the photo or use it for training; the AI service may keep requests briefly for abuse checks.";
+"kt.consent.send.detail" = "Only to estimate tooth colour, encrypted through our relay service at Cloudflare, without location or camera data. Only language and country are sent along, nothing from your answers. We don't store the photo or use it for training; the AI service may keep requests briefly for abuse checks.";
 "kt.consent.local.title" = "History, diary and dates stay with you";
 "kt.consent.local.detail" = "History, photos, diary and dates stay on this iPhone only. There is no account.";
 "kt.consent.agree" = "Got it, open camera";

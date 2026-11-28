@@ -37,7 +37,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<SmileAnalysis, ShadeResultView>(
-                config: AppRecipe.scanConfig(previous: checks.first),
+                config: AppRecipe.scanConfig(isFollowUp: !checks.isEmpty),
                 countsAsScan: { $0.isUsable },
                 rejection: { analysis in
                     analysis.isUsable ? nil : ScanRejection(tip: analysis.note.isEmpty ? T("reject.tip") : analysis.note)
