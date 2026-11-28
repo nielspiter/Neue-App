@@ -662,7 +662,26 @@ def write_report(out, rows, failures, calls, spent, entry, month, summary=None):
     ]
     if summary:
         lines += ["## Fehlerarten je Rezept (Anzahl Fälle)", ""] + arten_table(summary, {}) + [""]
-    lines += ["## Alle Fälle", "", "| Fall | Ergebnis | Details | Foto |", "| --- | --- | --- | --- |"]
+    # Je Rezept eine eigene Fall-Liste, damit spätere Läufe anderer Rezepte sie nicht überschreiben.
+    by_recipe = {}
+    for row in rows:
+        by_recipe.setdefault(row[0].split("/")[0], []).append(row)
+    for rid, rrows in by_recipe.items():
+        md = [f"# KI-Testfotos {rid} (Entwicklungssatz)", "", f"Stand: {now}, Code-Stand {os.environ.get('GITHUB_SHA', '')[:7] or 'lokal'}.",
+              "", "| Fall | Ergebnis | Details | Foto |", "| --- | --- | --- | --- |"]
+        for name, status, detail, page in rrows:
+            md.append(f"| {name} | {status} | {detail.replace('|', '/')} | {f'[Foto]({page})' if page else ''} |")
+        (out / "ki" / f"{rid}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    lines += ["## Gesamtstand aller Rezepte (letzter Lauf je Rezept)", "",
+              "| Rezept | Stand | Fälle | richtig | Sperrfehler | Fälle im Detail |", "| --- | --- | --- | --- | --- | --- |"]
+    for f in sorted((out / "ki").glob("*.json")):
+        if f.stem.endswith(".freigabe"):
+            continue
+        k = json.loads(f.read_text())
+        if "faelle" in k:
+            lines.append(f"| {k.get('app')} ({k.get('recipe')}) | {k.get('stand')} | {k.get('faelle')} | {k.get('faelle_ok')} | "
+                         f"{k.get('sperrfehler')} | [{f.stem}.md](ki/{f.stem}.md) |")
+    lines += ["", "## Fälle dieses Laufs", "", "| Fall | Ergebnis | Details | Foto |", "| --- | --- | --- | --- |"]
     for name, status, detail, page in rows:
         link = f"[Foto]({page})" if page else ""
         lines.append(f"| {name} | {status} | {detail.replace('|', '/')} | {link} |")
