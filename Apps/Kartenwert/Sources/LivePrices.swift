@@ -28,13 +28,13 @@ enum LivePrices {
         switch card.gameKind {
         case .magic:
             value = await magic(card, session: session)
-            source = "Cardmarket · Scryfall"
+            source = "Scryfall"
         case .pokemon:
             value = await pokemon(card, session: session)
-            source = "Cardmarket · TCGdex"
+            source = "TCGdex"
         case .yugioh:
             value = await yugioh(card, session: session)
-            source = "Cardmarket · YGOPRODeck"
+            source = "YGOPRODeck"
         default:
             return nil
         }
