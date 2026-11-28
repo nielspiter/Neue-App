@@ -1,6 +1,6 @@
 # Gemeinsame Messlatte für alle Apps
 
-Fassung 1 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
+Fassung 1.1 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
 
 Abgeleitet aus der Branchenanalyse Runde 1 (`docs/branche/`). Runde 1 hat Lücken (begrenztes Seiten-Kontingent,
 vieles nur aus US-Store-Seiten, kaum Reddit). Jede Fassung wird strenger: Neue Punkte kommen dazu, sobald
@@ -8,7 +8,7 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 
 ## Punktzahl
 
-- Teil A (allgemein): 20 Punkte zu je 2 = 40. Erfüllt 2, teilweise 1, offen 0.
+- Teil A (allgemein): 21 Punkte, zusammen 40 (gleichmäßig verteilt). Erfüllt 2, teilweise 1, offen 0.
 - Teil B (Nische): die Punkte der eigenen Gruppe, zusammen 20 (gleichmäßig verteilt).
 - Eigenes Soll (`Apps/<Name>/SOLL.md`, Pflicht, Vorsprung, Vermeiden): 40.
 - **70** = gutes Grundniveau. **85 und kein offener Sperrpunkt** = bereit zum Einreichen.
@@ -47,6 +47,7 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 | A15 | Verlauf und Vergleich über Zeit, mit Erinnerung | Fotos Verlauf und Erinnerung | Fast das Einzige, was bei Körper-Apps gelobt wird (03) |
 | A16 | Mehr als ChatGPT: geprüfte Tabellen und Rechnungen auf dem Gerät, fertiges Schriftstück oder Export | Mindestens eine Funktion, die ohne KI-Antwort rechnet oder ein fertiges Dokument erzeugt | Ableitung aus 06, noch nicht belegt |
 | A17 | Datenschutz-Satz vor dem ersten Foto („bleibt auf deinem iPhone“); Export frei, Daten nie eingesperrt | Foto vor der Kamera; Export ohne Abo | Cal-AI-Datenleck (01), Sortly (05) |
+| A21 ⛔ | Ausdrückliche Zustimmung, bevor das erste Foto an den KI-Dienst geht, mit Namen des Dienstes; in der Datenschutzseite genannt | Rundgang: Zustimmungs-Bildschirm vor der ersten Auswertung | Apple-Regel 5.1.2(i) (00). Fehlt im Kern, Stand 2026-11-28 |
 
 ### Handwerk
 
@@ -110,6 +111,12 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 - Allgemeinplätze statt eines nächsten Schritts.
 - Gesamtnoten für Menschen, medizinisch klingende Aussagen.
 - Daten einsperren (kein Export, Verlust nach Abo-Ende).
+
+## Abwägung, die erst echte Zahlen entscheiden
+
+Laut RevenueCat 2026 (Bericht 00) zahlen bei harter Bezahlschranke 10,7 % bis Tag 35, bei weicher 2,1 %; die Bindung
+nach einem Jahr ist gleich. Nutzer hassen die harte Schranke, sie bringt aber mehr Zahler. Unsere Linie für den Start:
+ein echtes Gratis-Ergebnis (A1), danach die Bezahlseite. Nach dem Start je App mit echten Zahlen prüfen.
 
 ## Offen für Fassung 2
 

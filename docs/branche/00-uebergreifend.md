@@ -16,7 +16,9 @@ Darum ist jede Aussage markiert:
 
 Geöffnet und gelesen wurden: MacRumors zu Cal AI (Q1), Superwall-Fallstudie Cal AI (Q2), ScreensDesign zu Cal AI (Q3), RevenueCat-Kennzahlen 2026 (Q4), Adapty-Kennzahlen 2026 (Q5), Deceptive-Patterns-Eintrag zu PictureThis (Q6), Apples Prüfrichtlinien (Q7, nur bis Abschnitt 5.1; 5.2 bis 5.6 fehlten), ein Thread im Apple-Entwicklerforum zu 4.3 (Q8).
 
-Nicht geprüft werden konnten vor allem: **alle Preise in Teil B**, die Regeln der einzelnen Subreddits, die App-Store-Bewertungen von Rock Identifier, CoinSnap und Picture Insect, sowie die deutschen Rechtsquellen im Wortlaut. Dort steht jeweils die Adresse zum Nachsehen.
+Später kamen noch vier Seiten dazu: GitHub-Abrechnung (Q55), PickFu (Q44), Appetize (Q59), Lyssna (Q45). Insgesamt also 12 geöffnete Seiten.
+
+Nicht geprüft werden konnten vor allem: **die meisten Preise in Teil B** (belegt sind nur PickFu, Lyssna, Appetize, GitHub), die Regeln der einzelnen Subreddits, die App-Store-Bewertungen von Rock Identifier, CoinSnap und Picture Insect, sowie die deutschen Rechtsquellen im Wortlaut. Dort steht jeweils die Adresse zum Nachsehen.
 
 ---
 
@@ -273,7 +275,7 @@ Zielwerte ohne Quelle sind Vorschläge von mir, damit man überhaupt etwas messe
 
 # Teil B: Testwege vor der Veröffentlichung
 
-**Ehrlicher Stand für ganz Teil B:** Fast keine der Preis- und Regelseiten ließ sich öffnen. Preise sind deshalb "nicht geprüft" und, wo ich etwas weiß, als Schätzung markiert. Die Adressen zum Nachsehen stehen dabei.
+**Ehrlicher Stand für ganz Teil B:** Nur vier Preisseiten ließen sich öffnen (PickFu, Lyssna, Appetize, GitHub; dort steht [G]). Alle anderen Preise und Regeln sind "nicht geprüft" und, wo ich etwas weiß, als Schätzung markiert. Die Adressen zum Nachsehen stehen dabei.
 
 ## 6. Kostenlose Rückmeldungen echter Menschen
 
@@ -304,12 +306,12 @@ Was fast immer gilt: [V]
 
 ## 7. Bezahlte, günstige Wege
 
-Alle Preise: **nicht geprüft**, Seiten ließen sich nicht öffnen. Schätzungen sind grobe Erinnerungswerte.
+Belegt ([G]) sind nur PickFu und Lyssna. Alle anderen Preise: **nicht geprüft**, Schätzungen sind grobe Erinnerungswerte.
 
 | Dienst | Wofür geeignet | Preis für 20 bis 50 Personen | Schnittstelle (API) | Nachsehen |
 |---|---|---|---|---|
-| PickFu | Zwei Bildschirmfotos, Symbole oder Namen gegeneinander, mit schriftlicher Begründung | Schätzung: rund 1 bis 2 USD pro Antwort, also etwa 50 bis 100 USD für 50 [V] | nicht gefunden | pickfu.com/pricing (Q44) |
-| Lyssna (früher UsabilityHub) | 5-Sekunden-Test, Erst-Klick-Test, Vorlieben-Test auf Bildern | Gratis-Stufe für eigene Tester; Panel nach Dauer, Schätzung rund 1 USD je Antwort-Minute [V] | nicht gefunden | lyssna.com/pricing (Q45) |
+| **PickFu** | Zwei Bildschirmfotos, Symbole oder Namen gegeneinander, mit schriftlicher Begründung | **[G]** Ohne Abo ab 1 USD pro Antwort. Zielgruppen-Merkmale kosten extra (0,5 bis 1,5 Guthaben je Antwort). 50 Antworten ohne Merkmal also rund 50 USD, mit einem Standard-Merkmal rund 75 USD (gerechnet). Mitgliedschaften ab 200 USD pro Jahr. | **[G] Ja**, in jedem Konto enthalten. Ohne Abo 200 Anfragen pro Tag, 10 pro Minute. | pickfu.com/pricing (Q44) |
+| Lyssna (früher UsabilityHub) | 5-Sekunden-Test, Erst-Klick-Test, Vorlieben-Test auf Bildern | **[G]** Gratis-Stufe: beliebig viele kurze Tests, aber nur 15 Antworten von selbst mitgebrachten Testern. Nächste Stufe 166 USD im Monat. Antworten aus dem Lyssna-Panel kosten extra; der Preis je Antwort steht nicht auf der Preisseite (eigener Rechner). | **[G]** Keine API genannt. Die 166-USD-Stufe nennt einen "MCP-Server" (Anschluss für KI-Werkzeuge). | lyssna.com/pricing (Q45) |
 | Prolific | Eigene Umfrage oder eigener Klick-Prototyp, Teilnehmer nach Merkmalen | Man zahlt Stundenlohn plus Gebühr. Schätzung: 5 Minuten, 50 Personen: etwa 60 bis 90 USD [V] | Ja, es gibt eine öffentliche API zum Anlegen von Studien [V] | prolific.com/pricing (Q46) |
 | Pollfish | Reine Umfrage an Verbraucher | Schätzung: ab etwa 1 USD je vollständiger Antwort [V] | nicht gefunden | nicht gefunden |
 | Maze | Klick-Prototyp testen | Gratis-Stufe; Bezahlstufen Schätzung ab rund 100 USD im Monat [V] | nicht gefunden | Q47 |
@@ -321,7 +323,8 @@ Alle Preise: **nicht geprüft**, Seiten ließen sich nicht öffnen. Schätzungen
 Empfehlung für unseren Fall: [meine Einschätzung]
 
 - **Vor dem Bauen einer Nische:** Vergleichstest mit Bildern (PickFu oder Lyssna): "Welche dieser zwei Store-Seiten würdest du laden und warum?" Das kostet wenig und liefert Sätze echter Menschen.
-- **Vollautomatisch** (Test anlegen, Ergebnis abholen) ist nach meinem Wissen nur mit Prolific sicher möglich. Das bitte vor dem Einplanen auf der Preisseite und in der API-Beschreibung prüfen.
+- **Vollautomatisch** (Test anlegen, Ergebnis abholen) ist belegt mit PickFu möglich (API in jedem Konto, Q44). Bei Prolific nach meinem Wissen auch, dort bitte vorher prüfen.
+- Günstigster belegter Einstieg: PickFu, 50 Antworten für rund 50 bis 75 USD.
 - Videos mit lautem Denken sind am lehrreichsten, aber am teuersten. Fünf Bekannte mit Bildschirmaufnahme leisten Ähnliches.
 
 ## 8. Anfragen an kleine Creator vor dem Start
@@ -355,10 +358,10 @@ Unser Projekt kompiliert schon jetzt nur in der CI auf macOS (siehe `CLAUDE.md`)
 
 | Weg | Was es kann | Kosten | Vollautomatisch? | Beleg |
 |---|---|---|---|---|
-| iOS-Simulator auf GitHub-Actions-macOS | App bauen, im Simulator starten, Bildschirmfotos und Videos aufnehmen | Bei **öffentlichem** Repository mit Standard-Maschinen kostenlos. Bei privatem Repository zählen macOS-Minuten ein Vielfaches (Schätzung: 10-fach). Grenzen: Schätzung 6 Stunden je Lauf, wenige macOS-Läufe gleichzeitig. | Ja | [V]; nachsehen: Q55, Q56 |
+| iOS-Simulator auf GitHub-Actions-macOS | App bauen, im Simulator starten, Bildschirmfotos und Videos aufnehmen | **[G]** Standard-Maschinen in **öffentlichen** Repositories sind kostenlos (die Seite nennt macOS dabei nicht eigens). Bei privatem Repository: macOS kostet 0,062 USD pro Minute; im Gratis-Tarif sind 12 USD pro Monat enthalten, das sind gerechnet rund 190 macOS-Minuten. Grenzen (Schätzung, nicht geprüft): 6 Stunden je Lauf, wenige macOS-Läufe gleichzeitig. | Ja | Q55 [G]; Q56 nicht geöffnet |
 | XCUITest (Apples eigenes Werkzeug) | Tippen, Wischen, Texte prüfen, Bildschirmfotos je Schritt | kostenlos, Teil von Xcode | Ja, in derselben CI | [V] |
 | Maestro | Bedien-Abläufe als einfache Textdatei ("tippe auf Weiter"), läuft im iOS-Simulator | Werkzeug kostenlos und quelloffen; Maestro Cloud kostet (Preis nicht gefunden) | Ja, auf dem macOS-Läufer | [T, Q57]; [V] |
-| Appetize.io | Simulator im Browser: App-Stand hochladen, per Link im Browser bedienen | Es gibt eine Gratis-Stufe [T, Q58]; Umfang und Preise nicht geprüft | Hochladen per API möglich [V]; gut, damit der Inhaber die App ohne iPhone anfassen kann | appetize.io/pricing (Q59) |
+| Appetize.io | Simulator im Browser: App-Stand hochladen, per Link im Browser bedienen | **[G]** Gratis: 30 Minuten pro Monat, höchstens 3 Minuten je Sitzung, 1 Nutzer. Starter: 59 USD im Monat mit 500 Minuten, danach 0,06 USD pro Minute. Premium: 319 USD im Monat. | API und Automatisierung stehen in der Funktionsliste; in welcher Stufe, war nicht erkennbar. Gut, damit der Inhaber die App ohne iPhone anfassen kann; die Gratis-Stufe reicht nur für einen kurzen Blick. | Q59 [G] |
 | BrowserStack / Sauce Labs | Echte iPhones aus der Ferne | Bezahldienste mit Probezeit; Preise nicht geprüft | Ja (mit XCUITest oder Maestro) | Q60 |
 | KI bedient den Simulator | Eine KI sieht Bildschirmfotos und tippt selbst. Werkzeuge: `ios-simulator-mcp` ("Bildschirmfotos, Tippen, Wischen, Protokolle") und `idb-mcp` | Werkzeuge kostenlos; KI-Nutzung kostet | Nur auf einem Mac, also bei uns nur innerhalb eines CI-Laufs. Machbar, aber Bastelarbeit. | [T, Q61, Q62] |
 
@@ -397,8 +400,8 @@ Für uns reicht meist: Store-Seite, zwei oder drei YouTube-Durchläufe und Scree
 
 # Was offen geblieben ist
 
-1. Alle Preise in Teil B (PickFu, Lyssna, Prolific, Maze, Pollfish, BetaTesting, TestFi, Appetize, BrowserStack, Mobbin, Page Flows, ScreensDesign, BetaList).
-2. Welche Dienste eine API haben, außer der Annahme zu Prolific und Appetize.
+1. Preise in Teil B außer PickFu, Lyssna, Appetize und GitHub (also Prolific, Maze, Pollfish, BetaTesting, TestFi, BrowserStack, Mobbin, Page Flows, ScreensDesign, BetaList, Lyssna-Panel je Antwort).
+2. Welche Dienste eine API haben, außer PickFu (belegt) und der Annahme zu Prolific.
 3. Die genauen Regeln der Subreddits und der deutschen Foren.
 4. Konkrete Preise von Cal AI.
 5. Belegte Kritik an Rock Identifier, CoinSnap, Picture Insect (nur Vorwissen).
@@ -423,7 +426,9 @@ Alle diese Punkte lassen sich mit den Adressen unten in etwa 25 Seitenabrufen na
 - Q7: Apple, App Review Guidelines (gelesen bis einschließlich 5.1): https://developer.apple.com/app-store/review/guidelines/
 - Q8: Apple Developer Forums, "Repeated Guideline 4.3 spam rejections on recent submissions": https://developer.apple.com/forums/thread/850731
 
-## Nur als Suchtreffer gesehen, nicht geöffnet [T]
+- Q44, Q45, Q55, Q59 (Adressen unten in der Liste): PickFu-Preise, Lyssna-Preise, GitHub-Abrechnung, Appetize-Preise. Ebenfalls geöffnet und gelesen.
+
+## Nur als Suchtreffer gesehen, nicht geöffnet [T] (Ausnahmen: Q44, Q45, Q55, Q59)
 
 - Q20: eesel.ai, Cal AI pricing 2026: https://www.eesel.ai/blog/cal-ai-pricing
 - Q21: NewsBytes, "Why Apple removed MyFitnessPal-owned Cal AI": https://www.newsbytesapp.com/news/business/why-apple-removed-myfitnesspal-owned-cal-ai-from-app-store/story ; TechCrunch: https://techcrunch.com/2026/04/21/apples-cal-ai-crackdown-signals-its-still-policing-the-app-store/ ; 9to5Mac: https://9to5mac.com/2026/04/21/popular-calorie-tracker-briefly-pulled-from-app-store-over-iap-and-billing-violations/
