@@ -1,0 +1,22 @@
+{
+ "foto": {
+  "title": "File:Salad Bowl MET DP258642.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Salad_Bowl_MET_DP258642.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Salad_Bowl_MET_DP258642.jpg/1280px-Salad_Bowl_MET_DP258642.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food": false,
+  "meal_name": "Keine Speise",
+  "items": [],
+  "total": {
+   "kcal": 0,
+   "protein_g": 0,
+   "carbs_g": 0,
+   "fat_g": 0
+  },
+  "confidence": "high",
+  "gain_tip": "Füge eine bananen-honig-smoothie oder ein belegtes Brot dazu, um mehr Kalorien und Protein zu bekommen.",
+  "note": "Auf dem Bild ist nur eine leere Schale zu sehen, kein Essen oder Getränk."
+ }
+}

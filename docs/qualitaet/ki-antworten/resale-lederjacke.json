@@ -10,21 +10,21 @@
   "item": {
    "title": "Unbekannte schwarze Lederjacke",
    "brand": "",
-   "category": "Lederjacke",
+   "category": "Jacke",
    "size": "",
-   "color": "schwarz",
+   "color": "Schwarz",
    "material": "Leder",
-   "audience": "unknown"
+   "audience": "unisex"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut mit sichtbarer normaler Tragespurenstruktur und leichter Knitterung; Details zur Marke und Größe sind nicht erkennbar."
+   "summary": "Der Zustand wirkt insgesamt gut, mit normaler Nutzung und leichten Gebrauchsspuren am Leder und an den Reißverschlüssen. Ohne Etikett ist die Beurteilung nur eingeschränkt möglich."
   },
   "price": {
-   "low": 25,
-   "typical": 45,
+   "low": 20,
+   "typical": 40,
    "high": 70,
    "currency": "EUR"
   },
@@ -32,46 +32,46 @@
    {
     "marketplace": "vinted",
     "low": 25,
-    "typical": 45,
+    "typical": 40,
     "high": 70,
     "sell_days": 14,
-    "note": "Gute Plattform für gebrauchte Lederjacken, wenn Stil und Fotos ansprechend sind."
+    "note": "Gut für Modekäufer, wenn die Jacke sauber präsentiert wird."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 20,
-    "typical": 40,
+    "typical": 35,
     "high": 60,
     "sell_days": 10,
-    "note": "Lokal gut verkäuflich, aber oft mit Verhandlung und eher niedrigerem Preis."
+    "note": "Vor Ort interessant, aber Lederjacken werden oft verhandelt."
    },
    {
     "marketplace": "ebay",
-    "low": 25,
-    "typical": 50,
-    "high": 80,
+    "low": 20,
+    "typical": 40,
+    "high": 75,
     "sell_days": 21,
-    "note": "Bundesweite Reichweite hilft, wenn die Jacke einen guten Schnitt oder Vintage-Charakter hat."
+    "note": "Geeignet, wenn Marke oder Details später noch nachweisbar sind."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Lederjacke, Vintage Look",
-   "description": "Schwarze Lederjacke aus Leder. Größe ist nicht erkennbar. Zustand gut mit normalen Tragespuren und Knitterung. Keine weiteren sichtbaren Flaws auf dem Foto. Privater Verkauf.",
+   "title": "Schwarze Lederjacke unisex",
+   "description": "Schwarze Lederjacke in gutem gebrauchten Zustand.\nMaterial: Leder.\nGröße ist nicht ablesbar, bitte Fotos beachten.\nLeichte Gebrauchsspuren sind möglich, keine weiteren sichtbaren Mängel erkennbar.\nPrivatverkauf.",
    "hashtags": [
     "lederjacke",
     "schwarz",
-    "vintage",
     "jacke",
-    "leder"
+    "unisex",
+    "vintage"
    ]
   },
   "tips": [
-   "Ein Foto vom Pflegeetikett und von Reißverschlüssen ergänzen.",
-   "Die Jacke glatt hängen oder leicht auslüften/auffrischen vor dem Fotografieren.",
-   "Mit klaren Außen- und Innenfotos lässt sich meist ein besserer Preis erzielen."
+   "Etikett und Innenfutter fotografieren, falls dort Marke oder Größe steht.",
+   "Mit Lederpflege reinigen und glatt auslegen, das erhöht die Nachfrage.",
+   "Detailfotos von Reißverschlüssen, Nähten und eventuellen Kratzern ergänzen."
   ],
   "search_query": "schwarze Lederjacke",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+  "note": "Ohne Label, Marke und Größenangabe ist die Schätzung nur grob möglich."
  }
 }

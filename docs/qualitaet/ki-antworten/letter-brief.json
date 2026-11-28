@@ -1,0 +1,51 @@
+{
+ "foto": {
+  "title": "File:Metal movable type.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Metal_movable_type.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Metal_movable_type.jpg/1280px-Metal_movable_type.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.5"
+ },
+ "antwort": {
+  "is_letter": false,
+  "sender": {
+   "name": "",
+   "kind": "other"
+  },
+  "subject": "",
+  "letter_date": "",
+  "letter_type": "other",
+  "summary": "Das Foto zeigt kein offizielles Schreiben. Es ist kein Brief, Bescheid oder eine Rechnung erkennbar.",
+  "key_points": [],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Bild prüfen",
+    "detail": "Das Foto zeigt keine lesbare offizielle Post. Prüfe, ob eine andere Seite oder ein anderer Brief fotografiert wurde."
+   },
+   {
+    "title": "Neues Foto senden",
+    "detail": "Lade bitte ein scharfes Foto von der ganzen Seite hoch, am besten gerade von oben und gut beleuchtet."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": "Es ist kein offizielles Schreiben erkennbar."
+  },
+  "note": "Auf dem Bild ist nur ein Gegenstand bzw. Text ohne klaren Behörden- oder Briefkopf zu sehen."
+ }
+}

@@ -8,12 +8,12 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "Schwarzes Ledersofa 3-Sitzer",
+   "title": "Leder-Sofa schwarz",
    "brand": "",
    "model": "",
    "kind": "furniture",
    "condition": "good",
-   "condition_note": "Das Sofa wirkt gebraucht, aber insgesamt gepflegt und ohne klar erkennbare schwere Schäden auf dem Foto.",
+   "condition_note": "Das Sofa wirkt gebraucht, aber insgesamt ordentlich mit sichtbarer Patina und ohne klar erkennbare Risse.",
    "details": [
     {
      "label": "Farbe",
@@ -21,58 +21,57 @@
     },
     {
      "label": "Material",
-     "value": "Leder bzw. Lederoptik"
+     "value": "Leder oder Kunstleder"
     },
     {
      "label": "Typ",
-     "value": "3-Sitzer Sofa"
-    },
-    {
-     "label": "Polsterung",
-     "value": "Gesteppte Rückenlehne"
+     "value": "2- bis 3-Sitzer Sofa"
     },
     {
      "label": "Stil",
-     "value": "Modern"
+     "value": "Gepolsterte Rückenlehne mit Karosteppung"
     }
    ],
-   "flaws": [],
+   "flaws": [
+    "Leichte Gebrauchsspuren und Glanzstellen",
+    "Bild etwas dunkel, Detailzustand nicht komplett prüfbar"
+   ],
    "included": [
     "Sofa"
    ]
   },
   "price": {
    "low": 120,
-   "typical": 180,
-   "high": 260,
+   "typical": 220,
+   "high": 350,
    "currency": "EUR"
   },
-  "asking_price": 199,
-  "min_price": 120,
+  "asking_price": 249,
+  "min_price": 160,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 110,
-    "typical": 160,
-    "high": 220,
-    "sell_days": 21,
-    "note": "Für Möbel nur mit Abholung und eher eingeschränkter Käufergruppe."
-   },
-   {
-    "marketplace": "kleinanzeigen",
     "low": 120,
     "typical": 180,
     "high": 260,
-    "sell_days": 10,
-    "note": "Beste Plattform für größere Möbelstücke mit lokaler Abholung."
+    "sell_days": 21,
+    "note": "Für Möbel nur bedingt geeignet, Versand meist unpraktisch."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 150,
+    "typical": 220,
+    "high": 350,
+    "sell_days": 14,
+    "note": "Beste Wahl für ein Sofa wegen lokaler Abholung."
    },
    {
     "marketplace": "ebay",
-    "low": 100,
-    "typical": 150,
-    "high": 220,
-    "sell_days": 28,
-    "note": "Auf eBay möglich, aber wegen Größe meist weniger praktisch als lokal."
+    "low": 110,
+    "typical": 180,
+    "high": 280,
+    "sell_days": 21,
+    "note": "Nur sinnvoll mit Abholung oder sehr lokalem Käuferkreis."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -80,14 +79,13 @@
    {
     "marketplace": "vinted",
     "fit": "poor",
-    "title": "Schwarzes Ledersofa 3-Sitzer",
-    "description": "Schwarzes Sofa mit gesteppter Rückenlehne.\nEs wirkt insgesamt gepflegt und ist ein schöner Blickfang für Wohnzimmer oder Arbeitszimmer.\nNur Abholung wegen der Größe.\nZustand: gebraucht, gut.",
-    "category": "Home > Möbel > Sofas & Sessel",
+    "title": "Schwarzes Leder-Sofa",
+    "description": "Schwarzes Sofa mit gesteppter Rückenlehne.\nWirkt gebraucht, aber insgesamt gepflegt.\nDetails und Maße sind auf den Fotos leider nicht erkennbar.\nZustand: gebraucht mit sichtbaren Gebrauchsspuren.",
+    "category": "Möbel > Sofas & Sessel > Sofas",
     "condition_label": "Gut",
     "keywords": [
      "sofa",
-     "ledersofa",
-     "3sitzer",
+     "leder",
      "schwarz",
      "wohnzimmer"
     ]
@@ -95,70 +93,71 @@
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Schwarzes Ledersofa 3-Sitzer, gepflegt",
-    "description": "Verkaufe ein schwarzes 3-Sitzer-Sofa mit gesteppter Rückenlehne.\nZustand: gebraucht, insgesamt gepflegt. Auf dem Foto sind keine klaren schweren Schäden erkennbar.\nInklusive: Sofa.\nNur Abholung wegen Größe und Gewicht.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haus & Garten > Möbel > Sofas & Couches",
-    "condition_label": "Gut",
+    "title": "Schwarzes Ledersofa mit Steppung",
+    "description": "Verkaufe ein schwarzes Sofa mit gepolsterter, karierter Rückenlehne.\nDer Zustand ist gebraucht; sichtbar sind Gebrauchsspuren und Glanzstellen. Keine weiteren Schäden sind auf dem Foto klar erkennbar.\nAbholung bevorzugt.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haus & Garten > Möbel > Sofas & Sessel",
+    "condition_label": "Gebraucht",
     "keywords": [
-     "Sofa",
-     "Ledersofa",
-     "3-Sitzer",
+     "sofa",
+     "leder",
      "schwarz",
-     "Abholung"
+     "wohnzimmer",
+     "couch"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "ok",
-    "title": "Schwarzes ledersofa 3-sitzer, gepolstert, gebraucht",
-    "description": "Schwarzes Sofa mit gesteppter Rückenlehne.\nZustand: gebraucht, insgesamt gepflegt. Auf dem Foto sind keine klaren schweren Schäden erkennbar.\nDetails: 3-Sitzer, schwarz, Leder bzw. Lederoptik, moderne Optik.\nLieferumfang: Sofa.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Möbel & Wohnen > Sofas, Sessel & Liegen > Sofas",
+    "title": "schwarzes sofa lederoptik gepolstert karosteppung gebraucht",
+    "description": "Schwarzes Sofa mit gepolsterter Rückenlehne in Karosteppung.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren und Glanzstellen.\nDetails: Farbe Schwarz, Leder oder Kunstleder, Sofa für Wohnzimmer.\nLieferumfang: 1 Sofa wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Möbel & Wohnen > Sofas, Sessel & Wohnlandschaften > Sofas",
     "condition_label": "Gebraucht",
     "keywords": [
-     "Sofa",
-     "Ledersofa",
-     "3-Sitzer",
+     "sofa",
+     "leder",
      "schwarz",
+     "couch",
      "gebraucht"
     ]
    }
   ],
   "shipping": {
    "method": "pickup_only",
-   "weight_kg": 55,
-   "packing_tip": "Vor dem Transport die Kissenflächen mit Decken schützen und für zwei Personen oder mehr tragen lassen."
+   "weight_kg": 45,
+   "packing_tip": "Am besten nur zur Abholung anbieten, da das Sofa sperrig und schwer ist."
   },
   "photo_check": {
-   "score": 52,
+   "score": 58,
    "good": [
-    "Das Sofa ist groß und gut erkennbar fotografiert.",
-    "Die Farbe und Polsterstruktur sind sichtbar."
+    "Das Sofa ist als Hauptmotiv klar erkennbar",
+    "Die Frontansicht zeigt Form und Farbe gut",
+    "Der Wohnraum wirkt natürlich und ungezwungen"
    ],
    "missing": [
-    "Foto von Vorderseite in voller Länge",
-    "Nahaufnahme möglicher Gebrauchsspuren",
-    "Foto der Rückseite und Unterseite"
+    "Nahaufnahme von Sitzfläche und eventuellen Flecken",
+    "Foto der Seiten und Rückseite",
+    "Maßangaben oder Typenschild, falls vorhanden"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Ist das Sofa aus echtem Leder?",
-    "answer": "Das lässt sich auf dem Foto nicht sicher erkennen. Ich schaue gern nach und melde mich."
+    "question": "Ist das Sofa echt Leder oder Kunstleder?",
+    "answer": "Das lässt sich auf dem Foto nicht sicher erkennen, ich schaue gern nach und melde mich."
    },
    {
-    "question": "Gibt es Flecken, Risse oder Löcher?",
-    "answer": "Auf dem Foto sind keine klaren schweren Schäden zu sehen. Für Details schaue ich gern nochmal nach."
+    "question": "Gibt es Risse, Flecken oder andere Schäden?",
+    "answer": "Auf dem Foto sind nur Gebrauchsspuren und Glanzstellen erkennbar; ich prüfe gern noch einmal genauer."
    },
    {
-    "question": "Kann das Sofa geliefert werden?",
-    "answer": "Aktuell ist nur Abholung vorgesehen."
+    "question": "Kann das Sofa verschickt werden?",
+    "answer": "Wegen Größe und Gewicht ist Abholung am sinnvollsten."
    },
    {
-    "question": "Wie schwer ist das Sofa?",
-    "answer": "Das kann ich nicht sicher sagen, es ist aber ein größeres Möbelstück. Ich schaue gern nach, wenn gewünscht."
+    "question": "Wie groß ist das Sofa?",
+    "answer": "Die Maße sind auf dem Foto nicht sichtbar, ich kann sie gern nachreichen."
    }
   ],
-  "search_query": "schwarzes Ledersofa 3-Sitzer",
-  "note": "Marke und Material sind auf dem Foto nicht eindeutig erkennbar, daher konservativ bepreist."
+  "search_query": "schwarzes ledersofa",
+  "note": "Marke und genaue Maße sind auf dem Foto nicht erkennbar, daher ist die Preisrange konservativ."
  }
 }

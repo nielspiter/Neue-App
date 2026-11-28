@@ -11,52 +11,52 @@
   "area_seen": "eye",
   "photo_quality": "good",
   "urgency": "watch",
-  "urgency_reason": "Ich sehe keine klare akute Augenverletzung oder starke Schwellung, und das Tier wirkt auf dem Foto wach und stabil.",
-  "headline": "Beide Augen wirken etwas hervortretend, sonst unauffällig",
+  "urgency_reason": "Ich sehe keine klare akute Augenverletzung oder starke Schwellung.",
+  "headline": "Beide Augen wirken offen und ohne klare akute Auffälligkeit",
   "observations": [
-   "Ich sehe eine schwarze Katze von vorne.",
-   "Die Augen wirken klar und offen, ohne sichtbaren Ausfluss.",
-   "Die Pupillen sehen unterschiedlich groß aus, das kann aber auch am Licht liegen.",
-   "Ohren und Gesicht zeigen keine deutliche Schwellung oder Wunde."
+   "Ich sehe eine schwarze Katze von vorn.",
+   "Beide Augen sind offen und wirken ähnlich groß.",
+   "Ich sehe keine klare starke Rötung, Schwellung oder Ausfluss auf dem Foto.",
+   "Das linke Auge im Bild wirkt etwas kleiner durch den Blickwinkel, aber ich sehe keine sichere Verletzung."
   ],
   "possible_causes": [
    {
-    "name": "Licht- oder Aufnahmeeffekt",
+    "name": "normale Haltung oder Blickwinkel",
     "likelihood": "likely",
-    "explanation": "Die unterschiedliche Pupillengröße und der Blick können durch das Licht und den Kamerawinkel entstehen."
+    "explanation": "Die Augen wirken auf dem Foto insgesamt unauffällig, und der Eindruck kann durch Licht und Blickrichtung entstehen."
    },
    {
-    "name": "Leichte Reizung oder Stress",
+    "name": "leichte Reizung",
     "likelihood": "possible",
-    "explanation": "Katzen ziehen die Augenmuskeln bei Stress oder Aufmerksamkeit manchmal anders zusammen."
+    "explanation": "Eine milde Reizung kann ohne deutliche Zeichen auf einem Foto schon vorhanden sein."
    },
    {
-    "name": "Augenproblem",
+    "name": "frühes Augenproblem",
     "likelihood": "less_likely",
-    "explanation": "Wenn die Pupillen in normalem Licht weiter unterschiedlich bleiben, sollte ein Augenproblem abgeklärt werden."
+    "explanation": "Ein frühes Problem kann man mit einem Foto nicht sicher ausschließen, besonders wenn dein Tier blinzelt oder ein Auge öfter zu hat."
    }
   ],
   "warning_signs": [
-   "Das Auge wird zugekniffen oder geschlossen gehalten.",
-   "Die Pupillen bleiben in normalem Licht unterschiedlich groß.",
-   "Es kommt Ausfluss, Tränen oder eine Trübung dazu.",
-   "Die Katze wirkt plötzlich matt, unsicher oder frisst schlechter."
+   "Das Auge wird plötzlich zugedrückt oder bleibt geschlossen.",
+   "Das Auge wird trüb, blau oder stark rot.",
+   "Es kommt gelber, grüner oder viel wässriger Ausfluss dazu.",
+   "Deine Katze reibt sich das Auge stark oder wirkt deutlich schmerzhaft."
   ],
   "until_vet": [
-   "Beobachte die Augen im normalen Tageslicht.",
-   "Mach heute und morgen je ein Foto frontal bei gleichem Licht.",
-   "Achte darauf, ob die Katze normal frisst, spielt und sich normal verhält."
+   "Beobachte das Auge in gutem Licht.",
+   "Mache in 1 bis 2 Tagen noch ein Foto von vorn und von der Seite.",
+   "Achte darauf, ob sie normal frisst, aktiv ist und nicht am Auge reibt."
   ],
   "vet_questions": [
-   "Seit wann ist die Pupillengröße unterschiedlich?",
-   "Ist die Katze in hellem und dunklem Licht sonst gleich?",
-   "Gab es Stoß, Sturz oder anderes Trauma?"
+   "Seit wann sieht das Auge anders aus oder wird kleiner?",
+   "Gibt es Blinzeln, Ausfluss, Reiben oder Lichtempfindlichkeit?",
+   "Ist das nur eine normale Aufnahme oder braucht das Auge eine Kontrolle?"
   ],
   "follow_up_days": 2,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Ich bewerte nur ein Foto; die Pupillen können durch Licht täuschen."
+  "note": "Das Foto ist recht gut, aber ein einzelnes Bild zeigt keine Bewegung oder Schmerzen."
  }
 }

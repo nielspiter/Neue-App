@@ -8,7 +8,7 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Ärmelloses gelbes Trägerkleid/Tunika",
+   "title": "Ärmelloses gelbes A-Linien-Kleid",
    "brand": "",
    "category": "Kleid",
    "size": "",
@@ -20,58 +20,58 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut; keine klaren sichtbaren Schäden erkennbar, aber das Material und mögliche Details sind auf dem Foto nicht gut beurteilbar."
+   "summary": "Der Zustand wirkt insgesamt gut; keine klar erkennbaren Flaws auf dem Foto. Die genaue Stoffqualität und eventuelle kleine Gebrauchsspuren sind nicht sicher beurteilbar."
   },
   "price": {
-   "low": 5,
-   "typical": 10,
-   "high": 18,
+   "low": 8,
+   "typical": 15,
+   "high": 25,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 10,
-    "high": 18,
-    "sell_days": 20,
-    "note": "Gut für günstige Damenmode und unkomplizierten Versand."
+    "low": 10,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Passt gut für einfache Damenmode und erreicht dort meist die besten Privatpreise."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 4,
-    "typical": 8,
-    "high": 15,
-    "sell_days": 30,
-    "note": "Eher lokal und oft mit Verhandlung, daher meist etwas niedriger."
+    "low": 5,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 21,
+    "note": "Gut für lokale Abholung, aber bei No-Name-Kleidung oft etwas niedrigere Preise."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 9,
-    "high": 16,
-    "sell_days": 35,
-    "note": "Möglich, aber ohne Marke ist die Nachfrage dort meist begrenzt."
+    "low": 8,
+    "typical": 14,
+    "high": 22,
+    "sell_days": 30,
+    "note": "Möglich, aber ohne Marke ist die Nachfrage meist etwas geringer."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Gelbes ärmelloses Kleid/Tunika Gr. unbekannt",
-   "description": "Ärmelloses gelbes Kleid bzw. Tunika ohne erkennbare Marke. Größe ist nicht ablesbar, der Schnitt wirkt locker und leicht fallend. Material ist nicht sicher bestimmbar. Zustand gut, keine sichtbaren Mängel auf dem Foto erkennbar. Privatverkauf.",
+   "title": "Gelbes ärmelloses Kleid A-Linie",
+   "description": "Ärmelloses Kleid in Gelb, locker fallende A-Linie. Größe ist nicht erkennbar, bitte den Fotos entnehmen. Material ist nicht sicher ablesbar. Der Zustand wirkt gut, keine auffälligen Mängel erkennbar. Privatverkauf.",
    "hashtags": [
-    "gelb",
     "kleid",
-    "tunika",
+    "gelb",
+    "a-linie",
     "ärmellos",
-    "damenmode"
+    "sommerkleid"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett oder der Innennaht ergänzt die Anzeige und schafft Vertrauen.",
-   "Hell und glatt aufgehängt fotografieren, damit Farbe und Schnitt besser wirken.",
-   "Als günstiges Sommerteil einstellen oder mit weiterer Damenmode bündeln."
+   "Ein Foto vom Etikett oder Größenlabel hinzufügen, falls vorhanden.",
+   "Das Kleid gebügelt und bei hellem Tageslicht fotografieren.",
+   "Im Frühjahr/Sommer einstellen, dann verkaufen sich solche Kleider meist besser."
   ],
-  "search_query": "gelbes ärmelloses Kleid",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+  "search_query": "gelbes A-Linien Kleid",
+  "note": "Ohne erkennbare Marke und ohne sichtbares Größen-/Materialetikett ist die Schätzung nur grob möglich."
  }
 }

@@ -8,73 +8,75 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hermès Kelly Tasche aus Ostrich-Leder",
+   "title": "Hermès Kelly Bag aus grünem Ostrich-Leder",
    "brand": "Hermès",
    "category": "Handtasche",
-   "size": "mittel",
-   "color": "grün",
+   "size": "",
+   "color": "Grün",
    "material": "Ostrich-Leder",
    "audience": "women"
   },
-  "brand_confidence": "medium",
+  "brand_confidence": "high",
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Gebrauchsspuren",
-    "mögliche Druckstellen und kleine Abriebspuren an Kanten/Griff"
+    "leichte Druck-/Gebrauchsspuren am Leder",
+    "mögliche kleine Abriebspuren an Kanten und Hardware",
+    "Zustand nur anhand des Fotos eingeschätzt"
    ],
-   "summary": "Insgesamt gepflegter Eindruck, die genauen Details sind wegen nur eines Fotos nicht vollständig prüfbar. Sichtbar sind leichte Gebrauchsspuren; eine genaue Echtheits- und Zustandsprüfung vor Ort wäre sinnvoll."
+   "summary": "Optisch gepflegt mit sichtbaren normalen Gebrauchsspuren. Die Lederoberfläche und Beschläge wirken insgesamt ordentlich, genaue Zustandsbewertung nur eingeschränkt möglich."
   },
   "price": {
-   "low": 1200,
-   "typical": 2800,
-   "high": 5000,
+   "low": 12000,
+   "typical": 18000,
+   "high": 28000,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 1100,
-    "typical": 2500,
-    "high": 4500,
+    "low": 10000,
+    "typical": 16000,
+    "high": 24000,
     "sell_days": 45,
-    "note": "Geeignet für Modekäuferinnen, aber bei Luxusartikeln oft mehr Nachfragen und Vorsicht wegen Authentizität."
+    "note": "Luxusartikel können dort gut sichtbar sein, aber der Verkauf ist wegen Preisniveau und Vertrauensfrage schwieriger."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 1000,
-    "typical": 2300,
-    "high": 4200,
+    "low": 9000,
+    "typical": 15000,
+    "high": 23000,
     "sell_days": 30,
-    "note": "Gut für lokale Luxuskäufer und Abholung; Verhandlungspreis meist etwas niedriger."
+    "note": "Für lokale Übergabe bei hochpreisigen Taschen oft passend, aber Verhandlungsspielraum ist meist groß."
    },
    {
     "marketplace": "ebay",
-    "low": 1300,
-    "typical": 2800,
-    "high": 5000,
+    "low": 11000,
+    "typical": 18000,
+    "high": 28000,
     "sell_days": 60,
-    "note": "Stark für suchende Käufer und Sammler, besonders bei höherpreisigen Designerstücken."
+    "note": "Gut für seltene und teure Designerstücke mit internationaler Reichweite und Vergleichbarkeit."
    }
   ],
   "best_market": "ebay",
   "listing": {
-   "title": "Hermès Kelly Tasche grün Ostrich-Leder",
-   "description": "Hermès Tasche in Grün aus Ostrich-Leder, mittlere Größe. Die Tasche zeigt leichte Gebrauchsspuren und mögliche Abriebspuren an Kanten und Griff. Bitte die Fotos genau ansehen, eine genaue Echtheit konnte anhand der Bilder nicht vollständig bestätigt werden. Privatverkauf.",
+   "title": "Hermès Kelly Tasche grün Ostrich",
+   "description": "Hermès Kelly Handtasche in Grün aus Ostrich-Leder. Größe und genaue Modellvariante sind auf den Fotos nicht sicher erkennbar. Der Zustand ist gut mit leichten Druck- und Gebrauchsspuren sowie möglichen kleinen Abriebspuren an Kanten und Hardware. Privatverkauf.",
    "hashtags": [
     "Hermès",
     "Kelly",
-    "Designerhandtasche",
+    "Handtasche",
     "Ostrich",
-    "grün"
+    "Designer",
+    "Luxus"
    ]
   },
   "tips": [
-   "Echtheitsnachweise, Seriennummer und Innenfotos ergänzen.",
-   "Die Tasche sauber und gut ausgeleuchtet fotografieren, besonders Ecken, Schloss und Griff.",
-   "Als Luxusartikel mit ausführlicher Beschreibung und Versandoption einstellen."
+   "Zusätzliche Fotos von Stempel, Innenseite, Reißverschluss und Zubehör einstellen.",
+   "Mit Echtheitsnachweis, Rechnung oder Serienmerkmalen verkaufen, falls vorhanden.",
+   "Für die beste Preischance als hochwertiges Einzelstück statt als Sofortverkauf einstellen."
   ],
   "search_query": "Hermès Kelly Ostrich",
-  "note": "Die Echtheit ist anhand des Fotos nicht sicher bestätigbar; deshalb konservativ geschätzt."
+  "note": "Die Marke ist gut erkennbar, aber genaue Modellgröße und Echtheit können nur anhand dieses Fotos nicht vollständig bestätigt werden."
  }
 }

@@ -1,70 +1,77 @@
 {
  "foto": {
-  "title": "File:Long (5748149058).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Long_(5748149058).jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Long_%285748149058%29.jpg/1280px-Long_%285748149058%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "license": "CC BY-SA 2.0"
+  "title": "File:Denimjeans2.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Denimjeans2.JPG/1280px-Denimjeans2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": false,
+  "is_fashion_item": true,
   "item": {
-   "title": "",
+   "title": "Unbekannte Jeanshose Blau",
    "brand": "",
-   "category": "",
+   "category": "Jeans",
    "size": "",
-   "color": "",
-   "material": "",
-   "audience": "unknown"
+   "color": "Blau",
+   "material": "Denim",
+   "audience": "men"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Auf dem Bild ist kein eindeutig identifizierbares Fashion-Item zu sehen, sondern nur eine Person im Freien mit einer Tasche/Regenschirm in der Hand. Eine belastbare Zustands- oder Markenbewertung ist daher nicht möglich."
+   "summary": "Der Zustand wirkt gebraucht mit sichtbarer Auswaschung und normaler Tragespur, Details sind wegen der Bildqualität nur eingeschränkt beurteilbar."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 6,
+   "typical": 12,
+   "high": 20,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Kein klar erkennbares Kleidung- oder Accessoire-Item."
+    "low": 8,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 14,
+    "note": "Passt gut für günstige Jeans und schnelle Verkäufe an Privatkäufer."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Kein klar erkennbares Kleidung- oder Accessoire-Item."
+    "low": 6,
+    "typical": 10,
+    "high": 16,
+    "sell_days": 21,
+    "note": "Gut für lokale Abholung, aber meist mit etwas mehr Verhandlung."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Kein klar erkennbares Kleidung- oder Accessoire-Item."
+    "low": 7,
+    "typical": 12,
+    "high": 18,
+    "sell_days": 25,
+    "note": "Geeignet, falls die Jeans ein gesuchter Schnitt ist; sonst eher durchschnittlich."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "",
-   "description": "",
-   "hashtags": []
+   "title": "Jeans blau, gerade Beinform",
+   "description": "Blaue Jeanshose in gebrauchtem Zustand. Die Größe ist auf dem Foto nicht lesbar, bitte den Schnitt und die Bilder beachten. Material: Denim. Sichtbar sind normale Auswaschungen und Tragespuren, keine weiteren Mängel erkennbar. Privater Verkauf.",
+   "hashtags": [
+    "jeans",
+    "denim",
+    "blauejeans",
+    "hose",
+    "vintage"
+   ]
   },
   "tips": [
-   "Bitte ein klares Foto des Artikels allein hochladen.",
-   "Zusätzliche Nahaufnahme von Etikett, Marke und eventuellen Mängeln hilft bei der Bewertung."
+   "Das Etikett und die Innennaht mit Größe/Material separat fotografieren.",
+   "Die Jeans gewaschen und glatt gebügelt einstellen, das verbessert den Eindruck.",
+   "Ein genauer Schnitt in der Anzeige hilft, z. B. bootcut oder gerade."
   ],
-  "search_query": "",
-  "note": "Das Bild zeigt kein eindeutig verkaufbares Fashion-Item; daher keine seriöse Preisabschätzung möglich."
+  "search_query": "blaue Jeans Hose",
+  "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher ist die Schätzung konservativ."
  }
 }

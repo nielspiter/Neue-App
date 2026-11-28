@@ -1,48 +1,84 @@
 {
  "foto": {
-  "title": "File:Damaged plaster (Amal Kumar via Poly Haven).png",
-  "page": "https://commons.wikimedia.org/wiki/File:Damaged_plaster_(Amal_Kumar_via_Poly_Haven).png",
-  "thumb": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Damaged_plaster_%28Amal_Kumar_via_Poly_Haven%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "title": "File:Cracked Cream Walls (Unsplash).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cracked_Cream_Walls_(Unsplash).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Cracked_Cream_Walls_%28Unsplash%29.jpg/1280px-Cracked_Cream_Walls_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "license": "CC0"
  },
  "antwort": {
-  "is_home_issue": false,
+  "is_home_issue": true,
   "issue": {
-   "title": "",
-   "category": "other",
-   "summary": "",
-   "likely_cause": ""
+   "title": "Starke Feuchte- und Putzschäden an Decke und Wänden",
+   "category": "damp_mold",
+   "summary": "Die Decke und mehrere Wandflächen zeigen großflächige Verfärbungen, Abplatzungen, Risse und deutlich zerstörten Putz. Das wirkt wie ein länger bestehender Feuchteschaden mit möglicher Schimmel- oder Folgeschadensituation.",
+   "likely_cause": "Am wahrscheinlichsten ist ein länger anhaltender Wassereintritt von oben oder aus einer Leitung, eventuell mit anschließendem Putz- und Anstrichzerfall."
   },
-  "severity": "cosmetic",
-  "if_you_wait": "",
+  "severity": "urgent",
+  "if_you_wait": "Der Schaden wird sich sehr wahrscheinlich weiter ausbreiten, der Putz kann weiter abplatzen und es kann sich Schimmel bilden oder vorhandener Schimmel verschlimmern.",
   "safety": {
-   "hazard": "none",
-   "pro_only": false,
-   "immediate_actions": [],
-   "warning": ""
+   "hazard": "water",
+   "pro_only": true,
+   "immediate_actions": [
+    "Wenn möglich die Wasserzufuhr zur betroffenen Leitung abstellen bzw. den Haupthahn schließen.",
+    "Elektrische Stromkreise im betroffenen Bereich vorsichtshalber abschalten, falls Feuchtigkeit in die Elektroinstallation gelangt sein könnte.",
+    "Lose Putzteile nicht unter unsicherer Decke oder direkt darunter aufhalten; Bereich freiräumen und absperren.",
+    "Bei aktivem Wassereintritt sofort Hausverwaltung/Vermieter bzw. Notdienst informieren."
+   ],
+   "warning": "Es besteht die Gefahr weiterer Wasserschäden und möglicher verdeckter Schimmel- oder Elektroprobleme."
   },
-  "trade": "",
+  "trade": "Bau-/Sanierungsfachbetrieb mit Leckageortung, ggf. Trocknungsfirma und Maler/Putzbetrieb",
   "pro_cost": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 800,
+   "typical": 2500,
+   "high": 8500,
    "currency": "EUR"
   },
-  "pro_hours": 0,
-  "cost_parts": [],
+  "pro_hours": 16,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Begutachtung/Leckageortung",
+    "low": 120,
+    "high": 450
+   },
+   {
+    "label": "Rückbau und Entsorgung loser Putz-/Deckenteile",
+    "low": 180,
+    "high": 1200
+   },
+   {
+    "label": "Trocknung und Feuchtemessung",
+    "low": 250,
+    "high": 2500
+   },
+   {
+    "label": "Putz-, Spachtel- und Malerarbeiten",
+    "low": 250,
+    "high": 4350
+   }
+  ],
   "diy": {
-   "verdict": "easy",
+   "verdict": "not_recommended",
    "cost_low": 0,
    "cost_high": 0,
    "minutes": 0,
    "tools": [],
    "materials": [],
    "steps": [],
-   "stop_if": []
+   "stop_if": [
+    "Sichtbar feuchte Decke oder weiter eindringendes Wasser",
+    "Verdacht auf Schimmel hinter dem Putz",
+    "Risse oder Absackungen in der Decke nehmen zu"
+   ]
   },
-  "who_pays": "",
-  "questions_for_pro": [],
-  "confidence": "low",
-  "note": "Das Bild zeigt keinen klar erkennbaren Haus-/Wohnungsdefekt, sondern wirkt wie ein gerendertes oder texturiertes Objekt ohne eindeutigen Schadenskontext."
+  "who_pays": "Wenn du mietest, ist das normalerweise ein Fall für den Vermieter; melde es sofort schriftlich, bevor du etwas selbst reparierst. Bei Eigentum kann je nach Ursache auch die Gebäudeversicherung oder eine Leitungswasserversicherung relevant sein.",
+  "questions_for_pro": [
+   "Können Sie zuerst die Ursache eingrenzen und nicht nur die Oberfläche reparieren?",
+   "Ist Trocknung und Feuchtemessung im Angebot enthalten?",
+   "Müssen Decke oder Putz teilweise geöffnet werden, um den Schaden zu prüfen?",
+   "Sind Entsorgung, Spachteln, Grundierung und Endanstrich im Preis enthalten?",
+   "Gibt es eine Garantie auf die Sanierung und welche Folgekosten können noch dazukommen?"
+  ],
+  "confidence": "medium",
+  "note": "Auf dem Foto ist die Ursache nicht sichtbar; wichtig wäre eine Aufnahme vom Raum darüber, von feuchten Stellen und von möglichen Rohrleitungen oder Badezimmern in der Nähe."
  }
 }

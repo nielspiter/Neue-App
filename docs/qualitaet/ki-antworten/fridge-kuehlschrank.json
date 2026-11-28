@@ -10,201 +10,134 @@
   "ingredients": [
    {
     "name": "Eier",
-    "amount": "ca. 6 Stück",
-    "category": "dairy",
-    "use_within_days": 14,
-    "est_value": 2
+    "amount": "mehrere"
    },
    {
     "name": "Milch",
-    "amount": "ca. 1 Liter",
-    "category": "dairy",
-    "use_within_days": 4,
-    "est_value": 1.2
+    "amount": "1 großer Krug"
    },
    {
-    "name": "Joghurt/Trinkjoghurt",
-    "amount": "1 Becher/Flasche",
-    "category": "dairy",
-    "use_within_days": 5,
-    "est_value": 1
+    "name": "Butter/Margarine",
+    "amount": "ein Behälter"
    },
    {
-    "name": "Butter",
-    "amount": "1 Packung",
-    "category": "dairy",
-    "use_within_days": 14,
-    "est_value": 1.8
+    "name": "Joghurt",
+    "amount": "1 Becher"
    },
    {
-    "name": "Käse (Scheiben/Block, unklar)",
-    "amount": "eine kleine Packung",
-    "category": "dairy",
-    "use_within_days": 10,
-    "est_value": 2.5
+    "name": "Käse",
+    "amount": "mehrere Behälter"
    },
    {
-    "name": "Salat/Blattsalat",
-    "amount": "eine Schublade mit grünem Salat",
-    "category": "produce",
-    "use_within_days": 2,
-    "est_value": 2.5
+    "name": "Salatdressing",
+    "amount": "mehrere Flaschen"
    },
    {
-    "name": "Paprika",
-    "amount": "mehrere Stück",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 3
+    "name": "Saucen und Dressings",
+    "amount": "verschiedene Flaschen"
    },
    {
-    "name": "Gurken",
-    "amount": "1-2 Stück",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 2
+    "name": "Eingelegte Jalapeños",
+    "amount": "1 Glas"
    },
    {
-    "name": "Zwiebeln",
-    "amount": "mehrere Stück",
-    "category": "produce",
-    "use_within_days": 14,
-    "est_value": 1.5
+    "name": "Gurken-/Gewürzgurken",
+    "amount": "1 Glas"
    },
    {
-    "name": "Kirschtomaten/Tomaten",
-    "amount": "eine Schale",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 2.5
-   },
-   {
-    "name": "Zitronen/Limetten",
-    "amount": "ein paar Stück",
-    "category": "produce",
-    "use_within_days": 7,
-    "est_value": 2
-   },
-   {
-    "name": "Brot/Wraps",
-    "amount": "eine Packung",
-    "category": "grains",
-    "use_within_days": 4,
-    "est_value": 2
+    "name": "Salsa/Chili-Sauce",
+    "amount": "1 Glas"
    },
    {
     "name": "Senf",
-    "amount": "1 Flasche",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 1.2
+    "amount": "1 Flasche"
    },
    {
-    "name": "Hot Sauce/Scharfe Sauce",
-    "amount": "1-2 Flaschen",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 3
+    "name": "Ketchup",
+    "amount": "1 Flasche"
    },
    {
-    "name": "Sojasauce",
-    "amount": "1 Flasche",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 2
+    "name": "Konserven/Gemüsegläser",
+    "amount": "mehrere Gläser"
    },
    {
-    "name": "Essig",
-    "amount": "1 Flasche",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 1.5
-   },
-   {
-    "name": "Eingelegte Gurken/Relish",
-    "amount": "1 Glas",
-    "category": "other",
-    "use_within_days": 60,
-    "est_value": 2
+    "name": "Brot/Wraps im Kühlschrankfach",
+    "amount": "unbekannt"
    }
   ],
   "recipes": [
    {
-    "title": "Gemüse-Omelett mit Käse",
+    "title": "Käse-Rührei mit Jalapeños",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Eier",
      "Milch",
-     "Käse (Scheiben/Block, unklar)",
-     "Paprika",
-     "Zwiebeln",
-     "Butter"
+     "Butter/Margarine",
+     "Käse",
+     "Eingelegte Jalapeños"
     ],
-    "missing": [
-     "-"
-    ],
+    "missing": [],
     "steps": [
-     "Paprika und Zwiebel klein schneiden.",
-     "Butter in einer Pfanne erhitzen und das Gemüse 3–4 Minuten anbraten.",
-     "Eier mit einem Schuss Milch verquirlen, salzen und pfeffern.",
-     "Die Eiermasse in die Pfanne geben und bei mittlerer Hitze stocken lassen.",
-     "Käse darüberstreuen, zusammenklappen und kurz fertig garen."
+     "Eier mit einem Schuss Milch verquirlen und leicht würzen.",
+     "Butter in einer Pfanne erhitzen.",
+     "Die Eiermasse hineingeben und bei mittlerer Hitze rühren.",
+     "Kurz vor Schluss Käse und Jalapeños unterheben.",
+     "Sofort mit Brot oder Toast servieren."
     ],
-    "kcal_per_serving": 380
+    "kcal_per_serving": 320
    },
    {
-    "title": "Crispiger Salat mit Ei, Gurke und Tomate",
+    "title": "Überbackene Wraps mit Käse und Salsa",
     "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Salat/Blattsalat",
-     "Gurken",
-     "Kirschtomaten/Tomaten",
-     "Eier",
-     "Zitronen/Limetten",
-     "Senf"
+     "Brot/Wraps im Kühlschrankfach",
+     "Käse",
+     "Salsa/Chili-Sauce",
+     "Jalapeños",
+     "Joghurt"
     ],
     "missing": [
-     "-"
+     "Wraps"
     ],
     "steps": [
-     "Eier hart kochen, abschrecken und schälen.",
-     "Salat, Gurke und Tomaten waschen und schneiden.",
-     "Aus Senf, Zitronensaft und Öl ein schnelles Dressing rühren.",
-     "Alles in einer Schüssel mischen und die Eier vierteln.",
-     "Mit Salz, Pfeffer und etwas scharfer Sauce abschmecken."
+     "Ofen auf 200 °C vorheizen.",
+     "Wraps mit Salsa bestreichen.",
+     "Käse und Jalapeños darauf verteilen.",
+     "Einrollen, in eine Form legen und 8–10 Minuten backen.",
+     "Mit Joghurt als Klecks servieren."
     ],
-    "kcal_per_serving": 260
+    "kcal_per_serving": 410
    },
    {
-    "title": "Herzhafte Frühstücks-Wraps mit Ei und Gemüse",
-    "minutes": 20,
+    "title": "Schneller Kartoffel-Eiersalat mit Gurken",
+    "minutes": 25,
     "difficulty": "medium",
     "servings": 2,
     "uses": [
-     "Brot/Wraps",
      "Eier",
-     "Paprika",
-     "Zwiebeln",
-     "Käse (Scheiben/Block, unklar)",
-     "Hot Sauce/Scharfe Sauce"
+     "Gurken-/Gewürzgurken",
+     "Senf",
+     "Joghurt",
+     "Saucen und Dressings"
     ],
     "missing": [
-     "-"
+     "Kartoffeln"
     ],
     "steps": [
-     "Paprika und Zwiebel fein schneiden und in einer Pfanne anbraten.",
-     "Eier dazugeben und als Rührei stocken lassen.",
-     "Wraps oder Brot kurz erwärmen.",
-     "Eiermischung aufteilen, mit Käse belegen und mit Hot Sauce toppen.",
-     "Einrollen oder zusammenklappen und sofort servieren."
+     "Kartoffeln kochen und abkühlen lassen.",
+     "Eier hart kochen, pellen und grob hacken.",
+     "Gurken klein schneiden.",
+     "Joghurt mit Senf und etwas Dressing verrühren.",
+     "Alles mischen und abschmecken.",
+     "Kalt oder lauwarm servieren."
     ],
-    "kcal_per_serving": 420
+    "kcal_per_serving": 360
    }
   ],
-  "tip": "Verbrauche den Salat und die Milch zuerst und lagere sie ganz vorne im Kühlschrank."
+  "tip": "Verbrauch zuerst die Milch, Eier und geöffneten Käse, sie verderben am schnellsten."
  }
 }

@@ -1,63 +1,68 @@
 {
  "foto": {
-  "title": "File:Dog eye makro.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Dog_eye_makro.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Dog_eye_makro.jpg/1280px-Dog_eye_makro.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "license": "CC BY-SA 4.0"
+  "title": "File:Toby - German Shepherd - Andy Mabbett - 01.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Toby_-_German_Shepherd_-_Andy_Mabbett_-_01.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Toby_-_German_Shepherd_-_Andy_Mabbett_-_01.JPG/1280px-Toby_-_German_Shepherd_-_Andy_Mabbett_-_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
  },
  "antwort": {
   "is_animal": true,
-  "species_seen": "cat",
+  "species_seen": "dog",
   "area_seen": "eye",
   "photo_quality": "good",
-  "urgency": "today",
-  "urgency_reason": "Das Auge wirkt auffällig getrübt und das Auge sollte heute tierärztlich beurteilt werden.",
-  "headline": "Auge mit auffälliger Trübung",
+  "urgency": "soon",
+  "urgency_reason": "Die Augen wirken nicht akut verletzt, aber sie sehen etwas trüb und reizbar aus, daher sollte ein Tierarzt das bald ansehen.",
+  "headline": "Beide Augen wirken leicht trüb",
   "observations": [
-   "Zu sehen ist ein sehr nahes Foto eines Katzenauges.",
-   "Die Hornhaut wirkt glänzend, aber im Inneren sieht man eine deutliche bräunliche Verfärbung.",
-   "Am Rand ist etwas Rötung zu sehen.",
-   "Ich sehe in diesem Bild keine offene Wunde."
+   "Ich sehe einen Hund von vorn.",
+   "Beide Augen wirken etwas trüb und dunkelrot-braun im Vergleich zum Rest des Auges.",
+   "Ich sehe keinen starken Ausfluss und keine klare Verletzung auf dem Foto.",
+   "Die Augenlider wirken nicht stark geschwollen."
   ],
   "possible_causes": [
    {
-    "name": "Veränderung im Auge",
-    "likelihood": "possible",
-    "explanation": "Die Trübung oder Verfärbung könnte zu einer Erkrankung im Auge passen."
+    "name": "Altersbedingte Trübung",
+    "likelihood": "likely",
+    "explanation": "Bei älteren Hunden können Augen mit der Zeit etwas trüber wirken."
    },
    {
-    "name": "Entzündung oder Reizung",
+    "name": "Reizung oder leichte Entzündung",
     "likelihood": "possible",
-    "explanation": "Rötung und ein auffälliger Augeneindruck können bei Reizung oder Entzündung vorkommen."
+    "explanation": "Ein gereiztes Auge kann etwas trüb oder dunkler wirken, auch ohne starken Ausfluss."
    },
    {
-    "name": "Verletzung",
+    "name": "Linsentrübung",
+    "likelihood": "possible",
+    "explanation": "Eine Trübung im Auge selbst kann das Sehen beeinflussen und sollte geprüft werden."
+   },
+   {
+    "name": "Verletzung oder Druckproblem im Auge",
     "likelihood": "less_likely",
-    "explanation": "Auch eine frühere Verletzung könnte so aussehen, das lässt sich aus dem Foto nicht sicher sagen."
+    "explanation": "Das ist auf dem Foto nicht klar zu sehen, aber bei Trübung sollte es mitgedacht werden."
    }
   ],
   "warning_signs": [
-   "Das Auge wird zugedrückt oder bleibt geschlossen.",
-   "Es gibt Ausfluss, starke Rötung oder das Tier reibt daran.",
-   "Die Trübung nimmt zu oder das Auge wirkt schmerzhaft.",
-   "Das Tier wirkt matt oder frisst schlechter."
+   "Das Auge bleibt geschlossen oder dein Hund kneift es zu.",
+   "Das Auge wird plötzlich viel trüber oder bläulich.",
+   "Es kommt starker Ausfluss, Blut oder Schwellung dazu.",
+   "Dein Hund reibt das Auge stark oder wirkt schmerzhaft."
   ],
   "until_vet": [
-   "Lass dein Tier das Auge nicht reiben, wenn möglich mit Halskragen.",
-   "Halte es ruhig und drinnen.",
-   "Mache heute und morgen ein Foto im gleichen Licht.",
-   "Beobachte, ob das Auge offen bleibt und ob Ausfluss dazukommt."
+   "Halte deinen Hund davon ab, am Auge zu reiben.",
+   "Mache morgen bei gleichem Licht ein neues Foto.",
+   "Achte darauf, ob er normal sieht, frisst und sich normal bewegt.",
+   "Lass ihn ruhig und vermeide Staub oder Zugluft."
   ],
   "vet_questions": [
-   "Seit wann ist die Trübung da und hat sie sich verändert?",
-   "Wirkt das Auge schmerzhaft oder sieht dein Tier schlechter?",
-   "Gab es einen Stoß, Kratzer oder Kontakt mit etwas Reizendem?"
+   "Seit wann wirken die Augen so?",
+   "Hat dein Hund Schmerzen, reibt er sich oder sieht schlechter?",
+   "Soll das Auge auf Trübung, Entzündung oder andere Ursachen geprüft werden?"
   ],
-  "follow_up_days": 1,
+  "follow_up_days": 3,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Nur das Auge ist zu sehen; ich kann das Umfeld und beide Augen nicht vergleichen."
+  "note": "Ich sehe nur den Kopf, nicht den ganzen Körper, und ich kann das Auge nicht aus der Nähe untersuchen."
  }
 }

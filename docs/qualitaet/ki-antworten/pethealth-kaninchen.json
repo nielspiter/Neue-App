@@ -11,53 +11,53 @@
   "area_seen": "figure",
   "photo_quality": "good",
   "urgency": "watch",
-  "urgency_reason": "Ich sehe einen wachen, sitzenden Kaninchenkörper ohne klare Notfallzeichen.",
-  "headline": "Wach wirkendes Kaninchen in normaler Haltung",
+  "urgency_reason": "Auf dem Foto wirkt das Kaninchen ruhig, mit normaler Haltung und ohne klare akute Auffälligkeit.",
+  "headline": "Kaninchen wirkt auf dem Foto unauffällig",
   "observations": [
-   "Das Kaninchen sitzt ruhig und wirkt aufmerksam.",
-   "Das Fell sieht insgesamt sauber und dicht aus.",
-   "Ich sehe keine offene Wunde, keine starke Schwellung und keine auffällige Augen- oder Ohrenlage.",
-   "Die Körperform wirkt etwas rund, aber aus einem einzelnen Foto ist das nur grob beurteilbar."
+   "Das Kaninchen sitzt ruhig und wach mit aufgerichteten Ohren.",
+   "Das Fell wirkt insgesamt dicht und sauber.",
+   "Ich sehe keine offene Wunde, keine deutliche Schwellung und keine klare Fehlhaltung.",
+   "Die Körperform wirkt eher schlank bis normal."
   ],
   "possible_causes": [
    {
-    "name": "normale Körperform",
+    "name": "normale Fellzeichnung",
     "likelihood": "likely",
-    "explanation": "Auf dem Foto wirkt das Kaninchen insgesamt stabil und unauffällig."
+    "explanation": "Die hellen und dunklen Stellen wirken wie eine normale Fellfarbe."
    },
    {
-    "name": "leichtes Übergewicht",
+    "name": "leichte Fellveränderung",
     "likelihood": "possible",
-    "explanation": "Die Körperform wirkt etwas rund, das kann aber auch Haltung oder Fell sein."
+    "explanation": "Ein paar Stellen wirken etwas ungleichmäßig, das kann harmlos sein oder vom Fellwechsel kommen."
    },
    {
-    "name": "normales Fell mit Farbzeichnung",
-    "likelihood": "possible",
-    "explanation": "Die ungleichmäßigen braun-weißen Flächen sehen nach normaler Zeichnung aus."
+    "name": "Gewichtsproblem",
+    "likelihood": "less_likely",
+    "explanation": "Aus diesem Winkel wirkt die Figur eher schlank, aber dafür bräuchte man Vergleichsfotos."
    }
   ],
   "warning_signs": [
-   "Es frisst deutlich weniger oder gar nicht.",
-   "Es sitzt apathisch, ist sehr still oder reagiert kaum.",
-   "Der Bauch wird hart oder aufgebläht.",
-   "Es gibt Atemprobleme, Kopf schief halten oder plötzliche Schwäche."
+   "Frisst das Kaninchen weniger oder gar nicht.",
+   "Wirkt es matt, sitzt es aufgeplustert oder bewegt sich kaum.",
+   "Tritt Durchfall, harter Bauch oder Atemnot auf.",
+   "Siehst du plötzlich kahle Stellen, Krusten oder Hautrötung."
   ],
   "until_vet": [
-   "Beobachte, ob es normal frisst, trinkt und Kot absetzt.",
-   "Mache in ein paar Tagen ein neues Foto im gleichen Licht und von der Seite.",
-   "Achte darauf, dass es ruhig bleibt und genug frisches Futter hat.",
-   "Wenn du Veränderungen siehst, lass es früher tierärztlich anschauen."
+   "Beobachte Fressen, Kot und Verhalten genau.",
+   "Mach in einigen Tagen ein neues Foto im gleichen Winkel und Licht.",
+   "Achte darauf, ob das Gewicht oder die Figur sich verändert.",
+   "Lass das Kaninchen bei neuem Krankheitsgefühl früh tierärztlich anschauen."
   ],
   "vet_questions": [
-   "Frisst und kotet es normal?",
-   "Ist das Gewicht für Alter und Größe passend?",
-   "Gibt es Zeichen für Zahn- oder Verdauungsprobleme?"
+   "Frisst und kotet das Kaninchen normal?",
+   "Gab es Gewichtsverlust, Juckreiz oder kahle Stellen?",
+   "Soll die Körperkondition kontrolliert werden?"
   ],
   "follow_up_days": 7,
   "body_condition": {
-   "score": 6,
-   "summary": "Die Körperform wirkt eher etwas rund, aber nicht stark übergewichtig. Eine sichere Einschätzung braucht mehr Blickwinkel."
+   "score": 4,
+   "summary": "Die Figur wirkt eher schlank bis normal. Für eine sichere Einschätzung wären Seitenfotos im Stehen hilfreich."
   },
-  "note": "Ich sehe nur ein allgemeines Körperfoto, keine Nahaufnahme von Zähnen, Augen, Ohren oder Bauch."
+  "note": "Die Einschätzung beruht nur auf einem einzelnen Foto."
  }
 }

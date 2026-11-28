@@ -27,7 +27,7 @@
    "edges": 0,
    "surface": 0,
    "flaws": [],
-   "summary": "Auf dem Bild ist kein Trading Card zu sehen, sondern eine Katze mit einer Eidechse am Boden."
+   "summary": "Auf dem Bild ist keine Trading Card zu sehen, sondern eine Katze, die mit einer Eidechse spielt. Eine Zustandsbewertung für eine Karte ist daher nicht möglich."
   },
   "price": {
    "low": 0,
@@ -42,7 +42,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
+    "note": "Kein Kartenspiel- oder Sportkartenmotiv erkennbar."
    },
    {
     "marketplace": "ebay",
@@ -50,7 +50,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
+    "note": "Kein Sammlerkarten-Objekt auf dem Foto."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -58,22 +58,23 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
+    "note": "Kein geeigneter Artikel für diesen Marktplatz als Trading Card."
    }
   ],
-  "best_market": "cardmarket",
+  "best_market": "kleinanzeigen",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine Sammelkarte erkennbar, daher keine sinnvolle Grading-Einschätzung."
+   "reason": "Nicht sinnvoll, da keine Trading Card abgebildet ist."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Karte vorhanden, daher keine Echtheitsprüfung möglich."
+   "note": "Keine Karte sichtbar, daher keine Echtheitsprüfung möglich."
   },
   "care_tips": [
-   "Falls du eine Karte bewerten lassen möchtest, lade bitte scharfe Fotos von Vorder- und Rückseite hoch.",
-   "Achte darauf, dass die Karte das Bild vollständig ausfüllt und gut beleuchtet ist."
+   "Bitte ein scharfes Foto der Vorderseite einer einzelnen Karte hochladen.",
+   "Am besten auch die Rückseite und Nahaufnahmen von Ecken/Kanten zeigen.",
+   "Ohne Kartenmotiv ist keine Preis- oder Echtheitsbestimmung möglich."
   ],
   "search_query": "",
   "note": "Das Foto zeigt keine Trading Card, sondern ein Tierfoto."

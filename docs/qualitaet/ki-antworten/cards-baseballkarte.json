@@ -8,36 +8,36 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "RICEY? St. Louis - American",
-   "name_en": "Rickey, St. Louis - Americans",
+   "name": "RICKEY, ST. LOUIS - AMERICAN",
+   "name_en": "Rickey, St. Louis - American",
    "game": "sports",
    "set_name": "Cracker Jack Ball Players",
-   "set_code": "Cracker Jack",
+   "set_code": "",
    "number": "",
-   "rarity": "Base",
+   "rarity": "",
    "variant": "",
    "language": "English",
-   "year": "1915"
+   "year": "1914"
   },
   "identification_confidence": "medium",
   "condition": {
    "grade": "good",
-   "centering": 5,
+   "centering": 6,
    "corners": 3,
    "edges": 3,
    "surface": 4,
    "flaws": [
-    "starke Alterung",
-    "deutliche Kanten- und Eckabnutzung",
-    "mögliche Verschmutzung/Farbabrieb",
-    "Bild unscharf bzw. kleine Details schwer erkennbar"
+    "starke Abnutzung an Ecken und Kanten",
+    "sichtbare Flecken/Alterung",
+    "deutliche Oberflächenabnutzung",
+    "mögliche kleine Knicke/Abschürfungen am Rand"
    ],
-   "summary": "Das Motiv wirkt wie die Cracker Jack Karte von Rickey, aber die Aufnahme ist zu klein, um Name und Detailzustand sicher zu bestätigen."
+   "summary": "Antike Baseballkarte mit deutlicher altersbedingter Abnutzung; der Zustand wirkt eher gut bis licht bespielt, aber die Aufnahme ist begrenzt und die Rückseite ist nicht sichtbar."
   },
   "price": {
-   "low": 1500,
-   "typical": 3000,
-   "high": 6000,
+   "low": 120,
+   "typical": 220,
+   "high": 380,
    "currency": "EUR"
   },
   "markets": [
@@ -47,41 +47,41 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für alte Sportkarten in dieser Seltenheit in Europa kaum der Hauptmarkt."
+    "note": "Für diese frühe Sportkarte in Europa nur sehr eingeschränkt relevant."
    },
    {
     "marketplace": "ebay",
-    "low": 1500,
-    "typical": 3000,
-    "high": 6000,
+    "low": 120,
+    "typical": 220,
+    "high": 380,
     "sell_days": 60,
-    "note": "Am besten geeignet für seltene Vintage-Sportkarten mit internationaler Nachfrage."
+    "note": "Am ehesten passend für seltene Vintage-Sportkarten mit internationalem Sammlerpublikum."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 1200,
-    "typical": 2500,
-    "high": 5000,
+    "low": 90,
+    "typical": 180,
+    "high": 300,
     "sell_days": 90,
-    "note": "Lokaler Verkauf meist unter eBay-Niveau, aber für Sammler in Deutschland erreichbar."
+    "note": "Lokale Käufe sind möglich, aber bei solch einer Nische oft mit Abschlag."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "PSA 2–3",
-   "graded_value": 0,
-   "reason": "Bei der sichtbaren Abnutzung ist eine hohe Grading-Stufe unwahrscheinlich; ohne sichere Echtheits- und Zustandsprüfung ist das nur grob schätzbar."
+   "graded_value": 300,
+   "reason": "Bei sichtbar gebrauchten Kanten und Oberflächen ist nur ein niedriger Grading-Score realistisch; bei einem seltenen Vintage-Stück kann Slabbed-Value trotzdem interessant sein."
   },
   "authenticity": {
-   "concerns": true,
-   "note": "Bitte Druckbild, Kartonstärke und Rückseite mit Originalen vergleichen; bei solchen Vintage-Karten sind Reprints/Fälschungen möglich."
+   "concerns": false,
+   "note": "Auf dem Foto fällt nichts klar Auffälliges auf, aber bei Cracker Jack-Karten sollte man Druckbild, Karton und Rückseite gegen Fälschungen prüfen."
   },
   "care_tips": [
-   "Nur in eine säurefreie Hülle und ein passendes Toploader-Format legen.",
-   "Nicht reinigen oder biegen; der historische Zustand ist wertrelevant.",
-   "Rückseite und Maße vor dem Verkauf dokumentieren."
+   "Nur in eine weiche Penny Sleeve und einen passenden Card Saver oder Toploader legen.",
+   "Vor Licht und Feuchtigkeit schützen, da der alte Karton empfindlich ist.",
+   "Die Rückseite und die Kanten separat fotografieren, bevor du sie verkaufst."
   ],
-  "search_query": "Cracker Jack Rickey 1915",
-  "note": "Die Identifikation ist wegen der kleinen, unscharfen Aufnahme nur annähernd sicher."
+  "search_query": "Cracker Jack Rickey 1914",
+  "note": "Ohne Rückseite und mit begrenzter Bildschärfe ist die Zuordnung nur anhand der Vorderseite möglich."
  }
 }

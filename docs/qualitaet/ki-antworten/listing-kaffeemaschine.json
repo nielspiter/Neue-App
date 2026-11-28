@@ -6,114 +6,159 @@
   "license": "CC BY 2.0"
  },
  "antwort": {
-  "is_sellable": false,
+  "is_sellable": true,
   "item": {
-   "title": "",
-   "brand": "",
+   "title": "Philips Kaffeevollautomat mit Milchaufschäumer",
+   "brand": "Philips",
    "model": "",
-   "kind": "other",
+   "kind": "electronics",
    "condition": "good",
-   "condition_note": "Auf dem Foto ist nur eine Kaffeemaschine in einer Nutzungsszene zu sehen, aber kein konkretes Verkaufsobjekt mit prüfbaren Details oder Typenschild.",
-   "details": [],
+   "condition_note": "Der Kaffeevollautomat ist auf dem Foto vollständig zu sehen und wirkt gebraucht, aber gepflegt. Funktion und genaue Modellbezeichnung sind nicht erkennbar.",
+   "details": [
+    {
+     "label": "Marke",
+     "value": "Philips"
+    },
+    {
+     "label": "Farbe",
+     "value": "Schwarz"
+    },
+    {
+     "label": "Gerätetyp",
+     "value": "Kaffeevollautomat"
+    },
+    {
+     "label": "Ausstattung",
+     "value": "Milchaufschäumer / Dampfdüse"
+    },
+    {
+     "label": "Einsatz",
+     "value": "Espresso / Kaffee"
+    }
+   ],
    "flaws": [],
-   "included": []
+   "included": [
+    "Kaffeevollautomat",
+    "Milchaufschäumer/Dampfdüse"
+   ]
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 120,
+   "typical": 180,
+   "high": 240,
    "currency": "EUR"
   },
-  "asking_price": 0,
-  "min_price": 0,
+  "asking_price": 199,
+  "min_price": 120,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Kein eindeutig erkennbares Verkaufsobjekt und keine belastbaren Produktdetails."
+    "low": 110,
+    "typical": 160,
+    "high": 220,
+    "sell_days": 18,
+    "note": "Für kleine Elektrogeräte möglich, aber weniger passend als auf eBay."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Kein eindeutig erkennbares Verkaufsobjekt und keine belastbaren Produktdetails."
+    "low": 120,
+    "typical": 180,
+    "high": 240,
+    "sell_days": 12,
+    "note": "Gute Wahl für Abholung und lokale Käufer bei größeren Geräten."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Kein eindeutig erkennbares Verkaufsobjekt und keine belastbaren Produktdetails."
+    "low": 130,
+    "typical": 190,
+    "high": 250,
+    "sell_days": 10,
+    "note": "Passt gut für markenbezogene Elektronik mit bundesweiten Käufern."
    }
   ],
   "best_market": "ebay",
   "listings": [
    {
     "marketplace": "vinted",
-    "fit": "poor",
-    "title": "",
-    "description": "Auf dem Foto ist kein klar abgrenzbares Verkaufsobjekt erkennbar.\nBitte lade Fotos des konkreten Artikels, des Typenschilds und eventueller Mängel hoch.\nZustand: nicht beurteilbar.",
-    "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
-    "keywords": []
+    "fit": "ok",
+    "title": "Philips Kaffeevollautomat schwarz",
+    "description": "Philips Kaffeevollautomat in Schwarz.\nMit Milchaufschäumer/Dampfdüse, siehe Fotos.\nDas Gerät wirkt gepflegt und gebraucht.\nZustand: gut, ohne sichtbare Schäden auf den Fotos.",
+    "category": "Haushalt > Küche > Kaffeemaschinen",
+    "condition_label": "Gut",
+    "keywords": [
+     "philips",
+     "kaffeevollautomat",
+     "espresso",
+     "kaffee"
+    ]
    },
    {
     "marketplace": "kleinanzeigen",
-    "fit": "poor",
-    "title": "",
-    "description": "Auf dem Bild ist kein eindeutig identifizierbarer Verkaufsgegenstand zu sehen.\nBitte ergänze klare Fotos des Artikels, des Typenschilds und der Zubehörteile.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
-    "keywords": []
+    "fit": "great",
+    "title": "Philips Kaffeevollautomat schwarz mit Milchaufschäumer",
+    "description": "Verkaufe einen Philips Kaffeevollautomaten in Schwarz mit Milchaufschäumer/Dampfdüse, wie auf den Fotos zu sehen.\nDer Zustand wirkt gebraucht, aber gepflegt. Sichtbare Flaws sind auf den Fotos nicht erkennbar.\nNur das abgebildete Gerät ist enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haushalt & Haushaltsgeräte > Kaffeemaschinen & Zubehör",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Philips",
+     "Kaffeevollautomat",
+     "Espresso",
+     "Milchaufschäumer"
+    ]
    },
    {
     "marketplace": "ebay",
-    "fit": "poor",
-    "title": "",
-    "description": "Auf dem Foto ist kein eindeutig identifizierbarer Verkaufsartikel erkennbar.\nZustand:\nNicht beurteilbar.\nDetails:\nBitte weitere Fotos vom konkreten Artikel und vom Typenschild ergänzen.\nLieferumfang:\nNicht erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Sonstige",
-    "condition_label": "Nicht zutreffend",
-    "keywords": []
+    "fit": "great",
+    "title": "Philips kaffeevollautomat schwarz mit milchaufschäumer gebraucht",
+    "description": "Philips Kaffeevollautomat in Schwarz, gebraucht und gepflegt laut Fotos.\nZustand:\nGebraucht, keine sichtbaren Schäden auf den Bildern erkennbar.\nDetails:\nMarke Philips\nFarbe Schwarz\nMit Milchaufschäumer/Dampfdüse\nLieferumfang:\n1x Kaffeevollautomat wie abgebildet\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haushalt & Küche > Kaffee- & Espressomaschinen > Kaffeevollautomaten",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Philips",
+     "Kaffeevollautomat",
+     "schwarz",
+     "Milchaufschäumer",
+     "gebraucht"
+    ]
    }
   ],
   "shipping": {
-   "method": "pickup_only",
-   "weight_kg": 0,
-   "packing_tip": "Ohne klar erkennbaren Artikel ist keine sinnvolle Verpackungsempfehlung möglich."
+   "method": "parcel",
+   "weight_kg": 8,
+   "packing_tip": "Gerät trocken und stoßfest mit viel Luftpolsterfolie um die Front und den Auslass sichern."
   },
   "photo_check": {
-   "score": 5,
+   "score": 38,
    "good": [
-    "Gute, helle Nutzungsszene",
-    "Motiv ist scharf aufgenommen"
+    "Marke Philips ist erkennbar",
+    "Gerät frontal gut sichtbar",
+    "Nutzungssituation wirkt ansprechend"
    ],
    "missing": [
-    "Foto des konkreten Artikels komplett von vorne",
-    "Typenschild oder Modellnummer",
-    "Fotos von eventuellen Kratzern oder Schäden"
+    "Typenschild mit genauer Modellnummer",
+    "Seiten- und Rückansicht",
+    "Nahaufnahme von Wasserbehälter, Brüheinheit oder eventuellen Gebrauchsspuren"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Welches Modell ist das genau?",
-    "answer": "Das kann ich anhand dieses Fotos nicht sicher sagen. Ich schaue gern auf dem Typenschild nach und melde mich."
+    "question": "Welches genaue Modell ist das?",
+    "answer": "Das ist auf dem Foto nicht lesbar; ich schaue gern nach und melde mich."
+   },
+   {
+    "question": "Funktioniert das Gerät einwandfrei?",
+    "answer": "Das kann ich anhand des Fotos nicht sicher bestätigen; ich prüfe das gern und gebe Bescheid."
    },
    {
     "question": "Ist Zubehör dabei?",
-    "answer": "Auf dem Foto ist kein Zubehör eindeutig erkennbar. Ich prüfe das gern und ergänze es."
+    "answer": "Auf den Fotos ist das Gerät selbst mit Milchaufschäumer/Dampfdüse zu sehen, sonst nichts Sicheres."
    },
    {
-    "question": "Gibt es Mängel oder Defekte?",
-    "answer": "Das ist auf diesem Bild nicht beurteilbar. Ich schaue es mir gern noch einmal genau an."
+    "question": "Kann der Versand erfolgen?",
+    "answer": "Ja, Versand ist grundsätzlich möglich; ich packe es sicher und stoßfest ein."
    }
   ],
-  "search_query": "Philips Kaffeemaschine",
-  "note": "Auf dem Bild ist nur eine Kaffeemaschine in Benutzung zu sehen, aber kein eindeutig bestimmbares Verkaufsobjekt."
+  "search_query": "Philips Kaffeevollautomat",
+  "note": "Modell und Funktionszustand sind auf dem Foto nicht erkennbar, daher konservativ bepreist."
  }
 }

@@ -10,50 +10,50 @@
   "issue": {
    "title": "Wasserschaden an der Deckenplatte im Bad",
    "category": "damp_mold",
-   "summary": "Auf der Rasterdecke ist eine deutlich aufgequollene, verfärbte und beschädigte Platte zu sehen. Das spricht für einen länger wirkenden Wassereintritt von oben oder aus einer Leitung/Installation im darüberliegenden Bereich.",
-   "likely_cause": "Am wahrscheinlichsten ist ein Leck von oben, etwa durch undichte Rohrleitung, Dusche/Badewanne oder eine undichte Stelle in der oberen Wohnung bzw. im Dach-/Zwischendeckenbereich."
+   "summary": "An einer abgehängten Deckenplatte ist eine deutlich aufgequollene, verfärbte und beschädigte Stelle zu sehen. Das spricht für einen längeren Wassereintritt von oben oder aus dem Deckenbereich.",
+   "likely_cause": "Am wahrscheinlichsten ist ein Leck von einer Leitung, Dusche, Badewanne oder einem darüberliegenden Bereich; seltener kommt Kondensat oder ein bereits alter Wasserschaden infrage."
   },
   "severity": "urgent",
-  "if_you_wait": "Die Decke kann weiter durchfeuchten, Schimmel kann entstehen und die beschädigte Platte kann sich lösen oder weitere Bauteile beschädigen.",
+  "if_you_wait": "Der Schaden wird sich meist ausbreiten, die Platte kann weiter aufweichen und es kann Schimmel entstehen oder ein Teil der Decke kann sich lösen.",
   "safety": {
    "hazard": "water",
    "pro_only": true,
    "immediate_actions": [
-    "Bereich unter der Stelle freiräumen und auffangende Eimer/Handtücher bereitstellen, falls noch Wasser nachkommt.",
-    "Wenn darüber eine Wohnung liegt: sofort den Vermieter/Hausverwaltung bzw. die obere Wohnung informieren.",
-    "Bei weiterem Austritt: Wasserzufuhr des betroffenen Bereichs abstellen lassen oder den Hausmeister/Notdienst rufen.",
-    "Die Stelle nicht anstechen, nicht abkratzen und die Deckenplatte nicht belasten."
+    "Bereich darunter freiräumen und nichts unter die beschädigte Stelle stellen.",
+    "Wenn darüber Wasserleitungen, Bad oder Dach vermutet werden: Wasserzufuhr möglichst abstellen bzw. Hausverwaltung informieren.",
+    "Die Stelle nicht eindrücken, nicht anbohren und keine Deckenplatte entfernen.",
+    "Bei tropfendem Wasser: Strom im betroffenen Bereich vorsichtshalber abschalten lassen, falls Leuchten in der Decke sitzen."
    ],
-   "warning": "Es kann sich noch Wasser in der Decke sammeln; die Platte kann plötzlich nachgeben oder Schimmel kann sich ausbreiten."
+   "warning": "Die Decke kann instabil sein und es kann weiterer Wasseraustritt oder Schimmel vorliegen."
   },
-  "trade": "Sanitärbetrieb / Leckortungsdienst",
+  "trade": "Installateur / Leckorter",
   "pro_cost": {
-   "low": 180,
-   "typical": 450,
-   "high": 1200,
+   "low": 250,
+   "typical": 650,
+   "high": 1800,
    "currency": "EUR"
   },
   "pro_hours": 2.5,
   "cost_parts": [
    {
-    "label": "Anfahrt und Diagnose / Sichtprüfung",
-    "low": 60,
+    "label": "Anfahrt / Einsatzpauschale",
+    "low": 50,
     "high": 120
    },
    {
-    "label": "Leckortung oder Prüfung der darüberliegenden Installation",
+    "label": "Lecksuche und Prüfung der Decke",
+    "low": 120,
+    "high": 350
+   },
+   {
+    "label": "Öffnen/Teilreparatur der Decke bzw. Abdichtung",
     "low": 80,
-    "high": 300
+    "high": 500
    },
    {
-    "label": "Austausch der beschädigten Deckenplatte und Kleinmaterial",
-    "low": 40,
-    "high": 150
-   },
-   {
-    "label": "Trocknung / Folgeschaden-Check bei größerem Wassereintritt",
+    "label": "Material, Trocknung oder kleinere Wiederherstellung",
     "low": 0,
-    "high": 630
+    "high": 830
    }
   ],
   "diy": {
@@ -66,15 +66,15 @@
    "steps": [],
    "stop_if": []
   },
-  "who_pays": "Wenn Sie mieten, ist so ein Wasserschaden meistens Sache von Vermieter/Hausverwaltung und sollte sofort schriftlich gemeldet werden, bevor Sie selbst etwas beauftragen. Bei Wasserschäden kann je nach Ursache auch eine Wohngebäude- oder Hausratversicherung relevant sein.",
+  "who_pays": "Wenn Sie zur Miete wohnen, ist das meist Sache von Vermieter/Hausverwaltung; melden Sie den Schaden sofort schriftlich, bevor Sie selbst etwas veranlassen. Bei Eigentum kann je nach Ursache auch die Gebäudeversicherung für Folgeschäden relevant sein.",
   "questions_for_pro": [
-   "Ist die Anfahrt und die erste Diagnose im Preis enthalten?",
-   "Können Sie die Ursache der Feuchtigkeit auch oberhalb der Decke prüfen oder nur die Platte tauschen?",
-   "Ist Trocknung mit angeboten, falls die Dämmung oder Zwischendecke nass ist?",
-   "Muss die Deckenplatte komplett ersetzt werden oder reicht ein Teilbereich?",
-   "Geben Sie einen schriftlichen Befund für Vermieter oder Versicherung?"
+   "Ist die Anfahrt und die erste Leckprüfung im Preis enthalten?",
+   "Können Sie die Ursache auch hinter der Decke orten, nicht nur die sichtbare Stelle?",
+   "Müssen Sie die Deckenplatte öffnen, und sind Wiederherstellung/Trocknung im Angebot enthalten?",
+   "Gibt es Verdacht auf Schimmel oder Folgeschäden, und wie gehen Sie damit um?",
+   "Bekomme ich einen schriftlichen Kostenvoranschlag mit getrennten Positionen?"
   ],
-  "confidence": "high",
-  "note": "Die Ursache ist auf dem Foto nicht direkt sichtbar; ein Bild vom Bereich darüber oder von möglichen Wasserstellen hilft bei der Eingrenzung."
+  "confidence": "medium",
+  "note": "Auf dem Foto ist die Ursache nicht sichtbar; besonders wichtig wäre ein Foto vom Bereich darüber oder von möglichen Leitungen/Armaturen in der Nähe."
  }
 }

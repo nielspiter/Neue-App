@@ -1,48 +1,98 @@
 {
  "foto": {
-  "title": "File:Dura-Europos archival photograph, YUAG negative number dam-151~01 -object-id-11106.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_dam-151~01_-object-id-11106.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Dura-Europos_archival_photograph%2C_YUAG_negative_number_dam-151~01_-object-id-11106.jpg/1280px-Dura-Europos_archival_photograph%2C_YUAG_negative_number_dam-151~01_-object-id-11106.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "license": "CC0"
+  "title": "File:Moldy Shower - Black Mold Growth in Bathroom (46195388355).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_(46195388355).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_%2846195388355%29.jpg/1280px-Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_%2846195388355%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
  },
  "antwort": {
-  "is_home_issue": false,
+  "is_home_issue": true,
   "issue": {
-   "title": "",
-   "category": "other",
-   "summary": "Das Bild zeigt keinen typischen Hausmangel, sondern ein einzelnes Objekt/Fragment in einer Werkstatt- oder Lagerumgebung. Ein konkretes Problem an einem Wohngebäude ist nicht erkennbar.",
-   "likely_cause": "Nicht anwendbar, da kein klarer Gebäudeschaden sichtbar ist."
+   "title": "Schimmel an Wand- oder Deckenbereich",
+   "category": "damp_mold",
+   "summary": "Auf der Oberfläche ist ein deutlicher schwarzer Schimmelbefall entlang einer Kante oder Fuge zu sehen. Das wirkt nach Feuchtigkeitseinwirkung und beginnendem Materialschaden.",
+   "likely_cause": "Am wahrscheinlichsten liegt ein Feuchtigkeitsproblem vor, z. B. Kondenswasser, eine undichte Stelle oder unzureichende Lüftung/ Dämmung; ohne mehr Kontext ist die genaue Ursache unklar."
   },
-  "severity": "cosmetic",
-  "if_you_wait": "",
+  "severity": "moderate",
+  "if_you_wait": "Der Schimmel breitet sich meist weiter aus und kann Putz, Farbe oder Tapete schädigen; auch Geruch und Gesundheitsrisiken nehmen zu.",
   "safety": {
-   "hazard": "none",
+   "hazard": "mold",
    "pro_only": false,
-   "immediate_actions": [],
-   "warning": ""
+   "immediate_actions": [
+    "Bereich möglichst trocken halten und weiter lüften.",
+    "Nicht trocken abbürsten oder aufwirbeln; beim Reinigen FFP2-Maske und Handschuhe tragen.",
+    "Wenn die Stelle größer wird, stark riecht oder nach einem Wasserschaden aussieht, die Ursache zeitnah prüfen lassen."
+   ],
+   "warning": "Schimmel kann die Raumluft belasten und deutet oft auf ein Feuchtigkeitsproblem hin."
   },
-  "trade": "",
+  "trade": "Maler / Schimmelsanierer",
   "pro_cost": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 180,
+   "typical": 450,
+   "high": 1200,
    "currency": "EUR"
   },
-  "pro_hours": 0,
-  "cost_parts": [],
+  "pro_hours": 2.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose",
+    "low": 60,
+    "high": 120
+   },
+   {
+    "label": "Reinigung und lokale Behandlung",
+    "low": 80,
+    "high": 250
+   },
+   {
+    "label": "Abdecken / kleinere Instandsetzung der Oberfläche",
+    "low": 40,
+    "high": 300
+   },
+   {
+    "label": "Ursachenprüfung bei möglichem Feuchteschaden",
+    "low": 0,
+    "high": 530
+   }
+  ],
   "diy": {
-   "verdict": "not_recommended",
-   "cost_low": 0,
-   "cost_high": 0,
-   "minutes": 0,
-   "tools": [],
-   "materials": [],
-   "steps": [],
-   "stop_if": []
+   "verdict": "moderate",
+   "cost_low": 20,
+   "cost_high": 60,
+   "minutes": 60,
+   "tools": [
+    "FFP2-Maske",
+    "Schutzhandschuhe",
+    "Sprühflasche",
+    "saubere Tücher",
+    "Eimer"
+   ],
+   "materials": [
+    "Schimmelentferner oder 70–80 % Alkohol",
+    "ggf. Malerabdeckfolie"
+   ],
+   "steps": [
+    "Bereich gut lüften und persönliche Schutzausrüstung anziehen.",
+    "Lockeren Schmutz nur feucht aufnehmen, nicht trocken abreiben.",
+    "Die betroffene Stelle mit geeignetem Schimmelentferner gemäß Anleitung behandeln.",
+    "Oberfläche vollständig trocknen lassen und in den nächsten Tagen beobachten.",
+    "Wenn der Befall wiederkommt, die Feuchtequelle suchen lassen."
+   ],
+   "stop_if": [
+    "Die Fläche ist größer als etwa 0,5 m².",
+    "Putz, Tapete oder Gipskarton sind weich, aufgequollen oder bröselig.",
+    "Der Schimmel kommt trotz Reinigung schnell wieder."
+   ]
   },
   "who_pays": "",
-  "questions_for_pro": [],
+  "questions_for_pro": [
+   "Ist nur die oberflächliche Reinigung nötig oder muss die Feuchtigkeitsursache mit geprüft werden?",
+   "Ist im Angebot eine Schimmelbehandlung mit anschließender Versiegelung enthalten?",
+   "Wie groß ist die Fläche, die Sie als befallene Zone ansetzen?",
+   "Müssen angrenzende Materialien entfernt werden?",
+   "Ist Anfahrt, Material und Mehrwertsteuer im Preis enthalten?"
+  ],
   "confidence": "high",
-  "note": "Auf dem Foto ist kein Problem in oder an einem privaten Haushalt erkennbar."
+  "note": "Das Foto zeigt nur die Schimmelstelle, nicht die Feuchteursache; ein Überblicksbild von der ganzen Wand/Decke wäre hilfreich."
  }
 }

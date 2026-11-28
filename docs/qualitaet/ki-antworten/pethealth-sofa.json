@@ -11,19 +11,19 @@
   "area_seen": "other",
   "photo_quality": "poor",
   "urgency": "watch",
-  "urgency_reason": "Ich sehe kein Tier auf dem Foto.",
-  "headline": "Kein Tier auf dem Bild zu sehen",
+  "urgency_reason": "Auf dem Foto ist kein Tier zu sehen, nur ein Sofa im Raum.",
+  "headline": "Kein Tier auf dem Foto sichtbar",
   "observations": [
-   "Auf dem Foto ist nur ein Raum mit Sofa und Wand zu sehen.",
-   "Ich kann kein Tier, keinen Körperteil und keine auffällige Stelle erkennen.",
-   "Die Bildqualität erlaubt hier keine Beurteilung eines Haustiers."
+   "Auf dem Bild ist ein Wohnzimmer mit Sofa zu sehen.",
+   "Ich kann kein Tier, keine Körperstelle und keine auffällige Verletzung erkennen.",
+   "Die Aufnahme zeigt keine verwertbaren Details eines Haustiers."
   ],
   "possible_causes": [],
   "warning_signs": [],
   "until_vet": [
-   "Bitte lade ein Foto hoch, auf dem dein Tier klar zu sehen ist.",
-   "Am besten nimm ein helles Bild aus kurzer Entfernung.",
-   "Zeige die betroffene Stelle möglichst von nah und scharf."
+   "Bitte lade ein neues Foto hoch, auf dem dein Tier gut zu sehen ist.",
+   "Am besten nah dran, bei hellem Licht und ruhig aufgenommen.",
+   "Zeige die betroffene Stelle direkt von vorne und von der Seite, falls möglich."
   ],
   "vet_questions": [],
   "follow_up_days": 0,
@@ -31,6 +31,6 @@
    "score": 0,
    "summary": ""
   },
-  "note": "Auf dem Bild ist kein Tier erkennbar, daher ist keine Beurteilung möglich."
+  "note": "Es ist kein Tier im Bild erkennbar."
  }
 }

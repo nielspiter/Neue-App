@@ -1,0 +1,48 @@
+{
+ "foto": {
+  "title": "File:My birthday cake! Oops there's only half left!.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:My_birthday_cake!_Oops_there%27s_only_half_left!.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/My_birthday_cake%21_Oops_there%27s_only_half_left%21.jpg/1280px-My_birthday_cake%21_Oops_there%27s_only_half_left%21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_home_issue": false,
+  "issue": {
+   "title": "",
+   "category": "other",
+   "summary": "Das Bild zeigt sehr wahrscheinlich eine Torte/Kuchen auf einem Küchenteller bzw. einer Kuchenplatte, aber keinen erkennbaren Haushaltsmangel oder Schaden.",
+   "likely_cause": "Kein Schaden sichtbar; es handelt sich vermutlich um ein Lebensmittel- oder Servierfoto."
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "",
+  "pro_cost": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "pro_hours": 0,
+  "cost_parts": [],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "",
+  "questions_for_pro": [],
+  "confidence": "high",
+  "note": "Auf dem Foto ist kein Wohnungsproblem zu sehen."
+ }
+}

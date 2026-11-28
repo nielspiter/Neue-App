@@ -9,164 +9,132 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Hummer",
-    "amount": "1 Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 0
+    "name": "Wachteln/Geflügel",
+    "amount": "mehrere Stück"
    },
    {
-    "name": "Austern",
-    "amount": "ca. 20 Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 0
+    "name": "Ente oder Gans",
+    "amount": "1 Stück"
    },
    {
-    "name": "Ente",
-    "amount": "1 ganzes Tier",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 0
-   },
-   {
-    "name": "Wildkaninchen",
-    "amount": "2 Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 0
-   },
-   {
-    "name": "Wachteln",
-    "amount": "2 Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 0
+    "name": "Hasen- oder Kaninchenwild",
+    "amount": "mehrere Stücke"
    },
    {
     "name": "Fisch",
-    "amount": "mehrere Stücke",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 0
+    "amount": "mehrere Stücke"
    },
    {
-    "name": "Apfel",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 0
+    "name": "Hummer",
+    "amount": "1 Stück"
    },
    {
-    "name": "Birne",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 0
+    "name": "Austern",
+    "amount": "mehrere"
+   },
+   {
+    "name": "Artischocken",
+    "amount": "mehrere"
+   },
+   {
+    "name": "Kopfsalat/Blattsalat",
+    "amount": "mehrere Köpfe"
+   },
+   {
+    "name": "Kohl/Grünkohl",
+    "amount": "mehrere Bündel"
+   },
+   {
+    "name": "Äpfel",
+    "amount": "mehrere"
+   },
+   {
+    "name": "Birnen",
+    "amount": "mehrere"
    },
    {
     "name": "Trauben",
-    "amount": "eine Schale",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 0
+    "amount": "ein Bund"
    },
    {
-    "name": "Zitrusfrüchte",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 7,
-    "est_value": 0
-   },
-   {
-    "name": "Kohl",
-    "amount": "mehrere Köpfe",
-    "category": "produce",
-    "use_within_days": 6,
-    "est_value": 0
-   },
-   {
-    "name": "Blattgemüse",
-    "amount": "ein Bund",
-    "category": "produce",
-    "use_within_days": 3,
-    "est_value": 0
+    "name": "Zitronen",
+    "amount": "einige"
    }
   ],
   "recipes": [
    {
-    "title": "Gebratene Wachteln mit Apfel-Birnen-Ofengemüse",
-    "minutes": 45,
+    "title": "Ofen-Ente mit Apfel-Trauben-Gemüse",
+    "minutes": 90,
     "difficulty": "medium",
     "servings": 2,
     "uses": [
-     "Wachteln",
-     "Apfel",
-     "Birne",
-     "Kohl",
-     "Zitrusfrüchte"
+     "Ente oder Gans",
+     "Äpfel",
+     "Trauben",
+     "Zitronen"
     ],
     "missing": [
      "Zwiebel",
-     "Butter"
+     "Thymian"
     ],
     "steps": [
-     "Ofen auf 200 °C vorheizen und das Gemüse grob schneiden.",
-     "Äpfel, Birnen und Kohl mit Öl, Salz und Pfeffer mischen und aufs Blech geben.",
-     "Wachteln würzen und in einer Pfanne rundum anbraten.",
-     "Alles zusammen in den Ofen geben und 20–25 Minuten garen.",
-     "Zum Schluss mit etwas Zitrussaft beträufeln und servieren."
+     "Ofen auf 180 °C vorheizen.",
+     "Ente salzen, pfeffern und mit Zitronensaft einreiben.",
+     "Äpfel vierteln und mit Trauben in eine Form geben.",
+     "Ente darauflegen und 75–90 Minuten braten.",
+     "Zwischendurch mit Bratensaft übergießen und vor dem Servieren kurz ruhen lassen."
     ],
-    "kcal_per_serving": 620
+    "kcal_per_serving": 820
    },
    {
-    "title": "Hummer mit Blattgemüse und Zitrusbutter",
+    "title": "Gebratene Wachteln mit Artischocken und Blattsalat",
+    "minutes": 35,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Wachteln/Geflügel",
+     "Artischocken",
+     "Kopfsalat/Blattsalat",
+     "Zitronen"
+    ],
+    "missing": [
+     "Knoblauch",
+     "Senf"
+    ],
+    "steps": [
+     "Artischocken putzen und in Salzwasser oder Dampf garen.",
+     "Wachteln trocken tupfen und würzen.",
+     "In einer Pfanne rundum goldbraun braten.",
+     "Salat mit Zitronensaft und etwas Öl anmachen.",
+     "Wachteln mit Artischocken und Salat servieren."
+    ],
+    "kcal_per_serving": 430
+   },
+   {
+    "title": "Hummer mit Kohl-Apfel-Pfanne",
     "minutes": 30,
     "difficulty": "medium",
     "servings": 2,
     "uses": [
      "Hummer",
-     "Blattgemüse",
-     "Zitrusfrüchte"
+     "Kohl/Grünkohl",
+     "Äpfel",
+     "Zitronen"
     ],
     "missing": [
      "Butter",
-     "Knoblauch"
+     "Petersilie"
     ],
     "steps": [
-     "Hummer kochen oder dämpfen, bis das Fleisch gerade gar ist.",
-     "Blattgemüse kurz in einer Pfanne zusammenfallen lassen.",
-     "Butter mit Zitrussaft und etwas Abrieb schmelzen und abschmecken.",
-     "Hummer aufbrechen, Fleisch herauslösen und mit dem Gemüse anrichten.",
-     "Alles mit der Zitrusbutter beträufeln und sofort servieren."
+     "Kohl in Streifen schneiden und Äpfel würfeln.",
+     "Kohl in einer großen Pfanne anbraten und leicht weich schmoren.",
+     "Apfelwürfel kurz mitgaren.",
+     "Hummer erwärmen oder in Stücke teilen und kurz in der Pfanne wenden.",
+     "Mit Zitronensaft abschmecken und sofort servieren."
     ],
-    "kcal_per_serving": 540
-   },
-   {
-    "title": "Ofenente mit Trauben und Kohl",
-    "minutes": 90,
-    "difficulty": "hard",
-    "servings": 2,
-    "uses": [
-     "Ente",
-     "Trauben",
-     "Kohl",
-     "Apfel"
-    ],
-    "missing": [
-     "Zwiebel",
-     "Honig"
-    ],
-    "steps": [
-     "Den Ofen auf 190 °C vorheizen.",
-     "Ente salzen, pfeffern und in eine Bratform legen.",
-     "Trauben, Apfelstücke und Kohl rund um die Ente verteilen.",
-     "Alles 70–80 Minuten braten und dabei gelegentlich mit Bratensaft begießen.",
-     "Vor dem Servieren kurz ruhen lassen und das Gemüse mit dem Bratfond servieren."
-    ],
-    "kcal_per_serving": 980
+    "kcal_per_serving": 520
    }
   ],
-  "tip": "Verderbliche Tiere und Meeresfrüchte sofort kühlen oder noch heute zubereiten."
+  "tip": "Verderbliche Fisch- und Meeresfrüchte am besten sofort verarbeiten oder gut gekühlt lagern."
  }
 }

@@ -1,8 +1,8 @@
 {
  "foto": {
-  "title": "File:Trading cards vending machine.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Trading_cards_vending_machine.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Trading_cards_vending_machine.jpg/1280px-Trading_cards_vending_machine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "title": "File:Magic the Gathering - Trade.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Magic_the_Gathering_-_Trade.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Magic_the_Gathering_-_Trade.jpg/1280px-Magic_the_Gathering_-_Trade.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
@@ -27,7 +27,7 @@
    "edges": 0,
    "surface": 0,
    "flaws": [],
-   "summary": "Auf dem Bild ist kein einzelnes Sammel-/Trading-Card-Objekt erkennbar, sondern ein Automat mit mehreren Produkten."
+   "summary": "Auf dem Foto ist keine einzelne, klar identifizierbare Sammelkarte zu sehen, sondern eine Spielszene mit mehreren Kartenalben und Karten auf einem Tisch. Eine sichere Bewertung eines einzelnen Cards ist daher nicht möglich."
   },
   "price": {
    "low": 0,
@@ -42,7 +42,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zutreffend, da keine einzelne Karte identifiziert werden kann."
+    "note": "Nicht sinnvoll, da keine einzelne Karte erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -50,7 +50,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zutreffend, da keine einzelne Karte identifiziert werden kann."
+    "note": "Nicht sinnvoll, da keine einzelne Karte erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -58,25 +58,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zutreffend, da keine einzelne Karte identifiziert werden kann."
+    "note": "Nicht sinnvoll, da keine einzelne Karte erkennbar ist."
    }
   ],
   "best_market": "cardmarket",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine einzelne Karte erkennbar, daher keine sinnvolle Grading-Schätzung."
+   "reason": "Keine einzelne, identifizierbare Karte erkennbar; Grading ist so nicht beurteilbar."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Karte sichtbar, daher keine Echtheitsprüfung möglich."
+   "note": "Keine Echtheitsprüfung möglich, da keine einzelne Karte klar sichtbar ist."
   },
   "care_tips": [
-   "Bitte ein einzelnes Kartenfoto von Vorder- und Rückseite hochladen.",
-   "Für eine genaue Einschätzung die Karte gerade und nah aufnehmen.",
-   "Zusätzlich die Ecken und Kanten im Close-up zeigen."
+   "Für eine Bewertung bitte ein scharfes Frontfoto einer einzelnen Karte senden.",
+   "Falls vorhanden, auch die Rückseite und eine Nahaufnahme der Ecken schicken.",
+   "Die Karte am besten in einer Hülle ohne Reflexionen fotografieren."
   ],
   "search_query": "",
-  "note": "Das Foto zeigt einen Verkaufsautomaten im Einkaufszentrum, keine einzelne Trading Card."
+  "note": "Das Bild zeigt keinen einzelnen Trading Card-Sammelgegenstand, sondern einen Kartentisch mit mehreren Alben und Karten."
  }
 }

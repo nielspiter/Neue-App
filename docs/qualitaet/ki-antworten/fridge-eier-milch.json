@@ -10,27 +10,40 @@
   "ingredients": [
    {
     "name": "Milch",
-    "amount": "ca. 250 ml im Glas",
-    "category": "dairy",
-    "use_within_days": 3,
-    "est_value": 0.4
+    "amount": "ca. 1 Glas"
    },
    {
     "name": "Ei",
-    "amount": "1 Stück",
-    "category": "other",
-    "use_within_days": 14,
-    "est_value": 0.3
+    "amount": "1 Stück"
    },
    {
-    "name": "Nüsse (geröstet, unklar welche Sorte)",
-    "amount": "ca. 1 kleine Schale",
-    "category": "other",
-    "use_within_days": 60,
-    "est_value": 1.5
+    "name": "Nüsse",
+    "amount": "ca. 1 Schälchen"
    }
   ],
   "recipes": [
+   {
+    "title": "Nuss-Porridge mit Ei-Topping",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse",
+     "Ei"
+    ],
+    "missing": [
+     "Haferflocken"
+    ],
+    "steps": [
+     "Milch in einem Topf erhitzen.",
+     "Haferflocken einrühren und 5–7 Minuten köcheln lassen.",
+     "Nüsse grob hacken und unterrühren.",
+     "Ei wachsweich oder hart kochen.",
+     "Porridge in Schalen füllen und das Ei obenauf servieren."
+    ],
+    "kcal_per_serving": 320
+   },
    {
     "title": "Schnelles Nuss-Omelett",
     "minutes": 10,
@@ -39,65 +52,43 @@
     "uses": [
      "Ei",
      "Milch",
-     "Nüsse (geröstet, unklar welche Sorte)"
-    ],
-    "missing": [],
-    "steps": [
-     "Ei mit Milch verquirlen und leicht salzen.",
-     "Nüsse grob hacken.",
-     "Pfanne erhitzen und die Eiermasse hineingeben.",
-     "Wenn das Omelett fast gestockt ist, Nüsse darüberstreuen.",
-     "Zusammenklappen und sofort servieren."
-    ],
-    "kcal_per_serving": 180
-   },
-   {
-    "title": "Warmer Milch-Nuss-Drink mit Ei-Crème",
-    "minutes": 12,
-    "difficulty": "medium",
-    "servings": 2,
-    "uses": [
-     "Milch",
-     "Ei",
-     "Nüsse (geröstet, unklar welche Sorte)"
+     "Nüsse"
     ],
     "missing": [
-     "Zucker",
-     "Zimt"
+     "Mehl"
     ],
     "steps": [
-     "Milch in einem kleinen Topf erhitzen, nicht kochen lassen.",
-     "Ei mit etwas warmer Milch verrühren, dann zurück in den Topf geben.",
-     "Unter ständigem Rühren kurz andicken lassen.",
-     "Nüsse grob hacken und darüberstreuen.",
-     "Nach Wunsch mit Zucker und Zimt abschmecken."
+     "Ei mit etwas Milch verquirlen.",
+     "Nüsse grob hacken.",
+     "Eine Pfanne erhitzen und die Eiermasse hineingeben.",
+     "Nüsse darüberstreuen und das Omelett stocken lassen.",
+     "Zusammenklappen und sofort servieren."
     ],
-    "kcal_per_serving": 160
+    "kcal_per_serving": 220
    },
    {
-    "title": "Ei-Milch-Pfannkuchen mit Nüssen",
-    "minutes": 15,
+    "title": "Milchiger Nuss-Drink mit weichem Ei",
+    "minutes": 8,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Milch",
-     "Ei",
-     "Nüsse (geröstet, unklar welche Sorte)"
+     "Nüsse",
+     "Ei"
     ],
     "missing": [
-     "Mehl",
-     "Backpulver"
+     "Honig"
     ],
     "steps": [
-     "Ei, Milch, Mehl und etwas Backpulver zu einem glatten Teig rühren.",
-     "Nüsse grob hacken und in den Teig mischen oder später darübergeben.",
-     "Eine Pfanne erhitzen und kleine Pfannkuchen ausbacken.",
-     "Beide Seiten goldbraun braten.",
-     "Mit den restlichen Nüssen servieren."
+     "Ei 6–7 Minuten weich kochen.",
+     "Nüsse grob hacken.",
+     "Milch in zwei Gläser füllen und nach Wunsch leicht erwärmen.",
+     "Nüsse als Topping darübergeben oder separat knabbern.",
+     "Das weiche Ei halbieren und dazu servieren."
     ],
-    "kcal_per_serving": 220
+    "kcal_per_serving": 210
    }
   ],
-  "tip": "Die Milch zuerst verbrauchen und die Nüsse trocken lagern, damit sie länger frisch bleiben."
+  "tip": "Milch und Eier zuerst verbrauchen und die Nüsse luftdicht lagern."
  }
 }

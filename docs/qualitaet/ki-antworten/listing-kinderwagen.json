@@ -12,8 +12,8 @@
    "brand": "",
    "model": "",
    "kind": "other",
-   "condition": "defective",
-   "condition_note": "Auf dem Foto ist kein normal verkäuflicher Gegenstand eines Privatanbieters erkennbar, sondern eine große Raum-/Deko-Installation in einem öffentlichen Bereich.",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist kein einzelner verkaufbarer Artikel erkennbar, sondern eine Raum-/Lobbyansicht mit Einrichtung und Deko.",
    "details": [],
    "flaws": [],
    "included": []
@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht als privater Verkaufsartikel geeignet."
+    "note": "Kein privater Einzelartikel erkennbar."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht als privater Verkaufsartikel geeignet."
+    "note": "Kein privater Einzelartikel erkennbar."
    },
    {
     "marketplace": "ebay",
@@ -49,7 +49,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht als privater Verkaufsartikel geeignet."
+    "note": "Kein privater Einzelartikel erkennbar."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -58,63 +58,62 @@
     "marketplace": "vinted",
     "fit": "poor",
     "title": "",
-    "description": "Es ist auf dem Foto kein privater Verkaufsgegenstand erkennbar.\nDaher kann ich dafür keine seriöse Anzeige erstellen.\nZustand: nicht als Artikel identifizierbar.",
-    "category": "",
-    "condition_label": "Defekt",
+    "description": "Auf dem Foto ist kein einzelner verkaufbarer Artikel erkennbar.\nEs handelt sich um eine Raum-/Lobbyansicht mit Einrichtung und Deko.\nWenn Sie einen bestimmten Gegenstand anbieten möchten, laden Sie bitte Nahaufnahmen davon hoch.\nZustand: nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
     "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "poor",
     "title": "",
-    "description": "Auf dem Foto ist kein normal verkäuflicher Gegenstand eines Privatanbieters erkennbar, sondern eine große Deko-/Rauminstallation in einem öffentlichen Bereich.\nZustand: nicht als Verkaufsartikel identifizierbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "",
-    "condition_label": "In Ordnung",
+    "description": "Auf dem Foto ist kein einzelner verkaufbarer Artikel erkennbar, sondern eine Raumansicht mit Einrichtung und Deko.\nZustand: nicht beurteilbar, da kein separates Verkaufsgut sichtbar ist.\nBitte stellen Sie bei Interesse Fotos des konkreten Artikels ein.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
     "keywords": []
    },
    {
     "marketplace": "ebay",
     "fit": "poor",
     "title": "",
-    "description": "Auf dem Foto ist kein sinnvoll als Privatartikel verkäuflicher Gegenstand erkennbar.\nZustand: nicht identifizierbar.\nDetails: keine belastbare Artikelbestimmung möglich.\nLieferumfang: nur das auf dem Foto sichtbare, sofern überhaupt vorhanden.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "",
-    "condition_label": "Gebraucht",
+    "description": "Auf dem Foto ist kein einzelner Artikel erkennbar.\nZustand:\nNicht beurteilbar.\nDetails:\nEs ist nur eine Innenraum-/Lobbyansicht mit Einrichtung und Deko zu sehen.\nLieferumfang:\nKein konkreter Verkaufsgegenstand erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
     "keywords": []
    }
   ],
   "shipping": {
    "method": "pickup_only",
    "weight_kg": 0,
-   "packing_tip": "Nicht versendbar; bitte nur Abholung vor Ort."
+   "packing_tip": "Kein Versand sinnvoll, da kein einzelner Artikel erkennbar ist."
   },
   "photo_check": {
-   "score": 12,
+   "score": 5,
    "good": [
-    "Gute Raumübersicht",
-    "Helle Aufnahme",
-    "Großes Objekt sichtbar"
+    "Das Foto ist hell und zeigt die Umgebung klar.",
+    "Die Szene ist scharf und gut ausgeleuchtet."
    ],
    "missing": [
-    "Einzelaufnahme des Artikels",
-    "Nahaufnahme von Marke/Typenschild",
-    "Fotos von Schäden oder Details"
+    "Bitte ein Foto des konkreten Verkaufsartikels hochladen.",
+    "Nahaufnahme von Marke/Typenschild, falls vorhanden.",
+    "Alle relevanten Seiten und eventuelle Schäden zeigen."
    ]
   },
   "buyer_faq": [
    {
-    "question": "Um welchen Artikel handelt es sich genau?",
-    "answer": "Das lässt sich aus dem Foto nicht sicher erkennen. Ich schaue gern nach, wenn Sie mir mehr Informationen schicken."
+    "question": "Welcher Artikel wird verkauft?",
+    "answer": "Auf dem Foto ist kein einzelner Verkaufsartikel eindeutig erkennbar. Bitte nennen oder zeigen Sie den konkreten Gegenstand."
    },
    {
-    "question": "Ist der Zustand bekannt?",
-    "answer": "Auf dem Foto ist nur ein öffentlicher Bereich bzw. eine Installation zu sehen. Einen konkreten Zustand kann ich daraus nicht seriös ableiten."
+    "question": "Ist der Zustand beurteilbar?",
+    "answer": "Nein, auf Basis dieses Fotos lässt sich kein einzelner Artikel sicher bewerten."
    },
    {
-    "question": "Kann der Artikel verschickt werden?",
-    "answer": "Nein, das ist hier nicht sinnvoll; wenn überhaupt, dann nur Abholung vor Ort."
+    "question": "Gibt es Zubehör oder weiteres Bildmaterial?",
+    "answer": "Das kann ich erst sagen, wenn der konkrete Artikel erkennbar ist. Bitte gern weitere Fotos hochladen."
    }
   ],
-  "search_query": "nicht identifizierbar",
-  "note": "Auf dem Bild ist kein eindeutig privater, verkäuflicher Gegenstand erkennbar."
+  "search_query": "kein artikel erkennbar",
+  "note": "Das Bild zeigt eine Innenraum-/Lobbyansicht statt eines klaren Verkaufsartikels."
  }
 }

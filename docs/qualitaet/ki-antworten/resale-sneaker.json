@@ -8,22 +8,21 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Weiße Low-Top Sneaker",
+   "title": "Weiße Sneaker mit schwarzem Innenfutter",
    "brand": "",
    "category": "Sneaker",
    "size": "",
    "color": "Weiß/Schwarz",
-   "material": "Kunstleder/Textil",
+   "material": "",
    "audience": "unisex"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Verschmutzungen an Obermaterial und Sohle",
-    "Verknotete/unsauber gebundene Schnürsenkel"
+    "leichte Verschmutzungen an Obermaterial und Sohle"
    ],
-   "summary": "Insgesamt in gutem gebrauchten Zustand. Die Marke ist nicht erkennbar, daher nur vorsichtig geschätzt."
+   "summary": "Der Zustand wirkt insgesamt gut mit normalen Tragespuren. Die Marke ist auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
   },
   "price": {
    "low": 8,
@@ -38,7 +37,7 @@
     "typical": 16,
     "high": 25,
     "sell_days": 14,
-    "note": "Gut für günstige Sneaker und schnelle Verkäufe an private Käufer."
+    "note": "Gut für einfache Sneaker an modeaffine Käufer, wenn sauber fotografiert."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -46,35 +45,35 @@
     "typical": 14,
     "high": 20,
     "sell_days": 10,
-    "note": "Lokal oft schneller verkaufbar, aber mit mehr Preisverhandlung."
+    "note": "Lokaler Verkauf ist bei No-Name-Sneakern oft am schnellsten, aber meist günstiger."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
+    "low": 9,
     "typical": 15,
-    "high": 22,
+    "high": 23,
     "sell_days": 21,
-    "note": "Möglich, aber ohne erkennbare Marke meist etwas langsamer."
+    "note": "Nur sinnvoll, wenn die Schuhe sauber und gut beschrieben sind."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Weiße Low-Top Sneaker Gr. ",
-   "description": "Weiße Low-Top Sneaker in gebrauchten, gutem Zustand. Größe ist auf den Fotos nicht erkennbar, bitte dem Etikett entnehmen. Obermaterial in Weiß, innen Schwarz. Leichte Verschmutzungen an Obermaterial und Sohle, Schnürsenkel etwas unordentlich. Privatverkauf.",
+   "title": "Weiße Sneaker unisex Gr. -",
+   "description": "Weiße Sneaker in gutem gebrauchten Zustand. Schwarzes Innenfutter, unisex, Größe nicht lesbar auf dem Foto. Das Obermaterial und die Sohle zeigen leichte Verschmutzungen. Privatverkauf.",
    "hashtags": [
     "sneaker",
-    "weiß",
-    "lowtop",
+    "weiss",
     "unisex",
-    "schuhe"
+    "schuhe",
+    "casual"
    ]
   },
   "tips": [
-   "Die Größe vom Etikett fotografieren, das erhöht die Chancen deutlich.",
-   "Sohle und Obermaterial reinigen, dann wirkt das Paar sofort wertiger.",
-   "Mit guter Tageslicht-Fotografie und seitlichen Bildern einstellen."
+   "Vor dem Einstellen gründlich reinigen und die Sohle mitfotografieren.",
+   "Das Größenetikett nachreichen, das erhöht die Verkaufschance deutlich.",
+   "Als günstiges Paar für Alltag/Freizeit anbieten, dann verkauft es sich schneller."
   ],
-  "search_query": "weiße Sneaker low top",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+  "search_query": "weiße Sneaker unisex",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher vorsichtig bewertet."
  }
 }

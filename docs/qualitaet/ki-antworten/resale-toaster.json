@@ -20,15 +20,16 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbarer Rost und Verschmutzungen an der Türkante",
-    "Gebrauchsspuren am Gehäuse"
+    "sichtbare Gebrauchsspuren",
+    "Rost/Verfärbungen an der Türkante",
+    "innen verschmutzt"
    ],
-   "summary": "Das Gerät wirkt gebraucht und sichtbar verschmutzt; der Funktionszustand ist aus dem Foto nicht sicher beurteilbar."
+   "summary": "Das Gerät wirkt gebraucht, mit sichtbaren Abnutzungsspuren und Verschmutzungen. Funktionszustand ist auf dem Foto nicht sicher beurteilbar."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 5,
+   "typical": 15,
+   "high": 25,
    "currency": "EUR"
   },
   "markets": [
@@ -42,33 +43,38 @@
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für diese Plattform."
+    "low": 5,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Lokaler Verkauf passt besser für kleine Haushaltsgeräte."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für diese Plattform."
+    "low": 5,
+    "typical": 12,
+    "high": 22,
+    "sell_days": 21,
+    "note": "Nur interessant, wenn Abholung oder Versand gut möglich ist."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "",
-   "hashtags": []
+   "title": "Toasterofen klein, gebraucht",
+   "description": "Kleiner Toasterofen/Miniofen in gebrauchtem Zustand. Sichtbare Gebrauchsspuren und Verfärbungen/Rost an der Türkante, innen verschmutzt. Funktionszustand wurde nicht getestet. Privatverkauf.",
+   "hashtags": [
+    "toasterofen",
+    "miniofen",
+    "backofen",
+    "gebraucht"
+   ]
   },
   "tips": [
-   "Reinige das Gerät gründlich vor dem Fotografieren.",
-   "Prüfe und nenne den Funktionszustand ehrlich.",
-   "Nimm Nahaufnahmen von Typenschild und Roststellen auf."
+   "Vor dem Fotografieren gründlich reinigen, besonders innen und an der Tür.",
+   "Ein Foto vom eingeschalteten Zustand bzw. der Funktion erhöht die Chancen.",
+   "Am besten mit Abholung anbieten, da kleine Geräte lokal schneller verkauft werden."
   ],
-  "search_query": "kleiner toaster ofen",
-  "note": "Auf dem Bild ist kein Kleidungs- oder Modeartikel zu sehen, sondern ein kleiner Ofen/Toaster; daher keine Fashion-Bewertung."
+  "search_query": "Toasterofen klein",
+  "note": "Marke und Funktionszustand sind auf dem Foto nur eingeschränkt erkennbar."
  }
 }
