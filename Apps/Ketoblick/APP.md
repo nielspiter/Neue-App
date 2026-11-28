@@ -10,7 +10,7 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 |---|---|
 | Bundle-ID | `com.nielspiter.ketoblick` |
 | Proxy-ID | `keto` (`proxy/src/recipes/keto.ts`) |
-| Abos | `ketoblick.premium.yearly` (Vorschlag 39,99 €, 3 Tage gratis), `ketoblick.premium.monthly` (7,99 €) |
+| Abos | `ketoblick.premium.yearly` (Vorschlag 39,99 €, 7 Tage gratis, dann Abo), `ketoblick.premium.monthly` (7,99 €) |
 | Gratis | 3 Foto-Analysen; Eintragen ohne Foto, Ampel, Woche und Etappen bleiben frei |
 | Aufbau (Zeile „Ketoblick“ in `docs/VARIANTEN.md`, Welle 2) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten, Zeilen, mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Analysen), Bezahlseite mit Zeitleiste, Analyse als Abhak-Liste, Kamerarahmen mit Ecken, Fahrplan als Punkte-Leiste, gefüllte Karten, Kapsel-Knöpfe mit Verlauf, getönter Hintergrund, Standard-Schrift extra fett |
 | Farben | Kakao `#8A4B2A`, Butter `#E0A33A`; Ampel grün `#22A35A`, gelb `#F2B705`, rot `#E5484D` |
@@ -41,6 +41,7 @@ und zwar nur, wenn der Nutzer eine Mahlzeit auswerten lässt (nach der Zustimmun
 | --- | --- | --- |
 | Foto(s) | verkleinertes JPEG ohne Ort/Kameradaten | `ImagePrep.uploadJPEG` (Kern) |
 | `description` | freiwillige Beschreibung aus dem Textfeld | Kamera-Ablauf |
+| `meal_text` | nur bei „Beschreiben statt fotografieren“: der eingegebene Satz (max. 280 Zeichen); statt Foto geht ein leeres weißes Bild mit | Beschreiben-Blatt |
 | `style` | `strict`, `keto` oder `lowcarb` | Fragebogen |
 | `remaining_net_carbs` | Rest des Tagesbudgets in ganzen Gramm | auf dem Gerät gerechnet |
 | `avoid` | was der Nutzer nicht isst (z. B. „pork, nuts“) | Fragebogen |

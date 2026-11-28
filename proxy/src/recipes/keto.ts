@@ -39,6 +39,9 @@ Rules:
 - Write meal_name, item names, basis, swap texts, hidden_carbs, hidden_question and note in ${languageName(language)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
     const lines = ["Estimate the net carbs of this meal."];
+    if (ctx.meal_text) {
+      lines.push(`There is NO real photo: the image is only a blank placeholder, ignore it. Estimate solely from this description of the meal: "${ctx.meal_text}". Use typical portions, set confidence at most "medium", from_label false. If the description is not food, set is_food to false.`);
+    }
     if (ctx.description) lines.push(`The user describes it as: "${ctx.description}".`);
     if (ctx.style) lines.push(`The user eats ${ctx.style === "strict" ? "strict keto" : ctx.style === "lowcarb" ? "moderate low carb" : "keto"}.`);
     if (ctx.remaining_net_carbs) lines.push(`About ${ctx.remaining_net_carbs} g net carbs are left in today's budget; use this only to choose helpful swaps.`);

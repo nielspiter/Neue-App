@@ -306,3 +306,20 @@
 "step.over" = "Doesn't fit today's budget any more. Choose the smallest portion or save it for tomorrow.";
 "step.apply" = "Apply";
 "export.title" = "Share diary as spreadsheet";
+
+/* Describe instead of photo */
+"today.describe" = "Describe instead of photographing";
+"describe.title" = "Describe a meal";
+"describe.placeholder" = "e.g. schnitzel with fries and salad";
+"describe.footer" = "One sentence is enough. The estimate is less precise than with a photo. Only this text, your keto style, your remaining budget and what you don't eat are sent.";
+"describe.go" = "Estimate";
+"describe.badge" = "Described, no photo";
+
+/* Portion */
+"portion.less" = "Less";
+"portion.normal" = "Normal";
+"portion.more" = "More";
+
+/* Blocks picture */
+"blocks.caption" = "Each square = %@ g net carbs";
+"blocks.a11y" = "%@ of %@ grams of net carbs used";

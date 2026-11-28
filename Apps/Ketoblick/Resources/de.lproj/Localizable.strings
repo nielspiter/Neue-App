@@ -306,3 +306,20 @@
 "step.over" = "Passt heute nicht mehr ins Budget. Wähl die kleinste Portion oder spar es dir für morgen auf.";
 "step.apply" = "Übernehmen";
 "export.title" = "Tagebuch als Tabelle teilen";
+
+/* Beschreiben statt fotografieren */
+"today.describe" = "Beschreiben statt fotografieren";
+"describe.title" = "Mahlzeit beschreiben";
+"describe.placeholder" = "z. B. Schnitzel mit Pommes und Salat";
+"describe.footer" = "Ein Satz reicht. Die Schätzung ist ungenauer als mit Foto. Übertragen wird nur dieser Text, dein Keto-Stil, dein Rest-Budget und was du nicht isst.";
+"describe.go" = "Schätzen";
+"describe.badge" = "Beschrieben, ohne Foto";
+
+/* Portion */
+"portion.less" = "Weniger";
+"portion.normal" = "Normal";
+"portion.more" = "Mehr";
+
+/* Kästchen-Bild */
+"blocks.caption" = "Jedes Kästchen = %@ g Netto-Kohlenhydrate";
+"blocks.a11y" = "%@ von %@ Gramm Netto-Kohlenhydraten verbraucht";

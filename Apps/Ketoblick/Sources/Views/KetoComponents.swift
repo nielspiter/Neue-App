@@ -301,3 +301,81 @@ struct MacroSplitBar: View {
         }
     }
 }
+
+// MARK: Kohlenhydrate des Tages als Kästchen-Bild
+
+/// Das Tagesbudget als Raster aus Kästchen: jedes Kästchen ein fester Gramm-Betrag.
+/// Gefüllt in der Ampelfarbe, was über dem Budget liegt, rot daneben.
+struct CarbBlocks: View {
+    @Environment(\.theme) private var theme
+    let used: Double
+    let budget: Double
+
+    /// 5 g je Kästchen, bei großem Budget 10 g, damit es höchstens ~20 Kästchen sind.
+    var blockSize: Double { budget >= 60 ? 10 : 5 }
+    private var budgetBlocks: Int { max(Int((budget / blockSize).rounded(.up)), 1) }
+    private var usedBlocks: Int { Int((max(used, 0) / blockSize).rounded()) }
+    /// Kästchen über dem Budget, höchstens eine Reihe mehr, damit es nicht ausufert.
+    private var overBlocks: Int { min(max(usedBlocks - budgetBlocks, 0), 10) }
+    private var light: CarbLight { CarbLight.forDay(netCarbs: used, budget: budget) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 10), spacing: 5) {
+                ForEach(0..<(budgetBlocks + overBlocks), id: \.self) { index in
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(color(for: index))
+                        .aspectRatio(1, contentMode: .fit)
+                }
+            }
+            Text(T("blocks.caption", blockSize.whole))
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("blocks.a11y", used.whole, budget.whole))
+    }
+
+    private func color(for index: Int) -> Color {
+        if index >= budgetBlocks { return CarbLight.red.color }
+        if index < usedBlocks { return light.color }
+        return Color.secondary.opacity(0.15)
+    }
+}
+
+// MARK: Mahlzeit in einem Satz beschreiben
+
+/// Für Essen ohne Foto (schon gegessen, im Restaurant): ein Satz, die KI schätzt daraus.
+struct DescribeMealSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let onAnalyze: (String) -> Void
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(T("describe.placeholder"), text: $text, axis: .vertical)
+                        .lineLimit(2...5)
+                        .focused($focused)
+                } footer: {
+                    Text(T("describe.footer"))
+                }
+            }
+            .navigationTitle(T("describe.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("describe.go")) { onAnalyze(trimmed) }
+                        .disabled(trimmed.count < 3)
+                }
+            }
+            .onAppear { focused = true }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}

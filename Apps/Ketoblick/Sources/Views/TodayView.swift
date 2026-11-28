@@ -12,6 +12,7 @@ struct TodayView: View {
 
     let onScan: () -> Void
     let onManual: () -> Void
+    let onDescribe: () -> Void
 
     private var today: [KetoMeal] { meals.on(.now) }
     private var totals: KetoMacros { today.totals }
@@ -61,7 +62,7 @@ struct TodayView: View {
                         .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
-                CarbBudgetBar(parts: today.map(\.netCarbs), budget: budget)
+                CarbBlocks(used: totals.netCarbs, budget: budget)
                 HStack(spacing: 8) {
                     Image(systemName: light.symbol).foregroundStyle(light.color)
                     Text(light.title).font(theme.font(.subheadline, weight: .bold))
@@ -71,6 +72,10 @@ struct TodayView: View {
                     Label(T("today.scan"), systemImage: "viewfinder")
                 }
                 .buttonStyle(.primary)
+                Button(action: onDescribe) {
+                    Label(T("today.describe"), systemImage: "text.bubble")
+                }
+                .buttonStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
         }

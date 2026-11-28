@@ -14,6 +14,8 @@ struct KetoResultView: View {
     let image: UIImage
     let analysis: KetoAnalysis
     let isDemo: Bool
+    /// Mahlzeit wurde mit Worten beschrieben, nicht fotografiert: kein Foto zeigen oder speichern.
+    var isDescribed = false
     let onDone: () -> Void
     let onRetake: () -> Void
 
@@ -26,7 +28,8 @@ struct KetoResultView: View {
     @State private var name = ""
     @State private var saved = false
 
-    private static let portions: [Double] = [0.5, 0.75, 1, 1.25, 1.5, 2]
+    /// Drei klare Knöpfe statt vieler Stufen: weniger, normal, mehr.
+    private static let portions: [Double] = [0.5, 1, 1.5]
     private static let extras: [Double] = [0, 5, 10, 20]
 
     private var budget: Double { planStore.budget }
@@ -111,11 +114,22 @@ struct KetoResultView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 16) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: 112, height: 140)
-                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            Group {
+                if isDescribed {
+                    Image(systemName: "text.bubble.fill")
+                        .font(.system(size: 40))
+                        .foregroundStyle(theme.accent)
+                        .frame(width: 112, height: 140)
+                        .background(theme.accent.opacity(0.12))
+                        .accessibilityLabel(T("describe.badge"))
+                } else {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 112, height: 140)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
                 sourcePill
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -308,13 +322,27 @@ struct KetoResultView: View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("result.portion")).font(theme.font(.subheadline, weight: .semibold))
-                Picker(T("result.portion"), selection: $portion) {
+                HStack(spacing: 10) {
                     ForEach(Self.portions, id: \.self) { value in
-                        Text(Self.portionLabel(value)).tag(value)
+                        let selected = portion == value
+                        Button {
+                            portion = value
+                            Haptics.tick()
+                        } label: {
+                            VStack(spacing: 2) {
+                                Text(Self.portionLabel(value)).font(theme.heading(.title3))
+                                Text(Self.portionCaption(value)).font(theme.font(.caption))
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .foregroundStyle(selected ? Color.white : theme.accent)
+                            .background(selected ? theme.accent : theme.accent.opacity(0.12),
+                                        in: RoundedRectangle(cornerRadius: theme.cornerRadius * 0.6, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Self.portionCaption(value))
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
-                .pickerStyle(.segmented)
-                .onChange(of: portion) { _, _ in Haptics.tick() }
             }
         }
     }
@@ -322,10 +350,16 @@ struct KetoResultView: View {
     static func portionLabel(_ value: Double) -> String {
         switch value {
         case 0.5: return "½"
-        case 0.75: return "¾"
-        case 1.25: return "1¼"
         case 1.5: return "1½"
         default: return value.whole + "×"
+        }
+    }
+
+    static func portionCaption(_ value: Double) -> String {
+        switch value {
+        case 0.5: return T("portion.less")
+        case 1.5: return T("portion.more")
+        default: return T("portion.normal")
         }
     }
 
@@ -427,7 +461,7 @@ struct KetoResultView: View {
             confidence: analysis.fromLabel ? "label" : analysis.confidence,
             swapsUsed: applied.count,
             carbsSaved: analysis.carbsSaved(applying: applied, excluding: excluded, portion: portion),
-            photo: ImagePrep.thumbnailJPEG(image),
+            photo: isDescribed ? nil : ImagePrep.thumbnailJPEG(image),
             items: eatenItems
         )
         context.insert(meal)

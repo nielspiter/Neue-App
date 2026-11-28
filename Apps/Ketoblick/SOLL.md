@@ -195,6 +195,14 @@ Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht 
 - **Nicht einreichbar:** Sperrpunkte A3, A4, A12, A19 nur teilweise, A21 offen. Die Bewertung stützt sich auf Code und
   Unit-Tests; echte Testfotos (Stufe 2) und Rundgang (Stufe 1) fehlen noch.
 
+## Aus „Ins Soll aufnehmen“ gebaut (Runde 3)
+
+- Mahlzeit in einem Satz beschreiben, ohne Foto (Vorbild CarbZen): Knopf „Beschreiben statt fotografieren“ auf Heute, Schätzung über denselben Ablauf (Zustimmung, Gratis-Zähler), Sicherheit höchstens mittel, kein Foto gespeichert. Datenblatt: zusätzlich nur der Satz (`meal_text`, max. 280 Zeichen).
+- Portion mit drei Knöpfen: Weniger (½), Normal, Mehr (1½), große Tippflächen.
+- Kohlenhydrate des Tages als Bild (Vorbild Stupid Simple Keto): Kästchen-Raster auf Heute, jedes Kästchen 5 g (ab 60 g Budget 10 g), Ampelfarbe, Überschuss rot.
+- Große Schrift: zwei Bildschirmfotos mit Bedienungshilfe-Schriftgröße (10-heute/10-ergebnis-grosse-schrift) zur Prüfung.
+- Abo: 7 Tage gratis, dann Jahres- oder Monatsabo (kein Wochenabo).
+
 ## Nächste Runde
 
 1. Teststufe 2: Testfotos (Etikett, Mischgericht mit Soße, Pizza, Salat mit Dressing, unscharf) gegen `keto.ts`.

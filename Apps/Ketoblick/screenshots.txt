@@ -12,3 +12,6 @@
 dark
 9-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
 9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+light
+10-heute-grosse-schrift -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+10-ergebnis-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL

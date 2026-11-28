@@ -39,7 +39,7 @@ enum Recipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "ketoblick.premium.yearly",
             monthlyID: "ketoblick.premium.monthly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/ketoblick/privacy.html")!,
@@ -66,12 +66,13 @@ enum Recipe {
         )
     }
 
-    static func scanConfig(remainingNetCarbs: Double, plan: KetoPlan?) -> ScanFlowConfig {
+    static func scanConfig(remainingNetCarbs: Double, plan: KetoPlan?, mealText: String? = nil) -> ScanFlowConfig {
         ScanFlowConfig(
-            title: T("scan.title"),
+            title: mealText == nil ? T("scan.title") : T("describe.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
-            descriptionPrompt: T("scan.describe"),
+            descriptionPrompt: mealText == nil ? T("scan.describe") : nil,
+            checksPhotoQuality: mealText == nil,
             context: {
                 var context = ["remaining_net_carbs": String(Int(max(remainingNetCarbs, 0).rounded()))]
                 switch plan?.style {
@@ -81,6 +82,7 @@ enum Recipe {
                 }
                 let avoid = OnboardingStore.load().list("avoid").filter { $0 != "none" }
                 if !avoid.isEmpty { context["avoid"] = avoid.joined(separator: ", ") }
+                if let mealText { context["meal_text"] = String(mealText.prefix(280)) }
                 return context
             }
         )
