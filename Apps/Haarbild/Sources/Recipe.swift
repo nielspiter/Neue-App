@@ -88,7 +88,7 @@ enum AppRecipe {
         )
     }
 
-    /// Angaben für die KI. Keine Namen, nur das, was die Einschätzung verbessert.
+    /// Angaben für die KI (Datenblatt in APP.md). Keine Namen, keine Behandlungen, keine früheren Werte.
     static func analysisContext(plan: HairPlan?, previous: HairCheck?, treatments: [Treatment] = [], now: Date = .now) -> [String: String] {
         var context: [String: String] = ["photos": "hairline from the front, then optional top of the head from above, then optional crown from behind"]
         if let plan {
@@ -99,23 +99,9 @@ enum AppRecipe {
             context["hair_type"] = plan.hairType
             context["washes_per_week"] = String(plan.washesPerWeek)
         }
-        if let previous, previous.densityIndex > 0 {
-            context["previous_density"] = String(format: "%.1f", previous.densityIndex)
-            if let analysis = previous.analysis, analysis.hasStage {
-                context["previous_stage"] = "\(analysis.scale) \(analysis.stageLow)-\(analysis.stageHigh)"
-            }
-            let days = Calendar.current.dateComponents([.day], from: previous.date, to: now).day ?? 0
-            context["previous_days_ago"] = String(max(days, 0))
-        }
-        if !treatments.isEmpty {
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withFullDate]
-            context["treatments"] = treatments.prefix(5).map { item in
-                let name = String(item.name.prefix(60))
-                let end = item.end.map { " until \(formatter.string(from: $0))" } ?? ""
-                return "\(name) since \(formatter.string(from: item.start))\(end)"
-            }.joined(separator: "; ")
-        }
+        // Nur ob es einen früheren Check gibt, nicht dessen Werte und keine Behandlungen:
+        // Beides könnte das Urteil färben (Messlatte 3.0, Datenblatt). Die Veränderung rechnet das iPhone selbst aus.
+        if previous != nil { context["has_previous"] = "yes" }
         return context
     }
 

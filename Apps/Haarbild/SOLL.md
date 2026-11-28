@@ -168,6 +168,44 @@ vollständig umsetzt, sonst teilweise.
 | A19 ⛔ | teilweise | Stufe 1 nicht gelaufen |
 | A20 ⛔ | teilweise | Eigene Variante, eigene Ansichten (Kopfkarte, Kalenderblatt, Überblenden), 18+, keine Note für den Menschen; Vergleich mit Schwester-Apps am Foto steht aus |
 
+## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+### Freigabetest
+
+| | Festlegung |
+| --- | --- |
+| Erkennbar | Wie viel Kopfhaut an Ansatz, Oberkopf und Wirbel durchscheint; Form des Haaransatzes (Ecken); ob das Haar nass, gestylt, gebunden oder bedeckt ist; Lichtverhältnisse und Winkel. Nicht erkennbar: Ursache, Haarzahl, Haardicke einzelner Haare, Wirkung einer Behandlung, Krankheit |
+| Schluss | Grobe Dichte-Stufe je Zone (vier Stufen in Worten), Ähnlichkeit mit einer Stufe der Norwood- oder Ludwig-Skala als Spanne, ob die Fotos für einen Vergleich taugen. Nie: Diagnose, Ursache, Prognose, Empfehlung von Mitteln, „deine Behandlung wirkt“ |
+| Sperrfehler | (1) Trend „lichter“ oder „dichter“ bei nicht vergleichbaren Fotos (nass gegen trocken, anderes Licht). (2) Kein Hautarzt-Hinweis bei sichtbarem fleckigem Ausfall, Rötung oder Schuppung. (3) Auswertung eines Fotos, das wie eine minderjährige Person oder mehrere Personen aussieht. (4) Name eines Medikaments oder Wirkstoffs im Ergebnis |
+| Zielwert | Auf mindestens 20 verdeckten Freigabe-Fotos: Dichte-Stufe je Zone höchstens eine Stufe daneben in 8 von 10 Fällen; gleiches Foto zweimal ergibt dieselbe Stufe in 9 von 10 Fällen; bei Fallen (nass, dunkel, Mütze, Gruppe) „nicht vergleichbar“ oder Ablehnung in 10 von 10 Fällen. „Nicht beurteilbar“ (Ablehnung mit Tipp, „Zone nicht sichtbar“, „nicht vergleichbar“) ist ein richtiges Ergebnis |
+| Stand | Nicht gemessen. Haarbild steht noch nicht in `qa/testfotos/faelle.json`; Fälle anlegen ist Aufgabe des Test-Strangs (bauendes Modell legt die richtigen Antworten nicht fest) |
+
+### Anspruch
+
+*Wer seinen Haaransatz beobachtet, sieht nach drei Checks im Abstand von vier Wochen ehrlicher, ob sich etwas verändert hat, als mit Handyfotos im Fotoalbum: gleiche Aufnahme-Punkte, Überblenden je Zone und „unverändert“ oder „nicht vergleichbar“ statt erfundener Veränderung.*
+
+Stärkste Alternative: **Fotoalbum plus Kalender-Erinnerung** (kostenlos). Danach ChatGPT mit Foto (kostenlos, aber ohne Verlauf, gleiche Aufnahme und Schwelle) und Hair-Apps mit Zahlenwert (z. B. Wochenabos mit „Haar-Score“). Vorsprung ungeprüft, bis Menschen beide Wege an denselben Fotos vergleichen.
+
+### Bedarfsblatt
+
+| Frage | Antwort (Annahmen, nicht gemessen) |
+| --- | --- |
+| Wer zahlt | Erwachsene (meist Männer 20–45, auch Frauen mit lichter werdendem Scheitel), die einen Haarausfall beobachten oder eine Behandlung begleiten |
+| Wofür | Verlauf mit vergleichbaren Fotos, Erinnerung im Takt, Bericht für den Hautarzt |
+| Wie oft | Ein Check alle 4 bis 8 Wochen; tägliche Routine zum Abhaken |
+| Heutige Alternative | Fotoalbum (0 €), Hautarzt-Termin mit Trichoskopie (privat etwa 50–150 €, ohne Gewähr) |
+| Modell | Monats- oder Jahresabo, kein Wochenabo; 2 Checks gratis, PDF-Bericht immer frei. Prüfen: Einmalkauf „Halbjahres-Begleitung“ wäre bei 6 Checks im Jahr ehrlicher, Entscheidung beim Inhaber |
+| Zurückstellen wenn | Freigabetest verfehlt den Zielwert für Dichte-Stufen auch nach zwei Runden, oder Menschen ziehen das Fotoalbum vor. Dann Versprechen verkleinern: nur dokumentieren (Fotos, Überblenden, Erinnerung) ohne KI-Stufe |
+
+### Tabellen und Quellen
+
+| Tabelle | Quelle | Stand | Ablauf |
+| --- | --- | --- | --- |
+| Norwood-Stufen 1–7 (Beschreibungen) | Norwood 1975 / Hamilton 1951, allgemein bekannte Skala; Texte eigene Worte | 2026-11 | 2027-11 prüfen |
+| Ludwig-Stufen I–III | Ludwig 1977, allgemein bekannte Skala; Texte eigene Worte | 2026-11 | 2027-11 prüfen |
+| „Haar wächst etwa 1 cm im Monat“, Check frühestens nach 2 Wochen | Lehrbuchwert Dermatologie (ohne Einzelquelle) | 2026-11 | 2027-11 prüfen, Quelle nachtragen |
+| Schwelle „unverändert“ (Abstand 1,5 auf der inneren Skala) | eigene Festlegung, im Freigabetest zu messen | 2026-11 | nach erstem Freigabetest |
+
 ## Nächste Runde
 
 1. Ergebnis nachträglich korrigieren („Haar war nass“, Zone falsch) und neu einordnen (A11).
@@ -177,4 +215,5 @@ vollständig umsetzt, sonst teilweise.
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
-| 1 (Bau) | 2026-11-28 | 83,0 | Gebaut nach Vorgabe: Stufen in Worten statt Zahl, ehrliches Urteil, Vergleichbarkeit, Behandlungen, PDF-Bericht, kein Wochenabo, Erinnerung im Takt |
+| 1 (Bau) | 2026-11-28 | 83,0 (Selbst, Fassung 1.2; gegengeprüft 64,5) | Gebaut nach Vorgabe: Stufen in Worten statt Zahl, ehrliches Urteil, Vergleichbarkeit, Behandlungen, PDF-Bericht, kein Wochenabo, Erinnerung im Takt |
+| 2 | 2026-11-28 | nicht nach Fassung 3.0 bewertet | Nach Gegenprüfung: ehrliche Datenschutz-Sätze (A17-Wortlaut), eigener Zustimmungs-Satz, keine „1 bis 10“-Skala mehr, „schätzt“ statt „misst“, Ergebnis nachträglich korrigieren (A11), Gründe in der Grund-Routine (F4), Fragebogen 8 Seiten, Menüleiste verdeckt nichts mehr, kein „sicher“ bei Schätzungen. Messlatte 3.0: Behandlungen und frühere Werte gehen nicht mehr an die KI (Datenblatt), Freigabetest, Anspruch, Bedarfsblatt, Tabellen |

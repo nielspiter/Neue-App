@@ -126,15 +126,20 @@ final class HaarbildTests: XCTestCase {
     }
 
     @MainActor
-    func testTreatmentsGoIntoContext() throws {
-        let container = try ModelContainer(for: Treatment.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    func testTreatmentsAndOldValuesStayOnDevice() throws {
+        let container = try ModelContainer(for: Treatment.self, HairCheck.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         var components = DateComponents()
         components.year = 2026; components.month = 10; components.day = 1
         let start = Calendar(identifier: .gregorian).date(from: components)!
         let item = Treatment(name: "Shampoo", start: start)
         container.mainContext.insert(item)
-        let context = AppRecipe.analysisContext(plan: nil, previous: nil, treatments: [item])
-        XCTAssertEqual(context["treatments"]?.hasPrefix("Shampoo since 2026-"), true)
+        let check = HairCheck(photo: nil, analysis: try demo())
+        container.mainContext.insert(check)
+        let context = AppRecipe.analysisContext(plan: nil, previous: check, treatments: [item])
+        XCTAssertNil(context["treatments"], "Behandlungen färben das Urteil und bleiben auf dem iPhone")
+        XCTAssertNil(context["previous_density"])
+        XCTAssertNil(context["previous_stage"])
+        XCTAssertEqual(context["has_previous"], "yes")
     }
 
     func testDensityLevelsInWords() {

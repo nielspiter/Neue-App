@@ -137,7 +137,7 @@
 "guide.rule.crown" = "For the crown: a second person or a mirror.";
 "guide.soon.title" = "A bit early";
 "guide.soon.d" = "Less than two weeks have passed since your last check. Change only shows after weeks. In %d days a comparison says more.";
-"guide.private" = "Your photos go to the AI service for the analysis, together with your details (age, hair type, last check, treatments). We do not store them and do not use them for training; the AI service may keep requests briefly. Haarbild saves your checks only on your iPhone.";
+"guide.private" = "Your photos go to the AI service for the analysis, together with age, sex, hair type, wash rhythm and your concern. We do not store them and do not use them for training; the AI service may keep requests briefly. Haarbild saves your checks and treatments only on your iPhone.";
 "guide.start" = "Open camera";
 
 "today.hello" = "Small steps, every day";
@@ -330,7 +330,7 @@
 "treat.name" = "What? (e.g. new shampoo)";
 "treat.start" = "Since";
 "treat.save" = "Save";
-"treat.sheet.foot" = "Saved on your iPhone. Name and period go to the AI service with the photos at your next check so it can put changes in context. Not stored by us; the AI service may keep requests briefly.";
+"treat.sheet.foot" = "Stays only on your iPhone. Treatments are not sent to the AI so they cannot sway the assessment.";
 "demo.treatment" = "Mild shampoo";
 
 "level.dense" = "dense";
@@ -377,4 +377,4 @@
 "care.loose.why" = "Because constant pull at the hairline can thin the hair there.";
 "care.heat.why" = "Because heat and rubbing break hair, and broken hair looks thinner.";
 "care.doctor.why" = "Because you said you discussed something with a doctor.";
-"scan.consent" = "These are photos of your head and scalp. Together with age, sex, hair type, your last check and the treatments you entered, they go to the AI service, without names or contact details.";
+"scan.consent" = "These are photos of your head and scalp. Along with them, age, sex, hair type, wash rhythm, your concern and your own description if any go to the AI service, without names or contact details. Earlier checks and treatments stay on your iPhone.";
