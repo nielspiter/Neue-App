@@ -1,0 +1,79 @@
+[
+ {
+  "knopf": "Erstes Teil fotografieren",
+  "schritt": 1,
+  "sekunden": 1.2363100051879883,
+  "sichtbar": [
+   "Teil bewerten",
+   "Stapel",
+   "Teile",
+   "Einnahmen",
+   "Profil",
+   "Erstes Teil fotografieren"
+  ],
+  "teil": 1
+ },
+ {
+  "knopf": "Einverstanden, weiter zur Kamera",
+  "schritt": 2,
+  "sekunden": 11.131749987602234,
+  "sichtbar": [
+   "Einverstanden, weiter zur Kamera",
+   "Nicht jetzt",
+   "Schließen",
+   "Datenschutz von Wiederwert",
+   "Datenschutz von OpenAI"
+  ],
+  "teil": 1
+ },
+ {
+  "knopf": "Angaben stimmen – an Vinted übergeben",
+  "schritt": 3,
+  "sekunden": 48.631922006607056,
+  "sichtbar": [
+   "Als Karte teilen",
+   "Schließen"
+  ],
+  "teil": 1
+ },
+ {
+  "ergebnis": "Übergabe erreicht",
+  "sekunden_bis_uebergabe": 51.880964040756226,
+  "teil": 1,
+  "tipper_im_test": 3
+ },
+ {
+  "knopf": "Nächstes Teil fotografieren",
+  "schritt": 1,
+  "sekunden": 4.514936089515686,
+  "sichtbar": [
+   "Teil bewerten",
+   "Stapel",
+   "Teile",
+   "Einnahmen",
+   "Profil",
+   "Als Tabelle teilen",
+   "Nächstes Teil fotografieren",
+   "Demo: Levi's 501 Jeans, Inserat fertig · 35 €"
+  ],
+  "teil": 2
+ },
+ {
+  "knopf": "Angaben stimmen – an Vinted übergeben",
+  "schritt": 2,
+  "sekunden": 33.141270995140076,
+  "sichtbar": [
+   "Als Karte teilen",
+   "Schließen",
+   "Angaben stimmen – an Vinted übergeben",
+   "Ablegen und nächstes Teil"
+  ],
+  "teil": 2
+ },
+ {
+  "ergebnis": "Übergabe erreicht",
+  "sekunden_bis_uebergabe": 36.46909201145172,
+  "teil": 2,
+  "tipper_im_test": 2
+ }
+]
