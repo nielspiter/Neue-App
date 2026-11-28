@@ -31,21 +31,36 @@ public struct TabShell: View {
         self.onScan = onScan
     }
 
+    @State private var barHeight: CGFloat = 72
+
     public var body: some View {
-        TabView(selection: $selection) {
-            ForEach(tabs) { tab in
-                tab.content
-                    .tag(tab.id)
-                    .toolbar(.hidden, for: .tabBar)
+        ZStack(alignment: .bottom) {
+            TabView(selection: $selection) {
+                ForEach(tabs) { tab in
+                    tab.content
+                        // Platz für die Menüleiste in jedem Bereich, damit das Ende jeder Liste erreichbar bleibt.
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            Color.clear.frame(height: barHeight).allowsHitTesting(false)
+                        }
+                        .tag(tab.id)
+                        .toolbar(.hidden, for: .tabBar)
+                }
+            }
+            Group {
+                switch theme.layout.shell {
+                case .dock: dockBar
+                case .floating: floatingBar
+                case .classic: classicBar
+                }
+            }
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.preference(key: BarHeightKey.self, value: proxy.size.height)
+                }
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            switch theme.layout.shell {
-            case .dock: dockBar
-            case .floating: floatingBar
-            case .classic: classicBar
-            }
-        }
+        .onPreferenceChange(BarHeightKey.self) { barHeight = $0 }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
     private func select(_ tab: ShellTab) {
@@ -227,4 +242,9 @@ struct ScaleButtonStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.92 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
     }
+}
+
+private struct BarHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 72
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
