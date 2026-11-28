@@ -106,9 +106,15 @@ public struct PaywallView: View {
                         plans(sideBySide: false)
                         if bestTrialDays > 0 { trialNote }
                     case .spotlight:
-                        spotlightHeader
-                        benefitTiles
-                        plans(sideBySide: true)
+                        // Kopf, Vorteile und Abo-Anordnung richten sich nach Knopfform und Menüleiste der App,
+                        // damit Apps mit derselben Variante trotzdem verschieden aussehen.
+                        spotlightTop
+                        if theme.layout.shell == .floating {
+                            Card { benefitList }
+                        } else {
+                            benefitTiles
+                        }
+                        plans(sideBySide: theme.layout.shell != .classic)
                         if bestTrialDays > 0 { trialNote }
                     }
                 }
@@ -170,6 +176,57 @@ public struct PaywallView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    @ViewBuilder
+    private var spotlightTop: some View {
+        switch theme.buttonShape {
+        case .capsule: spotlightHeader
+        case .rounded: spotlightMedallion
+        case .block: spotlightBand
+        }
+    }
+
+    /// Rundes Zeichen mit zwei zarten Ringen.
+    private var spotlightMedallion: some View {
+        VStack(spacing: 18) {
+            ZStack {
+                Circle().fill(theme.accent.opacity(0.10)).frame(width: 152, height: 152)
+                Circle().fill(theme.accent.opacity(0.18)).frame(width: 114, height: 114)
+                Image(systemName: content.symbol)
+                    .font(.system(size: 34, weight: .bold))
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 80, height: 80)
+                    .background(theme.actionFill, in: Circle())
+            }
+            .padding(.top, 44)
+            headlineTexts
+        }
+    }
+
+    /// Sachlicher Kopf: kleines Zeichen, Linie, Überschrift linksbündig.
+    private var spotlightBand: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Image(systemName: content.symbol)
+                    .font(.title2.weight(.bold))
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 52, height: 52)
+                    .background(theme.actionFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                Rectangle().fill(theme.accent).frame(height: 4)
+            }
+            Text(content.headline)
+                .font(theme.heading(.title))
+                .fixedSize(horizontal: false, vertical: true)
+            if let subheadline = content.subheadline {
+                Text(subheadline)
+                    .font(theme.font(.body))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 64)
     }
 
     private var spotlightHeader: some View {

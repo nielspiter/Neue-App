@@ -183,3 +183,7 @@
 "onboarding.price.free" = "Gratis-Auswertungen zum Start: %d. Den Preis für Premium siehst du, bevor irgendetwas abgebucht wird.";
 "capture.switch" = "Kamera wechseln";
 "paywall.fine.sample" = "Beispielpreise, nur für Bildschirmfotos.";
+"settings.freeLeft.card" = "von %d Gratis-Auswertungen frei";
+"settings.getPremium.card" = "Unbegrenzt auswerten";
+"settings.getPremium.banner" = "Alle Funktionen freischalten";
+"settings.freeLeft.banner" = "Noch %d Auswertungen gratis";

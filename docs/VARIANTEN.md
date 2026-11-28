@@ -87,3 +87,13 @@ andere App hat, und trägt die Änderung hier ein.
   höchstens drei Seiten vor dem ersten Foto.
 - **Bezahlseite:** Vorteile ehrlich. In der Vergleichs-Tabelle bekommt alles, was auch ohne Abo geht,
   `freeValue: "✓"` oder die Anzahl.
+
+## Ergänzung Kern-Runde 2: Profil und Bezahlseite „Bühne“
+
+- **Profil (Abo-Block)**: `LayoutVariants(profile: .list | .card | .banner)`. Ohne Angabe richtet es sich nach dem Hintergrund der App
+  (`grouped` → Zeilen, `tinted` → Karte mit großer Zahl und Balken, `plain` → farbiges Band unter den App-Einstellungen).
+  Eigene Wortlaute über `AppConfig(texts:)`: `settings.freeLeft`, `settings.getPremium`, `settings.freeLeft.card`,
+  `settings.getPremium.card`, `settings.getPremium.banner`, `settings.freeLeft.banner`, `settings.privacy.title`, `settings.privacy.body`.
+- **Bezahlseite `.spotlight`** sieht je App anders aus: Der Kopf folgt der Knopfform (`capsule` → farbige Fläche, `rounded` → rundes
+  Zeichen mit Ringen, `block` → sachlicher Kopf linksbündig), Vorteile und Abos folgen der Menüleiste (`dock` → Kacheln und Abos
+  nebeneinander, `floating` → Vorteile als Liste in einer Karte, `classic` → Abos untereinander).

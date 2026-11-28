@@ -183,3 +183,7 @@
 "onboarding.price.free" = "Free analyses to start: %d. You will see the Premium price before anything is charged.";
 "capture.switch" = "Switch camera";
 "paywall.fine.sample" = "Sample prices, for screenshots only.";
+"settings.freeLeft.card" = "of %d free analyses left";
+"settings.getPremium.card" = "Analyse without limits";
+"settings.getPremium.banner" = "Unlock everything";
+"settings.freeLeft.banner" = "%d free analyses left";
