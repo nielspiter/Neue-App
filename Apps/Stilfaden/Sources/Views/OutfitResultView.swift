@@ -43,6 +43,15 @@ struct OutfitResultView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved ? (isPiece ? "closet" : nil) : nil) }
                 }
+                if shown.isUsable {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: Image(uiImage: image), message: Text(shareText),
+                                  preview: SharePreview(shown.rating.verdict, image: Image(uiImage: image))) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel(T("result.share"))
+                    }
+                }
             }
             .onAppear(perform: prepare)
             .sheet(isPresented: $showCorrect) {
@@ -171,6 +180,15 @@ struct OutfitResultView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(.bar)
+    }
+
+    /// Kurzfassung zum Teilen (z. B. an Freunde vor dem Abend): Urteil, drei Fäden, ein Tipp.
+    private var shareText: String {
+        var lines = [shown.rating.verdict, shown.rating.summary]
+        lines.append("\(T("result.colors")): \(shown.rating.colors.title) · \(T("result.coherence")): \(shown.rating.coherence.title) · \(T("result.occasion")): \(shown.rating.occasionMatch.title)")
+        if let tip = shown.improvements.first?.tip { lines.append(T("result.share.tip", tip)) }
+        lines.append(T("result.share.footer"))
+        return lines.joined(separator: "\n")
     }
 
     private func confidenceText(_ value: String) -> String {

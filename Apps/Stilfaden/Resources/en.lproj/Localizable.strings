@@ -1,4 +1,7 @@
 /* Stilfaden */
+"result.share" = "Share";
+"result.share.tip" = "Tip: %@";
+"result.share.footer" = "Clothing feedback from Stilfaden";
 "paywall.b.export" = "Export and backup free";
 "paywall.b.free" = "Closet and outfits free";
 "paywall.b.pieces" = "Unlimited pieces by photo";

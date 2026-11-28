@@ -1,4 +1,7 @@
 /* Stilfaden */
+"result.share" = "Teilen";
+"result.share.tip" = "Tipp: %@";
+"result.share.footer" = "Rückmeldung zur Kleidung von Stilfaden";
 "paywall.b.export" = "Export und Sicherung gratis";
 "paywall.b.free" = "Schrank und Kombis gratis";
 "paywall.b.pieces" = "Unbegrenzt Teile per Foto";
