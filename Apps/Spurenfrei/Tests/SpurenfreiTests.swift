@@ -127,8 +127,9 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertTrue(marked.contains("Haselnüsse (8 %)"))
         XCTAssertTrue(marked.contains("Fruchtmischung (Erdbeere, Kiwi, Himbeere)"))
         XCTAssertEqual(marked.count, 2)
-        // Teilwörter zählen nicht ("Kiwi" steckt nicht in "Kiwiano"-ähnlichen Wörtern).
-        XCTAssertFalse(AllergenCheck.isPersonal(Ingredient(text: "Kiwiano", translation: ""), profile: profile))
+        // Eigene Einträge zählen am Wortanfang ("Kiwis"), nicht mitten im Wort.
+        XCTAssertTrue(AllergenCheck.isPersonal(Ingredient(text: "Kiwis", translation: ""), profile: profile))
+        XCTAssertFalse(AllergenCheck.isPersonal(Ingredient(text: "Himbeere", translation: ""), profile: profile))
     }
 
     func testMenuDishHits() {
