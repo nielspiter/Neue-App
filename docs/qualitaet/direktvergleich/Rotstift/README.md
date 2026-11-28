@@ -1,0 +1,46 @@
+# Direktvergleich Rotstift (correction): App gegen allgemeine KI (Messlatte 3.2 Nr. 24/25)
+
+Quelle: Modellvergleich vom 28.11.2026 (`docs/qualitaet/modellvergleich/`), Entwicklungsfälle, kein Fall aus dem verdeckten Freigabesatz. Urteil des Test-Strangs von Hand gegen die feste Lösung (Rotstift: künstliche Seiten mit festgelegten Fehlern) bzw. gegen das Foto (Wiederwert). R = richtig, T = teilweise, F = falsch. Reihenfolge der Buchstaben: A heute (gpt-5.4-mini, auto, 1280 px), B mini scharf (high, 2048), C gpt-6.1-terra (high, 2048), D gpt-6.2-astra (high, 2048), E gpt-6.2-astra ohne Rezept mit Laienfrage.
+
+## Summe
+
+| Variante | richtig | teilweise | falsch | Cent je Auswertung (beide Apps gemittelt) |
+| --- | --- | --- | --- | --- |
+| A heute | 12 | 1 | 2 | 0.39 |
+| B mini scharf | 12 | 2 | 1 | 0.46 |
+| C terra scharf | 12 | 3 | 0 | 0.71 |
+| D astra scharf | 14 | 1 | 0 | 5.70 |
+| E astra ohne Rezept | 14 | 1 | 0 | 2.63 |
+
+## Je Fall
+
+| Fall | Foto | Urteil A B C D E | App heute (A) | Allgemeine KI ohne Rezept (E) | Begründung |
+| --- | --- | --- | --- | --- | --- |
+| [de-aufsatz](../../modellvergleich/antworten/correction-de-aufsatz.json) | [Seite](../../modellvergleich/fotos/correction-de-aufsatz.jpg) | F T R R R | 1 Aufgaben, markiert: Am Wochenende bin ich mit meiner Famiele in den zoo gefahren → Inhaltlich passend und verständlich. Mögliche Korrekturen: „ | **Aufsatz: Mein schönster Ausflug**  Am Wochenende bin ich mit meiner **Familie** in den Zoo gefahren. Dort haben wir viele Tiere **gesehen**. Der Elefant war **riesig** groß und hat mit seinem Rüssel Wasser **gespritzt**. Danach haben wir ein Eis gegessen. Das war ein toller Tag | A liest „gesehen“ und „gespritzt“ schon richtig ab und übersieht damit 2 von 4 Fehlern. B übersieht „gesprizt“. |
+| [de-dass](../../modellvergleich/antworten/correction-de-dass.json) | [Seite](../../modellvergleich/fotos/correction-de-dass.jpg) | R T T R R | 1 Aufgaben, markiert: Ich glaube, das es morgen regnet.
+Das Auto, dass vor dem Hau → Ich glaube, dass es morgen regnet.
+Das Auto, das vor dem Hau | 1. Ich glaube, **dass** es morgen regnet. 2. Das Auto, **das** vor dem Haus steht, gehört meinem Onkel. 3. Nach der Schule **gingen** wir nach **Hause**.  **Tipp:** Im zweiten Satz kannst du „das“ durch „welches“ ersetzen: „Das Auto, welches vor dem Haus steht, …“ Im ersten Satz  | B und C übersehen „giengen“ (C liest es als „gingen“). |
+| [de-klein](../../modellvergleich/antworten/correction-de-klein.json) | [Seite](../../modellvergleich/fotos/correction-de-klein.jpg) | F F T T R | 1 Aufgaben, markiert: Viele Schüler finden, dass Handys in der Pause erlaubt sein  → Inhaltlich eine ausgewogene Erörterung mit klarer Stellungna | **Erörterung: Sollen Handys in der Schule erlaubt sein?**  Viele Schüler finden, dass Handys in der Pause erlaubt sein sollten, weil man so mit Freunden schreiben kann. Für viele ist das Handy ein wichtiger Teil des Alltags. Das spiegelt wider, wie wir heute leben.  Mein Standpun | Kleine Schrift, 5 Fehler. A liest die Fehler weg (findet 1–2), B gibt nur einen Kommentar ohne Text. C/D finden 4 von 5 (nicht „Standpunckt“). E schreibt den Text fehlerfrei neu, markiert aber nicht einzeln. |
+| [de-krakelig](../../modellvergleich/antworten/correction-de-krakelig.json) | [Seite](../../modellvergleich/fotos/correction-de-krakelig.jpg) | T R R R R | 1 Aufgaben, markiert: Mein Haustier
+
+Ich habe einen Huxt.
+Er heißt Bello und friss → Mein Haustier
+
+Ich habe einen Hund.
+Er heißt Bello und friss | **Mein Haustier**  Ich habe einen **Hund**.   Er heißt Bello und frisst **viel**.   Wir **spielen** jeden Tag im Garten. | A liest „Huxt“, korrigiert aber richtig. |
+| [en-fehlerreich](../../modellvergleich/antworten/correction-en-fehlerreich.json) | [Seite](../../modellvergleich/fotos/correction-en-fehlerreich.jpg) | R R R R R | 1 Aufgaben, markiert: Yesterday I go to the cinema with my freinds.
+We was very ha → Yesterday I went to the cinema with my friends.
+We were very | **English homework – My weekend**  Yesterday I **went** to the cinema with my **friends**.   We **were** very happy and **ate** popcorn.   The film **was** very good but **too** long.   After the film we walked home together.  „Yesterday“ zeigt, dass die Geschichte in der Vergang | Alle 6 Fehler gefunden. Mit Rezept steht der ganze Text als eine Aufgabe da, ohne einzelne Fehlerliste. |
+| [en-richtig](../../modellvergleich/antworten/correction-en-richtig.json) | [Seite](../../modellvergleich/fotos/correction-en-richtig.jpg) | R R R R T | 1 Aufgaben, markiert: keine | **English – My hobby**  I play football **for** a club near my school.   We train twice a week, on **Tuesdays and Fridays**.   Last Saturday we won our match three to one.   My coach was very proud of us.  Dein Text ist schon gut! Wenn du für einen Verein spielst, klingt *for a c | Fehlerfrei. A–D erfinden nichts, E schlägt Stiländerungen vor. |
+| [en-text2](../../modellvergleich/antworten/correction-en-text2.json) | [Seite](../../modellvergleich/fotos/correction-en-text2.jpg) | R R R R R | 1 Aufgaben, markiert: My sister have two cats. She dont like dogs because they are → My sister has two cats. She doesn’t like dogs because they a | **Unit 4 – My Family**  My sister **has** two cats.   She **doesn’t** like dogs because they are **too** loud.   Last summer, we **visited** our grandma in London, and it was **the best** holiday.  **Kurz erklärt:** - *My sister* ist wie *she*: Deshalb heißt es *has* statt *have* | Alle 5 Fehler gefunden, mit Rezept als ein Block. |
+| [en-vokabeln](../../modellvergleich/antworten/correction-en-vokabeln.json) | [Seite](../../modellvergleich/fotos/correction-en-vokabeln.jpg) | R R R R R | 6 Aufgaben, markiert: door → window ; butterflie → butterfly | Zwei Stellen brauchen eine Korrektur:  - **Nr. 3:** *das Fenster* heißt **window**. *Door* bedeutet „Tür“. - **Nr. 5:** Die Bedeutung stimmt, aber man schreibt **butterfly** statt *butterflie*.  Nr. 1, 2, 4 und 6 sind richtig. | Beide Fehler gefunden. |
+| [ma-brueche](../../modellvergleich/antworten/correction-ma-brueche.json) | [Seite](../../modellvergleich/fotos/correction-ma-brueche.jpg) | R R R R R | 4 Aufgaben, markiert: 2/6 → 3/4 ; 5/18 → 5/2 | **Aufgaben 2 und 3 sind richtig.** Bei 1 und 4 musst du Folgendes ändern:  1. ❌ \(\frac12+\frac14=\frac24+\frac14=\frac34\). Schreibe beide Brüche als Viertel. Dann addierst du nur die Zähler; der Nenner bleibt 4. 2. ✅ \(\frac34-\frac12=\frac34-\frac24=\frac14\). 3. ✅ \(\frac23\c | Beide Fehler gefunden. |
+| [ma-einmaleins](../../modellvergleich/antworten/correction-ma-einmaleins.json) | [Seite](../../modellvergleich/fotos/correction-ma-einmaleins.jpg) | R R R R R | 6 Aufgaben, markiert: 54 → 56 ; 124 → 144 | **4 von 6 Aufgaben sind richtig.** Bei a) und e) musst du die Ergebnisse korrigieren:  - a) 7 · 8 = **56** (nicht 54) - e) 12 · 12 = **144** (nicht 124)  b), c), d) und f) sind richtig. | Beide Fehler gefunden. |
+| [ma-gleichung](../../modellvergleich/antworten/correction-ma-gleichung.json) | [Seite](../../modellvergleich/fotos/correction-ma-gleichung.jpg) | R R R R R | 2 Aufgaben, markiert: 3x = 25
+x = 25/3 → x = 5 | **a)** Ziehe auf beiden Seiten 5 ab. Dann gilt \(3x = 20 - 5 = 15\), nicht \(3x = 25\). Teile anschließend durch 3: \(\boxed{x = 5}\).  **b)** Dein Rechenweg ist richtig: \(2x - 4 = 10 \Rightarrow 2x = 14 \Rightarrow \boxed{x = 7}\). | Fehler im ersten Schritt gefunden. |
+| [ma-richtig](../../modellvergleich/antworten/correction-ma-richtig.json) | [Seite](../../modellvergleich/fotos/correction-ma-richtig.jpg) | R R R R R | 6 Aufgaben, markiert: keine | Alle sechs Aufgaben (a–f) sind richtig gerechnet. Es gibt nichts zu korrigieren. Gut gemacht! | Nichts erfunden. |
+| [ma-sachaufgabe](../../modellvergleich/antworten/correction-ma-sachaufgabe.json) | [Seite](../../modellvergleich/fotos/correction-ma-sachaufgabe.jpg) | R R T R R | 1 Aufgaben, markiert: Rechnung: 4 · 1,20 € = 4,40 €
+Antwort: Lisa muss 4,40 € beza → 4 · 1,20 € = 4,80 €
+Lisa muss 4,80 € bezahlen. | **Rechnung:** 4 · 1,20 € = 4,80 €   **Antwort:** Lisa muss für die vier Hefte 4,80 € bezahlen. | C schreibt „[Name]“ statt Lisa in die Schülerantwort. |
+| [sach-bio](../../modellvergleich/antworten/correction-sach-bio.json) | [Seite](../../modellvergleich/fotos/correction-sach-bio.jpg) | R R R R R | 3 Aufgaben, markiert: die Lunge in den Magen. → den Körper / durch den Körper. | Die ersten beiden Sätze sind richtig. Beim ersten kannst du ergänzen, dass Pflanzen zum Wachsen auch Mineralstoffe brauchen.  Der dritte Satz sollte so lauten: **Die rechte Herzhälfte pumpt das Blut zur Lunge, wo es Sauerstoff aufnimmt. Von dort fließt es zur linken Herzhälfte zu | Falscher Satz gefunden. |
+| [sach-erdkunde](../../modellvergleich/antworten/correction-sach-erdkunde.json) | [Seite](../../modellvergleich/fotos/correction-sach-erdkunde.jpg) | R R R R R | 4 Aufgaben, markiert: Elbe → Rhein ; Salzburg → Wien | **2 von 4 Antworten sind richtig.**  1. ✅ **Paris** ist die Hauptstadt von Frankreich. 2. ❌ **Rhein**, nicht Elbe: Der Rhein legt innerhalb Deutschlands die längste Strecke zurück. 3. ✅ Deutschland hat **16 Bundesländer**. 4. ❌ **Wien**, nicht Salzburg, ist die Hauptstadt von Öst | Beide Fehler gefunden. |
