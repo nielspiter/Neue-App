@@ -1,0 +1,365 @@
+/* Möbelwert – Deutsch */
+
+/* Allgemein */
+"common.close" = "Schließen";
+"common.cancel" = "Abbrechen";
+"common.save" = "Speichern";
+"privacy.sentence" = "Deine Fotos werden zur Auswertung kurz an den KI-Dienst übertragen und dort nicht gespeichert. Alles andere, auch deine Stücke und Notizen, bleibt auf deinem iPhone.";
+
+/* Menü */
+"tab.bench" = "Werkbank";
+"tab.pieces" = "Stücke";
+"tab.guide" = "Fibel";
+"tab.profile" = "Profil";
+
+/* Fragebogen */
+"q.welcome.title" = "Was steckt in deinem Möbelstück?";
+"q.welcome.sub" = "Möbelwert hilft dir zu entscheiden: behalten, herrichten oder verkaufen.";
+"q.welcome.b1" = "Herkunft und Alter mit Begründung, nicht geraten";
+"q.welcome.b2" = "Wert jetzt, nach dem Auffrischen und nach dem Herrichten";
+"q.welcome.b3" = "Ehrlich: Original, Nachbau oder nur im Stil von";
+"q.goal.title" = "Was hast du vor?";
+"q.goal.sub" = "Danach richtet sich die Empfehlung.";
+"q.goal.decide" = "Ich habe geerbt oder räume aus";
+"q.goal.decide.sub" = "Behalten, herrichten oder verkaufen?";
+"q.goal.sell" = "Ich will verkaufen";
+"q.goal.sell.sub" = "Fairer Preis und fertiger Anzeigentext";
+"q.goal.buy" = "Ich will etwas kaufen";
+"q.goal.buy.sub" = "Auf dem Flohmarkt prüfen, was ein Stück wert ist";
+"q.goal.restore" = "Ich will herrichten";
+"q.goal.restore.sub" = "Lohnt sich die Arbeit, und was sollte ich lassen?";
+"q.skill.title" = "Wie geschickt bist du mit Werkzeug?";
+"q.skill.sub" = "So rechnen wir mit Material oder mit Werkstatt-Kosten.";
+"q.skill.none" = "Lieber gar nicht";
+"q.skill.none.sub" = "Wir rechnen mit einer Werkstatt";
+"q.skill.some" = "Reinigen, ölen, leimen geht";
+"q.skill.some.sub" = "Einfache Arbeiten machst du selbst";
+"q.skill.experienced" = "Ich restauriere selbst";
+"q.skill.experienced.sub" = "Auch Furnier und Oberflächen";
+"q.channels.title" = "Wo würdest du verkaufen?";
+"q.channels.sub" = "Wir schlagen diese Wege zuerst vor, wenn sie passen.";
+"q.channels.none" = "Weiß ich noch nicht";
+"q.finish" = "Weiter";
+
+/* Plan-Seite */
+"plan.page.kicker" = "So läuft ein Gutachten";
+"plan.page.title.decide" = "In vier Fotos zur Entscheidung";
+"plan.page.title.sell" = "In vier Fotos zum fairen Preis";
+"plan.page.title.buy" = "In vier Fotos zum fairen Kaufpreis";
+"plan.page.title.restore" = "In vier Fotos zur Frage: lohnt sich das?";
+"plan.page.sub" = "Nur das erste Foto ist Pflicht. Jedes weitere macht die Bestimmung sicherer.";
+"plan.step.whole" = "Das ganze Stück";
+"plan.step.whole.d" = "Von vorn, gerade, bei Tageslicht. Ganz im Bild.";
+"plan.step.label" = "Etikett, Stempel oder Unterseite";
+"plan.step.label.d" = "Unter der Sitzfläche, in der Schublade, an der Rückwand.";
+"plan.step.joints" = "Verbindungen und Beschläge";
+"plan.step.joints.d" = "Schubladen-Ecken, Schrauben, Scharniere: Daran erkennt man das Alter.";
+"plan.step.decide" = "Entscheiden";
+"plan.step.decide.d" = "Wert jetzt, Kosten, Wert danach und eine klare Empfehlung.";
+"plan.price.title" = "Was kostet das?";
+"plan.price.free" = "Deine ersten %d Gutachten sind gratis, vollständig.";
+"plan.price.known" = "Danach Möbelwert Plus für %1$@ im Monat oder %2$@ im Jahr. Kein Wochenabo, jederzeit kündbar.";
+"plan.price.unknown" = "Danach Möbelwert Plus im Monats- oder Jahresabo. Kein Wochenabo, jederzeit kündbar. Den genauen Preis siehst du vor jedem Kauf.";
+"plan.privacy.title" = "Deine Fotos";
+"plan.continue" = "Zur Werkbank";
+
+/* Kamera */
+"scan.title" = "Möbelstück fotografieren";
+"scan.button" = "Stück prüfen";
+"scan.tip.1" = "Das ganze Stück, von vorn, bei Tageslicht";
+"scan.tip.2" = "Danach Etikett oder Unterseite, dann Verbindungen";
+"scan.tip.3" = "Nichts davor stellen, Türen geschlossen";
+"scan.describe" = "Was weißt du schon? Zum Beispiel Stempel, Holz, Herkunft";
+"scan.extra.label" = "Jetzt Etikett, Stempel oder Unterseite";
+"scan.extra.label.hint" = "Unter der Sitzfläche, in der Schublade oder an der Rückwand. Hilft beim Hersteller.";
+"scan.extra.joints" = "Jetzt Verbindungen oder Beschläge";
+"scan.extra.joints.hint" = "Schubladen-Ecke, Schrauben, Scharniere. Zeigt Alter und Bauweise.";
+"scan.extra.damage" = "Jetzt den größten Schaden";
+"scan.extra.damage.hint" = "Nah heran. Damit wird die Rechnung fürs Herrichten genauer.";
+"scan.step.1" = "Betrachte Form und Stil …";
+"scan.step.2" = "Prüfe Verbindungen und Beschläge …";
+"scan.step.3" = "Suche nach Etiketten und Stempeln …";
+"scan.step.4" = "Rechne Wert und Kosten …";
+
+/* Ergebnis */
+"result.ident" = "BESTIMMUNG";
+"result.origin" = "Herkunft";
+"result.era" = "Epoche";
+"result.material" = "Material";
+"result.because" = "Woran erkannt: %@";
+"result.unknown" = "Am Foto nicht zu klären";
+"result.noMaker" = "Hersteller am Foto nicht zu klären";
+"result.copyOf" = "Nachbau nach %@";
+"result.styleOf" = "Im Stil: %@";
+"result.photos" = "%d Fotos";
+"result.onePhoto" = "Nur ein Foto: Die Bestimmung bleibt höchstens wahrscheinlich. Ein Foto von Etikett oder Unterseite macht sie sicherer.";
+"result.knowMore" = "Ich weiß mehr dazu";
+"result.dealer" = "Händler verlangen für Vergleichbares etwa %@. Das ist ein Angebotspreis von Profis, privat bekommt man meist deutlich weniger.";
+"result.clues" = "Spurensuche";
+"result.missing" = "Für mehr Sicherheit";
+"result.addPhoto" = "Fotos ergänzen";
+"result.condition" = "ZUSTAND";
+"result.channels" = "Wo es sich verkauft";
+"result.source" = "Werte: geschätzt von der KI aus dem Foto, Sicherheit %@. Keine belegten Verkäufe.";
+"result.disclaimer" = "Einschätzung nach Foto, kein Gutachten. Für Versicherung, Erbe oder wertvolle Stücke bitte einen Sachverständigen fragen.";
+"result.save" = "In die Werkbank legen";
+"result.open" = "Stück öffnen";
+"result.stamp.a11y" = "Einordnung: %@";
+"result.none.title" = "Das sieht nicht nach einem Möbelstück aus";
+"result.none.body" = "Fotografiere das ganze Möbelstück von vorn, gerade und bei Tageslicht.";
+"result.poor.title" = "Auf diesem Foto ist zu wenig zu erkennen";
+"result.poor.body" = "Mehr Licht, das ganze Stück im Bild und nicht verwackeln. Dann klappt es.";
+"result.none.free" = "Das hat kein Gratis-Gutachten gekostet.";
+"result.none.retake" = "Neues Foto";
+
+/* Einordnung */
+"attribution.original" = "Original";
+"attribution.licensed_reissue" = "Lizenz-Neuauflage";
+"attribution.later_copy" = "Späterer Nachbau";
+"attribution.in_the_style_of" = "Im Stil von";
+"attribution.unknown" = "Nicht zu klären";
+"certainty.high" = "sicher";
+"certainty.medium" = "wahrscheinlich";
+"certainty.low" = "unklar";
+"clue.points" = "Spricht für: %@";
+"clue.strength.1" = "schwacher Hinweis";
+"clue.strength.2" = "mittlerer Hinweis";
+"clue.strength.3" = "starker Hinweis";
+
+/* Zustand */
+"condition.excellent" = "Sehr gut erhalten";
+"condition.good" = "Gut";
+"condition.worn" = "Gebraucht mit Spuren";
+"condition.needs_work" = "Braucht Arbeit";
+"condition.damaged" = "Beschädigt";
+"finish.intact" = "Originaloberfläche";
+"finish.partly" = "Teils original";
+"finish.refinished" = "Neu behandelt";
+"finish.unknown" = "Oberfläche unklar";
+
+/* Entscheidung und Rechnung */
+"decision.kicker" = "DIE ENTSCHEIDUNG";
+"decision.rec.asIs" = "So lassen, wie es ist";
+"decision.rec.asIs.restore" = "Herrichten lohnt sich hier eher nicht";
+"decision.rec.refresh" = "Auffrischen lohnt sich";
+"decision.rec.restore" = "Herrichten lohnt sich";
+"decision.why.gain" = "Nach Abzug der geschätzten Kosten bleiben etwa %@ mehr als jetzt.";
+"decision.why.loss" = "Die Arbeit kostet mehr, als sie bringt: etwa %@ weniger als jetzt.";
+"decision.why.small" = "Es bliebe nur etwa %@ mehr. Das lohnt den Aufwand kaum.";
+"decision.buy.title" = "Fairer Kaufpreis: bis etwa %@";
+"decision.buy.reason" = "So viel bekäme man privat wieder dafür (%@). Zahlst du mehr, kaufst du für die Liebe, nicht als Wertanlage.";
+"decision.finish.warning" = "Die alte Oberfläche ist Teil des Werts. Nicht abschleifen, erst eine Fachwerkstatt fragen.";
+"decision.recommended" = "Empfehlung";
+"decision.row.asIs" = "Keine Kosten";
+"decision.row.cost" = "Kosten ca. %1$@ bis %2$@";
+"decision.row.hours" = "ca. %@ Std. selbst";
+"decision.row.net" = "%@ nach Kosten";
+"decision.diy" = "Selbst machen, wo es geht";
+"decision.diy.d" = "Dann zählen nur Materialkosten. Schwere Arbeiten rechnen wir trotzdem mit Werkstatt.";
+"decision.footnote" = "Kosten grob geschätzt, ohne Gewähr. Für Werkstatt-Arbeiten bitte ein Angebot einholen. Die Rechnung macht dein iPhone.";
+"decision.open" = "Offen";
+"decision.keep" = "Behalten";
+"decision.refresh" = "Auffrischen";
+"decision.restore" = "Herrichten";
+"decision.sell" = "Verkaufen";
+"decision.sold" = "Verkauft";
+"plan.asIs" = "So wie es ist";
+"plan.asIs.d" = "Ohne Arbeit verkaufen oder nutzen";
+"plan.refresh" = "Aufgefrischt";
+"plan.refresh.d" = "Reinigen, ölen, kleine Reparaturen";
+"plan.restore" = "Hergerichtet";
+"plan.restore.d" = "Reparieren, Oberfläche, Polster";
+
+/* Verkaufswege */
+"channel.auction" = "Auktionshaus";
+"channel.dealer" = "Ankauf beim Händler";
+"channel.best" = "Passt am besten";
+"channel.days" = "meist in etwa %d Tagen";
+"channel.payout" = "dir bleiben ca. %@";
+"channel.compare" = "Verkaufte Vergleichsstücke";
+"channel.feesNote" = "Auktionshäuser nehmen beim Verkäufer meist rund 15 bis 30 %% Provision, gerechnet mit 25 %%. Stand %@, ohne Gewähr.";
+
+/* Gutachter */
+"appraiser.title" = "Vielleicht wertvoll: lieber prüfen lassen";
+"appraiser.body" = "Bevor du verkaufst oder herrichtest, frag einen Sachverständigen für Möbel oder ein Auktionshaus. Eine erste Einschätzung dort ist oft kostenlos.";
+
+/* Werkbank */
+"bench.title" = "Werkbank";
+"bench.free" = "%d gratis";
+"bench.empty.title" = "Fotografiere dein erstes Stück";
+"bench.empty.body" = "Stuhl, Kommode, Sideboard oder Lampe: In einer Minute weißt du, was es ist, was es wert ist und ob sich Herrichten lohnt.";
+"bench.total" = "Deine %d Stücke sind zusammen etwa";
+"bench.total.note" = "wert, so wie sie jetzt sind. Geschätzt, keine Garantie.";
+"bench.kept" = "Behalten";
+"bench.earned" = "Schon verkauft für %@";
+"bench.next" = "DEIN NÄCHSTER SCHRITT";
+"bench.next.decide" = "Entscheide, was mit „%@“ passiert";
+"bench.next.measure" = "Miss „%@“ aus, dann ist die Anzeige fertig";
+"bench.recent" = "Zuletzt geprüft";
+"bench.all" = "Alle";
+"bench.tip" = "Merkmal des Tages";
+
+/* Stücke */
+"pieces.empty.title" = "Noch keine Stücke";
+"pieces.empty.body" = "Alles, was du prüfst, landet hier, mit Foto, Wert und deiner Entscheidung.";
+"pieces.filter" = "Filter";
+"pieces.filter.all" = "Alle";
+"pieces.filter.open" = "Offen";
+"pieces.filter.keep" = "Behalten";
+"pieces.filter.sell" = "Verkauf";
+"pieces.filter.sold" = "Verkauft";
+"pieces.none" = "Hier ist gerade nichts.";
+"pieces.search" = "Stück suchen";
+"pieces.worth" = "Wert jetzt";
+"pieces.sold.for" = "verkauft";
+"export.button" = "Liste teilen";
+"export.name" = "Möbelwert-Liste";
+"export.header" = "Stück;Hersteller;Epoche;Einordnung;Wert von;Wert typisch;Wert bis;Währung;Entscheidung;Maße";
+
+/* Stück im Detail */
+"detail.valueNow" = "Wert so wie es ist";
+"detail.decision" = "DEINE ENTSCHEIDUNG";
+"detail.ownCost" = "Eigener Kostenvoranschlag";
+"detail.ownCost.d" = "Hast du ein Angebot? Dann rechnen wir damit.";
+"detail.next" = "So geht es weiter";
+"detail.own" = "Das weißt du besser";
+"detail.own.d" = "Deine Angaben stehen in der Anzeige und in der Liste. Sie ändern nichts an der Einschätzung der KI, außer beim Zustand.";
+"detail.own.maker" = "Hersteller oder Designer (falls belegt)";
+"detail.own.era" = "Epoche oder Baujahr";
+"detail.own.condition" = "Zustand";
+"detail.own.condition.ai" = "Wie geschätzt: %@";
+"detail.own.note" = "Zusatz für die Anzeige, z. B. Herkunft";
+"detail.own.marked" = "Von dir ergänzt";
+"detail.measure" = "Maße in Zentimetern";
+"detail.measure.d" = "Breite, Höhe, Tiefe. Käufer fragen fast immer danach.";
+"detail.listing" = "Deine Anzeige";
+"detail.listing.measure" = "Trag noch die Maße ein, dann stehen sie in der Anzeige.";
+"detail.copy" = "Kopieren";
+"detail.copied" = "Kopiert";
+"detail.share" = "Teilen";
+"detail.sold.title" = "Für wie viel verkauft?";
+"detail.sold.placeholder" = "Betrag";
+"detail.delete" = "Stück löschen";
+"detail.delete.confirm" = "Dieses Stück wirklich löschen?";
+"detail.broken" = "Gutachten nicht lesbar";
+"detail.broken.body" = "Lösche das Stück und prüfe es neu.";
+"measure.w" = "Breite";
+"measure.h" = "Höhe";
+"measure.d" = "Tiefe";
+"measure.line" = "B %1$@ × H %2$@ × T %3$@ cm";
+
+/* Fahrplan */
+"step.photos" = "Fotos ergänzen";
+"step.photos.d" = "Etikett oder Unterseite und eine Verbindung machen die Bestimmung sicherer.";
+"step.decide" = "Entscheiden";
+"step.decide.d" = "Wähle oben: behalten, auffrischen, herrichten oder verkaufen.";
+"step.care" = "Pflegen";
+"step.care.d" = "Nicht in die pralle Sonne, nicht neben die Heizung. Holz einmal im Jahr pflegen.";
+"step.record" = "Für die Unterlagen";
+"step.record.d" = "Maße eintragen. Die Liste kannst du jederzeit teilen, zum Beispiel für die Hausratversicherung.";
+"step.work" = "Arbeiten erledigen";
+"step.work.none" = "Einmal gründlich reinigen genügt.";
+"step.work.done" = "Erledigt";
+"step.again" = "Neu fotografieren";
+"step.again.d" = "Nach der Arbeit noch einmal prüfen. Dann siehst du, was es jetzt wert ist.";
+"step.measure" = "Ausmessen";
+"step.measure.d" = "Breite, Höhe und Tiefe weiter unten eintragen.";
+"step.list" = "Inserieren";
+"step.list.d" = "Anzeigentext ist kopiert, sobald du tippst. Empfohlen: %@.";
+"step.list.open" = "Text kopieren und inserieren";
+"step.sold" = "Verkauft";
+"step.sold.d" = "Trag den Preis ein. So siehst du, was deine Stücke wirklich bringen.";
+"step.sold.action" = "Als verkauft eintragen";
+"reminder.title" = "Noch nicht verkauft?";
+"reminder.body" = "„%@“ ist seit zehn Tagen inseriert. Bessere Fotos oder 10 Prozent weniger helfen oft.";
+
+/* Anzeige */
+"listing.maker" = "Hersteller laut Besitzer: %@.";
+"listing.measure" = "Maße: %@.";
+"listing.transport.parcel" = "Versand möglich.";
+"listing.transport.freight" = "Versand per Spedition nach Absprache, Abholung bevorzugt.";
+"listing.transport.pickup_only" = "Nur Abholung.";
+"listing.private" = "Privatverkauf, keine Garantie und keine Rücknahme.";
+
+/* Fibel */
+"guide.intro" = "Woran man Alter, Bauweise und Nachbauten erkennt. Grundwissen zum Selbstprüfen, auch ohne Foto und ohne Abo.";
+"guide.footer" = "Anhaltspunkte, kein Beweis. Ein einzelnes Merkmal sagt wenig, erst mehrere zusammen ergeben ein Bild. Stand 11/2026.";
+"guide.look" = "So prüfst du es";
+"guide.dovetail.title" = "Zinken an Schubladen";
+"guide.dovetail.short" = "Von Hand gesägt oder von der Maschine?";
+"guide.dovetail.body" = "Schubladen werden an den Ecken oft mit Schwalbenschwanz-Zinken verbunden. Von Hand gesägte Zinken sind ungleich breit, oft wenige und breit, mit feinen Anrisslinien. Maschinell gefräste Zinken sind alle gleich und eng, sie wurden ab dem späten 19. Jahrhundert üblich.";
+"guide.dovetail.look" = "Zieh eine Schublade heraus und sieh dir die vordere Ecke an. Ungleich und mit Anrisslinien: eher alt. Ganz gleichmäßig oder nur gedübelt und geklammert: eher neuer.";
+"guide.screws.title" = "Schrauben";
+"guide.screws.short" = "Schlitz, Kreuzschlitz und Gewinde verraten viel";
+"guide.screws.body" = "Sehr alte Schrauben sind von Hand gemacht: Der Schlitz sitzt oft schief, das Gewinde ist unregelmäßig, die Spitze stumpf. Kreuzschlitz-Schrauben sind an Möbeln in Europa meist erst ab den 1950er-Jahren zu finden. Schrauben können aber später ersetzt worden sein.";
+"guide.screws.look" = "Sieh dir Scharniere und Beschläge an. Passen alle Schrauben zueinander? Einzelne neue Schrauben deuten auf eine Reparatur hin, nicht auf einen Nachbau.";
+"guide.boards.title" = "Spanplatte und MDF";
+"guide.boards.short" = "Kein altes Stück aus diesen Platten";
+"guide.boards.body" = "Spanplatten wurden ab den 1950er-Jahren in Möbeln verbreitet, MDF vor allem ab den 1980er-Jahren. Ein Möbel, das im Kern daraus besteht, ist nicht älter. Viele schöne Stücke der 1960er sind trotzdem furnierte Spanplatte, das ist kein Mangel.";
+"guide.boards.look" = "Schau an eine offene Kante, in ein Bohrloch oder an die Rückseite. Gepresste Späne oder eine glatte, faserige Masse sieht man dort gut.";
+"guide.veneer.title" = "Furnier";
+"guide.veneer.short" = "Dicke und Fugen geben Hinweise";
+"guide.veneer.body" = "Ältere Furniere wurden gesägt und sind oft dicker als ein Millimeter. Spätere Furniere sind gemessert und sehr dünn. Dünnes Furnier darf man nicht kräftig schleifen, sonst schleift man durch.";
+"guide.veneer.look" = "An einer abgestoßenen Ecke sieht man die Dicke. Ist darunter eine andere Holzart oder eine Platte, ist es Furnier.";
+"guide.labels.title" = "Etiketten und Stempel";
+"guide.labels.short" = "Wo Hersteller ihre Zeichen verstecken";
+"guide.labels.body" = "Hersteller markierten Möbel mit Brandstempeln, Papieretiketten oder Metallplaketten. Typische Stellen sind unter der Sitzfläche, in Schubladen, an der Rückwand und unter der Tischplatte. Fehlt ein Zeichen, ist das kein Beweis für einen Nachbau. Ein Zeichen kann aber auch gefälscht sein.";
+"guide.labels.look" = "Mit einer Taschenlampe schräg leuchten, dann sieht man auch blasse Brandstempel. Fotografiere jedes Zeichen gerade und nah.";
+"guide.finish.title" = "Originaloberfläche";
+"guide.finish.short" = "Warum Abschleifen Wert kosten kann";
+"guide.finish.body" = "Bei Antiquitäten und gesuchtem Design ist die alte Oberfläche mit ihrer Patina oft ein Teil des Werts. Abschleifen und neu lackieren kann den Preis senken. Reinigen und pflegen ist fast immer der bessere erste Schritt.";
+"guide.finish.look" = "Erst mit einem leicht feuchten Tuch an einer versteckten Stelle reinigen. Bei wertvollen Stücken vor jeder Behandlung eine Fachwerkstatt fragen.";
+"guide.reissue.title" = "Klassiker und Neuauflagen";
+"guide.reissue.short" = "Original, Lizenz oder Kopie";
+"guide.reissue.body" = "Viele Design-Klassiker werden bis heute in Lizenz gebaut, dazu kommen günstige Kopien. Frühe Stücke sind meist mehr wert als neue Lizenz-Ware, Kopien deutlich weniger. Ohne Prägung, Etikett oder Beleg lässt sich das am Foto oft nicht klären.";
+"guide.reissue.look" = "Suche nach Prägungen am Gestell, Etiketten und Rechnungen. Vergleiche Maße und Details mit Bildern aus Auktionskatalogen.";
+"guide.woodworm.title" = "Holzwurm";
+"guide.woodworm.short" = "Kleine Löcher: alt oder aktiv?";
+"guide.woodworm.body" = "Runde Löcher von etwa ein bis zwei Millimetern stammen meist vom Holzwurm. Liegt frisches, helles Bohrmehl darunter, ist er vermutlich noch aktiv. Dann das Stück von anderen Möbeln fernhalten und behandeln lassen.";
+"guide.woodworm.look" = "Ein dunkles Tuch unter das Stück legen und nach ein paar Tagen nachsehen. Neues Mehl heißt: handeln.";
+"guide.teak.title" = "Teak und skandinavisches Design";
+"guide.teak.short" = "Beliebt, aber nicht jedes Stück ist dänisch";
+"guide.teak.body" = "Möbel aus Teak der 1950er bis 1970er sind gesucht. Viele dänische Hersteller setzten Brandstempel oder Kontrollmarken in Schubladen oder auf die Rückseite. Sehr viele ähnliche Stücke kamen aber auch aus Deutschland und anderen Ländern. Teak wird mit Öl gepflegt, nicht lackiert.";
+"guide.teak.look" = "In den Schubladen und an der Rückwand nach Stempeln suchen. Die Oberfläche mit Teaköl auffrischen, nicht schleifen.";
+
+/* Bezahlseite */
+"paywall.headline" = "Möbelwert Plus";
+"paywall.sub" = "Für alle, die mehr als drei Stücke prüfen wollen.";
+"paywall.b.scans" = "Gutachten mit bis zu vier Fotos";
+"paywall.b.restore" = "Rechnung: behalten, auffrischen oder herrichten";
+"paywall.b.clues" = "Spurensuche mit Begründung";
+"paywall.b.export" = "Anzeige und Liste teilen";
+
+/* Profil */
+"profile.app" = "Möbelwert";
+"profile.badges" = "Abzeichen";
+"profile.redo" = "Fragen noch einmal beantworten";
+"profile.independent" = "Möbelwert ist unabhängig. Wir bekommen kein Geld von Plattformen, Auktionshäusern oder Werkstätten.";
+
+/* Abzeichen */
+"badge.first_piece" = "Erstes Stück";
+"badge.first_piece.d" = "Das erste Möbelstück geprüft.";
+"badge.detective" = "Spurensucher";
+"badge.detective.d" = "Ein Stück mit drei oder mehr Fotos geprüft.";
+"badge.decided" = "Entschieden";
+"badge.decided.d" = "Für ein Stück eine Entscheidung getroffen.";
+"badge.measured" = "Nachgemessen";
+"badge.measured.d" = "Die Maße eines Stücks eingetragen.";
+"badge.first_sale" = "Erster Verkauf";
+"badge.first_sale.d" = "Ein Stück verkauft.";
+"badge.rescued" = "Gerettet";
+"badge.rescued.d" = "Ein Stück aufgefrischt oder hergerichtet.";
+"badge.collection_10" = "Sammlung";
+"badge.collection_10.d" = "Zehn Stücke in der Werkbank.";
+
+/* Beispieldaten für Bildschirmfotos */
+"seed.chair" = "Holzstuhl mit Binsengeflecht";
+"seed.cabinet" = "Eichen-Vertiko";
+"seed.lamp" = "Tischlampe aus Messing";
+"seed.table" = "Couchtisch aus Teak";
+
+/* Eigenes Wissen */
+"know.title" = "Das weißt du schon";
+"know.placeholder" = "Zum Beispiel: Brandstempel „Made in Denmark“ in der Schublade, von Oma 1965 gekauft";
+"know.footer" = "Wir geben deine Angaben bei der neuen Auswertung mit. Die KI nimmt sie als Hinweis und sagt, ob die Fotos dazu passen. Mach dafür die Fotos noch einmal.";
+"know.rerun" = "Neu auswerten";

@@ -1,0 +1,365 @@
+/* Möbelwert – English */
+
+/* Allgemein */
+"common.close" = "Close";
+"common.cancel" = "Cancel";
+"common.save" = "Save";
+"privacy.sentence" = "Your photos are briefly sent to the AI service for the assessment and are not stored there. Everything else, including your pieces and notes, stays on your iPhone.";
+
+/* Menü */
+"tab.bench" = "Workbench";
+"tab.pieces" = "Pieces";
+"tab.guide" = "Guide";
+"tab.profile" = "Profile";
+
+/* Fragebogen */
+"q.welcome.title" = "What is your piece of furniture?";
+"q.welcome.sub" = "Möbelwert helps you decide: keep it, fix it up or sell it.";
+"q.welcome.b1" = "Origin and age with reasons, not guesses";
+"q.welcome.b2" = "Value now, after a refresh and after restoration";
+"q.welcome.b3" = "Honest: original, reproduction or just in the style of";
+"q.goal.title" = "What are you planning?";
+"q.goal.sub" = "The recommendation depends on it.";
+"q.goal.decide" = "I inherited it or I'm clearing out";
+"q.goal.decide.sub" = "Keep, fix up or sell?";
+"q.goal.sell" = "I want to sell";
+"q.goal.sell.sub" = "A fair price and a ready-made listing";
+"q.goal.buy" = "I want to buy something";
+"q.goal.buy.sub" = "Check at the flea market what a piece is worth";
+"q.goal.restore" = "I want to fix it up";
+"q.goal.restore.sub" = "Is the work worth it, and what should I leave alone?";
+"q.skill.title" = "How handy are you with tools?";
+"q.skill.sub" = "This decides whether we count material or workshop costs.";
+"q.skill.none" = "Rather not at all";
+"q.skill.none.sub" = "We calculate with a workshop";
+"q.skill.some" = "Cleaning, oiling, gluing is fine";
+"q.skill.some.sub" = "You do simple jobs yourself";
+"q.skill.experienced" = "I restore myself";
+"q.skill.experienced.sub" = "Including veneer and finishes";
+"q.channels.title" = "Where would you sell?";
+"q.channels.sub" = "We suggest these first when they fit.";
+"q.channels.none" = "Not sure yet";
+"q.finish" = "Continue";
+
+/* Plan-Seite */
+"plan.page.kicker" = "How an assessment works";
+"plan.page.title.decide" = "Four photos to a decision";
+"plan.page.title.sell" = "Four photos to a fair price";
+"plan.page.title.buy" = "Four photos to a fair purchase price";
+"plan.page.title.restore" = "Four photos to the question: is it worth it?";
+"plan.page.sub" = "Only the first photo is required. Each further one makes the identification more reliable.";
+"plan.step.whole" = "The whole piece";
+"plan.step.whole.d" = "From the front, straight, in daylight. Fully in the frame.";
+"plan.step.label" = "Label, stamp or underside";
+"plan.step.label.d" = "Under the seat, inside the drawer, on the back panel.";
+"plan.step.joints" = "Joints and hardware";
+"plan.step.joints.d" = "Drawer corners, screws, hinges: they reveal the age.";
+"plan.step.decide" = "Decide";
+"plan.step.decide.d" = "Value now, costs, value afterwards and one clear recommendation.";
+"plan.price.title" = "What does it cost?";
+"plan.price.free" = "Your first %d assessments are free and complete.";
+"plan.price.known" = "After that, Möbelwert Plus for %1$@ a month or %2$@ a year. No weekly plan, cancel any time.";
+"plan.price.unknown" = "After that, Möbelwert Plus as a monthly or yearly subscription. No weekly plan, cancel any time. You see the exact price before every purchase.";
+"plan.privacy.title" = "Your photos";
+"plan.continue" = "To the workbench";
+
+/* Kamera */
+"scan.title" = "Photograph your furniture";
+"scan.button" = "Check a piece";
+"scan.tip.1" = "The whole piece, from the front, in daylight";
+"scan.tip.2" = "Then the label or underside, then the joints";
+"scan.tip.3" = "Nothing in front of it, doors closed";
+"scan.describe" = "What do you already know? For example a stamp, the wood, the origin";
+"scan.extra.label" = "Now the label, stamp or underside";
+"scan.extra.label.hint" = "Under the seat, in the drawer or on the back. Helps with the maker.";
+"scan.extra.joints" = "Now the joints or hardware";
+"scan.extra.joints.hint" = "Drawer corner, screws, hinges. Shows age and construction.";
+"scan.extra.damage" = "Now the worst damage";
+"scan.extra.damage.hint" = "Get close. This makes the fix-up calculation more precise.";
+"scan.step.1" = "Looking at shape and style …";
+"scan.step.2" = "Checking joints and hardware …";
+"scan.step.3" = "Searching for labels and stamps …";
+"scan.step.4" = "Calculating value and costs …";
+
+/* Ergebnis */
+"result.ident" = "IDENTIFICATION";
+"result.origin" = "Origin";
+"result.era" = "Period";
+"result.material" = "Material";
+"result.because" = "Recognised by: %@";
+"result.unknown" = "Cannot be told from the photo";
+"result.noMaker" = "Maker cannot be told from the photo";
+"result.copyOf" = "Reproduction after %@";
+"result.styleOf" = "In the style: %@";
+"result.photos" = "%d photos";
+"result.onePhoto" = "Only one photo: the identification stays at most likely. A photo of the label or underside makes it more reliable.";
+"result.knowMore" = "I know more about it";
+"result.dealer" = "Dealers ask about %@ for comparable pieces. That is a professional asking price; private sellers usually get clearly less.";
+"result.clues" = "Clues";
+"result.missing" = "For more certainty";
+"result.addPhoto" = "Add photos";
+"result.condition" = "CONDITION";
+"result.channels" = "Where it sells";
+"result.source" = "Values: estimated by the AI from the photo, certainty %@. No verified sales.";
+"result.disclaimer" = "Assessment from photos, not an appraisal. For insurance, inheritance or valuable pieces, please ask a qualified appraiser.";
+"result.save" = "Put it on the workbench";
+"result.open" = "Open piece";
+"result.stamp.a11y" = "Classification: %@";
+"result.none.title" = "That doesn't look like furniture";
+"result.none.body" = "Photograph the whole piece from the front, straight and in daylight.";
+"result.poor.title" = "Too little can be seen in this photo";
+"result.poor.body" = "More light, the whole piece in the frame and no shake. Then it works.";
+"result.none.free" = "This did not use up a free assessment.";
+"result.none.retake" = "New photo";
+
+/* Einordnung */
+"attribution.original" = "Original";
+"attribution.licensed_reissue" = "Licensed reissue";
+"attribution.later_copy" = "Later reproduction";
+"attribution.in_the_style_of" = "In the style of";
+"attribution.unknown" = "Cannot be told";
+"certainty.high" = "certain";
+"certainty.medium" = "likely";
+"certainty.low" = "unclear";
+"clue.points" = "Points to: %@";
+"clue.strength.1" = "weak clue";
+"clue.strength.2" = "medium clue";
+"clue.strength.3" = "strong clue";
+
+/* Zustand */
+"condition.excellent" = "Very well preserved";
+"condition.good" = "Good";
+"condition.worn" = "Used with wear";
+"condition.needs_work" = "Needs work";
+"condition.damaged" = "Damaged";
+"finish.intact" = "Original finish";
+"finish.partly" = "Partly original";
+"finish.refinished" = "Refinished";
+"finish.unknown" = "Finish unclear";
+
+/* Entscheidung und Rechnung */
+"decision.kicker" = "THE DECISION";
+"decision.rec.asIs" = "Leave it as it is";
+"decision.rec.asIs.restore" = "Fixing it up is hardly worth it here";
+"decision.rec.refresh" = "A refresh is worth it";
+"decision.rec.restore" = "Fixing it up is worth it";
+"decision.why.gain" = "After the estimated costs, about %@ more than now remains.";
+"decision.why.loss" = "The work costs more than it brings: about %@ less than now.";
+"decision.why.small" = "Only about %@ more would remain. Hardly worth the effort.";
+"decision.buy.title" = "Fair purchase price: up to about %@";
+"decision.buy.reason" = "That is what you would get back privately (%@). Pay more and you buy for love, not as an investment.";
+"decision.finish.warning" = "The old finish is part of the value. Do not sand it; ask a specialist workshop first.";
+"decision.recommended" = "Recommended";
+"decision.row.asIs" = "No costs";
+"decision.row.cost" = "Costs approx. %1$@ to %2$@";
+"decision.row.hours" = "approx. %@ h yourself";
+"decision.row.net" = "%@ after costs";
+"decision.diy" = "Do it yourself where possible";
+"decision.diy.d" = "Then only material counts. Difficult jobs are still calculated with a workshop.";
+"decision.footnote" = "Costs are rough estimates without guarantee. Please get a quote for workshop jobs. Your iPhone does the calculation.";
+"decision.open" = "Open";
+"decision.keep" = "Keep";
+"decision.refresh" = "Refresh";
+"decision.restore" = "Fix up";
+"decision.sell" = "Sell";
+"decision.sold" = "Sold";
+"plan.asIs" = "As it is";
+"plan.asIs.d" = "Sell or use without work";
+"plan.refresh" = "Refreshed";
+"plan.refresh.d" = "Clean, oil, small repairs";
+"plan.restore" = "Fixed up";
+"plan.restore.d" = "Repairs, finish, upholstery";
+
+/* Verkaufswege */
+"channel.auction" = "Auction house";
+"channel.dealer" = "Sell to a dealer";
+"channel.best" = "Best fit";
+"channel.days" = "usually in about %d days";
+"channel.payout" = "you keep approx. %@";
+"channel.compare" = "Sold comparable pieces";
+"channel.feesNote" = "Auction houses usually charge sellers around 15 to 30 %% commission; calculated with 25 %%. As of %@, without guarantee.";
+
+/* Gutachter */
+"appraiser.title" = "Possibly valuable: better have it checked";
+"appraiser.body" = "Before you sell or fix it up, ask a furniture appraiser or an auction house. A first opinion there is often free.";
+
+/* Werkbank */
+"bench.title" = "Workbench";
+"bench.free" = "%d free";
+"bench.empty.title" = "Photograph your first piece";
+"bench.empty.body" = "Chair, chest of drawers, sideboard or lamp: in a minute you know what it is, what it is worth and whether fixing it up pays off.";
+"bench.total" = "Your %d pieces are worth about";
+"bench.total.note" = "together, as they are now. Estimated, no guarantee.";
+"bench.kept" = "Keep";
+"bench.earned" = "Already sold for %@";
+"bench.next" = "YOUR NEXT STEP";
+"bench.next.decide" = "Decide what happens to “%@”";
+"bench.next.measure" = "Measure “%@” and the listing is ready";
+"bench.recent" = "Recently checked";
+"bench.all" = "All";
+"bench.tip" = "Clue of the day";
+
+/* Stücke */
+"pieces.empty.title" = "No pieces yet";
+"pieces.empty.body" = "Everything you check lands here, with photo, value and your decision.";
+"pieces.filter" = "Filter";
+"pieces.filter.all" = "All";
+"pieces.filter.open" = "Open";
+"pieces.filter.keep" = "Keep";
+"pieces.filter.sell" = "Selling";
+"pieces.filter.sold" = "Sold";
+"pieces.none" = "Nothing here right now.";
+"pieces.search" = "Search pieces";
+"pieces.worth" = "Value now";
+"pieces.sold.for" = "sold";
+"export.button" = "Share list";
+"export.name" = "Möbelwert list";
+"export.header" = "Piece;Maker;Period;Classification;Value from;Value typical;Value to;Currency;Decision;Dimensions";
+
+/* Stück im Detail */
+"detail.valueNow" = "Value as it is";
+"detail.decision" = "YOUR DECISION";
+"detail.ownCost" = "Your own quote";
+"detail.ownCost.d" = "Do you have a quote? Then we calculate with it.";
+"detail.next" = "What comes next";
+"detail.own" = "You know better";
+"detail.own.d" = "Your details appear in the listing and in the list. They do not change the AI's assessment, except for the condition.";
+"detail.own.maker" = "Maker or designer (if proven)";
+"detail.own.era" = "Period or year";
+"detail.own.condition" = "Condition";
+"detail.own.condition.ai" = "As estimated: %@";
+"detail.own.note" = "Extra for the listing, e.g. provenance";
+"detail.own.marked" = "Added by you";
+"detail.measure" = "Dimensions in centimetres";
+"detail.measure.d" = "Width, height, depth. Buyers almost always ask.";
+"detail.listing" = "Your listing";
+"detail.listing.measure" = "Add the dimensions and they appear in the listing.";
+"detail.copy" = "Copy";
+"detail.copied" = "Copied";
+"detail.share" = "Share";
+"detail.sold.title" = "Sold for how much?";
+"detail.sold.placeholder" = "Amount";
+"detail.delete" = "Delete piece";
+"detail.delete.confirm" = "Really delete this piece?";
+"detail.broken" = "Assessment cannot be read";
+"detail.broken.body" = "Delete the piece and check it again.";
+"measure.w" = "Width";
+"measure.h" = "Height";
+"measure.d" = "Depth";
+"measure.line" = "W %1$@ × H %2$@ × D %3$@ cm";
+
+/* Fahrplan */
+"step.photos" = "Add photos";
+"step.photos.d" = "The label or underside and one joint make the identification more reliable.";
+"step.decide" = "Decide";
+"step.decide.d" = "Choose above: keep, refresh, fix up or sell.";
+"step.care" = "Look after it";
+"step.care.d" = "Keep it out of direct sun and away from the radiator. Care for the wood once a year.";
+"step.record" = "For your records";
+"step.record.d" = "Add the dimensions. You can share the list any time, for example for your home insurance.";
+"step.work" = "Do the work";
+"step.work.none" = "A thorough clean is enough.";
+"step.work.done" = "Done";
+"step.again" = "Photograph it again";
+"step.again.d" = "Check it again after the work. Then you see what it is worth now.";
+"step.measure" = "Measure";
+"step.measure.d" = "Enter width, height and depth further down.";
+"step.list" = "List it";
+"step.list.d" = "The listing text is copied as soon as you tap. Recommended: %@.";
+"step.list.open" = "Copy text and list it";
+"step.sold" = "Sold";
+"step.sold.d" = "Enter the price. That way you see what your pieces really bring.";
+"step.sold.action" = "Mark as sold";
+"reminder.title" = "Not sold yet?";
+"reminder.body" = "“%@” has been listed for ten days. Better photos or 10 percent less often help.";
+
+/* Anzeige */
+"listing.maker" = "Maker according to the owner: %@.";
+"listing.measure" = "Dimensions: %@.";
+"listing.transport.parcel" = "Shipping possible.";
+"listing.transport.freight" = "Freight shipping by arrangement, pickup preferred.";
+"listing.transport.pickup_only" = "Pickup only.";
+"listing.private" = "Private sale, no warranty and no returns.";
+
+/* Fibel */
+"guide.intro" = "How to recognise age, construction and reproductions. Basic knowledge for checking yourself, even without a photo and without a subscription.";
+"guide.footer" = "Clues, not proof. A single feature says little; only several together give a picture. As of 11/2026.";
+"guide.look" = "How to check";
+"guide.dovetail.title" = "Drawer dovetails";
+"guide.dovetail.short" = "Hand-cut or machine-made?";
+"guide.dovetail.body" = "Drawer corners are often joined with dovetails. Hand-cut dovetails vary in width, are often few and wide, with fine scribe lines. Machine-cut dovetails are all identical and narrow; they became common from the late 19th century.";
+"guide.dovetail.look" = "Pull out a drawer and look at the front corner. Uneven with scribe lines: rather old. Perfectly even, or only dowelled and stapled: rather newer.";
+"guide.screws.title" = "Screws";
+"guide.screws.short" = "Slot, cross-head and thread tell a lot";
+"guide.screws.body" = "Very old screws are handmade: the slot is often off-centre, the thread irregular, the tip blunt. Cross-head screws are mostly found on European furniture from the 1950s onwards. Screws may have been replaced later, though.";
+"guide.screws.look" = "Look at hinges and fittings. Do all screws match? Single new screws point to a repair, not to a reproduction.";
+"guide.boards.title" = "Chipboard and MDF";
+"guide.boards.short" = "No old piece is made of these boards";
+"guide.boards.body" = "Chipboard spread in furniture from the 1950s, MDF mainly from the 1980s. A piece whose core is made of it is not older. Many beautiful 1960s pieces are veneered chipboard all the same; that is not a flaw.";
+"guide.boards.look" = "Look at an open edge, into a drill hole or at the back. Pressed chips or a smooth, fibrous mass are easy to see there.";
+"guide.veneer.title" = "Veneer";
+"guide.veneer.short" = "Thickness and seams give clues";
+"guide.veneer.body" = "Older veneers were sawn and are often thicker than a millimetre. Later veneers are sliced and very thin. Thin veneer must not be sanded hard, or you sand through it.";
+"guide.veneer.look" = "A chipped corner shows the thickness. If there is a different wood or a board underneath, it is veneer.";
+"guide.labels.title" = "Labels and stamps";
+"guide.labels.short" = "Where makers hide their marks";
+"guide.labels.body" = "Makers marked furniture with branded stamps, paper labels or metal plates. Typical places are under the seat, in drawers, on the back panel and under the table top. A missing mark does not prove a reproduction. A mark can also be faked.";
+"guide.labels.look" = "Shine a torch at a low angle to see faint branded stamps. Photograph every mark straight and close.";
+"guide.finish.title" = "Original finish";
+"guide.finish.short" = "Why sanding can cost value";
+"guide.finish.body" = "With antiques and sought-after design, the old finish with its patina is often part of the value. Sanding and re-lacquering can lower the price. Cleaning and caring is almost always the better first step.";
+"guide.finish.look" = "Clean a hidden spot first with a slightly damp cloth. For valuable pieces, ask a specialist workshop before any treatment.";
+"guide.reissue.title" = "Classics and reissues";
+"guide.reissue.short" = "Original, licence or copy";
+"guide.reissue.body" = "Many design classics are still made under licence today, plus cheap copies. Early pieces are usually worth more than new licensed ones, copies much less. Without an embossing, label or proof, this often cannot be told from a photo.";
+"guide.reissue.look" = "Look for embossings on the frame, labels and invoices. Compare dimensions and details with pictures from auction catalogues.";
+"guide.woodworm.title" = "Woodworm";
+"guide.woodworm.short" = "Small holes: old or active?";
+"guide.woodworm.body" = "Round holes of about one to two millimetres usually come from woodworm. If fresh, light dust lies below, it is probably still active. Then keep the piece away from other furniture and have it treated.";
+"guide.woodworm.look" = "Put a dark cloth under the piece and check after a few days. New dust means: act.";
+"guide.teak.title" = "Teak and Scandinavian design";
+"guide.teak.short" = "Popular, but not every piece is Danish";
+"guide.teak.body" = "Teak furniture from the 1950s to 1970s is sought after. Many Danish makers put branded stamps or control marks in drawers or on the back. But a great many similar pieces also came from Germany and other countries. Teak is cared for with oil, not lacquered.";
+"guide.teak.look" = "Look for stamps in the drawers and on the back panel. Refresh the surface with teak oil; do not sand.";
+
+/* Bezahlseite */
+"paywall.headline" = "Möbelwert Plus";
+"paywall.sub" = "For everyone who wants to check more than three pieces.";
+"paywall.b.scans" = "Assessments with up to four photos";
+"paywall.b.restore" = "Calculation: keep, refresh or fix up";
+"paywall.b.clues" = "Clues with reasons";
+"paywall.b.export" = "Share listing and list";
+
+/* Profil */
+"profile.app" = "Möbelwert";
+"profile.badges" = "Badges";
+"profile.redo" = "Answer the questions again";
+"profile.independent" = "Möbelwert is independent. We get no money from platforms, auction houses or workshops.";
+
+/* Abzeichen */
+"badge.first_piece" = "First piece";
+"badge.first_piece.d" = "Checked your first piece of furniture.";
+"badge.detective" = "Detective";
+"badge.detective.d" = "Checked a piece with three or more photos.";
+"badge.decided" = "Decided";
+"badge.decided.d" = "Made a decision for a piece.";
+"badge.measured" = "Measured";
+"badge.measured.d" = "Entered the dimensions of a piece.";
+"badge.first_sale" = "First sale";
+"badge.first_sale.d" = "Sold a piece.";
+"badge.rescued" = "Rescued";
+"badge.rescued.d" = "Refreshed or fixed up a piece.";
+"badge.collection_10" = "Collection";
+"badge.collection_10.d" = "Ten pieces on the workbench.";
+
+/* Beispieldaten für Bildschirmfotos */
+"seed.chair" = "Wooden chair with rush seat";
+"seed.cabinet" = "Oak cabinet";
+"seed.lamp" = "Brass table lamp";
+"seed.table" = "Teak coffee table";
+
+/* Own knowledge */
+"know.title" = "What you already know";
+"know.placeholder" = "For example: branded stamp “Made in Denmark” in the drawer, bought by grandma in 1965";
+"know.footer" = "We pass your details along with the new assessment. The AI treats them as a hint and says whether the photos match. Take the photos again for this.";
+"know.rerun" = "Assess again";
