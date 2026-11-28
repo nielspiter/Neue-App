@@ -1,0 +1,62 @@
+{
+ "foto": {
+  "title": "File:Toby - German Shepherd - Andy Mabbett - 01.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Toby_-_German_Shepherd_-_Andy_Mabbett_-_01.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Toby_-_German_Shepherd_-_Andy_Mabbett_-_01.JPG/1280px-Toby_-_German_Shepherd_-_Andy_Mabbett_-_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "eye",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe keine klare akute Augenverletzung oder starke Rötung, aber ein Auge wirkt etwas getrübt und sollte beobachtet werden.",
+  "headline": "Beide Augen wirken etwas trüb im Foto",
+  "observations": [
+   "Ich sehe einen Hund aus der Nähe, vor allem Kopf und Augen.",
+   "In beiden Augen ist ein heller Reflex und eine leichte Trübung zu sehen.",
+   "Die Augenlider wirken nicht stark geschwollen.",
+   "Ich sehe keinen klaren Ausfluss oder eine offene Verletzung."
+  ],
+  "possible_causes": [
+   {
+    "name": "Foto-Reflex oder Spiegelung",
+    "likelihood": "likely",
+    "explanation": "Der helle Bereich kann vom Licht oder von der Aufnahme kommen."
+   },
+   {
+    "name": "Altersveränderung der Linse",
+    "likelihood": "possible",
+    "explanation": "Eine milde Trübung kann bei älteren Hunden vorkommen."
+   },
+   {
+    "name": "Reizung oder frühe Augenkrankheit",
+    "likelihood": "possible",
+    "explanation": "Wenn die Trübung echt ist, könnte das Auge gereizt oder krank sein."
+   }
+  ],
+  "warning_signs": [
+   "Das Auge bleibt geschlossen oder wird zusammengekniffen.",
+   "Das Auge wird plötzlich deutlich trüb oder blau-weiß.",
+   "Du siehst Rötung, Ausfluss oder dein Hund reibt am Auge.",
+   "Dein Hund wirkt schmerzhaft oder orientierungslos."
+  ],
+  "until_vet": [
+   "Mach morgen noch ein Foto bei hellem Licht aus gleicher Nähe.",
+   "Beobachte, ob dein Hund an den Augen reibt oder blinzelt.",
+   "Halte ihn ruhig und verhindere Kratzen am Auge."
+  ],
+  "vet_questions": [
+   "Seit wann wirkt die Trübung da?",
+   "Ist die Trübung in beiden Augen gleich?",
+   "Soll das Auge auf Linse, Hornhaut und Druck geprüft werden?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Das Foto zeigt nur den Kopf; die Beurteilung der Trübung ist aus einem Bild begrenzt."
+ }
+}

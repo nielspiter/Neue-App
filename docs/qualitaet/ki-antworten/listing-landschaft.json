@@ -1,0 +1,119 @@
+{
+ "foto": {
+  "title": "File:Field, corn, Liechtenstein, Mountains, Alps, Vaduz, sky, clouds, landscape.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Field,_corn,_Liechtenstein,_Mountains,_Alps,_Vaduz,_sky,_clouds,_landscape.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Field%2C_corn%2C_Liechtenstein%2C_Mountains%2C_Alps%2C_Vaduz%2C_sky%2C_clouds%2C_landscape.jpg/1280px-Field%2C_corn%2C_Liechtenstein%2C_Mountains%2C_Alps%2C_Vaduz%2C_sky%2C_clouds%2C_landscape.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist kein verkäuflicher Gegenstand zu sehen, sondern nur eine Landschaft mit Straße, Feld und Bergen.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein Artikel erkennbar, daher nicht sinnvoll verkäuflich."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein Artikel erkennbar, daher nicht sinnvoll verkäuflich."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein Artikel erkennbar, daher nicht sinnvoll verkäuflich."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein verkäuflicher Gegenstand zu sehen.\nZu sehen ist nur eine Landschaft mit Straße, Feld und Bergen.\nGern kann ich bei Bedarf das richtige Objekt neu fotografieren.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein verkäuflicher Gegenstand zu sehen, sondern nur eine Landschaft.\nKeine Artikelbeschreibung möglich.\nBitte senden Sie ein Foto vom eigentlichen Gegenstand, dann erstelle ich gern eine passende Anzeige.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein verkäuflicher Artikel erkennbar.\nZustand: Nicht zutreffend.\nDetails: Nur Landschaftsaufnahme mit Straße, Feld und Bergen.\nLieferumfang: Kein Artikel.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Kein Versand nötig, da kein verkäuflicher Artikel erkennbar ist."
+  },
+  "photo_check": {
+   "score": 0,
+   "good": [
+    "Schönes, helles Landschaftsfoto.",
+    "Gute Schärfe im Gesamtbild."
+   ],
+   "missing": [
+    "Foto vom eigentlichen Verkaufsartikel",
+    "Nahaufnahme von Details oder Typenschild",
+    "Fotos von eventuellen Mängeln"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Welcher Artikel soll verkauft werden?",
+    "answer": "Auf dem Bild ist kein Verkaufsartikel erkennbar. Bitte schicken Sie ein Foto vom eigentlichen Gegenstand."
+   },
+   {
+    "question": "Ist der Zustand bekannt?",
+    "answer": "Nein, dazu lässt sich aus diesem Foto keine Aussage machen."
+   },
+   {
+    "question": "Kann ich den Artikel abholen oder wird versendet?",
+    "answer": "Dazu kann ich erst etwas sagen, wenn der eigentliche Artikel sichtbar ist."
+   }
+  ],
+  "search_query": "kein artikel",
+  "note": "Kein verkäuflicher Gegenstand erkennbar."
+ }
+}

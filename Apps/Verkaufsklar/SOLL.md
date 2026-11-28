@@ -124,3 +124,9 @@ Wunsch an den Kern:
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 60 | Ausgangswert, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Kleinanzeigen kündigt einen eigenen Foto-Scanner an: Vorsprung nur noch „für alle Plattformen zugleich“ plus Mängel-Abfrage vor dem Text.

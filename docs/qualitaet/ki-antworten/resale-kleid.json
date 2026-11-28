@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Tent dress.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tent_dress.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/25/Tent_dress.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Ärmelloses gelbes Kleid mit Rollkragen",
+   "brand": "",
+   "category": "Kleid",
+   "size": "",
+   "color": "Gelb",
+   "material": "",
+   "audience": "women"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Flecken, Löcher oder starken Gebrauchsspuren erkennbar. Eine genaue Zustandsprüfung ist aus dem Bild allein nur eingeschränkt möglich."
+  },
+  "price": {
+   "low": 8,
+   "typical": 15,
+   "high": 25,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 8,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Gute Plattform für einfache Damenmode und schnelle Verkäufe."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 10,
+    "note": "Lokal gut verkäuflich, aber oft mit Preisverhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 7,
+    "typical": 14,
+    "high": 22,
+    "sell_days": 21,
+    "note": "Möglich, aber eher schwächer für ein markenloses Kleid."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Gelbes ärmelloses Kleid Rollkragen",
+   "description": "Gelbes ärmelloses Kleid mit Rollkragen. Größe ist nicht angegeben, bitte Fotos beachten. Material ist auf dem Bild nicht erkennbar. Der Zustand wirkt gut, keine klaren Flecken oder Löcher auf dem Foto sichtbar. Privatverkauf.",
+   "hashtags": [
+    "kleid",
+    "gelb",
+    "ärmellos",
+    "rollkragen",
+    "damenmode"
+   ]
+  },
+  "tips": [
+   "Das Pflegeetikett und die Größenangabe noch separat fotografieren.",
+   "Den Stoff glatt aufhängen und bei Tageslicht fotografieren.",
+   "Für Vinted mit passenden Keywords wie Sommerkleid oder Minikleid einstellen."
+  ],
+  "search_query": "gelbes Kleid Rollkragen",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine grobe Schätzung."
+ }
+}
