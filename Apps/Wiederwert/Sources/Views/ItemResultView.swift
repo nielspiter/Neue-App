@@ -139,12 +139,20 @@ struct ItemResultView: View {
                         Label(T("result.next.only"), systemImage: "camera.fill")
                     }
                     .buttonStyle(.primary)
-                    // Text liegt in der Zwischenablage: direkt die Seite „Artikel einstellen“ der Plattform öffnen.
-                    Link(destination: platform.sellURL) {
+                    // Falls die Plattform im Teilen-Menü fehlt oder das Foto nicht übernimmt: Foto in die Mediathek (obenauf),
+                    // Text liegt in der Zwischenablage, dann direkt die Seite „Artikel einstellen“ öffnen.
+                    Button {
+                        Task {
+                            _ = await Handover.saveToPhotos([listingImage])
+                            await UIApplication.shared.open(platform.sellURL)
+                        }
+                    } label: {
                         Label(T("result.open.platform", platform.name), systemImage: "arrow.up.forward.app")
                             .font(theme.font(.subheadline, weight: .semibold))
                     }
                     .tint(theme.accent)
+                    Text(T("result.open.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 } else {
                     // Ein Knopf: Angaben bestätigen, ablegen, Text kopieren, Teilen-Menü mit Foto und Text öffnen.
                     Button {

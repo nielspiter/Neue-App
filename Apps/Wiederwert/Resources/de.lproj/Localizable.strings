@@ -291,7 +291,7 @@
 "week.listed" = "eingestellt";
 "week.sold" = "verkauft";
 "week.earned" = "eingenommen";
-"result.open.platform" = "%@ öffnen und Text einfügen";
+"result.open.platform" = "Foto sichern und %@ öffnen";
 "common.done" = "Fertig";
 "tab.bargain" = "Prüfen";
 "stack.total" = "Wert im Stapel (Inseratspreise)";
@@ -323,3 +323,4 @@
 "result.studio" = "Fotostudio";
 "check.kind" = "Art";
 "listing.f.kind" = "Art: %@";
+"result.open.hint" = "Der Text ist kopiert, das Foto liegt in Fotos ganz oben. In der App „Einfügen“ tippen.";

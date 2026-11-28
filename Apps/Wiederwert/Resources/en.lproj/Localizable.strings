@@ -291,7 +291,7 @@
 "week.listed" = "listed";
 "week.sold" = "sold";
 "week.earned" = "earned";
-"result.open.platform" = "Open %@ and paste the text";
+"result.open.platform" = "Save photo and open %@";
 "common.done" = "Done";
 "tab.bargain" = "Check";
 "stack.total" = "Stack value (listing prices)";
@@ -323,3 +323,4 @@
 "result.studio" = "Photo studio";
 "check.kind" = "Item";
 "listing.f.kind" = "Item: %@";
+"result.open.hint" = "The text is copied and the photo is at the top of Photos. Tap “Paste” in the app.";

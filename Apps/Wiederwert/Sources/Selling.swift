@@ -157,6 +157,8 @@ extension Selling {
 extension Selling {
     /// "weil"-Zeile zum Preis: woraus die Schätzung entsteht (Soll A8).
     static func priceReason(of analysis: ResaleAnalysis) -> String {
+        // Konkrete Begründung der KI für genau dieses Teil, sonst die allgemeine Zeile.
+        if let reason = analysis.priceReason?.trimmingCharacters(in: .whitespacesAndNewlines), !reason.isEmpty { return reason }
         var parts: [String] = []
         parts.append(analysis.item.brand.isEmpty ? T("reason.nobrand") : T("reason.brand", analysis.item.brand))
         parts.append(T("reason.condition", analysis.condition.title))

@@ -28,6 +28,7 @@ export const recipe: AnalysisRecipe = {
     new_price: num,
     notable: str,
     asking_price_seen: num,
+    price_reason: str,
     condition: obj({
       grade: oneOf("new_with_tags", "very_good", "good", "fair", "poor"),
       flaws: arr(str),
@@ -60,6 +61,8 @@ What to return:
 - item.title: short and searchable, using the usual shop name of the item type (e.g. "Seidentuch", "Gürtel", "Clutch", "Fliege", "Manschettenknöpfe", "Bauchtasche", "Pilotenbrille"), brand first if known (e.g. "Levi's 501 Jeans"). item.brand: empty string if neither the item nor brand_clues identify it; never guess a luxury brand from style alone without clues (see brand_clues).
 - brand_confidence: "high" only if a logo or label is clearly readable.
 - condition.grade from what is visible; look closely for wear: pilling, fading, stretched cuffs, worn soles and heels, scuffed corners and handles, cracked leather, loose threads. List every visible flaw in flaws. If you cannot judge well, choose "good" and say so in condition.summary.
+- price_reason: one short sentence in the answer language that explains THIS item's price concretely: name the item type, brand or model if known, the condition and what drives the value (e.g. "Levi's 501 sind gefragt; leichte Aufhellung an den Knien drückt den Preis etwas."). Never a generic sentence that would fit any item.
+- Every item gets its own price from its type, brand, model, material and condition (and new_price if known). Never use a default or fallback price; a plain T-shirt, jeans and sneakers must not end up at the same numbers unless that is really their market value.
 - Price the same way every time (the same photo must give the same price): 1. start from the typical sold price of this brand and category in good used condition; 2. adjust only by condition: new_with_tags +30 %, very_good +10 %, good ±0, fair -25 %, poor -50 %; 3. low about 25 % below typical, high about 25 % above; 4. round every price to whole units under 20 and to multiples of 5 above. If brand or model are unclear, widen low and high and set brand_confidence "low".
 - markets: exactly one entry for each of ${MARKETS.join(", ")}. Vinted suits fashion brands and younger buyers; Kleinanzeigen suits local pickup, bundles, children's and outdoor wear and usually sells lower after haggling; eBay suits sought-after, vintage, collectible or expensive branded items. sell_days is your estimate for the typical price. note: one short sentence why this marketplace fits or not.
 - best_market: where this item will most likely sell well.

@@ -217,4 +217,13 @@ final class WiederwertTests: XCTestCase {
     func testPlatformSellLinksAreHttps() {
         for platform in ListingPlatform.allCases { XCTAssertEqual(platform.sellURL.scheme, "https") }
     }
+
+    func testConcretePriceReasonWinsOverGenericLine() throws {
+        var analysis = try demo()
+        let generic = Selling.priceReason(of: analysis)
+        analysis.priceReason = "Levi's 501 sind gefragt."
+        XCTAssertEqual(Selling.priceReason(of: analysis), "Levi's 501 sind gefragt.")
+        analysis.priceReason = "  "
+        XCTAssertEqual(Selling.priceReason(of: analysis), generic)
+    }
 }
