@@ -21,7 +21,7 @@
 "scan.extra.wide" = "Überblick";
 "scan.extra.wide.hint" = "Ein Schritt zurück, damit man die Umgebung sieht.";
 "q.welcome.title" = "Was kostet die Reparatur?";
-"q.welcome.sub" = "Ein Foto vom Schaden genügt. Es geht nur zur Auswertung an einen KI-Dienst, deine Schäden bleiben auf deinem iPhone.";
+"q.welcome.sub" = "Ein Foto vom Schaden genügt. Es geht nur zur Auswertung an einen KI-Dienst, wird von uns nicht gespeichert und nicht zum Training verwendet (der Dienst kann Anfragen kurz vorhalten). Deine Projekte bleiben auf dem iPhone.";
 "q.welcome.b1" = "Erkennt, was kaputt ist und wie dringend es ist";
 "q.welcome.b2" = "Schätzt den Preis beim Handwerker als ehrliche Spanne";
 "q.welcome.b3" = "Neutral: keine Vermittlung, keine Provision. Zeigt, ob du es selbst kannst, und prüft Angebote";

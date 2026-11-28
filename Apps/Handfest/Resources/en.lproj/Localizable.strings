@@ -21,7 +21,7 @@
 "scan.extra.wide" = "Overview";
 "scan.extra.wide.hint" = "Step back so the surroundings are visible.";
 "q.welcome.title" = "What will the repair cost?";
-"q.welcome.sub" = "A photo of the problem is all it takes. It only goes to an AI service for the analysis, your repairs stay on your iPhone.";
+"q.welcome.sub" = "A photo of the problem is all it takes. It only goes to an AI service for the analysis; we don't store it or use it for training (the service may keep requests briefly). Your projects stay on your iPhone.";
 "q.welcome.b1" = "Tells you what is broken and how urgent it is";
 "q.welcome.b2" = "Estimates the tradesperson's price as an honest range";
 "q.welcome.b3" = "Neutral: no referrals, no commission. Shows whether you can do it yourself and checks quotes";

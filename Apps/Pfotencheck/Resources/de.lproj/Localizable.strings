@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Fotografiere, was dir an deinem Tier auffällt. Pfotencheck sagt dir verständlich, was zu sehen ist und wie dringend es zum Tierarzt sollte.";
 "q.welcome.b1" = "Haut, Augen, Ohren, Maul, Fell, Figur und Pfoten";
 "q.welcome.b2" = "Klare Antwort: sofort, heute, bald oder beobachten";
-"q.welcome.b3" = "Fotos gehen nur zur Auswertung an einen KI-Dienst, die Akte bleibt auf deinem iPhone";
+"q.welcome.b3" = "Fotos: geht nur zur Auswertung an einen KI-Dienst, wird von uns nicht gespeichert und nicht zum Training verwendet (der Dienst kann Anfragen kurz vorhalten). Die Akte bleibt auf deinem iPhone";
 "q.species.title" = "Wen möchtest du im Blick behalten?";
 "q.age.title" = "Wie alt ist dein Tier?";
 "age.young" = "Jung";

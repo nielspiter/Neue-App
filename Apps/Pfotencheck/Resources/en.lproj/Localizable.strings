@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Take a photo of what worries you about your pet. Pfotencheck explains what it sees and how urgently a vet should look at it.";
 "q.welcome.b1" = "Skin, eyes, ears, mouth, coat, figure and paws";
 "q.welcome.b2" = "A clear answer: now, today, soon or keep an eye on it";
-"q.welcome.b3" = "Photos only go to an AI service for the analysis, the records stay on your iPhone";
+"q.welcome.b3" = "Photos: only goes to an AI service for the analysis; we don't store it or use it for training (the service may keep requests briefly). The records stay on your iPhone";
 "q.species.title" = "Who would you like to look after?";
 "q.age.title" = "How old is your pet?";
 "age.young" = "Young";

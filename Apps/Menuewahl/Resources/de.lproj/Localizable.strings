@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Fotografiere die Speisekarte. Menüwahl zeigt dir die drei besten Gerichte für dein Ziel.";
 "q.welcome.b1" = "Deine Top 3 vom Tisch, mit Begründung";
 "q.welcome.b2" = "Bestell-Tipps und ein Satz für das Personal";
-"q.welcome.b3" = "Fotos gehen nur zur Auswertung an einen KI-Dienst, deine Besuche bleiben auf dem iPhone";
+"q.welcome.b3" = "Das Foto der Karte geht nur zur Auswertung an einen KI-Dienst, wird von uns nicht gespeichert und nicht zum Training verwendet (der Dienst kann Anfragen kurz vorhalten). Deine Besuche bleiben auf dem iPhone";
 "q.goal.title" = "Was ist dir beim Essengehen wichtig?";
 "q.goal.sub" = "Danach wählt Menüwahl für dich aus. Du kannst es im Profil jederzeit ändern.";
 "q.restrictions.title" = "Worauf soll ich achten?";

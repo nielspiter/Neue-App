@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Take a photo of the menu. Menüwahl shows you the three best dishes for your goal.";
 "q.welcome.b1" = "Your top 3 at the table, with reasons";
 "q.welcome.b2" = "Ordering tips and a sentence for the waiter";
-"q.welcome.b3" = "Photos only go to an AI service for the analysis, your visits stay on your iPhone";
+"q.welcome.b3" = "The menu photo only goes to an AI service for the analysis; we don't store it or use it for training (the service may keep requests briefly). Your visits stay on your iPhone";
 "q.goal.title" = "What matters to you when eating out?";
 "q.goal.sub" = "Menüwahl picks for you based on this. You can change it any time in your profile.";
 "q.restrictions.title" = "What should I watch out for?";
