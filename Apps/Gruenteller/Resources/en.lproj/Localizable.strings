@@ -431,3 +431,5 @@
 "quick.recent" = "Eaten before";
 "quick.recent.footer" = "One tap adds the plate again, without a new analysis.";
 "quick.when" = "When";
+"journey.share.text" = "Share as text";
+"journey.share.csv" = "Export as spreadsheet (CSV)";

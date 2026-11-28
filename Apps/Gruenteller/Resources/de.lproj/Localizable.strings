@@ -431,3 +431,5 @@
 "quick.recent" = "Schon mal gegessen";
 "quick.recent.footer" = "Ein Tipp trägt den Teller noch einmal ein, ohne neue Auswertung.";
 "quick.when" = "Wann gegessen";
+"journey.share.text" = "Als Text teilen";
+"journey.share.csv" = "Als Tabelle (CSV) exportieren";

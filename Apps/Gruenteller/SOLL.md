@@ -55,7 +55,7 @@ je Woche, unkompliziert).
 | Erinnerung nennt die fehlende Mahlzeit | Nutrient Logger | gebaut |
 | Verlauf, Tagebuch nach Tagen | Foodnoms | gebaut: Teller nach Tagen, 4-Wochen-Balken |
 | Ziele verfolgen | alle | gebaut: Richtwerte je Person, Wochen-Ampel, Fahrplan |
-| Export | Foodnoms | gebaut: Verlauf und Einkaufsliste als Text teilen, frei; Datei-Export (CSV) fehlt |
+| Export | Foodnoms | gebaut: Verlauf als Text oder Tabelle (CSV), Einkaufsliste als Text, frei (CSV noch ungebaut im Simulator) |
 | Ohne Konto, ohne Werbung | GapPlate, Foodnoms | gebaut |
 | Nachfragen zum Ergebnis (Nr. 32) | ChatGPT | fehlt (braucht Kern-Baustein) |
 
