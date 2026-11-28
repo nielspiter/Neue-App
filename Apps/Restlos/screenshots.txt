@@ -9,6 +9,7 @@
 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 9-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
