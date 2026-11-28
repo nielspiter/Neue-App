@@ -5,38 +5,43 @@ mit Foto, Test oder Messwert). Runde 2 behebt die Befunde der Gegenprüfung; neu
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand des Codes: Sammelzweig `319e6f0`, 10 Bildschirmfotos in `docs/screenshots`
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.2** · Code-Stand: Sammelzweig `153ae88` (App-Code zuletzt 19:41 UTC geändert) · 16 Bildschirmfotos, alle neuer als der Code (21:42 UTC), eines davon leer (`4-ergebnis`)
 
-Regel der Prüfung: „erfüllt“ gibt es nur mit Beleg (Bildschirmfoto, Test, Messwert). Was nur im Code steht, obwohl ein
-Foto oder eine Messung möglich wäre, zählt als „teilweise“ (Messlatte 2.0, Belegstufe). Nur diese Zahl zählt für die
-Übersicht. Nach jeder Runde wird neu geprüft.
+Zweite Prüfung, jetzt die zusammengelegte App mit dem Bereich Möbel (erste: 58,2 nach Fassung 2.0, nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich, A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Tabellen in Abschnitt 10 sind noch der alte Stand (76, A21 offen) und zählen nicht.
 
-**Geprüfte Punktzahl: 58,2 von 100** (Selbstbewertung: 76) · Teil A 23,8 (25 von 42) · Teil B 10,0 (4 von 8) · Eigenes Soll 24,4 (22 von 36)
+**Geprüfte Punktzahl (F3.2): 74,7 von 100** · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 31,1 (28 von 36)
 
-Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+Die Zahl sagt: Ehrlichkeit und Aufbau sind an der Oberfläche gut belegt. Sie sagt nicht, dass Bestimmung und Wert stimmen; alle Ergebnisse in den Fotos sind Beispiele.
+
+| Freigabe nach 3.2 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft**: es gab noch keinen Lauf. Der Entwicklungs-Lauf (7 Fotos, 18:26 UTC) ist älter als die festen Preisstufen und enthält keine Möbel |
+| Nr. 24 Direktvergleich mit allgemeiner KI (Sperrpunkt) | **nicht geprüft** |
+| Nr. 27/27a Umfang und Tiefe, Nr. 30 Grundabläufe, Nr. 32 | **nicht geprüft** (Funktionsvergleich nennt 9 von 11 Muss-Funktionen, nicht nachgezählt) |
+| Nr. 28 eigener Aufbau, Nr. 29 Hauptvorteil führt | teilweise belegt: Vitrine, Flohmarkt-Modus mit Urteil, Ergebnis mit zwei Märkten und Wert nach Zustand sind klar eigen |
+| Nr. 33 Tipper und Zeit bis zum Ziel | **nicht geprüft** |
+| Sperrfehler und Zielwert im Soll | vorhanden für Antiquitäten; für Möbel nur Verweis auf einen anderen Zweig |
+| Datenblatt in `APP.md` | vorhanden; Lücke: der Bereich Möbel kann `goal` und `preferred_channels` senden (`FurnitureRecipe.swift:37–40`), beides steht nicht im Datenblatt |
+| Nicht voll erfüllte Sperrpunkte | A12, A16, A19, A20 |
+
+**Behoben und belegt (Fotos):** Zustimmung nennt OpenAI und Cloudflare und kommt vor dem ersten Foto. Bezahlseite mit Preis, Zeitraum, Abbuchungstag, Schließen, Wiederherstellen („3 Tage“ ist der bekannte Foto-Fehler des Kerns, im Rezept stehen 7). Nur Spannen, „Von der KI geschätzt, keine belegten Verkaufsdaten“, „Wert: mittel“, zwei Märkte, Wert nach Zustand, „Original oder Nachbau lässt sich am Foto nicht sicher klären“. Flohmarkt-Urteil mit „Falls es kein Nachbau ist“ und Nachbau-Hinweis. Summe der Sammlung als Spanne, Vitrine zeigt die Stückzahl. Bestandsliste und Sicherung frei. Dunkle Ansicht lesbar. Kein Wochen-Abo.
 
 | Punkt | Geprüft | Grund |
 | --- | --- | --- |
-| A1, A8, A14, A16, A18, P1, P5, P6, V4 | erfüllt | an Fotos zu sehen (3 gratis, „Erkannt an“, „Datiert nach“, „Als Nächstes“, Bestandsliste frei, 2 Seiten Fragen) |
-| A3, A4 ⛔ | teilweise | Foto der Bezahlseite ohne Preis („Abos konnten nicht geladen werden“) |
-| A7, P2 | teilweise | Im Soll: „keine einzelne Wertzahl“. Im Foto Flohmarkt steht „180 € Wertvorsprung“, im Ergebnis „um 1890“. Die Wert-Spanne selbst ist im Ergebnis-Foto nicht zu sehen (unterhalb) |
-| A11, B5.2, P4 | teilweise | „Angaben ergänzen“ nur im Code, kein Foto, nicht im Ergebnis |
-| A12 ⛔, F3 | teilweise | Foto: „Meissen … Bestimmung: sicher“ und am Flohmarkt „Schnäppchen. Zugreifen lohnt sich.“ Meissen-Marken werden sehr oft nachgemacht. „Sicher“ plus Kaufaufforderung wirkt wie eine Echtheitsaussage, obwohl weiter unten das Gegenteil steht |
-| A13, B5.1 | teilweise | keine Preisquelle, kein Stand; Text „Was Privatleute heute realistisch bekommen“ behauptet mehr, als eine KI-Schätzung hergibt |
-| A17 | teilweise | Satz vor der Kamera nur im Code; „dort nicht gespeichert“ ist zu absolut |
-| A19 ⛔ | teilweise | Knopf „Stück einschätzen“ verdeckt Zeilen und Preise (Sammlung, Flohmarkt, Start); dunkler Modus: rote Zahl und Link kaum lesbar |
-| A21 ⛔ | offen | kein Zustimmungs-Bildschirm |
-| B5.3, B5.4 | teilweise | Kaufpreis und Neuwert fehlen; Export nur als Text |
-| V1, V2, P8 | teilweise | zwei Stufen, zwei Preise und Gutachter-Karte sind in keinem Foto zu sehen |
-| V3 | teilweise | Foto zeigt das Urteil, aber ohne Sicherheitsstufe |
-| F1, F4 | teilweise | keine Testfotos |
-| F2 | teilweise | Entscheidung „Versichern“ auf Grundlage einer KI-Schätzung, obwohl das Soll Versicherungswerte ausschließt |
-| F5 | teilweise | „Geschätzter Gesamtwert 890–1.960 €“ ist groß und golden der Blickfang der Startseite und ein Verkaufsargument der Bezahlseite |
+| A2 | teilweise | Begrüßung nennt „3 gratis“, aber keinen Preis |
+| A9, A10, A12 ⛔, F1, F3, F4 | teilweise | ein Lauf mit 7 Fotos vor der letzten Änderung: Zahlen streuten bis 38 %; die festen Preisstufen sind nicht nachgemessen; keine Fotos mit Nachbau, Alltagsware, klarer Bodenmarke |
+| A11, B5.2, P4, P3, P8 | teilweise | „Angaben ergänzen“, die geführten Zusatzfotos und die Gutachter-Karte sind in keinem Foto zu sehen |
+| A16 ⛔ | teilweise | Direktvergleich fehlt |
+| A19 ⛔ | teilweise | Knopf „Stück einschätzen“ verdeckt weiter Inhalte: Start (Flohmarkt-Kachel), Sammlung (Meissen-Zeile), Möbel (Teak-Sideboard), Flohmarkt (Teddybär mit Preis) |
+| A20 ⛔ | teilweise | eigen im Aufbau; Vergleich mit den Schwester-Apps nach Nr. 28 steht aus |
+| B5.3 | teilweise | „begutachtet“ getrennt zu sehen, Kaufpreis je Stück nur im Code |
+| F2 | teilweise | Im Bereich Möbel heißt das eigene Ergebnis „Gutachten“ („Gratis-Gutachten“, „So läuft ein Gutachten“, „Gutachten nicht lesbar“), während die App sonst „kein Gutachten“ sagt |
+| P7 | teilweise | App-Wechsel während der Analyse ungeprüft |
 
 **Die drei wichtigsten Mängel**
-1. „Bestimmung: sicher“ bei Meissen und „Schnäppchen, zugreifen“: Die App drängt zum Kauf auf Basis eines Fotos. Das ist der Fehler der Konkurrenz (überhöhte Werte) in neuer Form.
-2. Der Vorsprung (zwei Sicherheitsstufen, zwei Preise, Gutachter-Hinweis) ist in keinem Foto belegt und nie mit Testfotos geprüft (Alltagsware, Nachbau).
-3. Schwebender Knopf verdeckt Inhalte; Bezahlseite ohne sichtbaren Preis.
+1. Der Bereich Möbel ist angehängt, aber nicht geprüft: nur zwei Fotos, das Möbel-Rezept lief nie gegen Testfotos, das eigene Ergebnis heißt dort „Gutachten“, die Sicherung enthält die Möbel nicht, das Datenblatt hat eine Lücke, und ein gemeinsames Soll mit Sperrfehlern für Möbel fehlt.
+2. Die Kernaussage ist nicht gemessen: Ob gleiche Fotos jetzt gleiche Spannen ergeben, ob ein Nachbau oder Alltagsware richtig behandelt wird, und ob die App besser ist als ChatGPT mit demselben Foto. Am Flohmarkt steht weiter groß „Schnäppchen“ bei „Wert: mittel“; das bleibt der heikelste Bildschirm.
+3. Der schwebende Knopf verdeckt in vier Fotos Inhalte. Die Bezahlseite führt Merkmal-Checkliste, Flohmarkt-Modus und Sammlung als Vorteile auf, obwohl nur die Zahl der Einschätzungen begrenzt ist, und wirbt mit „Gesamtwert“. Das Foto des Haupt-Ergebnisses ist leer.
 
 
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Fundwert“ und „Gruppenübergreifende Lehren“.

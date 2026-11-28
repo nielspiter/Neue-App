@@ -8,75 +8,85 @@
  "antwort": {
   "is_antique_or_art": true,
   "object": {
-   "title": "Tischuhr / Pendeluhr unter Glassturz",
+   "title": "Schiffsuhr im Glasdom",
    "category": "clock_watch",
-   "material": "Messing, Glas, Metall",
+   "material": "Messing, Glas",
    "maker": "",
-   "style": "Historismus / dekorative Tischuhr",
-   "origin": "wahrscheinlich Europa"
+   "style": "Historismus",
+   "origin": "Europa"
   },
   "identification": {
-   "confidence": "low",
-   "reason": "Zu sehen sind ein kleines mechanisches Uhrwerk mit Pendel und ein Glassturz; ein Herstellerzeichen oder Zifferblatt ist auf dem Foto nicht lesbar."
+   "confidence": "medium",
+   "reason": "Die sichtbare Messingtasche mit Aufhängeöse unter einer Glasglocke und der typische Ständer sprechen klar für eine Schiffsuhr beziehungsweise eine Domuhr."
   },
+  "alternatives": [
+   {
+    "title": "Tischuhr unter Glasglocke",
+    "why": "Die Form wirkt auch wie eine dekorative Tisch- oder Kaminuhr mit Staubschutzglas."
+   },
+   {
+    "title": "Reiseuhr in Schutzgehäuse",
+    "why": "Das kleine, transportable Format und die Glocke könnten auch zu einer Reiseuhr passen."
+   }
+  ],
   "period": {
-   "label": "spätes 19. bis frühes 20. Jahrhundert",
-   "year_from": 1880,
-   "year_to": 1935,
+   "label": "um 1900 bis 1930",
+   "year_from": 1900,
+   "year_to": 1930,
    "confidence": "low"
   },
-  "period_reason": "Die Form der Verglasung und das dekorative Messinggehäuse sprechen für eine ältere Tisch- oder Kaminuhr, die genaue Datierung ist ohne Zifferblatt, Werk und Rückseite aber unsicher.",
+  "period_reason": "Die Kombination aus Messinggehäuse, dekorativer Aufhängung und Glasdom wirkt historisch, aber ohne Zifferblatt und Werk ist die Datierung nur grob möglich.",
   "reproduction_risk": "medium",
   "authenticity_signals": [
-   "Pendel und mechanischer Aufbau passen zu älteren Tischuhren",
-   "Glassturz und Messing wirken plausibel für das genannte Zeitfenster",
-   "Auf dem Foto sind keine eindeutigen Marken oder Werkdetails erkennbar",
-   "Der Zustand und die Verarbeitung lassen sich nur eingeschränkt beurteilen, daher ist auch eine spätere Nachfertigung möglich"
+   "Messinggehäuse mit alter wirkender Patina",
+   "Glasglocke als typischer Staubschutz",
+   "Marke/Zifferblatt nicht sichtbar, daher Originalität nicht prüfbar",
+   "Gleichmäßige Oberflächen und unklare Details könnten auch für spätere Nachfertigung sprechen"
   ],
   "marks": [],
   "checklist": [
    {
     "id": "maker_mark",
     "title": "Hersteller- oder Werkmarke suchen",
-    "where": "am Uhrwerk, an der Rückseite des Werkes und auf dem Zifferblatt",
-    "why": "Eine lesbare Marke kann Hersteller, Herkunft und Wert deutlich verändern",
+    "where": "Am Zifferblatt, Werk, Rückwand und an der Unterseite des Sockels",
+    "why": "Ein lesbarer Hersteller kann die Uhr deutlich genauer datieren und den Wert stark verändern.",
     "status": "not_visible"
    },
    {
     "id": "signature",
-    "title": "Signatur oder Gravur prüfen",
-    "where": "auf Zifferblatt, Rückplatte, Sockel oder innen am Gehäuse",
-    "why": "Manche Uhren sind signiert oder nummeriert; das hilft bei der Einordnung",
+    "title": "Signatur oder Modellbezeichnung prüfen",
+    "where": "Auf Zifferblatt, Rückseite des Werks oder innen am Gehäuse",
+    "why": "Hilft, echte Serienware von späteren Nachbauten zu unterscheiden.",
     "status": "not_visible"
    },
    {
     "id": "construction",
-    "title": "Werk und Befestigung ansehen",
-    "where": "unter dem Glassturz und an der Rückseite des Uhrwerks",
-    "why": "Schrauben, Lager und Aufbau zeigen oft Alter und ob Teile ersetzt wurden",
-    "status": "unclear"
-   },
-   {
-    "id": "material",
-    "title": "Material des Gehäuses prüfen",
-    "where": "am Sockel und an den sichtbaren Metallteilen",
-    "why": "Massives Messing, vergoldete Teile oder einfache Nachfertigungen wirken sich stark auf den Wert aus",
+    "title": "Werk und Aufhängung fotografieren",
+    "where": "Unter der Glocke, seitlich am Werk und an der Befestigung",
+    "why": "Die Konstruktion zeigt, ob es eine echte Uhr mit Originalwerk oder nur ein Dekorationsobjekt ist.",
     "status": "unclear"
    },
    {
     "id": "damage",
-    "title": "Vollständigkeit und Schäden prüfen",
-    "where": "am Glassturz, am Pendel und am Sockelrand",
-    "why": "Risse, Chips oder fehlende Teile senken den Preis deutlich",
+    "title": "Glas auf Chips und Risse prüfen",
+    "where": "Am Rand der Glocke und am Sockelrand",
+    "why": "Schäden am Glas senken den Verkaufspreis deutlich.",
     "status": "unclear"
+   },
+   {
+    "id": "label",
+    "title": "Etiketten oder alte Papierreste suchen",
+    "where": "Unterseite des Sockels und innen am Boden",
+    "why": "Reste alter Händler- oder Werkzettel können Herkunft und Alter stützen.",
+    "status": "not_visible"
    }
   ],
   "condition": {
-   "grade": "fair",
+   "grade": "good",
    "damages": [
-    "Foto unscharf; genaue Prüfung von Glas, Werk und eventuellen Schäden nicht möglich"
+    "Das Foto ist unscharf; eventuelle Schäden an Zifferblatt, Werk und Glas sind nicht beurteilbar."
    ],
-   "summary": "Der Zustand wirkt grundsätzlich ordentlich, aber wegen der begrenzten Sicht kann nur eine grobe Einschätzung gegeben werden."
+   "summary": "Insgesamt wirkt das Stück ordentlich erhalten, aber die entscheidenden Teile sind nicht klar sichtbar."
   },
   "value": {
    "low": 80,
@@ -85,26 +95,40 @@
    "currency": "EUR"
   },
   "value_confidence": "low",
-  "value_basis": "Schätzung nach Foto für eine dekorative ältere Tischuhr ohne lesbare Marke; solche Stücke erzielen in Deutschland privat meist nur moderate Preise, abhängig von Funktion, Vollständigkeit und Zustand.",
+  "value_basis": "Die Schätzung basiert nur auf dem sichtbaren Typ einer kleinen Uhr unter Glasdom in unbekanntem Zustand; ohne Marke, Werkfoto und Zifferblatt sind Marktpreise aus Fotovergleich nur grob möglich.",
   "dealer_price": {
-   "low": 180,
+   "low": 200,
    "high": 500
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 180,
+    "high": 350
+   },
+   "used": {
+    "low": 80,
+    "high": 180
+   },
+   "damaged": {
+    "low": 40,
+    "high": 80
+   }
   },
   "appraisal": {
    "recommended": true,
-   "reason": "Eine Vor-Ort-Prüfung ist sinnvoll, weil das Stück repariert, unvollständig oder höherwertig sein könnte und das Foto keine sichere Datierung erlaubt.",
+   "reason": "Ein möglicher Original- oder Markenwert lässt sich ohne Blick auf Werk und Zifferblatt nicht sicher einschätzen.",
    "expert": "specialist_dealer"
   },
   "selling": {
-   "best_channel": "online_auction",
-   "note": "Für funktionierende, vollständige Uhren ist eine Online-Auktion meist sinnvoller als ein Flohmarktverkauf."
+   "best_channel": "specialist_dealer",
+   "note": "Für Uhren dieser Art ist ein Fachhändler oder Uhrenspezialist meist sinnvoller als ein Schnellverkauf."
   },
   "care_tips": [
-   "Nicht selbst reinigen oder polieren, sonst kann die Oberfläche leiden.",
-   "Glassturz und Pendel separat und stoßsicher lagern.",
-   "Vor Feuchtigkeit und direkter Sonne schützen."
+   "Nicht das Messing stark polieren, sonst geht Patina verloren.",
+   "Die Glasglocke nur mit beiden Händen bewegen und nicht auf harten Untergrund stellen.",
+   "Keine Eigenreparatur am Werk; das kann den Wert mindern."
   ],
-  "search_query": "Tischuhr Glassturz Messing",
-  "note": "Die Identifikation bleibt unsicher, weil Zifferblatt, Rückseite und Marken nicht zu sehen sind."
+  "search_query": "Schiffsuhr Glasdom Messing",
+  "note": "Die Identifikation und Datierung bleiben unsicher, weil Zifferblatt, Werk und alle Markierungen nicht sichtbar sind."
  }
 }

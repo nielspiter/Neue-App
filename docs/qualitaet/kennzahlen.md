@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-28 21:32 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-28 21:46 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Stand: 2026-11-28 21:32 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Fangbuch](Fangbuch/kennzahlen.md) | 1 von 18 | – |
 | [Farbsaison](Farbsaison/kennzahlen.md) | 1 von 18 | – |
 | [Formwerk](Formwerk/kennzahlen.md) | 2 von 18 | – |
-| [Fundwert](Fundwert/kennzahlen.md) | 2 von 18 | – |
+| [Fundwert](Fundwert/kennzahlen.md) | 8 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×) |
 | [GainPlate](GainPlate/kennzahlen.md) | 8 von 18 | Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Gruenteller](Gruenteller/kennzahlen.md) | 2 von 18 | – |
 | [Haarbild](Haarbild/kennzahlen.md) | 2 von 18 | – |
