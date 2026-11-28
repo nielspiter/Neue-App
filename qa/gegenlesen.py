@@ -6,12 +6,14 @@ docs/qualitaet/gegenlesen/<Name>.md. Das Modell kritisiert nur. Jede Kritik wird
 übernommen oder mit Begründung verworfen, beides steht in docs/RUNDEN.md.
 
 Anfrage: docs/qualitaet/gegenlesen/anfrage.txt, je Zeile  <Name>: <Datei> <Datei> ...
+Austausch in Runden: Liegt eine Datei aus docs/qualitaet/gegenlesen/ bei (frühere Kritik, Stellungnahme), antwortet
+das Modell als Erwiderung. Höchstens drei Runden je Thema; Schluss, sobald kein Einwand mit Gewicht "hoch" mehr kommt.
 Aufruf: python3 qa/gegenlesen.py   (braucht OPENAI_API_KEY). Kostenbremse: höchstens MAX_AUFTRAEGE je Lauf.
 """
 import datetime, json, os, sys, urllib.error, urllib.request
 
 MAX_AUFTRAEGE = 6
-MAX_ZEICHEN = 60000
+MAX_ZEICHEN = 120000
 MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra"), "gpt-6.2-sol"]
 STUFE = os.environ.get("GEGENLESE_STUFE", "xhigh")
 PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0)}
@@ -36,6 +38,26 @@ Antworte auf Deutsch, in einfacher Sprache, als Markdown. Gliederung:
 ## Was fehlt ganz
 ## Was ich streichen würde
 Sei konkret und nenne Dateiname und Abschnitt. Keine Höflichkeitsformeln. Wenn etwas gut ist, erwähne es nicht.
+"""
+
+
+ERWIDERUNG = """Du bist derselbe unabhängige, sehr kritische Gutachter wie in der Runde davor. Du bekommst:
+deine frühere Kritik, die Stellungnahme der Verfasser dazu (übernommen oder verworfen, mit Begründung) und die
+überarbeiteten Vorgaben. Führe den Austausch weiter, ohne zu wiederholen, was erledigt ist:
+1. Welche deiner Einwände wurden nur scheinbar übernommen (steht im überarbeiteten Text wirklich, was behauptet wird)?
+2. Welche Ablehnungen der Verfasser sind falsch begründet? Halte nur an Einwänden fest, für die du ein neues
+   Argument hast; gib nach, wo die Begründung trägt, und sage das ausdrücklich.
+3. Welche neuen gewichtigen Schwächen sind durch die Überarbeitung entstanden oder dir erst jetzt aufgefallen?
+4. Wenn du einen Abschnitt besser formulieren kannst, schreibe den neuen Wortlaut aus.
+
+Antworte auf Deutsch, einfache Sprache, Markdown. Gliederung:
+## Nur scheinbar übernommen
+## Ablehnungen, denen ich widerspreche (mit neuem Argument)
+## Ablehnungen, die ich akzeptiere
+## Neue gewichtige Einwände
+## Vorschläge im Wortlaut
+## Urteil: Gibt es noch Einwände mit Gewicht "hoch"? (ja/nein, welche)
+Kein Lob, keine Höflichkeitsformeln.
 """
 
 
@@ -68,7 +90,8 @@ def main():
     summe, n = 0.0, 0
     for z in zeilen:
         name, _, rest = z.partition(":")
-        name, text = name.strip(), AUFTRAG
+        # Liegt eine frühere Kritik oder Stellungnahme bei, ist es eine Erwiderungs-Runde.
+        name, text = name.strip(), (ERWIDERUNG if "qualitaet/gegenlesen/" in rest else AUFTRAG)
         for pfad in rest.split():
             if not os.path.exists(pfad):
                 print("fehlt:", pfad, file=sys.stderr)
