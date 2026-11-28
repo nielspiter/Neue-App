@@ -1,76 +1,78 @@
 # Zweitprüfung Restlos
 
-Stand: 2026-11-28 17:02 UTC · Modell: gpt-5.4 · Fotos: 10 · geschätzte Kosten: 0.077 $
+Stand: 2026-11-28 17:03 UTC · Modell: gpt-5.4 · Fotos: 10 · geschätzte Kosten: 0.078 $
 
 Diese Befunde stammen von einem zweiten KI-Modell und sind noch nicht gegengeprüft.
 
 ## Gesamturteil
-Restlos wirkt als frühe, brauchbare Basis, aber im Vergleich zu den besten Apps dieser Nische fehlt noch zu viel im Kernablauf zwischen Foto, Zutaten-Prüfung und ehrlicher Kaufseite. Note: **5/10**.
+Restlos wirkt auf den Fotos wie eine ordentliche, freundliche Basis-App, aber noch nicht wie eine der besten Apps dieser Nische. Im Vergleich zu den stärksten Apps der Kategorie ist das eine **5 von 10**, weil der Kernnutzen schon erkennbar ist, aber wichtige Pflichtteile fehlen oder auf den Fotos nicht klar gezeigt werden.
 
 ## Die 5 größten Schwächen
 
-1. **Bezahlseite ist nicht ehrlich genug**
-   - **Zu sehen auf:** `Restlos-7-bezahlseite.jpg`
-   - **Was:** Es gibt keinen sichtbaren Preis, keinen Zeitraum, keine Testphase und keinen Abbuchungstag.
-   - **Warum es Nutzer stört:** Nutzer wissen nicht, was „Jetzt starten“ kostet und worauf sie sich einlassen. Das wirkt unsicher und kann wie eine Falle wirken.
-   - **Vorschlag:** Direkt auf der Seite klar zeigen: Preis, Abo-Zeitraum, ob es eine Testphase gibt, wann abgebucht wird, und was nach der Testphase passiert.
-
-2. **Ergebnisablauf ist zu starr: Zutaten nicht bearbeitbar**
+1. **Ergebnis und Korrektur sind nicht sauber getrennt**
    - **Zu sehen auf:** `Restlos-4-ergebnis.jpg`
-   - **Was:** Die gefundenen Zutaten erscheinen nur als Chips/Liste. Eine Möglichkeit zum Abwählen, Korrigieren oder Ergänzen ist auf dem Foto nicht zu sehen.
-   - **Warum es Nutzer stört:** Foto-Erkennung ist nie perfekt. Wenn eine Zutat fehlt oder falsch ist, bekommt der Nutzer sofort unpassende Rezepte.
-   - **Vorschlag:** Vor den Rezepten eine bearbeitbare Zutatenliste zeigen: löschen, Menge ändern, ergänzen, dann erst Rezepte neu berechnen.
+   - **Was:** Die App zeigt gefundene Zutaten und darunter sofort Rezepte, aber keine sichtbare Möglichkeit, Zutaten abzuwählen, zu ändern oder neue hinzuzufügen.
+   - **Warum es Nutzer stört:** Wenn die Erkennung falsch oder unvollständig ist, kommen sofort unpassende Rezepte. Das ist gerade bei Resteküche sehr störend.
+   - **Vorschlag:** Zwischen Erkennung und Rezepten eine klare Bearbeitungsstufe einbauen: abhaken, Menge ändern, Zutat ergänzen, dann erst Rezepte laden.
 
-3. **Rezepte sind nicht klar nach „alles da“ und „fehlt noch“ getrennt**
-   - **Zu sehen auf:** `Restlos-4-ergebnis.jpg`, `Restlos-4-rezepte.jpg`
-   - **Was:** Auf den Fotos ist keine klare Zweiteilung der Rezepte zu sehen. Es wirkt wie eine einfache Liste.
-   - **Warum es Nutzer stört:** Der wichtigste Nutzen ist schnelle Klarheit: Was kann ich sofort kochen, und wofür fehlen nur 1 bis 2 Dinge? Diese Entscheidung wird unnötig schwer.
-   - **Vorschlag:** Zwei sichtbare Bereiche einbauen: „Sofort kochbar“ und „Es fehlen noch 1–2 Zutaten“, jeweils deutlich beschriftet und sortiert.
+2. **Rezeptliste wirkt doppelt und wenig sortiert**
+   - **Zu sehen auf:** `Restlos-4-rezepte.jpg`
+   - **Was:** Mehrere Karten sehen gleich aus; derselbe Titel erscheint mehrfach, zum Beispiel „Demo: Zucchini-Feta-Omelett“.
+   - **Warum es Nutzer stört:** Die Liste wirkt wie Platzhalter statt echte Hilfe. Nutzer verstehen nicht, warum ein Rezept mehrfach vorkommt oder welches Rezept zuerst wichtig ist.
+   - **Vorschlag:** Echte Unterschiede je Rezept sichtbar machen und nach Nutzen sortieren, zum Beispiel „alles da“, „es fehlt 1 Zutat“, „rettet heute fällige Zutaten“.
 
-4. **Datenschutz-Aussage ist widersprüchlich und zu pauschal**
+3. **Fortschritt ist nett, aber zu oberflächlich**
+   - **Zu sehen auf:** `Restlos-5-fortschritt.jpg`
+   - **Was:** Es gibt Zähler wie „Gerettete Zutaten“, „Diese Woche“ und „Beste Serie“, aber keine sichtbare Erklärung, wie das berechnet wurde, und kein klarer Geld- oder Mengenbezug.
+   - **Warum es Nutzer stört:** Der Fortschritt fühlt sich spielerisch an, aber nicht belastbar. Nutzer wollen verstehen, was genau sie gerettet haben.
+   - **Vorschlag:** Pro Woche konkret zeigen: welche Zutaten gerettet wurden, wie viele Rezepte gekocht wurden und eine klar als Schätzung markierte Ersparnis.
+
+4. **Datenschutz-Aussage ist widersprüchlich**
    - **Zu sehen auf:** `Restlos-1-fragebogen.jpg`, `Restlos-6-profil.jpg`
    - **Was:** Auf `Restlos-1-fragebogen.jpg` steht „Deine Daten bleiben auf deinem iPhone“. Im Profil auf `Restlos-6-profil.jpg` steht dann genauer, dass Fotos kurz zur Auswertung übertragen werden.
-   - **Warum es Nutzer stört:** Das ist nicht dieselbe Aussage. Nutzer können sich getäuscht fühlen, weil zuerst mehr versprochen wird als später erklärt wird.
-   - **Vorschlag:** Schon vor dem ersten Foto einheitlich und präzise schreiben: Foto wird zur Auswertung kurz übertragen, nicht gespeichert; andere Daten bleiben lokal.
+   - **Warum es Nutzer stört:** Das baut Misstrauen auf. Die erste Aussage klingt strenger, als die spätere Erklärung tatsächlich ist.
+   - **Vorschlag:** Schon vor dem ersten Foto dieselbe ehrliche Formulierung zeigen: Foto wird kurz zur Auswertung übertragen, nicht gespeichert; anderes bleibt lokal.
 
-5. **Fortschritt ist nett, aber noch zu oberflächlich**
-   - **Zu sehen auf:** `Restlos-5-fortschritt.jpg`
-   - **Was:** Zu sehen sind einfache Zähler wie „Gerettete Zutaten 5“, „2/3 Diese Woche“, „Beste Serie 2“. Ein klarer Nutzen in Geld, Menge oder Vergleich ist nicht zu sehen.
-   - **Warum es Nutzer stört:** Solche Zähler motivieren kurz, aber sie zeigen wenig echten Wert. Nutzer wollen sehen, was sie konkret gespart oder gerettet haben.
-   - **Vorschlag:** Fortschritt um klare Wochenwerte erweitern, zum Beispiel „diese Woche 5 Zutaten gerettet“, „ca. x € gespart“ oder „y Mahlzeiten aus Resten gekocht“.
+5. **Bezahlseite ist nicht klar genug**
+   - **Zu sehen auf:** `Restlos-7-bezahlseite.jpg`
+   - **Was:** Die Seite zeigt Vorteile und einen Start-Knopf, aber keinen sichtbaren Preis, keinen Zeitraum, keine Testphase und keinen Abbuchungstag.
+   - **Warum es Nutzer stört:** Nutzer wissen nicht, was „Jetzt starten“ kostet. Das wirkt unsauber und kann wie eine Abo-Falle aussehen.
+   - **Vorschlag:** Direkt über dem Button klar schreiben: Preis, Aboreihe, Testdauer, wann abgebucht wird; zusätzlich einen gut sichtbaren Schließen-Zustand beibehalten.
 
 ## Was fehlt gegenüber dem Soll-Konzept
-- Die zentrale Bearbeitung der erkannten Zutaten vor den Rezepten ist auf `Restlos-4-ergebnis.jpg` **nicht zu sehen**.
-- Eine klare Trennung der Rezepte in „alles da“ und „es fehlen 1 bis 2 Teile“ ist auf `Restlos-4-ergebnis.jpg` und `Restlos-4-rezepte.jpg` **nicht zu sehen**.
-- Ein Vorrat mit geschätzter Haltbarkeit ist auf den gelieferten Fotos **nicht zu sehen**.
-- Eine Einkaufsliste aus fehlenden Teilen ist auf den gelieferten Fotos **nicht zu sehen**.
-- Ein sichtbarer Vorteil „zuerst aufbrauchen“ mit erkennbarer Sortierung nach Verderb ist auf den Fotos **nicht zu sehen**.
-- Eine ehrliche Erklärung zu „mindestens haltbar bis“ gegen „zu verbrauchen bis“ ist auf den Fotos **nicht zu sehen**.
-- Ein Wochennutzen in Euro oder ähnlich klarer Wirkung ist auf `Restlos-5-fortschritt.jpg` **nicht zu sehen**.
-- Eine ausdrückliche Zustimmung vor der ersten KI-Auswertung mit Nennung des Dienstes ist auf den Fotos **nicht zu sehen**.
+- **Bearbeitung der erkannten Zutaten vor den Rezepten** fehlt auf den Fotos; auf `Restlos-4-ergebnis.jpg` sind nur Schilder zu sehen, keine Bearbeitung.
+- **Klare Trennung der Rezepte in „alles da“ und „es fehlen 1 bis 2 Teile“** ist auf `Restlos-4-ergebnis.jpg` und `Restlos-4-rezepte.jpg` nicht zu sehen.
+- **Vorrat mit geschätzter Haltbarkeit** ist auf den bereitgestellten Fotos **nicht zu sehen**.
+- **Einkaufsliste aus fehlenden Teilen** ist auf den Fotos **nicht zu sehen**.
+- **Allergien-Filter** ist auf `Restlos-1-fragebogen-auswahl.jpg` nicht zu sehen; dort ist nur Ernährungsart zu sehen.
+- **„Zuerst aufbrauchen“-Priorisierung bei Rezepten** ist auf den Fotos nicht klar zu sehen.
+- **Unterschied zwischen „mindestens haltbar bis“ und „zu verbrauchen bis“** ist auf den Fotos **nicht zu sehen**.
+- **Wochennutzen in Euro oder klarer Schätzung** ist auf `Restlos-5-fortschritt.jpg` nicht zu sehen.
+- **Sichtbarer Kochmodus** ist auf den Fotos **nicht zu sehen**.
 
 ## Bezahlseite: ehrlich und klar? (Preis, Zeitraum, Testphase, Schließen, Wiederherstellen)
-- **Preis:** auf `Restlos-7-bezahlseite.jpg` **nicht zu sehen**
-- **Zeitraum:** **nicht zu sehen**
-- **Testphase:** **nicht zu sehen**
-- **Abbuchung / Verlängerung:** **nicht zu sehen**
-- **Schließen:** sichtbar, oben links als „X“
-- **Wiederherstellen:** sichtbar, unten als „Wiederherstellen“
-
-Urteil: **Nein, nicht ehrlich und nicht klar genug.** Die Seite zeigt Vorteile und einen Start-Knopf, aber die eigentlichen Kaufdaten fehlen auf dem Foto komplett.
+Auf `Restlos-7-bezahlseite.jpg` ist die Bezahlseite **nicht ehrlich und nicht klar genug**.  
+- **Preis:** nicht zu sehen  
+- **Zeitraum:** nicht zu sehen  
+- **Testphase:** nicht zu sehen  
+- **Abbuchungstag:** nicht zu sehen  
+- **Schließen:** sichtbar, oben links als X  
+- **Wiederherstellen:** sichtbar, unten  
+Positiv ist nur, dass **Schließen** und **Wiederherstellen** sichtbar sind. Der wichtigste Teil fehlt aber: was das Abo kostet und wann Geld abgebucht wird.
 
 ## Apple-Risiken (mögliche Ablehnungsgründe)
-- **Abo-Transparenz-Risiko** auf `Restlos-7-bezahlseite.jpg`: Preis, Zeitraum, Testphase und Abbuchungsinfo fehlen sichtbar.
-- **Datenschutz-/Täuschungs-Risiko** durch widersprüchliche Aussagen auf `Restlos-1-fragebogen.jpg` und `Restlos-6-profil.jpg`: erst „bleiben auf deinem iPhone“, später „Fotos werden kurz übertragen“.
-- **Einwilligungs-Risiko**: Eine ausdrückliche Zustimmung vor dem ersten Foto-Upload an den KI-Dienst ist auf den Fotos **nicht zu sehen**.
-- **Unfertigkeits-Risiko**: Das Soll-Konzept setzt stark auf Foto → Zutaten prüfen → Rezept. Auf den Fotos fehlt der sichtbare Korrektur-Schritt, dadurch kann der Kernablauf unfertig wirken.
+- **Abo-Angaben fehlen auf der Paywall** auf `Restlos-7-bezahlseite.jpg`: Preis, Zeitraum, Testphase und Abbuchungslogik sind nicht sichtbar. Das ist ein klares Risiko für Review und für Regel 3.1.2.
+- **Datenschutz vor dem ersten Foto ist widersprüchlich** zwischen `Restlos-1-fragebogen.jpg` und `Restlos-6-profil.jpg`. Das kann als irreführende Datenaussage problematisch sein.
+- **Ausdrückliche Zustimmung vor erster KI-Übertragung** ist auf den Fotos **nicht zu sehen**. Das ist ein mögliches Risiko nach Apples Datenschutzregeln.
+- **Unklare Premium-Funktion durch Ladefehler** auf `Restlos-7-bezahlseite.jpg`: „Die Abos konnten gerade nicht geladen werden“ zusammen mit „Jetzt starten“ kann als unklare Kaufdarstellung auffallen.
+- **Fremdbezug im Screenshot** auf `Restlos-1-fragebogen.jpg`: oben links steht „Pfotencheck“. Das wirkt wie ein nicht sauber angepasster Build oder Screenshot und macht einen unfertigen Eindruck.
 
 ## Was gut ist und bleiben soll
-1. **Gratis bis zum ersten Nutzen wirkt sichtbar**: `Restlos-3-start.jpg` zeigt „3 gratis“, ohne dass eine Bezahlwand davor zu sehen ist.
-2. **Klare, ruhige Gestaltung**: Die Screens wirken sauber, einfach und leicht lesbar, auch im Dunkelmodus auf `Restlos-8-start-dunkel.jpg`.
-3. **Profil zeigt Wiederherstellen und Daten löschen**: `Restlos-6-profil.jpg` enthält beides sichtbar, das ist gut für Vertrauen und Kontrolle.
+- **Freundliche, ruhige Gestaltung** mit klarer grüner Marke, gut zu sehen auf fast allen Fotos.
+- **Gratis-Nutzen vor dem Kauf ist sichtbar**, besonders auf `Restlos-3-start.jpg` mit „3 gratis“.
+- **Dunkelmodus ist vorhanden**, zu sehen auf `Restlos-8-start-dunkel.jpg`.
 
 ## Übertragbar auf andere Foto-KI-Apps
-1. **Nicht zu früh zu viel versprechen:** Datenschutz muss von Anfang an exakt gleich erklärt werden.
-2. **KI-Ergebnis immer bearbeitbar machen:** Nutzer müssen erkannte Inhalte vor dem Endergebnis korrigieren können.
-3. **Bezahlseite ist Teil des Produkts:** Wenn Preis und Zeitraum fehlen, wirkt selbst eine gute App unseriös.
+- **Nie sofort von Erkennung zu Ergebnis springen**: erst Korrektur erlauben, dann Empfehlungen zeigen.
+- **Datenschutz muss an jeder Stelle gleich formuliert sein**: keine starke Werbeaussage vorne und genauere Einschränkung erst später.
+- **Eine Paywall ohne sichtbaren Preis zerstört Vertrauen sofort**, auch wenn Design und Nutzen gut sind.

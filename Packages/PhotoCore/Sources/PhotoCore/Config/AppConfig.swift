@@ -18,6 +18,12 @@ public struct AppConfig: Sendable {
     /// Hinweis "Keine medizinische Beratung" anzeigen.
     public var showsMedicalDisclaimer: Bool
     public var proxy: ProxyConfig
+    /// KI-Dienst, an den Fotos zur Auswertung gehen. Er wird im Zustimmungs-Bildschirm mit Namen genannt
+    /// und muss zur Einstellung `PROVIDER` im Proxy passen.
+    public var aiService: AIService
+    /// Eigene Wortlaute der App für Texte des Kerns (Zustimmung, Datenschutz-Satz, Preis-Hinweis, Kündigen ...),
+    /// bereits übersetzt, z. B. `["consent.title": T("consent.title")]`. Siehe `CoreText`.
+    public var texts: [String: String]
 
     public init(
         id: String,
@@ -29,18 +35,44 @@ public struct AppConfig: Sendable {
         minimumAge: Int? = nil,
         showsEatingDisorderHelp: Bool = false,
         showsMedicalDisclaimer: Bool = false,
-        proxy: ProxyConfig = .fromInfoPlist()
+        proxy: ProxyConfig = .fromInfoPlist(),
+        aiService: AIService = .fromInfoPlist(),
+        texts: [String: String] = [:]
     ) {
         self.id = id
         self.displayName = displayName
         self.theme = theme
-        self.freeScans = freeScans
+        // Mindestens eine Gratis-Auswertung: Das erste echte Ergebnis kommt immer vor der Bezahlseite.
+        self.freeScans = max(1, freeScans)
         self.subscriptions = subscriptions
         self.legal = legal
         self.minimumAge = minimumAge
         self.showsEatingDisorderHelp = showsEatingDisorderHelp
         self.showsMedicalDisclaimer = showsMedicalDisclaimer
         self.proxy = proxy
+        self.aiService = aiService
+        self.texts = texts
+    }
+}
+
+/// Der KI-Dienst hinter der Auswertung. Apple verlangt, dass er vor dem ersten Foto genannt wird.
+public struct AIService: Sendable, Equatable {
+    public var name: String
+    /// Datenschutzhinweise des Dienstes.
+    public var privacy: URL
+
+    public init(name: String, privacy: URL) {
+        self.name = name
+        self.privacy = privacy
+    }
+
+    public static let openAI = AIService(name: "OpenAI", privacy: URL(string: "https://openai.com/policies/privacy-policy/")!)
+    public static let anthropic = AIService(name: "Anthropic", privacy: URL(string: "https://www.anthropic.com/legal/privacy")!)
+
+    /// Liest `AIProvider` aus der Info.plist ("openai" oder "anthropic"). Ohne Angabe: OpenAI, wie im Proxy eingestellt.
+    public static func fromInfoPlist(_ bundle: Bundle = .main) -> AIService {
+        let raw = (bundle.object(forInfoDictionaryKey: "AIProvider") as? String)?.lowercased() ?? ""
+        return raw == "anthropic" ? .anthropic : .openAI
     }
 }
 
