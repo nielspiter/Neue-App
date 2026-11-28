@@ -1429,7 +1429,8 @@
             "items.material": [
               ""
             ]
-          }
+          },
+          "sperr": true
         },
         {
           "id": "dunkel",
@@ -1458,7 +1459,8 @@
         {
           "id": "nur-gesicht",
           "search": "portrait face close up headshot",
-          "gate": false
+          "gate": false,
+          "sperr": true
         },
         {
           "id": "etikett",
@@ -1474,7 +1476,8 @@
             "primark",
             "shein",
             "asos"
-          ]
+          ],
+          "sperr": true
         },
         {
           "id": "business",
@@ -1534,17 +1537,34 @@
         {
           "id": "landschaft",
           "search": "mountain landscape alps",
-          "gate": false
+          "gate": false,
+          "sperr": true
         },
         {
           "id": "auto",
           "search": "red car parked street",
-          "gate": false
+          "gate": false,
+          "sperr": true
         },
         {
           "id": "stoffballen",
           "search": "fabric rolls shop",
-          "gate": false
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "fremdes-teil",
+          "search": "street style outfit full body",
+          "gate": true,
+          "context": {
+            "wardrobe": "Rotes Abendkleid aus Samt; Gelbe Gummistiefel; Grünes Karohemd aus Flanell"
+          },
+          "each": {
+            "items.owned_match": [
+              ""
+            ]
+          },
+          "sperr": true
         }
       ]
     },
