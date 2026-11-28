@@ -121,6 +121,10 @@ final class FangbuchTests: XCTestCase {
         item.lengthCm = 60
         item.refreshVerdict()
         XCTAssertEqual(item.verdict, .legal)
+        item.species = "Rotfeder"
+        item.refreshVerdict()
+        XCTAssertEqual(item.verdict, .noRule)
+        XCTAssertEqual(CatchRules.unknown(region: "Bayern").minSizeCm, 0)
     }
 
     func testLengthText() {

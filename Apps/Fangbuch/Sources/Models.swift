@@ -71,6 +71,14 @@ struct CatchRules: Codable, Equatable {
     }
 }
 
+extension CatchRules {
+    /// Regeln unbekannt (z. B. nachdem die Art von Hand berichtigt wurde).
+    static func unknown(region: String) -> CatchRules {
+        CatchRules(region: region, minSizeCm: 0, closedSeason: "", closedNow: "unknown", protected: false,
+                   note: T("result.species.changed"))
+    }
+}
+
 // MARK: - Einordnung gegen Schonmaß und Schonzeit (reine Rechenlogik, getestet)
 
 enum Verdict: String, CaseIterable {
@@ -336,6 +344,10 @@ final class Catch {
     /// Nach einer Änderung der Länge die Einordnung neu berechnen.
     func refreshVerdict() {
         guard let analysis else { return }
+        if CatchInsights.speciesKey(species) != CatchInsights.speciesKey(analysis.species.commonName) {
+            verdictRaw = Verdict.noRule.rawValue
+            return
+        }
         verdictRaw = Verdict.evaluate(
             length: lengthCm,
             range: measured ? nil : analysis.lengthLowCm...analysis.lengthHighCm,

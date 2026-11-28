@@ -2,6 +2,7 @@
 "common.close" = "Close";
 "common.cancel" = "Cancel";
 "common.yes" = "Yes";
+"common.save" = "Save";
 "unit.cm" = "%@ cm";
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
@@ -13,7 +14,7 @@
 "q.welcome.sub" = "Photograph your catch, the app does the rest.";
 "q.welcome.b1" = "Species and length in seconds";
 "q.welcome.b2" = "Minimum size and closed season for your region as a guide";
-"q.welcome.b3" = "Logbook, records and bait stats, all only on your iPhone";
+"q.welcome.b3" = "Logbook, records and bait stats stay on your iPhone. Only the photo is sent briefly for the check and is not stored.";
 "q.state.title" = "Where do you usually fish?";
 "q.state.sub" = "Minimum sizes and closed seasons differ by region.";
 "q.water.title" = "Which waters?";
@@ -96,7 +97,7 @@
 "plan.pack.3" = "Unhooking mat and forceps";
 "plan.pack.4" = "Wet cloth for careful release";
 "plan.rules.note" = "Minimum sizes and closed seasons are guidance without guarantee. Your local fishing law and water rules always apply.";
-"plan.cta" = "Continue";
+"plan.cta" = "Open my logbook";
 "paywall.headline" = "Every catch identified and measured";
 "paywall.sub" = "Unlimited species checks, size estimates and minimum size checks.";
 "paywall.b.scans" = "Identify species";
@@ -109,6 +110,7 @@
 "scan.tip.1" = "Lay the fish flat on its side, the whole fish must be visible.";
 "scan.tip.2" = "A ruler, a hand or the landing net next to it helps with the length.";
 "scan.tip.3" = "Be quick: keep the fish out of the water as briefly as possible.";
+"scan.tip.privacy" = "Privacy: the photo is sent briefly to the AI service for the check and is not stored. Everything else stays on your iPhone.";
 "scan.step.1" = "Identifying species …";
 "scan.step.2" = "Estimating length …";
 "scan.step.3" = "Checking minimum size and closed season …";
@@ -156,7 +158,17 @@
 "result.rules.check" = "No guarantee: your fishing law and water rules always apply. Please check yourself.";
 "result.handling" = "Handling the fish";
 "result.features" = "Identified by";
-"result.alternatives" = "Could also be: %@";
+"result.alternatives.title" = "Easily confused: maybe rather …";
+"result.species.edit" = "Correct species";
+"result.species.edit.d" = "Enter the correct species. You then need to check minimum size and closed season yourself.";
+"result.species.placeholder" = "Species, e.g. rudd";
+"result.species.changed" = "Species corrected by you: please look up minimum size and closed season yourself or take a new photo.";
+"result.species.reset" = "Restore suggestion";
+"result.rules.source" = "Source: AI estimate from %@, not an official table.";
+"detail.species" = "Species";
+"manual.title" = "Catch without photo";
+"manual.button" = "Log without photo";
+"manual.footer" = "Works without signal. Without a photo there is no check and no minimum size: please check yourself.";
 "result.log" = "Into the logbook";
 "result.log.water" = "Water";
 "result.log.water.placeholder" = "Name of the water, e.g. Lake Ammer";

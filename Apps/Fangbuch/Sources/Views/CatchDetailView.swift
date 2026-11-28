@@ -39,6 +39,12 @@ struct CatchDetailView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(T("result.log")).font(theme.heading(.headline))
                         HStack(spacing: 10) {
+                            Image(systemName: "fish").foregroundStyle(theme.accent)
+                            TextField(T("result.species.placeholder"), text: $item.species)
+                                .textInputAutocapitalization(.words)
+                        }
+                        .accessibilityLabel(T("detail.species"))
+                        HStack(spacing: 10) {
                             Image(systemName: "mappin.and.ellipse").foregroundStyle(theme.accent)
                             TextField(T("result.log.water.placeholder"), text: $item.water)
                                 .textInputAutocapitalization(.words)
@@ -83,6 +89,13 @@ struct CatchDetailView: View {
         .screenBackground()
         .navigationTitle(item.species)
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: item.species) { _, new in
+            // Art von Hand berichtigt: die Regeln der KI galten für die alte Art.
+            guard let original = item.analysis?.species.commonName,
+                  CatchInsights.speciesKey(new) != CatchInsights.speciesKey(original) else { return }
+            item.minSizeCm = 0
+            item.verdictRaw = Verdict.noRule.rawValue
+        }
         .onDisappear {
             try? context.save()
             Achievements.evaluate(context: context, badges: badges)

@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Nach dem Fragebogen: "Dein Fangbuch ist bereit". Zeigt Region, Gewässer, Köder, den Ablauf eines Fangs
-/// und was man ans Wasser mitnehmen sollte. Danach geht es zur Bezahlseite (mit Schließen-Knopf).
+/// und was man ans Wasser mitnehmen sollte. Danach geht es direkt ins Fangbuch (Bezahlseite erst nach den Gratis-Fängen).
 struct SeasonPlanView: View {
     @Environment(\.theme) private var theme
     let profile: AnglerProfile

@@ -11,14 +11,15 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 | Ordner / Anzeigename | `Apps/Fangbuch` / „Fangbuch“ |
 | Bundle-ID | `com.nielspiter.fangbuch` |
 | Proxy-ID | `fishing` (`proxy/src/recipes/fishing.ts`) |
-| Abos | `fangbuch.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `fangbuch.premium.monthly` (4,99 €), `fangbuch.premium.weekly` (1,99 €) |
+| Abos | `fangbuch.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `fangbuch.premium.monthly` (4,99 €); bewusst **kein Wochenabo** |
 | Gratis | 3 Fänge bestimmen; Fangbuch, Rekorde, Köder-Statistik und Fangliste bleiben ohne Abo nutzbar |
-| Aufbau | Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → Bezahlseite, Bezahlseite „Vergleich“, Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
+| Aufbau | Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), Bezahlseite „Vergleich“, Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
 | Farben | Schilfoliv `#4D6A1F`, Blinker-Gold `#E0A21B` |
 
 ## Eigener Nutzen
 - **Fangkarte mit Messbrett:** Länge als Balken auf einem Maßband, Schätzspanne dahinter, Schonmaß als rote Linie.
   Einordnung in Farbe: maßig, knapp (nachmessen), untermaßig, Schonzeit, ganzjährig geschützt, kein Schonmaß bekannt.
+- **Art berichtigen:** Verwechslungs-Arten als Knöpfe („doch eher …“) oder Namen von Hand; danach gelten die Regeln der KI nicht mehr und die App sagt das.
 - **Selbst nachgemessen:** Länge per Regler eintragen, die Einordnung rechnet auf dem iPhone sofort neu.
 - **Region aus dem Fragebogen:** alle 16 Bundesländer, Österreich, Schweiz. Datum geht mit, damit die Schonzeit passt.
 - **Zusatzfotos:** Foto auf dem Maßband (genauere Länge) und Detailfoto (sicherere Art).
@@ -38,4 +39,5 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - Name und Anschrift in `docs/fangbuch/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 
 ## Wünsche an den Kern
-- Keine.
+- Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21).
+- Tägliche Gratis-Auswertung statt fester Gesamtzahl (Messlatte B6.4).

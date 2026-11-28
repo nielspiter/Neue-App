@@ -12,6 +12,7 @@ struct WaterView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @AppStorage(WaterView.waterKey) private var water = ""
     @AppStorage(Bait.storageKey) private var baitRaw = Bait.other.rawValue
+    @State private var showManual = false
     let onScan: () -> Void
     let onShowLog: () -> Void
 
@@ -33,6 +34,7 @@ struct WaterView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.water"))
+            .sheet(isPresented: $showManual) { ManualEntryView() }
         }
     }
 
@@ -62,6 +64,8 @@ struct WaterView: View {
                 }
                 Button(action: onScan) { Label(T("scan.button"), systemImage: "fish.fill") }
                     .buttonStyle(.primary)
+                Button { showManual = true } label: { Label(T("manual.button"), systemImage: "square.and.pencil") }
+                    .buttonStyle(.secondary)
                 if !core.purchases.hasAccess {
                     InfoPill(T("water.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
                 }

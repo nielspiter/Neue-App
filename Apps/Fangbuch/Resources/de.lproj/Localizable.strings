@@ -2,6 +2,7 @@
 "common.close" = "Schließen";
 "common.cancel" = "Abbrechen";
 "common.yes" = "Ja";
+"common.save" = "Sichern";
 "unit.cm" = "%@ cm";
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
@@ -13,7 +14,7 @@
 "q.welcome.sub" = "Fang aufs Foto, Rest erledigt Fangbuch.";
 "q.welcome.b1" = "Fischart und Länge in Sekunden";
 "q.welcome.b2" = "Schonmaß und Schonzeit für deine Region als Hinweis";
-"q.welcome.b3" = "Fangbuch, Rekorde und Köder-Statistik, alles nur auf deinem iPhone";
+"q.welcome.b3" = "Fangbuch, Rekorde und Köder-Statistik bleiben auf deinem iPhone. Nur das Foto wird zur Auswertung kurz übertragen und nicht gespeichert.";
 "q.state.title" = "Wo angelst du meistens?";
 "q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden.";
 "q.water.title" = "An welchen Gewässern?";
@@ -96,7 +97,7 @@
 "plan.pack.3" = "Abhakmatte und Lösezange";
 "plan.pack.4" = "Nasses Tuch für schonendes Zurücksetzen";
 "plan.rules.note" = "Schonmaß und Schonzeit sind Hinweise ohne Gewähr. Es gelten immer die Fischereiordnung deines Landes und die Regeln deines Gewässers.";
-"plan.cta" = "Weiter";
+"plan.cta" = "Zum Fangbuch";
 "paywall.headline" = "Jeder Fang bestimmt und gemessen";
 "paywall.sub" = "Unbegrenzt Fische bestimmen, Länge schätzen und Schonmaß prüfen.";
 "paywall.b.scans" = "Fischart bestimmen";
@@ -109,6 +110,7 @@
 "scan.tip.1" = "Lege den Fisch flach und seitlich hin, der ganze Fisch muss zu sehen sein.";
 "scan.tip.2" = "Ein Maßband, eine Hand oder der Kescher daneben hilft bei der Länge.";
 "scan.tip.3" = "Schnell sein: Der Fisch soll so kurz wie möglich an der Luft sein.";
+"scan.tip.privacy" = "Datenschutz: Das Foto wird zur Auswertung kurz an den KI-Dienst übertragen und nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
 "scan.step.1" = "Erkenne die Fischart …";
 "scan.step.2" = "Schätze die Länge …";
 "scan.step.3" = "Prüfe Schonmaß und Schonzeit …";
@@ -156,7 +158,17 @@
 "result.rules.check" = "Ohne Gewähr: Fischereiordnung und Gewässerordnung gehen immer vor. Bitte selbst prüfen.";
 "result.handling" = "Umgang mit dem Fisch";
 "result.features" = "Erkannt an";
-"result.alternatives" = "Ähnlich wären: %@";
+"result.alternatives.title" = "Verwechslungsgefahr: doch eher …";
+"result.species.edit" = "Art berichtigen";
+"result.species.edit.d" = "Trag die richtige Fischart ein. Schonmaß und Schonzeit musst du dann selbst prüfen.";
+"result.species.placeholder" = "Fischart, z. B. Rotfeder";
+"result.species.changed" = "Art von dir berichtigt: Schonmaß und Schonzeit bitte selbst nachschlagen oder neu fotografieren.";
+"result.species.reset" = "Vorschlag wiederherstellen";
+"result.rules.source" = "Stand: KI-Einschätzung vom %@, keine amtliche Tabelle.";
+"detail.species" = "Fischart";
+"manual.title" = "Fang ohne Foto";
+"manual.button" = "Ohne Foto eintragen";
+"manual.footer" = "Klappt auch ohne Netz. Ohne Foto gibt es keine Auswertung und kein Schonmaß: bitte selbst prüfen.";
 "result.log" = "Ins Fangbuch";
 "result.log.water" = "Gewässer";
 "result.log.water.placeholder" = "Name des Gewässers, z. B. Ammersee";

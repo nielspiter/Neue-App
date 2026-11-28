@@ -28,12 +28,19 @@ struct CatchResultView: View {
     @State private var saved = false
     @State private var newRecord = false
     @State private var prepared = false
+    /// Vom Nutzer berichtigte Art (`nil` = KI-Vorschlag).
+    @State private var speciesOverride: String?
+    @State private var editingSpecies = false
+    @State private var speciesDraft = ""
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
 
     private var length: Double { measuredOn ? measuredLength : analysis.lengthCm }
     private var range: ClosedRange<Double>? { measuredOn ? nil : analysis.lengthLowCm...analysis.lengthHighCm }
-    private var verdict: Verdict { Verdict.evaluate(length: length, range: range, rules: analysis.rules) }
+    private var speciesName: String { speciesOverride ?? analysis.species.commonName }
+    /// Nach einer Berichtigung der Art gelten die Regeln der KI nicht mehr: dann "kein Schonmaß bekannt".
+    private var rules: CatchRules { speciesOverride == nil ? analysis.rules : CatchRules.unknown(region: analysis.rules.region) }
+    private var verdict: Verdict { Verdict.evaluate(length: length, range: range, rules: rules) }
 
     var body: some View {
         NavigationStack {
@@ -59,6 +66,13 @@ struct CatchResultView: View {
             if newRecord { ConfettiView().allowsHitTesting(false) }
         }
         .onAppear(perform: prepare)
+        .alert(T("result.species.edit"), isPresented: $editingSpecies) {
+            TextField(T("result.species.placeholder"), text: $speciesDraft)
+            Button(T("common.save")) { setSpecies(speciesDraft) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("result.species.edit.d"))
+        }
     }
 
     private var content: some View {
@@ -97,9 +111,18 @@ struct CatchResultView: View {
                     .font(theme.font(.caption, weight: .semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(.ultraThinMaterial, in: Capsule())
-                Text(analysis.species.commonName)
-                    .font(theme.heading(.largeTitle))
-                if !analysis.species.latinName.isEmpty {
+                Button {
+                    speciesDraft = speciesName
+                    editingSpecies = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(speciesName).font(theme.heading(.largeTitle)).multilineTextAlignment(.leading)
+                        Image(systemName: "pencil").font(.footnote)
+                    }
+                }
+                .foregroundStyle(.white)
+                .accessibilityHint(T("result.species.edit"))
+                if speciesOverride == nil, !analysis.species.latinName.isEmpty {
                     Text(analysis.species.latinName).font(theme.font(.subheadline)).italic().opacity(0.85)
                 }
             }
@@ -133,7 +156,7 @@ struct CatchResultView: View {
                         }
                     }
                 }
-                MeasureBoard(length: length, range: range, minSize: analysis.rules.minSizeCm)
+                MeasureBoard(length: length, range: range, minSize: rules.minSizeCm)
                 if !measuredOn {
                     Text(T("result.range", CatchInsights.cm(analysis.lengthLowCm), CatchInsights.cm(analysis.lengthHighCm)))
                         .font(theme.font(.footnote, weight: .semibold))
@@ -164,6 +187,11 @@ struct CatchResultView: View {
     private var rulesCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
+                if speciesOverride != nil {
+                    Label(T("result.species.changed"), systemImage: "arrow.triangle.2.circlepath")
+                        .font(theme.font(.footnote, weight: .semibold))
+                        .foregroundStyle(.orange)
+                }
                 HStack {
                     Text(T("result.rules")).font(theme.heading(.headline))
                     Spacer()
@@ -172,17 +200,20 @@ struct CatchResultView: View {
                     }
                 }
                 KeyValueRow(T("result.rules.min"),
-                            value: analysis.rules.minSizeCm > 0 ? CatchInsights.cm(analysis.rules.minSizeCm) : T("result.rules.none"),
+                            value: rules.minSizeCm > 0 ? CatchInsights.cm(rules.minSizeCm) : T("result.rules.none"),
                             systemImage: "ruler")
                 KeyValueRow(T("result.rules.season"),
-                            value: analysis.rules.closedSeason.isEmpty ? T("result.rules.none") : analysis.rules.closedSeason,
+                            value: rules.closedSeason.isEmpty ? T("result.rules.none") : rules.closedSeason,
                             systemImage: "calendar")
-                if analysis.rules.protected {
+                if rules.protected {
                     KeyValueRow(T("result.rules.protected"), value: T("common.yes"), systemImage: "nosign")
                 }
-                if !analysis.rules.note.isEmpty {
-                    Text(analysis.rules.note).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                if !rules.note.isEmpty {
+                    Text(rules.note).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
+                Text(T("result.rules.source", Date.now.formatted(date: .abbreviated, time: .omitted)))
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
                 Label(T("result.rules.check"), systemImage: "exclamationmark.triangle.fill")
                     .font(theme.font(.footnote, weight: .semibold))
                     .foregroundStyle(.orange)
@@ -214,9 +245,24 @@ struct CatchResultView: View {
                     FlowLayout(spacing: 6) { ForEach(analysis.features, id: \.self) { Chip($0, systemImage: "eye") } }
                 }
                 if !analysis.species.alternatives.isEmpty {
-                    Text(T("result.alternatives", analysis.species.alternatives.joined(separator: ", ")))
-                        .font(theme.font(.footnote))
-                        .foregroundStyle(.secondary)
+                    Text(T("result.alternatives.title")).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.secondary)
+                    FlowLayout(spacing: 6) {
+                        ForEach(analysis.species.alternatives, id: \.self) { name in
+                            Button { setSpecies(name) } label: {
+                                Label(name, systemImage: speciesOverride == name ? "checkmark.circle.fill" : "arrow.triangle.swap")
+                                    .font(theme.font(.footnote, weight: .semibold))
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(saved)
+                        }
+                        if speciesOverride != nil {
+                            Button { setSpecies(analysis.species.commonName) } label: {
+                                Text(T("result.species.reset")).font(theme.font(.footnote))
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(saved)
+                        }
+                    }
                 }
             }
         }
@@ -303,8 +349,13 @@ struct CatchResultView: View {
     private func save() {
         guard !saved, analysis.isUsable else { return }
         let existing = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
-        let record = CatchInsights.isNewRecord(species: analysis.species.commonName, lengthCm: length, among: existing)
-        let item = Catch(analysis: analysis, lengthCm: length, measured: measuredOn, bait: bait, water: water,
+        var stored = analysis
+        if let speciesOverride {
+            stored.species = SpeciesInfo(commonName: speciesOverride, latinName: "", family: "", confidence: "medium", alternatives: [])
+            stored.rules = rules
+        }
+        let record = CatchInsights.isNewRecord(species: speciesName, lengthCm: length, among: existing)
+        let item = Catch(analysis: stored, lengthCm: length, measured: measuredOn, bait: bait, water: water,
                          released: released, photo: ImagePrep.thumbnailJPEG(image))
         context.insert(item)
         try? context.save()
@@ -318,6 +369,17 @@ struct CatchResultView: View {
         }
         core.notePositiveMoment()
         Achievements.evaluate(context: context, badges: badges, newRecord: record)
+    }
+}
+
+extension CatchResultView {
+    fileprivate func setSpecies(_ name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !saved, !trimmed.isEmpty else { return }
+        Haptics.tick()
+        withAnimation {
+            speciesOverride = trimmed.caseInsensitiveCompare(analysis.species.commonName) == .orderedSame ? nil : trimmed
+        }
     }
 }
 

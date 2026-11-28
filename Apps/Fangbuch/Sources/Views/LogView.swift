@@ -8,6 +8,7 @@ struct LogView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @State private var speciesFilter: String?
+    @State private var showManual = false
     let onScan: () -> Void
 
     private var filtered: [Catch] {
@@ -39,7 +40,11 @@ struct LogView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.log"))
+            .sheet(isPresented: $showManual) { ManualEntryView() }
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showManual = true } label: { Label(T("manual.title"), systemImage: "plus") }
+                }
                 if !catches.isEmpty {
                     ToolbarItem(placement: .topBarLeading) { filterMenu }
                     ToolbarItem(placement: .topBarTrailing) {
