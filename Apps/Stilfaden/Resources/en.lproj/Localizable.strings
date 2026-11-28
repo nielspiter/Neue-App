@@ -1,4 +1,16 @@
 /* Stilfaden */
+"ask.title" = "Ask a follow-up";
+"ask.outfit.1" = "What would you swap?";
+"ask.outfit.2" = "How to make it dressier?";
+"ask.outfit.3" = "Does it work for the office?";
+"ask.piece.1" = "What else does it go with?";
+"ask.piece.2" = "How to style it in winter?";
+"ask.piece.3" = "How do I care for it?";
+"ask.placeholder" = "Your own question about this photo";
+"ask.send" = "Send question";
+"ask.footer" = "Follow-ups use no check. %d left for this photo.";
+"ask.none.left" = "All follow-ups for this photo are used. Continue with a new photo.";
+"ask.failed" = "No answer came back. Please try again.";
 "today.plan.tomorrow" = "Plan for tomorrow";
 "today.plan.today" = "Planned for today";
 "today.plan.drop" = "Not today";

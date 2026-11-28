@@ -286,7 +286,7 @@ Foto, Outfit mit Muster, Kleid, Spiegel-Selfie), Laienfrage an die allgemeine KI
 Was würdest du ändern?“. Verglichen wird, was am Ende in der Hand liegt. Erwarteter Vorteil Stilfaden: Tipps aus dem
 eigenen Schrank statt Kaufideen, kein Körperurteil, gespeichert und gezählt. Durchführung: Test-Strang (angefragt).
 
-**Nachfragen zum Ergebnis (Nr. 32):** offen; nächste Runde („Warum?“ und „Was statt …?“ als Folgefrage mit demselben Foto).
+**Nachfragen zum Ergebnis (Nr. 32):** gebaut, siehe Vorlagen-Blatt.
 
 ## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
 
@@ -310,7 +310,7 @@ Fits und Stylebook (Kalender, Freistellen).
 | Outfit für morgen vormerken, morgens mit einem Tipper tragen | Whering | gebaut (`PlanStore`, Test) |
 | Collage einer Kombi als Bild teilen | Fits, GetWardrobe | gebaut (`CollageExport`, auf dem Gerät) |
 | Wochenplan über mehrere Tage | Whering | fehlt (Vormerken nur für morgen) |
-| Nachfragen zum Ergebnis („Warum?“, „Was statt …?“) | allgemeine KI | fehlt |
+| Nachfragen zum Ergebnis („Was würdest du tauschen?“, eigene Frage) | allgemeine KI | gebaut (`FollowUpSection`, 3 je Foto, kostet keinen Check, Proxy-Test) |
 
 **Weggelassene Nachteile:** Obergrenze nach der Eingabearbeit, KI-Guthaben, Wochenabo, Körpertyp und Noten, Anprobe
 im Bild, Postfach durchsuchen, Gemeinschaft und Läden, Konto-Pflicht, Bezahlseite vor dem ersten Ergebnis.

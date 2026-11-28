@@ -15,10 +15,12 @@ struct OutfitAnalysis: Codable, Equatable {
     var note: String
     /// Nur beim Kauf-Check: passt das Teil zum eigenen Schrank? Fehlt bei älteren Ergebnissen.
     var buyCheck: BuyCheck?
+    /// Antwort auf eine Nachfrage zum Ergebnis; leer oder fehlend ohne Nachfrage.
+    var answer: String?
 
     enum CodingKeys: String, CodingKey {
         case isClothing = "is_clothing", items, detectedOccasion = "detected_occasion", rating, strengths
-        case improvements, pairings, careTip = "care_tip", note, buyCheck = "buy_check"
+        case improvements, pairings, careTip = "care_tip", note, buyCheck = "buy_check", answer
     }
 
     var isUsable: Bool { isClothing && !items.isEmpty }

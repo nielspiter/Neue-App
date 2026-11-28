@@ -72,6 +72,8 @@ Empfänger: Vermittler (Cloudflare Worker, speichert nichts) und von dort der KI
 | wardrobe | Namen der eigenen Teile, höchstens 290 Zeichen, keine Preise, keine Fotos | wenn der Schrank Teile hat | Wiedererkennen und Kombis nur aus Vorhandenem |
 | description | freiwilliger eigener Satz | nur wenn eingetragen | Zusatzwissen |
 | corrections | Korrekturen an erkannten Teilen | nur bei „Neu auswerten“ | A11 |
+| question, previous | eigene Nachfrage (höchstens 280 Zeichen) und Kurzfassung des ersten Ergebnisses | nur bei „Nachfragen“ | Nachfragen zum Ergebnis |
+| mode = buy | Kauf-Check statt Outfit-Rückmeldung | nur beim Kauf-Check | Abgleich mit dem Schrank |
 
 Nicht gesendet: Preise, Trage-Zählungen, Verlauf, Fotos aus dem Schrank, Alter, Körperangaben. Urteilsfärbend wäre am
 ehesten `goal` („wohler fühlen“, „schicker wirken“); es steuert nur die Tipps, das Rezept bewertet Stufen nach Kleidung,

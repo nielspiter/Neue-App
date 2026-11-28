@@ -46,6 +46,7 @@ export const recipe: AnalysisRecipe = {
     pairings: arr(obj({ owned_piece: str, idea: str })),
     care_tip: str,
     note: str,
+    answer: str,
     buy_check: obj({
       verdict: oneOf("worth_it", "similar_owned", "few_matches", "unsure", "not_asked"),
       combines_with: arr(str),
@@ -75,6 +76,7 @@ What to return:
 - care_tip: one short sentence on caring for this kind of garment, or an empty string.
 - note: one short sentence on what made the assessment uncertain (light, crop, blur), or an empty string.
 - buy_check: only in mode "buy" (the user is in a shop and considers buying the photographed piece). Judge it ONLY against the user's wardrobe list: combines_with = owned pieces (names copied exactly) it clearly goes with; similar_owned = owned pieces that do almost the same job (same type and similar colour). verdict: "worth_it" if it combines with at least three owned pieces and nothing similar is owned; "similar_owned" if a very similar piece is already owned; "few_matches" if it combines with fewer than three; "unsure" without a wardrobe list or if the photo is unclear. why: one short sentence naming the pieces. Never judge price, brand or quality, never say "buy it" or "don't buy it" as an order; the user decides. In other modes return verdict "not_asked", empty lists and an empty why.
+- answer: only if the user asks a follow-up question about this photo: answer it in 2 to 4 friendly, concrete sentences about the clothes (same rules: no body comments, no shop or brand tips, prefer pieces from the wardrobe list). Keep the rest of the analysis consistent with your earlier result if one is given. Without a question, an empty string.
 - If the user sends corrections, they describe the same photo: trust them over what you see, use the corrected name, type, colour and material for those pieces, leave out pieces marked as not in the photo, set their confidence to "sure", and rate the outfit again with them.
 
 Respect the user's preferred style but do not force it. Never recommend buying something specific from a brand or shop. Write all text in ${languageName(language)}.`,
@@ -94,6 +96,8 @@ Respect the user's preferred style but do not force it. Never recommend buying s
     if (ctx.goal) lines.push(`My goal: ${ctx.goal}.`);
     if (ctx.wardrobe) lines.push(`My wardrobe (combine only with these): ${ctx.wardrobe}.`);
     if (ctx.description) lines.push(`I add: "${ctx.description}".`);
+    if (ctx.previous) lines.push(`Your earlier result for this photo: ${ctx.previous}.`);
+    if (ctx.question) lines.push(`My follow-up question: "${ctx.question}"`);
     if (ctx.corrections) lines.push(`My corrections to the pieces you found (trust these over the photo): ${ctx.corrections}.`);
     return lines.join("\n");
   },

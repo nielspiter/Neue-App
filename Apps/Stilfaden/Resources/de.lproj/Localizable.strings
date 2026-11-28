@@ -1,4 +1,16 @@
 /* Stilfaden */
+"ask.title" = "Nachfragen";
+"ask.outfit.1" = "Was würdest du tauschen?";
+"ask.outfit.2" = "Wie wird es schicker?";
+"ask.outfit.3" = "Passt das auch fürs Büro?";
+"ask.piece.1" = "Wozu passt das noch?";
+"ask.piece.2" = "Wie style ich es im Winter?";
+"ask.piece.3" = "Wie pflege ich es?";
+"ask.placeholder" = "Eigene Frage zu diesem Foto";
+"ask.send" = "Frage senden";
+"ask.footer" = "Nachfragen kosten keinen Check. Noch %d für dieses Foto.";
+"ask.none.left" = "Für dieses Foto sind alle Nachfragen verbraucht. Mit einem neuen Foto geht es weiter.";
+"ask.failed" = "Darauf kam gerade keine Antwort. Versuch es bitte noch einmal.";
 "today.plan.tomorrow" = "Für morgen vormerken";
 "today.plan.today" = "Für heute vorgemerkt";
 "today.plan.drop" = "Doch nicht";

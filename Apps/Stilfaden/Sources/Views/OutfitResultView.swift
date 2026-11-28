@@ -30,6 +30,7 @@ struct OutfitResultView: View {
     @State private var prepared = false
     @State private var current: OutfitAnalysis?
     @State private var reruns = 0
+    @State private var questions = 0
     @State private var showCorrect = false
 
     /// Ergebnis nach Korrekturen, sonst das ursprüngliche.
@@ -91,6 +92,9 @@ struct OutfitResultView: View {
                 }
                 LookReport(analysis: shown, isPiece: isPiece, ownedNames: Set(garments.map { $0.name.lowercased() }))
                 piecesCard
+                if !isDemo {
+                    FollowUpSection(isPiece: isPiece, questionsLeft: Corrections.maxQuestions - questions, ask: askFollowUp)
+                }
                 Text(T("result.only.clothes")).font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 20)
@@ -218,6 +222,24 @@ struct OutfitResultView: View {
             return nil
         } catch {
             return error.localizedDescription
+        }
+    }
+
+    /// Nachfrage mit demselben Foto; zählt nicht als neue Auswertung, höchstens `Corrections.maxQuestions`-mal.
+    private func askFollowUp(_ question: String) async -> Result<String, FollowUpSection.FollowUpError> {
+        let jpegs = (images.isEmpty ? [image] : images).compactMap { ImagePrep.uploadJPEG($0) }
+        guard questions < Corrections.maxQuestions, !jpegs.isEmpty else { return .failure(.init(message: T("ask.failed"))) }
+        var request = requestContext
+        request["question"] = question
+        request["previous"] = String((shown.rating.verdict + ". " + shown.rating.summary).prefix(290))
+        do {
+            let reply = try await core.analysis.analyze(OutfitAnalysis.self, imagesJPEG: jpegs, context: request)
+            let answer = (reply.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !answer.isEmpty else { return .failure(.init(message: T("ask.failed"))) }
+            questions += 1
+            return .success(answer)
+        } catch {
+            return .failure(.init(message: error.localizedDescription))
         }
     }
 
