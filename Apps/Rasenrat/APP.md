@@ -78,6 +78,8 @@ erfolgt und der Vermittler keine Fotos protokolliert. Bis dahin gilt A17 als „
 - Name und Anschrift in `docs/rasenrat/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 
 ## Wünsche an den Kern
+- Beispielpreise auf der Bezahlseite (`PlanOffer.samples`) zeigen fest „3 Tage“; bitte `config.trialDays` nehmen (Rasenrat: 7).
+- Knopfstil `.secondary`: Akzentfarbe auf 12 % Akzent-Hintergrund ist im dunklen Modus schwach; Rasenrat hellt den Akzent im dunklen Modus selbst auf.
 - A21: erledigt durch Kern-Runde 1 (Zustimmungs-Seite vor der ersten Auswertung).
 - B6.4 / P7: tägliche Gratis-Auswertung zusätzlich zu den ersten Gratis-Auswertungen.
 - A11: „Neu auswerten“ mit demselben Foto nach geänderten Angaben, ohne neue Gratis-Auswertung zu verbrauchen.

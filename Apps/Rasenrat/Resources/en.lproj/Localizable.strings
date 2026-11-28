@@ -123,7 +123,7 @@
 "home.history" = "History";
 "home.history.untitled" = "Check";
 "calendar.title" = "Care calendar";
-"calendar.year" = "Lawn year %d";
+"calendar.year" = "Lawn year %@";
 "calendar.year.d" = "%1$d of %2$d steps done";
 "calendar.now" = "Now";
 "calendar.focus" = "Key for you";
@@ -247,7 +247,7 @@
 "calendar.limeAfterTest" = "Lime only if the test says so: open calculator";
 "calendar.source" = "General guide values for central Europe, as of %@, not from a verified source. Pack instructions come first. Please check yourself.";
 "calendar.share" = "Share plan";
-"share.title" = "My lawn plan %d";
+"share.title" = "My lawn plan %@";
 "share.sub" = "%1$d m² · %2$@";
 "calc.title" = "Amount calculator";
 "calc.sub" = "Free and without a photo. Calculated on your iPhone.";

@@ -74,7 +74,7 @@ struct CareCalendarView: View {
                     .frame(width: 62, height: 62)
                     .overlay(Text("\(done)").font(.system(.title3, design: .serif, weight: .heavy)))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("calendar.year", year)).font(theme.heading(.headline))
+                    Text(T("calendar.year", String(year))).font(theme.heading(.headline))
                     Text(T("calendar.year.d", done, allTasks.count)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
@@ -304,7 +304,7 @@ struct CalculatorView: View {
 /// Der Jahresplan als Text zum Teilen oder Drucken (frei, auch ohne Abo).
 enum PlanText {
     static func make(tasks: [CareTask], profile: LawnProfile, year: Int) -> String {
-        var lines = [T("share.title", year), T("share.sub", Int(profile.area), T("use.\(profile.use.rawValue)")), ""]
+        var lines = [T("share.title", String(year)), T("share.sub", Int(profile.area), T("use.\(profile.use.rawValue)")), ""]
         for month in 1...12 {
             let monthTasks = CareCalendar.tasks(in: month, of: tasks)
             guard !monthTasks.isEmpty else { continue }

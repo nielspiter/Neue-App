@@ -206,6 +206,13 @@ B6.3 erfüllt, B6.4 teilweise (keine tägliche Gratis-Auswertung im Kern).
 Nächste Runde (Reihenfolge): Bildschirmfotos prüfen (A19), Testfotos mit Fallen und Fangfrage (F1, F3, A12),
 „warum jetzt“ je Aufgabe (A8), Rotspitzigkeit und Schneeschimmel benennen (V1), Plan als gestaltetes Blatt (B6.1).
 
+## Bildschirmfotos-Prüfung (Runde 2, 2026-11-28, Stand 292637a)
+
+16 Fotos in `docs/screenshots/Rasenrat-*.jpg` durchgesehen. Gefunden und behoben: Jahreszahl „2.026“ mit
+Tausenderpunkt (Kalender, geteilter Plan); grüne Schrift auf dunklem Grund zu schwach (Akzent im dunklen Modus
+aufgehellt). Offen im Kern: Beispielpreise zeigen „3 Tage“ statt 7. Sonst nichts abgeschnitten, Deutsch vollständig,
+dunkler Modus lesbar. Große Schrift und Vorlesen noch nicht durch Bedienen geprüft (Regel 10).
+
 ## 11. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |

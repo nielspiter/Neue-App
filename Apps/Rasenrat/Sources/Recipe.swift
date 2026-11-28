@@ -6,7 +6,10 @@ enum AppRecipe {
     static let appID = "lawn"
 
     static let theme = Theme(
-        accent: Color(hex: 0x3B6E22),
+        // Im dunklen Modus heller, damit grüne Schrift auf dunklem Grund lesbar bleibt.
+        accent: Color(UIColor { $0.userInterfaceStyle == .dark
+            ? UIColor(red: 0x5A / 255, green: 0x9A / 255, blue: 0x35 / 255, alpha: 1)
+            : UIColor(red: 0x3B / 255, green: 0x6E / 255, blue: 0x22 / 255, alpha: 1) }),
         accentSecondary: Color(hex: 0xD4A72C),
         onAccent: .white,
         fontDesign: .serif,

@@ -123,7 +123,7 @@
 "home.history" = "Verlauf";
 "home.history.untitled" = "Prüfung";
 "calendar.title" = "Pflegekalender";
-"calendar.year" = "Rasenjahr %d";
+"calendar.year" = "Rasenjahr %@";
 "calendar.year.d" = "%1$d von %2$d Schritten erledigt";
 "calendar.now" = "Jetzt";
 "calendar.focus" = "Wichtig für dich";
@@ -247,7 +247,7 @@
 "calendar.limeAfterTest" = "Kalk nur, wenn der Test es sagt: zum Rechner";
 "calendar.source" = "Allgemeine Richtwerte für Mitteleuropa, Stand %@, ohne geprüfte Quelle. Packungsangaben gehen vor. Bitte selbst prüfen.";
 "calendar.share" = "Plan teilen";
-"share.title" = "Mein Rasenplan %d";
+"share.title" = "Mein Rasenplan %@";
 "share.sub" = "%1$d m² · %2$@";
 "calc.title" = "Mengenrechner";
 "calc.sub" = "Gratis und ohne Foto. Gerechnet auf deinem iPhone.";
