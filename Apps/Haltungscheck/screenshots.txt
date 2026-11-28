@@ -12,4 +12,5 @@
 dark
 10-training-dunkel -shotStage 2 -seedDemo YES -startTab train
 light
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
