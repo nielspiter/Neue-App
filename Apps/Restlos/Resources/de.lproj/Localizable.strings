@@ -14,7 +14,7 @@
 "q.diet.vegetarian" = "Vegetarisch";
 "q.diet.vegan" = "Vegan";
 "q.allergies.title" = "Was verträgst du nicht?";
-"q.allergies.sub" = "Diese Zutaten lassen wir in jedem Rezept weg.";
+"q.allergies.sub" = "Restlos bittet die KI, diese Zutaten wegzulassen, und markiert Rezepte, die sie enthalten könnten. Bei einer Allergie bitte trotzdem jede Packung selbst prüfen.";
 "q.allergies.none" = "Nichts davon";
 "q.allergies.gluten" = "Gluten";
 "q.allergies.lactose" = "Laktose";
@@ -153,7 +153,7 @@
 "pantry.group.today" = "Heute verbrauchen";
 "pantry.group.soon" = "In 1 bis 2 Tagen";
 "pantry.group.fine" = "Hält noch";
-"pantry.hint" = "Haltbarkeit ist eine Schätzung aus dem Foto. Im Zweifel: ansehen, riechen, probieren. Nach rechts wischen = verbraucht, nach links = weggeworfen oder länger haltbar.";
+"pantry.hint" = "Haltbarkeit ist eine Schätzung aus dem Foto, das Datum auf der Packung gilt. Antippen = Datum ändern. Nach rechts wischen = verbraucht, nach links = weggeworfen oder länger haltbar.";
 "pantry.add" = "Etwas hinzufügen";
 "pantry.used" = "Verbraucht";
 "pantry.wasted" = "Weggeworfen";
@@ -205,3 +205,20 @@
 "demo.used" = "Paprika|Kartoffeln|Möhren|Brokkoli";
 "demo.wasted" = "Sahne";
 "demo.shopping" = "Nudeln|Basilikum";
+"result.group.complete" = "Alles da";
+"result.group.shopping" = "Es fehlt noch etwas";
+"result.check.title" = "Stimmt das?";
+"result.check.sub" = "Tippe an, was nicht stimmt. Fehlt etwas, schreib es dazu. In den Vorrat kommt nur, was angehakt ist.";
+"result.check.hint" = "Tippen schaltet die Zutat an oder aus";
+"result.check.add" = "Zutat ergänzen";
+"recipe.allergyWarn" = "Kann %@ enthalten. Bitte prüfen.";
+"pantry.dates.title" = "Mindestens haltbar oder zu verbrauchen?";
+"pantry.dates.body" = "„Mindestens haltbar bis“ (Joghurt, Nudeln, Konserven) heißt: Bis dahin garantiert der Hersteller die Qualität, oft ist es danach noch gut. „Zu verbrauchen bis“ (Hackfleisch, frischer Fisch, Geflügel) ist eine Grenze: danach nicht mehr essen. Die Tage in Restlos sind Schätzungen aus dem Foto, das Datum auf der Packung gilt.";
+"pantry.meatWarn" = "Zu verbrauchen bis, danach nicht mehr essen";
+"pantry.meatWarn.long" = "Fleisch, Fisch und rohe Eier: Das Datum auf der Packung gilt. Nach „zu verbrauchen bis“ nicht mehr essen, auch wenn es noch gut aussieht.";
+"pantry.edit" = "Bearbeiten";
+"pantry.edit.hint" = "Öffnet Datum und Menge zum Ändern";
+"pantry.edit.date" = "Verbrauchen bis";
+"pantry.edit.note" = "Restlos hat das Datum aus dem Foto geschätzt. Trag gern das Datum von der Packung ein.";
+"common.done" = "Fertig";
+"home.week.saved" = "Diese Woche gerettet: ca. %@ (Schätzung)";
