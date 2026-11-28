@@ -75,6 +75,8 @@ struct SpaceDetailView: View {
     @Bindable var space: Space
     let onStart: (Space) -> Void
     let onAfter: (Space) -> Void
+    /// Nur für Bildschirmfotos: 1 = gleich die Stapel zeigen.
+    var startSection = 0
 
     @State private var section = 0
     @State private var confirmDelete = false
