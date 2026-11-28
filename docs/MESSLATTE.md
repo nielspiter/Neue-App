@@ -295,6 +295,12 @@ Sperrpunkt). Das widerspricht dem engen Anspruch aus Nr. 13 bis 15 nicht: Eng bl
 Entwarnung, kein Preis ohne Beleg), breit wird das *Werkzeug* rund um die Aufgabe. Eine Funktion, die nur mit einer
 unhaltbaren Aussage möglich wäre, wird nicht nachgebaut, sondern im Soll als bewusst weggelassen begründet.
 
+**27a. Tiefe des Ergebnisses.** Gemessen wird nicht nur, ob eine Funktion vorhanden ist, sondern was der Nutzer
+damit tun kann und wie gehaltvoll das Ergebnis dargestellt ist, verglichen mit den zwei bis drei am engsten
+verwandten Apps (Bildschirm für Bildschirm, aus eigener Bedienung oder Store-Bildern und Videos). Ein Ergebnis aus
+drei Zeilen Text und einer Zahl gilt als oberflächlich. **Reihenfolge der Arbeit (Vorgabe des Inhabers): zuerst
+Funktionslücken und Ergebnis-Tiefe gegenüber dem Führenden schließen, erst danach Politur an Schrift, Bildern und Menü.**
+
 **28. Sichtbar verschiedener Aufbau.** A20 prüft weiter Zielgruppe, Aufgabe und Ergebnis. Zusätzlich gilt nach dem
 Eindruck des Inhabers: Der Hauptbildschirm und der Weg zum Ergebnis folgen der Aufgabe der App, nicht dem Baukasten.
 Eine Verkaufs-App beginnt beim Stapel und endet beim Inserat, eine Korrektur-App beim Blatt und endet bei Erklärung

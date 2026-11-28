@@ -8,6 +8,10 @@ Arbeitsstrang, der an einer App, am Kern oder an den Tests arbeitet.
 
 ## Reihenfolge
 
+**Oberste Priorität (Inhaber, 28.11. spät, Messlatte 3.2):** Jede App muss erstens besser sein als dasselbe Foto in
+ChatGPT oder Claude (Nr. 24), zweitens mindestens den Funktionsumfang und die Ergebnis-Tiefe der engsten verwandten
+Apps haben (Nr. 27, 27a), drittens sichtbar eigen aufgebaut sein (Nr. 28). Politur kommt danach.
+
 1. Engpässe zuerst (Kern, Bauserver), damit alle Apps gleichzeitig vorankommen.
 2. Alle Apps schnell auf ein gutes Grundniveau (70 Punkte), Feinschliff danach in Runden. Vorgabe des Inhabers: alle
    30 werden gebaut. Für die Fokus-Gruppe (5 bis 8 Apps) wird zuerst die Zahlungsfrage geklärt (Bedarfsblatt).
