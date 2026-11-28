@@ -189,3 +189,10 @@
 "confidence.reason.label" = "Brand clearly readable on the label";
 "confidence.reason.nobrand" = "No brand recognised";
 "confidence.reason.brandunsure" = "Brand not identified with certainty";
+"result.next" = "Save and next item";
+"reason.price" = "How the estimate comes about";
+"reason.nobrand" = "no brand recognised";
+"reason.brand" = "brand %@";
+"reason.condition" = "condition %@";
+"reason.noflaws" = "no visible flaws";
+"reason.flaws" = "%d visible flaws";

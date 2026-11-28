@@ -105,12 +105,23 @@ struct ItemResultView: View {
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) {
-            Button {
-                startSelling()
-            } label: {
-                Label(T("result.start"), systemImage: "arrow.right")
+            VStack(spacing: 8) {
+                Button {
+                    startSelling()
+                } label: {
+                    Label(T("result.start"), systemImage: "arrow.right")
+                }
+                .buttonStyle(.primary)
+                // Ausmist-Runde: Teil ablegen und gleich das nächste fotografieren.
+                Button {
+                    saveOnly()
+                    onRetake()
+                } label: {
+                    Label(T("result.next"), systemImage: "camera.fill")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+                .tint(theme.accent)
             }
-            .buttonStyle(.primary)
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .background(.bar)
@@ -163,6 +174,7 @@ struct ItemResultView: View {
                 Label(T("result.keep"), systemImage: "banknote")
                     .font(theme.font(.footnote, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
+                ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
                 SourceNote(.estimated)
             }
         }
@@ -176,6 +188,18 @@ struct ItemResultView: View {
             CorrectionField(label: T("correct.material"), placeholder: T("correct.material.ph"), value: analysis.item.material),
             CorrectionField(label: T("correct.condition"), placeholder: T("correct.condition.ph"), value: analysis.condition.title)
         ]
+    }
+
+    /// Speichert das Teil, ohne den Fahrplan zu öffnen.
+    private func saveOnly() {
+        Haptics.tap()
+        guard savedItem == nil else { return }
+        let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy)
+        context.insert(item)
+        try? context.save()
+        savedItem = item
+        let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+        Achievements.evaluate(items: all, badges: badges)
     }
 
     /// Speichert das Teil und öffnet den Verkaufs-Fahrplan.

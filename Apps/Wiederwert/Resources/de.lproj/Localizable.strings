@@ -189,3 +189,10 @@
 "confidence.reason.label" = "Marke am Etikett gut lesbar";
 "confidence.reason.nobrand" = "Keine Marke erkannt";
 "confidence.reason.brandunsure" = "Marke nicht sicher erkannt";
+"result.next" = "Ablegen und nächstes Teil";
+"reason.price" = "So kommt die Schätzung zustande";
+"reason.nobrand" = "keine Marke erkannt";
+"reason.brand" = "Marke %@";
+"reason.condition" = "Zustand %@";
+"reason.noflaws" = "keine sichtbaren Mängel";
+"reason.flaws" = "%d sichtbare Mängel";

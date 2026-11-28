@@ -147,3 +147,15 @@ extension Selling {
         return T("confidence.reason.brandunsure")
     }
 }
+
+extension Selling {
+    /// "weil"-Zeile zum Preis: woraus die Schätzung entsteht (Soll A8).
+    static func priceReason(of analysis: ResaleAnalysis) -> String {
+        var parts: [String] = []
+        parts.append(analysis.item.brand.isEmpty ? T("reason.nobrand") : T("reason.brand", analysis.item.brand))
+        parts.append(T("reason.condition", analysis.condition.title))
+        let flaws = analysis.condition.flaws.count
+        parts.append(flaws == 0 ? T("reason.noflaws") : T("reason.flaws", flaws))
+        return parts.joined(separator: ", ")
+    }
+}
