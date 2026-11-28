@@ -233,7 +233,9 @@ betroffen sind, auch ohne neuen App-Stand. Bei möglichem Schaden wird die Aussa
 der ersten Einreichung wird einmal durchgespielt: abschalten, gespeicherte Ergebnisse als möglicherweise falsch
 kennzeichnen, nach bestandenem Test wieder freigeben.
 
-**17. Datenregel, genauer.** *Der Verlauf wird auf dem iPhone gespeichert.* Davon getrennt beschreibt das Datenblatt
+**17. Datenregel, genauer.** *Nutzerdaten (Verlauf, Profil, Fotos, Ergebnisse) werden nur auf dem iPhone gespeichert.*
+Das ist die unveränderte Vorgabe des Inhabers; die folgenden Sätze lockern sie nicht, sondern verlangen zusätzlich
+Offenheit über die Übertragung zur Auswertung. Davon getrennt beschreibt das Datenblatt
 Auswertung und freiwillige Rückmeldung: was gesendet wird, an wen, wozu, wer Zugriff hat und wie lange dort eine Kopie
 bleibt (für Vermittler und KI-Anbieter getrennt, nur soweit belegt). Das gilt auch für Fehlerprotokolle, automatisch
 angelegte Aufgaben und Bilder, die Testfälle werden sollen. Die Zustimmung zur Auswertung ist keine Zustimmung zur
@@ -294,6 +296,12 @@ nicht als Knopf ohne Tiefe; dazu mindestens zwei Funktionen, die kein Konkurrent
 Sperrpunkt). Das widerspricht dem engen Anspruch aus Nr. 13 bis 15 nicht: Eng bleiben die *Aussagen* (keine
 Entwarnung, kein Preis ohne Beleg), breit wird das *Werkzeug* rund um die Aufgabe. Eine Funktion, die nur mit einer
 unhaltbaren Aussage möglich wäre, wird nicht nachgebaut, sondern im Soll als bewusst weggelassen begründet.
+
+**27a. Tiefe des Ergebnisses.** Gemessen wird nicht nur, ob eine Funktion vorhanden ist, sondern was der Nutzer
+damit tun kann und wie gehaltvoll das Ergebnis dargestellt ist, verglichen mit den zwei bis drei am engsten
+verwandten Apps (Bildschirm für Bildschirm, aus eigener Bedienung oder Store-Bildern und Videos). Ein Ergebnis aus
+drei Zeilen Text und einer Zahl gilt als oberflächlich. **Reihenfolge der Arbeit (Vorgabe des Inhabers): zuerst
+Funktionslücken und Ergebnis-Tiefe gegenüber dem Führenden schließen, erst danach Politur an Schrift, Bildern und Menü.**
 
 **28. Sichtbar verschiedener Aufbau.** A20 prüft weiter Zielgruppe, Aufgabe und Ergebnis. Zusätzlich gilt nach dem
 Eindruck des Inhabers: Der Hauptbildschirm und der Weg zum Ergebnis folgen der Aufgabe der App, nicht dem Baukasten.

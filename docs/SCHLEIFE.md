@@ -8,6 +8,10 @@ Arbeitsstrang, der an einer App, am Kern oder an den Tests arbeitet.
 
 ## Reihenfolge
 
+**Oberste Priorität (Inhaber, 28.11. spät, Messlatte 3.2):** Jede App muss erstens besser sein als dasselbe Foto in
+ChatGPT oder Claude (Nr. 24), zweitens mindestens den Funktionsumfang und die Ergebnis-Tiefe der engsten verwandten
+Apps haben (Nr. 27, 27a), drittens sichtbar eigen aufgebaut sein (Nr. 28). Politur kommt danach.
+
 1. Engpässe zuerst (Kern, Bauserver), damit alle Apps gleichzeitig vorankommen.
 2. Alle Apps schnell auf ein gutes Grundniveau (70 Punkte), Feinschliff danach in Runden. Vorgabe des Inhabers: alle
    30 werden gebaut. Für die Fokus-Gruppe (5 bis 8 Apps) wird zuerst die Zahlungsfrage geklärt (Bedarfsblatt).
@@ -185,7 +189,7 @@ ein- bis zweimal am Tag kurz informiert, was neu dazugekommen ist.
   Apps neu baut.
 - Der Inhaber wird nur gebraucht für Sicherheit, Geheimnisse, Geld und Rechtliches, und dann gebündelt.
 - Nichts in seinem Namen veröffentlichen oder verschicken, nichts Kostenpflichtiges ohne sein vorheriges Ja.
-- Keine gekauften oder erfundenen Bewertungen. Ehrliche Bezahlseite. Der Verlauf wird auf dem iPhone gespeichert; was zur
+- Keine gekauften oder erfundenen Bewertungen. Ehrliche Bezahlseite. Nutzerdaten werden nur auf dem iPhone gespeichert; was zur
   Auswertung an wen übertragen wird und wie lange dort eine Kopie bleibt, steht im Datenblatt der App (Messlatte Nr. 17).
 - Jede Runde endet mit einem kurzen Bericht: was besser wurde, Punktzahl vorher und nachher, was offen ist.
 
