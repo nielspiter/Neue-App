@@ -1,0 +1,108 @@
+{
+ "foto": {
+  "title": "File:Blue Onion Pattern.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Blue_Onion_Pattern.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Blue_Onion_Pattern.jpg/1280px-Blue_Onion_Pattern.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Porzellanservice mit Zwiebelmuster-Dekor",
+   "category": "porcelain_ceramics",
+   "material": "Porzellan",
+   "maker": "",
+   "style": "Delft-/Zwiebelmuster-inspiriert, dekorativ",
+   "origin": "unbekannt"
+  },
+  "identification": {
+   "confidence": "medium",
+   "reason": "Mehrteiliges weiß-blaues Porzellanservice mit durchbrochenem Teller und typischem Zwiebelmuster-/Blumenmotiv; kein Lesemark oder Herstellerzeichen sichtbar."
+  },
+  "period": {
+   "label": "20. Jahrhundert, vermutlich Mitte bis spätes 20. Jahrhundert",
+   "year_from": 1950,
+   "year_to": 1990,
+   "confidence": "low"
+  },
+  "period_reason": "Die gleichmäßige Bemalung, die saubere Glasur und die dekorative, eher moderne Formgebung sprechen eher für eine spätere Serienfertigung als für ein älteres Stück.",
+  "reproduction_risk": "high",
+  "authenticity_signals": [
+   "Sehr sauberes, gleichmäßiges Blau-Weiß-Dekor ohne erkennbare Alterungsspuren",
+   "Kein Marken- oder Manufakturzeichen auf der sichtbaren Unterseite erkennbar",
+   "Die durchbrochene Schale wirkt dekorativ und wahrscheinlich industriell gefertigt",
+   "Das Zwiebelmuster ist ein häufig reproduzierter Klassiker"
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "maker_mark",
+    "title": "Bodenmarke prüfen",
+    "where": "Auf der Unterseite von Teller, Schale, Tasse und Kännchen",
+    "why": "Eine Manufakturmarke oder ein Herkunftsstempel kann Hersteller, Alter und Wert deutlich verändern.",
+    "status": "not_visible"
+   },
+   {
+    "id": "label",
+    "title": "Papieretikett oder Aufkleber suchen",
+    "where": "Unterseiten und Standringe aller Teile",
+    "why": "Ein alter Händleraufkleber oder Exportstempel kann die Einordnung präzisieren.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Masse und Klang prüfen",
+    "where": "An den dünnen Rändern und beim leichten Anschlagen",
+    "why": "Feines, hartes Porzellan unterscheidet sich oft von billigerem Steingut oder späteren Dekorstücken.",
+    "status": "unclear"
+   },
+   {
+    "id": "wear",
+    "title": "Abrieb an den Standringen ansehen",
+    "where": "Unterseiten und Bodenkanten",
+    "why": "Gleichmäßiger, echter Gebrauch kann für Alter sprechen; frische Schleifspuren deuten eher auf jüngere Ware.",
+    "status": "not_visible"
+   },
+   {
+    "id": "damage",
+    "title": "Haarrisse und Chips kontrollieren",
+    "where": "Ränder der durchbrochenen Schale, Tassenrand, Tüllenrand des Kännchens",
+    "why": "Schäden drücken den Verkaufspreis bei Porzellan oft deutlich.",
+    "status": "unclear"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [],
+   "summary": "Auf dem Foto sind keine klaren Chips, Risse oder Reparaturen erkennbar; eine sichere Zustandsprüfung ist wegen der Perspektive nur eingeschränkt möglich."
+  },
+  "value": {
+   "low": 20,
+   "typical": 45,
+   "high": 90,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Schätzung nach Foto für ein dekoratives, vermutlich seriengefertigtes Blau-Weiß-Porzellanservice ohne erkennbaren Hersteller; vergleichbare Stücke erzielen privat meist nur niedrige zweistellige Beträge.",
+  "dealer_price": {
+   "low": 60,
+   "high": 140
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Der Wert ist wahrscheinlich eher gering; nur bei einer gefundenen Marken- oder Manufakturzuordnung könnte sich eine genauere Prüfung lohnen.",
+   "expert": "specialist_dealer"
+  },
+  "selling": {
+   "best_channel": "online_auction",
+   "note": "Als Set lässt sich so ein dekoratives Porzellanservice online meist besser verkaufen als im lokalen Handel."
+  },
+  "care_tips": [
+   "Nicht in die Spülmaschine geben und nicht aggressiv reinigen.",
+   "Keine Chips oder Risse selbst kleben.",
+   "Staub nur trocken oder mit leicht feinem Tuch entfernen, nicht scheuern."
+  ],
+  "search_query": "Zwiebelmuster Porzellan blau weiß",
+  "note": "Ohne Bodenmarke bleibt die Zuordnung zu Hersteller und genauer Zeitspanne unsicher."
+ }
+}

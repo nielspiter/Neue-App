@@ -1,0 +1,22 @@
+{
+ "app": "Fundwert",
+ "recipe": "antique",
+ "stand": "2026-11-28 18:26 UTC",
+ "erkennungsrate": 1.0,
+ "faelle_positiv": 7,
+ "fehlfoto_ablehnung": 0.5,
+ "faelle_negativ": 2,
+ "dauer_mittel_s": 6.4,
+ "dauer_max_s": 7.1,
+ "tokens_ein_mittel": 2728,
+ "tokens_aus_mittel": 862,
+ "kosten_cent_mittel": 0.56,
+ "wiederholbarkeit": {
+  "same": 3,
+  "of": 3,
+  "max_spread": 0.375,
+  "problems": [
+   "Wiederholung: Zahlen streuen bis 38%"
+  ]
+ }
+}
