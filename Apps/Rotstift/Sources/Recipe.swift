@@ -39,7 +39,7 @@ enum AppRecipe {
             yearlyID: "rotstift.premium.yearly",
             monthlyID: "rotstift.premium.monthly",
             // Bewusst kein Wochenabo (Messlatte A4: Wochenabos gelten in der Nische als Abzocke).
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/rotstift/privacy.html")!,
