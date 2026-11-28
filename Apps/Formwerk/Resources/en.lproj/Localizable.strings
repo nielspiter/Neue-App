@@ -121,7 +121,7 @@
 "paywall.b.checkins" = "Unlimited check-ins with up to three photos";
 "paywall.b.compare" = "Before-and-after comparison with slider";
 "paywall.b.focus" = "Personal focus areas and exercises";
-"paywall.b.private" = "Photos only on your iPhone, sent briefly for the analysis only. No tracking, no ads";
+"paywall.b.private" = "Photos stay on your iPhone; sent briefly for analysis, not stored by us, not used for training. No tracking, no ads";
 "home.free" = "%d free";
 "home.next.label" = "NEXT CHECK-IN";
 "home.first.title" = "Take your starting photo";
@@ -298,3 +298,9 @@
 "export.col.date" = "Date";
 "export.col.bf" = "Body fat (estimate)";
 "export.col.weight" = "Weight kg";
+
+"bfshort.muchLower" = "much ↓";
+"bfshort.lower" = "a bit ↓";
+"bfshort.same" = "same";
+"bfshort.higher" = "a bit ↑";
+"bfshort.muchHigher" = "much ↑";

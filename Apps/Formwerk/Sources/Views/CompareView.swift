@@ -201,7 +201,8 @@ struct CompareView: View {
                         StatTile(value: "\(improved)/\(regionDeltas.count)", label: T("compare.improved"), systemImage: "arrow.up.right")
                     }
                     if !hideNumbers, before.bfHigh > 0, after.bfHigh > 0 {
-                        StatTile(value: BodyFatChange.text(before: before.bodyFat, after: after.bodyFat), label: T("compare.bf"), systemImage: "percent")
+                        StatTile(value: BodyFatChange.short(before: before.bodyFat, after: after.bodyFat), label: T("compare.bf"), systemImage: "percent")
+                            .accessibilityLabel(T("compare.bf") + ": " + BodyFatChange.text(before: before.bodyFat, after: after.bodyFat))
                     }
                     if before.weightKg > 0, after.weightKg > 0 {
                         StatTile(value: signed(after.weightKg - before.weightKg) + " kg", label: T("compare.weight"), systemImage: "scalemass.fill")

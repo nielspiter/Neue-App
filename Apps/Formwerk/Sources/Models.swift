@@ -130,13 +130,35 @@ enum Trend {
 /// Körperfett-Veränderung in Worten statt „−3,0 %“.
 enum BodyFatChange {
     static func text(before: BodyFatRange, after: BodyFatRange) -> String {
+        switch step(before: before, after: after) {
+        case -2: return T("bfchange.muchLower")
+        case -1: return T("bfchange.lower")
+        case 0: return T("bfchange.same")
+        case 1: return T("bfchange.higher")
+        default: return T("bfchange.muchHigher")
+        }
+    }
+
+    /// Kurzform für kleine Kacheln (passt ohne Abschneiden), z. B. „etwas ↓“.
+    static func short(before: BodyFatRange, after: BodyFatRange) -> String {
+        switch step(before: before, after: after) {
+        case -2: return T("bfshort.muchLower")
+        case -1: return T("bfshort.lower")
+        case 0: return T("bfshort.same")
+        case 1: return T("bfshort.higher")
+        default: return T("bfshort.muchHigher")
+        }
+    }
+
+    /// -2 deutlich niedriger … 2 deutlich höher.
+    static func step(before: BodyFatRange, after: BodyFatRange) -> Int {
         let delta = after.mid - before.mid
         switch delta {
-        case ..<(-4): return T("bfchange.muchLower")
-        case ..<(-1.5): return T("bfchange.lower")
-        case ...1.5: return T("bfchange.same")
-        case ...4: return T("bfchange.higher")
-        default: return T("bfchange.muchHigher")
+        case ..<(-4): return -2
+        case ..<(-1.5): return -1
+        case ...1.5: return 0
+        case ...4: return 1
+        default: return 2
         }
     }
 }

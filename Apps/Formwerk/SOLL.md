@@ -172,6 +172,16 @@ aufholen und wo Luft nach oben ist, ohne Note für den Körper. Stärkste Altern
 | Abo oder Einmalkauf | Abo Jahr und Monat, kein Wochenabo; bei seltenem Anlass prüfen: Einmalkauf oder Jahresabo allein |
 | Zurückstellen, wenn | die Rechtsprüfung 18+ dagegen spricht oder Wiederholbarkeit unter dem Zielwert bleibt |
 
+**Belege aus den Bildschirmfotos (CI-Lauf 46185840474, Stand 10b4920, 28.11. 22:13 Wien)**
+- *Foto* belegt: Plan mit Preis vor dem ersten Foto („2 Check-ins sind gratis, danach …“, `Formwerk-2-plan.jpg`, A2);
+  Zustimmung mit „OpenAI“ und A17-Satz (`Formwerk-3b-zustimmung.jpg`, A17/A21); Ergebnis mit Körperfett-Spanne,
+  „Mittel sicher“, „KI-Schätzung aus dem Foto“, ohne Note (`Formwerk-4-ergebnis.jpg`, A7, A13, B3.3); Vergleich mit Schieberegler
+  und „3/5 Gruppen weiter“ (`Formwerk-5-vergleich.jpg`, B3.2); Verlauf als Fläche (Spanne) (`Formwerk-6-fortschritt.jpg`, A15);
+  Kündigen im Profil (`Formwerk-7-profil.jpg`, A6); **Bezahlseite mit Preis, Zeitraum, 7 Tagen Test und Abbuchungstag**
+  (`Formwerk-8-bezahlseite.jpg`, A3, A4); dunkler Modus (`Formwerk-9-start-dunkel.jpg`).
+- *Fehler gefunden und behoben:* Kachel „Körperfett“ im Vergleich schnitt „etwas niedriger“ ab (A19), jetzt Kurzform „etwas ↓“
+  mit vollem Text für VoiceOver; Bezahlseiten-Zeile zum Datenschutz auf den A17-Satz gebracht.
+
 **Tabellen in der App**
 
 | Tabelle | Quelle | Geltung | Stand | Ablauf |

@@ -121,7 +121,7 @@
 "paywall.b.checkins" = "Unbegrenzte Check-ins mit bis zu drei Fotos";
 "paywall.b.compare" = "Vorher-Nachher-Vergleich mit Schieberegler";
 "paywall.b.focus" = "Persönliche Schwerpunkte und Übungen";
-"paywall.b.private" = "Fotos nur auf deinem iPhone, nur zur Auswertung kurz übertragen. Kein Tracking, keine Werbung";
+"paywall.b.private" = "Fotos bleiben auf deinem iPhone; zur Auswertung kurz übertragen, von uns nicht gespeichert, nicht zum Training. Kein Tracking, keine Werbung";
 "home.free" = "%d gratis";
 "home.next.label" = "NÄCHSTER CHECK-IN";
 "home.first.title" = "Mach dein Startbild";
@@ -298,3 +298,9 @@
 "export.col.date" = "Datum";
 "export.col.bf" = "Körperfett (Schätzung)";
 "export.col.weight" = "Gewicht kg";
+
+"bfshort.muchLower" = "viel ↓";
+"bfshort.lower" = "etwas ↓";
+"bfshort.same" = "gleich";
+"bfshort.higher" = "etwas ↑";
+"bfshort.muchHigher" = "viel ↑";
