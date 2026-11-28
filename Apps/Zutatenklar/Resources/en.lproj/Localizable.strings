@@ -222,6 +222,10 @@
 "shelf.delete" = "Delete";
 "shelf.keep" = "Keep";
 "shelf.unkeep" = "Remove";
+"shelf.export" = "Share list";
+"shelf.export.subject" = "My Zutatenklar shelf";
+"shelf.export.head" = "My shelf (profile: %@)";
+"shelf.export.foot" = "Made with Zutatenklar. Not a religious ruling; if in doubt, the seal and the manufacturer decide.";
 "profile.section.diets" = "I look for";
 "profile.diets.footer" = "At least one stays selected. Changes recheck all products right away, without a new photo. Your profile stays on your iPhone.";
 "profile.strict" = "Interpretation";

@@ -33,6 +33,16 @@ struct ShelfView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.shelf"))
+            .toolbar {
+                if !checks.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        // A17: Daten nie einsperren. Export als Text, auch ohne Abo.
+                        ShareLink(item: ShelfExport.text(checks, profile: profile), subject: Text(T("shelf.export.subject"))) {
+                            Label(T("shelf.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -112,5 +122,24 @@ struct ShelfRow: View {
             return "\(date) · \(T("shelf.asked.since", asked.formatted(.dateTime.day().month())))"
         }
         return date
+    }
+}
+
+/// Regal als Liste zum Teilen (Notizen, Mail, Drucken). Reine Rechenlogik, getestet.
+enum ShelfExport {
+    static func text(_ checks: [Check], profile: DietProfile) -> String {
+        var lines = [T("shelf.export.head", profile.summary), ""]
+        for check in checks {
+            guard let reading = check.reading else { continue }
+            let verdict = Rules.overall(reading, overrides: check.overrides, profile: profile)
+            let date = check.date.formatted(.dateTime.day().month().year())
+            var line = "\(check.onShelf ? "★ " : "")\(check.displayName) · \(verdict.word) · \(date)"
+            let open = Rules.results(for: reading, overrides: check.overrides, profile: profile)
+                .filter { $0.worst != .fits }.map(\.displayName)
+            if !open.isEmpty { line += "\n   " + open.joined(separator: ", ") }
+            lines.append(line)
+        }
+        lines += ["", T("shelf.export.foot")]
+        return lines.joined(separator: "\n")
     }
 }

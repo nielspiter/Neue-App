@@ -237,6 +237,10 @@ S = {
 "shelf.delete": ("Löschen", "Delete"),
 "shelf.keep": ("Merken", "Keep"),
 "shelf.unkeep": ("Nicht mehr merken", "Remove"),
+"shelf.export": ("Liste teilen", "Share list"),
+"shelf.export.subject": ("Mein Zutatenklar-Regal", "My Zutatenklar shelf"),
+"shelf.export.head": ("Mein Regal (Profil: %@)", "My shelf (profile: %@)"),
+"shelf.export.foot": ("Erstellt mit Zutatenklar. Kein religiöses Urteil; im Zweifel zählen Siegel und Hersteller.", "Made with Zutatenklar. Not a religious ruling; if in doubt, the seal and the manufacturer decide."),
 # Profil
 "profile.section.diets": ("Ich achte auf", "I look for"),
 "profile.diets.footer": ("Mindestens eine bleibt gewählt. Änderungen gleichen alle Prüfungen sofort neu ab, ohne neues Foto. Dein Profil bleibt auf dem iPhone.", "At least one stays selected. Changes recheck all products right away, without a new photo. Your profile stays on your iPhone."),

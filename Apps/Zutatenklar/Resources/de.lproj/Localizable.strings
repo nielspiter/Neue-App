@@ -222,6 +222,10 @@
 "shelf.delete" = "Löschen";
 "shelf.keep" = "Merken";
 "shelf.unkeep" = "Nicht mehr merken";
+"shelf.export" = "Liste teilen";
+"shelf.export.subject" = "Mein Zutatenklar-Regal";
+"shelf.export.head" = "Mein Regal (Profil: %@)";
+"shelf.export.foot" = "Erstellt mit Zutatenklar. Kein religiöses Urteil; im Zweifel zählen Siegel und Hersteller.";
 "profile.section.diets" = "Ich achte auf";
 "profile.diets.footer" = "Mindestens eine bleibt gewählt. Änderungen gleichen alle Prüfungen sofort neu ab, ohne neues Foto. Dein Profil bleibt auf dem iPhone.";
 "profile.strict" = "Auslegung";

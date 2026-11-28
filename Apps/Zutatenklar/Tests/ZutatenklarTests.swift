@@ -199,4 +199,13 @@ final class ZutatenklarTests: XCTestCase {
             }
         }
     }
+
+    func testShelfExportListsProductsAndOpenPoints() throws {
+        let check = Check(reading: try demo(), photo: nil)
+        check.onShelf = true
+        let text = ShelfExport.text([check], profile: halal)
+        XCTAssertTrue(text.contains("Waldbeer-Fruchtgummi"))
+        XCTAssertTrue(text.contains("★"))
+        XCTAssertTrue(text.contains("E471"))
+    }
 }
