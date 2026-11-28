@@ -1,4 +1,5 @@
 import Foundation
+import CoreLocation
 import SwiftData
 import PhotoCore
 
@@ -195,6 +196,15 @@ final class Catch {
     /// Köder und Montage als freier Text, z. B. "Gummifisch 12 cm, Jigkopf 10 g".
     var rig: String = ""
     var minSizeCm: Double = 0
+    /// Wetter zum Fang (automatisch beim Speichern oder selbst eingetragen).
+    var weatherTempC: Double?
+    var pressureHPa: Double?
+    var skyRaw: String = ""
+    var pressureTrendRaw: String = ""
+    var weatherAuto: Bool = false
+    /// Ungefährer Ort (auf etwa 1 km gerundet), nur auf dem iPhone.
+    var latitude: Double?
+    var longitude: Double?
     var verdictRaw: String = Verdict.notVerified.rawValue
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
@@ -218,6 +228,20 @@ final class Catch {
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
         refreshVerdict()
+    }
+
+    var hasWeather: Bool { weatherTempC != nil || pressureHPa != nil || !skyRaw.isEmpty }
+    var sky: CatchWeather.Sky? { CatchWeather.Sky(rawValue: skyRaw) }
+    var pressureTrend: CatchWeather.Trend? { CatchWeather.Trend(rawValue: pressureTrendRaw) }
+
+    func apply(_ snapshot: CatchWeather.Snapshot, coordinate: CLLocationCoordinate2D?) {
+        weatherTempC = (snapshot.temperatureC * 10).rounded() / 10
+        pressureHPa = snapshot.pressureHPa.rounded()
+        skyRaw = snapshot.sky.rawValue
+        pressureTrendRaw = snapshot.trend?.rawValue ?? ""
+        weatherAuto = true
+        latitude = coordinate?.latitude
+        longitude = coordinate?.longitude
     }
 
     var analysis: CatchAnalysis? {
@@ -409,6 +433,20 @@ enum CatchInsights {
 
     static func biteMoons(_ catches: [Catch]) -> [MoonCount] {
         MoonPhase.allCases.map { phase in MoonCount(phase: phase, count: catches.filter { MoonPhase.of($0.date) == phase }.count) }
+    }
+
+    struct PressureCount: Identifiable, Equatable {
+        let band: CatchWeather.PressureBand
+        let count: Int
+        var id: String { band.rawValue }
+    }
+
+    /// Fänge je Luftdruck-Stufe (nur Fänge mit Luftdruck).
+    static func bitePressure(_ catches: [Catch]) -> [PressureCount] {
+        let values = catches.compactMap(\.pressureHPa)
+        return CatchWeather.PressureBand.allCases.map { band in
+            PressureCount(band: band, count: values.filter { CatchWeather.PressureBand.of($0) == band }.count)
+        }
     }
 
     /// Fänge je Monat (1 bis 12).

@@ -40,7 +40,11 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/fangbuch/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 
-## Wünsche an den Kern
+## Wünsche an den Kern / Apple-Einrichtung
+- **Apple-Einrichtung:** Die App-ID `com.nielspiter.fangbuch` braucht die Fähigkeit **WeatherKit** (im Apple-Entwicklerkonto
+  bei der App-ID anhaken, dazu WeatherKit unter „Services“). Danach in `project.yml` `FANGBUCH_WEATHERKIT: "YES"` setzen und
+  `CODE_SIGN_ENTITLEMENTS: Config/WeatherKit.entitlements` ergänzen. Bis dahin ist das automatische Wetter aus, der Upload
+  scheitert nicht, und Wetter lässt sich von Hand eintragen.
 - Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21).
 - Tägliche Gratis-Auswertung statt fester Gesamtzahl (Messlatte B6.4).
 
@@ -57,5 +61,10 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nach der Zustimmung (Ke
 | context.targets | Kennungen der Zielfische, z. B. `pike, zander` | wenn gewählt |
 | context.description | eingetippte Notiz | nur wenn eingetippt |
 
-Nicht gesendet: Gewässername, Standort, Fangbuch, Länge von Hand, Köder, Regeln. Die Ampel rechnet das iPhone.
+Wetter zum Fang (erst aktiv, wenn WeatherKit freigeschaltet ist): beim Speichern eines Fangs, der gerade passiert,
+geht **einmal** der ungefähre Ort (auf etwa 1 km gerundet, Freigabe „beim Benutzen“) an Apples Wetterdienst (WeatherKit).
+Zurück kommen Temperatur, Luftdruck, Luftdruck-Verlauf und Himmel. Ort und Wetter werden nur im Fang auf dem iPhone
+gespeichert. Ohne Freigabe oder ohne Netz trägt der Nutzer das Wetter selbst ein; dann verlässt nichts das iPhone.
+
+Nicht gesendet: Gewässername, Standort an den KI-Dienst, Fangbuch, Länge von Hand, Köder, Regeln. Die Ampel rechnet das iPhone.
 Bundesland und Zielfische färben nur die Wahrscheinlichkeit der Art, nicht das Urteil; die Regel kommt aus der Tabelle.

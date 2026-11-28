@@ -379,6 +379,10 @@ struct CatchResultView: View {
                          released: released, photo: ImagePrep.thumbnailJPEG(image), date: now)
         context.insert(item)
         try? context.save()
+        Task { @MainActor in
+            await CatchWeather.attach(to: item)
+            try? context.save()
+        }
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { defaultWater = trimmed }
         defaultBait = bait.rawValue

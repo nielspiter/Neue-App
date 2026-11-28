@@ -188,6 +188,12 @@ struct RecordsView: View {
                             .accessibilityElement(children: .combine)
                         }
                     }
+                    let pressure = CatchInsights.bitePressure(catches)
+                    if let top = pressure.max(by: { $0.count < $1.count }), pressure.map(\.count).reduce(0, +) >= 3 {
+                        Label(T("bite.pressure", top.band.title), systemImage: "gauge.with.dots.needle.50percent")
+                            .font(theme.font(.footnote))
+                            .foregroundStyle(.secondary)
+                    }
                     if let best, best.count > 0, catches.count >= 3 {
                         Label(T("bite.insight", best.part.title), systemImage: "clock.fill")
                             .font(theme.font(.footnote))

@@ -1,4 +1,5 @@
 import XCTest
+import CoreLocation
 import SwiftData
 import PhotoCore
 @testable import Fangbuch
@@ -337,6 +338,36 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_704_974_220)), .new)
         XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_704_974_220 + 7 * 86_400)), .waxing)
         XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_706_205_240 + 7 * 86_400)), .waning)
+    }
+
+    func testWeatherHelpers() {
+        XCTAssertFalse(CatchWeather.isEnabled, "Wetter bleibt aus, bis die App-ID WeatherKit hat")
+        XCTAssertEqual(CatchWeather.Sky.from(symbolName: "cloud.bolt.rain"), .storm)
+        XCTAssertEqual(CatchWeather.Sky.from(symbolName: "cloud.drizzle"), .rain)
+        XCTAssertEqual(CatchWeather.Sky.from(symbolName: "sun.max"), .clear)
+        XCTAssertEqual(CatchWeather.Sky.from(symbolName: "cloud"), .cloudy)
+        XCTAssertEqual(CatchWeather.PressureBand.of(1002), .low)
+        XCTAssertEqual(CatchWeather.PressureBand.of(1015), .normal)
+        XCTAssertEqual(CatchWeather.PressureBand.of(1030), .high)
+        let rounded = CatchWeather.rounded(CLLocationCoordinate2D(latitude: 48.137_154, longitude: 11.576_124))
+        XCTAssertEqual(rounded.latitude, 48.14, accuracy: 0.0001)
+        XCTAssertEqual(rounded.longitude, 11.58, accuracy: 0.0001)
+    }
+
+    @MainActor
+    func testWeatherStoredOnCatch() throws {
+        let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let item = Catch(analysis: try demo(), species: .pike, region: .by, lengthCm: 60, measured: true, bait: .worm,
+                         water: "", released: true, photo: nil)
+        container.mainContext.insert(item)
+        XCTAssertFalse(item.hasWeather)
+        item.apply(.init(temperatureC: 12.34, pressureHPa: 1016.6, sky: .cloudy, trend: .falling),
+                   coordinate: CLLocationCoordinate2D(latitude: 48.14, longitude: 11.58))
+        XCTAssertTrue(item.hasWeather)
+        XCTAssertEqual(item.weatherTempC, 12.3)
+        XCTAssertEqual(item.pressureHPa, 1017)
+        XCTAssertEqual(item.pressureTrend, .falling)
+        XCTAssertEqual(CatchInsights.bitePressure([item]).first { $0.band == .normal }?.count, 1)
     }
 
     func testLengthText() {

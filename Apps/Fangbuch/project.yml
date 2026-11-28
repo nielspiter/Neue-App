@@ -37,12 +37,17 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Fangbuch fotografiert deinen Fang, um Fischart und Größe zu bestimmen."
+        NSLocationWhenInUseUsageDescription: "Fangbuch schreibt beim Speichern das Wetter zum Fang dazu. Dafür wird der ungefähre Ort einmal an Apples Wetterdienst gesendet; gespeichert wird er nur auf deinem iPhone."
+        FangbuchWeatherKit: $(FANGBUCH_WEATHERKIT)
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.fangbuch
+        # Wetter zum Fang: erst auf YES stellen und CODE_SIGN_ENTITLEMENTS: Config/WeatherKit.entitlements
+        # ergänzen, wenn die App-ID die Fähigkeit WeatherKit hat (sonst scheitert die Signatur).
+        FANGBUCH_WEATHERKIT: "NO"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
