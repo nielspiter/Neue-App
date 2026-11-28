@@ -1,0 +1,193 @@
+{
+ "foto": {
+  "title": "File:Frans Snijders-Le garde-manger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Frans_Snijders-Le_garde-manger.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Frans_Snijders-Le_garde-manger.jpg/1280px-Frans_Snijders-Le_garde-manger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Austern",
+    "amount": "ein Teller voll",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 12
+   },
+   {
+    "name": "Hummer",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 18
+   },
+   {
+    "name": "Schwan",
+    "amount": "1 großer Vogel",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
+   },
+   {
+    "name": "Wildkaninchen",
+    "amount": "2 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 16
+   },
+   {
+    "name": "Ente/ Gans",
+    "amount": "mehrere ganze Tiere",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 30
+   },
+   {
+    "name": "Fisch",
+    "amount": "mehrere Fische",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 12
+   },
+   {
+    "name": "Wurstwaren/Schinken",
+    "amount": "ein Brett voll",
+    "category": "meat_fish",
+    "use_within_days": 2,
+    "est_value": 10
+   },
+   {
+    "name": "Trauben",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 3
+   },
+   {
+    "name": "Äpfel",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 4
+   },
+   {
+    "name": "Birnen",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 4
+   },
+   {
+    "name": "Kohl",
+    "amount": "mehrere Köpfe",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 6
+   },
+   {
+    "name": "Lauch",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 2
+   },
+   {
+    "name": "Artischocken",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 6
+   },
+   {
+    "name": "Zitrusfrüchte",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 4
+   },
+   {
+    "name": "Pilze",
+    "amount": "einige",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 3
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Geröstete Ente mit Kohl und Apfel",
+    "minutes": 90,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Ente/ Gans",
+     "Kohl",
+     "Äpfel",
+     "Lauch"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Butter"
+    ],
+    "steps": [
+     "Ofen auf 200 °C vorheizen und die Ente salzen.",
+     "Kohl und Lauch in Streifen schneiden, Äpfel würfeln.",
+     "Alles in eine Form geben, mit etwas Butter vermengen und um die Ente legen.",
+     "Ente 60–75 Minuten braten, zwischendurch mit Bratensaft übergießen.",
+     "Zum Schluss kurz ruhen lassen und mit dem Gemüse servieren."
+    ],
+    "kcal_per_serving": 780
+   },
+   {
+    "title": "Fischpfanne mit Lauch, Pilzen und Zitrus",
+    "minutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Fisch",
+     "Lauch",
+     "Pilze",
+     "Zitrusfrüchte"
+    ],
+    "missing": [
+     "Zitronensaft",
+     "Mehl"
+    ],
+    "steps": [
+     "Lauch in Ringe schneiden und Pilze putzen.",
+     "Fisch portionieren und leicht mehlieren.",
+     "Lauch und Pilze in einer großen Pfanne anbraten.",
+     "Fisch dazugeben und bei mittlerer Hitze gar ziehen lassen.",
+     "Mit etwas Zitronensaft abschmecken und sofort servieren."
+    ],
+    "kcal_per_serving": 420
+   },
+   {
+    "title": "Austern mit warmem Trauben-Apfel-Salat",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Austern",
+     "Trauben",
+     "Äpfel",
+     "Birnen"
+    ],
+    "missing": [
+     "Essig",
+     "Senf"
+    ],
+    "steps": [
+     "Austern kühl halten und kurz vor dem Servieren öffnen.",
+     "Trauben halbieren, Äpfel und Birnen klein würfeln.",
+     "Mit etwas Essig und Senf zu einem schnellen Salat mischen.",
+     "Austern auf Eis oder grobem Salz anrichten.",
+     "Den Salat daneben servieren und direkt essen."
+    ],
+    "kcal_per_serving": 260
+   }
+  ],
+  "tip": "Verderbliche Sachen wie Fisch und Austern sofort kühlen und noch heute verwenden."
+ }
+}
