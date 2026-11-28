@@ -68,3 +68,36 @@ vor den laufenden Umsetzungsrunden).
 | Kartenwert | 14 | 3 von 12 | Collectr, PriceCharting, Dragon Shield | Laien-Urteil oben, Sprache der Karte erkennen, Preis-Herkunft ehrlich nennen | altes Album für Laien auf Deutsch |
 
 Was sich durch alle zehn Nischen zieht, steht in `docs/ERKENNTNISSE.md`, Zeilen 14 bis 21.
+
+## Stand der zweiten Welle (2026-11-28)
+
+Sechs Apps sind schon gebaut (N5 wie oben). Bei den vierzehn anderen ist noch nichts gebaut; dort steht, wie viele
+Muss-Funktionen das Soll-Konzept (`docs/soll/<App>.md`) abdeckt.
+
+| App | Verglichene Apps | N5 heute | Direkter Vergleich | Wichtigste Lücke | Freier Platz |
+| --- | --- | --- | --- | --- | --- |
+| Menüwahl | 12 | 5 von 9 | Menu Order AI, MenuWizard (DE) | versteckte Allergene je Gericht, Karte für die Reise | Entscheidung statt Übersetzung |
+| Wandklar | 13 | 7 von 9 | ein Dutzend gleicher Schimmel-Erkenner | „Soll ich jetzt lüften?“, Taupunkt | Mieter-Hilfe auf Deutsch, Verlauf |
+| Fundwert | 14 | 9 von 11 | AntiqSnap, Curio; „Antiquitäten erkennen per Foto“ | einzelne Auswertung kaufen | zwei Preise, ehrliche Grenze |
+| Haarbild | 14 | 8 von 10 | Hair Snap (geschrieben 2,0 bis 2,6) | Ergebnis vor der Bezahlseite | ehrliche Vorschau, Blatt für den Friseur |
+| Rasenrat | 14 | 8 von 10 | RasenCoach (DE) | Kalender nach Ort und Wetter | Diagnose mit deutschem Mittel-Recht |
+| Stilfaden | 14 | 10 von 12 | Cladwell, Acloset, Whering | Schrank füllen aus Outfit-Fotos | wenig Tippen, kein Konto |
+
+| App (noch nicht gebaut) | Verglichene Apps | Im Soll abgedeckt | Direkter Vergleich | Ins Soll aufnehmen | Freier Platz |
+| --- | --- | --- | --- | --- | --- |
+| Bauchgefühl | 13 | 9 von 9 | Tagebuch-Apps; KI-Apps mit Bezahl-Ärger | Einmal-Kauf | Muster ohne Diagnose |
+| Entdeckerfuchs | 10 | 8 von 8 | Seek (gratis, Maßstab) | muss mehr bieten als Seek | Familien-Entdeckerheft |
+| Fangbuch | 14 | 9 von 10 | ALLE ANGELN, LogIT | Preis höchstens etwa 20 € im Jahr | Schonzeit und Maß je Bundesland |
+| Farbsaison | 12 | 8 von 8 | viele, alle mit schlechtem Ruf | Einmal-Kauf | ehrliches „zwischen zwei Typen“ |
+| Grünteller | 11 | 8 von 9 | GapPlate, MyNutriTracker (neu, gratis) | Lücken-Ansicht gratis | deutsche Lebensmittel, Foto |
+| Habgut | 14 | 9 von 10 | Home Contents (6,99 € einmalig) | Sicherung gegen Datenverlust | Liste für die Versicherung |
+| Haltungscheck | 12 | 7 von 8 | FormLens, FORMA | Video auf dem Gerät ist nicht mehr einzigartig | ein Hinweis statt zwanzig |
+| Kaufradar | 12 | 7 von 8 | nur Verkäufer-Apps | „Neu etwa … €“ | Sicht des Käufers |
+| Ketoblick | 13 | 8 von 9 | Carb Manager (Riese) | deutsche Produkte | Etikett statt Datenbank |
+| Lächelcheck | 11 | 7 von 7 | Enamel (neu); Feld fast leer | spät bauen | Verlauf ohne Diagnose |
+| Leichtraum | 10 | 7 von 8 | Clean AI, Zimmer aufräumen, Mopkin; Tody | Einmal-Kauf | 15-Minuten-Plan aus dem Foto |
+| Möbelwert | 11 | 8 von 8 | Marcel; Antik-Apps aus Fundwert | eigene App oder Teil von Fundwert klären | behalten, herrichten oder verkaufen |
+| Spurenfrei | 12 | 9 von 9 | SafeBite, Gluten Free Scanner, Ampelo | falsche Packungsseite erkennen | nie „sicher“, mehrere Profile |
+| Zutatenklar | 12 | 8 von 9 | TagHalal (4.182 in DE), KosherScan | Strenge-Fragen, Einmal-Kauf | kein Urteil, Frage an den Hersteller |
+
+Was sich durch die zweite Welle zieht, steht in `docs/ERKENNTNISSE.md`, Zeilen 22 bis 28.
