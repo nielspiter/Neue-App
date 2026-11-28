@@ -31,11 +31,13 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 - **Tücher-Probe (eigener Reiter):** behaltenes Selfie oder ein Foto aus der Mediathek, das nur auf dem iPhone bleibt.
   Eigene Palette, Nachbartyp und Meide-Farben zum Durchtippen; Abstand zur eigenen Palette „nah / etwas weg / weit“
   wird auf dem iPhone gerechnet (Lab-Farbraum, feste Tabellen) und so gekennzeichnet.
+- **Farbe prüfen:** Foto von Kleidung, Stoff oder Lippenstift wählen, auf die Stelle tippen; das iPhone rechnet den
+  Abstand zur eigenen Palette und warnt, wenn die Farbe näher an einer Meide-Farbe liegt. Ohne KI, Foto bleibt lokal.
 - **Feste Paletten:** zwölf Farben und vier Meide-Farben je Typ; Farbe bildschirmfüllend zeigen; Farbpass als Bild.
   Schmuck, Make-up und Haarfarbe als kurze, feste Hinweise je Jahreszeit (keine Anprobe-Funktion).
 - **Beide Paletten nebeneinander:** Haupttyp und Nachbartyp unter „Palette“, mit dem Satz zum Unterschied.
 - **Verlauf:** jedes Selfie mit Licht-Angabe und ob es den Typ bestätigt; Erinnerung an das Bestätigungs-Selfie
-  (morgen 11 Uhr), Abzeichen.
+  (morgen 11 Uhr), Abzeichen, Verlauf als Tabelle teilen (ohne Abo).
 - **Nächster Schritt:** bestätigen → Tücher-Probe → Farben nutzen.
 - **Kurzer Fragebogen:** natürliche Haarfarbe, gefärbt ja/nein, Sonnenreaktion, Adern. Daraus die erste Richtung auf
   der Plan-Seite; die KI bekommt die Angaben als Hinweise. Im Profil berichtigbar, dazu die Augenfarbe; im Ergebnis „Haar oder Augen stimmen nicht?“ berichtigt die Angaben und wertet neu aus (auch dasselbe Foto); Typ selbst wählen oder zurück zum

@@ -10,6 +10,7 @@ struct PaletteView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
     @State private var shown: ShownColor?
+    @State private var showCheck = false
     let onScan: () -> Void
 
     var body: some View {
@@ -18,6 +19,7 @@ struct PaletteView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     if let reading = readings.first {
                         paletteCard(reading.type)
+                        checkCard
                         avoidCard(reading.type)
                         if let other = ColorInsights.latestAnalysis(readings)?.runnerUpType, other != reading.type {
                             compareCard(reading.type, other)
@@ -40,7 +42,32 @@ struct PaletteView: View {
             .fullScreenCover(item: $shown) { color in
                 ColorShowView(color: color.value) { shown = nil }
             }
+            .sheet(isPresented: $showCheck) {
+                if let type = readings.first?.type { ColorCheckView(type: type) }
+            }
         }
+    }
+
+    /// Kleidung, Stoff oder Lippenstift gegen die Palette prüfen (gerechnet, ohne KI).
+    private var checkCard: some View {
+        Button { showCheck = true } label: {
+            Card(padding: 16) {
+                HStack(spacing: 14) {
+                    Image(systemName: "eyedropper.halffull")
+                        .font(.title2)
+                        .foregroundStyle(theme.onAccent)
+                        .frame(width: 46, height: 46)
+                        .background(Circle().fill(theme.gradient))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("check.title")).font(theme.font(.headline, weight: .semibold)).foregroundStyle(.primary)
+                        Text(T("check.card")).font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     private func paletteCard(_ type: SeasonType) -> some View {

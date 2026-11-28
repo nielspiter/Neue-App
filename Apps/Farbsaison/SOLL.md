@@ -127,6 +127,47 @@ direkt neben dem eigenen Gesicht vergleichen kann.
 - **„Make-up-/Haarfarben-Hinweise“:** Der Marktbericht warnt vor einer überladenen App zum Start. Vorschlag: nur als kurze Textliste aus der festen Palette, ohne Anprobe-Funktion.
 - **Preis:** Dressika kostet 12,49 $ für 12 Monate. Über den Preis gewinnt Farbsaison nicht; der Jahrespreis sollte trotzdem nicht weit darüber liegen. Preisfrage für den Inhaber vormerken.
 
+## 16. Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Grundlage: `docs/branche/funktionen/Farbsaison.md` (Store-Seiten und Bewertungen, keine App installiert). Hauptvorteil
+(Nr. 29): **ein Farbtyp, der bleibt**, bestätigt durch mehrere Selfies und prüfbar an der eigenen Tücher-Probe.
+
+**Vorlagen:** My Best Colors (Tücher-Probe als Filter, gratis), Palette Hunt (Begründung mit Unterton und Kontrast,
+Kleidung gegen die Palette prüfen, Tageslicht), Show My Colors (Paletten-Ansicht, ruhige Aufmachung; Klage: nur eine
+Palette sichtbar). Dressika als Maßstab für Umfang und Preis.
+
+| Übernommen (eigene Umsetzung) | Vorlage | Stand |
+| --- | --- | --- |
+| Selfie ergibt einen von 12 Typen mit fester Palette | alle | gebaut |
+| Typ und Palette gratis | My Best Colors, Show My Colors | gebaut |
+| Tücher-Probe am eigenen Foto, Farben durchtippen | My Best Colors | gebaut (eigener Reiter, offline, mit Nachbartyp und Meide-Farben) |
+| Begründung: Unterton, Kontrast, Tiefe, Leuchtkraft, Haut, Augen, Haar | Palette Hunt | gebaut |
+| Kleidung gegen die Palette prüfen, auch Fotos aus Online-Shops | Palette Hunt | gebaut als „Farbe prüfen“: Foto wählen, Stelle antippen, Abstand wird gerechnet (keine KI) |
+| Hinweis „bei Tageslicht“ | Palette Hunt | gebaut (Licht-Check, Hinweis bei „Farbe prüfen“) |
+| Palette speichern, teilen, ohne Netz | Dressika, Show My Colors | gebaut (Farbpass als Bild) |
+| Make-up-, Haar-, Schmuck-Hinweise | Dressika, Vivaldi | gebaut als feste Kurztexte je Jahreszeit |
+| Drumherum: Verlauf, Erinnerung, Export | (keine Vorlage zeigt es) | gebaut: Verlauf mit Licht, Erinnerung an Bestätigungs-Selfie, Verlauf als Tabelle teilen |
+| Farbe bildschirmfüllend zeigen | My Best Colors („take your colors shopping“) | gebaut |
+| Haar- und Augenfarbe ändern | Klage über zu wenige Haarfarben (Dressika, ColorLover) | gebaut: berichtigen und neu auswerten |
+| Frontkamera für das Selfie | alle | gebaut (Kern) |
+| Zuschnitt prüfen | Klage bei Style DNA | fehlt (Kern-Wunsch) |
+| Palette an Stilfaden übergeben | Style DNA, Dressika (Kleiderschrank) | zurückgestellt (Zusammenlegung Stil wird geprüft) |
+
+**Weggelassene Nachteile:** Bezahlschranke erst nach dem Selfie; wechselnde Typen; Prozent-Versprechen; Werbung und
+erzwungene Bewertungen; Paletten als Einzelkauf neben dem Abo; Wochenabo; Anprobe im Bild; Netzwerk; Kleiderschrank
+in dieser App; Foto lädt nicht und die Auswertung ist trotzdem weg (abgelehnte Fotos zählen nicht).
+
+**Eigene Zusätze:** Typ festschreiben mit „Bestätigt: n Selfies“; gleiches Foto, gleiches Ergebnis; Nachbartyp mit
+Sicherheitsstufe und Grund, beide Paletten nebeneinander; Farbabstand vom iPhone gerechnet und so gekennzeichnet;
+Licht-Ablehnung statt Raten; ehrlicher Hinweis „Stil-Methode, keine Wissenschaft“.
+
+**Grundabläufe gegen die Vorlagen (Nr. 30):** Foto (Frontkamera oder Mediathek) gleich; Ergebnis mit mehr Begründung;
+bearbeiten (Haar/Augen berichtigen, Typ selbst wählen) mehr als die Vorlagen; speichern automatisch lokal; teilen als
+Bild und als Tabelle. Offen: Zuschnitt (Kern).
+
+**Direktvergleich mit ChatGPT (Nr. 24):** noch nicht gemessen; Plan im Freigabetest (Abschnitt 11): zehn Selfies durch
+App und ChatGPT, Wiederholbarkeit und Begründung vergleichen.
+
 ## 15. Funktionsvergleich: übernommen
 
 - Beide Paletten nebeneinander (Haupt- und Nachbartyp): gebaut, Reiter „Palette“.

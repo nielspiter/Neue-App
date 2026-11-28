@@ -275,6 +275,22 @@ enum ColorInsights {
         readings.lazy.compactMap(\.analysis).first
     }
 
+    /// Verlauf als Tabelle zum Teilen (Semikolon getrennt, ohne Fotos).
+    static func exportCSV(_ readings: [TypeReading]) -> String {
+        var lines = [[T("export.date"), T("export.detected"), T("export.valid"), T("export.light"), T("export.certainty")].joined(separator: ";")]
+        for reading in readings {
+            let certainty = reading.analysis.map { (Certainty(rawValue: $0.confidence) ?? .low).title } ?? T("history.manual")
+            lines.append([
+                reading.date.formatted(date: .numeric, time: .omitted),
+                reading.isManual ? T("history.manual") : reading.detected.title,
+                reading.type.title,
+                reading.isManual ? "" : T("lighting.\(reading.lighting)"),
+                certainty
+            ].joined(separator: ";"))
+        }
+        return lines.joined(separator: "\n")
+    }
+
     /// Position auf einer Skala 0 bis 1 für die Merkmale.
     static func scale(_ value: String) -> Double {
         switch value {
