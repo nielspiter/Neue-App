@@ -1,6 +1,6 @@
 # Gemeinsame Messlatte für alle Apps
 
-Fassung 1.3 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
+Fassung 2.0 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
 
 Abgeleitet aus der Branchenanalyse Runde 1 (`docs/branche/`). Runde 1 hat Lücken (begrenztes Seiten-Kontingent,
 vieles nur aus US-Store-Seiten, kaum Reddit). Jede Fassung wird strenger: Neue Punkte kommen dazu, sobald
@@ -17,7 +17,25 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
   Ersatzpunkte für die App geschrieben hat. So kann ein einzelner erfüllter Punkt nicht 20 Punkte bringen.
 - Eine Selbstbewertung des App-Strangs ist **vorläufig**. Sie gilt erst, wenn die nächste Runde der Schleife sie
   unabhängig gegengeprüft hat (Code, Fotos, Testberichte). Maßgeblich ist die geprüfte Zahl.
-- **70** = gutes Grundniveau. **85 und kein offener Sperrpunkt** = bereit zum Einreichen.
+- **70** = gutes Grundniveau. **85 und kein offener Sperrpunkt** = darf eingereicht werden. 85 ist die Schwelle, nicht
+  die Decke: Die Schleife läuft danach weiter.
+- **Über 85 zählt nur, was belegt ist** (Vorgabe des Inhabers vom 28.11.: höher als 85, für alle, durch klügeren
+  Aufbau und Belege von außen):
+
+  | Stufe | Punkte | Was dafür nötig ist |
+  | --- | --- | --- |
+  | Grundniveau | ab 70 | Bewertung aus Code und Fotos |
+  | Einreichbar | ab 85 | kein offener Sperrpunkt, Stufe 1 ohne Befund „hoch“ |
+  | Gemessen | über 85 bis 92 | KI-Genauigkeit mit mindestens 20 Testfotos gemessen und über dem Zielwert der App; Zweitprüfung und simulierte Nutzer ohne bestätigten schweren Befund |
+  | Von Menschen bestätigt | über 92 bis 96 | mindestens 20 echte Personen der Zielgruppe (Umfrage oder Test); im Blindvergleich mit dem stärksten Konkurrenten bevorzugt |
+  | Im Markt bestätigt | über 96 | nach Veröffentlichung: Sterne, Bindung und Umwandlung besser als der Median der Nische |
+
+  Ohne den Beleg der jeweiligen Stufe wird die Punktzahl an deren Untergrenze gedeckelt (85, 92, 96).
+- **Belegstufe je Punkt:** Jeder Punkt in `SOLL.md` nennt, worauf die Bewertung beruht: *Code* (steht im Quelltext),
+  *Foto* (auf Bildschirmfoto oder im Rundgang gesehen), *gemessen* (Testfotos, Zahlen), *Menschen* (Umfrage, Test,
+  Store-Bewertungen). „Erfüllt“ nur aus *Code* zählt als „teilweise“, sobald ein Foto oder eine Messung möglich wäre.
+- **Fünf Blickwinkel:** eigene Bewertung, simulierte Nutzer, Zweitprüfung durch ein zweites Modell, echte Menschen,
+  Vergleich mit dem Besten der Nische. Widersprechen sie sich, gilt der strengere, bis der Befund gegengeprüft ist.
 - Sperrpunkte (mit ⛔ markiert) müssen voll erfüllt sein, egal wie hoch die Summe ist.
 
 ## Teil A: Ideal jeder Foto-KI-App
@@ -64,6 +82,13 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 | A20 ⛔ | Eigenständig (Apple 4.3): eigener Nutzen, eigene Aufbau-Variante, eigene Texte; Unterschiede schon vor der Bezahlseite sichtbar; keine Stelle sieht aus wie bei einer Schwester-App, auch nicht nach übertragenen Verbesserungen. Dazu passende Altersfreigabe und Schutzhinweise; keine Gesamtnote für einen Menschen | Abgleich `docs/VARIANTEN.md`; Fotos zweier Apps nebeneinander (Start, Kamera, Ergebnis, Zustimmung, Bezahlseite); Texte nicht wortgleich | Apple 4.3 (00); Auftrag des Inhabers vom 28.11.; Fachleute warnen vor Rating-Apps; Apple 1.4.1 (03) |
 
 ## Teil B: Ideal je Nische
+
+### Genauigkeit der KI (gilt für jede Nische)
+
+Jede App hat in `SOLL.md` einen **Zielwert für die Genauigkeit** (z. B. „richtige Art in 9 von 10 Fällen“, „Wert in
+der genannten Spanne in 8 von 10 Fällen“, „kein einziges falsches Grün“) und mindestens 20 Testfotos in
+`qa/testfotos/faelle.json`, darunter Fallen (unscharf, falsches Motiv, mehrere Gegenstände, Grenzfälle). Jede Änderung
+an der KI-Anweisung wird dagegen gemessen; eine Änderung, die den Wert senkt, wird nicht übernommen.
 
 ### B1 Essen und Ziele (GainPlate, Ketoblick, Grünteller, Restlos, Menüwahl) · Bericht 01
 

@@ -46,6 +46,33 @@ Jede Erkenntnis gilt für die App, aus der sie stammt, und wird für alle andere
 - Nach jeder Übertragung prüfen: Sehen zwei Apps an dieser Stelle jetzt gleich aus? Wenn ja, eine von beiden ändern.
   Das ist Sperrpunkt A20 der Messlatte.
 
+## Über 85 hinaus: klüger statt teurer
+
+85 ist die Schwelle zum Einreichen, nicht das Ziel. Höhere Stufen gibt es nur gegen Beleg (`docs/MESSLATTE.md`).
+Die Hebel, nach Wirkung je Aufwand geordnet:
+
+1. **Kern zuerst.** Jeder allgemeine Punkt wird einmal gelöst und hebt alle Apps.
+2. **Genauigkeit messen statt schätzen.** Je App ein Zielwert und mindestens 20 Testfotos mit Fallen. Die
+   KI-Anweisung wird in einer eigenen kleinen Schleife verbessert: Variante schreiben, gegen die Testfotos messen,
+   nur behalten, was besser ist. Das ist billig (Cent je Lauf) und trifft Beschwerde Nummer eins der Branche.
+3. **Blindvergleich mit dem Besten.** Unser Ergebnis-Bildschirm neben dem des stärksten Konkurrenten (Store-Foto),
+   ohne Namen. Erst urteilen simulierte Nutzer und das zweite Modell, dann echte Menschen. Verlieren wir, wird der
+   Grund zum Pflichtpunkt.
+4. **Rückmeldung in der App.** Unter jedem Ergebnis „War das richtig?“ mit einem Tipp; bleibt lokal und fließt nur
+   mit Zustimmung über TestFlight-Feedback oder später anonym zurück. Daraus werden neue Testfotos-Fälle.
+5. **Echte Menschen, in drei Stufen** (alles Bezahlte und alles in seinem Namen nur mit vorherigem Ja des Inhabers):
+   - *kostenlos:* TestFlight-Link für Bekannte; Rückmeldungen mit Bildschirmfoto und Abstürze werden automatisch
+     über die App-Store-Connect-Schnittstelle als Aufgaben eingelesen (`rueckmeldungen.yml`); kurzer Fragebogen je
+     App, dessen Antworten in einer Tabelle landen und ausgelesen werden.
+   - *klein bezahlt:* Vergleichstests ohne Installation (Bildschirmfotos, Bezahlseite, Store-Seite) mit 20 bis 50
+     Personen der Zielgruppe.
+   - *groß bezahlt:* Nutzertests mit Video, nur für Apps über 85.
+   Anbieter und Preise: `docs/branche/07-menschen-tests.md`.
+6. **Nach der Veröffentlichung:** Apples kostenlose A/B-Tests der Store-Seite, Bewertungen, Bindung, Umwandlung.
+
+Jede Rückmeldung von außen läuft wie jeder andere Befund durch Schritt 5 (einstufen: allgemein, Nische, einzeln) und
+landet in Messlatte oder `SOLL.md`. Dabei gilt die Varianz-Regel.
+
 ## Regeln
 
 - Kein Leerlauf: Schritte 1, 2 und die Teststufen 2 und 3 brauchen keinen Mac-Bauserver und laufen immer.
