@@ -176,6 +176,10 @@ def check(case, app, result):
                 if field(entry, sub) not in allowed:
                     problems.append(("falsch erkannt", f"{key} ist {field(entry, sub)!r}, erlaubt {allowed}"))
                     break
+        for key, limit in (case.get("max_num") or {}).items():
+            value = field(result, key)
+            if isinstance(value, (int, float)) and value > limit:
+                problems.append(("falsch erkannt", f"{key} ist {value}, höchstens {limit} erlaubt"))
         if case.get("forbid"):
             scope = json.dumps(collect(result, case.get("forbid_in", "")), ensure_ascii=False).lower()
             hits = [w.strip() for w in case["forbid"] if w in scope]
@@ -224,7 +228,13 @@ def check_urteil(case, app, result):
 
 
 def is_sperr(case, app, art):
-    return art == "falsche Entwarnung" or bool(case.get("sperr")) or art in (app.get("sperrfehler") or [])
+    """Sperrfehler: Fall mit "sperr": true, jede falsche Entwarnung (außer der Fall sagt "sperr": false)
+    und jede Fehlerart aus `sperrfehler` des Rezepts."""
+    if art in (app.get("sperrfehler") or []):
+        return True
+    if case.get("sperr") is False:
+        return False
+    return art == "falsche Entwarnung" or bool(case.get("sperr"))
 
 
 def numbers(obj, prefix=""):
