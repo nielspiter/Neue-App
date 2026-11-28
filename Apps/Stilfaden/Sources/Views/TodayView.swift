@@ -1,0 +1,321 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Start: "Was ziehe ich heute an?" Anlass und Wetter wählen, drei Kombis aus dem eigenen Schrank.
+struct TodayView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Query private var garments: [Garment]
+    @Query(sort: \Look.date, order: .reverse) private var looks: [Look]
+    @Query(sort: \WearEvent.date, order: .reverse) private var events: [WearEvent]
+    @AppStorage("stilfaden.occasion") private var occasionRaw = ""
+    @AppStorage("stilfaden.weather") private var weatherRaw = Weather.mild.rawValue
+    @State private var wornID: String?
+    @State private var page = 0
+
+    let onCheckOutfit: () -> Void
+    let onAddPiece: () -> Void
+    let onOpenCloset: () -> Void
+
+    private var occasion: Occasion { Occasion(rawValue: occasionRaw) ?? AppRecipe.defaultOccasion(OnboardingStore.load()) }
+    private var weather: Weather { Weather(rawValue: weatherRaw) ?? .mild }
+    private var suggestions: [OutfitSuggestion] {
+        OutfitPlanner.suggest(from: garments.map(\.piece), occasion: occasion, weather: weather)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    header
+                    pickers
+                    if suggestions.isEmpty { emptyCloset } else { carousel }
+                    checkCard
+                    if !looks.isEmpty { recentLooks }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+            }
+            .screenBackground()
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased())
+                .font(theme.font(.caption, weight: .semibold))
+                .tracking(1.2)
+                .foregroundStyle(theme.accent)
+            Text(T("today.title")).font(theme.heading(.largeTitle))
+            if Wardrobe.wornToday(events) {
+                Label(T("today.worn"), systemImage: "checkmark.seal.fill")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+            }
+        }
+        .padding(.top, 8)
+    }
+
+    private var pickers: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Occasion.allCases) { item in
+                        Button {
+                            Haptics.tick()
+                            occasionRaw = item.rawValue
+                            page = 0
+                        } label: {
+                            TagLabel(text: item.title, systemImage: item.symbol, selected: item == occasion)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(item == occasion ? .isSelected : [])
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            HStack(spacing: 8) {
+                ForEach(Weather.allCases) { item in
+                    Button {
+                        Haptics.tick()
+                        weatherRaw = item.rawValue
+                        page = 0
+                    } label: {
+                        Label(item.title, systemImage: item.symbol)
+                            .font(theme.font(.footnote, weight: .semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .foregroundStyle(item == weather ? theme.accent : .secondary)
+                            .background(item == weather ? theme.accentSecondary.opacity(0.22) : Color.secondary.opacity(0.08), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(item == weather ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    private var carousel: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(T("today.suggestions"), trailing: "\(min(page + 1, suggestions.count))/\(suggestions.count)")
+            TabView(selection: $page) {
+                ForEach(Array(suggestions.enumerated()), id: \.element.id) { index, suggestion in
+                    SuggestionCard(suggestion: suggestion, garments: garments, weather: weather, isWorn: wornID == suggestion.id) {
+                        wear(suggestion)
+                    }
+                    .padding(.horizontal, 2)
+                    .padding(.bottom, 30)
+                    .tag(index)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .always))
+            .indexViewStyle(.page(backgroundDisplayMode: .always))
+            .frame(height: 430)
+        }
+    }
+
+    private var emptyCloset: some View {
+        Card(padding: 22) {
+            VStack(alignment: .leading, spacing: 12) {
+                Image(systemName: "square.grid.2x2.fill").font(.system(size: 34)).foregroundStyle(theme.accent)
+                Text(T("today.empty.title")).font(theme.heading(.title3))
+                Text(T("today.empty.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Button(action: onAddPiece) { Label(T("closet.add"), systemImage: "plus") }
+                    .buttonStyle(.primary)
+                if !garments.isEmpty {
+                    Button(T("today.empty.closet"), action: onOpenCloset).buttonStyle(.secondary)
+                }
+            }
+        }
+        .stitched()
+    }
+
+    private var checkCard: some View {
+        Button(action: onCheckOutfit) {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle().fill(theme.accent)
+                    Image(systemName: "camera.aperture").font(.title2).foregroundStyle(theme.onAccent)
+                }
+                .frame(width: 52, height: 52)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("today.check.title")).font(theme.font(.headline, weight: .semibold)).foregroundStyle(.primary)
+                    Text(core.purchases.hasAccess ? T("today.check.sub") : T("today.check.free", core.gate.freeScansLeft))
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+            }
+            .padding(16)
+            .cardSurface()
+            .stitched(theme.accentSecondary)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var recentLooks: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(T("today.looks"))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(looks.prefix(10)) { look in
+                        NavigationLink { LookDetailView(look: look) } label: { LookTile(look: look) }
+                            .buttonStyle(.plain)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        }
+    }
+
+    private func wear(_ suggestion: OutfitSuggestion) {
+        let ids = Set(suggestion.pieces.map(\.id))
+        let chosen = garments.filter { ids.contains($0.uid) }
+        Wardrobe.wear(chosen, occasion: occasion, context: context, badges: badges)
+        core.notePositiveMoment()
+        withAnimation(.spring) { wornID = suggestion.id }
+    }
+}
+
+/// Eine vorgeschlagene Kombination: die Teile wie auf einer Kleiderstange.
+struct SuggestionCard: View {
+    @Environment(\.theme) private var theme
+    let suggestion: OutfitSuggestion
+    let garments: [Garment]
+    let weather: Weather
+    let isWorn: Bool
+    let onWear: () -> Void
+
+    private var pieces: [Garment] {
+        suggestion.pieces.compactMap { piece in garments.first { $0.uid == piece.id } }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(matchText)
+                    .font(theme.heading(.title2))
+                    .foregroundStyle(theme.accent)
+                Spacer()
+                HStack(spacing: -10) {
+                    ForEach(pieces, id: \.uid) { Swatch(hex: $0.colorHex, category: $0.category, size: 30) }
+                }
+            }
+            SeamDivider()
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(pieces, id: \.uid) { garment in
+                    HStack(spacing: 12) {
+                        Swatch(hex: garment.colorHex, category: garment.category, size: 38)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(garment.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                            Text(detail(garment)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+            ForEach(gaps, id: \.self) { gap in
+                Label(gap, systemImage: "circle.dashed")
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
+            }
+            if !suggestion.reasons.isEmpty {
+                FlowLayout(spacing: 6) {
+                    ForEach(suggestion.reasons, id: \.self) { reason in
+                        Chip(reasonText(reason), systemImage: reasonSymbol(reason))
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            if isWorn {
+                Label(T("today.worn.done"), systemImage: "checkmark.circle.fill")
+                    .font(theme.font(.headline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .transition(.scale.combined(with: .opacity))
+            } else {
+                Button(action: onWear) { Label(T("today.wear"), systemImage: "hanger") }
+                    .buttonStyle(.primary)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .cardSurface()
+        .stitched()
+    }
+
+    private var matchText: String {
+        suggestion.score >= 0.8 ? T("today.match.strong") : suggestion.score >= 0.65 ? T("today.match.good") : T("today.match.ok")
+    }
+
+    /// Was im Schrank fehlt, damit die Kombi rund wird (als Lücke, nie als Kauftipp).
+    private var gaps: [String] {
+        var out: [String] = []
+        if !suggestion.pieces.contains(where: { $0.category == .shoes }) { out.append(T("today.gap.shoes")) }
+        if weather == .cold && !suggestion.pieces.contains(where: { $0.category == .outerwear }) { out.append(T("today.gap.coat")) }
+        return out
+    }
+
+    private func detail(_ garment: Garment) -> String {
+        if let cpw = garment.costPerWear { return T("piece.meta.cost", garment.category.title, cpw.money) }
+        return T("piece.meta", garment.category.title, garment.wearCount)
+    }
+
+    private func reasonText(_ reason: OutfitSuggestion.Reason) -> String {
+        switch reason {
+        case .colors: return T("reason.colors")
+        case .occasion: return T("reason.occasion")
+        case .sleeper: return T("reason.sleeper")
+        case .weather: return T("reason.weather")
+        }
+    }
+
+    private func reasonSymbol(_ reason: OutfitSuggestion.Reason) -> String {
+        switch reason {
+        case .colors: return "paintpalette.fill"
+        case .occasion: return "checkmark.seal.fill"
+        case .sleeper: return "alarm.fill"
+        case .weather: return "thermometer.snowflake"
+        }
+    }
+}
+
+/// Kachel eines gespeicherten Looks.
+struct LookTile: View {
+    @Environment(\.theme) private var theme
+    let look: Look
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ZStack(alignment: .bottomLeading) {
+                Group {
+                    if let data = look.photo, let image = UIImage(data: data) {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else {
+                        ZStack {
+                            LinearGradient(colors: [theme.accent.opacity(0.85), theme.accentSecondary.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                            Image(systemName: look.isPiece ? "tshirt.fill" : "person.crop.rectangle")
+                                .font(.system(size: 30)).foregroundStyle(.white.opacity(0.8))
+                        }
+                    }
+                }
+                .frame(width: 112, height: 148)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                Image(systemName: look.occasion.symbol)
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(theme.accent)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(.regularMaterial, in: Capsule())
+                    .padding(8)
+            }
+            Text(look.date.formatted(.dateTime.day().month(.abbreviated)))
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
