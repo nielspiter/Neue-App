@@ -31,7 +31,7 @@ struct TableView: View {
                     tipCard
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, 96)   // Platz für den schwebenden Kamera-Knopf
             }
             .screenBackground()
             .navigationTitle(greeting)
@@ -65,8 +65,6 @@ struct TableView: View {
                         }
                     }
                 }
-                Button(action: onScan) { Label(T("scan.button"), systemImage: "menucard.fill") }
-                    .buttonStyle(.primary)
                 if !core.purchases.hasAccess {
                     InfoPill(T("table.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
                 }
@@ -79,6 +77,7 @@ struct TableView: View {
         return Button {
             Haptics.tick()
             hungerRaw = hunger.rawValue
+            onScan()   // Ein Tipper: Hunger wählen öffnet sofort die Kamera.
         } label: {
             VStack(spacing: 6) {
                 Image(systemName: hunger.symbol).font(.title3)
@@ -94,6 +93,7 @@ struct TableView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityHint(T("table.hunger.hint"))
     }
 
     // MARK: Offene Entscheidung

@@ -94,8 +94,9 @@
 "table.afternoon" = "Hallo";
 "table.evening" = "Guten Abend";
 "table.scan.title" = "Was bestellst du heute?";
-"table.scan.sub" = "Speisekarte fotografieren, in Sekunden deine Top 3 sehen.";
-"table.hunger" = "WIE HUNGRIG BIST DU?";
+"table.scan.sub" = "Tippe, wie hungrig du bist, und die Kamera öffnet sich. In Sekunden siehst du deine Top 3.";
+"table.hunger" = "WIE HUNGRIG BIST DU? TIPPEN STARTET DIE KAMERA";
+"table.hunger.hint" = "Öffnet die Kamera für die Speisekarte";
 "table.free" = "Noch %d Speisekarten gratis";
 "table.open.title" = "Noch nicht entschieden?";
 "table.open.sub" = "Deine Top 3 von %@ warten auf dich.";

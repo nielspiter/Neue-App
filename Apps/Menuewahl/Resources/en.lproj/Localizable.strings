@@ -94,8 +94,9 @@
 "table.afternoon" = "Hello";
 "table.evening" = "Good evening";
 "table.scan.title" = "What are you ordering today?";
-"table.scan.sub" = "Photograph the menu and see your top 3 in seconds.";
-"table.hunger" = "HOW HUNGRY ARE YOU?";
+"table.scan.sub" = "Tap how hungry you are and the camera opens. Your top 3 in seconds.";
+"table.hunger" = "HOW HUNGRY ARE YOU? TAP TO OPEN THE CAMERA";
+"table.hunger.hint" = "Opens the camera for the menu";
 "table.free" = "%d free menus left";
 "table.open.title" = "Still deciding?";
 "table.open.sub" = "Your top 3 from %@ are waiting.";

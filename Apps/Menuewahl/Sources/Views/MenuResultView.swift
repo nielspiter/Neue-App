@@ -275,8 +275,8 @@ struct DishCard: View {
                 if expanded {
                     FitMeter(score: dish.fitScore)
                     Text(dish.why).font(theme.font(.body))
-                    if !dish.tags.isEmpty {
-                        FlowLayout(spacing: 6) { ForEach(dish.tags, id: \.self) { Chip($0) } }
+                    if !visibleTags.isEmpty {
+                        FlowLayout(spacing: 6) { ForEach(visibleTags, id: \.self) { Chip($0) } }
                     }
                     FlowLayout(spacing: 8) {
                         Button { withAnimation { showsKcal.toggle() } } label: {
@@ -341,6 +341,17 @@ struct DishCard: View {
     }
 
     /// Wie sicher die Einschätzung ist, mit kurzem Grund (z. B. "Soße unbekannt").
+    /// Schlagworte ohne Doppelungen zu den Pillen darunter (Schwere, Eiweiß).
+    private var visibleTags: [String] {
+        let pills = [T("protein.\(dish.protein)"), MenuInsights.heavinessText(dish)].map { $0.lowercased() }
+        let weightWords = ["leicht", "light", "schwer", "heavy", "deftig", "hearty"]
+        return dish.tags.filter { tag in
+            let lower = tag.lowercased()
+            return !pills.contains { $0 == lower || $0.contains(lower) || lower.contains($0) }
+                && !weightWords.contains { lower.contains($0) }
+        }
+    }
+
     private var certaintyRow: some View {
         let level = ["high", "medium", "low"].contains(dish.certainty) ? dish.certainty : "medium"
         return Label {
