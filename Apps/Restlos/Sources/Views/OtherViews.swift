@@ -61,8 +61,12 @@ struct ProgressScreen: View {
                     Text(T("progress.balance")).font(theme.font(.headline, weight: .bold))
                     Text(T("progress.balance.used", balance.usedCount)).font(theme.font(.subheadline))
                     Text(T("progress.balance.wasted", balance.wastedCount)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    if Pantry.valueUsedThisWeek(pantry) > 0 {
+                        Text(T("home.week.saved", LocalMoney.local(Pantry.valueUsedThisWeek(pantry))))
+                            .font(theme.font(.footnote, weight: .semibold))
+                    }
                     if balance.usedValue > 0 {
-                        Text(T("progress.balance.value", balance.usedValue.formatted(.currency(code: Locale.current.currency?.identifier ?? "EUR").precision(.fractionLength(0)))))
+                        Text(T("progress.balance.value", LocalMoney.local(balance.usedValue)))
                             .font(theme.font(.footnote, weight: .semibold))
                             .foregroundStyle(theme.accent)
                     }
