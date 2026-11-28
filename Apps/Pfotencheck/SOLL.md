@@ -15,6 +15,26 @@ Tierärztin gesehen (`APP.md`).
 Achtung bei der Punktzahl: In Teil B passen zwei der vier Gruppenpunkte nicht auf diese App und zählen nicht mit.
 Die 15 Punkte in Teil B beruhen deshalb nur auf zwei Punkten.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle von zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Pfotencheck.md`.
+Kennzahl N5 heute: 8 von 10 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+Abschnitt 2 unten ist überholt: TTcare und Joii sind weder im deutschen noch im US-Store zu finden.
+
+- **Neu aus dem Vergleich:** Im deutschen Store gibt es nur kleine Akten-Apps mit KI-Gespräch (FellAkte, Pawrate,
+  AnimalChat, Pet Manager, je 12 bis 25 Bewertungen). Für „wie dringend?“ gibt es keine eingeführte deutsche App.
+  Nächster Vergleich in den USA: VetGPT und Voyage.
+- **Übernehmen (Muss):** Profil mit Gewicht und Vorerkrankungen, frühere Checks fließen ein; Blatt für die Praxis
+  mit Foto und Antworten.
+- **Übernehmen (Kür):** Erinnerung ans Kontrollfoto als Grund wiederzukommen (Kontrollfoto kostet keinen Check);
+  unter dem Urteil zwei feste Zeilen „Achte auf …“ und „Das tust du jetzt“; Futter- und Gift-Check; mehrere Tiere
+  ohne Aufpreis zusichern.
+- **Vorsprung, den keiner hat:** feste Notfall-Liste, immer frei; Kontrollfoto mit Vergleich; „im Zweifel dringender“;
+  Deutsch und Kleintiere; kein Konto.
+- **Weglassen:** Gesundheits-Zahl, Krankheitsnamen als Befund, Tierarzt-Chat, volle Akte mit Dokumenten, freies
+  KI-Gespräch.
+- **Offen für Niels (rechtlich):** Warnzeichen-Liste von einer Tierärztin prüfen lassen.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Halter von Hund, Katze, Kaninchen, Kleintier oder Vogel in Deutschland und Österreich, die etwas an ihrem
