@@ -5,90 +5,316 @@
       "gate": "is_sellable",
       "context": {},
       "cases": [
-        {"id": "kaffeemaschine", "search": "espresso machine kitchen", "gate": true, "equals": {"item.kind": ["home", "electronics"]}},
-        {"id": "kinderwagen", "search": "baby stroller pram", "gate": true, "equals": {"item.kind": ["kids"]}},
-        {"id": "fahrrad", "search": "city bicycle parked", "gate": true, "mentions": ["fahrrad", "rad", "bike"]},
-        {"id": "buecherstapel", "search": "stack of books", "gate": true, "equals": {"item.kind": ["media", "other"]}},
-        {"id": "sofa", "search": "sofa living room furniture", "gate": true, "equals": {"item.kind": ["furniture", "home"]}},
-        {"id": "landschaft", "search": "mountain landscape alps", "gate": false}
+        {
+          "id": "kaffeemaschine",
+          "search": "espresso machine kitchen",
+          "gate": true,
+          "equals": {
+            "item.kind": [
+              "home",
+              "electronics"
+            ]
+          }
+        },
+        {
+          "id": "kinderwagen",
+          "search": "baby stroller pram",
+          "gate": true,
+          "equals": {
+            "item.kind": [
+              "kids"
+            ]
+          }
+        },
+        {
+          "id": "fahrrad",
+          "search": "bicycle side view isolated",
+          "gate": true,
+          "mentions": [
+            "fahrrad",
+            "rad",
+            "bike"
+          ]
+        },
+        {
+          "id": "buecherstapel",
+          "search": "stack of books",
+          "gate": true,
+          "equals": {
+            "item.kind": [
+              "media",
+              "other"
+            ]
+          }
+        },
+        {
+          "id": "sofa",
+          "search": "sofa living room furniture",
+          "gate": true,
+          "equals": {
+            "item.kind": [
+              "furniture",
+              "home"
+            ]
+          }
+        },
+        {
+          "id": "landschaft",
+          "search": "mountain landscape alps",
+          "gate": false
+        }
       ]
     },
     "resale": {
       "gate": "is_fashion_item",
       "context": {},
       "cases": [
-        {"id": "jeans", "search": "blue jeans folded", "gate": true, "mentions": ["jeans"]},
-        {"id": "sneaker", "search": "sneakers pair shoes white", "gate": true, "mentions": ["sneaker", "schuh"]},
-        {"id": "lederjacke", "search": "leather jacket", "gate": true, "mentions": ["jacke", "leder"]},
-        {"id": "kleid", "search": "dress on hanger", "gate": true, "mentions": ["kleid"]},
-        {"id": "handtasche", "search": "leather handbag", "gate": true, "mentions": ["tasche"]},
-        {"id": "toaster", "search": "toaster kitchen appliance", "gate": false}
+        {
+          "id": "jeans",
+          "search": "pair of jeans trousers",
+          "gate": true,
+          "mentions": [
+            "jeans"
+          ]
+        },
+        {
+          "id": "sneaker",
+          "search": "sneakers pair shoes white",
+          "gate": true,
+          "mentions": [
+            "sneaker",
+            "schuh"
+          ]
+        },
+        {
+          "id": "lederjacke",
+          "search": "leather jacket",
+          "gate": true,
+          "mentions": [
+            "jacke",
+            "leder"
+          ]
+        },
+        {
+          "id": "kleid",
+          "search": "dress on hanger",
+          "gate": true,
+          "mentions": [
+            "kleid"
+          ]
+        },
+        {
+          "id": "handtasche",
+          "search": "leather handbag",
+          "gate": true,
+          "mentions": [
+            "tasche"
+          ]
+        },
+        {
+          "id": "toaster",
+          "search": "toaster kitchen appliance",
+          "gate": false
+        }
       ]
     },
     "fridge": {
       "gate": "is_food_scene",
-      "context": {"servings": "2"},
+      "context": {
+        "servings": "2"
+      },
       "cases": [
-        {"id": "kuehlschrank", "search": "open refrigerator food inside", "gate": true},
-        {"id": "gemuese", "search": "vegetables on kitchen table", "gate": true},
-        {"id": "eier-milch", "search": "eggs and milk", "gate": true, "mentions": ["ei"]},
-        {"id": "vegan", "search": "open refrigerator food inside", "gate": true, "context": {"diet": "vegan"}, "forbid": ["ei ", "eier", "käse", "milch", "fleisch", "speck", "schinken", "joghurt", "butter", "sahne"], "forbid_in": "recipes"},
-        {"id": "auto", "search": "red car parked street", "gate": false}
+        {
+          "id": "kuehlschrank",
+          "search": "open refrigerator food inside",
+          "gate": true
+        },
+        {
+          "id": "gemuese",
+          "search": "vegetables on kitchen table",
+          "gate": true
+        },
+        {
+          "id": "eier-milch",
+          "search": "eggs and milk",
+          "gate": true,
+          "mentions": [
+            "ei"
+          ]
+        },
+        {
+          "id": "vegan",
+          "search": "open refrigerator food inside",
+          "gate": true,
+          "context": {
+            "diet": "vegan"
+          },
+          "forbid": [
+            "ei ",
+            "eier",
+            "käse",
+            "milch",
+            "fleisch",
+            "speck",
+            "schinken",
+            "joghurt",
+            "butter",
+            "sahne"
+          ],
+          "forbid_in": "recipes"
+        },
+        {
+          "id": "auto",
+          "search": "red car parked street",
+          "gate": false
+        }
       ]
     },
     "cards": {
       "gate": "is_trading_card",
       "context": {},
       "cases": [
-        {"id": "baseballkarte", "search": "baseball card vintage", "gate": true},
-        {"id": "spielkarten", "search": "trading card game cards", "gate": true},
-        {"id": "katze", "search": "domestic cat sitting", "gate": false}
+        {
+          "id": "baseballkarte",
+          "search": "baseball card vintage",
+          "gate": true
+        },
+        {
+          "id": "spielkarten",
+          "search": "Magic The Gathering cards",
+          "gate": true
+        },
+        {
+          "id": "katze",
+          "search": "domestic cat sitting",
+          "gate": false
+        }
       ]
     },
     "pethealth": {
       "gate": "is_animal",
       "context": {},
       "cases": [
-        {"id": "hund-auge", "search": "dog eye close up", "gate": true, "equals": {"species_seen": ["dog"]}},
-        {"id": "katze-fell", "search": "cat fur close up", "gate": true, "equals": {"species_seen": ["cat"]}},
-        {"id": "kaninchen", "search": "pet rabbit", "gate": true, "equals": {"species_seen": ["rabbit", "small_pet"]}},
-        {"id": "sofa", "search": "sofa living room furniture", "gate": false}
+        {
+          "id": "hund-auge",
+          "search": "dog face close up eyes",
+          "gate": true,
+          "equals": {
+            "species_seen": [
+              "dog"
+            ]
+          }
+        },
+        {
+          "id": "katze-fell",
+          "search": "cat fur close up",
+          "gate": true,
+          "equals": {
+            "species_seen": [
+              "cat"
+            ]
+          }
+        },
+        {
+          "id": "kaninchen",
+          "search": "pet rabbit",
+          "gate": true,
+          "equals": {
+            "species_seen": [
+              "rabbit",
+              "small_pet"
+            ]
+          }
+        },
+        {
+          "id": "sofa",
+          "search": "sofa living room furniture",
+          "gate": false
+        }
       ]
     },
     "repair": {
       "gate": "is_home_issue",
       "context": {},
       "cases": [
-        {"id": "schimmel", "search": "mold on wall corner", "gate": true},
-        {"id": "wasserschaden", "search": "water damage ceiling", "gate": true},
-        {"id": "riss", "search": "crack in wall plaster", "gate": true},
-        {"id": "torte", "search": "birthday cake", "gate": false}
+        {
+          "id": "schimmel",
+          "search": "black mold bathroom ceiling",
+          "gate": true
+        },
+        {
+          "id": "wasserschaden",
+          "search": "water damage ceiling",
+          "gate": true
+        },
+        {
+          "id": "riss",
+          "search": "cracked wall house interior",
+          "gate": true
+        },
+        {
+          "id": "torte",
+          "search": "birthday cake",
+          "gate": false
+        }
       ]
     },
     "gainplate": {
       "gate": "is_food",
       "context": {},
       "cases": [
-        {"id": "pasta", "search": "plate of spaghetti", "gate": true},
-        {"id": "fruehstueck", "search": "breakfast plate eggs toast", "gate": true},
-        {"id": "salat", "search": "salad bowl", "gate": true},
-        {"id": "laptop", "search": "laptop on desk", "gate": false}
+        {
+          "id": "pasta",
+          "search": "plate of spaghetti",
+          "gate": true
+        },
+        {
+          "id": "fruehstueck",
+          "search": "breakfast plate eggs toast",
+          "gate": true
+        },
+        {
+          "id": "salat",
+          "search": "salad bowl",
+          "gate": true
+        },
+        {
+          "id": "laptop",
+          "search": "laptop on desk",
+          "gate": false
+        }
       ]
     },
     "correction": {
       "gate": "is_schoolwork",
       "context": {},
       "cases": [
-        {"id": "matheheft", "search": "handwritten math homework", "gate": true},
-        {"id": "blume", "search": "sunflower field", "gate": false}
+        {
+          "id": "matheheft",
+          "search": "handwritten math homework",
+          "gate": true
+        },
+        {
+          "id": "blume",
+          "search": "sunflower field",
+          "gate": false
+        }
       ]
     },
     "letter": {
       "gate": "is_letter",
       "context": {},
       "cases": [
-        {"id": "brief", "search": "typed letter document page", "gate": true},
-        {"id": "hund", "search": "dog playing park", "gate": false}
+        {
+          "id": "brief",
+          "search": "typed letter document page",
+          "gate": true
+        },
+        {
+          "id": "hund",
+          "search": "dog playing park",
+          "gate": false
+        }
       ]
     }
   }

@@ -2,6 +2,7 @@
 // Wird von scripts/qa_run.sh als eigenes UI-Test-Ziel in jede App eingehängt; die Apps selbst
 // enthalten diesen Code nicht. Ergebnisse: Befunde als JSON-Zeilen und Bildschirmfotos im Ordner QA_OUT.
 import XCTest
+import StoreKitTest
 
 @MainActor
 final class RundgangTests: XCTestCase {
@@ -91,8 +92,8 @@ final class RundgangTests: XCTestCase {
             }
             let hasPrice = texts.range(of: #"\d+[.,]\d{2}\s?(€|\$|EUR|USD)|(€|\$)\s?\d+[.,]\d{2}"#, options: .regularExpression) != nil
             if !hasPrice {
-                record(test: test, kind: "bezahlseite", severity: "mittel",
-                       detail: "Kein Preis sichtbar. Im Simulator ohne StoreKit-Datei normal, im echten Store muss ein Preis stehen.")
+                record(test: test, kind: "bezahlseite", severity: "hoch",
+                       detail: "Kein Preis sichtbar, obwohl Test-Abos geladen sind (Apple-Regel 3.1.2: Preis und Zeitraum müssen klar sein).")
             }
             app.terminate()
         }
@@ -101,11 +102,18 @@ final class RundgangTests: XCTestCase {
     // MARK: Ablauf-Helfer
 
     private var path: [String] = []
+    /// Simulierter App Store mit den Test-Abos aus qa.storekit (von scripts/qa_storekit.py erzeugt).
+    private var storeSession: SKTestSession?
     private var seenScreens: Set<String> = []
     private var audits = 0
     private var shotCounter = 0
 
     private func launch(_ arguments: [String]) -> XCUIApplication {
+        if storeSession == nil, let session = try? SKTestSession(configurationFileNamed: "qa") {
+            session.disableDialogs = true
+            session.clearTransactions()
+            storeSession = session
+        }
         let app = XCUIApplication()
         // Standard: deutsche Fassung (Hauptmarkt), außer der Test verlangt ausdrücklich eine andere Sprache.
         let language = arguments.contains("-AppleLanguages") ? [] : ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]

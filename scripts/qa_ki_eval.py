@@ -37,7 +37,15 @@ def find_photo(search, skip=()):
         "gsrsearch": f"{search} filetype:bitmap", "gsrlimit": "8", "prop": "imageinfo",
         "iiprop": "url|mime|extmetadata", "iiurlwidth": "1024",
     }
-    data = http_json("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params))
+    url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
+    for attempt in range(5):
+        try:
+            data = http_json(url)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 4:
+                raise
+            time.sleep(15 * (attempt + 1))  # Wikimedia bremst schnelle Anfragen
     pages = sorted((data.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
     for page in pages:
         info = (page.get("imageinfo") or [{}])[0]
@@ -172,7 +180,7 @@ def main():
             if problems:
                 failures.append((name, detail, photo["page"]))
             print(f"{name}: {status} {detail}")
-            time.sleep(1.5)
+            time.sleep(4)  # schont Proxy und Wikimedia
 
     budget[month] = used + calls
     budget_file.write_text(json.dumps(budget, indent=1) + "\n")

@@ -8,6 +8,9 @@ mkdir -p "$2"; OUT=$(cd "$2" && pwd)
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT/Apps/$APP"
 
+# StoreKit-Testdatei, damit die Bezahlseite Preise, Zeitraum und Testphase zeigt.
+python3 "$ROOT/scripts/qa_storekit.py" . qa.storekit || true
+
 # Zusatz-Beschreibung nur für die Prüfung (wird nicht ins Repo übernommen).
 cat > qa.yml <<YML
 include:
@@ -18,6 +21,8 @@ targets:
     platform: iOS
     sources:
       - path: ../../qa/UIRundgang
+      - path: qa.storekit
+        buildPhase: resources
     dependencies:
       - target: ${APP}
     settings:
@@ -30,6 +35,8 @@ schemes:
       targets:
         ${APP}: all
         ${APP}Rundgang: [test]
+    run:
+      storeKitConfiguration: qa.storekit
     test:
       targets:
         - ${APP}Rundgang
