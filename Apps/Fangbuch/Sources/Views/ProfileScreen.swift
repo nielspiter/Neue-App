@@ -2,11 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Region, Gewässer, Angelart, Lieblingsköder und Erfahrung ändern, dazu die gemeinsamen Einstellungen.
+/// Profil: Bundesland, Zielfische, Schonzeit-Erinnerungen und Lieblingsköder, dazu die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @AppStorage(SeasonReminders.enabledKey) private var remindersOn = false
     @State private var profile = AnglerProfile(answers: OnboardingStore.load())
+    @State private var remindersDenied = false
 
     var body: some View {
         NavigationStack {
@@ -15,27 +17,25 @@ struct ProfileScreen: View {
                     Picker(T("profile.region"), selection: $profile.region) {
                         ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
                     }
-                    Picker(T("profile.level"), selection: $profile.level) {
-                        ForEach(AnglerLevel.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
-                    }
                 } header: {
                     Text(T("profile.section.angler"))
                 } footer: {
-                    Text(T("profile.region.footer"))
+                    if let table = RulesTables.table(for: profile.region) {
+                        Text(T("rules.source", table.source, table.version, table.checked))
+                    } else {
+                        Text(T("rules.notVerified", profile.region.title))
+                    }
                 }
                 Section {
-                    ForEach(WaterType.allCases) { water in
-                        Toggle(isOn: toggle(water, in: \.waters)) { Label(water.title, systemImage: water.symbol) }
+                    Toggle(isOn: $remindersOn) { Label(T("plan.reminders"), systemImage: "bell.badge") }
+                        .disabled(!profile.region.isVerified)
+                    ForEach(FishSpecies.targets) { species in
+                        Toggle(isOn: toggle(species, in: \.targets)) { Text(species.title) }
                     }
                 } header: {
-                    Text(T("profile.section.waters"))
-                }
-                Section {
-                    ForEach(FishingMethod.allCases) { method in
-                        Toggle(isOn: toggle(method, in: \.methods)) { Label(method.title, systemImage: method.symbol) }
-                    }
-                } header: {
-                    Text(T("profile.section.methods"))
+                    Text(T("profile.section.targets"))
+                } footer: {
+                    Text(remindersDenied ? T("profile.reminders.denied") : T("profile.targets.footer"))
                 }
                 Section {
                     ForEach(Bait.allCases.filter { $0 != .other }) { bait in
@@ -52,7 +52,17 @@ struct ProfileScreen: View {
                 var answers = OnboardingStore.load()
                 new.apply(to: &answers)
                 OnboardingStore.save(answers)
+                reschedule()
             }
+            .onChange(of: remindersOn) { _, _ in reschedule() }
+        }
+    }
+
+    private func reschedule() {
+        let current = profile
+        Task {
+            let ok = await SeasonReminders.reschedule(profile: current)
+            remindersDenied = !ok
         }
     }
 
@@ -73,7 +83,9 @@ struct ProfileScreen: View {
         try? context.delete(model: Catch.self)
         try? context.save()
         badges.reset()
+        SeasonReminders.cancelAll()
         UserDefaults.standard.removeObject(forKey: WaterView.waterKey)
         UserDefaults.standard.removeObject(forKey: Bait.storageKey)
+        UserDefaults.standard.removeObject(forKey: SeasonReminders.enabledKey)
     }
 }

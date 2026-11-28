@@ -3,29 +3,40 @@ import SwiftData
 import PhotoCore
 
 // MARK: - Antwort der KI (Format im Proxy unter recipes/fishing.ts)
+// Die KI liefert nur Art, Verwechslungsarten und Länge. Schonmaß und Schonzeit kommen aus `RulesTables`.
 
 struct CatchAnalysis: Codable, Equatable {
     var isFish: Bool
     var species: SpeciesInfo
+    var alternatives: [AlternativeSpecies]
     var features: [String]
+    var hasReference: Bool
     var lengthCm: Double
     var lengthLowCm: Double
     var lengthHighCm: Double
     var weightG: Double
     var sizeBasis: String
-    var rules: CatchRules
     var handling: String
     var funFact: String
     var tip: String
 
     enum CodingKeys: String, CodingKey {
-        case isFish = "is_fish", species, features
+        case isFish = "is_fish", species, alternatives, features, hasReference = "has_reference"
         case lengthCm = "length_cm", lengthLowCm = "length_low_cm", lengthHighCm = "length_high_cm"
-        case weightG = "weight_g", sizeBasis = "size_basis", rules, handling, funFact = "fun_fact", tip
+        case weightG = "weight_g", sizeBasis = "size_basis", handling, funFact = "fun_fact", tip
     }
 
     /// Brauchbar = ein Fisch mit erkannter Art. Sonst kostet das Foto keine Gratis-Analyse.
     var isUsable: Bool { isFish && !species.commonName.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    var fishSpecies: FishSpecies { FishSpecies(rawValue: species.speciesID) ?? .other }
+    var alternativeSpecies: [FishSpecies] { alternatives.compactMap { FishSpecies(rawValue: $0.speciesID) } }
+
+    /// Länge, wie sie die Einordnung verwenden darf: ohne Bezugsgegenstand keine Länge.
+    var lengthInfo: LengthInfo {
+        guard hasReference, lengthCm > 0 else { return .unknown }
+        return .estimated(low: lengthLowCm, mid: lengthCm, high: lengthHighCm)
+    }
 
     /// Aufgeräumt: Längen in sinnvoller Reihenfolge und Grenzen, Listen gekürzt.
     var cleaned: CatchAnalysis {
@@ -38,80 +49,43 @@ struct CatchAnalysis: Codable, Equatable {
         copy.lengthCm = mid
         copy.lengthLowCm = low
         copy.lengthHighCm = high
+        if mid == 0 { copy.hasReference = false }
         copy.weightG = max(weightG, 0)
         copy.features = Array(features.filter { !$0.isEmpty }.prefix(4))
-        copy.species.alternatives = Array(species.alternatives.filter { !$0.isEmpty }.prefix(2))
-        copy.rules.minSizeCm = min(max(rules.minSizeCm, 0), 200)
+        copy.alternatives = Array(alternatives.filter { !$0.name.isEmpty && $0.speciesID != species.speciesID }.prefix(2))
         return copy
+    }
+
+    /// Eintrag ohne Foto: keine KI-Auswertung.
+    static func manual(species: FishSpecies, name: String, lengthCm: Double) -> CatchAnalysis {
+        CatchAnalysis(
+            isFish: true,
+            species: SpeciesInfo(speciesID: species.rawValue, commonName: name, latinName: "", confidence: "high"),
+            alternatives: [], features: [], hasReference: true, lengthCm: lengthCm, lengthLowCm: lengthCm,
+            lengthHighCm: lengthCm, weightG: 0, sizeBasis: "", handling: "", funFact: "", tip: ""
+        )
     }
 }
 
 struct SpeciesInfo: Codable, Equatable {
+    var speciesID: String
     var commonName: String
     var latinName: String
-    var family: String
     var confidence: String
-    var alternatives: [String]
 
     enum CodingKeys: String, CodingKey {
-        case commonName = "common_name", latinName = "latin_name", family, confidence, alternatives
+        case speciesID = "species_id", commonName = "common_name", latinName = "latin_name", confidence
     }
 }
 
-struct CatchRules: Codable, Equatable {
-    var region: String
-    var minSizeCm: Double
-    var closedSeason: String
-    var closedNow: String
-    var protected: Bool
-    var note: String
+struct AlternativeSpecies: Codable, Equatable, Hashable {
+    var speciesID: String
+    var name: String
+    /// Woran man die beiden unterscheidet.
+    var difference: String
 
     enum CodingKeys: String, CodingKey {
-        case region, minSizeCm = "min_size_cm", closedSeason = "closed_season", closedNow = "closed_now", protected, note
-    }
-}
-
-extension CatchRules {
-    /// Regeln unbekannt (z. B. nachdem die Art von Hand berichtigt wurde).
-    static func unknown(region: String) -> CatchRules {
-        CatchRules(region: region, minSizeCm: 0, closedSeason: "", closedNow: "unknown", protected: false,
-                   note: T("result.species.changed"))
-    }
-}
-
-// MARK: - Einordnung gegen Schonmaß und Schonzeit (reine Rechenlogik, getestet)
-
-enum Verdict: String, CaseIterable {
-    case protected, closedSeason, undersized, borderline, legal, noRule
-
-    var title: String { T("verdict.\(rawValue)") }
-    var detail: String { T("verdict.\(rawValue).d") }
-    var symbol: String {
-        switch self {
-        case .protected: return "nosign"
-        case .closedSeason: return "calendar.badge.exclamationmark"
-        case .undersized: return "arrow.uturn.backward.circle.fill"
-        case .borderline: return "ruler"
-        case .legal: return "checkmark.seal.fill"
-        case .noRule: return "questionmark.circle"
-        }
-    }
-    /// Sollte der Fisch zurückgesetzt werden?
-    var suggestsRelease: Bool { self == .protected || self == .closedSeason || self == .undersized }
-
-    /// - Parameters:
-    ///   - length: Länge in cm (gemessen oder geschätzt).
-    ///   - range: Schätzspanne, nur wenn nicht selbst gemessen.
-    static func evaluate(length: Double, range: ClosedRange<Double>? = nil, rules: CatchRules) -> Verdict {
-        if rules.protected { return .protected }
-        if rules.closedNow == "yes" { return .closedSeason }
-        guard rules.minSizeCm > 0 else { return .noRule }
-        let min = rules.minSizeCm
-        if let range, range.lowerBound < min, range.upperBound >= min { return .borderline }
-        if length < min { return .undersized }
-        // Gemessen, aber sehr knapp darüber: lieber genau nachmessen.
-        if range == nil, length - min < 1 { return .borderline }
-        return .legal
+        case speciesID = "species_id", name, difference
     }
 }
 
@@ -121,84 +95,8 @@ enum FishingRegion: String, CaseIterable, Identifiable {
     case bw, by, be, bb, hb, hh, he, mv, ni, nw, rp, sl, sn, st, sh, th, at, ch, other
     var id: String { rawValue }
     var title: String { T("region.\(rawValue)") }
-    var symbol: String {
-        switch self {
-        case .at, .ch: return "flag.fill"
-        case .other: return "globe.europe.africa.fill"
-        default: return "mappin.circle.fill"
-        }
-    }
-    /// Name für die KI (eindeutig, mit Land).
-    var promptValue: String {
-        switch self {
-        case .bw: return "Baden-Württemberg, Germany"
-        case .by: return "Bayern (Bavaria), Germany"
-        case .be: return "Berlin, Germany"
-        case .bb: return "Brandenburg, Germany"
-        case .hb: return "Bremen, Germany"
-        case .hh: return "Hamburg, Germany"
-        case .he: return "Hessen, Germany"
-        case .mv: return "Mecklenburg-Vorpommern, Germany"
-        case .ni: return "Niedersachsen, Germany"
-        case .nw: return "Nordrhein-Westfalen, Germany"
-        case .rp: return "Rheinland-Pfalz, Germany"
-        case .sl: return "Saarland, Germany"
-        case .sn: return "Sachsen, Germany"
-        case .st: return "Sachsen-Anhalt, Germany"
-        case .sh: return "Schleswig-Holstein, Germany"
-        case .th: return "Thüringen, Germany"
-        case .at: return "Austria (use the general rules, mention that each federal state differs)"
-        case .ch: return "Switzerland (federal minimum rules, cantons differ)"
-        case .other: return "unknown, use the country"
-        }
-    }
-}
-
-enum WaterType: String, CaseIterable, Identifiable {
-    case river, lake, pond, sea
-    var id: String { rawValue }
-    var title: String { T("water.\(rawValue)") }
-    var symbol: String {
-        switch self {
-        case .river: return "water.waves"
-        case .lake: return "drop.fill"
-        case .pond: return "leaf.fill"
-        case .sea: return "sailboat.fill"
-        }
-    }
-    var promptValue: String {
-        switch self {
-        case .river: return "river"
-        case .lake: return "lake"
-        case .pond: return "pond / club water"
-        case .sea: return "sea / coast"
-        }
-    }
-}
-
-enum FishingMethod: String, CaseIterable, Identifiable {
-    case coarse, predator, fly, trout, sea
-    var id: String { rawValue }
-    var title: String { T("method.\(rawValue)") }
-    var subtitle: String { T("method.\(rawValue).sub") }
-    var symbol: String {
-        switch self {
-        case .coarse: return "circle.dotted"
-        case .predator: return "bolt.fill"
-        case .fly: return "wind"
-        case .trout: return "drop.triangle.fill"
-        case .sea: return "ferry.fill"
-        }
-    }
-    var promptValue: String {
-        switch self {
-        case .coarse: return "coarse fishing"
-        case .predator: return "predator fishing"
-        case .fly: return "fly fishing"
-        case .trout: return "trout fishing"
-        case .sea: return "sea fishing"
-        }
-    }
+    var symbol: String { RulesTables.table(for: self) == nil ? "mappin.circle" : "checkmark.seal.fill" }
+    var isVerified: Bool { RulesTables.table(for: self) != nil }
 }
 
 enum Bait: String, CaseIterable, Identifiable {
@@ -224,41 +122,21 @@ enum Bait: String, CaseIterable, Identifiable {
     static let storageKey = "fangbuch.bait"
 }
 
-enum AnglerLevel: String, CaseIterable, Identifiable {
-    case beginner, regular, expert
-    var id: String { rawValue }
-    var title: String { T("level.\(rawValue)") }
-    var subtitle: String { T("level.\(rawValue).sub") }
-    var symbol: String {
-        switch self {
-        case .beginner: return "leaf"
-        case .regular: return "figure.fishing"
-        case .expert: return "star.fill"
-        }
-    }
-}
-
 struct AnglerProfile: Equatable {
     var region: FishingRegion
-    var waters: [WaterType]
-    var methods: [FishingMethod]
+    var targets: [FishSpecies]
     var baits: [Bait]
-    var level: AnglerLevel
 
-    init(region: FishingRegion, waters: [WaterType] = [], methods: [FishingMethod] = [], baits: [Bait] = [], level: AnglerLevel = .regular) {
+    init(region: FishingRegion, targets: [FishSpecies] = [], baits: [Bait] = []) {
         self.region = region
-        self.waters = waters
-        self.methods = methods
+        self.targets = targets
         self.baits = baits
-        self.level = level
     }
 
     init(answers: OnboardingAnswers) {
         region = FishingRegion(rawValue: answers["state"] ?? "") ?? .other
-        waters = answers.list("water").compactMap(WaterType.init(rawValue:))
-        methods = answers.list("method").compactMap(FishingMethod.init(rawValue:))
+        targets = answers.list("targets").compactMap(FishSpecies.init(rawValue:))
         baits = answers.list("baits").compactMap(Bait.init(rawValue:))
-        level = AnglerLevel(rawValue: answers["level"] ?? "") ?? .regular
     }
 
     /// Köder in sinnvoller Reihenfolge: Lieblingsköder zuerst, dann alle anderen.
@@ -266,26 +144,30 @@ struct AnglerProfile: Equatable {
         baits + Bait.allCases.filter { !baits.contains($0) }
     }
 
-    /// Angaben für die KI. Das Datum braucht die KI für die Schonzeit.
-    func context(now: Date = .now) -> [String: String] {
+    /// Angaben für die KI: nur Region (für die Wahrscheinlichkeit der Arten) und Zielfische. Keine Regeln.
+    func context() -> [String: String] {
         var context: [String: String] = ["state": region.promptValue]
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        context["date"] = formatter.string(from: now)
-        if !waters.isEmpty { context["water"] = waters.map(\.promptValue).joined(separator: ", ") }
-        if !methods.isEmpty { context["method"] = methods.map(\.promptValue).joined(separator: ", ") }
-        context["level"] = level.rawValue
+        if !targets.isEmpty { context["targets"] = targets.map(\.rawValue).joined(separator: ", ") }
         return context
     }
 
     /// Zurück in die Antworten schreiben (Änderung im Profil).
     func apply(to answers: inout OnboardingAnswers) {
         answers["state"] = region.rawValue
-        answers["water"] = waters.map(\.rawValue).joined(separator: ",")
-        answers["method"] = methods.map(\.rawValue).joined(separator: ",")
+        answers["targets"] = targets.map(\.rawValue).joined(separator: ",")
         answers["baits"] = baits.map(\.rawValue).joined(separator: ",")
-        answers["level"] = level.rawValue
+    }
+}
+
+extension FishingRegion {
+    /// Name für die KI (eindeutig, mit Land).
+    var promptValue: String {
+        switch self {
+        case .at: return "Austria"
+        case .ch: return "Switzerland"
+        case .other: return "unknown"
+        default: return "\(T("region.\(rawValue)")), Germany"
+        }
     }
 }
 
@@ -295,8 +177,13 @@ struct AnglerProfile: Equatable {
 final class Catch {
     var date: Date = Date()
     var species: String = ""
+    var speciesID: String = FishSpecies.other.rawValue
     var latinName: String = ""
-    /// Länge in cm: selbst gemessen oder geschätzt.
+    var confidence: String = "high"
+    /// Verwechslungsarten als Komma-Liste der Kennungen.
+    var alternativesRaw: String = ""
+    var regionRaw: String = FishingRegion.other.rawValue
+    /// Länge in cm: selbst gemessen oder geschätzt (0 = unbekannt).
     var lengthCm: Double = 0
     var measured: Bool = false
     var weightG: Double = 0
@@ -306,28 +193,29 @@ final class Catch {
     var released: Bool = false
     var note: String = ""
     var minSizeCm: Double = 0
-    var verdictRaw: String = Verdict.noRule.rawValue
+    var verdictRaw: String = Verdict.notVerified.rawValue
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
 
-    init(analysis: CatchAnalysis, lengthCm: Double, measured: Bool, bait: Bait, water: String, released: Bool, photo: Data?, date: Date = .now) {
+    init(analysis: CatchAnalysis, species: FishSpecies? = nil, name: String? = nil, region: FishingRegion,
+         lengthCm: Double, measured: Bool, bait: Bait, water: String, released: Bool, photo: Data?, date: Date = .now) {
+        let corrected = species != nil
         self.date = date
-        self.species = analysis.species.commonName.trimmingCharacters(in: .whitespacesAndNewlines)
-        self.latinName = analysis.species.latinName
+        self.speciesID = (species ?? analysis.fishSpecies).rawValue
+        self.species = (name ?? analysis.species.commonName).trimmingCharacters(in: .whitespacesAndNewlines)
+        self.latinName = corrected ? "" : analysis.species.latinName
+        self.confidence = corrected ? "high" : analysis.species.confidence
+        self.alternativesRaw = corrected ? "" : analysis.alternativeSpecies.map(\.rawValue).joined(separator: ",")
+        self.regionRaw = region.rawValue
         self.lengthCm = lengthCm
         self.measured = measured
         self.weightG = analysis.weightG
         self.baitRaw = bait.rawValue
         self.water = water.trimmingCharacters(in: .whitespacesAndNewlines)
         self.released = released
-        self.minSizeCm = analysis.rules.minSizeCm
-        self.verdictRaw = Verdict.evaluate(
-            length: lengthCm,
-            range: measured ? nil : analysis.lengthLowCm...analysis.lengthHighCm,
-            rules: analysis.rules
-        ).rawValue
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
+        refreshVerdict()
     }
 
     var analysis: CatchAnalysis? {
@@ -339,20 +227,38 @@ final class Catch {
         set { baitRaw = newValue.rawValue }
     }
 
-    var verdict: Verdict { Verdict(rawValue: verdictRaw) ?? .noRule }
-
-    /// Nach einer Änderung der Länge die Einordnung neu berechnen.
-    func refreshVerdict() {
-        guard let analysis else { return }
-        if CatchInsights.speciesKey(species) != CatchInsights.speciesKey(analysis.species.commonName) {
-            verdictRaw = Verdict.noRule.rawValue
-            return
+    var fishSpecies: FishSpecies {
+        get { FishSpecies(rawValue: speciesID) ?? .other }
+        set {
+            speciesID = newValue.rawValue
+            species = newValue.title
+            latinName = ""
+            confidence = "high"
+            alternativesRaw = ""
         }
-        verdictRaw = Verdict.evaluate(
-            length: lengthCm,
-            range: measured ? nil : analysis.lengthLowCm...analysis.lengthHighCm,
-            rules: analysis.rules
-        ).rawValue
+    }
+
+    var region: FishingRegion { FishingRegion(rawValue: regionRaw) ?? .other }
+    var verdict: Verdict { Verdict(rawValue: verdictRaw) ?? .notVerified }
+
+    var lengthInfo: LengthInfo {
+        guard lengthCm > 0 else { return .unknown }
+        if measured { return .measured(lengthCm) }
+        guard let analysis, analysis.hasReference else { return .unknown }
+        return .estimated(low: analysis.lengthLowCm, mid: lengthCm, high: analysis.lengthHighCm)
+    }
+
+    var outcome: RuleOutcome {
+        RuleCheck.evaluate(species: fishSpecies, confidence: confidence,
+                           alternatives: alternativesRaw.split(separator: ",").compactMap { FishSpecies(rawValue: String($0)) },
+                           region: region, date: date, length: lengthInfo)
+    }
+
+    /// Nach einer Änderung (Länge, Art) die Einordnung neu berechnen und merken.
+    func refreshVerdict() {
+        let result = outcome
+        verdictRaw = result.verdict.rawValue
+        minSizeCm = result.rule?.minSizeCm ?? 0
     }
 
     var displayWater: String { water.isEmpty ? T("water.unknown") : water }

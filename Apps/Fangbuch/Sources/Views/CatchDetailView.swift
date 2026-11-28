@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Fang im Fangbuch: Messbrett, Einordnung, Angaben nachträglich ändern, löschen.
+/// Ein Fang im Fangbuch: Ampel, Messbrett, Regel aus der Tabelle, Angaben nachträglich ändern, löschen.
+/// Jede Änderung (Art, Länge) rechnet die Einordnung sofort neu, ohne neue KI-Anfrage.
 struct CatchDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -10,38 +11,45 @@ struct CatchDetailView: View {
     @Environment(BadgeStore.self) private var badges
     @Bindable var item: Catch
     @State private var confirmDelete = false
+    @State private var pickingSpecies = false
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
-    private var analysis: CatchAnalysis? { item.analysis }
     private var range: ClosedRange<Double>? {
-        guard !item.measured, let analysis else { return nil }
-        return analysis.lengthLowCm...analysis.lengthHighCm
+        if case .estimated(let low, _, let high) = item.lengthInfo { return low...high }
+        return nil
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote)
                 header
                 Card {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(item.measured ? T("result.length.measured") : T("result.length.estimated"))
                             .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                        MeasureBoard(length: item.lengthCm, range: range, minSize: item.minSizeCm)
+                        if item.lengthCm > 0 {
+                            MeasureBoard(length: item.lengthCm, range: range, minSize: item.minSizeCm)
+                        } else {
+                            Label(T("result.length.noReference"), systemImage: "ruler").foregroundStyle(.orange)
+                        }
                         Stepper(value: lengthBinding, in: 1...250, step: 0.5) {
-                            Text(T("result.measure.value", CatchInsights.cm(item.lengthCm)))
+                            Text(T("result.measure.value", item.lengthCm > 0 ? CatchInsights.cm(item.lengthCm) : "–"))
                                 .font(theme.font(.body, weight: .semibold)).monospacedDigit()
                         }
                         Text(T("detail.measure.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     }
                 }
-                VerdictBanner(verdict: item.verdict)
                 Card {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(T("result.log")).font(theme.heading(.headline))
-                        HStack(spacing: 10) {
-                            Image(systemName: "fish").foregroundStyle(theme.accent)
-                            TextField(T("result.species.placeholder"), text: $item.species)
-                                .textInputAutocapitalization(.words)
+                        Button { pickingSpecies = true } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: "fish").foregroundStyle(theme.accent)
+                                Text(item.species).foregroundStyle(.primary)
+                                Spacer()
+                                Text(T("result.species.edit")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            }
                         }
                         .accessibilityLabel(T("detail.species"))
                         HStack(spacing: 10) {
@@ -61,22 +69,19 @@ struct CatchDetailView: View {
                         KeyValueRow(T("detail.date"), value: item.date.formatted(date: .long, time: .shortened), systemImage: "calendar")
                     }
                 }
-                if let analysis {
-                    Card {
-                        VStack(alignment: .leading, spacing: 8) {
+                Card {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
                             Text(T("result.rules")).font(theme.heading(.headline))
-                            KeyValueRow(T("result.rules.min"),
-                                        value: analysis.rules.minSizeCm > 0 ? CatchInsights.cm(analysis.rules.minSizeCm) : T("result.rules.none"),
-                                        systemImage: "ruler")
-                            KeyValueRow(T("result.rules.season"),
-                                        value: analysis.rules.closedSeason.isEmpty ? T("result.rules.none") : analysis.rules.closedSeason,
-                                        systemImage: "calendar")
-                            Text(T("result.rules.check")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Spacer()
+                            InfoPill(item.region.title, systemImage: "mappin", tint: .secondary)
                         }
+                        RulesSummary(species: item.fishSpecies, region: item.region)
+                        Text(T("rules.stricter")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     }
-                    if !analysis.tip.isEmpty {
-                        Label(analysis.tip, systemImage: "lightbulb.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    }
+                }
+                if let tip = item.analysis?.tip, !tip.isEmpty {
+                    Label(tip, systemImage: "lightbulb.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
                 Button(role: .destructive) { confirmDelete = true } label: {
                     Label(T("detail.delete"), systemImage: "trash")
@@ -89,12 +94,11 @@ struct CatchDetailView: View {
         .screenBackground()
         .navigationTitle(item.species)
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: item.species) { _, new in
-            // Art von Hand berichtigt: die Regeln der KI galten für die alte Art.
-            guard let original = item.analysis?.species.commonName,
-                  CatchInsights.speciesKey(new) != CatchInsights.speciesKey(original) else { return }
-            item.minSizeCm = 0
-            item.verdictRaw = Verdict.noRule.rawValue
+        .sheet(isPresented: $pickingSpecies) {
+            SpeciesPicker(selection: Binding(get: { item.fishSpecies }, set: { new in
+                item.fishSpecies = new
+                item.refreshVerdict()
+            }))
         }
         .onDisappear {
             try? context.save()
@@ -112,7 +116,7 @@ struct CatchDetailView: View {
 
     private var lengthBinding: Binding<Double> {
         Binding(
-            get: { item.lengthCm },
+            get: { item.lengthCm > 0 ? item.lengthCm : 30 },
             set: { value in
                 item.lengthCm = value
                 item.measured = true

@@ -1,109 +1,159 @@
 # Soll-Konzept: Fangbuch
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 73 von 100 (genau 72,7, nur am Code gemessen)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 76 von 100 (genau 76,5, nur am Code gemessen, streng)
 
-Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Fangbuch“.
+Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Fangbuch“ und „Gruppenübergreifende Lehren“.
+Steckbrief: `docs/WELLE2.md`, Zeile 24. Gruppe der Messlatte: B6.
 
-**Wichtig:** Noch keine Bildschirmfotos und kein Rundgang im Simulator (Stufe 1), keine Testfotos gegen die KI
-(Stufe 2). Alles ist am Code geprüft; was nur am Bild prüfbar ist, zählt 0.
+**Was diese Datei ist:** übernommen aus `docs/soll/Fangbuch.md` (Bauvorgabe) und nach dem Bau bewertet.
+
+**Datenlage:** gut belegt, auch mit deutschen Store-Seiten (Fishbuddy, Angel App, HookBook). Lücken: FishVerify
+(das US-Vorbild „Erkennung plus Fangregeln“) und weitere Angel-Apps nur als Suchtreffer; Reddit fehlt. Die Regeln
+der 16 Bundesländer selbst sind im Bericht nicht enthalten.
 
 ## 1. Für wen und wofür (ein Satz)
 
-Für Angler in Deutschland, Österreich und der Schweiz, die am Wasser in einem Schritt wissen wollen: Was für ein
-Fisch ist das, wie lang ist er, darf ich ihn in meinem Bundesland mitnehmen, und die ihr Fangbuch privat führen.
+Für Anglerinnen und Angler in Deutschland, die am Wasser mit einem Fisch in der Hand wissen wollen: Welche Art
+ist das, ist er maßig, ist gerade Schonzeit in meinem Bundesland, und die den Fang danach in wenigen Tipps in ein
+privates Fangbuch eintragen wollen.
 
 ## 2. Die drei stärksten Konkurrenten
 
 | App | Größte Stärke | Größte Schwäche |
 | --- | --- | --- |
-| Fishbuddy (4,5 bei 793 Bewertungen, DE) | Arterkennung, Messen per Kamera, privates Fangbuch, örtliche Mindestmaße | Schwerpunkt Skandinavien, sammelt laut Store Geräte-IDs und Tracking-Daten, 9,99 €/Monat |
-| Fishbrain (4,7 bei etwa 78.000, US) | Größte Gemeinschaft, Karten, Wetter | Anderes Ziel (soziales Netz), Abstürze, Robo-Kundendienst, Ärger über Jahresabbuchung |
-| Angel App - Fishing Plus (4,6 bei 755, DE) | Schonzeiten aller 16 Bundesländer mit Erinnerung | Keine Kamera, kein Fangbuch, laut Beschreibung keine Schonmaße, Werbung |
+| Fishbuddy: Angeln & Gewässer (4,5 bei 793 Bewertungen, DE) | Kommt unserem Konzept am nächsten: KI-Arterkennung, Messen per Kamera, privates Fangbuch mit Wetter und GPS, örtliche Mindestmaße, Eintrag ohne Netz | Schwerpunkt Skandinavien; sammelt laut Store-Angabe Geräte-IDs und Tracking-Daten; Premium-Fehler nach Kauf |
+| Fishbrain (4,7 bei etwa 78.000 Bewertungen, US) | Größte Angler-Gemeinschaft, Karten, Wetter | Abstürze, Automatik-Antworten vom Kundendienst, Fangorte nur aus Vorgaben, Spam, Ärger über Jahresabbuchung, US-lastig |
+| Angel App - Fishing Plus (4,6 bei 755 Bewertungen, DE) | Bestes deutsches Regelwissen: Schonzeiten aller 16 Bundesländer mit Erinnerung, über 100 Arten; Entwickler antworten | Keine Foto-Erkennung, kein Fangbuch, laut Beschreibung keine Schonmaße |
+
+Dazu HookBook (5,0 bei 10 Bewertungen, einmalig 3,99 €): zeigt, dass ein schlichtes Fangbuch für kleines Geld
+geliebt wird. Größte Lücke laut Bericht: die Kette „Foto, Art, Länge, Bundesland, darf ich den mitnehmen?“ in
+einem Schritt, verlässlich für alle 16 Bundesländer mit Schonmaß **und** Schonzeit und mit Stand-Datum.
 
 ## 3. Pflicht (ohne das wirkt die App unfertig)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Schonmaß und Schonzeit je Bundesland mit Stand-Datum und Hinweis auf strengere Vereinsregeln | Fangkarte zeigt Schonmaß, Schonzeit, Region, Stand und „bitte selbst prüfen“ | teilweise. Werte kommen von der KI (Region und Datum gehen mit), Stand = Datum der Einschätzung, ausdrücklich „keine amtliche Tabelle“. Geprüfte Tabelle fehlt |
-| P2 | Fangeintrag in wenigen Tipps, auch ohne Netz | „Ohne Foto eintragen“ auf „Am Wasser“ und im Fangbuch | erfüllt (laut Code). `ManualEntryView.swift` |
-| P3 | Jahresstatistik (Arten, Größen, Angeltage) | Fangbuch-Kopf und Rekorde | erfüllt (laut Code). `LogView.swift`, `RecordsView.swift` |
-| P4 | Art mit Verwechslungshinweis und Berichtigung | „Verwechslungsgefahr: doch eher …“ als Knöpfe, Art von Hand änderbar | erfüllt (laut Code). Nach Berichtigung gelten die KI-Regeln nicht mehr, die App sagt das |
-| P5 | Erstes Ergebnis gratis vor jeder Bezahlseite | Fragen → Plan → App, 3 Gratis-Fänge | erfüllt (laut Code). `entry: .planThenMain` |
+| P1 | Schonmaß und Schonzeit je Bundesland aus einer festen, geprüften Tabelle in der App, mit Quelle und Datum der letzten Prüfung | Ergebnis-Foto: Maß, Schonzeit, Bundesland, Quelle, „Stand: …“; die Zahl kommt nachweislich aus der Tabelle, nicht aus der KI-Antwort (Test im Code) | teilweise: geprüfte Tabellen für Bayern (AVBayFiG, Anlage) und Nordrhein-Westfalen (LFischVO) mit Quelle, Fassung und Prüfdatum 28.11.2026 in `Rules.swift`; die KI liefert keine Regelzahl (Antwortformat ohne Feld, Test). Übrige 14 Bundesländer, Österreich, Schweiz: „nicht geprüft“ |
+| P2 | Hinweis an jeder Regel: „Vereins- und Gewässerregeln können strenger sein. Bitte selbst prüfen.“ | Satz steht direkt an der Ampel, nicht nur im Profil | erfüllt: Satz steht unter der Ampel im Regel-Kasten (`rules.stricter`) |
+| P3 | Art-Erkennung mit Verwechslungshinweis und der Möglichkeit, die Art selbst zu berichtigen | Testfotos Döbel/Aland und Rotauge/Rotfeder: Ergebnis nennt die ähnliche Art und das Unterscheidungsmerkmal; Art von Hand wählbar, Regel passt sich sofort an | erfüllt (laut Code): Verwechslungsarten mit Unterscheidungsmerkmal als Knöpfe, „Andere Art wählen“, Ampel rechnet sofort neu. Testfotos stehen aus |
+| P4 | Fangeintrag in wenigen Tipps, auch ohne Netz | Flugmodus: Eintrag von Hand mit Art, Länge, Datum, Gewässer speichern; Regel-Tabelle funktioniert ohne Netz; Foto-Erkennung wird nachgeholt | teilweise: Eintrag von Hand ohne Netz mit Live-Ampel aus der Tabelle; Foto-Erkennung wird nicht nachgeholt |
+| P5 | Jahresstatistik: Arten, Größen, Angeltage, Rekorde | Foto Statistik; Zahlen stimmen mit den Einträgen überein | erfüllt: Rekorde, Angeltage, Arten, Köder-Statistik (`RecordsView`, Test) |
+| P6 | Eigenes Gewässer frei anlegen (kein Wählen aus Vorgaben) | Rundgang: Gewässer mit eigenem Namen anlegen und wiederverwenden | teilweise: Gewässer frei eintippen; Wiederverwenden nur über die Gewässer-Liste, keine Auswahl beim Eintrag |
+| P7 | Fangbuch führen ist ohne Abo möglich; erste Foto-Auswertung gratis, danach täglich eine frei | Rundgang ohne Kauf: Eintrag von Hand unbegrenzt, Foto bis zum Ergebnis | teilweise: Eintrag von Hand unbegrenzt ohne Abo, 3 Gratis-Fotos; tägliche Gratis-Auswertung fehlt im Kern (Wunsch in `APP.md`) |
 
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Sofort-Ampel am Wasser: maßig, knapp (nachmessen), untermaßig, Schonzeit, geschützt | Messbrett mit roter Schonmaß-Linie und farbigem Band; Einordnung rechnet das Gerät | erfüllt (laut Code). `Verdict.evaluate`, Tests |
-| V2 | Fangbuch privat: kein Konto, kein Standort, keine Gemeinschaft | Keine Ortsfreigabe, Gewässer nur als Name | erfüllt |
-| V3 | Fangliste für Verein oder Fangkarte | „Fangliste teilen“: je Gewässer und Art Anzahl, entnommen, Längen | erfüllt (Text, noch kein PDF) |
-| V4 | Ehrliche Längenschätzung als Bereich mit Bezugsgegenstand, „selbst nachgemessen“ | Spanne auf dem Messbrett, Grundlage der Schätzung, Zusatzfoto mit Maßband | erfüllt (laut Code) |
+| V1 | Sofort-Ampel am Wasser: „maßig und keine Schonzeit“, „zurücksetzen“ oder „knapp, bitte nachmessen“, mit Grund | Ergebnis-Foto: eine klare Zeile oben, darunter Maß, Schonzeit, Stand; die Ampel rechnet das Gerät | erfüllt: Ampel oben mit Grund und Handlung, darunter Schonmaß, Schonzeit, Quelle, Stand; gerechnet in `RuleCheck` (Tests) |
+| V2 | Privat: kein Konto, keine Gemeinschaft, kein Tracking; Fangstellen verlassen das iPhone nicht | Kein Anmelde-Bildschirm; Store-Angabe „keine Daten erfasst“ soweit zutreffend; Ortsangaben des Fotos werden vor dem Senden entfernt (Test) | teilweise: kein Konto, kein Tracking, Fangstellen nur lokal; Entfernen der Ortsangaben aus dem Foto ist Kern-Wunsch, nicht getestet |
+| V3 | Ehrliche Länge: Messen mit Bezugsgegenstand, Ergebnis als Bereich; Länge von Hand eintragbar und dann maßgeblich | Ergebnis-Foto: „etwa 41 bis 46 cm“; ohne Bezugsgegenstand keine Länge, sondern die Bitte um Maßband | erfüllt: Länge nur mit Bezugsgegenstand, als Bereich; ohne Bezug „bitte nachmessen“; gemessene Länge ist maßgeblich |
+| V4 | Export als Fangstatistik für Verein oder Fangkarte (PDF oder Tabelle), frei auch ohne Abo | Rundgang ohne Kauf: Jahresliste über den Teilen-Knopf | teilweise: Jahresliste als Text über den Teilen-Knopf, frei; kein PDF und keine Tabelle |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
-| F1 | Soziales Netz nachbauen | Keine Gemeinschaft | erfüllt |
-| F2 | Regeln ohne Stand-Datum | Stand an jeder Fangkarte | teilweise. Stand vorhanden, aber nur KI-Einschätzung |
-| F3 | Jahresabbuchung, die wie ein Monatspreis aussieht | Bezahlseite | teilweise. Kein Wochenabo mehr; Darstellung liegt im Kern, kein Foto |
-| F4 | Tracking und Standort-Weitergabe | Keine Ortsabfrage, kein Tracking | erfüllt |
+| F1 | Veraltete oder von der KI geratene Regeln; ein falsches Schonmaß kann ein Bußgeld kosten | Keine Regelzahl ohne Stand-Datum; für nicht geprüfte Bundesländer oder Arten steht „nicht geprüft, bitte bei der Behörde nachsehen“ statt einer Zahl | erfüllt: keine Zahl ohne Quelle und Prüfdatum; sonst „Regeln nicht geprüft, bitte bei der Behörde nachsehen“ |
+| F2 | Grüne Ampel aus einer geschätzten Länge nahe am Schonmaß | Testfall: Bereich überschneidet das Schonmaß: Ampel zeigt „knapp, bitte nachmessen“, nie Grün | erfüllt: Bereich überschneidet das Schonmaß → „Knapp: bitte nachmessen“; gemessen unter Maß + 1 cm ebenso (Tests) |
+| F3 | Grüne Ampel bei unsicherer Art | Erkennung „unsicher“ oder Verwechslungsart mit anderer Regel: keine grüne Ampel, sondern die strengere Regel und die Bitte, die Art zu bestätigen | erfüllt: Sicherheit „unsicher“ oder Verwechslungsart mit anderer Regel → „Art bestätigen“, nie Grün (Tests Döbel/Aland) |
+| F4 | Soziales Netz nachbauen | Kein Feed, keine Profile, kein Teilen von Fangstellen an andere Nutzer | erfüllt: kein Feed, keine Profile |
+| F5 | Tracking und Standort-Weitergabe | Kein Werbe- oder Analyse-Dienst; Standort nur auf dem Gerät und abschaltbar | erfüllt: kein Werbe- oder Analyse-Dienst, kein Standort |
+| F6 | Jahresabbuchung, die wie ein Monatspreis aussieht; Wochenabo | Bezahlseite (siehe Abschnitt 7) | erfüllt: nur Monats- und Jahresabo, kein Wochenabo (Darstellung aus dem Kern) |
 
-## 6. Punktzahl
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
 
-- Allgemeine Messlatte (Teil A, 40 Punkte): **24,8** (26 von 42 Einzelpunkten)
-- Nische (Teil B, Gruppe B6, 20 Punkte): **12,5**
-- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **35,4** (13 Punkte: erfüllt 10, teilweise 3)
-- **Summe: 72,7.** Grundniveau erreicht, Einreichen ab 85.
-- Offene Pflichtpunkte: P1 teilweise.
-- **Sperrpunkte nicht voll erfüllt: A3, A4, A12, A19, A21.**
+- **A1 ⛔ und B6.4 Erstes Ergebnis vor der Bezahlseite, tägliche Gratis-Auswertung:** im Rezept festlegen (P7).
+- **A7 Spanne und Sicherheitsstufe:** Länge als Bereich (V3); Art mit „sicher / wahrscheinlich / unsicher“. Im Antwortformat (`proxy/src/recipes/fishing.ts`) kein Feld für Schonmaß oder Schonzeit: Die KI liefert nur Art, Verwechslungsart, Längenbereich und Stufe.
+- **A8 Begründung:** „woran erkannt“ (Flossen, Maul, Schuppen) und Unterscheidungsmerkmal zur Verwechslungsart.
+- **A10 Schlechte Fotos:** kein Fisch, Fisch nur halb im Bild, unscharf, kein Bezugsgegenstand für die Länge: mit Tipp ablehnen oder nur die Art ausgeben; zählt nicht als Gratis-Auswertung.
+- **A11 Korrigieren:** Art, Länge, Bundesland und Gewässer von Hand änderbar; Ampel rechnet sofort neu, ohne neue KI-Anfrage.
+- **A12 ⛔ Nicht mehr behaupten als das Foto hergibt:** Die Ampel ist ein Hinweis, keine Erlaubnis. Text: „ohne Gewähr“. Nie „du darfst“, sondern „laut Tabelle maßig und keine Schonzeit“. Siehe F2 und F3.
+- **A13 und B6.2 Quelle und Stand:** siehe P1 und P2. Die Tabelle muss vor dem Bau aus den amtlichen Verordnungen der Länder belegt werden; das ist die größte Einzelaufgabe dieser App.
+- **B6.3 Auf dem Gerät rechnen:** Vergleich Länge gegen Schonmaß und Datum gegen Schonzeit rechnet das Gerät. Dafür eigene Tests (Grenzfälle: genau das Maß, erster und letzter Tag der Schonzeit, Schonzeit über den Jahreswechsel).
+- **B6.1 Fertiges Schriftstück:** Fangstatistik als PDF oder Tabelle (V4).
+- **A14 Nächster Schritt:** genau einer: „zurücksetzen“, „nachmessen“, „Art bestätigen“ oder „eintragen“.
+- **A9 Gleiches Foto, gleiches Ergebnis:** Eintrag wird gespeichert und nicht neu ausgewertet.
+- **A15 Verlauf und Erinnerung:** Fangbuch und Statistik; Erinnerung an Beginn und Ende von Schonzeiten der eigenen Zielfische (aus der Tabelle).
+- **A16 Mehr als ChatGPT:** geprüfte Tabelle, Ampel, Statistik und Export ohne KI.
+- **A17 Datenschutz-Satz vor dem ersten Foto**, wörtlich nach Messlatte, mit dem Zusatz, dass Fangstellen das iPhone nicht verlassen. Export frei.
+- **A18 Fragebogen kurz:** Bundesland, Zielfische, mehr nicht. Beides steuert Regeln und Erinnerungen.
+- **A4 ⛔ Kein Wochenabo:** nur Monats- und Jahresprodukt.
+- **A20 ⛔ Eigenständig:** eigene Ergebnis-Seite mit Ampel und Regel; keine allgemeine Tier-Erkennung.
 
-### Teil A einzeln
+## 7. Kommt aus dem Kern, nicht selbst bauen
+
+- **A21 ⛔ Zustimmung vor dem ersten Foto** mit Namen des KI-Dienstes. Fehlt im Kern noch (Stand 2026-11-28). Nicht selbst bauen, als Wunsch in `APP.md` eintragen. Der Sperrpunkt bleibt offen, bis der Kern ihn liefert.
+- **A3 ⛔ Bezahlseite** (Preis, Zeitraum, Testphase, Abbuchungstag, Schließen, Wiederherstellen) und **A6 Abo verwalten und Kündigen im Profil**.
+- Kamera (`ScanFlowView`), Abzeichen und Serien (für Rekorde), Profil, Menüleiste.
+- Wunsch an den Kern, falls nicht vorhanden: Ortsangaben aus dem Foto entfernen, bevor es gesendet wird.
+
+## 8. Die fünf wichtigsten Dinge für diese App, in Reihenfolge
+
+1. **Die geprüfte Regel-Tabelle für alle 16 Bundesländer mit Schonmaß, Schonzeit, Quelle und Stand** (P1, P2, F1). Sie ist die Lücke am Markt und zugleich das größte Risiko: Ein falsches Maß kann den Nutzer ein Bußgeld kosten.
+2. **Eine Ampel, die im Zweifel nicht Grün zeigt** (V1, F2, F3). Gerechnet auf dem Gerät, bei knapper Länge oder unsicherer Art „nachmessen“ oder „bestätigen“.
+3. **Art-Erkennung mit Verwechslungshinweis und Berichtigen von Hand** (P3).
+4. **Privates Fangbuch ohne Konto und ohne Tracking, Eintrag ohne Netz und ohne Abo** (V2, P4, P6, P7). Das ist die sichtbare Abgrenzung zu Fishbuddy und Fishbrain.
+5. **Statistik und Export für Verein oder Fangkarte** (P5, V4).
+
+## 9. Widersprüche und Hinweise zum Steckbrief
+
+- **Die Grundidee ist kein Vorsprung mehr.** Fishbuddy bietet in Deutschland schon Arterkennung, Messen per Kamera, Mindestmaße und ein privates Fangbuch (793 Bewertungen). Unser Vorsprung ist enger: verlässliche Regeln für alle 16 Bundesländer mit Schonzeit und Stand-Datum, die vorsichtige Ampel und echter Datenschutz ohne Tracking. Diese drei müssen vor der Bezahlseite sichtbar sein.
+- **„Länge“ aus dem Foto ist ohne Bezugsgegenstand nicht ehrlich möglich.** Der Steckbrief nennt sie als festes Ergebnis. Alternative: Länge nur als Bereich und nur mit Bezugsgegenstand; sonst trägt der Nutzer die gemessene Länge ein (V3). Für die Schonmaß-Frage zählt im Zweifel das Maßband.
+- **Die Regel-Tabelle fehlt noch.** Der Steckbrief setzt sie voraus, der Marktbericht enthält sie nicht. Sie muss aus den Landesverordnungen aufgebaut und regelmäßig geprüft werden. Vorschlag: mit den Bundesländern starten, die geprüft sind; die übrigen zeigen ehrlich „nicht geprüft“ statt einer Zahl (F1). Wer die Tabelle künftig pflegt, ist offen und muss festgelegt werden.
+- **„Fangbuch mit Ort“:** Ort nur auf dem Gerät, abschaltbar, und nicht im Foto mitsenden (V2). Viele Angler wollen ihre Stellen nicht teilen.
+- **Preis:** HookBook kostet einmalig 3,99 €, die Angel App einmalig 29,99 € oder 9,99 € im Jahr. Ein teures Abo für ein Fangbuch wäre schwer zu vermitteln. Vorschlag: Fangbuch von Hand frei, bezahlt wird für Foto-Erkennung und Komfort; Preishöhe ist eine Geldfrage und hier nicht entschieden.
+- **Vorläufig, wird nachrecherchiert:** FishVerify und weitere Angel-Apps (nur Suchtreffer), Reddit-Stimmen.
+
+## 10. Punktzahl
+
+Streng nach `docs/MESSLATTE.md` Fassung 1.2, nur am Code gemessen (Bildschirmfotos und Testfotos stehen aus).
+Erfüllt 2, teilweise 1, offen 0.
+
+- Teil A (40): **28,6** (30 von 42)
+- Teil B, Gruppe B6 (20): **15,0** (6 von 8)
+- Eigenes Soll, Abschnitte 3 bis 5 (40): **32,9** (28 von 34)
+- **Summe: 76,5.** Offene Sperrpunkte: A21 (Kern), A19 (Bildschirmfotos ungeprüft), A3 und A4 (Kern-Bezahlseite ungeprüft), A12 (Fallen-Fotos fehlen).
 
 | Punkt | Stand | Beleg |
 | --- | --- | --- |
-| A1 ⛔ | erfüllt | `planThenMain`, 3 Gratis-Fänge; Rundgang steht aus |
-| A2 | offen | Kein Preis vor der Bezahlseite |
-| A3 ⛔ | teilweise | Kern-Bezahlseite; Abbuchungstag nicht als Datum; kein Foto |
-| A4 ⛔ | teilweise | Kein Wochenabo; Kern-Darstellung ungeprüft |
-| A5 | erfüllt | Nur zwei Abos |
-| A6 | teilweise | Kern: Abo verwalten nur bei aktivem Abo |
-| A7 | erfüllt | Längen-Spanne, Sicherheitsstufe der Art |
-| A8 | teilweise | „Erkannt an“, Grundlage der Längenschätzung; Regeln ohne Begründung |
-| A9 | teilweise | Fänge gespeichert; Stabilität der KI nicht gemessen |
-| A10 | teilweise | „Kein Fisch erkannt“ zählt nicht; unscharfe Fotos ungeprüft |
-| A11 | erfüllt | Länge, Art, Köder, Gewässer berichtigen; Einordnung rechnet neu |
-| A12 ⛔ | teilweise | Ohne-Gewähr-Hinweise, Spanne; keine Fallen-Fotos geprüft (Rotauge/Rotfeder, Döbel/Aland) |
-| A13 | teilweise | „KI-Einschätzung vom …, keine amtliche Tabelle“; keine belegte Quelle |
-| A14 | erfüllt | Einordnung mit Handlung (zurücksetzen, nachmessen) und Umgang mit dem Fisch |
-| A15 | teilweise | Fangbuch und Rekorde; keine Erinnerung |
-| A16 | erfüllt | Einordnung auf dem Gerät, Statistik, Fangliste |
-| A17 | erfüllt (laut Code) | Ehrlicher Satz in Begrüßung und Kamera-Tipps; Fangliste frei |
-| A21 ⛔ | offen | Kern-Wunsch |
-| A18 | teilweise | Sechs Seiten; alle Antworten werden genutzt, aber eher lang |
-| A19 ⛔ | nicht prüfbar (0) | Keine Bildschirmfotos |
-| A20 ⛔ | erfüllt | Eigene Zeile in `docs/VARIANTEN.md`, keine Bewertung von Menschen |
+| A1 ⛔ | 2 | `planThenMain`, 3 Gratis-Fotos, Eintrag von Hand frei |
+| A2 | 0 | Kein Preis vor der Bezahlseite (Kern) |
+| A3 ⛔ | 1 | Kern-Bezahlseite, Abbuchungstag nicht als Datum, kein Foto |
+| A4 ⛔ | 1 | Kein Wochenabo; Kern-Darstellung ungeprüft |
+| A5 | 2 | Nur zwei Abos |
+| A6 | 1 | Kern: Abo verwalten nur bei aktivem Abo |
+| A7 | 2 | Längenbereich, Sicherheitsstufe der Art |
+| A8 | 2 | „Woran erkannt“, Unterscheidungsmerkmal, Grund der Ampel mit Regel und Quelle |
+| A9 | 1 | Fänge gespeichert, nicht neu ausgewertet; Stabilität der KI nicht gemessen |
+| A10 | 1 | Kein Fisch oder kein Bezug wird erkannt; unscharfe Fotos ungeprüft |
+| A11 | 2 | Art, Länge, Bundesland, Gewässer änderbar; Ampel rechnet ohne neue KI-Anfrage |
+| A12 ⛔ | 1 | „laut Tabelle“, „ohne Gewähr“, nie Grün im Zweifel; Fallen-Fotos fehlen |
+| A13 | 2 | Quelle, Fassung, Prüfdatum; Schätzung als „geschätzt“ getrennt |
+| A14 | 2 | Genau eine Handlung je Ampel |
+| A15 | 2 | Fangbuch, Rekorde, Schonzeit-Erinnerungen der Zielfische |
+| A16 | 2 | Tabelle und Ampel auf dem Gerät, Statistik, Fangliste |
+| A17 | 2 | Satz vor der Kamera und im Plan, mit Fangstellen-Zusatz; Fangliste frei |
+| A21 ⛔ | 0 | Kern-Wunsch |
+| A18 | 2 | Drei Seiten: Begrüßung, Bundesland, Zielfische; beide steuern Regeln und Erinnerungen |
+| A19 ⛔ | 0 | Bildschirmfotos noch nicht geprüft |
+| A20 ⛔ | 2 | Eigene Zeile in `docs/VARIANTEN.md`, eigene Ampel-Seite mit Messbrett |
+| B6.1 | 2 | Foto, Landesregeln, Fangbuch und Fangliste |
+| B6.2 | 1 | Geprüfte Tabelle mit Stand und „bitte selbst prüfen“, aber nur 2 von 16 Ländern |
+| B6.3 | 2 | Schonmaß und Schonzeit rechnet das Gerät, Grenzfälle getestet |
+| B6.4 | 1 | 3 Gratis-Fotos, keine tägliche Gratis-Auswertung (Kern) |
 
-### Teil B (B6) einzeln
+### Nächste Runde
 
-| Punkt | Stand | Beleg |
-| --- | --- | --- |
-| B6.1 | erfüllt | Foto, Regeln je Region, Fangliste zum Teilen |
-| B6.2 | teilweise | Stand und „bitte selbst prüfen“ ja; keine geprüfte Tabelle |
-| B6.3 | teilweise | Einordnung rechnet das Gerät; das Schonmaß selbst kommt von der KI |
-| B6.4 | teilweise | 3 Gratis-Fänge insgesamt; Fangbuch und Statistik bleiben frei |
+1. Weitere Bundesländer aus den Landesverordnungen belegen (Baden-Württemberg, Niedersachsen, Hessen zuerst), dann Österreich.
+2. Bildschirmfotos prüfen (A19), Fallen-Fotos Döbel/Aland und Rotauge/Rotfeder (A12, P3).
+3. Gewässer beim Eintrag aus der eigenen Liste wählen (P6), Fangliste als Tabelle (V4).
+4. Kern-Wünsche: Zustimmung vor dem ersten Foto (A21), tägliche Gratis-Auswertung (B6.4, P7), Ortsangaben entfernen (V2), Preis früh (A2).
 
-## 7. Nächste Runde: die wirksamsten Änderungen
-
-1. **Geprüfte Schonmaß- und Schonzeit-Tabelle** für die häufigsten 25 Arten in allen 16 Bundesländern, Österreich
-   (je Land) und Schweiz, mit Quelle (Landesfischereiverordnung) und Stand-Datum, auf dem Gerät. Die KI liefert nur
-   noch die Art; Regeln kommen aus der Tabelle, KI nur als Rückfall mit Kennzeichnung (P1, B6.2, B6.3, A13, F2).
-   Braucht sorgfältige Recherche mit Quellen, keine Schätzwerte.
-2. Bildschirmfotos und Stufe 1; Testfotos mit Verwechslungs-Paaren (A19, A12).
-3. Schonzeit-Erinnerung je Lieblingsart (A15) und Fangliste als PDF (V3).
-4. Kern-Wünsche: Zustimmung vor dem ersten Foto (A21), tägliche Gratis-Auswertung (B6.4), Preis früh nennen (A2).
-
-## 8. Verlauf der Runden
+## 11. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
-| 0 | 2026-11-28 | 72,7 | Erste Messung nach Umstellung auf planThenMain, ohne Wochenabo, mit Art-Berichtigung, Eintrag ohne Foto und ehrlichem Datenschutz-Satz |
+| Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
+| 0 | 2026-11-28 | 72,7 (Fassung 1.1) | Erste Fassung: planThenMain, kein Wochenabo, Eintrag ohne Foto |
+| 1 | 2026-11-28 | 76,5 (Fassung 1.2) | Geprüfte Tabellen Bayern und NRW, KI liefert nur Art und Länge, vorsichtige Ampel, Schonzeit-Erinnerungen, Fragebogen auf drei Seiten |

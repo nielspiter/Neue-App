@@ -112,16 +112,18 @@ struct MeasureBoard: View {
 struct VerdictBanner: View {
     @Environment(\.theme) private var theme
     let verdict: Verdict
+    /// Gebiets-Hinweis (Schlüssel für `T`), z. B. "nur im Rheinhauptstrom".
+    var areaNote: String? = nil
 
     var tint: Color { Self.tint(verdict, theme: theme) }
 
     static func tint(_ verdict: Verdict, theme: Theme) -> Color {
         switch verdict {
         case .legal: return theme.accent
-        case .borderline: return .orange
+        case .borderline, .measure, .confirmSpecies, .checkArea: return .orange
         case .undersized, .protected: return .red
         case .closedSeason: return .purple
-        case .noRule: return .secondary
+        case .notVerified: return .secondary
         }
     }
 
@@ -134,6 +136,9 @@ struct VerdictBanner: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(verdict.title).font(theme.font(.headline, weight: .semibold)).foregroundStyle(tint)
                 Text(verdict.detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                if let areaNote {
+                    Text(T(areaNote)).font(theme.font(.caption, weight: .semibold)).foregroundStyle(tint)
+                }
             }
             Spacer(minLength: 0)
         }

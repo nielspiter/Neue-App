@@ -18,8 +18,10 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 
 ## Eigener Nutzen
 - **Fangkarte mit Messbrett:** Länge als Balken auf einem Maßband, Schätzspanne dahinter, Schonmaß als rote Linie.
-  Einordnung in Farbe: maßig, knapp (nachmessen), untermaßig, Schonzeit, ganzjährig geschützt, kein Schonmaß bekannt.
-- **Art berichtigen:** Verwechslungs-Arten als Knöpfe („doch eher …“) oder Namen von Hand; danach gelten die Regeln der KI nicht mehr und die App sagt das.
+  Ampel in Farbe, gerechnet auf dem iPhone aus der geprüften Tabelle: maßig, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
+- **Art berichtigen:** Verwechslungsarten mit Unterscheidungsmerkmal als Knöpfe oder Auswahl aus der Artenliste; die Ampel rechnet sofort neu.
+- **Geprüfte Regel-Tabellen** (`Sources/Rules.swift`): Bayern (AVBayFiG, Anlage) und Nordrhein-Westfalen (LFischVO), mit Quelle, Fassung und Prüfdatum 28.11.2026. Die KI liefert keine Regeln. Andere Regionen zeigen „nicht geprüft“. Tabelle bei jeder Verordnungsänderung neu prüfen.
+- **Schonzeit-Erinnerungen** für die Zielfische (nur geprüfte Regionen).
 - **Selbst nachgemessen:** Länge per Regler eintragen, die Einordnung rechnet auf dem iPhone sofort neu.
 - **Region aus dem Fragebogen:** alle 16 Bundesländer, Österreich, Schweiz. Datum geht mit, damit die Schonzeit passt.
 - **Zusatzfotos:** Foto auf dem Maßband (genauere Länge) und Detailfoto (sicherere Art).

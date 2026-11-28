@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis "Fangkarte": Art, digitales Messbrett mit Schonmaß, Einordnung, Regeln (ohne Gewähr),
-/// Umgang mit dem Fisch und unten der Eintrag ins Fangbuch (Gewässer, Köder, zurückgesetzt oder entnommen).
+/// Ergebnis "Fangkarte": oben eine klare Ampel-Zeile, darunter Art (mit Verwechslungsarten), digitales Messbrett,
+/// Regel aus der geprüften Tabelle mit Quelle und Stand, und unten der Eintrag ins Fangbuch.
+/// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
 struct CatchResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -20,7 +21,7 @@ struct CatchResultView: View {
     let onDone: (Bool) -> Void
 
     @State private var measuredOn = false
-    @State private var measuredLength: Double = 0
+    @State private var measuredLength: Double = 30
     @State private var water = ""
     @State private var bait: Bait = .other
     @State private var released = false
@@ -28,19 +29,27 @@ struct CatchResultView: View {
     @State private var saved = false
     @State private var newRecord = false
     @State private var prepared = false
-    /// Vom Nutzer berichtigte Art (`nil` = KI-Vorschlag).
-    @State private var speciesOverride: String?
-    @State private var editingSpecies = false
-    @State private var speciesDraft = ""
+    /// Vom Nutzer bestätigte oder berichtigte Art (`nil` = Vorschlag der KI).
+    @State private var chosenSpecies: FishSpecies?
+    @State private var region: FishingRegion = .other
+    @State private var pickingSpecies = false
+    private let now = Date.now
 
-    private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
-
-    private var length: Double { measuredOn ? measuredLength : analysis.lengthCm }
-    private var range: ClosedRange<Double>? { measuredOn ? nil : analysis.lengthLowCm...analysis.lengthHighCm }
-    private var speciesName: String { speciesOverride ?? analysis.species.commonName }
-    /// Nach einer Berichtigung der Art gelten die Regeln der KI nicht mehr: dann "kein Schonmaß bekannt".
-    private var rules: CatchRules { speciesOverride == nil ? analysis.rules : CatchRules.unknown(region: analysis.rules.region) }
-    private var verdict: Verdict { Verdict.evaluate(length: length, range: range, rules: rules) }
+    private var species: FishSpecies { chosenSpecies ?? analysis.fishSpecies }
+    private var speciesName: String {
+        if let chosenSpecies { return chosenSpecies == analysis.fishSpecies ? analysis.species.commonName : chosenSpecies.title }
+        return analysis.species.commonName
+    }
+    private var lengthInfo: LengthInfo { measuredOn ? .measured(measuredLength) : analysis.lengthInfo }
+    private var outcome: RuleOutcome {
+        if chosenSpecies != nil {
+            return RuleCheck.evaluate(species: species, region: region, date: now, length: lengthInfo)
+        }
+        return RuleCheck.evaluate(species: species, confidence: analysis.species.confidence,
+                                  alternatives: analysis.alternativeSpecies, region: region, date: now, length: lengthInfo)
+    }
+    private var verdict: Verdict { outcome.verdict }
+    private var table: RegionTable? { RulesTables.table(for: region) }
 
     var body: some View {
         NavigationStack {
@@ -66,25 +75,20 @@ struct CatchResultView: View {
             if newRecord { ConfettiView().allowsHitTesting(false) }
         }
         .onAppear(perform: prepare)
-        .alert(T("result.species.edit"), isPresented: $editingSpecies) {
-            TextField(T("result.species.placeholder"), text: $speciesDraft)
-            Button(T("common.save")) { setSpecies(speciesDraft) }
-            Button(T("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(T("result.species.edit.d"))
+        .sheet(isPresented: $pickingSpecies) {
+            SpeciesPicker(selection: Binding(get: { species }, set: { setSpecies($0) }))
         }
     }
 
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                header
-                boardCard
-                VerdictBanner(verdict: verdict)
+                VerdictBanner(verdict: verdict, areaNote: outcome.areaNote)
                     .animation(.easeInOut, value: verdict)
+                header
+                speciesCard
+                boardCard
                 rulesCard
-                if !analysis.handling.isEmpty { handlingCard }
-                if !analysis.features.isEmpty || !analysis.species.alternatives.isEmpty { featuresCard }
                 logCard
                 extras
                 if isDemo { DemoPill() }
@@ -101,28 +105,18 @@ struct CatchResultView: View {
         ZStack(alignment: .bottomLeading) {
             Image(uiImage: image)
                 .resizable().scaledToFill()
-                .frame(height: 210)
+                .frame(height: 180)
                 .frame(maxWidth: .infinity)
                 .clipped()
                 .accessibilityHidden(true)
             LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("confidence.\(analysis.species.confidence)"))
+                Text(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"))
                     .font(theme.font(.caption, weight: .semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(.ultraThinMaterial, in: Capsule())
-                Button {
-                    speciesDraft = speciesName
-                    editingSpecies = true
-                } label: {
-                    HStack(spacing: 8) {
-                        Text(speciesName).font(theme.heading(.largeTitle)).multilineTextAlignment(.leading)
-                        Image(systemName: "pencil").font(.footnote)
-                    }
-                }
-                .foregroundStyle(.white)
-                .accessibilityHint(T("result.species.edit"))
-                if speciesOverride == nil, !analysis.species.latinName.isEmpty {
+                Text(speciesName).font(theme.heading(.largeTitle))
+                if chosenSpecies == nil, !analysis.species.latinName.isEmpty {
                     Text(analysis.species.latinName).font(theme.font(.subheadline)).italic().opacity(0.85)
                 }
             }
@@ -131,6 +125,51 @@ struct CatchResultView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Art
+
+    private var speciesCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("result.features")).font(theme.heading(.headline))
+                if !analysis.features.isEmpty {
+                    FlowLayout(spacing: 6) { ForEach(analysis.features, id: \.self) { Chip($0, systemImage: "eye") } }
+                }
+                if !analysis.alternatives.isEmpty {
+                    Text(T("result.alternatives.title")).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.secondary)
+                    ForEach(analysis.alternatives, id: \.self) { alternative in
+                        let alt = FishSpecies(rawValue: alternative.speciesID) ?? .other
+                        Button { setSpecies(alt) } label: {
+                            HStack(alignment: .top, spacing: 10) {
+                                Image(systemName: chosenSpecies == alt ? "checkmark.circle.fill" : "arrow.triangle.swap")
+                                    .foregroundStyle(theme.accent)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(alternative.name).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
+                                    if !alternative.difference.isEmpty {
+                                        Text(alternative.difference).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    }
+                                }
+                                Spacer(minLength: 0)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(saved || alt == .other)
+                    }
+                }
+                HStack(spacing: 10) {
+                    Button { setSpecies(analysis.fishSpecies) } label: {
+                        Label(T("result.species.confirm"), systemImage: chosenSpecies == analysis.fishSpecies ? "checkmark.circle.fill" : "checkmark.circle")
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(saved || analysis.fishSpecies == .other)
+                    Button { pickingSpecies = true } label: { Label(T("result.species.edit"), systemImage: "pencil") }
+                        .buttonStyle(.bordered)
+                        .disabled(saved)
+                }
+                .font(theme.font(.footnote, weight: .semibold))
+            }
+        }
     }
 
     // MARK: Messbrett
@@ -143,26 +182,28 @@ struct CatchResultView: View {
                         Text(measuredOn ? T("result.length.measured") : T("result.length.estimated"))
                             .font(theme.font(.caption, weight: .semibold))
                             .foregroundStyle(.secondary)
-                        Text(CatchInsights.cm(length))
-                            .font(.system(size: 40, weight: .bold, design: theme.fontDesign))
+                        Text(lengthHeadline)
+                            .font(.system(size: 32, weight: .bold, design: theme.fontDesign))
                             .monospacedDigit()
                             .contentTransition(.numericText())
                     }
                     Spacer()
-                    if let weight = CatchInsights.weight(analysis.weightG) {
+                    if let weight = CatchInsights.weight(analysis.weightG), lengthInfo != .unknown {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(T("result.weight")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                             Text(T("result.weight.value", weight)).font(theme.font(.title3, weight: .semibold))
                         }
                     }
                 }
-                MeasureBoard(length: length, range: range, minSize: rules.minSizeCm)
-                if !measuredOn {
-                    Text(T("result.range", CatchInsights.cm(analysis.lengthLowCm), CatchInsights.cm(analysis.lengthHighCm)))
-                        .font(theme.font(.footnote, weight: .semibold))
-                    if !analysis.sizeBasis.isEmpty {
-                        Text(analysis.sizeBasis).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    }
+                if let best = lengthInfo.best {
+                    MeasureBoard(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0)
+                } else {
+                    Label(T("result.length.noReference"), systemImage: "ruler")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(.orange)
+                }
+                if !measuredOn, !analysis.sizeBasis.isEmpty {
+                    Text(analysis.sizeBasis).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
                 Divider()
                 Toggle(isOn: $measuredOn.animation()) {
@@ -182,88 +223,41 @@ struct CatchResultView: View {
         }
     }
 
-    // MARK: Regeln
+    private var lengthHeadline: String {
+        switch lengthInfo {
+        case .measured(let value): return CatchInsights.cm(value)
+        case .estimated(let low, _, let high):
+            return low == high ? CatchInsights.cm(low) : T("result.range.short", CatchInsights.cm(low), CatchInsights.cm(high))
+        case .unknown: return "–"
+        }
+    }
+
+    private var boardRange: ClosedRange<Double>? {
+        if case .estimated(let low, _, let high) = lengthInfo { return low...high }
+        return nil
+    }
+
+    // MARK: Regeln aus der Tabelle
 
     private var rulesCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                if speciesOverride != nil {
-                    Label(T("result.species.changed"), systemImage: "arrow.triangle.2.circlepath")
-                        .font(theme.font(.footnote, weight: .semibold))
-                        .foregroundStyle(.orange)
-                }
                 HStack {
                     Text(T("result.rules")).font(theme.heading(.headline))
                     Spacer()
-                    if !analysis.rules.region.isEmpty {
-                        InfoPill(analysis.rules.region, systemImage: "mappin", tint: .secondary)
+                    Menu {
+                        Picker(T("profile.region"), selection: $region) {
+                            ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
+                        }
+                    } label: {
+                        Label(region.title, systemImage: "mappin").font(theme.font(.caption, weight: .semibold))
                     }
+                    .disabled(saved)
                 }
-                KeyValueRow(T("result.rules.min"),
-                            value: rules.minSizeCm > 0 ? CatchInsights.cm(rules.minSizeCm) : T("result.rules.none"),
-                            systemImage: "ruler")
-                KeyValueRow(T("result.rules.season"),
-                            value: rules.closedSeason.isEmpty ? T("result.rules.none") : rules.closedSeason,
-                            systemImage: "calendar")
-                if rules.protected {
-                    KeyValueRow(T("result.rules.protected"), value: T("common.yes"), systemImage: "nosign")
-                }
-                if !rules.note.isEmpty {
-                    Text(rules.note).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                Text(T("result.rules.source", Date.now.formatted(date: .abbreviated, time: .omitted)))
-                    .font(theme.font(.caption))
-                    .foregroundStyle(.secondary)
-                Label(T("result.rules.check"), systemImage: "exclamationmark.triangle.fill")
+                RulesSummary(species: species, region: region)
+                Label(T("rules.stricter"), systemImage: "exclamationmark.triangle.fill")
                     .font(theme.font(.footnote, weight: .semibold))
                     .foregroundStyle(.orange)
-            }
-        }
-    }
-
-    private var handlingCard: some View {
-        Card {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: verdict.suggestsRelease ? "arrow.uturn.backward.circle.fill" : "hand.raised.fill")
-                    .font(.title3)
-                    .foregroundStyle(theme.onAccent)
-                    .frame(width: 38, height: 38)
-                    .background(theme.gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("result.handling")).font(theme.font(.headline, weight: .semibold))
-                    Text(analysis.handling).font(theme.font(.subheadline))
-                }
-            }
-        }
-    }
-
-    private var featuresCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("result.features")).font(theme.heading(.headline))
-                if !analysis.features.isEmpty {
-                    FlowLayout(spacing: 6) { ForEach(analysis.features, id: \.self) { Chip($0, systemImage: "eye") } }
-                }
-                if !analysis.species.alternatives.isEmpty {
-                    Text(T("result.alternatives.title")).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.secondary)
-                    FlowLayout(spacing: 6) {
-                        ForEach(analysis.species.alternatives, id: \.self) { name in
-                            Button { setSpecies(name) } label: {
-                                Label(name, systemImage: speciesOverride == name ? "checkmark.circle.fill" : "arrow.triangle.swap")
-                                    .font(theme.font(.footnote, weight: .semibold))
-                            }
-                            .buttonStyle(.bordered)
-                            .disabled(saved)
-                        }
-                        if speciesOverride != nil {
-                            Button { setSpecies(analysis.species.commonName) } label: {
-                                Text(T("result.species.reset")).font(theme.font(.footnote))
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(saved)
-                        }
-                    }
-                }
             }
         }
     }
@@ -284,7 +278,7 @@ struct CatchResultView: View {
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("result.log.bait")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    BaitPicker(selection: $bait, baits: profile.orderedBaits)
+                    BaitPicker(selection: $bait, baits: AnglerProfile(answers: OnboardingStore.load()).orderedBaits)
                         .disabled(saved)
                 }
                 Picker(T("result.log.fate"), selection: Binding(get: { released }, set: { released = $0; releaseTouched = true })) {
@@ -293,7 +287,7 @@ struct CatchResultView: View {
                 }
                 .pickerStyle(.segmented)
                 .disabled(saved)
-                if !released && verdict.suggestsRelease {
+                if !released && !verdict.isGreen {
                     Label(T("result.log.keepWarning"), systemImage: "exclamationmark.octagon.fill")
                         .font(theme.font(.footnote, weight: .semibold))
                         .foregroundStyle(.red)
@@ -301,14 +295,17 @@ struct CatchResultView: View {
             }
         }
         .onChange(of: verdict) { _, new in
-            if !releaseTouched { released = new.suggestsRelease }
+            if !releaseTouched { released = !new.isGreen }
         }
     }
 
     private var extras: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if !analysis.handling.isEmpty {
+                Label(analysis.handling, systemImage: "hand.raised.fill").font(theme.font(.footnote))
+            }
             if !analysis.funFact.isEmpty {
-                Label(analysis.funFact, systemImage: "sparkles").font(theme.font(.footnote))
+                Label(analysis.funFact, systemImage: "sparkles").font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
             if !analysis.tip.isEmpty {
                 Label(analysis.tip, systemImage: "lightbulb.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -340,23 +337,29 @@ struct CatchResultView: View {
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        measuredLength = max((analysis.lengthCm * 2).rounded() / 2, 1)
+        let profile = AnglerProfile(answers: OnboardingStore.load())
+        region = profile.region
+        measuredLength = max((max(analysis.lengthCm, 30) * 2).rounded() / 2, 1)
+        if analysis.lengthCm > 0 { measuredLength = max((analysis.lengthCm * 2).rounded() / 2, 1) }
         water = defaultWater
         bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
-        released = verdict.suggestsRelease
+        released = !verdict.isGreen
+    }
+
+    private func setSpecies(_ new: FishSpecies) {
+        guard !saved, new != .other else { return }
+        Haptics.tick()
+        withAnimation { chosenSpecies = new }
     }
 
     private func save() {
         guard !saved, analysis.isUsable else { return }
         let existing = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
-        var stored = analysis
-        if let speciesOverride {
-            stored.species = SpeciesInfo(commonName: speciesOverride, latinName: "", family: "", confidence: "medium", alternatives: [])
-            stored.rules = rules
-        }
-        let record = CatchInsights.isNewRecord(species: speciesName, lengthCm: length, among: existing)
-        let item = Catch(analysis: stored, lengthCm: length, measured: measuredOn, bait: bait, water: water,
-                         released: released, photo: ImagePrep.thumbnailJPEG(image))
+        let length = measuredOn ? measuredLength : (analysis.hasReference ? analysis.lengthCm : 0)
+        let record = length > 0 && CatchInsights.isNewRecord(species: speciesName, lengthCm: length, among: existing)
+        let item = Catch(analysis: analysis, species: chosenSpecies, name: chosenSpecies == nil ? nil : speciesName,
+                         region: region, lengthCm: length, measured: measuredOn, bait: bait, water: water,
+                         released: released, photo: ImagePrep.thumbnailJPEG(image), date: now)
         context.insert(item)
         try? context.save()
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -372,13 +375,83 @@ struct CatchResultView: View {
     }
 }
 
-extension CatchResultView {
-    fileprivate func setSpecies(_ name: String) {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !saved, !trimmed.isEmpty else { return }
-        Haptics.tick()
-        withAnimation {
-            speciesOverride = trimmed.caseInsensitiveCompare(analysis.species.commonName) == .orderedSame ? nil : trimmed
+/// Regel einer Art in einer Region: Schonmaß, Schonzeit, Quelle und Stand, oder ehrlich "nicht geprüft".
+struct RulesSummary: View {
+    @Environment(\.theme) private var theme
+    let species: FishSpecies
+    let region: FishingRegion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let table = RulesTables.table(for: region) {
+                if let rule = table.rule(for: species) {
+                    KeyValueRow(T("result.rules.min"), value: minText(rule), systemImage: "ruler")
+                    KeyValueRow(T("result.rules.season"), value: seasonText(rule), systemImage: "calendar")
+                    ForEach(notes(rule), id: \.self) { key in
+                        Text(T(key)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text(T("rules.speciesNotListed")).font(theme.font(.subheadline))
+                }
+                Link(destination: table.sourceURL) {
+                    Label(T("rules.source", table.source, table.version, table.checked), systemImage: "doc.text")
+                        .font(theme.font(.caption))
+                }
+            } else {
+                Label(T("rules.notVerified", region.title), systemImage: "doc.text.magnifyingglass")
+                    .font(theme.font(.subheadline))
+            }
+        }
+    }
+
+    private func minText(_ rule: FishRule) -> String {
+        guard let min = rule.minSizeCm else { return T("result.rules.none") }
+        return CatchInsights.cm(min)
+    }
+
+    private func seasonText(_ rule: FishRule) -> String {
+        guard !rule.seasons.isEmpty else { return T("result.rules.none") }
+        return rule.seasons.map(\.text).joined(separator: " · ")
+    }
+
+    private func notes(_ rule: FishRule) -> [String] {
+        var keys = rule.seasons.compactMap(\.area)
+        if let area = rule.minSizeArea { keys.append(area) }
+        var seen = Set<String>()
+        return keys.filter { seen.insert($0).inserted }
+    }
+}
+
+/// Liste zum Berichtigen der Art.
+struct SpeciesPicker: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var selection: FishSpecies
+    @State private var search = ""
+
+    private var list: [FishSpecies] {
+        let all = FishSpecies.selectable
+        guard !search.isEmpty else { return all }
+        return all.filter { $0.title.localizedCaseInsensitiveContains(search) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List(list) { species in
+                Button {
+                    selection = species
+                    dismiss()
+                } label: {
+                    HStack {
+                        Text(species.title).foregroundStyle(.primary)
+                        Spacer()
+                        if species == selection { Image(systemName: "checkmark") }
+                    }
+                }
+            }
+            .searchable(text: $search)
+            .navigationTitle(T("result.species.edit"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } } }
         }
     }
 }

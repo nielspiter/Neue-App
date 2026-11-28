@@ -66,7 +66,7 @@ enum AppRecipe {
         symbol: "fish.fill"
     )
 
-    static func scanConfig(profile: AnglerProfile, now: Date = .now) -> ScanFlowConfig {
+    static func scanConfig(profile: AnglerProfile) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3"), T("scan.tip.privacy")],
@@ -76,7 +76,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.ruler"), hint: T("scan.extra.ruler.hint")),
                 ExtraShot(title: T("scan.extra.detail"), hint: T("scan.extra.detail.hint"))
             ],
-            context: { profile.context(now: now) }
+            context: { profile.context() }
         )
     }
 
@@ -90,7 +90,7 @@ enum AppRecipe {
         Badge(id: "waters_3", title: T("badge.waters_3"), detail: T("badge.waters_3.d"), systemImage: "water.waves")
     ]
 
-    /// Fragebogen: Begrüßung, Region (für Schonmaß und Schonzeit), Gewässer, Angelart, Köder, Erfahrung.
+    /// Fragebogen kurz: Begrüßung, Bundesland (Regeln), Zielfische (Erinnerungen). Mehr nicht.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -100,31 +100,15 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "state", title: T("q.state.title"), subtitle: T("q.state.sub"),
                 kind: .choice(FishingRegion.allCases.map {
-                    OnboardingOption($0.rawValue, title: $0.title, systemImage: $0.symbol)
+                    OnboardingOption($0.rawValue, title: $0.title,
+                                     subtitle: $0.isVerified ? T("region.verified") : T("region.notVerified"),
+                                     systemImage: $0.symbol)
                 })
             ),
             OnboardingQuestion(
-                id: "water", title: T("q.water.title"), subtitle: T("q.water.sub"),
-                kind: .multiChoice(WaterType.allCases.map {
-                    OnboardingOption($0.rawValue, title: $0.title, systemImage: $0.symbol)
-                })
-            ),
-            OnboardingQuestion(
-                id: "method", title: T("q.method.title"), subtitle: T("q.method.sub"),
-                kind: .multiChoice(FishingMethod.allCases.map {
-                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle, systemImage: $0.symbol)
-                })
-            ),
-            OnboardingQuestion(
-                id: "baits", title: T("q.baits.title"), subtitle: T("q.baits.sub"),
-                kind: .multiChoice(Bait.allCases.filter { $0 != .other }.map {
-                    OnboardingOption($0.rawValue, title: $0.title, systemImage: $0.symbol)
-                })
-            ),
-            OnboardingQuestion(
-                id: "level", title: T("q.level.title"), subtitle: T("q.level.sub"),
-                kind: .choice(AnglerLevel.allCases.map {
-                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle, systemImage: $0.symbol)
+                id: "targets", title: T("q.targets.title"), subtitle: T("q.targets.sub"),
+                kind: .multiChoice(FishSpecies.targets.map {
+                    OnboardingOption($0.rawValue, title: $0.title, systemImage: "fish")
                 })
             )
         ]

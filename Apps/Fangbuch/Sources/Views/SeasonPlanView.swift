@@ -1,24 +1,26 @@
 import SwiftUI
 import PhotoCore
 
-/// Nach dem Fragebogen: "Dein Fangbuch ist bereit". Zeigt Region, Gewässer, Köder, den Ablauf eines Fangs
-/// und was man ans Wasser mitnehmen sollte. Danach geht es direkt ins Fangbuch (Bezahlseite erst nach den Gratis-Fängen).
+/// Nach dem Fragebogen: "Dein Fangbuch ist bereit". Zeigt, ob die Regeln des Bundeslands geprüft sind,
+/// den heutigen Stand der Zielfische (Schonzeit oder frei, Schonmaß), Schonzeit-Erinnerungen und den Ablauf.
+/// Danach geht es direkt in die App (Bezahlseite erst nach den Gratis-Fängen).
 struct SeasonPlanView: View {
     @Environment(\.theme) private var theme
+    @AppStorage(SeasonReminders.enabledKey) private var remindersOn = false
     let profile: AnglerProfile
     let onContinue: () -> Void
 
     @State private var appeared = false
+    private let now = Date.now
 
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
                 hero
-                seasonCard
+                regionCard
+                if !profile.targets.isEmpty { targetsCard }
                 howCard
-                if !profile.baits.isEmpty { baitCard }
-                packCard
-                MedicalDisclaimer(text: T("plan.rules.note"))
+                privacyCard
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -37,11 +39,11 @@ struct SeasonPlanView: View {
     private var hero: some View {
         VStack(spacing: 12) {
             ZStack {
-                Circle().stroke(theme.accent.opacity(0.15), lineWidth: 2).frame(width: 150, height: 150)
-                Circle().stroke(theme.accent.opacity(0.25), lineWidth: 2).frame(width: 112, height: 112)
+                Circle().stroke(theme.accent.opacity(0.15), lineWidth: 2).frame(width: 130, height: 130)
+                Circle().stroke(theme.accent.opacity(0.25), lineWidth: 2).frame(width: 96, height: 96)
                     .scaleEffect(appeared ? 1 : 0.6)
                 Image(systemName: "fish.fill")
-                    .font(.system(size: 44, weight: .semibold))
+                    .font(.system(size: 40, weight: .semibold))
                     .foregroundStyle(theme.gradient)
                     .offset(x: appeared ? 0 : -40)
             }
@@ -52,22 +54,81 @@ struct SeasonPlanView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
-        .padding(.top, 24)
+        .padding(.top, 20)
     }
 
-    private var seasonCard: some View {
+    private var regionCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(profile.region.isVerified ? T("plan.region.verified") : T("plan.region.notVerified"),
+                      systemImage: profile.region.isVerified ? "checkmark.seal.fill" : "doc.text.magnifyingglass")
+                    .font(theme.font(.headline, weight: .semibold))
+                    .foregroundStyle(profile.region.isVerified ? theme.accent : .orange)
+                if let table = RulesTables.table(for: profile.region) {
+                    Text(T("rules.source", table.source, table.version, table.checked))
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                } else {
+                    Text(T("rules.notVerified", profile.region.title)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private var targetsCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("plan.season")).font(theme.heading(.headline))
-                KeyValueRow(T("plan.region"), value: profile.region.title, systemImage: "mappin.circle.fill")
-                if !profile.waters.isEmpty {
-                    KeyValueRow(T("plan.waters"), value: profile.waters.map(\.title).joined(separator: ", "), systemImage: "water.waves")
+                Text(T("plan.today")).font(theme.heading(.headline))
+                ForEach(profile.targets) { species in
+                    let outcome = RuleCheck.evaluate(species: species, region: profile.region, date: now, length: .unknown)
+                    HStack(spacing: 10) {
+                        Image(systemName: statusSymbol(outcome))
+                            .foregroundStyle(statusTint(outcome))
+                            .frame(width: 22)
+                        Text(species.title).font(theme.font(.subheadline, weight: .semibold))
+                        Spacer()
+                        Text(statusText(outcome)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
-                if !profile.methods.isEmpty {
-                    KeyValueRow(T("plan.methods"), value: profile.methods.map(\.title).joined(separator: ", "), systemImage: "figure.fishing")
+                if profile.region.isVerified {
+                    Toggle(isOn: $remindersOn) {
+                        Label(T("plan.reminders"), systemImage: "bell.badge")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                    }
+                    .tint(theme.accent)
+                    .onChange(of: remindersOn) { _, _ in
+                        Task { await SeasonReminders.reschedule(profile: profile) }
+                    }
                 }
-                KeyValueRow(T("plan.level"), value: profile.level.title, systemImage: profile.level.symbol)
             }
+        }
+    }
+
+    private func statusSymbol(_ outcome: RuleOutcome) -> String {
+        switch outcome.verdict {
+        case .protected, .closedSeason: return "calendar.badge.exclamationmark"
+        case .notVerified: return "questionmark.circle"
+        default: return "checkmark.circle"
+        }
+    }
+
+    private func statusTint(_ outcome: RuleOutcome) -> Color {
+        switch outcome.verdict {
+        case .protected, .closedSeason: return .red
+        case .notVerified, .checkArea: return .secondary
+        default: return theme.accent
+        }
+    }
+
+    private func statusText(_ outcome: RuleOutcome) -> String {
+        switch outcome.verdict {
+        case .protected: return T("plan.status.protected")
+        case .closedSeason: return T("plan.status.closed")
+        case .notVerified: return T("plan.status.unknown")
+        default:
+            if let min = outcome.rule?.minSizeCm { return T("plan.status.open.min", CatchInsights.cm(min)) }
+            return T("plan.status.open")
         }
     }
 
@@ -96,28 +157,10 @@ struct SeasonPlanView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var baitCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("plan.baits")).font(theme.heading(.headline))
-                FlowLayout(spacing: 8) {
-                    ForEach(profile.baits) { Chip($0.title, systemImage: $0.symbol) }
-                }
-                Text(T("plan.baits.d")).font(theme.font(.caption)).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var packCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("plan.pack")).font(theme.heading(.headline))
-                ForEach(["plan.pack.1", "plan.pack.2", "plan.pack.3", "plan.pack.4"], id: \.self) { key in
-                    Label(T(key), systemImage: "checkmark.square")
-                        .font(theme.font(.subheadline))
-                        .foregroundStyle(.primary)
-                }
-            }
-        }
+    private var privacyCard: some View {
+        Label(T("plan.privacy"), systemImage: "lock.fill")
+            .font(theme.font(.footnote))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

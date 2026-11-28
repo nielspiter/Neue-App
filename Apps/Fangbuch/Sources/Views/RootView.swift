@@ -72,30 +72,34 @@ enum ScreenshotSupport {
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(CatchAnalysis.self, from: data).cleaned else { return }
         defaults.set("Ammersee", forKey: WaterView.waterKey)
-        // Erfundene Beispiel-Fänge: Art, Latein, Länge, gemessen, Köder, Gewässer, zurückgesetzt, Tage zurück, Schonmaß.
-        let samples: [(String, String, Double, Bool, Bait, String, Bool, Int, Double)] = [
-            ("Barsch", "Perca fluviatilis", 31, true, .softbait, "Ammersee", true, 0, 0),
-            ("Hecht", "Esox lucius", 78, true, .wobbler, "Ammersee", true, 2, 50),
-            ("Zander", "Sander lucioperca", 56, true, .softbait, "Isar", false, 5, 50),
-            ("Rotauge", "Rutilus rutilus", 24, false, .maggot, "Vereinsweiher", true, 9, 0),
-            ("Karpfen", "Cyprinus carpio", 71, true, .boilie, "Vereinsweiher", true, 13, 35),
-            ("Barsch", "Perca fluviatilis", 27, false, .spinner, "Ammersee", true, 16, 0),
-            ("Bachforelle", "Salmo trutta fario", 34, true, .spinner, "Isar", false, 21, 26),
-            ("Hecht", "Esox lucius", 46, true, .softbait, "Ammersee", true, 27, 50),
-            ("Brachse", "Abramis brama", 48, false, .worm, "Vereinsweiher", true, 34, 0)
+        // Beispiel-Profil für die Bildschirmfotos: Bayern (geprüfte Tabelle), ein paar Zielfische.
+        var answers = OnboardingStore.load()
+        if answers["state"] == nil {
+            AnglerProfile(region: .by, targets: [.pike, .zander, .perch, .brown_trout], baits: [.softbait, .wobbler]).apply(to: &answers)
+            OnboardingStore.save(answers)
+        }
+        // Erfundene Beispiel-Fänge: Art, Länge, gemessen, Köder, Gewässer, zurückgesetzt, Tage zurück.
+        let samples: [(FishSpecies, Double, Bool, Bait, String, Bool, Int)] = [
+            (.perch, 31, true, .softbait, "Ammersee", true, 0),
+            (.pike, 78, true, .wobbler, "Ammersee", true, 2),
+            (.zander, 56, true, .softbait, "Isar", false, 5),
+            (.roach, 24, false, .maggot, "Vereinsweiher", true, 9),
+            (.carp, 71, true, .boilie, "Vereinsweiher", true, 13),
+            (.perch, 27, false, .spinner, "Ammersee", true, 16),
+            (.brown_trout, 34, true, .spinner, "Isar", false, 21),
+            (.pike, 46, true, .softbait, "Ammersee", true, 27),
+            (.bream, 48, false, .worm, "Vereinsweiher", true, 34)
         ]
         for sample in samples {
             var analysis = demo
-            analysis.species = SpeciesInfo(commonName: sample.0, latinName: sample.1, family: demo.species.family,
-                                           confidence: "high", alternatives: [])
-            analysis.rules.minSizeCm = sample.8
-            analysis.rules.closedNow = "no"
-            analysis.lengthCm = sample.2
-            analysis.lengthLowCm = sample.2 - 3
-            analysis.lengthHighCm = sample.2 + 3
-            let date = Calendar.current.date(byAdding: .day, value: -sample.7, to: .now) ?? .now
-            let item = Catch(analysis: analysis, lengthCm: sample.2, measured: sample.3, bait: sample.4,
-                             water: sample.5, released: sample.6, photo: nil, date: date)
+            analysis.species = SpeciesInfo(speciesID: sample.0.rawValue, commonName: sample.0.title, latinName: "", confidence: "high")
+            analysis.alternatives = []
+            analysis.lengthCm = sample.1
+            analysis.lengthLowCm = sample.1 - 3
+            analysis.lengthHighCm = sample.1 + 3
+            let date = Calendar.current.date(byAdding: .day, value: -sample.6, to: .now) ?? .now
+            let item = Catch(analysis: analysis, region: .by, lengthCm: sample.1, measured: sample.2, bait: sample.3,
+                             water: sample.4, released: sample.5, photo: nil, date: date)
             context.insert(item)
         }
         try? context.save()

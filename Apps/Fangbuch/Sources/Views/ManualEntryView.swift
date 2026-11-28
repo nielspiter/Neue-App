@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Fang ohne Foto und ohne Netz eintragen (z. B. am Wasser ohne Empfang oder nachträglich).
-/// Ohne Auswertung gibt es kein Schonmaß; die App sagt das ehrlich.
+/// Fang ohne Foto und ohne Netz eintragen (am Wasser ohne Empfang oder nachträglich).
+/// Die Regel-Tabelle liegt auf dem iPhone, deshalb gibt es die Ampel auch hier. Gratis, ohne Abo.
 struct ManualEntryView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -13,32 +13,46 @@ struct ManualEntryView: View {
     @AppStorage(WaterView.waterKey) private var defaultWater = ""
     @AppStorage(Bait.storageKey) private var defaultBait = Bait.other.rawValue
 
-    @State private var species = ""
+    @State private var species: FishSpecies = .pike
     @State private var length: Double = 30
     @State private var bait: Bait = .other
     @State private var water = ""
     @State private var released = true
     @State private var date = Date.now
+    @State private var pickingSpecies = false
+    @State private var prepared = false
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
-    /// Schon gefangene Arten als schnelle Auswahl.
-    private var knownSpecies: [String] { CatchInsights.records(catches).map(\.name) }
+    private var outcome: RuleOutcome {
+        RuleCheck.evaluate(species: species, region: profile.region, date: date, length: .measured(length))
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(T("result.species.placeholder"), text: $species)
-                        .textInputAutocapitalization(.words)
-                    if !knownSpecies.isEmpty {
+                    VerdictBanner(verdict: outcome.verdict, areaNote: outcome.areaNote)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
+                Section {
+                    if !profile.targets.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 6) {
-                                ForEach(knownSpecies, id: \.self) { name in
-                                    Button(name) { species = name }
+                                ForEach(profile.targets) { target in
+                                    Button(target.title) { species = target }
                                         .buttonStyle(.bordered)
+                                        .tint(target == species ? theme.accent : .secondary)
                                         .font(theme.font(.footnote))
                                 }
                             }
+                        }
+                    }
+                    Button { pickingSpecies = true } label: {
+                        HStack {
+                            Text(species.title).foregroundStyle(.primary)
+                            Spacer()
+                            Text(T("result.species.edit")).font(theme.font(.caption)).foregroundStyle(.secondary)
                         }
                     }
                 } header: {
@@ -57,6 +71,9 @@ struct ManualEntryView: View {
                     }
                     .pickerStyle(.segmented)
                     DatePicker(T("detail.date"), selection: $date, in: ...Date.now)
+                }
+                Section {
+                    RulesSummary(species: species, region: profile.region)
                 } footer: {
                     Text(T("manual.footer"))
                 }
@@ -65,24 +82,24 @@ struct ManualEntryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save"), action: save)
-                        .disabled(species.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save) }
             }
+            .sheet(isPresented: $pickingSpecies) { SpeciesPicker(selection: $species) }
             .onAppear {
+                guard !prepared else { return }
+                prepared = true
                 water = defaultWater
                 bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
+                species = profile.targets.first ?? .pike
             }
+            .onChange(of: outcome.verdict) { _, new in released = !new.isGreen }
         }
     }
 
     private func save() {
-        let name = species.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { return }
-        let record = CatchInsights.isNewRecord(species: name, lengthCm: length, among: catches)
-        let item = Catch(analysis: .manual(species: name, lengthCm: length), lengthCm: length, measured: true,
-                         bait: bait, water: water, released: released, photo: nil, date: date)
+        let record = CatchInsights.isNewRecord(species: species.title, lengthCm: length, among: catches)
+        let item = Catch(analysis: .manual(species: species, name: species.title, lengthCm: length), region: profile.region,
+                         lengthCm: length, measured: true, bait: bait, water: water, released: released, photo: nil, date: date)
         context.insert(item)
         try? context.save()
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -91,17 +108,5 @@ struct ManualEntryView: View {
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, newRecord: record)
         dismiss()
-    }
-}
-
-extension CatchAnalysis {
-    /// Eintrag ohne Foto: keine KI-Auswertung, daher auch kein Schonmaß.
-    static func manual(species: String, lengthCm: Double) -> CatchAnalysis {
-        CatchAnalysis(
-            isFish: true,
-            species: SpeciesInfo(commonName: species, latinName: "", family: "", confidence: "medium", alternatives: []),
-            features: [], lengthCm: lengthCm, lengthLowCm: lengthCm, lengthHighCm: lengthCm, weightG: 0,
-            sizeBasis: "", rules: CatchRules.unknown(region: ""), handling: "", funFact: "", tip: ""
-        )
     }
 }

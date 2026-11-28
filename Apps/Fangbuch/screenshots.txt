@@ -1,7 +1,7 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
 1-fragebogen-region -shotStage 0 -shotQuestion 1
-1-fragebogen-koeder -shotStage 0 -shotQuestion 4
+1-fragebogen-zielfische -shotStage 0 -shotQuestion 2
 2-plan -shotStage 1
 3-am-wasser -shotStage 2 -seedDemo YES
 4-fangkarte -shotStage 2 -seedDemo YES -shotScan YES

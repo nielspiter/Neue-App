@@ -17,12 +17,7 @@ struct FangbuchApp: App {
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    // Lieblingsköder als ersten Köder am Haken vormerken.
-                    if let first = AnglerProfile(answers: answers).baits.first {
-                        UserDefaults.standard.set(first.rawValue, forKey: Bait.storageKey)
-                    }
-                },
+                onAnswers: { _ in },
                 plan: { answers, next in
                     SeasonPlanView(profile: AnglerProfile(answers: answers), onContinue: next)
                 },

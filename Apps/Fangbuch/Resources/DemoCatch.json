@@ -1,27 +1,20 @@
 {
   "is_fish": true,
   "species": {
+    "species_id": "pike",
     "common_name": "Hecht",
     "latin_name": "Esox lucius",
-    "family": "Hechte",
-    "confidence": "high",
-    "alternatives": []
+    "confidence": "high"
   },
+  "alternatives": [],
   "features": ["Entenschnabel-Maul", "Grüne Flanken mit hellen Flecken", "Rückenflosse weit hinten"],
+  "has_reference": true,
   "length_cm": 64,
-  "length_low_cm": 60,
-  "length_high_cm": 68,
+  "length_low_cm": 61,
+  "length_high_cm": 67,
   "weight_g": 1900,
-  "size_basis": "Geschätzt an der Hand und der Breite der Abhakmatte.",
-  "rules": {
-    "region": "Bayern",
-    "min_size_cm": 50,
-    "closed_season": "15. Februar bis 30. April",
-    "closed_now": "no",
-    "protected": false,
-    "note": "Beispiel ohne Gewähr. Viele Vereine haben strengere Schonmaße, bitte die Gewässerordnung prüfen."
-  },
-  "handling": "Maßiger Hecht: Wenn du ihn entnimmst, sofort betäuben und töten. Zum Zurücksetzen mit Lösezange abhaken und im Wasser halten, bis er selbst wegschwimmt.",
+  "size_basis": "Gemessen am Maßband auf der Abhakmatte, Zahlen gut lesbar.",
+  "handling": "Mit Lösezange abhaken und den Hecht nicht an den Kiemen greifen. Zum Zurücksetzen im Wasser halten, bis er selbst wegschwimmt.",
   "fun_fact": "Hechte können bei der Jagd in Sekundenbruchteilen auf über 30 km/h beschleunigen.",
   "tip": "Im Herbst stehen große Hechte oft an Kanten zum tiefen Wasser, große Gummifische lohnen sich."
 }
