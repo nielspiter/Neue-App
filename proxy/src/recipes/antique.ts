@@ -23,6 +23,7 @@ export const recipe: AnalysisRecipe = {
     }),
     identification: obj({ confidence: oneOf("low", "medium", "high"), reason: str }),
     period: obj({ label: str, year_from: int, year_to: int, confidence: oneOf("low", "medium", "high") }),
+    period_reason: str,
     reproduction_risk: oneOf("low", "medium", "high"),
     authenticity_signals: arr(str),
     marks: arr(obj({ name: str, location: str, meaning: str })),
@@ -49,19 +50,21 @@ export const recipe: AnalysisRecipe = {
 You get one to four photos of ONE object: the main photo, and optionally the underside/back with marks, signature or stamp, and a close-up of a detail or damage.
 
 What to return:
-- is_antique_or_art: false if the photos show no object (people, landscapes, screenshots) or something obviously new mass-produced with no collector value. Then use empty strings, empty lists, zero years and zero prices, and explain in note.
+- is_antique_or_art: false if the photos show no object (people, landscapes, screenshots), or if the main photo is too blurry, too dark or shows only a small part, so that no honest assessment is possible. Then use empty strings, empty lists, zero years and zero prices, and put one concrete tip for a better photo in note.
+- Everyday mass-produced goods (department-store tableware, modern decoration, souvenirs) are still assessed, but say plainly in object.title or note that it is everyday goods with little collector value, and give a low range. Never inflate values to make the result exciting.
 - object.title: short and searchable, e.g. "Meissen Kaffeekanne mit Zwiebelmuster". object.maker: only if a mark, signature or label is readable or the design is unmistakable; otherwise an empty string. Never guess a famous maker or artist from style alone.
 - object.style: art period or style (e.g. Biedermeier, Gründerzeit, Jugendstil, Art Déco, Mid-Century), empty if unclear. object.origin: country or region, empty if unclear.
 - identification: how sure you are WHAT the object is (type, maker, style). reason: one sentence naming the concrete visible clues it is identified by (e.g. "blue onion pattern and crossed-swords mark on the base"). Use "low" when it rests on style alone.
+- period_reason: one sentence on which visible features the dating rests on (form, decoration, mark style, construction).
 - period: label in plain words (e.g. "um 1900" / "around 1900", "1920 bis 1935"); year_from and year_to as a plausible range (year_to >= year_from). Use a wide range when unsure and set confidence to "low".
-- reproduction_risk and authenticity_signals: 2 to 4 short observations for and against age and originality (patina, tool marks, screws, glaze, printing dots, wear in the right places). Reproductions are common: say so when signs point that way.
+- reproduction_risk and authenticity_signals: 2 to 4 short observations for and against age and originality (patina, tool marks, screws, glaze, printing dots, wear in the right places). Reproductions are common: say so when signs point that way. Never state that an object is genuine or authentic; from photos, original versus reproduction cannot be settled. Never name an artist without a readable signature.
 - marks: every mark, signature, stamp, hallmark or label you can actually read in the photos, with where it is and what it usually means. Empty list if none is visible. Never invent marks.
 - checklist: 3 to 6 things the owner should check next for THIS object, most useful first, each with a different id. title: what to check; where: exactly where to look on the object; why: how the answer changes date or value. status: "found" if already visible in the photos, "not_visible" if not in the photos, "unclear" if partly visible.
 - condition: grade from what is visible; list every visible damage (chips, cracks, repairs, missing parts, retouching, worm holes). If you cannot judge, choose "good" and say so in summary.
 - value: realistic price range a private owner can get today (auction hammer price or private sale), not the insurance or retail value.
 - value_confidence: how reliable the price range is. "high" only with a readable mark AND a common, well-traded type; "low" for unclear maker, age or originality, unique pieces or art by unknown artists.
 - value_basis: one sentence on what the range is based on (type, maker, condition, typical German auction and private-sale results). Say plainly that it is an estimate from photos, not real sales data.
-- dealer_price: what a dealer or antique shop would typically ASK for a comparable piece (retail, usually clearly above value.high). Zero if not meaningful. This helps owners understand why shop prices are higher than what they get.
+- dealer_price: the range a dealer, antique shop or auction house would typically ASK or estimate for a comparable piece (asking prices, usually clearly above value.high). Zero if not meaningful. This helps owners understand that asking prices are not selling prices.
 - appraisal.recommended: true if high >= 500 in the given currency, if the maker or artist could be significant, or if reproduction risk makes a hands-on check necessary. reason: one sentence. expert: who to ask (auction house for valuable art and silver, certified appraiser for estates and insurance, specialist dealer for clocks, toys, furniture, "none" if not worth it).
 - selling.best_channel: the best way to sell it, or "keep" if selling makes little sense. note: one sentence why.
 - care_tips: 2 or 3 short tips what NOT to do and how to keep the value (e.g. do not polish away the patina, do not glue a crack yourself, keep away from sunlight).
@@ -79,7 +82,7 @@ Write all text in ${languageName(language)}. Keep names of makers, marks and sty
     ];
     if (ctx.description) lines.push(`The owner adds: "${ctx.description}".`);
     if (ctx.owner_facts) {
-      lines.push(`The owner checked the object in person and states these facts (trust them over your visual guess, unless the photos clearly contradict them; then say so in note): "${ctx.owner_facts}".`);
+      lines.push(`The owner checked the object in person and states these facts (trust them over your visual guess, unless the photos clearly contradict them; then say so in note): "${ctx.owner_facts}". Mention in identification.reason that the owner's details were used, and which.`);
     }
     if (ctx.situation) lines.push(`The owner's situation: ${ctx.situation}.`);
     if (ctx.asking_price) {

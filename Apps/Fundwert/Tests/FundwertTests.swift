@@ -166,4 +166,35 @@ final class FundwertTests: XCTestCase {
         XCTAssertFalse(text.contains("\n3. "))
         XCTAssertTrue(text.contains(Money.format(900, currency: "EUR")))
     }
+
+    func testUnclearValueIsLeftOutOfTotalsAndBlocksBuyAdvice() throws {
+        let clear = try makeFind()
+        var unclearAnalysis = try demo()
+        unclearAnalysis.valueConfidence = "low"
+        let unclear = try makeFind(unclearAnalysis)
+        let totals = Valuation.totals(of: [clear, unclear])
+        XCTAssertEqual(totals.count, 1)
+        XCTAssertEqual(totals.unclearCount, 1)
+        XCTAssertEqual(totals.low, 180)
+        unclear.appraisedValue = 400
+        XCTAssertEqual(Valuation.totals(of: [clear, unclear]).count, 2)
+        XCTAssertEqual(Valuation.recommendation(for: unclearAnalysis, asking: 20), .dontBuyUnclear)
+    }
+
+    func testRecommendationIsOneClearStep() throws {
+        var analysis = try demo()
+        XCTAssertEqual(Valuation.recommendation(for: analysis, asking: 300), .leave)
+        if case .buyUpTo(let range) = Valuation.recommendation(for: analysis, asking: 100) {
+            XCTAssertEqual(range.low, 180)
+            XCTAssertEqual(range.high, 260)
+        } else {
+            XCTFail("Flohmarkt unter dem Wert sollte eine Kaufgrenze nennen")
+        }
+        analysis.value = PriceEstimate(low: 400, typical: 600, high: 900)
+        if case .askExpert = Valuation.recommendation(for: analysis, asking: 0) {} else { XCTFail("Gutachter erwartet") }
+        analysis = try demo()
+        analysis.valueConfidence = "high"
+        analysis.selling.bestChannel = "keep"
+        XCTAssertEqual(Valuation.recommendation(for: analysis, asking: 0), .keep)
+    }
 }

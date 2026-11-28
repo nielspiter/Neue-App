@@ -77,6 +77,7 @@ enum AppRecipe {
             extraShots: flea ? [
                 ExtraShot(title: T("scan.extra.marks"), hint: T("flea.scan.extra.hint"))
             ] : [
+                ExtraShot(title: T("scan.extra.signature"), hint: T("scan.extra.signature.hint")),
                 ExtraShot(title: T("scan.extra.marks"), hint: T("scan.extra.marks.hint")),
                 ExtraShot(title: T("scan.extra.detail"), hint: T("scan.extra.detail.hint"))
             ],

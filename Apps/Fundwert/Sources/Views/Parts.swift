@@ -44,9 +44,7 @@ struct ValueRange: View {
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
             if large {
-                Text(T("value.typical", Money.format(value.typical, currency: value.currency)))
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(.secondary)
+                Text(T("value.rangeLabel")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
@@ -102,8 +100,13 @@ struct VerdictBanner: View {
     let asking: Double
     let offer: Double
     let currency: String
+    /// Bis zu diesem Bereich lohnt sich der Kauf.
+    var worthUpTo: PriceEstimate?
+    /// Wert unklar: dann keine Kaufempfehlung, nur der Hinweis.
+    var unclear = false
 
     var tint: Color {
+        if unclear { return .orange }
         switch verdict {
         case .bargain: return .green
         case .fair: return .teal
@@ -115,16 +118,21 @@ struct VerdictBanner: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Image(systemName: verdict.symbol).font(.title2)
+                Image(systemName: unclear ? "questionmark.circle.fill" : verdict.symbol).font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verdict.title).font(theme.heading(.title3))
+                    Text(unclear ? T("verdict.unclear") : verdict.title).font(theme.heading(.title3))
                     Text(T("flea.asking", Money.format(asking, currency: currency)))
                         .font(theme.font(.subheadline, weight: .semibold))
                 }
             }
             .foregroundStyle(tint)
-            Text(verdict.detail).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
-            if verdict != .bargain {
+            Text(unclear ? T("verdict.unclear.d") : verdict.detail)
+                .font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+            if !unclear, let worthUpTo {
+                Label(T("flea.worthUpTo", Money.range(worthUpTo)), systemImage: "hand.thumbsup.fill")
+                    .font(theme.font(.subheadline, weight: .semibold))
+            }
+            if !unclear && verdict != .bargain {
                 Label(T("flea.offer", Money.format(offer, currency: currency)), systemImage: "bubble.left.fill")
                     .font(theme.font(.subheadline, weight: .semibold))
             }
@@ -284,5 +292,77 @@ struct ValueEvidence: View {
                 }
             }
         }
+    }
+}
+
+/// Genau eine Hauptempfehlung als Kachel im Ergebnis.
+struct RecommendationCard: View {
+    @Environment(\.theme) private var theme
+    let recommendation: Valuation.Recommendation
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: recommendation.symbol)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 42, height: 42)
+                .background(theme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(T("rec.heading").uppercased())
+                    .font(theme.font(.caption, weight: .bold)).tracking(1.2).foregroundStyle(AppRecipe.brass)
+                Text(recommendation.title)
+                    .font(theme.heading(.headline))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppRecipe.brass.opacity(0.12), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).stroke(AppRecipe.brass.opacity(0.5), lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Flohmarkt: wo der verlangte Preis im Verhältnis zur geschätzten Spanne liegt. Zeigt nur die Grenzen, keine Einzelzahl.
+struct AskingBar: View {
+    @Environment(\.theme) private var theme
+    let range: PriceEstimate
+    let asking: Double
+
+    var body: some View {
+        let value = range.normalized
+        // Skala: halbe Spanne Luft links und rechts, damit Preise außerhalb sichtbar bleiben.
+        let pad = max((value.high - value.low) / 2, 1)
+        let lower = max(0, value.low - pad), upper = value.high + pad
+        VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { geo in
+                let width = geo.size.width
+                let x = { (v: Double) in CGFloat((min(max(v, lower), upper) - lower) / (upper - lower)) * width }
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.secondary.opacity(0.15)).frame(height: 8)
+                    Capsule().fill(theme.accent.opacity(0.35))
+                        .frame(width: max(8, x(value.high) - x(value.low)), height: 8)
+                        .offset(x: x(value.low))
+                    Circle().fill(AppRecipe.brass)
+                        .overlay(Circle().stroke(Color.cardBackground, lineWidth: 3))
+                        .frame(width: 20, height: 20)
+                        .offset(x: min(max(0, x(asking) - 10), width - 20))
+                }
+                .frame(height: 20)
+            }
+            .frame(height: 20)
+            HStack {
+                Text(Money.format(value.low, currency: value.currency))
+                Spacer()
+                Label(T("flea.bar.asking"), systemImage: "circle.fill").foregroundStyle(AppRecipe.brass)
+                Spacer()
+                Text(Money.format(value.high, currency: value.currency))
+            }
+            .font(theme.font(.caption, weight: .semibold))
+            .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("flea.asking", Money.format(asking, currency: value.currency)))
     }
 }

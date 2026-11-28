@@ -43,9 +43,76 @@ enum Valuation {
     static let appraisalThreshold: Double = 500
 
     static func appraisalAdvised(_ analysis: AntiqueAnalysis) -> Bool {
-        analysis.appraisal.recommended
-            || analysis.value.normalized.high >= appraisalThreshold
-            || (analysis.reproductionRisk == "high" && analysis.value.normalized.high >= 150)
+        let high = analysis.value.normalized.high
+        return analysis.appraisal.recommended
+            || high >= appraisalThreshold
+            || (analysis.reproductionRisk == "high" && high >= 150)
+            || (analysis.valueConfidence == Certainty.low.rawValue && high >= 100)
+    }
+
+    /// Wert ist laut KI unklar und kein Gutachten eingetragen: zählt nicht zur Summe, keine Kaufempfehlung.
+    static func isValueUnclear(_ analysis: AntiqueAnalysis) -> Bool {
+        analysis.valueConfidence == Certainty.low.rawValue
+    }
+
+    /// Flohmarkt: bis zu diesem Bereich lohnt sich der Kauf (schneller bis realistischer Verkaufswert).
+    static func worthUpTo(_ value: PriceEstimate) -> PriceEstimate {
+        let value = value.normalized
+        return PriceEstimate(low: value.low, typical: (value.low + value.typical) / 2, high: value.typical, currency: value.currency)
+    }
+
+    // MARK: Empfehlung
+
+    /// Genau ein Hauptschritt je Ergebnis.
+    enum Recommendation: Equatable {
+        case buyUpTo(PriceEstimate)
+        case dontBuyUnclear
+        case leave
+        case askExpert(String)
+        case takePhoto(String)
+        case keep
+        case sell(String)
+
+        var symbol: String {
+            switch self {
+            case .buyUpTo: return "cart.fill"
+            case .dontBuyUnclear: return "questionmark.circle.fill"
+            case .leave: return "figure.walk"
+            case .askExpert: return "building.columns.fill"
+            case .takePhoto: return "camera.fill"
+            case .keep: return "house.fill"
+            case .sell: return "arrow.triangle.branch"
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .buyUpTo(let range): return T("rec.buyUpTo", Money.range(range))
+            case .dontBuyUnclear: return T("rec.unclear")
+            case .leave: return T("rec.leave")
+            case .askExpert(let who): return T("rec.expert", who)
+            case .takePhoto(let what): return T("rec.photo", what)
+            case .keep: return T("rec.keep")
+            case .sell(let channel): return T("rec.sell", channel)
+            }
+        }
+    }
+
+    static func recommendation(for analysis: AntiqueAnalysis, asking: Double) -> Recommendation {
+        let value = analysis.value.normalized
+        if asking > 0 {
+            if isValueUnclear(analysis) { return .dontBuyUnclear }
+            return asking <= value.typical ? .buyUpTo(worthUpTo(value)) : .leave
+        }
+        if appraisalAdvised(analysis) {
+            return .askExpert(analysis.appraisal.expert == "none" ? T("expert.certified_appraiser") : analysis.appraisal.expertTitle)
+        }
+        if Certainty(analysis.valueConfidence) != .high,
+           let missing = analysis.checklist.first(where: { $0.status == "not_visible" }) {
+            return .takePhoto(missing.place.isEmpty ? missing.title : missing.place)
+        }
+        if analysis.selling.bestChannel == "keep" { return .keep }
+        return .sell(analysis.selling.channelTitle)
     }
 
     // MARK: Sammlung
@@ -56,6 +123,8 @@ enum Valuation {
         var typical: Double = 0
         var high: Double = 0
         var appraisedCount = 0
+        /// Stücke mit unklarem Wert ohne Gutachten: nicht in der Summe, werden genannt.
+        var unclearCount = 0
         var currency = "EUR"
 
         var estimate: PriceEstimate { PriceEstimate(low: low, typical: typical, high: high, currency: currency) }
@@ -67,6 +136,10 @@ enum Valuation {
         for find in finds where find.inCollection && find.decision != .sold {
             guard let analysis = find.analysis else { continue }
             let value = analysis.value.normalized
+            if find.appraisedValue <= 0 && isValueUnclear(analysis) {
+                totals.unclearCount += 1
+                continue
+            }
             if totals.count == 0 { totals.currency = value.currency }
             totals.count += 1
             if find.appraisedValue > 0 {
@@ -209,6 +282,7 @@ enum Valuation {
                 lines.append("   " + T("inventory.appraised", Money.format(find.appraisedValue, currency: currency)))
             } else {
                 lines.append("   " + T("inventory.estimated", Money.range(analysis.value.normalized)))
+                if isValueUnclear(analysis) { lines.append("   " + T("inventory.unclear")) }
             }
             if find.paidPrice > 0 {
                 lines.append("   " + T("inventory.paid", Money.format(find.paidPrice, currency: currency)))

@@ -23,12 +23,14 @@ struct AntiqueAnalysis: Codable, Equatable {
     var valueConfidence: String?
     var valueBasis: String?
     var dealerPrice: DealerPrice?
+    var periodReason: String?
 
     enum CodingKeys: String, CodingKey {
         case isAntiqueOrArt = "is_antique_or_art", object, period, reproductionRisk = "reproduction_risk"
         case authenticitySignals = "authenticity_signals", marks, checklist, condition, value, appraisal, selling
         case careTips = "care_tips", searchQuery = "search_query", note
         case identification, valueConfidence = "value_confidence", valueBasis = "value_basis", dealerPrice = "dealer_price"
+        case periodReason = "period_reason"
     }
 
     /// Brauchbar heißt: Fundstück erkannt und eine Wertspanne größer null.

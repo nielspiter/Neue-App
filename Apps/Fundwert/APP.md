@@ -3,6 +3,8 @@
 **Zweck:** Antiquität oder Kunstwerk fotografieren und erfahren, was es ist, aus welcher Zeit es stammt, welche
 Merkmale man prüfen sollte und was es grob wert ist.
 
+**Bauvorgabe und Bewertung:** `SOLL.md` (übernommen aus `docs/soll/Fundwert.md`).
+
 **Zielgruppe:** Erben, die einen Haushalt auflösen; Flohmarkt- und Trödel-Gänger; kleine Sammler in Deutschland,
 Österreich und der Schweiz.
 
@@ -21,8 +23,8 @@ Merkmale man prüfen sollte und was es grob wert ist.
   Wertspanne (bewusst Spanne statt Einzelpreis), erkannte Marken und Signaturen, „Original oder Nachbildung?“,
   Zustand, bester Verkaufsweg, Pflegetipps, Link zu verkauften Vergleichsstücken.
 - **Merkmal-Checkliste mit Zusatzfotos:** Die KI nennt 3 bis 6 Punkte (Marke, Signatur, Punze, Etikett, Bauweise,
-  Material, Abnutzung, Schäden) mit genauer Stelle am Stück und warum es wichtig ist. Beim Foto gibt es zwei
-  Zusatzaufnahmen (Unterseite/Marken, Detail/Schaden). In der Sammlung hakt man jeden Punkt ab und hängt ein
+  Material, Abnutzung, Schäden) mit genauer Stelle am Stück und warum es wichtig ist. Beim Foto gibt es drei
+  geführte Zusatzaufnahmen (Marke/Signatur, Unterseite/Rückseite, Schaden/Reparatur). In der Sammlung hakt man jeden Punkt ab und hängt ein
   Belegfoto an.
 - **Wertspanne + Hinweis auf Gutachter:** Ab 500 € oberer Schätzung, bei bedeutendem Hersteller oder hohem
   Nachbildungs-Risiko erscheint „Ein Gutachter lohnt sich“ mit dem passenden Ansprechpartner. Fahrplan je Stück:
@@ -63,3 +65,5 @@ Merkmale man prüfen sollte und was es grob wert ist.
 - Öffentliche Funktion, um eine Neu-Einschätzung als Scan zu zählen (heute zählt „Neu einschätzen“ nicht, ist aber nur
   möglich, solange noch Gratis-Einschätzungen übrig sind oder ein Abo besteht).
 - Bestandsliste als PDF teilen (Kern-Baustein für Export), heute als Text.
+- Analyse darf beim kurzen Wechsel in eine andere App nicht verloren gehen (Bauvorgabe P7).
+- `PriceRangeBar` optional ohne Mittelwert-Zahl (Fundwert zeigt bewusst nur Spannen und nutzt dafür `AskingBar`).

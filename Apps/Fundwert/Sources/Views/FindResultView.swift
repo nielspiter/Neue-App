@@ -74,12 +74,15 @@ struct FindResultView: View {
                         verdict: Valuation.verdict(asking: askingPrice, value: value),
                         asking: askingPrice,
                         offer: Valuation.offer(asking: askingPrice, value: value),
-                        currency: value.currency
+                        currency: value.currency,
+                        worthUpTo: Valuation.worthUpTo(value),
+                        unclear: Valuation.isValueUnclear(analysis)
                     )
                 }
                 plate
                 titleBlock
                 valueBlock
+                RecommendationCard(recommendation: Valuation.recommendation(for: analysis, asking: askingPrice))
                 if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
                 MarksSection(marks: analysis.marks)
                 checklistPreview
@@ -139,6 +142,10 @@ struct FindResultView: View {
                     .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
             }
             if analysis.period.yearTo > 0 { EraBar(period: analysis.period) }
+            if let reason = analysis.periodReason, !reason.isEmpty {
+                Text(T("period.because", reason)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -150,7 +157,7 @@ struct FindResultView: View {
         VStack(alignment: .leading, spacing: 12) {
             CatalogHeading(T("result.value"))
             ValueRange(estimate: value)
-            PriceRangeBar(estimate: value, selected: isFlea ? askingPrice : nil)
+            if isFlea { AskingBar(range: value, asking: askingPrice) }
             ValueEvidence(analysis: analysis)
             Text(T("result.value.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
         }
