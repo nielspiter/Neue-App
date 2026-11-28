@@ -29,6 +29,21 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
 - **Elternbereich hinter der Elternsperre:** Wochenbericht mit Gesprächsideen, Altersstufe, Lieblingsthemen, Vorlesen,
   Fotos behalten an/aus, Erlaubnis geben/zurücknehmen, Abo, Daten löschen, Hilfe.
 
+## Datenblatt (was das iPhone verlässt)
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier genannten Angaben übertragen.
+
+| Feld | Wann | An wen | Zweck |
+|---|---|---|---|
+| Foto (verkleinert, als JPEG neu erzeugt, ohne Ort und Kameradaten) | nur nach Tippen auf „Foto machen/aussuchen“, nur mit Eltern-Erlaubnis, nur wenn das iPhone keinen Menschen erkannt hat | Vermittler (Cloudflare Worker) → OpenAI | Erkennen und Erklären |
+| Altersstufe (`3-5`, `6-8`, `9-11`) | mit jedem Foto | dito | Satzlänge |
+| Lieblingsthemen (englische Wörter, z. B. „animals“) | mit jedem Foto, falls gewählt | dito | Beispiele |
+| Hinweis nach „Das stimmt nicht“ (höchstens 80 Zeichen) | nur beim erneuten Fragen | dito | bessere Erkennung |
+| Sprache, Land (z. B. `de-DE`, `DE`) | mit jedem Foto (Kern) | dito | Sprache der Antwort |
+| Zufällige Gerätekennung | mit jedem Foto (Kern) | nur Vermittler | Missbrauchsbremse, nicht gespeichert |
+
+Nicht übertragen: Name, Alter in Jahren, Ort, Album, Quizergebnisse, Erlaubnis-Datum. Noch zu prüfen am gebauten Stand
+(Messlatte 3.0, Punkt 4): kein Aufruf vor der Erlaubnis und nach dem Zurücknehmen, keine Fotos in Fehlerprotokollen.
+
 ## Schutz (in der App selbst gelöst)
 - **Elternsperre** (Rechenaufgabe mit Zahlwörtern) vor: Zustimmung, Bezahlseite, Elternbereich, allen Links nach außen.
   Ein Kind sieht nie einen Preis oder eine Kaufaufforderung; sind die Gratis-Entdeckungen weg, „schläft der Fuchs“
@@ -52,6 +67,7 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
 - Name, Anschrift und Support-Adresse in `docs/entdeckerfuchs/privacy.html` und `support.html`.
 - App-ID, App in App Store Connect und zwei Abos (ohne Wochenabo) anlegen, wie in `docs/EINRICHTUNG.md`.
 - Altersfreigabe im App Store: 4+.
+- In App Store Connect bei beiden Abos **Familienfreigabe** einschalten (gilt dann für die ganze Familie).
 
 ## Wünsche an den Kern
 - `ScanFlowView`: Prüfschritt vor dem Senden (`beforeUpload: (UIImage) async -> Bool`), z. B. Gesichter-Sperre, damit

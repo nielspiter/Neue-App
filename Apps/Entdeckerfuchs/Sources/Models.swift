@@ -489,3 +489,34 @@ enum ContentGuard {
         return a
     }
 }
+
+// MARK: - Monats-Aufgabe (ohne Zeitdruck: was nicht klappt, verfällt still)
+
+struct MonthChallenge: Identifiable, Equatable {
+    let id: String
+    /// `nil` = verschiedene Album-Seiten zählen.
+    let category: FindCategory?
+    let target: Int
+
+    var title: String { T("month.\(id)", target) }
+
+    static let all: [MonthChallenge] = [
+        MonthChallenge(id: "pages", category: nil, target: 4),
+        MonthChallenge(id: "animals", category: .animals, target: 5),
+        MonthChallenge(id: "plants", category: .plants, target: 5),
+        MonthChallenge(id: "vehicles", category: .vehicles, target: 4),
+        MonthChallenge(id: "home", category: .home, target: 5),
+        MonthChallenge(id: "nature", category: .nature, target: 4)
+    ]
+
+    static func ofTheMonth(_ date: Date = .now, calendar: Calendar = .current) -> MonthChallenge {
+        let c = calendar.dateComponents([.year, .month], from: date)
+        return all[((c.year ?? 0) * 12 + (c.month ?? 0)) % all.count]
+    }
+
+    func progress(finds: [Find], now: Date = .now, calendar: Calendar = .current) -> Int {
+        let month = finds.filter { calendar.isDate($0.date, equalTo: now, toGranularity: .month) }
+        if let category { return min(target, month.filter { $0.category == category }.count) }
+        return min(target, Set(month.map(\.category)).count)
+    }
+}
