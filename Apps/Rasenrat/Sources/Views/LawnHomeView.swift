@@ -8,11 +8,14 @@ struct LawnHomeView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
+    @Query(sort: \DiaryEntry.date, order: .reverse) private var entries: [DiaryEntry]
     let onScan: (CheckMode, String) -> Void
     let onShowCalendar: () -> Void
 
     @State private var appeared = false
     @State private var path = NavigationPath()
+    @State private var addingEntry = false
+    @State private var showsAllDiary = false
 
     private var lawnChecks: [LawnCheck] { checks.filter(\.countsForTraits) }
     private var latest: LawnCheck? { lawnChecks.first }
@@ -46,7 +49,7 @@ struct LawnHomeView: View {
                     if lawnChecks.count >= 2 { historyCard.rise(appeared, delay: 0.15) }
                     if !Spots.names(checks).isEmpty { spotsSection.rise(appeared, delay: 0.15) }
                     if !checks.isEmpty { history.rise(appeared, delay: 0.2) }
-                    if !marks.isEmpty { diary.rise(appeared, delay: 0.2) }
+                    diary.rise(appeared, delay: 0.2)
                     Label(T("home.neutral"), systemImage: "hand.thumbsup.fill")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
@@ -55,6 +58,7 @@ struct LawnHomeView: View {
             }
             .screenBackground()
             .navigationTitle(T("home.title"))
+            .sheet(isPresented: $addingEntry) { DiaryEntrySheet() }
             .navigationDestination(for: UUID.self) { id in
                 if let check = checks.first(where: { $0.id == id }) {
                     CheckDetailView(check: check)
@@ -190,22 +194,54 @@ struct LawnHomeView: View {
     }
 
     /// Tagebuch: jede abgehakte Aufgabe mit Datum.
+    private var diaryItems: [DiaryItem] { DiaryItem.merge(marks: marks, entries: entries) }
+
     private var diary: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(T("home.diary"), trailing: "\(marks.count)")
-            ForEach(marks.sorted { $0.date > $1.date }.prefix(8)) { mark in
-                let taskID = mark.key.split(separator: "-").dropLast().joined(separator: "-")
-                HStack(spacing: 10) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
-                    Text(T("care.\(taskID)")).font(theme.font(.subheadline))
+        let items = diaryItems
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                SectionHeader(T("home.diary"), trailing: items.isEmpty ? nil : "\(items.count)")
+                Spacer()
+                Button { addingEntry = true } label: {
+                    Label(T("diary.add"), systemImage: "plus.circle.fill").font(theme.font(.subheadline, weight: .semibold))
+                }
+                .foregroundStyle(theme.accent)
+            }
+            if items.isEmpty {
+                Text(T("diary.empty")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .padding(12).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
+            }
+            ForEach(items.prefix(showsAllDiary ? items.count : 6)) { item in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: item.symbol).foregroundStyle(theme.accent).frame(width: 22)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.title).font(theme.font(.subheadline))
+                        if !item.note.isEmpty {
+                            Text(item.note).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        }
+                    }
                     Spacer()
-                    Text(mark.date.formatted(date: .abbreviated, time: .omitted))
+                    Text(item.date.formatted(date: .abbreviated, time: .omitted))
                         .font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
                 .padding(12)
                 .cardSurface()
+                .contextMenu {
+                    if let id = item.entryID {
+                        Button(role: .destructive) { deleteEntry(id) } label: { Label(T("common.delete"), systemImage: "trash") }
+                    }
+                }
+            }
+            if items.count > 6 && !showsAllDiary {
+                Button(T("diary.more")) { showsAllDiary = true }
+                    .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accent)
             }
         }
+    }
+
+    private func deleteEntry(_ id: UUID) {
+        for entry in entries where entry.id == id { context.delete(entry) }
+        try? context.save()
     }
 
     private var history: some View {
@@ -334,5 +370,15 @@ struct CheckDetailView: View {
         .screenBackground()
         .navigationTitle(check.date.formatted(date: .abbreviated, time: .omitted))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let analysis = check.analysis {
+                ToolbarItem(placement: .primaryAction) {
+                    ShareLink(item: FindingText.make(analysis, date: check.date, spot: check.spot)) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel(T("share.finding.button"))
+                }
+            }
+        }
     }
 }

@@ -44,6 +44,41 @@ nur nach Code stimmt, aber nicht am Gerät geprüft ist, steht als „teilweise�
 Plantura) nur als Suchtreffer. Reddit fehlt. Welche Mittel im deutschen Hausgarten erlaubt sind, steht im Bericht
 nicht im Einzelnen.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 33 und 34, Stand 28.11.2026)
+
+**Vorlage-Apps** (aus `docs/branche/funktionen/Rasenrat.md`, keine fremde App installiert, nichts kopiert):
+1. **RasenCoach** (deutsch, direkter Konkurrent): Foto, verständliche Einschätzung, nächster Schritt mit „warum“ und „wann besser warten“, Pflegeplan.
+2. **Lawn Dominator** (4,9 Sterne): Ordnung im Jahr, „was braucht der Rasen als Nächstes“, Regen und Bodentemperatur, Widgets.
+3. **RASN / Rasenfreude** (deutsche Tagebücher): jede Arbeit mit Datum festhalten, eigenes Produkt erfassen.
+
+**Hauptaufgabe (Nr. 33):** Stelle fotografieren, wissen was los ist und was als Nächstes zu tun ist.
+Tipper beim zweiten Mal: Prüfen, Auslösen, Foto nehmen = **3** (nach Code geschätzt, am Gerät zählen; Ziel 3; ChatGPT: App öffnen, Foto, Frage tippen, Angaben zu
+Fläche und Klima wiederholen = über 10). **Merkt sich:** Nutzung, Sonne, Boden, Klima, Fläche, Stellen, eigener Packungswert,
+erledigte Arbeiten. **Übergabe mit einem Tipper:** Befund teilen, Jahresplan teilen, Erinnerung; Kalender-Datei fehlt noch.
+
+| Übernommen von der Vorlage | Vorlage | Stand |
+|---|---|---|
+| Foto ergibt Befund mit Ursache und Merkmal aus dem Bild | RasenCoach | gebaut (Bezug zum Foto mit Testfotos noch messen) |
+| Ein nächster Schritt mit Zeitfenster und Menge | RasenCoach, Lawn Dominator | gebaut |
+| „Jetzt nichts tun“, wenn alles gut ist | RasenCoach | gebaut |
+| Jahresplan nach Region, Klima, Halbkugel, mit Erinnerung | RasenCoach, Lawn Dominator | gebaut |
+| Aufgabe abhaken ergibt Tagebuch-Eintrag | RASN, Rasenfreude | gebaut |
+| Eigene Tagebuch-Einträge (gemäht, gegossen, gedüngt, nachgesät, Notiz) mit Datum | RASN, Lawn Dominator | **gebaut (neu)** |
+| Eigenes Produkt: Packungswert je m² wird gemerkt, Plan und Hauptschritt rechnen damit | Rasenfreude | **gebaut (neu)** |
+| Verlauf bleibt erhalten: Sicherung als Datei, Wiederherstellen ohne Doppelte | (Gegenteil der RasenCoach-Klage) | **gebaut (neu)** |
+| Befund teilen (Text, ohne Mengen und Mittel) | – | **gebaut (neu)** |
+| Foto-Verlauf derselben Stelle, Vorher und Jetzt | RasenCoach | gebaut |
+| Plan verweist auf Foto und Datum, aus dem er entstand | Lawn AI | teilweise (Hauptschritt nennt den Befund, Plan-Zeile nicht) |
+| Regen mitzählen, Bodentemperatur | Lawn Dominator | fehlt (bräuchte Wetter; Standort darf nicht gespeichert werden) |
+| Widget „nächste Arbeit in … Tagen“ | Lawn Dominator | fehlt (Kern-Wunsch) |
+| Plan als Kalender-Datei | – | fehlt |
+
+**Weggelassene Nachteile:** Dünger-Verkauf und Marken (Sunday, Scotts, Halm), Gesamtnote (RasenCoach), freies KI-Gespräch
+(Lawn AI), Konto-Pflicht (RASN), Fachbegriffe für Kenner (Lawn Dominator „zu voll“), Verlust des Verlaufs (RasenCoach).
+
+**Eigenes obendrauf:** mehrere Ursachen mit Probe zum Unterscheiden; Mengen nur aus festem Rechner mit Obergrenze und Warnung,
+gratis; „Wir verkaufen nichts“; schonende Lösung zuerst, keine Mittel; Foto, Plan, Rechner und Tagebuch in einer App ohne Konto.
+
 ## 0. Messlatte 3.0: Anspruch, Freigabetest, Tabellen
 
 **Anspruch (eng, prüfbar):** Hobby-Gärtner mit einer Problemstelle im Rasen wissen nach einem Foto häufiger als mit
