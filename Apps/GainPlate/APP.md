@@ -20,3 +20,24 @@ Wann: nur nach der Zustimmungs-Seite (Kern-Runde 1) und nur beim Tippen auf Ausl
 nach Ablehnung, kein Konto, keine Werbe- oder Analyse-Dienste. Alles andere (Verlauf, Fragebogen-Antworten außer den
 genannten, Export) bleibt auf dem iPhone. Prüfung am gebauten Stand (Netzwerk mitschneiden) steht aus, bis dahin gilt
 A17 höchstens als „teilweise“.
+
+## Familien-Baustein (GainPlate ist Champion der Familie Essen: Grünteller, Ketoblick, Restlos, Menüwahl)
+
+Stand 2026-11-28. Was aus GainPlate später als Baustein in den Kern wandern soll, damit die Geschwister es nicht nachbauen:
+
+| Teil | Heute in GainPlate | Soll als Baustein |
+| --- | --- | --- |
+| Tagebuch | `Meal` (SwiftData), `TodayView.mealsSection`, `MealSlot`, `DiaryView`, Tage wechseln | allgemeiner Eintrag mit Datum, Foto, Name, Zahlenfeldern je App; Tagesansicht mit Gruppen nach Tageszeit und Tagesumschalter |
+| Schnell wieder eintragen | `repeatMeal`, `FrequentMeals.pick` (rein, ohne SwiftData testbar) | „Oft genutzt“-Leiste für jede Eintrags-App |
+| Ziele | `GainPlan` (kcal, Eiweiß), Ring und Balken in `goalCard` | Ziel mit Zielwert je Feld und Tagesfortschritt; App liefert Felder und Rechenweg |
+| Wochen-Abgleich | `WeeklyCheck.evaluate` (rein), `WeightTrend.smooth` | Messreihe mit Trendlinie plus „Plan anpassen?“-Karte, Regel liefert die App |
+| Export | `Export.swift` (CSV) | CSV-Export aus dem Tagebuch-Baustein |
+
+Bauregel bis dahin: Rechenteile bleiben reine Funktionen ohne Ansicht (`FrequentMeals`, `WeeklyCheck`, `WeightTrend`, `MealSlot`),
+Ansichten lesen nur daraus. So lassen sie sich ohne Umbau herauslösen. Ernährungswissen (Auffüll-Liste, Fett-Frage, Spanne) bleibt in der App.
+
+## Beispiel-Einträge mit echten Fotos (Muster aus der Wiederwert-Prüfung)
+
+`ScreenshotSupport` hängt an die Beispiel-Mahlzeiten Fotos aus dem Paket (`demo-oats.jpg`, `demo-chicken.jpg`, `demo-skyr.jpg`), sobald sie
+in `Resources/DemoPhotos/` liegen. Offen: Die Fotos selbst. Aus der Arbeitsumgebung ist Wikimedia nicht erreichbar; sie kommen frei nutzbar
+(gemeinfrei oder CC BY mit Quellenangabe in `Resources/DemoPhotos/QUELLEN.md`) über einen CI-Lauf mit Netz.

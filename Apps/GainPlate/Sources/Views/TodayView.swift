@@ -158,13 +158,8 @@ struct TodayView: View {
                         Text(title).font(theme.font(.headline, weight: .bold))
                     }
                 }
+                // Kein eigener Foto-Knopf: der Hauptknopf der Menüleiste macht das schon (Muster aus der Wiederwert-Prüfung).
                 Text(detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                if remaining > 0 {
-                    Button(action: onScan) {
-                        Label(T("next.scan"), systemImage: "camera.fill")
-                    }
-                    .buttonStyle(.primary)
-                }
             }
         }
     }
