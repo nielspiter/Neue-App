@@ -403,7 +403,7 @@
 "quick.mineralwater.p" = "500 ml";
 "quick.iodsalt" = "Iodised salt in cooking";
 "quick.iodsalt.p" = "1 pinch (1.5 g)";
-"quick.title" = "Add without a photo";
+"quick.title" = "No photo";
 "quick.open" = "Add without a photo";
 "quick.sentence" = "In one sentence";
 "quick.sentence.ph" = "e.g. oat porridge with soy drink and walnuts";
