@@ -132,7 +132,7 @@ final class EntdeckerfuchsTests: XCTestCase {
 
     @MainActor
     func testWeekReport() throws {
-        let now = Date()
+        let now = Date().addingTimeInterval(60)
         let a = Find(analysis: try demo().cleaned, photo: nil)
         a.quizAsked = 4
         a.quizCorrect = 3
