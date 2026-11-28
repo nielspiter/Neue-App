@@ -1,6 +1,6 @@
 # Soll-Konzept: Spurenfrei
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewertung Runde 2, streng; Sperrpunkte A3, A19, A20, A21 offen)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewertung Runde 2 nach Messlatte 1.2; nach 2.x mit Belegfotos neu zu bewerten; Sperrpunkte A3, A19, A20 offen)
 
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Spurenfrei“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 21
@@ -118,6 +118,16 @@ wurde nicht gelesen und muss nachgelesen werden.
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
 | 1 | 2026-11-28 | 75 (Fassung 1.1) | Erste Fassung: KI bekam das Profil, Abgleich durch die KI |
 | 2 | 2026-11-28 | 84 (Fassung 1.2) | Abgleich auf dem iPhone, Profil wird nicht verschickt, Text berichtigen, Begründung je Treffer, nächster Schritt, mehrere Personen, Merkliste, kein Wochenabo |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Soosee hat Etikett-Foto und Reisekarte schon: beides ist jetzt Pflicht, kein Vorsprung.
+- Fester, immer gleicher Satz zu „Kann Spuren enthalten“.
+
+Stand dazu (Runde 2): Etikett-Foto und Reisekarte gelten jetzt als Pflicht (V1, V2 zählen nicht mehr als
+Vorsprung). Der Spuren-Satz ist fest im Hauptschritt („Spuren von … möglich. Entscheide nach deiner Verträglichkeit.“).
 
 ## 11. Selbstbewertung Runde 2 (Messlatte 1.2, streng)
 

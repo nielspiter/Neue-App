@@ -10,7 +10,7 @@
 "q.welcome.sub" = "Fotografiere eine Zutatenliste oder Speisekarte. Spurenfrei zeigt dir, wo deine Allergene stehen und warum.";
 "q.welcome.b1" = "Treffer und „Spuren von“ getrennt markiert";
 "q.welcome.b2" = "3 Prüfungen gratis, Allergie-Karte in neun Sprachen immer ohne Abo";
-"q.welcome.b3" = "Das Foto wird nur zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"q.welcome.b3" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Dein Allergenprofil wird nie verschickt.";
 "q.allergens.title" = "Was musst du meiden?";
 "q.allergens.sub" = "Die 14 Hauptallergene der EU. Eigene Einträge wie „Kiwi“ fügst du später im Profil hinzu.";
 "q.allergens.none" = "Weiß ich noch nicht";
