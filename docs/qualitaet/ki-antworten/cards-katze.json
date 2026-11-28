@@ -21,13 +21,13 @@
   },
   "identification_confidence": "low",
   "condition": {
-   "grade": "good",
+   "grade": "poor",
    "centering": 0,
    "corners": 0,
    "edges": 0,
    "surface": 0,
    "flaws": [],
-   "summary": "Auf dem Bild ist keine Trading Card zu sehen, sondern eine Katze, die mit einer Eidechse spielt. Eine Zustandsbewertung für eine Karte ist daher nicht möglich."
+   "summary": "Auf dem Bild ist keine Trading Card zu sehen, sondern eine Katze, die auf eine Echse schaut. Daher ist keine Kartenzustandsbewertung möglich."
   },
   "price": {
    "low": 0,
@@ -42,7 +42,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Kein Kartenspiel- oder Sportkartenmotiv erkennbar."
+    "note": "Nicht zutreffend, da keine Sammelkarte erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -50,7 +50,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Kein Sammlerkarten-Objekt auf dem Foto."
+    "note": "Nicht zutreffend, da keine Sammelkarte erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -58,25 +58,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Kein geeigneter Artikel für diesen Marktplatz als Trading Card."
+    "note": "Nicht zutreffend, da keine Sammelkarte erkennbar ist."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "cardmarket",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Nicht sinnvoll, da keine Trading Card abgebildet ist."
+   "reason": "Keine Kartensichtung, daher ist Grading nicht sinnvoll."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Karte sichtbar, daher keine Echtheitsprüfung möglich."
+   "note": "Keine Karte sichtbar; Echtheitsprüfung nicht möglich."
   },
   "care_tips": [
-   "Bitte ein scharfes Foto der Vorderseite einer einzelnen Karte hochladen.",
-   "Am besten auch die Rückseite und Nahaufnahmen von Ecken/Kanten zeigen.",
-   "Ohne Kartenmotiv ist keine Preis- oder Echtheitsbestimmung möglich."
+   "Das Foto zeigt keine Sammelkarte.",
+   "Bitte ein scharfes Frontbild der Karte hochladen.",
+   "Falls vorhanden, auch Rückseite und Nahaufnahme der Ecken senden."
   ],
   "search_query": "",
-  "note": "Das Foto zeigt keine Trading Card, sondern ein Tierfoto."
+  "note": "Es ist keine Trading Card im Bild erkennbar."
  }
 }

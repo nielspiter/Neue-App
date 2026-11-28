@@ -10,134 +10,169 @@
   "ingredients": [
    {
     "name": "Eier",
-    "amount": "mehrere"
+    "amount": "ca. 6 Stück",
+    "category": "other",
+    "use_within_days": 14,
+    "est_value": 2
    },
    {
     "name": "Milch",
-    "amount": "1 großer Krug"
+    "amount": "ca. 1,5 Liter",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.8
+   },
+   {
+    "name": "Joghurt/Drink-Becher",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 0.8
    },
    {
     "name": "Butter/Margarine",
-    "amount": "ein Behälter"
+    "amount": "1 Packung",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.5
    },
    {
-    "name": "Joghurt",
-    "amount": "1 Becher"
-   },
-   {
-    "name": "Käse",
-    "amount": "mehrere Behälter"
-   },
-   {
-    "name": "Salatdressing",
-    "amount": "mehrere Flaschen"
-   },
-   {
-    "name": "Saucen und Dressings",
-    "amount": "verschiedene Flaschen"
-   },
-   {
-    "name": "Eingelegte Jalapeños",
-    "amount": "1 Glas"
-   },
-   {
-    "name": "Gurken-/Gewürzgurken",
-    "amount": "1 Glas"
-   },
-   {
-    "name": "Salsa/Chili-Sauce",
-    "amount": "1 Glas"
+    "name": "Zitronensaft / Zitronenprodukt",
+    "amount": "1 Flasche/Behälter",
+    "category": "other",
+    "use_within_days": 30,
+    "est_value": 2
    },
    {
     "name": "Senf",
-    "amount": "1 Flasche"
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.2
+   },
+   {
+    "name": "Mayonnaise",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 30,
+    "est_value": 2
    },
    {
     "name": "Ketchup",
-    "amount": "1 Flasche"
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 30,
+    "est_value": 1.8
    },
    {
-    "name": "Konserven/Gemüsegläser",
-    "amount": "mehrere Gläser"
+    "name": "Saucen und Dressings",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 0
    },
    {
-    "name": "Brot/Wraps im Kühlschrankfach",
-    "amount": "unbekannt"
+    "name": "Eingelegtes Gemüse / Gurken / Peperoni",
+    "amount": "mehrere Gläser",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 0
+   },
+   {
+    "name": "Käse (Packung/Behälter, vermutlich)",
+    "amount": "1 bis 2 Behälter",
+    "category": "dairy",
+    "use_within_days": 10,
+    "est_value": 2.5
+   },
+   {
+    "name": "Blattsalat / grünes Gemüse",
+    "amount": "1 Schublade mit Gemüse",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 3
    }
   ],
   "recipes": [
    {
-    "title": "Käse-Rührei mit Jalapeños",
+    "title": "Schnelle Gemüse-Omeletts mit Käse",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Eier",
      "Milch",
+     "Käse (Packung/Behälter, vermutlich)",
      "Butter/Margarine",
-     "Käse",
-     "Eingelegte Jalapeños"
+     "Blattsalat / grünes Gemüse"
     ],
-    "missing": [],
+    "missing": [
+     "Zwiebel",
+     "Paprika",
+     "Brot"
+    ],
     "steps": [
      "Eier mit einem Schuss Milch verquirlen und leicht würzen.",
-     "Butter in einer Pfanne erhitzen.",
-     "Die Eiermasse hineingeben und bei mittlerer Hitze rühren.",
-     "Kurz vor Schluss Käse und Jalapeños unterheben.",
-     "Sofort mit Brot oder Toast servieren."
+     "Gemüse klein schneiden und in Butter kurz anbraten.",
+     "Eimasse in die Pfanne geben und stocken lassen.",
+     "Käse darüberstreuen, zusammenklappen und fertig garen.",
+     "Mit etwas Salat oder eingelegtem Gemüse servieren."
     ],
-    "kcal_per_serving": 320
+    "kcal_per_serving": 420
    },
    {
-    "title": "Überbackene Wraps mit Käse und Salsa",
+    "title": "Warmer Kartoffel-Eiersalat ohne Kartoffeln? - Frischer Fridge-Salat mit Ei und Pickles",
     "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Brot/Wraps im Kühlschrankfach",
-     "Käse",
-     "Salsa/Chili-Sauce",
-     "Jalapeños",
-     "Joghurt"
+     "Eier",
+     "Senf",
+     "Mayonnaise",
+     "Eingelegtes Gemüse / Gurken / Peperoni",
+     "Blattsalat / grünes Gemüse"
     ],
     "missing": [
-     "Wraps"
+     "Kartoffeln",
+     "Apfel",
+     "Joghurt"
     ],
     "steps": [
-     "Ofen auf 200 °C vorheizen.",
-     "Wraps mit Salsa bestreichen.",
-     "Käse und Jalapeños darauf verteilen.",
-     "Einrollen, in eine Form legen und 8–10 Minuten backen.",
-     "Mit Joghurt als Klecks servieren."
+     "Eier hart kochen, abschrecken und grob hacken.",
+     "Salat/Gemüse aus dem Kühlschrank putzen und klein schneiden.",
+     "Senf und Mayonnaise zu einem schnellen Dressing verrühren.",
+     "Eier, Gemüse und einige eingelegte Stücke mischen.",
+     "Mit Dressing vermengen und sofort servieren."
     ],
-    "kcal_per_serving": 410
+    "kcal_per_serving": 350
    },
    {
-    "title": "Schneller Kartoffel-Eiersalat mit Gurken",
-    "minutes": 25,
+    "title": "Schneller Auflauf mit Ei, Milch und Käse",
+    "minutes": 35,
     "difficulty": "medium",
     "servings": 2,
     "uses": [
      "Eier",
-     "Gurken-/Gewürzgurken",
-     "Senf",
-     "Joghurt",
-     "Saucen und Dressings"
+     "Milch",
+     "Käse (Packung/Behälter, vermutlich)",
+     "Butter/Margarine",
+     "Blattsalat / grünes Gemüse"
     ],
     "missing": [
-     "Kartoffeln"
+     "Toastbrot",
+     "Mehl",
+     "Muskat"
     ],
     "steps": [
-     "Kartoffeln kochen und abkühlen lassen.",
-     "Eier hart kochen, pellen und grob hacken.",
-     "Gurken klein schneiden.",
-     "Joghurt mit Senf und etwas Dressing verrühren.",
-     "Alles mischen und abschmecken.",
-     "Kalt oder lauwarm servieren."
+     "Ofen auf 180 °C vorheizen und eine kleine Form einfetten.",
+     "Eier mit Milch verquirlen und kräftig würzen.",
+     "Gemüse klein schneiden und in die Form geben.",
+     "Eiermilch darüber gießen und Käse darüberstreuen.",
+     "30 Minuten backen, bis die Mitte gestockt ist."
     ],
-    "kcal_per_serving": 360
+    "kcal_per_serving": 460
    }
   ],
-  "tip": "Verbrauch zuerst die Milch, Eier und geöffneten Käse, sie verderben am schnellsten."
+  "tip": "Verbrauche die Milch, den Käse und das Blattgemüse zuerst, weil sie am schnellsten verderben."
  }
 }

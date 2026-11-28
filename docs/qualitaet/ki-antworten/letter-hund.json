@@ -14,7 +14,7 @@
   "subject": "",
   "letter_date": "",
   "letter_type": "other",
-  "summary": "",
+  "summary": "Das Foto zeigt keine Briefseite oder amtliche Mitteilung. Es ist ein Steinobjekt im Freien, wahrscheinlich eine Skulptur in einem Park.",
   "key_points": [],
   "deadline": {
    "date": "",
@@ -25,7 +25,16 @@
   "urgency": "low",
   "amounts": [],
   "references": [],
-  "steps": [],
+  "steps": [
+   {
+    "title": "Bild prüfen",
+    "detail": "Es gibt hier kein Schreiben, das man erklären kann. Das Foto zeigt eine Statue im Grünen."
+   },
+   {
+    "title": "Neue Seite senden",
+    "detail": "Wenn du ein Schreiben hast, lade bitte die gut lesbaren Seiten hoch, am besten vollständig und gerade fotografiert."
+   }
+  ],
   "reply": {
    "needed": false,
    "subject": "",
@@ -35,8 +44,8 @@
   "help": {
    "level": "none",
    "topic": "general",
-   "reason": ""
+   "reason": "Es ist kein Brief oder Bescheid zu sehen, sondern ein Foto von einer Skulptur."
   },
-  "note": "Das Foto zeigt keine Brief- oder Behördendokumente, sondern eine Statue im Park."
+  "note": "Keine Schrift oder Briefseite erkennbar."
  }
 }

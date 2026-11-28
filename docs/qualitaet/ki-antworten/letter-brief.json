@@ -1,9 +1,9 @@
 {
  "foto": {
-  "title": "File:Metal movable type.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Metal_movable_type.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Metal_movable_type.jpg/1280px-Metal_movable_type.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "license": "CC BY 2.5"
+  "title": "File:Papyrus Berlin 8155 (paper) (back).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Papyrus_Berlin_8155_(paper)_(back).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Papyrus_Berlin_8155_%28paper%29_%28back%29.jpg/1280px-Papyrus_Berlin_8155_%28paper%29_%28back%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
  },
  "antwort": {
   "is_letter": false,
@@ -14,7 +14,7 @@
   "subject": "",
   "letter_date": "",
   "letter_type": "other",
-  "summary": "Das Foto zeigt kein offizielles Schreiben. Es ist kein Brief, Bescheid oder eine Rechnung erkennbar.",
+  "summary": "Das Bild zeigt keinen modernen amtlichen Brief aus Deutschland. Es ist ein altes handgeschriebenes arabisches Dokument oder Papyrus, aber der Inhalt ist hier nicht sicher lesbar.",
   "key_points": [],
   "deadline": {
    "date": "",
@@ -28,11 +28,15 @@
   "steps": [
    {
     "title": "Bild prüfen",
-    "detail": "Das Foto zeigt keine lesbare offizielle Post. Prüfe, ob eine andere Seite oder ein anderer Brief fotografiert wurde."
+    "detail": "Das Dokument wirkt historisch und nicht wie ein aktuelles Schreiben von einer Behörde, Bank oder Versicherung."
    },
    {
-    "title": "Neues Foto senden",
-    "detail": "Lade bitte ein scharfes Foto von der ganzen Seite hoch, am besten gerade von oben und gut beleuchtet."
+    "title": "Lesbarkeit klären",
+    "detail": "Für eine genaue Übersetzung braucht man eine bessere Aufnahme oder eine Transkription des Textes."
+   },
+   {
+    "title": "Archiv kontaktieren",
+    "detail": "Da unten ein Museumsvermerk steht, kann das SMB Ägyptisches Museum und Papyrussammlung vielleicht bei der Einordnung helfen."
    }
   ],
   "reply": {
@@ -44,8 +48,8 @@
   "help": {
    "level": "none",
    "topic": "general",
-   "reason": "Es ist kein offizielles Schreiben erkennbar."
+   "reason": "Es geht nicht um einen aktuellen deutschen Bescheid oder eine formale Forderung, sondern um ein historisches Schriftstück."
   },
-  "note": "Auf dem Bild ist nur ein Gegenstand bzw. Text ohne klaren Behörden- oder Briefkopf zu sehen."
+  "note": "Der Text ist alt und stark verblasst; einzelne Wörter sind nicht zuverlässig lesbar."
  }
 }

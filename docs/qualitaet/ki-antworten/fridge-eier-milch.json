@@ -10,85 +10,92 @@
   "ingredients": [
    {
     "name": "Milch",
-    "amount": "ca. 1 Glas"
+    "amount": "ca. 250 ml im Glas",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.3
    },
    {
     "name": "Ei",
-    "amount": "1 Stück"
+    "amount": "1 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 0.3
    },
    {
-    "name": "Nüsse",
-    "amount": "ca. 1 Schälchen"
+    "name": "Nüsse/gehackte Nüsse",
+    "amount": "ca. 1 kleine Schüssel",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2
    }
   ],
   "recipes": [
    {
-    "title": "Nuss-Porridge mit Ei-Topping",
-    "minutes": 12,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Milch",
-     "Nüsse",
-     "Ei"
-    ],
-    "missing": [
-     "Haferflocken"
-    ],
-    "steps": [
-     "Milch in einem Topf erhitzen.",
-     "Haferflocken einrühren und 5–7 Minuten köcheln lassen.",
-     "Nüsse grob hacken und unterrühren.",
-     "Ei wachsweich oder hart kochen.",
-     "Porridge in Schalen füllen und das Ei obenauf servieren."
-    ],
-    "kcal_per_serving": 320
-   },
-   {
-    "title": "Schnelles Nuss-Omelett",
+    "title": "Schnelles Nuss-Omelett mit Milch",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Ei",
      "Milch",
-     "Nüsse"
+     "Nüsse/gehackte Nüsse"
     ],
-    "missing": [
-     "Mehl"
-    ],
+    "missing": [],
     "steps": [
      "Ei mit etwas Milch verquirlen.",
-     "Nüsse grob hacken.",
-     "Eine Pfanne erhitzen und die Eiermasse hineingeben.",
-     "Nüsse darüberstreuen und das Omelett stocken lassen.",
-     "Zusammenklappen und sofort servieren."
+     "Nüsse grob hacken und unterheben.",
+     "Pfanne erhitzen und die Masse hineingeben.",
+     "Bei mittlerer Hitze stocken lassen, einmal wenden oder zusammenklappen.",
+     "Warm servieren."
     ],
-    "kcal_per_serving": 220
+    "kcal_per_serving": 180
    },
    {
-    "title": "Milchiger Nuss-Drink mit weichem Ei",
-    "minutes": 8,
+    "title": "Warmer Nuss-Milchbrei",
+    "minutes": 12,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Milch",
-     "Nüsse",
-     "Ei"
+     "Nüsse/gehackte Nüsse"
     ],
     "missing": [
-     "Honig"
+     "Haferflocken",
+     "Honig oder Zucker"
     ],
     "steps": [
-     "Ei 6–7 Minuten weich kochen.",
-     "Nüsse grob hacken.",
-     "Milch in zwei Gläser füllen und nach Wunsch leicht erwärmen.",
-     "Nüsse als Topping darübergeben oder separat knabbern.",
-     "Das weiche Ei halbieren und dazu servieren."
+     "Milch in einem Topf erhitzen.",
+     "Haferflocken einrühren und kurz köcheln lassen.",
+     "Nüsse grob hacken und unterrühren.",
+     "Mit Honig oder Zucker abschmecken und warm servieren."
     ],
-    "kcal_per_serving": 210
+    "kcal_per_serving": 240
+   },
+   {
+    "title": "Einfacher Nuss-Pfannkuchen",
+    "minutes": 15,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse/gehackte Nüsse"
+    ],
+    "missing": [
+     "Mehl",
+     "Backpulver"
+    ],
+    "steps": [
+     "Ei und Milch verrühren.",
+     "Mehl und etwas Backpulver einrühren, bis ein glatter Teig entsteht.",
+     "Nüsse unterheben.",
+     "Teig portionsweise in der Pfanne ausbacken.",
+     "Mit den restlichen Nüssen bestreuen und servieren."
+    ],
+    "kcal_per_serving": 220
    }
   ],
-  "tip": "Milch und Eier zuerst verbrauchen und die Nüsse luftdicht lagern."
+  "tip": "Die Milch zuerst verbrauchen und Nüsse trocken und luftdicht lagern."
  }
 }

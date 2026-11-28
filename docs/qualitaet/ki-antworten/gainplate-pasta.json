@@ -11,37 +11,37 @@
   "items": [
    {
     "name": "Spaghetti gekocht",
-    "grams": 300,
-    "kcal": 474,
-    "protein_g": 17,
-    "carbs_g": 93,
-    "fat_g": 3
+    "grams": 280,
+    "kcal": 442,
+    "protein_g": 16,
+    "carbs_g": 86,
+    "fat_g": 2.5
    },
    {
     "name": "Tomatensauce",
     "grams": 180,
     "kcal": 90,
     "protein_g": 3,
-    "carbs_g": 15,
+    "carbs_g": 14,
     "fat_g": 3
    },
    {
     "name": "Parmesan",
-    "grams": 15,
-    "kcal": 65,
-    "protein_g": 6,
+    "grams": 20,
+    "kcal": 86,
+    "protein_g": 8,
     "carbs_g": 1,
-    "fat_g": 4
+    "fat_g": 6
    }
   ],
   "total": {
-   "kcal": 629,
-   "protein_g": 26,
-   "carbs_g": 109,
-   "fat_g": 10
+   "kcal": 618,
+   "protein_g": 27,
+   "carbs_g": 101,
+   "fat_g": 11.5
   },
   "confidence": "medium",
-  "gain_tip": "Füge etwas Hackfleisch oder Hühnchen hinzu: +150 kcal und +20 g Protein.",
-  "note": "Die Portionsgröße der Nudeln und der Sauce ist nur grob anhand des Tellers geschätzt."
+  "gain_tip": "Dazu etwas Hackfleisch oder Hähnchen geben: mehr Kalorien und deutlich mehr Protein.",
+  "note": "Portionsgröße und genaue Saucenmenge sind nur grob anhand des Tellerbilds geschätzt."
  }
 }

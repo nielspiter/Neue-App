@@ -1,118 +1,165 @@
 {
  "foto": {
-  "title": "File:Meiji Park Underground Bicycle Parking the interior from S to N Hakata-ku Fukuoka 20240430.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Meiji_Park_Underground_Bicycle_Parking_the_interior_from_S_to_N_Hakata-ku_Fukuoka_20240430.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Meiji_Park_Underground_Bicycle_Parking_the_interior_from_S_to_N_Hakata-ku_Fukuoka_20240430.jpg/1280px-Meiji_Park_Underground_Bicycle_Parking_the_interior_from_S_to_N_Hakata-ku_Fukuoka_20240430.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "title": "File:Parked bicycle with graffitied building facade and doors in Amsterdam.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg/1280px-Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_sellable": false,
+  "is_sellable": true,
   "item": {
-   "title": "",
+   "title": "Rennrad / Fahrrad, silber-schwarz",
    "brand": "",
    "model": "",
-   "kind": "other",
+   "kind": "sports",
    "condition": "good",
-   "condition_note": "Auf dem Foto ist kein einzelner verkaufbarer Gegenstand erkennbar, sondern eine Tiefgarage bzw. Umgebung mit Rollern und Fahrrädern.",
-   "details": [],
-   "flaws": [],
-   "included": []
+   "condition_note": "Das Fahrrad wirkt gebraucht, mit sichtbaren Gebrauchsspuren und ohne erkennbare Schäden auf dem Foto.",
+   "details": [
+    {
+     "label": "Typ",
+     "value": "Rennrad / Fahrrad"
+    },
+    {
+     "label": "Farbe",
+     "value": "silber, schwarz"
+    },
+    {
+     "label": "Rahmen",
+     "value": "Metallrahmen"
+    },
+    {
+     "label": "Reifen",
+     "value": "schmale Laufräder"
+    },
+    {
+     "label": "Einsatz",
+     "value": "Stadt und Freizeit"
+    }
+   ],
+   "flaws": [
+    "sichtbare Gebrauchsspuren",
+    "mögliche kleine Kratzer durch Nutzung"
+   ],
+   "included": [
+    "Fahrrad"
+   ]
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 150,
+   "typical": 250,
+   "high": 380,
    "currency": "EUR"
   },
-  "asking_price": 0,
-  "min_price": 0,
+  "asking_price": 279,
+  "min_price": 170,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Kein einzelner Artikel erkennbar."
+    "low": 150,
+    "typical": 220,
+    "high": 320,
+    "sell_days": 18,
+    "note": "Für kleine bis mittlere Fahrräder okay, aber Versand und Abholung begrenzen den Käuferkreis."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Kein einzelner Artikel erkennbar."
+    "low": 180,
+    "typical": 260,
+    "high": 380,
+    "sell_days": 12,
+    "note": "Vor Ort meist die beste Wahl für Fahrräder mit lokaler Abholung."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Kein einzelner Artikel erkennbar."
+    "low": 140,
+    "typical": 210,
+    "high": 320,
+    "sell_days": 25,
+    "note": "Bundesweit möglich, aber Versand bei Fahrrädern ist oft unpraktisch."
    }
   ],
   "best_market": "kleinanzeigen",
   "listings": [
    {
     "marketplace": "vinted",
-    "fit": "poor",
-    "title": "",
-    "description": "Auf dem Foto ist kein einzelner verkaufbarer Artikel zu erkennen.\nZu sehen ist eine Tiefgarage mit mehreren Rollern und Fahrrädern.\n\nZustand: nicht beurteilbar, da kein Artikel als Verkaufsgegenstand erkennbar ist.",
-    "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
-    "keywords": []
+    "fit": "ok",
+    "title": "Rennrad Fahrrad silber schwarz",
+    "description": "Schönes gebrauchtes Fahrrad/Rennrad in silber-schwarz.\nEs hat sichtbare Gebrauchsspuren, siehe Foto.\nAbholung oder Versand nach Absprache.\nZustand: gebraucht.",
+    "category": "Sport & Freizeit > Fahrräder > Rennräder",
+    "condition_label": "Gut",
+    "keywords": [
+     "rennrad",
+     "fahrrad",
+     "silber",
+     "schwarz"
+    ]
    },
    {
     "marketplace": "kleinanzeigen",
-    "fit": "poor",
-    "title": "",
-    "description": "Auf dem Foto ist kein einzelner verkaufbarer Gegenstand erkennbar, sondern eine Tiefgarage mit Rollern und Fahrrädern.\nDer Zustand eines einzelnen Artikels kann daher nicht bewertet werden.\n\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
-    "keywords": []
+    "fit": "great",
+    "title": "Rennrad/Fahrrad silber-schwarz, gebraucht",
+    "description": "Verkaufe ein gebrauchtes Rennrad/Fahrrad in silber-schwarz.\nZustand: sichtbare Gebrauchsspuren und kleinere Kratzer durch Nutzung, ansonsten wie auf den Fotos zu sehen.\nIm Lieferumfang ist das Fahrrad enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Freizeit, Hobby & Nachbarschaft > Fahrräder & Zubehör > Fahrräder",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "rennrad",
+     "fahrrad",
+     "silber",
+     "gebraucht"
+    ]
    },
    {
     "marketplace": "ebay",
-    "fit": "poor",
-    "title": "",
-    "description": "Auf dem Foto ist kein einzelner Verkaufsartikel erkennbar.\nZustand:\nNicht beurteilbar, da kein Artikel zu sehen ist.\nDetails:\nTiefgarage mit Rollern und Fahrrädern.\nLieferumfang:\nKein verkaufbarer Artikel erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
-    "keywords": []
+    "fit": "great",
+    "title": "Rennrad Fahrrad silber schwarz gebraucht",
+    "description": "Gebrauchtes Rennrad/Fahrrad in silber-schwarz.\nZustand: gebraucht mit sichtbaren Gebrauchsspuren, siehe Fotos.\nDetails: Metallrahmen, schmale Laufräder, für Stadt und Freizeit geeignet.\nLieferumfang: Fahrrad wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sport > Fahrradteile & -zubehör > Fahrräder",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "rennrad",
+     "fahrrad",
+     "silber",
+     "gebraucht"
+    ]
    }
   ],
   "shipping": {
    "method": "pickup_only",
-   "weight_kg": 0,
-   "packing_tip": "Kein Versand möglich, da kein einzelner Artikel erkennbar ist."
+   "weight_kg": 12,
+   "packing_tip": "Für den Versand müssten Pedale und Lenker gut geschützt werden; sinnvoller ist Abholung vor Ort."
   },
   "photo_check": {
-   "score": 0,
+   "score": 62,
    "good": [
-    "Helle, weitwinklige Aufnahme."
+    "Fahrrad ist als Hauptmotiv klar erkennbar",
+    "Ganzkörperansicht zeigt Form und Farbe",
+    "Umgebung macht den Zustand gut sichtbar"
    ],
    "missing": [
-    "Ein klarer Einzelartikel statt Umgebung.",
-    "Nahaufnahme von Marke/Typenschild.",
-    "Fotos von Vorder- und Rückseite des Artikels."
+    "Nahaufnahme von Rahmen und eventuellen Kratzern",
+    "Foto von Reifen, Bremsen und Schaltung",
+    "Bild des Typenschilds oder der Marke"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Welcher Artikel wird hier verkauft?",
-    "answer": "Auf dem Foto ist kein einzelner verkaufbarer Artikel erkennbar. Bitte lade ein Foto des konkreten Gegenstands hoch."
+    "question": "Welche Marke und welches Modell ist das Fahrrad?",
+    "answer": "Auf dem Foto ist keine Marke oder Modellbezeichnung klar lesbar. Ich schaue gern noch einmal nach."
    },
    {
-    "question": "In welchem Zustand ist der Artikel?",
-    "answer": "Das kann ich anhand dieses Fotos nicht beurteilen. Ich schaue gern nach, sobald der Gegenstand sichtbar ist."
+    "question": "Ist das Fahrrad fahrbereit?",
+    "answer": "Das kann ich anhand des Fotos nicht sicher bestätigen. Ich prüfe es gern und melde mich."
    },
    {
-    "question": "Ist Versand möglich?",
-    "answer": "Dazu kann ich erst etwas sagen, wenn klar ist, welcher Artikel verkauft wird."
+    "question": "Gibt es Schäden oder Defekte?",
+    "answer": "Auf dem Foto sind nur normale Gebrauchsspuren zu erkennen. Weitere Details kann ich bei Bedarf noch nachreichen."
+   },
+   {
+    "question": "Ist Abholung möglich?",
+    "answer": "Ja, Abholung ist die sinnvollste Option. Versand kann ich nur nach Absprache prüfen."
    }
   ],
-  "search_query": "kein artikel erkennbar",
-  "note": "Es ist kein einzelner verkaufbarer Gegenstand auf dem Bild zu sehen."
+  "search_query": "Rennrad gebraucht silber",
+  "note": "Marke, Modell und technische Details sind auf dem Foto nicht erkennbar, daher ist die Preisrange bewusst konservativ."
  }
 }

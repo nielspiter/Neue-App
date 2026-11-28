@@ -8,52 +8,52 @@
  "antwort": {
   "is_home_issue": true,
   "issue": {
-   "title": "Starke Feuchte- und Putzschäden an Decke und Wänden",
-   "category": "damp_mold",
-   "summary": "Die Decke und mehrere Wandflächen zeigen großflächige Verfärbungen, Abplatzungen, Risse und deutlich zerstörten Putz. Das wirkt wie ein länger bestehender Feuchteschaden mit möglicher Schimmel- oder Folgeschadensituation.",
-   "likely_cause": "Am wahrscheinlichsten ist ein länger anhaltender Wassereintritt von oben oder aus einer Leitung, eventuell mit anschließendem Putz- und Anstrichzerfall."
+   "title": "Starke Wasserschäden mit abblätternder Decke und Putz",
+   "category": "walls_plaster",
+   "summary": "Die Decke, die Wände und Teile des Bodenbelags sind massiv beschädigt; großflächig blättert Putz/Farbe ab und es gibt Verfärbungen sowie Risse. Das Bild spricht klar für einen länger bestehenden Feuchte- oder Wasserschaden mit möglichem Schimmel- und Folgeschadenrisiko.",
+   "likely_cause": "Am wahrscheinlichsten ist ein länger andauernder Wassereintritt von oben, aus einer undichten Leitung, einem Dach-/Fassadenschaden oder aufsteigender/seitlicher Feuchtigkeit."
   },
   "severity": "urgent",
-  "if_you_wait": "Der Schaden wird sich sehr wahrscheinlich weiter ausbreiten, der Putz kann weiter abplatzen und es kann sich Schimmel bilden oder vorhandener Schimmel verschlimmern.",
+  "if_you_wait": "Der Schaden wird sehr wahrscheinlich weiter wachsen, Bauteile können weiter aufweichen und Schimmel kann sich ausbreiten.",
   "safety": {
    "hazard": "water",
    "pro_only": true,
    "immediate_actions": [
-    "Wenn möglich die Wasserzufuhr zur betroffenen Leitung abstellen bzw. den Haupthahn schließen.",
-    "Elektrische Stromkreise im betroffenen Bereich vorsichtshalber abschalten, falls Feuchtigkeit in die Elektroinstallation gelangt sein könnte.",
-    "Lose Putzteile nicht unter unsicherer Decke oder direkt darunter aufhalten; Bereich freiräumen und absperren.",
-    "Bei aktivem Wassereintritt sofort Hausverwaltung/Vermieter bzw. Notdienst informieren."
+    "Wenn noch aktiv Wasser eintritt: Hauptwasserhahn bzw. betroffene Absperrung schließen.",
+    "Strom in dem Bereich abschalten, wenn Leitungen, Leuchten oder Steckdosen betroffen sein könnten.",
+    "Raum gut lüften, aber keine nassen Decken- oder Wandteile unnötig bewegen.",
+    "Lose Putzteile nur sichern, nicht unter beschädigte Deckenbereiche gehen."
    ],
-   "warning": "Es besteht die Gefahr weiterer Wasserschäden und möglicher verdeckter Schimmel- oder Elektroprobleme."
+   "warning": "Es besteht akute Gefahr durch weitere Wasserschäden, mögliche verdeckte Schimmelbildung und herabfallende Putzteile."
   },
-  "trade": "Bau-/Sanierungsfachbetrieb mit Leckageortung, ggf. Trocknungsfirma und Maler/Putzbetrieb",
+  "trade": "Bausanierer / Trocknungsfirma, zusätzlich ggf. Installateur oder Dachdecker nach der Ursache",
   "pro_cost": {
-   "low": 800,
-   "typical": 2500,
-   "high": 8500,
+   "low": 400,
+   "typical": 1500,
+   "high": 6000,
    "currency": "EUR"
   },
-  "pro_hours": 16,
+  "pro_hours": 6,
   "cost_parts": [
    {
-    "label": "Anfahrt und Begutachtung/Leckageortung",
+    "label": "Anfahrt und Erstprüfung",
+    "low": 80,
+    "high": 180
+   },
+   {
+    "label": "Feuchteortung / Lecksuche",
     "low": 120,
-    "high": 450
+    "high": 600
    },
    {
-    "label": "Rückbau und Entsorgung loser Putz-/Deckenteile",
-    "low": 180,
-    "high": 1200
-   },
-   {
-    "label": "Trocknung und Feuchtemessung",
-    "low": 250,
+    "label": "Sicherung, Rückbau, Trocknung oder kleine Sofortmaßnahme",
+    "low": 200,
     "high": 2500
    },
    {
-    "label": "Putz-, Spachtel- und Malerarbeiten",
-    "low": 250,
-    "high": 4350
+    "label": "Entsorgung und Kleinmaterial",
+    "low": 40,
+    "high": 300
    }
   ],
   "diy": {
@@ -64,21 +64,17 @@
    "tools": [],
    "materials": [],
    "steps": [],
-   "stop_if": [
-    "Sichtbar feuchte Decke oder weiter eindringendes Wasser",
-    "Verdacht auf Schimmel hinter dem Putz",
-    "Risse oder Absackungen in der Decke nehmen zu"
-   ]
+   "stop_if": []
   },
-  "who_pays": "Wenn du mietest, ist das normalerweise ein Fall für den Vermieter; melde es sofort schriftlich, bevor du etwas selbst reparierst. Bei Eigentum kann je nach Ursache auch die Gebäudeversicherung oder eine Leitungswasserversicherung relevant sein.",
+  "who_pays": "Wenn du mietest, ist so ein Feuchte- oder Wasserschaden meist Sache von Vermieter oder Gebäudeversicherung; melde ihn sofort schriftlich und repariere nichts Eigenes ohne Freigabe.",
   "questions_for_pro": [
-   "Können Sie zuerst die Ursache eingrenzen und nicht nur die Oberfläche reparieren?",
-   "Ist Trocknung und Feuchtemessung im Angebot enthalten?",
-   "Müssen Decke oder Putz teilweise geöffnet werden, um den Schaden zu prüfen?",
-   "Sind Entsorgung, Spachteln, Grundierung und Endanstrich im Preis enthalten?",
-   "Gibt es eine Garantie auf die Sanierung und welche Folgekosten können noch dazukommen?"
+   "Wo genau liegt die Ursache des Wassereintritts, und prüfen Sie auch angrenzende Räume oder das Dach?",
+   "Ist im Angebot die Feuchteortung, Trocknung, Rückbau und Entsorgung enthalten?",
+   "Müssen Putz, Dämmung oder Deckenverkleidung geöffnet werden, um verdeckte Schäden zu prüfen?",
+   "Wie lange dauert die Trocknung und welche Nachmessungen sind im Preis enthalten?",
+   "Können Sie einschätzen, ob Schimmel vorhanden ist und ob eine Schimmelsanierung nötig wird?"
   ],
-  "confidence": "medium",
-  "note": "Auf dem Foto ist die Ursache nicht sichtbar; wichtig wäre eine Aufnahme vom Raum darüber, von feuchten Stellen und von möglichen Rohrleitungen oder Badezimmern in der Nähe."
+  "confidence": "high",
+  "note": "Das Bild zeigt nur die Folgen, nicht die eigentliche Schadensursache; die Kosten steigen stark, wenn Decke oder Wände geöffnet werden müssen."
  }
 }

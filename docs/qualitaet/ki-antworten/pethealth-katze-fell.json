@@ -10,53 +10,54 @@
   "species_seen": "cat",
   "area_seen": "eye",
   "photo_quality": "good",
-  "urgency": "watch",
-  "urgency_reason": "Ich sehe keine klare akute Augenverletzung oder starke Schwellung.",
-  "headline": "Beide Augen wirken offen und ohne klare akute Auffälligkeit",
+  "urgency": "soon",
+  "urgency_reason": "Ich sehe an einem Auge eine leichte Trübung und die Pupillen wirken nicht ganz gleich; das sollte in den nächsten Tagen vom Tierarzt geprüft werden.",
+  "headline": "Ein Auge wirkt leicht trüb",
   "observations": [
-   "Ich sehe eine schwarze Katze von vorn.",
-   "Beide Augen sind offen und wirken ähnlich groß.",
-   "Ich sehe keine klare starke Rötung, Schwellung oder Ausfluss auf dem Foto.",
-   "Das linke Auge im Bild wirkt etwas kleiner durch den Blickwinkel, aber ich sehe keine sichere Verletzung."
+   "Es ist eine schwarze Katze zu sehen.",
+   "Das rechte Auge im Bild wirkt etwas bläulich-trüb im Vergleich zum anderen.",
+   "Die Augen sind geöffnet, und ich sehe keinen klaren offenen Wundbereich.",
+   "Die Ohren sind aufgestellt; insgesamt wirkt das Tier auf dem Foto nicht stark gestresst."
   ],
   "possible_causes": [
    {
-    "name": "normale Haltung oder Blickwinkel",
-    "likelihood": "likely",
-    "explanation": "Die Augen wirken auf dem Foto insgesamt unauffällig, und der Eindruck kann durch Licht und Blickrichtung entstehen."
-   },
-   {
-    "name": "leichte Reizung",
+    "name": "altersbedingte Linsenveränderung",
     "likelihood": "possible",
-    "explanation": "Eine milde Reizung kann ohne deutliche Zeichen auf einem Foto schon vorhanden sein."
+    "explanation": "Eine leichte Trübung kann bei älteren Katzen vorkommen."
    },
    {
-    "name": "frühes Augenproblem",
+    "name": "Reizung oder Entzündung am Auge",
+    "likelihood": "possible",
+    "explanation": "Eine veränderte Klarheit kann auch durch eine Augenreizung oder Entzündung entstehen."
+   },
+   {
+    "name": "Normaler Lichteffekt auf dem Foto",
     "likelihood": "less_likely",
-    "explanation": "Ein frühes Problem kann man mit einem Foto nicht sicher ausschließen, besonders wenn dein Tier blinzelt oder ein Auge öfter zu hat."
+    "explanation": "Licht und Spiegelungen können ein Auge manchmal trüber wirken lassen."
    }
   ],
   "warning_signs": [
-   "Das Auge wird plötzlich zugedrückt oder bleibt geschlossen.",
-   "Das Auge wird trüb, blau oder stark rot.",
-   "Es kommt gelber, grüner oder viel wässriger Ausfluss dazu.",
-   "Deine Katze reibt sich das Auge stark oder wirkt deutlich schmerzhaft."
+   "Das Auge wird geschlossen oder du siehst Schmerzen.",
+   "Das Auge wird plötzlich deutlich trüb, rot oder größer.",
+   "Es kommt Ausfluss aus dem Auge oder die Katze reibt stark daran.",
+   "Die Katze wirkt matt, frisst weniger oder stößt sich an Dingen."
   ],
   "until_vet": [
-   "Beobachte das Auge in gutem Licht.",
-   "Mache in 1 bis 2 Tagen noch ein Foto von vorn und von der Seite.",
-   "Achte darauf, ob sie normal frisst, aktiv ist und nicht am Auge reibt."
+   "Mach heute und in 1–2 Tagen ein Foto im gleichen Licht zum Vergleich.",
+   "Achte darauf, ob beide Augen gleich groß sind und ob sie normal reagieren.",
+   "Beobachte, ob deine Katze normal frisst, spielt und sicher läuft.",
+   "Vermeide, dass sie sich am Auge reibt oder kratzt."
   ],
   "vet_questions": [
-   "Seit wann sieht das Auge anders aus oder wird kleiner?",
-   "Gibt es Blinzeln, Ausfluss, Reiben oder Lichtempfindlichkeit?",
-   "Ist das nur eine normale Aufnahme oder braucht das Auge eine Kontrolle?"
+   "Seit wann ist die Trübung sichtbar oder hat sie sich verändert?",
+   "Ist das Auge schmerzhaft oder besteht der Verdacht auf eine Augenerkrankung?",
+   "Muss das Auge mit einer Untersuchung der Linse und des Augendrucks geprüft werden?"
   ],
-  "follow_up_days": 2,
+  "follow_up_days": 3,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Das Foto ist recht gut, aber ein einzelnes Bild zeigt keine Bewegung oder Schmerzen."
+  "note": "Ein Foto zeigt nur einen Moment; ich kann die Augenfunktion und Schmerzen nicht sicher beurteilen."
  }
 }
