@@ -182,3 +182,4 @@
 "onboarding.price" = "Free analyses to start: %1$d. Premium afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "onboarding.price.free" = "Free analyses to start: %d. You will see the Premium price before anything is charged.";
 "capture.switch" = "Switch camera";
+"paywall.fine.sample" = "Sample prices, for screenshots only.";

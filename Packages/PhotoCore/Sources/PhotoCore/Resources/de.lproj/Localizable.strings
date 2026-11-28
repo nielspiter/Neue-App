@@ -182,3 +182,4 @@
 "onboarding.price" = "Gratis-Auswertungen zum Start: %1$d. Premium danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "onboarding.price.free" = "Gratis-Auswertungen zum Start: %d. Den Preis für Premium siehst du, bevor irgendetwas abgebucht wird.";
 "capture.switch" = "Kamera wechseln";
+"paywall.fine.sample" = "Beispielpreise, nur für Bildschirmfotos.";
