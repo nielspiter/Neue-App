@@ -363,6 +363,14 @@ Stand „gebaut / fehlt“, weggelassene Nachteile, eigene Zusätze. Grundlage s
 `docs/branche/funktionen/`; sie werden um den Ablauf der Vorlage Bildschirm für Bildschirm ergänzt. Geprüft wird die
 Abdeckung des Vorlagen-Blatts. Branchenvergleiche sind fester Teil jeder Runde.
 
+**35. Zählung der Sperrfehler im Freigabetest (Entscheidung des Prüfers, 28.11.2026).** (a) Eine Zählregel, die nach
+Kenntnis eines Ergebnisses geändert wurde, gilt nie rückwirkend. (b) Ohne vorab festgelegte Sperr-Felder zählt jeder
+Fehler in einem Gefahrenfall als Sperrfehler. Sperr-Felder sind zulässig, wenn sie vollständig aus der
+Sperrfehler-Liste im Soll der App kommen, vor dem Lauf feststehen und Änderungen von Prüfer und Messlatte-Strang
+gegengezeichnet sind. (c) Falsche Entwarnung ist immer ein Sperrfehler. Unnötige Ablehnung ist kein Sperrfehler,
+zählt aber gegen die Mindestleistung (Nr. 13). (d) Ein Lauf gilt nur für genau einen Stand von Code, Rezept und
+Modell. Einzelheiten: `docs/qualitaet/gegenpruefung.md`.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben
