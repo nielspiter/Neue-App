@@ -80,6 +80,11 @@ Personen. Kandidaten mit fertiger Prüffrage: GainPlate (3,99 € Monat), Wieder
 (4,99 € für drei Briefe), Wandklar (6,99 € je Fall), Bauchgefühl (19,99 € einmalig), Habgut (9,99 € einmalig),
 Fundwert (4,99 € Tagespass), Stilfaden (2,99 € Monat), Fangbuch (9,99 € Jahr), Rasenrat (6,99 € Saison).
 
+## Reihenfolge der Arbeit (Inhaber, 28.11. 23:05 Wien)
+
+Erst eine App ganz fertig, dann zwei bis drei weitere, dann die übrigen: **1. Wiederwert, 2. Rotstift, 3. GainPlate.**
+Was „fertig“ heißt, steht in `docs/SCHLEIFE.md` („Reihenfolge: erst eine App ganz fertig“).
+
 ## Abstand zum Vorlagen-Blatt (Dauerauftrag des Inhabers, wird jede Runde fortgeschrieben)
 
 Ziel je App: so gut wie die besten ähnlichen Apps bei Funktionen, Design und Nutzererlebnis (Messlatte Nr. 34, 33, 31).
@@ -88,8 +93,14 @@ An keiner App wird angehalten.
 
 | App | Vorlage-Apps benannt | Vorlagen-Blatt im Soll | Abdeckung (Strang) | Abdeckung (Prüfer) | Größte Lücke |
 |---|---|---|---|---|---|
-| Wiederwert | in Arbeit | in Arbeit | offen | offen | Übergabe an Plattformen, Zeitvergleich |
-| Habgut | in Arbeit | offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
-| Rotstift | in Arbeit | offen | offen | offen | alle Fächer korrigieren, stärkeres Modell |
-| GainPlate | in Arbeit | offen | offen | offen | Tagebuch und Ziele wie Cal AI |
+| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 68 % | offen | „Angebot prüfen“ als zweiter Einstieg, echte Belege am Preis aus erlaubter Quelle, viele Teile auf einem Foto |
+| Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
+| Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 75 % | offen | Rückfrage zum Ergebnis, Namen vor dem Senden abdecken, Fehler im Foto anstreichen; Modell-Entscheidung offen |
+| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 63 % | offen | Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Tage wechseln |
+| Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
+| Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
+| Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | offen | offen | Zahl fehlt noch |
+| Fundwert | im Soll benannt | ja | offen | offen | Direktvergleich nach Nr. 24 angefragt |
+| Briefklar | Brief verstanden, Levamio, Amtwise, Postklar | ja | 73 % | offen | Rückfragen, Abdecken vor dem Senden, PDF oder Bildschirmfoto statt Kamera (alle Kern) |
+| Wandklar | MoldIQ, RepairLens, „Soll ich lüften?“ | ja | 75 % | offen | Messgerät fotografieren, Rückfrage (Kern), Außenwerte von Hand |
 | alle übrigen | offen | offen | offen | offen | Vorlagen-Blatt fehlt |
