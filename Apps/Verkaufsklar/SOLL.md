@@ -1,6 +1,6 @@
 # Soll-Konzept: Verkaufsklar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 60 von 100 (A 22,9 + B 12,5 + Soll 25,0)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 60 von 100 (A 22,9 + B 12,5 + Soll 25,0) · Runde 1 (vorläufig, laut Code): 85 von 100
 
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Verkaufsklar“ und „Gruppenübergreifende Lehren“.
 Der Bericht nennt diese App „teilweise belegt“: Nur zwei Seiten wurden geöffnet (deutsches eBay-Forum, Techbook zu Kleinanzeigen).
@@ -119,8 +119,31 @@ In der App:
 Wunsch an den Kern:
 5. Zustimmungs-Bildschirm vor dem ersten Foto (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); schwebende Menüleiste darf keinen Inhalt verdecken (A19); Mindestwartezeit abschaltbar (A5). Dazu die drei Wünsche aus `APP.md` (Foto nachreichen, einmalige Erinnerung, Adresse „Inserat aufgeben“).
 
+## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
+
+Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 53,5. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 85**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.
+
+Umgesetzt:
+- „Kurz nachgefragt“ zum Antippen: Zustand, funktioniert es?, Mängel; Texte werden mit den Antworten neu geschrieben (Kern `reanalyze`) – P2, B4.3
+- „Mehr ändern“: Marke/Modell, Kategorie, Mängel korrigieren – P3, A11
+- „Bitte vor dem Einstellen ergänzen“ aus neuem Feld `missing_info` – V4
+- Warnung bei heiklen Waren (Chemikalien, Medizinprodukte, Nahrungsergänzung, Kindersitze …) aus `sale_warning` – F2 (Testfotos stehen aus)
+- Floskel-Liste im Rezept verboten (`listing.ts`) – V1, F4 (Testfotos stehen aus)
+- Preis als KI-Spanne mit Sicherheitsstufe (Stil Pille) und `SourceNote`, Wahl „schnell weg / fair / geduldig“ ändert Inseratspreis – A7, A13, V3, B4.2
+- Antwort-Vorlagen: „das Teil“, am Satzanfang groß – F6
+- Datenschutz-Satz in Begrüßung und Profil ehrlich – A17
+- Wochenabo gestrichen – F5
+- Abgrenzung: für alles von Technik bis Möbel, fertige Inserate – A20 teilweise
+
+Noch offen (nächste Runde):
+- A3, A4: Bezahlseite mit geladenen Abos fotografieren
+- A12, V1, F1, F2, F4: Testreihe mit 10 bis 20 Fotos
+- A19: Menüleiste verdeckt Inhalt (Kern-Runde 2)
+- Fragen vor der Auswertung statt danach (Kern-Runde 2)
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 60 | Ausgangswert, noch nichts geändert |
+| 1 | 2026-11-28 | ca. 85 (vorläufig) | siehe Abschnitt 7a |

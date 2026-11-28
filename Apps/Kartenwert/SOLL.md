@@ -1,6 +1,6 @@
 # Soll-Konzept: Kartenwert
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 57 von 100 (A 21,9 + B 12,5 + Soll 22,5)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 57 von 100 (A 21,9 + B 12,5 + Soll 22,5) · Runde 1 (vorläufig, laut Code): 81 von 100
 
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Kartenwert“ und „Gruppenübergreifende Lehren“.
 Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
@@ -122,8 +122,32 @@ In der App:
 Wunsch an den Kern:
 5. Zustimmungs-Bildschirm vor dem ersten Foto (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); großzügigere Gratis-Regel als Wahl im Kern, zum Beispiel einige Scans pro Tag statt einmalig fünf (B4.4); Mindestwartezeit abschaltbar für Serien-Scans (A5); schwebende Menüleiste darf keinen Inhalt verdecken (A19). Dazu die Wünsche aus `APP.md`.
 
+## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
+
+Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 49,7. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 81**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.
+
+Umgesetzt:
+- Karte korrigieren: Name, Set, Nummer, Variante, Sprache, Zustand; neu auswerten (Kern `CorrectionSheet` + `reanalyze`) – P6, A11
+- Bei unsicherer Erkennung bis zu 3 andere Ausgaben zum Antippen (neues Feld `alternatives` in `cards.ts`) – P1
+- Laien-Urteil „Wertvoll / Ein paar Euro / Kleinkram“ mit Verkaufs-Tipp einzeln oder als Sammlung (`Valuation.tier`) – V1, V3
+- Zustand mit Leiste „neu … stark bespielt“ und Satz in einfachen Worten je Stufe – V2 teilweise (noch kein Beispielbild)
+- Ehrlicher Hinweis am Marktpreis: englische Ausgabe, bei Yu-Gi-Oh! Durchschnitt aller Ausgaben (`Valuation.liveCaveat`) – P2, F2 teilweise
+- Erkennungs-Sicherheit als Punkte (`ConfidenceBadge`, Stil Punkte), Quelle belegt/geschätzt (`SourceNote`) – A7, A13
+- „wie ein Händler“ und „Vergleiche Marktpreise“ ersetzt, Vorteil „Cardmarket-Preise (Pokémon, Magic, Yu-Gi-Oh!)“, Sammlungswert „geschätzt“ – F4, F6, A12
+- Sammlung als Liste teilen (Tabelle) ohne Abo – A17
+- Fotos mit mehreren Karten: die deutlichste Karte wird bewertet, mit Tipp (Befund Test-Strang) – P7 teilweise
+- Wochenabo gestrichen – F5
+
+Noch offen (nächste Runde):
+- A3, A4: Bezahlseite mit geladenen Abos fotografieren
+- A19: Menüleiste verdeckt Inhalt (Kern-Runde 2)
+- B4.4: Gratis-Regel „einige Scans pro Tag“ (Kern-Runde 2)
+- V4, F2: Testreihe mit echten Karten bekannter Preise (Datenbanken aus der Arbeitsumgebung gesperrt, also über den Test-Strang)
+- Yu-Gi-Oh!: Preis je Ausgabe braucht eine Euro-Quelle je Set
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 57 | Ausgangswert, noch nichts geändert |
+| 1 | 2026-11-28 | ca. 81 (vorläufig) | siehe Abschnitt 7a |

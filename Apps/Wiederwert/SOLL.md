@@ -1,6 +1,6 @@
 # Soll-Konzept: Wiederwert
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B 12,5 + Soll 21,3)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B 12,5 + Soll 21,3) · Runde 1 (vorläufig, laut Code): 82 von 100
 
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Wiederwert“ und „Gruppenübergreifende Lehren“.
 Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
@@ -118,8 +118,34 @@ In der App:
 Wunsch an den Kern:
 5. Zustimmungs-Bildschirm vor dem ersten Foto mit Namen des KI-Dienstes (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); Mindestwartezeit von 2,4 s abschaltbar (A5); Knopf „Teil bewerten“ darf keine Inhalte verdecken (A19); Export der Liste und Erinnerung für liegende Inserate (A15, A17).
 
+## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
+
+Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 50,0. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 82**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.
+
+Umgesetzt:
+- Urteil „Lohnt sich das Einstellen?“ ganz oben (einzeln, als Paket, spenden), Schwellen 12 € und 5 € (`Selling.swift`, `SellVerdict`) – V3
+- Fester Hinweis bei oft gefälschten Marken (`Selling.oftenFaked`) – V4
+- Ergebnis korrigierbar: Marke, Größe, Material, Zustand ändern und neu bewerten (Kern `CorrectionSheet` + `reanalyze`) – P3, P6, A11
+- Sicherheitsstufe in Worten mit Grund (`ConfidenceBadge`, Stil Balken), „KI-Schätzung“ an der großen Zahl, `SourceNote` – P1, V2, A7, A13
+- „Vergleiche Preise auf den Marktplätzen“ ersetzt durch „Schätze den Wiederverkaufswert“, Vorteil „Einschätzung je Marktplatz“ – F4, A12
+- Satz zu Gebühren und Porto („dir bleibt fast der ganze Preis“) – P7 teilweise
+- Wochenabo gestrichen (`Recipe.swift`, `APP.md`, `docs/EINRICHTUNG.md`) – F3
+- Datenschutz-Satz ehrlich: Foto wird nur zur Auswertung übertragen – A17 teilweise
+- Falsches Motiv: Kern-Ablehnung mit Tipp (`rejection`) – A10
+- Abgrenzung zu Verkaufsklar in der Begrüßung: nur Kleidung, Schuhe, Taschen, Urteil je Teil – A20 teilweise
+
+Noch offen (nächste Runde):
+- A3, A4: Bezahlseite mit geladenen Abos fotografieren
+- A12: Testfotos mit Fallen (No-Name-Shirt, Luxus-Fälschung)
+- A19: Menüleiste verdeckt Inhalt (Kern-Runde 2)
+- A20: Überschneidung mit Verkaufsklar weiter beobachten
+- P7: Versand je Plattform als Zahl
+- F5: gleiche Spanne bei gleichem Foto messen
+- A15/A17: Export der Liste, Erinnerung für liegende Teile
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 55 | Ausgangswert, noch nichts geändert |
+| 1 | 2026-11-28 | ca. 82 (vorläufig) | siehe Abschnitt 7a |
