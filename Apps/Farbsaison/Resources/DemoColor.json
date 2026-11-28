@@ -1,0 +1,61 @@
+{
+  "kind": "face",
+  "photo": { "lighting": "good", "issues": [] },
+  "face": {
+    "found": true,
+    "subtype": "soft_summer",
+    "runner_up": "soft_autumn",
+    "confidence": 78,
+    "undertone": "cool",
+    "depth": "medium",
+    "chroma": "soft",
+    "contrast": "low",
+    "skin": "Helle bis mittlere Haut mit sanftem, leicht rosigem Unterton.",
+    "eyes": "Graublaue Augen mit weichem, gedämpftem Rand.",
+    "hair": "Mittleres Aschblond ohne goldenen Schimmer.",
+    "why": "Deine Farben sind kühl, aber nicht eisig, und eher gedämpft als leuchtend. Haut, Haar und Augen liegen nah beieinander, deshalb stehen dir weiche, rauchige Töne besonders gut.",
+    "metal": "silver",
+    "lips": [
+      { "name": "Altrosa", "hex": "#B5838D" },
+      { "name": "Beerenrosé", "hex": "#A8606E" },
+      { "name": "Kühles Nude", "hex": "#C9A0A0" }
+    ],
+    "cheeks": [
+      { "name": "Rosenholz", "hex": "#C08A8E" },
+      { "name": "Sanftes Pink", "hex": "#D8A7B1" },
+      { "name": "Mauve", "hex": "#A88A9C" }
+    ],
+    "eyeshadow": [
+      { "name": "Taubengrau", "hex": "#8C8C94" },
+      { "name": "Rauchblau", "hex": "#7D8CA3" },
+      { "name": "Pflaume gedämpft", "hex": "#6E5A6E" }
+    ],
+    "makeup_tip": "Matte oder seidige Texturen wirken bei dir natürlicher als starker Glanz.",
+    "hair_colors": [
+      { "name": "Kühles Mittelblond", "hex": "#A89B87", "note": "Nah an deinem Naturton" },
+      { "name": "Perlblond", "hex": "#C9BFAE", "note": "Für einen helleren, sanften Look" },
+      { "name": "Kühles Hellbraun", "hex": "#7E6B5A", "note": "Wenn es etwas dunkler sein soll" }
+    ],
+    "hair_tip": "Vermeide Kupfer und Goldtöne, sie lassen deine Haut schnell fahl wirken."
+  },
+  "garment": {
+    "found": true,
+    "item": "Strickpulli",
+    "colors": [
+      { "name": "Rauchblau", "hex": "#8A9BAE" },
+      { "name": "Grau meliert", "hex": "#A3A3A8" }
+    ],
+    "pattern": "uni",
+    "verdict": "great",
+    "score": 91,
+    "why": "Das gedämpfte Rauchblau liegt genau in deiner Palette und bringt deine graublauen Augen zum Leuchten.",
+    "wear_tip": "Ideal nah am Gesicht. Dazu passen eine helle, kühle Hose oder Jeans in mittlerem Blau.",
+    "pair_with": [
+      { "name": "Altrosa", "hex": "#A8888E" },
+      { "name": "Salbei", "hex": "#9AA59A" },
+      { "name": "Weiches Weiß", "hex": "#E8E4E0" }
+    ],
+    "better": { "name": "Schieferblau", "hex": "#7D8CA3" }
+  },
+  "tip": "Prüfe Farben im Laden möglichst nah am Fenster: Ladenlicht macht vieles wärmer."
+}
