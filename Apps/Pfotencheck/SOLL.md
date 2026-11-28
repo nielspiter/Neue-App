@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 71 von 100 (genau 70,7)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 58,8 von 100** (bisher: 71) · Teil A 23,8 (25 von 42) · Teil B 10 (3 von 4) · Eigenes Soll 25,0 (20 von 32)
+
+Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. Beste der geprüften Apps, aber: Im Ergebnis-Foto fehlt eine Sicherheitsstufe für die Einschätzung selbst.
+2. Nie mit Fallen-Fotos geprüft. Der gefährlichste Fehler wäre ein falsches „Beobachten“; ohne Messung bleibt A12 teilweise.
+3. Überschrift der Bezahlseite „Gesund durch jedes Tierjahr“ ist ein Gesundheitsversprechen; der Tiername geht an die KI, obwohl die Akte „nur auf deinem iPhone“ sein soll; Wochenabo angelegt.
+
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Pfotencheck“.
 
 **Wichtig:** Der Marktbericht ist für Pfotencheck sehr dünn. Keine Konkurrenz-Seite wurde geöffnet; es gibt keine
@@ -125,3 +143,10 @@ Außerdem vor Runde 1: Konkurrenz nachrecherchieren (TTcare und zwei KI-Scanner 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 70,7 | Erste Messung an Code und Bildschirmfotos, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Pflicht neu: Zusammenfassung für den Tierarzt.
+- Nachfrage unbelegt: kaum Bewertungen in der ganzen Nische.
