@@ -1,0 +1,34 @@
+{
+  "is_space": true,
+  "space": {
+    "name": "Kleiderschrank",
+    "kind": "wardrobe",
+    "tidiness_score": 38,
+    "summary": "Der Schrank ist sehr voll: Pullover liegen gestapelt, unten sammeln sich Taschen und Schuhe. Mit vier kurzen Blöcken wird er deutlich leichter."
+  },
+  "zones": [
+    { "name": "Oberes Fach", "tidiness_score": 30, "note": "Pullover und Decken gemischt, schwer zu erreichen." },
+    { "name": "Kleiderstange", "tidiness_score": 52, "note": "Gut gefüllt, einige Teile wirken lange ungetragen." },
+    { "name": "Schrankboden", "tidiness_score": 22, "note": "Taschen, Schuhe und Kartons durcheinander." }
+  ],
+  "items": [
+    { "name": "Wollpullover in Grau", "zone": "Oberes Fach", "decision": "keep", "reason": "Gut erhalten und oft getragen: gefaltet nach vorne ins obere Fach.", "value_low": 0, "value_high": 0 },
+    { "name": "Etwa 8 ausgeleierte T-Shirts", "zone": "Oberes Fach", "decision": "trash", "reason": "Löcher und verwaschene Farbe: in den Altkleider-Container für Recycling.", "value_low": 0, "value_high": 0 },
+    { "name": "Winterjacke (Markenjacke)", "zone": "Kleiderstange", "decision": "sell", "reason": "Sieht sehr gut erhalten aus und passt nicht mehr zu deinem Alltag.", "value_low": 35, "value_high": 60 },
+    { "name": "3 Hemden mit Etikett", "zone": "Kleiderstange", "decision": "donate", "reason": "Ungetragen, aber geringer Wiederverkaufswert: Kleiderkammer oder Sozialkaufhaus.", "value_low": 0, "value_high": 0 },
+    { "name": "Anzug", "zone": "Kleiderstange", "decision": "keep", "reason": "Für besondere Anlässe: in eine Kleiderhülle ganz rechts.", "value_low": 0, "value_high": 0 },
+    { "name": "Ledertasche", "zone": "Schrankboden", "decision": "sell", "reason": "Echtes Leder, kaum Gebrauchsspuren.", "value_low": 20, "value_high": 40 },
+    { "name": "Leere Schuhkartons", "zone": "Schrankboden", "decision": "trash", "reason": "Ins Altpapier, sie nehmen nur Platz weg.", "value_low": 0, "value_high": 0 },
+    { "name": "2 Paar Sneaker", "zone": "Schrankboden", "decision": "donate", "reason": "Noch tragbar, aber du hast Ersatz.", "value_low": 0, "value_high": 0 },
+    { "name": "Karton mit Briefen", "zone": "Schrankboden", "decision": "keep", "reason": "Erinnerungsstücke: in eine eigene Erinnerungskiste, nicht jetzt entscheiden.", "value_low": 0, "value_high": 0 }
+  ],
+  "tasks": [
+    { "title": "Schrankboden freiräumen", "zone": "Schrankboden", "minutes": 15, "steps": ["Alles vom Boden auf das Bett legen.", "Schuhkartons sofort ins Altpapier.", "Taschen und Schuhe in vier Kisten sortieren: behalten, verkaufen, spenden, weg.", "Nur das Behalten zurückstellen."] },
+    { "title": "T-Shirt-Stapel aussortieren", "zone": "Oberes Fach", "minutes": 10, "steps": ["Stapel herausnehmen.", "Alles mit Löchern in eine Tüte für den Container.", "Den Rest hochkant falten und zurücklegen."] },
+    { "title": "Kleiderstange durchsehen", "zone": "Kleiderstange", "minutes": 15, "steps": ["Alle Bügel umdrehen.", "Was du ein Jahr nicht getragen hast, in die Spenden-Kiste.", "Jacke und Tasche für den Verkauf fotografieren."] },
+    { "title": "Spenden-Tüte wegbringen", "zone": "Alle", "minutes": 15, "steps": ["Tüte zubinden.", "Zur Kleiderkammer oder zum Container bringen.", "Gleich abhaken."] }
+  ],
+  "currency": "EUR",
+  "storage_tip": "Stelle zwei flache Kisten auf den Schrankboden: eine für Schuhe, eine für Taschen. So bleibt der Boden frei.",
+  "encouragement": "Ein freier Schrankboden reicht schon, damit sich alles leichter anfühlt."
+}

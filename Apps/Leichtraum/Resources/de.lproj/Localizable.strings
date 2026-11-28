@@ -1,0 +1,243 @@
+/* Allgemein */
+"common.close" = "Schließen";
+"next.label" = "Als Nächstes";
+
+/* Menü */
+"tab.home" = "Heute";
+"tab.spaces" = "Räume";
+"tab.progress" = "Erfolge";
+"tab.profile" = "Profil";
+
+/* Fragebogen */
+"q.welcome.title" = "Mehr Platz, weniger Kopf-Chaos";
+"q.welcome.sub" = "Leichtraum macht aus einem Foto einen ruhigen Ausmist-Plan.";
+"q.welcome.b1" = "Fotografiere ein Zimmer, einen Schrank oder eine Ecke.";
+"q.welcome.b2" = "Für jedes Ding: behalten, verkaufen, spenden oder weg.";
+"q.welcome.b3" = "Kurze Blöcke mit Uhr statt eines ganzen Wochenendes.";
+"q.goal.title" = "Warum möchtest du ausmisten?";
+"q.goal.space" = "Mehr Platz";
+"q.goal.calm" = "Mehr Ruhe im Kopf";
+"q.goal.moving" = "Umzug steht an";
+"q.goal.time" = "Weniger Zeit mit Aufräumen";
+"q.goal.money" = "Etwas Geld nebenbei";
+"q.minutes.title" = "Wie lange soll ein Block dauern?";
+"q.minutes.sub" = "Kurze Blöcke schafft man auch an vollen Tagen.";
+"q.minutes.5" = "5 Minuten";
+"q.minutes.5.sub" = "Ein Fach, eine Schublade";
+"q.minutes.15" = "15 Minuten";
+"q.minutes.15.sub" = "Empfohlen: spürbar und machbar";
+"q.minutes.30" = "30 Minuten";
+"q.minutes.30.sub" = "Für alle, die richtig loslegen wollen";
+"q.strict.title" = "Wie streng soll dein Plan sein?";
+"q.strict.gentle" = "Sanft";
+"q.strict.gentle.sub" = "Nur das Offensichtliche geht.";
+"q.strict.balanced" = "Ausgewogen";
+"q.strict.balanced.sub" = "Was du ein Jahr nicht benutzt hast, darf gehen.";
+"q.strict.strict" = "Konsequent";
+"q.strict.strict.sub" = "Nur behalten, was du liebst oder brauchst.";
+"q.sentimental.title" = "Und Erinnerungsstücke?";
+"q.sentimental.sub" = "Fotos, Briefe und Geschenke entscheidest immer du.";
+"q.sentimental.keep" = "Bleiben alle";
+"q.sentimental.box" = "Eine Erinnerungskiste reicht";
+"q.sentimental.ready" = "Ich kann auch hier loslassen";
+"q.selling.title" = "Möchtest du Dinge verkaufen?";
+"q.selling.worth" = "Wenn es sich lohnt";
+"q.selling.worth.sub" = "Nur gut erhaltene Dinge mit echtem Wert";
+"q.selling.donate" = "Lieber spenden";
+"q.selling.donate.sub" = "Schnell weg und gut für andere";
+"q.selling.none" = "Keine Zeit dafür";
+"q.selling.none.sub" = "Spenden oder weg, fertig";
+"q.household.title" = "Wer wohnt bei dir?";
+"q.household.alone" = "Nur ich";
+"q.household.couple" = "Zu zweit";
+"q.household.family" = "Familie mit Kindern";
+"q.household.shared" = "Wohngemeinschaft";
+"q.finish" = "Meinen Ausmist-Plan zeigen";
+
+/* Plan nach dem Fragebogen */
+"intro.title" = "So wird es leichter";
+"intro.sub" = "Ein Foto, vier Kisten, und jeden Tag %d Minuten. Mehr braucht es nicht.";
+"intro.s1" = "Foto von einer Ecke";
+"intro.s1.d" = "Zimmer, Schrank, Schreibtisch oder Keller. Klein anfangen ist erlaubt.";
+"intro.s2" = "Vier Kisten";
+"intro.s2.d" = "Für jedes Ding ein Vorschlag mit Grund. Du kannst jeden ändern.";
+"intro.s3" = "%d-Minuten-Blöcke";
+"intro.s3.d" = "Uhr starten, Schritte abhaken, fertig. Jeder Tag zählt für deine Serie.";
+"intro.s4" = "Vorher und Nachher";
+"intro.s4.d" = "Am Ende ein zweites Foto: du siehst, wie viel leichter es geworden ist.";
+"intro.note" = "Deine Fotos und Pläne bleiben auf deinem iPhone.";
+"intro.cta" = "Los geht's";
+
+/* Kamera */
+"scan.title" = "Raum fotografieren";
+"scan.tip.1" = "Stell dich in die Tür oder etwas zurück, damit alles drauf ist.";
+"scan.tip.2" = "Schranktüren und Schubladen öffnen.";
+"scan.tip.3" = "Licht an. Personen müssen nicht aufs Bild.";
+"scan.step.1" = "Erkenne den Raum";
+"scan.step.2" = "Teile in Zonen";
+"scan.step.3" = "Sortiere in vier Kisten";
+"scan.step.4" = "Plane kurze Blöcke";
+"scan.describe" = "Optional: Was stört dich hier am meisten?";
+"scan.after.title" = "Nachher-Foto";
+"scan.after.tip.1" = "Am besten von derselben Stelle wie beim ersten Foto.";
+"scan.after.tip.2" = "Das Nachher-Foto zählt nicht als Gratis-Analyse.";
+"scan.after.step.1" = "Vergleiche mit vorher";
+"scan.after.step.2" = "Bewerte den neuen Stand";
+
+/* Kisten */
+"decision.keep" = "Behalten";
+"decision.sell" = "Verkaufen";
+"decision.donate" = "Spenden";
+"decision.trash" = "Weg";
+"decision.keep.done" = "Ist an seinem Platz";
+"decision.sell.done" = "Ist verkauft";
+"decision.donate.done" = "Ist gespendet";
+"decision.trash.done" = "Ist entsorgt";
+
+/* Ergebnis */
+"result.lightness" = "Leichtigkeit jetzt";
+"result.score" = "%d von 100";
+"result.letgo" = "Dinge dürfen gehen";
+"result.zones" = "Zonen";
+"result.tasks" = "Dein Plan in kurzen Blöcken";
+"result.tasks.total" = "ca. %d Min.";
+"result.items" = "Die vier Kisten";
+"result.items.hint" = "Tippe auf eine Kiste, um sie zu ändern. Du entscheidest.";
+"result.sale" = "Nebenbei: ca. %@ beim Verkauf";
+"result.sale.note" = "Grobe Schätzung für gebrauchte Ware, keine Garantie. Ordnung geht vor.";
+"result.start" = "Ersten Block starten (%d Min.)";
+"result.later" = "Später, Plan ist gespeichert";
+"result.none.title" = "Kein Raum erkannt";
+"result.none.body" = "Fotografiere ein Zimmer, einen Schrank oder eine Ecke mit Dingen.";
+"result.none.retake" = "Neues Foto";
+"task.meta" = "%d Min. · %@";
+"task.mark" = "Als erledigt markieren";
+"item.value" = "ca. %@ (Schätzung)";
+"item.undo" = "Wieder offen";
+"item.change.a11y" = "Kiste: %@. Zum Ändern tippen.";
+"meter.a11y" = "Leichtigkeit %d von 100";
+
+/* Nachher */
+"after.gain" = "%d Punkte leichter!";
+"after.same" = "Noch nicht viel verändert, aber jeder Block zählt.";
+"after.left" = "Was noch übrig ist";
+"after.left.note" = "Diese Aufgaben stehen jetzt in deinem Plan.";
+"after.done" = "Fertig";
+"compare.before" = "Vorher";
+"compare.after" = "Nachher";
+"compare.a11y" = "Vergleich vorher und nachher. Zum Verschieben wischen.";
+
+/* Heute */
+"home.next" = "Dein Block für heute";
+"home.next.again" = "Heute schon geschafft. Noch einer?";
+"home.next.meta" = "%@ · %d Min.";
+"home.next.start" = "%d Minuten starten";
+"home.streak" = "%d Tage";
+"home.streak.a11y" = "Serie: %d Tage in Folge";
+"home.first.title" = "Fang mit einer Ecke an";
+"home.first.sub" = "Ein Foto genügt. Du bekommst einen Plan mit kurzen Blöcken.";
+"home.free" = "Noch %d Gratis-Analysen";
+"home.new.title" = "Nächsten Raum angehen";
+"home.new.sub" = "Alle Blöcke erledigt. Welche Ecke ist als Nächstes dran?";
+"home.after.title" = "%@: Zeit fürs Nachher-Foto";
+"home.after.sub" = "Alle Blöcke sind erledigt. Ein Foto zeigt dir, was du geschafft hast.";
+"home.inprogress" = "In Arbeit";
+"stat.letgo" = "Dinge losgelassen";
+"stat.minutes" = "Minuten ausgemistet";
+"stat.finished" = "Räume fertig";
+
+/* Uhr */
+"timer.ready" = "Bereit";
+"timer.running" = "Läuft";
+"timer.paused" = "Pause";
+"timer.steps" = "Schritte";
+"timer.hint" = "Wenn die Zeit um ist, darfst du aufhören. Fertig ist besser als perfekt.";
+"timer.start" = "%d Minuten starten";
+"timer.skip" = "Schon erledigt";
+"timer.pause" = "Pause";
+"timer.resume" = "Weiter";
+"timer.finish" = "Block abschließen";
+"timer.close" = "Schließen";
+"timer.rem" = "Zeit ist um. Hake ab, was du geschafft hast.";
+"timer.done.title" = "Block geschafft!";
+"timer.done.sub" = "Das zählt für deine Serie. Morgen geht es weiter.";
+"timer.done.next" = "Morgen oder gleich, ganz wie du willst.";
+"timer.done.after" = "Alle Blöcke erledigt. Mach jetzt das Nachher-Foto!";
+
+/* Räume */
+"spaces.open" = "In Arbeit";
+"spaces.done" = "Fertig";
+"spaces.empty.title" = "Noch kein Raum";
+"spaces.empty.body" = "Fotografiere eine Ecke, die dich stört. Daraus wird dein erster Plan.";
+"spaces.row.done" = "Von %d auf %d";
+"spaces.row.done.named" = "%@: von %d auf %d";
+"space.progress" = "%d %% erledigt";
+"space.view" = "Ansicht";
+"space.tasks" = "Blöcke";
+"space.boxes" = "Kisten";
+"space.done.label" = "erledigt";
+"space.after" = "Nachher-Foto machen";
+"space.after.again" = "Neues Nachher-Foto";
+"space.delete" = "Raum löschen";
+"space.delete.confirm" = "Raum mit Fotos und Plan löschen?";
+"space.sold" = "Verkauft für grob %@ (Mitte der Schätzung)";
+
+/* Erfolge */
+"progress.letgo" = "Losgelassen";
+"progress.week" = "Blöcke diese Woche";
+"progress.best" = "Beste Serie (Tage)";
+"progress.sold" = "Verkauft für grob %@ (Schätzung)";
+"progress.journey" = "Deine Ausmist-Reise";
+"progress.gallery" = "Vorher und Nachher";
+"progress.badges" = "Abzeichen";
+"progress.j.block.cta" = "Block starten";
+"progress.j.photo" = "Erstes Foto";
+"progress.j.photo.d" = "Eine Ecke fotografieren und den Plan bekommen.";
+"progress.j.block" = "Erster Block";
+"progress.j.block.d" = "Uhr starten und eine Aufgabe erledigen.";
+"progress.j.ten" = "10 Dinge losgelassen";
+"progress.j.ten.d" = "Verkauft, gespendet oder entsorgt und abgehakt.";
+"progress.j.after" = "Erster Raum fertig";
+"progress.j.after.d" = "Mit dem Nachher-Foto siehst du den Unterschied.";
+"progress.j.streak" = "Sieben Tage in Folge";
+"progress.j.streak.d" = "Jeden Tag ein kurzer Block, und es wird zur Gewohnheit.";
+"progress.j.hundred" = "100 Dinge losgelassen";
+"progress.j.hundred.d" = "Spürbar mehr Platz in deinem Zuhause.";
+
+/* Abzeichen */
+"badge.first_space" = "Erster Blick";
+"badge.first_space.d" = "Den ersten Raum fotografiert.";
+"badge.first_session" = "Losgelegt";
+"badge.first_session.d" = "Den ersten Block geschafft.";
+"badge.sessions_10" = "Dranbleiber";
+"badge.sessions_10.d" = "Zehn Blöcke geschafft.";
+"badge.letgo_25" = "Kistenpacker";
+"badge.letgo_25.d" = "25 Dinge losgelassen.";
+"badge.letgo_100" = "Federleicht";
+"badge.letgo_100.d" = "100 Dinge losgelassen.";
+"badge.space_done" = "Vorher, nachher";
+"badge.space_done.d" = "Einen Raum mit Nachher-Foto abgeschlossen.";
+"badge.streak_7" = "Eine Woche dran";
+"badge.streak_7.d" = "Sieben Tage in Folge ausgemistet.";
+
+/* Profil */
+"profile.section" = "Ausmisten";
+"profile.reminder" = "Tägliche Erinnerung";
+"profile.reminder.time" = "Uhrzeit";
+"profile.hour" = "%d:00 Uhr";
+"profile.session" = "Länge eines Blocks";
+"profile.minutes" = "%d Minuten";
+"profile.redo" = "Fragebogen neu beantworten";
+"profile.footer" = "Die Blocklänge änderst du über den Fragebogen.";
+"rem.daily" = "Zeit für deine %d Minuten. Eine Ecke reicht.";
+
+/* Bezahlseite */
+"paywall.headline" = "Dein ganzes Zuhause, Raum für Raum";
+"paywall.sub" = "Unbegrenzt Räume auswerten und mit kurzen Blöcken leichter werden.";
+"paywall.b.scans" = "Räume auswerten";
+"paywall.b.boxes" = "Vier-Kisten-Plan zum Anpassen";
+"paywall.b.timer" = "Blöcke mit Uhr und Schritten";
+"paywall.b.streak" = "Serie, Erinnerung und Vorher/Nachher";
+
+/* Beispiel-Daten für Bildschirmfotos */
+"seed.desk" = "Schreibtisch";

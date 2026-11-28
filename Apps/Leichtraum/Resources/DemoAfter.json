@@ -1,0 +1,21 @@
+{
+  "is_space": true,
+  "space": {
+    "name": "Kleiderschrank",
+    "kind": "wardrobe",
+    "tidiness_score": 81,
+    "summary": "Der Boden ist frei, die Fächer sind luftig und alles hat einen Platz. Nur das obere Fach könnte noch einheitlicher gefaltet sein."
+  },
+  "zones": [
+    { "name": "Oberes Fach", "tidiness_score": 72, "note": "Deutlich weniger, Stapel noch etwas ungleich." },
+    { "name": "Kleiderstange", "tidiness_score": 85, "note": "Luftig, Bügel einheitlich." },
+    { "name": "Schrankboden", "tidiness_score": 88, "note": "Zwei Kisten, alles sichtbar." }
+  ],
+  "items": [
+    { "name": "Pullover-Stapel", "zone": "Oberes Fach", "decision": "keep", "reason": "Hochkant falten, dann siehst du jedes Teil.", "value_low": 0, "value_high": 0 }
+  ],
+  "tasks": [],
+  "currency": "EUR",
+  "storage_tip": "Einmal im Monat fünf Minuten: ein Teil rein, ein Teil raus.",
+  "encouragement": "Großartig, von 38 auf 81. Genieß den Platz!"
+}

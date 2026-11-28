@@ -1,0 +1,243 @@
+/* General */
+"common.close" = "Close";
+"next.label" = "Up next";
+
+/* Tabs */
+"tab.home" = "Today";
+"tab.spaces" = "Spaces";
+"tab.progress" = "Wins";
+"tab.profile" = "Profile";
+
+/* Questions */
+"q.welcome.title" = "More space, less mental clutter";
+"q.welcome.sub" = "Leichtraum turns one photo into a calm decluttering plan.";
+"q.welcome.b1" = "Photograph a room, a wardrobe or a corner.";
+"q.welcome.b2" = "For every item: keep, sell, donate or toss.";
+"q.welcome.b3" = "Short timed sessions instead of a whole weekend.";
+"q.goal.title" = "Why do you want to declutter?";
+"q.goal.space" = "More space";
+"q.goal.calm" = "A calmer mind";
+"q.goal.moving" = "I'm moving soon";
+"q.goal.time" = "Less time tidying up";
+"q.goal.money" = "A little extra money";
+"q.minutes.title" = "How long should a session be?";
+"q.minutes.sub" = "Short sessions fit even into busy days.";
+"q.minutes.5" = "5 minutes";
+"q.minutes.5.sub" = "One shelf, one drawer";
+"q.minutes.15" = "15 minutes";
+"q.minutes.15.sub" = "Recommended: noticeable and doable";
+"q.minutes.30" = "30 minutes";
+"q.minutes.30.sub" = "For when you really want to dig in";
+"q.strict.title" = "How strict should your plan be?";
+"q.strict.gentle" = "Gentle";
+"q.strict.gentle.sub" = "Only the obvious goes.";
+"q.strict.balanced" = "Balanced";
+"q.strict.balanced.sub" = "What you haven't used in a year may go.";
+"q.strict.strict" = "Thorough";
+"q.strict.strict.sub" = "Keep only what you love or need.";
+"q.sentimental.title" = "And keepsakes?";
+"q.sentimental.sub" = "Photos, letters and gifts are always your call.";
+"q.sentimental.keep" = "They all stay";
+"q.sentimental.box" = "One memory box is enough";
+"q.sentimental.ready" = "I can let go here too";
+"q.selling.title" = "Do you want to sell things?";
+"q.selling.worth" = "If it's worth it";
+"q.selling.worth.sub" = "Only items in good shape with real value";
+"q.selling.donate" = "I'd rather donate";
+"q.selling.donate.sub" = "Gone quickly and good for others";
+"q.selling.none" = "No time for that";
+"q.selling.none.sub" = "Donate or toss, done";
+"q.household.title" = "Who lives with you?";
+"q.household.alone" = "Just me";
+"q.household.couple" = "The two of us";
+"q.household.family" = "Family with kids";
+"q.household.shared" = "Shared flat";
+"q.finish" = "Show my decluttering plan";
+
+/* Plan after the questions */
+"intro.title" = "This is how it gets lighter";
+"intro.sub" = "One photo, four boxes and %d minutes a day. That's all it takes.";
+"intro.s1" = "Photo of a corner";
+"intro.s1.d" = "Room, wardrobe, desk or basement. Starting small is fine.";
+"intro.s2" = "Four boxes";
+"intro.s2.d" = "A suggestion with a reason for every item. You can change any of them.";
+"intro.s3" = "%d-minute sessions";
+"intro.s3.d" = "Start the timer, tick off the steps, done. Every day counts for your streak.";
+"intro.s4" = "Before and after";
+"intro.s4.d" = "A second photo at the end shows how much lighter it has become.";
+"intro.note" = "Your photos and plans stay on your iPhone.";
+"intro.cta" = "Let's go";
+
+/* Camera */
+"scan.title" = "Photograph a space";
+"scan.tip.1" = "Stand in the doorway or step back so everything is in the picture.";
+"scan.tip.2" = "Open wardrobe doors and drawers.";
+"scan.tip.3" = "Lights on. No people needed in the picture.";
+"scan.step.1" = "Recognising the space";
+"scan.step.2" = "Splitting it into zones";
+"scan.step.3" = "Sorting into four boxes";
+"scan.step.4" = "Planning short sessions";
+"scan.describe" = "Optional: what bothers you most here?";
+"scan.after.title" = "After photo";
+"scan.after.tip.1" = "Ideally from the same spot as the first photo.";
+"scan.after.tip.2" = "The after photo does not use up a free analysis.";
+"scan.after.step.1" = "Comparing with before";
+"scan.after.step.2" = "Rating the new state";
+
+/* Boxes */
+"decision.keep" = "Keep";
+"decision.sell" = "Sell";
+"decision.donate" = "Donate";
+"decision.trash" = "Toss";
+"decision.keep.done" = "Is in its place";
+"decision.sell.done" = "Is sold";
+"decision.donate.done" = "Is donated";
+"decision.trash.done" = "Is thrown out";
+
+/* Result */
+"result.lightness" = "Lightness now";
+"result.score" = "%d of 100";
+"result.letgo" = "things can go";
+"result.zones" = "Zones";
+"result.tasks" = "Your plan in short sessions";
+"result.tasks.total" = "approx. %d min";
+"result.items" = "The four boxes";
+"result.items.hint" = "Tap a box to change it. It's your call.";
+"result.sale" = "On the side: approx. %@ if sold";
+"result.sale.note" = "Rough estimate for second-hand items, no guarantee. Order comes first.";
+"result.start" = "Start first session (%d min)";
+"result.later" = "Later, the plan is saved";
+"result.none.title" = "No space recognised";
+"result.none.body" = "Photograph a room, a wardrobe or a corner with things in it.";
+"result.none.retake" = "New photo";
+"task.meta" = "%d min · %@";
+"task.mark" = "Mark as done";
+"item.value" = "approx. %@ (estimate)";
+"item.undo" = "Mark as open";
+"item.change.a11y" = "Box: %@. Tap to change.";
+"meter.a11y" = "Lightness %d of 100";
+
+/* After */
+"after.gain" = "%d points lighter!";
+"after.same" = "Not much has changed yet, but every session counts.";
+"after.left" = "What's left";
+"after.left.note" = "These tasks are now in your plan.";
+"after.done" = "Done";
+"compare.before" = "Before";
+"compare.after" = "After";
+"compare.a11y" = "Before and after comparison. Swipe to move.";
+
+/* Today */
+"home.next" = "Your session for today";
+"home.next.again" = "Done for today. One more?";
+"home.next.meta" = "%@ · %d min";
+"home.next.start" = "Start %d minutes";
+"home.streak" = "%d days";
+"home.streak.a11y" = "Streak: %d days in a row";
+"home.first.title" = "Start with one corner";
+"home.first.sub" = "One photo is enough. You get a plan with short sessions.";
+"home.free" = "%d free analyses left";
+"home.new.title" = "Tackle the next space";
+"home.new.sub" = "All sessions done. Which corner is next?";
+"home.after.title" = "%@: time for the after photo";
+"home.after.sub" = "All sessions are done. A photo shows you what you've achieved.";
+"home.inprogress" = "In progress";
+"stat.letgo" = "things let go";
+"stat.minutes" = "minutes decluttered";
+"stat.finished" = "spaces finished";
+
+/* Timer */
+"timer.ready" = "Ready";
+"timer.running" = "Running";
+"timer.paused" = "Paused";
+"timer.steps" = "Steps";
+"timer.hint" = "When time is up, you may stop. Done is better than perfect.";
+"timer.start" = "Start %d minutes";
+"timer.skip" = "Already done";
+"timer.pause" = "Pause";
+"timer.resume" = "Resume";
+"timer.finish" = "Finish session";
+"timer.close" = "Close";
+"timer.rem" = "Time's up. Tick off what you've done.";
+"timer.done.title" = "Session done!";
+"timer.done.sub" = "That counts for your streak. More tomorrow.";
+"timer.done.next" = "Tomorrow or right now, as you like.";
+"timer.done.after" = "All sessions done. Take the after photo now!";
+
+/* Spaces */
+"spaces.open" = "In progress";
+"spaces.done" = "Finished";
+"spaces.empty.title" = "No space yet";
+"spaces.empty.body" = "Photograph a corner that bothers you. It becomes your first plan.";
+"spaces.row.done" = "From %d to %d";
+"spaces.row.done.named" = "%@: from %d to %d";
+"space.progress" = "%d %% done";
+"space.view" = "View";
+"space.tasks" = "Sessions";
+"space.boxes" = "Boxes";
+"space.done.label" = "done";
+"space.after" = "Take after photo";
+"space.after.again" = "New after photo";
+"space.delete" = "Delete space";
+"space.delete.confirm" = "Delete this space with photos and plan?";
+"space.sold" = "Sold for roughly %@ (middle of the estimate)";
+
+/* Wins */
+"progress.letgo" = "Let go";
+"progress.week" = "sessions this week";
+"progress.best" = "best streak (days)";
+"progress.sold" = "Sold for roughly %@ (estimate)";
+"progress.journey" = "Your decluttering journey";
+"progress.gallery" = "Before and after";
+"progress.badges" = "Badges";
+"progress.j.block.cta" = "Start session";
+"progress.j.photo" = "First photo";
+"progress.j.photo.d" = "Photograph a corner and get your plan.";
+"progress.j.block" = "First session";
+"progress.j.block.d" = "Start the timer and finish one task.";
+"progress.j.ten" = "10 things let go";
+"progress.j.ten.d" = "Sold, donated or thrown out and ticked off.";
+"progress.j.after" = "First space finished";
+"progress.j.after.d" = "The after photo shows you the difference.";
+"progress.j.streak" = "Seven days in a row";
+"progress.j.streak.d" = "One short session a day and it becomes a habit.";
+"progress.j.hundred" = "100 things let go";
+"progress.j.hundred.d" = "Noticeably more space in your home.";
+
+/* Badges */
+"badge.first_space" = "First look";
+"badge.first_space.d" = "Photographed your first space.";
+"badge.first_session" = "Off you go";
+"badge.first_session.d" = "Finished your first session.";
+"badge.sessions_10" = "Keeping at it";
+"badge.sessions_10.d" = "Finished ten sessions.";
+"badge.letgo_25" = "Box packer";
+"badge.letgo_25.d" = "Let go of 25 things.";
+"badge.letgo_100" = "Light as a feather";
+"badge.letgo_100.d" = "Let go of 100 things.";
+"badge.space_done" = "Before, after";
+"badge.space_done.d" = "Finished a space with an after photo.";
+"badge.streak_7" = "A week strong";
+"badge.streak_7.d" = "Decluttered seven days in a row.";
+
+/* Profile */
+"profile.section" = "Decluttering";
+"profile.reminder" = "Daily reminder";
+"profile.reminder.time" = "Time";
+"profile.hour" = "%d:00";
+"profile.session" = "Session length";
+"profile.minutes" = "%d minutes";
+"profile.redo" = "Answer the questions again";
+"profile.footer" = "You can change the session length via the questions.";
+"rem.daily" = "Time for your %d minutes. One corner is enough.";
+
+/* Paywall */
+"paywall.headline" = "Your whole home, space by space";
+"paywall.sub" = "Analyse unlimited spaces and get lighter with short sessions.";
+"paywall.b.scans" = "Analyse spaces";
+"paywall.b.boxes" = "Four-box plan you can adjust";
+"paywall.b.timer" = "Timed sessions with steps";
+"paywall.b.streak" = "Streak, reminder and before/after";
+
+/* Sample data for screenshots */
+"seed.desk" = "Desk";
