@@ -17,6 +17,8 @@ struct TechniqueResultView: View {
     let isDemo: Bool
     let onDone: () -> Void
     let onRetake: () -> Void
+    /// Falsche Übung erkannt oder gewählt: Ablauf schließen und Übung neu wählen.
+    var onOtherExercise: (() -> Void)?
 
     @State private var shownImage: UIImage?
     @State private var detection: PoseDetector.Detection?
@@ -260,7 +262,20 @@ struct TechniqueResultView: View {
     private var cueCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("result.cue")).font(.caption.weight(.bold)).foregroundStyle(theme.onAccent.opacity(0.85))
-            Text(analysis.mainCue).font(theme.heading(.title3)).foregroundStyle(theme.onAccent)
+            HStack(alignment: .top) {
+                Text(analysis.mainCue).font(theme.heading(.title3)).foregroundStyle(theme.onAccent)
+                Spacer(minLength: 8)
+                Button {
+                    CueSpeaker.shared.speak(analysis.mainCue)
+                } label: {
+                    Image(systemName: "speaker.wave.2.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(theme.onAccent)
+                        .frame(width: 36, height: 36)
+                        .background(.white.opacity(0.2), in: Circle())
+                }
+                .accessibilityLabel(T("result.speak"))
+            }
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -285,6 +300,15 @@ struct TechniqueResultView: View {
                 }
             }
             HStack(spacing: 18) {
+                if analysis.isUsable {
+                    ShareLink(item: ExportFile.summary(exercise: exercise, analysis: analysis)) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel(T("result.share"))
+                }
+                if let onOtherExercise {
+                    Button(T("result.otherExercise.change"), action: onOtherExercise)
+                }
                 Button(T("result.retake"), action: onRetake)
                 Button(saved ? T("common.done") : T("common.close"), action: onDone)
             }

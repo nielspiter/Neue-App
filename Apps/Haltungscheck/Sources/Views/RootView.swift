@@ -17,6 +17,7 @@ struct RootView: View {
     @State private var showScan = false
     @State private var pickedVideo: PickedMovie?
     @State private var videoAfterPicker: PickedMovie?
+    @State private var reopenPicker = false
 
     var body: some View {
         TabShell(
@@ -73,7 +74,12 @@ struct RootView: View {
                 pickedVideo = nil
             })
         }
-        .fullScreenCover(isPresented: $showScan) {
+        .fullScreenCover(isPresented: $showScan, onDismiss: {
+            if reopenPicker {
+                reopenPicker = false
+                showPicker = true
+            }
+        }) {
             ScanFlowView<TechniqueAnalysis, TechniqueResultView>(
                 config: AppRecipe.scanConfig(exercise: exercise, plan: planStore.plan,
                                              previous: checks.first { $0.exercise == exercise.rawValue }),
@@ -81,7 +87,11 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 TechniqueResultView(images: scan.images, analysis: scan.output, chosen: exercise, isDemo: scan.isDemo,
-                                    onDone: scan.close, onRetake: scan.retake)
+                                    onDone: scan.close, onRetake: scan.retake,
+                                    onOtherExercise: {
+                                        scan.close()
+                                        reopenPicker = true
+                                    })
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
