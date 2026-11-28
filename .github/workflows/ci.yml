@@ -71,6 +71,8 @@ jobs:
     needs: list-apps
     if: needs.list-apps.outputs.apps != '[]'
     runs-on: macos-26
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -88,4 +90,38 @@ jobs:
           SIM=$(../../scripts/pick_simulator.sh)
           set -o pipefail
           xcodebuild test -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
-            -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO | tail -n 120
+            -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd-${{ matrix.app }}" \
+            CODE_SIGNING_ALLOWED=NO | tail -n 120
+      # Bildschirmfotos im selben Lauf: nutzt den fertigen Bau (kein zweiter Mac-Server, keine zweite Wartezeit).
+      - name: Bildschirmfotos
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: scripts/screenshots.sh "${{ matrix.app }}" shots
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        with:
+          if-no-files-found: ignore
+          name: screenshots-${{ matrix.app }}
+          path: shots/
+      - name: Verkleinert ins Repo legen (zum Ansehen im Browser)
+        if: github.event_name != 'pull_request'
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          ls shots/*.png >/dev/null 2>&1 || { echo "::warning::Keine Bildschirmfotos für $APP entstanden."; exit 0; }
+          mkdir -p docs/screenshots
+          rm -f "docs/screenshots/$APP-"*.jpg
+          for f in shots/*.png; do
+            sips -s format jpeg -s formatOptions 60 -Z 900 "$f" --out "docs/screenshots/$(basename "${f%.png}").jpg" >/dev/null
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/screenshots
+          git diff --cached --quiet && exit 0
+          git commit -m "Bildschirmfotos $APP aktualisiert [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          echo "::warning::Bildschirmfotos konnten nicht hochgeladen werden (sie liegen als Download am Lauf)."
