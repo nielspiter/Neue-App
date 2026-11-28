@@ -94,7 +94,7 @@ struct WeekView: View {
                             Haptics.tap()
                             selected = coverage.nutrient
                         } label: {
-                            NutrientLight(coverage: coverage)
+                            NutrientLight(coverage: coverage, target: targets.daily[coverage.nutrient])
                         }
                         .buttonStyle(.plain)
                     }
@@ -116,7 +116,7 @@ struct WeekView: View {
                 button: (T("next.scan"), onScan)
             )
         } else if let gap = week.gaps.first {
-            let food = GapFoods.foods(for: gap.nutrient).first
+            let food = GapFoods.foods(for: gap.nutrient).first { !targets.ownedFoods.contains($0.id) }
             let onList = shopping.contains { !$0.done && $0.nutrient == gap.nutrient }
             stepCard(
                 icon: gap.nutrient.systemImage, label: T("next.gap.label"),
@@ -206,7 +206,7 @@ struct WeekView: View {
 
     private func addGapsToList() {
         let existing = Set(shopping.filter { !$0.done }.map(\.foodID))
-        let foods = GapFoods.suggestions(for: week, perGap: 2, skipping: existing)
+        let foods = GapFoods.suggestions(for: week, perGap: 2, skipping: existing.union(targets.ownedFoods))
         for food in foods {
             context.insert(ShoppingItem(title: food.title, detail: food.detail, nutrient: food.nutrient, source: "gap", foodID: food.id))
         }
@@ -263,7 +263,7 @@ struct NutrientDetailSheet: View {
                             .frame(width: 96)
                         VStack(alignment: .leading, spacing: 4) {
                             Text((coverage?.light ?? .empty).label).font(theme.font(.headline, weight: .bold))
-                            Text(T("detail.avg", nutrient.format(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient])))
+                            Text(T("detail.avg", nutrient.estimate(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient])))
                                 .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                         }
                     }

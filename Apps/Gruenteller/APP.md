@@ -10,7 +10,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 | Anzeigename | Grünteller |
 | Bundle-ID | `com.nielspiter.gruenteller` |
 | Proxy-ID | `vegan` (`proxy/src/recipes/vegan.ts`) |
-| Abos | `gruenteller.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `gruenteller.premium.monthly` (5,99 €), `gruenteller.premium.weekly` (2,49 €) |
+| Abos | `gruenteller.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `gruenteller.premium.monthly` (5,99 €); kein Wochenabo (Messlatte A4) |
 | Gratis | 3 Teller-Fotos; Wochen-Ampel, Einkaufsliste, Ergänzungen, Erinnerungen und Verlauf immer frei |
 | Aufbau (Zeile „Grünteller“ in `docs/VARIANTEN.md`, Welle 2) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten, Zeilen, mittig, Fragen → Ziele → App (Bezahlseite erst nach den 3 Gratis-Fotos, Messlatte A1), Bezahlseite als Vergleichstabelle, Analyse als Liste zum Abhaken, Kamerarahmen mit Ecken, Fahrplan als nummerierte Karten, erhabene Karten, abgerundete Knöpfe mit Verlauf, schlichter Hintergrund, runde Schrift fett |
 | Farben | Waldgrün `#3B8F5A`, Kurkuma-Gelb `#E0A526`; je Nährstoff eine eigene Farbe |
@@ -18,7 +18,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 
 ## Eigener Nutzen (anders als GainPlate und Restlos)
 - **Wochen-Ampel** für B12, Eisen, Protein, Omega-3, Jod und Calcium: Schnitt der erfassten Tage der Woche,
-  grün ab 90 %, gelb ab 60 %. Ein einzelner Tag zählt höchstens mit 150 %, damit ein Ausreißer keine Lücke verdeckt.
+  Stufen „gut erfasst“ ab 90 %, „etwas erfasst“ ab 60 %, sonst „wenig erfasst“ (nie „Mangel“). Ein einzelner Tag zählt höchstens mit 150 %, damit ein Ausreißer keine Lücke verdeckt.
   Tippen auf ein Licht erklärt den Nährstoff und zeigt gute vegane Quellen.
 - **Ergänzungen abhaken** (B12, Jod-Tablette, Algenöl). B12 wahlweise als Tages- oder Wochen-Dosis.
 - **Ergebnis als Nährstoff-Blüte:** sechs Blätter um das Foto, jedes so lang wie der Anteil am Tagesziel. Dazu

@@ -39,7 +39,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "gruenteller.premium.yearly",
             monthlyID: "gruenteller.premium.monthly",
-            weeklyID: "gruenteller.premium.weekly",
             trialDays: 7
         ),
         legal: LegalLinks(
@@ -157,6 +156,15 @@ enum AppRecipe {
                     OnboardingOption("weekly", title: T("q.b12rhythm.weekly"), systemImage: "calendar")
                 ]),
                 isVisible: { $0.list("supplements").contains("b12") }
+            ),
+            OnboardingQuestion(
+                id: "habits", title: T("q.habits.title"), subtitle: T("q.habits.sub"),
+                kind: .multiChoice([
+                    OnboardingOption("iodsalt", title: T("q.habits.iodsalt"), subtitle: T("q.habits.iodsalt.sub"), systemImage: "sparkles"),
+                    OnboardingOption("drink", title: T("q.habits.drink"), subtitle: T("q.habits.drink.sub"), systemImage: "cup.and.saucer.fill"),
+                    OnboardingOption("linseed", title: T("q.habits.linseed"), subtitle: T("q.habits.linseed.sub"), systemImage: "drop.fill"),
+                    OnboardingOption("none", title: T("q.habits.none"), systemImage: "xmark.circle")
+                ])
             ),
             OnboardingQuestion(
                 id: "shopDay", title: T("q.shop.title"), subtitle: T("q.shop.sub"),

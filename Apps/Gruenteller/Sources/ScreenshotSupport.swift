@@ -15,7 +15,7 @@ enum ScreenshotSupport {
         let year = Calendar.current.component(.year, from: .now) - 29
         let targets = NutrientTargets.make(from: OnboardingAnswers(values: [
             "since": "years", "sex": "female", "birthYear": String(year), "weight": "62",
-            "activity": "medium", "pregnant": "no", "supplements": "b12", "b12Rhythm": "daily", "shopDay": "7"
+            "activity": "medium", "pregnant": "no", "supplements": "b12", "b12Rhythm": "daily", "habits": "iodsalt", "shopDay": "7"
         ]))
         targetsStore.targets = targets
         let calendar = Calendar.current

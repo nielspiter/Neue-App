@@ -20,7 +20,7 @@ struct ShoppingView: View {
     private var open: [ShoppingItem] { items.filter { !$0.done } }
     private var done: [ShoppingItem] { items.filter(\.done) }
     private var suggestions: [GapFoods.Food] {
-        GapFoods.suggestions(for: week, perGap: 2, skipping: Set(open.map(\.foodID)))
+        GapFoods.suggestions(for: week, perGap: 2, skipping: Set(open.map(\.foodID)).union(targets.ownedFoods))
     }
 
     var body: some View {

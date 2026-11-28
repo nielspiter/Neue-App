@@ -24,6 +24,7 @@ struct PlateResultView: View {
     @State private var extras: Set<PlateExtra> = []
     /// Zutaten, die der Nutzer als „nicht auf dem Teller“ markiert hat (die KI hat sich geirrt).
     @State private var removedItems: Set<String> = []
+    @State private var showNumbers = false
 
     private var targets: NutrientTargets { targetsStore.current }
     private var scaled: NutrientAmounts {
@@ -44,7 +45,10 @@ struct PlateResultView: View {
             if analysis.isFood { content } else { notFood }
         }
         .screenBackground()
-        .onAppear { name = analysis.mealName }
+        .onAppear {
+            name = analysis.mealName
+            if analysis.isFood { extras = targets.defaultExtras }
+        }
     }
 
     private var notFood: some View {
@@ -155,30 +159,53 @@ struct PlateResultView: View {
         }
     }
 
+    private var insights: [NutrientInsight] {
+        NutrientInsight.make(
+            total: scaled,
+            items: analysis.items.filter { !removedItems.contains($0.id) },
+            portion: portion, extras: extras, confidence: analysis.confidence, targets: targets
+        )
+    }
+
+    /// Je Nährstoff: Stufe in Worten, Grund und Sicherheit; Zahlen erst auf Wunsch und nur als Spanne.
     private var sharesCard: some View {
         Card {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Text(T("result.shares")).font(theme.font(.subheadline, weight: .semibold))
                     Spacer()
-                    Text("\(scaled.kcal.formatted(.number.precision(.fractionLength(0)))) kcal").font(.caption).foregroundStyle(.secondary)
+                    Button(showNumbers ? T("result.numbers.hide") : T("result.numbers.show")) {
+                        withAnimation(.snappy) { showNumbers.toggle() }
+                    }
+                    .font(.caption.weight(.semibold))
                 }
-                ForEach(Nutrient.allCases) { nutrient in
-                    let ratio = ratios[nutrient] ?? 0
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Label(nutrient.title, systemImage: nutrient.systemImage)
-                                .font(theme.font(.caption, weight: .semibold))
-                                .foregroundStyle(nutrient.tint)
+                ForEach(insights, id: \.nutrient) { insight in
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Label(insight.nutrient.title, systemImage: insight.nutrient.systemImage)
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .foregroundStyle(insight.nutrient.tint)
                             Spacer()
-                            Text(nutrient.format(scaled[nutrient])).font(.caption.monospacedDigit())
-                            Text("\(Int((ratio * 100).rounded())) %")
-                                .font(.caption.weight(.bold).monospacedDigit())
-                                .frame(width: 48, alignment: .trailing)
+                            Text(insight.levelLabel).font(theme.font(.subheadline, weight: .bold))
                         }
-                        ShareBar(ratio: ratio, tint: nutrient.tint)
+                        ShareBar(ratio: insight.ratio, tint: insight.nutrient.tint)
+                        HStack(spacing: 6) {
+                            Text(insight.sources.isEmpty ? T("result.reason.none") : T("result.reason", insight.sources.formatted(.list(type: .and))))
+                            Spacer(minLength: 4)
+                            Text(insight.certainty.label).foregroundStyle(insight.certainty == .low ? Color.orange : Color.secondary)
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        if showNumbers {
+                            Text(T("result.range", insight.rangeText, Int((insight.ratio * 100).rounded())))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     .accessibilityElement(children: .combine)
+                }
+                if showNumbers {
+                    Text(T("result.kcal", Int(scaled.kcal.rounded()))).font(.caption2).foregroundStyle(.secondary)
                 }
                 Text(T("result.shares.hint")).font(.caption2).foregroundStyle(.secondary)
             }
@@ -406,7 +433,7 @@ struct PlateDetailView: View {
                             HStack {
                                 Label(nutrient.title, systemImage: nutrient.systemImage).foregroundStyle(nutrient.tint)
                                 Spacer()
-                                Text(nutrient.format(plate.amounts[nutrient])).monospacedDigit()
+                                Text(nutrient.estimate(plate.amounts[nutrient])).monospacedDigit()
                                 Text("\(Int(((ratios[nutrient] ?? 0) * 100).rounded())) %")
                                     .foregroundStyle(.secondary).monospacedDigit()
                                     .frame(width: 48, alignment: .trailing)

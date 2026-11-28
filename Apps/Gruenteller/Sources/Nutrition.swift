@@ -34,12 +34,19 @@ enum Nutrient: String, CaseIterable, Codable, Identifiable, Sendable {
     var tint: Color {
         switch self {
         case .protein: return Color(hex: 0x2F9E5B)
-        case .iron: return Color(hex: 0xC2554A)
+        case .iron: return Color(hex: 0xA8683A)
         case .calcium: return Color(hex: 0x5B8DEF)
         case .iodine: return Color(hex: 0x9B6BD6)
         case .b12: return Color(hex: 0xE39B26)
         case .omega3: return Color(hex: 0x1E9AA8)
         }
+    }
+
+    /// Geschätzte Menge ohne Scheingenauigkeit: ganze Zahl mit "ca.", unter 1 als "unter 1".
+    func estimate(_ value: Double) -> String {
+        if value <= 0 { return "0 \(unit)" }
+        if value < 1 { return T("amount.below1", unit) }
+        return T("amount.approx", Int(value.rounded()), unit)
     }
 
     /// Menge lesbar mit sinnvollen Nachkommastellen.
@@ -139,6 +146,23 @@ struct NutrientTargets: Codable, Equatable, Sendable {
     var newToVegan: Bool
     var pregnancyCaution: Bool
     var createdAt: Date
+    /// Gewohnheiten aus dem Fragebogen ("iodsalt", "drink", "linseed"); optional, damit ältere Daten lesbar bleiben.
+    var habits: [String]? = nil
+
+    /// Lebensmittel, die der Nutzer laut Fragebogen schon im Haus hat: nicht noch einmal vorschlagen.
+    var ownedFoods: Set<String> {
+        var out: Set<String> = []
+        let list = habits ?? []
+        if list.contains("iodsalt") { out.insert("iodsalt") }
+        if list.contains("drink") { out.formUnion(["calciumdrink", "b12drink"]) }
+        if list.contains("linseed") { out.insert("linseedoil") }
+        return out
+    }
+
+    /// Was im Ergebnis schon angetippt ist: Wer mit Jodsalz kocht, bekommt es vorausgewählt (abwählbar).
+    var defaultExtras: Set<PlateExtra> {
+        (habits ?? []).contains("iodsalt") ? [.iodisedSalt] : []
+    }
 
     static func make(from answers: OnboardingAnswers, now: Date = .now) -> NutrientTargets {
         let sex = answers["sex"] ?? "other"
@@ -173,7 +197,8 @@ struct NutrientTargets: Codable, Equatable, Sendable {
             weightKg: weight,
             newToVegan: answers["since"] == "new" || answers["since"] == "transition",
             pregnancyCaution: answers["pregnant"] == "yes",
-            createdAt: now
+            createdAt: now,
+            habits: answers.list("habits").filter { $0 != "none" }
         )
     }
 
@@ -194,6 +219,7 @@ enum Light: String, Sendable {
     }
 
     var label: String { T("light.\(rawValue)") }
+    var shortLabel: String { T("light.short.\(rawValue)") }
 
     static func from(ratio: Double) -> Light {
         ratio >= 0.9 ? .green : ratio >= 0.6 ? .yellow : .red
@@ -373,5 +399,89 @@ enum PlateMath {
     static func total(analysis: PlateAnalysis, removing removed: Set<String>) -> NutrientAmounts {
         guard !removed.isEmpty else { return analysis.total }
         return analysis.items.filter { !removed.contains($0.id) }.reduce(NutrientAmounts.zero) { $0 + $1.amounts }
+    }
+}
+
+/// Wie sicher eine Schätzung ist.
+enum Certainty: Int, Comparable, Sendable {
+    case low = 0, medium = 1, high = 2
+
+    static func < (a: Certainty, b: Certainty) -> Bool { a.rawValue < b.rawValue }
+    static func from(_ text: String) -> Certainty { text == "high" ? .high : text == "low" ? .low : .medium }
+    var label: String { T("certainty.\(self)") }
+    /// Halbe Breite der angezeigten Spanne (z. B. 0,25 = ±25 %).
+    var spread: Double {
+        switch self {
+        case .high: return 0.2
+        case .medium: return 0.3
+        case .low: return 0.5
+        }
+    }
+    var lowered: Certainty { Certainty(rawValue: max(rawValue - 1, 0)) ?? .low }
+}
+
+/// Erklärung je Nährstoff für ein Ergebnis: Stufe, Spanne, Sicherheit und Grund. Alles auf dem Gerät gerechnet.
+struct NutrientInsight: Equatable, Sendable {
+    enum Level: String, Sendable { case much, some, little }
+
+    var nutrient: Nutrient
+    var amount: Double
+    var ratio: Double
+    var level: Level
+    var certainty: Certainty
+    /// Zutaten, die am meisten beitragen (höchstens zwei).
+    var sources: [String]
+    var low: Double
+    var high: Double
+
+    var levelLabel: String { T("level.\(level.rawValue)") }
+
+    /// Spanne ohne Nachkommastellen, z. B. "20–35 µg".
+    var rangeText: String {
+        let lo = Int(low.rounded(.down))
+        let hi = max(Int(high.rounded(.up)), lo)
+        return lo == hi ? "\(lo) \(nutrient.unit)" : "\(lo)–\(hi) \(nutrient.unit)"
+    }
+
+    static func level(for ratio: Double) -> Level {
+        ratio >= 0.3 ? .much : ratio >= 0.1 ? .some : .little
+    }
+
+    /// - Parameters:
+    ///   - items: erkannte Zutaten (bereits ohne abgewählte), noch ohne Portionsfaktor.
+    ///   - extras: angetippte Ergänzungen; machen die betroffenen Nährstoffe sicherer.
+    static func make(
+        total: NutrientAmounts, items: [PlateItem], portion: Double, extras: Set<PlateExtra>,
+        confidence: String, targets: NutrientTargets
+    ) -> [NutrientInsight] {
+        var base = Certainty.from(confidence)
+        // Gemischte Gerichte (Eintopf, Bowl, Curry) sind schwerer zu schätzen als Einzelzutaten (Messlatte B1.2).
+        if items.count >= 4 { base = base.lowered }
+        let extraTotal = PlateExtra.total(extras)
+        return Nutrient.allCases.map { nutrient in
+            let amount = total[nutrient]
+            let ratio = amount / max(targets.daily[nutrient], 0.0001)
+            var certainty = base
+            let fromExtras = extraTotal[nutrient]
+            if nutrient == .iodine || nutrient == .b12 {
+                // Jodsalz und B12 sieht man auf keinem Foto; sicherer nur, wenn der Nutzer es angetippt hat.
+                certainty = fromExtras > 0 ? .medium : .low
+            }
+            let contributors = items
+                .map { ($0.name, $0.amounts[nutrient] * portion) }
+                .filter { $0.1 > 0 && amount > 0 && $0.1 >= amount * 0.15 }
+                .sorted { $0.1 > $1.1 }
+                .prefix(2)
+                .map { $0.0 }
+            let extraNames = PlateExtra.allCases.filter { extras.contains($0) && $0.amounts[nutrient] > 0 }.map(\.title)
+            // Was der Nutzer selbst angetippt hat, ist sicher; nur der geschätzte Teil bekommt eine Spanne.
+            let estimated = max(amount - fromExtras, 0)
+            return NutrientInsight(
+                nutrient: nutrient, amount: amount, ratio: ratio, level: level(for: ratio), certainty: certainty,
+                sources: Array((extraNames + contributors).prefix(2)),
+                low: fromExtras + estimated * (1 - certainty.spread),
+                high: fromExtras + estimated * (1 + certainty.spread)
+            )
+        }
     }
 }

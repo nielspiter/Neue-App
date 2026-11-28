@@ -152,4 +152,34 @@ final class GruentellerTests: XCTestCase {
         XCTAssertEqual(without.iron, analysis.total.iron - lentils.amounts.iron, accuracy: 0.1)
         XCTAssertEqual(without.protein, analysis.total.protein - lentils.amounts.protein, accuracy: 0.1)
     }
+
+    func testInsightsAreHonestAboutIodineAndMixedDishes() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoPlate", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(PlateAnalysis.self, from: Data(contentsOf: url))
+        let targets = NutrientTargets.fallback
+        let plain = NutrientInsight.make(total: analysis.total, items: analysis.items, portion: 1, extras: [],
+                                         confidence: "high", targets: targets)
+        let iodine = try XCTUnwrap(plain.first { $0.nutrient == .iodine })
+        XCTAssertEqual(iodine.certainty, .low, "Jod ist aus einem Foto nie sicher")
+        let protein = try XCTUnwrap(plain.first { $0.nutrient == .protein })
+        XCTAssertEqual(protein.certainty, .medium, "Fünf Zutaten: gemischtes Gericht, eine Stufe unsicherer")
+        XCTAssertEqual(protein.sources.first, "Rote Linsen, gekocht")
+        XCTAssertFalse(protein.rangeText.contains(","), "Spanne ohne Nachkommastellen")
+        XCTAssertLessThan(protein.low, protein.amount)
+        XCTAssertGreaterThan(protein.high, protein.amount)
+
+        let salted = NutrientInsight.make(total: analysis.total + PlateExtra.total([.iodisedSalt]), items: analysis.items,
+                                          portion: 1, extras: [.iodisedSalt], confidence: "high", targets: targets)
+        let iodineSalted = try XCTUnwrap(salted.first { $0.nutrient == .iodine })
+        XCTAssertEqual(iodineSalted.certainty, .medium)
+        XCTAssertGreaterThanOrEqual(iodineSalted.low, 30)
+        XCTAssertEqual(iodineSalted.sources.first, PlateExtra.iodisedSalt.title)
+    }
+
+    func testHabitsPreselectSaltAndSkipOwnedFoods() {
+        let targets = NutrientTargets.make(from: OnboardingAnswers(values: ["habits": "iodsalt,drink"]))
+        XCTAssertEqual(targets.defaultExtras, [.iodisedSalt])
+        XCTAssertTrue(targets.ownedFoods.isSuperset(of: ["iodsalt", "calciumdrink", "b12drink"]))
+        XCTAssertTrue(NutrientTargets.make(from: OnboardingAnswers(values: ["habits": "none"])).defaultExtras.isEmpty)
+    }
 }

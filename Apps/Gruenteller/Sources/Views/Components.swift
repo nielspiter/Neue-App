@@ -85,6 +85,13 @@ struct PetalShape: Shape {
 struct NutrientLight: View {
     @Environment(\.theme) private var theme
     let coverage: Coverage
+    /// Tagesziel; wenn gesetzt, steht unter dem Licht, was im Schnitt noch fehlt.
+    var target: Double = 0
+
+    private var missingText: String? {
+        guard target > 0, coverage.light == .yellow || coverage.light == .red else { return nil }
+        return T("week.missing", coverage.nutrient.estimate(target - coverage.averagePerDay))
+    }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -101,9 +108,17 @@ struct NutrientLight: View {
                 .font(theme.font(.caption, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Text(coverage.light == .empty ? "–" : "\(Int((coverage.ratio * 100).rounded())) %")
-                .font(.caption2.monospacedDigit())
+            Text(coverage.light.shortLabel)
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
+            if let missingText {
+                Text(missingText)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)

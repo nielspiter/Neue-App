@@ -77,7 +77,34 @@ struct JourneyView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.journey"))
+            .toolbar {
+                if !plates.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        ShareLink(item: exportText) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel(T("journey.share"))
+                    }
+                }
+            }
         }
+    }
+
+    /// Verlauf als Text zum Teilen (Export immer frei, auch ohne Abo).
+    private var exportText: String {
+        var lines = [T("journey.export.title")]
+        for week in weeks where week.loggedDays > 0 {
+            let parts = week.coverage.map { "\($0.nutrient.title): \($0.light.label)" }.joined(separator: ", ")
+            lines.append(T("journey.export.week", week.weekStart.formatted(date: .abbreviated, time: .omitted), parts))
+        }
+        lines.append("")
+        for plate in plates.prefix(60) {
+            let values = Nutrient.allCases.map { "\($0.title) \($0.estimate(plate.amounts[$0]))" }.joined(separator: ", ")
+            lines.append("\(plate.date.formatted(date: .abbreviated, time: .shortened)) · \(plate.name): \(values)")
+        }
+        lines.append("")
+        lines.append(T("disclaimer"))
+        return lines.joined(separator: "\n")
     }
 
     private var chartCard: some View {
