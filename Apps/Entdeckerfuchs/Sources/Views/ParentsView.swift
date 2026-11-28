@@ -26,8 +26,7 @@ struct ParentsView: View {
                     consentSection
                     aiSection
                 }
-                .safeAreaPadding(.bottom, 72)
-                .navigationTitle(T("tab.parents"))
+                    .navigationTitle(T("tab.parents"))
                 .onChange(of: profile) { _, new in
                     var answers = OnboardingStore.load()
                     new.apply(to: &answers)
@@ -69,7 +68,21 @@ struct ParentsView: View {
 
     /// Gesprächsideen aus den Funden der letzten Tage (von der KI, je Fund eine).
     private var talkTips: [String] {
-        Array(finds.prefix(3).compactMap { $0.analysis?.parentTip }.filter { !$0.isEmpty })
+        Self.uniqueTips(finds.prefix(12).compactMap { $0.analysis?.parentTip })
+    }
+
+    /// Jede Idee nur einmal, höchstens drei. Groß/klein und Leerzeichen zählen nicht.
+    static func uniqueTips(_ tips: [String], limit: Int = 3) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for tip in tips {
+            let clean = tip.trimmingCharacters(in: .whitespacesAndNewlines)
+            let key = clean.lowercased()
+            guard !clean.isEmpty, seen.insert(key).inserted else { continue }
+            result.append(clean)
+            if result.count == limit { break }
+        }
+        return result
     }
 
     private var childSection: some View {

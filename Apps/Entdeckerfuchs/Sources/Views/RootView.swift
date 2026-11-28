@@ -120,6 +120,7 @@ enum ScreenshotSupport {
             analysis.category = sample.1.rawValue
             analysis.traits = sample.2
             analysis.subjectKind = sample.1 == .animals ? "animal" : sample.1 == .plants ? "plant" : "thing"
+            analysis.parentTip = T("seed.tip.\(sample.1.rawValue)")
             let find = Find(analysis: analysis, photo: nil)
             find.date = Calendar.current.date(byAdding: .day, value: -sample.3, to: .now) ?? .now
             find.quizAsked = 3
