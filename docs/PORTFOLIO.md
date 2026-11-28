@@ -96,7 +96,7 @@ An keiner App wird angehalten.
 | Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 68 % | offen | „Angebot prüfen“ als zweiter Einstieg, echte Belege am Preis aus erlaubter Quelle, viele Teile auf einem Foto |
 | Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
 | Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 75 % | offen | Rückfrage zum Ergebnis, Namen vor dem Senden abdecken, Fehler im Foto anstreichen; Modell-Entscheidung offen |
-| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 63 % | offen | Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Tage wechseln |
+| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 73 % (ungebaut) | offen | Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Körpermaße und Fortschrittsfotos |
 | Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
 | Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
 | Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | offen | offen | Zahl fehlt noch |
