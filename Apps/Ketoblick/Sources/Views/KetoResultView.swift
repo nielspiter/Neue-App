@@ -42,7 +42,12 @@ struct KetoResultView: View {
     /// Was gespeichert wird: ohne weggelassene Bestandteile.
     private var eatenItems: [KetoItem] { analysis.adjustedItems(applying: applied, excluding: excluded, portion: portion) }
     private var range: (low: Double, high: Double) {
-        KetoAnalysis.range(netCarbs: total.netCarbs, confidence: analysis.confidence, itemCount: eatenItems.count)
+        KetoAnalysis.range(netCarbs: total.netCarbs, confidence: analysis.confidence, itemCount: eatenItems.count,
+                           fromLabel: analysis.fromLabel)
+    }
+    private var advice: KetoAdvice {
+        KetoAdvice.best(for: analysis, applied: applied, excluded: excluded, portion: portion, extra: extraCarbs,
+                        before: before, budget: budget)
     }
     private var dayLight: CarbLight { CarbLight.forDay(netCarbs: before + total.netCarbs, budget: budget) }
     /// Nur Tausche, deren Bestandteil im Ergebnis vorkommt (sonst ließe sich nichts umrechnen).
@@ -85,9 +90,10 @@ struct KetoResultView: View {
         ScrollView {
             VStack(spacing: 16) {
                 header
+                nextStep
                 dayImpact
                 if !usableSwaps.isEmpty { swapCard }
-                hiddenCard
+                if !analysis.fromLabel { hiddenCard }
                 portionCard
                 itemsCard
                 Card { MacroSplitBar(macros: total) }
@@ -111,16 +117,22 @@ struct KetoResultView: View {
                 .frame(width: 112, height: 140)
                 .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
-                ratingPill
+                sourcePill
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    CountUp(total.netCarbs, font: .system(size: 58, weight: .heavy, design: theme.fontDesign))
+                    Text(range.low == range.high ? range.low.whole : "\(range.low.whole)–\(range.high.whole)")
+                        .font(.system(size: 50, weight: .heavy, design: theme.fontDesign))
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
                         .foregroundStyle(theme.gradient)
-                        .id(total.netCarbs)
+                        .contentTransition(.numericText(value: total.netCarbs))
+                        .animation(.snappy, value: total.netCarbs)
                     Text("g").font(theme.heading(.title2)).foregroundStyle(.secondary)
                 }
-                Text(T("result.netCarbs")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                Text(T("result.range", range.low.whole, range.high.whole))
-                    .font(.footnote.weight(.semibold))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("result.range.a11y", range.low.whole, range.high.whole))
+                Text(analysis.fromLabel ? T("result.netCarbs.label") : T("result.netCarbs"))
+                    .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                 Text(T("result.share", (budget > 0 ? total.netCarbs / budget : 0).formatted(.percent.precision(.fractionLength(0)))))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -140,10 +152,53 @@ struct KetoResultView: View {
         }
     }
 
-    private var ratingPill: some View {
-        let rating = analysis.ketoRating
-        let tint: Color = rating == "keto" ? CarbLight.green.color : rating == "low_carb" ? CarbLight.yellow.color : CarbLight.red.color
-        return InfoPill(T("rating.\(rating)"), systemImage: "leaf.fill", tint: tint)
+    /// Herkunft und Sicherheit der Werte: vom Etikett, sicher, mittel, unsicher.
+    private var sourcePill: some View {
+        if analysis.fromLabel {
+            return InfoPill(T("result.source.label"), systemImage: "doc.text.magnifyingglass", tint: CarbLight.green.color)
+        }
+        switch analysis.confidence {
+        case "high": return InfoPill(T("result.conf.high"), systemImage: "checkmark.seal.fill", tint: .green)
+        case "low": return InfoPill(T("result.conf.low"), systemImage: "questionmark.circle.fill", tint: .orange)
+        default: return InfoPill(T("result.conf.medium"), systemImage: "seal.fill", tint: .blue)
+        }
+    }
+
+    // MARK: Der eine nächste Schritt (rechnet das Gerät)
+
+    private var nextStep: some View {
+        let (text, button, action): (String, String?, (() -> Void)?) = {
+            switch advice {
+            case .fits:
+                return (T("step.fits", max(budget - before - total.netCarbs, 0).whole), nil, nil)
+            case .swap(let index):
+                let swap = analysis.swaps[index]
+                return (T("step.swap", swap.item, swap.swapTo), T("step.apply"), { _ = applied.insert(index) })
+            case .leaveOut(let index):
+                return (T("step.leaveOut", displayItems[index].name), T("step.apply"), { _ = excluded.insert(index) })
+            case .halfPortion:
+                return (T("step.half"), T("step.apply"), { portion = 0.5 })
+            case .over:
+                return (T("step.over"), nil, nil)
+            }
+        }()
+        return Card {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: advice == .fits ? "checkmark.circle.fill" : "arrow.turn.down.right")
+                    .font(.title2)
+                    .foregroundStyle(advice == .fits ? CarbLight.green.color : theme.accent)
+                Text(text).font(theme.font(.subheadline, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                if let button, let action {
+                    Button(button) {
+                        Haptics.tick()
+                        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { action() }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(theme.accent)
+                }
+            }
+        }
     }
 
     // MARK: Was das für heute bedeutet
@@ -186,6 +241,7 @@ struct KetoResultView: View {
     private func swapRow(index: Int, swap: KetoSwap) -> some View {
         let original = analysis.itemIndex(for: swap).map { analysis.items[$0].netCarbs * portion } ?? 0
         let saving = max(original - swap.newNetCarbs * portion, 0)
+        let savingLow = (saving * 0.8).rounded(), savingHigh = (saving * 1.2).rounded()
         let isOn = applied.contains(index)
         return Button {
             Haptics.tick()
@@ -206,7 +262,7 @@ struct KetoResultView: View {
                     }
                 }
                 Spacer(minLength: 6)
-                Text(T("result.swap.saving", saving.whole))
+                Text(savingLow == savingHigh ? T("result.swap.saving", saving.whole) : T("result.swap.savingRange", savingLow.whole, savingHigh.whole))
                     .font(.subheadline.weight(.heavy).monospacedDigit())
                     .foregroundStyle(CarbLight.green.color)
             }
@@ -227,7 +283,9 @@ struct KetoResultView: View {
                         Text(hint).font(theme.font(.subheadline))
                     }
                 }
-                Text(T("result.hidden.ask")).font(theme.font(.subheadline, weight: .semibold))
+                Text(analysis.hiddenQuestion.isEmpty ? T("result.hidden.ask") : analysis.hiddenQuestion)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                Text(T("result.hidden.extra")).font(.caption).foregroundStyle(.secondary)
                 Picker(T("result.hidden.ask"), selection: $extraCarbs) {
                     ForEach(Self.extras, id: \.self) { value in
                         Text(value == 0 ? T("result.hidden.none") : T("result.swap.plus", value.whole)).tag(value)
@@ -295,6 +353,9 @@ struct KetoResultView: View {
                             }
                             Text(T("result.item.detail", item.grams.whole, item.fiber.whole))
                                 .font(.caption).foregroundStyle(.secondary)
+                            if !item.basis.isEmpty {
+                                Text(T("result.item.basis", item.basis)).font(.caption2).foregroundStyle(.secondary)
+                            }
                         }
                         Spacer()
                         CarbBadge(netCarbs: item.netCarbs, budget: budget)
@@ -317,16 +378,11 @@ struct KetoResultView: View {
         }
     }
 
+    /// Herkunft der Werte (A13) und der Hinweis der KI zur Unsicherheit.
     private var confidence: some View {
-        let (text, icon, tint): (String, String, Color) = {
-            switch analysis.confidence {
-            case "high": return (T("result.conf.high"), "checkmark.seal.fill", .green)
-            case "low": return (T("result.conf.low"), "questionmark.circle.fill", .orange)
-            default: return (T("result.conf.medium"), "seal.fill", .blue)
-            }
-        }()
-        return VStack(spacing: 6) {
-            InfoPill(text, systemImage: icon, tint: tint)
+        VStack(spacing: 6) {
+            Text(analysis.fromLabel ? T("result.source.label.d") : T("result.source.estimate.d"))
+                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if !analysis.note.isEmpty {
                 Text(analysis.note).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
@@ -364,7 +420,7 @@ struct KetoResultView: View {
         let meal = KetoMeal(
             name: finalName,
             macros: total,
-            confidence: analysis.confidence,
+            confidence: analysis.fromLabel ? "label" : analysis.confidence,
             swapsUsed: applied.count,
             carbsSaved: analysis.carbsSaved(applying: applied, excluding: excluded, portion: portion),
             photo: ImagePrep.thumbnailJPEG(image),

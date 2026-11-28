@@ -39,7 +39,6 @@ enum Recipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "ketoblick.premium.yearly",
             monthlyID: "ketoblick.premium.monthly",
-            weeklyID: "ketoblick.premium.weekly",
             trialDays: 3
         ),
         legal: LegalLinks(

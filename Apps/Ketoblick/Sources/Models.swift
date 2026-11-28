@@ -61,13 +61,17 @@ struct KetoAnalysis: Codable, Equatable {
     var total: KetoMacros
     var swaps: [KetoSwap]
     var hiddenCarbs: [String]
+    /// Genau eine Nachfrage zu versteckten Kohlenhydraten in diesem Gericht (leer, wenn nichts zu erwarten ist).
+    var hiddenQuestion: String
+    /// Werte vom Etikett gelesen statt geschätzt.
+    var fromLabel: Bool
     var ketoRating: String
     var confidence: String
     var note: String
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", mealName = "meal_name", items, total, swaps, hiddenCarbs = "hidden_carbs"
-        case ketoRating = "keto_rating", confidence, note
+        case hiddenQuestion = "hidden_question", fromLabel = "from_label", ketoRating = "keto_rating", confidence, note
     }
 }
 
@@ -80,10 +84,39 @@ struct KetoItem: Codable, Equatable, Hashable {
     var fat: Double
     var kcal: Double
     var mainCarbSource: Bool
+    /// Kurzer Grund für die Schätzung („etwa eine Tasse“, „Etikett: 4 g je 100 g“).
+    var basis: String
 
     enum CodingKeys: String, CodingKey {
         case name, grams, netCarbs = "net_carbs_g", fiber = "fiber_g", protein = "protein_g", fat = "fat_g", kcal
-        case mainCarbSource = "main_carb_source"
+        case mainCarbSource = "main_carb_source", basis
+    }
+
+    init(name: String, grams: Double, netCarbs: Double, fiber: Double, protein: Double, fat: Double, kcal: Double,
+         mainCarbSource: Bool, basis: String = "") {
+        self.name = name
+        self.grams = grams
+        self.netCarbs = netCarbs
+        self.fiber = fiber
+        self.protein = protein
+        self.fat = fat
+        self.kcal = kcal
+        self.mainCarbSource = mainCarbSource
+        self.basis = basis
+    }
+
+    /// Gespeicherte Bestandteile älterer Versionen haben noch keinen Grund: dann leer.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        grams = try c.decode(Double.self, forKey: .grams)
+        netCarbs = try c.decode(Double.self, forKey: .netCarbs)
+        fiber = try c.decode(Double.self, forKey: .fiber)
+        protein = try c.decode(Double.self, forKey: .protein)
+        fat = try c.decode(Double.self, forKey: .fat)
+        kcal = try c.decode(Double.self, forKey: .kcal)
+        mainCarbSource = try c.decode(Bool.self, forKey: .mainCarbSource)
+        basis = try c.decodeIfPresent(String.self, forKey: .basis) ?? ""
     }
 }
 
@@ -182,16 +215,53 @@ extension KetoAnalysis {
     /// Ehrliche Spanne um die geschätzten Netto-Kohlenhydrate: je unsicherer und je gemischter das Gericht, desto breiter.
     /// Etikett-Fotos ("high") ±10 %, sonst ±20 % bzw. ±35 %; gemischte Gerichte (ab 3 Bestandteilen) +10 Punkte.
     /// Mindestens ±2 g, untere Grenze nie unter 0.
-    static func range(netCarbs: Double, confidence: String, itemCount: Int) -> (low: Double, high: Double) {
+    static func range(netCarbs: Double, confidence: String, itemCount: Int, fromLabel: Bool = false) -> (low: Double, high: Double) {
         var share: Double
-        switch confidence {
+        switch fromLabel ? "label" : confidence {
+        case "label": share = 0.05
         case "high": share = 0.10
         case "low": share = 0.35
         default: share = 0.20
         }
-        if itemCount >= 3 { share += 0.10 }
-        let delta = max(netCarbs * share, 2)
+        if itemCount >= 3 && !fromLabel { share += 0.10 }
+        let delta = max(netCarbs * share, fromLabel ? 1 : 2)
         return ((max(netCarbs - delta, 0)).rounded(), (netCarbs + delta).rounded())
+    }
+}
+
+// MARK: - Hauptschritt vor dem Essen (rechnet das Gerät)
+
+/// Der eine nächste Schritt zum Ergebnis.
+enum KetoAdvice: Equatable {
+    /// Passt ins Budget.
+    case fits
+    /// Mit diesem Tausch (Index in `swaps`) passt es.
+    case swap(Int)
+    /// Ohne diesen Bestandteil (Index in `items`) passt es.
+    case leaveOut(Int)
+    /// Mit halber Portion passt es.
+    case halfPortion
+    /// Passt heute nicht mehr; kleinste Variante wählen.
+    case over
+
+    /// Sucht den kleinsten Eingriff, mit dem der Tag im Budget bleibt: erst nichts, dann ein Tausch,
+    /// dann eine Beilage weglassen, dann halbe Portion.
+    static func best(for analysis: KetoAnalysis, applied: Set<Int>, excluded: Set<Int>, portion: Double,
+                     extra: Double, before: Double, budget: Double) -> KetoAdvice {
+        func fits(_ a: Set<Int>, _ e: Set<Int>, _ p: Double) -> Bool {
+            before + analysis.adjustedTotal(applying: a, excluding: e, portion: p).netCarbs + extra <= budget + 0.5
+        }
+        if fits(applied, excluded, portion) { return .fits }
+        let swaps = analysis.swaps.indices
+            .filter { !applied.contains($0) && analysis.itemIndex(for: analysis.swaps[$0]) != nil }
+            .filter { !excluded.contains(analysis.itemIndex(for: analysis.swaps[$0]) ?? -1) }
+        if let swap = swaps.first(where: { fits(applied.union([$0]), excluded, portion) }) { return .swap(swap) }
+        let sources = analysis.items.indices
+            .filter { !excluded.contains($0) && analysis.items[$0].netCarbs > 0 }
+            .sorted { analysis.items[$0].netCarbs > analysis.items[$1].netCarbs }
+        if let item = sources.first(where: { fits(applied, excluded.union([$0]), portion) }) { return .leaveOut(item) }
+        if portion > 0.5, fits(applied, excluded, 0.5) { return .halfPortion }
+        return .over
     }
 }
 
@@ -263,7 +333,7 @@ enum KetoStats {
     }
 }
 
-/// Ketose-Ampel für den Tag: grün im Budget, gelb bis 50 % darüber, rot darüber.
+/// Budget-Ampel für den Tag (bezogen nur auf das selbst gewählte Budget): grün im Budget, gelb bis 50 % darüber, rot darüber.
 /// Eine Schätzung aus den Fotos, keine Messung.
 enum CarbLight: String, CaseIterable {
     case green, yellow, red
@@ -273,5 +343,22 @@ enum CarbLight: String, CaseIterable {
         if netCarbs <= budget + 0.5 { return .green }
         if netCarbs <= budget * 1.5 { return .yellow }
         return .red
+    }
+}
+
+/// Tagebuch als Tabelle (CSV) zum Teilen: immer frei, Daten werden nie eingesperrt.
+enum KetoExport {
+    static func csv(meals: [KetoMeal]) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
+        func clean(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        func number(_ value: Double) -> String { String(Int(value.rounded())) }
+        var lines = ["date;meal;net_carbs_g;fiber_g;protein_g;fat_g;kcal;source;carbs_saved_g"]
+        for meal in meals {
+            lines.append([formatter.string(from: meal.date), clean(meal.name), number(meal.netCarbs), number(meal.fiber),
+                          number(meal.protein), number(meal.fat), number(meal.kcal), meal.confidence,
+                          number(meal.carbsSaved)].joined(separator: ";"))
+        }
+        return lines.joined(separator: "\n")
     }
 }

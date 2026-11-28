@@ -109,4 +109,23 @@ final class KetoblickTests: XCTestCase {
         XCTAssertEqual(tiny.low, 0)
         XCTAssertEqual(tiny.high, 3)
     }
+
+    func testAdviceFindsSmallestFix() throws {
+        let analysis = try demo()
+        // 61 g, Budget 30, noch nichts gegessen: Reis tauschen (61 − 45 = 16) passt.
+        XCTAssertEqual(KetoAdvice.best(for: analysis, applied: [], excluded: [], portion: 1, extra: 0, before: 0, budget: 30), .swap(0))
+        // Tausch schon übernommen: passt.
+        XCTAssertEqual(KetoAdvice.best(for: analysis, applied: [0], excluded: [], portion: 1, extra: 0, before: 0, budget: 30), .fits)
+        // Schon 25 g gegessen: auch mit allen Tauschen (8 g) zu viel, den getauschten Reis ganz weglassen passt (28 g).
+        XCTAssertEqual(KetoAdvice.best(for: analysis, applied: [0, 1], excluded: [], portion: 1, extra: 0, before: 25, budget: 30), .leaveOut(1))
+        XCTAssertEqual(KetoAdvice.best(for: analysis, applied: [], excluded: [], portion: 1, extra: 0, before: 40, budget: 30), .over)
+        XCTAssertEqual(analysis.items[0].basis, "etwa eine Handfläche")
+        XCTAssertFalse(analysis.hiddenQuestion.isEmpty)
+    }
+
+    func testLabelRangeIsNarrow() {
+        let label = KetoAnalysis.range(netCarbs: 20, confidence: "medium", itemCount: 4, fromLabel: true)
+        XCTAssertEqual(label.low, 19)
+        XCTAssertEqual(label.high, 21)
+    }
 }

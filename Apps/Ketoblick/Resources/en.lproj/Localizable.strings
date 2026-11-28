@@ -28,7 +28,7 @@
 "paywall.sub" = "Check unlimited meals, with swap ideas and your weekly history.";
 "paywall.b.scans" = "Photograph and analyse unlimited meals";
 "paywall.b.swaps" = "Low-carb swap for every photo, applied instantly";
-"paywall.b.light" = "Ketosis traffic light for your day";
+"paywall.b.light" = "Budget traffic light before you eat";
 "paywall.b.week" = "Weekly history, streaks and milestones";
 
 /* Badges */
@@ -55,8 +55,8 @@
 "q.welcome.title" = "Welcome to Ketoblick";
 "q.welcome.sub" = "One photo is all it takes to see the net carbs on your plate.";
 "q.welcome.b1" = "Net carbs per ingredient, estimated from the photo";
-"q.welcome.b2" = "Daily budget and ketosis traffic light for today";
-"q.welcome.b3" = "A low-carb swap for every dish";
+"q.welcome.b2" = "Daily budget and budget traffic light for today";
+"q.welcome.b3" = "A low-carb swap for every dish. Your photo is sent briefly for analysis and not stored; everything else stays on your iPhone.";
 "q.goal.title" = "What is your goal with keto?";
 "q.goal.lose" = "Lose weight";
 "q.goal.energy" = "More energy and focus";
@@ -71,7 +71,7 @@
 "q.style.moderate" = "Gentle: 50 g";
 "q.style.moderate.sub" = "Good start, easier to keep up";
 "q.style.lowcarb" = "Low carb: 100 g";
-"q.style.lowcarb.sub" = "Fewer carbs without ketosis";
+"q.style.lowcarb.sub" = "Fewer carbs, a bit more freedom";
 "q.avoid.title" = "What don't you eat?";
 "q.avoid.sub" = "So we only suggest swaps that suit you.";
 "q.avoid.none" = "I eat everything";
@@ -98,7 +98,7 @@
 "q.activity.high" = "Very active";
 "q.activity.high.sub" = "Physical work or exercise 4 × a week or more";
 "q.meds.title" = "Do you take medication for diabetes or high blood pressure?";
-"q.meds.sub" = "For example insulin or tablets for high blood sugar. Eating fewer carbs can change how they work.";
+"q.meds.sub" = "For example insulin or tablets for high blood sugar. Ketoblick gives no advice on diabetes medication, epilepsy or pregnancy; your doctor's practice clarifies that.";
 "q.meds.no" = "No";
 "q.meds.yes" = "Yes";
 "q.meds.unsure" = "Not sure";
@@ -128,12 +128,12 @@
 "seed.dinner3" = "Chicken curry with cauliflower rice";
 
 /* Traffic light */
-"light.green" = "In the ketosis zone";
-"light.green.d" = "Your day is within budget. That points to ketosis; only a measurement can tell for sure.";
-"light.yellow" = "Slightly over";
+"light.green" = "Fits your budget";
+"light.green.d" = "Your day is within the budget you chose.";
+"light.yellow" = "Tight";
 "light.yellow.d" = "A little over budget. A low-carb meal keeps the day on track.";
-"light.red" = "Over budget";
-"light.red.d" = "Clearly more carbs today. No problem: tomorrow is a new day.";
+"light.red" = "Blows your budget";
+"light.red.d" = "Clearly more carbs than planned today. Tomorrow is a new day.";
 "light.a11y" = "Traffic light: %@";
 "bar.a11y" = "%@ of %@ grams net carbs";
 
@@ -182,10 +182,10 @@
 "plan.first.2" = "From day 4: above-ground vegetables, eggs, fish, meat and good fats as your base.";
 "plan.first.3" = "From week 2: swap ideas become a habit. Watch out for sauces and drinks.";
 "plan.start" = "Let's go";
-"disclaimer" = "Ketoblick estimates nutrients from photos. Values may differ. No medical advice and no advice on medication. If you have diabetes, kidney or heart disease, get medical advice before changing your diet.";
+"disclaimer" = "Ketoblick estimates nutrients from photos; values may differ. No medical advice and no advice on diabetes medication, epilepsy or pregnancy; your doctor's practice clarifies that.";
 
 /* Today */
-"today.measureHint" = "The traffic light shows your carb budget, not a measurement. Only a meter can tell whether you are in ketosis.";
+"today.measureHint" = "The traffic light only refers to your carb budget and estimated values. It says nothing about your body.";
 "today.left" = "left of %@ g net";
 "today.over" = "over your budget of %@ g";
 "today.scan" = "Photograph a meal";
@@ -199,12 +199,9 @@
 "result.notFood.body" = "We couldn't find a meal in the photo. Try again with more light and the whole plate in view.";
 "result.notFood.free" = "This attempt doesn't count as an analysis.";
 "result.retake" = "New photo";
-"result.netCarbs" = "Net carbs (estimated)";
+"result.netCarbs" = "g net carbs, estimated";
 "result.share" = "≈ %@ of your daily budget";
-"rating.keto" = "Keto";
-"rating.low_carb" = "Low carb";
-"rating.high_carb" = "High in carbs";
-"result.after" = "Your day afterwards";
+"result.after" = "Budget light after this meal";
 "result.after.sub" = "%@ of %@ g net";
 "result.after.green" = "Fits. You'll still have %@ g left for today.";
 "result.swaps" = "Low-carb swap";
@@ -284,7 +281,6 @@
 "rem.week" = "Your week in traffic-light colours is waiting for you.";
 
 /* Runde 1: Spanne, Korrektur, nochmal eintragen */
-"result.range" = "Range about %@ to %@ g";
 "result.hidden.ask" = "Was there sauce, breading or dressing you can't see?";
 "result.hidden.none" = "No";
 "result.swap.plus" = "+%@ g";
@@ -294,3 +290,19 @@
 "meal.repeat" = "Log again today";
 "today.longpress" = "Long press: log again or delete.";
 "row.saved.a11y" = "%@ g saved by swapping";
+/* Runde 2: Bauvorgabe docs/soll */
+"result.netCarbs.label" = "g net carbs, from the label";
+"result.range.a11y" = "About %@ to %@ grams net carbs";
+"result.source.label" = "From the label";
+"result.source.label.d" = "Values read from the label and converted to your portion. Net = carbs minus fibre.";
+"result.source.estimate.d" = "Values estimated by the AI from the photo, hence a range. Net = carbs minus fibre. Your iPhone calculates the budget and traffic light.";
+"result.swap.savingRange" = "−%@ to %@ g";
+"result.hidden.extra" = "Your answer is added to the estimate.";
+"result.item.basis" = "because: %@";
+"step.fits" = "Fits. You'll have about %@ g left for today.";
+"step.swap" = "Swap %@ for %@ and it fits.";
+"step.leaveOut" = "Leave out %@ and it fits.";
+"step.half" = "Eat half the portion and it fits.";
+"step.over" = "Doesn't fit today's budget any more. Choose the smallest portion or save it for tomorrow.";
+"step.apply" = "Apply";
+"export.title" = "Share diary as spreadsheet";

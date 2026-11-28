@@ -38,6 +38,16 @@ struct WeekView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.week"))
+            .toolbar {
+                if !meals.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        ShareLink(item: KetoExport.csv(meals: Array(meals.reversed())), preview: SharePreview(T("export.title"))) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel(T("export.title"))
+                    }
+                }
+            }
         }
     }
 

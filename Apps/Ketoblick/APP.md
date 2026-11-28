@@ -10,7 +10,7 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 |---|---|
 | Bundle-ID | `com.nielspiter.ketoblick` |
 | Proxy-ID | `keto` (`proxy/src/recipes/keto.ts`) |
-| Abos | `ketoblick.premium.yearly` (Vorschlag 39,99 €, 3 Tage gratis), `ketoblick.premium.monthly` (7,99 €), `ketoblick.premium.weekly` (2,99 €) |
+| Abos | `ketoblick.premium.yearly` (Vorschlag 39,99 €, 3 Tage gratis), `ketoblick.premium.monthly` (7,99 €) |
 | Gratis | 3 Foto-Analysen; Eintragen ohne Foto, Ampel, Woche und Etappen bleiben frei |
 | Aufbau (Zeile „Ketoblick“ in `docs/VARIANTEN.md`, Welle 2) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten, Zeilen, mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Analysen), Bezahlseite mit Zeitleiste, Analyse als Abhak-Liste, Kamerarahmen mit Ecken, Fahrplan als Punkte-Leiste, gefüllte Karten, Kapsel-Knöpfe mit Verlauf, getönter Hintergrund, Standard-Schrift extra fett |
 | Farben | Kakao `#8A4B2A`, Butter `#E0A33A`; Ampel grün `#22A35A`, gelb `#F2B705`, rot `#E5484D` |
@@ -19,8 +19,8 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 ## Eigener Nutzen (anders als die anderen Apps)
 - **Tagesbudget Netto-Kohlenhydrate** aus dem Fragebogen: streng 20 g, Keto 30 g, sanft 50 g, Low-Carb 100 g
   (jederzeit im Profil änderbar). Eiweiß und Fett als Richtwert dazu.
-- **Ketose-Ampel für den Tag:** grün im Budget, gelb bis 50 % darüber, rot darüber. Ehrlich beschriftet:
-  Die Ampel zeigt das Budget, keine Messung.
+- **Budget-Ampel für den Tag:** grün im Budget, gelb bis 50 % darüber, rot darüber. Ehrlich beschriftet:
+  Die Ampel bezieht sich nur auf das Budget, nie auf den Körper (kein „Ketose“ als Zustand). Kein Wochenabo.
 - **Ergebnis:** Netto-Kohlenhydrate groß, Anteil am Tagesbudget, Ampel *nach* dieser Mahlzeit, Bestandteile mit
   Hauptquelle markiert, versteckte Kohlenhydrate (Soßen, Getränke), Energie-Aufteilung Fett/Eiweiß/Kohlenhydrate,
   Portion ½ bis 2×.

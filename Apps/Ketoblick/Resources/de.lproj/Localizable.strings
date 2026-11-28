@@ -28,7 +28,7 @@
 "paywall.sub" = "Unbegrenzt Mahlzeiten prüfen, mit Tausch-Ideen und Wochenverlauf.";
 "paywall.b.scans" = "Unbegrenzt Mahlzeiten fotografieren und auswerten";
 "paywall.b.swaps" = "Low-Carb-Tausch zu jedem Foto, sofort eingerechnet";
-"paywall.b.light" = "Ketose-Ampel für deinen Tag";
+"paywall.b.light" = "Budget-Ampel vor dem Essen";
 "paywall.b.week" = "Wochenverlauf, Serien und Etappen";
 
 /* Abzeichen */
@@ -55,8 +55,8 @@
 "q.welcome.title" = "Willkommen bei Ketoblick";
 "q.welcome.sub" = "Ein Foto genügt, und du siehst, wie viele Netto-Kohlenhydrate auf deinem Teller sind.";
 "q.welcome.b1" = "Netto-Kohlenhydrate je Bestandteil, aus dem Foto geschätzt";
-"q.welcome.b2" = "Tagesbudget und Ketose-Ampel für heute";
-"q.welcome.b3" = "Low-Carb-Tausch zu jedem Gericht";
+"q.welcome.b2" = "Tagesbudget und Budget-Ampel für heute";
+"q.welcome.b3" = "Low-Carb-Tausch zu jedem Gericht. Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf deinem iPhone.";
 "q.goal.title" = "Was ist dein Ziel mit Keto?";
 "q.goal.lose" = "Abnehmen";
 "q.goal.energy" = "Mehr Energie und Fokus";
@@ -71,7 +71,7 @@
 "q.style.moderate" = "Sanft: 50 g";
 "q.style.moderate.sub" = "Guter Einstieg, leichter durchzuhalten";
 "q.style.lowcarb" = "Low-Carb: 100 g";
-"q.style.lowcarb.sub" = "Weniger Kohlenhydrate ohne Ketose";
+"q.style.lowcarb.sub" = "Weniger Kohlenhydrate, etwas freier";
 "q.avoid.title" = "Was isst du nicht?";
 "q.avoid.sub" = "Damit schlagen wir nur passende Tausch-Ideen vor.";
 "q.avoid.none" = "Ich esse alles";
@@ -98,7 +98,7 @@
 "q.activity.high" = "Sehr aktiv";
 "q.activity.high.sub" = "Körperliche Arbeit oder 4 × Sport und mehr";
 "q.meds.title" = "Nimmst du Medikamente gegen Diabetes oder Bluthochdruck?";
-"q.meds.sub" = "Zum Beispiel Insulin oder Tabletten gegen hohen Blutzucker. Weniger Kohlenhydrate können deren Wirkung verändern.";
+"q.meds.sub" = "Zum Beispiel Insulin oder Tabletten gegen hohen Blutzucker. Ketoblick gibt keinen Rat bei Diabetes-Medikamenten, Epilepsie oder Schwangerschaft; das klärt die Arztpraxis.";
 "q.meds.no" = "Nein";
 "q.meds.yes" = "Ja";
 "q.meds.unsure" = "Weiß ich nicht genau";
@@ -128,12 +128,12 @@
 "seed.dinner3" = "Hähnchen-Curry mit Blumenkohlreis";
 
 /* Ampel */
-"light.green" = "Im Ketose-Bereich";
-"light.green.d" = "Dein Tag liegt im Budget. Das spricht für Ketose, sicher zeigt es nur eine Messung.";
-"light.yellow" = "Knapp drüber";
+"light.green" = "Passt ins Budget";
+"light.green.d" = "Dein Tag liegt im selbst gewählten Budget.";
+"light.yellow" = "Knapp";
 "light.yellow.d" = "Etwas über dem Budget. Mit einer Low-Carb-Mahlzeit bleibt der Tag im Rahmen.";
-"light.red" = "Über dem Budget";
-"light.red.d" = "Heute deutlich mehr Kohlenhydrate. Kein Problem: Morgen ist ein neuer Tag.";
+"light.red" = "Sprengt dein Budget";
+"light.red.d" = "Heute deutlich mehr Kohlenhydrate als geplant. Morgen ist ein neuer Tag.";
 "light.a11y" = "Ampel: %@";
 "bar.a11y" = "%@ von %@ Gramm Netto-Kohlenhydraten";
 
@@ -182,10 +182,10 @@
 "plan.first.2" = "Ab Tag 4: Gemüse über der Erde, Eier, Fisch, Fleisch und gute Fette als Grundlage.";
 "plan.first.3" = "Ab Woche 2: Tausch-Ideen werden zur Gewohnheit. Achte auf Soßen und Getränke.";
 "plan.start" = "Los geht’s";
-"disclaimer" = "Ketoblick schätzt Nährwerte aus Fotos. Die Werte können abweichen. Keine medizinische Beratung und kein Rat zu Medikamenten. Bei Diabetes, Nieren- oder Herzerkrankungen vor einer Umstellung ärztlich beraten lassen.";
+"disclaimer" = "Ketoblick schätzt Nährwerte aus Fotos; die Werte können abweichen. Keine medizinische Beratung und kein Rat bei Diabetes-Medikamenten, Epilepsie oder Schwangerschaft; das klärt die Arztpraxis.";
 
 /* Heute */
-"today.measureHint" = "Die Ampel zeigt dein Kohlenhydrat-Budget, keine Messung. Ob du in Ketose bist, zeigt nur ein Messgerät.";
+"today.measureHint" = "Die Ampel bezieht sich nur auf dein Kohlenhydrat-Budget und geschätzte Werte. Über deinen Körper sagt sie nichts.";
 "today.left" = "noch übrig von %@ g netto";
 "today.over" = "über deinem Budget von %@ g";
 "today.scan" = "Mahlzeit fotografieren";
@@ -199,12 +199,9 @@
 "result.notFood.body" = "Auf dem Foto haben wir keine Mahlzeit gefunden. Versuche es mit mehr Licht und dem ganzen Teller im Bild.";
 "result.notFood.free" = "Dieser Versuch zählt nicht als Analyse.";
 "result.retake" = "Neues Foto";
-"result.netCarbs" = "Netto-Kohlenhydrate (geschätzt)";
+"result.netCarbs" = "g Netto-Kohlenhydrate, geschätzt";
 "result.share" = "≈ %@ deines Tagesbudgets";
-"rating.keto" = "Keto";
-"rating.low_carb" = "Low-Carb";
-"rating.high_carb" = "Viele Kohlenhydrate";
-"result.after" = "Danach heute";
+"result.after" = "Budget-Ampel nach dieser Mahlzeit";
 "result.after.sub" = "%@ von %@ g netto";
 "result.after.green" = "Passt. Danach bleiben dir noch %@ g für heute.";
 "result.swaps" = "Low-Carb-Tausch";
@@ -284,7 +281,6 @@
 "rem.week" = "Deine Woche in Ampelfarben wartet auf dich.";
 
 /* Runde 1: Spanne, Korrektur, nochmal eintragen */
-"result.range" = "Spanne etwa %@ bis %@ g";
 "result.hidden.ask" = "War Soße, Panade oder Dressing dabei, die man nicht sieht?";
 "result.hidden.none" = "Nein";
 "result.swap.plus" = "+%@ g";
@@ -294,3 +290,19 @@
 "meal.repeat" = "Heute nochmal eintragen";
 "today.longpress" = "Lange drücken: nochmal eintragen oder löschen.";
 "row.saved.a11y" = "%@ g durch Tausch gespart";
+/* Runde 2: Bauvorgabe docs/soll */
+"result.netCarbs.label" = "g Netto-Kohlenhydrate, vom Etikett";
+"result.range.a11y" = "Etwa %@ bis %@ Gramm Netto-Kohlenhydrate";
+"result.source.label" = "Vom Etikett";
+"result.source.label.d" = "Werte vom Etikett gelesen und auf die Portion umgerechnet. Netto = Kohlenhydrate ohne Ballaststoffe.";
+"result.source.estimate.d" = "Werte von der KI aus dem Foto geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Budget und Ampel rechnet dein iPhone.";
+"result.swap.savingRange" = "−%@ bis %@ g";
+"result.hidden.extra" = "Deine Antwort wird zur Schätzung dazugerechnet.";
+"result.item.basis" = "weil: %@";
+"step.fits" = "Passt. Danach bleiben dir etwa %@ g für heute.";
+"step.swap" = "Tausche %@ gegen %@, dann passt es.";
+"step.leaveOut" = "Lass %@ weg, dann passt es.";
+"step.half" = "Iss die halbe Portion, dann passt es.";
+"step.over" = "Passt heute nicht mehr ins Budget. Wähl die kleinste Portion oder spar es dir für morgen auf.";
+"step.apply" = "Übernehmen";
+"export.title" = "Tagebuch als Tabelle teilen";
