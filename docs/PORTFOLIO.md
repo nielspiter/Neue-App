@@ -103,4 +103,7 @@ An keiner App wird angehalten.
 | Fundwert | im Soll benannt | ja | offen | offen | Direktvergleich nach Nr. 24 angefragt |
 | Briefklar | Brief verstanden, Levamio, Amtwise, Postklar | ja | 73 % | offen | Rückfragen, Abdecken vor dem Senden, PDF oder Bildschirmfoto statt Kamera (alle Kern) |
 | Wandklar | MoldIQ, RepairLens, „Soll ich lüften?“ | ja | 75 % | offen | Messgerät fotografieren, Rückfrage (Kern), Außenwerte von Hand |
+| Menüwahl | Menu Order AI, VikSchewa, Nellie | ja | 88 % | offen | alle Gerichte nach Passung sortiert, „hat geschmeckt“ fließt ein, Karte aus anderer App teilen |
+| Handfest | Toolbox, BauSmart, BauBudget | ja | 79 % | offen | Angebot fotografieren und erklären, Annahmen neu schätzen, Rückfrage je Schritt |
+| Pfotencheck | VetGPT, Voyage, FellAkte | ja | 77 % | offen | Futter prüfen, Monatsfrage, Impfung als eine Zeile |
 | alle übrigen | ja, siehe `docs/branche/funktionen/README.md` | Blatt liegt vor, Übernahme ins Soll offen | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |
