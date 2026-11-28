@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 76 von 100 (genau 76,5, am Code gemessen, Testfotos stehen aus)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 50,7 von 100** (bisher: 55) · Teil A 21,9 (23 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 16,2 (13 von 32)
+
+Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. Falsche Datenschutz-Aussage: „Keine Namen nötig. Alles bleibt auf deinem iPhone.“ (Foto). Die Arbeit des Kindes mit Handschrift geht an die KI. A17 offen.
+2. „14 von 20 Punkten, 3−“ ohne Hinweis, wie sicher die Handschrift gelesen wurde (A7, A12). Gut: Die Note rechnet das Gerät nach sichtbarem Notenschlüssel.
+3. Fünf eigene Soll-Punkte offen (P2, P5, V3, F2, F5); Knopf verdeckt Inhalte; auf der Bezahlseite ist „Nochmal versuchen“ abgeschnitten.
+
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens

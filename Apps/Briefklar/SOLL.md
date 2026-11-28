@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 78 von 100 (genau 78,5, am Code gemessen, Testbriefe stehen aus)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 50,7 von 100** (bisher: 58) · Teil A 21,9 (23 von 42) · Teil B 7,5 (3 von 8) · Eigenes Soll 21,2 (17 von 32)
+
+Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. Schwerste falsche Datenschutz-Aussage der ganzen Familie: „Alles bleibt auf deinem iPhone“ steht auf der Bezahlseite (Foto) und in der Begrüßung. Behördenbriefe enthalten Name, Anschrift, Steuer- und Gesundheitsdaten und gehen an die KI. A17 offen.
+2. Die Frist ist das Herz der App, wird aber nicht auf dem Gerät berechnet (B6.3 offen). Gut im Foto: „Die Frist ist geschätzt“.
+3. Bezahlseite ohne Preis; Wochenabo angelegt; drei eigene Soll-Punkte offen (P5, V3, F5).
+
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Briefklar“. Dieser Abschnitt ist dünn:
 Nutzerbewertungen zu Brief-Erklär-Apps konnten nicht geöffnet werden, er stützt sich auf Presseberichte.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Briefklar-*.jpg`. Es gab noch keinen

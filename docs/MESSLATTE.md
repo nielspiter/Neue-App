@@ -1,6 +1,6 @@
 # Gemeinsame Messlatte für alle Apps
 
-Fassung 2.0 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
+Fassung 2.2 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
 
 Abgeleitet aus der Branchenanalyse Runde 1 (`docs/branche/`). Runde 1 hat Lücken (begrenztes Seiten-Kontingent,
 vieles nur aus US-Store-Seiten, kaum Reddit). Jede Fassung wird strenger: Neue Punkte kommen dazu, sobald
@@ -25,9 +25,9 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
   | Stufe | Punkte | Was dafür nötig ist |
   | --- | --- | --- |
   | Grundniveau | ab 70 | Bewertung aus Code und Fotos |
-  | Einreichbar | ab 85 | kein offener Sperrpunkt, Stufe 1 ohne Befund „hoch“ |
-  | Gemessen | über 85 bis 92 | KI-Genauigkeit mit mindestens 20 Testfotos gemessen und über dem Zielwert der App; Zweitprüfung und simulierte Nutzer ohne bestätigten schweren Befund |
-  | Von Menschen bestätigt | über 92 bis 96 | mindestens 20 echte Personen der Zielgruppe (Umfrage oder Test); im Blindvergleich mit dem stärksten Konkurrenten bevorzugt |
+  | Einreichbar | ab 85 | kein offener Sperrpunkt, Stufe 1 ohne Befund „hoch“; Erlebnis-Zahl mindestens 60 (vorläufig) mit N1, N2, F1, G4 erfüllt |
+  | Gemessen | über 85 bis 92 | KI-Genauigkeit mit mindestens 20 Testfotos gemessen und über dem Zielwert der App; Zweitprüfung und simulierte Nutzer ohne bestätigten schweren Befund; Erlebnis-Zahl mindestens 70, N3 und G2 gewonnen |
+  | Von Menschen bestätigt | über 92 bis 96 | mindestens 20 echte Personen der Zielgruppe (Umfrage oder Test); im Blindvergleich mit dem stärksten Konkurrenten bevorzugt; Gruppe 5 der Erlebnis-Zahl gemessen, M6 mindestens 40 % „sehr enttäuscht“ |
   | Im Markt bestätigt | über 96 | nach Veröffentlichung: Sterne, Bindung und Umwandlung besser als der Median der Nische |
 
   Ohne den Beleg der jeweiligen Stufe wird die Punktzahl an deren Untergrenze gedeckelt (85, 92, 96).
@@ -70,8 +70,8 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 | --- | --- | --- | --- |
 | A15 | Verlauf und Vergleich über Zeit, mit Erinnerung | Fotos Verlauf und Erinnerung | Fast das Einzige, was bei Körper-Apps gelobt wird (03) |
 | A16 | Mehr als ChatGPT: geprüfte Tabellen und Rechnungen auf dem Gerät, fertiges Schriftstück oder Export | Mindestens eine Funktion, die ohne KI-Antwort rechnet oder ein fertiges Dokument erzeugt | Ableitung aus 06, noch nicht belegt |
-| A17 | Ehrlicher Datenschutz-Satz vor dem ersten Foto, überall gleich: Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf dem iPhone. Nie pauschal „deine Daten bleiben auf dem iPhone“. Export frei, Daten nie eingesperrt | Foto vor der Kamera; Export ohne Abo | Cal-AI-Datenleck (01), Sortly (05); Widerspruch Begrüßung/Profil laut Zweitprüfung Wiederwert |
-| A21 ⛔ | Ausdrückliche Zustimmung, bevor das erste Foto an den KI-Dienst geht, mit Namen des Dienstes; in der Datenschutzseite genannt | Rundgang: Zustimmungs-Bildschirm vor der ersten Auswertung | Apple-Regel 5.1.2(i) (00). Fehlt im Kern, Stand 2026-11-28 |
+| A17 | Ehrlicher Datenschutz-Satz vor dem ersten Foto, überall gleich: Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Nie „nicht gespeichert“ ohne diesen Zusatz, nie pauschal „deine Daten bleiben auf dem iPhone“. Jede „bleibt auf dem iPhone“-Aussage wird gegen das geprüft, was das Rezept wirklich mitsendet (auch Angaben aus dem Fragebogen). Der genaue Wortlaut ist eine Rechtsfrage für den Inhaber (vorgemerkt). Export frei, Daten nie eingesperrt | Foto vor der Kamera; Export ohne Abo | Cal-AI-Datenleck (01), Sortly (05); Widerspruch Begrüßung/Profil laut Zweitprüfung Wiederwert |
+| A21 ⛔ | Ausdrückliche Zustimmung, bevor das erste Foto an den KI-Dienst geht, mit Namen des Dienstes; in der Datenschutzseite genannt | Rundgang: Zustimmungs-Bildschirm vor der ersten Auswertung | Apple-Regel 5.1.2(i) (00). Im Kern vorhanden seit Kern-Runde 1 (2026-11-28, drei Ausführungen); jede App braucht eigenen Wortlaut und den Beleg am Foto |
 
 ### Handwerk
 
@@ -132,6 +132,33 @@ an der KI-Anweisung wird dagegen gemessen; eine Änderung, die den Wert senkt, w
 2. Regeln aus geprüften Tabellen mit Stand und „bitte selbst prüfen“ (Schonmaß, Notenschlüssel, Fristen).
 3. Noten und Fristen auf dem Gerät rechnen, nicht von der KI raten lassen.
 4. Tägliche Gratis-Auswertungen statt harter Schranke.
+
+## Erlebnis-Zahl (ab Fassung 2.2)
+
+Neben der Punktzahl hat jede App eine zweite Zahl von 0 bis 100 für das Erlebnis: Nutzen, Finden, Gefühl,
+Wiederkommen, Menschen (je 20). Kennzahlen, Schwellen und Messweise: `docs/ERLEBNIS_KENNZAHLEN.md`. Sie gilt hiermit.
+Die Funktions-Abdeckung (N5, N6) kommt aus den Funktionstabellen `docs/branche/funktionen/<App>.md`.
+
+Einschränkungen des Messlatten-Strangs:
+- Noten simulierter Nutzer (G1) zählen nie allein. Punkte gibt es nur für den **Abstand** zum stärksten Konkurrenten
+  (G2) und für Blindvergleiche. Absolute KI-Noten für „Spaß“ sind Rauschen.
+- Zeiten der Konkurrenz aus Store-Videos (N1, F5) sind Schätzwerte und werden so gekennzeichnet.
+- Ohne Gruppe 5 ist die Erlebnis-Zahl bei 80 gedeckelt und heißt „vorläufig (ohne Menschen)“.
+- Die Erlebnis-Zahl vergibt der unabhängige Prüfer, nicht der bauende Strang.
+- „Übernehmen“ aus den Funktionstabellen heißt: die Funktion, nicht Aussehen oder Wortlaut der Konkurrenz. Und nicht
+  jede gute Funktion gehört in jede App: Ballast (N6) kostet Punkte.
+
+## Belegfotos (Pflicht ab Fassung 2.1)
+
+Ohne diese Fotos gilt ein Punkt höchstens als „teilweise“. Die Fotos müssen neuer sein als der letzte Code-Stand der
+App und liegen unter `docs/qualitaet/<App>/`.
+
+1. Zustimmung vor dem ersten Foto · 2. Kamera mit Datenschutz-Satz · 3. ganzes Ergebnis bis zum Ende ·
+4. Ergebnis korrigieren · 5. Profil mit „Abo kündigen“ · 6. Bezahlseite mit sichtbarem Preis · 7. dunkle Darstellung ·
+8. größte Schrift.
+
+**Texte gegen das Soll prüfen:** Nach jeder Umstellung alle Texte der App durchsuchen. Verspricht ein Text etwas, das
+das eigene Soll verbietet (zum Beispiel eine Note oder Zahl), ist das ein Befund „hoch“ und kostet den Soll-Punkt.
 
 ## Kennzahlen
 

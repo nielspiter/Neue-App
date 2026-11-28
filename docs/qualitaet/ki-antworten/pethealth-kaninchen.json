@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Heimtier 004 2023 08 26.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Heimtier_004_2023_08_26.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Heimtier_004_2023_08_26.jpg/1280px-Heimtier_004_2023_08_26.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "rabbit",
+  "area_seen": "figure",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe einen wachen, sitzenden Kaninchenkörper ohne klare akute Auffälligkeit.",
+  "headline": "Wach wirkendes Kaninchen mit normalem Körperbild",
+  "observations": [
+   "Das Kaninchen sitzt ruhig und wirkt aufmerksam.",
+   "Das Fell sieht insgesamt sauber und dicht aus.",
+   "Ich sehe keine offene Wunde, keine deutliche Schwellung und keine klare Atemnot.",
+   "Aus diesem Foto ist keine klare Fehlstellung oder starke Abmagerung zu erkennen."
+  ],
+  "possible_causes": [
+   {
+    "name": "Normales Erscheinungsbild",
+    "likelihood": "likely",
+    "explanation": "Das Tier wirkt auf dem Foto insgesamt unauffällig."
+   },
+   {
+    "name": "Leichte Fellveränderung oder Farbzeichnung",
+    "likelihood": "possible",
+    "explanation": "Die hellen und dunklen Stellen passen zu einer normalen Zeichnung."
+   },
+   {
+    "name": "Beginnende Gewichtsveränderung",
+    "likelihood": "less_likely",
+    "explanation": "Vom einzelnen Foto ist der Körperzustand nur grob beurteilbar."
+   }
+  ],
+  "warning_signs": [
+   "Das Kaninchen frisst weniger oder gar nicht.",
+   "Es wirkt plötzlich ruhig, sitzt aufgeplustert oder bewegt sich wenig.",
+   "Der Bauch wird hart oder deutlich größer.",
+   "Es atmet schnell, mit offenem Maul oder sichtbar angestrengt."
+  ],
+  "until_vet": [
+   "Beobachte Appetit, Kot und Aktivität genau.",
+   "Mache in ein paar Tagen ein neues Foto im gleichen Licht und Winkel.",
+   "Halte das Tier ruhig und stressarm.",
+   "Wenn es weniger frisst, nicht kotet oder matt wird, suche sofort einen Tierarzt auf."
+  ],
+  "vet_questions": [
+   "Frisst und kotet dein Kaninchen normal?",
+   "Hat sich Gewicht, Verhalten oder Aktivität verändert?",
+   "Gibt es irgendwo kahle Stellen, Juckreiz oder Schmerzen?"
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 4,
+   "summary": "Der Körper wirkt auf dem Foto eher normal und nicht deutlich zu dünn."
+  },
+  "note": "Nur ein einzelnes Seitenfoto ist sichtbar; Details zu Zähnen, Bauch und Gewicht sind damit begrenzt beurteilbar."
+ }
+}

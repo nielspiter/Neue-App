@@ -107,3 +107,12 @@ Noch keine Punktzahl. Erste Messung, sobald die App im Zweig liegt und Bildschir
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Foto-Prüfung vor der Auswertung ist Pflicht (Tooth Shade Scanner hat sie), dazu 3 Gratis-Scans.
+- Vorsprung bestätigt: Weißabgleich mit weißem Blatt bietet niemand.
+- Nur grobe Stufen zeigen: Eine Studie fand bei der Helligkeit nur 58,5 % Treffer.
+- Vermeiden: Aussagen zu Zahnfleisch oder Karies, „exakter Farbton“.
