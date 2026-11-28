@@ -51,7 +51,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<HairAnalysis, HairResultView>(
-                config: AppRecipe.scanConfig(plan: planStore.plan, previous: checks.first, treatments: treatments),
+                config: AppRecipe.scanConfig(plan: planStore.plan, previous: checks.latestReliable, treatments: treatments),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in

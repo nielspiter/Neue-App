@@ -6,7 +6,7 @@ import PhotoCore
 @MainActor
 enum Achievements {
     static func evaluate(context: ModelContext, badges: BadgeStore, plan: HairPlan?) {
-        let checks = (try? context.fetch(FetchDescriptor<HairCheck>(sortBy: [SortDescriptor(\.date)]))) ?? []
+        let checks = ((try? context.fetch(FetchDescriptor<HairCheck>(sortBy: [SortDescriptor(\.date)]))) ?? []).filter { !$0.isImported }
         let logs = (try? context.fetch(FetchDescriptor<CareLog>())) ?? []
 
         badges.evaluate("first_check", when: !checks.isEmpty)

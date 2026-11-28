@@ -2,6 +2,32 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: **75,8 (Gegenprüfung, Sammelzweig 251e98a)** · Freigabetest: **nicht geprüft** · Die frühere 86 war nach Fassung 1.2 und nur am Code gemessen; sie gibt nichts frei.
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `251e98a` (App-Code `0827168`, 19:41 UTC) · 13 Bildschirmfotos: 5 neu (20:16 UTC), 8 von 19:35 UTC (sechs Minuten älter als die letzte, kleine Code-Änderung an einem Wort der Startseite; sie werden gezählt, außer für diese Stelle)
+
+Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
+Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+
+**Geprüfte Punktzahl (F3.0): 76,8 von 100** (Selbstbewertung: 86 nach Fassung 1.2, nur am Code) · Teil A 29,5 (31 von 42) · Teil B 16,7 (5 von 6, B2.4 passt nicht) · Eigenes Soll 30,6 (26 von 34)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden (eng und prüfbar) |
+| Datenblatt in `APP.md` | vorhanden und stimmig mit `Recipe.swift` (`context: { [:] }`), am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
+
+**Belegt und gut:** Das Profil (Religion, Ernährung) wird nachweislich nie verschickt, der Abgleich läuft auf dem Gerät, und alle Datenschutz-Sätze sagen dasselbe. Kein Urteil „halal“ oder „koscher“, nur „passt, fraglich, passt nicht“ je Zutat mit Grund (Foto, Test). „Ganze Liste gelesen · 12 Zutaten“, fertige Frage an den Hersteller, Lexikon ohne Netz, zwei Auslegungen, „koscher bestätigt nur ein Siegel“, kein Wochen-Abo, 10 Gratis-Prüfungen sichtbar gezählt.
+
+**Die drei wichtigsten Mängel**
+1. Der Sperrfehler („passt“, obwohl eine unpassende Zutat auf dem Etikett steht, oder Entwarnung bei halb gelesener Liste) ist nie gemessen. Bei einer App für religiöse Speiseregeln entscheidet nur dieser Test. Die eigene Tabelle („Aus der Zutatenklar-Tabelle“) zeigt im Ergebnis weder Stand noch Ablaufdatum, wie 3.0 es verlangt. Das Ergebnis im Foto ist ein Beispiel.
+2. Dunkle Ansicht hat Lesefehler: „Schließen“ und „Ins Regal“ sind kaum zu sehen, die Verweise „Ich weiß mehr“ und „Im Lexikon“ stehen dunkelblau auf Schwarz. Der schwebende Knopf „Zutaten prüfen“ verdeckt Inhalte in Prüfen, Lexikon, Regal und Profil (A5, A19 teilweise).
+3. Bezahlseite: Foto zeigt „3 Tage kostenlos testen“ mit Beispielpreisen, das Rezept sagt 7 Tage. Lexikon, Hersteller-Fragen und Regal stehen als Vorteile des Abos da, obwohl der Satz darüber sagt, dass sie frei bleiben. „Tag 2: Wir erinnern dich per Mitteilung“ ist ohne Beleg. Kündigen im Profil ist im Foto nicht zu sehen.
+
+Berichtigung 28.11., 20:45 UTC: A21 (Zustimmung mit Namen des KI-Dienstes) ist durch das Foto der Zustimmung belegt und zählt jetzt wie bei den anderen Apps als erfüllt. Die Zahl steigt dadurch um einen Punkt in Teil A.
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Zutatenklar“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 27
 (Ordner `Zutatenklar`, Proxy-ID `halal`).

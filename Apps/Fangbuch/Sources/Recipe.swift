@@ -7,7 +7,12 @@ enum AppRecipe {
 
     /// Schilfoliv und Blinker-Gold: Farben vom Ufer, klar unterscheidbar von den anderen Apps.
     static let theme = Theme(
-        accent: Color(hex: 0x4D6A1F),
+        // Im dunklen Modus ein helleres Oliv, damit Knöpfe und Links auf Schwarz lesbar bleiben.
+        accent: Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0x86 / 255, green: 0xA8 / 255, blue: 0x42 / 255, alpha: 1)
+                : UIColor(red: 0x4D / 255, green: 0x6A / 255, blue: 0x1F / 255, alpha: 1)
+        }),
         accentSecondary: Color(hex: 0xE0A21B),
         onAccent: .white,
         fontDesign: .default,
@@ -41,7 +46,7 @@ enum AppRecipe {
             monthlyID: "fangbuch.premium.monthly",
             // Bewusst kein Wochenabo (Marktbericht 06: Erkennungszeichen der Billig-Klone).
             weeklyID: nil,
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/fangbuch/privacy.html")!,

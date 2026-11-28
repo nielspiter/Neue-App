@@ -8,8 +8,8 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "RICKEY, St. Louis-American",
-   "name_en": "Branch Rickey",
+   "name": "RICKEY, St. Louis—Americana",
+   "name_en": "RICKEY, St. Louis—Americana",
    "game": "sports",
    "set_name": "Cracker Jack Ball Players",
    "set_code": "Cracker Jack",
@@ -17,9 +17,23 @@
    "rarity": "",
    "variant": "",
    "language": "English",
-   "year": "1915"
+   "year": "1914"
   },
   "identification_confidence": "medium",
+  "alternatives": [
+   {
+    "name": "RICKEY, St. Louis—Americana",
+    "set_name": "Cracker Jack Ball Players",
+    "number": "",
+    "variant": "Different year print"
+   },
+   {
+    "name": "RICKEY, St. Louis—Americana",
+    "set_name": "Cracker Jack Ball Players",
+    "number": "",
+    "variant": "Reprint"
+   }
+  ],
   "condition": {
    "grade": "good",
    "centering": 6,
@@ -27,17 +41,17 @@
    "edges": 3,
    "surface": 4,
    "flaws": [
-    "starke Abnutzung an Ecken und Kanten",
-    "deutliche Verschmutzung/Verfärbung",
-    "mögliche Bild- und Druckabnutzung",
-    "leichte Rundung/Knicks nicht sicher ausschließbar"
+    "deutliche Abnutzung an Ecken und Kanten",
+    "mögliche Flecken/Verfärbungen",
+    "starkes Alterungsbild",
+    "Scan/Foto ist etwas weich und Details sind nicht ganz scharf"
    ],
-   "summary": "Das Motiv ist erkennbar, aber die Karte wirkt deutlich gebraucht und das genaue Kartennummern-/Varianten-Detail ist auf dem Foto nicht lesbar."
+   "summary": "Die Karte zeigt klare Alters- und Abnutzungsspuren, daher eher im guten bis unteren Bereich."
   },
   "price": {
-   "low": 150,
-   "typical": 300,
-   "high": 600,
+   "low": 80,
+   "typical": 180,
+   "high": 350,
    "currency": "EUR"
   },
   "markets": [
@@ -47,41 +61,41 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für Sportkarten dieser Art in Deutschland meist kein relevanter Standardmarkt."
+    "note": "Für diese Vintage-Sportkarte ist Cardmarket nicht der Hauptmarkt."
    },
    {
     "marketplace": "ebay",
-    "low": 150,
-    "typical": 300,
-    "high": 600,
-    "sell_days": 60,
-    "note": "Am besten für seltene Vintage-Sportkarten mit internationaler Reichweite."
+    "low": 80,
+    "typical": 180,
+    "high": 350,
+    "sell_days": 30,
+    "note": "Ebay ist für seltene Vintage-Sportkarten meist der beste Vergleichsmarkt."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 120,
-    "typical": 220,
-    "high": 450,
-    "sell_days": 120,
-    "note": "Lokale Käufer zahlen oft weniger, können aber bei Sammlern dennoch passen."
+    "low": 60,
+    "typical": 140,
+    "high": 250,
+    "sell_days": 45,
+    "note": "Lokal verkauft oft günstiger als über Sammelplattformen."
    }
   ],
   "best_market": "ebay",
   "grading": {
-   "expected_grade": "PSA 2–3",
+   "expected_grade": "PSA 1–2",
    "graded_value": 0,
-   "reason": "Bei dem sichtbaren Zustand wäre eine professionelle Grading-Einreichung meist nur für sehr seltene Sammlerstücke sinnvoll; auf dem Foto wirkt die Karte eher stark gebraucht."
+   "reason": "Der sichtbare Zustand wirkt zu schwach, sodass ein Grading wirtschaftlich nur in Ausnahmefällen sinnvoll ist."
   },
   "authenticity": {
    "concerns": true,
-   "note": "Die Karte sollte auf Papierstock, Druckbild, Rückseite und eventuelle Reprints geprüft werden; aus dem Foto allein ist Echtheit nicht sicher."
+   "note": "Die Echtheit lässt sich aus dem Foto nicht sicher bestätigen; bitte Druckbild, Papier, Rückseite und ggf. Authentizitätsmerkmale prüfen."
   },
   "care_tips": [
-   "In eine säurefreie Penny-Sleeve und eine passende Toploader-Hülle legen.",
-   "Nicht reinigen oder biegen, da der Vintage-Zustand stark wertrelevant ist.",
-   "Rückseite und Kanten separat fotografieren, bevor du sie verkaufst."
+   "In eine säurefreie Soft-Sleeve und Toploader legen.",
+   "Vor direktem Licht und hoher Luftfeuchtigkeit schützen.",
+   "Nicht reinigen oder biegen, da der Vintage-Zustand stark wertrelevant ist."
   ],
-  "search_query": "Branch Rickey Cracker Jack",
-  "note": "Die genaue Nummer ist nicht lesbar und Vintage-Sportkarten schwanken stark je nach Echtheit und Erhaltungszustand."
+  "search_query": "Cracker Jack Rickey Americana",
+  "note": "Die genaue Unter-Nummer ist nicht lesbar, daher ist die Zuordnung nur mittel-sicher."
  }
 }
