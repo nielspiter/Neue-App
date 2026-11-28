@@ -364,6 +364,8 @@ final class FangbuchTests: XCTestCase {
         item.apply(.init(temperatureC: 12.34, pressureHPa: 1016.6, sky: .cloudy, trend: .falling),
                    coordinate: CLLocationCoordinate2D(latitude: 48.14, longitude: 11.58))
         XCTAssertTrue(item.hasWeather)
+        XCTAssertTrue(item.shareText.contains("60"))
+        XCTAssertFalse(item.shareText.contains("48.14"), "Koordinaten werden nie geteilt")
         XCTAssertEqual(item.weatherTempC, 12.3)
         XCTAssertEqual(item.pressureHPa, 1017)
         XCTAssertEqual(item.pressureTrend, .falling)

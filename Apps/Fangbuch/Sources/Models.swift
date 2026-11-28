@@ -230,6 +230,16 @@ final class Catch {
         refreshVerdict()
     }
 
+    /// Text zum Teilen eines Fangs (ohne Ort und Koordinaten).
+    var shareText: String {
+        var parts = [species]
+        if lengthCm > 0 { parts.append(CatchInsights.cm(lengthCm)) }
+        let place = water.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !place.isEmpty { parts.append(place) }
+        parts.append(date.formatted(date: .abbreviated, time: .omitted))
+        return parts.joined(separator: " · ") + "\n" + T("share.footer")
+    }
+
     var hasWeather: Bool { weatherTempC != nil || pressureHPa != nil || !skyRaw.isEmpty }
     var sky: CatchWeather.Sky? { CatchWeather.Sky(rawValue: skyRaw) }
     var pressureTrend: CatchWeather.Trend? { CatchWeather.Trend(rawValue: pressureTrendRaw) }

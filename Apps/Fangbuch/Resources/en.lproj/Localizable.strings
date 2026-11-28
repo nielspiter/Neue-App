@@ -344,3 +344,5 @@
 "weather.legal" = "Data sources";
 "weather.manual.hint" = "Enter it yourself. Stays on your iPhone only.";
 "bite.pressure" = "Most catches with air pressure: at %@.";
+"detail.share" = "Share catch";
+"share.footer" = "From my catch log.";

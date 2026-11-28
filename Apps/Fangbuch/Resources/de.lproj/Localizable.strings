@@ -344,3 +344,5 @@
 "weather.legal" = "Datenquellen";
 "weather.manual.hint" = "Selbst eintragen. Bleibt nur auf deinem iPhone.";
 "bite.pressure" = "Die meisten Fänge mit Luftdruck: bei %@.";
+"detail.share" = "Fang teilen";
+"share.footer" = "Aus meinem Fangbuch.";

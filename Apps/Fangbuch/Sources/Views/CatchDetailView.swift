@@ -100,6 +100,21 @@ struct CatchDetailView: View {
         .navigationTitle(item.species)
         .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if let data = item.photo, let image = UIImage(data: data) {
+                    let picture = Image(uiImage: image)
+                    ShareLink(item: picture, subject: Text(item.species), message: Text(item.shareText),
+                              preview: SharePreview(item.species, image: picture)) {
+                        Label(T("detail.share"), systemImage: "square.and.arrow.up")
+                    }
+                } else {
+                    ShareLink(item: item.shareText) {
+                        Label(T("detail.share"), systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $pickingSpecies) {
             SpeciesPicker(selection: Binding(get: { item.fishSpecies }, set: { new in
                 item.fishSpecies = new

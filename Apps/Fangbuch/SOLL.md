@@ -241,6 +241,20 @@ Nach dem Ablaufdatum gibt die App für diese Region „nicht geprüft“ aus (Co
 
 Baden-Württemberg und Hessen wurden am 28.11.2026 im Browser aus den amtlichen Portalen gelesen (die Cloud-Abfrage war gesperrt).
 
+## Fassung 3.2: Sperrpunkte 24 und 26 bis 33
+
+| Nr. | Vorgabe | Stand Fangbuch |
+| --- | --- | --- |
+| 24 | Zehn typische Fotos: App gegen ChatGPT/Claude, 8 von 10 gleich gut oder besser | **offen**, läuft im Freigabetest des Test-Strangs (Fangbuch ist im verdeckten Satz). Die Ampel hängt nicht von der KI ab, sondern von der Tabelle; die KI liefert nur Art, Verwechslungsarten und Länge |
+| 26 | Rezept engt die KI nicht auf einen Aufgabentyp ein | Rezept `fishing.ts` bleibt bis zum Freigabe-Lauf unverändert (Vorgabe des Test-Strangs); danach prüfen, ob Fotos ohne ganzen Fisch (Maul, Flosse, Fisch im Kescher) ein Ergebnis bekommen |
+| 27 | Alle Muss-Funktionen des Führenden plus zwei eigene | Muss-Funktionen 1 bis 10 aus `docs/branche/funktionen/Fangbuch.md` gebaut (siehe Vorlagen-Blatt). Eigene: Ampel mit Entnahmefenster, Tabellen mit Ablaufdatum |
+| 28 | Eigener Aufbau | Saison-Plan zuerst (planThenMain), Fangkarte mit Messbrett, Gewässer-Reiter mit Schonzeiten-Kalender |
+| 29 | Ein Hauptvorteil bestimmt den Ablauf | „Darf ich den mitnehmen?“: die Ampel steht oben im Ergebnis, vor allem anderen |
+| 30 | Grundabläufe nicht schlechter als verwandte Apps | Foto, Ergebnis, Art und Länge berichtigen, speichern, Fang teilen (mit Foto, ohne Ort), Jahresliste teilen |
+| 31 | Ruhige, hochwertige Gestaltung | Oliv-Akzent mit hell/dunkel, Karten, Messbrett; Gegenprüfung lobte Lesbarkeit nach der Dunkel-Korrektur |
+| 32 | Nachfragen, korrigieren, neu bewerten, teilen | Art und Länge ändern rechnet die Ampel sofort neu (ohne neue KI-Anfrage); Vereinsregel ändert das Urteil; Teilen |
+| 33 | Wiederkehrende Hauptaufgabe mit wenig Tippern | Hauptaufgabe: Fang am Wasser prüfen und eintragen. Beim zweiten Mal **3 Tipper** (Kamera, Auslöser, Speichern; Ziel höchstens 4). Die App merkt sich Bundesland, Zielfische, Köder, letztes Gewässer und Vereinsregeln. Übergabe: Fang teilen, Jahresliste teilen, Schonzeit-Erinnerung im Kalender der App |
+
 ## Vorlagen-Blatt (Fassung 3.2 Nr. 34)
 
 Stand 28.11.2026. Vorlagen sind die drei besten gleichen Apps aus `docs/branche/funktionen/Fangbuch.md`:
@@ -297,4 +311,4 @@ Wetter nur lokal, im Datenblatt (APP.md) eingetragen. Die App-ID hat die Fähigk
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 0 | 2026-11-28 | 72,7 (Fassung 1.1) | Erste Fassung: planThenMain, kein Wochenabo, Eintrag ohne Foto |
 | 1 | 2026-11-28 | 76,5 (Fassung 1.2) | Geprüfte Tabellen Bayern und NRW, KI liefert nur Art und Länge, vorsichtige Ampel, Schonzeit-Erinnerungen, Fragebogen auf drei Seiten |
-| 3.2 | 2026-11-28 | offen | Vorlagen-Blatt: Schonzeiten-Kalender, Beißindex nach Tageszeit, Monat und Mond, Mond im Fang-Detail |
+| 3.2 | 2026-11-28 | offen | Vorlagen-Blatt, Sperrpunkte 24 bis 33: Schonzeiten-Kalender, Beißindex nach Tageszeit, Monat, Mond und Luftdruck, Wetter zum Fang (Apple), Fang teilen |
