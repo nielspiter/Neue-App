@@ -312,3 +312,16 @@
 "edit.warranty.reminder" = "Habgut erinnert dich %@ Tage vor dem Ende, wenn du Mitteilungen erlaubst.";
 "edit.receipt.read.merchant" = "Händler: %@";
 "edit.merchant.note" = "Gekauft bei %@";
+"roomdetail.series" = "Serienaufnahme: jedes Foto ein Gegenstand";
+"series.nocamera" = "Auf diesem Gerät gibt es keine Kamera. Nutze „Nur Fotos ablegen“.";
+"series.count" = "%1$@ in %2$@";
+"series.hint" = "Ein Foto je Gegenstand. Name, Wert und Beleg trägst du später ein.";
+"series.shoot" = "Foto aufnehmen";
+"pager.previous" = "Voriger Gegenstand";
+"pager.next" = "Nächster Gegenstand";
+"pager.position" = "%1$@ von %2$@";
+"edit.warranty.expired" = "Garantie abgelaufen";
+"edit.pdf" = "Diesen Gegenstand als PDF";
+"edit.duplicate" = "Duplizieren";
+"edit.duplicate.footer" = "Für gleiche Stücke, z. B. einen zweiten Stuhl. Seriennummer und Beleg werden nicht kopiert.";
+"export.auto" = "Automatisch gesichert: %@, auf diesem iPhone (Dateien-App, „Auf meinem iPhone“ › Habgut). Schützt nicht bei Verlust des iPhones.";

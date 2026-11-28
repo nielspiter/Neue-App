@@ -113,8 +113,10 @@ struct TotalsBlock: View {
             }
             .padding(.top, 4)
             // Kaufpreise und Belege sind Nachweise, kein heutiger Wert: eigene Zeile.
-            Label(T("totals.purchases", Euro.euro(totals.purchaseSum), "\(totals.receiptCount)"), systemImage: "doc.text")
+            Text(T("totals.purchases", Euro.euro(totals.purchaseSum), "\(totals.receiptCount)"))
                 .font(theme.font(.caption)).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
         }
         .frame(maxWidth: .infinity)
@@ -124,7 +126,9 @@ struct TotalsBlock: View {
     private func part(_ title: String, _ value: String, _ source: ValueSource) -> some View {
         VStack(spacing: 4) {
             SourceTag(source: source)
-            Text(value).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(value).font(theme.font(.subheadline, weight: .semibold))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(title).font(theme.font(.caption2)).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)

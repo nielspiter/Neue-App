@@ -130,6 +130,11 @@ struct CheckView: View {
                 Text(T("export.last", last.formatted(date: .abbreviated, time: .omitted)))
                     .font(theme.font(.caption)).foregroundStyle(.secondary)
             }
+            if let auto = AutoBackup.last {
+                Text(T("export.auto", auto.formatted(date: .abbreviated, time: .shortened)))
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         } header: {
             Text(T("export.title"))
         } footer: {

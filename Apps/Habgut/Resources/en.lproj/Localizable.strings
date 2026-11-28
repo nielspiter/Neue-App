@@ -312,3 +312,16 @@
 "edit.warranty.reminder" = "Habgut reminds you %@ days before it ends if you allow notifications.";
 "edit.receipt.read.merchant" = "Shop: %@";
 "edit.merchant.note" = "Bought at %@";
+"roomdetail.series" = "Rapid capture: one photo per item";
+"series.nocamera" = "This device has no camera. Use “Just add photos”.";
+"series.count" = "%1$@ in %2$@";
+"series.hint" = "One photo per item. Add name, value and receipt later.";
+"series.shoot" = "Take photo";
+"pager.previous" = "Previous item";
+"pager.next" = "Next item";
+"pager.position" = "%1$@ of %2$@";
+"edit.warranty.expired" = "Warranty expired";
+"edit.pdf" = "This item as PDF";
+"edit.duplicate" = "Duplicate";
+"edit.duplicate.footer" = "For identical pieces, e.g. a second chair. Serial number and receipt are not copied.";
+"export.auto" = "Saved automatically: %@, on this iPhone (Files app, “On My iPhone” › Habgut). Does not help if the iPhone is lost.";

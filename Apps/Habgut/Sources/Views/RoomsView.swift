@@ -129,6 +129,7 @@ struct RoomDetailView: View {
     @State private var renaming = false
     @State private var newName = ""
     @State private var quickPicks: [PhotosPickerItem] = []
+    @State private var series = false
 
     var body: some View {
         List {
@@ -141,6 +142,9 @@ struct RoomDetailView: View {
                 }
                 Button(action: addManually) {
                     Label(T("roomdetail.manual"), systemImage: "square.and.pencil")
+                }
+                Button { series = true } label: {
+                    Label(T("roomdetail.series"), systemImage: "camera.on.rectangle")
                 }
                 PhotosPicker(selection: $quickPicks, maxSelectionCount: 20, matching: .images) {
                     Label(T("roomdetail.quick"), systemImage: "photo.stack")
@@ -189,7 +193,10 @@ struct RoomDetailView: View {
             }
         }
         .sheet(item: $editing) { item in
-            NavigationStack { ItemEditView(item: item) }
+            ItemPager(items: room.sortedItems, start: item)
+        }
+        .fullScreenCover(isPresented: $series) {
+            SeriesCaptureView(room: room)
         }
         .alert(T("roomdetail.rename"), isPresented: $renaming) {
             TextField(T("roomdetail.rename"), text: $newName)

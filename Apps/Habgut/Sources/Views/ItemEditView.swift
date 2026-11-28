@@ -24,6 +24,7 @@ struct ItemEditView: View {
     @State private var hasWarranty = false
     @State private var warranty = Date.now
     @State private var suggestion: ReceiptReader.Suggestion?
+    @State private var shared: SharedFile?
 
     var body: some View {
         Form {
@@ -99,8 +100,13 @@ struct ItemEditView: View {
                 Toggle(T("edit.warranty.known"), isOn: $hasWarranty)
                 if hasWarranty {
                     DatePicker(T("edit.warranty"), selection: $warranty, displayedComponents: .date)
-                    Text(T("edit.warranty.reminder", "\(WarrantyReminder.leadDays)"))
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    if warranty < Calendar.current.startOfDay(for: .now) {
+                        Label(T("edit.warranty.expired"), systemImage: "exclamationmark.circle")
+                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.red)
+                    } else {
+                        Text(T("edit.warranty.reminder", "\(WarrantyReminder.leadDays)"))
+                            .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
                 }
             } header: {
                 Text(T("edit.purchase"))
@@ -140,6 +146,20 @@ struct ItemEditView: View {
             }
 
             Section {
+                Button {
+                    let section = Export.Section(title: item.room?.name ?? "", items: [item])
+                    if let url = Export.writePDF(kind: .inventory, sections: [section], check: nil) { shared = SharedFile(url: url) }
+                } label: {
+                    Label(T("edit.pdf"), systemImage: "doc.richtext")
+                }
+                Button(action: duplicate) {
+                    Label(T("edit.duplicate"), systemImage: "plus.square.on.square")
+                }
+            } footer: {
+                Text(T("edit.duplicate.footer"))
+            }
+
+            Section {
                 Button(T("edit.delete"), role: .destructive) {
                     deleted = true
                     WarrantyReminder.cancel(item.id)
@@ -161,6 +181,7 @@ struct ItemEditView: View {
                 ScrollView { Image(uiImage: image).resizable().scaledToFit().padding() }
             }
         }
+        .shareSheet($shared)
         .onAppear(perform: fillFields)
         .onDisappear(perform: store)
         .onChange(of: photoPick) { _, pick in
@@ -216,6 +237,28 @@ struct ItemEditView: View {
         ownValue = item.ownNewValue.map(Amount.format) ?? ""
     }
 
+    /// Gleiches Stück noch einmal (z. B. zweiter Stuhl): alles außer Seriennummer und Beleg.
+    private func duplicate() {
+        let copy = Item(name: item.name, category: item.category)
+        copy.brandModel = item.brandModel
+        copy.quantity = item.quantity
+        copy.conditionRaw = item.conditionRaw
+        copy.aiLow = item.aiLow
+        copy.aiHigh = item.aiHigh
+        copy.aiConfidence = item.aiConfidence
+        copy.aiReason = item.aiReason
+        copy.aiValuable = item.aiValuable
+        copy.ownNewValue = item.ownNewValue
+        copy.purchasePrice = item.purchasePrice
+        copy.purchaseDate = item.purchaseDate
+        copy.photo = item.photo
+        context.insert(copy)
+        copy.room = item.room
+        try? context.save()
+        Haptics.success()
+        dismiss()
+    }
+
     private func apply(_ found: ReceiptReader.Suggestion) {
         if let value = found.date {
             date = value
@@ -256,4 +299,48 @@ struct ItemEditView: View {
         return Photo.small(image, maxSide: 1_400)
     }
 
+}
+
+/// Gegenstand-Seite mit Blättern zum vorigen und nächsten Eintrag des Raums.
+struct ItemPager: View {
+    @Environment(\.theme) private var theme
+    let items: [Item]
+    @State private var index: Int
+
+    init(items: [Item], start: Item) {
+        let list = items.contains(start) ? items : [start]
+        self.items = list
+        _index = State(initialValue: list.firstIndex(of: start) ?? 0)
+    }
+
+    private func step(_ delta: Int) {
+        var next = index + delta
+        while items.indices.contains(next), items[next].isDeleted { next += delta }
+        if items.indices.contains(next) { index = next }
+    }
+
+    var body: some View {
+        NavigationStack {
+            if items.indices.contains(index), !items[index].isDeleted {
+                ItemEditView(item: items[index])
+                    .id(items[index].id)
+                    .toolbar {
+                        if items.count > 1 {
+                            ToolbarItemGroup(placement: .bottomBar) {
+                                Button { step(-1) } label: { Image(systemName: "chevron.up") }
+                                    .disabled(index == 0)
+                                    .accessibilityLabel(T("pager.previous"))
+                                Spacer()
+                                Text(T("pager.position", "\(index + 1)", "\(items.count)"))
+                                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                Spacer()
+                                Button { step(1) } label: { Image(systemName: "chevron.down") }
+                                    .disabled(index >= items.count - 1)
+                                    .accessibilityLabel(T("pager.next"))
+                            }
+                        }
+                    }
+            }
+        }
+    }
 }
