@@ -133,7 +133,7 @@
 "week.today" = "Today";
 "week.platesCount" = "%d plates";
 "week.noPlates.title" = "No plate yet today";
-"week.noPlates.body" = "One photo is enough. It is sent briefly for analysis and not stored; everything else stays on your iPhone.";
+"week.noPlates.body" = "One photo is enough. It is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your plates and targets are saved only on your iPhone.";
 "next.label" = "Next up";
 "next.first" = "Snap your first plate";
 "next.today" = "Snap your first plate today";

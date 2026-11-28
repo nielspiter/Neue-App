@@ -133,7 +133,7 @@
 "week.today" = "Heute";
 "week.platesCount" = "%d Teller";
 "week.noPlates.title" = "Noch kein Teller heute";
-"week.noPlates.body" = "Ein Foto genügt. Es wird nur kurz zur Auswertung übertragen und nicht gespeichert; alles andere bleibt auf deinem iPhone.";
+"week.noPlates.body" = "Ein Foto genügt. Es wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Teller und Ziele speichert nur dein iPhone.";
 "next.label" = "Als Nächstes";
 "next.first" = "Fotografiere deinen ersten Teller";
 "next.today" = "Fotografiere deinen ersten Teller heute";
