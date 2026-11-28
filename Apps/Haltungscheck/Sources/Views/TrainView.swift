@@ -71,7 +71,7 @@ struct TrainView: View {
 
     /// Beide Wege gleich sichtbar: Foto mit KI-Fehlerliste oder Video, das auf dem iPhone bleibt (Bauvorgabe P1).
     private var waysCard: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 10) {
             wayTile(T("way.photo"), detail: T("way.photo.d"), symbol: "camera.fill", filled: true)
             wayTile(T("way.video"), detail: T("way.video.d"), symbol: "video.fill", filled: false)
         }
@@ -90,7 +90,7 @@ struct TrainView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
             .cardSurface()
         }
         .buttonStyle(.plain)

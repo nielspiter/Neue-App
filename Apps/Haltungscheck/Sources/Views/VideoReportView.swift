@@ -107,6 +107,10 @@ struct VideoReportView: View {
                     }
                     .padding(.top, 8)
 
+                if exercise == .squat, let depth = TechniqueMath.squatDepth(knee: output.keySample.angles[.knee]) {
+                    DepthLine(depth: depth)
+                }
+
                 if let startImage = output.startImage, let start = output.startSample {
                     HStack(alignment: .top, spacing: 12) {
                         PoseOverlayImage(image: startImage, pose: start.pose, results: [])

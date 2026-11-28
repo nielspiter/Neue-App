@@ -372,3 +372,8 @@
 "result.faults.kind" = "Assessment";
 "profile.experience" = "Experience";
 "result.forLevel" = "Explained for: %@";
+"depth.title" = "Depth reached";
+"depth.yes" = "yes";
+"depth.almost" = "almost";
+"depth.no" = "no";
+"picker.record" = "Record a video now (up to 20 s)";

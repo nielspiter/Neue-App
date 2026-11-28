@@ -104,6 +104,13 @@ final class HaltungscheckTests: XCTestCase {
         XCTAssertEqual(result.rangeText, "85–95°")
     }
 
+    func testSquatDepthLine() {
+        XCTAssertEqual(TechniqueMath.squatDepth(knee: 85), .yes)
+        XCTAssertEqual(TechniqueMath.squatDepth(knee: 110), .almost)
+        XCTAssertEqual(TechniqueMath.squatDepth(knee: 140), .no)
+        XCTAssertNil(TechniqueMath.squatDepth(knee: nil))
+    }
+
     func testDemoPosesForAllExercises() {
         // Jede Übung hat eine Skizze, die zur eigenen Position passt.
         for exercise in [Exercise.squat, .deadlift, .lunge, .overheadPress] {

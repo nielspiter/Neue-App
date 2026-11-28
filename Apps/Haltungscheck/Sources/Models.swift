@@ -114,6 +114,17 @@ enum TechniqueMath {
         return (max(center - 5, 0), min(center + 5, 180))
     }
 
+    enum Depth: String { case yes, almost, no }
+
+    /// Kniebeuge: Tiefe erreicht? Aus dem vom iPhone geschätzten Kniewinkel am tiefsten Punkt
+    /// (bis 100° ja, bis 115° knapp, sonst nein). Ohne Messung keine Aussage.
+    static func squatDepth(knee: Double?) -> Depth? {
+        guard let knee else { return nil }
+        if knee <= 100 { return .yes }
+        if knee <= 115 { return .almost }
+        return .no
+    }
+
     /// Wie viele Winkel mit Zielbereich im grünen Bereich liegen.
     static func hits(_ results: [AngleResult]) -> (inside: Int, total: Int) {
         let rated = results.filter { $0.check != nil }

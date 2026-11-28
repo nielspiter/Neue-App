@@ -95,6 +95,9 @@ Formwerk bewertet den Körperbau (Muskelgruppen, Körperfett-Spanne). Haltungsch
 Soll-Konzept und Punktzahl: `SOLL.md`.
 
 ## Wünsche an den Kern
+- Gratis-Zähler je Übung (`AccessGate` mit Schlüssel), damit die erste Auswertung jeder Übung gratis ist.
+- Haken im Foto-Ablauf vor dem Senden (`ScanFlowConfig.precheck`), damit das iPhone die Person erst selbst erkennt und
+  bei fehlender Erkennung ohne Übertragung absagt.
 - `ScanFlowView` mit vorgegebenen Bildern starten (ohne Kamera, aber mit Zustimmung, Gratis-Zähler und Bezahlseite):
   dann kann das Standbild aus der Video-Auswertung direkt die KI-Fehlerliste bekommen.
 - Zustimmung vor der ersten KI-Auswertung (Messlatte A21) kommt aus dem Kern (seit Kern-Runde 1, 5af485a); Haltungscheck baut sie nicht selbst.

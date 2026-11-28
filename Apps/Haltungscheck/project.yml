@@ -36,7 +36,8 @@ targets:
         CFBundleLocalizations: [de, en]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Haltungscheck nutzt die Kamera für Fotos deiner Übungsposition. Sie werden nur zur Auswertung übertragen und nur auf deinem iPhone gespeichert."
+        NSCameraUsageDescription: "Haltungscheck nutzt die Kamera für Fotos und Videos deiner Übung. Videos werden nur auf deinem iPhone ausgewertet; ein Foto wird zur Auswertung übertragen und von uns nicht gespeichert."
+        NSMicrophoneUsageDescription: "Beim Aufnehmen eines Videos zeichnet iOS den Ton mit auf. Haltungscheck wertet den Ton nicht aus, und das Video verlässt dein iPhone nicht."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

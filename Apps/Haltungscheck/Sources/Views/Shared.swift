@@ -332,3 +332,37 @@ struct PoseSketch: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Erste Zeile bei der Kniebeuge: Tiefe erreicht ja, knapp oder nein.
+struct DepthLine: View {
+    @Environment(\.theme) private var theme
+    let depth: TechniqueMath.Depth
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol).font(.title3).foregroundStyle(color)
+            Text(T("depth.title")).font(theme.font(.headline))
+            Spacer()
+            Text(T("depth.\(depth.rawValue)")).font(theme.heading(.headline)).foregroundStyle(color)
+        }
+        .padding(14)
+        .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var symbol: String {
+        switch depth {
+        case .yes: return "checkmark.circle.fill"
+        case .almost: return "minus.circle.fill"
+        case .no: return "xmark.circle.fill"
+        }
+    }
+
+    private var color: Color {
+        switch depth {
+        case .yes: return .green
+        case .almost: return .orange
+        case .no: return .red
+        }
+    }
+}

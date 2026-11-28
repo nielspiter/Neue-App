@@ -372,3 +372,8 @@
 "result.faults.kind" = "Einschätzung";
 "profile.experience" = "Erfahrung";
 "result.forLevel" = "Erklärt für: %@";
+"depth.title" = "Tiefe erreicht";
+"depth.yes" = "ja";
+"depth.almost" = "knapp";
+"depth.no" = "nein";
+"picker.record" = "Video jetzt aufnehmen (bis 20 s)";

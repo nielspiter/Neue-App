@@ -124,6 +124,7 @@ struct ExercisePickerSheet: View {
     @State private var videoItem: PhotosPickerItem?
     @State private var loadingVideo = false
     @State private var videoFailed = false
+    @State private var recording = false
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -172,12 +173,27 @@ struct ExercisePickerSheet: View {
                     }
                     .buttonStyle(.secondary)
                     .disabled(loadingVideo)
+                    if VideoRecorder.isAvailable {
+                        Button {
+                            recording = true
+                        } label: {
+                            Label(T("picker.record"), systemImage: "record.circle")
+                        }
+                        .font(.subheadline.weight(.semibold))
+                    }
                     Text(T("picker.video.d")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 .disabled(selected == nil)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
                 .background(.bar)
+            }
+            .fullScreenCover(isPresented: $recording) {
+                VideoRecorder { movie in
+                    recording = false
+                    if let movie, let exercise = selected { onVideo(exercise, movie) }
+                }
+                .ignoresSafeArea()
             }
             .alert(T("video.fail.read"), isPresented: $videoFailed) {
                 Button(T("common.close"), role: .cancel) {}

@@ -59,6 +59,18 @@ Gymscore und Kemtai wurden nicht geöffnet und sind nicht bewertet; wird nachrec
 | P6 | Sicherheit: „ersetzt keinen Trainer“, „bei Schmerz abbrechen“, kein Rat bei Schmerzen | Sätze stehen am Ergebnis; Eingabe „tut weh“ führt zu Abbruch-Hinweis, nicht zu einem Tipp | **erfüllt am Code.** Schmerz-Frage, `PainCard`, KI setzt `pain_flag` und gibt dann keine Übungen; Hinweis keine medizinische Beratung |
 | P7 | Erkennung muss sitzen: Die App findet die Person verlässlich oder sagt klar, dass sie sie nicht findet | Testreihe mit 20 Fotos je Übung: keine Auswertung ohne erkannte Person, keine stumme Fehlmessung | **teilweise.** Ohne sichere Erkennung keine Gradzahl, nur Worte; Testreihe mit 20 Fotos je Übung steht aus |
 
+## 3b. Aus dem Funktionsvergleich (Runde 3)
+
+| Nr. | Punkt | Stand |
+| --- | --- | --- |
+| P8 | Kniebeuge: erste Zeile „Tiefe erreicht: ja, knapp, nein“ (Vorbild SquatEye) | **gebaut.** `DepthLine` aus dem vom iPhone geschätzten Kniewinkel (bis 100° ja, bis 115° knapp), Foto- und Video-Weg; ohne Messung keine Zeile |
+| P9 | Video auch in der App aufnehmen | **gebaut.** `VideoRecorder` (bis 20 s) in der Übungswahl; Video bleibt auf dem iPhone |
+| P10 | Erste Auswertung je Übung gratis, ohne Konto (Vorbild VeraLift) | **teilweise.** Kein Konto; 3 Gratis-Auswertungen gesamt, Video-Weg immer gratis. „Je Übung“ braucht einen Zähler im Kern (Wunsch in `APP.md`) |
+| P11 | Aufbau-Prüfung vor der Auswertung (Vorbild SetBuddy) | **teilweise.** Video-Weg prüft die Erkennung vor jeder Aussage; beim Foto-Weg prüft erst die KI. Eine Prüfung auf dem iPhone vor dem Senden braucht einen Haken im Kern-Ablauf (Wunsch in `APP.md`) |
+
+Weglassen laut Vergleich: Punktzahl und Rang (erledigt), Echtzeit-Zählen, andere Sportarten, Sätze zu Verletzungen.
+Der 4-Wochen-Fahrplan bleibt als Technik-Fahrplan (Prüfen, Korrektur üben, Neu prüfen), kein Trainingsplan mit Sätzen und Gewichten.
+
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |

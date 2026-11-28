@@ -102,6 +102,9 @@ struct TechniqueResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 photo
+                if exercise == .squat, let depth = TechniqueMath.squatDepth(knee: results.first { $0.joint == .knee }?.degrees) {
+                    DepthLine(depth: depth)
+                }
                 if !isDemo, images.count > 1 { extraPhotos }
                 if analysis.painFlag {
                     PainCard(text: analysis.safetyNote.isEmpty ? T("pain.result") : analysis.safetyNote)
@@ -202,8 +205,8 @@ struct TechniqueResultView: View {
 
     private var hero: some View {
         Card {
-            HStack(spacing: 16) {
-                FaultCountBadge(count: analysis.sortedFaults.count, size: 72)
+            HStack(alignment: .top, spacing: 16) {
+                FaultCountBadge(count: analysis.sortedFaults.count, size: 64)
                 VStack(alignment: .leading, spacing: 6) {
                     Label(exercise.title, systemImage: exercise.symbol)
                         .font(.caption.weight(.semibold))
