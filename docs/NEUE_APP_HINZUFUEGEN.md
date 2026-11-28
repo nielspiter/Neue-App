@@ -134,6 +134,9 @@ Diese Punkte gelten ohne Änderung an der App für alle Apps:
   „Trotzdem auswerten“). Abschalten: `ScanFlowConfig(checksPhotoQuality: false)`.
 - **Gleiche Fotos, gleiches Ergebnis (A9):** Ergebnisse werden je Foto 14 Tage auf dem iPhone gespeichert; ein
   gespeichertes Ergebnis kostet keine Gratis-Auswertung. Der Proxy verlangt von jedem Rezept gleichbleibende Antworten.
+- Kontrollfotos und andere Abläufe, die nie etwas kosten sollen: `ScanFlowConfig(isFreeOfCharge: true)` (startet auch
+  ohne Abo und nach verbrauchten Gratis-Auswertungen, zählt nicht mit).
+- Vorhandene Bilder statt Kamera: `ScanFlowView(config:, presetImages: [bild], …)` (Standbild aus Video, altes Foto).
 - Kein künstliches Warten mehr bei der Auswertung; der Fragebogen speichert nach jeder Frage.
 
 Diese Bausteine muss jede App selbst einbauen (in ihrer Ergebnis-Ansicht, in eigener Anordnung):

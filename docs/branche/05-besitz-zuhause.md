@@ -1,11 +1,13 @@
 # Branchenanalyse: Besitz, Werte und Zuhause (Stand 2026-11-28)
 
+**Nachrecherche 2026-11-28 abends:** Leichtraum und Handfest sind jetzt mit geöffneten Seiten belegt (17 Seiten: Tody, Sweepy, Decluttify, Clean my Room AI, Declutter: AI Cleaning Plan; FixIQ, SnapScope, Fix AI, BauBudget, TruePrice, SimplyWise samt Trustpilot, RenovMate, Rechnungsprüfer, MyHammer-App). Neu: Bei Handfest gibt es mit BauBudget einen deutschen Gegner mit fast gleichem Konzept; bei Leichtraum scheitern die Foto-Apps an den Grundlagen (3,2 und 3,8 Sterne). Fundwert, Möbelwert, Habgut unverändert.
+
 **Wichtiger Hinweis zur Datenlage.** Während der Recherche war das Kontingent für das Öffnen von Webseiten aufgebraucht (es wird von allen Recherche-Agenten geteilt). Deshalb gilt in dieser Datei:
 
 - **"geöffnet"** = Seite wurde wirklich gelesen. Zahlen stammen von dort.
 - **"nur Suchtreffer"** = die App oder Seite ist in der Suche aufgetaucht, konnte aber nicht geöffnet werden. Dann stehen dort keine Zahlen, sondern "nicht gefunden".
 
-Gut belegt sind **Fundwert**, **Möbelwert** und **Habgut**. Dünn belegt sind **Leichtraum** (nur eine Konkurrenz-Seite geöffnet) und **Handfest** (keine Konkurrenz-Seite geöffnet). Für diese beiden sollte die Recherche nachgeholt werden, bevor das Soll-Konzept festgeschrieben wird.
+Gut belegt sind **Fundwert**, **Möbelwert**, **Habgut** und seit der Nachrecherche auch **Leichtraum**. Bei **Handfest** ist das Angebot der Konkurrenz belegt, Nutzerstimmen zu den Apps für Privatleute fehlen aber, weil diese Apps kaum Nutzer haben.
 
 Die Abschnitte "Für unser Soll-Konzept" sind meine Schlussfolgerungen aus den Funden, keine Zitate.
 
@@ -245,62 +247,80 @@ In der Suche tauchten außerdem viele neue KI-Inventar-Apps auf (Homvi, Hometric
 
 ## Leichtraum: Zimmer fotografieren, Ausmist-Plan in 15-Minuten-Aufgaben
 
-**Datenlage dünn:** Nur die Seite von Clutterfree konnte geöffnet werden. Alle anderen Zeilen sind Suchtreffer ohne Zahlen.
+**Datenlage nach der Nachrecherche: brauchbar.** Sechs Store-Seiten geöffnet (Clutterfree, Tody, Sweepy, Decluttify, Clean my Room AI, Declutter: AI Cleaning Plan). Die Seite mit Tody-Bewertungen bei grand-screen.com ließ sich nicht laden. Reddit wurde nicht geöffnet.
 
 ### Konkurrenz
 
 | App | Anbieter | Bewertung | Preis/Bezahlmodell | Stärke | Schwäche | Quelle |
 |---|---|---|---|---|---|---|
-| Clutterfree | Becoming Minimalist LLC | 3,4 / 108 Bewertungen (US) | 14 Tage Test, dann Pflicht-Abo: 3,99 USD/Monat oder 29,99 USD/Jahr | Plan Raum für Raum nach eigenem Grundriss, Fortschritt, Abzeichen, Spenden-Protokoll, Fotos | Hakelig, Foto-Galerie langsam, Fotos nicht löschbar; Testphase läuft ab, auch wenn man die App nie geöffnet hat; Widerspruch 7 gegen 14 Tage; App hing beim Start | apps.apple.com/us/app/clutterfree/id1496816049 (geöffnet; sichtbare Bewertungen von 2020) |
-| Tody | nicht gefunden | nicht gefunden | nicht gefunden | Bekannter Putzplaner (kein Ausmisten) | Kein Foto, keine KI | nur Suchtreffer |
-| Sweepy | nicht gefunden | nicht gefunden | nicht gefunden | Putzplan für Haushalte | Kein Ausmisten per Foto | nur Suchtreffer |
-| Decluttify - Cleanup Your Home | nicht gefunden | nicht gefunden | nicht gefunden | KI-Ausmist-App | nicht geprüft | nur Suchtreffer |
-| Declutter: AI Home Organizer / Declutter - House Organizer | nicht gefunden | nicht gefunden | nicht gefunden | KI-Ausmist-Apps | nicht geprüft | nur Suchtreffer |
-| Clean my Room AI | nicht gefunden | nicht gefunden | nicht gefunden | Foto vom Zimmer, Schritt-Plan | nicht geprüft | nur Suchtreffer |
+| Tody | LoopLoop (Looploop IVS) | 4,8 / 11.000 Bewertungen (US) | Kostenlos laden; Käufe: Premium Solo 9,99 USD, Duo 24,99, Family 39,99, Team 79,99 (Zeitraum auf der Seite nicht genannt) | Putzen nach Bedarf statt nach Datum, Farben zeigen, wo es am nötigsten ist; keine Fristen, kein Alarm-Zwang; Haushalt teilen | Kein Foto, keine KI, kein Ausmisten. Eine Nutzerin: die App "bosses me around" und überfordert manchmal | apps.apple.com/us/app/-/id595339588 [geöffnet] |
+| Sweepy: Home Cleaning Schedule | Appsent US | 4,7 / 11.000 Bewertungen (US) | Monat 3,99 USD, Jahr 19,99 USD, 3 Tage Test; Gratis-Stufe vorhanden (Grenzen nicht genannt) | Tagesplan je Person, Münzen, Serien, Rangliste; von Menschen mit ADHS ausdrücklich gelobt | Einrichten ist mühsam ("a little tedious adding all the tasks for each room"); kein Foto, kein Ausmisten | apps.apple.com/us/app/id1498897320 [geöffnet] |
+| Clutterfree | Becoming Minimalist LLC | 3,4 / 108 Bewertungen (US) | 14 Tage Test, dann Pflicht-Abo: 3,99 USD/Monat oder 29,99 USD/Jahr | Plan Raum für Raum, Fortschritt, Abzeichen, Spenden-Protokoll | Hakelig, Fotos nicht löschbar, Testphase läuft ungenutzt ab, Widerspruch 7 gegen 14 Tage | apps.apple.com/us/app/clutterfree/id1496816049 [geöffnet] |
+| Decluttify - Cleanup Your Home | Asana Rebel GmbH (deutscher Anbieter) | 3,2 / 53 Bewertungen (US) | Käufe "Premium" 12,99 und 59,99 USD (Zeitraum nicht genannt); eine Nutzerin berichtet von 23 USD pro Monat | Raum per KI scannen, Gegenstände erkennen, Wischen für behalten/verkaufen/recyceln, Listen zum Verkaufen und Spenden | "Confusing": keine Erklärung, Aufgaben nach der Analyse nicht wiederzufinden, nichts abhakbar, erkannte Dinge nicht änder- oder löschbar, Gegenstände falsch erkannt, Abbuchungen nach Kündigung; Daten werden laut Datenschutzschild zum Verfolgen genutzt | apps.apple.com/us/app/id6752301718 [geöffnet] |
+| Declutter: AI Cleaning Plan (ADHD Chores Schedule) | Emir Arikan | 3,8 / nur 5 Bewertungen | Woche 6,99 USD, Monat 24,99 USD, Jahr 49,99 ("halber Preis") bis 99,99 USD | Kommt unserem Konzept am nächsten: Foto, Schritt-Aufgaben, Mini-Aufgaben für schwache Tage, Zeit-Einheiten, Serien, Vorher/Nachher-Archiv, einzelnen Bildbereich planen | Sehr teuer; einzige sichtbare Bewertung: "25$ per month and no free trial? you must be kidding me" | apps.apple.com/app/id6757100915 [geöffnet] |
+| Clean my Room AI | Rick-y Media AB | 4,1 / 71 Bewertungen | Woche 4,99 oder 19,99 USD, Jahr 39,99 USD; ohne Abo geht nichts (harte Schranke) | Erzeugt aus dem Foto ein Bild des aufgeräumten Zimmers | Kein Plan, nur ein Wunschbild; "you have to pay to do any thing", "I cannot even take a picture" | apps.apple.com/us/app/clean-my-room-ai/id6744248039 [geöffnet] |
 
-Auffällig in der Suche: mehrere Apps richten sich ausdrücklich an Menschen mit ADHS ("Nudge: ADHD Cleaning Coach", "Peachy: ADHD Cleaning Routine", "Clean Schedule for ADHD"). Das ist offenbar eine gefragte Zielgruppe. Inhalte nicht geprüft.
+Weiter nur als Suchtreffer gesehen: "Nudge: ADHD Cleaning Coach", "Peachy: ADHD Cleaning Routine", "Clean Schedule for ADHD". Die ADHS-Zielgruppe ist belegt: Zwei der vier sichtbaren Sweepy-Bewertungen nennen ADHS, und "Declutter: AI Cleaning Plan" trägt ADHS im Untertitel.
 
-### Was Nutzer loben (nur Clutterfree belegt)
-- Anpassung an die eigene Wohnung, vollständige Aufgabenlisten je Raum, schönes Design.
-- Wunsch nach mehr davon: eine Erinnerung an das eigene "Warum" und Belohnungen je Raum.
+### Was Nutzer loben
+- Kleine Schritte: "breaking tasks into smaller steps" hält bei der Stange (Sweepy).
+- Hilfe gegen Vergessen und Überforderung bei ADHS (Sweepy, zweimal).
+- Spielerisches im Haushalt: Kinder wetteifern, weniger Streit um Aufgaben (Sweepy).
+- Anzeige nach Bedarf statt starrer Termine (Tody): man sieht, wo es am nötigsten ist.
+- Bei Decluttify wird die erste Analyse des Raums gelobt, ebenso die problemlose Erstattung.
+- Clutterfree: Anpassung an die eigene Wohnung; Wunsch nach Erinnerung an das eigene "Warum".
 
-### Was Nutzer hassen (nur Clutterfree belegt)
-- Pflicht-Abo nach der Testphase ohne jede kostenlose Stufe: "Any app that wastes my time is not getting my money." Gewünscht wird Einmalkauf oder Gratis-Stufe.
-- Testphase, die ungenutzt abläuft und die bereits eingerichtete Wohnung sperrt.
-- Fotofunktion, die nicht zuverlässig läuft.
+### Was Nutzer hassen
+- **Der Plan ist nach der Analyse weg oder nicht bedienbar** (Decluttify): "I couldn't find how to get back to them after the initial analysis", nichts abhakbar, "no options delete an item or change it in any way", "no plan beyond what you swipe left or right".
+- **Falsch erkannte Gegenstände** (Decluttify): "could not identify the items in my room correctly".
+- **Preis ohne Probe**: 25 USD im Monat ohne Testphase (Declutter: AI Cleaning Plan); alles hinter der Schranke (Clean my Room AI).
+- **Abbuchungen nach Kündigung** und ein höherer Betrag als beschrieben (Decluttify).
+- **Mühsames Einrichten** von Räumen und Aufgaben (Sweepy).
+- **Bevormundender Ton** (Tody: "bosses me around").
+- Clutterfree: Pflicht-Abo, ungenutzt ablaufende Testphase, unzuverlässige Fotofunktion.
 
 ### Rangfolge der Konkurrenz und größte Lücke
-Eine belastbare Rangfolge ist mit dieser Datenlage **nicht möglich**. Sicher ist nur: Die bekannteste Ausmist-App (Clutterfree) hat mit 3,4 Sternen eine schwache Bewertung und arbeitet mit Listen statt mit Fotos; Tody und Sweepy sind Putzplaner, keine Ausmist-Helfer.
+1. **Sweepy** und **Tody**: mit je 11.000 Bewertungen und 4,7 bis 4,8 Sternen die klaren Platzhirsche, aber reine Putzplaner ohne Foto.
+2. **Declutter: AI Cleaning Plan**: fast unser Konzept, aber praktisch ohne Nutzer und viel zu teuer.
+3. **Decluttify**: bekannter Anbieter, gute Idee (Wischen je Gegenstand), mit 3,2 Sternen an den Grundlagen gescheitert.
+4. **Clutterfree**: Listen statt Fotos, 3,4 Sterne.
+5. **Clean my Room AI**: anderes Versprechen (Wunschbild statt Plan).
 
-**Vermutete Lücke (Schätzung):** Ein Plan, der aus dem Foto des eigenen Zimmers entsteht und in sehr kleine Schritte zerlegt ist, mit verlässlichem Vorher/Nachher. Ob die neuen KI-Apps das schon gut lösen, ist offen.
+**Größte Lücke (jetzt belegt):** Foto-Ausmist-Apps gibt es, aber keine funktioniert verlässlich und fair. Die beiden echten Foto-Apps liegen bei 3,2 und 3,8 Sternen. Wer einen Plan liefert, der bleibt, sich abhaken und ändern lässt, und dafür einen Preis in der Nähe der Putzplaner nimmt (20 bis 30 USD im Jahr statt 50 bis 100), hat keinen ernsthaften Gegner.
 
 ### Für unser Soll-Konzept: Pflicht / Vorsprung / Vermeiden
 
 **Pflicht**
 - Foto rein, konkrete Aufgaben raus, die sich auf sichtbare Dinge im Bild beziehen.
-- Kleine Schritte mit Zeitangabe (15 Minuten) und Abhaken.
+- **Der Plan bleibt**: jederzeit wiederzufinden, Aufgaben abhakbar, erkannte Dinge änder- und löschbar (genau daran scheitert Decluttify).
+- Kleine Schritte mit Zeitangabe (15 Minuten) und Mini-Aufgaben für schwache Tage.
 - Vorher/Nachher-Fotos, die zuverlässig gespeichert und auch gelöscht werden können.
 - Fortschritt und Serien (liefert unser Kern schon).
+- Kurze Erklärung beim ersten Start, was nach dem Foto passiert.
 
 **Vorsprung**
-- Einstieg ohne langes Einrichten: ein Foto genügt für die erste Aufgabe.
-- Erinnerung an das eigene Ziel und Belohnung je fertigem Raum (ausdrücklich gewünscht).
-- Entscheidungshilfe je Gegenstand: behalten, spenden, verkaufen, weg; mit Verweis auf Fundwert/Möbelwert, wenn etwas wertvoll aussieht.
-- Freundlicher Ton ohne Beschämung; kurze Aufgaben für Menschen, die schnell überfordert sind.
+- Einstieg ohne Einrichten: ein Foto genügt, kein Anlegen von Räumen und Aufgaben (Gegenentwurf zu Sweepy).
+- Erster vollständiger Plan kostenlos; Jahrespreis nahe an Sweepy (19,99 USD) statt an den KI-Apps (49,99 bis 99,99 USD).
+- Entscheidungshilfe je Gegenstand: behalten, spenden, verkaufen, weg; mit Verweis auf Fundwert/Möbelwert.
+- Freundlicher Ton ohne Befehle und ohne Beschämung; ausdrücklich auch für Menschen mit ADHS geeignet, ohne etwas Medizinisches zu versprechen.
+- Erinnerung an das eigene Ziel und Belohnung je fertigem Raum.
+- Fotos bleiben auf dem Gerät, kein Verfolgen (Decluttify verfolgt laut eigenem Schild).
 
 **Vermeiden**
-- Testphase, die ohne Nutzung abläuft und Eingerichtetes sperrt.
-- Unterschiedliche Angaben zur Testdauer in Store und App.
+- Ein erzeugtes Bild vom "aufgeräumten Zimmer" als Hauptergebnis: sieht nett aus, hilft nicht.
+- Hoher Monatspreis ohne Probe; alles hinter der Schranke.
+- Testphase, die ohne Nutzung abläuft; unterschiedliche Angaben zur Testdauer in Store und App.
+- Bevormundender Ton, wertende Kommentare über Unordnung.
 - Fotos anderer Menschen oder private Dokumente im Bild ungefragt auswerten oder speichern.
-- Wertende Kommentare über Unordnung.
 
 ### Quellen
-- https://apps.apple.com/us/app/clutterfree/id1496816049 (geöffnet)
-- https://apps.apple.com/us/app/id6752301718 (Decluttify, nur Suchtreffer)
-- https://apps.apple.com/app/id6757100915 (Declutter: AI Home Organizer, nur Suchtreffer)
-- https://apps.apple.com/us/app/clean-my-room-ai/id6744248039 (nur Suchtreffer)
-- https://apps.apple.com/us/app/id1498897320 (Sweepy, nur Suchtreffer)
-- https://grand-screen.com/apps/tody-smarter-cleaning/reviews/ (Tody, nur Suchtreffer)
+- https://apps.apple.com/us/app/-/id595339588 (Tody) [geöffnet]
+- https://apps.apple.com/us/app/id1498897320 (Sweepy) [geöffnet]
+- https://apps.apple.com/us/app/clutterfree/id1496816049 (Clutterfree) [geöffnet]
+- https://apps.apple.com/us/app/id6752301718 (Decluttify) [geöffnet]
+- https://apps.apple.com/app/id6757100915 (Declutter: AI Cleaning Plan) [geöffnet]
+- https://apps.apple.com/us/app/clean-my-room-ai/id6744248039 (Clean my Room AI) [geöffnet]
+- https://grand-screen.com/apps/tody-smarter-cleaning/reviews/ (Seite ließ sich nicht laden)
 - https://justuseapp.com/en/app/1498897320/sweepy-home-cleaning-schedule/reviews (nur Suchtreffer)
 - https://clean.email/blog/email-management/best-decluttering-apps (nur Suchtreffer)
 
@@ -308,60 +328,85 @@ Eine belastbare Rangfolge ist mit dieser Datenlage **nicht möglich**. Sicher is
 
 ## Handfest: Schaden fotografieren, Handwerker-Kosten schätzen, Angebot prüfen
 
-**Datenlage sehr dünn:** Keine Konkurrenz-Seite konnte geöffnet werden. Die Tabelle zeigt nur, welche Apps es laut Suche gibt. Bewertungen, Preise und Nutzerstimmen: **nicht gefunden**. Dieser Abschnitt muss nachrecherchiert werden.
+**Datenlage nach der Nachrecherche: Angebot belegt, Nutzerstimmen fehlen weiter.** Elf Seiten geöffnet. Die Apps für Privatleute haben fast alle keine oder nur 1 bis 7 Bewertungen, deshalb gibt es dort keine Nutzerstimmen zu lesen. Echte Stimmen gibt es nur zu SimplyWise (Werkzeug für Handwerker) und zur MyHammer-App. Die Seite des MyHammer-Preisradars ließ sich nicht öffnen.
 
 ### Konkurrenz
 
 | App | Anbieter | Bewertung | Preis/Bezahlmodell | Stärke | Schwäche | Quelle |
 |---|---|---|---|---|---|---|
-| FixIQ | nicht gefunden | nicht gefunden | nicht gefunden | nicht geprüft | nicht geprüft | apps.apple.com/us/app/fixiq/id6759009991 (nur Suchtreffer) |
-| SnapScope: AI Bid Estimator | nicht gefunden | nicht gefunden | nicht gefunden | Dem Namen nach Kostenschätzung per Foto | nicht geprüft | apps.apple.com/us/app/id6755597475 (nur Suchtreffer) |
-| Fix AI - Repair & Home Design | nicht gefunden | nicht gefunden | nicht gefunden | nicht geprüft | nicht geprüft | apps.apple.com/us/app/-/id6746446379 (nur Suchtreffer) |
-| RepairValueAI, Estimr, Snap Repair, HandyAI, AI Repair Guide | nicht gefunden | nicht gefunden | nicht gefunden | Viele junge KI-Apps mit ähnlichem Versprechen | nicht geprüft | nur Suchtreffer |
-| TruePrice (Angebot prüfen) | nicht gefunden | nicht gefunden | nicht gefunden | Dem Suchtreffer nach Prüfung von Handwerker-Angeboten | nicht geprüft | producthunt.com/products/trueprice (nur Suchtreffer) |
-| BauBudget KI (deutsch) | nicht gefunden | nicht gefunden | nicht gefunden | Deutschsprachige KI-Kosten-App | nicht geprüft | apps.apple.com/us/app/baubudget-ki/id6756772350 (nur Suchtreffer) |
-| MyHammer Preisradar | MyHammer | nicht gefunden | Kostenlos im Netz | Preisübersichten je Handwerksleistung für Deutschland | Kein Foto, kein Bezug zum eigenen Schaden | my-hammer.de/preisradar (nur Suchtreffer) |
-| Angi / Thumbtack (USA) | Angi / Thumbtack | nicht gefunden | Kostenlos für Kunden | Vermittlung, Kostenratgeber | Ziel ist Vermittlung, nicht neutrale Prüfung | nur Suchtreffer |
+| BauBudget: Baukosten (Untertitel "Renovierung & Angebot prüfen") | Jörg Balters, Düsseldorf | 5,0 / nur 1 Bewertung (deutscher Store) | Kostenlos laden; ein Kauf: 6 Monate für 29,99 EUR. Angebotsprüfung, unbegrenzte Kalkulationen und PDF nur bezahlt | **Fast genau unser Konzept, auf Deutsch**: Foto zu Kostenschätzung (Arbeiten, Material, Arbeitszeit), Angebot als Bild oder PDF prüfen (Vollständigkeit, Plausibilität, Preisniveau, fehlende Posten, offene Fragen), Stundensätze für Geselle und Meister einstellbar | Praktisch ohne Nutzer; Store-Sprache als Englisch angegeben; erst seit Dezember 2025 im Store | apps.apple.com/de/app/baubudget-ki/id6756772350 [geöffnet] |
+| FixIQ - AI Home Repair Diagnosis | ARKA Systems LLC | zu wenige Bewertungen | Monat 12,99 USD, Jahr 99,99 USD. Gratis: Diagnose mit Schweregrad, Sicherheitsstufe ("confidence score"), mögliche Ursachen, Sofortmaßnahmen, Rat "Fachbetrieb ja/nein". Bezahlt: Reparatur-Schritte, Kosten selbst gemacht gegen Fachbetrieb, Werkzeug- und Teileliste, Verlauf | Großzügige Gratis-Stufe; sagt, wann man aufhören soll ("stop conditions"); Fotos werden laut Anbieter nicht gespeichert | Die Kosten, also das, was man eigentlich wissen will, liegen hinter der Schranke; teuer; Schaltfläche "Find Pros" (Vermittlung) | apps.apple.com/us/app/fixiq/id6759009991 [geöffnet] |
+| Fix AI - Repair & Home Design | Ceyhun Muftuoglu | zu wenige Bewertungen | Woche 3,99 USD, Jahr 39,99 USD; eigene Abos für Betriebe (Monat 9,99, Jahr 49,99 USD) | Schaden-Scan, Preisschätzung, Reparatur-Schritte, Liste eigener Geräte mit Garantien | Betriebe können sich als "Featured Repairers" einkaufen: Interessenkonflikt; Wochen-Abo | apps.apple.com/us/app/-/id6746446379 [geöffnet] |
+| TruePrice (Web-Dienst, USA) | Anbieter nicht genannt (truepricehq.com) | keine Bewertungen, 2 Follower bei Product Hunt | Kostenlos, ohne Anmeldung | Angebot hochladen, "See if it's fair in 30 seconds"; 15 Gewerke; Vergleich mit Richtwerten für über 700 US-Städte; wirbt mit "sells no leads" | Kein Nachweis, dass es jemand nutzt; hat trotzdem ein Handwerker-Verzeichnis; nur USA | producthunt.com/products/trueprice/reviews [geöffnet] |
+| SimplyWise: Cost Estimator | SimplyWise, Inc. | 4,8 / 44.000 Bewertungen (US), 18+; Trustpilot 4,8 / 94 Bewertungen | Käufe von 9,99 bis 299,99 USD (Zeiträume nicht genannt), 7 Tage Test | Der große Name: Foto der Baustelle zu Kostenaufstellung nach Material und Arbeit, PDF-Angebot. Materialpreise laut Nutzern "impressively accurate" (nahe an Lowe's und Home Depot) | **Für Handwerker gebaut, nicht für Kunden.** Wunsch nach besseren regionalen Preisen; E-Mail-Versand fällt aus | apps.apple.com/us/app/6670619664, au.trustpilot.com/review/simplywise.com [beide geöffnet] |
+| SnapScope: Cost Estimator | Clement Baudet | 4,9 / nur 7 Bewertungen, 13+ | "Pro Access" 29,99 und 199,99 USD | Foto zu Leistungsverzeichnis, fragt nach, lässt Fehler korrigieren | Ebenfalls Werkzeug für Handwerker (Angebote schreiben), nicht für Kunden | apps.apple.com/us/app/id6755597475 [geöffnet] |
+| RenovMate | Aydin Can Polatkan | zu wenige Bewertungen (deutscher Store) | Gratis mit 1 Projekt und Werbung; Plus 9,99 EUR einmalig; Pro 11,99 EUR/Monat oder 99,99 EUR/Jahr | Renovierung verwalten, Handwerker-Angebote nebeneinander vergleichen, KI-Helfer für Kosten und Förderungen | Projektverwaltung, keine Foto-Schätzung; keine Nutzer erkennbar | apps.apple.com/de/app/renovmate/id6753132865 [geöffnet] |
+| Rechnungsprüfer (Kfz-Werkstatt, Schweiz) | Artem Ivanov | zu wenige Bewertungen | 2,00 CHF je geprüfter Rechnung, kein Abo, kein Konto | Nachbar-Nische als Vorbild: Rechnung fotografieren, jeder Posten bekommt "fair / hoch / überteuert" | Nur Auto; keine Nutzer erkennbar | apps.apple.com/ch/app/rechnungsprüfer/id6757395906 [geöffnet] |
+| MyHammer Handwerkersuche (App) | MyHammer GmbH | 4,6 / 7.138 Bewertungen (deutscher Store) | Kostenlos für Kunden; Handwerker zahlen Kontaktgebühren | Bekannteste deutsche Marke, geprüfte Profile, Angebote einholen | Vermittler: verdient an Kontakten. Die App-Seite erwähnt keine Preisschätzung. Ein Handwerker: "Katastrophales Preis-Leistungs-Verhältnis" (Kontaktgebühren) | apps.apple.com/DE/app/id839535874 [geöffnet] |
+| MyHammer Preisradar (Web) | MyHammer | nicht gefunden | nicht gefunden | Laut Suchtreffer-Titel "Preisinformationen für jede Dienstleistung" | Inhalt nicht prüfbar | my-hammer.de/preisradar (Seite ließ sich nicht laden) |
+
+Weiter nur als Suchtreffer gesehen: Estimr, Handoff Construction Estimator, Cost Estimator - Construction+, JAMB, HomeMD AI, Pic2Quote, InspectReply AI. Das Forum bau.de enthält zu MyHammer nur einzelne abfällige Sätze von 2005 und ist als Quelle wertlos.
 
 ### Was Nutzer loben
-Nicht gefunden (keine Seite geöffnet).
+Nur zu SimplyWise belegt (Handwerker, nicht Kunden):
+- Treffende Materialpreise, Kostenaufstellung in unter 30 Minuten: "removed the guesswork".
+- Das Abo habe sich "on the first couple of estimates" bezahlt gemacht.
+- Schätzung in normaler Sprache nachbessern können.
+- Entwickler antwortet auf jede Bewertung.
+
+Für die Apps, die sich an Privatleute richten: **nicht gefunden** (keine geschriebenen Bewertungen vorhanden).
 
 ### Was Nutzer hassen
-Nicht gefunden (keine Seite geöffnet).
+- SimplyWise: fehlende regionale Preise, fehlender PDF-Export (früher), E-Mail-Versand fällt aus, Bild-Erzeugung unzuverlässig.
+- MyHammer (Sicht der Kunden): unübersichtlich, keine Übersicht der Angebote zu einem Auftrag.
+- Für die Kunden-Apps: **nicht gefunden**.
 
 ### Rangfolge der Konkurrenz und größte Lücke
-Eine Rangfolge ist **nicht möglich**. Beobachtung aus den Suchtreffern: Es gibt viele sehr junge KI-Apps (App-Store-Nummern aus 2025/2026) und keine erkennbar etablierte Marke. In Deutschland sind die bekannten Namen Vermittler (MyHammer, Check24), die an der Vermittlung verdienen.
+1. **SimplyWise**: einzige App mit echter Nutzerbasis und Beleg, dass Foto-Kostenschätzung brauchbar sein kann. Steht aber auf der Seite der Handwerker.
+2. **BauBudget**: unser direktester Gegner in Deutschland (Foto-Schätzung plus Angebotsprüfung), noch ohne Nutzer.
+3. **FixIQ**: bestes Muster für den Einstieg (Diagnose gratis), aber teuer und mit Vermittlung.
+4. **TruePrice**: zeigt, dass "Angebot prüfen, ohne Vermittlung" als Versprechen schon existiert, nur in den USA.
+5. **MyHammer**: bekannteste Marke, anderes Geschäft.
 
-**Vermutete Lücke (Schätzung):** Eine neutrale Stelle, die nicht vermittelt, sondern dem Kunden hilft, ein Angebot zu verstehen und zu vergleichen, mit deutschen Preisen und regionalen Unterschieden.
+**Größte Lücke (berichtigt):** Die Idee "neutrale Angebotsprüfung" ist **nicht mehr unbesetzt**: BauBudget (Deutschland) und TruePrice (USA) versprechen genau das. Unbesetzt ist der Platz der **vertrauenswürdigen, genutzten** App für Privatleute: Keine der Kunden-Apps hat mehr als 7 Bewertungen. Die Lücke ist also Ausführung und Vertrauen, nicht die Idee. Für Apple-Regel 4.3 heißt das: Wir müssen uns von BauBudget sichtbar unterscheiden.
 
 ### Für unser Soll-Konzept: Pflicht / Vorsprung / Vermeiden
 
-Die Punkte unten sind aus den Lehren der anderen vier Apps übertragen, **nicht** aus eigenen Funden zu dieser Nische.
+Jetzt teils aus Funden belegt (Store-Seiten), teils weiter aus den Lehren der anderen Apps übertragen.
 
 **Pflicht**
-- Kostenspanne statt Einzelzahl, getrennt nach Material, Arbeitszeit, Anfahrt.
-- Angabe von Region und Jahr, weil Handwerkerpreise stark schwanken.
-- Klare Liste der Annahmen ("angenommen: 12 m², Standardfliese").
-- Angebot fotografieren und Posten für Posten erklären lassen.
+- Kostenspanne statt Einzelzahl, getrennt nach Material, Arbeitszeit, Anfahrt (Aufteilung Material/Arbeit ist bei SimplyWise und BauBudget Standard).
+- Region und Stundensatz einstellbar; Angabe, auf welchen Annahmen die Zahl beruht (BauBudget lässt Stundensätze für Geselle und Meister einstellen; bei SimplyWise fehlen Nutzern regionale Preise).
+- Rückfragen nach dem Foto (Raumgröße, Zustand) und Korrektur dessen, was die KI falsch gelesen hat (SnapScope, BauBudget).
+- Angebot als Foto **oder PDF** prüfen: Vollständigkeit, fehlende Posten, offene Fragen (BauBudget-Stand).
+- Diagnose mit Schweregrad und "Fachbetrieb nötig?" kostenlos (FixIQ-Stand).
 
 **Vorsprung**
-- Neutralität: keine Vermittlung, keine Provision, das offen sagen.
-- "Fragen, die du dem Handwerker stellen solltest" und "was im Angebot fehlt".
-- Einschätzung "selbst machbar / Fachbetrieb nötig" mit Sicherheitsgrenze.
-- Hinweis, mehrere Angebote einzuholen, und eine Vergleichsansicht dafür.
+- Auch eine erste **Kostenspanne kostenlos**: FixIQ sperrt genau die Kosten, BauBudget die Angebotsprüfung.
+- Echte Neutralität: keine Vermittlung, kein Verzeichnis, keine bezahlten Plätze für Betriebe. FixIQ ("Find Pros"), Fix AI ("Featured Repairers") und selbst TruePrice (Verzeichnis) haben das alle.
+- Bezahlmodell passend zur seltenen Nutzung: Die Konkurrenz zeigt Alternativen zum Dauer-Abo (BauBudget 6 Monate für 29,99 EUR, Rechnungsprüfer 2 CHF je Prüfung). Für uns: günstiges Jahr oder zeitlich begrenzter Zugang, kein Wochen-Abo.
+- Mehrere Angebote nebeneinander vergleichen (RenovMate zeigt, dass das gesucht wird) und "Fragen an den Handwerker".
+- Ergebnis als PDF zum Mitnehmen ins Gespräch.
 
 **Vermeiden**
-- Aussagen wie "dieses Angebot ist Abzocke". Besser: "liegt über der üblichen Spanne, mögliche Gründe sind ...".
+- Urteile wie "fair / überteuert" je Posten oder "fair in 30 Sekunden" (Rechnungsprüfer, TruePrice). Besser: "liegt über der üblichen Spanne, mögliche Gründe sind ...".
+- Jede Form von Vermittlung oder bezahlter Hervorhebung von Betrieben.
+- Monatspreise wie 12,99 USD für etwas, das man zweimal im Jahr braucht.
 - Schätzungen bei Gas, Elektrik, Statik, Schimmel oder Asbest ohne deutlichen Hinweis auf den Fachbetrieb.
-- Eine Zahl ohne Spanne aus einem einzigen Foto.
 - Der Eindruck, die Schätzung sei verbindlich oder ersetze einen Kostenvoranschlag.
 
 ### Quellen
-- https://apps.apple.com/us/app/fixiq/id6759009991 (nur Suchtreffer)
-- https://apps.apple.com/us/app/id6755597475 (SnapScope, nur Suchtreffer)
-- https://apps.apple.com/us/app/-/id6746446379 (Fix AI, nur Suchtreffer)
-- https://apps.apple.com/us/app/baubudget-ki/id6756772350 (nur Suchtreffer)
-- https://www.producthunt.com/products/trueprice/reviews (nur Suchtreffer)
-- https://www.my-hammer.de/preisradar (nur Suchtreffer)
-- https://bau.de/forum/werhat/13316.php (MyHammer-Erfahrungen, nur Suchtreffer)
+- https://apps.apple.com/de/app/baubudget-ki/id6756772350 (BauBudget, deutscher Store) [geöffnet]
+- https://apps.apple.com/us/app/fixiq/id6759009991 (FixIQ) [geöffnet]
+- https://apps.apple.com/us/app/id6755597475 (SnapScope) [geöffnet]
+- https://apps.apple.com/us/app/-/id6746446379 (Fix AI) [geöffnet]
+- https://www.producthunt.com/products/trueprice/reviews (TruePrice) [geöffnet]
+- https://apps.apple.com/us/app/6670619664 (SimplyWise) [geöffnet]
+- https://au.trustpilot.com/review/simplywise.com?page=2 (SimplyWise bei Trustpilot) [geöffnet]
+- https://apps.apple.com/de/app/renovmate/id6753132865 (RenovMate) [geöffnet]
+- https://apps.apple.com/ch/app/rechnungspr%C3%BCfer/id6757395906 (Rechnungsprüfer) [geöffnet]
+- https://apps.apple.com/DE/app/id839535874 (MyHammer Handwerkersuche) [geöffnet]
+- https://bau.de/forum/werhat/13316.php (geöffnet, unergiebig: nur Einzelsätze von 2005)
+- https://www.my-hammer.de/preisradar (Seite ließ sich nicht laden)
+- https://www.erfahrungen.com/mit/myhammer/ (nur Suchtreffer)
 - https://www.abc15.com/dont-waste-your-money/fair-quote-or-ripoff-how-to-get-the-best-price-on-a-big-job (nur Suchtreffer)

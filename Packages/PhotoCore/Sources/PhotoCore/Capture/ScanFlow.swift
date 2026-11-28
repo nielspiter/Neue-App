@@ -30,6 +30,9 @@ public struct ScanFlowConfig {
     public var consentNote: String?
     /// Mit der Frontkamera beginnen (Selfie-Apps wie Farbtyp, Haare, Lächeln). Wechseln kann der Nutzer immer.
     public var startsWithFrontCamera: Bool
+    /// Dieser Ablauf ist immer frei (z. B. Kontrollfoto zu einem gespeicherten Befund): Er startet auch ohne Abo
+    /// und nach verbrauchten Gratis-Auswertungen und zählt nie als Gratis-Auswertung.
+    public var isFreeOfCharge: Bool
     /// Zusätzliche Angaben für die KI (z. B. Restkalorien des Tages).
     public var context: () -> [String: String]
 
@@ -42,6 +45,7 @@ public struct ScanFlowConfig {
         checksPhotoQuality: Bool = true,
         consentNote: String? = nil,
         startsWithFrontCamera: Bool = false,
+        isFreeOfCharge: Bool = false,
         context: @escaping () -> [String: String] = { [:] }
     ) {
         self.title = title
@@ -52,6 +56,7 @@ public struct ScanFlowConfig {
         self.checksPhotoQuality = checksPhotoQuality
         self.consentNote = consentNote
         self.startsWithFrontCamera = startsWithFrontCamera
+        self.isFreeOfCharge = isFreeOfCharge
         self.context = context
     }
 }
@@ -114,6 +119,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @Environment(\.theme) private var theme
 
     let config: ScanFlowConfig
+    let presetImages: [UIImage]
     let countsAsScan: (Output) -> Bool
     let rejection: (Output) -> ScanRejection?
     let onClose: () -> Void
@@ -135,8 +141,12 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var reanalysesLeft = ScanLimits.reanalyses
     @State private var isReanalysis = false
     @State private var countedScan = false
+    @State private var presetUsed = false
 
     /// - Parameters:
+    ///   - presetImages: schon vorhandene Fotos (z. B. Standbild aus einem Video, altes Foto aus dem Verlauf).
+    ///     Dann wird die Kamera übersprungen und sofort ausgewertet; Zustimmung und Foto-Prüfung gelten trotzdem.
+    ///     „Neues Foto" im Ergebnis öffnet die Kamera.
     ///   - countsAsScan: `false` zurückgeben, wenn das Ergebnis unbrauchbar ist (z. B. "kein Essen erkannt").
     ///     Dann wird keine Gratis-Analyse verbraucht.
     ///   - rejection: einen Tipp zurückgeben, wenn das Foto nicht zum Zweck der App passt oder nichts erkannt wurde.
@@ -144,12 +154,14 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     ///   - result: Ergebnis-Ansicht der App.
     public init(
         config: ScanFlowConfig,
+        presetImages: [UIImage] = [],
         countsAsScan: @escaping (Output) -> Bool = { _ in true },
         rejection: @escaping (Output) -> ScanRejection? = { _ in nil },
         onClose: @escaping () -> Void,
         @ViewBuilder result: @escaping (ScanResult<Output>) -> ResultContent
     ) {
         self.config = config
+        self.presetImages = Array(presetImages.prefix(4))
         self.countsAsScan = countsAsScan
         self.rejection = rejection
         self.onClose = onClose
@@ -160,7 +172,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     /// Die Bezahlseite erscheint nur vor einem neuen Foto, nie mitten in einer Auswertung.
     private var needsPaywall: Bool {
         switch phase {
-        case .capture, .quality: return !core.gate.canScan
+        case .capture, .quality: return !config.isFreeOfCharge && !core.gate.canScan
         case .analyzing, .result, .rejected, .failed: return false
         }
     }
@@ -194,13 +206,16 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 .transition(.opacity)
             } else {
                 switch phase {
+                case .capture where !presetImages.isEmpty && !presetUsed:
+                    // Vorgegebene Bilder: Die Kamera wird gar nicht erst geöffnet.
+                    Color.black.ignoresSafeArea()
                 case .capture:
                     CaptureView(
                         title: config.title,
                         tips: config.tips,
                         descriptionPrompt: config.descriptionPrompt,
                         extraShots: config.extraShots,
-                        freeScansLeft: core.purchases.hasAccess ? nil : core.gate.freeScansLeft,
+                        freeScansLeft: core.purchases.hasAccess || config.isFreeOfCharge ? nil : core.gate.freeScansLeft,
                         startsWithFrontCamera: config.startsWithFrontCamera,
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
@@ -252,8 +267,12 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             // Nur für automatische Bildschirmfotos (`-shotScan YES`): direkt ein Beispiel auswerten.
             if isShotScan, case .capture = phase {
                 start([ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], reanalysis: false)
+            } else {
+                startPresetIfReady()
             }
         }
+        .onChange(of: core.hasAIConsent) { _, _ in startPresetIfReady() }
+        .onChange(of: core.gate.canScan) { _, _ in startPresetIfReady() }
         .onDisappear { task?.cancel() }
     }
 
@@ -274,6 +293,13 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         let offer = countedScan && core.config.theme.layout.entry == .planThenPaywall
         onClose()
         if offer { core.offerPaywallAfterFirstResult() }
+    }
+
+    /// Vorgegebene Fotos auswerten, sobald Zustimmung und Zugang da sind (nur einmal).
+    private func startPresetIfReady() {
+        guard !presetImages.isEmpty, !presetUsed, case .capture = phase, !needsPaywall, !needsConsent else { return }
+        presetUsed = true
+        begin(presetImages)
     }
 
     /// Neue Fotos aus der Kamera: erst auf dem iPhone prüfen, dann auswerten.
@@ -329,7 +355,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 }
                 // Neu auswerten und schon gespeicherte Ergebnisse kosten keine Gratis-Auswertung.
                 if countsAsScan(output), !reanalysis {
-                    if !fromCache { core.gate.recordSuccessfulScan() }
+                    if !fromCache, !config.isFreeOfCharge { core.gate.recordSuccessfulScan() }
                     core.noteSuccessfulScan()
                     countedScan = true
                 }

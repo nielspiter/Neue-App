@@ -1,11 +1,14 @@
 # Branchenanalyse: Essen und Ziele (Stand 2026-11-28)
 
+**Nachrecherche 2026-11-28 abends:** Restlos und Menüwahl sind jetzt mit geöffneten Seiten belegt (14 Seiten: SuperCook samt Trustpilot, beide Tests der Verbraucherzentrale, Zu gut für die Tonne, Restlos Glücklich, AI Fridge, ScanCook; WellMenu, DishPic, ScanMyMenu, DishCheck, NutriSnap). Neu: "Foto zu Rezept" gibt es schon kostenlos oder sehr billig, die App "Restlos Glücklich" macht im Kern dasselbe wie unser Restlos (Namensrisiko); bei Menüwahl hat kein Konkurrent mehr als 6 Bewertungen. Übrige Abschnitte unverändert.
+
 **Wichtiger Hinweis zur Belastbarkeit.** Das Kontingent für das Öffnen von Webseiten war in dieser Sitzung
 nach 16 geöffneten Seiten aufgebraucht (es wird von allen Recherche-Läufen geteilt). Deshalb gilt:
 
 - **Gut belegt** (Seiten wirklich geöffnet): Cal AI, Carb Manager, Cronometer, der Kalorien-App-Markt allgemein.
 - **Dünn belegt** (nur Suchtreffer mit Titel und Adresse gesehen, Seite nicht geöffnet): die kleinen Spezial-Apps
-  für Zunehmen, Keto-Foto, Vegan, Kühlschrank und Speisekarte. Dort steht in der Tabelle "nicht geprüft".
+  für Zunehmen, Keto-Foto und Vegan. Dort steht in der Tabelle "nicht geprüft". (Kühlschrank und Speisekarte
+  sind seit der Nachrecherche belegt.)
   Zahlen wurden für diese Apps bewusst **nicht** genannt.
 - Mehrere geöffnete Seiten stammen von Konkurrenten (Nutrola, Macaron, MyNetDiary). Das ist jeweils vermerkt.
 - Abschnitte mit dem Wort **"Einschätzung"** sind meine Ableitung, keine belegte Nutzerstimme.
@@ -281,157 +284,164 @@ schließt du die Lücke" bietet nach dem Suchbild niemand Bekanntes per Foto an.
 
 ## Restlos: Kühlschrank-Foto, Rezepte aus Resten, Vorrat mit Haltbarkeit, Einkaufsliste
 
-**Achtung: Diese Nische ist am dünnsten belegt.** Keine der Konkurrenz-Seiten konnte geöffnet werden. Die Tabelle
-zeigt, wen es gibt; Bewertungen, Preise und Nutzerstimmen fehlen. Lob, Ärger und Ableitungen sind hier **Einschätzung**.
+**Nach der Nachrecherche gut belegt.** Neun Seiten geöffnet: SuperCook (Store und Trustpilot), beide Tests der Verbraucherzentrale, Zu gut für die Tonne, Restlos Glücklich, AI Fridge, ScanCook. Nicht geöffnet: Fridgely, Utopia-Ratgeber, Reddit.
 
 ### Konkurrenz
 
 | App | Anbieter | Bewertung | Preis/Bezahlmodell | Stärke | Schwäche | Quelle |
 |---|---|---|---|---|---|---|
-| SuperCook Recipe By Ingredient | nicht geprüft | nicht geprüft (Trustpilot-Seite vorhanden) | nicht geprüft | Der bekannte Name für "Rezepte aus dem, was da ist"; seit 2019 im Store | nicht geprüft | [App Store](https://apps.apple.com/us/app/-/id1477747816), [Trustpilot](https://www.trustpilot.com/review/supercook.com) |
-| Restegourmet | nicht geprüft | nicht geprüft | nicht geprüft | Deutsche App, von der Verbraucherzentrale getestet (Titel: "Sparen Sie mit den Zutaten, nicht bei der App") | nicht geprüft | [Verbraucherzentrale](https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/apptest-restegourmet-sparen-sie-mit-den-zutaten-nicht-bei-der-app-100156) |
-| leftovercooking: Rezepte | nicht geprüft | nicht geprüft | nicht geprüft | Deutsche Reste-App, ebenfalls von der Verbraucherzentrale getestet | nicht geprüft | [Verbraucherzentrale](https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/apptest-leftovercooking-rezepte-mit-rezepten-reste-retten-99031) |
-| Zu gut für die Tonne! | Bundesministerium (allgemein bekannt, nicht geprüft) | nicht geprüft | Kostenlos (allgemein bekannt, nicht geprüft) | Staatliche Reste-Rezepte-App | Kein Foto, kein Vorrat (Einschätzung) | [Verbraucherzentrale](https://www.verbraucherzentrale.de/node/95197) |
-| Fridgely | nicht geprüft | nicht geprüft | nicht geprüft | Vorrat mit Haltbarkeit, seit etwa 2015 im Store | nicht geprüft | [App Store](https://apps.apple.com/us/app/fridgely/id988016972) |
-| Junge Foto-Apps: AI Fridge: Food Expiry Tracker, Pantry: AI Fridge & Recipe, Scan My Kitchen, ScanCook, Essly | nicht geprüft | nicht geprüft | nicht geprüft; zu Essly gab es einen "Gratis"-Hinweis bei DealDoktor | Foto vom Kühlschrank zu Rezept | nicht geprüft | [AI Fridge](https://apps.apple.com/us/app/id6670494340), [Pantry](https://apps.apple.com/app/id6764119821), [ScanCook DE](https://apps.apple.com/de/app/scancook/id6757808360), [Essly bei DealDoktor](https://www.dealdoktor.de/user-deals/gratis-app-reste-im-kuehlschrank-scannen-rezept-erhalten/) |
+| SuperCook Recipe By Ingredient | AMR Systems LLC | 4,8 Sterne, 22.000 Bewertungen (US-Store); Trustpilot 2,6 bei nur 6 Bewertungen | **Ganz kostenlos, keine Käufe, keine Werbung** (laut Store-Seite und Entwickler-Antwort) | Vorratsschrank mit über 2.000 Zutaten, Spracheingabe, rund 11 Millionen Rezepte, Filter "es fehlt eine Zutat", 20 Sprachen | Kein Foto. Zeigt Rezepte mit Zutaten, die man nicht angegeben hat; Vorrat ging verloren (2020); liest "Mandelmus" als Mandeln plus Butter; friert nach Spracheingabe ein | [App Store](https://apps.apple.com/us/app/-/id1477747816) [geöffnet], [Trustpilot](https://www.trustpilot.com/review/supercook.com) [geöffnet] |
+| Restegourmet | Restegourmet UG | Store-Sterne nicht geprüft | Gratis mit Werbung und eingeschränkt; Abo ab 1,99 €/Monat, Jahr 11,99 €, unbefristet 39,99 €; 3 oder 7 Tage Probe; Kamerasuche verbraucht ein wöchentliches KI-Guthaben | Zutaten per Foto von **Kassenbon oder Lebensmitteln**, laut Test meist richtig erkannt; Filter für Allergien und vegan; Wochenplan; "vorbildlich gestaltete" Rezepte | Gratis-Teil: 30 Sekunden Video-Werbung vor KI-Rezepten, Weitergabe an Werbefirmen, von der Verbraucherzentrale **nicht empfohlen**; Wochenplan gratis nur 3 Rezepte; KI empfahl "mutmaßlich ungenießbare" Gerichte als Genuss | [Verbraucherzentrale, Stand 18.10.2024](https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/apptest-restegourmet-sparen-sie-mit-den-zutaten-nicht-bei-der-app-100156) [geöffnet] |
+| leftovercooking: Rezepte | leftovercooking, Angelique Sapnara | Store-Sterne nicht geprüft | Kostenlos, Konto ohne E-Mail möglich | Vorrat erfassen, "Zero Waste"-Kennzeichen, fehlende Zutaten landen von selbst auf der Einkaufsliste, Punkte, **gespartes Geld in Euro auf dem Startbildschirm** | KI-Rezepte schwächer als die geprüften: ohne Kochzeit, Nährwerte, Portionen; nur rund 300 Zutaten; Einkaufsliste unausgereift | [Verbraucherzentrale, Stand 10.09.2025](https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/apptest-leftovercooking-rezepte-mit-rezepten-reste-retten-99031) [geöffnet] |
+| Zu gut für die Tonne! | Bundesministerium für Ernährung und Landwirtschaft | 4,5 Sterne, 1.661 Bewertungen (deutscher Store) | Kostenlos, keine Käufe | Geprüfte Reste-Rezepte, Suche mit bis zu 3 Zutaten, Tipps zu Lagerung und Haltbarkeit, Küchentagebuch | Kein Foto, kein Vorrat; Bedienung "hakelig"; keine Rezeptbilder | [App Store DE](https://apps.apple.com/de/app/zu-gut-f%C3%BCr-die-tonne/id572706106) [geöffnet] |
+| **Restlos Glücklich** | Simon Walti | zu wenige Bewertungen | 5 Abfragen gratis, dann Guthaben-Pakete (1,99 / 5,99 / 12,99 USD), **kein Abo**, kein Konto | Kühlschrank oder Zutaten fotografieren, Vorlieben wählen, 3 Rezeptvorschläge mit Mengen, Zeit, fehlenden Zutaten; nur Deutsch; Fotos werden laut Anbieter gelöscht | Kein Vorrat, keine Haltbarkeit, keine Einkaufsliste; keine Nutzer erkennbar | [App Store](https://apps.apple.com/app/6759112016) [geöffnet] |
+| AI Fridge: Food Expiry Tracker | Ming Zhang | 3,0 Sterne, nur 2 Bewertungen | Monat 1,99 USD oder einmalig 6,99 USD | Kassenzettel fotografieren, Vorrat mit Ablaufdaten, Erinnerungen, Rezepte, Abfall-Bericht, Teilen in der Familie | "if I don't have a receipt it's too hard to use the app"; falsche Symbole; Datenschutzseite nicht erreichbar | [App Store](https://apps.apple.com/us/app/id6670494340) [geöffnet] |
+| ScanCook - Rezepte per Foto mit KI | Florian Buchmann | 5,0 Sterne, nur 1 Bewertung (deutscher Store) | Kostenlos, keine Käufe gelistet | Mehrere Fotos auf einmal, Zutaten per Text ergänzen, Rezepte mit Mengen, Zeit, Schwierigkeit | Nur Foto zu Rezept; keine Nutzer erkennbar | [App Store DE](https://apps.apple.com/de/app/scancook/id6757808360) [geöffnet] |
+| Fridgely, Pantry: AI Fridge & Recipe, Scan My Kitchen, Essly | nicht geprüft | nicht geprüft | nicht geprüft | nicht geprüft | nicht geprüft | nur Suchtreffer |
 
-Auffällig: Im deutschen Store gibt es bereits eine App namens **"Restlos Glücklich"**
-([App Store](https://apps.apple.com/app/6759112016), nicht geöffnet). Das sollte vor der Veröffentlichung wegen
-Namensverwechslung geprüft werden.
+**Zur Namensgleichheit "Restlos Glücklich".** Die App gibt es wirklich, und sie macht im Kern dasselbe wie wir (Kühlschrank-Foto zu Rezepten), auf Deutsch, in der Kategorie "Gesundheit und Fitness". Sie ist winzig (keine sichtbaren Bewertungen), aber Name **und** Zweck überschneiden sich. Das ist ein echtes Verwechslungsrisiko im Store und kann bei der Apple-Prüfung auffallen. Ob der Name rechtlich geschützt ist, konnte ich nicht prüfen (kein Blick ins Markenregister). Empfehlung: vor dem Einreichen einen Markencheck machen oder gleich einen klar anderen Namen wählen. Zusätzlich gibt es in Deutschland bekannte Vereine und Läden mit dem Namen "Restlos Glücklich" (allgemein bekannt, hier nicht belegt).
 
 ### Was Nutzer loben
-Belegte Nutzerstimmen: **nicht gefunden.** Einschätzung, was in dieser Art App geschätzt wird:
-- Rezepte, die wirklich nur vorhandene Zutaten brauchen.
-- Kostenlos nutzbarer Kern (SuperCook, Zu gut für die Tonne, Essly setzen darauf).
-- Erinnerung, bevor etwas abläuft.
+- **Kostenlos und ohne Abo**: "not subscription based", "Definitely a win!" (SuperCook).
+- Rezepte aus dem, was da ist, auch bei Unverträglichkeiten ("can't have certain types of flours"); Planen ein paar Stunden vor dem Abendessen (SuperCook, Trustpilot).
+- Spracheingabe für Zutaten (SuperCook).
+- Kassenzettel fotografieren statt tippen: "AI will automatically record items and expiration dates" (AI Fridge).
+- Verbraucherzentrale: Kamerasuche mit guter Trefferquote und sorgfältig gestaltete Rezepte (Restegourmet); "unaufdringliche" Spiel-Elemente und Euro-Ersparnis (leftovercooking).
+- "Abendessen gerettet!", einfache Rezepte (Zu gut für die Tonne).
 
 ### Was Nutzer hassen
-Belegte Nutzerstimmen: **nicht gefunden.** Einschätzung der typischen Schwachstellen:
-- Foto erkennt nur, was vorne steht; Verdecktes und Unbeschriftetes fehlt oder wird falsch geraten.
-- Vorrat pflegen ist Arbeit: Wer jedes Teil mit Datum eintippen muss, hört nach einer Woche auf.
-- KI-Rezepte mit unsinnigen Kombinationen oder Zutaten, die man doch nicht hat.
-- Abo für etwas, das viele gratis erwarten.
+- **Rezepte mit Zutaten, die man nicht hat**: "Continues to show recipes including ingredients that I did not list" (SuperCook, Mai 2026, 1 Stern).
+- **Verlorener Vorrat**: "it lost all of my data" (SuperCook, 2020).
+- **Falsch verstandene Zutaten** (Mandelmus als Mandeln plus Butter).
+- **Ohne Kassenzettel zu mühsam** (AI Fridge).
+- **Werbung**: 30 Sekunden Video vor jedem KI-Rezept, Werbe-Verfolgung (Restegourmet, Urteil der Verbraucherzentrale).
+- **Unsinnige KI-Rezepte**, die als "köstlich" angepriesen werden (Restegourmet); KI-Rezepte ohne Zeit und Portionen (leftovercooking).
+- Fehlende Rezeptbilder, hakelige Bedienung (Zu gut für die Tonne).
 
 ### Rangfolge der Konkurrenz und größte Lücke
-1. **SuperCook** – bekannteste Marke, große Rezeptbasis (Rang nach Bekanntheit, nicht nach geprüften Zahlen).
-2. **Restegourmet / leftovercooking / Zu gut für die Tonne** – im deutschen Markt verankert und von der
-   Verbraucherzentrale besprochen.
-3. **Fridgely und junge KI-Kühlschrank-Apps** – jeweils nur ein Teil (Vorrat oder Foto-Rezept).
+1. **SuperCook** – 22.000 Bewertungen, 4,8 Sterne, völlig kostenlos und werbefrei. Der Maßstab.
+2. **Restegourmet** – stärkste deutsche App, kann schon Foto und Kassenbon, Bezahlversion von der Verbraucherzentrale gelobt, sehr billig.
+3. **Zu gut für die Tonne / leftovercooking** – kostenlos, vertrauenswürdig, aber ohne Foto.
+4. **AI Fridge** – einzige gesehene App, die Vorrat, Ablaufdatum und Rezept verbindet; winzig und unfertig.
+5. **Restlos Glücklich, ScanCook** – reine "Foto zu Rezept"-Apps ohne Nutzer.
 
-**Größte Lücke (Einschätzung):** Die drei Teile hängen selten zusammen. Rezept-Apps kennen den Vorrat nicht,
-Vorrats-Apps kochen nicht. "Foto, dann: das läuft zuerst ab, koch heute das, dir fehlt nur X" in einem Ablauf wäre
-der echte eigene Nutzen. Wichtig: Hier ist die Zahlungsbereitschaft am fraglichsten, weil starke Gratis-Angebote
-existieren.
+**Größte Lücke (jetzt belegt):** "Foto zu Rezept" allein ist **keine Lücke mehr**: Das gibt es kostenlos oder für Cent-Beträge mehrfach. Offen ist die Verbindung: Vorrat entsteht aus Fotos, die App weiß, was zuerst verdirbt, und kocht danach. Das versucht bisher nur AI Fridge, mit 2 Bewertungen. **Preislage beachten:** Der Markt liegt bei 0 €, 1,99 € im Monat oder 11,99 € im Jahr. Ein Abo in der Höhe unserer anderen Apps ist hier kaum durchsetzbar.
 
 ### Für unser Soll-Konzept: Pflicht / Vorsprung / Vermeiden
 **Pflicht**
-- Erkannte Zutaten als Liste zum schnellen Abhaken und Ergänzen, bevor Rezepte kommen.
-- Rezepte klar getrennt in "alles da" und "es fehlt 1 bis 2 Teile".
-- Vorrat mit geschätzter Haltbarkeit, die man mit einem Tipp ändern kann.
-- Einkaufsliste aus den fehlenden Teilen.
-- Filter für Ernährungsweise und Allergien.
+- Erkannte Zutaten als Liste zum schnellen Abhaken und Ergänzen, bevor Rezepte kommen (auch per Text oder Sprache).
+- Rezepte **nur** aus bestätigten Zutaten; klar getrennt in "alles da" und "es fehlt 1 bis 2 Teile" (häufigste belegte Beschwerde).
+- Jedes Rezept mit Mengen, Kochzeit, Portionen, Schwierigkeit (fehlt bei den KI-Rezepten der Konkurrenz).
+- Vorrat mit geschätzter Haltbarkeit, mit einem Tipp änderbar; Vorrat darf nie verloren gehen.
+- Kassenzettel-Foto **und** Foto der Lebensmittel als Eingang (Restegourmet und AI Fridge können das schon; nur Kassenzettel ist zu wenig).
+- Einkaufsliste aus den fehlenden Teilen; Filter für Ernährungsweise und Allergien.
+- Großzügiger Gratis-Teil ohne Werbung.
 
 **Vorsprung**
-- "Zuerst aufbrauchen"-Reihenfolge: Rezepte nach dem, was am schnellsten verdirbt.
-- Vorrat entsteht fast von selbst aus Fotos (Kühlschrank, Kassenzettel) statt durch Tippen.
-- Ehrliche Haltbarkeit: Unterschied "mindestens haltbar bis" und "zu verbrauchen bis" erklären.
-- Ein sichtbarer Nutzen in Euro oder geretteten Lebensmitteln pro Woche.
+- "Zuerst aufbrauchen": Rezepte nach dem, was am schnellsten verdirbt, mit Erinnerung davor.
+- Ehrliche Haltbarkeit: Unterschied "mindestens haltbar bis" und "zu verbrauchen bis".
+- Kein Konto, keine Werbung, kein Verfolgen: genau die Punkte, wegen derer die Verbraucherzentrale Restegourmet in der Gratis-Version nicht empfiehlt.
+- Niedriger Preis oder Einmalkauf; eher ein Jahr im Bereich 10 bis 20 € als ein Wochen- oder Monats-Abo.
+- Ersparnis in Euro pro Woche zeigen (gibt es bei leftovercooking, ist also kein Alleinstellungsmerkmal mehr, aber erwartet).
 
 **Vermeiden**
-- Sichere Aussagen zur Genießbarkeit ("kann man noch essen"). Bei Fleisch, Fisch, Ei immer vorsichtig, mit Hinweis.
-- Rezepte mit Zutaten, die nicht erkannt wurden, ohne es zu sagen.
-- Harte Bezahlschranke vor dem ersten Rezept: gegen Gratis-Konkurrenz chancenlos.
+- Sichere Aussagen zur Genießbarkeit. Bei Fleisch, Fisch, Ei immer vorsichtig, mit Hinweis.
+- KI-Rezepte, die Unpassendes kombinieren und trotzdem als lecker anpreisen.
+- Video-Werbung, Guthaben-Zähler für Fotos, harte Schranke vor dem ersten Rezept.
+- Der Name "Restlos" ohne vorherige Prüfung gegen "Restlos Glücklich".
 - Pflicht zum Konto.
 
 ### Quellen
-Alle nur als Suchtreffer gesehen, nicht geöffnet:
-- https://apps.apple.com/us/app/-/id1477747816, https://www.trustpilot.com/review/supercook.com
-- https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/apptest-restegourmet-sparen-sie-mit-den-zutaten-nicht-bei-der-app-100156
-- https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/apptest-leftovercooking-rezepte-mit-rezepten-reste-retten-99031
-- https://www.verbraucherzentrale.de/node/95197
-- https://utopia.de/ratgeber/resteverwertung-per-app-diese-3-zeigen-dir-rezepte_274742/
-- https://apps.apple.com/us/app/fridgely/id988016972, https://apps.apple.com/us/app/id6670494340, https://apps.apple.com/app/id6764119821
-- https://apps.apple.com/de/app/scancook/id6757808360, https://apps.apple.com/app/6759112016
-- https://macaron.im/blog/supercook-recipe-generator-review-2026 (Konkurrent)
+- https://apps.apple.com/us/app/-/id1477747816 (SuperCook) [geöffnet]
+- https://www.trustpilot.com/review/supercook.com [geöffnet; nur 6 Bewertungen]
+- https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/apptest-restegourmet-sparen-sie-mit-den-zutaten-nicht-bei-der-app-100156 [geöffnet]
+- https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/apptest-leftovercooking-rezepte-mit-rezepten-reste-retten-99031 [geöffnet]
+- https://apps.apple.com/de/app/zu-gut-f%C3%BCr-die-tonne/id572706106 [geöffnet]
+- https://apps.apple.com/app/6759112016 (Restlos Glücklich) [geöffnet]
+- https://apps.apple.com/us/app/id6670494340 (AI Fridge) [geöffnet]
+- https://apps.apple.com/de/app/scancook/id6757808360 (ScanCook) [geöffnet]
+- Nur Suchtreffer, nicht geöffnet: https://utopia.de/ratgeber/resteverwertung-per-app-diese-3-zeigen-dir-rezepte_274742/ , https://apps.apple.com/us/app/fridgely/id988016972 , https://apps.apple.com/app/id6764119821 , https://www.dealdoktor.de/user-deals/gratis-app-reste-im-kuehlschrank-scannen-rezept-erhalten/ , https://macaron.im/blog/supercook-recipe-generator-review-2026 (Konkurrent)
 
 ---
 
 ## Menüwahl: Speisekarte fotografieren, beste Wahl für das eigene Ziel
 
-**Achtung: Ebenfalls dünn belegt.** Keine Konkurrenz-Seite geöffnet. Bewertungen, Preise, Nutzerstimmen fehlen.
+**Nach der Nachrecherche: Angebot belegt, Nutzerstimmen gibt es kaum.** Fünf Store-Seiten geöffnet. Ergebnis: Die fünf direkten Konkurrenten haben zusammen 8 Bewertungen. Es gibt deshalb fast keine Kritik zu lesen; das Feld ist praktisch leer.
 
 ### Konkurrenz
 
 | App | Anbieter | Bewertung | Preis/Bezahlmodell | Stärke | Schwäche | Quelle |
 |---|---|---|---|---|---|---|
-| NutriSnap - AI Menu Analyzer | nicht geprüft | nicht geprüft | nicht geprüft | Speisekarten-Analyse per KI | nicht geprüft | [App Store](https://apps.apple.com/us/app/-/id6748836421) |
-| DishPic: Menu Scanner & Macros | nicht geprüft | nicht geprüft | nicht geprüft | Speisekarte plus Makros | nicht geprüft | [App Store](https://apps.apple.com/app/id6751802292) |
-| ScanMyMenu: AI Menu & Diet | nicht geprüft | nicht geprüft | nicht geprüft | Speisekarte plus Ernährungsweise | nicht geprüft | [App Store](https://apps.apple.com/app/id6761393834) |
-| WellMenu: Eat Smart Anywhere | nicht geprüft | nicht geprüft | nicht geprüft | Gesunde Wahl im Restaurant | nicht geprüft | [App Store](https://apps.apple.com/app/id6757150860) |
-| DishCheck: Allergy Scanner | nicht geprüft | nicht geprüft | nicht geprüft | Allergie-Sicht | nicht geprüft | [App Store](https://apps.apple.com/app/id6776095675) |
+| WellMenu: Eat Healthy Anywhere | Dilziyodbek Usmonov | 5,0 Sterne, nur 6 Bewertungen, 9+ | Monat 9,99 $, Jahr 29,99 $; Gratis-Grenze nicht genannt | Kommt uns am nächsten: Karte per Kamera **oder per Link zur Online-Karte**, Empfehlung nach Ernährungsweise, Allergien, Ziel und Geschmack mit Begründung, Favoriten und "verlässliche Bestellungen" | Sehr klein; Wunsch eines Nutzers: Schnellzugriff auf beliebte Lokale | [App Store](https://apps.apple.com/app/id6757150860) [geöffnet] |
+| DishPic: Menu Scanner & Macros | Engin Can Kurt | zu wenige Bewertungen | Woche 4,99 $, Monat 14,99 $, Jahr 29,99 $; Scannen gratis zum Probieren, **Allergen-Profil und Ernährungs-Filter nur bezahlt** | Kalorien und Makros je Gericht, Allergen-Warnung, erzeugte Bilder der Gerichte | Scheingenaue Zahlen aus einer Karte; erfundene Essensbilder; Sicherheits-Funktion hinter der Schranke; Wochen-Abo | [App Store](https://apps.apple.com/app/id6751802292) [geöffnet] |
+| ScanMyMenu: AI Menu & Diet | Ming Lyu | 5,0 Sterne, nur 1 Bewertung, 13+ | Guthaben-Pakete 1,99 bis 19,99 $ **und** Abo (Monat 5,99 $, Jahr 39,99 $) | Liest gedruckte, handgeschriebene und fremdsprachige Karten, Übersetzung, Geschmacksprofil, dazu Kalorien-Tagebuch und Chat | Überladen (Tagebuch, Chat, Apple Health); Guthaben neben Abo; läuft erst ab iOS 26 | [App Store](https://apps.apple.com/app/id6761393834) [geöffnet] |
+| DishCheck: Allergy Scanner | Dominic Noll | zu wenige Bewertungen, 9+ | "Pro" 9,99 und 59,99 $ (Zeitraum nicht genannt) | Allergie-Profil, Übersetzung für das Restaurant in der Landessprache, Reise-Modus; saubere Hinweise ("Always verify ... with restaurant staff") | Sehr jung; teuerster Jahrespreis | [App Store](https://apps.apple.com/app/id6776095675) [geöffnet] |
+| NutriSnap - AI Menu Analyzer | Orb Concepts, LLC | 5,0 Sterne, nur 1 Bewertung | Kostenlos, aber man braucht einen **eigenen OpenAI-Schlüssel** | Karte oder Etikett fotografieren, Warnungen nach eigenen Angaben, kein Konto | Für Laien unbrauchbar; Beschreibung sagt "No tracking", das Datenschutzschild sagt Verfolgen und Werbung | [App Store](https://apps.apple.com/us/app/-/id6748836421) [geöffnet] |
 | Cal AI (als Randkonkurrent) | Viral Development LLC / MyFitnessPal | 4,8 Sterne, 377.000 Bewertungen | siehe GainPlate | Laut Bericht Daten von über 380 Restaurantketten nach der Übernahme | Protokolliert, was man gegessen hat; berät nicht vor der Bestellung | [Macaron (Konkurrent)](https://macaron.im/nl/blog/cal-ai-calorie-tracker-review-2026) |
 
-Weitere Suchtreffer: Prandial: Menu Scanner, My Menu Map, ChattyMenu Pro, Menu Grade, ScanYum: Menu Translator, Equal Eats
-(Allergie-Karten für Reisen), AllergySmartz. Fast alle Store-Nummern sind von 2025/2026: **ein sehr junges,
-zersplittertes Feld ohne erkennbaren Marktführer** (Einschätzung nach Suchbild).
+Weitere Suchtreffer, nicht geöffnet: Prandial: Menu Scanner, My Menu Map, ChattyMenu Pro, Menu Grade, ScanYum: Menu Translator, Equal Eats, AllergySmartz.
 
 ### Was Nutzer loben
-Belegte Nutzerstimmen: **nicht gefunden.** Einschätzung:
-- Schnelle Entscheidung am Tisch, ohne lange zu suchen.
-- Übersetzung fremdsprachiger Karten auf Reisen (mehrere Apps werben damit im Namen).
+Nur zwei Stimmen sichtbar (WellMenu):
+- "I was looking for smth like this for a long time!" Das Bedürfnis ist also echt.
+- Karten aus Liefer-Apps teilen und auswerten lassen wird ausdrücklich gemocht.
 
 ### Was Nutzer hassen
-Belegte Nutzerstimmen: **nicht gefunden.** Übertragbar aus der Foto-Kalorien-Kritik und Einschätzung:
-- Kalorien von einer Speisekarte sind noch unsicherer als vom Foto des Tellers: Die App kennt weder Portion noch
-  Zubereitung. Die Genauigkeitskritik an Cal AI trifft hier doppelt.
-- Allergie-Aussagen, die sicher klingen, es aber nicht sind.
-- Schlechtes Licht, Handschrift, Tafeln, lange Karten.
-- Ein Abo für etwas, das man nur gelegentlich im Restaurant braucht.
+Belegte Kritik: **nicht gefunden**, weil es kaum Nutzer gibt. Einschätzung, gestützt auf die Store-Seiten und die Foto-Kalorien-Kritik:
+- Kalorien von einer Speisekarte sind noch unsicherer als vom Foto des Tellers (die App kennt weder Portion noch Zubereitung). DishPic und ScanMyMenu behaupten trotzdem Zahlen je Gericht.
+- Guthaben-Pakete zusätzlich zum Abo (ScanMyMenu): in der Körper-Gruppe als Abzocke empfunden.
+- Allergie-Schutz als Bezahlfunktion (DishPic) ist heikel.
+- Ein Abo für etwas, das man nur gelegentlich braucht.
 
 ### Rangfolge der Konkurrenz und größte Lücke
-Eine belastbare Rangfolge ist ohne Zahlen **nicht möglich**. Grob:
-1. **Die großen Kalorien-Apps mit Restaurant-Daten (Cal AI/MyFitnessPal)** – stärkste Marke, aber anderes Problem.
-2. **Junge Menü-Scanner (NutriSnap, DishPic, ScanMyMenu, WellMenu)** – gleiche Idee, alle klein.
-3. **Allergie-Spezialisten (DishCheck, Equal Eats)** – enger, dafür klarer Nutzen.
+1. **WellMenu** – beste Idee (Begründung, Online-Karte, Favoriten), fairster Jahrespreis.
+2. **DishCheck** – enger, klarer Nutzen für Allergiker, vorbildliche Hinweise.
+3. **ScanMyMenu** – kann am meisten, verzettelt sich.
+4. **DishPic, NutriSnap** – schwach.
+(Rangfolge nach Angebot, nicht nach Nutzerzahlen: Dafür sind alle zu klein.)
 
-**Größte Lücke (Einschätzung):** Eine Antwort statt einer Tabelle. "Nimm Nummer 14, lass die Soße weg, frag nach
-Nüssen" mit kurzer Begründung, passend zum eigenen Ziel. Dazu Ehrlichkeit: Rangfolge und grobe Einordnung statt
-erfundener Kalorienzahlen.
+**Größte Lücke (jetzt belegt):** Es gibt keinen Marktführer; niemand hat mehr als 6 Bewertungen. Die Idee selbst ist nicht neu, wohl aber eine App, die sie gut und ehrlich ausführt: eine klare Empfehlung mit Begründung statt erfundener Kalorienzahlen. Jahrespreise der Konkurrenz: 29,99 bis 59,99 $.
 
 ### Für unser Soll-Konzept: Pflicht / Vorsprung / Vermeiden
 **Pflicht**
-- Zuverlässiges Lesen der Karte, auch mehrere Fotos und fremde Sprachen.
+- Zuverlässiges Lesen der Karte: mehrere Fotos, Handschrift, fremde Sprachen (ScanMyMenu-Stand).
 - Persönliches Profil (Ziel, Allergien, was man nicht mag), einmal eingestellt.
-- Top-3-Empfehlung mit je einem Satz Begründung, dazu "lieber meiden".
+- Top-3-Empfehlung mit je einem Satz Begründung, dazu "lieber meiden" (WellMenu begründet bereits).
+- **Karte auch vorab von zu Hause**: Bildschirmfoto oder Foto der Online-Karte auswerten (WellMenu nimmt Links; von Nutzern gelobt).
+- Allergie-Hinweise kostenlos und immer mit "Personal fragen".
 - Funktioniert in 10 Sekunden am Tisch.
-- Deutlicher Allergie-Hinweis: immer das Personal fragen.
 
 **Vorsprung**
 - Bestell-Tipps ("Dressing extra", "Beilage tauschen") statt nur Auswahl.
-- Fertiger Satz für die Bedienung bei Allergien, auch in der Landessprache.
+- Fertiger Satz für die Bedienung bei Allergien, auch in der Landessprache (DishCheck hat das; für uns also eher Pflicht auf Reisen).
 - Grobe Stufen (leicht / mittel / schwer, Eiweiß hoch / niedrig) statt Scheinzahlen.
+- Lieblingslokale merken: einmal gescannt, beim nächsten Besuch sofort die eigene Wahl (Wunsch bei WellMenu).
 - Verknüpfung in der Familie: Ziel aus GainPlate, Ketoblick oder Grünteller übernehmen.
 
 **Vermeiden**
-- Genaue Kalorien pro Gericht behaupten.
-- "Sicher für Allergiker" sagen. Das ist ein Haftungs- und Sicherheitsrisiko.
-- Langer Fragebogen vor dem ersten Scan: Man sitzt hungrig im Restaurant.
-- Wochen-Abo-Tricks; hier passt eher ein günstiges Jahr oder ein Familien-Paket, weil die Nutzung selten ist.
+- Genaue Kalorien pro Gericht behaupten; erfundene Bilder der Gerichte zeigen.
+- "Sicher für Allergiker" sagen; Allergie-Funktionen hinter die Schranke legen.
+- Guthaben neben dem Abo; Wochen-Abo.
+- Die App mit Tagebuch, Chat und Gesundheitsdaten überladen.
+- Langer Fragebogen vor dem ersten Scan.
 
 ### Quellen
-Alle nur als Suchtreffer gesehen, nicht geöffnet (außer Macaron):
-- https://apps.apple.com/us/app/-/id6748836421, https://apps.apple.com/app/id6751802292, https://apps.apple.com/app/id6761393834
-- https://apps.apple.com/app/id6757150860, https://apps.apple.com/app/id6776095675, https://apps.apple.com/app/id6793828390
-- https://apps.apple.com/ch/app/app/id1574293110 (Equal Eats)
+- https://apps.apple.com/app/id6757150860 (WellMenu) [geöffnet]
+- https://apps.apple.com/app/id6751802292 (DishPic) [geöffnet]
+- https://apps.apple.com/app/id6761393834 (ScanMyMenu) [geöffnet]
+- https://apps.apple.com/app/id6776095675 (DishCheck) [geöffnet]
+- https://apps.apple.com/us/app/-/id6748836421 (NutriSnap) [geöffnet]
 - https://macaron.im/nl/blog/cal-ai-calorie-tracker-review-2026 (geöffnet; Konkurrent)
+- Nur Suchtreffer: https://apps.apple.com/app/id6793828390 , https://apps.apple.com/ch/app/app/id1574293110 (Equal Eats)
 
 ---
 
 ## Was offen geblieben ist
-- Bewertungen, Preise und Nutzerstimmen aller kleinen Spezial-Apps (Zunehmen, Keto-Foto, Vegan, Kühlschrank, Speisekarte).
+- Bewertungen, Preise und Nutzerstimmen der kleinen Spezial-Apps für Zunehmen, Keto-Foto und Vegan (Restlos und Menüwahl sind seit der Nachrecherche belegt).
 - Deutscher App Store: Sterne und Preise in Euro für Cal AI, Carb Manager, Cronometer; deutsche Platzhirsche wie
   Yazio, Fddb, Lifesum, Foodvisor wurden nur als Suchtreffer gesehen.
-- Echte Reddit-Threads und Trustpilot-Seiten wurden nicht direkt geöffnet; Reddit-Aussagen stammen aus zweiter Hand.
+- Echte Reddit-Threads wurden nicht geöffnet; Reddit-Aussagen stammen aus zweiter Hand.
 - MacroFactor und MyFitnessPal: aktuelle Preise nicht auf einer geöffneten Seite gesichert.
-- Die beiden Tests der Verbraucherzentrale (Restegourmet, leftovercooking) sollten als Erstes nachgelesen werden.
-- Namensprüfung "Restlos" gegen die vorhandene App "Restlos Glücklich".
+- Restegourmet: Store-Sterne und heutige Preise (der Test der Verbraucherzentrale ist von Oktober 2024).
+- Markenrechtliche Prüfung des Namens "Restlos" gegen "Restlos Glücklich" (App und gleichnamige Vereine).
+- Menüwahl: echte Nutzerkritik fehlt, weil die Konkurrenz kaum Nutzer hat.
