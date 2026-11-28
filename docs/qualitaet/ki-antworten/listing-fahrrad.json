@@ -8,74 +8,73 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "Rennrad / Fahrrad, silber-schwarz",
+   "title": "Rennrad mit Dropbar, silber/schwarz",
    "brand": "",
    "model": "",
    "kind": "sports",
    "condition": "good",
-   "condition_note": "Das Fahrrad wirkt gebraucht, mit sichtbaren Gebrauchsspuren und ohne erkennbare Schäden auf dem Foto.",
+   "condition_note": "Das Fahrrad wirkt gebraucht und funktional, mit sichtbaren Gebrauchsspuren und ohne erkennbaren Defekt auf dem Foto.",
    "details": [
     {
      "label": "Typ",
-     "value": "Rennrad / Fahrrad"
+     "value": "Rennrad / Speedbike"
     },
     {
      "label": "Farbe",
-     "value": "silber, schwarz"
+     "value": "Silber, schwarz"
+    },
+    {
+     "label": "Lenker",
+     "value": "Dropbar"
+    },
+    {
+     "label": "Reifen",
+     "value": "schmale Rennradreifen"
     },
     {
      "label": "Rahmen",
      "value": "Metallrahmen"
-    },
-    {
-     "label": "Reifen",
-     "value": "schmale Laufräder"
-    },
-    {
-     "label": "Einsatz",
-     "value": "Stadt und Freizeit"
     }
    ],
    "flaws": [
-    "sichtbare Gebrauchsspuren",
-    "mögliche kleine Kratzer durch Nutzung"
+    "Sichtbare Gebrauchsspuren am Rahmen und an den Anbauteilen"
    ],
    "included": [
     "Fahrrad"
    ]
   },
   "price": {
-   "low": 150,
-   "typical": 250,
-   "high": 380,
+   "low": 180,
+   "typical": 280,
+   "high": 420,
    "currency": "EUR"
   },
-  "asking_price": 279,
-  "min_price": 170,
+  "asking_price": 299,
+  "min_price": 180,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 150,
-    "typical": 220,
-    "high": 320,
-    "sell_days": 18,
-    "note": "Für kleine bis mittlere Fahrräder okay, aber Versand und Abholung begrenzen den Käuferkreis."
+    "low": 180,
+    "typical": 250,
+    "high": 350,
+    "sell_days": 14,
+    "note": "Für kleinere Räder gut, wenn Abholung oder Versand möglich ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 180,
-    "typical": 260,
-    "high": 380,
-    "sell_days": 12,
-    "note": "Vor Ort meist die beste Wahl für Fahrräder mit lokaler Abholung."
+    "low": 220,
+    "typical": 320,
+    "high": 450,
+    "sell_days": 10,
+    "note": "Auf Kleinanzeigen verkaufen sich Fahrräder meist am besten lokal."
    },
    {
     "marketplace": "ebay",
-    "low": 140,
-    "typical": 210,
-    "high": 320,
-    "sell_days": 25,
-    "note": "Bundesweit möglich, aber Versand bei Fahrrädern ist oft unpraktisch."
+    "low": 170,
+    "typical": 260,
+    "high": 380,
+    "sell_days": 18,
+    "note": "Bundesweit interessant, aber Versand bei Fahrrädern ist aufwendiger."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -83,27 +82,29 @@
    {
     "marketplace": "vinted",
     "fit": "ok",
-    "title": "Rennrad Fahrrad silber schwarz",
-    "description": "Schönes gebrauchtes Fahrrad/Rennrad in silber-schwarz.\nEs hat sichtbare Gebrauchsspuren, siehe Foto.\nAbholung oder Versand nach Absprache.\nZustand: gebraucht.",
+    "title": "Rennrad silber/schwarz Dropbar",
+    "description": "Schönes gebrauchtes Rennrad in Silber/Schwarz mit Dropbar.\nEs hat sichtbare Gebrauchsspuren, ist aber insgesamt ordentlich erhalten.\nWeitere Details gerne auf Anfrage.\nZustand: gut, gebraucht mit sichtbaren Spuren.",
     "category": "Sport & Freizeit > Fahrräder > Rennräder",
     "condition_label": "Gut",
     "keywords": [
      "rennrad",
      "fahrrad",
+     "dropbar",
      "silber",
-     "schwarz"
+     "sport"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Rennrad/Fahrrad silber-schwarz, gebraucht",
-    "description": "Verkaufe ein gebrauchtes Rennrad/Fahrrad in silber-schwarz.\nZustand: sichtbare Gebrauchsspuren und kleinere Kratzer durch Nutzung, ansonsten wie auf den Fotos zu sehen.\nIm Lieferumfang ist das Fahrrad enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Freizeit, Hobby & Nachbarschaft > Fahrräder & Zubehör > Fahrräder",
+    "title": "Rennrad silber/schwarz mit Dropbar",
+    "description": "Verkaufe ein gebrauchtes Rennrad in Silber/Schwarz mit Dropbar.\nEs sind sichtbare Gebrauchsspuren vorhanden, siehe Fotos.\nIm Angebot ist nur das Fahrrad enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Fahrräder & Zubehör > Fahrräder > Rennräder",
     "condition_label": "Gebraucht",
     "keywords": [
      "rennrad",
      "fahrrad",
+     "dropbar",
      "silber",
      "gebraucht"
     ]
@@ -111,12 +112,13 @@
    {
     "marketplace": "ebay",
     "fit": "great",
-    "title": "Rennrad Fahrrad silber schwarz gebraucht",
-    "description": "Gebrauchtes Rennrad/Fahrrad in silber-schwarz.\nZustand: gebraucht mit sichtbaren Gebrauchsspuren, siehe Fotos.\nDetails: Metallrahmen, schmale Laufräder, für Stadt und Freizeit geeignet.\nLieferumfang: Fahrrad wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Sport > Fahrradteile & -zubehör > Fahrräder",
+    "title": "Rennrad silber schwarz Dropbar gebraucht Fahrrad",
+    "description": "Gebrauchtes Rennrad in Silber/Schwarz mit Dropbar.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren.\nDetails: Rennrad / Speedbike, Metallrahmen, schmale Reifen, silber-schwarze Optik.\nLieferumfang: Fahrrad wie auf den Fotos abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sporting Goods > Cycling > Bikes",
     "condition_label": "Gebraucht",
     "keywords": [
      "rennrad",
+     "dropbar",
      "fahrrad",
      "silber",
      "gebraucht"
@@ -125,41 +127,40 @@
   ],
   "shipping": {
    "method": "pickup_only",
-   "weight_kg": 12,
-   "packing_tip": "Für den Versand müssten Pedale und Lenker gut geschützt werden; sinnvoller ist Abholung vor Ort."
+   "weight_kg": 10,
+   "packing_tip": "Wegen Größe und Gewicht am besten nur Abholung anbieten und das Rad vor Übergabe kurz prüfen lassen."
   },
   "photo_check": {
-   "score": 62,
+   "score": 68,
    "good": [
-    "Fahrrad ist als Hauptmotiv klar erkennbar",
-    "Ganzkörperansicht zeigt Form und Farbe",
-    "Umgebung macht den Zustand gut sichtbar"
+    "Das Fahrrad ist als Hauptmotiv klar erkennbar.",
+    "Das Bild zeigt die Gesamtansicht des Rads."
    ],
    "missing": [
-    "Nahaufnahme von Rahmen und eventuellen Kratzern",
-    "Foto von Reifen, Bremsen und Schaltung",
-    "Bild des Typenschilds oder der Marke"
+    "Nahaufnahme von Rahmen, Schaltung und Bremsen",
+    "Foto von eventuellen Kratzern oder Roststellen",
+    "Detailfoto von Typenschild oder Rahmennummer"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Welche Marke und welches Modell ist das Fahrrad?",
-    "answer": "Auf dem Foto ist keine Marke oder Modellbezeichnung klar lesbar. Ich schaue gern noch einmal nach."
+    "question": "Welche Rahmengröße hat das Rad?",
+    "answer": "Die Rahmengröße ist auf dem Foto nicht erkennbar, ich schaue gern nach und melde mich."
    },
    {
-    "question": "Ist das Fahrrad fahrbereit?",
-    "answer": "Das kann ich anhand des Fotos nicht sicher bestätigen. Ich prüfe es gern und melde mich."
+    "question": "Funktionieren Schaltung und Bremsen?",
+    "answer": "Das kann ich vom Foto nicht sicher bestätigen, ich prüfe es gern für dich."
    },
    {
-    "question": "Gibt es Schäden oder Defekte?",
-    "answer": "Auf dem Foto sind nur normale Gebrauchsspuren zu erkennen. Weitere Details kann ich bei Bedarf noch nachreichen."
+    "question": "Gibt es Zubehör dazu?",
+    "answer": "Zu sehen ist nur das Fahrrad selbst."
    },
    {
-    "question": "Ist Abholung möglich?",
-    "answer": "Ja, Abholung ist die sinnvollste Option. Versand kann ich nur nach Absprache prüfen."
+    "question": "Ist Versand möglich?",
+    "answer": "Bevorzugt ist Abholung; Versand kann ich bei Bedarf prüfen."
    }
   ],
-  "search_query": "Rennrad gebraucht silber",
-  "note": "Marke, Modell und technische Details sind auf dem Foto nicht erkennbar, daher ist die Preisrange bewusst konservativ."
+  "search_query": "Rennrad Dropbar gebraucht",
+  "note": "Marke und genaue Ausstattung sind auf dem Foto nicht lesbar, daher nur vorsichtige Preisbewertung."
  }
 }

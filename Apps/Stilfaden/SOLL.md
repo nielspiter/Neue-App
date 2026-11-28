@@ -45,6 +45,21 @@ Lehren“; zu Style DNA zusätzlich `docs/branche/03-koerper-aussehen.md`, Absch
 Fast alles im Marktbericht ist Vorwissen oder Suchtreffer. Nur Style DNA ist belegt (Bericht 03). Vor dem Feinschliff
 müssen Acloset, Whering und Indyx im Store nachgelesen werden.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Stilfaden.md` (14 Apps, 21 Funktionen). N5: 10 von 12 Muss-Funktionen ganz.
+
+- **Neu aus dem Vergleich:** Dichteste Nische aller unserer Apps (Fits, Alta, Whering, Combyne je über 1.500
+  Bewertungen in Deutschland). Ehrliche Schrank-Apps sind beliebt, „KI-Stylisten“ mit Bezahlseite nach dem
+  Fragebogen fallen durch (geschrieben 1,9 bis 2,6). Cladwell hat seit 28.11.2026 ebenfalls „mehrere Teile aus einem
+  Outfit-Foto“.
+- **Übernehmen (Muss):** Wiedererkennen messen (sieben Outfit-Fotos, kein doppeltes Teil); Grund zu jedem Vorschlag.
+- **Übernehmen (Kür):** „Lohnt sich der Kauf?“ per Foto gegen den eigenen Schrank (Vorbild Acloset); Monatsansicht
+  der getragenen Outfits; eine Zahl zum Erzählen; Start-Auswahl „Das trage ich oft“.
+- **Vorsprung:** Nutzen ab dem ersten Foto, kein Wort zum Körper, kein Konto, keine Obergrenze, kein Guthaben,
+  Sicherung frei, Lücken statt Kauf-Tipps.
+- **Weglassen:** Körpertyp und Noten, Anprobe im Bild, Postfach durchsuchen, Gemeinschaft und Läden, Farbtyp (das ist Farbsaison).
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen, die morgens vor dem Schrank stehen und aus dem, was sie schon besitzen, schneller ein stimmiges Outfit

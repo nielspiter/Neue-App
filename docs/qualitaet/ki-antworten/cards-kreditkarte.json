@@ -1,0 +1,85 @@
+{
+ "foto": {
+  "title": "File:Credit card sized solar calculator, without brand-1650.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Credit_card_sized_solar_calculator,_without_brand-1650.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Credit_card_sized_solar_calculator%2C_without_brand-1650.jpg/1280px-Credit_card_sized_solar_calculator%2C_without_brand-1650.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Kein Trading Card sichtbar; es wirkt wie ein kleines elektronisches Gerät bzw. eine Recheneinheit.",
+    "Abnutzung an Kanten und Rahmen sichtbar."
+   ],
+   "summary": "Das Bild zeigt keine Sammelkarte, sondern ein anderes Objekt; daher ist keine Kartenbestimmung oder Preisbewertung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine Sammelkarte sichtbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine Sammelkarte sichtbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine Sammelkarte sichtbar ist."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine Karte erkennbar, daher ist eine Bewertung nicht sinnvoll."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Echtheitsprüfung möglich, da keine Trading Card zu sehen ist."
+  },
+  "care_tips": [
+   "Falls es doch ein Sammlerstück ist, bitte eine Front- und Rückseite in voller Ansicht hochladen.",
+   "Objekt trocken lagern und vor Kratzern schützen.",
+   "Bei möglichem Sammelwert Marke/Modell separat prüfen."
+  ],
+  "search_query": "",
+  "note": "Auf dem Foto ist keine einzelne Sammelkarte zu sehen, sondern ein anderes Objekt."
+ }
+}

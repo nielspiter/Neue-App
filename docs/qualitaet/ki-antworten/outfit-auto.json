@@ -1,0 +1,35 @@
+{
+ "foto": {
+  "title": "File:Red Lodge Museum and The Knot Garden from Trenchard Street car park - June 2026.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_Lodge_Museum_and_The_Knot_Garden_from_Trenchard_Street_car_park_-_June_2026.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Red_Lodge_Museum_and_The_Knot_Garden_from_Trenchard_Street_car_park_-_June_2026.jpg/1280px-Red_Lodge_Museum_and_The_Knot_Garden_from_Trenchard_Street_car_park_-_June_2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Kein Outfit sichtbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es sind keine Kleidungsstücke erkennbar, daher keine Farbbeurteilung möglich.",
+   "coherence_why": "Im Bild ist kein Outfit zu sehen, nur Gebäude und Umgebung.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass beurteilen.",
+   "confidence": "low",
+   "summary": "Ich sehe in diesem Bild keine Kleidung oder Schuhe. Bitte lade ein Foto hoch, auf dem das Outfit klar sichtbar ist."
+  },
+  "strengths": [],
+  "improvements": [
+   {
+    "tip": "Mach ein Foto, auf dem die ganze Person und das gesamte Outfit zu sehen sind.",
+    "swap_from": "",
+    "swap_to": "Mehr Abstand und helleres Licht"
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Im Bild ist nur eine Umgebung/Architektur zu sehen, keine Kleidung."
+ }
+}

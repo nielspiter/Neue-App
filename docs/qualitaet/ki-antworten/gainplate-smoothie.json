@@ -1,0 +1,31 @@
+{
+ "foto": {
+  "title": "File:A glass of hyderabad smoothie.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_glass_of_hyderabad_smoothie.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/A_glass_of_hyderabad_smoothie.jpg/1280px-A_glass_of_hyderabad_smoothie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Milchshake",
+  "items": [
+   {
+    "name": "Milchshake",
+    "grams": 450,
+    "kcal": 520,
+    "protein_g": 14,
+    "carbs_g": 68,
+    "fat_g": 20
+   }
+  ],
+  "total": {
+   "kcal": 520,
+   "protein_g": 14,
+   "carbs_g": 68,
+   "fat_g": 20
+  },
+  "confidence": "medium",
+  "gain_tip": "Dazu ein belegtes Brötchen oder ein paar Nüsse essen: mehr Kalorien und Protein dazu.",
+  "note": "Getränk und Füllmenge sind sichtbar, die genaue Rezeptur des Shakes ist aber nicht erkennbar."
+ }
+}

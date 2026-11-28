@@ -1,0 +1,128 @@
+{
+ "foto": {
+  "title": "File:Cheese platter.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheese_platter.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Cheese_platter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
+    "amount": "große Platte, mehrere Sorten in Scheiben/Würfeln",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 18
+   },
+   {
+    "name": "Radieschen",
+    "amount": "mehrere Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1.5
+   },
+   {
+    "name": "Grüne Oliven",
+    "amount": "eine kleine Handvoll",
+    "category": "other",
+    "use_within_days": 21,
+    "est_value": 1.8
+   },
+   {
+    "name": "Orangen-/Zitrus-Scheiben",
+    "amount": "einige Scheiben/Schalenstücke",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 1
+   },
+   {
+    "name": "Blattsalat/Mâche",
+    "amount": "kleine Menge unter dem Käse",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 1
+   },
+   {
+    "name": "Weißschimmelkäse/Brie- oder Camembert-Laib",
+    "amount": "1 kleiner Laib",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 4
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Antipasti-Teller mit Käse, Oliven und Radieschen",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
+     "Radieschen",
+     "Grüne Oliven",
+     "Blattsalat/Mâche",
+     "Orangen-/Zitrus-Scheiben"
+    ],
+    "missing": [],
+    "steps": [
+     "Käse in passende Stücke oder Scheiben auf einer Platte anrichten.",
+     "Radieschen waschen und halbieren oder vierteln.",
+     "Blattsalat als Unterlage auf der Platte verteilen.",
+     "Oliven und Zitrusscheiben dekorativ dazwischen legen.",
+     "Alles sofort servieren, ideal als Vorspeise oder Snack."
+    ],
+    "kcal_per_serving": 420
+   },
+   {
+    "title": "Warme Käseplatte aus dem Ofen",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Weißschimmelkäse/Brie- oder Camembert-Laib",
+     "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
+     "Grüne Oliven",
+     "Blattsalat/Mâche"
+    ],
+    "missing": [
+     "Brot"
+    ],
+    "steps": [
+     "Den Ofen auf 180 °C vorheizen.",
+     "Brie oder Camembert in eine kleine ofenfeste Form legen.",
+     "Einige Oliven und etwas Hartkäse um den Käse herum verteilen.",
+     "10 bis 12 Minuten backen, bis der Weichkäse weich ist.",
+     "Mit Blattsalat und Brot servieren."
+    ],
+    "kcal_per_serving": 520
+   },
+   {
+    "title": "Bunter Käse-Salat mit Radieschen und Zitrus",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
+     "Radieschen",
+     "Blattsalat/Mâche",
+     "Orangen-/Zitrus-Scheiben",
+     "Grüne Oliven"
+    ],
+    "missing": [
+     "Essig",
+     "Senf"
+    ],
+    "steps": [
+     "Blattsalat waschen und auf zwei Teller verteilen.",
+     "Radieschen in dünne Scheiben schneiden.",
+     "Käse in Würfel oder Streifen schneiden und darübergeben.",
+     "Zitrusscheiben klein schneiden und mit den Oliven untermischen.",
+     "Aus Essig, Senf und Öl ein schnelles Dressing rühren und darübergeben."
+    ],
+    "kcal_per_serving": 360
+   }
+  ],
+  "tip": "Weichkäse und geschnittene Käseplatten am besten sofort oder innerhalb von 1–3 Tagen verbrauchen."
+ }
+}

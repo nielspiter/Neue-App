@@ -27,6 +27,23 @@ Die Fotos zeigen ein Beispiel-Ergebnis („Die echte Auswertung ist noch nicht e
 (Teststufe 2) und der Rundgang-Roboter (Teststufe 1) sind für diese App noch nicht gelaufen. Für GainPlate gibt es
 keine `APP.md`.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle von elf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/GainPlate.md`.
+Kennzahl N5 heute: 5 von 11 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+
+- **Neu aus dem Vergleich:** Foto-Kalorien hat inzwischen jeder Große. Direkter Vergleich ist die deutsche
+  Muskelaufbau-App BULKR (4,7 Sterne, 223 Bewertungen, seit 05/2026) mit Wochenplan und wöchentlicher Anpassung.
+  MacroFactor ist jetzt auf Deutsch.
+- **Übernehmen (Muss):** Ziel passt sich jede Woche an das echte Gewicht an (wichtigste Lücke); Spanne statt einer
+  Zahl mit Frage nach Öl und Butter; einzelne Posten berichtigen; Eintragen in einem Satz oder gesprochen; „Wie gestern“.
+- **Übernehmen (Kür):** „So füllst du heute die Lücke“ mit drei Vorschlägen; Erinnerung zur Essenszeit; geglätteter
+  Gewichtstrend; später Strichcode, Fenster auf dem Startbildschirm, Gewicht aus Apple Health.
+- **Vorsprung, den keiner hat:** Hilfe für Wenig-Esser (flüssige Kalorien, „mach aus diesem Teller 200 kcal mehr“);
+  ehrliche Spanne; Schutz ab 18 und bei niedrigem Gewicht; alles ohne Konto auf dem iPhone.
+- **Weglassen:** große Lebensmittel-Datenbank, Vitamin-Listen, Trainingsplan, Fasten, Punkte-Währung, Werbung,
+  verkaufte Serien-Rettung, viele Preis-Stufen.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Erwachsene, die zunehmen oder Muskeln aufbauen wollen und zu wenig essen: Essen fotografieren, sofort sehen,

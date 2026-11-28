@@ -1,0 +1,70 @@
+{
+ "foto": {
+  "title": "File:Dura-Europos archival photograph, YUAG negative number 1933'510c-a~01 -object-id-3285.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Dura-Europos_archival_photograph%2C_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg/1280px-Dura-Europos_archival_photograph%2C_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "flaws": [],
+   "summary": "Das Foto zeigt keinen klar erkennbaren Modeartikel, sondern ein stark beschädigtes bzw. fragmentarisches Textil-/Materialstück ohne identifizierbare Form oder Funktion."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Nicht sinnvoll als Fashion-Artikel einstellbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Ohne erkennbare Nutzung als Kleidung/Accessoire kaum verkäuflich."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Nur als Sammler-/Ersatzteil mit mehr Kontext eventuell relevant."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "",
+   "description": "",
+   "hashtags": []
+  },
+  "tips": [
+   "Wenn möglich weitere Fotos vom ganzen Objekt und von der Rückseite hochladen.",
+   "Eine eindeutige Identifikation durch Etikett, Maßstab oder Kontext würde den Wert erst bewertbar machen."
+  ],
+  "search_query": "",
+  "note": "Auf dem Bild ist kein klar identifizierbarer Fashion-Artikel zu sehen, daher keine seriöse Preisbewertung möglich."
+ }
+}
