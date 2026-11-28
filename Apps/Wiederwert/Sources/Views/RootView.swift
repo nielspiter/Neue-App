@@ -94,17 +94,22 @@ enum ScreenshotSupport {
               let url = Bundle.main.url(forResource: "DemoItem", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(ResaleAnalysis.self, from: data) else { return }
+        // Passend zu den freien Beispielfotos sample-1 … sample-5 (Resources/Samples/LIZENZEN.md), ohne Markennamen.
         let samples: [(String, String, Double, SaleStage, Double)] = [
-            ("Levi's 501 Jeans", "Levi's", 28, .listed, 0),
-            ("Patagonia Fleecejacke", "Patagonia", 55, .priced, 0),
-            ("Adidas Samba Sneaker", "Adidas", 45, .done, 42),
-            ("COS Wollmantel", "COS", 70, .done, 64),
-            ("Zara Blazer", "Zara", 18, .valued, 0)
+            ("Wollpullover mit Zopfmuster", "Pullover", 28, .listed, 0),
+            ("Braune Lederschuhe", "Halbschuhe", 40, .priced, 0),
+            ("Schwarze Sneaker", "Sneaker", 30, .done, 28),
+            ("Lederstiefel mit Kroko-Prägung", "Stiefel", 60, .done, 55),
+            ("Sakko aus Wollstoff", "Sakko", 18, .valued, 0)
         ]
         for (index, sample) in samples.enumerated() {
             var analysis = demo
             analysis.item.title = sample.0
-            analysis.item.brand = sample.1
+            analysis.item.brand = ""
+            analysis.item.category = sample.1
+            analysis.item.size = ""
+            analysis.item.material = ""
+            analysis.brandConfidence = "low"
             analysis.listing.title = sample.0
             let factor = sample.2 / max(demo.price.typical, 1)
             analysis.price = PriceEstimate(low: demo.price.low * factor, typical: sample.2, high: demo.price.high * factor, currency: demo.price.currency)
@@ -112,7 +117,8 @@ enum ScreenshotSupport {
                 MarketQuote(marketplace: $0.marketplace, low: $0.low * factor, typical: $0.typical * factor, high: $0.high * factor, sellDays: $0.sellDays, note: $0.note)
             }
             // Freie Beispielfotos (Lizenz in Resources/Samples/LIZENZEN.md), falls vorhanden.
-            let photo = Bundle.main.url(forResource: "sample-\(index + 1)", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+            let photo = Bundle.main.url(forResource: "sample-\(index + 1)", withExtension: "jpg")
+                .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:)).flatMap { ImagePrep.thumbnailJPEG($0) }
             let item = ClosetItem(analysis: analysis, photo: photo, strategy: .fair)
             item.createdAt = Calendar.current.date(byAdding: .day, value: -index * 2, to: .now) ?? .now
             item.stage = sample.3
