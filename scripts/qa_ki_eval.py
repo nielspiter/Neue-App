@@ -30,6 +30,7 @@ Aufruf: qa_ki_eval.py <repo-wurzel> [--before <commit>] [--satz entwicklung|frei
 """
 import base64
 import io
+import hashlib
 import json
 import os
 import statistics
@@ -105,10 +106,27 @@ def find_file(title):
     return None
 
 
+_CACHE = Path(os.environ["QA_FOTO_CACHE"]) if os.environ.get("QA_FOTO_CACHE") else None
+_START = time.time()
+MAX_MINUTES = float(os.environ.get("QA_MAX_MIN", "80"))  # sauber beenden, bevor die CI den Lauf abbricht
+
+
+def _cache_path(url, ext):
+    if not _CACHE:
+        return None
+    _CACHE.mkdir(parents=True, exist_ok=True)
+    return _CACHE / (hashlib.sha1(url.encode()).hexdigest() + ext)
+
+
 def _commons(url):
+    cp = _cache_path(url, ".json")
+    if cp and cp.exists():
+        return json.loads(cp.read_text())
     for attempt in range(6):
         try:
             data, _ = http(url)
+            if cp and data:
+                cp.write_text(json.dumps(data))
             return data
         except urllib.error.HTTPError as e:
             if e.code not in (429, 503) or attempt == 5:
@@ -122,6 +140,9 @@ _photo_cache = {}
 
 def jpeg_base64(url, darken=None, blur=None):
     from PIL import Image, ImageEnhance, ImageFilter
+    cp = _cache_path(url, ".img")
+    if url not in _photo_cache and cp and cp.exists():
+        _photo_cache[url] = cp.read_bytes()
     if url not in _photo_cache:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         for attempt in range(6):
@@ -134,6 +155,8 @@ def jpeg_base64(url, darken=None, blur=None):
                     raise
                 time.sleep(10 * (attempt + 1))  # Wikimedia bremst das Laden vieler Bilder
         time.sleep(1)
+        if cp and url in _photo_cache:
+            cp.write_bytes(_photo_cache[url])
     im = Image.open(io.BytesIO(_photo_cache[url])).convert("RGB")
     im.thumbnail((1024, 1024))
     if darken:  # z. B. 0.15 = sehr dunkles Foto
@@ -468,6 +491,10 @@ def main():
                    "kategorien": {k: 0 for k in KATEGORIEN}}
         groups = {}
         for case in app["cases"]:
+            if (time.time() - _START) / 60 > MAX_MINUTES:
+                print(f"::warning::Zeitgrenze {MAX_MINUTES:.0f} min: Lauf beendet, bisherige Ergebnisse werden gespeichert.")
+                stopped = True
+                break
             if calls >= MAX_CALLS_PER_RUN or entry.get("eur", 0) + spent >= MAX_EUR_PER_MONTH:
                 print("::warning::Kostenbremse: Lauf vorzeitig beendet.")
                 stopped = True
