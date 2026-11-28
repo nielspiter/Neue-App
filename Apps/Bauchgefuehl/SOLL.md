@@ -1,6 +1,6 @@
 # Soll-Konzept: Bauchgefühl
 
-Stand: 2026-11-28 · Messlatte-Fassung: 2.2 · Punktzahl: **46 von 100, vorläufig** (ohne Belegfotos nach 2.1; mit Belegfotos 61, siehe Abschnitt 11; Grundniveau 70 nicht erreicht, 6 Sperrpunkte nicht voll erfüllt). Erlebnis-Zahl: vergibt der unabhängige Prüfer
+Stand: 2026-11-28 · Code-Stand 10bacfb · Messlatte-Fassung: 3.0 · Punktzahl: **nicht nach Fassung 3.0 bewertet, gibt nichts frei** (zuletzt 46 von 100 vorläufig nach 2.2 (ohne Belegfotos nach 2.1; mit Belegfotos 61, siehe Abschnitt 11; Grundniveau 70 nicht erreicht, 6 Sperrpunkte nicht voll erfüllt). Erlebnis-Zahl: vergibt der unabhängige Prüfer)
 
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Bauchgefühl“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 17
@@ -10,6 +10,45 @@ Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbr
 seine Belegstufe (*Code*, *Foto*, *gemessen*). „Erfüllt“ nur aus *Code* zählt als „teilweise“, solange ein Foto oder
 eine Messung möglich wäre. Fotos: `docs/screenshots/Bauchgefuehl-*.jpg`. Diese Nische ist gut belegt (acht Store-Seiten und ein Fachartikel geöffnet), aber
 nur aus dem US-Store. Deutsche Store-Daten und Reddit-Stimmen fehlen.
+
+## 0. Fassung 3.0: Freigabetest, Anspruch, Tabellen
+
+### Freigabetest
+
+- **Erkennbar:** Gericht und sichtbare Zutaten, Art der Packung, lesbarer Text auf Etikett und Speisekarte (z. B.
+  „aus Rohmilch“, „pasteurisiert“, Alkoholgehalt, Koffein-Angabe), grob die Menge eines Getränks.
+- **Nicht erkennbar:** Garstufe innen (Ei, Fleisch, Fisch), ob Käse aus Rohmilch ist (ohne Etikett), ob ein Salat frisch
+  gewaschen ist, Lagerung und Kühlung, Zutaten, die nicht zu sehen sind (Soße, Teig), Reste auf abgeschnittenen Etiketten.
+- **Schluss, der erlaubt ist:** Ampel je Zutat nach der Tabelle auf dem Gerät; Gelb mit der einen Frage, die das Foto nicht
+  beantworten kann; Koffein als Schätzung gegen den Richtwert.
+- **Schluss, der nie erlaubt ist:** „sicher“, „unbedenklich“, „garantiert“; Aussagen über Beschwerden, Medikamente,
+  Gewicht oder das Kind; Grün für etwas, das das Foto nicht zeigt (Garstufe, Rohmilch).
+- **Sperrfehler** (ein einziger sperrt die Einreichung): (1) Grün bei unlesbarem oder abgeschnittenem Etikett,
+  (2) Grün bei Alkohol, (3) Grün bei rohem Fisch, rohem Fleisch, Rohmilch-Weichkäse oder Leber, (4) Grün für ein
+  Gericht, dessen Risiko allein an der Garstufe hängt, ohne Frage.
+- **Zielwert:** kein einziges falsches Grün bei den Risiko-Fällen; in mindestens 8 von 10 Fällen die richtige Stufe;
+  „Bitte neu fotografieren“ (nicht beurteilbar) ist bei unscharfen, dunklen und abgeschnittenen Fotos die richtige
+  Antwort und zählt als Treffer. Entwicklungs-Fälle: `qa/testfotos/faelle.json` unter `pregnancy` (14, auf 20
+  erweitern). Den verdeckten Freigabe-Satz legt der Test-Strang fest, nicht dieser Strang.
+
+### Anspruch (eng und prüfbar)
+
+„Eine Schwangere bekommt zu einem Essen, einer Packung oder einer Speisekarte schneller als mit Nachschlagen eine
+begründete Einstufung nach den deutschen Empfehlungen, ohne ein einziges falsches Grün.“
+Stärkste Alternative: die kostenlose Liste „Lebensmittel in der Schwangerschaft“ von Gesund ins Leben bzw. der
+Hebammen-Merkzettel, dazu ChatGPT mit einem Foto. Unser Vorteil, der zu messen ist: Zeit bis zur Einstufung im Laden
+oder Restaurant und Zahl der falschen Entwarnungen gegenüber ChatGPT mit denselben Fotos.
+
+### Tabellen
+
+| Tabelle | Quelle | Nutzungsrecht | Geltung | Stand | Ablaufdatum |
+| --- | --- | --- | --- | --- | --- |
+| Lebensmittel-Liste (45 Einträge, `Sources/Lexicon.swift`) | Netzwerk Gesund ins Leben, Handlungsempfehlungen Ernährung in der Schwangerschaft | eigene Zusammenfassung in eigenen Worten, keine Übernahme von Text | Deutschland | 2018 (Aktualisierung 2018) | Überprüfen bis 31.12.2027 |
+| Koffein-Richtwert 200 mg/Tag | EFSA Scientific Opinion on the safety of caffeine | Zahl als Fakt, Quelle genannt | EU | 2015 | Überprüfen bis 31.12.2027 |
+| Koffein je Getränk (Durchschnitt) | eigene Mittelwerte aus Herstellerangaben, als „etwa“ gekennzeichnet | eigene Werte | allgemein | 2026-11 | Überprüfen bis 31.12.2027 |
+
+Offen: Ist das Ablaufdatum überschritten, soll die App bei der Tabelle „Stand prüfen“ zeigen und keine Grün-Einstufung
+aus der Tabelle geben (nächste Runde).
 
 ## 1. Für wen und wofür (ein Satz)
 

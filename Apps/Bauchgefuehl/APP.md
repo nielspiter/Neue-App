@@ -57,3 +57,33 @@ Restaurant und beim Einkaufen unsicher sind, was sie essen dürfen (Rohmilchkäs
 - Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21).
 - „Ergebnis falsch? Melden“ als gemeinsamer Baustein (Messlatte B2.3), solange es keine Support-Adresse gibt, nur „Ergänzen und neu prüfen“.
 - Die Ampel-Anzeige ist eigene App-Ansicht (`Sources/Views/Components.swift`).
+
+## Datenblatt (Messlatte 3.0)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden nur diese Angaben übertragen, erst nach der Zustimmung,
+über den Vermittler (Cloudflare) an den KI-Dienst (OpenAI), ohne Namen und ohne Speicherung beim Vermittler:
+
+| Feld | Wann | Warum |
+| --- | --- | --- |
+| Foto vom Essen (verkleinert, ohne Ortsangaben) und ggf. Foto vom Etikett | bei jeder Prüfung | Auswertung |
+| Freitext „Was ist das?“ | nur wenn ausgefüllt | Auswertung |
+| Schwangerschaftswoche und Drittel (z. B. „23+4 (trimester 2)“) | wenn eingetragen | Hinweise je Drittel |
+| Ernährungsform (vegetarisch, vegan, pescetarisch) | wenn gewählt | passende Alternativen |
+| Toxoplasmose-Status (nur „immun“ oder „nicht immun“) | wenn gewählt | Erklärung bei rohem Fleisch; ändert die Stufe nicht, die Tabelle auf dem Gerät setzt rohes Fleisch immer auf Rot |
+| Koffein heute in mg | wenn über 0 | Hinweis auf den Tagesrest |
+| Sprache, Region | immer | Antwort in der richtigen Sprache |
+
+Nicht übertragen: Termin, Verlauf, Antworten auf die Gelb-Fragen, Folsäure-Tage, Abzeichen. Angaben, die das Urteil
+färben könnten, gehen nicht mit; die Antworten auf die Gelb-Fragen werden nur auf dem Gerät verrechnet.
+
+## Bedarfsblatt (Messlatte 3.0)
+
+- **Wer zahlt:** Schwangere, vor allem im ersten und zweiten Drittel, wenn die Unsicherheit am größten ist.
+- **Wie oft:** mehrmals pro Woche (Einkauf, Restaurant, Einladung), über etwa sechs bis neun Monate.
+- **Heutige Alternative:** kostenlose Liste von Gesund ins Leben, Hebamme, ChatGPT; Konkurrenz-Apps 10 bis 19 $/Monat.
+- **Passendes Modell:** Einmalkauf oder fester Zeitraum für die Schwangerschaft (V4). Der Kern kann das noch nicht;
+  bis dahin Jahr und Monat, kein Wochenabo. Gratis bleiben Liste, Koffein-Zähler, Erinnerung und Verlauf.
+- **Zurückstellen, wenn:** der Freigabetest ein falsches Grün zeigt, das sich mit der KI-Anweisung nicht beheben
+  lässt, oder Testpersonen die kostenlose Liste gleich gut finden. Die Entscheidung trifft der Inhaber.
+- Kaufquoten der Konkurrenz sind Annahmen, keine Belege.
+
