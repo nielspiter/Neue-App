@@ -342,3 +342,7 @@
 "meal.edit" = "Bearbeiten";
 "today.again" = "Schnell wieder eintragen";
 "today.again.a11y" = "%@ noch einmal eintragen";
+"month.title" = "Letzte fünf Wochen";
+"month.caption" = "Jedes Feld ein Tag, in der Farbe der Budget-Ampel. Grau: nichts eingetragen.";
+"month.day.a11y" = "%@: %@ Gramm netto, %@";
+"month.empty.a11y" = "%@: nichts eingetragen";

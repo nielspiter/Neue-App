@@ -36,6 +36,7 @@ struct WeekView: View {
                     } else {
                         chartCard
                         stats
+                        monthCard
                         diary
                     }
                 }
@@ -171,5 +172,34 @@ struct WeekView: View {
         context.delete(meal)
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, budget: budget)
+    }
+
+    // MARK: 30 Tage als Kalender-Raster (Ampelfarbe je Tag)
+
+    private var month: [DaySummary] { KetoStats.days(Array(meals), budget: budget, count: 35) }
+
+    private var monthCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("month.title")).font(theme.heading(.headline))
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
+                    ForEach(month, id: \.day) { day in
+                        VStack(spacing: 2) {
+                            Text(day.day.formatted(.dateTime.day()))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(day.hasMeals ? Color.white : Color.secondary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .background(day.hasMeals ? day.light.color : Color.secondary.opacity(0.12),
+                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(day.hasMeals
+                            ? T("month.day.a11y", day.day.formatted(date: .abbreviated, time: .omitted), day.netCarbs.whole, day.light.title)
+                            : T("month.empty.a11y", day.day.formatted(date: .abbreviated, time: .omitted)))
+                    }
+                }
+                Text(T("month.caption")).font(.caption).foregroundStyle(.secondary)
+            }
+        }
     }
 }

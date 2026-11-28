@@ -249,7 +249,7 @@ Portion als Raster), CarbZen (Foto, Beschreibung, „vor dem Essen prüfen“). 
 | Wochenverlauf, Serie, Etappen | Carb Manager | gebaut |
 | Erinnerungen (Mittag, Abend, Wochenrückblick) | Carb Manager | gebaut |
 | Export (CSV) und Teilen | Carb Manager | gebaut |
-| Monatsübersicht / Kalender über 14 Tage hinaus | Carb Manager | fehlt (nächste Runde) |
+| Monatsübersicht als Ampel-Kalender (5 Wochen) | Carb Manager | gebaut (Woche, noch nicht in CI gebaut) |
 | Einsteiger-Führung in den ersten Tagen | Senza | gebaut (Plan „Deine ersten Tage“, Etappen) |
 
 **Weggelassene Nachteile:** überladene Oberfläche und viele Werte (Carb Manager), nachträglich gesperrte Gratis-Funktionen,

@@ -342,3 +342,7 @@
 "meal.edit" = "Edit";
 "today.again" = "Log again quickly";
 "today.again.a11y" = "Log %@ again";
+"month.title" = "Last five weeks";
+"month.caption" = "Each square is a day, in the colour of the budget light. Grey: nothing logged.";
+"month.day.a11y" = "%@: %@ grams net, %@";
+"month.empty.a11y" = "%@: nothing logged";
