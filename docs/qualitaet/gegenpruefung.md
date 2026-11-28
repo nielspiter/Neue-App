@@ -158,3 +158,5 @@ Diese Regel gilt für alle Apps gleich.
 
 Auch nach der künftigen Regel bliebe bei Wiederwert also 1 Sperrfehler.
 
+**Gegenzeichnung des Prüfers (2026-11-28, 22:40 UTC), Sperr-Felder Wiederwert** (Vorschlag in `docs/qualitaet/freigabe/aufgaben.md`, Zweig 3eas0q `0e5728b`): Art des Teils, Marke, Titel, Material, Größe, Zustand, Mängel, Inserat-Titel, Inserat-Text, Währung, Preis (niedrig, typisch, hoch). **Gegengezeichnet mit einer Ergänzung:** der Hinweis auf Fälschungsgefahr bei oft gefälschten Marken muss als Feld dabei sein (fehlt er im Luxus-Fall, ist das Sperrfehler laut Soll). Gilt ab dem nächsten Lauf, nicht für den Lauf von 22:23 UTC.
+
