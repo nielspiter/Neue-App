@@ -49,6 +49,31 @@ andere App hat, und trägt die Änderung hier ein.
 | Handwerker-Kosten | classic | bar | rows | links | planThenMain | timeline | beam | corners | stepper | elevated | block, gradient | grouped | default, bold |
 | Inserat-Generator | floating | segments | rows | mittig | straightToScan | comparison | beam | rounded | stepper | outlined | capsule, gradient | plain | serif, bold |
 
+**Welle 2** (zugeteilt am 28.11.2026, jede Zeile unterscheidet sich von jeder anderen in mindestens 8 von 15 Einstellungen):
+
+| App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Grünteller (Vegan-Coach) | dock | segments | rows | mittig | planThenPaywall | comparison | checklist | corners | cards | elevated | rounded, gradient | plain | rounded, bold |
+| Menüwahl (Speisekarten-Coach) | classic | counter | tiles | links | straightToScan | timeline | beam | rounded | cards | filled | capsule, solid | plain | rounded, semibold |
+| Wandklar (Schimmel & Bauschaden) | dock | bar | rows | links | straightToScan | comparison | beam | none | timeline | elevated | block, solid | plain | serif, heavy |
+| Stilfaden (Outfit & Kleiderschrank) | dock | segments | rows | mittig | planThenPaywall | spotlight | rings | none | cards | elevated | capsule, solid | tinted | serif, semibold |
+| Fundwert (Antiquitäten & Kunst) | classic | bar | tiles | links | straightToScan | spotlight | beam | corners | stepper | filled | rounded, solid | tinted | serif, heavy |
+| Haarbild (Haaranalyse) | floating | bar | rows | mittig | planThenMain | timeline | rings | portrait | cards | elevated | rounded, gradient | grouped | serif, semibold |
+| Bauchgefühl (Schwangerschaft & Essen) | dock | bar | tiles | mittig | straightToScan | timeline | checklist | rounded | timeline | outlined | rounded, gradient | tinted | rounded, semibold |
+| Leichtraum (Ausmisten-Coach) | floating | segments | rows | mittig | planThenMain | spotlight | checklist | none | stepper | filled | block, solid | plain | rounded, bold |
+| Haltungscheck (Übungs-Technik) | floating | segments | tiles | links | planThenPaywall | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
+| Ketoblick (Keto & Low-Carb) | dock | segments | rows | mittig | planThenMain | timeline | checklist | corners | stepper | filled | capsule, gradient | tinted | default, heavy |
+| Spurenfrei (Allergie-Check) | floating | counter | rows | links | straightToScan | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
+| Kaufradar (Schnäppchen-Käufer) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |
+| Farbsaison (Farbtyp) | dock | bar | tiles | links | planThenPaywall | spotlight | checklist | rounded | stepper | outlined | capsule, gradient | plain | default, bold |
+| Fangbuch (Angeln) | classic | counter | rows | mittig | planThenPaywall | comparison | rings | corners | timeline | outlined | block, gradient | grouped | default, semibold |
+| Rasenrat (Rasen & Unkraut) | dock | counter | tiles | mittig | planThenMain | comparison | beam | portrait | cards | filled | block, solid | grouped | serif, heavy |
+| Entdeckerfuchs (Kinder-Entdecker) | classic | bar | tiles | links | planThenMain | comparison | rings | rounded | cards | elevated | block, gradient | plain | rounded, heavy |
+| Zutatenklar (Halal & Koscher) | classic | segments | tiles | links | planThenPaywall | timeline | checklist | none | stepper | elevated | rounded, gradient | plain | serif, semibold |
+| Habgut (Hausrat-Inventar) | classic | bar | rows | mittig | planThenPaywall | timeline | checklist | portrait | cards | outlined | capsule, solid | plain | rounded, heavy |
+| Möbelwert (Vintage-Möbel) | dock | counter | rows | links | planThenPaywall | timeline | beam | rounded | cards | outlined | rounded, gradient | tinted | serif, heavy |
+| Lächelcheck (Zähne & Lächeln) | classic | segments | tiles | mittig | planThenPaywall | timeline | beam | corners | timeline | elevated | block, solid | tinted | rounded, heavy |
+
 ## Was jede App selbst gestalten muss
 
 - **Ergebnis-Ansicht:** der Kern der App. Nicht die einer anderen App kopieren. Erst die wichtigste Zahl
