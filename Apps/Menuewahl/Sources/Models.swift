@@ -251,7 +251,7 @@ enum DinerGoal: String, CaseIterable, Identifiable {
 }
 
 enum Restriction: String, CaseIterable, Identifiable {
-    case vegetarian, vegan, gluten, lactose, nuts, peanuts, seafood, egg, soy, sesame, celery, mustard, pork
+    case vegetarian, vegan, gluten, lactose, nuts, peanuts, seafood, egg, soy, sesame, celery, mustard, lupin, sulphites, pork
     var id: String { rawValue }
 
     /// Bestandteile (Kennungen aus `menu.ts`, Feld `contains`), die bei dieser Einschränkung nie in die Top 3 dürfen.
@@ -269,6 +269,8 @@ enum Restriction: String, CaseIterable, Identifiable {
         case .sesame: return ["sesame"]
         case .celery: return ["celery"]
         case .mustard: return ["mustard"]
+        case .lupin: return ["lupin"]
+        case .sulphites: return ["sulphites"]
         case .pork: return ["pork"]
         }
     }
@@ -296,6 +298,8 @@ enum Restriction: String, CaseIterable, Identifiable {
         case .sesame: return "circle.grid.3x3.fill"
         case .celery: return "camera.macro"
         case .mustard: return "drop.halffull"
+        case .lupin: return "camera.macro.circle"
+        case .sulphites: return "wineglass"
         case .pork: return "nosign"
         }
     }
@@ -313,6 +317,8 @@ enum Restriction: String, CaseIterable, Identifiable {
         case .sesame: return "sesame allergy"
         case .celery: return "celery allergy"
         case .mustard: return "mustard allergy"
+        case .lupin: return "lupin allergy"
+        case .sulphites: return "sulphite intolerance (wine, dried fruit, some sauces)"
         case .pork: return "no pork"
         }
     }

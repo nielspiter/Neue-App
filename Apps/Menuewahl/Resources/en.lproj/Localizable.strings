@@ -199,4 +199,6 @@
 "restriction.sesame" = "No sesame";
 "restriction.celery" = "No celery";
 "restriction.mustard" = "No mustard";
+"restriction.lupin" = "No lupin";
+"restriction.sulphites" = "No sulphites";
 "avoid.restriction" = "Doesn't fit your restrictions";

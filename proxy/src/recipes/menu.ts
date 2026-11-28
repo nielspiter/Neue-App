@@ -3,7 +3,7 @@ import { arr, bool, int, languageName, num, obj, oneOf, str, type AnalysisRecipe
 /** Erkennbare Bestandteile je Gericht; die App sortiert damit selbst noch einmal gegen die Einschränkungen. */
 const CONTENTS = [
   "meat", "pork", "poultry", "fish", "seafood", "dairy", "egg", "honey", "gluten",
-  "tree_nuts", "peanuts", "soy", "sesame", "celery", "mustard",
+  "tree_nuts", "peanuts", "soy", "sesame", "celery", "mustard", "lupin", "sulphites",
 ] as const;
 
 /** Speisekarten-Coach: Speisekarte fotografieren, die drei besten Gerichte für das eigene Ziel bekommen. */
