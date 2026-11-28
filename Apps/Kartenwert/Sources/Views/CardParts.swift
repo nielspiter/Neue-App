@@ -178,6 +178,10 @@ struct ConditionCard: View {
                     }
                     Spacer(minLength: 0)
                 }
+                GradeScale(current: condition.safeGrade)
+                Text(T("grade.\(condition.safeGrade).help"))
+                    .font(theme.font(.subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
                 SubScores(condition: condition)
                 if !condition.summary.isEmpty {
                     Text(condition.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
@@ -373,5 +377,56 @@ enum PriceRefresher {
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
         return updated
+    }
+}
+
+/// Zustands-Leiste von "neu" bis "stark bespielt" mit Markierung, damit Laien die Stufe einordnen können (Soll V2).
+struct GradeScale: View {
+    @Environment(\.theme) private var theme
+    let current: String
+
+    var body: some View {
+        let grades = CardCondition.grades
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 3) {
+                ForEach(grades, id: \.self) { grade in
+                    Capsule()
+                        .fill(grade == current ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.18)))
+                        .frame(height: grade == current ? 10 : 6)
+                }
+            }
+            HStack {
+                Text(T("grade.scale.best")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                Spacer()
+                Text(T("grade.scale.worst")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("grade.\(current)"))
+    }
+}
+
+/// Laien-Urteil ganz oben: wertvoll, mittel oder Kleinkram, mit Verkaufs-Tipp (Soll V1, V3).
+struct TierCard: View {
+    @Environment(\.theme) private var theme
+    let tier: Valuation.Tier
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: tier.systemImage)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(theme.gradient)
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tier.title).font(theme.heading(.headline))
+                Text(tier.tip).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .accessibilityElement(children: .combine)
     }
 }

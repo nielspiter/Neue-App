@@ -164,4 +164,71 @@ enum Valuation {
             Milestone(id: "value500", reached: summary.totalValue >= 500)
         ]
     }
+
+    // MARK: Urteil für Laien (Soll V1, V3)
+
+    enum Tier: String, Equatable {
+        /// Lohnt sich einzeln zu verkaufen und gut zu schützen.
+        case valuable
+        /// Ein paar Euro: einzeln oder mit ähnlichen Karten.
+        case medium
+        /// Cent-Bereich: lohnt sich nur als Sammlung bzw. Konvolut.
+        case bulk
+
+        var title: String { T("tier.\(rawValue)") }
+        var tip: String { T("tier.\(rawValue).tip") }
+        var systemImage: String {
+            switch self {
+            case .valuable: return "diamond.fill"
+            case .medium: return "circle.hexagongrid.fill"
+            case .bulk: return "square.stack.3d.down.right.fill"
+            }
+        }
+    }
+
+    static let valuableFrom: Double = 20
+    static let mediumFrom: Double = 2
+
+    static func tier(_ value: Double) -> Tier {
+        if value >= valuableFrom { return .valuable }
+        if value >= mediumFrom { return .medium }
+        return .bulk
+    }
+
+    // MARK: Ehrlicher Hinweis zum Marktpreis (Soll P2, A13)
+
+    /// Was der Live-Preis genau bedeutet, oder `nil`, wenn er ohne Einschränkung zur Karte passt.
+    static func liveCaveat(for card: CardFacts) -> String? {
+        var parts: [String] = []
+        if !card.isEnglishPrint { parts.append(T("live.caveat.english")) }
+        if card.gameKind == .yugioh { parts.append(T("live.caveat.prints")) }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
+    // MARK: Liste der Sammlung (Soll A17, F6)
+
+    /// Sammlung als Tabelle (CSV, Semikolon, für Excel und Numbers). Auch ohne Abo.
+    static func csv(_ cards: [CollectedCard]) -> String {
+        func field(_ text: String) -> String {
+            let cleaned = text.replacingOccurrences(of: "\"", with: "\"\"")
+            return cleaned.contains(";") || cleaned.contains("\"") || cleaned.contains("\n") ? "\"\(cleaned)\"" : cleaned
+        }
+        let header = [T("csv.name"), T("csv.game"), T("csv.set"), T("csv.number"), T("csv.variant"), T("csv.language"),
+                      T("csv.condition"), T("csv.quantity"), T("csv.value"), T("csv.currency"), T("csv.source")]
+        var lines = [header.joined(separator: ";")]
+        for card in cards {
+            let analysis = card.analysis
+            let value = unitValue(of: card)
+            let row = [
+                card.name, card.gameKind.title, card.setName, card.number,
+                analysis?.card.variant ?? "", analysis?.card.language ?? "",
+                analysis?.condition.short ?? "", String(max(card.quantity, 1)),
+                String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), value),
+                currency(of: card),
+                card.liveQuote?.source ?? T("csv.estimate")
+            ]
+            lines.append(row.map(field).joined(separator: ";"))
+        }
+        return lines.joined(separator: "\n")
+    }
 }

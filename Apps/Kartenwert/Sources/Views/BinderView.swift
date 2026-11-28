@@ -71,6 +71,13 @@ struct BinderView: View {
             .searchable(text: $search, prompt: T("binder.search"))
             .refreshable { await refreshPrices(all: true) }
             .toolbar {
+                if !cards.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) {
+                        ShareLink(item: Valuation.csv(cards), preview: SharePreview(T("csv.share"))) {
+                            Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
                 if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {
                         InfoPill(T("binder.free", core.gate.freeScansLeft), systemImage: "camera.viewfinder", tint: theme.accent)

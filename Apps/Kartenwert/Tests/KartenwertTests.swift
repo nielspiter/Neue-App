@@ -133,4 +133,42 @@ final class KartenwertTests: XCTestCase {
         let milestones = Valuation.milestones([first, second])
         XCTAssertEqual(milestones.map(\.reached), [true, false, true, true, false, false])
     }
+
+    func testTierForLaypeople() {
+        XCTAssertEqual(Valuation.tier(150), .valuable)
+        XCTAssertEqual(Valuation.tier(5), .medium)
+        XCTAssertEqual(Valuation.tier(0.2), .bulk)
+    }
+
+    func testLiveCaveatForNonEnglishAndYugioh() throws {
+        var card = try demo().card
+        card.game = "pokemon"
+        card.language = "English"
+        XCTAssertNil(Valuation.liveCaveat(for: card))
+        card.language = "Deutsch"
+        XCTAssertNotNil(Valuation.liveCaveat(for: card))
+        card.language = ""
+        card.game = "yugioh"
+        XCTAssertNotNil(Valuation.liveCaveat(for: card))
+    }
+
+    func testOldAnswersWithoutAlternativesStillDecode() throws {
+        let analysis = try demo()
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(analysis)) as? [String: Any])
+        json.removeValue(forKey: "alternatives")
+        let decoded = try JSONDecoder().decode(CardAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(decoded.alternatives)
+    }
+
+    @MainActor
+    func testCSVExportHasHeaderAndRows() throws {
+        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var analysis = try demo()
+        analysis.card.name = "Test; Karte"
+        let card = CollectedCard(analysis: analysis, photo: nil)
+        container.mainContext.insert(card)
+        let lines = Valuation.csv([card]).components(separatedBy: "\n")
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertTrue(lines[1].hasPrefix("\"Test; Karte\""))
+    }
 }

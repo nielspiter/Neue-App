@@ -12,7 +12,7 @@ Wert der Sammlung ihrer Kinder wissen wollen, und Leute, die Karten tauschen ode
 | Name | Kartenwert (Arbeitsname, frei von Marken) |
 | Bundle-ID | `com.nielspiter.kartenwert` |
 | Proxy-ID | `cards` (`proxy/src/recipes/cards.ts`) |
-| Abos | `kartenwert.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `kartenwert.premium.monthly` (5,99 €), `kartenwert.premium.weekly` (2,49 €) |
+| Abos | `kartenwert.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `kartenwert.premium.monthly` (5,99 €) (kein Wochenabo) |
 | Gratis | 5 Karten-Scans (Sammler wollen mehrere Karten ausprobieren) |
 | Aufbau | Menü als schwebende Pille, Fragebogen mit Zähler, Kacheln, mittig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Scan-Strahl, Hochformat-Rahmen, Fahrplan als Karten |
 | Aussehen | Petrol `#0E8A7D` → Blau `#2D6BE0`, Gold `#E3A82B` für Top-Karten; runde, kräftige Schrift; schwebende Karten; zart getönter Hintergrund |
