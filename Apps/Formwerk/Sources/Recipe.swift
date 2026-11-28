@@ -22,7 +22,7 @@ enum AppRecipe {
             onboardingProgress: .bar,
             onboardingOptions: .tiles,
             onboardingCentered: true,
-            entry: .planThenPaywall,
+            entry: .planThenMain,
             paywall: .spotlight,
             discovery: .rings,
             captureFrame: .portrait,

@@ -35,7 +35,7 @@
 "q.welcome.sub" = "Formwerk vergleicht deine Check-in-Fotos über Wochen und sagt dir, worauf du dich im Training konzentrieren kannst.";
 "q.welcome.b1" = "Körperfett als ehrliche Spanne, nicht als falsche Genauigkeit";
 "q.welcome.b2" = "Vorher und Nachher mit Schieberegler";
-"q.welcome.b3" = "Fotos bleiben auf deinem iPhone";
+"q.welcome.b3" = "Check-in-Fotos liegen auf deinem iPhone; zur Auswertung werden sie kurz übertragen und nicht gespeichert. Kein Tracking, keine Werbung";
 "q.goal.title" = "Was ist dein Ziel?";
 "q.goal.muscle" = "Muskeln aufbauen";
 "q.goal.muscle.sub" = "Mehr Kraft und Masse";
@@ -121,7 +121,7 @@
 "paywall.b.checkins" = "Unbegrenzte Check-ins mit bis zu drei Fotos";
 "paywall.b.compare" = "Vorher-Nachher-Vergleich mit Schieberegler";
 "paywall.b.focus" = "Persönliche Schwerpunkte und Übungen";
-"paywall.b.private" = "Fotos bleiben auf deinem iPhone";
+"paywall.b.private" = "Fotos nur auf deinem iPhone, nur zur Auswertung kurz übertragen. Kein Tracking, keine Werbung";
 "home.free" = "%d gratis";
 "home.next.label" = "NÄCHSTER CHECK-IN";
 "home.first.title" = "Mach dein Startbild";
@@ -136,7 +136,6 @@
 "home.days" = "Tage";
 "home.last" = "Letzter Check-in am %@";
 "home.last.bf" = "Körperfett ca. %@";
-"home.last.index" = "Form-Index %@ von 10";
 "home.early" = "Früher prüfen";
 "home.week" = "Training diese Woche";
 "home.week.count" = "%d von %d Einheiten";
@@ -153,12 +152,10 @@
 "care.onboarding" = "Formwerk soll dir guttun. Wenn Gedanken an Essen, Gewicht oder Aussehen dich belasten, findest du hier vertrauliche Hilfe.";
 "care.lowBMI" = "Dein Gewicht liegt eher niedrig für deine Größe. Formwerk plant deshalb kein Abnehmen. Lass dich am besten ärztlich begleiten.";
 "result.bodyFat" = "Körperfett (Schätzung)";
-"result.formIndex" = "Form-Index";
-"result.formIndex.d" = "Durchschnitt deiner sichtbaren Muskelgruppen, gemessen an deinem eigenen Körperbau.";
 "result.change" = "SEIT DEM LETZTEN CHECK-IN";
 "result.strengths" = "Deine Stärken";
 "result.regions" = "Muskelgruppen";
-"result.regions.d" = "1 bis 10, bezogen auf deinen eigenen Körperbau. Grau: letzter Check-in.";
+"result.regions.d" = "Stufen bezogen auf deinen eigenen Körperbau, nicht auf andere Menschen. Pfeil: Veränderung seit dem letzten Check-in.";
 "result.focus" = "Dein Fokus bis zum nächsten Check-in";
 "result.focus.care" = "Kraft und Erholung im Fokus";
 "result.posture" = "HALTUNG";
@@ -169,9 +166,6 @@
 "result.discard" = "Nicht speichern";
 "result.notCounted" = "Dieser Versuch zählt nicht als Check-in.";
 "result.retake" = "Neues Foto";
-"conf.high" = "Sichere Schätzung";
-"conf.medium" = "Ordentliche Schätzung";
-"conf.low" = "Grobe Schätzung";
 "photo.front" = "Vorne";
 "photo.side" = "Seite";
 "photo.back" = "Rücken";
@@ -192,7 +186,6 @@
 "compare.mode.slider" = "Mit Schieberegler zeigen";
 "compare.slider" = "Vorher-Nachher-Regler";
 "compare.between" = "Veränderung in %d Tagen";
-"compare.index" = "Form-Index";
 "compare.bf" = "Körperfett";
 "compare.weight" = "Gewicht";
 "compare.hint" = "Kleine Unterschiede können auch an Licht und Haltung liegen.";
@@ -202,12 +195,12 @@
 "compare.delete.title" = "Diesen Check-in mit Fotos löschen?";
 "progress.metric" = "Verlauf";
 "progress.metric.bf" = "Körperfett";
-"progress.metric.form" = "Form";
+"progress.metric.form" = "Muskelgruppen";
 "progress.metric.weight" = "Gewicht";
 "progress.empty.title" = "Noch kein Verlauf";
 "progress.empty.body" = "Nach deinem ersten Check-in siehst du hier, wie sich dein Körper entwickelt.";
 "progress.caption.bf" = "Fläche: geschätzte Spanne. Linie: Mitte der Spanne.";
-"progress.caption.form" = "Form-Index je Check-in (Durchschnitt der sichtbaren Muskelgruppen).";
+"progress.caption.form" = "Stufe je Muskelgruppe pro Check-in, bezogen auf deinen eigenen Körperbau.";
 "progress.caption.weight" = "Gewicht, das du beim Check-in eingetragen hast.";
 "progress.caption.noWeight" = "Trag beim nächsten Check-in optional dein Gewicht ein.";
 "progress.checkins" = "Check-ins";
@@ -231,10 +224,10 @@
 "profile.hide.footer" = "Ausgeblendet zeigt Formwerk nur Muskelgruppen und den Form-Index.";
 "profile.redo" = "Fragebogen neu beginnen";
 "profile.reminders" = "Erinnerungen";
-"profile.rem.checkin" = "Sonntags an den Check-in erinnern";
+"profile.rem.checkin" = "Am Tag des nächsten Check-ins erinnern";
 "profile.rem.training" = "Täglich um 18 Uhr ans Training erinnern";
 "profile.reminders.footer" = "Erinnerungen kommen nur vom iPhone selbst, ohne Server.";
-"rem.checkin" = "Zeit für deinen Check-in? Gleiches Licht wie beim letzten Mal.";
+"rem.checkin" = "Heute ist dein Check-in. Gleiche Pose und gleiches Licht wie beim letzten Mal.";
 "rem.training" = "Heute eine Einheit für deinen Fokus?";
 "bf.scale.caption" = "geschätzte Spanne";
 "bf.a11y" = "Geschätztes Körperfett %@";
@@ -263,3 +256,24 @@
 "demo.ex.plank" = "Unterarmstütz";
 "demo.ex.legraise" = "Hängendes Beinheben";
 "demo.change" = "Schultern wirken etwas breiter, der Rumpf klarer. Weiter so.";
+
+/* Runde 1 nach Messlatte: Stufen in Worten, Preis vor dem ersten Foto, Erinnerung im Rhythmus */
+"level.ahead" = "stark entwickelt";
+"level.balanced" = "ausgeglichen";
+"level.room" = "Nachholbedarf";
+"trend.up" = "etwas weiter entwickelt";
+"trend.same" = "etwa gleich";
+"trend.down" = "etwas weniger ausgeprägt";
+"bfchange.muchLower" = "deutlich niedriger";
+"bfchange.lower" = "etwas niedriger";
+"bfchange.same" = "etwa gleich";
+"bfchange.higher" = "etwas höher";
+"bfchange.muchHigher" = "deutlich höher";
+"result.strengths.title" = "Am weitesten entwickelt";
+"result.strengths.none" = "Noch keine Gruppe klar vorn: gute Ausgangslage für gleichmäßiges Training.";
+"home.last.focus" = "Fokus: %@";
+"compare.improved" = "Gruppen weiter";
+"plan.price" = "%1$d Check-ins sind gratis. Danach kostet Premium %2$@ im Jahr, jederzeit kündbar, abgebucht wird erst nach deiner Zustimmung.";
+"plan.price.unknown" = "%d Check-ins sind gratis. Den Preis für Premium siehst du vor jeder Abbuchung.";
+"result.remind" = "Am %@ erinnern";
+"result.remind.d" = "Dein Rhythmus: alle %d Wochen. Eine Mitteilung vom iPhone selbst, ohne Server.";

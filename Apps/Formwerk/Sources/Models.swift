@@ -72,11 +72,72 @@ struct PhysiqueAnalysis: Codable, Equatable {
             .sorted { (order.firstIndex(of: $0.region) ?? 99) < (order.firstIndex(of: $1.region) ?? 99) }
     }
 
-    /// Durchschnitt der sichtbaren Bereiche, 0 bis 10 ("Form-Index").
+    /// Nur noch intern (alte Check-ins, Schnitt im Speicher). Wird nie als Note angezeigt:
+    /// Formwerk vergibt keine Zahl für den ganzen Körper (Messlatte A20, B3.3).
     var formIndex: Double {
         let visible = visibleRegions
         guard !visible.isEmpty else { return 0 }
         return visible.reduce(0) { $0 + min($1.score, 10) } / Double(visible.count)
+    }
+}
+
+/// Stand einer Muskelgruppe in Worten statt als Note (Soll P1, Messlatte A12).
+enum RegionLevel: Int, Comparable {
+    case room = 1, balanced, ahead
+
+    init(score: Double) {
+        if score >= 7 { self = .ahead } else if score >= 4 { self = .balanced } else { self = .room }
+    }
+
+    static func < (a: RegionLevel, b: RegionLevel) -> Bool { a.rawValue < b.rawValue }
+
+    var title: String {
+        switch self {
+        case .ahead: return T("level.ahead")
+        case .balanced: return T("level.balanced")
+        case .room: return T("level.room")
+        }
+    }
+}
+
+/// Veränderung zwischen zwei Check-ins in Worten. Kleine Schwankungen gelten als „etwa gleich“,
+/// weil ein Foto keine feinen Unterschiede belegen kann.
+enum Trend {
+    case up, same, down
+
+    init(before: Double, after: Double) {
+        let delta = after - before
+        if delta >= 1 { self = .up } else if delta <= -1 { self = .down } else { self = .same }
+    }
+
+    var title: String {
+        switch self {
+        case .up: return T("trend.up")
+        case .same: return T("trend.same")
+        case .down: return T("trend.down")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .up: return "arrow.up.right"
+        case .same: return "arrow.right"
+        case .down: return "arrow.down.right"
+        }
+    }
+}
+
+/// Körperfett-Veränderung in Worten statt „−3,0 %“.
+enum BodyFatChange {
+    static func text(before: BodyFatRange, after: BodyFatRange) -> String {
+        let delta = after.mid - before.mid
+        switch delta {
+        case ..<(-4): return T("bfchange.muchLower")
+        case ..<(-1.5): return T("bfchange.lower")
+        case ...1.5: return T("bfchange.same")
+        case ...4: return T("bfchange.higher")
+        default: return T("bfchange.muchHigher")
+        }
     }
 }
 

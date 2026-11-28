@@ -35,7 +35,7 @@
 "q.welcome.sub" = "Formwerk compares your check-in photos over weeks and tells you what to focus on in training.";
 "q.welcome.b1" = "Body fat as an honest range, not false precision";
 "q.welcome.b2" = "Before and after with a slider";
-"q.welcome.b3" = "Photos stay on your iPhone";
+"q.welcome.b3" = "Check-in photos live on your iPhone; they are sent briefly for the analysis and not stored. No tracking, no ads";
 "q.goal.title" = "What is your goal?";
 "q.goal.muscle" = "Build muscle";
 "q.goal.muscle.sub" = "More strength and size";
@@ -121,7 +121,7 @@
 "paywall.b.checkins" = "Unlimited check-ins with up to three photos";
 "paywall.b.compare" = "Before-and-after comparison with slider";
 "paywall.b.focus" = "Personal focus areas and exercises";
-"paywall.b.private" = "Photos stay on your iPhone";
+"paywall.b.private" = "Photos only on your iPhone, sent briefly for the analysis only. No tracking, no ads";
 "home.free" = "%d free";
 "home.next.label" = "NEXT CHECK-IN";
 "home.first.title" = "Take your starting photo";
@@ -136,7 +136,6 @@
 "home.days" = "days";
 "home.last" = "Last check-in on %@";
 "home.last.bf" = "Body fat about %@";
-"home.last.index" = "Form index %@ of 10";
 "home.early" = "Check earlier";
 "home.week" = "Training this week";
 "home.week.count" = "%d of %d sessions";
@@ -153,12 +152,10 @@
 "care.onboarding" = "Formwerk should feel good. If thoughts about food, weight or looks weigh on you, you will find confidential help here.";
 "care.lowBMI" = "Your weight is on the low side for your height. Formwerk will not plan any weight loss. It's best to have a doctor support you.";
 "result.bodyFat" = "Body fat (estimate)";
-"result.formIndex" = "Form index";
-"result.formIndex.d" = "Average of your visible muscle groups, measured against your own frame.";
 "result.change" = "SINCE YOUR LAST CHECK-IN";
 "result.strengths" = "Your strengths";
 "result.regions" = "Muscle groups";
-"result.regions.d" = "1 to 10, relative to your own frame. Grey: last check-in.";
+"result.regions.d" = "Levels relative to your own frame, not to other people. Arrow: change since your last check-in.";
 "result.focus" = "Your focus until the next check-in";
 "result.focus.care" = "Focus on strength and recovery";
 "result.posture" = "POSTURE";
@@ -169,9 +166,6 @@
 "result.discard" = "Don't save";
 "result.notCounted" = "This attempt does not count as a check-in.";
 "result.retake" = "New photo";
-"conf.high" = "Confident estimate";
-"conf.medium" = "Fair estimate";
-"conf.low" = "Rough estimate";
 "photo.front" = "Front";
 "photo.side" = "Side";
 "photo.back" = "Back";
@@ -192,7 +186,6 @@
 "compare.mode.slider" = "Show with slider";
 "compare.slider" = "Before-after slider";
 "compare.between" = "Change over %d days";
-"compare.index" = "Form index";
 "compare.bf" = "Body fat";
 "compare.weight" = "Weight";
 "compare.hint" = "Small differences can also come from light and posture.";
@@ -202,12 +195,12 @@
 "compare.delete.title" = "Delete this check-in and its photos?";
 "progress.metric" = "History";
 "progress.metric.bf" = "Body fat";
-"progress.metric.form" = "Form";
+"progress.metric.form" = "Muscle groups";
 "progress.metric.weight" = "Weight";
 "progress.empty.title" = "No history yet";
 "progress.empty.body" = "After your first check-in you will see here how your body develops.";
 "progress.caption.bf" = "Area: estimated range. Line: middle of the range.";
-"progress.caption.form" = "Form index per check-in (average of visible muscle groups).";
+"progress.caption.form" = "Level per muscle group at each check-in, relative to your own frame.";
 "progress.caption.weight" = "Weight you entered at check-in.";
 "progress.caption.noWeight" = "Optionally enter your weight at your next check-in.";
 "progress.checkins" = "Check-ins";
@@ -231,10 +224,10 @@
 "profile.hide.footer" = "When hidden, Formwerk only shows muscle groups and the form index.";
 "profile.redo" = "Restart questionnaire";
 "profile.reminders" = "Reminders";
-"profile.rem.checkin" = "Remind me on Sundays to check in";
+"profile.rem.checkin" = "Remind me on my next check-in day";
 "profile.rem.training" = "Remind me daily at 6 pm to train";
 "profile.reminders.footer" = "Reminders come from your iPhone itself, no server involved.";
-"rem.checkin" = "Time for your check-in? Same light as last time.";
+"rem.checkin" = "Check-in day. Same pose and same light as last time.";
 "rem.training" = "A session for your focus today?";
 "bf.scale.caption" = "estimated range";
 "bf.a11y" = "Estimated body fat %@";
@@ -263,3 +256,24 @@
 "demo.ex.plank" = "Plank";
 "demo.ex.legraise" = "Hanging leg raises";
 "demo.change" = "Shoulders look a little broader, the core clearer. Keep going.";
+
+/* Runde 1 nach Messlatte: Stufen in Worten, Preis vor dem ersten Foto, Erinnerung im Rhythmus */
+"level.ahead" = "well developed";
+"level.balanced" = "balanced";
+"level.room" = "room to grow";
+"trend.up" = "a bit more developed";
+"trend.same" = "about the same";
+"trend.down" = "a bit less defined";
+"bfchange.muchLower" = "clearly lower";
+"bfchange.lower" = "a bit lower";
+"bfchange.same" = "about the same";
+"bfchange.higher" = "a bit higher";
+"bfchange.muchHigher" = "clearly higher";
+"result.strengths.title" = "Most developed";
+"result.strengths.none" = "No group clearly ahead yet: a good base for even training.";
+"home.last.focus" = "Focus: %@";
+"compare.improved" = "groups ahead";
+"plan.price" = "%1$d check-ins are free. After that Premium costs %2$@ per year, cancel anytime, nothing is charged without your confirmation.";
+"plan.price.unknown" = "%d check-ins are free. You will see the Premium price before anything is charged.";
+"result.remind" = "Remind me on %@";
+"result.remind.d" = "Your rhythm: every %d weeks. One notification from your iPhone itself, no server.";

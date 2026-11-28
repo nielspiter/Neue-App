@@ -8,7 +8,8 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
-    @AppStorage("formwerk.reminders.checkin") private var checkInReminder = false
+    @Query(sort: \CheckIn.date, order: .reverse) private var checkIns: [CheckIn]
+    @AppStorage(CheckInReminder.storageKey) private var checkInReminder = false
     @AppStorage("formwerk.reminders.training") private var trainingReminder = false
 
     var body: some View {
@@ -73,14 +74,9 @@ struct ProfileScreen: View {
     }
 
     private func updateCheckInReminder(_ on: Bool) async {
-        Reminders.cancel(["formwerk.checkin"])
-        guard on else { return }
-        guard await Reminders.requestPermission() else {
-            checkInReminder = false
-            return
-        }
-        // Sonntag 9 Uhr: ruhiger Moment, gleiches Licht wie beim letzten Mal.
-        await Reminders.scheduleWeekly(id: "formwerk.checkin", weekday: 1, hour: 9, title: "Formwerk", body: T("rem.checkin"))
+        // Am Tag des nächsten Termins im eigenen Rhythmus, nicht pauschal jeden Sonntag.
+        let ok = await CheckInReminder.reschedule(plan: planStore.plan, last: checkIns.first?.date)
+        if !ok { checkInReminder = false }
     }
 
     private func updateTrainingReminder(_ on: Bool) async {

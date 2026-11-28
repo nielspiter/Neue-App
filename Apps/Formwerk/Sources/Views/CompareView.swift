@@ -188,23 +188,27 @@ struct CompareView: View {
 
     private func deltas(before: CheckIn, after: CheckIn) -> some View {
         let days = Calendar.current.dateComponents([.day], from: before.date, to: after.date).day ?? 0
-        let deltaIndex = after.formIndex - before.formIndex
+        let regionDeltas: [RegionDelta] = {
+            guard let a = before.analysis, let b = after.analysis else { return [] }
+            return CheckInMath.regionDeltas(from: a, to: b)
+        }()
+        let improved = regionDeltas.filter { Trend(before: $0.before, after: $0.after) == .up }.count
         return Card {
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("compare.between", abs(days))).font(theme.heading(.headline))
                 HStack(spacing: 10) {
-                    StatTile(value: signed(deltaIndex), label: T("compare.index"), systemImage: "figure.strengthtraining.traditional")
+                    if !regionDeltas.isEmpty {
+                        StatTile(value: "\(improved)/\(regionDeltas.count)", label: T("compare.improved"), systemImage: "arrow.up.right")
+                    }
                     if !hideNumbers, before.bfHigh > 0, after.bfHigh > 0 {
-                        StatTile(value: signed(after.bodyFat.mid - before.bodyFat.mid) + " %", label: T("compare.bf"), systemImage: "percent")
+                        StatTile(value: BodyFatChange.text(before: before.bodyFat, after: after.bodyFat), label: T("compare.bf"), systemImage: "percent")
                     }
                     if before.weightKg > 0, after.weightKg > 0 {
                         StatTile(value: signed(after.weightKg - before.weightKg) + " kg", label: T("compare.weight"), systemImage: "scalemass.fill")
                     }
                 }
-                if let a = before.analysis, let b = after.analysis {
-                    ForEach(CheckInMath.regionDeltas(from: a, to: b)) { item in
-                        RegionBar(region: item.region, score: item.after, previous: item.before)
-                    }
+                ForEach(regionDeltas) { item in
+                    RegionBar(region: item.region, score: item.after, previous: item.before)
                 }
                 Text(T("compare.hint")).font(.caption).foregroundStyle(.secondary)
             }
@@ -238,9 +242,11 @@ struct CheckInRow: View {
                     Text(checkIn.analysis?.summary ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Spacer()
-                Text(hideNumbers ? checkIn.formIndex.oneDecimal : checkIn.bodyFat.text)
-                    .font(theme.font(.subheadline, weight: .bold))
-                    .monospacedDigit()
+                if !hideNumbers, checkIn.bfHigh > 0 {
+                    Text(checkIn.bodyFat.text)
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .monospacedDigit()
+                }
             }
         }
         .accessibilityElement(children: .combine)
@@ -271,7 +277,6 @@ struct CheckInDetailView: View {
                                 KeyValueRow(T("result.bodyFat"), value: checkIn.bodyFat.text, systemImage: "percent")
                                 BodyFatScale(range: checkIn.bodyFat)
                             }
-                            KeyValueRow(T("result.formIndex"), value: checkIn.formIndex.oneDecimal + " / 10", systemImage: "figure.stand")
                             if checkIn.weightKg > 0 {
                                 KeyValueRow(T("compare.weight"), value: checkIn.weightKg.oneDecimal + " kg", systemImage: "scalemass.fill")
                             }
