@@ -1,0 +1,110 @@
+{
+ "foto": {
+  "title": "File:Vase Tristan et Yseult.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vase_Tristan_et_Yseult.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/70/Vase_Tristan_et_Yseult.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Jugendstil-Vase mit silhouettenartiger Frauenfigur und Landschaftsdekor",
+   "category": "glass",
+   "material": "Glas, vermutlich mit Metalloxid-/Überfangdekor",
+   "maker": "",
+   "style": "Jugendstil",
+   "origin": ""
+  },
+  "identification": {
+   "confidence": "medium",
+   "reason": "Die ovale Form, der flächige Natur-/Landschaftsdekor und die dunkel ausgesparte Figurensilhouette sprechen für eine dekorative Jugendstil-Vase; ein Hersteller ist auf dem Foto nicht lesbar."
+  },
+  "period": {
+   "label": "um 1900 bis 1925",
+   "year_from": 1900,
+   "year_to": 1925,
+   "confidence": "medium"
+  },
+  "period_reason": "Die organische Form, die stilisierte Figur und der ornamental-fließende Dekor wirken typisch für den Jugendstil bzw. die frühe Art-Nouveau- bis Art-Déco-Übergangszeit.",
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+   "Dekor und Form wirken handwerklich und nicht wie ein modernes Massenprodukt",
+   "die unruhige, matt glänzende Oberfläche kann auf ältere Technik oder auch auf spätere Dekoration hindeuten",
+   "ohne Bodenfoto sind Glasart, Marke und eventuelle Signatur nicht prüfbar",
+   "keine eindeutig moderne Naht oder Serienkennzeichnung erkennbar"
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "maker_mark",
+    "title": "Boden auf Herstellerzeichen prüfen",
+    "where": "Unterseite des Fußes und am Standring",
+    "why": "Ein lesbares Zeichen könnte Herkunft, Werkstatt und Wert deutlich erhöhen.",
+    "status": "not_visible"
+   },
+   {
+    "id": "signature",
+    "title": "Eventuelle Signatur oder Ätzung suchen",
+    "where": "Am unteren Rand der Wandung und nahe dem Fuß",
+    "why": "Eine Signatur kann die Zuschreibung und den Preis stark beeinflussen.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Glasaufbau auf Schichten/Überfang prüfen",
+    "where": "Am Rand, an hellen Stellen und im Mundrand",
+    "why": "So lässt sich erkennen, ob es sich um geätztes, bemaltes oder gegossenes Glas handelt.",
+    "status": "unclear"
+   },
+   {
+    "id": "wear",
+    "title": "Stand- und Randabrieb kontrollieren",
+    "where": "Am Fußring und am oberen Rand",
+    "why": "Echter Alterungsverschleiß passt besser zu älterem Glas als neuere Gebrauchsspuren.",
+    "status": "unclear"
+   },
+   {
+    "id": "damage",
+    "title": "Haarrisse, Chips und Restaurierungen suchen",
+    "where": "Am Mundrand, an den Ecken der Schulter und am Fuß",
+    "why": "Schäden wirken sich bei dekorativem Glas deutlich auf den Verkaufspreis aus.",
+    "status": "not_visible"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [
+    "Keine eindeutigen Schäden im Foto erkennbar; Boden und Rand nicht geprüft."
+   ],
+   "summary": "Der äußere Eindruck ist gut, aber die genaue Erhaltung kann ohne Boden- und Detailfotos nur eingeschränkt beurteilt werden."
+  },
+  "value": {
+   "low": 120,
+   "typical": 250,
+   "high": 450,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Schätzung anhand des Fotos für eine dekorative Jugendstil- oder Jugendstil-nahe Glasvase ohne gesicherten Hersteller; vergleichbare Stücke erzielen privat meist nur mittlere dreistellige Beträge, wenn kein namhafter Entwerfer nachweisbar ist.",
+  "dealer_price": {
+   "low": 220,
+   "high": 650
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Der Wert liegt voraussichtlich unter 500 EUR und ein Hersteller ist nicht erkennbar; eine Fachprüfung lohnt vor allem nur bei vermutetem Namen oder sichtbarer Signatur.",
+   "expert": "specialist_dealer"
+  },
+  "selling": {
+   "best_channel": "online_auction",
+   "note": "Für dekoratives Glas ohne klaren Namen ist ein gut fotografierter Online-Verkauf meist am sinnvollsten."
+  },
+  "care_tips": [
+   "Nicht reinigen oder polieren, bevor der Boden und eventuelle Zeichen dokumentiert sind.",
+   "Vor direkter Sonne und starken Temperaturschwankungen schützen.",
+   "Keine Klebe- oder Poliermittel an Rand und Fuß verwenden."
+  ],
+  "search_query": "Jugendstil Glasvase Figur",
+  "note": "Ohne Foto von Unterseite und eventuellen Marken bleibt die Zuschreibung unsicher."
+ }
+}

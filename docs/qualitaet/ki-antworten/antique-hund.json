@@ -1,0 +1,110 @@
+{
+ "foto": {
+  "title": "File:Spelende hond van Engelsen (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Spelende_hond_van_Engelsen_%282%29.jpg/1280px-Spelende_hond_van_Engelsen_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Gartenplastik Tierfigur aus Stein oder Beton",
+   "category": "sculpture",
+   "material": "Stein oder Beton",
+   "maker": "",
+   "style": "moderne Gartenplastik",
+   "origin": ""
+  },
+  "identification": {
+   "confidence": "low",
+   "reason": "Zu sehen ist eine grob modellierte Tierfigur als Gartenplastik auf Sockel; ohne Rück- oder Unterseitenfoto, Signatur oder Materialprüfung ist nur die Gattung sicher erkennbar."
+  },
+  "period": {
+   "label": "20. Jahrhundert, wohl nach 1950",
+   "year_from": 1950,
+   "year_to": 1990,
+   "confidence": "low"
+  },
+  "period_reason": "Die stark vereinfachte Form, die grobe Oberfläche und der Sockel wirken wie eine spätere Garten- oder Parkskulptur; ein älteres Original lässt sich aus dem Foto nicht belegen.",
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+   "Grobe, poröse Oberfläche spricht eher für Stein-/Betonguss als für feine Kunststeinskulptur",
+   "Keine sichtbare Signatur, kein Sockelhinweis und keine Herstellermarke erkennbar",
+   "Die Form wirkt dekorativ und seriell möglich, daher könnte es auch eine spätere Gartenkopie sein",
+   "Patina und Witterungsspuren sind vorhanden, aber allein kein Altersbeweis"
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "maker_mark",
+    "title": "Signatur oder Gießermarke suchen",
+    "where": "Unterseite des Tieres und an den Kanten des Sockels",
+    "why": "Eine Marke kann den Hersteller, die Werkstatt oder die Reproduktionsfrage klären und den Wert deutlich verändern.",
+    "status": "not_visible"
+   },
+   {
+    "id": "material",
+    "title": "Material genauer prüfen",
+    "where": "An einer unauffälligen Stelle am Sockel oder auf der Unterseite",
+    "why": "Ob es Naturstein, Kunststein oder Beton ist, beeinflusst Alter, Gewicht, Pflege und Marktwert.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Befestigung am Sockel prüfen",
+    "where": "Übergang zwischen Figur und Sockel sowie Unterseite",
+    "why": "Schrauben, Dübel oder moderne Klebungen können auf spätere Montage oder Ersatz hinweisen.",
+    "status": "not_visible"
+   },
+   {
+    "id": "damage",
+    "title": "Risse und Abplatzungen kontrollieren",
+    "where": "Vor allem an Kopf, Vorderbeinen, Schwanzbereich und Sockelkanten",
+    "why": "Strukturschäden senken den Preis und sind bei schweren Gartenplastiken wichtig für Transport und Standfestigkeit.",
+    "status": "unclear"
+   },
+   {
+    "id": "label",
+    "title": "eventuelle Inventar- oder Parkplakette suchen",
+    "where": "Rückseite des Sockels oder Unterseite",
+    "why": "Eine alte Kennzeichnung kann auf öffentlichen Bestand, Künstler oder Herkunft hinweisen.",
+    "status": "not_visible"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [
+    "Leichte Witterungsspuren und Verschmutzung sichtbar"
+   ],
+   "summary": "Von vorne insgesamt stabil wirkend; genaue Schäden an Unterseite, Rückseite und eventuellen Kanten sind auf dem Foto nicht beurteilbar."
+  },
+  "value": {
+   "low": 80,
+   "typical": 180,
+   "high": 350,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Schätzung nach Foto für eine ungemarkte, dekorative Gartenplastik aus Stein oder Beton; vergleichbare Stücke erzielen privat meist nur moderate Preise, vor allem wegen Transportgewicht und unklarem Hersteller.",
+  "dealer_price": {
+   "low": 200,
+   "high": 600
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Der Marktwert liegt wahrscheinlich unter 500 EUR und ohne erkennbare Signatur ist vor allem eine genaue Material- und Zustandsprüfung sinnvoll, aber keine formale Expertise zwingend nötig.",
+   "expert": "none"
+  },
+  "selling": {
+   "best_channel": "online_auction",
+   "note": "Am besten lokal mit Abholung anbieten, weil das schwere Stück auf Versand und Transportkosten reagiert und der Käuferkreis begrenzt ist."
+  },
+  "care_tips": [
+   "Nicht mit scharfen Reinigern oder Hochdruckreiniger behandeln.",
+   "Keine Risse oder Abplatzungen selbst mit unpassendem Zement flicken.",
+   "Im Winter möglichst frostgeschützt aufstellen, um weitere Schäden zu vermeiden."
+  ],
+  "search_query": "Gartenplastik Tierfigur Stein",
+  "note": "Nur eine Seitenansicht vorliegend; Material, Marke und genaue Herkunft bleiben unklar."
+ }
+}
