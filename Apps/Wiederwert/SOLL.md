@@ -4,24 +4,26 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `8e23c72` (App-Code `777d501`, 19:39 UTC) · 10 Bildschirmfotos, 6 davon neuer als der Code (20:34 UTC); Start, Teile, Einnahmen und Start dunkel sind von 19:08 UTC und zählen nicht neu
 
-Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
-Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
-zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+Erste Prüfung nach Fassung 3.0 (Kurzprüfung nach 2.0 am Stand `fcac965`: 50,0; wegen der neuen Fassung nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Status-Tabelle weiter unten ist veraltet (nennt noch das Wochen-Abo) und wurde nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl: 50,0 von 100** (bisher: 55) · Teil A 20,0 (21 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 17,5 (14 von 32)
+**Geprüfte Punktzahl (F3.0): 64,9 von 100** (Selbstbewertung des Strangs: ca. 82, zählt nicht) · Teil A 28,6 (30 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 23,8 (19 von 32)
 
-Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A12, A19, A20 |
+
+**Belegt und gut:** Bezahlseite mit echten Produktdaten (Jahr und Monat, 7 Tage gratis, erste Abbuchung mit Datum, Schließen, Wiederherstellen), kein Wochen-Abo. „KI-Schätzung: realistischer Verkaufspreis“ mit Spanne, „Recht sicher“ und Grund („Marke am Etikett gut lesbar“). Ehrlicher Datenschutz-Satz schon in der Begrüßung, Zustimmung mit Namen des KI-Dienstes, Kündigen im Profil, „Alle Preise sind Schätzungen“.
 
 **Die drei wichtigsten Mängel**
-1. „Realistischer Verkaufspreis“ und „Preisvergleich der Marktplätze“ klingen nach Marktdaten, es ist eine KI-Schätzung; keine Sicherheitsstufe im Ergebnis.
-2. „Deine Daten bleiben auf deinem iPhone“ in Begrüßung und Profil (Fotos), A17 offen; Wochenabo 2,99 € angelegt.
-3. Knopf „Teil bewerten“ verdeckt „Alle Daten löschen“ und Abzeichen; vier eigene Soll-Punkte offen (P6, V3, F3, F5); Ergebnis nicht korrigierbar (A11 offen).
-
-
-Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Wiederwert“ und „Gruppenübergreifende Lehren“.
-Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
+1. Der Preis ist weiter eine reine KI-Schätzung ohne Vergleichsverkäufe, und kein Lauf hat gemessen, wie weit sie danebenliegt. Auf dem Start steht groß „In deinen Teilen stecken etwa 108 €“. Für den Piloten liegt der Vorschlag „ohne Euro-Schätzung starten“ beim Inhaber; bis dahin bleibt A12 teilweise. Das Ergebnis im Foto ist ein Beispiel.
+2. Korrigieren und neu bewerten ist laut Strang gebaut, aber auf keinem Foto und in keinem genannten Test zu sehen (A11, P6 teilweise). Vier Fotos sind älter als der Code, darunter die dunkle Ansicht.
+3. Der Knopf „Teil bewerten“ verdeckt im Profil den Datenschutz-Abschnitt und auf dem Start eine Zeile. Die Bezahlseite zeigt vier Kacheln, ohne zu sagen, was gratis bleibt. Begrüßung und Zustimmung nennen nicht, dass bevorzugte Marktplätze und Verkaufsziel mitgeschickt werden (steht nur im Datenblatt).
 
 ## Funktionsvergleich (Stand 2026-11-28)
 
