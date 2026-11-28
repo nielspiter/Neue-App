@@ -137,7 +137,7 @@ struct WeekView: View {
             let onList = shopping.contains { !$0.done && $0.nutrient == gap.nutrient }
             stepCard(
                 icon: gap.nutrient.systemImage, label: T("next.gap.label"),
-                title: T("next.gap", gap.nutrient.title, Int((gap.ratio * 100).rounded())),
+                title: T("next.gap", gap.nutrient.title),
                 detail: food.map { T("next.gap.food", $0.title, $0.detail) } ?? gap.nutrient.why,
                 button: onList ? (T("next.openList"), onOpenShopping) : (T("next.addGaps"), addGapsToList)
             )
@@ -288,7 +288,9 @@ struct NutrientDetailSheet: View {
                             .frame(width: 96)
                         VStack(alignment: .leading, spacing: 4) {
                             Text((coverage?.light ?? .empty).label).font(theme.font(.headline, weight: .bold))
-                            Text(T("detail.avg", nutrient.estimate(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient])))
+                            Text(nutrient.photoEstimable
+                                 ? T("detail.avg", nutrient.estimate(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient]))
+                                 : T("detail.avg.words"))
                                 .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                         }
                     }

@@ -188,7 +188,9 @@ struct PlateResultView: View {
                             Spacer()
                             Text(insight.levelLabel).font(theme.font(.subheadline, weight: .bold))
                         }
-                        ShareBar(ratio: insight.ratio, tint: insight.nutrient.tint)
+                        if insight.nutrient.photoEstimable {
+                            ShareBar(ratio: insight.ratio, tint: insight.nutrient.tint)
+                        }
                         HStack(spacing: 6) {
                             Text(insight.sources.isEmpty ? T("result.reason.none") : T("result.reason", insight.sources.formatted(.list(type: .and))))
                             Spacer(minLength: 4)
@@ -197,7 +199,7 @@ struct PlateResultView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         if showNumbers {
-                            Text(T("result.range", insight.rangeText, Int((insight.ratio * 100).rounded())))
+                            Text(numbersText(insight))
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
@@ -210,6 +212,13 @@ struct PlateResultView: View {
                 Text(T("result.shares.hint")).font(.caption2).foregroundStyle(.secondary)
             }
         }
+    }
+
+    /// Zahlen nur, wo ein Foto sie hergibt (Eiweiß, Eisen) oder der Nutzer selbst etwas angehakt hat.
+    private func numbersText(_ insight: NutrientInsight) -> String {
+        if insight.nutrient.photoEstimable { return T("result.range", insight.rangeText) }
+        let ticked = PlateExtra.total(extras)[insight.nutrient]
+        return ticked > 0 ? T("result.range.ticked", insight.nutrient.estimate(ticked)) : T("result.range.none")
     }
 
     /// Angereichertes sieht kein Foto: mit einem Tipp ergänzen, die App rechnet es auf dem Gerät dazu.
@@ -435,10 +444,11 @@ struct PlateDetailView: View {
                             HStack {
                                 Label(nutrient.title, systemImage: nutrient.systemImage).foregroundStyle(nutrient.tint)
                                 Spacer()
-                                Text(nutrient.estimate(plate.amounts[nutrient])).monospacedDigit()
-                                Text("\(Int(((ratios[nutrient] ?? 0) * 100).rounded())) %")
-                                    .foregroundStyle(.secondary).monospacedDigit()
-                                    .frame(width: 48, alignment: .trailing)
+                                if nutrient.photoEstimable {
+                                    Text(nutrient.estimate(plate.amounts[nutrient])).monospacedDigit().foregroundStyle(.secondary)
+                                }
+                                Text(T("level.\(NutrientInsight.level(for: ratios[nutrient] ?? 0).rawValue)"))
+                                    .fontWeight(.semibold)
                             }
                             .font(theme.font(.subheadline))
                         }

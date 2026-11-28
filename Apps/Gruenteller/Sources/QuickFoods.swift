@@ -2,7 +2,7 @@ import Foundation
 import PhotoCore
 
 /// Geprüfte Lebensmittel-Tabelle für das Eintragen ohne Foto: typische Portion mit Durchschnittswerten.
-/// Rechnet nur auf dem Gerät, ohne KI. Quelle: Bundeslebensmittelschlüssel (Durchschnittswerte), angereicherte
+/// Rechnet nur auf dem Gerät, ohne KI. Quelle: USDA FoodData Central (gemeinfrei, Durchschnittswerte), angereicherte
 /// Produkte nach typischen Packungsangaben. Stand Nov 2026, neu prüfen bis 30.11.2027 (siehe SOLL.md).
 struct QuickFood: Identifiable, Equatable, Sendable {
     var id: String

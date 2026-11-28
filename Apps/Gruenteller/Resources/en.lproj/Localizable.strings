@@ -103,7 +103,7 @@
 "certainty.low" = "uncertain";
 "result.reason" = "from %@";
 "result.reason.none" = "nothing notable recognised";
-"result.range" = "estimated %@ · about %d %% of daily target";
+"result.range" = "estimated %@";
 "result.kcal" = "Energy: about %d kcal";
 "result.numbers.show" = "Show numbers";
 "result.numbers.hide" = "Hide numbers";
@@ -140,7 +140,7 @@
 "next.first.d" = "Every meal counts towards your weekly lights, snacks and drinks too.";
 "next.scan" = "Snap a plate";
 "next.gap.label" = "Biggest gap";
-"next.gap" = "%@ is at %d %%";
+"next.gap" = "%@ is the least covered this week";
 "next.gap.food" = "Easy to close with %@: %@.";
 "next.addGaps" = "Add gaps to shopping list";
 "next.openList" = "Open shopping list";
@@ -218,8 +218,8 @@
 "badge.streak_3.d" = "Logged plates three days in a row.";
 "badge.streak_7" = "A whole week";
 "badge.streak_7.d" = "Logged plates seven days in a row.";
-"badge.b12_safe" = "B12 covered";
-"badge.b12_safe.d" = "B12 on track for a week.";
+"badge.b12_safe" = "B12 in view";
+"badge.b12_safe.d" = "A week of B12 ticked off or eaten fortified.";
 "badge.green_4" = "Four lights";
 "badge.green_4.d" = "4 of 6 nutrients green in one week.";
 "badge.green_6" = "Green week";
@@ -251,13 +251,6 @@
 "q.birth.sub" = "Grünteller is for ages 16 and up. Age changes your calcium and iron needs.";
 "q.weight.title" = "Roughly how much do you weigh?";
 "q.weight.sub" = "Only for your protein target. Saved only on your iPhone and never sent.";
-"q.activity.title" = "How active are you?";
-"q.activity.low" = "Fairly calm";
-"q.activity.low.sub" = "desk job, little exercise";
-"q.activity.medium" = "Active";
-"q.activity.medium.sub" = "lots of walking, some exercise";
-"q.activity.high" = "Very sporty";
-"q.activity.high.sub" = "strength or endurance training several times a week";
 "q.pregnant.title" = "Are you pregnant or breastfeeding?";
 "q.pregnant.sub" = "Your needs are higher then, and Grünteller will point this out.";
 "q.pregnant.no" = "No";
@@ -273,12 +266,6 @@
 "q.b12rhythm.sub" = "Some take a small daily dose, others a large weekly one.";
 "q.b12rhythm.daily" = "Daily";
 "q.b12rhythm.weekly" = "Once a week";
-"q.shop.title" = "When do you usually shop?";
-"q.shop.sub" = "If you like, Grünteller reminds you of your gap list the evening before.";
-"q.shop.fri" = "Friday";
-"q.shop.sat" = "Saturday";
-"q.shop.mon" = "Monday";
-"q.shop.varies" = "It varies";
 "q.ready.title" = "Ready for your targets";
 "q.ready.sub" = "In a moment you’ll see your daily targets for each nutrient.";
 "q.ready.b1" = "Personal daily targets";
@@ -315,7 +302,7 @@
 "shop.noGaps" = "No gaps this week. Great!";
 "shop.gaps" = "Gaps this week: %@";
 "shop.suggestions" = "Matching your gaps";
-"shop.suggestions.footer" = "From your weekly lights. Amounts are typical values from common nutrient tables and labels, as of November 2026. Tap a suggestion to add it to the list.";
+"shop.suggestions.footer" = "From your weekly lights. Amounts are averages from USDA FoodData Central (public domain) and typical labels, as of November 2026, to be rechecked by November 2027. Tap a suggestion to add it to the list.";
 "shop.addAll" = "Add all suggestions";
 "shop.for" = "For %@";
 "shop.swaps" = "Swap ideas from your photos";
@@ -426,7 +413,7 @@
 "quick.picked" = "On your plate";
 "quick.portions" = "%@ × %@";
 "quick.result" = "How much it covers (of your daily target)";
-"quick.source" = "Values from the table in the app: averages from the German food database (BLS), as of Nov 2026. Not an AI estimate.";
+"quick.source" = "Values from the table in the app: averages from USDA FoodData Central (public domain) and typical labels, as of Nov 2026, to be rechecked by Nov 2027. Not an AI estimate.";
 "quick.save" = "Save";
 "week.plants" = "%d plants this week";
 "meal.breakfast" = "breakfast";
@@ -436,3 +423,8 @@
 "rem.meal.any" = "Have you added everything you ate today?";
 "profile.rem.meal" = "Evening reminder for a missing meal";
 "quick.sentence.example" = "Oat porridge with soy drink, walnuts and linseed";
+"result.range.ticked" = "counted for sure: %@ from what you ticked";
+"result.range.none" = "no number: cannot be seen in a photo";
+"detail.avg.words" = "Only a rough level can be estimated from photos. What you tick counts for sure: supplements and fortified foods.";
+"profile.shopDay" = "Shopping day";
+"profile.shopDay.none" = "No fixed day";

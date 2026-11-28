@@ -55,8 +55,8 @@ Vorsprung ungeprüft, bis Menschen es bestätigt haben.
 | Tabelle | Wo | Quelle | Stand | Neu prüfen bis |
 | --- | --- | --- | --- | --- |
 | Tagesziele je Nährstoff (`NutrientTargets.make`) | Gerät | DGE-Referenzwerte für die Nährstoffzufuhr, Eiweiß nach Körpergewicht | Nov 2026 | 30.11.2027 |
-| Lücken-Schließer mit Mengen (`GapFoods`) | Gerät | Bundeslebensmittelschlüssel (BLS), Durchschnittswerte | Nov 2026 | 30.11.2027 |
-| Eintragen ohne Foto (`QuickFoods`, 38 Lebensmittel je Portion) | Gerät | Bundeslebensmittelschlüssel (BLS), Durchschnittswerte; angereicherte Produkte nach typischen Packungsangaben | Nov 2026 | 30.11.2027 |
+| Lücken-Schließer mit Mengen (`GapFoods`) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig) | Nov 2026 | 30.11.2027 |
+| Eintragen ohne Foto (`QuickFoods`, 38 Lebensmittel je Portion) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig); angereicherte Produkte nach typischen Packungsangaben | Nov 2026 | 30.11.2027 |
 | Küchen-Zusätze (`PlateExtra`: Jodsalz, angereicherter Drink, Leinöl) | Gerät | Packungs-Durchschnitt angereicherter Drinks, Jodsalz 20 µg/g bei rund 1,5 g | Nov 2026 | 30.11.2027 |
 | Nährwerte je Teller | KI-Schätzung | keine Tabelle, als „geschätzt“ mit Spanne gezeigt | laufend | – |
 
@@ -203,6 +203,7 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
 | 1 | 2026-11-28 | ca. 74 (Fassung 1.1) | App gebaut; erst Ergebnis, dann Bezahlseite; Angereichertes antippen; Teller ohne Foto wiederholen; falsche Zutat streichen |
 | 2 | 2026-11-28 | 87 (Fassung 1.2) | Bauvorgabe übernommen: Stufen statt Milligramm, Spanne und Sicherheit je Nährstoff, Grund „aus …“, Mischgerichte unsicherer, „fehlt noch“ je Licht, Küchen-Fragen (Jodsalz vorausgewählt), kein Wochenabo, Verlauf exportierbar, Quelle der Lebensmittel-Tabelle |
 | 3 | 2026-11-28 | nicht nach 3.0 bewertet (vorläufig höchstens 84) | Kern-Runde 1, Messlatte 3.0 (Freigabetest, Anspruch, Bedarfsblatt, Tabellen, Datenblatt), Funktionsvergleich: Eintragen ohne Foto per Satz oder Tabellen-Suche, Pflanzen-Vielfalt je Woche, Erinnerung mit fehlender Mahlzeit, Vitamin D geprüft (kein Licht), ehrlichere Speicher-Sätze |
+| 3b | 2026-11-28 | Gegenprüfung 67,3 (Fassung 3.0, Stand 03cc531) | Antwort auf die drei Mängel: (1) Jod, B12, Calcium und Omega-3 nur noch als Stufe in Worten, Zahlen nur für Eiweiß und Eisen oder für Angehaktes; „fehlt ca. … pro Tag“ und Prozente entfernt; Abzeichen heißt „B12 im Blick“. (2) Fragebogen von 12 auf 10 Schritte (Aktivität und Einkaufstag gestrichen, Einkaufstag jetzt im Profil); A1-Beleg kommt aus dem Rundgang. (3) Tabellen-Quelle auf USDA FoodData Central (gemeinfrei) umgestellt, mit Stand und Ablaufdatum in der App |
 
 **Nächste Runde:** Zutat ergänzen und neu auswerten (P5, A11); Datenschutz-Satz direkt vor der Kamera (A17, besser im
 Kern); Bildschirmfotos der neuen Fassung prüfen; Testfotos gegen das Rezept (Stufe 2).

@@ -103,7 +103,7 @@
 "certainty.low" = "unsicher";
 "result.reason" = "aus %@";
 "result.reason.none" = "nichts Nennenswertes erkannt";
-"result.range" = "geschätzt %@ · ca. %d %% vom Tagesziel";
+"result.range" = "geschätzt %@";
 "result.kcal" = "Energie: ca. %d kcal";
 "result.numbers.show" = "Zahlen zeigen";
 "result.numbers.hide" = "Zahlen ausblenden";
@@ -140,7 +140,7 @@
 "next.first.d" = "Jede Mahlzeit zählt für die Wochen-Ampel, auch Snacks und Getränke.";
 "next.scan" = "Teller fotografieren";
 "next.gap.label" = "Größte Lücke";
-"next.gap" = "%@ liegt bei %d %%";
+"next.gap" = "%@ ist diese Woche am schwächsten erfasst";
 "next.gap.food" = "Einfach zu schließen mit %@: %@.";
 "next.addGaps" = "Lücken auf die Einkaufsliste";
 "next.openList" = "Einkaufsliste öffnen";
@@ -218,8 +218,8 @@
 "badge.streak_3.d" = "Drei Tage in Folge Teller erfasst.";
 "badge.streak_7" = "Eine ganze Woche";
 "badge.streak_7.d" = "Sieben Tage in Folge Teller erfasst.";
-"badge.b12_safe" = "B12 sicher";
-"badge.b12_safe.d" = "B12 eine Woche lang im grünen Bereich.";
+"badge.b12_safe" = "B12 im Blick";
+"badge.b12_safe.d" = "Eine Woche lang B12 abgehakt oder angereichert gegessen.";
 "badge.green_4" = "Vier Lichter";
 "badge.green_4.d" = "4 von 6 Nährstoffen grün in einer Woche.";
 "badge.green_6" = "Grüne Woche";
@@ -251,13 +251,6 @@
 "q.birth.sub" = "Grünteller ist ab 16 Jahren. Das Alter verändert den Bedarf an Calcium und Eisen.";
 "q.weight.title" = "Wie viel wiegst du ungefähr?";
 "q.weight.sub" = "Nur für dein Protein-Ziel. Wird nur auf deinem iPhone gespeichert und nie verschickt.";
-"q.activity.title" = "Wie aktiv bist du?";
-"q.activity.low" = "Eher ruhig";
-"q.activity.low.sub" = "Büro, wenig Sport";
-"q.activity.medium" = "Aktiv";
-"q.activity.medium.sub" = "viel zu Fuß, ab und zu Sport";
-"q.activity.high" = "Sehr sportlich";
-"q.activity.high.sub" = "Kraft- oder Ausdauertraining mehrmals pro Woche";
 "q.pregnant.title" = "Bist du schwanger oder stillst du?";
 "q.pregnant.sub" = "Dann ist der Bedarf höher, und Grünteller weist dich darauf hin.";
 "q.pregnant.no" = "Nein";
@@ -273,12 +266,6 @@
 "q.b12rhythm.sub" = "Manche nehmen täglich eine kleine, andere einmal pro Woche eine große Dosis.";
 "q.b12rhythm.daily" = "Täglich";
 "q.b12rhythm.weekly" = "Einmal pro Woche";
-"q.shop.title" = "Wann kaufst du meistens ein?";
-"q.shop.sub" = "Auf Wunsch erinnert dich Grünteller am Abend vorher an deine Lücken-Liste.";
-"q.shop.fri" = "Freitag";
-"q.shop.sat" = "Samstag";
-"q.shop.mon" = "Montag";
-"q.shop.varies" = "Ganz unterschiedlich";
 "q.ready.title" = "Bereit für deine Ziele";
 "q.ready.sub" = "Gleich siehst du deine Tagesziele für jeden Nährstoff.";
 "q.ready.b1" = "Persönliche Tagesziele";
@@ -315,7 +302,7 @@
 "shop.noGaps" = "Diese Woche keine Lücken. Stark!";
 "shop.gaps" = "Lücken diese Woche: %@";
 "shop.suggestions" = "Passend zu deinen Lücken";
-"shop.suggestions.footer" = "Aus der Wochen-Ampel. Mengen sind Richtwerte aus gängigen Nährwerttabellen (z. B. Bundeslebensmittelschlüssel) und Etiketten, Stand November 2026. Tippe auf einen Vorschlag, um ihn auf die Liste zu setzen.";
+"shop.suggestions.footer" = "Aus der Wochen-Ampel. Mengen sind Durchschnittswerte aus USDA FoodData Central (gemeinfrei) und typischen Etiketten, Stand November 2026, neu geprüft bis November 2027. Tippe auf einen Vorschlag, um ihn auf die Liste zu setzen.";
 "shop.addAll" = "Alle Vorschläge hinzufügen";
 "shop.for" = "Für %@";
 "shop.swaps" = "Tausch-Ideen aus deinen Fotos";
@@ -426,7 +413,7 @@
 "quick.picked" = "Auf deinem Teller";
 "quick.portions" = "%@ × %@";
 "quick.result" = "So viel steckt drin (vom Tagesziel)";
-"quick.source" = "Werte aus der Tabelle in der App: Durchschnitt nach Bundeslebensmittelschlüssel, Stand Nov 2026. Keine KI-Schätzung.";
+"quick.source" = "Werte aus der Tabelle in der App: Durchschnitt aus USDA FoodData Central (gemeinfrei) und typischen Etiketten, Stand Nov 2026, neu geprüft bis Nov 2027. Keine KI-Schätzung.";
 "quick.save" = "Sichern";
 "week.plants" = "%d Pflanzen diese Woche";
 "meal.breakfast" = "dein Frühstück";
@@ -436,3 +423,8 @@
 "rem.meal.any" = "Schon alles eingetragen, was du heute gegessen hast?";
 "profile.rem.meal" = "Abends an fehlende Mahlzeit erinnern";
 "quick.sentence.example" = "Haferbrei mit Sojadrink, Walnüssen und Leinsamen";
+"result.range.ticked" = "sicher gezählt: %@ aus dem, was du angehakt hast";
+"result.range.none" = "keine Zahl: auf einem Foto nicht zu sehen";
+"detail.avg.words" = "Aus Fotos nur grob als Stufe schätzbar. Sicher zählt, was du abhakst: Ergänzungen und angereicherte Lebensmittel.";
+"profile.shopDay" = "Einkaufstag";
+"profile.shopDay.none" = "Kein fester Tag";
