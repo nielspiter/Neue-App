@@ -68,7 +68,9 @@ final class SpurenfreiTests: XCTestCase {
         analysis.ingredients = []
         analysis.tracesOriginal = ""
         analysis.tracesStatement = ""
-        XCTAssertEqual(AllergenCheck.detect(.celery, in: analysis)?.status, .contains)
+        XCTAssertEqual(AllergenCheck.detect(.celery, in: analysis)?.status, .possible)
+        let verdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.celery]))
+        XCTAssertEqual(verdict.level, .unclear)
     }
 
     func testCorrectionChecksAgainOffline() throws {

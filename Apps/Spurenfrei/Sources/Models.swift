@@ -198,9 +198,9 @@ enum AllergenCheck {
             // Nicht im Text belegt: nie stärker als "möglich" (Fehler der KI beim Lesen bleiben sichtbar, ohne zu übertreiben).
             return Detection(status: .possible, reason: T("reason.ai.label", finding.evidence), fromText: false)
         default:
-            // Gericht oder Speisekarte: "sichtbar oder typisch enthalten".
-            let status: FindingStatus = finding.status == .contains ? .contains : .possible
-            return Detection(status: status, reason: T("reason.ai.dish", finding.evidence), fromText: false)
+            // Gericht oder Speisekarte: Allergene sieht man auf einem Foto nicht sicher. Nie mehr als "möglich",
+            // der Hauptschritt wird eine Frage an das Personal.
+            return Detection(status: .possible, reason: T("reason.ai.dish", finding.evidence), fromText: false)
         }
     }
 
