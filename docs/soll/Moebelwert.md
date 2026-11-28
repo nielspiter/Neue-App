@@ -12,6 +12,22 @@ Steckbrief: `docs/WELLE2.md`, Zeile 29 (Ordner `Moebelwert`, Anzeigename „Möb
 Echte Kritik an reinen Möbel-Apps gibt es deshalb kaum zu lesen. Was Nutzer hassen, ist von den großen Antik-Apps
 übertragen. Deutsche Daten und Reddit fehlen.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Moebelwert.md` (11 Apps, 15 Funktionen). Das Soll deckt 8 von 8
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Reine Möbel-Erkenner sind klein und schwach (Marcel: 63 Bewertungen USA, geschrieben
+  3,4; im deutschen Store keine einzige Bewertung). Echte Konkurrenz sind die Antiquitäten-Apps aus
+  `Fundwert.md` und die Bildersuche von Google.
+- **Ins Soll aufnehmen:** Holzart als eigene Zeile mit Sicherheitsstufe; Link „ähnliche Angebote ansehen“; Fotos
+  aus der Galerie müssen gehen.
+- **Vor dem Bau klären:** eigene App oder Bereich in Fundwert. Für die eigene App muss „behalten, herrichten oder
+  verkaufen“ (V1) der Einstieg sein, sonst ist sie Fundwert zu ähnlich (Apple-Regel 4.3).
+- **Vorsprung laut Soll:** Entscheidung mit Rechnung (V1), Warnung vor Wertminderung (V2), Original oder Nachbau (P3),
+  geführte Fotos (P2), Privatpreis getrennt vom Händlerpreis (F2).
+- **Weglassen:** Marktplatz, Einkaufs-Suche, 3D, Bau-Anleitungen, Designer-Namen ohne Beleg.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen in Deutschland, Österreich und der Schweiz, die ein altes oder gebrauchtes Möbelstück geerbt, gefunden

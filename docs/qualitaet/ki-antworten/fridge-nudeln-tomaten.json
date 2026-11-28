@@ -1,0 +1,96 @@
+{
+ "foto": {
+  "title": "File:Pasta e fagioli cannellini.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pasta_e_fagioli_cannellini.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Pasta_e_fagioli_cannellini.jpg/1280px-Pasta_e_fagioli_cannellini.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Pasta (kurze Röhrennudeln)",
+    "amount": "ca. 2 Portionen gekocht",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 1
+   },
+   {
+    "name": "Weiße Bohnen",
+    "amount": "ca. 1 bis 1,5 Tassen gekocht",
+    "category": "other",
+    "use_within_days": 3,
+    "est_value": 1.2
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Pasta mit weißen Bohnen in schneller Tomatensauce",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Pasta",
+     "Weiße Bohnen"
+    ],
+    "missing": [
+     "Tomaten aus der Dose",
+     "Zwiebel"
+    ],
+    "steps": [
+     "Zwiebel fein würfeln und in etwas Öl anschwitzen.",
+     "Tomaten zugeben und 5 Minuten köcheln lassen.",
+     "Weiße Bohnen einrühren und kurz erwärmen.",
+     "Die gekochte Pasta unterheben und alles gut mischen.",
+     "Nach Geschmack abschmecken und sofort servieren."
+    ],
+    "kcal_per_serving": 420
+   },
+   {
+    "title": "Bohnige Pasta-Pfanne mit Knoblauch",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Pasta",
+     "Weiße Bohnen"
+    ],
+    "missing": [
+     "Knoblauch",
+     "Parmesan"
+    ],
+    "steps": [
+     "Pasta in einer Pfanne oder einem Topf mit etwas Wasser erhitzen.",
+     "Knoblauch in Öl kurz anbraten.",
+     "Weiße Bohnen dazugeben und vorsichtig erwärmen.",
+     "Die Pasta untermischen und bei Bedarf etwas Kochwasser zugeben.",
+     "Mit Parmesan servieren."
+    ],
+    "kcal_per_serving": 390
+   },
+   {
+    "title": "Cremige Bohnen-Pasta-Suppe",
+    "minutes": 20,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Pasta",
+     "Weiße Bohnen"
+    ],
+    "missing": [
+     "Gemüsebrühe",
+     "Karotte"
+    ],
+    "steps": [
+     "Karotte klein schneiden und in einem Topf kurz anbraten.",
+     "Mit Brühe aufgießen und 8 Minuten köcheln lassen.",
+     "Weiße Bohnen und Pasta zugeben und garen, bis alles heiß ist.",
+     "Einen Teil der Bohnen leicht zerdrücken, damit die Suppe cremiger wird.",
+     "Heiß servieren."
+    ],
+    "kcal_per_serving": 360
+   }
+  ],
+  "tip": "Reste von gekochter Pasta und Bohnen am besten innerhalb von 3 Tagen kühl lagern und gut durcherhitzen."
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "foto": {
+  "title": "File:Strapless evening dresses with hoop skirt - rear view with lacing in the back.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Strapless_evening_dresses_with_hoop_skirt_-_rear_view_with_lacing_in_the_back.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Strapless_evening_dresses_with_hoop_skirt_-_rear_view_with_lacing_in_the_back.jpg/1280px-Strapless_evening_dresses_with_hoop_skirt_-_rear_view_with_lacing_in_the_back.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Olivesgrünes Corsagenkleid",
+    "category": "dress",
+    "color_name": "olivgrün",
+    "color_hex": "#6B8E23",
+    "pattern": "plain",
+    "material": "",
+    "formality": 4,
+    "warmth": "medium",
+    "occasions": [
+     "date",
+     "festive",
+     "work"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "festive",
+  "rating": {
+   "verdict": "Elegant und stimmig",
+   "colors": "strong",
+   "coherence": "strong",
+   "occasion_match": "strong",
+   "colors_why": "Der einfarbige Olivton wirkt ruhig und edel und passt gut zum schlichten, dunklen Hintergrund.",
+   "coherence_why": "Der geschnürte Corsagen-Schnitt und der glänzende Stoff ergeben zusammen einen klaren, festlichen Look.",
+   "occasion_why": "Das lange Kleid mit dramatischer Silhouette ist sehr passend für festliche Anlässe und auch für ein elegantes Date.",
+   "confidence": "high",
+   "summary": "Ein sehr ausdrucksstarkes, festliches Outfit mit klarer Silhouette. Die Farbe und der Stoff wirken zusammen besonders stimmig."
+  },
+  "strengths": [
+   "Die satinierten, glänzenden Stoffpartien geben dem Kleid Tiefe.",
+   "Die Corsagen-Schnürung sorgt für ein klares, interessantes Detail.",
+   "Der lange Schnitt wirkt elegant und feierlich."
+  ],
+  "improvements": [
+   {
+    "tip": "Für einen noch ruhigen Look könntest du dezente Schmuckstücke wählen.",
+    "swap_from": "",
+    "swap_to": "Schlichter Schmuck"
+   },
+   {
+    "tip": "Falls du es etwas softer möchtest, würde ein feiner Schal oder eine zarte Stola den Look ergänzen.",
+    "swap_from": "",
+    "swap_to": "Zarte Stola"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Schwarze Sandaletten",
+    "idea": "Für einen eleganten Abend-Look."
+   },
+   {
+    "owned_piece": "Schlichte Clutch",
+    "idea": "Als passendes Accessoire für festliche Anlässe."
+   },
+   {
+    "owned_piece": "Feiner Mantel",
+    "idea": "Für kühlere Abende über dem Kleid."
+   }
+  ],
+  "care_tip": "Das Kleid am besten vorsichtig reinigen und hängend lagern, damit der Stoff seine Form behält.",
+  "note": "Die Stoffart ist auf dem Foto nicht eindeutig lesbar, daher habe ich sie offen gelassen."
+ }
+}

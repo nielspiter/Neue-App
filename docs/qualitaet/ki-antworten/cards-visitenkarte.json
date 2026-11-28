@@ -1,0 +1,86 @@
+{
+ "foto": {
+  "title": "File:WMW business card.png",
+  "page": "https://commons.wikimedia.org/wiki/File:WMW_business_card.png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/WMW_business_card.png/1280px-WMW_business_card.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Verfärbung",
+    "Kantenabrieb",
+    "Altersflecken"
+   ],
+   "summary": "Das Bild zeigt keine Sammelkarte, sondern eine alte Visitenkarte bzw. Namenskarte. Daher ist keine übliche Kartenbewertung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da keine Trading Card."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Eher als Ephemera/Visitenkarte relevant, nicht als Sammelkarte."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nur lokal als alte Visitenkarte oder Papier-Ephemera interessant."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Für Grading einer Visitenkarte oder Nicht-Sammelkarte nicht sinnvoll."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Hinweise auf eine Trading Card; wirkt wie eine historische Visitenkarte."
+  },
+  "care_tips": [
+   "In eine säurefreie Hülle legen.",
+   "Vor Licht und Feuchtigkeit schützen.",
+   "Nicht direkt anfassen, um weitere Verfärbungen zu vermeiden."
+  ],
+  "search_query": "W. M. Wilson Karte",
+  "note": "Es ist keine Sammelkarte zu sehen, sondern eine alte Visitenkarte/Namenskarte."
+ }
+}

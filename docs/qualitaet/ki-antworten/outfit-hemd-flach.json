@@ -1,0 +1,74 @@
+{
+ "foto": {
+  "title": "File:T-shirt2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:T-shirt2.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/T-shirt2.jpg/1280px-T-shirt2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Weißes T-Shirt",
+    "category": "top",
+    "color_name": "Weiß",
+    "color_hex": "#F5F5F0",
+    "pattern": "plain",
+    "material": "",
+    "formality": 1,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "sport"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Schlicht und sauber",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "strong",
+   "colors_why": "Das einfarbige Weiß wirkt klar und unkompliziert.",
+   "coherence_why": "Das einfache T-Shirt ist in Form und Material optisch stimmig und sehr konsistent.",
+   "occasion_why": "Ein weißes T-Shirt passt sehr gut zu einem lässigen Alltagslook.",
+   "confidence": "high",
+   "summary": "Ein sehr minimalistischer, clean wirkender Look. Für den Alltag funktioniert das T-Shirt gut, wirkt aber bewusst sehr reduziert."
+  },
+  "strengths": [
+   "Klarer, zeitloser Look",
+   "Vielseitige Farbe",
+   "Sehr alltagstauglich"
+  ],
+  "improvements": [
+   {
+    "tip": "Mit einer Hose in dunklerem Ton bekommt der Look mehr Kontrast.",
+    "swap_from": "Weißes T-Shirt",
+    "swap_to": "Dunkle Jeans"
+   },
+   {
+    "tip": "Ein leichtes Overshirt oder eine Jacke würde den Look vollständiger machen.",
+    "swap_from": "",
+    "swap_to": "Leichte Jacke"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Jeans",
+    "idea": "Mit einer Jeans wird der Look sofort alltagstauglicher."
+   },
+   {
+    "owned_piece": "Sneakers",
+    "idea": "Mit Sneakers bleibt der Stil lässig und sauber."
+   },
+   {
+    "owned_piece": "Hoodie",
+    "idea": "Mit einem Hoodie wird es entspannter und etwas wärmer."
+   }
+  ],
+  "care_tip": "Weißes Baumwollshirt am besten kalt waschen und getrennt von dunkler Wäsche.",
+  "note": "Das Foto zeigt nur das Oberteil, daher bewerte ich den Look als Einzelteil im Outfit-Kontext."
+ }
+}

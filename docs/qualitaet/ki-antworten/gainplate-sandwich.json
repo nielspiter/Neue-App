@@ -1,0 +1,22 @@
+{
+ "foto": {
+  "title": "File:SPS-Sandwich Plate System- Sample.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:SPS-Sandwich_Plate_System-_Sample.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/SPS-Sandwich_Plate_System-_Sample.jpg/1280px-SPS-Sandwich_Plate_System-_Sample.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "FAL"
+ },
+ "antwort": {
+  "is_food": false,
+  "meal_name": "Kein Essen",
+  "items": [],
+  "total": {
+   "kcal": 0,
+   "protein_g": 0,
+   "carbs_g": 0,
+   "fat_g": 0
+  },
+  "confidence": "high",
+  "gain_tip": "Keine Mahlzeit zu sehen – für mehr Kalorien später ein Sandwich mit Käse und Ei dazu essen.",
+  "note": "Auf dem Bild ist kein essbares Gericht erkennbar."
+ }
+}

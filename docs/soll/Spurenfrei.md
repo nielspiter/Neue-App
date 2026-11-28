@@ -10,6 +10,21 @@ Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbr
 und trägt dort den Stand ein. Belegt ist nur Fig (Store-Seite und eine Bewertungs-Sammlung geöffnet). Yuka, Soosee
 und die neuen KI-Allergie-Scanner sind nur als Suchtreffer oder aus Vorwissen bekannt.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Spurenfrei.md` (12 Apps, 15 Funktionen). Das Soll deckt 9 von 9
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** In Deutschland führen Barcode-Scanner (Gluten Free Scanner 1.813 Bewertungen,
+  geschrieben 1,1; Ampelo; ALLiCANEAT als Nachschlage-Liste). Die Zutatenliste fotografieren ist nicht mehr neu:
+  SafeBite (deutsch, seit 6/2026, „131 Namen für Milch“), AllergySnap, Alergio. Eine App urteilt wörtlich „Sicher“.
+- **Ins Soll aufnehmen:** falsche Packungsseite erkennen und zur Zutatenliste führen (Vorbild SafeBite);
+  Unverträglichkeiten als fertige Gruppen; Familienfreigabe; Fehlversuch zählt nie (Vorbild AllergySnap);
+  im Store-Text erklären, warum Foto statt Barcode.
+- **Vorsprung laut Soll:** nie „sicher“ (V4, F1), mehrere Profile (P2), gelesener Text sichtbar (P3), Karte zum
+  Vorzeigen frei (V2, F5), Abgleich auf dem Gerät (P6).
+- **Weglassen:** Barcode-Datenbank, Werbung, Urteil aus dem Foto eines Gerichts, Angst-Themen.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen mit Lebensmittelallergien oder Unverträglichkeiten (und Eltern betroffener Kinder), die eine echte

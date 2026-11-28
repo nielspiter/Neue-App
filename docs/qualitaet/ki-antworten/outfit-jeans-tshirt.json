@@ -1,0 +1,107 @@
+{
+ "foto": {
+  "title": "File:Sedcard outfit consisting of white top (bodysuit), (blue) denim and heels.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sedcard_outfit_consisting_of_white_top_(bodysuit),_(blue)_denim_and_heels.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Sedcard_outfit_consisting_of_white_top_%28bodysuit%29%2C_%28blue%29_denim_and_heels.jpg/1280px-Sedcard_outfit_consisting_of_white_top_%28bodysuit%29%2C_%28blue%29_denim_and_heels.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Weißes T-Shirt",
+    "category": "top",
+    "color_name": "weiß",
+    "color_hex": "#FFFFFF",
+    "pattern": "plain",
+    "material": "",
+    "formality": 1,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "work"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Dunkle Jeans",
+    "category": "bottom",
+    "color_name": "dunkelblau",
+    "color_hex": "#2F3B4F",
+    "pattern": "plain",
+    "material": "",
+    "formality": 2,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "work"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Pumps mit Schleife",
+    "category": "shoes",
+    "color_name": "hell",
+    "color_hex": "#D9D2C8",
+    "pattern": "plain",
+    "material": "",
+    "formality": 3,
+    "warmth": "light",
+    "occasions": [
+     "date",
+     "festive",
+     "work"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "date",
+  "rating": {
+   "verdict": "Clean und schick",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Das weiße T-Shirt, die dunkle Jeans und die hellen Schuhe bilden einen klaren, harmonischen Kontrast.",
+   "coherence_why": "Das schlichte T-Shirt und die schmale Jeans passen gut zusammen; die verspielten Schuhe setzen einen eleganteren Akzent.",
+   "occasion_why": "Für ein entspanntes Date funktioniert der Mix aus Basic-Teilen und schickerem Schuhwerk sehr gut.",
+   "confidence": "high",
+   "summary": "Ein schlichtes, stimmiges Outfit mit moderner Basis. Die Schuhe geben dem Look eine elegantere Note."
+  },
+  "strengths": [
+   "Klare, klassische Farbkombination",
+   "Schlichte Basics wirken zusammen sehr ruhig",
+   "Die Schuhe werten den Look sichtbar auf"
+  ],
+  "improvements": [
+   {
+    "tip": "Wenn du es noch lässiger willst, tausche die Pumps gegen schlichte Sneaker.",
+    "swap_from": "Pumps mit Schleife",
+    "swap_to": "Schlichte weiße Sneaker"
+   },
+   {
+    "tip": "Für mehr Eleganz könntest du ein strukturiertes Oberteil ergänzen.",
+    "swap_from": "Weißes T-Shirt",
+    "swap_to": "Enges Shirt mit stärkerem Stoff"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Dunkle Jeans",
+    "idea": "Mit einem schwarzen Blazer für einen saubereren Look kombinieren."
+   },
+   {
+    "owned_piece": "Weißes T-Shirt",
+    "idea": "Mit einer hellen Hose für ein noch leichteres Outfit tragen."
+   },
+   {
+    "owned_piece": "Pumps mit Schleife",
+    "idea": "Zu einem schlichten Kleid für einen festlicheren Anlass tragen."
+   }
+  ],
+  "care_tip": "Weiße Oberteile getrennt und bei niedriger Temperatur waschen, damit sie länger frisch bleiben.",
+  "note": "Das Bild ist schwarzweiß, daher sind die Farbangaben nur aus den Helligkeitskontrasten abgeleitet."
+ }
+}
