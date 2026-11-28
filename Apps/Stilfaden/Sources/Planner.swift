@@ -1,0 +1,239 @@
+import Foundation
+
+/// Ein Teil, wie der Kombi-Planer es sieht (ohne SwiftData, damit es sich gut testen lässt).
+struct PlannerPiece: Equatable, Identifiable {
+    let id: UUID
+    let category: GarmentCategory
+    let hex: String
+    let formality: Int
+    let warmth: Warmth
+    let occasions: Set<Occasion>
+    let wearCount: Int
+    let lastWorn: Date?
+    let addedAt: Date
+}
+
+/// Ein Vorschlag für heute.
+struct OutfitSuggestion: Identifiable, Equatable {
+    enum Reason: String, Equatable { case colors, occasion, sleeper, weather }
+
+    let pieces: [PlannerPiece]
+    /// 0 bis 1.
+    let score: Double
+    let reasons: [Reason]
+
+    var id: String { pieces.map(\.id.uuidString).joined(separator: "+") }
+    var percent: Int { Int((score * 100).rounded()) }
+}
+
+/// Kosten pro Tragen und die 30-mal-tragen-Regel.
+enum WearMath {
+    /// Ziel der bekannten Faustregel: ein Teil mindestens 30-mal tragen.
+    static let wearGoal = 30
+
+    static func costPerWear(price: Double?, wears: Int) -> Double? {
+        guard let price, price > 0 else { return nil }
+        return price / Double(max(wears, 1))
+    }
+
+    /// Wie oft noch tragen, bis die Kosten pro Tragen höchstens `target` sind.
+    static func wearsUntil(price: Double?, wears: Int, target: Double) -> Int? {
+        guard let price, price > 0, target > 0 else { return nil }
+        let needed = Int((price / target).rounded(.up))
+        return max(needed - wears, 0)
+    }
+
+    /// Preis aus einer Eingabe wie "49,90" oder "120 €".
+    static func parsePrice(_ text: String) -> Double? {
+        let cleaned = text.replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." }
+        guard let value = Double(cleaned), value > 0 else { return nil }
+        return value
+    }
+
+    /// Ein "Schläfer": seit 90 Tagen nicht getragen (oder nie, und schon zwei Wochen im Schrank).
+    static func isSleeper(lastWorn: Date?, addedAt: Date, now: Date = .now) -> Bool {
+        let day: TimeInterval = 86_400
+        if let lastWorn { return now.timeIntervalSince(lastWorn) >= 90 * day }
+        return now.timeIntervalSince(addedAt) >= 14 * day
+    }
+}
+
+/// Farb-Harmonie aus den Hauptfarben der Teile (einfache Regeln, auf dem Gerät).
+enum ColorHarmony {
+    struct HSB: Equatable { let hue: Double; let saturation: Double; let brightness: Double }
+
+    static func hsb(hex: String) -> HSB? {
+        var text = hex.trimmingCharacters(in: .whitespaces)
+        if text.hasPrefix("#") { text.removeFirst() }
+        guard text.count == 6, let value = UInt32(text, radix: 16) else { return nil }
+        let r = Double((value >> 16) & 0xFF) / 255, g = Double((value >> 8) & 0xFF) / 255, b = Double(value & 0xFF) / 255
+        let maxV = max(r, g, b), minV = min(r, g, b), delta = maxV - minV
+        var hue = 0.0
+        if delta > 0 {
+            if maxV == r { hue = 60 * (((g - b) / delta).truncatingRemainder(dividingBy: 6)) }
+            else if maxV == g { hue = 60 * ((b - r) / delta + 2) }
+            else { hue = 60 * ((r - g) / delta + 4) }
+        }
+        if hue < 0 { hue += 360 }
+        return HSB(hue: hue, saturation: maxV == 0 ? 0 : delta / maxV, brightness: maxV)
+    }
+
+    /// Schwarz, Weiß, Grau, Marine, Beige, Camel: passen zu fast allem.
+    static func isNeutral(_ c: HSB) -> Bool {
+        if c.saturation < 0.18 || c.brightness < 0.22 { return true }
+        if c.brightness < 0.45 && (200...250).contains(c.hue) { return true }          // Marine
+        if (20...50).contains(c.hue) && c.saturation < 0.5 { return true }              // Beige, Camel, Sand
+        return false
+    }
+
+    static func hueDistance(_ a: Double, _ b: Double) -> Double {
+        let d = abs(a - b).truncatingRemainder(dividingBy: 360)
+        return min(d, 360 - d)
+    }
+
+    /// 0 bis 1.
+    static func score(_ hexes: [String]) -> Double {
+        let accents = hexes.compactMap(hsb).filter { !isNeutral($0) }
+        switch accents.count {
+        case 0: return 0.8
+        case 1: return 1.0
+        case 2:
+            let d = hueDistance(accents[0].hue, accents[1].hue)
+            if d <= 40 { return 0.9 }                 // Ton in Ton
+            if (150...210).contains(d) { return 0.85 } // Gegenfarben
+            return 0.45
+        default:
+            let spread = accents.dropFirst().map { hueDistance(accents[0].hue, $0.hue) }.max() ?? 0
+            return spread <= 40 ? 0.7 : 0.35
+        }
+    }
+}
+
+/// Stellt aus vorhandenen Teilen Outfits für einen Anlass und das Wetter zusammen.
+enum OutfitPlanner {
+    static func suggest(from all: [PlannerPiece], occasion: Occasion, weather: Weather,
+                        now: Date = .now, limit: Int = 3) -> [OutfitSuggestion] {
+        let pieces = all.filter { allowed($0, weather: weather) }
+        let tops = pieces.filter { $0.category == .top }
+        let bottoms = pieces.filter { $0.category == .bottom }
+        let dresses = pieces.filter { $0.category == .dress }
+        let shoes = pieces.filter { $0.category == .shoes }
+        let outers = weather == .cold ? pieces.filter { $0.category == .outerwear } : []
+
+        var bases: [[PlannerPiece]] = dresses.map { [$0] }
+        for top in tops { for bottom in bottoms { bases.append([top, bottom]) } }
+        guard !bases.isEmpty else { return [] }
+
+        let shoeOptions: [PlannerPiece?] = shoes.isEmpty ? [nil] : shoes
+        let outerOptions: [PlannerPiece?] = outers.isEmpty ? [nil] : outers
+
+        var candidates: [OutfitSuggestion] = []
+        for base in bases {
+            for shoe in shoeOptions {
+                for outer in outerOptions {
+                    let combo = base + [shoe, outer].compactMap { $0 }
+                    candidates.append(rate(combo, occasion: occasion, weather: weather, now: now))
+                }
+            }
+        }
+        candidates.sort { $0.score == $1.score ? $0.id < $1.id : $0.score > $1.score }
+
+        // Abwechslung: möglichst kein Oberteil, keine Hose, kein Kleid doppelt.
+        var chosen: [OutfitSuggestion] = []
+        var used = Set<UUID>()
+        for candidate in candidates where chosen.count < limit {
+            let mains = candidate.pieces.filter { [.top, .bottom, .dress].contains($0.category) }.map(\.id)
+            if mains.contains(where: used.contains) { continue }
+            chosen.append(candidate)
+            used.formUnion(mains)
+        }
+        for candidate in candidates where chosen.count < limit && !chosen.contains(candidate) {
+            chosen.append(candidate)
+        }
+        return chosen
+    }
+
+    static func allowed(_ piece: PlannerPiece, weather: Weather) -> Bool {
+        switch weather {
+        case .warm: return piece.category != .outerwear && piece.warmth != .warm
+        case .mild: return piece.category != .outerwear
+        case .cold: return !(piece.warmth == .light && [.bottom, .dress].contains(piece.category))
+        }
+    }
+
+    static func rate(_ combo: [PlannerPiece], occasion: Occasion, weather: Weather, now: Date) -> OutfitSuggestion {
+        let count = Double(combo.count)
+        let formality = 1 - combo.map { abs(Double($0.formality) - occasion.targetFormality) }.reduce(0, +) / count / 4
+        let tagged = combo.filter { !$0.occasions.isEmpty }
+        let occasionFit = tagged.isEmpty ? 0.5 : Double(tagged.filter { $0.occasions.contains(occasion) }.count) / Double(tagged.count)
+        let colors = ColorHarmony.score(combo.map(\.hex))
+        let freshness = combo.map { piece -> Double in
+            guard let last = piece.lastWorn else { return 1 }
+            let days = now.timeIntervalSince(last) / 86_400
+            return days < 1 ? 0 : days < 3 ? 0.5 : 1
+        }.reduce(0, +) / count
+        let averageWarmth = combo.map(\.warmth.value).reduce(0, +) / count
+        let warmthFit: Double
+        switch weather {
+        case .cold: warmthFit = averageWarmth
+        case .mild: warmthFit = 1 - abs(averageWarmth - 0.5)
+        case .warm: warmthFit = 1 - averageWarmth
+        }
+        let sleepers = combo.filter { WearMath.isSleeper(lastWorn: $0.lastWorn, addedAt: $0.addedAt, now: now) }.count
+        let sleeperBonus = min(Double(sleepers) * 0.05, 0.1)
+
+        let score = min(0.3 * colors + 0.25 * formality + 0.2 * occasionFit + 0.15 * freshness + 0.1 * warmthFit + sleeperBonus, 1)
+
+        var reasons: [OutfitSuggestion.Reason] = []
+        if colors >= 0.85 { reasons.append(.colors) }
+        if occasionFit >= 0.75 && formality >= 0.75 { reasons.append(.occasion) }
+        if sleepers > 0 { reasons.append(.sleeper) }
+        if weather == .cold && combo.contains(where: { $0.category == .outerwear }) { reasons.append(.weather) }
+        return OutfitSuggestion(pieces: combo, score: score, reasons: reasons)
+    }
+}
+
+/// Kurze Liste der eigenen Teile für die KI (der Vermittler nimmt höchstens 300 Zeichen je Angabe).
+enum WardrobeContext {
+    static func summary(_ names: [String], limit: Int = 290) -> String {
+        var out = ""
+        var seen = Set<String>()
+        for raw in names {
+            let name = raw.replacingOccurrences(of: ",", with: " ").trimmingCharacters(in: .whitespaces)
+            guard !name.isEmpty, seen.insert(name.lowercased()).inserted else { continue }
+            let next = out.isEmpty ? name : out + ", " + name
+            if next.count > limit { break }
+            out = next
+        }
+        return out
+    }
+}
+
+/// Export des Schranks als Tabelle (CSV mit Semikolon, öffnet sich in Numbers und Excel).
+enum ClosetExport {
+    struct Row {
+        let name: String
+        let category: String
+        let color: String
+        let price: Double?
+        let wears: Int
+        let lastWorn: Date?
+    }
+
+    static func csv(_ rows: [Row]) -> String {
+        func cell(_ text: String) -> String {
+            let clean = text.replacingOccurrences(of: "\"", with: "\"\"")
+            return clean.contains(";") || clean.contains("\"") ? "\"\(clean)\"" : clean
+        }
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        var lines = [T("export.header")]
+        for row in rows {
+            let price = row.price.map { String(format: "%.2f", $0) } ?? ""
+            let cpw = WearMath.costPerWear(price: row.price, wears: row.wears).map { String(format: "%.2f", $0) } ?? ""
+            let last = row.lastWorn.map { formatter.string(from: $0) } ?? ""
+            lines.append([cell(row.name), cell(row.category), cell(row.color), price, "\(row.wears)", cpw, last].joined(separator: ";"))
+        }
+        return lines.joined(separator: "\n")
+    }
+}
