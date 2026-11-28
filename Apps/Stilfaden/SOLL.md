@@ -1,7 +1,8 @@
 # Soll-Konzept: Stilfaden
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 81 von 100 (A 26,7 + B 20,0 + Soll 34,7), Selbstbewertung des
-Bau-Strangs aus Code und Bildschirmfotos; Teststufen 1 bis 3 stehen noch aus
+Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: 67,3 von 100 (A 26,7 + B 10,0 + Soll 30,7), unabhängig geprüft
+auf Sammelzweig `f6d1e87`; Freigabetest noch nicht geprüft. Danach behoben (Stand nach `f6d1e87`): Datenschutz-Satz nennt alle
+übertragenen Angaben, Bezahlseite zeigt nur, was das Abo bringt, 7 Tage gratis. Frühere 81 (Fassung 1.2) gelten nicht mehr.
 
 ## Geprüft (unabhängige Gegenprüfung)
 
