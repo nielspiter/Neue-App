@@ -111,7 +111,7 @@ enum ScreenshotSupport {
             card.storage = sample.8
             card.isFavorite = index == 0
             if sample.9 > 0 {
-                card.apply(LiveQuote(trend: sample.9, currency: "EUR", source: "Cardmarket · Demo", fetchedAt: Date(timeIntervalSinceNow: -3_600)))
+                card.apply(LiveQuote(trend: sample.9, currency: "EUR", source: "Demo", fetchedAt: Date(timeIntervalSinceNow: -3_600)))
             }
             context.insert(card)
         }

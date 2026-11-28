@@ -10,7 +10,7 @@
 "common.copy" = "Copy";
 "common.copy.a11y" = "Copy %@";
 "q.welcome.title" = "Photos in, listing out";
-"q.welcome.sub" = "For anything you want to get rid of, from gadgets to furniture: Verkaufsklar turns a few photos into finished listings. Photos are only sent for the analysis and not stored, everything else stays on your iPhone.";
+"q.welcome.sub" = "For anything you want to get rid of, from gadgets to furniture: Verkaufsklar turns a few photos into finished listings. Photos are sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly.";
 "q.welcome.b1" = "Title, text, category and price for Vinted, Kleinanzeigen and eBay";
 "q.welcome.b2" = "Photo check so your listing stands out";
 "q.welcome.b3" = "The next step from posting to shipping, every time";
@@ -244,7 +244,7 @@
 "profile.tone.detailed" = "Detailed";
 "profile.reminders" = "Remind me about slow listings";
 "profile.redo" = "Restart introduction";
-"profile.independent" = "Verkaufsklar is independent and not affiliated with Vinted, Kleinanzeigen or eBay. You post your listings yourself. For the analysis the photos are sent once to the AI service and not stored there; afterwards your listings and photos are only on this iPhone.";
+"profile.independent" = "Verkaufsklar is independent and not affiliated with Vinted, Kleinanzeigen or eBay. You post your listings yourself. For the analysis the photos are sent, not stored by us and not used for training; the AI service may keep requests briefly. The app saves your listings and photos only on this iPhone.";
 "reminder.title" = "Not sold yet?";
 "reminder.body" = "\"%@\" has been online for a while. See whether a new price helps.";
 "copy.price" = "Price: %@";

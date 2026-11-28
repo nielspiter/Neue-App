@@ -21,7 +21,7 @@
 "q.welcome.sub" = "Photograph a trading card and instantly see what it is and what it's worth.";
 "q.welcome.b1" = "Recognises card, set and number";
 "q.welcome.b2" = "Judges the condition from the photo, with explanation";
-"q.welcome.b3" = "Cardmarket prices for Pokémon, Magic and Yu-Gi-Oh!, otherwise an AI estimate. Photos are not stored, your binder stays on your iPhone";
+"q.welcome.b3" = "Market prices from free card databases for Pokémon, Magic and Yu-Gi-Oh!, otherwise an AI estimate with a range. Your binder is only on your iPhone";
 "q.collects.title" = "What do you collect?";
 "q.collects.sub" = "Choose as many as you like.";
 "q.collects.game" = "Game cards";
@@ -183,7 +183,7 @@
 "paywall.headline" = "Every card, every value";
 "paywall.sub" = "Scan your whole collection without limits.";
 "paywall.b.scans" = "Card scans";
-"paywall.b.live" = "Cardmarket prices (Pokémon, Magic, Yu-Gi-Oh!)";
+"paywall.b.live" = "Market prices from card databases (Pokémon, Magic, Yu-Gi-Oh!)";
 "paywall.b.grading" = "Condition and grading calculator";
 "paywall.b.binder" = "Binder with total value";
 "profile.collection" = "Collection";
@@ -191,7 +191,7 @@
 "profile.gradingCost.footer" = "The app uses this to work out whether grading pays off. Includes fee, shipping and insurance.";
 "profile.redo" = "Answer the questions again";
 "profile.sources" = "Where prices come from";
-"profile.sources.body" = "Recognition, condition and estimate are done by an AI from your photo. For cards from big games the app fetches current market prices from freely available card databases (Scryfall, TCGdex, YGOPRODeck) that show Cardmarket prices. Only the card name, set and number are sent, never your photo.";
+"profile.sources.body" = "Recognition, condition and estimate are done by an AI from your photo. The photo is sent for this, not stored by us and not used for training; the AI service may keep requests briefly. For cards from big games the app fetches market prices from freely available card databases (Scryfall, TCGdex, YGOPRODeck). Only the card name, set and number are sent, never your photo.";
 "profile.independent" = "Kartenwert is independent and not affiliated with card publishers, Cardmarket, eBay or Kleinanzeigen. All names belong to their owners.";
 
 /* Runde 1 nach Soll-Konzept */

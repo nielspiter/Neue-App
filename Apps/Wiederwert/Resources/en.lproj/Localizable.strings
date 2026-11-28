@@ -8,7 +8,7 @@
 "q.welcome.sub" = "Only for clothing, shoes and bags: one photo is enough and Wiederwert estimates what an item sells for second-hand, whether listing it is worth it and where.";
 "q.welcome.b1" = "Brand, condition and a realistic price";
 "q.welcome.b2" = "Ready-made text for your listing";
-"q.welcome.b3" = "No account. The photo is only sent for the analysis and not stored, everything else stays on your iPhone";
+"q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly";
 "q.markets.title" = "Where do you already sell?";
 "q.markets.sub" = "We will prefer these platforms in our recommendations.";
 "q.markets.none" = "Nowhere yet";
