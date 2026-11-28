@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 21:25 UTC",
+ "stand": "2026-11-28 21:32 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 1,
@@ -130,7 +130,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": null,
-    "aehnlichkeit_text": 0.008
+    "aehnlichkeit_text": 0.015
    }
   },
   "Formwerk": {
@@ -264,8 +264,8 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.664,
-    "aehnlichkeit_text": 0.013
+    "aehnlichkeit_bild": 0.656,
+    "aehnlichkeit_text": 0.012
    }
   },
   "Habgut": {
