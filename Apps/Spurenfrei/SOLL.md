@@ -262,13 +262,13 @@ Konto und Tracking). Dazu einzelne Ideen von Is It GF und AllergySnap.
 | Unverträglichkeiten als Gruppen | ALLiCANEAT | gebaut: Laktose, Fruktose, Sorbit, Glutamat, Histamin (nur Hinweis) |
 | Nachschlagen ohne Scan | ALLiCANEAT | gebaut: „Decknamen nachschlagen“ im Profil, mit Suche, gratis |
 | Ohne Konto, Profil bleibt privat | ALLiCANEAT | gebaut (Abgleich auf dem Gerät) |
-| Merkliste / Favoriten | ALLiCANEAT, Ampelo | gebaut; je Person getrennt: fehlt |
+| Merkliste / Favoriten | ALLiCANEAT, Ampelo | gebaut, je Person getrennt (Runde 4) |
 | „So entscheidest du selbst“ statt Urteil | Is It GF | gebaut (Spuren getrennt, „unklar“ mit Grund) |
 | Fehlversuch zählt nicht | AllergySnap | gebaut |
 | Verlauf | alle | gebaut (Produkte, Suche, Filter) |
 | Export | – (Drumherum, Nr. 34) | gebaut: Prüfungen als Text teilen, gratis |
 | Erinnerung | – | teilweise: Liste „Erneut prüfen“ nach 90 Tagen; Mitteilung aufs iPhone fehlt |
-| Hinweis „als glutenfrei gekennzeichnet“ | Is It GF | fehlt (nächste Runde) |
+| Hinweis „als glutenfrei gekennzeichnet“ | Is It GF | gebaut: „Angabe auf der Packung: glutenfrei … du entscheidest selbst“ (Runde 4) |
 
 **Weggelassene Nachteile:** Barcode-Datenbank („nicht gefunden“), Werbung, Wochenabo, Konto-Zwang, das Wort „sicher“,
 Urteil aus dem Tellerfoto, Angst-Themen (Pestizide, Mikroplastik).

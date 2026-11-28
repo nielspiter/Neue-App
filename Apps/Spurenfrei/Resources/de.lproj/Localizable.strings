@@ -295,3 +295,4 @@
 "lookup.link.footer" = "Ohne Foto nachsehen, welche Namen zu einem Allergen gehören. Gratis.";
 "group.histamine" = "Histamin (Hinweis)";
 "group.histamine.ex" = "Hefeextrakt, Rotwein, Sauerkraut, Salami, gereifter Käse, Tomatenmark";
+"report.claims" = "Angabe auf der Packung: %@. Das ist eine Angabe des Herstellers, du entscheidest selbst.";

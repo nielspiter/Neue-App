@@ -268,4 +268,18 @@ final class SpurenfreiTests: XCTestCase {
         analysis.listReadable = .partial
         XCTAssertFalse(analysis.isWrongSide)
     }
+
+    @MainActor
+    func testFavoritesPerPerson() throws {
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let check = Check(analysis: try demo(), photo: nil)
+        container.mainContext.insert(check)
+        check.toggleFavorite(for: "mia")
+        XCTAssertTrue(check.isFavorite(for: "mia"))
+        XCTAssertFalse(check.isFavorite(for: Person.meID))
+        check.toggleFavorite(for: Person.meID)
+        check.toggleFavorite(for: "mia")
+        XCTAssertTrue(check.isFavorite(for: Person.meID))
+        XCTAssertFalse(check.isFavorite(for: "mia"))
+    }
 }

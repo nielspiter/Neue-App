@@ -30,14 +30,14 @@ struct ShelfView: View {
         let key = Matching.key(search)
         return checks.filter { check in
             if !key.isEmpty && !Matching.key(check.brand + " " + check.displayName).contains(key) { return false }
-            if filter == .saved { return check.isFavorite }
+            if filter == .saved { return check.isFavorite(for: person.id) }
             guard let analysis = check.analysis else { return filter == .all }
             let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
             switch filter {
             case .all: return true
             case .avoid: return verdict.level >= .traces
             case .nothing: return verdict.level == .nothingFound
-            case .saved: return check.isFavorite
+            case .saved: return check.isFavorite(for: person.id)
             }
         }
     }

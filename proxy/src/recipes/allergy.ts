@@ -35,6 +35,7 @@ export const recipe: AnalysisRecipe = {
     traces_original: str,
     traces_statement: str,
     dishes: arr(obj({ name: str, allergens: arr(oneOf(...ALLERGENS)), note: str })),
+    claims: arr(str),
     note: str,
     tip: str,
   }),
@@ -70,6 +71,8 @@ Rules:
   and Germany use letters: A gluten, B crustaceans, C eggs, D fish, E peanuts, F soy, G milk, H nuts, L celery, M mustard,
   N sesame, O sulphites, P lupin, R molluscs; check the menu's own legend first).
   note: very short reason, e.g. "Pesto enthält meist Pinienkerne und Käse".
+- claims: free-from or similar claims printed on the pack, exactly as printed (e.g. "glutenfrei", "lactose free",
+  "vegan"), else empty. Never invent a claim.
 - note: one or two short sentences on how complete and clear the reading was. Never say a food is safe or allergen-free.
 - If the photo shows a package but no ingredient list (e.g. the front side), set kind "label", list_readable "none",
   empty ingredients and findings, and say in tip to turn the pack over and photograph the ingredient list.

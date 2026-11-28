@@ -295,3 +295,4 @@
 "lookup.link.footer" = "See which names belong to an allergen without a photo. Free.";
 "group.histamine" = "Histamine (hint)";
 "group.histamine.ex" = "Yeast extract, red wine, sauerkraut, salami, aged cheese, tomato paste";
+"report.claims" = "Stated on the pack: %@. This is the maker’s claim; you decide.";
