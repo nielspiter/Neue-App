@@ -20,7 +20,7 @@ struct InventoryAnalysis: Codable, Equatable {
     /// Brauchbar heißt: Hausrat zu sehen und mindestens ein Gegenstand erkannt.
     var isUsable: Bool { isHousehold && !items.isEmpty }
     var room: RoomKind { RoomKind(rawValue: roomGuess) ?? .other }
-    var level: Confidence { Confidence(rawValue: confidence) ?? .low }
+    var level: Certainty { Certainty(rawValue: confidence) ?? .low }
 }
 
 /// Ein Gegenstand, den die KI auf dem Foto sieht.
@@ -44,7 +44,7 @@ struct DetectedItem: Codable, Equatable, Hashable {
     }
 
     var kind: ItemCategory { ItemCategory(rawValue: category) ?? .other }
-    var level: Confidence { Confidence(rawValue: confidence) ?? .low }
+    var level: Certainty { Certainty(rawValue: confidence) ?? .low }
     var count: Int { max(quantity, 1) }
     /// Spanne für alle Stücke zusammen.
     var range: ValueRange {
@@ -55,7 +55,7 @@ struct DetectedItem: Codable, Equatable, Hashable {
 }
 
 /// Wie sicher die KI ist.
-enum Confidence: String, CaseIterable {
+enum Certainty: String, CaseIterable {
     case low, medium, high
     var title: String { T("conf.\(rawValue)") }
     var symbol: String {
@@ -217,5 +217,5 @@ final class Item {
         get { ItemCondition(rawValue: conditionRaw) ?? .good }
         set { conditionRaw = newValue.rawValue }
     }
-    var aiLevel: Confidence? { Confidence(rawValue: aiConfidence) }
+    var aiLevel: Certainty? { Certainty(rawValue: aiConfidence) }
 }

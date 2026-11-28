@@ -55,7 +55,7 @@ struct SourceTag: View {
 /// Sicherheitsstufe der KI.
 struct ConfidenceTag: View {
     @Environment(\.theme) private var theme
-    let level: Confidence
+    let level: Certainty
 
     var body: some View {
         Label(level.title, systemImage: level.symbol)
