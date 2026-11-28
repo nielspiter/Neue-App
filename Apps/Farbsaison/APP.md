@@ -72,8 +72,6 @@ Prüfung am gebauten Stand (kein Aufruf vor Zustimmung oder nach Ablehnung, kein
 
 ## Wünsche an den Kern
 - ~~Zustimmung vor dem ersten Foto (A21)~~: kommt seit Kern-Runde 1 aus dem Kern.
-- **Frontkamera / Kamera wechseln in `CaptureView`** (wichtig für Farbsaison, Haarbild, Lächelcheck): Der Kern nutzt
-  nur die Rückkamera. Übergangslösung: Hinweis im Licht-Check und in den Kamera-Tipps, sich fotografieren zu lassen
-  oder ein Selfie aus den Fotos zu wählen. Vorschlag: `ScanFlowConfig.preferFrontCamera` plus Umschalt-Knopf.
-- **Zuschnitt prüfen und verschieben** vor der Auswertung (Soll P6).
+- ~~Frontkamera~~: vorhanden, Farbsaison startet mit `startsWithFrontCamera: true`.
+- **Zuschnitt prüfen und verschieben** vor der Auswertung (Soll P6), im Kern als Wunsch notiert.
 - Optional: Weißabgleich-Hinweis im Kamerabild (zu gelbes Licht erkennen), bevor ausgelöst wird.

@@ -62,7 +62,7 @@
 "scan.face.title" = "Daylight selfie";
 "scan.face.tip.1" = "Face a window, no direct sunlight";
 "scan.face.tip.2" = "No make-up, no filter, hair out of your face";
-"scan.face.tip.3" = "The camera is the back camera: have someone take the photo or pick a selfie from your photos at the bottom left";
+"scan.face.tip.3" = "The front camera is on. Hold the iPhone at eye level, an arm's length away";
 "scan.face.step.1" = "Checking the light …";
 "scan.face.step.2" = "Reading skin undertone and eye colour …";
 "scan.face.step.3" = "Comparing contrast and clarity …";
@@ -80,7 +80,7 @@
 "light.4" = "No filter";
 "light.4.d" = "No beauty mode and no portrait effect.";
 "light.privacy" = "Your selfie is sent for the analysis, not stored by us and not used for training; the AI provider may keep requests briefly. Your questionnaire answers are sent along as hints. Results and history stay on your iPhone.";
-"light.camera" = "Farbsaison uses the back camera: have someone take the photo or pick a selfie from your photos.";
+"light.camera" = "The camera starts with the front camera. You can also pick a selfie from your photos.";
 "light.start" = "Open camera";
 "light.start.ready" = "All set, open camera";
 "light.count" = "%d of %d done";

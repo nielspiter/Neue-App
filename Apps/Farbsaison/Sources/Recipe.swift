@@ -74,6 +74,7 @@ enum AppRecipe {
             tips: [T("scan.face.tip.1"), T("scan.face.tip.2"), T("scan.face.tip.3")],
             analyzingSteps: [T("scan.face.step.1"), T("scan.face.step.2"), T("scan.face.step.3"), T("scan.face.step.4")],
             extraShots: [ExtraShot(title: T("scan.face.extra"), hint: T("scan.face.extra.hint"))],
+            startsWithFrontCamera: true,
             context: {
                 var context = ["shots": "selfie, then optional inner wrist"]
                 let hints = SelfHints(answers: answers)
