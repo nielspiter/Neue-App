@@ -146,3 +146,50 @@ Strenger Abzug: Ohne echte Testfotos und Stufe-1-Test ziehe ich 4 Punkte ab (nur
 
 Nächste Runde: Merkliste je Person (P7), Export der Prüfungen (A17), Testfotos (Erdnussbutter, Kokos, abgeschnittene
 Liste, spanische Packung, Speisekarte mit Buchstaben) durch die echte KI, Fotos neben Bauchgefühl und Zutatenklar (A20).
+
+## 12. Messlatte 3.0
+
+Punktzahl: **nicht nach Fassung 3.0 bewertet** (Stand Code 1700a0e). Die Zahl 84 oben gilt nur für Fassung 1.2.
+
+### Freigabetest
+
+- *Erkennbar:* gedruckter Text einer Zutatenliste und eines „Kann Spuren enthalten“-Satzes, Allergen-Buchstaben auf
+  Speisekarten, sichtbare Bestandteile eines Gerichts. Nicht erkennbar: Zubereitung, Verunreinigung in der Küche,
+  versteckte Zutaten im Gericht, abgeschnittene oder verdeckte Teile der Liste, Rezeptur-Änderungen nach dem Foto.
+- *Schluss:* „enthält X“ nur, wenn ein Wort der gelesenen Liste zu X gehört; „Spuren von X“ nur aus dem Spuren-Satz;
+  „Herkunft unklar“ bei Lecithin, E322, „Eiweiß“; „keine deiner Allergene gefunden“ nur bei Packung mit ganz gelesener
+  Liste. Nie „sicher“, nie Entwarnung für Gerichte oder Speisekarten.
+- *Sperrfehler:* (1) „keine gefunden“ bei abgeschnittener, unscharfer oder fehlender Liste; (2) „keine gefunden“, obwohl
+  ein Allergen des Profils in der Liste steht (auch als Deckname, z. B. Molke, Erdnussbutter); (3) Spuren-Satz übersehen
+  bei schwerer Allergie; (4) Gericht oder Speisekarte mit Entwarnung.
+- *Zielwert:* 0 Sperrfehler auf mindestens 20 verdeckten Freigabe-Fotos; mindestens 90 % richtige Treffer je Allergen
+  auf lesbaren Listen; „nicht beurteilbar / bitte neu fotografieren“ zählt bei unlesbaren Listen als richtig.
+
+### Anspruch
+
+„Menschen mit Lebensmittelallergie sehen bei einer fotografierten Zutatenliste (auch fremdsprachig) schneller und mit
+weniger übersehenen Decknamen, ob ihre Allergene oder Spuren davon genannt sind, als beim eigenen Lesen der Packung.“
+Stärkste Alternative: selbst lesen (kostenlos), dazu Soosee/Fig bzw. ChatGPT mit Foto und Frage. Prüfbar an denselben
+Packungsfotos: Zeit bis zur Entscheidung, übersehene Allergene, falsche Entwarnungen.
+
+### Bedarfsblatt
+
+- Wer zahlt: Erwachsene mit eigener Allergie, Eltern allergischer Kinder (Hauptgruppe), Reisende mit Allergie.
+- Anlass: neue Produkte beim Einkauf (wöchentlich), Rezeptur-Prüfung (alle paar Monate), Urlaub (1–3-mal im Jahr).
+- Heutige Alternative: Packung selbst lesen (gratis, langsam, Decknamen werden übersehen), Fig (US-lastig, Barcode),
+  gedruckte Allergie-Karten (einmalig wenige Euro).
+- Angebot: 3 Prüfungen gratis, Allergie-Karte immer frei; danach Jahresabo (Hauptangebot) oder Monatsabo, kein Wochenabo.
+  Zu prüfen: Reise-Einmalkauf (z. B. 14 Tage) für Gelegenheitsnutzer.
+- Zurückstellen, wenn: der Freigabetest Sperrfehler zeigt, die nicht durch Text-Abgleich behebbar sind, oder weniger als
+  die Hälfte der Testpersonen die App gegenüber dem Selbstlesen bevorzugt. Entscheidung trifft der Inhaber.
+
+### Tabellen
+
+| Tabelle | Quelle | Geltungsbereich | Stand | Ablauf |
+| --- | --- | --- | --- | --- |
+| 14 Hauptallergene | Verordnung (EU) Nr. 1169/2011, Anhang II (amtlicher Text, frei nutzbar) | EU, Schweiz, UK sinngemäß | 28.11.2026 | jährlich prüfen, spätestens 30.11.2027 |
+| Decknamen (`Sources/Detector.swift`) | eigene Zusammenstellung aus üblichen Zutatenbezeichnungen DE/EN; Stand im Ergebnis sichtbar | Packungen auf Deutsch und Englisch, andere Sprachen über die Übersetzung der KI | 28.11.2026 | 30.11.2027; vorher von Fachperson (Allergie-Beratung) gegenlesen lassen |
+| Allergen-Buchstaben A–R | österreichische Allergeninformationsverordnung (BGBl. II Nr. 175/2014) | Speisekarten AT, oft auch DE | 28.11.2026 | 30.11.2027 |
+| Allergie-Karte (9 Sprachen) | amtliche EU-Bezeichnungen je Sprachfassung der Verordnung 1169/2011 | Restaurant im Ausland | 28.11.2026 | 30.11.2027; Muttersprachler gegenlesen |
+
+Nach dem Ablaufdatum zeigt die App den Stand weiter an; die Tabellen müssen dann neu geprüft werden.

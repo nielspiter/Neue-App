@@ -60,3 +60,18 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 - Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21), Abbuchungstag als Datum auf der Bezahlseite (A3),
   „so kündigst du“ im Profil (A6).
 - Fundstelle im Foto markieren (braucht Textpositionen, z. B. über die Texterkennung des iPhones im Kern).
+
+## Datenblatt (was das iPhone verlässt)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung wird übertragen, erst nach der Zustimmung (Kern) und nur beim
+Tippen auf „Prüfen“:
+
+| Feld | Wann | An wen | Zweck |
+| --- | --- | --- | --- |
+| Foto(s), verkleinert, ohne Standort- und Kameradaten (bis zu 3) | je Prüfung | Vermittler (Cloudflare Workers), dann KI-Dienst (derzeit OpenAI) | Text lesen |
+| Sprache der App (z. B. „de“) | je Prüfung | wie oben | Übersetzung und Texte in deiner Sprache |
+| Land/Region (aus den iPhone-Einstellungen) | je Prüfung | wie oben | Speisekarten-Kennzeichnung (z. B. Buchstaben A–R) |
+
+Nicht übertragen: Allergenprofil, eigene Einträge, Stärke der Reaktion, Personen, Verlauf, Merkliste. Das Profil würde das
+Urteil färben und ist Gesundheitsangabe; der Abgleich läuft auf dem Gerät. Am gebauten Stand noch zu prüfen: kein Aufruf
+vor der Zustimmung und nach Ablehnung, keine Fotos in Fehlerprotokollen des Vermittlers.
