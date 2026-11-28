@@ -227,7 +227,7 @@ Liste der Fehler). Keine fremden Texte, Bilder, Namen oder Abläufe 1:1.
 | Neigungsanzeige und halbdurchsichtiges Vorher-Foto in der Kamera | HairKit | **fehlt** (Kern; Wunsch an den Kern-Strang 28.11.) |
 | Zwei Termine nebeneinander und übereinander, mit Originalfotos | Plume | gebaut (Zeitreise, Überblenden) |
 | Routine täglich abhaken, Serie, Wochenfortschritt | Plume, Regrowl | gebaut (Heute, Fahrplan) |
-| Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | **fehlt** (eigenes Erweiterungs-Ziel, nächste Runde) |
+| Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | **fehlt**: braucht eine App-Gruppe für die Daten (Apple-Einrichtung, nicht von App-Strängen anzufassen); erst mit Freigabe des Übersichts-Strangs |
 | Behandlungen mit Beginn und Ende, im Verlauf sichtbar | TrackHair, Regrowl | gebaut |
 | Nachfragen, wenn die Routine nicht abgehakt ist | Regrowl | gebaut Runde 3: Abend-Erinnerung schweigt, sobald heute etwas abgehakt ist |
 | Ältere Galerie-Fotos mit Datum einlesen | Hairly | gebaut Runde 2 |
