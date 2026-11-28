@@ -37,11 +37,11 @@ enum Achievements {
     static func evaluate(context: ModelContext, badges: BadgeStore) {
         let checks = (try? context.fetch(FetchDescriptor<LawnCheck>())) ?? []
         let marks = (try? context.fetch(FetchDescriptor<CareMark>())) ?? []
-        badges.evaluate("first_check", when: checks.contains { $0.countsForGrade })
+        badges.evaluate("first_check", when: checks.contains { $0.countsForTraits })
         badges.evaluate("first_weed", when: checks.contains { !($0.analysis?.weeds.isEmpty ?? true) })
         badges.evaluate("first_task", when: !marks.isEmpty)
-        badges.evaluate("better", when: (LawnGrade.trend(checks) ?? 0) >= 5)
-        badges.evaluate("superb", when: checks.contains { $0.countsForGrade && $0.score >= 85 })
+        badges.evaluate("spot", when: Spots.names(checks).contains { Spots.checks($0, in: checks).count >= 2 })
+        badges.evaluate("all_good", when: checks.contains { $0.countsForTraits && ($0.analysis?.traits.allGood ?? false) })
         let year = Calendar.current.component(.year, from: .now)
         badges.evaluate("season", when: marks.filter { $0.key.hasSuffix("-\(year)") }.count >= 6)
     }

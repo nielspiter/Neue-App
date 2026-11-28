@@ -23,6 +23,9 @@ struct ProfileScreen: View {
                     Picker(T("profile.soil"), selection: $profile.soil) {
                         ForEach(Soil.allCases) { soil in Text(T("soil.\(soil.rawValue)")).tag(soil) }
                     }
+                    Picker(T("profile.climate"), selection: $profile.climate) {
+                        ForEach(Climate.allCases) { climate in Text(T("climate.\(climate.rawValue)")).tag(climate) }
+                    }
                     Picker(T("profile.mower"), selection: $profile.mower) {
                         ForEach(Mower.allCases) { mower in Text(T("mower.\(mower.rawValue)")).tag(mower) }
                     }
@@ -81,24 +84,23 @@ enum ScreenshotSupport {
         let calendar = Calendar.current
         func ago(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: .now) ?? .now }
 
-        // Erfundener Verlauf: der Rasen wird über die Wochen besser.
-        let history: [(days: Int, density: Int, moss: Int, weeds: Int, headline: String)] = [
-            (63, 5, 3, 5, T("demo.h.1")),
-            (42, 6, 4, 6, T("demo.h.2")),
-            (21, 6, 6, 6, T("demo.h.3"))
+        // Erfundener Verlauf: Die Stelle am Zaun wird über die Wochen besser.
+        let history: [(days: Int, moss: TraitLevel, density: TraitLevel, headline: String)] = [
+            (days: 63, moss: .weak, density: .weak, headline: T("demo.h.1")),
+            (days: 42, moss: .weak, density: .fair, headline: T("demo.h.2")),
+            (days: 21, moss: .fair, density: .fair, headline: T("demo.h.3"))
         ]
         for entry in history {
             var analysis = demo
             analysis.headline = entry.headline
-            analysis.scores.density = entry.density
-            analysis.scores.mossFree = entry.moss
-            analysis.scores.weedFree = entry.weeds
+            analysis.traits.moss.level = entry.moss
+            analysis.traits.density.level = entry.density
             analysis.weeds = []
-            let check = LawnCheck(analysis: analysis, mode: .lawn, photo: nil)
+            let check = LawnCheck(analysis: analysis, mode: .lawn, spot: T("demo.spot"), photo: nil)
             check.date = ago(entry.days)
             context.insert(check)
         }
-        let latest = LawnCheck(analysis: demo, mode: .lawn, photo: nil)
+        let latest = LawnCheck(analysis: demo, mode: .lawn, spot: T("demo.spot"), photo: nil)
         latest.date = ago(2)
         context.insert(latest)
 

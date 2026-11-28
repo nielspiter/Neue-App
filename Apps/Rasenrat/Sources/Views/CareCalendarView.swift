@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Jahres-Pflegekalender: Monatsleiste, Aufgaben mit Mengen für die eigene Fläche, abhaken, Erinnerungen.
+/// Jahres-Pflegekalender: Monatsleiste, Aufgaben mit Zeitfenster und Menge für die eigene Fläche, abhaken,
+/// Erinnerungen, Mengenrechner (gratis) und der ganze Plan zum Teilen.
 struct CareCalendarView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -12,6 +13,7 @@ struct CareCalendarView: View {
     @AppStorage(CareReminders.storageKey) private var remindersOn = false
 
     @State private var selected = Calendar.current.component(.month, from: .now)
+    @State private var calculatorMaterial: Material?
 
     private var currentMonth: Int { Calendar.current.component(.month, from: .now) }
     private var year: Int { Calendar.current.component(.year, from: .now) }
@@ -20,7 +22,7 @@ struct CareCalendarView: View {
     private var markKeys: Set<String> { Set(marks.map(\.key)) }
 
     private var allTasks: [CareTask] {
-        let latest = checks.first { $0.countsForGrade }
+        let latest = checks.first { $0.countsForTraits }
         let problems = Set(latest?.analysis?.problems.map(\.kind) ?? [])
         return CareCalendar.tasks(profile: profile, problems: problems, southern: southern)
     }
@@ -32,18 +34,30 @@ struct CareCalendarView: View {
                     yearProgress
                     monthStrip
                     tasksOfMonth
+                    calculatorCard
                     reminderCard
                     if southern {
                         Label(T("calendar.southern"), systemImage: "globe.americas.fill")
                             .font(theme.font(.footnote)).foregroundStyle(.secondary)
                     }
-                    Text(T("calendar.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("calendar.source", CareCalendar.tableVersion)).font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 110)
             }
             .screenBackground()
             .navigationTitle(T("calendar.title"))
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    ShareLink(item: PlanText.make(tasks: allTasks, profile: profile, year: year)) {
+                        Label(T("calendar.share"), systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+            .sheet(item: $calculatorMaterial) { material in
+                CalculatorView(material: material)
+                    .presentationDetents([.medium, .large])
+            }
         }
     }
 
@@ -126,6 +140,8 @@ struct CareCalendarView: View {
 
     private func taskCard(_ task: CareTask) -> some View {
         let done = CareCalendar.isDone(task, marks: markKeys, year: year)
+        let months = task.months.map(MonthName.long)
+        let window = months.count > 1 ? "\(months.first ?? "") – \(months.last ?? "")" : (months.first ?? "")
         return Card {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 12) {
@@ -136,22 +152,20 @@ struct CareCalendarView: View {
                         .background(done ? Color.secondary.opacity(0.5) : theme.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T(task.titleKey)).font(theme.heading(.headline))
-                        Text(task.months.map(MonthName.short).joined(separator: " · "))
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        Text(window).font(theme.font(.caption)).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    if task.isFocus {
-                        Text(T("calendar.focus")).font(theme.font(.caption2, weight: .bold))
-                            .foregroundStyle(theme.onAccent)
-                            .padding(.horizontal, 6).padding(.vertical, 3)
-                            .background(theme.accentSecondary, in: RoundedRectangle(cornerRadius: 4))
-                    }
+                    if task.isFocus { FocusTag() }
                 }
                 Text(T(task.detailKey)).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
-                if let total = CareCalendar.total(task.amount, area: profile.area) {
-                    Label(amountText(task, total), systemImage: "scalemass.fill")
-                        .font(theme.font(.footnote, weight: .semibold))
-                        .foregroundStyle(theme.accent)
+                if let material = task.material {
+                    Button { calculatorMaterial = material } label: {
+                        Label(amountText(material, showTotal: task.id != "soil_test"), systemImage: "scalemass.fill")
+                            .font(theme.font(.footnote, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .buttonStyle(.plain)
                 }
                 Button { toggle(task, done: done) } label: {
                     Label(done ? T("calendar.done") : T("calendar.markDone"),
@@ -164,16 +178,33 @@ struct CareCalendarView: View {
         .opacity(done ? 0.75 : 1)
     }
 
-    private func amountText(_ task: CareTask, _ total: (low: Double, high: Double, unit: String)) -> String {
-        let area = Int(profile.area)
-        let digits = total.unit == "kg" ? 1 : 0
-        let low = total.low.formatted(.number.precision(.fractionLength(digits)))
-        let high = total.high.formatted(.number.precision(.fractionLength(digits)))
-        switch task.amount {
-        case .litersPerSquareMeterWeekly:
-            return T("amount.water", low, area)
-        default:
-            return T("amount.range", low, high, total.unit, area)
+    private func amountText(_ material: Material, showTotal: Bool) -> String {
+        guard showTotal else { return T("calendar.limeAfterTest") }
+        let result = Calculator.compute(material, perSquareMeter: material.perSquareMeter, area: profile.area)
+        let total = Calculator.format(material, total: result.total)
+        return material.isWater
+            ? T("amount.water", Int(material.perSquareMeter), total, Int(profile.area))
+            : T("amount.grams", Int(material.perSquareMeter), total, Int(profile.area))
+    }
+
+    private var calculatorCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("calc.title"), systemImage: "scalemass.fill").font(theme.heading(.headline))
+                Text(T("calc.sub")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    ForEach(Material.allCases) { material in
+                        Button { calculatorMaterial = material } label: {
+                            Label(T("material.\(material.rawValue)"), systemImage: material.symbol)
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(10)
+                                .background(theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
         }
     }
 
@@ -202,5 +233,89 @@ struct CareCalendarView: View {
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
+    }
+}
+
+/// Mengenrechner: Fläche bestätigen, Wert von der Packung einstellen, Gesamtmenge mit Warnung bei zu viel.
+struct CalculatorView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let material: Material
+
+    @State private var area: Double = LawnProfile(answers: OnboardingStore.load()).area
+    @State private var perSquareMeter: Double = 0
+
+    private var result: Calculator.Result { Calculator.compute(material, perSquareMeter: perSquareMeter, area: area) }
+    private var unit: String { material.isWater ? T("calc.unit.water") : T("calc.unit.grams") }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Stepper(value: $area, in: 5...20_000, step: area >= 500 ? 50 : 5) {
+                        HStack {
+                            Text(T("calc.area"))
+                            Spacer()
+                            Text("\(Int(area)) m²").monospacedDigit().foregroundStyle(.secondary)
+                        }
+                    }
+                    Stepper(value: $perSquareMeter, in: material.range, step: material.step) {
+                        HStack {
+                            Text(T("calc.per"))
+                            Spacer()
+                            Text("\(Int(perSquareMeter)) \(unit)").monospacedDigit().foregroundStyle(.secondary)
+                        }
+                    }
+                } footer: {
+                    Text(T("calc.per.footer", Int(material.perSquareMeter), unit))
+                }
+                Section {
+                    HStack {
+                        Text(T("calc.total")).font(theme.heading(.headline))
+                        Spacer()
+                        Text(Calculator.format(material, total: result.total))
+                            .font(.system(.title, design: .serif, weight: .heavy))
+                            .foregroundStyle(theme.accent)
+                            .monospacedDigit()
+                    }
+                    if result.warns {
+                        Label(T("calc.warn.\(material.rawValue)"), systemImage: "exclamationmark.triangle.fill")
+                            .font(theme.font(.footnote)).foregroundStyle(TraitLevel.weak.color)
+                    }
+                    Text(T("calc.hint.\(material.rawValue)")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                } footer: {
+                    Text(T("calendar.source", CareCalendar.tableVersion))
+                }
+            }
+            .navigationTitle(T("material.\(material.rawValue)"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+            }
+            .onAppear { if perSquareMeter == 0 { perSquareMeter = material.perSquareMeter } }
+        }
+    }
+}
+
+/// Der Jahresplan als Text zum Teilen oder Drucken (frei, auch ohne Abo).
+enum PlanText {
+    static func make(tasks: [CareTask], profile: LawnProfile, year: Int) -> String {
+        var lines = [T("share.title", year), T("share.sub", Int(profile.area), T("use.\(profile.use.rawValue)")), ""]
+        for month in 1...12 {
+            let monthTasks = CareCalendar.tasks(in: month, of: tasks)
+            guard !monthTasks.isEmpty else { continue }
+            lines.append(MonthName.long(month).uppercased())
+            for task in monthTasks {
+                var line = "• " + T(task.titleKey)
+                if let material = task.material, task.id != "soil_test" {
+                    let total = Calculator.compute(material, perSquareMeter: material.perSquareMeter, area: profile.area).total
+                    line += " (" + Calculator.format(material, total: total) + ")"
+                }
+                lines.append(line)
+            }
+            lines.append("")
+        }
+        lines.append(T("calendar.source", CareCalendar.tableVersion))
+        return lines.joined(separator: "\n")
     }
 }

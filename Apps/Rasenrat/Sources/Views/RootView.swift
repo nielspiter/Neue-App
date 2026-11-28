@@ -11,6 +11,9 @@ struct RootView: View {
     @State private var tab = "lawn"
     @State private var showModePicker = false
     @State private var mode: CheckMode = .lawn
+    /// Stelle der Prüfung (leer = ganzer Rasen) und ob es eine Nachkontrolle einer gespeicherten Stelle ist.
+    @State private var spot = ""
+    @State private var isFollowUp = false
     @State private var showScan = false
     /// Letzte Rasen-Prüfung beim Start festgehalten (der neue Check soll sich nicht mit sich selbst vergleichen).
     @State private var previous: LawnCheck?
@@ -19,13 +22,13 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "lawn", title: T("tab.lawn"), systemImage: "leaf") {
-                    LawnHomeView(onScan: { start($0) }, onShowCalendar: { tab = "calendar" })
+                    LawnHomeView(onScan: { start($0, spot: $1) }, onShowCalendar: { tab = "calendar" })
                 },
                 ShellTab(id: "calendar", title: T("tab.calendar"), systemImage: "calendar") {
                     CareCalendarView()
                 },
                 ShellTab(id: "weeds", title: T("tab.weeds"), systemImage: "camera.macro") {
-                    WeedsView(onScan: { start(.weed) })
+                    WeedsView(onScan: { start(.weed, spot: "") })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -44,19 +47,21 @@ struct RootView: View {
             ModePickerSheet { picked in
                 showModePicker = false
                 // Kurz warten, bis das Blatt geschlossen ist, dann die Kamera öffnen.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { start(picked) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { start(picked, spot: "") }
             }
             .presentationDetents([.height(420)])
             .presentationDragIndicator(.visible)
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<LawnAnalysis, CheckResultView>(
-                config: AppRecipe.scanConfig(mode: mode, profile: LawnProfile(answers: OnboardingStore.load()), previous: previous),
-                countsAsScan: { $0.isUsable },
+                config: AppRecipe.scanConfig(mode: mode, spot: spot, profile: LawnProfile(answers: OnboardingStore.load()), previous: previous),
+                // Nachkontrollen einer gespeicherten Stelle kosten keine Gratis-Auswertung.
+                countsAsScan: { $0.isUsable && !isFollowUp },
                 onClose: { showScan = false }
             ) { scan in
                 CheckResultView(
-                    image: scan.image, analysis: scan.output.cleaned, mode: mode, previous: previous, isDemo: scan.isDemo,
+                    image: scan.image, analysis: scan.output.cleaned, mode: mode, initialSpot: spot,
+                    previous: previous, isDemo: scan.isDemo,
                     onRetake: scan.retake,
                     onDone: { destination in
                         if let destination { tab = destination }
@@ -69,13 +74,16 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            start(.lawn)
+            start(.lawn, spot: "")
         }
     }
 
-    private func start(_ picked: CheckMode) {
+    private func start(_ picked: CheckMode, spot name: String) {
         mode = picked
-        previous = checks.first { $0.countsForGrade }
+        spot = picked == .weed ? "" : name
+        isFollowUp = !spot.isEmpty && checks.contains { $0.spot.lowercased() == spot.lowercased() }
+        // Vergleich nur mit derselben Stelle (oder dem ganzen Rasen).
+        previous = picked == .weed ? nil : checks.first { $0.countsForTraits && $0.spot.lowercased() == spot.lowercased() }
         showScan = true
     }
 }

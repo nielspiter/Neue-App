@@ -62,7 +62,7 @@ enum AppRecipe {
         symbol: "leaf.fill"
     )
 
-    static func scanConfig(mode: CheckMode, profile: LawnProfile, previous: LawnCheck?) -> ScanFlowConfig {
+    static func scanConfig(mode: CheckMode, spot: String, profile: LawnProfile, previous: LawnCheck?) -> ScanFlowConfig {
         let southern = Hemisphere.isSouthern()
         return ScanFlowConfig(
             title: T("scan.title.\(mode.rawValue)"),
@@ -83,13 +83,16 @@ enum AppRecipe {
                     "sun": profile.sun.rawValue,
                     "soil": profile.soil == .unknown ? "unknown" : profile.soil.rawValue,
                     "mower": profile.mower == .robot ? "robotic mower" : "push or ride-on mower",
+                    "climate": climateText(profile.climate),
                     "month": monthName(Calendar.current.component(.month, from: .now)),
                     "hemisphere": southern ? "southern" : "northern"
                 ]
                 if !profile.worries.isEmpty { context["worries"] = profile.worries.joined(separator: ", ") }
-                if let previous, mode == .lawn {
+                if !spot.isEmpty { context["spot"] = spot }
+                if let previous, mode == .lawn, let traits = previous.analysis?.traits {
                     let days = Calendar.current.dateComponents([.day], from: previous.date, to: .now).day ?? 0
-                    context["previous"] = "\(days) days ago, score \(previous.score) of 100: \(previous.headline)"
+                    let levels = traits.all.map { "\($0.key) \($0.trait.level.rawValue)" }.joined(separator: ", ")
+                    context["previous"] = "\(days) days ago: \(previous.headline) (\(levels))"
                 }
                 return context
             }
@@ -105,6 +108,14 @@ enum AppRecipe {
         }
     }
 
+    private static func climateText(_ climate: Climate) -> String {
+        switch climate {
+        case .mild: return "mild (e.g. Rhine valley, coast)"
+        case .normal: return "average central European"
+        case .cold: return "cold or high altitude (late spring)"
+        }
+    }
+
     private static func monthName(_ month: Int) -> String {
         let names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
         return names[max(0, min(11, month - 1))]
@@ -114,8 +125,8 @@ enum AppRecipe {
         Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "camera.macro"),
         Badge(id: "first_weed", title: T("badge.first_weed"), detail: T("badge.first_weed.d"), systemImage: "leaf.fill"),
         Badge(id: "first_task", title: T("badge.first_task"), detail: T("badge.first_task.d"), systemImage: "checkmark.circle.fill"),
-        Badge(id: "better", title: T("badge.better"), detail: T("badge.better.d"), systemImage: "chart.line.uptrend.xyaxis"),
-        Badge(id: "superb", title: T("badge.superb"), detail: T("badge.superb.d"), systemImage: "trophy.fill"),
+        Badge(id: "spot", title: T("badge.spot"), detail: T("badge.spot.d"), systemImage: "mappin.and.ellipse"),
+        Badge(id: "all_good", title: T("badge.all_good"), detail: T("badge.all_good.d"), systemImage: "trophy.fill"),
         Badge(id: "season", title: T("badge.season"), detail: T("badge.season.d"), systemImage: "calendar")
     ]
 
@@ -155,20 +166,11 @@ enum AppRecipe {
                 kind: .number(unit: "m²", range: 10...3000, step: 10, defaultValue: { _ in 150 })
             ),
             OnboardingQuestion(
-                id: "soil", title: T("q.soil.title"),
-                kind: .choice([
-                    OnboardingOption("loam", title: T("soil.loam"), subtitle: T("soil.loam.sub"), systemImage: "square.fill"),
-                    OnboardingOption("sand", title: T("soil.sand"), subtitle: T("soil.sand.sub"), systemImage: "circle.dotted"),
-                    OnboardingOption("clay", title: T("soil.clay"), subtitle: T("soil.clay.sub"), systemImage: "drop.fill"),
-                    OnboardingOption("unknown", title: T("soil.unknown"), systemImage: "questionmark.circle")
-                ])
-            ),
-            OnboardingQuestion(
-                id: "mower", title: T("q.mower.title"),
-                kind: .choice([
-                    OnboardingOption("manual", title: T("mower.manual"), systemImage: "scissors"),
-                    OnboardingOption("robot", title: T("mower.robot"), systemImage: "gearshape.2.fill")
-                ])
+                id: "climate", title: T("q.climate.title"), subtitle: T("q.climate.sub"),
+                kind: .choice(Climate.allCases.map {
+                    OnboardingOption($0.rawValue, title: T("climate.\($0.rawValue)"), subtitle: T("climate.\($0.rawValue).sub"),
+                                     systemImage: $0 == .mild ? "sun.max.fill" : ($0 == .cold ? "snowflake" : "cloud.sun.fill"))
+                })
             ),
             OnboardingQuestion(
                 id: "promise", title: T("q.promise.title"), subtitle: T("q.promise.sub"),

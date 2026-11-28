@@ -2,26 +2,40 @@
   "is_lawn": true,
   "view": "overview",
   "photo_quality": "good",
-  "confidence": "medium",
+  "reject_reason": "none",
   "headline": "Dichter Rasen, aber Moos und Klee im Schatten am Zaun",
-  "scores": { "density": 7, "color": 7, "evenness": 6, "weed_free": 6, "moss_free": 5 },
-  "grass_height": "good",
+  "traits": {
+    "density": { "level": "fair", "reason": "Am Zaun sieht man zwischen den Halmen die Erde durch." },
+    "color": { "level": "good", "reason": "Gleichmäßig sattes Grün, keine gelben Spitzen." },
+    "moss": { "level": "weak", "reason": "Ein breiter Streifen Moos im Schatten des Zauns." },
+    "weeds": { "level": "fair", "reason": "Einige Kleepolster und zwei Löwenzahn-Rosetten." }
+  },
+  "share_affected": "quarter",
   "problems": [
     {
       "kind": "moss",
       "severity": "medium",
-      "title": "Moos im Halbschatten",
-      "cause": "Das Moos sitzt dort, wo der Zaun Schatten wirft. Wenig Licht und ein verdichteter, eher saurer Boden lassen es wachsen.",
-      "other_causes": ["Staunässe", "Zu tief gemäht"],
-      "fix": ["Moos mit dem Rechen oder Vertikutierer herausholen", "pH-Wert mit einem Bodentest prüfen, nur bei Bedarf kalken", "Kahle Stellen mit Schattenrasen nachsäen"]
-    },
-    {
-      "kind": "thatch",
-      "severity": "low",
-      "title": "Leichter Rasenfilz",
-      "cause": "Zwischen den Halmen sieht man eine bräunliche Schicht aus Schnittgut und abgestorbenen Halmen.",
-      "other_causes": ["Zu wenig Bodenleben"],
-      "fix": ["Im Frühjahr vertikutieren", "Schnittgut bei langem Gras einsammeln"]
+      "title": "Moos im Schatten am Zaun",
+      "causes": [
+        {
+          "name": "Zu wenig Licht",
+          "likelihood": "likely",
+          "seen": "Das Moos wächst genau im Schattenstreifen des Zauns, in der Sonne kaum.",
+          "check": "Beobachte, wie viele Stunden am Tag dort Sonne hinkommt. Unter vier Stunden ist zu wenig für normalen Rasen."
+        },
+        {
+          "name": "Verdichteter, feuchter Boden",
+          "likelihood": "possible",
+          "seen": "Der Streifen liegt am Weg, wo oft gelaufen wird.",
+          "check": "Stich mit dem Spaten hinein: Geht es schwer und steht nach Regen Wasser, ist der Boden verdichtet."
+        },
+        {
+          "name": "Saurer Boden",
+          "likelihood": "less_likely",
+          "seen": "Am Foto nicht zu erkennen.",
+          "check": "Ein Bodentest aus dem Gartenmarkt zeigt den pH-Wert. Erst danach kalken."
+        }
+      ]
     }
   ],
   "weeds": [
@@ -30,11 +44,11 @@
       "botanical": "Trifolium repens",
       "confidence": "sure",
       "spread": "some",
-      "indicator": "Klee zeigt oft, dass dem Rasen Stickstoff fehlt.",
+      "indicator": "Klee kommt oft, wenn dem Rasen Stickstoff fehlt.",
       "solutions": [
         { "method": "care", "step": "Höher mähen, etwa 4 bis 5 cm, damit das Gras dichter wird" },
         { "method": "natural", "step": "Mit Rasendünger stärken, dann verdrängt das Gras den Klee" },
-        { "method": "by_hand", "step": "Größere Polster mit dem Rechen aufreißen und nachsäen" }
+        { "method": "by_hand", "step": "Größere Polster mit dem Rechen aufreißen und die Lücke nachsäen" }
       ]
     },
     {
@@ -44,13 +58,12 @@
       "spread": "single",
       "indicator": "Löwenzahn mag nährstoffreiche, eher verdichtete Böden.",
       "solutions": [
-        { "method": "by_hand", "step": "Mit einem Unkrautstecher samt langer Pfahlwurzel ausstechen, am besten nach Regen" },
+        { "method": "by_hand", "step": "Nach Regen mit dem Unkrautstecher samt langer Pfahlwurzel ausstechen" },
         { "method": "natural", "step": "Das Loch sofort mit Erde und Rasensamen füllen" },
         { "method": "care", "step": "Vor der Blüte mähen, damit er sich nicht aussät" }
       ]
     }
   ],
-  "season_tip": "Jetzt ist Zeit für den Herbstdünger, damit der Rasen gut durch den Winter kommt.",
-  "next_steps": ["Moos am Zaun ausrechen", "Bodentest machen, bevor du kalkst", "Löwenzahn ausstechen und nachsäen"],
+  "not_from_photo": ["Ob der Boden sauer ist, zeigt nur ein Bodentest."],
   "note": ""
 }

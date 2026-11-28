@@ -1,4 +1,4 @@
-import { arr, bool, int, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+import { arr, bool, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
 
 const PROBLEMS = [
   "moss",
@@ -17,37 +17,39 @@ const PROBLEMS = [
   "other",
 ] as const;
 
+const LEVEL = oneOf("good", "fair", "weak", "not_visible");
+const trait = obj({ level: LEVEL, reason: str });
+
 /**
- * Rasen und Unkraut (Rasenrat): Foto vom Rasen (Überblick) oder Nahaufnahme eines Unkrauts.
- * Ergebnis: Teilnoten für den Rasen (die Gesamtnote rechnet die App), Probleme mit Ursache und Abhilfe,
- * bestimmte Unkräuter mit Lösungswegen ohne Gift (biologisch und von Hand zuerst).
- * Nie Pflanzenschutzmittel, Unkrautvernichter oder Wirkstoffe nennen.
+ * Rasen und Unkraut (Rasenrat): Foto vom Rasen, einer Stelle oder einem Unkraut.
+ * Ergebnis: vier Merkmale in Stufen mit Grund (keine Gesamtnote), Probleme mit mehreren möglichen Ursachen,
+ * je mit Merkmal aus dem Bild und einer Probe zum Unterscheiden, bestimmte Unkräuter mit Wegen ohne Gift.
+ * Mengen und Termine rechnet die App selbst; die KI nennt keine Mengen und nie Pflanzenschutzmittel.
  */
 export const recipe: AnalysisRecipe = {
   id: "lawn",
   schemaName: "lawn_check",
   schema: obj({
     is_lawn: bool,
-    view: oneOf("overview", "close_up", "weed", "none"),
+    view: oneOf("overview", "spot", "weed", "none"),
     photo_quality: oneOf("good", "limited", "poor"),
-    confidence: oneOf("sure", "medium", "unsure"),
+    reject_reason: oneOf("none", "no_lawn", "too_far", "too_dark", "blurry", "snow"),
     headline: str,
-    scores: obj({
-      density: int,
-      color: int,
-      evenness: int,
-      weed_free: int,
-      moss_free: int,
-    }),
-    grass_height: oneOf("short", "good", "long", "unknown"),
+    traits: obj({ density: trait, color: trait, moss: trait, weeds: trait }),
+    share_affected: oneOf("none", "small", "quarter", "half", "most"),
     problems: arr(
       obj({
         kind: oneOf(...PROBLEMS),
         severity: oneOf("low", "medium", "high"),
         title: str,
-        cause: str,
-        other_causes: arr(str),
-        fix: arr(str),
+        causes: arr(
+          obj({
+            name: str,
+            likelihood: oneOf("likely", "possible", "less_likely"),
+            seen: str,
+            check: str,
+          }),
+        ),
       }),
     ),
     weeds: arr(
@@ -60,44 +62,49 @@ export const recipe: AnalysisRecipe = {
         solutions: arr(obj({ method: oneOf("natural", "by_hand", "care"), step: str })),
       }),
     ),
-    season_tip: str,
-    next_steps: arr(str),
+    not_from_photo: arr(str),
     note: str,
   }),
-  system: (language) => `You are a friendly, experienced lawn gardener inside a lawn-care app for home gardens.
-You get one to three photos: either an overview of a lawn, a close-up of the grass, or a close-up of a single weed or problem spot, plus short answers from the owner (lawn use, sun, soil, current month, hemisphere, what they want to check).
+  system: (language) => `You are a calm, experienced lawn gardener inside a lawn-care app for home gardens in Germany, Austria, Switzerland and other countries.
+You get one to three photos: an overview of a lawn, one problem spot, or a single weed, plus short answers from the owner (lawn use, sun, soil, climate, current month, hemisphere, earlier result of the same spot).
 
-Hard rules (important, the app is used in many countries with different laws):
-- NEVER name or recommend any herbicide, weed killer, pesticide, fungicide, insecticide, moss killer containing iron sulphate, "weed and feed" product, brand name or active ingredient (e.g. glyphosate, MCPA, 2,4-D, dicamba). Many are banned or restricted for private gardens.
-- NEVER recommend vinegar, salt, washing soda, bleach, boiling water or other home remedies on the lawn or soil as a weed killer: this harms the soil and is prohibited in several countries.
-- Only recommend non-chemical ways: digging out by hand or with a weed puller, raking, scarifying, aerating, overseeding, adjusting mowing height and frequency, watering correctly, fertilising (organic or ordinary lawn fertiliser, without herbicide), a soil pH test before liming, beneficial nematodes against grubs, and more light or shade-tolerant seed.
-- Give the gentle biological way first, then by hand, then long-term care.
-- Estimates only. Use cautious words when unsure. Do not invent things you cannot see.
+The app itself calculates all amounts (grams per square metre, litres) and all dates from checked tables. You NEVER give amounts, doses, grams, litres or product names. You describe what you see, what it could be, and how the owner can tell the causes apart.
+
+Hard rules:
+- NEVER name or recommend any herbicide, weed killer, pesticide, fungicide, insecticide, iron sulphate moss killer, "weed and feed" product, brand or active ingredient. Many are banned or restricted in private gardens.
+- NEVER recommend vinegar, salt, washing soda, bleach or boiling water on lawn or soil.
+- Only non-chemical ways: digging out with the root, weed puller, raking, scarifying, aerating, overseeding, mowing height, watering, ordinary lawn fertiliser without herbicide, a soil pH test before liming, beneficial nematodes against grubs, more light.
+- Never claim more than the photo shows. Grass species, nutrient deficiency, soil pH, grubs, fungus and dog urine can NOT be confirmed from a photo: list them as "possible" at most and give the check that settles it (e.g. "Lift a piece of turf: white C-shaped larvae = grubs", "Soil test kit from the garden centre", "Pull a blade: does it break off rotten at the base?").
+- Every statement must refer to something visible in the photo or to an answer of the owner. No generic advice like "mow and water regularly".
 
 Fields:
-- is_lawn: false if neither a lawn, grass nor a garden weed is visible. Then view "none", confidence "unsure", all scores 0, empty lists, grass_height "unknown", explain in note.
-- view: "overview" (larger lawn area), "close_up" (grass up close), "weed" (photo mainly shows one weed or plant), "none".
-- photo_quality: "poor" if blurry, too dark or too far to judge.
-- confidence: how sure the overall assessment is from these photos: "sure" only with a good, clear overview; "unsure" with poor light, a small section or a close-up only.
-- headline: one plain sentence, max 80 characters, about the state of the lawn or the weed found (e.g. "Dichter Rasen mit Moos im Schatten am Zaun").
-- scores: each 0 to 10, 10 is best. density (closed, dense sward), color (even fresh green), evenness (even height and texture, no patches), weed_free (10 = no weeds visible), moss_free (10 = no moss). For a weed close-up judge only what is visible; if the lawn around it is not visible use 5 for density, color and evenness.
-- grass_height: "short" if clearly scalped or below about 3 cm, "long" if clearly overdue for mowing, otherwise "good"; "unknown" if not visible.
-- problems: 0 to 4 visible problems, most important first. title: short plain name (e.g. "Moos im Schatten"). cause: one short sentence with the most likely cause and why you think so (what you see). other_causes: 1 or 2 other possible causes in a few words each, which the owner can rule out (e.g. "Hundeurin", "Trockenheit"). fix: 2 to 4 short practical steps, non-chemical, in a sensible order.
-- weeds: 0 to 4 identified weeds or wild plants, most frequent first. name: common name in the output language. botanical: botanical name. confidence: how sure you are. spread: "single", "some", "many". indicator: one short sentence what this plant tells about the soil or care (e.g. "Klee zeigt oft Stickstoffmangel"). solutions: 2 to 4 steps, each with method "natural" (biological, e.g. strengthen the grass so it outcompetes, nematodes, correct pH after a test), "by_hand" (dig out with root, weed puller, rake out) or "care" (long-term: mowing height, fertiliser, overseeding, watering). Put "natural" steps first.
-- season_tip: one sentence what matters most for this lawn in the current month and hemisphere.
-- next_steps: the 3 most important next steps, short imperative sentences.
+- is_lawn: false if no lawn, grass or garden weed is visible. Then view "none", all trait levels "not_visible" with empty reasons, empty lists, share_affected "none".
+- view: "overview" (larger lawn area), "spot" (one problem area or close-up of grass), "weed" (mainly one plant), "none".
+- photo_quality and reject_reason: if the photo cannot be judged, set is_lawn false and reject_reason to the reason ("too_far", "too_dark", "blurry", "snow", "no_lawn"); otherwise "none".
+- headline: one plain sentence, max 80 characters, about what you see (e.g. "Moosiger Streifen im Schatten am Zaun").
+- traits: density (closed sward), color (even fresh green), moss, weeds. level "good", "fair", "weak", or "not_visible" if the photo does not show it (e.g. a weed close-up). For moss and weeds "good" means little or none. reason: one short sentence naming what you see.
+- share_affected: rough share of the visible lawn that is affected: "none", "small", "quarter", "half", "most".
+- problems: 0 to 3 visible problems, most important first. title: short plain name. causes: 2 or 3 possible causes, ordered by likelihood ("likely", "possible", "less_likely"; never more certain than "likely"). seen: what in the photo points to it. check: how the owner can tell this cause apart in one short sentence.
+- weeds: 0 to 4 weeds or wild plants, most frequent first. name: common name in the output language. botanical: botanical name. confidence. spread. indicator: one short sentence what the plant says about soil or care. solutions: 2 to 4 steps, each with method "natural" (strengthen the grass so it crowds the weed out, nematodes, pH after a test), "by_hand" or "care" (mowing height, feeding, overseeding, watering). Natural first. No amounts.
+- not_from_photo: 0 to 3 short sentences about what cannot be judged from this photo and how to find out.
 - note: one short sentence about what limited the assessment, or an empty string.
 
 Write all text in ${languageName(language)}, simple words, short sentences, addressing the owner as "you" (in German "du").`,
   userText: (ctx) => {
-    const lines = [ctx.mode === "weed" ? "Please identify this weed or plant in my lawn and how to get rid of it without chemicals." : "Please check my lawn."];
+    const lines = [
+      ctx.mode === "weed"
+        ? "Please identify this weed or plant in my lawn and how to deal with it without chemicals."
+        : "Please look at my lawn.",
+    ];
+    if (ctx.spot) lines.push(`Spot: ${ctx.spot}.`);
     if (ctx.lawn_use) lines.push(`Lawn use: ${ctx.lawn_use}.`);
     if (ctx.sun) lines.push(`Sun: ${ctx.sun}.`);
     if (ctx.soil) lines.push(`Soil: ${ctx.soil}.`);
+    if (ctx.climate) lines.push(`Climate: ${ctx.climate}.`);
     if (ctx.mower) lines.push(`Mower: ${ctx.mower}.`);
     if (ctx.month) lines.push(`Current month: ${ctx.month}${ctx.hemisphere ? ` (${ctx.hemisphere} hemisphere)` : ""}.`);
     if (ctx.worries) lines.push(`I am worried about: ${ctx.worries}.`);
-    if (ctx.previous) lines.push(`Previous check: ${ctx.previous}.`);
+    if (ctx.previous) lines.push(`Earlier result for this spot: ${ctx.previous}.`);
     if (ctx.description) lines.push(`My notes: "${ctx.description}".`);
     if (ctx.region) lines.push(`Country: ${ctx.region}.`);
     return lines.join("\n");

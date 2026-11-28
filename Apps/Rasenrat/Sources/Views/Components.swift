@@ -1,106 +1,116 @@
 import SwiftUI
 import PhotoCore
 
-/// Farbe je Stufe der Rasen-Note.
-extension LawnGrade.Level {
+/// Farbe und Symbol je Stufe eines Merkmals.
+extension TraitLevel {
     var color: Color {
         switch self {
-        case .superb: return Color(hex: 0x2F7D1E)
-        case .good: return Color(hex: 0x6E9F1F)
+        case .good: return Color(hex: 0x2F7D1E)
         case .fair: return Color(hex: 0xC99A1A)
-        case .poor: return Color(hex: 0xB5562A)
+        case .weak: return Color(hex: 0xB5562A)
+        case .notVisible: return Color.secondary
         }
     }
 
     var symbol: String {
         switch self {
-        case .superb: return "trophy.fill"
-        case .good: return "leaf.fill"
-        case .fair: return "leaf"
-        case .poor: return "exclamationmark.triangle.fill"
+        case .good: return "checkmark.circle.fill"
+        case .fair: return "minus.circle.fill"
+        case .weak: return "exclamationmark.circle.fill"
+        case .notVisible: return "eye.slash"
         }
     }
 }
 
-/// Die Rasen-Note als Schild: große Zahl, Stufe in Worten, Grashalme für die fünf Teilnoten.
-struct GradePlaque: View {
+/// Vier Merkmale des Rasens als Grashalme in Stufen (keine Zahl), darunter je ein Satz „woran erkannt“.
+struct TraitBoard: View {
     @Environment(\.theme) private var theme
-    let score: Int
-    let scores: LawnScores
-    var trend: Int?
-    var compact = false
+    let traits: LawnTraits
+    var showsReasons = true
 
     @State private var grown = false
 
-    private var level: LawnGrade.Level { LawnGrade.level(score) }
-
     var body: some View {
-        VStack(spacing: compact ? 10 : 16) {
-            HStack(alignment: .lastTextBaseline, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("grade.title")).font(theme.font(.caption, weight: .semibold))
-                        .textCase(.uppercase).foregroundStyle(.secondary)
-                    HStack(alignment: .lastTextBaseline, spacing: 4) {
-                        CountUp(Double(score), font: .system(size: compact ? 44 : 64, weight: .heavy, design: .serif))
-                        Text(T("grade.of100")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .bottom, spacing: 12) {
+                ForEach(traits.all.indices, id: \.self) { index in
+                    let key = traits.all[index].key
+                    let trait = traits.all[index].trait
+                    VStack(spacing: 6) {
+                        ZStack(alignment: .bottom) {
+                            BladeShape().fill(Color.secondary.opacity(0.12))
+                            BladeShape()
+                                .fill(LinearGradient(colors: [trait.level.color, trait.level.color.opacity(0.6)], startPoint: .bottom, endPoint: .top))
+                                .frame(height: 84 * (grown ? trait.level.height : 0.05))
+                        }
+                        .frame(height: 84)
+                        Text(T("trait.\(key)")).font(theme.font(.caption, weight: .bold))
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        Text(T("level.\(trait.level.rawValue)")).font(theme.font(.caption2))
+                            .foregroundStyle(trait.level.color)
+                            .lineLimit(1).minimumScaleFactor(0.7)
                     }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(T("trait.\(key)")): \(T("level.\(trait.level.rawValue)"))")
                 }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 6) {
-                    Label(T("level.\(level.rawValue)"), systemImage: level.symbol)
-                        .font(theme.font(.subheadline, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(level.color, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                    if let trend, trend != 0 {
-                        Label(trend > 0 ? T("grade.trend.up", trend) : T("grade.trend.down", -trend),
-                              systemImage: trend > 0 ? "arrow.up.right" : "arrow.down.right")
-                            .font(theme.font(.caption, weight: .semibold))
-                            .foregroundStyle(trend > 0 ? Color(hex: 0x2F7D1E) : Color(hex: 0xB5562A))
+            }
+            if showsReasons {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(traits.all.indices, id: \.self) { index in
+                        let item = traits.all[index]
+                        if item.trait.level != .notVisible && !item.trait.reason.isEmpty {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Image(systemName: item.trait.level.symbol).foregroundStyle(item.trait.level.color)
+                                    .font(.caption)
+                                Text("\(T("trait.\(item.key)")): ").font(theme.font(.footnote, weight: .semibold))
+                                    + Text(item.trait.reason).font(theme.font(.footnote))
+                            }
+                        }
                     }
                 }
             }
-            GrassBlades(scores: scores, height: compact ? 70 : 96, grown: grown)
         }
         .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.75).delay(0.15)) { grown = true } }
-        .accessibilityElement(children: .combine)
     }
 }
 
-/// Fünf Grashalme, je höher, desto besser die Teilnote.
-struct GrassBlades: View {
+/// Verlauf der Merkmale: Zeilen = Merkmale, Spalten = Prüfungen (älteste links), Punkte in der Farbe der Stufe.
+struct TraitHistory: View {
     @Environment(\.theme) private var theme
-    let scores: LawnScores
-    let height: CGFloat
-    let grown: Bool
+    let checks: [LawnCheck]
 
-    private var parts: [(String, Int)] {
-        let s = scores.clamped
-        return [("density", s.density), ("color", s.color), ("evenness", s.evenness), ("weedFree", s.weedFree), ("mossFree", s.mossFree)]
+    private var columns: [(date: Date, traits: LawnTraits)] {
+        checks.compactMap { check in check.analysis.map { (date: check.date, traits: $0.traits) } }
     }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            ForEach(parts.indices, id: \.self) { index in
-                let key = parts[index].0
-                let value = parts[index].1
-                VStack(spacing: 6) {
-                    Text("\(value)").font(theme.font(.caption, weight: .bold)).monospacedDigit()
-                    ZStack(alignment: .bottom) {
-                        BladeShape().fill(Color.secondary.opacity(0.12))
-                        BladeShape()
-                            .fill(LinearGradient(colors: [theme.accent, theme.accent.opacity(0.65)], startPoint: .bottom, endPoint: .top))
-                            .frame(height: height * (grown ? max(CGFloat(value) / 10, 0.04) : 0.04))
-                    }
-                    .frame(height: height)
-                    Text(T("score.\(key)")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+        let cols = columns
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(["density", "color", "moss", "weeds"], id: \.self) { key in
+                HStack(spacing: 8) {
+                    Text(T("trait.\(key)")).font(theme.font(.caption, weight: .semibold))
+                        .frame(width: 74, alignment: .leading)
                         .lineLimit(1).minimumScaleFactor(0.7)
+                    ForEach(cols.indices, id: \.self) { index in
+                        let level = cols[index].traits.all.first { $0.key == key }?.trait.level ?? .notVisible
+                        Circle().fill(level.color.opacity(level == .notVisible ? 0.25 : 1))
+                            .frame(width: 14, height: 14)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(T("score.\(key)")): \(value) / 10")
+            }
+            HStack(spacing: 8) {
+                Color.clear.frame(width: 74, height: 1)
+                ForEach(cols.indices, id: \.self) { index in
+                    Text(cols[index].date.formatted(.dateTime.day().month(.abbreviated)))
+                        .font(theme.font(.caption2)).foregroundStyle(.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity)
+                }
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -118,49 +128,8 @@ struct BladeShape: Shape {
     }
 }
 
-/// Verlauf der Rasen-Note als Linie (älteste links).
-struct ScoreTrendLine: View {
-    @Environment(\.theme) private var theme
-    let values: [Int]
-
-    var body: some View {
-        GeometryReader { geo in
-            let pts = points(in: geo.size)
-            ZStack {
-                ForEach([25, 50, 75], id: \.self) { mark in
-                    Path { path in
-                        let y = geo.size.height * (1 - CGFloat(mark) / 100)
-                        path.move(to: CGPoint(x: 0, y: y))
-                        path.addLine(to: CGPoint(x: geo.size.width, y: y))
-                    }
-                    .stroke(Color.secondary.opacity(0.15), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                }
-                Path { path in
-                    guard let first = pts.first else { return }
-                    path.move(to: first)
-                    pts.dropFirst().forEach { path.addLine(to: $0) }
-                }
-                .stroke(theme.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                ForEach(Array(pts.enumerated()), id: \.offset) { _, point in
-                    Circle().fill(theme.accentSecondary).frame(width: 9, height: 9).position(point)
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(values.map(String.init).joined(separator: ", "))
-    }
-
-    private func points(in size: CGSize) -> [CGPoint] {
-        guard !values.isEmpty else { return [] }
-        let step = values.count > 1 ? size.width / CGFloat(values.count - 1) : 0
-        return values.enumerated().map { index, value in
-            CGPoint(x: values.count > 1 ? CGFloat(index) * step : size.width / 2,
-                    y: size.height * (1 - CGFloat(min(max(value, 0), 100)) / 100))
-        }
-    }
-}
-
 /// Zeile mit kleinem Symbol vorne.
+
 struct BulletRow: View {
     @Environment(\.theme) private var theme
     let text: String

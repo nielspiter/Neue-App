@@ -1,48 +1,6 @@
 import Foundation
 import PhotoCore
 
-/// Rasen-Note: wird auf dem iPhone aus den Teilnoten der KI berechnet (0 bis 100).
-enum LawnGrade {
-    /// Gewichtung der Teilnoten (Summe 100).
-    static let weights: [(KeyPath<LawnScores, Int>, Int)] = [
-        (\.density, 30), (\.color, 20), (\.evenness, 15), (\.weedFree, 20), (\.mossFree, 15)
-    ]
-
-    static func score(_ scores: LawnScores) -> Int {
-        let s = scores.clamped
-        let total = weights.reduce(0.0) { $0 + Double(s[keyPath: $1.0]) * Double($1.1) / 10 }
-        return Int(total.rounded())
-    }
-
-    enum Level: String {
-        case superb, good, fair, poor
-    }
-
-    static func level(_ score: Int) -> Level {
-        switch score {
-        case 85...: return .superb
-        case 70..<85: return .good
-        case 50..<70: return .fair
-        default: return .poor
-        }
-    }
-
-    /// Unterschied zur vorigen Rasen-Note, `nil` ohne Vorgänger.
-    static func trend(_ checks: [LawnCheck]) -> Int? {
-        let graded = checks.filter(\.countsForGrade).sorted { $0.date > $1.date }
-        guard graded.count >= 2 else { return nil }
-        return graded[0].score - graded[1].score
-    }
-
-    /// Schwächste Teilnote, damit die App sagt, wo es am meisten bringt.
-    static func weakest(_ scores: LawnScores) -> String {
-        let s = scores.clamped
-        let parts: [(String, Int)] = [("density", s.density), ("color", s.color), ("evenness", s.evenness),
-                                      ("weedFree", s.weedFree), ("mossFree", s.mossFree)]
-        return parts.min { $0.1 < $1.1 }?.0 ?? "density"
-    }
-}
-
 /// Nord- oder Südhalbkugel: Auf der Südhalbkugel ist der Kalender um sechs Monate verschoben.
 enum Hemisphere {
     static let southernRegions: Set<String> = ["AU", "NZ", "ZA", "AR", "BR", "CL", "UY", "PY", "BO", "PE"]
@@ -57,21 +15,84 @@ enum Hemisphere {
     }
 }
 
-/// Eine Aufgabe im Jahres-Pflegekalender.
-struct CareTask: Identifiable, Equatable {
-    enum Amount: Equatable {
-        case none
-        /// Gramm pro Quadratmeter (von … bis).
-        case gramsPerSquareMeter(Double, Double)
-        /// Liter pro Quadratmeter und Woche.
-        case litersPerSquareMeterWeekly(Double)
+/// Ein Stoff im Mengenrechner. Richtwerte je Quadratmeter; die Angabe auf der Packung geht immer vor.
+enum Material: String, CaseIterable, Identifiable {
+    case fertilizer, seedRepair, seedNew, lime, water
+
+    var id: String { rawValue }
+
+    /// Richtwert je m² (Gramm, bei Wasser Liter pro Woche).
+    var perSquareMeter: Double {
+        switch self {
+        case .fertilizer: return 25
+        case .seedRepair: return 20
+        case .seedNew: return 25
+        case .lime: return 150
+        case .water: return 15
+        }
     }
 
+    /// Über diesem Wert warnt die App (Gefahr von Verbrennung, Verschwendung oder zu viel Kalk).
+    var warnAbove: Double {
+        switch self {
+        case .fertilizer: return 40
+        case .seedRepair, .seedNew: return 50
+        case .lime: return 250
+        case .water: return 30
+        }
+    }
+
+    var range: ClosedRange<Double> {
+        switch self {
+        case .fertilizer: return 5...80
+        case .seedRepair, .seedNew: return 5...80
+        case .lime: return 50...400
+        case .water: return 5...40
+        }
+    }
+
+    var step: Double { self == .lime ? 10 : 1 }
+    var isWater: Bool { self == .water }
+    var symbol: String {
+        switch self {
+        case .fertilizer: return "leaf.fill"
+        case .seedRepair, .seedNew: return "circle.grid.cross.fill"
+        case .lime: return "testtube.2"
+        case .water: return "drop.fill"
+        }
+    }
+}
+
+/// Mengenrechner: rechnet nur auf dem Gerät, gleiche Eingabe ergibt immer dieselbe Zahl.
+enum Calculator {
+    struct Result: Equatable {
+        /// Gesamtmenge in Gramm (oder Liter bei Wasser).
+        let total: Double
+        let warns: Bool
+    }
+
+    static func compute(_ material: Material, perSquareMeter: Double, area: Double) -> Result {
+        let area = max(area, 0)
+        let per = max(perSquareMeter, 0)
+        return Result(total: (per * area).rounded(), warns: per > material.warnAbove)
+    }
+
+    /// Gesamtmenge lesbar: ab 1000 g in kg mit einer Nachkommastelle.
+    static func format(_ material: Material, total: Double) -> String {
+        if material.isWater { return "\(Int(total)) l" }
+        if total >= 1000 { return (total / 1000).formatted(.number.precision(.fractionLength(1))) + " kg" }
+        return "\(Int(total)) g"
+    }
+}
+
+/// Eine Aufgabe im Jahres-Pflegekalender.
+struct CareTask: Identifiable, Equatable {
     let id: String
-    /// Monate auf der Nordhalbkugel (1 = Januar).
+    /// Monate (1 = Januar) nach Halbkugel und Klima.
     let months: [Int]
     let symbol: String
-    let amount: Amount
+    /// Was der Rechner dafür nimmt, `nil` = keine Menge.
+    let material: Material?
     /// Passt besonders zu den gefundenen Problemen oder Sorgen.
     var isFocus = false
 
@@ -80,55 +101,77 @@ struct CareTask: Identifiable, Equatable {
 }
 
 /// Erzeugt den Pflegekalender passend zum Rasen. Alles auf dem Gerät, ohne KI.
+/// Quelle: allgemeine Richtwerte der Rasenpflege für Mitteleuropa, Stand 11/2026, ohne Gewähr.
 enum CareCalendar {
-    /// Alle Aufgaben für dieses Profil, Monate passend zur Halbkugel.
+    static let tableVersion = "11/2026"
+
+    /// Alle Aufgaben für dieses Profil, Monate passend zu Klima und Halbkugel.
     static func tasks(profile: LawnProfile, problems: Set<String>, southern: Bool) -> [CareTask] {
         let worries = Set(profile.worries)
         let moss = problems.contains("moss") || worries.contains("moss")
         let weeds = problems.contains("weeds") || worries.contains("weeds")
-        let bare = problems.contains("bare_patches") || worries.contains("bare")
+        let bare = problems.contains("bare_patches") || problems.contains("dog_urine") || worries.contains("bare")
         let thin = problems.contains("thatch") || worries.contains("thin")
         let patches = problems.contains("yellowing") || problems.contains("brown_patches") || problems.contains("drought")
-            || problems.contains("dog_urine") || worries.contains("patches")
+            || worries.contains("patches")
         let grubs = problems.contains("grubs")
         let compacted = problems.contains("compaction") || profile.use == .family
 
         var list: [CareTask] = [
-            CareTask(id: "mower_service", months: [2], symbol: profile.mower == .robot ? "gearshape.2.fill" : "wrench.and.screwdriver.fill", amount: .none),
-            CareTask(id: "soil_test", months: [3], symbol: "testtube.2", amount: .none, isFocus: moss),
-            CareTask(id: "first_mow", months: [3, 4], symbol: "scissors", amount: .none),
-            CareTask(id: "feed_spring", months: [3, 4], symbol: "leaf.fill", amount: .gramsPerSquareMeter(20, 30), isFocus: thin || weeds),
-            CareTask(id: "weeds_dig", months: [5, 6], symbol: "hand.raised.fill", amount: .none, isFocus: weeds),
-            CareTask(id: "feed_summer", months: [6], symbol: "leaf.fill", amount: .gramsPerSquareMeter(20, 30)),
-            CareTask(id: "water", months: [6, 7, 8], symbol: "drop.fill", amount: .litersPerSquareMeterWeekly(15), isFocus: patches),
-            CareTask(id: "feed_autumn", months: [9, 10], symbol: "leaf.fill", amount: .gramsPerSquareMeter(20, 30)),
-            CareTask(id: "leaves", months: [10, 11], symbol: "wind", amount: .none),
-            CareTask(id: "last_mow", months: [10, 11], symbol: "scissors", amount: .none),
-            CareTask(id: "winter_rest", months: [12, 1], symbol: "snowflake", amount: .none)
+            CareTask(id: "mower_service", months: [2], symbol: profile.mower == .robot ? "gearshape.2.fill" : "wrench.and.screwdriver.fill", material: nil),
+            CareTask(id: "soil_test", months: [3], symbol: "testtube.2", material: moss ? .lime : nil, isFocus: moss),
+            CareTask(id: "first_mow", months: [3, 4], symbol: "scissors", material: nil),
+            CareTask(id: "feed_spring", months: [4], symbol: "leaf.fill", material: .fertilizer, isFocus: thin || weeds || patches),
+            CareTask(id: "weeds_dig", months: [5, 6], symbol: "hand.raised.fill", material: nil, isFocus: weeds),
+            CareTask(id: "feed_summer", months: [6], symbol: "leaf.fill", material: .fertilizer),
+            CareTask(id: "water", months: [6, 7, 8], symbol: "drop.fill", material: .water, isFocus: patches),
+            CareTask(id: "feed_autumn", months: [9, 10], symbol: "leaf.fill", material: .fertilizer),
+            CareTask(id: "leaves", months: [10, 11], symbol: "wind", material: nil),
+            CareTask(id: "last_mow", months: [10, 11], symbol: "scissors", material: nil),
+            CareTask(id: "winter_rest", months: [12, 1], symbol: "snowflake", material: nil)
         ]
-        // Vertikutieren nur, wenn Moos oder Filz da ist oder bei Zierrasen. Neuer Rasen wird im ersten Jahr geschont.
+        // Vertikutieren nur bei Moos, Filz oder Zierrasen. Neuer Rasen wird im ersten Jahr geschont.
         if profile.use != .new && (moss || thin || profile.use == .ornamental) {
-            list.append(CareTask(id: "scarify", months: [4, 5], symbol: "line.3.horizontal.decrease", amount: .none, isFocus: moss || thin))
+            list.append(CareTask(id: "scarify", months: [4, 5], symbol: "line.3.horizontal.decrease", material: nil, isFocus: moss || thin))
         }
-        if bare || thin || profile.use == .new || profile.use == .shade || moss {
+        if bare || thin || moss || profile.use == .new || profile.use == .shade {
             list.append(CareTask(id: "overseed", months: [4, 5, 9], symbol: "circle.grid.cross.fill",
-                                 amount: .gramsPerSquareMeter(profile.use == .new ? 25 : 15, profile.use == .new ? 30 : 25),
-                                 isFocus: bare || profile.use == .new))
+                                 material: profile.use == .new ? .seedNew : .seedRepair, isFocus: bare || profile.use == .new))
         }
         if compacted {
-            list.append(CareTask(id: "aerate", months: [9], symbol: "square.stack.3d.down.forward.fill", amount: .none, isFocus: problems.contains("compaction")))
+            list.append(CareTask(id: "aerate", months: [9], symbol: "square.stack.3d.down.forward.fill", material: nil, isFocus: problems.contains("compaction")))
         }
         if grubs {
-            list.append(CareTask(id: "nematodes", months: [5, 8, 9], symbol: "ladybug.fill", amount: .none, isFocus: true))
+            list.append(CareTask(id: "nematodes", months: [5, 8, 9], symbol: "ladybug.fill", material: nil, isFocus: true))
         }
-        if profile.sun == .shady {
-            list.append(CareTask(id: "shade_cut", months: [7], symbol: "tree.fill", amount: .none))
+        if profile.sun == .shady || problems.contains("too_much_shade") {
+            list.append(CareTask(id: "shade_cut", months: [7], symbol: "tree.fill", material: nil, isFocus: problems.contains("too_much_shade")))
         }
         let mapped = list.map { task in
-            CareTask(id: task.id, months: task.months.map { Hemisphere.shift($0, southern: southern) },
-                     symbol: task.symbol, amount: task.amount, isFocus: task.isFocus)
+            CareTask(id: task.id,
+                     months: adjust(task.months, climate: profile.climate).map { Hemisphere.shift($0, southern: southern) },
+                     symbol: task.symbol, material: task.material, isFocus: task.isFocus)
         }
         return mapped.sorted { order($0.months) < order($1.months) }
+    }
+
+    /// Raues Klima: Frühjahr einen Monat später, Herbst einen Monat früher. Mildes Klima: Frühjahr einen Monat früher.
+    static func adjust(_ months: [Int], climate: Climate) -> [Int] {
+        let shifted: [Int] = months.map { month in
+            switch climate {
+            case .cold:
+                if (3...5).contains(month) { return month + 1 }
+                if (9...11).contains(month) { return month - 1 }
+                return month
+            case .mild:
+                if (4...5).contains(month) { return month - 1 }
+                return month
+            case .normal:
+                return month
+            }
+        }
+        var seen = Set<Int>()
+        return shifted.filter { seen.insert($0).inserted }
     }
 
     /// Aufgaben in diesem Monat.
@@ -143,18 +186,9 @@ enum CareCalendar {
         return sorted.first ?? 0
     }
 
-    /// Menge für die ganze Fläche als Text-Bausteine, z. B. (3,0, 4,5) kg.
-    static func total(_ amount: CareTask.Amount, area: Double) -> (low: Double, high: Double, unit: String)? {
-        switch amount {
-        case .none:
-            return nil
-        case let .gramsPerSquareMeter(low, high):
-            let lowTotal = low * area, highTotal = high * area
-            if highTotal >= 1000 { return (lowTotal / 1000, highTotal / 1000, "kg") }
-            return (lowTotal, highTotal, "g")
-        case let .litersPerSquareMeterWeekly(liters):
-            return (liters * area, liters * area, "l")
-        }
+    /// Monate bis zum nächsten passenden Monat (0 = jetzt).
+    static func monthsUntil(_ task: CareTask, from month: Int) -> Int {
+        task.months.map { ($0 - month + 12) % 12 }.min() ?? 0
     }
 
     /// Nächster Termin für die Erinnerung: der 1. des nächsten passenden Monats um 9 Uhr.
@@ -169,8 +203,79 @@ enum CareCalendar {
         return calendar.date(from: components)
     }
 
-    /// Zählt im aktuellen Jahr als erledigt?
     static func isDone(_ task: CareTask, marks: Set<String>, year: Int) -> Bool {
         marks.contains(CareMark.key(task.id, year))
+    }
+}
+
+/// Der eine Hauptschritt nach einem Befund: Aufgabe aus dem Kalender, Zeitfenster und Menge, auf dem Gerät gewählt.
+struct MainStep: Equatable {
+    let task: CareTask
+    /// Monate bis zum Zeitfenster (0 = jetzt).
+    let monthsAway: Int
+    /// Menge für die eigene Fläche, falls die Aufgabe eine hat.
+    let amount: String?
+    let perSquareMeter: Double?
+
+    /// Welche Kalender-Aufgabe zu welchem Problem passt (in Reihenfolge der Vorliebe).
+    static let taskFor: [String: [String]] = [
+        "moss": ["scarify", "overseed", "soil_test"],
+        "thatch": ["scarify", "overseed"],
+        "bare_patches": ["overseed"],
+        "dog_urine": ["overseed", "water"],
+        "yellowing": ["feed_spring", "feed_summer", "feed_autumn"],
+        "brown_patches": ["water", "overseed"],
+        "drought": ["water"],
+        "weeds": ["weeds_dig"],
+        "grubs": ["nematodes"],
+        "compaction": ["aerate"],
+        "too_much_shade": ["shade_cut", "overseed"],
+        "mowing": ["first_mow", "last_mow"]
+    ]
+
+    static func make(analysis: LawnAnalysis, profile: LawnProfile, month: Int, southern: Bool) -> MainStep? {
+        var kinds = analysis.problems.map(\.kind)
+        if kinds.isEmpty && !analysis.weeds.isEmpty { kinds = ["weeds"] }
+        let tasks = CareCalendar.tasks(profile: profile, problems: Set(kinds), southern: southern)
+        func byID(_ id: String) -> CareTask? { tasks.first { $0.id == id } }
+
+        for kind in kinds {
+            let candidates = (taskFor[kind] ?? []).compactMap(byID)
+            // Unter den passenden Aufgaben die, deren Zeitfenster am nächsten liegt; bei Gleichstand die erste.
+            if let best = candidates.enumerated().min(by: { lhs, rhs in
+                let l = CareCalendar.monthsUntil(lhs.element, from: month), r = CareCalendar.monthsUntil(rhs.element, from: month)
+                return l != r ? l < r : lhs.offset < rhs.offset
+            })?.element {
+                return build(best, profile: profile, month: month)
+            }
+        }
+        return nil
+    }
+
+    static func build(_ task: CareTask, profile: LawnProfile, month: Int) -> MainStep {
+        var amount: String?
+        var per: Double?
+        if let material = task.material, !(task.id == "soil_test") {
+            per = material.perSquareMeter
+            let result = Calculator.compute(material, perSquareMeter: material.perSquareMeter, area: profile.area)
+            amount = Calculator.format(material, total: result.total)
+        }
+        return MainStep(task: task, monthsAway: CareCalendar.monthsUntil(task, from: month), amount: amount, perSquareMeter: per)
+    }
+}
+
+/// Stellen, die mehrfach fotografiert wurden.
+enum Spots {
+    /// Namen aller Stellen, zuletzt fotografierte zuerst.
+    static func names(_ checks: [LawnCheck]) -> [String] {
+        var seen = Set<String>()
+        return checks.sorted { $0.date > $1.date }
+            .map(\.spot)
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+    }
+
+    /// Prüfungen einer Stelle, älteste zuerst.
+    static func checks(_ spot: String, in checks: [LawnCheck]) -> [LawnCheck] {
+        checks.filter { $0.spot.lowercased() == spot.lowercased() }.sorted { $0.date < $1.date }
     }
 }

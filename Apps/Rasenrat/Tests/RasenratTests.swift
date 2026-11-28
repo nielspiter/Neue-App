@@ -18,33 +18,34 @@ final class RasenratTests: XCTestCase {
         XCTAssertFalse(analysis.isWeedPhoto)
         XCTAssertEqual(analysis.weeds.count, 2)
         XCTAssertEqual(analysis.problems.first?.problemKind, .moss)
-        XCTAssertEqual(analysis.problems.first?.otherCauses.count, 2)
-        XCTAssertEqual(analysis.confidence, "medium")
-        XCTAssertEqual(LawnGrade.score(analysis.scores), 64)
+        XCTAssertEqual(analysis.problems.first?.causes.count, 3)
+        XCTAssertEqual(analysis.traits.moss.level, .weak)
+        XCTAssertEqual(analysis.traits.weakest, "moss")
+        XCTAssertFalse(analysis.traits.allGood)
     }
 
-    func testScoreWeightsAndClamp() {
-        XCTAssertEqual(LawnGrade.weights.map { $0.1 }.reduce(0, +), 100)
-        XCTAssertEqual(LawnGrade.score(LawnScores(density: 10, color: 10, evenness: 10, weedFree: 10, mossFree: 10)), 100)
-        XCTAssertEqual(LawnGrade.score(LawnScores(density: 0, color: 0, evenness: 0, weedFree: 0, mossFree: 0)), 0)
-        XCTAssertEqual(LawnGrade.score(LawnScores(density: 15, color: -3, evenness: 10, weedFree: 10, mossFree: 10)), 80)
+    func testUnknownLevelIsNotVisible() throws {
+        let json = #"{"level":"excellent","reason":""}"#
+        let trait = try JSONDecoder().decode(Trait.self, from: Data(json.utf8))
+        XCTAssertEqual(trait.level, .notVisible)
     }
 
-    func testLevels() {
-        XCTAssertEqual(LawnGrade.level(92), .superb)
-        XCTAssertEqual(LawnGrade.level(85), .superb)
-        XCTAssertEqual(LawnGrade.level(70), .good)
-        XCTAssertEqual(LawnGrade.level(50), .fair)
-        XCTAssertEqual(LawnGrade.level(49), .poor)
-        XCTAssertEqual(LawnGrade.weakest(LawnScores(density: 8, color: 7, evenness: 9, weedFree: 8, mossFree: 3)), "mossFree")
+    func testCausesSortedLikelyFirstAndLimited() throws {
+        var analysis = try demo()
+        var causes = analysis.problems[0].causes
+        causes.reverse()
+        causes.append(Cause(name: "Extra", likelihood: "possible", seen: "", check: ""))
+        analysis.problems[0].causes = causes
+        let cleaned = analysis.cleaned
+        XCTAssertEqual(cleaned.problems[0].causes.count, 3)
+        XCTAssertEqual(cleaned.problems[0].causes.first?.level, .likely)
+        XCTAssertFalse(cleaned.problems[0].causes.contains { $0.level == .lessLikely })
     }
 
     func testNatureFirstOrdering() throws {
         let cleaned = try demo().cleaned
-        let clover = try XCTUnwrap(cleaned.weeds.first)
-        XCTAssertEqual(clover.solutions.map(\.kind), [.natural, .byHand, .care])
-        let dandelion = cleaned.weeds[1]
-        XCTAssertEqual(dandelion.solutions.first?.kind, .natural)
+        XCTAssertEqual(cleaned.weeds[0].solutions.map(\.kind), [.natural, .byHand, .care])
+        XCTAssertEqual(cleaned.weeds[1].solutions.first?.kind, .natural)
     }
 
     func testNotALawnIsNotUsable() throws {
@@ -59,10 +60,17 @@ final class RasenratTests: XCTestCase {
     func testHemisphereShift() {
         XCTAssertEqual(Hemisphere.shift(3, southern: false), 3)
         XCTAssertEqual(Hemisphere.shift(3, southern: true), 9)
-        XCTAssertEqual(Hemisphere.shift(9, southern: true), 3)
         XCTAssertEqual(Hemisphere.shift(12, southern: true), 6)
         XCTAssertTrue(Hemisphere.isSouthern("AU"))
         XCTAssertFalse(Hemisphere.isSouthern("DE"))
+    }
+
+    func testClimateShiftsSpringAndAutumn() {
+        XCTAssertEqual(CareCalendar.adjust([4], climate: .cold), [5])
+        XCTAssertEqual(CareCalendar.adjust([9, 10], climate: .cold), [8, 9])
+        XCTAssertEqual(CareCalendar.adjust([4, 5], climate: .mild), [3, 4])
+        XCTAssertEqual(CareCalendar.adjust([6, 7, 8], climate: .cold), [6, 7, 8])
+        XCTAssertEqual(CareCalendar.adjust([3, 4], climate: .normal), [3, 4])
     }
 
     func testCalendarAdaptsToProblems() {
@@ -80,39 +88,64 @@ final class RasenratTests: XCTestCase {
     func testCalendarSouthernAndMonths() {
         let north = CareCalendar.tasks(profile: profile(), problems: [], southern: false)
         let south = CareCalendar.tasks(profile: profile(), problems: [], southern: true)
-        let feedNorth = north.first { $0.id == "feed_spring" }
-        let feedSouth = south.first { $0.id == "feed_spring" }
-        XCTAssertEqual(feedNorth?.months, [3, 4])
-        XCTAssertEqual(feedSouth?.months, [9, 10])
+        XCTAssertEqual(north.first { $0.id == "feed_spring" }?.months, [4])
+        XCTAssertEqual(south.first { $0.id == "feed_spring" }?.months, [10])
         XCTAssertTrue(CareCalendar.tasks(in: 7, of: north).contains { $0.id == "water" })
-        // Jeder Monat außer höchstens zwei hat etwas zu tun.
         XCTAssertGreaterThanOrEqual((1...12).filter { !CareCalendar.tasks(in: $0, of: north).isEmpty }.count, 10)
+        let feed = north.first { $0.id == "feed_autumn" }!
+        XCTAssertEqual(CareCalendar.monthsUntil(feed, from: 9), 0)
+        XCTAssertEqual(CareCalendar.monthsUntil(feed, from: 11), 10)
     }
 
-    func testAmounts() throws {
-        let kg = try XCTUnwrap(CareCalendar.total(.gramsPerSquareMeter(20, 30), area: 150))
-        XCTAssertEqual(kg.unit, "kg")
-        XCTAssertEqual(kg.low, 3, accuracy: 0.001)
-        XCTAssertEqual(kg.high, 4.5, accuracy: 0.001)
-        let grams = try XCTUnwrap(CareCalendar.total(.gramsPerSquareMeter(20, 30), area: 20))
-        XCTAssertEqual(grams.unit, "g")
-        XCTAssertEqual(grams.high, 600, accuracy: 0.001)
-        let water = try XCTUnwrap(CareCalendar.total(.litersPerSquareMeterWeekly(15), area: 100))
-        XCTAssertEqual(water.low, 1500, accuracy: 0.001)
-        XCTAssertNil(CareCalendar.total(.none, area: 100))
+    func testCalculatorIsStableAndWarns() {
+        let a = Calculator.compute(.fertilizer, perSquareMeter: 25, area: 150)
+        let b = Calculator.compute(.fertilizer, perSquareMeter: 25, area: 150)
+        XCTAssertEqual(a, b)
+        XCTAssertEqual(a.total, 3750)
+        XCTAssertFalse(a.warns)
+        XCTAssertEqual(Calculator.format(.fertilizer, total: a.total), 3.75.formatted(.number.precision(.fractionLength(1))) + " kg")
+        XCTAssertTrue(Calculator.compute(.fertilizer, perSquareMeter: 60, area: 150).warns)
+        XCTAssertTrue(Calculator.compute(.lime, perSquareMeter: 300, area: 50).warns)
+        XCTAssertEqual(Calculator.format(.seedRepair, total: 400), "400 g")
+        XCTAssertEqual(Calculator.format(.water, total: 1500), "1500 l")
+    }
+
+    func testMainStepFromProblem() throws {
+        let analysis = try demo().cleaned
+        // Im September: Moos → Nachsäen ist jetzt dran (Vertikutieren erst im Frühjahr).
+        let autumn = try XCTUnwrap(MainStep.make(analysis: analysis, profile: profile(["use": "family", "area": "100"]), month: 9, southern: false))
+        XCTAssertEqual(autumn.task.id, "overseed")
+        XCTAssertEqual(autumn.monthsAway, 0)
+        XCTAssertEqual(autumn.amount, Calculator.format(.seedRepair, total: 2000))
+        // Im März: zuerst der Bodentest (Kalk nur danach, deshalb ohne Menge).
+        let spring = try XCTUnwrap(MainStep.make(analysis: analysis, profile: profile(["use": "family"]), month: 3, southern: false))
+        XCTAssertEqual(spring.task.id, "soil_test")
+        XCTAssertEqual(spring.monthsAway, 0)
+        XCTAssertNil(spring.amount)
+        // Im Juli: Vertikutieren erst im April, Nachsäen im September; der nähere Termin gewinnt.
+        let summer = try XCTUnwrap(MainStep.make(analysis: analysis, profile: profile(["use": "family"]), month: 7, southern: false))
+        XCTAssertEqual(summer.task.id, "overseed")
+        XCTAssertEqual(summer.monthsAway, 2)
+    }
+
+    func testMainStepForWeedsOnly() throws {
+        var analysis = try demo().cleaned
+        analysis.problems = []
+        let step = try XCTUnwrap(MainStep.make(analysis: analysis, profile: profile(), month: 5, southern: false))
+        XCTAssertEqual(step.task.id, "weeds_dig")
     }
 
     func testReminderDate() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
         let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 28)))
-        let spring = CareTask(id: "feed_spring", months: [3, 4], symbol: "leaf", amount: .none)
+        let spring = CareTask(id: "feed_spring", months: [4], symbol: "leaf", material: nil)
         let date = try XCTUnwrap(CareCalendar.nextReminderDate(for: spring, after: now, calendar: calendar))
         XCTAssertEqual(calendar.component(.year, from: date), 2027)
-        XCTAssertEqual(calendar.component(.month, from: date), 3)
+        XCTAssertEqual(calendar.component(.month, from: date), 4)
         XCTAssertEqual(calendar.component(.day, from: date), 1)
         XCTAssertEqual(calendar.component(.hour, from: date), 9)
-        let winter = CareTask(id: "winter_rest", months: [12, 1], symbol: "snowflake", amount: .none)
+        let winter = CareTask(id: "winter_rest", months: [12, 1], symbol: "snowflake", material: nil)
         let next = try XCTUnwrap(CareCalendar.nextReminderDate(for: winter, after: now, calendar: calendar))
         XCTAssertEqual(calendar.component(.month, from: next), 12)
         XCTAssertEqual(calendar.component(.year, from: next), 2026)
@@ -128,8 +161,13 @@ final class RasenratTests: XCTestCase {
             XCTAssertNotEqual(T(task.titleKey), task.titleKey, "Text fehlt: \(task.titleKey)")
             XCTAssertNotEqual(T(task.detailKey), task.detailKey, "Text fehlt: \(task.detailKey)")
         }
-        for key in ["level.superb", "level.good", "level.fair", "level.poor", "method.natural", "method.by_hand", "method.care",
-                    "score.weedFree", "lever.mossFree", "use.shade", "spread.many", "confidence.unsure", "height.long", "severity.high", "certainty.medium", "certainty.unsure"] {
+        var keys = ["method.natural", "method.by_hand", "method.care", "use.shade", "spread.many", "confidence.unsure",
+                    "severity.high", "share.quarter", "likelihood.less_likely", "reject.snow", "compare.better", "compare.worse",
+                    "compare.same", "climate.cold", "climate.mild.sub"]
+        keys += Material.allCases.flatMap { ["material.\($0.rawValue)", "calc.warn.\($0.rawValue)", "calc.hint.\($0.rawValue)"] }
+        keys += ["good", "fair", "weak", "not_visible"].map { "level.\($0)" }
+        keys += ["density", "color", "moss", "weeds"].map { "trait.\($0)" }
+        for key in keys {
             XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)")
         }
     }
@@ -138,7 +176,8 @@ final class RasenratTests: XCTestCase {
         let empty = profile()
         XCTAssertEqual(empty.use, .family)
         XCTAssertEqual(empty.area, 150)
-        var changed = profile(["use": "shade", "area": "420.0", "worries": "moss,none"])
+        XCTAssertEqual(empty.climate, .normal)
+        var changed = profile(["use": "shade", "area": "420.0", "worries": "moss,none", "climate": "cold"])
         XCTAssertEqual(changed.worries, ["moss"])
         changed.mower = .robot
         var answers = OnboardingAnswers()
@@ -147,5 +186,6 @@ final class RasenratTests: XCTestCase {
         XCTAssertEqual(back.use, .shade)
         XCTAssertEqual(back.area, 420)
         XCTAssertEqual(back.mower, .robot)
+        XCTAssertEqual(back.climate, .cold)
     }
 }
