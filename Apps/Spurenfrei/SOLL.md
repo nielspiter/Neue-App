@@ -1,110 +1,138 @@
 # Soll-Konzept: Spurenfrei
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 75 von 100 (nur am Code gemessen, Runde 0)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewertung Runde 2, streng; Sperrpunkte A3, A19, A20, A21 offen)
 
-Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Spurenfrei“.
+Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Spurenfrei“, dazu die gruppenübergreifenden
+Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 21
+(Ordner `Spurenfrei`, Proxy-ID `allergy`).
 
-**Wichtig:** Noch keine Bildschirmfotos und kein Rundgang im Simulator (Stufe 1), keine Testfotos gegen die KI
-(Stufe 2). Was nur am Bild zu prüfen ist, zählt als „nicht prüfbar“ (0).
+Übernommen aus der Bauvorgabe `docs/soll/Spurenfrei.md`; der Stand je Punkt ist unten eingetragen. Belegt ist nur Fig (Store-Seite und eine Bewertungs-Sammlung geöffnet). Yuka, Soosee
+und die neuen KI-Allergie-Scanner sind nur als Suchtreffer oder aus Vorwissen bekannt.
 
 ## 1. Für wen und wofür (ein Satz)
 
-Für Menschen mit Lebensmittelallergien oder -unverträglichkeiten und Eltern allergischer Kinder in Europa, die bei
-jedem Produkt, Gericht und auf Reisen schnell und ehrlich sehen wollen, ob ihre Allergene drin sind, auch wenn die
-Packung in einer fremden Sprache ist.
+Für Menschen mit Lebensmittelallergien oder Unverträglichkeiten (und Eltern betroffener Kinder), die eine echte
+Zutatenliste oder Speisekarte fotografieren und sofort sehen wollen, wo ihre Stoffe stehen, auch auf Reisen und bei
+Produkten, die keine Datenbank kennt.
 
 ## 2. Die drei stärksten Konkurrenten
 
 | App | Größte Stärke | Größte Schwäche |
 | --- | --- | --- |
-| Fig: Food Scanner (4,7 bei rund 17.000 Bewertungen, US) | Viele Ernährungsformen, Familienprofile, Team antwortet | Barcode-Datenbank (USA); fehlende Angabe wurde als „passt“ gewertet (Erdnussbutter); Spuren-Problem |
-| Soosee (nur Suchtreffer) | Liest die Zutatenliste live, kommt unserem Prinzip am nächsten | Stand nicht geprüft |
-| Yuka (nur Suchtreffer) | Sehr bekannt, werbefrei | Bewertet „gesund“, nicht „für mich geeignet“; kein Allergie-Scanner |
+| Fig: Food Scanner (4,7 bei rund 17.000 Bewertungen, US; gratis mit Grenzen, Fig+ etwa 5,99 bis 7,49 $/Monat) | Sehr viele Ernährungsformen, Familienprofile, zeigt auch, was geht; Team antwortet schnell; von Betroffenen geliebt | Hängt an Barcodes und US-Produkten; „kein Allergen-Hinweis“ wurde als „passt“ gewertet (Erdnussbutter bei Erdnuss-Allergie, Nutzerbericht); Kokos fälschlich als Baumnuss markiert; Spuren-Problem |
+| Soosee (vorläufig, wird nachrecherchiert; nur Vorwissen) | Liest die Zutatenliste mit der Kamera und markiert eigene Stoffe: gleiche Grundidee wie wir | Stand, Bewertung und Preis heute nicht geprüft |
+| Yuka (vorläufig, wird nachrecherchiert; nur Vorwissen) | Sehr bekannt, werbefrei | Bewertet „gesund“, nicht „für mich verträglich“; kein echter Allergie-Scanner |
+
+Dazu viele neue KI-Allergie-Scanner (Am I Allergic?, AllerScan, Allergio und andere), alle ungeprüft. Eine
+Allergiker-Seite (SnackSafely) hat laut Überschrift 2023 vor Fig gewarnt, wenn Spuren wichtig sind; der Artikel
+wurde nicht gelesen und muss nachgelesen werden.
 
 ## 3. Pflicht (ohne das wirkt die App unfertig)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Profil mit den 14 EU-Allergenen plus eigene Stoffe | Profil zeigt 14 Schalter mit Beispielen und Buchstaben A–R, eigene Einträge hinzufügbar | erfüllt. `Allergens.swift`, `ProfileScreen.swift` |
-| P2 | Mehrere Profile (Kind, Partner) | Person hinzufügen, umschalten, Ergebnis ändert sich | erfüllt (laut Code). `Household.swift`, `PersonPicker` |
-| P3 | „Kann Spuren enthalten“ als eigene Stufe, einstellbar | Eigener Abschnitt „Spuren von“; bei „schwere Allergie“ zählen Spuren als meiden | erfüllt. `AllergenCheck.verdict`, Tests |
-| P4 | Gelesenen Text zeigen, Fundstelle markieren | Zutatenliste Zeile für Zeile mit Markierung; Fundstelle im Foto | teilweise. Text und Markierung ja, Markierung im Foto fehlt |
-| P5 | Verlauf und Merkliste „passt für mich“ | Produktliste, Stern, Filter „Merkliste“ | erfüllt (laut Code) |
-| P6 | Erste Prüfung gratis, vor jeder Bezahlseite | Rundgang ohne Kauf bis zum Bericht | erfüllt (laut Code). 3 Gratis-Prüfungen, direkt zur Kamera |
+| P1 | Profil mit den 14 Allergenen, die in der EU gekennzeichnet werden müssen, plus eigene Stoffe | Profil zeigt alle 14 zum Antippen und ein Feld für Eigenes; die Liste liegt fest in der App | erfüllt: 14 Allergene im Fragebogen und Profil, eigene Einträge (bis 12) im Profil |
+| P2 | Mehrere Profile (ich, Kind, Partner), vor der Prüfung wählbar | Zwei Profile anlegen; dasselbe Foto ergibt je Profil das passende Ergebnis | erfüllt: ich plus bis zu fünf Personen, Auswahl oben auf Prüfen, Ergebnis, Produkte und Karte |
+| P3 | Gelesenen Text der Zutatenliste zeigen, Treffer darin farbig hervorheben; Text berichtigen und neu prüfen | Ergebnis zeigt den gelesenen Text mit markierten Wörtern; nach Korrektur ändert sich das Ergebnis | erfüllt: gelesene Liste Zeile für Zeile, eigene Treffer markiert, Buchstaben je Allergen; „Gelesenen Text berichtigen“ prüft offline neu |
+| P4 | „Kann Spuren enthalten“ als eigene Stufe, getrennt von „enthält“; im Profil einstellbar („Spuren sind für mich wichtig“) | Testfoto mit Spuren-Hinweis: eigene Zeile, je nach Einstellung andere Gesamtstufe | erfüllt: „Spuren“ eigene Stufe; Stärke „schwer“ wertet Spuren als „meiden“ (eigener Text im Hauptschritt) |
+| P5 | Unvollständige Liste ergibt nie ein gutes Ergebnis: abgeschnitten, unscharf oder fehlend heißt „Ich konnte nicht alles lesen, bitte neu fotografieren“ | Testfotos abgeschnitten, unscharf, Vorderseite ohne Zutaten: kein Grün | erfüllt: „nichts gefunden“ nur bei Packung mit ganz gelesener Liste; sonst „unklar“ mit „Rückseite noch einmal fotografieren“ |
+| P6 | Den Abgleich macht das Gerät: Die KI liest den Text, die App sucht darin nach den Stoffen des Profils und ihren Decknamen | Gleicher gelesener Text ergibt immer dasselbe Ergebnis; ein Test prüft den Abgleich ohne Netz | erfüllt: `Detector.swift` gleicht auf dem Gerät ab, Tests ohne Netz (`testDetectionFromReadText`, `testCorrectionChecksAgainOffline`) |
+| P7 | Verlauf und Merkliste „passt für mich“, je Profil | Geprüftes Produkt speichern und wiederfinden; Hinweis „Rezeptur kann sich ändern, Etikett bleibt maßgeblich“ | teilweise: Verlauf und Merkliste vorhanden, alte Prüfungen je Person neu bewertet; Merkliste aber nicht je Person getrennt |
+| P8 | Bei jedem Treffer oder unklaren Ergebnis: „Fehler melden“ und der Satz „Bei schwerer Allergie immer das Etikett selbst lesen; im Zweifel Arztpraxis oder Hersteller fragen“ | Beides steht auf dem Ergebnis-Bildschirm | erfüllt: „Fehler melden“ und Satz „Bei schwerer Allergie immer das Etikett selbst lesen …“ bei rot und unklar |
 
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Foto der Zutatenliste statt Barcode: jedes Produkt, jedes Land, mit Übersetzung | Spanisches Etikett ergibt deutsche Treffer und Übersetzung je Zutat | erfüllt (laut Code), Stufe 2 offen |
-| V2 | Allergie-Karte in neun Sprachen, ohne Internet, je Person | Karte wechselt Sprache, Vollbild hell, englische Zeile darunter | erfüllt (laut Code). `CardTexts.swift` |
-| V3 | Rezeptur-Wächter: erneute Prüfung zeigt geänderte Allergene; Erinnerung nach drei Monaten | Gleiches Produkt zweimal prüfen ergibt „Anders als …“ | erfüllt. `ShelfInsights.changes`, Tests |
-| V4 | Decknamen erkennen (Molke, Kasein, Lecithin, Grieß …) | Testfoto mit Decknamen | teilweise. In der KI-Anweisung, Stufe 2 offen |
+| V1 | Foto der echten Zutatenliste statt Barcode: geht bei jedem Produkt und in jedem Land (vorläufig, weil Soosee das laut Vorwissen auch kann) | Testfotos deutscher Eigenmarken und ausländischer Packungen werden gelesen | teilweise: Zutatenliste per Foto, Übersetzung je Zutat; noch nicht mit echten Testfotos ausländischer Packungen geprüft |
+| V2 | Fremdsprachen: Zutatenliste und Speisekarte übersetzen und prüfen; dazu Karte zum Vorzeigen im Restaurant („Ich habe eine Allergie gegen …“) in der Landessprache | Karte entsteht aus dem Profil, aus geprüften Text-Bausteinen auf dem Gerät, groß lesbar, ohne Netz, ohne Abo | erfüllt: Übersetzung der Liste; Allergie-Karte in 9 Sprachen aus festen Texten, ohne Netz, ohne Abo |
+| V3 | Decknamen erkennen und erklären (Molke und Kasein gehören zu Milch) aus einer geprüften Tabelle mit Stand | Testfoto mit Deckname: Treffer mit Erklärung „gehört zu …“; Unsicheres („oft aus Soja“) als unklar, nicht als Treffer | erfüllt: Decknamen-Liste mit Stand im Ergebnis, Grund „„Molke“ gehört zu Milch“, Lecithin/E322/„Eiweiß“ nur „möglich“ |
+| V4 | Ehrliche Sprache als Markenzeichen: nie „sicher“, immer sagen, wie vollständig gelesen wurde | Ergebnis nennt „ganze Liste gelesen“ oder „nur teilweise“; siehe F1 | erfüllt: Zeile „Ganze Zutatenliste gelesen (n Zutaten)“ / „nur teilweise“ / „nicht lesbar“ |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
-| F1 | Grün bei abgeschnittener, unscharfer oder fehlender Liste | „Nichts gefunden“ nur bei vollständig lesbarer Packungsliste | erfüllt. Regel auf dem Gerät, getestet |
-| F2 | „Sicher“ bei einem fertigen Gericht | Gerichte und Speisekarten enden immer bei „unklar, bitte nachfragen“ | erfüllt |
-| F3 | Das Wort „sicher“ als Urteil, grünes Häkchen | Texte und Farben | erfüllt. Bestes Urteil „Keine deiner Allergene gefunden“, Pflaume statt Grün |
-| F4 | Falsche Gruppen (Kokos als Baumnuss) | Testfoto mit Kokos | teilweise. In der KI-Anweisung, Stufe 2 offen |
+| F1 | Das Wort „sicher“ und jedes Grün ohne vollständig gelesene Liste | Textsuche DE und EN; gutes Ergebnis lautet „Keines deiner Allergene in dieser Liste gefunden“ | erfüllt: kein „sicher“/„safe“ als Zusage (Textsuche DE/EN), bestes Urteil „keine deiner Allergene gefunden“, kein Grün |
+| F2 | „Kein Hinweis“ als „passt“ werten (der Fig-Fehler) | Testfoto Erdnussbutter ohne Allergen-Kasten bei Erdnuss-Profil: Treffer über die Zutat | erfüllt: Abgleich über die Zutat, Test „Erdnussbutter“ |
+| F3 | Beim Foto vom fertigen Gericht ein gutes Ergebnis zeigen | Gericht-Foto ergibt höchstens „sichtbar oder typisch enthalten: …, bitte nachfragen“, nie Grün | erfüllt: Gericht und Speisekarte nie „nichts gefunden“, Text „sichtbar oder typisch enthalten“, Hauptschritt „nachfragen“ |
+| F4 | Falsche Gruppen (Kokos ist nicht automatisch Baumnuss) | Gruppen im Profil einzeln wählbar; Testfoto Kokos bei Baumnuss-Profil ohne Kokos: kein Treffer, höchstens Hinweis | erfüllt: Kokos, Muskatnuss, Erdnuss nicht als Schalenfrüchte (Tests); Allergene einzeln wählbar |
+| F5 | Schutz-Hinweise oder die Restaurant-Karte hinter die Bezahlschranke legen | Karte und Warn-Sätze ohne Abo erreichbar | erfüllt: Karte, Hinweise und Schutztexte ohne Abo |
 
-## 6. Punktzahl
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
 
-- Allgemeine Messlatte (Teil A, 40 Punkte): **25,7** (27 von 42 Einzelpunkten)
-- Nische (Teil B, Gruppe B2, 20 Punkte): **13,3** (B2.4 passt sachlich nicht und zählt nicht)
-- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **35,7** (14 Punkte; erfüllt 11, teilweise 3)
-- **Summe: 74,7.** Grundniveau 70 erreicht, Einreichen ab 85.
-- Offene Pflichtpunkte: P4 teilweise (Markierung im Foto).
+- **A1 ⛔:** Die erste Prüfung läuft vollständig vor jeder Bezahlseite.
+- **A2:** Der Preis steht spätestens am Ende des Fragebogens.
+- **A4 ⛔:** Die App richtet kein Wochenabo ein.
+- **A7:** Statt einer Zahl: Stufe plus Sicherheitsstufe. Hier heißt das „ganze Liste gelesen / teilweise / nicht lesbar“.
+- **A8:** Jeder Treffer mit Grund („Molke gehört zu Milch“).
+- **A9:** Gleiches Foto, gleiches Ergebnis: gelesenen Text speichern, Abgleich auf dem Gerät (P6).
+- **A10:** Siehe P5; abgelehnte Fotos zählen nicht als Gratis-Auswertung.
+- **A11:** Siehe P3; außerdem Profil ändern und sofort neu abgleichen, ohne neues Foto.
+- **A12 ⛔:** „Nichts gefunden“ ist nie „sicher“. Für diese App der wichtigste Sperrpunkt.
+- **A13:** Liste der 14 Allergene und Tabelle der Decknamen mit Quelle und Stand; „gelesen“ und „von der KI
+  vermutet“ getrennt.
+- **A14:** Ein Hauptschritt („Nicht für Profil Kind: enthält Milch“, „Bedienung nach Sesam fragen“).
+- **A15:** Verlauf und Merkliste je Profil. Erinnerungen sind hier kaum sinnvoll; keine künstlichen Serien.
+- **A16:** Abgleich, Decknamen-Tabelle und Restaurant-Karte laufen auf dem Gerät.
+- **A17:** Vor dem ersten Foto der ehrliche Satz: Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert,
+  alles andere bleibt auf dem iPhone. Das Allergie-Profil sind Gesundheitsdaten: Es bleibt auf dem Gerät und wird
+  nicht mitgeschickt (möglich, weil der Abgleich auf dem Gerät läuft).
+- **A18:** Der Fragebogen ist das Profil: Allergene, Spuren ja/nein, weitere Profile.
+- **A20 ⛔:** Eigene Ansichten nach `docs/VARIANTEN.md`; sichtbar anders als Bauchgefühl und Zutatenklar.
+- **B2.1:** Siehe P3. **B2.2:** Stufen mit Grund; Gelb heißt „kommt darauf an, ob Spuren für dich wichtig sind“ oder
+  „Herkunft unklar“. **B2.3:** Siehe P8. **B2.4:** Trifft nicht zu (Allergien sind dauerhaft).
 
-**Sperrpunkte, die nicht voll erfüllt sind: A3, A19, A21** (A3 und A21 hängen am Kern, A19 an Bildschirmfotos).
+## 7. Kommt aus dem Kern, nicht selbst bauen
 
-### Teil A einzeln
+- **A21 ⛔** Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (fehlt im Kern, Stand 2026-11-28; als Wunsch
+  in `APP.md` vermerken).
+- **A3 ⛔, A4 ⛔** Aufbau der Bezahlseite (Preis, Zeitraum, Testphase, Abbuchungstag, Schließen, Wiederherstellen).
+- **A6** „Abo verwalten“ und „so kündigst du“ im Profil.
+- Kamera und Analyse-Ablauf mit bis zu vier Fotos (nützlich für lange Zutatenlisten), Gesundheits-Hinweis.
 
-| Punkt | Stand | Beleg |
-| --- | --- | --- |
-| A1 ⛔ | erfüllt | Direkt zur Kamera, 3 Gratis-Prüfungen |
-| A2 | offen | Preis nicht vor der Bezahlseite genannt |
-| A3 ⛔ | teilweise | Kern: kein Abbuchungstag als Datum |
-| A4 ⛔ | erfüllt (laut Code) | Kein Wochenabo, Jahresabo mit Test |
-| A5 | erfüllt | Nur zwei Abos |
-| A6 | teilweise | Kern: Kündigen nur bei aktivem Abo erklärt |
-| A7 | teilweise | Stufen enthält/Spuren/möglich statt Zahl; keine eigene Sicherheitsstufe der Lesung außer „lesbar ganz/teilweise“ |
-| A8 | erfüllt | Fundstelle („Gefunden: …“) je Treffer, Gericht mit Grund |
-| A9 | teilweise | Prüfungen gespeichert und mit aktuellem Profil neu bewertet; KI-Stabilität nicht gemessen |
-| A10 | erfüllt (laut Code) | Kein Lebensmittel: kostet nichts, Tipp; unlesbare Liste: „Besseres Foto machen“ |
-| A11 | teilweise | Profil ändern bewertet alte Prüfungen neu; Zutaten selbst berichtigen fehlt |
-| A12 ⛔ | erfüllt (laut Code) | Kein „sicher“, Regeln auf dem Gerät; Fallen-Fotos stehen aus |
-| A13 | teilweise | Fundstelle im Originaltext; Quelle „EU-Verordnung“ im Profil-Hinweis, kein Stand-Datum |
-| A14 | erfüllt | Ein Knopf je Lage: Karte zeigen, besser fotografieren oder fertig |
-| A15 | erfüllt (laut Code) | Produktliste, Rezeptur-Vergleich, „erneut prüfen“ nach drei Monaten (ohne Mitteilung) |
-| A16 | erfüllt | Urteil, Spuren-Regel, Rezeptur-Vergleich und Karte rechnet das Gerät ohne KI |
-| A17 | teilweise | Ehrlicher Satz in der Begrüßung; Export der Liste fehlt |
-| A18 | erfüllt | Zwei Fragen, beide steuern das Urteil |
-| A19 ⛔ | nicht prüfbar | Keine Bildschirmfotos |
-| A20 ⛔ | erfüllt | Eigene Zeile in `docs/VARIANTEN.md`, Hinweise, keine Bewertung von Menschen |
-| A21 ⛔ | offen | Kern: Zustimmungs-Bildschirm fehlt; Datenschutzseite nennt den Dienst |
+## 8. Die fünf wichtigsten Dinge für diese App (in dieser Reihenfolge)
 
-### Teil B (B2) einzeln
+1. Nie ein gutes Ergebnis ohne vollständig gelesene Liste; das Wort „sicher“ gibt es nicht (P5, F1, F2, A12).
+2. Gelesenen Text zeigen, Treffer darin markieren, berichtigen (P3).
+3. Abgleich und Decknamen auf dem Gerät aus geprüfter Tabelle: stabil, prüfbar, Profil bleibt privat (P6, V3).
+4. Spuren als eigene Stufe und Gruppen einzeln wählbar (P4, F4).
+5. Mehrere Profile und die Restaurant-Karte in der Landessprache, frei ohne Abo (P2, V2, F5).
 
-| Punkt | Stand | Beleg |
-| --- | --- | --- |
-| B2.1 Gelesenen Text zeigen | erfüllt | Zutatenliste mit Übersetzung |
-| B2.2 Ampel mit Grund, Gelb „kommt darauf an“ | erfüllt | Vier Stufen mit Begründung; Spuren je nach Stärke |
-| B2.3 Fehler melden, Fachquelle | teilweise | Beides vorhanden; „Fehler melden“ führt nur zur Hilfeseite (Support-Adresse fehlt noch) |
-| B2.4 Einmalpreis für Lebensphasen | zählt nicht | Allergien sind keine begrenzte Lebensphase |
+## 9. Widersprüche zum Steckbrief
 
-## 7. Nächste Runde: die wirksamsten Änderungen
+- **„Gericht fotografieren → enthält meine Allergene?“ kann ein Foto nicht beantworten.** Vorschlag: Hauptweg ist
+  die Zutatenliste (und die Speisekarte). Das Gericht-Foto bleibt nur als Nebenweg mit festem Text „sichtbar oder
+  typisch enthalten, bitte nachfragen“ und zeigt nie Grün. Im Store-Text nicht damit werben.
+- **„Treffer markiert“ im Foto ist riskant.** Eine KI zeichnet Stellen im Bild nicht verlässlich ein; eine falsch
+  gesetzte Markierung wäre hier gefährlich. Vorschlag: im **gelesenen Text** markieren (das verlangt auch B2.1) und
+  das Foto daneben zum Vergleichen zeigen.
+- **Im Steckbrief fehlen mehrere Profile.** Laut Marktbericht Pflicht (Fig hat Familienprofile).
+- **„Foto statt Barcode“ ist nur ein vorläufiger Vorsprung:** Soosee und neue KI-Scanner tun das wohl auch. Der
+  belastbare Vorsprung ist der ehrliche Umgang mit Unvollständigem, Deutsch/Europa und die Reise-Karte.
 
-1. Bildschirmfotos und Stufe 1 (A19).
-2. Stufe 2: Testfotos mit Decknamen, Kokos, Spuren-Satz, abgeschnittener Liste, fremder Sprache (V4, F4, A12).
-3. Fundstelle im Foto markieren (P4), am besten mit der Texterkennung des iPhones.
-4. Produktliste als Text oder PDF teilen (A17), Erinnerung „erneut prüfen“ als Mitteilung (A15).
-5. Kern: Zustimmung vor dem ersten Foto (A21), Abbuchungstag (A3), Kündigen im Profil (A6), Preis früh (A2).
-
-## 8. Verlauf der Runden
+## 10. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
-| 0 | 2026-11-28 | 74,7 | Erste Messung nach Einarbeitung der Messlatte: mehrere Personen, Merkliste, Fehler melden, ehrlicher Datenschutz-Satz, kein Wochenabo, Decknamen in der KI-Anweisung |
+| Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
+| 1 | 2026-11-28 | 75 (Fassung 1.1) | Erste Fassung: KI bekam das Profil, Abgleich durch die KI |
+| 2 | 2026-11-28 | 84 (Fassung 1.2) | Abgleich auf dem iPhone, Profil wird nicht verschickt, Text berichtigen, Begründung je Treffer, nächster Schritt, mehrere Personen, Merkliste, kein Wochenabo |
+
+## 11. Selbstbewertung Runde 2 (Messlatte 1.2, streng)
+
+Teil A (je 0/1/2, 21 Punkte): A1 2 · A2 1 (Gratis-Prüfungen im Einstieg genannt, Preis selbst erst auf der Bezahlseite)
+· A3 ⛔ 1 (Abbuchungstag fehlt im Kern) · A4 ⛔ 2 · A5 2 · A6 1 (Kern) · A7 2 · A8 2 · A9 1 (Abgleich stabil, Lesen der KI
+nicht gemessen) · A10 2 · A11 2 · A12 ⛔ 2 · A13 2 · A14 2 · A15 1 (Erneut-prüfen-Liste, keine Erinnerung) · A16 2 · A17 1
+(Satz im Einstieg, kein Export) · A18 2 · A19 ⛔ 1 (kein Stufe-1-Test) · A20 ⛔ 1 (Vergleich mit Bauchgefühl/Zutatenklar
+nicht gemacht) · A21 ⛔ 0 (Kern). Summe 32 von 42 = **30,5 von 40**.
+
+Teil B2 (B2.4 trifft nicht zu): B2.1 2 · B2.2 2 · B2.3 2 = **20 von 20**.
+
+Eigenes Soll (17 Punkte, je 0/1/2): 32 von 34 (P7 und V1 teilweise) = **37,6 von 40**.
+
+Strenger Abzug: Ohne echte Testfotos und Stufe-1-Test ziehe ich 4 Punkte ab (nur Annahmen über das Lesen der KI).
+**Ergebnis: 84 von 100.** Nicht einreichbar: Sperrpunkte A3, A19, A20, A21 offen (A3, A21 kommen aus dem Kern).
+
+Nächste Runde: Merkliste je Person (P7), Export der Prüfungen (A17), Testfotos (Erdnussbutter, Kokos, abgeschnittene
+Liste, spanische Packung, Speisekarte mit Buchstaben) durch die echte KI, Fotos neben Bauchgefühl und Zutatenklar (A20).

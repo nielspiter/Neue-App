@@ -7,9 +7,9 @@
 "tab.profile" = "Profile";
 
 "q.welcome.title" = "Keep your allergens in view";
-"q.welcome.sub" = "Photograph an ingredient list, a dish or a menu. Spurenfrei marks what you need to avoid.";
+"q.welcome.sub" = "Photograph an ingredient list or a menu. Spurenfrei shows where your allergens are and why.";
 "q.welcome.b1" = "Matches and “may contain traces” shown separately";
-"q.welcome.b2" = "Allergy card for restaurants in nine languages";
+"q.welcome.b2" = "3 free checks; allergy card in nine languages, always without a subscription";
 "q.welcome.b3" = "The photo is only sent briefly for the analysis and not stored. Everything else stays on your iPhone.";
 "q.allergens.title" = "What do you need to avoid?";
 "q.allergens.sub" = "The 14 major EU allergens. Add your own entries like “kiwi” later in your profile.";
