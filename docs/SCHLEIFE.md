@@ -38,6 +38,11 @@ wie möglich zur Perfektion gebracht, dann zwei bis drei weitere, erst danach di
 arbeiten zuerst für die erste App. Die anderen App-Stränge laufen nachrangig weiter, sammeln ihre Änderungen und
 starten höchstens einen Bau-Lauf je Runde, damit die Bau-Schlange frei bleibt.
 
+**Familien (Inhaber, 23:26 Wien):** Die Apps sind in `docs/PORTFOLIO.md` in Familien mit je einem Champion geordnet.
+Erst der Champion, daraus ein Familien-Baustein im gemeinsamen Code, dann die Geschwister. Der Baustein wird im
+App-Strang des Champions erprobt und vom Kern-Strang in den Kern übernommen, sobald er sich bewährt hat; Geschwister
+bauen ihn nicht selbst nach.
+
 „Fertig“ heißt für die erste App, in dieser Reihenfolge:
 1. Vorlagen-Blatt: jede Zeile gebaut und am Bildschirmfoto belegt oder mit Grund bewusst weggelassen.
 2. Wunschablauf des Inhabers: Foto, Preis, Plattform vorausgewählt, Anzeige, Übergabe in höchstens vier Tippern.
