@@ -40,7 +40,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "verkaufsklar.premium.yearly",
             monthlyID: "verkaufsklar.premium.monthly",
-            weeklyID: "verkaufsklar.premium.weekly",
             trialDays: 3
         ),
         legal: LegalLinks(

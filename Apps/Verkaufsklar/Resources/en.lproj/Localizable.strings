@@ -10,7 +10,7 @@
 "common.copy" = "Copy";
 "common.copy.a11y" = "Copy %@";
 "q.welcome.title" = "Photos in, listing out";
-"q.welcome.sub" = "Verkaufsklar turns a few photos into finished listings you only need to paste.";
+"q.welcome.sub" = "For anything you want to get rid of, from gadgets to furniture: Verkaufsklar turns a few photos into finished listings. Photos are only sent for the analysis and not stored, everything else stays on your iPhone.";
 "q.welcome.b1" = "Title, text, category and price for Vinted, Kleinanzeigen and eBay";
 "q.welcome.b2" = "Photo check so your listing stands out";
 "q.welcome.b3" = "The next step from posting to shipping, every time";
@@ -47,7 +47,7 @@
 "result.ready" = "Your listing is ready";
 "result.ready.sub" = "It will probably sell best on %@. Texts for all three platforms are included.";
 "result.vb" = "ONO";
-"result.price" = "Price recommendation";
+"result.price" = "AI estimate: price";
 "result.price.detail" = "List it for %@ to leave room for haggling. Below %@ it is usually not worth it.";
 "result.platforms" = "Where it sells";
 "result.best" = "Recommended";
@@ -271,3 +271,29 @@
 "badge.tidy.d" = "Deleted all other listings after the sale.";
 "badge.sales_10" = "Ten sales";
 "badge.sales_10.d" = "Ten items found new owners.";
+
+/* Runde 1 nach Soll-Konzept */
+"result.price.range" = "realistic selling price";
+"result.pace" = "How fast should it go?";
+"result.pace.quick" = "Sell fast";
+"result.pace.fair" = "Fair";
+"result.pace.patient" = "Patient";
+"result.complete" = "Please add before posting";
+"ask.title" = "Quick questions";
+"ask.sub" = "Only you know what the photos don't show. Tap what's true and Verkaufsklar rewrites the texts to match.";
+"ask.condition" = "Condition";
+"ask.function" = "Does it work?";
+"ask.function.works" = "Yes, tested";
+"ask.function.untested" = "Not tested";
+"ask.function.defective" = "Broken";
+"ask.flaws" = "Flaws";
+"ask.flaws.none" = "No others";
+"ask.flaws.some" = "Yes, see photos";
+"ask.flaws.ph" = "e.g. scratch on the corner";
+"ask.apply" = "Update texts";
+"ask.more" = "Change more";
+"ask.sheet.title" = "Change details";
+"ask.brand" = "Brand and model";
+"ask.brand.ph" = "e.g. Sony WH-1000XM4";
+"ask.category" = "Category";
+"ask.category.ph" = "e.g. Electronics > Headphones";

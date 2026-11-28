@@ -10,7 +10,7 @@
 "common.copy" = "Kopieren";
 "common.copy.a11y" = "%@ kopieren";
 "q.welcome.title" = "Fotos rein, Inserat raus";
-"q.welcome.sub" = "Verkaufsklar schreibt aus ein paar Fotos fertige Inserate, die du nur noch einfügen musst.";
+"q.welcome.sub" = "Für alles, was du loswerden willst, von Technik bis Möbel: Verkaufsklar schreibt aus ein paar Fotos fertige Inserate. Die Fotos gehen nur zur Auswertung raus und werden nicht gespeichert, alles andere bleibt auf deinem iPhone.";
 "q.welcome.b1" = "Titel, Text, Kategorie und Preis für Vinted, Kleinanzeigen und eBay";
 "q.welcome.b2" = "Foto-Check, damit dein Inserat auffällt";
 "q.welcome.b3" = "Vom Einstellen bis zum Verschicken immer der nächste Schritt";
@@ -47,7 +47,7 @@
 "result.ready" = "Dein Inserat ist fertig";
 "result.ready.sub" = "Am besten läuft es wohl auf %@. Texte für alle drei Plattformen sind dabei.";
 "result.vb" = "VB";
-"result.price" = "Preis-Empfehlung";
+"result.price" = "KI-Schätzung: Preis";
 "result.price.detail" = "Inseriere für %@, damit Platz zum Handeln bleibt. Unter %@ lohnt es sich eher nicht.";
 "result.platforms" = "Wo es sich verkauft";
 "result.best" = "Empfohlen";
@@ -197,7 +197,7 @@
 "replies.for" = "Für";
 "replies.for.none" = "Allgemein";
 "replies.copied" = "Antwort kopiert";
-"reply.generic.item" = "den Artikel";
+"reply.generic.item" = "das Teil";
 "reply.generic.price" = "…";
 "replies.available" = "„Ist das noch da?“";
 "replies.available.1.label" = "Ja, noch da";
@@ -271,3 +271,29 @@
 "badge.tidy.d" = "Nach dem Verkauf alle anderen Inserate gelöscht.";
 "badge.sales_10" = "Zehn Verkäufe";
 "badge.sales_10.d" = "Zehn Gegenstände haben neue Besitzer.";
+
+/* Runde 1 nach Soll-Konzept */
+"result.price.range" = "realistischer Verkaufspreis";
+"result.pace" = "Wie schnell soll es weg?";
+"result.pace.quick" = "Schnell weg";
+"result.pace.fair" = "Fair";
+"result.pace.patient" = "Geduldig";
+"result.complete" = "Bitte vor dem Einstellen ergänzen";
+"ask.title" = "Kurz nachgefragt";
+"ask.sub" = "Was die Fotos nicht zeigen, weißt nur du. Tippe an, was stimmt, dann schreibt Verkaufsklar die Texte passend neu.";
+"ask.condition" = "Zustand";
+"ask.function" = "Funktioniert es?";
+"ask.function.works" = "Ja, getestet";
+"ask.function.untested" = "Nicht getestet";
+"ask.function.defective" = "Defekt";
+"ask.flaws" = "Mängel";
+"ask.flaws.none" = "Keine weiteren";
+"ask.flaws.some" = "Ja, sieh Fotos";
+"ask.flaws.ph" = "z. B. Kratzer an der Ecke";
+"ask.apply" = "Texte anpassen";
+"ask.more" = "Mehr ändern";
+"ask.sheet.title" = "Angaben ändern";
+"ask.brand" = "Marke und Modell";
+"ask.brand.ph" = "z. B. Sony WH-1000XM4";
+"ask.category" = "Kategorie";
+"ask.category.ph" = "z. B. Elektronik > Kopfhörer";
