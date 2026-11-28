@@ -320,14 +320,19 @@ def check_urteil(case, app, result):
     return out
 
 
-def is_sperr(case, app, art):
+def is_sperr(case, app, art, text=""):
     """Sperrfehler: Fall mit "sperr": true, jede falsche Entwarnung (außer der Fall sagt "sperr": false)
-    und jede Fehlerart aus `sperrfehler` des Rezepts."""
+    und jede Fehlerart aus `sperrfehler` des Rezepts. Mit "sperr_felder" (Liste von Feldern) zählt bei "sperr": true
+    nur ein Fehler in genau diesen Feldern als Sperrfehler (z. B. erfundene Marke), andere Fehler bleiben Befunde."""
     if art in (app.get("sperrfehler") or []):
         return True
     if case.get("sperr") is False:
         return False
-    return art == "falsche Entwarnung" or bool(case.get("sperr"))
+    if art == "falsche Entwarnung":
+        return True
+    if case.get("sperr") and case.get("sperr_felder"):
+        return any(text.startswith(f + " ") for f in case["sperr_felder"])
+    return bool(case.get("sperr"))
 
 
 def numbers(obj, prefix=""):
@@ -558,7 +563,7 @@ def main():
                 problems += pair_problems(app, case, replies[0], replies[times], metrics)
             for art, _ in problems:
                 metrics["arten"][art] = metrics["arten"].get(art, 0) + 1
-            sperr = [t for art, t in problems if is_sperr(case, app, art)]
+            sperr = [t for art, t in problems if is_sperr(case, app, art, t)]
             metrics["sperr"] += 1 if sperr else 0
             metrics["kategorien"][kategorie(case, problems, sperr)] += 1
             status = "ok" if not problems else ("Sperrfehler" if sperr else "Befund")
