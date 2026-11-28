@@ -43,7 +43,7 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 ## Offene Punkte (Niels)
 - Name prüfen (Markenrecht, App Store). „Ketoblick“ ist ein Arbeitsname.
 - Datenschutz- und Hilfeseite: Name, Anschrift, E-Mail eintragen (gelb markiert).
-- App-ID, App in App Store Connect und die drei Abos anlegen (wie in `docs/EINRICHTUNG.md`).
+- App-ID, App in App Store Connect und die zwei Abos (Jahr, Monat; bewusst kein Wochenabo) anlegen (wie in `docs/EINRICHTUNG.md`).
 - App-Store-Kategorie „Gesundheit und Fitness“, Altersfreigabe 18+ wie bei GainPlate.
 
 ## Wünsche an den Kern
