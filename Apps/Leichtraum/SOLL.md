@@ -112,17 +112,32 @@ Rechenweg wie in `docs/MESSLATTE.md` (erfüllt 2, teilweise 1, offen 0; je Teil 
   gespeichert, Stabilität nicht gemessen), A12 (Hinweis „in geschlossene Schränke sehe ich nicht“, ungeprüft), A13
   (Vorschläge als Vorschlag gekennzeichnet, keine Quelle nötig, aber nicht am Foto belegt), A20 (eigene Variante,
   Fotos neben Schwester-Apps noch nicht verglichen). Offen: A2 (Preis früh, Kern), A19 (Rundgang-Roboter).
-- Nische (Teil B5, 20 Punkte): B5.1 und B5.3 passen nicht (keine Werte, kein Inventar). **15,0** (3 von 4):
+- Nische (Teil B5): B5.1 und B5.3 passen nicht (keine Werte, kein Inventar). Weniger als drei passende Punkte, also
+  höchstens 10 Punkte (Messlatte 2.2): **7,5** (3 von 4):
   B5.2 teilweise (Beschreibungsfeld und „bleibt“-Liste gehen an die KI, kein Neu-Auswerten), B5.4 erfüllt (Stapel-Liste teilen, frei).
 - Eigenes Soll (40 Punkte): **35,0** (28 von 32).
+- Summe (Fassung 2.2, vorläufig): **73,9**. Belegfotos unter `docs/qualitaet/Leichtraum/` fehlen noch; bis der
+  Rundgang sie liefert, gelten die erfüllten Punkte streng genommen nur als „teilweise“. Maßgeblich ist die Zahl des
+  Prüf-Strangs. Erlebnis-Zahl: vergibt der Prüfer.
 - Offene Sperrpunkte: **A19** (kein Rundgang). Teilweise: A3, A4, A20.
+
+### Neue Marktfunde (Runde 3) eingearbeitet
+
+- Pflicht „Plan bleibt auffindbar, abhakbar und änderbar“: erfüllt durch Reiter „Räume“ (jeder Raum mit Aufgaben,
+  Stapeln, Häkchen, eigene Aufgaben, Zonen umbenennen).
+- Vorsprung „kein Einrichten“: zwei Fragen, dann sofort das erste Foto. „Preis nahe Sweepy (19,99 $ im Jahr)“:
+  Jahresabo als Hauptangebot, kein Wochenabo; den Preis selbst legt der Inhaber in App Store Connect fest.
+- Vermeiden „erzeugtes Aufgeräumt-Bild“: gibt es nicht, nur echte Vorher-/Nachher-Fotos. „Befehlston“: Vorschläge
+  als Fragen und Vorschläge („Vorschlag: spenden“), der Mensch entscheidet.
+- A17 neu: Datenschutz-Satz im neuen Wortlaut, nennt auch die mitgeschickten Angaben (Ziel, Zeit pro Block).
 
 ## 11. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau; Marktdaten dünn |
-| 1 | 2026-11-28 | 81,4 | Umbau nach Bauvorgabe: kein Euro-Wert, keine Raum-Note, der Mensch entscheidet je Ding (Hilfsfrage, Vorschlag, vier Stapel), Zeitspannen mit Grund, eine Zone „Jetzt dran“, Aufgaben änderbar, Pausentag in der Serie, nur zwei Fragen, kein Wochenabo, Zustimmung vor dem ersten Foto |
+| 1 | 2026-11-28 | 81,4 (Fassung 1.2) | Umbau nach Bauvorgabe: kein Euro-Wert, keine Raum-Note, der Mensch entscheidet je Ding (Hilfsfrage, Vorschlag, vier Stapel), Zeitspannen mit Grund, eine Zone „Jetzt dran“, Aufgaben änderbar, Pausentag in der Serie, nur zwei Fragen, kein Wochenabo, Zustimmung vor dem ersten Foto |
+| 2 | 2026-11-28 | 73,9 (Fassung 2.2, vorläufig) | Zustimmung aus dem Kern, A17-Satz neu, Marktfunde Runde 3; Teil B jetzt mit 10er-Deckel gerechnet |
 
 Nächste Runde: Rundgang-Roboter (A19), Testfotos für P1/F3/F4/A12, Bildschirmfotos neben Schwester-Apps (A20),
 Nachrecherche der KI-Ausmist-Apps, Neu-Auswerten mit Korrekturen (B5.2).

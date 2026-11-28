@@ -40,7 +40,7 @@
 "intro.s3.d" = "Uhr starten, Schritte abhaken, fertig. Pausentage sind erlaubt.";
 "intro.s4" = "Vorher und Nachher";
 "intro.s4.d" = "Am Ende ein zweites Foto: du siehst, was sich verändert hat.";
-"intro.note" = "Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf dem iPhone.";
+"intro.note" = "Das Foto und deine Angaben (Ziel, Zeit pro Block) werden zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Räume, Fotos und Pläne bleiben auf deinem iPhone.";
 "intro.cta" = "Los geht's";
 
 /* Kamera */
@@ -210,7 +210,7 @@
 
 /* Runde 2 */
 "q.goal.guests" = "Gäste ohne Stress";
-"privacy.sentence" = "Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf dem iPhone.";
+"privacy.sentence" = "Das Foto und deine Angaben (Ziel, Zeit pro Block) werden zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Räume, Fotos und Pläne bleiben auf deinem iPhone.";
 "result.now" = "Jetzt dran";
 "result.none.too_dark" = "Das Foto ist zu dunkel. Mach bitte Licht an und versuch es noch einmal.";
 "result.none.too_close" = "Das Foto ist zu nah. Geh ein paar Schritte zurück, damit die ganze Ecke drauf ist.";
