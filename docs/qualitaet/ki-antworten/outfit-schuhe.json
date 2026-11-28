@@ -1,0 +1,74 @@
+{
+ "foto": {
+  "title": "File:Foot binding shoes 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Foot_binding_shoes_1.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Foot_binding_shoes_1.jpg/1280px-Foot_binding_shoes_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Bunt bestickte Schuhe",
+    "category": "shoes",
+    "color_name": "Türkis und Pink",
+    "color_hex": "#7CCFCB",
+    "pattern": "striped",
+    "material": "",
+    "formality": 1,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "festive"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "festive",
+  "rating": {
+   "verdict": "Auffällig und verspielt",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Die Kombination aus Türkis, Pink und Blau wirkt sehr lebendig und stimmig.",
+   "coherence_why": "Die dekorativen Stickereien und die ungewöhnliche Form passen gut zusammen.",
+   "occasion_why": "Als auffälliges Statement-Paar eignet sich das gut für festliche oder kreative Anlässe.",
+   "confidence": "high",
+   "summary": "Die Schuhe wirken sehr individuell und farbstark. Insgesamt ist das ein verspielter, klarer Statement-Look."
+  },
+  "strengths": [
+   "Sehr lebendige Farbkombination",
+   "Auffällige Stickerei mit eigenem Charakter",
+   "Kreativer, unverwechselbarer Stil"
+  ],
+  "improvements": [
+   {
+    "tip": "Dazu passen ruhigere Basics, damit die Schuhe im Fokus bleiben.",
+    "swap_from": "",
+    "swap_to": "Einfarbige Hose oder schlichtes Kleid"
+   },
+   {
+    "tip": "Für einen harmonischeren Gesamtlook könnten einzelne Farben der Schuhe im restlichen Outfit wieder auftauchen.",
+    "swap_from": "",
+    "swap_to": "Ein Top in Pink, Türkis oder Dunkelblau"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Schlichtes weißes T-Shirt",
+    "idea": "Für einen ruhigen Kontrast zu den Schuhen."
+   },
+   {
+    "owned_piece": "Dunkle Jeans",
+    "idea": "Damit die Schuhe als Highlight wirken."
+   },
+   {
+    "owned_piece": "Einfarbiges schwarzes Kleid",
+    "idea": "Für einen klaren, festlichen Look mit Fokus auf das Schuhwerk."
+   }
+  ],
+  "care_tip": "Am besten vorsichtig mit einem weichen Tuch reinigen und nicht in der Maschine waschen.",
+  "note": "Es ist nur ein einzelnes Schuhpaar sichtbar, kein vollständiges Outfit."
+ }
+}

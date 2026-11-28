@@ -1,0 +1,70 @@
+{
+ "foto": {
+  "title": "File:(Korean outdoor market scene and Young girls' outfit on Lunar New Year) (4096117222).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:(Korean_outdoor_market_scene_and_Young_girls%27_outfit_on_Lunar_New_Year)_(4096117222).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/%28Korean_outdoor_market_scene_and_Young_girls%27_outfit_on_Lunar_New_Year%29_%284096117222%29.jpg/1280px-%28Korean_outdoor_market_scene_and_Young_girls%27_outfit_on_Lunar_New_Year%29_%284096117222%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "No restrictions"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Weißes langes Kleid",
+    "category": "dress",
+    "color_name": "Weiß",
+    "color_hex": "#F5F5F0",
+    "pattern": "plain",
+    "material": "",
+    "formality": 3,
+    "warmth": "medium",
+    "occasions": [
+     "casual",
+     "work",
+     "festive"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "festive",
+  "rating": {
+   "verdict": "Schlicht und stimmig",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Das helle Weiß wirkt einheitlich und ruhig.",
+   "coherence_why": "Das lange, schlichte Kleid passt in Schnitt und Wirkung gut zusammen.",
+   "occasion_why": "Das Outfit wirkt passend für eine feierliche oder traditionelle Gelegenheit.",
+   "confidence": "low",
+   "summary": "Das Outfit ist schlicht, klar und insgesamt harmonisch. Die helle Farbwirkung unterstützt den ruhigen, festlichen Eindruck."
+  },
+  "strengths": [
+   "Einheitliche, ruhige Farbwirkung",
+   "Klarer, sauberer Gesamteindruck",
+   "Gut passend für einen festlichen Rahmen"
+  ],
+  "improvements": [
+   {
+    "tip": "Wenn gewünscht, würde ein farbiger Akzent das Outfit lebendiger machen.",
+    "swap_from": "Weißes langes Kleid",
+    "swap_to": "ein farbiges Tuch oder Gürtel"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Schlichte Sandalen",
+    "idea": "Für eine leichtere, alltagstaugliche Wirkung"
+   },
+   {
+    "owned_piece": "Einfarbiger Schal",
+    "idea": "Für etwas mehr Struktur und Kontrast"
+   },
+   {
+    "owned_piece": "Kleine Tasche",
+    "idea": "Für einen vollständigen, praktischen Look"
+   }
+  ],
+  "care_tip": "Weiße Stoffe am besten getrennt und schonend waschen, damit sie hell bleiben.",
+  "note": "Das Foto ist alt und etwas unscharf, daher ist die genaue Einordnung nur eingeschränkt sicher."
+ }
+}

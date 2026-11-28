@@ -1,0 +1,110 @@
+{
+ "foto": {
+  "title": "File:Fatto a Mano Pizzeria dessert menu (Oct 2022).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fatto_a_Mano_Pizzeria_dessert_menu_(Oct_2022).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Fatto_a_Mano_Pizzeria_dessert_menu_%28Oct_2022%29.jpg/1280px-Fatto_a_Mano_Pizzeria_dessert_menu_%28Oct_2022%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_menu": true,
+  "restaurant": {
+   "name": "Fatto a Mano Pizzeria",
+   "cuisine": "Italienisch / Pizzeria",
+   "menu_language": "en"
+  },
+  "currency": "GBP",
+  "top": [
+   {
+    "rank": 1,
+    "dish": "Affogato",
+    "original_name": "Affogato",
+    "price": 6,
+    "fit_score": 84,
+    "why": "Ein unkompliziertes Dessert mit etwas Eis und Espresso. Im Vergleich zu den frittierten oder sehr schweren Optionen wirkt es am ausgewogensten.",
+    "tags": [
+     "Leicht",
+     "Dessert",
+     "Kaffee"
+    ],
+    "kcal_low": 180,
+    "kcal_high": 280,
+    "protein": "low",
+    "order_tips": [
+     "Falls möglich, ohne extra Sahne bestellen.",
+     "Wenn du es kleiner willst, nach einer Kugel weniger fragen."
+    ],
+    "order_phrase": "Could I have the affogato, please?",
+    "order_phrase_translation": "Könnte ich bitte den Affogato haben?",
+    "watch_out": [
+     "Kann Milch enthalten."
+    ]
+   },
+   {
+    "rank": 2,
+    "dish": "Gelato & Sorbetto",
+    "original_name": "Gelato & Sorbetto",
+    "price": 6,
+    "fit_score": 78,
+    "why": "Eine einfache Wahl, die sich gut portionieren lässt und nicht frittiert ist. Mit Sorbet ist es etwas leichter als die Nutella- oder Tiramisu-Optionen.",
+    "tags": [
+     "Eis",
+     "Portionierbar",
+     "Leichter"
+    ],
+    "kcal_low": 220,
+    "kcal_high": 380,
+    "protein": "low",
+    "order_tips": [
+     "Am besten eine Mischung mit mehr Sorbet wählen.",
+     "Wenn möglich, eher die fruchtigen Sorten nehmen."
+    ],
+    "order_phrase": "Could I have the gelato and sorbetto, please?",
+    "order_phrase_translation": "Könnte ich bitte das Gelato & Sorbetto haben?",
+    "watch_out": [
+     "Kann Milch, Nüsse oder Spuren von Nüssen enthalten, je nach Sorte."
+    ]
+   },
+   {
+    "rank": 3,
+    "dish": "Fatto a Mano Tiramisu",
+    "original_name": "Fatto a Mano Tiramisu",
+    "price": 7,
+    "fit_score": 62,
+    "why": "Klassisches Dessert mit gutem Genussfaktor, aber deutlich reichhaltiger durch Mascarpone und Biskuit. Für einen ausgewogenen Abschluss okay, aber nicht die leichteste Wahl.",
+    "tags": [
+     "Klassiker",
+     "Cremig",
+     "Dessert"
+    ],
+    "kcal_low": 320,
+    "kcal_high": 480,
+    "protein": "low",
+    "order_tips": [
+     "Wenn möglich, eine kleinere Portion fragen.",
+     "Ohne extra Schokosauce servieren lassen, falls angeboten."
+    ],
+    "order_phrase": "Could I have the tiramisu, please?",
+    "order_phrase_translation": "Könnte ich bitte das Tiramisu haben?",
+    "watch_out": [
+     "Enthält sehr wahrscheinlich Milch und Ei."
+    ]
+   }
+  ],
+  "avoid": [
+   {
+    "dish": "Scugnizzielli Nutella",
+    "reason": "Frittiert und mit Nutella sehr süß und schwer."
+   },
+   {
+    "dish": "Affogato Limoncello",
+    "reason": "Auch ein Dessert, aber mit Limoncello etwas schwerer und alkoholischer als der normale Affogato."
+   },
+   {
+    "dish": "Amaretto",
+    "reason": "Das ist ein Digestivo, kein Dessert, und passt am wenigsten zu einem ausgewogenen Abschluss."
+   }
+  ],
+  "allergen_note": "Auf der Karte sind Milch, Ei, Nüsse und Alkohol wahrscheinlich; bei Sorbet und Gelato je nach Sorte nachfragen.",
+  "tip": "Für ein ausgewogenes Dessert am besten etwas Kleines und Nicht-Frittiertes wählen, idealerweise mit Sorbet oder Kaffee."
+ }
+}

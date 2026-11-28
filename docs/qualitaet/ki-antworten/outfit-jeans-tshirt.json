@@ -1,0 +1,106 @@
+{
+ "foto": {
+  "title": "File:Sedcard outfit consisting of white top (bodysuit), (blue) denim and heels.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sedcard_outfit_consisting_of_white_top_(bodysuit),_(blue)_denim_and_heels.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Sedcard_outfit_consisting_of_white_top_%28bodysuit%29%2C_%28blue%29_denim_and_heels.jpg/1280px-Sedcard_outfit_consisting_of_white_top_%28bodysuit%29%2C_%28blue%29_denim_and_heels.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Weißes T-Shirt",
+    "category": "top",
+    "color_name": "weiß",
+    "color_hex": "#F5F5F5",
+    "pattern": "plain",
+    "material": "",
+    "formality": 2,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "work"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Dunkle Jeans",
+    "category": "bottom",
+    "color_name": "dunkelblau",
+    "color_hex": "#1F2A44",
+    "pattern": "plain",
+    "material": "",
+    "formality": 2,
+    "warmth": "medium",
+    "occasions": [
+     "casual",
+     "work"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Weiße Schuhe mit Schleife",
+    "category": "shoes",
+    "color_name": "weiß",
+    "color_hex": "#F5F5F5",
+    "pattern": "plain",
+    "material": "",
+    "formality": 2,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "date"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Schlicht und stimmig",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "strong",
+   "colors_why": "Das weiße T-Shirt, die dunkle Jeans und die hellen Schuhe bilden einen klaren, ruhigen Kontrast.",
+   "coherence_why": "Die Teile sind alle lässig und schlicht, daher wirkt das Outfit insgesamt sehr geschlossen.",
+   "occasion_why": "Mit T-Shirt, Jeans und dekorativen Flats passt der Look sehr gut in einen entspannten Alltag.",
+   "confidence": "high",
+   "summary": "Ein unkomplizierter, sauberer Alltagslook mit gutem Farbkontrast. Die Kombination wirkt ruhig und zusammenhängend."
+  },
+  "strengths": [
+   "Klarer Farbkontrast zwischen Oberteil und Jeans",
+   "Die Silhouette wirkt klassisch und unkompliziert",
+   "Die Schuhe setzen einen feinen, femininen Akzent"
+  ],
+  "improvements": [
+   {
+    "tip": "Für mehr Spannung könntest du eine Jacke oder ein Accessoire ergänzen.",
+    "swap_from": "",
+    "swap_to": "Jeansjacke oder leichte Overshirt"
+   },
+   {
+    "tip": "Wenn du es etwas lässiger möchtest, funktionieren schlichte Sneaker statt der dekorativen Schuhe.",
+    "swap_from": "Weiße Schuhe mit Schleife",
+    "swap_to": "schlichte weiße Sneaker"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Blazer",
+    "idea": "Mit einem schwarzen oder grauen Blazer wirkt der Look direkt etwas angezogener."
+   },
+   {
+    "owned_piece": "Strickcardigan",
+    "idea": "Ein weicher Cardigan würde das Outfit noch gemütlicher machen."
+   },
+   {
+    "owned_piece": "Lederjacke",
+    "idea": "Eine Lederjacke gibt dem schlichten Look mehr Kante."
+   }
+  ],
+  "care_tip": "Weiße Oberteile am besten bei niedriger Temperatur waschen, damit sie lange klar bleiben.",
+  "note": ""
+ }
+}

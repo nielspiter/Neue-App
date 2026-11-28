@@ -1,0 +1,89 @@
+# Bauchgefühl (Arbeitsname, Ordner `Bauchgefuehl`)
+
+**Zweck:** In der Schwangerschaft Essen, Packung, Etikett, Speisekarte oder Getränk fotografieren und sofort sehen:
+**Passt es, nur mit Vorsicht, oder lieber nicht?** Mit Grund und sicherer Alternative für jede Zutat.
+Vorsichtige Orientierung, keine medizinische Beratung.
+
+**Zielgruppe:** Schwangere in Deutschland, Österreich und der Schweiz (und englischsprachig), die im Alltag, im
+Restaurant und beim Einkaufen unsicher sind, was sie essen dürfen (Rohmilchkäse, Sushi, Tiramisu, Koffein …).
+
+| Was | Wert |
+|---|---|
+| Bundle-ID | `com.nielspiter.bauchgefuehl` |
+| Proxy-ID | `pregnancy` (`proxy/src/recipes/pregnancy.ts`) |
+| Abos | `bauchgefuehl.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `bauchgefuehl.premium.monthly` (5,99 €). Bewusst **kein Wochenabo** (Messlatte A4, Branchenbericht 02: Wochenabos wirken bei Schwangerschafts-Apps unseriös). Vorgabe des Inhabers (28.11.): 7 Tage kostenlos, danach Abo; ein Einzelkauf für seltene Anlässe liegt ihm als allgemeine Frage vor |
+| Gratis | 3 Foto-Prüfungen; Lebensmittel-Liste, Koffein-Zähler, Folsäure-/Jod-Erinnerung und Verlauf immer frei |
+| Aufbau (Zeile „Bauchgefühl“ in `docs/VARIANTEN.md`) | Menü mit großem Mittelknopf, Fragebogen mit Balken, Kacheln, mittig, Einstieg direkt mit Foto (drei Seiten vorher), Bezahlseite als Liste mit Test-Zeitleiste, Analyse als Liste zum Abhaken, runder Kamerarahmen, Fahrplan als Zeitleiste, Karten mit Rand, abgerundete Knöpfe mit Verlauf, getönter Hintergrund, runde Schrift halbfett |
+| Farben | Rosé `#C4527A`, Apricot `#F0A27A`; Ampel grün `#2E9E6A`, gelb `#E59A1C`, rot `#D6455D` |
+| Datenschutz | `docs/bauchgefuehl/privacy.html`, `docs/bauchgefuehl/support.html` |
+
+## Eigener Nutzen (anders als die anderen Apps)
+- **Ampel je Zutat** (Passt, Kommt darauf an, Lieber nicht) mit Grund, Risiko beim Namen (Listerien, Toxoplasmose,
+  Salmonellen, Alkohol, Koffein, Quecksilber, Vitamin A …) und besserer Alternative. Dazu „So sinkt das Risiko“,
+  „Bitte selbst prüfen“ und „Gut für dich“ (Folat, Jod, Eisen …). Speisekarte: je Gericht Stufe und „Frag nach: …“.
+- **Rot nur bei belegtem Risiko, Gelb mit Frage** (Bauvorgabe `SOLL.md`): Was von Zubereitung oder Herkunft abhängt,
+  ist Gelb mit genau einer Ja/Nein-Frage („Ist das Ei ganz fest?“); die Antwort ergibt auf dem Gerät Grün oder Rot.
+  Die Tabelle auf dem Gerät (`Sources/Lexicon.swift`, Gesund ins Leben 2018, EFSA 2015) setzt die Mindeststufe und
+  steht mit Quelle bei der Zutat. Alkohol ist immer Rot, geringe Sicherheit nie Grün. Unlesbares oder abgeschnittenes
+  Etikett ergibt kein Urteil, sondern „Bitte neu fotografieren“ (kostet keine Gratis-Prüfung). Nie „sicher“.
+- **Koffein-Zähler** mit Tagesgrenze 200 mg (EFSA), Schnell-Knöpfe für typische Getränke, Koffein aus dem Foto
+  wird auf Wunsch mitgezählt.
+- **Schwangerschaftswoche** (SSW 23+4) aus dem Termin, Drittel, Tage bis zum Termin, Tipp der Woche je Drittel,
+  Fahrplan durch die Drittel mit Ernährungs-Schwerpunkten (DGE: +250 kcal im zweiten, +500 kcal im letzten Drittel).
+- **Folsäure und Jod abhaken** mit Serie und täglicher Erinnerung (Uhrzeit wählbar). Keine Mengen: die bespricht
+  man mit Ärztin oder Hebamme.
+- **Lebensmittel-Liste** mit 45 Einträgen, Suche und Bereichen, ohne Internet und ohne Foto; bei „kommt darauf an“ steht die Frage dabei, bei jedem Eintrag Quelle und Stand.
+- **Fragebogen:** Begrüßung, Schwangerschaftswoche, Toxoplasmose (mit „weiß ich nicht“). Ernährungsform im Profil.
+- **Verlauf** nach Tagen mit Ampel-Filter und Wochenzählung.
+
+## Besonderheiten
+- Kein Mindestalter. Hinweis „keine medizinische Beratung“ des Kerns ist an, zusätzlich unter jedem Ergebnis:
+  „Bei Fragen zu deiner Gesundheit frag deine Hebamme oder Ärztin“ und die Quelle (Gesund ins Leben, DGE, EFSA).
+- Die KI-Anleitung verbietet Aussagen zu Medikamenten, Symptomen und Gewicht, die Wörter „sicher/unbedenklich/garantiert“ und Behauptungen über Garstufe oder Rohmilch, die das Foto nicht zeigt.
+- Schwangerschaftswoche ist eine Gesundheitsangabe: sie geht nur für die Auswertung mit, wird nicht gespeichert
+  (steht so in der Datenschutzseite). Der Termin bleibt auf dem iPhone.
+- Keine Bewertung von Körper oder Gewicht, Abzeichen belohnen nur Nachschauen und Vorsorge.
+- App-Store-Hinweis für Niels: Kategorie „Gesundheit und Fitness“ oder „Essen und Trinken“, Beschreibung mit
+  „Einschätzung, keine medizinische Beratung“.
+
+## Offene Punkte (Niels)
+- Name prüfen (Markenrecht, App Store). „Bauchgefühl“ ist ein Arbeitsname; im Store z. B. „Bauchgefühl: Schwanger essen“.
+- Datenschutz- und Hilfeseite: Name, Anschrift, E-Mail eintragen (gelb markiert).
+- App-ID, App in App Store Connect und die zwei Abos (Jahr, Monat) anlegen (wie in `docs/EINRICHTUNG.md`).
+- Ideal vor dem Start: kurzer Blick einer Hebamme auf die Lebensmittel-Liste (`lex.*` in den Texten).
+
+## Wünsche an den Kern
+- **Einmalkauf** (nicht verbrauchbar) neben den Abos in `Purchases`/`PaywallView`, z. B. `bauchgefuehl.pregnancy` „einmal für die ganze Schwangerschaft“ (Messlatte B2.4).
+- Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21).
+- „Ergebnis falsch? Melden“ als gemeinsamer Baustein (Messlatte B2.3), solange es keine Support-Adresse gibt, nur „Ergänzen und neu prüfen“.
+- Die Ampel-Anzeige ist eigene App-Ansicht (`Sources/Views/Components.swift`).
+
+## Datenblatt (Messlatte 3.0)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden nur diese Angaben übertragen, erst nach der Zustimmung,
+über den Vermittler (Cloudflare) an den KI-Dienst (OpenAI), ohne Namen und ohne Speicherung beim Vermittler:
+
+| Feld | Wann | Warum |
+| --- | --- | --- |
+| Foto vom Essen (verkleinert, ohne Ortsangaben) und ggf. Foto vom Etikett | bei jeder Prüfung | Auswertung |
+| Freitext „Was ist das?“ | nur wenn ausgefüllt | Auswertung |
+| Schwangerschaftswoche und Drittel (z. B. „23+4 (trimester 2)“) | wenn eingetragen | Hinweise je Drittel |
+| Ernährungsform (vegetarisch, vegan, pescetarisch) | wenn gewählt | passende Alternativen |
+| Toxoplasmose-Status (nur „immun“ oder „nicht immun“) | wenn gewählt | Erklärung bei rohem Fleisch; ändert die Stufe nicht, die Tabelle auf dem Gerät setzt rohes Fleisch immer auf Rot |
+| Koffein heute in mg | wenn über 0 | Hinweis auf den Tagesrest |
+| Sprache, Region | immer | Antwort in der richtigen Sprache |
+
+Nicht übertragen: Termin, Verlauf, Antworten auf die Gelb-Fragen, Folsäure-Tage, Abzeichen. Angaben, die das Urteil
+färben könnten, gehen nicht mit; die Antworten auf die Gelb-Fragen werden nur auf dem Gerät verrechnet.
+
+## Bedarfsblatt (Messlatte 3.0)
+
+- **Wer zahlt:** Schwangere, vor allem im ersten und zweiten Drittel, wenn die Unsicherheit am größten ist.
+- **Wie oft:** mehrmals pro Woche (Einkauf, Restaurant, Einladung), über etwa sechs bis neun Monate.
+- **Heutige Alternative:** kostenlose Liste von Gesund ins Leben, Hebamme, ChatGPT; Konkurrenz-Apps 10 bis 19 $/Monat.
+- **Passendes Modell:** Einmalkauf oder fester Zeitraum für die Schwangerschaft (V4). Der Kern kann das noch nicht;
+  bis dahin Jahr und Monat, kein Wochenabo. Gratis bleiben Liste, Koffein-Zähler, Erinnerung und Verlauf.
+- **Zurückstellen, wenn:** der Freigabetest ein falsches Grün zeigt, das sich mit der KI-Anweisung nicht beheben
+  lässt, oder Testpersonen die kostenlose Liste gleich gut finden. Die Entscheidung trifft der Inhaber.
+- Kaufquoten der Konkurrenz sind Annahmen, keine Belege.
+

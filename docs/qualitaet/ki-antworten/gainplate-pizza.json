@@ -1,0 +1,31 @@
+{
+ "foto": {
+  "title": "File:L&B Spumoni Gardens pizza (41436).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:L%26B_Spumoni_Gardens_pizza_(41436).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/L%26B_Spumoni_Gardens_pizza_%2841436%29.jpg/1280px-L%26B_Spumoni_Gardens_pizza_%2841436%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Tiefschichtige Pizza-Stücke",
+  "items": [
+   {
+    "name": "Pizza mit Tomatensauce und Käse",
+    "grams": 240,
+    "kcal": 620,
+    "protein_g": 28,
+    "carbs_g": 70,
+    "fat_g": 24
+   }
+  ],
+  "total": {
+   "kcal": 620,
+   "protein_g": 28,
+   "carbs_g": 70,
+   "fat_g": 24
+  },
+  "confidence": "medium",
+  "gain_tip": "Dazu ein Glas Milch trinken: +130 kcal und +7 g Protein.",
+  "note": "Die genaue Dicke und der Käseanteil sind im Foto nicht ganz klar."
+ }
+}

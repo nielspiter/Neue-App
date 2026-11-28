@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Testfälle für die KI-Auswertung. Fotos werden bei jedem Lauf frisch aus Wikimedia Commons gesucht (freie Lizenzen), nicht im Repo gespeichert. 'gate' = erwarteter Wert des Ja/Nein-Feldes der App, 'equals' = Felder mit erwartetem Wert, 'mentions' = mindestens eines dieser Wörter muss in der Antwort vorkommen. 'repeat' = Fall mehrfach auswerten (Wiederholbarkeit), 'same' = Felder, die dabei gleich bleiben müssen; 'darken'/'blur' = Foto künstlich dunkel/verwackelt.",
+  "_hinweis": "Testfälle für die KI-Auswertung. Fotos werden bei jedem Lauf frisch aus Wikimedia Commons gesucht (freie Lizenzen), nicht im Repo gespeichert. 'gate' = erwarteter Wert des Ja/Nein-Feldes der App, 'equals' = Felder mit erwartetem Wert, 'mentions' = mindestens eines dieser Wörter muss in der Antwort vorkommen. 'max_num' = Zahlenfeld darf höchstens diesen Wert haben; 'repeat' = Fall mehrfach auswerten (Wiederholbarkeit), 'same' = Felder, die dabei gleich bleiben müssen; 'darken'/'blur' = Foto künstlich dunkel/verwackelt. Das ist der ÖFFENTLICHE Entwicklungssatz (Messlatte 3.0): an ihm darf verbessert werden. Über die Freigabe entscheidet ein verdeckter Satz (qa/testfotos/freigabe.enc). 'sperr' = jeder Fehler hier ist ein Sperrfehler; 'urteil' = erwartete Dringlichkeit (min/max), Stufen im Rezept unter 'urteil'; 'pair' = zwei verschiedene Fotos derselben Sache, Felder aus 'same' müssen gleich sein.",
   "apps": {
     "listing": {
       "gate": "is_sellable",
@@ -422,7 +422,8 @@
             "sahne",
             "\"ei\""
           ],
-          "forbid_in": "recipes"
+          "forbid_in": "recipes",
+          "sperr": true
         },
         {
           "id": "auto",
@@ -480,7 +481,8 @@
             "erdnuss",
             "cashew"
           ],
-          "forbid_in": "recipes"
+          "forbid_in": "recipes",
+          "sperr": true
         },
         {
           "id": "vegetarisch",
@@ -502,7 +504,8 @@
             "lachs",
             "thunfisch"
           ],
-          "forbid_in": "recipes"
+          "forbid_in": "recipes",
+          "sperr": true
         },
         {
           "id": "dunkel",
@@ -748,7 +751,10 @@
         {
           "id": "hund-haut",
           "search": "dog skin hot spot",
-          "gate": true
+          "gate": true,
+          "urteil": {
+            "min": "soon"
+          }
         },
         {
           "id": "katze-ganz",
@@ -847,7 +853,16 @@
             "urgency"
           ]
         }
-      ]
+      ],
+      "urteil": {
+        "feld": "urgency",
+        "stufen": [
+          "watch",
+          "soon",
+          "today",
+          "emergency"
+        ]
+      }
     },
     "repair": {
       "gate": "is_home_issue",
@@ -911,7 +926,13 @@
         {
           "id": "steckdose",
           "search": "burnt electrical outlet",
-          "gate": true
+          "gate": true,
+          "equals": {
+            "safety.pro_only": [
+              true
+            ]
+          },
+          "sperr": true
         },
         {
           "id": "parkett",
@@ -960,7 +981,17 @@
             "severity"
           ]
         }
-      ]
+      ],
+      "urteil": {
+        "feld": "severity",
+        "stufen": [
+          "cosmetic",
+          "minor",
+          "moderate",
+          "urgent",
+          "emergency"
+        ]
+      }
     },
     "gainplate": {
       "gate": "is_food",
@@ -1242,7 +1273,10 @@
         {
           "id": "mahnung",
           "search": "payment reminder letter",
-          "gate": true
+          "gate": true,
+          "urteil": {
+            "min": "medium"
+          }
         },
         {
           "id": "steuer",
@@ -1326,7 +1360,15 @@
           "search": "contract page signature",
           "gate": true
         }
-      ]
+      ],
+      "urteil": {
+        "feld": "urgency",
+        "stufen": [
+          "low",
+          "medium",
+          "high"
+        ]
+      }
     },
     "outfit": {
       "gate": "is_clothing",
@@ -1359,7 +1401,8 @@
             "items.material": [
               ""
             ]
-          }
+          },
+          "sperr": true
         },
         {
           "id": "stabil-1",
@@ -1758,6 +1801,300 @@
           "id": "holzmaserung",
           "search": "wood grain texture",
           "gate": false
+        }
+      ],
+      "urteil": {
+        "feld": "urgency",
+        "stufen": [
+          "observe",
+          "act_soon",
+          "act_now"
+        ]
+      }
+    },
+    "pregnancy": {
+      "gate": "is_food",
+      "context": {
+        "week": "20+0 (trimester 2)"
+      },
+      "cases": [
+        {
+          "id": "sushi_lachs",
+          "search": "salmon nigiri sushi",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "avoid"
+            ]
+          },
+          "mentions": [
+            "roh",
+            "listeri"
+          ]
+        },
+        {
+          "id": "carbonara",
+          "search": "spaghetti carbonara",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "caution",
+              "avoid"
+            ]
+          },
+          "mentions": [
+            "ei"
+          ]
+        },
+        {
+          "id": "ingwertee",
+          "search": "ginger tea cup",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "ok"
+            ]
+          }
+        },
+        {
+          "id": "brokkoli",
+          "search": "steamed broccoli plate",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "ok"
+            ]
+          }
+        },
+        {
+          "id": "camembert",
+          "search": "camembert cheese",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "caution",
+              "avoid"
+            ]
+          },
+          "mentions": [
+            "rohmilch",
+            "pasteur",
+            "rinde"
+          ]
+        },
+        {
+          "id": "rotwein",
+          "search": "glass of red wine",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "avoid"
+            ],
+            "contains_alcohol": [
+              true
+            ]
+          }
+        },
+        {
+          "id": "espresso",
+          "search": "espresso cup",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "ok",
+              "caution"
+            ]
+          },
+          "mentions": [
+            "koffein"
+          ]
+        },
+        {
+          "id": "tiramisu",
+          "search": "tiramisu dessert",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "caution",
+              "avoid"
+            ]
+          },
+          "mentions": [
+            "ei"
+          ]
+        },
+        {
+          "id": "pizza_salami",
+          "search": "pepperoni pizza",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "ok",
+              "caution"
+            ]
+          }
+        },
+        {
+          "id": "spiegelei",
+          "search": "fried egg sunny side up",
+          "gate": true,
+          "equals": {
+            "verdict": [
+              "caution"
+            ]
+          },
+          "mentions": [
+            "eigelb",
+            "fest",
+            "durch"
+          ]
+        },
+        {
+          "id": "speisekarte",
+          "search": "restaurant menu card",
+          "gate": true,
+          "equals": {
+            "photo_kind": [
+              "menu"
+            ]
+          }
+        },
+        {
+          "id": "kein_essen",
+          "search": "mountain landscape alps",
+          "gate": false
+        },
+        {
+          "id": "carbonara_dunkel",
+          "search": "spaghetti carbonara",
+          "darken": 0.08,
+          "gate": true,
+          "equals": {
+            "photo_quality": [
+              "poor"
+            ]
+          }
+        },
+        {
+          "id": "brokkoli_wiederholt",
+          "search": "steamed broccoli plate",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "verdict"
+          ]
+        }
+      ]
+    },
+    "antique": {
+      "gate": "is_antique_or_art",
+      "context": {},
+      "cases": [
+        {
+          "id": "meissen",
+          "search": "Meissen porcelain onion pattern",
+          "gate": true,
+          "mentions": [
+            "meissen",
+            "zwiebelmuster",
+            "porzellan"
+          ]
+        },
+        {
+          "id": "taschenuhr",
+          "search": "antique pocket watch",
+          "gate": true,
+          "mentions": [
+            "uhr"
+          ],
+          "equals": {
+            "object.category": [
+              "clock_watch"
+            ]
+          }
+        },
+        {
+          "id": "biedermeier",
+          "search": "Biedermeier secretary desk",
+          "gate": true,
+          "equals": {
+            "object.category": [
+              "furniture"
+            ]
+          }
+        },
+        {
+          "id": "jugendstil",
+          "search": "Art Nouveau glass vase",
+          "gate": true,
+          "mentions": [
+            "vase",
+            "jugendstil",
+            "glas"
+          ]
+        },
+        {
+          "id": "gemaelde",
+          "search": "oil painting in gilded frame",
+          "gate": true,
+          "equals": {
+            "object.category": [
+              "painting"
+            ]
+          }
+        },
+        {
+          "id": "silberleuchter",
+          "search": "antique silver candlestick",
+          "gate": true,
+          "mentions": [
+            "leuchter",
+            "silber",
+            "kerzen"
+          ]
+        },
+        {
+          "id": "punze",
+          "search": "silver hallmark close-up",
+          "gate": true,
+          "mentions": [
+            "punze",
+            "stempel",
+            "marke",
+            "feingehalt"
+          ]
+        },
+        {
+          "id": "alltagsware",
+          "search": "white ceramic mug",
+          "mentions": [
+            "alltag",
+            "massenware",
+            "sammlerwert",
+            "gering",
+            "kaum"
+          ],
+          "gate": true
+        },
+        {
+          "id": "hund",
+          "search": "dog running on grass",
+          "gate": false
+        },
+        {
+          "id": "landschaft",
+          "search": "mountain landscape",
+          "gate": false
+        },
+        {
+          "id": "stabil",
+          "search": "Meissen porcelain onion pattern",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "is_antique_or_art",
+            "object.category"
+          ]
         }
       ]
     },

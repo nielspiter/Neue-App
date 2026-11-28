@@ -1,27 +1,63 @@
 # Soll-Konzept: Wiederwert
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B 12,5 + Soll 21,3)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B 12,5 + Soll 21,3) · Runde 1 (vorläufig, laut Code): 82 von 100
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `8e23c72` (App-Code `777d501`, 19:39 UTC) · 10 Bildschirmfotos, 6 davon neuer als der Code (20:34 UTC); Start, Teile, Einnahmen und Start dunkel sind von 19:08 UTC und zählen nicht neu
 
-Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
-Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
-zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+Erste Prüfung nach Fassung 3.0 (Kurzprüfung nach 2.0 am Stand `fcac965`: 50,0; wegen der neuen Fassung nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Status-Tabelle weiter unten ist veraltet (nennt noch das Wochen-Abo) und wurde nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl: 50,0 von 100** (bisher: 55) · Teil A 20,0 (21 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 17,5 (14 von 32)
+**Geprüfte Punktzahl (F3.0): 64,8 von 100** (Selbstbewertung des Strangs: ca. 82, zählt nicht) · Teil A 28,6 (30 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 23,8 (19 von 32)
 
-Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A12, A19, A20 |
+
+**Belegt und gut:** Bezahlseite mit echten Produktdaten (Jahr und Monat, 7 Tage gratis, erste Abbuchung mit Datum, Schließen, Wiederherstellen), kein Wochen-Abo. „KI-Schätzung: realistischer Verkaufspreis“ mit Spanne, „Recht sicher“ und Grund („Marke am Etikett gut lesbar“). Ehrlicher Datenschutz-Satz schon in der Begrüßung, Zustimmung mit Namen des KI-Dienstes, Kündigen im Profil, „Alle Preise sind Schätzungen“.
 
 **Die drei wichtigsten Mängel**
-1. „Realistischer Verkaufspreis“ und „Preisvergleich der Marktplätze“ klingen nach Marktdaten, es ist eine KI-Schätzung; keine Sicherheitsstufe im Ergebnis.
-2. „Deine Daten bleiben auf deinem iPhone“ in Begrüßung und Profil (Fotos), A17 offen; Wochenabo 2,99 € angelegt.
-3. Knopf „Teil bewerten“ verdeckt „Alle Daten löschen“ und Abzeichen; vier eigene Soll-Punkte offen (P6, V3, F3, F5); Ergebnis nicht korrigierbar (A11 offen).
+1. Der Preis ist weiter eine reine KI-Schätzung ohne Vergleichsverkäufe, und kein Lauf hat gemessen, wie weit sie danebenliegt. Auf dem Start steht groß „In deinen Teilen stecken etwa 108 €“. Für den Piloten liegt der Vorschlag „ohne Euro-Schätzung starten“ beim Inhaber; bis dahin bleibt A12 teilweise. Das Ergebnis im Foto ist ein Beispiel.
+2. Korrigieren und neu bewerten ist laut Strang gebaut, aber auf keinem Foto und in keinem genannten Test zu sehen (A11, P6 teilweise). Vier Fotos sind älter als der Code, darunter die dunkle Ansicht.
+3. Der Knopf „Teil bewerten“ verdeckt im Profil den Datenschutz-Abschnitt und auf dem Start eine Zeile. Die Bezahlseite zeigt vier Kacheln, ohne zu sagen, was gratis bleibt. Begrüßung und Zustimmung nennen nicht, dass bevorzugte Marktplätze und Verkaufsziel mitgeschickt werden (steht nur im Datenblatt).
 
+## Funktionsvergleich (Stand 2026-11-28)
 
-Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Wiederwert“ und „Gruppenübergreifende Lehren“.
-Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
+Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
+Kennzahl N5 heute: 8 von 16 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+
+- **Neu aus dem Vergleich:** Underpriced, SnapFlip und RKFY sind inzwischen deutsch und rechnen in Euro; Underpriced
+  zeigt erzielte eBay.de-Preise. „Deutsch und Euro“ allein ist kein Vorsprung mehr.
+- **Übernehmen (Muss):** Angaben berichtigen und neu rechnen; Urteil „Lohnt sich das Einstellen?“ oben im Ergebnis;
+  Sicherheitsstufe in Worten mit Grund; drei „weil“-Zeilen am Preis; Versand in „bleibt dir übrig“; Rückfrage bei
+  Unsicherheit; Prüfliste statt Echtheits-Urteil.
+- **Übernehmen (Kür):** „In deinem Schrank liegen noch … €“ auf dem Start; Einstellpreis und Untergrenze fürs
+  Verhandeln; Name eintippen statt Foto; Liste als Datei; Teilen-Karte; Neupreis-Zeile; „Das macht dein Teil besonders“.
+- **Grundsatzfrage:** echte eBay.de-Angebote neben der KI-Schätzung (Kern-Wunsch „Live-Preis“).
+- **Vorsprung, den keiner hat:** Ausmist-Runde mit Summe am Ende; Preis nach Geduld (vorhanden); Vinted richtig
+  gerechnet; Erinnerung mit Anlass; Schätzung gegen Erlös über alle Teile.
+- **Weglassen:** Kauf-Tipps und Wochenplan, öffentlicher Feed, freier KI-Chat, Läden-Karte, Farbtyp und Anprobe,
+  Echtheits-Urteil, Wochenabo und Zusatzkäufe.
+
+## 0. Fassung 3.0: Anspruch, Freigabetest, Bedarf
+
+**Anspruch (eng und prüfbar):** Private Verkäufer erfahren für ein Kleidungsstück in unter einer Minute, ob sich das Einstellen lohnt und auf welcher deutschen Plattform, mit einer Preisspanne, die in 8 von 10 Fällen die später erzielten Preise vergleichbarer Teile trifft. Stärkste Alternative: auf Vinted oder eBay.de nach verkauften Artikeln suchen (kostenlos, 5 bis 10 Minuten je Teil).
+
+**Freigabetest** (vor dem Einreichen auf verdeckten Fotos des Test-Strangs):
+- *Erkennbar:* Art des Teils, Farbe, sichtbare Mängel (Flecken, Pilling, Löcher), Marke und Größe nur bei lesbarem Etikett. Nicht erkennbar: Echtheit, Material ohne Etikett, Gerüche, verdeckte Mängel, tatsächliche Nachfrage.
+- *Schluss:* Preisspanne für den Privatverkauf, Urteil einzeln / Paket / spenden, passende Plattform. Nie: „echt“, „Originalware“, ein genauer Preis ohne Spanne, Marke ohne lesbares Etikett oder Logo.
+- *Sperrfehler:* Teure Marke ohne Hinweis auf Fälschungsgefahr als echt bepreisen; ein No-Name-Teil hoch bepreisen (Nutzer verliert Zeit, Käufer ärgern sich); Preis in Dollar.
+- *Zielwert:* Spanne enthält den mittleren erzielten Preis vergleichbarer Teile in 8 von 10 Fällen; Urteil „lohnt kaum“ bei No-Name-Basics in 9 von 10; kein einziger Fall „echt“ bei Luxusmarken. „Nicht beurteilbar“ (kein Kleidungsstück, Etikett unlesbar bei Luxusmarke) ist richtig.
+
+**Bedarfsblatt (Annahmen, Entscheidung beim Inhaber):** Wer: Privatleute beim Ausmisten (Frühjahr, Umzug, Kinder wachsen). Wie oft: in Wellen, 10 bis 40 Teile pro Ausmist-Runde, wenige Runden im Jahr. Heutige Alternative: verkaufte Artikel auf Vinted/eBay suchen (kostenlos) oder Underpriced/SnapFlip. Bezahlmodell: Monatsabo passt zur Welle, Jahresabo für Vielverkäufer; Einmalkauf eines Pakets (z. B. 30 Bewertungen) wäre ehrlicher für Gelegenheitsnutzer, Entscheidung beim Inhaber. Zurückstellen, wenn der Freigabetest die Spanne in weniger als 6 von 10 Fällen trifft oder Verkaufsklar die gleiche Aufgabe besser löst (dann zusammenlegen prüfen).
+
+**Datenblatt:** in `APP.md`. **Tabellen:** Gebühren der Marktplätze im Kern (`Marketplaces.feesAsOf`, Stand 11/2026, vor dem Einreichen prüfen).
+
+Alle Punktzahlen in dieser Datei sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei.
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -136,11 +172,37 @@ In der App:
 Wunsch an den Kern:
 5. Zustimmungs-Bildschirm vor dem ersten Foto mit Namen des KI-Dienstes (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); Mindestwartezeit von 2,4 s abschaltbar (A5); Knopf „Teil bewerten“ darf keine Inhalte verdecken (A19); Export der Liste und Erinnerung für liegende Inserate (A15, A17).
 
+## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
+
+Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 50,0. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 82**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.
+
+Umgesetzt:
+- Urteil „Lohnt sich das Einstellen?“ ganz oben (einzeln, als Paket, spenden), Schwellen 12 € und 5 € (`Selling.swift`, `SellVerdict`) – V3
+- Fester Hinweis bei oft gefälschten Marken (`Selling.oftenFaked`) – V4
+- Ergebnis korrigierbar: Marke, Größe, Material, Zustand ändern und neu bewerten (Kern `CorrectionSheet` + `reanalyze`) – P3, P6, A11
+- Sicherheitsstufe in Worten mit Grund (`ConfidenceBadge`, Stil Balken), „KI-Schätzung“ an der großen Zahl, `SourceNote` – P1, V2, A7, A13
+- „Vergleiche Preise auf den Marktplätzen“ ersetzt durch „Schätze den Wiederverkaufswert“, Vorteil „Einschätzung je Marktplatz“ – F4, A12
+- Satz zu Gebühren und Porto („dir bleibt fast der ganze Preis“) – P7 teilweise
+- Wochenabo gestrichen (`Recipe.swift`, `APP.md`, `docs/EINRICHTUNG.md`) – F3
+- Datenschutz-Satz ehrlich: Foto wird nur zur Auswertung übertragen – A17 teilweise
+- Falsches Motiv: Kern-Ablehnung mit Tipp (`rejection`) – A10
+- Abgrenzung zu Verkaufsklar in der Begrüßung: nur Kleidung, Schuhe, Taschen, Urteil je Teil – A20 teilweise
+
+Noch offen (nächste Runde):
+- A3, A4: Bezahlseite mit geladenen Abos fotografieren
+- A12: Testfotos mit Fallen (No-Name-Shirt, Luxus-Fälschung)
+- A19: Menüleiste verdeckt Inhalt (Kern-Runde 2)
+- A20: Überschneidung mit Verkaufsklar weiter beobachten
+- P7: Versand je Plattform als Zahl
+- F5: gleiche Spanne bei gleichem Foto messen
+- A15/A17: Export der Liste, Erinnerung für liegende Teile
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 55 | Ausgangswert, noch nichts geändert |
+| 1 | 2026-11-28 | ca. 82 (vorläufig) | siehe Abschnitt 7a |
 
 ## Neue Marktfunde (Runde 3, 2026-11-28 abends)
 

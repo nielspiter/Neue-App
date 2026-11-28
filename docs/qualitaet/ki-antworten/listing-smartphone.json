@@ -1,0 +1,125 @@
+{
+ "foto": {
+  "title": "File:Colored pen and smartphone on a table (Unsplash 36nRvt6EP2I).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Colored_pen_and_smartphone_on_a_table_(Unsplash_36nRvt6EP2I).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Colored_pen_and_smartphone_on_a_table_%28Unsplash_36nRvt6EP2I%29.jpg/1280px-Colored_pen_and_smartphone_on_a_table_%28Unsplash_36nRvt6EP2I%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Bild ist kein eindeutig verkaufbares Einzelobjekt zu sehen, sondern vor allem eine Szene mit einer Person und einem Smartphone in der Hand.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein sellbares Einzelobjekt erkennbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein sellbares Einzelobjekt erkennbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein sellbares Einzelobjekt erkennbar."
+   }
+  ],
+  "best_market": "vinted",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein einzelner verkaufbarer Gegenstand klar erkennbar.\nEs ist vor allem eine Szene mit einer Person und einem Smartphone zu sehen.\nBitte laden Sie Fotos vom eigentlichen Artikel hoch.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein eindeutig verkaufbarer Artikel zu erkennen, sondern eine Szene mit einer Person und einem Smartphone.\nBitte fügen Sie klare Fotos des eigentlichen Gegenstands hinzu.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Bild ist kein klarer Verkaufsgegenstand erkennbar.\nZustand: Nicht beurteilbar\nDetails: Bitte Fotos des eigentlichen Artikels hochladen.\nLieferumfang: Nur das, was auf den Bildern eindeutig zu sehen ist.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Keine Verpackung nötig, da kein verkaufbarer Artikel erkennbar ist."
+  },
+  "photo_check": {
+   "score": 5,
+   "good": [
+    "Stimmungsvolle Aufnahme",
+    "Das Bild ist scharf genug"
+   ],
+   "missing": [
+    "Eindeutiges Foto des Artikels",
+    "Nahaufnahme von Details oder Typenschild",
+    "Fotos von Vorder- und Rückseite"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Was genau wird verkauft?",
+    "answer": "Auf dem Foto ist kein klarer Artikel erkennbar. Bitte den eigentlichen Gegenstand separat fotografieren."
+   },
+   {
+    "question": "Ist der Zustand bekannt?",
+    "answer": "Nein, der Zustand des eigentlichen Artikels ist auf diesem Bild nicht beurteilbar."
+   },
+   {
+    "question": "Gibt es Zubehör?",
+    "answer": "Das ist auf dem Foto nicht erkennbar. Ich schaue gern nach, wenn Sie den Artikel zeigen."
+   }
+  ],
+  "search_query": "kein artikel erkennbar",
+  "missing_info": [
+   "Welcher Gegenstand soll verkauft werden?",
+   "Fotos des Artikels aus mehreren Perspektiven",
+   "Zustand und eventuelle Mängel"
+  ],
+  "sale_warning": "",
+  "note": "Es ist nur eine Szene zu sehen, kein eindeutig verkaufbares Produkt."
+ }
+}

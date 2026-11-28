@@ -1,42 +1,59 @@
 # Soll-Konzept: <App-Name>
 
-Stand: <Datum> · Messlatte-Fassung: <Nr.> · Punktzahl: <0 bis 100>
+> Ab Messlatte 3.2 gehört in jedes Soll zusätzlich ein **Vorlagen-Blatt** (Nr. 34: Vorlage-Apps, übernommene Funktionen und Abläufe mit Stand, weggelassene Nachteile, eigene Zusätze) und die **Hauptaufgabe mit Tippern bis zum Ziel und Übergabe** (Nr. 33).
 
-Quelle der Marktdaten: `docs/branche/<Datei>.md`, Abschnitt dieser App.
+Stand: <Datum> · Messlatte-Fassung: <Nr.> · Code-Stand: <Commit> · Punktzahl: <0 bis 100, geprüft von wem> ·
+Vermerk: Vorsprung ungeprüft / von Menschen bestätigt
 
-## 1. Für wen und wofür (ein Satz)
+Quellen: `docs/branche/<Datei>.md`, Funktionstabelle `docs/branche/funktionen/<App>.md`, `docs/ZAHLUNGSBEREITSCHAFT.md`.
 
-## 2. Die drei stärksten Konkurrenten
+## 1. Anspruch (ein enger, prüfbarer Satz)
 
-| App | Größte Stärke | Größte Schwäche |
-| --- | --- | --- |
+Für wen, welche Aufgabe, woran man misst, dass wir besser sind. Stärkste Alternative (auch kostenlos oder ohne App).
 
-## 3. Pflicht (ohne das wirkt die App unfertig)
+## 2. Bedarfsblatt: Wer zahlt wofür
 
-| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+Wer zahlt · der Moment · wie oft kommt er vor · heutige Alternative und ihr Preis · Abo, Einmalkauf oder Paket ·
+Belegstärke (stark, mittel, dünn) · bei welchem Ergebnis wird die App zurückgestellt.
+
+## 3. Freigabetest
+
+- Erkennbar: was ein Foto zeigt und was nicht.
+- Schluss: was die App daraus folgern darf und was nie.
+- Sperrfehler: welcher Fehler die Einreichung sperrt.
+- Zielwert der Genauigkeit; wann „nicht beurteilbar“ die richtige Antwort ist.
+
+## 4. Die stärksten Konkurrenten und Alternativen
+
+| App oder Weg | Größte Stärke | Größte Schwäche | Beleg |
 | --- | --- | --- | --- |
-| P1 | | | offen / teilweise / erfüllt |
 
-## 4. Vorsprung (zwei bis vier Punkte, sichtbar besser als die Konkurrenz)
+## 5. Pflicht (ohne das wirkt die App unfertig)
 
-| Nr. | Punkt | Woran ein Test es erkennt | Stand |
-| --- | --- | --- | --- |
-| V1 | | | |
+| Nr. | Punkt | Woran ein Test es erkennt | Stand | Beleg (Code, Foto, gemessen, Menschen) |
+| --- | --- | --- | --- | --- |
 
-## 5. Vermeiden (bekannte Fehler der Nische)
+## 6. Vorsprung (zwei bis vier Punkte, sichtbar besser)
 
-| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
-| --- | --- | --- | --- |
-| F1 | | | |
+| Nr. | Punkt | Woran ein Test es erkennt | Stand | Beleg |
+| --- | --- | --- | --- | --- |
 
-## 6. Punktzahl
+## 7. Vermeiden (bekannte Fehler der Nische)
 
-- Allgemeine Messlatte (Teil A, 40 Punkte): 
-- Nische (Teil B, 20 Punkte): 
-- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): 
-- Offene Pflichtpunkte: 
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand | Beleg |
+| --- | --- | --- | --- | --- |
 
-## 7. Verlauf der Runden
+## 8. Datenblatt (auch in `APP.md`)
 
-| Runde | Datum | Punktzahl | Was besser wurde |
-| --- | --- | --- | --- |
+Jedes Feld, das das iPhone verlässt: was, wann, an wen. Tabellen mit Quelle, Stand und Ablaufdatum.
+
+## 9. Punktzahl
+
+- Teil A (40): · Teil B (20): · Eigenes Soll, Abschnitte 5 bis 7 (40):
+- Offene Sperrpunkte: · Nicht geprüft: · Durchgefallen:
+- Selbstnote (vorläufig) und geprüfte Zahl getrennt ausweisen.
+
+## 10. Verlauf der Runden
+
+| Runde | Datum | Fassung | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- | --- |

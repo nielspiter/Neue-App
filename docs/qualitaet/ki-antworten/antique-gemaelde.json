@@ -1,0 +1,133 @@
+{
+ "foto": {
+  "title": "File:Gale Turnbull Afternoon in Cagnes Painting 1922.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gale_Turnbull_Afternoon_in_Cagnes_Painting_1922.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Gale_Turnbull_Afternoon_in_Cagnes_Painting_1922.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Ölbild einer mediterranen Dorf- oder Gartenszene",
+   "category": "painting",
+   "material": "Öl auf Leinwand oder Karton, gerahmt",
+   "maker": "",
+   "style": "modernistisch, naiv/expressiv",
+   "origin": ""
+  },
+  "identification": {
+   "confidence": "low",
+   "reason": "Das Motiv ist als gemaltes Landschafts- bzw. Gartensujet erkennbar; eine Signatur oder ein lesbarer Künstlerhinweis ist auf dem Foto nicht sichtbar."
+  },
+  "alternatives": [
+   {
+    "title": "Unsigniertes dekoratives Landschaftsbild",
+    "why": "Die lockere Malweise und der Goldrahmen passen auch zu einem dekorativen, späteren Bild ohne bekannten Künstler."
+   },
+   {
+    "title": "Naive/expressive Moderne des 20. Jahrhunderts",
+    "why": "Die vereinfachten Formen und flächige Farbgebung könnten zu einem kleineren modernen Atelierbild passen."
+   }
+  ],
+  "period": {
+   "label": "20. Jahrhundert, vermutlich Mitte bis später",
+   "year_from": 1940,
+   "year_to": 1980,
+   "confidence": "low"
+  },
+  "period_reason": "Die Malweise, die Farbigkeit und der Rahmen wirken eher nach einem 20.-jährigen Atelier- oder Dekorationsbild als nach älterer akademischer Malerei.",
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+   "Keine lesbare Signatur oder Beschriftung erkennbar.",
+   "Die Malerei wirkt handgemacht, aber ein Foto allein reicht nicht zur Einordnung von Künstler oder Alter.",
+   "Der prunkvolle Rahmen kann deutlich älter oder auch später ergänzt sein."
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "signature",
+    "title": "Signatur unten rechts/links suchen",
+    "where": "Am unteren Bildrand und in den Ecken der Malfläche",
+    "why": "Eine lesbare Signatur kann die Zuschreibung und den Wert stark verändern.",
+    "status": "not_visible"
+   },
+   {
+    "id": "label",
+    "title": "Rückseite auf Etikett oder Stempel prüfen",
+    "where": "Auf der Rückpappe, am Keilrahmen und am Rahmenrücken",
+    "why": "Galerieetiketten, Ausstellungsaufkleber oder Werknummern helfen bei Datierung und Herkunft.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Träger und Aufbau prüfen",
+    "where": "Rückseite: Leinwand, Karton oder Holzplatte; Kanten und Befestigung",
+    "why": "Der Bildträger ist wichtig für die Datierung und für die Frage, ob es ein Original oder eine spätere Reproduktion ist.",
+    "status": "not_visible"
+   },
+   {
+    "id": "damage",
+    "title": "Rahmen auf Restaurierungen prüfen",
+    "where": "An den Ecken, Ornamenten und Vergoldung des Rahmens",
+    "why": "Ausbesserungen, Verluste oder ersetztete Teile beeinflussen den Gesamtwert deutlich.",
+    "status": "unclear"
+   },
+   {
+    "id": "wear",
+    "title": "Abnutzung der Oberfläche ansehen",
+    "where": "Im Bildzentrum und an hellen Farbfeldern",
+    "why": "Altersschmutz, Krakelee oder Retuschen können auf Alter und Zustand hinweisen.",
+    "status": "unclear"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [
+    "Mögliche leichte Verschmutzung und altersbedingte Abnutzung; aus dem Foto keine sicheren größeren Schäden erkennbar."
+   ],
+   "summary": "Vom Foto her insgesamt ordentlich, aber die Oberfläche und der Rahmen sind nur eingeschränkt beurteilbar."
+  },
+  "value": {
+   "low": 50,
+   "typical": 150,
+   "high": 300,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Schätzung aus dem Foto für ein unsigniertes, dekoratives bis sammelwürdiges Gemälde ohne gesicherten Künstlernamen; vergleichbare private Verkaufspreise in Deutschland liegen bei solchen Bildern meist im niedrigen dreistelligen oder zweistelligen Bereich.",
+  "dealer_price": {
+   "low": 150,
+   "high": 500
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 150,
+    "high": 300
+   },
+   "used": {
+    "low": 50,
+    "high": 150
+   },
+   "damaged": {
+    "low": 20,
+    "high": 80
+   }
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Ohne lesbare Signatur und ohne gesicherten Künstler ist eine teure Fachbegutachtung meist nicht wirtschaftlich.",
+   "expert": "none"
+  },
+  "selling": {
+   "best_channel": "online_auction",
+   "note": "Am ehesten über eine Online-Auktion oder lokalen Privatverkauf, weil der Wert vor allem vom ansprechenden Gesamtbild abhängt."
+  },
+  "care_tips": [
+   "Nicht den alten Rahmen oder die Oberfläche selbst reinigen oder übermalen.",
+   "Nicht hinter Glas dicht lagern, wenn die Rückseite feucht werden könnte.",
+   "Vor direkter Sonne und starker Wärme schützen."
+  ],
+  "search_query": "unsigniertes Landschaftsbild Öl Rahmen",
+  "note": "Die genaue Einordnung bleibt unsicher, weil weder Signatur noch Rückseite sichtbar sind."
+ }
+}

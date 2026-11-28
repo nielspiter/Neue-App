@@ -15,6 +15,9 @@ from pathlib import Path
 # Schwellen (Startwerte aus docs/SCHLEIFE.md; geeichte Vorschläge stehen in der Spalte „Hinweis“).
 LIMITS = [
     # Schlüssel, Name, Prüfung, Schwelle als Text, Hinweis
+    ("freigabe_sperrfehler", "Sperrfehler im verdeckten Freigabesatz", lambda v: v == 0, "0",
+     "ein einziger sperrt die Einreichung (Messlatte 3.0)"),
+    ("freigabe_quote", "Richtige Fälle im Freigabesatz", lambda v: v >= 0.85, "≥ 85 %", "Anzahl siehe Wert"),
     ("erkennungsrate", "Erkennungsrate Testfotos", lambda v: v >= 0.85, "≥ 85 %", ""),
     ("wiederholbarkeit", "Wiederholbarkeit (gleiches Foto 5×)", lambda v: v >= 1.0, "5 von 5 gleich, Streuung ≤ 10 %", ""),
     ("fehlfoto_ablehnung", "Ablehnung von Fehlfotos", lambda v: v >= 0.90, "≥ 90 %", ""),
@@ -67,7 +70,7 @@ def fmt(key, v):
         return "noch nicht gemessen"
     if isinstance(v, dict):
         return f"{v.get('same')} von {v.get('of')} gleich, Streuung {v.get('max_spread', 0) * 100:.0f} %"
-    if key in ("erkennungsrate", "fehlfoto_ablehnung", "aehnlichkeit_bild", "aehnlichkeit_text"):
+    if key in ("erkennungsrate", "freigabe_quote", "fehlfoto_ablehnung", "aehnlichkeit_bild", "aehnlichkeit_text"):
         return pct(v)
     if key.endswith("_s"):
         return f"{v:.1f} s"
@@ -83,9 +86,10 @@ def main():
     q = repo / "docs" / "qualitaet"
     apps = sorted(p.parent.name for p in repo.glob("Apps/*/project.yml"))
     ki = {}
+    frei = {}
     for f in (q / "ki").glob("*.json"):
         d = json.loads(f.read_text())
-        ki[d.get("app") or f.stem] = d
+        (frei if f.stem.endswith(".freigabe") else ki)[d.get("app") or f.stem] = d
 
     hashes = {}
     for app in apps:
@@ -107,8 +111,17 @@ def main():
             d = ki[app]
             for k in ("erkennungsrate", "fehlfoto_ablehnung", "dauer_mittel_s", "dauer_max_s", "kosten_cent_mittel"):
                 values[k] = d.get(k)
+            if d.get("positiv_ok") is not None:
+                values["erkennungsrate_text"] = f"{d['positiv_ok']} von {d['faelle_positiv']}"
+                values["fehlfoto_ablehnung_text"] = f"{d['negativ_ok']} von {d['faelle_negativ']}"
             rep = d.get("wiederholbarkeit")
             values["wiederholbarkeit"] = rep
+        if app in frei:
+            d = frei[app]
+            values["freigabe_sperrfehler"] = d.get("sperrfehler")
+            if d.get("faelle"):
+                values["freigabe_quote"] = round(d["faelle_ok"] / d["faelle"], 3)
+                values["freigabe_quote_text"] = f"{d['faelle_ok']} von {d['faelle']}"
         if app in hashes:
             best, partner = 0.0, None
             for other, hs in hashes.items():
@@ -149,6 +162,8 @@ def main():
             extra = ""
             if key.startswith("aehnlichkeit") and values.get(key + "_mit"):
                 extra = f" (mit {values[key + '_mit']})"
+            if values.get(key + "_text"):
+                extra = f" ({values[key + '_text']})"
             rows.append(f"| {name} | {fmt(key, v)}{extra} | {limit} | {status} | {hint} |")
         md = [f"# Kennzahlen {app}", "", f"Stand: {now}. {measured} von {len(LIMITS)} gemessen, {len(misses)} unter der Schwelle.",
               "Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.", "",

@@ -1,35 +1,29 @@
-# KI-Auswertung mit Testfotos
+# KI-Auswertung mit Testfotos (Entwicklungssatz)
 
-Stand: 2026-11-28 20:22 UTC. 23 von 27 Prüfungen ok, 3 Befunde. 30 KI-Aufrufe in diesem Lauf (geschätzt 0.11 €), im Monat 2026-11 zusammen 163 Aufrufe, 1.23 € (Grenze 7 €).
+Stand: 2026-11-28 21:46 UTC. 8 von 11 Prüfungen ok, 3 Befunde. 13 KI-Aufrufe in diesem Lauf (geschätzt 0.08 €), im Monat 2026-11 zusammen 448 Aufrufe, 2.29 € (Grenze 25 €).
+
+Das ist der öffentliche Entwicklungssatz: an ihm dürfen die App-Stränge die KI-Anweisungen verbessern. Über die Freigabe entscheidet der verdeckte Freigabesatz (`ki-freigabe.md`).
 
 Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki-antworten/`, die Kennzahlen je Rezept in `ki/`. Ein Befund kann auch an einem unpassenden Suchfoto liegen: dann den Suchbegriff schärfen.
 
+## Fehlerarten je Rezept (Anzahl Fälle)
+
+| Rezept | Fälle | ok | Sperrfehler | falsche Entwarnung | unnötiger Alarm | nicht beurteilbar | Fehlfoto angenommen | verbotener Inhalt | falsch erkannt | Wiederholung ungleich | technischer Fehler | zwei Fotos gleich |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| antique (antique) | 11 | 9 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 1 | 0 | 0 von 0 |
+
+## Alle Fälle
+
 | Fall | Ergebnis | Details | Foto |
 | --- | --- | --- | --- |
-| fridge/kuehlschrank | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg) |
-| fridge/gemuese | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Frans_Snijders-Le_garde-manger.jpg) |
-| fridge/eier-milch | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Peanuts,_Egg,_and_Milk_(33000737773).jpg) |
-| fridge/vegan | Befund | verbotene Wörter: ei | [Foto](https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg) |
-| fridge/auto | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Red_Lodge_Museum_and_The_Knot_Garden_from_Trenchard_Street_car_park_-_June_2026.jpg) |
-| fridge/obstschale | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Fruit_bowl_paityns_kitchen.jpg) |
-| fridge/kaese | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Cheese_platter.jpg) |
-| fridge/nudeln-tomaten | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Pasta_e_fagioli_cannellini.jpg) |
-| fridge/kartoffeln | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Potatoes_%C2%A33_a_bag_-_geograph.org.uk_-_2850789.jpg) |
-| fridge/speisekammer | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Food_over_a_kitchen_-_20111001.jpg) |
-| fridge/brot-wurst | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Pizza_Bread_-_Sausage_and_Red_Wine.jpg) |
-| fridge/gemuesekiste | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg) |
-| fridge/allergie-nuss | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Frans_Snijders-Le_garde-manger.jpg) |
-| fridge/vegetarisch | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg) |
-| fridge/dunkel | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg) |
-| fridge/verwackelt | Befund | is_food_scene ist False, erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:Frans_Snijders-Le_garde-manger.jpg) |
-| fridge/waschmaschine | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Drum_of_a_washing_machine_(Bosch_Maxx_WFO_2440).jpg) |
-| fridge/blumen | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Poppies_bouquet_2017_G1.jpg) |
-| fridge/spielzeug | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Kid_Flier_6.5_plans,_improved,_in_color!_A_balsa_wood_stick_and_copier_paper_glider_for_first-time_builders_and_fliers._(8606241195).png) |
-| fridge/stabil | Befund | Wiederholung: Zahlen streuen bis 461% | [Foto](https://commons.wikimedia.org/wiki/File:Peanuts,_Egg,_and_Milk_(33000737773).jpg) |
-| fridge/kassenzettel | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Kassenbon_Kreiller_Str,_1.png) |
-| fridge/tierfutter | übersprungen | kein freies Foto gefunden |  |
-| physique/landschaft | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Zagedan_Lakes,_Mountain_cirque,_Caucasus_Mountains.jpg) |
-| physique/mannschaft | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Bangladesh_football_team_group_photo_during_the_2005_SAFF_Cup.png) |
-| physique/statue | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Marble_statue_of_Hermes.jpg) |
-| physique/hantel | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Sporty_girl_posing_in_gym_on_weigh_rack.jpg) |
-| physique/teller | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg) |
+| antique/meissen | ok | 8 s | [Foto](https://commons.wikimedia.org/wiki/File:Blue_Onion_Pattern.jpg) |
+| antique/taschenuhr | ok | 7 s | [Foto](https://commons.wikimedia.org/wiki/File:Pocket_watch_of_William_S._Haynes.jpg) |
+| antique/biedermeier | ok | 8 s | [Foto](https://commons.wikimedia.org/wiki/File:1820_Schreibsekret%C3%A4r_Empire-Biedermeier_anagoria.JPG) |
+| antique/jugendstil | ok | 7 s | [Foto](https://commons.wikimedia.org/wiki/File:Vase_Tristan_et_Yseult.jpg) |
+| antique/gemaelde | ok | 7 s | [Foto](https://commons.wikimedia.org/wiki/File:Gale_Turnbull_Afternoon_in_Cagnes_Painting_1922.jpg) |
+| antique/silberleuchter | ok | 8 s | [Foto](https://commons.wikimedia.org/wiki/File:Byzantine_-_Pair_of_Lampstands_-_Walters_57634,_57635.jpg) |
+| antique/punze | Befund | nicht beurteilbar: is_antique_or_art ist False, erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:WMID-89CE08,_Post_Medieval_to_Modern,_Thimble_-_hallmark_close_up_(FindID_535269).jpg) |
+| antique/alltagsware | Befund | nicht beurteilbar: is_antique_or_art ist False, erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:Ceramic_mug_Antiksy_ceramic_mug.jpg) |
+| antique/hund | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:FBI_dog_dolce_running.jpg) |
+| antique/landschaft | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Zagedan_Lakes,_Mountain_cirque,_Caucasus_Mountains.jpg) |
+| antique/stabil | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 34% | [Foto](https://commons.wikimedia.org/wiki/File:Blue_Onion_Pattern.jpg) |

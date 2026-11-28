@@ -1,0 +1,74 @@
+{
+ "foto": {
+  "title": "File:Strapless evening dresses with hoop skirt - rear view with lacing in the back.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Strapless_evening_dresses_with_hoop_skirt_-_rear_view_with_lacing_in_the_back.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Strapless_evening_dresses_with_hoop_skirt_-_rear_view_with_lacing_in_the_back.jpg/1280px-Strapless_evening_dresses_with_hoop_skirt_-_rear_view_with_lacing_in_the_back.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Grünes trägerloses Abendkleid",
+    "category": "dress",
+    "color_name": "Olivgrün",
+    "color_hex": "#6B7A2A",
+    "pattern": "plain",
+    "material": "",
+    "formality": 5,
+    "warmth": "light",
+    "occasions": [
+     "festive",
+     "date"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "festive",
+  "rating": {
+   "verdict": "Eleganter Blickfang",
+   "colors": "strong",
+   "coherence": "strong",
+   "occasion_match": "strong",
+   "colors_why": "Das Olivgrün wirkt harmonisch und hat einen edlen, einheitlichen Look.",
+   "coherence_why": "Schnitt, Stoffglanz und die lange Silhouette passen sehr stimmig zusammen.",
+   "occasion_why": "Das Kleid wirkt klar festlich und passt gut zu einem besonderen Anlass.",
+   "confidence": "high",
+   "summary": "Ein ausdrucksstarkes, festliches Outfit mit sehr stimmiger Wirkung. Die Farbe und der glänzende Stoff setzen das Kleid schön in Szene."
+  },
+  "strengths": [
+   "Die Farbe wirkt ruhig und edel.",
+   "Der glänzende Stoff gibt dem Kleid Präsenz.",
+   "Die lange Silhouette macht das Outfit sehr festlich."
+  ],
+  "improvements": [
+   {
+    "tip": "Für einen noch weicheren Fest-Look könnten zarte Schmuckstücke ergänzt werden.",
+    "swap_from": "",
+    "swap_to": "feiner Schmuck"
+   },
+   {
+    "tip": "Wenn du es moderner wirken lassen möchtest, passt eine schlichte Clutch gut dazu.",
+    "swap_from": "",
+    "swap_to": "schlichte Clutch"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "schwarze Sandaletten",
+    "idea": "für einen eleganten Abendlook"
+   },
+   {
+    "owned_piece": "feine Ohrringe",
+    "idea": "als dezenter Akzent"
+   },
+   {
+    "owned_piece": "schlichte Clutch",
+    "idea": "für einen festlichen Abschluss"
+   }
+  ],
+  "care_tip": "Den Stoff am besten vorsichtig reinigen und nicht stark wringen, damit der Glanz erhalten bleibt.",
+  "note": ""
+ }
+}

@@ -7,6 +7,8 @@ struct CardAnalysis: Codable, Equatable {
     var isTradingCard: Bool
     var card: CardFacts
     var identificationConfidence: String
+    /// Andere Ausgaben, die es sein könnten (nur bei unsicherer Erkennung; ältere Antworten: fehlt).
+    var alternatives: [CardCandidate]?
     var condition: CardCondition
     var price: PriceEstimate
     var markets: [MarketQuote]
@@ -18,7 +20,7 @@ struct CardAnalysis: Codable, Equatable {
     var note: String
 
     enum CodingKeys: String, CodingKey {
-        case isTradingCard = "is_trading_card", card, identificationConfidence = "identification_confidence", condition, price
+        case isTradingCard = "is_trading_card", card, identificationConfidence = "identification_confidence", alternatives, condition, price
         case markets, bestMarket = "best_market", grading, authenticity, careTips = "care_tips", searchQuery = "search_query", note
     }
 
@@ -30,6 +32,23 @@ struct CardAnalysis: Codable, Equatable {
     var bestSearchQuery: String {
         let query = searchQuery.trimmingCharacters(in: .whitespaces)
         return query.isEmpty ? [card.name, card.setName, card.number].filter { !$0.isEmpty }.joined(separator: " ") : query
+    }
+}
+
+/// Eine andere mögliche Ausgabe der Karte, zum Antippen.
+struct CardCandidate: Codable, Equatable, Hashable {
+    var name: String
+    var setName: String
+    var number: String
+    var variant: String
+
+    enum CodingKeys: String, CodingKey {
+        case name, setName = "set_name", number, variant
+    }
+
+    /// Kurzer Text, z. B. "Glurak · Basis-Set · 4/102 · Holo".
+    var label: String {
+        [name, setName, number, variant].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
@@ -56,6 +75,12 @@ struct CardFacts: Codable, Equatable {
     var lookupName: String {
         let english = nameEn.trimmingCharacters(in: .whitespaces)
         return english.isEmpty ? name : english
+    }
+
+    /// Englische Ausgabe? (Live-Preise der Datenbanken gelten für englische Karten.)
+    var isEnglishPrint: Bool {
+        let lowered = language.lowercased().trimmingCharacters(in: .whitespaces)
+        return lowered.isEmpty || ["english", "englisch", "en", "eng"].contains(lowered)
     }
 
     /// Glänzende Ausführung (wichtig für den Marktpreis).

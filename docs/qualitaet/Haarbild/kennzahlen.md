@@ -1,10 +1,12 @@
 # Kennzahlen Haarbild
 
-Stand: 2026-11-28 20:22 UTC. 1 von 16 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-28 21:46 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
+| Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | noch nicht gemessen | ≥ 85 % | offen |  |
 | Wiederholbarkeit (gleiches Foto 5×) | noch nicht gemessen | 5 von 5 gleich, Streuung ≤ 10 % | offen |  |
 | Ablehnung von Fehlfotos | noch nicht gemessen | ≥ 90 % | offen |  |
@@ -19,5 +21,5 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Abgeschnitten bei größter Schrift | noch nicht gemessen | 0 | offen |  |
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
-| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | noch nicht gemessen | < 90 % (vorläufig) | offen | Grenzwert nach erster Messung festlegen |
-| Gleiche Sätze wie die ähnlichste Schwester-App | 1 % (mit Formwerk) | < 15 % (vorläufig) | erfüllt |  |
+| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 66 % (mit Haltungscheck) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
+| Gleiche Sätze wie die ähnlichste Schwester-App | 1 % (mit Farbsaison) | < 15 % (vorläufig) | erfüllt |  |

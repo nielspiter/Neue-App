@@ -1,0 +1,126 @@
+{
+ "foto": {
+  "title": "File:Man playing an acoustic brazilian guitar (Violão) on Marco Zero Square, Refice, Pernambuco, Brazil.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Man_playing_an_acoustic_brazilian_guitar_(Viol%C3%A3o)_on_Marco_Zero_Square,_Refice,_Pernambuco,_Brazil.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Man_playing_an_acoustic_brazilian_guitar_%28Viol%C3%A3o%29_on_Marco_Zero_Square%2C_Refice%2C_Pernambuco%2C_Brazil.jpg/1280px-Man_playing_an_acoustic_brazilian_guitar_%28Viol%C3%A3o%29_on_Marco_Zero_Square%2C_Refice%2C_Pernambuco%2C_Brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist keine eindeutig verkaufbare Ware erkennbar, sondern eine Nahaufnahme einer Hand an einem Saiteninstrument.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Bitte weitere Fotos vom gesamten Gegenstand hochladen, damit Versand und Verpackung eingeschätzt werden können."
+  },
+  "photo_check": {
+   "score": 5,
+   "good": [
+    "Starker Fokus auf das Objekt",
+    "Gute Detailansicht"
+   ],
+   "missing": [
+    "Gesamtansicht des Gegenstands",
+    "Foto von Marke oder Typenschild",
+    "Fotos von Vorder- und Rückseite"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Was ist genau zu verkaufen?",
+    "answer": "Auf dem Foto ist der eigentliche Gegenstand nicht eindeutig erkennbar. Bitte ein Gesamtfoto nachreichen."
+   },
+   {
+    "question": "Gibt es Marke oder Modell?",
+    "answer": "Das ist auf dem Bild nicht lesbar. Ich schaue gern nach, wenn ein Foto vom Typenschild vorhanden ist."
+   },
+   {
+    "question": "Ist der Zustand bekannt?",
+    "answer": "Der Zustand lässt sich aus diesem Foto nicht sicher beurteilen. Bitte weitere Bilder senden."
+   }
+  ],
+  "search_query": "Saiteninstrument",
+  "missing_info": [
+   "Was ist genau zu verkaufen?",
+   "Marke und Modell",
+   "Gesamtansicht",
+   "Zustand/Funktion"
+  ],
+  "sale_warning": "",
+  "note": "Das Bild zeigt nur eine Detailaufnahme; das Verkaufsobjekt lässt sich nicht sicher bestimmen."
+ }
+}

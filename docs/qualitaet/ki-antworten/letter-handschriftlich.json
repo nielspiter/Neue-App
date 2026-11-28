@@ -1,0 +1,55 @@
+{
+ "foto": {
+  "title": "File:Handwritten Letter of Resignation.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Handwritten_Letter_of_Resignation.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Handwritten_Letter_of_Resignation.jpg/1280px-Handwritten_Letter_of_Resignation.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_letter": false,
+  "sender": {
+   "name": "",
+   "kind": "other"
+  },
+  "subject": "",
+  "letter_date": "",
+  "letter_type": "other",
+  "summary": "Auf dem Foto ist kein offizieller Brief zu sehen. Man sieht eine Person, die einen Umschlag oder Zettel mit dem englischen Text „Letter of Resignation“ beschreibt oder beschriftet.",
+  "key_points": [],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Foto prüfen",
+    "detail": "Bitte lade ein Foto von dem echten Schreiben hoch, am besten die ganze Vorderseite mit Absender, Datum und Text."
+   },
+   {
+    "title": "Alle Seiten senden",
+    "detail": "Wenn es mehr als eine Seite gibt, schicke bitte auch die Rückseite oder Anlagen mit."
+   },
+   {
+    "title": "Dann erklären lassen",
+    "detail": "Sobald das richtige Schreiben sichtbar ist, kann ich es für dich in einfachem Deutsch erklären."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": ""
+  },
+  "note": "Das Bild zeigt kein Behörden- oder Firmenbrief, sondern eine allgemeine Szene mit englischem Text."
+ }
+}

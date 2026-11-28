@@ -1,0 +1,79 @@
+{
+ "foto": {
+  "title": "File:Moldy Shower - Black Mold Growth in Bathroom (46195388355).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_(46195388355).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_%2846195388355%29.jpg/1280px-Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_%2846195388355%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_wall_issue": true,
+  "finding": {
+   "kind": "mold",
+   "title": "Schwarzer Schimmelstreifen an der Kante",
+   "summary": "An der unteren Kante der Oberfläche ist ein dunkler, punktförmiger Belag in einer länglichen Linie zu sehen. Das wirkt typisch für Schimmelwachstum auf einer feuchten, kühlen Stelle.",
+   "look": "Schwarze, fleckige Punkte in bandförmiger Anordnung; teils fein flaumig, teils als dunkle Sprenkel auf hellem Untergrund."
+  },
+  "mold_likely": true,
+  "area_cm2": 120,
+  "depth": "surface",
+  "surface": "paint",
+  "causes": [
+   {
+    "cause": "thermal_bridge",
+    "likelihood": 55,
+    "reason": "Die Besiedelung sitzt direkt an einer Kante, wo die Oberfläche oft kälter ist und Kondenswasser entstehen kann."
+   },
+   {
+    "cause": "ventilation",
+    "likelihood": 30,
+    "reason": "Solche schmalen Schimmellinien entstehen häufig bei zu hoher Raumluftfeuchte und wenig Luftaustausch."
+   },
+   {
+    "cause": "leak",
+    "likelihood": 15,
+    "reason": "Wenn die Stelle wieder nass wird oder größer wird, kann auch eine kleine Undichtigkeit an der angrenzenden Bauteilkante mitwirken."
+   }
+  ],
+  "urgency": "act_soon",
+  "health_note": "Schimmelsporen können Allergien und Atemwegsbeschwerden auslösen. Babys, kleine Kinder, Schwangere, ältere Menschen sowie Personen mit Asthma, Allergien oder geschwächtem Immunsystem sollten Abstand halten und die Stelle nicht selbst reinigen.",
+  "immediate_steps": [
+   "Die Stelle heute mit einem Foto und einem Maßstab dokumentieren.",
+   "Die Raumluft mehrmals täglich 5 bis 10 Minuten stoßlüften.",
+   "Wenn möglich Möbel oder Vorhänge etwas von der betroffenen Wand/Kante abrücken.",
+   "Prüfen, ob die Stelle nach Duschen, Kochen oder nachts feuchter wird."
+  ],
+  "removal": {
+   "diy_ok": true,
+   "steps": [
+    "FFP2-Maske, Handschuhe und möglichst Schutzbrille anziehen.",
+    "Die Stelle leicht anfeuchten, damit keine Sporen aufgewirbelt werden.",
+    "Mit 70 bis 80 % Ethanol oder einem geeigneten Mittel für mineralische Untergründe sorgfältig abwischen.",
+    "Tücher und Einwegmaterial doppelt verpacken und entsorgen.",
+    "Anschließend gut trocknen lassen und die Stelle in den nächsten Tagen beobachten."
+   ],
+   "materials": [
+    "FFP2-Maske",
+    "Einmalhandschuhe",
+    "Schutzbrille",
+    "70 bis 80 % Ethanol (Spiritus) oder geeignetes Reinigungsmittel",
+    "Einweg-Tücher",
+    "Abfallbeutel zum Doppeltverpacken"
+   ],
+   "avoid": [
+    "Nicht trocken abbürsten oder ohne HEPA-Filter absaugen.",
+    "Kein Essig auf Putz oder mineralischem Untergrund verwenden.",
+    "Nicht einfach überstreichen, bevor die Ursache geklärt ist."
+   ]
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "Wenn Sie mieten, sollten Sie Feuchte- und Schimmelschäden dem Vermieter schriftlich melden, am besten mit Fotos und Datum. Größere Arbeiten sollten Sie nicht eigenständig beginnen.",
+  "defect_description": "An einer inneren Kante/Unterseite der Oberfläche ist ein schmaler, dunkler Fleckenstreifen sichtbar. Der Befall wirkt punktförmig bis leicht flaumig und zieht sich über eine längliche Zone von ungefähr 120 cm².",
+  "recheck_days": 7,
+  "confidence": "high",
+  "note": "Auf dem Foto ist nur die Kante zu sehen; für die Ursache wäre ein Bild der ganzen Ecke bzw. der Umgebung hilfreich."
+ }
+}

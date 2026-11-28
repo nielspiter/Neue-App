@@ -1,0 +1,169 @@
+{
+ "foto": {
+  "title": "File:A backpack with trekking poles and shoes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_backpack_with_trekking_poles_and_shoes.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/A_backpack_with_trekking_poles_and_shoes.jpg/1280px-A_backpack_with_trekking_poles_and_shoes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Wanderrucksack mit Trekkingstöcken",
+   "brand": "",
+   "model": "",
+   "kind": "sports",
+   "condition": "good",
+   "condition_note": "Der Rucksack und die Trekkingstöcke wirken gebraucht, mit normalen Gebrauchsspuren, ohne erkennbare starke Schäden.",
+   "details": [
+    {
+     "label": "Farbe",
+     "value": "Schwarz mit blauen Details"
+    },
+    {
+     "label": "Typ",
+     "value": "Wanderrucksack / Trekkingrucksack"
+    },
+    {
+     "label": "Extras",
+     "value": "2 Trekkingstöcke"
+    },
+    {
+     "label": "Einsatz",
+     "value": "Wandern, Trekking, Outdoor"
+    }
+   ],
+   "flaws": [
+    "Gebrauchsspuren sichtbar"
+   ],
+   "included": [
+    "Rucksack",
+    "2 Trekkingstöcke"
+   ]
+  },
+  "price": {
+   "low": 30,
+   "typical": 45,
+   "high": 60,
+   "currency": "EUR"
+  },
+  "asking_price": 49,
+  "min_price": 30,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 30,
+    "typical": 42,
+    "high": 55,
+    "sell_days": 10,
+    "note": "Für Outdoor- und Sportkäufer auf Vinted gut verkäuflich, wenn der Zustand sauber ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 35,
+    "typical": 45,
+    "high": 60,
+    "sell_days": 14,
+    "note": "Als Abholungspaket mit Rucksack und Stöcken auf Kleinanzeigen meist gut passend."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 28,
+    "typical": 40,
+    "high": 55,
+    "sell_days": 16,
+    "note": "Bundesweit verkäuflich, aber ohne bekannte Marke eher im mittleren Preisbereich."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "great",
+    "title": "Wanderrucksack mit Trekkingstöcken",
+    "description": "Verkaufe einen gebrauchten Wanderrucksack in Schwarz/Blau mit 2 Trekkingstöcken.\nDer Rucksack wirkt gepflegt und hat normale Gebrauchsspuren.\nIdeal für Wandern, Trekking und Outdoor.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren.",
+    "category": "Sport > Outdoor > Wanderrucksäcke",
+    "condition_label": "Gut",
+    "keywords": [
+     "wanderrucksack",
+     "trekking",
+     "outdoor",
+     "rucksack",
+     "stöcke"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Wanderrucksack mit 2 Trekkingstöcken",
+    "description": "Verkaufe einen gebrauchten Wanderrucksack in Schwarz/Blau zusammen mit 2 Trekkingstöcken.\nDer Zustand ist gebraucht; normale Gebrauchsspuren sind sichtbar.\nInklusive: Rucksack und beide Trekkingstöcke.\nAbholung möglich, Versand nach Absprache.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Freizeit, Hobby & Nachbarschaft > Sport & Camping > Campingausrüstung",
+    "condition_label": "Gut",
+    "keywords": [
+     "wanderrucksack",
+     "trekkingstöcke",
+     "outdoor",
+     "rucksack"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "ok",
+    "title": "Wanderrucksack schwarz blau mit 2 trekkingstöcken gebraucht",
+    "description": "Verkaufe einen gebrauchten Wanderrucksack mit 2 Trekkingstöcken.\nZustand: Gebraucht, normale Gebrauchsspuren sichtbar.\nDetails: Schwarz/blau, geeignet für Wandern und Trekking.\nLieferumfang: Rucksack und 2 Trekkingstöcke.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sport > Camping & Wandern > Rucksäcke",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "wanderrucksack",
+     "trekkingstöcke",
+     "rucksack",
+     "outdoor",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "parcel",
+   "weight_kg": 2.5,
+   "packing_tip": "Die Trekkingstöcke zusammenschieben und zusammen mit dem Rucksack gut mit Luftpolsterfolie oder Papier im Karton fixieren."
+  },
+  "photo_check": {
+   "score": 58,
+   "good": [
+    "Der Hauptartikel ist klar erkennbar.",
+    "Zubehör ist direkt mit im Bild.",
+    "Der Zustand wirkt insgesamt nachvollziehbar."
+   ],
+   "missing": [
+    "Foto der Vorderseite des Rucksacks gerade von vorn",
+    "Foto von eventuellen Etiketten oder Marke innen",
+    "Nahaufnahme möglicher Abnutzung an Boden und Gurten"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist eine Marke erkennbar?",
+    "answer": "Auf dem Foto ist keine Marke eindeutig lesbar. Ich schaue gern noch einmal nach dem Etikett."
+   },
+   {
+    "question": "Sind alle Reißverschlüsse und Schnallen da?",
+    "answer": "Auf dem Foto sind mehrere Gurte und Schnallen zu sehen. Ich prüfe das gern noch einmal im Detail."
+   },
+   {
+    "question": "Sind die Trekkingstöcke höhenverstellbar?",
+    "answer": "Das lässt sich auf dem Foto nicht sicher erkennen. Ich schaue gern nach und melde mich."
+   },
+   {
+    "question": "Gibt es Schäden am Rucksack?",
+    "answer": "Es sind normale Gebrauchsspuren sichtbar, starke Beschädigungen fallen auf dem Foto nicht auf."
+   }
+  ],
+  "search_query": "Wanderrucksack Trekkingstöcke",
+  "missing_info": [
+   "Marke/Hersteller am Etikett",
+   "Sind die Trekkingstöcke höhenverstellbar?",
+   "Funktionieren alle Reißverschlüsse?"
+  ],
+  "sale_warning": "",
+  "note": "Marke und genaue Ausstattung sind auf dem Foto nicht erkennbar, daher konservativ bepreist."
+ }
+}
