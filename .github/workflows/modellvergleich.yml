@@ -1,0 +1,70 @@
+# Modellvergleich (Messlatte 3.2 Nr. 24/25): Rotstift und Wiederwert mit mehreren Modellen, Bildschärfen und ohne Rezept.
+# Start: qa/modellvergleich/anfrage.txt auf dem Test-Zweig ändern. Kostenbremse im Skript (budget_eur in faelle.json).
+# Rezepte aus dem Sammelzweig, Modell-/Schärfe-Schalter aus dem Kern-Stand (nur in der CI zusammengesetzt, nichts eingecheckt).
+name: Modellvergleich
+
+on:
+  push:
+    branches: [claude/project-thread-3eas0q]
+    paths: ["qa/modellvergleich/anfrage.txt"]
+
+concurrency:
+  group: modellvergleich
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  vergleichen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      SAMMEL: claude/project-thread-hebc7k
+      KERN: claude/project-thread-vw10q6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vermittler zusammensetzen und vier Varianten starten
+        run: |
+          [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
+          git fetch -q origin "$SAMMEL" "$KERN"
+          rm -rf proxy && git checkout "origin/$SAMMEL" -- proxy
+          for f in src/index.ts src/providers/openai.ts src/providers/types.ts src/recipes/types.ts; do
+            git show "origin/$KERN:proxy/$f" > "proxy/$f"
+          done
+          # Starke Modelle denken länger: Zeitgrenze des Vermittlers nur hier anheben.
+          sed -i 's/timeout: 45_000/timeout: 280_000/' proxy/src/providers/openai.ts
+          cd proxy && npm ci --silent && npm run registry && cd ..
+          start() { PORT=$1 OPENAI_MODEL=$2 DETAIL=$3 nohup node --experimental-strip-types qa/modellvergleich/proxy.ts > "proxy-$1.log" 2>&1 &
+                    for i in $(seq 1 20); do curl -fsS "http://127.0.0.1:$1/health" >/dev/null && return 0; sleep 1; done; cat "proxy-$1.log"; return 1; }
+          start 8791 gpt-5.4-mini auto
+          start 8792 gpt-5.4-mini high
+          start 8793 gpt-6.1-terra high
+          start 8794 gpt-6.2-astra high
+          echo 'PORTS={"A heute": 8791, "B mini scharf": 8792, "C terra scharf": 8793, "D astra scharf": 8794}' >> "$GITHUB_ENV"
+      - name: Schulheft-Seiten erzeugen
+        run: |
+          pip install --quiet pillow
+          python3 scripts/qa_synth_schule.py "$RUNNER_TEMP/synth" "$RUNNER_TEMP/schriften"
+          echo "SYNTH_DIR=$RUNNER_TEMP/synth" >> "$GITHUB_ENV"
+      - name: Vergleichen
+        run: python3 scripts/qa_modellvergleich.py .
+      - name: Ergebnis ins Repo legen
+        if: always()
+        run: |
+          tail -n 5 proxy-*.log || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/qualitaet/modellvergleich docs/qualitaet/kosten.md docs/qualitaet/ki-budget.json
+          git commit -qm "Modellvergleich: Ergebnis [skip ci]" || exit 0
+          for i in 1 2 3 4; do
+            git pull -q --rebase -X theirs origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
