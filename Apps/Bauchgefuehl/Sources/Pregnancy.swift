@@ -6,6 +6,7 @@ import PhotoCore
 enum Pregnancy {
     static let dueKey = "bauch.dueDate"
     static let dietKey = "bauch.diet"
+    static let toxoKey = "bauch.toxo"
 
     /// Geburtstermin aus der angegebenen Woche (vollendete Wochen, z. B. 12 = "12+0").
     static func dueDate(fromWeek week: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
@@ -165,6 +166,8 @@ enum SafetyRules {
         }
         if let net = KeywordNet.level(for: analysis.dishName) { verdict = max(verdict, net) }
         if analysis.containsAlcohol { verdict = max(verdict, .avoid) }
+        // "Nichts gefunden" ist nie Grün, wenn die KI selbst unsicher ist (Messlatte A12).
+        if analysis.confidence == "low" { verdict = max(verdict, .caution) }
         if analysis.caffeineMg > 0, caffeineToday + analysis.caffeineMg > Caffeine.dailyLimit {
             verdict = max(verdict, .caution)
         }

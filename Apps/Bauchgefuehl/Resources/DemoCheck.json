@@ -5,11 +5,37 @@
   "dish_name": "Spaghetti Carbonara",
   "verdict": "caution",
   "verdict_reason": "Die Soße wird oft nur mit warmem Ei gebunden, das Ei ist dann nicht durchgegart.",
+  "confidence": "medium",
+  "label_text": "",
   "items": [
-    {"name": "Ei in der Soße", "status": "caution", "risk": "raw_egg", "reason": "In Carbonara stockt das Ei oft nur leicht, so können Salmonellen überleben.", "safer_option": "Soße so lange erhitzen, bis das Ei fest ist, oder eine Variante mit Sahne wählen."},
-    {"name": "Speck (Pancetta)", "status": "ok", "risk": "none", "reason": "Knusprig gebraten ist Speck durcherhitzt.", "safer_option": ""},
-    {"name": "Parmesan", "status": "ok", "risk": "listeria", "reason": "Lang gereifter Hartkäse gilt als unbedenklich, auch aus Rohmilch.", "safer_option": "Die Rinde nicht mitessen."},
-    {"name": "Spaghetti", "status": "ok", "risk": "none", "reason": "Gekochte Nudeln sind unproblematisch.", "safer_option": ""}
+    {
+      "name": "Ei in der Soße",
+      "status": "caution",
+      "risk": "raw_egg",
+      "reason": "In Carbonara stockt das Ei oft nur leicht, so können Salmonellen überleben.",
+      "safer_option": "Soße so lange erhitzen, bis das Ei fest ist, oder eine Variante mit Sahne wählen."
+    },
+    {
+      "name": "Speck (Pancetta)",
+      "status": "ok",
+      "risk": "none",
+      "reason": "Knusprig gebraten ist Speck durcherhitzt.",
+      "safer_option": ""
+    },
+    {
+      "name": "Parmesan",
+      "status": "ok",
+      "risk": "listeria",
+      "reason": "Lang gereifter Hartkäse gilt als unbedenklich, auch aus Rohmilch.",
+      "safer_option": "Die Rinde nicht mitessen."
+    },
+    {
+      "name": "Spaghetti",
+      "status": "ok",
+      "risk": "none",
+      "reason": "Gekochte Nudeln sind unproblematisch.",
+      "safer_option": ""
+    }
   ],
   "caffeine_mg": 0,
   "contains_alcohol": false,
@@ -21,8 +47,14 @@
     "Frag im Restaurant, ob die Soße mit durchgegartem Ei gemacht wird."
   ],
   "good_for_you": [
-    {"nutrient": "protein", "note": "Ei, Speck und Käse liefern viel Eiweiß."},
-    {"nutrient": "calcium", "note": "Parmesan bringt Calcium für Knochen und Zähne."}
+    {
+      "nutrient": "protein",
+      "note": "Ei, Speck und Käse liefern viel Eiweiß."
+    },
+    {
+      "nutrient": "calcium",
+      "note": "Parmesan bringt Calcium für Knochen und Zähne."
+    }
   ],
   "note": ""
 }

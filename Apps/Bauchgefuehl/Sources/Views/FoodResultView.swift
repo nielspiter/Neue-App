@@ -38,6 +38,10 @@ struct FoodResultView: View {
                 if analysis.isUsable {
                     CheckDetailContent(analysis: analysis, verdict: verdict, photo: images.first, caffeineToday: caffeineToday)
                     if analysis.caffeineMg > 0 { caffeineCard }
+                    Button(action: onRetake) {
+                        Label(T("result.correct"), systemImage: "square.and.pencil")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                    }
                     SourceNote()
                 } else {
                     unusable
@@ -129,6 +133,7 @@ struct CheckDetailContent: View {
 
     private var items: [FoodItem] { SafetyRules.sortedItems(analysis) }
     private var aiVerdict: Verdict { Verdict(raw: analysis.verdict) }
+    private var confidenceKey: String { ["high", "medium", "low"].contains(analysis.confidence) ? analysis.confidence : "low" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -139,6 +144,7 @@ struct CheckDetailContent: View {
                     .foregroundStyle(.secondary)
             }
             itemsCard
+            if !analysis.labelText.isEmpty { labelCard }
             if !analysis.makeItSafe.isEmpty {
                 listCard(title: T("result.safe.title"), symbol: "flame.fill", lines: analysis.makeItSafe)
             }
@@ -184,8 +190,11 @@ struct CheckDetailContent: View {
                 .font(theme.font(.body))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            if analysis.containsAlcohol {
-                InfoPill(T("result.alcohol"), systemImage: "wineglass", tint: Verdict.avoid.color)
+            HStack(spacing: 8) {
+                InfoPill(T("confidence.\(confidenceKey)"), systemImage: "gauge.with.dots.needle.33percent", tint: .secondary)
+                if analysis.containsAlcohol {
+                    InfoPill(T("result.alcohol"), systemImage: "wineglass", tint: Verdict.avoid.color)
+                }
             }
         }
         .frame(maxWidth: .infinity)
@@ -219,6 +228,25 @@ struct CheckDetailContent: View {
                     if index < items.count - 1 { Divider() }
                 }
             }
+        }
+    }
+
+    private var labelCard: some View {
+        Card {
+            DisclosureGroup {
+                Text(analysis.labelText)
+                    .font(.system(.footnote, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8)
+                Text(T("result.label.hint"))
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 4)
+            } label: {
+                Label(T("result.label.title"), systemImage: "text.viewfinder").font(theme.heading(.headline))
+            }
+            .tint(.primary)
         }
     }
 

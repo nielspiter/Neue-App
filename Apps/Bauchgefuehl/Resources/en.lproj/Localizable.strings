@@ -292,3 +292,17 @@
 "demo.s.cheese" = "Camembert from the fridge aisle";
 "demo.s.soup" = "Lentil soup";
 "demo.s.tiramisu" = "Tiramisu";
+
+/* Runde 1 nach Messlatte */
+"q.welcome.b4" = "Your photo is only sent briefly for the analysis and is not stored. Everything else stays on your iPhone.";
+"result.correct" = "Something wrong? Add details and check again";
+"result.label.title" = "Text read from the label";
+"result.label.hint" = "Compare the text with the package. If something is missing, take a closer photo of the label.";
+"confidence.high" = "Confidence: high";
+"confidence.medium" = "Confidence: medium";
+"confidence.low" = "Confidence: low";
+"profile.toxo" = "Toxoplasmosis test";
+"profile.toxo.footer" = "Your toxoplasmosis result is in your maternity records. Raw meat stays off limits anyway because of listeria and salmonella.";
+"toxo.unknown" = "Don't know";
+"toxo.immune" = "Antibodies found";
+"toxo.not_immune" = "No antibodies";

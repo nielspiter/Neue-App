@@ -8,6 +8,7 @@ struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @AppStorage(Pregnancy.dueKey) private var dueRaw: Double = 0
     @AppStorage(Pregnancy.dietKey) private var diet = "mixed"
+    @AppStorage(Pregnancy.toxoKey) private var toxo = "unknown"
     @AppStorage(SupplementLog.reminderKey) private var reminder = false
     @AppStorage(SupplementLog.reminderHourKey) private var reminderHour = 8
 
@@ -40,10 +41,15 @@ struct ProfileScreen: View {
                         Text(T("diet.vegetarian")).tag("vegetarian")
                         Text(T("diet.vegan")).tag("vegan")
                     }
+                    Picker(T("profile.toxo"), selection: $toxo) {
+                        Text(T("toxo.unknown")).tag("unknown")
+                        Text(T("toxo.immune")).tag("immune")
+                        Text(T("toxo.not_immune")).tag("not_immune")
+                    }
                 } header: {
                     Text(T("profile.pregnancy"))
                 } footer: {
-                    Text(T("profile.due.footer"))
+                    Text(T("profile.due.footer") + " " + T("profile.toxo.footer"))
                 }
                 Section {
                     Toggle(T("profile.reminder"), isOn: $reminder)
@@ -90,6 +96,6 @@ struct ProfileScreen: View {
         reminder = false
         Reminders.cancel([SupplementLog.reminderID])
         let defaults = UserDefaults.standard
-        [Pregnancy.dueKey, Pregnancy.dietKey, SupplementLog.key, SupplementLog.reminderHourKey].forEach { defaults.removeObject(forKey: $0) }
+        [Pregnancy.dueKey, Pregnancy.dietKey, Pregnancy.toxoKey, SupplementLog.key, SupplementLog.reminderHourKey].forEach { defaults.removeObject(forKey: $0) }
     }
 }

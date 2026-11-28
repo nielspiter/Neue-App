@@ -39,7 +39,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "bauchgefuehl.premium.yearly",
             monthlyID: "bauchgefuehl.premium.monthly",
-            weeklyID: "bauchgefuehl.premium.weekly",
             trialDays: 7
         ),
         legal: LegalLinks(
@@ -84,6 +83,11 @@ enum AppRecipe {
                 case "pescetarian": context["diet"] = "pescetarian"
                 default: break
                 }
+                switch UserDefaults.standard.string(forKey: Pregnancy.toxoKey) {
+                case "immune": context["toxoplasmosis"] = "immune (antibodies found)"
+                case "not_immune": context["toxoplasmosis"] = "not immune"
+                default: break
+                }
                 if caffeineToday > 0 { context["caffeine_today_mg"] = String(caffeineToday) }
                 return context
             }
@@ -104,7 +108,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "heart.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "heart.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3"), T("q.welcome.b4")])
             ),
             OnboardingQuestion(
                 id: "week", title: T("q.week.title"), subtitle: T("q.week.sub"),

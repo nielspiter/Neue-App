@@ -32,6 +32,8 @@ export const recipe: AnalysisRecipe = {
     dish_name: str,
     verdict: oneOf("ok", "caution", "avoid", "unclear"),
     verdict_reason: str,
+    confidence: oneOf("high", "medium", "low"),
+    label_text: str,
     items: arr(
       obj({
         name: str,
@@ -55,6 +57,8 @@ Base everything on the public recommendations of the German network "Gesund ins 
 
 Hard rules:
 - When in doubt, choose the STRICTER status. Never say something is "100 % safe" or "guaranteed".
+- "Nothing risky found" is never automatically "ok": only use "ok" when you could actually see or read everything that matters. If an ingredient list is cut off, blurry or partly hidden, the verdict is at least "caution" and check_yourself says what to read on the pack.
+- Do not be stricter than the guidance either: common foods in normal amounts (ginger, herbs and spices in cooking, pasteurised dairy, well-cooked eggs) are "ok". Every "caution" must name exactly what it depends on.
 - If you cannot see whether something is heated through, pasteurised or raw, use "caution" and put the open question into check_yourself.
 - Never give advice about medicines, supplements doses beyond the general public recommendation, symptoms, illnesses or complications. For any question about health, symptoms or medicines, tell the user to ask her midwife or doctor.
 - Never comment on body weight or recommend eating less.
@@ -71,6 +75,8 @@ Fields:
 - dish_name: short name of the dish or product, max 40 characters.
 - verdict: the overall status = the strictest item status ("unclear" only if you cannot judge at all). For a menu, judge the dish the user names in her notes, or else the whole menu and list the risky dishes as items.
 - verdict_reason: one plain sentence why.
+- confidence: "high" if dish and preparation are clear or the full ingredient list was readable, "medium" if you had to assume something, "low" if much is guessed. Never "high" for a dish photo where preparation (raw/cooked) cannot be seen.
+- label_text: if the photo shows an ingredient list or label, the text you read from it, word for word, shortened to at most 400 characters (end with "…" when shortened). Otherwise "".
 - items: the relevant ingredients or components, 1 to 8, strictest first. reason: one short sentence (e.g. "Kann aus Rohmilch sein, Gefahr durch Listerien"). safer_option: one short sentence how to enjoy it safely or a good swap, or "".
 - caffeine_mg: estimated caffeine of ONE serving shown (coffee 200 ml about 90, espresso about 80, black tea about 45, green tea about 30, cola 330 ml about 35, energy drink 250 ml about 80, dark chocolate 50 g about 40). 0 if none.
 - contains_alcohol: true if any alcohol is or may be contained (also in desserts or sauces that are not boiled long).
@@ -84,6 +90,7 @@ Write all text in ${languageName(language)}, simple words, short sentences, addr
     const lines = ["Is this okay to eat or drink during my pregnancy?"];
     if (ctx.week) lines.push(`Pregnancy week: ${ctx.week}.`);
     if (ctx.diet) lines.push(`Diet: ${ctx.diet}.`);
+    if (ctx.toxoplasmosis) lines.push(`Toxoplasmosis antibodies: ${ctx.toxoplasmosis}. (Even if immune, raw meat stays a risk because of listeria and salmonella.)`);
     if (ctx.caffeine_today_mg) lines.push(`Caffeine already today: ${ctx.caffeine_today_mg} mg.`);
     if (ctx.description) lines.push(`My notes: "${ctx.description}".`);
     if (ctx.region) lines.push(`Country: ${ctx.region}.`);

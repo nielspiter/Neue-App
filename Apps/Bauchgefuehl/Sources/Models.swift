@@ -10,6 +10,8 @@ struct FoodCheckAnalysis: Codable, Equatable {
     var dishName: String
     var verdict: String
     var verdictReason: String
+    var confidence: String
+    var labelText: String
     var items: [FoodItem]
     var caffeineMg: Int
     var containsAlcohol: Bool
@@ -20,7 +22,7 @@ struct FoodCheckAnalysis: Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", photoKind = "photo_kind", photoQuality = "photo_quality", dishName = "dish_name"
-        case verdict, verdictReason = "verdict_reason", items, caffeineMg = "caffeine_mg"
+        case verdict, verdictReason = "verdict_reason", confidence, labelText = "label_text", items, caffeineMg = "caffeine_mg"
         case containsAlcohol = "contains_alcohol", makeItSafe = "make_it_safe", checkYourself = "check_yourself"
         case goodForYou = "good_for_you", note
     }

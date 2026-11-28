@@ -292,3 +292,17 @@
 "demo.s.cheese" = "Camembert aus dem Kühlregal";
 "demo.s.soup" = "Linsensuppe";
 "demo.s.tiramisu" = "Tiramisu";
+
+/* Runde 1 nach Messlatte */
+"q.welcome.b4" = "Dein Foto wird nur zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"result.correct" = "Stimmt etwas nicht? Ergänzen und neu prüfen";
+"result.label.title" = "Gelesener Text vom Etikett";
+"result.label.hint" = "Vergleiche den Text mit der Packung. Fehlt etwas, fotografiere das Etikett näher.";
+"confidence.high" = "Sicherheit: hoch";
+"confidence.medium" = "Sicherheit: mittel";
+"confidence.low" = "Sicherheit: gering";
+"profile.toxo" = "Toxoplasmose-Test";
+"profile.toxo.footer" = "Das Ergebnis des Toxoplasmose-Tests steht im Mutterpass. Rohes Fleisch bleibt trotzdem tabu, wegen Listerien und Salmonellen.";
+"toxo.unknown" = "Weiß ich nicht";
+"toxo.immune" = "Antikörper vorhanden";
+"toxo.not_immune" = "Keine Antikörper";

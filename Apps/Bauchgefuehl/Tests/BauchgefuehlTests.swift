@@ -68,6 +68,16 @@ final class BauchgefuehlTests: XCTestCase {
         XCTAssertEqual(SafetyRules.finalVerdict(analysis, caffeineToday: 150), .caution)
     }
 
+    func testLowConfidenceIsNeverGreen() throws {
+        var analysis = try demo()
+        analysis.verdict = "ok"
+        analysis.items = [item("Müsliriegel", "ok")]
+        analysis.confidence = "medium"
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis), .ok)
+        analysis.confidence = "low"
+        XCTAssertEqual(SafetyRules.finalVerdict(analysis), .caution)
+    }
+
     func testUnknownStatusCountsAsCaution() {
         XCTAssertEqual(Verdict(raw: "maybe"), .caution)
         XCTAssertEqual(SafetyRules.itemVerdict(item("Etwas", "unclear")), .caution)
