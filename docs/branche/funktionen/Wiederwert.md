@@ -9,7 +9,7 @@ Stand 2026-11-28 · Methode, Kürzel und Noten: `README.md` in diesem Ordner · 
    nennen Vinted. Alle drei sind winzig (2 bis 15 Bewertungen), aber sie zeigen: „deutsch“ allein ist kein Vorsprung mehr.
 2. **Die zwei besten Ideen der Nische fehlen uns:** sichtbare Belege neben dem Preis (Bidstitch, Underpriced) und ein
    Urteil in einem Wort (ThriftAI, Underpriced, SnapFlip). Beides ist Muss.
-3. **Unser stärkster eigener Baustein** ist an keiner fremden Store-Seite zu sehen: drei Preise nach Geduld
+3. **Unser stärkster eigener Baustein** fehlt bei allen zwölf Wert-Scannern: drei Preise nach Geduld
    („Schnell / Realistisch / Mit Geduld“) und die Empfehlung je deutscher Plattform. Das ausbauen.
 4. **Die ganze Nische richtet sich an Händler** (im Laden kaufen, teurer verkaufen). Niemand bedient die Person, die
    den eigenen Schrank ausmistet. Das ist unsere Zielperson und der eigentliche freie Platz.
@@ -69,7 +69,7 @@ und `docs/screenshots/Wiederwert-*.jpg`.
 
 | Nr. | Funktion | Wer hat sie (Note, Beleg) | Beste Umsetzung | Wir heute | Urteil |
 | --- | --- | --- | --- | --- | --- |
-| 11 ★ | Preisspanne statt einer Zahl | UP 3 (F: Spanne mit Median), TA 2, TD 2, FS 2, SF 2 (S: niedrig, typisch, hoch) | Underpriced | ja, sogar besser: drei Preise nach Geduld (schnell, realistisch, mit Geduld) | haben wir, **Vorsprung:** hat sonst niemand |
+| 11 ★ | Preisspanne statt einer Zahl | UP 3 (F: Spanne mit Median), TA 2, TD 2, FS 2, SF 2 (S: niedrig, typisch, hoch) | Underpriced | ja, sogar besser: drei Preise nach Geduld (schnell, realistisch, mit Geduld) | haben wir, **Vorsprung:** unter den Wert-Scannern hat das niemand (nur die Inserat-App VintSnap bietet „schnell, fair, maximal“) |
 | 12 ★ | Angabe, wie sicher die Schätzung ist | UP 3 (S), BS 2 (F: Punkte „Very high“; B: lag bei Fälschungen falsch), PS 1 (S: hoch, mittel, niedrig; B: „acts 90% confident“ und liegt falsch) | Underpriced | teilweise (nur Fragezeichen bei unsicherer Marke) | **übernehmen**, in Worten und mit Grund („unsicher, weil das Etikett fehlt“) |
 | 13 ★ | Beleg und Begründung am Preis | BS 3 (S: „A price is worthless without its evidence“, F: Etiketten und Nähte hinter dem Preis), UP 3 (F: Vergleichs-Treffer mit Bild, Preis, Datum), TW 2 (S: Begründung je Preis) | Bidstitch für die Begründung, Underpriced für die Vergleichstreffer | teilweise (Grund je Plattform und Zustand, nicht am Preis) | **übernehmen:** drei „weil“-Zeilen direkt unter dem Preis |
 | 14 ★ | Echte Marktdaten neben der KI-Zahl | UP 3 (S, F: erzielte Preise und laufende Angebote von eBay.de, getrennt), SF 2 (S: laufende eBay-Angebote des eigenen Landes; sagt offen „keine erzielten Verkaufspreise“), FL 1 (B: Vergleichspreise 30 bis 40 % zu hoch), TA 1 (B: Schätzung 60 $, verkauft für 20 $; Beispielbilder falsch) | Underpriced | nein, nur KI-Schätzung und ein Link zu verkauften eBay-Artikeln | **größte Lücke. besser machen:** laufende eBay.de-Angebote über eBays kostenlose Such-Schnittstelle im Proxy prüfen (Kern-Wunsch „Live-Preis“). Bis dahin ehrlich „KI-Schätzung“ und der Link. Vinted-Daten hat niemand |
