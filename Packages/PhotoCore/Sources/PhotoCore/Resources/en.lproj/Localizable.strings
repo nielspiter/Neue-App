@@ -55,7 +55,6 @@
 /* Paywall */
 "paywall.cta.trial" = "Try free for %d days";
 "paywall.cta.start" = "Start now";
-"paywall.fine.trial" = "%1$d days free, then %2$@ per %3$@. Cancel anytime in Settings, at least 24 hours before it ends.";
 "paywall.fine.plain" = "%1$@ per %2$@. Renews automatically, cancel anytime in Settings.";
 "paywall.restore" = "Restore";
 "paywall.terms" = "Terms";
@@ -66,7 +65,7 @@
 "plan.yearly" = "Yearly";
 "plan.monthly" = "Monthly";
 "plan.weekly" = "Weekly";
-"plan.perWeek" = "only %@ per week";
+"plan.perWeek" = "equals %@ per week";
 "plan.trialNote" = "%d-day free trial";
 "period.year" = "year";
 "period.month" = "month";
@@ -86,14 +85,13 @@
 /* Settings */
 "settings.subscription" = "Subscription";
 "settings.premiumActive" = "Premium is active";
-"settings.manage" = "Manage subscription";
 "settings.devActive" = "Test access active";
 "settings.devOff" = "End test access";
 "settings.freeLeft" = "Free analyses left";
 "settings.getPremium" = "Unlock Premium";
 "settings.privacy" = "Privacy";
-"settings.privacy.title" = "Your data stays on your iPhone";
-"settings.privacy.body" = "No account, no cloud. Photos are only sent briefly for analysis and are never stored.";
+"settings.privacy.title" = "Photos only for analysis, everything else stays here";
+"settings.privacy.body" = "No account, no cloud. A photo is only sent to the AI service %@ for analysis and is not stored by us. Results and history are kept on this iPhone only.";
 "settings.delete" = "Delete all data";
 "settings.delete.confirmTitle" = "Really delete everything?";
 "settings.delete.confirm" = "Delete everything";
@@ -139,3 +137,48 @@
 "price.payout.fee" = "About %@ after fees";
 "price.check" = "View prices";
 "price.feesNote" = "Prices are estimates, not a guarantee. Fees for private sellers as of %@, subject to change.";
+
+/* Messlatte Runde 1: Zustimmung, Foto-Prüfung, Vertrauen, Ergänzen, Abo */
+"consent.title" = "Before you start: how your photo is analysed";
+"consent.send.title" = "Your photo is sent to the AI service %@";
+"consent.send.detail" = "Only for the analysis, encrypted via our relay at Cloudflare and without location or camera data. Only what the analysis needs is sent along. We do not store your photo.";
+"consent.local.title" = "Everything else stays on your iPhone";
+"consent.local.detail" = "Results, history and your answers are kept on this device only. You do not need an account.";
+"consent.control.title" = "You decide";
+"consent.control.detail" = "You can withdraw your consent at any time in your profile.";
+"consent.privacyOf" = "Privacy at %@";
+"consent.agree" = "Agree and continue to camera";
+"consent.decline" = "Not now";
+"consent.fine" = "No photo is sent without your consent.";
+"quality.dark.title" = "This photo is too dark";
+"quality.dark.tip" = "Move closer to a window or switch on the flash at the top right. The analysis will recognise much more.";
+"quality.blurry.title" = "This photo looks blurry";
+"quality.blurry.tip" = "Hold your iPhone steady, tap the subject to focus and move a little closer.";
+"quality.anyway" = "Analyse anyway";
+"rejection.title" = "This photo does not fit";
+"trust.confidence.high" = "Fairly sure";
+"trust.confidence.medium" = "Moderately sure";
+"trust.confidence.low" = "Unsure";
+"trust.because" = "Because: %@";
+"trust.kind.estimated" = "AI estimate from the photo";
+"trust.kind.verified" = "Verified value";
+"trust.kind.calculated" = "Calculated on your iPhone";
+"trust.source" = "Source: %@";
+"trust.asOf" = "As of: %@";
+"trust.nextStep" = "Your next step";
+"correction.title" = "Add or correct";
+"correction.free" = "Anything else?";
+"correction.footer" = "Enter what you know better. The same photo is then analysed again with your details. This does not use up another analysis.";
+"correction.submit" = "Analyse again";
+"paywall.fine.trialDate" = "%1$d days free. First charge on %2$@: %3$@ per %4$@. Renews automatically. Cancel anytime, at least 24 hours before it ends.";
+"paywall.cta.then" = "then %1$@ per %2$@";
+"paywall.cta.price" = "%1$@ per %2$@";
+"settings.cancel" = "Manage or cancel subscription";
+"settings.cancel.help" = "You can cancel anytime directly with Apple. The button opens the right page. Another way: iPhone Settings, your name, Subscriptions. After cancelling, Premium stays active until the end of the paid period.";
+"settings.cancel.helpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
+"settings.consent.withdraw" = "Withdraw consent to analysis by %@";
+"settings.consent.none" = "No consent to analysis by %@. You will be asked before the next photo.";
+"capture.private" = "Your photo is only sent for analysis and not stored. Everything else stays on your iPhone.";
+"onboarding.price" = "Free analyses to start: %1$d. Premium afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
+"onboarding.price.free" = "Free analyses to start: %d. You will see the Premium price before anything is charged.";
+"capture.switch" = "Switch camera";

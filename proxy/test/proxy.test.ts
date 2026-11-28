@@ -82,3 +82,13 @@ test("every recipe is registered under its own id and builds its texts", () => {
     assert.match(r.schemaName, /^[a-z_]{3,40}$/);
   }
 });
+
+test("user corrections and common rules reach the model", async () => {
+  const fake = new FakeProvider("{}");
+  await handleAnalyze(req({ app: "resale", image, context: { user_correction: 'Marke: Levi\'s "501"' } }), env, fake);
+  assert.match(fake.last!.userText, /corrects or adds the following facts: "Marke: Levi's '501'"/);
+  assert.match(fake.last!.system, /same photo and details must lead to the same result/);
+  const plain = new FakeProvider("{}");
+  await handleAnalyze(req({ app: "resale", image }), env, plain);
+  assert.doesNotMatch(plain.last!.userText, /corrects or adds/);
+});
