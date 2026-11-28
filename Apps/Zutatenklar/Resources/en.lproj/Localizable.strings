@@ -75,6 +75,7 @@
 "scan.step.2" = "Separating ingredients and E-numbers";
 "scan.step.3" = "Spotting origins and seals";
 "scan.step.4" = "Checking against your profile";
+"scan.consent.note" = "Your profile (halal, kosher, vegetarian, vegan) is not sent along. The check runs on your iPhone.";
 "scan.extra.rest" = "Rest of the list";
 "scan.extra.rest.hint" = "In case the list continues around the corner.";
 "scan.extra.seal" = "Seal or logo";

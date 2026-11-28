@@ -84,6 +84,7 @@ S = {
 "scan.step.2": ("Zutaten und E-Nummern trennen", "Separating ingredients and E-numbers"),
 "scan.step.3": ("Herkunft und Siegel erkennen", "Spotting origins and seals"),
 "scan.step.4": ("Mit deinem Profil abgleichen", "Checking against your profile"),
+"scan.consent.note": ("Dein Profil (halal, koscher, vegetarisch, vegan) wird nicht mitgeschickt. Der Abgleich läuft auf deinem iPhone.", "Your profile (halal, kosher, vegetarian, vegan) is not sent along. The check runs on your iPhone."),
 "scan.extra.rest": ("Rest der Liste", "Rest of the list"),
 "scan.extra.rest.hint": ("Falls die Liste um die Ecke weitergeht.", "In case the list continues around the corner."),
 "scan.extra.seal": ("Siegel oder Logo", "Seal or logo"),

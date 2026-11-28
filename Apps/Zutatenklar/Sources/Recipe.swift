@@ -79,6 +79,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.rest"), hint: T("scan.extra.rest.hint")),
                 ExtraShot(title: T("scan.extra.seal"), hint: T("scan.extra.seal.hint"))
             ],
+            consentNote: T("scan.consent.note"),
             // Nur das Land geht mit (kommt vom Kern). Das Profil verrät die Religion und bleibt auf dem iPhone.
             context: { [:] }
         )

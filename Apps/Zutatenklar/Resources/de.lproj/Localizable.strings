@@ -75,6 +75,7 @@
 "scan.step.2" = "Zutaten und E-Nummern trennen";
 "scan.step.3" = "Herkunft und Siegel erkennen";
 "scan.step.4" = "Mit deinem Profil abgleichen";
+"scan.consent.note" = "Dein Profil (halal, koscher, vegetarisch, vegan) wird nicht mitgeschickt. Der Abgleich läuft auf deinem iPhone.";
 "scan.extra.rest" = "Rest der Liste";
 "scan.extra.rest.hint" = "Falls die Liste um die Ecke weitergeht.";
 "scan.extra.seal" = "Siegel oder Logo";
