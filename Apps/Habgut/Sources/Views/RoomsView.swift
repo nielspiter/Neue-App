@@ -12,10 +12,82 @@ struct RoomsView: View {
     let onScan: (Room?) -> Void
 
     @State private var showAdd = false
+    @State private var query = ""
+    @State private var filter: ItemFilter = .all
+    @State private var editing: Item?
+
+    private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty || filter != .all }
+    private var results: [Item] { ItemSearch.results(rooms.flatMap(\.items), query: query, filter: filter) }
 
     var body: some View {
         NavigationStack {
             ScrollView {
+                if searching {
+                    resultList
+                } else {
+                    roomList
+                }
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.rooms"))
+            .searchable(text: $query, prompt: T("search.prompt"))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Picker(T("filter.title"), selection: $filter) {
+                            ForEach(ItemFilter.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                        }
+                    } label: {
+                        Image(systemName: filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                            .accessibilityLabel(T("filter.title"))
+                    }
+                }
+            }
+            .navigationDestination(item: $openRoom) { room in
+                RoomDetailView(room: room, onScan: { onScan(room) })
+            }
+            .sheet(item: $editing) { item in
+                NavigationStack { ItemEditView(item: item) }
+            }
+            .confirmationDialog(T("rooms.add"), isPresented: $showAdd, titleVisibility: .visible) {
+                ForEach(RoomKind.allCases) { kind in
+                    Button(kind.title) { add(kind) }
+                }
+            }
+        }
+    }
+
+    /// Treffer über alle Räume, mit Raum und Summe der Treffer.
+    private var resultList: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            let found = results
+            SectionHeader(T("search.count", "\(found.count)"), trailing: found.isEmpty ? nil : Totals(items: found).all.text)
+            if found.isEmpty {
+                Text(T("search.none")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .padding(.vertical, 20)
+            }
+            ForEach(found) { item in
+                Button { editing = item } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ItemRow(item: item)
+                        if let room = item.room {
+                            Label(room.name, systemImage: room.kind.symbol)
+                                .font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                .padding(.leading, 60)
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .cardSurface()
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(20)
+        .padding(.bottom, 80)
+    }
+
+    private var roomList: some View {
                 VStack(spacing: 10) {
                     ForEach(rooms) { room in
                         Button { openRoom = room } label: { RoomRow(room: room) }
@@ -33,18 +105,6 @@ struct RoomsView: View {
                 }
                 .padding(20)
                 .padding(.bottom, 80)
-            }
-            .screenBackground()
-            .navigationTitle(T("tab.rooms"))
-            .navigationDestination(item: $openRoom) { room in
-                RoomDetailView(room: room, onScan: { onScan(room) })
-            }
-            .confirmationDialog(T("rooms.add"), isPresented: $showAdd, titleVisibility: .visible) {
-                ForEach(RoomKind.allCases) { kind in
-                    Button(kind.title) { add(kind) }
-                }
-            }
-        }
     }
 
     private func add(_ kind: RoomKind) {

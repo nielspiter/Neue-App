@@ -78,6 +78,46 @@ Seit Runde 2 rechnet die App mit keinem Faustwert mehr (650 € je m², 20 % Wer
 gestrichen): Grenzen und Fristen stehen im eigenen Vertrag, die App verweist darauf. Damit gibt es keinen Wert, der
 ablaufen kann.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Grundlage: `docs/branche/funktionen/Habgut.md` (Stand 2026-11-28, keine fremde App installiert; Belege aus Store-Texten
+und Bewertungen). Eigene Umsetzung, keine fremden Texte, Bilder, Namen.
+
+**Vorlage-Apps:** Home Contents (beliebteste, 4,7 in DE, einmal 6,99 €), Retinelle (4,9, sauberes PDF), Under My Roof
+(Beleg auslesen). Ergänzend ArchiveShelf (heutiger Wert getrennt vom Kaufpreis) und additem.to (gratis, ohne Grenze).
+
+**Hauptaufgabe beim zweiten Mal (Nr. 33):** einen neuen Gegenstand mit Beleg aufnehmen. Ziel: höchstens 6 Tipper
+(Raum, „Von Hand“ oder Foto, Beleg wählen, Vorschlag übernehmen, Fertig). Die App merkt sich Räume und
+Versicherungssumme und fragt nichts doppelt. Übergabe mit einem Tipper: PDF, Tabelle, Sicherungsdatei (Teilen-Blatt).
+
+| Übernommen (Vorlage) | Ablauf bei uns | Stand |
+| --- | --- | --- |
+| Erst aufnehmen, später ordnen (Home Contents) | Raumdetail → „Nur Fotos ablegen“, bis 20 Fotos, kein Pflichtfeld | gebaut |
+| KI füllt Bezeichnung, Marke nur wenn lesbar (Stash, Rorg) | Raumfoto → Vorschlagsliste abhaken | gebaut, mehrere Einträge je Foto (Vorsprung) |
+| Felder Seriennummer, Kaufdatum, Kaufpreis, Beleg, Raum, Garantie (Home Contents, ArchiveShelf) | Eintrag bearbeiten | gebaut |
+| Beleg fotografieren, Datum, Betrag und Händler vorschlagen (Under My Roof) | Beleg wählen → Vorschlag „übernehmen“/„ignorieren“, nur auf dem iPhone | gebaut (Händler neu in Runde 3) |
+| Heutiger Wert getrennt vom Kaufpreis (ArchiveShelf) | Etikett eigene Angabe / KI-Schätzung / nur Kaufpreis; Kaufpreise und Belege eigene Zeile | gebaut (Runde 2) |
+| PDF und Tabelle nach Räumen mit Fotos (Retinelle) | Versicherung → Export | gebaut; ZIP mit Originalfotos fehlt |
+| Sicherung, kein Datenverlust; nach dem ersten Raum erinnern | Nächster Schritt „Sicherung“, Datei vollständig auf zweitem Gerät | gebaut, Beweis-Test (Runde 2) |
+| Suche über alle Gegenstände (Retinelle, Rorg, Stash) | Räume → Suchfeld; Name, Marke, Seriennummer, Notiz, Raum | gebaut (Runde 3) |
+| Filter: ohne Beleg, Wertsachen, ohne Wert, Garantie (Home Contents) | Räume → Filter-Knopf | gebaut (Runde 3) |
+| Garantie-Erinnerung (Home Contents, ArchiveShelf, Stash) | 30 Tage vorher Mitteilung; Übersicht „Garantie endet bald“ | gebaut (Runde 3) |
+| Auswertung nach Warengruppe | Übersicht „Wo der Wert steckt“ | gebaut (Runde 3) |
+| Mehrere Fotos je Gegenstand (Home Contents, Retinelle) | – | fehlt (braucht Datenmodell-Erweiterung, nächste Runde) |
+| Ohne Konto, Sperre (additem.to, Retinelle) | Face ID im Profil | gebaut |
+| Grenzen vorab sichtbar, Export immer frei (additem.to) | Plan-Seite und Bezahlseite | gebaut |
+| Preis passend zu seltener Nutzung (Home Contents einmalig) | 7 Tage gratis, dann Abo (Entscheidung des Inhabers) | Einmalkauf offen |
+
+**Weggelassene Nachteile:** Datenverlust bei Update oder Gerätewechsel (versioniertes Format, Test); Grenze erst nach
+der Arbeit (Export immer frei); Monats-Druck (kein Wochenabo); Namen nicht änderbar (alles änderbar); unübersichtliche
+Navigation (vier Reiter: Übersicht, Räume, Versicherung, Profil); PDF ohne Fotos (Fotos im PDF, Test); Urteile über
+den Versicherungsschutz und pauschale Fristen (gestrichen, Runde 2).
+
+**Bewusst nicht übernommen:** Kisten mit QR-Codes, Haus-Wartung, Barcode, Cloud-Konto (anderes Produkt).
+
+**Eigenes obendrauf:** ein Raumfoto ergibt mehrere Einträge; Liste neutral neben der Versicherungssumme;
+Schadensfall-Modus (Stücke antippen, PDF mit Liste für die Polizei); Export und Sicherung immer frei.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Mieter und Eigentümer in Deutschland, die ihren Hausrat einmal ohne Abtippen erfassen wollen, damit sie im
@@ -229,9 +269,10 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 
 1. CI grün für Runde 2, Bildschirmfotos prüfen (Plan ohne Faustregel, Versicherung ohne Urteil).
 2. Freigabe-Lauf mit Testfotos (Sperrfehler 1–5), sobald OpenAI-Läufe freigegeben sind.
-3. Profil: Abschnitt „Abo“ mit Kündigen (Gegenprüfung), A2 Preis früh, sobald der Preis feststeht.
-4. A11/B5.2: „Neu schätzen“ für einen Eintrag nach Marken-Änderung (braucht Text-Modus im Kern).
-5. Sicherung einmal auf zwei echten iPhones einlesen (TestFlight).
+3. Mehrere Fotos je Gegenstand (Vorlagen-Blatt, fehlt); ZIP mit Originalfotos.
+4. Profil: Abschnitt „Abo“ mit Kündigen (Gegenprüfung), A2 Preis früh, sobald der Preis feststeht.
+5. A11/B5.2: „Neu schätzen“ für einen Eintrag nach Marken-Änderung (braucht Text-Modus im Kern).
+6. Sicherung einmal auf zwei echten iPhones einlesen (TestFlight).
 
 ## 12. Verlauf der Runden
 
@@ -240,3 +281,4 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 1 | 2026-11-28 | 80 (nur Code) | Erste Fassung gebaut: alle Pflicht- und Vorsprungpunkte angelegt |
 | 2 | 2026-11-28 | offen | Beweis „zweites Gerät“ als Test; kein Urteil über die Versicherungssumme, keine pauschale Frist, Faustregel und Wohnfläche gestrichen; heutiger Wert, Kaufpreis und Beleg getrennt; Wertsachen nach Art; Einlesen bringt Berichtigungen mit |
+| 3 | 2026-11-28 | offen | Vorlagen-Blatt; Suche und Filter über alle Gegenstände, Garantie-Erinnerung und „Garantie endet bald“, Auswertung nach Warengruppe, Händler aus dem Beleg |

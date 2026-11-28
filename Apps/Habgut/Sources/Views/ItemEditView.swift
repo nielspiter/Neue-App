@@ -80,6 +80,9 @@ struct ItemEditView: View {
                         if let found = suggestion.amount {
                             Text(T("edit.receipt.read.amount", Euro.euro(found))).font(theme.font(.footnote))
                         }
+                        if let found = suggestion.merchant {
+                            Text(T("edit.receipt.read.merchant", found)).font(theme.font(.footnote))
+                        }
                         HStack {
                             Button(T("edit.receipt.read.apply")) { apply(suggestion) }.buttonStyle(.borderless)
                             Spacer()
@@ -96,6 +99,8 @@ struct ItemEditView: View {
                 Toggle(T("edit.warranty.known"), isOn: $hasWarranty)
                 if hasWarranty {
                     DatePicker(T("edit.warranty"), selection: $warranty, displayedComponents: .date)
+                    Text(T("edit.warranty.reminder", "\(WarrantyReminder.leadDays)"))
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
             } header: {
                 Text(T("edit.purchase"))
@@ -137,6 +142,7 @@ struct ItemEditView: View {
             Section {
                 Button(T("edit.delete"), role: .destructive) {
                     deleted = true
+                    WarrantyReminder.cancel(item.id)
                     context.delete(item)
                     try? context.save()
                     dismiss()
@@ -175,7 +181,11 @@ struct ItemEditView: View {
         .onChange(of: ownValue) { _, _ in item.ownNewValue = Amount.parse(ownValue) }
         .onChange(of: hasDate) { _, on in item.purchaseDate = on ? date : nil }
         .onChange(of: date) { _, value in if hasDate { item.purchaseDate = value } }
-        .onChange(of: hasWarranty) { _, on in item.warrantyUntil = on ? warranty : nil }
+        .onChange(of: hasWarranty) { _, on in
+            item.warrantyUntil = on ? warranty : nil
+            // Erinnerung vor Ende der Garantie: Erlaubnis erst fragen, wenn jemand sie wirklich braucht.
+            if on { Task { _ = await Reminders.requestPermission() } }
+        }
         .onChange(of: warranty) { _, value in if hasWarranty { item.warrantyUntil = value } }
     }
 
@@ -218,6 +228,10 @@ struct ItemEditView: View {
             price = Amount.format(perPiece.rounded(toPlaces: 2))
             item.purchasePrice = perPiece
         }
+        if let merchant = found.merchant, !item.note.localizedCaseInsensitiveContains(merchant) {
+            let line = T("edit.merchant.note", merchant)
+            item.note = item.note.isEmpty ? line : "\(line)\n\(item.note)"
+        }
         suggestion = nil
     }
 
@@ -226,7 +240,13 @@ struct ItemEditView: View {
         // Ein leerer Eintrag, der nie ausgefüllt wurde, wird nicht gespeichert.
         let empty = item.name.trimmingCharacters(in: .whitespaces).isEmpty && item.photo == nil && item.receipt == nil
             && item.aiHigh == 0 && (item.purchasePrice ?? 0) == 0 && (item.ownNewValue ?? 0) == 0
-        if empty { context.delete(item) }
+        if empty {
+            WarrantyReminder.cancel(item.id)
+            context.delete(item)
+        } else {
+            let id = item.id, name = item.name, until = item.warrantyUntil
+            Task { await WarrantyReminder.update(itemID: id, name: name, until: until) }
+        }
         try? context.save()
         Achievements.evaluate(rooms: rooms, badges: badges)
     }

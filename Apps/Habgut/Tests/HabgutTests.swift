@@ -234,11 +234,70 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(other.amount, 1_249)
         XCTAssertNil(other.date)
         XCTAssertTrue(ReceiptReader.parse(lines: ["Danke für Ihren Einkauf"], now: now).isEmpty)
+        XCTAssertEqual(suggestion.merchant, "Elektromarkt GmbH")
+        XCTAssertNil(other.merchant)
+        XCTAssertNil(ReceiptReader.merchant(in: ["RECHNUNG", "Filiale 0815", "12345 Berlin"]))
     }
 
     func testPDFIsCreated() {
         let data = Export.pdfData(kind: .claim(date: .now), sections: [], check: nil)
         XCTAssertGreaterThan(data.count, 500)
         XCTAssertEqual(String(data: data.prefix(4), encoding: .ascii), "%PDF")
+    }
+
+    /// Suche über Name, Marke, Seriennummer, Notiz und Raum; Filter wie "ohne Beleg" und "Wertsachen".
+    @MainActor
+    func testSearchAndFilters() throws {
+        let context = ModelContext(try container())
+        let office = Room(kind: .office, name: "Arbeitszimmer")
+        context.insert(office)
+        let laptop = Item(name: "Laptop", category: .electronics)
+        laptop.brandModel = "ThinkBook 14"; laptop.serial = "SN-77"; laptop.ownNewValue = 900
+        laptop.receipt = Data([1])
+        let ring = Item(name: "Ring", category: .jewelryWatches)
+        ring.aiLow = 300; ring.aiHigh = 600
+        let lamp = Item(name: "Lampe", category: .decor)
+        lamp.note = "Geschenk von Oma"
+        for item in [laptop, ring, lamp] { context.insert(item); item.room = office }
+        let all = [laptop, ring, lamp]
+        XCTAssertEqual(ItemSearch.results(all, query: "thinkbook", filter: .all), [laptop])
+        XCTAssertEqual(ItemSearch.results(all, query: "sn-77", filter: .all), [laptop])
+        XCTAssertEqual(ItemSearch.results(all, query: "oma", filter: .all), [lamp])
+        XCTAssertEqual(ItemSearch.results(all, query: "arbeitszimmer laptop", filter: .all), [laptop])
+        XCTAssertEqual(ItemSearch.results(all, query: "", filter: .noReceipt), [ring, lamp])
+        XCTAssertEqual(ItemSearch.results(all, query: "", filter: .valuables), [ring])
+        XCTAssertEqual(ItemSearch.results(all, query: "", filter: .noValue), [lamp])
+        XCTAssertTrue(ItemSearch.results(all, query: "sofa", filter: .all).isEmpty)
+    }
+
+    /// Garantie: Erinnerung 30 Tage vorher um 18 Uhr, Liste der bald endenden Garantien.
+    func testWarranty() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: 12))!
+        let until = calendar.date(from: DateComponents(year: 2027, month: 1, day: 15))!
+        XCTAssertEqual(WarrantyReminder.remindDate(until: until, now: now, calendar: calendar),
+                       calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 18)))
+        let soon = calendar.date(from: DateComponents(year: 2026, month: 12, day: 10))!
+        XCTAssertNil(WarrantyReminder.remindDate(until: soon, now: now, calendar: calendar), "Erinnerung läge in der Vergangenheit")
+
+        let a = Item(name: "Kaffeemaschine", category: .appliance); a.warrantyUntil = soon
+        let b = Item(name: "TV", category: .electronics); b.warrantyUntil = until
+        let c = Item(name: "Alt", category: .electronics); c.warrantyUntil = calendar.date(byAdding: .day, value: -1, to: now)
+        XCTAssertEqual(WarrantyReminder.endingSoon([b, c, a], within: 60, now: now, calendar: calendar), [a, b])
+        XCTAssertEqual(WarrantyReminder.endingSoon([b, c, a], within: 20, now: now, calendar: calendar), [a])
+        XCTAssertTrue(ItemFilter.warranty.matches(b, now: now))
+        XCTAssertFalse(ItemFilter.warranty.matches(c, now: now))
+    }
+
+    func testCategoryBreakdown() {
+        let sofa = Item(name: "Sofa", category: .furniture); sofa.ownNewValue = 1_000
+        let shelf = Item(name: "Regal", category: .furniture); shelf.ownNewValue = 200
+        let tv = Item(name: "TV", category: .electronics); tv.aiLow = 500; tv.aiHigh = 800
+        let empty = Item(name: "Kiste", category: .other)
+        let groups = CategoryBreakdown.make([sofa, shelf, tv, empty])
+        XCTAssertEqual(groups.map(\.category), [.furniture, .electronics])
+        XCTAssertEqual(groups.first?.range, ValueRange(low: 1_200, high: 1_200))
+        XCTAssertEqual(groups.first?.share ?? 0, 1_200.0 / 2_000.0, accuracy: 0.0001)
     }
 }
