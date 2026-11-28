@@ -47,6 +47,24 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
   Aussage zu Alter, Herkunft, Aussehen oder Körper, und sie nennt keine Prozentwerte.
 - Keine Laden-Prüfung von Kleidung in dieser Fassung (Bauvorgabe: kein Vorsprung, Ladenlicht verfälscht Farben).
 
+## Datenblatt (alles, was das Gerät verlässt)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden nur das Foto und die hier genannten Angaben übertragen,
+erst nach der Zustimmung (Kern) und nur beim Tippen auf „Auswerten“. Weg: App → Vermittler (Cloudflare Worker, speichert
+nichts) → KI-Dienst (derzeit OpenAI).
+
+| Feld | Inhalt | Wann | Färbt das Urteil? |
+| --- | --- | --- | --- |
+| `images` | Selfie, optional Foto der Handgelenk-Innenseite; verkleinert, ohne Ort und Kameradaten (Kern `ImagePrep`) | je Auswertung | nein, ist die Grundlage |
+| `app` | `colortype` | je Auswertung | nein |
+| `locale`, `region` | Sprache und Land des iPhones | je Auswertung | nein, nur Sprache der Antwort |
+| `context.shots` | fester Text „selfie, then optional inner wrist“ | je Auswertung | nein |
+| `context.hints` | natürliche Haarfarbe, gefärbt ja/nein, Reaktion auf Sonne, Farbe der Adern (nur wenn angegeben) | je Auswertung | ja, gewollt als Hinweis zur Naturfarbe; die KI-Anweisung sagt, dass das Foto entscheidet |
+| Kopfzeile `X-Device-Id` | zufällige Kennung ohne Personenbezug, nur gegen Missbrauch | je Auswertung | nein |
+
+Nicht übertragen: Geburtsjahr, Verlauf, gewählter Typ, Fotos der Tücher-Probe (die bleiben immer auf dem Gerät).
+Prüfung am gebauten Stand (kein Aufruf vor Zustimmung oder nach Ablehnung, keine Fotos in Fehlerprotokollen) steht aus.
+
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/farbsaison/privacy.html`, Support-Adresse in `support.html` (Niels).

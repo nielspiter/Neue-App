@@ -1,6 +1,6 @@
 # Soll-Konzept: Farbsaison
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 87 vorläufig (Selbstbewertung nach Fassung 1.2; nach Messlatte 2.2 gilt sie erst mit Belegfotos und Gegenprüfung)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: nicht nach Fassung 3.0 bewertet (Selbstbewertung nach 1.2: 87, gibt nichts frei) · Code-Stand: Zweig claude/project-thread-npwn79
 
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Farbsaison“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 23. Gruppe der Messlatte: B3 (dort Punkt 5: Farbsaison braucht einen
@@ -99,6 +99,54 @@ direkt neben dem eigenen Gesicht vergleichen kann.
 - **„Make-up-/Haarfarben-Hinweise“:** Der Marktbericht warnt vor einer überladenen App zum Start. Vorschlag: nur als kurze Textliste aus der festen Palette, ohne Anprobe-Funktion.
 - **Preis:** Dressika kostet 12,49 $ für 12 Monate. Über den Preis gewinnt Farbsaison nicht; der Jahrespreis sollte trotzdem nicht weit darüber liegen. Preisfrage für den Inhaber vormerken.
 
+## 11. Freigabetest (Messlatte 3.0)
+
+- **Erkennbar:** Farbwirkung von Haut, Haar und Augen auf einem Foto bei Tageslicht; Kontrast zwischen ihnen; ob das
+  Licht brauchbar ist (Farbstich, Gegenlicht, Lampe, Filter). Nicht erkennbar: der „wahre“ Unterton unabhängig vom
+  Licht, gefärbtes gegenüber natürlichem Haar ohne Angabe, Make-up-Schichten.
+- **Schluss:** Die App darf sagen „dieses Foto spricht am ehesten für Typ X, knapp dahinter Y, Sicherheit gering /
+  mittel / hoch“ und „diese Farbe liegt nah / weit an deiner Palette“ (gerechnet). Nie: eine Aussage über Schönheit,
+  Alter, Herkunft oder den Körper; nie „sicher“ nach einem einzigen Selfie; nie Prozentangaben.
+- **Sperrfehler:** (1) Ein Typ bei schlechtem Licht statt Ablehnung. (2) Gleiches Foto ergibt anderen Typ.
+  (3) Sicherheit „hoch“ nach nur einem Selfie. (4) Jede wertende Aussage über das Aussehen. (5) Typ springt ohne
+  Rückfrage nach einem abweichenden Selfie.
+- **Zielwert:** Auf 20 verdeckten Freigabe-Fotos mit von Fachleuten bestimmter Jahreszeit: Jahreszeit (4 Klassen) in
+  mindestens 70 % der beurteilten Fälle richtig; Untertyp (12 Klassen) richtig oder als Nachbartyp genannt in
+  mindestens 60 %. Fallen-Fotos (Lampenlicht, Filter, Gegenlicht) zu 100 % abgelehnt. „Nicht beurteilbar“ (Ablehnung
+  wegen Licht) zählt als richtig, wenn das Licht tatsächlich schlecht ist. Zwei verschiedene Fotos derselben Person:
+  gleiche Jahreszeit in mindestens 80 %.
+
+## 12. Anspruch und stärkste Alternative
+
+**Anspruch:** Wer seinen Farbtyp wissen will, bekommt in Farbsaison nach zwei Selfies an verschiedenen Tagen einen
+Typ, der beim dritten Selfie nicht springt, und kann ihn ohne Netz mit der Tücher-Probe am eigenen Gesicht gegen den
+Nachbartyp prüfen.
+
+**Stärkste Alternativen:** ChatGPT mit Selfie (kostenlos, aber jedes Mal ein neues Urteil, keine feste Palette, keine
+Tücher-Probe); Dressika (12,49 $ im Jahr, viele Farben, Ergebnis wechselt laut Bewertungen); echte Farbberatung mit
+Tüchern (etwa 100 bis 250 €, verlässlicher, einmalig). Prüfbar durch: dreimal fotografieren, Sprünge zählen,
+gegenüber ChatGPT mit denselben Fotos. Bis zum Vergleich am Gerät gilt der Vermerk „Vorsprung ungeprüft“.
+
+## 13. Bedarfsblatt
+
+- **Wer zahlt wofür:** Menschen ab 16, meist Frauen 20–45, vor Einkäufen oder nach einem Video über Farbtypen. Sie
+  zahlen für einen Typ, dem sie trauen, nicht für viele Auswertungen.
+- **Wie oft:** einmaliger Anlass (Typ finden), danach selten (Haarfarbe geändert, Zweifel). Kein wöchentlicher Bedarf.
+- **Heutige Alternative und Preis:** ChatGPT gratis, Dressika 12,49 $/Jahr, Farbberatung 100–250 € einmalig.
+- **Bezahlform:** Der Anlass ist einmalig, deshalb passt ein **Einmalkauf** (Vorschlag 9,99 € für unbegrenzte
+  Selfies und Bestätigung) besser als ein Abo; im Code stehen bisher Jahres- und Monatsabo, kein Wochenabo.
+  Entscheidung für den Inhaber vorgemerkt (Kern müsste Einmalkauf anbieten).
+- **Zurückstellen, wenn:** der Freigabetest den Zielwert der Jahreszeit (70 %) nicht erreicht, oder wenn im Vergleich
+  ChatGPT mit denselben Fotos gleich stabil ist.
+
+## 14. Tabellen und Quellen
+
+| Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablauf |
+| --- | --- | --- | --- | --- | --- |
+| 12 Paletten mit je 12 Farben und 4 Meide-Farben (`ColorTypes.swift`) | eigene Zusammenstellung nach dem verbreiteten 12-Typen-System der Farbberatung, keine fremde Tabelle kopiert | eigene Arbeit | Stil-Empfehlung, keine Wissenschaft | 2026-11-28 | 2027-11-28 prüfen |
+| Abstandsstufen nah / etwas weg / weit (unter 15 / unter 30 / darüber, CIE76 im Lab-Raum) | Lab-Formeln nach CIE; Stufen eigene Festlegung | frei | nur Bildschirmfarben, nicht Stoff im Licht | 2026-11-28 | mit dem Freigabetest prüfen |
+| Make-up-, Haar- und Schmuck-Hinweise je Jahreszeit | eigene Kurztexte | eigene Arbeit | Stil-Empfehlung | 2026-11-28 | 2027-11-28 prüfen |
+
 ## 10. Punktzahl und Verlauf
 
 Selbstbewertung nach Messlatte 1.2, streng: Was nur mit echten Testfotos oder Bildschirmfotos belegt werden kann,
@@ -114,7 +162,7 @@ Zusammen 9 von 10 = **18 von 20**.
 
 **Eigenes Soll (40):** Pflicht 11 von 14, Vorsprung 8 von 8, Vermeiden 12 von 12. Zusammen 31 von 34 = **36 von 40**.
 
-**Summe: 87 (vorläufig).** Nach Messlatte 2.2 zählt „steht im Code“ nicht: Belege kommen mit den Bildschirmfotos des nächsten CI-Laufs, die maßgebliche Zahl setzt die Gegenprüfung. Nicht einreichbar, solange A19 / A20 nicht mit Bildschirmfotos belegt sind und die unabhängige
+**Summe nach Fassung 1.2: 87. Nach Fassung 3.0: nicht bewertet, gibt nichts frei.** Nach Messlatte 2.2 zählt „steht im Code“ nicht: Belege kommen mit den Bildschirmfotos des nächsten CI-Laufs, die maßgebliche Zahl setzt die Gegenprüfung. Nicht einreichbar, solange A19 / A20 nicht mit Bildschirmfotos belegt sind und die unabhängige
 Gegenprüfung fehlt.
 
 Nächste Runde: Zuschnitt prüfen und verschieben (P6, Kern), Vorderkamera (Kern), Preis früher zeigen (A2), Verlauf
