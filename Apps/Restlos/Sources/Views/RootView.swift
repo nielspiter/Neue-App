@@ -40,9 +40,14 @@ struct RootView: View {
             ScanFlowView<FridgeAnalysis, FridgeResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load(), useFirst: urgentNames()),
                 countsAsScan: { $0.isFoodScene && !$0.recipes.isEmpty },
+                rejection: { output in
+                    output.isFoodScene && !output.recipes.isEmpty
+                        ? nil
+                        : ScanRejection(title: T("result.none.title"), tip: output.tip.isEmpty ? T("result.none.body") : output.tip)
+                },
                 onClose: { showScan = false }
             ) { scan in
-                FridgeResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo, onRetake: scan.retake, onDone: { tabAfter in
+                FridgeResultView(scan: scan, onDone: { tabAfter in
                     if let tabAfter { tab = tabAfter }
                     scan.close()
                 })

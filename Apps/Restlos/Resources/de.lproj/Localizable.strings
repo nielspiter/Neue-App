@@ -44,7 +44,7 @@
 
 "profile.ready.title" = "Dein Küchenprofil steht";
 "profile.ready.sub" = "Jedes Rezept passt ab jetzt zu dir.";
-"profile.ready.fact" = "In Deutschland landen pro Kopf rund 78 kg Lebensmittel im Jahr im Hausmüll (Thünen-Institut). Jedes Reste-Gericht hilft.";
+"profile.ready.fact" = "In Deutschland landen pro Kopf rund 78 kg Lebensmittel im Jahr im Hausmüll (Thünen-Institut, Daten für 2020). Jedes Reste-Gericht hilft.";
 "profile.ready.cta" = "Los geht's";
 "profile.row.diet" = "Ernährung";
 "profile.row.servings" = "Personen";
@@ -222,3 +222,14 @@
 "pantry.edit.note" = "Restlos hat das Datum aus dem Foto geschätzt. Trag gern das Datum von der Packung ein.";
 "common.done" = "Fertig";
 "home.week.saved" = "Diese Woche gerettet: ca. %@ (Schätzung)";
+
+/* Runde 2: neue Rezepte nach dem Abhaken, Kalorien als Spanne, Grundzutaten genannt */
+"result.refresh.title" = "Rezepte passen nicht mehr ganz";
+"result.refresh.sub" = "Du hast Zutaten geändert. Mit derselben Aufnahme bekommst du neue Vorschläge, die genau dazu passen. Das kostet keine Gratis-Auswertung.";
+"result.refresh.button" = "Neue Rezepte zu meiner Auswahl";
+"result.refresh.notThere" = "Nicht vorhanden";
+"result.refresh.alsoThere" = "Zusätzlich vorhanden";
+"recipe.usesRemoved" = "Braucht abgewählt: %@";
+"recipe.basics" = "Vorausgesetzt: Salz, Pfeffer, Öl und Wasser.";
+"recipe.kcal.range" = "ca. %1$d–%2$d kcal";
+"recipe.kcal.unknown" = "kcal unbekannt";

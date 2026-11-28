@@ -44,7 +44,7 @@
 
 "profile.ready.title" = "Your kitchen profile is set";
 "profile.ready.sub" = "From now on, every recipe fits you.";
-"profile.ready.fact" = "In Germany, around 78 kg of food per person ends up in household waste every year (Thünen Institute). Every leftover dish helps.";
+"profile.ready.fact" = "In Germany, around 78 kg of food per person ends up in household waste every year (Thünen Institute, 2020 data). Every leftover dish helps.";
 "profile.ready.cta" = "Let's go";
 "profile.row.diet" = "Diet";
 "profile.row.servings" = "People";
@@ -222,3 +222,14 @@
 "pantry.edit.note" = "Restlos estimated the date from the photo. Feel free to enter the date from the pack.";
 "common.done" = "Done";
 "home.week.saved" = "Rescued this week: about %@ (estimate)";
+
+/* Runde 2: neue Rezepte nach dem Abhaken, Kalorien als Spanne, Grundzutaten genannt */
+"result.refresh.title" = "Recipes no longer quite fit";
+"result.refresh.sub" = "You changed the ingredients. From the same photo you get new ideas that match exactly. This does not use a free scan.";
+"result.refresh.button" = "New recipes for my selection";
+"result.refresh.notThere" = "Not there";
+"result.refresh.alsoThere" = "Also there";
+"recipe.usesRemoved" = "Needs removed item: %@";
+"recipe.basics" = "Assumed: salt, pepper, oil and water.";
+"recipe.kcal.range" = "approx. %1$d–%2$d kcal";
+"recipe.kcal.unknown" = "kcal unknown";

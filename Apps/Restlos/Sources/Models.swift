@@ -60,6 +60,20 @@ struct RecipeIdea: Codable, Equatable, Hashable, Identifiable {
     enum CodingKeys: String, CodingKey {
         case title, minutes, difficulty, servings, uses, missing, steps, kcalPerServing = "kcal_per_serving"
     }
+
+    /// Kalorien je Portion als Spanne: Ein Rezept-Vorschlag kennt weder genaue Mengen noch das Öl in der Pfanne
+    /// (Messlatte A7, B1.1, B1.2). Rund ±20 %, auf 10 kcal gerundet.
+    var kcalRange: (low: Int, high: Int) {
+        let value = Double(max(kcalPerServing, 0))
+        let low = Int((value * 0.8 / 10).rounded(.down) * 10)
+        let high = Int((value * 1.2 / 10).rounded(.up) * 10)
+        return (low, max(low, high))
+    }
+
+    var kcalText: String {
+        let r = kcalRange
+        return r.high <= 0 ? T("recipe.kcal.unknown") : T("recipe.kcal.range", r.low, r.high)
+    }
 }
 
 /// Gespeichertes oder gekochtes Rezept. Liegt nur auf dem iPhone.

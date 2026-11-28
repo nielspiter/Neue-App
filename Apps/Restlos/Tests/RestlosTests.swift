@@ -86,4 +86,12 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(g.complete.map(\.title), ["B"])
         XCTAssertEqual(g.needsShopping.map(\.title), ["C", "A"])
     }
+
+    func testKcalShownAsRange() {
+        let idea = RecipeIdea(title: "Pfanne", minutes: 15, difficulty: "easy", servings: 2, uses: [], missing: [], steps: [], kcalPerServing: 523)
+        XCTAssertEqual(idea.kcalRange.low, 410)
+        XCTAssertEqual(idea.kcalRange.high, 630)
+        let none = RecipeIdea(title: "?", minutes: 1, difficulty: "easy", servings: 1, uses: [], missing: [], steps: [], kcalPerServing: 0)
+        XCTAssertEqual(none.kcalText, T("recipe.kcal.unknown"))
+    }
 }
