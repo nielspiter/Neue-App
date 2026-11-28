@@ -113,7 +113,7 @@ struct AppraisalResultView: View {
             FlowLayout(spacing: 8) {
                 if !analysis.piece.era.isEmpty { Chip(analysis.piece.era, systemImage: "calendar") }
                 if !analysis.piece.style.isEmpty { Chip(analysis.piece.style, systemImage: "paintpalette") }
-                Chip(T("result.photos", photoCount), systemImage: "camera")
+                Chip(photoCount == 1 ? T("result.photos.one") : T("result.photos", photoCount), systemImage: "camera")
             }
         }
     }

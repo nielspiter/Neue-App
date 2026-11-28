@@ -46,7 +46,9 @@ struct BenchView: View {
             .toolbar {
                 if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {
-                        InfoPill(T("bench.free", core.gate.freeScansLeft), systemImage: "chair.lounge", tint: theme.accent)
+                        Text(T("bench.free", core.gate.freeScansLeft))
+                            .font(theme.font(.footnote, weight: .semibold))
+                            .foregroundStyle(theme.accent)
                     }
                 }
             }
