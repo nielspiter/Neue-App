@@ -1,71 +1,74 @@
 # Zweitprüfung Wiederwert
 
-Stand: 2026-11-28 16:51 UTC · Modell: gpt-5.4 · Fotos: 9 · geschätzte Kosten: 0.070 $
+Stand: 2026-11-28 17:04 UTC · Modell: gpt-5.4 · Fotos: 9 · geschätzte Kosten: 0.070 $
 
 Diese Befunde stammen von einem zweiten KI-Modell und sind noch nicht gegengeprüft.
 
 ## Gesamturteil
-Wiederwert wirkt klar, nützlich und näher an der echten Verkaufs-Aufgabe als viele allgemeine Foto-KI-Apps, aber es zeigt auf den Fotos noch zu wenig Belege für seine Preis-Aussagen und hat eine schwache Bezahlseite. Im Vergleich zu den besten Apps dieser Nische: **Note 6/10**.
+Wiederwert wirkt klar, modern und nah am Soll-Konzept, aber die gezeigten Bilder reichen noch nicht für eine starke Verkaufs- und Preis-App auf Spitzenniveau. Im Vergleich zu den besten Apps dieser Nische ist das aktuell eine **6 von 10**.
 
 ## Die 5 größten Schwächen
 
-1. **Bezahlseite zeigt keinen Preis und keinen Zeitraum**
-   - **Zu sehen auf:** `Wiederwert-7-bezahlseite.jpg`
-   - **Warum es Nutzer stört:** Man sieht nur „Jetzt starten“, aber keinen Betrag, kein Monats-/Jahresabo, keine Testphase und keinen Abbuchungstag. Das wirkt unklar und macht misstrauisch.
-   - **Vorschlag:** Direkt auf der Bezahlseite klar schreiben: Preis, Zeitraum, Gratis-Test falls vorhanden, wann abgebucht wird, und was nach der Testphase kostet.
+1. **Bezahlseite ist nicht ehrlich und nicht klar genug**  
+   - **Zu sehen auf:** `Wiederwert-7-bezahlseite.jpg`  
+   - **Warum es stört:** Es ist kein Preis zu sehen, kein Zeitraum, keine Testphase und kein Abbuchungstag. Nutzer wissen also nicht, was „Jetzt starten“ kostet.  
+   - **Vorschlag:** Direkt auf der Bezahlseite den vollständigen Text zeigen, zum Beispiel: „6,99 € pro Monat“, „29,99 € pro Jahr nach 3 Tagen gratis“, „Abo verlängert sich automatisch am …“.
 
-2. **Preis-Ergebnis wirkt zu glatt, aber ohne Quelle oder Beleg**
-   - **Zu sehen auf:** `Wiederwert-4-ergebnis.jpg`
-   - **Warum es Nutzer stört:** Es gibt zwar eine Spanne von 22–40 € und einen mittleren Wert von 30 €, aber nicht, woher diese Einschätzung kommt. Für Verkaufs-Apps ist Vertrauen zentral; ohne Quelle bleibt es nur eine Behauptung.
-   - **Vorschlag:** Unter dem Preis klar zeigen: „KI-Schätzung“, Datenstand, kurze Begründung und getrennt davon überprüfbare Markt-Hinweise oder Vergleichslinks, falls vorhanden.
+2. **Der versprochene Marktplatz-Vergleich ist im Ergebnis nicht zu sehen**  
+   - **Zu sehen auf:** `Wiederwert-4-ergebnis.jpg`, angekündigt auch auf `Wiederwert-7-bezahlseite.jpg`  
+   - **Warum es stört:** Das Soll nennt, wo es sich am besten verkauft, mit Vergleich der Marktplätze. Im gezeigten Ergebnis sieht man nur einen Preis und drei Preisvarianten, aber keinen Vergleich von Vinted, Kleinanzeigen oder eBay.  
+   - **Vorschlag:** Im Ergebnis eine klare Tabelle oder Karten zeigen: Plattform, geschätzter Erlös, Gebühren, typische Dauer, Hinweis „geschätzt“.
 
-3. **Marktplatz-Vergleich aus dem Soll-Konzept ist auf den Fotos nicht sichtbar**
-   - **Zu sehen auf:** `Wiederwert-7-bezahlseite.jpg` kündigt „Preisvergleich der Marktplätze“ an; auf den übrigen Fotos ist er **nicht zu sehen**
-   - **Warum es Nutzer stört:** Das ist ein Hauptversprechen der App. Wenn Nutzer nicht sehen, welcher Marktplatz besser ist, fehlt der praktische Mehrwert gegenüber einer einfachen Preis-Schätzung.
-   - **Vorschlag:** Im Ergebnis eine klare Tabelle zeigen: Vinted, Kleinanzeigen, eBay, jeweils Preisspanne, Gebühren, geschätzte Verkaufsdauer und Link zum Nachprüfen.
+3. **Die Preisbewertung erklärt sich zu wenig**  
+   - **Zu sehen auf:** `Wiederwert-4-ergebnis.jpg`  
+   - **Warum es stört:** Es steht „Realistischer Verkaufspreis 30 €“ und „Spanne 22–40 €“, aber nicht, warum genau. Für eine Preis-App ist die Begründung entscheidend, sonst wirkt es geraten.  
+   - **Vorschlag:** Unter dem Preis kurze Gründe anzeigen, zum Beispiel: „weil Levi’s“, „Zustand sehr gut“, „100 % Baumwolle“, „mittlere Nachfrage“, „Schätzung, keine Live-Daten“.
 
-4. **Ergebnis nennt Zustand, aber die Begründung ist zu dünn**
-   - **Zu sehen auf:** `Wiederwert-4-ergebnis.jpg`
-   - **Warum es Nutzer stört:** Man sieht „Zustand: Sehr gut“, aber keine sichtbare Erklärung, warum. Gerade bei Kleidung hängt der Preis stark an Flecken, Waschspuren, Material, Marke und Mängeln.
-   - **Vorschlag:** Neben jedem Kernpunkt eine kurze Begründung zeigen, zum Beispiel: „Sehr gut, weil keine sichtbaren Mängel, Marke erkennbar, Standardmodell mit guter Nachfrage“.
+4. **Unsicherheit, Quelle und Datenstand fehlen im Ergebnis**  
+   - **Zu sehen auf:** `Wiederwert-4-ergebnis.jpg`  
+   - **Warum es stört:** Nutzer sehen keine Sicherheitsstufe und keinen Stand der Daten. Gerade bei gebrauchten Preisen ist wichtig, ob etwas sicher, mittel oder unsicher ist und ob die Zahl geschätzt oder belegt ist.  
+   - **Vorschlag:** Im Ergebnis sichtbar ergänzen: „Sicherheitsstufe: mittel“, „Quelle: KI-Schätzung“, „Stand: nicht zu sehen / Datum einblenden“.
 
-5. **Startbereich und Kennzahlen sind teils unklar formuliert**
-   - **Zu sehen auf:** `Wiederwert-3-start.jpg`
-   - **Warum es Nutzer stört:** „In deinen Teilen stecken etwa 108 €“ und gleichzeitig „106 € verdient“, „3 offen“, „1 im Verkauf“ ist nicht ganz selbsterklärend. Nutzer müssen schnell verstehen, ob das geschätzt, verkauft oder noch offen ist.
-   - **Vorschlag:** Begriffe schärfen: „Geschätzter Restwert“, „Bereits verkauft“, „Aktuell gelistet“, „Noch nicht eingestellt“.
+5. **Der fertige Inseratstext und der Fahrplan sind in den Fotos nicht belegt**  
+   - **Zu sehen auf:** `Wiederwert-7-bezahlseite.jpg` kündigt beides an, aber in `Wiederwert-4-ergebnis.jpg`, `Wiederwert-4-teile.jpg`, `Wiederwert-3-start.jpg` nicht sichtbar  
+   - **Warum es stört:** Das sind Kernnutzen der App. Wenn Nutzer sie nicht schnell sehen oder verstehen, wirkt die App kleiner als versprochen.  
+   - **Vorschlag:** Im Ergebnis direkt Tabs oder Blöcke zeigen: „Inseratstext kopieren“ und „Fahrplan“ mit klaren Stufen.
 
 ## Was fehlt gegenüber dem Soll-Konzept
-- **Bis zu drei Fotos: Teil, Etikett, Mängel** – auf den Fotos **nicht zu sehen**.
-- **Direkt zur Kamera** – auf den Fotos **nicht zu sehen**.
-- **Analyse mit Ringen** – auf den gezeigten Ergebnisfotos **nicht zu sehen**; nur auf `Wiederwert-5-einnahmen.jpg` ist ein Ring für Einnahmen zu sehen, nicht für die Analyse.
-- **Hochformat-Rahmen für Aufnahme** – **nicht zu sehen**.
-- **Vergleich der Marktplätze mit Verkaufsdauer und Link zum Nachprüfen** – **nicht zu sehen**.
-- **Fertiger Inseratstext zum Kopieren** – in `Wiederwert-7-bezahlseite.jpg` nur als Versprechen genannt, aber als echte Ansicht **nicht zu sehen**.
-- **Verkaufs-Fahrplan als Stufen** – teilweise angedeutet durch Status wie „Im Verkauf“ und „Preis steht, Inserat fehlt“ auf `Wiederwert-3-start.jpg` und `Wiederwert-4-teile.jpg`, aber als klarer Stufen-Fahrplan **nicht zu sehen**.
-- **Hinweis auf Unabhängigkeit und Schätzungen** – vorhanden auf `Wiederwert-6-profil.jpg`.
-- **Einnahmen-Übersicht mit Sparziel und Abzeichen** – vorhanden auf `Wiederwert-5-einnahmen.jpg`.
-- **3 Gratis-Bewertungen** – sichtbar auf `Wiederwert-6-profil.jpg` als „Gratis-Analysen übrig 3“.
+- **Bis zu drei Fotos: Teil, Etikett, Mängel**: nicht zu sehen.
+- **Direkt zur Kamera**: nicht zu sehen.
+- **Analyse mit Ringen**: auf `Wiederwert-5-einnahmen.jpg` ist ein Ring für Einnahmen zu sehen, aber nicht klar als Analyse eines Kleidungsstücks.
+- **Hochformat-Rahmen für Fotos**: nicht zu sehen.
+- **Vergleich der Marktplätze mit Verkaufsdauer und Link zum Nachprüfen**: nicht zu sehen.
+- **Fertiger Inseratstext zum Kopieren**: nicht zu sehen.
+- **Verkaufs-Fahrplan als Stufen wie Paketverfolgung**: nicht zu sehen.
+- **Einnahmen-Übersicht mit Sparziel und Abzeichen**: zu sehen auf `Wiederwert-5-einnahmen.jpg`.
+- **Hinweis auf Unabhängigkeit und Schätzungen**: zu sehen auf `Wiederwert-6-profil.jpg`.
+- **Preis früh genannt, spätestens am Ende des Fragebogens**: nicht zu sehen.
+- **Gratis 3 Bewertungen**: indirekt zu sehen auf `Wiederwert-6-profil.jpg` mit „Gratis-Analysen übrig 3“.
 
 ## Bezahlseite: ehrlich und klar? (Preis, Zeitraum, Testphase, Schließen, Wiederherstellen)
-- **Preis:** auf `Wiederwert-7-bezahlseite.jpg` **nicht zu sehen**
-- **Zeitraum:** **nicht zu sehen**
-- **Testphase:** **nicht zu sehen**
-- **Schließen:** sichtbar als X oben links auf `Wiederwert-7-bezahlseite.jpg`
-- **Wiederherstellen:** sichtbar unten auf `Wiederwert-7-bezahlseite.jpg`
-- **Urteil:** Nicht klar genug. Die wichtigsten Kaufdaten fehlen auf dem gezeigten Screen.
+- **Preis:** nicht zu sehen in `Wiederwert-7-bezahlseite.jpg`
+- **Zeitraum:** nicht zu sehen
+- **Testphase:** nicht zu sehen
+- **Abbuchung / Verlängerung:** nicht zu sehen
+- **Schließen:** zu sehen, oben links als „X“ in `Wiederwert-7-bezahlseite.jpg`
+- **Wiederherstellen:** zu sehen, unten in `Wiederwert-7-bezahlseite.jpg`
+- **Bewertung:** **nicht ehrlich und nicht klar genug**, weil die kaufentscheidenden Pflichtinfos fehlen. Dazu kommt: Es wird ein Abo beworben, aber im Screenshot steht auch „Die Abos konnten gerade nicht geladen werden“, dadurch bleibt völlig offen, was der Nutzer tatsächlich abschließt.
 
 ## Apple-Risiken (mögliche Ablehnungsgründe)
-- **Abo-Angaben unvollständig** auf `Wiederwert-7-bezahlseite.jpg`: Preis, Zeitraum, Testphase und Abbuchungslogik sind nicht sichtbar.
-- **Mögliche Irreführung bei Preisversprechen**: Auf `Wiederwert-7-bezahlseite.jpg` wird „Preisvergleich der Marktplätze“ beworben, aber auf den gezeigten Fotos sind keine Quellen, Vergleichsdaten oder überprüfbaren Belege zu sehen.
-- **Möglicher Widerspruch beim Datenschutz-Text**: `Wiederwert-1-begruessung.jpg` sagt „deine Daten bleiben auf deinem iPhone“, aber `Wiederwert-6-profil.jpg` sagt zugleich „Fotos werden nur kurz zur Auswertung übertragen“. Das kann für Apple und Nutzer missverständlich sein, wenn nicht sauber erklärt wird.
-- **Netzwerk-/Kaufzustand auf Paywall**: `Wiederwert-7-bezahlseite.jpg` zeigt „Die Abos konnten gerade nicht geladen werden“, aber trotzdem gibt es einen großen „Jetzt starten“-Button. Das kann als problematische Kaufdarstellung wirken.
+- **A3-Risiko / Apple 3.1.2:** `Wiederwert-7-bezahlseite.jpg` zeigt keinen Preis, keinen Zeitraum, keine Testphase und keine Abbuchungsinfo.
+- **A21-Risiko / Apple 5.1.2(i):** Eine ausdrückliche Zustimmung vor der ersten Foto-Auswertung mit Nennung des KI-Dienstes ist auf keinem Bild zu sehen.
+- **Irreführungsrisiko bei Datenschutz-Texten:** In `Wiederwert-1-begruessung.jpg` steht „deine Daten bleiben auf deinem iPhone“, aber `Wiederwert-6-profil.jpg` sagt „Fotos werden nur kurz zur Auswertung übertragen“. Das ist widersprüchlich.
+- **A13-Risiko bei Preisquellen:** Im Ergebnis `Wiederwert-4-ergebnis.jpg` fehlt die klare Trennung zwischen Schätzung und belegten Daten.
+- **Mögliche Verwirrung auf der Paywall:** `Wiederwert-7-bezahlseite.jpg` zeigt starke Kaufaufforderung trotz Fehler „Abos konnten gerade nicht geladen werden“.
 
 ## Was gut ist und bleiben soll
-1. **Klare Positionierung für Deutschland** mit Euro und typischem Privatverkauf; das passt zur Nische gut.
-2. **Spanne statt nur einer einzelnen Zahl** auf `Wiederwert-4-ergebnis.jpg`; das ist glaubwürdiger als ein Fantasie-Exaktpreis.
-3. **Fortschritt nach dem Schätzen** mit offenen Teilen, Einnahmen, Sparziel und Abzeichen auf `Wiederwert-3-start.jpg`, `Wiederwert-4-teile.jpg` und `Wiederwert-5-einnahmen.jpg`.
+1. **Klares, ruhiges Design mit passender Farbwelt** ist auf fast allen Bildern zu sehen, besonders `Wiederwert-3-start.jpg` und `Wiederwert-8-start-dunkel.jpg`.
+2. **Gratis-Nutzen vor Abo ist erkennbar**, weil auf `Wiederwert-6-profil.jpg` „Gratis-Analysen übrig 3“ steht.
+3. **Profil zeigt nützliche Vertrauenshinweise**, vor allem Unabhängigkeit und Schätzungs-Hinweis auf `Wiederwert-6-profil.jpg`.
 
 ## Übertragbar auf andere Foto-KI-Apps
-1. **Ein Ergebnis muss nicht nur hübsch, sondern belegbar sein**: Schätzung, Quelle und Begründung müssen klar getrennt werden.
-2. **Paywalls dürfen nicht nur schön aussehen**: Preis, Zeitraum und Testphase müssen sofort sichtbar sein.
-3. **Langfristiger Nutzen schlägt Einmal-Effekt**: Verlauf, Status, Ziele und nächste Schritte machen aus einer Foto-KI ein Werkzeug.
+1. **Paywall ohne Preis ist ein schwerer Fehler**, auch wenn das Design gut ist.
+2. **Eine Schätzung braucht immer Grund, Quelle und Unsicherheit**, sonst wirkt KI beliebig.
+3. **Wenn die App einen Kernnutzen verspricht, muss er im ersten Ergebnis sichtbar sein**, nicht nur auf einer Werbeseite.
