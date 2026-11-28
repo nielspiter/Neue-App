@@ -1,3 +1,5 @@
-# Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 3, 2026-11-28: Erwiderung und Gesamtbewertung aller Unterlagen)
-vorgaben-runde2: docs/qualitaet/gegenlesen/vorgaben.md docs/qualitaet/gegenlesen/vorgaben-antwort-1.md docs/MESSLATTE.md docs/SCHLEIFE.md docs/ERLEBNIS_KENNZAHLEN.md
-gesamt-unterlagen: docs/PROJEKTWISSEN.md docs/KONZEPT.md docs/SOLL_VORLAGE.md docs/VARIANTEN.md docs/ERKENNTNISSE.md docs/RUNDEN.md CLAUDE.md
+# Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 4b, 2026-11-28: alle App-Konzepte mit Rangliste)
+apps-1: docs/qualitaet/gegenlesen/rangliste-kurz.md Apps/GainPlate/SOLL.md Apps/Restlos/SOLL.md Apps/Wiederwert/SOLL.md Apps/Formwerk/SOLL.md Apps/Rotstift/SOLL.md Apps/Briefklar/SOLL.md Apps/Kartenwert/SOLL.md Apps/Pfotencheck/SOLL.md Apps/Handfest/SOLL.md
+apps-2: docs/qualitaet/gegenlesen/rangliste-kurz.md Apps/Verkaufsklar/SOLL.md Apps/Menuewahl/SOLL.md Apps/Wandklar/SOLL.md docs/soll/Gruenteller.md docs/soll/Ketoblick.md Apps/Bauchgefuehl/SOLL.md docs/soll/Spurenfrei.md docs/soll/Zutatenklar.md docs/soll/Entdeckerfuchs.md docs/soll/Haltungscheck.md
+apps-3: docs/qualitaet/gegenlesen/rangliste-kurz.md Apps/Haarbild/SOLL.md docs/soll/Farbsaison.md docs/soll/Laechelcheck.md Apps/Stilfaden/SOLL.md docs/soll/Kaufradar.md Apps/Fundwert/SOLL.md docs/soll/Moebelwert.md docs/soll/Habgut.md docs/soll/Leichtraum.md
+apps-4: docs/qualitaet/gegenlesen/rangliste-kurz.md Apps/Rasenrat/SOLL.md docs/soll/Fangbuch.md
