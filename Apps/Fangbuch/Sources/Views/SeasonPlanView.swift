@@ -49,7 +49,7 @@ struct SeasonPlanView: View {
             }
             .accessibilityHidden(true)
             Text(T("plan.title")).font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
-            Text(T("plan.subtitle", profile.region.title))
+            Text(profile.region == .other ? T("plan.subtitle.other") : T("plan.subtitle", profile.region.title))
                 .font(theme.font(.title3))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -65,7 +65,7 @@ struct SeasonPlanView: View {
                     .font(theme.font(.headline, weight: .semibold))
                     .foregroundStyle(profile.region.isVerified ? theme.accent : .orange)
                 if let table = RulesTables.table(for: profile.region) {
-                    Text(T("rules.source", table.source, table.version, table.checked))
+                    Text(T("rules.source", table.source, table.version, table.checked, table.reviewBy))
                         .font(theme.font(.caption)).foregroundStyle(.secondary)
                 } else {
                     Text(T("rules.notVerified", profile.region.title)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
@@ -79,7 +79,7 @@ struct SeasonPlanView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("plan.today")).font(theme.heading(.headline))
                 ForEach(profile.targets) { species in
-                    let outcome = RuleCheck.evaluate(species: species, region: profile.region, date: now, length: .unknown)
+                    let outcome = RuleCheck.evaluate(species: species, region: profile.region, date: now, length: .unknown, club: ClubRules.rule(for: species))
                     HStack(spacing: 10) {
                         Image(systemName: statusSymbol(outcome))
                             .foregroundStyle(statusTint(outcome))

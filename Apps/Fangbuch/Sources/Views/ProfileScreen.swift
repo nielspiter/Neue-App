@@ -21,7 +21,7 @@ struct ProfileScreen: View {
                     Text(T("profile.section.angler"))
                 } footer: {
                     if let table = RulesTables.table(for: profile.region) {
-                        Text(T("rules.source", table.source, table.version, table.checked))
+                        Text(T("rules.source", table.source, table.version, table.checked, table.reviewBy))
                     } else {
                         Text(T("rules.notVerified", profile.region.title))
                     }

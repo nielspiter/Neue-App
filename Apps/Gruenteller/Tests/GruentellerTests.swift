@@ -182,4 +182,30 @@ final class GruentellerTests: XCTestCase {
         XCTAssertTrue(targets.ownedFoods.isSuperset(of: ["iodsalt", "calciumdrink", "b12drink"]))
         XCTAssertTrue(NutrientTargets.make(from: OnboardingAnswers(values: ["habits": "none"])).defaultExtras.isEmpty)
     }
+
+    func testSentenceFindsFoodsFromTheTable() {
+        let ids = QuickFoods.match("Haferbrei mit Hafermilch, Leinöl und Süßkartoffel").map(\.id)
+        // "Hafermilch" zählt als Pflanzendrink, die Haferflocken kommen aus "Haferbrei".
+        // Leinöl nicht auch als Leinsamen, Süßkartoffel nicht auch als Kartoffel.
+        XCTAssertEqual(ids, ["oats", "soydrink", "linseedoil", "sweetpotato"])
+        XCTAssertTrue(QuickFoods.match("Nur ein Glas Wasser").isEmpty)
+        XCTAssertEqual(QuickFoods.match("lentil curry with rice").map(\.id), ["lentils", "rice"])
+    }
+
+    func testQuickTotalsScaleWithPortions() throws {
+        let oats = try XCTUnwrap(QuickFoods.food("oats"))
+        let total = QuickFoods.total([(oats, 2)])
+        XCTAssertEqual(total.iron, oats.amounts.iron * 2, accuracy: 0.001)
+        XCTAssertEqual(total.b12, 0)
+        XCTAssertFalse(QuickFoods.search("lein").isEmpty)
+    }
+
+    func testMissingMealAndPlantVariety() {
+        let day = calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 8))!
+        let lunch = calendar.date(byAdding: .hour, value: 5, to: day)!
+        XCTAssertEqual(Meal.firstMissing(in: [day], calendar: calendar), .lunch)
+        XCTAssertEqual(Meal.firstMissing(in: [day, lunch], calendar: calendar), .dinner)
+        XCTAssertEqual(Meal.firstMissing(in: [], calendar: calendar), .breakfast)
+        XCTAssertEqual(PlantVariety.count(names: [["Linsen", "Reis"], ["linsen ", "Spinat"], []]), 3)
+    }
 }

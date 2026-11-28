@@ -20,6 +20,7 @@ struct CatchResultView: View {
     /// Schließen; `true`, wenn der Fang gespeichert wurde.
     let onDone: (Bool) -> Void
 
+    @AppStorage(ClubRules.storageKey) private var clubRaw = ""
     @State private var measuredOn = false
     @State private var measuredLength: Double = 30
     @State private var water = ""
@@ -43,10 +44,14 @@ struct CatchResultView: View {
     private var lengthInfo: LengthInfo { measuredOn ? .measured(measuredLength) : analysis.lengthInfo }
     private var outcome: RuleOutcome {
         if chosenSpecies != nil {
-            return RuleCheck.evaluate(species: species, region: region, date: now, length: lengthInfo)
+            return RuleCheck.evaluate(species: species, region: region, date: now, length: lengthInfo, club: club)
         }
         return RuleCheck.evaluate(species: species, confidence: analysis.species.confidence,
-                                  alternatives: analysis.alternativeSpecies, region: region, date: now, length: lengthInfo)
+                                  alternatives: analysis.alternativeSpecies, region: region, date: now, length: lengthInfo, club: club)
+    }
+    /// Eigene Vereinsregel; `clubRaw` sorgt dafür, dass die Ansicht nach einer Änderung neu rechnet.
+    private var club: ClubRule? {
+        clubRaw.isEmpty ? nil : ClubRules.rule(for: species)
     }
     private var verdict: Verdict { outcome.verdict }
     private var table: RegionTable? { RulesTables.table(for: region) }
@@ -185,15 +190,11 @@ struct CatchResultView: View {
                         Text(lengthHeadline)
                             .font(.system(size: 32, weight: .bold, design: theme.fontDesign))
                             .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .contentTransition(.numericText())
                     }
                     Spacer()
-                    if let weight = CatchInsights.weight(analysis.weightG), lengthInfo != .unknown {
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(T("result.weight")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                            Text(T("result.weight.value", weight)).font(theme.font(.title3, weight: .semibold))
-                        }
-                    }
                 }
                 if let best = lengthInfo.best {
                     MeasureBoard(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0)
@@ -227,7 +228,8 @@ struct CatchResultView: View {
         switch lengthInfo {
         case .measured(let value): return CatchInsights.cm(value)
         case .estimated(let low, _, let high):
-            return low == high ? CatchInsights.cm(low) : T("result.range.short", CatchInsights.cm(low), CatchInsights.cm(high))
+            return low == high ? CatchInsights.cm(low)
+                : T("result.range.short", low.formatted(.number.precision(.fractionLength(0...1))), CatchInsights.cm(high))
         case .unknown: return "–"
         }
     }
@@ -380,8 +382,28 @@ struct RulesSummary: View {
     @Environment(\.theme) private var theme
     let species: FishSpecies
     let region: FishingRegion
+    @AppStorage(ClubRules.storageKey) private var clubRaw = ""
+    @State private var editingClub = false
+
+    private var club: ClubRule? { clubRaw.isEmpty ? nil : ClubRules.rule(for: species) }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            tableRules
+            if species != .other {
+                if let club {
+                    KeyValueRow(T("club.title"), value: club.summary, systemImage: "person.3")
+                }
+                Button { editingClub = true } label: {
+                    Label(club == nil ? T("club.add") : T("club.edit"), systemImage: "square.and.pencil")
+                        .font(theme.font(.caption, weight: .semibold))
+                }
+                .sheet(isPresented: $editingClub) { ClubRuleEditor(species: species) }
+            }
+        }
+    }
+
+    @ViewBuilder private var tableRules: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let table = RulesTables.table(for: region) {
                 if let rule = table.rule(for: species) {
@@ -394,7 +416,7 @@ struct RulesSummary: View {
                     Text(T("rules.speciesNotListed")).font(theme.font(.subheadline))
                 }
                 Link(destination: table.sourceURL) {
-                    Label(T("rules.source", table.source, table.version, table.checked), systemImage: "doc.text")
+                    Label(T("rules.source", table.source, table.version, table.checked, table.reviewBy), systemImage: "doc.text")
                         .font(theme.font(.caption))
                 }
             } else {
@@ -419,6 +441,83 @@ struct RulesSummary: View {
         if let area = rule.minSizeArea { keys.append(area) }
         var seen = Set<String>()
         return keys.filter { seen.insert($0).inserted }
+    }
+}
+
+/// Eigene Vereins- oder Gewässerregel für eine Art eintragen (bleibt auf dem iPhone).
+struct ClubRuleEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    let species: FishSpecies
+    @State private var hasMin = false
+    @State private var minSize: Double = 30
+    @State private var hasSeason = false
+    @State private var from = Date.now
+    @State private var to = Date.now
+    @State private var loaded = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Toggle(T("club.min"), isOn: $hasMin)
+                    if hasMin {
+                        Stepper(value: $minSize, in: 5...150, step: 1) { Text(CatchInsights.cm(minSize)).monospacedDigit() }
+                    }
+                }
+                Section {
+                    Toggle(T("club.season"), isOn: $hasSeason)
+                    if hasSeason {
+                        DatePicker(T("club.from"), selection: $from, displayedComponents: .date)
+                        DatePicker(T("club.to"), selection: $to, displayedComponents: .date)
+                    }
+                } footer: {
+                    Text(T("club.footer"))
+                }
+                if ClubRules.rule(for: species) != nil {
+                    Section {
+                        Button(T("club.delete"), role: .destructive) {
+                            ClubRules.set(nil, for: species)
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle(species.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.save")) { save() } }
+            }
+            .onAppear(perform: load)
+        }
+    }
+
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        guard let rule = ClubRules.rule(for: species) else { return }
+        let calendar = Calendar.current
+        let year = calendar.component(.year, from: .now)
+        if let min = rule.minSize { hasMin = true; minSize = min }
+        if rule.season != nil {
+            hasSeason = true
+            from = calendar.date(from: DateComponents(year: year, month: rule.fromMonth, day: rule.fromDay)) ?? .now
+            to = calendar.date(from: DateComponents(year: year, month: rule.toMonth, day: rule.toDay)) ?? .now
+        }
+    }
+
+    private func save() {
+        let calendar = Calendar.current
+        var rule = ClubRule()
+        if hasMin { rule.minSizeCm = minSize }
+        if hasSeason {
+            rule.fromDay = calendar.component(.day, from: from)
+            rule.fromMonth = calendar.component(.month, from: from)
+            rule.toDay = calendar.component(.day, from: to)
+            rule.toMonth = calendar.component(.month, from: to)
+        }
+        ClubRules.set(rule, for: species)
+        dismiss()
     }
 }
 

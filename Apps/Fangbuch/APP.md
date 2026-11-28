@@ -43,3 +43,19 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 ## Wünsche an den Kern
 - Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21).
 - Tägliche Gratis-Auswertung statt fester Gesamtzahl (Messlatte B6.4).
+
+## Datenblatt (was das iPhone verlässt)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nach der Zustimmung (Kern) bei jedem Foto an den Vermittler
+(Cloudflare Workers) und von dort an den KI-Dienst (derzeit OpenAI) gesendet:
+
+| Feld | Inhalt | Wann |
+| --- | --- | --- |
+| Fotos | 1 bis 4 verkleinerte JPEGs des Fangs (ohne Ortsangaben laut Kern, noch zu prüfen) | bei jeder Auswertung |
+| app, locale, region | `fishing`, Sprache, Land des Geräts | bei jeder Auswertung |
+| context.state | gewähltes Bundesland oder Land (Name) | bei jeder Auswertung |
+| context.targets | Kennungen der Zielfische, z. B. `pike, zander` | wenn gewählt |
+| context.description | eingetippte Notiz | nur wenn eingetippt |
+
+Nicht gesendet: Gewässername, Standort, Fangbuch, Länge von Hand, Köder, Regeln. Die Ampel rechnet das iPhone.
+Bundesland und Zielfische färben nur die Wahrscheinlichkeit der Art, nicht das Urteil; die Regel kommt aus der Tabelle.

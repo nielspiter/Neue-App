@@ -272,6 +272,9 @@ struct SuggestionCard: View {
         case .occasion: return T("reason.occasion")
         case .sleeper: return T("reason.sleeper")
         case .weather: return T("reason.weather")
+        case .formality: return T("reason.formality")
+        case .fresh: return T("reason.fresh")
+        case .closest: return T("reason.closest")
         }
     }
 
@@ -281,6 +284,9 @@ struct SuggestionCard: View {
         case .occasion: return "checkmark.seal.fill"
         case .sleeper: return "alarm.fill"
         case .weather: return "thermometer.snowflake"
+        case .formality: return "briefcase.fill"
+        case .fresh: return "sparkles"
+        case .closest: return "hand.thumbsup.fill"
         }
     }
 }

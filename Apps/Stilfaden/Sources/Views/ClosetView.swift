@@ -40,8 +40,7 @@ struct ClosetView: View {
         NavigationStack {
             Group {
                 if garments.isEmpty {
-                    EmptyStateView(systemImage: "square.grid.2x2", title: T("closet.empty.title"), message: T("closet.empty.body"),
-                                   actionTitle: T("closet.add"), action: onAddPiece)
+                    StarterPicker(onPhoto: onAddPiece)
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
