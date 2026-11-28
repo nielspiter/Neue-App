@@ -1,0 +1,34 @@
+# Beispielfotos für Bildschirmfotos (Messlatte Nr. 31): gemeinfreie Kandidaten aus Wikimedia Commons holen.
+# Start: qa/beispielfotos/anfrage.json auf dem Test-Zweig ändern. Linux, keine KI-Kosten.
+name: Beispielfotos
+
+on:
+  push:
+    branches: [claude/project-thread-3eas0q]
+    paths: ["qa/beispielfotos/anfrage.json"]
+
+concurrency:
+  group: beispielfotos
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow && python3 scripts/qa_beispielfotos.py .
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add qa/beispielfotos
+          git diff --cached --quiet && exit 0
+          git commit -qm "Beispielfotos: Kandidaten [skip ci]"
+          for i in 1 2 3 4; do
+            git pull -q --rebase -X theirs origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
