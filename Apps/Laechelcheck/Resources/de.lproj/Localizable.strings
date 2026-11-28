@@ -33,7 +33,7 @@
 "q.finish" = "Plan ansehen";
 "q.welcome.title" = "Sieh ehrlich, ob deine Zähne heller werden";
 "q.welcome.sub" = "Lächelcheck schätzt die Zahnfarbe aus einem Foto und zeigt nur Veränderungen, die größer sind als die übliche Schwankung durch Licht.";
-"q.welcome.b1" = "Farbstufe 1 bis 16 mit Spanne statt Fantasie-Zahl";
+"q.welcome.b1" = "Grobe Farbgruppe mit Spanne statt Fantasie-Zahl";
 "q.welcome.b2" = "Weißes Blatt als Licht-Vergleich, damit Fotos vergleichbar werden";
 "q.welcome.b3" = "Getränke-Tagebuch, Putz-Serie und Zahnarzt-Erinnerung";
 "q.goal.title" = "Was möchtest du erreichen?";
@@ -162,7 +162,7 @@
 "result.whitening" = "Deine Aufhellung";
 "result.correct" = "Ergänzen und neu einschätzen";
 "result.disclaimer" = "Lächelcheck schätzt nur die Farbe aus einem Handyfoto und ersetzt keine Zahnärztin und keinen Zahnarzt. Bei Schmerzen, Schwellung, Blutungen oder einem abgebrochenen Zahn bitte zum Zahnarzt.";
-"source.scale" = "Schätzung aus einem Handyfoto, kein Messgerät";
+"source.scale" = "Handyfoto, kein Messgerät";
 "source.trend" = "Schwelle auf dem iPhone: 2 Stufen bei gut vergleichbaren Fotos, sonst 3";
 "source.load" = "Grobe Gewichtung je Getränk, keine Messung";
 "source.light" = "Lichtfarbe am hellsten Bereich gemessen";
@@ -192,9 +192,9 @@
 "trend.darker" = "%d Stufen dunkler";
 "trend.noise" = "Unverändert";
 "trend.notComparable" = "Nicht vergleichbar";
-"trend.real.detail" = "Weil die Veränderung größer ist als die übliche Schwankung zwischen zwei Handyfotos.";
-"trend.noise.detail" = "Weil %d Stufen Unterschied noch im Bereich liegen, den allein Licht und Winkel ausmachen können.";
-"trend.notComparable.detail" = "Weil eines der Fotos bei schlechtem Licht oder mit Blitz entstand. Mach das nächste am Fenster mit weißem Blatt.";
+"trend.real.detail" = "Die Veränderung ist größer als die übliche Schwankung zwischen zwei Handyfotos.";
+"trend.noise.detail" = "%d Stufen Unterschied liegen noch im Bereich, den allein Licht und Winkel ausmachen können.";
+"trend.notComparable.detail" = "Eines der Fotos entstand bei schlechtem Licht oder mit Blitz. Mach das nächste am Fenster mit weißem Blatt.";
 "ladder.light" = "heller";
 "ladder.dark" = "dunkler";
 "ladder.a11y" = "Farbleiste: Stufe %d, Spanne %d bis %d, 1 ist am hellsten";

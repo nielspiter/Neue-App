@@ -57,7 +57,7 @@ struct ShadeResultView: View {
                 .padding(.bottom, 28)
             }
             .screenBackground()
-            .task { light = LightCheck.measure(scan.image) }
+            .task { light = scan.isDemo ? nil : LightCheck.measure(scan.image) }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close"), action: onDone)
@@ -163,11 +163,11 @@ struct ShadeResultView: View {
     private var observationsCard: some View {
         SmileCard(title: T("result.seen"), systemImage: "eye.fill") {
             ForEach(analysis.visibleStains, id: \.self) { stain in
-                ReasonRow(T("seen.\(stain.kind)"), because: stain.location.isEmpty ? T("seen.surface") : stain.location,
-                          systemImage: "drop.fill")
+                InfoRow(title: T("seen.\(stain.kind)"), detail: stain.location.isEmpty ? T("seen.surface") : stain.location,
+                        systemImage: "drop.fill")
             }
             if !analysis.shade.even && !analysis.shade.evenNote.isEmpty {
-                ReasonRow(T("seen.uneven"), because: analysis.shade.evenNote, systemImage: "circle.lefthalf.filled")
+                InfoRow(title: T("seen.uneven"), detail: analysis.shade.evenNote, systemImage: "circle.lefthalf.filled")
             }
             Text(T("seen.footer")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

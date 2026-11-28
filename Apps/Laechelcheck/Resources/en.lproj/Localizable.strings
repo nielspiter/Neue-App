@@ -33,7 +33,7 @@
 "q.finish" = "See my plan";
 "q.welcome.title" = "See honestly whether your teeth get lighter";
 "q.welcome.sub" = "Lächelcheck estimates tooth colour from a photo and only reports changes that are bigger than the usual swing caused by light.";
-"q.welcome.b1" = "Shade level 1 to 16 with a range, not a made-up number";
+"q.welcome.b1" = "A rough shade group with a range, not a made-up number";
 "q.welcome.b2" = "White paper as a light reference, so photos become comparable";
 "q.welcome.b3" = "Drink diary, brushing streak and dentist reminder";
 "q.goal.title" = "What would you like to achieve?";
@@ -162,7 +162,7 @@
 "result.whitening" = "Your whitening";
 "result.correct" = "Add details and re-estimate";
 "result.disclaimer" = "Lächelcheck only estimates colour from a phone photo and does not replace a dentist. With pain, swelling, bleeding or a broken tooth, please see a dentist.";
-"source.scale" = "Estimate from a phone photo, not a measuring device";
+"source.scale" = "phone photo, not a measuring device";
 "source.trend" = "Threshold on the iPhone: 2 levels for well comparable photos, otherwise 3";
 "source.load" = "Rough weighting per drink, not a measurement";
 "source.light" = "Light colour measured at the brightest area";
@@ -192,9 +192,9 @@
 "trend.darker" = "%d levels darker";
 "trend.noise" = "Unchanged";
 "trend.notComparable" = "Not comparable";
-"trend.real.detail" = "Because the change is bigger than the usual swing between two phone photos.";
-"trend.noise.detail" = "Because a difference of %d levels is still within what light and angle alone can cause.";
-"trend.notComparable.detail" = "Because one of the photos was taken in poor light or with flash. Take the next one by a window with white paper.";
+"trend.real.detail" = "The change is bigger than the usual swing between two phone photos.";
+"trend.noise.detail" = "A difference of %d levels is still within what light and angle alone can cause.";
+"trend.notComparable.detail" = "One of the photos was taken in poor light or with flash. Take the next one by a window with white paper.";
 "ladder.light" = "lighter";
 "ladder.dark" = "darker";
 "ladder.a11y" = "Shade scale: level %d, range %d to %d, 1 is lightest";

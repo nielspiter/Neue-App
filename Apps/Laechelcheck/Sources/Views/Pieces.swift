@@ -189,3 +189,26 @@ struct CheckPhoto: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Zeile mit Symbol, fetter Überschrift und Erklärung (ohne „Weil:“, für Hinweise und Beobachtungen).
+struct InfoRow: View {
+    @Environment(\.theme) private var theme
+    let title: String
+    let detail: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: systemImage)
+                .foregroundStyle(theme.accent)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(theme.font(.subheadline, weight: .semibold))
+                Text(detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}

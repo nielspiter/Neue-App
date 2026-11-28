@@ -73,7 +73,7 @@ struct DiaryView: View {
             }
             weekBars
             ForEach(top) { kind in
-                ReasonRow(kind.title, because: kind.tip, systemImage: kind.symbol)
+                InfoRow(title: kind.title, detail: kind.tip, systemImage: kind.symbol)
             }
             SourceNote(.calculated, source: T("source.load"))
         }
@@ -120,7 +120,7 @@ struct DiaryView: View {
             Text(method.expectation).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if method == .homeKit || method == .dentistHome {
-                ReasonRow(T("whitening.eu.title"), because: T("whitening.eu.body"), systemImage: "checkmark.seal")
+                InfoRow(title: T("whitening.eu.title"), detail: T("whitening.eu.body"), systemImage: "checkmark.seal")
                 SourceNote(.verified, source: T("whitening.eu.source"))
             }
             Text(T("whitening.restorations")).font(theme.font(.caption)).foregroundStyle(.secondary)
