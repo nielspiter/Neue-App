@@ -229,6 +229,12 @@ kurz vorhalten). Foto-Prüfung vor der Auswertung kommt aus dem Kern; 3 Gratis-A
 
 ## 11. Nächste Runde (oben zuerst)
 
+0. Vorbereitet 28.11. (noch nicht gebaut, noch nicht gelaufen): Ja/Nein-Feld `assessable` im Rezept `smile` und 11 öffentliche
+   Testfälle in `qa/testfotos/faelle.json` (Lächeln, verfärbt, Zahnspange, Mund zu, kein Mund, Hundezähne, dunkel,
+   Wiederholung, zwei Fotos; verbotene Wörter Karies/Zahnfleisch/Diagnose). Licht-Paare (gleiches Foto warm/kalt
+   eingefärbt) braucht eine Einfärb-Option im Test-Skript: beim Test-Strang angefragt. Proxy muss nach dem Einmischen
+   neu veröffentlicht werden.
+
 1. CI grün (A19), Bildschirmfotos ansehen und mit Farbsaison, Haarbild, Formwerk nebeneinander prüfen (A20).
 2. Testfotos (Stufe 2): gleiches Lächeln bei Tageslicht und Lampenlicht, mit und ohne Blatt; Abweichung messen (V1, F5).
 3. Erledigt 28.11.: Konkurrenz nachgelesen (siehe Abschnitt 2). Offen: Nutzerstimmen (Reddit, deutsche Store-Seiten); Gratis-Regel „1 pro Tag“ als Kern-Wunsch prüfen.
