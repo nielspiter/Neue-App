@@ -15,7 +15,7 @@ struct BinderView: View {
         var id: String { rawValue }
     }
 
-    @AppStorage("kartenwert.sort") private var sortRaw = Sort.newest.rawValue
+    @AppStorage("kartenwert.sort") private var sortRaw = Sort.value.rawValue
     @State private var gameFilter: CardGame?
     @State private var search = ""
     @State private var refreshing = false
@@ -75,7 +75,14 @@ struct BinderView: View {
             .toolbar {
                 if !cards.isEmpty {
                     ToolbarItem(placement: .topBarLeading) {
-                        ShareLink(item: Valuation.csv(cards), preview: SharePreview(T("csv.share"))) {
+                        Menu {
+                            ShareLink(item: Valuation.csv(cards), preview: SharePreview(T("csv.share"))) {
+                                Label(T("csv.export"), systemImage: "tablecells")
+                            }
+                            ShareLink(item: Valuation.bundleListing(cards), preview: SharePreview(T("bundle.share"))) {
+                                Label(T("bundle.export"), systemImage: "square.stack.3d.down.right")
+                            }
+                        } label: {
                             Label(T("csv.export"), systemImage: "square.and.arrow.up")
                         }
                     }

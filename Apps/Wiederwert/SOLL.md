@@ -197,6 +197,41 @@ Der Preis erscheint sofort nach dem Foto als Spanne, gekennzeichnet als KI-Schä
 
 - **eBay-Verkaufs-Schnittstelle (eigenes Vorhaben, nicht gebaut):** Bringt: das Inserat geht mit einem Tipper direkt zu eBay, ohne Einfügen. Kostet: ein eBay-Entwicklerkonto auf den Namen des Inhabers, die Anmeldung jedes Nutzers bei eBay in der App (Zugangsschlüssel nur auf dem iPhone), Pflege bei Änderungen der Schnittstelle und deren Regeln, ein neues Datenblatt (Inserat geht an eBay). Entscheidung beim Inhaber.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28 spät)
+
+Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-Daten 28.11.2026). Keine 1:1-Kopie, keine fremden Texte, Bilder oder Namen.
+
+**Vorlagen:** Bidstitch (beste Noten, Begründung am Preis, Teilen-Karte, Freude-Moment), Underpriced (Spanne mit Sicherheit, Rechnung bis „bleibt dir“, Verhandeln, Prüfliste statt Echtheits-Urteil), SnapFlip (deutsch, je Marktplatz ein Entwurf, Rückfrage bei Unsicherheit). Für das Inserat zusätzlich Vintly/VintSnap (Vinted-Entwurf, „schnell / fair / maximal“).
+
+| Nr. | Übernommen aus der Vorlage | Stand |
+| --- | --- | --- |
+| 2 | Mehrere Fotos je Teil mit klarer Aufgabe (Teil, Etikett, Mangel) | gebaut |
+| 3 | Mehrere Teile in einem Durchgang | gebaut als Stapel (Haupteinstieg), ohne Aufpreis |
+| 4 | Ohne Foto: Name eintippen, Bildschirmfoto einer Anzeige | fehlt (Kern „Text-Modus“) |
+| 7 | Rückfrage bei Unsicherheit | fehlt (Kern „Antipp-Fragen“) |
+| 8, 16 | Angaben prüfen und ändern, Preis rechnet neu | gebaut (Korrektur + Neubewertung, Bestätigen je Angabe) |
+| 9 | „Das macht dein Teil besonders“ | fehlt |
+| 10 | Prüfliste statt Echtheits-Urteil bei oft gefälschten Marken | teilweise (Hinweis, noch keine Liste) |
+| 11, 12, 13 | Spanne, Sicherheit in Worten mit Grund, „weil“-Zeile am Preis | gebaut |
+| 14 | Echte Marktdaten neben der Schätzung | fehlt (Grundsatzfrage, nur erlaubte Quellen) |
+| 15 | Neupreis-Zeile fürs Inserat | fehlt (Rezept-Feld nötig) |
+| 18 | Urteil in einem Wort („Lohnt sich das Einstellen?“) | gebaut |
+| 19 | Was nach Gebühren und Versand bleibt | teilweise (Versand fehlt) |
+| 20 | Beste Plattform mit Grund | gebaut |
+| 22 | Verhandeln: Einstellpreis und Untergrenze | gebaut („Stell für … ein, nimm Angebote ab … an“) |
+| 23 | Je Plattform ein eigener Entwurf, kopieren | gebaut, dazu Übergabe mit einem Knopf |
+| 25, 26 | Verlauf und Stand je Teil | gebaut (Stapel mit Stand, Einnahmen) |
+| 27 | Gesamtwert des Schranks | gebaut (nur bei eingeschaltetem Preis, als KI-Schätzung) |
+| 28 | Liste als Datei | gebaut (Tabelle teilen, ohne Abo) |
+| 29 | Teilen-Karte mit Foto und Besonderheit | fehlt |
+| 30 | Sparziel | gebaut |
+
+**Weggelassene Nachteile:** Bezahlschranke ohne Gratis-Ergebnis, Wochenabo, Zusatzkäufe, scheingenaue Zahlen, Echtheits-Urteil, langer Fragebogen vor dem Nutzen, Feed und Konto.
+
+**Eigenes obendrauf:** Preis nach Geduld, Stapel mit 4 Tippern bis zur Übergabe, Versandart und Plattform gemerkt, jede Angabe vom Verkäufer bestätigt, alles nur auf dem iPhone.
+
+**Nächste Lücken in dieser Reihenfolge:** 19 Versand, 10 Prüfliste, 29 Teilen-Karte, 15 Neupreis, 9 Besonderheit, dann 4 und 7 mit dem Kern.
+
 ## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
 
 Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 50,0. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 82**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.

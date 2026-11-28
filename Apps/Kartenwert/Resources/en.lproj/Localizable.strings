@@ -103,7 +103,7 @@
 "binder.free" = "%d free";
 "binder.hero.caption" = "Estimated value of your collection";
 "binder.hero.empty" = "Your binder is still empty";
-"binder.hero.count" = "%1$d cards · %2$d different";
+"binder.hero.count" = "%1$ld cards · %2$d different";
 "binder.empty.title" = "Scan your first card";
 "binder.empty.body" = "Every card lands here in your binder with value and condition.";
 "binder.noMatch" = "No card matches your search.";
@@ -267,3 +267,10 @@
 "lookup.footer" = "Free and without a photo: the details only go to the card database (Scryfall, TCGdex or YGOPRODeck), not to the AI. Prices in euros, usually as of the previous day.";
 "lookup.search" = "Look up";
 "lookup.none" = "Nothing clear found. Check the spelling, add set and number, or photograph the card.";
+
+/* Lot listing */
+"bundle.title" = "Trading card lot: %1$ld cards (%2$@)";
+"bundle.includes" = "Including: %@.";
+"bundle.condition" = "Mixed condition, please see the photos. Private sale, no returns.";
+"bundle.share" = "Lot listing";
+"bundle.export" = "Bulk cards as a lot listing";

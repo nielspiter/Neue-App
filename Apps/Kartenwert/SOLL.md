@@ -175,6 +175,37 @@ In der App:
 Wunsch an den Kern:
 5. Zustimmungs-Bildschirm vor dem ersten Foto (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); großzügigere Gratis-Regel als Wahl im Kern, zum Beispiel einige Scans pro Tag statt einmalig fünf (B4.4); Mindestwartezeit abschaltbar für Serien-Scans (A5); schwebende Menüleiste darf keinen Inhalt verdecken (A19). Dazu die Wünsche aus `APP.md`.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28 spät)
+
+Grundlage: `docs/branche/funktionen/Kartenwert.md` (Store-Daten 28.11.2026). Keine 1:1-Kopie, keine fremden Texte, Bilder oder Namen.
+
+**Vorlagen:** Collectr (Sammlung mit großer Zahl und Verlauf), SCNDX (deutsche Karten, Beleg-Link, „ohne belegten Preis zeigen wir keinen“, fair tauschen), Dragon Shield (Preise gratis, Liste als Datei).
+
+| Nr. | Übernommen aus der Vorlage | Stand |
+| --- | --- | --- |
+| 1 | Karte erkennen (Spiel, Set, Nummer) | gebaut; Trefferquote noch nicht gemessen |
+| 2 | Deutsche Karten, Sprache wählbar | teilweise (Sprache korrigierbar, Hinweis „Preis der englischen Ausgabe“) |
+| 3 | Variante (Holo, Reverse, 1. Edition) | gebaut, auch über Alternativen zum Antippen |
+| 4 | Berichtigen, Wert rechnet neu | gebaut |
+| 5 | Suche ohne Foto | gebaut als „Preis nachsehen“ (gratis, nur Datenbank) |
+| 6 | Stapel nacheinander | gebaut |
+| 8, 9 | Marktpreis in Euro mit Quelle, Datum, Link | gebaut für Magic, Pokémon, Yu-Gi-Oh! (Nutzungsrecht siehe 7c) |
+| 10, 12 | Preis je Zustand, bewertete Karten getrennt | gebaut |
+| 14, 15 | Zustand aus dem Foto, „lohnt sich das Einschicken?“ in Geld | gebaut |
+| 16 | Sammlung mit Gesamtwert | gebaut (als Schätzwert mit Spanne) |
+| 17 | Wertvollste zuerst | gebaut (Standard-Sortierung jetzt nach Wert) |
+| 18 | Liste als Datei, gratis | gebaut |
+| 22 | Tausch-Rechner | fehlt |
+| 26, 27 | Laien-Urteil; einzeln, Paket oder behalten | gebaut, auch für ganze Album-Seiten mit Summe |
+| 28 | Inseratstext für Karte oder Paket | teilweise (Paket-Inserat aus dem Kleinkram gebaut; Einzelkarte fehlt) |
+| 29 | Preise ohne Bezahlung sehen | gebaut (Marktpreise und „Preis nachsehen“ gratis) |
+
+**Weggelassene Nachteile:** Kasse vor dem ersten Ergebnis, Wochenabo, Konto-Pflicht, Feed und Marktplatz, Cardmarket als genannte Quelle ohne Zugang.
+
+**Eigenes obendrauf:** Laien-Urteil in einem Satz, Album-Seite mit „einzeln / Paket / behalten“, Grading-Rechner in Euro, ohne Anmeldung.
+
+**Nächste Lücken in dieser Reihenfolge:** 28 Einzel-Inserat, 2 deutsche Preise ehrlich trennen, 22 Tausch-Rechner, Trefferquote mit Testkarten messen.
+
 ## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
 
 Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 49,7. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 81**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.

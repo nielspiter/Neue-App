@@ -129,4 +129,13 @@ final class WiederwertTests: XCTestCase {
         XCTAssertFalse(none.contains(T("listing.f.shipping.both")))
         XCTAssertTrue(both.contains(T("listing.f.shipping.both")))
     }
+
+    func testAcceptFromIsNeverAboveListingPrice() throws {
+        let analysis = try demo()
+        for strategy in PriceStrategy.allCases {
+            XCTAssertLessThanOrEqual(Selling.acceptFrom(analysis, marketplace: "vinted", strategy: strategy),
+                                     Selling.listingPrice(analysis, marketplace: "vinted", strategy: strategy))
+        }
+    }
 }
+

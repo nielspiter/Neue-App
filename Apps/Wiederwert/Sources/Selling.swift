@@ -328,3 +328,33 @@ extension Selling {
         return listingPrice(analysis, marketplace: item.marketplace, strategy: item.strategy)
     }
 }
+
+// MARK: Verhandeln und Liste (Vorlagen-Blatt Nr. 22, 28)
+
+extension Selling {
+    /// Untergrenze zum Annehmen von Angeboten: der Zielpreis der gewählten Geduld, glatt gerundet, nie über dem Inseratspreis.
+    static func acceptFrom(_ analysis: ResaleAnalysis, marketplace: String, strategy: PriceStrategy) -> Double {
+        let estimate = estimate(for: analysis, marketplace: marketplace)
+        let floor = Money.roundedToFriendly(estimate.price(for: strategy))
+        return min(floor, estimate.listingPrice(for: strategy))
+    }
+
+    /// Alle Teile als Tabelle (CSV, Semikolon, für Excel und Numbers). Auch ohne Abo.
+    static func csv(_ items: [ClosetItem]) -> String {
+        let header = [T("csv.title"), T("csv.brand"), T("csv.platform"), T("csv.status"), T("csv.asking"), T("csv.sold"), T("csv.date")]
+        let rows = items.map { item -> [String] in
+            [item.title, item.brand, ListingPlatform(rawValue: item.marketplace)?.name ?? item.marketplace,
+             stackStatus(of: item).title,
+             item.askingPrice > 0 ? String(format: "%.2f", item.askingPrice) : "",
+             item.soldPrice > 0 ? String(format: "%.2f", item.soldPrice) : "",
+             item.createdAt.formatted(date: .numeric, time: .omitted)]
+        }
+        return ([header] + rows).map { $0.map(csvField).joined(separator: ";") }.joined(separator: "\n")
+    }
+
+    private static func csvField(_ value: String) -> String {
+        guard value.contains(";") || value.contains("\"") || value.contains("\n") else { return value }
+        return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+}
+

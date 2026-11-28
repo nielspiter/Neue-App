@@ -103,7 +103,7 @@
 "binder.free" = "%d gratis";
 "binder.hero.caption" = "Geschätzter Wert deiner Sammlung";
 "binder.hero.empty" = "Dein Ordner ist noch leer";
-"binder.hero.count" = "%1$d Karten · %2$d verschiedene";
+"binder.hero.count" = "%1$ld Karten · %2$d verschiedene";
 "binder.empty.title" = "Scanne deine erste Karte";
 "binder.empty.body" = "Jede Karte landet mit Wert und Zustand hier in deinem Ordner.";
 "binder.noMatch" = "Keine Karte passt zur Suche.";
@@ -267,3 +267,10 @@
 "lookup.footer" = "Kostenlos und ohne Foto: Die Angaben gehen nur an die Karten-Datenbank (Scryfall, TCGdex oder YGOPRODeck), nicht an die KI. Preise in Euro, Stand meist vom Vortag.";
 "lookup.search" = "Nachsehen";
 "lookup.none" = "Nichts Eindeutiges gefunden. Prüfe die Schreibweise, gib Set und Nummer an oder fotografiere die Karte.";
+
+/* Paket-Inserat */
+"bundle.title" = "Sammelkarten-Paket: %1$ld Karten (%2$@)";
+"bundle.includes" = "Unter anderem: %@.";
+"bundle.condition" = "Zustand gemischt, bitte die Fotos ansehen. Privatverkauf, keine Rücknahme.";
+"bundle.share" = "Paket-Inserat";
+"bundle.export" = "Kleinkram als Paket-Inserat";

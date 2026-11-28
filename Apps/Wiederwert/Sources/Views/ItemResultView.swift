@@ -226,6 +226,12 @@ struct ItemResultView: View {
                 PriceRangeBar(estimate: analysis.price, selected: analysis.price.price(for: strategy))
                 PriceStrategyPicker(estimate: analysis.price, selection: $strategy)
                 Text(strategy.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Label(T("result.haggle",
+                        Money.format(Selling.listingPrice(analysis, marketplace: platform.rawValue, strategy: strategy), currency: analysis.price.normalized.currency),
+                        Money.format(Selling.acceptFrom(analysis, marketplace: platform.rawValue, strategy: strategy), currency: analysis.price.normalized.currency)),
+                      systemImage: "arrow.left.arrow.right")
+                    .font(theme.font(.footnote, weight: .medium))
+                    .fixedSize(horizontal: false, vertical: true)
                 Label(T("result.keep"), systemImage: "banknote")
                     .font(theme.font(.footnote, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)

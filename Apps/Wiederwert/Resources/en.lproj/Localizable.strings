@@ -247,3 +247,15 @@
 "listing.f.shipping.pickup" = "Pickup only";
 "listing.f.shipping.both" = "Shipping or pickup available";
 "profile.shipping" = "Shipping in listing";
+
+/* Haggle, list */
+"result.haggle" = "List it for %1$@ and accept offers from %2$@.";
+"csv.title" = "Item";
+"csv.brand" = "Brand";
+"csv.platform" = "Platform";
+"csv.status" = "Status";
+"csv.asking" = "Asking price";
+"csv.sold" = "Sold for";
+"csv.date" = "Added on";
+"csv.share" = "My items (table)";
+"csv.export" = "Share as table";

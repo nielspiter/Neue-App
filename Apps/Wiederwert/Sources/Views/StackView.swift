@@ -46,6 +46,13 @@ struct StackView: View {
             .screenBackground()
             .navigationTitle(T("stack.title"))
             .toolbar {
+                if !items.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) {
+                        ShareLink(item: Selling.csv(items), preview: SharePreview(T("csv.share"))) {
+                            Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
                 if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {
                         InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "tag", tint: theme.accent)

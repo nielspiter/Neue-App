@@ -225,4 +225,18 @@ final class KartenwertTests: XCTestCase {
         XCTAssertTrue(LivePrices.isSupported(facts, currency: "EUR"))
         XCTAssertFalse(LivePrices.isSupported(PriceLookupView.facts(game: .magic, name: " ", setCode: "", number: "", foil: false), currency: "EUR"))
     }
+
+    @MainActor
+    func testBundleListingCountsBulkCards() throws {
+        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var analysis = try demo()
+        analysis.price = PriceEstimate(low: 0.05, typical: 0.1, high: 0.2, currency: "EUR")
+        let card = CollectedCard(analysis: analysis, photo: nil)
+        card.quantity = 3
+        container.mainContext.insert(card)
+        let text = Valuation.bundleListing([card])
+        XCTAssertTrue(text.contains("3"))
+        XCTAssertFalse(text.contains("€"), "Paket-Inserat ohne Preisversprechen")
+    }
 }
+

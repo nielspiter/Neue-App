@@ -247,3 +247,15 @@
 "listing.f.shipping.pickup" = "Nur Abholung";
 "listing.f.shipping.both" = "Versand oder Abholung möglich";
 "profile.shipping" = "Versandart im Inserat";
+
+/* Verhandeln, Liste */
+"result.haggle" = "Stell für %1$@ ein und nimm Angebote ab %2$@ an.";
+"csv.title" = "Teil";
+"csv.brand" = "Marke";
+"csv.platform" = "Plattform";
+"csv.status" = "Stand";
+"csv.asking" = "Inseratspreis";
+"csv.sold" = "Verkauft für";
+"csv.date" = "Erfasst am";
+"csv.share" = "Meine Teile (Tabelle)";
+"csv.export" = "Als Tabelle teilen";

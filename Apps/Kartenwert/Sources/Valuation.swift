@@ -285,4 +285,20 @@ enum Valuation {
             return (sum.0 + range.low * quantity, sum.1 + range.high * quantity)
         }
     }
+
+    // MARK: Paket-Inserat (Vorlagen-Blatt Nr. 28: Kleinkram als Sammlung verkaufen)
+
+    /// Kurzer, ehrlicher Text für ein Paket aus den Karten im Cent-Bereich (sonst aus allen), ohne Preisversprechen.
+    static func bundleListing(_ cards: [CollectedCard]) -> String {
+        let bulk = cards.filter { tier(unitValue(of: $0)) == .bulk }
+        let chosen = bulk.isEmpty ? cards : bulk
+        let count = chosen.reduce(0) { $0 + max(1, $1.quantity) }
+        let games = Array(Set(chosen.map { $0.gameKind.title })).sorted().joined(separator: ", ")
+        let names = chosen.sorted { unitValue(of: $0) > unitValue(of: $1) }.prefix(5).map(\.name).filter { !$0.isEmpty }
+        var lines = [T("bundle.title", count, games)]
+        if !names.isEmpty { lines.append(T("bundle.includes", names.joined(separator: ", "))) }
+        lines.append(T("bundle.condition"))
+        return lines.joined(separator: "\n\n")
+    }
 }
+
