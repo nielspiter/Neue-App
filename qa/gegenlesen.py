@@ -14,7 +14,8 @@ import datetime, json, os, re, sys, urllib.error, urllib.request
 
 MAX_AUFTRAEGE = 8
 MAX_ZEICHEN = 170000
-MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra"), "gpt-6.2-sol"]
+# Vorgabe des Inhabers (28.11.2026): nur das stärkste Modell, kein Rückfall auf ein schwächeres.
+MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra")]
 STUFE = os.environ.get("GEGENLESE_STUFE", "xhigh")
 PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0)}
 
