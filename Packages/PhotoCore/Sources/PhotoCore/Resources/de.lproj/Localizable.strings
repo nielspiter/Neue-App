@@ -187,3 +187,5 @@
 "settings.getPremium.card" = "Unbegrenzt auswerten";
 "settings.getPremium.banner" = "Alle Funktionen freischalten";
 "settings.freeLeft.banner" = "Noch %d Auswertungen gratis";
+"error.paused" = "Die Auswertung macht gerade eine kurze Pause, weil wir etwas verbessern. Versuche es später noch einmal. Dieser Versuch zählt nicht.";
+"error.consentMissing" = "Ohne deine Zustimmung wird kein Foto verschickt. Stimme der Auswertung zu, dann geht es weiter.";

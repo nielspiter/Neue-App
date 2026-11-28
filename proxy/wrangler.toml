@@ -9,6 +9,8 @@ compatibility_flags = ["nodejs_compat"]
 PROVIDER = "openai"
 OPENAI_MODEL = "gpt-5.4-mini"
 ANTHROPIC_MODEL = "claude-haiku-5-5"
+# Not-Schalter: App-Kennungen, deren Auswertung pausiert ist, mit Komma getrennt ("*" = alle). Leer = alles läuft.
+DISABLED_APPS = ""
 
 # Schutz gegen Missbrauch: höchstens 30 Analysen pro Gerät und Minute.
 [[ratelimits]]

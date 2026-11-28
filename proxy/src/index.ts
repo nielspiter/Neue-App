@@ -15,6 +15,8 @@ export interface Env {
   OPENAI_API_KEY?: string;
   ANTHROPIC_API_KEY?: string;
   APP_SHARED_SECRET?: string;
+  /** Not-Schalter: Rezepte (App-Kennungen), die gerade nichts auswerten, mit Komma getrennt; "*" = alle. */
+  DISABLED_APPS?: string;
   PER_DEVICE?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
 }
 
@@ -73,6 +75,12 @@ export function correctionText(context: Record<string, string>): string {
   return `\n\nThe user reviewed an earlier result for the same photo and corrects or adds the following facts: "${correction}". Treat these facts as true unless the photo clearly contradicts them, and update every part of the result that depends on them.`;
 }
 
+export function isDisabled(list: string | undefined, app: string): boolean {
+  if (!list) return false;
+  const names = list.split(",").map((name) => name.trim()).filter(Boolean);
+  return names.includes("*") || names.includes(app);
+}
+
 export async function handleAnalyze(request: Request, env: Env, provider?: VisionProvider): Promise<Response> {
   if (env.APP_SHARED_SECRET && request.headers.get("x-app-secret") !== env.APP_SHARED_SECRET) {
     return json(401, { error: "unauthorized" });
@@ -91,6 +99,9 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   }
   const recipe = recipes[body.app];
   if (!recipe) return json(400, { error: "unknown_app" });
+  // Not-Schalter: Ein einzelnes Rezept lässt sich abschalten, ohne die App neu zu veröffentlichen.
+  // Die App zeigt dann eine freundliche Meldung; es geht kein Foto an den KI-Dienst.
+  if (isDisabled(env.DISABLED_APPS, body.app)) return json(423, { error: "paused", retryable: false });
   const images = Array.isArray(body.images) ? body.images : body.image !== undefined ? [body.image] : [];
   if (images.length === 0) return json(400, { error: "missing_image" });
   if (images.length > MAX_IMAGES) return json(413, { error: "too_many_images" });
@@ -120,7 +131,10 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
     } catch {
       return json(502, { error: "bad_model_output", retryable: true });
     }
-    return json(200, { result, provider: p.name });
+    // Herkunft des Ergebnisses: Die App speichert sie mit dem Ergebnis auf dem Gerät.
+    const model = env.PROVIDER === "anthropic" ? env.ANTHROPIC_MODEL : env.OPENAI_MODEL;
+    const recipeVersion = (recipe as { version?: string }).version ?? "1";
+    return json(200, { result, provider: p.name, meta: { provider: p.name, model, recipe: `${body.app}@${recipeVersion}` } });
   } catch (err) {
     if (err instanceof ProviderError) {
       return json(err.retryable ? 503 : 502, { error: err.message, retryable: err.retryable });

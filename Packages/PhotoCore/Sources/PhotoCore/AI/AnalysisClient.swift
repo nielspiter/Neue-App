@@ -6,6 +6,10 @@ public enum AnalysisError: LocalizedError, Equatable {
     case rateLimited
     case server(retryable: Bool)
     case unreadable
+    /// Die Auswertung dieser App ist vorübergehend abgeschaltet (Not-Schalter im Vermittlungs-Dienst).
+    case paused
+    /// Der Nutzer hat der Auswertung durch den KI-Dienst (noch) nicht zugestimmt. Es wurde nichts verschickt.
+    case consentMissing
 
     public var errorDescription: String? {
         switch self {
@@ -14,6 +18,8 @@ public enum AnalysisError: LocalizedError, Equatable {
         case .rateLimited: return L("error.rateLimited")
         case .server: return L("error.server")
         case .unreadable: return L("error.unreadable")
+        case .paused: return L("error.paused")
+        case .consentMissing: return L("error.consentMissing")
         }
     }
 }
@@ -25,9 +31,13 @@ public struct AnalysisClient: Sendable {
     public let proxy: ProxyConfig
     /// Beispiel-Ergebnis (JSON), das gezeigt wird, solange der Proxy noch nicht eingerichtet ist.
     public let demoResult: Data?
+    /// KI-Dienst, dem der Nutzer zugestimmt haben muss. Ohne Zustimmung verlässt kein Foto das iPhone,
+    /// egal von wo die App die Auswertung startet. `nil` = keine Prüfung (nur für Tests).
+    public let consentService: AIService?
     private let session: URLSession
 
-    public init(appID: String, proxy: ProxyConfig, demoResult: Data? = nil, session: URLSession = .shared) {
+    public init(appID: String, proxy: ProxyConfig, demoResult: Data? = nil, consentService: AIService? = nil, session: URLSession = .shared) {
+        self.consentService = consentService
         self.appID = appID
         self.proxy = proxy
         self.demoResult = demoResult
@@ -77,6 +87,9 @@ public struct AnalysisClient: Sendable {
             return (envelope.result, true)
         }
 
+        // Letzte Schranke vor dem Versand: ohne Zustimmung geht nichts raus.
+        if let consentService, !AIConsent.isGiven(for: consentService) { throw AnalysisError.consentMissing }
+
         var request = URLRequest(url: baseURL.appendingPathComponent("v1/analyze"))
         request.httpMethod = "POST"
         request.timeoutInterval = 75
@@ -101,6 +114,8 @@ public struct AnalysisClient: Sendable {
                     return (envelope.result, false)
                 case 429:
                     throw AnalysisError.rateLimited
+                case 423:
+                    throw AnalysisError.paused
                 case 503, 502, 500:
                     lastError = .server(retryable: true)
                 default:

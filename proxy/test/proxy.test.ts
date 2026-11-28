@@ -92,3 +92,44 @@ test("user corrections and common rules reach the model", async () => {
   await handleAnalyze(req({ app: "resale", image }), env, plain);
   assert.doesNotMatch(plain.last!.userText, /corrects or adds/);
 });
+
+test("paused recipe answers 423 and never reaches the AI service", async () => {
+  const fake = new FakeProvider("{}");
+  const res = await handleAnalyze(req({ app: "gainplate", image }), { ...env, DISABLED_APPS: "other, gainplate" }, fake);
+  assert.equal(res.status, 423);
+  assert.equal(fake.last, undefined);
+  const all = await handleAnalyze(req({ app: "gainplate", image }), { ...env, DISABLED_APPS: "*" }, fake);
+  assert.equal(all.status, 423);
+  const open = await handleAnalyze(req({ app: "gainplate", image }), { ...env, DISABLED_APPS: "other" }, new FakeProvider("{}"));
+  assert.equal(open.status, 200);
+});
+
+test("answer names model and recipe version", async () => {
+  const res = await handleAnalyze(req({ app: "gainplate", image }), env, new FakeProvider("{}"));
+  const body = (await res.json()) as { meta: { model: string; recipe: string } };
+  assert.equal(body.meta.model, "x");
+  assert.match(body.meta.recipe, /^gainplate@/);
+});
+
+test("nothing is written to the log, not even when the AI service fails", async () => {
+  const photo = "QUJD".repeat(60);
+  const written: string[] = [];
+  const names = ["log", "info", "warn", "error", "debug"] as const;
+  const originals = names.map((name) => console[name]);
+  for (const name of names) console[name] = (...args: unknown[]) => { written.push(args.map(String).join(" ")); };
+  try {
+    class Failing implements VisionProvider {
+      name = "failing";
+      async analyze(): Promise<string> { throw new Error("boom " + photo); }
+    }
+    const failed = await handleAnalyze(req({ app: "gainplate", image: photo }), env, new Failing());
+    assert.equal(failed.status, 500);
+    assert.doesNotMatch(await failed.text(), /QUJD/);
+    const bad = await handleAnalyze(req({ app: "gainplate", image: photo }), env, new FakeProvider("not json " + photo));
+    assert.equal(bad.status, 502);
+    assert.doesNotMatch(await bad.text(), /QUJD/);
+  } finally {
+    names.forEach((name, index) => { console[name] = originals[index]; });
+  }
+  assert.deepEqual(written, []);
+});

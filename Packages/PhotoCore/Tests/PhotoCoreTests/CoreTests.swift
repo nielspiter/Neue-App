@@ -1,4 +1,6 @@
 import XCTest
+import ImageIO
+import UIKit
 @testable import PhotoCore
 
 final class StreakTests: XCTestCase {
@@ -269,5 +271,68 @@ final class PlanOfferTests: XCTestCase {
 
     func testClockIsNotShiftedWithoutTestArgument() {
         XCTAssertEqual(CoreClock.now.timeIntervalSinceNow, 0, accuracy: 5)
+    }
+}
+
+/// Datenweg (Messlatte 3.0): Vor der Zustimmung und nach dem Widerruf geht kein Aufruf ab,
+/// und verschickte Fotos tragen keine Ortsangaben.
+final class DataPathTests: XCTestCase {
+    final class Recorder: URLProtocol {
+        static var requests = 0
+        override class func canInit(with request: URLRequest) -> Bool { true }
+        override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+        override func startLoading() {
+            Self.requests += 1
+            let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Data(#"{"result":{"ok":true}}"#.utf8))
+            client?.urlProtocolDidFinishLoading(self)
+        }
+        override func stopLoading() {}
+    }
+
+    struct Answer: Decodable { let ok: Bool }
+
+    func testNoRequestWithoutConsentAndAfterWithdrawal() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [Recorder.self]
+        let service = AIService(name: "Test-KI-\(UUID().uuidString)", privacy: URL(string: "https://example.com")!)
+        let client = AnalysisClient(
+            appID: "datapath-\(UUID().uuidString)",
+            proxy: ProxyConfig(baseURL: URL(string: "https://proxy.invalid"), sharedSecret: "x"),
+            consentService: service, session: URLSession(configuration: configuration)
+        )
+        Recorder.requests = 0
+        AIConsent.withdraw()
+        do {
+            _ = try await client.analyze(Answer.self, imageJPEG: Data([1, 2, 3]))
+            XCTFail("Ohne Zustimmung darf nichts verschickt werden")
+        } catch let error as AnalysisError {
+            XCTAssertEqual(error, .consentMissing)
+        }
+        XCTAssertEqual(Recorder.requests, 0)
+
+        AIConsent.give(for: service)
+        let answer = try await client.analyze(Answer.self, imageJPEG: Data([4, 5, 6]))
+        XCTAssertTrue(answer.ok)
+        XCTAssertEqual(Recorder.requests, 1)
+
+        AIConsent.withdraw()
+        do {
+            _ = try await client.analyze(Answer.self, imageJPEG: Data([7, 8, 9]))
+            XCTFail("Nach dem Widerruf darf nichts verschickt werden")
+        } catch let error as AnalysisError {
+            XCTAssertEqual(error, .consentMissing)
+        }
+        XCTAssertEqual(Recorder.requests, 1)
+    }
+
+    func testUploadedPhotoCarriesNoLocationOrCameraData() throws {
+        let image = ImagePrep.placeholder(color: .red, size: CGSize(width: 200, height: 200))
+        let jpeg = try XCTUnwrap(ImagePrep.uploadJPEG(image))
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(jpeg as CFData, nil))
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
+        XCTAssertNil(properties[kCGImagePropertyGPSDictionary])
+        XCTAssertNil(properties[kCGImagePropertyTIFFDictionary].flatMap { ($0 as? [CFString: Any])?[kCGImagePropertyTIFFModel] })
     }
 }

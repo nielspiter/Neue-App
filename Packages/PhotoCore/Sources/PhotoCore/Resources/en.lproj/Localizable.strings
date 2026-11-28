@@ -187,3 +187,5 @@
 "settings.getPremium.card" = "Analyse without limits";
 "settings.getPremium.banner" = "Unlock everything";
 "settings.freeLeft.banner" = "%d free analyses left";
+"error.paused" = "Analysis is paused for a short while because we are improving something. Please try again later. This attempt does not count.";
+"error.consentMissing" = "No photo is sent without your consent. Agree to the analysis to continue.";
