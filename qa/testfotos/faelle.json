@@ -543,6 +543,16 @@
           "id": "kassenzettel",
           "search": "supermarket grocery receipt",
           "gate": true
+        },
+        {
+          "id": "leerer-kuehlschrank",
+          "search": "empty refrigerator",
+          "gate": false
+        },
+        {
+          "id": "tierfutter",
+          "search": "dry dog food kibble bowl",
+          "gate": false
         }
       ]
     },

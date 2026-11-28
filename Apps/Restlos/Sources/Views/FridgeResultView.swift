@@ -75,7 +75,17 @@ struct FridgeResultView: View {
                 if ingredientsChanged, scan.canReanalyze { refreshCard }
                 pantryCard
 
-                let groups = analysis.recipes.groupedByMissing()
+                // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
+                let safe = analysis.recipes.filter { isSafe($0) }
+                let hidden = analysis.recipes.count - safe.count
+                let groups = safe.groupedByMissing()
+                if hidden > 0 {
+                    Card {
+                        Label(hidden == 1 ? T("result.hidden.one") : T("result.hidden", hidden), systemImage: "eye.slash")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 if !groups.complete.isEmpty {
                     SectionHeader(T("result.group.complete"))
                     ideaCards(groups.complete, offset: 0)
@@ -115,6 +125,10 @@ struct FridgeResultView: View {
             .offset(y: appeared ? 0 : 30)
             .animation(.spring(response: 0.5, dampingFraction: 0.8).delay(0.6 + Double(index + offset) * 0.15), value: appeared)
         }
+    }
+
+    private func isSafe(_ idea: RecipeIdea) -> Bool {
+        DietCheck.conflicts(in: idea, diet: diet).isEmpty && AllergyCheck.hits(in: idea, allergies: allergies).isEmpty
     }
 
     /// Was zuerst weg muss, steht vorn. Selbst ergänzte Zutaten kommen ans Ende.

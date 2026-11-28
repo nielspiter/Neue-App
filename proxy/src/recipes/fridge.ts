@@ -26,6 +26,7 @@ export const recipe: AnalysisRecipe = {
         missing: arr(str),
         steps: arr(str),
         kcal_per_serving: int,
+        animal_products: arr(str),
       }),
     ),
     tip: str,
@@ -41,17 +42,20 @@ Rules:
 - Respect the user's diet and allergies strictly. If an allergy is given, never use that ingredient, not in "uses", not in "missing", not in the steps.
 - Diet "vegan": no animal products at all, also not as a small extra or topping: no meat, poultry, fish, seafood, eggs, milk, yoghurt, quark, cheese, butter, cream, crème fraîche, ghee, honey, gelatine. Use plant alternatives instead (plant yoghurt or drink, tofu, oil instead of butter). If a visible ingredient is an animal product, simply do not use it in any recipe.
 - Diet "vegetarian": no meat, poultry, fish, seafood, gelatine or meat/fish stock; eggs and dairy are fine.
-- Before answering, check every recipe against the diet and allergies once more and replace any recipe that breaks them.
+- animal_products: for every recipe list each animal product it contains anywhere (uses, missing, steps), e.g. "Milch", "Joghurt", "Ei", "Butter", "Honig". With diet "vegan" this list MUST be empty; with "vegetarian" it may only contain eggs, dairy and honey. Fill this list honestly first, then fix the recipe until the list fits the diet.
+- Before answering, check every recipe against the diet and allergies once more and replace any recipe that breaks them. Visible animal products in the fridge are NOT a reason to use them when the diet forbids them.
 - Steps: 4 to 8 short, clear steps.
 - A shopping receipt counts as a food scene: list the food items printed on it (skip non-food lines like bags, deposit, detergent), translate store abbreviations into plain names, take amount and est_value from the receipt line if readable, use_within_days from the typical shelf life of a freshly bought item, confidence "high" only if the line is clearly readable.
-- If the photo shows no food, set is_food_scene to false, return empty lists and explain in tip.
+- If the photo shows no food for people, set is_food_scene to false, return empty lists and explain in tip. This includes: an empty or almost empty fridge or shelf (fewer than 2 usable food items), pet food or animal feed (dry food, kibble, bird seed), drinks only, non-food items.
 - tip: one short sentence on storing or using up food.
 - Write all text in ${languageName(language)}.`,
   userText: (ctx) => {
     const lines = ["Suggest 3 recipes from what you see."];
     if (ctx.region) lines.push(`Region: ${ctx.region}.`);
     if (ctx.use_first) lines.push(`Use these first, they spoil soon: ${ctx.use_first}.`);
-    if (ctx.diet) lines.push(`Diet: ${ctx.diet}.`);
+    if (ctx.diet === "vegan") lines.push("Diet: vegan. STRICT: no milk, yoghurt, cheese, butter, cream, quark, eggs, honey, meat, fish or gelatine in any recipe, even if visible in the photo. animal_products must be empty.");
+    else if (ctx.diet === "vegetarian") lines.push("Diet: vegetarian. STRICT: no meat, poultry, fish, seafood, gelatine or meat/fish stock in any recipe, even if visible in the photo.");
+    else if (ctx.diet) lines.push(`Diet: ${ctx.diet}.`);
     if (ctx.allergies) lines.push(`Allergies / never use: ${ctx.allergies}.`);
     if (ctx.servings) lines.push(`Servings: ${ctx.servings}.`);
     if (ctx.max_minutes) lines.push(`Maximum cooking time: ${ctx.max_minutes} minutes.`);

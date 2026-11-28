@@ -300,11 +300,20 @@ enum DietCheck {
         default: return []
         }
         let parts = idea.uses + idea.missing
-        return parts.filter { part in
+        var found = parts.filter { part in
             let text = Pantry.normalized(part)
             if plantMarkers.contains(where: { text.contains(Pantry.normalized($0)) }) { return false }
             return words.contains { AllergyCheck.containsWord(text, Pantry.normalized($0)) }
         }
+        // Auch in den Schritten („mit etwas Butter verfeinern“); dort wird das gefundene Wort genannt.
+        for step in idea.steps {
+            let text = Pantry.normalized(step)
+            if plantMarkers.contains(where: { text.contains(Pantry.normalized($0)) }) { continue }
+            if let word = words.first(where: { AllergyCheck.containsWord(text, Pantry.normalized($0)) }), !found.contains(word) {
+                found.append(word)
+            }
+        }
+        return found
     }
 }
 

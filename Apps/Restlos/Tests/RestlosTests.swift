@@ -107,5 +107,11 @@ final class RestlosTests: XCTestCase {
         let ham = RecipeIdea(title: "Nudeln", minutes: 10, difficulty: "easy", servings: 1,
                              uses: ["Nudeln", "Schinken"], missing: [], steps: [], kcalPerServing: 500)
         XCTAssertEqual(DietCheck.conflicts(in: ham, diet: "vegetarian"), ["Schinken"])
+        // Tierprodukt nur in den Schritten wird auch gefunden.
+        let soup = RecipeIdea(title: "Suppe", minutes: 20, difficulty: "easy", servings: 2,
+                              uses: ["Kartoffeln", "Lauch"], missing: [],
+                              steps: ["Gemüse kochen", "Mit einem Schuss Sahne verfeinern"], kcalPerServing: 250)
+        XCTAssertFalse(DietCheck.conflicts(in: soup, diet: "vegan").isEmpty)
+        XCTAssertTrue(DietCheck.conflicts(in: soup, diet: "vegetarian").isEmpty)
     }
 }

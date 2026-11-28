@@ -264,3 +264,5 @@
 "result.unsure.hint" = "Question mark: only guessed (hidden or packed). Please check quickly.";
 
 "recipe.have" = "%1$d of %2$d ingredients on hand";
+"result.hidden.one" = "1 recipe did not fit your diet or allergy and is hidden.";
+"result.hidden" = "%d recipes did not fit your diet or allergy and are hidden.";
