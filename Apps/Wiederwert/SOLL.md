@@ -8,7 +8,7 @@ Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3
 
 Erste Prüfung nach Fassung 3.0 (Kurzprüfung nach 2.0 am Stand `fcac965`: 50,0; wegen der neuen Fassung nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Status-Tabelle weiter unten ist veraltet (nennt noch das Wochen-Abo) und wurde nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl (F3.0): 64,9 von 100** (Selbstbewertung des Strangs: ca. 82, zählt nicht) · Teil A 28,6 (30 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 23,8 (19 von 32)
+**Geprüfte Punktzahl (F3.0): 64,8 von 100** (Selbstbewertung des Strangs: ca. 82, zählt nicht) · Teil A 28,6 (30 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 23,8 (19 von 32)
 
 | Freigabe nach 3.0 | Stand |
 | --- | --- |
