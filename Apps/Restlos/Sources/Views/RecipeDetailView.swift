@@ -12,6 +12,9 @@ struct RecipeDetailView: View {
     @State private var currentStep = 0
     @State private var cooking = false
     @State private var celebrate = false
+    @State private var timerEnd: Date?
+    @State private var addedToList = false
+    @State private var rescuedNow: Int?
 
     var body: some View {
         ZStack {
@@ -33,7 +36,10 @@ struct RecipeDetailView: View {
             }
             if celebrate { ConfettiView() }
         }
+        .safeAreaInset(edge: .top) { timerBanner }
         .screenBackground()
+        .onChange(of: cooking) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .navigationTitle(saved.title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -49,6 +55,16 @@ struct RecipeDetailView: View {
             if saved.cookedAt != nil {
                 InfoPill(T("recipe.cooked"), systemImage: "checkmark.seal.fill", tint: theme.accent)
             }
+            if let rescuedNow, rescuedNow > 0 {
+                Label(T("recipe.rescuedNow", rescuedNow), systemImage: "leaf.fill")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+            }
+            if cooking && saved.cookedAt == nil {
+                Label(T("recipe.screenOn"), systemImage: "sun.max.fill")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(.top, 8)
     }
@@ -61,6 +77,13 @@ struct RecipeDetailView: View {
                 if !idea.missing.isEmpty {
                     Text(T("recipe.toBuy")).font(theme.font(.headline, weight: .bold)).padding(.top, 6)
                     ForEach(idea.missing, id: \.self) { Label($0, systemImage: "cart").foregroundStyle(.orange) }
+                    Button(action: { addMissing(idea) }) {
+                        Label(addedToList ? T("recipe.onList") : T("recipe.addToList"),
+                              systemImage: addedToList ? "checkmark" : "cart.badge.plus")
+                    }
+                    .buttonStyle(.secondary)
+                    .disabled(addedToList)
+                    .padding(.top, 4)
                 }
             }
             .font(theme.font(.body))
@@ -86,13 +109,16 @@ struct RecipeDetailView: View {
         return idea.steps.enumerated().map { index, step in
             let state: RoadmapStep.Status = done || index < currentStep ? .done : index == currentStep ? .current : .upcoming
             let isLast = index == idea.steps.count - 1
+            let minutes = state == .current ? Pantry.timerMinutes(in: step) : nil
             return RoadmapStep(
                 id: "s\(index)",
                 title: T("recipe.stepTitle", index + 1),
                 detail: step,
                 state: state,
                 actionTitle: state == .current ? (isLast ? T("recipe.finish") : T("recipe.next")) : nil,
-                action: state == .current ? { advance(isLast: isLast) } : nil
+                action: state == .current ? { advance(isLast: isLast) } : nil,
+                secondaryTitle: minutes.map { T("recipe.timer", $0) },
+                secondaryAction: minutes.map { m in { startTimer(minutes: m) } }
             )
         }
     }
@@ -113,13 +139,80 @@ struct RecipeDetailView: View {
         }
     }
 
+    @ViewBuilder
+    private var timerBanner: some View {
+        if let timerEnd {
+            TimelineView(.periodic(from: .now, by: 1)) { timeline in
+                let left = max(0, Int(timerEnd.timeIntervalSince(timeline.date)))
+                HStack(spacing: 12) {
+                    Image(systemName: left == 0 ? "bell.fill" : "timer")
+                        .font(.title3)
+                        .foregroundStyle(left == 0 ? .orange : theme.accent)
+                    Text(left == 0 ? T("recipe.timer.done") : String(format: "%d:%02d", left / 60, left % 60))
+                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .monospacedDigit()
+                    Spacer()
+                    Button(T("recipe.timer.stop")) { stopTimer() }
+                        .font(.subheadline.weight(.semibold))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(.regularMaterial, in: Capsule())
+                .padding(.horizontal, 20)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func startTimer(minutes: Int) {
+        Haptics.tap()
+        let end = Date.now.addingTimeInterval(Double(minutes) * 60)
+        withAnimation(.spring) { timerEnd = end }
+        Task {
+            if await Reminders.requestPermission() {
+                await Reminders.scheduleOnce(id: "restlos.timer", at: end, title: saved.title, body: T("recipe.timer.notify", minutes))
+            }
+        }
+    }
+
+    private func stopTimer() {
+        Reminders.cancel(["restlos.timer"])
+        withAnimation { timerEnd = nil }
+    }
+
+    private func addMissing(_ idea: RecipeIdea) {
+        let existing = Set(((try? context.fetch(FetchDescriptor<ShoppingItem>())) ?? []).filter { !$0.done }.map { Pantry.normalized($0.name) })
+        for name in idea.missing where !existing.contains(Pantry.normalized(name)) {
+            context.insert(ShoppingItem(name: name, fromRecipe: idea.title))
+        }
+        try? context.save()
+        Haptics.success()
+        withAnimation { addedToList = true }
+    }
+
+    /// Nach dem Kochen: passende Dinge im Vorrat als verbraucht markieren.
+    private func markPantryUsed(_ idea: RecipeIdea) -> Int {
+        let open = ((try? context.fetch(FetchDescriptor<PantryItem>())) ?? []).filter(\.isOpen)
+        var count = 0
+        for item in open where idea.uses.contains(where: { Pantry.matches($0, item.name) }) {
+            item.usedAt = .now
+            count += 1
+        }
+        return count
+    }
+
     private func advance(isLast: Bool) {
         Haptics.success()
+        if let end = timerEnd, end <= .now { stopTimer() }
         if isLast {
             saved.cookedAt = .now
+            if let idea = saved.idea { rescuedNow = markPantryUsed(idea) }
             try? context.save()
+            stopTimer()
             celebrate = true
+            cooking = false
             Achievements.evaluate(context: context, badges: badges)
+            Task { await PantryReminder.refresh(context: context) }
         } else {
             withAnimation(.spring) { currentStep += 1 }
         }

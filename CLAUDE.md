@@ -22,3 +22,7 @@ Der Inhaber (Niels) ist kein Entwickler: mit ihm Deutsch, einfach, ohne Fachbegr
 
 Regeln: Nutzerdaten nur lokal. Texte DE + EN (`scripts/check_strings.py`). Ehrliche Bezahlseite.
 Jede App braucht echten eigenen Nutzen (Apple-Regel 4.3) und eine eigene Aufbau-Variante.
+
+Optimierung: Jede Arbeit an Apps, Kern und Tests folgt der Schleife in `docs/SCHLEIFE.md` (Markt lesen, Soll-Konzept,
+bauen, testen, übertragen, Messlatte anheben). Marktberichte: `docs/branche/`, Soll-Konzept je App: `Apps/<Name>/SOLL.md`
+(Vorlage `docs/SOLL_VORLAGE.md`), gemeinsame Messlatte: `docs/MESSLATTE.md`. Einreichen erst ab 85 Punkten, kein Zeitdruck.
