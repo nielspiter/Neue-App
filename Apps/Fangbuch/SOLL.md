@@ -234,9 +234,13 @@ Maßband; daneben die Angel App (Schonzeiten aller Länder, ohne Foto und ohne F
 | Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablaufdatum |
 | --- | --- | --- | --- | --- | --- |
 | Bayern | AVBayFiG, Anlage (gesetze-bayern.de) | amtliches Werk, frei (§ 5 UrhG) | Bayern; Gebietsregeln Donau / Elbe-Rhein-Weser als „Gewässer prüfen“ | gültig ab 01.06.2025, geprüft 28.11.2026 | 31.12.2027 |
+| Niedersachsen | Binnenfischereiordnung §§ 2–4 (NI-VORIS, nicht das Verkündungsblatt) | amtliches Werk, frei (§ 5 UrhG) | Niedersachsen; Aal 28 cm in Küstenkreisen als „Gewässer prüfen“; Besatz-Ausnahme bei Lachs, Meerforelle, Nase, Rapfen, Stör nicht abgebildet (streng: geschont) | zuletzt geändert 22.12.2005, geprüft 28.11.2026 (Fassungsdatum auf den Seiten widersprüchlich) | 31.12.2027 |
 | Nordrhein-Westfalen | LFischVO §§ 1–3 (recht.nrw.de) | amtliches Werk, frei (§ 5 UrhG) | NRW; Rheinhauptstrom und Äschenstrecken als „Gewässer prüfen“ | gültig ab 03.07.2026, geprüft 28.11.2026 | 31.12.2027 |
 
 Nach dem Ablaufdatum gibt die App für diese Region „nicht geprüft“ aus (Code und Test `testExpiredTableGivesNoAnswer`).
+
+Baden-Württemberg und Hessen: amtliche Portale (landesrecht-bw.de, rv.hessenrecht.hessen.de) waren aus der Arbeitsumgebung
+nicht erreichbar (28.11.2026); bleiben „nicht geprüft“, bis die Texte gelesen sind.
 
 ## 11. Verlauf der Runden
 

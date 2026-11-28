@@ -83,6 +83,7 @@ enum RulesTables {
         switch region {
         case .by: table = bavaria
         case .nw: table = northRhineWestphalia
+        case .ni: table = lowerSaxony
         default: table = nil
         }
         guard let table, table.isCurrent(at: now) else { return nil }
@@ -134,6 +135,37 @@ enum RulesTables {
 
     /// Nordrhein-Westfalen: Landesfischereiverordnung (LFischVO) §§ 1 bis 3, gültig ab 03.07.2026, verglichen am 28.11.2026.
     /// Arten, die dort nicht genannt sind, haben keine landesweite Schonzeit und kein Mindestmaß.
+    /// Niedersachsen: Binnenfischereiordnung §§ 2–4 (NI-VORIS), zuletzt geändert 22.12.2005, verglichen am 28.11.2026.
+    /// Lachs, Meerforelle, Nase, Rapfen, Stör: Fangverbot (§ 2 Abs. 1), Ausnahme nur in gemeldeten Besatzgewässern.
+    static let lowerSaxony = RegionTable(
+        region: .ni,
+        source: "Binnenfischereiordnung Niedersachsen §§ 2–4",
+        sourceURL: URL(string: "https://voris.wolterskluwer-online.de/browse/document/751daf31-eede-3fb0-a0fe-25e309897a50")!,
+        version: "zuletzt geändert am 22.12.2005",
+        checked: "28.11.2026",
+        reviewBy: "31.12.2027",
+        rules: [
+            .salmon: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .sea_trout: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .nase: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .asp: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .sturgeon: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .bullhead: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .minnow: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .bitterling: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .pike: FishRule(minSizeCm: 40, seasons: [.range(MonthDay(1, 2), MonthDay(15, 4))]),
+            .zander: FishRule(minSizeCm: 35, seasons: [.range(MonthDay(15, 3), MonthDay(30, 4))]),
+            .eel: FishRule(minSizeCm: 35, minSizeArea: "area.ni.eel", seasons: []),
+            .brown_trout: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(15, 10), MonthDay(15, 2))]),
+            .rainbow_trout: FishRule(minSizeCm: 25, seasons: []),
+            .grayling: FishRule(minSizeCm: 30, seasons: [.range(MonthDay(1, 3), MonthDay(15, 5))]),
+            .barbel: FishRule(minSizeCm: 35, seasons: []),
+            .burbot: FishRule(minSizeCm: 35, seasons: []),
+            .catfish: FishRule(minSizeCm: 50, seasons: [])
+        ],
+        unlistedIsFree: true
+    )
+
     static let northRhineWestphalia = RegionTable(
         region: .nw,
         source: "LFischVO NRW §§ 1–3",

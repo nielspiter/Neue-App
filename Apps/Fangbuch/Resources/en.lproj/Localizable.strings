@@ -13,10 +13,10 @@
 "q.welcome.title" = "Your fishing logbook";
 "q.welcome.sub" = "Photograph your catch, the app does the rest.";
 "q.welcome.b1" = "Species and length in seconds";
-"q.welcome.b2" = "Minimum size and closed season from the official table, with source and date (checked: Bavaria and NRW)";
+"q.welcome.b2" = "Minimum size and closed season from the official table, with source and date (checked: Bavaria, Lower Saxony, NRW)";
 "q.welcome.b3" = "Logbook, records and fishing spots stay on your iPhone. The photo is sent for the check, not stored by us and not used for training; the AI service may keep requests briefly.";
 "q.state.title" = "Where do you usually fish?";
-"q.state.sub" = "Rules differ by region. So far Bavaria and North Rhine-Westphalia are checked.";
+"q.state.sub" = "Rules differ by region. So far Bavaria, Lower Saxony and North Rhine-Westphalia are checked.";
 "q.finish" = "Create my logbook";
 "region.bw" = "Baden-Württemberg";
 "region.by" = "Bavaria";
@@ -297,3 +297,4 @@
 "club.footer" = "For example from your permit. Applies in addition to the state rule; the stricter one counts. Stays on this iPhone.";
 "club.delete" = "Delete own rule";
 "log.rig.placeholder" = "Bait and rig, e.g. 12 cm soft bait, 10 g jig head";
+"area.ni.eel" = "In the districts of Leer, Aurich, Friesland, Wittmund, Ammerland, Wesermarsch, Cuxhaven, Stade and the cities of Emden and Wilhelmshaven the minimum is 28 cm.";
