@@ -99,6 +99,15 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Zutatenklar (`251e98a`) | 86 (F1.2, nur Code) | **76,8** | ja | ja | Sperrfehler nie gemessen; dunkle Ansicht mit Lesefehlern, schwebender Knopf verdeckt Inhalte; Bezahlfoto 3 statt 7 Tage |
 | Farbsaison (`1f41d02`) | keine (zuletzt 87 nach 1.2) | **68,0** | ja | ja | Profil sagt „bleiben nur auf deinem iPhone“, die Angaben werden aber mitgeschickt (A17 offen); „Sicherheit: hoch“ und „sicher bestätigt“ ohne Messung |
 | Fangbuch (zweite Prüfung, `d2b2797`) | keine nach 3.0 | **79,5** (vorher 71,8) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen und das Schonmaß; Regeln nur für 2 von 16 Bundesländern |
+| Lächelcheck (`44e0375`) | keine (zuletzt 87 nach 1.2) | **72,9** | ja | ja | Ein Satz sagt „beim KI-Dienst nicht gespeichert“, die anderen „kann kurz vorhalten“ (A17 offen); falscher Trend durch Licht nie gemessen; Knopf verdeckt Inhalte |
+| Grünteller (zweite Prüfung, `f1fcfef`) | keine nach 3.0 | **74,5** (vorher 67,3) | ja | ja | Freigabe-Lauf fehlt („Sieht vegan aus“); Einstieg führt laut Rezept zur Bezahlseite; genaue Tagesziele neben Ampel ohne Zahlen |
+| Bauchgefühl (zweite Prüfung, `34879a2`) | keine nach 3.0 | **65,5** (vorher 60,0) | ja | ja | Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne fachliches Gegenlesen; Datenschutz-Satz in der Begrüßung abgeschnitten |
+| Kartenwert (`8e23c72`) | ca. 81 | **65,8** (Kurzprüfung 2.0: 49,7) | ja | ja | Freigabe-Lauf fehlt; Nutzungsrecht der Preis-Datenbanken ungeklärt; Leiste verdeckt „Herkunft der Preise“ |
+| Wiederwert (`8e23c72`) | ca. 82 | **64,8** (Kurzprüfung 2.0: 50,0) | ja | ja | Preis reine KI-Schätzung ohne Messung; Korrigieren nicht belegt; vier alte Fotos |
+| Verkaufsklar (`8e23c72`) | ca. 85 | **64,8** (Kurzprüfung 2.0: 53,5) | ja | ja | Einzelpreis ohne Spanne im Inserat; kein Profil-Foto; Leiste verdeckt Text |
+| Haltungscheck (`bb9b0a6`) | keine (zuletzt 80 nach 1.2) | **67,5** (vorläufig nach 2.0: 52,5) | ja | ja | Sperrfehler (runder Rücken) nie gemessen; Plan verspricht „Saubere Technik bis 30. November“; Leiste verdeckt Inhalte; sieben alte Fotos |
+| Ketoblick (`88643df`) | 80 (F1.2) | **74,7** | ja | ja | Freigabe-Lauf fehlt; große Schrift zeigt Anzeigefehler; genaue Tageswerte ohne Quelle im Bildschirm |
+| Habgut (`0bcc7e6`) | 79,9 (F1.2, nur Code) | **71,4** | ja | ja | „Summe reicht für deine Liste“ als grüne Entwarnung bei 16 % erfasster Liste; Freigabe-Lauf fehlt; Knopf verdeckt Abo-Abschnitt |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 

@@ -47,6 +47,8 @@ export const recipe: AnalysisRecipe = {
     photo_check: obj({ score: int, good: arr(str), missing: arr(str) }),
     buyer_faq: arr(obj({ question: str, answer: str })),
     search_query: str,
+    missing_info: arr(str),
+    sale_warning: str,
     note: str,
   }),
   system: (language) => `You write marketplace listings inside an app that helps private people in Europe sell used things fast and honestly.
@@ -71,7 +73,10 @@ What to return:
 - photo_check: score 0 to 100 for how well these photos would sell the item (light, background, sharpness, all sides, label, flaws shown). good: 1 to 3 short things that are already good. missing: 0 to 3 short, concrete photos to add or redo, most important first (e.g. "Typenschild von unten", "Fleck am Ärmel aus der Nähe").
 - buyer_faq: 3 or 4 questions buyers will likely ask about THIS item, with short polite answers based only on what is visible; if something is unknown, the answer says the seller will check (write it so the seller can fill in, e.g. "Ich schaue gern nach und melde mich.").
 - search_query: 2 to 5 words to find comparable items.
+- missing_info: 0 to 4 short facts the seller must check and add before posting because a buyer will ask and the photos do not show them (e.g. "Funktioniert der Akku?", "Maße von Tisch-Platte", "Tierfreier Haushalt?"). In the descriptions, never fill these in; leave them out.
+- sale_warning: one sentence if private selling is restricted or risky for this kind of item, otherwise an empty string. Cases: chemicals, paints, solvents, aerosols, batteries sold loose (shipping rules); medical devices, contact lenses, hearing aids, blood pressure monitors (often not allowed for private sellers); food supplements, cosmetics opened or past date; car seats and helmets (safety, unknown accident history); child products with recalls; branded items that may be fake. Say what the seller should check, without legal advice.
 - note: one short sentence on what made the listing or price uncertain, or an empty string.
+- Phrases to avoid in every description: "Top Zustand", "wie neu" (unless condition is new or like_new), "Schnäppchen", "Neupreis", "Nichtraucherhaushalt" or "tierfrei" unless the seller says so, "Abholung bevorzugt" when the seller ships.
 
 ${PRICE_RULES}
 - Counterfeits: if a branded item shows signs of being fake, say in note that authenticity could not be confirmed, leave brand empty and price it as unbranded.

@@ -35,11 +35,16 @@ struct RootView: View {
             ScanFlowView<CardAnalysis, CardResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
                 countsAsScan: { $0.isUsable },
+                rejection: { output in
+                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
+                },
                 onClose: { showScan = false }
             ) { scan in
                 CardResultView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
                     onRetake: scan.retake,
+                    canReanalyze: scan.canReanalyze,
+                    onCorrect: scan.reanalyze,
                     onDone: { saved in
                         if saved { tab = "binder" }
                         scan.close()
@@ -106,7 +111,7 @@ enum ScreenshotSupport {
             card.storage = sample.8
             card.isFavorite = index == 0
             if sample.9 > 0 {
-                card.apply(LiveQuote(trend: sample.9, currency: "EUR", source: "Cardmarket · Demo", fetchedAt: Date(timeIntervalSinceNow: -3_600)))
+                card.apply(LiveQuote(trend: sample.9, currency: "EUR", source: "Demo", fetchedAt: Date(timeIntervalSinceNow: -3_600)))
             }
             context.insert(card)
         }
