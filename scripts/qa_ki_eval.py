@@ -4,7 +4,7 @@
 Für jeden Fall in qa/testfotos/faelle.json: passendes Foto suchen, über den Proxy auswerten lassen,
 Antwort gegen die Erwartung prüfen (Ja/Nein-Feld, Feldwerte, erwähnte Wörter, verbotene Wörter).
 Kostenbremse: höchstens MAX_CALLS_PER_RUN Aufrufe je Lauf und MAX_CALLS_PER_MONTH im Monat
-(Zähler in docs/qualitaet/ki-budget.json). Nötig: PROXY_URL, APP_SHARED_SECRET.
+(Zähler in docs/qualitaet/ki-budget.json). Nötig: PROXY_URL (in der CI der lokal gestartete Proxy dieses Zweigs, siehe qa/testfotos/local_proxy.ts).
 Aufruf: qa_ki_eval.py <repo-wurzel> [recipe-id ...]   (ohne ids: alle)
 """
 import base64
