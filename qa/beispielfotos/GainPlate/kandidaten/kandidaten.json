@@ -9,6 +9,15 @@
    "page": "https://commons.wikimedia.org/wiki/File:Oatmeal_(1).jpg"
   }
  ],
- "demo-chicken": [],
+ "demo-chicken": [
+  {
+   "datei": "demo-chicken-1.jpg",
+   "title": "File:Dinner is served (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Dinner_is_served_%28Unsplash%29.jpg/1920px-Dinner_is_served_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "NeONBRAND <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@neonbrand\">neonbrand</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Dinner_is_served_(Unsplash).jpg"
+  }
+ ],
  "demo-skyr": []
 }
