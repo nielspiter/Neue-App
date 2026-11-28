@@ -70,7 +70,14 @@ struct FoodCheckView: View {
                     }
                 }
             }
-            .onAppear { if petID == nil { petID = pets.first?.id } }
+            .onAppear {
+                if petID == nil { petID = pets.first?.id }
+                // Bildschirmfoto (`-shotFood YES`): eingetippt, schon gefressen, die feste Liste schlägt an.
+                if UserDefaults.standard.bool(forKey: "shotFood"), typed.isEmpty {
+                    typed = T("food.shot.example")
+                    ateAlready = true
+                }
+            }
         }
     }
 

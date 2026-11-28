@@ -87,6 +87,7 @@ struct EmergencyView: View {
             .screenBackground()
             .navigationTitle(T("tab.emergency"))
             .sheet(isPresented: $showFood) { FoodCheckView() }
+            .onAppear { if UserDefaults.standard.bool(forKey: "shotFood") { showFood = true } }
         }
     }
 }

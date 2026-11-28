@@ -7,6 +7,8 @@
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-akte -shotStage 2 -seedDemo YES -startTab history
 6-notfall -shotStage 2 -seedDemo YES -startTab emergency
+6-darf-es-das -shotStage 2 -seedDemo YES -startTab emergency -shotFood YES
+6-monatsblick -shotStage 2 -seedDemo YES -startTab home -shotMonthly YES
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark

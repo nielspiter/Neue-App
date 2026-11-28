@@ -395,3 +395,4 @@
 "checkin.find.weightDown" = "At least 10% lighter than at the last weigh-in.";
 "checkin.find.weightUp" = "At least 10% heavier than at the last weigh-in.";
 "next.round.action" = "Check %@ now";
+"food.shot.example" = "Oat biscuits with raisins";

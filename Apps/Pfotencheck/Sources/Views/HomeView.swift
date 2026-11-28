@@ -49,6 +49,7 @@ struct HomeView: View {
             .navigationTitle(pet.map { T("home.title", $0.name) } ?? T("tab.home"))
             .sheet(isPresented: $showAddPet) { PetEditor(pet: nil) }
             .sheet(item: $monthlyPet) { MonthlyCheckView(pet: $0) }
+            .onAppear { if UserDefaults.standard.bool(forKey: "shotMonthly"), monthlyPet == nil { monthlyPet = pet } }
         }
     }
 

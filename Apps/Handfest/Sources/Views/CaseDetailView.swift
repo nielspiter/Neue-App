@@ -68,6 +68,7 @@ struct CaseDetailView: View {
             }
             .presentationDetents([.large])
         }
+        .onAppear { if UserDefaults.standard.bool(forKey: "shotQuote") { showAddQuote = true } }
         .sheet(isPresented: $showFinish) {
             FinishSheet(item: item) { cost in
                 item.finalCost = cost
@@ -411,6 +412,17 @@ struct AddQuoteSheet: View {
                     pickerItems = []
                     await read(images)
                 }
+            }
+            .onAppear {
+                // Bildschirmfoto (`-shotQuote YES`): das Beispiel-Angebot wie gelesen zeigen.
+                guard UserDefaults.standard.bool(forKey: "shotQuote"), review == nil,
+                      let url = Bundle.main.url(forResource: "DemoQuote", withExtension: "json"),
+                      let data = try? Data(contentsOf: url),
+                      let demo = try? JSONDecoder().decode(QuoteReview.self, from: data) else { return }
+                review = demo
+                company = demo.company
+                amount = demo.total
+                included = Set(demo.includedItems(expected: expected))
             }
             .fileImporter(isPresented: $showPDF, allowedContentTypes: [.pdf]) { result in
                 guard case .success(let url) = result else { return }

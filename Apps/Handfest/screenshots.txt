@@ -7,6 +7,7 @@
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-projekte -shotStage 2 -seedDemo YES -startTab cases
 5-fahrplan -shotStage 2 -seedDemo YES -startTab cases -openCase YES
+5-angebot-lesen -shotStage 2 -seedDemo YES -startTab cases -openCase YES -shotQuote YES
 6-bilanz -shotStage 2 -seedDemo YES -startTab ledger
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

@@ -17,6 +17,9 @@ struct MenuResultView: View {
     /// Schließen; `true`, wenn ein Gericht gewählt wurde.
     let onDone: (Bool) -> Void
 
+    /// Bildschirmfoto „alle Gerichte“ (`-shotAllDishes YES`): Liste offen und oben.
+    private let showsAllFirst = UserDefaults.standard.bool(forKey: "shotAllDishes")
+    @State private var readExpanded = UserDefaults.standard.bool(forKey: "shotAllDishes")
     @State private var visit: Visit?
     @State private var expandedRank = 1
     @State private var waiterDish: TopDish?
@@ -62,6 +65,7 @@ struct MenuResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if showsAllFirst { readSection }
                 SectionHeader(T("result.best"))
                 ForEach(Array(analysis.top.enumerated()), id: \.element.id) { index, dish in
                     if index == 1 { SectionHeader(T("result.alternatives")) }
@@ -79,7 +83,7 @@ struct MenuResultView: View {
                     .animation(.spring(response: 0.5, dampingFraction: 0.8).delay(0.2 + Double(index) * 0.12), value: appeared)
                 }
                 if !analysis.avoid.isEmpty { avoidSection }
-                readSection
+                if !showsAllFirst { readSection }
                 notes
                 if isDemo { DemoPill() }
             }
@@ -160,7 +164,7 @@ struct MenuResultView: View {
     private var readSection: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                DisclosureGroup {
+                DisclosureGroup(isExpanded: $readExpanded) {
                     let groups = analysis.groupedDishes()
                     if groups.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {

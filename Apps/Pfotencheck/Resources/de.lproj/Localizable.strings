@@ -395,3 +395,4 @@
 "checkin.find.weightDown" = "Mindestens 10 % leichter als beim letzten Wiegen.";
 "checkin.find.weightUp" = "Mindestens 10 % schwerer als beim letzten Wiegen.";
 "next.round.action" = "%@ jetzt ansehen";
+"food.shot.example" = "Haferkekse mit Rosinen";

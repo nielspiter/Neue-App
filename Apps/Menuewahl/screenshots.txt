@@ -5,6 +5,7 @@
 3-am-tisch -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4-alle-gerichte -shotStage 2 -seedDemo YES -shotScan YES -shotAllDishes YES
 4-restaurants -shotStage 2 -seedDemo YES -startTab places
 5-bilanz -shotStage 2 -seedDemo YES -startTab record
 6-profil -shotStage 2 -seedDemo YES -startTab profile
