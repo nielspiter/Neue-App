@@ -52,10 +52,29 @@ public struct AnalysisClient: Sendable {
         imagesJPEG: [Data],
         context: [String: String] = [:]
     ) async throws -> Output {
+        try await analyzeDetailed(type, imagesJPEG: imagesJPEG, context: context).output
+    }
+
+    /// Wie `analyze`, sagt aber zusätzlich, ob das Ergebnis schon auf dem iPhone gespeichert war
+    /// (gleiches Foto, gleiche Angaben). Dann wurde nichts verschickt.
+    public func analyzeDetailed<Output: Decodable>(
+        _ type: Output.Type,
+        imagesJPEG: [Data],
+        context: [String: String] = [:]
+    ) async throws -> (output: Output, fromCache: Bool) {
         guard let baseURL = proxy.baseURL else {
             guard let demoResult else { throw AnalysisError.notConfigured }
             try await Task.sleep(nanoseconds: 2_600_000_000)
-            return try Self.decode(Output.self, from: demoResult)
+            return (try Self.decode(Output.self, from: demoResult), false)
+        }
+
+        let images = Array(imagesJPEG.prefix(4))
+        let cacheKey = ResultCache.key(
+            appID: appID, locale: AppLanguage.current, region: AppLanguage.region, context: context, images: images
+        )
+        if let saved = ResultCache.load(cacheKey),
+           let envelope = try? JSONDecoder().decode(Envelope<Output>.self, from: saved) {
+            return (envelope.result, true)
         }
 
         var request = URLRequest(url: baseURL.appendingPathComponent("v1/analyze"))
@@ -66,7 +85,7 @@ public struct AnalysisClient: Sendable {
         request.setValue(DeviceID.value, forHTTPHeaderField: "X-Device-Id")
         let body = RequestBody(
             app: appID, locale: AppLanguage.current, region: AppLanguage.region, context: context,
-            images: imagesJPEG.prefix(4).map { $0.base64EncodedString() }
+            images: images.map { $0.base64EncodedString() }
         )
         request.httpBody = try JSONEncoder().encode(body)
 
@@ -78,7 +97,8 @@ public struct AnalysisClient: Sendable {
                 switch status {
                 case 200:
                     let envelope = try JSONDecoder().decode(Envelope<Output>.self, from: data)
-                    return envelope.result
+                    ResultCache.store(data, for: cacheKey)
+                    return (envelope.result, false)
                 case 429:
                     throw AnalysisError.rateLimited
                 case 503, 502, 500:

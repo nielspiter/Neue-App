@@ -176,8 +176,17 @@ public struct TabShell: View {
             .accessibilityLabel(scanLabel)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.top, 14)
         .padding(.bottom, 6)
+        // Weicher Übergang hinter der Pille, damit durchscheinender Inhalt nicht mit ihr verschwimmt.
+        .background {
+            LinearGradient(
+                colors: [Color.screenBackground.opacity(0), Color.screenBackground.opacity(0.92)],
+                startPoint: .top, endPoint: .center
+            )
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
     }
 
     // MARK: Klassische Leiste, Kamera-Knopf mit Beschriftung darüber
@@ -199,6 +208,17 @@ public struct TabShell: View {
             }
             .buttonStyle(ScaleButtonStyle())
             .padding(.trailing, 16)
+            .padding(.top, 10)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            // Weicher Übergang hinter dem Kamera-Knopf, damit er keinen Inhalt hart überdeckt.
+            .background {
+                LinearGradient(
+                    colors: [Color.screenBackground.opacity(0), Color.screenBackground.opacity(0.92)],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .padding(.bottom, -10)
+                .allowsHitTesting(false)
+            }
 
             HStack(spacing: 0) {
                 ForEach(tabs) { tab in
