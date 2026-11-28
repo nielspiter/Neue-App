@@ -9,3 +9,4 @@ Apps/*/Config/Secrets.xcconfig
 .build/
 Apps/*/Generated/
 proxy/src/recipes/registry.generated.ts
+__pycache__/

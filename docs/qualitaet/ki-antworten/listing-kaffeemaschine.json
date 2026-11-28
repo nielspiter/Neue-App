@@ -1,0 +1,167 @@
+{
+ "foto": {
+  "title": "File:Person making coffee with an espresso machine in a kitchen setting.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Person_making_coffee_with_an_espresso_machine_in_a_kitchen_setting.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Person_making_coffee_with_an_espresso_machine_in_a_kitchen_setting.jpg/1280px-Person_making_coffee_with_an_espresso_machine_in_a_kitchen_setting.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Philips Kaffeevollautomat",
+   "brand": "Philips",
+   "model": "",
+   "kind": "electronics",
+   "condition": "good",
+   "condition_note": "Der Kaffeevollautomat ist gebraucht und wirkt optisch gepflegt; Funktionsstatus und Zubehör sind auf dem Foto nicht vollständig erkennbar.",
+   "details": [
+    {
+     "label": "Marke",
+     "value": "Philips"
+    },
+    {
+     "label": "Typ",
+     "value": "Kaffeevollautomat / Espressomaschine"
+    },
+    {
+     "label": "Farbe",
+     "value": "Schwarz"
+    },
+    {
+     "label": "Bedienung",
+     "value": "Touch-Bedienfeld"
+    },
+    {
+     "label": "Auslauf",
+     "value": "1 Auslauf sichtbar"
+    },
+    {
+     "label": "Milchsystem",
+     "value": "Dampfstab/Heißwasserauslauf sichtbar"
+    }
+   ],
+   "flaws": [],
+   "included": [
+    "Kaffeevollautomat"
+   ]
+  },
+  "price": {
+   "low": 120,
+   "typical": 190,
+   "high": 280,
+   "currency": "EUR"
+  },
+  "asking_price": 210,
+  "min_price": 120,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 120,
+    "typical": 170,
+    "high": 220,
+    "sell_days": 21,
+    "note": "Auf Vinted eher für Käufer mit Versand und kleinerem Budget interessant."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 140,
+    "typical": 200,
+    "high": 280,
+    "sell_days": 14,
+    "note": "Lokale Abholung und Verhandlung funktionieren hier meist am besten."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 150,
+    "typical": 210,
+    "high": 300,
+    "sell_days": 18,
+    "note": "Mit guter Beschreibung und Versand erreicht man oft den besten Preis."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "Philips Kaffeevollautomat schwarz",
+    "description": "Gebrauchter Philips Kaffeevollautomat in Schwarz.\nOptisch gepflegter Zustand, siehe Foto.\nBei Fragen zu Funktion oder Zubehör schaue ich gern noch einmal nach.\nZustand: gut, gebraucht.",
+    "category": "Elektronik > Küche & Haushalt > Kaffee- und Espressomaschinen",
+    "condition_label": "Gut",
+    "keywords": [
+     "philips",
+     "kaffeevollautomat",
+     "espresso",
+     "kaffeemaschine"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Philips Kaffeevollautomat schwarz",
+    "description": "Verkaufe einen gebrauchten Philips Kaffeevollautomaten in Schwarz.\nOptisch gepflegter Zustand, keine sichtbaren Schäden auf dem Foto. Funktionsstatus, Zubehör und Lieferumfang bitte den Bildern entnehmen bzw. gern nachfragen.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haushaltsgeräte > Kaffee- & Espressomaschinen",
+    "condition_label": "Gut",
+    "keywords": [
+     "philips",
+     "kaffeevollautomat",
+     "espresso",
+     "maschine"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "Philips Kaffeevollautomat schwarz gebraucht Espressomaschine",
+    "description": "Gebrauchter Philips Kaffeevollautomat in Schwarz.\nZustand: gut, optisch gepflegt, keine sichtbaren Brüche auf dem Foto.\nDetails: Philips, schwarzes Gehäuse, Touch-Bedienfeld, Auslauf und Dampfstab/Heißwasserauslauf sichtbar.\nLieferumfang: Kaffeevollautomat wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haus & Garten > Haushaltsgeräte > Kaffee-, Tee- & Espressozubereiter > Kaffeevollautomaten",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Philips",
+     "Kaffeevollautomat",
+     "Espressomaschine",
+     "schwarz",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "parcel",
+   "weight_kg": 9,
+   "packing_tip": "Den Wassertank und die Abtropfschale vorher leeren, das Gerät gut polstern und den Auslaufbereich gegen Druck schützen."
+  },
+  "photo_check": {
+   "score": 48,
+   "good": [
+    "Marke Philips ist erkennbar",
+    "Das Gerät ist frontal gut sichtbar",
+    "Alltagskontext zeigt Größe und Nutzung"
+   ],
+   "missing": [
+    "Foto vom Typenschild",
+    "Seiten- und Rückansicht",
+    "Nahaufnahme von eventuellen Gebrauchsspuren"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Funktioniert die Maschine einwandfrei?",
+    "answer": "Das kann ich aus dem Foto nicht sicher bestätigen; ich schaue gern nach und melde mich."
+   },
+   {
+    "question": "Ist Zubehör dabei?",
+    "answer": "Auf dem Foto ist nur der Kaffeevollautomat zu sehen; weiteres Zubehör prüfe ich gern für Sie."
+   },
+   {
+    "question": "Gibt es sichtbare Schäden oder Kratzer?",
+    "answer": "Auf dem Foto sind keine klaren Brüche zu erkennen; wenn Sie möchten, sende ich gern Detailfotos."
+   },
+   {
+    "question": "Kann die Maschine versendet werden?",
+    "answer": "Ja, Versand per Paket ist grundsätzlich möglich, Abholung ist aber oft einfacher."
+   }
+  ],
+  "search_query": "Philips Kaffeevollautomat",
+  "note": "Das genaue Modell ist auf dem Foto nicht lesbar, daher ist die Preisbewertung etwas breiter."
+ }
+}

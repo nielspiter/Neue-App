@@ -126,3 +126,9 @@ Vorläufig: Ob die Konkurrenz das schon bietet, ist nicht geprüft.
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Pflicht neu: versteckte tierische Herkunft prüfen, mehrere Gratis-Scans, keine Werbung (Nutzer loben das bei Yuka).
