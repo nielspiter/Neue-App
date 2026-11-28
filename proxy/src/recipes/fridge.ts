@@ -54,6 +54,7 @@ Rules:
     const lines = ["Suggest 3 recipes from what you see."];
     if (ctx.region) lines.push(`Region: ${ctx.region}.`);
     if (ctx.use_first) lines.push(`Use these first, they spoil soon: ${ctx.use_first}.`);
+    if (ctx.always_have) lines.push(`The user always has these basics at home (may be used, never list them in "missing", do not add them to ingredients): ${ctx.always_have}.`);
     if (ctx.diet === "vegan") lines.push("Diet: vegan. STRICT: no milk, yoghurt, cheese, butter, cream, quark, eggs, honey, meat, fish or gelatine in any recipe, even if visible in the photo. animal_products must be empty.");
     else if (ctx.diet === "vegetarian") lines.push("Diet: vegetarian. STRICT: no meat, poultry, fish, seafood, gelatine or meat/fish stock in any recipe, even if visible in the photo.");
     else if (ctx.diet) lines.push(`Diet: ${ctx.diet}.`);

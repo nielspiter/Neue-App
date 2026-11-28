@@ -140,6 +140,31 @@ Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0
 **Wunsch an den Kern**
 4. Text-Modus ohne Foto und Barcode für verpackte Produkte (P5), steht bei Kern-Runde 2.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Stand 2026-11-28 abends. Grundlage `docs/branche/funktionen/GainPlate.md`. Vorlagen: **BULKR** (deutsch, Zunehmen, Wochenplan,
+Anpassung am Gewicht), **MacroFactor** (Ziel aus dem Gewichtstrend, Eintragen ohne Foto), **Cal AI** (ruhiger Tagesstand,
+Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bilder oder Namen.
+
+| Übernommen von | Funktion / Ablauf | Stand bei uns |
+| --- | --- | --- |
+| Cal AI, SnapCalorie | Foto → Kalorien und Eiweiß in Sekunden, Tagesring | gebaut (Foto belegt) |
+| Bulk AI | Ergebnis in Worten berichtigen und neu auswerten | gebaut (Ergänzen-Blatt, `scan.reanalyze`) |
+| MacroFactor, BULKR | Ziel passt sich wöchentlich am Gewichtstrend an | **gebaut 28.11.** (`WeeklyCheck.swift`, Foto belegt) |
+| MacroFactor | Gewichtskurve mit Trend | gebaut (Fortschritt, Ziel-Linie) |
+| alle | Gleiche Mahlzeit mit einem Tipp noch einmal | gebaut (Tagebuch, Start) |
+| BULKR | Tagesziel als Überschuss, Sprache des Zunehmens („noch offen“) | gebaut |
+| MacroFactor | Eintragen ohne Foto: Text oder Sprache, Strichcode | **fehlt** (braucht Text-Modus im Kern, Wunsch liegt beim Kern) |
+| BULKR | Wochenplan mit Rezepten und Einkaufsliste | **fehlt** (bewusst später; erst Kern-Text-Modus) |
+| alle | Erinnerung zur Essenszeit, Gewicht wöchentlich | gebaut (Profil) |
+| MyFitnessPal | Export | gebaut (CSV) |
+
+**Weggelassene Nachteile:** Bezahlseite vor dem ersten Ergebnis, Jahresabo ohne Test, US-Einheiten, Werbung, Abnehm-Sprache,
+scheingenaue Einzelzahl.
+
+**Eigenes obendrauf:** Spanne mit Fett-Frage; „So füllst du die Lücke“ mit festen Vorschlägen (bei kleinem Appetit zuerst
+Trinkbares); Schutz bei Essstörung (nie „weniger essen“ im Wochen-Abgleich).
+
 ## Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle früheren Punktzahlen dieser Datei gelten als „nicht nach Fassung 3.0 bewertet“ und geben nichts frei.

@@ -266,3 +266,8 @@
 "recipe.have" = "%1$d von %2$d Zutaten da";
 "result.hidden.one" = "1 Rezept passte nicht zu deiner Ernährung oder Allergie und wird nicht gezeigt.";
 "result.hidden" = "%d Rezepte passten nicht zu deiner Ernährung oder Allergie und werden nicht gezeigt.";
+"staples.title" = "Das habe ich immer da";
+"staples.placeholder" = "z. B. Salz, Öl, Nudeln, Reis, Zwiebeln";
+"staples.suggest" = "Übliche Grundzutaten eintragen";
+"staples.footer" = "Diese Zutaten müssen nicht im Foto sein und kommen nie auf die Einkaufsliste. Mit Komma trennen.";
+"staples.defaults" = "Salz, Pfeffer, Öl, Zucker, Mehl, Zwiebeln";

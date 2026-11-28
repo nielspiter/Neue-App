@@ -98,6 +98,7 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage("restlos.reminder") private var reminder = false
+    @AppStorage(Staples.key) private var staples = ""
     @Query private var pantryItems: [PantryItem]
     @Query private var savedRecipes: [SavedRecipe]
 
@@ -130,6 +131,17 @@ struct ProfileScreen: View {
                         }
                 } header: {
                     Text(T("profile.kitchen"))
+                }
+                Section {
+                    TextField(T("staples.placeholder"), text: $staples, axis: .vertical)
+                        .lineLimit(2...5)
+                    if Staples.parse(staples).isEmpty {
+                        Button(T("staples.suggest")) { staples = T("staples.defaults") }
+                    }
+                } header: {
+                    Text(T("staples.title"))
+                } footer: {
+                    Text(T("staples.footer"))
                 }
             }
             .navigationTitle(T("tab.profile"))

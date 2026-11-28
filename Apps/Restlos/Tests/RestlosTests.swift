@@ -114,4 +114,9 @@ final class RestlosTests: XCTestCase {
         XCTAssertFalse(DietCheck.conflicts(in: soup, diet: "vegan").isEmpty)
         XCTAssertTrue(DietCheck.conflicts(in: soup, diet: "vegetarian").isEmpty)
     }
+
+    func testStaplesParsing() {
+        XCTAssertEqual(Staples.parse("Salz, Öl,, salz\nReis "), ["Salz", "Öl", "Reis"])
+        XCTAssertTrue(Staples.parse("  ").isEmpty)
+    }
 }

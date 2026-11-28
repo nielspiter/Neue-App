@@ -140,6 +140,30 @@ Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0
 **Wunsch an den Kern**
 4. Kamera mit Pose-Schablone oder durchscheinendem letzten Foto (P2, B3.1), steht bei Kern-Runde 2.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Stand 2026-11-28 abends. Grundlage `docs/branche/funktionen/Formwerk.md`. Vorlagen: **GainFrame** (Fortschrittsfotos,
+Muskelgruppen, Vergleich), **Body tracker** (Pose-Führung, Vergleich nebeneinander), **MuscleMax** (Schwerpunkte und Übungen).
+
+| Übernommen von | Funktion / Ablauf | Stand bei uns |
+| --- | --- | --- |
+| Vscale, GainFrame | Einschätzung je Muskelgruppe mit Begründung | gebaut (drei Worte statt Zahlen) |
+| – | Körperfett als Spanne, ausblendbar | gebaut (Foto belegt) |
+| Body tracker, GainFrame | Vorher/Nachher nebeneinander mit Schieberegler | gebaut (Foto belegt) |
+| MuscleMax | Schwerpunkte und Übungen aus dem Ergebnis | gebaut |
+| GainFrame | Erinnerung im eigenen Abstand | gebaut (`CheckInReminder`) |
+| MeThreeSixty | Erstes Ergebnis vor dem Bezahlen | gebaut (Plan, dann Hauptbereich; Preis schon auf dem Plan) |
+| alle | Verlauf bleibt, Export | gebaut (CSV) |
+| Body tracker | Letztes Foto durchscheinend in der Kamera, Selbstauslöser | **fehlt** (Kamera gehört dem Kern; Wunsch „Pose-Vorlage“ liegt beim Kern) |
+| GainFrame | Ältere Fotos als Startpunkt einlesen | **fehlt** (nächste Runde in der App) |
+| – | Gleiches Foto, gleiches Ergebnis gemessen | teilweise (5 Fallen gemessen, echte Körperfotos nur mit Einwilligung) |
+
+**Weggelassene Nachteile:** Note für den Körper, Bezahlseite nach dem Fragebogen, Geld pro Scan, „Zukunftskörper“-Bilder,
+Zahlen, die bei jedem Hochladen springen.
+
+**Eigenes obendrauf:** Trend erst ab spürbarer Änderung („etwa gleich“ statt Scheinfortschritt), letzter Check-in wird der KI
+nicht gezeigt, Schutzhinweise bei belastendem Körperbild.
+
 ## Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle früheren Punktzahlen dieser Datei gelten als „nicht nach Fassung 3.0 bewertet“ und geben nichts frei.

@@ -266,3 +266,8 @@
 "recipe.have" = "%1$d of %2$d ingredients on hand";
 "result.hidden.one" = "1 recipe did not fit your diet or allergy and is hidden.";
 "result.hidden" = "%d recipes did not fit your diet or allergy and are hidden.";
+"staples.title" = "Always in my kitchen";
+"staples.placeholder" = "e.g. salt, oil, pasta, rice, onions";
+"staples.suggest" = "Add common basics";
+"staples.footer" = "These don't need to be in the photo and never go on the shopping list. Separate with commas.";
+"staples.defaults" = "Salt, pepper, oil, sugar, flour, onions";

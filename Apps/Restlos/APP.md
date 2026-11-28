@@ -37,6 +37,7 @@ Stand 2026-11-28.
 | Geräte-Kennung (X-Device-Id) | zufällige Kennung aus dem Schlüsselbund ohne Personenbezug, nur für die Begrenzung auf 30 Anfragen pro Minute; der Vermittler speichert und protokolliert sie nicht, Cloudflare hält nur etwa eine Minute einen Zähler | bei jeder Auswertung | nur Vermittler |
 | Ernährungsweise, Allergien | damit kein Rezept dagegen verstößt | bei jeder Auswertung | wie oben |
 | Personen, Kochzeit, Können | für passende Rezepte | bei jeder Auswertung | wie oben |
+| Grundvorrat „Das habe ich immer da“ (selbst eingetragen) | damit er nicht auf die Einkaufsliste kommt | wenn eingetragen | wie oben |
 | Namen bald ablaufender Vorräte | „zuerst aufbrauchen“ | wenn welche fällig sind | wie oben |
 | Abgewählte und ergänzte Zutaten | für „Neue Rezepte“ nach dem Abhaken | nur auf Tippen | wie oben |
 

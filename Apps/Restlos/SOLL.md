@@ -158,6 +158,32 @@ Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0
 
 Außerdem: Marktbericht nachholen (Tests der Verbraucherzentrale) und den Namen prüfen („Restlos Glücklich“).
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Stand 2026-11-28 abends. Grundlage `docs/branche/funktionen/Restlos.md`. Vorlagen: **Foodoholic** (Kühlschrank-Foto, „bald weg“,
+Rezepte, Einkaufsliste), **SuperCook** („eine Zutat fehlt“, Grundvorrat), **FoodShiner** (Vorrat nach Fälligkeit, Erinnerung).
+
+| Übernommen von | Funktion / Ablauf | Stand bei uns |
+| --- | --- | --- |
+| Foodoholic | Kühlschrank-Foto → Zutaten mit Mengen | gebaut |
+| alle | Erkanntes abhaken und ergänzen, dann neue Rezepte | gebaut (Foto belegt) |
+| Foodoholic, SuperCook | „alles da“ / „es fehlt wenig“, „5 von 6 da“ | gebaut (Gruppen, Balken je Rezept) |
+| Foodoholic | Zuerst aufbrauchen, was bald verdirbt | gebaut (Start, Vorrat, Hinweis an die KI) |
+| Foodoholic | Rezept Schritt für Schritt, Kochmodus, Timer, Bildschirm bleibt an | gebaut (`RecipeDetailView.swift`) |
+| SuperCook | **Grundvorrat „Das habe ich immer da“** | **gebaut 28.11.** (Profil, geht als Liste an die KI, nie auf die Einkaufsliste) |
+| FoodShiner | Vorrat nach Fälligkeit, Erinnerung am Vortag | gebaut |
+| Foodoholic | Einkaufsliste zum Teilen | gebaut (Foto belegt) |
+| Too Good To Go (Idee) | Bilanz gerettet gegen weggeworfen in Euro | gebaut (als Schätzung) |
+| Foodoholic | Einkauf fotografieren füllt den Vorrat | teilweise (Kassenzettel wird erkannt, Messung 28.11. ok) |
+| Foodoholic | Wochenplan | teilweise (Wochenziel, kein Plan mit Tagen) |
+| Foodoholic | Küchenhelfer zum Fragen | **fehlt** (braucht Text-Modus im Kern) |
+
+**Weggelassene Nachteile:** Strichcode und Datum eintippen (FoodShiner, Haltbar Bis), Rezepte mit nicht vorhandenen
+Zutaten, Abo zu hohem Preis, Konto-Pflicht.
+
+**Eigenes obendrauf:** Haltbarkeit aus dem Foto geschätzt und ehrlich als „etwa“; Rezepte gegen Ernährung und Allergien auf dem
+iPhone nachgeprüft und notfalls ausgeblendet.
+
 ## Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle früheren Punktzahlen dieser Datei gelten als „nicht nach Fassung 3.0 bewertet“ und geben nichts frei.

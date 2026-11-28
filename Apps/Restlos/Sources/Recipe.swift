@@ -94,6 +94,8 @@ enum AppRecipe {
                 if let minutes = answers["time"] { context["max_minutes"] = minutes }
                 if let skill = answers["skill"] { context["skill"] = skill }
                 if !useFirst.isEmpty { context["use_first"] = useFirst.joined(separator: ", ") }
+                let staples = Staples.load()
+                if !staples.isEmpty { context["always_have"] = String(staples.joined(separator: ", ").prefix(250)) }
                 return context
             }
         )
@@ -168,5 +170,22 @@ enum AppRecipe {
                 ])
             )
         ]
+    }
+}
+
+/// „Das habe ich immer da“ (Vorlage Foodoholic/SuperCook: Vorratsschrank-Grundlagen): Grundzutaten, die nicht im Foto
+/// sein müssen und nie auf die Einkaufsliste kommen. Nur auf dem iPhone gespeichert, geht als Liste an die KI.
+enum Staples {
+    static let key = "restlos.staples"
+
+    static func load(_ defaults: UserDefaults = .standard) -> [String] {
+        parse(defaults.string(forKey: key) ?? "")
+    }
+
+    static func parse(_ text: String) -> [String] {
+        var seen = Set<String>()
+        return text.split(whereSeparator: { $0 == "," || $0 == "\n" })
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
     }
 }
