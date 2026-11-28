@@ -8,7 +8,7 @@
 "q.welcome.sub" = "Nur für Kleidung, Schuhe und Taschen: Ein Foto genügt, und Wiederwert schätzt, was ein Teil gebraucht einbringt, ob sich das Einstellen lohnt und wo.";
 "q.welcome.b1" = "Marke, Zustand und realistischer Preis";
 "q.welcome.b2" = "Fertiger Text für dein Inserat";
-"q.welcome.b3" = "Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten";
+"q.welcome.b3" = "Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mit dem Foto gehen nur Sprache, Land und deine Antworten zu Marktplätzen und Ziel mit";
 "q.markets.title" = "Wo verkaufst du schon?";
 "q.markets.sub" = "Dann empfehlen wir bevorzugt diese Plattformen.";
 "q.markets.none" = "Noch nirgends";
@@ -59,7 +59,7 @@
 "stage.done" = "Abgeschlossen";
 "home.free" = "Noch %d gratis";
 "home.hero.empty" = "Dein erstes Teil wartet";
-"home.hero.caption" = "In deinen Teilen stecken etwa";
+"home.hero.caption" = "KI-Schätzung: In deinen Teilen stecken etwa";
 "home.stat.open" = "offen";
 "home.stat.listed" = "im Verkauf";
 "home.stat.earned" = "verdient";
@@ -145,7 +145,7 @@
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Alle Preise sind Schätzungen.";
 "paywall.headline" = "Mach deinen Schrank zu Geld";
-"paywall.sub" = "Bewerte so viele Teile, wie du willst.";
+"paywall.sub" = "3 Teile gratis bewerten. Bewertete Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.";
 "paywall.b.scans" = "Teile bewerten";
 "paywall.b.markets" = "Einschätzung je Marktplatz";
 "paywall.b.listing" = "Fertiger Inseratstext";
@@ -218,3 +218,4 @@
 "listing.f.flaws" = "Mängel: %@";
 "listing.f.price" = "Preis: %@";
 "profile.showPrice" = "Preis-Schätzung zeigen";
+"home.hero.count" = "Teile in deinem Stapel";

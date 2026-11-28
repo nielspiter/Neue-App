@@ -99,7 +99,7 @@ Größte Lücke laut Bericht: Keine der geöffneten Apps rechnet für Deutschlan
 | --- | --- | --- | --- |
 | F1 | Preise in Dollar oder aus US-Märkten | Ergebnis zeigt nur Euro und deutsche Plattformen | erfüllt (vermieden; `resale.ts`, `shared/price.ts`) |
 | F2 | Zusatzkäufe auf das Abo obendrauf, künstliche Wartezeit | Durchsicht aller Kaufstellen; Zeit bis zum Ergebnis | teilweise. Keine Zusatzkäufe. Aber der Kern hält jedes Ergebnis mindestens 2,4 Sekunden zurück (`ScanFlow.swift`) |
-| F3 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | offen. `wiederwert.premium.weekly` (2,99 €) ist eingetragen (`Recipe.swift`, `APP.md`) |
+| F3 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | erfüllt (28.11.): Wochenabo gestrichen, 7 Tage gratis, dann Monats- oder Jahresabo |
 | F4 | Mit „echten Verkaufspreisen“ werben, wenn nur die KI schätzt | Kein Text behauptet einen Vergleich, der nicht stattfindet | teilweise. Während der Auswertung steht „Vergleiche Preise auf den Marktplätzen …“ (`scan.step.3`), obwohl nur die KI schätzt |
 | F5 | Schwankende Werte für dasselbe Teil | Dasselbe Testfoto zweimal: Spanne weicht höchstens wenig ab | nicht prüfbar (0 Punkte). Es gibt noch keine Testfotos (Stufe 2) |
 
@@ -128,7 +128,7 @@ Rechenweg: Teil A 21 Punkte, erfüllt 2, teilweise 1, offen 0, umgerechnet auf 4
 | A15 | teilweise | Verlauf und Einnahmen ja (`Wiederwert-5-einnahmen.jpg`); keine Erinnerung |
 | A16 | erfüllt | Gebühren, Inseratspreis und Einnahmen rechnet das Gerät (`Selling.swift`, Kern `Pricing/`) |
 | A17 | teilweise | Satz „deine Daten bleiben auf deinem iPhone“ in der Begrüßung; kein Export der Liste |
-| A21 ⛔ | offen | Kein Zustimmungs-Bildschirm vor dem ersten Foto (fehlt im Kern). Datenschutzseite nennt OpenAI (`docs/wiederwert/privacy.html`) |
+| A21 ⛔ | erfüllt im Code (Kern-Runde 1, 28.11.) | Zustimmungs-Bildschirm vor dem ersten Foto aus dem Kern, Bildschirmfoto „zustimmung“ in docs/screenshots; Freigabe-Lauf steht aus |
 | A18 | erfüllt | 3 Seiten, Antworten gehen in Empfehlung und Preis ein (`Recipe.swift`) |
 | A19 ⛔ | teilweise | Kein Bericht der Stufe 1 vorhanden. Auf Fotos verdeckt der Knopf „Teil bewerten“ Inhalte („Sparziel err…“ in `Wiederwert-5-einnahmen.jpg`, „Alle Daten löschen“ in `Wiederwert-6-profil.jpg`). Große Schrift nicht geprüft |
 | A20 ⛔ | teilweise | Keine Note für Menschen, kein Schutzthema. Aber große Überschneidung mit Verkaufsklar (beide: Foto, Preis je Plattform, Inseratstext, Verkaufs-Fahrplan): Risiko bei Apple-Regel 4.3 |
@@ -156,7 +156,7 @@ Summe Teil B: **12,5 von 20**.
 - Nische (Teil B, 20 Punkte): 12,5
 - Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): 21,3
 - **Summe: 55 von 100** (Grundniveau 70 nicht erreicht)
-- Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+- Offene Sperrpunkte (Stand 28.11. spät: A21 im Code erfüllt): A3, A4, A12, A19, A20 (teilweise)
 - Offene Pflichtpunkte: P6 (offen), P1, P3, P7 (teilweise)
 
 ## 7. Nächste Runde: die 5 wirksamsten Änderungen

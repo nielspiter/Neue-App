@@ -105,7 +105,7 @@ Warnung aus dem Bericht: Collectr gibt Preise weitgehend gratis her. Eine harte 
 | F2 | Preis einer bewerteten Karte oder einer anderen Auflage als Wert der eigenen Karte | Testkarte mit mehreren Auflagen: Preis passt zur fotografierten | teilweise. KI soll unbewertete Einzelkarte schätzen; Pokémon nur bei eindeutiger Nummer. Yu-Gi-Oh! wird aber nur nach Name gesucht, ohne Set und Seltenheit (`LivePrices.yugioh`) |
 | F3 | Eine einzige genaue Zahl, die Sicherheit vortäuscht | Ergebnis zeigt Spanne | erfüllt (Spanne unter der großen Zahl) |
 | F4 | Behaupten, Preise kämen von Cardmarket, ohne echte Anbindung | Jede Preis-Aussage nennt die wahre Quelle; Werbetexte versprechen nicht mehr | teilweise. Quelle ehrlich benannt („Cardmarket · Scryfall“ usw., Profil „Herkunft der Preise“). Begrüßung und Bezahlseite versprechen aber allgemein „Europäische Marktpreise“ und „Aktuelle Marktpreise“, obwohl das nur für drei Spiele gilt |
-| F5 | Wochenabo und Abo-Fallen | Bezahlseite zeigt nur Monat und Jahr | offen. `kartenwert.premium.weekly` (2,49 €) ist eingetragen |
+| F5 | Wochenabo und Abo-Fallen | Bezahlseite zeigt nur Monat und Jahr | erfüllt (28.11.): Wochenabo gestrichen, 7 Tage gratis, dann Monats- oder Jahresabo |
 | F6 | Zu gute Zustandsnote aus dem Foto versprechen | Kein Text behauptet Händler-Genauigkeit | teilweise. Hinweis „Nach Foto beurteilt“ vorhanden; die Begrüßung sagt aber „Schätzt den Zustand wie ein Händler“ (`Kartenwert-1-begruessung.jpg`) |
 
 ## 6. Punktzahl
@@ -133,7 +133,7 @@ Rechenweg: Teil A 21 Punkte, erfüllt 2, teilweise 1, offen 0, umgerechnet auf 4
 | A15 | teilweise | Ordner und Preis-Aktualisierung ja; kein Wertverlauf über Zeit, keine Erinnerung |
 | A16 | erfüllt | Grading-Rechner und Zustands-Anpassung rechnet das Gerät, Marktpreis aus Datenbank (`Valuation.swift`) |
 | A17 | offen | Kein Datenschutz-Satz in der Begrüßung; kein Export der Sammlung |
-| A21 ⛔ | offen | Kein Zustimmungs-Bildschirm vor dem ersten Foto (fehlt im Kern). Datenschutzseite nennt OpenAI |
+| A21 ⛔ | erfüllt im Code (Kern-Runde 1, 28.11.) | Zustimmungs-Bildschirm vor dem ersten Foto aus dem Kern, Bildschirmfoto „zustimmung“ in docs/screenshots; Freigabe-Lauf steht aus |
 | A18 | erfüllt | 3 Seiten; Antworten gehen an die KI |
 | A19 ⛔ | teilweise | Kein Bericht der Stufe 1. Die schwebende Menüleiste liegt über Inhalt (`Kartenwert-3-ordner.jpg`, `-5-wert.jpg`, `-6-profil.jpg`); große Schrift nicht geprüft |
 | A20 ⛔ | erfüllt | Eigener Nutzen, keine Marken im Namen, keine Note für Menschen (`APP.md`). Altersfreigabe muss in App Store Connect noch ehrlich eingetragen werden |
@@ -161,7 +161,7 @@ Summe Teil B: **12,5 von 20**.
 - Nische (Teil B, 20 Punkte): 12,5
 - Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): 22,5
 - **Summe: 57 von 100** (Grundniveau 70 nicht erreicht)
-- Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19 (teilweise)
+- Offene Sperrpunkte (Stand 28.11. spät: A21 im Code erfüllt): A3, A4, A12, A19 (teilweise)
 - Offene Pflichtpunkte: P6 (offen), P1, P2 (teilweise)
 
 ## 7. Nächste Runde: die 5 wirksamsten Änderungen

@@ -142,7 +142,7 @@
 "detail.broken.body" = "Die gespeicherten Daten dieser Karte sind beschädigt. Scanne sie einfach neu.";
 "value.empty.title" = "Noch keine Werte";
 "value.empty.body" = "Scanne Karten, dann siehst du hier, was deine Sammlung wert ist.";
-"value.total" = "Gesamtwert (geschätzt)";
+"value.total" = "Schätzwert gesamt";
 "value.cards" = "Karten";
 "value.gain" = "Seit Kauf";
 "value.over10" = "Über 10 €";
@@ -181,8 +181,8 @@
 "badge.value_500.d" = "Deine Sammlung ist 500 € wert.";
 "badge.two_games" = "Vielseitig";
 "badge.two_games.d" = "Karten aus zwei verschiedenen Bereichen.";
-"paywall.headline" = "Jede Karte, jeder Wert";
-"paywall.sub" = "Scanne deine ganze Sammlung ohne Grenze.";
+"paywall.headline" = "Ganze Sammlung scannen";
+"paywall.sub" = "Ohne Grenze scannen. Ordner, Marktpreise und „Preis nachsehen“ bleiben gratis.";
 "paywall.b.scans" = "Karten-Scans";
 "paywall.b.live" = "Marktpreise aus Karten-Datenbanken (Pokémon, Magic, Yu-Gi-Oh!)";
 "paywall.b.grading" = "Zustand und Grading-Rechner";

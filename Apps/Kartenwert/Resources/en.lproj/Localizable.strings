@@ -142,7 +142,7 @@
 "detail.broken.body" = "The saved data of this card is damaged. Simply scan it again.";
 "value.empty.title" = "No values yet";
 "value.empty.body" = "Scan cards and you'll see here what your collection is worth.";
-"value.total" = "Total value (estimated)";
+"value.total" = "Estimated total";
 "value.cards" = "Cards";
 "value.gain" = "Since purchase";
 "value.over10" = "Over €10";
@@ -181,8 +181,8 @@
 "badge.value_500.d" = "Your collection is worth €500.";
 "badge.two_games" = "Versatile";
 "badge.two_games.d" = "Cards from two different kinds.";
-"paywall.headline" = "Every card, every value";
-"paywall.sub" = "Scan your whole collection without limits.";
+"paywall.headline" = "Scan your whole collection";
+"paywall.sub" = "Scan without limits. Binder, market prices and “Look up price” stay free.";
 "paywall.b.scans" = "Card scans";
 "paywall.b.live" = "Market prices from card databases (Pokémon, Magic, Yu-Gi-Oh!)";
 "paywall.b.grading" = "Condition and grading calculator";

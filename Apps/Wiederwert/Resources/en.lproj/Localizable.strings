@@ -8,7 +8,7 @@
 "q.welcome.sub" = "Only for clothing, shoes and bags: one photo is enough and Wiederwert estimates what an item sells for second-hand, whether listing it is worth it and where.";
 "q.welcome.b1" = "Brand, condition and a realistic price";
 "q.welcome.b2" = "Ready-made text for your listing";
-"q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly";
+"q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo";
 "q.markets.title" = "Where do you already sell?";
 "q.markets.sub" = "We will prefer these platforms in our recommendations.";
 "q.markets.none" = "Nowhere yet";
@@ -59,7 +59,7 @@
 "stage.done" = "Completed";
 "home.free" = "%d free left";
 "home.hero.empty" = "Your first item is waiting";
-"home.hero.caption" = "Your items are worth about";
+"home.hero.caption" = "AI estimate: your items are worth about";
 "home.stat.open" = "open";
 "home.stat.listed" = "listed";
 "home.stat.earned" = "earned";
@@ -145,7 +145,7 @@
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. All prices are estimates.";
 "paywall.headline" = "Turn your wardrobe into money";
-"paywall.sub" = "Value as many items as you like.";
+"paywall.sub" = "Value 3 items for free. Valued items, listings and plans stay available without a subscription.";
 "paywall.b.scans" = "Items valued";
 "paywall.b.markets" = "Estimate for each marketplace";
 "paywall.b.listing" = "Ready-made listing text";
@@ -218,3 +218,4 @@
 "listing.f.flaws" = "Flaws: %@";
 "listing.f.price" = "Price: %@";
 "profile.showPrice" = "Show price estimate";
+"home.hero.count" = "Items in your pile";
