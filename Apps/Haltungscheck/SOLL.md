@@ -112,6 +112,10 @@ zählt höchstens „teilweise“, wenn der Test es ausdrücklich verlangt.
 - **Eigenes Soll (40):** 30 von 34 → **35,3**. Teilweise: P1, P4, P7, V2.
 - **Summe: 80.** Offene Sperrpunkte: A3, A19, A20 (teilweise), A21.
 
+Gegenprüfung (unabhängig, Messlatte 2.0, vorläufig): **52,5**. Danach behoben: Profil-Satz zum Datenschutz (A17),
+Winkel heißen überall „vom iPhone geschätzt“ statt „gemessen“, „alles im Zielbereich“ gilt ausdrücklich nur für den
+Blickwinkel, Sicherheitsstufe heißt „Klare / Mittlere / Unklare Sicht“ statt „Sicher“ (A12, B3.4).
+
 ### Nächste Runde
 
 1. Video-Standbild an die KI (P1, V2), sobald der Kern-Ablauf vorgegebene Bilder annimmt; sonst eigener kleiner Ablauf

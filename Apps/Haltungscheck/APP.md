@@ -1,7 +1,7 @@
 # Haltungscheck (Arbeitsname)
 
 **Zweck:** Zwei Wege: Foto der Übungsposition von der Seite (Gelenkwinkel vom iPhone plus KI-Fehlerliste) oder
-„Aus Video“ (alles auf dem iPhone gemessen). Höchstens drei benannte Fehlerbilder mit Merksatz und Korrektur-Übung,
+„Aus Video“ (alles auf dem iPhone geschätzt). Höchstens drei benannte Fehlerbilder mit Merksatz und Korrektur-Übung,
 Fortschritt je Übung. Keine Note für die Person.
 
 **Zielgruppe:** Menschen ab 16, die zu Hause oder im Studio trainieren und wissen wollen, ob ihre Technik sauber ist
@@ -18,7 +18,7 @@ Fortschritt je Übung. Keine Note für die Person.
 | Symbol | Linien-Figur in der Kniebeuge mit Winkel-Bogen am Knie |
 
 ## Eigener Nutzen
-- **Gelenkwinkel echt gemessen:** Das iPhone erkennt Schulter, Ellbogen, Handgelenk, Hüfte, Knie und Knöchel selbst
+- **Gelenkwinkel auf dem iPhone geschätzt:** Das iPhone erkennt Schulter, Ellbogen, Handgelenk, Hüfte, Knie und Knöchel selbst
   (Apple-Bilderkennung, bleibt auf dem Gerät) und rechnet die Winkel aus. Das Ergebnis zeigt das Foto mit Skelett und
   Winkeln, je Winkel einen Zielbereich (grün/orange/rot). Winkel stehen gerundet als Bereich da („etwa 85–95°“).
   Bei Fotos von vorn oder wenn nichts sicher erkannt wird, gibt es keine Gradzahl, nur die Einschätzung in Worten.
@@ -63,6 +63,6 @@ Soll-Konzept und Punktzahl: `SOLL.md`.
 ## Wünsche an den Kern
 - `ScanFlowView` mit vorgegebenen Bildern starten (ohne Kamera, aber mit Zustimmung, Gratis-Zähler und Bezahlseite):
   dann kann das Standbild aus der Video-Auswertung direkt die KI-Fehlerliste bekommen.
-- Zustimmung vor der ersten KI-Auswertung (Messlatte A21) kommt aus dem Kern; Haltungscheck baut sie nicht selbst.
+- Zustimmung vor der ersten KI-Auswertung (Messlatte A21) kommt aus dem Kern (seit Kern-Runde 1, 5af485a); Haltungscheck baut sie nicht selbst.
 - Schritt vor der Kamera (`ScanFlowConfig` mit eigener Vorab-Ansicht): Haltungscheck löst die Übungswahl mit einem eigenen Blatt.
 - `context`-Funktion mit Zugriff auf die Fotos: dann könnten die auf dem iPhone gemessenen Winkel schon an die KI gehen.

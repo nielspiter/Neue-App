@@ -39,7 +39,7 @@
 "status.ok" = "Im Zielbereich";
 "status.watch" = "Knapp daneben";
 "status.fix" = "Korrigieren";
-"angle.measured" = "Auf dem iPhone gemessen";
+"angle.measured" = "Vom iPhone geschätzt (Gelenkpunkte)";
 "angle.estimated" = "Von der KI geschätzt";
 "angle.target" = "Zielbereich etwa %d–%d°";
 "severity.high" = "Wichtig";
@@ -81,14 +81,14 @@
 "result.change" = "Im Vergleich zum letzten Mal";
 "result.cue" = "Für deinen nächsten Satz";
 "result.otherExercise" = "Erkannt wurde: %@";
-"result.estimate" = "Winkel sind auf dem iPhone gemessen und auf 5 Grad gerundet. Die Fehlerbilder sind eine Einschätzung der KI für den gezeigten Moment. Ein Foto zeigt nicht die ganze Bewegung.";
+"result.estimate" = "Die Winkel schätzt das iPhone aus den erkannten Gelenkpunkten in einem flachen Bild, gerundet auf 5 Grad; echte Winkel können abweichen. Die Fehlerbilder sind eine Einschätzung der KI für den gezeigten Moment. Ein Foto zeigt nicht die ganze Bewegung.";
 "result.notCounted" = "Diese Aufnahme zählt nicht als Analyse.";
 "result.retake" = "Neues Foto";
 "result.save" = "Im Verlauf speichern";
 "result.saved" = "Gespeichert";
-"confidence.high" = "Sicher";
-"confidence.medium" = "Recht sicher";
-"confidence.low" = "Unsicher";
+"confidence.high" = "Klare Sicht";
+"confidence.medium" = "Mittlere Sicht";
+"confidence.low" = "Unklare Sicht";
 "issue.no_person" = "Keine Person zu sehen";
 "issue.several" = "Bitte nur eine Person im Bild";
 "issue.underage" = "Haltungscheck ist ab 16 Jahren";
@@ -186,7 +186,7 @@
 "paywall.b.angles" = "Technik-Check mit KI-Fehlerliste und Gelenkwinkeln";
 "paywall.b.faults" = "Fehlerliste mit Merksatz und Übung zum Korrigieren";
 "paywall.b.progress" = "Fortschritt je Übung und behobene Fehler";
-"paywall.b.private" = "Fotos nur kurz zur Auswertung übertragen, Verlauf bleibt auf deinem iPhone";
+"paywall.b.private" = "Ein Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf deinem iPhone";
 
 /* Abzeichen */
 "badge.first_check" = "Erste Aufnahme";
@@ -198,14 +198,14 @@
 "badge.drills_10" = "Dranbleiber";
 "badge.drills_10.d" = "Zehnmal eine Korrektur geübt.";
 "badge.all_green" = "Alles im Ziel";
-"badge.all_green.d" = "Alle Winkel einer Aufnahme im Zielbereich.";
+"badge.all_green.d" = "Alle geschätzten Winkel einer Aufnahme im Zielbereich.";
 
 /* Fragebogen */
 "q.welcome.title" = "Prüf deine Technik mit einem Foto";
 "q.welcome.sub" = "Für Kniebeuge, Kreuzheben, Liegestütz, Unterarmstütz und mehr.";
-"q.welcome.b1" = "Gelenkwinkel direkt auf dem iPhone gemessen";
+"q.welcome.b1" = "Gelenkwinkel direkt auf dem iPhone geschätzt";
 "q.welcome.b2" = "Fehler mit Merksatz und passender Übung";
-"q.welcome.b3" = "Fortschritt je Übung. Fotos werden nur zur Auswertung kurz übertragen, alles andere bleibt auf deinem iPhone";
+"q.welcome.b3" = "Fortschritt je Übung. Ein Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf deinem iPhone";
 "q.goal.title" = "Was ist dein Ziel?";
 "q.goal.strength" = "Stärker werden";
 "q.goal.strength.sub" = "Mehr Gewicht, sauber bewegt";
@@ -266,7 +266,7 @@
 "profile.safety" = "Sicherheit";
 "profile.safety.1" = "Bei Schmerzen die Übung sofort abbrechen.";
 "profile.safety.2" = "Haltungscheck ersetzt keine ärztliche oder physiotherapeutische Beratung.";
-"profile.safety.3" = "Fotos und Ergebnisse bleiben auf deinem iPhone.";
+"profile.safety.3" = "Ein Foto wird zur Auswertung kurz übertragen und nicht gespeichert. Videos, Ergebnisse und Verlauf bleiben auf deinem iPhone.";
 "rem.drill" = "Kurz die wichtigste Korrektur üben, bevor du loslegst.";
 "rem.recheck" = "Zeit für eine neue Aufnahme: Ist der Fehler schon weg?";
 
@@ -318,11 +318,11 @@
 "video.angles" = "Entscheidende Position";
 "video.range" = "Winkel über die ganze Bewegung";
 "video.range.value" = "%d° bis %d°";
-"video.allGood" = "Alle gemessenen Winkel liegen im Zielbereich.";
-"video.findings" = "Gemessen außerhalb des Ziels";
+"video.allGood" = "Die geschätzten Winkel liegen im Zielbereich. Das gilt nur für diesen Blickwinkel, nicht als Freigabe der ganzen Technik.";
+"video.findings" = "Außerhalb des Ziels";
 "video.finding.high" = "%@ über dem Zielbereich";
 "video.finding.low" = "%@ unter dem Zielbereich";
-"video.finding.d" = "Gemessen etwa %d–%d°, Ziel etwa %d–%d°.";
+"video.finding.d" = "Geschätzt etwa %d–%d°, Ziel etwa %d–%d°.";
 "video.ai.title" = "Fehler mit Merksatz und Übung";
 "video.ai.body" = "Die Video-Messung zeigt Winkel, aber keine Ursachen wie runden Rücken oder einknickende Knie. Für die Fehlerliste mit Merksatz mach ein Foto. %@";
 "video.privacy" = "Das Video wurde nur auf deinem iPhone ausgewertet und nirgends hingeschickt. Winkel aus einem Video sind Messungen aus 2D-Bildern, keine medizinischen Werte.";
@@ -361,9 +361,9 @@
 "detail.fewest" = "Wenigste";
 "video.start" = "Startposition";
 "video.start.d" = "Bei %@ Sekunden, zum Vergleich mit dem entscheidenden Moment.";
-"video.head.clean" = "Alle Zielwinkel passen";
+"video.head.clean" = "Zielwinkel passen in diesem Blick";
 "video.head.count" = "%d Winkel außerhalb des Ziels";
-"video.head.d" = "Auf deinem iPhone gemessen, Winkel auf 5 Grad gerundet. Keine Note für dich, nur was du ändern kannst.";
+"video.head.d" = "Auf deinem iPhone aus dem Video geschätzt, auf 5 Grad gerundet. Keine Note für dich, nur was du ändern kannst.";
 "way.photo" = "Foto";
 "way.photo.d" = "Gelenkwinkel plus Fehlerliste mit Merksatz von der KI.";
 "way.video" = "Aus Video";
