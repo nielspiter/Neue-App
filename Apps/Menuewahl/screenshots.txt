@@ -1,0 +1,13 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-fragebogen-ziel -shotStage 0 -shotQuestion 1
+1-fragebogen-achten -shotStage 0 -shotQuestion 2
+3-am-tisch -shotStage 2 -seedDemo YES
+4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4-restaurants -shotStage 2 -seedDemo YES -startTab places
+5-bilanz -shotStage 2 -seedDemo YES -startTab record
+6-profil -shotStage 2 -seedDemo YES -startTab profile
+7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+8-am-tisch-dunkel -shotStage 2 -seedDemo YES -startTab table

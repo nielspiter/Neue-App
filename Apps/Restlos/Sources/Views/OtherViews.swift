@@ -7,7 +7,10 @@ struct ProgressScreen: View {
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \SavedRecipe.savedAt) private var recipes: [SavedRecipe]
+    @Query private var pantry: [PantryItem]
     let onScan: () -> Void
+
+    private var balance: Pantry.Balance { Pantry.balance(pantry) }
 
     private var cooked: [SavedRecipe] { recipes.filter { $0.cookedAt != nil } }
     private var rescued: Int { cooked.reduce(0) { $0 + ($1.idea?.uses.count ?? 0) } }
@@ -24,6 +27,7 @@ struct ProgressScreen: View {
                             Text(T("progress.rescued.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                         }
                     }
+                    if balance.usedCount + balance.wastedCount > 0 { balanceCard }
                     HStack(spacing: 10) {
                         StatTile(value: "\(cooked.count)", label: T("progress.cooked"), systemImage: "frying.pan.fill")
                         StatTile(value: "\(Achievements.cookedThisWeek(recipes))/\(Achievements.weeklyGoal)", label: T("progress.week"), systemImage: "calendar")
@@ -37,8 +41,34 @@ struct ProgressScreen: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
-            .background(Color.screenBackground)
+            .screenBackground()
             .navigationTitle(T("tab.progress"))
+        }
+    }
+
+    /// Ehrliche Bilanz aus dem Vorrat: verbraucht gegen weggeworfen.
+    private var balanceCard: some View {
+        Card(padding: 20) {
+            HStack(spacing: 18) {
+                ZStack {
+                    ProgressRing(progress: balance.rescueRate, lineWidth: 11)
+                    Text("\(Int((balance.rescueRate * 100).rounded())) %")
+                        .font(theme.font(.headline, weight: .bold))
+                        .monospacedDigit()
+                }
+                .frame(width: 84, height: 84)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("progress.balance")).font(theme.font(.headline, weight: .bold))
+                    Text(T("progress.balance.used", balance.usedCount)).font(theme.font(.subheadline))
+                    Text(T("progress.balance.wasted", balance.wastedCount)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    if balance.usedValue > 0 {
+                        Text(T("progress.balance.value", balance.usedValue.formatted(.currency(code: Locale.current.currency?.identifier ?? "EUR").precision(.fractionLength(0)))))
+                            .font(theme.font(.footnote, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -74,12 +104,14 @@ struct ProfileScreen: View {
                         .onChange(of: reminder) { _, on in
                             Task {
                                 Reminders.cancel(["restlos.evening"])
-                                guard on else { return }
-                                if await Reminders.requestPermission() {
-                                    await Reminders.scheduleDaily(id: "restlos.evening", hour: 17, minute: 30, title: "Restlos", body: T("rem.evening"))
-                                } else {
-                                    reminder = false
+                                if on {
+                                    if await Reminders.requestPermission() {
+                                        await Reminders.scheduleDaily(id: "restlos.evening", hour: 17, minute: 30, title: "Restlos", body: T("rem.evening"))
+                                    } else {
+                                        reminder = false
+                                    }
                                 }
+                                await PantryReminder.refresh(context: context)
                             }
                         }
                 } header: {
@@ -92,10 +124,12 @@ struct ProfileScreen: View {
 
     private func deleteAll() {
         try? context.delete(model: SavedRecipe.self)
+        try? context.delete(model: PantryItem.self)
+        try? context.delete(model: ShoppingItem.self)
         try? context.save()
         badges.reset()
         reminder = false
-        Reminders.cancel(["restlos.evening"])
+        Reminders.cancel(["restlos.evening", PantryReminder.id, "restlos.timer"])
     }
 }
 
@@ -131,7 +165,7 @@ struct KitchenProfileView: View {
             }
             .padding(.horizontal, 22)
         }
-        .background(Color.screenBackground.ignoresSafeArea())
+        .screenBackground()
         .safeAreaInset(edge: .bottom) {
             Button(T("profile.ready.cta"), action: onContinue)
                 .buttonStyle(.primary)

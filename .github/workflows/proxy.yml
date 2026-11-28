@@ -42,7 +42,7 @@ jobs:
           npm ci
           npm run typecheck
           npm test
-          npx wrangler deploy
+          npm run deploy
       - name: Schlüssel setzen
         if: steps.check.outputs.ready == 'true'
         run: |
@@ -59,3 +59,7 @@ jobs:
           url="https://foto-ki-proxy.$sub.workers.dev"
           sleep 5
           curl -fsS "$url/health" && echo && echo "Proxy läuft unter $url"
+          echo "PROXY_URL=$url" >> "$GITHUB_ENV"
+      - name: Probelauf mit Testbild (jedes Rezept einmal)
+        if: steps.check.outputs.ready == 'true' && env.OPENAI_API_KEY != ''
+        run: node scripts/smoke.mjs

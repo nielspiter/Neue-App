@@ -1,39 +1,130 @@
 # Neue App auf dem Kern hinzufügen
 
-Jede App besteht aus einem **Rezept** (Name, Farben, Fragebogen, Bezahlseite, KI-Anleitung) und
+Jede App besteht aus einem **Rezept** (Name, Aussehen, Aufbau, Fragebogen, Bezahlseite, KI-Anleitung) und
 **eigenen Ansichten** für Ergebnis, Start, Verlauf und Fortschritt. Alles andere kommt aus dem Kern
-`Packages/PhotoCore`. Vorlage: `Apps/Restlos` (kleiner) oder `Apps/GainPlate` (umfangreicher).
+`Packages/PhotoCore`. Vorlagen: `Apps/Restlos` (klein), `Apps/GainPlate` (umfangreich),
+`Apps/Wiederwert` (Preise, mehrere Fotos, Einstieg direkt mit Foto).
 
-## Checkliste (ca. 2 bis 5 Arbeitssitzungen)
+## Für parallele Arbeit (mehrere Apps gleichzeitig)
+
+- **Basis:** Zweig `claude/project-thread-t4magn`. Den eigenen Arbeitszweig davon ableiten
+  (`git fetch origin claude/project-thread-t4magn && git merge FETCH_HEAD` bzw. davon starten).
+- **Nur eigene Dateien anlegen**, damit sich die Arbeiten nicht in die Quere kommen:
+  `Apps/<Name>/…`, `proxy/src/recipes/<id>.ts`, `docs/<name>/…`. Es muss keine gemeinsame Datei geändert werden:
+  CI, Bildschirmfotos, Übersetzungs-Prüfung und Proxy finden neue Apps von selbst.
+- **Kern nicht ändern.** Fehlt etwas im Kern: in der eigenen App lösen und in `Apps/<Name>/APP.md` unter
+  "Wünsche an den Kern" notieren. Nur echte Fehler im Kern beheben, dann klein, ohne Umbenennungen, und im
+  Abschlussbericht nennen.
+- **Aufbau-Variante:** die eigene Zeile aus `docs/VARIANTEN.md` nehmen.
+- Die CI baut auf App-Zweigen und dem Sammelzweig nur die Apps, deren Ordner sich geändert hat (alle bei
+  Änderungen an `Packages/`, `scripts/` oder den Abläufen und auf dem Basis-Zweig), siehe `scripts/changed_apps.sh`.
+  Das hält die Mac-Bauserver frei, wenn viele Apps gleichzeitig entstehen.
+- Es gibt keinen Mac in der Arbeitsumgebung. Swift wird nur in der CI gebaut: nach jedem Hochladen den
+  Lauf "CI" prüfen und Fehler beheben. Der Lauf "Bildschirmfotos" legt Bilder nach `docs/screenshots/`
+  (vor jedem Hochladen `git pull --rebase`, weil der Lauf selbst etwas einträgt).
+
+## Checkliste
 
 1. **Echten eigenen Nutzen festlegen.** Apple lehnt Apps ab, die sich nur in Farbe und Name unterscheiden
    (Regel 4.3). Eigene Zielgruppe, eigene Ergebnis-Ansicht, eigene Funktionen.
-2. **KI-Rezept im Proxy:** `proxy/src/recipes/<id>.ts` anlegen (Vorlage `fridge.ts`): `id`, JSON-Schema
-   (streng, alle Felder Pflicht), System-Anleitung, Nutzertext aus dem Kontext. In `proxy/src/recipes/index.ts`
-   eintragen. `cd proxy && npm test` muss grün sein.
+2. **KI-Rezept im Proxy:** `proxy/src/recipes/<id>.ts` anlegen (Vorlage `fridge.ts`, mit Preisen `resale.ts`).
+   Die Datei exportiert genau `export const recipe: AnalysisRecipe`. Inhalt: `id`, JSON-Schema (streng, alle
+   Felder Pflicht), System-Anleitung, Nutzertext aus dem Kontext. Für Preise die Teile aus
+   `recipes/shared/price.ts` verwenden. `cd proxy && npm test` muss grün sein (trägt das Rezept automatisch ein).
+   Im Kontext kommt `region` (Land, z. B. "DE") automatisch mit.
 3. **App-Ordner kopieren:** `cp -R Apps/Restlos Apps/<Name>`, dann:
    - `project.yml`: Name, `PRODUCT_BUNDLE_IDENTIFIER` (`com.nielspiter.<name>`), Kamera-Text.
-   - `Sources/Recipe.swift`: `appID` (= Proxy-ID), `Theme` (eigene Farben, `fontDesign`, Radius, Kamera-Symbol),
+   - `Sources/Recipe.swift`: `appID` (= Proxy-ID), `Theme` mit `LayoutVariants` (Zeile aus `docs/VARIANTEN.md`),
      `AppConfig` (Name, Abo-IDs `<name>.premium.yearly/monthly/weekly`, Datenschutz-Links, Mindestalter,
-     Gesundheits-Hinweise), Fragebogen, Bezahlseite, Abzeichen, Analyse-Texte.
+     Gesundheits-Hinweise), Fragebogen, Bezahlseite, Abzeichen, Analyse-Texte, Zusatzfotos.
    - `Sources/Models.swift`: `Codable`-Typ passend zum Proxy-Schema (snake_case über `CodingKeys`), SwiftData-Modelle.
-   - `Sources/Views/*`: Ergebnis-Ansicht und Tabs. Bausteine aus dem Kern nutzen: `Card`, `StatTile`,
-     `ProgressRing`, `RoadmapView` (Fahrplan), `BadgeGrid`, `CountUp`, `ConfettiView`, `InfoPill`, `EmptyStateView`.
+   - `Sources/Views/*`: eigene Ergebnis-Ansicht und Bereiche.
+   - `Sources/Views/RootView.swift`: `TabShell` + `ScanFlowView` (siehe unten).
    - `Resources/DemoXYZ.json`: Beispiel-Ergebnis für den Demo-Modus (im App-Init laden).
    - `Resources/<de|en>.lproj/Localizable.strings` und `InfoPlist.strings`: alle Texte (über `T("schlüssel")`).
-   - App-Symbol: `python3 scripts/make_icon.py Apps/<Name>/Resources/Assets.xcassets/AppIcon.appiconset/icon.png <farbe1> <farbe2> <motiv>`
-     (neues Motiv in `scripts/make_icon.py` ergänzen) und `AccentColor` anpassen.
-   - `Tests/`: mindestens ein Test, dass das Demo-JSON dekodiert.
+   - `screenshots.txt`: welche Bildschirmfotos die CI macht (Name + Startargumente).
+   - App-Symbol: `icon_motif.py` mit `draw(d, S, W)` anlegen, dann
+     `python3 scripts/make_icon.py Apps/<Name>/Resources/Assets.xcassets/AppIcon.appiconset/icon.png <farbe1> <farbe2> Apps/<Name>/icon_motif.py`
+     und `AccentColor` anpassen.
+   - `Tests/`: mindestens ein Test, dass das Demo-JSON dekodiert, plus Tests für eigene Rechenlogik.
+   - `APP.md`: Steckbrief (siehe unten).
 4. **Datenschutzseiten:** `docs/<name>/privacy.html` und `support.html` (Vorlage kopieren).
-5. **Prüfen:** `python3 scripts/check_strings.py`. Hochladen: CI baut und testet jede App unter `Apps/` automatisch.
-6. **Niels' Teil** (siehe `docs/EINRICHTUNG.md` 1c, 1d, 1f): App-ID, App in App Store Connect, drei Abos.
+5. **Prüfen:** `python3 scripts/check_strings.py` und `cd proxy && npm run typecheck && npm test`.
+   Hochladen: Die CI baut und testet jede App unter `Apps/` automatisch.
+6. **Niels' Teil** steht in `docs/EINRICHTUNG.md` (für jede App gleich: App-ID, App in App Store Connect,
+   drei Abos). Die konkreten Namen und Kennungen der App stehen in ihrer `APP.md`.
 7. **TestFlight:** Workflow „TestFlight“ mit dem Ordnernamen starten.
+
+## Bausteine des Kerns
+
+| Wofür | Baustein |
+|---|---|
+| Einstieg | `CoreRoot(questions:finishTitle:onAnswers:plan:main:)`, `CoreServices` |
+| Menü | `TabShell`, `ShellTab` |
+| Foto + Auswertung | `ScanFlowView`, `ScanFlowConfig` (Tipps, Schritte, `extraShots`, `context`), `ScanResult` |
+| Karten und Zahlen | `Card`, `.cardSurface()`, `StatTile`, `ProgressRing`, `ScoreGauge`, `CountUp`, `KeyValueRow`, `SectionHeader` |
+| Kleinteile | `Chip`, `FlowLayout`, `InfoPill`, `DemoPill`, `EmptyStateView`, `ConfettiView`, `ShareImage` |
+| Fahrplan | `RoadmapView`, `RoadmapStep` |
+| Preise | `PriceEstimate`, `PriceStrategy`, `MarketQuote`, `Marketplaces`, `Money`, `PriceHero`, `PriceRangeBar`, `PriceStrategyPicker`, `MarketComparison` |
+| Motivation | `BadgeStore`, `BadgeGrid`, `.badgeCelebration`, `Streaks`, `Reminders`, `core.notePositiveMoment()` |
+| Schutz | `AgeGate` (über `minimumAge`), `HelpResourcesView`, `MedicalDisclaimer` |
+| Profil | `CoreSettingsView` |
+| Aussehen | `Theme`, `LayoutVariants`, `.screenBackground()`, `.buttonStyle(.primary / .secondary)` |
+
+### Muster für `RootView`
+
+```swift
+TabShell(tabs: [...], selection: $tab, scanLabel: T("scan.title"), onScan: { showScan = true })
+    .fullScreenCover(isPresented: $showScan) {
+        ScanFlowView<MeinErgebnis, MeineErgebnisAnsicht>(
+            config: AppRecipe.scanConfig(...),
+            countsAsScan: { $0.istBrauchbar },   // unbrauchbare Fotos kosten keine Gratis-Analyse
+            onClose: { showScan = false }
+        ) { scan in
+            MeineErgebnisAnsicht(image: scan.image, ergebnis: scan.output, isDemo: scan.isDemo,
+                                 onDone: scan.close, onRetake: scan.retake)
+        }
+    }
+    .reviewPrompt(core: core, isBusy: showScan)
+    // Pflicht: öffnet die Kamera direkt nach dem Einstieg (.straightToScan) und für Bildschirmfotos.
+    .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+        guard wants else { return }
+        core.wantsImmediateScan = false
+        showScan = true
+    }
+```
+
+### Startargumente für Bildschirmfotos (`screenshots.txt`)
+
+`-shotStage 0|1|2` (Fragebogen, Plan, Hauptbereich) · `-shotQuestion N` (N-te Frage) · `-showPaywall YES` ·
+`-shotScan YES` (zeigt das Demo-Ergebnis) · eigene der App, üblich: `-seedDemo YES` (Beispieldaten),
+`-startTab <id>`.
+
+## Steckbrief `Apps/<Name>/APP.md`
+
+Kurz und für Niels verständlich: Name und Zweck in einem Satz, Zielgruppe, Bundle-ID, Proxy-ID, die drei
+Abo-Kennungen mit Preisvorschlag und Gratis-Test, gewählte Aufbau-Variante, Besonderheiten (Alter,
+Hinweise), offene Punkte, "Wünsche an den Kern".
 
 ## Regeln
 
 - Nutzerdaten nur auf dem Gerät (SwiftData/UserDefaults). Kein Konto, kein Server-Speicher.
 - Der Nutzer weiß immer, was als Nächstes kommt: jede Ansicht hat einen klaren nächsten Schritt.
-- Bezahlseite ehrlich: Preis, Laufzeit, Schließen-Knopf sichtbar. Keine erfundenen Bewertungen.
+- Bezahlseite ehrlich: Preis, Laufzeit, Schließen-Knopf sichtbar. Keine erfundenen Bewertungen oder Zahlen.
+  Der Gratis-Test wird automatisch so angezeigt, wie er bei Apple eingestellt ist.
+- Schätzungen als Schätzungen kennzeichnen (Preise, Kalorien, Kosten, Gesundheit). Nie etwas garantieren.
 - Gesundheit: Mindestalter, „keine medizinische Beratung“, Hilfe-Adressen (`showsEatingDisorderHelp`).
-- Texte immer in Deutsch und Englisch.
-- Am Kern nur allgemeine Verbesserungen; App-Spezifisches gehört in die App.
+- Texte immer in Deutsch und Englisch. Ganze Sätze, einfache Wörter.
+- Bedienhilfen: Beschriftungen für Symbole-Knöpfe, Schriftgrößen des Systems (`theme.font(...)`), heller und dunkler Modus.
+
+## Stand der Wünsche an den Kern (28.11.2026)
+
+Erledigt: einmalige Erinnerungen (`Reminders.scheduleOnce(id:at:…)` und `…afterDays:hour:…`), zweiter Knopf beim
+aktuellen Fahrplan-Schritt (`RoadmapStep(secondaryTitle:secondaryAction:)`), eigener Hinweistext
+(`MedicalDisclaimer(text:)`), Adresse „Inserat aufgeben“ je Marktplatz (`Marketplace.sellURL`).
+`Color.cardBackground` war bereits öffentlich. Die Apps dürfen ihre eigenen Lösungen dafür in der Feinschliff-Runde
+auf den Kern umstellen.
+
+Noch offen (für die Feinschliff-Runde): Preise mit Nachkommastellen in `PriceHero`, Live-Preis in `MarketComparison`,
+eigenes Symbol je Fahrplan-Schritt, Einwilligungs-Seite im Fragebogen, Schritt vor der Kamera, Fotos nachträglich
+umsortieren/löschen/ergänzen, Schließen-Knopf in `HelpResourcesView`, Nachschritt für Rezepte im Proxy.

@@ -120,7 +120,6 @@
 "result.saved" = "Saved";
 "result.share" = "Share";
 "result.done" = "Done";
-"result.demo" = "Sample result (demo mode)";
 "result.notFood.title" = "No food found";
 "result.notFood.body" = "We couldn't find any food in this photo. Try a new photo of your plate.";
 
@@ -219,3 +218,5 @@
 "badge.gained_1.d" = "Your first kilo gained";
 "badge.goal_reached" = "Goal reached";
 "badge.goal_reached.d" = "Reached your goal weight";
+"result.notFood.free" = "This photo does not count as a scan.";
+"result.notFood.retake" = "Take a new photo";

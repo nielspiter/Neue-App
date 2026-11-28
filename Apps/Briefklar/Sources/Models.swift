@@ -1,0 +1,151 @@
+import Foundation
+import SwiftData
+
+/// Antwort der KI (Format im Proxy unter recipes/letter.ts).
+struct LetterAnalysis: Codable, Equatable {
+    var isLetter: Bool
+    var sender: Sender
+    var subject: String
+    var letterDate: String
+    var letterType: String
+    var summary: String
+    var keyPoints: [String]
+    var deadline: Deadline
+    var urgency: String
+    var amounts: [Amount]
+    var references: [Reference]
+    var steps: [Step]
+    var reply: Reply
+    var terms: [Term]
+    var help: HelpAdvice
+    var note: String
+
+    enum CodingKeys: String, CodingKey {
+        case isLetter = "is_letter", sender, subject, letterDate = "letter_date", letterType = "letter_type"
+        case summary, keyPoints = "key_points", deadline, urgency, amounts, references, steps, reply, terms, help, note
+    }
+
+    struct Sender: Codable, Equatable {
+        var name: String
+        var kind: String
+    }
+
+    struct Deadline: Codable, Equatable {
+        var date: String
+        var kind: String
+        var description: String
+        var isEstimated: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case date, kind, description, isEstimated = "is_estimated"
+        }
+    }
+
+    struct Amount: Codable, Equatable, Hashable {
+        var label: String
+        var value: Double
+        var currency: String
+    }
+
+    struct Reference: Codable, Equatable, Hashable {
+        var label: String
+        var value: String
+    }
+
+    struct Step: Codable, Equatable, Hashable {
+        var title: String
+        var detail: String
+    }
+
+    struct Reply: Codable, Equatable {
+        var needed: Bool
+        var subject: String
+        var body: String
+
+        /// Betreff und Text zusammen, zum Kopieren.
+        var fullText: String {
+            [subject.isEmpty ? "" : "Betreff: \(subject)", body].filter { !$0.isEmpty }.joined(separator: "\n\n")
+        }
+    }
+
+    struct Term: Codable, Equatable, Hashable {
+        var term: String
+        var meaning: String
+    }
+
+    struct HelpAdvice: Codable, Equatable {
+        var level: String
+        var topic: String
+        var reason: String
+    }
+
+    /// Brauchbar heißt: Ein Brief wurde erkannt und erklärt.
+    var isUsable: Bool { isLetter && !summary.isEmpty }
+
+    var urgencyLevel: Urgency { Urgency(rawValue: urgency) ?? .medium }
+    var deadlineDate: Date? { Letters.parseDay(deadline.date) }
+    var dateOfLetter: Date? { Letters.parseDay(letterDate) }
+}
+
+enum Urgency: String, CaseIterable, Comparable {
+    case low, medium, high
+
+    private var order: Int {
+        switch self {
+        case .low: return 0
+        case .medium: return 1
+        case .high: return 2
+        }
+    }
+
+    static func < (lhs: Urgency, rhs: Urgency) -> Bool { lhs.order < rhs.order }
+}
+
+/// Ein gespeicherter Brief mit Frist und Fahrplan ("Vorgang"). Liegt nur auf dem iPhone.
+@Model
+final class LetterCase {
+    var id: UUID = UUID()
+    var createdAt: Date = Date()
+    var sender: String = ""
+    var senderKind: String = "other"
+    var subject: String = ""
+    var analysisData: Data?
+    /// Fotos der Seiten (verkleinert), nur lokal.
+    @Attribute(.externalStorage) var pagesData: Data?
+    /// Frist; vom Nutzer änderbar.
+    var deadline: Date?
+    var deadlineConfirmed: Bool = false
+    /// So viele Schritte des Fahrplans sind erledigt.
+    var completedSteps: Int = 0
+    var closedAt: Date?
+    var remindersOn: Bool = true
+    /// Eigene Notiz (z. B. "Am 3.12. angerufen, Frau Meier").
+    var notes: String = ""
+
+    init(analysis: LetterAnalysis, pages: [Data]) {
+        self.sender = analysis.sender.name
+        self.senderKind = analysis.sender.kind
+        self.subject = analysis.subject
+        self.analysisData = try? JSONEncoder().encode(analysis)
+        self.pagesData = try? JSONEncoder().encode(pages)
+        self.deadline = analysis.deadlineDate
+        self.deadlineConfirmed = !analysis.deadline.isEstimated
+    }
+
+    var analysis: LetterAnalysis? {
+        analysisData.flatMap { try? JSONDecoder().decode(LetterAnalysis.self, from: $0) }
+    }
+
+    var pages: [Data] {
+        pagesData.flatMap { try? JSONDecoder().decode([Data].self, from: $0) } ?? []
+    }
+
+    var steps: [LetterAnalysis.Step] { analysis?.steps ?? [] }
+
+    var isClosed: Bool { closedAt != nil }
+
+    var urgency: Urgency { analysis?.urgencyLevel ?? .medium }
+
+    /// Titel für Listen, z. B. "Steuerbescheid 2025".
+    var title: String { subject.isEmpty ? sender : subject }
+}

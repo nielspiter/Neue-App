@@ -5,10 +5,17 @@ public struct PaywallBenefit: Identifiable, Sendable {
     public var id: String { text }
     public let systemImage: String
     public let text: String
+    /// Was es ohne Abo gibt (Spalte "Gratis" in der Vergleichs-Variante), z. B. "3×". `nil` = nicht enthalten.
+    public let freeValue: String?
+    /// Was es mit Abo gibt, z. B. "∞". `nil` = Haken.
+    public let premiumValue: String?
 
-    public init(systemImage: String, text: String) {
+    /// Wichtig: `freeValue` muss stimmen. Was ohne Abo nutzbar ist, bekommt hier "✓" oder die Anzahl.
+    public init(systemImage: String, text: String, freeValue: String? = nil, premiumValue: String? = nil) {
         self.systemImage = systemImage
         self.text = text
+        self.freeValue = freeValue
+        self.premiumValue = premiumValue
     }
 }
 
@@ -17,16 +24,19 @@ public struct PaywallContent: Sendable {
     public var headline: String
     public var subheadline: String?
     public var benefits: [PaywallBenefit]
+    /// Symbol im Kopf der Seite (SF Symbol).
+    public var symbol: String
 
-    public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit]) {
+    public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles") {
         self.headline = headline
         self.subheadline = subheadline
         self.benefits = benefits
+        self.symbol = symbol
     }
 }
 
 /// Ehrliche Bezahlseite: Preis und Laufzeit gut sichtbar, Schließen-Knopf immer da,
-/// Zeitleiste für den Gratis-Test.
+/// Gratis-Test genau so, wie er bei Apple eingestellt ist. Aufbau je nach `theme.layout.paywall`.
 public struct PaywallView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
@@ -37,7 +47,14 @@ public struct PaywallView: View {
 
     @State private var selectedID: String?
     @State private var isPurchasing = false
-    @State private var errorMessage: String?
+    @State private var isRestoring = false
+    @State private var alert: AlertInfo?
+
+    struct AlertInfo: Identifiable {
+        let id = UUID()
+        let title: String
+        let message: String
+    }
 
     public init(content: PaywallContent, onClose: @escaping () -> Void) {
         self.content = content
@@ -45,23 +62,40 @@ public struct PaywallView: View {
     }
 
     private var purchases: Purchases { core.purchases }
-    private var trialDays: Int { purchases.eligibleForTrial ? core.config.subscriptions.trialDays : 0 }
     private var selected: Product? {
-        purchases.products.first { $0.id == (selectedID ?? purchases.config.yearlyID) }
+        purchases.products.first { $0.id == (selectedID ?? purchases.config.yearlyID) } ?? orderedProducts.first
     }
-    private var selectedHasTrial: Bool { trialDays > 0 && selected?.id == purchases.config.yearlyID }
+    private var selectedTrialDays: Int { selected.map { purchases.trialDays(for: $0) } ?? 0 }
+    /// Längster Gratis-Test unter den angebotenen Abos (für die Zeitleiste).
+    private var bestTrialDays: Int { purchases.products.map { purchases.trialDays(for: $0) }.max() ?? 0 }
+    private var orderedProducts: [Product] {
+        [purchases.yearly, purchases.monthly, purchases.weekly].compactMap { $0 }
+    }
 
     public var body: some View {
         ZStack(alignment: .topLeading) {
             ScrollView {
                 VStack(spacing: 24) {
-                    hero
-                    benefits
-                    if trialDays > 0 { TrialTimeline(days: trialDays) }
-                    plans
+                    switch theme.layout.paywall {
+                    case .timeline:
+                        hero
+                        benefitList
+                        if bestTrialDays > 0 { TrialTimeline(days: bestTrialDays) }
+                        plans(sideBySide: false)
+                    case .comparison:
+                        hero
+                        comparisonTable
+                        plans(sideBySide: false)
+                        if bestTrialDays > 0 { trialNote }
+                    case .spotlight:
+                        spotlightHeader
+                        benefitTiles
+                        plans(sideBySide: true)
+                        if bestTrialDays > 0 { trialNote }
+                    }
                 }
                 .padding(.horizontal, 22)
-                .padding(.top, 56)
+                .padding(.top, theme.layout.paywall == .spotlight ? 0 : 56)
                 .padding(.bottom, 24)
             }
             .safeAreaInset(edge: .bottom) { bottomBar }
@@ -80,39 +114,71 @@ public struct PaywallView: View {
             .padding(.top, 8)
             .accessibilityLabel(L("common.close"))
         }
-        .background(Color.screenBackground.ignoresSafeArea())
+        .screenBackground()
         .task { await purchases.loadProducts() }
         .onChange(of: purchases.hasAccess) { _, hasAccess in
             if hasAccess { onClose() }
         }
-        .alert(L("paywall.error.title"), isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
-            Button(L("common.ok"), role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
+        .alert(item: $alert) { info in
+            Alert(title: Text(info.title), message: Text(info.message), dismissButton: .cancel(Text(L("common.ok"))))
         }
     }
 
+    // MARK: Kopf
+
     private var hero: some View {
         VStack(spacing: 12) {
-            Image(systemName: "sparkles")
+            Image(systemName: content.symbol)
                 .font(.system(size: 34, weight: .bold))
                 .foregroundStyle(theme.onAccent)
                 .frame(width: 76, height: 76)
                 .background(theme.gradient, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .shadow(color: theme.accent.opacity(0.35), radius: 18, y: 8)
+            headlineTexts
+        }
+    }
+
+    private var headlineTexts: some View {
+        VStack(spacing: 10) {
             Text(content.headline)
-                .font(theme.font(.title, weight: .bold))
+                .font(theme.heading(.title))
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             if let subheadline = content.subheadline {
                 Text(subheadline)
                     .font(theme.font(.body))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    private var benefits: some View {
+    private var spotlightHeader: some View {
+        VStack(spacing: 18) {
+            ZStack {
+                theme.gradient
+                Image(systemName: content.symbol)
+                    .font(.system(size: 150, weight: .bold))
+                    .foregroundStyle(theme.onAccent.opacity(0.14))
+                    .rotationEffect(.degrees(-14))
+                    .offset(x: 90, y: 30)
+                Image(systemName: content.symbol)
+                    .font(.system(size: 52, weight: .bold))
+                    .foregroundStyle(theme.onAccent)
+                    .padding(.top, 36)
+            }
+            .frame(height: 190)
+            .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .padding(.horizontal, -8)
+            .padding(.top, 4)
+            headlineTexts
+        }
+    }
+
+    // MARK: Vorteile
+
+    private var benefitList: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(content.benefits) { benefit in
                 HStack(spacing: 14) {
@@ -122,6 +188,7 @@ public struct PaywallView: View {
                         .frame(width: 34, height: 34)
                         .background(theme.accent.opacity(0.12), in: Circle())
                     Text(benefit.text).font(theme.font(.body))
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
             }
@@ -129,8 +196,89 @@ public struct PaywallView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var benefitTiles: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            ForEach(content.benefits) { benefit in
+                VStack(alignment: .leading, spacing: 8) {
+                    Image(systemName: benefit.systemImage)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(theme.accent)
+                    Text(benefit.text)
+                        .font(theme.font(.subheadline, weight: .medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+                .cardSurface()
+            }
+        }
+    }
+
+    private var comparisonTable: some View {
+        Card(padding: 0) {
+            VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+                    Text(L("paywall.col.free"))
+                        .font(theme.font(.caption, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 62)
+                    Text(L("paywall.col.premium"))
+                        .font(theme.font(.caption, weight: .bold))
+                        .foregroundStyle(theme.accent)
+                        .frame(width: 70)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                ForEach(content.benefits) { benefit in
+                    Divider().padding(.leading, 16)
+                    HStack(spacing: 10) {
+                        Image(systemName: benefit.systemImage)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(theme.accent)
+                            .frame(width: 24)
+                        Text(benefit.text)
+                            .font(theme.font(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 4)
+                        Group {
+                            if let freeValue = benefit.freeValue {
+                                Text(freeValue).font(theme.font(.subheadline, weight: .semibold))
+                            } else {
+                                Image(systemName: "minus").font(.subheadline)
+                            }
+                        }
+                        .foregroundStyle(.secondary)
+                        .frame(width: 62)
+                        Group {
+                            if let premiumValue = benefit.premiumValue {
+                                Text(premiumValue).font(theme.font(.headline, weight: .bold))
+                            } else {
+                                Image(systemName: "checkmark.circle.fill").font(.title3)
+                            }
+                        }
+                        .foregroundStyle(theme.accent)
+                        .frame(width: 70)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    private var trialNote: some View {
+        Label(L("paywall.trialNote", max(bestTrialDays - 1, 1)), systemImage: "bell.badge")
+            .font(theme.font(.footnote))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Abos
+
     @ViewBuilder
-    private var plans: some View {
+    private func plans(sideBySide: Bool) -> some View {
         if purchases.products.isEmpty {
             VStack(spacing: 12) {
                 if purchases.isLoading {
@@ -151,14 +299,28 @@ public struct PaywallView: View {
                 }
             }
             .frame(maxWidth: .infinity)
+        } else if sideBySide {
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(orderedProducts, id: \.id) { product in
+                    PlanTile(
+                        product: product,
+                        isYearly: product.id == purchases.config.yearlyID,
+                        selected: product.id == selected?.id,
+                        trialDays: purchases.trialDays(for: product)
+                    ) {
+                        Haptics.tick()
+                        selectedID = product.id
+                    }
+                }
+            }
         } else {
             VStack(spacing: 10) {
                 ForEach(orderedProducts, id: \.id) { product in
                     PlanRow(
                         product: product,
                         isYearly: product.id == purchases.config.yearlyID,
-                        selected: product.id == (selectedID ?? purchases.config.yearlyID),
-                        trialDays: product.id == purchases.config.yearlyID ? trialDays : 0
+                        selected: product.id == selected?.id,
+                        trialDays: purchases.trialDays(for: product)
                     ) {
                         Haptics.tick()
                         selectedID = product.id
@@ -166,10 +328,6 @@ public struct PaywallView: View {
                 }
             }
         }
-    }
-
-    private var orderedProducts: [Product] {
-        [purchases.yearly, purchases.monthly, purchases.weekly].compactMap { $0 }
     }
 
     private var bottomBar: some View {
@@ -180,7 +338,7 @@ public struct PaywallView: View {
                 if isPurchasing {
                     ProgressView().tint(theme.onAccent)
                 } else {
-                    Text(selectedHasTrial ? L("paywall.cta.trial", trialDays) : L("paywall.cta.start"))
+                    Text(selectedTrialDays > 0 ? L("paywall.cta.trial", selectedTrialDays) : L("paywall.cta.start"))
                 }
             }
             .buttonStyle(.primary)
@@ -191,9 +349,11 @@ public struct PaywallView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 18) {
-                Button(L("paywall.restore")) { Task { await purchases.restore() } }
+                Button(L("paywall.restore")) { Task { await restore() } }
+                    .disabled(isRestoring)
                 Button(L("paywall.terms")) { openURL(core.config.legal.terms) }
                 Button(L("paywall.privacy")) { openURL(core.config.legal.privacy) }
             }
@@ -208,27 +368,42 @@ public struct PaywallView: View {
 
     private func finePrint(for product: Product) -> String {
         let period = PlanRow.periodName(product)
-        if selectedHasTrial {
-            return L("paywall.fine.trial", trialDays, product.displayPrice, period)
+        if selectedTrialDays > 0 {
+            return L("paywall.fine.trial", selectedTrialDays, product.displayPrice, period)
         }
         return L("paywall.fine.plain", product.displayPrice, period)
     }
 
     private func buy() async {
         guard let product = selected else { return }
+        let trial = purchases.trialDays(for: product)
         isPurchasing = true
         defer { isPurchasing = false }
         do {
-            let active = try await purchases.purchase(product)
-            if active {
+            switch try await purchases.purchase(product) {
+            case .active:
                 Haptics.success()
-                if selectedHasTrial {
-                    await Reminders.scheduleTrialReminder(trialDays: trialDays, appName: core.config.displayName)
+                if trial > 0 {
+                    await Reminders.scheduleTrialReminder(trialDays: trial, appName: core.config.displayName)
                 }
                 onClose()
+            case .pending:
+                alert = AlertInfo(title: L("paywall.pending.title"), message: L("paywall.pending.message"))
+            case .cancelled:
+                break
             }
         } catch {
-            errorMessage = error.localizedDescription
+            alert = AlertInfo(title: L("paywall.error.title"), message: error.localizedDescription)
+        }
+    }
+
+    private func restore() async {
+        isRestoring = true
+        defer { isRestoring = false }
+        if await purchases.restore() {
+            Haptics.success()
+        } else {
+            alert = AlertInfo(title: L("paywall.restore.none.title"), message: L("paywall.restore.none.message"))
         }
     }
 }
@@ -252,7 +427,7 @@ struct PlanRow: View {
         }
     }
 
-    private var title: String {
+    static func title(_ product: Product) -> String {
         guard let unit = product.subscription?.subscriptionPeriod.unit else { return product.displayName }
         switch unit {
         case .year: return L("plan.yearly")
@@ -262,9 +437,9 @@ struct PlanRow: View {
         }
     }
 
-    private var weeklyEquivalent: String? {
-        guard isYearly else { return nil }
-        return (product.price / 52).formatted(product.priceFormatStyle)
+    /// Jahrespreis auf eine Woche umgerechnet, zum Vergleichen.
+    static func weeklyEquivalent(_ product: Product) -> String {
+        (product.price / 52).formatted(product.priceFormatStyle)
     }
 
     var body: some View {
@@ -275,38 +450,80 @@ struct PlanRow: View {
                     .foregroundStyle(selected ? theme.accent : .secondary)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
-                        Text(title).font(theme.font(.headline, weight: .semibold))
+                        Text(Self.title(product)).font(theme.font(.headline, weight: .semibold))
                         if isYearly {
-                            Text(L("plan.popular"))
+                            Text(L("plan.best"))
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(theme.onAccent)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
-                                .background(theme.gradient, in: Capsule())
+                                .background(theme.actionFill, in: Capsule())
                         }
                     }
                     if trialDays > 0 {
                         Text(L("plan.trialNote", trialDays)).font(.subheadline).foregroundStyle(theme.accent)
-                    } else if let weeklyEquivalent {
-                        Text(L("plan.perWeek", weeklyEquivalent)).font(.subheadline).foregroundStyle(.secondary)
+                    } else if isYearly {
+                        Text(L("plan.perWeek", Self.weeklyEquivalent(product))).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(product.displayPrice).font(theme.font(.headline, weight: .bold)).monospacedDigit()
-                    Text(Self.periodName(product)).font(.caption).foregroundStyle(.secondary)
+                    Text(L("plan.per", Self.periodName(product))).font(.caption).foregroundStyle(.secondary)
                 }
             }
             .foregroundStyle(.primary)
             .padding(16)
-            .background {
-                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
-                    .fill(Color.cardBackground)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
-                            .strokeBorder(selected ? theme.accent : Color.clear, lineWidth: 2)
-                    }
+            .cardSurface(selected: selected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// Abo als hohe Kachel (für die Variante mit Abos nebeneinander).
+struct PlanTile: View {
+    @Environment(\.theme) private var theme
+    let product: Product
+    let isYearly: Bool
+    let selected: Bool
+    let trialDays: Int
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Text(isYearly ? L("plan.best") : " ")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(theme.onAccent)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(isYearly ? theme.actionFill : AnyShapeStyle(Color.clear), in: Capsule())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(PlanRow.title(product))
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(product.displayPrice)
+                    .font(theme.font(.title3, weight: .bold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(L("plan.per", PlanRow.periodName(product)))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(trialDays > 0 ? L("plan.trialShort", trialDays) : " ")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(theme.accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
+            .cardSurface(selected: selected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -337,7 +554,7 @@ struct TrialTimeline: View {
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(theme.onAccent)
                     .frame(width: 32, height: 32)
-                    .background(theme.gradient, in: Circle())
+                    .background(theme.actionFill, in: Circle())
                 if !isLast {
                     Rectangle().fill(theme.accent.opacity(0.3)).frame(width: 3).frame(minHeight: 22)
                 }
@@ -345,6 +562,7 @@ struct TrialTimeline: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(theme.font(.subheadline, weight: .bold))
                 Text(detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.bottom, isLast ? 0 : 12)
             Spacer(minLength: 0)

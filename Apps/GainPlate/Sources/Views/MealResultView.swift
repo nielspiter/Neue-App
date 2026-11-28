@@ -14,6 +14,7 @@ struct MealResultView: View {
     let analysis: MealAnalysis
     let isDemo: Bool
     let onDone: () -> Void
+    let onRetake: () -> Void
 
     @State private var portion: Double = 1
     @State private var name: String = ""
@@ -39,7 +40,7 @@ struct MealResultView: View {
             }
             if celebrate { ConfettiView() }
         }
-        .background(Color.screenBackground.ignoresSafeArea())
+        .screenBackground()
         .onAppear { name = analysis.mealName }
     }
 
@@ -51,8 +52,10 @@ struct MealResultView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             Text(T("result.notFood.title")).font(theme.font(.title2, weight: .bold))
             Text(T("result.notFood.body")).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(T("result.notFood.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
             Spacer()
-            Button(T("common.close"), action: onDone).buttonStyle(.primary)
+            Button(T("result.notFood.retake"), action: onRetake).buttonStyle(.primary)
+            Button(T("common.close"), action: onDone).buttonStyle(.secondary)
         }
         .padding(28)
     }
@@ -76,9 +79,7 @@ struct MealResultView: View {
                 portionCard
                 if !analysis.gainTip.isEmpty { tipCard }
                 itemsCard
-                if isDemo {
-                    InfoPill(T("result.demo"), systemImage: "theatermasks.fill", tint: .orange)
-                }
+                if isDemo { DemoPill() }
                 MedicalDisclaimer()
             }
             .padding(.horizontal, 20)

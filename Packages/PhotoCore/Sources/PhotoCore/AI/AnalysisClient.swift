@@ -37,9 +37,19 @@ public struct AnalysisClient: Sendable {
     /// `true`, wenn noch kein Proxy eingerichtet ist und Beispiel-Ergebnisse gezeigt werden.
     public var isDemo: Bool { !proxy.isConfigured && demoResult != nil }
 
+    /// Ein Foto auswerten.
     public func analyze<Output: Decodable>(
         _ type: Output.Type,
         imageJPEG: Data,
+        context: [String: String] = [:]
+    ) async throws -> Output {
+        try await analyze(type, imagesJPEG: [imageJPEG], context: context)
+    }
+
+    /// Bis zu vier Fotos zusammen auswerten (z. B. Vorderseite, Etikett, Mängel).
+    public func analyze<Output: Decodable>(
+        _ type: Output.Type,
+        imagesJPEG: [Data],
         context: [String: String] = [:]
     ) async throws -> Output {
         guard let baseURL = proxy.baseURL else {
@@ -50,11 +60,14 @@ public struct AnalysisClient: Sendable {
 
         var request = URLRequest(url: baseURL.appendingPathComponent("v1/analyze"))
         request.httpMethod = "POST"
-        request.timeoutInterval = 60
+        request.timeoutInterval = 75
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(proxy.sharedSecret, forHTTPHeaderField: "X-App-Secret")
         request.setValue(DeviceID.value, forHTTPHeaderField: "X-Device-Id")
-        let body = RequestBody(app: appID, locale: AppLanguage.current, context: context, image: imageJPEG.base64EncodedString())
+        let body = RequestBody(
+            app: appID, locale: AppLanguage.current, region: AppLanguage.region, context: context,
+            images: imagesJPEG.prefix(4).map { $0.base64EncodedString() }
+        )
         request.httpBody = try JSONEncoder().encode(body)
 
         var lastError: AnalysisError = .server(retryable: true)
@@ -79,6 +92,13 @@ public struct AnalysisClient: Sendable {
                 lastError = .unreadable
             } catch let error as URLError where [.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed].contains(error.code) {
                 throw AnalysisError.offline
+            } catch let error as URLError where error.code == .cancelled {
+                throw CancellationError()
+            } catch let error as URLError where error.code == .timedOut {
+                // Kein zweiter Versuch: Der Nutzer hat schon lange gewartet.
+                throw AnalysisError.server(retryable: true)
+            } catch is CancellationError {
+                throw CancellationError()
             } catch {
                 lastError = .server(retryable: true)
             }
@@ -98,8 +118,9 @@ public struct AnalysisClient: Sendable {
     private struct RequestBody: Encodable {
         let app: String
         let locale: String
+        let region: String
         let context: [String: String]
-        let image: String
+        let images: [String]
     }
 
     private struct Envelope<T: Decodable>: Decodable {

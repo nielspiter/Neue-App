@@ -48,7 +48,8 @@ public struct SubscriptionConfig: Sendable {
     public var yearlyID: String
     public var monthlyID: String?
     public var weeklyID: String?
-    /// Nur für die Anzeige der Zeitleiste; der echte Test wird in App Store Connect eingestellt.
+    /// Geplante Länge des Gratis-Tests (nur zur Dokumentation). Angezeigt wird immer der echte
+    /// Test, der in App Store Connect beim jeweiligen Abo eingestellt ist.
     public var trialDays: Int
 
     public init(yearlyID: String, monthlyID: String? = nil, weeklyID: String? = nil, trialDays: Int = 3) {

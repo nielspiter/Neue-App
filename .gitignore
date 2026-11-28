@@ -8,3 +8,4 @@ Apps/*/Config/Secrets.xcconfig
 .swiftpm/
 .build/
 Apps/*/Generated/
+proxy/src/recipes/registry.generated.ts

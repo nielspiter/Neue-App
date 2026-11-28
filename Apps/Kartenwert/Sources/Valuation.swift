@@ -1,0 +1,167 @@
+import Foundation
+import PhotoCore
+
+/// Rechenlogik rund um Wert, Sammlung und Grading (ohne Oberfläche, damit sie sich gut testen lässt).
+enum Valuation {
+    /// Ab wie vielen Tagen ein Marktpreis als veraltet gilt.
+    static let staleAfterDays = 14
+
+    /// Anteil vom Near-Mint-Marktpreis, den eine Karte im jeweiligen Zustand üblicherweise erzielt (Richtwerte).
+    static func conditionFactor(_ grade: String) -> Double {
+        switch grade {
+        case "mint", "near_mint": return 1.0
+        case "excellent": return 0.85
+        case "good": return 0.7
+        case "light_played": return 0.6
+        case "played": return 0.45
+        case "poor": return 0.3
+        default: return 1.0
+        }
+    }
+
+    /// Wert eines Exemplars: Live-Marktpreis angepasst an den Zustand, sonst die Schätzung der KI.
+    static func unitValue(analysis: CardAnalysis, live: LiveQuote?) -> Double {
+        let estimate = analysis.price.normalized
+        if let live, live.currency == estimate.currency, live.trend > 0 {
+            return live.trend * conditionFactor(analysis.condition.safeGrade)
+        }
+        return estimate.typical
+    }
+
+    static func unitValue(of card: CollectedCard) -> Double {
+        guard let analysis = card.analysis else { return 0 }
+        return unitValue(analysis: analysis, live: card.liveQuote)
+    }
+
+    static func currency(of card: CollectedCard) -> String {
+        card.analysis?.price.normalized.currency ?? "EUR"
+    }
+
+    static func isStale(_ checkedAt: Date?, now: Date = .now) -> Bool {
+        guard let checkedAt else { return true }
+        return now.timeIntervalSince(checkedAt) > Double(staleAfterDays) * 86_400
+    }
+
+    // MARK: Sammlung
+
+    struct Summary: Equatable {
+        var totalValue: Double = 0
+        /// Alle Exemplare inklusive doppelter.
+        var cardCount: Int = 0
+        /// Verschiedene Karten.
+        var uniqueCount: Int = 0
+        /// Bezahlt für Karten mit Kaufpreis.
+        var invested: Double = 0
+        /// Heutiger Wert genau dieser Karten.
+        var investedNow: Double = 0
+        var forTradeValue: Double = 0
+        var forTradeCount: Int = 0
+
+        var gain: Double { investedNow - invested }
+        var hasPurchases: Bool { invested > 0 }
+    }
+
+    static func summary(of cards: [CollectedCard]) -> Summary {
+        var result = Summary()
+        for card in cards {
+            let quantity = max(card.quantity, 1)
+            let value = unitValue(of: card) * Double(quantity)
+            result.totalValue += value
+            result.cardCount += quantity
+            result.uniqueCount += 1
+            if card.purchasePrice > 0 {
+                result.invested += card.purchasePrice * Double(quantity)
+                result.investedNow += value
+            }
+            if card.forTrade {
+                result.forTradeValue += value
+                result.forTradeCount += quantity
+            }
+        }
+        return result
+    }
+
+    /// Wert je Karten-Art, größter zuerst.
+    static func valueByGame(_ cards: [CollectedCard]) -> [(game: CardGame, value: Double, count: Int)] {
+        var table: [CardGame: (Double, Int)] = [:]
+        for card in cards {
+            let quantity = max(card.quantity, 1)
+            let current = table[card.gameKind] ?? (0, 0)
+            table[card.gameKind] = (current.0 + unitValue(of: card) * Double(quantity), current.1 + quantity)
+        }
+        return table.map { (game: $0.key, value: $0.value.0, count: $0.value.1) }.sorted { $0.value > $1.value }
+    }
+
+    /// Wertvollste Karten (nach Wert pro Exemplar).
+    static func topCards(_ cards: [CollectedCard], limit: Int = 5) -> [CollectedCard] {
+        Array(cards.sorted { unitValue(of: $0) > unitValue(of: $1) }.prefix(limit))
+    }
+
+    /// Wertvolle Karte, die noch ungeschützt im Ordner steckt: der wichtigste nächste Schritt.
+    static func unprotectedValuable(_ cards: [CollectedCard], threshold: Double = 20) -> CollectedCard? {
+        cards.filter { $0.storage == "binder" && unitValue(of: $0) >= threshold }
+            .max { unitValue(of: $0) < unitValue(of: $1) }
+    }
+
+    /// Karten mit veraltetem Marktpreis, für die eine Abfrage möglich ist.
+    static func needsPriceCheck(_ cards: [CollectedCard], now: Date = .now) -> [CollectedCard] {
+        cards.filter { card in
+            guard let analysis = card.analysis, LivePrices.isSupported(analysis.card, currency: analysis.price.normalized.currency) else { return false }
+            return isStale(card.marketCheckedAt, now: now)
+        }
+    }
+
+    // MARK: Grading
+
+    /// Übliche Kosten für eine Bewertung bei einem Grading-Dienst inkl. anteiligem Versand und Versicherung (Richtwert).
+    static let gradingCost: Double = 35
+
+    enum GradingVerdict: Equatable {
+        case worthIt, maybe, notWorth
+    }
+
+    struct GradingAdvice: Equatable {
+        var verdict: GradingVerdict
+        /// Mehrwert nach Abzug der Kosten (kann negativ sein).
+        var netGain: Double
+        var rawValue: Double
+        var gradedValue: Double
+        var cost: Double
+    }
+
+    static func gradingAdvice(for analysis: CardAnalysis, live: LiveQuote? = nil, cost: Double = gradingCost) -> GradingAdvice {
+        let raw = unitValue(analysis: analysis, live: live)
+        let graded = max(analysis.grading.gradedValue, 0)
+        let net = graded - raw - cost
+        let verdict: GradingVerdict
+        if graded <= 0 || analysis.grading.expectedGrade.isEmpty || net <= 0 {
+            verdict = .notWorth
+        } else if net >= 25 && graded >= raw * 1.4 {
+            verdict = .worthIt
+        } else {
+            verdict = .maybe
+        }
+        return GradingAdvice(verdict: verdict, netGain: net, rawValue: raw, gradedValue: graded, cost: cost)
+    }
+
+    // MARK: Fahrplan der Sammlung
+
+    struct Milestone: Equatable {
+        var id: String
+        var reached: Bool
+    }
+
+    /// Stufen der Sammlung in fester Reihenfolge.
+    static func milestones(_ cards: [CollectedCard]) -> [Milestone] {
+        let summary = summary(of: cards)
+        let protected = cards.contains { $0.storage != "binder" }
+        return [
+            Milestone(id: "first", reached: summary.uniqueCount >= 1),
+            Milestone(id: "ten", reached: summary.uniqueCount >= 10),
+            Milestone(id: "protect", reached: protected),
+            Milestone(id: "value100", reached: summary.totalValue >= 100),
+            Milestone(id: "fifty", reached: summary.uniqueCount >= 50),
+            Milestone(id: "value500", reached: summary.totalValue >= 500)
+        ]
+    }
+}

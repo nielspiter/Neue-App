@@ -50,7 +50,7 @@ struct DiaryView: View {
                     }
                 }
             }
-            .background(Color.screenBackground)
+            .screenBackground()
             .navigationTitle(T("tab.diary"))
         }
     }

@@ -2,7 +2,8 @@
 export interface VisionRequest {
   system: string;
   userText: string;
-  imageBase64: string; // JPEG
+  /** Ein bis vier Fotos als JPEG (Base64). */
+  imagesBase64: string[];
   schemaName: string;
   schema: Record<string, unknown>;
 }

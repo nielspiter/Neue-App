@@ -1,0 +1,262 @@
+/* Texte der App Rotstift (en). */
+
+/* Menü und Allgemeines */
+"tab.home" = "Today";
+"tab.folder" = "Folder";
+"tab.progress" = "Progress";
+"tab.profile" = "Profile";
+"common.close" = "Close";
+"scan.button" = "Correct work";
+
+/* Fragebogen */
+"q.welcome.title" = "Corrected in a minute";
+"q.welcome.sub" = "Take a photo of homework, a quiz or a class test. Rotstift checks it task by task.";
+"q.welcome.b1" = "Right or wrong, with points and a suggested grade";
+"q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
+"q.welcome.b3" = "No names needed. Everything stays on your iPhone.";
+"q.role.title" = "Who is correcting?";
+"q.role.sub" = "This sets the tone and the explanations.";
+"q.role.parent" = "I'm a parent";
+"q.role.parent.sub" = "Check homework and practise together";
+"q.role.teacher" = "I'm a teacher";
+"q.role.teacher.sub" = "Correct quickly, suggest points and a grade";
+"q.role.tutor" = "I'm a tutor";
+"q.role.tutor.sub" = "Find gaps and practise them";
+"q.level.title" = "Which school level?";
+"q.level.sub" = "So explanations and the grading key fit. You can change it later in your profile.";
+"q.level.primary" = "Primary school";
+"q.level.primary.sub" = "Years 1 to 4";
+"q.level.secondary" = "Years 5 to 10";
+"q.level.secondary.sub" = "Lower secondary, all school types";
+"q.level.upper" = "Upper secondary";
+"q.level.upper.sub" = "Years 11 to 13, points 0 to 15";
+"q.finish" = "Photograph first work";
+
+/* Kamera */
+"scan.title" = "Photograph the work";
+"scan.tip.1" = "Whole page straight from above, in good light";
+"scan.tip.2" = "Cover the name first: Rotstift doesn't need it";
+"scan.tip.3" = "Several pages? Just keep taking photos";
+"scan.describe" = "Optional: a note, e.g. \"only tasks 2 to 5\"";
+"scan.page.2" = "Page 2";
+"scan.page.3" = "Page 3";
+"scan.page.4" = "Page 4";
+"scan.page.hint" = "Photograph the next page or tap done";
+"scan.step.1" = "Finding the tasks";
+"scan.step.2" = "Reading the answers";
+"scan.step.3" = "Checking solutions and giving points";
+"scan.step.4" = "Writing explanations and exercises";
+
+/* Ergebnis */
+"result.none.title" = "No schoolwork found";
+"result.none.body" = "Photograph a worksheet, a quiz or an exercise book with readable tasks.";
+"result.none.free" = "This didn't use a free correction.";
+"result.none.retake" = "New photo";
+"audience.label" = "View";
+"audience.adult" = "For me";
+"audience.child" = "For the child";
+"result.grade.caption" = "SUGGESTED GRADE";
+"result.of.points" = "of %@ points";
+"result.percent" = "%@ correct · %@";
+"result.points.estimated" = "Points weren't printed on the sheet and were estimated.";
+"result.mainError" = "Most common mistake: %@";
+"result.child.count" = "%d of %d tasks right!";
+"result.child.tap" = "Tap a task to see the explanation.";
+"result.legibility" = "Some parts were hard to read. Please check the marked tasks yourself.";
+"result.tasks" = "Tasks";
+"result.tasks.count" = "%d/%d right";
+"result.strengths" = "Already good at";
+"result.focus" = "Still to practise";
+"result.practice.title" = "%d exercises are waiting";
+"result.practice.body" = "Matching the mistakes, with hints and answers.";
+"result.disclaimer" = "AI suggestion, without guarantee. The teacher's marking always counts.";
+"result.save" = "Save and follow up";
+"learner.for" = "For:";
+
+/* Aufgaben */
+"task.number" = "Task %@";
+"task.points" = "%@/%@ pts";
+"task.answer" = "Answer";
+"task.noAnswer" = "Not answered";
+"task.correct" = "Correct answer";
+"task.correct.child" = "This is right";
+"verdict.correct" = "Correct";
+"verdict.partly" = "Partly correct";
+"verdict.wrong" = "Wrong";
+"verdict.unanswered" = "Not answered";
+"a11y.grade" = "Grade %@, %@";
+"a11y.expand" = "Shows the explanation";
+"a11y.collapse" = "Hides the explanation";
+"practice.hint" = "Hint";
+"practice.answer" = "Show answer";
+"practice.done" = "Mark as done";
+"practice.undo" = "Mark as not done";
+
+/* Fächer */
+"subject.math" = "Maths";
+"subject.german" = "German";
+"subject.english" = "English";
+"subject.french" = "French";
+"subject.science" = "Science";
+"subject.social" = "History & Society";
+"subject.other" = "Other";
+
+/* Fehlerarten */
+"error.none" = "No mistake";
+"error.careless" = "Careless slip";
+"error.calculation" = "Calculation error";
+"error.understanding" = "Not yet understood";
+"error.spelling" = "Spelling";
+"error.grammar" = "Grammar";
+"error.incomplete" = "Incomplete";
+"error.method" = "Wrong method";
+"error.none.advice" = "Keep it up.";
+"error.careless.advice" = "Have them check each answer calmly once at the end.";
+"error.calculation.advice" = "Short daily arithmetic practice and an estimate as a check.";
+"error.understanding.advice" = "Explain the topic again with hands-on examples, then practise.";
+"error.spelling.advice" = "Collect misspelled words and practise them by copying or partner dictation.";
+"error.grammar.advice" = "Apply the rule together in two or three of their own sentences.";
+"error.incomplete.advice" = "Read tasks carefully: what is asked? Was everything answered?";
+"error.method.advice" = "Show the right method step by step, then let them do it.";
+
+/* Noten */
+"scale.germany" = "Grades 1 to 6 (Germany)";
+"scale.austria" = "Grades 1 to 5 (Austria)";
+"scale.points" = "Points 0 to 15 (upper school)";
+"grade.de.1" = "very good";
+"grade.de.2" = "good";
+"grade.de.3" = "satisfactory";
+"grade.de.4" = "sufficient";
+"grade.de.5" = "poor";
+"grade.de.6" = "insufficient";
+"grade.at.1" = "Very good";
+"grade.at.2" = "Good";
+"grade.at.3" = "Satisfactory";
+"grade.at.4" = "Sufficient";
+"grade.at.5" = "Insufficient";
+"grade.points" = "%d points";
+"key.from" = "from %@ %%";
+"key.below" = "below %@ %%";
+"key.footer" = "Grading keys differ by country, school and teacher. These limits are a common suggestion.";
+
+/* Nachbereitung */
+"follow.title" = "Follow-up";
+"follow.discuss" = "Look at it together";
+"follow.discuss.d" = "First praise what went well. Then talk calmly about the mistakes.";
+"follow.discuss.action" = "We talked about it";
+"follow.understand" = "Understand the mistakes";
+"follow.understand.d" = "%d tasks with mistakes: read the child's explanation together.";
+"follow.understand.none" = "No mistakes, just praise!";
+"follow.understand.action" = "Understood";
+"follow.practice" = "Practise";
+"follow.practice.d" = "%d of %d exercises done.";
+"follow.practice.action" = "Go to exercises";
+"follow.repeat" = "Repeat after a week";
+"follow.repeat.d" = "Solve the exercises again without hints. That makes it stick.";
+"follow.repeat.later" = "Due from %@.";
+"follow.repeat.action" = "Repeated";
+"detail.practice" = "Exercises";
+"detail.practice.body" = "Try first, then look at the hint or answer.";
+"detail.meta" = "%@ · %@ of %@ points";
+"detail.delete" = "Delete work";
+"detail.delete.confirm" = "Really delete this work?";
+"detail.more" = "More";
+"detail.broken.title" = "Work can't be read";
+"detail.broken.body" = "The saved data is damaged. You can delete the work and photograph it again.";
+
+/* Start */
+"home.free" = "%d free";
+"home.first.title" = "Correct your first work";
+"home.first.body" = "Photograph homework or a quiz. A minute later you'll see what's right and get explanations for the child.";
+"home.how" = "How it works";
+"home.how.1" = "Take a photo";
+"home.how.1.d" = "Up to four pages. Cover the name first.";
+"home.how.2" = "See the result";
+"home.how.2.d" = "Points, suggested grade and explanations for the child.";
+"home.how.3" = "Follow up";
+"home.how.3.d" = "Discuss, practise and repeat after a week.";
+"home.privacy" = "No names, no account. Photos are only sent for the analysis and never stored.";
+"next.label" = "Up next";
+"next.discuss" = "Look at the work together";
+"next.understand" = "Understand the mistakes";
+"next.practice" = "Solve the exercises";
+"next.repeat" = "Repeat the exercises";
+"next.allDone" = "All followed up";
+"next.allDone.body" = "Nothing open. Bring on the next homework.";
+"home.recent" = "Recently corrected";
+"home.all" = "All";
+"home.tile.practice" = "Exercises open";
+"home.tile.week" = "This week";
+"home.tile.average" = "Recent average";
+"paper.open" = "%d open";
+
+/* Mappe */
+"folder.empty.title" = "No work yet";
+"folder.empty.body" = "Corrected work lands here, sorted by subject.";
+"row.done" = "followed up";
+"row.open" = "Follow-up open";
+
+/* Lernprofile */
+"learner.hare" = "Hare";
+"learner.tortoise" = "Tortoise";
+"learner.bird" = "Bird";
+"learner.fish" = "Fish";
+"learner.cat" = "Cat";
+"learner.dog" = "Dog";
+"learner.filter" = "Choose learner";
+"learner.all" = "All";
+
+/* Lernstand */
+"progress.empty.title" = "Progress needs two pieces of work";
+"progress.empty.body" = "From the second correction on you'll see the trend, subjects and typical mistakes here.";
+"progress.chart" = "Results over time";
+"progress.date" = "Date";
+"progress.percent" = "Percent";
+"progress.pass" = "Pass mark";
+"progress.pass.caption" = "Dashed: pass mark (%@ %%)";
+"progress.subjects" = "Subjects";
+"progress.count" = "%d pieces of work";
+"progress.count.one" = "1 piece of work";
+"progress.trend.up" = "%@ points better";
+"progress.trend.down" = "%@ points lower";
+"progress.errors" = "Typical mistakes";
+"progress.errors.tip" = "Tip against \"%@\"";
+"progress.badges" = "Badges";
+
+/* Profil */
+"profile.grading" = "Grading key";
+"profile.scale" = "Grading system";
+"profile.pass" = "Pass mark";
+"profile.key" = "See the full key";
+"profile.grading.footer" = "Rotstift calculates the grade on the device from the points. The limits shift with the pass mark.";
+"profile.learners.header" = "Learners";
+"profile.learners" = "Number of children or classes";
+"profile.learners.footer" = "Each learner is an animal symbol instead of a name. That way Rotstift never stores children's names.";
+"profile.redo" = "Answer the questions again";
+
+/* Bezahlseite */
+"paywall.headline" = "Rotstift Premium";
+"paywall.sub" = "Unlimited correcting, explaining and practising.";
+"paywall.b.scans" = "Corrections";
+"paywall.b.pages" = "Up to 4 pages per work";
+"paywall.b.child" = "Explanations for the child";
+"paywall.b.practice" = "Matching exercises";
+"paywall.b.progress" = "Progress and follow-up";
+
+/* Abzeichen */
+"badge.first" = "First correction";
+"badge.first.d" = "The first work is corrected.";
+"badge.five" = "Busy folder";
+"badge.five.d" = "Five pieces of work corrected.";
+"badge.discussed" = "Well discussed";
+"badge.discussed.d" = "Looked at a work together.";
+"badge.practice_1" = "First exercise";
+"badge.practice_1.d" = "Solved the first exercise.";
+"badge.practice_10" = "Practice pro";
+"badge.practice_10.d" = "Solved ten exercises.";
+"badge.followup" = "Fully followed up";
+"badge.followup.d" = "Finished all four steps for a work.";
+"badge.improved" = "On the rise";
+"badge.improved.d" = "Improved by 10 points in a subject.";
+"badge.perfect" = "All correct";
+"badge.perfect.d" = "A work without mistakes.";

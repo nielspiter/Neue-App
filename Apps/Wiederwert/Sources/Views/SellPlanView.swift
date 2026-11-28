@@ -1,0 +1,440 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Verkaufs-Fahrplan für ein Teil: Preis festlegen → Inserat einstellen → verkauft → verschickt.
+struct SellPlanView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dismiss) private var dismiss
+    @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Bindable var item: ClosetItem
+
+    @State private var soldPriceText = ""
+    @State private var showSoldSheet = false
+    @State private var copied: String?
+    @State private var celebrate = false
+    @State private var confirmDelete = false
+
+    var body: some View {
+        ZStack {
+            if let analysis = item.analysis {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        header(analysis)
+                        RoadmapView(steps: steps(analysis))
+                        stageContent(analysis)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 24)
+                }
+            } else {
+                EmptyStateView(systemImage: "questionmark.circle", title: T("plan.broken.title"), message: T("plan.broken.body"))
+            }
+            if celebrate { ConfettiView() }
+        }
+        .screenBackground()
+        .navigationTitle(T("plan.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if item.stage > .valued && item.stage != .done {
+                        Button {
+                            stepBack()
+                        } label: {
+                            Label(T("plan.stepBack"), systemImage: "arrow.uturn.backward")
+                        }
+                    }
+                    Button(role: .destructive) {
+                        confirmDelete = true
+                    } label: {
+                        Label(T("plan.delete"), systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .accessibilityLabel(T("plan.more"))
+            }
+        }
+        .confirmationDialog(T("plan.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("plan.delete"), role: .destructive) {
+                context.delete(item)
+                try? context.save()
+                dismiss()
+            }
+        }
+        .sheet(isPresented: $showSoldSheet) { soldSheet }
+        .overlay(alignment: .bottom) {
+            if let copied {
+                Text(copied)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(.regularMaterial, in: Capsule())
+                    .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
+                    .padding(.bottom, 20)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: copied)
+    }
+
+    // MARK: Kopf
+
+    private func header(_ analysis: ResaleAnalysis) -> some View {
+        HStack(spacing: 14) {
+            ItemThumb(data: item.photo, size: 64)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.title).font(theme.heading(.title3)).lineLimit(2)
+                Text(headerDetail(analysis))
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.top, 8)
+    }
+
+    private func headerDetail(_ analysis: ResaleAnalysis) -> String {
+        let currency = analysis.price.normalized.currency
+        if item.stage.isSold {
+            return T("plan.header.sold", Money.format(item.soldPrice, currency: currency))
+        }
+        if item.askingPrice > 0 {
+            return T("plan.header.asking", Money.format(item.askingPrice, currency: currency), marketName)
+        }
+        return T("plan.header.estimate", Money.range(Selling.estimate(for: analysis, marketplace: item.marketplace)))
+    }
+
+    private var marketName: String {
+        Marketplaces.find(item.marketplace)?.name ?? item.marketplace.capitalized
+    }
+
+    // MARK: Fahrplan
+
+    private func steps(_ analysis: ResaleAnalysis) -> [RoadmapStep] {
+        let stage = item.stage
+        func state(_ step: SaleStage) -> RoadmapStep.Status {
+            stage > step ? .done : stage == step ? .current : .upcoming
+        }
+        return [
+            RoadmapStep(id: "price", title: T("plan.s1.title"), detail: T("plan.s1.detail"), state: state(.valued)),
+            RoadmapStep(id: "list", title: T("plan.s2.title"), detail: T("plan.s2.detail", marketName), state: state(.priced)),
+            RoadmapStep(id: "sell", title: T("plan.s3.title"), detail: T("plan.s3.detail"), state: state(.listed)),
+            RoadmapStep(id: "ship", title: T("plan.s4.title"), detail: T("plan.s4.detail"), state: state(.sold))
+        ]
+    }
+
+    @ViewBuilder
+    private func stageContent(_ analysis: ResaleAnalysis) -> some View {
+        switch item.stage {
+        case .valued: priceStep(analysis)
+        case .priced: listingStep(analysis)
+        case .listed: waitingStep(analysis)
+        case .sold: shippingStep
+        case .done: doneCard(analysis)
+        }
+    }
+
+    // MARK: Schritt 1: Preis und Marktplatz
+
+    private func priceStep(_ analysis: ResaleAnalysis) -> some View {
+        let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
+        let listing = estimate.listingPrice(for: item.strategy)
+        return VStack(alignment: .leading, spacing: 14) {
+            SectionHeader(T("plan.where"))
+            HStack(spacing: 8) {
+                ForEach(Selling.orderedMarkets(analysis)) { quote in
+                    let isSelected = quote.marketplace == item.marketplace
+                    Button {
+                        Haptics.tick()
+                        withAnimation(.spring(response: 0.3)) { item.marketplace = quote.marketplace }
+                    } label: {
+                        VStack(spacing: 4) {
+                            Text(Marketplaces.find(quote.marketplace)?.name ?? quote.marketplace.capitalized)
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                            Text(Money.format(quote.typical, currency: estimate.currency))
+                                .font(theme.font(.caption)).monospacedDigit()
+                                .foregroundStyle(isSelected ? theme.onAccent.opacity(0.85) : .secondary)
+                        }
+                        .foregroundStyle(isSelected ? theme.onAccent : .primary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(
+                            isSelected ? theme.actionFill : AnyShapeStyle(Color.secondary.opacity(0.1)),
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            SectionHeader(T("plan.howFast"))
+            Card {
+                VStack(alignment: .leading, spacing: 14) {
+                    PriceStrategyPicker(estimate: estimate, selection: Binding(get: { item.strategy }, set: { item.strategy = $0 }))
+                    Text(item.strategy.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Divider()
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("plan.listFor")).font(theme.font(.subheadline, weight: .semibold))
+                            Text(T("plan.listFor.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(Money.format(listing, currency: estimate.currency))
+                            .font(.system(size: 34, weight: .heavy, design: theme.fontDesign))
+                            .monospacedDigit()
+                            .foregroundStyle(theme.accent)
+                            .contentTransition(.numericText())
+                    }
+                }
+            }
+            Button {
+                Haptics.success()
+                withAnimation(.spring) {
+                    item.askingPrice = listing
+                    item.stage = .priced
+                }
+                save()
+            } label: {
+                Text(T("plan.s1.action", Money.format(listing, currency: estimate.currency)))
+            }
+            .buttonStyle(.primary)
+        }
+    }
+
+    // MARK: Schritt 2: Inserat
+
+    private func listingStep(_ analysis: ResaleAnalysis) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionHeader(T("plan.listing"))
+            copyCard(label: T("plan.listing.title"), text: analysis.listing.title)
+            copyCard(label: T("plan.listing.text"), text: analysis.listing.fullText)
+            copyCard(label: T("plan.listing.price"), text: Money.format(item.askingPrice, currency: analysis.price.normalized.currency))
+            if let url = Selling.sellURL(for: item.marketplace) {
+                Button {
+                    openURL(url)
+                } label: {
+                    Label(T("plan.open", marketName), systemImage: "arrow.up.right.square")
+                }
+                .buttonStyle(.secondary)
+            }
+            Button {
+                Haptics.success()
+                withAnimation(.spring) {
+                    item.stage = .listed
+                    item.listedAt = .now
+                }
+                save()
+            } label: {
+                Label(T("plan.s2.action"), systemImage: "checkmark")
+            }
+            .buttonStyle(.primary)
+            Text(T("plan.listing.photos")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+        }
+    }
+
+    private func copyCard(label: String, text: String) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    Spacer()
+                    Button {
+                        UIPasteboard.general.string = text
+                        Haptics.tick()
+                        copied = T("plan.copied", label)
+                        Task {
+                            try? await Task.sleep(nanoseconds: 1_800_000_000)
+                            copied = nil
+                        }
+                    } label: {
+                        Label(T("plan.copy"), systemImage: "doc.on.doc")
+                            .font(theme.font(.caption, weight: .semibold))
+                    }
+                    .tint(theme.accent)
+                    .accessibilityLabel(T("plan.copy.a11y", label))
+                }
+                Text(text)
+                    .font(theme.font(.body))
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    // MARK: Schritt 3: Warten auf den Verkauf
+
+    private func waitingStep(_ analysis: ResaleAnalysis) -> some View {
+        let days = item.listedAt.map { Calendar.current.dateComponents([.day], from: $0, to: .now).day ?? 0 } ?? 0
+        let expected = analysis.markets.first { $0.marketplace == item.marketplace }?.sellDays ?? 14
+        let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
+        return VStack(alignment: .leading, spacing: 14) {
+            Card {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(T("plan.waiting.days", days), systemImage: "clock")
+                        .font(theme.font(.headline, weight: .bold))
+                    if days > expected {
+                        Text(T("plan.waiting.slow", Money.format(Money.roundedToFriendly(max(item.askingPrice * 0.9, estimate.low)), currency: estimate.currency)))
+                            .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(T("plan.waiting.normal", expected))
+                            .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Divider()
+                    Label(T("plan.waiting.floor", Money.format(estimate.low, currency: estimate.currency)), systemImage: "hand.raised.fill")
+                        .font(theme.font(.subheadline))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Button {
+                soldPriceText = String(Int(item.askingPrice.rounded()))
+                showSoldSheet = true
+            } label: {
+                Label(T("plan.s3.action"), systemImage: "banknote")
+            }
+            .buttonStyle(.primary)
+        }
+    }
+
+    private var soldSheet: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 18) {
+                Text(T("sold.question")).font(theme.heading(.title2))
+                HStack(alignment: .firstTextBaseline) {
+                    TextField("0", text: $soldPriceText)
+                        .keyboardType(.decimalPad)
+                        .font(.system(size: 52, weight: .heavy, design: theme.fontDesign))
+                        .monospacedDigit()
+                    Text(Selling.symbol(for: item.analysis?.price.normalized.currency ?? "EUR"))
+                        .font(.system(size: 34, weight: .bold, design: theme.fontDesign)).foregroundStyle(.secondary)
+                }
+                Text(T("sold.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Spacer()
+                Button(T("sold.confirm")) { markSold() }
+                    .buttonStyle(.primary)
+                    .disabled(parsedSoldPrice == nil)
+            }
+            .padding(24)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { showSoldSheet = false }
+                }
+            }
+        }
+        .presentationDetents([.medium])
+        .environment(\.theme, theme)
+    }
+
+    private var parsedSoldPrice: Double? {
+        let cleaned = soldPriceText.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
+        guard let value = Double(cleaned), value >= 0, value < 100_000 else { return nil }
+        return value
+    }
+
+    private func markSold() {
+        guard let price = parsedSoldPrice else { return }
+        showSoldSheet = false
+        Haptics.success()
+        withAnimation(.spring) {
+            item.soldPrice = price
+            item.soldAt = .now
+            item.stage = .sold
+        }
+        celebrate = true
+        core.notePositiveMoment()
+        save()
+    }
+
+    // MARK: Schritt 4: Versand
+
+    private var shippingStep: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("ship.title")).font(theme.font(.headline, weight: .bold))
+                    ForEach([T("ship.t1"), T("ship.t2"), T("ship.t3"), T("ship.t4")], id: \.self) { tip in
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: "checkmark.circle").foregroundStyle(theme.accent)
+                            Text(tip).font(theme.font(.subheadline))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+            Button {
+                Haptics.success()
+                withAnimation(.spring) {
+                    item.shippedAt = .now
+                    item.stage = .done
+                }
+                save()
+            } label: {
+                Label(T("plan.s4.action"), systemImage: "shippingbox.fill")
+            }
+            .buttonStyle(.primary)
+        }
+    }
+
+    private func doneCard(_ analysis: ResaleAnalysis) -> some View {
+        Card(padding: 20) {
+            VStack(alignment: .leading, spacing: 8) {
+                Label(T("done.title"), systemImage: "checkmark.seal.fill")
+                    .font(theme.heading(.title3))
+                    .foregroundStyle(theme.accent)
+                Text(T("done.body", Money.format(item.soldPrice, currency: analysis.price.normalized.currency)))
+                    .font(theme.font(.body))
+                    .fixedSize(horizontal: false, vertical: true)
+                let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
+                if item.soldPrice >= estimate.typical {
+                    InfoPill(T("done.aboveEstimate"), systemImage: "arrow.up.right", tint: .green)
+                }
+            }
+        }
+    }
+
+    // MARK: Speichern
+
+    private func stepBack() {
+        guard let previous = SaleStage(rawValue: item.stage.rawValue - 1) else { return }
+        withAnimation(.spring) {
+            item.stage = previous
+            if previous < .sold { item.soldPrice = 0; item.soldAt = nil }
+            if previous < .listed { item.listedAt = nil }
+        }
+        save()
+    }
+
+    private func save() {
+        try? context.save()
+        let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+        Achievements.evaluate(items: all, badges: badges)
+    }
+}
+
+/// Vorschaubild eines Teils.
+struct ItemThumb: View {
+    @Environment(\.theme) private var theme
+    let data: Data?
+    var size: CGFloat = 56
+
+    var body: some View {
+        Group {
+            if let data, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                ZStack {
+                    theme.accent.opacity(0.1)
+                    Image(systemName: "hanger").foregroundStyle(theme.accent)
+                }
+            }
+        }
+        .frame(width: size, height: size * 1.25)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}

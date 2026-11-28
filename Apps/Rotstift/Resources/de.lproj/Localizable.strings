@@ -1,0 +1,262 @@
+/* Texte der App Rotstift (de). */
+
+/* Menü und Allgemeines */
+"tab.home" = "Heute";
+"tab.folder" = "Mappe";
+"tab.progress" = "Lernstand";
+"tab.profile" = "Profil";
+"common.close" = "Schließen";
+"scan.button" = "Arbeit korrigieren";
+
+/* Fragebogen */
+"q.welcome.title" = "Korrigieren in einer Minute";
+"q.welcome.sub" = "Foto von Hausaufgabe, Test oder Klassenarbeit machen. Rotstift prüft Aufgabe für Aufgabe.";
+"q.welcome.b1" = "Richtig oder falsch, mit Punkten und Notenvorschlag";
+"q.welcome.b2" = "Fehler kindgerecht erklärt, dazu passende Übungen";
+"q.welcome.b3" = "Keine Namen nötig. Alles bleibt auf deinem iPhone.";
+"q.role.title" = "Wer korrigiert?";
+"q.role.sub" = "Danach richten sich Ton und Erklärungen.";
+"q.role.parent" = "Ich bin Mutter oder Vater";
+"q.role.parent.sub" = "Hausaufgaben prüfen und gemeinsam üben";
+"q.role.teacher" = "Ich bin Lehrkraft";
+"q.role.teacher.sub" = "Schnell korrigieren, Punkte und Note vorschlagen";
+"q.role.tutor" = "Ich gebe Nachhilfe";
+"q.role.tutor.sub" = "Lücken finden und gezielt üben";
+"q.level.title" = "Welche Schulstufe?";
+"q.level.sub" = "Damit Erklärungen und Notenschlüssel passen. Später im Profil änderbar.";
+"q.level.primary" = "Grundschule";
+"q.level.primary.sub" = "Klasse 1 bis 4";
+"q.level.secondary" = "Klasse 5 bis 10";
+"q.level.secondary.sub" = "Mittelstufe, alle Schulformen";
+"q.level.upper" = "Oberstufe";
+"q.level.upper.sub" = "Klasse 11 bis 13, Punkte 0 bis 15";
+"q.finish" = "Erste Arbeit fotografieren";
+
+/* Kamera */
+"scan.title" = "Arbeit fotografieren";
+"scan.tip.1" = "Ganze Seite gerade von oben, gut beleuchtet";
+"scan.tip.2" = "Namen vorher abdecken: Rotstift braucht ihn nicht";
+"scan.tip.3" = "Mehrere Seiten? Danach einfach weiter fotografieren";
+"scan.describe" = "Optional: Hinweis, z. B. „nur Aufgabe 2 bis 5“";
+"scan.page.2" = "Seite 2";
+"scan.page.3" = "Seite 3";
+"scan.page.4" = "Seite 4";
+"scan.page.hint" = "Nächste Seite fotografieren oder fertig tippen";
+"scan.step.1" = "Aufgaben finden";
+"scan.step.2" = "Antworten lesen";
+"scan.step.3" = "Lösungen prüfen und Punkte vergeben";
+"scan.step.4" = "Erklärungen und Übungen schreiben";
+
+/* Ergebnis */
+"result.none.title" = "Keine Schularbeit erkannt";
+"result.none.body" = "Fotografiere ein Arbeitsblatt, einen Test oder ein Heft mit gut lesbaren Aufgaben.";
+"result.none.free" = "Das hat keine Gratis-Korrektur gekostet.";
+"result.none.retake" = "Neues Foto";
+"audience.label" = "Ansicht";
+"audience.adult" = "Für mich";
+"audience.child" = "Fürs Kind";
+"result.grade.caption" = "NOTENVORSCHLAG";
+"result.of.points" = "von %@ Punkten";
+"result.percent" = "%@ richtig · %@";
+"result.points.estimated" = "Punkte standen nicht auf dem Blatt und wurden geschätzt.";
+"result.mainError" = "Häufigste Fehlerart: %@";
+"result.child.count" = "%d von %d Aufgaben richtig!";
+"result.child.tap" = "Tippe auf eine Aufgabe, um die Erklärung zu sehen.";
+"result.legibility" = "Manches war schwer zu lesen. Bitte die markierten Aufgaben kurz selbst prüfen.";
+"result.tasks" = "Aufgaben";
+"result.tasks.count" = "%d/%d richtig";
+"result.strengths" = "Kann schon gut";
+"result.focus" = "Üben wir noch";
+"result.practice.title" = "%d Übungsaufgaben warten";
+"result.practice.body" = "Passend zu den Fehlern, mit Tipp und Lösung.";
+"result.disclaimer" = "Vorschlag der KI, ohne Gewähr. Es gilt die Bewertung der Lehrkraft.";
+"result.save" = "Speichern und nachbereiten";
+"learner.for" = "Für:";
+
+/* Aufgaben */
+"task.number" = "Aufgabe %@";
+"task.points" = "%@/%@ P.";
+"task.answer" = "Antwort";
+"task.noAnswer" = "Nicht bearbeitet";
+"task.correct" = "Richtig wäre";
+"task.correct.child" = "So ist es richtig";
+"verdict.correct" = "Richtig";
+"verdict.partly" = "Teilweise richtig";
+"verdict.wrong" = "Falsch";
+"verdict.unanswered" = "Nicht bearbeitet";
+"a11y.grade" = "Note %@, %@";
+"a11y.expand" = "Zeigt die Erklärung";
+"a11y.collapse" = "Blendet die Erklärung aus";
+"practice.hint" = "Tipp";
+"practice.answer" = "Lösung zeigen";
+"practice.done" = "Als geschafft markieren";
+"practice.undo" = "Doch nicht geschafft";
+
+/* Fächer */
+"subject.math" = "Mathe";
+"subject.german" = "Deutsch";
+"subject.english" = "Englisch";
+"subject.french" = "Französisch";
+"subject.science" = "Sachkunde & Naturwissenschaften";
+"subject.social" = "Geschichte & Gesellschaft";
+"subject.other" = "Sonstiges";
+
+/* Fehlerarten */
+"error.none" = "Kein Fehler";
+"error.careless" = "Flüchtigkeitsfehler";
+"error.calculation" = "Rechenfehler";
+"error.understanding" = "Noch nicht verstanden";
+"error.spelling" = "Rechtschreibung";
+"error.grammar" = "Grammatik";
+"error.incomplete" = "Unvollständig";
+"error.method" = "Falscher Lösungsweg";
+"error.none.advice" = "Weiter so.";
+"error.careless.advice" = "Am Ende jede Aufgabe einmal in Ruhe nachrechnen oder nachlesen lassen.";
+"error.calculation.advice" = "Kurze tägliche Rechenübungen und einen Überschlag zur Kontrolle einüben.";
+"error.understanding.advice" = "Das Thema noch einmal mit Beispielen zum Anfassen erklären, dann üben.";
+"error.spelling.advice" = "Fehlerwörter sammeln und mehrmals abschreiben oder als Partnerdiktat üben.";
+"error.grammar.advice" = "Die Regel an zwei, drei eigenen Sätzen gemeinsam anwenden.";
+"error.incomplete.advice" = "Aufgaben genau lesen: Was ist gefragt? Wurde alles beantwortet?";
+"error.method.advice" = "Den richtigen Lösungsweg Schritt für Schritt vormachen und nachmachen lassen.";
+
+/* Noten */
+"scale.germany" = "Noten 1 bis 6 (Deutschland)";
+"scale.austria" = "Noten 1 bis 5 (Österreich)";
+"scale.points" = "Punkte 0 bis 15 (Oberstufe)";
+"grade.de.1" = "sehr gut";
+"grade.de.2" = "gut";
+"grade.de.3" = "befriedigend";
+"grade.de.4" = "ausreichend";
+"grade.de.5" = "mangelhaft";
+"grade.de.6" = "ungenügend";
+"grade.at.1" = "Sehr gut";
+"grade.at.2" = "Gut";
+"grade.at.3" = "Befriedigend";
+"grade.at.4" = "Genügend";
+"grade.at.5" = "Nicht genügend";
+"grade.points" = "%d Punkte";
+"key.from" = "ab %@ %%";
+"key.below" = "unter %@ %%";
+"key.footer" = "Notenschlüssel unterscheiden sich je nach Land, Schule und Lehrkraft. Die Grenzen sind ein üblicher Vorschlag.";
+
+/* Nachbereitung */
+"follow.title" = "Nachbereitung";
+"follow.discuss" = "Gemeinsam ansehen";
+"follow.discuss.d" = "Erst loben, was gut war. Dann die Fehler in Ruhe besprechen.";
+"follow.discuss.action" = "Haben wir besprochen";
+"follow.understand" = "Fehler verstehen";
+"follow.understand.d" = "%d Aufgaben mit Fehlern: Erklärung fürs Kind gemeinsam lesen.";
+"follow.understand.none" = "Keine Fehler, nur loben!";
+"follow.understand.action" = "Verstanden";
+"follow.practice" = "Üben";
+"follow.practice.d" = "%d von %d Übungsaufgaben geschafft.";
+"follow.practice.action" = "Zu den Übungen";
+"follow.repeat" = "Nach einer Woche wiederholen";
+"follow.repeat.d" = "Die Übungen noch einmal ohne Tipp lösen. So bleibt es hängen.";
+"follow.repeat.later" = "Ab %@ dran.";
+"follow.repeat.action" = "Wiederholt";
+"detail.practice" = "Übungsaufgaben";
+"detail.practice.body" = "Erst selbst versuchen, dann Tipp oder Lösung ansehen.";
+"detail.meta" = "%@ · %@ von %@ Punkten";
+"detail.delete" = "Arbeit löschen";
+"detail.delete.confirm" = "Diese Arbeit wirklich löschen?";
+"detail.more" = "Mehr";
+"detail.broken.title" = "Arbeit nicht lesbar";
+"detail.broken.body" = "Die gespeicherten Daten sind beschädigt. Du kannst die Arbeit löschen und neu fotografieren.";
+
+/* Start */
+"home.free" = "%d gratis";
+"home.first.title" = "Erste Arbeit korrigieren";
+"home.first.body" = "Fotografiere eine Hausaufgabe oder einen Test. Nach einer Minute siehst du, was richtig ist, und bekommst Erklärungen fürs Kind.";
+"home.how" = "So geht's";
+"home.how.1" = "Foto machen";
+"home.how.1.d" = "Bis zu vier Seiten. Den Namen vorher abdecken.";
+"home.how.2" = "Ergebnis ansehen";
+"home.how.2.d" = "Punkte, Notenvorschlag und Erklärungen fürs Kind.";
+"home.how.3" = "Nachbereiten";
+"home.how.3.d" = "Besprechen, üben und nach einer Woche wiederholen.";
+"home.privacy" = "Keine Namen, kein Konto. Fotos werden nur für die Auswertung gesendet und nicht gespeichert.";
+"next.label" = "Als Nächstes";
+"next.discuss" = "Arbeit gemeinsam ansehen";
+"next.understand" = "Fehler verstehen";
+"next.practice" = "Übungsaufgaben lösen";
+"next.repeat" = "Übungen wiederholen";
+"next.allDone" = "Alles nachbereitet";
+"next.allDone.body" = "Nichts offen. Die nächste Hausaufgabe kann kommen.";
+"home.recent" = "Zuletzt korrigiert";
+"home.all" = "Alle";
+"home.tile.practice" = "Übungen offen";
+"home.tile.week" = "Diese Woche";
+"home.tile.average" = "Schnitt zuletzt";
+"paper.open" = "%d offen";
+
+/* Mappe */
+"folder.empty.title" = "Noch keine Arbeiten";
+"folder.empty.body" = "Korrigierte Arbeiten landen hier, nach Fach sortiert.";
+"row.done" = "nachbereitet";
+"row.open" = "Nachbereitung offen";
+
+/* Lernprofile */
+"learner.hare" = "Hase";
+"learner.tortoise" = "Schildkröte";
+"learner.bird" = "Vogel";
+"learner.fish" = "Fisch";
+"learner.cat" = "Katze";
+"learner.dog" = "Hund";
+"learner.filter" = "Lernprofil wählen";
+"learner.all" = "Alle";
+
+/* Lernstand */
+"progress.empty.title" = "Lernstand braucht zwei Arbeiten";
+"progress.empty.body" = "Ab der zweiten Korrektur siehst du hier den Verlauf, Fächer und typische Fehler.";
+"progress.chart" = "Ergebnisse im Verlauf";
+"progress.date" = "Datum";
+"progress.percent" = "Prozent";
+"progress.pass" = "Bestehensgrenze";
+"progress.pass.caption" = "Gestrichelt: Bestehensgrenze (%@ %%)";
+"progress.subjects" = "Fächer";
+"progress.count" = "%d Arbeiten";
+"progress.count.one" = "1 Arbeit";
+"progress.trend.up" = "%@ Punkte besser";
+"progress.trend.down" = "%@ Punkte schwächer";
+"progress.errors" = "Typische Fehler";
+"progress.errors.tip" = "Tipp gegen „%@“";
+"progress.badges" = "Abzeichen";
+
+/* Profil */
+"profile.grading" = "Notenschlüssel";
+"profile.scale" = "Notensystem";
+"profile.pass" = "Bestehensgrenze";
+"profile.key" = "Ganzen Schlüssel ansehen";
+"profile.grading.footer" = "Rotstift berechnet die Note auf dem Gerät aus den Punkten. Die Grenzen verschieben sich mit der Bestehensgrenze.";
+"profile.learners.header" = "Lernprofile";
+"profile.learners" = "Anzahl Kinder oder Klassen";
+"profile.learners.footer" = "Jedes Lernprofil ist ein Tier-Symbol statt eines Namens. So speichert Rotstift keine Namen von Kindern.";
+"profile.redo" = "Fragebogen neu beantworten";
+
+/* Bezahlseite */
+"paywall.headline" = "Rotstift Premium";
+"paywall.sub" = "Unbegrenzt korrigieren, erklären und üben.";
+"paywall.b.scans" = "Korrekturen";
+"paywall.b.pages" = "Bis zu 4 Seiten pro Arbeit";
+"paywall.b.child" = "Erklärungen fürs Kind";
+"paywall.b.practice" = "Passende Übungsaufgaben";
+"paywall.b.progress" = "Lernstand und Nachbereitung";
+
+/* Abzeichen */
+"badge.first" = "Erste Korrektur";
+"badge.first.d" = "Die erste Arbeit ist korrigiert.";
+"badge.five" = "Fleißige Mappe";
+"badge.five.d" = "Fünf Arbeiten korrigiert.";
+"badge.discussed" = "Gut besprochen";
+"badge.discussed.d" = "Eine Arbeit gemeinsam angesehen.";
+"badge.practice_1" = "Erste Übung";
+"badge.practice_1.d" = "Die erste Übungsaufgabe geschafft.";
+"badge.practice_10" = "Übungsprofi";
+"badge.practice_10.d" = "Zehn Übungsaufgaben geschafft.";
+"badge.followup" = "Ganz nachbereitet";
+"badge.followup.d" = "Alle vier Schritte einer Arbeit erledigt.";
+"badge.improved" = "Aufwärts";
+"badge.improved.d" = "In einem Fach um 10 Punkte besser geworden.";
+"badge.perfect" = "Alles richtig";
+"badge.perfect.d" = "Eine Arbeit ohne Fehler.";

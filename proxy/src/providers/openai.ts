@@ -21,7 +21,11 @@ export class OpenAIProvider implements VisionProvider {
           {
             role: "user",
             content: [
-              { type: "input_image", image_url: `data:image/jpeg;base64,${req.imageBase64}`, detail: "auto" },
+              ...req.imagesBase64.map((data) => ({
+                type: "input_image" as const,
+                image_url: `data:image/jpeg;base64,${data}`,
+                detail: "auto" as const,
+              })),
               { type: "input_text", text: req.userText },
             ],
           },

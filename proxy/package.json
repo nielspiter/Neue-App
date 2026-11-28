@@ -4,8 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "registry": "node scripts/gen-registry.mjs",
+    "pretypecheck": "node scripts/gen-registry.mjs",
     "typecheck": "tsc --noEmit",
+    "pretest": "node scripts/gen-registry.mjs",
     "test": "node --test --experimental-strip-types test/*.test.ts",
+    "predeploy": "node scripts/gen-registry.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

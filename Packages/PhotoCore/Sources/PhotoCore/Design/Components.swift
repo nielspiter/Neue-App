@@ -15,7 +15,41 @@ public struct Card<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            .cardSurface()
+    }
+}
+
+/// Zeichnet die Kartenfläche im Stil der App (gefüllt, mit Rand oder mit Schatten).
+struct CardSurface: ViewModifier {
+    @Environment(\.theme) private var theme
+    var selected = false
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+        switch theme.surface {
+        case .filled:
+            content
+                .background(Color.cardBackground, in: shape)
+                .overlay { shape.strokeBorder(selected ? theme.accent : Color.clear, lineWidth: 2) }
+        case .outlined:
+            content
+                .background(Color.cardBackground, in: shape)
+                .overlay {
+                    shape.strokeBorder(selected ? theme.accent : Color.secondary.opacity(0.22), lineWidth: selected ? 2 : 1)
+                }
+        case .elevated:
+            content
+                .background(Color.cardBackground, in: shape)
+                .overlay { shape.strokeBorder(selected ? theme.accent : Color.clear, lineWidth: 2) }
+                .shadow(color: .black.opacity(0.07), radius: 14, y: 5)
+        }
+    }
+}
+
+public extension View {
+    /// Kartenfläche im Stil der App, für eigene Formen ohne `Card`.
+    func cardSurface(selected: Bool = false) -> some View {
+        modifier(CardSurface(selected: selected))
     }
 }
 
@@ -32,7 +66,7 @@ public struct PrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(theme.onAccent)
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, 20)
-            .background(theme.gradient.opacity(isEnabled ? 1 : 0.4), in: Capsule())
+            .background(theme.actionFill.opacity(isEnabled ? 1 : 0.4), in: theme.actionShape)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }
@@ -50,7 +84,7 @@ public struct SecondaryButtonStyle: ButtonStyle {
             .foregroundStyle(theme.accent)
             .frame(maxWidth: .infinity, minHeight: 52)
             .padding(.horizontal, 20)
-            .background(theme.accent.opacity(0.12), in: Capsule())
+            .background(theme.accent.opacity(0.12), in: theme.actionShape)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
     }
 }
@@ -141,7 +175,7 @@ public struct SectionHeader: View {
 
     public var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(theme.font(.title3, weight: .bold))
+            Text(title).font(theme.heading(.title3))
             Spacer()
             if let trailing {
                 Text(trailing).font(theme.font(.subheadline)).foregroundStyle(.secondary)
@@ -203,5 +237,153 @@ public struct EmptyStateView: View {
         }
         .padding(28)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Fließ-Layout: Elemente nebeneinander, bei Platzmangel in die nächste Zeile (z. B. für Chips).
+public struct FlowLayout: Layout {
+    public var spacing: CGFloat
+
+    public init(spacing: CGFloat = 8) { self.spacing = spacing }
+
+    public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 360
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            if x + size.width > width, x > 0 {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return CGSize(width: width, height: y + rowHeight)
+    }
+
+    public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+            if x + size.width > bounds.maxX, x > bounds.minX {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}
+
+/// Kleiner Chip mit Text, z. B. für erkannte Merkmale.
+public struct Chip: View {
+    @Environment(\.theme) private var theme
+    let text: String
+    let systemImage: String?
+
+    public init(_ text: String, systemImage: String? = nil) {
+        self.text = text
+        self.systemImage = systemImage
+    }
+
+    public var body: some View {
+        HStack(spacing: 6) {
+            if let systemImage { Image(systemName: systemImage).font(.caption.weight(.semibold)) }
+            Text(text).font(theme.font(.subheadline))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(theme.accent.opacity(0.12), in: Capsule())
+    }
+}
+
+/// Halbkreis-Anzeige für eine Bewertung von 0 bis 1 mit Zahl in der Mitte.
+public struct ScoreGauge: View {
+    @Environment(\.theme) private var theme
+    let score: Double
+    let label: String
+    let caption: String?
+    @State private var shown: Double = 0
+
+    /// - Parameters:
+    ///   - score: 0 bis 1.
+    ///   - label: Text in der Mitte, z. B. "82".
+    ///   - caption: kleine Zeile darunter, z. B. "von 100".
+    public init(score: Double, label: String, caption: String? = nil) {
+        self.score = min(max(score, 0), 1)
+        self.label = label
+        self.caption = caption
+    }
+
+    public var body: some View {
+        ZStack(alignment: .bottom) {
+            HalfRing()
+                .stroke(Color.secondary.opacity(0.15), style: StrokeStyle(lineWidth: 16, lineCap: .round))
+            HalfRing()
+                .trim(from: 0, to: shown)
+                .stroke(theme.gradient, style: StrokeStyle(lineWidth: 16, lineCap: .round))
+            VStack(spacing: 0) {
+                Text(label)
+                    .font(.system(size: 44, weight: .heavy, design: theme.fontDesign))
+                    .monospacedDigit()
+                if let caption {
+                    Text(caption).font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .aspectRatio(2, contentMode: .fit)
+        .padding(8)
+        .onAppear { withAnimation(.spring(response: 1.0, dampingFraction: 0.85)) { shown = score } }
+        .onChange(of: score) { _, new in withAnimation(.spring) { shown = new } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([label, caption].compactMap { $0 }.joined(separator: " "))
+    }
+
+    private struct HalfRing: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.addArc(center: CGPoint(x: rect.midX, y: rect.maxY), radius: min(rect.width / 2, rect.height),
+                        startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+            return path
+        }
+    }
+}
+
+/// Zeile "Beschriftung … Wert", z. B. in Ergebnis-Karten.
+public struct KeyValueRow: View {
+    @Environment(\.theme) private var theme
+    let key: String
+    let value: String
+    let systemImage: String?
+
+    public init(_ key: String, value: String, systemImage: String? = nil) {
+        self.key = key
+        self.value = value
+        self.systemImage = systemImage
+    }
+
+    public var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            if let systemImage {
+                Image(systemName: systemImage).foregroundStyle(theme.accent).frame(width: 24)
+            }
+            Text(key).foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+            Text(value).fontWeight(.semibold).multilineTextAlignment(.trailing)
+        }
+        .font(theme.font(.subheadline))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Hinweis, dass gerade ein Beispiel-Ergebnis gezeigt wird (Demo-Modus).
+public struct DemoPill: View {
+    public init() {}
+
+    public var body: some View {
+        InfoPill(L("demo.pill"), systemImage: "theatermasks.fill", tint: .orange)
     }
 }

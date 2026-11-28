@@ -1,0 +1,364 @@
+import SwiftUI
+import SwiftData
+import Charts
+import PhotoCore
+
+/// Mappe: alle korrigierten Arbeiten, nach Fach sortiert.
+struct FolderView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @AppStorage(GradingScale.storageKey) private var scaleRaw = ""
+    @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
+    @AppStorage(Learner.countKey) private var learnerCount = 1
+    @Query(sort: \Correction.createdAt, order: .reverse) private var corrections: [Correction]
+    @State private var learnerFilter: Learner?
+    let onScan: () -> Void
+
+    private var shown: [Correction] {
+        guard let learnerFilter else { return corrections }
+        return corrections.filter { $0.learner == learnerFilter }
+    }
+
+    private var subjects: [Subject] {
+        Subject.allCases.filter { subject in shown.contains { $0.subject == subject } }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if corrections.isEmpty {
+                    EmptyStateView(systemImage: "folder", title: T("folder.empty.title"), message: T("folder.empty.body"),
+                                   actionTitle: T("scan.button"), action: onScan)
+                        .frame(maxHeight: .infinity)
+                } else {
+                    List {
+                        ForEach(subjects, id: \.self) { subject in
+                            Section {
+                                ForEach(shown.filter { $0.subject == subject }) { correction in
+                                    NavigationLink { CorrectionDetailView(correction: correction) } label: {
+                                        CorrectionRow(correction: correction, showLearner: learnerCount > 1)
+                                    }
+                                }
+                                .onDelete { offsets in
+                                    let items = shown.filter { $0.subject == subject }
+                                    offsets.map { items[$0] }.forEach { context.delete($0) }
+                                    try? context.save()
+                                }
+                            } header: {
+                                Label(subject.title, systemImage: subject.symbol)
+                                    .font(theme.font(.footnote, weight: .semibold))
+                            }
+                        }
+                    }
+                    .scrollContentBackground(.hidden)
+                }
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.folder"))
+            .toolbar {
+                if learnerCount > 1 {
+                    ToolbarItem(placement: .topBarTrailing) { LearnerFilterMenu(selection: $learnerFilter) }
+                }
+            }
+        }
+    }
+}
+
+/// Zeile einer Arbeit in der Mappe.
+struct CorrectionRow: View {
+    @Environment(\.theme) private var theme
+    let correction: Correction
+    var showLearner = false
+
+    var body: some View {
+        let grade = GradingScale.current.grade(percent: correction.percent, passMark: GradingScale.currentPassMark)
+        HStack(spacing: 12) {
+            SheetThumb(data: correction.photo, subject: correction.subject, width: 38)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(correction.topic.isEmpty ? correction.subject.title : correction.topic)
+                    .font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                HStack(spacing: 6) {
+                    if showLearner {
+                        Image(systemName: correction.learner.symbol).foregroundStyle(theme.accentSecondary)
+                    }
+                    Text(correction.createdAt.shortDay)
+                    Text("·")
+                    if FollowUp.isComplete(correction) {
+                        Label(T("row.done"), systemImage: "checkmark.circle.fill").foregroundStyle(Color(hex: 0x2E8B57))
+                    } else {
+                        Text(T("row.open"))
+                    }
+                }
+                .font(theme.font(.caption))
+                .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
+            GradeBadge(grade: grade)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Auswahl des Lernprofils (Tier-Symbole, keine Namen).
+struct LearnerFilterMenu: View {
+    @Binding var selection: Learner?
+
+    var body: some View {
+        Menu {
+            Picker(T("learner.filter"), selection: $selection) {
+                Text(T("learner.all")).tag(Learner?.none)
+                ForEach(Learner.active) { learner in
+                    Label(learner.title, systemImage: learner.symbol).tag(Learner?.some(learner))
+                }
+            }
+        } label: {
+            Image(systemName: selection?.symbol ?? "person.2.fill")
+        }
+        .accessibilityLabel(T("learner.filter"))
+    }
+}
+
+/// Lernstand: Verlauf der Ergebnisse, Fächer, häufigste Fehlerarten, Abzeichen.
+struct ProgressScreen: View {
+    @Environment(\.theme) private var theme
+    @Environment(BadgeStore.self) private var badges
+    @AppStorage(Learner.countKey) private var learnerCount = 1
+    @Query(sort: \Correction.createdAt) private var corrections: [Correction]
+    @State private var learnerFilter: Learner?
+    let onScan: () -> Void
+
+    private var shown: [Correction] {
+        guard let learnerFilter else { return corrections }
+        return corrections.filter { $0.learner == learnerFilter }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    if shown.count < 2 {
+                        Card {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(T("progress.empty.title")).font(theme.heading(.headline))
+                                Text(T("progress.empty.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
+                                    .buttonStyle(.secondary)
+                            }
+                        }
+                    } else {
+                        chart
+                    }
+                    if !shown.isEmpty {
+                        subjects
+                        errors
+                    }
+                    SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
+                    Card { BadgeGrid(store: badges) }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.progress"))
+            .toolbar {
+                if learnerCount > 1 {
+                    ToolbarItem(placement: .topBarTrailing) { LearnerFilterMenu(selection: $learnerFilter) }
+                }
+            }
+        }
+    }
+
+    private var chart: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("progress.chart")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                Chart {
+                    RuleMark(y: .value(T("progress.pass"), GradingScale.currentPassMark))
+                        .foregroundStyle(Color.secondary.opacity(0.4))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    ForEach(shown) { correction in
+                        LineMark(x: .value(T("progress.date"), correction.createdAt),
+                                 y: .value(T("progress.percent"), correction.percent))
+                            .foregroundStyle(theme.accentSecondary.opacity(0.5))
+                            .interpolationMethod(.monotone)
+                        PointMark(x: .value(T("progress.date"), correction.createdAt),
+                                  y: .value(T("progress.percent"), correction.percent))
+                            .foregroundStyle(theme.accent)
+                    }
+                }
+                .chartYScale(domain: 0...100)
+                .chartYAxis {
+                    AxisMarks(values: [0, 50, 100]) { value in
+                        AxisGridLine()
+                        AxisValueLabel { Text("\(value.as(Int.self) ?? 0) %") }
+                    }
+                }
+                .frame(height: 180)
+                Text(T("progress.pass.caption", GradingScale.currentPassMark.points))
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var subjects: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(T("progress.subjects"))
+            ForEach(Insights.subjects(shown)) { summary in
+                Card(padding: 14) {
+                    HStack(spacing: 12) {
+                        Image(systemName: summary.subject.symbol)
+                            .font(.headline)
+                            .foregroundStyle(theme.accentSecondary)
+                            .frame(width: 30)
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text(summary.subject.title).font(theme.font(.headline, weight: .semibold))
+                                Spacer()
+                                Text(summary.average.percentText).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
+                            }
+                            ProgressView(value: summary.average, total: 100)
+                                .tint(gradeColor(summary.average / 100))
+                            HStack(spacing: 6) {
+                                Text(summary.count == 1 ? T("progress.count.one") : T("progress.count", summary.count))
+                                if let trend = summary.trend, abs(trend) >= 1 {
+                                    Text("·")
+                                    Label(trend > 0 ? T("progress.trend.up", abs(trend).points) : T("progress.trend.down", abs(trend).points),
+                                          systemImage: trend > 0 ? "arrow.up.right" : "arrow.down.right")
+                                        .foregroundStyle(trend > 0 ? Color(hex: 0x2E8B57) : Color(hex: 0xD9822B))
+                                }
+                            }
+                            .font(theme.font(.caption))
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var errors: some View {
+        let counts = Insights.errorCounts(shown)
+        if let top = counts.first {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(T("progress.errors"))
+                Card {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Array(counts.prefix(4).enumerated()), id: \.offset) { _, entry in
+                            HStack(spacing: 10) {
+                                Label(entry.0.title, systemImage: entry.0.symbol)
+                                    .font(theme.font(.subheadline))
+                                Spacer()
+                                Text("\(entry.1)×").font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                            }
+                        }
+                        Divider()
+                        Text(T("progress.errors.tip", top.0.title)).font(theme.font(.subheadline, weight: .semibold))
+                        Text(top.0.advice).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Profil mit Notenschlüssel, Lernprofilen und den gemeinsamen Einstellungen.
+struct ProfileScreen: View {
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+    @AppStorage(GradingScale.storageKey) private var scaleRaw = ""
+    @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
+    @AppStorage(Learner.countKey) private var learnerCount = 1
+
+    private var scale: Binding<GradingScale> {
+        Binding(get: { GradingScale(rawValue: scaleRaw) ?? GradingScale.current }, set: { scaleRaw = $0.rawValue })
+    }
+
+    private var pass: Double { passMark > 0 ? passMark : GradingScale.defaultPassMark }
+
+    var body: some View {
+        NavigationStack {
+            CoreSettingsView(onDeleteAllData: deleteAll) {
+                Section {
+                    Picker(T("profile.scale"), selection: scale) {
+                        ForEach(GradingScale.allCases) { Text($0.title).tag($0) }
+                    }
+                    if scale.wrappedValue.hasPassMark {
+                        Stepper(value: Binding(get: { pass }, set: { passMark = $0 }), in: 40...60, step: 5) {
+                            HStack {
+                                Text(T("profile.pass"))
+                                Spacer()
+                                Text(pass.percentText).foregroundStyle(.secondary).monospacedDigit()
+                            }
+                        }
+                    }
+                    NavigationLink(T("profile.key")) { GradingKeyView(scale: scale.wrappedValue, passMark: pass) }
+                } header: {
+                    Text(T("profile.grading"))
+                } footer: {
+                    Text(T("profile.grading.footer"))
+                }
+                Section {
+                    Stepper(value: $learnerCount, in: 1...Learner.allCases.count) {
+                        HStack {
+                            Text(T("profile.learners"))
+                            Spacer()
+                            HStack(spacing: 4) {
+                                ForEach(Learner.allCases.prefix(max(1, learnerCount))) { Image(systemName: $0.symbol) }
+                            }
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+                    Button(T("profile.redo")) { OnboardingStore.reset() }
+                } header: {
+                    Text(T("profile.learners.header"))
+                } footer: {
+                    Text(T("profile.learners.footer"))
+                }
+            }
+            .navigationTitle(T("tab.profile"))
+        }
+    }
+
+    private func deleteAll() {
+        try? context.delete(model: Correction.self)
+        try? context.save()
+        badges.reset()
+        scaleRaw = ""
+        passMark = 0
+        learnerCount = 1
+    }
+}
+
+/// Der ganze Notenschlüssel zum Nachsehen.
+struct GradingKeyView: View {
+    let scale: GradingScale
+    let passMark: Double
+
+    var body: some View {
+        let limits = scale.thresholds(passMark: passMark)
+        List {
+            Section {
+                ForEach(0...limits.count, id: \.self) { index in
+                    let lower = index < limits.count ? limits[index] : 0
+                    let grade = scale.grade(percent: index < limits.count ? lower + 0.01 : 0, passMark: passMark)
+                    HStack {
+                        Text("\(grade.value)")
+                            .font(.system(.body, design: .serif).weight(.semibold))
+                            .frame(width: 32, alignment: .leading)
+                        Text(scale == .points ? T("grade.points", grade.value) : grade.word)
+                        Spacer()
+                        Text(index < limits.count ? T("key.from", lower.points) : T("key.below", (limits.last ?? 0).points))
+                            .foregroundStyle(.secondary).monospacedDigit()
+                    }
+                }
+            } footer: {
+                Text(T("key.footer"))
+            }
+        }
+        .navigationTitle(scale.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

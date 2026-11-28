@@ -1,8 +1,41 @@
 import SwiftUI
 
-/// Aussehen einer App. Jede App hat eigene Farben, Schrift und Formen,
-/// damit man die gemeinsame Basis nicht erkennt.
+/// Aussehen einer App. Jede App hat eigene Farben, Schrift, Formen und einen eigenen Aufbau
+/// (`layout`), damit jede App ein eigenständiges Produkt ist.
 public struct Theme: Sendable {
+    /// Wie Karten gezeichnet werden.
+    public enum Surface: Sendable {
+        /// Gefüllte Fläche ohne Rand (ruhig, iOS-typisch).
+        case filled
+        /// Feiner Rand, flach (sachlich, gut für Dokumente und Listen).
+        case outlined
+        /// Weicher Schatten (plastisch, gut für Shopping und Werte).
+        case elevated
+    }
+
+    /// Form der großen Knöpfe.
+    public enum ButtonShape: Sendable {
+        case capsule
+        case rounded
+        case block
+    }
+
+    /// Füllung der großen Knöpfe.
+    public enum ButtonFill: Sendable {
+        case gradient
+        case solid
+    }
+
+    /// Hintergrund der Bildschirme.
+    public enum Backdrop: Sendable {
+        /// Helles Grau wie in den iOS-Einstellungen.
+        case grouped
+        /// Zarter Farbverlauf in der Akzentfarbe von oben.
+        case tinted
+        /// Reines Weiß bzw. Schwarz.
+        case plain
+    }
+
     public var accent: Color
     public var accentSecondary: Color
     /// Farbe für Text/Symbole auf der Akzentfarbe.
@@ -11,6 +44,14 @@ public struct Theme: Sendable {
     public var cornerRadius: CGFloat
     /// Symbol für den Kamera-Knopf (SF Symbol).
     public var scanSymbol: String
+    public var surface: Surface
+    public var buttonShape: ButtonShape
+    public var buttonFill: ButtonFill
+    public var backdrop: Backdrop
+    /// Gewicht der Überschriften (`.bold`, `.heavy`, `.semibold` ...).
+    public var headingWeight: Font.Weight
+    /// Aufbau und Ablauf: Menüleiste, Fragebogen, Bezahlseite, Analyse-Moment, Fahrplan.
+    public var layout: LayoutVariants
 
     public init(
         accent: Color,
@@ -18,7 +59,13 @@ public struct Theme: Sendable {
         onAccent: Color = .white,
         fontDesign: Font.Design = .rounded,
         cornerRadius: CGFloat = 22,
-        scanSymbol: String = "camera.fill"
+        scanSymbol: String = "camera.fill",
+        surface: Surface = .filled,
+        buttonShape: ButtonShape = .capsule,
+        buttonFill: ButtonFill = .gradient,
+        backdrop: Backdrop = .grouped,
+        headingWeight: Font.Weight = .bold,
+        layout: LayoutVariants = LayoutVariants()
     ) {
         self.accent = accent
         self.accentSecondary = accentSecondary
@@ -26,17 +73,155 @@ public struct Theme: Sendable {
         self.fontDesign = fontDesign
         self.cornerRadius = cornerRadius
         self.scanSymbol = scanSymbol
+        self.surface = surface
+        self.buttonShape = buttonShape
+        self.buttonFill = buttonFill
+        self.backdrop = backdrop
+        self.headingWeight = headingWeight
+        self.layout = layout
     }
 
     public var gradient: LinearGradient {
         LinearGradient(colors: [accent, accentSecondary], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
+    /// Füllung für Haupt-Knöpfe und Kamera-Knopf (Verlauf oder einfarbig, je nach `buttonFill`).
+    public var actionFill: AnyShapeStyle {
+        switch buttonFill {
+        case .gradient: return AnyShapeStyle(gradient)
+        case .solid: return AnyShapeStyle(accent)
+        }
+    }
+
+    /// Form der großen Knöpfe.
+    public var actionShape: AnyShape {
+        switch buttonShape {
+        case .capsule: return AnyShape(Capsule())
+        case .rounded: return AnyShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        case .block: return AnyShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+    }
+
     public func font(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         .system(style, design: fontDesign, weight: weight)
     }
 
+    /// Schrift für Überschriften im Gewicht der App.
+    public func heading(_ style: Font.TextStyle) -> Font {
+        .system(style, design: fontDesign, weight: headingWeight)
+    }
+
     public static let `default` = Theme(accent: .blue, accentSecondary: .purple)
+}
+
+/// Aufbau-Varianten. Jede App wählt eine eigene Kombination (siehe docs/VARIANTEN.md).
+public struct LayoutVariants: Sendable {
+    /// Menüleiste unten.
+    public enum Shell: Sendable {
+        /// Leiste über die ganze Breite, großer Kamera-Knopf in der Mitte.
+        case dock
+        /// Schwebende Pille mit den Bereichen, Kamera-Knopf rechts daneben.
+        case floating
+        /// Klassische Leiste, Kamera als beschrifteter Knopf darüber rechts.
+        case classic
+    }
+
+    /// Fortschrittsanzeige im Fragebogen.
+    public enum OnboardingProgress: Sendable {
+        case bar
+        case segments
+        case counter
+    }
+
+    /// Darstellung der Antworten im Fragebogen.
+    public enum OnboardingOptions: Sendable {
+        /// Breite Zeilen untereinander.
+        case rows
+        /// Kacheln in zwei Spalten (Symbol oben).
+        case tiles
+    }
+
+    /// Reihenfolge beim ersten Start.
+    public enum Entry: Sendable {
+        /// Fragen → persönlicher Plan → Bezahlseite → Hauptbereich.
+        case planThenPaywall
+        /// Fragen → persönlicher Plan → Hauptbereich. Bezahlseite erst, wenn die Gratis-Analysen verbraucht sind.
+        case planThenMain
+        /// Kurze Begrüßung → Hauptbereich, die Kamera öffnet sich sofort für die erste Analyse.
+        case straightToScan
+    }
+
+    /// Aufbau der Bezahlseite. Preis, Laufzeit und Schließen-Knopf sind in jeder Variante gleich gut sichtbar.
+    public enum Paywall: Sendable {
+        /// Vorteile als Liste, Zeitleiste für den Gratis-Test.
+        case timeline
+        /// Tabelle "Gratis" gegen "Premium".
+        case comparison
+        /// Farbiger Kopf, Vorteile als Kacheln, Abos nebeneinander.
+        case spotlight
+    }
+
+    /// Der Moment, in dem das Foto ausgewertet wird.
+    public enum Discovery: Sendable {
+        /// Scan-Strahl über dem Foto.
+        case beam
+        /// Rundes Foto mit kreisendem Ring.
+        case rings
+        /// Kleine Fotokarte, darunter eine Liste, die Punkt für Punkt abgehakt wird.
+        case checklist
+    }
+
+    /// Hilfsrahmen im Kamerabild.
+    public enum CaptureFrame: Sendable {
+        case corners
+        case rounded
+        /// Hochkant (3:4), z. B. für Kleidung, Karten, Briefe.
+        case portrait
+        case none
+    }
+
+    /// Darstellung des Fahrplans.
+    public enum Roadmap: Sendable {
+        /// Senkrechte Linie mit Punkten (wie Paketverfolgung).
+        case timeline
+        /// Nummerierte Karten untereinander.
+        case cards
+        /// Punkte-Leiste oben, darunter groß der aktuelle Schritt.
+        case stepper
+    }
+
+    public var shell: Shell
+    public var onboardingProgress: OnboardingProgress
+    public var onboardingOptions: OnboardingOptions
+    /// Überschriften im Fragebogen mittig statt linksbündig.
+    public var onboardingCentered: Bool
+    public var entry: Entry
+    public var paywall: Paywall
+    public var discovery: Discovery
+    public var captureFrame: CaptureFrame
+    public var roadmap: Roadmap
+
+    public init(
+        shell: Shell = .dock,
+        onboardingProgress: OnboardingProgress = .bar,
+        onboardingOptions: OnboardingOptions = .rows,
+        onboardingCentered: Bool = false,
+        entry: Entry = .planThenPaywall,
+        paywall: Paywall = .timeline,
+        discovery: Discovery = .beam,
+        captureFrame: CaptureFrame = .corners,
+        roadmap: Roadmap = .timeline
+    ) {
+        self.shell = shell
+        self.onboardingProgress = onboardingProgress
+        self.onboardingOptions = onboardingOptions
+        self.onboardingCentered = onboardingCentered
+        self.entry = entry
+        self.paywall = paywall
+        self.discovery = discovery
+        self.captureFrame = captureFrame
+        self.roadmap = roadmap
+    }
 }
 
 private struct ThemeKey: EnvironmentKey {
@@ -64,4 +249,36 @@ public extension Color {
 
     static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
     static let screenBackground = Color(uiColor: .systemGroupedBackground)
+}
+
+/// Hintergrund eines Bildschirms im Stil der App. Einbinden mit `.screenBackground()`.
+public struct ScreenBackdrop: View {
+    @Environment(\.theme) private var theme
+
+    public init() {}
+
+    public var body: some View {
+        switch theme.backdrop {
+        case .grouped:
+            Color.screenBackground
+        case .plain:
+            Color(uiColor: .systemBackground)
+        case .tinted:
+            ZStack(alignment: .top) {
+                Color.screenBackground
+                LinearGradient(
+                    colors: [theme.accent.opacity(0.16), theme.accent.opacity(0)],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: 340)
+            }
+        }
+    }
+}
+
+public extension View {
+    /// Hintergrund im Stil der App (statt `Color.screenBackground`).
+    func screenBackground() -> some View {
+        background(ScreenBackdrop().ignoresSafeArea())
+    }
 }

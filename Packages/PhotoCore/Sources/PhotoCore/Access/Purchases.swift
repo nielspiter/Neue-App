@@ -50,8 +50,8 @@ public final class Purchases {
             let loaded = try await Product.products(for: config.allIDs)
             products = loaded.sorted { $0.price > $1.price }
             loadFailed = loaded.isEmpty
-            if let yearly {
-                eligibleForTrial = await yearly.subscription?.isEligibleForIntroOffer ?? false
+            if let subscription = loaded.compactMap(\.subscription).first {
+                eligibleForTrial = await subscription.isEligibleForIntroOffer
             }
         } catch {
             loadFailed = true
@@ -63,9 +63,17 @@ public final class Purchases {
         await loadProducts()
     }
 
-    /// Kauft ein Abo. Gibt `true` zurück, wenn es danach aktiv ist.
+    public enum PurchaseOutcome: Sendable {
+        /// Abo ist jetzt aktiv.
+        case active
+        /// Kauf wartet auf Freigabe (z. B. "Kaufanfrage" in der Familienfreigabe).
+        case pending
+        case cancelled
+    }
+
+    /// Kauft ein Abo.
     @discardableResult
-    public func purchase(_ product: Product) async throws -> Bool {
+    public func purchase(_ product: Product) async throws -> PurchaseOutcome {
         let result = try await product.purchase()
         switch result {
         case .success(let verification):
@@ -73,17 +81,38 @@ public final class Purchases {
                 await transaction.finish()
             }
             await refreshEntitlements()
-            return isPremium
-        case .pending, .userCancelled:
-            return false
+            return isPremium ? .active : .cancelled
+        case .pending:
+            return .pending
+        case .userCancelled:
+            return .cancelled
         @unknown default:
-            return false
+            return .cancelled
         }
     }
 
-    public func restore() async {
+    /// Stellt Käufe wieder her. Gibt `true` zurück, wenn danach ein Abo aktiv ist.
+    @discardableResult
+    public func restore() async -> Bool {
         try? await AppStore.sync()
         await refreshEntitlements()
+        return isPremium
+    }
+
+    /// Länge des Gratis-Tests dieses Abos in Tagen, so wie er in App Store Connect eingestellt ist.
+    /// 0, wenn es keinen Test gibt oder der Nutzer ihn schon verbraucht hat.
+    public func trialDays(for product: Product) -> Int {
+        guard eligibleForTrial,
+              let offer = product.subscription?.introductoryOffer,
+              offer.paymentMode == .freeTrial else { return 0 }
+        let value = offer.period.value
+        switch offer.period.unit {
+        case .day: return value
+        case .week: return value * 7
+        case .month: return value * 30
+        case .year: return value * 365
+        @unknown default: return 0
+        }
     }
 
     public func refreshEntitlements() async {

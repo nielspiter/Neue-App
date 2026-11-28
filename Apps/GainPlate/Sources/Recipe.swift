@@ -11,7 +11,22 @@ enum Recipe {
         onAccent: .white,
         fontDesign: .rounded,
         cornerRadius: 24,
-        scanSymbol: "camera.fill"
+        scanSymbol: "camera.fill",
+        surface: .filled,
+        buttonShape: .capsule,
+        buttonFill: .gradient,
+        backdrop: .grouped,
+        headingWeight: .bold,
+        layout: LayoutVariants(
+            shell: .dock,
+            onboardingProgress: .bar,
+            onboardingOptions: .rows,
+            entry: .planThenPaywall,
+            paywall: .timeline,
+            discovery: .beam,
+            captureFrame: .corners,
+            roadmap: .timeline
+        )
     )
 
     static let config = AppConfig(

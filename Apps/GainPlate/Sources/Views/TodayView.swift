@@ -32,7 +32,7 @@ struct TodayView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
-            .background(Color.screenBackground)
+            .screenBackground()
             .navigationTitle(T("tab.today"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

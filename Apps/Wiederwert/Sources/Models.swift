@@ -1,0 +1,129 @@
+import Foundation
+import SwiftData
+import PhotoCore
+
+/// Antwort der KI (Format im Proxy unter recipes/resale.ts).
+struct ResaleAnalysis: Codable, Equatable {
+    var isFashionItem: Bool
+    var item: ItemFacts
+    var brandConfidence: String
+    var condition: Condition
+    var price: PriceEstimate
+    var markets: [MarketQuote]
+    var bestMarket: String
+    var listing: ListingText
+    var tips: [String]
+    var searchQuery: String
+    var note: String
+
+    enum CodingKeys: String, CodingKey {
+        case isFashionItem = "is_fashion_item", item, brandConfidence = "brand_confidence", condition, price, markets
+        case bestMarket = "best_market", listing, tips, searchQuery = "search_query", note
+    }
+
+    /// Brauchbar heißt: Kleidungsstück erkannt und ein Preis größer null.
+    var isUsable: Bool { isFashionItem && !price.isZero }
+}
+
+struct ItemFacts: Codable, Equatable {
+    var title: String
+    var brand: String
+    var category: String
+    var size: String
+    var color: String
+    var material: String
+    var audience: String
+}
+
+struct Condition: Codable, Equatable {
+    var grade: String
+    var flaws: [String]
+    var summary: String
+
+    /// 1 (stark getragen) bis 5 (neu mit Etikett).
+    var stars: Int {
+        switch grade {
+        case "new_with_tags": return 5
+        case "very_good": return 4
+        case "good": return 3
+        case "fair": return 2
+        default: return 1
+        }
+    }
+
+    var title: String { T("condition.\(["new_with_tags", "very_good", "good", "fair", "poor"].contains(grade) ? grade : "good")") }
+}
+
+struct ListingText: Codable, Equatable {
+    var title: String
+    var description: String
+    var hashtags: [String]
+
+    /// Text zum Einfügen in ein Inserat.
+    var fullText: String {
+        let tags = hashtags.map { "#" + $0.replacingOccurrences(of: " ", with: "") }.joined(separator: " ")
+        return [description, tags].filter { !$0.isEmpty }.joined(separator: "\n\n")
+    }
+}
+
+/// Wie weit der Verkauf eines Teils ist.
+enum SaleStage: Int, CaseIterable, Comparable {
+    /// Bewertet, Preis noch nicht festgelegt.
+    case valued = 0
+    /// Preis festgelegt, Inserat noch nicht online.
+    case priced = 1
+    /// Inserat ist online.
+    case listed = 2
+    /// Verkauft, noch nicht verschickt.
+    case sold = 3
+    /// Verschickt bzw. übergeben: abgeschlossen.
+    case done = 4
+
+    static func < (lhs: SaleStage, rhs: SaleStage) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    var isSold: Bool { self >= .sold }
+}
+
+/// Ein Kleidungsstück mit Bewertung und Verkaufs-Fahrplan. Liegt nur auf dem iPhone.
+@Model
+final class ClosetItem {
+    var id: UUID = UUID()
+    var createdAt: Date = Date()
+    var title: String = ""
+    var brand: String = ""
+    var analysisData: Data?
+    @Attribute(.externalStorage) var photo: Data?
+    var stageRaw: Int = 0
+    var strategyRaw: String = "fair"
+    /// Preis, zu dem das Teil inseriert wird.
+    var askingPrice: Double = 0
+    /// Gewählter Marktplatz (Kennung wie "vinted").
+    var marketplace: String = ""
+    var listedAt: Date?
+    var soldAt: Date?
+    var soldPrice: Double = 0
+    var shippedAt: Date?
+
+    init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
+        self.title = analysis.item.title
+        self.brand = analysis.item.brand
+        self.analysisData = try? JSONEncoder().encode(analysis)
+        self.photo = photo
+        self.strategyRaw = strategy.rawValue
+        self.marketplace = analysis.bestMarket
+    }
+
+    var analysis: ResaleAnalysis? {
+        analysisData.flatMap { try? JSONDecoder().decode(ResaleAnalysis.self, from: $0) }
+    }
+
+    var stage: SaleStage {
+        get { SaleStage(rawValue: stageRaw) ?? .valued }
+        set { stageRaw = newValue.rawValue }
+    }
+
+    var strategy: PriceStrategy {
+        get { PriceStrategy(rawValue: strategyRaw) ?? .fair }
+        set { strategyRaw = newValue.rawValue }
+    }
+}

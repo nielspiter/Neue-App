@@ -21,11 +21,18 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: brew install xcodegen
-      - name: GainPlate
-        run: scripts/screenshots.sh GainPlate com.nielspiter.gainplate shots
-      - name: Restlos
-        run: scripts/screenshots.sh Restlos com.nielspiter.restlos shots
+      - name: Geänderte Apps fotografieren (alle bei Kern-Änderung)
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          scripts/changed_apps.sh "$BEFORE" | jq -r '.[]' > apps.txt
+          echo "Fotografiere: $(tr '\n' ' ' < apps.txt)"
+          while read -r app; do
+            scripts/screenshots.sh "$app" shots || echo "::warning::Bildschirmfotos für $app fehlgeschlagen"
+          done < apps.txt
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
@@ -33,7 +40,9 @@ jobs:
       - name: Verkleinert ins Repo legen (zum Ansehen im Browser)
         run: |
           mkdir -p docs/screenshots
-          rm -f docs/screenshots/*.jpg
+          while read -r app; do rm -f "docs/screenshots/$app-"*.jpg; done < apps.txt
+          [ -s apps.txt ] || { echo "Keine App geändert."; exit 0; }
+          ls shots/*.png >/dev/null 2>&1 || { echo "Keine Fotos entstanden."; exit 1; }
           for f in shots/*.png; do
             sips -s format jpeg -s formatOptions 60 -Z 900 "$f" --out "docs/screenshots/$(basename "${f%.png}").jpg" >/dev/null
           done

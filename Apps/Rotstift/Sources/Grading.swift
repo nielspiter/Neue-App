@@ -1,0 +1,174 @@
+import Foundation
+import PhotoCore
+
+/// Notenschlüssel. Die Note berechnet die App auf dem Gerät aus den Punkten der KI,
+/// damit sie nachvollziehbar und einstellbar bleibt.
+enum GradingScale: String, CaseIterable, Identifiable {
+    /// Deutschland, Noten 1 bis 6 mit Tendenz (+/−).
+    case germany
+    /// Österreich, Noten 1 bis 5.
+    case austria
+    /// Oberstufe, 0 bis 15 Punkte.
+    case points
+
+    var id: String { rawValue }
+    var title: String { T("scale.\(rawValue)") }
+    /// Ob sich die Bestehensgrenze einstellen lässt.
+    var hasPassMark: Bool { self != .points }
+
+    static let storageKey = "rotstift.scale"
+    static let passMarkKey = "rotstift.passMark"
+    static let defaultPassMark = 50.0
+
+    /// Eingestellter Schlüssel; ohne Einstellung passend zu Land und Schulstufe.
+    static var current: GradingScale {
+        if let raw = UserDefaults.standard.string(forKey: storageKey), let scale = GradingScale(rawValue: raw) { return scale }
+        return suggested(region: Locale.current.region?.identifier, level: OnboardingStore.load()["level"])
+    }
+
+    static var currentPassMark: Double {
+        let stored = UserDefaults.standard.double(forKey: passMarkKey)
+        return stored > 0 ? stored : defaultPassMark
+    }
+
+    static func suggested(region: String?, level: String?) -> GradingScale {
+        if level == "upper" { return .points }
+        return region == "AT" ? .austria : .germany
+    }
+
+    /// Untere Grenzen in Prozent für die Noten 1, 2, 3 ... (die letzte Note hat keine Grenze).
+    /// Deutschland: üblicher Schlüssel 92/81/67/50/30 bei Bestehensgrenze 50 %.
+    /// Österreich: 89/76/63/50. Die Grenzen verschieben sich mit der Bestehensgrenze.
+    func thresholds(passMark: Double = GradingScale.defaultPassMark) -> [Double] {
+        let pass = min(max(passMark, 30), 70)
+        func above(_ base: Double) -> Double { pass + (base - 50) / 50 * (100 - pass) }
+        switch self {
+        case .germany: return [above(92), above(81), above(67), pass, 30 * pass / 50]
+        case .austria: return [above(89), above(76), above(63), pass]
+        case .points: return [95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 39, 33, 27, 20]
+        }
+    }
+
+    func grade(percent: Double, passMark: Double = GradingScale.defaultPassMark) -> Grade {
+        let p = min(max(percent, 0), 100)
+        let limits = thresholds(passMark: passMark)
+        let index = limits.firstIndex { p >= $0 - 0.0001 } ?? limits.count
+        switch self {
+        case .germany:
+            let value = index + 1
+            var tendency = ""
+            if value < 6 {
+                let lower = limits[index]
+                let upper = index == 0 ? 100 : limits[index - 1]
+                let position = upper > lower ? (p - lower) / (upper - lower) : 1
+                if position < 1.0 / 3.0 { tendency = "−" } else if position >= 2.0 / 3.0 && value > 1 { tendency = "+" }
+            }
+            return Grade(scale: self, value: value, short: "\(value)\(tendency)", word: T("grade.de.\(value)"),
+                         quality: Double(6 - value) / 5)
+        case .austria:
+            let value = index + 1
+            return Grade(scale: self, value: value, short: "\(value)", word: T("grade.at.\(value)"), quality: Double(5 - value) / 4)
+        case .points:
+            let value = 15 - index
+            return Grade(scale: self, value: value, short: "\(value)", word: T("grade.points", value), quality: Double(value) / 15)
+        }
+    }
+}
+
+struct Grade: Equatable {
+    let scale: GradingScale
+    /// Note (1 bis 6 bzw. 1 bis 5) oder Punkte (0 bis 15).
+    let value: Int
+    /// Kurz, z. B. "2+".
+    let short: String
+    /// In Worten, z. B. "gut".
+    let word: String
+    /// 0 (schwach) bis 1 (sehr gut), für Farben.
+    let quality: Double
+
+    var isPassing: Bool {
+        switch scale {
+        case .germany: return value <= 4
+        case .austria: return value <= 4
+        case .points: return value >= 5
+        }
+    }
+}
+
+/// Nachbereitung einer Arbeit: besprechen, Fehler verstehen, üben, nach einer Woche wiederholen.
+enum FollowUp {
+    static let repeatAfterDays = 7
+
+    static func repeatDate(for correction: Correction) -> Date {
+        Calendar.current.date(byAdding: .day, value: repeatAfterDays, to: correction.createdAt) ?? correction.createdAt
+    }
+
+    static func isDone(_ step: FollowUpStep, _ c: Correction) -> Bool {
+        switch step {
+        case .discuss: return c.discussedAt != nil
+        case .understand: return c.understoodAt != nil
+        case .practice: return c.practiceCount == 0 || c.practiceOpen == 0
+        case .repeatLater: return c.repeatedAt != nil
+        }
+    }
+
+    /// Nächster offener Schritt; `nil`, wenn alles erledigt ist.
+    static func nextStep(_ c: Correction) -> FollowUpStep? {
+        FollowUpStep.allCases.first { !isDone($0, c) }
+    }
+
+    static func isComplete(_ c: Correction) -> Bool { nextStep(c) == nil }
+
+    /// Ob der nächste Schritt heute machbar ist (Wiederholen erst nach einer Woche).
+    static func isActionable(_ c: Correction, now: Date = .now) -> Bool {
+        guard let step = nextStep(c) else { return false }
+        return step != .repeatLater || now >= repeatDate(for: c)
+    }
+
+    /// Was als Nächstes dran ist, über alle Arbeiten: zuerst die neueste machbare.
+    static func nextUp(_ corrections: [Correction], now: Date = .now) -> Correction? {
+        corrections.sorted { $0.createdAt > $1.createdAt }.first { isActionable($0, now: now) }
+    }
+}
+
+/// Kennzahlen für den Lernstand.
+enum Insights {
+    struct SubjectSummary: Identifiable {
+        let subject: Subject
+        let count: Int
+        let average: Double
+        /// Veränderung der letzten Arbeit gegenüber dem Schnitt davor (Prozentpunkte); `nil` bei nur einer Arbeit.
+        let trend: Double?
+        var id: String { subject.rawValue }
+    }
+
+    static func subjects(_ corrections: [Correction]) -> [SubjectSummary] {
+        Dictionary(grouping: corrections, by: \.subject).map { subject, items in
+            let sorted = items.sorted { $0.createdAt < $1.createdAt }
+            let average = sorted.map(\.percent).reduce(0, +) / Double(sorted.count)
+            var trend: Double?
+            if sorted.count >= 2, let last = sorted.last {
+                let before = sorted.dropLast().map(\.percent)
+                trend = last.percent - before.reduce(0, +) / Double(before.count)
+            }
+            return SubjectSummary(subject: subject, count: sorted.count, average: average, trend: trend)
+        }
+        .sorted { $0.count == $1.count ? $0.subject.rawValue < $1.subject.rawValue : $0.count > $1.count }
+    }
+
+    /// Fehlerarten über alle Arbeiten, häufigste zuerst.
+    static func errorCounts(_ corrections: [Correction]) -> [(ErrorType, Int)] {
+        let all = corrections.compactMap(\.analysis).flatMap(\.mistakes).map(\.errorKind).filter { $0 != .none }
+        return Dictionary(grouping: all, by: { $0 }).map { ($0.key, $0.value.count) }
+            .sorted { $0.1 == $1.1 ? $0.0.rawValue < $1.0.rawValue : $0.1 > $1.1 }
+    }
+
+    static func practiceSolved(_ corrections: [Correction]) -> Int {
+        corrections.reduce(0) { $0 + $1.practiceDone.count }
+    }
+
+    /// Ob sich ein Fach bei der letzten Arbeit um mindestens 10 Prozentpunkte verbessert hat.
+    static func hasImproved(_ corrections: [Correction]) -> Bool {
+        subjects(corrections).contains { ($0.trend ?? 0) >= 10 }
+    }
+}

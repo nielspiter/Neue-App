@@ -66,7 +66,6 @@
 "plan.yearly" = "Jährlich";
 "plan.monthly" = "Monatlich";
 "plan.weekly" = "Wöchentlich";
-"plan.popular" = "Beliebteste Wahl";
 "plan.perWeek" = "nur %@ pro Woche";
 "plan.trialNote" = "%d Tage gratis testen";
 "period.year" = "Jahr";
@@ -105,3 +104,38 @@
 "settings.language" = "Sprache ändern";
 "settings.version" = "Version %@";
 "settings.demoMode" = "Demo-Modus: Beispiel-Ergebnisse, bis die Auswertung eingerichtet ist";
+
+/* Ergänzungen: Varianten, mehrere Fotos, Preise */
+"onboarding.counter" = "%1$d von %2$d";
+"demo.pill" = "Beispiel-Ergebnis (Demo)";
+"capture.loadFailed" = "Dieses Foto konnte nicht geladen werden. Wähle ein anderes.";
+"capture.analyze" = "Jetzt auswerten";
+"capture.analyzeNow" = "Auswerten";
+"capture.removeShot" = "Foto %d entfernen";
+"discovery.cancel" = "Abbrechen";
+"paywall.col.free" = "Gratis";
+"paywall.col.premium" = "Premium";
+"paywall.trialNote" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
+"paywall.pending.title" = "Kauf wartet auf Freigabe";
+"paywall.pending.message" = "Sobald der Kauf freigegeben ist, wird Premium automatisch aktiv.";
+"paywall.restore.none.title" = "Kein aktives Abo gefunden";
+"paywall.restore.none.message" = "Mit dieser Apple-ID gibt es gerade kein aktives Abo für diese App.";
+"plan.best" = "Bester Preis";
+"plan.per" = "pro %@";
+"plan.trialShort" = "%d Tage gratis";
+"roadmap.stepOf" = "Schritt %1$d von %2$d";
+"roadmap.then" = "Danach: %@";
+"roadmap.allDone" = "Alles erledigt";
+"price.range" = "Spanne %@";
+"price.strategy.quick" = "Schnell";
+"price.strategy.quick.d" = "Niedriger Preis, meist in wenigen Tagen verkauft.";
+"price.strategy.fair" = "Realistisch";
+"price.strategy.fair.d" = "Der Preis, zu dem solche Artikel üblicherweise weggehen.";
+"price.strategy.patient" = "Mit Geduld";
+"price.strategy.patient.d" = "Höherer Preis, kann einige Wochen dauern.";
+"price.recommended" = "Empfohlen";
+"price.sellDays" = "meist in etwa %d Tagen verkauft";
+"price.payout.free" = "Keine Verkäufer-Gebühr";
+"price.payout.fee" = "Nach Gebühren ca. %@";
+"price.check" = "Preise ansehen";
+"price.feesNote" = "Preise sind Schätzungen, keine Garantie. Gebühren für private Verkäufer, Stand %@, ohne Gewähr.";

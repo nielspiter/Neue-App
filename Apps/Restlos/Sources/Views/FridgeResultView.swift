@@ -11,24 +11,26 @@ struct FridgeResultView: View {
     let image: UIImage
     let analysis: FridgeAnalysis
     let isDemo: Bool
+    let onRetake: () -> Void
     /// Schließen; optional zu einem Tab wechseln.
     let onDone: (String?) -> Void
 
     @State private var saved: [String: SavedRecipe] = [:]
     @State private var appeared = false
+    @State private var pantryAdded: Int?
 
     var body: some View {
         NavigationStack {
             Group {
-                if analysis.isFoodScene {
+                if analysis.isFoodScene && !analysis.recipes.isEmpty {
                     content
                 } else {
                     EmptyStateView(systemImage: "questionmark.circle", title: T("result.none.title"),
                                    message: analysis.tip.isEmpty ? T("result.none.body") : analysis.tip,
-                                   actionTitle: T("common.close"), action: { onDone(nil) })
+                                   actionTitle: T("result.none.retake"), action: onRetake)
                 }
             }
-            .background(Color.screenBackground)
+            .screenBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved.isEmpty ? nil : "recipes") }
@@ -54,20 +56,19 @@ struct FridgeResultView: View {
                     Text(T("result.found.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                 }
                 FlowLayout(spacing: 8) {
-                    ForEach(analysis.ingredients, id: \.self) { item in
-                        Text(item.amount.isEmpty ? item.name : "\(item.name) · \(item.amount)")
-                            .font(.subheadline)
-                            .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(theme.accent.opacity(0.12), in: Capsule())
+                    ForEach(sortedIngredients, id: \.self) { item in
+                        IngredientChip(item: item)
                     }
                 }
+                pantryCard
 
                 SectionHeader(T("result.recipes"))
                 ForEach(Array(analysis.recipes.enumerated()), id: \.element.id) { index, idea in
                     NavigationLink {
                         RecipeDetailView(saved: savedRecipe(for: idea))
                     } label: {
-                        IdeaCard(idea: idea, isSaved: saved[idea.title] != nil)
+                        IdeaCard(idea: idea, isSaved: saved[idea.title] != nil,
+                                 rescuesUrgent: idea.uses.filter { use in urgentNames.contains { Pantry.matches(use, $0) } }.count)
                     }
                     .buttonStyle(.plain)
                     .opacity(appeared ? 1 : 0)
@@ -81,12 +82,61 @@ struct FridgeResultView: View {
                             .font(theme.font(.subheadline))
                     }
                 }
-                if isDemo { InfoPill(T("result.demo"), systemImage: "theatermasks.fill", tint: .orange) }
+                if isDemo { DemoPill() }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .onAppear { appeared = true }
+    }
+
+    /// Was zuerst weg muss, steht vorn.
+    private var sortedIngredients: [Ingredient] {
+        analysis.ingredients.sorted { $0.useWithinDays < $1.useWithinDays }
+    }
+
+    private var urgentNames: Set<String> {
+        Set(analysis.ingredients.filter { $0.useWithinDays <= 2 }.map { Pantry.normalized($0.name) })
+    }
+
+    private var pantryCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 14) {
+                Image(systemName: pantryAdded == nil ? "refrigerator" : "checkmark.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(theme.accent)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    if let pantryAdded {
+                        Text(T("result.pantry.done", pantryAdded)).font(theme.font(.headline, weight: .bold))
+                        Text(T("result.pantry.done.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    } else {
+                        Text(T("result.pantry.title")).font(theme.font(.headline, weight: .bold))
+                        Text(T("result.pantry.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            if pantryAdded == nil {
+                Button(action: addToPantry) {
+                    Label(T("result.pantry.button", analysis.ingredients.count), systemImage: "plus")
+                }
+                .buttonStyle(.secondary)
+                .padding(.top, 6)
+            }
+            }
+        }
+    }
+
+    private func addToPantry() {
+        let open = ((try? context.fetch(FetchDescriptor<PantryItem>())) ?? []).filter(\.isOpen)
+        let result = Pantry.merge(analysis.ingredients, into: open)
+        result.new.forEach { context.insert($0) }
+        try? context.save()
+        Haptics.success()
+        withAnimation(.spring) { pantryAdded = result.new.count + result.refreshed }
+        Task { await PantryReminder.refresh(context: context) }
     }
 
     /// Öffnen = speichern, damit nichts verloren geht.
@@ -105,6 +155,7 @@ struct IdeaCard: View {
     @Environment(\.theme) private var theme
     let idea: RecipeIdea
     let isSaved: Bool
+    var rescuesUrgent: Int = 0
 
     var body: some View {
         Card {
@@ -119,6 +170,11 @@ struct IdeaCard: View {
                     InfoPill(T("recipe.minutes", idea.minutes), systemImage: "clock", tint: theme.accent)
                     InfoPill(difficulty, systemImage: "chart.bar.fill", tint: .secondary)
                     InfoPill("\(idea.kcalPerServing) kcal", systemImage: "flame", tint: .secondary)
+                }
+                if rescuesUrgent > 0 {
+                    Label(rescuesUrgent == 1 ? T("recipe.rescues.one") : T("recipe.rescues", rescuesUrgent), systemImage: "leaf.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(theme.accent)
                 }
                 Text(T("recipe.uses", idea.uses.joined(separator: ", "))).font(.footnote).foregroundStyle(.secondary)
                 if !idea.missing.isEmpty {
@@ -137,38 +193,25 @@ struct IdeaCard: View {
     }
 }
 
-/// Einfaches Fließ-Layout für Zutaten-Chips.
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
+/// Zutat mit Haltbarkeit: was bald weg muss, ist farbig markiert.
+struct IngredientChip: View {
+    @Environment(\.theme) private var theme
+    let item: Ingredient
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 360
-        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x + size.width > width, x > 0 {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
+    var body: some View {
+        let urgent = item.useWithinDays <= 2
+        HStack(spacing: 6) {
+            Image(systemName: Pantry.symbol(for: item.category)).font(.caption.weight(.semibold))
+            Text(item.amount.isEmpty ? item.name : "\(item.name) · \(item.amount)").font(theme.font(.subheadline))
+            if urgent {
+                Text(item.useWithinDays <= 0 ? T("days.today") : item.useWithinDays == 1 ? T("days.one") : T("days.n", item.useWithinDays))
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.orange)
             }
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
         }
-        return CGSize(width: width, height: y + rowHeight)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x + size.width > bounds.maxX, x > bounds.minX {
-                x = bounds.minX
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background((urgent ? Color.orange : theme.accent).opacity(0.13), in: Capsule())
+        .accessibilityElement(children: .combine)
     }
 }

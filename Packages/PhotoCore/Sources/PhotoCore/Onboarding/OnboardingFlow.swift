@@ -5,18 +5,23 @@ public struct OnboardingFlow: View {
     @Environment(\.theme) private var theme
     let questions: [OnboardingQuestion]
     let minimumAge: Int?
+    let finishTitle: String?
     let onFinish: (OnboardingAnswers) -> Void
 
     @State private var answers: OnboardingAnswers
-    @State private var index = 0
+    @State private var index: Int
     @State private var forward = true
     @State private var blockedByAge = false
 
-    public init(questions: [OnboardingQuestion], minimumAge: Int?, initial: OnboardingAnswers = OnboardingAnswers(), onFinish: @escaping (OnboardingAnswers) -> Void) {
+    /// - Parameter finishTitle: Beschriftung des letzten Knopfs; `nil` = "Meinen Plan erstellen".
+    public init(questions: [OnboardingQuestion], minimumAge: Int?, initial: OnboardingAnswers = OnboardingAnswers(), finishTitle: String? = nil, onFinish: @escaping (OnboardingAnswers) -> Void) {
         self.questions = questions
         self.minimumAge = minimumAge
+        self.finishTitle = finishTitle
         self.onFinish = onFinish
         _answers = State(initialValue: initial)
+        // Nur für automatische Bildschirmfotos: `-shotQuestion 2` beginnt bei der dritten Frage.
+        _index = State(initialValue: min(max(UserDefaults.standard.integer(forKey: "shotQuestion"), 0), max(questions.count - 1, 0)))
     }
 
     private var visible: [OnboardingQuestion] { questions.filter { $0.isVisible(answers) } }
@@ -30,7 +35,7 @@ public struct OnboardingFlow: View {
                     withAnimation { blockedByAge = false }
                 }
             } else if let question = current {
-                QuestionPage(question: question, answers: $answers, onAutoAdvance: next)
+                QuestionPage(question: question, answers: $answers, onAutoAdvance: { next(from: question.id) })
                     .id(question.id)
                     .transition(.asymmetric(
                         insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
@@ -39,7 +44,7 @@ public struct OnboardingFlow: View {
                 footer(for: question)
             }
         }
-        .background(Color.screenBackground.ignoresSafeArea())
+        .screenBackground()
         .animation(.spring(response: 0.42, dampingFraction: 0.86), value: index)
     }
 
@@ -59,6 +64,26 @@ public struct OnboardingFlow: View {
             .disabled(index == 0 || blockedByAge)
             .accessibilityLabel(L("common.back"))
 
+            progressIndicator
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(L("onboarding.progress"))
+                .accessibilityValue("\(Int(progress * 100)) %")
+
+            if theme.layout.onboardingProgress == .counter {
+                // Gleicht den Zurück-Knopf aus, damit der Zähler mittig steht.
+                Color.clear.frame(width: 40, height: 40)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 4)
+        .tint(.primary)
+    }
+
+    @ViewBuilder
+    private var progressIndicator: some View {
+        switch theme.layout.onboardingProgress {
+        case .bar:
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.secondary.opacity(0.15))
@@ -67,13 +92,22 @@ public struct OnboardingFlow: View {
                 }
             }
             .frame(height: 8)
-            .accessibilityLabel(L("onboarding.progress"))
-            .accessibilityValue("\(Int(progress * 100)) %")
+        case .segments:
+            HStack(spacing: 5) {
+                ForEach(0..<max(visible.count, 1), id: \.self) { step in
+                    Capsule()
+                        .fill(step <= index ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.18)))
+                        .frame(height: 5)
+                }
+            }
+        case .counter:
+            Text(L("onboarding.counter", min(index + 1, max(visible.count, 1)), max(visible.count, 1)))
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .frame(maxWidth: .infinity)
+                .contentTransition(.numericText())
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 4)
-        .tint(.primary)
     }
 
     private var progress: Double {
@@ -86,8 +120,8 @@ public struct OnboardingFlow: View {
         let hideButton: Bool = { if case .choice = question.kind { return true } else { return false } }()
         VStack {
             if !hideButton {
-                Button(index == visible.count - 1 ? L("onboarding.finish") : L("common.continue")) {
-                    next()
+                Button(index == visible.count - 1 ? (finishTitle ?? L("onboarding.finish")) : L("common.continue")) {
+                    next(from: question.id)
                 }
                 .buttonStyle(.primary)
                 .disabled(question.needsAnswer && answers[question.id] == nil)
@@ -98,8 +132,9 @@ public struct OnboardingFlow: View {
         .frame(minHeight: hideButton ? 16 : 80)
     }
 
-    private func next() {
-        guard let question = current else { return }
+    /// `id` schützt vor doppeltem Weiterspringen, wenn eine Antwort schnell zweimal angetippt wird.
+    private func next(from id: String) {
+        guard let question = current, question.id == id else { return }
         Haptics.tap()
         if case .birthYear = question.kind, let minimumAge, let year = answers.int(question.id),
            !AgeGate.isOldEnough(birthYear: year, minimumAge: minimumAge) {
@@ -122,20 +157,25 @@ struct QuestionPage: View {
     @Binding var answers: OnboardingAnswers
     let onAutoAdvance: () -> Void
 
+    private var centered: Bool { theme.layout.onboardingCentered }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: centered ? .center : .leading, spacing: 10) {
                     Text(question.title)
-                        .font(theme.font(.largeTitle, weight: .bold))
+                        .font(theme.heading(centered ? .title : .largeTitle))
+                        .multilineTextAlignment(centered ? .center : .leading)
                         .fixedSize(horizontal: false, vertical: true)
                     if let subtitle = question.subtitle {
                         Text(subtitle)
                             .font(theme.font(.body))
                             .foregroundStyle(.secondary)
+                            .multilineTextAlignment(centered ? .center : .leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
                 .padding(.top, 18)
                 content
             }
@@ -151,7 +191,7 @@ struct QuestionPage: View {
         case .info(let systemImage, let bullets):
             InfoContent(systemImage: systemImage, bullets: bullets)
         case .choice(let options):
-            VStack(spacing: 12) {
+            optionContainer {
                 ForEach(options) { option in
                     OptionButton(option: option, selected: answers[question.id] == option.id) {
                         answers[question.id] = option.id
@@ -161,7 +201,7 @@ struct QuestionPage: View {
                 }
             }
         case .multiChoice(let options):
-            VStack(spacing: 12) {
+            optionContainer {
                 ForEach(options) { option in
                     let selectedIDs = answers.list(question.id)
                     OptionButton(option: option, selected: selectedIDs.contains(option.id), multi: true) {
@@ -209,6 +249,19 @@ struct QuestionPage: View {
     }
 }
 
+extension QuestionPage {
+    /// Antworten als Zeilen oder als Kacheln in zwei Spalten.
+    @ViewBuilder
+    func optionContainer<Options: View>(@ViewBuilder _ options: () -> Options) -> some View {
+        switch theme.layout.onboardingOptions {
+        case .rows:
+            VStack(spacing: 12) { options() }
+        case .tiles:
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) { options() }
+        }
+    }
+}
+
 struct InfoContent: View {
     @Environment(\.theme) private var theme
     let systemImage: String
@@ -252,6 +305,59 @@ struct OptionButton: View {
 
     var body: some View {
         Button(action: action) {
+            Group {
+                if theme.layout.onboardingOptions == .tiles { tile } else { row }
+            }
+            .foregroundStyle(selected ? theme.onAccent : .primary)
+            .background {
+                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                    .fill(selected ? theme.actionFill : AnyShapeStyle(Color.cardBackground))
+            }
+            .overlay {
+                if theme.surface == .outlined && !selected {
+                    RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                        .strokeBorder(Color.secondary.opacity(0.22), lineWidth: 1)
+                }
+            }
+            .shadow(color: .black.opacity(theme.surface == .elevated ? 0.07 : 0), radius: 12, y: 4)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var tile: some View {
+        VStack(spacing: 10) {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: option.systemImage ?? "circle.fill")
+                    .font(.system(size: 28, weight: .semibold))
+                    .foregroundStyle(selected ? theme.onAccent : theme.accent)
+                    .frame(maxWidth: .infinity)
+                    .opacity(option.systemImage == nil ? 0 : 1)
+                    .frame(height: option.systemImage == nil ? 0 : 34)
+                if multi {
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        .font(.body)
+                        .foregroundStyle(selected ? theme.onAccent : .secondary)
+                }
+            }
+            Text(option.title)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            if let subtitle = option.subtitle {
+                Text(subtitle)
+                    .font(theme.font(.caption))
+                    .foregroundStyle(selected ? theme.onAccent.opacity(0.85) : .secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 18)
+        .frame(maxWidth: .infinity, minHeight: 104)
+    }
+
+    private var row: some View {
             HStack(spacing: 14) {
                 if let systemImage = option.systemImage {
                     Image(systemName: systemImage)
@@ -274,17 +380,9 @@ struct OptionButton: View {
                         .foregroundStyle(selected ? theme.onAccent : .secondary)
                 }
             }
-            .foregroundStyle(selected ? theme.onAccent : .primary)
             .padding(.horizontal, 18)
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
-                    .fill(selected ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.cardBackground))
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

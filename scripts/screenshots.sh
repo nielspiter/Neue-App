@@ -1,9 +1,10 @@
 #!/bin/bash
 # Baut eine App für den Simulator und macht Bildschirmfotos der wichtigsten Ansichten.
-# Aufruf: scripts/screenshots.sh <AppOrdner> <BundleID> <Ausgabeordner>
+# Aufruf: scripts/screenshots.sh <AppOrdner> <Ausgabeordner>
 set -euo pipefail
-APP=$1; BUNDLE=$2; OUT=$(cd "$(dirname "$3")" && pwd)/$(basename "$3")
+APP=$1; OUT=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+BUNDLE=$(grep -m1 "PRODUCT_BUNDLE_IDENTIFIER:" "$ROOT/Apps/$APP/project.yml" | awk '{print $2}')
 mkdir -p "$OUT"
 cd "$ROOT/Apps/$APP"
 xcodegen generate >/dev/null
@@ -24,15 +25,16 @@ shot() {
   echo "Foto: $APP-$name"
 }
 
-shot 1-fragebogen -shotStage 0
-shot 2-plan -shotStage 1 -seedDemo YES
-shot 3-start -shotStage 2 -seedDemo YES
-shot 4-verlauf -shotStage 2 -seedDemo YES -startTab diary
-shot 4-rezepte -shotStage 2 -seedDemo YES -startTab recipes
-shot 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
-shot 6-profil -shotStage 2 -seedDemo YES -startTab profile
-shot 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-xcrun simctl ui "$SIM" appearance dark
-shot 8-start-dunkel -shotStage 2 -seedDemo YES -startTab today
-shot 8-start-dunkel-home -shotStage 2 -seedDemo YES -startTab home
+# Welche Fotos? Jede App kann eine eigene Liste in Apps/<App>/screenshots.txt haben
+# (je Zeile: Name und Startargumente; "dark"/"light" schaltet das Aussehen um).
+LIST="$ROOT/Apps/$APP/screenshots.txt"
+[ -f "$LIST" ] || LIST="$ROOT/scripts/screenshots.default.txt"
+while read -r name args; do
+  case "$name" in
+    ""|\#*) continue ;;
+    dark|light) xcrun simctl ui "$SIM" appearance "$name"; continue ;;
+  esac
+  # shellcheck disable=SC2086
+  shot "$name" $args
+done < "$LIST"
 xcrun simctl ui "$SIM" appearance light

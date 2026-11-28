@@ -15,4 +15,9 @@ public enum AppLanguage {
     public static var current: String {
         Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
     }
+
+    /// Land des Nutzers, z. B. "DE" (für Preise, Marktplätze, Hilfe-Adressen).
+    public static var region: String {
+        Locale.current.region?.identifier ?? "DE"
+    }
 }
