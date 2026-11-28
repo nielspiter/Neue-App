@@ -195,12 +195,6 @@ struct CatchResultView: View {
                             .contentTransition(.numericText())
                     }
                     Spacer()
-                    if let weight = CatchInsights.weight(analysis.weightG), lengthInfo != .unknown {
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(T("result.weight")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                            Text(T("result.weight.value", weight)).font(theme.font(.title3, weight: .semibold))
-                        }
-                    }
                 }
                 if let best = lengthInfo.best {
                     MeasureBoard(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0)

@@ -60,7 +60,7 @@ struct CatchAnalysis: Codable, Equatable {
     static func manual(species: FishSpecies, name: String, lengthCm: Double) -> CatchAnalysis {
         CatchAnalysis(
             isFish: true,
-            species: SpeciesInfo(speciesID: species.rawValue, commonName: name, latinName: "", confidence: "high"),
+            species: SpeciesInfo(speciesID: species.rawValue, commonName: name, latinName: "", confidence: "confirmed"),
             alternatives: [], features: [], hasReference: true, lengthCm: lengthCm, lengthLowCm: lengthCm,
             lengthHighCm: lengthCm, weightG: 0, sizeBasis: "", handling: "", funFact: "", tip: ""
         )
@@ -206,7 +206,7 @@ final class Catch {
         self.speciesID = (species ?? analysis.fishSpecies).rawValue
         self.species = (name ?? analysis.species.commonName).trimmingCharacters(in: .whitespacesAndNewlines)
         self.latinName = corrected ? "" : analysis.species.latinName
-        self.confidence = corrected ? "high" : analysis.species.confidence
+        self.confidence = corrected ? "confirmed" : analysis.species.confidence
         self.alternativesRaw = corrected ? "" : analysis.alternativeSpecies.map(\.rawValue).joined(separator: ",")
         self.regionRaw = region.rawValue
         self.lengthCm = lengthCm
@@ -235,7 +235,7 @@ final class Catch {
             speciesID = newValue.rawValue
             species = newValue.title
             latinName = ""
-            confidence = "high"
+            confidence = "confirmed"
             alternativesRaw = ""
         }
     }

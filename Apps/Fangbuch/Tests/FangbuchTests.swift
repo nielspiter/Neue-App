@@ -99,6 +99,8 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .measured(50.5)), .borderline)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .estimated(low: 47, mid: 52, high: 57)), .borderline)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .estimated(low: 40, mid: 45, high: 49)), .undersized)
+        // An estimate above the minimum size is never green.
+        XCTAssertEqual(verdict(.pike, .by, day(15, 11), .estimated(low: 60, mid: 64, high: 68)), .measure)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .unknown), .measure)
     }
 
@@ -145,10 +147,13 @@ final class FangbuchTests: XCTestCase {
         let chub = RuleCheck.evaluate(species: .chub, confidence: "medium", alternatives: [.ide], region: .by,
                                       date: day(15, 3), length: .measured(35), calendar: calendar)
         XCTAssertEqual(chub.verdict, .confirmSpecies)
-        // Roach and rudd are both free: no extra step.
-        let roach = RuleCheck.evaluate(species: .roach, confidence: "medium", alternatives: [.rudd], region: .by,
-                                       date: day(15, 3), length: .measured(20), calendar: calendar)
-        XCTAssertEqual(roach.verdict, .legal)
+        // Even a well visible species needs confirmation before green.
+        let high = RuleCheck.evaluate(species: .roach, confidence: "high", alternatives: [], region: .by,
+                                      date: day(15, 3), length: .measured(20), calendar: calendar)
+        XCTAssertEqual(high.verdict, .confirmSpecies)
+        let confirmed = RuleCheck.evaluate(species: .roach, confidence: "confirmed", alternatives: [.rudd], region: .by,
+                                           date: day(15, 3), length: .measured(20), calendar: calendar)
+        XCTAssertEqual(confirmed.verdict, .legal)
         // A red verdict stays red.
         let closed = RuleCheck.evaluate(species: .pike, confidence: "low", alternatives: [], region: .by,
                                         date: day(1, 3), length: .measured(64), calendar: calendar)
@@ -258,7 +263,10 @@ final class FangbuchTests: XCTestCase {
         let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let analysis = try demo()
         let date = day(15, 11)
-        let item = Catch(analysis: analysis, region: .by, lengthCm: 45, measured: true, bait: .worm, water: "",
+        let unconfirmed = Catch(analysis: analysis, region: .by, lengthCm: 60, measured: true, bait: .worm, water: "",
+                                released: true, photo: nil, date: date)
+        XCTAssertEqual(unconfirmed.verdict, .confirmSpecies)
+        let item = Catch(analysis: analysis, species: .pike, region: .by, lengthCm: 45, measured: true, bait: .worm, water: "",
                          released: true, photo: nil, date: date)
         container.mainContext.insert(item)
         XCTAssertEqual(item.fishSpecies, .pike)

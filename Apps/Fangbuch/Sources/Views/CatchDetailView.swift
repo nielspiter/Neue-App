@@ -68,9 +68,6 @@ struct CatchDetailView: View {
                             Text(T("result.log.kept")).tag(false)
                         }
                         .pickerStyle(.segmented)
-                        if let weight = CatchInsights.weight(item.weightG) {
-                            KeyValueRow(T("result.weight"), value: T("result.weight.value", weight), systemImage: "scalemass")
-                        }
                         KeyValueRow(T("detail.date"), value: item.date.formatted(date: .long, time: .shortened), systemImage: "calendar")
                     }
                 }

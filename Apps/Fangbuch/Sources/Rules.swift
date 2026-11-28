@@ -275,23 +275,23 @@ enum RuleCheck {
         case .unknown:
             return .measure
         case .estimated(let low, let mid, let high):
+            // Geschätzte Längen geben nie Grün (Freigabetest, Sperrfehler 2): darüber heißt es "bitte messen".
             if low < min && high >= min { return .borderline }
-            return mid < min ? .undersized : .legal
+            return mid < min ? .undersized : .measure
         case .measured(let value):
             if value < min { return .undersized }
             return value - min < 1 ? .borderline : .legal
         }
     }
 
-    /// Mit Unsicherheit der Art: Ist die Art unsicher oder hätte eine Verwechslungsart eine andere Regel,
-    /// gibt es kein Grün, sondern "Art bestätigen" (oder die strengere Einordnung).
+    /// Art aus dem Foto: Solange der Nutzer sie nicht bestätigt hat ("confirmed"), gibt es kein Grün,
+    /// sondern "Art bestätigen" (oder die strengere Einordnung). `alternatives` bleibt für die Anzeige.
     static func evaluate(species: FishSpecies, confidence: String, alternatives: [FishSpecies], region: FishingRegion,
                          date: Date, length: LengthInfo, club: ClubRule? = nil, calendar: Calendar = .current) -> RuleOutcome {
         let primary = evaluate(species: species, region: region, date: date, length: length, club: club, calendar: calendar)
         guard primary.verdict.isGreen else { return primary }
-        let others = alternatives.filter { $0 != species }
-            .map { evaluate(species: $0, region: region, date: date, length: length, calendar: calendar).verdict }
-        if confidence == "low" || species == .other || others.contains(where: { !$0.isGreen }) {
+        // Grün nur für eine vom Nutzer bestätigte Art (Freigabetest, Sperrfehler 3).
+        if confidence != "confirmed" || species == .other {
             return RuleOutcome(verdict: .confirmSpecies, rule: primary.rule, tableFound: primary.tableFound, areaNote: primary.areaNote)
         }
         return primary

@@ -13,7 +13,7 @@
 "q.welcome.title" = "Dein Fangbuch";
 "q.welcome.sub" = "Fang aufs Foto, Rest erledigt Fangbuch.";
 "q.welcome.b1" = "Fischart und Länge in Sekunden";
-"q.welcome.b2" = "Schonmaß und Schonzeit aus der amtlichen Tabelle, mit Quelle und Stand";
+"q.welcome.b2" = "Schonmaß und Schonzeit aus der amtlichen Tabelle, mit Quelle und Stand (geprüft: Bayern und NRW)";
 "q.welcome.b3" = "Fangbuch, Rekorde und Fangstellen bleiben auf deinem iPhone. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
 "q.state.title" = "Wo angelst du meistens?";
 "q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Geprüft sind bisher Bayern und Nordrhein-Westfalen.";
@@ -83,7 +83,7 @@
 "result.none.title" = "Kein Fisch erkannt";
 "result.none.body" = "Lege den ganzen Fisch seitlich hin und fotografiere ihn bei gutem Licht.";
 "result.none.retake" = "Neues Foto";
-"confidence.high" = "Sicher erkannt";
+"confidence.high" = "Gut erkennbar";
 "confidence.medium" = "Wahrscheinlich";
 "confidence.low" = "Unsicher, bitte prüfen";
 "result.length.estimated" = "Geschätzte Länge";
@@ -255,7 +255,7 @@
 "verdict.borderline" = "Knapp: bitte nachmessen";
 "verdict.borderline.d" = "Die Länge liegt nah am Schonmaß. Miss genau nach, im Zweifel zurücksetzen.";
 "verdict.measure" = "Bitte nachmessen";
-"verdict.measure.d" = "Für diese Art gilt ein Schonmaß. Ohne gemessene Länge gibt es keine Einordnung.";
+"verdict.measure.d" = "Grün gibt es nur mit selbst gemessener Länge. Bitte mit Maßband nachmessen und eintragen.";
 "verdict.undersized" = "Untermaßig: zurücksetzen";
 "verdict.undersized.d" = "Kleiner als das Schonmaß laut Tabelle. Bitte schonend und schnell zurücksetzen.";
 "verdict.closedSeason" = "Schonzeit: zurücksetzen";
@@ -263,7 +263,7 @@
 "verdict.protected" = "Ganzjährig geschont: zurücksetzen";
 "verdict.protected.d" = "Laut Tabelle darf diese Art nicht entnommen werden.";
 "verdict.confirmSpecies" = "Art bestätigen";
-"verdict.confirmSpecies.d" = "Die Art ist nicht sicher, und eine ähnliche Art hat andere Regeln. Bitte unten die Art bestätigen.";
+"verdict.confirmSpecies.d" = "Grün gibt es erst, wenn du die Art bestätigst. Tippe unten auf „Art stimmt“ oder wähle die richtige Art.";
 "verdict.checkArea" = "Bitte Gewässer prüfen";
 "verdict.checkArea.d" = "Eine strengere Regel gilt nur in bestimmten Gewässern.";
 "verdict.notVerified" = "Regeln nicht geprüft";

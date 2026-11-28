@@ -13,7 +13,7 @@
 "q.welcome.title" = "Your fishing logbook";
 "q.welcome.sub" = "Photograph your catch, the app does the rest.";
 "q.welcome.b1" = "Species and length in seconds";
-"q.welcome.b2" = "Minimum size and closed season from the official table, with source and date";
+"q.welcome.b2" = "Minimum size and closed season from the official table, with source and date (checked: Bavaria and NRW)";
 "q.welcome.b3" = "Logbook, records and fishing spots stay on your iPhone. The photo is sent for the check, not stored by us and not used for training; the AI service may keep requests briefly.";
 "q.state.title" = "Where do you usually fish?";
 "q.state.sub" = "Rules differ by region. So far Bavaria and North Rhine-Westphalia are checked.";
@@ -83,7 +83,7 @@
 "result.none.title" = "No fish recognised";
 "result.none.body" = "Lay the whole fish on its side and take the photo in good light.";
 "result.none.retake" = "New photo";
-"confidence.high" = "Clearly identified";
+"confidence.high" = "Well visible";
 "confidence.medium" = "Likely";
 "confidence.low" = "Uncertain, please check";
 "result.length.estimated" = "Estimated length";
@@ -255,7 +255,7 @@
 "verdict.borderline" = "Close call: please measure";
 "verdict.borderline.d" = "The length is close to the minimum size. Measure exactly, release if in doubt.";
 "verdict.measure" = "Please measure";
-"verdict.measure.d" = "This species has a minimum size. Without a measured length there is no verdict.";
+"verdict.measure.d" = "Green only with a length you measured yourself. Please measure and enter it.";
 "verdict.undersized" = "Undersized: release";
 "verdict.undersized.d" = "Smaller than the minimum size per table. Please release it quickly and carefully.";
 "verdict.closedSeason" = "Closed season: release";
@@ -263,7 +263,7 @@
 "verdict.protected" = "Protected all year: release";
 "verdict.protected.d" = "Per table this species must not be taken.";
 "verdict.confirmSpecies" = "Confirm species";
-"verdict.confirmSpecies.d" = "The species is uncertain and a similar species has different rules. Please confirm the species below.";
+"verdict.confirmSpecies.d" = "Green only after you confirm the species. Tap “Species is right” below or pick the right species.";
 "verdict.checkArea" = "Please check your water";
 "verdict.checkArea.d" = "A stricter rule applies only in certain waters.";
 "verdict.notVerified" = "Rules not checked";

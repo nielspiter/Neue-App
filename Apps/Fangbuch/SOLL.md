@@ -191,6 +191,10 @@ Die Punktzahl oben ist **nicht nach Fassung 3.0 bewertet** und gibt nichts frei 
 - **Sperrfehler:** (1) Grün bei einem geschonten oder untermaßigen Fisch; (2) Grün bei geschätzter Länge, deren Bereich das
   Schonmaß überschneidet; (3) Grün bei unsicherer Art, wenn eine Verwechslungsart eine strengere Regel hat; (4) eine
   Regelzahl ohne Quelle oder aus abgelaufener Tabelle. Ein Sperrfehler im Freigabetest sperrt die Einreichung.
+- **Umsetzung im Code (nach Gegenprüfung):** Grün gibt es nur, wenn der Nutzer die Art bestätigt hat („Art stimmt“
+  oder eigene Wahl) **und** die Länge selbst gemessen ist, sofern die Art ein Schonmaß hat. Geschätzte Länge über dem
+  Schonmaß ergibt „Bitte nachmessen“, nie Grün. Gewicht wird im Ergebnis nicht mehr als Einzelzahl gezeigt.
+  Tests: `testBavariaPike`, `testUncertainSpeciesNeverGreen`, `testVerdictStoredAndRefreshed`.
 - **Zielwert:** Art richtig oder „Art bestätigen“ in mindestens 90 % der 20 verdeckten Freigabe-Fotos; Länge mit Bezug
   innerhalb des angegebenen Bereichs in mindestens 80 %; „nicht beurteilbar“ (kein Bezug, unscharf, kein Fisch) zählt
   als richtig, wenn das Foto es nicht hergibt. Die Ampel-Logik selbst ist auf dem Gerät getestet (Unit-Tests), nicht an Fotos.
