@@ -1,0 +1,336 @@
+import SwiftUI
+import PhotoCore
+
+/// Für wen die Auswertung formuliert ist.
+enum Audience: String, CaseIterable {
+    case adult, child
+    var title: String { T("audience.\(rawValue)") }
+}
+
+/// Farbe passend zur Note: von Rot (schwach) über Orange zu Grün (sehr gut).
+func gradeColor(_ quality: Double) -> Color {
+    switch quality {
+    case ..<0.3: return Color(hex: 0xC62F3A)
+    case ..<0.55: return Color(hex: 0xD9822B)
+    case ..<0.75: return Color(hex: 0x6E9E2F)
+    default: return Color(hex: 0x2E8B57)
+    }
+}
+
+/// Note wie ein Stempel der Lehrkraft: Kreis aus Rotstift, leicht schräg.
+struct GradeStamp: View {
+    @Environment(\.theme) private var theme
+    let grade: Grade
+    var size: CGFloat = 112
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .strokeBorder(theme.accent, style: StrokeStyle(lineWidth: size * 0.045, lineCap: .round, dash: [size * 0.9, size * 0.02]))
+            VStack(spacing: 0) {
+                Text(grade.short)
+                    .font(.system(size: size * (grade.short.count > 2 ? 0.32 : 0.4), weight: .semibold, design: .serif))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                if size >= 80 {
+                    Text(grade.word)
+                        .font(.system(size: size * 0.11, weight: .medium, design: .serif))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+            }
+            .foregroundStyle(theme.accent)
+            .padding(size * 0.12)
+        }
+        .frame(width: size, height: size)
+        .rotationEffect(.degrees(-8))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("a11y.grade", grade.short, grade.word))
+    }
+}
+
+/// Kleines Notenkästchen für Listen.
+struct GradeBadge: View {
+    @Environment(\.theme) private var theme
+    let grade: Grade
+
+    var body: some View {
+        Text(grade.short)
+            .font(.system(.headline, design: .serif).weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(theme.accent)
+            .frame(minWidth: 40, minHeight: 40)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(theme.accent.opacity(0.6), lineWidth: 1.5)
+            )
+            .accessibilityLabel(T("a11y.grade", grade.short, grade.word))
+    }
+}
+
+/// Fach mit Symbol.
+struct SubjectLabel: View {
+    @Environment(\.theme) private var theme
+    let subject: Subject
+
+    var body: some View {
+        Label(subject.title, systemImage: subject.symbol)
+            .font(theme.font(.caption, weight: .semibold))
+            .foregroundStyle(theme.accentSecondary)
+            .textCase(.uppercase)
+            .tracking(0.6)
+    }
+}
+
+/// Vorschaubild einer Arbeit (oder ein Fach-Symbol, wenn kein Foto gespeichert ist).
+struct SheetThumb: View {
+    @Environment(\.theme) private var theme
+    let data: Data?
+    let subject: Subject
+    var width: CGFloat = 46
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        Group {
+            if let data, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                ZStack {
+                    Color.cardBackground
+                    VStack(alignment: .leading, spacing: width * 0.08) {
+                        ForEach(0..<4, id: \.self) { _ in
+                            Capsule().fill(Color.secondary.opacity(0.18)).frame(height: max(2, width * 0.05))
+                        }
+                    }
+                    .padding(width * 0.16)
+                    Image(systemName: subject.symbol)
+                        .font(.system(size: width * 0.36, weight: .semibold))
+                        .foregroundStyle(theme.accentSecondary)
+                }
+            }
+        }
+        .frame(width: width, height: width * 1.32)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Color.secondary.opacity(0.25), lineWidth: 1))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Zeichen am Rand wie mit dem Rotstift: Haken, halber Haken, Kreuz, Strich.
+struct VerdictMark: View {
+    let verdict: Verdict
+
+    var body: some View {
+        let (symbol, color): (String, Color) = {
+            switch verdict {
+            case .correct: return ("checkmark", Color(hex: 0x2E8B57))
+            case .partly: return ("checkmark", Color(hex: 0xD9822B))
+            case .wrong: return ("xmark", Color(hex: 0xC62F3A))
+            case .unanswered: return ("minus", .secondary)
+            }
+        }()
+        ZStack {
+            Circle().fill(color.opacity(0.13))
+            Image(systemName: symbol).font(.system(size: 15, weight: .heavy)).foregroundStyle(color)
+            if verdict == .partly {
+                Text("½").font(.system(size: 10, weight: .bold)).foregroundStyle(color).offset(x: 11, y: 10)
+            }
+        }
+        .frame(width: 34, height: 34)
+        .accessibilityLabel(T("verdict.\(verdict.rawValue)"))
+    }
+}
+
+/// Eine Aufgabe: Randzeichen, Frage, Punkte. Aufklappbar mit Antwort, Lösung und Erklärung.
+struct TaskCard: View {
+    @Environment(\.theme) private var theme
+    let task: TaskResult
+    let audience: Audience
+    @State private var expanded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { expanded.toggle() }
+            } label: {
+                HStack(alignment: .center, spacing: 12) {
+                    VerdictMark(verdict: task.verdict)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("task.number", task.number)).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(task.question).font(theme.font(.subheadline, weight: .semibold))
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(expanded ? nil : 2)
+                    }
+                    Spacer(minLength: 6)
+                    Text(T("task.points", task.pointsAwarded.points, task.pointsMax.points))
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                    Image(systemName: "chevron.down")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(expanded ? 180 : 0))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(expanded ? T("a11y.collapse") : T("a11y.expand"))
+
+            if expanded { details.transition(.opacity.combined(with: .move(edge: .top))) }
+        }
+        .padding(14)
+        .cardSurface()
+    }
+
+    @ViewBuilder
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if audience == .adult {
+                answerLine(T("task.answer"), task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer,
+                           strike: task.verdict == .wrong)
+                if task.verdict != .correct {
+                    answerLine(T("task.correct"), task.correctAnswer, strike: false)
+                }
+                if !task.noteAdult.isEmpty {
+                    Text(task.noteAdult).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if task.errorKind != .none {
+                    Label(task.errorKind.title, systemImage: task.errorKind.symbol)
+                        .font(theme.font(.caption, weight: .semibold))
+                        .foregroundStyle(theme.accentSecondary)
+                }
+            } else {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: task.verdict == .correct ? "star.fill" : "lightbulb.fill")
+                        .foregroundStyle(task.verdict == .correct ? Color(hex: 0xE0A400) : theme.accentSecondary)
+                    Text(task.explanationChild).font(theme.font(.body))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if task.verdict != .correct && !task.correctAnswer.isEmpty {
+                    answerLine(T("task.correct.child"), task.correctAnswer, strike: false)
+                }
+            }
+        }
+        .padding(.leading, 46)
+    }
+
+    private func answerLine(_ label: String, _ value: String, strike: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(theme.font(.caption)).foregroundStyle(.secondary)
+            Text(value)
+                .font(.system(.body, design: .monospaced))
+                .strikethrough(strike, color: theme.accent)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Übungsaufgabe mit Tipp, Lösung und Haken "geschafft".
+struct PracticeCard: View {
+    @Environment(\.theme) private var theme
+    let index: Int
+    let item: PracticeItem
+    let isDone: Bool
+    var onToggle: (() -> Void)?
+    @State private var showHint = false
+    @State private var showAnswer = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                Text("\(index + 1)")
+                    .font(.system(.subheadline, design: .serif).weight(.bold))
+                    .foregroundStyle(theme.accentSecondary)
+                    .frame(width: 26, height: 26)
+                    .background(Circle().strokeBorder(theme.accentSecondary.opacity(0.5), lineWidth: 1.2))
+                Text(item.question).font(theme.font(.body))
+                    .strikethrough(isDone, color: .secondary)
+                    .foregroundStyle(isDone ? Color.secondary : Color.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if let onToggle {
+                    Button {
+                        Haptics.tick()
+                        onToggle()
+                    } label: {
+                        Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                            .font(.title2)
+                            .foregroundStyle(isDone ? Color(hex: 0x2E8B57) : Color.secondary.opacity(0.5))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(isDone ? T("practice.undo") : T("practice.done"))
+                }
+            }
+            if showHint && !item.hint.isEmpty {
+                Label(item.hint, systemImage: "lightbulb.fill")
+                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            }
+            if showAnswer {
+                Label(item.answer, systemImage: "checkmark.seal.fill")
+                    .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(Color(hex: 0x2E8B57))
+            }
+            HStack(spacing: 16) {
+                if !item.hint.isEmpty && !showHint {
+                    Button(T("practice.hint")) { withAnimation { showHint = true } }
+                }
+                if !showAnswer {
+                    Button(T("practice.answer")) { withAnimation { showAnswer = true } }
+                }
+            }
+            .font(theme.font(.subheadline, weight: .semibold))
+            .tint(theme.accent)
+            .padding(.leading, 38)
+        }
+        .padding(14)
+        .cardSurface()
+    }
+}
+
+/// "Kann schon" und "Üben wir noch" nebeneinander.
+struct StrengthsCard: View {
+    @Environment(\.theme) private var theme
+    let strengths: [String]
+    let focus: [String]
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 14) {
+                column(T("result.strengths"), items: strengths, symbol: "hand.thumbsup.fill", color: Color(hex: 0x2E8B57))
+                if !focus.isEmpty {
+                    Divider()
+                    column(T("result.focus"), items: focus, symbol: "target", color: theme.accentSecondary)
+                }
+            }
+        }
+    }
+
+    private func column(_ title: String, items: [String], symbol: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: symbol)
+                .font(theme.font(.subheadline, weight: .bold))
+                .foregroundStyle(color)
+            ForEach(items, id: \.self) { text in
+                HStack(alignment: .top, spacing: 8) {
+                    Circle().fill(color.opacity(0.6)).frame(width: 6, height: 6).padding(.top, 7)
+                    Text(text).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+}
+
+extension Double {
+    /// Punkte ohne unnötige Nachkommastellen: 2, 1,5.
+    var points: String {
+        formatted(.number.precision(.fractionLength(0...1)))
+    }
+
+    var percentText: String {
+        (self / 100).formatted(.percent.precision(.fractionLength(0)))
+    }
+}
+
+extension Date {
+    var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
+}

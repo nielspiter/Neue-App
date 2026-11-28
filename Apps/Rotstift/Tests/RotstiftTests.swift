@@ -1,0 +1,105 @@
+import XCTest
+import SwiftData
+import PhotoCore
+@testable import Rotstift
+
+final class RotstiftTests: XCTestCase {
+    private func demo() throws -> CorrectionAnalysis {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoCorrection", withExtension: "json"))
+        return try JSONDecoder().decode(CorrectionAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    func testDemoDecodes() throws {
+        let analysis = try demo()
+        XCTAssertTrue(analysis.isUsable)
+        XCTAssertEqual(analysis.tasks.count, 7)
+        XCTAssertEqual(analysis.pointsAwarded, 14)
+        XCTAssertEqual(analysis.pointsMax, 20)
+        XCTAssertEqual(analysis.percent, 70, accuracy: 0.001)
+        XCTAssertEqual(analysis.correctCount, 4)
+        XCTAssertEqual(analysis.practice.count, 3)
+        XCTAssertEqual(analysis.subjectKind, .math)
+        XCTAssertEqual(analysis.tasks[4].verdict, .partly)
+    }
+
+    func testUnusableWithoutTasks() throws {
+        var analysis = try demo()
+        analysis.tasks = []
+        XCTAssertFalse(analysis.isUsable)
+        analysis = try demo()
+        analysis.isSchoolwork = false
+        XCTAssertFalse(analysis.isUsable)
+    }
+
+    func testPointsAreClampedPerTask() throws {
+        var analysis = try demo()
+        analysis.tasks[0].pointsAwarded = 99
+        XCTAssertEqual(analysis.pointsAwarded, 14)
+    }
+
+    func testMainErrorType() throws {
+        let analysis = try demo()
+        // calculation, incomplete, understanding je einmal: bei Gleichstand gewinnt der alphabetisch erste Name.
+        XCTAssertEqual(analysis.mainErrorType, .calculation)
+    }
+
+    func testGermanScale() {
+        let scale = GradingScale.germany
+        XCTAssertEqual(scale.grade(percent: 100).short, "1")
+        XCTAssertEqual(scale.grade(percent: 92).value, 1)
+        XCTAssertEqual(scale.grade(percent: 91.9).value, 2)
+        XCTAssertEqual(scale.grade(percent: 70).short, "3−")
+        XCTAssertEqual(scale.grade(percent: 79).short, "3+")
+        XCTAssertEqual(scale.grade(percent: 50).value, 4)
+        XCTAssertEqual(scale.grade(percent: 49).value, 5)
+        XCTAssertEqual(scale.grade(percent: 10).short, "6")
+        XCTAssertTrue(scale.grade(percent: 50).isPassing)
+        XCTAssertFalse(scale.grade(percent: 40).isPassing)
+    }
+
+    func testPassMarkShiftsLimits() {
+        let limits = GradingScale.germany.thresholds(passMark: 40)
+        XCTAssertEqual(limits[3], 40, accuracy: 0.001)
+        XCTAssertEqual(limits[0], 40 + 0.84 * 60, accuracy: 0.001)
+        XCTAssertEqual(limits[4], 24, accuracy: 0.001)
+        XCTAssertEqual(GradingScale.germany.grade(percent: 45, passMark: 40).value, 4)
+        XCTAssertEqual(GradingScale.germany.grade(percent: 45, passMark: 50).value, 5)
+    }
+
+    func testAustrianAndPointsScale() {
+        XCTAssertEqual(GradingScale.austria.grade(percent: 90).value, 1)
+        XCTAssertEqual(GradingScale.austria.grade(percent: 49).value, 5)
+        XCTAssertEqual(GradingScale.points.grade(percent: 100).value, 15)
+        XCTAssertEqual(GradingScale.points.grade(percent: 70).value, 10)
+        XCTAssertEqual(GradingScale.points.grade(percent: 44).value, 4)
+        XCTAssertEqual(GradingScale.points.grade(percent: 5).value, 0)
+        XCTAssertEqual(GradingScale.suggested(region: "AT", level: "primary"), .austria)
+        XCTAssertEqual(GradingScale.suggested(region: "DE", level: "upper"), .points)
+        XCTAssertEqual(GradingScale.suggested(region: nil, level: nil), .germany)
+    }
+
+    @MainActor
+    func testFollowUpOrder() throws {
+        let analysis = try demo()
+        let container = try ModelContainer(for: Correction.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let correction = Correction(analysis: analysis, photo: nil, learner: .hare)
+        container.mainContext.insert(correction)
+        XCTAssertEqual(FollowUp.nextStep(correction), .discuss)
+        correction.discussedAt = .now
+        correction.understoodAt = .now
+        XCTAssertEqual(FollowUp.nextStep(correction), .practice)
+        correction.practiceDone = [0, 1, 2]
+        XCTAssertEqual(correction.practiceOpen, 0)
+        XCTAssertEqual(FollowUp.nextStep(correction), .repeatLater)
+        // Wiederholen ist erst nach einer Woche dran.
+        XCTAssertFalse(FollowUp.isActionable(correction))
+        XCTAssertTrue(FollowUp.isActionable(correction, now: .now.addingTimeInterval(8 * 86_400)))
+        correction.repeatedAt = .now
+        XCTAssertTrue(FollowUp.isComplete(correction))
+    }
+
+    func testContextHasNoPersonalData() {
+        let context = AppRecipe.context(answers: OnboardingAnswers(values: ["role": "parent", "level": "primary"]))
+        XCTAssertEqual(Set(context.keys), ["role", "level"])
+    }
+}

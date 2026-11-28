@@ -1,0 +1,106 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+struct RootView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.modelContext) private var context
+    @State private var tab = "home"
+    @State private var showScan = false
+
+    var body: some View {
+        TabShell(
+            tabs: [
+                ShellTab(id: "home", title: T("tab.home"), systemImage: "tray.full") {
+                    HomeView(onScan: { showScan = true }, onShowAll: { tab = "folder" })
+                },
+                ShellTab(id: "folder", title: T("tab.folder"), systemImage: "folder") {
+                    FolderView(onScan: { showScan = true })
+                },
+                ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
+                    ProgressScreen(onScan: { showScan = true })
+                },
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
+                    ProfileScreen()
+                }
+            ],
+            selection: $tab,
+            scanLabel: T("scan.button"),
+            onScan: { showScan = true }
+        )
+        .badgeCelebration(store: badges)
+        .onAppear {
+            if let start = ScreenshotSupport.startTab { tab = start }
+            ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+        }
+        .fullScreenCover(isPresented: $showScan) {
+            ScanFlowView<CorrectionAnalysis, CorrectionResultView>(
+                config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
+                countsAsScan: { $0.isUsable },
+                onClose: { showScan = false }
+            ) { scan in
+                CorrectionResultView(
+                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    onRetake: scan.retake,
+                    onDone: { saved in
+                        if saved { tab = "home" }
+                        scan.close()
+                    }
+                )
+            }
+        }
+        .reviewPrompt(core: core, isBusy: showScan)
+        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+            guard wants else { return }
+            core.wantsImmediateScan = false
+            showScan = true
+        }
+    }
+}
+
+/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab folder`).
+@MainActor
+enum ScreenshotSupport {
+    static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+
+    static func demo() -> CorrectionAnalysis? {
+        guard let url = Bundle.main.url(forResource: "DemoCorrection", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(CorrectionAnalysis.self, from: data)
+    }
+
+    static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
+        guard UserDefaults.standard.bool(forKey: "seedDemo"),
+              ((try? context.fetchCount(FetchDescriptor<Correction>())) ?? 0) == 0,
+              let demo = demo() else { return }
+        // Fach, Thema, Tage zurück, erreichter Anteil, Nachbereitung (0 bis 4 Schritte erledigt)
+        let samples: [(Subject, String, Int, Double, Int)] = [
+            (.math, demo.topic, 0, demo.percent / 100, 1),
+            (.german, "Diktat: Wörter mit ie", 3, 0.78, 2),
+            (.math, "Schriftliche Addition", 9, 0.64, 4),
+            (.english, "Vocabulary: My family", 12, 0.9, 4),
+            (.math, "Einmaleins", 20, 0.55, 4),
+            (.german, "Nomen und Artikel", 24, 0.7, 4),
+            (.science, "Der Wasserkreislauf", 30, 0.85, 3)
+        ]
+        for sample in samples {
+            var analysis = demo
+            analysis.subject = sample.0.rawValue
+            analysis.topic = sample.1
+            let correction = Correction(analysis: analysis, photo: nil, learner: .hare)
+            correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
+            correction.pointsMax = 20
+            correction.pointsAwarded = (20 * sample.3 * 2).rounded() / 2
+            if sample.4 >= 1 { correction.discussedAt = correction.createdAt }
+            if sample.4 >= 2 { correction.understoodAt = correction.createdAt }
+            if sample.4 >= 3 { correction.practiceDone = Set(0..<analysis.practice.count) }
+            if sample.4 >= 4 { correction.repeatedAt = correction.createdAt }
+            context.insert(correction)
+        }
+        try? context.save()
+        let all = (try? context.fetch(FetchDescriptor<Correction>())) ?? []
+        Achievements.evaluate(corrections: all, badges: badges)
+        badges.justUnlocked = nil
+    }
+}
