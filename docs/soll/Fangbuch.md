@@ -12,6 +12,20 @@ Steckbrief: `docs/WELLE2.md`, Zeile 24. Gruppe der Messlatte: B6.
 (das US-Vorbild „Erkennung plus Fangregeln“) und weitere Angel-Apps nur als Suchtreffer; Reddit fehlt. Die Regeln
 der 16 Bundesländer selbst sind im Bericht nicht enthalten.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Fangbuch.md` (14 Apps, 17 Funktionen). Das Soll deckt 9 von 10
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Platzhirsch ALLE ANGELN (8.688 Bewertungen DE) ist eine Gemeinschaft; Statistik nur
+  nach öffentlichem Teilen. Gute private Fangbücher: LogIT, AngelStratege (10 bis 18 € im Jahr). Foto-Erkenner
+  fallen durch (Picture Fish DE geschrieben 2,2). Foto plus deutsche Schonmaße plus Fangbuch hat niemand.
+- **Ins Soll aufnehmen:** Wetter und Luftdruck zum Fang automatisch; eigene Vereinsregel eintragbar (Vorbild
+  Fangzeit); Köder und Montage als freie Felder; nie um Bewertung bitten, während jemand einträgt.
+- **Preis:** höchstens rund 20 € im Jahr, dazu Einmal-Kauf (Entscheidung Niels).
+- **Vorsprung laut Soll:** Ampel am Wasser (V1), Verwechslungshinweis (P3), Liste für den Verein (V4), privat (V2).
+- **Weglassen:** Gemeinschaft, Karte fremder Stellen, Ranglisten, KI-Ratgeber, Knoten-Lexikon, Händler-Links.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Anglerinnen und Angler in Deutschland, die am Wasser mit einem Fisch in der Hand wissen wollen: Welche Art

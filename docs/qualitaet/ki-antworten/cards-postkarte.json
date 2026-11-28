@@ -1,0 +1,85 @@
+{
+ "foto": {
+  "title": "File:Vintage Stuckey's Postcard.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vintage_Stuckey%27s_Postcard.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Vintage_Stuckey%27s_Postcard.jpg/1280px-Vintage_Stuckey%27s_Postcard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Keine Sammelkarte erkennbar; es wirkt wie eine alte Postkarte oder Werbekarte.",
+    "Kein klarer Hinweis auf ein Spiel-/Sportkarten-Layout."
+   ],
+   "summary": "Auf dem Foto ist keine typische Trading Card zu sehen, sondern sehr wahrscheinlich eine alte Postkarte/Ansichtskarte. Deshalb ist keine belastbare Kartenbestimmung oder Preisbewertung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da keine Sammelkarte aus einem Trading-Card-Spiel erkennbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Eher für Postkarten als für Trading Cards relevant."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Wenn überhaupt, dann nur als alte Ansichtskarte lokal sinnvoll."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine sinnvolle Grading-Einstufung, da es keine erkennbare Trading Card ist."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Authentizitätsprüfung für eine Trading Card möglich, da es vermutlich eine Postkarte ist."
+  },
+  "care_tips": [
+   "Trocken und flach lagern.",
+   "Nicht knicken oder beschreiben.",
+   "Bei Wert als Ansichtskarte in einer Hülle aufbewahren."
+  ],
+  "search_query": "Stuckey's Pecan Station postcard",
+  "note": "Die Aufnahme zeigt keine Trading Card, sondern sehr wahrscheinlich eine Postkarte."
+ }
+}

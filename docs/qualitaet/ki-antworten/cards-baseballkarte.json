@@ -8,11 +8,11 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "Cracker Jack Ball Players - Rickey, St. Louis-Americans",
-   "name_en": "Rickey, St. Louis-Americans",
+   "name": "RICKEY, St. Louis - Americana",
+   "name_en": "Rickey, St. Louis - Americana",
    "game": "sports",
    "set_name": "Cracker Jack Ball Players",
-   "set_code": "",
+   "set_code": "Cracker Jack",
    "number": "",
    "rarity": "",
    "variant": "",
@@ -21,67 +21,67 @@
   },
   "identification_confidence": "medium",
   "condition": {
-   "grade": "excellent",
+   "grade": "good",
    "centering": 6,
    "corners": 4,
-   "edges": 5,
-   "surface": 6,
+   "edges": 4,
+   "surface": 5,
    "flaws": [
-    "deutliche Alters- und Abnutzungsspuren",
-    "abgerundete Ecken",
-    "leichte Kantenabnutzung",
-    "Farb-/Druckalterung"
+    "deutliche Abnutzung an den Ecken",
+    "Kantenabrieb",
+    "sichtbare Oberflächenabnutzung",
+    "mögliche Verfärbung/Alterung"
    ],
-   "summary": "Das Bild ist ausreichend für eine grobe Identifikation, aber Details zu Nummer/Variante sind nicht sichtbar; der Zustand wirkt deutlich gebraucht, aber nicht stark beschädigt."
+   "summary": "Das Motiv passt zu einer Cracker Jack Ball Players-Karte von Rickey; ohne Rückseiten- oder Detailfoto bleibt die genaue Untervariante unsicher."
   },
   "price": {
-   "low": 200,
-   "typical": 400,
-   "high": 700,
+   "low": 60,
+   "typical": 140,
+   "high": 240,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "cardmarket",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 999,
-    "note": "Für diese frühe Sportkarte ist Cardmarket kaum relevant; dort findet man solche Karten selten."
+    "low": 40,
+    "typical": 90,
+    "high": 150,
+    "sell_days": 45,
+    "note": "Für Vintage-Sportkarten in Europa nur bedingt geeignet, Preise sind hier oft dünn."
    },
    {
     "marketplace": "ebay",
-    "low": 220,
-    "typical": 400,
-    "high": 750,
-    "sell_days": 60,
-    "note": "Ebay ist für Vintage-Sportkarten und seltene Einzelkarten meist der beste Vergleichsmarkt."
+    "low": 60,
+    "typical": 140,
+    "high": 240,
+    "sell_days": 30,
+    "note": "Am besten für seltene Vintage-Sportkarten mit internationaler Nachfrage."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 180,
-    "typical": 320,
-    "high": 550,
-    "sell_days": 120,
-    "note": "Privatverkauf lokal bringt oft weniger, kann aber für Sammler in Deutschland trotzdem funktionieren."
+    "low": 35,
+    "typical": 80,
+    "high": 140,
+    "sell_days": 60,
+    "note": "Lokaler Verkauf bringt meist weniger, kann aber Käufer ohne Versandkosten finden."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "PSA 3–4",
-   "graded_value": 0,
-   "reason": "Für ein professionelles Grading ist diese Karte nur bei höherem Wert sinnvoll; aus dem Bild wirkt sie eher im unteren Sammlerzustand."
+   "graded_value": 350,
+   "reason": "Eine professionelle Grading-Einreichung kann bei dieser alten Sportkarte sinnvoll sein, weil der Markt stark von Authentizität und Erhaltungszustand abhängt."
   },
   "authenticity": {
-   "concerns": true,
-   "note": "Die Authentizität lässt sich aus dem Foto nicht sicher bestätigen; bitte Druckbild, Kartonstärke, Rückseite und Alterung mit bekannten Originalen vergleichen."
+   "concerns": false,
+   "note": "Die Vorderseite wirkt stimmig, aber ohne Rückseite und bessere Detailfotos lassen sich Druck, Papier und Originalität nicht sicher prüfen."
   },
   "care_tips": [
-   "Nicht reinigen oder biegen; nur in eine passende Hülle legen.",
-   "Für Verkauf/Archivierung eine weiche Penny-Sleeve plus Toploader verwenden.",
-   "Vor Licht und Feuchtigkeit schützen, da die Karte sichtbar gealtert ist."
+   "In eine säurefreie Penny Sleeve und dann in eine feste Toploader-Hülle legen.",
+   "Vor Licht und Feuchtigkeit schützen, da die Karte bereits altersbedingt empfindlich wirkt.",
+   "Die Rückseite separat fotografieren, bevor du sie anbietest oder bewertest."
   ],
   "search_query": "Cracker Jack Rickey 1914",
-  "note": "Ohne Rückseite und ohne schärfere Nahaufnahme bleiben genaue Ausgabe und Echtheit unsicher."
+  "note": "Nur die Vorderseite ist sichtbar, daher sind genaue Untervariante und Zustand nur grob schätzbar."
  }
 }

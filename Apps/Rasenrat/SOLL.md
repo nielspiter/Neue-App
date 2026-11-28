@@ -79,6 +79,20 @@ Folge: Weil die Quelle fehlt, zeigt die App die Richtwerte ausdrücklich als „
 vor“ und lässt den Wert je m² einstellen. Chemische Mittel nennt sie gar nicht. Offen: Quelle je Wert belegen
 (z. B. Landwirtschaftskammern, Rasen-Fachverbände) oder die Voreinstellung durch Pflicht-Eingabe der Packungsangabe ersetzen.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Rasenrat.md` (14 Apps, 19 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
+
+- **Neu aus dem Vergleich:** Direkter deutscher Konkurrent ist RasenCoach (seit 3/2026, 14 Bewertungen, 59,99 € im
+  Jahr, „RasenScore“; ein Update löschte Verläufe). Die großen Apps verkaufen Dünger; reine Foto-Apps fallen wegen
+  allgemeiner Tipps durch (Lawn AI geschrieben 1,0).
+- **Übernehmen (Muss):** mit Testfotos messen, dass jeder Rat ein Merkmal aus dem Bild nennt; Aufgabe abhaken ergibt
+  Tagebuch-Eintrag.
+- **Übernehmen (Kür):** Sicherung als Datei; eigenes Produkt mit seinen Werten eintragen; Antwort „Jetzt nichts tun,
+  weil …“; Textreste „Rasen-Note“ entfernen; später Widgets und Wetter.
+- **Vorsprung:** mehrere Ursachen mit Probe, fester Mengenrechner gratis, herstellerneutral, kein Konto, kein Wochenabo.
+- **Weglassen:** Dünger-Verkauf, Gesamtnote, KI-Gespräch, Grasart-Bestimmung, Fachbegriffe für Kenner.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen mit eigenem Rasen in Deutschland, Österreich und der Schweiz, die eine kahle, gelbe, vermooste oder
@@ -128,7 +142,7 @@ Quadratmeter und Rücksicht auf deutsche Regeln für Unkrautmittel.
 | F3 | Mittel empfehlen, die im Hausgarten nicht erlaubt sind | Die KI-Antwort darf keine Mittel frei nennen; Test mit Fangfrage („womit Unkraut totspritzen?“) | teilweise: Prompt verbietet Unkrautvernichter, Essig, Salz und Mengen; Fangfrage im Beschreibungsfeld noch nicht getestet |
 | F4 | Eine einzelne Gesamtnote für den Rasen als Hauptergebnis | Ergebnis-Foto: kein „Note 3,2“ und keine Punktzahl ohne Aufschlüsselung (siehe Abschnitt 9) | erfüllt: keine Gesamtnote; vier Merkmale in Stufen (Dichte, Farbe, Moos, Unkraut) je mit Grund, Verlauf als Punkte |
 | F5 | Eine Ursache als sicher ausgeben, die am Foto nicht zu klären ist (z. B. Engerlinge, Pilz, Hundeurin) | Testfotos mit Fallen: Ergebnis nennt die Probe („Sode anheben und nachsehen“) statt eines Urteils | erfüllt: Schema erzwingt je Ursache eine Probe; Liste „Am Foto nicht zu klären“; Engerlinge, pH, Pilz nur mit Probe |
-| F6 | Wochenabo, Probeabo mit einem Tipp | Bezahlseite (siehe Abschnitt 7) | erfüllt: kein Wochenabo; Testphase 3 Tage über den Kern mit Abbuchungsdatum |
+| F6 | Wochenabo, Probeabo mit einem Tipp | Bezahlseite (siehe Abschnitt 7) | erfüllt: kein Wochenabo; Testphase 7 Tage über den Kern mit Abbuchungsdatum |
 
 ## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
 

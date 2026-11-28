@@ -38,7 +38,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "rasenrat.premium.yearly",
             monthlyID: "rasenrat.premium.monthly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/rasenrat/privacy.html")!,

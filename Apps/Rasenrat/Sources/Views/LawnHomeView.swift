@@ -35,11 +35,18 @@ struct LawnHomeView: View {
                        let step = MainStep.make(analysis: analysis, profile: profile, month: month, southern: Hemisphere.isSouthern()) {
                         MainStepCard(step: step, area: Int(profile.area)).rise(appeared, delay: 0.05)
                     }
+                    if latest?.analysis?.traits.allGood == true {
+                        Label(T("step.rest"), systemImage: "checkmark.seal.fill")
+                            .font(theme.font(.subheadline)).foregroundStyle(.primary)
+                            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                            .cardSurface()
+                    }
                     actions.rise(appeared, delay: 0.05)
                     monthCard.rise(appeared, delay: 0.1)
                     if lawnChecks.count >= 2 { historyCard.rise(appeared, delay: 0.15) }
                     if !Spots.names(checks).isEmpty { spotsSection.rise(appeared, delay: 0.15) }
                     if !checks.isEmpty { history.rise(appeared, delay: 0.2) }
+                    if !marks.isEmpty { diary.rise(appeared, delay: 0.2) }
                     Label(T("home.neutral"), systemImage: "hand.thumbsup.fill")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
@@ -178,6 +185,25 @@ struct LawnHomeView: View {
                     .cardSurface()
                 }
                 .buttonStyle(.plain)
+            }
+        }
+    }
+
+    /// Tagebuch: jede abgehakte Aufgabe mit Datum.
+    private var diary: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(T("home.diary"), trailing: "\(marks.count)")
+            ForEach(marks.sorted { $0.date > $1.date }.prefix(8)) { mark in
+                let taskID = mark.key.split(separator: "-").dropLast().joined(separator: "-")
+                HStack(spacing: 10) {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
+                    Text(T("care.\(taskID)")).font(theme.font(.subheadline))
+                    Spacer()
+                    Text(mark.date.formatted(date: .abbreviated, time: .omitted))
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
+                .padding(12)
+                .cardSurface()
             }
         }
     }

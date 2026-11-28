@@ -13,7 +13,7 @@ benutzen wollen oder dürfen.
 | Ordner / Anzeigename | `Apps/Rasenrat` / „Rasenrat“ |
 | Bundle-ID | `com.nielspiter.rasenrat` |
 | Proxy-ID | `lawn` (`proxy/src/recipes/lawn.ts`) |
-| Abos | `rasenrat.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `rasenrat.premium.monthly` (4,99 €). Bewusst kein Wochenabo (Marktbericht 06: Erkennungszeichen der Billig-Klone) |
+| Abos | `rasenrat.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `rasenrat.premium.monthly` (4,99 €). Bewusst kein Wochenabo (Marktbericht 06: Erkennungszeichen der Billig-Klone) |
 | Gratis | 3 Prüfungen (unbrauchbare Fotos zählen nicht) |
 | Aufbau | Menü mit großem Mittelknopf, Fragebogen mit Zähler „2 von 7“, Kacheln, Titel mittig, Fragen → Rasenplan → App, Bezahlseite „Vergleich“, Analyse mit Scan-Strahl, Rahmen hochkant, Fahrplan als Karten, Karten gefüllt, Knöpfe eckig einfarbig, Hintergrund gruppiert, Schrift Serif/extra fett |
 | Farben | Moosgrün `#3B6E22`, Stroh-Gold `#D4A72C` |

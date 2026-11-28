@@ -294,3 +294,5 @@
 "badge.all_good" = "All good";
 "badge.all_good.d" = "Density, colour, moss and weeds all good";
 "demo.spot" = "By the fence";
+"home.diary" = "Diary";
+"step.rest" = "Nothing to do right now: density, colour, moss and weeds are all good. Keep following the calendar.";
