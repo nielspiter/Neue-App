@@ -39,6 +39,14 @@ struct DiaryView: View {
                                             Text("\(meal.kcal.whole) kcal").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                                         }
                                     }
+                                    .swipeActions(edge: .leading) {
+                                        Button {
+                                            repeatMeal(meal, in: context)
+                                        } label: {
+                                            Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                                        }
+                                        .tint(theme.accent)
+                                    }
                                 }
                                 .onDelete { offsets in
                                     for index in offsets { context.delete(entry.meals[index]) }
@@ -102,6 +110,16 @@ struct MealDetailView: View {
                         }
                     }
                 }
+            }
+            Section {
+                Button {
+                    repeatMeal(meal, in: context)
+                    dismiss()
+                } label: {
+                    Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                }
+            } footer: {
+                Text(T("meal.again.hint"))
             }
             Section {
                 Button(T("common.delete"), role: .destructive) {

@@ -21,7 +21,7 @@ enum Recipe {
             shell: .dock,
             onboardingProgress: .bar,
             onboardingOptions: .rows,
-            entry: .planThenPaywall,
+            entry: .planThenMain,
             paywall: .timeline,
             discovery: .beam,
             captureFrame: .corners,

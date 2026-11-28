@@ -53,4 +53,50 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(analysis.items.count, 4)
         XCTAssertEqual(analysis.total.kcal, analysis.items.reduce(0) { $0 + $1.kcal }, accuracy: 1)
     }
+
+    func testOlderAnswerWithoutNewFieldsStillDecodes() throws {
+        let json = #"{"is_food":true,"meal_name":"Toast","items":[],"total":{"kcal":200,"protein_g":5,"carbs_g":30,"fat_g":5},"confidence":"high","gain_tip":"","note":""}"#
+        let analysis = try JSONDecoder().decode(MealAnalysis.self, from: Data(json.utf8))
+        XCTAssertFalse(analysis.mixedDish)
+        XCTAssertEqual(analysis.hiddenFat, "possible")
+    }
+
+    func testRangeIsWiderWhenUnsureOrMixed() {
+        let sure = MealEstimate.range(kcal: 700, confidence: .high, mixedDish: false)
+        let unsure = MealEstimate.range(kcal: 700, confidence: .low, mixedDish: false)
+        let mixed = MealEstimate.range(kcal: 700, confidence: .high, mixedDish: true)
+        XCTAssertLessThan(sure.low, 700)
+        XCTAssertGreaterThan(sure.high, 700)
+        XCTAssertGreaterThan(unsure.high - unsure.low, sure.high - sure.low)
+        XCTAssertGreaterThan(mixed.high - mixed.low, sure.high - sure.low)
+        // Auf 10 kcal gerundet: keine Scheingenauigkeit.
+        XCTAssertEqual(sure.low.truncatingRemainder(dividingBy: 10), 0)
+        XCTAssertEqual(sure.high.truncatingRemainder(dividingBy: 10), 0)
+    }
+
+    func testHiddenFatAddsOilCalories() {
+        XCTAssertEqual(HiddenFat.none.extraKcal, 0)
+        XCTAssertEqual(HiddenFat.little.extraKcal, 90)
+        XCTAssertEqual(HiddenFat.lot.extraFat, 20)
+    }
+
+    func testFillUpSuggestionsFitTheGap() {
+        let ideas = FillUpFood.suggestions(remainingKcal: 500, remainingProtein: 10, appetite: nil)
+        XCTAssertFalse(ideas.isEmpty)
+        XCTAssertLessThanOrEqual(ideas.count, 3)
+        XCTAssertTrue(ideas.allSatisfy { $0.kcal <= 650 })
+        XCTAssertTrue(FillUpFood.suggestions(remainingKcal: 40, remainingProtein: 0, appetite: nil).isEmpty)
+        // Gleiche Lücke, gleiche Vorschläge.
+        XCTAssertEqual(ideas, FillUpFood.suggestions(remainingKcal: 500, remainingProtein: 10, appetite: nil))
+    }
+
+    func testSmallAppetitePrefersEasyFoods() {
+        let ideas = FillUpFood.suggestions(remainingKcal: 900, remainingProtein: 40, appetite: "hard")
+        XCTAssertTrue(ideas.allSatisfy(\.easy))
+    }
+
+    func testPlanKeepsAppetiteAnswer() {
+        let plan = GainPlan.make(from: answers(["weight": "60", "height": "175", "appetite": "hard"]))
+        XCTAssertEqual(plan.appetite, "hard")
+    }
 }

@@ -26,6 +26,7 @@ struct TodayView: View {
                     header
                     goalCard
                     nextStepCard
+                    fillUpCard
                     mealsSection
                     MedicalDisclaimer().padding(.top, 8)
                 }
@@ -143,6 +144,50 @@ struct TodayView: View {
         }
     }
 
+    /// Zwei bis drei Ideen, die offene Menge zu füllen, mit Zahlen aus einer festen Liste (Soll V1).
+    @ViewBuilder
+    private var fillUpCard: some View {
+        let remaining = kcalTarget - totals.kcal
+        let ideas = FillUpFood.suggestions(
+            remainingKcal: remaining,
+            remainingProtein: proteinTarget - totals.protein,
+            appetite: planStore.plan?.appetite
+        )
+        if !todayMeals.isEmpty, !ideas.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("fill.title", Int(MealEstimate.rounded(remaining))))
+                        .font(theme.font(.headline, weight: .bold))
+                    if planStore.plan?.appetite == "hard" {
+                        Text(T("fill.smallAppetite")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    ForEach(ideas) { food in
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(food.name).font(theme.font(.subheadline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("+\(food.kcal.whole) kcal · +\(food.protein.whole) g \(T("macro.proteinShort"))")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button {
+                                context.insert(Meal(name: food.name, kcal: food.kcal, protein: food.protein))
+                                try? context.save()
+                                Haptics.success()
+                            } label: {
+                                Image(systemName: "plus.circle.fill").font(.title2)
+                            }
+                            .foregroundStyle(theme.accent)
+                            .accessibilityLabel(T("fill.add", food.name))
+                        }
+                    }
+                    SourceNote(.calculated, source: T("fill.source"))
+                }
+            }
+        }
+    }
+
     private var mealsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(T("today.meals"), trailing: todayMeals.isEmpty ? nil : T("today.mealsCount", todayMeals.count))
@@ -159,6 +204,11 @@ struct TodayView: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
+                        Button {
+                            repeatMeal(meal, in: context)
+                        } label: {
+                            Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                        }
                         Button(role: .destructive) {
                             context.delete(meal)
                         } label: {
@@ -168,6 +218,17 @@ struct TodayView: View {
                 }
             }
         }
+    }
+}
+
+extension View {
+    /// Gleiche Mahlzeit noch einmal eintragen, mit heutiger Uhrzeit (Messlatte B1.3).
+    @MainActor
+    func repeatMeal(_ meal: Meal, in context: ModelContext) {
+        context.insert(Meal(name: meal.name, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat,
+                            confidence: meal.confidence, photo: meal.photo, items: meal.items))
+        try? context.save()
+        Haptics.success()
     }
 }
 

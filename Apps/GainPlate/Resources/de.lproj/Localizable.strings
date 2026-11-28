@@ -22,7 +22,7 @@
 "q.welcome.sub" = "Fotografiere dein Essen, GainPlate schätzt Kalorien und Eiweiß und zeigt dir, was heute noch fehlt.";
 "q.welcome.b1" = "Ein Foto statt Abwiegen und Suchen";
 "q.welcome.b2" = "Ein Plan, der zu deinem Körper und Training passt";
-"q.welcome.b3" = "Deine Daten bleiben auf deinem iPhone";
+"q.welcome.b3" = "Plan, Tagebuch und Gewicht bleiben auf deinem iPhone; Essensfotos werden nur zur Schätzung kurz übertragen";
 "q.goal.title" = "Was ist dein Ziel?";
 "q.goal.muscle" = "Muskeln aufbauen";
 "q.goal.muscle.sub" = "Langsam zunehmen, möglichst viel davon Muskeln";
@@ -109,9 +109,6 @@
 
 /* Ergebnis */
 "result.name" = "Name der Mahlzeit";
-"result.conf.high" = "Hohe Sicherheit";
-"result.conf.medium" = "Mittlere Sicherheit";
-"result.conf.low" = "Grobe Schätzung";
 "result.portion" = "Portion anpassen";
 "result.portion.hint" = "Hast du mehr oder weniger gegessen? Verschiebe den Regler.";
 "result.tip" = "Tipp für mehr";
@@ -121,12 +118,12 @@
 "result.share" = "Teilen";
 "result.done" = "Fertig";
 "result.notFood.title" = "Kein Essen erkannt";
-"result.notFood.body" = "Auf dem Foto haben wir kein Essen gefunden. Versuch es mit einem neuen Foto von deinem Teller.";
+"result.notFood.body" = "Auf dem Foto haben wir kein Essen gefunden. Fotografiere deinen Teller von schräg oben, mit etwas Licht. Dieses Foto zählt nicht als Analyse.";
 
 /* Heute */
 "today.streak" = "%d Tage";
 "today.free" = "%d gratis";
-"today.kcalLeft" = "kcal übrig";
+"today.kcalLeft" = "kcal noch offen";
 "today.meals" = "Heute gegessen";
 "today.mealsCount" = "%d Mahlzeiten";
 "today.empty.title" = "Noch nichts erfasst";
@@ -218,5 +215,36 @@
 "badge.gained_1.d" = "Das erste Kilo geschafft";
 "badge.goal_reached" = "Ziel erreicht";
 "badge.goal_reached.d" = "Wunschgewicht erreicht";
-"result.notFood.free" = "Dieses Foto zählt nicht als Analyse.";
-"result.notFood.retake" = "Neues Foto machen";
+
+/* Runde 1 nach Messlatte: Spanne, Fett-Frage, Ergänzen, Auffüllen */
+"result.range.caption" = "Kalorien, geschätzt";
+"result.mixed" = "Gemischtes Gericht: Zutaten sind schwer zu trennen, deshalb ist die Spanne breiter.";
+"result.items.hint" = "Antippen zum Abwählen";
+"fat.question" = "War Öl, Butter oder Soße dabei?";
+"fat.hint" = "Fett sieht man auf Fotos kaum. Ein Esslöffel Öl sind rund 90 kcal.";
+"fat.hint.likely" = "Sieht gebraten, cremig oder mit Soße aus. Fett sieht man auf Fotos kaum: Ein Esslöffel Öl sind rund 90 kcal.";
+"fat.none" = "Nein";
+"fat.little" = "Etwas";
+"fat.lot" = "Viel";
+"fat.item" = "Öl, Butter oder Soße";
+"correct.title" = "Mahlzeit ergänzen";
+"correct.meal" = "Was war es?";
+"correct.items" = "Zutaten und Mengen";
+"correct.items.ph" = "z. B. Nudeln 250 g, Pesto 2 EL";
+"correct.open" = "Etwas stimmt nicht? Ergänzen und neu schätzen";
+"fill.title" = "So füllst du die %d kcal";
+"fill.smallAppetite" = "Du wirst schnell satt: Getränke und Knabberzeug gehen leichter als eine große Mahlzeit.";
+"fill.add" = "%@ eintragen";
+"fill.source" = "feste GainPlate-Liste, übliche Portionen";
+"fill.shake" = "Zunehm-Shake (Milch, Banane, Haferflocken, Erdnussbutter)";
+"fill.milk" = "Glas Vollmilch";
+"fill.nuts" = "Handvoll Nüsse";
+"fill.oil" = "1 EL Olivenöl über das Essen";
+"fill.pbtoast" = "Toast mit Erdnussbutter";
+"fill.skyr" = "Skyr mit Honig";
+"fill.trail" = "Studentenfutter";
+"fill.cheesebread" = "Käsebrot";
+"fill.eggs" = "Zwei Rühreier";
+"fill.banana" = "Banane";
+"meal.again" = "Noch einmal eintragen";
+"meal.again.hint" = "Trägt dieselbe Mahlzeit mit der jetzigen Uhrzeit neu ein, ohne neues Foto.";

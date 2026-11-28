@@ -12,6 +12,9 @@ export const recipe: AnalysisRecipe = {
     items: arr(obj({ name: str, grams: num, ...nutrients })),
     total: obj(nutrients),
     confidence: oneOf("low", "medium", "high"),
+    confidence_reason: str,
+    mixed_dish: bool,
+    hidden_fat: oneOf("unlikely", "possible", "likely"),
     gain_tip: str,
     note: str,
   }),
@@ -21,10 +24,14 @@ Rules:
 - Be realistic. Use typical restaurant/home portions when unsure and use visible cues (plate size, cutlery, packaging) to judge size.
 - If the photo shows no food or drink, set is_food to false, use empty items and zero totals.
 - total must equal the sum of the items.
-- confidence: "high" only if items and portions are clearly visible; "low" if guessing a lot.
+- confidence: "high" only if items and portions are clearly visible; "low" if guessing a lot. Mixed dishes (stew, casserole, curry, pasta with sauce, burrito, salad with dressing) are never "high".
+- confidence_reason: one short sentence on why you chose this confidence (what is clearly visible, what is hidden).
+- mixed_dish: true if the ingredients are mixed or covered so that single items and portions cannot be seen separately.
+- hidden_fat: how likely invisible fat is in or on the food (cooking oil, butter, cream, dressing, sauce): "likely" for fried, sauteed, creamy or dressed food; "unlikely" only for plain items like fruit, bread without spread, plain yoghurt. Do not add a guess for hidden fat to the items; the app asks the user.
+- Never claim more than the photo shows. If you cannot see an ingredient, do not invent it.
 - gain_tip: one short, friendly, practical idea to add calories or protein to this meal (e.g. "Add a glass of milk: +130 kcal, +7 g protein"). Never suggest restriction, skipping meals, compensation or anything medical. No supplements other than ordinary foods.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
-- Write meal_name, item names, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
+- Write meal_name, item names, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
     const lines = ["Estimate this meal."];
     if (ctx.description) lines.push(`The user describes it as: "${ctx.description}".`);

@@ -55,9 +55,45 @@ struct MealAnalysis: Codable, Equatable {
     var confidence: String
     var gainTip: String
     var note: String
+    /// Gemischtes Gericht (Eintopf, Auflauf, Soße darüber): Zutaten schwer zu trennen, Spanne wird breiter.
+    var mixedDish: Bool
+    /// Wie wahrscheinlich unsichtbares Fett (Öl, Butter, Soße) dabei ist: "unlikely", "possible", "likely".
+    var hiddenFat: String
+    /// Ein kurzer Grund für die Sicherheitsstufe ("Portion gut erkennbar, Soße verdeckt den Reis").
+    var confidenceReason: String
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", mealName = "meal_name", items, total, confidence, gainTip = "gain_tip", note
+        case mixedDish = "mixed_dish", hiddenFat = "hidden_fat", confidenceReason = "confidence_reason"
+    }
+
+    init(isFood: Bool, mealName: String, items: [MealItem], total: Nutrients, confidence: String,
+         gainTip: String, note: String, mixedDish: Bool = false, hiddenFat: String = "possible", confidenceReason: String = "") {
+        self.isFood = isFood
+        self.mealName = mealName
+        self.items = items
+        self.total = total
+        self.confidence = confidence
+        self.gainTip = gainTip
+        self.note = note
+        self.mixedDish = mixedDish
+        self.hiddenFat = hiddenFat
+        self.confidenceReason = confidenceReason
+    }
+
+    /// Neue Felder sind optional, damit ältere gespeicherte Antworten und das Demo-Ergebnis weiter lesbar sind.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isFood = try c.decode(Bool.self, forKey: .isFood)
+        mealName = try c.decodeIfPresent(String.self, forKey: .mealName) ?? ""
+        items = try c.decodeIfPresent([MealItem].self, forKey: .items) ?? []
+        total = try c.decodeIfPresent(Nutrients.self, forKey: .total) ?? .zero
+        confidence = try c.decodeIfPresent(String.self, forKey: .confidence) ?? "low"
+        gainTip = try c.decodeIfPresent(String.self, forKey: .gainTip) ?? ""
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        mixedDish = try c.decodeIfPresent(Bool.self, forKey: .mixedDish) ?? false
+        hiddenFat = try c.decodeIfPresent(String.self, forKey: .hiddenFat) ?? "possible"
+        confidenceReason = try c.decodeIfPresent(String.self, forKey: .confidenceReason) ?? ""
     }
 }
 

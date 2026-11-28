@@ -22,7 +22,7 @@
 "q.welcome.sub" = "Snap your food, GainPlate estimates calories and protein and shows what you still need today.";
 "q.welcome.b1" = "One photo instead of weighing and searching";
 "q.welcome.b2" = "A plan that fits your body and training";
-"q.welcome.b3" = "Your data stays on your iPhone";
+"q.welcome.b3" = "Plan, diary and weight stay on your iPhone; meal photos are only sent briefly for the estimate";
 "q.goal.title" = "What's your goal?";
 "q.goal.muscle" = "Build muscle";
 "q.goal.muscle.sub" = "Gain slowly, as much muscle as possible";
@@ -109,9 +109,6 @@
 
 /* Result */
 "result.name" = "Meal name";
-"result.conf.high" = "High confidence";
-"result.conf.medium" = "Medium confidence";
-"result.conf.low" = "Rough estimate";
 "result.portion" = "Adjust portion";
 "result.portion.hint" = "Ate more or less? Move the slider.";
 "result.tip" = "Tip for more";
@@ -121,12 +118,12 @@
 "result.share" = "Share";
 "result.done" = "Done";
 "result.notFood.title" = "No food found";
-"result.notFood.body" = "We couldn't find any food in this photo. Try a new photo of your plate.";
+"result.notFood.body" = "We couldn't find any food in this photo. Shoot your plate from slightly above with some light. This photo does not count as a scan.";
 
 /* Today */
 "today.streak" = "%d days";
 "today.free" = "%d free";
-"today.kcalLeft" = "kcal left";
+"today.kcalLeft" = "kcal still to go";
 "today.meals" = "Eaten today";
 "today.mealsCount" = "%d meals";
 "today.empty.title" = "Nothing logged yet";
@@ -218,5 +215,36 @@
 "badge.gained_1.d" = "Your first kilo gained";
 "badge.goal_reached" = "Goal reached";
 "badge.goal_reached.d" = "Reached your goal weight";
-"result.notFood.free" = "This photo does not count as a scan.";
-"result.notFood.retake" = "Take a new photo";
+
+/* Runde 1 nach Messlatte: Spanne, Fett-Frage, Ergänzen, Auffüllen */
+"result.range.caption" = "Calories, estimated";
+"result.mixed" = "Mixed dish: ingredients are hard to tell apart, so the range is wider.";
+"result.items.hint" = "Tap to leave out";
+"fat.question" = "Was there oil, butter or sauce?";
+"fat.hint" = "Fat barely shows on photos. One tablespoon of oil is about 90 kcal.";
+"fat.hint.likely" = "Looks fried, creamy or sauced. Fat barely shows on photos: one tablespoon of oil is about 90 kcal.";
+"fat.none" = "No";
+"fat.little" = "Some";
+"fat.lot" = "A lot";
+"fat.item" = "Oil, butter or sauce";
+"correct.title" = "Add details";
+"correct.meal" = "What was it?";
+"correct.items" = "Ingredients and amounts";
+"correct.items.ph" = "e.g. pasta 250 g, pesto 2 tbsp";
+"correct.open" = "Something off? Add details and re-estimate";
+"fill.title" = "How to fill the %d kcal";
+"fill.smallAppetite" = "You get full quickly: drinks and snacks go down easier than a big meal.";
+"fill.add" = "Log %@";
+"fill.source" = "fixed GainPlate list, typical portions";
+"fill.shake" = "Weight-gain shake (milk, banana, oats, peanut butter)";
+"fill.milk" = "Glass of whole milk";
+"fill.nuts" = "Handful of nuts";
+"fill.oil" = "1 tbsp olive oil over your food";
+"fill.pbtoast" = "Toast with peanut butter";
+"fill.skyr" = "Skyr with honey";
+"fill.trail" = "Trail mix";
+"fill.cheesebread" = "Cheese sandwich";
+"fill.eggs" = "Two scrambled eggs";
+"fill.banana" = "Banana";
+"meal.again" = "Log again";
+"meal.again.hint" = "Logs the same meal again at the current time, no new photo needed.";
