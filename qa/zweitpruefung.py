@@ -97,7 +97,7 @@ def main():
         pfad = "docs/qualitaet/kosten.md"
         if not os.path.exists(pfad):
             with open(pfad, "w", encoding="utf-8") as f:
-                f.write("# Kostenprotokoll OpenAI-Testläufe (Deckel: 10 € im Monat insgesamt)\n\n"
+                f.write("# Kostenprotokoll OpenAI-Testläufe (Deckel: 50 € im Monat insgesamt)\n\n"
                         "| Datum | Zweck | Aufrufe | geschätzt |\n| --- | --- | --- | --- |\n")
         with open(pfad, "a", encoding="utf-8") as f:
             f.write(f"| {heute} | Zweitprüfung Bildschirmfotos | {n} | {summe:.2f} $ |\n")

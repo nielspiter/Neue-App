@@ -2,6 +2,16 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 19:50 Wien (Messlatte 3.0)
+- **Messlatte 3.0** (`docs/MESSLATTE.md`, Abschnitt „Fassung 3.0“). Neu je App in SOLL.md bzw. APP.md:
+  1. **Freigabetest**: „Erkennbar / Schluss / Sperrfehler / Zielwert“; „nicht beurteilbar“ ist ein richtiges Ergebnis.
+  2. **Ein enger, prüfbarer Anspruch** statt „besser als der Beste“, mit der stärksten Alternative (auch kostenlos oder ohne App).
+  3. **Datenblatt**: jedes Feld, das das Gerät verlässt; urteilsfärbende Angaben nicht mitsenden.
+  4. **Bedarfsblatt**: wer zahlt wofür, wie oft, Abo oder Einmalkauf.
+  5. **Tabellen** mit Quelle, Stand und Ablaufdatum.
+- Alle bisherigen Punktzahlen gelten als „nicht nach Fassung 3.0 bewertet“ und geben nichts frei.
+- CLAUDE.md-Regel jetzt: Nutzerdaten „nur lokal gespeichert“.
+
 ## 28.11.2026, 19:25 Wien (b73a74e)
 - **Messlatte 2.1** (`docs/MESSLATTE.md`): Pflicht-Belegfotos je App. „Steht im Code“ zählt nicht als erfüllt.
   Der Prüf-Strang „Apps unabhängig gegenprüfen“ hat Welle-2-Selbstnoten um 15 bis 25 Punkte gesenkt
