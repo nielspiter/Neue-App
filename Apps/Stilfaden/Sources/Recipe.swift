@@ -48,7 +48,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "stilfaden.premium.yearly",
             monthlyID: "stilfaden.premium.monthly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/stilfaden/privacy.html")!,

@@ -268,7 +268,7 @@ Spiegel. Prüfbar an: Zeit bis zum Outfit, Anteil getragener Schläfer nach 30 T
   unbegrenzte Outfit- und Teile-Checks; Schrank, Kombis, Statistik, Kosten pro Tragen und Export bleiben frei.
 - **Wie oft:** täglicher Anlass (Anziehen), Checks eher wöchentlich und beim Eintragen neuer Teile.
 - **Heutige Alternative und Kosten:** Alta, Whering, Acloset kostenlos mit Grenzen; ChatGPT-Foto gratis ohne Schrank.
-- **Modell:** Abo Monat oder Jahr, kein Wochenabo, 3 Gratis-Checks; Einmalkauf denkbar, falls Abo-Bereitschaft fehlt.
+- **Modell:** Abo Monat oder Jahr, 7 Tage gratis testen, kein Wochenabo, 3 Gratis-Checks ohne Testphase; Einmalkauf denkbar, falls Abo-Bereitschaft fehlt.
 - **Zurückstellen, wenn:** im Blindvergleich nicht besser als Alta bei Kombis aus eigenem Schrank, oder Sperrfehler 1
   im Freigabetest auftritt.
 

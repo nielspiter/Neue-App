@@ -10,7 +10,7 @@ Fehlkäufe machen wollen.
 |---|---|
 | Bundle-ID | `com.nielspiter.stilfaden` |
 | Proxy-ID | `outfit` (`proxy/src/recipes/outfit.ts`) |
-| Abos | `stilfaden.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `stilfaden.premium.monthly` (5,99 €), `stilfaden.premium.weekly` (2,49 €) |
+| Abos | `stilfaden.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `stilfaden.premium.monthly` (5,99 €); kein Wochenabo |
 | Gratis | 3 Checks (Outfit oder Einzelteil) |
 | Aufbau | Leiste mit großem Mittelknopf, Fragebogen mit Abschnitten und mittig, Zeilen-Antworten, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Checks, Messlatte A1), Bezahlseite „Spotlight“, Analyse mit Ringen, Kamera ohne Rahmen, Fahrplan als Karten, Karten mit Schatten, Knöpfe als Kapsel einfarbig, getönter Hintergrund, Serifenschrift halbfett |
 | Farben | Pflaume `#712D61`, Safran `#D99A2B` |
