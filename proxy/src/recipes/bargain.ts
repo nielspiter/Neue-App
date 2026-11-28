@@ -73,8 +73,6 @@ Write all text in ${languageName(language)}. Keep brand and model names as they 
       `Judge this second-hand offer for a private buyer in ${market.country}. Use ${market.currency} for market and resale prices and set market.currency to "${market.currency}".`,
     ];
     if (ctx.description) lines.push(`The buyer adds: "${ctx.description}".`);
-    if (ctx.purpose) lines.push(`The buyer's purpose: ${ctx.purpose}.`);
-    if (ctx.place) lines.push(`Where the offer was found: ${ctx.place}.`);
     return lines.join("\n");
   },
 };

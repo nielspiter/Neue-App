@@ -98,17 +98,9 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.detail"), hint: T("scan.extra.detail.hint"))
             ],
             consentNote: T("scan.consent"),
-            context: {
-                var context: [String: String] = [:]
-                switch purpose(answers) {
-                case .own: context["purpose"] = "buying it for personal use, wants a fair price"
-                case .resale: context["purpose"] = "buying it to resell it with profit"
-                case .both: context["purpose"] = "personal use, but resale value matters too"
-                }
-                let places = answers.list("places")
-                if !places.isEmpty { context["place"] = places.joined(separator: ", ") }
-                return context
-            }
+            // Datenblatt (APP.md): Zweck und Fundorte bleiben auf dem iPhone, damit sie die
+            // Preisschätzung nicht färben. Nur Foto, Beschreibung, Land und Sprache gehen hinaus.
+            context: { [:] }
         )
     }
 

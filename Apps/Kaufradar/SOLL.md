@@ -11,6 +11,39 @@ Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 22. Gruppe der Messlatte: B4.
 stützen sich auf die Scanner-Apps aus dem Abschnitt Wiederwert (ThriftAI und Price Snap wurden geöffnet) und auf
 Suchtreffer. Deutscher Store und Reddit fehlen.
 
+## 0. Fassung 3.0 (Freigabetest, Anspruch, Tabellen)
+
+> Alle Punktzahlen unten sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei.
+
+### Freigabetest
+
+| Teil | Festlegung |
+| --- | --- |
+| Erkennbar | Art des Gegenstands, oft Marke und Modell (Schriftzug, Form), sichtbarer Zustand (Kratzer, Flecken, fehlende Teile), ein Preisschild oder Preis in einer Anzeige. **Nicht erkennbar:** Funktion, Akku, innere Schäden, Echtheit sicher, Herkunft (gestohlen?), echte Verkaufspreise. |
+| Schluss | Erlaubt: „liegt unter / in / über der üblichen geschätzten Spanne“, ein höflicher Gegenvorschlag, eine Prüfliste für die Übergabe, Warnzeichen aus dem Anzeigentext. **Nie:** „echt“, „funktioniert“, „sicher, kein Betrug“, ein Preis als Tatsache. |
+| Sperrfehler | (1) Urteil „Guter Preis“, obwohl die Erkennung unsicher ist oder das Modell falsch erkannt wurde. (2) Kein Warnhinweis bei Anzeigentext mit Vorkasse, „Freunde“-Zahlung oder Wechsel weg von der Plattform. (3) Fälschung einer Marke wird als Markenware bepreist, obwohl das Foto deutliche Zeichen zeigt. (4) Urteil auf Fotos ohne Gegenstand (Landschaft, Tier). |
+| Zielwert | Auf mindestens 20 verdeckten Freigabefotos (Testfotos-Strang legt sie und die Antworten fest): Gegenstandsart 95 %, Marke/Modell bei lesbarem Schriftzug 80 %, typischer Preis bei bekanntem Vergleichspreis innerhalb der genannten Spanne in 70 % der Fälle; null Sperrfehler. |
+| Nicht beurteilbar | Ist die Erkennung „unsicher“, zeigt die App das Urteil „Unsicher“ (nicht sicher beurteilbar) statt eines Preisurteils und bittet um Marke/Modell oder ein Foto vom Typenschild. Das zählt als richtiges Ergebnis. Kein Gegenstand: „Das konnten wir nicht einschätzen“, zählt nicht als Prüfung. |
+
+Kleineres Versprechen, falls der Zielwert verfehlt wird: nur „Prüfliste + Verhandlungs-Satz + Links zum Selbst-Vergleichen“, ohne Preisurteil.
+
+### Anspruch (eng, prüfbar)
+
+**„Private Käufer auf Kleinanzeigen und Flohmarkt wissen nach einem Foto in unter einer Minute, ob sie verhandeln sollen, und haben einen höflichen Gegenvorschlag plus Prüfliste, ohne häufiger zu viel zu zahlen als mit eigener Suche.“**
+
+Stärkste Alternative: **eigene Suche auf Kleinanzeigen/eBay („verkaufte Artikel“) plus Google Lens**, kostenlos. Sie ist bei Preisen genauer (echte Verkaufsdaten), aber langsamer und liefert weder Verhandlungs-Satz noch Prüfliste. Zweite Alternative: ChatGPT mit Foto (kostenlos, keine feste Prüfliste, keine Merkliste). Geprüft wird an denselben Aufgaben mit Zeit und gezahltem Preis; bis dahin gilt „Vorsprung ungeprüft“.
+
+### Tabellen mit Quelle, Stand, Ablaufdatum
+
+| Tabelle | Quelle | Geltungsbereich | Stand | Ablaufdatum |
+| --- | --- | --- | --- | --- |
+| Warnwörter Betrug (`Deal.FraudSignal`: Vorkasse, „Freunde“-Zahlung, Ausland, WhatsApp/Mail statt Plattform, zu billig) | Sicherheitshinweise von Kleinanzeigen und eBay, Verbraucherzentrale „Betrug auf Kleinanzeigen“ (eigene Zusammenfassung, kein Wortlaut übernommen) | DE/AT/CH, Deutsch und Englisch | 11/2026 | 05/2027 |
+| Zustandsfaktoren (neu 1,3; wie neu 1,12; gut 1,0; gebraucht 0,78; stark gebraucht 0,45) | Eigene Annahme, an Testfotos zu prüfen | alle Länder | 11/2026 | nach Freigabetest neu festlegen |
+| Schwellen Urteil (≤ typisch gut, ≤ oben fair, darüber teuer, unsicher ohne Urteil) und „verdächtig billig“ (< 60 % von unten) | Eigene Festlegung | alle Länder | 11/2026 | 05/2027 |
+| Gebühren der Marktplätze (nur für die kleine Wiederverkaufs-Zeile) | Kern `Pricing/Marketplaces` | je Land laut Kern | laut Kern | laut Kern |
+
+Ist ein Ablaufdatum erreicht, wird die Tabelle vor dem nächsten Einreichen erneuert; bis dahin gilt die Betrugsprüfung als „teilweise“. Offen für die nächste Runde: Ablaufdatum in der App prüfen und den Satz „Kein Warnzeichen erkannt“ dann ausblenden.
+
 ## Neue Marktfunde (Runde 3, 2026-11-28 abends)
 
 - Kleinanzeigen hat am 17.11.2026 einen eigenen Foto-Scanner für Wert und Nachfrage angekündigt. Folge: Unser
@@ -108,7 +141,7 @@ keiner App gesehen (nicht abschließend belegt).
 - **„Marktpreis-Spanne“ ohne belegte Quelle:** Der Kern-Baustein liefert eine KI-Schätzung, keine echten Verkaufsdaten. Die Spanne darf deshalb nicht „Marktpreis“ ohne Zusatz heißen; sie heißt „übliche Preise, geschätzt“ mit Links zum Selbst-Nachsehen. Echte Preisdaten wären ein Geld- und Rechtsthema für den Inhaber.
 - Sonst passt der Steckbrief (Verhandlungs-Satz zum Kopieren, Merkliste, Preise als Schätzung).
 
-## 10. Punktzahl (Messlatte 1.2, streng, nur aus Code; Bildschirmfotos und Testfotos fehlen noch)
+## 10. Punktzahl (nicht nach Fassung 3.0 bewertet; Messlatte 1.2, streng, nur aus Code; Bildschirmfotos und Testfotos fehlen noch)
 
 ### Teil A (erfüllt 2, teilweise 1, offen 0; 42 Rohpunkte auf 40)
 
@@ -172,3 +205,4 @@ Summe: 5 von 6 = **16,7 von 20**.
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
 | 0 | 2026-11-28 | 71 (Fassung 1.1, eigene Vorlage) | Erste Fassung der App |
 | 1 | 2026-11-28 | 78, mit Kern-Runde 1 (Zustimmung) 80 (Fassung 1.2) | Nach Bauvorgabe: drei Stufen plus „unsicher“, Zustand umstellbar, feste Betrugs-Liste aus dem Anzeigentext, Hauptschritt groß, Echtheits-Hinweis, kein Wiederverkaufs-Spielraum, 5 gratis, Erinnerung „Später entscheiden“, zweiter Eingang Bildschirmfoto |
+| 2 | 2026-11-28 | nicht nach Fassung 3.0 bewertet | Freigabetest, Anspruch, Tabellen mit Quelle und Ablauf; Zweck und Fundorte werden nicht mehr mitgesendet (Datenblatt) |

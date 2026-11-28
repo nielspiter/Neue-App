@@ -34,6 +34,32 @@ Menschen, die günstig kaufen und mit Gewinn weiterverkaufen.
 - Radar-Start: jeder offene Fund als Punkt, je besser der Preis, desto näher an der Mitte; Ersparnis-Bilanz,
   beste Käufe, Abzeichen, täglicher Spar-Tipp. Zweiter Eingang auf dem Start: Bildschirmfoto einer Anzeige.
 
+## Datenblatt (Fassung 3.0)
+
+Gespeichert wird nur auf dem iPhone (Merkliste, Fotos, Preise, Antworten im Fragebogen). Zur Auswertung werden Foto und die hier genannten Angaben übertragen.
+
+| Feld | Wann | An wen | Warum |
+| --- | --- | --- | --- |
+| 1 bis 3 Fotos (Gegenstand, Preisschild/Anzeige, Detail), als JPEG (ohne Ortsangaben, am gebauten Stand zu prüfen) | Beim Tippen auf „Prüfen“, erst nach der Zustimmung zur KI-Auswertung | Eigener Vermittler (Cloudflare), weiter an den KI-Dienst (OpenAI) | Gegenstand, Zustand und gezeigten Preis erkennen |
+| Freitext „Was weißt du dazu?“ (nur wenn ausgefüllt) | wie oben | wie oben | Modell, Mängel, Preis aus der Anzeige |
+| Korrektur von Marke/Modell (nur wenn genutzt) | Beim erneuten Auswerten | wie oben | Ergebnis mit richtigem Modell |
+| Land (Region-Kürzel) und Sprache des iPhones | wie oben | wie oben | Währung und Sprache der Antwort |
+| Kennung des Rezepts („bargain“) | wie oben | Vermittler | richtige Anweisung wählen |
+
+**Nicht übertragen:** Zweck (selbst nutzen / weiterverkaufen) und bevorzugte Fundorte aus dem Fragebogen, der eingegebene Angebotspreis, die Merkliste, gezahlte Preise. Zweck und Fundorte würden die Preisschätzung färben; sie wirken nur auf dem iPhone (Schmerzgrenze, Tipps). Vermittler und App speichern nichts; der KI-Dienst kann Anfragen kurz vorhalten und nutzt sie nicht zum Training.
+Am gebauten Stand noch zu prüfen: kein Aufruf vor der Zustimmung, keiner nach Ablehnung, keine Fotos in Fehlerprotokollen. Bis dahin A17 höchstens „teilweise“.
+
+## Bedarfsblatt (Fassung 3.0)
+
+| Frage | Antwort (Annahmen, keine fremden Kaufquoten als Beleg) |
+| --- | --- |
+| Wer zahlt? | Privatleute, die oft gebraucht kaufen: Technik, Fahrräder, Möbel, Kinder- und Sportsachen auf Kleinanzeigen, Vinted, Flohmarkt. |
+| Wofür? | Schnelles „Verhandeln oder nicht?“, Gegenvorschlag, Prüfliste, Warnzeichen bei Anzeigen. |
+| Wie oft? | Gelegenheits-Käufer 1 bis 3 Mal im Jahr (reicht die Gratis-Prüfungen), Viel-Käufer 2 bis 8 Mal im Monat. Nur die zweite Gruppe zahlt. |
+| Heutige Alternative | Eigene Suche auf Kleinanzeigen/eBay plus Google Lens oder ChatGPT, kostenlos, 5 bis 15 Minuten je Angebot. |
+| Preisform | 5 Prüfungen gratis, danach Monats-Abo 4,99 € oder Jahres-Abo 24,99 €; kein Wochen-Abo. Zu prüfen: Paket „20 Prüfungen“ als Einmalkauf für Gelegenheits-Käufer (Kern-Wunsch Einmalkauf). |
+| Zurückstellen, wenn | im Freigabetest der Zielwert für den typischen Preis verfehlt wird (dann kleineres Versprechen ohne Preisurteil) oder weniger als 1 von 20 Testpersonen nach den Gratis-Prüfungen zahlen würde. Zusammenlegen mit Verkaufsklar/Wiederwert ist eine erlaubte Entscheidung des Inhabers. |
+
 ## Besonderheiten
 - Hinweis in der App: unabhängig, nicht mit Kleinanzeigen, eBay oder Vinted verbunden. Alle Preise Schätzungen.
 - Gebühren der Marktplätze kommen aus dem Kern (`Marketplaces`, Stand 11/2026) und müssen vor dem Start geprüft werden.
