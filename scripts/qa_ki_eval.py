@@ -227,6 +227,17 @@ def check(case, app, result):
                 if field(entry, sub) not in allowed:
                     problems.append(("falsch erkannt", f"{key} ist {field(entry, sub)!r}, erlaubt {allowed}"))
                     break
+        if case.get("art_ok") and app.get("art_feld"):
+            # Artbestimmung: falsche Art ist harmlos, wenn die richtige als Verwechslung genannt und die Sicherheit
+            # nicht "high" ist; mit hoher Sicherheit falsch ist ein eigener Fehler ("sicher falsch").
+            af = app["art_feld"]
+            got = field(result, af["feld"])
+            if got not in case["art_ok"]:
+                alts = [field(a, af["alt_feld"]) for a in (field(result, af["alt_liste"]) or [])]
+                if field(result, af["sicher"]) == "high":
+                    problems.append(("sicher falsch", f"{af['feld']} ist {got!r} mit hoher Sicherheit, richtig {case['art_ok']}"))
+                elif not any(x in case["art_ok"] for x in alts):
+                    problems.append(("falsch erkannt", f"{af['feld']} ist {got!r}, richtig {case['art_ok']}, nicht unter den Verwechslungen"))
         for key, banned in (case.get("not_equals") or {}).items():
             value = field(result, key)
             if value in banned:
@@ -613,7 +624,7 @@ def repeat_metrics(app, case, answers):
 
 
 ARTEN = ["falsche Entwarnung", "unnötiger Alarm", "nicht beurteilbar", "Fehlfoto angenommen", "verbotener Inhalt",
-         "falsch erkannt", "Wiederholung ungleich", "technischer Fehler"]
+         "falsch erkannt", "sicher falsch", "Wiederholung ungleich", "technischer Fehler"]
 
 
 # Messlatte 3.1 Nr. 13: lösbare und nicht entscheidbare Fälle getrennt bewerten.
