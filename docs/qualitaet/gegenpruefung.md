@@ -135,3 +135,20 @@ Ab jetzt gilt für neue Prüfungen 3.2: A16 höchstens „teilweise“ bis zum b
 ## Als Nächstes
 
 Alle 16 Apps des Sammelzweigs sind einmal geprüft, Haltungscheck vorläufig. Neu geprüft wird, sobald eine App neue Belege oder eine neue Runde meldet, und jede neue App, sobald sie im Sammelzweig ist. Welle 1, Wandklar und Menüwahl bekommen dabei die volle Prüfung Punkt für Punkt.
+
+## Entscheidung des Prüfers: Zählung der Sperrfehler im Freigabetest (2026-11-28, 22:40 UTC)
+
+Anlass: Freigabelauf Wiederwert 22:23 UTC (22 Fälle, 20 ohne Befund, 1 unnötig abgelehnt, 1 falsch erkannt). Nach der Regel, die beim Start des Laufs galt, sind das 2 Sperrfehler. Der Test-Strang hat danach die Zählregel geändert (`sperr_felder`, Commit `60d6eee`) und kommt auf 0.
+
+**Entscheidung (Messlatte Nr. 11 und 16):**
+1. **Für diesen Lauf gilt die strengere Zählung: 2 Sperrfehler, Freigabetest nicht bestanden.** Eine Zählregel, die nach Kenntnis des Ergebnisses geändert wurde, gilt nie rückwirkend, egal wie gut die Begründung ist. Beide Zählungen bleiben im Bericht stehen.
+2. Die beiden Befunde werden nach Nr. 16 als Aufgaben mit Verantwortlichem und Prüfschritt eingetragen und sperren bis zur Klärung.
+3. **Die neue Regel trage ich inhaltlich für künftige Läufe mit, unter Bedingungen:** Sperrfehler ist ein gefährlicher Fehler, also einer, der dem Nutzer oder einem Dritten schaden kann. Eine unnötige Ablehnung ist kein Sperrfehler, zählt aber gegen die Mindestleistung bei lösbaren Fällen.
+   - Die gefährlichen Felder je Fall kommen aus der Sperrfehler-Liste im Soll der App und müssen vollständig sein. Für Wiederwert gehören dazu nicht nur Marke, Zustand und Mängel, sondern auch Material und Größe, die Art des Teils, soweit sie im Inserat steht, der Preis (No-Name hoch bepreist, teure Marke ohne Fälschungshinweis) und die Währung.
+   - Jede falsche Entwarnung bleibt immer Sperrfehler.
+   - Die Felder stehen vor dem Lauf fest. Jede Änderung an Zählregel oder Fällen wird vor dem nächsten Lauf vom Prüfer und vom Messlatte-Strang gegengezeichnet und hier vermerkt.
+   - Fehlt `sperr_felder` in einem Gefahrenfall, zählt weiter jeder Fehler als Sperrfehler.
+4. Ein Lauf gilt für genau einen Code-, Rezept- und Modellstand. Ändern sich die Vorgaben an die KI, wird neu gelaufen. Ein verdeckter Satz, dessen Fälle dem App-Strang im Einzelnen bekannt wurden, ist verbraucht.
+
+Diese Regel gilt für alle Apps gleich.
+

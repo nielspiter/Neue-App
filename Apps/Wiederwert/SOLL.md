@@ -14,7 +14,7 @@ Die Zahl gibt nichts frei. Alle Ergebnisse in den Fotos sind Beispiele ohne echt
 
 | Freigabe nach 3.2 | Stand |
 | --- | --- |
-| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft**. Entwicklungs-Lauf (19:01 UTC, älterer Code): 16 von 21 Fällen in Ordnung, Erkennung 71 %, Fehlfotos 4 von 4 abgelehnt, kein Sperrfehler, aber **dasselbe Foto ergab Preise mit bis zu 75 % Abstand** |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht bestanden** (Lauf 22:23 UTC: 22 Fälle, 20 ohne Befund, 1 unnötig abgelehnt, 1 falsch erkannt; nach der beim Start gültigen Zählung 2 Sperrfehler; die nachträglich geänderte Zählung gilt erst für den nächsten Lauf, siehe `docs/qualitaet/gegenpruefung.md`). Davor: Entwicklungs-Lauf (19:01 UTC, älterer Code): 16 von 21 Fällen in Ordnung, Erkennung 71 %, Fehlfotos 4 von 4 abgelehnt, kein Sperrfehler, aber **dasselbe Foto ergab Preise mit bis zu 75 % Abstand** |
 | Nr. 24 Direktvergleich, Nr. 25 Modell, Nr. 26 Rezept | **folgt** (neue Vorgaben an die KI kommen mit dem nächsten Stand) |
 | Nr. 27 und 34 Umfang gegen die Vorlagen | **eigene Zählung: 66 %** (Strang: 75 %), siehe unten |
 | Nr. 27a Tiefe des Ergebnisses | teilweise: Spanne, Sicherheit mit Grund, drei Preise nach Geduld, Einstell- und Untergrenze sind gut; es fehlen Belege am Preis (Kern der Vorlage Bidstitch) |
