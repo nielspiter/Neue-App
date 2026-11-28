@@ -1,0 +1,281 @@
+import Foundation
+import PhotoCore
+
+/// Nord- oder Südhalbkugel: Auf der Südhalbkugel ist der Kalender um sechs Monate verschoben.
+enum Hemisphere {
+    static let southernRegions: Set<String> = ["AU", "NZ", "ZA", "AR", "BR", "CL", "UY", "PY", "BO", "PE"]
+
+    static func isSouthern(_ region: String = AppLanguage.region) -> Bool {
+        southernRegions.contains(region.uppercased())
+    }
+
+    /// Monat 1…12 auf die Halbkugel umrechnen.
+    static func shift(_ month: Int, southern: Bool) -> Int {
+        southern ? ((month - 1 + 6) % 12) + 1 : month
+    }
+}
+
+/// Ein Stoff im Mengenrechner. Richtwerte je Quadratmeter; die Angabe auf der Packung geht immer vor.
+enum Material: String, CaseIterable, Identifiable {
+    case fertilizer, seedRepair, seedNew, lime, water
+
+    var id: String { rawValue }
+
+    /// Richtwert je m² (Gramm, bei Wasser Liter pro Woche).
+    var perSquareMeter: Double {
+        switch self {
+        case .fertilizer: return 25
+        case .seedRepair: return 20
+        case .seedNew: return 25
+        case .lime: return 150
+        case .water: return 15
+        }
+    }
+
+    /// Über diesem Wert warnt die App (Gefahr von Verbrennung, Verschwendung oder zu viel Kalk).
+    var warnAbove: Double {
+        switch self {
+        case .fertilizer: return 40
+        case .seedRepair, .seedNew: return 50
+        case .lime: return 250
+        case .water: return 30
+        }
+    }
+
+    var range: ClosedRange<Double> {
+        switch self {
+        case .fertilizer: return 5...80
+        case .seedRepair, .seedNew: return 5...80
+        case .lime: return 50...400
+        case .water: return 5...40
+        }
+    }
+
+    var step: Double { self == .lime ? 10 : 1 }
+    var isWater: Bool { self == .water }
+    var symbol: String {
+        switch self {
+        case .fertilizer: return "leaf.fill"
+        case .seedRepair, .seedNew: return "circle.grid.cross.fill"
+        case .lime: return "testtube.2"
+        case .water: return "drop.fill"
+        }
+    }
+}
+
+/// Mengenrechner: rechnet nur auf dem Gerät, gleiche Eingabe ergibt immer dieselbe Zahl.
+enum Calculator {
+    struct Result: Equatable {
+        /// Gesamtmenge in Gramm (oder Liter bei Wasser).
+        let total: Double
+        let warns: Bool
+    }
+
+    static func compute(_ material: Material, perSquareMeter: Double, area: Double) -> Result {
+        let area = max(area, 0)
+        let per = max(perSquareMeter, 0)
+        return Result(total: (per * area).rounded(), warns: per > material.warnAbove)
+    }
+
+    /// Gesamtmenge lesbar: ab 1000 g in kg mit einer Nachkommastelle.
+    static func format(_ material: Material, total: Double) -> String {
+        if material.isWater { return "\(Int(total)) l" }
+        if total >= 1000 { return (total / 1000).formatted(.number.precision(.fractionLength(1))) + " kg" }
+        return "\(Int(total)) g"
+    }
+}
+
+/// Eine Aufgabe im Jahres-Pflegekalender.
+struct CareTask: Identifiable, Equatable {
+    let id: String
+    /// Monate (1 = Januar) nach Halbkugel und Klima.
+    let months: [Int]
+    let symbol: String
+    /// Was der Rechner dafür nimmt, `nil` = keine Menge.
+    let material: Material?
+    /// Passt besonders zu den gefundenen Problemen oder Sorgen.
+    var isFocus = false
+
+    var titleKey: String { "care.\(id)" }
+    var detailKey: String { "care.\(id).d" }
+}
+
+/// Erzeugt den Pflegekalender passend zum Rasen. Alles auf dem Gerät, ohne KI.
+/// Quelle: allgemeine Richtwerte der Rasenpflege für Mitteleuropa, Stand 11/2026, ohne Gewähr.
+enum CareCalendar {
+    static let tableVersion = "11/2026"
+
+    /// Alle Aufgaben für dieses Profil, Monate passend zu Klima und Halbkugel.
+    static func tasks(profile: LawnProfile, problems: Set<String>, southern: Bool) -> [CareTask] {
+        let worries = Set(profile.worries)
+        let moss = problems.contains("moss") || worries.contains("moss")
+        let weeds = problems.contains("weeds") || worries.contains("weeds")
+        let bare = problems.contains("bare_patches") || problems.contains("dog_urine") || worries.contains("bare")
+        let thin = problems.contains("thatch") || worries.contains("thin")
+        let patches = problems.contains("yellowing") || problems.contains("brown_patches") || problems.contains("drought")
+            || worries.contains("patches")
+        let grubs = problems.contains("grubs")
+        let compacted = problems.contains("compaction") || profile.use == .family
+
+        var list: [CareTask] = [
+            CareTask(id: "mower_service", months: [2], symbol: profile.mower == .robot ? "gearshape.2.fill" : "wrench.and.screwdriver.fill", material: nil),
+            CareTask(id: "soil_test", months: [3], symbol: "testtube.2", material: moss ? .lime : nil, isFocus: moss),
+            CareTask(id: "first_mow", months: [3, 4], symbol: "scissors", material: nil),
+            CareTask(id: "feed_spring", months: [4], symbol: "leaf.fill", material: .fertilizer, isFocus: thin || weeds || patches),
+            CareTask(id: "weeds_dig", months: [5, 6], symbol: "hand.raised.fill", material: nil, isFocus: weeds),
+            CareTask(id: "feed_summer", months: [6], symbol: "leaf.fill", material: .fertilizer),
+            CareTask(id: "water", months: [6, 7, 8], symbol: "drop.fill", material: .water, isFocus: patches),
+            CareTask(id: "feed_autumn", months: [9, 10], symbol: "leaf.fill", material: .fertilizer),
+            CareTask(id: "leaves", months: [10, 11], symbol: "wind", material: nil),
+            CareTask(id: "last_mow", months: [10, 11], symbol: "scissors", material: nil),
+            CareTask(id: "winter_rest", months: [12, 1], symbol: "snowflake", material: nil)
+        ]
+        // Vertikutieren nur bei Moos, Filz oder Zierrasen. Neuer Rasen wird im ersten Jahr geschont.
+        if profile.use != .new && (moss || thin || profile.use == .ornamental) {
+            list.append(CareTask(id: "scarify", months: [4, 5], symbol: "line.3.horizontal.decrease", material: nil, isFocus: moss || thin))
+        }
+        if bare || thin || moss || profile.use == .new || profile.use == .shade {
+            list.append(CareTask(id: "overseed", months: [4, 5, 9], symbol: "circle.grid.cross.fill",
+                                 material: profile.use == .new ? .seedNew : .seedRepair, isFocus: bare || profile.use == .new))
+        }
+        if compacted {
+            list.append(CareTask(id: "aerate", months: [9], symbol: "square.stack.3d.down.forward.fill", material: nil, isFocus: problems.contains("compaction")))
+        }
+        if grubs {
+            list.append(CareTask(id: "nematodes", months: [5, 8, 9], symbol: "ladybug.fill", material: nil, isFocus: true))
+        }
+        if profile.sun == .shady || problems.contains("too_much_shade") {
+            list.append(CareTask(id: "shade_cut", months: [7], symbol: "tree.fill", material: nil, isFocus: problems.contains("too_much_shade")))
+        }
+        let mapped = list.map { task in
+            CareTask(id: task.id,
+                     months: adjust(task.months, climate: profile.climate).map { Hemisphere.shift($0, southern: southern) },
+                     symbol: task.symbol, material: task.material, isFocus: task.isFocus)
+        }
+        return mapped.sorted { order($0.months) < order($1.months) }
+    }
+
+    /// Raues Klima: Frühjahr einen Monat später, Herbst einen Monat früher. Mildes Klima: Frühjahr einen Monat früher.
+    static func adjust(_ months: [Int], climate: Climate) -> [Int] {
+        let shifted: [Int] = months.map { month in
+            switch climate {
+            case .cold:
+                if (3...5).contains(month) { return month + 1 }
+                if (9...11).contains(month) { return month - 1 }
+                return month
+            case .mild:
+                if (4...5).contains(month) { return month - 1 }
+                return month
+            case .normal:
+                return month
+            }
+        }
+        var seen = Set<Int>()
+        return shifted.filter { seen.insert($0).inserted }
+    }
+
+    /// Aufgaben in diesem Monat.
+    static func tasks(in month: Int, of all: [CareTask]) -> [CareTask] {
+        all.filter { $0.months.contains(month) }
+    }
+
+    /// Sortierung im Jahr: Aufgaben über den Jahreswechsel (Dezember/Januar) zählen zum Dezember.
+    private static func order(_ months: [Int]) -> Int {
+        let sorted = months.sorted()
+        if sorted.contains(12) && sorted.contains(1) { return 12 }
+        return sorted.first ?? 0
+    }
+
+    /// Monate bis zum nächsten passenden Monat (0 = jetzt).
+    static func monthsUntil(_ task: CareTask, from month: Int) -> Int {
+        task.months.map { ($0 - month + 12) % 12 }.min() ?? 0
+    }
+
+    /// Nächster Termin für die Erinnerung: der 1. des nächsten passenden Monats um 9 Uhr.
+    static func nextReminderDate(for task: CareTask, after now: Date = .now, calendar: Calendar = .current) -> Date? {
+        let first = task.months.first ?? 1
+        var components = calendar.dateComponents([.year, .month], from: now)
+        guard let year = components.year, let month = components.month else { return nil }
+        components.day = 1
+        components.hour = 9
+        components.month = first
+        components.year = first > month ? year : year + 1
+        return calendar.date(from: components)
+    }
+
+    static func isDone(_ task: CareTask, marks: Set<String>, year: Int) -> Bool {
+        marks.contains(CareMark.key(task.id, year))
+    }
+}
+
+/// Der eine Hauptschritt nach einem Befund: Aufgabe aus dem Kalender, Zeitfenster und Menge, auf dem Gerät gewählt.
+struct MainStep: Equatable {
+    let task: CareTask
+    /// Monate bis zum Zeitfenster (0 = jetzt).
+    let monthsAway: Int
+    /// Menge für die eigene Fläche, falls die Aufgabe eine hat.
+    let amount: String?
+    let perSquareMeter: Double?
+
+    /// Welche Kalender-Aufgabe zu welchem Problem passt (in Reihenfolge der Vorliebe).
+    static let taskFor: [String: [String]] = [
+        "moss": ["scarify", "overseed", "soil_test"],
+        "thatch": ["scarify", "overseed"],
+        "bare_patches": ["overseed"],
+        "dog_urine": ["overseed", "water"],
+        "yellowing": ["feed_spring", "feed_summer", "feed_autumn"],
+        "brown_patches": ["water", "overseed"],
+        "drought": ["water"],
+        "weeds": ["weeds_dig"],
+        "grubs": ["nematodes"],
+        "compaction": ["aerate"],
+        "too_much_shade": ["shade_cut", "overseed"],
+        "mowing": ["first_mow", "last_mow"]
+    ]
+
+    static func make(analysis: LawnAnalysis, profile: LawnProfile, month: Int, southern: Bool) -> MainStep? {
+        var kinds = analysis.problems.map(\.kind)
+        if kinds.isEmpty && !analysis.weeds.isEmpty { kinds = ["weeds"] }
+        let tasks = CareCalendar.tasks(profile: profile, problems: Set(kinds), southern: southern)
+        func byID(_ id: String) -> CareTask? { tasks.first { $0.id == id } }
+
+        for kind in kinds {
+            let candidates = (taskFor[kind] ?? []).compactMap(byID)
+            // Unter den passenden Aufgaben die, deren Zeitfenster am nächsten liegt; bei Gleichstand die erste.
+            if let best = candidates.enumerated().min(by: { lhs, rhs in
+                let l = CareCalendar.monthsUntil(lhs.element, from: month), r = CareCalendar.monthsUntil(rhs.element, from: month)
+                return l != r ? l < r : lhs.offset < rhs.offset
+            })?.element {
+                return build(best, profile: profile, month: month)
+            }
+        }
+        return nil
+    }
+
+    static func build(_ task: CareTask, profile: LawnProfile, month: Int) -> MainStep {
+        var amount: String?
+        var per: Double?
+        if let material = task.material, !(task.id == "soil_test") {
+            per = material.perSquareMeter
+            let result = Calculator.compute(material, perSquareMeter: material.perSquareMeter, area: profile.area)
+            amount = Calculator.format(material, total: result.total)
+        }
+        return MainStep(task: task, monthsAway: CareCalendar.monthsUntil(task, from: month), amount: amount, perSquareMeter: per)
+    }
+}
+
+/// Stellen, die mehrfach fotografiert wurden.
+enum Spots {
+    /// Namen aller Stellen, zuletzt fotografierte zuerst.
+    static func names(_ checks: [LawnCheck]) -> [String] {
+        var seen = Set<String>()
+        return checks.sorted { $0.date > $1.date }
+            .map(\.spot)
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+    }
+
+    /// Prüfungen einer Stelle, älteste zuerst.
+    static func checks(_ spot: String, in checks: [LawnCheck]) -> [LawnCheck] {
+        checks.filter { $0.spot.lowercased() == spot.lowercased() }.sorted { $0.date < $1.date }
+    }
+}
