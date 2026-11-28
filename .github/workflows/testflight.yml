@@ -64,7 +64,8 @@ jobs:
       - name: App-Store-Connect-Schlüssel ablegen
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          # Schlüssel sauber neu aufbauen (verrutschte Zeilenumbrüche beim Einfügen sind häufig).
+          python3 -c 'import os,sys; sys.path.insert(0,"scripts"); from asc_clean import clean_p8; print(clean_p8(os.environ["ASC_KEY_P8"]), end="")' > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
 
       - name: XcodeGen installieren und Projekt erzeugen
         run: |

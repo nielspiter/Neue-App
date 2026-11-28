@@ -15,11 +15,13 @@ import urllib.request
 
 import jwt  # PyJWT
 
+from asc_clean import clean_p8, describe_p8
+
 API = "https://api.appstoreconnect.apple.com/v1"
 
 
 def token():
-    key = os.environ["ASC_KEY_P8"].strip() + "\n"
+    key = clean_p8(os.environ["ASC_KEY_P8"])
     now = int(time.time())
     return jwt.encode(
         {"iss": os.environ["ASC_ISSUER_ID"].strip(), "iat": now, "exp": now + 900, "aud": "appstoreconnect-v1"},
@@ -57,6 +59,14 @@ def main():
         if not os.environ.get(n, "").strip():
             print(f"::error::GitHub-Geheimnis {n} fehlt.")
             return 1
+
+    try:
+        token()
+    except Exception as e:  # noqa: BLE001
+        print(f"::error::ASC_KEY_P8 lässt sich nicht lesen ({type(e).__name__}). Eingetragen: {describe_p8(os.environ['ASC_KEY_P8'])}")
+        return 1
+    if os.environ.get("WRITE_P8_TO"):
+        pathlib.Path(os.environ["WRITE_P8_TO"]).write_text(clean_p8(os.environ["ASC_KEY_P8"]))
 
     status, data = call("GET", "/bundleIds?limit=200&fields[bundleIds]=identifier,name,platform")
     if status != 200:
