@@ -7,6 +7,7 @@ struct EmergencyView: View {
     @Environment(\.theme) private var theme
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
     @State private var species: Species?
+    @State private var showFood = false
 
     private var shown: Species { species ?? pets.first?.species ?? .dog }
 
@@ -26,6 +27,24 @@ struct EmergencyView: View {
 
                     EmergencyActions()
                     VetContactHint()
+
+                    Button { showFood = true } label: {
+                        Card {
+                            HStack(spacing: 14) {
+                                Image(systemName: "fork.knife.circle.fill")
+                                    .font(.largeTitle)
+                                    .foregroundStyle(theme.accent)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(T("food.title")).font(theme.font(.headline, weight: .semibold))
+                                    Text(T("food.entry")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
 
                     SectionHeader(T("emergency.signs"))
                     Picker(T("emergency.species"), selection: Binding(get: { shown }, set: { species = $0 })) {
@@ -67,6 +86,7 @@ struct EmergencyView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.emergency"))
+            .sheet(isPresented: $showFood) { FoodCheckView() }
         }
     }
 }

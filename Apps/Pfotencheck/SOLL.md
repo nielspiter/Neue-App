@@ -155,7 +155,7 @@ Eigene Umsetzung, keine fremden Texte, Bilder oder Namen.
 | FellAkte | Akte je Tier mit Checks und Fotos | gebaut |
 | FellAkte | Veränderungen früh bemerken (einmal im Monat drei Fragen) | fehlt |
 | FellAkte | Nächste Impfung als eine Zeile | fehlt |
-| FellAkte, Voyage | Futter prüfen (Etikett fotografieren, feste Gift-Liste) | fehlt (nächster großer Punkt) |
+| FellAkte, Voyage | Futter prüfen (Etikett fotografieren, feste Gift-Liste) | gebaut: „Darf mein Tier das?“ im Notfall-Bereich; Eintippen prüft sofort und ohne Netz gegen 10 feste Gifte je Tierart, Foto liest die Zutaten (Rezept `petfood`); die Liste kann das KI-Urteil nur verschärfen; „schon gefressen“ zeigt sofort Anrufen |
 | Pet Check AI | Blatt für die Praxis mit Foto, Datum, Antworten, Verlauf | gebaut (PDF) |
 | alle | Drumherum: Verlauf, Kontrollfoto mit Vergleich, Erinnerung ans Kontrollfoto, Teilen | gebaut |
 | alle | Mehrere Tiere ohne Aufpreis | gebaut, auf der Bezahlseite genannt |
@@ -166,7 +166,7 @@ Tierarzt-Chat mit langen Wartezeiten (Dr.Tail), Anmeldung mit Code, der nicht an
 **Eigenes obendrauf:** feste Notfall-Liste ohne KI, Notfall-Hilfe immer frei, schlechtes Foto zählt nicht,
 Kontrollfoto kostet keinen Gratis-Check.
 
-**Lücken, in dieser Reihenfolge:** 1) Futter prüfen, 2) Monatsfrage „Wie geht es …?“, 3) Impfung als eine Zeile.
+**Lücken, in dieser Reihenfolge:** 1) Monatsfrage „Wie geht es …?“, 2) Impfung als eine Zeile, 3) Gift-Liste tierärztlich prüfen lassen (kostet Geld, Frage an Niels).
 
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 

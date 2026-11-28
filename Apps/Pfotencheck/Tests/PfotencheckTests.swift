@@ -108,4 +108,31 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertEqual(watch.map(\.id), ["check", "done"])
         XCTAssertEqual(watch.last?.state, .done)
     }
+
+    func testToxinListFindsWholeAndCompoundWords() {
+        XCTAssertEqual(FoodSafety.matches(in: ["Weintrauben, kernlos"], species: .dog).first?.id, "grapes")
+        XCTAssertTrue(FoodSafety.matches(in: ["Zutaten: Traubenzucker, Schweinefleisch, Reis"], species: .dog).isEmpty)
+        XCTAssertEqual(FoodSafety.matches(in: ["Kaugummi mit Xylitol"], species: .dog).first?.urgency, .emergency)
+        XCTAssertEqual(FoodSafety.matches(in: ["Taglilie im Strauß"], species: .cat).map(\.id), ["lily"])
+        XCTAssertTrue(FoodSafety.matches(in: ["Taglilie im Strauß"], species: .dog).isEmpty)
+        XCTAssertEqual(FoodSafety.matches(in: ["Rotwein"], species: .dog).first?.id, "alcohol")
+        XCTAssertTrue(FoodSafety.matches(in: ["Weinstein, Rumpsteak"], species: .dog).isEmpty, "kurze Wörter nur als ganzes Wort")
+        XCTAssertEqual(FoodSafety.matches(in: ["ein Glas Wein"], species: .dog).first?.id, "alcohol")
+    }
+
+    func testListOnlyTightensTheAIVerdict() throws {
+        let json = #"{"is_readable": true, "product": "Keks", "item_type": "human_food", "ingredients_read": ["Mehl", "Rosinen"], "dangers": [], "verdict": "fine", "summary": "", "note": ""}"#
+        let result = try JSONDecoder().decode(FoodCheckResult.self, from: Data(json.utf8))
+        let verdict = FoodVerdict.make(result: result, typed: "", species: .dog)
+        XCTAssertEqual(verdict.level, .dangerous)
+        XCTAssertEqual(verdict.urgency, .emergency)
+        let typedOnly = FoodVerdict.make(result: nil, typed: "Gurke", species: .dog)
+        XCTAssertEqual(typedOnly.level, .unclear, "Die Liste allein sagt nie „unbedenklich“")
+    }
+
+    func testDemoFoodDecodes() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFood", withExtension: "json"))
+        let result = try JSONDecoder().decode(FoodCheckResult.self, from: Data(contentsOf: url))
+        XCTAssertEqual(FoodVerdict.make(result: result, typed: "", species: .dog).level, .dangerous)
+    }
 }
