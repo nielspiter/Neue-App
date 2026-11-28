@@ -10,6 +10,21 @@ Proxy-ID `keto`, 18+).
 und trägt dort den Stand ein. Gut belegt sind nur Carb Manager und Cronometer. Die kleinen Keto-Foto-Apps sind nur
 als Suchtreffer bekannt.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Ketoblick.md` (13 Apps, 16 Funktionen). Das Soll deckt 8 von 9
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Carb Manager beherrscht den Markt (737.382 Bewertungen USA), ist aber englisch; in
+  Deutschland liegen alle größeren Keto-Apps bei geschriebenen Bewertungen von 1,0 bis 2,7. Kleine Foto-Scanner mit
+  „Urteil vor dem Essen“ gibt es schon (My Keto Scanner, CarbZen); ein deutscher Nutzer klagt, dass der Kamerawinkel
+  das Urteil ändert.
+- **Ins Soll aufnehmen:** Mahlzeit in einem Satz beschreiben, ohne Foto (Vorbild CarbZen); Portion mit drei Knöpfen;
+  Kohlenhydrate des Tages als Bild (Vorbild Stupid Simple Keto); große Schrift prüfen.
+- **Vorsprung laut Soll:** Spanne und gleiches Ergebnis je Foto (P1, F5), Nachfrage nach Soße und Panade (V1),
+  Tausch mit Zahl (V3), fester Gratis-Umfang (F3), keine Werbung (V4).
+- **Weglassen:** Rezept-Datenbank, Fasten, Ketose-Aussagen, Blutzucker, Barcode, Werbung.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Erwachsene, die sich kohlenhydratarm oder ketogen ernähren und vor dem Essen in Sekunden wissen wollen: Passt

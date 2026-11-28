@@ -9,6 +9,20 @@ Dieses Papier ist die Vorgabe für den Bau. Sobald die App im Zweig liegt, zieht
 und wird dort bewertet. Datenlage: App-Store-Seiten wurden geöffnet (nur US-Store); Nutzerstimmen sind wenige,
 Reddit fehlt.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
+
+- **Neu aus dem Vergleich:** Hair Snap (9.161 Bewertungen USA, 321 DE) und Hair Scan haben 4,5 bis 4,7 Sterne, aber
+  geschriebene Bewertungen von 2,0 bis 2,9: Ergebnis erst nach dem Bezahlen, Werte wirken zufällig. Ein Dutzend
+  kleiner Tracker teilt sich in „Haar-Wert als Zahl“ und „Medikamente abhaken“.
+- **Übernehmen (Muss):** deckungsgleiche Aufnahme fertig bauen, mit Neigungs-Hilfe (Vorbild HairKit);
+  Vergleichbarkeit prüfen; Textreste „1 bis 10“ entfernen.
+- **Übernehmen (Kür):** ältere Fotos mit Datum einlesen (Vorbild Hairly); Blatt für den Hautarzt; einzelne Fotos löschen.
+- **Vorsprung:** ehrlich „kein Unterschied“, Takt von vier Wochen, Begründung am eigenen Foto, auch für Frauen,
+  kein Wochenabo, erstes Ergebnis gratis.
+- **Weglassen:** Haar-Wert als Zahl, tägliche Scans, Dosis-Erinnerung und Auskunft zu Medikamenten, Frisuren-Vorschau.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Erwachsene, die dünner werdendes Haar bemerken und ohne Panik wissen wollen, ob es über Wochen und Monate

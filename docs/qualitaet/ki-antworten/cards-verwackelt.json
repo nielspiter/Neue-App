@@ -1,0 +1,85 @@
+{
+ "foto": {
+  "title": "File:Branch Rickey (1914 baseball card).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Branch_Rickey_(1914_baseball_card).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/20/Branch_Rickey_%281914_baseball_card%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "sports",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "centering": 5,
+   "corners": 3,
+   "edges": 3,
+   "surface": 2,
+   "flaws": [
+    "starke Unschärfe",
+    "Details nicht lesbar"
+   ],
+   "summary": "Das Foto ist zu unscharf, um Spieler, Team, Set oder Nummer sicher zu erkennen."
+  },
+  "price": {
+   "low": 1,
+   "typical": 3,
+   "high": 8,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 1,
+    "typical": 3,
+    "high": 8,
+    "sell_days": 30,
+    "note": "Für Sportkarten ist Cardmarket meist nicht der Hauptmarkt, aber als grobe Orientierung nutzbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 1,
+    "typical": 3,
+    "high": 8,
+    "sell_days": 21,
+    "note": "eBay eignet sich besser für Sportkarten, besonders wenn der Spieler bekannt ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 1,
+    "typical": 2,
+    "high": 6,
+    "sell_days": 14,
+    "note": "Lokal und ohne Sammler-Markt erzielt so ein unklarer Einzelcard meist weniger."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Bei der sichtbaren Qualität und ohne sichere Identifikation lohnt sich Grading nicht sinnvoll."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Das Foto ist zu unscharf; bitte Rückseite, Kanten und Druckbild prüfen, bevor man Echtheit annimmt."
+  },
+  "care_tips": [
+   "In eine Soft Sleeve stecken und nicht ohne Schutz anfassen.",
+   "Vor Sonne und Feuchtigkeit schützen.",
+   "Für eine bessere Bestimmung ein schärferes Foto von Vorder- und Rückseite machen."
+  ],
+  "search_query": "unbekannte Sportkarte",
+  "note": "Die Identifikation ist wegen der extremen Unschärfe nicht möglich."
+ }
+}

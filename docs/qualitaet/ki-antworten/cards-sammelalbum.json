@@ -1,0 +1,85 @@
+{
+ "foto": {
+  "title": "File:Net Price Catalog 1905 Printers and Binders Manufacturing Stationers. A. B. Farnham Printing & Stationary Co. - DPLA - 0efae7b27d7b4b2c6dee67ff935a1c75 (page 84).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Net_Price_Catalog_1905_Printers_and_Binders_Manufacturing_Stationers._A._B._Farnham_Printing_%26_Stationary_Co._-_DPLA_-_0efae7b27d7b4b2c6dee67ff935a1c75_(page_84).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Net_Price_Catalog_1905_Printers_and_Binders_Manufacturing_Stationers._A._B._Farnham_Printing_%26_Stationary_Co._-_DPLA_-_0efae7b27d7b4b2c6dee67ff935a1c75_%28page_84%29.jpg/1280px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "played",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Kein einzelner Sammel-/Trading-Card-Gegenstand erkennbar",
+    "Es ist eine Buch- oder Katalogseite mit Druckmustern/Etiketten, keine Karte"
+   ],
+   "summary": "Auf dem Foto ist keine einzelne Trading Card zu sehen, sondern eine gedruckte Buchseite bzw. Sammel-/Druckvorlage."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
+   }
+  ],
+  "best_market": "cardmarket",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine sinnvolle Grading-Bewertung, da keine Trading Card identifizierbar ist."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Karten-Echtheitsprüfung möglich, da keine Trading Card gezeigt wird."
+  },
+  "care_tips": [
+   "Seite trocken und flach lagern",
+   "Vor Sonneneinstrahlung schützen",
+   "Nicht knicken oder beschriften"
+  ],
+  "search_query": "",
+  "note": "Das Foto zeigt eine bedruckte Seite mit alten Kauf-/Anzeigenmarken, keine einzelne Sammelkarte."
+ }
+}

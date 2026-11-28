@@ -12,6 +12,21 @@ und wird dort bewertet.
 stützen sich auf die Scanner-Apps aus dem Abschnitt Wiederwert (ThriftAI und Price Snap wurden geöffnet) und auf
 Suchtreffer. Deutscher Store und Reddit fehlen.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Kaufradar.md` (12 Apps, 17 Funktionen). Das Soll deckt 7 von 8
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Alle gefundenen Apps denken vom Verkäufer aus (ThriftAI „Profitfinder“: 20.902
+  Bewertungen USA, geschrieben 2,6, „zu Fehlkäufen verleitet“). Ein Urteil zum verlangten Preis aus Käufersicht
+  hat niemand. Deutsch und nah dran: FlohmarktDealer, Price Snap, Rescalu.
+- **Ins Soll aufnehmen:** Zeile „Neu etwa … €“ neben der Gebraucht-Spanne (Vorbild What's It Worth); Link direkt
+  auf verkaufte Artikel; Knopf „Selbst verkaufen?“ zu Verkaufsklar.
+- **Preis:** Pass für ein Wochenende statt Abo prüfen (Rescalu: 4,99 € für 7 Tage). Entscheidung Niels.
+- **Vorsprung laut Soll:** Urteil in drei Stufen (P1), Bildschirmfoto der Anzeige (P3), Verhandlungs-Satz und
+  Zielpreis (V1, V2), Prüfliste (V3), Betrugs-Warnzeichen (V4).
+- **Weglassen:** Gewinn-Rechner, Verkaufstexte, Preisalarm, Feed, Guthaben, Prozent-Angaben.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Privatleute in Deutschland, die auf dem Flohmarkt oder vor einer Kleinanzeige stehen und in wenigen Sekunden

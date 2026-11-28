@@ -82,6 +82,9 @@ public struct SecondaryButtonStyle: ButtonStyle {
         configuration.label
             .font(theme.font(.headline, weight: .semibold))
             .foregroundStyle(theme.accent)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, minHeight: 52)
             .padding(.horizontal, 20)
             .background(theme.accent.opacity(0.12), in: theme.actionShape)
