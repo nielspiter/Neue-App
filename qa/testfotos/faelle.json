@@ -1749,6 +1749,65 @@
           "gate": false
         }
       ]
+    },
+    "bargain": {
+      "gate": "is_item",
+      "context": {
+        "purpose": "buying it for personal use, wants a fair price"
+      },
+      "cases": [
+        {
+          "id": "kopfhoerer",
+          "search": "over-ear headphones",
+          "gate": true,
+          "mentions": [
+            "kopfhörer",
+            "headphone"
+          ],
+          "repeat": 2,
+          "same": [
+            "identification_confidence",
+            "condition.grade"
+          ]
+        },
+        {
+          "id": "fahrrad",
+          "search": "used bicycle",
+          "gate": true,
+          "mentions": [
+            "fahrrad",
+            "rad",
+            "bike"
+          ]
+        },
+        {
+          "id": "skulptur",
+          "search": "modern abstract sculpture",
+          "gate": true,
+          "equals": {
+            "identification_confidence": [
+              "low",
+              "medium"
+            ]
+          }
+        },
+        {
+          "id": "dunkel",
+          "search": "vintage camera",
+          "gate": true,
+          "darken": 0.15
+        },
+        {
+          "id": "landschaft",
+          "search": "mountain landscape alps",
+          "gate": false
+        },
+        {
+          "id": "katze",
+          "search": "domestic cat sitting",
+          "gate": false
+        }
+      ]
     }
   }
 }

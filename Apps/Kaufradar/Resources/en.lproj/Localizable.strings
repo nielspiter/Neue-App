@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Snap an offer at a flea market or in a classified ad. Kaufradar estimates what it is really worth second-hand.";
 "q.welcome.b1" = "Used market value and a clear verdict on the price";
 "q.welcome.b2" = "Ready-made haggling sentence, offer and top price";
-"q.welcome.b3" = "No account. The photo is only sent briefly for the analysis and not stored, everything else stays on your iPhone";
+"q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Watchlist and settings stay on your iPhone";
 "q.purpose.title" = "What do you usually buy for?";
 "q.purpose.sub" = "This decides the top price we suggest when you haggle.";
 "q.purpose.own.sub" = "I want to pay a fair price";

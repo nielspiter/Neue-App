@@ -1,6 +1,6 @@
 # Soll-Konzept: Kaufradar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 80 von 100 (A 27,6 + B 16,7 + Soll 35,3), strenge Selbstbewertung aus Code; Bildschirmfotos folgen aus der CI
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 (Selbstbewertung) · Punktzahl: 80 von 100 (A 27,6 + B 16,7 + Soll 35,3), vorläufig aus dem Code. Nach Messlatte 2.2 zählt „steht im Code“ nicht; die gültige Zahl setzt der Strang „Apps unabhängig gegenprüfen“, sobald die Belegfotos aus der CI vorliegen. Erlebnis-Zahl: noch nicht gemessen
 
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Kaufradar“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 22. Gruppe der Messlatte: B4.
@@ -10,6 +10,14 @@ Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 22. Gruppe der Messlatte: B4.
 **Datenlage: dünn, vorläufig, wird nachrecherchiert.** Für Kaufradar wurde keine eigene Seite geöffnet. Die Aussagen
 stützen sich auf die Scanner-Apps aus dem Abschnitt Wiederwert (ThriftAI und Price Snap wurden geöffnet) und auf
 Suchtreffer. Deutscher Store und Reddit fehlen.
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+- Kleinanzeigen hat am 17.11.2026 einen eigenen Foto-Scanner für Wert und Nachfrage angekündigt. Folge: Unser
+  Vorsprung muss plattformübergreifend sein (Links zu Kleinanzeigen, eBay, Vinted; Flohmarkt und Laden, nicht nur
+  eine Plattform) und beim Kaufen helfen (Urteil, Angebot, Obergrenze, Prüfliste, Betrugs-Warnzeichen), nicht beim Verkaufen.
+- Verhandlungshilfe hat Underpriced schon. Vorsprung: für private Käufer, Deutsch, Euro, fertiger höflicher Satz in drei Tönen.
+  Eingearbeitet in V1, V2, F2.
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -122,7 +130,7 @@ keiner App gesehen (nicht abschließend belegt).
 | A14 | erfüllt | Ein Hauptschritt groß: „Biete 100 €.“ / „Nimm es …“ / „Lass es oder biete …“ / „Erst selbst vergleichen.“ |
 | A15 | erfüllt | Merkliste, Bilanz; Erinnerung nur über „Später entscheiden“ |
 | A16 | erfüllt | Urteil, Angebot, Obergrenze, Zustand-Umrechnung, Betrugs-Liste auf dem Gerät (`Deal.swift`, 14 Tests) |
-| A17 | teilweise | Ehrlicher Satz in der Begrüßung, Hinweis „Namen anderer abschneiden“ in den Kamera-Tipps; kein Export |
+| A17 | teilweise | Satz nach Messlatte 2.x in der Begrüßung („von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten“), Zusatz zu Namen auf Bildschirmfotos auf der Zustimmungs-Seite, Hinweis „Namen anderer abschneiden“ in den Kamera-Tipps; kein Export |
 | A21 ⛔ | erfüllt | Zustimmungs-Seite des Kerns (Kern-Runde 1) vor der ersten Auswertung, mit eigenem Zusatz zu Namen auf Bildschirmfotos (`consentNote`); Foto `3-zustimmung` |
 | A18 | erfüllt | 3 Seiten; Zweck ändert die Obergrenze, Orte gehen an die KI |
 | A19 ⛔ | teilweise | Kein Bericht Stufe 1 |
@@ -153,7 +161,7 @@ Summe: 5 von 6 = **16,7 von 20**.
 ### Nächste Runde
 
 1. Marke und Modell im Ergebnis korrigieren und neu auswerten (A11).
-2. Testfotos mit bekanntem Preis, Nischenware und Anzeige mit „nur Vorkasse“ (Stufe 2: F1, P4, V4, A9, A12).
+2. Testfotos: sechs Fälle in `qa/testfotos/faelle.json` (Rezept `bargain`: Kopfhörer zweimal, Fahrrad, Skulptur als Nischenware, dunkles Foto, zwei Fehlmotive); laufen nach dem Einmischen im Sammelzweig. Dazu noch: Anzeige mit „nur Vorkasse“, Fälle mit bekanntem Preis (F1, P4, V4, A9, A12).
 3. Export der Merkliste (A17).
 4. Kern: Abbuchungstag (A3), Mindestwartezeit (A5, P2, F6), Preis in der Begrüßung (A2).
 

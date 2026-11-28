@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Fotografiere ein Angebot auf dem Flohmarkt oder in einer Kleinanzeige. Kaufradar schätzt, was es gebraucht wirklich wert ist.";
 "q.welcome.b1" = "Marktwert gebraucht und klares Urteil zum Preis";
 "q.welcome.b2" = "Fertiger Satz zum Verhandeln, Angebot und Obergrenze";
-"q.welcome.b3" = "Kein Konto. Das Foto wird nur zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf deinem iPhone";
+"q.welcome.b3" = "Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Merkliste und Einstellungen bleiben auf deinem iPhone";
 "q.purpose.title" = "Wofür kaufst du meistens?";
 "q.purpose.sub" = "Davon hängt ab, welche Obergrenze wir dir zum Verhandeln nennen.";
 "q.purpose.own.sub" = "Ich will einen fairen Preis zahlen";
