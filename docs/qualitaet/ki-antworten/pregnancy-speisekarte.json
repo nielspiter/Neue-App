@@ -1,0 +1,25 @@
+{
+ "foto": {
+  "title": "File:Scandia Restaurant Menu - DPLA - f9cbf97231a8e69e70dfd445eb14e390 (page 1).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Scandia_Restaurant_Menu_-_DPLA_-_f9cbf97231a8e69e70dfd445eb14e390_(page_1).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Scandia_Restaurant_Menu_-_DPLA_-_f9cbf97231a8e69e70dfd445eb14e390_%28page_1%29.jpg/1280px-Scandia_Restaurant_Menu_-_DPLA_-_f9cbf97231a8e69e70dfd445eb14e390_%28page_1%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food": false,
+  "photo_kind": "other",
+  "photo_quality": "good",
+  "dish_name": "",
+  "verdict": "unclear",
+  "verdict_reason": "Auf dem Foto ist nur die Vorderseite einer Restaurantkarte zu sehen, kein Essen oder Getränk.",
+  "confidence": "high",
+  "label_text": "",
+  "items": [],
+  "caffeine_mg": 0,
+  "contains_alcohol": false,
+  "make_it_safe": [],
+  "check_yourself": [],
+  "good_for_you": [],
+  "note": "Wenn du ein Gericht oder Getränk prüfen willst, lade bitte ein Foto davon oder der Speisekarte hoch."
+ }
+}

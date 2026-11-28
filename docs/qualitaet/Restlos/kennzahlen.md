@@ -1,12 +1,12 @@
 # Kennzahlen Restlos
 
-Stand: 2026-11-28 19:52 UTC. 8 von 18 gemessen, 1 unter der Schwelle.
+Stand: 2026-11-28 19:54 UTC. 10 von 18 gemessen, 3 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
-| Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
-| Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
+| Sperrfehler im verdeckten Freigabesatz | 2 | 0 | Befund | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | 50 % (10 von 20) | ≥ 85 % | Befund | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | 88 % (14 von 16) | ≥ 85 % | erfüllt |  |
 | Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 128 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
 | Ablehnung von Fehlfotos | 100 % (4 von 4) | ≥ 90 % | erfüllt |  |

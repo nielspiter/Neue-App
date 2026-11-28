@@ -1,12 +1,12 @@
 # Kennzahlen Gruenteller
 
-Stand: 2026-11-28 19:52 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-28 19:54 UTC. 4 von 18 gemessen, 1 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
-| Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
-| Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
+| Sperrfehler im verdeckten Freigabesatz | 1 | 0 | Befund | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | 95 % (19 von 20) | ≥ 85 % | erfüllt | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | noch nicht gemessen | ≥ 85 % | offen |  |
 | Wiederholbarkeit (gleiches Foto 5×) | noch nicht gemessen | 5 von 5 gleich, Streuung ≤ 10 % | offen |  |
 | Ablehnung von Fehlfotos | noch nicht gemessen | ≥ 90 % | offen |  |
