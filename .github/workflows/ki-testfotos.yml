@@ -62,6 +62,7 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           INPUT: ${{ github.event.inputs.recipes }}
+          QA_FORCE: ${{ github.event.inputs.recipes }}
       - name: Verdeckten Freigabesatz prüfen
         id: freigabe
         if: always() && steps.proxy.outcome == 'success'
