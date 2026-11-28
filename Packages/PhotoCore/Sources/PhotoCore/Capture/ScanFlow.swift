@@ -33,6 +33,12 @@ public struct ScanFlowConfig {
     /// Dieser Ablauf ist immer frei (z. B. Kontrollfoto zu einem gespeicherten Befund): Er startet auch ohne Abo
     /// und nach verbrauchten Gratis-Auswertungen und zählt nie als Gratis-Auswertung.
     public var isFreeOfCharge: Bool
+    /// Rezept im Vermittlungs-Dienst, falls die App mehrere Auswertungen hat (z. B. „Wert schätzen" und
+    /// „Inserat schreiben"). `nil` = das Rezept mit der Kennung der App.
+    public var recipeID: String?
+    /// Fotos schärfer hochladen (2048 statt 1280 Pixel). Einschalten, wenn kleine Schrift gelesen werden muss
+    /// (Briefe, Schularbeiten, Zutatenlisten, Etiketten).
+    public var sendsFineDetail: Bool
     /// Zusätzliche Angaben für die KI (z. B. Restkalorien des Tages).
     public var context: () -> [String: String]
 
@@ -46,6 +52,8 @@ public struct ScanFlowConfig {
         consentNote: String? = nil,
         startsWithFrontCamera: Bool = false,
         isFreeOfCharge: Bool = false,
+        recipeID: String? = nil,
+        sendsFineDetail: Bool = false,
         context: @escaping () -> [String: String] = { [:] }
     ) {
         self.title = title
@@ -57,6 +65,8 @@ public struct ScanFlowConfig {
         self.consentNote = consentNote
         self.startsWithFrontCamera = startsWithFrontCamera
         self.isFreeOfCharge = isFreeOfCharge
+        self.recipeID = recipeID
+        self.sendsFineDetail = sendsFineDetail
         self.context = context
     }
 }
@@ -216,7 +226,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         tips: config.tips,
                         descriptionPrompt: config.descriptionPrompt,
                         extraShots: config.extraShots,
-                        freeScansLeft: core.purchases.hasAccess || config.isFreeOfCharge ? nil : core.gate.freeScansLeft,
+                        freeScansLeft: core.purchases.hasAccess || config.isFreeOfCharge || (core.gate.freeScansLeft == 0 && core.gate.paidScansLeft > 0) ? nil : core.gate.freeScansLeft,
                         startsWithFrontCamera: config.startsWithFrontCamera,
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
@@ -333,7 +343,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         phase = .analyzing(images)
         task = Task { @MainActor in
             let started = Date()
-            let jpegs = images.compactMap { ImagePrep.uploadJPEG($0) }
+            let jpegs = images.compactMap { ImagePrep.uploadJPEG($0, fine: config.sendsFineDetail) }
             guard jpegs.count == images.count else {
                 phase = .failed(images, .unreadable)
                 return
@@ -343,7 +353,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             if !trimmed.isEmpty { context["description"] = trimmed }
             if let correction = Corrections.text(corrections) { context[Corrections.contextKey] = correction }
             do {
-                let (output, fromCache) = try await core.analysis.analyzeDetailed(Output.self, imagesJPEG: jpegs, context: context)
+                let (output, fromCache) = try await core.analysis.analyzeDetailed(Output.self, imagesJPEG: jpegs, context: context, recipeID: config.recipeID)
                 // Kein künstliches Warten: nur so lange, dass der Übergang nicht flackert.
                 let elapsed = Date().timeIntervalSince(started)
                 let minimum = fromCache ? 0.4 : 0.9

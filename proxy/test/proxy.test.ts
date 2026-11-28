@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanContext, handleAnalyze, type Env } from "../src/index.ts";
+import { cleanContext, handleAnalyze, modelFor, type Env } from "../src/index.ts";
 import type { VisionProvider, VisionRequest } from "../src/providers/types.ts";
 import { recipes } from "../src/recipes/registry.generated.ts";
 
@@ -91,4 +91,67 @@ test("user corrections and common rules reach the model", async () => {
   const plain = new FakeProvider("{}");
   await handleAnalyze(req({ app: "resale", image }), env, plain);
   assert.doesNotMatch(plain.last!.userText, /corrects or adds/);
+});
+
+test("paused recipe answers 423 and never reaches the AI service", async () => {
+  const fake = new FakeProvider("{}");
+  const res = await handleAnalyze(req({ app: "gainplate", image }), { ...env, DISABLED_APPS: "other, gainplate" }, fake);
+  assert.equal(res.status, 423);
+  assert.equal(fake.last, undefined);
+  const all = await handleAnalyze(req({ app: "gainplate", image }), { ...env, DISABLED_APPS: "*" }, fake);
+  assert.equal(all.status, 423);
+  const open = await handleAnalyze(req({ app: "gainplate", image }), { ...env, DISABLED_APPS: "other" }, new FakeProvider("{}"));
+  assert.equal(open.status, 200);
+});
+
+test("answer names model and recipe version", async () => {
+  const res = await handleAnalyze(req({ app: "gainplate", image }), env, new FakeProvider("{}"));
+  const body = (await res.json()) as { meta: { model: string; recipe: string } };
+  assert.equal(body.meta.model, "x");
+  assert.match(body.meta.recipe, /^gainplate@/);
+});
+
+test("nothing is written to the log, not even when the AI service fails", async () => {
+  const photo = "QUJD".repeat(60);
+  const written: string[] = [];
+  const names = ["log", "info", "warn", "error", "debug"] as const;
+  const originals = names.map((name) => console[name]);
+  for (const name of names) console[name] = (...args: unknown[]) => { written.push(args.map(String).join(" ")); };
+  try {
+    class Failing implements VisionProvider {
+      name = "failing";
+      async analyze(): Promise<string> { throw new Error("boom " + photo); }
+    }
+    const failed = await handleAnalyze(req({ app: "gainplate", image: photo }), env, new Failing());
+    assert.equal(failed.status, 500);
+    assert.doesNotMatch(await failed.text(), /QUJD/);
+    const bad = await handleAnalyze(req({ app: "gainplate", image: photo }), env, new FakeProvider("not json " + photo));
+    assert.equal(bad.status, 502);
+    assert.doesNotMatch(await bad.text(), /QUJD/);
+  } finally {
+    names.forEach((name, index) => { console[name] = originals[index]; });
+  }
+  assert.deepEqual(written, []);
+});
+
+test("model can be chosen per recipe, default stays otherwise", async () => {
+  assert.equal(modelFor(env, "gainplate"), "x");
+  assert.equal(modelFor(env, "gainplate", "strong"), "x");
+  assert.equal(modelFor({ ...env, OPENAI_MODEL_STRONG: "big-model" }, "gainplate", "strong"), "big-model");
+  assert.equal(modelFor({ ...env, OPENAI_MODEL_STRONG: "big-model" }, "gainplate"), "x");
+  const chosen = { ...env, MODELS: '{"correction":"gpt-strong","gainplate":"bad model name!"}' };
+  assert.equal(modelFor(chosen, "correction", "strong"), "gpt-strong");
+  assert.equal(modelFor(chosen, "gainplate"), "x");
+  assert.equal(modelFor({ ...env, MODELS: "not json" }, "correction"), "x");
+  const res = await handleAnalyze(req({ app: "correction", image }), chosen, new FakeProvider("{}"));
+  const body = (await res.json()) as { meta: { model: string } };
+  assert.equal(body.meta.model, "gpt-strong");
+});
+
+test("photo detail follows the recipe unless the setting forces it", async () => {
+  const fake = new FakeProvider("{}");
+  await handleAnalyze(req({ app: "gainplate", image }), env, fake);
+  assert.equal(fake.last!.detail, recipes.gainplate.detail === "high" ? "high" : "auto");
+  await handleAnalyze(req({ app: "gainplate", image }), { ...env, DETAIL: "high" }, fake);
+  assert.equal(fake.last!.detail, "high");
 });

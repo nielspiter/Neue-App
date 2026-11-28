@@ -6,6 +6,15 @@ export interface AnalysisRecipe {
   system(language: string): string;
   /** Baut den Nutzertext aus dem (bereinigten) Kontext der App. */
   userText(context: Record<string, string>, language: string): string;
+  /** Fassung des Rezepts; bei jeder inhaltlichen Änderung hochzählen. Wird mit dem Ergebnis gemeldet. */
+  version?: string;
+  /**
+   * "strong" = das stärkere Modell (Einstellung OPENAI_MODEL_STRONG bzw. ANTHROPIC_MODEL_STRONG), für Rezepte, bei denen
+   * Genauigkeit der Kern ist. Solange der Inhaber kein stärkeres Modell eingetragen hat, läuft weiter das Standard-Modell.
+   */
+  model?: "strong";
+  /** "high" = Fotos genauer ansehen (kleine Schrift). Kostet etwas mehr je Auswertung. */
+  detail?: "auto" | "high";
 }
 
 /** Hilfsfunktion: Objekt-Schema im strengen Format (alle Felder Pflicht, keine Extras). */
