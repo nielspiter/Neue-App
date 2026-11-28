@@ -52,17 +52,16 @@
 "plan.step.2" = "Dein Farbtyp mit Palette";
 "plan.step.2.d" = "Einer von 12 Typen, zwölf Farben für dich und vier, die du meiden solltest.";
 "plan.step.3" = "Bestätigen und Tücher-Probe";
-"plan.step.3.d" = "Ein zweites Selfie an einem anderen Tag macht den Typ sicher. Dann Farben unter dein Gesicht legen.";
+"plan.step.3.d" = "Ein zweites Selfie an einem anderen Tag bestätigt den Typ. Dann Farben unter dein Gesicht legen.";
 "plan.privacy" = "Dein Selfie wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Antworten aus dem Fragebogen gehen als Hinweis mit. Ergebnisse und Verlauf bleiben auf dem iPhone.";
 "plan.continue" = "Los geht es";
-"paywall.headline" = "Dein Typ, sicher bestätigt";
-"paywall.sub" = "Typ, Palette und Tücher-Probe bleiben gratis. Mit Premium wertest du so viele Selfies aus, wie du willst.";
+"paywall.headline" = "Selfies, so oft du willst";
+"paywall.sub" = "Typ, Palette, Tücher-Probe, Verlauf und Farbpass bleiben gratis. Premium bringt nur unbegrenzte Selfies, etwa zum Bestätigen oder nach neuer Haarfarbe.";
 "paywall.b.scans" = "Selfies auswerten";
-"paywall.b.palette" = "Eigene Palette, Farbe groß zeigen";
 "scan.face.title" = "Selfie bei Tageslicht";
 "scan.face.tip.1" = "Mit dem Gesicht zum Fenster, kein direktes Sonnenlicht";
 "scan.face.tip.2" = "Ohne Make-up und ohne Filter, Haare aus dem Gesicht";
-"scan.face.tip.3" = "Die Kamera ist die Rückkamera: Lass dich fotografieren oder wähle unten links ein Selfie aus deinen Fotos";
+"scan.face.tip.3" = "Die Frontkamera ist eingestellt. Halte das iPhone auf Augenhöhe, eine Armlänge entfernt";
 "scan.face.step.1" = "Prüfe das Licht …";
 "scan.face.step.2" = "Lese Hautunterton und Augenfarbe …";
 "scan.face.step.3" = "Vergleiche Kontrast und Leuchtkraft …";
@@ -80,7 +79,7 @@
 "light.4" = "Kein Filter";
 "light.4.d" = "Kein Beauty-Modus und kein Porträt-Effekt.";
 "light.privacy" = "Dein Selfie wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Antworten aus dem Fragebogen gehen als Hinweis mit. Ergebnisse und Verlauf bleiben auf dem iPhone.";
-"light.camera" = "Die Kamera in Farbsaison ist die Rückkamera: Lass dich fotografieren oder wähle ein Selfie aus deinen Fotos.";
+"light.camera" = "Die Kamera startet mit der Frontkamera. Du kannst auch ein Selfie aus deinen Fotos wählen.";
 "light.start" = "Zur Kamera";
 "light.start.ready" = "Alles bereit, zur Kamera";
 "light.count" = "%d von %d erledigt";
@@ -102,7 +101,7 @@
 "palette.pass" = "Dein Farbpass";
 "palette.pass.sub" = "Als Bild speichern oder schicken, zum Beispiel an die Freundin, die mit zum Einkaufen kommt.";
 "palette.pass.share" = "Farbpass teilen oder speichern";
-"palette.path" = "Dein Weg zum sicheren Typ";
+"palette.path" = "Dein Weg zum bestätigten Typ";
 "pass.label" = "Mein Farbtyp";
 "pass.avoid" = "Lieber nicht:";
 "swatch.hint" = "Zeigt die Farbe bildschirmfüllend";
@@ -153,7 +152,7 @@
 "profile.type.none" = "Noch nicht bestimmt";
 "profile.type.footer" = "Du kannst deinen Typ jederzeit selbst ändern, zum Beispiel nach einer Farbberatung.";
 "profile.section.hints" = "Deine Angaben";
-"profile.hints.footer" = "Diese Angaben helfen beim nächsten Selfie. Sie bleiben nur auf deinem iPhone.";
+"profile.hints.footer" = "Diese Angaben gehen beim nächsten Selfie als Hinweis an die Auswertung mit. Gespeichert werden sie nur auf deinem iPhone.";
 "profile.unset" = "Keine Angabe";
 "badge.first_reading" = "Farbtyp gefunden";
 "badge.first_reading.d" = "Deinen Farbtyp bestimmt";
@@ -233,8 +232,6 @@
 "dyed.dyed" = "Ja, gefärbt oder getönt";
 "privacy.selfie" = "Dein Selfie wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Antworten aus dem Fragebogen gehen als Hinweis mit. Ergebnisse und Verlauf bleiben auf dem iPhone.";
 "privacy.kept" = "Du behältst dieses Foto für die Tücher-Probe. Es bleibt nur auf diesem iPhone und ist im Profil löschbar.";
-"paywall.b.drape" = "Tücher-Probe mit deinem Foto";
-"paywall.b.confirm" = "Verlauf und Bestätigung deines Typs";
 "certainty.low" = "gering";
 "certainty.medium" = "mittel";
 "certainty.high" = "hoch";
@@ -255,7 +252,7 @@
 "honest.note" = "Farbtypen sind eine Stil-Methode, keine Wissenschaft. Nimm das Ergebnis als Startpunkt und vertraue deinem Spiegel.";
 "next.label" = "Nächster Schritt";
 "next.confirm" = "Typ bestätigen";
-"next.confirm.d" = "Mach an einem anderen Tag ein zweites Selfie bei Tageslicht. Zeigt es denselben Typ, ist er sicher.";
+"next.confirm.d" = "Mach an einem anderen Tag ein zweites Selfie bei Tageslicht. Zeigt es denselben Typ, ist er bestätigt.";
 "next.confirm.go" = "Bestätigungs-Selfie";
 "next.drape" = "Tücher-Probe machen";
 "next.drape.d" = "Lege deine Farben, den Nachbartyp und die Meide-Farben unter dein Gesicht und vergleiche.";
@@ -265,7 +262,7 @@
 "next.colors.go" = "Zur Palette";
 "next.remind" = "Morgen um 11 Uhr erinnern";
 "reminder.title" = "Zeit für dein Bestätigungs-Selfie";
-"reminder.body" = "Jetzt ist Tageslicht. Ein zweites Selfie macht deinen Farbtyp sicher.";
+"reminder.body" = "Jetzt ist Tageslicht. Ein zweites Selfie bestätigt deinen Farbtyp.";
 "type.palette" = "Deine Palette";
 "type.palette.hint" = "Öffnet alle zwölf Farben";
 "palette.locked" = "Festgeschrieben";
