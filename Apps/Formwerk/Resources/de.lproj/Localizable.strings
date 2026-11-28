@@ -112,7 +112,7 @@
 "plan.how.3" = "Bei jedem Check-in: Vergleich mit vorher und neue Schwerpunkte.";
 "plan.focus" = "Deine Wunsch-Schwerpunkte";
 "plan.protein" = "Eiweiß-Orientierung: %@–%@ g am Tag";
-"plan.protein.d" = "Übliche Spanne bei Krafttraining (1,6–2 g je kg). Normale Mahlzeiten reichen, keine Pulver nötig.";
+"plan.protein.d" = "Übliche Spanne bei Krafttraining (1,6–2 g je kg; Übersichtsarbeit Morton u. a. 2018, Stellungnahme der ISSN 2017). Normale Mahlzeiten reichen, keine Pulver nötig.";
 "plan.defined.note" = "Formwerk begleitet Definition nur bis zu einem gesunden Bereich und rät von extremer Diät ab.";
 "plan.cta" = "Weiter";
 "paywall.headline" = "Sieh deinen Fortschritt schwarz auf weiß";
@@ -288,3 +288,14 @@
 "kern.consent.control.detail" = "Zurücknehmen kannst du die Zustimmung jederzeit im Profil.";
 "kern.consent.agree" = "Zustimmen und Check-in starten";
 "kern.capture.private" = "Körperfotos nur zur Auswertung übertragen, nicht gespeichert. Verlauf bleibt auf dem iPhone.";
+"correct.title" = "Check-in ergänzen";
+"correct.hidden" = "Was war auf den Fotos schlecht zu sehen?";
+"correct.hidden.ph" = "z. B. Rücken im Schatten, weites Shirt";
+"correct.training" = "Was hast du zuletzt trainiert?";
+"correct.training.ph" = "z. B. 3× pro Woche Ganzkörper";
+"correct.open" = "Etwas passt nicht? Ergänzen und neu einschätzen";
+"export.button" = "Check-ins als Tabelle exportieren";
+"export.footer" = "Datum, Körperfett-Spanne, Gewicht und Stufen je Muskelgruppe als CSV-Datei. Fotos bleiben auf dem iPhone. Immer gratis.";
+"export.col.date" = "Datum";
+"export.col.bf" = "Körperfett (Schätzung)";
+"export.col.weight" = "Gewicht kg";

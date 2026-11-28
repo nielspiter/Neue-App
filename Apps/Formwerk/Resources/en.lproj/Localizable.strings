@@ -112,7 +112,7 @@
 "plan.how.3" = "At each check-in: compare with before and get new focus areas.";
 "plan.focus" = "Your chosen focus areas";
 "plan.protein" = "Protein guide: %@–%@ g a day";
-"plan.protein.d" = "Usual range for strength training (1.6–2 g per kg). Regular meals are enough, no powders needed.";
+"plan.protein.d" = "Usual range for strength training (1.6–2 g per kg; review by Morton et al. 2018, ISSN position stand 2017). Regular meals are enough, no powders needed.";
 "plan.defined.note" = "Formwerk supports getting defined only within a healthy range and advises against extreme dieting.";
 "plan.cta" = "Continue";
 "paywall.headline" = "See your progress clearly";
@@ -288,3 +288,14 @@
 "kern.consent.control.detail" = "You can withdraw your consent anytime in your profile.";
 "kern.consent.agree" = "Agree and start check-in";
 "kern.capture.private" = "Body photos sent only for the analysis, not stored. History stays on your iPhone.";
+"correct.title" = "Add to your check-in";
+"correct.hidden" = "What was hard to see in the photos?";
+"correct.hidden.ph" = "e.g. back in shadow, loose shirt";
+"correct.training" = "What have you trained lately?";
+"correct.training.ph" = "e.g. full body 3× a week";
+"correct.open" = "Something off? Add details and re-assess";
+"export.button" = "Export check-ins as a table";
+"export.footer" = "Date, body-fat range, weight and level per muscle group as a CSV file. Photos stay on your iPhone. Always free.";
+"export.col.date" = "Date";
+"export.col.bf" = "Body fat (estimate)";
+"export.col.weight" = "Weight kg";

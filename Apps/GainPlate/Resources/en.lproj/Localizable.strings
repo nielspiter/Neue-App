@@ -77,7 +77,7 @@
 "plan.building.2" = "Including your training";
 "plan.building.3" = "Planning a healthy path";
 "plan.title" = "Your plan is ready";
-"plan.subtitle" = "With this plan you'll reach %1$@ kg around %2$@.";
+"plan.subtitle" = "With this plan you'll reach %1$@ kg around %2$@ (an estimate, bodies don't follow plans exactly).";
 "plan.daily" = "Your daily goal";
 "plan.path" = "About %@ kg per week: slow enough for muscle, not just fat";
 "plan.weeks" = "About %d weeks to your goal. We'll adjust as you log your weight.";
@@ -259,3 +259,11 @@
 "kern.consent.control.detail" = "You can withdraw your consent in your profile.";
 "kern.consent.agree" = "Got it, snap my plate";
 "kern.capture.private" = "Meal photo sent only for the estimate, not stored. Your diary stays on your iPhone.";
+"export.button" = "Export diary as a table";
+"export.footer" = "All meals and weights as a CSV file, e.g. for Excel or Numbers. Always free.";
+"export.col.type" = "Type";
+"export.col.date" = "Date";
+"export.col.name" = "Name";
+"export.meal" = "Meal";
+"export.weight" = "Weight";
+"plan.source" = "Mifflin-St Jeor formula plus a surplus for your goal";

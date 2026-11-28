@@ -66,7 +66,7 @@ enum Recipe {
     static func paywall(plan: GainPlan?) -> PaywallContent {
         let headline: String
         if let plan {
-            headline = T("paywall.headline.plan", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.day().month(.wide)))
+            headline = T("paywall.headline.plan", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year()))
         } else {
             headline = T("paywall.headline")
         }

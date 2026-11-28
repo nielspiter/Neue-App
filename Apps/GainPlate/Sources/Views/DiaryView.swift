@@ -32,7 +32,7 @@ struct DiaryView: View {
                                         HStack(spacing: 12) {
                                             MealThumb(data: meal.photo, size: 44)
                                             VStack(alignment: .leading) {
-                                                Text(meal.name).lineLimit(1)
+                                                Text(meal.name).lineLimit(2)
                                                 Text(meal.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(.secondary)
                                             }
                                             Spacer()

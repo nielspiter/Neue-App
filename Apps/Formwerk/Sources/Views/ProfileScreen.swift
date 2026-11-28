@@ -17,6 +17,14 @@ struct ProfileScreen: View {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 planSection
                 remindersSection
+                Section {
+                    ShareLink(item: CheckInExport.make(checkIns: checkIns), preview: SharePreview("Formwerk.csv")) {
+                        Label(T("export.button"), systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(checkIns.isEmpty)
+                } footer: {
+                    Text(T("export.footer"))
+                }
             }
             .navigationTitle(T("tab.profile"))
         }

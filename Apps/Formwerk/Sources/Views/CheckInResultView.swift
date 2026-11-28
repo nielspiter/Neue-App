@@ -16,11 +16,14 @@ struct CheckInResultView: View {
     let isDemo: Bool
     let onDone: () -> Void
     let onRetake: () -> Void
+    var canReanalyze = false
+    var reanalyze: ([String: String]) -> Void = { _ in }
 
     @State private var saveWeight = false
     @State private var weight: Double = 75
     @State private var saved = false
     @State private var celebrate = false
+    @State private var showCorrection = false
     @AppStorage(CheckInReminder.storageKey) private var remindNext = false
     /// Die Frage nach der Erinnerung nur zeigen, solange sie noch aus ist (beim ersten Speichern anbieten).
     @State private var offerReminder = !CheckInReminder.isOn
@@ -42,6 +45,17 @@ struct CheckInResultView: View {
             if celebrate { ConfettiView() }
         }
         .screenBackground()
+        .sheet(isPresented: $showCorrection) {
+            CorrectionSheet(
+                title: T("correct.title"),
+                fields: [
+                    CorrectionField(label: T("correct.hidden"), placeholder: T("correct.hidden.ph")),
+                    CorrectionField(label: T("correct.training"), placeholder: T("correct.training.ph"))
+                ]
+            ) { changes in
+                reanalyze(changes)
+            }
+        }
         .onAppear {
             if let last = previous?.weightKg, last > 0 { weight = last } else { weight = plan?.weightKg ?? 75 }
         }
@@ -105,6 +119,15 @@ struct CheckInResultView: View {
                     }
                 }
                 regionsCard
+                if canReanalyze, !saved {
+                    Button {
+                        showCorrection = true
+                    } label: {
+                        Label(T("correct.open"), systemImage: "text.badge.plus")
+                    }
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                }
                 if !analysis.focus.isEmpty {
                     SectionHeader(needsCare ? T("result.focus.care") : T("result.focus"))
                     ForEach(Array(analysis.focus.prefix(3).enumerated()), id: \.offset) { index, focus in

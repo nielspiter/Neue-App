@@ -242,7 +242,7 @@ struct MealRow: View {
             HStack(spacing: 14) {
                 MealThumb(data: meal.photo)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(meal.name).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                    Text(meal.name).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
                     Text(meal.date.formatted(date: .omitted, time: .shortened))
                         .font(.caption).foregroundStyle(.secondary)
                 }

@@ -98,10 +98,20 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage("restlos.reminder") private var reminder = false
+    @Query private var pantryItems: [PantryItem]
+    @Query private var savedRecipes: [SavedRecipe]
 
     var body: some View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
+                Section {
+                    ShareLink(item: KitchenExport.make(pantry: pantryItems, recipes: savedRecipes), preview: SharePreview("Restlos.csv")) {
+                        Label(T("export.button"), systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(pantryItems.isEmpty && savedRecipes.isEmpty)
+                } footer: {
+                    Text(T("export.footer"))
+                }
                 Section {
                     Button(T("profile.redo")) { OnboardingStore.reset() }
                     Toggle(T("profile.reminder"), isOn: $reminder)
