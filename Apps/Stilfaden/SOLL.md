@@ -10,7 +10,7 @@ Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3
 Zweite Prüfung. Die erste (Fassung 2.0, Stand `319e6f0`) ergab 60,9; die Zahlen sind wegen der neuen Fassung nicht direkt vergleichbar.
 „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
 
-**Geprüfte Punktzahl (F3.0): 67,3 von 100** (Kopfzeile oben nennt noch 81 nach Fassung 1.2, bitte ersetzen) · Teil A 26,7 (28 von 42) · Teil B 10,0 (nur ein passender Punkt, darum höchstens 10) · Eigenes Soll 30,7 (23 von 30)
+**Geprüfte Punktzahl (F3.0): 69,2 von 100** (Kopfzeile oben nennt noch 81 nach Fassung 1.2, bitte ersetzen) · Teil A 28,6 (30 von 42) · Teil B 10,0 (nur ein passender Punkt, darum höchstens 10) · Eigenes Soll 30,7 (23 von 30)
 
 | Freigabe nach 3.0 | Stand |
 | --- | --- |
@@ -18,7 +18,7 @@ Zweite Prüfung. Die erste (Fassung 2.0, Stand `319e6f0`) ergab 60,9; die Zahlen
 | Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
 | Anspruch formuliert | vorhanden |
 | Datenblatt in `APP.md` | vorhanden und vollständig gegen `Recipe.swift` gelesen, am gebauten Stand noch nicht geprüft |
-| Nicht voll erfüllte Sperrpunkte | A3, A4, A12, A19, A20, A21 |
+| Nicht voll erfüllte Sperrpunkte | A3, A4, A12, A19, A20 |
 
 **Behoben und belegt:** kein Wochen-Abo mehr (`Recipe.swift`: nur Jahr und Monat), keine „Stil-Note“ mehr (Ergebnis-Foto: Stufe in Worten mit Grund), Zustimmung nennt den KI-Dienst, dunkle Ansicht lesbar (Fotos 9), Bezahlseite ohne Worttrennung, Bilanz mit Kosten pro Tragen und Monatsansicht, Kündigen im Profil, Sicherung und Korrigieren mit Tests.
 
@@ -26,6 +26,8 @@ Zweite Prüfung. Die erste (Fassung 2.0, Stand `319e6f0`) ergab 60,9; die Zahlen
 1. Der Datenschutz-Satz ist besser, aber noch nicht ganz richtig: Er nennt „das Foto und die Namen deiner Teile“ und sagt „Alles andere bleibt auf dem iPhone“. Mitgeschickt werden laut `Recipe.swift` und Datenblatt aber auch Stil, Farben, Ziel, Anlass und Wetter. Der Satz sollte die Antworten aus dem Fragebogen nennen.
 2. Bezahlseite: Das Foto zeigt „3 Tage kostenlos testen“ mit Beispielpreisen, das Rezept sagt 7 Tage. Damit gibt es weiter keinen Beleg für die echte Preisangabe (A15 teilweise). Dazu zeigt die Seite „Digitaler Schrank“, „Kombis für jeden Tag“ und „Kosten pro Tragen“ als Kacheln unter „Unbegrenzt“, obwohl alle drei gratis sind.
 3. Kein Freigabe-Lauf: „kein Wort über den Körper“ und „keine Marke ohne lesbares Etikett“ sind nur als Anweisung vorhanden, nicht gemessen (A12, F2, V2 teilweise). Erstes Ergebnis ist im Foto weiter nur ein Beispiel (Demo).
+
+Berichtigung 28.11., 20:45 UTC: A21 (Zustimmung mit Namen des KI-Dienstes) ist durch das Foto der Zustimmung belegt und zählt jetzt wie bei den anderen Apps als erfüllt. Die Zahl steigt dadurch um zwei Punkte in Teil A. (vorher als offen gezählt)
 
 ## Funktionsvergleich (Stand 2026-11-28)
 
