@@ -135,7 +135,8 @@
 "room.basement" = "Keller";
 "room.other" = "Anderer Raum";
 "home.headline.empty" = "Noch keine Stelle. Fang mit einem Foto an.";
-"home.headline.due" = "%@ Nachkontrolle heute fällig";
+"home.headline.due.one" = "1 Nachkontrolle heute fällig";
+"home.headline.due" = "%@ Nachkontrollen heute fällig";
 "home.headline.open" = "%@ Stellen im Blick";
 "home.headline.clear" = "Alles erledigt. Gutes Wohnklima!";
 "home.first.title" = "Deine erste Stelle";
@@ -338,7 +339,7 @@
 "likely.likely" = "wahrscheinlich";
 "likely.possible" = "möglich";
 "likely.unlikely" = "eher nicht";
-"q.welcome.b4" = "Das Foto wird zur Einschätzung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Stellen und dein Fotoverlauf bleiben auf deinem iPhone.";
+"q.welcome.b4" = "Das Foto geht zur Einschätzung an einen KI-Dienst und wird von uns nicht gespeichert. Stellen und Verlauf bleiben auf deinem iPhone.";
 "letter.sender" = "DEIN ABSENDER";
 "letter.sender.name" = "Vor- und Nachname";
 "letter.sender.address" = "Straße, PLZ und Ort";

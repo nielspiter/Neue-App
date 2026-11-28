@@ -135,7 +135,8 @@
 "room.basement" = "Basement";
 "room.other" = "Other room";
 "home.headline.empty" = "No spot yet. Start with a photo.";
-"home.headline.due" = "%@ re-check due today";
+"home.headline.due.one" = "1 re-check due today";
+"home.headline.due" = "%@ re-checks due today";
 "home.headline.open" = "%@ spots being watched";
 "home.headline.clear" = "All done. Healthy home!";
 "home.first.title" = "Your first spot";
@@ -338,7 +339,7 @@
 "likely.likely" = "likely";
 "likely.possible" = "possible";
 "likely.unlikely" = "unlikely";
-"q.welcome.b4" = "The photo is sent for the assessment, not stored by us and not used for training; the AI service may keep requests briefly. Your spots and photo history stay on your iPhone.";
+"q.welcome.b4" = "The photo goes to an AI service for the assessment and is not stored by us. Spots and history stay on your iPhone.";
 "letter.sender" = "YOUR DETAILS";
 "letter.sender.name" = "First and last name";
 "letter.sender.address" = "Street, postcode and town";
