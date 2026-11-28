@@ -9,52 +9,92 @@
   "is_food_scene": true,
   "ingredients": [
    {
+    "name": "Eier",
+    "amount": "mehrere (ca. 6 Stück sichtbar im Karton)",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 2,
+    "confidence": "high"
+   },
+   {
     "name": "Milch",
-    "amount": "ca. 1/2 Gallone",
+    "amount": "1 große Flasche/Kanne",
     "category": "dairy",
     "use_within_days": 5,
     "est_value": 2,
     "confidence": "high"
    },
    {
-    "name": "Eier",
-    "amount": "ca. 6 Stück",
+    "name": "Joghurt/Quark-Becher",
+    "amount": "mehrere Becher, teils angebrochen",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 3,
+    "confidence": "medium"
+   },
+   {
+    "name": "Butter/Margarine",
+    "amount": "1 Becher/Packung",
     "category": "dairy",
     "use_within_days": 14,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Käse",
+    "amount": "1 Stück/Packung im Kühlschrank",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 2.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Salat/Fertigsalat im Beutel",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 3,
     "est_value": 2,
     "confidence": "medium"
    },
    {
-    "name": "Joghurt/Quark-Becher",
-    "amount": "1 Becher",
-    "category": "dairy",
-    "use_within_days": 5,
-    "est_value": 0.8,
+    "name": "Tomaten/Salsa im Behälter",
+    "amount": "1 Behälter",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 1.5,
     "confidence": "medium"
    },
    {
-    "name": "Zitronen oder Limetten",
+    "name": "Paprika",
+    "amount": "1-2 Stück, sichtbar im Gemüsefach/oben",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Zwiebeln",
     "amount": "mehrere",
     "category": "produce",
     "use_within_days": 7,
-    "est_value": 2,
+    "est_value": 1,
     "confidence": "medium"
    },
    {
-    "name": "Sauerteig- oder Sandwichbrot",
-    "amount": "1 Laib/Packung",
-    "category": "grains",
-    "use_within_days": 4,
-    "est_value": 2.5,
-    "confidence": "low"
+    "name": "Honig/Sirup",
+    "amount": "1 Flasche/Glas",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 4,
+    "confidence": "medium"
    },
    {
-    "name": "Salatblätter bzw. Blattgemüse",
-    "amount": "1 Behälter/Packung",
-    "category": "produce",
-    "use_within_days": 3,
-    "est_value": 2.5,
-    "confidence": "low"
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.5,
+    "confidence": "high"
    },
    {
     "name": "Ketchup",
@@ -65,110 +105,115 @@
     "confidence": "high"
    },
    {
-    "name": "Senf",
-    "amount": "1 Flasche",
+    "name": "Saucen und Dressings",
+    "amount": "mehrere Flaschen/Gläser",
     "category": "other",
     "use_within_days": 90,
-    "est_value": 1.2,
-    "confidence": "high"
-   },
-   {
-    "name": "Mayonnaise",
-    "amount": "1 Flasche/Glas",
-    "category": "other",
-    "use_within_days": 60,
-    "est_value": 2,
-    "confidence": "high"
-   },
-   {
-    "name": "Salsa/Chili-Sauce",
-    "amount": "1 Glas/Flasche",
-    "category": "other",
-    "use_within_days": 60,
-    "est_value": 2,
+    "est_value": 6,
     "confidence": "medium"
+   },
+   {
+    "name": "Brot/Wraps (vermutlich)",
+    "amount": "Packung im unteren Fach, Inhalt nicht klar",
+    "category": "grains",
+    "use_within_days": 4,
+    "est_value": 2,
+    "confidence": "low"
    }
   ],
   "recipes": [
    {
-    "title": "Gemüse-Omelett mit Kräutern und Käse",
-    "minutes": 15,
+    "title": "Gemüse-Omelett mit Käse",
+    "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Eier",
      "Milch",
-     "Joghurt/Quark-Becher",
-     "Salatblätter bzw. Blattgemüse"
+     "Käse",
+     "Paprika",
+     "Zwiebeln",
+     "Butter/Margarine"
     ],
     "missing": [
-     "Käse"
+     "Salz",
+     "Pfeffer"
     ],
     "steps": [
-     "Eier mit etwas Milch, Salz und Pfeffer verquirlen.",
-     "Blattgemüse kurz in einer Pfanne zusammenfallen lassen.",
-     "Eiermasse dazugeben und bei mittlerer Hitze stocken lassen.",
-     "Optional etwas Käse darüberstreuen und das Omelett halbieren."
+     "Paprika und Zwiebeln klein schneiden.",
+     "In einer Pfanne etwas Butter erhitzen und das Gemüse 3–4 Minuten anbraten.",
+     "Eier mit Milch verquirlen, salzen und pfeffern.",
+     "Die Eimasse in die Pfanne geben, Käse darüberstreuen und bei mittlerer Hitze stocken lassen.",
+     "Das Omelett halbieren und sofort servieren."
     ],
-    "kcal_per_serving": 320,
+    "kcal_per_serving": 380,
     "animal_products": [
      "Eier",
      "Milch",
-     "Joghurt/Quark-Becher",
-     "Käse"
+     "Käse",
+     "Butter/Margarine"
     ]
    },
    {
-    "title": "Frühstücks-Toast mit Senf, Ei und Salat",
-    "minutes": 12,
+    "title": "Ofengemüse mit Joghurt-Dip",
+    "minutes": 30,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Sauerteig- oder Sandwichbrot",
-     "Eier",
-     "Senf",
-     "Salatblätter bzw. Blattgemüse",
-     "Ketchup"
-    ],
-    "missing": [],
-    "steps": [
-     "Eier hart oder weich kochen und schälen.",
-     "Brot toasten oder in der Pfanne rösten.",
-     "Mit Senf bestreichen, Salat darauflegen und Ei in Scheiben draufsetzen.",
-     "Nach Wunsch mit etwas Ketchup servieren."
-    ],
-    "kcal_per_serving": 280,
-    "animal_products": [
-     "Eier"
-    ]
-   },
-   {
-    "title": "Joghurt-Zitronen-Dip mit Salat und Brot",
-    "minutes": 10,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
+     "Paprika",
+     "Zwiebeln",
+     "Salat/Fertigsalat im Beutel",
      "Joghurt/Quark-Becher",
-     "Zitronen oder Limetten",
-     "Salatblätter bzw. Blattgemüse",
-     "Sauerteig- oder Sandwichbrot"
+     "Senf"
     ],
     "missing": [
-     "Knoblauch",
-     "Kräuter"
+     "Olivenöl",
+     "Knoblauch"
     ],
     "steps": [
-     "Joghurt mit Zitronensaft, Salz und Pfeffer verrühren.",
-     "Falls vorhanden, fein gehackten Knoblauch und Kräuter unterrühren.",
-     "Salatblätter waschen und das Brot rösten.",
-     "Als Dip zum Brot oder als leichter Salat-Dressing servieren."
+     "Den Ofen auf 220 °C vorheizen.",
+     "Paprika und Zwiebeln grob schneiden und mit etwas Öl mischen.",
+     "Das Gemüse 20–25 Minuten rösten, bis es weich und leicht gebräunt ist.",
+     "Joghurt mit etwas Senf verrühren und nach Wunsch mit Salz und Pfeffer abschmecken.",
+     "Ofengemüse auf dem Salat anrichten und mit dem Dip servieren."
     ],
-    "kcal_per_serving": 190,
+    "kcal_per_serving": 260,
     "animal_products": [
      "Joghurt/Quark-Becher"
     ]
+   },
+   {
+    "title": "Schnelle Gemüse-Frittata aus dem Kühlschrank",
+    "minutes": 25,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Milch",
+     "Käse",
+     "Paprika",
+     "Zwiebeln",
+     "Salat/Fertigsalat im Beutel"
+    ],
+    "missing": [
+     "Öl",
+     "Mehl"
+    ],
+    "steps": [
+     "Paprika und Zwiebeln klein schneiden und in einer ofenfesten Pfanne kurz anbraten.",
+     "Eier mit Milch verrühren und leicht würzen.",
+     "Das Gemüse mit der Eimasse übergießen und den Käse darüber verteilen.",
+     "Bei mittlerer Hitze 4–5 Minuten anziehen lassen, dann bei Bedarf kurz in den Ofen geben.",
+     "Mit dem Salat servieren."
+    ],
+    "kcal_per_serving": 410,
+    "animal_products": [
+     "Eier",
+     "Milch",
+     "Käse"
+    ]
    }
   ],
-  "tip": "Die frischen Sachen wie Milch, Eier und Blattgemüse am besten ganz vorne lagern und zuerst verwenden."
+  "tip": "Verderbliche Sachen wie Eier, Milch und angebrochene Becher am besten ganz vorne lagern und in den nächsten Tagen verbrauchen."
  }
 }

@@ -10,162 +10,166 @@
   "ingredients": [
    {
     "name": "Eier",
-    "amount": "etwa 6 Stück",
-    "category": "dairy",
+    "amount": "4 Stück",
+    "category": "other",
     "use_within_days": 14,
-    "est_value": 1.8,
+    "est_value": 1,
     "confidence": "medium"
    },
    {
     "name": "Milch",
-    "amount": "1 Flasche (teilweise sichtbar)",
+    "amount": "ca. 1 Liter",
     "category": "dairy",
-    "use_within_days": 4,
+    "use_within_days": 5,
     "est_value": 1.2,
     "confidence": "medium"
    },
    {
     "name": "Joghurt/Quark-Becher",
-    "amount": "mehrere Becher (teils verdeckt)",
+    "amount": "2 Becher",
     "category": "dairy",
     "use_within_days": 5,
-    "est_value": 2.5,
+    "est_value": 1,
+    "confidence": "low"
+   },
+   {
+    "name": "Käseaufschnitt",
+    "amount": "1 Packung",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 1.5,
+    "confidence": "low"
+   },
+   {
+    "name": "Salatblätter/Gemüsebox",
+    "amount": "1 Box",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2,
+    "confidence": "low"
+   },
+   {
+    "name": "Butter/Margarine",
+    "amount": "1 Packung",
+    "category": "dairy",
+    "use_within_days": 10,
+    "est_value": 1.3,
     "confidence": "low"
    },
    {
     "name": "Senf",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 90,
-    "est_value": 1,
-    "confidence": "high"
-   },
-   {
-    "name": "Mayonnaise",
-    "amount": "1 Glas/Flasche",
-    "category": "other",
     "use_within_days": 60,
-    "est_value": 1.5,
+    "est_value": 1,
     "confidence": "medium"
    },
    {
-    "name": "Ketchup/Grillsauce",
+    "name": "Ketchup",
     "amount": "1 Flasche",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 1.5,
+    "est_value": 1.2,
     "confidence": "medium"
    },
    {
-    "name": "Getränke (Limonade/Cola)",
+    "name": "Soßen/Dressings",
     "amount": "mehrere Flaschen",
     "category": "other",
-    "use_within_days": 180,
-    "est_value": 6,
-    "confidence": "medium"
-   },
-   {
-    "name": "Einlegegemüse/Glaswaren (vermutlich Gurken/Antipasti)",
-    "amount": "1-2 Gläser",
-    "category": "other",
     "use_within_days": 60,
-    "est_value": 2.5,
+    "est_value": 4,
     "confidence": "low"
    },
    {
-    "name": "Brot/Toast",
-    "amount": "1 Packung",
-    "category": "grains",
-    "use_within_days": 3,
+    "name": "Konfitüre/Honig",
+    "amount": "1 Glas",
+    "category": "other",
+    "use_within_days": 60,
     "est_value": 2,
     "confidence": "low"
    }
   ],
   "recipes": [
    {
-    "title": "Eiersalat-Sandwich mit Senf und Mayo",
-    "minutes": 15,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Eier",
-     "Senf",
-     "Mayonnaise",
-     "Brot/Toast"
-    ],
-    "missing": [
-     "Salatblätter",
-     "Zwiebel"
-    ],
-    "steps": [
-     "Eier hart kochen, abschrecken und schälen.",
-     "Eier klein schneiden und mit Mayonnaise sowie etwas Senf verrühren.",
-     "Nach Wunsch mit Salz und Pfeffer abschmecken.",
-     "Brot toasten oder frisch verwenden und den Eiersalat darauf verteilen.",
-     "Mit Salat oder Zwiebel belegen und servieren."
-    ],
-    "kcal_per_serving": 420,
-    "animal_products": [
-     "Eier",
-     "Mayonnaise"
-    ]
-   },
-   {
-    "title": "Schnelles Rührei mit Joghurt-Dip",
+    "title": "Käse-Ei-Rührei mit Salat",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Eier",
-     "Milch",
-     "Joghurt/Quark-Becher"
+     "Käseaufschnitt",
+     "Butter/Margarine",
+     "Salatblätter/Gemüsebox"
     ],
     "missing": [
-     "Frühlingszwiebel",
-     "Kräuter"
+     ""
     ],
     "steps": [
-     "Eier mit einem Schuss Milch verquirlen.",
-     "Die Mischung in einer Pfanne bei mittlerer Hitze stocken lassen und zu Rührei rühren.",
-     "Joghurt oder Quark glatt rühren und mit Salz sowie Pfeffer würzen.",
-     "Rührei zusammen mit dem Dip servieren.",
-     "Nach Wunsch mit Kräutern oder Frühlingszwiebel toppen."
+     "Eier in einer Schüssel verquirlen und leicht salzen.",
+     "Butter in einer Pfanne schmelzen und die Eier hineingeben.",
+     "Käse in Streifen schneiden und kurz im Rührei schmelzen lassen.",
+     "Salat daneben anrichten und mit einem einfachen Dressing servieren."
     ],
     "kcal_per_serving": 260,
     "animal_products": [
      "Eier",
-     "Milch",
-     "Joghurt/Quark-Becher"
+     "Butter/Margarine",
+     "Käseaufschnitt"
     ]
    },
    {
-    "title": "Warmer Kartoffel-Eiersalat mit Senf-Mayo",
+    "title": "Ofenomelett mit Joghurt-Dip",
     "minutes": 25,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Eier",
-     "Senf",
-     "Mayonnaise"
+     "Milch",
+     "Joghurt/Quark-Becher",
+     "Käseaufschnitt"
     ],
     "missing": [
-     "Kartoffeln",
-     "Essig"
+     "Mehl"
     ],
     "steps": [
-     "Kartoffeln kochen und in Scheiben schneiden.",
-     "Eier hart kochen und grob hacken.",
-     "Mayonnaise mit etwas Senf und einem Spritzer Essig verrühren.",
-     "Kartoffeln und Eier mit dem Dressing mischen.",
-     "Warm oder lauwarm servieren und nach Wunsch mit Gewürzgurken ergänzen."
+     "Den Ofen auf 180 °C vorheizen.",
+     "Eier mit Milch verrühren und in eine gefettete Form geben.",
+     "Käse darüber verteilen und das Omelett 15 bis 20 Minuten backen.",
+     "Joghurt als Dip dazu reichen."
     ],
-    "kcal_per_serving": 380,
+    "kcal_per_serving": 310,
     "animal_products": [
      "Eier",
-     "Mayonnaise"
+     "Milch",
+     "Joghurt/Quark-Becher",
+     "Käseaufschnitt"
+    ]
+   },
+   {
+    "title": "Schneller Salat mit Senf-Joghurt-Dressing",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Salatblätter/Gemüsebox",
+     "Joghurt/Quark-Becher",
+     "Senf"
+    ],
+    "missing": [
+     "Zwiebel"
+    ],
+    "steps": [
+     "Salatblätter waschen und in eine Schüssel geben.",
+     "Joghurt mit etwas Senf zu einem Dressing verrühren.",
+     "Falls vorhanden, fein geschnittene Zwiebel untermischen.",
+     "Dressing über den Salat geben und direkt servieren."
+    ],
+    "kcal_per_serving": 120,
+    "animal_products": [
+     "Joghurt/Quark-Becher"
     ]
    }
   ],
-  "tip": "Verderbliche Milchprodukte und Eier am besten vorne lagern und in den nächsten Tagen verbrauchen."
+  "tip": "Verderbliche Milchprodukte und angebrochener Salat sollten ganz vorne stehen und schnell verbraucht werden."
  }
 }

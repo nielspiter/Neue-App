@@ -9,81 +9,49 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "verschiedene Käsesorten (Platte mit Weich-, Schnitt- und Blauschimmelkäse)",
-    "amount": "ca. 500 g",
+    "name": "verschiedene Käsesorten (hart/weich, teils mit Kräutern/Pfeffer/Edelschimmel)",
+    "amount": "mehrere Plattenstücke auf einer großen Platte",
     "category": "dairy",
-    "use_within_days": 3,
-    "est_value": 12,
+    "use_within_days": 5,
+    "est_value": 18,
     "confidence": "high"
    },
    {
     "name": "grüne Oliven",
-    "amount": "ca. 20 Stück",
+    "amount": "mehrere Häufchen",
     "category": "other",
-    "use_within_days": 7,
-    "est_value": 2,
+    "use_within_days": 21,
+    "est_value": 2.5,
     "confidence": "high"
    },
    {
     "name": "Radieschen",
-    "amount": "ca. 6 Stück",
+    "amount": "mehrere Stück",
     "category": "produce",
     "use_within_days": 3,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Orangenscheiben",
+    "amount": "mehrere Garnitur-Scheiben",
+    "category": "produce",
+    "use_within_days": 2,
     "est_value": 1,
     "confidence": "high"
    },
    {
-    "name": "Orangen- oder Zitrusfilets/-schalen als Garnitur",
-    "amount": "ca. 2 Stück",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 1,
-    "confidence": "medium"
-   },
-   {
-    "name": "Petersilie oder Blattsalat als Garnitur",
+    "name": "grüne Blattsalate/Garniturgrün",
     "amount": "kleine Menge",
     "category": "produce",
     "use_within_days": 2,
-    "est_value": 0.5,
+    "est_value": 1,
     "confidence": "medium"
-   },
-   {
-    "name": "Camembert/Weichkäse",
-    "amount": "1 kleiner Laib",
-    "category": "dairy",
-    "use_within_days": 3,
-    "est_value": 4,
-    "confidence": "high"
-   },
-   {
-    "name": "Brie oder ähnlicher Weichkäse",
-    "amount": "1 kleiner Laib",
-    "category": "dairy",
-    "use_within_days": 3,
-    "est_value": 4,
-    "confidence": "high"
-   },
-   {
-    "name": "Blauschimmelkäse",
-    "amount": "ca. 6 Scheiben",
-    "category": "dairy",
-    "use_within_days": 7,
-    "est_value": 3,
-    "confidence": "medium"
-   },
-   {
-    "name": "Hartkäse/Schnittkäse in Scheiben",
-    "amount": "mehrere Scheiben",
-    "category": "dairy",
-    "use_within_days": 14,
-    "est_value": 6,
-    "confidence": "high"
    }
   ],
   "recipes": [
    {
-    "title": "Käseplatte mit Oliven, Radieschen und Zitrusgarnitur",
+    "title": "Käseplatte mit Oliven, Radieschen und Orangen",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
@@ -91,80 +59,72 @@
      "verschiedene Käsesorten",
      "grüne Oliven",
      "Radieschen",
-     "Orangen- oder Zitrusfilets/-schalen als Garnitur",
-     "Petersilie oder Blattsalat als Garnitur"
+     "Orangenscheiben",
+     "grüne Blattsalate/Garniturgrün"
     ],
     "missing": [],
     "steps": [
-     "Käse in mundgerechte Stücke schneiden oder als Scheiben anrichten.",
-     "Radieschen waschen, halbieren oder vierteln.",
-     "Oliven und Zitrusgarnitur dekorativ auf einer Platte verteilen.",
-     "Mit Petersilie oder Blattsalat auslegen und alles kalt servieren."
+     "Käse in mundgerechte Stücke schneiden und auf einer Platte anrichten.",
+     "Oliven, Radieschen und das Grün dekorativ dazwischen verteilen.",
+     "Die Orangenscheiben als frische, süße Komponente ergänzen.",
+     "Alles sofort servieren, dazu Brot oder Cracker nach Wunsch reichen."
     ],
     "kcal_per_serving": 420,
     "animal_products": [
-     "verschiedene Käsesorten"
+     "Käse"
     ]
    },
    {
-    "title": "Warmes Ofen-Käse-Gratin mit Oliven und Radieschen",
-    "minutes": 25,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Camembert/Weichkäse",
-     "Brie oder ähnlicher Weichkäse",
-     "Blauschimmelkäse",
-     "grüne Oliven",
-     "Radieschen"
-    ],
-    "missing": [
-     "Baguette",
-     "Sahne"
-    ],
-    "steps": [
-     "Ofen auf 200 °C vorheizen.",
-     "Käse in eine kleine Auflaufform legen und die Oliven darüber verteilen.",
-     "Radieschen in Scheiben schneiden und daneben mitbacken.",
-     "Alles 10 bis 15 Minuten backen, bis der Käse weich ist.",
-     "Mit Brot servieren und sofort essen."
-    ],
-    "kcal_per_serving": 510,
-    "animal_products": [
-     "Camembert/Weichkäse",
-     "Brie oder ähnlicher Weichkäse",
-     "Blauschimmelkäse"
-    ]
-   },
-   {
-    "title": "Warmer Radieschen-Käse-Salat mit Zitrus",
+    "title": "Mediterraner Käsesalat mit Oliven und Radieschen",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Radieschen",
      "verschiedene Käsesorten",
      "grüne Oliven",
-     "Orangen- oder Zitrusfilets/-schalen als Garnitur",
-     "Petersilie oder Blattsalat als Garnitur"
+     "Radieschen",
+     "grüne Blattsalate/Garniturgrün"
     ],
     "missing": [
-     "Essig",
-     "Senf"
+     "Zitronensaft",
+     "Brot"
     ],
     "steps": [
-     "Radieschen dünn schneiden und kurz in einer Pfanne anwärmen.",
-     "Käse in Würfel oder Streifen schneiden.",
-     "Mit Oliven und Blattsalat mischen.",
-     "Aus Essig, Senf und Öl ein schnelles Dressing rühren und unterheben.",
-     "Mit Zitrusstücken garnieren und sofort servieren."
+     "Salatgrün waschen und auf zwei Teller verteilen.",
+     "Käse würfeln oder brechen und mit Radieschenscheiben daraufgeben.",
+     "Oliven hinzufügen und mit Zitronensaft beträufeln.",
+     "Mit Brot servieren und frisch essen."
     ],
     "kcal_per_serving": 360,
     "animal_products": [
-     "verschiedene Käsesorten"
+     "Käse"
+    ]
+   },
+   {
+    "title": "Warme Käse-Oliven-Toasts",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "verschiedene Käsesorten",
+     "grüne Oliven"
+    ],
+    "missing": [
+     "Brot",
+     "Senf"
+    ],
+    "steps": [
+     "Den Ofen auf 200 Grad vorheizen.",
+     "Brot mit etwas Senf bestreichen und mit Käsestücken belegen.",
+     "Oliven darauf verteilen und alles kurz überbacken, bis der Käse schmilzt.",
+     "Mit Radieschen und Orangenscheiben frisch dazu servieren."
+    ],
+    "kcal_per_serving": 390,
+    "animal_products": [
+     "Käse"
     ]
    }
   ],
-  "tip": "Weichkäse und aufgeschnittene Plattenreste am besten luftdicht kühlen und innerhalb von 2 bis 3 Tagen verbrauchen."
+  "tip": "Weichkäse und angeschnittene Radieschen am besten gut gekühlt lagern und innerhalb weniger Tage aufbrauchen."
  }
 }

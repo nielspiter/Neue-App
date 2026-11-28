@@ -13,7 +13,7 @@
     "amount": "ca. 250 ml im Glas",
     "category": "dairy",
     "use_within_days": 3,
-    "est_value": 0.25,
+    "est_value": 0.3,
     "confidence": "high"
    },
    {
@@ -25,87 +25,92 @@
     "confidence": "high"
    },
    {
-    "name": "Nüsse (vermutlich Haselnüsse oder Erdnüsse)",
+    "name": "Nüsse/Backnüsse (hell, ungeschält bzw. geschält gemischt)",
     "amount": "ca. 1 kleine Schale",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 1,
+    "est_value": 2,
     "confidence": "medium"
    }
   ],
   "recipes": [
    {
-    "title": "Nuss-Porridge mit Milch",
+    "title": "Nuss-Omelett mit Milch",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
+     "Ei",
      "Milch",
-     "Nüsse"
+     "Nüsse/Backnüsse"
     ],
     "missing": [
-     "Haferflocken"
+     "2 weitere Eier"
     ],
     "steps": [
-     "Milch in einem Topf erhitzen.",
-     "Haferflocken einrühren und kurz köcheln lassen.",
-     "Nüsse grob hacken oder direkt darüberstreuen.",
-     "In Schalen füllen und warm servieren."
+     "Die Nüsse grob hacken.",
+     "Ei mit Milch verquirlen und leicht salzen.",
+     "Nüsse in einer Pfanne kurz anrösten.",
+     "Eimischung dazugeben und bei mittlerer Hitze stocken lassen.",
+     "Zusammenklappen und sofort servieren."
     ],
-    "kcal_per_serving": 220,
+    "kcal_per_serving": 180,
+    "animal_products": [
+     "Ei",
+     "Milch"
+    ]
+   },
+   {
+    "title": "Warmer Milch-Nuss-Drink",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse/Backnüsse"
+    ],
+    "missing": [
+     "Honig oder Zucker"
+    ],
+    "steps": [
+     "Milch in einem kleinen Topf erwärmen, nicht kochen.",
+     "Nüsse grob hacken.",
+     "Die Nüsse in zwei Gläser verteilen.",
+     "Warme Milch darüber gießen.",
+     "Nach Wunsch mit Honig oder Zucker süßen und umrühren."
+    ],
+    "kcal_per_serving": 150,
     "animal_products": [
      "Milch"
     ]
    },
    {
-    "title": "Rührei mit gerösteten Nüssen",
-    "minutes": 10,
+    "title": "Nuss-Ei-Aufstrich",
+    "minutes": 12,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Ei",
-     "Nüsse"
+     "Nüsse/Backnüsse"
     ],
     "missing": [
-     "etwas Gemüse oder Brot"
+     "Frischkäse oder Joghurt",
+     "1 TL Zitronensaft"
     ],
     "steps": [
-     "Nüsse in einer Pfanne kurz trocken anrösten.",
-     "Ei verquirlen und in die Pfanne geben.",
-     "Bei mittlerer Hitze cremig rühren.",
-     "Mit Salz und Pfeffer abschmecken und sofort servieren."
+     "Ei hart kochen, abkühlen lassen und fein hacken.",
+     "Nüsse klein hacken oder zerstoßen.",
+     "Ei und Nüsse mit Frischkäse oder Joghurt mischen.",
+     "Mit Zitronensaft verrühren und abschmecken.",
+     "Als Aufstrich auf Brot oder Crackern servieren."
     ],
-    "kcal_per_serving": 180,
+    "kcal_per_serving": 170,
     "animal_products": [
-     "Ei"
-    ]
-   },
-   {
-    "title": "Milch-Ei-Fladen mit Nüssen",
-    "minutes": 20,
-    "difficulty": "medium",
-    "servings": 2,
-    "uses": [
-     "Milch",
      "Ei",
-     "Nüsse"
-    ],
-    "missing": [
-     "Mehl"
-    ],
-    "steps": [
-     "Mehl mit Milch und Ei zu einem glatten Teig verrühren.",
-     "Nüsse grob hacken und unterheben oder obenauf streuen.",
-     "Teig in einer leicht gefetteten Pfanne portionsweise ausbacken.",
-     "Die Fladen goldbraun braten und warm essen."
-    ],
-    "kcal_per_serving": 260,
-    "animal_products": [
-     "Milch",
-     "Ei"
+     "Milch"
     ]
    }
   ],
-  "tip": "Die Milch sollte bald verbraucht werden; am besten kalt lagern und heute oder morgen verwenden."
+  "tip": "Milch und Eier zuerst verbrauchen; Nüsse trocken und luftdicht lagern."
  }
 }

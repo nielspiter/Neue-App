@@ -9,51 +9,67 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Weißer Schwan/weite Gans (ganzer Vogel, dargestellt)",
-    "amount": "1 Stück",
+    "name": "Austern",
+    "amount": "ein Teller voll",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 35,
+    "est_value": 12,
     "confidence": "medium"
-   },
-   {
-    "name": "Ente oder Geflügel (hängende Tiere, unklar)",
-    "amount": "2 Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 30,
-    "confidence": "low"
-   },
-   {
-    "name": "Hase/Kaninchen (hängende Tiere, unklar)",
-    "amount": "2 Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 25,
-    "confidence": "low"
    },
    {
     "name": "Hummer",
     "amount": "1 Stück",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 18,
-    "confidence": "high"
-   },
-   {
-    "name": "Austern",
-    "amount": "ein großer Haufen",
-    "category": "meat_fish",
-    "use_within_days": 1,
     "est_value": 20,
-    "confidence": "high"
+    "confidence": "medium"
    },
    {
-    "name": "Fisch",
-    "amount": "mehrere Stücke",
+    "name": "Ente",
+    "amount": "1 ganze Ente",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 15,
+    "est_value": 25,
+    "confidence": "medium"
+   },
+   {
+    "name": "Wildvögel",
+    "amount": "mehrere aufgehängte Tiere",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 30,
+    "confidence": "low"
+   },
+   {
+    "name": "Hasen oder Kaninchen",
+    "amount": "2 Tiere",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 18,
+    "confidence": "low"
+   },
+   {
+    "name": "Weißkohl",
+    "amount": "1 Kopf",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 3,
+    "confidence": "medium"
+   },
+   {
+    "name": "Artischocken",
+    "amount": "mehrere Köpfe",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 6,
+    "confidence": "medium"
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "2–3 Stück",
+    "category": "produce",
+    "use_within_days": 10,
+    "est_value": 1,
     "confidence": "medium"
    },
    {
@@ -62,7 +78,7 @@
     "category": "produce",
     "use_within_days": 4,
     "est_value": 4,
-    "confidence": "high"
+    "confidence": "medium"
    },
    {
     "name": "Äpfel",
@@ -70,128 +86,95 @@
     "category": "produce",
     "use_within_days": 7,
     "est_value": 3,
-    "confidence": "high"
-   },
-   {
-    "name": "Birnen",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 3,
     "confidence": "medium"
-   },
-   {
-    "name": "Artischocken",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 6,
-    "confidence": "high"
-   },
-   {
-    "name": "Kürbis",
-    "amount": "1 Stück",
-    "category": "produce",
-    "use_within_days": 7,
-    "est_value": 4,
-    "confidence": "medium"
-   },
-   {
-    "name": "Zwiebeln",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 14,
-    "est_value": 2,
-    "confidence": "medium"
-   },
-   {
-    "name": "Blumenkohl",
-    "amount": "1 Kopf",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 2.5,
-    "confidence": "high"
    }
   ],
   "recipes": [
    {
-    "title": "Gebratener Fisch mit Artischocken und Zwiebeln",
-    "minutes": 35,
-    "difficulty": "easy",
+    "title": "Gebratene Ente mit Apfel-Zwiebel-Gemüse",
+    "minutes": 90,
+    "difficulty": "medium",
     "servings": 2,
     "uses": [
-     "Fisch",
-     "Artischocken",
+     "Ente",
+     "Äpfel",
      "Zwiebeln"
     ],
     "missing": [
-     "Zitronensaft"
+     "Salz",
+     "Pfeffer",
+     "Öl"
     ],
     "steps": [
-     "Artischocken putzen und in Wasser mit etwas Zitronensaft kurz kochen.",
-     "Zwiebeln in Scheiben schneiden und in einer Pfanne anbraten.",
-     "Den Fisch salzen, pfeffern und in Öl von beiden Seiten braten.",
-     "Artischocken und Zwiebeln dazugeben und 2–3 Minuten mitwärmen.",
-     "Mit etwas Zitronensaft oder Bratensaft servieren."
+     "Ente außen salzen und pfeffern.",
+     "Äpfel und Zwiebeln grob schneiden und in eine Bratform geben.",
+     "Die Ente darauflegen und bei mittlerer Hitze garen, bis sie durch ist.",
+     "Zwischendurch mit etwas Bratfett übergießen.",
+     "Mit dem Gemüse und den Bratenstücken servieren."
     ],
-    "kcal_per_serving": 320,
+    "kcal_per_serving": 750,
     "animal_products": [
-     "Fisch"
+     "Ente"
     ]
    },
    {
-    "title": "Hummer mit Ofenblumenkohl und Traubensalat",
-    "minutes": 40,
+    "title": "Austern mit warmem Artischocken-Kohl-Salat",
+    "minutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Austern",
+     "Artischocken",
+     "Weißkohl",
+     "Zwiebeln"
+    ],
+    "missing": [
+     "Zitrone",
+     "Essig",
+     "Senf"
+    ],
+    "steps": [
+     "Weißkohl fein schneiden und die Zwiebel in dünne Streifen schneiden.",
+     "Artischocken putzen, kochen oder dämpfen und in Stücke teilen.",
+     "Aus Zitrone, Essig und Senf ein schnelles Dressing rühren.",
+     "Den Kohl mit den Artischocken mischen und kurz ziehen lassen.",
+     "Austern öffnen und zusammen mit dem lauwarmen Salat servieren."
+    ],
+    "kcal_per_serving": 220,
+    "animal_products": [
+     "Austern"
+    ]
+   },
+   {
+    "title": "Hummerpfanne mit Trauben und Artischocken",
+    "minutes": 35,
     "difficulty": "medium",
     "servings": 2,
     "uses": [
      "Hummer",
-     "Blumenkohl",
-     "Trauben"
+     "Trauben",
+     "Artischocken",
+     "Zwiebeln"
     ],
     "missing": [
-     "Zitrone"
+     "Butter",
+     "Weißwein",
+     "Knoblauch"
     ],
     "steps": [
-     "Blumenkohl in Röschen teilen und mit Öl im Ofen rösten.",
-     "Den Hummer auslösen oder vorgekocht kurz erwärmen.",
-     "Trauben halbieren und als einfachen Salat anrichten.",
-     "Blumenkohl mit Salz und Pfeffer würzen.",
-     "Hummer mit dem Ofenblumenkohl und den Trauben servieren."
+     "Hummer vorbereiten und das Fleisch grob zerteilen.",
+     "Zwiebeln in etwas Butter glasig dünsten.",
+     "Artischockenstücke und halbierte Trauben zugeben und kurz anbraten.",
+     "Den Hummer untermischen und mit etwas Weißwein ablöschen.",
+     "Alles nur noch kurz erhitzen und sofort servieren."
     ],
-    "kcal_per_serving": 410,
+    "kcal_per_serving": 480,
     "animal_products": [
-     "Hummer"
-    ]
-   },
-   {
-    "title": "Herzhafter Ofenvogel mit Kürbis, Äpfeln und Birnen",
-    "minutes": 90,
-    "difficulty": "hard",
-    "servings": 2,
-    "uses": [
-     "Weißer Schwan/weite Gans (ganzer Vogel, dargestellt)",
-     "Kürbis",
-     "Äpfel",
-     "Birnen"
-    ],
-    "missing": [
-     "Kräuter",
-     "Brühe"
-    ],
-    "steps": [
-     "Den Vogel vorbereiten und innen sowie außen würzen.",
-     "Kürbis, Äpfel und Birnen in Stücke schneiden und in eine Form geben.",
-     "Alles mit Öl und Kräutern mischen und den Vogel darauflegen.",
-     "Im Ofen garen, bis Fleisch und Gemüse durch sind.",
-     "Vor dem Servieren einige Minuten ruhen lassen."
-    ],
-    "kcal_per_serving": 780,
-    "animal_products": [
-     "Geflügel"
+     "Hummer",
+     "Butter"
     ]
    }
   ],
-  "tip": "Verderbliche Meerestiere und Geflügel sollten sofort verarbeitet oder sehr kühl gelagert werden."
+  "tip": "Verderbliche Tiere, Meeresfrüchte und angeschnittenes Gemüse immer sehr kühl lagern und rasch verbrauchen."
  }
 }

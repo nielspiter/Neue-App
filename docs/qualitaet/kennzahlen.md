@@ -1,11 +1,11 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-28 19:58 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-28 20:22 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
 | [Briefklar](Briefklar/kennzahlen.md) | 2 von 16 | – |
-| [Formwerk](Formwerk/kennzahlen.md) | 6 von 16 | Ablehnung von Fehlfotos |
+| [Formwerk](Formwerk/kennzahlen.md) | 6 von 16 | – |
 | [Fundwert](Fundwert/kennzahlen.md) | 2 von 16 | – |
 | [GainPlate](GainPlate/kennzahlen.md) | 2 von 16 | – |
 | [Haarbild](Haarbild/kennzahlen.md) | 1 von 16 | – |
@@ -14,7 +14,7 @@ Stand: 2026-11-28 19:58 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Menuewahl](Menuewahl/kennzahlen.md) | 1 von 16 | – |
 | [Pfotencheck](Pfotencheck/kennzahlen.md) | 2 von 16 | – |
 | [Rasenrat](Rasenrat/kennzahlen.md) | 1 von 16 | – |
-| [Restlos](Restlos/kennzahlen.md) | 8 von 16 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
+| [Restlos](Restlos/kennzahlen.md) | 8 von 16 | Wiederholbarkeit (gleiches Foto 5×) |
 | [Rotstift](Rotstift/kennzahlen.md) | 1 von 16 | – |
 | [Stilfaden](Stilfaden/kennzahlen.md) | 2 von 16 | – |
 | [Verkaufsklar](Verkaufsklar/kennzahlen.md) | 1 von 16 | – |

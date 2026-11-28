@@ -1,93 +1,25 @@
 {
  "foto": {
-  "title": "File:Woman in a gym sitting on the floor and doing dumbbell curls.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Woman_in_a_gym_sitting_on_the_floor_and_doing_dumbbell_curls.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Woman_in_a_gym_sitting_on_the_floor_and_doing_dumbbell_curls.jpg/1280px-Woman_in_a_gym_sitting_on_the_floor_and_doing_dumbbell_curls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "title": "File:Sporty girl posing in gym on weigh rack.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sporty_girl_posing_in_gym_on_weigh_rack.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Sporty_girl_posing_in_gym_on_weigh_rack.jpg/1280px-Sporty_girl_posing_in_gym_on_weigh_rack.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "license": "CC BY 2.0"
  },
  "antwort": {
-  "usable": true,
-  "issue": "none",
+  "usable": false,
+  "issue": "pose_unclear",
   "body_fat": {
-   "low": 18,
-   "high": 22
+   "low": 0,
+   "high": 0
   },
-  "confidence": "medium",
-  "summary": "Insgesamt wirkt der Oberkörper schlank und sportlich mit einer soliden Basis. Für den nächsten Schritt würde sich vor allem der gezielte Aufbau von Schultern und Rücken anbieten, um die Silhouette insgesamt noch ausgeglichener zu entwickeln.",
-  "regions": [
-   {
-    "region": "shoulders",
-    "score": 5,
-    "comment": "Die Schulterpartie wirkt ordentlich entwickelt, mit noch Spielraum für mehr Rundung und Breite."
-   },
-   {
-    "region": "chest",
-    "score": 4,
-    "comment": "Die Brust ist sichtbar trainiert, aber auf diesem Bild nicht besonders ausgeprägt."
-   },
-   {
-    "region": "back",
-    "score": 0,
-    "comment": "Der Rücken ist aus dieser Perspektive nicht sichtbar."
-   },
-   {
-    "region": "arms",
-    "score": 5,
-    "comment": "Die Arme wirken insgesamt solide und passend zur restlichen Statur entwickelt."
-   },
-   {
-    "region": "core",
-    "score": 5,
-    "comment": "Die Körpermitte wirkt straff, aber nicht stark hervorgehoben."
-   },
-   {
-    "region": "legs",
-    "score": 0,
-    "comment": "Die Beine sind durch die Sitzposition nur eingeschränkt beurteilbar."
-   },
-   {
-    "region": "glutes",
-    "score": 0,
-    "comment": "Die Gesäßpartie ist auf diesem Bild nicht sichtbar."
-   }
-  ],
-  "strengths": [
-   "solider Oberkörper",
-   "gute Grunddefinition",
-   "trainingsgerechte Haltung im Bild"
-  ],
-  "focus": [
-   {
-    "region": "shoulders",
-    "why": "Mehr seitliche und hintere Schulterarbeit würde die obere Linie runder und breiter wirken lassen.",
-    "exercises": [
-     "Seitheben",
-     "Schulterdrücken",
-     "Face Pulls"
-    ]
-   },
-   {
-    "region": "back",
-    "why": "Mehr Rückentraining würde die Haltung und die gesamte Oberkörperbalance weiter verbessern.",
-    "exercises": [
-     "Latzug",
-     "Rudern sitzend",
-     "einarmiges Kurzhantelrudern"
-    ]
-   },
-   {
-    "region": "chest",
-    "why": "Etwas mehr Brustvolumen würde die Frontansicht insgesamt kräftiger erscheinen lassen.",
-    "exercises": [
-     "Bankdrücken",
-     "Liegestütze",
-     "Schrägbankdrücken"
-    ]
-   }
-  ],
-  "posture": "Die Schultern wirken leicht nach vorn rotiert, was bei der Sitzhaltung aber nur begrenzt aussagekräftig ist.",
+  "confidence": "low",
+  "summary": "",
+  "regions": [],
+  "strengths": [],
+  "focus": [],
+  "posture": "",
   "change_vs_previous": "",
   "wellbeing_flag": false,
-  "note": ""
+  "note": "Die Person ist nur teilweise und in einer ungünstigen Pose sichtbar; außerdem ist der Körper durch die Vorbeugung und den Bildausschnitt nicht gut beurteilbar. Bitte ein frontales Foto in entspannter Haltung, plus optional Seiten- und Rückenfoto, bei gutem Licht und enger Kleidung hochladen."
  }
 }

@@ -10,107 +10,105 @@
   "ingredients": [
    {
     "name": "Milch",
-    "amount": "ca. 250 ml im Glas",
+    "amount": "ca. 1 Glas",
     "category": "dairy",
     "use_within_days": 3,
-    "est_value": 0.2,
+    "est_value": 0.3,
     "confidence": "high"
    },
    {
     "name": "Ei",
     "amount": "1 Stück",
-    "category": "dairy",
+    "category": "other",
     "use_within_days": 14,
     "est_value": 0.3,
     "confidence": "high"
    },
    {
-    "name": "Kichererbsen (geröstet/gekocht, in der Schale oder als Snack)",
+    "name": "Nüsse oder Kerne",
     "amount": "ca. 1 kleine Schale",
-    "category": "grains",
-    "use_within_days": 5,
+    "category": "other",
+    "use_within_days": 60,
     "est_value": 1.5,
-    "confidence": "medium"
+    "confidence": "low"
    }
   ],
   "recipes": [
    {
-    "title": "Schnelles Omelett mit Milch",
+    "title": "Schnelles Milch-Omelett mit Nüssen",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
+     "Milch",
      "Ei",
-     "Milch"
+     "Nüsse oder Kerne"
     ],
     "missing": [
-     "Käse"
+     "etwas Mehl oder Stärke"
     ],
     "steps": [
-     "Ei mit etwas Milch verquirlen.",
-     "Eine Pfanne erhitzen und die Mischung hineingeben.",
-     "Bei mittlerer Hitze stocken lassen.",
-     "Optional mit Käse füllen, zusammenklappen und servieren."
+     "Ei mit Milch in einer Schüssel verquirlen.",
+     "Falls vorhanden, etwas Mehl oder Stärke einrühren.",
+     "Die Mischung in einer beschichteten Pfanne bei mittlerer Hitze stocken lassen.",
+     "Nüsse grob hacken und darüberstreuen oder mit anrösten."
     ],
-    "kcal_per_serving": 110,
-    "animal_products": [
-     "Ei",
-     "Milch",
-     "Käse"
-    ]
-   },
-   {
-    "title": "Warme Milch mit Ei-Hafer-Style Frühstückscreme",
-    "minutes": 12,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Milch",
-     "Ei"
-    ],
-    "missing": [
-     "Haferflocken",
-     "Zimt"
-    ],
-    "steps": [
-     "Milch in einem kleinen Topf erwärmen.",
-     "Ei in einer Schüssel verquirlen.",
-     "Das Ei unter ständigem Rühren in die warme Milch geben, bis die Mischung leicht andickt.",
-     "Mit Haferflocken und etwas Zimt servieren."
-    ],
-    "kcal_per_serving": 140,
+    "kcal_per_serving": 180,
     "animal_products": [
      "Milch",
      "Ei"
     ]
    },
    {
-    "title": "Geröstete Kichererbsen mit Spiegelei und Milchdip",
+    "title": "Warmer Milchpudding mit Nuss-Topping",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Kichererbsen",
-     "Ei",
-     "Milch"
+     "Milch",
+     "Nüsse oder Kerne"
     ],
     "missing": [
-     "Paprikapulver",
-     "Zitrone"
+     "Speisestärke oder Puddingpulver",
+     "etwas Zucker"
     ],
     "steps": [
-     "Kichererbsen in einer Pfanne kurz anrösten.",
-     "Mit Paprikapulver würzen.",
-     "Das Ei als Spiegelei braten.",
-     "Milch mit etwas Zitronensaft zu einem einfachen Dip verrühren und alles zusammen servieren."
+     "Milch in einem Topf erhitzen.",
+     "Speisestärke und Zucker einrühren, bis die Mischung eindickt.",
+     "In zwei Schalen füllen.",
+     "Nüsse darübergeben und warm servieren."
     ],
-    "kcal_per_serving": 180,
+    "kcal_per_serving": 170,
+    "animal_products": [
+     "Milch"
+    ]
+   },
+   {
+    "title": "Nuss-Ei-Snack mit cremigem Milch-Dip",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse oder Kerne"
+    ],
+    "missing": [
+     "etwas Zitrone oder Essig"
+    ],
+    "steps": [
+     "Das Ei hart kochen, abkühlen lassen und halbieren.",
+     "Milch mit einem Spritzer Zitrone oder Essig sehr kurz verrühren, wenn vorhanden, für einen leichten Dip-Effekt.",
+     "Nüsse grob hacken.",
+     "Ei mit den Nüssen anrichten und mit einem kleinen Schluck Milch dazu servieren."
+    ],
+    "kcal_per_serving": 140,
     "animal_products": [
      "Ei",
      "Milch"
     ]
    }
   ],
-  "tip": "Milch und Ei am besten bald verbrauchen und bis dahin kühl lagern."
+  "tip": "Milch und Eier zuerst verwenden; Nüsse trocken und luftdicht lagern."
  }
 }

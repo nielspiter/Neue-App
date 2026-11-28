@@ -10,206 +10,196 @@
   "ingredients": [
    {
     "name": "Eier",
-    "amount": "4 Stück",
+    "amount": "ca. 6 Stück",
     "category": "dairy",
-    "use_within_days": 7,
-    "est_value": 1,
+    "use_within_days": 14,
+    "est_value": 1.8,
     "confidence": "high"
    },
    {
     "name": "Milch",
-    "amount": "ca. 1 Liter",
+    "amount": "1 großer Kanister",
     "category": "dairy",
-    "use_within_days": 3,
-    "est_value": 1.2,
+    "use_within_days": 4,
+    "est_value": 1.5,
     "confidence": "high"
    },
    {
-    "name": "Joghurt/Quark-Becher",
+    "name": "Joghurt oder Quark",
     "amount": "1 Becher",
     "category": "dairy",
     "use_within_days": 5,
-    "est_value": 0.9,
+    "est_value": 0.8,
     "confidence": "medium"
    },
    {
-    "name": "Geriebener Käse",
-    "amount": "1 Packung",
-    "category": "dairy",
-    "use_within_days": 7,
-    "est_value": 1.8,
+    "name": "Salatdressing / Mayo",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 5,
     "confidence": "medium"
    },
    {
     "name": "Senf",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 180,
-    "est_value": 1,
+    "use_within_days": 60,
+    "est_value": 1.2,
     "confidence": "high"
    },
    {
     "name": "Ketchup",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 180,
-    "est_value": 1.2,
-    "confidence": "high"
+    "use_within_days": 60,
+    "est_value": 1.5,
+    "confidence": "medium"
    },
    {
-    "name": "Hot Sauce / scharfe Soße",
-    "amount": "1 Flasche",
+    "name": "Meerrettich",
+    "amount": "1 Glas",
     "category": "other",
-    "use_within_days": 180,
+    "use_within_days": 60,
     "est_value": 2,
     "confidence": "medium"
    },
    {
-    "name": "Essiggurken",
-    "amount": "1 Glas",
+    "name": "Hot Sauce / Chilisauce",
+    "amount": "mehrere Flaschen",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 1.5,
+    "est_value": 3,
     "confidence": "high"
    },
    {
-    "name": "Aubergine",
-    "amount": "1 Stück",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 1.8,
+    "name": "Pickles / eingelegte Gurken",
+    "amount": "1 Glas",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2,
     "confidence": "medium"
    },
    {
-    "name": "Tomaten",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 2.5,
-    "confidence": "medium"
-   },
-   {
-    "name": "Blattsalat",
-    "amount": "1 Beutel/Schale",
-    "category": "produce",
+    "name": "Schinken oder Aufschnitt",
+    "amount": "1 Packung",
+    "category": "meat_fish",
     "use_within_days": 3,
-    "est_value": 1.5,
-    "confidence": "medium"
-   },
-   {
-    "name": "Zitrone/Limette",
-    "amount": "1 Stück",
-    "category": "produce",
-    "use_within_days": 7,
-    "est_value": 0.6,
+    "est_value": 2.5,
     "confidence": "low"
    },
    {
-    "name": "Bananen",
-    "amount": "2 Stück",
-    "category": "produce",
-    "use_within_days": 3,
-    "est_value": 0.8,
-    "confidence": "medium"
+    "name": "Butter oder Margarine",
+    "amount": "1 Becher/Packung",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.8,
+    "confidence": "low"
    },
    {
-    "name": "Kräuter/Gewürze im Glas",
-    "amount": "mehrere Gläser",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 6,
+    "name": "Käse",
+    "amount": "1 Packung",
+    "category": "dairy",
+    "use_within_days": 10,
+    "est_value": 2.5,
+    "confidence": "low"
+   },
+   {
+    "name": "Frisches Obst/Gemüse im Gemüsefach",
+    "amount": "mehrere unbekannte Stücke",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 4,
     "confidence": "low"
    }
   ],
   "recipes": [
    {
-    "title": "Gemüse-Omelett mit Käse",
-    "minutes": 20,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Eier",
-     "Milch",
-     "Geriebener Käse",
-     "Tomaten",
-     "Blattsalat",
-     "Senf"
-    ],
-    "missing": [
-     "Butter oder Öl"
-    ],
-    "steps": [
-     "Eier mit Milch verquirlen und mit Salz und Pfeffer würzen.",
-     "Tomaten klein schneiden und kurz in einer Pfanne anbraten.",
-     "Eimasse in die Pfanne geben und bei mittlerer Hitze stocken lassen.",
-     "Käse darüberstreuen, kurz schmelzen lassen und zusammenklappen.",
-     "Mit etwas Blattsalat und einem kleinen Senf-Dressing servieren."
-    ],
-    "kcal_per_serving": 380,
-    "animal_products": [
-     "Eier",
-     "Milch",
-     "Geriebener Käse"
-    ]
-   },
-   {
-    "title": "Ofengemüse mit Joghurt-Dip",
-    "minutes": 35,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Aubergine",
-     "Tomaten",
-     "Joghurt/Quark-Becher",
-     "Zitrone/Limette",
-     "Kräuter/Gewürze im Glas"
-    ],
-    "missing": [
-     "Knoblauch",
-     "Zwiebel"
-    ],
-    "steps": [
-     "Ofen auf 220 °C vorheizen und Aubergine sowie Tomaten in Stücke schneiden.",
-     "Gemüse mit Öl, Salz und Pfeffer mischen und auf ein Blech geben.",
-     "Alles 20 bis 25 Minuten rösten, bis es weich und leicht gebräunt ist.",
-     "Joghurt mit etwas Zitronen- oder Limettensaft und Kräutern verrühren.",
-     "Ofengemüse mit dem Dip servieren."
-    ],
-    "kcal_per_serving": 220,
-    "animal_products": [
-     "Joghurt/Quark-Becher"
-    ]
-   },
-   {
-    "title": "Herzhafter Salat mit Gurken, Tomaten und Ei",
+    "title": "Schnelle Ei-Gemüse-Pfanne mit Senf-Dip",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Blattsalat",
-     "Tomaten",
-     "Essiggurken",
      "Eier",
+     "Milch",
      "Senf",
-     "Ketchup"
+     "frisches Gemüse aus dem Gemüsefach"
     ],
     "missing": [
-     "Essig",
-     "Öl"
+     "Zwiebel",
+     "Paprika",
+     "Brot oder Reis"
     ],
     "steps": [
-     "Eier hart kochen, abschrecken und schälen.",
-     "Blattsalat, Tomaten und Essiggurken in eine Schüssel geben.",
-     "Eier in Scheiben schneiden und darüber verteilen.",
-     "Aus Senf, etwas Ketchup, Essig und Öl ein schnelles Dressing rühren.",
-     "Alles mischen und sofort servieren."
+     "Gemüse aus dem Fach klein schneiden.",
+     "Eier mit einem Schuss Milch verquirlen und leicht salzen.",
+     "Gemüse in etwas Öl anbraten, dann die Eiermasse zugeben und stocken lassen.",
+     "Senf mit einem Löffel Joghurt oder etwas Milch zu einem schnellen Dip rühren.",
+     "Mit Brot oder Reis servieren."
     ],
-    "kcal_per_serving": 290,
+    "kcal_per_serving": 320,
     "animal_products": [
-     "Eier"
+     "Eier",
+     "Milch"
+    ]
+   },
+   {
+    "title": "Cremiger Aufschnitt-Toast mit Gurken und Meerrettich",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Schinken oder Aufschnitt",
+     "Käse",
+     "Meerrettich",
+     "Pickles / eingelegte Gurken",
+     "Senf"
+    ],
+    "missing": [
+     "Brot",
+     "Salat",
+     "Tomate"
+    ],
+    "steps": [
+     "Brot toasten oder kurz anrösten.",
+     "Mit Senf dünn bestreichen.",
+     "Aufschnitt und Käse darauflegen.",
+     "Mit Gurkenscheiben und etwas Meerrettich toppen.",
+     "Sofort servieren."
+    ],
+    "kcal_per_serving": 380,
+    "animal_products": [
+     "Schinken oder Aufschnitt",
+     "Käse"
+    ]
+   },
+   {
+    "title": "Joghurt-Obst-Bowl mit knusprigem Topping",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Joghurt oder Quark",
+     "frisches Obst aus dem Kühlschrank"
+    ],
+    "missing": [
+     "Haferflocken",
+     "Nüsse",
+     "Honig"
+    ],
+    "steps": [
+     "Joghurt oder Quark in zwei Schalen verteilen.",
+     "Vorhandenes Obst klein schneiden und daraufgeben.",
+     "Mit Haferflocken oder Nüssen bestreuen.",
+     "Nach Wunsch mit etwas Honig süßen.",
+     "Kalt servieren."
+    ],
+    "kcal_per_serving": 240,
+    "animal_products": [
+     "Joghurt oder Quark"
     ]
    }
   ],
-  "tip": "Verbrauch zuerst die Milch, den Joghurt und die frischen Tomaten, da sie am schnellsten verderben."
+  "tip": "Die frischen Eier, Milchprodukte und angebrochenen Lebensmittel am besten vorne lagern und zuerst verbrauchen."
  }
 }

@@ -9,86 +9,93 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Pasta (Penne) mit weißen Bohnen",
-    "amount": "ca. 1 Teller Portion",
+    "name": "weiße Bohnen",
+    "amount": "ca. 1 Tellerportion gekocht",
     "category": "grains",
-    "use_within_days": 2,
-    "est_value": 2.5,
+    "use_within_days": 3,
+    "est_value": 1.2,
+    "confidence": "high"
+   },
+   {
+    "name": "Pasta-Röhren",
+    "amount": "ca. 1 Tellerportion gekocht",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 1,
     "confidence": "medium"
    }
   ],
   "recipes": [
    {
-    "title": "Schnelle Bohnen-Pasta aus der Pfanne",
+    "title": "Cremige Bohnen-Pasta-Pfanne",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Pasta (Penne) mit weißen Bohnen"
+     "weiße Bohnen",
+     "Pasta-Röhren"
     ],
     "missing": [
      "Zwiebel",
-     "Knoblauch",
-     "Tomatenmark"
+     "Knoblauch"
     ],
     "steps": [
-     "Zwiebel und Knoblauch fein hacken und in etwas Öl anschwitzen.",
-     "Tomatenmark kurz mitrösten und mit etwas Wasser oder Brühe ablöschen.",
-     "Die Bohnen-Pasta dazugeben und alles 3–5 Minuten sanft erhitzen.",
-     "Falls nötig mit Salz und Pfeffer abschmecken und sofort servieren."
+     "Pasta und Bohnen bereitstellen, falls nötig etwas Kochwasser aufheben.",
+     "Zwiebel und Knoblauch fein hacken und in Öl anschwitzen.",
+     "Bohnen zugeben und kurz mitbraten.",
+     "Pasta unterheben, etwas Kochwasser dazugeben und cremig rühren.",
+     "Mit Salz und Pfeffer abschmecken und sofort servieren."
     ],
     "kcal_per_serving": 420,
     "animal_products": []
    },
    {
-    "title": "Überbackene Bohnen-Pasta",
-    "minutes": 25,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Pasta (Penne) mit weißen Bohnen"
-    ],
-    "missing": [
-     "Käse",
-     "Milch",
-     "Butter"
-    ],
-    "steps": [
-     "Den Ofen auf 200 °C vorheizen.",
-     "Die Bohnen-Pasta in eine kleine Auflaufform geben und mit etwas Milch cremiger machen.",
-     "Mit geriebenem Käse bestreuen und ein paar Butterflöckchen daraufgeben.",
-     "10–12 Minuten backen, bis die Oberfläche goldbraun ist."
-    ],
-    "kcal_per_serving": 520,
-    "animal_products": [
-     "Käse",
-     "Milch",
-     "Butter"
-    ]
-   },
-   {
-    "title": "Bohnen-Pasta-Suppe",
+    "title": "Schnelle Bohnen-Nudel-Suppe",
     "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Pasta (Penne) mit weißen Bohnen"
+     "weiße Bohnen",
+     "Pasta-Röhren"
     ],
     "missing": [
-     "Karotte",
-     "Sellerie",
-     "Gemüsebrühe"
+     "Gemüsebrühe",
+     "Karotte"
     ],
     "steps": [
-     "Karotte und Sellerie klein würfeln und kurz anschwitzen.",
-     "Mit Wasser und Gemüsebrühe aufgießen und 8 Minuten köcheln lassen.",
-     "Die Bohnen-Pasta einrühren und weitere 3–4 Minuten erhitzen.",
-     "Mit Pfeffer abschmecken und heiß servieren."
+     "Karotte klein würfeln und in einem Topf kurz anrösten.",
+     "Mit Wasser und Gemüsebrühe aufgießen und aufkochen.",
+     "Pasta und Bohnen einrühren und 8 bis 10 Minuten sanft kochen.",
+     "Falls nötig noch etwas Wasser zugeben, bis die Suppe passt.",
+     "Abschmecken und heiß servieren."
+    ],
+    "kcal_per_serving": 330,
+    "animal_products": []
+   },
+   {
+    "title": "Bohnensalat mit Pasta",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "weiße Bohnen",
+     "Pasta-Röhren"
+    ],
+    "missing": [
+     "Essig",
+     "rote Zwiebel"
+    ],
+    "steps": [
+     "Pasta abkühlen lassen oder lauwarm verwenden.",
+     "Bohnen und Pasta in eine Schüssel geben.",
+     "Mit Essig, Öl, Salz und Pfeffer mischen.",
+     "Rote Zwiebel fein schneiden und unterheben.",
+     "Kurz ziehen lassen und servieren."
     ],
     "kcal_per_serving": 360,
     "animal_products": []
    }
   ],
-  "tip": "Das Gericht am besten noch heute essen, da es bereits gekocht aussieht und schnell an Qualität verliert."
+  "tip": "Gekochte Bohnen und Pasta am besten rasch kühlen und innerhalb von 2 bis 3 Tagen verbrauchen."
  }
 }

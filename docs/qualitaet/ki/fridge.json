@@ -1,22 +1,22 @@
 {
  "app": "Restlos",
  "recipe": "fridge",
- "stand": "2026-11-28 19:58 UTC",
- "erkennungsrate": 0.824,
+ "stand": "2026-11-28 20:22 UTC",
+ "erkennungsrate": 0.882,
  "faelle_positiv": 17,
- "fehlfoto_ablehnung": 0.8,
- "faelle_negativ": 5,
- "dauer_mittel_s": 2.6,
- "dauer_max_s": 4.4,
- "tokens_ein_mittel": 1940,
- "tokens_aus_mittel": 551,
- "kosten_cent_mittel": 0.37,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 4,
+ "dauer_mittel_s": 2.9,
+ "dauer_max_s": 4.7,
+ "tokens_ein_mittel": 1980,
+ "tokens_aus_mittel": 583,
+ "kosten_cent_mittel": 0.39,
  "wiederholbarkeit": {
   "same": 5,
   "of": 5,
-  "max_spread": 1.545,
+  "max_spread": 4.609,
   "problems": [
-   "Wiederholung: Zahlen streuen bis 155%"
+   "Wiederholung: Zahlen streuen bis 461%"
   ]
  }
 }

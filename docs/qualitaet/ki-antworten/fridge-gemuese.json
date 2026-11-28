@@ -9,154 +9,198 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Gans",
-    "amount": "1 Stück",
+    "name": "Austern",
+    "amount": "ein Teller voll",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 35,
+    "est_value": 12,
     "confidence": "high"
-   },
-   {
-    "name": "Hasen-/Kaninchenfleisch",
-    "amount": "2 Stücke",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 18,
-    "confidence": "medium"
-   },
-   {
-    "name": "Fisch",
-    "amount": "mehrere Stücke",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 20,
-    "confidence": "medium"
    },
    {
     "name": "Hummer",
     "amount": "1 Stück",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 25,
+    "est_value": 18,
     "confidence": "high"
    },
    {
-    "name": "Austern",
-    "amount": "ein Teller",
+    "name": "Kaninchen",
+    "amount": "1 Tier",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 12,
+    "est_value": 20,
     "confidence": "high"
    },
    {
-    "name": "Wurst / geräuchertes Fleisch",
-    "amount": "mehrere Stücke",
+    "name": "Wildente",
+    "amount": "1 Tier",
     "category": "meat_fish",
-    "use_within_days": 3,
+    "use_within_days": 1,
+    "est_value": 22,
+    "confidence": "high"
+   },
+   {
+    "name": "Wildvogel",
+    "amount": "mehrere Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
     "est_value": 15,
     "confidence": "medium"
    },
    {
-    "name": "Obstkorb mit Äpfeln, Trauben und Zitrusfrüchten",
-    "amount": "1 Korb",
-    "category": "produce",
-    "use_within_days": 4,
+    "name": "Fisch",
+    "amount": "mehrere Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
     "est_value": 12,
     "confidence": "medium"
    },
    {
-    "name": "Kohl / Blattgemüse",
-    "amount": "mehrere Köpfe",
+    "name": "Trauben",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 3,
+    "confidence": "high"
+   },
+   {
+    "name": "Äpfel",
+    "amount": "mehrere Stück",
     "category": "produce",
     "use_within_days": 5,
-    "est_value": 8,
+    "est_value": 2.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Birnen",
+    "amount": "mehrere Stück",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 2.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Zitronen",
+    "amount": "1-2 Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Kohlkopf",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 2.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Lauch",
+    "amount": "1 Bund",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Kürbis",
+    "amount": "ein Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 4,
+    "confidence": "medium"
+   },
+   {
+    "name": "Nüsse",
+    "amount": "eine kleine Menge",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2,
     "confidence": "medium"
    }
   ],
   "recipes": [
    {
-    "title": "Geröstete Gans mit Ofengemüse",
-    "minutes": 120,
-    "difficulty": "hard",
+    "title": "Austern mit Zitronen-Kohl-Salat",
+    "minutes": 20,
+    "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Gans",
-     "Kohl / Blattgemüse",
-     "Obstkorb mit Äpfeln, Trauben und Zitrusfrüchten"
+     "Austern",
+     "Zitronen",
+     "Kohlkopf"
     ],
     "missing": [
-     "Zwiebel",
-     "Knoblauch",
-     "Kartoffeln"
+     "Essig",
+     "Senf"
     ],
     "steps": [
-     "Ofen auf 180 °C vorheizen.",
-     "Die Gans salzen und pfeffern, dann auf ein Blech legen.",
-     "Kohl bzw. Blattgemüse grob schneiden und mit etwas Öl und Salz daneben verteilen.",
-     "Die Gans 90–120 Minuten braten, zwischendurch mit Bratensaft begießen.",
-     "Mit den Ofengemüsen und etwas Obst als frische Beilage servieren."
+     "Austern öffnen und auf Eis oder einem kühlen Teller bereitlegen.",
+     "Kohl fein schneiden und mit Zitronensaft, etwas Essig und Salz mischen.",
+     "Den Kohl 5 Minuten ziehen lassen, damit er etwas weicher wird.",
+     "Austern mit dem Zitronen-Kohl-Salat servieren."
     ],
-    "kcal_per_serving": 980,
+    "kcal_per_serving": 160,
     "animal_products": [
-     "Gans"
+     "Austern"
     ]
    },
    {
-    "title": "Hummer mit warmem Kohl und Zitronenobst",
+    "title": "Gebratener Hummer mit Lauch und Kürbis",
     "minutes": 35,
     "difficulty": "medium",
     "servings": 2,
     "uses": [
      "Hummer",
-     "Kohl / Blattgemüse",
-     "Obstkorb mit Äpfeln, Trauben und Zitrusfrüchten"
+     "Lauch",
+     "Kürbis",
+     "Zitronen"
     ],
     "missing": [
      "Butter",
-     "Zitrone",
-     "Petersilie"
+     "Knoblauch"
     ],
     "steps": [
-     "Hummer vorbereiten und nach Bedarf kurz in kochendem Wasser garen.",
-     "Kohl in Streifen schneiden und in etwas Öl anbraten, bis er weich wird.",
-     "Zitrusfrüchte aus dem Obstkorb auspressen oder filetieren.",
-     "Den Hummer mit dem warmen Kohl anrichten und mit Zitronensaft verfeinern.",
-     "Zum Schluss mit frischem Obst als kleiner Beilage servieren."
+     "Kürbis würfeln und in einer Pfanne anbraten, bis er leicht Farbe bekommt.",
+     "Lauch in Ringe schneiden und zum Kürbis geben.",
+     "Hummer in Stücke teilen und kurz mitbraten, bis alles heiß und gar ist.",
+     "Mit Zitronensaft abschmecken und sofort servieren."
     ],
     "kcal_per_serving": 420,
     "animal_products": [
-     "Hummer"
+     "Hummer",
+     "Butter"
     ]
    },
    {
-    "title": "Schnelle Pfanne mit Fisch, Kaninchen und Trauben",
-    "minutes": 30,
-    "difficulty": "medium",
+    "title": "Ofenente mit Apfel-Birnen-Füllung und Trauben",
+    "minutes": 90,
+    "difficulty": "hard",
     "servings": 2,
     "uses": [
-     "Fisch",
-     "Hasen-/Kaninchenfleisch",
-     "Obstkorb mit Äpfeln, Trauben und Zitrusfrüchten"
+     "Wildente",
+     "Äpfel",
+     "Birnen",
+     "Trauben"
     ],
     "missing": [
-     "Senf",
-     "Zwiebel",
-     "Brühe"
+     "Zwiebeln",
+     "Thymian"
     ],
     "steps": [
-     "Kaninchenfleisch in kleine Stücke schneiden und in einer Pfanne anbraten.",
-     "Fischstücke dazugeben und alles kurz weitergaren, bis der Fisch durch ist.",
-     "Einige Trauben halbieren und am Ende kurz mit in die Pfanne geben.",
-     "Mit einem kleinen Spritzer Zitrussaft abschmecken.",
-     "Sofort heiß servieren."
+     "Ofen auf 180 °C vorheizen und die Ente innen und außen würzen.",
+     "Äpfel und Birnen grob schneiden und zusammen mit einigen Trauben in die Ente füllen.",
+     "Die Ente in den Ofen geben und regelmäßig mit austretendem Fett begießen.",
+     "Wenn die Haut knusprig und das Fleisch gar ist, vor dem Anschneiden kurz ruhen lassen."
     ],
-    "kcal_per_serving": 520,
+    "kcal_per_serving": 780,
     "animal_products": [
-     "Fisch",
-     "Hasen-/Kaninchenfleisch"
+     "Wildente"
     ]
    }
   ],
-  "tip": "Verderbliche Fleisch- und Fischstücke sofort kühlen und möglichst noch heute verbrauchen."
+  "tip": "Empfindliche Meeresfrüchte und Wild am besten sofort verbrauchen oder sehr kalt lagern."
  }
 }

@@ -10,65 +10,33 @@
   "ingredients": [
    {
     "name": "Kopfsalat/Blattsalat",
-    "amount": "1 Kopf/Packung",
+    "amount": "1 Kopf",
     "category": "produce",
     "use_within_days": 3,
     "est_value": 1.5,
     "confidence": "medium"
    },
    {
-    "name": "Avocado",
-    "amount": "1 Stück",
+    "name": "Bananen",
+    "amount": "2 Stück",
     "category": "produce",
     "use_within_days": 3,
-    "est_value": 1.2,
+    "est_value": 0.8,
     "confidence": "medium"
    },
    {
-    "name": "Limette",
-    "amount": "1 Stück",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 0.6,
+    "name": "Zitronensaft oder Zitronensaftflasche",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.5,
     "confidence": "medium"
-   },
-   {
-    "name": "Salatgurke",
-    "amount": "1 Stück",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 0.9,
-    "confidence": "low"
-   },
-   {
-    "name": "Tomate",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 3,
-    "est_value": 2,
-    "confidence": "medium"
-   },
-   {
-    "name": "Paprika",
-    "amount": "1-2 Stück",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 2,
-    "confidence": "low"
-   },
-   {
-    "name": "Zwiebel",
-    "amount": "1 Stück",
-    "category": "produce",
-    "use_within_days": 14,
-    "est_value": 0.3,
-    "confidence": "low"
    },
    {
     "name": "Senf",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 90,
+    "use_within_days": 180,
     "est_value": 1.2,
     "confidence": "high"
    },
@@ -76,7 +44,7 @@
     "name": "Ketchup",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 60,
+    "use_within_days": 180,
     "est_value": 1.5,
     "confidence": "high"
    },
@@ -84,149 +52,117 @@
     "name": "Sojasauce",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 120,
+    "use_within_days": 180,
     "est_value": 2,
     "confidence": "high"
    },
    {
-    "name": "Würzsauce (z. B. scharf)",
+    "name": "Essig",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 120,
-    "est_value": 2.5,
+    "use_within_days": 180,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Olivenöl",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 5,
     "confidence": "medium"
    },
    {
-    "name": "Mayo-/Salatdressing (vermutlich)",
-    "amount": "1 Flasche",
+    "name": "Salsa/Chili-Sauce",
+    "amount": "1 Glas/Flasche",
     "category": "other",
     "use_within_days": 30,
     "est_value": 2,
-    "confidence": "low"
-   },
-   {
-    "name": "Eingelegte Jalapeños",
-    "amount": "1 Glas",
-    "category": "other",
-    "use_within_days": 60,
-    "est_value": 1.8,
     "confidence": "medium"
    },
    {
-    "name": "Eingelegte Gurken/Relish",
+    "name": "Gewürzgurken/Essiggurken",
     "amount": "1 Glas",
     "category": "other",
-    "use_within_days": 60,
+    "use_within_days": 30,
     "est_value": 2,
-    "confidence": "low"
-   },
-   {
-    "name": "Nudeln/Teigwaren",
-    "amount": "1 Packung",
-    "category": "grains",
-    "use_within_days": 180,
-    "est_value": 1.5,
-    "confidence": "low"
-   },
-   {
-    "name": "Reis oder Getreide",
-    "amount": "1 Packung",
-    "category": "grains",
-    "use_within_days": 180,
-    "est_value": 2,
-    "confidence": "low"
-   },
-   {
-    "name": "Tofu oder pflanzlicher Proteinersatz",
-    "amount": "1 Packung",
-    "category": "other",
-    "use_within_days": 5,
-    "est_value": 2.5,
-    "confidence": "low"
+    "confidence": "medium"
    }
   ],
   "recipes": [
    {
-    "title": "Knackiger Avocado-Limetten-Salat",
-    "minutes": 15,
+    "title": "Knackiger Blattsalat mit Senf-Zitronen-Dressing",
+    "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Kopfsalat/Blattsalat",
-     "Avocado",
-     "Limette",
-     "Tomate",
-     "Senf"
+     "Senf",
+     "Zitronensaft",
+     "Olivenöl",
+     "Essig"
     ],
     "missing": [
-     "Essig",
-     "Honig-Ersatz oder Zucker"
+     "Zucker"
     ],
     "steps": [
-     "Salat waschen und in eine Schüssel geben.",
-     "Tomaten würfeln und die Avocado schneiden.",
-     "Aus Limettensaft, Senf, Öl, Essig und etwas Zucker ein Dressing rühren.",
-     "Alles mischen und mit Salz und Pfeffer abschmecken.",
-     "Sofort servieren."
+     "Den Salat waschen, trocken schleudern und in Stücke zupfen.",
+     "Aus Senf, Zitronensaft, Essig und Olivenöl ein Dressing rühren.",
+     "Mit etwas Zucker abschmecken.",
+     "Den Salat mit dem Dressing mischen und sofort servieren."
     ],
-    "kcal_per_serving": 220,
+    "kcal_per_serving": 110,
     "animal_products": []
    },
    {
-    "title": "Schnelle Gemüse-Nudeln mit scharfer Sojasauce",
-    "minutes": 20,
+    "title": "Schneller Bananen-Senf-Salat mit Gurken",
+    "minutes": 12,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Nudeln/Teigwaren",
-     "Sojasauce",
-     "Paprika",
-     "Zwiebel",
-     "Tomate",
-     "Würzsauce (z. B. scharf)"
+     "Bananen",
+     "Gewürzgurken/Essiggurken",
+     "Senf",
+     "Zitronensaft"
     ],
     "missing": [
-     "Knoblauch",
-     "Sesam"
+     "Kopfsalat oder anderer Blattsalat"
     ],
     "steps": [
-     "Nudeln in Salzwasser garen.",
-     "Zwiebel und Paprika klein schneiden und in etwas Öl anbraten.",
-     "Tomaten und einen Schuss Sojasauce dazugeben.",
-     "Nudeln untermischen und mit der scharfen Sauce abschmecken.",
-     "Mit Sesam bestreuen, falls vorhanden."
+     "Den Salat grob zupfen und auf zwei Teller verteilen.",
+     "Bananen in Scheiben schneiden und die Gurken klein würfeln.",
+     "Senf mit Zitronensaft und etwas Wasser zu einem leichten Dressing verrühren.",
+     "Alles locker mischen und direkt essen."
     ],
-    "kcal_per_serving": 430,
+    "kcal_per_serving": 140,
     "animal_products": []
    },
    {
-    "title": "Reis-Bowl mit Tofu, Gurke und Jalapeños",
-    "minutes": 25,
+    "title": "Veganer Kräuterdip-Teller mit Rohkost",
+    "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Reis oder Getreide",
-     "Tofu oder pflanzlicher Proteinersatz",
-     "Salatgurke",
-     "Eingelegte Jalapeños",
-     "Sojasauce",
-     "Kopfsalat/Blattsalat"
+     "Senf",
+     "Ketchup",
+     "Salsa/Chili-Sauce",
+     "Gewürzgurken/Essiggurken",
+     "Olivenöl"
     ],
     "missing": [
-     "Knoblauch",
-     "Limette"
+     "Karotten",
+     "Brot oder Cracker"
     ],
     "steps": [
-     "Reis kochen und kurz ausdampfen lassen.",
-     "Tofu würfeln und in etwas Öl goldbraun anbraten.",
-     "Gurke schneiden, Salat zupfen und Jalapeños bereitstellen.",
-     "Alles in Schalen anrichten und mit Sojasauce sowie etwas Limettensaft würzen.",
-     "Nach Wunsch mit zusätzlicher scharfer Sauce servieren."
+     "Senf, Ketchup und Salsa in kleine Schalen geben.",
+     "Mit ein paar Tropfen Olivenöl glattrühren und nach Wunsch mit etwas Essig abschmecken.",
+     "Gewürzgurken klein schneiden und als Topping dazu reichen.",
+     "Mit Karotten und Brot oder Crackern servieren."
     ],
-    "kcal_per_serving": 390,
+    "kcal_per_serving": 180,
     "animal_products": []
    }
   ],
-  "tip": "Verderbliche Zutaten wie Salat, Avocado und geschnittene Tomaten am besten heute oder morgen aufbrauchen."
+  "tip": "Den frischen Salat ganz vorne lagern und in 1–3 Tagen verbrauchen."
  }
 }

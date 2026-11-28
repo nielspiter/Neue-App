@@ -13,7 +13,7 @@
     "amount": "4 Stück",
     "category": "produce",
     "use_within_days": 5,
-    "est_value": 2,
+    "est_value": 3.2,
     "confidence": "high"
    },
    {
@@ -21,15 +21,15 @@
     "amount": "2 Stück",
     "category": "produce",
     "use_within_days": 3,
-    "est_value": 2.6,
+    "est_value": 3,
     "confidence": "high"
    },
    {
     "name": "Nektarinen",
     "amount": "3 Stück",
     "category": "produce",
-    "use_within_days": 4,
-    "est_value": 1.8,
+    "use_within_days": 3,
+    "est_value": 2.4,
     "confidence": "high"
    },
    {
@@ -37,86 +37,86 @@
     "amount": "1 Stück",
     "category": "produce",
     "use_within_days": 7,
-    "est_value": 0.6,
+    "est_value": 0.8,
     "confidence": "high"
    }
   ],
   "recipes": [
    {
-    "title": "Obstsalat mit Zitrone und Avocado",
+    "title": "Apfel-Avocado-Salat mit Zitronendressing",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Äpfel",
      "Avocado",
-     "Nektarinen",
-     "Zitrone"
-    ],
-    "missing": [],
-    "steps": [
-     "Äpfel und Nektarinen waschen, entkernen und in Stücke schneiden.",
-     "Avocado halbieren, Kern entfernen und das Fruchtfleisch würfeln.",
-     "Alles in eine Schüssel geben.",
-     "Zitrone auspressen und den Saft über das Obst träufeln.",
-     "Vorsichtig mischen und sofort servieren."
-    ],
-    "kcal_per_serving": 190,
-    "animal_products": []
-   },
-   {
-    "title": "Fruchtiger Avocado-Salat",
-    "minutes": 12,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Avocado",
-     "Äpfel",
      "Zitrone"
     ],
     "missing": [
-     "Blattsalat",
-     "Honig"
+     "Joghurt"
     ],
     "steps": [
-     "Äpfel würfeln und die Avocado in Scheiben schneiden.",
-     "Optional Blattsalat als Basis auf Teller verteilen.",
-     "Apfel und Avocado darauf anrichten.",
-     "Mit Zitronensaft beträufeln und leicht würzen.",
-     "Wenn vorhanden, mit etwas Honig abrunden."
+     "Äpfel waschen, entkernen und in dünne Spalten schneiden.",
+     "Avocado halbieren, entkernen und in Würfel schneiden.",
+     "Zitrone auspressen und den Saft mit Joghurt verrühren.",
+     "Alles in einer Schüssel mischen und das Dressing darübergeben.",
+     "Kurz ziehen lassen und frisch servieren."
     ],
     "kcal_per_serving": 220,
     "animal_products": [
-     "Honig"
+     "Joghurt"
     ]
    },
    {
-    "title": "Gebratene Nektarinen mit Apfel-Avocado-Salsa",
-    "minutes": 18,
-    "difficulty": "medium",
+    "title": "Ofengeröstete Nektarinen mit warmen Apfelscheiben",
+    "minutes": 20,
+    "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Nektarinen",
      "Äpfel",
+     "Zitrone"
+    ],
+    "missing": [
+     "Zucker"
+    ],
+    "steps": [
+     "Backofen auf 200 °C vorheizen.",
+     "Nektarinen halbieren und entsteinen, Äpfel in Spalten schneiden.",
+     "Alles in eine kleine Form geben und mit etwas Zitronensaft beträufeln.",
+     "Mit etwas Zucker bestreuen und 12–15 Minuten rösten.",
+     "Warm als Dessert oder Frühstück servieren."
+    ],
+    "kcal_per_serving": 160,
+    "animal_products": []
+   },
+   {
+    "title": "Frischer Obstsalat mit Apfel, Nektarine und Avocado",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Äpfel",
+     "Nektarinen",
      "Avocado",
      "Zitrone"
     ],
     "missing": [
-     "Joghurt"
+     "Honig"
     ],
     "steps": [
-     "Nektarinen halbieren, entsteinen und in einer Pfanne kurz anrösten.",
-     "Äpfel und Avocado klein würfeln.",
-     "Mit etwas Zitronensaft zu einer schnellen Salsa mischen.",
-     "Die warmen Nektarinen mit der Salsa anrichten.",
-     "Nach Wunsch mit Joghurt servieren."
+     "Äpfel und Nektarinen waschen und klein schneiden.",
+     "Avocado würfeln und vorsichtig unter das Obst heben.",
+     "Zitronensaft darübergeben, damit die Avocado schön frisch bleibt.",
+     "Nach Wunsch mit Honig süßen und gut mischen.",
+     "Kühl servieren."
     ],
-    "kcal_per_serving": 210,
+    "kcal_per_serving": 180,
     "animal_products": [
-     "Joghurt"
+     "Honig"
     ]
    }
   ],
-  "tip": "Reife Avocados und Nektarinen am besten jetzt verbrauchen und die Äpfel getrennt kühl lagern."
+  "tip": "Avocados am besten bald verbrauchen und angeschnitten mit Zitronensaft im Kühlschrank aufbewahren."
  }
 }

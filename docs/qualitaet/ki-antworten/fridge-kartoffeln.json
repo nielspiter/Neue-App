@@ -6,9 +6,92 @@
   "license": "CC BY-SA 2.0"
  },
  "antwort": {
-  "is_food_scene": false,
-  "ingredients": [],
-  "recipes": [],
-  "tip": "Auf dem Bild ist kein Lebensmittelvorrat für Menschen zu sehen, sondern nur ein Hof/Gebäude mit etwas Beschilderung."
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Kartoffeln",
+    "amount": "ein Sack, genaue Menge unbekannt",
+    "category": "produce",
+    "use_within_days": 21,
+    "est_value": 4,
+    "confidence": "medium"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Ofenkartoffeln mit Kräuterdip",
+    "minutes": 45,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Kartoffeln"
+    ],
+    "missing": [
+     "Joghurt",
+     "Zitronensaft",
+     "Kräuter"
+    ],
+    "steps": [
+     "Ofen auf 200 °C vorheizen.",
+     "Kartoffeln waschen und längs halbieren oder vierteln.",
+     "Mit Öl, Salz und Pfeffer mischen und auf ein Blech geben.",
+     "40–45 Minuten backen, bis sie weich und knusprig sind.",
+     "Für den Dip Joghurt mit Zitronensaft und Kräutern verrühren und dazu servieren."
+    ],
+    "kcal_per_serving": 320,
+    "animal_products": [
+     "Joghurt"
+    ]
+   },
+   {
+    "title": "Kartoffelpfanne mit Zwiebeln",
+    "minutes": 30,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Kartoffeln"
+    ],
+    "missing": [
+     "Zwiebeln",
+     "Paprikapulver",
+     "Senf"
+    ],
+    "steps": [
+     "Kartoffeln in kleine Würfel schneiden und in Salzwasser 8–10 Minuten vorgaren.",
+     "Zwiebeln in einer Pfanne anbraten.",
+     "Kartoffeln dazugeben und goldbraun braten.",
+     "Mit Paprikapulver, Pfeffer und etwas Senf abschmecken.",
+     "Heiß servieren."
+    ],
+    "kcal_per_serving": 280,
+    "animal_products": []
+   },
+   {
+    "title": "Kartoffelsuppe",
+    "minutes": 40,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Kartoffeln"
+    ],
+    "missing": [
+     "Zwiebeln",
+     "Gemüsebrühe",
+     "Sahne"
+    ],
+    "steps": [
+     "Kartoffeln schälen und würfeln.",
+     "Zwiebeln in einem Topf anschwitzen.",
+     "Kartoffeln und Gemüsebrühe zugeben und weich kochen.",
+     "Alles teilweise oder ganz pürieren.",
+     "Mit Sahne verrühren und abschmecken."
+    ],
+    "kcal_per_serving": 260,
+    "animal_products": [
+     "Sahne"
+    ]
+   }
+  ],
+  "tip": "Kartoffeln kühl, dunkel und luftig lagern, damit sie länger haltbar bleiben."
  }
 }
