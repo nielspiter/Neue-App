@@ -145,4 +145,25 @@ final class EntdeckerfuchsTests: XCTestCase {
         XCTAssertEqual(report.categories, [.animals])
         XCTAssertEqual(report.quizRate ?? 0, 0.75, accuracy: 0.001)
     }
+
+    func testContentGuardRefusesAdultTopics() throws {
+        var analysis = try demo()
+        analysis.funFact = "Manche Leute trinken dazu Bier."
+        let cleaned = analysis.cleaned
+        XCTAssertFalse(cleaned.isUsable)
+        XCTAssertEqual(cleaned.subjectKind, "unsuitable")
+        XCTAssertTrue(cleaned.explanation.isEmpty)
+    }
+
+    func testContentGuardRemovesFalseSafety() throws {
+        var analysis = try demo()
+        analysis.explanation.append("Diese Beere ist essbar.")
+        analysis.quiz[0].options[1] = "Sie ist ungiftig"
+        let cleaned = analysis.cleaned
+        XCTAssertTrue(cleaned.isUsable)
+        XCTAssertFalse(cleaned.explanation.contains { $0.contains("essbar") })
+        XCTAssertEqual(cleaned.quiz.count, 2)
+        // Harmlose Tier-Wörter bleiben erlaubt.
+        XCTAssertFalse(ContentGuard.contains("Die Mücke trinkt Blut.", any: ContentGuard.blocked))
+    }
 }

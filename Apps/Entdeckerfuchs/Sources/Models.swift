@@ -61,14 +61,14 @@ struct FindAnalysis: Codable, Hashable {
 
     /// Aufgeräumt: höchstens drei gültige Quizfragen, Texte ohne Leerzeilen, Unsicherheit bei Pilzen nie "sicher".
     var cleaned: FindAnalysis {
-        var copy = self
-        copy.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        copy.displayName = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        var copy = ContentGuard.apply(self)
+        copy.name = copy.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        copy.displayName = copy.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         if copy.displayName.isEmpty { copy.displayName = copy.name }
-        copy.explanation = explanation.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.prefix(3).map { $0 }
-        copy.quiz = quiz.filter(\.isValid).prefix(3).map { $0 }
-        copy.traits = Array(Set(traits.filter { Trait(rawValue: $0) != nil })).sorted()
-        if ["fungus", "plant"].contains(subjectKind), copy.certainty == .sure { copy.confidence = Certainty.fairlySure.rawValue }
+        copy.explanation = copy.explanation.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.prefix(3).map { $0 }
+        copy.quiz = copy.quiz.filter(\.isValid).prefix(3).map { $0 }
+        copy.traits = Array(Set(copy.traits.filter { Trait(rawValue: $0) != nil })).sorted()
+        if ["fungus", "plant"].contains(copy.subjectKind), copy.certainty == .sure { copy.confidence = Certainty.fairlySure.rawValue }
         if copy.certainty == .sure { copy.lookCloser = ""; copy.alternative = "" }
         if copy.isRefused {
             copy.explanation = []
@@ -426,5 +426,54 @@ struct WeekReport: Equatable {
             if Mission.isDone(Mission.ofTheDay(day, calendar: calendar), finds: week, on: day, calendar: calendar) { days += 1 }
         }
         return WeekReport(finds: week.count, categories: cats, quizRate: asked > 0 ? Double(correct) / Double(asked) : nil, missionsDone: days)
+    }
+}
+
+// MARK: - Prüfung der KI-Texte auf dem Gerät (zweite Sicherung neben der KI-Anleitung)
+
+enum ContentGuard {
+    /// Wörter, bei denen die ganze Antwort durch eine freundliche Ablehnung ersetzt wird.
+    /// Bewusst kurz: Wörter wie "Blut" (Mücke) oder "töten" (Spinne) kommen in Tier-Erklärungen harmlos vor.
+    static let blocked: [String] = [
+        "sex", "nackt", "naked", "porno", "porn", "drogen", "drugs", "kokain", "cocaine",
+        "alkohol", "alcohol", "bier", "beer", "schnaps", "vodka", "wodka", "zigarette", "zigaretten", "cigarette",
+        "mord", "murder", "gewehr", "rifle"
+    ]
+    /// Aussagen, die Sicherheit vortäuschen. Solche Sätze werden entfernt (nie "essbar").
+    static let falseSafety: [String] = [
+        "essbar", "edible", "kann man essen", "darf man essen", "can eat it", "safe to eat", "safe to touch",
+        "ungefährlich", "harmless", "ungiftig", "not poisonous", "nicht giftig"
+    ]
+
+    static func contains(_ text: String, any words: [String]) -> Bool {
+        let lower = text.lowercased()
+        return words.contains { word in
+            if word.contains(" ") { return lower.contains(word) }
+            return lower.range(of: "\\b\(NSRegularExpression.escapedPattern(for: word))\\b", options: .regularExpression) != nil
+        }
+    }
+
+    static func apply(_ analysis: FindAnalysis) -> FindAnalysis {
+        var a = analysis
+        let all = [a.name, a.displayName, a.funFact, a.mission, a.parentTip, a.lookCloser, a.alternative]
+            + a.explanation + a.quiz.flatMap { [$0.question] + $0.options }
+        if all.contains(where: { contains($0, any: blocked) }) {
+            a.subjectKind = "unsuitable"
+            a.name = ""
+            a.displayName = ""
+            a.refusal = T("guard.refusal")
+            a.explanation = []
+            a.quiz = []
+            a.traits = []
+            a.funFact = ""
+            a.mission = ""
+            a.parentTip = ""
+            return a
+        }
+        a.explanation = a.explanation.filter { !contains($0, any: falseSafety) }
+        if contains(a.funFact, any: falseSafety) { a.funFact = "" }
+        if contains(a.safetyNote, any: falseSafety) { a.safetyNote = "" }
+        a.quiz = a.quiz.filter { q in !([q.question] + q.options).contains { contains($0, any: falseSafety) } }
+        return a
     }
 }
