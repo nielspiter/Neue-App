@@ -52,7 +52,7 @@ der KI, Lösungsblatt, Notenspiegel). Dazu Einzelideen von Korektly und Rotfeder
 | ChatGPT | Rückfrage zum Ergebnis („Warum ist das falsch?“) | fehlt, Kernwunsch Textfrage |
 | Kern | Stärkeres Modell und Foto in voller Schärfe | angefragt, gebaut im Kern, einschalten nach Einmischen |
 
-**Abdeckung:** 13 von 17 Zeilen gebaut oder bewusst weggelassen (76 %). Größte Lücken: Fehler im Foto anstreichen,
+**Abdeckung:** 12 von 16 Zeilen gebaut oder bewusst weggelassen (75 %). Größte Lücken: Fehler im Foto anstreichen,
 Rückfrage zum Ergebnis, Namen abdecken.
 
 **Weggelassene Nachteile:** Wochenabo und Gebühr je Frage (Solvo, Answer.AI), „ohne Abo geht nichts“ (GradeUp), Aufgaben für
