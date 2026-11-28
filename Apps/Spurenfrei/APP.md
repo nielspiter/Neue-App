@@ -11,7 +11,7 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 | Ordner / Anzeigename | `Apps/Spurenfrei` / „Spurenfrei“ |
 | Bundle-ID | `com.nielspiter.spurenfrei` |
 | Proxy-ID | `allergy` (`proxy/src/recipes/allergy.ts`) |
-| Abos | `spurenfrei.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `spurenfrei.premium.monthly` (4,99 €); bewusst kein Wochenabo (Messlatte A4) |
+| Abos | `spurenfrei.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `spurenfrei.premium.monthly` (4,99 €); bewusst kein Wochenabo (Messlatte A4) |
 | Gratis | 3 Prüfungen; Allergie-Karte, Produktliste und Rezeptur-Vergleich immer gratis |
 | Aufbau | Menü schwebend, Fragebogen mit Zähler, Zeilen, Titel links, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse als Checkliste, ohne Kamerarahmen, Fahrplan als Zeitleiste, Karten gefüllt, Knöpfe Kapsel mit Verlauf, Hintergrund gruppiert, Schrift Standard/halbfett |
 | Farben | Pflaume `#7A2E8E`, Pfirsich `#FF8A65` (bewusst kein Ampel-Grün: nichts soll nach „sicher“ aussehen) |

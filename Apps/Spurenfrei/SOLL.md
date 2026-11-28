@@ -2,6 +2,18 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewertung Runde 2 nach Messlatte 1.2; nach 2.x mit Belegfotos neu zu bewerten; Sperrpunkte A3, A19, A20 offen)
 
+## Antwort auf die Gegenprüfung (2026-11-28, Zweig 112hy2)
+
+| Mangel | Stand |
+| --- | --- |
+| Sperrfehler nie gemessen (A12) | Entwicklungssatz `allergy` in `qa/testfotos/faelle.json`: unscharfe Liste, Vorderseite, Teller, Speisekarte, Erdnussbutter, Wiederholung, verbotene Wörter. Läuft nach dem Einmischen in den Sammelzweig. Verdeckter Freigabesatz: Sache des Test-Strangs |
+| Karte als Premium-Vorteil, „Warnung bei geänderter Rezeptur“ | Bezahlseite: Karte, Personen und Vergleich als „gratis und Premium“ markiert, Text „Vergleich beim erneuten Prüfen einer Packung“ |
+| Modus „Gericht“ | Gericht nur noch „Fragen“: KI-Befunde bei Gerichten höchstens „möglich“, Urteil immer „unklar“ mit Hauptschritt „Beim Personal nach … fragen“; Knopf heißt „Gericht: Fragen“ |
+| Menüleiste verdeckt Inhalte | Platz unten in Prüfen, Produkte und Karte |
+| Dunkler Modus, Beschriftung kaum lesbar | Akzentfarbe im dunklen Modus heller (#B06CC8) |
+| Testphase 3 Tage | 7 Tage (`trialDays: 7`) |
+| Gelesene Liste im Foto nicht zu sehen (B2.1) | offen: braucht ein Foto weiter unten im Ergebnis (Bildschirmfoto-Werkzeug kann bisher nicht scrollen) |
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 12 Bildschirmfotos, neuer als der Code
