@@ -660,8 +660,12 @@ struct PlanRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(offer.title).font(theme.font(.headline, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         if isYearly {
                             Text(L("plan.best"))
+                                .lineLimit(1)
+                                .fixedSize()
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(theme.onAccent)
                                 .padding(.horizontal, 8)
