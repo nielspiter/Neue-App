@@ -14,7 +14,7 @@
 "q.welcome.sub" = "Fang aufs Foto, Rest erledigt Fangbuch.";
 "q.welcome.b1" = "Fischart und Länge in Sekunden";
 "q.welcome.b2" = "Schonmaß und Schonzeit aus der amtlichen Tabelle, mit Quelle und Stand";
-"q.welcome.b3" = "Fangbuch, Rekorde und Köder-Statistik bleiben auf deinem iPhone. Nur das Foto wird zur Auswertung kurz übertragen und nicht gespeichert.";
+"q.welcome.b3" = "Fangbuch, Rekorde und Fangstellen bleiben auf deinem iPhone. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
 "q.state.title" = "Wo angelst du meistens?";
 "q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Geprüft sind bisher Bayern und Nordrhein-Westfalen.";
 "q.finish" = "Mein Fangbuch anlegen";
@@ -69,7 +69,7 @@
 "scan.tip.1" = "Lege den Fisch flach und seitlich hin, der ganze Fisch muss zu sehen sein.";
 "scan.tip.2" = "Ein Maßband oder Messbrett daneben ist nötig für die Länge. Ohne Bezug schätzt Fangbuch keine Länge.";
 "scan.tip.3" = "Schnell sein: Der Fisch soll so kurz wie möglich an der Luft sein.";
-"scan.tip.privacy" = "Datenschutz: Das Foto wird zur Auswertung kurz an den KI-Dienst übertragen und nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"scan.tip.privacy" = "Datenschutz: Das Foto wird mit Bundesland und Zielfischen zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Fangbuch und Fangstellen bleiben auf deinem iPhone.";
 "scan.step.1" = "Erkenne die Fischart …";
 "scan.step.2" = "Schätze die Länge …";
 "scan.step.3" = "Prüfe Schonmaß und Schonzeit …";
@@ -277,7 +277,7 @@
 "plan.status.open" = "offen";
 "plan.status.open.min" = "offen, Schonmaß %@";
 "plan.reminders" = "Schonzeit-Erinnerungen";
-"plan.privacy" = "Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf dem iPhone. Deine Fangstellen verlassen das iPhone nie.";
+"plan.privacy" = "Das Foto wird mit Bundesland und Zielfischen zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Fangstellen verlassen das iPhone nie.";
 "reminder.start.title" = "Schonzeit beginnt: %@";
 "reminder.start.body" = "Ab heute laut Tabelle für %@ geschont. Gewässerregeln können abweichen.";
 "reminder.end.title" = "Schonzeit vorbei: %@";
