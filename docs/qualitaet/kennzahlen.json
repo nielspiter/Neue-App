@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 19:47 UTC",
+ "stand": "2026-11-28 19:52 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 1,
@@ -56,6 +56,31 @@
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.73,
     "aehnlichkeit_text": 0.011
+   }
+  },
+  "Entdeckerfuchs": {
+   "gemessen": 1,
+   "gesamt": 18,
+   "befunde": [],
+   "werte": {
+    "freigabe_sperrfehler": null,
+    "freigabe_quote": null,
+    "erkennungsrate": null,
+    "wiederholbarkeit": null,
+    "fehlfoto_ablehnung": null,
+    "dauer_mittel_s": null,
+    "dauer_max_s": null,
+    "kosten_cent_mittel": null,
+    "startzeit_s": null,
+    "tipps_bis_hauptbereich": null,
+    "zeit_bis_hauptbereich_s": null,
+    "absturze": null,
+    "kontrast_verstoesse": null,
+    "abgeschnitten_grosse_schrift": null,
+    "ohne_beschriftung": null,
+    "app_groesse_mb": null,
+    "aehnlichkeit_bild": null,
+    "aehnlichkeit_text": 0.0
    }
   },
   "Fangbuch": {

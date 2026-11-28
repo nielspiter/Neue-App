@@ -1,11 +1,12 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-28 19:47 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-28 19:52 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
 | [Bauchgefuehl](Bauchgefuehl/kennzahlen.md) | 1 von 18 | – |
 | [Briefklar](Briefklar/kennzahlen.md) | 8 von 18 | Erkennungsrate Testfotos |
+| [Entdeckerfuchs](Entdeckerfuchs/kennzahlen.md) | 1 von 18 | – |
 | [Fangbuch](Fangbuch/kennzahlen.md) | 1 von 18 | – |
 | [Formwerk](Formwerk/kennzahlen.md) | 2 von 18 | – |
 | [Fundwert](Fundwert/kennzahlen.md) | 2 von 18 | – |
