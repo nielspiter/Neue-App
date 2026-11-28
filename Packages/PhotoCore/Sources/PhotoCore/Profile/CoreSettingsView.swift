@@ -42,11 +42,10 @@ public struct CoreSettingsView<AppSection: View>: View {
     }
 
     private var subscriptionSection: some View {
-        Section(L("settings.subscription")) {
+        Section {
             if core.purchases.isPremium {
                 Label(L("settings.premiumActive"), systemImage: "checkmark.seal.fill")
                     .foregroundStyle(theme.accent)
-                Button(L("settings.manage")) { showManage = true }
             } else if core.purchases.developerUnlock {
                 Label(L("settings.devActive"), systemImage: "hammer.fill")
                 Button(L("settings.devOff")) { core.purchases.setDeveloperUnlock(false) }
@@ -64,6 +63,16 @@ public struct CoreSettingsView<AppSection: View>: View {
                 }
             }
             Button(L("paywall.restore")) { Task { await core.purchases.restore() } }
+            // Kündigen ist immer erklärt und einen Fingertipp entfernt (Messlatte A6).
+            Button {
+                showManage = true
+            } label: {
+                Label(L("settings.cancel"), systemImage: "xmark.circle")
+            }
+        } header: {
+            Text(L("settings.subscription"))
+        } footer: {
+            Text(core.purchases.isPremium ? L("settings.cancel.help") : L("settings.cancel.helpFree"))
         }
     }
 
@@ -72,10 +81,26 @@ public struct CoreSettingsView<AppSection: View>: View {
             Label {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L("settings.privacy.title")).font(theme.font(.body, weight: .semibold))
-                    Text(L("settings.privacy.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(L("settings.privacy.body", core.config.aiService.name)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
             } icon: {
                 Image(systemName: "lock.iphone").foregroundStyle(theme.accent)
+            }
+            if core.hasAIConsent {
+                Button {
+                    core.withdrawAIConsent()
+                } label: {
+                    Label(L("settings.consent.withdraw", core.config.aiService.name), systemImage: "hand.raised")
+                }
+            } else {
+                Label(L("settings.consent.none", core.config.aiService.name), systemImage: "hand.raised")
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+            }
+            Button {
+                openURL(core.config.aiService.privacy)
+            } label: {
+                Label(L("consent.privacyOf", core.config.aiService.name), systemImage: "arrow.up.right.square")
             }
             Button(role: .destructive) {
                 confirmDelete = true

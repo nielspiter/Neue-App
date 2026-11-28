@@ -23,6 +23,16 @@ public struct ScanFlowConfig {
     public var descriptionPrompt: String?
     /// Optionale Zusatzfotos (höchstens drei). Der Nutzer kann jederzeit vorher auswerten lassen.
     public var extraShots: [ExtraShot]
+    /// Fotos vor dem Verschicken auf dem iPhone prüfen (zu dunkel, unscharf) und mit Tipp zurückgeben.
+    /// Abschalten, wenn die Motive der App von Natur aus dunkel oder flächig sind.
+    public var checksPhotoQuality: Bool
+    /// Zusätzlicher Satz im Zustimmungs-Bildschirm, z. B. bei Körper- oder Gesundheitsfotos.
+    public var consentNote: String?
+    /// Mit der Frontkamera beginnen (Selfie-Apps wie Farbtyp, Haare, Lächeln). Wechseln kann der Nutzer immer.
+    public var startsWithFrontCamera: Bool
+    /// Dieser Ablauf ist immer frei (z. B. Kontrollfoto zu einem gespeicherten Befund): Er startet auch ohne Abo
+    /// und nach verbrauchten Gratis-Auswertungen und zählt nie als Gratis-Auswertung.
+    public var isFreeOfCharge: Bool
     /// Zusätzliche Angaben für die KI (z. B. Restkalorien des Tages).
     public var context: () -> [String: String]
 
@@ -32,6 +42,10 @@ public struct ScanFlowConfig {
         analyzingSteps: [String],
         descriptionPrompt: String? = nil,
         extraShots: [ExtraShot] = [],
+        checksPhotoQuality: Bool = true,
+        consentNote: String? = nil,
+        startsWithFrontCamera: Bool = false,
+        isFreeOfCharge: Bool = false,
         context: @escaping () -> [String: String] = { [:] }
     ) {
         self.title = title
@@ -39,6 +53,10 @@ public struct ScanFlowConfig {
         self.analyzingSteps = analyzingSteps
         self.descriptionPrompt = descriptionPrompt
         self.extraShots = Array(extraShots.prefix(3))
+        self.checksPhotoQuality = checksPhotoQuality
+        self.consentNote = consentNote
+        self.startsWithFrontCamera = startsWithFrontCamera
+        self.isFreeOfCharge = isFreeOfCharge
         self.context = context
     }
 }
@@ -54,8 +72,45 @@ public struct ScanResult<Output> {
     public let close: () -> Void
     /// Zurück zur Kamera für ein neues Foto.
     public let retake: () -> Void
+    /// Ergänzungen und Korrekturen des Nutzers, die in diesem Ergebnis schon berücksichtigt sind.
+    public let corrections: [String: String]
+    /// So oft kann dieses Ergebnis noch neu ausgewertet werden.
+    public let reanalysesLeft: Int
+    /// Dieselben Fotos mit Ergänzungen des Nutzers neu auswerten (z. B. `["Marke": "Levi's"]`).
+    /// Kostet keine weitere Gratis-Auswertung. Passendes Eingabe-Blatt: `CorrectionSheet`.
+    public let reanalyze: ([String: String]) -> Void
 
     public var image: UIImage { images[0] }
+    public var canReanalyze: Bool { reanalysesLeft > 0 }
+}
+
+/// Die App sagt damit: Mit diesem Foto lässt sich nichts Sinnvolles anfangen (falsches Motiv, nichts erkannt).
+/// Der Kern zeigt dann den Tipp und bietet ein neues Foto an, statt ein geratenes Ergebnis zu zeigen.
+public struct ScanRejection: Equatable, Sendable {
+    /// Überschrift; `nil` = "Dieses Foto passt nicht".
+    public let title: String?
+    /// Konkreter Tipp für das nächste Foto.
+    public let tip: String
+
+    public init(title: String? = nil, tip: String) {
+        self.title = title
+        self.tip = tip
+    }
+}
+
+/// Fügt Ergänzungen des Nutzers zu einem Satz für die KI zusammen (Schlüssel `user_correction` im Proxy).
+enum Corrections {
+    static let contextKey = "user_correction"
+
+    static func text(_ corrections: [String: String]) -> String? {
+        let parts = corrections.keys.sorted().compactMap { key -> String? in
+            let value = (corrections[key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty else { return nil }
+            return key.isEmpty ? value : "\(key): \(value)"
+        }
+        guard !parts.isEmpty else { return nil }
+        return String(parts.joined(separator: "; ").prefix(280))
+    }
 }
 
 /// Kompletter Ablauf: Zugang prüfen → Foto(s) → Entdecken-Moment → Ergebnis der App.
@@ -64,41 +119,73 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @Environment(\.theme) private var theme
 
     let config: ScanFlowConfig
+    let presetImages: [UIImage]
     let countsAsScan: (Output) -> Bool
+    let rejection: (Output) -> ScanRejection?
     let onClose: () -> Void
     let result: (ScanResult<Output>) -> ResultContent
 
     enum Phase {
         case capture
+        case quality([UIImage], PhotoIssue)
         case analyzing([UIImage])
         case result([UIImage], Output)
+        case rejected([UIImage], ScanRejection)
         case failed([UIImage], AnalysisError)
     }
 
     @State private var phase: Phase = .capture
     @State private var userDescription = ""
     @State private var task: Task<Void, Never>?
+    @State private var corrections: [String: String] = [:]
+    @State private var reanalysesLeft = ScanLimits.reanalyses
+    @State private var isReanalysis = false
+    @State private var countedScan = false
+    @State private var presetUsed = false
 
     /// - Parameters:
+    ///   - presetImages: schon vorhandene Fotos (z. B. Standbild aus einem Video, altes Foto aus dem Verlauf).
+    ///     Dann wird die Kamera übersprungen und sofort ausgewertet; Zustimmung und Foto-Prüfung gelten trotzdem.
+    ///     „Neues Foto" im Ergebnis öffnet die Kamera.
     ///   - countsAsScan: `false` zurückgeben, wenn das Ergebnis unbrauchbar ist (z. B. "kein Essen erkannt").
     ///     Dann wird keine Gratis-Analyse verbraucht.
+    ///   - rejection: einen Tipp zurückgeben, wenn das Foto nicht zum Zweck der App passt oder nichts erkannt wurde.
+    ///     Dann zeigt der Kern den Tipp und bietet ein neues Foto an; das Ergebnis der App erscheint nicht.
     ///   - result: Ergebnis-Ansicht der App.
     public init(
         config: ScanFlowConfig,
+        presetImages: [UIImage] = [],
         countsAsScan: @escaping (Output) -> Bool = { _ in true },
+        rejection: @escaping (Output) -> ScanRejection? = { _ in nil },
         onClose: @escaping () -> Void,
         @ViewBuilder result: @escaping (ScanResult<Output>) -> ResultContent
     ) {
         self.config = config
+        self.presetImages = Array(presetImages.prefix(4))
         self.countsAsScan = countsAsScan
+        self.rejection = rejection
         self.onClose = onClose
         self.result = result
     }
 
     /// Solange ein Ergebnis offen ist, bleibt es sichtbar, auch wenn damit die letzte Gratis-Analyse verbraucht wurde.
+    /// Die Bezahlseite erscheint nur vor einem neuen Foto, nie mitten in einer Auswertung.
     private var needsPaywall: Bool {
-        if case .result = phase { return false }
-        return !core.gate.canScan
+        switch phase {
+        case .capture, .quality: return !config.isFreeOfCharge && !core.gate.canScan
+        case .analyzing, .result, .rejected, .failed: return false
+        }
+    }
+
+    /// Automatische Bildschirmfotos (`-shotScan YES`) überspringen Zustimmung und Foto-Prüfung,
+    /// außer der Zustimmungs-Bildschirm selbst soll fotografiert werden (`-shotConsent YES`).
+    private var isShotScan: Bool {
+        UserDefaults.standard.bool(forKey: "shotScan") && !UserDefaults.standard.bool(forKey: "shotConsent")
+    }
+
+    private var needsConsent: Bool {
+        guard case .capture = phase else { return false }
+        return !core.hasAIConsent && !isShotScan
     }
 
     public var body: some View {
@@ -107,17 +194,31 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 PaywallView(content: core.paywall, onClose: {
                     if !core.gate.canScan { close() }
                 })
+            } else if needsConsent {
+                AIConsentView(
+                    appName: core.config.displayName,
+                    service: core.config.aiService,
+                    privacy: core.config.legal.privacy,
+                    note: config.consentNote,
+                    onAgree: { withAnimation { core.giveAIConsent() } },
+                    onDecline: close
+                )
+                .transition(.opacity)
             } else {
                 switch phase {
+                case .capture where !presetImages.isEmpty && !presetUsed:
+                    // Vorgegebene Bilder: Die Kamera wird gar nicht erst geöffnet.
+                    Color.black.ignoresSafeArea()
                 case .capture:
                     CaptureView(
                         title: config.title,
                         tips: config.tips,
                         descriptionPrompt: config.descriptionPrompt,
                         extraShots: config.extraShots,
-                        freeScansLeft: core.purchases.hasAccess ? nil : core.gate.freeScansLeft,
+                        freeScansLeft: core.purchases.hasAccess || config.isFreeOfCharge ? nil : core.gate.freeScansLeft,
+                        startsWithFrontCamera: config.startsWithFrontCamera,
                         userDescription: $userDescription,
-                        onImages: { images in start(images) },
+                        onImages: { images in begin(images) },
                         onClose: close
                     )
                     .transition(.opacity)
@@ -127,15 +228,34 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         withAnimation { phase = .capture }
                     })
                     .transition(.opacity)
+                case .quality(let images, let issue):
+                    PhotoProblemView(
+                        image: images[0], title: issue.title, message: issue.tip,
+                        primaryTitle: L("failure.retake"), primary: { withAnimation { phase = .capture } },
+                        secondaryTitle: L("quality.anyway"), secondary: { start(images, reanalysis: false) },
+                        close: close
+                    )
+                    .transition(.opacity)
                 case .result(let images, let output):
                     result(ScanResult(
                         images: images, output: output, isDemo: core.analysis.isDemo,
                         close: close,
-                        retake: { withAnimation { phase = .capture } }
+                        retake: { withAnimation { phase = .capture } },
+                        corrections: corrections,
+                        reanalysesLeft: reanalysesLeft,
+                        reanalyze: { additions in reanalyze(images, additions: additions) }
                     ))
                     .transition(.move(edge: .bottom).combined(with: .opacity))
+                case .rejected(let images, let rejection):
+                    PhotoProblemView(
+                        image: images[0], title: rejection.title ?? L("rejection.title"), message: rejection.tip,
+                        primaryTitle: L("failure.retake"), primary: { withAnimation { phase = .capture } },
+                        secondaryTitle: nil, secondary: nil,
+                        close: close
+                    )
+                    .transition(.opacity)
                 case .failed(let images, let error):
-                    FailureView(image: images[0], error: error, retry: { start(images) }, retake: {
+                    FailureView(image: images[0], error: error, retry: { start(images, reanalysis: isReanalysis) }, retake: {
                         withAnimation { phase = .capture }
                     }, close: close)
                 }
@@ -145,10 +265,14 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         .environment(\.theme, core.config.theme)
         .onAppear {
             // Nur für automatische Bildschirmfotos (`-shotScan YES`): direkt ein Beispiel auswerten.
-            if UserDefaults.standard.bool(forKey: "shotScan"), case .capture = phase {
-                start([ImagePrep.placeholder(color: UIColor(core.config.theme.accent))])
+            if isShotScan, case .capture = phase {
+                start([ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], reanalysis: false)
+            } else {
+                startPresetIfReady()
             }
         }
+        .onChange(of: core.hasAIConsent) { _, _ in startPresetIfReady() }
+        .onChange(of: core.gate.canScan) { _, _ in startPresetIfReady() }
         .onDisappear { task?.cancel() }
     }
 
@@ -158,17 +282,53 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         case .analyzing: return 1
         case .result: return 2
         case .failed: return 3
+        case .quality: return 4
+        case .rejected: return 5
         }
     }
 
     private func close() {
         task?.cancel()
+        // Erst nach dem ersten echten Ergebnis kommt (einmal) die Bezahlseite, nie davor.
+        let offer = countedScan && core.config.theme.layout.entry == .planThenPaywall
         onClose()
+        if offer { core.offerPaywallAfterFirstResult() }
     }
 
-    private func start(_ images: [UIImage]) {
+    /// Vorgegebene Fotos auswerten, sobald Zustimmung und Zugang da sind (nur einmal).
+    private func startPresetIfReady() {
+        guard !presetImages.isEmpty, !presetUsed, case .capture = phase, !needsPaywall, !needsConsent else { return }
+        presetUsed = true
+        begin(presetImages)
+    }
+
+    /// Neue Fotos aus der Kamera: erst auf dem iPhone prüfen, dann auswerten.
+    private func begin(_ images: [UIImage]) {
+        guard !images.isEmpty else { return }
+        if config.checksPhotoQuality, !isShotScan, let issue = images.lazy.compactMap({ PhotoQuality.issue(in: $0) }).first {
+            Haptics.warning()
+            withAnimation { phase = .quality(images, issue) }
+        } else {
+            start(images, reanalysis: false)
+        }
+    }
+
+    /// Dieselben Fotos mit Ergänzungen des Nutzers noch einmal auswerten.
+    private func reanalyze(_ images: [UIImage], additions: [String: String]) {
+        guard reanalysesLeft > 0 else { return }
+        reanalysesLeft -= 1
+        corrections.merge(additions) { _, new in new }
+        start(images, reanalysis: true)
+    }
+
+    private func start(_ images: [UIImage], reanalysis: Bool) {
         guard !images.isEmpty else { return }
         task?.cancel()
+        isReanalysis = reanalysis
+        if !reanalysis {
+            corrections = [:]
+            reanalysesLeft = ScanLimits.reanalyses
+        }
         phase = .analyzing(images)
         task = Task { @MainActor in
             let started = Date()
@@ -180,15 +340,24 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             var context = config.context()
             let trimmed = userDescription.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty { context["description"] = trimmed }
+            if let correction = Corrections.text(corrections) { context[Corrections.contextKey] = correction }
             do {
-                let output = try await core.analysis.analyze(Output.self, imagesJPEG: jpegs, context: context)
-                // Der Entdecken-Moment soll kurz spürbar sein, auch wenn die KI schnell ist.
+                let (output, fromCache) = try await core.analysis.analyzeDetailed(Output.self, imagesJPEG: jpegs, context: context)
+                // Kein künstliches Warten: nur so lange, dass der Übergang nicht flackert.
                 let elapsed = Date().timeIntervalSince(started)
-                if elapsed < 2.4 { try await Task.sleep(nanoseconds: UInt64((2.4 - elapsed) * 1_000_000_000)) }
+                let minimum = fromCache ? 0.4 : 0.9
+                if elapsed < minimum { try await Task.sleep(nanoseconds: UInt64((minimum - elapsed) * 1_000_000_000)) }
                 try Task.checkCancellation()
-                if countsAsScan(output) {
-                    core.gate.recordSuccessfulScan()
+                if let rejected = rejection(output) {
+                    Haptics.warning()
+                    phase = .rejected(images, rejected)
+                    return
+                }
+                // Neu auswerten und schon gespeicherte Ergebnisse kosten keine Gratis-Auswertung.
+                if countsAsScan(output), !reanalysis {
+                    if !fromCache, !config.isFreeOfCharge { core.gate.recordSuccessfulScan() }
                     core.noteSuccessfulScan()
+                    countedScan = true
                 }
                 Haptics.success()
                 phase = .result(images, output)
@@ -243,6 +412,60 @@ struct FailureView: View {
                 Button(L("common.retry"), action: retry).buttonStyle(.primary)
             }
             Button(L("failure.retake"), action: retake).buttonStyle(.secondary)
+            Button(L("common.close"), action: close).font(.subheadline).foregroundStyle(.secondary)
+        }
+        .padding(28)
+        .screenBackground()
+    }
+}
+
+enum ScanLimits {
+    /// So oft kann ein Ergebnis mit Ergänzungen neu ausgewertet werden.
+    static let reanalyses = 3
+}
+
+/// Das Foto taugt nicht für eine Auswertung: Grund nennen, Tipp geben, neues Foto anbieten.
+struct PhotoProblemView: View {
+    @Environment(\.theme) private var theme
+    let image: UIImage
+    let title: String
+    let message: String
+    let primaryTitle: String
+    let primary: () -> Void
+    let secondaryTitle: String?
+    let secondary: (() -> Void)?
+    let close: () -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Spacer()
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 160, height: theme.layout.resolvedConsent == .cards ? 200 : 160)
+                .clipShape(RoundedRectangle(cornerRadius: theme.layout.resolvedConsent == .rows ? 80 : theme.cornerRadius, style: .continuous))
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "lightbulb.circle.fill")
+                        .font(.system(size: 36))
+                        .foregroundStyle(.white, theme.accent)
+                        .offset(x: 10, y: 10)
+                }
+            Text(title)
+                .font(theme.heading(.title2))
+                .multilineTextAlignment(.center)
+            Text(message)
+                .font(theme.font(.body))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(L("failure.notCounted"))
+                .font(theme.font(.footnote))
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button(primaryTitle, action: primary).buttonStyle(.primary)
+            if let secondaryTitle, let secondary {
+                Button(secondaryTitle, action: secondary).buttonStyle(.secondary)
+            }
             Button(L("common.close"), action: close).font(.subheadline).foregroundStyle(.secondary)
         }
         .padding(28)

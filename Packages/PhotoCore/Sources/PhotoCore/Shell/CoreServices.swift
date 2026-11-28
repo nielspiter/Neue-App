@@ -20,6 +20,8 @@ public final class CoreServices {
     public var wantsImmediateScan = false
     /// Zählt gelungene Analysen und besondere Erfolge; steuert die Frage nach einer Bewertung.
     public private(set) var positiveMoments = UserDefaults.standard.integer(forKey: "core.positiveMoments")
+    /// Hat der Nutzer zugestimmt, dass Fotos zur Auswertung an den KI-Dienst gehen?
+    public private(set) var hasAIConsent = false
 
     public init(config: AppConfig, paywall: PaywallContent, demoResult: Data? = nil) {
         // Nur für automatische Bildschirmfotos in der CI: Startargument `-shotStage 0|1|2`.
@@ -28,10 +30,14 @@ public final class CoreServices {
         }
         self.config = config
         self.paywall = paywall
+        CoreText.overrides = config.texts
         let purchases = Purchases(config: config.subscriptions)
         self.purchases = purchases
         self.gate = AccessGate(purchases: purchases, freeScans: config.freeScans)
         self.analysis = AnalysisClient(appID: config.id, proxy: config.proxy, demoResult: demoResult)
+        // Nur für Bildschirmfotos: `-shotConsent YES` zeigt den Zustimmungs-Bildschirm noch einmal.
+        if UserDefaults.standard.bool(forKey: "shotConsent") { AIConsent.withdraw() }
+        self.hasAIConsent = AIConsent.isGiven(for: config.aiService)
         // Ebenfalls nur für Bildschirmfotos: `-showPaywall YES` öffnet die Bezahlseite sofort.
         if UserDefaults.standard.bool(forKey: "showPaywall") { isPaywallPresented = true }
         // `-shotScan YES` öffnet sofort den Analyse-Ablauf und zeigt ein Beispiel-Ergebnis.
@@ -47,6 +53,37 @@ public final class CoreServices {
 
     func noteSuccessfulScan() {
         notePositiveMoment()
+    }
+
+    /// Zustimmung zur Auswertung durch den KI-Dienst speichern (nur auf diesem iPhone).
+    public func giveAIConsent() {
+        AIConsent.give(for: config.aiService)
+        hasAIConsent = true
+    }
+
+    /// Zustimmung zurücknehmen. Vor dem nächsten Foto wird wieder gefragt.
+    public func withdrawAIConsent() {
+        AIConsent.withdraw()
+        hasAIConsent = false
+    }
+
+    /// `true`, wenn die App gerade für automatische Bildschirmfotos läuft.
+    var isScreenshotRun: Bool {
+        UserDefaults.standard.bool(forKey: "shotScan") || UserDefaults.standard.bool(forKey: "showPaywall")
+    }
+
+    /// Zeigt die Bezahlseite genau einmal von selbst: nach dem ersten echten Ergebnis.
+    /// Wer sie schließt, bekommt kein zweites Angebot; danach erscheint sie nur noch,
+    /// wenn die Gratis-Auswertungen verbraucht sind oder der Nutzer sie selbst öffnet.
+    func offerPaywallAfterFirstResult() {
+        let key = "core.firstOfferShown"
+        guard !purchases.hasAccess, !isScreenshotRun, !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        Task { @MainActor in
+            // Warten, bis der Analyse-Ablauf ganz geschlossen ist.
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            if !purchases.hasAccess { isPaywallPresented = true }
+        }
     }
 }
 
@@ -78,7 +115,8 @@ public extension View {
     }
 }
 
-/// Einstieg jeder App: Fragebogen → persönlicher Plan → Bezahlseite → Hauptbereich.
+/// Einstieg jeder App: Fragebogen → persönlicher Plan → Hauptbereich. Die Bezahlseite kommt nie vor dem
+/// ersten echten Ergebnis (Messlatte A1).
 public struct CoreRoot<Plan: View, Main: View>: View {
     @Environment(CoreServices.self) private var core
     @AppStorage(CoreRootStage.storageKey) private var stageRaw = CoreRootStage.questions.rawValue
@@ -133,11 +171,10 @@ public struct CoreRoot<Plan: View, Main: View>: View {
                 .transition(.opacity)
             case .plan:
                 plan(answers) {
-                    if core.purchases.hasAccess || entry != .planThenPaywall {
-                        withAnimation { stageRaw = CoreRootStage.done.rawValue }
-                    } else {
-                        core.isPaywallPresented = true
-                    }
+                    // Auch bei `.planThenPaywall` geht es erst in die App: Die Bezahlseite erscheint
+                    // einmal nach dem ersten Ergebnis (siehe `offerPaywallAfterFirstResult`).
+                    if entry == .planThenPaywall, !core.purchases.hasAccess { core.wantsImmediateScan = true }
+                    withAnimation { stageRaw = CoreRootStage.done.rawValue }
                 }
                 .transition(.opacity)
             case .done:
@@ -160,5 +197,7 @@ public extension CoreServices {
     /// Alles zurücksetzen: Fragebogen beginnt neu. Daten der App löscht die App selbst.
     func resetOnboarding() {
         OnboardingStore.reset()
+        ResultCache.clear()
+        withdrawAIConsent()
     }
 }
