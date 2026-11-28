@@ -2,6 +2,14 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 23:05 Wien — REIHENFOLGE: erst Wiederwert ganz fertig (docs/SCHLEIFE.md „Reihenfolge: erst eine App ganz fertig“)
+Zuerst wird **Wiederwert** nach allen Vorgaben zur Perfektion gebracht, danach **Rotstift** und **GainPlate**, dann die übrigen.
+- Die Mac-Rechner gehören zuerst Wiederwert und dem Kern. Wartende Bau-Läufe anderer Apps, die sie aufhalten, werden vom
+  Fortschritts-Strang abgebrochen; dein Stand wird später gebaut, nichts geht verloren.
+- Alle anderen App-Stränge arbeiten nachrangig weiter (Soll, Vorlagen-Blatt, Code), **sammeln ihre Änderungen und starten höchstens
+  einen Bau-Lauf je Runde**, am besten erst nach Wiederwert. Kein Push pro Kleinigkeit (jeder Push startet einen Mac-Lauf).
+- Stände von Wiederwert und Kern kommen sofort in den Sammelzweig, TestFlight für Wiederwert so früh wie möglich.
+
 ## 28.11.2026, 22:50 Wien — DAUERAUFTRAG des Inhabers (docs/SCHLEIFE.md „Dauerauftrag und Ende“)
 Alle Apps werden in Schleifen gegen den strengen Vergleich mit den Wettbewerbern überarbeitet, ohne Pause und über Nacht, bis
 jede App bei Funktionen, Design und Nutzererlebnis so gut ist wie die besten ähnlichen Apps. Maß: Vorlagen-Blatt (Nr. 34) plus
