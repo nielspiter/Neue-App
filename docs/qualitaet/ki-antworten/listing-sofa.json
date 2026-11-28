@@ -8,67 +8,73 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "Ledersofa schwarz, 3-Sitzer",
+   "title": "Dunkles Ledersofa 3-Sitzer",
    "brand": "",
    "model": "",
    "kind": "furniture",
    "condition": "good",
-   "condition_note": "Das Sofa wirkt gebraucht, aber insgesamt ordentlich mit sichtbarer Nutzung am Leder.",
+   "condition_note": "Das Sofa ist gebraucht und wirkt insgesamt gepflegt, mit normalen Gebrauchsspuren an der Oberfläche.",
    "details": [
     {
      "label": "Farbe",
-     "value": "Schwarz"
+     "value": "dunkelbraun bis schwarz"
     },
     {
      "label": "Material",
-     "value": "Leder bzw. Lederoptik"
+     "value": "Lederoptik oder Leder"
     },
     {
-     "label": "Art",
+     "label": "Typ",
      "value": "3-Sitzer Sofa"
     },
     {
-     "label": "Design",
-     "value": "Gepolsterte Rückenlehne mit Karosteppung"
+     "label": "Rückseite",
+     "value": "nicht sichtbar"
+    },
+    {
+     "label": "Stil",
+     "value": "modern"
     }
    ],
-   "flaws": [],
+   "flaws": [
+    "Leichte Gebrauchsspuren auf der Sitz- und Rückenfläche möglich"
+   ],
    "included": [
     "Sofa"
    ]
   },
   "price": {
-   "low": 80,
-   "typical": 150,
-   "high": 220,
+   "low": 120,
+   "typical": 220,
+   "high": 350,
    "currency": "EUR"
   },
-  "asking_price": 179,
-  "min_price": 100,
+  "asking_price": 249,
+  "min_price": 120,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 90,
-    "typical": 140,
-    "high": 200,
-    "sell_days": 18,
-    "note": "Auf Vinted eher für kleine Möbel nur mit Versand geeignet, daher weniger passend."
+    "low": 120,
+    "typical": 180,
+    "high": 250,
+    "sell_days": 21,
+    "note": "Für Möbel nur bedingt geeignet, eher für kleinere Abholungsposten."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 100,
-    "typical": 160,
-    "high": 220,
-    "sell_days": 10,
-    "note": "Für ein Sofa ist Kleinanzeigen wegen Abholung und lokalem Verkauf am besten."
+    "low": 140,
+    "typical": 220,
+    "high": 350,
+    "sell_days": 14,
+    "note": "Beste Wahl für Möbel mit Abholung vor Ort."
    },
    {
     "marketplace": "ebay",
-    "low": 80,
-    "typical": 130,
-    "high": 190,
-    "sell_days": 21,
-    "note": "Auf eBay möglich, aber sperrige Möbel verkaufen sich dort meist langsamer."
+    "low": 100,
+    "typical": 170,
+    "high": 260,
+    "sell_days": 28,
+    "note": "Weniger ideal wegen Größe, lokal meist schwächer als Kleinanzeigen."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -76,84 +82,85 @@
    {
     "marketplace": "vinted",
     "fit": "poor",
-    "title": "Schwarzes Ledersofa 3-Sitzer",
-    "description": "Schwarzes Sofa mit gepolsterter Rückenlehne und klassischer Karosteppung.\nEs wirkt insgesamt gepflegt und hat normale Gebrauchsspuren.\nAbholung oder Versand nach Absprache.\nZustand: gebraucht.",
+    "title": "Dunkles Ledersofa 3-Sitzer",
+    "description": "Großes Sofa in dunkler Farbe, modern und schlicht.\nEs ist gebraucht und wirkt insgesamt gepflegt.\nZustand: gut, mit normalen Gebrauchsspuren.\n\n",
     "category": "Möbel > Sofas & Sessel > Sofas",
     "condition_label": "Gut",
     "keywords": [
-     "sofa",
-     "leder",
-     "schwarz",
-     "3sitzer"
+     "Sofa",
+     "Ledersofa",
+     "3-Sitzer",
+     "dunkel",
+     "Wohnzimmer"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Schwarzes Ledersofa 3-Sitzer, gepolsterte Rückenlehne",
-    "description": "Verkaufe ein schwarzes Sofa mit gepolsterter Rückenlehne und Karosteppung.\nDas Sofa ist gebraucht und zeigt sichtbare Nutzung am Leder, insgesamt aber ordentlich.\nIm Angebot ist nur das Sofa.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haus & Garten > Möbel > Sofas & Sitzgarnituren",
+    "title": "Dunkles Ledersofa 3-Sitzer für Wohnzimmer",
+    "description": "Verkaufe ein dunkles 3-Sitzer-Sofa in modernem, schlichtem Design.\nZustand: gebraucht, insgesamt gepflegt, normale Gebrauchsspuren an der Oberfläche möglich.\nInklusive: Sofa wie abgebildet.\nAbholung vor Ort bevorzugt.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Möbel & Wohnen > Sofas & Sitzgarnituren",
     "condition_label": "Gut",
     "keywords": [
-     "sofa",
-     "leder",
-     "schwarz",
-     "3-sitzer",
-     "abholung"
+     "Sofa",
+     "Ledersofa",
+     "3-Sitzer",
+     "Wohnzimmer",
+     "dunkel"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "ok",
-    "title": "schwarzes ledersofa 3-sitzer gepolstert karosteppung gebraucht",
-    "description": "Schwarzes Sofa mit gepolsterter Rückenlehne und Karosteppung.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren am Leder.\nDetails: 3-Sitzer, schwarze Farbe, gepolsterte Rückenlehne.\nLieferumfang: nur das Sofa.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Möbel & Wohnen > Sofas, Sessel & Sitzmöbel > Sofas",
+    "title": "Dunkles 3-sitzer sofa lederoptik/leder gebraucht",
+    "description": "Verkaufe ein schlichtes dunkles Sofa für das Wohnzimmer.\nZustand: gebraucht, insgesamt gepflegt, normale Gebrauchsspuren möglich.\nDetails: 3-Sitzer, dunkelbraun bis schwarz, modernes Design.\nLieferumfang: Sofa wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Möbel & Wohnen > Sofas & Sessel > Sofas",
     "condition_label": "Gebraucht",
     "keywords": [
-     "sofa",
-     "leder",
-     "schwarz",
-     "karosteppung",
-     "gebraucht"
+     "Sofa",
+     "Ledersofa",
+     "3-Sitzer",
+     "gebraucht",
+     "dunkel"
     ]
    }
   ],
   "shipping": {
    "method": "pickup_only",
    "weight_kg": 45,
-   "packing_tip": "Am besten nur mit Abholung anbieten, da das Sofa sperrig und schwer ist."
+   "packing_tip": "Am besten nur mit Abholung anbieten und für den Transport Decken oder Folie bereithalten."
   },
   "photo_check": {
-   "score": 42,
+   "score": 52,
    "good": [
-    "Das Sofa ist als Hauptmotiv klar erkennbar.",
+    "Das Möbelstück ist klar als Hauptmotiv erkennbar.",
     "Die Frontansicht zeigt Form und Farbe gut."
    ],
    "missing": [
-    "Eine Seitenansicht des Sofas",
-    "Nahaufnahme von Gebrauchsspuren oder Rissen",
-    "Foto der Unterseite oder eines Typenschilds, falls vorhanden"
+    "Nahaufnahme von Flecken, Rissen oder Abrieb",
+    "Foto der Rückseite und Unterseite",
+    "Typische Gesamtansicht mit mehr Abstand"
    ]
   },
   "buyer_faq": [
    {
+    "question": "Ist das Sofa aus Echtleder oder Lederoptik?",
+    "answer": "Das lässt sich auf dem Foto nicht sicher erkennen; ich schaue gern nach, wenn Sie möchten."
+   },
+   {
+    "question": "Gibt es Flecken, Risse oder starke Abnutzung?",
+    "answer": "Auf dem Foto sind nur normale Gebrauchsspuren erkennbar; ich prüfe gern noch Details auf Wunsch."
+   },
+   {
     "question": "Wie groß ist das Sofa genau?",
-    "answer": "Die Maße sind auf dem Foto nicht erkennbar, ich schaue gern nach und melde mich."
+    "answer": "Die Maße sind auf dem Foto nicht sichtbar; ich messe gern nach und melde mich."
    },
    {
-    "question": "Gibt es Risse, Flecken oder Löcher?",
-    "answer": "Auf dem Foto sind keine klaren Defekte zu sehen, nur normale Gebrauchsspuren. Ich prüfe gern noch einmal genauer."
-   },
-   {
-    "question": "Ist nur das Sofa dabei?",
-    "answer": "Ja, sichtbar ist nur das Sofa; weitere Dekoration gehört nicht dazu."
-   },
-   {
-    "question": "Kann das Sofa abgeholt werden?",
-    "answer": "Ja, am besten per Abholung. Versand wäre wegen Größe und Gewicht schwierig."
+    "question": "Ist eine Abholung möglich?",
+    "answer": "Ja, bei diesem großen Möbelstück ist Abholung vor Ort am sinnvollsten."
    }
   ],
-  "search_query": "schwarzes ledersofa",
-  "note": "Marke und Maße sind auf dem Foto nicht erkennbar, daher ist die Preisrange konservativ."
+  "search_query": "dunkles ledersofa 3-sitzer",
+  "note": "Marke, Material und genaue Maße sind auf dem Foto nicht erkennbar."
  }
 }

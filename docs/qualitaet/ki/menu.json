@@ -1,0 +1,42 @@
+{
+ "app": "Menuewahl",
+ "recipe": "menu",
+ "satz": "entwicklung",
+ "stand": "2026-11-28 19:18 UTC",
+ "code_stand": "e56de7b",
+ "faelle": 18,
+ "faelle_ok": 12,
+ "uebersprungen": 2,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 6,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "erkennungsrate": 0.6,
+ "faelle_positiv": 15,
+ "positiv_ok": 9,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 3,
+ "negativ_ok": 3,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 2.8,
+ "dauer_max_s": 5.4,
+ "tokens_ein_mittel": 1724,
+ "tokens_aus_mittel": 363,
+ "kosten_cent_mittel": 0.28,
+ "wiederholbarkeit": {
+  "same": 5,
+  "of": 5,
+  "max_spread": 0.0,
+  "problems": []
+ }
+}

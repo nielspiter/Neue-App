@@ -1,0 +1,110 @@
+{
+ "foto": {
+  "title": "File:Chinese-Indian-style (Chinese-Indonesian-style) restaurant menu, Winschoten (2012) 28.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chinese-Indian-style_(Chinese-Indonesian-style)_restaurant_menu,_Winschoten_(2012)_28.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Chinese-Indian-style_%28Chinese-Indonesian-style%29_restaurant_menu%2C_Winschoten_%282012%29_28.jpg/1280px-Chinese-Indian-style_%28Chinese-Indonesian-style%29_restaurant_menu%2C_Winschoten_%282012%29_28.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_menu": true,
+  "restaurant": {
+   "name": "",
+   "cuisine": "Chinesisch-Indonesisch",
+   "menu_language": "de"
+  },
+  "currency": "EUR",
+  "top": [
+   {
+    "rank": 1,
+    "dish": "Pauw Sand Yeuna",
+    "original_name": "PAUW SAND YEUNA",
+    "price": 13.75,
+    "fit_score": 86,
+    "why": "Gute Mischung aus Eiweiß und Gemüse, dabei nicht frittiert. Mit etwas Reis ist das für „balanced“ sehr stimmig.",
+    "tags": [
+     "Eiweißreich",
+     "Mit Gemüse",
+     "Ausgewogen"
+    ],
+    "kcal_low": 520,
+    "kcal_high": 720,
+    "protein": "high",
+    "order_tips": [
+     "Wenn möglich, wenig Öl/Sauce",
+     "Mit normaler Reisportion statt extra viel"
+    ],
+    "order_phrase": "Ik wil graag de Pauw Sand Yeuna, bitte mit normaler Reisportion und nicht zu viel Sauce.",
+    "order_phrase_translation": "Ich hätte gern die Pauw Sand Yeuna, bitte mit normaler Reisportion und nicht zu viel Sauce.",
+    "watch_out": [
+     "Kann Soja und Gluten enthalten; bitte bei Bedarf nachfragen"
+    ]
+   },
+   {
+    "rank": 2,
+    "dish": "Tja You Yu",
+    "original_name": "TJA YOU YU",
+    "price": 12.75,
+    "fit_score": 83,
+    "why": "Gebratenes Fleisch mit Paprika und Gemüse macht das Gericht solide und gut sättigend. Nicht zu schwer, wenn die Sauce moderat bleibt.",
+    "tags": [
+     "Eiweißreich",
+     "Gemüse",
+     "Sättigend"
+    ],
+    "kcal_low": 500,
+    "kcal_high": 700,
+    "protein": "high",
+    "order_tips": [
+     "Sauce eher sparsam",
+     "Mit Reis, nicht mit extra Beilagen"
+    ],
+    "order_phrase": "Ik wil graag de Tja You Yu, bitte mit wenig Sauce und normalem Reis.",
+    "order_phrase_translation": "Ich hätte gern die Tja You Yu, bitte mit wenig Sauce und normalem Reis.",
+    "watch_out": [
+     "Kann Soja und Gluten enthalten; bitte bei Bedarf nachfragen"
+    ]
+   },
+   {
+    "rank": 3,
+    "dish": "Tipan Kipfilet",
+    "original_name": "TIPAN KIPFILET",
+    "price": 11.75,
+    "fit_score": 80,
+    "why": "Kipfilet ist eine gute leichte Proteinbasis und die pikanter Knoblauchsauce wirkt nicht so schwer wie cremige Gerichte. Mit Gemüse ist es ein gutes Balance-Gericht.",
+    "tags": [
+     "Hähnchen",
+     "Eiweißreich",
+     "Pikant"
+    ],
+    "kcal_low": 480,
+    "kcal_high": 680,
+    "protein": "high",
+    "order_tips": [
+     "Wenn möglich extra Gemüse dazu",
+     "Sauce nicht extra stark oder zu viel"
+    ],
+    "order_phrase": "Ik wil graag de Tipan Kipfilet, bitte met extra groenten en niet te veel saus.",
+    "order_phrase_translation": "Ich hätte gern die Tipan Kipfilet, bitte mit extra Gemüse und nicht zu viel Sauce.",
+    "watch_out": [
+     "Kann Soja und Gluten enthalten; bitte bei Bedarf nachfragen"
+    ]
+   }
+  ],
+  "avoid": [
+   {
+    "dish": "Babi Pangang in drie variëteiten",
+    "reason": "Wahrscheinlich schwerer und fettreicher, dazu oft sehr süß-scharfe Sauce. Für „balanced“ weniger passend."
+   },
+   {
+    "dish": "Babi Ketjap",
+    "reason": "Schweinefleisch in süßer Sauce ist meist schwerer und eher zuckerlastig."
+   },
+   {
+    "dish": "Pisang Goreng",
+    "reason": "Frittiert und eher dessertartig, daher für ein ausgewogenes Hauptgericht ungeeignet."
+   }
+  ],
+  "allergen_note": "Auf der Karte sind mögliche Allergene nicht klar ausgewiesen; viele Gerichte können Soja, Gluten und ggf. Erdnüsse enthalten. Bitte bei der Bestellung nachfragen.",
+  "tip": "Für ein ausgewogenes Essen: lieber ein Gericht mit Fleisch oder Fisch plus Reis und Sauce eher sparsam bestellen."
+ }
+}

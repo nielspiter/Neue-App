@@ -8,70 +8,70 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekanntes Pferde-Pullover/Shirt",
+   "title": "Unbekannt Pferde-Motiv Oberteil",
    "brand": "",
-   "category": "Pullover/Shirt",
+   "category": "Oberteil",
    "size": "",
    "color": "Rot",
    "material": "",
-   "audience": "unknown"
+   "audience": "unisex"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Druck mit dem Pferdemotiv wirkt insgesamt intakt. Die genaue Größe, Marke und das Material sind auf dem Foto nicht erkennbar, daher ist die Einschätzung vorsichtig."
+   "summary": "Der sichtbare Zustand wirkt insgesamt ordentlich; auf dem Foto sind keine klaren Schäden erkennbar. Eine genaue Beurteilung von Material, Größe und möglichen kleinen Gebrauchsspuren ist nicht möglich."
   },
   "price": {
-   "low": 5,
-   "typical": 10,
-   "high": 15,
+   "low": 3,
+   "typical": 7,
+   "high": 12,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
+    "low": 4,
+    "typical": 7,
+    "high": 12,
     "sell_days": 14,
-    "note": "Gut für günstige Mode mit Motiv und schnelle Verkäufe."
+    "note": "Passt gut für günstige Mode mit Motiv und erreicht viele private Käufer."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 4,
-    "typical": 8,
-    "high": 12,
+    "low": 3,
+    "typical": 6,
+    "high": 10,
     "sell_days": 21,
-    "note": "Eher lokal und mit etwas Verhandlung, daher oft etwas niedriger."
+    "note": "Eher für lokale Abholung oder wenn es als günstiges Einzelteil oder Bundle verkauft wird."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 10,
-    "high": 16,
+    "low": 4,
+    "typical": 7,
+    "high": 12,
     "sell_days": 30,
-    "note": "Kann für ausgefallenere Motive funktionieren, aber ohne Marke eher begrenzt."
+    "note": "Okay für breite Sichtbarkeit, aber bei unbekannter Marke meist kein großer Aufpreis."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Pferde-Motiv Pullover/Shirt rot",
-   "description": "Roten Pullover/Shirt mit großem Pferde-Motiv auf der Vorderseite. Größe und Material sind nicht erkennbar, bitte Fotos beachten. Zustand insgesamt gut, keine sichtbaren Schäden auf dem Foto. Privatverkauf.",
+   "title": "Pferde-Motiv Oberteil rot",
+   "description": "Oberteil in Rot mit großem Pferde-Motiv vorne. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Material und Marke sind nicht ablesbar. Zustand insgesamt gut, keine klaren Schäden auf dem Foto erkennbar. Privatverkauf.",
    "hashtags": [
     "pferdemotiv",
+    "oberteil",
     "rot",
-    "pullover",
-    "shirt",
+    "tiermotiv",
     "vintage"
    ]
   },
   "tips": [
-   "Zusätzliche Fotos vom Etikett und der Innenseite einstellen.",
-   "Das Motiv scharf und frontal fotografieren, das erhöht die Klickrate.",
-   "Als Vintage-/Motivteil mit passenden Suchbegriffen einstellen."
+   "Ein Foto vom Etikett/Größenlabel hinzufügen, falls vorhanden.",
+   "Das Motiv und die Farbe bei Tageslicht fotografieren.",
+   "Als günstiges Einzelteil oder im Bundle mit weiterer Kleidung einstellen."
   ],
-  "search_query": "Pferde Motiv Pullover",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+  "search_query": "Pferde Motiv Oberteil",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine grobe Schätzung."
  }
 }

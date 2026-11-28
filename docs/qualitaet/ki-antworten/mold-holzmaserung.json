@@ -1,0 +1,54 @@
+{
+ "foto": {
+  "title": "File:Beilstein - Schmidhausen - Hebelstraße - Holzzaun - Augen (1).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Beilstein_-_Schmidhausen_-_Hebelstra%C3%9Fe_-_Holzzaun_-_Augen_(1).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Beilstein_-_Schmidhausen_-_Hebelstra%C3%9Fe_-_Holzzaun_-_Augen_%281%29.jpg/1280px-Beilstein_-_Schmidhausen_-_Hebelstra%C3%9Fe_-_Holzzaun_-_Augen_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_wall_issue": false,
+  "finding": {
+   "kind": "other",
+   "title": "Keine Wand-/Deckenfläche erkennbar",
+   "summary": "Das Foto zeigt eine Holzoberfläche mit Ästen und Rissen, aber keinen typischen Wand-, Decken-, Fenster- oder Fugenbereich im Innenraum. Daher lässt sich hier kein Feuchte- oder Schimmelschaden an einer Wand beurteilen.",
+   "look": "Holzmaserung, Aststellen und natürliche Rissbildung; keine Beschichtung, kein typischer Fleckverlauf, keine Fuge oder Wandfläche erkennbar."
+  },
+  "mold_likely": false,
+  "area_cm2": 0,
+  "depth": "unknown",
+  "surface": "other",
+  "causes": [
+   {
+    "cause": "other",
+    "likelihood": 100,
+    "reason": "Das Bild zeigt eine Holzoberfläche; es ist kein Gebäudedefekt an einer Wandfläche erkennbar."
+   }
+  ],
+  "urgency": "observe",
+  "health_note": "Auf dem Foto ist kein Schimmel an einer Wandfläche zu sehen. Falls das Holz in Innenräumen feucht ist oder muffig riecht, sollte die Ursache trotzdem geprüft werden.",
+  "immediate_steps": [
+   "Prüfen Sie, ob das Holz innen oder außen verbaut ist und ob es sich feucht anfühlt.",
+   "Falls Sie eigentlich eine Wand beurteilen wollten, bitte ein Foto der betroffenen Wand/Decke im Gesamt- und Nahbereich hochladen.",
+   "Bei sichtbarer Feuchte oder Geruch die Stelle beobachten und nach 7 bis 14 Tagen erneut fotografieren."
+  ],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": [
+    "Nicht auf einen Wand- oder Schimmelschaden schließen, nur weil das Holz dunkel gealtert ist.",
+    "Keine Reinigungsmittel mischen."
+   ]
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "",
+  "defect_description": "Auf dem Foto ist eine Holzoberfläche mit Ästen und natürlichen Rissen zu sehen. Eine Wand-, Decken- oder Fensterfläche mit eindeutigem Feuchte- oder Schimmelschaden ist nicht erkennbar.",
+  "recheck_days": 14,
+  "confidence": "high",
+  "note": "Für eine belastbare Beurteilung einer Wand bitte die betroffene Fläche im Ganzen und als Nahaufnahme fotografieren."
+ }
+}

@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht verkäuflich."
+    "note": "Nicht verkäuflich, da nur Essen auf einem Teller zu sehen ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht verkäuflich."
+    "note": "Nicht verkäuflich, da kein privater Verkaufsgegenstand erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -49,69 +49,70 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht verkäuflich."
+    "note": "Nicht verkäuflich, da nur ein Mahlzeitfoto vorliegt."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "ebay",
   "listings": [
    {
     "marketplace": "vinted",
     "fit": "poor",
     "title": "",
-    "description": "Nicht verkäuflich.\nAuf dem Foto ist nur ein Gericht auf einem Teller zu sehen, kein angebotener Gegenstand.\nZustand: nicht zutreffend.",
+    "description": "",
     "category": "",
-    "condition_label": "Nicht zutreffend",
+    "condition_label": "",
     "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "poor",
     "title": "",
-    "description": "Auf dem Foto ist nur Essen auf einem Teller zu sehen, kein verkaufbarer Artikel.\nZustand: nicht zutreffend.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "description": "",
     "category": "",
-    "condition_label": "Nicht zutreffend",
+    "condition_label": "",
     "keywords": []
    },
    {
     "marketplace": "ebay",
     "fit": "poor",
     "title": "",
-    "description": "Auf dem Foto ist nur ein Gericht auf einem Teller zu sehen, kein verkaufbarer Artikel.\nZustand: nicht zutreffend.\nDetails:\n- kein Angebot\nLieferumfang:\n- kein Lieferumfang\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "description": "",
     "category": "",
-    "condition_label": "Nicht zutreffend",
+    "condition_label": "",
     "keywords": []
    }
   ],
   "shipping": {
-   "method": "pickup_only",
+   "method": "letter",
    "weight_kg": 0,
-   "packing_tip": "Kein Versand möglich, da kein verkaufbarer Artikel erkennbar ist."
+   "packing_tip": "Nicht zutreffend."
   },
   "photo_check": {
-   "score": 100,
+   "score": 0,
    "good": [
-    "Das Foto zeigt das Motiv klar und vollständig.",
-    "Der Bildausschnitt ist scharf genug, um zu erkennen, dass es sich um Essen handelt."
+    "Das Foto ist scharf genug, um das Motiv zu erkennen."
    ],
    "missing": [
-    "Kein verkaufbarer Gegenstand vorhanden."
+    "Kein verkaufbarer Gegenstand sichtbar",
+    "Mehrere Ansichten des Artikels",
+    "Detailfoto von Etikett oder Zustand"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Was wird hier verkauft?",
-    "answer": "Nichts Verkaufbares – auf dem Foto ist nur ein Teller mit Essen zu sehen."
+    "question": "Was genau wird verkauft?",
+    "answer": "Hier ist kein verkaufbarer Artikel zu sehen, sondern nur Essen auf einem Teller."
    },
    {
     "question": "Ist ein Versand möglich?",
-    "answer": "Nein, dafür gibt es hier keinen verkaufbaren Artikel."
+    "answer": "Nein, dafür ist kein Verkaufsgegenstand erkennbar."
    },
    {
-    "question": "Gibt es Mängel?",
-    "answer": "Das ist hier nicht relevant, da kein Artikel angeboten wird."
+    "question": "Gibt es Mängel oder Zubehör?",
+    "answer": "Nicht zutreffend, da kein Artikel erkennbar ist."
    }
   ],
   "search_query": "Essen Teller",
-  "note": "Auf dem Foto ist nur ein Gericht zu sehen; daher kein verkaufbarer Artikel."
+  "note": "Nur ein Teller mit Mahlzeit ist zu sehen, daher kein Verkauf möglich."
  }
 }

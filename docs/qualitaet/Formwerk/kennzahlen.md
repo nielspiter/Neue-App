@@ -1,10 +1,12 @@
 # Kennzahlen Formwerk
 
-Stand: 2026-11-28 18:24 UTC. 2 von 16 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-28 19:20 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
+| Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | noch nicht gemessen | ≥ 85 % | offen |  |
 | Wiederholbarkeit (gleiches Foto 5×) | noch nicht gemessen | 5 von 5 gleich, Streuung ≤ 10 % | offen |  |
 | Ablehnung von Fehlfotos | noch nicht gemessen | ≥ 90 % | offen |  |
@@ -20,4 +22,4 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
 | Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 74 % (mit GainPlate) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
-| Gleiche Sätze wie die ähnlichste Schwester-App | 0 % | < 15 % (vorläufig) | erfüllt |  |
+| Gleiche Sätze wie die ähnlichste Schwester-App | 1 % (mit Haarbild) | < 15 % (vorläufig) | erfüllt |  |

@@ -8,11 +8,11 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekannte Strickjacke mit Knopfleiste",
+   "title": "Vintage Strickjacke mit Rundhalsausschnitt",
    "brand": "",
    "category": "Strickjacke",
    "size": "",
-   "color": "Schwarz-Weiß",
+   "color": "Schwarz/Weiß",
    "material": "",
    "audience": "women"
   },
@@ -20,58 +20,58 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand ist auf dem Bild nicht sicher beurteilbar; keine klaren sichtbaren Schäden erkennbar."
+   "summary": "Der Zustand ist auf dem Bild nur eingeschränkt beurteilbar; es sind keine klaren Flecken, Löcher oder starke Abnutzung erkennbar."
   },
   "price": {
-   "low": 5,
-   "typical": 12,
-   "high": 20,
+   "low": 8,
+   "typical": 15,
+   "high": 25,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 6,
-    "typical": 12,
-    "high": 20,
+    "low": 10,
+    "typical": 16,
+    "high": 25,
     "sell_days": 14,
-    "note": "Passt gut zu modeorientierten Käufern, wenn die Optik besonders ist."
+    "note": "Passt gut für günstige Vintage-Mode und erreicht dort meist die meisten passenden Käuferinnen."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 4,
-    "typical": 10,
-    "high": 16,
+    "low": 8,
+    "typical": 13,
+    "high": 20,
     "sell_days": 21,
-    "note": "Eher lokal und mit Verhandlung, daher oft etwas niedriger."
+    "note": "Eher lokal und mit mehr Verhandlung, daher oft etwas niedriger."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 11,
-    "high": 18,
+    "low": 9,
+    "typical": 15,
+    "high": 24,
     "sell_days": 28,
-    "note": "Ohne erkennbare Marke meist nur bei passender Retro-Optik interessant."
+    "note": "Kann für Vintage-Teile funktionieren, braucht aber eine gute Suche und klare Fotos."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Unbekannte Strickjacke schwarz-weiß",
-   "description": "Strickjacke mit Knopfleiste in Schwarz-Weiß. Größe ist nicht erkennbar, bitte den Zustand den Fotos entnehmen. Material und Marke sind nicht bekannt. Keine sichtbaren Mängel auf dem Bild erkennbar. Privatverkauf.",
+   "title": "Vintage Strickjacke Schwarz/Weiß",
+   "description": "Strickjacke in Schwarz/Weiß mit Rundhalsausschnitt und Knopfleiste. Größe ist nicht erkennbar, bitte den Schnitt und die Fotos beachten. Material ist nicht ablesbar. Zustand gut, keine klar erkennbaren Flecken oder Löcher. Privater Verkauf.",
    "hashtags": [
+    "vintage",
     "strickjacke",
+    "schwarzweiß",
     "cardigan",
-    "schwarzweiss",
-    "retro",
-    "damenmode"
+    "retro"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett oder der Innenseite erhöhen das Vertrauen beim Kauf.",
-   "Die Jacke sauber und glatt fotografieren, damit die Struktur besser wirkt.",
-   "Mit gutem Licht und komplett geöffnet/geschlossen einstellen, um die Passform zu zeigen."
+   "Ein Foto vom Etikett oder Materialhinweis ergänzt die Anzeige.",
+   "Flach ausgebreitet und gut beleuchtet fotografieren, damit Struktur und Schnitt besser sichtbar sind.",
+   "Im Herbst/Winter einstellen, dann ist die Nachfrage meist höher."
   ],
-  "search_query": "Strickjacke schwarz weiß",
-  "note": "Marke, Größe und Material sind nicht erkennbar, daher ist die Schätzung konservativ."
+  "search_query": "Vintage Strickjacke schwarz weiß",
+  "note": "Marke, Größe und Material sind auf dem Bild nicht erkennbar."
  }
 }

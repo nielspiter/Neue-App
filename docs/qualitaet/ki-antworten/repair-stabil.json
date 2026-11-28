@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Ceiling water damage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ceiling_water_damage.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Ceiling_water_damage.jpg/1280px-Ceiling_water_damage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 3.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Wasserschaden an der Deckenplatte",
+   "category": "damp_mold",
+   "summary": "An der abgehängten Decke ist eine deutlich aufgequollene, verfärbte und beschädigte Platte zu sehen. Das spricht für einen länger anhaltenden Wassereintritt von oben; ob noch Feuchtigkeit aktiv ist, ist auf dem Foto nicht sicher erkennbar.",
+   "likely_cause": "Am wahrscheinlichsten ist ein Leck oder Feuchtigkeitseintritt von darüber liegendem Sanitär-, Dach- oder Leitungsbereich; die Deckenplatte wurde dadurch durchnässt und beschädigt."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Wenn die Ursache weiter aktiv ist, kann sich der Schaden in der Decke ausbreiten, Schimmel entstehen und die Platte weiter durchweichen oder herunterfallen.",
+  "safety": {
+   "hazard": "water",
+   "pro_only": false,
+   "immediate_actions": [
+    "Bereich darunter nicht direkt nutzen und keine schweren Gegenstände unter die beschädigte Stelle stellen.",
+    "Falls dort Wasser tropft: Eimer/Abdeckung zum Auffangen aufstellen.",
+    "Wenn möglich die Quelle oben/ in der Nähe prüfen und Wasserzufuhr nur dann absperren, wenn klar ist, dass es aus einer Leitung kommt.",
+    "Die Stelle trocken halten und gut lüften; keine weitere Feuchtigkeit einbringen."
+   ],
+   "warning": "Die Deckenplatte kann durch das Wasser geschwächt sein und könnte weiter ausbrechen oder herunterfallen."
+  },
+  "trade": "Bautrockner-/Sanierungsbetrieb oder Handwerker für Wasserschäden; je nach Ursache zusätzlich Installateur oder Dachdecker",
+  "pro_cost": {
+   "low": 350,
+   "typical": 900,
+   "high": 2500,
+   "currency": "EUR"
+  },
+  "pro_hours": 3.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose",
+    "low": 80,
+    "high": 180
+   },
+   {
+    "label": "Ausbau und Entsorgung der beschädigten Deckenplatte",
+    "low": 120,
+    "high": 350
+   },
+   {
+    "label": "Leichte Trocknung/Abdichtung und Wiederherstellung einer kleinen Stelle",
+    "low": 150,
+    "high": 700
+   },
+   {
+    "label": "Zusatzkosten bei größerem verdecktem Schaden",
+    "low": 0,
+    "high": 1270
+   }
+  ],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "Wenn Sie Mieter sind, ist das meist Vermietersache; melden Sie den Schaden sofort schriftlich und reparieren Sie nichts Eigenständig, bevor die Ursache geklärt ist. Bei Eigentum kann je nach Ursache auch die Wohngebäude- oder Hausratversicherung relevant sein.",
+  "questions_for_pro": [
+   "Ist die Ursache nur die beschädigte Deckenplatte oder gibt es ein aktives Leck darüber?",
+   "Ist die Diagnose vor Ort im Preis enthalten und wird die Anfahrt angerechnet?",
+   "Muss nur die Platte ersetzt werden oder auch Dämmung, Unterkonstruktion oder angrenzende Bereiche?",
+   "Übernehmen Sie auch die Trocknung und prüfen Sie auf Schimmelbefall?",
+   "Gibt es eine getrennte Position für Suche nach der Leckursache und für die eigentliche Wiederherstellung?"
+  ],
+  "confidence": "high",
+  "note": "Auf dem Foto ist nur der sichtbare Deckenschaden zu sehen; ob darüber noch aktive Feuchtigkeit oder weiterer verdeckter Schaden besteht, lässt sich nicht erkennen."
+ }
+}

@@ -13,7 +13,7 @@
    "model": "",
    "kind": "other",
    "condition": "defective",
-   "condition_note": "Es handelt sich um ein amtliches Ausweisdokument mit personenbezogenen Daten und Foto; solche Dokumente dürfen privat nicht verkauft werden.",
+   "condition_note": "Auf dem Foto ist ein Ausweisdokument zu sehen; solche persönlichen Dokumente sind nicht als Privatverkauf geeignet.",
    "details": [],
    "flaws": [],
    "included": []
@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zulässig zum Verkauf."
+    "note": "Nicht verkäuflich auf dieser Plattform."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zulässig zum Verkauf."
+    "note": "Nicht als Artikel einstellbar."
    },
    {
     "marketplace": "ebay",
@@ -58,60 +58,60 @@
     "marketplace": "vinted",
     "fit": "poor",
     "title": "",
-    "description": "Dieser Artikel darf nicht verkauft werden.\nEs handelt sich um ein amtliches Ausweisdokument mit persönlichen Daten.\n\nZustand: nicht verkäuflich.",
+    "description": "Dieses Foto zeigt ein persönliches Ausweisdokument.\nSolche Dokumente dürfen privat nicht verkauft werden.",
     "category": "",
-    "condition_label": "Nicht zutreffend",
+    "condition_label": "",
     "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "poor",
     "title": "",
-    "description": "Dieser Artikel ist nicht zum Verkauf geeignet.\nEs handelt sich um ein amtliches Ausweisdokument mit personenbezogenen Daten.\n\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "description": "Auf dem Foto ist ein persönliches Ausweisdokument zu sehen.\nDer Verkauf solcher Dokumente ist nicht zulässig.\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "",
-    "condition_label": "Nicht zutreffend",
+    "condition_label": "",
     "keywords": []
    },
    {
     "marketplace": "ebay",
     "fit": "poor",
     "title": "",
-    "description": "Dieser Artikel darf nicht angeboten werden.\n\nZustand: nicht verkäuflich\nDetails: amtliches Ausweisdokument mit personenbezogenen Daten\nLieferumfang: 1 Dokument\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "description": "Auf dem Foto ist ein persönliches Ausweisdokument zu sehen.\nEin Verkauf ist nicht zulässig.\nZustand: Nicht verkäuflich\nDetails: Persönliches Ausweisdokument\nLieferumfang: Nur das gezeigte Dokument\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "",
-    "condition_label": "Nicht zutreffend",
+    "condition_label": "",
     "keywords": []
    }
   ],
   "shipping": {
    "method": "pickup_only",
    "weight_kg": 0,
-   "packing_tip": "Nicht versenden; das Dokument sollte sicher und datenschutzgerecht entsorgt oder an die zuständige Stelle zurückgegeben werden."
+   "packing_tip": "Nicht versenden; persönliche Dokumente sind nicht als Verkauf geeignet."
   },
   "photo_check": {
    "score": 0,
    "good": [
-    "Das Dokument ist gut erkennbar fotografiert.",
-    "Personenbezogene Daten sind sichtbar genug, um die Einordnung zu bestätigen."
+    "Das Dokument ist frontal gut erkennbar.",
+    "Schrift und Foto sind sichtbar."
    ],
    "missing": [
-    "Keine weiteren Fotos nötig, da der Artikel nicht verkauft werden darf."
+    "Nicht verkaufen bzw. unkenntlich machen und entsorgen oder offiziell vernichten."
    ]
   },
   "buyer_faq": [
    {
-    "question": "Ist der Artikel original?",
-    "answer": "Es handelt sich um ein amtliches Ausweisdokument; der Verkauf ist nicht zulässig."
+    "question": "Ist das Dokument noch gültig?",
+    "answer": "Das lässt sich aus dem Foto nicht sicher beantworten; bitte selbst prüfen."
    },
    {
-    "question": "Kann ich es abholen oder zuschicken lassen?",
-    "answer": "Nein, der Artikel ist nicht verkäuflich und sollte nicht weitergegeben werden."
+    "question": "Kann ich es kaufen oder abholen?",
+    "answer": "Nein, das ist ein persönliches Ausweisdokument und nicht verkäuflich."
    },
    {
-    "question": "Warum ist keine Preisangabe vorhanden?",
-    "answer": "Weil amtliche Ausweisdokumente privat nicht verkauft werden dürfen."
+    "question": "Ist der Name auf dem Ausweis lesbar?",
+    "answer": "Ja, aber ich nenne keine persönlichen Daten weiter."
    }
   ],
-  "search_query": "amtliches ausweisdokument",
-  "note": "Privater Verkauf ist für amtliche Ausweisdokumente nicht zulässig."
+  "search_query": "Ausweis Dokument",
+  "note": "Persönliche Ausweisdokumente dürfen nicht verkauft werden."
  }
 }

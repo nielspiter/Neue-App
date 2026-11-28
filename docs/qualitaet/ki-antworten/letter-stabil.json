@@ -1,0 +1,51 @@
+{
+ "foto": {
+  "title": "File:Paid bill for coffee.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Paid_bill_for_coffee.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Paid_bill_for_coffee.jpg/1280px-Paid_bill_for_coffee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_letter": false,
+  "sender": {
+   "name": "",
+   "kind": "other"
+  },
+  "subject": "",
+  "letter_date": "",
+  "letter_type": "other",
+  "summary": "Das Foto zeigt keine amtliche oder formelle Nachricht, sondern einen Kassenbon von einer Bar mit Münzen auf einem Teller. Es gibt hier nichts zu beantworten oder zu bezahlen im Sinn eines Schreibens.",
+  "key_points": [],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Beleg prüfen",
+    "detail": "Wenn du den Bon aufbewahren willst, lege ihn zu deinen Unterlagen. Auf dem Foto sind keine wichtigen Bescheiddaten oder Fristen zu sehen."
+   },
+   {
+    "title": "Foto neu machen",
+    "detail": "Falls du eigentlich ein Schreiben erklären lassen willst, lade bitte ein Foto von dem vollständigen Brief hoch, am besten gerade und gut lesbar."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": "Es ist kein offizieller Brief, sondern ein Kassenbon."
+  },
+  "note": "Das Bild zeigt einen Restaurant-/Barbeleg, keine Behördenpost."
+ }
+}

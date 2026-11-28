@@ -8,9 +8,9 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Schwarze Leder-Schnürboots",
+   "title": "Unbekannte Leder-Schnürstiefeletten schwarz",
    "brand": "",
-   "category": "Schuhe",
+   "category": "Stiefel",
    "size": "",
    "color": "schwarz",
    "material": "Leder",
@@ -18,62 +18,60 @@
   },
   "brand_confidence": "low",
   "condition": {
-   "grade": "good",
-   "flaws": [
-    "leichte Tragespuren",
-    "leichte Knickfalten am Leder"
-   ],
-   "summary": "Der Zustand wirkt insgesamt gut, mit sichtbaren normalen Tragespuren. Die genaue Marke und Größe sind auf dem Foto nicht erkennbar."
+   "grade": "very_good",
+   "flaws": [],
+   "summary": "Optisch sehr guter Zustand mit leichten Tragespuren am Leder und an der Sohle; keine klaren Schäden erkennbar."
   },
   "price": {
-   "low": 20,
-   "typical": 35,
-   "high": 50,
+   "low": 25,
+   "typical": 40,
+   "high": 55,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 20,
-    "typical": 35,
-    "high": 50,
+    "low": 25,
+    "typical": 40,
+    "high": 55,
     "sell_days": 14,
-    "note": "Gut für modische Boots ohne klare Marke, oft schneller Verkauf an Privatkäufer."
+    "note": "Gut für modische Stiefel, wenn Fotos und Zustand ansprechend sind."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 15,
-    "typical": 30,
-    "high": 45,
+    "low": 20,
+    "typical": 35,
+    "high": 50,
     "sell_days": 10,
-    "note": "Lokale Abholung und Verhandlung machen das für Standard-Boots passend, aber meist etwas niedriger."
+    "note": "Lokale Abholung funktioniert bei Schuhen oft schnell, aber meist mit etwas Verhandlung."
    },
    {
     "marketplace": "ebay",
-    "low": 20,
-    "typical": 35,
-    "high": 55,
+    "low": 25,
+    "typical": 40,
+    "high": 60,
     "sell_days": 21,
-    "note": "Kann funktionieren, wenn das Design gut gesucht ist, sonst eher längere Verkaufsdauer."
+    "note": "Geeignet, wenn die Stiefel sauber präsentiert werden und ein Käufer gezielt nach ähnlichen Modellen sucht."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Leder-Schnürboots Gr. unbekannt",
-   "description": "Schwarze Schnürboots aus Leder. Größe ist nicht erkennbar, bitte dem Foto entnehmen. Der Zustand ist gut mit normalen Tragespuren und leichten Knickfalten am Leder. Privatverkauf.",
+   "title": "Schwarze Leder-Schnürstiefeletten Gr. ?",
+   "description": "Schwarze Schnürstiefeletten aus Leder. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Zustand sehr gut mit leichten Tragespuren am Leder und an der Sohle. Privatverkauf.",
    "hashtags": [
-    "lederboots",
-    "schnürboots",
-    "schwarze schuhe",
-    "boots"
+    "lederstiefel",
+    "schnuerstiefeletten",
+    "schwarz",
+    "boots",
+    "heren"
    ]
   },
   "tips": [
-   "Innen- und Außensohle sowie das Größenetikett fotografieren, falls vorhanden.",
-   "Schuhe gründlich reinigen und das Leder leicht pflegen, damit sie hochwertiger wirken.",
-   "Mit klaren Detailfotos von Sohle und Spitze einstellen, da Käufer darauf achten."
+   "Sohle und Innenraum extra fotografieren, das schafft Vertrauen.",
+   "Leder vor dem Einstellen reinigen und leicht pflegen/aufpolieren.",
+   "Größe und Label fotografieren, das erhöht die Chance auf einen schnellen Verkauf."
   ],
-  "search_query": "Leder Schnürboots schwarz",
-  "note": "Marke und Größe sind auf den Fotos nicht sicher erkennbar, daher konservativ bewertet."
+  "search_query": "Leder Schnürstiefeletten schwarz",
+  "note": "Ohne erkennbares Branding und ohne sichtbare Größe ist die Preisspanne nur grob schätzbar."
  }
 }

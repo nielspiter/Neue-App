@@ -20,7 +20,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Auf dem Bild ist kein klar identifizierbares Fashion-Item zu sehen, sondern eher ein technisches/sonstiges Objekt mit Farbkarte und Halterung. Eine Zustandsbewertung als Kleidung/Modeartikel ist daher nicht sinnvoll möglich."
+   "summary": "Auf dem Foto ist kein eindeutig identifizierbares Kleidungsstück, keine Schuhe, Tasche oder Accessoire erkennbar, sondern eher ein technisches/sonstiges Objekt mit Farbkarte und Klammern. Daher ist keine seriöse Mode-Bewertung möglich."
   },
   "price": {
    "low": 0,
@@ -35,7 +35,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend für Vinted, da kein erkennbares Mode- oder Accessoire-Item."
+    "note": "Nicht passend für Vinted, da kein Fashion-Artikel erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -43,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Eher nur relevant, wenn es sich um ein technisches Zubehör oder Dekostück handelt."
+    "note": "Nur sinnvoll, falls das Objekt als Technik/Zubehör separat identifizierbar ist."
    },
    {
     "marketplace": "ebay",
@@ -51,20 +51,21 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nur sinnvoll, falls das Objekt als Sammler-, Technik- oder Spezialteil identifizierbar wäre."
+    "note": "Ohne klare Identifikation ist keine belastbare eBay-Preiseinschätzung möglich."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
    "title": "",
-   "description": "Das Foto zeigt kein eindeutig erkennbares Fashion-Item. Daher kann ich dazu keine seriöse Beschreibung für einen Modeverkauf erstellen. Privater Verkauf.",
+   "description": "",
    "hashtags": []
   },
   "tips": [
-   "Bitte ein Gesamtfoto und Nahaufnahmen von Etikett oder Beschriftung hochladen.",
-   "Falls es doch ein Kleidungsstück oder Accessoire ist, die Marke und Größe sichtbar zeigen."
+   "Das Objekt zuerst eindeutig identifizieren und die genaue Funktion nennen.",
+   "Falls es ein Zubehörteil ist, Fotos von Vorderseite, Rückseite und eventuellen Nummern machen.",
+   "Bei technischen/sonstigen Artikeln eher auf Kleinanzeigen als auf Fashion-Plattformen einstellen."
   ],
   "search_query": "",
-  "note": "Das gezeigte Objekt ist auf dem Bild nicht als Kleidung, Schuh, Tasche oder Accessoire erkennbar."
+  "note": "Das Foto zeigt keinen klaren Modeartikel, daher ist die Preisabschätzung unsicher und nicht als Fashion-Resale-Wert nutzbar."
  }
 }

@@ -13,7 +13,7 @@
    "model": "",
    "kind": "other",
    "condition": "good",
-   "condition_note": "Auf dem Foto ist kein verkäuflicher Gegenstand zu sehen, sondern eine Landschaftsaufnahme mit Straße, Feld und Bergen.",
+   "condition_note": "Auf dem Foto ist keine verkäufliche Sache zu sehen, sondern nur eine Landschaft mit Feld und Straße.",
    "details": [],
    "flaws": [],
    "included": []
@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Kein sellbarer Artikel erkennbar."
+    "note": "Nicht verkäuflich, da kein einzelner Gegenstand erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Kein sellbarer Artikel erkennbar."
+    "note": "Nicht verkäuflich, da kein einzelner Gegenstand erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -49,7 +49,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Kein sellbarer Artikel erkennbar."
+    "note": "Nicht verkäuflich, da kein einzelner Gegenstand erkennbar ist."
    }
   ],
   "best_market": "ebay",
@@ -57,63 +57,75 @@
    {
     "marketplace": "vinted",
     "fit": "poor",
-    "title": "",
-    "description": "Auf dem Foto ist kein verkäuflicher Gegenstand zu sehen.\nEs handelt sich um eine Landschaftsaufnahme mit Feld, Straße und Bergen.\nZustand: nicht zutreffend.",
+    "title": "Keine verkäufliche Sache",
+    "description": "Auf dem Foto ist keine verkäufliche Sache erkennbar.\nZu sehen ist nur eine Landschaft mit Feld und Straße.\nZustand: nicht anwendbar.",
     "category": "Sonstiges",
     "condition_label": "Nicht zutreffend",
-    "keywords": []
+    "keywords": [
+     "landschaft",
+     "feld",
+     "straße"
+    ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "poor",
-    "title": "",
-    "description": "Auf dem Foto ist kein verkäuflicher Artikel erkennbar, sondern eine Landschaftsaufnahme.\nZustand: nicht zutreffend, da kein Gegenstand angeboten wird.\nEs ist nichts enthalten.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "title": "Keine verkäufliche Sache erkennbar",
+    "description": "Auf dem Foto ist keine verkäufliche Sache zu sehen, sondern nur eine Landschaft mit Feld und Straße.\nEs ist kein einzelner Artikel erkennbar, daher nicht als Verkauf geeignet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "Sonstiges",
     "condition_label": "Nicht zutreffend",
-    "keywords": []
+    "keywords": [
+     "landschaft",
+     "feld",
+     "straße"
+    ]
    },
    {
     "marketplace": "ebay",
     "fit": "poor",
-    "title": "",
-    "description": "Auf dem Bild ist kein verkäuflicher Artikel zu sehen.\nZustand: nicht zutreffend.\nDetails: Landschaftsaufnahme mit Straße, Feld und Bergen.\nLieferumfang: kein Artikel.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "title": "Keine verkäufliche Sache auf dem Foto erkennbar",
+    "description": "Auf dem Foto ist kein verkäuflicher Gegenstand zu erkennen.\nZustand: Nicht zutreffend\nDetails: Landschaftsaufnahme mit Feld, Straße und Bergen\nLieferumfang: Nur das auf dem Foto sichtbare Motiv\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "Sonstiges",
     "condition_label": "Nicht zutreffend",
-    "keywords": []
+    "keywords": [
+     "landschaft",
+     "feld",
+     "berge"
+    ]
    }
   ],
   "shipping": {
    "method": "pickup_only",
    "weight_kg": 0,
-   "packing_tip": "Kein Versand nötig."
+   "packing_tip": "Kein Versand nötig, da kein verkäuflicher Gegenstand erkennbar ist."
   },
   "photo_check": {
-   "score": 0,
+   "score": 5,
    "good": [
-    "Helle Tageslichtaufnahme",
-    "Klare Bildqualität"
+    "Helles Tageslicht",
+    "Große Bildfläche mit klarer Landschaft"
    ],
    "missing": [
-    "Verkäufliches Objekt",
-    "Detailfotos des Artikels",
-    "Fotos von eventuellen Fehlern"
+    "Ein verkäuflicher Gegenstand im Fokus",
+    "Nahaufnahme von Marke oder Typenschild",
+    "Details oder eventuelle Gebrauchsspuren"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Welcher Artikel wird verkauft?",
-    "answer": "Auf dem Foto ist kein verkäuflicher Artikel erkennbar."
+    "question": "Was genau wird verkauft?",
+    "answer": "Auf dem Foto ist kein einzelner verkäuflicher Gegenstand erkennbar."
    },
    {
-    "question": "Gibt es Zubehör oder Lieferumfang?",
-    "answer": "Nein, es ist kein Artikel zu sehen."
+    "question": "Ist ein Versand möglich?",
+    "answer": "Dazu gibt es nichts zu versenden, da kein Artikel sichtbar ist."
    },
    {
-    "question": "In welchem Zustand ist der Artikel?",
-    "answer": "Das lässt sich nicht beurteilen, da kein Verkaufsgegenstand sichtbar ist."
+    "question": "Gibt es Zustandsspuren?",
+    "answer": "Nicht beurteilbar, da es sich um eine Landschaftsaufnahme handelt."
    }
   ],
-  "search_query": "kein artikel",
-  "note": "Es ist nur eine Landschaftsaufnahme zu sehen, daher nicht verkäuflich."
+  "search_query": "Landschaft Feld Straße",
+  "note": "Es ist kein verkäuflicher Artikel auf dem Bild erkennbar."
  }
 }

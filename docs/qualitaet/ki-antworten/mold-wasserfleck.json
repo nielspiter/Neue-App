@@ -1,0 +1,66 @@
+{
+ "foto": {
+  "title": "File:Structural ceiling defect.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Structural_ceiling_defect.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Structural_ceiling_defect.jpg/1280px-Structural_ceiling_defect.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_wall_issue": true,
+  "finding": {
+   "kind": "other",
+   "title": "Starke Bewitterung und Feuchteverfärbungen an Außenwand und Decke",
+   "summary": "Zu sehen ist eine stark verwitterte, feuchtebelastete Außenfläche mit dunklen Belägen und hellen Ausblühungen/Verfärbungen auf Mauerwerk und Decke. Es wirkt wie ein dauerhaft der Witterung ausgesetzter Bereich, nicht wie ein einzelner kleiner Innenwandfleck.",
+   "look": "Große dunkle und helle Flecken, unregelmäßige Verfärbungen, Bewuchs und Verwitterung an Mauerwerk und Betondecken; keine klar begrenzte kleine Schimmelstelle."
+  },
+  "mold_likely": false,
+  "area_cm2": 20000,
+  "depth": "into_material",
+  "surface": "other",
+  "causes": [
+   {
+    "cause": "leak",
+    "likelihood": 50,
+    "reason": "Die Fläche ist stark der Witterung ausgesetzt; Feuchtigkeit kann über Undichtigkeiten, offene Fugen oder fehlenden Schutz eindringen."
+   },
+   {
+    "cause": "other",
+    "likelihood": 30,
+    "reason": "Es handelt sich offenbar um einen außenliegenden, dauerhaft feuchte- und witterungsbelasteten Bereich mit Bewuchs und Verfall."
+   },
+   {
+    "cause": "thermal_bridge",
+    "likelihood": 20,
+    "reason": "Kalte, exponierte Bauteile können Kondensat und länger anhaltende Feuchte an der Oberfläche begünstigen, besonders in Rand- und Deckenbereichen."
+   }
+  ],
+  "urgency": "act_soon",
+  "health_note": "Auf solchen Flächen können Algen, Schmutz und auch Schimmelbeläge vorkommen; direktes Einatmen ist meist nur bei naher, längerer Belastung relevant. Für empfindliche Personen ist es sinnvoll, den Bereich nicht unnötig zu betreten oder zu berühren.",
+  "immediate_steps": [
+   "Wenn möglich den Bereich nur kurz betreten und nichts an der Oberfläche abbürsten oder abkratzen.",
+   "Fotos aus etwas Entfernung und mit Maßstab machen, damit Veränderungen später vergleichbar sind.",
+   "Prüfen lassen, ob Regenwasser, offene Fugen oder beschädigte Anschlüsse Wasser eintragen.",
+   "Bei losen Teilen oder herabfallendem Putz den Zugang sichern und zeitnah eine Fachperson hinzuziehen."
+  ],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": [
+    "Nicht trocken abbürsten oder mit starkem Druck reinigen, wenn der Untergrund bereits geschädigt ist.",
+    "Nicht einfach überstreichen oder überputzen, ohne die Feuchteursache zu klären.",
+    "Keine Reinigungsmittel mischen."
+   ]
+  },
+  "professional": {
+   "needed": true,
+   "trade": "Bausachverständiger oder Fassadenbauer",
+   "reason": "Die Fläche ist groß, stark verwittert und wirkt feuchtebelastet; die Ursache sollte an der Gebäudehülle geprüft werden."
+  },
+  "tenant_note": "Falls Sie mieten: Den Zustand dem Vermieter/der Hausverwaltung schriftlich melden und Fotos mit Datum beifügen. Größere Arbeiten sollten nicht ohne Abstimmung selbst begonnen werden.",
+  "defect_description": "An der Außenwand und der Decke eines offenen bzw. außenliegenden Bereichs sind großflächige dunkle und helle Verfärbungen sichtbar. Die Oberflächen wirken stark verwittert und feuchtebelastet, teilweise mit Bewuchs und Materialabnutzung.",
+  "recheck_days": 14,
+  "confidence": "medium",
+  "note": "Das Foto zeigt vor allem eine Außen-/Feuchtesituation; ob es zusätzlich innen einen Schaden gibt, ist daraus nicht ersichtlich."
+ }
+}

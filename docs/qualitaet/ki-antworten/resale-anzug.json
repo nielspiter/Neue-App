@@ -20,7 +20,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Auf dem Bild ist kein verkaufbares Fashion-Item erkennbar, sondern eine Fotoaufnahme von Personen mit Urkunden."
+   "summary": "Auf dem Bild ist kein verkäufliches Mode-/Accessoire-Item erkennbar, sondern eine Personenaufnahme mit Urkunden/Medaillen."
   },
   "price": {
    "low": 0,
@@ -35,7 +35,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein Modeartikel erkennbar ist."
+    "note": "Nicht passend für diese Plattform, da kein Modeartikel erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -43,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein Modeartikel erkennbar ist."
+    "note": "Nicht passend, da kein einzelner Gebrauchsgegenstand aus Kleidung/Schuhe/Tasche/Accessoire sichtbar ist."
    },
    {
     "marketplace": "ebay",
@@ -51,10 +51,10 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein Modeartikel erkennbar ist."
+    "note": "Nicht passend, da das Bild keinen klar identifizierbaren Verkaufsartikel zeigt."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "ebay",
   "listing": {
    "title": "",
    "description": "",
@@ -62,6 +62,6 @@
   },
   "tips": [],
   "search_query": "",
-  "note": "Das Foto zeigt keine Kleidung, Schuhe, Tasche oder Accessoire."
+  "note": "Das Foto zeigt Personen mit Auszeichnungen, aber keinen eindeutig identifizierbaren Modeartikel."
  }
 }

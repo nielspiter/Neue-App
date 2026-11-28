@@ -8,70 +8,70 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Jeans blau, Bootcut/weit",
+   "title": "Unbekannte Jeans mit Waschung",
    "brand": "",
    "category": "Jeans",
    "size": "",
    "color": "Blau",
    "material": "Denim",
-   "audience": "unknown"
+   "audience": "unisex"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Auf dem Foto erkennbar insgesamt in gutem Zustand; die Aufnahme ist jedoch unscharf, daher sind Details zu Verschleiß, Waschung und eventuellen kleinen Mängeln nur eingeschränkt beurteilbar."
+   "summary": "Der Zustand wirkt insgesamt gebraucht, genaue Details sind wegen der starken Unschärfe nicht sicher beurteilbar."
   },
   "price": {
    "low": 5,
-   "typical": 10,
-   "high": 18,
+   "typical": 12,
+   "high": 20,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 6,
-    "typical": 11,
-    "high": 18,
+    "typical": 12,
+    "high": 20,
     "sell_days": 14,
-    "note": "Gut für günstige Jeans mit großer Käuferbasis."
+    "note": "Gut für modische Jeans und schnelle Verkäufe an Privatpersonen."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
-    "typical": 9,
-    "high": 15,
+    "typical": 10,
+    "high": 18,
     "sell_days": 10,
-    "note": "Regional oft schnell verkaufbar, aber meist mit Verhandlung."
+    "note": "Lokale Abholung und Verhandlung machen Jeans hier oft etwas günstiger."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 10,
-    "high": 16,
+    "low": 7,
+    "typical": 13,
+    "high": 22,
     "sell_days": 21,
-    "note": "Nur sinnvoll, wenn Schnitt oder Marke später noch klarer erkennbar wird."
+    "note": "Für markenlose Jeans möglich, aber meist langsamer als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Jeans blau Bootcut/weit",
-   "description": "Blaue Jeans in Bootcut-/weit geschnittener Form. Größe ist auf dem Foto nicht erkennbar, bitte der Etikettierung entnehmen. Material: Denim. Zustand insgesamt gut, keine sichtbaren Mängel auf dem Foto erkennbar. Privatverkauf.",
+   "title": "Unbekannte Jeans blau, Größe unbekannt",
+   "description": "Blaue Jeans in gebrauchtem Zustand. Größe ist nicht erkennbar, Material wirkt wie Denim. Der Zustand ist auf den Fotos nur eingeschränkt beurteilbar. Keine sichtbaren Flaws erkennbar, aber wegen der Unschärfe nicht sicher. Privatverkauf.",
    "hashtags": [
-    "jeans",
+    "Jeans",
     "blau",
-    "bootcut",
-    "denim",
-    "weit"
+    "Denim",
+    "gebraucht",
+    "unisex"
    ]
   },
   "tips": [
-   "Ein scharfes Foto vom Etikett und Bund erhöht das Vertrauen.",
-   "Vor dem Einstellen waschen und glatt aufhängen.",
-   "Schnitt und Taille genau angeben, da das die Suche erleichtert."
+   "Ein scharfes Foto vom Etikett erhöht die Chancen auf einen besseren Preis.",
+   "Sauber gewaschen und glatt fotografiert wirkt die Jeans deutlich attraktiver.",
+   "Wenn die Marke unbekannt bleibt, eher günstig einstellen und Verhandlung einplanen."
   ],
-  "search_query": "blaue bootcut jeans",
-  "note": "Die Bildqualität ist zu unscharf, daher sind Marke, Größe und Details nicht sicher bestimmbar."
+  "search_query": "blaue Jeans",
+  "note": "Die starke Unschärfe macht Marke, Größe und genaue Qualität schwer beurteilbar."
  }
 }

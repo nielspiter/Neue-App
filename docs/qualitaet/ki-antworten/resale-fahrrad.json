@@ -20,7 +20,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Das Foto zeigt kein Fashion-Item, sondern ein Fahrrad. Der Zustand wirkt gebraucht, eine genaue Bewertung von Marke, Modell und möglichen Mängeln ist aus dem Bild nicht sicher möglich."
+   "summary": "Auf dem Foto ist kein Kleidungs-, Schuh-, Taschen- oder Accessoire-Artikel erkennbar, sondern eine Straße mit Fahrrad und Gebäudefassade."
   },
   "price": {
    "low": 0,
@@ -35,7 +35,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht geeignet, da es sich nicht um Kleidung, Schuhe oder Accessoires handelt."
+    "note": "Nicht passend, da kein Fashion-Artikel erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -43,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend für Fashion-Verkauf, aber als Fahrrad eher lokal auf Kleinanzeigen."
+    "note": "Nicht passend, da kein Fashion-Artikel erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -51,21 +51,20 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend für Fashion-Verkauf; für ein Fahrrad wäre eBay nur mit genauer Modellangabe sinnvoll."
+    "note": "Nicht passend, da kein Fashion-Artikel erkennbar ist."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
    "title": "",
    "description": "",
    "hashtags": []
   },
   "tips": [
-   "Fotos von Marke, Rahmennummer und Schaltung machen.",
-   "Bremsen, Reifen und Kette vor dem Verkauf prüfen.",
-   "Fahrräder verkaufen sich meist lokal besser als per Versand."
+   "Es ist kein bekleidungsbezogener Verkaufsartikel erkennbar.",
+   "Bitte ein Foto des eigentlichen Artikels hochladen, damit ich den Wiederverkaufswert schätzen kann."
   ],
-  "search_query": "Fahrrad gebraucht",
-  "note": "Es ist kein Fashion-Artikel, daher keine belastbare Fashion-Resale-Schätzung."
+  "search_query": "",
+  "note": "Das Foto zeigt kein Fashion-Item, daher ist keine sinnvolle Preisbewertung möglich."
  }
 }

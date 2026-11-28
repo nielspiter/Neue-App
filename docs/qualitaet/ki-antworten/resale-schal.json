@@ -20,7 +20,7 @@
   "condition": {
    "grade": "poor",
    "flaws": [],
-   "summary": "Es ist kein Fashion-Artikel erkennbar, sondern ein stark beschädigtes Textilfragment bzw. eine Museums-/Archivprobe ohne erkennbaren verkäuflichen Gebrauchswert."
+   "summary": "Das Foto zeigt keinen klar erkennbaren Modeartikel, sondern ein stark beschädigtes bzw. fragmentarisches Textil-/Materialstück ohne identifizierbare Form oder Funktion."
   },
   "price": {
    "low": 0,
@@ -34,24 +34,24 @@
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 0,
-    "note": "Nicht geeignet für Vinted, da kein regulärer Kleidungs- oder Accessoire-Artikel erkennbar ist."
+    "sell_days": 999,
+    "note": "Nicht sinnvoll als Fashion-Artikel einstellbar."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 0,
-    "note": "Nicht geeignet für Kleinanzeigen, außer als Sammlungs-/Archivobjekt mit klarer Provenienz."
+    "sell_days": 999,
+    "note": "Ohne erkennbare Nutzung als Kleidung/Accessoire kaum verkäuflich."
    },
    {
     "marketplace": "ebay",
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 0,
-    "note": "Nur relevant, falls es sich nachweislich um ein historisches Sammlerstück handelt; sonst kein Marktwert."
+    "sell_days": 999,
+    "note": "Nur als Sammler-/Ersatzteil mit mehr Kontext eventuell relevant."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -61,10 +61,10 @@
    "hashtags": []
   },
   "tips": [
-   "Falls vorhanden, die Herkunft, Provenienz oder Datierung dokumentieren.",
-   "Nur als Sammlungs-/Archivobjekt anbieten, nicht als Kleidung."
+   "Wenn möglich weitere Fotos vom ganzen Objekt und von der Rückseite hochladen.",
+   "Eine eindeutige Identifikation durch Etikett, Maßstab oder Kontext würde den Wert erst bewertbar machen."
   ],
-  "search_query": "Textilfragment historisch",
-  "note": "Ohne erkennbares Fashion-Objekt und ohne Provenienz ist keine belastbare Preisbildung möglich."
+  "search_query": "",
+  "note": "Auf dem Bild ist kein klar identifizierbarer Fashion-Artikel zu sehen, daher keine seriöse Preisbewertung möglich."
  }
 }

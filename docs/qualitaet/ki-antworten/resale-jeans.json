@@ -8,11 +8,11 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekannte Jeanshose dunkelblau",
+   "title": "Jeans mit Used-Waschung",
    "brand": "",
    "category": "Jeans",
    "size": "",
-   "color": "dunkelblau",
+   "color": "Blau",
    "material": "Denim",
    "audience": "unisex"
   },
@@ -20,61 +20,61 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Waschung/Tragespuren",
-    "leichte Abnutzung an den Säumen"
+    "starke Waschung/Abnutzung sichtbar",
+    "leichte Ausbleichungen an den Oberschenkeln und Beinen"
    ],
-   "summary": "In gutem gebrauchten Zustand; der genaue Zustand ist wegen der Bildqualität nur eingeschränkt beurteilbar."
+   "summary": "Der Zustand wirkt insgesamt noch gut, aber deutlich getragen mit sichtbarer Used-Optik und Ausbleichungen. Das Etikett ist nicht lesbar, daher sind Marke und Größe unklar."
   },
   "price": {
-   "low": 8,
-   "typical": 15,
-   "high": 25,
+   "low": 5,
+   "typical": 10,
+   "high": 18,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 15,
-    "high": 22,
+    "low": 6,
+    "typical": 11,
+    "high": 18,
     "sell_days": 14,
-    "note": "Passt gut für günstige Jeans in modeorientierten Verkäufen."
+    "note": "Passt gut für modische Jeans mit Used-Look und erreicht private Käufer schnell."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
-    "typical": 12,
-    "high": 20,
+    "typical": 9,
+    "high": 15,
     "sell_days": 21,
-    "note": "Eignet sich für lokale Abholung, wird aber oft stärker verhandelt."
+    "note": "Lokale Abholung funktioniert, aber bei unbekannter Marke meist nur mit Rabatt."
    },
    {
     "marketplace": "ebay",
-    "low": 9,
-    "typical": 16,
-    "high": 25,
+    "low": 5,
+    "typical": 10,
+    "high": 17,
     "sell_days": 28,
-    "note": "Okay für eine breite Reichweite, aber ohne erkennbare Marke eher durchschnittlich."
+    "note": "Weniger ideal ohne erkennbare Marke; eher für Käufer, die gezielt Jeans suchen."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Unbekannte Jeanshose dunkelblau W?",
-   "description": "Dunkelblaue Jeanshose in gebrauchten, guten Zustand. Größe ist auf den Fotos nicht sicher erkennbar, bitte nach den Bildern kaufen. Material: Denim. Sichtbare Waschung und leichte Abnutzung an den Säumen. Privatverkauf.",
+   "title": "Jeans blau Used-Waschung",
+   "description": "Blaue Jeans mit Used-Waschung, Größe unbekannt. Material wirkt wie Denim. Der Zustand ist gebraucht mit sichtbarer Ausbleichung und starker Waschung. Privatverkauf.",
    "hashtags": [
     "jeans",
-    "dunkelblau",
     "denim",
-    "gebraucht",
-    "unisex"
+    "usedlook",
+    "blau",
+    "hose"
    ]
   },
   "tips": [
-   "Größenetikett und Bund-/Längenmaß zusätzlich fotografieren.",
-   "Die Jeans gewaschen und glatt gelegt einstellen, das verbessert den Eindruck.",
-   "Mit einer genauen Zustandsbeschreibung und Nahaufnahme der Säume verkaufen."
+   "Das Größenetikett und die Bund-/Längenmaße gut fotografieren.",
+   "Die Jeans gewaschen und glatt gelegt einstellen, damit die Waschung besser wirkt.",
+   "Auf Vinted mit klaren Fotos der Vorder- und Rückseite anbieten."
   ],
-  "search_query": "dunkle Jeans Hose",
-  "note": "Marke und Größe sind auf dem Bild nicht lesbar, daher nur eine konservative Schätzung."
+  "search_query": "Jeans Used Waschung",
+  "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher nur eine konservative Schätzung."
  }
 }
