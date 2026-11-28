@@ -109,6 +109,7 @@
 "product.unclear" = "Unclear";
 "product.unclear.n" = "Unclear: %d ingredients of unclear origin";
 "product.conflicts.n" = "Does not fit: %d ingredients";
+"note.expired" = "The ingredient table was valid until %@ and is being reviewed. Until then the best rating is “unclear”.";
 "note.partial" = "The list was not fully readable. That is why the best rating is “unclear”.";
 "note.meat_dairy" = "Meat and dairy together in one product.";
 "note.kosher" = "Kosher also depends on production and supervision. Only a seal (hechsher) confirms that.";

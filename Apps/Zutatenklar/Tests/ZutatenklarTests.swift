@@ -147,6 +147,23 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(Rules.product(.halal, results: Rules.results(for: full, overrides: [:], profile: halal), reading: full).verdict, .fits)
     }
 
+    func testExpiredTableGivesNoAllClear() throws {
+        let full = reading([item("Zucker", source: .plant, stated: true)])
+        let results = Rules.results(for: full, overrides: [:], profile: halal)
+        let formatter = ISO8601DateFormatter()
+        let before = try XCTUnwrap(formatter.date(from: "2027-11-30T12:00:00Z"))
+        let after = try XCTUnwrap(formatter.date(from: "2027-12-01T12:00:00Z"))
+        XCTAssertEqual(Lexicon.shared.validUntil, "2027-11")
+        XCTAssertFalse(Lexicon.shared.isExpired(now: before))
+        XCTAssertTrue(Lexicon.shared.isExpired(now: after))
+        XCTAssertEqual(Rules.product(.halal, results: results, reading: full, now: before).verdict, .fits)
+        let expired = Rules.product(.halal, results: results, reading: full, now: after)
+        XCTAssertEqual(expired.verdict, .unclear)
+        XCTAssertFalse(expired.notes.isEmpty)
+        // Ohne Ablaufdatum gilt eine Tabelle als abgelaufen.
+        XCTAssertTrue(Lexicon(file: LexiconFile(version: "x", entries: [])).isExpired())
+    }
+
     func testUnknownIngredientNotInTableIsUnclear() {
         let odd = item("Zutat X", source: .unknown)
         XCTAssertEqual(verdict(odd, .halal), .unclear)

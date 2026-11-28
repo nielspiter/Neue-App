@@ -52,8 +52,9 @@ festen Maßstab und ohne Profil-Gedächtnis; das ist der Vergleich, den der Frei
 | `Resources/Lexicon.json` (96 Einträge: E-Nummern und Zutaten mit Herkunft und Einstufung je Ernährungsweise) | eigene Zusammenstellung aus EU-Zusatzstoffliste (VO 1333/2008, Anhang II) für die Nummern; Herkunft und Einstufung von Zutatenklar nach allgemeinem Fachwissen zusammengestellt, ohne Gewähr; religiöse Einstufung nur als „hängt von Herkunft ab“, keine Fatwa/Hechscher | eigene Texte, keine fremde Datenbank übernommen | EU-Etiketten, Deutsch und Englisch | 2026-11 | 2027-11 (dann neu prüfen; abgelaufen ⇒ Hinweis in der App, Urteil nur noch „fraglich“) |
 
 Offen: fachliche Prüfung der Tabelle durch je eine kundige Person (halal, koscher). Das kostet ggf. Geld und braucht
-Niels' Ja; bis dahin gilt die Tabelle als „Stand ohne Fremdprüfung“. Der Ablauf-Hinweis in der App ist noch nicht
-gebaut (nächste Runde).
+Niels' Ja; bis dahin gilt die Tabelle als „Stand ohne Fremdprüfung“. Ablauf ist gebaut: `valid_until` in der
+Tabelle; nach Ablauf oder ohne Datum gibt kein Produkt mehr „passt“, sondern höchstens „fraglich“ mit Hinweis (Test
+`testExpiredTableGivesNoAllClear`).
 
 ## 1. Für wen und wofür (ein Satz)
 

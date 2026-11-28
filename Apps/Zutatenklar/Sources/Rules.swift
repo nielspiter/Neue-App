@@ -157,7 +157,8 @@ enum Rules {
         }
     }
 
-    static func product(_ diet: Diet, results: [IngredientResult], reading: LabelReading) -> ProductResult {
+    static func product(_ diet: Diet, results: [IngredientResult], reading: LabelReading,
+                        lexicon: Lexicon = .shared, now: Date = Date()) -> ProductResult {
         let verdicts = results.compactMap { $0.perDiet[diet]?.verdict }
         var verdict = verdicts.max() ?? .unclear
         var notes: [String] = []
@@ -165,6 +166,11 @@ enum Rules {
         if reading.readable != .full || results.isEmpty {
             verdict = max(verdict, .unclear)
             notes.append(T("note.partial"))
+        }
+        // Tabelle abgelaufen: keine Entwarnung mehr, bis eine neue Fassung geprüft ist.
+        if lexicon.isExpired(now: now) {
+            verdict = max(verdict, .unclear)
+            notes.append(T("note.expired", lexicon.validUntil ?? "–"))
         }
         if diet == .kosher {
             let meat = results.contains { r in

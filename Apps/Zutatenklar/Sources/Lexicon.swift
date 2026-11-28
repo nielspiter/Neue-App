@@ -66,7 +66,14 @@ struct LexiconEntry: Codable, Identifiable, Equatable {
 
 struct LexiconFile: Codable {
     let version: String
+    /// Letzter Monat, für den die Tabelle gilt ("2027-11"). Danach gibt die App keine Entwarnung mehr (Messlatte 3.0, Punkt 7).
+    var validUntil: String? = nil
     let entries: [LexiconEntry]
+
+    enum CodingKeys: String, CodingKey {
+        case version, entries
+        case validUntil = "valid_until"
+    }
 }
 
 /// Die Zutaten-Tabelle der App. Namen und Nummern nach der EU-Zusatzstoffliste, Herkunft und Einstufung
@@ -75,6 +82,7 @@ final class Lexicon {
     static let shared = Lexicon.load()
 
     let version: String
+    let validUntil: String?
     let entries: [LexiconEntry]
     private let byENumber: [String: LexiconEntry]
     /// Alle Suchwörter, längste zuerst (damit "Kakaobutter" vor "Butter" greift).
@@ -82,6 +90,7 @@ final class Lexicon {
 
     init(file: LexiconFile) {
         version = file.version
+        validUntil = file.validUntil
         entries = file.entries
         var map: [String: LexiconEntry] = [:]
         for entry in file.entries where !entry.e.isEmpty { map[entry.e.uppercased()] = entry }
@@ -89,6 +98,16 @@ final class Lexicon {
         keyIndex = file.entries
             .flatMap { entry in entry.keys.map { (key: Lexicon.fold($0), entry: entry) } }
             .sorted { $0.key.count > $1.key.count }
+    }
+
+    /// Abgelaufen oder ohne Ablaufdatum: Die Tabelle ist keine belastbare Grundlage mehr.
+    func isExpired(now: Date = Date()) -> Bool {
+        guard let validUntil, !validUntil.isEmpty else { return true }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let parts = calendar.dateComponents([.year, .month], from: now)
+        let current = String(format: "%04d-%02d", parts.year ?? 0, parts.month ?? 0)
+        return current > validUntil
     }
 
     static func load(bundle: Bundle = .main) -> Lexicon {

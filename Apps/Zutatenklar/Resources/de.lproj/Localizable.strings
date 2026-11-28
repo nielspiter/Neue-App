@@ -109,6 +109,7 @@
 "product.unclear" = "Fraglich";
 "product.unclear.n" = "Fraglich: %d Zutaten mit unklarer Herkunft";
 "product.conflicts.n" = "Passt nicht: %d Zutaten";
+"note.expired" = "Die Zutaten-Tabelle galt bis %@ und wird gerade überarbeitet. Bis dahin höchstens „fraglich“.";
 "note.partial" = "Die Liste war nicht vollständig lesbar. Deshalb höchstens „fraglich“.";
 "note.meat_dairy" = "Fleisch und Milch zusammen in einem Produkt.";
 "note.kosher" = "Koscher hängt auch von Herstellung und Aufsicht ab. Das belegt nur ein Siegel (Hechscher).";

@@ -217,5 +217,5 @@ for x in E:
     for kk in x["keys"]:
         assert kk == kk.lower(), kk
 ids = [x["id"] for x in E]; assert len(ids) == len(set(ids))
-json.dump({"version": "2026-11", "entries": E}, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)
+json.dump({"version": "2026-11", "valid_until": "2027-11", "entries": E}, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)
 print(len(E), "Einträge")

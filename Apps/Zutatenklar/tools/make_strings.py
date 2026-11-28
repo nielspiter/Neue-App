@@ -119,6 +119,7 @@ S = {
 "product.unclear": ("Fraglich", "Unclear"),
 "product.unclear.n": ("Fraglich: %d Zutaten mit unklarer Herkunft", "Unclear: %d ingredients of unclear origin"),
 "product.conflicts.n": ("Passt nicht: %d Zutaten", "Does not fit: %d ingredients"),
+"note.expired": ("Die Zutaten-Tabelle galt bis %@ und wird gerade überarbeitet. Bis dahin höchstens „fraglich“.", "The ingredient table was valid until %@ and is being reviewed. Until then the best rating is “unclear”."),
 "note.partial": ("Die Liste war nicht vollständig lesbar. Deshalb höchstens „fraglich“.", "The list was not fully readable. That is why the best rating is “unclear”."),
 "note.meat_dairy": ("Fleisch und Milch zusammen in einem Produkt.", "Meat and dairy together in one product."),
 "note.kosher": ("Koscher hängt auch von Herstellung und Aufsicht ab. Das belegt nur ein Siegel (Hechscher).", "Kosher also depends on production and supervision. Only a seal (hechsher) confirms that."),
