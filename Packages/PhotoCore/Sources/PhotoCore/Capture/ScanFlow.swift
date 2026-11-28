@@ -416,8 +416,8 @@ struct PhotoProblemView: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
-                .frame(width: 160, height: 160)
-                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .frame(width: 160, height: theme.layout.resolvedConsent == .cards ? 200 : 160)
+                .clipShape(RoundedRectangle(cornerRadius: theme.layout.resolvedConsent == .rows ? 80 : theme.cornerRadius, style: .continuous))
                 .overlay(alignment: .bottomTrailing) {
                     Image(systemName: "lightbulb.circle.fill")
                         .font(.system(size: 36))

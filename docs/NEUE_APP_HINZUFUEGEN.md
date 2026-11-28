@@ -160,6 +160,21 @@ Beispiel für A11 in der Ergebnis-Ansicht:
 Damit sich die Apps unterscheiden: `style` je Baustein bewusst wählen (`ConfidenceBadge`: `.pill`, `.dots`, `.meter`;
 `EstimateRange`: `.text`, `.bar`) und die Bausteine unterschiedlich anordnen.
 
+### Gleich ehrlich, aber nicht gleich aussehend (Apple 4.3)
+
+Die Aussage ist in jeder App dieselbe, Form und Wortlaut nicht. Jede App wählt deshalb:
+
+- Aufbau der Zustimmungs-Seite: `LayoutVariants(consent: .rows / .cards / .panel)` (ohne Angabe passend zur Bezahlseite).
+- Platz des Datenschutz-Satzes an der Kamera: `LayoutVariants(privacyLine: .belowShutter / .belowTitle)`.
+- Eigene Wortlaute für Kern-Texte über `AppConfig(texts: ["consent.title": T("…"), …])`. Wichtige Schlüssel:
+  `consent.title`, `consent.send.title` (%@ = Name des KI-Dienstes, muss bleiben), `consent.send.detail`,
+  `consent.local.title`, `consent.local.detail`, `consent.control.title`, `consent.control.detail`, `consent.agree`,
+  `capture.private`, `onboarding.price` (%1$d, %2$@, %3$@), `onboarding.price.free` (%d), `settings.cancel.help`,
+  `settings.cancel.helpFree`, `quality.dark.tip`, `quality.blurry.tip`, `rejection.title`, `trust.confidence.high/medium/low`.
+  Inhaltlich darf nichts wegfallen: Name des Dienstes, „nur zur Auswertung“, „wir speichern das Foto nicht“,
+  „alles andere bleibt auf dem iPhone“, Widerruf im Profil.
+- Ausführung und Anordnung der Ergebnis-Bausteine (`style`, Reihenfolge, eigene Überschriften).
+
 ## Stand der Wünsche an den Kern (28.11.2026)
 
 Erledigt: einmalige Erinnerungen (`Reminders.scheduleOnce(id:at:…)` und `…afterDays:hour:…`), zweiter Knopf beim

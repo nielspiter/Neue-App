@@ -21,6 +21,9 @@ public struct AppConfig: Sendable {
     /// KI-Dienst, an den Fotos zur Auswertung gehen. Er wird im Zustimmungs-Bildschirm mit Namen genannt
     /// und muss zur Einstellung `PROVIDER` im Proxy passen.
     public var aiService: AIService
+    /// Eigene Wortlaute der App für Texte des Kerns (Zustimmung, Datenschutz-Satz, Preis-Hinweis, Kündigen ...),
+    /// bereits übersetzt, z. B. `["consent.title": T("consent.title")]`. Siehe `CoreText`.
+    public var texts: [String: String]
 
     public init(
         id: String,
@@ -33,7 +36,8 @@ public struct AppConfig: Sendable {
         showsEatingDisorderHelp: Bool = false,
         showsMedicalDisclaimer: Bool = false,
         proxy: ProxyConfig = .fromInfoPlist(),
-        aiService: AIService = .fromInfoPlist()
+        aiService: AIService = .fromInfoPlist(),
+        texts: [String: String] = [:]
     ) {
         self.id = id
         self.displayName = displayName
@@ -47,6 +51,7 @@ public struct AppConfig: Sendable {
         self.showsMedicalDisclaimer = showsMedicalDisclaimer
         self.proxy = proxy
         self.aiService = aiService
+        self.texts = texts
     }
 }
 
