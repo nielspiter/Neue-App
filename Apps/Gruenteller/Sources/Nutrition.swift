@@ -366,3 +366,12 @@ enum PlateExtra: String, CaseIterable, Identifiable, Sendable {
         extras.reduce(NutrientAmounts.zero) { $0 + $1.amounts }
     }
 }
+
+/// Rechnungen am Ergebnis, auf dem Gerät.
+enum PlateMath {
+    /// Summe des Tellers ohne die abgewählten Zutaten. Ohne Abwahl gilt die Summe der KI.
+    static func total(analysis: PlateAnalysis, removing removed: Set<String>) -> NutrientAmounts {
+        guard !removed.isEmpty else { return analysis.total }
+        return analysis.items.filter { !removed.contains($0.id) }.reduce(NutrientAmounts.zero) { $0 + $1.amounts }
+    }
+}

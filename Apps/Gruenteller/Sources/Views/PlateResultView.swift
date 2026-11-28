@@ -22,9 +22,13 @@ struct PlateResultView: View {
     @State private var addedSwaps: Set<String> = []
     @State private var showItems = false
     @State private var extras: Set<PlateExtra> = []
+    /// Zutaten, die der Nutzer als „nicht auf dem Teller“ markiert hat (die KI hat sich geirrt).
+    @State private var removedItems: Set<String> = []
 
     private var targets: NutrientTargets { targetsStore.current }
-    private var scaled: NutrientAmounts { analysis.total.scaled(portion) + PlateExtra.total(extras) }
+    private var scaled: NutrientAmounts {
+        PlateMath.total(analysis: analysis, removing: removedItems).scaled(portion) + PlateExtra.total(extras)
+    }
     private var ratios: [Nutrient: Double] {
         Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, scaled[$0] / max(targets.daily[$0], 0.0001)) })
     }
@@ -286,12 +290,27 @@ struct PlateResultView: View {
         Card {
             DisclosureGroup(isExpanded: $showItems) {
                 VStack(alignment: .leading, spacing: 8) {
+                    Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
                     ForEach(analysis.items) { item in
+                        let removed = removedItems.contains(item.id)
                         HStack {
-                            Text(item.name).font(.subheadline)
+                            Text(item.name).font(.subheadline).strikethrough(removed)
+                                .foregroundStyle(removed ? Color.secondary : Color.primary)
                             Spacer()
                             Text("\((item.grams * portion).formatted(.number.precision(.fractionLength(0)))) g")
                                 .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                            Button {
+                                Haptics.tick()
+                                withAnimation(.snappy) {
+                                    if removed { removedItems.remove(item.id) } else { removedItems.insert(item.id) }
+                                }
+                            } label: {
+                                Image(systemName: removed ? "arrow.uturn.backward.circle" : "minus.circle")
+                                    .font(.title3)
+                                    .foregroundStyle(removed ? theme.accent : Color.secondary)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(removed ? T("result.item.restore") : T("result.item.remove"))
                         }
                         Divider()
                     }

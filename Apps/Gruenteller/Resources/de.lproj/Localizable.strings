@@ -87,6 +87,9 @@
 "detail.again" = "Heute nochmal gegessen";
 "detail.again.done" = "Eingetragen";
 "detail.again.hint" = "Trägt den gleichen Teller ohne neues Foto ein.";
+"result.items.hint" = "Etwas ist gar nicht auf dem Teller? Mit dem Minus entfernen, die Werte werden neu gerechnet.";
+"result.item.remove" = "Zutat entfernen";
+"result.item.restore" = "Zutat wiederherstellen";
 "week.range" = "Woche vom %@ bis %@";
 "week.streak" = "%d Tage in Folge";
 "week.free" = "%d Gratis-Fotos";

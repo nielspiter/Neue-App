@@ -1,6 +1,6 @@
 # Soll-Konzept: Grünteller
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **ca. 72 von 100** (Grundniveau 70 erreicht; 2 Sperrpunkte offen: A21 Zustimmung fehlt im Kern, A19 noch ohne Rundgang-Roboter)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **ca. 74 von 100** (Grundniveau 70 erreicht; 2 Sperrpunkte offen: A21 Zustimmung fehlt im Kern, A19 noch ohne Rundgang-Roboter)
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“ und „Gruppenübergreifende Lehren“.
 
@@ -28,7 +28,7 @@ Calcium, Jod, B12 und Omega-3 reichen, und mit konkreten Lebensmitteln die Lück
 | P2 | Wochen-Ampel mit klarem „fehlt noch“ | Start: Zahl grüner Lichter, größte Lücke als nächster Schritt | **erfüllt** (`Views/WeekView.swift`, `WeekStatus` in `Nutrition.swift`) |
 | P3 | Ergänzungen eintragen (B12 täglich oder wöchentlich, Jod, Algenöl) | Start: Abhaken; Ampel wird grün | **erfüllt** (Tests `testSupplementsCoverTheirNutrient`) |
 | P4 | Angereicherte Produkte berücksichtigen | Ergebnis: „Was das Foto nicht sieht“ (Jodsalz, Drink mit Calcium/B12, Leinöl), Beschreibungsfeld vor der Analyse | **erfüllt** (`PlateExtra`) |
-| P5 | Korrektur der erkannten Zutaten | Ergebnis: einzelne Zutat ändern oder löschen | **teilweise.** Menge und Ergänzungen änderbar, einzelne Zutaten nicht (braucht Neu-Auswertung, Kernwunsch) |
+| P5 | Korrektur der erkannten Zutaten | Ergebnis: einzelne Zutat ändern oder löschen | **erfüllt.** Falsche Zutat mit Minus entfernen, Werte werden auf dem Gerät neu gerechnet (`PlateMath`); Menge und Angereichertes änderbar. Zutat umbenennen mit Neu-Auswertung fehlt noch |
 
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
@@ -56,11 +56,12 @@ Calcium, Jod, B12 und Omega-3 reichen, und mit konkreten Lebensmitteln die Lück
   auf der Bezahlseite), A21 (Kern).
 - Nische (Teil B1, 20 Punkte): **15** (6 von 8). Voll: Nachtragen ohne Foto („Heute nochmal gegessen“), Essstörungs-Hilfe.
   Teilweise: verstecktes Fett (nur Leinöl/Jodsalz/Drink, keine Öl-Frage), Mischgerichte unsicherer (nur über KI-Stufe).
-- Eigenes Soll (40 Punkte): **ca. 30** (P5 teilweise, Ist noch nicht an Fotos geprüft).
-- Offene Pflicht- und Sperrpunkte: A21 (Zustimmung vor erstem Foto, Kern), A19 (Rundgang-Roboter), P5.
+- Eigenes Soll (40 Punkte): **ca. 32** (Ist erst an drei Bildschirmfotos geprüft).
+- Offene Pflicht- und Sperrpunkte: A21 (Zustimmung vor erstem Foto, Kern), A19 (Rundgang-Roboter).
 
 ## 7. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | ca. 72 | Erste Fassung; Einstieg auf „erst Ergebnis, dann Bezahlseite“, Angereichertes antippen, Teller ohne Foto wiederholen, Datenschutz-Satz vor dem Foto |
+| 1 | 2026-11-28 | ca. 74 | Falsche Zutaten entfernen mit Neuberechnung auf dem Gerät (P5, A11) |

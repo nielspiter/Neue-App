@@ -142,4 +142,14 @@ final class GruentellerTests: XCTestCase {
         XCTAssertEqual(total.b12, 0.8, accuracy: 0.001)
         XCTAssertEqual(PlateExtra.total([]), .zero)
     }
+
+    func testRemovingAnItemRecalculates() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoPlate", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(PlateAnalysis.self, from: Data(contentsOf: url))
+        XCTAssertEqual(PlateMath.total(analysis: analysis, removing: []), analysis.total)
+        let lentils = analysis.items[0]
+        let without = PlateMath.total(analysis: analysis, removing: [lentils.id])
+        XCTAssertEqual(without.iron, analysis.total.iron - lentils.amounts.iron, accuracy: 0.1)
+        XCTAssertEqual(without.protein, analysis.total.protein - lentils.amounts.protein, accuracy: 0.1)
+    }
 }

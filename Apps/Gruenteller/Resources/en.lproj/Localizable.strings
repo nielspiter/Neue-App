@@ -87,6 +87,9 @@
 "detail.again" = "Ate this again today";
 "detail.again.done" = "Logged";
 "detail.again.hint" = "Logs the same plate without a new photo.";
+"result.items.hint" = "Something isn't on the plate? Remove it with the minus and the values are recalculated.";
+"result.item.remove" = "Remove ingredient";
+"result.item.restore" = "Restore ingredient";
 "week.range" = "Week of %@ to %@";
 "week.streak" = "%d-day streak";
 "week.free" = "%d free photos";
