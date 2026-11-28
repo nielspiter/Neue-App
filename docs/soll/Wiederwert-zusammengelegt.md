@@ -54,3 +54,13 @@ Handumdrehen geht: Ein kurzes Video „Stapel fotografiert, zehn Inserate fertig
 zugleich. Bezahlte Zusammenarbeit braucht das Ja des Inhabers und eine vorher festgelegte Kostengrenze. Offene
 Prüffrage für Stufe 2: Teilen Verkäufer den Link wirklich, und kommt darüber ein Käufer? Erst das zeigt, ob eine
 eigene Plattform einen Keim hat.
+
+## Zielablauf nach Wunsch des Inhabers (28.11.2026 spät, geht dem Pilot-Zuschnitt vor)
+
+„Ich gehe durch den Keller“: App öffnen, ein Tipper, Foto. Preis erscheint als gekennzeichnete Spanne. Plattform ist
+vorausgewählt (zuletzt genutzte) oder mit einem Tipper gewählt. Ein Knopf erstellt den Anzeigentext passend zur
+Plattform. Ein Knopf übergibt an die Plattform (Teilen-Menü oder offizielle Schnittstelle, Text und Fotos fertig
+dabei). Danach sofort das nächste Teil. Hauptvorteil, der die Führung bestimmt: nicht auf eine Plattform beschränkt.
+Zielwert: höchstens vier Tipper vom Foto bis zur Übergabe beim zweiten Teil; klar schneller als derselbe Weg über
+einen neuen ChatGPT-Chat. Angaben, die die KI nicht sehen kann (Funktion, versteckte Mängel), werden mit einem
+Tipper bestätigt, nicht erfunden.

@@ -51,3 +51,12 @@ Besucher heißt „kein Urteil“, nicht „gescheitert“.
 4. **Preis und Größe der Probewoche:** Empfehlung: erst die KI-Kosten eines echten Kleiderstapels messen, dann
    festlegen. Braucht noch keine Entscheidung.
 5. **Gewerbe und Steuer vor dem ersten bezahlten Start klären.** Kein Einwand von uns möglich, das bleibt beim Inhaber.
+
+## Nachtrag 28.11. spät: Wunsch des Inhabers geht vor
+
+Nach eigenem Ausprobieren will der Inhaber bei Wiederwert, dass nach dem Foto sofort ein Preis erscheint, die
+Plattform vorausgewählt ist, ein Knopf den Anzeigentext erstellt und ein weiterer an die Plattform übergibt. Das
+weicht vom Pilot-Zuschnitt oben ab („ohne Euro-Schätzung“). Es gilt der Wunsch des Inhabers. Aus dem Kompromiss
+bleibt die Ehrlichkeit: Der Preis erscheint als Spanne, sichtbar als Schätzung gekennzeichnet, mit Grundlage, wo es
+eine gibt, und nie als Erlösversprechen. Übergabe an Plattformen nur über erlaubte Wege (Teilen, Kopieren, offizielle
+Schnittstellen). Maßstab für alle Apps ist jetzt Messlatte 3.2 Nr. 24 bis 33.
