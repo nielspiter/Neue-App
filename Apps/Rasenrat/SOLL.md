@@ -2,6 +2,37 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 81 von 100 (Runde 1, Selbstbewertung nach Code, streng; offene Sperrpunkte A19, A21)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand des Codes: Sammelzweig `319e6f0`; es gibt auf keinem Zweig ein Bildschirmfoto
+
+Regel der Prüfung: „erfüllt“ gibt es nur mit Beleg (Bildschirmfoto, Test, Messwert). Was nur im Code steht, obwohl ein
+Foto oder eine Messung möglich wäre, zählt als „teilweise“ (Messlatte 2.0, Belegstufe). Nur diese Zahl zählt für die
+Übersicht. Nach jeder Runde wird neu geprüft.
+
+**Geprüfte Punktzahl: 56,0 von 100** (Selbstbewertung: 81) · Teil A 20,0 (21 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 23,5 (20 von 34)
+
+Offene Sperrpunkte: A19, A21 (offen), A1, A3, A4, A12, A20 (teilweise, weil ohne Foto nicht belegt)
+
+| Punkt | Geprüft | Grund |
+| --- | --- | --- |
+| alle Punkte mit Foto-Beleg | höchstens teilweise | Es gibt kein einziges Bildschirmfoto und keinen Testlauf. Belegt ist nur, was der Code allein beweisen kann |
+| A5, A16, B6.3, P3, F2, V2, V4 | erfüllt | Rechner und Kalender rechnen auf dem Gerät (Unit-Tests), Mengen kommen nie aus der KI, keine Marken, kein Wochenabo |
+| A19 ⛔ | offen | nichts am Bildschirm geprüft |
+| A21 ⛔ | offen | kein Zustimmungs-Bildschirm im Sammelzweig |
+| A13, B6.2 | teilweise | Die Tabellen heißen „geprüft“, im Code steht aber „allgemeine Richtwerte, ohne Gewähr“ (`LawnLogic.swift` Zeile 104). Keine Quelle genannt. 25 g Dünger je m² gilt pauschal, egal wie stark der Dünger ist |
+| A12 ⛔ | teilweise | Höchste Stufe heißt „Sicher erkannt“ (das eigene Soll verbietet das); keine Fallen-Fotos |
+| F4 | teilweise | Das Soll sagt „keine Gesamtnote“. Sichtbar steht aber „Rasen-Note, Probleme und was jetzt zu tun ist“ (Auswahl vor dem Foto) und das Abzeichen „Erste Rasen-Note“ |
+| F6 | teilweise | Testphase nur 3 Tage vor dem Jahresabo; Bezahlseite nie gesehen |
+| P7, B6.4 | teilweise | keine tägliche Gratis-Auswertung |
+| F1, F3, F5, V1 | teilweise | nie mit einem echten Foto oder der Fangfrage geprüft |
+
+**Die drei wichtigsten Mängel**
+1. Kein Bildschirmfoto, kein Rundgang, kein Testfoto: 81 Punkte beruhten nur auf dem Lesen des eigenen Codes.
+2. „Geprüfte Tabellen“ ohne Quelle. Mengen und Termine brauchen eine nachlesbare Herkunft, sonst ist das Kernversprechen leer.
+3. Die App kündigt eine „Rasen-Note“ an, die es laut Soll nicht geben darf.
+
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rasenrat“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 25. Gruppe der Messlatte: B6.
 

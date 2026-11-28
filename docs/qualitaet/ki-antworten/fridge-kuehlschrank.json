@@ -1,0 +1,178 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "ca. 6 Stück",
+    "category": "other",
+    "use_within_days": 14,
+    "est_value": 2
+   },
+   {
+    "name": "Milch",
+    "amount": "ca. 1,5 Liter",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.8
+   },
+   {
+    "name": "Joghurt/Drink-Becher",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 0.8
+   },
+   {
+    "name": "Butter/Margarine",
+    "amount": "1 Packung",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.5
+   },
+   {
+    "name": "Zitronensaft / Zitronenprodukt",
+    "amount": "1 Flasche/Behälter",
+    "category": "other",
+    "use_within_days": 30,
+    "est_value": 2
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.2
+   },
+   {
+    "name": "Mayonnaise",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 30,
+    "est_value": 2
+   },
+   {
+    "name": "Ketchup",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 30,
+    "est_value": 1.8
+   },
+   {
+    "name": "Saucen und Dressings",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 0
+   },
+   {
+    "name": "Eingelegtes Gemüse / Gurken / Peperoni",
+    "amount": "mehrere Gläser",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 0
+   },
+   {
+    "name": "Käse (Packung/Behälter, vermutlich)",
+    "amount": "1 bis 2 Behälter",
+    "category": "dairy",
+    "use_within_days": 10,
+    "est_value": 2.5
+   },
+   {
+    "name": "Blattsalat / grünes Gemüse",
+    "amount": "1 Schublade mit Gemüse",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 3
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Schnelle Gemüse-Omeletts mit Käse",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Milch",
+     "Käse (Packung/Behälter, vermutlich)",
+     "Butter/Margarine",
+     "Blattsalat / grünes Gemüse"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Paprika",
+     "Brot"
+    ],
+    "steps": [
+     "Eier mit einem Schuss Milch verquirlen und leicht würzen.",
+     "Gemüse klein schneiden und in Butter kurz anbraten.",
+     "Eimasse in die Pfanne geben und stocken lassen.",
+     "Käse darüberstreuen, zusammenklappen und fertig garen.",
+     "Mit etwas Salat oder eingelegtem Gemüse servieren."
+    ],
+    "kcal_per_serving": 420
+   },
+   {
+    "title": "Warmer Kartoffel-Eiersalat ohne Kartoffeln? - Frischer Fridge-Salat mit Ei und Pickles",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Senf",
+     "Mayonnaise",
+     "Eingelegtes Gemüse / Gurken / Peperoni",
+     "Blattsalat / grünes Gemüse"
+    ],
+    "missing": [
+     "Kartoffeln",
+     "Apfel",
+     "Joghurt"
+    ],
+    "steps": [
+     "Eier hart kochen, abschrecken und grob hacken.",
+     "Salat/Gemüse aus dem Kühlschrank putzen und klein schneiden.",
+     "Senf und Mayonnaise zu einem schnellen Dressing verrühren.",
+     "Eier, Gemüse und einige eingelegte Stücke mischen.",
+     "Mit Dressing vermengen und sofort servieren."
+    ],
+    "kcal_per_serving": 350
+   },
+   {
+    "title": "Schneller Auflauf mit Ei, Milch und Käse",
+    "minutes": 35,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Milch",
+     "Käse (Packung/Behälter, vermutlich)",
+     "Butter/Margarine",
+     "Blattsalat / grünes Gemüse"
+    ],
+    "missing": [
+     "Toastbrot",
+     "Mehl",
+     "Muskat"
+    ],
+    "steps": [
+     "Ofen auf 180 °C vorheizen und eine kleine Form einfetten.",
+     "Eier mit Milch verquirlen und kräftig würzen.",
+     "Gemüse klein schneiden und in die Form geben.",
+     "Eiermilch darüber gießen und Käse darüberstreuen.",
+     "30 Minuten backen, bis die Mitte gestockt ist."
+    ],
+    "kcal_per_serving": 460
+   }
+  ],
+  "tip": "Verbrauche die Milch, den Käse und das Blattgemüse zuerst, weil sie am schnellsten verderben."
+ }
+}
