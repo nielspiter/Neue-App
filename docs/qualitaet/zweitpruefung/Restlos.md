@@ -1,19 +1,11 @@
 # Zweitprüfung Restlos
 
-<<<<<<< HEAD
-Stand: 2026-11-28 17:04 UTC · Modell: gpt-5.4 · Fotos: 10 · geschätzte Kosten: 0.074 $
-=======
 Stand: 2026-11-28 17:03 UTC · Modell: gpt-5.4 · Fotos: 10 · geschätzte Kosten: 0.078 $
->>>>>>> origin/claude/project-thread-hebc7k
 
 Diese Befunde stammen von einem zweiten KI-Modell und sind noch nicht gegengeprüft.
 
 ## Gesamturteil
-<<<<<<< HEAD
-Restlos wirkt auf den Fotos ruhig, klar und nützlich, aber es zeigt noch zu wenig vom eigentlichen Kern: Haltbarkeit, Vorrat und ehrliche Abo-Infos fehlen oder sind nicht zu sehen. Im Vergleich zu den besten Apps dieser Nische ist das aktuell eine **5/10**.
-=======
 Restlos wirkt auf den Fotos wie eine ordentliche, freundliche Basis-App, aber noch nicht wie eine der besten Apps dieser Nische. Im Vergleich zu den stärksten Apps der Kategorie ist das eine **5 von 10**, weil der Kernnutzen schon erkennbar ist, aber wichtige Pflichtteile fehlen oder auf den Fotos nicht klar gezeigt werden.
->>>>>>> origin/claude/project-thread-hebc7k
 
 ## Die 5 größten Schwächen
 
@@ -81,12 +73,6 @@ Positiv ist nur, dass **Schließen** und **Wiederherstellen** sichtbar sind. Der
 - **Dunkelmodus ist vorhanden**, zu sehen auf `Restlos-8-start-dunkel.jpg`.
 
 ## Übertragbar auf andere Foto-KI-Apps
-<<<<<<< HEAD
-- Das Hauptversprechen muss direkt im ersten Ergebnis sichtbar sein, nicht nur irgendwo im Konzept.
-- Eine Paywall ohne Preis und Zeitraum zerstört Vertrauen sofort.
-- Platzhalter, doppelte Demo-Einträge und fremde App-Namen in Screenshots machen selbst gutes Design unglaubwürdig.
-=======
 - **Nie sofort von Erkennung zu Ergebnis springen**: erst Korrektur erlauben, dann Empfehlungen zeigen.
 - **Datenschutz muss an jeder Stelle gleich formuliert sein**: keine starke Werbeaussage vorne und genauere Einschränkung erst später.
 - **Eine Paywall ohne sichtbaren Preis zerstört Vertrauen sofort**, auch wenn Design und Nutzen gut sind.
->>>>>>> origin/claude/project-thread-hebc7k

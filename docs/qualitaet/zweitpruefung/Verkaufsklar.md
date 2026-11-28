@@ -1,31 +1,18 @@
 # Zweitprüfung Verkaufsklar
 
-<<<<<<< HEAD
-Stand: 2026-11-28 17:04 UTC · Modell: gpt-5.4 · Fotos: 8 · geschätzte Kosten: 0.075 $
-=======
 Stand: 2026-11-28 17:03 UTC · Modell: gpt-5.4 · Fotos: 8 · geschätzte Kosten: 0.069 $
->>>>>>> origin/claude/project-thread-hebc7k
 
 Diese Befunde stammen von einem zweiten KI-Modell und sind noch nicht gegengeprüft.
 
 ## Gesamturteil
-<<<<<<< HEAD
-Verkaufsklar wirkt in den Fotos klarer und nützlicher als viele einfache Foto-KI-Apps, weil man schon echte Verkaufs-Arbeit nach dem Ergebnis sieht. Im Vergleich zu den besten Apps dieser Nische ist es eine **6 von 10**, vor allem wegen der schwachen Bezahlseite und weil mehrere Soll-Punkte auf den Fotos nicht zu sehen sind.
-=======
 Verkaufsklar wirkt nützlich und klar auf den privaten Verkauf in Deutschland ausgerichtet, aber es ist noch nicht auf dem Niveau der besten Apps der Nische. Im Vergleich zu den stärksten Lösungen gebe ich **6 von 10**.
->>>>>>> origin/claude/project-thread-hebc7k
 
 ## Die 5 größten Schwächen
 
 1. **Bezahlseite zeigt keinen echten Preis**
    - **Zu sehen auf:** `Verkaufsklar-7-bezahlseite.jpg`
-<<<<<<< HEAD
-   - **Warum es stört:** Nutzer sehen nicht, was sie wirklich zahlen. Es steht kein Euro-Betrag, kein Zeitraum und keine Testphase da, obwohl ein Start-Knopf gezeigt wird.
-   - **Vorschlag:** Preis direkt auf der Seite nennen, z. B. „5,99 €/Monat“, „24,99 €/Jahr nach 3 Tagen gratis“, plus Abbuchungs-Hinweis.
-=======
    - **Warum es stört:** Man sieht keinen Betrag, keinen Zeitraum und keine Testphase. Nutzer wissen vor dem Tippen auf „Jetzt starten“ nicht, was sie kaufen.
    - **Vorschlag:** Preis, Abo-Zeitraum, Testphase und nächster Abbuchungstag direkt sichtbar über dem Button anzeigen.
->>>>>>> origin/claude/project-thread-hebc7k
 
 2. **Ergebnis behauptet sehr konkrete Merkmale ohne sichtbare Absicherung**
    - **Zu sehen auf:** `Verkaufsklar-3-ergebnis.jpg`
@@ -62,24 +49,6 @@ Verkaufsklar wirkt nützlich und klar auf den privaten Verkauf in Deutschland au
 ## Bezahlseite: ehrlich und klar? (Preis, Zeitraum, Testphase, Schließen, Wiederherstellen)
 Teilweise ehrlich, aber nicht klar genug.
 
-<<<<<<< HEAD
-## Apple-Risiken (mögliche Ablehnungsgründe)
-- **Abo-Angaben unvollständig** auf `Verkaufsklar-7-bezahlseite.jpg`: kein Preis, kein Zeitraum, keine Testphase, keine klare Abbuchungsinfo. Das ist ein klares Risiko.
-- **Kaufknopf trotz fehlender geladenen Abos** auf `Verkaufsklar-7-bezahlseite.jpg`: „Die Abos konnten gerade nicht geladen werden“ und trotzdem „Jetzt starten“ kann irreführend wirken.
-- **Zustimmung vor KI-Verarbeitung**: auf den Fotos **nicht zu sehen**. Das ist ein mögliches Datenschutz-/Review-Risiko.
-- **Datenschutz-Hinweis vor dem ersten Foto**: auf den Fotos **nicht zu sehen**.
-- **Preisbehauptung ohne Einordnung** auf `Verkaufsklar-3-ergebnis.jpg`: fester Preis ohne sichtbare Quelle, Spanne oder Kennzeichnung als Schätzung kann bei dieser Nische problematisch sein.
-
-## Was gut ist und bleiben soll
-1. **Der Nutzen ist schnell verständlich** auf `Verkaufsklar-1-begruessung.jpg`.
-2. **Der „Heute“-Bereich zeigt echte nächste Schritte statt leerer KI-Ausgabe** auf `Verkaufsklar-4-heute.jpg`.
-3. **Antwort-Vorlagen plus Betrugswarnungen sind praktisch und passend zur Aufgabe** auf `Verkaufsklar-6-antworten.jpg`.
-
-## Übertragbar auf andere Foto-KI-Apps
-1. **Nicht beim Foto stoppen:** `Verkaufsklar-4-heute.jpg` zeigt, dass Folge-Schritte oft wertvoller sind als nur ein KI-Ergebnis.
-2. **Ergebnis muss Unsicherheit zeigen:** `Verkaufsklar-3-ergebnis.jpg` lehrt, dass ein fixer Wert ohne Spanne schnell zu glatt wirkt.
-3. **Bezahlseite entscheidet über Vertrauen:** `Verkaufsklar-7-bezahlseite.jpg` zeigt, dass gute Gestaltung nichts nützt, wenn Preis und Zeitraum fehlen.
-=======
 - **Preis:** auf `Verkaufsklar-7-bezahlseite.jpg` **nicht zu sehen**
 - **Zeitraum:** **nicht zu sehen**
 - **Testphase:** **nicht zu sehen**
@@ -104,4 +73,3 @@ Zusatzproblem: Auf `Verkaufsklar-7-bezahlseite.jpg` steht, dass die Abos gerade 
 - Eine Foto-KI-App wirkt stärker, wenn sie **nach dem Ergebnis echte To-dos** zeigt, nicht nur Text.
 - **Vorlagen zum Kopieren** sind wertvoll, aber nur, wenn jede Formulierung sprachlich sauber ist.
 - Eine **Bezahlseite ohne sichtbaren Preis** zerstört Vertrauen sofort, auch wenn der Rest der App ordentlich wirkt.
->>>>>>> origin/claude/project-thread-hebc7k
