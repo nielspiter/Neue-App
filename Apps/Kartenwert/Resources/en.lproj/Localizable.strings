@@ -100,7 +100,7 @@
 "binder.title" = "My binder";
 "binder.search" = "Search card or set";
 "binder.free" = "%d free";
-"binder.hero.caption" = "Value of your collection";
+"binder.hero.caption" = "Estimated value of your collection";
 "binder.hero.empty" = "Your binder is still empty";
 "binder.hero.count" = "%1$d cards · %2$d different";
 "binder.empty.title" = "Scan your first card";
@@ -141,7 +141,7 @@
 "detail.broken.body" = "The saved data of this card is damaged. Simply scan it again.";
 "value.empty.title" = "No values yet";
 "value.empty.body" = "Scan cards and you'll see here what your collection is worth.";
-"value.total" = "Total value";
+"value.total" = "Total value (estimated)";
 "value.cards" = "Cards";
 "value.gain" = "Since purchase";
 "value.over10" = "Over €10";

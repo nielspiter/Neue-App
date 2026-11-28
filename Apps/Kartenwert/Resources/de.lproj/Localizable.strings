@@ -100,7 +100,7 @@
 "binder.title" = "Mein Ordner";
 "binder.search" = "Karte oder Set suchen";
 "binder.free" = "%d gratis";
-"binder.hero.caption" = "Wert deiner Sammlung";
+"binder.hero.caption" = "Geschätzter Wert deiner Sammlung";
 "binder.hero.empty" = "Dein Ordner ist noch leer";
 "binder.hero.count" = "%1$d Karten · %2$d verschiedene";
 "binder.empty.title" = "Scanne deine erste Karte";
@@ -141,7 +141,7 @@
 "detail.broken.body" = "Die gespeicherten Daten dieser Karte sind beschädigt. Scanne sie einfach neu.";
 "value.empty.title" = "Noch keine Werte";
 "value.empty.body" = "Scanne Karten, dann siehst du hier, was deine Sammlung wert ist.";
-"value.total" = "Gesamtwert";
+"value.total" = "Gesamtwert (geschätzt)";
 "value.cards" = "Karten";
 "value.gain" = "Seit Kauf";
 "value.over10" = "Über 10 €";

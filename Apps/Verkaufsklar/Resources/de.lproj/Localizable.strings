@@ -244,7 +244,7 @@
 "profile.tone.detailed" = "Ausführlich";
 "profile.reminders" = "An langsame Inserate erinnern";
 "profile.redo" = "Begrüßung neu starten";
-"profile.independent" = "Verkaufsklar ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Du stellst deine Inserate selbst ein. Fotos und Inserate bleiben auf diesem iPhone.";
+"profile.independent" = "Verkaufsklar ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Du stellst deine Inserate selbst ein. Für die Auswertung werden die Fotos einmal an den KI-Dienst übertragen und dort nicht gespeichert; deine Inserate und Fotos liegen danach nur auf diesem iPhone.";
 "reminder.title" = "Noch nicht verkauft?";
 "reminder.body" = "„%@“ ist schon eine Weile online. Schau nach, ob ein neuer Preis hilft.";
 "copy.price" = "Preis: %@";
