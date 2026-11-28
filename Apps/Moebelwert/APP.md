@@ -45,7 +45,7 @@ dazu Flohmarkt-Käufer und Leute, die selbst herrichten.
 - App-ID, App in App Store Connect und die zwei Abos anlegen (`docs/EINRICHTUNG.md`).
 
 ## Wünsche an den Kern
-- **Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (A21).** Nicht selbst gebaut, wie vorgegeben.
+- Erledigt: Zustimmung vor dem ersten Foto (A21) kommt aus dem Kern; die App gibt einen eigenen Zusatzsatz mit (`consentNote`).
 - Täglich ein Gratis-Gutachten nach den drei ersten (Bauvorgabe P6 „besser täglich eine“).
 - `MarketComparison` mit eigenen Verkaufswegen je App (hier Auktionshaus und Händler); bis dahin eigene `ChannelList`.
 - Preis vor der Bezahlseite als fertiger Baustein (hier selbst auf der Plan-Seite gelöst).

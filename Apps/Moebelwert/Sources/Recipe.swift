@@ -80,6 +80,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.joints"), hint: T("scan.extra.joints.hint")),
                 ExtraShot(title: T("scan.extra.damage"), hint: T("scan.extra.damage.hint"))
             ],
+            consentNote: T("consent.note"),
             context: {
                 var context: [String: String] = ["photos": photoOrder]
                 if let goal = Goal(rawValue: answers["goal"] ?? "") { context["goal"] = goal.promptText }

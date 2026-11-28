@@ -108,7 +108,7 @@ restaurieren oder verkaufen?“, und niemand führt durch die Fotos, die eine si
 - Allgemeine Messlatte (Teil A, 40 Punkte): **28,6** (30 von 42 Einzelpunkten). Erfüllt: A1, A5, A7, A8, A11, A13,
   A14, A16, A17, A18. Teilweise: A2 (Preis auf der Plan-Seite nur, wenn Apple die Preise geliefert hat), A3, A4, A6
   (Kern), A9, A10, A12 (ohne Testfotos), A15 (Erinnerung nach dem Inserieren, kein Vergleich über Zeit), A19 (CI und
-  Rundgang stehen aus), A20 (kein Bildvergleich mit Schwester-Apps). Offen: A21 (Kern).
+  Rundgang stehen aus), A20 (kein Bildvergleich mit Schwester-Apps). A21: Zustimmungs-Seite kommt seit Kern-Runde 1 (5af485a) aus dem Kern, mit eigenem Zusatzsatz der App; Bewertung nach den Fotos.
 - Nische (Teil B5, 20 Punkte): **17,5**. B5.1, B5.2, B5.4 erfüllt (Liste als Tabelle frei teilbar, noch kein PDF);
   B5.3 teilweise (Foto, Beschreibung, Maße, Wert, Kaufpreis, Kaufdatum; noch kein Beleg-Foto).
 - Eigenes Soll (17 Punkte, 40): **37,6** (15 erfüllt, 2 teilweise: V4, F1 brauchen Testfotos).
