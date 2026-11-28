@@ -2,6 +2,32 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: nicht nach Fassung 3.0 bewertet (Selbstbewertung nach 1.2: 87, gibt nichts frei) · Code-Stand: Zweig claude/project-thread-npwn79
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `1f41d02` (App-Code `2056924`, 19:42 UTC) · 15 Bildschirmfotos, 14 davon neuer als der Code (19:58 UTC), eines alt (Haar-Frage, 17:35 UTC, nicht gezählt)
+
+Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
+Test; nur Code zählt als „teilweise“. Eine nachweislich falsche Aussage zählt als „offen“.
+
+**Geprüfte Punktzahl (F3.0): 67,0 von 100** (Selbstbewertung: keine nach 3.0, zuletzt 87 nach 1.2) · Teil A 25,7 (27 von 42) · Teil B 14,0 (7 von 10) · Eigenes Soll 27,3 (15 von 22)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden und stimmig mit `Recipe.swift`, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20, A21 |
+
+**Belegt und gut:** ehrlicher Datenschutz-Satz vor dem Selfie und im Ergebnis („Deine Antworten aus dem Fragebogen gehen als Hinweis mit“), Zustimmung mit Namen des KI-Dienstes, gleiches Foto ergibt gleiches Ergebnis und zählt nicht doppelt (Foto und Test), Typ springt nicht bei jedem Selfie („Bestätigt: 3 Selfies“, Verlauf mit „anderer Typ“), Palette ohne Netz, Tücher-Foto bleibt auf dem Gerät, nur Farben und keine Note, kein Wochen-Abo.
+
+**Die drei wichtigsten Mängel**
+1. Falsche Aussage im Profil (A17 offen): Unter „Deine Angaben“ steht laut `profile.hints.footer` „Sie bleiben nur auf deinem iPhone“. Genau diese Angaben (Haar, gefärbt, Sonne, Adern, Augen) gehen laut `Recipe.swift:80` und Datenblatt als Hinweis mit. Der Satz widerspricht dem richtigen Satz an den anderen Stellen.
+2. Die App verspricht mehr Sicherheit, als sie belegen kann: „Sicherheit: hoch“ im Ergebnis, „Dein Typ, sicher bestätigt“ auf der Bezahlseite, und auf der Typ-Seite steht für denselben Typ „Sicherheit: mittel“. Der eigene Zielwert liegt bei 70 % richtiger Jahreszeit und ist nie gemessen (A12 teilweise). Das Ergebnis im Foto ist ein Beispiel.
+3. Bezahlseite: Foto „3 Tage“ gegen 7 Tage im Rezept; „Eigene Palette“ und „Tücher-Probe“ stehen als Kacheln da, obwohl sie laut Text darüber gratis bleiben; „Bester Preis“ ist abgeschnitten. Dunkle Ansicht: „Schließen“ kaum sichtbar, gewählter Reiter „Palette“ nicht lesbar. Zuschnitt des Gesichts ohne Prüfen (P6 offen). Tücher-Probe nur als leerer Bildschirm belegt.
+
+Hinweis für den Inhaber: Die App schickt Gesichtsfotos an einen KI-Dienst in den USA. Das gehört mit Formwerk, Haarbild und Entdeckerfuchs in die gesammelte Rechtsfrage vor dem Einreichen.
+
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Farbsaison“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 23. Gruppe der Messlatte: B3 (dort Punkt 5: Farbsaison braucht einen
 anderen Vorsprung als „Kleidung im Laden prüfen“).
