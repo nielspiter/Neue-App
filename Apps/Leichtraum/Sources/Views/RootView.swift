@@ -14,10 +14,6 @@ struct RootView: View {
     /// Raum, dessen nächster Block gerade läuft.
     @State private var timerSpace: Space?
     @State private var pendingTimer: Space?
-    /// Zustimmung, bevor das erste Foto an den KI-Dienst geht (Apple 5.1.2).
-    @AppStorage("leichtraum.aiConsent") private var consent = false
-    @State private var showConsent = false
-    @State private var consentFor: Space?
 
     var body: some View {
         TabShell(
@@ -72,15 +68,6 @@ struct RootView: View {
                 FocusTimerView(space: space, task: task)
             }
         }
-        .sheet(isPresented: $showConsent) {
-            ConsentView(onAgree: {
-                consent = true
-                showConsent = false
-                let target = consentFor
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { openCamera(after: target) }
-            }, onCancel: { showConsent = false })
-            .presentationDetents([.large])
-        }
         .reviewPrompt(core: core, isBusy: showScan || timerSpace != nil)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -89,19 +76,10 @@ struct RootView: View {
         }
     }
 
-    private func newScan() { requestCamera(after: nil) }
+    // Die Zustimmung zur KI-Auswertung zeigt der Kern vor dem ersten Foto.
+    private func newScan() { openCamera(after: nil) }
 
-    private func afterScan(_ space: Space) { requestCamera(after: space) }
-
-    private func requestCamera(after space: Space?) {
-        // Bildschirmfotos der CI zeigen das Beispiel-Ergebnis ohne Zustimmungs-Seite.
-        if consent || UserDefaults.standard.bool(forKey: "shotScan") {
-            openCamera(after: space)
-        } else {
-            consentFor = space
-            showConsent = true
-        }
-    }
+    private func afterScan(_ space: Space) { openCamera(after: space) }
 
     private func openCamera(after space: Space?) {
         afterFor = space

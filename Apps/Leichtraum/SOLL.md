@@ -80,9 +80,8 @@ mit verlässlichem Vorher und Nachher.
 
 ## 7. Kommt aus dem Kern, nicht selbst bauen
 
-- **A21 ⛔ Zustimmung vor dem ersten Foto** mit Namen des KI-Dienstes. Fehlt im Kern noch (Stand 2026-11-28). Abweichung
-  von der Vorgabe: Die App hat bis dahin eine eigene, kleine Zustimmungs-Seite (`ConsentView.swift`), damit der
-  Sperrpunkt nicht offen bleibt. Sobald der Kern sie liefert, wird die eigene entfernt (Wunsch in `APP.md`).
+- **A21 ⛔ Zustimmung vor dem ersten Foto** mit Namen des KI-Dienstes: kommt seit Kern-Runde 1 aus dem Kern, mit dem
+  eigenen Zusatz „bitte keine Personen oder privaten Dokumente“. Die frühere eigene Seite ist entfernt.
 - **A3 ⛔ Bezahlseite** (Preis, Zeitraum, Testphase, Abbuchungstag, Schließen, Wiederherstellen) und **A6 Abo verwalten und Kündigen im Profil**.
 - Abzeichen und Serien, Fahrplan (`RoadmapView`), Kamera (`ScanFlowView`), Profil, Menüleiste.
 
@@ -108,7 +107,7 @@ Rechenweg wie in `docs/MESSLATTE.md` (erfüllt 2, teilweise 1, offen 0; je Teil 
 
 - Allgemeine Messlatte (Teil A, 40 Punkte): **31,4** (33 von 42).
   Erfüllt: A1, A5, A7 (Zeitspannen, „nicht sicher erkannt“), A8, A10, A11 (Aufgaben streichen/hinzufügen, Zone
-  umbenennen, „bleibt“ wird gemerkt), A14, A15, A16, A17, A18, A21 (eigene Zustimmungs-Seite).
+  umbenennen, „bleibt“ wird gemerkt), A14, A15, A16, A17, A18, A21 (Zustimmungs-Seite des Kerns).
   Teilweise: A3, A4, A6 (Bezahlseite und Profil aus dem Kern, nicht am Foto geprüft; kein Wochenabo mehr), A9 (Plan
   gespeichert, Stabilität nicht gemessen), A12 (Hinweis „in geschlossene Schränke sehe ich nicht“, ungeprüft), A13
   (Vorschläge als Vorschlag gekennzeichnet, keine Quelle nötig, aber nicht am Foto belegt), A20 (eigene Variante,

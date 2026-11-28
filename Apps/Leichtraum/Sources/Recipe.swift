@@ -88,6 +88,7 @@ enum AppRecipe {
                 ? [T("scan.after.step.1"), T("scan.after.step.2")]
                 : [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: isAfter ? nil : T("scan.describe"),
+            consentNote: T("consent.note"),
             context: {
                 var context: [String: String] = ["session_minutes": "\(answers.int("minutes") ?? 15)"]
                 if let goal = answers["goal"] { context["goal"] = goal }

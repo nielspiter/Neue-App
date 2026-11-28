@@ -35,7 +35,7 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 ## Besonderheiten
 - Kein Mindestalter. Die KI beschreibt und bewertet keine Personen und gibt dem Raum keine Note.
 - Fragebogen: Begrüßung, Warum, Zeit am Tag (5, 15 oder 30 Minuten). Mehr nicht.
-- Vor dem ersten Foto eine eigene Zustimmungs-Seite (nennt Cloudflare und OpenAI), bis der Kern eine liefert.
+- Vor dem ersten Foto die Zustimmungs-Seite des Kerns, mit eigenem Satz „bitte keine Personen oder Unterlagen“.
 - Ansichten: Heute (nächster Block, Wochen-Leiste), Räume (Blöcke und Kisten je Raum), Erfolge (Losgelassen,
   Ausmist-Reise, Vorher/Nachher-Galerie, Abzeichen), Profil.
 
@@ -44,8 +44,6 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 - Markenprüfung des Namens (Niels).
 
 ## Wünsche an den Kern
-- Zustimmung vor dem ersten Foto im Kern (Messlatte A21). Dann wird `Sources/Views/ConsentView.swift` (nur der
-  Teil `ConsentView`) und die Abfrage in `RootView.swift` entfernt, damit nicht doppelt gefragt wird.
 - Analyse, die keine Gratis-Analyse verbraucht, auch wenn alle aufgebraucht sind (für Nachher-Fotos). Heute zählt
   das Nachher-Foto zwar nicht, wird aber ohne Abo gesperrt, sobald die Gratis-Analysen aufgebraucht sind.
 - Kamerarahmen „wie beim letzten Foto“ (halbdurchsichtiges Vorher-Foto als Hilfe für dieselbe Perspektive).

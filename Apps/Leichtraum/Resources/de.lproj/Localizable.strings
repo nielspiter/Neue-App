@@ -207,15 +207,6 @@
 "seed.desk" = "Schreibtisch";
 
 /* Zustimmung */
-"consent.title" = "Bevor dein erstes Foto ausgewertet wird";
-"consent.body" = "Für den Ausmist-Plan schickt Leichtraum das Foto verschlüsselt über unseren Vermittlungsdienst (Cloudflare) an den KI-Dienst OpenAI.";
-"consent.p1" = "Übertragen wird nur das verkleinerte Foto, ohne Standort, und deine Antworten aus dem Fragebogen.";
-"consent.p2" = "Wir speichern weder das Foto noch das Ergebnis auf einem Server.";
-"consent.p3" = "Räume, Fotos und Pläne bleiben auf deinem iPhone.";
-"consent.p4" = "Bitte möglichst keine Personen oder privaten Dokumente fotografieren.";
-"consent.more" = "Datenschutzerklärung lesen";
-"consent.agree" = "Einverstanden, Kamera öffnen";
-"consent.cancel" = "Jetzt nicht";
 
 /* Runde 2 */
 "q.goal.guests" = "Gäste ohne Stress";
@@ -251,3 +242,4 @@
 "progress.streak" = "Tage am Stück (Pausentag erlaubt)";
 "export.open" = "Noch offen (%d)";
 "paywall.b.keep" = "Deine Räume bleiben immer offen, auch ohne Abo";
+"consent.note" = "Bitte möglichst keine Personen oder privaten Dokumente fotografieren. Leichtraum braucht nur den Raum.";

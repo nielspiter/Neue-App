@@ -207,15 +207,6 @@
 "seed.desk" = "Desk";
 
 /* Consent */
-"consent.title" = "Before your first photo is analysed";
-"consent.body" = "To build your decluttering plan, Leichtraum sends the photo encrypted via our relay (Cloudflare) to the AI service OpenAI.";
-"consent.p1" = "Only the resized photo, without location, and your answers from the questions are sent.";
-"consent.p2" = "We store neither the photo nor the result on any server.";
-"consent.p3" = "Spaces, photos and plans stay on your iPhone.";
-"consent.p4" = "Please avoid photographing people or private documents.";
-"consent.more" = "Read the privacy policy";
-"consent.agree" = "Agree and open camera";
-"consent.cancel" = "Not now";
 
 /* Runde 2 */
 "q.goal.guests" = "Guests without stress";
@@ -251,3 +242,4 @@
 "progress.streak" = "days in a row (rest day allowed)";
 "export.open" = "Still open (%d)";
 "paywall.b.keep" = "Your spaces always stay open, even without a subscription";
+"consent.note" = "Please avoid photographing people or private documents. Leichtraum only needs the space.";
