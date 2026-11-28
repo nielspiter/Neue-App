@@ -40,7 +40,7 @@ enum AppRecipe {
             yearlyID: "leichtraum.premium.yearly",
             monthlyID: "leichtraum.premium.monthly",
             weeklyID: nil,
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/leichtraum/privacy.html")!,

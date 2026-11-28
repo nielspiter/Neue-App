@@ -99,7 +99,7 @@ mit verlässlichem Vorher und Nachher.
 - **„Je Gegenstand Behalten/Verkaufen/Spenden/Weg“:** Die KI kann nicht wissen, was jemand braucht oder liebt. Alternative: Die App stellt die Frage und zählt mit; sie entscheidet nicht (V3, F5).
 - **Der Vorsprung ist nicht gesichert.** Es gibt mindestens drei KI-Ausmist-Apps mit demselben Versprechen, keine davon wurde geprüft. Vor dem Festschreiben muss die Nachrecherche zeigen, was sie können. Bis dahin sind V1 bis V4 Annahmen.
 - **Serie:** gut, aber eine gerissene Serie darf nicht beschämen (P5). Das steht im Steckbrief nicht.
-- **Abo-Frage:** Der einzige belegte Nutzerwunsch zum Preis ist „Einmalkauf oder Gratis-Stufe“. Ein Dauerabo für einmaliges Ausmisten ist ein bekannter Ärger (Bericht 00, Fehler 11). Vorschlag: großzügige Gratis-Stufe und Einmalkauf oder Jahrespreis prüfen; Geldfrage, hier nicht entschieden.
+- **Abo-Frage:** Der einzige belegte Nutzerwunsch zum Preis ist „Einmalkauf oder Gratis-Stufe“. Ein Dauerabo für einmaliges Ausmisten ist ein bekannter Ärger (Bericht 00, Fehler 11). Vorschlag: großzügige Gratis-Stufe und Einmalkauf oder Jahrespreis prüfen. Entschieden von Niels (2026-11-28): 7 Tage kostenlos, danach Abo, kein Einmalkauf, Preis etwa 10 % unter der Konkurrenz (Jahr 17,99 €).
 
 ## 3.0 Freigabetest, Anspruch, Bedarf (Messlatte Fassung 3.0)
 
@@ -135,8 +135,7 @@ ersten Blocks im Rundgang und mit echten Personen.
 - **Wie oft:** Anlass in Wellen (Frühjahr, Umzug, Jahreswechsel); pro Welle mehrere Räume über Wochen.
 - **Heutige Alternative und Kosten:** Papierliste und Timer (0 €), Bücher und Videos (einmalig), Sweepy (Abo, rund
   19,99 $ im Jahr), professionelle Ordnungs-Hilfe (stundenweise, deutlich teurer).
-- **Modell:** Jahresabo als Hauptangebot, Monatsabo daneben, kein Wochenabo. Offen für den Inhaber: Einmalkauf
-  „ein Umzug“ (Paket für einige Wochen), weil der Anlass in Wellen kommt.
+- **Modell:** Jahresabo als Hauptangebot, Monatsabo daneben, kein Wochenabo. Entschieden (Niels, 2026-11-28): 7 Tage kostenlos, danach Abo, kein Einmalkauf, Jahr 17,99 € (10 % unter Sweepy).
 - **Zurückstellen, wenn:** im Freigabetest Sperrfehler bleiben oder echte Tester nach dem ersten Plan nicht anfangen
   (Anspruch oben verfehlt). Fremde Kaufquoten sind nur Annahmen.
 
@@ -174,7 +173,7 @@ Rechenweg wie in `docs/MESSLATTE.md` (erfüllt 2, teilweise 1, offen 0; je Teil 
   aufsummierte Minuten, dazu „Dinge weg“.
 - Datenschutz-Satz vor dem ersten Foto: vor der Kamera und im Plan-Überblick, Zustimmung aus dem Kern.
 - Fehlversuch zählt nie: unbrauchbare Fotos und Nachher-Fotos kosten keine Gratis-Auswertung.
-- Preis: Einmalkauf oder günstiges Jahr entscheidet Niels (vorgemerkt in APP.md).
+- Preis: 7 Tage kostenlos, dann Abo, Jahr 17,99 € (10 % unter Sweepy), entschieden von Niels.
 
 ### Neue Marktfunde (Runde 3) eingearbeitet
 
