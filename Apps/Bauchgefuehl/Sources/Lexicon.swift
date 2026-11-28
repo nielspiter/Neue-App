@@ -136,7 +136,28 @@ enum Lexicon {
         LexiconEntry("legumes", .ok, .plants, ["linsen", "bohnen", "kichererbsen", "erbsen", "hummus", "lentils", "chickpeas", "beans"]),
         LexiconEntry("grains", .ok, .plants, ["brot", "vollkornbrot", "haferflocken", "müsli", "reis", "nudeln", "kartoffeln", "bread", "oats", "rice", "pasta", "potatoes"]),
         LexiconEntry("nuts", .ok, .plants, ["nüsse", "mandeln", "walnüsse", "haselnüsse", "erdnüsse", "nuts", "almonds", "walnuts", "peanuts"]),
-        LexiconEntry("tofu", .ok, .plants, ["tofu", "tempeh", "sojadrink", "soy milk", "haferdrink", "oat milk"])
+        LexiconEntry("tofu", .ok, .plants, ["tofu", "tempeh", "sojadrink", "soy milk", "haferdrink", "oat milk"]),
+        // Runde 4: weitere häufige Fragen
+        LexiconEntry("mascarpone", .ok, .dairy, ["mascarpone", "hüttenkäse", "körniger frischkäse", "cottage cheese"]),
+        LexiconEntry("halloumi", .ok, .dairy, ["halloumi", "grillkäse", "paneer"]),
+        LexiconEntry("goatcheese", .caution, .dairy, ["ziegenkäse", "ziegenfrischkäse", "chèvre", "goat cheese", "goat's cheese"], yes: .ok, no: .avoid),
+        LexiconEntry("packedice", .ok, .dairy, ["eis aus der packung", "speiseeis", "eiscreme", "ice cream", "milchshake", "milkshake"]),
+        LexiconEntry("leberkaese", .caution, .meat, ["leberkäse", "fleischkäse", "meat loaf"], yes: .ok, no: .caution),
+        LexiconEntry("bacon", .caution, .meat, ["bacon", "frühstücksspeck", "bauchspeck"], yes: .ok, no: .avoid),
+        LexiconEntry("broth", .ok, .meat, ["brühe", "hühnersuppe", "gulasch", "eintopf", "broth", "stew", "soup"]),
+        LexiconEntry("roe", .avoid, .fish, ["kaviar", "fischrogen", "lachskaviar", "forellenkaviar", "caviar", "fish roe", "ikura", "tobiko"]),
+        LexiconEntry("surimi", .ok, .fish, ["surimi", "crab sticks", "krebsfleisch-sticks"]),
+        LexiconEntry("whitefish", .ok, .fish, ["forelle gebraten", "kabeljau", "dorsch", "zander", "pangasius", "cod", "pollock"]),
+        LexiconEntry("eggliqueur", .avoid, .drinks, ["eierlikör", "eggnog", "advocaat"]),
+        LexiconEntry("alcfreewine", .avoid, .drinks, ["alkoholfreier wein", "alkoholfreier sekt", "alcohol-free wine", "non-alcoholic wine"]),
+        LexiconEntry("cocoa", .ok, .drinks, ["kakao", "heiße schokolade", "hot chocolate", "cocoa"]),
+        LexiconEntry("smoothie", .ok, .drinks, ["smoothie", "frisch gepresster saft", "fresh juice"]),
+        LexiconEntry("seaweed", .caution, .plants, ["algen", "seetang", "algensalat", "kombu", "wakame", "seaweed"]),
+        LexiconEntry("cinnamon", .caution, .plants, ["zimt", "zimtschnecke", "cinnamon"]),
+        LexiconEntry("sweetener", .caution, .plants, ["süßstoff", "aspartam", "sucralose", "saccharin", "sweetener"]),
+        LexiconEntry("mushrooms", .ok, .plants, ["champignons", "pilze gebraten", "pfifferlinge", "mushrooms"]),
+        LexiconEntry("avocado", .ok, .plants, ["avocado", "guacamole", "oliven", "olives", "pesto aus dem glas"]),
+        LexiconEntry("seeds", .ok, .plants, ["leinsamen", "chiasamen", "sonnenblumenkerne", "kürbiskerne", "flaxseed", "chia seeds"])
     ]
 
     static func search(_ query: String, in category: LexiconEntry.Category? = nil) -> [LexiconEntry] {

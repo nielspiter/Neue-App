@@ -105,7 +105,7 @@ Bumpie (Gericht, Etikett und Speisekarte in einer App, Preis für einen Zeitraum
 | Quelle je Aussage | Prenascan | gebaut (Quelle mit Stand und Prüfdatum je Eintrag und Zutat); antippbar: fehlt |
 | Erkannte Zutaten vor dem Urteil prüfen und ändern | PregnancyPlate | gebaut (Foto 4a-zutaten) |
 | Gericht, Etikett und Speisekarte mit einem Foto-Knopf | Bumpie | gebaut |
-| Suche nach Name, gratis, ohne Netz | Nevie | gebaut, 69 Einträge; Ziel 400 fehlt (nächste Runden, je Block gegen Gesund ins Leben geprüft) |
+| Suche nach Name, gratis, ohne Netz | Nevie | gebaut, 89 Einträge; Ziel 400 fehlt (nächste Runden, je Block gegen Gesund ins Leben geprüft) |
 | Verlauf, ohne Netz lesbar, mit Filter | Pregnancy Safe Food, SafeMom | gebaut |
 | Ergebnis teilen (Text an Partner oder Hebamme) | Grundablauf Nr. 30/32 | gebaut (Teilen-Knopf im Ergebnis und im Verlauf) |
 | Ergebnis berichtigen und neu auswerten | PregnancyPlate | gebaut (kostet keine Gratis-Prüfung) |
