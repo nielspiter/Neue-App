@@ -97,6 +97,17 @@ gesammelt: mindestens 7 Tipper plus Tippen. Gemerkt wird: Alter, Interessen, Vor
 | alle | Export / Teilen | gebaut Runde 5: Entdecker-Buch als PDF hinter der Elternsperre |
 | alle | Erinnerung | gebaut Runde 5: samstags Entdeckertour (für Eltern, abschaltbar) |
 | alle | „Stimmt nicht“: neu auswerten | gebaut |
+| Naturblick | Erkennungsmerkmale je Fund („So erkennst du es“) | gebaut Runde 5 (2–3 Merkmale aus dem Rezept) |
+| Naturblick | Verwechslungsart | teilweise: nur wenn unsicher („oder vielleicht …“) |
+| Seek | Erkennen schon im Kamerabild mit Näherkommen | fehlt; großer Umbau, wartet auf den Familien-Baustein (Champion Fangbuch) |
+| Seek | Kamera als großer Mittelknopf, kein doppelter Knopf | gebaut Runde 4 (Leiste „dock“, Startseite ohne zweiten Knopf) |
+| alle | Beispiel-Einträge mit echten Fotos (Bildschirmfotos) | fehlt: braucht frei nutzbare Fotos (Käfer, Bagger, Pusteblume …); vom Arbeitsrechner nicht ladbar |
+| Naturblick | Vogelstimmen | weggelassen: Mikrofon bei Kinder-App ausgeschlossen |
+
+**Familie (Zustimmung des Inhabers 28.11., 23:30):** Entdeckerfuchs gehört zur Familie mit Champion Fangbuch. Bis der
+Familien-Baustein (Sammlung, Verlauf, Tagebuch) im Kern ist, keine großen Umbauten an Album und Verlauf; danach umstellen.
+Erlaubt bis dahin: Soll, Vorlagen-Blatt, Rezept-Qualität, Fehler. Zweite Vorlagen-Liste:
+`docs/branche/funktionen/Entdeckerfuchs.md` (Seek, BioSnap, Naturblick).
 
 **Weggelassene Nachteile:** Kauf-Knöpfe und Punkte für Kinder (Spark, VATTS, BioSnap), 5-Nachrichten-Grenze mitten im
 Gespräch (ChatKids; wir: 3 ganze Entdeckungen am Tag, Album, Quiz und Nachfragen immer frei), fehlender Gefahren-Hinweis

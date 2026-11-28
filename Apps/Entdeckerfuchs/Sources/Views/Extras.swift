@@ -218,3 +218,27 @@ enum WeekendReminder {
         return true
     }
 }
+
+// MARK: - So erkennst du es (Merkmale wie in einem Bestimmungsbuch)
+
+struct FeatureChips: View {
+    @Environment(\.theme) private var theme
+    let features: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(T("features.title"), systemImage: "eye.fill").font(theme.heading(.headline))
+            ForEach(Array(features.enumerated()), id: \.offset) { _, feature in
+                Label(feature, systemImage: "checkmark.circle.fill")
+                    .font(theme.font(.body, weight: .medium))
+                    .labelStyle(.titleAndIcon)
+                    .foregroundStyle(.primary)
+                    .tint(theme.accentSecondary)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .accessibilityElement(children: .combine)
+    }
+}

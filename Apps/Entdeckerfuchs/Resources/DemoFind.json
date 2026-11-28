@@ -69,5 +69,10 @@
       "question": "Verraten die Punkte sein Alter?",
       "answer": "Nein, das ist nur ein Märchen. Die Zahl der Punkte zeigt, zu welcher Art er gehört. Ein Marienkäfer bekommt nie neue Punkte dazu."
     }
+  ],
+  "features": [
+    "Rote Flügeldecken",
+    "Schwarze Punkte",
+    "Sechs kurze Beine"
   ]
 }

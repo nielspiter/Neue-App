@@ -298,6 +298,10 @@ final class EntdeckerfuchsTests: XCTestCase {
     func testFollowUpsAreCleanedAndOptional() throws {
         var a = try demo()
         XCTAssertEqual(a.cleaned.followUps.count, 3, "Demo hat drei Nachfragen")
+        XCTAssertEqual(a.cleaned.features?.count, 3, "Demo hat drei Merkmale")
+        var refused = a
+        refused.subjectKind = "person"
+        XCTAssertEqual(refused.cleaned.features, [], "Bei Menschen keine Merkmale")
         a.questions = [FollowUp(question: "  Warum? ", answer: " Darum. "), FollowUp(question: "", answer: "x"),
                        FollowUp(question: "a", answer: "b"), FollowUp(question: "c", answer: "d"), FollowUp(question: "e", answer: "f")]
         let c = a.cleaned
