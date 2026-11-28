@@ -12,6 +12,21 @@ um und wird dort bewertet.
 alles andere sind Suchtreffer. Es gibt keine einzige Nutzerstimme. Pflicht, Vorsprung und Vermeiden sind aus den
 Lehren der Nachbar-Apps abgeleitet, nicht aus Stimmen zu Zahn-Apps.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Laechelcheck.md` (11 Apps, 13 Funktionen). Das Soll deckt 7 von 7
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Fast leere Nische (größte reine Zahnfarben-App: 170 Bewertungen USA, in Deutschland
+  keine über 3). Neu seit 11/2026: Enamel (deutsch, „Kein Filter. Gemessene Aufhellung“, eine Skala, Wochenabo
+  7,99 €), trifft unser Konzept fast genau. Die meisten kleinen Apps versprechen „weißer in 90 Tagen“.
+- **Ins Soll aufnehmen:** kurze Einweisung beim ersten Foto; vorsichtige Wortwahl („wie die Farbe auf dem Foto
+  erscheint“); zwei Aufnahmen mit Vergleich gratis; Altersfreigabe nicht für Kinder; eigene Skala, nicht die der
+  Zahnärzte.
+- **Vorsprung laut Soll:** Weißabgleich mit weißem Blatt (V1), ehrlich „unverändert“ (V2), kein Wochenabo.
+- **Weglassen:** Aufhellungs-Programme, Versprechen in Tagen, geschönte Bilder, Befunde, Werbung.
+- **Einschätzung:** kleinste belegte Nachfrage aller zwanzig Nischen; spät bauen, Enamel beobachten.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Erwachsene, die ihre Zähne aufhellen oder weniger Verfärbung wollen und über Wochen ehrlich sehen möchten, ob
