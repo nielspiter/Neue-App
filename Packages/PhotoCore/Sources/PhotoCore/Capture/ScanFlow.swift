@@ -206,6 +206,9 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 .transition(.opacity)
             } else {
                 switch phase {
+                case .capture where !presetImages.isEmpty && !presetUsed:
+                    // Vorgegebene Bilder: Die Kamera wird gar nicht erst geöffnet.
+                    Color.black.ignoresSafeArea()
                 case .capture:
                     CaptureView(
                         title: config.title,
