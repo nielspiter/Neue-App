@@ -1,6 +1,6 @@
 # Soll-Konzept: Rotstift
 
-Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 76 von 100 (genau 76,5, am Code gemessen, Testfotos stehen aus)
+Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 76 von 100 (genau 76,5, am Code gemessen, Testfotos stehen aus) · **nicht nach Fassung 3.0 bewertet, gibt nichts frei** (siehe Abschnitt 0)
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -24,6 +24,44 @@ Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „R
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
 „teilweise“.
+
+## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+Alle Punktzahlen unten sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei. Code-Stand dieser Fassung:
+Zweig `claude/project-thread-sdktc6` nach Runde 2 (Eigene Notengrenzen).
+
+### Freigabetest
+- **Erkennbar:** gedruckte Aufgabe, handschriftliche Antwort (je nach Schrift), gedruckte Punkte, Rechenwege. **Nicht
+  erkennbar:** was die Lehrkraft als richtig gelten lässt, Teilpunkte-Regeln der Schule, durchgestrichene und
+  überschriebene Ziffern sicher, Schönschrift-Wertung, Aufsätze inhaltlich als Note.
+- **Schluss:** Die App darf je Aufgabe „richtig / falsch / bitte prüfen“ mit Begründung sagen und aus bestätigten
+  Punkten eine Note **auf dem Gerät** rechnen. Sie darf **nie** eine Note zeigen, solange Aufgaben „bitte prüfen“ sind,
+  Punkte geschätzt sind oder es freie Arbeit (Aufsatz) ist (umgesetzt: `GradeHold`).
+- **Sperrfehler:** (1) Note angezeigt, obwohl eine falsch gelesene Ziffer nicht zur Prüfung markiert war. (2) Richtige
+  Antwort als falsch gewertet, ohne „bitte prüfen“. (3) Note bei Aufsatz oder geschätzten Punkten.
+- **Zielwert:** auf dem verdeckten Freigabesatz (mindestens 20 Blätter, Antworten von Menschen festgelegt) mindestens
+  90 % der Aufgaben richtig gewertet, 0 Sperrfehler; „bitte prüfen“ bei unleserlicher Schrift zählt als richtig.
+
+### Anspruch und stärkste Alternative
+**Anspruch:** Eltern und Nachhilfe-Lehrkräfte bekommen für ein fotografiertes Arbeitsblatt (Klasse 1 bis 10, Mathe und
+geschlossene Aufgaben) schneller eine Auswertung je Aufgabe als mit eigenem Nachrechnen, **ohne** dass eine falsch
+gelesene Antwort unbemerkt in die Note eingeht.
+**Stärkste Alternative:** ChatGPT oder Gemini mit Foto (kostenlos, aber Note ohne Lese-Kontrolle und ohne Notenschlüssel
+des Landes) und das Lösungsblatt aus dem Lehrerband. Photomath/Gauth lösen Aufgaben, werten aber kein ganzes Blatt.
+
+### Bedarfsblatt (Annahmen, bis echte Zahlen da sind)
+| Frage | Annahme | Prüfen durch |
+|---|---|---|
+| Wer zahlt wofür? | Eltern (Hausaufgaben-Kontrolle), Nachhilfe (Stapel) | Test-Umfrage mit Preis, nach Freigabe von Niels |
+| Wie oft? | Eltern 2 bis 4 Blätter je Woche im Schuljahr, Nachhilfe täglich | Nutzungszahlen in TestFlight |
+| Heutige Alternative und Kosten | selbst nachrechnen (10 bis 20 Min.), ChatGPT gratis | Zeitmessung im Test mit Menschen |
+| Bezahlform | Abo (wiederkehrender Anlass), Monat 5,99 €, Jahr 29,99 € | Preisvergleich Konkurrenz (Gauth, Photomath) |
+| Zurückstellen, wenn | weniger als 1 von 10 Testern mit Kind würde zahlen, oder Zielwert nach 3 Runden nicht erreicht | Entscheidung Niels |
+
+### Tabellen
+| Tabelle | Quelle | Nutzungsrecht | Geltung | Stand | Ablauf |
+|---|---|---|---|---|---|
+| Notengrenzen (`Grading.swift`) | übliche Prozent-Schlüssel der Länder (z. B. IHK-Schlüssel, Notenschlüssel Sek. I), keine einheitliche amtliche Tabelle | eigene Zusammenstellung, keine fremden Texte | DE, AT, CH; eigene Grenzen einstellbar | 11/2026 | 08/2027 (vor Schuljahresbeginn prüfen) |
 
 ## 1. Für wen und wofür (ein Satz)
 

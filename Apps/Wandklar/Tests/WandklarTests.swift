@@ -206,4 +206,15 @@ final class WandklarTests: XCTestCase {
         XCTAssertFalse(AreaText.mayExceedLimit(1000))
         XCTAssertFalse(AreaText.mayExceedLimit(6000))
     }
+
+    /// Freigabetest: Eine geschätzte Fläche knapp unter der Grenze gibt keine Entwarnung, eine fehlende auch nicht.
+    func testEstimatedAreaNearLimitNeverAllowsDIY() throws {
+        var near = try demo()
+        near.areaCm2 = 4000
+        XCTAssertTrue(Rules.needsProfessional(near, sensitive: false))
+        XCTAssertFalse(Rules.diyRemovalAllowed(near, sensitive: false))
+        var unknown = try demo()
+        unknown.areaCm2 = 0
+        XCTAssertFalse(Rules.diyRemovalAllowed(unknown, sensitive: false))
+    }
 }

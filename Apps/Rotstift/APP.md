@@ -39,5 +39,26 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - Qualität mit echten Fotos von Handschrift prüfen (besonders Grundschule) und den Prompt danach schärfen.
 - Später möglich: Schweiz (Noten 6 bis 1), Lehrplan-Themen je Klassenstufe, Klassensatz-Modus für Lehrkräfte.
 
+## Datenblatt (Messlatte 3.0, Regel 4)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung verlässt das Gerät nur, was hier steht. **Wann:** erst nach der
+Zustimmung zur KI-Auswertung und nur, wenn der Nutzer „Auswerten“ tippt; bei Ablehnung nichts. **An wen:** unseren
+Vermittler (Cloudflare Worker, speichert nichts) und von dort an den KI-Dienst (derzeit OpenAI). Ein gespeichertes
+Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
+
+| Feld | Inhalt | Warum |
+|---|---|---|
+| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben | die Auswertung |
+| `app`, `locale`, `region` | App-Kennung, Sprache und Land der App | Antwort in der richtigen Sprache und Rechtslage |
+| `X-Device-Id` | zufällige Kennung dieser Installation, kein Name | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
+| `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |
+| `role` | Rolle aus dem Fragebogen (Lehrkraft, Nachhilfe, Eltern) | Ton und Strenge |
+| `level` | Schulstufe aus dem Fragebogen (Grundschule, Sek. I, Oberstufe) | richtige Erwartung an Lösungen |
+
+Nicht gesendet: Name, Adresse, Absender-Angaben für Briefe und PDFs, frühere Ergebnisse, Fotos aus dem Verlauf,
+Kaufdaten. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
+und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen und dass der Vermittler keine Fotos
+in Fehlerprotokolle schreibt.
+
 ## Wünsche an den Kern
 - Keine zwingenden. Schön wäre: Seiten in der Kamera nachträglich umsortieren oder löschen können.

@@ -59,6 +59,7 @@
 "result.pro" = "Fachleute nötig";
 "result.pro.default" = "Fachfirma für Schimmelsanierung";
 "result.pro.area" = "Die Fläche ist größer als ein halber Quadratmeter. Ab dieser Größe rät das Umweltbundesamt zur Fachfirma.";
+"result.pro.areaMaybe" = "Die Größe ist nur aus dem Foto geschätzt und könnte über einem halben Quadratmeter liegen. Ab dieser Größe rät das Umweltbundesamt zur Fachfirma. Miss mit dem Zollstock nach, bevor du selbst etwas entfernst.";
 "result.pro.sensitive" = "Weil empfindliche Menschen bei dir wohnen, sollte eine Fachfirma den Befall entfernen.";
 "result.pro.body" = "Die Ursache sollte jemand vom Fach prüfen, sonst kommt die Stelle wieder.";
 "result.remove" = "Kleine Fläche selbst entfernen";

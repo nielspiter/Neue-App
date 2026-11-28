@@ -1,6 +1,6 @@
 # Soll-Konzept: Briefklar
 
-Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 78 von 100 (genau 78,5, am Code gemessen, Testbriefe stehen aus)
+Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 78 von 100 (genau 78,5, am Code gemessen, Testbriefe stehen aus) · **nicht nach Fassung 3.0 bewertet, gibt nichts frei** (siehe Abschnitt 0)
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -25,6 +25,47 @@ Nutzerbewertungen zu Brief-Erklär-Apps konnten nicht geöffnet werden, er stüt
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Briefklar-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testbriefe gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
 „teilweise“.
+
+## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+Alle Punktzahlen unten sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei. Code-Stand dieser Fassung:
+Zweig `claude/project-thread-sdktc6` nach Runde 1 (Frist auf dem Gerät).
+
+### Freigabetest
+- **Erkennbar:** Absender, Betreff, Datum des Schreibens, Beträge, Aktenzeichen, wörtliche Fristsätze, Rechtsbehelfsbelehrung.
+  **Nicht erkennbar:** wann der Brief wirklich ankam (Zustellung), ob schon bezahlt oder widersprochen wurde, Rückseiten
+  und fehlende Seiten, ob das Schreiben echt ist.
+- **Schluss:** Die App darf erklären, was der Brief will, die Frist-Regel **wörtlich zitieren** und das Fristende **auf dem
+  Gerät** aus Ankunftstag und Zeitraum rechnen. Sie darf **nie** ein Fristende als sicher zeigen, wenn der Ankunftstag
+  nur angenommen ist, und keine Rechtsberatung („Sie müssen nicht zahlen“) geben.
+- **Sperrfehler:** (1) Fristende zu spät angezeigt (Nutzer verpasst Frist). (2) „Keine Frist“, obwohl der Brief eine
+  hat. (3) Mahnung oder Bescheid als harmlos eingestuft. (4) Betrag oder Aktenzeichen falsch übernommen, ohne Hinweis.
+- **Zielwert:** auf dem verdeckten Freigabesatz (mindestens 20 Briefe, Antworten von Menschen festgelegt) 100 % der
+  Fristen gefunden oder als „nicht sicher, bitte Brief prüfen“ gemeldet, 0 zu späte Fristenden, mindestens 90 %
+  richtige Art des Briefs. „Nicht beurteilbar“ bei unlesbarer Seite zählt als richtig.
+
+### Anspruch und stärkste Alternative
+**Anspruch:** Wer einen Brief von Amt, Kasse oder Inkasso nicht versteht, weiß nach einem Foto, was verlangt wird und
+bis wann, mit **auf dem Gerät gerechneter** Frist und zitierter Fundstelle, und kann eine passende Antwort als Brief
+ausdrucken, ohne mehr Fristfehler als beim eigenen Lesen.
+**Stärkste Alternative:** ChatGPT mit Foto (gratis, aber Frist geraten, kein Ankunftstag, kein Brief zum Ausdrucken),
+dazu kostenlose Musterbriefe (Verbraucherzentrale) und Beratungsstellen. Bei Nicht-Muttersprachlern: Bekannte, die übersetzen.
+
+### Bedarfsblatt (Annahmen, bis echte Zahlen da sind)
+| Frage | Annahme | Prüfen durch |
+|---|---|---|
+| Wer zahlt wofür? | Menschen mit wenig Deutsch, Ältere, Überforderte; für Sicherheit bei Fristen und eine fertige Antwort | Test-Umfrage, nach Freigabe von Niels |
+| Wie oft? | 1 bis 4 wichtige Briefe im Monat, in Stoßzeiten mehr | Nutzungszahlen in TestFlight |
+| Heutige Alternative und Kosten | Beratungsstelle (gratis, Wartezeit), Anwalt (ab ca. 50 € Erstberatung), Bekannte | Preise der Beratung, Stand 11/2026 |
+| Bezahlform | Abo Monat 5,99 € oder Jahr 34,99 €; Einzelkauf pro Brief als Alternative prüfen | Vergleich nach erstem Test |
+| Zurückstellen, wenn | Fristen-Zielwert nach 3 Runden nicht erreicht, oder kaum Zahlungsbereitschaft | Entscheidung Niels |
+
+### Tabellen
+| Tabelle | Quelle | Nutzungsrecht | Geltung | Stand | Ablauf |
+|---|---|---|---|---|---|
+| Zugangsvermutung (`Deadlines.swift`) | DE: § 41 Abs. 2 VwVfG, § 122 Abs. 2 AO (4. Tag seit 2025); AT/CH: 3 Tage als vorsichtige Annahme | Gesetzestext, frei | DE belastbar, AT/CH nur Annahme mit Hinweis | 11/2026 | 11/2027 |
+| Fristende am Wochenende (`Deadlines.swift`) | § 193 BGB, § 31 Abs. 3 VwVfG | Gesetzestext, frei | DE; Feiertage noch nicht berücksichtigt (Hinweis in der App) | 11/2026 | 11/2027 |
+| Beratungsstellen (`Letters.swift`) | Webseiten der Stellen | nur Name und Link | DE, AT, CH | 11/2026 | 05/2027 |
 
 ## 1. Für wen und wofür (ein Satz)
 

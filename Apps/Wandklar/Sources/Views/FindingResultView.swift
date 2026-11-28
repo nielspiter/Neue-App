@@ -245,6 +245,7 @@ struct FindingResultView: View {
     /// Begründung: zuerst die Regel der App (Fläche, Personen), sonst die der KI.
     private var proReason: String {
         if analysis.areaCm2 >= Rules.proAreaCm2 { return T("result.pro.area") }
+        if AreaText.mayExceedLimit(analysis.areaCm2) { return T("result.pro.areaMaybe") }
         if sensitive && analysis.moldLikely { return T("result.pro.sensitive") }
         if !analysis.professional.reason.isEmpty { return analysis.professional.reason }
         return T("result.pro.body")

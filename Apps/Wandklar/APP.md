@@ -54,6 +54,29 @@ Verlauf einer Stelle über die Zeit.
 - Datenschutz- und Hilfeseite: Name, Anschrift und Support-Adresse eintragen (`docs/wandklar/`).
 - App-ID, App in App Store Connect und die drei Abos anlegen (wie in `docs/EINRICHTUNG.md`).
 
+## Datenblatt (Messlatte 3.0, Regel 4)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung verlässt das Gerät nur, was hier steht. **Wann:** erst nach der
+Zustimmung zur KI-Auswertung und nur, wenn der Nutzer „Auswerten“ tippt; bei Ablehnung nichts. **An wen:** unseren
+Vermittler (Cloudflare Worker, speichert nichts) und von dort an den KI-Dienst (derzeit OpenAI). Ein gespeichertes
+Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
+
+| Feld | Inhalt | Warum |
+|---|---|---|
+| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben | die Auswertung |
+| `app`, `locale`, `region` | App-Kennung, Sprache und Land der App | Antwort in der richtigen Sprache und Rechtslage |
+| `X-Device-Id` | zufällige Kennung dieser Installation, kein Name | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
+| `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |
+| `housing` | Miete, Eigentumswohnung oder Haus aus dem Fragebogen | wer zuständig ist |
+| `sensitive` | nur, wenn angegeben: Kleinkinder, Lungenleiden, Schwangerschaft, schwache Abwehr | strengere Empfehlung (nie Entwarnung) |
+| `room` | Raum der gespeicherten Stelle (z. B. Bad) | typische Ursachen |
+| `previous_area` | nur bei Nachkontrolle: vorher geschätzte Fläche in cm² | Vergleich mit dem letzten Befund |
+
+Nicht gesendet: Name, Adresse, Absender-Angaben für Briefe und PDFs, frühere Ergebnisse, Fotos aus dem Verlauf,
+Kaufdaten. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
+und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen und dass der Vermittler keine Fotos
+in Fehlerprotokolle schreibt.
+
 ## Wünsche an den Kern
 - `RoadmapView`: eigenes Symbol je Schritt (hier z. B. Kamera, Wind, Brief).
 - Kamera: optional ein halbtransparentes Vorher-Foto als Überlagerung, damit Nachkontrollen aus demselben Blickwinkel

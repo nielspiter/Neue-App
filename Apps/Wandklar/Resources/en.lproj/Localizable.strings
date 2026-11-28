@@ -59,6 +59,7 @@
 "result.pro" = "Professional needed";
 "result.pro.default" = "Mould remediation company";
 "result.pro.area" = "The area is larger than half a square metre. From this size the German Environment Agency recommends a professional.";
+"result.pro.areaMaybe" = "The size is only estimated from the photo and could be over half a square metre. From this size the German Environment Agency recommends a professional. Measure it with a ruler before removing anything yourself.";
 "result.pro.sensitive" = "Because sensitive people live with you, a professional should remove it.";
 "result.pro.body" = "A professional should check the cause, otherwise the spot will come back.";
 "result.remove" = "Remove a small area yourself";

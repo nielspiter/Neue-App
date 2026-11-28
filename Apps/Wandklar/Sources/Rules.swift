@@ -18,7 +18,9 @@ enum Rules {
     /// Muss eine Fachfirma oder ein Fachmann ran?
     static func needsProfessional(_ analysis: MoldAnalysis, sensitive: Bool) -> Bool {
         if analysis.professional.needed { return true }
-        if analysis.areaCm2 >= proAreaCm2 { return true }
+        // Die Fläche ist aus einem Foto ohne Maßstab nur geschätzt. Reicht die Spanne über die Grenze,
+        // gibt die App keine Entwarnung (Freigabetest, Sperrfehler 1).
+        if analysis.areaCm2 >= proAreaCm2 || AreaText.mayExceedLimit(analysis.areaCm2) { return true }
         if analysis.isIntoMaterial && (analysis.moldLikely || analysis.kind == .dampStain) { return true }
         if sensitive && analysis.moldLikely { return true }
         if [.waterDamage, .crack].contains(analysis.kind) { return true }
@@ -30,6 +32,7 @@ enum Rules {
     /// Darf die App eine Anleitung zum Selbst-Entfernen zeigen?
     static func diyRemovalAllowed(_ analysis: MoldAnalysis, sensitive: Bool) -> Bool {
         analysis.moldLikely
+            && analysis.areaCm2 > 0 // ohne geschätzte Fläche keine Anleitung zum Selbst-Entfernen
             && analysis.removal.diyOk
             && !analysis.removal.steps.isEmpty
             && !needsProfessional(analysis, sensitive: sensitive)

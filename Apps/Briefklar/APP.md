@@ -49,6 +49,28 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Links der Beratungsstellen vor dem Start einmal anklicken (Stand 11/2026).
 - Rechtlich: Vor dem Start kurz prüfen lassen, ob die Hinweise zur Rechtsberatung reichen (Rechtsdienstleistungsgesetz).
 
+## Datenblatt (Messlatte 3.0, Regel 4)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung verlässt das Gerät nur, was hier steht. **Wann:** erst nach der
+Zustimmung zur KI-Auswertung und nur, wenn der Nutzer „Auswerten“ tippt; bei Ablehnung nichts. **An wen:** unseren
+Vermittler (Cloudflare Worker, speichert nichts) und von dort an den KI-Dienst (derzeit OpenAI). Ein gespeichertes
+Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
+
+| Feld | Inhalt | Warum |
+|---|---|---|
+| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben | die Auswertung |
+| `app`, `locale`, `region` | App-Kennung, Sprache und Land der App | Antwort in der richtigen Sprache und Rechtslage |
+| `X-Device-Id` | zufällige Kennung dieser Installation, kein Name | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
+| `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |
+| `country` | Land für die Rechtslage (DE, AT, CH) | richtige Stellen und Regeln |
+| `today` | heutiges Datum | Einordnung der Fristen |
+| `explain_language` | nur, wenn eine andere Erklärsprache gewählt ist | Erklärung in dieser Sprache |
+
+Nicht gesendet: Name, Adresse, Absender-Angaben für Briefe und PDFs, frühere Ergebnisse, Fotos aus dem Verlauf,
+Kaufdaten. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
+und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen und dass der Vermittler keine Fotos
+in Fehlerprotokolle schreibt.
+
 ## Wünsche an den Kern
 - `Reminders`: einmalige Erinnerung an einem bestimmten Datum (die App plant das derzeit selbst in `Letters.swift`).
 - `RoadmapView`: optional ein zweiter Knopf beim aktuellen Schritt (z. B. „Rückgängig“ oder „Antwort öffnen“).

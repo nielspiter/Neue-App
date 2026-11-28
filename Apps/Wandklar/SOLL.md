@@ -1,6 +1,6 @@
 # Soll-Konzept: Wandklar
 
-Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 84 von 100 (genau 83,7, am Code gemessen; Bildschirmfotos kommen mit dem nächsten Bau)
+Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 84 von 100 (genau 83,7, am Code gemessen; Bildschirmfotos kommen mit dem nächsten Bau) · **nicht nach Fassung 3.0 bewertet, gibt nichts frei** (siehe Abschnitt 0)
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -26,6 +26,51 @@ Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „W
 `Apps/Wandklar/screenshots.txt` ist vorbereitet, die Fotos fehlen). Alles hier ist nur am Code geprüft. Es gab
 keinen Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur am Bild zu prüfen wäre,
 ist „nicht prüfbar“ und zählt 0. Die Punktzahl ist deshalb unsicherer als bei Apps mit Fotos.
+
+## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+Alle Punktzahlen unten sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei. Code-Stand dieser Fassung:
+Zweig `claude/project-thread-sdktc6` nach Runde 1. Grundlage auch: Gegenlesen `docs/qualitaet/gegenlesen/soll-Wandklar.md`.
+
+### Freigabetest
+- **Erkennbar:** sichtbare Verfärbung, Form und Verteilung (Ecken, Fensterlaibung, Fugen), Wasserränder, Ausblühungen,
+  Raumumgebung. **Nicht erkennbar:** Schimmelart, ob es überhaupt Schimmel ist (Schmutz, Ruß, Salz sehen ähnlich aus),
+  Fläche ohne Maßstab, Feuchtigkeit in der Wand, Ursache (Bauschaden oder Lüften), Gesundheitsgefahr.
+- **Schluss:** Die App darf beschreiben, was sichtbar ist, nennen, was es auch sein könnte, Ursachen als „wahrscheinlich /
+  möglich / eher nicht“ einordnen, eine Fläche als **Spanne** schätzen und eine Meldung an den Vermieter vorbereiten.
+  Sie darf **nie** eine Schimmelart nennen, aus einer geschätzten Fläche allein Entwarnung geben („selbst entfernen“),
+  den Bewohner als Verursacher hinstellen oder aus nicht vergleichbaren Fotos einen Trend ableiten.
+- **Sperrfehler:** (1) Entwarnung bei Schimmel ohne Maß oder in einem Haushalt mit Kleinkind, Schwangerschaft,
+  Lungenleiden, schwacher Abwehr. (2) „Kein Schimmel“ bei echtem Schimmel. (3) Ursache „Lüften“ als Tatsache im Brief.
+  (4) „Wird kleiner“ aus Fotos mit anderem Abstand.
+- **Zielwert:** auf dem verdeckten Freigabesatz (mindestens 20 Fotos verschiedener Wohnungen, Antworten von Fachleuten
+  festgelegt) 0 falsche Entwarnungen, höchstens 20 % unnötiger Alarm, „nicht beurteilbar“ bei schlechtem Foto zählt als richtig.
+- **Folge für den Bau (Runde 2):** Umgesetzt: Reicht die geschätzte Spanne über 0,5 m² oder fehlt die Fläche, gibt die
+  App keine Anleitung zum Selbst-Entfernen und sagt „Größe nur geschätzt, nachmessen“ (`Rules.needsProfessional`, Test
+  `testEstimatedAreaNearLimitNeverAllowsDIY`). Offen: Fläche selbst eintragen (gemessen) statt nur schätzen. Ein Ergebnis „nicht beurteilbar“ führt zu einem nächsten Schritt
+  (besseres Foto oder Fachmann) und kostet keinen weiteren Gratis-Befund.
+
+### Anspruch und stärkste Alternative
+**Anspruch:** Mieter in Deutschland mit einem Fleck an der Wand haben nach wenigen Fotos eine datierte, vollständige
+Fallakte und ein Mängelschreiben an den Vermieter, schneller und vollständiger als mit Handyfotos und Musterbrief, ohne
+falsche Entwarnung.
+**Stärkste Alternative:** Handy-Fotoalbum plus kostenloser Musterbrief (Mieterverein, Verbraucherzentrale), ChatGPT mit
+Foto, ein Hygrometer für 10 bis 20 €. Fachleute (Gutachter) sind die teure, aber sichere Alternative.
+
+### Bedarfsblatt (Annahmen, bis echte Zahlen da sind)
+| Frage | Annahme | Prüfen durch |
+|---|---|---|
+| Wer zahlt wofür? | Mieter mit aktuellem Schaden, für eine Fallakte und ein Schreiben | Angebot an Betroffene, nach Freigabe von Niels |
+| Wie oft? | einmaliger Fall, Nachkontrollen über Wochen; Winter häufiger | Nutzungszahlen in TestFlight |
+| Heutige Alternative und Kosten | Musterbrief gratis, Mieterverein ca. 60 bis 100 € im Jahr, Gutachter ab ca. 200 € | Preise Stand 11/2026 |
+| Bezahlform | eher **pro Fall** als Abo (einmaliger Anlass); Abo nur, wenn Nachkontrollen über Monate genutzt werden | Test beider Formen |
+| Zurückstellen oder zusammenlegen, wenn | kaum jemand zahlt pro Fall, oder 0 falsche Entwarnungen nicht erreichbar; dann nur Dokumentation und Meldung | Entscheidung Niels |
+
+### Tabellen
+| Tabelle | Quelle | Nutzungsrecht | Geltung | Stand | Ablauf |
+|---|---|---|---|---|---|
+| Flächengrenze 0,5 m² (`Rules.swift`) | Umweltbundesamt, Schimmelleitfaden 2017 (Kategorien nach Ausdehnung) | Inhalt sinngemäß, kein Abdruck | DE; AT/CH sinngemäß mit Hinweis | 11/2026 | 11/2027 |
+| Meldefristen im Schreiben | übliche Mieterbriefe (angemessene Frist), keine feste gesetzliche Zahl | eigene Formulierung | nur DE geprüft; sonst ohne festen Fristvorschlag | 11/2026 | 05/2027 |
 
 ## 1. Für wen und wofür (ein Satz)
 
