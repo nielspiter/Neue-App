@@ -27,7 +27,7 @@ jobs:
         working-directory: .
         env:
           PYTHONPATH: scripts
-          NUR_APPS: ${{ github.event.inputs.nur_apps || 'GainPlate' }}
+          NUR_APPS: ${{ github.event.inputs.nur_apps || '' }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
