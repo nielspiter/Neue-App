@@ -236,7 +236,7 @@
 "region.notVerified" = "Regeln noch nicht geprüft";
 "confidence.confirmed" = "Von dir bestätigt";
 "result.length.noReference" = "Ohne Maßband oder Hand im Bild ist keine ehrliche Längenschätzung möglich. Bitte nachmessen und unten eintragen.";
-"result.range.short" = "%@ bis %@";
+"result.range.short" = "%@–%@";
 "result.species.confirm" = "Art stimmt";
 "result.species.edit" = "Andere Art wählen";
 "rules.allYear" = "ganzjährig geschont";
@@ -285,3 +285,4 @@
 "profile.section.targets" = "Zielfische und Erinnerungen";
 "profile.targets.footer" = "Erinnerungen gibt es nur für Bundesländer mit geprüfter Tabelle.";
 "profile.reminders.denied" = "Mitteilungen sind ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.";
+"plan.subtitle.other" = "Fang, Ampel und Fangbuch in einer App.";

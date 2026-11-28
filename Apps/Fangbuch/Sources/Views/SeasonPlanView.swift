@@ -49,7 +49,7 @@ struct SeasonPlanView: View {
             }
             .accessibilityHidden(true)
             Text(T("plan.title")).font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
-            Text(T("plan.subtitle", profile.region.title))
+            Text(profile.region == .other ? T("plan.subtitle.other") : T("plan.subtitle", profile.region.title))
                 .font(theme.font(.title3))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

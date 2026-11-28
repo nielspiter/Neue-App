@@ -185,6 +185,8 @@ struct CatchResultView: View {
                         Text(lengthHeadline)
                             .font(.system(size: 32, weight: .bold, design: theme.fontDesign))
                             .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .contentTransition(.numericText())
                     }
                     Spacer()
@@ -227,7 +229,8 @@ struct CatchResultView: View {
         switch lengthInfo {
         case .measured(let value): return CatchInsights.cm(value)
         case .estimated(let low, _, let high):
-            return low == high ? CatchInsights.cm(low) : T("result.range.short", CatchInsights.cm(low), CatchInsights.cm(high))
+            return low == high ? CatchInsights.cm(low)
+                : T("result.range.short", low.formatted(.number.precision(.fractionLength(0...1))), CatchInsights.cm(high))
         case .unknown: return "–"
         }
     }

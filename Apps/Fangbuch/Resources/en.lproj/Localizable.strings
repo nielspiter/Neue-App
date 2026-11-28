@@ -236,7 +236,7 @@
 "region.notVerified" = "Rules not checked yet";
 "confidence.confirmed" = "Confirmed by you";
 "result.length.noReference" = "Without a ruler or hand in the photo no honest length estimate is possible. Please measure and enter it below.";
-"result.range.short" = "%@ to %@";
+"result.range.short" = "%@–%@";
 "result.species.confirm" = "Species is right";
 "result.species.edit" = "Choose another species";
 "rules.allYear" = "protected all year";
@@ -285,3 +285,4 @@
 "profile.section.targets" = "Target fish and reminders";
 "profile.targets.footer" = "Reminders are only available for regions with a checked table.";
 "profile.reminders.denied" = "Notifications are off. You can allow them in iPhone Settings.";
+"plan.subtitle.other" = "Catch, verdict and logbook in one app.";
