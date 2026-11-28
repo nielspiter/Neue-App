@@ -111,12 +111,17 @@ enum MotionRules {
         return result.sorted { $0.status > $1.status }
     }
 
-    /// Winkel-Punkte: Anteil der Zielwinkel im Ziel (knapp daneben zählt halb).
-    static func score(exercise: Exercise, key: FrameSample) -> Int {
-        let rated = exercise.checks.compactMap { check in key.angles[check.joint].map { check.status(for: $0) } }
-        guard !rated.isEmpty else { return 0 }
-        let points = rated.reduce(0.0) { sum, status in sum + (status == .ok ? 1 : status == .watch ? 0.5 : 0) }
-        return Int((points / Double(rated.count) * 100).rounded())
+    /// Startposition vor dem entscheidenden Moment: das Standbild davor, das am weitesten davon entfernt ist
+    /// (z. B. oben stehend vor dem tiefsten Punkt). Bei Haltungen wie dem Unterarmstütz gibt es keine.
+    static func startIndex(_ samples: [FrameSample], exercise: Exercise, keyIndex: Int) -> Int? {
+        guard exercise != .plank, keyIndex > 0 else { return nil }
+        let key = key(for: exercise)
+        guard let keyValue = samples[keyIndex].angles[key.joint] else { return nil }
+        let best = samples[..<keyIndex].enumerated()
+            .compactMap { index, sample in sample.angles[key.joint].map { (index, abs($0 - keyValue)) } }
+            .max { $0.1 < $1.1 }
+        guard let best, best.1 >= 25 else { return nil }
+        return best.0
     }
 
     /// Genug erkannt? Mindestens fünf Standbilder mit dem Schlüssel-Winkel.
@@ -133,6 +138,8 @@ enum VideoAnalyzer {
         let keySample: FrameSample
         let keyImage: UIImage
         let aspect: Double
+        var startSample: FrameSample?
+        var startImage: UIImage?
     }
 
     enum Failure: Error {
@@ -180,6 +187,12 @@ enum VideoAnalyzer {
         }
         let key = samples[index]
         let keyFrame = try await generator.image(at: CMTime(seconds: key.time, preferredTimescale: 600))
-        return Output(samples: samples, keySample: key, keyImage: UIImage(cgImage: keyFrame.image), aspect: aspect)
+        var output = Output(samples: samples, keySample: key, keyImage: UIImage(cgImage: keyFrame.image), aspect: aspect)
+        if let start = MotionRules.startIndex(samples, exercise: exercise, keyIndex: index),
+           let frame = try? await generator.image(at: CMTime(seconds: samples[start].time, preferredTimescale: 600)) {
+            output.startSample = samples[start]
+            output.startImage = UIImage(cgImage: frame.image)
+        }
+        return output
     }
 }

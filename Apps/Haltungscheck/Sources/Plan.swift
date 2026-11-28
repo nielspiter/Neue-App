@@ -43,6 +43,17 @@ struct TechniquePlan: Codable, Equatable {
     }
 }
 
+extension TechniquePlan {
+    /// Erfahrung als Text, z. B. "Einsteiger".
+    var experienceTitle: String {
+        switch experience {
+        case "advanced": return T("q.exp.advanced")
+        case "intermediate": return T("q.exp.intermediate")
+        default: return T("q.exp.beginner")
+        }
+    }
+}
+
 extension TechniquePlan.Goal {
     var title: String {
         switch self {

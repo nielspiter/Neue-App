@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: Fokus-Korrektur für heute, Wochenziel und die eigenen Übungen mit letzter Punktzahl.
+/// Start: die zwei Wege (Foto oder Video), Fokus-Korrektur für heute, Wochenziel und die eigenen Übungen.
 struct TrainView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -24,6 +24,7 @@ struct TrainView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header
+                    waysCard
                     if plan?.painCaution == true {
                         PainCard(text: T("pain.onboarding"))
                     }
@@ -66,6 +67,33 @@ struct TrainView: View {
         Text(T("train.greeting"))
             .font(theme.font(.subheadline))
             .foregroundStyle(.secondary)
+    }
+
+    /// Beide Wege gleich sichtbar: Foto mit KI-Fehlerliste oder Video, das auf dem iPhone bleibt (Bauvorgabe P1).
+    private var waysCard: some View {
+        HStack(spacing: 10) {
+            wayTile(T("way.photo"), detail: T("way.photo.d"), symbol: "camera.fill", filled: true)
+            wayTile(T("way.video"), detail: T("way.video.d"), symbol: "video.fill", filled: false)
+        }
+    }
+
+    private func wayTile(_ title: String, detail: String, symbol: String, filled: Bool) -> some View {
+        Button { onCheck(nil) } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(filled ? theme.onAccent : theme.accent)
+                    .frame(width: 40, height: 40)
+                    .background(filled ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Circle())
+                Text(title).font(theme.font(.headline)).foregroundStyle(.primary)
+                Text(detail).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+            .cardSurface()
+        }
+        .buttonStyle(.plain)
     }
 
     private var firstCard: some View {
@@ -150,7 +178,7 @@ struct TrainView: View {
         } label: {
             HStack(spacing: 14) {
                 if let last {
-                    ScoreRing(score: last.score, size: 52)
+                    FaultCountBadge(count: last.faultCount, size: 52)
                 } else {
                     Image(systemName: exercise.symbol)
                         .font(.title3.weight(.semibold))

@@ -45,7 +45,6 @@
 "severity.high" = "Important";
 "severity.medium" = "Medium";
 "severity.low" = "Minor";
-"score.a11y" = "Technique score %d out of 100";
 
 /* Camera */
 "scan.button" = "Check exercise";
@@ -75,15 +74,14 @@
 "result.photo.a11y" = "Your photo with detected joint points and angles";
 "result.angles" = "Joint angles";
 "result.hits" = "%d of %d on target";
-"result.noPose" = "Your iPhone could not reliably detect the joint points. The angles are therefore estimated.";
+"result.noPose" = "The joint points could not be detected reliably on the iPhone. So there are no degrees here, only the assessment in words.";
 "result.faults" = "What you can improve";
-"result.noFaults" = "No faults found. Clean position!";
+"result.noFaults" = "No fault detected in this moment. That applies only to the position shown, not the whole movement.";
 "result.strengths" = "What you already do well";
 "result.change" = "Compared with last time";
 "result.cue" = "For your next set";
-"result.delta" = "%@ since last time";
 "result.otherExercise" = "Detected: %@";
-"result.estimate" = "Angles and score are estimates from a single photo. One position does not show the whole movement.";
+"result.estimate" = "Angles are measured on the iPhone and rounded to 5 degrees. The faults are an AI assessment of the moment shown. A photo doesn't show the whole movement.";
 "result.notCounted" = "This photo does not count as an analysis.";
 "result.retake" = "New photo";
 "result.save" = "Save to history";
@@ -91,10 +89,6 @@
 "confidence.high" = "Confident";
 "confidence.medium" = "Fairly confident";
 "confidence.low" = "Uncertain";
-"grade.clean" = "Very clean";
-"grade.good" = "Good, small faults";
-"grade.faults" = "Clear things to fix";
-"grade.basics" = "Basics first";
 "issue.no_person" = "No person visible";
 "issue.several" = "Please only one person in the photo";
 "issue.underage" = "Haltungscheck is for ages 16 and up";
@@ -112,7 +106,7 @@
 /* Training */
 "train.greeting" = "One clean rep is worth more than ten fast ones.";
 "train.first.title" = "Your first photo";
-"train.first.body" = "Photograph an exercise from the side. You get joint angles, faults and a cue for your next set.";
+"train.first.body" = "Photograph an exercise from the side or take a short video. You get joint angles, the most important faults and a cue for your next set.";
 "train.first.cta" = "Check first exercise";
 "train.focus" = "Practise today";
 "train.focus.all" = "All fixes";
@@ -149,10 +143,8 @@
 "progress.notYet" = "No photo yet.";
 "progress.oneMore" = "One more photo and you will see your progress.";
 "chart.date" = "Date";
-"chart.score" = "Score";
-"detail.last" = "Latest";
-"detail.best" = "Best";
-"detail.delta" = "Since start";
+"detail.last" = "Faults last time";
+"detail.delta" = "Fewer since start";
 "detail.frequent" = "Most common faults";
 "detail.times" = "%d×";
 "detail.history" = "All photos";
@@ -179,7 +171,7 @@
 "plan.building.2" = "Target angles loaded per exercise";
 "plan.building.3" = "Weekly goal set";
 "plan.title" = "Your 4-week technique plan";
-"plan.subtitle" = "Goal: %@. Clean technique by %@.";
+"plan.subtitle" = "Level: %@. Clean technique by %@.";
 "plan.exercises" = "Exercises";
 "plan.drills" = "Fixes/week";
 "plan.weeks" = "Weeks";
@@ -201,16 +193,10 @@
 "badge.first_check.d" = "Checked your first exercise.";
 "badge.three_exercises" = "All-rounder";
 "badge.three_exercises.d" = "Checked three different exercises.";
-"badge.score_80" = "Clean form";
-"badge.score_80.d" = "Reached a score of 80 or more.";
-"badge.score_90" = "Textbook";
-"badge.score_90.d" = "Reached a score of 90 or more.";
 "badge.fault_fixed" = "Fault fixed";
 "badge.fault_fixed.d" = "A fault disappeared in the new photo.";
 "badge.drills_10" = "Consistent";
 "badge.drills_10.d" = "Practised a fix ten times.";
-"badge.plus_15" = "Plus 15";
-"badge.plus_15.d" = "15 points better than at the start in one exercise.";
 "badge.all_green" = "All on target";
 "badge.all_green.d" = "All angles of one photo in the target range.";
 
@@ -316,7 +302,7 @@
 "scan.extra.start" = "Now the start position";
 "scan.extra.start.hint" = "Optional: from the side, at the top before the movement. Lets the AI see more of the movement.";
 "paywall.b.video" = "Video analysis on your iPhone, always free";
-"privacy.photo" = "The photo is only briefly sent to the AI service for analysis and is not stored there. Everything else stays on your iPhone.";
+"privacy.photo" = "One still image is briefly sent for analysis and not stored. Your video and everything else stay on your iPhone.";
 "picker.video" = "Check from video";
 "picker.video.loading" = "Loading video …";
 "picker.video.d" = "The video stays on your iPhone and is analysed only there.";
@@ -327,8 +313,6 @@
 "video.fail.tip" = "Film from the side, at hip height, two to three metres away, with your whole body in the frame and good light.";
 "video.photoInstead" = "Take a photo for the AI fault list";
 "video.keyframe" = "Frame at %@ s";
-"video.score" = "Angle score";
-"video.score.d" = "How many target angles are right in the key position. Measured on your iPhone.";
 "video.frames" = "%d frames analysed";
 "video.reps" = "%d reps";
 "video.angles" = "Key position";
@@ -338,7 +322,7 @@
 "video.findings" = "Measured outside the target";
 "video.finding.high" = "%@ above the target range";
 "video.finding.low" = "%@ below the target range";
-"video.finding.d" = "Measured %d°, target about %d–%d°.";
+"video.finding.d" = "Measured about %d–%d°, target about %d–%d°.";
 "video.ai.title" = "Faults with cue and drill";
 "video.ai.body" = "The video measurement shows angles, but not causes like a rounded back or knees caving in. For the fault list with cues, take a photo. %@";
 "video.privacy" = "The video was analysed only on your iPhone and sent nowhere. Angles from a video are measurements from 2D images, not medical values.";
@@ -347,3 +331,44 @@
 "detail.compare.first" = "First photo";
 "detail.compare.latest" = "Latest photo";
 "detail.video" = "Video";
+"badge.one_fault" = "Almost clean";
+"badge.one_fault.d" = "A photo with at most one fault.";
+"badge.no_fault" = "No faults";
+"badge.no_fault.d" = "A photo without any detected fault.";
+"badge.two_fewer" = "Two fewer";
+"badge.two_fewer.d" = "Two fewer faults than at the start in one exercise.";
+"angle.about" = "about %@";
+"result.first" = "Change this first";
+"fault.conf.high" = "AI fairly sure";
+"fault.conf.medium" = "AI moderately sure";
+"fault.conf.low" = "AI unsure";
+"faultcount.a11y" = "%d faults";
+"result.clean" = "No fault detected";
+"result.toImprove" = "%d things to improve";
+"result.judged" = "Judged: %@";
+"result.fewer" = "%d fewer than last time";
+"result.more" = "%d more than last time";
+"phase.start" = "start position";
+"phase.bottom" = "lowest point";
+"phase.middle" = "middle of the movement";
+"phase.top" = "top position";
+"phase.hold" = "hold";
+"phase.unclear" = "moment unclear";
+"result.remind" = "Check again in a week";
+"result.remind.set" = "Reminder set for 7 days";
+"rem.recheckOne" = "A week has passed: check your %@ again and see if the cue works.";
+"chart.faults" = "Faults";
+"detail.fewest" = "Fewest";
+"video.start" = "Start position";
+"video.start.d" = "At %@ seconds, to compare with the key moment.";
+"video.head.clean" = "All target angles fit";
+"video.head.count" = "%d angles outside the target";
+"video.head.d" = "Measured on your iPhone, angles rounded to 5 degrees. No grade for you, only what you can change.";
+"way.photo" = "Photo";
+"way.photo.d" = "Joint angles plus an AI fault list with cues.";
+"way.video" = "From video";
+"way.video.d" = "Whole movement, reps counted. Stays entirely on your iPhone, free.";
+"result.notSide" = "From the front or at an angle, angles in a photo are distorted. So there are no degrees here, only the assessment in words.";
+"result.faults.kind" = "Assessment";
+"profile.experience" = "Experience";
+"result.forLevel" = "Explained for: %@";

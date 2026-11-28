@@ -1,7 +1,8 @@
 # Haltungscheck (Arbeitsname)
 
-**Zweck:** Foto der Übungsposition von der Seite → Technik-Check: Gelenkwinkel mit Zielbereich, Fehlerliste mit
-Merksatz und Korrektur-Übung, Fortschritt je Übung.
+**Zweck:** Zwei Wege: Foto der Übungsposition von der Seite (Gelenkwinkel vom iPhone plus KI-Fehlerliste) oder
+„Aus Video“ (alles auf dem iPhone gemessen). Höchstens drei benannte Fehlerbilder mit Merksatz und Korrektur-Übung,
+Fortschritt je Übung. Keine Note für die Person.
 
 **Zielgruppe:** Menschen ab 16, die zu Hause oder im Studio trainieren und wissen wollen, ob ihre Technik sauber ist
 (Kniebeuge, Kreuzheben, Liegestütz, Unterarmstütz, Ausfallschritt, Schulterdrücken).
@@ -19,20 +20,24 @@ Merksatz und Korrektur-Übung, Fortschritt je Übung.
 ## Eigener Nutzen
 - **Gelenkwinkel echt gemessen:** Das iPhone erkennt Schulter, Ellbogen, Handgelenk, Hüfte, Knie und Knöchel selbst
   (Apple-Bilderkennung, bleibt auf dem Gerät) und rechnet die Winkel aus. Das Ergebnis zeigt das Foto mit Skelett und
-  Winkeln, je Winkel einen Zielbereich (grün/orange/rot). Bei Fotos von vorn oder wenn nichts erkannt wird, schätzt die KI,
-  und die App schreibt dazu „geschätzt“.
+  Winkeln, je Winkel einen Zielbereich (grün/orange/rot). Winkel stehen gerundet als Bereich da („etwa 85–95°“).
+  Bei Fotos von vorn oder wenn nichts sicher erkannt wird, gibt es keine Gradzahl, nur die Einschätzung in Worten.
 - **Zielbereiche je Übung** für die fotografierte Position (z. B. tiefster Punkt der Kniebeuge), in der App hinterlegt.
-- **Fehlerliste mit Korrektur:** bis zu vier Fehler, nach Wichtigkeit, je mit Grund, Merksatz und einer Übung zum Korrigieren.
-  Ein großer Merksatz „Für deinen nächsten Satz“.
+- **Fehlerliste mit Korrektur:** höchstens drei Fehlerbilder, nach Wichtigkeit, je mit Grund, Merksatz, Übung zum
+  Korrigieren und Sicherheitsstufe der KI. Das erste ist als „Das zuerst ändern“ markiert. Das Ergebnis nennt den
+  beurteilten Moment (z. B. „tiefster Punkt“) und bietet „In einer Woche wieder prüfen“ als Erinnerung an.
 - **Korrekturen-Bereich:** offene Fehler aller Übungen, „Heute geübt“ abhaken, Wochenziel, behobene Fehler
   (verschwinden in der neuen Aufnahme).
-- **Fortschritt je Übung:** Punkte-Verlauf als Kurve, Bestwert, Veränderung seit Start, häufigste Fehler, alle Aufnahmen.
+- **Fortschritt je Übung:** Zahl der Fehlerbilder als Kurve, wenigste, weniger seit Start, häufigste Fehler, alle Aufnahmen.
 - **Aus Video prüfen:** kurzes Video aus der Mediathek; das iPhone wertet bis zu 80 Standbilder aus, findet die
-  entscheidende Position (z. B. tiefster Punkt), misst die Winkel über die ganze Bewegung und zählt Wiederholungen.
+  entscheidende Position (z. B. tiefster Punkt) und die Startposition davor, misst die Winkel über die ganze Bewegung
+  und zählt Wiederholungen.
   Das Video verlässt das iPhone nie. Immer gratis. Die KI-Fehlerliste braucht weiterhin ein Foto.
 - **Zwei Positionen beim Foto:** entscheidende Position, optional Startposition und Blick von vorn.
 - **Vorher/Nachher** je Übung nebeneinander mit gespeichertem Skelett.
-- **Übung wählen vor der Kamera** mit Aufbau-Hilfe (seitlich, Hüfthöhe, 2–3 m) und der genauen Position, die fotografiert wird.
+- **Startseite zeigt beide Wege** (Foto und Aus Video) gleich groß.
+- **Übung wählen vor der Kamera** mit Aufbau-Hilfe und Linien-Skizze je Übung (seitlich, Hüfthöhe, 2–3 m) und der genauen Position.
+- **Fragebogen kurz:** Alter, Übungen, Erfahrung, Schmerzen. Die Erfahrung steuert die Erklärung der KI und steht im Ergebnis.
 - 4-Wochen-Technikplan als Zeitleiste: Ausgangs-Aufnahme → Korrekturen üben → Nach-Aufnahme → Fehler behoben → Block geschafft.
 - Erinnerungen: täglich Korrektur üben, samstags neu prüfen.
 

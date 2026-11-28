@@ -8,7 +8,6 @@ struct TechniqueAnalysis: Codable, Equatable {
     var exercise: String
     var view: String
     var phase: String
-    var score: Int
     var confidence: String
     var summary: String
     var angles: [AngleReading]
@@ -20,17 +19,14 @@ struct TechniqueAnalysis: Codable, Equatable {
     var safetyNote: String
 
     enum CodingKeys: String, CodingKey {
-        case usable, issue, exercise, view, phase, score, confidence, summary, angles, faults, strengths
+        case usable, issue, exercise, view, phase, confidence, summary, angles, faults, strengths
         case mainCue = "main_cue", changeVsPrevious = "change_vs_previous", painFlag = "pain_flag", safetyNote = "safety_note"
     }
 
     /// Nur ein brauchbares Foto zählt als Analyse.
     var isUsable: Bool { usable && issue == "none" }
 
-    /// Punktzahl, sicher zwischen 0 und 100.
-    var clampedScore: Int { min(max(score, 0), 100) }
-
-    /// Fehler nach Wichtigkeit sortiert (hoch zuerst), höchstens vier.
+    /// Fehler nach Wichtigkeit sortiert (hoch zuerst), höchstens drei: lieber wenige klare Hinweise als eine lange Liste.
     var sortedFaults: [TechniqueFault] {
         Array(faults.enumerated()
             .sorted { lhs, rhs in
@@ -39,7 +35,7 @@ struct TechniqueAnalysis: Codable, Equatable {
                     : lhs.offset < rhs.offset
             }
             .map(\.element)
-            .prefix(4))
+            .prefix(3))
     }
 
     func aiAngle(_ joint: Joint) -> AngleReading? {
@@ -62,9 +58,11 @@ struct TechniqueFault: Codable, Equatable, Identifiable {
     var why: String
     var cue: String
     var drill: String
+    /// Wie sicher die KI bei diesem Fehlerbild ist: "high", "medium" oder "low".
+    var confidence: String
 
     enum CodingKeys: String, CodingKey {
-        case code, title, severity, bodyPart = "body_part", why, cue, drill
+        case code, title, severity, bodyPart = "body_part", why, cue, drill, confidence
     }
 
     var severityRank: Int {
@@ -87,30 +85,33 @@ struct AngleResult: Identifiable, Equatable {
     let comment: String
 
     var status: AngleStatus? { check?.status(for: degrees) }
+
+    /// Gerundeter Bereich statt Scheingenauigkeit, z. B. "85–95°".
+    var rangeText: String {
+        let range = TechniqueMath.displayRange(degrees)
+        return "\(range.low)–\(range.high)°"
+    }
 }
 
 /// Reine Rechenlogik rund um ein Ergebnis (testbar ohne Ansichten).
 enum TechniqueMath {
-    /// Führt eigene Messung und KI-Schätzung zusammen. Gemessene Winkel zählen nur bei Blick von der Seite,
-    /// weil Winkel auf einem Foto von vorn verzerrt sind.
+    /// Winkel für die Anzeige: nur auf dem iPhone gemessene, und nur bei Blick von der Seite,
+    /// weil Winkel auf einem Foto von vorn verzerrt sind. Ohne Messung gibt es keine Gradzahl (keine Scheingenauigkeit),
+    /// dann stehen nur die Fehlerbilder in Worten da.
     static func combine(analysis: TechniqueAnalysis, measured: [Joint: Double], exercise: Exercise) -> [AngleResult] {
-        let useMeasured = analysis.view == "side"
-        var results: [AngleResult] = []
-        for check in exercise.checks {
-            let ai = analysis.aiAngle(check.joint)
-            if useMeasured, let value = measured[check.joint] {
-                results.append(AngleResult(joint: check.joint, degrees: value.rounded(), measured: true, check: check, comment: ai?.comment ?? ""))
-            } else if let ai, ai.degrees > 0 {
-                results.append(AngleResult(joint: check.joint, degrees: ai.degrees, measured: false, check: check, comment: ai.comment))
+        guard analysis.view == "side" else { return [] }
+        return exercise.checks.compactMap { check in
+            measured[check.joint].map { value in
+                AngleResult(joint: check.joint, degrees: value.rounded(), measured: true, check: check,
+                            comment: analysis.aiAngle(check.joint)?.comment ?? "")
             }
         }
-        // Weitere Winkel, die die KI für wichtig hält, ohne Zielbereich.
-        for reading in analysis.angles {
-            guard let joint = Joint(rawValue: reading.joint), exercise.check(for: joint) == nil, reading.degrees > 0,
-                  !results.contains(where: { $0.joint == joint }) else { continue }
-            results.append(AngleResult(joint: joint, degrees: reading.degrees, measured: false, check: nil, comment: reading.comment))
-        }
-        return results
+    }
+
+    /// Winkel für die Anzeige auf 5 Grad gerundet, als Bereich ±5 Grad (z. B. "80–90°").
+    static func displayRange(_ degrees: Double) -> (low: Int, high: Int) {
+        let center = Int((degrees / 5).rounded()) * 5
+        return (max(center - 5, 0), min(center + 5, 180))
     }
 
     /// Wie viele Winkel mit Zielbereich im grünen Bereich liegen.
@@ -119,15 +120,6 @@ enum TechniqueMath {
         return (rated.filter { $0.status == .ok }.count, rated.count)
     }
 
-    /// Kurzes Urteil zur Punktzahl.
-    static func gradeKey(_ score: Int) -> String {
-        switch score {
-        case 90...: return "grade.clean"
-        case 70..<90: return "grade.good"
-        case 50..<70: return "grade.faults"
-        default: return "grade.basics"
-        }
-    }
 }
 
 /// Eine gespeicherte Technik-Aufnahme. Foto und Werte liegen nur auf dem iPhone.
@@ -152,12 +144,13 @@ final class TechniqueCheck {
          pose: BodyPose? = nil, poseAspect: Double = 0, hits: (inside: Int, total: Int) = (0, 0)) {
         self.date = date
         self.exercise = exercise
-        self.score = analysis.clampedScore
+        // Anteil der gemessenen Winkel im Ziel in Prozent (0, wenn nichts gemessen wurde).
+        self.score = hits.total > 0 ? Int((Double(hits.inside) / Double(hits.total) * 100).rounded()) : 0
         self.photo = photo
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.poseData = pose.flatMap { try? JSONEncoder().encode($0) }
         self.poseAspect = poseAspect
-        self.faultCodes = analysis.faults.map(\.code).joined(separator: ",")
+        self.faultCodes = analysis.sortedFaults.map(\.code).joined(separator: ",")
         self.anglesInside = hits.inside
         self.anglesTotal = hits.total
     }
@@ -171,6 +164,9 @@ final class TechniqueCheck {
         guard let poseData else { return nil }
         return try? JSONDecoder().decode(BodyPose.self, from: poseData)
     }
+
+    /// Zahl der Fehlerbilder in dieser Aufnahme (weniger ist besser).
+    var faultCount: Int { codes.count }
 
     var codes: [String] {
         faultCodes.split(separator: ",").map(String.init).filter { !$0.isEmpty }
@@ -200,15 +196,17 @@ struct FaultStatus: Identifiable, Equatable {
     let seen: Int
 }
 
-/// Kennzahlen je Übung.
+/// Kennzahlen je Übung, gezählt in Fehlerbildern (weniger ist besser). Bewusst keine Note für die Person.
 struct ExerciseStats: Equatable {
     let count: Int
-    let best: Int
+    /// Wenigste Fehlerbilder in einer Aufnahme.
+    let fewest: Int
     let last: Int
     let first: Int
     let lastDate: Date?
 
-    var delta: Int { last - first }
+    /// Wie viele Fehlerbilder weniger als bei der ersten Aufnahme.
+    var fewerThanStart: Int { first - last }
 }
 
 /// Auswertung des Verlaufs (testbar ohne Ansichten).
@@ -217,8 +215,8 @@ enum ProgressMath {
     static func stats(for exercise: String, in checks: [TechniqueCheck]) -> ExerciseStats? {
         let own = checks.filter { $0.exercise == exercise }.sorted { $0.date < $1.date }
         guard let first = own.first, let last = own.last else { return nil }
-        return ExerciseStats(count: own.count, best: own.map(\.score).max() ?? 0, last: last.score,
-                             first: first.score, lastDate: last.date)
+        return ExerciseStats(count: own.count, fewest: own.map(\.faultCount).min() ?? 0, last: last.faultCount,
+                             first: first.faultCount, lastDate: last.date)
     }
 
     /// Fehler aus der jüngsten Aufnahme je Übung: daran wird gerade gearbeitet.

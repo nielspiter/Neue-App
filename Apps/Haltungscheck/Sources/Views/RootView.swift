@@ -212,7 +212,7 @@ struct ExercisePickerSheet: View {
                         .background(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Circle())
                     Spacer()
                     if let last {
-                        Text("\(last.score)").font(.subheadline.weight(.bold).monospacedDigit()).foregroundStyle(.secondary)
+                        FaultCountBadge(count: last.faultCount, size: 30)
                     }
                 }
                 Text(exercise.title).font(theme.font(.headline)).foregroundStyle(.primary)

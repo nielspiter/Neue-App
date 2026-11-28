@@ -25,7 +25,7 @@ struct ProfileScreen: View {
     private var planSection: some View {
         if let plan = planStore.plan {
             Section {
-                LabeledContent(T("profile.goal"), value: plan.goal.title)
+                LabeledContent(T("profile.experience"), value: plan.experienceTitle)
                 Stepper(value: Binding(
                     get: { plan.sessionsPerWeek },
                     set: { planStore.plan?.sessionsPerWeek = $0 }

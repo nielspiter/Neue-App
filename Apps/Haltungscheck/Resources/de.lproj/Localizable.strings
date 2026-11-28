@@ -45,7 +45,6 @@
 "severity.high" = "Wichtig";
 "severity.medium" = "Mittel";
 "severity.low" = "Klein";
-"score.a11y" = "Technik-Punkte %d von 100";
 
 /* Kamera */
 "scan.button" = "Übung prüfen";
@@ -75,15 +74,14 @@
 "result.photo.a11y" = "Dein Foto mit erkannten Gelenkpunkten und Winkeln";
 "result.angles" = "Gelenkwinkel";
 "result.hits" = "%d von %d im Ziel";
-"result.noPose" = "Die Gelenkpunkte konnten auf dem iPhone nicht sicher erkannt werden. Die Winkel sind deshalb geschätzt.";
+"result.noPose" = "Die Gelenkpunkte wurden auf dem iPhone nicht sicher erkannt. Deshalb stehen hier keine Gradzahlen, nur die Einschätzung in Worten.";
 "result.faults" = "Was du verbessern kannst";
-"result.noFaults" = "Keine Fehler gefunden. Saubere Position!";
+"result.noFaults" = "In diesem Moment kein Fehlerbild erkannt. Das gilt nur für die gezeigte Position, nicht für die ganze Bewegung.";
 "result.strengths" = "Das machst du schon gut";
 "result.change" = "Im Vergleich zum letzten Mal";
 "result.cue" = "Für deinen nächsten Satz";
-"result.delta" = "%@ seit letztem Mal";
 "result.otherExercise" = "Erkannt wurde: %@";
-"result.estimate" = "Winkel und Punkte sind Schätzungen aus einem einzelnen Foto. Eine Position zeigt nicht die ganze Bewegung.";
+"result.estimate" = "Winkel sind auf dem iPhone gemessen und auf 5 Grad gerundet. Die Fehlerbilder sind eine Einschätzung der KI für den gezeigten Moment. Ein Foto zeigt nicht die ganze Bewegung.";
 "result.notCounted" = "Diese Aufnahme zählt nicht als Analyse.";
 "result.retake" = "Neues Foto";
 "result.save" = "Im Verlauf speichern";
@@ -91,10 +89,6 @@
 "confidence.high" = "Sicher";
 "confidence.medium" = "Recht sicher";
 "confidence.low" = "Unsicher";
-"grade.clean" = "Sehr sauber";
-"grade.good" = "Gut, kleine Fehler";
-"grade.faults" = "Klare Baustellen";
-"grade.basics" = "Erst die Grundlagen";
 "issue.no_person" = "Keine Person zu sehen";
 "issue.several" = "Bitte nur eine Person im Bild";
 "issue.underage" = "Haltungscheck ist ab 16 Jahren";
@@ -112,7 +106,7 @@
 /* Training */
 "train.greeting" = "Eine saubere Wiederholung ist mehr wert als zehn schnelle.";
 "train.first.title" = "Deine erste Aufnahme";
-"train.first.body" = "Fotografiere eine Übung von der Seite. Du bekommst Gelenkwinkel, Fehler und einen Merksatz für den nächsten Satz.";
+"train.first.body" = "Fotografiere eine Übung von der Seite oder nimm ein kurzes Video. Du bekommst Gelenkwinkel, die wichtigsten Fehler und einen Merksatz für den nächsten Satz.";
 "train.first.cta" = "Erste Übung prüfen";
 "train.focus" = "Heute üben";
 "train.focus.all" = "Alle Korrekturen";
@@ -149,10 +143,8 @@
 "progress.notYet" = "Noch keine Aufnahme.";
 "progress.oneMore" = "Noch eine Aufnahme, dann siehst du deinen Verlauf.";
 "chart.date" = "Datum";
-"chart.score" = "Punkte";
-"detail.last" = "Zuletzt";
-"detail.best" = "Bestwert";
-"detail.delta" = "Seit Start";
+"detail.last" = "Fehlerbilder zuletzt";
+"detail.delta" = "Weniger seit Start";
 "detail.frequent" = "Häufigste Fehler";
 "detail.times" = "%d×";
 "detail.history" = "Alle Aufnahmen";
@@ -179,7 +171,7 @@
 "plan.building.2" = "Zielwinkel je Übung geladen";
 "plan.building.3" = "Wochenziel festgelegt";
 "plan.title" = "Dein 4-Wochen-Technikplan";
-"plan.subtitle" = "Ziel: %@. Saubere Technik bis %@.";
+"plan.subtitle" = "Stufe: %@. Saubere Technik bis %@.";
 "plan.exercises" = "Übungen";
 "plan.drills" = "Korrekturen/Woche";
 "plan.weeks" = "Wochen";
@@ -201,16 +193,10 @@
 "badge.first_check.d" = "Die erste Übung geprüft.";
 "badge.three_exercises" = "Allrounder";
 "badge.three_exercises.d" = "Drei verschiedene Übungen geprüft.";
-"badge.score_80" = "Saubere Form";
-"badge.score_80.d" = "80 Punkte oder mehr erreicht.";
-"badge.score_90" = "Lehrbuch";
-"badge.score_90.d" = "90 Punkte oder mehr erreicht.";
 "badge.fault_fixed" = "Fehler behoben";
 "badge.fault_fixed.d" = "Ein Fehler ist in der neuen Aufnahme verschwunden.";
 "badge.drills_10" = "Dranbleiber";
 "badge.drills_10.d" = "Zehnmal eine Korrektur geübt.";
-"badge.plus_15" = "Plus 15";
-"badge.plus_15.d" = "Bei einer Übung 15 Punkte besser als beim Start.";
 "badge.all_green" = "Alles im Ziel";
 "badge.all_green.d" = "Alle Winkel einer Aufnahme im Zielbereich.";
 
@@ -316,7 +302,7 @@
 "scan.extra.start" = "Jetzt die Startposition";
 "scan.extra.start.hint" = "Optional: von der Seite, oben vor der Bewegung. So sieht die KI mehr von der Bewegung.";
 "paywall.b.video" = "Video-Auswertung auf dem iPhone, immer gratis";
-"privacy.photo" = "Das Foto wird nur zur Auswertung kurz an den KI-Dienst übertragen und dort nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"privacy.photo" = "Ein Standbild wird zur Auswertung kurz übertragen und nicht gespeichert. Dein Video und alles andere bleiben auf dem iPhone.";
 "picker.video" = "Aus Video prüfen";
 "picker.video.loading" = "Video wird geladen …";
 "picker.video.d" = "Das Video bleibt auf deinem iPhone und wird nur dort ausgewertet.";
@@ -327,8 +313,6 @@
 "video.fail.tip" = "Film von der Seite, auf Hüfthöhe, zwei bis drei Meter entfernt, mit dem ganzen Körper im Bild und gutem Licht.";
 "video.photoInstead" = "Foto mit KI-Fehlerliste machen";
 "video.keyframe" = "Standbild bei %@ s";
-"video.score" = "Winkel-Punkte";
-"video.score.d" = "Wie viele Zielwinkel in der entscheidenden Position stimmen. Auf deinem iPhone gemessen.";
 "video.frames" = "%d Bilder ausgewertet";
 "video.reps" = "%d Wiederholungen";
 "video.angles" = "Entscheidende Position";
@@ -338,7 +322,7 @@
 "video.findings" = "Gemessen außerhalb des Ziels";
 "video.finding.high" = "%@ über dem Zielbereich";
 "video.finding.low" = "%@ unter dem Zielbereich";
-"video.finding.d" = "Gemessen %d°, Ziel etwa %d–%d°.";
+"video.finding.d" = "Gemessen etwa %d–%d°, Ziel etwa %d–%d°.";
 "video.ai.title" = "Fehler mit Merksatz und Übung";
 "video.ai.body" = "Die Video-Messung zeigt Winkel, aber keine Ursachen wie runden Rücken oder einknickende Knie. Für die Fehlerliste mit Merksatz mach ein Foto. %@";
 "video.privacy" = "Das Video wurde nur auf deinem iPhone ausgewertet und nirgends hingeschickt. Winkel aus einem Video sind Messungen aus 2D-Bildern, keine medizinischen Werte.";
@@ -347,3 +331,44 @@
 "detail.compare.first" = "Erste Aufnahme";
 "detail.compare.latest" = "Letzte Aufnahme";
 "detail.video" = "Video";
+"badge.one_fault" = "Fast sauber";
+"badge.one_fault.d" = "Eine Aufnahme mit höchstens einem Fehlerbild.";
+"badge.no_fault" = "Kein Fehlerbild";
+"badge.no_fault.d" = "Eine Aufnahme ganz ohne erkanntes Fehlerbild.";
+"badge.two_fewer" = "Zwei weniger";
+"badge.two_fewer.d" = "Bei einer Übung zwei Fehlerbilder weniger als beim Start.";
+"angle.about" = "etwa %@";
+"result.first" = "Das zuerst ändern";
+"fault.conf.high" = "KI ziemlich sicher";
+"fault.conf.medium" = "KI eher sicher";
+"fault.conf.low" = "KI unsicher";
+"faultcount.a11y" = "%d Fehlerbilder";
+"result.clean" = "Kein Fehlerbild erkannt";
+"result.toImprove" = "%d Dinge zum Verbessern";
+"result.judged" = "Beurteilt: %@";
+"result.fewer" = "%d weniger als zuletzt";
+"result.more" = "%d mehr als zuletzt";
+"phase.start" = "Startposition";
+"phase.bottom" = "tiefster Punkt";
+"phase.middle" = "Mitte der Bewegung";
+"phase.top" = "oberster Punkt";
+"phase.hold" = "Haltung";
+"phase.unclear" = "Moment unklar";
+"result.remind" = "In einer Woche wieder prüfen";
+"result.remind.set" = "Erinnerung in 7 Tagen gesetzt";
+"rem.recheckOne" = "Eine Woche ist um: Prüfe deine %@ noch einmal und sieh, ob der Merksatz wirkt.";
+"chart.faults" = "Fehlerbilder";
+"detail.fewest" = "Wenigste";
+"video.start" = "Startposition";
+"video.start.d" = "Bei %@ Sekunden, zum Vergleich mit dem entscheidenden Moment.";
+"video.head.clean" = "Alle Zielwinkel passen";
+"video.head.count" = "%d Winkel außerhalb des Ziels";
+"video.head.d" = "Auf deinem iPhone gemessen, Winkel auf 5 Grad gerundet. Keine Note für dich, nur was du ändern kannst.";
+"way.photo" = "Foto";
+"way.photo.d" = "Gelenkwinkel plus Fehlerliste mit Merksatz von der KI.";
+"way.video" = "Aus Video";
+"way.video.d" = "Ganze Bewegung, Wiederholungen. Bleibt komplett auf dem iPhone, gratis.";
+"result.notSide" = "Von vorn oder schräg sind Winkel auf dem Foto verzerrt. Deshalb stehen hier keine Gradzahlen, nur die Einschätzung in Worten.";
+"result.faults.kind" = "Einschätzung";
+"profile.experience" = "Erfahrung";
+"result.forLevel" = "Erklärt für: %@";

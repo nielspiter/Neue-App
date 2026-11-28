@@ -60,7 +60,7 @@ struct PlanRevealView: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("plan.title")).font(theme.heading(.largeTitle))
-                    Text(T("plan.subtitle", plan.goal.title, plan.blockEnd.formatted(.dateTime.day().month(.wide))))
+                    Text(T("plan.subtitle", plan.experienceTitle, plan.blockEnd.formatted(.dateTime.day().month(.wide))))
                         .font(theme.font(.title3))
                         .foregroundStyle(.secondary)
                 }

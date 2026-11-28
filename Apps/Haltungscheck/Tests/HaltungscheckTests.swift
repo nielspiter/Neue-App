@@ -36,8 +36,12 @@ final class HaltungscheckTests: XCTestCase {
     func testFaultsSortedBySeverity() throws {
         var analysis = try demo()
         analysis.faults.append(TechniqueFault(code: "rounded_back", title: "Rücken rund", severity: "high", bodyPart: "",
-                                              why: "", cue: "", drill: ""))
+                                              why: "", cue: "", drill: "", confidence: "high"))
         XCTAssertEqual(analysis.sortedFaults.map(\.code), ["rounded_back", "knees_cave_in", "heels_lift"])
+        XCTAssertEqual(analysis.faults.first?.confidence, "high")
+        // Höchstens drei Fehlerbilder: lieber wenige klare Hinweise.
+        analysis.faults.append(TechniqueFault(code: "extra", title: "", severity: "low", bodyPart: "", why: "", cue: "", drill: "", confidence: "low"))
+        XCTAssertEqual(analysis.sortedFaults.count, 3)
     }
 
     func testAngleMathRightAngle() {
@@ -79,34 +83,44 @@ final class HaltungscheckTests: XCTestCase {
         XCTAssertEqual(check.status(for: 40), .watch)
     }
 
-    func testCombinePrefersMeasuredOnlyFromSide() throws {
+    func testCombineShowsOnlyMeasuredAnglesFromSide() throws {
         var analysis = try demo()
         let measured: [Joint: Double] = [.knee: 120.4]
         let side = TechniqueMath.combine(analysis: analysis, measured: measured, exercise: .squat)
-        XCTAssertEqual(side.first { $0.joint == .knee }?.degrees, 120)
-        XCTAssertEqual(side.first { $0.joint == .knee }?.measured, true)
-        XCTAssertEqual(side.first { $0.joint == .hip }?.measured, false)
-
+        XCTAssertEqual(side.map(\.joint), [.knee])
+        XCTAssertEqual(side.first?.degrees, 120)
+        XCTAssertEqual(side.first?.measured, true)
+        // Ohne Messung keine Gradzahl, von vorn gar keine.
         analysis.view = "front"
-        let front = TechniqueMath.combine(analysis: analysis, measured: measured, exercise: .squat)
-        XCTAssertEqual(front.first { $0.joint == .knee }?.degrees, 85)
-        XCTAssertEqual(front.first { $0.joint == .knee }?.measured, false)
-        XCTAssertEqual(TechniqueMath.hits(front).inside, 3)
-        XCTAssertEqual(TechniqueMath.hits(front).total, 3)
+        XCTAssertTrue(TechniqueMath.combine(analysis: analysis, measured: measured, exercise: .squat).isEmpty)
     }
 
-    func testGrades() {
-        XCTAssertEqual(TechniqueMath.gradeKey(95), "grade.clean")
-        XCTAssertEqual(TechniqueMath.gradeKey(78), "grade.good")
-        XCTAssertEqual(TechniqueMath.gradeKey(60), "grade.faults")
-        XCTAssertEqual(TechniqueMath.gradeKey(30), "grade.basics")
+    func testAnglesShownAsRoundedRange() {
+        XCTAssertEqual(TechniqueMath.displayRange(87.3).low, 80)
+        XCTAssertEqual(TechniqueMath.displayRange(87.3).high, 90)
+        XCTAssertEqual(TechniqueMath.displayRange(178).high, 180)
+        XCTAssertEqual(TechniqueMath.displayRange(2).low, 0)
+        let result = AngleResult(joint: .knee, degrees: 92, measured: true, check: nil, comment: "")
+        XCTAssertEqual(result.rangeText, "85–95°")
     }
 
-    private func check(_ exercise: String, daysAgo: Int, score: Int, faults: [String]) -> TechniqueCheck {
+    func testDemoPosesForAllExercises() {
+        // Jede Übung hat eine Skizze, die zur eigenen Position passt.
+        for exercise in [Exercise.squat, .deadlift, .lunge, .overheadPress] {
+            let measured = AngleMath.measure(DemoArt.pose(for: exercise), aspect: DemoArt.aspect)
+            for check in exercise.checks {
+                let value = measured[check.joint]
+                XCTAssertNotNil(value, "\(exercise) \(check.joint)")
+                XCTAssertNotEqual(value.map(check.status(for:)), .fix, "\(exercise) \(check.joint) = \(value ?? -1)")
+            }
+        }
+    }
+
+    private func check(_ exercise: String, daysAgo: Int, faults: [String]) -> TechniqueCheck {
         let analysis = TechniqueAnalysis(
-            usable: true, issue: "none", exercise: exercise, view: "side", phase: "bottom", score: score,
+            usable: true, issue: "none", exercise: exercise, view: "side", phase: "bottom",
             confidence: "medium", summary: "", angles: [],
-            faults: faults.map { TechniqueFault(code: $0, title: $0, severity: "medium", bodyPart: "", why: "", cue: "", drill: "") },
+            faults: faults.map { TechniqueFault(code: $0, title: $0, severity: "medium", bodyPart: "", why: "", cue: "", drill: "", confidence: "medium") },
             strengths: [], mainCue: "", changeVsPrevious: "", painFlag: false, safetyNote: ""
         )
         let date = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now)!
@@ -117,14 +131,16 @@ final class HaltungscheckTests: XCTestCase {
 
     func testProgressStatsAndFixedFaults() {
         let checks = [
-            check("squat", daysAgo: 20, score: 58, faults: ["knees_cave_in", "heels_lift"]),
-            check("squat", daysAgo: 2, score: 80, faults: ["knees_cave_in"]),
-            check("pushup", daysAgo: 5, score: 70, faults: ["hips_sag"])
+            check("squat", daysAgo: 20, faults: ["knees_cave_in", "heels_lift"]),
+            check("squat", daysAgo: 2, faults: ["knees_cave_in"]),
+            check("pushup", daysAgo: 5, faults: ["hips_sag"])
         ]
         let stats = ProgressMath.stats(for: "squat", in: checks)
         XCTAssertEqual(stats?.count, 2)
-        XCTAssertEqual(stats?.delta, 22)
-        XCTAssertEqual(stats?.best, 80)
+        XCTAssertEqual(stats?.first, 2)
+        XCTAssertEqual(stats?.last, 1)
+        XCTAssertEqual(stats?.fewest, 1)
+        XCTAssertEqual(stats?.fewerThanStart, 1)
         XCTAssertNil(ProgressMath.stats(for: "plank", in: checks))
 
         XCTAssertEqual(ProgressMath.fixedFaults(checks).map(\.fault.code), ["heels_lift"])
@@ -157,9 +173,9 @@ final class HaltungscheckTests: XCTestCase {
         let plan = TechniquePlan.make(from: OnboardingAnswers(values: ["exercises": "squat,pushup", "sessions": "2"]),
                                       now: Calendar.current.date(byAdding: .day, value: -30, to: .now)!)
         let checks = [
-            check("squat", daysAgo: 20, score: 58, faults: ["heels_lift"]),
-            check("squat", daysAgo: 2, score: 80, faults: []),
-            check("pushup", daysAgo: 5, score: 70, faults: [])
+            check("squat", daysAgo: 20, faults: ["heels_lift"]),
+            check("squat", daysAgo: 2, faults: []),
+            check("pushup", daysAgo: 5, faults: [])
         ]
         let drills = (0..<4).map { _ in DrillLog(exercise: "squat", faultCode: "heels_lift") }
         drills.forEach { container.mainContext.insert($0) }
@@ -168,14 +184,14 @@ final class HaltungscheckTests: XCTestCase {
     }
 
     func testContextForAI() {
-        let previous = check("squat", daysAgo: 7, score: 64, faults: ["knees_cave_in"])
+        let previous = check("squat", daysAgo: 7, faults: ["knees_cave_in"])
         let context = AppRecipe.analysisContext(exercise: .squat, plan: nil, previous: previous)
         XCTAssertEqual(context["exercise"], "squat")
-        XCTAssertEqual(context["previous_score"], "64")
+        XCTAssertNil(context["previous_score"])
         XCTAssertEqual(context["previous_faults"], "knees_cave_in")
         XCTAssertEqual(context["previous_days_ago"], "7")
         // Eine Aufnahme einer anderen Übung wird nicht als Vergleich mitgeschickt.
-        XCTAssertNil(AppRecipe.analysisContext(exercise: .pushup, plan: nil, previous: previous)["previous_score"])
+        XCTAssertNil(AppRecipe.analysisContext(exercise: .pushup, plan: nil, previous: previous)["previous_faults"])
     }
 
     // MARK: Video-Regeln
@@ -209,8 +225,9 @@ final class HaltungscheckTests: XCTestCase {
         let findings = MotionRules.findings(exercise: .squat, key: key, samples: samples)
         XCTAssertEqual(Set(findings.map(\.code)), ["angle_knee_high", "angle_trunk_lean_high"])
         XCTAssertEqual(findings.first { $0.joint == .knee }?.status, .watch)
-        // Knie knapp daneben (halb), Hüfte im Ziel, Oberkörper knapp daneben (halb): 2 von 3.
-        XCTAssertEqual(MotionRules.score(exercise: .squat, key: key), 67)
+        // Startposition: das Standbild vor dem tiefsten Punkt, das am weitesten davon weg ist.
+        XCTAssertEqual(MotionRules.startIndex(samples, exercise: .squat, keyIndex: 2), 0)
+        XCTAssertNil(MotionRules.startIndex(samples, exercise: .squat, keyIndex: 0))
         XCTAssertEqual(MotionRules.range(samples, joint: .knee), 112...170)
     }
 

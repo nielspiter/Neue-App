@@ -59,7 +59,7 @@ struct PoseOverlayImage: View {
             if let status = result.status {
                 Image(systemName: status.symbol).foregroundStyle(.white, status.color)
             }
-            Text("\(Int(result.degrees))°")
+            Text(result.rangeText)
         }
         .font(.caption.weight(.bold).monospacedDigit())
         .foregroundStyle(.white)
@@ -86,7 +86,7 @@ struct AngleRow: View {
                         .foregroundStyle(result.measured ? theme.accent : .secondary)
                 }
                 Spacer()
-                Text("\(Int(result.degrees))°").font(theme.heading(.title3).monospacedDigit())
+                Text(T("angle.about", result.rangeText)).font(theme.heading(.title3).monospacedDigit())
                 if let status = result.status {
                     Image(systemName: status.symbol).foregroundStyle(status.color).font(.title3)
                 }
@@ -135,6 +135,11 @@ struct FaultCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
+                if index == 1 {
+                    Label(T("result.first"), systemImage: "1.circle.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(theme.accent)
+                }
                 HStack(alignment: .top, spacing: 10) {
                     if let index {
                         Text("\(index)")
@@ -150,7 +155,10 @@ struct FaultCard: View {
                         }
                     }
                     Spacer(minLength: 0)
-                    SeverityTag(severity: fault.severity)
+                    VStack(alignment: .trailing, spacing: 4) {
+                        SeverityTag(severity: fault.severity)
+                        Text(confidenceText).font(.caption2).foregroundStyle(.secondary)
+                    }
                 }
                 if !fault.cue.isEmpty {
                     HStack(alignment: .top, spacing: 8) {
@@ -180,6 +188,14 @@ struct FaultCard: View {
                     .disabled(drilledToday)
                 }
             }
+        }
+    }
+
+    private var confidenceText: String {
+        switch fault.confidence {
+        case "high": return T("fault.conf.high")
+        case "low": return T("fault.conf.low")
+        default: return T("fault.conf.medium")
         }
     }
 }
@@ -213,20 +229,25 @@ struct SeverityTag: View {
     }
 }
 
-/// Kleiner Punkte-Ring (0 bis 100).
-struct ScoreRing: View {
+/// Zahl der Fehlerbilder einer Aufnahme (weniger ist besser). Bewusst keine Note für die Person.
+struct FaultCountBadge: View {
     @Environment(\.theme) private var theme
-    let score: Int
+    let count: Int
     var size: CGFloat = 54
 
     var body: some View {
         ZStack {
-            ProgressRing(progress: Double(score) / 100, lineWidth: size / 9)
-            Text("\(score)").font(.system(size: size * 0.32, weight: .bold, design: theme.fontDesign).monospacedDigit())
+            Circle().fill((count == 0 ? Color.green : theme.accent).opacity(0.14))
+            if count == 0 {
+                Image(systemName: "checkmark").font(.system(size: size * 0.38, weight: .bold)).foregroundStyle(.green)
+            } else {
+                Text("\(count)").font(.system(size: size * 0.4, weight: .bold, design: theme.fontDesign).monospacedDigit())
+                    .foregroundStyle(theme.accent)
+            }
         }
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("score.a11y", score))
+        .accessibilityLabel(T("faultcount.a11y", count))
     }
 }
 
@@ -268,9 +289,8 @@ struct SetupGuide: View {
                 Text(T("setup.distance")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Image(systemName: "arrow.left")
                     .foregroundStyle(.secondary)
-                Image(systemName: exercise?.symbol ?? "figure.strengthtraining.functional")
-                    .font(.system(size: 34, weight: .semibold))
-                    .foregroundStyle(theme.accentSecondary)
+                PoseSketch(pose: DemoArt.pose(for: exercise ?? .squat))
+                    .frame(width: 84, height: 112)
             }
             .frame(maxWidth: .infinity)
             step("1.circle.fill", T("setup.1"))
@@ -285,5 +305,30 @@ struct SetupGuide: View {
         } icon: {
             Image(systemName: icon).foregroundStyle(theme.accent)
         }
+    }
+}
+
+/// Kleine Linien-Skizze der Position, die fotografiert wird (Aufbau-Hilfe je Übung).
+struct PoseSketch: View {
+    @Environment(\.theme) private var theme
+    let pose: BodyPose
+
+    var body: some View {
+        Canvas { context, size in
+            func point(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
+            var limbs = Path()
+            for (a, b) in pose.bones where a != pose.head {
+                limbs.move(to: point(a))
+                limbs.addLine(to: point(b))
+            }
+            context.stroke(limbs, with: .color(theme.accentSecondary), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+            if let head = pose.head {
+                let c = point(head)
+                context.fill(Path(ellipseIn: CGRect(x: c.x - 7, y: c.y - 7, width: 14, height: 14)), with: .color(theme.accentSecondary))
+            }
+            let floorY = (max(pose.ankle?.y ?? 0.86, pose.wrist?.y ?? 0) * size.height) + 4
+            context.fill(Path(CGRect(x: 0, y: floorY, width: size.width, height: 2)), with: .color(.secondary.opacity(0.4)))
+        }
+        .accessibilityHidden(true)
     }
 }

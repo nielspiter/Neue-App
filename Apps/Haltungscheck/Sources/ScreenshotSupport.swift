@@ -28,16 +28,16 @@ enum ScreenshotSupport {
             now: start
         )
 
-        let entries: [(exercise: Exercise, days: Int, score: Int, faults: [(String, String)], inside: Int, total: Int)] = [
-            (.squat, -24, 58, [("knees_cave_in", "high"), ("heels_lift", "medium"), ("not_deep_enough", "low")], 1, 3),
-            (.squat, -12, 71, [("knees_cave_in", "medium"), ("heels_lift", "low")], 2, 3),
-            (.squat, -1, 82, [("knees_cave_in", "low")], 3, 3),
-            (.pushup, -20, 64, [("hips_sag", "high"), ("elbows_flare", "medium")], 1, 2),
-            (.pushup, -3, 76, [("elbows_flare", "medium")], 2, 2),
-            (.plank, -10, 88, [("head_drops", "low")], 2, 2)
+        let entries: [(exercise: Exercise, days: Int, faults: [(String, String)], inside: Int, total: Int)] = [
+            (.squat, -24, [("knees_cave_in", "high"), ("heels_lift", "medium"), ("not_deep_enough", "low")], 1, 3),
+            (.squat, -12, [("knees_cave_in", "medium"), ("heels_lift", "low")], 2, 3),
+            (.squat, -1, [("knees_cave_in", "low")], 3, 3),
+            (.pushup, -20, [("hips_sag", "high"), ("elbows_flare", "medium")], 1, 2),
+            (.pushup, -3, [("elbows_flare", "medium")], 2, 2),
+            (.plank, -10, [("head_drops", "low")], 2, 2)
         ]
         for entry in entries {
-            let analysis = DemoData.analysis(exercise: entry.exercise, score: entry.score, faults: entry.faults)
+            let analysis = DemoData.analysis(exercise: entry.exercise, faults: entry.faults)
             let date = calendar.date(byAdding: .day, value: entry.days, to: .now) ?? .now
             let pose = DemoArt.pose(for: entry.exercise)
             let photo = DemoArt.image(pose: pose).jpegData(compressionQuality: 0.8)
@@ -60,10 +60,10 @@ enum ScreenshotSupport {
 
 /// Beispiel-Auswertungen für die Bildschirmfotos.
 enum DemoData {
-    static func analysis(exercise: Exercise, score: Int, faults: [(String, String)]) -> TechniqueAnalysis {
+    static func analysis(exercise: Exercise, faults: [(String, String)]) -> TechniqueAnalysis {
         TechniqueAnalysis(
-            usable: true, issue: "none", exercise: exercise.rawValue, view: "side", phase: "bottom",
-            score: score, confidence: "medium", summary: T("demo.summary"),
+            usable: true, issue: "none", exercise: exercise.rawValue, view: "side", phase: exercise == .plank ? "hold" : "bottom",
+            confidence: "medium", summary: T("demo.summary"),
             angles: [], faults: faults.map { fault($0) }, strengths: [T("demo.strength")],
             mainCue: faults.first.map { localized("demo.f.\($0.0).cue") } ?? "",
             changeVsPrevious: "", painFlag: false, safetyNote: ""
@@ -79,7 +79,8 @@ enum DemoData {
             bodyPart: "",
             why: localized("demo.f.\(code).why"),
             cue: localized("demo.f.\(code).cue"),
-            drill: localized("demo.f.\(code).drill")
+            drill: localized("demo.f.\(code).drill"),
+            confidence: severity == "low" ? "medium" : "high"
         )
     }
 }
@@ -98,7 +99,16 @@ enum DemoArt {
         case .plank:
             return BodyPose(head: p(0.82, 0.62), shoulder: p(0.72, 0.65), elbow: p(0.72, 0.79), wrist: p(0.86, 0.79),
                             hip: p(0.44, 0.67), knee: p(0.28, 0.70), ankle: p(0.12, 0.73))
-        default:
+        case .deadlift:
+            return BodyPose(head: p(0.66, 0.36), shoulder: p(0.58, 0.40), elbow: p(0.58, 0.52), wrist: p(0.58, 0.64),
+                            hip: p(0.34, 0.56), knee: p(0.56, 0.70), ankle: p(0.50, 0.86))
+        case .lunge:
+            return BodyPose(head: p(0.46, 0.20), shoulder: p(0.45, 0.30), elbow: p(0.45, 0.42), wrist: p(0.46, 0.52),
+                            hip: p(0.44, 0.54), knee: p(0.62, 0.56), ankle: p(0.62, 0.84))
+        case .overheadPress:
+            return BodyPose(head: p(0.54, 0.27), shoulder: p(0.50, 0.36), elbow: p(0.52, 0.22), wrist: p(0.53, 0.10),
+                            hip: p(0.49, 0.58), knee: p(0.49, 0.72), ankle: p(0.49, 0.88))
+        case .squat:
             return BodyPose(head: p(0.50, 0.22), shoulder: p(0.46, 0.32), elbow: p(0.62, 0.40), wrist: p(0.76, 0.40),
                             hip: p(0.32, 0.58), knee: p(0.60, 0.62), ankle: p(0.52, 0.86))
         }

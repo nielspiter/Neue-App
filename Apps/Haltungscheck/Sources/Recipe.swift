@@ -96,11 +96,8 @@ enum AppRecipe {
         ]
         if let plan {
             context["experience"] = plan.experience
-            context["equipment"] = plan.equipment
-            context["goal"] = plan.goal.promptText
         }
         if let previous, previous.exercise == exercise.rawValue {
-            context["previous_score"] = String(previous.score)
             context["previous_faults"] = previous.codes.joined(separator: ", ")
             let days = Calendar.current.dateComponents([.day], from: previous.date, to: now).day ?? 0
             context["previous_days_ago"] = String(max(days, 0))
@@ -111,11 +108,11 @@ enum AppRecipe {
     static let badges: [Badge] = [
         Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "camera.viewfinder"),
         Badge(id: "three_exercises", title: T("badge.three_exercises"), detail: T("badge.three_exercises.d"), systemImage: "square.grid.3x1.below.line.grid.1x2"),
-        Badge(id: "score_80", title: T("badge.score_80"), detail: T("badge.score_80.d"), systemImage: "star.circle.fill"),
-        Badge(id: "score_90", title: T("badge.score_90"), detail: T("badge.score_90.d"), systemImage: "crown.fill"),
+        Badge(id: "one_fault", title: T("badge.one_fault"), detail: T("badge.one_fault.d"), systemImage: "star.circle.fill"),
+        Badge(id: "no_fault", title: T("badge.no_fault"), detail: T("badge.no_fault.d"), systemImage: "crown.fill"),
         Badge(id: "fault_fixed", title: T("badge.fault_fixed"), detail: T("badge.fault_fixed.d"), systemImage: "wrench.and.screwdriver.fill"),
         Badge(id: "drills_10", title: T("badge.drills_10"), detail: T("badge.drills_10.d"), systemImage: "repeat.circle.fill"),
-        Badge(id: "plus_15", title: T("badge.plus_15"), detail: T("badge.plus_15.d"), systemImage: "arrow.up.right.circle.fill"),
+        Badge(id: "two_fewer", title: T("badge.two_fewer"), detail: T("badge.two_fewer.d"), systemImage: "arrow.down.right.circle.fill"),
         Badge(id: "all_green", title: T("badge.all_green"), detail: T("badge.all_green.d"), systemImage: "checkmark.seal.fill")
     ]
 
@@ -125,16 +122,13 @@ enum AppRecipe {
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
                 kind: .info(systemImage: "figure.strengthtraining.functional", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
             ),
-            OnboardingQuestion(
-                id: "goal", title: T("q.goal.title"),
-                kind: .choice([
-                    OnboardingOption("strength", title: T("q.goal.strength"), subtitle: T("q.goal.strength.sub"), systemImage: "bolt.fill"),
-                    OnboardingOption("muscle", title: T("q.goal.muscle"), subtitle: T("q.goal.muscle.sub"), systemImage: "dumbbell.fill"),
-                    OnboardingOption("fitness", title: T("q.goal.fitness"), subtitle: T("q.goal.fitness.sub"), systemImage: "heart.fill"),
-                    OnboardingOption("comeback", title: T("q.goal.comeback"), subtitle: T("q.goal.comeback.sub"), systemImage: "arrow.uturn.backward.circle.fill")
-                ])
-            ),
             OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
+            OnboardingQuestion(
+                id: "exercises", title: T("q.exercises.title"), subtitle: T("q.exercises.sub"),
+                kind: .multiChoice(Exercise.allCases.map { exercise in
+                    OnboardingOption(exercise.rawValue, title: exercise.title, systemImage: exercise.symbol)
+                })
+            ),
             OnboardingQuestion(
                 id: "experience", title: T("q.exp.title"),
                 kind: .choice([
@@ -144,39 +138,12 @@ enum AppRecipe {
                 ])
             ),
             OnboardingQuestion(
-                id: "equipment", title: T("q.equipment.title"), subtitle: T("q.equipment.sub"),
-                kind: .choice([
-                    OnboardingOption("home", title: T("q.equipment.home"), subtitle: T("q.equipment.home.sub"), systemImage: "house.fill"),
-                    OnboardingOption("gym", title: T("q.equipment.gym"), subtitle: T("q.equipment.gym.sub"), systemImage: "building.2.fill"),
-                    OnboardingOption("both", title: T("q.equipment.both"), systemImage: "arrow.left.arrow.right")
-                ])
-            ),
-            OnboardingQuestion(
-                id: "exercises", title: T("q.exercises.title"), subtitle: T("q.exercises.sub"),
-                kind: .multiChoice(Exercise.allCases.map { exercise in
-                    OnboardingOption(exercise.rawValue, title: exercise.title, systemImage: exercise.symbol)
-                })
-            ),
-            OnboardingQuestion(
-                id: "sessions", title: T("q.sessions.title"), subtitle: T("q.sessions.sub"),
-                kind: .choice([
-                    OnboardingOption("2", title: T("q.sessions.2"), systemImage: "2.circle.fill"),
-                    OnboardingOption("3", title: T("q.sessions.3"), systemImage: "3.circle.fill"),
-                    OnboardingOption("4", title: T("q.sessions.4"), systemImage: "4.circle.fill"),
-                    OnboardingOption("5", title: T("q.sessions.5"), systemImage: "5.circle.fill")
-                ])
-            ),
-            OnboardingQuestion(
                 id: "pain", title: T("q.pain.title"), subtitle: T("q.pain.sub"),
                 kind: .choice([
                     OnboardingOption("no", title: T("q.pain.no"), systemImage: "checkmark.circle.fill"),
                     OnboardingOption("sometimes", title: T("q.pain.sometimes"), systemImage: "exclamationmark.circle.fill"),
                     OnboardingOption("yes", title: T("q.pain.yes"), subtitle: T("q.pain.yes.sub"), systemImage: "cross.case.fill")
                 ])
-            ),
-            OnboardingQuestion(
-                id: "setup", title: T("q.setup.title"), subtitle: T("q.setup.sub"),
-                kind: .info(systemImage: "iphone", bullets: [T("q.setup.b1"), T("q.setup.b2"), T("q.setup.b3")])
             )
         ]
     }

@@ -90,23 +90,25 @@ struct ExerciseProgressCard: View {
                     Spacer()
                     if let stats = ProgressMath.stats(for: exercise.rawValue, in: checks) {
                         if stats.count > 1 {
-                            Text(stats.delta >= 0 ? "+\(stats.delta)" : "\(stats.delta)")
-                                .font(.subheadline.weight(.bold).monospacedDigit())
-                                .foregroundStyle(stats.delta >= 0 ? Color.green : Color.orange)
+                            if stats.fewerThanStart != 0 {
+                                Text(stats.fewerThanStart > 0 ? T("result.fewer", stats.fewerThanStart) : T("result.more", -stats.fewerThanStart))
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(stats.fewerThanStart > 0 ? Color.green : Color.orange)
+                            }
                         }
-                        Text("\(stats.last)").font(theme.heading(.title3).monospacedDigit())
+                        FaultCountBadge(count: stats.last, size: 34)
                     }
                     Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
                 }
                 if checks.count >= 2 {
                     Chart(checks) { check in
-                        LineMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.score"), check.score))
+                        LineMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.faults"), check.faultCount))
                             .interpolationMethod(.catmullRom)
                             .foregroundStyle(theme.accent)
-                        PointMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.score"), check.score))
+                        PointMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.faults"), check.faultCount))
                             .foregroundStyle(theme.accent)
                     }
-                    .chartYScale(domain: 0...100)
+                    .chartYScale(domain: 0...3)
                     .chartXAxis(.hidden)
                     .chartYAxis(.hidden)
                     .frame(height: 60)
@@ -153,23 +155,23 @@ struct ExerciseDetailView: View {
                 if let stats = ProgressMath.stats(for: exercise.rawValue, in: allChecks) {
                     HStack(spacing: 10) {
                         StatTile(value: "\(stats.last)", label: T("detail.last"), systemImage: "camera.viewfinder")
-                        StatTile(value: "\(stats.best)", label: T("detail.best"), systemImage: "star.fill")
-                        StatTile(value: stats.delta >= 0 ? "+\(stats.delta)" : "\(stats.delta)", label: T("detail.delta"),
-                                 systemImage: "arrow.up.right")
+                        StatTile(value: "\(stats.fewest)", label: T("detail.fewest"), systemImage: "star.fill")
+                        StatTile(value: stats.fewerThanStart > 0 ? "−\(stats.fewerThanStart)" : "\(-stats.fewerThanStart)",
+                                 label: T("detail.delta"), systemImage: "arrow.down.right")
                     }
                     if checks.count >= 2 {
                         Card {
                             Chart(checks) { check in
-                                AreaMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.score"), check.score))
+                                AreaMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.faults"), check.faultCount))
                                     .foregroundStyle(theme.accent.opacity(0.15))
                                     .interpolationMethod(.catmullRom)
-                                LineMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.score"), check.score))
+                                LineMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.faults"), check.faultCount))
                                     .foregroundStyle(theme.accent)
                                     .interpolationMethod(.catmullRom)
-                                PointMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.score"), check.score))
+                                PointMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.faults"), check.faultCount))
                                     .foregroundStyle(theme.accent)
                             }
-                            .chartYScale(domain: 0...100)
+                            .chartYScale(domain: 0...3)
                             .frame(height: 190)
                         }
                     }
@@ -231,7 +233,7 @@ struct ExerciseDetailView: View {
                     Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(.secondary)
                 }
                 Spacer()
-                ScoreRing(score: check.score, size: 38)
+                FaultCountBadge(count: check.faultCount, size: 38)
             }
         }
         .padding(10)
@@ -260,7 +262,7 @@ struct ExerciseDetailView: View {
                 }
             }
             Spacer()
-            ScoreRing(score: check.score, size: 44)
+            FaultCountBadge(count: check.faultCount, size: 44)
         }
         .padding(12)
         .cardSurface()

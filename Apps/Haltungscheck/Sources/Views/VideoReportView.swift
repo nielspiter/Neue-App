@@ -94,7 +94,6 @@ struct VideoReportView: View {
     private func report(_ output: VideoAnalyzer.Output) -> some View {
         let results = results(output)
         let findings = MotionRules.findings(exercise: exercise, key: output.keySample, samples: output.samples)
-        let score = MotionRules.score(exercise: exercise, key: output.keySample)
         let key = MotionRules.key(for: exercise)
         let reps = MotionRules.reps(output.samples.compactMap { $0.angles[key.joint] }, smallest: key.smallest)
         return ScrollView {
@@ -108,13 +107,26 @@ struct VideoReportView: View {
                     }
                     .padding(.top, 8)
 
+                if let startImage = output.startImage, let start = output.startSample {
+                    HStack(alignment: .top, spacing: 12) {
+                        PoseOverlayImage(image: startImage, pose: start.pose, results: [])
+                            .frame(width: 110)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(T("video.start")).font(theme.font(.subheadline, weight: .semibold))
+                            Text(T("video.start.d", String(format: "%.1f", start.time))).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+
                 Card {
                     HStack(spacing: 16) {
-                        ScoreRing(score: score, size: 80)
+                        FaultCountBadge(count: findings.count, size: 72)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(T("video.score")).font(theme.heading(.title3))
-                            Text(T("video.score.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                            HStack(spacing: 6) {
+                            Text(findings.isEmpty ? T("video.head.clean") : T("video.head.count", findings.count)).font(theme.heading(.title3))
+                            Text(T("video.head.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            FlowLayout(spacing: 6) {
                                 InfoPill(T("video.frames", output.samples.count), systemImage: "square.stack.3d.down.right")
                                 if reps > 0 { InfoPill(T("video.reps", reps), systemImage: "repeat") }
                             }
@@ -177,7 +189,7 @@ struct VideoReportView: View {
         }
         .safeAreaInset(edge: .bottom) {
             Button(saved ? T("result.saved") : T("result.save")) {
-                save(output, findings: findings, score: score, results: results)
+                save(output, findings: findings, results: results)
             }
             .buttonStyle(.primary)
             .disabled(saved)
@@ -193,19 +205,20 @@ struct VideoReportView: View {
 
     private func findingDetail(_ finding: MotionFinding) -> String {
         guard let check = finding.check else { return "" }
-        return T("video.finding.d", Int(finding.degrees), Int(check.target.lowerBound), Int(min(check.target.upperBound, 180)))
+        let range = TechniqueMath.displayRange(finding.degrees)
+        return T("video.finding.d", range.low, range.high, Int(check.target.lowerBound), Int(min(check.target.upperBound, 180)))
     }
 
-    private func save(_ output: VideoAnalyzer.Output, findings: [MotionFinding], score: Int, results: [AngleResult]) {
+    private func save(_ output: VideoAnalyzer.Output, findings: [MotionFinding], results: [AngleResult]) {
         guard !saved else { return }
         let analysis = TechniqueAnalysis(
             usable: true, issue: "none", exercise: exercise.rawValue, view: "side", phase: "video",
-            score: score, confidence: "high", summary: T("video.summary"),
+            confidence: "high", summary: T("video.summary"),
             angles: results.map { AngleReading(joint: $0.joint.rawValue, degrees: $0.degrees, comment: "") },
             faults: findings.map { finding in
                 TechniqueFault(code: finding.code, title: findingTitle(finding),
                                severity: finding.status == .fix ? "medium" : "low", bodyPart: "",
-                               why: findingDetail(finding), cue: "", drill: "")
+                               why: findingDetail(finding), cue: "", drill: "", confidence: "high")
             },
             strengths: [], mainCue: "", changeVsPrevious: "", painFlag: false, safetyNote: ""
         )

@@ -8,6 +8,7 @@ struct TechniqueResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
     @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
 
     let images: [UIImage]
@@ -22,6 +23,9 @@ struct TechniqueResultView: View {
     @State private var detecting = true
     @State private var saved = false
     @State private var celebrate = false
+    @State private var reminderSet = false
+    /// Fehlerbilder der vorherigen Foto-Aufnahme, beim Öffnen festgehalten (nach dem Speichern wäre es sonst diese).
+    @State private var previousFaults: Int?
 
     private var exercise: Exercise { Exercise(rawValue: analysis.exercise) ?? chosen }
     private var results: [AngleResult] {
@@ -29,7 +33,8 @@ struct TechniqueResultView: View {
                               exercise: exercise)
     }
     private var previous: TechniqueCheck? { checks.first { $0.exercise == exercise.rawValue } }
-    private var bestBefore: Int? { checks.filter { $0.exercise == exercise.rawValue }.map(\.score).max() }
+    /// Vorherige Foto-Aufnahme derselben Übung (Video-Messungen benennen Fehler anders).
+    private var previousPhoto: TechniqueCheck? { checks.first { $0.exercise == exercise.rawValue && $0.source == "photo" } }
 
     var body: some View {
         ZStack {
@@ -42,6 +47,7 @@ struct TechniqueResultView: View {
         }
         .screenBackground()
         .task {
+            previousFaults = previousPhoto?.faultCount
             if isDemo {
                 let pose = DemoArt.pose(for: exercise)
                 shownImage = DemoArt.image(pose: pose)
@@ -96,6 +102,7 @@ struct TechniqueResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 photo
+                if !isDemo, images.count > 1 { extraPhotos }
                 if analysis.painFlag {
                     PainCard(text: analysis.safetyNote.isEmpty ? T("pain.result") : analysis.safetyNote)
                 }
@@ -111,12 +118,13 @@ struct TechniqueResultView: View {
                             ForEach(results) { AngleRow(result: $0) }
                         }
                     }
-                    if detection == nil, !detecting {
-                        Text(T("result.noPose")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
+                } else if !detecting {
+                    // Keine sichere Messung: keine Gradzahlen, nur die Einschätzung in Worten (Bauvorgabe F3).
+                    Label(analysis.view == "side" ? T("result.noPose") : T("result.notSide"), systemImage: "angle")
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
                 if !analysis.sortedFaults.isEmpty, !analysis.painFlag {
-                    SectionHeader(T("result.faults"), trailing: "\(analysis.sortedFaults.count)")
+                    SectionHeader(T("result.faults"), trailing: T("result.faults.kind"))
                     ForEach(Array(analysis.sortedFaults.enumerated()), id: \.offset) { index, fault in
                         FaultCard(fault: fault, index: index + 1)
                     }
@@ -176,29 +184,65 @@ struct TechniqueResultView: View {
         .padding(.top, 12)
     }
 
+    /// Startposition und Blick von vorn klein unter dem Hauptfoto (Messlatte V4: Start und tiefster Punkt getrennt).
+    private var extraPhotos: some View {
+        HStack(spacing: 10) {
+            ForEach(Array(images.dropFirst().enumerated()), id: \.offset) { index, image in
+                VStack(alignment: .leading, spacing: 4) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                        .frame(width: 96, height: 128)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    Text(index == 0 ? T("scan.extra.start") : T("scan.extra.front"))
+                        .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
     private var hero: some View {
         Card {
             HStack(spacing: 16) {
-                ScoreRing(score: analysis.clampedScore, size: 86)
+                FaultCountBadge(count: analysis.sortedFaults.count, size: 72)
                 VStack(alignment: .leading, spacing: 6) {
                     Label(exercise.title, systemImage: exercise.symbol)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(theme.accent)
-                    Text(localized(TechniqueMath.gradeKey(analysis.clampedScore))).font(theme.heading(.title2))
+                    Text(analysis.sortedFaults.isEmpty ? T("result.clean") : T("result.toImprove", analysis.sortedFaults.count))
+                        .font(theme.heading(.title2))
                     if !analysis.summary.isEmpty {
                         Text(analysis.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     }
-                    HStack(spacing: 6) {
+                    FlowLayout(spacing: 6) {
+                        InfoPill(T("result.judged", phaseText), systemImage: "camera.metering.spot")
                         InfoPill(confidenceText, systemImage: "scope")
-                        if let previous {
-                            let delta = analysis.clampedScore - previous.score
-                            InfoPill(T("result.delta", delta >= 0 ? "+\(delta)" : "\(delta)"),
-                                     systemImage: delta >= 0 ? "arrow.up.right" : "arrow.down.right",
-                                     tint: delta >= 0 ? .green : .orange)
+                        if let plan = planStore.plan {
+                            // Die Erfahrung aus dem Fragebogen steuert, wie die KI erklärt (Messlatte A18).
+                            InfoPill(T("result.forLevel", plan.experienceTitle), systemImage: "person.fill.checkmark")
+                        }
+                        if let previousFaults {
+                            let fewer = previousFaults - analysis.sortedFaults.count
+                            if fewer != 0 {
+                                InfoPill(fewer > 0 ? T("result.fewer", fewer) : T("result.more", -fewer),
+                                         systemImage: fewer > 0 ? "arrow.down.right" : "arrow.up.right",
+                                         tint: fewer > 0 ? .green : .orange)
+                            }
                         }
                     }
                 }
             }
+        }
+    }
+
+    /// Welcher Moment beurteilt wurde (ein Foto zeigt nie die ganze Bewegung).
+    private var phaseText: String {
+        switch analysis.phase {
+        case "start": return T("phase.start")
+        case "bottom": return T("phase.bottom")
+        case "middle": return T("phase.middle")
+        case "top": return T("phase.top")
+        case "hold": return T("phase.hold")
+        default: return T("phase.unclear")
         }
     }
 
@@ -226,6 +270,16 @@ struct TechniqueResultView: View {
                 Button(saved ? T("result.saved") : T("result.save"), action: save)
                     .buttonStyle(.primary)
                     .disabled(saved)
+                if saved, !analysis.painFlag {
+                    Button {
+                        Task { await scheduleRecheck() }
+                    } label: {
+                        Label(reminderSet ? T("result.remind.set") : T("result.remind"),
+                              systemImage: reminderSet ? "bell.badge.fill" : "bell")
+                    }
+                    .buttonStyle(.secondary)
+                    .disabled(reminderSet)
+                }
             }
             HStack(spacing: 18) {
                 Button(T("result.retake"), action: onRetake)
@@ -244,7 +298,7 @@ struct TechniqueResultView: View {
         let thumb = shownImage.flatMap { ImagePrep.resized($0, maxSide: 1200).jpegData(compressionQuality: 0.8) }
         let check = TechniqueCheck(exercise: exercise.rawValue, photo: thumb, analysis: analysis,
                                    pose: detection?.pose, poseAspect: detection?.aspect ?? 0, hits: TechniqueMath.hits(results))
-        let isNewBest = bestBefore.map { analysis.clampedScore > $0 } ?? false
+        let isNewBest = previousFaults.map { analysis.sortedFaults.count < $0 } ?? false
         context.insert(check)
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
@@ -254,5 +308,14 @@ struct TechniqueResultView: View {
             core.notePositiveMoment()
             celebrate = true
         }
+    }
+
+    /// Erinnerung in einer Woche: dieselbe Übung neu prüfen (Messlatte A14).
+    private func scheduleRecheck() async {
+        guard await Reminders.requestPermission() else { return }
+        await Reminders.scheduleOnce(id: "haltungscheck.recheck.\(exercise.rawValue)", afterDays: 7,
+                                     title: "Haltungscheck", body: T("rem.recheckOne", exercise.title))
+        reminderSet = true
+        Haptics.success()
     }
 }
