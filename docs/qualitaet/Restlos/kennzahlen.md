@@ -1,6 +1,6 @@
 # Kennzahlen Restlos
 
-Stand: 2026-11-28 19:44 UTC. 8 von 18 gemessen, 1 unter der Schwelle.
+Stand: 2026-11-28 19:47 UTC. 8 von 18 gemessen, 1 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
