@@ -1,0 +1,294 @@
+/* General */
+"app.name" = "Bauchgefühl";
+"common.close" = "Close";
+"common.done" = "Done";
+"tab.home" = "Today";
+"tab.lexicon" = "Foods";
+"tab.history" = "History";
+"tab.profile" = "Profile";
+
+/* Questions (at most three pages before the first photo) */
+"q.welcome.title" = "Can I eat this?";
+"q.welcome.sub" = "Take a photo of your meal, a package or the menu. Bauchgefühl tells you whether it suits your pregnancy.";
+"q.welcome.b1" = "Traffic light for every ingredient, with the reason and a safe alternative";
+"q.welcome.b2" = "Daily caffeine counter and a reminder for folic acid and iodine";
+"q.welcome.b3" = "Careful, based on public guidance for pregnancy. For questions about your health: ask your midwife or doctor";
+"q.week.title" = "Which week are you in?";
+"q.week.sub" = "We use it to work out your due date. You can enter the exact date in your profile.";
+"q.week.unit" = "weeks";
+"q.diet.title" = "How do you eat?";
+"q.diet.sub" = "So we can suggest fitting tips and safe alternatives.";
+"q.finish" = "Check my first meal";
+"diet.mixed" = "Everything";
+"diet.pescetarian" = "Fish, no meat";
+"diet.vegetarian" = "Vegetarian";
+"diet.vegan" = "Vegan";
+
+/* Camera and analysis */
+"scan.title" = "What would you like to eat?";
+"scan.button" = "Check food";
+"scan.tip.1" = "Get the whole plate, package, label or menu in the picture";
+"scan.tip.2" = "Good light so the ingredients are easy to see";
+"scan.tip.3" = "For cheese and cold cuts, a photo of the label helps";
+"scan.describe" = "Optional: what is it? e.g. \"tiramisu from the bakery\"";
+"scan.extra.label" = "The label too?";
+"scan.extra.label.hint" = "Optional: ingredient list or \"made with raw milk\". Otherwise tap Analyse.";
+"scan.step.1" = "Recognising the food …";
+"scan.step.2" = "Checking every ingredient …";
+"scan.step.3" = "Comparing with the guidance …";
+"scan.step.4" = "Counting caffeine …";
+
+/* Traffic light */
+"verdict.ok" = "Fine";
+"verdict.ok.short" = "Fine";
+"verdict.caution" = "With care";
+"verdict.caution.short" = "Care";
+"verdict.avoid" = "Better not";
+"verdict.avoid.short" = "Better not";
+"verdict.unclear" = "Can't tell for sure";
+"verdict.unclear.short" = "Unclear";
+
+/* Result */
+"result.items.title" = "Ingredients at a glance";
+"result.safe.title" = "How to make it safer";
+"result.check.title" = "Please check yourself";
+"result.good.title" = "Good for you";
+"result.stricter" = "Bauchgefühl rated this more strictly: when in doubt, better be careful.";
+"result.alcohol" = "Contains alcohol";
+"result.caffeine.title" = "Caffeine";
+"result.caffeine.body" = "About %d mg in this serving. Already %d mg today, the recommended maximum is %d mg a day.";
+"result.caffeine.add" = "Add to today's caffeine";
+"result.save" = "Save to history";
+"result.another" = "Check something else";
+"result.retake" = "New photo";
+"result.unusable.title" = "I can't see any food here";
+"result.unusable.body" = "Take a closer photo of the plate, package or label in good light.";
+"result.unusable.free" = "This check didn't cost you anything.";
+"disclaimer.midwife" = "A careful estimate, no guarantee and no medical advice. For questions about your health, ask your midwife or doctor.";
+"disclaimer.sources" = "Based on the guidance of the German network Gesund ins Leben (BZfE), the DGE and the EFSA.";
+"caffeine.a11y" = "Caffeine today %d of %d milligrams";
+
+/* Nutrients */
+"nutrient.folate" = "Folate";
+"nutrient.iodine" = "Iodine";
+"nutrient.iron" = "Iron";
+"nutrient.calcium" = "Calcium";
+"nutrient.omega3" = "Omega-3";
+"nutrient.protein" = "Protein";
+"nutrient.fibre" = "Fibre";
+"nutrient.vitamin_d" = "Vitamin D";
+"nutrient.b12" = "Vitamin B12";
+
+/* Today */
+"week.label" = "Week %d + %d";
+"home.trimester" = "Trimester %d · %d days to your due date";
+"home.progress.a11y" = "Pregnancy progress";
+"home.nodue.title" = "When is your due date?";
+"home.nodue.button" = "Enter due date";
+"home.scan.title" = "Can I eat this?";
+"home.scan.body" = "A photo of the plate, the package or the menu is enough.";
+"home.scan.button" = "Check food";
+"home.lexicon.button" = "Look it up in the list without a photo";
+"home.caffeine.title" = "Caffeine today";
+"home.caffeine.value" = "%d / %d mg";
+"home.caffeine.none" = "No caffeine yet today. Tap a drink to count it.";
+"home.caffeine.left" = "About %d mg left today until the recommended limit.";
+"home.caffeine.over" = "Above the recommended limit of 200 mg. Tomorrow is a new day.";
+"home.caffeine.undo" = "Remove last drink";
+"mg.value" = "%d mg";
+"drink.espresso" = "Espresso";
+"drink.coffee" = "Coffee";
+"drink.cappuccino" = "Cappuccino";
+"drink.blackTea" = "Black tea";
+"drink.greenTea" = "Green tea";
+"drink.cola" = "Cola";
+"drink.chocolate" = "Dark choc";
+"drink.add.a11y" = "Add %@ with %d milligrams";
+"home.supplement.title" = "Folic acid and iodine";
+"home.supplement.open" = "Not ticked off yet today";
+"home.supplement.done" = "Done for today. Well done!";
+"home.supplement.mark" = "Tick off as taken";
+"home.supplement.undo" = "Undo tick";
+"home.supplement.streak" = "%d days in a row";
+"home.tip.title" = "Tip for this week";
+"home.recent" = "Recently checked";
+"home.recent.all" = "See full history";
+
+/* Tips per trimester */
+"tip.t1.1" = "Folic acid matters most now: 400 µg a day are recommended until the end of week 12. Talk to your doctor about taking it.";
+"tip.t1.2" = "You don't need to eat for two. In the first trimester you need no extra calories, but more vitamins.";
+"tip.t1.3" = "Wash fruit and vegetables well and cook meat and eggs through: this protects you from toxoplasmosis and listeria.";
+"tip.t2.1" = "From now on about 250 extra kcal a day are enough, for example a slice of wholegrain bread with cheese and tomato.";
+"tip.t2.2" = "Fish once or twice a week, well cooked: salmon or herring bring omega-3 for your baby's brain.";
+"tip.t2.3" = "Iron is found in pulses, oats and meat. With vitamin C, for example bell pepper, it is absorbed better.";
+"tip.t3.1" = "In the last trimester about 500 extra kcal a day are recommended. Several small meals often feel better.";
+"tip.t3.2" = "You need iodine until you stop breastfeeding. Iodised salt helps; discuss tablets with your doctor.";
+"tip.t3.3" = "Drink plenty: water and unsweetened teas. Vary herbal teas rather than drinking litres of one kind.";
+
+/* Roadmap */
+"road.title" = "Your path through the trimesters";
+"road.t1" = "First trimester (to 12+6)";
+"road.t1.d" = "Folic acid every day, iodine as agreed with your doctor. No extra food needed, but avoid raw foods.";
+"road.t2" = "Second trimester (13+0 to 27+6)";
+"road.t2.d" = "About 250 extra kcal a day. Well-cooked fish once or twice a week.";
+"road.t3" = "Third trimester (from 28+0)";
+"road.t3.d" = "About 500 extra kcal a day, ideally spread over several small meals.";
+"road.after" = "After the birth";
+"road.after.d" = "Keep an eye on iodine while breastfeeding. Much of what is off limits now is allowed again.";
+"road.action" = "Look up foods";
+
+/* Food list */
+"lexicon.search" = "Search foods";
+"lexicon.all" = "All";
+"lexicon.none" = "Not on the list? Just take a photo and Bauchgefühl checks every ingredient.";
+"lexicon.scan" = "Check with a photo";
+"cat.dairy" = "Milk & cheese";
+"cat.meat" = "Meat & cold cuts";
+"cat.fish" = "Fish";
+"cat.eggs" = "Eggs & sweets";
+"cat.drinks" = "Drinks";
+"cat.plants" = "Fruit & veg";
+"lex.rawmilk" = "Raw milk";
+"lex.rawmilk.d" = "Can contain listeria. Only drink it boiled, or choose pasteurised milk.";
+"lex.rawmilkcheese" = "Raw-milk cheese (soft)";
+"lex.rawmilkcheese.d" = "If the label says \"raw milk\", better not. Exception: long-matured hard cheese without the rind.";
+"lex.softcheese" = "Brie, camembert (pasteurised)";
+"lex.softcheese.d" = "From pasteurised milk, eat fresh and without the rind. Baked until hot, it's fine.";
+"lex.bluecheese" = "Blue cheese (gorgonzola, roquefort)";
+"lex.bluecheese.d" = "Better avoid, hard to judge even when pasteurised. Heated through in a sauce it is fine.";
+"lex.hardcheese" = "Hard cheese (gouda, emmental, parmesan)";
+"lex.hardcheese.d" = "Fine, but don't eat the rind. Grated cheese from a bag is best heated.";
+"lex.mozzarella" = "Mozzarella, cream cheese, quark";
+"lex.mozzarella.d" = "Fine when made from pasteurised milk. Use the pack up quickly once opened.";
+"lex.feta" = "Feta, sheep's cheese";
+"lex.feta.d" = "Fine when pasteurised. Loose from the counter or from raw milk, better not.";
+"lex.yogurt" = "Yoghurt, pasteurised milk";
+"lex.yogurt.d" = "Fine and a good source of calcium and iodine.";
+"lex.softice" = "Soft serve, loose ice cream";
+"lex.softice.d" = "Machines can carry germs. Packaged ice cream from the supermarket is the safe choice.";
+"lex.mett" = "Raw minced meat, tartare, carpaccio";
+"lex.mett.d" = "Raw meat can contain toxoplasma and salmonella. Avoid during pregnancy.";
+"lex.salami" = "Salami and other raw sausages";
+"lex.salami.d" = "Cured raw, so better not. Baked on a pizza and piping hot, it is fine.";
+"lex.rawham" = "Cured ham (Parma, Serrano)";
+"lex.rawham.d" = "Air-dried and not heated. Cooked ham is the safe choice.";
+"lex.cookedham" = "Cooked ham, turkey breast";
+"lex.cookedham.d" = "Cooked and fine. Have it sliced fresh or use the pack up quickly.";
+"lex.steakrare" = "Steak pink or rare";
+"lex.steakrare.d" = "Not cooked through inside. Order it well done, with no pink parts.";
+"lex.steakdone" = "Meat cooked through";
+"lex.steakdone.d" = "Fine and a good source of iron.";
+"lex.liver" = "Liver, liver sausage, pâté";
+"lex.liver.d" = "Very high in vitamin A, which can harm the baby. Avoid, especially in the first trimester.";
+"lex.doener" = "Doner kebab, gyros";
+"lex.doener.d" = "The meat must be freshly cut and hot. Better skip the salad and sauce.";
+"lex.sushiraw" = "Sushi with raw fish, sashimi";
+"lex.sushiraw.d" = "Raw fish can contain listeria and parasites. Choose sushi with cooked fish or vegetables.";
+"lex.sushiveg" = "Vegetarian sushi or with cooked fish";
+"lex.sushiveg.d" = "Fine with cucumber, avocado, omelette or cooked prawn. Eat it freshly made.";
+"lex.smokedsalmon" = "Smoked salmon, gravlax";
+"lex.smokedsalmon.d" = "Cold-smoked or cured, so raw. Heated through in the oven or pan, it's fine.";
+"lex.hotsmoked" = "Hot-smoked fish (mackerel, trout)";
+"lex.hotsmoked.d" = "Can still contain listeria. Safest to heat it through again.";
+"lex.tuna" = "Canned tuna";
+"lex.tuna.d" = "Can contain mercury. A small portion now and then is fine.";
+"lex.salmoncooked" = "Salmon, herring, pollock cooked";
+"lex.salmoncooked.d" = "Well cooked once or twice a week is recommended: provides omega-3 and iodine.";
+"lex.oysters" = "Oysters, raw seafood";
+"lex.oysters.d" = "Better not raw. Prawns and mussels cooked through are fine.";
+"lex.swordfish" = "Swordfish, shark, king mackerel";
+"lex.swordfish.d" = "Large predatory fish often contain a lot of mercury. Avoid during pregnancy.";
+"lex.softegg" = "Soft-boiled or runny eggs";
+"lex.softegg.d" = "Can contain salmonella. Cook or fry eggs until white and yolk are firm.";
+"lex.hardegg" = "Hard-boiled egg, well-done scrambled egg";
+"lex.hardegg.d" = "Fine and a good source of protein.";
+"lex.homemayo" = "Homemade mayonnaise, aioli";
+"lex.homemayo.d" = "Made with raw egg. Mayonnaise from a jar is the safe choice.";
+"lex.jarmayo" = "Mayonnaise from a jar";
+"lex.jarmayo.d" = "Made with heat-treated egg and fine.";
+"lex.tiramisu" = "Tiramisu, chocolate mousse";
+"lex.tiramisu.d" = "Usually made with raw egg. Only if surely made without raw egg, for example at home with cream.";
+"lex.dough" = "Raw cake or cookie dough";
+"lex.dough.d" = "Raw egg and raw flour can carry germs. Only nibble once baked.";
+"lex.liquorice" = "Liquorice";
+"lex.liquorice.d" = "Better avoid larger amounts. A piece now and then is fine.";
+"lex.alcohol" = "Wine, beer, sparkling wine, cocktails";
+"lex.alcohol.d" = "There is no safe amount of alcohol in pregnancy. Avoid desserts with alcohol too.";
+"lex.alcfreebeer" = "Alcohol-free beer";
+"lex.alcfreebeer.d" = "May contain up to 0.5 % alcohol. Choose 0.0 % versions instead.";
+"lex.coffee" = "Coffee, espresso, black tea";
+"lex.coffee.d" = "Up to 200 mg of caffeine a day is fine, about two cups of coffee. The counter helps you.";
+"lex.energy" = "Energy drinks";
+"lex.energy.d" = "A lot of caffeine and other active substances. Not recommended in pregnancy.";
+"lex.tonic" = "Tonic water, bitter lemon";
+"lex.tonic.d" = "Contain quinine. Avoid during pregnancy.";
+"lex.herbaltea" = "Herbal tea (fennel, sage, peppermint)";
+"lex.herbaltea.d" = "Fine in usual amounts. Vary the kinds rather than drinking litres of one.";
+"lex.water" = "Water, juice spritzer";
+"lex.water.d" = "Best spread over the day, a good 1.5 litres.";
+"lex.baggedsalad" = "Bagged, pre-cut salad";
+"lex.baggedsalad.d" = "Pre-cut salad can contain listeria. Better wash and cut it fresh yourself.";
+"lex.sprouts" = "Raw sprouts and seedlings";
+"lex.sprouts.d" = "Better not raw. Briefly boiled or fried they are fine.";
+"lex.frozenberries" = "Frozen berries";
+"lex.frozenberries.d" = "Bring them to the boil briefly before eating, for example for a compote or sauce.";
+"lex.fruit" = "Fruit and vegetables, well washed";
+"lex.fruit.d" = "Highly recommended. Wash thoroughly to remove soil and germs.";
+"lex.delisalad" = "Deli salads (pasta, potato salad)";
+"lex.delisalad.d" = "Hard to judge from the counter. Homemade and chilled is the safe choice.";
+"lex.honey" = "Honey";
+"lex.honey.d" = "Fine for you. Only babies under one year should not have honey.";
+
+/* History */
+"history.empty.title" = "Nothing checked yet";
+"history.empty.body" = "Take a photo of your next meal. Everything you have checked will show up here.";
+"history.week" = "%d checks in the last 7 days";
+"history.filter" = "Filter";
+"history.all" = "All";
+"history.unnamed" = "Food";
+"history.delete" = "Delete";
+"history.detail.week" = "Checked in week %d, %@";
+
+/* Profile */
+"profile.pregnancy" = "Pregnancy";
+"profile.due" = "Due date";
+"profile.due.footer" = "You'll find the due date in your maternity records. It stays on your iPhone only.";
+"profile.week" = "Week today";
+"profile.diet" = "Diet";
+"profile.care" = "Reminder";
+"profile.reminder" = "Daily reminder for folic acid and iodine";
+"profile.reminder.time" = "Time";
+"profile.reminder.footer" = "Which supplements and how much: please discuss with your doctor or midwife.";
+"profile.redo" = "Answer the starting questions again";
+"profile.badges" = "Badges";
+"rem.supplement" = "Time for folic acid and iodine. Tick it off in the app afterwards.";
+
+/* Badges */
+"badge.first_check" = "First look";
+"badge.first_check.d" = "Checked your first meal";
+"badge.label_reader" = "Label pro";
+"badge.label_reader.d" = "Checked a package or a label";
+"badge.checks_10" = "Well informed";
+"badge.checks_10.d" = "Looked something up ten times";
+"badge.supplement_7" = "One week strong";
+"badge.supplement_7.d" = "Ticked off folic acid and iodine seven days in a row";
+"badge.supplement_30" = "One month strong";
+"badge.supplement_30.d" = "Ticked off 30 days in a row";
+"badge.caffeine_calm" = "Caffeine under control";
+"badge.caffeine_calm.d" = "Seven days below 200 mg of caffeine";
+
+/* Paywall */
+"paywall.headline" = "Eat with peace of mind";
+"paywall.sub" = "Check every meal, package and menu as often as you like.";
+"paywall.b.checks" = "Check meals, packages and menus with a photo";
+"paywall.b.label" = "Check the label and ingredient list too";
+"paywall.b.lexicon" = "Food list that works offline";
+"paywall.b.caffeine" = "Caffeine counter for every day";
+"paywall.b.reminder" = "Reminder for folic acid and iodine";
+
+/* Sample data for screenshots */
+"demo.s.pizza" = "Pizza margherita";
+"demo.s.sushi" = "Sushi platter with salmon";
+"demo.s.cheese" = "Camembert from the fridge aisle";
+"demo.s.soup" = "Lentil soup";
+"demo.s.tiramisu" = "Tiramisu";

@@ -1,0 +1,294 @@
+/* Allgemein */
+"app.name" = "Bauchgefühl";
+"common.close" = "Schließen";
+"common.done" = "Fertig";
+"tab.home" = "Heute";
+"tab.lexicon" = "Liste";
+"tab.history" = "Verlauf";
+"tab.profile" = "Profil";
+
+/* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
+"q.welcome.title" = "Darf ich das essen?";
+"q.welcome.sub" = "Fotografiere dein Essen, eine Packung oder die Speisekarte. Bauchgefühl sagt dir, ob es in der Schwangerschaft passt.";
+"q.welcome.b1" = "Ampel für jede Zutat, mit Grund und sicherer Alternative";
+"q.welcome.b2" = "Koffein-Zähler für den Tag und Erinnerung an Folsäure und Jod";
+"q.welcome.b3" = "Vorsichtig nach den Empfehlungen von Gesund ins Leben. Bei Fragen zu deiner Gesundheit: Hebamme oder Ärztin";
+"q.week.title" = "In welcher Woche bist du?";
+"q.week.sub" = "Wir rechnen daraus deinen Termin. Du kannst ihn im Profil genau eintragen.";
+"q.week.unit" = "SSW";
+"q.diet.title" = "Wie isst du?";
+"q.diet.sub" = "Damit wir passende Tipps und sichere Alternativen vorschlagen.";
+"q.finish" = "Erstes Essen prüfen";
+"diet.mixed" = "Alles";
+"diet.pescetarian" = "Mit Fisch, ohne Fleisch";
+"diet.vegetarian" = "Vegetarisch";
+"diet.vegan" = "Vegan";
+
+/* Kamera und Analyse */
+"scan.title" = "Was möchtest du essen?";
+"scan.button" = "Essen prüfen";
+"scan.tip.1" = "Teller, Packung, Etikett oder Speisekarte ganz ins Bild";
+"scan.tip.2" = "Gutes Licht, damit Zutaten gut zu sehen sind";
+"scan.tip.3" = "Bei Käse und Wurst hilft ein Foto vom Etikett";
+"scan.describe" = "Optional: was ist es? z. B. „Tiramisu vom Bäcker“";
+"scan.extra.label" = "Noch das Etikett?";
+"scan.extra.label.hint" = "Optional: Zutatenliste oder „aus Rohmilch“. Sonst tippe auf Auswerten.";
+"scan.step.1" = "Erkenne das Essen …";
+"scan.step.2" = "Prüfe jede Zutat …";
+"scan.step.3" = "Gleiche mit den Empfehlungen ab …";
+"scan.step.4" = "Zähle Koffein …";
+
+/* Ampel */
+"verdict.ok" = "Passt";
+"verdict.ok.short" = "Passt";
+"verdict.caution" = "Mit Vorsicht";
+"verdict.caution.short" = "Vorsicht";
+"verdict.avoid" = "Lieber nicht";
+"verdict.avoid.short" = "Lieber nicht";
+"verdict.unclear" = "Nicht sicher erkennbar";
+"verdict.unclear.short" = "Unklar";
+
+/* Ergebnis */
+"result.items.title" = "Zutaten im Blick";
+"result.safe.title" = "So wird es sicherer";
+"result.check.title" = "Bitte selbst prüfen";
+"result.good.title" = "Gut für dich";
+"result.stricter" = "Bauchgefühl hat strenger eingestuft: im Zweifel lieber vorsichtig.";
+"result.alcohol" = "Enthält Alkohol";
+"result.caffeine.title" = "Koffein";
+"result.caffeine.body" = "Etwa %d mg in dieser Portion. Heute schon %d mg, empfohlen sind höchstens %d mg am Tag.";
+"result.caffeine.add" = "Zum Koffein von heute zählen";
+"result.save" = "Im Verlauf speichern";
+"result.another" = "Noch etwas prüfen";
+"result.retake" = "Neues Foto";
+"result.unusable.title" = "Darauf erkenne ich kein Essen";
+"result.unusable.body" = "Fotografiere den Teller, die Packung oder das Etikett näher und bei gutem Licht.";
+"result.unusable.free" = "Diese Prüfung hat dich nichts gekostet.";
+"disclaimer.midwife" = "Eine vorsichtige Einschätzung, keine Garantie und keine medizinische Beratung. Bei Fragen zu deiner Gesundheit frag deine Hebamme oder Ärztin.";
+"disclaimer.sources" = "Grundlage: Empfehlungen des Netzwerks Gesund ins Leben (BZfE), der DGE und der EFSA.";
+"caffeine.a11y" = "Koffein heute %d von %d Milligramm";
+
+/* Nährstoffe */
+"nutrient.folate" = "Folat";
+"nutrient.iodine" = "Jod";
+"nutrient.iron" = "Eisen";
+"nutrient.calcium" = "Calcium";
+"nutrient.omega3" = "Omega-3";
+"nutrient.protein" = "Eiweiß";
+"nutrient.fibre" = "Ballaststoffe";
+"nutrient.vitamin_d" = "Vitamin D";
+"nutrient.b12" = "Vitamin B12";
+
+/* Heute */
+"week.label" = "SSW %d+%d";
+"home.trimester" = "%d. Drittel · noch %d Tage bis zum Termin";
+"home.progress.a11y" = "Fortschritt der Schwangerschaft";
+"home.nodue.title" = "Wann ist dein Termin?";
+"home.nodue.button" = "Termin eintragen";
+"home.scan.title" = "Darf ich das essen?";
+"home.scan.body" = "Ein Foto vom Teller, der Packung oder der Speisekarte genügt.";
+"home.scan.button" = "Essen prüfen";
+"home.lexicon.button" = "Ohne Foto in der Liste nachschauen";
+"home.caffeine.title" = "Koffein heute";
+"home.caffeine.value" = "%d / %d mg";
+"home.caffeine.none" = "Noch kein Koffein heute. Tippe auf ein Getränk, um es zu zählen.";
+"home.caffeine.left" = "Heute noch etwa %d mg bis zur empfohlenen Grenze.";
+"home.caffeine.over" = "Über der empfohlenen Grenze von 200 mg. Morgen ist ein neuer Tag.";
+"home.caffeine.undo" = "Letztes Getränk entfernen";
+"mg.value" = "%d mg";
+"drink.espresso" = "Espresso";
+"drink.coffee" = "Kaffee";
+"drink.cappuccino" = "Cappuccino";
+"drink.blackTea" = "Schwarztee";
+"drink.greenTea" = "Grüntee";
+"drink.cola" = "Cola";
+"drink.chocolate" = "Zartbitter";
+"drink.add.a11y" = "%@ mit %d Milligramm hinzufügen";
+"home.supplement.title" = "Folsäure und Jod";
+"home.supplement.open" = "Heute noch nicht abgehakt";
+"home.supplement.done" = "Heute erledigt. Gut gemacht!";
+"home.supplement.mark" = "Als genommen abhaken";
+"home.supplement.undo" = "Abhaken zurücknehmen";
+"home.supplement.streak" = "%d Tage am Stück";
+"home.tip.title" = "Tipp für diese Woche";
+"home.recent" = "Zuletzt geprüft";
+"home.recent.all" = "Ganzen Verlauf ansehen";
+
+/* Tipps je Drittel */
+"tip.t1.1" = "Folsäure zählt jetzt besonders: Empfohlen sind 400 µg am Tag bis zum Ende der 12. Woche. Sprich die Einnahme mit deiner Ärztin ab.";
+"tip.t1.2" = "Du musst nicht für zwei essen. Im ersten Drittel brauchst du keine zusätzlichen Kalorien, aber mehr Vitamine.";
+"tip.t1.3" = "Gemüse und Obst gut waschen, Fleisch und Eier ganz durchgaren: so schützt du dich vor Toxoplasmose und Listerien.";
+"tip.t2.1" = "Ab jetzt reichen etwa 250 kcal mehr am Tag, zum Beispiel ein Vollkornbrot mit Käse und Tomate.";
+"tip.t2.2" = "Fisch ein- bis zweimal pro Woche, gut gegart: Lachs oder Hering bringen Omega-3 für das Gehirn deines Babys.";
+"tip.t2.3" = "Eisen steckt in Hülsenfrüchten, Haferflocken und Fleisch. Mit Vitamin C, zum Beispiel Paprika, wird es besser aufgenommen.";
+"tip.t3.1" = "Im letzten Drittel sind etwa 500 kcal mehr am Tag empfohlen. Mehrere kleine Mahlzeiten sind oft angenehmer.";
+"tip.t3.2" = "Jod brauchst du bis zum Ende der Stillzeit. Jodsalz beim Kochen hilft, die Tablette besprichst du mit deiner Ärztin.";
+"tip.t3.3" = "Viel trinken: Wasser und ungesüßte Tees. Kräutertees lieber abwechseln und nicht literweise von einer Sorte.";
+
+/* Fahrplan */
+"road.title" = "Dein Weg durch die Drittel";
+"road.t1" = "Erstes Drittel (bis 12+6)";
+"road.t1.d" = "Folsäure täglich, Jod nach Absprache. Kein Extra-Essen nötig, aber rohe Lebensmittel meiden.";
+"road.t2" = "Zweites Drittel (13+0 bis 27+6)";
+"road.t2.d" = "Etwa 250 kcal mehr am Tag. Fisch gut gegart ein- bis zweimal pro Woche.";
+"road.t3" = "Letztes Drittel (ab 28+0)";
+"road.t3.d" = "Etwa 500 kcal mehr am Tag, gern auf mehrere kleine Mahlzeiten verteilt.";
+"road.after" = "Nach der Geburt";
+"road.after.d" = "In der Stillzeit weiter auf Jod achten. Vieles, was jetzt tabu ist, ist dann wieder erlaubt.";
+"road.action" = "Lebensmittel nachschlagen";
+
+/* Liste */
+"lexicon.search" = "Lebensmittel suchen";
+"lexicon.all" = "Alle";
+"lexicon.none" = "Nicht in der Liste? Fotografiere es einfach, dann prüft Bauchgefühl jede Zutat.";
+"lexicon.scan" = "Mit Foto prüfen";
+"cat.dairy" = "Milch & Käse";
+"cat.meat" = "Fleisch & Wurst";
+"cat.fish" = "Fisch";
+"cat.eggs" = "Ei & Süßes";
+"cat.drinks" = "Getränke";
+"cat.plants" = "Obst & Gemüse";
+"lex.rawmilk" = "Rohmilch, Vorzugsmilch";
+"lex.rawmilk.d" = "Kann Listerien enthalten. Nur abgekocht trinken oder pasteurisierte Milch nehmen.";
+"lex.rawmilkcheese" = "Käse aus Rohmilch (Weichkäse)";
+"lex.rawmilkcheese.d" = "Steht „aus Rohmilch“ auf dem Etikett, lieber nicht. Ausnahme: lang gereifter Hartkäse ohne Rinde.";
+"lex.softcheese" = "Brie, Camembert (pasteurisiert)";
+"lex.softcheese.d" = "Aus pasteurisierter Milch frisch und ohne Rinde essen. Überbacken bis er heiß ist, passt er.";
+"lex.bluecheese" = "Blauschimmelkäse (Gorgonzola, Roquefort)";
+"lex.bluecheese.d" = "Lieber meiden, auch pasteurisiert schwer einzuschätzen. Durcherhitzt in einer Soße ist er unbedenklich.";
+"lex.hardcheese" = "Hartkäse (Gouda, Emmentaler, Parmesan)";
+"lex.hardcheese.d" = "Unbedenklich, die Rinde aber nicht mitessen. Reibekäse aus der Packung lieber erhitzen.";
+"lex.mozzarella" = "Mozzarella, Frischkäse, Quark";
+"lex.mozzarella.d" = "Aus pasteurisierter Milch unbedenklich. Packung nach dem Öffnen schnell aufbrauchen.";
+"lex.feta" = "Feta, Schafskäse";
+"lex.feta.d" = "Pasteurisiert in Ordnung. Offen von der Theke oder aus Rohmilch lieber nicht.";
+"lex.yogurt" = "Joghurt, pasteurisierte Milch";
+"lex.yogurt.d" = "Unbedenklich und eine gute Quelle für Calcium und Jod.";
+"lex.softice" = "Softeis, offenes Eis";
+"lex.softice.d" = "Aus Automaten können Keime kommen. Abgepacktes Eis aus dem Supermarkt ist die sichere Wahl.";
+"lex.mett" = "Mett, Tatar, Carpaccio";
+"lex.mett.d" = "Rohes Fleisch kann Toxoplasmen und Salmonellen enthalten. In der Schwangerschaft meiden.";
+"lex.salami" = "Salami, Teewurst, Rohwurst";
+"lex.salami.d" = "Roh gereift, deshalb lieber nicht. Auf der Pizza mitgebacken und richtig heiß ist sie in Ordnung.";
+"lex.rawham" = "Roher Schinken (Parma, Serrano)";
+"lex.rawham.d" = "Luftgetrocknet und nicht erhitzt. Kochschinken ist die sichere Wahl.";
+"lex.cookedham" = "Kochschinken, Putenbrust";
+"lex.cookedham.d" = "Gegart und unbedenklich. Frisch aufschneiden lassen oder Packung schnell aufbrauchen.";
+"lex.steakrare" = "Steak rosa oder blutig";
+"lex.steakrare.d" = "Innen nicht durchgegart. Bestelle es „durch“, ohne rosa Stellen.";
+"lex.steakdone" = "Fleisch ganz durchgegart";
+"lex.steakdone.d" = "Unbedenklich und eine gute Quelle für Eisen.";
+"lex.liver" = "Leber, Leberwurst, Leberpastete";
+"lex.liver.d" = "Sehr viel Vitamin A, das dem Baby schaden kann. Besonders im ersten Drittel meiden.";
+"lex.doener" = "Döner, Gyros";
+"lex.doener.d" = "Das Fleisch muss frisch und heiß abgeschnitten sein. Salat und Soße lieber weglassen.";
+"lex.sushiraw" = "Sushi mit rohem Fisch, Sashimi";
+"lex.sushiraw.d" = "Roher Fisch kann Listerien und Parasiten enthalten. Lieber Sushi mit gegartem Fisch oder Gemüse.";
+"lex.sushiveg" = "Sushi vegetarisch oder mit gegartem Fisch";
+"lex.sushiveg.d" = "Mit Gurke, Avocado, Omelett oder gegarter Garnele in Ordnung. Frisch zubereitet essen.";
+"lex.smokedsalmon" = "Räucherlachs, Graved Lachs";
+"lex.smokedsalmon.d" = "Kalt geräuchert oder gebeizt, also roh. Im Ofen oder in der Pfanne durcherhitzt passt er.";
+"lex.hotsmoked" = "Heiß geräucherter Fisch (Makrele, Forelle)";
+"lex.hotsmoked.d" = "Kann trotzdem Listerien enthalten. Am sichersten noch einmal richtig erhitzen.";
+"lex.tuna" = "Thunfisch aus der Dose";
+"lex.tuna.d" = "Kann Quecksilber enthalten. Ab und zu eine kleine Portion ist in Ordnung.";
+"lex.salmoncooked" = "Lachs, Hering, Seelachs gegart";
+"lex.salmoncooked.d" = "Gut gegart ein- bis zweimal pro Woche empfohlen: liefert Omega-3 und Jod.";
+"lex.oysters" = "Austern, rohe Meeresfrüchte";
+"lex.oysters.d" = "Roh lieber nicht. Garnelen und Muscheln gut durchgegart sind in Ordnung.";
+"lex.swordfish" = "Schwertfisch, Hai, Königsmakrele";
+"lex.swordfish.d" = "Große Raubfische enthalten oft viel Quecksilber. In der Schwangerschaft meiden.";
+"lex.softegg" = "Weiches Ei, Spiegelei mit flüssigem Dotter";
+"lex.softegg.d" = "Kann Salmonellen enthalten. Eier kochen oder braten, bis Eiweiß und Dotter fest sind.";
+"lex.hardegg" = "Hart gekochtes Ei, Rührei durch";
+"lex.hardegg.d" = "Unbedenklich und eine gute Quelle für Eiweiß.";
+"lex.homemayo" = "Selbst gemachte Mayonnaise, Aioli";
+"lex.homemayo.d" = "Mit rohem Ei gemacht. Fertige Mayonnaise aus dem Glas ist die sichere Wahl.";
+"lex.jarmayo" = "Mayonnaise aus dem Glas";
+"lex.jarmayo.d" = "Wird mit erhitztem Ei hergestellt und ist unbedenklich.";
+"lex.tiramisu" = "Tiramisu, Mousse au Chocolat";
+"lex.tiramisu.d" = "Meist mit rohem Ei. Nur, wenn sicher ohne rohes Ei gemacht, zum Beispiel selbst mit Sahne.";
+"lex.dough" = "Roher Kuchen- oder Keksteig";
+"lex.dough.d" = "Rohes Ei und rohes Mehl können Keime enthalten. Erst gebacken naschen.";
+"lex.liquorice" = "Lakritz";
+"lex.liquorice.d" = "Größere Mengen lieber meiden. Ab und zu ein Stück ist in Ordnung.";
+"lex.alcohol" = "Wein, Bier, Sekt, Cocktails";
+"lex.alcohol.d" = "Es gibt keine sichere Menge Alkohol in der Schwangerschaft. Auch Desserts mit Alkohol meiden.";
+"lex.alcfreebeer" = "Alkoholfreies Bier";
+"lex.alcfreebeer.d" = "Darf bis zu 0,5 % Alkohol enthalten. Lieber Varianten mit 0,0 % wählen.";
+"lex.coffee" = "Kaffee, Espresso, schwarzer Tee";
+"lex.coffee.d" = "Bis 200 mg Koffein am Tag sind in Ordnung, das sind etwa zwei Tassen Kaffee. Der Zähler hilft dir.";
+"lex.energy" = "Energydrinks";
+"lex.energy.d" = "Viel Koffein und weitere Wirkstoffe. In der Schwangerschaft nicht empfohlen.";
+"lex.tonic" = "Tonic Water, Bitter Lemon";
+"lex.tonic.d" = "Enthalten Chinin. In der Schwangerschaft meiden.";
+"lex.herbaltea" = "Kräutertee (Fenchel, Salbei, Pfefferminz)";
+"lex.herbaltea.d" = "In üblichen Mengen in Ordnung. Sorten abwechseln, nicht literweise von einer Sorte trinken.";
+"lex.water" = "Wasser, Saftschorle";
+"lex.water.d" = "Am besten über den Tag verteilt trinken, gut 1,5 Liter.";
+"lex.baggedsalad" = "Abgepackter, geschnittener Salat";
+"lex.baggedsalad.d" = "Vorgeschnittener Salat kann Listerien enthalten. Lieber frisch selbst waschen und schneiden.";
+"lex.sprouts" = "Rohe Sprossen und Keimlinge";
+"lex.sprouts.d" = "Roh lieber nicht. Kurz gekocht oder gebraten sind sie in Ordnung.";
+"lex.frozenberries" = "Tiefgekühlte Beeren";
+"lex.frozenberries.d" = "Vor dem Essen kurz aufkochen, zum Beispiel für Grütze oder Soße.";
+"lex.fruit" = "Obst und Gemüse, gut gewaschen";
+"lex.fruit.d" = "Sehr empfohlen. Gründlich waschen, um Erde und Keime zu entfernen.";
+"lex.delisalad" = "Feinkostsalate (Nudel-, Kartoffelsalat)";
+"lex.delisalad.d" = "Aus der Theke schwer einzuschätzen. Selbst gemacht und gekühlt ist die sichere Wahl.";
+"lex.honey" = "Honig";
+"lex.honey.d" = "Für dich in Ordnung. Erst Babys unter einem Jahr sollen keinen Honig bekommen.";
+
+/* Verlauf */
+"history.empty.title" = "Noch nichts geprüft";
+"history.empty.body" = "Fotografiere dein nächstes Essen. Hier siehst du dann alles, was du schon geprüft hast.";
+"history.week" = "%d Prüfungen in den letzten 7 Tagen";
+"history.filter" = "Filter";
+"history.all" = "Alle";
+"history.unnamed" = "Essen";
+"history.delete" = "Löschen";
+"history.detail.week" = "Geprüft in SSW %d, %@";
+
+/* Profil */
+"profile.pregnancy" = "Schwangerschaft";
+"profile.due" = "Errechneter Termin";
+"profile.due.footer" = "Den Termin findest du im Mutterpass. Er bleibt nur auf deinem iPhone.";
+"profile.week" = "Woche heute";
+"profile.diet" = "Ernährung";
+"profile.care" = "Erinnerung";
+"profile.reminder" = "Täglich an Folsäure und Jod erinnern";
+"profile.reminder.time" = "Uhrzeit";
+"profile.reminder.footer" = "Welche Präparate und wie viel, besprichst du mit deiner Ärztin oder Hebamme.";
+"profile.redo" = "Fragen am Anfang neu beantworten";
+"profile.badges" = "Abzeichen";
+"rem.supplement" = "Zeit für Folsäure und Jod. Hake es danach in der App ab.";
+
+/* Abzeichen */
+"badge.first_check" = "Erster Blick";
+"badge.first_check.d" = "Dein erstes Essen geprüft";
+"badge.label_reader" = "Etikett-Profi";
+"badge.label_reader.d" = "Eine Packung oder ein Etikett geprüft";
+"badge.checks_10" = "Gut informiert";
+"badge.checks_10.d" = "Zehn Mal nachgeschaut";
+"badge.supplement_7" = "Eine Woche dran";
+"badge.supplement_7.d" = "Sieben Tage am Stück Folsäure und Jod abgehakt";
+"badge.supplement_30" = "Ein Monat dran";
+"badge.supplement_30.d" = "30 Tage am Stück abgehakt";
+"badge.caffeine_calm" = "Koffein im Griff";
+"badge.caffeine_calm.d" = "Sieben Tage unter 200 mg Koffein";
+
+/* Bezahlseite */
+"paywall.headline" = "Mit gutem Gefühl essen";
+"paywall.sub" = "Prüfe jedes Essen, jede Packung und jede Speisekarte, so oft du willst.";
+"paywall.b.checks" = "Essen, Packungen und Speisekarten mit Foto prüfen";
+"paywall.b.label" = "Etikett und Zutatenliste mitprüfen";
+"paywall.b.lexicon" = "Lebensmittel-Liste ohne Internet";
+"paywall.b.caffeine" = "Koffein-Zähler für jeden Tag";
+"paywall.b.reminder" = "Erinnerung an Folsäure und Jod";
+
+/* Beispieldaten für Bildschirmfotos */
+"demo.s.pizza" = "Pizza Margherita";
+"demo.s.sushi" = "Sushi-Platte mit Lachs";
+"demo.s.cheese" = "Camembert aus dem Kühlregal";
+"demo.s.soup" = "Linsensuppe";
+"demo.s.tiramisu" = "Tiramisu";

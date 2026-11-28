@@ -1,0 +1,54 @@
+# Bauchgefühl (Arbeitsname, Ordner `Bauchgefuehl`)
+
+**Zweck:** In der Schwangerschaft Essen, Packung, Etikett, Speisekarte oder Getränk fotografieren und sofort sehen:
+**Passt es, nur mit Vorsicht, oder lieber nicht?** Mit Grund und sicherer Alternative für jede Zutat.
+Vorsichtige Orientierung, keine medizinische Beratung.
+
+**Zielgruppe:** Schwangere in Deutschland, Österreich und der Schweiz (und englischsprachig), die im Alltag, im
+Restaurant und beim Einkaufen unsicher sind, was sie essen dürfen (Rohmilchkäse, Sushi, Tiramisu, Koffein …).
+
+| Was | Wert |
+|---|---|
+| Bundle-ID | `com.nielspiter.bauchgefuehl` |
+| Proxy-ID | `pregnancy` (`proxy/src/recipes/pregnancy.ts`) |
+| Abos | `bauchgefuehl.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `bauchgefuehl.premium.monthly` (5,99 €), `bauchgefuehl.premium.weekly` (2,49 €) |
+| Gratis | 3 Foto-Prüfungen; Lebensmittel-Liste, Koffein-Zähler, Folsäure-/Jod-Erinnerung und Verlauf immer frei |
+| Aufbau (Zeile „Bauchgefühl“ in `docs/VARIANTEN.md`) | Menü mit großem Mittelknopf, Fragebogen mit Balken, Kacheln, mittig, Einstieg direkt mit Foto (drei Seiten vorher), Bezahlseite als Liste mit Test-Zeitleiste, Analyse als Liste zum Abhaken, runder Kamerarahmen, Fahrplan als Zeitleiste, Karten mit Rand, abgerundete Knöpfe mit Verlauf, getönter Hintergrund, runde Schrift halbfett |
+| Farben | Rosé `#C4527A`, Apricot `#F0A27A`; Ampel grün `#2E9E6A`, gelb `#E59A1C`, rot `#D6455D` |
+| Datenschutz | `docs/bauchgefuehl/privacy.html`, `docs/bauchgefuehl/support.html` |
+
+## Eigener Nutzen (anders als die anderen Apps)
+- **Ampel je Zutat** (Passt, Vorsicht, Lieber nicht) mit Grund, Risiko (Listerien, Toxoplasmose, Salmonellen,
+  Alkohol, Koffein, Quecksilber, Vitamin A …) und sicherer Alternative. Dazu „So wird es sicherer“ und
+  „Bitte selbst prüfen“ (z. B. „Steht ‚aus Rohmilch‘ auf dem Etikett?“) und „Gut für dich“ (Folat, Jod, Eisen …).
+- **Im Zweifel Rot:** Die App-Regeln (`Sources/Pregnancy.swift`, `SafetyRules`) können die KI-Einschätzung nur
+  strenger machen: strengste Zutat bestimmt das Ergebnis, Alkohol ist immer „Lieber nicht“, eine Wortliste fängt
+  bekannte Risiko-Lebensmittel ab (Räucherlachs, Mett, Tiramisu …, ganze Wörter, damit „Weintrauben“ nicht anschlägt),
+  unscharfes Foto ergibt „Nicht sicher erkennbar“, Koffein über der Tagesgrenze ergibt „Vorsicht“.
+- **Koffein-Zähler** mit Tagesgrenze 200 mg (EFSA), Schnell-Knöpfe für typische Getränke, Koffein aus dem Foto
+  wird auf Wunsch mitgezählt.
+- **Schwangerschaftswoche** (SSW 23+4) aus dem Termin, Drittel, Tage bis zum Termin, Tipp der Woche je Drittel,
+  Fahrplan durch die Drittel mit Ernährungs-Schwerpunkten (DGE: +250 kcal im zweiten, +500 kcal im letzten Drittel).
+- **Folsäure und Jod abhaken** mit Serie und täglicher Erinnerung (Uhrzeit wählbar). Keine Mengen: die bespricht
+  man mit Ärztin oder Hebamme.
+- **Lebensmittel-Liste** mit 45 Einträgen, Suche und Bereichen, ohne Internet und ohne Foto.
+- **Verlauf** nach Tagen mit Ampel-Filter und Wochenzählung.
+
+## Besonderheiten
+- Kein Mindestalter. Hinweis „keine medizinische Beratung“ des Kerns ist an, zusätzlich unter jedem Ergebnis:
+  „Bei Fragen zu deiner Gesundheit frag deine Hebamme oder Ärztin“ und die Quelle (Gesund ins Leben, DGE, EFSA).
+- Die KI-Anleitung verbietet Aussagen zu Medikamenten, Symptomen und Gewicht und schreibt „im Zweifel strenger“ vor.
+- Schwangerschaftswoche ist eine Gesundheitsangabe: sie geht nur für die Auswertung mit, wird nicht gespeichert
+  (steht so in der Datenschutzseite). Der Termin bleibt auf dem iPhone.
+- Keine Bewertung von Körper oder Gewicht, Abzeichen belohnen nur Nachschauen und Vorsorge.
+- App-Store-Hinweis für Niels: Kategorie „Gesundheit und Fitness“ oder „Essen und Trinken“, Beschreibung mit
+  „Einschätzung, keine medizinische Beratung“.
+
+## Offene Punkte (Niels)
+- Name prüfen (Markenrecht, App Store). „Bauchgefühl“ ist ein Arbeitsname; im Store z. B. „Bauchgefühl: Schwanger essen“.
+- Datenschutz- und Hilfeseite: Name, Anschrift, E-Mail eintragen (gelb markiert).
+- App-ID, App in App Store Connect und die drei Abos anlegen (wie in `docs/EINRICHTUNG.md`).
+- Ideal vor dem Start: kurzer Blick einer Hebamme auf die Lebensmittel-Liste (`lex.*` in den Texten).
+
+## Wünsche an den Kern
+- Keine neuen. Die Ampel-Anzeige ist eigene App-Ansicht (`Sources/Views/Components.swift`).

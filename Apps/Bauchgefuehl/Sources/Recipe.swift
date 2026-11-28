@@ -1,0 +1,124 @@
+import SwiftUI
+import PhotoCore
+
+/// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
+enum AppRecipe {
+    static let appID = "pregnancy"
+
+    /// Zeile „Bauchgefühl“ in docs/VARIANTEN.md (Welle 2).
+    static let theme = Theme(
+        accent: Color(hex: 0xC4527A),
+        accentSecondary: Color(hex: 0xF0A27A),
+        onAccent: .white,
+        fontDesign: .rounded,
+        cornerRadius: 26,
+        scanSymbol: "fork.knife.circle.fill",
+        surface: .outlined,
+        buttonShape: .rounded,
+        buttonFill: .gradient,
+        backdrop: .tinted,
+        headingWeight: .semibold,
+        layout: LayoutVariants(
+            shell: .dock,
+            onboardingProgress: .bar,
+            onboardingOptions: .tiles,
+            onboardingCentered: true,
+            entry: .straightToScan,
+            paywall: .timeline,
+            discovery: .checklist,
+            captureFrame: .rounded,
+            roadmap: .timeline
+        )
+    )
+
+    static let config = AppConfig(
+        id: appID,
+        displayName: "Bauchgefühl",
+        theme: theme,
+        freeScans: 3,
+        subscriptions: SubscriptionConfig(
+            yearlyID: "bauchgefuehl.premium.yearly",
+            monthlyID: "bauchgefuehl.premium.monthly",
+            weeklyID: "bauchgefuehl.premium.weekly",
+            trialDays: 7
+        ),
+        legal: LegalLinks(
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/bauchgefuehl/privacy.html")!,
+            terms: LegalLinks.appleStandardTerms,
+            support: URL(string: "https://nielspiter.github.io/Neue-App/bauchgefuehl/support.html")
+        ),
+        minimumAge: nil,
+        showsEatingDisorderHelp: false,
+        showsMedicalDisclaimer: true
+    )
+
+    static let paywall = PaywallContent(
+        headline: T("paywall.headline"),
+        subheadline: T("paywall.sub"),
+        benefits: [
+            PaywallBenefit(systemImage: "fork.knife.circle.fill", text: T("paywall.b.checks"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.label"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "book.closed.fill", text: T("paywall.b.lexicon"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "cup.and.saucer.fill", text: T("paywall.b.caffeine"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "bell.badge.fill", text: T("paywall.b.reminder"), freeValue: "✓")
+        ],
+        symbol: "heart.circle.fill"
+    )
+
+    static func scanConfig(caffeineToday: Int) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: T("scan.title"),
+            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
+            descriptionPrompt: T("scan.describe"),
+            extraShots: [ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint"))],
+            context: {
+                var context: [String: String] = [:]
+                if let due = Pregnancy.storedDue {
+                    let progress = Pregnancy.progress(due: due)
+                    context["week"] = "\(progress.week)+\(progress.day) (trimester \(Pregnancy.trimester(week: progress.week)))"
+                }
+                switch UserDefaults.standard.string(forKey: Pregnancy.dietKey) {
+                case "vegetarian": context["diet"] = "vegetarian"
+                case "vegan": context["diet"] = "vegan"
+                case "pescetarian": context["diet"] = "pescetarian"
+                default: break
+                }
+                if caffeineToday > 0 { context["caffeine_today_mg"] = String(caffeineToday) }
+                return context
+            }
+        )
+    }
+
+    static let badges: [Badge] = [
+        Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "fork.knife.circle.fill"),
+        Badge(id: "label_reader", title: T("badge.label_reader"), detail: T("badge.label_reader.d"), systemImage: "text.viewfinder"),
+        Badge(id: "checks_10", title: T("badge.checks_10"), detail: T("badge.checks_10.d"), systemImage: "list.bullet.clipboard.fill"),
+        Badge(id: "supplement_7", title: T("badge.supplement_7"), detail: T("badge.supplement_7.d"), systemImage: "pills.fill"),
+        Badge(id: "supplement_30", title: T("badge.supplement_30"), detail: T("badge.supplement_30.d"), systemImage: "calendar.badge.checkmark"),
+        Badge(id: "caffeine_calm", title: T("badge.caffeine_calm"), detail: T("badge.caffeine_calm.d"), systemImage: "cup.and.saucer.fill")
+    ]
+
+    /// Höchstens drei Seiten vor dem ersten Foto (Einstieg `.straightToScan`).
+    static var questions: [OnboardingQuestion] {
+        [
+            OnboardingQuestion(
+                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
+                kind: .info(systemImage: "heart.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+            ),
+            OnboardingQuestion(
+                id: "week", title: T("q.week.title"), subtitle: T("q.week.sub"),
+                kind: .number(unit: T("q.week.unit"), range: 1...42, step: 1, defaultValue: { _ in 12 })
+            ),
+            OnboardingQuestion(
+                id: "diet", title: T("q.diet.title"), subtitle: T("q.diet.sub"),
+                kind: .choice([
+                    OnboardingOption("mixed", title: T("diet.mixed"), systemImage: "fork.knife"),
+                    OnboardingOption("pescetarian", title: T("diet.pescetarian"), systemImage: "fish.fill"),
+                    OnboardingOption("vegetarian", title: T("diet.vegetarian"), systemImage: "carrot.fill"),
+                    OnboardingOption("vegan", title: T("diet.vegan"), systemImage: "leaf.fill")
+                ])
+            )
+        ]
+    }
+}
