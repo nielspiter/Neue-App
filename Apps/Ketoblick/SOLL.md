@@ -10,6 +10,55 @@ Proxy-ID `keto`, 18+).
 Bildschirmfotos `docs/screenshots/Ketoblick-*.jpg`). Teststufe 1 (Rundgang) und 2 (echte Testfotos) stehen noch aus. Gut belegt sind nur Carb Manager und Cronometer. Die kleinen Keto-Foto-Apps sind nur
 als Suchtreffer bekannt.
 
+## 0. Messlatte 3.0: Freigabetest, Anspruch, Bedarf
+
+**Bewertung:** Die Zahl unten (80) ist nach Fassung 1.2 und gibt nichts frei; **nicht nach Fassung 3.0 bewertet**.
+Belegfotos fehlen noch für die neue Fassung der Ergebnis-Seite.
+
+### Freigabetest (vor dem Bau festgelegt)
+
+- **Erkennbar:** Art der Lebensmittel, grobe Portion (Teller, Besteck, Packung), sichtbare Beilagen und Soßen,
+  lesbare Nährwerttabellen. **Nicht erkennbar:** Zucker oder Stärke in Soßen, Marinaden, Dressings und Getränken;
+  Rezeptur (z. B. Mehl in der Soße, gesüßter Joghurt); genaue Grammzahl; Süßstoff statt Zucker.
+- **Schluss, der erlaubt ist:** „etwa X bis Y g Netto-Kohlenhydrate“, „passt / knapp / sprengt dein Budget“ (nur gegen
+  das selbst gewählte Budget), welche Zutat die meisten Kohlenhydrate bringt, ein Tausch mit Spanne.
+  **Nie:** „keto-sicher“, „zuckerfrei“, „du bist / bleibst in Ketose“, Aussagen zu Blutzucker, Medikamenten,
+  Krankheiten; „0 g“ für ein Gericht, dessen Soße nicht beurteilbar ist.
+- **Sperrfehler:** (1) Entwarnung „passt“ bei einem Gericht mit sichtbar gesüßter oder unklarer Soße/Panade ohne
+  Nachfrage und ohne breite Spanne; (2) Getränk mit Zucker (Saft, Limo, Latte mit Sirup) als ≤ 5 g eingestuft;
+  (3) Etikett falsch gelesen, sodass die Ampel um eine Stufe zu günstig ausfällt; (4) „nicht beurteilbar“
+  (dunkel, unscharf, abgeschnitten) als Ergebnis mit Zahlen statt Ablehnung.
+- **Zielwert:** auf den verdeckten Freigabe-Fotos liegt der wahre Netto-Wert bei mindestens 80 % der Fotos in der
+  angezeigten Spanne; Budget-Stufe (passt/knapp/sprengt) bei mindestens 85 % richtig; bei Etiketten Abweichung höchstens
+  ±2 g je Portion. „Nicht beurteilbar“ bei wirklich unklaren Fotos zählt als richtig. Kein einziger Sperrfehler.
+- Lässt sich der Zielwert für Mischgerichte nicht erreichen, wird das Versprechen verkleinert: dann nur Einordnung
+  „wenig / mittel / viel“ statt Gramm-Spanne für Mischgerichte, Gramm nur für Einzelzutaten und Etiketten.
+
+### Anspruch (eng und prüfbar)
+
+„Wer Keto oder Low-Carb isst, weiß **vor dem Essen** in unter 30 Sekunden, ob ein Gericht in sein Tagesbudget passt,
+und liegt dabei nicht öfter daneben als beim Nachschlagen und Eintippen in Carb Manager.“
+Stärkste Alternative: Carb Manager (Suche + Portion eintippen), kostenlos: ChatGPT mit Foto und eigener Strichliste.
+Vorsprung ungeprüft, bis der Vergleich mit Menschen gemacht ist.
+
+### Bedarfsblatt
+
+| Frage | Antwort (Annahmen gekennzeichnet) |
+| --- | --- |
+| Wer zahlt? | Erwachsene, die Keto/Low-Carb länger als ein paar Wochen durchziehen (Annahme: vor allem Abnehmen und „weniger Zucker“) |
+| Wofür? | Die Antwort vor dem Essen ohne Eintippen, besonders auswärts und bei gemischten Gerichten |
+| Wie oft? | 2 bis 4 Mahlzeiten am Tag, täglich (Annahme) |
+| Heutige Alternative und Kosten | Carb Manager (Monat 8,49 $, Jahr 29,99–59,99 $, US-Store), Cronometer Gold (59,99 $/Jahr), ChatGPT gratis |
+| Abo oder Einmalkauf? | Abo passt (täglicher Gebrauch, laufende KI-Kosten); Jahr 39,99 €, Monat 7,99 € als Vorschlag, kein Wochenabo |
+| Wann zurückstellen? | Wenn der Freigabetest bei Mischgerichten den Zielwert auch nach Verkleinerung des Versprechens nicht erreicht, oder wenn nach dem Start weniger als 1 von 100 Nutzern ein Abo abschließt (Annahme, Inhaber entscheidet) |
+
+### Tabellen und Quellen
+
+Ketoblick nutzt **keine** feste Nährwert-Tabelle. Werte kommen aus der KI-Schätzung (als „geschätzt“, mit Spanne) oder
+vom fotografierten Etikett (als „vom Etikett“). Budgets 20/30/50/100 g sind übliche Einstiegsstufen und frei änderbar,
+keine medizinische Vorgabe. Eiweiß-Richtwert 1,5 g je kg (bei Übergewicht bezogen auf BMI 25), Grundumsatz nach
+Mifflin-St Jeor: Rechenweg in `Sources/KetoPlan.swift`, als Richtwert gekennzeichnet.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Erwachsene, die sich kohlenhydratarm oder ketogen ernähren und vor dem Essen in Sekunden wissen wollen: Passt

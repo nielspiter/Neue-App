@@ -31,6 +31,24 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 - **Weg:** Etappen 1, 3, 7, 14, 30 grüne Tage, Tipp passend zur Phase (erste Tage, Umstellung, Routine), Abzeichen.
 - Eintragen ohne Foto (Kaffee mit Sahne, Packungen).
 
+## Datenblatt (jedes Feld, das das Gerät verlässt)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier genannten Angaben übertragen,
+und zwar nur, wenn der Nutzer eine Mahlzeit auswerten lässt (nach der Zustimmung im Kern), an den Vermittler
+(Cloudflare Worker `proxy/`) und von dort an den KI-Dienst (derzeit OpenAI).
+
+| Feld | Inhalt | Quelle |
+| --- | --- | --- |
+| Foto(s) | verkleinertes JPEG ohne Ort/Kameradaten | `ImagePrep.uploadJPEG` (Kern) |
+| `description` | freiwillige Beschreibung aus dem Textfeld | Kamera-Ablauf |
+| `style` | `strict`, `keto` oder `lowcarb` | Fragebogen |
+| `remaining_net_carbs` | Rest des Tagesbudgets in ganzen Gramm | auf dem Gerät gerechnet |
+| `avoid` | was der Nutzer nicht isst (z. B. „pork, nuts“) | Fragebogen |
+| `locale`, `region`, App-Kennung, zufällige Geräte-Kennung | Sprache, Land, Missbrauchsschutz | Kern |
+
+**Nicht** übertragen: Gewicht, Größe, Alter, Geschlecht, Medikamenten-, Schwangerschafts- und Essstörungs-Angaben,
+Tagebuch. Am gebauten Stand noch nicht geprüft (Messlatte 3.0 Punkt 4), daher A17 höchstens „teilweise“.
+
 ## Schutz
 - Ab 18 (Geburtsjahr im Fragebogen). Hinweis „keine medizinische Beratung“, eigener Text mit „kein Rat zu Medikamenten“.
 - **Diabetes- oder Blutdruck-Medikamente** (Ja oder „weiß nicht“): Hinweis, Keto vorher ärztlich zu besprechen.
