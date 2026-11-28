@@ -1,4 +1,4 @@
-# Qualitätsprüfung: automatischer Rundgang durch jede geänderte App im Simulator
+# Qualitätsprüfung: automatischer Rundgang durch die angefragten Apps im Simulator
 # (Abstürze, Barrierefreiheit, Texte, Übersetzung, Bezahlseite) plus Bildschirmfotos.
 # Ergebnis: Bericht in docs/qualitaet/, je App eine Aufgabe „Qualitätsbefunde: <App>“, Download „qa-<App>“.
 name: Qualitätsprüfung
@@ -14,9 +14,10 @@ on:
     branches:
       - claude/project-thread-hebc7k
       - claude/project-thread-3eas0q
+    # Startet NICHT bei jeder App-Änderung (die 5 Mac-Server sind knapp), sondern wenn qa/anfrage.txt
+    # geändert wird (eine Zeile mit App-Namen oder „alle“) oder der Rundgang selbst sich ändert.
     paths:
-      - "Apps/**"
-      - "Packages/**"
+      - "qa/anfrage.txt"
       - "qa/UIRundgang/**"
       - "scripts/qa_run.sh"
       - "scripts/qa_report.py"
@@ -46,20 +47,15 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           all=$(ls Apps/*/project.yml | cut -d/ -f2)
+          request=$(grep -v '^#' qa/anfrage.txt 2>/dev/null | tr '\n' ' ' | xargs || true)
           if [ -n "${INPUT_APPS:-}" ]; then
             list="$INPUT_APPS"
-          elif [ "$GITHUB_REF_NAME" != "claude/project-thread-hebc7k" ]; then
-            # Auf Arbeitszweigen nur die drei Start-Apps, damit die Mac-Server frei bleiben.
-            list="Verkaufsklar Wiederwert Restlos"
-          elif [ -z "${BEFORE:-}" ] || ! git cat-file -e "$BEFORE" 2>/dev/null || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+          elif [ "$request" = "alle" ]; then
             list="$all"
+          elif [ -n "$request" ]; then
+            list="$request"
           else
-            changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
-            if echo "$changed" | grep -qE '^(Packages/|qa/UIRundgang/|scripts/qa_run|scripts/qa_report|\.github/workflows/qualitaet\.yml)'; then
-              list="$all"
-            else
-              list=$(echo "$changed" | grep '^Apps/' | cut -d/ -f2 | sort -u)
-            fi
+            list="Verkaufsklar Wiederwert Restlos"
           fi
           json=$(for a in $list; do [ -f "Apps/$a/project.yml" ] && echo "$a"; done | jq -R . | jq -cs .)
           echo "Geprüft werden: $json"
