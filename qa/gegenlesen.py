@@ -94,6 +94,25 @@ Kein Lob, keine Höflichkeitsformeln. Wo du etwas nicht wissen kannst, sage es.
 """
 
 
+PLAN = """Du bist ein unabhängiger, sehr kritischer Gutachter für ein App-Portfolio. Ein Einzelentwickler hat 27
+iPhone-Apps nach dem Muster "Foto rein, KI-Einschätzung raus" auf einem gemeinsamen technischen Kern gebaut und will
+sie über EIN Apple-Entwicklerkonto veröffentlichen. Risiko: Apple-Regel 4.3 (Spam, zu ähnliche Apps), 4.2 (zu wenig
+Nutzen), 5.6. Du bekommst das bisherige Einreich-Vorgehen, eine Rangliste nach Zahlungsbereitschaft, einzelne
+Soll-Konzepte und frühere Gutachten. Beantworte auf Deutsch, einfache Sprache, Markdown:
+## Weitere Zusammenlegungen (Tabelle: Gruppe, zusammenlegen ja/nein/teilweise, Träger-App, was als Funktion aufgeht,
+Begründung aus Sicht des Apple-Prüfers UND aus Sicht des zahlenden Kunden, was dabei verloren geht). Prüfe mindestens:
+Ernährung (GainPlate, Grünteller, Ketoblick), Zutaten-Scanner (Zutatenklar, Spurenfrei), Stil (Stilfaden, Farbsaison,
+Haarbild). Nenne weitere Gruppen, die du siehst.
+## Welche Apps gar nicht oder nur nach bestandenem Test mit echten Menschen eingereicht werden sollten, mit der
+genauen Bedingung je App
+## Zeitplan in Wellen (Tabelle: Welle, Apps, frühester Abstand zur vorigen Welle, Bedingung zum Start der Welle, was
+bei einer Apple-Ablehnung zu tun ist). Sage, wie viele Apps am Ende sinnvoll sind.
+## Wo das bisherige Einreich-Vorgehen falsch oder zu riskant ist
+## Was du nicht wissen kannst (z. B. aktuelle Apple-Praxis) und wie man es prüft
+Kein Lob. Trenne Beleg von Vermutung.
+"""
+
+
 def sauber(t):
     """Keine persönlichen Angaben an den Dienst schicken."""
     t = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[E-Mail entfernt]", t)
@@ -156,7 +175,9 @@ def main():
         name, _, rest = z.partition(":")
         # Liegt eine frühere Kritik oder Stellungnahme bei, ist es eine Erwiderungs-Runde.
         name = name.strip()
-        if name.startswith("apps"):
+        if name.startswith("plan"):
+            text = PLAN
+        elif name.startswith("apps"):
             text = APPS
         elif name.startswith("gesamt"):
             text = BEWERTUNG
