@@ -1,0 +1,126 @@
+# Soll-Konzept: Handfest
+
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 64 von 100 (genau 64,0)
+
+Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Handfest“.
+
+**Wichtig:** Der Marktbericht ist für Handfest sehr dünn. Keine einzige Konkurrenz-Seite wurde geöffnet, es gibt
+keine Bewertungen, Preise oder Nutzerstimmen. Pflicht, Vorsprung und Vermeiden sind aus den Lehren der
+Nachbar-Apps übertragen. Alles zur Konkurrenz ist **vorläufig** und muss nachrecherchiert werden.
+
+Geprüft wurde am Code und an den elf Bildschirmfotos `docs/screenshots/Handfest-*.jpg`. Es gab keinen
+Rundgang-Bericht (Stufe 1) und keine Testfotos gegen die KI (Stufe 2).
+
+## 1. Für wen und wofür (ein Satz)
+
+Für Mieter und Eigentümer in Deutschland und Österreich, die einen Schaden in der Wohnung haben und wissen
+wollen: Was ist das, wie dringend ist es, was kostet der Handwerker etwa, kann ich es selbst, und ist das Angebot
+in Ordnung.
+
+## 2. Die drei stärksten Konkurrenten (alle vorläufig)
+
+| App | Größte Stärke | Größte Schwäche |
+| --- | --- | --- |
+| MyHammer Preisradar (nur Suchtreffer, vorläufig) | Preisübersichten je Handwerksleistung für Deutschland, kostenlos | Kein Foto, kein Bezug zum eigenen Schaden; MyHammer verdient an der Vermittlung |
+| SnapScope: AI Bid Estimator (nur Suchtreffer, vorläufig) | Dem Namen nach Kostenschätzung per Foto | Nicht geprüft; vermutlich USA und Dollar (Schätzung) |
+| TruePrice (nur Suchtreffer, vorläufig) | Dem Suchtreffer nach Prüfung von Handwerker-Angeboten | Nicht geprüft |
+
+Eine Rangfolge ist laut Marktbericht nicht möglich. Es gibt viele sehr junge KI-Apps (FixIQ, Fix AI, BauBudget KI
+und andere) und keine erkennbar etablierte Marke. Vermutete Lücke (Schätzung): eine neutrale Hilfe ohne
+Vermittlung, mit deutschen Preisen.
+
+## 3. Pflicht (ohne das wirkt die App unfertig)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P1 | Kosten als Spanne, aufgeteilt in Anfahrt, Arbeit, Material | Ergebnis zeigt „von bis“ und zwei bis vier Teilposten, jeweils als Spanne | erfüllt. `ProblemResultView.swift` (`costCard`), `repair.ts` (`cost_parts`); Foto `Handfest-5-fahrplan.jpg` zeigt „110–260 €“ |
+| P2 | Region und Stand der Preise sind sichtbar | Am Ergebnis steht, für welche Lage (Großstadt, Land) und welches Jahr die Preise gelten | teilweise. Die Lage wird gefragt und an die KI gegeben (`Recipe.swift`). Am Ergebnis steht weder Lage noch Jahr. Die Stundensätze stehen fest in der KI-Anweisung (55 bis 95 €), ohne Datum |
+| P3 | Liste der Annahmen („angenommen: 1 Stunde, Standard-Armatur“) | Eigene Karte „Davon gehe ich aus“ mit mindestens zwei Annahmen | offen. Es gibt nur einen einzelnen Hinweis-Satz (`note`), kein Feld für Annahmen |
+| P4 | Angebot Posten für Posten prüfen | Angebot fotografieren oder Posten eintragen; die App erklärt jeden Posten | teilweise. Nur der Gesamtpreis wird eingetippt und mit der Spanne verglichen (`QuoteCheck` in `Planner.swift`) |
+| P5 | Sicherheitsgrenze: bei Strom, Gas, Statik, Asbest nie eine Anleitung | Die App sperrt selbst, auch wenn die KI sich irrt | erfüllt. `Models.swift` (`diyAllowed`), Tests in `HandfestTests.swift`; Foto `Handfest-2-plan.jpg` nennt die Regel |
+| P6 | Erste Einschätzung gratis, vor jeder Bezahlseite | Rundgang ohne Kauf bis zum Ergebnis | erfüllt (laut Code). 2 Gratis-Einschätzungen, nach dem Fragebogen direkt in die App |
+| P7 | „Schätzung, kein verbindlicher Preis“ an jedem Ergebnis | Satz steht am Ergebnis und am Projekt | erfüllt. `result.disclaimer` in beiden Ansichten |
+
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V1 | Neutral: keine Vermittlung, keine Provision, und das offen sagen | Kein Link zu Betrieben; ein Satz „Handfest vermittelt nicht und verdient nichts an Handwerkern“ | teilweise. Im Code gibt es keine Vermittlung. Gesagt wird es nirgends |
+| V2 | „Fragen an den Handwerker“ und „Was im Angebot fehlt“ | Fragenliste zum Teilen; beim Angebot eine Liste fehlender Posten | teilweise. Fragen mit Teilen vorhanden (`CaseDetailView.swift`). „Was fehlt“ gibt es nur als pauschalen Satz bei auffällig günstigen Angeboten |
+| V3 | Selbst oder Fachbetrieb: Kosten, Zeit, Schwierigkeit, „Aufhören, wenn …“ | Vergleichskarte mit beiden Wegen und Abbruch-Zeichen | erfüllt. `DIYComparison`, Anleitung zum Abhaken, Einkaufsliste |
+| V4 | Mehrere Angebote vergleichen; für Mieter fertige Schadensmeldung | Zwei Angebote eintragen, bestes wird markiert; Text an den Vermieter zum Teilen | erfüllt. `QuotesCard`, `LandlordCard`; Foto `Handfest-5-fahrplan.jpg` |
+
+## 5. Vermeiden (bekannte Fehler der Nische)
+
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
+| --- | --- | --- | --- |
+| F1 | Harte Urteile über ein Angebot („Abzocke“) | Urteil nennt „über der üblichen Spanne“ und mögliche Gründe | teilweise. Das Urteil heißt „Deutlich zu teuer“ (`quote.tooHigh`), ohne mögliche Gründe. Grundlage ist nur eine KI-Schätzung aus einem Foto |
+| F2 | Schätzung bei Gefahr ohne klaren Hinweis auf den Fachbetrieb | Bei Strom, Gas, Statik, Asbest steht die Karte „Bitte vom Fachbetrieb“ | erfüllt. `ProOnlyCard`, „Jetzt sofort“-Karte (Foto `Handfest-4-ergebnis.jpg`) |
+| F3 | Eine Zahl ohne Spanne | Keine einzelne Euro-Zahl, die aus der Schätzung stammt | teilweise. Kosten sind Spannen. Aber die Ersparnis steht als genaue Zahl („166 € gespart“, Foto `Handfest-6-bilanz.jpg`), gerechnet aus der Mitte der Schätzung |
+| F4 | Eindruck, die Schätzung sei verbindlich | Hinweis am Ergebnis und im Fragebogen | erfüllt. „Alle Preise sind Schätzungen, keine Zusagen“ |
+| F5 | Wochenabo | Bezahlseite ohne Wochenpreis | offen. `handfest.premium.weekly` (2,99 €) ist eingerichtet |
+| F6 | Rechtsberatung vortäuschen („Wer zahlt?“) | Hinweis „keine Rechtsberatung“ an der Stelle | erfüllt. `result.whoPays.legal` |
+
+## 6. Punktzahl
+
+- Allgemeine Messlatte (Teil A, 40 Punkte): **25,7** (27 von 42 Einzelpunkten)
+- Nische (Teil B, Gruppe B5, 20 Punkte): **10,0** (drei Punkte gewertet, B5.3 passt nicht)
+- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **28,2** (17 Punkte, je 2,35; erfüllt 9, teilweise 6, offen 2)
+- **Summe: 64,0.** Grundniveau 70 nicht erreicht, Einreichen ab 85.
+- Offene Pflichtpunkte: P3 offen, P2 und P4 teilweise.
+
+**Sperrpunkte, die nicht voll erfüllt sind: A3, A4, A12, A19, A21.**
+
+### Teil A einzeln
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| A1 ⛔ Ergebnis vor Bezahlseite | erfüllt | 2 Gratis-Einschätzungen, Einstieg `planThenMain` (`Recipe.swift`); Foto `Handfest-2-plan.jpg` führt zur Kamera |
+| A2 Preis früh genannt | offen | Im Fragebogen und im Profil-Plan steht kein Preis |
+| A3 ⛔ Bezahlseite vollständig | teilweise | Foto `Handfest-8-bezahlseite.jpg`: Schließen und Wiederherstellen sichtbar, aber **keine Preise** („Abos konnten nicht geladen werden“). Preis, Zeitraum, Testtage nur laut Code. Kein Abbuchungstag als Datum |
+| A4 ⛔ Preis ehrlich | teilweise | Jahresabo vorausgewählt, kein zweites Angebot (`PaywallView.swift`). Aber Wochenabo wird angeboten, Jahreszeile zeigt „pro Woche“. Am Foto nicht prüfbar |
+| A5 Keine Zusatzkäufe, keine Wartezeit | erfüllt | Nur die drei Abos |
+| A6 Kündigen im Profil erklärt | teilweise | Foto `Handfest-7-profil.jpg`: „Premium freischalten“ und „Wiederherstellen“. „Abo verwalten“ nur bei aktivem Abo, keine Erklärung |
+| A7 Spanne und Sicherheitsstufe | erfüllt | Spanne „110–260 €“, Marke „Sicher erkannt / Ziemlich sicher / Unsicher“ (Foto `Handfest-4-ergebnis.jpg`). Schwäche siehe F3 |
+| A8 Begründung je Aussage | erfüllt | „Wahrscheinliche Ursache“, „Wenn du wartest“, Grund für „Fachbetrieb“, Teilposten der Kosten |
+| A9 Gleiches Foto, gleiches Ergebnis | teilweise | Ergebnis wird je Projekt gespeichert. Stabilität der KI nicht gemessen |
+| A10 Schlechte Fotos abgelehnt | teilweise | „Hier finde ich keinen Schaden“, zählt nicht. Unscharfe Fotos nicht geprüft |
+| A11 Ergänzen und korrigieren | teilweise | Beschreibung vor dem Foto, bis zu drei Fotos. Nach dem Ergebnis lässt sich nichts berichtigen (Material, Größe) und neu auswerten |
+| A12 ⛔ Nicht mehr behaupten als das Foto hergibt | teilweise | Starke Hinweise und Sperre. Aber Stufe „Sicher erkannt“, Urteil „Deutlich zu teuer“ auf Basis einer Foto-Schätzung. Fallen-Fotos (verdeckter Schaden, Strom hinter der Wand) nicht geprüft |
+| A13 Quelle und Stand | teilweise | „Schätzungen aus dem Foto“ ist markiert; Schätzung, Angebote und echte Kosten sind getrennt. Keine Quelle, kein Stand der Preise |
+| A14 Konkreter nächster Schritt | erfüllt | „Als nächstes“, „Jetzt sofort“, Fahrplan (Fotos `Handfest-3-start.jpg`, `-5-fahrplan.jpg`) |
+| A15 Verlauf, Vergleich, Erinnerung | teilweise | Projekte und Bilanz vorhanden. Erinnerung nur als allgemeiner Samstags-Schalter, standardmäßig aus; keine Erinnerung zum Schritt „nach einem Tag prüfen“ |
+| A16 Mehr als ChatGPT | erfüllt | Angebots-Check, Bilanz und Fahrplan rechnet das Gerät (`Planner.swift`); fertige Schadensmeldung |
+| A17 Datenschutz-Satz, Export frei | teilweise | Texte frei teilbar. Vor dem ersten Foto kein Datenschutz-Satz. Im Profil steht die pauschale Überschrift „Deine Daten bleiben auf deinem iPhone“ (Kern) |
+| A21 ⛔ Zustimmung vor dem ersten Foto | offen | Kein Zustimmungs-Bildschirm im Kern. Datenschutzseite nennt den Dienst (`docs/handfest/privacy.html`) |
+| A18 Fragebogen kurz und nützlich | erfüllt | Vier Fragen, alle gehen in die Auswertung oder steuern die Vermieter-Hilfe |
+| A19 ⛔ Technik sauber | teilweise | Dunkler Modus in Ordnung (Foto `-9-start-dunkel.jpg`). Befund: Der schwebende Knopf „Schaden fotografieren“ verdeckt auf jedem Reiter Inhalt (Listenzeile auf Start, Angebots-Check, Abzeichen, Datenschutz-Text im Profil). Auf dem Start gibt es dazu noch einen zweiten Foto-Knopf. Kein Stufe-1-Bericht, große Schrift nicht geprüft |
+| A20 ⛔ Eigenständig, Schutz | erfüllt | Eigene Zeile „Handwerker-Kosten“ in `docs/VARIANTEN.md`, Sicherheitsregeln, keine Bewertung von Menschen |
+
+### Teil B (B5) einzeln
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| B5.1 Wert als Spanne mit Sicherheitsstufe und Preisquelle; Hinweis auf Fachmann bei hohen Werten | teilweise | Spanne und Sicherheitsstufe ja, Hinweis „kein verbindlicher Preis“ ja. Keine Preisquelle |
+| B5.2 Eigenes Wissen eingeben und neu auswerten | teilweise | Beschreibung vor dem Foto; danach kein Nachbessern |
+| B5.3 Inventar je Gegenstand | zählt nicht | Passt sachlich nicht: Handfest führt kein Inventar. Die 20 Punkte verteilen sich auf die anderen drei |
+| B5.4 Export immer frei | teilweise | Fragen, Einkaufsliste, Schadensmeldung als Text frei teilbar. Keine Liste oder PDF aller Projekte und Kosten |
+
+## 7. Nächste Runde: die fünf wirksamsten Änderungen
+
+In der App:
+1. Ergebnis ehrlicher und nachvollziehbar: Karte „Davon gehe ich aus“ (Annahmen), Lage und Jahr der Preise zeigen, Ersparnis als „etwa“ mit Spanne, „Sicher erkannt“ in „Gut erkennbar“ ändern (P2, P3, F3, A12, A13, B5.1).
+2. Angebots-Check ausbauen: Angebot fotografieren, Posten erklären, „Das fehlt im Angebot“; Urteil als „über der üblichen Spanne, mögliche Gründe …“ statt „Deutlich zu teuer“ (P4, V2, F1, A12).
+3. Nach dem Ergebnis ergänzen und neu auswerten (Material, Größe, „es ist schlimmer als gedacht“); Projekt als PDF mit Foto, Schätzung, Angeboten und Kosten frei teilen (A11, B5.2, B5.4).
+4. Neutralität offen sagen (Begrüßung und Angebots-Check); Datenschutz-Satz vor dem ersten Foto; nur noch ein Foto-Knopf, der nichts verdeckt (V1, A17, A19).
+
+Wunsch an den Kern:
+5. Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (A21). Außerdem: kein Wochenabo, Abbuchungstag als Datum, „so kündigst du“ im Profil, Preis schon im Fragebogen, Überschrift im Profil nicht mehr pauschal „Deine Daten bleiben auf deinem iPhone“; schwebender Kamera-Knopf der klassischen Menüleiste darf keinen Inhalt verdecken; Bildschirmfoto der Bezahlseite mit echten Preisen (A2, A3, A4, A6, A17, A19, F5).
+
+Außerdem vor Runde 1: Konkurrenz nachrecherchieren (Store-Seiten öffnen), sonst bleibt Abschnitt 2 vorläufig.
+
+## 8. Verlauf der Runden
+
+| Runde | Datum | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- |
+| 0 | 2026-11-28 | 64,0 | Erste Messung an Code und Bildschirmfotos, noch nichts geändert |
