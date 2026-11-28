@@ -112,7 +112,7 @@
 "method.care" = "Care";
 "method.care.d" = "Mow, feed and water the right way so it doesn't come back";
 "weeds.nochem" = "No weed killers: many are banned or restricted in home gardens. Vinegar and salt harm the soil.";
-"mode.privacy" = "The photo and your lawn details (use, sun, climate, spot name) are sent to an AI service (OpenAI) for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Results, photos and calendar stay on your iPhone.";
+"mode.privacy" = "The photo, your description and three details (use, sun, climate) are sent to an AI service (OpenAI) for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Everything is stored only on your iPhone.";
 "home.title" = "My lawn";
 "home.empty.title" = "No result yet";
 "home.empty.body" = "Photograph your lawn. In seconds you'll see density, colour, moss and weeds, the possible causes and your next step with amounts.";

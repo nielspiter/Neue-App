@@ -112,7 +112,7 @@
 "method.care" = "Pflege";
 "method.care.d" = "Richtig mähen, düngen und wässern, damit es nicht wiederkommt";
 "weeds.nochem" = "Ohne Unkrautvernichter: Viele Mittel sind im Hausgarten verboten oder eingeschränkt. Essig und Salz schaden dem Boden.";
-"mode.privacy" = "Das Foto und deine Angaben zum Rasen (Nutzung, Sonne, Klima, Name der Stelle) werden zur Auswertung an einen KI-Dienst (OpenAI) übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Befunde, Fotos und Kalender bleiben auf deinem iPhone.";
+"mode.privacy" = "Das Foto, deine Beschreibung und drei Angaben (Nutzung, Sonne, Klima) werden zur Auswertung an einen KI-Dienst (OpenAI) übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Gespeichert wird nur auf deinem iPhone.";
 "home.title" = "Mein Rasen";
 "home.empty.title" = "Noch kein Befund";
 "home.empty.body" = "Fotografiere deinen Rasen. In wenigen Sekunden siehst du Dichte, Farbe, Moos und Unkraut, die möglichen Ursachen und deinen nächsten Schritt mit Menge.";

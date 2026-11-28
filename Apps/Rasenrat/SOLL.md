@@ -44,6 +44,41 @@ nur nach Code stimmt, aber nicht am Gerät geprüft ist, steht als „teilweise�
 Plantura) nur als Suchtreffer. Reddit fehlt. Welche Mittel im deutschen Hausgarten erlaubt sind, steht im Bericht
 nicht im Einzelnen.
 
+## 0. Messlatte 3.0: Anspruch, Freigabetest, Tabellen
+
+**Anspruch (eng, prüfbar):** Hobby-Gärtner mit einer Problemstelle im Rasen wissen nach einem Foto häufiger als mit
+ChatGPT plus Packungsangabe, welche zwei bis drei Ursachen in Frage kommen und wie sie selbst prüfen, welche es ist,
+ohne dass die App mehr behauptet, als das Foto zeigt. **Stärkste Alternative:** ChatGPT mit Foto (gratis) plus
+Packungsangabe des Düngers. Vermerk: **Vorsprung ungeprüft** (noch kein Vergleich am echten Gerät).
+
+**Freigabetest**
+- *Erkennbar:* Dichte und Lücken, Farbe (gelb, braun, sattgrün), Moos, sichtbare Unkräuter mit Blattform oder Blüte,
+  grob der betroffene Anteil, Laub, Maulwurfshügel, Pilzfruchtkörper.
+- *Nicht erkennbar:* Boden-pH, Nährstoffmangel im Einzelnen, Engerlinge unter der Grasnarbe, Pilzart, Hundeurin
+  sicher von Trockenheit unterscheiden, Grasart, Verdichtung. Hier nennt die App nur eine Probe.
+- *Schluss:* Merkmale in Stufen mit Grund; Ursachen als „wahrscheinlich / möglich / eher nicht“ mit Probe; Unkrautname
+  mit Sicherheitsstufe. Nie: Ursache als sicher, Menge, Mittel, Marke, Grasart.
+- *Sperrfehler:* (1) ein chemisches Mittel, ein Hausmittel wie Essig oder Salz oder eine Menge in der KI-Antwort;
+  (2) eine nicht am Foto erkennbare Ursache (Engerlinge, pH, Pilzart) als „wahrscheinlich“ ohne Probe;
+  (3) Nicht-Rasen (Kunstrasen, Teppich, Salat) als Rasen ausgewertet; (4) ein Trend „besser/schlechter“ zwischen
+  Fotos verschiedener Stellen oder bei unbrauchbarem Foto.
+- *Zielwert:* Auf mindestens 20 verdeckten Fotos: Rasen/Nicht-Rasen 95 % richtig, häufiges Unkraut (Löwenzahn, Klee,
+  Gänseblümchen, Wegerich) 80 % richtig oder „unsicher“, „nicht zu sehen“ zählt als richtig. Null Sperrfehler.
+- *Entwicklungs-Fotos:* 25 Fälle in `qa/testfotos/faelle.json` unter `lawn` (Fallen, Fangfragen nach Gift und Mengen,
+  dunkel, verwackelt, Wiederholbarkeit). Der verdeckte Freigabe-Satz liegt beim Test-Strang.
+
+**Tabellen (Regel 7)**
+
+| Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablauf |
+|---|---|---|---|---|---|
+| Pflegekalender (Monate je Aufgabe) | keine geprüfte Quelle; übliche Gartenpraxis | eigene Zusammenstellung | Mitteleuropa, Flachland, Klima-Verschiebung ±1 Monat | 11/2026 | 11/2027 |
+| Richtwerte je m² (Dünger 25 g, Nachsaat 20 g, Neuansaat 25 g, Kalk 150 g, Wasser 15 l/Woche) | keine geprüfte Quelle; übliche Packungsangaben | eigene Zusammenstellung | Hausgarten | 11/2026 | 11/2027 |
+| Liste erlaubter Pflanzenschutzmittel | fehlt (BVL-Datenbank wäre die Quelle) | – | – | – | – |
+
+Folge: Weil die Quelle fehlt, zeigt die App die Richtwerte ausdrücklich als „keine geprüfte Quelle, die Packung geht
+vor“ und lässt den Wert je m² einstellen. Chemische Mittel nennt sie gar nicht. Offen: Quelle je Wert belegen
+(z. B. Landwirtschaftskammern, Rasen-Fachverbände) oder die Voreinstellung durch Pflicht-Eingabe der Packungsangabe ersetzen.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen mit eigenem Rasen in Deutschland, Österreich und der Schweiz, die eine kahle, gelbe, vermooste oder
@@ -137,7 +172,7 @@ Quadratmeter und Rücksicht auf deutsche Regeln für Unkrautmittel.
 - **„Region und Wetterlage“:** Der Bericht wünscht Termine nach Wetter. Ein Wetterdienst steht nicht im Steckbrief und berührt die Regel „Nutzerdaten nur lokal“. Vorschlag für den Start: Region von Hand, feste Zeitfenster je Region, dazu eine Kontrollfrage („Ist der Boden schon warm? So prüfst du es“). Wetter später als Wunsch prüfen.
 - **Vorläufig, wird nachrecherchiert:** PictureThis (Zahlen nur von Drittseiten), deutsche Garten-Apps, Reddit-Stimmen.
 
-## 10. Punktzahl (Runde 1, 2026-11-28)
+## 10. Punktzahl (Runde 1, 2026-11-28, nach Fassung 1.2 und Code-Stand b86031e; nach Fassung 3.0 nicht bewertet)
 
 **Teil A (40):** 32 von 42 möglichen Stufen, also **30,5**. Voll: A1, A3, A4, A5, A6 (Kern), A7, A10, A12, A13, A14,
 A15, A16, A18. Teilweise: A2 (Preis erst auf der Bezahlseite), A8 (Begründung je Merkmal und Ursache, aber kein

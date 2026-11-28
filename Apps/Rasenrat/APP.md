@@ -40,6 +40,39 @@ benutzen wollen oder dürfen.
 - Alle Werte und Mengen sind als Schätzung/Richtwert gekennzeichnet. Kein Mindestalter.
 - Abgrenzung: keine andere App der Familie befasst sich mit Garten oder Pflanzen.
 
+## Datenblatt (was das Gerät verlässt)
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden nur Foto und die hier genannten Angaben übertragen,
+und nur nach der Zustimmung (Kern) und nur wenn der Nutzer auf „Auswerten“ tippt.
+
+| Feld | Wann | An wen | Wozu |
+|---|---|---|---|
+| 1 bis 3 Fotos, verkleinert, ohne Ort und Kameradaten (Kern `ImagePrep`) | je Auswertung | Vermittler (Cloudflare Worker), dann OpenAI | Befund |
+| `mode` (Rasen oder Unkraut) | je Auswertung | dto. | Art der Auswertung |
+| `lawn_use` (Zier-, Spiel-, Schatten-, Neuer Rasen) | je Auswertung | dto. | Einordnung, z. B. kein Vertikutieren im ersten Jahr |
+| `sun` (sonnig, halbschattig, schattig) | je Auswertung | dto. | Schatten als Ursache für Moos |
+| `climate` (mild, durchschnittlich, rau) | je Auswertung | dto. | Jahreszeit einordnen |
+| `month`, `hemisphere` | je Auswertung | dto. | Jahreszeit |
+| `description` (freier Text, nur wenn eingegeben) | je Auswertung | dto. | Ergänzung des Nutzers |
+| `app`, `locale`, `region` (Kern) | je Auswertung | dto. | Rezept und Sprache |
+
+Bewusst **nicht** gesendet: Fläche, Boden, Mäher, Sorgen aus dem Fragebogen, Name der Stelle, frühere Ergebnisse
+(würden das Urteil färben; den Vergleich mit dem letzten Foto rechnet das Gerät). Kein Standort.
+Noch offen (Messlatte 3.0, Regel 4): am gebauten Stand prüfen, dass vor der Zustimmung und nach Ablehnung kein Aufruf
+erfolgt und der Vermittler keine Fotos protokolliert. Bis dahin gilt A17 als „teilweise“.
+
+## Bedarfsblatt
+- **Wer zahlt wofür:** Hausbesitzer mit Problemstelle (Moos, Lücken, Unkraut) für unbegrenzte Befunde und Stellen-
+  Verlauf. Rechner und Kalender bleiben gratis.
+- **Wie oft kommt der Anlass vor:** saisonal, März bis Oktober; typisch 3 bis 8 Fotos im Jahr, Nachkontrollen
+  derselben Stelle alle 3 bis 6 Wochen. Im Winter kaum Nutzung.
+- **Heutige Alternative und Kosten:** Packungsangabe und Gartenmarkt-Beratung (gratis), ChatGPT mit Foto (gratis oder
+  im eigenen Abo), Rasen-Apps von Düngerherstellern (gratis, aber an Produkte gebunden), Gärtner vor Ort (ab etwa
+  50 € je Besuch, Annahme).
+- **Abo oder Einmalkauf:** Wegen des saisonalen Anlasses ist ein Jahresabo oder ein Saison-Einmalkauf ehrlicher als ein
+  Monatsabo. Vorschlag: Jahresabo als Hauptangebot, Monatsabo nur daneben; Einmalkauf „Saison“ als Frage an den Kern.
+- **Zurückstellen, wenn:** der Freigabetest (SOLL.md) die Ursachen nicht verlässlich genug trennt oder Nutzer im
+  Vergleich mit ChatGPT plus Packungsangabe keinen Vorteil sehen. Entscheidung trifft der Inhaber.
+
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/rasenrat/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
