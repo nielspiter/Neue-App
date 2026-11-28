@@ -1,0 +1,117 @@
+{
+ "foto": {
+  "title": "File:WMID-89CE08, Post Medieval to Modern, Thimble - hallmark close up (FindID 535269).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:WMID-89CE08,_Post_Medieval_to_Modern,_Thimble_-_hallmark_close_up_(FindID_535269).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/WMID-89CE08%2C_Post_Medieval_to_Modern%2C_Thimble_-_hallmark_close_up_%28FindID_535269%29.jpg/1280px-WMID-89CE08%2C_Post_Medieval_to_Modern%2C_Thimble_-_hallmark_close_up_%28FindID_535269%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Silbernes Zierobjekt mit Punzen",
+   "category": "silver_metal",
+   "material": "Silber, vermutlich gegossen/repoussiert",
+   "maker": "",
+   "style": "Historismus / möglicherweise Jugendstil",
+   "origin": "Deutschland oder Mitteleuropa"
+  },
+  "identification": {
+   "confidence": "low",
+   "reason": "Zu sehen sind nur eine dekorative Metalloberfläche und mehrere schwer lesbare Punzen; daraus lässt sich ein silbernes Zierobjekt, aber weder genauer Typ noch Hersteller sicher bestimmen."
+  },
+  "period": {
+   "label": "um 1890 bis 1930",
+   "year_from": 1890,
+   "year_to": 1930,
+   "confidence": "low"
+  },
+  "period_reason": "Die Punzenform und die ornamental gedrückte Oberfläche sprechen für ein älteres Silber- oder versilbertes Zierstück; ohne Gesamtansicht bleibt die Datierung unsicher.",
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+   "sichtbare Punzen sprechen für Metall mit amtlicher oder Hersteller-Kennzeichnung",
+   "die Punzen sind im Foto zu unscharf, daher nicht sicher lesbar",
+   "Oberfläche wirkt gebraucht, aber Patina und Abnutzung sind aus diesem Ausschnitt nicht sicher zu beurteilen",
+   "ohne Gesamtform kann es auch ein späteres dekoratives Massenprodukt sein"
+  ],
+  "marks": [
+   {
+    "name": "unleserliche Punzen",
+    "location": "am Rand/auf der Unterseite der Metallfläche",
+    "meaning": "vermutlich Feingehalt-, Prüf- oder Herstellerzeichen, aber nicht sicher lesbar"
+   }
+  ],
+  "checklist": [
+   {
+    "id": "hallmark",
+    "title": "Punzen vollständig und scharf fotografieren",
+    "where": "genau auf der Unterseite oder nahe dem Rand, alle Stempel frontal bei Tageslicht",
+    "why": "Lesbare Silber- oder Meistermarken entscheiden stark über Material, Herkunft und Wert",
+    "status": "found"
+   },
+   {
+    "id": "maker_mark",
+    "title": "Herstellermarke oder Initialen suchen",
+    "where": "neben den Punzen und auf allen glatten Innen- oder Unterseiten",
+    "why": "Ein erkennbarer Hersteller kann den Wert deutlich erhöhen",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Gesamtform und Aufbau prüfen",
+    "where": "ganze Vorder-, Seiten- und Unteransicht",
+    "why": "Nur so lässt sich erkennen, ob es ein Becher, Gefäß, Beschlag, Griffteil oder ein anderes Objekt ist",
+    "status": "not_visible"
+   },
+   {
+    "id": "material",
+    "title": "Magnettest nur vorsichtig durchführen",
+    "where": "an einer unauffälligen Stelle",
+    "why": "Hilft grob zu unterscheiden zwischen Silber, versilbertem Metall und unedler Legierung",
+    "status": "not_visible"
+   },
+   {
+    "id": "damage",
+    "title": "Dellen, Lötstellen und Reparaturen suchen",
+    "where": "an Kanten, Fügestellen und unter der Patina",
+    "why": "Reparaturen senken meist den Sammler- und Handelswert",
+    "status": "unclear"
+   }
+  ],
+  "condition": {
+   "grade": "fair",
+   "damages": [
+    "mögliche Oberflächenabnutzung",
+    "Punzen nur teilweise erkennbar"
+   ],
+   "summary": "Aus dem Ausschnitt ist der Zustand nur eingeschränkt beurteilbar; die Oberfläche wirkt gebraucht, konkrete Schäden sind aber nicht sicher erkennbar."
+  },
+  "value": {
+   "low": 30,
+   "typical": 90,
+   "high": 180,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Schätzung anhand eines unklaren silbernen Zierteils mit nicht lesbaren Punzen; ohne identifizierbaren Typ, Feingehalt und Hersteller nur sehr vorsichtige Marktwerte aus privaten Verkäufen.",
+  "dealer_price": {
+   "low": 80,
+   "high": 250
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Ein genauer Wert hängt von lesbaren Punzen und der Gesamtform ab; bei diesem Fotoausschnitt ist eine Beratung vor Ort nur sinnvoll, wenn es tatsächlich Silber ist oder ein markanter Hersteller vorliegt.",
+   "expert": "specialist_dealer"
+  },
+  "selling": {
+   "best_channel": "classifieds",
+   "note": "Bei unklarer Bestimmung ist ein lokaler Verkauf oder Kleinanzeigen oft sinnvoller als ein teures Auktionsverfahren."
+  },
+  "care_tips": [
+   "Nicht polieren, bis Material und Punzen sicher geklärt sind.",
+   "Keine Stellen wegschleifen oder mit Silberputzmitteln aggressiv behandeln.",
+   "Trocken lagern und nur vorsichtig mit einem weichen Tuch reinigen."
+  ],
+  "search_query": "Silber Punzen Zierobjekt",
+  "note": "Es ist nur ein Detailfoto vorhanden; ohne Gesamtansicht bleibt Typ, Hersteller und Material unsicher."
+ }
+}

@@ -1,0 +1,110 @@
+{
+ "foto": {
+  "title": "File:Pocket watch of William S. Haynes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pocket_watch_of_William_S._Haynes.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Pocket_watch_of_William_S._Haynes.jpg/1280px-Pocket_watch_of_William_S._Haynes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Tischuhr / Pendeluhr unter Glassturz",
+   "category": "clock_watch",
+   "material": "Messing, Glas, Metall",
+   "maker": "",
+   "style": "Historismus / dekorative Tischuhr",
+   "origin": "wahrscheinlich Europa"
+  },
+  "identification": {
+   "confidence": "low",
+   "reason": "Zu sehen sind ein kleines mechanisches Uhrwerk mit Pendel und ein Glassturz; ein Herstellerzeichen oder Zifferblatt ist auf dem Foto nicht lesbar."
+  },
+  "period": {
+   "label": "spätes 19. bis frühes 20. Jahrhundert",
+   "year_from": 1880,
+   "year_to": 1935,
+   "confidence": "low"
+  },
+  "period_reason": "Die Form der Verglasung und das dekorative Messinggehäuse sprechen für eine ältere Tisch- oder Kaminuhr, die genaue Datierung ist ohne Zifferblatt, Werk und Rückseite aber unsicher.",
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+   "Pendel und mechanischer Aufbau passen zu älteren Tischuhren",
+   "Glassturz und Messing wirken plausibel für das genannte Zeitfenster",
+   "Auf dem Foto sind keine eindeutigen Marken oder Werkdetails erkennbar",
+   "Der Zustand und die Verarbeitung lassen sich nur eingeschränkt beurteilen, daher ist auch eine spätere Nachfertigung möglich"
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "maker_mark",
+    "title": "Hersteller- oder Werkmarke suchen",
+    "where": "am Uhrwerk, an der Rückseite des Werkes und auf dem Zifferblatt",
+    "why": "Eine lesbare Marke kann Hersteller, Herkunft und Wert deutlich verändern",
+    "status": "not_visible"
+   },
+   {
+    "id": "signature",
+    "title": "Signatur oder Gravur prüfen",
+    "where": "auf Zifferblatt, Rückplatte, Sockel oder innen am Gehäuse",
+    "why": "Manche Uhren sind signiert oder nummeriert; das hilft bei der Einordnung",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Werk und Befestigung ansehen",
+    "where": "unter dem Glassturz und an der Rückseite des Uhrwerks",
+    "why": "Schrauben, Lager und Aufbau zeigen oft Alter und ob Teile ersetzt wurden",
+    "status": "unclear"
+   },
+   {
+    "id": "material",
+    "title": "Material des Gehäuses prüfen",
+    "where": "am Sockel und an den sichtbaren Metallteilen",
+    "why": "Massives Messing, vergoldete Teile oder einfache Nachfertigungen wirken sich stark auf den Wert aus",
+    "status": "unclear"
+   },
+   {
+    "id": "damage",
+    "title": "Vollständigkeit und Schäden prüfen",
+    "where": "am Glassturz, am Pendel und am Sockelrand",
+    "why": "Risse, Chips oder fehlende Teile senken den Preis deutlich",
+    "status": "unclear"
+   }
+  ],
+  "condition": {
+   "grade": "fair",
+   "damages": [
+    "Foto unscharf; genaue Prüfung von Glas, Werk und eventuellen Schäden nicht möglich"
+   ],
+   "summary": "Der Zustand wirkt grundsätzlich ordentlich, aber wegen der begrenzten Sicht kann nur eine grobe Einschätzung gegeben werden."
+  },
+  "value": {
+   "low": 80,
+   "typical": 180,
+   "high": 350,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Schätzung nach Foto für eine dekorative ältere Tischuhr ohne lesbare Marke; solche Stücke erzielen in Deutschland privat meist nur moderate Preise, abhängig von Funktion, Vollständigkeit und Zustand.",
+  "dealer_price": {
+   "low": 180,
+   "high": 500
+  },
+  "appraisal": {
+   "recommended": true,
+   "reason": "Eine Vor-Ort-Prüfung ist sinnvoll, weil das Stück repariert, unvollständig oder höherwertig sein könnte und das Foto keine sichere Datierung erlaubt.",
+   "expert": "specialist_dealer"
+  },
+  "selling": {
+   "best_channel": "online_auction",
+   "note": "Für funktionierende, vollständige Uhren ist eine Online-Auktion meist sinnvoller als ein Flohmarktverkauf."
+  },
+  "care_tips": [
+   "Nicht selbst reinigen oder polieren, sonst kann die Oberfläche leiden.",
+   "Glassturz und Pendel separat und stoßsicher lagern.",
+   "Vor Feuchtigkeit und direkter Sonne schützen."
+  ],
+  "search_query": "Tischuhr Glassturz Messing",
+  "note": "Die Identifikation bleibt unsicher, weil Zifferblatt, Rückseite und Marken nicht zu sehen sind."
+ }
+}

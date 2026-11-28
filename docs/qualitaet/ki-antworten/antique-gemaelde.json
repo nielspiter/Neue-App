@@ -1,0 +1,111 @@
+{
+ "foto": {
+  "title": "File:Gale Turnbull Afternoon in Cagnes Painting 1922.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gale_Turnbull_Afternoon_in_Cagnes_Painting_1922.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Gale_Turnbull_Afternoon_in_Cagnes_Painting_1922.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Kleines Landschaftsgemälde mit Häusern und Bäumen",
+   "category": "painting",
+   "material": "Öl auf Leinwand oder Karton",
+   "maker": "",
+   "style": "modernes Landschaftsbild, naiv bis expressiv",
+   "origin": "unbekannt"
+  },
+  "identification": {
+   "confidence": "low",
+   "reason": "Zu sehen ist ein kleines, gerahmtes Landschaftsbild mit Häusern, Bäumen und lockerer, farbiger Pinselführung; eine Signatur oder ein sicherer Künstlerhinweis ist nicht erkennbar."
+  },
+  "period": {
+   "label": "20. Jahrhundert, vermutlich Mitte bis spätes 20. Jahrhundert",
+   "year_from": 1950,
+   "year_to": 1985,
+   "confidence": "low"
+  },
+  "period_reason": "Die Malweise, die vereinfachten Formen und der dekorative Goldrahmen sprechen eher für ein modernes, vermutlich nachkriegszeitliches Bild als für ein älteres Werk.",
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+   "Unruhige, sichtbare Pinselführung spricht eher für ein gemaltes Original als für einen Druck",
+   "Kein klar lesbarer Name, kein Etikett und kein gesicherter Künstlernachweis sichtbar",
+   "Der Rahmen wirkt älter/dekorativer als das Bild, könnte aber auch später ergänzt worden sein",
+   "Vom Foto allein lässt sich Originalität oder Urheberschaft nicht sicher beurteilen"
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "signature",
+    "title": "Signatur suchen",
+    "where": "Vorne unten rechts und links, sowie am Rand der Leinwand/Kartonage",
+    "why": "Eine lesbare Signatur kann die Zuschreibung und den Wert stark verändern.",
+    "status": "not_visible"
+   },
+   {
+    "id": "label",
+    "title": "Etikett oder Rückseitenzettel prüfen",
+    "where": "Auf der Rückseite des Bildträgers und am Rahmen",
+    "why": "Galerie-, Ausstellungs- oder Künstlerzettel helfen bei Datierung und Herkunft.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Bildträger bestimmen",
+    "where": "Kante und Rückseite: Leinwand, Holzplatte oder Karton",
+    "why": "Der Träger gibt oft einen besseren Hinweis auf das Alter und die Machart.",
+    "status": "not_visible"
+   },
+   {
+    "id": "wear",
+    "title": "Rahmen und Malschicht auf Altersspuren prüfen",
+    "where": "An Ecken, Kanten und im Bereich der hellen Flächen",
+    "why": "Krakelee, Abrieb oder spätere Retuschen beeinflussen Zustand und Preis.",
+    "status": "unclear"
+   },
+   {
+    "id": "damage",
+    "title": "Schäden und Restaurierungen kontrollieren",
+    "where": "Besonders in dunklen Partien und an den Bildrändern",
+    "why": "Risse, Kratzer oder Übermalungen senken den erzielbaren Preis deutlich.",
+    "status": "unclear"
+   }
+  ],
+  "condition": {
+   "grade": "fair",
+   "damages": [
+    "Der Zustand des Bildes ist nur eingeschränkt beurteilbar.",
+    "Möglicherweise leichte Verschmutzung oder Alterung des Bildes bzw. des Rahmens, aber nicht sicher erkennbar."
+   ],
+   "summary": "Vom Foto her insgesamt ordentlich, aber die Oberfläche und eventuelle Schäden sind nicht zuverlässig zu beurteilen."
+  },
+  "value": {
+   "low": 20,
+   "typical": 60,
+   "high": 150,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Schätzung auf Basis eines kleinen, unsignierten dekorativen Gemäldes ohne gesicherten Künstlernamen; vergleichbare Stücke erzielen privat meist nur niedrige dreistellige oder zweistellige Beträge, je nach Zustand und Zuschreibung.",
+  "dealer_price": {
+   "low": 80,
+   "high": 250
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Der mögliche Marktwert ist eher niedrig; eine Fachprüfung lohnt nur, wenn sich auf der Rückseite eine Signatur, ein Etikett oder ein bekannter Name findet.",
+   "expert": "none"
+  },
+  "selling": {
+   "best_channel": "online_auction",
+   "note": "Für ein dekoratives, unsicher zugeschriebenes Bild ist eine Online-Auktion oder Kleinanzeigen meist realistischer als ein Antiquitätenhändler."
+  },
+  "care_tips": [
+   "Nicht selbst reinigen oder übermalen, das kann die Oberfläche beschädigen.",
+   "Vor direkter Sonne und Feuchtigkeit schützen.",
+   "Den Rahmen und die Rückseite nicht unnötig öffnen, wenn keine Erfahrung mit Gemälden besteht."
+  ],
+  "search_query": "unsigniertes Landschaftsgemälde",
+  "note": "Ohne Rückseitenfoto und ohne Signatur bleibt die Zuschreibung unsicher."
+ }
+}

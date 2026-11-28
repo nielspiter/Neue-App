@@ -37,6 +37,83 @@ enum Valuation {
         return Money.roundedToFriendly(target)
     }
 
+    // MARK: Gleiche Zahlen bei gleichem Stück
+
+    /// Feste Preisstufen: dasselbe Stück soll bei jedem Versuch dieselben Zahlen zeigen, auch wenn die KI leicht streut.
+    static let priceSteps: [Double] = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500,
+                                       600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000]
+
+    /// Rundet auf die nächste Stufe (unten ab, oben auf). Über 5.000 auf ganze Tausender.
+    static func step(_ value: Double, up: Bool) -> Double {
+        guard value.isFinite, value > 0 else { return 0 }
+        if value > 5000 {
+            return (up ? (value / 1000).rounded(.up) : (value / 1000).rounded(.down)) * 1000
+        }
+        if up { return priceSteps.first { $0 >= value } ?? 5000 }
+        return priceSteps.last { $0 <= value } ?? 5
+    }
+
+    static func stepped(_ range: DealerPrice) -> DealerPrice {
+        let low = step(min(range.low, range.high), up: false)
+        return DealerPrice(low: low, high: max(step(max(range.low, range.high), up: true), low))
+    }
+
+    static func stepped(_ estimate: PriceEstimate) -> PriceEstimate {
+        let value = estimate.normalized
+        guard value.high > 0 else { return value }
+        let range = stepped(DealerPrice(low: value.low, high: value.high))
+        let typical = min(max(Money.roundedToFriendly(value.typical), range.low), range.high)
+        return PriceEstimate(low: range.low, typical: typical, high: range.high, currency: value.currency)
+    }
+
+    /// Alle Preise eines Ergebnisses auf feste Stufen bringen (wird vor Anzeige und Speichern angewandt).
+    static func stabilized(_ analysis: AntiqueAnalysis) -> AntiqueAnalysis {
+        var result = analysis
+        result.value = stepped(analysis.value)
+        if let dealer = analysis.dealerPrice, dealer.high > 0 { result.dealerPrice = stepped(dealer) }
+        if var ladder = analysis.valueByCondition, !ladder.isZero {
+            ladder.veryGood = stepped(ladder.veryGood)
+            ladder.used = stepped(ladder.used)
+            ladder.damaged = stepped(ladder.damaged)
+            result.valueByCondition = ladder
+        }
+        return result
+    }
+
+    /// Welche der drei Zustandsstufen zu diesem Stück passt.
+    static func conditionStage(_ condition: ObjectCondition) -> String {
+        switch condition.grade {
+        case "excellent": return "very_good"
+        case "poor": return "damaged"
+        default: return "used"
+        }
+    }
+
+    // MARK: Verkaufstext
+
+    /// Ehrlicher Verkaufstext zum Einfügen in eine Anzeige: was es ist, Zeit, Material, Zustand mit Mängeln.
+    /// Keine Echtheitsbehauptung, Hersteller nur, wenn eine Marke lesbar ist.
+    static func listingText(for analysis: AntiqueAnalysis, ownerFacts: String = "") -> String {
+        var lines: [String] = [analysis.object.title]
+        var facts: [String] = []
+        if !analysis.period.label.isEmpty { facts.append(T("listing.period", analysis.period.label)) }
+        if !analysis.object.material.isEmpty { facts.append(T("listing.material", analysis.object.material)) }
+        if !analysis.object.style.isEmpty { facts.append(T("listing.style", analysis.object.style)) }
+        if !facts.isEmpty { lines.append(facts.joined(separator: ". ") + ".") }
+        if let mark = analysis.marks.first {
+            lines.append(T("listing.mark", mark.name, mark.location))
+        }
+        var condition = T("listing.condition", analysis.condition.title)
+        if !analysis.condition.damages.isEmpty {
+            condition += " " + T("listing.damages", analysis.condition.damages.joined(separator: ", "))
+        }
+        lines.append(condition)
+        let owner = ownerFacts.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !owner.isEmpty { lines.append(owner) }
+        lines.append(T("listing.disclaimer"))
+        return lines.joined(separator: "\n")
+    }
+
     // MARK: Gutachter
 
     /// Ab diesem oberen Schätzwert lohnt sich ein Blick vom Fachmann fast immer.
@@ -179,6 +256,32 @@ enum Valuation {
             return lhs < rhs
         }.map { key in
             Era(century: key, finds: buckets[key]!.sorted { ($0.analysis?.period.midYear ?? 0) < ($1.analysis?.period.midYear ?? 0) })
+        }
+    }
+
+    // MARK: Sortieren
+
+    enum SortOrder: String, CaseIterable, Identifiable {
+        case newest, value, name, age
+        var id: String { rawValue }
+        var title: String { T("sort.\(rawValue)") }
+    }
+
+    /// Sortiert Fundstücke: neueste zuerst, höchster Wert (Gutachten zählt vor Schätzung), Name, älteste zuerst.
+    static func sorted(_ finds: [Find], by order: SortOrder) -> [Find] {
+        switch order {
+        case .newest:
+            return finds.sorted { $0.createdAt > $1.createdAt }
+        case .value:
+            func worth(_ find: Find) -> Double {
+                find.appraisedValue > 0 ? find.appraisedValue : (find.analysis?.value.normalized.typical ?? 0)
+            }
+            return finds.sorted { worth($0) > worth($1) }
+        case .name:
+            return finds.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        case .age:
+            func year(_ find: Find) -> Int { find.analysis?.period.midYear ?? Int.max }
+            return finds.sorted { year($0) < year($1) }
         }
     }
 
