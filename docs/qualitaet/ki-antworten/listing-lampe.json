@@ -1,0 +1,143 @@
+{
+ "foto": {
+  "title": "File:Shattered light fixture 3.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Shattered_light_fixture_3.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Shattered_light_fixture_3.jpg/1280px-Shattered_light_fixture_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "home",
+   "condition": "defective",
+   "condition_note": "Die Lampe ist stark zerbrochen und nur noch als Schrott oder Ersatzteilspender geeignet.",
+   "details": [],
+   "flaws": [
+    "Mehrere große und kleine Glasscherben",
+    "Lampenkörper stark beschädigt",
+    "Keine vollständige Funktion erkennbar"
+   ],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 1,
+   "high": 3,
+   "currency": "EUR"
+  },
+  "asking_price": 1,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 1,
+    "high": 2,
+    "sell_days": 30,
+    "note": "Für Vinted kaum sinnvoll, eher als Bastler- oder Gratisartikel."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 1,
+    "high": 3,
+    "sell_days": 14,
+    "note": "Am ehesten lokal als defekt oder zum Mitnehmen interessant."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 1,
+    "high": 3,
+    "sell_days": 21,
+    "note": "Nur als defekter Restposten oder Ersatzteilspender realistisch."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "Defekte Deckenlampe aus Glas",
+    "description": "Stark zerbrochene Deckenlampe aus Glas.\nNur noch für Bastler, Ersatzteile oder Entsorgung geeignet.\nMehrere Scherben und deutliche Beschädigungen sind zu sehen.\nZustand: defekt.",
+    "category": "Haus & Wohnen > Beleuchtung > Lampen",
+    "condition_label": "Defekt",
+    "keywords": [
+     "defekt",
+     "lampe",
+     "glas",
+     "ersatzteile"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Defekte Glas-Deckenlampe, nur für Bastler",
+    "description": "Verkaufe eine stark beschädigte Deckenlampe aus Glas.\nMehrere große und kleine Glasscherben, die Lampe ist sichtbar zerbrochen und nicht mehr vollständig.\nNur das auf den Fotos sichtbare Teil ist enthalten.\nAbholung empfohlen, Versand nur nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haushalt & Möbel > Lampen & Licht",
+    "condition_label": "Defekt",
+    "keywords": [
+     "Deckenlampe",
+     "Glas",
+     "defekt",
+     "Bastler"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "defekte glas deckenlampe lampenschirm schrott ersatzteile",
+    "description": "Stark beschädigte Glas-Deckenlampe für Bastler oder als Ersatzteilspender.\nZustand:\nDefekt, mehrere Glasscherben, nicht vollständig.\nDetails:\nGlaslampe / Deckenlampe\nWeißes Glas, starke Bruchschäden\nKeine Funktion geprüft\nLieferumfang:\nNur das auf den Fotos sichtbare Teil\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Möbel & Wohnen > Beleuchtung > Lampen",
+    "condition_label": "Defekt",
+    "keywords": [
+     "Deckenlampe",
+     "Glas",
+     "defekt",
+     "Ersatzteile"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 1.5,
+   "packing_tip": "Scharfe Scherben in dickes Papier oder Karton einwickeln und nur sicher verpackt bzw. am besten gar nicht verschicken."
+  },
+  "photo_check": {
+   "score": 78,
+   "good": [
+    "Der Defekt ist sehr klar erkennbar",
+    "Das Objekt steht im Bild im Fokus",
+    "Die Scherben sind gut sichtbar"
+   ],
+   "missing": [
+    "Nahaufnahme der Aufhängung oder Fassung",
+    "Foto vom intakten Zustand gibt es nicht",
+    "Eine Gesamtansicht ohne Scherbenhaufen wäre hilfreich"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist die Lampe komplett?",
+    "answer": "Nein, sie ist sichtbar stark zerbrochen und nur noch teilweise vorhanden."
+   },
+   {
+    "question": "Ist das Glas noch nutzbar?",
+    "answer": "Nein, es sind viele Scherben vorhanden; ich würde nur von defekt ausgehen."
+   },
+   {
+    "question": "Kann die Lampe verschickt werden?",
+    "answer": "Am besten nur Abholung wegen der Glasscherben. Versand müsste ich sorgfältig prüfen."
+   },
+   {
+    "question": "Sind Leuchtmittel dabei?",
+    "answer": "Auf dem Foto sind Leuchtmittel sichtbar, ob sie mitgegeben werden, kann ich gern noch prüfen."
+   }
+  ],
+  "search_query": "defekte glas deckenlampe",
+  "note": "Marke, Modell und vollständiger Lieferumfang sind nicht erkennbar."
+ }
+}

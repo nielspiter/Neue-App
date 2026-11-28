@@ -18,14 +18,18 @@
   },
   "brand_confidence": "low",
   "condition": {
-   "grade": "good",
-   "flaws": [],
-   "summary": "Kein Modeartikel erkennbar. Es handelt sich um einen gebrauchten Toaster/kleinen Ofen mit sichtbarer Abnutzung und Verschmutzung, aber ohne klar erkennbare gravierende Beschädigung."
+   "grade": "fair",
+   "flaws": [
+    "sichtbare Verschmutzungen",
+    "Rost/Verfärbungen an der Klappe",
+    "deutliche Gebrauchsspuren"
+   ],
+   "summary": "Der Toaster/kleine Ofen wirkt gebraucht und ungepflegt; der Zustand ist nur fair. Eine genaue Funktionsprüfung ist auf dem Foto nicht erkennbar."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 5,
+   "typical": 15,
+   "high": 25,
    "currency": "EUR"
   },
   "markets": [
@@ -34,38 +38,43 @@
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für Vinted, da kein Fashion-Artikel."
+    "sell_days": 999,
+    "note": "Nicht passend für Haushaltsgerät dieser Art."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für Kleinanzeigen in dieser Kategorie ohne genauere Geräteangaben."
+    "low": 5,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Für lokale Abholung geeignet, aber wegen Zustand eher günstig."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für eBay als Mode-Resale-Schätzung; genaue Gerätekategorie fehlt."
+    "low": 8,
+    "typical": 18,
+    "high": 30,
+    "sell_days": 21,
+    "note": "Kann bundesweit Interessenten finden, aber nur bei funktionierendem Gerät sinnvoll."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "Kein Modeartikel auf dem Foto erkennbar. Daher keine belastbare Mode-Resale-Schätzung möglich. Bitte ein besseres Foto oder die genaue Artikelart senden. Private sale.",
-   "hashtags": []
+   "title": "Hamilton Beach Mini-Ofen / Toaster",
+   "description": "Kleiner Ofen/Toaster von Hamilton Beach. Sichtbar gebraucht mit Verschmutzungen und Rost/Verfärbungen an der Klappe. Funktionszustand wurde nicht geprüft bzw. ist auf dem Foto nicht erkennbar. Privatverkauf.",
+   "hashtags": [
+    "Mini-Ofen",
+    "Toaster",
+    "HamiltonBeach",
+    "Kleinanzeige"
+   ]
   },
   "tips": [
-   "Für eine genaue Bewertung bitte die genaue Geräteart und das Typenschild fotografieren.",
-   "Vor dem Verkauf gründlich reinigen und innen wie außen sauber fotografieren.",
-   "Falls es funktioniert, den Funktionszustand in der Anzeige klar angeben."
+   "Vor dem Fotografieren gründlich reinigen, das erhöht den Verkaufspreis deutlich.",
+   "Ein Foto vom Typenschild und ein Funktionsvideo ergänzen.",
+   "Nur als Abholung anbieten, wenn das Gerät schwer ist oder der Zustand unsicher wirkt."
   ],
-  "search_query": "",
-  "note": "Das Bild zeigt kein Kleidungsstück, keine Schuhe, Tasche oder Accessoire, sondern ein Küchengerät."
+  "search_query": "Hamilton Beach Toaster Ofen",
+  "note": "Die Marke ist nur teilweise erkennbar und die Funktion ist nicht überprüfbar."
  }
 }

@@ -42,7 +42,7 @@ andere App hat, und trägt die Änderung hier ein.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | GainPlate (Zunehmen) | dock | bar | rows | links | planThenPaywall | timeline | beam | corners | timeline | filled | capsule, gradient | grouped | rounded, bold |
 | Restlos (Reste-Rezepte) | floating | segments | tiles | links | planThenMain | comparison | checklist | rounded | cards | outlined | rounded, solid | tinted | serif, bold |
-| Wiederwert (Kleidung verkaufen) | classic | counter | rows | mittig | straightToScan | spotlight | rings | portrait | stepper | elevated | block, solid | plain | default, heavy |
+| Wiederwert (Verkaufen: Wert, Inserat, Angebot prüfen; Träger seit 28.11.) | classic | counter | rows | mittig | straightToScan | spotlight | rings | portrait | stepper | elevated | block, solid | plain | default, heavy |
 | Physique (Körper-Analyse) | floating | bar | tiles | mittig | planThenPaywall | spotlight | rings | portrait | timeline | filled | rounded, gradient | plain | default, heavy |
 | Rotstift (Korrektur-Helfer) | classic | segments | rows | links | straightToScan | comparison | checklist | portrait | cards | outlined | rounded, solid | grouped | serif, semibold |
 | Briefklar (Behördenbrief) | dock | counter | rows | links | straightToScan | timeline | checklist | portrait | stepper | outlined | block, solid | plain | default, semibold |
@@ -66,14 +66,14 @@ andere App hat, und trägt die Änderung hier ein.
 | Haltungscheck (Übungs-Technik) | floating | segments | tiles | links | planThenMain | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
 | Ketoblick (Keto & Low-Carb) | dock | segments | rows | mittig | planThenMain | timeline | checklist | corners | stepper | filled | capsule, gradient | tinted | default, heavy |
 | Spurenfrei (Allergie-Check) | floating | counter | rows | links | straightToScan | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
-| Kaufradar (Schnäppchen-Käufer) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |
+| ~~Kaufradar (Schnäppchen-Käufer)~~ (seit 28.11. Bereich in Wiederwert, Zeile nicht mehr vergeben) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |
 | Farbsaison (Farbtyp) | dock | bar | tiles | links | planThenMain | spotlight | checklist | rounded | stepper | outlined | capsule, gradient | plain | default, bold |
 | Fangbuch (Angeln) | classic | counter | rows | mittig | planThenMain | comparison | rings | corners | timeline | outlined | block, gradient | grouped | default, semibold |
 | Rasenrat (Rasen & Unkraut) | dock | counter | tiles | mittig | planThenMain | comparison | beam | portrait | cards | filled | block, solid | grouped | serif, heavy |
 | Entdeckerfuchs (Kinder-Entdecker) | classic | bar | tiles | links | planThenMain | comparison | rings | rounded | cards | elevated | block, gradient | plain | rounded, heavy |
 | Zutatenklar (Halal & Koscher) | classic | segments | tiles | links | planThenMain | timeline | checklist | none | stepper | elevated | rounded, gradient | plain | serif, semibold |
 | Habgut (Hausrat-Inventar) | classic | bar | rows | mittig | planThenMain | timeline | checklist | portrait | cards | outlined | capsule, solid | plain | rounded, heavy |
-| Möbelwert (Vintage-Möbel) | dock | counter | rows | links | planThenMain | timeline | beam | rounded | cards | outlined | rounded, gradient | tinted | serif, heavy |
+| ~~Möbelwert (Vintage-Möbel)~~ (seit 28.11. Bereich in Fundwert, Zeile nicht mehr vergeben) | dock | counter | rows | links | planThenMain | timeline | beam | rounded | cards | outlined | rounded, gradient | tinted | serif, heavy |
 | Lächelcheck (Zähne & Lächeln) | classic | segments | tiles | mittig | planThenMain | timeline | beam | corners | timeline | elevated | block, solid | tinted | rounded, heavy |
 
 ## Was jede App selbst gestalten muss
@@ -87,3 +87,18 @@ andere App hat, und trägt die Änderung hier ein.
   höchstens drei Seiten vor dem ersten Foto.
 - **Bezahlseite:** Vorteile ehrlich. In der Vergleichs-Tabelle bekommt alles, was auch ohne Abo geht,
   `freeValue: "✓"` oder die Anzahl.
+
+## Ergänzung Kern-Runde 2: Profil und Bezahlseite „Bühne“
+
+- **Profil (Abo-Block)**: `LayoutVariants(profile: .list | .card | .banner)`. Ohne Angabe richtet es sich nach dem Hintergrund der App
+  (`grouped` → Zeilen, `tinted` → Karte mit großer Zahl und Balken, `plain` → farbiges Band unter den App-Einstellungen).
+  Eigene Wortlaute über `AppConfig(texts:)`: `settings.freeLeft`, `settings.getPremium`, `settings.freeLeft.card`,
+  `settings.getPremium.card`, `settings.getPremium.banner`, `settings.freeLeft.banner`, `settings.privacy.title`, `settings.privacy.body`.
+- **Bezahlseite `.spotlight`** sieht je App anders aus: Der Kopf folgt der Knopfform (`capsule` → farbige Fläche, `rounded` → rundes
+  Zeichen mit Ringen, `block` → sachlicher Kopf linksbündig), Vorteile und Abos folgen der Menüleiste (`dock` → Kacheln und Abos
+  nebeneinander, `floating` → Vorteile als Liste in einer Karte, `classic` → Abos untereinander).
+
+**Zusammenlegung (Entscheidung des Inhabers, 28.11.2026, siehe `docs/EINREICHEN.md`):** Aus 30 werden 27 Apps.
+Wiederwert nimmt das Inserat (aus Verkaufsklar) und die Angebots-Prüfung (aus Kaufradar) als Bereiche auf (Träger laut `docs/ZAHLUNGSBEREITSCHAFT.md`), Fundwert
+nimmt Möbel (aus Möbelwert) als Bereich auf. Die Träger-Apps behalten ihre eigene Zeile; die Zeilen der
+aufgegangenen Apps werden nicht neu vergeben.

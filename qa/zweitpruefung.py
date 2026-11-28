@@ -10,10 +10,10 @@ Kostenbremse: höchstens MAX_APPS Apps je Lauf, höchstens MAX_FOTOS Fotos je Ap
 """
 import base64, datetime, glob, json, os, sys, urllib.error, urllib.request
 
-MAX_APPS = 12
+MAX_APPS = 8
 MAX_FOTOS = 10
-# Standard: gpt-6.2-sol (alle Apps). Für die Fokus-Gruppe und strittige Fälle ZWEIT_MODELL=gpt-6.2-astra setzen.
-MODELLE = [os.environ.get("ZWEIT_MODELL", "gpt-6.2-sol"), "gpt-5.4", "gpt-5.4-mini"]
+# Vorgabe des Inhabers (28.11.2026): Bewertung und Kritik nur mit dem stärksten Modell, kein Rückfall.
+MODELLE = [os.environ.get("ZWEIT_MODELL", "gpt-6.2-astra")]
 # Grobe Obergrenze für das Kostenprotokoll (US-Dollar je Million Token), bewusst hoch angesetzt.
 # Stand Preisseite 2026-11-28: Astra 8/40, Sol 2/10. Unbekannte Modelle rechnen mit dem teuersten Satz.
 PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0), "gpt-5.4": (5.0, 20.0), "gpt-5.4-mini": (5.0, 20.0)}

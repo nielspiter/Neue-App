@@ -161,7 +161,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         @ViewBuilder result: @escaping (ScanResult<Output>) -> ResultContent
     ) {
         self.config = config
-        self.presetImages = Array(presetImages.prefix(4))
+        // Tests im Simulator (`-qaPhoto <Name>`, nur Debug): mitgeliefertes Foto statt Kamera.
+        self.presetImages = Array((presetImages.isEmpty ? QA.photos : presetImages).prefix(4))
         self.countsAsScan = countsAsScan
         self.rejection = rejection
         self.onClose = onClose
