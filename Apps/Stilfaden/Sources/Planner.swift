@@ -208,3 +208,32 @@ enum WardrobeContext {
         return out
     }
 }
+
+/// Export des Schranks als Tabelle (CSV mit Semikolon, öffnet sich in Numbers und Excel).
+enum ClosetExport {
+    struct Row {
+        let name: String
+        let category: String
+        let color: String
+        let price: Double?
+        let wears: Int
+        let lastWorn: Date?
+    }
+
+    static func csv(_ rows: [Row]) -> String {
+        func cell(_ text: String) -> String {
+            let clean = text.replacingOccurrences(of: "\"", with: "\"\"")
+            return clean.contains(";") || clean.contains("\"") ? "\"\(clean)\"" : clean
+        }
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        var lines = [T("export.header")]
+        for row in rows {
+            let price = row.price.map { String(format: "%.2f", $0) } ?? ""
+            let cpw = WearMath.costPerWear(price: row.price, wears: row.wears).map { String(format: "%.2f", $0) } ?? ""
+            let last = row.lastWorn.map { formatter.string(from: $0) } ?? ""
+            lines.append([cell(row.name), cell(row.category), cell(row.color), price, "\(row.wears)", cpw, last].joined(separator: ";"))
+        }
+        return lines.joined(separator: "\n")
+    }
+}

@@ -33,6 +33,10 @@ export const recipe: AnalysisRecipe = {
       colors: int,
       coherence: int,
       occasion_match: int,
+      colors_why: str,
+      coherence_why: str,
+      occasion_why: str,
+      confidence: oneOf("low", "medium", "high"),
       summary: str,
     }),
     strengths: arr(str),
@@ -50,6 +54,8 @@ What to return:
 - items: every clearly visible piece (in "piece" mode usually exactly one). name: short and concrete, e.g. "Navy wool blazer", without brand unless a logo is clearly readable. category: one of ${CATEGORIES.join(", ")} (jumpsuits count as dress). color_name: one or two words. color_hex: the main colour as "#RRGGBB". formality: 1 (sportswear) to 5 (black tie). warmth: how warm the piece is to wear. occasions: 1 to 3 occasions this piece fits.
 - detected_occasion: the occasion the outfit fits best.
 - rating (all 0 to 10 except score): colors = colour harmony; coherence = whether style, formality and materials go together; occasion_match = fit for the user's occasion if given, otherwise for detected_occasion. score 0 to 100 overall. Be honest but kind: an ordinary, well-matched everyday outfit is around 70; reserve 90+ for outfits that are clearly well put together. In "piece" mode, score means how versatile the piece is and how well it fits the user's wardrobe and style.
+- colors_why, coherence_why, occasion_why: one short sentence each that names the concrete pieces behind that rating ("because ...").
+- confidence: "high" only if all pieces are clearly visible in good light; "medium" if some are cropped, dark or small; "low" if you had to guess. Never claim more than the photo shows.
 - verdict: a short headline of at most 6 words.
 - summary: 1 or 2 friendly sentences.
 - strengths: 2 or 3 concrete things that work.

@@ -69,11 +69,24 @@ struct ClosetView: View {
                         Label(T("closet.sort"), systemImage: "arrow.up.arrow.down")
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if !garments.isEmpty {
+                        ShareLink(item: exportText, preview: SharePreview(T("closet.export.title"))) {
+                            Label(T("closet.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
                     Button(action: onAddPiece) { Label(T("closet.add"), systemImage: "plus") }
                 }
             }
         }
+    }
+
+    /// Ganzer Schrank als Tabelle (Text mit Semikolons), immer frei, auch ohne Abo.
+    private var exportText: String {
+        ClosetExport.csv(garments.map {
+            ClosetExport.Row(name: $0.name, category: $0.category.title, color: $0.colorName,
+                             price: $0.price, wears: $0.wearCount, lastWorn: $0.lastWorn)
+        })
     }
 
     private var filters: some View {
@@ -216,6 +229,14 @@ struct GarmentDetailView: View {
                 Text(T("detail.section.cost"))
             } footer: {
                 Text(T("detail.section.cost.footer"))
+            }
+
+            if WearMath.isSleeper(lastWorn: garment.lastWorn, addedAt: garment.addedAt) {
+                Section {
+                    Label(T("detail.sleeper.hint"), systemImage: "moon.zzz.fill")
+                        .font(theme.font(.footnote))
+                        .foregroundStyle(.secondary)
+                }
             }
 
             Section {

@@ -102,6 +102,7 @@ struct ThreadMeter: View {
     let title: String
     let value: Int
     let systemImage: String
+    var why: String = ""
     @State private var shown: Double = 0
 
     var body: some View {
@@ -124,9 +125,12 @@ struct ThreadMeter: View {
                 .frame(height: 14)
             }
             .frame(height: 14)
+            if !why.isEmpty {
+                Text(why).font(theme.font(.footnote)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title): \(value) / 10")
+        .accessibilityLabel("\(title): \(value) / 10. \(why)")
         .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.8).delay(0.15)) { shown = Double(min(max(value, 0), 10)) / 10 } }
     }
 }

@@ -12,7 +12,7 @@ Fehlkäufe machen wollen.
 | Proxy-ID | `outfit` (`proxy/src/recipes/outfit.ts`) |
 | Abos | `stilfaden.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `stilfaden.premium.monthly` (5,99 €), `stilfaden.premium.weekly` (2,49 €) |
 | Gratis | 3 Checks (Outfit oder Einzelteil) |
-| Aufbau | Leiste mit großem Mittelknopf, Fragebogen mit Abschnitten und mittig, Zeilen-Antworten, Fragen → Plan → Bezahlseite, Bezahlseite „Spotlight“, Analyse mit Ringen, Kamera ohne Rahmen, Fahrplan als Karten, Karten mit Schatten, Knöpfe als Kapsel einfarbig, getönter Hintergrund, Serifenschrift halbfett |
+| Aufbau | Leiste mit großem Mittelknopf, Fragebogen mit Abschnitten und mittig, Zeilen-Antworten, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Checks, Messlatte A1), Bezahlseite „Spotlight“, Analyse mit Ringen, Kamera ohne Rahmen, Fahrplan als Karten, Karten mit Schatten, Knöpfe als Kapsel einfarbig, getönter Hintergrund, Serifenschrift halbfett |
 | Farben | Pflaume `#712D61`, Safran `#D99A2B` |
 | Bildsprache | Nähte (gestrichelte Linien), Stoff-Farbtupfer, Bewertung als Faden mit Knoten |
 
@@ -28,6 +28,8 @@ Fehlkäufe machen wollen.
   und weckt bevorzugt „Schläfer“ (30 Tage nicht getragen). „Trage ich heute“ zählt die Teile mit.
 - **Kosten pro Tragen:** Kaufpreis eintragen, die App rechnet Kosten pro Tragen, das 30-mal-Ziel und „noch N-mal
   tragen bis höchstens 2 € pro Tragen“. Bilanz mit Schrankwert, Anteil genutzter Teile, Schläfern und Lieblingen.
+- Jeder Faden mit kurzem „weil …“ und Sicherheitsstufe (gut / teilweise erkennbar / unsicher).
+- Schrank jederzeit als Tabelle teilen (frei, auch ohne Abo).
 - Fahrplan (erster Look, Schrank füllen, erste Kombi, Preise, Schläfer wecken, 7 Tage Serie), acht Abzeichen,
   Morgen-Erinnerung um 7:15.
 
@@ -46,6 +48,7 @@ Fehlkäufe machen wollen.
 - Später möglich: Wetter automatisch über WeatherKit, Teile aus einem Outfit-Foto einzeln ausschneiden.
 
 ## Wünsche an den Kern
+- Soll-Konzept und Punktzahl: `SOLL.md`.
 - `ScanFlowView`: Ergebnis-Ansicht erfährt nicht, mit welchem Modus der Ablauf gestartet wurde; die App merkt sich den
   Modus selbst (`scanMode` in `RootView`).
 - `Chip`/`InfoPill` als auswählbare Variante (gewählt/nicht gewählt) für Filter; die App nutzt eigene `TagLabel`.

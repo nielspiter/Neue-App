@@ -200,15 +200,18 @@ struct LookReport: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(analysis.rating.verdict).font(theme.heading(.title))
                 Text(analysis.rating.summary).font(theme.font(.body)).foregroundStyle(.secondary)
-                if let occ = Occasion(rawValue: analysis.detectedOccasion) {
-                    InfoPill(T("result.detected", occ.title), systemImage: occ.symbol, tint: theme.accent)
+                FlowLayout(spacing: 6) {
+                    if let occ = Occasion(rawValue: analysis.detectedOccasion) {
+                        InfoPill(T("result.detected", occ.title), systemImage: occ.symbol, tint: theme.accent)
+                    }
+                    InfoPill(confidenceText, systemImage: "scope", tint: analysis.rating.confidence == "low" ? .orange : theme.accentSecondary)
                 }
             }
             Card {
                 VStack(spacing: 16) {
-                    ThreadMeter(title: T("result.colors"), value: analysis.rating.colors, systemImage: "paintpalette.fill")
-                    ThreadMeter(title: T("result.coherence"), value: analysis.rating.coherence, systemImage: "link")
-                    ThreadMeter(title: T("result.occasion"), value: analysis.rating.occasionMatch, systemImage: "calendar")
+                    ThreadMeter(title: T("result.colors"), value: analysis.rating.colors, systemImage: "paintpalette.fill", why: analysis.rating.colorsWhy)
+                    ThreadMeter(title: T("result.coherence"), value: analysis.rating.coherence, systemImage: "link", why: analysis.rating.coherenceWhy)
+                    ThreadMeter(title: T("result.occasion"), value: analysis.rating.occasionMatch, systemImage: "calendar", why: analysis.rating.occasionWhy)
                 }
             }
             .stitched()
@@ -282,6 +285,16 @@ struct LookReport: View {
             if !analysis.note.isEmpty {
                 Label(analysis.note, systemImage: "info.circle").font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+extension LookReport {
+    var confidenceText: String {
+        switch analysis.rating.confidence {
+        case "high": return T("result.conf.high")
+        case "low": return T("result.conf.low")
+        default: return T("result.conf.medium")
         }
     }
 }

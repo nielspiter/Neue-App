@@ -46,10 +46,30 @@ struct OutfitRating: Codable, Equatable {
     var colors: Int
     var coherence: Int
     var occasionMatch: Int
+    var colorsWhy: String
+    var coherenceWhy: String
+    var occasionWhy: String
+    var confidence: String
     var summary: String
 
     enum CodingKeys: String, CodingKey {
-        case score, verdict, colors, coherence, occasionMatch = "occasion_match", summary
+        case score, verdict, colors, coherence, occasionMatch = "occasion_match", summary, confidence
+        case colorsWhy = "colors_why", coherenceWhy = "coherence_why", occasionWhy = "occasion_why"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        score = try c.decode(Int.self, forKey: .score)
+        verdict = try c.decode(String.self, forKey: .verdict)
+        colors = try c.decode(Int.self, forKey: .colors)
+        coherence = try c.decode(Int.self, forKey: .coherence)
+        occasionMatch = try c.decode(Int.self, forKey: .occasionMatch)
+        summary = try c.decode(String.self, forKey: .summary)
+        // Ältere gespeicherte Looks haben diese Felder noch nicht.
+        colorsWhy = try c.decodeIfPresent(String.self, forKey: .colorsWhy) ?? ""
+        coherenceWhy = try c.decodeIfPresent(String.self, forKey: .coherenceWhy) ?? ""
+        occasionWhy = try c.decodeIfPresent(String.self, forKey: .occasionWhy) ?? ""
+        confidence = try c.decodeIfPresent(String.self, forKey: .confidence) ?? "medium"
     }
 }
 

@@ -95,4 +95,11 @@ final class StilfadenTests: XCTestCase {
         XCTAssertNil(WearMath.parsePrice(""))
         XCTAssertNil(WearMath.parsePrice("0"))
     }
+
+    func testCSVExport() {
+        let rows = [ClosetExport.Row(name: "Hemd; weiß", category: "Oberteil", color: "Weiß", price: 40, wears: 8, lastWorn: nil)]
+        let lines = ClosetExport.csv(rows).components(separatedBy: "\n")
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertEqual(lines[1], "\"Hemd; weiß\";Oberteil;Weiß;40.00;8;5.00;")
+    }
 }

@@ -80,7 +80,7 @@
 "plan.step.1" = "Photograph your outfit and get it rated";
 "plan.step.2" = "Pieces move into your closet with one tap";
 "plan.step.3" = "Three outfits every morning for occasion and weather";
-"plan.privacy" = "Stilfaden rates clothes only, never your body. Your closet stays on your iPhone.";
+"plan.privacy" = "Stilfaden rates clothes only, never your body. The photo is sent briefly for the analysis and not stored; everything else stays on your iPhone.";
 "plan.cta" = "Let's go";
 "scan.title" = "Check outfit";
 "scan.tip.1" = "Full length in a mirror or with a timer";
@@ -230,5 +230,12 @@
 "profile.redo" = "Redo the questionnaire";
 "profile.reminder" = "Remind me at 7:15 in the morning";
 "profile.style" = "Style";
-"profile.privacy" = "Closet, looks and photos stay on this iPhone only.";
+"profile.privacy" = "The photo is sent briefly for the analysis and not stored. Closet, looks and prices stay on this iPhone. Share everything as a table any time under Closet.";
+"closet.export" = "Share closet as table";
+"closet.export.title" = "My wardrobe";
+"export.header" = "Name;Category;Colour;Price;Wears;Cost per wear;Last worn";
+"detail.sleeper.hint" = "Not worn for a while. Try it in an outfit this week, or consider whether it would make someone else happier: give it away, swap or sell it.";
+"result.conf.high" = "Clearly visible";
+"result.conf.medium" = "Partly visible";
+"result.conf.low" = "Uncertain: retake brighter or in full";
 "rem.morning" = "Three outfits from your closet are waiting.";

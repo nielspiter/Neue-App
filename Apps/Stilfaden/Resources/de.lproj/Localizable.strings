@@ -80,7 +80,7 @@
 "plan.step.1" = "Outfit fotografieren und bewerten lassen";
 "plan.step.2" = "Teile wandern mit einem Tipp in deinen Schrank";
 "plan.step.3" = "Jeden Morgen drei Kombis für Anlass und Wetter";
-"plan.privacy" = "Stilfaden bewertet nur Kleidung, nie deinen Körper. Dein Schrank bleibt auf deinem iPhone.";
+"plan.privacy" = "Stilfaden bewertet nur Kleidung, nie deinen Körper. Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert, alles andere bleibt auf deinem iPhone.";
 "plan.cta" = "Los geht's";
 "scan.title" = "Outfit checken";
 "scan.tip.1" = "Ganzkörper im Spiegel oder mit Selbstauslöser";
@@ -230,5 +230,12 @@
 "profile.redo" = "Fragebogen neu ausfüllen";
 "profile.reminder" = "Morgens um 7:15 an Vorschläge erinnern";
 "profile.style" = "Stil";
-"profile.privacy" = "Schrank, Looks und Fotos liegen nur auf diesem iPhone.";
+"profile.privacy" = "Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert. Schrank, Looks und Preise bleiben auf diesem iPhone. Unter Schrank kannst du alles jederzeit als Tabelle teilen.";
+"closet.export" = "Schrank als Tabelle teilen";
+"closet.export.title" = "Mein Kleiderschrank";
+"export.header" = "Name;Kategorie;Farbe;Kaufpreis;Getragen;Kosten pro Tragen;Zuletzt getragen";
+"detail.sleeper.hint" = "Lange nicht getragen. Probier es diese Woche in einer Kombi, oder überleg, ob es jemand anderem mehr Freude macht: verschenken, tauschen oder verkaufen.";
+"result.conf.high" = "Gut erkennbar";
+"result.conf.medium" = "Teilweise erkennbar";
+"result.conf.low" = "Unsicher: Foto heller oder ganz aufnehmen";
 "rem.morning" = "Drei Outfits aus deinem Schrank warten auf dich.";
