@@ -1,11 +1,11 @@
 {
- "stand": "2026-11-28 22:08 UTC",
+ "stand": "2026-11-28 22:34 UTC",
  "absturze": 0,
  "befunde_hoch": 0,
- "befunde_mittel": 138,
- "kontrast_verstoesse": 45,
- "abgeschnitten_grosse_schrift": 3,
- "ohne_beschriftung": 6,
- "app_groesse_mb": 11.1,
- "startzeit_s": 85.26
+ "befunde_mittel": 23,
+ "kontrast_verstoesse": 5,
+ "abgeschnitten_grosse_schrift": 0,
+ "ohne_beschriftung": 3,
+ "app_groesse_mb": null,
+ "startzeit_s": 16.1
 }
