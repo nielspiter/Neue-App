@@ -53,7 +53,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 - Jahrespreis gegen Dressika (12,49 $ für 12 Monate) abwägen (Niels).
 
 ## Wünsche an den Kern
-- **Zustimmung vor dem ersten Foto an den KI-Dienst (A21, Sperrpunkt):** mit Namen des Dienstes.
+- ~~Zustimmung vor dem ersten Foto (A21)~~: kommt seit Kern-Runde 1 aus dem Kern.
 - **Frontkamera / Kamera wechseln in `CaptureView`** (wichtig für Farbsaison, Haarbild, Lächelcheck): Der Kern nutzt
   nur die Rückkamera. Übergangslösung: Hinweis im Licht-Check und in den Kamera-Tipps, sich fotografieren zu lassen
   oder ein Selfie aus den Fotos zu wählen. Vorschlag: `ScanFlowConfig.preferFrontCamera` plus Umschalt-Knopf.

@@ -1,6 +1,6 @@
 # Soll-Konzept: Farbsaison
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 85 (Selbstbewertung, streng) · Sperrpunkt offen: A21 (Kern)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 87 (Selbstbewertung, streng, Gegenprüfung offen)
 
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Farbsaison“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 23. Gruppe der Messlatte: B3 (dort Punkt 5: Farbsaison braucht einen
@@ -80,7 +80,7 @@ direkt neben dem eigenen Gesicht vergleichen kann.
 
 ## 7. Kommt aus dem Kern, nicht selbst bauen
 
-- Zustimmung vor dem ersten Selfie an den KI-Dienst (A21). Fehlt im Kern noch; als Wunsch in `APP.md`.
+- Zustimmung vor dem ersten Selfie an den KI-Dienst (A21): seit Kern-Runde 1 vorhanden.
 - Bezahlseite (A3, A4), Abo verwalten und Kündigen im Profil (A6).
 - Altersabfrage, Hinweis-Bildschirm, Kamera-Ablauf (`ScanFlowView`), Menüleiste, Profil.
 - Eigene Dateien der App: feste Paletten-Tabellen, Farbabstand, Tücher-Probe, Festschreiben des Typs.
@@ -107,16 +107,16 @@ zählt höchstens „teilweise“.
 **Teil A (40):** A1 2 · A2 0 (Preis erst auf der Bezahlseite) · A3 2 · A4 2 · A5 2 · A6 2 (Kern) · A7 2 · A8 2 · A9 2 ·
 A10 2 · A11 1 (Angaben im Profil änderbar, wirken aber erst beim nächsten Selfie) · A12 2 · A13 1 (KI-Einschätzung und
 „vom iPhone gerechnet“ getrennt, Stand der Paletten nicht sichtbar) · A14 2 · A15 2 · A16 2 · A17 1 (gleicher Satz
-überall, aber kein Export des Verlaufs) · A21 ⛔ 0 (Kern) · A18 2 · A19 ⛔ 1 (Bildschirmfotos und Prüfung stehen aus) ·
-A20 ⛔ 1 (eigene Variante, Abgleich mit Schwester-Apps steht aus). Zusammen 33 von 42 = **31 von 40**.
+überall, aber kein Export des Verlaufs) · A21 ⛔ 2 (Zustimmungs-Seite aus dem Kern, Runde 1) · A18 2 · A19 ⛔ 1 (Bildschirmfotos und Prüfung stehen aus) ·
+A20 ⛔ 1 (eigene Variante, Abgleich mit Schwester-Apps steht aus). Zusammen 35 von 42 = **33 von 40**.
 
 **Teil B3 (20):** B3.1 2 · B3.2 1 (Verlauf mit Erinnerung, kein Vergleich nebeneinander) · B3.3 2 · B3.4 2 · B3.5 2.
 Zusammen 9 von 10 = **18 von 20**.
 
 **Eigenes Soll (40):** Pflicht 11 von 14, Vorsprung 8 von 8, Vermeiden 12 von 12. Zusammen 31 von 34 = **36 von 40**.
 
-**Summe: 85.** Nicht einreichbar, solange A21 offen ist (Zustimmung vor dem ersten Foto, kommt aus dem Kern) und
-A19 / A20 nicht mit Bildschirmfotos belegt sind.
+**Summe: 87.** Nicht einreichbar, solange A19 / A20 nicht mit Bildschirmfotos belegt sind und die unabhängige
+Gegenprüfung fehlt.
 
 Nächste Runde: Zuschnitt prüfen und verschieben (P6, Kern), Vorderkamera (Kern), Preis früher zeigen (A2), Verlauf
 als Datei exportieren (A17), „Stand der Paletten“ sichtbar machen (A13), Test mit Fallen-Fotos (P1, A10).
@@ -124,4 +124,4 @@ als Datei exportieren (A17), „Stand der Paletten“ sichtbar machen (A13), Tes
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
-| 1 | 2026-11-28 | 85 | Laden-Prüfung entfernt; Typ festschreiben mit Bestätigung, gleiches Foto gleiches Ergebnis, Nachbartyp mit Grund, Tücher-Probe als eigener Reiter mit Nachbartyp und Farbabstand, Licht-Ablehnung, Verlauf, kürzerer Fragebogen, kein Wochenabo |
+| 1 | 2026-11-28 | 87 | Laden-Prüfung entfernt; Typ festschreiben mit Bestätigung, gleiches Foto gleiches Ergebnis, Nachbartyp mit Grund, Tücher-Probe als eigener Reiter mit Nachbartyp und Farbabstand, Licht-Ablehnung, Verlauf, kürzerer Fragebogen, kein Wochenabo |
