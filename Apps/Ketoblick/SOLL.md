@@ -203,6 +203,14 @@ Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht 
 - Große Schrift: zwei Bildschirmfotos mit Bedienungshilfe-Schriftgröße (10-heute/10-ergebnis-grosse-schrift) zur Prüfung.
 - Abo: 7 Tage gratis, dann Jahres- oder Monatsabo (kein Wochenabo).
 
+## Runde 3 nach Gegenprüfung (74,7 nach Fassung 3.0)
+
+- Doppeltes „g“ im Ergebnis entfernt (Zahl trägt das g, darunter nur „Netto-Kohlenhydrate, geschätzt“).
+- Plan: Eiweiß, Fett, Kalorien als gerundete Richtwerte (≈) mit Herkunft (1,5 g/kg Normalgewicht, Mifflin-St-Jeor, ggf. −400 kcal).
+- Umstellungs-Rat ohne „ruhig salzen“; Hinweis auf Arztpraxis bei Blutdruck- oder Entwässerungs-Mitteln.
+- Bezahlseite: Überschrift als Hilfe statt Vorgabe, Unterzeile nennt, was gratis bleibt.
+- Offen: Freigabe-Lauf (Test-Strang), Preis vor der Bezahlseite (A2, Kern).
+
 ## Nächste Runde
 
 1. Teststufe 2: Testfotos (Etikett, Mischgericht mit Soße, Pizza, Salat mit Dressing, unscharf) gegen `keto.ts`.

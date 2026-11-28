@@ -24,8 +24,8 @@
 
 /* Bezahlseite */
 "paywall.headline" = "Bleib mit jedem Foto in deinem Carb-Budget";
-"paywall.headline.plan" = "Bleib jeden Tag unter %@ g Netto-Kohlenhydraten";
-"paywall.sub" = "Unbegrenzt Mahlzeiten prüfen, mit Tausch-Ideen und Wochenverlauf.";
+"paywall.headline.plan" = "Dein Budget: %@ g am Tag. Prüf jede Mahlzeit, bevor du isst";
+"paywall.sub" = "Gratis bleiben: Eintragen ohne Foto, Ampel, Woche und Etappen. Das Abo schaltet unbegrenzt Fotos und Beschreibungen frei.";
 "paywall.b.scans" = "Unbegrenzt Mahlzeiten fotografieren und auswerten";
 "paywall.b.swaps" = "Low-Carb-Tausch zu jedem Foto, sofort eingerechnet";
 "paywall.b.light" = "Budget-Ampel vor dem Essen";
@@ -178,7 +178,7 @@
 "plan.light.yellow" = "Gelb: bis %@ g, knapp drüber";
 "plan.light.red" = "Rot: über %@ g";
 "plan.first.title" = "Deine ersten Tage";
-"plan.first.1" = "Tag 1 bis 3: viel trinken und ruhig salzen, zum Beispiel mit einer Brühe. Müdigkeit am Anfang ist häufig.";
+"plan.first.1" = "Tag 1 bis 3: viel trinken. Müdigkeit oder Kopfweh am Anfang sind häufig; wer Blutdruck- oder Entwässerungs-Mittel nimmt, klärt Salz und Umstellung vorher mit der Arztpraxis.";
 "plan.first.2" = "Ab Tag 4: Gemüse über der Erde, Eier, Fisch, Fleisch und gute Fette als Grundlage.";
 "plan.first.3" = "Ab Woche 2: Tausch-Ideen werden zur Gewohnheit. Achte auf Soßen und Getränke.";
 "plan.start" = "Los geht’s";
@@ -199,7 +199,7 @@
 "result.notFood.body" = "Auf dem Foto haben wir keine Mahlzeit gefunden. Versuche es mit mehr Licht und dem ganzen Teller im Bild.";
 "result.notFood.free" = "Dieser Versuch zählt nicht als Analyse.";
 "result.retake" = "Neues Foto";
-"result.netCarbs" = "g Netto-Kohlenhydrate, geschätzt";
+"result.netCarbs" = "Netto-Kohlenhydrate, geschätzt";
 "result.share" = "≈ %@ deines Tagesbudgets";
 "result.after" = "Budget-Ampel nach dieser Mahlzeit";
 "result.after.sub" = "%@ von %@ g netto";
@@ -291,7 +291,7 @@
 "today.longpress" = "Lange drücken: nochmal eintragen oder löschen.";
 "row.saved.a11y" = "%@ g durch Tausch gespart";
 /* Runde 2: Bauvorgabe docs/soll */
-"result.netCarbs.label" = "g Netto-Kohlenhydrate, vom Etikett";
+"result.netCarbs.label" = "Netto-Kohlenhydrate, vom Etikett";
 "result.range.a11y" = "Etwa %@ bis %@ Gramm Netto-Kohlenhydrate";
 "result.source.label" = "Vom Etikett";
 "result.source.label.d" = "Werte vom Etikett gelesen und auf die Portion umgerechnet. Netto = Kohlenhydrate ohne Ballaststoffe.";
@@ -323,3 +323,8 @@
 /* Kästchen-Bild */
 "blocks.caption" = "Jedes Kästchen = %@ g Netto-Kohlenhydrate";
 "blocks.a11y" = "%@ von %@ Gramm Netto-Kohlenhydraten verbraucht";
+
+/* Plan: Herkunft der Zielwerte */
+"plan.targets.title" = "Richtwerte, keine Vorgabe";
+"plan.targets.source" = "Gerundet. Eiweiß: 1,5 g je kg Normalgewicht. Kalorien: Mifflin-St-Jeor-Formel mit deiner Aktivität%@. Fett füllt den Rest. Du kannst alles im Profil ändern.";
+"plan.targets.deficit" = ", minus 400 kcal zum Abnehmen";
