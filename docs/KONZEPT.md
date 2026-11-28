@@ -1,3 +1,5 @@
+> Hinweis (28.11.2026): Dieses Dokument ist Entstehungsgeschichte und Einführung, keine Arbeitsanweisung. Es gilt: `docs/PORTFOLIO.md` (welche Apps), `docs/SCHLEIFE.md` (wie gearbeitet wird), `docs/MESSLATTE.md` (Freigabe).
+
 # Branchenführer-Schleife: Soll-Konzept, Tests und Meilensteine
 
 Stand 2026-11-28 · Abzug des Konzept-Dokuments (maßgeblich ist das Dokument unter https://claude.ai/artifact/8WP7rfo6ackVNsssWiSW8x; bei Widerspruch gelten `docs/MESSLATTE.md` und `docs/SCHLEIFE.md`)

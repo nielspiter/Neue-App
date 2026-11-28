@@ -41,10 +41,10 @@ struct ValueView: View {
 
     private var totals: some View {
         HStack(spacing: 10) {
-            StatTile(value: Money.format(summary.totalValue), label: T("value.total"), systemImage: "eurosign.circle.fill")
+            StatTile(value: T("approx") + " " + Money.format(summary.totalValue), label: T("value.total"), systemImage: "eurosign.circle.fill")
             StatTile(value: "\(summary.cardCount)", label: T("value.cards"), systemImage: "rectangle.portrait.on.rectangle.portrait.fill")
             if summary.hasPurchases {
-                StatTile(value: (summary.gain >= 0 ? "+" : "−") + Money.format(abs(summary.gain)), label: T("value.gain"),
+                StatTile(value: T("approx") + " " + (summary.gain >= 0 ? "+" : "−") + Money.format(abs(summary.gain)), label: T("value.gain"),
                          systemImage: summary.gain >= 0 ? "arrow.up.right.circle.fill" : "arrow.down.right.circle.fill")
             } else {
                 StatTile(value: "\(Valuation.topCards(cards, limit: 100).filter { Valuation.unitValue(of: $0) >= 10 }.count)",

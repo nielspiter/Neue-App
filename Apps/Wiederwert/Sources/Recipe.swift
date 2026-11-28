@@ -38,8 +38,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "wiederwert.premium.yearly",
             monthlyID: "wiederwert.premium.monthly",
-            weeklyID: "wiederwert.premium.weekly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/wiederwert/privacy.html")!,

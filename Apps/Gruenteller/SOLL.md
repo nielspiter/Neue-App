@@ -1,6 +1,30 @@
 # Soll-Konzept: Grünteller
 
-Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Punktzahl: **nicht nach Fassung 3.0 bewertet**. Vorläufig höchstens 84 (Grundniveau), weil Freigabetest, Belegfotos (Fassung 2.1) und die Prüfung des Datenblatts fehlen. Nach Fassung 1.2 waren es 95 (Selbstbewertung, nicht gegengeprüft). Nicht bereit zum Einreichen.
+Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Geprüfte Punktzahl: **67,3** (Fassung 3.0, Stand 03cc531, siehe „Geprüft“). Befunde danach behoben (Verlauf, Runde 3b), neue Gegenprüfung steht aus. Nicht bereit zum Einreichen.
+
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `f1fcfef` (App-Code `6529738`, 19:57 UTC) · 11 Bildschirmfotos, 9 davon neuer als der Code (20:24 UTC); „Ziele“ und „Verlauf“ sind von 18:18 UTC und zählen nicht für Runde 3
+
+Zweite Prüfung (erste: 67,3 am Stand `03cc531`). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+
+**Geprüfte Punktzahl (F3.0): 74,5 von 100** · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,9 (17 von 22)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A1 (Einstieg laut Rezept weiter „Bezahlseite nach dem Plan“, Rundgang nicht belegt), A4, A12, A19, A20 |
+
+**Behoben und belegt:** Die Ampel zeigt Wörter statt Milligramm („gut erfasst“, „wenig erfasst“, „Jod ist diese Woche am schwächsten erfasst“). Eigene Karte „Was das Foto nicht sieht“ mit Abhaken (Jodsalz, Pflanzendrink, Leinöl). Quelle der Tabelle mit Nutzungsrecht, Stand und Prüfdatum im Einkauf sichtbar (USDA FoodData Central, gemeinfrei, Stand November 2026, neu prüfen bis November 2027). Fragebogen kürzer. Eintragen ohne Foto auf dem Gerät, ohne Verbrauch. Bezahlseite mit ehrlicher Tabelle und Preis. Abzeichen heißt „B12 im Blick“ statt „B12 sicher“.
+
+**Die drei wichtigsten Mängel**
+1. Der Freigabe-Lauf fehlt. Die App sagt aus einem Foto weiter „Stark bei Eisen und Protein“, „Sieht vegan aus“ und „Gut erkannt“. Ob das bei echten Tellern stimmt (verstecktes Ei, Käse, Sahne), ist nie gemessen; ein falsches „Sieht vegan aus“ ist der Sperrfehler. Das Ergebnis im Foto ist ein Beispiel.
+2. Einstieg: Das Rezept führt nach dem Plan weiter zur Bezahlseite (`entry: .planThenPaywall`). Dass man vorher ein Gratis-Ergebnis sieht, ist nicht belegt (A1 teilweise). Die Begrüßung verspricht weiter „Nährstoffe in Sekunden“, obwohl die App jetzt zu Recht nur „erfasst“ sagt.
+3. Im Profil stehen die Tagesziele als genaue Zahlen (Jod 150 µg, B12 4,0 µg) neben einer Ampel, die bewusst keine Zahlen mehr zeigt; das passt nicht zusammen und sollte erklärt werden. Der schwebende Knopf verdeckt im Profil die Zeile „Jod-Tablette“. Kündigen ist im Profil-Foto nicht zu sehen. „Verlauf“ hat kein neues Foto.
+
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
@@ -34,7 +58,7 @@ alle veganen Spezial-Apps sind nur als Suchtreffer bekannt.
 
 „Wer vegan isst, sieht nach einer Woche mit Tellerfotos, welcher der sechs heiklen Nährstoffe am schwächsten
 erfasst ist, und bekommt einen konkreten Lebensmittel-Vorschlag dafür, ohne Gramm abzuwiegen und ohne Zahlenliste.“
-**Stärkste Alternative:** Cronometer kostenlos (genaue Werte, aber Abwiegen und Eintippen), und ganz ohne App: ein
+**Stärkste Alternative:** GapPlate (neu, gratis, gleiche Lücken-Idee, aber ohne belegtes Foto), Cronometer kostenlos (genaue Werte, aber Abwiegen und Eintippen), und ganz ohne App: ein
 B12-Präparat nach DGE-Rat plus Jodsalz, einmal im Jahr Blutwerte beim Hausarzt. Ehrlich: Für B12 und Jod ist die
 Alternative ohne App gleich gut; der Nutzen der App liegt bei Eisen, Calcium, Eiweiß und Omega-3 und im Überblick.
 Vorsprung ungeprüft, bis Menschen es bestätigt haben.
@@ -55,12 +79,28 @@ Vorsprung ungeprüft, bis Menschen es bestätigt haben.
 | Tabelle | Wo | Quelle | Stand | Neu prüfen bis |
 | --- | --- | --- | --- | --- |
 | Tagesziele je Nährstoff (`NutrientTargets.make`) | Gerät | DGE-Referenzwerte für die Nährstoffzufuhr, Eiweiß nach Körpergewicht | Nov 2026 | 30.11.2027 |
-| Lücken-Schließer mit Mengen (`GapFoods`) | Gerät | Bundeslebensmittelschlüssel (BLS), Durchschnittswerte | Nov 2026 | 30.11.2027 |
+| Lücken-Schließer mit Mengen (`GapFoods`) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig) | Nov 2026 | 30.11.2027 |
+| Eintragen ohne Foto (`QuickFoods`, 38 Lebensmittel je Portion) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig); angereicherte Produkte nach typischen Packungsangaben | Nov 2026 | 30.11.2027 |
 | Küchen-Zusätze (`PlateExtra`: Jodsalz, angereicherter Drink, Leinöl) | Gerät | Packungs-Durchschnitt angereicherter Drinks, Jodsalz 20 µg/g bei rund 1,5 g | Nov 2026 | 30.11.2027 |
 | Nährwerte je Teller | KI-Schätzung | keine Tabelle, als „geschätzt“ mit Spanne gezeigt | laufend | – |
 
 Die Quellen sind aus dem Fachwissen eingetragen und noch nicht Zeile für Zeile gegen die Originaltabellen geprüft
 (offen für die nächste Runde). Nutzungsrecht: nur Durchschnittswerte, keine kopierte Tabelle.
+
+## 0b. Funktionsvergleich (Stand 2026-11-28, Runde 3)
+
+Ganze Tabelle: `docs/branche/funktionen/Gruenteller.md`. Neu: GapPlate und MyNutriTracker (beide 11/2026, gratis)
+treffen die Lücken-Idee fast wörtlich; die Lücken-Anzeige allein lässt sich nicht verkaufen. Bezahlt wird deshalb
+nur die Foto-Auswertung, Wochen-Ampel, Einkaufsliste, Ergänzungen und Eintragen ohne Foto bleiben frei.
+
+| Aus dem Vergleich | Stand | Beleg |
+| --- | --- | --- |
+| Kleine Suche über die geprüfte Tabelle | **gebaut** (Runde 3): „Ohne Foto eintragen“ → „In der Tabelle suchen“, 38 Lebensmittel mit Portion | Code; Foto `5b-ohne-foto` |
+| Mahlzeit in einem Satz beschreiben statt Foto | **gebaut** (Runde 3): Satz wird auf dem Gerät mit der Tabelle abgeglichen, keine KI, kostet keine Auswertung, Portionen je Zutat änderbar | Code, Test `testSentenceFindsFoodsFromTheTable`; Foto `5b-ohne-foto` |
+| Vitamin D als siebter Nährstoff | **geprüft, nicht als Licht**: kommt vor allem aus Sonnenlicht, kein Foto sagt etwas darüber; ein Licht würde Scheingenauigkeit erzeugen (A12). Stattdessen Satz im Profil bei den Ergänzungen mit DGE-Rat für den Winter | Code |
+| Pflanzen-Vielfalt je Woche als eine Zahl | **gebaut** (Runde 3): „N Pflanzen diese Woche“ oben auf der Wochen-Seite, aus erkannten Zutaten und Tabellen-Einträgen | Code, Test; Foto `3-woche` |
+| Erinnerung nennt die fehlende Mahlzeit | **gebaut** (Runde 3): Schalter im Profil; um 20:30 „Heute fehlt noch dein Mittagessen“, wird nach jedem Teller neu geplant | Code, Test `testMissingMealAndPlantVariety` |
+| Preis nur für Foto-Auswertung | Code: Gratis-Vergleich auf der Bezahlseite zeigt Ampel, Liste, Ergänzungen frei; Preishöhe legt App Store Connect fest (klein halten) | Code, Foto `8-bezahlseite` |
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -186,6 +226,8 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
 | 1 | 2026-11-28 | ca. 74 (Fassung 1.1) | App gebaut; erst Ergebnis, dann Bezahlseite; Angereichertes antippen; Teller ohne Foto wiederholen; falsche Zutat streichen |
 | 2 | 2026-11-28 | 87 (Fassung 1.2) | Bauvorgabe übernommen: Stufen statt Milligramm, Spanne und Sicherheit je Nährstoff, Grund „aus …“, Mischgerichte unsicherer, „fehlt noch“ je Licht, Küchen-Fragen (Jodsalz vorausgewählt), kein Wochenabo, Verlauf exportierbar, Quelle der Lebensmittel-Tabelle |
+| 3 | 2026-11-28 | nicht nach 3.0 bewertet (vorläufig höchstens 84) | Kern-Runde 1, Messlatte 3.0 (Freigabetest, Anspruch, Bedarfsblatt, Tabellen, Datenblatt), Funktionsvergleich: Eintragen ohne Foto per Satz oder Tabellen-Suche, Pflanzen-Vielfalt je Woche, Erinnerung mit fehlender Mahlzeit, Vitamin D geprüft (kein Licht), ehrlichere Speicher-Sätze |
+| 3b | 2026-11-28 | Gegenprüfung 67,3 (Fassung 3.0, Stand 03cc531) | Antwort auf die drei Mängel: (1) Jod, B12, Calcium und Omega-3 nur noch als Stufe in Worten, Zahlen nur für Eiweiß und Eisen oder für Angehaktes; „fehlt ca. … pro Tag“ und Prozente entfernt; Abzeichen heißt „B12 im Blick“. (2) Fragebogen von 12 auf 10 Schritte (Aktivität und Einkaufstag gestrichen, Einkaufstag jetzt im Profil); A1-Beleg kommt aus dem Rundgang. (3) Tabellen-Quelle auf USDA FoodData Central (gemeinfrei) umgestellt, mit Stand und Ablaufdatum in der App |
 
 **Nächste Runde:** Zutat ergänzen und neu auswerten (P5, A11); Datenschutz-Satz direkt vor der Kamera (A17, besser im
 Kern); Bildschirmfotos der neuen Fassung prüfen; Testfotos gegen das Rezept (Stufe 2).

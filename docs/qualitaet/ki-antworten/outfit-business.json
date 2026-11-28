@@ -9,58 +9,80 @@
   "is_clothing": true,
   "items": [
    {
-    "name": "Dunkles Sakko",
-    "category": "outerwear",
-    "color_name": "dunkel",
-    "color_hex": "#2E2E2E",
+    "name": "Helles Trikotoberteil",
+    "category": "top",
+    "color_name": "hellgrau",
+    "color_hex": "#D9D9D9",
     "pattern": "plain",
     "material": "",
-    "formality": 4,
-    "warmth": "medium",
+    "formality": 1,
+    "warmth": "light",
     "occasions": [
-     "work",
-     "date",
-     "festive"
+     "sport"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   },
+   {
+    "name": "Dunkle Sporthose",
+    "category": "bottom",
+    "color_name": "dunkelgrau",
+    "color_hex": "#555555",
+    "pattern": "plain",
+    "material": "",
+    "formality": 1,
+    "warmth": "light",
+    "occasions": [
+     "sport"
     ],
     "confidence": "medium",
     "owned_match": ""
    }
   ],
-  "detected_occasion": "festive",
+  "detected_occasion": "sport",
   "rating": {
-   "verdict": "Klassisch und formell",
-   "colors": "strong",
+   "verdict": "Klassisch sportlich",
+   "colors": "good",
    "coherence": "strong",
-   "occasion_match": "good",
-   "colors_why": "Das dunkle Sakko hebt sich klar von den helleren Teilen ab und wirkt ruhig und stimmig.",
-   "coherence_why": "Der formelle Schnitt passt gut zur insgesamt sehr klassischen, zurückhaltenden Kleidung.",
-   "occasion_why": "Für festliche oder formelle Anlässe wirkt das Sakko passend, für sehr legere Situationen etwas zu streng.",
-   "confidence": "low",
-   "summary": "Ein sehr klassischer, formeller Look mit ruhiger Wirkung. Das Sakko macht den Eindruck ordentlich und zeitlos."
+   "occasion_match": "strong",
+   "colors_why": "Die hellen Oberteile und dunklen Hosen wirken ruhig und einheitlich.",
+   "coherence_why": "Die schlichten, funktionalen Sportteile passen klar zusammen und wirken als Mannschaftslook stimmig.",
+   "occasion_why": "Das Outfit ist eindeutig auf Sport und Bewegung ausgelegt.",
+   "confidence": "high",
+   "summary": "Ein klarer, funktionaler Sportlook mit klassischem Teamcharakter. Die Kombination wirkt stimmig und zweckmäßig."
   },
   "strengths": [
-   "Klarer, klassischer Stil",
-   "Ruhige Farbwirkung",
-   "Wirkt gepflegt und formell"
+   "Die schlichte Farbpalette wirkt ruhig und sauber.",
+   "Die Teile haben einen einheitlichen, sportlichen Charakter.",
+   "Das Outfit ist klar auf Bewegung und Teamnutzung ausgelegt."
   ],
   "improvements": [
    {
-    "tip": "Für einen legereren Eindruck das Sakko mit einer helleren, weicheren Oberbekleidung ersetzen.",
-    "swap_from": "Dunkles Sakko",
-    "swap_to": "Helles Hemd"
+    "tip": "Für mehr visuelle Klarheit könnten alle Teile in ähnlich dunklen oder ähnlich hellen Tönen gehalten werden.",
+    "swap_from": "Helles Trikotoberteil",
+    "swap_to": "Ein weiteres Oberteil im gleichen Ton wie die Hose"
+   },
+   {
+    "tip": "Wenn du einen etwas stärkeren Teamlook willst, könntest du einheitliche Akzente wie Nummern oder gleiche Kragenformen wählen.",
+    "swap_from": "",
+    "swap_to": "Einheitliche Details an Oberteil und Hose"
    }
   ],
   "pairings": [
    {
-    "owned_piece": "Helles Hemd",
-    "idea": "Mit einem hellen Hemd wirkt das Sakko etwas weniger streng."
+    "owned_piece": "Weiße Sportsocken",
+    "idea": "Mit den dunklen Hosen für einen sauberen, klassischen Kontrast."
    },
    {
-    "owned_piece": "Dunkle Hose",
-    "idea": "Eine dunkle Hose würde die formelle Wirkung sauber abrunden."
+    "owned_piece": "Sportjacke",
+    "idea": "Über dem Trikot für kühlere Bedingungen beim Warm-up."
+   },
+   {
+    "owned_piece": "Trainingsshorts",
+    "idea": "Als leichtere Alternative, wenn es wärmer ist."
    }
   ],
-  "care_tip": "Sakkos am besten auf einem breiten Bügel aufbewahren, damit die Form erhalten bleibt.",
-  "note": "Das Bild ist schwarzweiß und zeigt nur einen Teil der Kleidung klar, daher ist die Farbbewertung eingeschränkt."
+  "care_tip": "Sportteile am besten nach dem Tragen lüften und gemäß Pflegeetikett waschen.",
+  "note": "Die Aufnahme ist schwarzweiß, daher sind die Farben nur als Helligkeitswerte eingeschätzt."
  }
 }

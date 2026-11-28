@@ -2,6 +2,26 @@
 
 Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 
+## Runde 4 · 2026-11-28 abends: Gegenlesen und Messlatte 3.0 / 3.1
+
+- **Gegenleser:** stärkstes OpenAI-Modell, drei Läufe (0,65 $ + 2,51 $ + Einreich-Plan). Runde 1: 27 Einwände, 22
+  übernommen, 4 teilweise, 1 abgelehnt (Messlatte 3.0). Runde 2: 7 „nur scheinbar übernommen“, 3 widersprochene
+  Ablehnungen, 4 neue Einwände, alle angenommen (Messlatte 3.1, `vorgaben-antwort-2.md`).
+- **Wichtigste Änderungen:** Punktzahl und Freigabe getrennt, eine Freigaberegel; Freigabetest prüft Enthaltung und
+  Kernnutzen getrennt und vom Foto bis zur Anzeige; Datenregel genauer; schwere Befunde sperren; erst ein Pilot.
+- **Alle App-Konzepte bewertet:** 3 bauen, 13 verkleinern, 3 weitere Zusammenlegungen vorgeschlagen, 8 zurückstellen
+  (`docs/PORTFOLIO.md`). Kein deutscher Kauf ist belegt; fast überall passt Einmalkauf besser als Abo.
+- **Beschlüsse des Inhabers:** 30 werden 27 (Verkaufs-Apps und Wert-Apps zusammengelegt); OpenAI-Grenze 50 € im Monat,
+  nur stärkstes Modell, sparsam; Einreichen eilt nicht.
+- **Dialog bis zum Kompromiss** (Wunsch des Inhabers, zwei Runden, 0,57 $): `docs/KOMPROMISS.md`. Startliste
+  Wiederwert und Habgut, Warteliste 10, Archiv 11, 4 nur als Funktion; Freigabeweg nach Risikoklasse; Kaufart nach
+  Vorgabe des Inhabers 7 Tage gratis, dann Abo. Entscheidung des Inhabers steht aus.
+- **Messlatte 3.2** nach dem Test des Inhabers am iPhone: Direktvergleich mit allgemeiner KI als Sperrpunkt,
+  Foto-Modell prüfen, Rezepte nicht einengen, Funktionsumfang wie der Führende, sichtbar eigener Aufbau.
+- **Alte Punktzahlen** gelten als „nicht nach Fassung 3.x bewertet“.
+- **Offen:** Entscheidungen des Inhabers zu PORTFOLIO; Pilot Wiederwert; Kern: Einmalkauf und Paket, Abschalten je
+  Rezept, Datenweg; dritte Runde mit dem Gegenleser erst am Pilot.
+
 ## Runde 3 · 2026-11-28 abends
 
 - **Markt:** Lücken in den Berichten 01 bis 05 nachrecherchiert (86 Seiten geöffnet), neuer Bericht 07 zu Tests mit

@@ -41,4 +41,30 @@ final class WiederwertTests: XCTestCase {
         XCTAssertNotNil(Selling.sellURL(for: "vinted"))
         XCTAssertNil(Selling.sellURL(for: "unbekannt"))
     }
+
+    func testVerdictThresholds() throws {
+        var analysis = try demo()
+        analysis.price = PriceEstimate(low: 20, typical: 30, high: 40)
+        XCTAssertEqual(SellVerdict.judge(analysis), .worthIt)
+        analysis.price = PriceEstimate(low: 5, typical: 8, high: 10)
+        XCTAssertEqual(SellVerdict.judge(analysis), .bundle)
+        analysis.price = PriceEstimate(low: 1, typical: 3, high: 4)
+        XCTAssertEqual(SellVerdict.judge(analysis), .donate)
+    }
+
+    func testOftenFakedBrands() {
+        XCTAssertTrue(Selling.isOftenFaked(brand: "Louis Vuitton"))
+        XCTAssertTrue(Selling.isOftenFaked(brand: "", title: "Moncler Daunenjacke"))
+        XCTAssertFalse(Selling.isOftenFaked(brand: "Esprit", title: "Esprit Pullover"))
+    }
+
+    func testConfidenceDropsWithoutBrand() throws {
+        var analysis = try demo()
+        analysis.brandConfidence = "high"
+        analysis.note = ""
+        analysis.item.brand = "Levi's"
+        XCTAssertEqual(Selling.confidence(of: analysis), .high)
+        analysis.item.brand = ""
+        XCTAssertNotEqual(Selling.confidence(of: analysis), .high)
+    }
 }

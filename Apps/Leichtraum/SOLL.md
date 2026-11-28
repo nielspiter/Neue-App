@@ -2,6 +2,31 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **81,4 von 100** (Grundniveau erreicht; nicht einreichbar: Sperrpunkt A19 offen, A3/A4/A20 nur teilweise belegt)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.2** · Code-Stand: Sammelzweig `83274f8` (App-Code `3f8dc0c`, 19:26 UTC) · 12 Bildschirmfotos, alle neuer als der Code (20:34 UTC)
+
+Erste Prüfung nach Fassung 3.2. „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Neu nach 3.2: A16 („mehr als ChatGPT“) höchstens „teilweise“, bis der Direktvergleich mit einer allgemeinen KI bestanden ist.
+
+**Geprüfte Punktzahl (F3.2): 69,5 von 100** (Selbstbewertung: 81,4 nach 1.2, vorläufig 73,9 nach 2.2) · Teil A 29,5 (31 von 42) · Teil B 10,0 (gedeckelt, weniger als drei Punkte passen) · Eigenes Soll 30,0 (24 von 32)
+
+| Freigabe nach 3.2 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Direktvergleich mit allgemeiner KI (Nr. 24, Sperrpunkt) | **nicht geprüft** |
+| Funktionsumfang und Tiefe gegen den Führenden (Nr. 27, 27a), Grundabläufe (Nr. 30) | **nicht geprüft** |
+| Sichtbar eigener Aufbau (Nr. 28) | teilweise: Start mit Aufgabe des Tages und Uhr ist eigen; Zustimmung, Profil, Bezahlseite und schwebende Leiste sehen aus wie bei den Schwester-Apps |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Datenblatt in `APP.md` | vorhanden und stimmig mit `Recipe.swift`, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A16, A19, A20 |
+
+**Belegt und gut:** Die App sagt, was sie nicht sieht („Die rechte Schranktür ist zu. Was dahinter liegt, kann ich nicht sehen“). Eine Aufgabe mit Zeitspanne und Grund, Uhr mit Schritten zum Abhaken, „Fertig ist besser als perfekt“, Serie mit Pausentag, „Dein Warum“ auf dem Start, 5-Minuten-Option, Kündigen im Profil, Bezahlseite sagt „Deine Räume bleiben immer offen, auch ohne Abo“, alle Fotos vom aktuellen Stand.
+
+**Die drei wichtigsten Mängel**
+1. Nach 3.2 fehlt der Beweis, dass die App mehr leistet als dasselbe Foto in einer allgemeinen KI. Uhr, Stapel und Vorher/Nachher sprechen dafür, gemessen ist es nicht. Auch der Freigabe-Lauf fehlt (Dokumente oder Erinnerungsstücke als „weg“ vorgeschlagen). Das Ergebnis im Foto ist ein Beispiel.
+2. Testphase: Das Rezept sagt `trialDays: 3`. Die Entscheidung des Inhabers (Messlatte Nr. 23) ist 7 Tage für alle Apps. Datenschutz-Satz nennt „Ziel, Zeit pro Block“; mitgeschickt werden laut Datenblatt auch behaltene Dinge und beim Nachher-Foto Raumname und Vorher-Beschreibung (A17 teilweise).
+3. Vorher/Nachher mit Schieberegler und die vier Stapel sind die Hauptfunktionen, haben aber kein Foto (P4, V3 teilweise). Die schwebende Leiste verdeckt Inhalte in Heute, Erfolge und Profil, „Bester Preis“ ist auf der Bezahlseite abgeschnitten, in „Räume“ heißen zwei Einträge gleich („Kleiderschrank“).
+
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Leichtraum“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 18. Gruppe der Messlatte: B5.
 
