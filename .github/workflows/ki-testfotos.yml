@@ -1,0 +1,100 @@
+# KI-Qualität mit echten Testfotos: schickt freie Fotos (Wikimedia Commons) über den Proxy an die KI
+# und prüft die Antworten gegen qa/testfotos/faelle.json. Kostenbremse im Skript (max. 900 Aufrufe/Monat).
+name: KI-Testfotos
+
+on:
+  workflow_dispatch:
+    inputs:
+      recipes:
+        description: "Rezept-IDs (Leerzeichen getrennt, leer = alle)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - claude/project-thread-hebc7k
+      - claude/project-thread-3eas0q
+    paths:
+      - "proxy/src/recipes/**"
+      - "qa/testfotos/**"
+      - "scripts/qa_ki_eval.py"
+      - ".github/workflows/ki-testfotos.yml"
+
+concurrency:
+  group: ki-testfotos-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PROXY_URL: ${{ secrets.PROXY_URL }}
+      APP_SHARED_SECRET: ${{ secrets.APP_SHARED_SECRET }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Welche Rezepte?
+        id: pick
+        env:
+          INPUT: ${{ github.event.inputs.recipes }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          list=""
+          if [ -n "${INPUT:-}" ]; then list="$INPUT"
+          elif [ -n "${BEFORE:-}" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            if ! echo "$changed" | grep -qE '^(qa/testfotos/|scripts/qa_ki_eval\.py|\.github/workflows/ki-testfotos\.yml|proxy/src/recipes/(types|shared))'; then
+              list=$(echo "$changed" | grep -oE '^proxy/src/recipes/[a-z_]+\.ts$' | sed 's#.*/##; s#\.ts$##' | tr '\n' ' ')
+            fi
+          fi
+          echo "recipes=$list" >> "$GITHUB_OUTPUT"
+          echo "Geprüft: ${list:-alle}"
+      - name: Proxy-Adresse ermitteln
+        run: |
+          url="$PROXY_URL"
+          if [ -z "$url" ] && [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            sub=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty')
+            [ -n "$sub" ] && url="https://foto-ki-proxy.$sub.workers.dev"
+          fi
+          echo "PROXY_URL=$url" >> "$GITHUB_ENV"
+          [ -n "$url" ] && curl -fsS "$url/health" || echo "::warning::Proxy nicht erreichbar"
+      - name: Testfotos auswerten
+        run: |
+          pip install --quiet pillow
+          python3 scripts/qa_ki_eval.py . ${{ steps.pick.outputs.recipes }}
+          [ -f docs/qualitaet/ki-auswertung.md ] && cat docs/qualitaet/ki-auswertung.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Aufgabe aktualisieren
+        if: hashFiles('ki-issue.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create qualitaet --color FBCA04 --description "Automatische Qualitätsprüfung" 2>/dev/null || true
+          title="KI-Auswertung: Befunde"
+          n=$(cat ki-failures)
+          num=$(gh issue list --label qualitaet --state all --json number,title --jq ".[] | select(.title==\"$title\") | .number" | head -1)
+          if [ -z "$num" ]; then
+            if [ "$n" -gt 0 ]; then gh issue create --title "$title" --label qualitaet --body-file ki-issue.md; fi
+          else
+            gh issue edit "$num" --body-file ki-issue.md
+            if [ "$n" -gt 0 ]; then gh issue reopen "$num" 2>/dev/null || true
+            else gh issue close "$num" --comment "Alle Testfotos bestanden." 2>/dev/null || true; fi
+          fi
+      - name: Bericht ins Repo legen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/qualitaet
+          git diff --cached --quiet && exit 0
+          git commit -m "KI-Testfotos: Bericht aktualisiert [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done
