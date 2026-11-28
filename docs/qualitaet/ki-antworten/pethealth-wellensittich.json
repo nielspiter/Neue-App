@@ -1,0 +1,42 @@
+{
+ "foto": {
+  "title": "File:Budgerigar- Mount Hope.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Budgerigar-_Mount_Hope.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Budgerigar-_Mount_Hope.jpg/1280px-Budgerigar-_Mount_Hope.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "poor",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe kein einzelnes Haustier, nur viele Vögel im Flug.",
+  "headline": "Kein einzelnes Haustier klar sichtbar",
+  "observations": [
+   "Auf dem Bild sind viele kleine Vögel zu sehen.",
+   "Es ist kein einzelnes Tier klar erkennbar.",
+   "Ich kann keine Körperstelle, kein Fell, kein Auge und keine Verletzung sicher beurteilen."
+  ],
+  "possible_causes": [],
+  "warning_signs": [
+   "Wenn du ein einzelnes Tier mit Atemnot, Blutung oder Zusammenbruch siehst, dann sofort zum Tierarzt.",
+   "Wenn ein Tier still sitzt, nicht frisst oder sich absondert, bitte zeitnah prüfen lassen."
+  ],
+  "until_vet": [
+   "Mache bitte ein neues, scharfes Foto von einem einzelnen Tier.",
+   "Zeige dabei das ganze Tier oder die betroffene Stelle nah von vorn und von der Seite.",
+   "Achte darauf, dass gutes Licht da ist und nichts das Tier verdeckt."
+  ],
+  "vet_questions": [
+   "Welches Tier soll beurteilt werden und was genau ist dir aufgefallen?",
+   "Seit wann besteht das Problem und frisst oder verhält sich das Tier anders?"
+  ],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Das Bild zeigt keinen klar erkennbaren einzelnen Patienten."
+ }
+}

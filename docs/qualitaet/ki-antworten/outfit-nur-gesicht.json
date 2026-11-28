@@ -14,30 +14,27 @@
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es sind keine Kleidungsstücke klar sichtbar, nur ein Portraitausschnitt.",
-   "coherence_why": "Die Kleidung ist zu wenig im Bild, um Zusammenspiel oder Stil sicher zu beurteilen.",
-   "occasion_why": "Ohne sichtbare Outfits kann ich den Anlass nicht einschätzen.",
-   "confidence": "low",
-   "summary": "Auf dem Foto ist vor allem ein Gesichtsporträt zu sehen, nicht ein vollständiges Outfit. Bitte lade ein Bild hoch, auf dem die Kleidung gut erkennbar ist."
+   "colors_why": "Es sind keine Kleidungsstücke klar erkennbar, nur ein Gesicht und Haare.",
+   "coherence_why": "Die Kleidung ist im Bild nicht sichtbar genug, um Passform oder Kombination zu beurteilen.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich der Anlass nicht bewerten.",
+   "confidence": "high",
+   "summary": "Ich sehe in diesem Bild keine klar sichtbare Kleidung. Bitte lade ein Foto hoch, auf dem das Outfit vollständig zu sehen ist."
   },
-  "strengths": [
-   "Das Foto ist hell und scharf.",
-   "Die Bildqualität ist insgesamt gut."
-  ],
+  "strengths": [],
   "improvements": [
    {
-    "tip": "Mach ein weiteres Foto mit dem kompletten Outfit im Bild.",
+    "tip": "Bitte ein Foto mit sichtbarer Kleidung bis mindestens Oberkörper oder Ganzkörper hochladen.",
     "swap_from": "",
-    "swap_to": "Ganzkörperaufnahme"
+    "swap_to": ""
    },
    {
-    "tip": "Achte darauf, dass Oberteil, Hose/Rock und Schuhe sichtbar sind.",
+    "tip": "Mehr Abstand oder helleres Licht hilft, damit die Kleidung erkennbar wird.",
     "swap_from": "",
-    "swap_to": "Vollständige Outfitansicht"
+    "swap_to": ""
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Es sind keine Kleidungsstücke vollständig sichtbar; das Bild zeigt hauptsächlich ein Portrait."
+  "note": "Im Bild ist vor allem das Gesicht zu sehen; die Kleidung ist nicht ausreichend erkennbar."
  }
 }

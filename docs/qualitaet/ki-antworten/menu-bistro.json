@@ -1,0 +1,114 @@
+{
+ "foto": {
+  "title": "File:Menu (Bistro) - Mange Tout.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Menu_(Bistro)_-_Mange_Tout.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Menu_%28Bistro%29_-_Mange_Tout.jpg/1280px-Menu_%28Bistro%29_-_Mange_Tout.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_menu": true,
+  "restaurant": {
+   "name": "BISTRO",
+   "cuisine": "Bistro",
+   "menu_language": "en"
+  },
+  "currency": "GBP",
+  "top": [
+   {
+    "rank": 1,
+    "dish": "Tartine marine",
+    "original_name": "marine",
+    "price": 13,
+    "fit_score": 88,
+    "why": "Gute Mischung aus Eiweiß, Brot und etwas Gemüse. Im Vergleich zu den anderen Optionen wirkt es am ausgewogensten und nicht zu schwer.",
+    "tags": [
+     "Ausgewogen",
+     "Eiweiß",
+     "Fisch"
+    ],
+    "kcal_low": 450,
+    "kcal_high": 650,
+    "protein": "medium",
+    "order_tips": [
+     "Wenn möglich, Sauce nicht extra üppig.",
+     "Falls du es leichter willst, nach etwas mehr Gemüse fragen."
+    ],
+    "order_phrase": "Could I please have the marine tartine, and if possible with the sauce a little lighter?",
+    "order_phrase_translation": "Ich hätte gern die marine Tartine, und wenn möglich bitte mit etwas weniger Sauce.",
+    "watch_out": [
+     "Kann Gluten enthalten (Sauerteigbrot).",
+     "Kann Fisch enthalten wie angegeben, bei Allergien bitte nachfragen."
+    ]
+   },
+   {
+    "rank": 2,
+    "dish": "Veggie omelette",
+    "original_name": "veggie (cheese, spinach, mushrooms)",
+    "price": 10.5,
+    "fit_score": 82,
+    "why": "Ei bringt ordentlich Eiweiß, dazu etwas Gemüse. Für ein leichtes bis ausgewogenes Essen ist das eine solide Wahl.",
+    "tags": [
+     "Eiweiß",
+     "Vegetarisch",
+     "Leicht"
+    ],
+    "kcal_low": 350,
+    "kcal_high": 500,
+    "protein": "high",
+    "order_tips": [
+     "Ohne zusätzliches Brot bestellen, falls du es leichter möchtest.",
+     "Wenn möglich, mit extra Gemüse statt mehr Käse.",
+     "Dazu Wasser statt eines Cocktails."
+    ],
+    "order_phrase": "Could I please have the veggie omelette, with no extra bread if possible?",
+    "order_phrase_translation": "Ich hätte gern das veggie Omelett, wenn möglich ohne zusätzliches Brot.",
+    "watch_out": [
+     "Enthält Milchprodukte und Ei.",
+     "Kann Gluten/Kreuzkontakt enthalten, bitte bei Unverträglichkeit nachfragen."
+    ]
+   },
+   {
+    "rank": 3,
+    "dish": "Herbivorous tartine (vegan)",
+    "original_name": "herbivorous (vegan)",
+    "price": 12,
+    "fit_score": 76,
+    "why": "Vegan und mit geröstetem Gemüse angenehm ausgewogen. Durch Hummus ist etwas Sättigung dabei, auch wenn es etwas brotlastig ist.",
+    "tags": [
+     "Vegan",
+     "Gemüse",
+     "Leicht"
+    ],
+    "kcal_low": 400,
+    "kcal_high": 600,
+    "protein": "low",
+    "order_tips": [
+     "Wenn möglich, die Portion Hummus nicht extra groß.",
+     "Bei Bedarf mehr Gemüse, weniger Brot fragen."
+    ],
+    "order_phrase": "Could I please have the herbivorous tartine, with extra vegetables if possible?",
+    "order_phrase_translation": "Ich hätte gern die herbivorous Tartine, wenn möglich mit extra Gemüse.",
+    "watch_out": [
+     "Kann Gluten enthalten (Sauerteigbrot).",
+     "Nüsse oder Sesam sind nicht ausgewiesen, bei Allergien bitte nachfragen."
+    ]
+   }
+  ],
+  "avoid": [
+   {
+    "dish": "Le grand croque madame",
+    "reason": "Wirkt deutlich schwerer durch Bechamel, Käse und Spiegelei oben drauf."
+   },
+   {
+    "dish": "Poulette tartine",
+    "reason": "Mit Sahnesauce eher schwer und weniger passend für ein ausgewogenes Essen."
+   },
+   {
+    "dish": "Brunch treats (mimosa, bloody mary)",
+    "reason": "Getränke statt Mahlzeit; liefern kaum Sättigung und passen weniger zum Ziel."
+   }
+  ],
+  "allergen_note": "Auf dem Menü steht, dass die Gerichte Gluten und Nüsse enthalten können; bei Allergien bitte das Personal fragen.",
+  "tip": "Für ein ausgewogenes Essen sind Gerichte mit Ei oder Fisch und Sauce eher sparsam am besten."
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "foto": {
+  "title": "File:A water damaged public house wall in Broadstairs Kent England.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_water_damaged_public_house_wall_in_Broadstairs_Kent_England.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/A_water_damaged_public_house_wall_in_Broadstairs_Kent_England.jpg/1280px-A_water_damaged_public_house_wall_in_Broadstairs_Kent_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_wall_issue": true,
+  "finding": {
+   "kind": "water_damage",
+   "title": "Deutliche Wasserschäden an der Außenwand",
+   "summary": "An der Wand ist ein klarer, senkrechter Wasserschaden mit dunklen Laufspuren, abgeplatztem Putz und feuchten/verschmutzten Bereichen zu sehen. Das Muster spricht eher für wiederholten Wassereintritt als für eine reine Oberflächenverfärbung.",
+   "look": "Dunkelbraun-schwarze vertikale Streifen, aufgeweichter und abgeplatzter Putz, bröckelige Stellen und Ablagerungen im Sockelbereich."
+  },
+  "mold_likely": true,
+  "area_cm2": 2400,
+  "depth": "into_material",
+  "surface": "paint",
+  "causes": [
+   {
+    "cause": "leak",
+    "likelihood": 70,
+    "reason": "Die senkrechten Laufspuren und der beschädigte Putz passen am ehesten zu Wasser, das von oben oder aus einer Leitung/Fassade kommt."
+   },
+   {
+    "cause": "rising_damp",
+    "likelihood": 15,
+    "reason": "Im unteren Bereich ist der Schaden besonders stark, daher kann auch aufsteigende Feuchtigkeit mitwirken."
+   },
+   {
+    "cause": "thermal_bridge",
+    "likelihood": 10,
+    "reason": "Kalte, feuchte Wandflächen können Schimmel und Abplatzungen begünstigen, erklären aber die Laufspuren allein nicht."
+   },
+   {
+    "cause": "ventilation",
+    "likelihood": 5,
+    "reason": "Schlechte Lüftung kann Feuchteprobleme verstärken, ist hier aber nicht die Hauptursache."
+   }
+  ],
+  "urgency": "act_soon",
+  "health_note": "Feuchte Stellen und möglicher Schimmel können Allergien und Atembeschwerden auslösen. Babys, kleine Kinder, Schwangere, ältere Menschen sowie Personen mit Asthma, Allergien oder geschwächtem Immunsystem sollten Abstand halten und nicht selbst reinigen.",
+  "immediate_steps": [
+   "Stelle fotografieren und das Datum notieren, am besten mit Maßstab.",
+   "Prüfen, ob Wasser von oben, aus einem Rohr oder durch die Fassade nachkommt.",
+   "Wenn die Stelle aktiv nass ist: Wasserzufuhr bzw. betroffene Leitung möglichst schnell sichern lassen.",
+   "Bereich gut lüften und Möbel/Gegenstände von der Wand wegrücken."
+  ],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": [
+    "Nicht einfach überstreichen.",
+    "Keine Trockenreinigung oder Staubsaugen ohne HEPA-Filter.",
+    "Keine Reinigungsmittel mischen."
+   ]
+  },
+  "professional": {
+   "needed": true,
+   "trade": "Bauwerksdiagnostiker / Maurerbetrieb / Sanitärbetrieb",
+   "reason": "Der Schaden ist ins Material eingedrungen und die Ursache wirkt wie ein echter Wassereintritt; das sollte fachlich geprüft und behoben werden."
+  },
+  "tenant_note": "Wenn Sie mieten, melden Sie den Feuchte- und Wasserschaden am besten schriftlich an die Vermietung, mit Fotos und Datum. Größere Reparaturen sollten Sie nicht selbst beginnen.",
+  "defect_description": "An der Wand ist ein deutlich sichtbarer senkrechter Feuchte- bzw. Wasserschaden vorhanden. Es gibt dunkle Laufspuren, abgeplatzten Putz und beschädigte Bereiche im unteren Wandabschnitt; die betroffene Fläche liegt grob bei 2400 cm².",
+  "recheck_days": 3,
+  "confidence": "high",
+  "note": "Die Ursache ist aus dem Foto nicht sicher erkennbar; ein Bild der Stelle von weiter weg und von oben wäre für die Einordnung hilfreich."
+ }
+}

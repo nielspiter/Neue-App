@@ -9,6 +9,21 @@ Dieses Papier ist die Vorgabe für den Bau. Sobald die App im Zweig liegt, zieht
 um und wird dort bewertet. Datenlage: App-Store-Seiten der Konkurrenz wurden geöffnet, aber nur im US-Store; es gibt
 sehr wenige Nutzerstimmen, Reddit fehlt ganz.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Haltungscheck.md` (12 Apps, 15 Funktionen). Das Soll deckt 7 von 8
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Zwölf sehr junge Technik-Prüfer, keiner über 28 Bewertungen, alle per Video, fast alle
+  mit Punktzahl. „Video bleibt auf dem iPhone“ haben FormLens und FORMA auch; das ist nur noch Gleichstand.
+  Beste Umsetzung: Sculptor (markiert den Moment, eine Sache zum Ändern).
+- **Ins Soll aufnehmen:** erste Auswertung je Übung gratis und ohne Konto (Vorbild VeraLift); Aufbau-Prüfung vor
+  der Auswertung (Vorbild SetBuddy); Kniebeuge mit erster Zeile „Tiefe erreicht: ja, knapp, nein“ (Vorbild SquatEye);
+  Video auch in der App aufnehmen.
+- **Vorsprung laut Soll:** Foto reicht bei Liegestütz und Plank (V1), keine Note (F5), Vergleich nebeneinander (P5),
+  ehrliche Absage (P4).
+- **Weglassen:** Punktzahl und Rang, Echtzeit-Zählen, Trainingspläne, andere Sportarten, Sätze zu Verletzungen.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen ab 16, die im Studio oder zu Hause ohne Trainer üben und in einer Minute wissen wollen, ob ihre

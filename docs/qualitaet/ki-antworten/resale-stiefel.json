@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Leather boots men's.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Leather_boots_men%27s.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Leather_boots_men%27s.jpg/1280px-Leather_boots_men%27s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Unbekannte Leder-Schnürstiefeletten schwarz",
+   "brand": "",
+   "category": "Stiefel",
+   "size": "",
+   "color": "schwarz",
+   "material": "Leder",
+   "audience": "men"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "very_good",
+   "flaws": [],
+   "summary": "Optisch sehr guter Zustand mit leichten Tragespuren am Leder und an der Sohle; keine klaren Schäden erkennbar."
+  },
+  "price": {
+   "low": 25,
+   "typical": 40,
+   "high": 55,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 25,
+    "typical": 40,
+    "high": 55,
+    "sell_days": 14,
+    "note": "Gut für modische Stiefel, wenn Fotos und Zustand ansprechend sind."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 20,
+    "typical": 35,
+    "high": 50,
+    "sell_days": 10,
+    "note": "Lokale Abholung funktioniert bei Schuhen oft schnell, aber meist mit etwas Verhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 25,
+    "typical": 40,
+    "high": 60,
+    "sell_days": 21,
+    "note": "Geeignet, wenn die Stiefel sauber präsentiert werden und ein Käufer gezielt nach ähnlichen Modellen sucht."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Schwarze Leder-Schnürstiefeletten Gr. ?",
+   "description": "Schwarze Schnürstiefeletten aus Leder. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Zustand sehr gut mit leichten Tragespuren am Leder und an der Sohle. Privatverkauf.",
+   "hashtags": [
+    "lederstiefel",
+    "schnuerstiefeletten",
+    "schwarz",
+    "boots",
+    "heren"
+   ]
+  },
+  "tips": [
+   "Sohle und Innenraum extra fotografieren, das schafft Vertrauen.",
+   "Leder vor dem Einstellen reinigen und leicht pflegen/aufpolieren.",
+   "Größe und Label fotografieren, das erhöht die Chance auf einen schnellen Verkauf."
+  ],
+  "search_query": "Leder Schnürstiefeletten schwarz",
+  "note": "Ohne erkennbares Branding und ohne sichtbare Größe ist die Preisspanne nur grob schätzbar."
+ }
+}

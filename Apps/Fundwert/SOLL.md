@@ -99,6 +99,20 @@ Hinweis ab 500 € oberer Schätzung, bei hohem Nachbau-Risiko ab 150 €, bei W
 Quelle: eigene Festlegung nach Marktbericht 05, Stand 2026-11-28, Überprüfung spätestens 2027-05-31. Der Link zu
 verkauften eBay-Artikeln ist ein Suchlink, keine Datenquelle der App.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Fundwert.md` (14 Apps, 21 Funktionen). N5: 9 von 11 Muss-Funktionen ganz.
+
+- **Neu aus dem Vergleich:** Große Konkurrenz (AntiqSnap 31.538 Bewertungen, Curio, Zophi, Relic), aber geschriebene
+  Bewertungen 1,4 bis 3,8: falsche und zu hohe Werte, jedes Foto ein anderes Ergebnis, Testphase wird zur
+  Jahresrechnung. Beste Umsetzung: die kleine App „Antiquitäten erkennen per Foto“ (fast unser Konzept).
+- **Übernehmen (Muss):** mit Testfotos beweisen, dass Erkennung und Wert bei gleichem Stück gleich bleiben.
+- **Übernehmen (Kür):** Wert nach Zustand in drei Stufen; „Könnte auch sein“; Sicherung und Liste der Sammlung, frei;
+  Knopf „Verkaufstext“ (Baustein aus Verkaufsklar); Sammlung sortieren; Gesamtwert kleiner zeigen.
+- **Vorsprung:** zwei Sicherheitsstufen, geführte Zusatzfotos, eigenes Wissen ergänzen, Gutachter-Ansage,
+  Flohmarkt-Modus, kein Wochenabo.
+- **Weglassen:** Versicherungswert, „echt“ als Urteil, Marktplatz und Gemeinschaft, lange Geschichten.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen in Deutschland, Österreich und der Schweiz, die auf dem Flohmarkt, bei einer Haushaltsauflösung oder

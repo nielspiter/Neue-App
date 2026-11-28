@@ -12,6 +12,22 @@ Steckbrief: `docs/WELLE2.md`, Zeile 18. Gruppe der Messlatte: B5.
 geöffnet (Clutterfree, sichtbare Bewertungen von 2020). Alle KI-Ausmist-Apps sind nur Suchtreffer ohne Zahlen. Ob
 sie das Foto-Versprechen schon gut lösen, ist offen. Eine Rangfolge der Konkurrenz ist laut Bericht nicht möglich.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Leichtraum.md` (10 Apps, 15 Funktionen). Das Soll deckt 7 von 8
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** „Foto vom Zimmer, Plan in kleinen Schritten“ gibt es schon dreimal (Clean AI, Zimmer
+  aufräumen in Schritten, Mopkin), alle klein, in Deutschland nicht eingeführt. Maßstab für Beliebtheit: Tody
+  (2.115 Bewertungen DE, einmalig 9,99 €).
+- **Ins Soll aufnehmen:** Frage vor dem Plan „5 Minuten, 15 Minuten oder eine Stunde?“ (Vorbild Mopkin, Cozymus);
+  Schritte vorlesen; etwas, das mit jedem Tag sichtbar wächst; Datenschutz-Satz vor dem ersten Foto;
+  Fehlversuch zählt nie.
+- **Preis:** Einmal-Kauf oder günstiges Jahr (Entscheidung Niels).
+- **Vorsprung laut Soll:** Zonen (P3), Entscheidungshilfe ohne Bevormundung (V3, F5), echtes Vorher-Nachher (P4),
+  eigenes „Warum“ (V2), Privates wird nicht ausgewertet (F4).
+- **Weglassen:** erfundene Nachher-Bilder, Putzplan, Euro-Werte, Wochenabo.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen, die vor einem vollen Zimmer oder Schrank stehen und nicht wissen, wo sie anfangen sollen: Ein Foto

@@ -1,0 +1,118 @@
+{
+ "foto": {
+  "title": "File:Food on a plate at restaurant Saino.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Food_on_a_plate_at_restaurant_Saino.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Food_on_a_plate_at_restaurant_Saino.jpg/1280px-Food_on_a_plate_at_restaurant_Saino.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "defective",
+   "condition_note": "Auf dem Foto ist nur ein Teller mit Essen zu sehen, kein verkaufbarer Gegenstand.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkäuflich, da nur Essen auf einem Teller zu sehen ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkäuflich, da kein privater Verkaufsgegenstand erkennbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkäuflich, da nur ein Mahlzeitfoto vorliegt."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "letter",
+   "weight_kg": 0,
+   "packing_tip": "Nicht zutreffend."
+  },
+  "photo_check": {
+   "score": 0,
+   "good": [
+    "Das Foto ist scharf genug, um das Motiv zu erkennen."
+   ],
+   "missing": [
+    "Kein verkaufbarer Gegenstand sichtbar",
+    "Mehrere Ansichten des Artikels",
+    "Detailfoto von Etikett oder Zustand"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Was genau wird verkauft?",
+    "answer": "Hier ist kein verkaufbarer Artikel zu sehen, sondern nur Essen auf einem Teller."
+   },
+   {
+    "question": "Ist ein Versand möglich?",
+    "answer": "Nein, dafür ist kein Verkaufsgegenstand erkennbar."
+   },
+   {
+    "question": "Gibt es Mängel oder Zubehör?",
+    "answer": "Nicht zutreffend, da kein Artikel erkennbar ist."
+   }
+  ],
+  "search_query": "Essen Teller",
+  "note": "Nur ein Teller mit Mahlzeit ist zu sehen, daher kein Verkauf möglich."
+ }
+}
