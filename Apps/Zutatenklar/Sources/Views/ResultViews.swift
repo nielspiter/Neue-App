@@ -245,7 +245,7 @@ struct CheckResultContent: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("result.disclaimer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Text(T("result.source", Lexicon.shared.version)).font(theme.font(.caption)).foregroundStyle(.secondary)
+            Text(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–")).font(theme.font(.caption)).foregroundStyle(.secondary)
             Button { reporting = true } label: { Label(T("report.button"), systemImage: "exclamationmark.bubble") }
                 .font(theme.font(.subheadline, weight: .semibold))
         }

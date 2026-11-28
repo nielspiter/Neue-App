@@ -32,6 +32,7 @@ struct ShelfView: View {
                 }
             }
             .screenBackground()
+            .contentMargins(.bottom, 96, for: .scrollContent)
             .navigationTitle(T("tab.shelf"))
             .toolbar {
                 if !checks.isEmpty {

@@ -114,7 +114,7 @@ S = {
 "result.edit": ("Text berichtigen und neu prüfen", "Correct the text and recheck"),
 "result.traces": ("Kann Spuren enthalten: %@. Spuren sind keine Zutat; ob sie dich betreffen, entscheidest du.", "May contain traces of: %@. Traces are not an ingredient; you decide whether they matter to you."),
 "result.disclaimer": ("Zutatenklar fällt kein religiöses Urteil. „Keine fragliche Zutat gefunden“ heißt nur, dass auf der Liste nichts dagegen spricht. Im Zweifel zählen das Siegel, der Hersteller oder deine religiöse Stelle.", "Zutatenklar does not give a religious ruling. “No questionable ingredient found” only means nothing on the list speaks against it. If in doubt, the seal, the manufacturer or your religious authority decide."),
-"result.source": ("Einstufung aus der Zutatenklar-Tabelle (Stand %@). Zutaten, die nicht in der Tabelle stehen, sind als „von der KI vermutet“ markiert.", "Rating from the Zutatenklar table (as of %@). Ingredients not in the table are marked “guessed by the AI”."),
+"result.source": ("Einstufung aus der Zutatenklar-Tabelle (Stand %@, gültig bis %@). Zutaten, die nicht in der Tabelle stehen, sind als „von der KI vermutet“ markiert.", "Rating from the Zutatenklar table (as of %@, valid until %@). Ingredients not in the table are marked “guessed by the AI”."),
 "product.unknown": ("Produkt ohne Namen", "Unnamed product"),
 "product.fits": ("Keine fragliche Zutat gefunden", "No questionable ingredient found"),
 "product.unclear": ("Fraglich", "Unclear"),
@@ -265,10 +265,8 @@ S = {
 # Bezahlseite
 "paywall.headline": ("Zutatenklar ohne Grenze", "Zutatenklar without limits"),
 "paywall.sub": ("%d Prüfungen waren gratis. Mit dem Abo prüfst du so viele Zutatenlisten, wie du willst. Lexikon, Hersteller-Fragen und Regal bleiben immer frei.", "%d checks were free. With a plan you can check as many ingredient lists as you like. Lexicon, manufacturer questions and shelf always stay free."),
-"paywall.b.scans": ("Zutatenlisten prüfen", "Check ingredient lists"),
-"paywall.b.lexicon": ("E-Nummern-Lexikon ohne Netz", "Offline E-number lexicon"),
-"paywall.b.ask": ("Fertige Fragen an Hersteller", "Ready questions for manufacturers"),
-"paywall.b.shelf": ("Regal und Verlauf", "Shelf and history"),
+"paywall.b.scans": ("Unbegrenzt Zutatenlisten prüfen", "Check unlimited ingredient lists"),
+"paywall.b.free": ("Ohne Abo frei: Lexikon, Hersteller-Fragen, Regal", "Free without a plan: lexicon, manufacturer questions, shelf"),
 # Abzeichen
 "badge.first_check": ("Erste Liste", "First list"),
 "badge.first_check.d": ("Die erste Zutatenliste geprüft.", "Checked your first ingredient list."),

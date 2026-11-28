@@ -1,6 +1,6 @@
 # Soll-Konzept: Zutatenklar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **86 (vorläufig, nur am Code gemessen)** · Sperrpunkte offen: A3, A4, A12, A19, A20, A21
+Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: **75,8 (Gegenprüfung, Sammelzweig 251e98a)** · Freigabetest: **nicht geprüft** · Die frühere 86 war nach Fassung 1.2 und nur am Code gemessen; sie gibt nichts frei.
 
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Zutatenklar“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 27
@@ -238,4 +238,5 @@ und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung eh
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen |
-| 1 | 2026-11-28 | 86 (vorläufig, nur Code) | App gebaut: Tabelle auf dem Gerät, Hersteller-Frage, Lexikon, Regal, Text berichtigen, kein Wochenabo |
+| 1 | 2026-11-28 | 86 nach 1.2 (nur Code, überholt) | App gebaut: Tabelle auf dem Gerät, Hersteller-Frage, Lexikon, Regal, Text berichtigen, kein Wochenabo |
+| 3 | 2026-11-28 | 75,8 nach 3.0 (Gegenprüfung) | Mängel der Gegenprüfung behoben: Tintenblau in dunkler Ansicht heller (Knöpfe und Links lesbar), Inhalte unter dem schwebenden Knopf frei, Bezahlseite nennt Freies nicht mehr als Abo-Vorteil, Ergebnis zeigt Stand und Ablauf der Tabelle. Offen: Freigabetest mit Fotos, neue Belegfotos |

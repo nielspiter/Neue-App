@@ -60,6 +60,7 @@ struct ProfileScreen: View {
                     Text(T("profile.badges"))
                 }
             }
+            .contentMargins(.bottom, 96, for: .scrollContent)
             .navigationTitle(T("tab.profile"))
             .onChange(of: profile) { _, new in new.save() }
         }
