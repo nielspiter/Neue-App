@@ -20,62 +20,56 @@
   "condition": {
    "grade": "poor",
    "flaws": [
-    "mehrere zerbrochene Glas-/Lampenschirmteile",
-    "starker Schaden am gesamten Artikel",
-    "mutmaßlich unvollständig"
+    "zerbrochen",
+    "viele Glasscherben",
+    "stark beschädigt"
    ],
-   "summary": "Der Artikel ist deutlich beschädigt und nur noch als Bastel- oder Ersatzteilspender nutzbar. Eine genaue Bewertung ist wegen der Bruchstücke schwierig."
+   "summary": "Der Gegenstand ist stark zerbrochen und offenbar nicht mehr funktionsfähig. Eine genaue Marken- oder Modellbestimmung ist nicht möglich."
   },
   "price": {
    "low": 0,
-   "typical": 3,
-   "high": 8,
+   "typical": 0,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 0,
-    "typical": 2,
-    "high": 5,
+    "typical": 0,
+    "high": 0,
     "sell_days": 999,
-    "note": "Für zerbrochene Deko/Lampenteile kaum geeignet."
+    "note": "Nicht passend für Vinted, da es sich nicht um Fashion handelt."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 0,
-    "typical": 3,
-    "high": 8,
+    "typical": 0,
+    "high": 5,
     "sell_days": 999,
-    "note": "Eher nur für Bastler oder Ersatzteile lokal interessant."
+    "note": "Nur als defektes Ersatzteil oder Schrott lokal interessant."
    },
    {
     "marketplace": "ebay",
     "low": 0,
-    "typical": 3,
-    "high": 8,
+    "typical": 0,
+    "high": 5,
     "sell_days": 999,
-    "note": "Als defekter Restposten oder Ersatzteil möglich, aber schwache Nachfrage."
+    "note": "Allenfalls für Bastler oder Ersatzteilkäufer geeignet."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Defekte Lampe / Lampenschirmteile",
-   "description": "Defekte Lampe bzw. Lampenteile wie auf den Fotos zu sehen. Der Artikel ist stark beschädigt und es sind viele Glasscherben bzw. Bruchstücke vorhanden. Verkauf als Bastel- oder Ersatzteilspender. Private sale.",
-   "hashtags": [
-    "defekt",
-    "lampenteile",
-    "ersatzteile",
-    "bastler",
-    "glasbruch"
-   ]
+   "title": "",
+   "description": "",
+   "hashtags": []
   },
   "tips": [
-   "Den Defekt und die Bruchstücke klar in den ersten Fotos zeigen.",
-   "Nur als Abholung anbieten, falls noch scharfe Scherben vorhanden sind.",
-   "Wenn möglich die Marke oder das Modell auf dem Sockel fotografieren."
+   "Als defekt und zur Ersatzteilgewinnung anbieten.",
+   "Falls noch brauchbare Teile vorhanden sind, einzeln fotografieren.",
+   "Sonst entsorgen statt lange zu verkaufen."
   ],
-  "search_query": "defekte Lampe Ersatzteile",
-  "note": "Der Gegenstand ist stark zerbrochen, daher nur ein sehr niedriger Restwert."
+  "search_query": "defekte Lampe",
+  "note": "Auf dem Bild ist nur ein stark zerbrochenes Lampenteil zu sehen; eine seriöse Preisbewertung ist kaum möglich."
  }
 }

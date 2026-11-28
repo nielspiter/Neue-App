@@ -8,73 +8,72 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "Dynavox Plattenspieler-Unterlage mit Bubble Level",
-   "brand": "Dynavox",
+   "title": "Dyson Luftreiniger mit Fernbedienung",
+   "brand": "Dyson",
    "model": "",
    "kind": "electronics",
    "condition": "good",
-   "condition_note": "Der Unterlage- und Wasserwaagen-Satz wirkt gebraucht, aber ordentlich erhalten mit leichten Gebrauchsspuren.",
+   "condition_note": "Der Luftreiniger wirkt gebraucht und sauber, kleinere Gebrauchsspuren sind möglich.",
    "details": [
     {
      "label": "Marke",
-     "value": "Dynavox"
+     "value": "Dyson"
     },
     {
      "label": "Farbe",
-     "value": "Weiß / Schwarz / Holzoptik"
+     "value": "Weiß / Schwarz"
     },
     {
      "label": "Typ",
-     "value": "Plattenspieler-Unterlage mit Wasserwaage"
+     "value": "Luftreiniger"
     },
     {
-     "label": "Zubehör",
-     "value": "Bubble Level und Kabel/Schlauch sichtbar"
+     "label": "Bedienung",
+     "value": "Fernbedienung vorhanden"
     },
     {
-     "label": "Einsatz",
-     "value": "HiFi / Plattenspieler"
+     "label": "Design",
+     "value": "Holzoptik-Akzent"
     }
    ],
    "flaws": [],
    "included": [
-    "Unterlage",
-    "Bubble Level",
-    "sichtbares Kabel/Schlauch"
+    "Luftreiniger",
+    "Fernbedienung"
    ]
   },
   "price": {
-   "low": 25,
-   "typical": 40,
-   "high": 55,
+   "low": 120,
+   "typical": 180,
+   "high": 260,
    "currency": "EUR"
   },
-  "asking_price": 45,
-  "min_price": 25,
+  "asking_price": 199,
+  "min_price": 120,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 20,
-    "typical": 35,
-    "high": 45,
-    "sell_days": 18,
-    "note": "Kleine HiFi-Teile verkaufen sich hier gut, wenn der Versand unkompliziert ist."
+    "low": 120,
+    "typical": 170,
+    "high": 230,
+    "sell_days": 14,
+    "note": "Gut für kleinere Elektronik mit Zubehör und Versand."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 25,
-    "typical": 40,
-    "high": 55,
-    "sell_days": 14,
-    "note": "Für lokale Käufer und Abholung gut geeignet, besonders bei Zubehör für Plattenspieler."
+    "low": 140,
+    "typical": 190,
+    "high": 260,
+    "sell_days": 10,
+    "note": "Lokale Käufer suchen solche Geräte oft für Abholung."
    },
    {
     "marketplace": "ebay",
-    "low": 25,
-    "typical": 42,
-    "high": 58,
-    "sell_days": 16,
-    "note": "Bundesweit interessant für HiFi-Sammler und Zubehörkäufer."
+    "low": 130,
+    "typical": 180,
+    "high": 250,
+    "sell_days": 12,
+    "note": "Marken-Elektronik verkauft sich bundesweit meist am besten."
    }
   ],
   "best_market": "ebay",
@@ -82,84 +81,84 @@
    {
     "marketplace": "vinted",
     "fit": "ok",
-    "title": "Dynavox Plattenspieler-Unterlage mit Level",
-    "description": "Verkaufe eine Dynavox Unterlage für den Plattenspieler mit passender Wasserwaage.\nOptisch in gutem gebrauchten Zustand, leichte Gebrauchsspuren möglich.\nBitte die Fotos beachten.\nZustand: Gut gebraucht.",
-    "category": "Elektronik > Audio > Plattenspielerzubehör",
+    "title": "Dyson Luftreiniger mit Fernbedienung",
+    "description": "Verkaufe einen Dyson Luftreiniger in Weiß/Schwarz.\nDie Fernbedienung ist dabei.\nOptisch gepflegt, normale Gebrauchsspuren sind möglich.\nZustand: gebraucht.",
+    "category": "Elektronik / Haushaltsgeräte",
     "condition_label": "Gut",
     "keywords": [
-     "dynavox",
-     "plattenspieler",
-     "hi-fi",
-     "wasserwaage"
+     "Dyson",
+     "Luftreiniger",
+     "Fernbedienung",
+     "Elektronik"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Dynavox Plattenspieler-Unterlage mit Wasserwaage",
-    "description": "Verkaufe eine Dynavox Unterlage für den Plattenspieler mit Wasserwaage wie auf den Fotos zu sehen.\nZustand gebraucht, optisch ordentlich mit leichten Gebrauchsspuren.\nIm Lieferumfang sind die Unterlage und die sichtbare Wasserwaage enthalten.\nAbholung oder Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Elektronik > Audio & Hifi > Sonstiges Audio & Hifi",
-    "condition_label": "Gut",
+    "title": "Dyson Luftreiniger mit Fernbedienung",
+    "description": "Verkaufe einen Dyson Luftreiniger in Weiß/Schwarz.\nDer Zustand ist gebraucht, kleinere Gebrauchsspuren sind möglich.\nDie Fernbedienung ist im Lieferumfang enthalten.\nAbholung oder Versand nach Absprache.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Haushaltsgeräte",
+    "condition_label": "Gebraucht",
     "keywords": [
-     "dynavox",
-     "plattenspieler",
-     "wasserwaage",
-     "hifi"
+     "Dyson",
+     "Luftreiniger",
+     "Fernbedienung",
+     "Haushaltsgerät"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "great",
-    "title": "Dynavox plattenspieler unterlage mit wasserwaage gebraucht",
-    "description": "Dynavox Plattenspieler-Unterlage mit Wasserwaage, gebraucht und wie abgebildet.\nZustand: Gut gebraucht, optisch ordentlicher Eindruck.\nDetails: Unterlage für Plattenspieler, weiß/schwarz mit Holzoptik, sichtbare Wasserwaage.\nLieferumfang: Unterlage und Wasserwaage wie auf den Fotos.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Elektronik > Audio & Hifi > Plattenspielerzubehör",
+    "title": "Dyson luftreiniger weiß schwarz mit fernbedienung gebraucht",
+    "description": "Dyson Luftreiniger in Weiß/Schwarz mit Fernbedienung.\nZustand: Gebraucht, optisch gepflegt, normale Gebrauchsspuren sind möglich.\nDetails: Marke Dyson, Farbkombination Weiß/Schwarz, Fernbedienung vorhanden.\nLieferumfang: Luftreiniger und Fernbedienung.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Haushaltsgeräte > Luftreiniger",
     "condition_label": "Gebraucht",
     "keywords": [
-     "Dynavox",
-     "Plattenspieler",
-     "Wasserwaage",
-     "Unterlage",
-     "HiFi"
+     "Dyson",
+     "Luftreiniger",
+     "Fernbedienung",
+     "weiß",
+     "gebraucht"
     ]
    }
   ],
   "shipping": {
-   "method": "small_parcel",
-   "weight_kg": 3.5,
-   "packing_tip": "Die Teile einzeln in Luftpolsterfolie wickeln und in einem stabilen Karton mit viel Füllmaterial fixieren."
+   "method": "parcel",
+   "weight_kg": 8,
+   "packing_tip": "Gerät und Fernbedienung gut polstern und die Oberflächen vor Kratzern mit weichem Material schützen."
   },
   "photo_check": {
-   "score": 72,
+   "score": 52,
    "good": [
     "Produkt ist klar erkennbar",
-    "Marke ist sichtbar",
-    "saubere Freistellung auf hellem Hintergrund"
+    "Freisteller mit sauberem Hintergrund",
+    "Fernbedienung ist sichtbar"
    ],
    "missing": [
-    "Foto von der Rückseite oder Anschlüssen",
+    "Typenschild oder genaue Modellbezeichnung",
     "Nahaufnahme möglicher Gebrauchsspuren",
-    "Foto des kompletten Lieferumfangs"
+    "Foto von Anschlüssen und Unterseite"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Ist die Wasserwaage mit dabei?",
-    "answer": "Ja, die Wasserwaage ist auf den Fotos sichtbar und im Lieferumfang enthalten."
+    "question": "Welches genaue Modell ist das?",
+    "answer": "Das genaue Modell ist auf dem Foto nicht lesbar; ich schaue gern noch nach."
    },
    {
-    "question": "Gibt es sichtbare Beschädigungen?",
-    "answer": "Auf dem Foto sind keine klaren Defekte zu erkennen; leichte Gebrauchsspuren können vorhanden sein."
+    "question": "Ist die Fernbedienung im Lieferumfang?",
+    "answer": "Ja, die Fernbedienung ist auf dem Foto zu sehen und dabei."
    },
    {
-    "question": "Ist das nur für Plattenspieler gedacht?",
-    "answer": "Ja, es wirkt wie Zubehör für den Einsatz am Plattenspieler."
+    "question": "Gibt es Kratzer oder andere Mängel?",
+    "answer": "Auf dem Foto sind keine starken Schäden erkennbar, kleinere Gebrauchsspuren sind aber möglich."
    },
    {
-    "question": "Kannst du Versand machen?",
-    "answer": "Ja, ich kann den Versand gern prüfen und melde mich mit den Kosten."
+    "question": "Kann das Gerät verschickt werden?",
+    "answer": "Ja, Versand ist grundsätzlich möglich; ich packe es sicher ein."
    }
   ],
-  "search_query": "Dynavox Plattenspieler Unterlage",
-  "note": "Modellbezeichnung ist auf dem Foto nicht lesbar, daher nur die Marke sicher angegeben."
+  "search_query": "Dyson Luftreiniger Fernbedienung",
+  "note": "Das genaue Modell ist auf dem Foto nicht erkennbar, daher ist die Preisangabe nur grob."
  }
 }

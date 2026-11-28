@@ -6,114 +6,158 @@
   "license": "CC0"
  },
  "antwort": {
-  "is_sellable": false,
+  "is_sellable": true,
   "item": {
-   "title": "",
+   "title": "Saiteninstrument mit rundem Resonator",
    "brand": "",
    "model": "",
    "kind": "other",
-   "condition": "acceptable",
-   "condition_note": "Auf dem Foto ist kein klar eigenständig verkäuflicher Gegenstand zu erkennen, sondern eine Person bzw. eine private Szene mit einem Musikinstrument/Detailaufnahme.",
-   "details": [],
-   "flaws": [],
-   "included": []
+   "condition": "good",
+   "condition_note": "Das Instrument wirkt gebraucht, aber vollständig und spielbar; sichtbare Gebrauchsspuren sind vorhanden.",
+   "details": [
+    {
+     "label": "Typ",
+     "value": "Saiteninstrument mit Resonator"
+    },
+    {
+     "label": "Ausführung",
+     "value": "heller Korpus, dunkler Resonator"
+    },
+    {
+     "label": "Saiten",
+     "value": "6 Saiten sichtbar"
+    },
+    {
+     "label": "Extras",
+     "value": "Stimmmechanik und Abdeckung sichtbar"
+    },
+    {
+     "label": "Farbe",
+     "value": "Natur / Schwarz"
+    }
+   ],
+   "flaws": [
+    "Sichtbare Gebrauchsspuren am Korpus und Hals"
+   ],
+   "included": [
+    "Instrument"
+   ]
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 80,
+   "typical": 130,
+   "high": 180,
    "currency": "EUR"
   },
-  "asking_price": 0,
-  "min_price": 0,
+  "asking_price": 145,
+  "min_price": 80,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht sinnvoll als Verkaufsartikel einstellbar."
+    "low": 70,
+    "typical": 110,
+    "high": 150,
+    "sell_days": 21,
+    "note": "Für kleine Musikinstrumente mit Versand möglich, aber die Zielgruppe ist kleiner."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht sinnvoll als Verkaufsartikel einstellbar."
+    "low": 80,
+    "typical": 130,
+    "high": 180,
+    "sell_days": 14,
+    "note": "Für lokale Abholung und Verhandlung gut geeignet."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht sinnvoll als Verkaufsartikel einstellbar."
+    "low": 90,
+    "typical": 140,
+    "high": 180,
+    "sell_days": 18,
+    "note": "Bundesweite Suche bringt oft den besten Preis für Nischeninstrumente."
    }
   ],
   "best_market": "ebay",
   "listings": [
    {
     "marketplace": "vinted",
-    "fit": "poor",
-    "title": "",
-    "description": "Nicht als Artikel erkennbar.\n\nZu sehen ist keine klar verkaufbare Einzelware.\nZustand: nicht beurteilbar.",
-    "category": "",
-    "condition_label": "Nicht angegeben",
-    "keywords": []
+    "fit": "ok",
+    "title": "Saiteninstrument mit Resonator",
+    "description": "Verkaufe ein Saiteninstrument mit rundem Resonator, wie auf den Fotos zu sehen.\nDas Instrument ist gebraucht und hat sichtbare Gebrauchsspuren.\nBitte die Fotos genau ansehen.\nZustand: gebraucht mit sichtbaren Spuren.",
+    "category": "Musikinstrumente > Saiteninstrumente",
+    "condition_label": "Gut",
+    "keywords": [
+     "saiteninstrument",
+     "resonator",
+     "instrument",
+     "gebraucht"
+    ]
    },
    {
     "marketplace": "kleinanzeigen",
-    "fit": "poor",
-    "title": "",
-    "description": "Auf dem Foto ist kein klar verkaufbarer Gegenstand erkennbar, sondern eine Aufnahme mit Person und Instrument/Detail.\nZustand und Lieferumfang sind nicht sinnvoll zu beschreiben.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "",
-    "condition_label": "Nicht angegeben",
-    "keywords": []
+    "fit": "great",
+    "title": "Saiteninstrument mit rundem Resonator",
+    "description": "Verkaufe ein Saiteninstrument mit rundem Resonator, siehe Fotos.\nEs ist gebraucht und zeigt sichtbare Gebrauchsspuren am Korpus und Hals.\nIm Lieferumfang ist nur das abgebildete Instrument enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Musikinstrumente",
+    "condition_label": "In Ordnung",
+    "keywords": [
+     "saiteninstrument",
+     "resonator",
+     "instrument",
+     "gebraucht"
+    ]
    },
    {
     "marketplace": "ebay",
-    "fit": "poor",
-    "title": "",
-    "description": "Auf dem Foto ist kein eindeutig verkäuflicher Artikel erkennbar.\nZustand: nicht beurteilbar.\nDetails: keine sichere Identifikation möglich.\nLieferumfang: nur das abgebildete Motiv, kein klarer Verkaufsgegenstand.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "",
-    "condition_label": "Nicht angegeben",
-    "keywords": []
+    "fit": "great",
+    "title": "Saiteninstrument mit rundem Resonator gebraucht",
+    "description": "Verkaufe ein Saiteninstrument mit rundem Resonator.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren.\nDetails: runder Resonator, 6 Saiten sichtbar, natur/schwarz.\nLieferumfang: nur das abgebildete Instrument.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Musikinstrumente & Zubehör > Saiteninstrumente > Sonstige",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "saiteninstrument",
+     "resonator",
+     "gebraucht",
+     "musik"
+    ]
    }
   ],
   "shipping": {
-   "method": "pickup_only",
-   "weight_kg": 0,
-   "packing_tip": "Nicht verpacken, da kein klarer Verkaufsartikel erkennbar ist."
+   "method": "large_parcel",
+   "weight_kg": 4.5,
+   "packing_tip": "Die Saiten entspannen und das Instrument mit viel Polsterung im stabilen Karton sichern."
   },
   "photo_check": {
-   "score": 5,
+   "score": 62,
    "good": [
-    "Starke Nahaufnahme",
-    "Gute Schärfe der Details"
+    "Das Hauptobjekt ist klar erkennbar.",
+    "Nahaufnahme zeigt die Bauweise und Saiten gut."
    ],
    "missing": [
-    "Gesamte Ansicht des Artikels",
-    "Typenschild oder Markenhinweis",
-    "Foto der tatsächlichen Mängel"
+    "Foto des gesamten Instruments ohne Hand",
+    "Nahaufnahme von Hals und eventuellen Schäden",
+    "Rückseite bzw. Typenschild"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Was genau wird verkauft?",
-    "answer": "Auf dem Foto ist kein klar abgrenzbarer Verkaufsartikel erkennbar; ich kann das bei Bedarf noch genauer prüfen."
+    "question": "Ist das Instrument komplett?",
+    "answer": "Auf dem Foto ist das abgebildete Instrument zu sehen; ich schaue gern nach, falls Sie ein bestimmtes Teil meinen."
    },
    {
-    "question": "Gibt es eine Marke oder Modellbezeichnung?",
-    "answer": "Nicht erkennbar auf dem Foto. Ich schaue gern noch einmal nach, falls weitere Bilder vorhanden sind."
+    "question": "Gibt es sichtbare Schäden?",
+    "answer": "Ich sehe Gebrauchsspuren am Instrument, sonst nichts eindeutig Defektes auf dem Foto."
    },
    {
-    "question": "Ist der Zustand gut?",
-    "answer": "Das lässt sich aus dem Bild nicht seriös beurteilen; bitte weitere Fotos senden."
+    "question": "Wie viele Saiten hat es?",
+    "answer": "Es sind 6 Saiten sichtbar."
+   },
+   {
+    "question": "Ist Versand möglich?",
+    "answer": "Ja, Versand ist möglich, ich verpacke es sorgfältig. Gern melde ich mich zu den Versandkosten."
    }
   ],
-  "search_query": "nicht erkennbar",
-  "note": "Auf dem Foto ist kein eigenständig verkäuflicher Gegenstand eindeutig identifizierbar."
+  "search_query": "Resonator Saiteninstrument",
+  "note": "Die genaue Instrumentenart ist auf dem Foto nicht sicher bestimmbar, daher ist die Einordnung konservativ."
  }
 }

@@ -1,0 +1,48 @@
+{
+ "foto": {
+  "title": "File:Damaged gutter.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Damaged_gutter.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Damaged_gutter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_home_issue": false,
+  "issue": {
+   "title": "Öffentlicher Entwässerungsgraben mit Müll und Erosionsschäden",
+   "category": "outdoor",
+   "summary": "Auf dem Foto ist ein offener Straßen- bzw. Entwässerungsgraben mit Abfall, losem Erdreich und ausgebrochenen Kanten zu sehen. Es wirkt wie ein öffentliches Außenanlagen-Problem und nicht wie ein privater Haushaltsdefekt.",
+   "likely_cause": "Wahrscheinlich verstopfter oder schlecht gewarteter Entwässerungsbereich mit Ausspülung durch Regenwasser und Müllablagerung."
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "",
+  "pro_cost": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "pro_hours": 0,
+  "cost_parts": [],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "",
+  "questions_for_pro": [],
+  "confidence": "high",
+  "note": "Das Bild zeigt sehr wahrscheinlich eine öffentliche Fläche außerhalb eines privaten Hauses; für eine Haushaltsbewertung passt es nicht."
+ }
+}

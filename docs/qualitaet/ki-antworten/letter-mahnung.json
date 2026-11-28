@@ -1,0 +1,87 @@
+{
+ "foto": {
+  "title": "File:Объявление от Минского Отделения Крестьянского Поземельного банка.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%9E%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%BE%D1%82_%D0%9C%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%9E%D1%82%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F_%D0%9A%D1%80%D0%B5%D1%81%D1%82%D1%8C%D1%8F%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%9F%D0%BE%D0%B7%D0%B5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B0%D0%BD%D0%BA%D0%B0.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/%D0%9E%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%BE%D1%82_%D0%9C%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%9E%D1%82%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F_%D0%9A%D1%80%D0%B5%D1%81%D1%82%D1%8C%D1%8F%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%9F%D0%BE%D0%B7%D0%B5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B0%D0%BD%D0%BA%D0%B0.jpg/1280px-%D0%9E%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%BE%D1%82_%D0%9C%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%9E%D1%82%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F_%D0%9A%D1%80%D0%B5%D1%81%D1%82%D1%8C%D1%8F%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%9F%D0%BE%D0%B7%D0%B5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B0%D0%BD%D0%BA%D0%B0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_letter": true,
+  "sender": {
+   "name": "Минское Отделение Крестьянского Поземельного Банка",
+   "kind": "bank"
+  },
+  "subject": "Hinweis zu Darlehenszahlung",
+  "letter_date": "1911-11-29",
+  "letter_type": "information",
+  "summary": "Die Bank schreibt dir, wie Darlehenszahlungen hier künftig abgewickelt werden. Du sollst deine Zahlung besser planen und regelmäßig die halben Jahresraten zahlen. Wenn du zu spät zahlst, fallen Strafzinsen an und es kann weitere Folgen geben.",
+  "key_points": [
+   "Nach jeder Zahlung sollst du eine Quittung bekommen.",
+   "Ab 1. Januar 1912 gelten neue Regeln für die Rückzahlung.",
+   "Die Bank informiert dich über Teilzahlungen, Restschuld und Termine.",
+   "Bei verspäteter Zahlung soll ein Strafzins von 1/2 % pro Monat anfallen.",
+   "Bei sehr langem Verzug kann das Land verkauft werden."
+  ],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [
+   {
+    "label": "Ссуда №",
+    "value": "1427/2"
+   },
+   {
+    "label": "53220",
+    "value": "53220"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Brief ablegen",
+    "detail": "Bewahre das Schreiben zusammen mit den Unterlagen zum Darlehen auf. Es ist vor allem eine Information über die Zahlungsart."
+   },
+   {
+    "title": "Zahlungen prüfen",
+    "detail": "Vergleiche deine bisherigen und geplanten Zahlungen mit den genannten Terminen 1. Januar und 1. April/2. Oktober."
+   },
+   {
+    "title": "Belege aufheben",
+    "detail": "Heb alle Quittungen gut auf, falls es später Fragen zu gezahlten Beträgen gibt."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [
+   {
+    "term": "Крестьянского Поземельного Банка",
+    "meaning": "Ein Bauern- bzw. Grundbank-Institut für landwirtschaftliche Darlehen."
+   },
+   {
+    "term": "квитанция",
+    "meaning": "Eine Quittung oder Zahlungsbestätigung."
+   },
+   {
+    "term": "недоимка",
+    "meaning": "Ein noch offener, nicht bezahlter Restbetrag."
+   },
+   {
+    "term": "пени",
+    "meaning": "Eine Strafe für verspätete Zahlung."
+   }
+  ],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": "Es ist nur eine alte Informationsmitteilung zu einem Darlehen, keine aktuelle deutsche Behördenpost."
+  },
+  "note": "Das Schreiben ist alt und stammt nicht aus Deutschland; die Angaben wurden sinngemäß erklärt."
+ }
+}

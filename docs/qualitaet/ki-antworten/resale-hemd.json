@@ -8,11 +8,11 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekanntes Vintage-Hemd/Bluse mit Stehkragen",
+   "title": "Unbekanntes langes Hemd/Bluse mit Stehkragen",
    "brand": "",
    "category": "Hemd/Bluse",
    "size": "",
-   "color": "Creme",
+   "color": "creme/beige",
    "material": "",
    "audience": "unisex"
   },
@@ -20,62 +20,63 @@
   "condition": {
    "grade": "fair",
    "flaws": [
-    "starke Knitterfalten",
-    "sichtbare Verfärbungen/Schmutzspuren",
-    "leichte Gebrauchsspuren an den Ärmeln und am Saum"
+    "sichtbare Verschmutzungen",
+    "Vergilbung/Verfärbungen",
+    "starke Falten",
+    "Abnutzung an den Ärmelabschlüssen"
    ],
-   "summary": "Der Zustand wirkt gebraucht und deutlich getragen; genaue Beurteilung ist wegen des Fotos ohne Etikett schwierig."
+   "summary": "Der Zustand wirkt deutlich getragen, genaue Material- und Größenangaben sind nicht erkennbar. Aufgrund der sichtbaren Verschmutzungen und Verfärbungen eher nur für Bastler, Kostüm oder sehr günstigen Verkauf geeignet."
   },
   "price": {
-   "low": 8,
-   "typical": 15,
-   "high": 25,
+   "low": 3,
+   "typical": 8,
+   "high": 15,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 15,
-    "high": 22,
-    "sell_days": 21,
-    "note": "Passt gut für Vintage-/Secondhand-Mode mit breiter Käuferschaft."
+    "low": 3,
+    "typical": 8,
+    "high": 15,
+    "sell_days": 30,
+    "note": "Passt für günstige Vintage- oder Kostümkäufer, aber ohne Marke nur schwer durchsetzbar."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 12,
-    "high": 20,
-    "sell_days": 18,
-    "note": "Lokal und günstig verkäuflich, vor allem wenn jemand nach Vintage oder Arbeitskleidung sucht."
+    "low": 2,
+    "typical": 6,
+    "high": 12,
+    "sell_days": 21,
+    "note": "Lokal und günstig kann es schneller weggehen, besonders als Einzelstück oder für Fasching."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
-    "typical": 18,
-    "high": 25,
-    "sell_days": 30,
-    "note": "Sinnvoll für Vintage-Sammler, aber ohne Marke eher langsamer."
+    "low": 4,
+    "typical": 9,
+    "high": 16,
+    "sell_days": 35,
+    "note": "Kann für Vintage- oder Kostüminteressenten funktionieren, aber die Nachfrage ist begrenzt."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Vintage Hemd/Bluse Creme Stehkragen",
-   "description": "Vintage Hemd/Bluse in Creme mit Stehkragen. Größe ist nicht ablesbar, bitte die Fotos beachten. Material und Marke sind nicht erkennbar. Gebraucht mit sichtbaren Verfärbungen/Schmutzspuren und Knitterfalten. Privatverkauf.",
+   "title": "Unbekanntes langes Hemd/Bluse Stehkragen",
+   "description": "Langes Hemd/Bluse in Creme/Beige mit Stehkragen. Größe und Material sind nicht lesbar. Der Zustand ist getragen mit sichtbaren Verschmutzungen, Vergilbung/Verfärbungen und Abnutzung an den Ärmelabschlüssen. Privatverkauf.",
    "hashtags": [
-    "vintage",
     "hemd",
     "bluse",
     "stehkragen",
-    "creme"
+    "vintage",
+    "kostüm"
    ]
   },
   "tips": [
-   "Das Etikett und die Nähte noch fotografieren, falls vorhanden.",
-   "Vor dem Verkauf waschen und gut bügeln, das verbessert den Eindruck deutlich.",
-   "Mit Vintage- oder Trachten-Keywords einstellen, falls das Design dazu passt."
+   "Vor dem Einstellen gründlich reinigen oder zumindest die Verschmutzungen zeigen und ehrlich angeben.",
+   "Etikett und alle eventuellen Größenangaben separat fotografieren.",
+   "Als günstiges Vintage-, Kostüm- oder Theaterstück einstellen."
   ],
-  "search_query": "Vintage Stehkragen Hemd",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher ist die Schätzung konservativ."
+  "search_query": "langes Hemd Stehkragen",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar."
  }
 }

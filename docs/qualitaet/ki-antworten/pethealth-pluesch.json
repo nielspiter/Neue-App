@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Angry teddy bear.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Angry_teddy_bear.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Angry_teddy_bear.jpg/1280px-Angry_teddy_bear.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Bild ist kein lebendes Tier zu sehen, sondern ein Stofftier.",
+  "headline": "Kein Tier auf dem Foto sichtbar",
+  "observations": [
+   "Zu sehen ist ein Plüschtier mit tierähnlichem Gesicht.",
+   "Ich erkenne keine lebenden Augen, Ohren, Pfoten oder Hautstellen.",
+   "Daher kann ich keinen Gesundheitszustand eines Tieres beurteilen."
+  ],
+  "possible_causes": [],
+  "warning_signs": [],
+  "until_vet": [
+   "Mach ein neues Foto von deinem echten Tier bei gutem Licht.",
+   "Zeige dabei den betroffenen Bereich nah und scharf.",
+   "Wenn du Sorge um dein Tier hast, beobachte es direkt und frage bei Unsicherheit einen Tierarzt."
+  ],
+  "vet_questions": [
+   "Wenn du ein echtes Tier meinst, nenne bitte Tierart und betroffene Stelle.",
+   "Beschreibe, seit wann das Problem besteht und ob dein Tier sonst normal frisst und sich verhält."
+  ],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Auf dem Bild ist nur ein Plüschtier zu sehen."
+ }
+}

@@ -8,24 +8,24 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "",
+   "title": "Steinskulptur Tierfigur auf Sockel",
    "brand": "",
-   "category": "",
+   "category": "Dekoration / Skulptur",
    "size": "",
-   "color": "",
-   "material": "",
+   "color": "Grau",
+   "material": "Stein",
    "audience": "unknown"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Auf dem Foto ist keine Kleidung, kein Schuh, keine Tasche und kein Accessoire zu sehen, sondern offenbar eine Garten- oder Parkskulptur. Zustand wirkt insgesamt ordentlich, einzelne Oberflächen- oder Witterungsspuren sind möglich, aber nicht sicher beurteilbar."
+   "summary": "Der Zustand wirkt insgesamt gut; keine klaren sichtbaren Schäden erkennbar, Details sind auf dem Foto aber nur eingeschränkt beurteilbar."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 80,
+   "typical": 180,
+   "high": 350,
    "currency": "EUR"
   },
   "markets": [
@@ -34,38 +34,44 @@
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend, da kein Fashion-Artikel."
+    "sell_days": 999,
+    "note": "Für solche schweren Dekoobjekte meist ungeeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend, da kein Fashion-Artikel."
+    "low": 80,
+    "typical": 180,
+    "high": 350,
+    "sell_days": 45,
+    "note": "Lokale Abholung passt gut wegen Gewicht und Größe."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend, da kein Fashion-Artikel."
+    "low": 70,
+    "typical": 150,
+    "high": 300,
+    "sell_days": 60,
+    "note": "Bundesweite Reichweite, aber Versand ist aufwendig und teuer."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "",
-   "hashtags": []
+   "title": "Steinskulptur Tierfigur auf Sockel",
+   "description": "Steinskulptur/Tierfigur auf Sockel, grau. Material wirkt wie Stein; genaue Herkunft ist auf dem Foto nicht erkennbar. Zustand insgesamt gut, keine klaren sichtbaren Schäden auf den Fotos. Privatverkauf.",
+   "hashtags": [
+    "Steinskulptur",
+    "Tierfigur",
+    "Deko",
+    "Stein",
+    "Sockel"
+   ]
   },
   "tips": [
-   "Das ist kein Fashion-Artikel und kann so nicht sinnvoll nach den vorgegebenen Kategorien bepreist werden.",
-   "Falls du die Skulptur verkaufen willst, nenne Material, Maße, Standort und ob Abholung nötig ist.",
-   "Für eine realistische Schätzung wären Detailfotos und Angaben zu Künstler/Hersteller hilfreich."
+   "Mehrere Fotos aus allen Seiten und vom Sockel einstellen.",
+   "Als schwere Deko mit Abholung anbieten, das erhöht die Chancen.",
+   "Kurz prüfen, ob eine Signatur oder Unterseite mit Infos vorhanden ist und mitfotografieren."
   ],
-  "search_query": "",
-  "note": "Die Anfrage passt nicht zu Kleidung/Schuhen/Taschen/Accessoires; daher keine verwertbare Fashion-Bewertung."
+  "search_query": "Steinskulptur Tierfigur",
+  "note": "Ohne Marke, Herkunft und genaue Größe ist die Preisrange nur grob schätzbar."
  }
 }

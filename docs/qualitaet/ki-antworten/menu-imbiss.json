@@ -1,0 +1,111 @@
+{
+ "foto": {
+  "title": "File:Littlewinds Favorites Indian fast food menu at Mahkato Wacipi 2023 cropped.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Littlewinds_Favorites_Indian_fast_food_menu_at_Mahkato_Wacipi_2023_cropped.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Littlewinds_Favorites_Indian_fast_food_menu_at_Mahkato_Wacipi_2023_cropped.jpg/1280px-Littlewinds_Favorites_Indian_fast_food_menu_at_Mahkato_Wacipi_2023_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_menu": true,
+  "restaurant": {
+   "name": "Littlewinds",
+   "cuisine": "American diner / fast food",
+   "menu_language": "en"
+  },
+  "currency": "USD",
+  "top": [
+   {
+    "rank": 1,
+    "dish": "Chili",
+    "original_name": "Chili",
+    "price": 8,
+    "fit_score": 78,
+    "why": "Gute Mischung aus Protein und etwas Sättigung, ohne ganz so schwer zu sein wie viele der frittierten Optionen. Mit moderater Portion passt es am besten zum ausgewogenen Ziel.",
+    "tags": [
+     "Eiweiß",
+     "Sättigend",
+     "Wärmend"
+    ],
+    "kcal_low": 250,
+    "kcal_high": 450,
+    "protein": "medium",
+    "order_tips": [
+     "Wenn möglich ohne extra Käse bestellen",
+     "Brot nur dazu, wenn du es wirklich möchtest"
+    ],
+    "order_phrase": "Could I please have the chili, and if possible without extra cheese?",
+    "order_phrase_translation": "Könnte ich bitte das Chili bekommen, und wenn möglich ohne extra Käse?",
+    "watch_out": [
+     "Kann je nach Zubereitung Bohnen, Fleisch und ggf. Milchprodukte enthalten"
+    ]
+   },
+   {
+    "rank": 2,
+    "dish": "Indian Taco",
+    "original_name": "Indian Taco",
+    "price": 12,
+    "fit_score": 70,
+    "why": "Das kann eine ordentliche, sättigende Wahl sein, besonders wenn es nicht zu schwer belegt ist. Im Vergleich zu Burgern oder Cheese Fries ist es meist etwas vielseitiger.",
+    "tags": [
+     "Sättigend",
+     "Mischgericht",
+     "Herzhaft"
+    ],
+    "kcal_low": 500,
+    "kcal_high": 800,
+    "protein": "medium",
+    "order_tips": [
+     "Wenn möglich vegetarische Variante wählen",
+     "Saucen sparsam oder separat",
+     "Extra Gemüse statt zusätzlichem Käse, falls möglich"
+    ],
+    "order_phrase": "Could I please have the Indian taco, with any sauces on the side if possible?",
+    "order_phrase_translation": "Könnte ich bitte den Indian Taco bekommen, und wenn möglich die Saucen separat?",
+    "watch_out": [
+     "Kann Weizen, Milchprodukte und ggf. Fleisch enthalten"
+    ]
+   },
+   {
+    "rank": 3,
+    "dish": "Wild Rice Casserole",
+    "original_name": "Wild Rice Casserole",
+    "price": 8,
+    "fit_score": 63,
+    "why": "Eine solide, eher moderate Wahl mit Reis als Basis. Nicht besonders proteinreich, aber für ein ausgewogenes Essen besser als die frittierten und käselastigen Optionen.",
+    "tags": [
+     "Reisgericht",
+     "Mild",
+     "Sättigend"
+    ],
+    "kcal_low": 350,
+    "kcal_high": 600,
+    "protein": "low",
+    "order_tips": [
+     "Wenn möglich mit extra Gemüse",
+     "Käse oder Sahne, falls enthalten, eher sparsam"
+    ],
+    "order_phrase": "Could I please have the wild rice casserole, and if possible with extra vegetables?",
+    "order_phrase_translation": "Könnte ich bitte den Wild Rice Casserole bekommen, und wenn möglich mit extra Gemüse?",
+    "watch_out": [
+     "Kann Milchprodukte, Gluten oder Brühe mit tierischen Zutaten enthalten"
+    ]
+   }
+  ],
+  "avoid": [
+   {
+    "dish": "Cheese Fries",
+    "reason": "Sehr fettreich und stark käselastig, daher für balanced eher eine der schwereren Optionen."
+   },
+   {
+    "dish": "Chilli Cheese Fries",
+    "reason": "Noch schwerer als normale Fries, weil Frittiertes mit viel Käse kombiniert wird."
+   },
+   {
+    "dish": "Cherry Fry Bread Dessert",
+    "reason": "Klar dessertartig und vermutlich sehr zucker- und fettreich."
+   }
+  ],
+  "allergen_note": "Auf dem Menü sind keine Allergene ausgewiesen; mehrere Gerichte können Milch, Gluten, Soja oder Ei enthalten, daher bei Bedarf nachfragen.",
+  "tip": "Für ein ausgewogenes Essen lieber gegrillte oder schlichte Gerichte wählen und Sauce, Käse oder Extras separat bestellen."
+ }
+}
