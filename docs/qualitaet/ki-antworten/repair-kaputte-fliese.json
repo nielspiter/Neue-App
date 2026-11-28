@@ -1,0 +1,100 @@
+{
+ "foto": {
+  "title": "File:Broken Tile Floor Lyric Theatre Historic Overtown (33124092910).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Broken_Tile_Floor_Lyric_Theatre_Historic_Overtown_(33124092910).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Broken_Tile_Floor_Lyric_Theatre_Historic_Overtown_%2833124092910%29.jpg/1280px-Broken_Tile_Floor_Lyric_Theatre_Historic_Overtown_%2833124092910%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Beschädigter Mosaik-/Fliesenboden mit offenen Fugen",
+   "category": "tiles_floor",
+   "summary": "Auf dem Foto sind viele kleine Fliesen-/Mosaikstücke mit sichtbaren Rissen und teils ausgebrochenen oder offenen Fugen zu sehen. Die Oberfläche wirkt uneben und stellenweise abgeplatzt, es scheint aber kein akuter Wasserschaden erkennbar zu sein.",
+   "likely_cause": "Wahrscheinlich wurden die Mosaikstücke durch Alterung, Bewegung im Untergrund oder eine ungeeignete/ermüdete Fugenmasse beschädigt."
+  },
+  "severity": "moderate",
+  "if_you_wait": "Die offenen Fugen und gebrochenen Stellen können sich weiter ausweiten; Schmutz und Feuchtigkeit dringen leichter ein und einzelne Stücke können sich lösen.",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [
+    "Lose Splitter oder scharfkantige Stücke entfernen oder sichern.",
+    "Den Bereich möglichst nicht mit schweren Möbeln belasten.",
+    "Bei Reinigung nur wenig Wasser verwenden, damit nichts in die offenen Fugen eindringt."
+   ],
+   "warning": "Offene und lose Stellen können zu weiteren Schäden und Stolperstellen werden."
+  },
+  "trade": "Fliesenleger",
+  "pro_cost": {
+   "low": 180,
+   "typical": 380,
+   "high": 900,
+   "currency": "EUR"
+  },
+  "pro_hours": 4,
+  "cost_parts": [
+   {
+    "label": "Anfahrt/kleiner Auftragszuschlag",
+    "low": 40,
+    "high": 90
+   },
+   {
+    "label": "Arbeitszeit für Ausbesserung und Neuverfugung",
+    "low": 90,
+    "high": 360
+   },
+   {
+    "label": "Materialien (Fugenmörtel, Ersatzstücke, Kleber/Spachtelmasse)",
+    "low": 20,
+    "high": 120
+   },
+   {
+    "label": "Zusatzarbeiten bei größerem Untergrundschaden",
+    "low": 30,
+    "high": 330
+   }
+  ],
+  "diy": {
+   "verdict": "hard",
+   "cost_low": 25,
+   "cost_high": 90,
+   "minutes": 180,
+   "tools": [
+    "Fugenkratzer oder Multitool mit Fugenblatt",
+    "Spachtel",
+    "Schwammbrett",
+    "Eimer",
+    "Gummihammer",
+    "Staubsauger"
+   ],
+   "materials": [
+    "Fugenmörtel passend zur bestehenden Fuge",
+    "Fliesenkleber oder Reparaturmörtel",
+    "Ersatz-Mosaikstücke in passender Größe/Farbe",
+    "Abdeckband"
+   ],
+   "steps": [
+    "Lose Stücke und lockere Fugenreste vorsichtig entfernen.",
+    "Bereich gründlich reinigen und vollständig trocknen lassen.",
+    "Fehlstellen mit passendem Kleber oder Reparaturmörtel ergänzen und neue Stücke einsetzen, falls nötig.",
+    "Nach Aushärtung Fugenmörtel einbringen und überschüssiges Material abwaschen.",
+    "Fläche erst nach vollständiger Trocknung wieder normal belasten."
+   ],
+   "stop_if": [
+    "Der Untergrund ist weich, hohl oder bewegt sich spürbar.",
+    "Mehrere Fliesen lockern sich beim Anfassen.",
+    "Es zeigt sich Feuchtigkeit, Schimmel oder ein Riss im Untergrund."
+   ]
+  },
+  "who_pays": "",
+  "questions_for_pro": [
+   "Ist im Angebot die Neuverfugung und das Ersetzen loser Stücke enthalten?",
+   "Werden nur sichtbare Stellen repariert oder auch der Untergrund geprüft?",
+   "Sind Anfahrt, Kleinauftragszuschlag und Material im Preis enthalten?",
+   "Wie wird mit nicht mehr lieferbaren Mosaiksteinen oder Farbabweichungen umgegangen?"
+  ],
+  "confidence": "medium",
+  "note": "Das Foto zeigt nur die Oberfläche; ob der Untergrund ebenfalls beschädigt ist, lässt sich daraus nicht sicher erkennen."
+ }
+}

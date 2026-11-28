@@ -1,0 +1,41 @@
+{
+ "foto": {
+  "title": "File:Dura-Europos archival photograph, YUAG negative number dam-151~01 -object-id-11106.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_dam-151~01_-object-id-11106.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Dura-Europos_archival_photograph%2C_YUAG_negative_number_dam-151~01_-object-id-11106.jpg/1280px-Dura-Europos_archival_photograph%2C_YUAG_negative_number_dam-151~01_-object-id-11106.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_wall_issue": false,
+  "finding": {
+   "kind": "other",
+   "title": "Kein erkennbarer Wand- oder Gebäudeschaden",
+   "summary": "Auf dem Foto ist kein klarer Wand-, Decken-, Fenster- oder Fugenbereich in einem Gebäude erkennbar. Zu sehen ist eher ein Gegenstand in einer Umgebung mit Regalen, daher lässt sich kein baulicher Befund sicher beurteilen.",
+   "look": "Das Bild zeigt keine typische Innenwand- oder Deckenfläche mit klaren Schadmerkmalen wie Flecken, Rissen oder Schimmel."
+  },
+  "mold_likely": false,
+  "area_cm2": 0,
+  "depth": "unknown",
+  "surface": "other",
+  "causes": [],
+  "urgency": "observe",
+  "health_note": "",
+  "immediate_steps": [],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": []
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "",
+  "defect_description": "",
+  "recheck_days": 14,
+  "confidence": "high",
+  "note": "Bitte ein schärferes Foto direkt von der betroffenen Wand-, Decken- oder Fensterfläche hochladen."
+ }
+}

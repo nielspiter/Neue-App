@@ -1,0 +1,79 @@
+{
+ "foto": {
+  "title": "File:Beanie hat by Polo Ralph Lauren.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Beanie_hat_by_Polo_Ralph_Lauren.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Beanie_hat_by_Polo_Ralph_Lauren.jpg/1280px-Beanie_hat_by_Polo_Ralph_Lauren.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "SPORT Strickmütze mit Bommel",
+   "brand": "SPORT",
+   "category": "Mütze",
+   "size": "",
+   "color": "Schwarz/Creme",
+   "material": "Wolle/Strick (nicht sicher erkennbar)",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "leichte Fussel/Materialnutzung sichtbar"
+   ],
+   "summary": "Der Zustand wirkt insgesamt gut; kleine Gebrauchsspuren und Fussel sind sichtbar, sonst keine klaren Schäden erkennbar."
+  },
+  "price": {
+   "low": 8,
+   "typical": 12,
+   "high": 18,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 8,
+    "typical": 12,
+    "high": 18,
+    "sell_days": 14,
+    "note": "Passt gut zu Modekäufern und für eine einfache Einzelmütze."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 21,
+    "note": "Lokaler Verkauf ist möglich, aber bei einer einzelnen Mütze oft mit etwas Haggling."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 7,
+    "typical": 11,
+    "high": 17,
+    "sell_days": 30,
+    "note": "Weniger ideal als Vinted, außer bei gezielter Suche nach Winter-Accessoires."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "SPORT Strickmütze Bommel schwarz/creme",
+   "description": "Strickmütze von SPORT in Schwarz/Creme mit Bommel. Einheitsgröße, das Material ist auf dem Foto nicht sicher erkennbar. Der Zustand ist gut, leichte Fussel bzw. Materialnutzung sind sichtbar. Privatverkauf.",
+   "hashtags": [
+    "strickmütze",
+    "bommelmütze",
+    "wintermütze",
+    "sport",
+    "unisex"
+   ]
+  },
+  "tips": [
+   "Das Label und die seitliche Flagge zusätzlich scharf fotografieren.",
+   "Vor dem Einstellen kurz entpillen bzw. Fussel entfernen.",
+   "Im Herbst/Winter verkaufen, dann ist die Nachfrage höher."
+  ],
+  "search_query": "SPORT Strickmütze Bommel",
+  "note": "Marke und Material sind nur schwach erkennbar, daher konservative Schätzung."
+ }
+}
