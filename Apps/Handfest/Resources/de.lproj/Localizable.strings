@@ -298,3 +298,16 @@
 "report.date" = "Erfasst am %@";
 "report.estimate" = "Schätzung";
 "report.footer" = "Erstellt mit Handfest. Handfest vermittelt keine Betriebe.";
+
+/* Zwei Fragen vor dem Foto */
+"quick.title" = "Zwei kurze Fragen";
+"quick.sub" = "Sie verändern den Preis am meisten. Überspringen geht auch.";
+"quick.scope" = "Wie groß ist der Schaden?";
+"quick.scope.spot" = "Eine Stelle";
+"quick.scope.area" = "Größere Fläche";
+"quick.scope.rooms" = "Mehrere Räume";
+"quick.timing" = "Wie schnell muss es gehen?";
+"quick.timing.now" = "Sofort";
+"quick.timing.week" = "Diese Woche";
+"quick.timing.later" = "Kann warten";
+"quick.skip" = "Weiter zum Foto";

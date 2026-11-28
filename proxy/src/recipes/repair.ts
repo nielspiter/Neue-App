@@ -104,6 +104,8 @@ Write all text in ${languageName(language)}.`,
     if (ctx.area) lines.push(`Location type: ${ctx.area}.`);
     if (ctx.skill) lines.push(`DIY experience: ${ctx.skill}.`);
     if (ctx.tools) lines.push(`Tools at home: ${ctx.tools}.`);
+    if (ctx.scope) lines.push(`Size of the job (user's answer): ${ctx.scope}. Scale pro_cost and the DIY material to it and name it in assumptions.`);
+    if (ctx.timing) lines.push(`When it must be done (user's answer): ${ctx.timing}. Include an emergency or evening surcharge in pro_cost only if it is needed immediately, and name it in assumptions.`);
     return lines.join("\n");
   },
 };

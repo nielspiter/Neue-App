@@ -298,3 +298,16 @@
 "report.date" = "Recorded on %@";
 "report.estimate" = "Estimate";
 "report.footer" = "Made with Handfest. Handfest doesn't refer you to companies.";
+
+/* Zwei Fragen vor dem Foto */
+"quick.title" = "Two quick questions";
+"quick.sub" = "They change the price the most. You can skip them.";
+"quick.scope" = "How big is the damage?";
+"quick.scope.spot" = "One spot";
+"quick.scope.area" = "Larger area";
+"quick.scope.rooms" = "Several rooms";
+"quick.timing" = "How soon does it need doing?";
+"quick.timing.now" = "Right away";
+"quick.timing.week" = "This week";
+"quick.timing.later" = "Can wait";
+"quick.skip" = "Continue to photo";

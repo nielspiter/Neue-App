@@ -63,7 +63,7 @@ enum AppRecipe {
         symbol: "wrench.and.screwdriver.fill"
     )
 
-    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, quick: QuickAnswers = QuickAnswers()) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -73,7 +73,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint")),
                 ExtraShot(title: T("scan.extra.wide"), hint: T("scan.extra.wide.hint"))
             ],
-            context: { context(answers: answers) }
+            context: { context(answers: answers).merging(quick.context) { _, new in new } }
         )
     }
 

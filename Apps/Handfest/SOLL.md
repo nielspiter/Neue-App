@@ -150,7 +150,7 @@ Grundlage: `docs/branche/funktionen/Handfest.md`. Vorlagen sind die drei Apps, d
 | Toolbox | Selbst machen: Schritte zum Abhaken, Werkzeug, Teile mit Preis, „Aufhören, wenn …“ | gebaut |
 | Toolbox | Zu jedem Schritt nachfragen | fehlt (braucht Nachfragen im Kern) |
 | Toolbox | Beschreibung sprechen statt tippen | teilweise (Diktat der Tastatur); eigener Mikrofon-Knopf fehlt |
-| BauSmart | Höchstens zwei Rückfragen zum Antippen, die den Preis bewegen | fehlt (nächster Punkt) |
+| BauSmart | Höchstens zwei Rückfragen zum Antippen, die den Preis bewegen | gebaut: Umfang und Eile vor dem Foto, überspringbar, die zweite Antwort startet die Kamera |
 | BauSmart | Kosten nach Arbeit, Material, Anfahrt | gebaut, als Spanne |
 | BauSmart | Ort und Preisstand am Ergebnis | gebaut („Preise für …, Stand 2026“) |
 | BauSmart | Umfang je Position aufklappen, Annahmen sehen | gebaut (Karte „Davon gehe ich aus“); Ändern per Antippen fehlt |
@@ -167,8 +167,8 @@ Abbuchung trotz Gratis-Zeit. Handfest vermittelt nicht und verdient nichts an Ha
 **Eigenes obendrauf:** Spanne statt Scheinpreis, Ersparnis als Spanne, Meldung an den Vermieter mit „wer zahlt?“,
 Wasser läuft = mindestens dringend (auch ohne KI), Neutralitäts-Zeile am Angebotsvergleich.
 
-**Lücken, in dieser Reihenfolge:** 1) zwei Rückfragen zum Antippen vor der Schätzung, 2) Angebot fotografieren und Zeile für
-Zeile erklären, 3) Annahmen antippen und neu schätzen (Kern), 4) Mikrofon-Knopf.
+**Lücken, in dieser Reihenfolge:** 1) Angebot fotografieren und Zeile für Zeile erklären, 2) Annahmen antippen und neu schätzen (Kern),
+3) Mikrofon-Knopf.
 
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
