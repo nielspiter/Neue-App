@@ -1,0 +1,53 @@
+{
+  "is_lawn": true,
+  "view": "overview",
+  "photo_quality": "good",
+  "headline": "Dichter Rasen, aber Moos und Klee im Schatten am Zaun",
+  "scores": { "density": 7, "color": 7, "evenness": 6, "weed_free": 6, "moss_free": 5 },
+  "grass_height": "good",
+  "problems": [
+    {
+      "kind": "moss",
+      "severity": "medium",
+      "title": "Moos im Halbschatten",
+      "cause": "Wenig Licht und ein verdichteter, eher saurer Boden lassen Moos wachsen.",
+      "fix": ["Moos mit dem Rechen oder Vertikutierer herausholen", "pH-Wert mit einem Bodentest prüfen, nur bei Bedarf kalken", "Kahle Stellen mit Schattenrasen nachsäen"]
+    },
+    {
+      "kind": "thatch",
+      "severity": "low",
+      "title": "Leichter Rasenfilz",
+      "cause": "Schnittgut und abgestorbene Halme liegen am Boden und halten Feuchtigkeit.",
+      "fix": ["Im Frühjahr vertikutieren", "Schnittgut bei langem Gras einsammeln"]
+    }
+  ],
+  "weeds": [
+    {
+      "name": "Weißklee",
+      "botanical": "Trifolium repens",
+      "confidence": "sure",
+      "spread": "some",
+      "indicator": "Klee zeigt oft, dass dem Rasen Stickstoff fehlt.",
+      "solutions": [
+        { "method": "care", "step": "Höher mähen, etwa 4 bis 5 cm, damit das Gras dichter wird" },
+        { "method": "natural", "step": "Mit Rasendünger stärken, dann verdrängt das Gras den Klee" },
+        { "method": "by_hand", "step": "Größere Polster mit dem Rechen aufreißen und nachsäen" }
+      ]
+    },
+    {
+      "name": "Löwenzahn",
+      "botanical": "Taraxacum officinale",
+      "confidence": "likely",
+      "spread": "single",
+      "indicator": "Löwenzahn mag nährstoffreiche, eher verdichtete Böden.",
+      "solutions": [
+        { "method": "by_hand", "step": "Mit einem Unkrautstecher samt langer Pfahlwurzel ausstechen, am besten nach Regen" },
+        { "method": "natural", "step": "Das Loch sofort mit Erde und Rasensamen füllen" },
+        { "method": "care", "step": "Vor der Blüte mähen, damit er sich nicht aussät" }
+      ]
+    }
+  ],
+  "season_tip": "Jetzt ist Zeit für den Herbstdünger, damit der Rasen gut durch den Winter kommt.",
+  "next_steps": ["Moos am Zaun ausrechen", "Bodentest machen, bevor du kalkst", "Löwenzahn ausstechen und nachsäen"],
+  "note": ""
+}
