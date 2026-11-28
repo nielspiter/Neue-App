@@ -18,6 +18,8 @@ final class RasenratTests: XCTestCase {
         XCTAssertFalse(analysis.isWeedPhoto)
         XCTAssertEqual(analysis.weeds.count, 2)
         XCTAssertEqual(analysis.problems.first?.problemKind, .moss)
+        XCTAssertEqual(analysis.problems.first?.otherCauses.count, 2)
+        XCTAssertEqual(analysis.confidence, "medium")
         XCTAssertEqual(LawnGrade.score(analysis.scores), 64)
     }
 
@@ -127,7 +129,7 @@ final class RasenratTests: XCTestCase {
             XCTAssertNotEqual(T(task.detailKey), task.detailKey, "Text fehlt: \(task.detailKey)")
         }
         for key in ["level.superb", "level.good", "level.fair", "level.poor", "method.natural", "method.by_hand", "method.care",
-                    "score.weedFree", "lever.mossFree", "use.shade", "spread.many", "confidence.unsure", "height.long", "severity.high"] {
+                    "score.weedFree", "lever.mossFree", "use.shade", "spread.many", "confidence.unsure", "height.long", "severity.high", "certainty.medium", "certainty.unsure"] {
             XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)")
         }
     }

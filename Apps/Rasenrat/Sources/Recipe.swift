@@ -38,7 +38,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "rasenrat.premium.yearly",
             monthlyID: "rasenrat.premium.monthly",
-            weeklyID: "rasenrat.premium.weekly",
             trialDays: 3
         ),
         legal: LegalLinks(

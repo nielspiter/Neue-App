@@ -144,6 +144,11 @@
 "method.care" = "Care";
 "method.care.d" = "Mow, feed and water the right way so it doesn't come back";
 "weeds.nochem" = "No weed killers. Vinegar and salt harm the soil and are banned in many places.";
+"certainty.sure" = "Assessment: confident";
+"certainty.medium" = "Assessment: fairly confident";
+"certainty.unsure" = "Assessment: not sure";
+"result.otherCauses" = "Could also be: %@";
+"mode.privacy" = "The photo is briefly sent to an AI service (OpenAI) for analysis and is not stored there. Everything else stays on your iPhone.";
 "home.title" = "My lawn";
 "home.checked" = "Checked %@";
 "home.empty.title" = "No lawn score yet";

@@ -46,7 +46,7 @@ struct RootView: View {
                 // Kurz warten, bis das Blatt geschlossen ist, dann die Kamera öffnen.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { start(picked) }
             }
-            .presentationDetents([.height(360)])
+            .presentationDetents([.height(420)])
             .presentationDragIndicator(.visible)
         }
         .fullScreenCover(isPresented: $showScan) {
@@ -92,6 +92,8 @@ struct ModePickerSheet: View {
                 .padding(.top, 22)
             option(.lawn, symbol: "square.grid.3x3.fill", title: T("mode.lawn"), detail: T("mode.lawn.d"))
             option(.weed, symbol: "camera.macro", title: T("mode.weed"), detail: T("mode.weed.d"))
+            Label(T("mode.privacy"), systemImage: "lock.fill")
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 20)

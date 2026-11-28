@@ -2,6 +2,7 @@
   "is_lawn": true,
   "view": "overview",
   "photo_quality": "good",
+  "confidence": "medium",
   "headline": "Dichter Rasen, aber Moos und Klee im Schatten am Zaun",
   "scores": { "density": 7, "color": 7, "evenness": 6, "weed_free": 6, "moss_free": 5 },
   "grass_height": "good",
@@ -10,14 +11,16 @@
       "kind": "moss",
       "severity": "medium",
       "title": "Moos im Halbschatten",
-      "cause": "Wenig Licht und ein verdichteter, eher saurer Boden lassen Moos wachsen.",
+      "cause": "Das Moos sitzt dort, wo der Zaun Schatten wirft. Wenig Licht und ein verdichteter, eher saurer Boden lassen es wachsen.",
+      "other_causes": ["Staunässe", "Zu tief gemäht"],
       "fix": ["Moos mit dem Rechen oder Vertikutierer herausholen", "pH-Wert mit einem Bodentest prüfen, nur bei Bedarf kalken", "Kahle Stellen mit Schattenrasen nachsäen"]
     },
     {
       "kind": "thatch",
       "severity": "low",
       "title": "Leichter Rasenfilz",
-      "cause": "Schnittgut und abgestorbene Halme liegen am Boden und halten Feuchtigkeit.",
+      "cause": "Zwischen den Halmen sieht man eine bräunliche Schicht aus Schnittgut und abgestorbenen Halmen.",
+      "other_causes": ["Zu wenig Bodenleben"],
       "fix": ["Im Frühjahr vertikutieren", "Schnittgut bei langem Gras einsammeln"]
     }
   ],

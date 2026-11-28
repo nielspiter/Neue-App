@@ -150,6 +150,8 @@ struct LawnReport: View {
                     InfoPill(T("height.\(analysis.grassHeight)"), systemImage: "ruler",
                              tint: analysis.grassHeight == "good" ? Color(hex: 0x2F7D1E) : Color(hex: 0xC99A1A))
                 }
+                InfoPill(T("certainty.\(analysis.confidence)"), systemImage: "scope",
+                         tint: analysis.confidence == "sure" ? Color(hex: 0x2F7D1E) : Color(hex: 0xC99A1A))
                 if analysis.photoQuality == "poor" {
                     InfoPill(T("result.poorPhoto"), systemImage: "camera.metering.unknown", tint: .orange)
                 }
@@ -185,6 +187,10 @@ struct LawnReport: View {
                         .background(severityColor(problem.level), in: RoundedRectangle(cornerRadius: 4))
                 }
                 Text(problem.cause).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                if !problem.otherCauses.isEmpty {
+                    Text(T("result.otherCauses", problem.otherCauses.joined(separator: ", ")))
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
                 ForEach(Array(problem.fix.enumerated()), id: \.offset) { _, step in
                     BulletRow(text: step, symbol: "checkmark")
                 }

@@ -144,6 +144,11 @@
 "method.care" = "Pflege";
 "method.care.d" = "Richtig mähen, düngen und wässern, damit es nicht wiederkommt";
 "weeds.nochem" = "Ohne Unkrautvernichter. Essig und Salz schaden dem Boden und sind vielerorts verboten.";
+"certainty.sure" = "Einschätzung: sicher";
+"certainty.medium" = "Einschätzung: mittel sicher";
+"certainty.unsure" = "Einschätzung: unsicher";
+"result.otherCauses" = "Kann auch sein: %@";
+"mode.privacy" = "Das Foto wird zur Auswertung kurz an einen KI-Dienst (OpenAI) übertragen und dort nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
 "home.title" = "Mein Rasen";
 "home.checked" = "Geprüft %@";
 "home.empty.title" = "Noch keine Rasen-Note";

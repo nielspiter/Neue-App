@@ -30,6 +30,7 @@ export const recipe: AnalysisRecipe = {
     is_lawn: bool,
     view: oneOf("overview", "close_up", "weed", "none"),
     photo_quality: oneOf("good", "limited", "poor"),
+    confidence: oneOf("sure", "medium", "unsure"),
     headline: str,
     scores: obj({
       density: int,
@@ -45,6 +46,7 @@ export const recipe: AnalysisRecipe = {
         severity: oneOf("low", "medium", "high"),
         title: str,
         cause: str,
+        other_causes: arr(str),
         fix: arr(str),
       }),
     ),
@@ -73,13 +75,14 @@ Hard rules (important, the app is used in many countries with different laws):
 - Estimates only. Use cautious words when unsure. Do not invent things you cannot see.
 
 Fields:
-- is_lawn: false if neither a lawn, grass nor a garden weed is visible. Then view "none", all scores 0, empty lists, grass_height "unknown", explain in note.
+- is_lawn: false if neither a lawn, grass nor a garden weed is visible. Then view "none", confidence "unsure", all scores 0, empty lists, grass_height "unknown", explain in note.
 - view: "overview" (larger lawn area), "close_up" (grass up close), "weed" (photo mainly shows one weed or plant), "none".
 - photo_quality: "poor" if blurry, too dark or too far to judge.
+- confidence: how sure the overall assessment is from these photos: "sure" only with a good, clear overview; "unsure" with poor light, a small section or a close-up only.
 - headline: one plain sentence, max 80 characters, about the state of the lawn or the weed found (e.g. "Dichter Rasen mit Moos im Schatten am Zaun").
 - scores: each 0 to 10, 10 is best. density (closed, dense sward), color (even fresh green), evenness (even height and texture, no patches), weed_free (10 = no weeds visible), moss_free (10 = no moss). For a weed close-up judge only what is visible; if the lawn around it is not visible use 5 for density, color and evenness.
 - grass_height: "short" if clearly scalped or below about 3 cm, "long" if clearly overdue for mowing, otherwise "good"; "unknown" if not visible.
-- problems: 0 to 4 visible problems, most important first. title: short plain name (e.g. "Moos im Schatten"). cause: one short sentence with the most likely cause. fix: 2 to 4 short practical steps, non-chemical, in a sensible order.
+- problems: 0 to 4 visible problems, most important first. title: short plain name (e.g. "Moos im Schatten"). cause: one short sentence with the most likely cause and why you think so (what you see). other_causes: 1 or 2 other possible causes in a few words each, which the owner can rule out (e.g. "Hundeurin", "Trockenheit"). fix: 2 to 4 short practical steps, non-chemical, in a sensible order.
 - weeds: 0 to 4 identified weeds or wild plants, most frequent first. name: common name in the output language. botanical: botanical name. confidence: how sure you are. spread: "single", "some", "many". indicator: one short sentence what this plant tells about the soil or care (e.g. "Klee zeigt oft Stickstoffmangel"). solutions: 2 to 4 steps, each with method "natural" (biological, e.g. strengthen the grass so it outcompetes, nematodes, correct pH after a test), "by_hand" (dig out with root, weed puller, rake out) or "care" (long-term: mowing height, fertiliser, overseeding, watering). Put "natural" steps first.
 - season_tip: one sentence what matters most for this lawn in the current month and hemisphere.
 - next_steps: the 3 most important next steps, short imperative sentences.

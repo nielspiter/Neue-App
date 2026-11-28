@@ -8,6 +8,7 @@ struct LawnAnalysis: Codable, Equatable {
     var isLawn: Bool
     var view: String
     var photoQuality: String
+    var confidence: String
     var headline: String
     var scores: LawnScores
     var grassHeight: String
@@ -18,7 +19,7 @@ struct LawnAnalysis: Codable, Equatable {
     var note: String
 
     enum CodingKeys: String, CodingKey {
-        case isLawn = "is_lawn", view, photoQuality = "photo_quality", headline, scores
+        case isLawn = "is_lawn", view, photoQuality = "photo_quality", confidence, headline, scores
         case grassHeight = "grass_height", problems, weeds, seasonTip = "season_tip", nextSteps = "next_steps", note
     }
 
@@ -70,7 +71,12 @@ struct LawnProblem: Codable, Equatable, Hashable, Identifiable {
     var severity: String
     var title: String
     var cause: String
+    var otherCauses: [String]
     var fix: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case kind, severity, title, cause, otherCauses = "other_causes", fix
+    }
 
     var problemKind: ProblemKind { ProblemKind(rawValue: kind) ?? .other }
     var level: Severity { Severity(rawValue: severity) ?? .low }

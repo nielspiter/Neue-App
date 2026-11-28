@@ -12,7 +12,7 @@ benutzen wollen oder dürfen.
 | Ordner / Anzeigename | `Apps/Rasenrat` / „Rasenrat“ |
 | Bundle-ID | `com.nielspiter.rasenrat` |
 | Proxy-ID | `lawn` (`proxy/src/recipes/lawn.ts`) |
-| Abos | `rasenrat.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `rasenrat.premium.monthly` (4,99 €), `rasenrat.premium.weekly` (1,99 €) |
+| Abos | `rasenrat.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `rasenrat.premium.monthly` (4,99 €). Bewusst kein Wochenabo (Marktbericht 06: Erkennungszeichen der Billig-Klone) |
 | Gratis | 3 Prüfungen (unbrauchbare Fotos zählen nicht) |
 | Aufbau | Menü mit großem Mittelknopf, Fragebogen mit Zähler „2 von 8“, Kacheln, Titel mittig, Fragen → Rasenplan → App, Bezahlseite „Vergleich“, Analyse mit Scan-Strahl, Rahmen hochkant, Fahrplan als Karten, Karten gefüllt, Knöpfe eckig einfarbig, Hintergrund gruppiert, Schrift Serif/extra fett |
 | Farben | Moosgrün `#3B6E22`, Stroh-Gold `#D4A72C` |
@@ -29,6 +29,8 @@ benutzen wollen oder dürfen.
   Problemen der letzten Prüfung („Wichtig für dich“). Monatsleiste, Abhaken je Jahr, Fortschrittsring, Mengen für die
   eigene Fläche (Saat, Dünger in g/kg, Wasser in Litern, als Richtwert). Erinnerungen am Monatsanfang (nur lokal).
   Südhalbkugel (z. B. Australien, Brasilien, Südafrika, Argentinien) wird erkannt, der Kalender um sechs Monate verschoben.
+- Sicherheitsstufe der Einschätzung und je Problem „Kann auch sein: …“ (andere mögliche Ursachen).
+- Vor der Kamera ein Satz, wohin das Foto geht (KI-Dienst, nicht gespeichert).
 - Abzeichen für Pflege und Fortschritt.
 
 ## Besonderheiten
