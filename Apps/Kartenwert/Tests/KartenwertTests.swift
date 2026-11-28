@@ -62,9 +62,9 @@ final class KartenwertTests: XCTestCase {
         let withLink = Data(#"{"prices":{"eur":"1.20"},"scryfall_uri":"https://scryfall.com/card/lea/161/fireball"}"#.utf8)
         XCTAssertEqual(LivePrices.scryfallLink(withLink)?.host, "scryfall.com")
         XCTAssertNil(LivePrices.scryfallLink(Data(#"{"scryfall_uri":"http://x.example/a"}"#.utf8)))
-        let ygo = Data(#"{"data":[{"ygoprodeck_url":"https://ygoprodeck.com/card/dark-magician-4003","card_prices":[{"cardmarket_price":"0.50"}]}]}"#.utf8)
-        XCTAssertEqual(LivePrices.ygoLink(ygo)?.host, "ygoprodeck.com")
-        XCTAssertEqual(LivePrices.parseYGOPRODeck(ygo), 0.5)
+        let ygoWithLink = Data(#"{"data":[{"ygoprodeck_url":"https://ygoprodeck.com/card/dark-magician-4003","card_prices":[{"cardmarket_price":"0.50"}]}]}"#.utf8)
+        XCTAssertEqual(LivePrices.ygoLink(ygoWithLink)?.host, "ygoprodeck.com")
+        XCTAssertEqual(LivePrices.parseYGOPRODeck(ygoWithLink), 0.5)
         XCTAssertEqual(LivePrices.tcgdexLink(id: "sv03-223")?.absoluteString, "https://api.tcgdex.net/v2/en/cards/sv03%2D223")
 
         let ygo = Data(#"{"data":[{"name":"X","card_prices":[{"cardmarket_price":"0.35","tcgplayer_price":"0.20"}]}]}"#.utf8)
