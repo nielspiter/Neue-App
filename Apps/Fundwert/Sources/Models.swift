@@ -1,0 +1,243 @@
+import Foundation
+import SwiftData
+import PhotoCore
+
+/// Antwort der KI (Format im Proxy unter recipes/antique.ts).
+struct AntiqueAnalysis: Codable, Equatable {
+    var isAntiqueOrArt: Bool
+    var object: ObjectFacts
+    var period: Period
+    var reproductionRisk: String
+    var authenticitySignals: [String]
+    var marks: [Mark]
+    var checklist: [CheckItem]
+    var condition: ObjectCondition
+    var value: PriceEstimate
+    var appraisal: Appraisal
+    var selling: SellingAdvice
+    var careTips: [String]
+    var searchQuery: String
+    var note: String
+
+    enum CodingKeys: String, CodingKey {
+        case isAntiqueOrArt = "is_antique_or_art", object, period, reproductionRisk = "reproduction_risk"
+        case authenticitySignals = "authenticity_signals", marks, checklist, condition, value, appraisal, selling
+        case careTips = "care_tips", searchQuery = "search_query", note
+    }
+
+    /// Brauchbar heißt: Fundstück erkannt und eine Wertspanne größer null.
+    var isUsable: Bool { isAntiqueOrArt && !value.isZero }
+}
+
+struct ObjectFacts: Codable, Equatable {
+    var title: String
+    var category: String
+    var material: String
+    var maker: String
+    var style: String
+    var origin: String
+
+    static let categories = ["furniture", "porcelain_ceramics", "glass", "silver_metal", "painting", "print_graphic",
+                             "sculpture", "clock_watch", "jewelry", "toy", "book_paper", "textile", "other"]
+
+    var categoryTitle: String { T("cat.\(Self.categories.contains(category) ? category : "other")") }
+
+    var categorySymbol: String {
+        switch category {
+        case "furniture": return "chair.lounge.fill"
+        case "porcelain_ceramics": return "cup.and.saucer.fill"
+        case "glass": return "wineglass.fill"
+        case "silver_metal": return "fork.knife"
+        case "painting": return "photo.artframe"
+        case "print_graphic": return "doc.richtext.fill"
+        case "sculpture": return "figure.stand"
+        case "clock_watch": return "clock.fill"
+        case "jewelry": return "sparkle"
+        case "toy": return "teddybear.fill"
+        case "book_paper": return "book.closed.fill"
+        case "textile": return "scissors"
+        default: return "shippingbox.fill"
+        }
+    }
+}
+
+struct Period: Codable, Equatable {
+    var label: String
+    var yearFrom: Int
+    var yearTo: Int
+    var confidence: String
+
+    enum CodingKeys: String, CodingKey {
+        case label, yearFrom = "year_from", yearTo = "year_to", confidence
+    }
+
+    /// Mitte der Zeitspanne, für den Zeitstrahl der Sammlung; `nil` ohne Jahresangabe.
+    var midYear: Int? {
+        let from = min(yearFrom, yearTo), to = max(yearFrom, yearTo)
+        guard to > 0 else { return nil }
+        return from > 0 ? (from + to) / 2 : to
+    }
+}
+
+/// Erkannte Marke, Signatur, Stempel oder Punze.
+struct Mark: Codable, Equatable, Hashable {
+    var name: String
+    var location: String
+    var meaning: String
+}
+
+/// Ein Merkmal, das der Besitzer am Stück prüfen soll.
+struct CheckItem: Codable, Equatable, Hashable, Identifiable {
+    var id: String
+    var title: String
+    var place: String
+    var why: String
+    var status: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, place = "where", why, status
+    }
+
+    var symbol: String {
+        switch id {
+        case "maker_mark": return "seal.fill"
+        case "signature": return "signature"
+        case "hallmark": return "checkmark.seal.fill"
+        case "label": return "tag.fill"
+        case "construction": return "hammer.fill"
+        case "material": return "cube.fill"
+        case "wear": return "hand.raised.fill"
+        case "damage": return "bandage.fill"
+        default: return "magnifyingglass"
+        }
+    }
+}
+
+struct ObjectCondition: Codable, Equatable {
+    var grade: String
+    var damages: [String]
+    var summary: String
+
+    var title: String { T("condition.\(["excellent", "good", "fair", "poor"].contains(grade) ? grade : "good")") }
+
+    /// 1 (stark beschädigt) bis 4 (hervorragend).
+    var level: Int {
+        switch grade {
+        case "excellent": return 4
+        case "good": return 3
+        case "fair": return 2
+        default: return 1
+        }
+    }
+}
+
+struct Appraisal: Codable, Equatable {
+    var recommended: Bool
+    var reason: String
+    var expert: String
+
+    var expertTitle: String { T("expert.\(["auction_house", "certified_appraiser", "specialist_dealer"].contains(expert) ? expert : "none")") }
+}
+
+struct SellingAdvice: Codable, Equatable {
+    var bestChannel: String
+    var note: String
+
+    enum CodingKeys: String, CodingKey {
+        case bestChannel = "best_channel", note
+    }
+
+    static let channels = ["auction_house", "online_auction", "specialist_dealer", "flea_market", "classifieds", "keep"]
+
+    var channelTitle: String { T("channel.\(Self.channels.contains(bestChannel) ? bestChannel : "keep")") }
+}
+
+/// Wie weit der Besitzer mit einem Stück ist.
+enum FindStage: Int, CaseIterable, Comparable {
+    /// Von der KI eingeschätzt.
+    case estimated = 0
+    /// Merkmale am Stück geprüft.
+    case checked = 1
+    /// Belegfotos gesammelt (Mappe vollständig).
+    case documented = 2
+    /// Bei Gutachter, Auktionshaus oder Händler vorgelegt.
+    case appraised = 3
+    /// Entschieden: behalten, versichern oder verkaufen.
+    case decided = 4
+
+    static func < (lhs: FindStage, rhs: FindStage) -> Bool { lhs.rawValue < rhs.rawValue }
+}
+
+/// Was der Besitzer mit dem Stück macht.
+enum FindDecision: String, CaseIterable, Identifiable {
+    case keep, insure, sell, sold
+    var id: String { rawValue }
+    var title: String { T("decision.\(rawValue)") }
+    var symbol: String {
+        switch self {
+        case .keep: return "house.fill"
+        case .insure: return "lock.shield.fill"
+        case .sell: return "building.columns.fill"
+        case .sold: return "checkmark.seal.fill"
+        }
+    }
+}
+
+/// Ein Fundstück mit Einschätzung, Merkmal-Prüfung und Belegfotos. Liegt nur auf dem iPhone.
+@Model
+final class Find {
+    var id: UUID = UUID()
+    var createdAt: Date = Date()
+    var title: String = ""
+    var analysisData: Data?
+    @Attribute(.externalStorage) var photo: Data?
+    /// Belegfotos je Merkmal (Kennung → JPEG), als JSON gespeichert.
+    @Attribute(.externalStorage) var evidenceData: Data?
+    /// Vom Besitzer abgehakte Merkmale (Kennungen, mit Komma getrennt).
+    var checkedRaw: String = ""
+    var stageRaw: Int = 0
+    var decisionRaw: String = ""
+    /// Gehört zur Sammlung (im Flohmarkt-Modus erst nach dem Kauf).
+    var inCollection: Bool = true
+    /// Flohmarkt: verlangter Preis am Stand (0 = kein Flohmarkt-Fund).
+    var askingPrice: Double = 0
+    /// Flohmarkt: tatsächlich bezahlt (0 = nicht gekauft).
+    var paidPrice: Double = 0
+    /// Ergebnis eines Gutachtens, falls eingetragen (0 = keins).
+    var appraisedValue: Double = 0
+    var notes: String = ""
+
+    init(analysis: AntiqueAnalysis, photo: Data?, askingPrice: Double = 0) {
+        self.title = analysis.object.title
+        self.analysisData = try? JSONEncoder().encode(analysis)
+        self.photo = photo
+        self.askingPrice = askingPrice
+        self.inCollection = askingPrice <= 0
+    }
+
+    var analysis: AntiqueAnalysis? {
+        analysisData.flatMap { try? JSONDecoder().decode(AntiqueAnalysis.self, from: $0) }
+    }
+
+    var stage: FindStage {
+        get { FindStage(rawValue: stageRaw) ?? .estimated }
+        set { stageRaw = newValue.rawValue }
+    }
+
+    var decision: FindDecision? {
+        get { FindDecision(rawValue: decisionRaw) }
+        set { decisionRaw = newValue?.rawValue ?? "" }
+    }
+
+    var checked: Set<String> {
+        get { Set(checkedRaw.split(separator: ",").map(String.init)) }
+        set { checkedRaw = newValue.sorted().joined(separator: ",") }
+    }
+
+    var evidence: [String: Data] {
+        get { evidenceData.flatMap { try? JSONDecoder().decode([String: Data].self, from: $0) } ?? [:] }
+        set { evidenceData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
+    }
+
+    var isFleaFind: Bool { askingPrice > 0 }
+}

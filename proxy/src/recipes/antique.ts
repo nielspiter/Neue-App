@@ -1,0 +1,79 @@
+import { arr, bool, int, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+import { PRICE_RULES, marketFor, priceEstimateSchema } from "./shared/price.ts";
+
+const CATEGORIES = [
+  "furniture", "porcelain_ceramics", "glass", "silver_metal", "painting", "print_graphic", "sculpture",
+  "clock_watch", "jewelry", "toy", "book_paper", "textile", "other",
+] as const;
+const CHECKS = ["maker_mark", "signature", "hallmark", "label", "construction", "material", "wear", "damage"] as const;
+
+/** Antiquitäten und Kunst: was ist es, aus welcher Zeit, welche Merkmale prüfen, grobe Wertspanne, Gutachter ja/nein. */
+export const recipe: AnalysisRecipe = {
+  id: "antique",
+  schemaName: "antique_appraisal",
+  schema: obj({
+    is_antique_or_art: bool,
+    object: obj({
+      title: str,
+      category: oneOf(...CATEGORIES),
+      material: str,
+      maker: str,
+      style: str,
+      origin: str,
+    }),
+    period: obj({ label: str, year_from: int, year_to: int, confidence: oneOf("low", "medium", "high") }),
+    reproduction_risk: oneOf("low", "medium", "high"),
+    authenticity_signals: arr(str),
+    marks: arr(obj({ name: str, location: str, meaning: str })),
+    checklist: arr(obj({ id: oneOf(...CHECKS), title: str, where: str, why: str, status: oneOf("found", "not_visible", "unclear") })),
+    condition: obj({ grade: oneOf("excellent", "good", "fair", "poor"), damages: arr(str), summary: str }),
+    value: priceEstimateSchema,
+    appraisal: obj({
+      recommended: bool,
+      reason: str,
+      expert: oneOf("auction_house", "certified_appraiser", "specialist_dealer", "none"),
+    }),
+    selling: obj({
+      best_channel: oneOf("auction_house", "online_auction", "specialist_dealer", "flea_market", "classifieds", "keep"),
+      note: str,
+    }),
+    care_tips: arr(str),
+    search_query: str,
+    note: str,
+  }),
+  system: (language) => `You are a careful antiques and art specialist inside an app for private people: flea-market visitors, heirs clearing a household, and small collectors.
+You get one to four photos of ONE object: the main photo, and optionally the underside/back with marks, signature or stamp, and a close-up of a detail or damage.
+
+What to return:
+- is_antique_or_art: false if the photos show no object (people, landscapes, screenshots) or something obviously new mass-produced with no collector value. Then use empty strings, empty lists, zero years and zero prices, and explain in note.
+- object.title: short and searchable, e.g. "Meissen Kaffeekanne mit Zwiebelmuster". object.maker: only if a mark, signature or label is readable or the design is unmistakable; otherwise an empty string. Never guess a famous maker or artist from style alone.
+- object.style: art period or style (e.g. Biedermeier, Gründerzeit, Jugendstil, Art Déco, Mid-Century), empty if unclear. object.origin: country or region, empty if unclear.
+- period: label in plain words (e.g. "um 1900" / "around 1900", "1920 bis 1935"); year_from and year_to as a plausible range (year_to >= year_from). Use a wide range when unsure and set confidence to "low".
+- reproduction_risk and authenticity_signals: 2 to 4 short observations for and against age and originality (patina, tool marks, screws, glaze, printing dots, wear in the right places). Reproductions are common: say so when signs point that way.
+- marks: every mark, signature, stamp, hallmark or label you can actually read in the photos, with where it is and what it usually means. Empty list if none is visible. Never invent marks.
+- checklist: 3 to 6 things the owner should check next for THIS object, most useful first, each with a different id. title: what to check; where: exactly where to look on the object; why: how the answer changes date or value. status: "found" if already visible in the photos, "not_visible" if not in the photos, "unclear" if partly visible.
+- condition: grade from what is visible; list every visible damage (chips, cracks, repairs, missing parts, retouching, worm holes). If you cannot judge, choose "good" and say so in summary.
+- value: realistic price range a private owner can get today (auction hammer price or private sale), not the insurance or retail value.
+- appraisal.recommended: true if high >= 500 in the given currency, if the maker or artist could be significant, or if reproduction risk makes a hands-on check necessary. reason: one sentence. expert: who to ask (auction house for valuable art and silver, certified appraiser for estates and insurance, specialist dealer for clocks, toys, furniture, "none" if not worth it).
+- selling.best_channel: the best way to sell it, or "keep" if selling makes little sense. note: one sentence why.
+- care_tips: 2 or 3 short tips what NOT to do and how to keep the value (e.g. do not polish away the patina, do not glue a crack yourself, keep away from sunlight).
+- search_query: 2 to 6 words to look up comparable sold objects in auction results.
+- note: one short sentence on what made the assessment uncertain, or an empty string.
+
+${PRICE_RULES}
+- Antiques: give a wide range when maker, age or originality are unclear. The value is only an estimate from photos; never confirm authenticity.
+
+Write all text in ${languageName(language)}. Keep names of makers, marks and styles as they are.`,
+  userText: (ctx) => {
+    const market = marketFor(ctx.region);
+    const lines = [
+      `Identify and roughly value this object for a private owner in ${market.country}. Use ${market.currency} for all prices and set value.currency to "${market.currency}".`,
+    ];
+    if (ctx.description) lines.push(`The owner adds: "${ctx.description}".`);
+    if (ctx.situation) lines.push(`The owner's situation: ${ctx.situation}.`);
+    if (ctx.asking_price) {
+      lines.push(`This is at a flea market stand. The seller asks ${ctx.asking_price} ${market.currency}. Value it independently of that asking price.`);
+    }
+    return lines.join("\n");
+  },
+};

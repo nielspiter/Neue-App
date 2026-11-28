@@ -1,0 +1,56 @@
+# Fundwert
+
+**Zweck:** Antiquität oder Kunstwerk fotografieren und erfahren, was es ist, aus welcher Zeit es stammt, welche
+Merkmale man prüfen sollte und was es grob wert ist.
+
+**Zielgruppe:** Erben, die einen Haushalt auflösen; Flohmarkt- und Trödel-Gänger; kleine Sammler in Deutschland,
+Österreich und der Schweiz.
+
+| Was | Wert |
+|---|---|
+| Bundle-ID | `com.nielspiter.fundwert` |
+| Proxy-ID | `antique` (`proxy/src/recipes/antique.ts`) |
+| Abos | `fundwert.premium.yearly` (Vorschlag 34,99 €, 3 Tage gratis), `fundwert.premium.monthly` (7,99 €), `fundwert.premium.weekly` (3,49 €) |
+| Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
+| Aufbau (Zeile „Welle 2“ in `docs/VARIANTEN.md`) | Menü klassisch, Fragebogen mit Balken und Kacheln, linksbündig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Scan-Strahl, Ecken-Rahmen, Fahrplan als Stufen, gefüllte Karten, abgerundete einfarbige Knöpfe, getönter Hintergrund, Serifenschrift sehr fett |
+| Farben | Ochsenblut `#7A2836`, Messing `#B8862E` |
+| Symbol | Amphore mit Lupe |
+
+## Eigener Nutzen (Pflicht laut Welle 2)
+- **Ergebnis wie ein Auktionskatalog:** Objekt, Hersteller/Stil/Herkunft, Datierung mit Zeitleiste 1600 bis heute,
+  Wertspanne (bewusst Spanne statt Einzelpreis), erkannte Marken und Signaturen, „Original oder Nachbildung?“,
+  Zustand, bester Verkaufsweg, Pflegetipps, Link zu verkauften Vergleichsstücken.
+- **Merkmal-Checkliste mit Zusatzfotos:** Die KI nennt 3 bis 6 Punkte (Marke, Signatur, Punze, Etikett, Bauweise,
+  Material, Abnutzung, Schäden) mit genauer Stelle am Stück und warum es wichtig ist. Beim Foto gibt es zwei
+  Zusatzaufnahmen (Unterseite/Marken, Detail/Schaden). In der Sammlung hakt man jeden Punkt ab und hängt ein
+  Belegfoto an.
+- **Wertspanne + Hinweis auf Gutachter:** Ab 500 € oberer Schätzung, bei bedeutendem Hersteller oder hohem
+  Nachbildungs-Risiko erscheint „Ein Gutachter lohnt sich“ mit dem passenden Ansprechpartner. Fahrplan je Stück:
+  eingeschätzt → Merkmale prüfen → Belegfotos → Fachmann fragen (Ergebnis eintragen) → behalten/versichern/verkaufen.
+  „Mappe für den Gutachter“ als Text zum Teilen.
+- **Sammlung mit Gesamtwert:** Vitrine mit Gesamtspanne, Zeitstrahl nach Jahrhunderten oder Gruppen nach Art.
+  Eingetragene Gutachten ersetzen die Schätzung, verkaufte Stücke zählen nicht mit.
+- **Flohmarkt-Modus:** Preis am Stand eingeben, ein schnelles Foto, sofort Urteil (Schnäppchen, fair, eher teuer,
+  zu teuer) mit Vorschlag für das eigene Angebot. Gekauft kommt in die Sammlung, sonst nur in den Flohmarkt-Verlauf.
+  Statistik „Wertvorsprung“.
+
+## Abgrenzung
+- Zu **Wiederwert/Verkaufsklar:** kein Verkaufs-Fahrplan für Kleidung oder Inserate, sondern Bestimmen, Datieren,
+  Prüfen und Dokumentieren.
+- Zu **Möbelwert** (Welle 2): Fundwert deckt alle Antiquitäten und Kunst ab, Möbelwert nur Möbel/Design mit Fokus
+  Verkaufen.
+
+## Besonderheiten
+- Wert nur als Spanne, keine Echtheitsgarantie, kein Gutachten (Hinweis bei jedem Ergebnis, in der Mappe und im Profil).
+- Die KI darf keine Marken erfinden und keinen berühmten Hersteller nur aus dem Stil raten (steht im Rezept).
+- Belegfotos kommen aus der Fotomediathek (Systemauswahl, keine zusätzliche Berechtigung nötig) und bleiben auf dem Gerät.
+- Kein Mindestalter über die App-Store-Einstufung hinaus.
+
+## Offene Punkte (Niels)
+- Name „Fundwert“ auf Marken und Verfügbarkeit im App Store prüfen.
+- Name und Anschrift in `docs/fundwert/privacy.html` und Support-Mail in `docs/fundwert/support.html`.
+- App-ID, App in App Store Connect und drei Abos wie in `docs/EINRICHTUNG.md`.
+
+## Wünsche an den Kern
+- `PriceHero` als Spanne („180–380 €“) statt Einzelpreis; Fundwert nutzt dafür eine eigene Ansicht (`ValueRange`).
+- Kamera-Zusatzfoto direkt aus einer Checklisten-Zeile starten (heute über die Fotomediathek gelöst).
