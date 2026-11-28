@@ -60,7 +60,7 @@ struct CatchAnalysis: Codable, Equatable {
     static func manual(species: FishSpecies, name: String, lengthCm: Double) -> CatchAnalysis {
         CatchAnalysis(
             isFish: true,
-            species: SpeciesInfo(speciesID: species.rawValue, commonName: name, latinName: "", confidence: "high"),
+            species: SpeciesInfo(speciesID: species.rawValue, commonName: name, latinName: "", confidence: "confirmed"),
             alternatives: [], features: [], hasReference: true, lengthCm: lengthCm, lengthLowCm: lengthCm,
             lengthHighCm: lengthCm, weightG: 0, sizeBasis: "", handling: "", funFact: "", tip: ""
         )
@@ -192,6 +192,8 @@ final class Catch {
     var water: String = ""
     var released: Bool = false
     var note: String = ""
+    /// Köder und Montage als freier Text, z. B. "Gummifisch 12 cm, Jigkopf 10 g".
+    var rig: String = ""
     var minSizeCm: Double = 0
     var verdictRaw: String = Verdict.notVerified.rawValue
     var analysisData: Data?
@@ -204,7 +206,7 @@ final class Catch {
         self.speciesID = (species ?? analysis.fishSpecies).rawValue
         self.species = (name ?? analysis.species.commonName).trimmingCharacters(in: .whitespacesAndNewlines)
         self.latinName = corrected ? "" : analysis.species.latinName
-        self.confidence = corrected ? "high" : analysis.species.confidence
+        self.confidence = corrected ? "confirmed" : analysis.species.confidence
         self.alternativesRaw = corrected ? "" : analysis.alternativeSpecies.map(\.rawValue).joined(separator: ",")
         self.regionRaw = region.rawValue
         self.lengthCm = lengthCm
@@ -233,7 +235,7 @@ final class Catch {
             speciesID = newValue.rawValue
             species = newValue.title
             latinName = ""
-            confidence = "high"
+            confidence = "confirmed"
             alternativesRaw = ""
         }
     }
@@ -251,7 +253,7 @@ final class Catch {
     var outcome: RuleOutcome {
         RuleCheck.evaluate(species: fishSpecies, confidence: confidence,
                            alternatives: alternativesRaw.split(separator: ",").compactMap { FishSpecies(rawValue: String($0)) },
-                           region: region, date: date, length: lengthInfo)
+                           region: region, date: date, length: lengthInfo, club: ClubRules.rule(for: fishSpecies))
     }
 
     /// Nach einer Änderung (Länge, Art) die Einordnung neu berechnen und merken.

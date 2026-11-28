@@ -15,7 +15,7 @@ struct PlannerPiece: Equatable, Identifiable {
 
 /// Ein Vorschlag für heute.
 struct OutfitSuggestion: Identifiable, Equatable {
-    enum Reason: String, Equatable { case colors, occasion, sleeper, weather }
+    enum Reason: String, Equatable { case colors, occasion, sleeper, weather, formality, fresh, closest }
 
     let pieces: [PlannerPiece]
     /// 0 bis 1.
@@ -189,6 +189,12 @@ enum OutfitPlanner {
         if occasionFit >= 0.75 && formality >= 0.75 { reasons.append(.occasion) }
         if sleepers > 0 { reasons.append(.sleeper) }
         if weather == .cold && combo.contains(where: { $0.category == .outerwear }) { reasons.append(.weather) }
+        // Jeder Vorschlag nennt mindestens einen ehrlichen Grund.
+        if reasons.isEmpty {
+            if formality >= 0.75 { reasons.append(.formality) }
+            else if freshness >= 1 { reasons.append(.fresh) }
+            else { reasons.append(.closest) }
+        }
         return OutfitSuggestion(pieces: combo, score: score, reasons: reasons)
     }
 }
@@ -236,4 +242,49 @@ enum ClosetExport {
         }
         return lines.joined(separator: "\n")
     }
+}
+
+/// Monatsansicht: an welchen Tagen etwas getragen wurde.
+enum WearCalendar {
+    /// Tag des Monats → Zahl der Einträge „heute getragen“.
+    static func days(_ dates: [Date], in month: Date, calendar: Calendar = .current) -> [Int: Int] {
+        var out: [Int: Int] = [:]
+        for date in dates where calendar.isDate(date, equalTo: month, toGranularity: .month) {
+            out[calendar.component(.day, from: date), default: 0] += 1
+        }
+        return out
+    }
+
+    /// Leere Felder vor dem 1. (Woche beginnt nach Ländereinstellung) und Zahl der Tage.
+    static func layout(for month: Date, calendar: Calendar = .current) -> (leading: Int, count: Int) {
+        guard let interval = calendar.dateInterval(of: .month, for: month),
+              let range = calendar.range(of: .day, in: .month, for: month) else { return (0, 30) }
+        let weekday = calendar.component(.weekday, from: interval.start)
+        return ((weekday - calendar.firstWeekday + 7) % 7, range.count)
+    }
+}
+
+/// Start-Auswahl „Das trage ich oft“: typische Grundteile mit einem Tipp in den Schrank, ohne Foto.
+struct StarterPiece: Hashable, Identifiable {
+    let key: String
+    let category: GarmentCategory
+    let colorKey: String
+    let hex: String
+    let formality: Int
+    let warmth: Warmth
+    let occasions: [Occasion]
+    var id: String { key }
+
+    static let all: [StarterPiece] = [
+        StarterPiece(key: "starter.jeans", category: .bottom, colorKey: "shade.navy", hex: "#1F2A44", formality: 2, warmth: .medium, occasions: [.casual, .date, .outdoor]),
+        StarterPiece(key: "starter.chinos", category: .bottom, colorKey: "shade.beige", hex: "#D8C3A5", formality: 3, warmth: .medium, occasions: [.casual, .work, .date]),
+        StarterPiece(key: "starter.black.trousers", category: .bottom, colorKey: "shade.black", hex: "#1B1B1D", formality: 4, warmth: .medium, occasions: [.work, .festive]),
+        StarterPiece(key: "starter.white.tee", category: .top, colorKey: "shade.white", hex: "#F4F2EE", formality: 2, warmth: .light, occasions: [.casual, .sport, .outdoor]),
+        StarterPiece(key: "starter.shirt", category: .top, colorKey: "shade.blue", hex: "#2F6FD1", formality: 4, warmth: .light, occasions: [.work, .date]),
+        StarterPiece(key: "starter.knit", category: .top, colorKey: "shade.grey", hex: "#8E8E93", formality: 3, warmth: .warm, occasions: [.casual, .work]),
+        StarterPiece(key: "starter.sneakers", category: .shoes, colorKey: "shade.white", hex: "#F4F2EE", formality: 2, warmth: .medium, occasions: [.casual, .date, .outdoor]),
+        StarterPiece(key: "starter.leather.shoes", category: .shoes, colorKey: "shade.brown", hex: "#5A3A25", formality: 4, warmth: .medium, occasions: [.work, .festive]),
+        StarterPiece(key: "starter.coat", category: .outerwear, colorKey: "shade.beige", hex: "#D8C3A5", formality: 3, warmth: .warm, occasions: [.casual, .work]),
+        StarterPiece(key: "starter.dress", category: .dress, colorKey: "shade.black", hex: "#1B1B1D", formality: 4, warmth: .light, occasions: [.date, .festive])
+    ]
 }

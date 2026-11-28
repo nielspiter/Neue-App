@@ -10,10 +10,15 @@ on:
         required: false
         default: ""
   push:
+    branches: [claude/project-thread-hebc7k]
     paths:
       - .github/workflows/asc-abos.yml
       - scripts/asc_abos.py
       - scripts/asc_preise.json
+
+concurrency:
+  group: asc-abos
+  cancel-in-progress: false
 
 jobs:
   abos:

@@ -41,7 +41,7 @@ enum AppRecipe {
             monthlyID: "fangbuch.premium.monthly",
             // Bewusst kein Wochenabo (Marktbericht 06: Erkennungszeichen der Billig-Klone).
             weeklyID: nil,
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/fangbuch/privacy.html")!,

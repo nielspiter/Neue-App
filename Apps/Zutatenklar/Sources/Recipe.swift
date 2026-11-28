@@ -1,0 +1,118 @@
+import SwiftUI
+import PhotoCore
+
+/// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
+enum AppRecipe {
+    static let appID = "halal"
+
+    /// Tintenblau und Bernstein, Schrift mit Serifen: ruhig und sachlich wie ein Nachschlagewerk,
+    /// ohne religiöse Symbole oder Klischee-Farben (für alle vier Profile gleich neutral).
+    static let theme = Theme(
+        accent: Color(hex: 0x243B5A),
+        accentSecondary: Color(hex: 0xD99A2B),
+        onAccent: .white,
+        fontDesign: .serif,
+        cornerRadius: 14,
+        scanSymbol: "text.viewfinder",
+        surface: .elevated,
+        buttonShape: .rounded,
+        buttonFill: .gradient,
+        backdrop: .plain,
+        headingWeight: .semibold,
+        layout: LayoutVariants(
+            shell: .classic,
+            onboardingProgress: .segments,
+            onboardingOptions: .tiles,
+            onboardingCentered: false,
+            entry: .planThenMain,
+            paywall: .timeline,
+            discovery: .checklist,
+            captureFrame: .none,
+            roadmap: .stepper
+        )
+    )
+
+    /// Großzügig, weil Bezahlschranken diese Zielgruppe besonders ärgern; das Lexikon bleibt ganz frei.
+    static let freeScans = 10
+
+    static let config = AppConfig(
+        id: appID,
+        displayName: "Zutatenklar",
+        theme: theme,
+        freeScans: freeScans,
+        // Bewusst kein Wochenabo (Messlatte A4).
+        subscriptions: SubscriptionConfig(
+            yearlyID: "zutatenklar.premium.yearly",
+            monthlyID: "zutatenklar.premium.monthly",
+            weeklyID: nil,
+            trialDays: 7
+        ),
+        legal: LegalLinks(
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/zutatenklar/privacy.html")!,
+            terms: LegalLinks.appleStandardTerms,
+            support: URL(string: "https://nielspiter.github.io/Neue-App/zutatenklar/support.html")
+        ),
+        minimumAge: nil,
+        showsEatingDisorderHelp: false,
+        showsMedicalDisclaimer: false
+    )
+
+    static let paywall = PaywallContent(
+        headline: T("paywall.headline"),
+        subheadline: T("paywall.sub", freeScans),
+        benefits: [
+            PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.scans"), freeValue: "\(freeScans)×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "books.vertical.fill", text: T("paywall.b.lexicon"), freeValue: "✓", premiumValue: "✓"),
+            PaywallBenefit(systemImage: "envelope.fill", text: T("paywall.b.ask"), freeValue: "✓", premiumValue: "✓"),
+            PaywallBenefit(systemImage: "square.grid.3x2.fill", text: T("paywall.b.shelf"), freeValue: "✓", premiumValue: "✓")
+        ],
+        symbol: "text.viewfinder"
+    )
+
+    static func scanConfig() -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: T("scan.title"),
+            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
+            descriptionPrompt: nil,
+            extraShots: [
+                ExtraShot(title: T("scan.extra.rest"), hint: T("scan.extra.rest.hint")),
+                ExtraShot(title: T("scan.extra.seal"), hint: T("scan.extra.seal.hint"))
+            ],
+            consentNote: T("scan.consent.note"),
+            // Nur das Land geht mit (kommt vom Kern). Das Profil verrät die Religion und bleibt auf dem iPhone.
+            context: { [:] }
+        )
+    }
+
+    static let badges: [Badge] = [
+        Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "text.viewfinder"),
+        Badge(id: "checks_10", title: T("badge.checks_10"), detail: T("badge.checks_10.d"), systemImage: "square.stack.3d.up.fill"),
+        Badge(id: "asked", title: T("badge.asked"), detail: T("badge.asked.d"), systemImage: "envelope.fill"),
+        Badge(id: "answered", title: T("badge.answered"), detail: T("badge.answered.d"), systemImage: "envelope.open.fill"),
+        Badge(id: "shelf_5", title: T("badge.shelf_5"), detail: T("badge.shelf_5.d"), systemImage: "square.grid.3x2.fill"),
+        Badge(id: "abroad", title: T("badge.abroad"), detail: T("badge.abroad.d"), systemImage: "globe.europe.africa.fill")
+    ]
+
+    /// Der Fragebogen ist das Profil (A18): Begrüßung, Ernährungsweise, Strenge.
+    static var questions: [OnboardingQuestion] {
+        [
+            OnboardingQuestion(
+                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
+                kind: .info(systemImage: "text.viewfinder", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+            ),
+            OnboardingQuestion(
+                id: "diets", title: T("q.diets.title"), subtitle: T("q.diets.sub"),
+                kind: .multiChoice(Diet.allCases.map {
+                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle, systemImage: $0.symbol)
+                })
+            ),
+            OnboardingQuestion(
+                id: "strictness", title: T("q.strict.title"), subtitle: T("q.strict.sub"),
+                kind: .choice(Strictness.allCases.map {
+                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle, systemImage: $0.symbol)
+                })
+            )
+        ]
+    }
+}

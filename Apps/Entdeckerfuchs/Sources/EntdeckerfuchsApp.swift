@@ -40,6 +40,11 @@ enum Achievements {
         badges.evaluate("animals", when: finds.filter { $0.category == .animals }.count >= 3)
         badges.evaluate("vehicles", when: finds.filter { $0.category == .vehicles }.count >= 3)
         badges.evaluate("plants", when: finds.filter { $0.category == .plants }.count >= 3)
+        for category in [FindCategory.nature, .home, .food, .tech, .buildings, .toys] {
+            badges.evaluate(category.rawValue, when: finds.filter { $0.category == category }.count >= 3)
+        }
+        let month = MonthChallenge.ofTheMonth()
+        badges.evaluate("month", when: month.progress(finds: finds) >= month.target)
         badges.evaluate("allpages", when: Set(finds.map(\.category)).count == FindCategory.allCases.count)
         badges.evaluate("quiz", when: finds.reduce(0) { $0 + $1.quizCorrect } >= 10)
         badges.evaluate("mission", when: finds.contains { find in

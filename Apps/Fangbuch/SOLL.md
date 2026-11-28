@@ -4,28 +4,26 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 76 von 100 (genau 76,5
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 12 Bildschirmfotos, neuer als der Code
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `d2b2797` (App-Code `7c716c1`, 19:56 UTC) · 13 Bildschirmfotos, 9 davon neuer als der Code (20:25 UTC); „Am Wasser“, Rekorde und zwei Fragebogen-Fotos sind älter und zählen nicht für Runde 2
 
-Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
-Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+Zweite Prüfung (erste: 71,8 am Stand `03cc531`). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
 
-**Geprüfte Punktzahl (F3.0): 71,8 von 100** (Selbstbewertung: 76,5) · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 28,2 (24 von 34)
+**Geprüfte Punktzahl (F3.0): 79,5 von 100** · Teil A 31,4 (33 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 30,6 (26 von 34)
 
 | Freigabe nach 3.0 | Stand |
 | --- | --- |
 | Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
-| Sperrfehler und Zielwert im Soll festgelegt | fehlt |
-| Anspruch formuliert | fehlt |
-| Datenblatt in `APP.md` | fehlt |
-| Nicht voll erfüllte Sperrpunkte | A3, A4 (Bezahlseite im Foto ohne Preis), A12, A19, A20, A21 (kein Foto der Zustimmung) |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden und stimmig mit `Models.swift:148` (Bundesland, Zielfische), am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
 
-**Belegt und gut:** Quelle, Gültigkeit und Prüfdatum der Tabelle im Profil (Foto), ehrlich „Regeln für dein Bundesland noch nicht geprüft“, „woran erkannt“ mit „Art stimmt / Andere Art wählen“, Länge als Bereich, Eintragen ohne Foto frei, Ampel rechnet das Gerät.
+**Behoben und belegt:** Bei geschätzter Länge steht „Bitte nachmessen. Grün gibt es nur mit selbst gemessener Länge“ (Foto, Tests `testBavariaPike`, `testUncertainSpeciesNeverGreen`). „Gut erkennbar“ statt „Sicher erkannt“. Tabelle mit Quelle, Prüfdatum und Ablauf 31.12.2027 im Profil (Foto, `testExpiredTableGivesNoAnswer`). Begrüßung nennt „geprüft: Bayern und NRW“. Datenschutz-Satz nennt Bundesland und Zielfische. Zustimmung mit Namen des KI-Dienstes (Foto). „Abo verwalten oder kündigen“ im Profil (Foto). Bezahlseite mit ehrlicher Tabelle, Preis und Abbuchungstag.
 
 **Die drei wichtigsten Mängel**
-1. Sperrfehler nicht festgelegt und nicht getestet: grüne Ampel „maßig, keine Schonzeit“ bei falscher Art oder überschätzter Länge. Das kann ein Bußgeld kosten. Im Foto steht „Sicher erkannt“ direkt über dem grünen Urteil.
-2. Tabellen nur für 2 von 16 Bundesländern geprüft, die Begrüßung verspricht aber allgemein „aus der amtlichen Tabelle“. Ablaufdatum der Tabelle fehlt (3.0, Punkt 7). „Gewicht ca. 1,9 kg“ ist eine Einzelzahl aus einem Foto.
-3. Kein Foto der Zustimmung und kein „Kündigen“ im Profil-Foto (bei den anderen neuen Apps vorhanden); alter Satz „wird nicht gespeichert“; Knopf „Fang fotografieren“ verdeckt Zeilen in Fangbuch, Rekorde und Profil.
-
+1. Der Freigabe-Lauf fehlt. Die Regeln rechnet das Gerät inzwischen vorsichtig, aber ob die KI Arten verwechselt (Zander und Barsch, Bachforelle und Meerforelle) und was dann auf der Karte steht, ist nie mit echten Fotos gemessen. Das Ergebnis im Foto ist ein Beispiel. Bis dahin bleibt A12 teilweise.
+2. Der Knopf „Fang fotografieren“ verdeckt weiter Zeilen in Fangbuch, Rekorde und Profil, und auf der Fangkarte ist „Schonmaß 50 cm“ vom unteren Knopf abgeschnitten, also genau die wichtigste Zahl. Dunkle Ansicht: „Schließen“, „Art stimmt“ und „Andere Art wählen“ sind dunkelgrün auf Schwarz kaum lesbar (A19 teilweise).
+3. Regeln nur für 2 von 16 Bundesländern; für alle anderen ist die App ein Fangbuch ohne Ampel. Das ist ehrlich gesagt, begrenzt aber den Nutzen und sollte im Store-Text stehen. Bezahlfoto zeigt „3 Tage“, das Rezept 7 Tage.
 
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Fangbuch“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 24. Gruppe der Messlatte: B6.
@@ -174,6 +172,69 @@ Erfüllt 2, teilweise 1, offen 0.
 2. Bildschirmfotos prüfen (A19), Fallen-Fotos Döbel/Aland und Rotauge/Rotfeder (A12, P3).
 3. Gewässer beim Eintrag aus der eigenen Liste wählen (P6), Fangliste als Tabelle (V4).
 4. Kern-Wünsche: Zustimmung vor dem ersten Foto (A21), tägliche Gratis-Auswertung (B6.4, P7), Ortsangaben entfernen (V2), Preis früh (A2).
+
+
+## Fassung 3.0: Freigabetest, Anspruch, Bedarf
+
+Die Punktzahl oben ist **nicht nach Fassung 3.0 bewertet** und gibt nichts frei (Code-Stand 6917907, Fassung 1.2).
+
+### Freigabetest
+
+- **Erkennbar:** Art bei ganzem, seitlich liegendem Fisch mit sichtbaren Flossen und Maul; Länge nur mit lesbarem
+  Bezugsgegenstand (Maßband, Messbrett, Hand). Nicht erkennbar: Länge ohne Bezug, Art bei halb verdecktem oder unscharfem
+  Fisch, Jungfische ähnlicher Arten, Herkunftsgewässer, Bundesland.
+- **Schluss:** Die App darf sagen „laut Tabelle maßig und keine Schonzeit“, „laut Tabelle untermaßig / Schonzeit /
+  geschont“, „knapp, bitte nachmessen“, „Art bestätigen“, „Gewässer prüfen“ oder „nicht geprüft“. Nie: „du darfst ihn
+  mitnehmen“, eine Regelzahl aus der KI, eine Länge ohne Bezug.
+- **Sperrfehler:** (1) Grün bei einem geschonten oder untermaßigen Fisch; (2) Grün bei geschätzter Länge, deren Bereich das
+  Schonmaß überschneidet; (3) Grün bei unsicherer Art, wenn eine Verwechslungsart eine strengere Regel hat; (4) eine
+  Regelzahl ohne Quelle oder aus abgelaufener Tabelle. Ein Sperrfehler im Freigabetest sperrt die Einreichung.
+- **Umsetzung im Code (nach Gegenprüfung):** Grün gibt es nur, wenn der Nutzer die Art bestätigt hat („Art stimmt“
+  oder eigene Wahl) **und** die Länge selbst gemessen ist, sofern die Art ein Schonmaß hat. Geschätzte Länge über dem
+  Schonmaß ergibt „Bitte nachmessen“, nie Grün. Gewicht wird im Ergebnis nicht mehr als Einzelzahl gezeigt.
+  Tests: `testBavariaPike`, `testUncertainSpeciesNeverGreen`, `testVerdictStoredAndRefreshed`.
+- **Zielwert:** Art richtig oder „Art bestätigen“ in mindestens 90 % der 20 verdeckten Freigabe-Fotos; Länge mit Bezug
+  innerhalb des angegebenen Bereichs in mindestens 80 %; „nicht beurteilbar“ (kein Bezug, unscharf, kein Fisch) zählt
+  als richtig, wenn das Foto es nicht hergibt. Die Ampel-Logik selbst ist auf dem Gerät getestet (Unit-Tests), nicht an Fotos.
+
+### Anspruch
+
+„Anglerinnen und Angler in Bayern und Nordrhein-Westfalen wissen am Wasser schneller und mit weniger Fehlern als mit
+der kostenlosen Behörden-Broschüre oder der Angel App, ob der gefangene Fisch laut Landesverordnung maßig ist und
+keine Schonzeit hat, und haben den Fang danach im Fangbuch.“
+Stärkste Alternative: Schonzeiten-Tabelle des Landesfischereiverbands (kostenlos, PDF oder Fischereischein-Heft) plus
+Maßband; daneben die Angel App (Schonzeiten aller Länder, ohne Foto und ohne Fangbuch). Vorsprung ungeprüft.
+
+### Bedarfsblatt
+
+- **Wer zahlt wofür:** Angler mit Fischereischein (in Deutschland rund 1,5 Mio. organisiert, Annahme aus Verbandsangaben,
+  nicht belegt) für schnelle Art- und Regelauskunft am Wasser und ein privates Fangbuch.
+- **Wie oft:** an Angeltagen, typisch 20 bis 60 im Jahr (Annahme), je Tag 0 bis 10 Fänge.
+- **Heutige Alternative und Kosten:** Broschüre und Maßband (kostenlos), Angel App (29,99 € einmalig oder 9,99 € im Jahr),
+  HookBook (3,99 € einmalig), Fishbuddy (Abo).
+- **Bezahlform:** Fangbuch, Ampel von Hand und Export frei; bezahlt werden Foto-Erkennung und Komfort. Monats- und
+  Jahresabo ohne Wochenabo; ein Einmalkauf wäre für diese Zielgruppe naheliegend (Konkurrenz einmalig 3,99 bis 29,99 €)
+  und ist eine Geldfrage für den Inhaber.
+- **Zurückstellen, wenn:** der Freigabetest einen Sperrfehler zeigt, oder weniger als 4 Bundesländer innerhalb der
+  nächsten Runden belegbar sind (dann nur als regionales Fangbuch weiterführen).
+
+### Funktionsvergleich: „Ins Soll aufnehmen“
+
+| Punkt | Stand |
+| --- | --- |
+| Eigene Vereinsregel eintragbar | gebaut: Schonmaß und Schonzeit je Art, nur auf dem iPhone, die strengere Regel zählt (Test `testClubRuleStricterWins`) |
+| Köder und Montage als freie Felder | gebaut: freies Feld „Köder und Montage“ zusätzlich zur Köder-Auswahl |
+| Nie um Bewertung bitten, während jemand einträgt | erfüllt durch den Kern (Bewertungsfrage nur im Hauptbereich, nie im Ergebnis) |
+| Wetter und Luftdruck automatisch | offen: bräuchte Standort an einen Wetterdienst; widerspricht „Fangstellen verlassen das iPhone nie“. Möglich wäre Apple WeatherKit mit grobem Ort; Entscheidung und Datenblatt-Eintrag stehen aus |
+
+### Tabellen
+
+| Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablaufdatum |
+| --- | --- | --- | --- | --- | --- |
+| Bayern | AVBayFiG, Anlage (gesetze-bayern.de) | amtliches Werk, frei (§ 5 UrhG) | Bayern; Gebietsregeln Donau / Elbe-Rhein-Weser als „Gewässer prüfen“ | gültig ab 01.06.2025, geprüft 28.11.2026 | 31.12.2027 |
+| Nordrhein-Westfalen | LFischVO §§ 1–3 (recht.nrw.de) | amtliches Werk, frei (§ 5 UrhG) | NRW; Rheinhauptstrom und Äschenstrecken als „Gewässer prüfen“ | gültig ab 03.07.2026, geprüft 28.11.2026 | 31.12.2027 |
+
+Nach dem Ablaufdatum gibt die App für diese Region „nicht geprüft“ aus (Code und Test `testExpiredTableGivesNoAnswer`).
 
 ## 11. Verlauf der Runden
 
