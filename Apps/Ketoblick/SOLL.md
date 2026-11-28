@@ -215,3 +215,4 @@ Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht 
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
 | 1 (Bau) | 2026-11-28 | 80 | Gebaut nach Bauvorgabe: Budget-Ampel, Netto-Spanne, Etikett, Nachfrage, Hauptschritt, Gründe, Export, kein Wochenabo |
+| 2 | 2026-11-28 | 80 (Fassung 1.2, nicht nach 3.0) | Beschreiben ohne Foto, Portion mit drei Knöpfen, Kästchen-Bild, große Schrift geprüft, 7 Tage gratis |
