@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Take a photo of what worries you about your pet. Pfotencheck explains what it sees and how urgently a vet should look at it.";
 "q.welcome.b1" = "Skin, eyes, ears, mouth, coat, figure and paws";
 "q.welcome.b2" = "A clear answer: now, today, soon or keep an eye on it";
-"q.welcome.b3" = "A health record for each pet, only on your iPhone";
+"q.welcome.b3" = "Photos only go to an AI service for the analysis, the records stay on your iPhone";
 "q.species.title" = "Who would you like to look after?";
 "q.age.title" = "How old is your pet?";
 "age.young" = "Young";
@@ -143,7 +143,7 @@
 "urgency.emergency.advice" = "Call your vet or the emergency service now.";
 "urgency.today.advice" = "Call your vet today and make an appointment.";
 "urgency.soon.advice" = "Have it checked in the next few days if it does not improve.";
-"urgency.watch.advice" = "Nothing worrying visible. Keep watching and take a follow-up photo.";
+"urgency.watch.advice" = "No warning sign is visible in the photo. Keep an eye on it, take a follow-up photo, and see a vet if it changes.";
 "urgency.a11y" = "Urgency: %@";
 "result.raised" = "Rated more urgent because of what you told us.";
 "result.compare" = "Compared with %d days ago";
@@ -292,3 +292,28 @@
 "demo.note.eye" = "Conjunctival irritation, the check a week later was fine.";
 "demo.h.mouth" = "Yellowish tartar on the back teeth";
 "demo.h.coat" = "Coat shiny, no bald patches";
+
+/* Runde 1 (Soll-Konzept) */
+"report.since.today" = "Since today";
+"report.since.days" = "For a few days";
+"report.since.week" = "For more than a week";
+"report.general.normal" = "seems as usual";
+"report.general.quiet" = "seems quieter or eats less";
+"report.general.ill" = "seems clearly ill";
+"report.signs" = "Ticked: %@";
+"quality.good" = "Photo easy to judge";
+"quality.limited" = "Photo only partly clear";
+"quality.poor" = "Photo hard to judge";
+"result.poor.title" = "Please take a clearer photo";
+"result.poor.body" = "Too little can be seen in this photo. Get closer, use daylight and hold still.";
+"result.poor.free" = "This attempt doesn't count as a check.";
+"result.reportError" = "Something wrong? Report an error";
+"pet.weight" = "Weight";
+"pet.weight.placeholder" = "e.g. 12.5";
+"pet.conditions.placeholder" = "Known conditions or ongoing treatment (optional)";
+"pet.health" = "Health";
+"pet.health.footer" = "Helps the assessment and appears in the vet report. Your pet's name is never sent.";
+"history.pdf" = "Vet report for %@ as PDF";
+"history.pdf.share" = "Share PDF";
+"report.weight" = "Weight: about %@ kg";
+"report.conditions" = "Known conditions: %@";

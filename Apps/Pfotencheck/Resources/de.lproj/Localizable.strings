@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Fotografiere, was dir an deinem Tier auffällt. Pfotencheck sagt dir verständlich, was zu sehen ist und wie dringend es zum Tierarzt sollte.";
 "q.welcome.b1" = "Haut, Augen, Ohren, Maul, Fell, Figur und Pfoten";
 "q.welcome.b2" = "Klare Antwort: sofort, heute, bald oder beobachten";
-"q.welcome.b3" = "Gesundheits-Akte je Tier, nur auf deinem iPhone";
+"q.welcome.b3" = "Fotos gehen nur zur Auswertung an einen KI-Dienst, die Akte bleibt auf deinem iPhone";
 "q.species.title" = "Wen möchtest du im Blick behalten?";
 "q.age.title" = "Wie alt ist dein Tier?";
 "age.young" = "Jung";
@@ -143,7 +143,7 @@
 "urgency.emergency.advice" = "Ruf jetzt deine Praxis oder den Notdienst an.";
 "urgency.today.advice" = "Ruf heute in deiner Praxis an und vereinbare einen Termin.";
 "urgency.soon.advice" = "Lass es in den nächsten Tagen ansehen, wenn es nicht besser wird.";
-"urgency.watch.advice" = "Nichts Beunruhigendes zu sehen. Beobachte es und mach ein Kontrollfoto.";
+"urgency.watch.advice" = "Auf dem Foto ist kein Warnzeichen erkennbar. Beobachte es, mach ein Kontrollfoto, und geh zum Tierarzt, wenn es sich verändert.";
 "urgency.a11y" = "Dringlichkeit: %@";
 "result.raised" = "Wegen deiner Angaben dringender eingestuft.";
 "result.compare" = "Vergleich mit vor %d Tagen";
@@ -292,3 +292,28 @@
 "demo.note.eye" = "Bindehautreizung, Kontrolle nach einer Woche war gut.";
 "demo.h.mouth" = "Gelblicher Zahnstein an den Backenzähnen";
 "demo.h.coat" = "Fell glänzend, keine kahlen Stellen";
+
+/* Runde 1 (Soll-Konzept) */
+"report.since.today" = "Seit heute";
+"report.since.days" = "Seit ein paar Tagen";
+"report.since.week" = "Seit über einer Woche";
+"report.general.normal" = "wirkt wie immer";
+"report.general.quiet" = "wirkt ruhiger oder frisst weniger";
+"report.general.ill" = "wirkt deutlich krank";
+"report.signs" = "Angekreuzt: %@";
+"quality.good" = "Foto gut beurteilbar";
+"quality.limited" = "Foto nur eingeschränkt beurteilbar";
+"quality.poor" = "Foto kaum beurteilbar";
+"result.poor.title" = "Bitte ein deutlicheres Foto";
+"result.poor.body" = "Auf diesem Foto ist zu wenig zu erkennen. Geh näher heran, nutze Tageslicht und halte still.";
+"result.poor.free" = "Dieser Versuch zählt nicht als Check.";
+"result.reportError" = "Stimmt etwas nicht? Fehler melden";
+"pet.weight" = "Gewicht";
+"pet.weight.placeholder" = "z. B. 12,5";
+"pet.conditions.placeholder" = "Vorerkrankungen oder Dauer-Behandlung (freiwillig)";
+"pet.health" = "Gesundheit";
+"pet.health.footer" = "Hilft bei der Einschätzung und steht im Praxis-Bericht. Der Name deines Tiers wird nie mitgeschickt.";
+"history.pdf" = "Praxis-Bericht für %@ als PDF";
+"history.pdf.share" = "PDF teilen";
+"report.weight" = "Gewicht: etwa %@ kg";
+"report.conditions" = "Vorerkrankungen: %@";

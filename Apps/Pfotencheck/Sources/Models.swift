@@ -121,6 +121,10 @@ final class Pet {
     var createdAt: Date = Date()
     /// Letzte Vorsorge beim Tierarzt (Impfung, Gesundheits-Check); `nil` = unbekannt.
     var lastCheckup: Date?
+    /// Gewicht in Kilogramm, 0 = unbekannt.
+    var weightKg: Double = 0
+    /// Bekannte Vorerkrankungen oder Dauer-Behandlungen in eigenen Worten (z. B. "Allergie, Nierenwerte erhöht").
+    var conditions: String = ""
 
     init(name: String, species: Species, ageGroup: AgeGroup, lastCheckup: Date? = nil) {
         self.name = name
@@ -149,6 +153,11 @@ final class HealthCheck {
     var note: String = ""
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
+    /// Antworten der Kurz-Abfrage, für den Praxis-Bericht ("today", "days", "week" / "normal", "quiet", "ill").
+    var sinceRaw: String = ""
+    var generalRaw: String = ""
+    /// Angekreuzte Warnzeichen, kommagetrennt.
+    var flagsRaw: String = ""
 
     init(date: Date = .now, pet: Pet?, area: BodyArea, urgency: Urgency, analysis: PetCheckAnalysis, photo: Data?) {
         self.date = date

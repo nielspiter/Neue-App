@@ -70,7 +70,8 @@ Write all text in ${languageName(language)}, simple words, short sentences, addr
   userText: (ctx) => {
     const lines = ["Please assess these photos of my pet."];
     if (ctx.species) lines.push(`Animal: ${ctx.species}${ctx.age_group ? `, ${ctx.age_group}` : ""}.`);
-    if (ctx.pet_name) lines.push(`Name: ${ctx.pet_name}.`);
+    if (ctx.weight_kg) lines.push(`Weight: about ${ctx.weight_kg} kg.`);
+    if (ctx.conditions) lines.push(`Known conditions or ongoing treatment (owner's words): "${ctx.conditions}".`);
     if (ctx.area) lines.push(`Body area I photographed: ${ctx.area}.`);
     if (ctx.since) lines.push(`Noticed since: ${ctx.since}.`);
     if (ctx.general) lines.push(`General condition: ${ctx.general}.`);

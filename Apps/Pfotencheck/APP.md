@@ -11,7 +11,7 @@ ob etwas harmlos ist oder in die Praxis gehört.
 |---|---|
 | Bundle-ID | `com.nielspiter.pfotencheck` |
 | Proxy-ID | `pethealth` (`proxy/src/recipes/pethealth.ts`) |
-| Abos | `pfotencheck.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `pfotencheck.premium.monthly` (6,99 €), `pfotencheck.premium.weekly` (2,99 €) |
+| Abos | `pfotencheck.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `pfotencheck.premium.monthly` (6,99 €) (Wochenabo seit Runde 1 entfernt, Messlatte F5) |
 | Gratis | 3 Foto-Checks; Notfall-Bereich, Akte, Kontrollfotos-Ansicht und Praxis-Bericht immer frei |
 | Aufbau (Zeile „Haustier-Gesundheit“ in `docs/VARIANTEN.md`) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten mit Kacheln und mittig, Fragen → Plan → App, Bezahlseite als Vergleichstabelle, Analyse mit Ringen, runder Kamerarahmen, Fahrplan als Zeitleiste, gefüllte Karten, Kapsel-Knöpfe einfarbig, getönter Hintergrund, runde Schrift fett |
 | Farben | Blau `#1D7FD8`, Himmelblau `#46C2E8`; Ampel-Farben rot, orange, gelb, grün für die Dringlichkeit |

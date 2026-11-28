@@ -38,7 +38,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "pfotencheck.premium.yearly",
             monthlyID: "pfotencheck.premium.monthly",
-            weeklyID: "pfotencheck.premium.weekly",
             trialDays: 7
         ),
         legal: LegalLinks(
@@ -82,7 +81,10 @@ enum AppRecipe {
                 if let pet {
                     context["species"] = pet.species.rawValue.replacingOccurrences(of: "_", with: " ")
                     context["age_group"] = ageText(pet.ageGroup)
-                    context["pet_name"] = pet.name
+                    // Der Name des Tiers bleibt auf dem iPhone: die KI braucht ihn nicht.
+                    if pet.weightKg > 0 { context["weight_kg"] = String(format: "%.1f", pet.weightKg) }
+                    let conditions = pet.conditions.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !conditions.isEmpty { context["conditions"] = String(conditions.prefix(200)) }
                 }
                 if !session.flags.isEmpty {
                     context["signs"] = session.flags.sorted().map { $0.replacingOccurrences(of: "_", with: " ") }.joined(separator: ", ")

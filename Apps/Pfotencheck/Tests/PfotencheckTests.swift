@@ -16,6 +16,26 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertEqual(analysis.bodyCondition.score, 0)
     }
 
+    func testPoorPhotosAndFollowUpsDoNotCount() throws {
+        var analysis = try demo()
+        analysis.photoQuality = "good"
+        XCTAssertTrue(Triage.countsAsCheck(analysis, isFollowUp: false))
+        XCTAssertFalse(Triage.countsAsCheck(analysis, isFollowUp: true))
+        analysis.photoQuality = "poor"
+        XCTAssertFalse(Triage.countsAsCheck(analysis, isFollowUp: false))
+        // Schlechtes Foto heißt trotzdem nie "nur beobachten".
+        analysis.urgency = "watch"
+        XCTAssertGreaterThanOrEqual(Triage.finalUrgency(analysis: analysis, floor: .watch), .soon)
+    }
+
+    func testAnswersTextForTheVet() {
+        XCTAssertEqual(Triage.answersText(since: "", general: "", flags: ""), "")
+        let text = Triage.answersText(since: "week", general: "quiet", flags: "bleeding")
+        XCTAssertTrue(text.contains(T("report.since.week")))
+        XCTAssertTrue(text.contains(T("report.general.quiet")))
+        XCTAssertTrue(text.contains(T("flag.bleeding")))
+    }
+
     func testRedFlagAlwaysMeansEmergency() {
         var session = CheckSession()
         session.flags = ["poison"]
