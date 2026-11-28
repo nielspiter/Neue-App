@@ -93,14 +93,22 @@ An keiner App wird angehalten.
 
 | App | Vorlage-Apps benannt | Vorlagen-Blatt im Soll | Abdeckung (Strang) | Abdeckung (Prüfer) | Größte Lücke |
 |---|---|---|---|---|---|
-| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 68 % | offen | „Angebot prüfen“ als zweiter Einstieg, echte Belege am Preis aus erlaubter Quelle, viele Teile auf einem Foto |
+| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 75 % | offen | „Angebot prüfen“ als zweiter Einstieg, echte Belege am Preis aus erlaubter Quelle, viele Teile auf einem Foto |
 | Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
 | Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 75 % | offen | Rückfrage zum Ergebnis, Namen vor dem Senden abdecken, Fehler im Foto anstreichen; Modell-Entscheidung offen |
 | GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 63 % | offen | Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Tage wechseln |
 | Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
 | Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
 | Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | offen | offen | Zahl fehlt noch |
-| Fundwert | im Soll benannt | ja | offen | offen | Direktvergleich nach Nr. 24 angefragt |
+| Fundwert | im Soll benannt | ja | 79 % | offen | Direktvergleich Nr. 24, Erinnerungen, Wert-Verlauf der Sammlung |
 | Briefklar | Brief verstanden, Levamio, Amtwise, Postklar | ja | 73 % | offen | Rückfragen, Abdecken vor dem Senden, PDF oder Bildschirmfoto statt Kamera (alle Kern) |
 | Wandklar | MoldIQ, RepairLens, „Soll ich lüften?“ | ja | 75 % | offen | Messgerät fotografieren, Rückfrage (Kern), Außenwerte von Hand |
+| Fangbuch | LogIT, AngelStratege, Fangzeit, FishVerify | ja | 92 % | offen | 11 Bundesländer ungeprüft, Direktvergleich Nr. 24, Stand mit Wetter noch ungebaut |
+| Zutatenklar | TagHalal, Halal Check, Halal AI, KosherScan | ja | 93 % | offen | Nachfragen zum Ergebnis, Direktvergleich Nr. 24, Tipper am Gerät messen |
+| Haltungscheck | im Soll benannt | ja | 89 % | offen | Prüfung vor dem Senden (Kern), erste Auswertung je Übung gratis (Kern), Nachfragen und Video-Standbild |
+| Farbsaison | Palette Hunt u. a. | ja | 86 % | offen | Ausschnitt vor dem Senden (Kern), Übergabe an Stilfaden, Direktvergleich Nr. 24 |
+| Leichtraum | Clean AI u. a. | ja | 86 % | offen | Direktvergleich Nr. 24, Plan mit Korrekturen neu auswerten, Familien-Zuhause (später) |
+| Grünteller | Foodnoms, GapPlate, Plant Power | ja | 86 % | offen | Nachfragen zum Ergebnis (Kern), Zutat ergänzen und neu auswerten (Kern), CSV-Export |
+| Lächelcheck | Enamel, WhiteSmile, Tooth Shade Scanner | ja | 85 % | offen | Nachfragen (Kern), Mund-Schablone und Vorher-Foto (Kern-Runde 2), Direktvergleich Nr. 24; Vorsprung gegenüber Enamel fehlt |
+| Rasenrat | RasenCoach, Lawn Dominator, RASN/Rasenfreude | ja | 75 % | offen | Direktvergleich Nr. 24, Regen und Bodentemperatur, Widget und Kalender-Datei |
 | alle übrigen | ja, siehe `docs/branche/funktionen/README.md` | Blatt liegt vor, Übernahme ins Soll offen | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |
