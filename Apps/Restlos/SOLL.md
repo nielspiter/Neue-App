@@ -13,6 +13,25 @@ sind älter als der Code: Der Vorrat-Reiter fehlt auf allen Fotos, und die Fotos
 neue „Ergebnis“ aus `screenshots.txt` gibt es noch nicht. Vorrat, Einkaufsliste und Kochmodus sind deshalb nur am Code
 belegt. Die Fotos zeigen Beispiel-Ergebnisse; echte KI-Qualität (Stufe 2) und Rundgang-Roboter (Stufe 1) fehlen.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle von vierzehn Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Restlos.md`.
+Kennzahl N5 heute: 8 von 13 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+Die Marktdaten sind damit nicht mehr „dünn“: Abschnitt 2 unten ist überholt.
+
+- **Neu aus dem Vergleich:** Direkter Vergleich ist **Foodoholic** (deutsch, 4,8 Sterne bei 1.337 Bewertungen):
+  drei Kühlschrank-Fotos, Zutaten mit Mengen, passende Rezepte, Einkaufsliste, Wochenplan. „Restlos Glücklich“ macht
+  dasselbe im Kleinen; **Namensprüfung vor dem Einreichen nötig.**
+- **Übernehmen (Muss):** Rezepte in zwei Gruppen mit „5 von 6 da“, geordnet nach „rettet am meisten“; Angaben zu
+  Ernährung und Allergien auf dem Gerät nachprüfen; Haltbarkeit frei änderbar; Rezept-Güte mit Testfotos messen.
+- **Übernehmen (Kür):** Einkauf fotografieren füllt den Vorrat; Liste „Das habe ich immer da“; „Kauf Eier, dann gehen
+  drei Gerichte mehr“; Kochmodus mit Menge im Schritt, Timer, Bildschirm bleibt an; Gefrierfach und Vorratsschrank.
+- **Vorsprung, den keiner hat:** Haltbarkeit aus dem Foto geschätzt (Vorrats-Apps verlangen Strichcode und Datum von
+  Hand); Euro-Bilanz je Woche; ehrliche Erklärung „mindestens haltbar“ gegen „zu verbrauchen bis“; kein Konto.
+- **Weglassen:** Strichcode, großer Wochenplaner mit Kalorien, Werbevideos, Wochenabo, Rezepte anderer Nutzer.
+- **Richtung:** als „Reste-Retter“ führen (weniger wegwerfen, Geld sparen), nicht als Koch-App; dort ist Foodoholic
+  voraus.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Haushalte, die weniger wegwerfen wollen: Kühlschrank fotografieren, sehen, was zuerst weg muss, und sofort ein
