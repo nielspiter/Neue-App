@@ -259,3 +259,15 @@
 "csv.date" = "Added on";
 "csv.share" = "My items (table)";
 "csv.export" = "Share as table";
+
+/* Vendly extras */
+"check.edit" = "Edit";
+"check.done" = "Done";
+"stack.search" = "Search item or brand";
+"stale.title" = "Slow seller";
+"stale.body" = "%1$@ has been online for 14 days. Lower it to %2$@?";
+"stale.push.title" = "Online for 14 days";
+"stale.push.body" = "%@ has no buyer yet. A slightly lower price often helps.";
+"profile.evening" = "Evening round at 7 pm";
+"evening.push.title" = "Your evening round";
+"evening.push.body" = "Photograph and list a few items? Your pile is waiting.";

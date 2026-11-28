@@ -11,11 +11,14 @@ struct ListingCheckCard: View {
     let canCorrect: Bool
     @Binding var confirmed: Set<String>
     @Binding var platform: ListingPlatform
+    /// Eigene Änderungen am Entwurf, Schlüssel "<plattform>.title" / "<plattform>.text".
+    @Binding var edits: [String: String]
     let onChange: () -> Void
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
     @State private var copied: String?
+    @State private var editing: String?
 
     private var facts: [CheckedFact] { Selling.factsToConfirm(analysis) }
     private var allConfirmed: Bool { facts.allSatisfy { confirmed.contains($0.id) } }
@@ -44,9 +47,9 @@ struct ListingCheckCard: View {
                     ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                let text = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping)
-                copyBlock(label: T("plan.listing.title"), text: text.title)
-                copyBlock(label: T("plan.listing.text"), text: text.text)
+                let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping)
+                copyBlock(label: T("plan.listing.title"), key: "\(platform.rawValue).title", draft: draft.title)
+                copyBlock(label: T("plan.listing.text"), key: "\(platform.rawValue).text", draft: draft.text)
                 if let copied {
                     Text(copied).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accent)
                 }
@@ -78,11 +81,21 @@ struct ListingCheckCard: View {
         .accessibilityValue(isOn ? T("check.ok") : T("check.tap"))
     }
 
-    private func copyBlock(label: String, text: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
+    private func copyBlock(label: String, key: String, draft: String) -> some View {
+        let text = edits[key] ?? draft
+        let isEditing = editing == key
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 14) {
                 Text(label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                 Spacer()
+                Button {
+                    Haptics.tick()
+                    if isEditing { editing = nil } else { editing = key; if edits[key] == nil { edits[key] = draft } }
+                } label: {
+                    Label(isEditing ? T("check.done") : T("check.edit"), systemImage: isEditing ? "checkmark" : "pencil")
+                        .font(theme.font(.caption, weight: .semibold))
+                }
+                .tint(theme.accent)
                 Button {
                     UIPasteboard.general.string = text
                     Haptics.tick()
@@ -100,10 +113,19 @@ struct ListingCheckCard: View {
                 .disabled(!allConfirmed)
                 .accessibilityLabel(T("plan.copy.a11y", label))
             }
-            Text(text)
-                .font(theme.font(.subheadline))
-                .foregroundStyle(allConfirmed ? .primary : .secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if isEditing {
+                TextEditor(text: Binding(get: { edits[key] ?? draft }, set: { edits[key] = $0 }))
+                    .font(theme.font(.subheadline))
+                    .frame(minHeight: key.hasSuffix(".title") ? 60 : 160)
+                    .scrollContentBackground(.hidden)
+                    .padding(8)
+                    .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            } else {
+                Text(text)
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(allConfirmed ? .primary : .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }

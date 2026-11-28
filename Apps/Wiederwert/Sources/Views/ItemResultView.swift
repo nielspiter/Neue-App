@@ -28,6 +28,7 @@ struct ItemResultView: View {
     @State private var confirmed: Set<String> = []
     @State private var platform: ListingPlatform = .vinted
     @State private var handedOver = false
+    @State private var edits: [String: String] = [:]
     @State private var shareItems: [Any]?
 
     var body: some View {
@@ -92,6 +93,7 @@ struct ItemResultView: View {
                     canCorrect: canReanalyze,
                     confirmed: $confirmed,
                     platform: $platform,
+                    edits: $edits,
                     onChange: { showCorrection = true },
                     onCopied: markCopied
                 )
@@ -178,7 +180,7 @@ struct ItemResultView: View {
             }
             try? context.save()
         }
-        let text = Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping)
+        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping), platform: platform)
         shareItems = Handover.items(title: text.title, text: text.text, photo: image)
         handedOver = true
     }

@@ -137,5 +137,21 @@ final class WiederwertTests: XCTestCase {
                                      Selling.listingPrice(analysis, marketplace: "vinted", strategy: strategy))
         }
     }
+
+    func testStaleSuggestionAfterTwoWeeksNeverBelowQuickPrice() {
+        let listed = Calendar.current.date(byAdding: .day, value: -15, to: .now)
+        XCTAssertNil(Selling.staleSuggestion(stage: .listed, listedAt: .now, askingPrice: 40, quickPrice: 20))
+        XCTAssertEqual(Selling.staleSuggestion(stage: .listed, listedAt: listed, askingPrice: 40, quickPrice: 20), 35)
+        XCTAssertNil(Selling.staleSuggestion(stage: .listed, listedAt: listed, askingPrice: 20, quickPrice: 20))
+        XCTAssertNil(Selling.staleSuggestion(stage: .sold, listedAt: listed, askingPrice: 40, quickPrice: 20))
+    }
+
+    func testOwnEditsWinOverDraft() {
+        let draft = (title: "Entwurf", text: "Text")
+        let edited = Selling.applying(["vinted.title": "Mein Titel"], to: draft, platform: .vinted)
+        XCTAssertEqual(edited.title, "Mein Titel")
+        XCTAssertEqual(edited.text, "Text")
+        XCTAssertEqual(Selling.applying(["vinted.title": "X"], to: draft, platform: .ebay).title, "Entwurf")
+    }
 }
 

@@ -358,3 +358,27 @@ extension Selling {
     }
 }
 
+// MARK: Ladenhüter, eigene Änderungen am Inserat (Vorlagen-Blatt Vendly)
+
+extension Selling {
+    static let staleDays = 14
+
+    /// Vorschlag zum Preissenken, wenn ein Teil seit mindestens 14 Tagen online ist; nie unter dem schnellen Preis.
+    static func staleSuggestion(stage: SaleStage, listedAt: Date?, askingPrice: Double, quickPrice: Double, now: Date = .now) -> Double? {
+        guard stage == .listed, let listedAt, askingPrice > 0,
+              let days = Calendar.current.dateComponents([.day], from: listedAt, to: now).day, days >= staleDays else { return nil }
+        let lower = max(Money.roundedToFriendly(askingPrice * 0.85), Money.roundedToFriendly(quickPrice))
+        return lower < askingPrice ? lower : nil
+    }
+
+    static func staleSuggestion(of item: ClosetItem, now: Date = .now) -> Double? {
+        let quick = item.analysis.map { estimate(for: $0, marketplace: item.marketplace).price(for: .quick) } ?? 0
+        return staleSuggestion(stage: item.stage, listedAt: item.listedAt, askingPrice: item.askingPrice, quickPrice: quick, now: now)
+    }
+
+    /// Titel und Text mit den eigenen Änderungen des Verkäufers (je Plattform), sonst der Entwurf.
+    static func applying(_ edits: [String: String], to listing: (title: String, text: String), platform: ListingPlatform) -> (title: String, text: String) {
+        (edits["\(platform.rawValue).title"] ?? listing.title, edits["\(platform.rawValue).text"] ?? listing.text)
+    }
+}
+

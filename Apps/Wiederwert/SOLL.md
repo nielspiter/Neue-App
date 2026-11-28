@@ -226,6 +226,34 @@ Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-
 | 29 | Teilen-Karte mit Foto und Besonderheit | fehlt |
 | 30 | Sparziel | gebaut |
 
+**Übernahme-Liste nach dem Vorlagen-Blatt des Übersichts-Strangs** (Hauptvorlage Vendly, dazu Bidstitch und Flippr; `docs/branche/funktionen/Wiederwert.md`, Abschnitt „Vorlagen-Blatt“, Zweig cznay1 e38b949; Abläufe aus Store-Fotos, Tipper geschätzt):
+
+| Funktion der Vorlage | Stand bei uns |
+| --- | --- |
+| Inserat-Seite mit Reitern je Plattform, „Kopieren“ je Feld (Vendly) | gebaut |
+| Stift je Feld zum Ändern (Vendly) | gebaut (Ändern je Plattform, Übergabe nimmt die eigene Fassung) |
+| Ein Knopf „Plattform öffnen“, kopiert Text und sichert Fotos (Vendly) | gebaut als „Angaben stimmen – an … übergeben“ (Teilen-Menü mit Foto und Text, Text in der Zwischenablage) |
+| Fotostudio: sauberer Hintergrund (Vendly) | offen (braucht Bildfreistellung, Kern-Wunsch) |
+| Inventar mit drei Zuständen, Suche (Vendly) | gebaut (Stapel: Prüfen, Inserat fertig, Online, Verkauft; Suche nach Teil oder Marke) |
+| Gewinn je Teil, drei Geld-Zahlen (Vendly) | teilweise (Erlös je Teil und Einnahmen; Einkaufspreis bewusst nicht, wir verkaufen Eigenes) |
+| Ziel-Ring (Vendly) | gebaut (Sparziel in Euro) |
+| Abend-Runde (Vendly) | gebaut (Erinnerung um 19 Uhr, im Profil einschaltbar) |
+| Ladenhüter mit Preisvorschlag (Vendly) | gebaut (nach 14 Tagen online: Karte im Stapel und Erinnerung; nie unter dem schnellen Preis) |
+| Wochen-Rückblick (Vendly) | offen |
+| Ratgeber-Reiter (Vendly) | bewusst weggelassen: Tipps stehen je Teil im Ergebnis, ein eigener Reiter lenkt vom Stapel ab |
+| Echtheits-Prüfung mit Begründung, nie Zertifikat (Vendly) | teilweise (Hinweis bei oft gefälschten Marken, Prüfliste fehlt) |
+| Wert mit Belegen und Sicherheitsstufe (Bidstitch) | teilweise (Spanne, Sicherheit mit Grund, „weil“-Zeile; keine echten Vergleichsverkäufe) |
+| Sammlung mit Gesamtwert (Bidstitch) | gebaut |
+| Ergebnis als Karte teilen (Bidstitch) | offen |
+| Viele Teile aus einem Foto (Flippr) | offen (Stapel nacheinander gebaut) |
+| Treffer bestätigen oder ändern, neu rechnen (Flippr) | gebaut |
+| Export als Tabelle (Flippr) | gebaut |
+| Menü mit Plus in der Mitte (Vendly) | gebaut (Kern-Menüleiste mit Knopf in der Mitte) |
+| Start mit zwei Knöpfen „Wert und Inserat“ / „Angebot prüfen“ | teilweise (ein Knopf; „Angebot prüfen“ kommt mit der Zusammenlegung) |
+
+**Abdeckung:** 11 gebaut, 5 teilweise, 4 offen, 1 bewusst weggelassen. Gezählt ohne die weggelassene Zeile: (11 + 5 × 0,5) / 20 = **68 %**.
+**Größte Lücken:** 1. „Angebot prüfen“ als zweiter Einstieg (Zusammenlegung mit Kaufradar), 2. echte Belege am Preis (nur aus erlaubter Quelle), 3. viele Teile aus einem Foto.
+
 **Weggelassene Nachteile:** Bezahlschranke ohne Gratis-Ergebnis, Wochenabo, Zusatzkäufe, scheingenaue Zahlen, Echtheits-Urteil, langer Fragebogen vor dem Nutzen, Feed und Konto.
 
 **Eigenes obendrauf:** Preis nach Geduld, Stapel mit 4 Tippern bis zur Übergabe, Versandart und Plattform gemerkt, jede Angabe vom Verkäufer bestätigt, alles nur auf dem iPhone.

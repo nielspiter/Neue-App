@@ -259,3 +259,15 @@
 "csv.date" = "Erfasst am";
 "csv.share" = "Meine Teile (Tabelle)";
 "csv.export" = "Als Tabelle teilen";
+
+/* Vendly-Drumherum */
+"check.edit" = "Ändern";
+"check.done" = "Fertig";
+"stack.search" = "Teil oder Marke suchen";
+"stale.title" = "Ladenhüter";
+"stale.body" = "%1$@ ist seit 14 Tagen online. Auf %2$@ senken?";
+"stale.push.title" = "Seit 14 Tagen online";
+"stale.push.body" = "%@ hat noch keinen Käufer. Ein etwas niedrigerer Preis hilft oft.";
+"profile.evening" = "Abend-Runde um 19 Uhr";
+"evening.push.title" = "Deine Abend-Runde";
+"evening.push.body" = "Ein paar Teile fotografieren und einstellen? Dein Stapel wartet.";

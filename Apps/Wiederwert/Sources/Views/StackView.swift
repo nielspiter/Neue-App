@@ -10,8 +10,15 @@ struct StackView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
     let onScan: () -> Void
+    @State private var search = ""
 
-    private var groups: [StackGroup] { Selling.stack(items) }
+    private var filtered: [ClosetItem] {
+        let query = search.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return items }
+        return items.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.brand.localizedCaseInsensitiveContains(query) }
+    }
+    private var groups: [StackGroup] { Selling.stack(filtered) }
+    private var stale: [ClosetItem] { items.filter { Selling.staleSuggestion(of: $0) != nil } }
     private func count(_ status: StackStatus) -> Int { items.filter { Selling.stackStatus(of: $0) == status }.count }
 
     var body: some View {
@@ -19,6 +26,23 @@ struct StackView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     hero
+                    if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
+                        NavigationLink { StackItemView(item: item) } label: {
+                            Card(padding: 14) {
+                                HStack(spacing: 12) {
+                                    ItemThumb(data: item.photo, size: 44)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(T("stale.title")).font(theme.font(.caption, weight: .bold)).foregroundStyle(.orange)
+                                        Text(T("stale.body", item.title, Money.format(lower, currency: item.analysis?.price.normalized.currency ?? "EUR")))
+                                            .font(theme.font(.subheadline)).multilineTextAlignment(.leading)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    Spacer(minLength: 0)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
                     if items.isEmpty {
                         Card {
                             VStack(alignment: .leading, spacing: 8) {
@@ -45,6 +69,7 @@ struct StackView: View {
             }
             .screenBackground()
             .navigationTitle(T("stack.title"))
+            .searchable(text: $search, prompt: T("stack.search"))
             .toolbar {
                 if !items.isEmpty {
                     ToolbarItem(placement: .topBarLeading) {
@@ -134,6 +159,7 @@ struct StackItemView: View {
     @State private var confirmed: Set<String> = []
     @State private var platform: ListingPlatform = .vinted
     @State private var shareItems: [Any]?
+    @State private var edits: [String: String] = [:]
 
     private var price: Double? {
         guard showPrice else { return nil }
@@ -159,6 +185,7 @@ struct StackItemView: View {
                         canCorrect: false,
                         confirmed: $confirmed,
                         platform: $platform,
+                        edits: $edits,
                         onChange: {},
                         onCopied: markReady
                     )
@@ -168,7 +195,7 @@ struct StackItemView: View {
                         lastPlatform = platform.rawValue
                         item.marketplace = platform.rawValue
                         markReady()
-                        let text = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping)
+                        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping), platform: platform)
                         shareItems = Handover.items(title: text.title, text: text.text, photo: item.photo.flatMap(UIImage.init(data:)))
                     } label: {
                         Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
@@ -182,6 +209,13 @@ struct StackItemView: View {
                         item.stage = .listed
                         item.listedAt = .now
                         try? context.save()
+                        let title = item.title
+                        let id = "stale-\(item.id.uuidString)"
+                        Task {
+                            guard await Reminders.requestPermission() else { return }
+                            await Reminders.scheduleOnce(id: id, afterDays: Selling.staleDays,
+                                                         title: T("stale.push.title"), body: T("stale.push.body", title))
+                        }
                     } label: {
                         Label(T("stack.online"), systemImage: "megaphone.fill")
                     }
