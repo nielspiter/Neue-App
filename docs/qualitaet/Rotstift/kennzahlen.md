@@ -1,6 +1,6 @@
 # Kennzahlen Rotstift
 
-Stand: 2026-11-28 18:52 UTC. 7 von 16 gemessen, 5 unter der Schwelle.
+Stand: 2026-11-28 19:19 UTC. 7 von 16 gemessen, 5 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
@@ -20,4 +20,4 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
 | Bild-Ähnlichkeit zur ähnlichsten Schwester-App | noch nicht gemessen | < 90 % (vorläufig) | offen | Grenzwert nach erster Messung festlegen |
-| Gleiche Sätze wie die ähnlichste Schwester-App | 1 % (mit Haarbild) | < 15 % (vorläufig) | erfüllt |  |
+| Gleiche Sätze wie die ähnlichste Schwester-App | 1 % (mit Gruenteller) | < 15 % (vorläufig) | erfüllt |  |
