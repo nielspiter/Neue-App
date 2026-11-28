@@ -57,7 +57,7 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 CheckResultView(
-                    images: scan.images,
+                    images: ScreenshotSupport.shotImages ?? scan.images,
                     analysis: scan.output,
                     session: session,
                     pet: pet(for: session),

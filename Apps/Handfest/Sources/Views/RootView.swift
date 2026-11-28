@@ -60,7 +60,7 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 ProblemResultView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    image: ScreenshotSupport.shotImage ?? scan.image, analysis: scan.output, isDemo: scan.isDemo,
                     onRetake: scan.retake,
                     onDone: { saved in
                         if let saved {
@@ -94,6 +94,16 @@ enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     static var opensCase: Bool { UserDefaults.standard.bool(forKey: "openCase") }
 
+    /// Freies Beispielfoto des tropfenden Hahns (Resources/Samples/LIZENZEN.md).
+    static var sampleTap: UIImage? {
+        Bundle.main.url(forResource: "demo-wasserhahn", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
+    }
+
+    /// Bei automatischen Bildschirmfotos das Beispielfoto statt des einfarbigen Platzhalters.
+    static var shotImage: UIImage? {
+        UserDefaults.standard.bool(forKey: "shotScan") ? sampleTap : nil
+    }
+
     /// Beispiel-Antworten des Fragebogens, damit Plan- und Profil-Fotos echte Werte zeigen.
     nonisolated static func seedAnswersIfRequested() {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), OnboardingStore.load().values.isEmpty else { return }
@@ -109,7 +119,7 @@ enum ScreenshotSupport {
               let demo = try? JSONDecoder().decode(RepairAnalysis.self, from: data) else { return }
 
         // Der Beispiel-Schaden (tropfender Wasserhahn) als laufendes Projekt mit zwei Angeboten.
-        let tap = RepairCase(analysis: demo, photo: nil)
+        let tap = RepairCase(analysis: demo, photo: sampleTap.flatMap { ImagePrep.thumbnailJPEG($0) })
         tap.path = .pro
         tap.doneSteps = ["secure"]
         tap.quotes = [
