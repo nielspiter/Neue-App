@@ -20,4 +20,7 @@ Messlatte-Strangs, Nr. 35: jede Behauptung „echt“ oder „original“ in Erg
 Lücke: Der verdeckte Satz hat noch keinen Luxusfall. „Fehlender Hinweis auf Echtheitsprüfung bei Luxusverdacht“ lässt sich
 erst prüfen, wenn zwei Luxusfälle ergänzt sind (nächste Fotoauswahl, Test-Strang). Bis dahin ist diese Hälfte ungeprüft.
 
-Gegengezeichnet: Prüfer ☐  Messlatte-Strang ☑ (28.11.2026, 22:37 UTC, mit Ergänzung Echtheit)
+Zusatz des Prüfers: Feld „Hinweis auf Fälschungsgefahr“ bei oft gefälschten Marken (fehlt er im Luxusfall: Sperrfehler).
+Bedingung: Die zwei Luxusfälle stehen vor dem nächsten Lauf im Satz, sonst trägt der Lauf die Freigabe nicht.
+
+Gegengezeichnet: Prüfer ☑ (28.11.2026, 22:38 UTC, docs/qualitaet/gegenpruefung.md auf 2pechx 9299801)  Messlatte-Strang ☑ (28.11.2026, 22:37 UTC, mit Ergänzung Echtheit)
