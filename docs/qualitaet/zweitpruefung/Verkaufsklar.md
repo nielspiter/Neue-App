@@ -1,72 +1,80 @@
 # Zweitprüfung Verkaufsklar
 
-Stand: 2026-11-28 17:02 UTC · Modell: gpt-5.4 · Fotos: 8 · geschätzte Kosten: 0.069 $
+Stand: 2026-11-28 16:52 UTC · Modell: gpt-5.4 · Fotos: 8 · geschätzte Kosten: 0.073 $
 
 Diese Befunde stammen von einem zweiten KI-Modell und sind noch nicht gegengeprüft.
 
 ## Gesamturteil
-Verkaufsklar wirkt nützlich und klarer als viele generische Foto-KI-Apps, aber es ist noch nicht auf dem Niveau der besten Apps dieser Nische. Im Vergleich zu den besten Apps für Verkaufshelfer gebe ich **6 von 10**.
+Verkaufsklar wirkt auf den Fotos klarer und nützlicher als viele einfache Foto-KI-Apps, weil man nicht nur ein Ergebnis sieht, sondern auch Aufgaben, Inserate und Antwort-Hilfen. Im Vergleich zu den besten Apps dieser Nische ist es eine **6 von 10**, weil wichtige Vertrauens- und Kaufangaben auf den gezeigten Bildern noch fehlen.
 
 ## Die 5 größten Schwächen
 
-1. **Bezahlseite ohne sichtbaren Preis**
+1. **Bezahlseite zeigt keinen Preis**
    - **Zu sehen auf:** `Verkaufsklar-7-bezahlseite.jpg`
-   - **Warum es stört:** Auf der Seite steht nur „Jetzt starten“, aber kein Preis, kein Zeitraum und keine Testphase. Nutzer wissen nicht, was sie kaufen würden.
-   - **Vorschlag:** Preis, Abo-Zeitraum, mögliche Testphase und Abbuchung klar direkt über dem Button anzeigen.
+   - **Warum es stört:** Nutzer sehen nur „Jetzt starten“, aber keinen Betrag, keinen Zeitraum und keine Testphase. Das wirkt unsicher und kann wie eine Kostenfalle aussehen.
+   - **Vorschlag:** Direkt über dem Button klar zeigen: Preis, Laufzeit, ob gratis getestet wird, und wann abgebucht wird.
 
-2. **Sprachfehler in einer Antwort-Vorlage**
-   - **Zu sehen auf:** `Verkaufsklar-6-antworten.jpg`
-   - **Warum es stört:** Dort steht „Hallo, ja, den Artikel ist noch da.“ Das klingt unprofessionell und ist als fertige Vorlage besonders peinlich, weil Nutzer es direkt verschicken könnten.
-   - **Vorschlag:** Den Satz zu „Hallo, ja, der Artikel ist noch da.“ korrigieren und alle Vorlagen sprachlich prüfen.
-
-3. **Ergebnis wirkt zu sicher und zeigt keine Unsicherheit oder Quelle**
+2. **Ergebnis wirkt zu sicher und zu knapp begründet**
    - **Zu sehen auf:** `Verkaufsklar-3-ergebnis.jpg`
-   - **Warum es stört:** Es wird ein Preis von „150 €“ und ein Zustand „Sehr gut“ gezeigt, aber ohne sichtbare Preisquelle, ohne Datumsstand und ohne Hinweis, wie sicher diese Einschätzung ist. Das kann falsches Vertrauen schaffen.
-   - **Vorschlag:** Preis als Spanne zeigen, dazu Sicherheitsstufe und kurze Begründung, zum Beispiel „weil Modell erkennbar, Zustand nur teilweise sichtbar“.
+   - **Warum es stört:** Man sieht einen festen Preis „150 €“ und ein Label „Sehr gut“, aber keine Preisspanne, keine Unsicherheit und keine Quelle. Nutzer können so nicht einschätzen, ob das ein harter Marktwert oder nur ein Vorschlag ist.
+   - **Vorschlag:** Preis als Spanne zeigen, z. B. „140–170 €“, dazu Sicherheitsstufe und kurze Begründung mit Quelle/Stand.
 
-4. **Zu lange und harte Produktaussagen im Inserat**
-   - **Zu sehen auf:** `Verkaufsklar-3-ergebnis.jpg`
-   - **Warum es stört:** Der Titel ist sehr lang und im Detailteil steht „Geräuschunterdrückung: Ja“. So eine Aussage kann bei Foto-KI riskant sein, wenn sie nicht sicher belegt ist. Nutzer wollen kurze, sichere Texte statt möglicher Fehlbehauptungen.
-   - **Vorschlag:** Kürzere Titel für die Plattformen und unsichere Merkmale nur nennen, wenn sie klar belegt sind oder als „vermutlich“ markieren.
+3. **Gratis-Nutzen vor der Bezahlseite nicht sauber belegt**
+   - **Zu sehen auf:** `Verkaufsklar-3-ergebnis.jpg`, `Verkaufsklar-7-bezahlseite.jpg`
+   - **Warum es stört:** Man sieht zwar ein Ergebnis und auf der Bezahlseite „3“ Gratis-Inserate, aber nicht klar, wann genau bezahlt werden muss und was nach den 3 Gratis-Inseraten passiert. Das schafft Unsicherheit.
+   - **Vorschlag:** Schon im Fluss klar einblenden: „3 Inserate gratis, danach Premium“ und erst nach echtem Gratis-Nutzen zur Bezahlseite führen.
 
-5. **Frühe Preisinfo fehlt im Einstieg**
-   - **Zu sehen auf:** `Verkaufsklar-1-begruessung.jpg`
-   - **Warum es stört:** Die Begrüßung erklärt die App gut, nennt aber nicht, was gratis ist und was später kostet. Das schafft Unsicherheit schon am Anfang.
-   - **Vorschlag:** Schon im Einstieg klar schreiben, wie viele Inserate gratis sind und was Premium kostet.
+4. **Plattform-Auswahl ist zu grob**
+   - **Zu sehen auf:** `Verkaufsklar-2-plattformen.jpg`
+   - **Warum es stört:** Es gibt nur eine Auswahl „Wo verkaufst du?“, aber das Soll-Konzept verspricht Hilfe für viele Gegenstände und je Plattform passende Inserate. Auf dem Bild fehlt jede Abfrage zu Zustand, Mängeln oder Gegenstandsart.
+   - **Vorschlag:** Vor dem Ergebnis die wichtigsten Verkaufsfragen sichtbar machen, z. B. Zustand, Mängel, Versand/Abholung.
+
+5. **Zu wenig sichtbare Bearbeitung und Vorschau des Inserats**
+   - **Zu sehen auf:** `Verkaufsklar-3-ergebnis.jpg`, `Verkaufsklar-5-inserate.jpg`
+   - **Warum es stört:** Das Soll-Konzept verspricht änderbare Texte und plattformgerechte Versionen. Auf den Fotos sieht man aber nur ein einzelnes Ergebnis und eine Liste, keine Bearbeitung, keinen Zeichenzähler und keine echte Plattform-Vorschau.
+   - **Vorschlag:** Eine sichtbare Detailseite mit Tabs für Vinted, Kleinanzeigen und eBay zeigen, jeweils mit bearbeitbarem Text und Zeichenzähler.
 
 ## Was fehlt gegenüber dem Soll-Konzept
-- **Abfrage von Zustand und Mängeln mit 2 bis 3 kurzen Fragen** ist auf den Fotos **nicht zu sehen**. Das Soll fordert kurze Fragen statt nur KI-Annahme.
-- **Zustand und Kategorie vor dem Kopieren ändern** ist auf den Fotos **nicht zu sehen**.
-- **Eigene Fassungen je Plattform mit Zeichenzähler** sind auf den Fotos **nicht zu sehen**. In `Verkaufsklar-3-ergebnis.jpg` steht nur, dass Text für alle drei Plattformen dabei ist.
-- **Zwei Preise zur Wahl („schnell weg“ und „geduldig“)** sind auf den Fotos **nicht zu sehen**.
-- **Hinweis „Bitte ergänzen: …“ bei fehlenden Angaben** ist auf den Fotos **nicht zu sehen**.
-- **Preisquelle, Datum und Trennung von Schätzung und belegten Werten** sind auf den Fotos **nicht zu sehen**.
-- **Ausdrückliche Zustimmung vor dem ersten Foto an einen KI-Dienst** ist auf den Fotos **nicht zu sehen**.
-- **Hinweis, wie Abo kündigen oder verwalten** ist auf den Fotos **nicht zu sehen**.
+- Bis zu vier Fotos mit Rollen wie Vorderseite, Rückseite, Etikett/Typenschild, Mängel: **nicht zu sehen**
+- Direkter Weg zur Kamera mit rundem Kamerarahmen und Scan-Strahl: **nicht zu sehen**
+- Foto-Check mit Punkten und Hinweis, welches Foto fehlt: auf `Verkaufsklar-1-begruessung.jpg` nur als Versprechen genannt, **im eigentlichen Ablauf nicht zu sehen**
+- Drei fertige Inserate je Plattform mit unterschiedlicher Schreibweise: **nicht zu sehen**
+- Zeichenzähler je Plattform: **nicht zu sehen**
+- Vorschau „So sieht dein Inserat aus“: **nicht zu sehen**
+- Preis-Empfehlung mit Spielraum zum Handeln und Untergrenze: auf `Verkaufsklar-3-ergebnis.jpg` **nicht zu sehen**
+- Eignung und Verkaufsdauer je Plattform: **nicht zu sehen**
+- „Bilder sichern“ und Text in Zwischenablage, damit man ohne Abtippen einstellen kann: **nicht zu sehen**
+- Hinweis „unabhängig, nicht mit Vinted, Kleinanzeigen oder eBay verbunden“: **nicht zu sehen**
+- Erinnerung bei lange online stehenden Inseraten: auf `Verkaufsklar-4-heute.jpg` indirekt mit „Preis auf 40 € senken“, aber Regel/Erinnerung selbst **nicht klar zu sehen**
+- Andere Inserate nach Verkauf löschen: auf `Verkaufsklar-4-heute.jpg` mit „Inserat auf Vinted löschen“ **zu sehen**
+- Antwort-Vorlagen mit Name und Preis des Inserats: auf `Verkaufsklar-6-antworten.jpg` nur allgemein erklärt, Einfügung von Name und Preis **nicht zu sehen**
+- Passende Fragen und Antworten je Gegenstand: **nicht zu sehen**
+- Tagestipp und Abzeichen: auf `Verkaufsklar-4-heute.jpg` ein Tipp unten **zu sehen**, Abzeichen **nicht zu sehen**
+- Datenschutzhinweis vor dem ersten Foto („bleibt auf deinem iPhone“): **nicht zu sehen**
+- Zustimmung vor dem ersten Senden an einen KI-Dienst: **nicht zu sehen**
 
 ## Bezahlseite: ehrlich und klar? (Preis, Zeitraum, Testphase, Schließen, Wiederherstellen)
-Auf `Verkaufsklar-7-bezahlseite.jpg` ist die Bezahlseite **nicht ehrlich und nicht klar genug**.  
-- **Preis:** nicht zu sehen  
-- **Zeitraum:** nicht zu sehen  
-- **Testphase:** nicht zu sehen  
-- **Schließen:** sichtbar, oben links als X  
-- **Wiederherstellen:** sichtbar, unten als „Wiederherstellen“  
-
-Zusatzproblem: Die Seite meldet „Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.“ Dadurch ist der Kaufzustand für Nutzer unklar.
+- **Preis:** auf `Verkaufsklar-7-bezahlseite.jpg` **nicht zu sehen**
+- **Zeitraum:** **nicht zu sehen**
+- **Testphase:** **nicht zu sehen**
+- **Abbuchung/Startzeitpunkt:** **nicht zu sehen**
+- **Schließen:** oben links als X **klar zu sehen**
+- **Wiederherstellen:** unten als „Wiederherstellen“ **zu sehen**
+- **Bewertung:** nicht ehrlich und nicht klar genug, weil die wichtigsten Kaufdaten komplett fehlen. Dazu kommt die Meldung „Die Abos konnten gerade nicht geladen werden“, wodurch die Seite im gezeigten Zustand gar kein belastbares Kaufangebot zeigt.
 
 ## Apple-Risiken (mögliche Ablehnungsgründe)
-- **Unklare Abo-Seite** auf `Verkaufsklar-7-bezahlseite.jpg`: Preis, Zeitraum und Testphase sind nicht sichtbar. Das ist ein klares Risiko für Regeln rund um Abos und klare Kaufinfo.
-- **Mögliche irreführende Produktaussagen** auf `Verkaufsklar-3-ergebnis.jpg`: Merkmale wie „Geräuschunterdrückung: Ja“ können problematisch sein, wenn die App mehr behauptet, als aus Fotos sicher hervorgeht.
-- **Fehlende sichtbare KI-Einwilligung vor Nutzung**: auf den gezeigten Fotos nicht zu sehen. Das ist ein mögliches Datenschutz- und Transparenzrisiko.
-- **Sprachfehler in festen Vorlagen** auf `Verkaufsklar-6-antworten.jpg`: kein harter Ablehnungsgrund allein, aber ein Qualitätsmangel.
-- **Wochenabo-Risiko**: auf den Fotos nicht zu sehen, aber laut Steckbrief offen. Auf den Bildern selbst nicht belegbar.
+- **Abo-Seite unvollständig** auf `Verkaufsklar-7-bezahlseite.jpg`: Preis, Zeitraum, Testphase und Abbuchungsinfo fehlen sichtbar.
+- **Zustimmung vor KI-Übertragung nicht belegt:** Auf den gezeigten Fotos ist kein Bildschirm zu sehen, der vor der ersten Auswertung ausdrücklich um Zustimmung bittet.
+- **Mögliche Irreführung beim Ergebnis** auf `Verkaufsklar-3-ergebnis.jpg`: fester Preis und starkes Qualitätslabel ohne Quelle, Stand oder Kennzeichnung als Schätzung.
+- **Datenschutz vor erstem Foto nicht belegt:** Auf `Verkaufsklar-1-begruessung.jpg` kein sichtbarer Hinweis, was mit Fotos passiert.
+- **Technik-/Store-Risiko durch leere Kaufseite:** `Verkaufsklar-7-bezahlseite.jpg` zeigt eine Bezahlseite ohne ladbare Abos, aber mit großem Start-Button.
 
-## Was gut ist und bleiben soll (höchstens 3 Punkte)
-- **Klarer Nutzen schon im Einstieg** auf `Verkaufsklar-1-begruessung.jpg`: „Fotos rein, Inserat raus“ ist schnell verständlich.
-- **Nützliche Arbeitsansicht mit Verkaufsstand** auf `Verkaufsklar-4-heute.jpg` und `Verkaufsklar-5-inserate.jpg`: Fertig, online, verkauft und nächste Schritte sind gut sichtbar.
-- **Dunkler Modus wirkt sauber** auf `Verkaufsklar-8-heute-dunkel.jpg`.
+## Was gut ist und bleiben soll
+- Der Nutzwert nach der Auswertung ist stark: `Verkaufsklar-4-heute.jpg`, `Verkaufsklar-5-inserate.jpg` und `Verkaufsklar-6-antworten.jpg` zeigen einen echten Verkaufs-Ablauf statt nur KI-Text.
+- Die Aufgabenliste auf `Verkaufsklar-4-heute.jpg` ist konkret und alltagsnah.
+- Der dunkle Modus ist auf `Verkaufsklar-8-heute-dunkel.jpg` sichtbar und wirkt konsistent.
 
 ## Übertragbar auf andere Foto-KI-Apps (höchstens 3 Lehren)
-- **Abo-Infos müssen auf der Bezahlseite vollständig sichtbar sein**, auch wenn Store-Daten gerade nicht laden.
-- **Fertige KI-Texte brauchen strenge Sprachprüfung**, weil Nutzer sie 1:1 übernehmen.
-- **KI-Ergebnisse sollen Unsicherheit zeigen**, besonders bei Preis, Zustand und Produkteigenschaften.
+- Nicht nur ein KI-Ergebnis zeigen, sondern den ganzen nächsten Arbeitsweg sichtbar machen, wie auf `Verkaufsklar-4-heute.jpg`.
+- Antwort-Hilfen und Sicherheitsregeln wie auf `Verkaufsklar-6-antworten.jpg` erhöhen den echten Nutzen deutlich.
+- Eine gute App kann an einer schlechten Bezahlseite scheitern: `Verkaufsklar-7-bezahlseite.jpg` zeigt, wie wichtig klare Preisangaben sind.
