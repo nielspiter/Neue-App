@@ -1,0 +1,212 @@
+# Soll-Konzept: Fundwert
+
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 76 von 100 (A 25,7 + B 15,0 + Soll 35,6), Selbstbewertung
+am Code und an den Bildschirmfotos, streng nach `docs/MESSLATTE.md`. Zweitprüfung steht aus.
+
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand des Codes: Sammelzweig `319e6f0`, 10 Bildschirmfotos in `docs/screenshots`
+
+Regel der Prüfung: „erfüllt“ gibt es nur mit Beleg (Bildschirmfoto, Test, Messwert). Was nur im Code steht, obwohl ein
+Foto oder eine Messung möglich wäre, zählt als „teilweise“ (Messlatte 2.0, Belegstufe). Nur diese Zahl zählt für die
+Übersicht. Nach jeder Runde wird neu geprüft.
+
+**Geprüfte Punktzahl: 58,2 von 100** (Selbstbewertung: 76) · Teil A 23,8 (25 von 42) · Teil B 10,0 (4 von 8) · Eigenes Soll 24,4 (22 von 36)
+
+Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+
+| Punkt | Geprüft | Grund |
+| --- | --- | --- |
+| A1, A8, A14, A16, A18, P1, P5, P6, V4 | erfüllt | an Fotos zu sehen (3 gratis, „Erkannt an“, „Datiert nach“, „Als Nächstes“, Bestandsliste frei, 2 Seiten Fragen) |
+| A3, A4 ⛔ | teilweise | Foto der Bezahlseite ohne Preis („Abos konnten nicht geladen werden“) |
+| A7, P2 | teilweise | Im Soll: „keine einzelne Wertzahl“. Im Foto Flohmarkt steht „180 € Wertvorsprung“, im Ergebnis „um 1890“. Die Wert-Spanne selbst ist im Ergebnis-Foto nicht zu sehen (unterhalb) |
+| A11, B5.2, P4 | teilweise | „Angaben ergänzen“ nur im Code, kein Foto, nicht im Ergebnis |
+| A12 ⛔, F3 | teilweise | Foto: „Meissen … Bestimmung: sicher“ und am Flohmarkt „Schnäppchen. Zugreifen lohnt sich.“ Meissen-Marken werden sehr oft nachgemacht. „Sicher“ plus Kaufaufforderung wirkt wie eine Echtheitsaussage, obwohl weiter unten das Gegenteil steht |
+| A13, B5.1 | teilweise | keine Preisquelle, kein Stand; Text „Was Privatleute heute realistisch bekommen“ behauptet mehr, als eine KI-Schätzung hergibt |
+| A17 | teilweise | Satz vor der Kamera nur im Code; „dort nicht gespeichert“ ist zu absolut |
+| A19 ⛔ | teilweise | Knopf „Stück einschätzen“ verdeckt Zeilen und Preise (Sammlung, Flohmarkt, Start); dunkler Modus: rote Zahl und Link kaum lesbar |
+| A21 ⛔ | offen | kein Zustimmungs-Bildschirm |
+| B5.3, B5.4 | teilweise | Kaufpreis und Neuwert fehlen; Export nur als Text |
+| V1, V2, P8 | teilweise | zwei Stufen, zwei Preise und Gutachter-Karte sind in keinem Foto zu sehen |
+| V3 | teilweise | Foto zeigt das Urteil, aber ohne Sicherheitsstufe |
+| F1, F4 | teilweise | keine Testfotos |
+| F2 | teilweise | Entscheidung „Versichern“ auf Grundlage einer KI-Schätzung, obwohl das Soll Versicherungswerte ausschließt |
+| F5 | teilweise | „Geschätzter Gesamtwert 890–1.960 €“ ist groß und golden der Blickfang der Startseite und ein Verkaufsargument der Bezahlseite |
+
+**Die drei wichtigsten Mängel**
+1. „Bestimmung: sicher“ bei Meissen und „Schnäppchen, zugreifen“: Die App drängt zum Kauf auf Basis eines Fotos. Das ist der Fehler der Konkurrenz (überhöhte Werte) in neuer Form.
+2. Der Vorsprung (zwei Sicherheitsstufen, zwei Preise, Gutachter-Hinweis) ist in keinem Foto belegt und nie mit Testfotos geprüft (Alltagsware, Nachbau).
+3. Schwebender Knopf verdeckt Inhalte; Bezahlseite ohne sichtbaren Preis.
+
+
+Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Fundwert“ und „Gruppenübergreifende Lehren“.
+Steckbrief: `docs/WELLE2.md`, Zeile 15. Gruppe der Messlatte: B5. Übernommen aus der Bauvorgabe `docs/soll/Fundwert.md`
+(Abschnitte 1 bis 9 unverändert bis auf die Spalte „Stand“).
+
+**Datenlage:** gut belegt (vier Store-Seiten und zwei Vergleichsartikel geöffnet). Aber: fast alles ist US-Sicht,
+Reddit fehlt, und beide Vergleichsartikel stammen von Anbietern, die selbst verkaufen.
+
+## 1. Für wen und wofür (ein Satz)
+
+Für Menschen in Deutschland, Österreich und der Schweiz, die auf dem Flohmarkt, bei einer Haushaltsauflösung oder
+im Erbe ein altes Stück vor sich haben und wissen wollen: Was ist das, wie sicher ist das, was ist es ehrlich
+wert, und lohnt sich Kaufen, Verkaufen oder ein Gutachter.
+
+## 2. Die drei stärksten Konkurrenten
+
+| App | Größte Stärke | Größte Schwäche |
+| --- | --- | --- |
+| Curio - Antique Identifier (4,8 bei 17.000 Bewertungen, US) | Erkennung gilt als treffsicher und schnell; erste Scans frei; Entwickler antwortet auf Bewertungen | Werte „way over blown“; ordnet trotz sichtbarer Marke falsch zu, weil man nichts eintippen kann; Fehler, wenn man die App während der Analyse verlässt |
+| Antique Identifier - Relic (4,7 bei 8.300 Bewertungen, US) | Erkennt laut Nutzern Stücke, an denen andere scheitern | Werte „bonkers“ gegenüber eBay; Wochenabo 5,99 $, Ärger über 129 $ nach vergessener Testphase; alles nur mit Abo |
+| WorthPoint / Kovels (Bewertung nicht gefunden) | Echte Auktions- und Verkaufsdaten | Teuer (WorthPoint 26,99 $ im Monat), Nachschlagewerk statt Foto-Erlebnis |
+
+Der kostenlose Maßstab ist Google Lens: findet ähnliche Bilder, zeigt aber nur Angebotspreise aus Shops.
+Eine deutsche App mit eigenem Profil wurde nicht gefunden. Die größte Lücke laut Bericht: Keine gesehene App
+erklärt den Wert nachvollziehbar (welcher Markt, wie sicher), und es fehlt ein ernsthaftes Angebot in Euro.
+
+## 3. Pflicht (ohne das wirkt die App unfertig)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P1 | Erkennung von Art, Epoche, Stil und Herkunft, jede Angabe mit „woran erkannt“ | Ergebnis-Foto: je Angabe ein kurzer Grund, der sich auf Sichtbares im Bild bezieht | erfüllt. „Erkannt an“ (`IdentityNote`), „Datiert nach“, Grundlage der Spanne, Echtheits-Anzeichen, „warum“ je Merkmal |
+| P2 | Wert als Spanne in Euro, nie eine Einzelzahl | Ergebnis-Foto: „von … bis … €“; im ganzen Ergebnis keine einzelne Wertzahl | erfüllt. Nur Spannen; die Einzelzahl „realistisch etwa“ und die Kern-Preisleiste mit Mittelwert sind aus dem Ergebnis entfernt (`ValueRange`, `AskingBar`) |
+| P3 | Geführte Zusatzfotos: Gesamtansicht, Marke oder Signatur, Unterseite, Schäden | Rundgang: Die App fragt gezielt nach bis zu vier Fotos und sagt, was auf jedem zu sehen sein soll | erfüllt. Hauptfoto plus drei geführte Zusatzfotos (Marke/Signatur, Unterseite, Schaden) mit Hinweis je Foto (`Recipe.swift`) |
+| P4 | Eigenes Wissen eingeben (Marke, Stempel, Material, Maße) und neu auswerten | Rundgang: Feld ausfüllen, Ergebnis ändert sich sichtbar und nennt die Eingabe als Grund | erfüllt. „Du weißt mehr? Angaben ergänzen“ in der Sammlung, neue Einschätzung mit gespeicherten Fotos, Rezept nennt die Eingabe im Grund (`RefineSheet.swift`, `owner_facts`). Im Ergebnis direkt nach dem Foto noch nicht |
+| P5 | Sammlung der eigenen Funde mit Foto, Datum und Ergebnis | Foto der Sammlung; Eintrag lässt sich öffnen, ändern und löschen | erfüllt. Sammlung mit Foto, Datum, Spanne; öffnen, Notizen ändern, neu einschätzen, löschen |
+| P6 | Mehrere Gratis-Auswertungen vor der Bezahlseite | Rundgang ohne Kauf bis zum vollen Ergebnis, mindestens einmal | erfüllt. 3 gratis, auch im Flohmarkt-Modus; Einstieg direkt zur Kamera |
+| P7 | Die Auswertung geht nicht verloren, wenn man die App kurz verlässt | Test: während der Analyse zur Startseite und zurück; Ergebnis erscheint oder es kommt eine klare Meldung mit „Noch einmal“ | teilweise. Liegt im Kern (`ScanFlow.swift`), nicht im Rundgang geprüft |
+| P8 | Klare Ansage „ab hier lohnt ein Gutachter“ | Bei hoher Spanne oder Stufe „unklar“ steht der Hinweis im Ergebnis, nicht im Kleingedruckten | erfüllt. Gutachter-Karte im Ergebnis ab 500 €, bei hohem Nachbau-Risiko oder Wert „unklar“; Empfehlung „Vor einem Verkauf: … fragen“ |
+
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V1 | Zwei getrennte Sicherheitsstufen: eine für „Was ist es?“, eine für „Was ist es wert?“ | Ergebnis-Foto zeigt beide Stufen (sicher / wahrscheinlich / unklar); gut erkannt und trotzdem unklarer Wert ist möglich | erfüllt. Zwei Abzeichen „Bestimmung“ und „Wert“ (`CertaintyTag`) |
+| V2 | Zwei Preise nebeneinander: „Flohmarkt und Privatverkauf“ und „Händler und Auktion“, mit dem Satz, dass Angebotspreise keine Verkaufspreise sind | Ergebnis-Foto: zwei Spannen mit Beschriftung, Quelle und „geschätzt“ | erfüllt. „Wert bei Flohmarkt und Privatverkauf“ und „Händler und Auktion“ mit Satz „Angebotspreise sind keine Verkaufspreise“, beide als geschätzt beschriftet |
+| V3 | Flohmarkt-Modus: schnelle Antwort „Bis zu diesem Preis lohnt es sich“ | Rundgang: ein Foto, eine Zeile mit Höchstpreis als Bereich, Grund und Sicherheitsstufe; bei „unklar“ keine Kaufempfehlung | erfüllt. „Lohnt sich bis etwa …–… €“, Grund, Sicherheitsstufe; bei „unklar“ keine Kaufempfehlung (`VerdictBanner`) |
+| V4 | Deutsch, Euro, hiesiger Markt; Monats- und Jahrespreis ohne Wochenabo | Texte und Preise; Bezahlseite ohne Wochenpreis | erfüllt. Deutsch, Euro, nur Jahres- und Monatsabo |
+
+## 5. Vermeiden (bekannte Fehler der Nische)
+
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
+| --- | --- | --- | --- |
+| F1 | Hohe Werte für Alltagsware, damit das Ergebnis spannend aussieht | Testfotos mit Massenware (Kaufhaus-Geschirr, Deko): Ergebnis nennt „Alltagsware, kaum Sammlerwert“ und eine niedrige Spanne | teilweise. Rezept verlangt niedrige Spanne und den Satz „Alltagsware“; ohne Testfotos nicht belegt |
+| F2 | Wörter wie „Gutachten“, „Schätzwert für die Versicherung“, „echt“, „garantiert“ | Textprüfung DE und EN; im Ergebnis steht „Einschätzung nach Foto, keine Echtheitsprüfung“ | erfüllt. Textdurchsicht DE/EN: kein „echt“, „garantiert“, „Versicherungswert“; „Gutachten“ nur für das Ergebnis eines Fachmanns; Ergebnis endet mit „Einschätzung nach Foto, keine Echtheitsprüfung“ |
+| F3 | Echtheit behaupten | Testfotos mit Nachbau und mit unleserlicher Signatur: Ergebnis sagt „Original oder Nachbau am Foto nicht zu klären“ | teilweise. Fester Satz „Original oder Nachbau lässt sich am Foto nicht sicher klären“, Rezept verbietet Echtheitsaussagen; Testfotos fehlen |
+| F4 | Sichtbare Marke oder Eingabe des Nutzers übergehen | Testfoto mit klarer Bodenmarke: Marke steht im Ergebnis; eingetippte Marke wird übernommen | teilweise. Rezept übernimmt lesbare Marken und Eingaben; Testfotos fehlen |
+| F5 | Gesamtwert der Sammlung als eine stolze Zahl | Sammlung zeigt die Summe als Spanne mit dem Zusatz „geschätzt“; unklare Stücke zählen nicht mit und werden genannt | erfüllt. Summe nur als Spanne „geschätzt“, Stücke mit unklarem Wert zählen nicht und werden genannt |
+| F6 | Wochenabo, versteckter Jahrespreis | Bezahlseite (siehe Abschnitt 7) | erfüllt. Kein Wochenabo |
+
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
+
+- **A1 ⛔ Erstes Ergebnis vor der Bezahlseite:** Gratis-Auswertungen im Rezept festlegen. Auch im Flohmarkt-Modus.
+- **A7 und B5.1 Spanne, Sicherheitsstufe, Preisquelle:** im Antwortformat des Rezepts (`proxy/src/recipes/antique.ts`)
+  feste Felder für Spanne unten und oben, Stufe für Erkennung, Stufe für Wert, Markt. Kein Feld für eine Einzelzahl.
+- **A8 Begründung:** Feld „woran erkannt“ je Angabe, Feld „warum diese Spanne“.
+- **A10 Schlechte Fotos:** Unscharf, zu dunkel, kein Gegenstand, nur ein Ausschnitt: ablehnen mit Tipp, zählt nicht als Gratis-Auswertung.
+- **A11 und B5.2 Korrigieren und neu auswerten:** siehe P4.
+- **A12 ⛔ Nicht mehr behaupten als das Foto hergibt:** keine Echtheit, kein Künstlername ohne lesbare Signatur. Höchste Stufe heißt „sicher erkannt“ nur für die Art, nie für den Wert.
+- **A13 Quelle und Stand:** Solange es keine belegten Verkaufsdaten gibt, steht überall „geschätzt von der KI“. Nie „echte Verkäufe“.
+- **A14 Nächster Schritt:** genau eine Hauptempfehlung: „kaufen bis … €“, „behalten“, „verkaufen über …“, „Gutachter fragen“ oder „noch dieses Foto machen“.
+- **A9 Gleiches Foto, gleiches Ergebnis:** Ergebnis speichern; beim erneuten Öffnen nicht neu rechnen.
+- **A15 Verlauf:** Sammlung (P5). Eine Erinnerung ist hier kein Muss; nur anbieten, wenn sie einen Sinn hat (z. B. Flohmarkt-Saison).
+- **A16 Mehr als ChatGPT:** Sammlung mit Summen-Spanne auf dem Gerät gerechnet; Übersicht eines Stücks als Blatt zum Teilen.
+- **A17 Datenschutz-Satz vor dem ersten Foto**, wörtlich nach Messlatte; Export der Sammlung frei, auch ohne Abo (B5.4).
+- **A18 Fragebogen kurz:** höchstens zwei, drei Fragen (Wofür: stöbern, verkaufen, erben; Erfahrung), und jede ändert das Ergebnis.
+- **A4 ⛔ Kein Wochenabo:** Die App legt nur Monats- und Jahresprodukt an.
+- **A20 ⛔ Eigenständig:** eigene Ergebnis-Seite mit den zwei Stufen und zwei Preisen; sichtbar anders als Möbelwert, Wiederwert und Kartenwert.
+
+## 7. Kommt aus dem Kern, nicht selbst bauen
+
+- **A21 ⛔ Zustimmung vor dem ersten Foto** mit Namen des KI-Dienstes. Fehlt im Kern noch (Stand 2026-11-28). Nicht selbst bauen, als Wunsch in `APP.md` eintragen. Der Sperrpunkt bleibt offen, bis der Kern ihn liefert.
+- **A3 ⛔ Bezahlseite** (Preis, Zeitraum, Testphase, Abbuchungstag, Schließen, Wiederherstellen) und **A6 Abo verwalten und Kündigen im Profil**.
+- Kamera und Ablauf mit bis zu vier Fotos (`ScanFlowView`), Preis-Baustein (`Pricing/`), Abzeichen, Profil, Menüleiste.
+- Die App liefert dafür nur Texte, Produkte und ihre eigene Ergebnis-Seite.
+
+## 8. Die fünf wichtigsten Dinge für diese App, in Reihenfolge
+
+1. **Ehrlicher Wert:** Spanne in Euro, zwei Märkte, eigene Sicherheitsstufe für den Wert, niedrige Werte für Alltagsware (P2, V1, V2, F1). Das ist der Hauptärger bei Curio und Relic und damit unsere Chance.
+2. **Eigenes Wissen eingeben und neu auswerten** (P4, F4). Ausdrücklich gewünscht, bei Curio nicht vorhanden.
+3. **Geführte Zusatzfotos** mit Marke, Unterseite, Schäden (P3). Macht die Erkennung besser und die App sichtbar anders als die Klone.
+4. **Gutachter-Hinweis und keine Echtheitsaussage** (P8, F2, F3, A12).
+5. **Stabile Auswertung und faires Bezahlen:** kein Abbruch beim Verlassen, Gratis-Scans, kein Wochenabo (P6, P7, F6).
+
+## 9. Widersprüche und Hinweise zum Steckbrief
+
+- **„Epoche, Stil, grober Wert“ ist kein Vorsprung.** Genau das liefern Curio, Relic und Dutzende Klone. Wer nur das baut, sieht aus wie ein Klon (Apple-Regel 4.3). Vorschlag: Der Kern der App ist die *Erklärung* des Werts (V1, V2), nicht die Erkennung.
+- **„Sammlung mit Gesamtwert“ ist heikel.** Viele unsichere Schätzungen zusammengezählt ergeben eine Zahl, die genau wirkt und falsch ist. Vorschlag: Summe nur als Spanne, „geschätzt“, unklare Stücke ausgenommen (F5).
+- **Belegte Verkaufspreise haben wir nicht.** Der Bericht nennt selbst beim besten Anbieter nur etwa 40 bis 50 % Treffer um den späteren Verkaufspreis. Die Spannen müssen also breit sein. Ob der Preis-Baustein des Kerns eine echte Quelle liefern kann, ist offen und muss der App-Strang klären; bis dahin gilt „geschätzt“.
+- **Vorläufig, wird nachrecherchiert:** deutsche Store-Daten und Reddit-Stimmen fehlen; WorthPoint und Google Lens sind nur aus einem Anbieter-Artikel belegt.
+
+## 10. Punktzahl
+
+Rechenweg: Teil A 21 Punkte (erfüllt 2, teilweise 1, offen 0) auf 40 umgerechnet; Teil B 4 Punkte zu je 5;
+eigenes Soll 18 Punkte (P1–P8, V1–V4, F1–F6) auf 40 umgerechnet.
+
+### Teil A
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| A1 ⛔ | erfüllt | Direkt zur Kamera, 3 gratis, Bezahlseite erst danach |
+| A2 | teilweise | Begrüßung: „3 gratis, danach Abo, Preis siehst du vorher“, aber kein Betrag (Kern) |
+| A3 ⛔ | teilweise | Kern-Bezahlseite, Abbuchungstag fehlt |
+| A4 ⛔ | teilweise | Kein Wochenabo, Jahr vorausgewählt; am Foto ohne geladene Abos nicht belegt |
+| A5 | teilweise | Keine Zusatzkäufe; Mindestwartezeit im Kern |
+| A6 | teilweise | Kündigen im Profil nicht für alle erklärt (Kern) |
+| A7 | erfüllt | Spannen und Stufen in Worten |
+| A8 | erfüllt | Begründung je Kernaussage |
+| A9 | teilweise | Ergebnis gespeichert, nicht neu gerechnet; Stabilität nicht gemessen |
+| A10 | teilweise | Unscharf, dunkel, Ausschnitt → abgelehnt mit Tipp, zählt nicht (Rezept); ungetestet |
+| A11 | erfüllt | Angaben ergänzen und neu einschätzen |
+| A12 ⛔ | teilweise | Keine Echtheit, kein Künstler ohne Signatur (Rezept, Texte); Testfotos mit Fallen fehlen |
+| A13 | teilweise | „Von der KI geschätzt, keine belegten Verkaufsdaten“ an jeder Spanne; kein Datenstand |
+| A14 | erfüllt | Kachel „Unsere Empfehlung“ mit genau einem Schritt |
+| A15 | teilweise | Zeitstrahl, Fortschritt je Stück; Erinnerung laut Bauvorgabe kein Muss, aber keine |
+| A16 | erfüllt | Summe, Kaufgrenze, Mappe und Bestandsliste rechnet das Gerät |
+| A17 | teilweise | Satz vor der Kamera und freier Export (Text); Wortlaut eigen, Zustimmung fehlt im Kern |
+| A21 ⛔ | offen | Zustimmungs-Bildschirm fehlt im Kern |
+| A18 | erfüllt | 3 Seiten (Begrüßung, Lage, Interessen), Lage geht in die Einschätzung |
+| A19 ⛔ | teilweise | Bau und Fotos fehlerfrei; schwebender Knopf verdeckt in der Sammlung eine Zeile (Kern); große Schrift ungeprüft |
+| A20 ⛔ | teilweise | Eigene Aufbau-Zeile, Katalog-Ergebnis, eigene Texte; Abgleich mit Möbelwert erst möglich, wenn diese gebaut ist |
+
+Summe Teil A: 27 von 42 = **25,7 von 40**.
+
+### Teil B (Gruppe B5)
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| B5.1 Spanne, Stufe, Preisquelle, Gutachter | erfüllt | `ValueEvidence`, `AppraisalCard`, `RecommendationCard` |
+| B5.2 Eigenes Wissen, neu auswerten | erfüllt | `RefineSheet.swift` |
+| B5.3 Inventar, geschätzt und belegt getrennt | teilweise | Datum, Foto, Belegfotos, Flohmarkt-Kaufpreis, Gutachten getrennt; Kaufpreis für Erbstücke und Neuwert fehlen |
+| B5.4 Export immer frei | teilweise | Bestandsliste und Mappe als Text frei; kein PDF |
+
+Summe Teil B: **15,0 von 20**.
+
+### Eigenes Soll
+
+14 erfüllt, 4 teilweise (P7, F1, F3, F4), 0 offen: 32 von 36 = **35,6 von 40**.
+
+### Ergebnis
+
+- **Summe: 76 von 100** (Grundniveau 70 erreicht; Einreichen ab 85)
+- Offene Sperrpunkte: A21 (offen, Kern); A3, A4, A12, A19, A20 (teilweise)
+- Offene Pflichtpunkte: P7 (teilweise, Kern)
+
+## 11. Nächste Runde, in dieser Reihenfolge
+
+1. Testfotos mit bekannter Antwort (Meissen mit Marke, Kaufhaus-Geschirr, Nachbau, Bild ohne Signatur, unscharf)
+   gegen das Rezept laufen lassen (F1, F3, F4, A9, A10, A12).
+2. „Angaben ergänzen“ auch direkt im Ergebnis nach dem Foto anbieten (P4).
+3. Kaufpreis und Kaufdatum für jedes Stück, nicht nur am Flohmarkt (B5.3).
+4. Nach Bau von Möbelwert: Fotos beider Apps nebeneinander prüfen (A20).
+
+Wünsche an den Kern (in `APP.md`): Zustimmung vor dem ersten Foto (A21), Abbuchungstag (A3), Preis am Ende der
+Begrüßung (A2), schwebender Knopf darf nichts verdecken (A19), Analyse übersteht App-Wechsel (P7), PDF-Export (B5.4).
+
+## 12. Verlauf der Runden
+
+| Runde | Datum | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- |
+| Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
+| 0 (Erstbau) | 2026-11-28 | etwa 62 (nachträglich geschätzt) | Katalog-Ergebnis, Merkmal-Checkliste mit Belegfotos, Sammlung als Zeitstrahl, Flohmarkt-Modus |
+| 1 | 2026-11-28 | 76 (Messlatte 1.2) | Zwei Sicherheitsstufen, „Erkannt an“ und „Datiert nach“, zwei Preise, eigenes Wissen mit Neu-Einschätzung, eine Hauptempfehlung, Kaufgrenze am Flohmarkt, keine Einzelzahl, unklare Stücke nicht in der Summe, freie Bestandsliste, vier geführte Fotos, kein Wochenabo |

@@ -1,0 +1,69 @@
+{
+  "is_lawn": true,
+  "view": "overview",
+  "photo_quality": "good",
+  "reject_reason": "none",
+  "headline": "Dichter Rasen, aber Moos und Klee im Schatten am Zaun",
+  "traits": {
+    "density": { "level": "fair", "reason": "Am Zaun sieht man zwischen den Halmen die Erde durch." },
+    "color": { "level": "good", "reason": "Gleichmäßig sattes Grün, keine gelben Spitzen." },
+    "moss": { "level": "weak", "reason": "Ein breiter Streifen Moos im Schatten des Zauns." },
+    "weeds": { "level": "fair", "reason": "Einige Kleepolster und zwei Löwenzahn-Rosetten." }
+  },
+  "share_affected": "quarter",
+  "problems": [
+    {
+      "kind": "moss",
+      "severity": "medium",
+      "title": "Moos im Schatten am Zaun",
+      "causes": [
+        {
+          "name": "Zu wenig Licht",
+          "likelihood": "likely",
+          "seen": "Das Moos wächst genau im Schattenstreifen des Zauns, in der Sonne kaum.",
+          "check": "Beobachte, wie viele Stunden am Tag dort Sonne hinkommt. Unter vier Stunden ist zu wenig für normalen Rasen."
+        },
+        {
+          "name": "Verdichteter, feuchter Boden",
+          "likelihood": "possible",
+          "seen": "Der Streifen liegt am Weg, wo oft gelaufen wird.",
+          "check": "Stich mit dem Spaten hinein: Geht es schwer und steht nach Regen Wasser, ist der Boden verdichtet."
+        },
+        {
+          "name": "Saurer Boden",
+          "likelihood": "less_likely",
+          "seen": "Am Foto nicht zu erkennen.",
+          "check": "Ein Bodentest aus dem Gartenmarkt zeigt den pH-Wert. Erst danach kalken."
+        }
+      ]
+    }
+  ],
+  "weeds": [
+    {
+      "name": "Weißklee",
+      "botanical": "Trifolium repens",
+      "confidence": "sure",
+      "spread": "some",
+      "indicator": "Klee kommt oft, wenn dem Rasen Stickstoff fehlt.",
+      "solutions": [
+        { "method": "care", "step": "Höher mähen, etwa 4 bis 5 cm, damit das Gras dichter wird" },
+        { "method": "natural", "step": "Mit Rasendünger stärken, dann verdrängt das Gras den Klee" },
+        { "method": "by_hand", "step": "Größere Polster mit dem Rechen aufreißen und die Lücke nachsäen" }
+      ]
+    },
+    {
+      "name": "Löwenzahn",
+      "botanical": "Taraxacum officinale",
+      "confidence": "likely",
+      "spread": "single",
+      "indicator": "Löwenzahn mag nährstoffreiche, eher verdichtete Böden.",
+      "solutions": [
+        { "method": "by_hand", "step": "Nach Regen mit dem Unkrautstecher samt langer Pfahlwurzel ausstechen" },
+        { "method": "natural", "step": "Das Loch sofort mit Erde und Rasensamen füllen" },
+        { "method": "care", "step": "Vor der Blüte mähen, damit er sich nicht aussät" }
+      ]
+    }
+  ],
+  "not_from_photo": ["Ob der Boden sauer ist, zeigt nur ein Bodentest."],
+  "note": ""
+}

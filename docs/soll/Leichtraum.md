@@ -109,3 +109,12 @@ Noch keine. Wird vergeben, sobald die App gebaut ist und geprüft werden kann.
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau; Marktdaten dünn |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Foto-Apps der Nische scheitern an Grundlagen (Decluttify 3,2 Sterne; Declutter AI 3,8 und 25 $ im Monat).
+- Pflicht neu: Der Plan bleibt auffindbar, abhakbar und änderbar.
+- Vorsprung: kein Einrichten, Preis nahe Sweepy (19,99 $ im Jahr).
+- Vermeiden: erzeugtes „Aufgeräumt“-Bild, Befehlston.

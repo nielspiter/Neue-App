@@ -91,8 +91,16 @@ public enum OnboardingStore {
         }
     }
 
+    /// Bei welcher Frage der Nutzer zuletzt war.
+    static var savedIndex: Int {
+        get { UserDefaults.standard.integer(forKey: indexKey) }
+        set { UserDefaults.standard.set(newValue, forKey: indexKey) }
+    }
+    private static let indexKey = "core.onboarding.index"
+
     public static func reset() {
         UserDefaults.standard.removeObject(forKey: answersKey)
+        UserDefaults.standard.removeObject(forKey: indexKey)
         UserDefaults.standard.removeObject(forKey: CoreRootStage.storageKey)
     }
 }
