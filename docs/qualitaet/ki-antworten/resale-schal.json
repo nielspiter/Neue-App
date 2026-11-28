@@ -1,0 +1,75 @@
+{
+ "foto": {
+  "title": "File:Dura-Europos archival photograph, YUAG negative number 1933'510c-a~01 -object-id-3285.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Dura-Europos_archival_photograph%2C_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg/1280px-Dura-Europos_archival_photograph%2C_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "flaws": [],
+   "summary": "Das Foto zeigt kein eindeutig identifizierbares Fashion-Item, sondern eher ein stark beschädigtes Stoff- oder Textilfragment in einem Rahmen. Eine verlässliche Zustands- oder Markenbewertung ist so nicht möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Nicht als bekleidungs- oder accessoires-tauglicher Artikel erkennbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Ohne klare Einordnung kaum sinnvoll für private Käufer."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Nur als Sammler- oder Dekoobjekt denkbar, aber nicht sicher identifizierbar."
+   }
+  ],
+  "best_market": "ebay",
+  "listing": {
+   "title": "",
+   "description": "Kein eindeutig erkennbares Fashion- oder Gebrauchsobjekt. Das Foto zeigt ein stark beschädigtes, unklar identifizierbares Textilfragment unter Glas/Rahmen. Keine verlässlichen Angaben zu Größe, Material oder Marke möglich. Privatverkauf.",
+   "hashtags": [
+    "unbekannt",
+    "textilfragment",
+    "rahmen"
+   ]
+  },
+  "tips": [
+   "Falls vorhanden, weitere Fotos von Vorder-, Rückseite und Etikett zeigen.",
+   "Das Objekt nur als Sammler-/Dekoobjekt einstellen, nicht als Kleidung.",
+   "In der Beschreibung klar erwähnen, dass es nicht identifiziert werden konnte."
+  ],
+  "search_query": "unbekanntes Textilfragment",
+  "note": "Das Objekt ist auf dem Foto nicht als Fashion-Artikel identifizierbar, daher keine belastbare Preisbewertung möglich."
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "foto": {
+  "title": "File:MTG Card Ukr.png",
+  "page": "https://commons.wikimedia.org/wiki/File:MTG_Card_Ukr.png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/MTG_Card_Ukr.png/1280px-MTG_Card_Ukr.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Kein echter Sammelkarte erkennbar, sondern eine Layout-/Template-Grafik mit Platzhaltern und Beispieltext."
+   ],
+   "summary": "Das Bild zeigt keine konkrete Trading Card, sondern eine Vorlage mit Mustertext; daher ist keine seriöse Identifikation oder Preisbewertung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine identifizierbare Sammelkarte zu sehen ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine identifizierbare Sammelkarte zu sehen ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine identifizierbare Sammelkarte zu sehen ist."
+   }
+  ],
+  "best_market": "cardmarket",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine sinnvolle Grading-Basis, weil keine echte Karte identifizierbar ist."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Es wirkt nicht wie eine echte Karte; bitte bei der Rückseite und Druckdetails auf eine echte Sammelkarte prüfen."
+  },
+  "care_tips": [
+   "Falls es eine echte Karte sein sollte, Vorder- und Rückseite separat fotografieren.",
+   "Auf scharfen Druck, Kartonstärke und echte Set-/Nummerndaten achten."
+  ],
+  "search_query": "",
+  "note": "Die Abbildung ist eine Vorlage mit kyrillischem Platzhaltertext, nicht eine konkrete Trading Card."
+ }
+}

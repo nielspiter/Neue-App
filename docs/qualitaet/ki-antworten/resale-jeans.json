@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Denimjeans2.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Denimjeans2.JPG/1280px-Denimjeans2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Jeans blau, Bootcut/Flared",
+   "brand": "",
+   "category": "Jeans",
+   "size": "",
+   "color": "Blau",
+   "material": "Denim",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "sichtbare Wasch- und Tragespuren",
+    "leichte Ausbleichungen an den Oberschenkeln und Knien"
+   ],
+   "summary": "Der Zustand wirkt insgesamt noch gut, mit deutlichen Tragespuren und ausgewaschenem Denim. Marke und Größe sind auf dem Foto nicht sicher erkennbar."
+  },
+  "price": {
+   "low": 5,
+   "typical": 12,
+   "high": 20,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 8,
+    "typical": 13,
+    "high": 20,
+    "sell_days": 21,
+    "note": "Gut für Jeans an private Käufer, besonders mit klaren Fotos und Maßen."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 18,
+    "note": "Lokal oft schnell verkaufbar, aber meist mit etwas Verhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 7,
+    "typical": 12,
+    "high": 18,
+    "sell_days": 30,
+    "note": "Okay für breite Reichweite, aber ohne Marke weniger Nachfrage."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Jeans blau Bootcut/Flared",
+   "description": "Blaue Jeans in Bootcut/Flared-Schnitt. Größe ist auf dem Foto nicht sicher erkennbar. Material: Denim. Zustand mit sichtbaren Wasch- und Tragespuren sowie Ausbleichungen an den Oberschenkeln und Knien. Privatverkauf.",
+   "hashtags": [
+    "jeans",
+    "blau",
+    "bootcut",
+    "flared",
+    "denim"
+   ]
+  },
+  "tips": [
+   "Ein Foto vom Etikett und der Bund-/Größenangabe erhöht die Chance auf einen Verkauf.",
+   "Die Jeans gewaschen und glatt fotografiert einstellen, damit die Waschspuren sauber wirken.",
+   "Mit exakten Maßen von Bund und Innenbein verkauft sie sich meist schneller."
+  ],
+  "search_query": "blaue Bootcut Jeans",
+  "note": "Marke und Größe sind auf dem Bild nicht lesbar, daher nur eine konservative Schätzung."
+ }
+}

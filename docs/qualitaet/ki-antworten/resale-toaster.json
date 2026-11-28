@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Hamilton Beach Toaster Oven Model 31300 - In corner.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg/1280px-Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "Hamilton Beach Toasterofen",
+   "brand": "Hamilton Beach",
+   "category": "Küchengerät",
+   "size": "",
+   "color": "Weiß",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "medium",
+  "condition": {
+   "grade": "fair",
+   "flaws": [
+    "sichtbare Vergilbung",
+    "Rost/Verfärbungen an der Türkante",
+    "deutliche Gebrauchsspuren im Innenraum"
+   ],
+   "summary": "Gebraucht mit klar sichtbaren Alterungs- und Gebrauchsspuren. Funktion ist auf dem Foto nicht prüfbar, daher vorsichtig bewertet."
+  },
+  "price": {
+   "low": 5,
+   "typical": 15,
+   "high": 25,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Für Küchenkleingeräte auf Vinted eher ungeeignet."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Gut für lokale Abholung bei sperrigen, günstigen Haushaltsgeräten."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 8,
+    "typical": 18,
+    "high": 28,
+    "sell_days": 21,
+    "note": "Erreicht mehr Käufer, aber Versand lohnt sich nur bei niedrigem Preis."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Hamilton Beach Toasterofen weiß",
+   "description": "Hamilton Beach Toasterofen in Weiß. Gebraucht, mit sichtbaren Vergilbungen und Rost/Verfärbungen an der Türkante. Der Innenraum zeigt deutliche Gebrauchsspuren. Privatverkauf.",
+   "hashtags": [
+    "Toasterofen",
+    "HamiltonBeach",
+    "Küchengerät",
+    "gebraucht"
+   ]
+  },
+  "tips": [
+   "Gründlich reinigen und die Türkante sowie den Innenraum extra fotografieren.",
+   "Funktionstest mit Foto oder Video ergänzen, wenn das Gerät heizt.",
+   "Am besten als Abholung anbieten, da das Gerät günstig und sperrig ist."
+  ],
+  "search_query": "Hamilton Beach Toasterofen",
+  "note": "Die Funktion ist auf dem Foto nicht erkennbar, deshalb ist die Schätzung konservativ."
+ }
+}

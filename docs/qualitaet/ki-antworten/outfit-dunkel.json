@@ -1,0 +1,43 @@
+{
+ "foto": {
+  "title": "File:American X-ray journal (1902) (14570734968).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:American_X-ray_journal_(1902)_(14570734968).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a3/American_X-ray_journal_%281902%29_%2814570734968%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "No restrictions"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Nicht erkennbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Das Bild ist zu dunkel, sodass keine Kleidung oder Farben sicher erkennbar sind.",
+   "coherence_why": "Es sind keine klaren Kleidungsstücke sichtbar, daher lässt sich das Zusammenspiel nicht beurteilen.",
+   "occasion_why": "Ohne sichtbare Kleidung kann ich die Eignung für einen Anlass nicht einschätzen.",
+   "confidence": "low",
+   "summary": "Ich kann auf diesem Foto keine Kleidung erkennen. Bitte lade ein heller beleuchtetes Bild hoch, auf dem das ganze Outfit sichtbar ist."
+  },
+  "strengths": [
+   "Das Foto wirkt kreativ inszeniert.",
+   "Die Bildkomposition ist zentral ausgerichtet."
+  ],
+  "improvements": [
+   {
+    "tip": "Mehr Licht verwenden, damit die Kleidung sichtbar wird.",
+    "swap_from": "",
+    "swap_to": ""
+   },
+   {
+    "tip": "Etwas weiter weg fotografieren, damit das ganze Outfit im Bild ist.",
+    "swap_from": "",
+    "swap_to": ""
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Das Bild ist extrem dunkel, deshalb ist keine Kleidung zuverlässig erkennbar."
+ }
+}

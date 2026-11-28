@@ -1,0 +1,47 @@
+{
+ "foto": {
+  "title": "File:Puppy de Jeff Koons -- 2021 -- Bilbao, España.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Puppy_de_Jeff_Koons_--_2021_--_Bilbao,_Espa%C3%B1a.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Puppy_de_Jeff_Koons_--_2021_--_Bilbao%2C_Espa%C3%B1a.jpg/1280px-Puppy_de_Jeff_Koons_--_2021_--_Bilbao%2C_Espa%C3%B1a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "poor",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Foto ist kein Tier erkennbar, daher gibt es keinen sichtbaren Befund.",
+  "headline": "Kein Tier klar zu sehen",
+  "observations": [
+   "Das Bild ist stark unscharf.",
+   "Ich kann kein Tier sicher erkennen.",
+   "Es ist kein Körperteil oder Problem sicher beurteilbar."
+  ],
+  "possible_causes": [
+   {
+    "name": "kein erkennbares Tier im Bild",
+    "likelihood": "likely",
+    "explanation": "Das Foto zeigt kein klar sichtbares Tier."
+   }
+  ],
+  "warning_signs": [
+   "Wenn dein Tier plötzlich krank wirkt oder Schmerzen hat.",
+   "Wenn du ein neues Foto mit klar sichtbarem Tier schicken kannst und dann etwas Auffälliges zu sehen ist."
+  ],
+  "until_vet": [
+   "Schicke ein scharfes Foto bei gutem Licht.",
+   "Zeige das Tier von nah und ruhig, damit das betroffene Gebiet sichtbar ist."
+  ],
+  "vet_questions": [
+   "Welches Tier und welches Körperteil soll beurteilt werden?",
+   "Seit wann besteht das Problem und gibt es weitere Symptome?"
+  ],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Das Foto ist zu unscharf und zeigt kein erkennbares Tier."
+ }
+}

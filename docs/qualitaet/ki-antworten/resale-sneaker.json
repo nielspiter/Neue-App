@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:A pair of white shoes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_pair_of_white_shoes.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/A_pair_of_white_shoes.jpg/1280px-A_pair_of_white_shoes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Weiße Sneaker mit schwarzem Innenfutter",
+   "brand": "",
+   "category": "Sneaker",
+   "size": "",
+   "color": "weiß",
+   "material": "synthetisch",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "leichte Gebrauchsspuren an den Sohlen",
+    "mögliche leichte Verschmutzungen an den Oberseiten"
+   ],
+   "summary": "Der Zustand wirkt insgesamt ordentlich, genaue Marke und Größe sind auf dem Foto aber nicht erkennbar."
+  },
+  "price": {
+   "low": 10,
+   "typical": 18,
+   "high": 28,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 12,
+    "typical": 18,
+    "high": 28,
+    "sell_days": 14,
+    "note": "Gut für günstige Sneaker und schnelle Verkäufe an Modekäufer."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 10,
+    "typical": 15,
+    "high": 24,
+    "sell_days": 10,
+    "note": "Lokale Abholung kann bei einfachen Sneakern gut funktionieren, oft mit etwas Verhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 11,
+    "typical": 17,
+    "high": 25,
+    "sell_days": 21,
+    "note": "Weniger ideal ohne erkennbare Marke, aber als Suchtreffer für Sneaker möglich."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Weiße Sneaker unisex, Größe unbekannt",
+   "description": "Weiße Sneaker mit schwarzem Innenfutter. Größe ist auf dem Foto nicht erkennbar. Material wirkt synthetisch, genaue Marke nicht erkennbar. Zustand insgesamt gut mit leichten Gebrauchsspuren an den Sohlen und möglichen leichten Verschmutzungen. Privatverkauf.",
+   "hashtags": [
+    "sneaker",
+    "weiss",
+    "unisex",
+    "freizeitschuhe",
+    "turnschuhe"
+   ]
+  },
+  "tips": [
+   "Die Einlegesohle und das Größenetikett fotografieren, damit Käufer schneller kaufen können.",
+   "Vor dem Einstellen reinigen und die Sohlen gut ablichten.",
+   "Preis eher knapp ansetzen, da keine Marke erkennbar ist."
+  ],
+  "search_query": "weiße Sneaker unisex",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

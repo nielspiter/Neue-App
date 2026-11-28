@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Heimtier 004 2023 08 26.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Heimtier_004_2023_08_26.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Heimtier_004_2023_08_26.jpg/1280px-Heimtier_004_2023_08_26.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "rabbit",
+  "area_seen": "figure",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe ein wach wirkendes Kaninchen ohne klare akute Auffälligkeit auf dem Foto.",
+  "headline": "Kaninchen wirkt auf dem Foto insgesamt unauffällig",
+  "observations": [
+   "Das Kaninchen sitzt ruhig und aufrecht.",
+   "Das Fell wirkt dicht und sauber.",
+   "Ich sehe keine offene Wunde, starke Schwellung oder Blutung.",
+   "Die Körperform wirkt eher schlank bis normal, aber nicht exakt beurteilbar nur vom Foto."
+  ],
+  "possible_causes": [
+   {
+    "name": "Gesunder Gesamteindruck",
+    "likelihood": "likely",
+    "explanation": "Auf dem Bild sind keine klaren krankhaften Veränderungen zu sehen."
+   },
+   {
+    "name": "Leichte Fellveränderung durch Fellfarbe oder Licht",
+    "likelihood": "possible",
+    "explanation": "Die hellen und dunklen Stellen wirken wie normales Muster, nicht wie eine Hautläsion."
+   },
+   {
+    "name": "Gewichtsveränderung",
+    "likelihood": "less_likely",
+    "explanation": "Die Figur lässt sich aus nur einem Foto nur grob einschätzen."
+   }
+  ],
+  "warning_signs": [
+   "Frisst oder trinkt es weniger als sonst.",
+   "Es wirkt matt, sitzt aufgeplustert oder bewegt sich wenig.",
+   "Es zeigt Atemprobleme oder nimmt eine gekrümmte Haltung ein.",
+   "Es hat Durchfall, blähenden Bauch oder keinen Kotabsatz."
+  ],
+  "until_vet": [
+   "Beobachte Appetit, Kot und Verhalten heute und morgen.",
+   "Mache in einigen Tagen ein neues Foto im gleichen Winkel und Licht.",
+   "Halte das Kaninchen ruhig und stressarm.",
+   "Achte darauf, dass immer frisches Futter und Wasser verfügbar sind."
+  ],
+  "vet_questions": [
+   "Frisst es normal und setzt es normal Kot ab?",
+   "Wie ist der allgemeine Ernährungszustand?",
+   "Gibt es im Maul, an den Zähnen oder an den Augen etwas Auffälliges?"
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 5,
+   "summary": "Die Figur wirkt auf dem Foto ungefähr im mittleren Bereich, aber eine genaue Beurteilung ist nur begrenzt möglich."
+  },
+  "note": ""
+ }
+}

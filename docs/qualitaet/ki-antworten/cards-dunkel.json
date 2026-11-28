@@ -1,0 +1,87 @@
+{
+ "foto": {
+  "title": "File:Branch Rickey (1914 baseball card).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Branch_Rickey_(1914_baseball_card).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/20/Branch_Rickey_%281914_baseball_card%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "Cracker Jack 1915 Series",
+   "name_en": "Cracker Jack 1915 Series",
+   "game": "sports",
+   "set_name": "Cracker Jack",
+   "set_code": "Cracker Jack",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": "1915"
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "centering": 5,
+   "corners": 2,
+   "edges": 2,
+   "surface": 2,
+   "flaws": [
+    "starke Verfärbung",
+    "sehr dunkles/unterbelichtetes Foto",
+    "mögliche Flecken und Abrieb",
+    "Kanten und Ecken wirken stark abgenutzt"
+   ],
+   "summary": "Das Motiv wirkt wie eine frühe Cracker Jack Baseball-Karte, aber das Foto ist sehr dunkel und Details sind kaum lesbar."
+  },
+  "price": {
+   "low": 20,
+   "typical": 60,
+   "high": 140,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für so eine Vintage-Sportkarte in Europa kaum relevant."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 20,
+    "typical": 60,
+    "high": 140,
+    "sell_days": 60,
+    "note": "Eignet sich am besten für seltene Vintage-Sportkarten und internationale Sammler."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 15,
+    "typical": 45,
+    "high": 100,
+    "sell_days": 90,
+    "note": "Lokaler Verkauf oft günstiger, aber für einfache Abwicklung möglich."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Bei dem sichtbaren Zustand und dem geringen Identifikationssicherheitsgrad lohnt eine Grading-Schätzung nicht sinnvoll."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Die Karte ist sehr dunkel abgebildet; bitte Druck, Karton, Rückseite und typische Cracker-Jack-Merkmale prüfen."
+  },
+  "care_tips": [
+   "In eine weiche Penny Sleeve und dann in eine stabile Card Saver/Toploader geben.",
+   "Vor direktem Licht und Feuchtigkeit schützen.",
+   "Für den Verkauf auch die Rückseite gut ausgeleuchtet fotografieren."
+  ],
+  "search_query": "Cracker Jack 1915 baseball",
+  "note": "Das Bild ist stark unterbelichtet, daher ist die genaue Spieler- und Kartenidentifikation unsicher."
+ }
+}

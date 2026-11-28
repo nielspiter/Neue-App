@@ -1,0 +1,101 @@
+{
+ "foto": {
+  "title": "File:Peanuts, Egg, and Milk (33000737773).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peanuts,_Egg,_and_Milk_(33000737773).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg/1280px-Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Milch",
+    "amount": "ca. 1 Glas",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.8
+   },
+   {
+    "name": "Ei",
+    "amount": "1 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 0.3
+   },
+   {
+    "name": "Nüsse oder Erdnüsse",
+    "amount": "ca. 1 kleine Schale",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Schnelles Nuss-Omelett",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse oder Erdnüsse"
+    ],
+    "missing": [],
+    "steps": [
+     "Ei mit etwas Milch verquirlen.",
+     "Nüsse grob hacken und unterrühren.",
+     "Masse in eine heiße, gefettete Pfanne geben.",
+     "Bei mittlerer Hitze stocken lassen und vorsichtig wenden oder zusammenklappen.",
+     "Warm servieren."
+    ],
+    "kcal_per_serving": 180
+   },
+   {
+    "title": "Milchiger Nuss-Drink",
+    "minutes": 5,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse oder Erdnüsse"
+    ],
+    "missing": [
+     "Honig oder Zucker",
+     "Zimt"
+    ],
+    "steps": [
+     "Nüsse grob zerkleinern.",
+     "Mit Milch in einen Mixer geben.",
+     "Optional mit Honig oder Zucker süßen.",
+     "Kurz mixen, bis der Drink cremig ist.",
+     "Kalt servieren."
+    ],
+    "kcal_per_serving": 160
+   },
+   {
+    "title": "Arme-Leute-Eierspeise mit Nüssen",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse oder Erdnüsse"
+    ],
+    "missing": [
+     "Brot"
+    ],
+    "steps": [
+     "Ei mit Milch verquirlen.",
+     "Nüsse grob hacken.",
+     "Die Mischung in einer Pfanne bei niedriger Hitze langsam stocken lassen.",
+     "Nüsse kurz vor Ende untermischen.",
+     "Mit Brot servieren."
+    ],
+    "kcal_per_serving": 190
+   }
+  ],
+  "tip": "Milch zuerst verbrauchen und die Nüsse trocken und luftdicht lagern."
+ }
+}

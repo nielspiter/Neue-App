@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Tent dress.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tent_dress.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/25/Tent_dress.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Gelbes ärmelloses Kleid",
+   "brand": "",
+   "category": "Kleid",
+   "size": "",
+   "color": "gelb",
+   "material": "",
+   "audience": "women"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Flecken, Löcher oder starken Abnutzungen erkennbar. Details zu Material und Etikett sind nicht sichtbar."
+  },
+  "price": {
+   "low": 8,
+   "typical": 15,
+   "high": 25,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 8,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Passt gut zu günstiger Damenmode und erzielt dort meist den besten Privatverkaufspreis."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 21,
+    "note": "Lokal gut verkäuflich, aber oft mit mehr Verhandlung und etwas niedrigerem Preis."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 7,
+    "typical": 13,
+    "high": 22,
+    "sell_days": 28,
+    "note": "Geeignet, wenn Käufer gezielt nach einem einfachen Kleid suchen, aber weniger stark als Vinted."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Gelbes ärmelloses Kleid, One-Size",
+   "description": "Gelbes ärmelloses Kleid aus Privatverkauf. Die Größe ist auf dem Foto nicht erkennbar, bitte Fotos beachten. Material und Marke sind nicht sichtbar. Der Zustand wirkt gut, keine klar erkennbaren Flecken oder Löcher auf dem Foto. Privatverkauf.",
+   "hashtags": [
+    "gelbeskleid",
+    "ärmellos",
+    "kleid",
+    "damenmode",
+    "vintage"
+   ]
+  },
+  "tips": [
+   "Ein Foto vom Etikett ergänzen, falls vorhanden, damit Größe und Material klar sind.",
+   "Das Kleid glatt aufhängen und bei Tageslicht fotografieren, das verbessert den Eindruck.",
+   "Für Vinted mit klaren Maßen oder mehr Detailfotos einstellen, das erhöht die Verkaufschance."
+  ],
+  "search_query": "gelbes ärmelloses Kleid",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

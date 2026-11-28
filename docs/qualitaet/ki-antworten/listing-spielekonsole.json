@@ -1,0 +1,167 @@
+{
+ "foto": {
+  "title": "File:Magnavox-Odyssey-Console-Set.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Magnavox-Odyssey-Console-Set.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Magnavox-Odyssey-Console-Set.jpg/1280px-Magnavox-Odyssey-Console-Set.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "DYSEY Diaprojektor mit Zubehör",
+   "brand": "DYSEY",
+   "model": "",
+   "kind": "electronics",
+   "condition": "like_new",
+   "condition_note": "Der Diaprojektor wirkt sehr gepflegt und vollständig, sichtbare Gebrauchsspuren sind auf dem Foto nicht erkennbar.",
+   "details": [
+    {
+     "label": "Farbe",
+     "value": "Weiß/Schwarz"
+    },
+    {
+     "label": "Stil",
+     "value": "Holzoptik mit weißem Gehäuse"
+    },
+    {
+     "label": "Typ",
+     "value": "Diaprojektor / Projektor"
+    },
+    {
+     "label": "Anschlüsse",
+     "value": "Kabel sichtbar"
+    },
+    {
+     "label": "Bedieneinheit",
+     "value": "Separater Regler/Controller sichtbar"
+    }
+   ],
+   "flaws": [],
+   "included": [
+    "Diaprojektor",
+    "separate Bedieneinheit",
+    "Kabel"
+   ]
+  },
+  "price": {
+   "low": 40,
+   "typical": 65,
+   "high": 90,
+   "currency": "EUR"
+  },
+  "asking_price": 69,
+  "min_price": 40,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 35,
+    "typical": 55,
+    "high": 75,
+    "sell_days": 18,
+    "note": "Für kleine Elektronik okay, aber auf Vinted eher Nischenartikel."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 40,
+    "typical": 65,
+    "high": 90,
+    "sell_days": 14,
+    "note": "Gute Wahl für lokale Käufer und Abholung bei sperrigerem Gerät."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 45,
+    "typical": 70,
+    "high": 95,
+    "sell_days": 16,
+    "note": "Bundesweite Nachfrage für Sammler und Technikinteressierte."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "DYSEY Diaprojektor mit Kabel",
+    "description": "Verkaufe einen DYSEY Diaprojektor in Weiß/Schwarz.\nDas Gerät wirkt sehr gepflegt, mit separater Bedieneinheit und Kabel wie auf den Fotos zu sehen.\nBitte den Zustand den Bildern entnehmen.\nZustand: Sehr gut.",
+    "category": "Elektronik > Kamera und Zubehör > Projektoren",
+    "condition_label": "Sehr gut",
+    "keywords": [
+     "diaprojektor",
+     "projektor",
+     "dysey",
+     "vintage",
+     "technik"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "DYSEY Diaprojektor mit separater Bedieneinheit",
+    "description": "Verkaufe einen DYSEY Diaprojektor in Weiß/Schwarz mit separater Bedieneinheit und Kabel wie abgebildet.\nDer Artikel wirkt sehr gepflegt; sichtbare Schäden sind auf dem Foto nicht erkennbar.\nGeliefert wird genau das auf den Bildern gezeigte Zubehör.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Foto > Projektoren",
+    "condition_label": "Sehr gut",
+    "keywords": [
+     "Diaprojektor",
+     "Projektor",
+     "DYSEY",
+     "Vintage",
+     "Technik"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "DYSEY diaprojektor mit bedieneinheit und kabel weiß schwarz sehr gut",
+    "description": "Verkaufe einen DYSEY Diaprojektor mit separater Bedieneinheit.\nZustand: Sehr gut, keine sichtbaren Schäden auf den Fotos erkennbar.\nDetails: Weiß/schwarzes Gehäuse, Kabel sichtbar, Holzoptik-Elemente.\nLieferumfang: Diaprojektor, Bedieneinheit, Kabel wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik & Technik > Beamer & Projektoren > Projektoren",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "DYSEY",
+     "Diaprojektor",
+     "Projektor",
+     "Vintage",
+     "weiß schwarz"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "parcel",
+   "weight_kg": 5,
+   "packing_tip": "Gerät mit viel Polstermaterial im stabilen Karton fixieren und die Bedieneinheit separat einwickeln."
+  },
+  "photo_check": {
+   "score": 66,
+   "good": [
+    "Das Hauptgerät ist klar und vollständig abgebildet.",
+    "Das Zubehör ist sichtbar.",
+    "Der Gesamteindruck ist sauber und hell."
+   ],
+   "missing": [
+    "Typenschild oder Modellaufkleber fotografieren.",
+    "Rückseite und Anschlüsse aus der Nähe zeigen.",
+    "Eventuelle Gebrauchsspuren oder Kratzer nah aufnehmen."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist das Gerät getestet?",
+    "answer": "Das kann ich aus dem Foto nicht sicher bestätigen; ich schaue gern nach und melde mich."
+   },
+   {
+    "question": "Sind alle Teile auf dem Bild im Angebot enthalten?",
+    "answer": "Ja, angeboten wird das abgebildete Gerät mit der sichtbaren Bedieneinheit und dem Kabel."
+   },
+   {
+    "question": "Gibt es sichtbare Mängel?",
+    "answer": "Auf den Fotos sind keine klaren Schäden erkennbar; ich prüfe gern noch einmal im Detail."
+   },
+   {
+    "question": "Ist Versand möglich?",
+    "answer": "Ja, Versand ist nach Absprache möglich. Bei empfindlicher Technik würde ich sorgfältig verpacken."
+   }
+  ],
+  "search_query": "DYSEY Diaprojektor",
+  "note": "Marke ist nur über das sichtbare Logo erkennbar; Modellbezeichnung ist nicht lesbar."
+ }
+}

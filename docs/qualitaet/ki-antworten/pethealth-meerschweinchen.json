@@ -1,0 +1,57 @@
+{
+ "foto": {
+  "title": "File:Cochon d'Inde (Cavia porcellus) (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cochon_d%27Inde_(Cavia_porcellus)_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cochon_d%27Inde_%28Cavia_porcellus%29_%282%29.jpg/1280px-Cochon_d%27Inde_%28Cavia_porcellus%29_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "small_pet",
+  "area_seen": "figure",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Foto sehe ich kein klares Problem oder eine akute Notlage.",
+  "headline": "Meerschweinchen wirkt äußerlich unauffällig",
+  "observations": [
+   "Das Tier ist von oben gut zu sehen.",
+   "Das Fell wirkt dicht und gleichmäßig.",
+   "Ich sehe keine offene Wunde, starke Schwellung oder deutliche Verletzung.",
+   "Die Körperform wirkt insgesamt normal, soweit auf dem Foto erkennbar."
+  ],
+  "possible_causes": [
+   {
+    "name": "keine auffällige Veränderung",
+    "likelihood": "likely",
+    "explanation": "Auf dem Foto ist kein klarer Befund sichtbar."
+   },
+   {
+    "name": "leichtes Fell- oder Farbmerkmal",
+    "likelihood": "possible",
+    "explanation": "Der weiße Fleck am Kopf wirkt wie eine normale Fellfarbe."
+   }
+  ],
+  "warning_signs": [
+   "Das Tier frisst weniger oder gar nicht.",
+   "Es wirkt matt, sitzt viel still oder zieht sich zurück.",
+   "Du siehst Schwellung, Wunden oder starken Haarausfall.",
+   "Die Atmung wirkt schnell, schwer oder mit offenem Maul."
+  ],
+  "until_vet": [
+   "Beobachte Fressen, Trinken und Kot.",
+   "Mach in ein paar Tagen ein neues Foto im gleichen Licht.",
+   "Achte darauf, ob das Tier aktiv und wach wirkt.",
+   "Wenn sich etwas verändert, lass es zeitnah vom Tierarzt ansehen."
+  ],
+  "vet_questions": [
+   "Frage, ob Gewicht und Körperform normal sind.",
+   "Sag, ob sich Appetit, Verhalten oder Kot verändert haben."
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 5,
+   "summary": "Die Körperform wirkt auf dem Foto eher normal und nicht deutlich zu dünn oder zu dick."
+  },
+  "note": "Es ist nur ein Foto von oben zu sehen, daher ist die Beurteilung begrenzt."
+ }
+}

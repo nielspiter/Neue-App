@@ -1,0 +1,86 @@
+{
+ "foto": {
+  "title": "File:Print, trade-card (BM 2004,1031.2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Print,_trade-card_(BM_2004,1031.2).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Print%2C_trade-card_%28BM_2004%2C1031.2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "poor",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Foto zeigt keine erkennbare Trading Card",
+    "stark unscharf/verdeckt",
+    "keine Details zu Name, Set oder Nummer sichtbar"
+   ],
+   "summary": "Auf dem Bild ist keine einzelne sammelbare Trading Card erkennbar, sondern eher eine graue/alte Buch- oder Kartonrückseite ohne lesbare Kartendetails."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card identifizierbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card identifizierbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Trading Card identifizierbar ist."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine sinnvolle Grading-Einschätzung möglich, da keine Trading Card erkennbar ist."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Bitte ein scharfes Foto der Vorder- und Rückseite einer einzelnen Karte hochladen; aktuell lässt sich keine Echtheit prüfen."
+  },
+  "care_tips": [
+   "Ein scharfes Frontfoto bei gutem Licht aufnehmen.",
+   "Falls vorhanden, auch die Rückseite und Nummer zeigen.",
+   "Die Karte in einer Schutzhülle fotografieren, ohne sie aus dem Schutz zu nehmen."
+  ],
+  "search_query": "",
+  "note": "Das Foto zeigt keine eindeutig erkennbare Trading Card, daher ist keine seriöse Preis- oder Identifikationsschätzung möglich."
+ }
+}

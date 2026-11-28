@@ -1,0 +1,86 @@
+{
+ "foto": {
+  "title": "File:Don Smith, Renfrew Hockey Club.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Don_Smith,_Renfrew_Hockey_Club.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Don_Smith%2C_Renfrew_Hockey_Club.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "DON SMITH",
+   "name_en": "Don Smith",
+   "game": "sports",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": ""
+  },
+  "identification_confidence": "medium",
+  "condition": {
+   "grade": "excellent",
+   "centering": 7,
+   "corners": 6,
+   "edges": 6,
+   "surface": 6,
+   "flaws": [
+    "sichtbare Abnutzung an Kanten und Ecken",
+    "leichte Druck-/Oberflächenabnutzung",
+    "Bild leicht unscharf, feine Details nicht sicher beurteilbar"
+   ],
+   "summary": "Die Karte wirkt gebraucht, aber insgesamt noch ordentlich erhalten; wegen der Bildqualität sind kleine Mängel möglich, die nicht sicher erkennbar sind."
+  },
+  "price": {
+   "low": 8,
+   "typical": 20,
+   "high": 40,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 5,
+    "typical": 12,
+    "high": 25,
+    "sell_days": 30,
+    "note": "Für alte Sportkarten ist Cardmarket meist nicht der Hauptmarkt und die Nachfrage ist begrenzt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 8,
+    "typical": 20,
+    "high": 40,
+    "sell_days": 45,
+    "note": "eBay eignet sich am besten für Vintage-Sportkarten mit Sammlerinteresse."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 15,
+    "high": 30,
+    "sell_days": 60,
+    "note": "Lokal verkauft sich so eine Karte oft günstiger und langsamer."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "PSA 4–5",
+   "graded_value": 60,
+   "reason": "Die sichtbare Abnutzung spricht eher gegen hohe Grades; eine professionelle Bewertung lohnt nur bei starkem Sammlerinteresse."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Auf dem Foto fallen keine eindeutigen Fälschungsmerkmale auf, aber Druck, Karton und Rückseite sind nicht geprüft."
+  },
+  "care_tips": [
+   "In eine Penny Sleeve und Toploader stecken.",
+   "Vor Sonne und Feuchtigkeit schützen.",
+   "Rückseite und Kanten vor dem Verkauf mitfotografieren."
+  ],
+  "search_query": "Don Smith vintage sports card",
+  "note": "Die genaue Set-Zuordnung ist aus dem Foto nicht sicher lesbar, daher ist die Preisangabe nur eine grobe Schätzung."
+ }
+}

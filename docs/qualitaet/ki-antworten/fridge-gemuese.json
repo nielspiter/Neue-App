@@ -1,0 +1,215 @@
+{
+ "foto": {
+  "title": "File:Frans Snijders-Le garde-manger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Frans_Snijders-Le_garde-manger.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Frans_Snijders-Le_garde-manger.jpg/1280px-Frans_Snijders-Le_garde-manger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Austern",
+    "amount": "eine Schale",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 12
+   },
+   {
+    "name": "Hase (ganz, hängend)",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 25
+   },
+   {
+    "name": "Geflügel/Wildvögel (mehrere, aufgehängt)",
+    "amount": "mehrere Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 30
+   },
+   {
+    "name": "Ente/Gans (großes weißes Geflügel, liegend)",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 20
+   },
+   {
+    "name": "Fisch (verschiedene, auf dem Tisch)",
+    "amount": "mehrere Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 15
+   },
+   {
+    "name": "Hummer",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 14
+   },
+   {
+    "name": "Muscheln",
+    "amount": "ein Teller",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 8
+   },
+   {
+    "name": "Käse",
+    "amount": "eine Auswahl",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 10
+   },
+   {
+    "name": "Trauben",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 3
+   },
+   {
+    "name": "Äpfel",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 4
+   },
+   {
+    "name": "Birnen",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 4
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "ein Bündel",
+    "category": "produce",
+    "use_within_days": 10,
+    "est_value": 2
+   },
+   {
+    "name": "Kohl/Salatköpfe",
+    "amount": "mehrere Köpfe",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 6
+   },
+   {
+    "name": "Artischocken",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 5
+   },
+   {
+    "name": "Blumenkohl",
+    "amount": "1 Kopf",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 3
+   },
+   {
+    "name": "Kürbis",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 4
+   },
+   {
+    "name": "Wurzelgemüse",
+    "amount": "einige Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 3
+   },
+   {
+    "name": "Brot",
+    "amount": "ein Laib",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 3
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gemischte Meeresfrüchte-Platte mit Brot",
+    "minutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Austern",
+     "Muscheln",
+     "Fisch",
+     "Hummer",
+     "Brot"
+    ],
+    "missing": [
+     "Zitrone",
+     "Petersilie"
+    ],
+    "steps": [
+     "Austern und Muscheln gründlich reinigen und nur intakte Exemplare verwenden.",
+     "Fisch und Hummer in Stücke teilen und kurz dämpfen oder braten.",
+     "Alles auf einer Platte anrichten und mit Brot servieren.",
+     "Nach Belieben mit Zitronensaft und Kräutern abrunden."
+    ],
+    "kcal_per_serving": 420
+   },
+   {
+    "title": "Ofengebratenes Wildgeflügel mit Gemüse",
+    "minutes": 90,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Geflügel/Wildvögel (mehrere, aufgehängt)",
+     "Zwiebeln",
+     "Kohl/Salatköpfe",
+     "Artischocken",
+     "Blumenkohl"
+    ],
+    "missing": [
+     "Knoblauch",
+     "Thymian",
+     "Butter"
+    ],
+    "steps": [
+     "Ofen auf 200 °C vorheizen und das Geflügel trocken tupfen.",
+     "Gemüse grob schneiden und in eine Form geben.",
+     "Geflügel darauflegen, mit etwas Fett bestreichen und würzen.",
+     "Alles 60 bis 90 Minuten garen, bis Fleisch und Gemüse durch sind."
+    ],
+    "kcal_per_serving": 680
+   },
+   {
+    "title": "Warmer Käse-Obst-Salat mit Trauben, Apfel und Birne",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Käse",
+     "Trauben",
+     "Äpfel",
+     "Birnen",
+     "Brot"
+    ],
+    "missing": [
+     "Honig",
+     "Nüsse"
+    ],
+    "steps": [
+     "Obst waschen und in mundgerechte Stücke schneiden.",
+     "Käse in Scheiben oder Würfel schneiden und kurz anwärmen.",
+     "Alles in einer Schüssel mischen oder auf Teller anrichten.",
+     "Mit Brot servieren und optional mit Honig verfeinern."
+    ],
+    "kcal_per_serving": 360
+   }
+  ],
+  "tip": "Verwende die sehr empfindlichen Meeresfrüchte und den Fisch am besten noch heute zuerst."
+ }
+}

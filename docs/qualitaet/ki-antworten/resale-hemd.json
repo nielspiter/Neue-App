@@ -1,0 +1,81 @@
+{
+ "foto": {
+  "title": "File:Shirt, dress (AM 2015.38.9-1).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Shirt,_dress_(AM_2015.38.9-1).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Shirt%2C_dress_%28AM_2015.38.9-1%29.jpg/1280px-Shirt%2C_dress_%28AM_2015.38.9-1%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Unbekanntes Hemd/Blusenkleid mit Stehkragen",
+   "brand": "",
+   "category": "Oberteil",
+   "size": "unknown",
+   "color": "Creme/Beige",
+   "material": "unbekannt",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "fair",
+   "flaws": [
+    "deutliche Verschmutzungen/Verfärbungen",
+    "sichtbare Knitterfalten",
+    "leichte Abnutzung an den Ärmelabschlüssen"
+   ],
+   "summary": "Der Zustand wirkt sichtbar gebraucht mit mehreren Verschmutzungen und Verfärbungen. Material und Größe sind auf dem Foto nicht erkennbar, daher nur eingeschränkt beurteilbar."
+  },
+  "price": {
+   "low": 3,
+   "typical": 8,
+   "high": 15,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 3,
+    "typical": 8,
+    "high": 15,
+    "sell_days": 21,
+    "note": "Geeignet für günstige Kleidung, wenn der Zustand ehrlich gezeigt wird."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 2,
+    "typical": 6,
+    "high": 12,
+    "sell_days": 14,
+    "note": "Lokal kann es als einfaches Vintage-/Alltagsstück besser oder als Bundle verkauft werden."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 3,
+    "typical": 7,
+    "high": 14,
+    "sell_days": 30,
+    "note": "Nur sinnvoll, wenn das Teil als Vintage oder historisches Kleidungsstück gesucht wird."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Unbekanntes Vintage Hemd/Blusenkleid Creme",
+   "description": "Vintage Oberteil/Blusenkleid in Creme mit Stehkragen und langen Ärmeln. Größe und Material sind nicht erkennbar. Der Artikel ist sichtbar gebraucht mit Verfärbungen/Verschmutzungen und Knitterfalten. Privatverkauf.",
+   "hashtags": [
+    "vintage",
+    "creme",
+    "stehkragen",
+    "langarm",
+    "blusenkleid"
+   ]
+  },
+  "tips": [
+   "Alle Flecken und Verfärbungen ehrlich fotografieren, das schafft Vertrauen.",
+   "Gut gedämpft und glatt aufgehängt fotografieren, damit die Form besser wirkt.",
+   "Als Vintage-/Kostümteil oder im Bundle einstellen, falls es sich nicht einzeln verkauft."
+  ],
+  "search_query": "vintage stehkragen langarm",
+  "note": "Marke, Material und Größe sind nicht erkennbar, daher ist die Schätzung konservativ."
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "foto": {
+  "title": "File:Car park, Dent - geograph.org.uk - 6595360.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Car_park,_Dent_-_geograph.org.uk_-_6595360.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Car_park%2C_Dent_-_geograph.org.uk_-_6595360.jpg/1280px-Car_park%2C_Dent_-_geograph.org.uk_-_6595360.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_home_issue": false,
+  "issue": {
+   "title": "",
+   "category": "other",
+   "summary": "Das Foto zeigt eine Landschaft mit Wiese, Bäumen und einem Hang, aber keinen erkennbaren Schaden oder ein konkretes Problem an einem Haus.",
+   "likely_cause": ""
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "",
+  "pro_cost": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "pro_hours": 0,
+  "cost_parts": [],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "",
+  "questions_for_pro": [],
+  "confidence": "high",
+  "note": "Auf dem Bild ist kein Wohngebäude und kein Defekt zu sehen."
+ }
+}

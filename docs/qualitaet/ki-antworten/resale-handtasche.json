@@ -1,0 +1,81 @@
+{
+ "foto": {
+  "title": "File:Kelly Bag.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kelly_Bag.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Kelly_Bag.jpg/1280px-Kelly_Bag.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Hermès Kelly Bag in Grün mit Trageriemen",
+   "brand": "Hermès",
+   "category": "Tasche",
+   "size": "",
+   "color": "Grün",
+   "material": "Ostrich-Look Leder",
+   "audience": "women"
+  },
+  "brand_confidence": "high",
+  "condition": {
+   "grade": "very_good",
+   "flaws": [
+    "leichte Gebrauchsspuren an Kanten und Hardware möglich",
+    "kleine Druckstellen bzw. unregelmäßige Oberflächenstruktur sichtbar"
+   ],
+   "summary": "Optisch insgesamt sehr gepflegt, mit leichten sichtbaren Gebrauchsspuren. Der genaue Zustand ist nur anhand des Fotos beurteilbar."
+  },
+  "price": {
+   "low": 5500,
+   "typical": 8500,
+   "high": 13000,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 5000,
+    "typical": 8000,
+    "high": 12000,
+    "sell_days": 30,
+    "note": "Geeignet für stilbewusste Käuferinnen, aber hochpreisige Luxusartikel verkaufen sich dort oft langsamer."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 4500,
+    "typical": 7500,
+    "high": 11000,
+    "sell_days": 21,
+    "note": "Für lokale Käufer und Selbstabholung interessant, aber Preisverhandlungen sind üblich."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 5500,
+    "typical": 8500,
+    "high": 13000,
+    "sell_days": 35,
+    "note": "Gut für Luxus- und Sammlerinteresse, wenn Fotos und Beschreibung sehr sorgfältig sind."
+   }
+  ],
+  "best_market": "ebay",
+  "listing": {
+   "title": "Hermès Kelly Bag grün mit Riemen",
+   "description": "Hermès Kelly Tasche in Grün mit Schulterriemen. Das Material wirkt wie Ostrich-Look Leder; die genaue Materialangabe ist vom Foto nicht sicher ablesbar. Zustand insgesamt sehr gut mit leichten Gebrauchsspuren an Kanten und Hardware. Privatverkauf. Weitere Details sind den Fotos zu entnehmen.",
+   "hashtags": [
+    "Hermes",
+    "Kelly",
+    "Luxustasche",
+    "gruen",
+    "Ostrich",
+    "Designerbag"
+   ]
+  },
+  "tips": [
+   "Ein Foto von Logo, Innenfutter und Serien-/Stempelbereich erhöht Vertrauen und Preis.",
+   "Die Tasche sauber und formstabil fotografieren, ideal mit Staubbeutel und gutem Licht.",
+   "Bei Luxusartikeln lohnt sich eBay mit ausführlicher Beschreibung und vielen Detailfotos."
+  ],
+  "search_query": "Hermès Kelly grün",
+  "note": "Die Echtheit und das exakte Modell sind nur anhand des Fotos nicht vollständig verifizierbar."
+ }
+}

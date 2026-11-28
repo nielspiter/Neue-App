@@ -1,0 +1,86 @@
+{
+ "foto": {
+  "title": "File:Project Deal Playing Cards.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Project_Deal_Playing_Cards.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Project_Deal_Playing_Cards.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "YOUR DEAL 1959",
+   "name_en": "YOUR DEAL 1959",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": "1959"
+  },
+  "identification_confidence": "medium",
+  "condition": {
+   "grade": "excellent",
+   "centering": 8,
+   "corners": 7,
+   "edges": 7,
+   "surface": 8,
+   "flaws": [
+    "leichliche Alters-/Papierverfärbung",
+    "kleine Druck-/Abnutzungsspuren möglich",
+    "Bild nur Vorderseite sichtbar"
+   ],
+   "summary": "Die Karte wirkt insgesamt gut erhalten, mit leichter altersbedingter Verfärbung und minimalen Gebrauchsspuren; die Rückseite ist nicht sichtbar."
+  },
+  "price": {
+   "low": 2,
+   "typical": 5,
+   "high": 10,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 1,
+    "typical": 3,
+    "high": 6,
+    "sell_days": 60,
+    "note": "Für klassische Sammelkarten ohne klare Spielzuordnung nur eingeschränkt passend."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 3,
+    "typical": 5,
+    "high": 12,
+    "sell_days": 45,
+    "note": "Am ehesten geeignet für Vintage- und Nischenkarten mit breiter Sichtbarkeit."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 1,
+    "typical": 4,
+    "high": 8,
+    "sell_days": 30,
+    "note": "Gut für lokale Käufer, meist aber etwas niedrigere Erlöse."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Für eine solche Nischenkarte ist professionelles Grading meist wirtschaftlich nicht sinnvoll."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine offensichtlichen Auffälligkeiten erkennbar, aber Echtheit und genaue Variante lassen sich nur mit Rückseite und besserer Detailaufnahme prüfen."
+  },
+  "care_tips": [
+   "In eine weiche Klarsichthülle und anschließend in eine Schutzhülle/Toploader legen.",
+   "Vor Licht und Feuchtigkeit schützen, um Vergilbung zu vermeiden.",
+   "Rückseite fotografieren, bevor du sie anbietest."
+  ],
+  "search_query": "YOUR DEAL 1959",
+  "note": "Die genaue Zuordnung ist unsicher, weil nur die Vorderseite sichtbar ist und kein Hersteller/Set erkennbar ist."
+ }
+}

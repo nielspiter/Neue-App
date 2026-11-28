@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Dress, girls (AM 1999.107.126-5).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dress,_girls_(AM_1999.107.126-5).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/92/Dress%2C_girls_%28AM_1999.107.126-5%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Unbekannte Marke Sweatshirt mit Pferde-Motiv",
+   "brand": "",
+   "category": "Sweatshirt",
+   "size": "",
+   "color": "Rot",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Stoff und das Motiv wirken gebraucht, aber ohne klar erkennbare Schäden. Der genaue Zustand ist wegen der einzelnen Detailaufnahme nur eingeschränkt beurteilbar."
+  },
+  "price": {
+   "low": 5,
+   "typical": 10,
+   "high": 15,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 5,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 14,
+    "note": "Gut für auffällige Kleidung und günstige Einzelteile."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 4,
+    "typical": 8,
+    "high": 12,
+    "sell_days": 21,
+    "note": "Eher für lokale Abholung oder als günstiges Teil geeignet."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 5,
+    "typical": 9,
+    "high": 14,
+    "sell_days": 28,
+    "note": "Kann mit dem Motiv gefunden werden, ist aber ohne Marke eher langsam."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Sweatshirt rot mit Pferde-Motiv",
+   "description": "Rotes Sweatshirt mit großem Pferde-Motiv auf der Vorderseite. Größe ist auf dem Foto nicht erkennbar. Material und Marke sind nicht ablesbar. Gebraucht, keine klar erkennbaren Schäden auf dem Bild. Privatverkauf.",
+   "hashtags": [
+    "sweatshirt",
+    "pferdemotiv",
+    "rot",
+    "oberteil",
+    "gebraucht"
+   ]
+  },
+  "tips": [
+   "Ein Foto vom Etikett mit Größe und Material erhöht die Chance auf Verkauf.",
+   "Das Motiv und die Vorderseite glatt fotografieren, damit das Pferd gut erkennbar ist.",
+   "Im Herbst und Winter einstellen, dann passt die Nachfrage besser."
+  ],
+  "search_query": "Pferde Sweatshirt rot",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar."
+ }
+}

@@ -117,3 +117,10 @@ wurde nicht gelesen und muss nachgelesen werden.
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Soosee hat Etikett-Foto und Reisekarte schon: beides ist jetzt Pflicht, kein Vorsprung.
+- Fester, immer gleicher Satz zu „Kann Spuren enthalten“.

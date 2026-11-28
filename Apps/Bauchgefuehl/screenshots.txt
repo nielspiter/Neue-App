@@ -1,0 +1,12 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+2-woche -shotStage 0 -shotQuestion 1
+3-heute -shotStage 2 -seedDemo YES
+3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+5-liste -shotStage 2 -seedDemo YES -startTab lexicon
+6-verlauf -shotStage 2 -seedDemo YES -startTab history
+7-profil -shotStage 2 -seedDemo YES -startTab profile
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+9-heute-dunkel -shotStage 2 -seedDemo YES -startTab home

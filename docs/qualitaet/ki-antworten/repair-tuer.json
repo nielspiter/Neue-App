@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Low-end EF3 damage to a home in Virginia Beach, Virginia.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Low-end_EF3_damage_to_a_home_in_Virginia_Beach,_Virginia.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Low-end_EF3_damage_to_a_home_in_Virginia_Beach%2C_Virginia.jpg/1280px-Low-end_EF3_damage_to_a_home_in_Virginia_Beach%2C_Virginia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Schwer beschädigtes Haus nach strukturellem Ereignis",
+   "category": "roof_facade",
+   "summary": "Das Gebäude zeigt massive Schäden an Dach, Fassade, Außenwänden und wahrscheinlich auch an tragenden Bauteilen. Große Bereiche sind eingestürzt oder stark verformt, mit viel Schutt vor dem Haus.",
+   "likely_cause": "Am wahrscheinlichsten ist ein schweres Sturmschaden-, Einsturz- oder Explosionsereignis; die genaue Ursache ist aus dem Foto nicht sicher bestimmbar."
+  },
+  "severity": "emergency",
+  "if_you_wait": "Weitere Einstürze, Wassereintritt und Folgeschäden an der Bausubstanz werden sehr wahrscheinlich schlimmer, außerdem besteht akute Lebensgefahr durch lose Bauteile.",
+  "safety": {
+   "hazard": "structural",
+   "pro_only": true,
+   "immediate_actions": [
+    "Das Gebäude sofort nicht mehr betreten.",
+    "Alle Personen aus dem Gefahrenbereich fernhalten und den Bereich absperren.",
+    "Bei akuter Einsturzgefahr die Feuerwehr bzw. den Notruf verständigen.",
+    "Falls Gasgeruch, Funken, Brand oder beschädigte Leitungen vermutet werden: Abstand halten und Versorger/Notdienst informieren."
+   ],
+   "warning": "Akute Einsturzgefahr: Nicht betreten und nur von Fachkräften sichern lassen."
+  },
+  "trade": "Bauingenieur / Statiker und Sanierungsunternehmen für Gebäudeschäden",
+  "pro_cost": {
+   "low": 5000,
+   "typical": 25000,
+   "high": 120000,
+   "currency": "EUR"
+  },
+  "pro_hours": 8,
+  "cost_parts": [
+   {
+    "label": "Notfallanfahrt und Erstabsicherung",
+    "low": 500,
+    "high": 2500
+   },
+   {
+    "label": "Statikprüfung und Schadensaufnahme",
+    "low": 800,
+    "high": 4000
+   },
+   {
+    "label": "Provisorische Sicherung / Abstützung / Abdeckung",
+    "low": 1500,
+    "high": 15000
+   },
+   {
+    "label": "Rückbau und erste Entsorgung von Schutt",
+    "low": 2200,
+    "high": 100000
+   }
+  ],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "Wenn Sie Mieter sind, ist das in der Regel Sache von Vermieter bzw. Gebäudeversicherung; melden Sie den Schaden sofort schriftlich und unternehmen Sie keine Reparaturen auf eigene Faust.",
+  "questions_for_pro": [
+   "Ist das Gebäude akut einsturzgefährdet und müssen Sie eine Sofortsicherung veranlassen?",
+   "Können Sie einen Statiker oder Bauingenieur für die Beurteilung stellen?",
+   "Was ist in der Erstabsicherung enthalten: Abstützung, Abdeckung, Absperrung, Notverglasung?",
+   "Welche Teile müssen komplett zurückgebaut werden und wie wird der Bauschutt entsorgt?",
+   "Ist in Ihrem Angebot auch die Abstimmung mit der Gebäudeversicherung enthalten?"
+  ],
+  "confidence": "high",
+  "note": "Das Ausmaß der Schäden ist auf dem Foto sehr groß; ob tragende Wände und das Fundament betroffen sind, ist von außen nicht sicher erkennbar."
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Couch-furniture-living-room-sofa (24300293356).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Couch-furniture-living-room-sofa_(24300293356).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Couch-furniture-living-room-sofa_%2824300293356%29.jpg/1280px-Couch-furniture-living-room-sofa_%2824300293356%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "poor",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe kein Tier auf dem Bild, nur ein Sofa im Raum.",
+  "headline": "Kein Tier auf dem Foto sichtbar",
+  "observations": [
+   "Auf dem Bild ist nur ein Sofa und der Raum dahinter zu sehen.",
+   "Ich kann kein Tier, keine Körperstelle und keine auffällige Veränderung erkennen.",
+   "Die Aufnahme ist für eine Beurteilung eines Haustiers nicht brauchbar."
+  ],
+  "possible_causes": [],
+  "warning_signs": [],
+  "until_vet": [
+   "Lade bitte ein neues Foto hoch, auf dem dein Tier gut sichtbar ist.",
+   "Am besten ein scharfes Bild von der betroffenen Stelle aus kurzer Entfernung.",
+   "Falls es um den ganzen Körper geht, mache ein Foto von der Seite oder von oben bei gutem Licht."
+  ],
+  "vet_questions": [
+   "Welche Körperstelle soll ich beurteilen?",
+   "Kannst du ein klares Foto von deinem Tier direkt bei Tageslicht schicken?"
+  ],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Auf dem Foto ist kein Tier zu sehen; deshalb ist keine Beurteilung möglich."
+ }
+}

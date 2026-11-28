@@ -1,0 +1,151 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "ca. 4 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.2
+   },
+   {
+    "name": "Milch",
+    "amount": "ca. 1 Flasche/Packung",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.2
+   },
+   {
+    "name": "Joghurt oder Quark",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 0.99
+   },
+   {
+    "name": "Butter/Margarine",
+    "amount": "1 Packung",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.79
+   },
+   {
+    "name": "Marmelade/Fruchtaufstrich",
+    "amount": "1 Glas",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2.5
+   },
+   {
+    "name": "Ketchup",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.49
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.29
+   },
+   {
+    "name": "Soßen/Dressings",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 6
+   },
+   {
+    "name": "Pickles/Gurken im Glas",
+    "amount": "1 Glas",
+    "category": "produce",
+    "use_within_days": 21,
+    "est_value": 1.99
+   },
+   {
+    "name": "Brat- oder Aufschnittwaren",
+    "amount": "eine Packung",
+    "category": "meat_fish",
+    "use_within_days": 3,
+    "est_value": 2.99
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Schnelles Rührei mit Gurken und Toast",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Butter/Margarine",
+     "Pickles/Gurken im Glas"
+    ],
+    "missing": [
+     "Brot/Toast"
+    ],
+    "steps": [
+     "Eier in einer Schüssel verquirlen und leicht würzen.",
+     "Butter in der Pfanne schmelzen und die Eier bei mittlerer Hitze stocken lassen.",
+     "Die Gurken klein schneiden.",
+     "Rührei mit den Gurken servieren, dazu Toast oder Brot reichen."
+    ],
+    "kcal_per_serving": 260
+   },
+   {
+    "title": "Joghurt-Quark-Bowl mit Marmelade",
+    "minutes": 5,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Joghurt oder Quark",
+     "Marmelade/Fruchtaufstrich",
+     "Milch"
+    ],
+    "missing": [
+     "Haferflocken oder Müsli"
+    ],
+    "steps": [
+     "Joghurt oder Quark in Schüsseln geben.",
+     "Nach Bedarf mit etwas Milch cremiger rühren.",
+     "Je 1–2 Löffel Marmelade daraufgeben.",
+     "Mit Müsli oder Haferflocken toppen und sofort essen."
+    ],
+    "kcal_per_serving": 220
+   },
+   {
+    "title": "Herzhafte Eier-Sandwiches mit Senf und Aufschnitt",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Senf",
+     "Brat- oder Aufschnittwaren",
+     "Butter/Margarine"
+    ],
+    "missing": [
+     "Brot",
+     "Salat oder Tomate"
+    ],
+    "steps": [
+     "Eier hart kochen, abkühlen lassen und grob hacken.",
+     "Mit etwas Senf und etwas Butter oder Margarine verrühren.",
+     "Aufschnitt in Streifen schneiden und unterheben.",
+     "Die Mischung auf Brot geben und als Sandwiches servieren."
+    ],
+    "kcal_per_serving": 340
+   }
+  ],
+  "tip": "Verbrauche zuerst Milch, Joghurt und Aufschnitt; sie halten im Kühlschrank am kürzesten."
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "foto": {
+  "title": "File:Cat playing with a lizard.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cat_playing_with_a_lizard.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Cat_playing_with_a_lizard.jpg/1280px-Cat_playing_with_a_lizard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [],
+   "summary": "Auf dem Foto ist keine einzelne Sammelkarte zu sehen, sondern eine Katze und eine kleine Eidechse vor einer Wand. Daher ist keine Kartenzustandsbewertung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Sammelkarte erkennbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Sammelkarte erkennbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Sammelkarte erkennbar ist."
+   }
+  ],
+  "best_market": "cardmarket",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine Karte erkennbar, daher ist eine Grading-Einschätzung nicht sinnvoll."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Trading Card sichtbar, deshalb keine Echtheitsprüfung möglich."
+  },
+  "care_tips": [
+   "Bitte ein Foto der Vorderseite der Karte bei gutem Licht hochladen.",
+   "Falls vorhanden, auch die Rückseite und eine Nahaufnahme der Ecken schicken."
+  ],
+  "search_query": "",
+  "note": "Das Bild zeigt keine Sammelkarte, deshalb ist keine Identifikation oder Preisbewertung möglich."
+ }
+}

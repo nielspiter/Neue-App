@@ -1,0 +1,177 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "ca. 6 Stück",
+    "category": "other",
+    "use_within_days": 14,
+    "est_value": 2
+   },
+   {
+    "name": "Milch",
+    "amount": "ca. 1 Liter",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.2
+   },
+   {
+    "name": "Butter",
+    "amount": "ein Stück/Packung",
+    "category": "dairy",
+    "use_within_days": 10,
+    "est_value": 1.5
+   },
+   {
+    "name": "Joghurt",
+    "amount": "mehrere Becher",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 2
+   },
+   {
+    "name": "Salat/Gemüse im unteren Fach",
+    "amount": "1 Schublade, Inhalt nicht klar erkennbar",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 3
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "mindestens 1",
+    "category": "produce",
+    "use_within_days": 10,
+    "est_value": 0.5
+   },
+   {
+    "name": "Knoblauch",
+    "amount": "mindestens 1 Knolle",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 0.5
+   },
+   {
+    "name": "Ingwer",
+    "amount": "kleines Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 0.8
+   },
+   {
+    "name": "Zitronen/Limetten",
+    "amount": "mehrere Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 2
+   },
+   {
+    "name": "Spinat/Blattgemüse",
+    "amount": "unten im Fach nur teilweise sichtbar",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1.5
+   },
+   {
+    "name": "Kondimente/Saucen",
+    "amount": "mehrere Flaschen und Gläser",
+    "category": "other",
+    "use_within_days": 120,
+    "est_value": 12
+   },
+   {
+    "name": "Käse/Frischkäse",
+    "amount": "einige Becher/Packungen, nicht klar erkennbar",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 3
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Veganes Ofengemüse mit Zitronen-Knoblauch-Dressing",
+    "minutes": 35,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Salat/Gemüse im unteren Fach",
+     "Zwiebeln",
+     "Knoblauch",
+     "Zitronen/Limetten",
+     "Kondimente/Saucen"
+    ],
+    "missing": [
+     "Kartoffeln",
+     "Paprika",
+     "Kichererbsen"
+    ],
+    "steps": [
+     "Ofen auf 220 °C vorheizen.",
+     "Gemüse und Zwiebeln grob schneiden und auf ein Blech geben.",
+     "Mit Öl, Salz, Pfeffer, Knoblauch und etwas Zitronensaft mischen.",
+     "20–25 Minuten rösten, einmal wenden.",
+     "Mit zusätzlichem Zitronensaft oder einer Sauce aus dem Kühlschrank servieren."
+    ],
+    "kcal_per_serving": 260
+   },
+   {
+    "title": "Schnelle vegane Pfanne mit Blattgemüse und Ingwer",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Spinat/Blattgemüse",
+     "Zwiebeln",
+     "Knoblauch",
+     "Ingwer",
+     "Kondimente/Saucen"
+    ],
+    "missing": [
+     "Reis",
+     "Sojasauce",
+     "Sesam"
+    ],
+    "steps": [
+     "Reis oder eine Beilage vorbereiten, falls vorhanden.",
+     "Zwiebel, Knoblauch und Ingwer fein hacken.",
+     "Alles in einer Pfanne anbraten, dann das Blattgemüse dazugeben.",
+     "Mit Sojasauce oder einer anderen passenden Sauce abschmecken.",
+     "Kurz zusammenfallen lassen und sofort mit der Beilage servieren."
+    ],
+    "kcal_per_serving": 220
+   },
+   {
+    "title": "Cremige Zitronen-Dip-Schale mit Rohkost",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Joghurt",
+     "Zitronen/Limetten",
+     "Knoblauch",
+     "Salat/Gemüse im unteren Fach"
+    ],
+    "missing": [
+     "Gurke",
+     "Karotten",
+     "Kräuter"
+    ],
+    "steps": [
+     "Joghurt in eine Schüssel geben.",
+     "Mit Zitronensaft, etwas fein geriebenem Knoblauch und Salz verrühren.",
+     "Falls vorhanden, mit gehackten Kräutern oder etwas Pfeffer abschmecken.",
+     "Gemüse in Sticks oder Stücke schneiden.",
+     "Als Dip oder leichter Snack zusammen servieren."
+    ],
+    "kcal_per_serving": 140
+   }
+  ],
+  "tip": "Verbrauche das Blattgemüse und den Joghurt zuerst, da sie am schnellsten verderben."
+ }
+}

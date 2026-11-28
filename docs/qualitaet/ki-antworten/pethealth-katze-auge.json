@@ -1,0 +1,62 @@
+{
+ "foto": {
+  "title": "File:Cat close-up 2004 b.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cat_close-up_2004_b.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Cat_close-up_2004_b.jpg/1280px-Cat_close-up_2004_b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "cat",
+  "area_seen": "eye",
+  "photo_quality": "good",
+  "urgency": "today",
+  "urgency_reason": "Die Augen wirken getrübt und leicht gereizt; Augenprobleme sollten rasch vom Tierarzt geprüft werden.",
+  "headline": "Beide Augen wirken getrübt und leicht gereizt",
+  "observations": [
+   "Ich sehe eine Katze im Nahbild.",
+   "Beide Augen wirken grau-bläulich getrübt, vor allem die Hornhaut.",
+   "Die Augen sind offen, aber die Oberfläche wirkt nicht ganz klar.",
+   "Ich sehe keine deutliche Blutung oder starke Schwellung auf dem Foto."
+  ],
+  "possible_causes": [
+   {
+    "name": "Hornhautreizung oder Hornhautverletzung",
+    "likelihood": "likely",
+    "explanation": "Eine Trübung und Reizung der Augenoberfläche kann dazu passen."
+   },
+   {
+    "name": "Entzündung im Auge",
+    "likelihood": "possible",
+    "explanation": "Eine Entzündung kann ein trübes, gereiztes Auge machen."
+   },
+   {
+    "name": "Linsentrübung oder altersbedingte Veränderung",
+    "likelihood": "possible",
+    "explanation": "Auch eine innere Trübung kann das Auge grau wirken lassen."
+   }
+  ],
+  "warning_signs": [
+   "Das Auge wird geschlossen oder stark zusammengekniffen.",
+   "Es kommen Ausfluss, Blut oder eine stärkere Rötung dazu.",
+   "Die Katze reibt am Auge oder wirkt dabei schmerzhaft.",
+   "Die Trübung wird schnell stärker oder ein Auge verändert sich plötzlich."
+  ],
+  "until_vet": [
+   "Halte die Katze ruhig und verhindere Reiben am Auge.",
+   "Beobachte, ob ein Auge zugeht, tränt oder gelblich wird.",
+   "Mache heute und morgen ein Foto im gleichen Licht zum Vergleich."
+  ],
+  "vet_questions": [
+   "Seit wann sind die Augen getrübt oder gereizt?",
+   "Gibt es Schmerz, Ausfluss oder ein Blinzeln auf einem Auge?",
+   "Ist eher die Hornhaut oder das Innere des Auges betroffen?"
+  ],
+  "follow_up_days": 1,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Das Bild zeigt nur das Gesicht, nicht den ganzen Körper; genaue Ursache kann man aus dem Foto nicht sicher bestimmen."
+ }
+}

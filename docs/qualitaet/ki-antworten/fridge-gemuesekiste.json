@@ -1,0 +1,190 @@
+{
+ "foto": {
+  "title": "File:Outdoor market fruit and vegetable stall Market Place Romford London 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg/1280px-Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Kopfsalat/Salatkopf",
+    "amount": "1 Kopf",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1
+   },
+   {
+    "name": "Weißkohl",
+    "amount": "2 Köpfe",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 2
+   },
+   {
+    "name": "Blumenkohl",
+    "amount": "ca. 1 Kopf",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 1.5
+   },
+   {
+    "name": "Auberginen",
+    "amount": "mehrere Stück",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 4
+   },
+   {
+    "name": "Weintrauben",
+    "amount": "mehrere Schalen",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 6
+   },
+   {
+    "name": "Bananen",
+    "amount": "mehrere Stauden",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 5
+   },
+   {
+    "name": "Kokosnüsse",
+    "amount": "1 Kiste",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 3
+   },
+   {
+    "name": "Tomaten",
+    "amount": "mehrere Schalen",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 4
+   },
+   {
+    "name": "Kräuter (Dill)",
+    "amount": "mehrere Bündel",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 2
+   },
+   {
+    "name": "Kräuter (Petersilie/Koriander)",
+    "amount": "mehrere Bündel",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 2
+   },
+   {
+    "name": "Zucchini",
+    "amount": "eine Kiste",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 3
+   },
+   {
+    "name": "Lauch",
+    "amount": "mehrere Stangen",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 2.5
+   },
+   {
+    "name": "Zuckerschoten/Erbsenschoten",
+    "amount": "eine Schale",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2
+   },
+   {
+    "name": "Möhren/Orangen in Kiste",
+    "amount": "eine gemischte Kiste, nicht sicher unterscheidbar",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 0
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gebratene Auberginen-Zucchini-Pfanne mit Kräutern",
+    "minutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Auberginen",
+     "Zucchini",
+     "Kräuter (Petersilie/Koriander)",
+     "Tomaten"
+    ],
+    "missing": [
+     "Knoblauch",
+     "Zitronensaft",
+     "Reis oder Brot"
+    ],
+    "steps": [
+     "Auberginen und Zucchini in Stücke schneiden.",
+     "In einer großen Pfanne anbraten, bis sie Farbe bekommen.",
+     "Tomaten grob würfeln und kurz mitgaren.",
+     "Mit gehackten Kräutern abschließen und abschmecken.",
+     "Mit Reis oder Brot servieren."
+    ],
+    "kcal_per_serving": 280
+   },
+   {
+    "title": "Blumenkohl- und Weißkohlsalat mit Trauben und Dill",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Blumenkohl",
+     "Weißkohl",
+     "Weintrauben",
+     "Kräuter (Dill)",
+     "Kopfsalat/Salatkopf"
+    ],
+    "missing": [
+     "Joghurt oder Mayonnaise",
+     "Essig",
+     "Senf"
+    ],
+    "steps": [
+     "Blumenkohl sehr fein hacken oder klein raspeln.",
+     "Weißkohl fein schneiden und die Trauben halbieren.",
+     "Dill hacken und mit dem Gemüse mischen.",
+     "Einfaches Dressing aus Joghurt oder Mayo, Essig und Senf rühren.",
+     "Auf Salatblättern servieren oder als Beilage essen."
+    ],
+    "kcal_per_serving": 220
+   },
+   {
+    "title": "Schnelle Lauch-Zucchini-Suppe mit Kokos",
+    "minutes": 30,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Lauch",
+     "Zucchini",
+     "Kokosnüsse",
+     "Kräuter (Dill)"
+    ],
+    "missing": [
+     "Gemüsebrühe",
+     "Zwiebel",
+     "Kartoffeln"
+    ],
+    "steps": [
+     "Lauch putzen und in Ringe schneiden.",
+     "Zucchini würfeln und kurz mit dem Lauch anschwitzen.",
+     "Mit Wasser und Brühe aufgießen und weich kochen.",
+     "Falls die Kokosnuss verwendet wird, das Fruchtfleisch mit etwas Wasser pürieren und einrühren.",
+     "Mit Dill abschmecken und heiß servieren."
+    ],
+    "kcal_per_serving": 260
+   }
+  ],
+  "tip": "Blattgrün und Kräuter zuerst verbrauchen, sie welken am schnellsten."
+ }
+}

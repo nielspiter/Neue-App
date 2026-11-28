@@ -1,0 +1,100 @@
+{
+ "foto": {
+  "title": "File:Peeling wall paint, Manuel da Maia Avenue, Lisbon, Portugal julesvernex2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peeling_wall_paint,_Manuel_da_Maia_Avenue,_Lisbon,_Portugal_julesvernex2.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Peeling_wall_paint%2C_Manuel_da_Maia_Avenue%2C_Lisbon%2C_Portugal_julesvernex2.jpg/1280px-Peeling_wall_paint%2C_Manuel_da_Maia_Avenue%2C_Lisbon%2C_Portugal_julesvernex2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Abplatzender Außenputz mit Lochstellen",
+   "category": "walls_plaster",
+   "summary": "Auf der Außenwand ist der Putz an mehreren Stellen abgeplatzt, sodass das darunterliegende Material offenliegt. Die Schadstellen wirken klein, aber die Oberfläche ist bereits an mehreren Punkten beschädigt.",
+   "likely_cause": "Witterung, Feuchtigkeit und/oder eine schon ältere, schlecht haftende Beschichtung haben den Putz lokal gelöst; bei tieferen Stellen kann auch ein Untergrundproblem mitspielen."
+  },
+  "severity": "moderate",
+  "if_you_wait": "Wenn das offen bleibt, kann Wasser in die Schadstellen eindringen und der Schaden sich mit Frost, Regen und weiterer Abplatzung vergrößern.",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [
+    "Lose Teile vorsichtig entfernen, damit sie nicht weiter abplatzen.",
+    "Die Stellen trocken halten und bei Regen vorübergehend abdecken, falls möglich.",
+    "Nicht einfach überstreichen, bevor die Ursache und der lose Putz geprüft sind."
+   ],
+   "warning": "Offener Außenputz kann durch Feuchtigkeit weiter beschädigt werden."
+  },
+  "trade": "Maler / Stuckateur",
+  "pro_cost": {
+   "low": 180,
+   "typical": 380,
+   "high": 850,
+   "currency": "EUR"
+  },
+  "pro_hours": 2.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt / Kleinauftrag",
+    "low": 30,
+    "high": 90
+   },
+   {
+    "label": "Ausbessern und Spachteln des Putzes",
+    "low": 80,
+    "high": 250
+   },
+   {
+    "label": "Grundierung, Material und Oberflächenanstrich",
+    "low": 40,
+    "high": 180
+   },
+   {
+    "label": "Zusatzaufwand bei größerem Untergrundschaden",
+    "low": 0,
+    "high": 330
+   }
+  ],
+  "diy": {
+   "verdict": "moderate",
+   "cost_low": 25,
+   "cost_high": 90,
+   "minutes": 180,
+   "tools": [
+    "Spachtel",
+    "Drahtbürste",
+    "Schleifpapier",
+    "Mischbecher",
+    "Pinsel oder kleiner Quast"
+   ],
+   "materials": [
+    "Außen-Reparaturspachtel oder Fassadenspachtel",
+    "Tiefgrund oder Haftgrund",
+    "Außenfarbe passend zur Fassade",
+    "Abdeckfolie / Klebeband"
+   ],
+   "steps": [
+    "Lose und hohle Putzteile vorsichtig entfernen.",
+    "Kanten reinigen und den Untergrund trocken ausbürsten.",
+    "Je nach Untergrund Haftgrund auftragen und trocknen lassen.",
+    "Löcher mit Außen-Spachtel in dünnen Schichten füllen.",
+    "Nach dem Trocknen glatt schleifen und Staub entfernen.",
+    "Grundieren und mit passender Außenfarbe ausbessern."
+   ],
+   "stop_if": [
+    "Der Putz klingt großflächig hohl oder fällt weiter ab.",
+    "Unter dem Putz ist feuchtes oder weiches Material sichtbar.",
+    "Risse breiten sich aus oder die Schadstelle wird deutlich größer als gedacht."
+   ]
+  },
+  "who_pays": "",
+  "questions_for_pro": [
+   "Ist nur eine lokale Ausbesserung möglich oder muss ein größerer Bereich neu aufgebaut werden?",
+   "Ist im Preis auch Grundierung und Farbanpassung enthalten?",
+   "Können Sie prüfen, ob Feuchtigkeit von außen die Ursache ist?",
+   "Wie viele Arbeitsstunden und welche Anfahrt berechnen Sie?"
+  ],
+  "confidence": "high",
+  "note": "Das Foto zeigt nur die Oberfläche; ob der Schaden tiefer in den Untergrund geht, ist nicht erkennbar."
+ }
+}

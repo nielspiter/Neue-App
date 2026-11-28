@@ -1,0 +1,82 @@
+{
+ "foto": {
+  "title": "File:Sleeves up for national defense - NARA - 535387.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sleeves_up_for_national_defense_-_NARA_-_535387.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Sleeves_up_for_national_defense_-_NARA_-_535387.jpg/1280px-Sleeves_up_for_national_defense_-_NARA_-_535387.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "excellent",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [],
+   "summary": "Das Bild zeigt keine Trading Card, sondern ein Plakat/Poster mit der Aufschrift \"Sleeves Up for National Defense\". Daher ist keine Kartenbewertung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Keine Trading Card, daher hier nicht passend."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein Kartenartikel erkennbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Eher ein Poster/Print als eine Sammelkarte."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Nicht sinnvoll, da es sich nicht um eine Trading Card handelt."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Karten-Authentizitätsprüfung möglich, weil kein Karton-/Kartenobjekt erkennbar ist."
+  },
+  "care_tips": [
+   "Flach und trocken lagern, am besten lichtgeschützt.",
+   "Bei einem Poster/Print nicht in eine Kartenhülle pressen.",
+   "Falls es verkauft werden soll, Maße und Rückseite fotografieren."
+  ],
+  "search_query": "Sleeves Up poster",
+  "note": "Auf dem Foto ist ein Plakat/Poster zu sehen, keine einzelne Sammelkarte."
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "foto": {
+  "title": "File:Leather boots men's.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Leather_boots_men%27s.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Leather_boots_men%27s.jpg/1280px-Leather_boots_men%27s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Schwarze Leder-Schnürstiefeletten",
+   "brand": "",
+   "category": "Stiefel",
+   "size": "",
+   "color": "Schwarz",
+   "material": "Leder",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Guter gebrauchter Zustand, nur leichte normale Tragespuren sichtbar. Keine klaren Schäden erkennbar."
+  },
+  "price": {
+   "low": 20,
+   "typical": 35,
+   "high": 50,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 20,
+    "typical": 35,
+    "high": 50,
+    "sell_days": 14,
+    "note": "Gut für Modeartikel mit Fotos; private Käufer suchen hier oft Stiefel."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 15,
+    "typical": 30,
+    "high": 45,
+    "sell_days": 10,
+    "note": "Für lokale Abholung gut, meist etwas mehr Verhandlungsspielraum nach unten."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 20,
+    "typical": 35,
+    "high": 55,
+    "sell_days": 21,
+    "note": "Sinnvoll, wenn die Schuhe gepflegt wirken und Käufer gezielt nach Lederstiefeln suchen."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Schwarze Leder-Schnürstiefeletten, unisex",
+   "description": "Schwarze Schnürstiefeletten aus Leder. Größe ist auf dem Foto nicht erkennbar. Guter gebrauchter Zustand mit normalen Tragespuren, keine klaren Schäden sichtbar. Privatverkauf.",
+   "hashtags": [
+    "lederstiefel",
+    "schnuerstiefeletten",
+    "schwarz",
+    "boots"
+   ]
+  },
+  "tips": [
+   "Sohle und Innenseite zusätzlich fotografieren, damit der Zustand klar ist.",
+   "Leder reinigen und leicht polieren, das erhöht den Eindruck deutlich.",
+   "Wenn die Größe bekannt ist, unbedingt in Titel und Beschreibung ergänzen."
+  ],
+  "search_query": "Leder Schnürstiefeletten",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

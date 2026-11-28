@@ -1,0 +1,84 @@
+{
+ "foto": {
+  "title": "File:Ceiling water damage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ceiling_water_damage.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Ceiling_water_damage.jpg/1280px-Ceiling_water_damage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 3.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Wasserschaden an der Deckenplatte",
+   "category": "damp_mold",
+   "summary": "An der abgehängten Decke ist eine deutlich aufgequollene, verfärbte und beschädigte Platte zu sehen. Das spricht klar für Feuchtigkeitseintritt von oben oder aus dem Deckenhohlraum.",
+   "likely_cause": "Am wahrscheinlichsten ist ein Leck darüber liegender Wasser- oder Abwasserleitungen, ein undichter Anschluss im Bad darüber oder eingedrungenes Wasser von außen; die genaue Ursache ist auf dem Foto nicht erkennbar."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Die Platte kann weiter aufquellen, schimmeln oder sich lösen, und der Wasserschaden im Deckenaufbau kann größer werden.",
+  "safety": {
+   "hazard": "water",
+   "pro_only": true,
+   "immediate_actions": [
+    "Bereich darunter nicht benutzen und nichts unter die beschädigte Stelle stellen.",
+    "Wenn darüber Leitungen verlaufen: Wasser absperren, falls ein aktives Leck vermutet wird.",
+    "Bei Tropfen oder durchfeuchtetem Material die Stelle beobachten und bei starkem Austritt sofort den Hausnotdienst/Installateur rufen.",
+    "Die Platte nicht selbst aufbrechen oder herausziehen, weil sich dabei Wasser und Material unkontrolliert lösen können."
+   ],
+   "warning": "Es besteht die Gefahr, dass sich die beschädigte Deckenplatte löst oder weiteres Wasser austritt."
+  },
+  "trade": "Bau-/Sanierungsbetrieb mit Leckageortung, ggf. zusätzlich Sanitärbetrieb",
+  "pro_cost": {
+   "low": 250,
+   "typical": 750,
+   "high": 2500,
+   "currency": "EUR"
+  },
+  "pro_hours": 4,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose/Leckageprüfung",
+    "low": 80,
+    "high": 180
+   },
+   {
+    "label": "Demontage und Entsorgung der beschädigten Deckenplatte",
+    "low": 60,
+    "high": 200
+   },
+   {
+    "label": "Ursachenbehebung je nach Leck (z. B. Sanitärreparatur)",
+    "low": 100,
+    "high": 1500
+   },
+   {
+    "label": "Wiederherstellung der Decke/Spachtel- und Malerarbeiten",
+    "low": 80,
+    "high": 620
+   }
+  ],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": [
+    "Sobald Wasser nachkommt oder die Decke weich/hängend wirkt.",
+    "Wenn die Ursache nicht eindeutig sichtbar ist.",
+    "Wenn Schimmelgeruch oder größere Durchfeuchtung vorhanden ist."
+   ]
+  },
+  "who_pays": "Wenn Sie mieten, ist das in der Regel ein Fall für den Vermieter; melden Sie den Schaden sofort schriftlich, bevor Sie selbst etwas reparieren lassen.",
+  "questions_for_pro": [
+   "Können Sie zuerst die Leckagequelle orten und nicht nur die Platte ersetzen?",
+   "Ist die Anfahrt und Leckageprüfung im Preis enthalten?",
+   "Welche Teile der Decke müssen geöffnet werden und wie wird der Bereich danach wiederhergestellt?",
+   "Ist eine Schimmelprüfung oder Trocknung nötig, falls die Durchfeuchtung älter ist?",
+   "Welche Kosten kommen zusätzlich auf mich zu, wenn die Ursache in einer Leitung über der Decke liegt?"
+  ],
+  "confidence": "high",
+  "note": "Die eigentliche Ursache ist auf dem Foto nicht sichtbar; ein Foto der Fläche direkt darüber oder von möglichen Wasserflecken hilft bei der Eingrenzung."
+ }
+}
