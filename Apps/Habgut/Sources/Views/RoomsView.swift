@@ -111,6 +111,7 @@ struct RoomDetailView: View {
                 Button(T("roomdetail.delete"), role: .destructive) { confirmDelete = true }
             }
         }
+        .contentMargins(.bottom, 84, for: .scrollContent)
         .navigationTitle(room.name)
         .onChange(of: quickPicks) { _, picks in
             guard !picks.isEmpty else { return }
@@ -172,6 +173,10 @@ struct ItemRow: View {
                     .lineLimit(2)
                 HStack(spacing: 6) {
                     SourceTag(source: item.valueSource)
+                    if item.hasReceipt {
+                        Image(systemName: "doc.text.fill").font(.caption2).foregroundStyle(theme.accent)
+                            .accessibilityLabel(T("item.hasreceipt"))
+                    }
                     if item.isValuable {
                         Image(systemName: "diamond.fill").font(.caption2).foregroundStyle(theme.accentSecondary)
                             .accessibilityLabel(T("result.valuable"))

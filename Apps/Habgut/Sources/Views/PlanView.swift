@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Seite nach dem Fragebogen: Räume als Fahrplan, erster Blick auf die Versicherungssumme, was gratis ist.
+/// Seite nach dem Fragebogen: was am Ende herauskommt, Räume als Fahrplan, was gratis ist.
 struct PlanView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -10,9 +10,6 @@ struct PlanView: View {
     let onContinue: () -> Void
 
     private var rooms: [RoomKind] { Household.chosenRooms(answers) }
-    private var area: Double { answers.double("area") ?? 0 }
-    private var insured: Double { answers.double("insured") ?? 0 }
-    private var flatRate: Double { area * InsuranceCheck.flatRatePerSqm }
 
     var body: some View {
         ScrollView {
@@ -30,15 +27,15 @@ struct PlanView: View {
 
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
-                        Label(T("plan.check.title"), systemImage: "shield.lefthalf.filled")
+                        Label(T("plan.result.title"), systemImage: "checklist")
                             .font(theme.font(.headline, weight: .semibold))
-                        if area > 0 {
-                            KeyValueRow(T("plan.check.flat", area.whole), value: Euro.euro(flatRate))
+                        ForEach([T("plan.result.list"), T("plan.result.backup"), T("plan.result.claim")], id: \.self) { line in
+                            Label {
+                                Text(line).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                            } icon: {
+                                Image(systemName: "checkmark").foregroundStyle(theme.accent)
+                            }
                         }
-                        KeyValueRow(T("plan.check.insured"), value: insured > 0 ? Euro.euro(insured) : T("plan.check.unknown"))
-                        Text(planHint).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(T("source.warentest")).font(theme.font(.caption2)).foregroundStyle(.secondary)
                     }
                 }
 
@@ -74,12 +71,6 @@ struct PlanView: View {
                 .background(Color(uiColor: .systemBackground).opacity(0.94))
         }
         .screenBackground()
-    }
-
-    private var planHint: String {
-        if insured <= 0 { return T("plan.check.hint.unknown") }
-        if area > 0, insured < flatRate { return T("plan.check.hint.below") }
-        return T("plan.check.hint.ok")
     }
 
     private var steps: [RoadmapStep] {

@@ -40,9 +40,19 @@ gesehen, keine geöffnet.
 
 ### Anspruch (eng und prüfbar)
 
-„Wer seinen Hausrat noch nie erfasst hat, hat mit Habgut nach einer Stunde eine Inventarliste mit Foto, Neuwert-Spanne
-und Beleg-Status für die Haupträume, die ein deutscher Versicherer annimmt, und weiß, ob die Versicherungssumme grob
-passt.“
+„Wer seinen Hausrat noch nie erfasst hat, hat mit Habgut nach einer Stunde eine berichtigte Inventarliste der
+Haupträume mit Foto, heutigem Neuwert (getrennt nach eigener Angabe und KI-Schätzung), Kaufpreis und Beleg, kann sie
+als PDF und Tabelle weitergeben und als Sicherungsdatei auf einem zweiten Gerät vollständig wieder öffnen.“
+Habgut sagt bewusst **nicht**, ob die Versicherungssumme reicht, und nennt keine pauschale Frist (Urteil des
+Gegenlesers, Runde 2): Die Liste steht neutral neben der Summe aus dem Vertrag.
+
+**Beweis vor allem anderen (Runde 2):** Test `testCorrectedListOpensCompletelyOnSecondDevice`: zwei Räume, berichtigter
+KI-Eintrag, Eintrag von Hand, Foto und Beleg; Datei wird auf die Platte geschrieben, in einen zweiten, leeren Speicher
+eingelesen und Feld für Feld (inkl. Foto- und Beleg-Bytes) verglichen; zweites Einlesen legt nichts doppelt an,
+eine spätere Berichtigung kommt an. Offen: derselbe Weg einmal auf zwei echten iPhones (Dateien-App, AirDrop).
+
+**Prüffrage mit Menschen (später):** fünf Haushalte, zwei ähnliche Räume, einmal Fotos plus Tabelle, einmal Habgut;
+Ziel mindestens 20 % weniger Zeit bei nicht weniger erfassten wichtigen Stücken.
 
 **Stärkste Alternative:** kostenlos und ohne App: mit der Handy-Kamera jeden Raum filmen (Rat von Verbraucherzentrale
 und Versicherern), Rechnungen in einen Ordner. Daneben ChatGPT mit Raumfoto und Tabellen-Export. Habgut muss
@@ -62,13 +72,11 @@ Geprüft wird an denselben Aufgaben (Zeit bis zur Liste, Fehler je Liste). Bis d
 
 | Wert | Quelle | Geltung | Stand | Ablauf |
 | --- | --- | --- | --- | --- |
-| 650 € je m² Wohnfläche als übliche Pauschale | Stiftung Warentest, „Hausrat schätzen“ | Deutschland, viele Tarife, nicht jeder Vertrag | 2026-11 | 2027-11 neu prüfen |
-| Wertsachen oft bis 20 % der Summe | Stiftung Warentest, „Acht Tipps …“ | Deutschland, tarifabhängig | 2026-11 | 2027-11 |
-| Schadensliste binnen etwa zwei Wochen | Stiftung Warentest (Urteile mit Kürzung bei 17 und 21 Tagen) | Deutschland, maßgeblich ist der Vertrag | 2026-11 | 2027-11 |
 | Neuwert als Maßstab | Verbraucherzentrale | Deutschland, Hausrat | 2026-11 | 2027-11 |
 
-In der App steht bei jedem Faustwert Quelle und „Stand 2026, im eigenen Vertrag prüfen“. Ablauf: Die App hat noch
-keine Sperre nach Ablaufdatum (offen, nächste Runde).
+Seit Runde 2 rechnet die App mit keinem Faustwert mehr (650 € je m², 20 % Wertsachen und „etwa zwei Wochen“ sind
+gestrichen): Grenzen und Fristen stehen im eigenen Vertrag, die App verweist darauf. Damit gibt es keinen Wert, der
+ablaufen kann.
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -219,11 +227,11 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 
 ## 11. Nächste Runde (Reihenfolge)
 
-1. CI grün, Bildschirmfotos prüfen (A19, A20).
-2. A2: Preis früh nennen (Plan-Seite), sobald der Preis feststeht.
-3. A11/B5.2: „Neu schätzen“ für einen Eintrag nach Marken-Änderung (braucht Text-Modus im Kern).
-4. Testfotos Stufe 2: Wohnzimmer, Raum mit Person und Brief (F5), dunkles Foto (A10), Wertsache.
-5. P5: Sperre auch über Kamera und Bezahlseite (Kern-Wunsch).
+1. CI grün für Runde 2, Bildschirmfotos prüfen (Plan ohne Faustregel, Versicherung ohne Urteil).
+2. Freigabe-Lauf mit Testfotos (Sperrfehler 1–5), sobald OpenAI-Läufe freigegeben sind.
+3. Profil: Abschnitt „Abo“ mit Kündigen (Gegenprüfung), A2 Preis früh, sobald der Preis feststeht.
+4. A11/B5.2: „Neu schätzen“ für einen Eintrag nach Marken-Änderung (braucht Text-Modus im Kern).
+5. Sicherung einmal auf zwei echten iPhones einlesen (TestFlight).
 
 ## 12. Verlauf der Runden
 
@@ -231,3 +239,4 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 1 | 2026-11-28 | 80 (nur Code) | Erste Fassung gebaut: alle Pflicht- und Vorsprungpunkte angelegt |
+| 2 | 2026-11-28 | offen | Beweis „zweites Gerät“ als Test; kein Urteil über die Versicherungssumme, keine pauschale Frist, Faustregel und Wohnfläche gestrichen; heutiger Wert, Kaufpreis und Beleg getrennt; Wertsachen nach Art; Einlesen bringt Berichtigungen mit |

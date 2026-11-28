@@ -28,7 +28,7 @@ extension View {
     }
 }
 
-/// Kleines Etikett "geschätzt" / "belegt" / "eigene Angabe": steht an jedem Wert.
+/// Kleines Etikett "KI-Schätzung" / "eigene Angabe" / "nur Kaufpreis": steht an jedem Wert.
 struct SourceTag: View {
     @Environment(\.theme) private var theme
     let source: ValueSource
@@ -45,8 +45,8 @@ struct SourceTag: View {
 
     private var color: Color {
         switch source {
-        case .receipt, .own: return theme.accent
-        case .estimated: return theme.accentSecondary
+        case .own: return theme.accent
+        case .estimated, .purchase: return theme.accentSecondary
         case .none: return .secondary
         }
     }
@@ -90,7 +90,7 @@ struct ItemThumb: View {
     }
 }
 
-/// Große Wertspanne mit kleiner Aufteilung "belegt" und "geschätzt".
+/// Große Wertspanne mit Aufteilung nach Herkunft; Kaufpreise und Belege getrennt darunter.
 struct TotalsBlock: View {
     @Environment(\.theme) private var theme
     let totals: Totals
@@ -105,10 +105,17 @@ struct TotalsBlock: View {
             Text(T("totals.count", "\(totals.itemCount)", "\(totals.pieceCount)"))
                 .font(theme.font(.footnote)).foregroundStyle(.secondary)
             HStack(spacing: 10) {
-                part(T("totals.fixed"), Euro.euro(totals.fixed), .receipt)
-                part(T("totals.estimated"), totals.estimated.text, .estimated)
+                part(T("totals.own"), Euro.euro(totals.own), .own)
+                part(T("totals.estimated"), totals.estimated.isZero ? Euro.euro(0) : totals.estimated.text, .estimated)
+                if totals.purchaseOnly > 0 {
+                    part(T("totals.purchaseonly"), Euro.euro(totals.purchaseOnly), .purchase)
+                }
             }
             .padding(.top, 4)
+            // Kaufpreise und Belege sind Nachweise, kein heutiger Wert: eigene Zeile.
+            Label(T("totals.purchases", Euro.euro(totals.purchaseSum), "\(totals.receiptCount)"), systemImage: "doc.text")
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                .padding(.top, 2)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

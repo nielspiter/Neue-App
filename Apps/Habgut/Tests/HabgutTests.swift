@@ -33,38 +33,44 @@ final class HabgutTests: XCTestCase {
         XCTAssertFalse(analysis.isUsable)
     }
 
-    /// Eigene Angabe vor Beleg vor Schätzung; Beleg zählt nur mit Kaufpreis.
+    /// Heutiger Wert: eigene Angabe vor KI-Schätzung vor Kaufpreis. Kaufpreis und Beleg bleiben getrennt sichtbar.
     func testValueSourceOrder() {
         let item = Item(name: "TV", category: .electronics)
         XCTAssertEqual(item.valueSource, .none)
-        item.aiLow = 500; item.aiHigh = 800
-        XCTAssertEqual(item.valueSource, .estimated)
-        XCTAssertEqual(item.unitRange, ValueRange(low: 500, high: 800))
-        item.receipt = Data([1])
-        XCTAssertEqual(item.valueSource, .estimated, "Beleg ohne Kaufpreis ersetzt die Schätzung nicht")
         item.purchasePrice = 650
-        XCTAssertEqual(item.valueSource, .receipt)
-        XCTAssertTrue(item.unitRange.isExact)
+        XCTAssertEqual(item.valueSource, .purchase, "Nur Kaufpreis bekannt: zählt, aber als Kaufpreis gekennzeichnet")
+        item.aiLow = 500; item.aiHigh = 800
+        item.receipt = Data([1])
+        XCTAssertEqual(item.valueSource, .estimated, "Kaufpreis und Beleg ersetzen den heutigen Wert nicht")
+        XCTAssertEqual(item.unitRange, ValueRange(low: 500, high: 800))
+        XCTAssertEqual(item.purchaseTotal, 650)
         item.ownNewValue = 700
         item.quantity = 2
         XCTAssertEqual(item.valueSource, .own)
         XCTAssertEqual(item.totalRange, ValueRange(low: 1_400, high: 1_400))
+        XCTAssertEqual(item.purchaseTotal, 1_300)
     }
 
-    /// Gesamtsumme bleibt eine Spanne, solange geschätzte Werte darin sind (keine Scheingenauigkeit).
-    func testTotalsSplitFixedAndEstimated() {
+    /// Gesamtsumme bleibt eine Spanne, solange geschätzte Werte darin sind; Kaufpreise werden getrennt gezählt.
+    func testTotalsSplitOwnEstimatedAndPurchases() {
         let a = Item(name: "Sofa", category: .furniture)
         a.aiLow = 900; a.aiHigh = 1_400
+        a.purchasePrice = 1_100
+        a.receipt = Data([1])
         let b = Item(name: "Laptop", category: .electronics)
         b.ownNewValue = 1_200
-        b.receipt = Data([1])
+        let lamp = Item(name: "Lampe", category: .decor)
+        lamp.purchasePrice = 80
         let ring = Item(name: "Ring", category: .jewelryWatches)
         ring.aiLow = 300; ring.aiHigh = 600
-        let totals = Totals(items: [a, b, ring])
-        XCTAssertEqual(totals.all, ValueRange(low: 2_400, high: 3_200))
+        let totals = Totals(items: [a, b, lamp, ring])
+        XCTAssertEqual(totals.all, ValueRange(low: 2_480, high: 3_280))
         XCTAssertFalse(totals.all.isExact)
-        XCTAssertEqual(totals.fixed, 1_200)
+        XCTAssertEqual(totals.own, 1_200)
         XCTAssertEqual(totals.estimated, ValueRange(low: 1_200, high: 2_000))
+        XCTAssertEqual(totals.purchaseOnly, 80)
+        XCTAssertEqual(totals.purchaseSum, 1_180)
+        XCTAssertEqual(totals.purchaseCount, 2)
         XCTAssertEqual(totals.valuables, ValueRange(low: 300, high: 600))
         XCTAssertEqual(totals.receiptCount, 1)
     }
@@ -77,34 +83,18 @@ final class HabgutTests: XCTestCase {
         XCTAssertFalse(Valuables.isValuable(category: .furniture, flaggedByAI: true, unitHigh: 2_000))
     }
 
-    func testInsuranceCheck() {
+    /// Liste neben der Summe, ohne Urteil.
+    func testSumComparison() {
         var totals = Totals()
         totals.all = ValueRange(low: 40_000, high: 52_000)
         totals.valuables = ValueRange(low: 8_000, high: 11_000)
-        let unknown = InsuranceCheck(totals: totals, insuredSum: 0, livingArea: 80)
-        XCTAssertEqual(unknown.status, .unknown)
-        XCTAssertEqual(unknown.flatRate, 52_000)
-
-        let tight = InsuranceCheck(totals: totals, insuredSum: 45_000, livingArea: 80)
-        XCTAssertEqual(tight.status, .borderline)
-        XCTAssertTrue(tight.belowFlatRate)
-        XCTAssertTrue(tight.valuablesOverLimit) // 11.000 > 9.000
-        XCTAssertEqual(tight.payout(), (1_000 * 45_000 / 46_000.0).rounded())
-        XCTAssertEqual(tight.suggestedSum, 52_000)
-
-        let under = InsuranceCheck(totals: totals, insuredSum: 30_000, livingArea: 0)
-        XCTAssertEqual(under.status, .under)
-        let ok = InsuranceCheck(totals: totals, insuredSum: 60_000, livingArea: 80)
-        XCTAssertEqual(ok.status, .ok)
-        XCTAssertNil(ok.payout())
-        XCTAssertFalse(ok.valuablesOverLimit)
-    }
-
-    func testClaimDeadline() {
-        let calendar = Calendar(identifier: .gregorian)
-        let damage = calendar.date(from: DateComponents(year: 2026, month: 11, day: 1))!
-        let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 5))!
-        XCTAssertEqual(Claim.daysLeft(from: damage, now: now, calendar: calendar), 10)
+        let unknown = SumComparison(totals: totals, insuredSum: 0)
+        XCTAssertFalse(unknown.isAvailable)
+        XCTAssertEqual(unknown.coverage, 0)
+        let known = SumComparison(totals: totals, insuredSum: 65_000)
+        XCTAssertTrue(known.isAvailable)
+        XCTAssertEqual(known.coverage, 0.8, accuracy: 0.0001)
+        XCTAssertEqual(known.valuablesShare, 11_000 / 65_000, accuracy: 0.0001)
     }
 
     func testPriceParsing() {
@@ -150,38 +140,73 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(NextStep.compute(rooms: [living, kitchen], lastBackup: .now, insuredSum: 40_000), .done)
     }
 
-    /// Sicherung: alles hin und zurück, ohne Doppelte beim zweiten Einlesen; neuere Fassungen werden abgewiesen.
+    /// Beweis für den Kernnutzen: Die berichtigte Liste samt Fotos und Belegen wird als Datei gesichert und auf
+    /// einem zweiten Gerät (eigener, leerer Speicher) vollständig wieder geöffnet, Feld für Feld gleich.
     @MainActor
-    func testBackupRoundTrip() throws {
-        let source = ModelContext(try container())
-        let room = Room(kind: .office, name: "Büro")
-        source.insert(room)
-        let item = Item(name: "Laptop", category: .electronics)
-        item.serial = "ABC123"
-        item.purchasePrice = 1_249
-        item.purchaseDate = Date(timeIntervalSince1970: 1_700_000_000)
-        item.receipt = Data([9, 9, 9])
-        item.quantity = 1
-        source.insert(item)
-        item.room = room
-        try source.save()
+    func testCorrectedListOpensCompletelyOnSecondDevice() throws {
+        // Gerät 1: zwei Räume, KI-Eintrag berichtigt, Eintrag von Hand, Beleg und Foto.
+        let phone = ModelContext(try container())
+        let living = Room(kind: .living, name: "Wohnzimmer")
+        let office = Room(kind: .office, name: "Arbeitszimmer oben")
+        phone.insert(living); phone.insert(office)
+        let detected = DetectedItem(name: "Sofa", category: "furniture", brandModel: "", quantity: 1, condition: "good",
+                                    newValueLow: 900, newValueHigh: 1_400, confidence: "medium", reason: "Stoffsofa",
+                                    valuable: false, serialHint: "")
+        let sofa = Item(detected: detected, photo: Data(repeating: 7, count: 2_048))
+        sofa.name = "Ecksofa, grau"          // berichtigt
+        sofa.brandModel = "Modell Nordby"    // ergänzt
+        sofa.ownNewValue = 1_250             // eigener heutiger Neuwert
+        sofa.purchasePrice = 1_100
+        sofa.purchaseDate = Date(timeIntervalSince1970: 1_650_000_000)
+        sofa.receipt = Data(repeating: 9, count: 4_096)
+        sofa.note = "Bezug 2024 erneuert"
+        phone.insert(sofa); sofa.room = living
+        let laptop = Item(name: "Laptop", category: .electronics)
+        laptop.serial = "ABC123"
+        laptop.quantity = 2
+        laptop.conditionRaw = ItemCondition.asNew.rawValue
+        laptop.purchasePrice = 1_249
+        laptop.warrantyUntil = Date(timeIntervalSince1970: 1_800_000_000)
+        laptop.receipt = Data([1, 2, 3])
+        phone.insert(laptop); laptop.room = office
+        try phone.save()
 
-        let file = BackupFile.make(rooms: [room], livingArea: 70, insuredSum: 40_000)
-        let decoded = try BackupFile.decode(try file.encoded())
-        XCTAssertEqual(decoded.rooms.count, 1)
-        XCTAssertEqual(decoded.rooms.first?.items.first?.purchasePrice, 1_249)
-        XCTAssertEqual(decoded.insuredSum, 40_000)
+        // Sichern: Datei wirklich auf die Platte schreiben und wieder lesen.
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("habgut-test.\(BackupFile.fileExtension)")
+        try BackupFile.make(rooms: [living, office], livingArea: 0, insuredSum: 45_000).encoded().write(to: url)
+        let file = try BackupFile.decode(Data(contentsOf: url))
 
-        let target = ModelContext(try container())
-        XCTAssertEqual(decoded.restore(into: target, existing: []), 1)
-        let rooms = try target.fetch(FetchDescriptor<Room>())
-        XCTAssertEqual(rooms.count, 1)
-        let restored = try XCTUnwrap(rooms.first?.items.first)
-        XCTAssertEqual(restored.serial, "ABC123")
-        XCTAssertEqual(restored.receipt, Data([9, 9, 9]))
-        XCTAssertEqual(restored.valueSource, .receipt)
-        XCTAssertEqual(decoded.restore(into: target, existing: rooms), 0)
+        // Gerät 2: leerer Speicher.
+        let second = ModelContext(try container())
+        let result = file.restore(into: second, existing: [])
+        XCTAssertEqual(result.added, 2)
+        XCTAssertEqual(result.updated, 0)
+        let rooms = try second.fetch(FetchDescriptor<Room>(sortBy: [SortDescriptor(\.createdAt)]))
+        XCTAssertEqual(rooms.map(\.name).sorted(), ["Arbeitszimmer oben", "Wohnzimmer"])
 
+        // Vollständig: Jeder Raum und jeder Eintrag ist Feld für Feld gleich (inkl. Foto- und Beleg-Bytes).
+        let reopened = BackupFile.make(rooms: rooms, livingArea: 0, insuredSum: 45_000)
+        func byID(_ f: BackupFile) -> [UUID: BackupFile.RoomRecord] { Dictionary(uniqueKeysWithValues: f.rooms.map { ($0.id, $0) }) }
+        XCTAssertEqual(byID(reopened), byID(file))
+        let restoredSofa = try XCTUnwrap(rooms.flatMap(\.items).first { $0.id == sofa.id })
+        XCTAssertEqual(restoredSofa.name, "Ecksofa, grau")
+        XCTAssertEqual(restoredSofa.valueSource, .own)
+        XCTAssertEqual(restoredSofa.purchaseTotal, 1_100)
+        XCTAssertEqual(restoredSofa.receipt?.count, 4_096)
+        XCTAssertEqual(restoredSofa.photo?.count, 2_048)
+        XCTAssertEqual(Totals(items: rooms.flatMap(\.items)), Totals(items: [sofa, laptop]))
+
+        // Zweites Einlesen legt nichts doppelt an; eine spätere Berichtigung kommt an.
+        XCTAssertEqual(file.restore(into: second, existing: rooms).added, 0)
+        sofa.note = "Bezug 2025 erneuert"
+        let corrected = try BackupFile.decode(BackupFile.make(rooms: [living, office], livingArea: 0, insuredSum: 45_000).encoded())
+        let again = corrected.restore(into: second, existing: rooms)
+        XCTAssertEqual(again.added, 0)
+        XCTAssertEqual(again.updated, 1)
+        XCTAssertEqual(try second.fetch(FetchDescriptor<Item>()).count, 2)
+        XCTAssertEqual(restoredSofa.note, "Bezug 2025 erneuert")
+
+        // Neuere Fassung wird abgewiesen statt halb gelesen.
         var newer = file
         newer.version = BackupFile.currentVersion + 1
         XCTAssertThrowsError(try BackupFile.decode(try newer.encoded()))
