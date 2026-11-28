@@ -198,6 +198,8 @@ final class HairCheck {
     var stageHigh: Int = 0
     var scale: String = "none"
     var analysisData: Data?
+    /// Korrektur durch die Person (`CheckCorrection`), leer = keine. Ein korrigierter Check zählt nicht für Trends.
+    var correction: String = ""
 
     init(date: Date = .now, photo: Data?, extraPhotos: [Data] = [], analysis: HairAnalysis) {
         self.date = date
@@ -210,10 +212,39 @@ final class HairCheck {
         self.analysisData = try? JSONEncoder().encode(analysis)
     }
 
-    var analysis: HairAnalysis? {
-        guard let analysisData else { return nil }
-        return try? JSONDecoder().decode(HairAnalysis.self, from: analysisData)
+    /// Älteres Foto aus der Mediathek, ohne KI-Einschätzung: nur zum Ansehen und Überblenden.
+    init(importedOn date: Date, photos: [HairZone: Data]) {
+        self.date = date
+        self.photo = photos[.hairline]
+        let extras = [photos[.top] ?? Data(), photos[.crown] ?? Data()]
+        let trimmed = photos[.crown] == nil ? (photos[.top] == nil ? [] : [extras[0]]) : extras
+        self.extraPhotos = trimmed.isEmpty ? nil : try? JSONEncoder().encode(trimmed)
     }
+
+    var isImported: Bool { analysisData == nil }
+
+    /// Ein einzelnes Zonen-Foto löschen; die anderen bleiben an ihrem Platz.
+    func removePhoto(_ zone: HairZone) {
+        if zone == .hairline { photo = nil; return }
+        var others = otherPhotos
+        let index = zone.photoIndex - 1
+        guard index < others.count else { return }
+        others[index] = Data()
+        extraPhotos = others.allSatisfy(\.isEmpty) ? nil : try? JSONEncoder().encode(others)
+    }
+
+    var photoCount: Int { HairZone.allCases.filter { zonePhoto($0) != nil }.count }
+
+    var analysis: HairAnalysis? {
+        guard let analysisData, var analysis = try? JSONDecoder().decode(HairAnalysis.self, from: analysisData) else { return nil }
+        if let fix = CheckCorrection(rawValue: correction) {
+            analysis.comparable = "no"
+            analysis.comparableNote = fix.title
+        }
+        return analysis
+    }
+
+    var isCorrected: Bool { CheckCorrection(rawValue: correction) != nil }
 
     private var otherPhotos: [Data] {
         guard let extraPhotos else { return [] }
@@ -225,7 +256,8 @@ final class HairCheck {
         if zone == .hairline { return photo }
         let others = otherPhotos
         let index = zone.photoIndex - 1
-        return index < others.count ? others[index] : nil
+        guard index < others.count, !others[index].isEmpty else { return nil }
+        return others[index]
     }
 
     func density(_ zone: HairZone) -> Double? { analysis?.density(zone) }
@@ -278,4 +310,25 @@ extension Array where Element == CareLog {
     func doneToday(_ itemID: String, now: Date = .now, calendar: Calendar = .current) -> Bool {
         contains { $0.itemID == itemID && calendar.isDate($0.date, inSameDayAs: now) }
     }
+}
+
+/// Was die Person an einem Ergebnis korrigiert. Die Einschätzung wird nicht verändert, aber nicht mehr verglichen.
+enum CheckCorrection: String, CaseIterable, Identifiable {
+    case wet, light, angle, zone
+
+    var id: String { rawValue }
+    var title: String { T("correction.\(rawValue)") }
+    var symbol: String {
+        switch self {
+        case .wet: return "drop.fill"
+        case .light: return "lightbulb.fill"
+        case .angle: return "camera.rotate"
+        case .zone: return "circle.grid.3x3"
+        }
+    }
+}
+
+extension Array where Element == HairCheck {
+    /// Neuester Check, der für Vergleiche taugt (Liste neueste zuerst).
+    var latestReliable: HairCheck? { first { !$0.isCorrected && !$0.isImported } }
 }
