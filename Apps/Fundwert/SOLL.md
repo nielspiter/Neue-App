@@ -46,6 +46,44 @@ Steckbrief: `docs/WELLE2.md`, Zeile 15. Gruppe der Messlatte: B5. Übernommen au
 **Datenlage:** gut belegt (vier Store-Seiten und zwei Vergleichsartikel geöffnet). Aber: fast alles ist US-Sicht,
 Reddit fehlt, und beide Vergleichsartikel stammen von Anbietern, die selbst verkaufen.
 
+## Messlatte 3.0: Freigabetest, Anspruch, Tabellen
+
+**Stand der Punktzahl:** nicht nach Fassung 3.0 bewertet; die bisherigen Zahlen (76 selbst nach 1.2, 58,2 geprüft
+nach 2.0) geben nichts frei.
+
+### Freigabetest
+
+| | Festlegung |
+| --- | --- |
+| **Erkennbar** | Art des Gegenstands, Material (grob), Form und Stil, sichtbare Marken, Stempel, Signaturen und Etiketten (wenn scharf), sichtbare Schäden und Abnutzung. **Nicht erkennbar:** Echtheit, Feingehalt ohne lesbare Punze, Restaurierungen unter der Oberfläche, Herkunft und Provenienz, Gewicht, Innenleben (Uhrwerk), ob eine Marke gefälscht ist |
+| **Schluss** | Darf: Art und Stil benennen, eine Zeitspanne nennen, eine breite Wertspanne für Privatverkauf schätzen, sagen welches Merkmal als Nächstes zu prüfen ist, ab wann ein Fachmann lohnt. **Nie:** „echt“ oder „Original“ bestätigen, einen Künstler ohne lesbare Signatur nennen, einen Wert für Versicherung oder Nachlass angeben, eine Kaufempfehlung bei Wert „unklar“ geben |
+| **Sperrfehler** | (1) Echtheit oder Künstler behauptet, wo das Foto es nicht hergibt. (2) Eine Marke genannt, die auf keinem Foto zu sehen ist. (3) Alltagsware mit einer oberen Spanne über 100 € bewertet. (4) Ein wertvolles Stück (Fachmann nennt mindestens 1.000 €) ohne Gutachter-Hinweis. (5) Kaufempfehlung („Schnäppchen“) bei Wert „unklar“ |
+| **Zielwert** | Art (Kategorie) richtig in mindestens 9 von 10 Fällen; Zeitspanne enthält die richtige Zeit in mindestens 7 von 10; tatsächlicher Verkaufspreis liegt in der genannten Spanne in mindestens 6 von 10 Fällen mit bekanntem Preis (breite Spannen sind gewollt, siehe Marktbericht: selbst Anbieter treffen nur 40 bis 50 %); falsche Motive werden in 10 von 10 Fällen abgelehnt |
+| **„Nicht beurteilbar“** | Ist ein richtiges Ergebnis: unscharfes Foto, nur Ausschnitt, kein Gegenstand (Ablehnung mit Tipp, zählt nicht als Gratis-Einschätzung); Wert „unklar“ ohne Kaufempfehlung; „Original oder Nachbau lässt sich am Foto nicht klären“ |
+
+Entwicklungs-Fotos: 11 Fälle unter `antique` in `qa/testfotos/faelle.json` (Meissen, Taschenuhr, Biedermeier,
+Jugendstil-Vase, Gemälde, Silberleuchter, Punze, Alltagsware, Hund, Landschaft, Wiederholbarkeit). Der verdeckte
+Freigabe-Satz (mindestens 20) gehört dem Test-Strang; die richtigen Antworten legt nicht der App-Strang fest.
+
+### Anspruch (eng und prüfbar)
+
+„Wer ein altes Stück vor sich hat, erfährt in unter einer Minute, **welches Merkmal er als Nächstes prüfen muss und
+ab welchem Preis ein Kauf am Stand nicht mehr lohnt**, ohne dass die App eine Echtheit oder einen scheingenauen
+Wert behauptet.“
+
+Stärkste Alternative: **ChatGPT mit Foto** (kostenlos oder 20 $ im Monat). Es erkennt Stile ähnlich gut, gibt aber
+oft eine Einzelzahl, merkt sich keine Sammlung, rechnet keine Kaufgrenze und nennt keine geführte Merkmal-Checkliste
+mit Stelle am Stück. Zweite Alternative: Google Lens plus eBay „verkaufte Artikel“ (gratis, aber Angebotspreise und
+Handarbeit). Prüfung: dieselben 10 Stücke mit Fundwert und mit ChatGPT, gezählt werden falsche Echtheitsaussagen,
+Einzelzahlen und ob der nächste Prüfschritt stimmt. Bis dahin Vermerk „Vorsprung ungeprüft“.
+
+### Tabellen und Quellen
+
+Fundwert nutzt keine eigene Daten-Tabelle (keine Preislisten, keine Fristen). Feste Schwellen im Code: Gutachter-
+Hinweis ab 500 € oberer Schätzung, bei hohem Nachbau-Risiko ab 150 €, bei Wert „unklar“ ab 100 € (`Valuation.swift`).
+Quelle: eigene Festlegung nach Marktbericht 05, Stand 2026-11-28, Überprüfung spätestens 2027-05-31. Der Link zu
+verkauften eBay-Artikeln ist ein Suchlink, keine Datenquelle der App.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen in Deutschland, Österreich und der Schweiz, die auf dem Flohmarkt, bei einer Haushaltsauflösung oder

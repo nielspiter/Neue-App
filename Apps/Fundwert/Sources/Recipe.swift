@@ -109,7 +109,8 @@ enum AppRecipe {
                 case "attic": context["situation"] = "found the object at home and is curious"
                 default: break
                 }
-                if flea { context["asking_price"] = String(Int(askingPrice.rounded())) }
+                // Der Stand-Preis bleibt auf dem Gerät (Urteil wird hier gerechnet), damit er die Schätzung nicht färbt.
+                if flea { context["flea_market"] = "yes" }
                 return context
             }
         )

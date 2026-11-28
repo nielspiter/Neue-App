@@ -87,7 +87,6 @@ struct RefineSheet: View {
         defer { isWorking = false }
         let images = [photo] + find.evidence.sorted { $0.key < $1.key }.map(\.value).prefix(3)
         var context: [String: String] = ["owner_facts": facts]
-        if find.askingPrice > 0 { context["asking_price"] = String(Int(find.askingPrice.rounded())) }
         do {
             let result = try await core.analysis.analyze(AntiqueAnalysis.self, imagesJPEG: Array(images), context: context)
             guard result.isUsable else {

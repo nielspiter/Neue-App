@@ -67,3 +67,33 @@ Merkmale man prüfen sollte und was es grob wert ist.
 - Bestandsliste als PDF teilen (Kern-Baustein für Export), heute als Text.
 - Analyse darf beim kurzen Wechsel in eine andere App nicht verloren gehen (Bauvorgabe P7).
 - `PriceRangeBar` optional ohne Mittelwert-Zahl (Fundwert zeigt bewusst nur Spannen und nutzt dafür `AskingBar`).
+
+## Datenblatt (Messlatte 3.0): was das iPhone verlässt
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier genannten Angaben übertragen, und zwar
+erst nach der Zustimmung (Kern, `AIConsent`), verschlüsselt an unseren Vermittler (Cloudflare Worker) und von dort an
+den KI-Dienst (derzeit OpenAI). Der Vermittler speichert nichts.
+
+| Feld | Wann | Inhalt | Färbt es das Urteil? |
+| --- | --- | --- | --- |
+| Fotos (1 bis 4, JPEG, verkleinert, ohne Standort- und Kameradaten) | jede Einschätzung | Hauptfoto, optional Marke/Signatur, Unterseite, Schaden | nein, ist die Grundlage |
+| `app`, `locale`, `region` | jede Einschätzung | „antique“, Sprache, Land (für Währung) | nein |
+| Geräte-Kennung (`X-Device-Id`) | jede Einschätzung | zufällig erzeugt, nur zur Begrenzung der Anfragen | nein |
+| `context.situation` | wenn im Fragebogen beantwortet | Erbe / Flohmarkt / Sammlung / Dachboden, als englischer Satz | Rezept verbietet Einfluss auf Bestimmung, Datierung und Wert; nur für den Rat |
+| `context.description` | nur wenn eingetippt (normale Einschätzung) | freie Beschreibung des Besitzers | ja, gewollt (eigenes Wissen) |
+| `context.flea_market` | nur im Flohmarkt-Modus | „yes“ | nein; der **Stand-Preis wird nicht gesendet**, das Urteil rechnet das Gerät |
+| `context.owner_facts` | nur bei „Neu einschätzen“ | Marke, Material, Maße, Herkunft wie eingetippt; dazu bis zu 3 Belegfotos aus der Mediathek | ja, gewollt (A11, P4) |
+
+Nie gesendet: Notizen, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos außer bei „Neu einschätzen“.
+Offen (Kern/Test-Strang): Prüfung am gebauten Stand, dass vor der Zustimmung und nach Ablehnung kein Aufruf erfolgt.
+
+## Bedarfsblatt (Messlatte 3.0)
+
+| Frage | Antwort (Annahmen sind als solche markiert) |
+| --- | --- |
+| Wer zahlt? | Erben bei einer Haushaltsauflösung (einmaliger Anlass, viele Stücke in wenigen Wochen); Flohmarkt- und Trödel-Gänger (wiederkehrend, Saison Frühjahr bis Herbst); kleine Sammler (gelegentlich) |
+| Wofür? | Schnell wissen, welche Stücke einen zweiten Blick oder einen Fachmann lohnen, und am Stand nicht zu viel zahlen |
+| Wie oft? | Erben: 20 bis 200 Stücke in 1 bis 3 Monaten, danach selten (Annahme). Flohmarkt: 2 bis 6 Besuche im Monat in der Saison (Annahme) |
+| Heutige Alternative und Kosten | Google Lens (gratis, nur Angebotspreise), ChatGPT mit Foto (gratis/20 $ im Monat, keine Sammlung, keine Kaufgrenze), eBay „verkaufte Artikel“ (gratis, mühsam), Auktionshaus-Schätztag (meist gratis, Termin nötig), Gutachter (ab etwa 50 bis 150 € je Stück, Annahme) |
+| Abo oder Einmalkauf? | Heute Monat (7,99 €) und Jahr (34,99 €), kein Wochenabo. Für Erben passt ein **kurzer Zeitraum** besser als ein Jahresabo; Vorschlag an den Inhaber: Monatsabo als Hauptangebot für Erben prüfen oder ein Paket „Haushaltsauflösung“ (Einmalkauf, z. B. 100 Einschätzungen). Entscheidung trifft der Inhaber |
+| Wann zurückstellen? | Wenn der Freigabetest den Zielwert nicht erreicht oder ein Sperrfehler auftritt (siehe `SOLL.md`), oder wenn Möbelwert dieselbe Zielgruppe mit demselben Ergebnis bedient: dann Zusammenlegen prüfen |

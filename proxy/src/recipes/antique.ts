@@ -84,10 +84,10 @@ Write all text in ${languageName(language)}. Keep names of makers, marks and sty
     if (ctx.owner_facts) {
       lines.push(`The owner checked the object in person and states these facts (trust them over your visual guess, unless the photos clearly contradict them; then say so in note): "${ctx.owner_facts}". Mention in identification.reason that the owner's details were used, and which.`);
     }
-    if (ctx.situation) lines.push(`The owner's situation: ${ctx.situation}.`);
-    if (ctx.asking_price) {
-      lines.push(`This is at a flea market stand. The seller asks ${ctx.asking_price} ${market.currency}. Value it independently of that asking price.`);
+    if (ctx.situation) {
+      lines.push(`The owner's situation: ${ctx.situation}. Use this only for the selling advice and next steps, never for identification, dating or value.`);
     }
+    if (ctx.flea_market) lines.push("The owner is standing at a flea market stand and needs a quick, conservative assessment.");
     return lines.join("\n");
   },
 };
