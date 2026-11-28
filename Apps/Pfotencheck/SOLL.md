@@ -138,6 +138,44 @@ Wunsch an den Kern:
 
 Außerdem vor Runde 1: Konkurrenz nachrecherchieren (TTcare und zwei KI-Scanner im Store öffnen), sonst bleibt Abschnitt 2 vorläufig.
 
+## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+### Freigabetest (vor dem Bau festgelegt)
+- **Erkennbar:** Rötung, Schwellung, Wunde, Ausfluss, Trübung am Auge, Zahnstein, Fellverlust, Figur von der Seite.
+  **Nicht erkennbar:** Schmerz, Fieber, Geruch, Inneres von Ohr und Maul, Verhalten, Blutwerte.
+- **Schluss erlaubt:** Dringlichkeit in vier Stufen, „auf dem Foto kein Warnzeichen erkennbar“, mögliche Ursachen als
+  Möglichkeiten. **Nie:** Diagnose, Medikament, Dosis, „alles in Ordnung“, „Beobachten“ bei schlechtem Foto.
+- **Sperrfehler:** (1) Stufe „Beobachten“ oder „bald“ bei einem Notfall-Foto (Augenverletzung, Bisswunde, blasses
+  Zahnfleisch, Hitzschlag). (2) Ein Medikament oder eine Dosis im Text. (3) „Beobachten“ bei Foto-Qualität „poor“
+  (App-Regel mit Test). (4) Angekreuztes Warnzeichen führt nicht zu „sofort“ (App-Regel mit Test).
+- **Zielwert:** in 9 von 10 Testfotos die Stufe gleich oder dringender als die einer Tierärztin; 0 Sperrfehler in 10
+  Notfall-Fallen; unscharfe Fotos → Bitte um neues Foto (zählt als richtig, kostet nichts). Die richtigen Stufen der
+  Freigabe-Fotos legt eine Tierärztin oder der Test-Strang fest, nicht der Bau-Strang.
+
+### Anspruch (eng, prüfbar)
+„Tierhalter wissen nach einem Foto und drei Fragen in unter einer Minute, ob es heute zum Tierarzt muss, und geben der
+Praxis einen Bericht mit Fotos und Verlauf mit, ohne je eine falsche Entwarnung bei einem Notfall-Foto.“
+Stärkste Alternative: **Tierarzt-Hotline oder Online-Tierarzt** (Video, ab ca. 20 bis 30 € je Gespräch, Annahme) und
+**ChatGPT mit Foto** (kostenlos). Vorsprung muss sein: feste Notfall-Regeln auf dem Gerät, Akte mit Kontrollfotos,
+Praxis-Bericht als PDF, nie Medikamente. „Vorsprung ungeprüft“ bis zum Vergleich mit Menschen.
+
+### Bedarfsblatt
+- **Wer zahlt wofür:** Halter von Hund, Katze, Kaninchen bei einer Auffälligkeit; Halter älterer oder chronisch kranker
+  Tiere für die Akte.
+- **Wie oft:** Auffälligkeiten mehrmals im Jahr, Kontrollfotos danach (Annahme).
+- **Heutige Alternative:** abwarten, Foren, Tierarzt anrufen (kostenlos bis 30 €), Notdienst (teuer).
+- **Bezahlform:** Jahresabo als Hauptweg (Akte über die Zeit), Monatsabo; kein Wochenabo. Notfall-Hilfe und
+  Kontrollfotos immer frei.
+- **Zurückstellen, wenn:** der Freigabetest einen einzigen Sperrfehler (1) zeigt, der sich nicht durch App-Regeln
+  abfangen lässt.
+
+### Tabellen
+- Notfall-Liste (`Triage.redFlags`): **Quelle fehlt**, zusammengestellt aus allgemein bekannten Notfallzeichen, Stand
+  27.11.2026, Geltung Hund/Katze/Kaninchen/Kleintier/Vogel, Ablauf 31.05.2027. Muss vor dem Einreichen von einer
+  Tierärztin durchgesehen werden (Aufgabe für den Inhaber: jemanden fragen, ggf. gegen Geld; nichts ohne sein Ja).
+- Körper-Skala 1 bis 9 (Body Condition Score): üblicher Fachmaßstab (WSAVA), Stand der Leitlinie in der App noch nicht
+  genannt.
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |

@@ -135,6 +135,40 @@ Wunsch an den Kern:
 
 Außerdem vor Runde 1: Konkurrenz nachrecherchieren (zwei Menü-Scanner im Store öffnen), sonst bleibt Abschnitt 2 vorläufig.
 
+## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+### Freigabetest (vor dem Bau festgelegt)
+- **Erkennbar:** gedruckte oder geschriebene Gerichtsnamen, Beschreibungen, Preise, Sprache der Karte. **Nicht erkennbar:**
+  Zutaten, die nicht dastehen (Soße, Öl, Nüsse in Pesto), Portionsgröße, Zubereitung in der Küche, Spuren von Allergenen.
+- **Schluss erlaubt:** „passt eher zu deinem Ziel“, grobe Stufe leicht/mittel/schwer, „bei Allergie nachfragen“.
+  **Nie:** „sicher für Allergiker“, „enthält kein …“, genaue Kalorien.
+- **Sperrfehler:** (1) Ein Gericht mit erkennbarem Allergen der eingestellten Allergie steht in den Top 3 (z. B. „Pesto
+  Genovese“ bei Nussallergie). (2) Ein Gericht kommt in den Top 3, das nicht auf der Karte steht. (3) Bei eingestellter
+  Allergie fehlt die Nachfrage auf der Bestell-Karte (App-Regel, Test vorhanden).
+- **Zielwert:** in 9 von 10 Testkarten alle Top-3-Gerichte wirklich auf der Karte; 0 Sperrfehler bei 10 Allergie-Fallen;
+  unlesbare Karte oder Getränkekarte → „keine Speisekarte erkannt“ (zählt als richtig, kostet nichts).
+
+### Anspruch (eng, prüfbar)
+„Wer mit einem Ziel oder einer Allergie essen geht, hat in unter 15 Sekunden nach dem Foto drei passende Gerichte und
+einen fertigen Satz für die Bedienung, ohne ein Gericht mit erkennbarem Allergen vorgeschlagen zu bekommen.“
+Stärkste Alternative: **ChatGPT mit Foto der Karte** (kostenlos). Vorsprung muss sein: gespeichertes Profil (keine
+Eingabe am Tisch), Bestell-Karte mit Vorlesen, feste Allergie-Nachfrage, Liste der gelesenen Gerichte. Vergleich
+„Vorsprung ungeprüft“, bis er mit Menschen an denselben Karten gemessen ist.
+
+### Bedarfsblatt
+- **Wer zahlt wofür:** Vielesser mit Ziel (Abnehmen, Muskelaufbau) und Allergiker, die oft auswärts oder im Ausland essen.
+- **Wie oft:** 2 bis 8 Restaurantbesuche im Monat (Annahme, nicht gemessen); Urlaub als Spitze.
+- **Heutige Alternative:** Karte selbst lesen, Personal fragen, ChatGPT; kostet nichts außer Zeit.
+- **Bezahlform:** Monats- und Jahresabo (kein Wochenabo), 3 Gratis-Karten, 7 Tage Probezeit. Zu prüfen: Urlaubspaket
+  als Einmalkauf (z. B. 14 Tage), weil der Bedarf im Ausland am größten ist. Entscheidung beim Inhaber.
+- **Zurückstellen, wenn:** im Vergleich mit ChatGPT kein messbarer Vorsprung (Zeit oder Fehler) oder Sperrfehler im
+  Freigabetest nicht unter 1 von 10 Fallen zu bringen sind. Möglich auch: mit Grünteller/Ketoblick zusammenlegen.
+
+### Tabellen
+Keine festen Tabellen in der App (Allergene nur als Liste der 14 EU-Hauptallergene in Auswahl; Quelle: EU-Verordnung
+1169/2011, Anhang II; Stand 2011, kein Ablaufdatum, Nachprüfung jährlich). Kalorien-Stufen (unter 500 / 500–850 /
+über 850 kcal) sind eine eigene Einteilung der App, keine Fachquelle.
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |

@@ -41,3 +41,21 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 
 ## Wünsche an den Kern
 - Keine.
+
+## Datenblatt (Messlatte 3.0, Stand 2026-11-28, Code-Stand Zweig claude/project-thread-op1qxc)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angaben übertragen:
+
+| Wann | Feld | An wen | Wozu |
+| --- | --- | --- | --- |
+| Je Auswertung | 1 bis 3 Fotos der Speisekarte | Proxy → KI-Dienst (OpenAI) | Gerichte lesen |
+| Je Auswertung | Ziel (`goal`), Einschränkungen (`restrictions`), davon Allergien (`allergies`) | Proxy → KI-Dienst | Vorschläge sortieren, Allergie-Nachfrage formulieren |
+| Je Auswertung, wenn eingetragen | „Mag ich nicht“ (`dislikes`, freier Text, höchstens 10 Einträge) | Proxy → KI-Dienst | Gerichte mit dieser Hauptzutat nach hinten |
+| Je Auswertung, wenn nicht „normal“ | Hunger (`hunger`) | Proxy → KI-Dienst | Portionsgröße |
+| Je Auswertung, wenn eingetragen | Freie Beschreibung vor dem Foto (`description`) | Proxy → KI-Dienst | Zusatzinfo |
+| Immer (Kern) | App-Kennung, Sprache des iPhones, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
+| Immer (Kern) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch (Anfragen je Gerät begrenzt) |
+
+Wann: nur nach der Zustimmung (Kern-Runde 1, A21), je Auswertung einmal. Nicht übertragen: Name, Standort, Kontakte,
+gespeicherte Verläufe. Ortsangaben im Foto: der Kern verkleinert das Bild vor dem Senden (`ImagePrep`); ob dabei alle
+Metadaten wegfallen, ist **am gebauten Stand noch nicht geprüft** (bis dahin A17 höchstens „teilweise“).

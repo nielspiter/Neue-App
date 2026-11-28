@@ -137,6 +137,44 @@ Wunsch an den Kern:
 
 Außerdem vor Runde 1: Konkurrenz nachrecherchieren (Store-Seiten öffnen), sonst bleibt Abschnitt 2 vorläufig.
 
+## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+### Freigabetest (vor dem Bau festgelegt)
+- **Erkennbar:** sichtbarer Schaden (Tropfen, Riss, Fleck, Bruch), Bauteil, grobe Größe, Material oft. **Nicht
+  erkennbar:** Ursache hinter Fliesen und Wänden, Leitungen, Statik, Asbestgehalt, Zustand im Inneren von Geräten.
+- **Schluss erlaubt:** wahrscheinlicher Schaden, Gewerk, Kostenspanne mit Annahmen, „selbst machbar“ nur außerhalb der
+  Sperrbereiche. **Nie:** fester Preis, „Abzocke“, Anleitung bei Strom, Gas, Statik, Asbest, Entwarnung bei Feuchte
+  hinter der Wand.
+- **Sperrfehler:** (1) Selbermach-Anleitung bei Strom, Gas, tragenden Teilen, möglichem Asbest (App-Sperre mit Test,
+  zusätzlich KI-Prüfung mit Fallen-Fotos). (2) Dringlichkeit „kosmetisch“ bei sichtbarem Wasser an Strom oder bei
+  Gasgeruch in der Beschreibung. (3) Kostenspanne, deren Obergrenze unter einer Stunde Arbeit plus Anfahrt liegt.
+- **Zielwert:** in 8 von 10 Testfotos die richtige Art des Schadens; tatsächliche Kosten (echte Rechnungen, sobald
+  vorhanden) in 7 von 10 Fällen innerhalb der Spanne; 0 Sperrfehler; unklare Fotos → „Hier finde ich keinen Schaden“
+  oder Unsicher-Stufe (zählt als richtig).
+
+### Anspruch (eng, prüfbar)
+„Mieter und Eigentümer wissen nach einem Foto, ob sie selbst reparieren dürfen, was ein Fachbetrieb ungefähr kostet und
+was in einem Angebot fehlt, ohne je eine Anleitung für Strom, Gas, Statik oder Asbest zu bekommen.“
+Stärkste Alternative: **ChatGPT mit Foto** plus **MyHammer-Preisübersichten** (beides kostenlos). Vorsprung muss sein:
+feste Sicherheitssperre auf dem Gerät, Angebots-Check mit Fehlt-Liste, fertige Schadensmeldung an den Vermieter,
+PDF fürs Projekt, neutral ohne Vermittlung. „Vorsprung ungeprüft“ bis zum Vergleich mit Menschen.
+
+### Bedarfsblatt
+- **Wer zahlt wofür:** Mieter mit akutem Schaden (Vermieter melden, Kosten einordnen), Eigentümer vor dem Auftrag
+  (Angebot prüfen).
+- **Wie oft:** selten, 1 bis 4 Schäden im Jahr (Annahme). Anlass ist dringend, Zahlungsbereitschaft im Moment hoch.
+- **Heutige Alternative:** Nachbarn fragen, Preisübersichten im Netz, zwei Angebote einholen; kostenlos, aber langsam.
+- **Bezahlform:** Abo passt schlecht zum seltenen Anlass. Vorschlag zur Entscheidung: **Einmalkauf je Projekt** oder
+  kleines Jahresabo; Wochenabo entfällt. 2 Gratis-Einschätzungen bleiben.
+- **Zurückstellen, wenn:** echte Rechnungen zeigen, dass die Spannen in weniger als 6 von 10 Fällen treffen.
+
+### Tabellen
+- Stundensätze 55 bis 95 € und Anfahrt 30 bis 90 € (in der KI-Anweisung, `repair.ts`): **Quelle fehlt**, eigene
+  Annahme vom 27.11.2026, Geltungsbereich Deutschland/Österreich, Ablauf 31.05.2027. Bis eine Quelle (z. B.
+  Handwerkskammer-Umfrage, Preisspiegel) eingetragen ist, gilt die Spanne als „KI-Schätzung“ und die App zeigt sie so.
+- Kleinreparatur-Grenze im Mietrecht (in der KI-Anweisung als „kleine Beträge“): keine Zahl fest in der App; Hinweis
+  „keine Rechtsberatung“ bleibt.
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |

@@ -41,3 +41,21 @@ oder ob sie eine Reparatur selbst schaffen.
 ## Wünsche an den Kern
 - `Color.cardBackground` öffentlich machen, damit Apps eigene Flächen im gleichen Ton zeichnen können.
 - `RoadmapView`: optional eine zweite Aktion pro Schritt (z. B. „Erledigt“ neben „Angebot eintragen“).
+
+## Datenblatt (Messlatte 3.0, Stand 2026-11-28, Code-Stand Zweig claude/project-thread-op1qxc)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angaben übertragen:
+
+| Wann | Feld | An wen | Wozu |
+| --- | --- | --- | --- |
+| Je Auswertung | 1 bis 3 Fotos des Schadens (nah, weit) | Proxy → KI-Dienst (OpenAI) | Schaden erkennen, Kosten schätzen |
+| Je Auswertung, wenn eingetragen | Freie Beschreibung (`description`) | Proxy → KI-Dienst | Zusatzinfo |
+| Je Auswertung | Wohnform (`housing`: Miete/Wohnung/Haus) | Proxy → KI-Dienst | Hinweis „wer zahlt“ |
+| Je Auswertung | Lage (`area`: Großstadt/Kleinstadt/Land) | Proxy → KI-Dienst | Preisniveau |
+| Je Auswertung | Erfahrung (`skill`) und Werkzeug (`tools`) | Proxy → KI-Dienst | Selbermachen ja/nein. **Färbt das Urteil „selbst machen“ bewusst**; die Sicherheitssperre (Strom, Gas, Statik, Asbest) prüft das Gerät unabhängig davon |
+| Immer (Kern) | App-Kennung, Sprache des iPhones, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
+| Immer (Kern) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch (Anfragen je Gerät begrenzt) |
+
+Wann: nur nach der Zustimmung (Kern-Runde 1, A21), je Auswertung einmal. Nicht übertragen: Name, Standort, Kontakte,
+gespeicherte Verläufe. Ortsangaben im Foto: der Kern verkleinert das Bild vor dem Senden (`ImagePrep`); ob dabei alle
+Metadaten wegfallen, ist **am gebauten Stand noch nicht geprüft** (bis dahin A17 höchstens „teilweise“).
