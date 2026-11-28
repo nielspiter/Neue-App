@@ -1,0 +1,4 @@
+# Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 1, 2026-11-28)
+vorgaben: docs/SCHLEIFE.md docs/MESSLATTE.md docs/ERLEBNIS_KENNZAHLEN.md
+soll-Haarbild: Apps/Haarbild/SOLL.md docs/MESSLATTE.md
+soll-Wandklar: Apps/Wandklar/SOLL.md docs/MESSLATTE.md
