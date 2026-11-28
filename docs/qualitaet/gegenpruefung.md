@@ -1,0 +1,88 @@
+# Unabhängige Gegenprüfung
+
+Gepflegt vom Strang „Apps unabhängig gegenprüfen“. Dieser Strang baut nichts und bewertet nur. Maßstab: `docs/MESSLATTE.md` 2.0.
+Die Einzelheiten je App stehen in `Apps/<Name>/SOLL.md` unter „Geprüft“. **Für die Übersicht zählt nur die geprüfte Zahl.**
+
+## So wird geprüft
+
+1. „Erfüllt“ nur mit Beleg: Bildschirmfoto, Testlauf, Messwert. Nur Code zählt als „teilweise“, wenn ein Foto oder eine
+   Messung möglich wäre. Ausnahme: Dinge, die nur der Code beweisen kann (kein Wochen-Produkt, Rechnung auf dem Gerät mit Test).
+2. Eine nachweislich falsche Aussage (Datenschutz, Preis) setzt den Punkt auf „offen“.
+3. Fotos, die älter sind als der Code, belegen nichts Neues.
+4. Angriff: Texte gegen das eigene Soll lesen, gesendete Angaben gegen die Datenschutz-Sätze, Rezept gegen die Bezahlseite,
+   Fotos gegen `docs/VARIANTEN.md`.
+
+## Stand 2026-11-28 (Runde 1 der Prüfung)
+
+| App | Selbst | Geprüft | Abstand | Wichtigster Mangel |
+| --- | --- | --- | --- | --- |
+| Haarbild | 83 | **64,5** | −18,5 | Falsche Datenschutz-Aussage (Behandlungen gehen an die KI); verspricht „Messung 1 bis 10“ |
+| Stilfaden | 81 | **60,9** | −20,1 | Wochenabo im Rezept; zwei falsche Datenschutz-Aussagen; Fotos zeigen noch „82 Stil-Note“ |
+| Fundwert | 76 | **58,2** | −17,8 | „Bestimmung: sicher“ plus „Schnäppchen, zugreifen“; Vorsprung in keinem Foto belegt |
+| Rasenrat | 81 | **56,0** | −25,0 | Kein einziges Bildschirmfoto; „geprüfte Tabellen“ ohne Quelle; „Rasen-Note“ im Text |
+| Haltungscheck | 80 | **52,5** (vorläufig) | −27,5 | Noch nicht im Sammelzweig, nie auf dem Mac gebaut, kein Foto; „Fotos und Ergebnisse bleiben auf deinem iPhone“ ist falsch |
+
+Keine der fünf Apps erreicht das Grundniveau von 70. Der Abstand kommt fast ganz daher, dass „steht im Code“ als
+„erfüllt“ gezählt wurde. Der kürzeste Weg nach oben sind deshalb Belege: aktuelle Bildschirmfotos aller wichtigen
+Seiten, Testfotos mit Fallen, eine Bezahlseite mit sichtbarem Preis.
+
+### Haltungscheck (Zweig `claude/project-thread-engyzf`, vorläufig)
+
+Teil A 19,0 (20 von 42) · Teil B 10,0 (5 von 10) · Eigenes Soll 23,5 (20 von 34). Offene Sperrpunkte: A19, A21 (offen), A1, A3, A4, A12, A20 (teilweise).
+
+1. Nichts ist am Bildschirm belegt: kein Mac-Bau bestätigt, kein Foto, keine Testreihe (das eigene Soll verlangt 20 Fotos je Übung).
+2. Profil sagt „Fotos und Ergebnisse bleiben auf deinem iPhone“ (`profile.safety.3`), das Foto geht aber an die KI. A17 offen.
+3. „Auf dem iPhone gemessen“ und „Alle gemessenen Winkel liegen im Zielbereich“: Winkel aus einem flachen Bild sind eine
+   Schätzung. „Alles im Zielbereich“ liest sich wie „Technik ist sicher“ (A12, B3.4).
+
+## Muster, die mehrere Apps betreffen
+
+| Nr. | Muster | Beleg | Wer löst es |
+| --- | --- | --- | --- |
+| M1 | Bezahlseite in allen Fotos ohne Preis („Abos konnten nicht geladen werden“). A3 und A4 sind so für keine App belegbar | Fotos Haarbild, Fundwert, Stilfaden | Kern / Bau: Test-Abos für den Foto-Lauf hinterlegen |
+| M2 | Profil des Kerns: „Deine Daten bleiben auf deinem iPhone … nirgends gespeichert“. Genau das verbietet A17 | Kern-Texte `settings.privacy.title/body`, Foto Stilfaden-Profil | Kern |
+| M3 | „Bleibt auf dem iPhone“ für Angaben, die doch an die KI gehen (Behandlungen, Schrankliste, Fragebogen-Antworten). Datenschutzseiten nennen nur „Sprache und App-Einstellungen“ | Haarbild, Stilfaden, Haltungscheck | jede App; Kern: eine Liste „das wird mitgeschickt“ |
+| M4 | „Wird dort nicht gespeichert“ ist zu absolut. Die eigenen Datenschutzseiten sagen, der KI-Anbieter kann Anfragen kurz zur Missbrauchserkennung vorhalten. Auch die Messlatte (A17) gibt den zu absoluten Satz vor | alle geprüften Apps, `docs/MESSLATTE.md` A17 | Messlatte ändern, dann alle Texte; Wortlaut rechtlich prüfen (Inhaber) |
+| M5 | Wochenabo ist in 13 von 16 Apps im Rezept angelegt (`weeklyID`), in den Soll-Dateien oft nicht erwähnt | `grep weeklyID Apps/*/Sources/Recipe.swift` | jede App, Entscheidung je App begründen |
+| M6 | Kein Zustimmungs-Bildschirm (A21) im Sammelzweig | Kern im Sammelzweig | Kern-Runde 1 einmischen |
+| M7 | Keine Testfotos, keine Messung der KI, kein Zielwert je App. `qa/testfotos` gibt es im Sammelzweig nicht | `qa/` | Test-Strang |
+| M8 | Stufe 1 (Rundgang) ist im Sammelzweig nicht vorhanden (`qualitaet.yml` fehlt). A19 kann keine App erfüllen | `.github/workflows` | Test-Strang einmischen |
+| M9 | Fotos älter als der Code oder gar keine; wichtige Seiten fehlen (Zustimmung, Kamera mit Datenschutz-Satz, ganzes Ergebnis, Profil mit Kündigen) | Stilfaden, Rasenrat, Haltungscheck | jede App: Pflicht-Fotoliste |
+| M10 | Schwebender Kamera-Knopf oder Menüleiste verdeckt Inhalte | Fotos Haarbild, Fundwert | Kern |
+| M11 | Soll sagt „keine Note / keine Zahl“, die Texte versprechen sie weiter | Haarbild (1 bis 10), Rasenrat (Rasen-Note), Stilfaden (Stil-Note) | jede App: Texte nach jeder Umstellung durchsuchen |
+| M12 | Höchste Sicherheitsstufe heißt „sicher“, und daran hängt eine Handlungsempfehlung | Fundwert, Rasenrat, Haltungscheck | jede App: „gut erkennbar“ statt „sicher“ |
+| M13 | Dunkler Modus: Akzentfarbe auf dunklem Grund kaum lesbar | Fundwert, Stilfaden | Kern (Kontrast prüfen) |
+| M14 | Teil B wird voll gezählt, obwohl nur ein Punkt passt | Stilfaden | Messlatte 2.0 gilt: höchstens 10 |
+
+## Stand 2026-11-28, zweiter Teil (Kurzprüfung der übrigen zwölf Apps, Sammelzweig `fcac965`)
+
+Die Vorbewertung dieser Apps war schon streng (nicht vom Bau-Strang selbst). Der Abstand ist deshalb kleiner.
+
+| App | Bisher | Geprüft | Wichtigster Mangel |
+| --- | --- | --- | --- |
+| Pfotencheck | 71 | **58,8** | Beste der geprüften Apps, aber: Im Ergebnis-Foto fehlt eine Sicherheitsstufe für die Einschätzung selbst. |
+| Handfest | 64 | **56,4** | Der Knopf „Schaden fotografieren“ verdeckt auf 5 von 11 Fotos Inhalte, auch den Datenschutz-Text im Profil. |
+| Formwerk | 61,5 | **55,9** | Falsche Datenschutz-Aussage: „Fotos bleiben auf deinem iPhone“ auf der Bezahlseite und in der Begrüßung (Fotos |
+| Verkaufsklar | 60 | **53,5** | Preis als Einzelzahl „150 €“ ohne Spanne, Sicherheitsstufe und Quelle (Foto) |
+| GainPlate | 57,9 | **51,2** | Ergebnis zeigt eine einzelne Zahl „649 kcal“ ohne Spanne (Foto) |
+| Wandklar | 72 | **50,9** | Es gibt kein einziges Bildschirmfoto |
+| Briefklar | 58 | **50,7** | Schwerste falsche Datenschutz-Aussage der ganzen Familie: „Alles bleibt auf deinem iPhone“ steht auf der Bezah |
+| Rotstift | 55 | **50,7** | Falsche Datenschutz-Aussage: „Keine Namen nötig |
+| Wiederwert | 55 | **50,0** | „Realistischer Verkaufspreis“ und „Preisvergleich der Marktplätze“ klingen nach Marktdaten, es ist eine KI-Sch |
+| Kartenwert | 57 | **49,7** | Große Einzelzahlen: „92 €“ (Spanne nur klein darunter), „Wert deiner Sammlung 225 €“, „+46 € seit Kauf“. |
+| Restlos | 52,7 | **47,0** | „Deine Daten bleiben auf deinem iPhone“ in Begrüßung und Profil (Fotos), A17 offen. |
+| Menüwahl | 57 | **44,6** | Es gibt kein einziges Bildschirmfoto; A19 offen. |
+
+Zusätzliche Muster aus diesem Teil:
+
+| Nr. | Muster | Beleg | Wer löst es |
+| --- | --- | --- | --- |
+| M15 | Gleiche Stellen in allen Apps (A20): Profil-Block „Gratis-Analysen übrig / Premium freischalten / Wiederherstellen“ und der Datenschutz-Block sind wortgleich; Bezahlseite „Bühne“ mit vier Kacheln sieht bei Fundwert, Kartenwert, Wiederwert, Formwerk, Stilfaden gleich aus; schwebender Knopf gleich bei Wiederwert, Rotstift, Handfest, Fundwert | Profil-Fotos, Bezahlseiten-Fotos | Kern: eigene Texte und Ausführungen je App |
+| M16 | 11 von 16 Apps sagen pauschal „Daten/Fotos/alles bleibt auf deinem iPhone“, teils auf der Bezahlseite als Kaufargument | Fotos und Texte, siehe je App | jede App und Kern |
+| M17 | Versprechen in Überschriften: „Erreiche 74,0 kg bis 6. Mai“, „Nie wieder Reste wegwerfen“, „Gesund durch jedes Tierjahr“, „Schätzt den Zustand wie ein Händler“ | Fotos | jede App |
+| M18 | Große Einzelzahlen aus Schätzungen als Blickfang: 649 kcal, 150 €, 92 €, 225 €, 166 € gespart, 108 €, −3,0 % | Fotos | jede App: Spanne groß, Zahl nie allein |
+| M19 | Fotos zeigen „◀ Name der Nachbar-App“ in der Statusleiste | mehrere erste Fotos | Foto-Lauf |
+
+## Als Nächstes
+
+Alle 16 Apps des Sammelzweigs sind einmal geprüft, Haltungscheck vorläufig. Neu geprüft wird, sobald eine App neue Belege oder eine neue Runde meldet, und jede neue App, sobald sie im Sammelzweig ist. Welle 1, Wandklar und Menüwahl bekommen dabei die volle Prüfung Punkt für Punkt.
