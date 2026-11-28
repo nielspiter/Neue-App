@@ -1,10 +1,15 @@
 # Veröffentlicht den KI-Proxy bei Cloudflare (kostenlose Stufe) und setzt die Schlüssel.
-# Läuft automatisch, wenn sich proxy/ ändert, oder per Hand über "Run workflow".
+# Läuft automatisch, wenn sich proxy/ auf dem Sammelzweig ändert, oder per Hand über "Run workflow".
+# Nur der Sammelzweig veröffentlicht: Er enthält die Rezepte aller Apps. Ein App-Zweig würde sonst
+# den Proxy mit nur seinen eigenen Rezepten überschreiben, und die anderen Apps bekämen Fehler.
+# Geprüft (Typen, Tests) wird der Proxy auf jedem Zweig in ci.yml.
 name: Proxy veröffentlichen
 
 on:
   workflow_dispatch:
   push:
+    branches:
+      - claude/project-thread-hebc7k
     paths:
       - "proxy/**"
       - ".github/workflows/proxy.yml"
