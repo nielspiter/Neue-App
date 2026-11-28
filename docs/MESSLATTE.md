@@ -1,6 +1,6 @@
 # Gemeinsame Messlatte für alle Apps
 
-Fassung 2.2 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
+Fassung 3.0 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
 
 Abgeleitet aus der Branchenanalyse Runde 1 (`docs/branche/`). Runde 1 hat Lücken (begrenztes Seiten-Kontingent,
 vieles nur aus US-Store-Seiten, kaum Reddit). Jede Fassung wird strenger: Neue Punkte kommen dazu, sobald
@@ -8,7 +8,9 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 
 ## Punktzahl
 
-- Teil A (allgemein): 21 Punkte, zusammen 40 (gleichmäßig verteilt). Erfüllt 2, teilweise 1, offen 0.
+- Teil A (allgemein): 21 Punkte, zusammen 40. Rechenweg: erfüllt 2, teilweise 1, offen 0; Summe geteilt durch die
+  höchstmögliche Summe der passenden Punkte (bei allen 21 also 42), mal 40, auf eine Stelle gerundet. Genauso in Teil B
+  (mal 20) und im eigenen Soll (mal 40). „Nicht geprüft“ zählt wie offen und wird getrennt von „durchgefallen“ ausgewiesen.
 - Teil B (Nische): die Punkte der eigenen Gruppe, zusammen 20 (gleichmäßig verteilt). Ein Punkt, der auf eine App
   sachlich nicht passt (z. B. Inseratstext bei Kartenwert), zählt nicht mit; die 20 Punkte verteilen sich auf die übrigen.
   Punkte, die nur eine App nennen, gelten für die anderen sinngemäß.
@@ -25,10 +27,10 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
   | Stufe | Punkte | Was dafür nötig ist |
   | --- | --- | --- |
   | Grundniveau | ab 70 | Bewertung aus Code und Fotos |
-  | Einreichbar | ab 85 | kein offener Sperrpunkt, Stufe 1 ohne Befund „hoch“; Erlebnis-Zahl mindestens 60 (vorläufig) mit N1, N2, F1, G4 erfüllt |
-  | Gemessen | über 85 bis 92 | KI-Genauigkeit mit mindestens 20 Testfotos gemessen und über dem Zielwert der App; Zweitprüfung und simulierte Nutzer ohne bestätigten schweren Befund; Erlebnis-Zahl mindestens 70, N3 und G2 gewonnen |
-  | Von Menschen bestätigt | über 92 bis 96 | mindestens 20 echte Personen der Zielgruppe (Umfrage oder Test); im Blindvergleich mit dem stärksten Konkurrenten bevorzugt; Gruppe 5 der Erlebnis-Zahl gemessen, M6 mindestens 40 % „sehr enttäuscht“ |
-  | Im Markt bestätigt | über 96 | nach Veröffentlichung: Sterne, Bindung und Umwandlung besser als der Median der Nische |
+  | Einreichbar | ab 85 | kein offener Sperrpunkt, Stufe 1 ohne Befund „hoch“; **Freigabetest bestanden** (siehe unten: Zielwert auf verdeckten Fotos erreicht, kein Sperrfehler); Datenblatt geprüft; Anspruch der App formuliert; N2, F1 und G4 der Erlebnis-Kennzahlen erfüllt. Ohne Vergleich am echten Gerät trägt die App den Vermerk „Vorsprung ungeprüft“ |
+  | Gemessen | über 85 bis 92 | alle Kennzahlen aus `docs/SCHLEIFE.md` im Ziel; Zweitprüfung und simulierte Nutzer ohne offenen schweren Befund; Blindvergleiche N3 und G2 gewonnen (gelten als Hinweis, nicht als Marktbeweis) |
+  | Von Menschen bestätigt | über 92 bis 96 | mindestens 20 echte Personen der Zielgruppe; der Anspruch der App im Vergleich mit der stärksten Alternative (auch einer kostenlosen oder „ohne App“) an denselben Aufgaben bestätigt; Antworten als Anzahl mit Gesamtzahl berichtet; Vermerk „Vorsprung ungeprüft“ entfällt erst hier |
+  | Im Markt bestätigt | über 96 | nach Veröffentlichung: tatsächliche Käufe, Verlängerungen und Erlös nach Abzügen; Vergleich mit der Nische nur, wenn vergleichbare Zahlen vorliegen, sonst „unbekannt“ |
 
   Ohne den Beleg der jeweiligen Stufe wird die Punktzahl an deren Untergrenze gedeckelt (85, 92, 96).
 - **Belegstufe je Punkt:** Jeder Punkt in `SOLL.md` nennt, worauf die Bewertung beruht: *Code* (steht im Quelltext),
@@ -133,7 +135,71 @@ an der KI-Anweisung wird dagegen gemessen; eine Änderung, die den Wert senkt, w
 3. Noten und Fristen auf dem Gerät rechnen, nicht von der KI raten lassen.
 4. Tägliche Gratis-Auswertungen statt harter Schranke.
 
-## Erlebnis-Zahl (ab Fassung 2.2)
+## Fassung 3.0: Was sich durch das Gegenlesen geändert hat
+
+Grundlage: Kritik des stärksten OpenAI-Modells (`docs/qualitaet/gegenlesen/vorgaben.md`) und die Stellungnahme dazu
+(`docs/qualitaet/gegenlesen/vorgaben-antwort-1.md`). Diese Regeln gehen älteren Stellen in dieser Datei vor.
+
+**1. Freigabetest (neu, Bedingung für „Einreichbar“).** Jedes `SOLL.md` legt vor dem Bau fest:
+- *Erkennbar:* Was ist auf einem Foto überhaupt zu sehen, was nicht?
+- *Schluss:* Was darf die App daraus folgern, was nie?
+- *Sperrfehler:* Welcher Fehler ist gefährlich oder teuer (z. B. Entwarnung bei unlesbarer Zutatenliste, Entwarnung
+  bei Schimmel ohne Maß, falscher Trend bei nicht vergleichbaren Fotos)? Ein einziger Sperrfehler im Freigabetest
+  sperrt die Einreichung, egal wie hoch die Trefferquote ist.
+- *Zielwert* der Genauigkeit und die Antwort „nicht beurteilbar“: Sie ist ein vollwertiges, richtiges Ergebnis.
+Lässt sich die versprochene Entscheidung aus einem Foto nicht verlässlich treffen, wird das Versprechen verkleinert
+(z. B. nur dokumentieren statt bewerten) oder die App zurückgestellt.
+
+**2. Drei getrennte Fotosätze.** *Entwicklung* (an ihnen wird die KI-Anweisung verbessert), *Freigabe* (verdeckt: nur
+Test-Strang und Prüfer kennen sie, an ihnen wird nie verbessert, mindestens 20, die richtigen Antworten legt nicht das
+bauende Modell fest), *Praxis* (später aus Rückmeldungen). Berichtet werden Fälle und Fehlerarten (falsche Entwarnung,
+unnötiger Alarm, „nicht beurteilbar“), nicht nur eine Prozentzahl. Wiederholbarkeit wird ohne gespeichertes Ergebnis
+gemessen; zusätzlich mit zwei verschiedenen Fotos derselben Sache.
+
+**3. Anspruch statt „besser als der Beste“.** Je App ein enger, prüfbarer Satz (z. B. „Private Verkäufer erstellen
+schneller ein verwendbares Inserat, ohne mehr Fehler beim Zustand“). Der Vergleich nennt die stärkste Alternative,
+auch wenn sie kostenlos oder gar keine App ist (ChatGPT, Fotoalbum plus Erinnerung, Musterbrief). Store-Videos und
+Werbebilder der Konkurrenz sind Hinweise, kein Beleg.
+
+**4. Datenblatt je App.** Die Regel heißt ab jetzt: *Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto
+und die im Datenblatt genannten Angaben übertragen.* Das Datenblatt in `APP.md` nennt jedes Feld, das das Gerät
+verlässt, wann und an wen. Geprüft wird am gebauten Stand: kein Aufruf vor der Zustimmung, keiner nach Ablehnung, keine
+Ortsangaben im Foto, keine Fotos in Fehlerprotokollen des Vermittlers. Bis das geprüft ist, gilt A17 höchstens als
+„teilweise“. Angaben, die das Urteil färben könnten (z. B. Behandlung bei Haarbild), werden nicht mitgesendet.
+
+**5. Maßstab einfrieren.** Jede Punktzahl nennt Fassung und Code-Stand. Ändert sich die Messlatte, wird derselbe Stand
+einmal nach alter und einmal nach neuer Fassung ausgewiesen, damit Fortschritt der App und strengerer Maßstab nicht
+verschwimmen. Eine Zahl nach veralteter Fassung heißt „nicht nach Fassung X bewertet“ und gibt nichts frei.
+
+**6. Eigenständigkeit (A20) nach Inhalt.** Geprüft wird: eigene Zielgruppe, eigene Aufgabe, eigenes Ergebnis. Ist der
+Unterschied nur das Motiv, wird Zusammenlegen geprüft. Die Ähnlichkeitsmessung von Bildern und Sätzen ist ein
+Warnsignal, keine Sperre. Ausgenommen von der Pflicht zur Abwechslung: rechtlich geprüfte Texte (Datenschutz,
+Zustimmung, Kündigen) und vertraute Kauf- und Bedienmuster.
+
+**7. Tabellen und Quellen.** Für jede Tabelle (Fristen, Schonzeiten, Preise, Nährwerte): Quelle, Nutzungsrecht,
+Geltungsbereich, Stand, Ablaufdatum. Fehlt die Grundlage oder ist sie abgelaufen, gibt die App keine belastbare Auskunft.
+
+**8. Bedarfsblatt je App.** Wer zahlt wofür, wie oft kommt der Anlass vor, was ist die heutige Alternative und was
+kostet sie, Abo oder Einmalkauf oder Paket, und bei welchem Ergebnis wird die App zurückgestellt. Fremde Kaufquoten
+sind Annahmen. „Nicht bauen“ oder „zusammenlegen“ ist ein erlaubtes Ergebnis; die Entscheidung trifft der Inhaber.
+
+**9. Betrieb.** Je Ergebnis sind Modell, Rezept-Fassung und App-Stand festgehalten. Änderungen am Kern gehen zuerst in
+eine Pilot-App. Der Vermittler kann ein einzelnes Rezept abschalten. Offen, Auftrag an Kern- und Test-Strang; dazu ein
+Test auf Datenverlust (gefüllter Bestand nach Update, Export, abgelaufenem Abo).
+
+**10. Was ein Beleg ist.** Ein Foto belegt, was man sieht, nicht was die App tut. Kauf, Abbruch, Wiederherstellen und
+Ablauf werden mit Testkäufen durchgespielt, Vorlesen und große Schrift durch Bedienen, nicht durch ein Bild. Ein
+schwerer Befund, der sich am Foto nicht bestätigen lässt, bleibt offen, bis er am laufenden Stand geprüft ist.
+
+## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
+
+**Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben
+hängen an einzelnen Ergebnissen (Stufentabelle). G1 vergibt keine Punkte. W4 wird als absolute Zeit und Erfolgsquote
+der zweiten Nutzung gemessen. N2 bewertet, ob der nächste Schritt sachlich richtig ist; „nicht entscheidbar, bitte
+ganzes Etikett prüfen“ bekommt volle Punkte. N4 (Ersparnis) nur mit belegbarer Vergleichsbasis. G3 und W1 bis W3
+gelten nicht für Apps mit einmaligem Anlass oder ernstem Thema („passt nicht“ ist zulässig). Gruppe 5 berichtet
+Anzahl und Gesamtzahl statt Prozent; Befunde werden nach Schaden und Häufigkeit gewichtet.
+
 
 Neben der Punktzahl hat jede App eine zweite Zahl von 0 bis 100 für das Erlebnis: Nutzen, Finden, Gefühl,
 Wiederkommen, Menschen (je 20). Kennzahlen, Schwellen und Messweise: `docs/ERLEBNIS_KENNZAHLEN.md`. Sie gilt hiermit.
