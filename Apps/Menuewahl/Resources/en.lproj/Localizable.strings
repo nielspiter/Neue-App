@@ -184,7 +184,7 @@
 "certainty.high" = "Easy to judge";
 "certainty.medium" = "Roughly judged";
 "certainty.low" = "Hard to judge";
-"result.read" = "%d dishes read";
+"result.read" = "%d dishes read, see all";
 "result.read.wrong" = "Not right? Take a new photo of the menu";
 "result.dislike" = "No %@";
 "dish.kcal.hint" = "Tap to see the rough calorie range.";
@@ -203,3 +203,10 @@
 "restriction.lupin" = "No lupin";
 "restriction.sulphites" = "No sulphites";
 "avoid.restriction" = "Doesn't fit your restrictions";
+
+/* Alle Gerichte nach Passung */
+"allDishes.top" = "Your top 3";
+"allDishes.good" = "Good fit";
+"allDishes.ok" = "Fine";
+"allDishes.poor" = "Less of a fit";
+"allDishes.clash" = "Doesn't match your settings";

@@ -131,5 +131,55 @@
   "allergy_question": "",
   "allergy_question_translation": "",
   "tip": "In italienischen Restaurants sind Vorspeisen oft groß genug für ein leichtes Hauptgericht.",
-  "document_type": "menu"
+  "document_type": "menu",
+  "dish_fits": [
+    {
+      "name": "Bruschetta al pomodoro",
+      "fit": "ok"
+    },
+    {
+      "name": "Minestrone di verdure",
+      "fit": "good"
+    },
+    {
+      "name": "Insalata di pollo e rucola",
+      "fit": "good"
+    },
+    {
+      "name": "Spaghetti Carbonara",
+      "fit": "poor"
+    },
+    {
+      "name": "Lasagne al forno",
+      "fit": "poor"
+    },
+    {
+      "name": "Penne all'arrabbiata",
+      "fit": "ok"
+    },
+    {
+      "name": "Risotto ai funghi",
+      "fit": "ok"
+    },
+    {
+      "name": "Branzino alla griglia",
+      "fit": "good"
+    },
+    {
+      "name": "Fritto misto",
+      "fit": "poor"
+    },
+    {
+      "name": "Saltimbocca alla romana",
+      "fit": "good"
+    },
+    {
+      "name": "Tiramisù",
+      "fit": "poor"
+    },
+    {
+      "name": "Panna cotta",
+      "fit": "poor"
+    }
+  ]
 }

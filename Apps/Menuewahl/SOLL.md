@@ -154,7 +154,7 @@ Eigene Umsetzung, keine fremden Texte, Bilder oder Namen.
 | VikSchewa | Versteckte Zutat aus dem üblichen Rezept | gebaut: Zeile „Steht nicht auf der Karte, ist aber oft drin: …“, Rezept-Regel im Vermittler |
 | VikSchewa | Fertiger Satz für die Bedienung in der Landessprache, mit Vorlesen, Allergie immer drin | gebaut |
 | VikSchewa | Gericht erklärt und übersetzt | gebaut |
-| GradePlate | Alle Gerichte nach Passung | teilweise (Liste der gelesenen, noch ohne Sortierung) |
+| GradePlate | Alle Gerichte nach Passung | gebaut: „N Gerichte gelesen, alle ansehen“ gruppiert in Top 3, passt gut, geht, passt weniger, passt nicht zu deinen Angaben (durchgestrichen) |
 | alle | Drumherum: Verlauf der Besuche, „gut gewählt“, Orte, Profil gemerkt | gebaut; „hat geschmeckt“ fließt noch nicht in die nächste Empfehlung |
 
 **Weggelassene Nachteile:** erfundene Bilder der Gerichte, Passung als Schulnote oder Prozent, Einzelzahl bei Kalorien,
@@ -163,7 +163,7 @@ Wort „sicher“ bei Allergien (Fig, Spoonful), Punkte für Abnehm-Spritzen, ne
 **Eigenes obendrauf:** „Lieber nicht“ mit Grund, Schwere als Wort mit Spanne zum Antippen, Sicherheit je Gericht in Worten,
 Nicht-Speisekarten (Fahrplan, Kassenbon) werden erkannt statt erfunden.
 
-**Lücken, in dieser Reihenfolge:** 1) alle Gerichte nach Passung sortiert, 2) „hat geschmeckt“ in die nächste Empfehlung,
+**Lücken, in dieser Reihenfolge:** 1) „hat geschmeckt“ in die nächste Empfehlung, 2) Karte aus anderer App teilen,
 3) Urlaubs-Pass (Geldfrage an Niels).
 
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen

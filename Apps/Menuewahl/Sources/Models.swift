@@ -14,6 +14,8 @@ struct MenuAnalysis: Codable, Equatable {
     var tip: String
     /// Alle Gerichte, die die KI auf der Karte gelesen hat (so kann man prüfen, ob sie richtig gelesen hat).
     var dishesRead: [String]
+    /// Passung jedes gelesenen Gerichts (gleiche Reihenfolge); leer bei älteren Auswertungen.
+    var dishFits: [DishFit]
     /// Nachfrage zu den eigenen Allergien in der Sprache der Karte, dazu die Übersetzung. Leer ohne Allergie.
     var allergyQuestion: String
     var allergyQuestionTranslation: String
@@ -22,13 +24,13 @@ struct MenuAnalysis: Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case isMenu = "is_menu", restaurant, currency, top, avoid, allergenNote = "allergen_note", tip
-        case dishesRead = "dishes_read", allergyQuestion = "allergy_question"
+        case dishesRead = "dishes_read", dishFits = "dish_fits", allergyQuestion = "allergy_question"
         case allergyQuestionTranslation = "allergy_question_translation", documentType = "document_type"
     }
 
     init(isMenu: Bool, restaurant: RestaurantInfo, currency: String, top: [TopDish], avoid: [AvoidDish],
          allergenNote: String, tip: String, dishesRead: [String] = [], allergyQuestion: String = "",
-         allergyQuestionTranslation: String = "", documentType: String = "menu") {
+         allergyQuestionTranslation: String = "", documentType: String = "menu", dishFits: [DishFit] = []) {
         self.isMenu = isMenu
         self.restaurant = restaurant
         self.currency = currency
@@ -37,6 +39,7 @@ struct MenuAnalysis: Codable, Equatable {
         self.allergenNote = allergenNote
         self.tip = tip
         self.dishesRead = dishesRead
+        self.dishFits = dishFits
         self.allergyQuestion = allergyQuestion
         self.allergyQuestionTranslation = allergyQuestionTranslation
         self.documentType = documentType
@@ -53,6 +56,7 @@ struct MenuAnalysis: Codable, Equatable {
         allergenNote = try c.decodeIfPresent(String.self, forKey: .allergenNote) ?? ""
         tip = try c.decodeIfPresent(String.self, forKey: .tip) ?? ""
         dishesRead = try c.decodeIfPresent([String].self, forKey: .dishesRead) ?? []
+        dishFits = try c.decodeIfPresent([DishFit].self, forKey: .dishFits) ?? []
         allergyQuestion = try c.decodeIfPresent(String.self, forKey: .allergyQuestion) ?? ""
         allergyQuestionTranslation = try c.decodeIfPresent(String.self, forKey: .allergyQuestionTranslation) ?? ""
         documentType = try c.decodeIfPresent(String.self, forKey: .documentType) ?? "menu"
@@ -115,10 +119,54 @@ struct MenuAnalysis: Codable, Equatable {
             seen.insert(name.lowercased())
             copy.dishesRead.append(name)
         }
+        var fitSeen = Set<String>()
+        copy.dishFits = dishFits
+            .map { DishFit(name: $0.name.trimmingCharacters(in: .whitespacesAndNewlines), fit: $0.fit) }
+            .filter { !$0.name.isEmpty && fitSeen.insert($0.name.lowercased()).inserted }
         copy.allergyQuestion = allergyQuestion.trimmingCharacters(in: .whitespacesAndNewlines)
         copy.allergyQuestionTranslation = allergyQuestionTranslation.trimmingCharacters(in: .whitespacesAndNewlines)
         return copy
     }
+}
+
+/// Wie gut ein gelesenes Gericht passt („alle Gerichte nach Passung“).
+struct DishFit: Codable, Equatable, Hashable {
+    var name: String
+    var fit: String
+
+    enum Group: String, CaseIterable {
+        case top, good, ok, poor, clash
+        var title: String { T("allDishes.\(rawValue)") }
+    }
+}
+
+extension MenuAnalysis {
+    /// Alle gelesenen Gerichte, gruppiert nach Passung. Die Top 3 stehen immer oben, Gerichte,
+    /// die auf dem iPhone gegen die Einschränkungen verstoßen, immer unten.
+    func groupedDishes(clashing: Set<String> = []) -> [DishGroup] {
+        guard !dishFits.isEmpty else { return [] }
+        let topNames = Set(top.flatMap { [$0.dish.lowercased(), $0.originalName.lowercased()] })
+        let avoidNames = Set(avoid.map { $0.dish.lowercased() }).union(clashing)
+        var groups: [DishFit.Group: [String]] = [:]
+        for item in dishFits {
+            let lower = item.name.lowercased()
+            let group: DishFit.Group
+            if topNames.contains(lower) { group = .top }
+            else if avoidNames.contains(lower) || item.fit == "clash" { group = .clash }
+            else { group = DishFit.Group(rawValue: item.fit) ?? .ok }
+            groups[group, default: []].append(item.name)
+        }
+        return DishFit.Group.allCases.compactMap { group in
+            guard let names = groups[group], !names.isEmpty else { return nil }
+            return DishGroup(group: group, names: names)
+        }
+    }
+}
+
+struct DishGroup: Identifiable, Equatable {
+    var group: DishFit.Group
+    var names: [String]
+    var id: String { group.rawValue }
 }
 
 struct RestaurantInfo: Codable, Equatable {

@@ -161,12 +161,33 @@ struct MenuResultView: View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 DisclosureGroup {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(analysis.dishesRead, id: \.self) { name in
-                            Text("• " + name).font(theme.font(.footnote)).frame(maxWidth: .infinity, alignment: .leading)
+                    let groups = analysis.groupedDishes()
+                    if groups.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(analysis.dishesRead, id: \.self) { name in
+                                Text("• " + name).font(theme.font(.footnote)).frame(maxWidth: .infinity, alignment: .leading)
+                            }
                         }
+                        .padding(.top, 8)
+                    } else {
+                        VStack(alignment: .leading, spacing: 12) {
+                            ForEach(groups) { entry in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Label(entry.group.title, systemImage: groupSymbol(entry.group))
+                                        .font(theme.font(.caption, weight: .semibold))
+                                        .foregroundStyle(groupTint(entry.group))
+                                    ForEach(entry.names, id: \.self) { name in
+                                        Text(name)
+                                            .font(theme.font(.footnote))
+                                            .foregroundStyle(entry.group == .clash ? .secondary : .primary)
+                                            .strikethrough(entry.group == .clash, color: .secondary)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.top, 8)
                     }
-                    .padding(.top, 8)
                 } label: {
                     Label(T("result.read", analysis.dishesRead.count), systemImage: "text.viewfinder")
                         .font(theme.font(.subheadline, weight: .semibold))
@@ -178,6 +199,24 @@ struct MenuResultView: View {
                 }
                 .tint(theme.accent)
             }
+        }
+    }
+
+    private func groupSymbol(_ group: DishFit.Group) -> String {
+        switch group {
+        case .top: return "star.fill"
+        case .good: return "checkmark.circle.fill"
+        case .ok: return "circle"
+        case .poor: return "minus.circle"
+        case .clash: return "nosign"
+        }
+    }
+
+    private func groupTint(_ group: DishFit.Group) -> Color {
+        switch group {
+        case .top, .good: return theme.accent
+        case .ok, .poor: return .secondary
+        case .clash: return .orange
         }
     }
 

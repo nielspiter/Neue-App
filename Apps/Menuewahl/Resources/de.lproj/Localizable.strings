@@ -184,7 +184,7 @@
 "certainty.high" = "Gut einschätzbar";
 "certainty.medium" = "Ungefähr einschätzbar";
 "certainty.low" = "Schwer einschätzbar";
-"result.read" = "%d Gerichte gelesen";
+"result.read" = "%d Gerichte gelesen, alle ansehen";
 "result.read.wrong" = "Stimmt nicht? Karte neu fotografieren";
 "result.dislike" = "Ohne %@";
 "dish.kcal.hint" = "Tippen zeigt die grobe Kalorien-Spanne.";
@@ -203,3 +203,10 @@
 "restriction.lupin" = "Keine Lupine";
 "restriction.sulphites" = "Keine Sulfite";
 "avoid.restriction" = "Passt nicht zu deinen Einschränkungen";
+
+/* Alle Gerichte nach Passung */
+"allDishes.top" = "Deine Top 3";
+"allDishes.good" = "Passt gut";
+"allDishes.ok" = "Geht";
+"allDishes.poor" = "Passt weniger";
+"allDishes.clash" = "Passt nicht zu deinen Angaben";

@@ -43,6 +43,7 @@ export const recipe: AnalysisRecipe = {
     avoid: arr(obj({ dish: str, reason: str })),
     allergen_note: str,
     dishes_read: arr(str),
+    dish_fits: arr(obj({ name: str, fit: oneOf("good", "ok", "poor", "clash") })),
     allergy_question: str,
     allergy_question_translation: str,
     tip: str,
@@ -82,6 +83,8 @@ Rules:
   Huhn = "poultry"; Käse, Sahne, Butter = "dairy"; Pasta, Brot, Panade = "gluten"; Pesto = "tree_nuts", "dairy").
   Never leave out a group just because the menu does not mention it explicitly when it is standard for the dish.
 - dishes_read: every dish name you could read on the menu, exactly as printed (original language), in menu order, at most 60.
+- dish_fits: for every name in dishes_read, same name and order, how well it fits the user's goal, hunger and dislikes: "good", "ok" or "poor";
+  "clash" if it obviously breaks a restriction or allergy (for example meat for a vegetarian). Drinks: "ok" unless they clash.
   This lets the user check that the menu was read correctly. Do not invent dishes.
 - allergy_question: only if the user has allergies: one short, polite question to the staff in the language of the menu,
   naming each allergy, asking whether the chosen dish contains it and whether it can be prepared without it.

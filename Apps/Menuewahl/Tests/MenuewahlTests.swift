@@ -183,4 +183,22 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(MenuInsights.fitWord(55), T("fit.ok"))
         XCTAssertEqual(MenuInsights.fitWord(10), T("fit.low"))
     }
+
+    func testAllDishesGroupedByFitTopFirstClashLast() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoMenu", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(MenuAnalysis.self, from: Data(contentsOf: url)).cleaned
+        let groups = analysis.groupedDishes()
+        XCTAssertEqual(groups.first?.group, .top)
+        XCTAssertEqual(groups.first?.names.count, 3)
+        XCTAssertEqual(groups.last?.group, .clash, "Lieber-nicht-Gerichte stehen unten")
+        XCTAssertTrue(groups.last?.names.contains("Lasagne al forno") ?? false)
+        XCTAssertEqual(groups.flatMap(\.names).count, analysis.dishFits.count)
+    }
+
+    func testOlderAnalysesWithoutFitsShowFlatList() throws {
+        let json = #"{"is_menu": true, "restaurant": {"name": "", "cuisine": "", "menu_language": "de"}, "dishes_read": ["Suppe"]}"#
+        let analysis = try JSONDecoder().decode(MenuAnalysis.self, from: Data(json.utf8))
+        XCTAssertTrue(analysis.groupedDishes().isEmpty)
+        XCTAssertEqual(analysis.dishesRead, ["Suppe"])
+    }
 }
