@@ -1,14 +1,17 @@
 # Branchenanalyse: Körper und Aussehen (Stand 2026-11-28)
 
+**Nachrecherche 2026-11-28 abends:** Lächelcheck ist jetzt belegt (fünf weitere App-Seiten und eine Studie zur Zahnfarbe per Handyfoto geöffnet). Neu am Ende der Datei: Stichprobe aus dem deutschen App Store für Umax, Dressika, Style DNA und Hair Loss AI (alle in Deutschland schlechter bewertet als in den USA; fehlendes Deutsch und Wochen-Abos werden ausdrücklich kritisiert). Übrige Abschnitte unverändert.
+
 **Wichtiger Hinweis zur Datenlage.** Das Kontingent für das Öffnen von Webseiten war in dieser Sitzung
 nach etwa 25 geöffneten Seiten aufgebraucht (es wird von allen Recherche-Agenten geteilt). Deshalb gilt:
 
 - **Formwerk, Haltungscheck, Haarbild:** App-Store-Seiten und Artikel wurden wirklich geöffnet. Zahlen stammen von dort.
 - **Farbsaison:** Die zwei größten Apps und ein Praxistest wurden geöffnet, der Rest sind nur Suchtreffer.
-- **Lächelcheck:** Nur eine App-Seite geöffnet, sonst nur Suchtreffer (Titel und Adresse), keine Nutzerstimmen.
-  Dieser Abschnitt ist vorläufig und muss nachrecherchiert werden.
+- **Lächelcheck:** Seit der Nachrecherche sechs App-Seiten und eine Studie geöffnet; Nutzerstimmen bleiben dünn,
+  weil die Apps kaum Bewertungen haben.
 - Was nicht geöffnet wurde, steht als "nicht gefunden" oder "nicht geprüft" in den Tabellen.
-- Der deutsche App Store wurde nicht geprüft; alle Zahlen stammen aus dem US-Store (MuscleMax: UK).
+- Der deutsche App Store wurde nur als Stichprobe geprüft (vier Apps, siehe letzter Abschnitt); alle übrigen Zahlen
+  stammen aus dem US-Store (MuscleMax: UK).
 - Reddit, Trustpilot und YouTube konnten gar nicht geöffnet werden. Nutzerstimmen stammen fast nur aus den
   wenigen Bewertungen, die Apple auf der App-Seite zeigt (meist 1 bis 4 Stück pro App). Das ist eine dünne Basis.
 - Preise sind die Listen "In-App-Käufe" im US- bzw. UK-Store. Apple zeigt dort nicht, welcher Preis für welchen
@@ -362,75 +365,107 @@ Nur als Suchtreffer gesehen, nicht geöffnet:
 
 ## Lächelcheck: Zahnfarbe im Verlauf und Pflegehinweise per Foto vom Lächeln
 
-**Vorläufig: nur eine Seite (WhiteSmile) geöffnet, sonst nur Suchtreffer. Keine einzige Nutzerstimme gefunden.**
+**Nach der Nachrecherche: Angebot belegt, Nutzerstimmen dünn.** Sechs App-Seiten und eine Studie geöffnet. Die Apps haben höchstens 15 Bewertungen; sichtbar sind insgesamt nur vier geschriebene Stimmen.
 
-WhiteSmile zeigt, was in dieser Nische als Grundausstattung gilt: Stufen-Leiter, Schieberegler-Vergleich,
-Getränke-Protokoll, Erinnerungen, Kurven. Das ist fast genau unser Konzept. Wir müssen also über Verlässlichkeit
-und Aufmachung besser sein, nicht über die Funktionsliste.
+WhiteSmile und Tooth Shade Scanner zeigen, was in dieser Nische als Grundausstattung gilt: Stufen-Leiter oder Wert, Vorher-Nachher, Getränke-Protokoll, Erinnerungen, Kurven, Prüfung der Fotoqualität. Das ist fast genau unser Konzept. Wir müssen also über Verlässlichkeit und Aufmachung besser sein, nicht über die Funktionsliste.
 
 ### Konkurrenz
 
 | App | Anbieter | Bewertung | Preis/Bezahlmodell | Stärke | Schwäche | Quelle |
 |---|---|---|---|---|---|---|
-| WhiteSmile - Whitening Tracker (geöffnet) | kota tada (Einzelentwickler) | zu wenige Bewertungen, 4+ | Mit Werbung kostenlos; werbefrei 4,99 $ pro Monat oder 49,99 $ pro Jahr | Weiß-Wert auf einer Leiter mit 16 Stufen, Vorher-Nachher mit Schieberegler, Protokoll für färbende Getränke und Speisen mit Tagesrisiko, Pflege-Erinnerungen morgens und abends, wöchentliche Foto-Erinnerung, Verlaufskurven | Keine Nutzer erkennbar; Werbung; nichts zu Licht oder Vergleichbarkeit der Fotos | [App Store](https://apps.apple.com/us/app/-/id6756155635) |
-| Tooth Shade Scanner | nicht gefunden | nicht gefunden | nicht gefunden | nicht geprüft | nicht geprüft | [App Store](https://apps.apple.com/us/app/-/id6753220158) |
-| Smile AI: Improve Your Teeth | nicht gefunden | nicht gefunden | nicht gefunden | nicht geprüft | nicht geprüft | [App Store](https://apps.apple.com/us/app/smile-ai-improve-your-teeth/id6739543407) |
-| TeethMax | nicht gefunden | nicht gefunden | nicht gefunden | nicht geprüft | nicht geprüft | [App Store](https://apps.apple.com/us/app/teethmax/id6754517097) |
-| Mouthy: AI Teeth Whitening | nicht gefunden | nicht gefunden | nicht gefunden | nicht geprüft | nicht geprüft | [App Store](https://apps.apple.com/us/app/-/id6754329194) |
-| Weitere nur als Treffer: Whitely, Brighter, Yellow Teeth, Bright Smile, Smile Max | verschieden | nicht gefunden | nicht gefunden | - | - | [Beispiel](https://apps.apple.com/app/id6755092964) |
+| Tooth Shade Scanner | Alona Nesterenko | 4,8 Sterne, nur 11 Bewertungen, 4+ | Woche 4,99 $, Jahr 24,99 $; **3 Scans gratis, danach 1 pro Tag gratis** | Sorgfältigste App: Gesamtwert aus Gleichmäßigkeit, Helligkeit und Flecken; **prüft das Foto** (unscharf, dunkel, Blendung, Filter, Abstand, verdeckt); vorsichtige Sprache ("a descriptive appearance estimate, not a health measurement") | Kein Abgleich der Farbe (nur Rat "ähnliches Licht"); Wochen-Abo; täglicher Scan fördert Zufallsschwankung | [App Store](https://apps.apple.com/us/app/-/id6753220158) [geöffnet] |
+| Bright Smile - Teeth Whitening | VASTE COMPANY LLC | 4,3 Sterne, 15 Bewertungen, 4+ | "Premium" 4,99 und 29,99 $; volle Auswertung nur mit Abo | Foto plus Fragen zur Pflege, Weiß-Wert, Routine, monatlicher Fortschritt | Nutzer: "No whiteness score provided", "Only get to use it once", Support nicht erreichbar; Untertitel verspricht "Fix yellow teeth & bad breath" | [App Store](https://apps.apple.com/us/app/-/id6746508967) [geöffnet] |
+| Smile AI: Improve Your Teeth | Nicholas Giarraputo | 4,5 Sterne, 11 Bewertungen, 13+ | Woche 1,99 $, Monat 3,99 $; Foto-Auswertung nur mit Abo | Billig; Morgen- und Abend-Pflegeplan | Bewertet **Zähne, Zahnfleisch und Zunge** und wirbt mit "reduce decay": Gesundheitsaussagen, die bei Apple (1.4.1) riskant sind; sammelt Fotos mit Bezug zur Person | [App Store](https://apps.apple.com/us/app/smile-ai-improve-your-teeth/id6739543407) [geöffnet] |
+| Mouthy: AI Teeth Whitening | Beachhead Apps LLC | zu wenige Bewertungen, **16+** (wegen medizinischer Inhalte) | "Premium" 2,99 / 9,99 / 59,99 $ | Scan plus Routinen für Putzen, Zahnseide, Aufhellen; Serien, Erinnerungen | Empfiehlt Produkte; verspricht "spot early changes"; sammelt Fotos, Name, E-Mail | [App Store](https://apps.apple.com/us/app/-/id6754329194) [geöffnet] |
+| TeethMax | Jude Surgeoner | zu wenige Bewertungen, 9+ | Preise nicht gelistet; **Ergebnis nur mit Abo** | Verlaufskurve, Farbtafel | Wirbt mit "exact shade" (aus einem Handyfoto nicht haltbar); harte Schranke nach dem Foto | [App Store](https://apps.apple.com/us/app/teethmax/id6754517097) [geöffnet] |
+| WhiteSmile - Whitening Tracker | kota tada (Einzelentwickler) | zu wenige Bewertungen, 4+ | Mit Werbung kostenlos; werbefrei 4,99 $ pro Monat oder 49,99 $ pro Jahr | Leiter mit 16 Stufen, Schieberegler-Vergleich, Protokoll für färbende Getränke, Erinnerungen, Kurven | Werbung; nichts zu Licht oder Vergleichbarkeit | [App Store](https://apps.apple.com/us/app/-/id6756155635) [geöffnet] |
+| Weitere nur als Treffer: Whitely, Brighter, Yellow Teeth, Toothly, Smile Max | verschieden | nicht gefunden | nicht gefunden | - | - | [Beispiel](https://apps.apple.com/app/id6755092964) |
 
-Auffällig: Die Kennnummern fast aller dieser Apps liegen eng beieinander und sind hoch. Das spricht dafür, dass die
-Nische sehr jung ist und aus vielen kleinen, ähnlichen Apps besteht (Schätzung anhand der Nummern, nicht belegt).
-Daneben gibt es reine Bildbearbeitungs-Apps, die Zähne im Foto weiß malen ("Teeth Whitener AI Photo Editor");
-das ist eine andere Nische.
+Belegt: Die Nische besteht aus vielen sehr kleinen, jungen Apps; keine hat mehr als 15 Bewertungen. Daneben gibt es reine Bildbearbeitungs-Apps, die Zähne im Foto weiß malen; das ist eine andere Nische.
+
+### Was sagt die Forschung zur Zahnfarbe per Handyfoto?
+
+Eine Studie (Alsahafi und andere, Cureus 2024, 82 Zahnmedizin-Studierende) verglich Farbbestimmung mit dem Auge, per Handyfoto (iPhone 13 Pro) und mit einem Messgerät. Das Handyfoto war nicht schlechter als das Auge: Trefferquote 92,7 % bei der Farbsättigung, aber nur **58,5 % bei der Helligkeit** und 53,7 % beim Farbton. Wichtig: Die Fotos entstanden unter festen Bedingungen (Tageslicht zwischen 10 und 12 Uhr, ohne Blitz, gleicher Winkel), und die Verfasser führen das gute Ergebnis genau darauf zurück. Zum Weißabgleich sagt die Studie nichts. Folge für uns: Selbst unter guten Bedingungen wird die Helligkeitsstufe nur in gut der Hälfte der Fälle genau getroffen. Feine Stufen und "genaue" Farbwerte sind nicht ehrlich; grobe Stufen und feste Aufnahmebedingungen sind Pflicht.
 
 ### Was Nutzer loben
 
-Nicht gefunden (keine Seite geöffnet).
+- Sichtbare Besserung innerhalb eines Monats, die App habe erst auf ein Problem aufmerksam gemacht (Smile AI; einzige positive Stimme, und sie betrifft das Zahnfleisch, also genau den Bereich, den wir meiden).
+- Sonst: **nicht gefunden** (zu wenige Bewertungen).
 
 ### Was Nutzer hassen
 
-Nicht gefunden. Fachlich ist das Hauptrisiko bekannt: Die Zahnfarbe auf einem Handyfoto hängt stark von Licht und
-Weißabgleich ab. Dazu gibt es mehrere Studien, die Handy-Kamera und Messgerät vergleichen (nur als Treffer gesehen,
-Ergebnis nicht gelesen). Nach den Erfahrungen der anderen Apps in dieser Gruppe ist "Zufallsergebnis" hier die
-wahrscheinlichste Beschwerde.
+- **Kein Ergebnis trotz Foto**: "No whiteness score provided." (Bright Smile).
+- **Nur einmal nutzbar, dann Schranke**: "Only get to use it once" (Bright Smile).
+- **Unklar, ob es eine Probe gibt**, Support nicht erreichbar: "Is there a free trial?" (Bright Smile).
+- Nach den Erfahrungen der anderen Apps dieser Gruppe ist "Zufallsergebnis" die wahrscheinlichste weitere Beschwerde; belegt ist sie für Zahn-Apps nicht.
 
 ### Rangfolge der Konkurrenz und größte Lücke
 
-Rangfolge nicht möglich. Vermutete Lücke (aus den Gruppenlehren): ein Verlauf, dem man trauen kann, also mit
-gleichbleibender Aufnahme und ehrlicher Angabe der Unsicherheit.
+1. **Tooth Shade Scanner**: technisch und sprachlich am saubersten, großzügigste Gratis-Stufe.
+2. **WhiteSmile**: vollständigste Funktionsliste, aber ohne Nutzer.
+3. **Bright Smile**: meiste Bewertungen (15), aber verärgerte Nutzer.
+4. Smile AI, Mouthy, TeethMax: riskante Gesundheits- und Genauigkeits-Versprechen.
+
+**Größte Lücke (jetzt belegt):** Keine der sechs Apps gleicht die Farbe ab (weißes Blatt, Grau-Karte) oder führt die Aufnahme mit einer Schablone. Alle verlassen sich auf "gutes Licht". Ein Verlauf, dem man trauen kann, ist damit weiter frei. Dazu fehlt ein fairer Einstieg: Bei drei von sechs Apps gibt es das Ergebnis erst nach dem Bezahlen.
 
 ### Für unser Soll-Konzept: Pflicht / Vorsprung / Vermeiden
 
-Aus den gruppenübergreifenden Lehren abgeleitet, nicht aus Nutzerstimmen zu Zahn-Apps.
+Jetzt aus Store-Seiten, vier Nutzerstimmen und einer Studie abgeleitet.
 
 **Pflicht**
-- Aufnahme-Schablone für den Mund, Lichtprüfung, Blitz aus, immer gleicher Ort empfohlen.
-- Zahnfarbe als Stufe auf einer einfachen Hell-Dunkel-Leiter mit Verlaufskurve.
-- Vergleich nebeneinander, Erinnerung im festen Takt.
-- Hinweis: ersetzt keine Zahnärztin und keinen Zahnarzt.
+- Aufnahme-Schablone für den Mund, Blitz aus, immer gleicher Ort empfohlen.
+- **Prüfung des Fotos** vor der Auswertung (unscharf, zu dunkel, Blendung, Filter, Abstand); schlechte Fotos ablehnen statt bewerten. Das kann Tooth Shade Scanner schon, ist also Pflicht und kein Vorsprung mehr.
+- Zahnfarbe als **grobe** Stufe auf einer Hell-Dunkel-Leiter mit Verlaufskurve.
+- Vergleich nebeneinander, Erinnerung im festen Takt (wöchentlich oder seltener, nicht täglich).
+- Erstes vollständiges Ergebnis kostenlos (Maßstab: 3 Scans gratis).
+- Hinweis: Einschätzung des Aussehens, keine Gesundheitsmessung; ersetzt keine Zahnärztin und keinen Zahnarzt.
 
 **Vorsprung**
-- Weißabgleich mit einem weißen Blatt Papier im Bild, damit Fotos vergleichbar werden. Das wäre ein echter, erklärbarer Unterschied.
-- Veränderung erst melden, wenn sie größer ist als die übliche Schwankung.
+- Weißabgleich mit einem weißen Blatt Papier im Bild, damit Fotos vergleichbar werden. Das bietet niemand; es bleibt unser erklärbarer Unterschied.
+- Veränderung erst melden, wenn sie größer ist als die übliche Schwankung; sonst ehrlich "kein Unterschied erkennbar".
 - Pflegehinweise passend zum Protokoll (Kaffee, Tee, Rauchen, laufende Aufhellung) statt allgemeiner Tipps.
-- Fotos nur lokal.
+- Fotos nur lokal, kein Konto (Smile AI und Mouthy sammeln Fotos).
+- Kein Wochen-Abo; Jahrespreis im Bereich der Konkurrenz (25 bis 50 $).
 
 **Vermeiden**
-- "Smile-Note" für das Lächeln als Ganzes (gleiche Kritik wie bei Rating-Apps).
-- Aussagen zu Karies, Zahnfleisch oder Fehlstellungen (Apple 1.4.1, Diagnose).
-- Geschönte Vorschaubilder mit weißeren Zähnen.
-- Verkauf oder Empfehlung bestimmter Aufhellungsprodukte.
+- "Genaue Farbe" oder feine Stufen versprechen (TeethMax: "exact shade").
+- Aussagen zu Karies, Zahnfleisch, Zunge, Mundgeruch oder Fehlstellungen (Smile AI, Bright Smile, Mouthy tun das; Apple 1.4.1). Folge sichtbar: Mouthy steht wegen medizinischer Inhalte auf 16+.
+- Ergebnis erst nach dem Bezahlen zeigen, wenn das Foto schon gemacht ist.
+- "Smile-Note" für das Lächeln als Ganzes; geschönte Vorschaubilder mit weißeren Zähnen.
+- Verkauf oder Empfehlung bestimmter Aufhellungsprodukte (Mouthy).
 
 ### Quellen
 
 Geöffnet:
-- https://apps.apple.com/us/app/-/id6756155635 (WhiteSmile)
+- https://apps.apple.com/us/app/-/id6753220158 (Tooth Shade Scanner) [geöffnet]
+- https://apps.apple.com/us/app/-/id6746508967 (Bright Smile) [geöffnet]
+- https://apps.apple.com/us/app/smile-ai-improve-your-teeth/id6739543407 (Smile AI) [geöffnet]
+- https://apps.apple.com/us/app/-/id6754329194 (Mouthy) [geöffnet]
+- https://apps.apple.com/us/app/teethmax/id6754517097 (TeethMax) [geöffnet]
+- https://apps.apple.com/us/app/-/id6756155635 (WhiteSmile) [geöffnet]
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC11629710/ (Studie: Auge, Handy-Kamera, Messgerät) [geöffnet]
 
 Nur als Suchtreffer gesehen, nicht geöffnet:
-- https://apps.apple.com/us/app/-/id6753220158
-- https://apps.apple.com/us/app/smile-ai-improve-your-teeth/id6739543407
-- https://apps.apple.com/us/app/teethmax/id6754517097
-- https://apps.apple.com/us/app/-/id6754329194
-- https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11629710/ (Vergleich Auge, Handy-Kamera, Messgerät)
 - https://www.mdpi.com/2075-4418/13/11/1969 (Handy-App zur Zahnfarben-Bestimmung)
+- https://www.colgate.com/en-us/oral-health/teeth-whitening/things-to-look-for-in-teeth-whitening-apps
+- https://apps.apple.com/us/app/-/id6469779206 (Toothly)
+
+---
+
+## Deutscher App Store: Stichprobe der wichtigsten Konkurrenten (Nachrecherche)
+
+Vier deutsche Store-Seiten geöffnet. MuscleMax AI und FormCheck AI ließen sich im deutschen Store nicht laden (ob sie dort fehlen, ist offen).
+
+| App | Deutscher Store | US-Store zum Vergleich | Preise in Euro (Liste der In-App-Käufe) | Deutsche Nutzerstimmen | Quelle |
+|---|---|---|---|---|---|
+| Umax ("Umax - Heiß werden") | 4,4 Sterne, 4.024 Bewertungen, 18+ | 4,6 / 52.000 | Woche 3,99 bis 9,99 €, Monat 9,99 bis 29,99 €; Zusatzkäufe "Supercharge" 3,99 € und "You as a 10/10" 7,99 € | "6€ die Woche +3€ für jeden face scan?"; "Scam ... 5 Euro pro Woche für so eine banale Funktion?!?"; zwei Nutzer bemängeln, dass es die App **nicht auf Deutsch** gibt; einer lobt die Frisurentipps | [App Store DE](https://apps.apple.com/de/app/id6471026798) [geöffnet] |
+| Dressika ("Farbtyp Farbanalyse - Dressika") | 4,1 Sterne, 557 Bewertungen, 4+ | 4,3 / 5.800 | Woche 4,90 €, Monat 5,49 €, 12 Monate 12,49 €; weitere Stufen bis 40 € | "Bei mir wird jedes Mal ein anderer Typ diagnostiziert." (trotz ungeschminkt und weißem Hintergrund); eine andere Nutzerin: Ergebnis blieb bei mehreren Tests gleich, Rat "ungeschminkt und bei gutem Tageslicht" | [App Store DE](https://apps.apple.com/de/app/id1536745174) [geöffnet] |
+| Style DNA ("Style DNA: KI Outfit-Planer") | 3,8 Sterne, 558 Bewertungen, 16+ | 4,3 / 7.600 | Monat 7,99 €, 3 Monate 14,99 bis 19,99 €, Jahr 29,99 bis 39,99 €; Palette extra 9,99 € und 12,99 € | "Habe mich von der Werbung in die Irre führen lassen"; "es sollte direkt am Anfang gesagt werden, dass es eine kostenpflichtige App ist"; Outfit-Vorschläge zu teuer | [App Store DE](https://apps.apple.com/de/app/id1358319821) [geöffnet] |
+| Hair Loss AI ("Hair Loss AI: Beat Balding") | 3,7 Sterne, nur 19 Bewertungen, 18+ | 4,4 / 236 | Woche 9,99 €, Monat 9,99 bis 19,99 €, Jahr 49,99 € | Einzige sichtbare Stimme: "Scam ... pay for a 1 year subcription to get results" | [App Store DE](https://apps.apple.com/de/app/id6563141135) [geöffnet] |
+
+Was das für uns heißt:
+1. **In Deutschland sind alle vier schlechter bewertet als in den USA** (um 0,2 bis 0,7 Sterne) und haben nur einen Bruchteil der Bewertungen. Der deutsche Markt ist schwächer bedient.
+2. **Fehlendes Deutsch ist ein eigener Kritikpunkt** (Umax). Eine wirklich deutsche App ist hier ein Vorteil, kein Nebenpunkt.
+3. **Die Preise sind in Euro nicht niedriger** als in Dollar; Wochen-Abos und Zusatzkäufe werden von deutschen Nutzern besonders hart als "Scam" bezeichnet.
+4. **Kosten vorab nennen**: Die Forderung "direkt am Anfang sagen, dass es kostet" kommt auch hier wörtlich vor.
+5. **Wechselnde Ergebnisse** bleiben auch in Deutschland die Kernkritik an Farbtyp-Apps (bestätigt den Soll-Punkt "Typ festschreiben" bei Farbsaison).
