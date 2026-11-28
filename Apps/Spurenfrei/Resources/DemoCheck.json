@@ -1,0 +1,31 @@
+{
+  "is_food": true,
+  "kind": "label",
+  "product": { "name": "Knusper-Müsli Beere", "brand": "Hofgold" },
+  "list_readable": "full",
+  "label_language": "de",
+  "ingredients": [
+    { "text": "Haferflocken (52 %)", "translation": "" },
+    { "text": "Dinkelflakes", "translation": "" },
+    { "text": "Zucker", "translation": "" },
+    { "text": "Haselnüsse (8 %)", "translation": "" },
+    { "text": "Fruchtmischung (Erdbeere, Kiwi, Himbeere)", "translation": "" },
+    { "text": "Süßmolkenpulver", "translation": "" },
+    { "text": "Sonnenblumenöl", "translation": "" },
+    { "text": "Honig", "translation": "" },
+    { "text": "Emulgator: Lecithine", "translation": "" },
+    { "text": "Speisesalz", "translation": "" }
+  ],
+  "findings": [
+    { "allergen": "gluten", "status": "contains", "evidence": "Haferflocken, Dinkelflakes" },
+    { "allergen": "nuts", "status": "contains", "evidence": "Haselnüsse" },
+    { "allergen": "milk", "status": "contains", "evidence": "Süßmolkenpulver" },
+    { "allergen": "peanuts", "status": "traces", "evidence": "Kann Spuren von Erdnüssen enthalten" },
+    { "allergen": "sesame", "status": "traces", "evidence": "Kann Spuren von Sesam enthalten" }
+  ],
+  "traces_original": "Kann Spuren von Erdnüssen und Sesam enthalten.",
+  "traces_statement": "Kann Spuren von Erdnüssen und Sesam enthalten.",
+  "dishes": [],
+  "note": "Die Zutatenliste ist vollständig lesbar. Der Hersteller warnt vor Spuren von Erdnüssen und Sesam.",
+  "tip": "Müsli-Mischungen ändern oft die Rezeptur. Prüfe die Packung bei jedem Kauf kurz nach."
+}
