@@ -16,7 +16,7 @@ MAX_AUFTRAEGE = 8
 MAX_ZEICHEN = 170000
 # Vorgabe des Inhabers (28.11.2026): nur das stärkste Modell, kein Rückfall auf ein schwächeres.
 MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra")]
-STUFE = os.environ.get("GEGENLESE_STUFE", "xhigh")
+STUFE = os.environ.get("GEGENLESE_STUFE", "high")
 PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0)}
 
 AUFTRAG = """Du bist ein unabhängiger, sehr kritischer Gutachter. Ein kleines Team baut rund 30 iPhone-Apps nach dem
@@ -101,32 +101,57 @@ def sauber(t):
 
 
 def frage(text):
+    """Fragt das Modell im Strom-Modus (hält die Verbindung bei langem Nachdenken offen), mit Wiederholung bei
+    Netzfehlern. Erst mit Denkstufe, dann ohne (falls die Schnittstelle die Angabe ablehnt)."""
     letzter = None
-    # Erst das stärkste Modell mit hoher Denkstufe, dann ohne diese Angabe (falls die Schnittstelle sie ablehnt),
-    # erst danach das schwächere Modell.
-    versuche = [(MODELLE[0], STUFE), (MODELLE[0], None)] + [(m, None) for m in MODELLE[1:]]
+    versuche = [(m, st) for m in MODELLE for st in (STUFE, STUFE, None)]
     for modell, stufe in versuche:
-        daten = {"model": modell, "messages": [{"role": "user", "content": text}], "max_completion_tokens": 16000}
+        daten = {"model": modell, "messages": [{"role": "user", "content": text}], "max_completion_tokens": 30000,
+                 "stream": True, "stream_options": {"include_usage": True}}
         if stufe:
             daten["reasoning_effort"] = stufe
-        body = json.dumps(daten).encode()
-        req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=body, headers={
-            "Authorization": "Bearer " + os.environ["OPENAI_API_KEY"], "Content-Type": "application/json"})
+        req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=json.dumps(daten).encode(),
+                                     headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"],
+                                              "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=600) as r:
-                d = json.load(r)
-            return modell + (f" (Denkstufe {stufe})" if stufe else ""), d["choices"][0]["message"]["content"] or "", d.get("usage", {})
+            teile, usage = [], {}
+            with urllib.request.urlopen(req, timeout=900) as r:
+                for roh in r:
+                    zeile = roh.decode("utf-8", errors="replace").strip()
+                    if not zeile.startswith("data:"):
+                        continue
+                    nutz = zeile[5:].strip()
+                    if nutz == "[DONE]":
+                        break
+                    d = json.loads(nutz)
+                    if d.get("usage"):
+                        usage = d["usage"]
+                    for c in d.get("choices") or []:
+                        t = (c.get("delta") or {}).get("content")
+                        if t:
+                            teile.append(t)
+            antwort = "".join(teile)
+            if not antwort.strip():
+                letzter = f"{modell} {stufe}: leere Antwort"
+                print("Fehlversuch", letzter, file=sys.stderr)
+                continue
+            return modell + (f" (Denkstufe {stufe})" if stufe else ""), antwort, usage
         except urllib.error.HTTPError as e:
             letzter = f"{modell} {stufe}: HTTP {e.code} {e.read()[:300].decode(errors='replace')}"
             print("Fehlversuch", letzter, file=sys.stderr)
-    raise SystemExit("Kein Modell erreichbar: " + str(letzter))
+            if e.code in (401, 402, 429) and "credit" in letzter:
+                break
+        except (OSError, ValueError) as e:
+            letzter = f"{modell} {stufe}: Netzfehler {e}"
+            print("Fehlversuch", letzter, file=sys.stderr)
+    raise RuntimeError("Kein Modell erreichbar: " + str(letzter))
 
 
 def main():
     heute = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
     zeilen = [z.strip() for z in open("docs/qualitaet/gegenlesen/anfrage.txt", encoding="utf-8")
               if z.strip() and not z.startswith("#")][:MAX_AUFTRAEGE]
-    summe, n = 0.0, 0
+    summe, n, fehler = 0.0, 0, 0
     for z in zeilen:
         name, _, rest = z.partition(":")
         # Liegt eine frühere Kritik oder Stellungnahme bei, ist es eine Erwiderungs-Runde.
@@ -143,7 +168,12 @@ def main():
                 continue
             text += f"\n\n# Datei {pfad}\n\n" + open(pfad, encoding="utf-8").read()
         text = sauber(text)[:MAX_ZEICHEN]
-        modell, antwort, usage = frage(text)
+        try:
+            modell, antwort, usage = frage(text)
+        except RuntimeError as e:
+            print(f"{name}: gescheitert ({e})", file=sys.stderr)
+            fehler += 1
+            continue
         ein, aus = PREISE.get(modell.split(" ")[0], (8.0, 40.0))
         kosten = usage.get("prompt_tokens", 0) / 1e6 * ein + usage.get("completion_tokens", 0) / 1e6 * aus
         summe += kosten
@@ -156,6 +186,8 @@ def main():
     if n:
         with open("docs/qualitaet/kosten.md", "a", encoding="utf-8") as f:
             f.write(f"| {heute} | Konzept-Gegenlesen | {n} | {summe:.2f} $ |\n")
+    if fehler:
+        raise SystemExit(f"{fehler} Auftrag/Aufträge gescheitert")
 
 
 if __name__ == "__main__":
