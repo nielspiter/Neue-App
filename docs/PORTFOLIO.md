@@ -80,6 +80,11 @@ Personen. Kandidaten mit fertiger Prüffrage: GainPlate (3,99 € Monat), Wieder
 (4,99 € für drei Briefe), Wandklar (6,99 € je Fall), Bauchgefühl (19,99 € einmalig), Habgut (9,99 € einmalig),
 Fundwert (4,99 € Tagespass), Stilfaden (2,99 € Monat), Fangbuch (9,99 € Jahr), Rasenrat (6,99 € Saison).
 
+## Reihenfolge der Arbeit (Inhaber, 28.11. 23:05 Wien)
+
+Erst eine App ganz fertig, dann zwei bis drei weitere, dann die übrigen: **1. Wiederwert, 2. Rotstift, 3. GainPlate.**
+Was „fertig“ heißt, steht in `docs/SCHLEIFE.md` („Reihenfolge: erst eine App ganz fertig“).
+
 ## Abstand zum Vorlagen-Blatt (Dauerauftrag des Inhabers, wird jede Runde fortgeschrieben)
 
 Ziel je App: so gut wie die besten ähnlichen Apps bei Funktionen, Design und Nutzererlebnis (Messlatte Nr. 34, 33, 31).
