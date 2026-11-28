@@ -21,6 +21,8 @@ export const recipe: AnalysisRecipe = {
     scalp_note: str,
     care_plan: arr(obj({ title: str, detail: str, frequency: oneOf("daily", "per_wash", "weekly") })),
     change_vs_previous: str,
+    comparable: oneOf("first", "yes", "partly", "no"),
+    comparable_note: str,
     see_doctor: bool,
     doctor_reason: str,
     summary: str,
@@ -47,6 +49,9 @@ Assessment:
 - scalp: overall visible scalp condition; "not_visible" if the scalp cannot be seen. scalp_note: one short sentence or "".
 - care_plan: 3 to 5 gentle, everyday care steps that fit what you see and the user's answers (for example scalp massage, mild shampoo, lukewarm water, less heat, loose hairstyles, gentle brushing, sun protection for the scalp). Each title at most 5 words, detail one sentence, frequency "daily", "per_wash" or "weekly". No products by brand, no medicines.
 - change_vs_previous: if a previous check is given, one or two sentences on likely visible change. Hair grows about 1 cm per month; do not overstate change after a few weeks and mention that light and angle affect photos. Otherwise "".
+- comparable: "first" if no previous check is given. Otherwise judge from the photos and the previous check data whether a fair comparison is possible: "no" if light, angle, wet or styled hair or hair length clearly differ from a normal comparable photo, "partly" if somewhat, else "yes". comparable_note: one short sentence what to keep the same next time, or "".
+- If the user logs treatments or routine changes (with start dates), you may mention timing neutrally (for example "started 6 weeks ago, changes usually take months"), never judge or recommend a treatment.
+- If no visible difference to the previous check is likely, say so honestly instead of inventing change.
 - summary: one or two sentences with the overall picture and the most useful next step.
 - confidence: "high" only with good light, dry hair and at least two zones; "low" with one unclear photo.
 - Write all texts in ${languageName(language)}. Numbers are plain numbers without units.`,
@@ -67,6 +72,7 @@ Assessment:
         `Previous check ${ctx.previous_days_ago ?? "?"} days ago: density index ${ctx.previous_density}, stage ${ctx.previous_stage ?? "unknown"}.`,
       );
     }
+    if (ctx.treatments) lines.push(`Logged treatments or routine changes (self-reported): ${ctx.treatments}.`);
     if (ctx.description) lines.push(`The user adds: "${ctx.description}".`);
     return lines.join("\n");
   },

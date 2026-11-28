@@ -120,7 +120,7 @@
 "paywall.b.checks" = "Unbegrenzt Haar-Checks für alle drei Zonen";
 "paywall.b.compare" = "Zeitreise: Fotos überblenden und Dichte vergleichen";
 "paywall.b.care" = "Pflege-Plan nach jedem Check, mit Wochen-Routine";
-"paywall.b.private" = "Fotos bleiben nur auf deinem iPhone";
+"paywall.b.private" = "Fotos nur zur Auswertung übertragen, nicht gespeichert. Kein Tracking, keine Werbung";
 
 "scan.title" = "Haar-Check";
 "scan.tip.1" = "Zuerst der Haaransatz: Gesicht gerade, Stirn frei, Haare nach hinten gestrichen.";
@@ -150,7 +150,7 @@
 "guide.rule.crown" = "Für den Wirbel: eine zweite Person oder ein Spiegel.";
 "guide.soon.title" = "Noch etwas früh";
 "guide.soon.d" = "Seit dem letzten Check sind weniger als zwei Wochen vergangen. Veränderung sieht man erst nach Wochen. In %d Tagen ist ein Vergleich aussagekräftiger.";
-"guide.private" = "Deine Fotos werden nur auf deinem iPhone gespeichert.";
+"guide.private" = "Die Fotos werden zur Auswertung kurz übertragen und dort nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
 "guide.start" = "Kamera öffnen";
 
 "today.hello" = "Kleine Schritte, jeden Tag";
@@ -329,3 +329,22 @@
 "demo.care.2.d" = "Breite Bürste, von den Spitzen nach oben, nie nass ziehen.";
 "demo.care.3" = "Kopfhaut vor Sonne schützen";
 "demo.care.3.d" = "Bei starker Sonne eine Kappe tragen.";
+
+"result.compare.no" = "Nicht gut vergleichbar";
+"result.compare.partly" = "Nur bedingt vergleichbar";
+"result.compare.d" = "Licht, Winkel oder Haarzustand weichen vom letzten Mal ab. Die Veränderung ist deshalb unsicher.";
+"reveal.price" = "Die ersten 2 Haar-Checks sind gratis und vollständig. Danach geht es mit Premium weiter, als Monats- oder Jahresabo, jederzeit kündbar.";
+"plan.chart.d.treat" = "Schätzwerte von 1 bis 10. Gestrichelte Linien: Start einer Behandlung oder Pflege-Änderung.";
+"treat.title" = "Behandlungen und Änderungen";
+"treat.add" = "Behandlung festhalten";
+"treat.empty" = "Halte fest, was du wann begonnen hast, zum Beispiel ein neues Shampoo oder eine ärztliche Behandlung. Dann siehst du im Verlauf, was danach passiert ist.";
+"treat.range" = "%@ bis %@";
+"treat.since" = "seit %@ (%d Wochen)";
+"treat.stop" = "Beendet";
+"treat.more" = "Optionen für %@";
+"treat.foot" = "Nur zum Festhalten. Haarbild bewertet und empfiehlt keine Behandlung; Veränderungen brauchen meist Monate.";
+"treat.name" = "Was? (z. B. neues Shampoo)";
+"treat.start" = "Seit";
+"treat.save" = "Sichern";
+"treat.sheet.foot" = "Bleibt nur auf deinem iPhone.";
+"demo.treatment" = "Mildes Shampoo";

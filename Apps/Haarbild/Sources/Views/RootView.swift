@@ -8,6 +8,7 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Query(sort: \HairCheck.date, order: .reverse) private var checks: [HairCheck]
+    @Query(sort: \Treatment.start) private var treatments: [Treatment]
 
     @State private var tab = "today"
     @State private var showGuide = false
@@ -50,7 +51,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<HairAnalysis, HairResultView>(
-                config: AppRecipe.scanConfig(plan: planStore.plan, previous: checks.first),
+                config: AppRecipe.scanConfig(plan: planStore.plan, previous: checks.first, treatments: treatments),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in

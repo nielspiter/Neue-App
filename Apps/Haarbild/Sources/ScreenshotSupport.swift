@@ -48,6 +48,7 @@ enum ScreenshotSupport {
                     CareSuggestion(title: T("demo.care.3"), detail: T("demo.care.3.d"), frequency: "weekly")
                 ],
                 changeVsPrevious: index > 0 ? T("demo.change") : "",
+                comparable: index > 0 ? "yes" : "first", comparableNote: "",
                 seeDoctor: false, doctorReason: "",
                 summary: T("demo.summary"), note: ""
             )
@@ -71,6 +72,7 @@ enum ScreenshotSupport {
                 context.insert(CareLog(date: date, itemID: weekly.id))
             }
         }
+        context.insert(Treatment(name: T("demo.treatment"), start: calendar.date(byAdding: .day, value: -40, to: .now) ?? .now))
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         badges.justUnlocked = nil

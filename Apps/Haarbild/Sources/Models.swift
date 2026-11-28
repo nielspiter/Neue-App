@@ -91,6 +91,8 @@ struct HairAnalysis: Codable, Equatable {
     var scalpNote: String
     var carePlan: [CareSuggestion]
     var changeVsPrevious: String
+    var comparable: String
+    var comparableNote: String
     var seeDoctor: Bool
     var doctorReason: String
     var summary: String
@@ -100,10 +102,13 @@ struct HairAnalysis: Codable, Equatable {
         case usable, issue, confidence, scale, zones, pattern, scalp, summary, note
         case stageLow = "stage_low", stageHigh = "stage_high", densityIndex = "density_index"
         case hairType = "hair_type", scalpNote = "scalp_note", carePlan = "care_plan"
-        case changeVsPrevious = "change_vs_previous", seeDoctor = "see_doctor", doctorReason = "doctor_reason"
+        case changeVsPrevious = "change_vs_previous", comparable, comparableNote = "comparable_note", seeDoctor = "see_doctor", doctorReason = "doctor_reason"
     }
 
     var isUsable: Bool { usable && issue == "none" && !visibleZones.isEmpty }
+
+    /// Fotos sind laut KI nicht gut mit dem letzten Check vergleichbar (Licht, Winkel, nasses Haar).
+    var weakComparison: Bool { comparable == "no" || comparable == "partly" }
 
     var hairScale: HairScale { HairScale(rawValue: scale) ?? .none }
 
@@ -199,6 +204,24 @@ final class HairCheck {
     func density(_ zone: HairZone) -> Double? { analysis?.density(zone) }
 
     var stageText: String { analysis?.stageText ?? "–" }
+}
+
+/// Eine Behandlung oder Pflege-Änderung mit Start (und Ende), damit man Wirkung und Zeitraum zusammen sieht.
+/// Haarbild bewertet oder empfiehlt keine Behandlung, es hält nur fest.
+@Model
+final class Treatment {
+    var id: UUID = UUID()
+    var name: String = ""
+    var start: Date = Date()
+    var end: Date?
+
+    init(name: String, start: Date, end: Date? = nil) {
+        self.name = name
+        self.start = start
+        self.end = end
+    }
+
+    var isActive: Bool { end == nil }
 }
 
 /// Ein abgehakter Pflegeschritt.

@@ -80,6 +80,9 @@ struct HairResultView: View {
                     DoctorCard(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
                 }
                 hero
+                if analysis.weakComparison, previous != nil {
+                    comparisonWarning
+                }
                 photoStrip
                 if !analysis.changeVsPrevious.isEmpty, previous != nil {
                     changeCard
@@ -182,6 +185,23 @@ struct HairResultView: View {
                         }
                     Text(HairZone.allCases[index].title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 }
+            }
+        }
+    }
+
+    /// Ehrlich sagen, wenn die Fotos nicht gut zum letzten Check passen.
+    private var comparisonWarning: some View {
+        Card {
+            Label {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(analysis.comparable == "no" ? T("result.compare.no") : T("result.compare.partly"))
+                        .font(theme.font(.subheadline, weight: .semibold))
+                    Text(analysis.comparableNote.isEmpty ? T("result.compare.d") : analysis.comparableNote)
+                        .font(theme.font(.caption))
+                        .foregroundStyle(.secondary)
+                }
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
             }
         }
     }

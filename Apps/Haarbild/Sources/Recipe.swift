@@ -38,8 +38,8 @@ enum AppRecipe {
         freeScans: 2,
         subscriptions: SubscriptionConfig(
             yearlyID: "haarbild.premium.yearly",
+            // Kein Wochen-Abo: Haar verändert sich über Monate (Messlatte, Bericht 03).
             monthlyID: "haarbild.premium.monthly",
-            weeklyID: "haarbild.premium.weekly",
             trialDays: 7
         ),
         legal: LegalLinks(
@@ -73,7 +73,7 @@ enum AppRecipe {
     }
 
     /// Analyse-Ablauf: Haaransatz, dann optional Oberkopf und Wirbel.
-    static func scanConfig(plan: HairPlan?, previous: HairCheck?) -> ScanFlowConfig {
+    static func scanConfig(plan: HairPlan?, previous: HairCheck?, treatments: [Treatment] = []) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -83,12 +83,12 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.top"), hint: T("scan.extra.top.hint")),
                 ExtraShot(title: T("scan.extra.crown"), hint: T("scan.extra.crown.hint"))
             ],
-            context: { analysisContext(plan: plan, previous: previous) }
+            context: { analysisContext(plan: plan, previous: previous, treatments: treatments) }
         )
     }
 
     /// Angaben für die KI. Keine Namen, nur das, was die Einschätzung verbessert.
-    static func analysisContext(plan: HairPlan?, previous: HairCheck?, now: Date = .now) -> [String: String] {
+    static func analysisContext(plan: HairPlan?, previous: HairCheck?, treatments: [Treatment] = [], now: Date = .now) -> [String: String] {
         var context: [String: String] = ["photos": "hairline from the front, then optional top of the head from above, then optional crown from behind"]
         if let plan {
             context["sex"] = plan.sex.rawValue
@@ -106,6 +106,15 @@ enum AppRecipe {
             }
             let days = Calendar.current.dateComponents([.day], from: previous.date, to: now).day ?? 0
             context["previous_days_ago"] = String(max(days, 0))
+        }
+        if !treatments.isEmpty {
+            let formatter = ISO8601DateFormatter()
+            formatter.formatOptions = [.withFullDate]
+            context["treatments"] = treatments.prefix(5).map { item in
+                let name = String(item.name.prefix(60))
+                let end = item.end.map { " until \(formatter.string(from: $0))" } ?? ""
+                return "\(name) since \(formatter.string(from: item.start))\(end)"
+            }.joined(separator: "; ")
         }
         return context
     }

@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Haarbild
 
@@ -116,5 +117,23 @@ final class HaarbildTests: XCTestCase {
         XCTAssertEqual(context["concern"], "receding temples")
         XCTAssertEqual(context["sex"], "male")
         XCTAssertNil(context["previous_density"])
+    }
+
+    func testDemoIsFirstComparison() throws {
+        let analysis = try demo()
+        XCTAssertEqual(analysis.comparable, "first")
+        XCTAssertFalse(analysis.weakComparison)
+    }
+
+    @MainActor
+    func testTreatmentsGoIntoContext() throws {
+        let container = try ModelContainer(for: Treatment.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var components = DateComponents()
+        components.year = 2026; components.month = 10; components.day = 1
+        let start = Calendar(identifier: .gregorian).date(from: components)!
+        let item = Treatment(name: "Shampoo", start: start)
+        container.mainContext.insert(item)
+        let context = AppRecipe.analysisContext(plan: nil, previous: nil, treatments: [item])
+        XCTAssertEqual(context["treatments"]?.hasPrefix("Shampoo since 2026-"), true)
     }
 }

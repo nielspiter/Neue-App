@@ -120,7 +120,7 @@
 "paywall.b.checks" = "Unlimited hair checks for all three zones";
 "paywall.b.compare" = "Time travel: fade photos and compare density";
 "paywall.b.care" = "Care plan after every check, with a weekly routine";
-"paywall.b.private" = "Photos stay only on your iPhone";
+"paywall.b.private" = "Photos only sent for analysis, never stored. No tracking, no ads";
 
 "scan.title" = "Hair check";
 "scan.tip.1" = "Hairline first: face straight, forehead free, hair brushed back.";
@@ -150,7 +150,7 @@
 "guide.rule.crown" = "For the crown: a second person or a mirror.";
 "guide.soon.title" = "A bit early";
 "guide.soon.d" = "Less than two weeks have passed since your last check. Change only shows after weeks. In %d days a comparison says more.";
-"guide.private" = "Your photos are stored only on your iPhone.";
+"guide.private" = "The photos are briefly sent for the analysis and not stored there. Everything else stays on your iPhone.";
 "guide.start" = "Open camera";
 
 "today.hello" = "Small steps, every day";
@@ -329,3 +329,22 @@
 "demo.care.2.d" = "Wide brush, from the ends upwards, never pull when wet.";
 "demo.care.3" = "Protect your scalp from sun";
 "demo.care.3.d" = "Wear a cap in strong sun.";
+
+"result.compare.no" = "Not well comparable";
+"result.compare.partly" = "Only partly comparable";
+"result.compare.d" = "Light, angle or hair condition differ from last time. The change is therefore uncertain.";
+"reveal.price" = "The first 2 hair checks are free and complete. After that you continue with Premium, as a monthly or yearly subscription, cancel any time.";
+"plan.chart.d.treat" = "Estimates from 1 to 10. Dashed lines: start of a treatment or care change.";
+"treat.title" = "Treatments and changes";
+"treat.add" = "Log a treatment";
+"treat.empty" = "Note what you started and when, for example a new shampoo or a medical treatment. Then you see in the history what happened afterwards.";
+"treat.range" = "%@ to %@";
+"treat.since" = "since %@ (%d weeks)";
+"treat.stop" = "Ended";
+"treat.more" = "Options for %@";
+"treat.foot" = "Just for keeping track. Haarbild does not rate or recommend treatments; changes usually take months.";
+"treat.name" = "What? (e.g. new shampoo)";
+"treat.start" = "Since";
+"treat.save" = "Save";
+"treat.sheet.foot" = "Stays only on your iPhone.";
+"demo.treatment" = "Mild shampoo";

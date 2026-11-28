@@ -37,6 +37,6 @@ struct HaarbildApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: [HairCheck.self, CareLog.self])
+        .modelContainer(for: [HairCheck.self, CareLog.self, Treatment.self])
     }
 }

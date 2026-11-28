@@ -10,7 +10,7 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 |---|---|
 | Bundle-ID | `com.nielspiter.haarbild` |
 | Proxy-ID | `hair` (`proxy/src/recipes/hair.ts`) |
-| Abos | `haarbild.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `haarbild.premium.monthly` (7,99 €), `haarbild.premium.weekly` (2,99 €) |
+| Abos | `haarbild.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `haarbild.premium.monthly` (7,99 €). Bewusst kein Wochen-Abo (Haar ändert sich über Monate) |
 | Gratis | 2 Haar-Checks |
 | Aufbau | Zeile „Haarbild“ aus `docs/VARIANTEN.md` (Welle 2): schwebende Menüleiste, Balken, Zeilen, mittig, Plan dann App, Bezahlseite „Zeitleiste“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Karten, erhabene Karten, abgerundete Verlaufs-Knöpfe, gruppierter Hintergrund, Serifenschrift halbfett |
 | Farben | Pflaume `#8E3B6B`, Kupfer `#D9825B` |

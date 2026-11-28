@@ -109,6 +109,10 @@ struct PlanRevealView: View {
                         Text(T("reveal.routine.d")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     }
                 }
+                Label(T("reveal.price"), systemImage: "gift.fill")
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 MedicalDisclaimer(text: T("disclaimer"))
             }
             .padding(.horizontal, 22)

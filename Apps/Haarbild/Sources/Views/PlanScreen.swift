@@ -10,6 +10,9 @@ struct PlanScreen: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \HairCheck.date) private var checks: [HairCheck]
     @Query(sort: \CareLog.date) private var logs: [CareLog]
+    @Query(sort: \Treatment.start, order: .reverse) private var treatments: [Treatment]
+    @Environment(\.modelContext) private var context
+    @State private var showAddTreatment = false
 
     let onCheck: () -> Void
 
@@ -35,6 +38,7 @@ struct PlanScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     chartCard
+                    treatmentsCard
                     stats
                     if plan != nil {
                         SectionHeader(T("plan.road"), trailing: T("plan.road.months", HairPlan.blockWeeks / 4))
@@ -48,6 +52,55 @@ struct PlanScreen: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.plan"))
+            .sheet(isPresented: $showAddTreatment) {
+                AddTreatmentSheet { name, start in
+                    context.insert(Treatment(name: name, start: start))
+                    try? context.save()
+                }
+                .presentationDetents([.medium])
+            }
+        }
+    }
+
+    /// Behandlungen und Pflege-Wechsel mit Start: erscheinen als Linie im Verlauf.
+    private var treatmentsCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text(T("treat.title")).font(theme.heading(.headline))
+                    Spacer()
+                    Button {
+                        showAddTreatment = true
+                    } label: {
+                        Image(systemName: "plus.circle.fill").font(.title3)
+                    }
+                    .accessibilityLabel(T("treat.add"))
+                }
+                if treatments.isEmpty {
+                    Text(T("treat.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                }
+                ForEach(treatments) { item in
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.name).font(theme.font(.subheadline, weight: .semibold))
+                            Text(item.end.map { T("treat.range", item.start.shortDay, $0.shortDay) }
+                                 ?? T("treat.since", item.start.shortDay, max(HairMath.daysUntil(.now, now: item.start) / 7, 0)))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Menu {
+                            if item.isActive {
+                                Button(T("treat.stop")) { item.end = .now; try? context.save() }
+                            }
+                            Button(T("common.delete"), role: .destructive) { context.delete(item); try? context.save() }
+                        } label: {
+                            Image(systemName: "ellipsis.circle").foregroundStyle(.secondary)
+                        }
+                        .accessibilityLabel(T("treat.more", item.name))
+                    }
+                }
+                Text(T("treat.foot")).font(.caption).foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -59,12 +112,19 @@ struct PlanScreen: View {
                     EmptyStateView(systemImage: "chart.xyaxis.line", title: T("plan.empty.title"),
                                    message: T("plan.empty.body"), actionTitle: T("today.first.cta"), action: onCheck)
                 } else {
-                    Chart(points) { point in
-                        LineMark(x: .value(T("plan.chart.date"), point.date), y: .value(T("plan.chart.density"), point.value))
-                            .foregroundStyle(by: .value(T("plan.chart.zone"), point.zone))
-                            .interpolationMethod(.monotone)
-                        PointMark(x: .value(T("plan.chart.date"), point.date), y: .value(T("plan.chart.density"), point.value))
-                            .foregroundStyle(by: .value(T("plan.chart.zone"), point.zone))
+                    Chart {
+                        ForEach(points) { point in
+                            LineMark(x: .value(T("plan.chart.date"), point.date), y: .value(T("plan.chart.density"), point.value))
+                                .foregroundStyle(by: .value(T("plan.chart.zone"), point.zone))
+                                .interpolationMethod(.monotone)
+                            PointMark(x: .value(T("plan.chart.date"), point.date), y: .value(T("plan.chart.density"), point.value))
+                                .foregroundStyle(by: .value(T("plan.chart.zone"), point.zone))
+                        }
+                        ForEach(treatments) { item in
+                            RuleMark(x: .value(T("plan.chart.date"), item.start))
+                                .foregroundStyle(theme.accentSecondary.opacity(0.6))
+                                .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                        }
                     }
                     .chartForegroundStyleScale([
                         HairZone.hairline.title: theme.accent,
@@ -73,7 +133,7 @@ struct PlanScreen: View {
                     ])
                     .chartYScale(domain: 0...10)
                     .frame(height: 200)
-                    Text(T("plan.chart.d")).font(.caption).foregroundStyle(.secondary)
+                    Text(treatments.isEmpty ? T("plan.chart.d") : T("plan.chart.d.treat")).font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
@@ -125,6 +185,41 @@ struct PlanScreen: View {
             let canAct = state == .current && date <= (Calendar.current.date(byAdding: .day, value: 3, to: .now) ?? .now)
             return RoadmapStep(id: "h\(index)", title: title, detail: detail, state: state,
                                actionTitle: canAct ? T("today.due.cta") : nil, action: canAct ? onCheck : nil)
+        }
+    }
+}
+
+/// Neue Behandlung oder Pflege-Änderung festhalten.
+struct AddTreatmentSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let onSave: (String, Date) -> Void
+    @State private var name = ""
+    @State private var start = Date.now
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(T("treat.name"), text: $name)
+                    DatePicker(T("treat.start"), selection: $start, in: ...Date.now, displayedComponents: .date)
+                } footer: {
+                    Text(T("treat.sheet.foot"))
+                }
+            }
+            .navigationTitle(T("treat.add"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("treat.save")) {
+                        onSave(name.trimmingCharacters(in: .whitespacesAndNewlines), start)
+                        dismiss()
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
         }
     }
 }

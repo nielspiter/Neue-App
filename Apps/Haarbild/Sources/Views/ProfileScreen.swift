@@ -116,6 +116,7 @@ struct ProfileScreen: View {
     private func deleteAll() {
         try? context.delete(model: HairCheck.self)
         try? context.delete(model: CareLog.self)
+        try? context.delete(model: Treatment.self)
         try? context.save()
         planStore.plan = nil
         badges.reset()
