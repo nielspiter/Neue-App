@@ -74,3 +74,7 @@ in Fehlerprotokolle schreibt.
 ## Wünsche an den Kern
 - `Reminders`: einmalige Erinnerung an einem bestimmten Datum (die App plant das derzeit selbst in `Letters.swift`).
 - `RoadmapView`: optional ein zweiter Knopf beim aktuellen Schritt (z. B. „Rückgängig“ oder „Antwort öffnen“).
+
+## Familie
+Gehört zur Familie mit Champion Rotstift. Kein großer Umbau mehr (Fall-Akte, Verlauf kommen als Familien-Baustein);
+Briefklar wird nur noch über Soll, Vorlagen-Blatt, Rezept-Qualität und Fehlerbehebung gepflegt.

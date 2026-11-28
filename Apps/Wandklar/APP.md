@@ -82,3 +82,10 @@ in Fehlerprotokolle schreibt.
 - Kamera: optional ein halbtransparentes Vorher-Foto als Überlagerung, damit Nachkontrollen aus demselben Blickwinkel
   gelingen (gelöst ist es hier nur über den Hinweis im Titel).
 - `ScanFlowConfig`: Kontext auch als Zahl übergeben können (jetzt Text ohne Tausenderpunkt).
+
+## Familien-Baustein (Champion der Familie „Zuhause/Pflege“ mit Handfest, Pfotencheck, Rasenrat, Leichtraum)
+Herauslösbar angelegt:
+- **Stellen mit Nachkontrolle** (Befund, Verlauf je Stelle, Erinnerung zur Nachkontrolle): später gemeinsamer „Fall-Verlauf“.
+- **Selbst nachmessen** (`MeasureSheet`, `setMeasured`): KI-Schätzung durch eigene Messung ersetzen; passt auch für Handfest.
+- **Fehlendes Foto gezielt anfordern** (`missing_photo` im Rezept, Karte mit „Nochmal fotografieren“): für alle Apps der Familie.
+- `Climate` (Taupunkt, absolute Feuchte, Lüften-Check) bleibt Wandklar-eigen.

@@ -62,3 +62,11 @@ in Fehlerprotokolle schreibt.
 
 ## Wünsche an den Kern
 - Keine zwingenden. Schön wäre: Seiten in der Kamera nachträglich umsortieren oder löschen können.
+
+## Familien-Baustein (Champion der Familie „Prüfen/Erklären“ mit Briefklar)
+Diese Teile sind so gebaut, dass sie sich später als gemeinsamer Baustein herauslösen lassen:
+- **Text-Prüfung** (`TextReview`, `TextCorrection`, `TextReviewCard`): Originaltext mit markierten Fehlern,
+  korrigierte und verbesserte Fassung, Fehler je Art mit Regel. Hängt nur an `T()` und `Theme`, nicht an Rotstift-Daten.
+- **Wiederkehrende Fehler** (`Insights.recurring`): zählt Regeln über alle Einträge (Zahl der Einträge, nicht Treffer).
+- **Fehler-Sammlung + Übungsblatt-PDF** (`MistakeCollectionView`, `PracticeSheet`): Sammlung nach Kategorie, PDF mit
+  getrennten Lösungen. Als Baustein: Einträge als Protokoll (Frage, Fehler, Richtig, Erklärung) statt `CorrectionAnalysis`.
