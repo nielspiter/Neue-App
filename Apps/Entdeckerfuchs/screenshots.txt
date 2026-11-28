@@ -1,0 +1,13 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-fragebogen-alter -shotStage 0 -shotQuestion 1
+2-elternsperre -shotStage 1
+3-entdecken -shotStage 2 -seedDemo YES
+4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+5-album -shotStage 2 -seedDemo YES -startTab album
+6-quiz -shotStage 2 -seedDemo YES -startTab quiz
+7-eltern -shotStage 2 -seedDemo YES -startTab parents
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+9-album-dunkel -shotStage 2 -seedDemo YES -startTab album
