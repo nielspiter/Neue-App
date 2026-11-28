@@ -262,3 +262,9 @@
 "scam.ibanInvalid" = "Die Kontonummer %@ ist so nicht gültig. Vielleicht falsch gelesen: vergleiche sie genau mit dem Brief.";
 "scam.ibanForeign" = "Eine Behörde will auf ein Konto im Ausland (%@). Das ist ungewöhnlich.";
 "scam.advice" = "Zahle nicht und gib keine Daten heraus, bevor du es geprüft hast. Ruf die Stelle unter einer Nummer an, die du selbst gesucht hast, nicht unter der aus dem Brief.";
+"read.start" = "Vorlesen";
+"read.stop" = "Vorlesen beenden";
+"result.depth" = "Wie ausführlich";
+"result.short" = "Kurz";
+"result.detailed" = "Genau";
+"result.ifIgnored" = "Wenn du nichts tust: %@";

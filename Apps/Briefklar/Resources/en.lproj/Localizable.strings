@@ -262,3 +262,9 @@
 "scam.ibanInvalid" = "The account number %@ is not valid as written. It may have been misread: compare it carefully with the letter.";
 "scam.ibanForeign" = "An authority wants payment to a foreign account (%@). That is unusual.";
 "scam.advice" = "Do not pay or hand over data until you have checked. Call the office on a number you looked up yourself, not the one in the letter.";
+"read.start" = "Read aloud";
+"read.stop" = "Stop reading";
+"result.depth" = "How detailed";
+"result.short" = "Short";
+"result.detailed" = "Detailed";
+"result.ifIgnored" = "If you do nothing: %@";

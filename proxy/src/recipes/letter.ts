@@ -35,8 +35,10 @@ export const recipe: AnalysisRecipe = {
     subject: str,
     letter_date: str,
     letter_type: oneOf("information", "request", "bill", "decision", "reminder", "warning", "other"),
+    in_one_sentence: str,
     summary: str,
     key_points: arr(str),
+    if_ignored: str,
     deadline: obj({
       date: str,
       kind: oneOf("respond", "pay", "appear", "submit_documents", "objection", "other", "none"),
@@ -68,6 +70,8 @@ What to return:
 - subject: a short plain title, at most 6 words (e.g. "Steuerbescheid 2025", "Mieterhöhung ab März").
 - letter_date: the date printed on the letter as YYYY-MM-DD, or "" if not readable.
 - letter_type: information (nothing to do), request (they want something), bill (pay money), decision (official notice / Bescheid), reminder (payment or deadline reminder), warning (dunning, threat of consequences), other.
+- in_one_sentence: the single most important sentence, addressed to the reader, starting with what they must do and by when if anything (e.g. "Du musst bis Mittwoch, 2. Dezember 3.865 € an das Finanzamt zahlen." or "Du musst nichts tun, das ist nur eine Information."). Use the date as printed; if the deadline depends on when the letter arrived, say "innerhalb eines Monats nach Erhalt" instead of a date. At most 20 words.
+- if_ignored: one plain sentence on what happens if the reader does nothing, only as far as the letter says or it is the usual consequence (e.g. late fees, the decision becomes final, enforcement). Empty if nothing happens.
 - summary: 2 or 3 short sentences in very plain words: who writes, why, and what it means for the reader. Address the reader directly ("you"). Short sentences, everyday words, no legal jargon (level A2-B1).
 - key_points: 2 to 5 short facts the reader must know (what was decided, what is demanded, what happens if they do nothing).
 - deadline: the most important deadline. The app calculates the final date itself from what you report, so report exactly what the letter says:
@@ -87,7 +91,7 @@ What to return:
 - help.level: "lawyer" for courts, criminal matters, high sums, termination of employment or tenancy, eviction, enforcement; "advice_center" when a free advice centre can help (debts, rent increase, benefit decisions, consumer contracts, insurance refusals); otherwise "none". help.topic: consumer, debt, tenancy, social (benefits, pension, health insurance), tax, labour, general. help.reason: one plain sentence why.
 - note: one short sentence about anything unreadable or uncertain (e.g. a page missing), or "".
 
-Write summary, key_points, deadline.description, steps, terms[].meaning, help.reason and note in ${languageName(language)}, unless the user asks for another explanation language below. Keep names, terms, references and the reply in the original language of the letter.`,
+Write in_one_sentence, if_ignored, summary, key_points, deadline.description, steps, terms[].meaning, help.reason and note in ${languageName(language)}, unless the user asks for another explanation language below. Keep names, terms, references and the reply in the original language of the letter.`,
   userText: (ctx) => {
     const country = COUNTRIES[ctx.country ?? ""] ?? COUNTRIES[ctx.region ?? ""] ?? "Germany";
     const lines = [`Explain this letter for a person living in ${country}. Use the rules and institutions of ${country}.`];

@@ -1,4 +1,6 @@
 import SwiftUI
+import AVFoundation
+import NaturalLanguage
 import PhotoCore
 
 /// Symbol des Absenders im runden Quadrat.
@@ -145,18 +147,46 @@ struct DeadlineBanner: View {
 /// "In einfachen Worten": Zusammenfassung und das Wichtigste.
 struct PlainWordsCard: View {
     @Environment(\.theme) private var theme
+    @AppStorage("briefklar.detailed") private var detailed = true
+    @State private var reader = ReadAloud()
     let analysis: LetterAnalysis
 
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Label(T("result.plain"), systemImage: "text.bubble.fill")
-                    .font(theme.font(.subheadline, weight: .bold))
-                    .foregroundStyle(theme.accent)
+                HStack {
+                    Label(T("result.plain"), systemImage: "text.bubble.fill")
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(theme.accent)
+                    Spacer()
+                    Button {
+                        reader.toggle(spokenText)
+                    } label: {
+                        Image(systemName: reader.isSpeaking ? "stop.circle.fill" : "speaker.wave.2.fill")
+                    }
+                    .tint(theme.accent)
+                    .accessibilityLabel(reader.isSpeaking ? T("read.stop") : T("read.start"))
+                }
+                if !analysis.inOneSentence.isEmpty {
+                    Text(analysis.inOneSentence)
+                        .font(theme.font(.headline, weight: .bold))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Picker(T("result.depth"), selection: $detailed) {
+                    Text(T("result.short")).tag(false)
+                    Text(T("result.detailed")).tag(true)
+                }
+                .pickerStyle(.segmented)
                 Text(analysis.summary)
                     .font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
-                if !analysis.keyPoints.isEmpty {
+                if !analysis.ifIgnored.isEmpty {
+                    Label(T("result.ifIgnored", analysis.ifIgnored), systemImage: "exclamationmark.circle")
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if detailed && !analysis.keyPoints.isEmpty {
                     Divider()
                     ForEach(Array(analysis.keyPoints.enumerated()), id: \.offset) { index, point in
                         HStack(alignment: .top, spacing: 10) {
@@ -173,6 +203,12 @@ struct PlainWordsCard: View {
                 }
             }
         }
+    }
+
+    private var spokenText: String {
+        ([analysis.inOneSentence, analysis.summary, analysis.ifIgnored] + (detailed ? analysis.keyPoints : []))
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
 }
 
@@ -465,5 +501,40 @@ struct ScamCard: View {
             }
             .accessibilityElement(children: .combine)
         }
+    }
+}
+
+/// Vorlesen auf dem iPhone (ohne Internet). Die Stimme passt sich der Sprache der Erklärung an.
+@Observable
+final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
+    private let synthesizer = AVSpeechSynthesizer()
+    var isSpeaking = false
+
+    override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
+
+    func toggle(_ text: String) {
+        if synthesizer.isSpeaking {
+            synthesizer.stopSpeaking(at: .immediate)
+            isSpeaking = false
+            return
+        }
+        let utterance = AVSpeechUtterance(string: text)
+        if let language = NLLanguageRecognizer.dominantLanguage(for: text)?.rawValue {
+            utterance.voice = AVSpeechSynthesisVoice(language: language)
+        }
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.92
+        isSpeaking = true
+        synthesizer.speak(utterance)
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        isSpeaking = false
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        isSpeaking = false
     }
 }

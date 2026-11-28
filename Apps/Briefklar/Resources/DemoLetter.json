@@ -4,6 +4,8 @@
   "subject": "Steuerbescheid 2025",
   "letter_date": "2026-11-20",
   "letter_type": "decision",
+  "in_one_sentence": "Du musst innerhalb eines Monats nach Erhalt 412 € an das Finanzamt zahlen oder Einspruch einlegen.",
+  "if_ignored": "Dann wird der Bescheid endgültig und es kommen Säumniszuschläge dazu.",
   "summary": "Das Finanzamt hat deine Steuererklärung für 2025 geprüft. Es hat weniger Fahrtkosten anerkannt als du angegeben hast. Deshalb musst du 412,00 € nachzahlen.",
   "key_points": [
     "Du musst 412,00 € an das Finanzamt zahlen.",
