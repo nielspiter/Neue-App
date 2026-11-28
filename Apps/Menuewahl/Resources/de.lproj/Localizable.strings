@@ -1,0 +1,179 @@
+"common.close" = "Schließen";
+"common.save" = "Sichern";
+"common.cancel" = "Abbrechen";
+
+"tab.table" = "Am Tisch";
+"tab.places" = "Restaurants";
+"tab.record" = "Bilanz";
+"tab.profile" = "Profil";
+
+"q.welcome.title" = "Bestell, was zu dir passt";
+"q.welcome.sub" = "Fotografiere die Speisekarte. Menüwahl zeigt dir die drei besten Gerichte für dein Ziel.";
+"q.welcome.b1" = "Deine Top 3 vom Tisch, mit Begründung";
+"q.welcome.b2" = "Bestell-Tipps und ein Satz für das Personal";
+"q.welcome.b3" = "Alles bleibt auf deinem iPhone";
+"q.goal.title" = "Was ist dir beim Essengehen wichtig?";
+"q.goal.sub" = "Danach wählt Menüwahl für dich aus. Du kannst es im Profil jederzeit ändern.";
+"q.restrictions.title" = "Worauf soll ich achten?";
+"q.restrictions.sub" = "Gerichte, die nicht passen, schlage ich nicht vor.";
+"q.restrictions.none" = "Nichts davon";
+"q.finish" = "Erste Speisekarte fotografieren";
+
+"goal.lighter" = "Leichter essen";
+"goal.lighter.sub" = "Satt werden mit weniger Kalorien, zum Beispiel zum Abnehmen.";
+"goal.muscle" = "Mehr Eiweiß";
+"goal.muscle.sub" = "Viel Eiweiß und eine gute Portion, zum Beispiel für Muskelaufbau.";
+"goal.balanced" = "Ausgewogen genießen";
+"goal.balanced.sub" = "Gut essen, ohne zu übertreiben.";
+
+"restriction.vegetarian" = "Vegetarisch";
+"restriction.vegan" = "Vegan";
+"restriction.gluten" = "Ohne Gluten";
+"restriction.lactose" = "Ohne Laktose";
+"restriction.nuts" = "Keine Nüsse";
+"restriction.seafood" = "Kein Fisch, keine Meeresfrüchte";
+"restriction.pork" = "Kein Schwein";
+
+"hunger.light" = "Wenig";
+"hunger.normal" = "Normal";
+"hunger.big" = "Großer Hunger";
+
+"scan.title" = "Speisekarte";
+"scan.button" = "Speisekarte fotografieren";
+"scan.tip.1" = "Halte das iPhone gerade über die Karte.";
+"scan.tip.2" = "Eine Seite pro Foto, die Schrift sollte gut lesbar sein.";
+"scan.tip.3" = "Weitere Seiten kannst du gleich danach anhängen.";
+"scan.step.1" = "Lese die Speisekarte …";
+"scan.step.2" = "Vergleiche die Gerichte mit deinem Ziel …";
+"scan.step.3" = "Prüfe, worauf du achten willst …";
+"scan.step.4" = "Stelle deine Top 3 zusammen …";
+"scan.describe" = "Optional: z. B. „Nur Vorspeisen“ oder „Ich teile mit jemandem“";
+"scan.extra.page2" = "Weitere Seite";
+"scan.extra.page2.hint" = "Zum Beispiel die Hauptgerichte oder die Tageskarte.";
+"scan.extra.page3" = "Noch eine Seite";
+"scan.extra.page3.hint" = "Zum Beispiel Beilagen oder Desserts.";
+
+"result.best" = "Deine beste Wahl";
+"result.alternatives" = "Auch gut";
+"result.avoid" = "Lieber nicht";
+"result.allergen.ask" = "Bei Allergien bitte immer beim Personal nachfragen.";
+"result.estimate" = "Passung und Kalorien sind grobe Schätzungen anhand der Speisekarte, keine Ernährungsberatung.";
+"result.enjoy" = "Guten Appetit!";
+"result.done" = "Fertig";
+"result.rename.title" = "Wie heißt das Restaurant?";
+"result.rename.placeholder" = "Name des Restaurants";
+"result.none.title" = "Keine Speisekarte erkannt";
+"result.none.body" = "Fotografiere die Karte gerade und bei gutem Licht, sodass die Gerichte lesbar sind.";
+"result.none.retake" = "Neues Foto";
+
+"dish.rank" = "Platz %d";
+"dish.fit.label" = "von 100 passen";
+"dish.fit.short" = "Passung %d · %@";
+"dish.fit.a11y" = "Passung %d von 100, %@";
+"dish.kcal.range" = "ca. %d–%d kcal";
+"dish.kcal.one" = "ca. %d kcal";
+"dish.kcal.unknown" = "Kalorien unbekannt";
+"dish.tips" = "So bestellst du es besser";
+"dish.watch" = "Nachfragen: %@";
+"dish.choose" = "Das nehme ich";
+"dish.chosen" = "Gewählt";
+"dish.waiter" = "Am Tisch zeigen";
+
+"protein.low" = "Wenig Eiweiß";
+"protein.medium" = "Etwas Eiweiß";
+"protein.high" = "Viel Eiweiß";
+
+"fit.great" = "Passt super";
+"fit.good" = "Passt gut";
+"fit.ok" = "Geht so";
+"fit.low" = "Passt kaum";
+
+"waiter.speak" = "Vorlesen";
+"waiter.hint" = "Zeig diesen Bildschirm dem Personal oder lass ihn vorlesen.";
+
+"table.morning" = "Guten Morgen";
+"table.lunch" = "Mittagszeit";
+"table.afternoon" = "Hallo";
+"table.evening" = "Guten Abend";
+"table.scan.title" = "Was bestellst du heute?";
+"table.scan.sub" = "Speisekarte fotografieren, in Sekunden deine Top 3 sehen.";
+"table.hunger" = "WIE HUNGRIG BIST DU?";
+"table.free" = "Noch %d Speisekarten gratis";
+"table.open.title" = "Noch nicht entschieden?";
+"table.open.sub" = "Deine Top 3 von %@ warten auf dich.";
+"table.goal" = "Ziel: %@";
+"table.goal.change" = "Ändern kannst du das im Profil.";
+"table.recent" = "Zuletzt";
+"table.recent.all" = "Alle Restaurants ansehen";
+
+"tip.0" = "Soßen und Dressings extra bestellen: dann bestimmst du selbst die Menge.";
+"tip.1" = "Gemüse oder Salat statt Pommes kostet oft nichts extra, frag einfach.";
+"tip.2" = "Gegrillt, gedünstet oder geschmort ist meist leichter als frittiert oder überbacken.";
+"tip.3" = "Eine Vorspeise als Hauptgericht ist oft genau die richtige Menge.";
+"tip.4" = "Wasser zum Essen bestellen hilft, das Sättigungsgefühl zu bemerken.";
+"tip.5" = "Teilen ist erlaubt: ein Dessert mit zwei Löffeln.";
+"tip.6" = "Frag nach der Tageskarte: frische Gerichte sind oft die bessere Wahl.";
+
+"visit.notChosen" = "Noch nichts gewählt";
+"visit.delete" = "Besuch löschen";
+"visit.delete.confirm" = "Diesen Besuch wirklich löschen?";
+
+"places.empty.title" = "Noch keine Restaurants";
+"places.empty.body" = "Fotografiere deine erste Speisekarte. Hier siehst du dann, wo du warst und was du genommen hast.";
+"places.count" = "%d Restaurants, %d Speisekarten";
+"places.visits" = "%d× besucht";
+"places.favourite" = "Dein Favorit: %@";
+"places.unnamed" = "Ohne Namen";
+"place.unknown" = "Restaurant";
+"place.stat.visits" = "Besuche";
+"place.stat.fit" = "Ø Passung";
+"place.again" = "WIEDER HIER?";
+"place.again.sub" = "Das hast du hier am häufigsten gewählt.";
+"place.history" = "Besuche";
+
+"record.fit" = "Ø Passung deiner Wahl";
+"record.fit.empty" = "Wähle ein Gericht, dann siehst du hier, wie gut es zu deinem Ziel passt.";
+"record.places" = "Restaurants";
+"record.good" = "Gute Wahl";
+"record.top" = "Nr. 1 genommen";
+"record.path" = "Dein Weg";
+"record.badges" = "Abzeichen";
+"record.bars.a11y" = "Passung deiner letzten %d Wahlen";
+
+"path.first" = "Erste Speisekarte";
+"path.first.d" = "Fotografiere eine Speisekarte und sieh deine Top 3.";
+"path.pick" = "Erste Wahl";
+"path.pick.d" = "Tippe bei einem Gericht auf „Das nehme ich“.";
+"path.waiter" = "Bestell-Karte nutzen";
+"path.waiter.d" = "Zeig den Bestell-Satz am Tisch, besonders praktisch im Urlaub.";
+"path.places" = "Drei Restaurants";
+"path.places.d" = "Probiere Menüwahl in drei verschiedenen Restaurants aus.";
+"path.good" = "Zehn gute Entscheidungen";
+"path.good.d" = "Zehnmal ein Gericht mit einer Passung von mindestens 70 gewählt.";
+
+"badge.first_menu" = "Erste Karte";
+"badge.first_menu.d" = "Die erste Speisekarte ausgewertet.";
+"badge.first_pick" = "Entschieden";
+"badge.first_pick.d" = "Das erste Gericht gewählt.";
+"badge.waiter" = "Klar bestellt";
+"badge.waiter.d" = "Die Bestell-Karte am Tisch gezeigt.";
+"badge.places_3" = "Neugierig";
+"badge.places_3.d" = "In drei Restaurants gewählt.";
+"badge.places_10" = "Stammgast überall";
+"badge.places_10.d" = "Zehn verschiedene Restaurants.";
+"badge.fit_10" = "Treffsicher";
+"badge.fit_10.d" = "Zehn Gerichte, die gut zu deinem Ziel passen.";
+"badge.abroad" = "Weltenbummler";
+"badge.abroad.d" = "Eine Speisekarte in einer anderen Sprache gelesen.";
+
+"paywall.headline" = "Bei jedem Essen die beste Wahl";
+"paywall.sub" = "Unbegrenzt Speisekarten auswerten, überall auf der Welt.";
+"paywall.b.scans" = "Speisekarten auswerten";
+"paywall.b.phrase" = "Bestell-Satz in der Sprache der Karte";
+"paywall.b.pages" = "Mehrere Seiten pro Karte";
+"paywall.b.places" = "Verlauf deiner Restaurants";
+
+"profile.section.goal" = "Dein Ziel";
+"profile.goal" = "Ziel";
+"profile.section.restrictions" = "Worauf ich achte";
+"profile.restrictions.footer" = "Gilt ab der nächsten Speisekarte. Bei Allergien trotzdem immer beim Personal nachfragen.";
