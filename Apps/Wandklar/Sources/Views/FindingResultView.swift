@@ -10,7 +10,8 @@ struct FindingResultView: View {
     @Environment(CoreServices.self) private var core
 
     let images: [UIImage]
-    let analysis: MoldAnalysis
+    /// Als Zustand gehalten, damit eine nachgemessene Fläche sofort zählt und mitgespeichert wird.
+    @State private var analysis: MoldAnalysis
     let isDemo: Bool
     /// Stelle, die erneut fotografiert wurde (Nachkontrolle), sonst nil.
     let target: Spot?
@@ -19,6 +20,17 @@ struct FindingResultView: View {
     let onDone: (Spot?) -> Void
 
     @State private var showSave = false
+    @State private var showMeasure = false
+
+    init(images: [UIImage], analysis: MoldAnalysis, isDemo: Bool, target: Spot?,
+         onRetake: @escaping () -> Void, onDone: @escaping (Spot?) -> Void) {
+        self.images = images
+        _analysis = State(initialValue: analysis)
+        self.isDemo = isDemo
+        self.target = target
+        self.onRetake = onRetake
+        self.onDone = onDone
+    }
 
     private var sensitive: Bool { AppRecipe.isSensitive }
     private var urgency: Urgency { Rules.urgency(analysis, sensitive: sensitive) }
@@ -38,6 +50,13 @@ struct FindingResultView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(nil) }
                 }
+            }
+            .sheet(isPresented: $showMeasure) {
+                MeasureSheet { width, height in
+                    analysis.setMeasured(widthCm: width, heightCm: height)
+                    Haptics.success()
+                }
+                .presentationDetents([.medium])
             }
             .sheet(isPresented: $showSave) {
                 SaveSpotSheet(analysis: analysis) { room, label, existing in
@@ -79,8 +98,15 @@ struct FindingResultView: View {
                 if let target, let previous = target.latest {
                     CompareCard(previous: previous, nowImage: images.first, nowArea: analysis.areaCm2)
                 }
-                if analysis.areaCm2 > 0 {
-                    ReportCard(title: T("result.area")) { AreaMeter(areaCm2: analysis.areaCm2) }
+                if analysis.areaCm2 > 0 || analysis.moldLikely {
+                    ReportCard(title: T("result.area")) {
+                        if analysis.areaCm2 > 0 { AreaMeter(areaCm2: analysis.areaCm2, measured: analysis.isMeasured) }
+                        Button { showMeasure = true } label: {
+                            Label(analysis.isMeasured ? T("measure.again") : T("measure.open"), systemImage: "ruler")
+                        }
+                        .font(theme.font(.footnote, weight: .semibold))
+                        .tint(theme.accent)
+                    }
                 }
                 if !ranked.isEmpty { causeCard }
                 if !analysis.immediateSteps.isEmpty {
@@ -245,7 +271,7 @@ struct FindingResultView: View {
     /// Begründung: zuerst die Regel der App (Fläche, Personen), sonst die der KI.
     private var proReason: String {
         if analysis.areaCm2 >= Rules.proAreaCm2 { return T("result.pro.area") }
-        if AreaText.mayExceedLimit(analysis.areaCm2) { return T("result.pro.areaMaybe") }
+        if analysis.mayExceedAreaLimit { return T("result.pro.areaMaybe") }
         if sensitive && analysis.moldLikely { return T("result.pro.sensitive") }
         if !analysis.professional.reason.isEmpty { return analysis.professional.reason }
         return T("result.pro.body")

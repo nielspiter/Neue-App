@@ -20,7 +20,7 @@ enum Rules {
         if analysis.professional.needed { return true }
         // Die Fläche ist aus einem Foto ohne Maßstab nur geschätzt. Reicht die Spanne über die Grenze,
         // gibt die App keine Entwarnung (Freigabetest, Sperrfehler 1).
-        if analysis.areaCm2 >= proAreaCm2 || AreaText.mayExceedLimit(analysis.areaCm2) { return true }
+        if analysis.areaCm2 >= proAreaCm2 || analysis.mayExceedAreaLimit { return true }
         if analysis.isIntoMaterial && (analysis.moldLikely || analysis.kind == .dampStain) { return true }
         if sensitive && analysis.moldLikely { return true }
         if [.waterDamage, .crack].contains(analysis.kind) { return true }

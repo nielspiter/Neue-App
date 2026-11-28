@@ -23,9 +23,11 @@ struct MoldAnalysis: Codable, Equatable {
     var note: String
     /// Was es stattdessen sein könnte, mit Unterscheidungsmerkmal (fehlt bei älteren Befunden).
     var alternativesRaw: [Alternative]?
+    /// Fläche vom Nutzer nachgemessen (nicht von der KI). Fehlt bei älteren Befunden.
+    var measuredRaw: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case alternativesRaw = "alternatives"
+        case alternativesRaw = "alternatives", measuredRaw = "measured_by_user"
         case isWallIssue = "is_wall_issue", finding, moldLikely = "mold_likely", areaCm2 = "area_cm2", depth, surface
         case causes, urgency, healthNote = "health_note", immediateSteps = "immediate_steps", removal, professional
         case tenantNote = "tenant_note", defectDescription = "defect_description", recheckDays = "recheck_days"
@@ -38,6 +40,16 @@ struct MoldAnalysis: Codable, Equatable {
     var kind: FindingKind { FindingKind(rawValue: finding.kind) ?? .other }
     var aiUrgency: Urgency { Urgency(rawValue: urgency) ?? .actSoon }
     var isIntoMaterial: Bool { depth == "into_material" }
+    /// Fläche mit Zollstock nachgemessen: dann gilt die Zahl, nicht die Spanne.
+    var isMeasured: Bool { measuredRaw == true }
+    /// Könnte die Fläche über der Grenze liegen? Bei gemessener Fläche zählt nur die Zahl.
+    var mayExceedAreaLimit: Bool { !isMeasured && AreaText.mayExceedLimit(areaCm2) }
+
+    /// Nachgemessene Größe übernehmen (Breite mal Höhe in Zentimetern).
+    mutating func setMeasured(widthCm: Double, heightCm: Double) {
+        areaCm2 = max(0, widthCm) * max(0, heightCm)
+        measuredRaw = true
+    }
     /// Andere mögliche Erklärungen, ohne die Hauptantwort selbst.
     var alternatives: [Alternative] { (alternativesRaw ?? []).filter { $0.kind != finding.kind && !$0.tellApart.isEmpty } }
 }

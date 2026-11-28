@@ -354,3 +354,12 @@
 "area.range.cm2" = "approx. %@–%@ cm²";
 "area.range.m2" = "approx. %@–%@ m²";
 "area.nearLimit" = "The area might already be over half a square metre. Measure it with a ruler; if in doubt, call a specialist.";
+"area.measured" = "measured";
+"measure.open" = "Measured it? Enter the size";
+"measure.again" = "Change size";
+"measure.title" = "Measure the size";
+"measure.width" = "Width";
+"measure.height" = "Height";
+"measure.result" = "Area";
+"measure.save" = "Use";
+"measure.footer" = "Measure the spot with a folding rule or tape, including the lighter edges. The measured size replaces the estimate from the photo and is used for the advice.";

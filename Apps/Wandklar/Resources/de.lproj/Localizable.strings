@@ -354,3 +354,12 @@
 "area.range.cm2" = "ca. %@–%@ cm²";
 "area.range.m2" = "ca. %@–%@ m²";
 "area.nearLimit" = "Die Fläche könnte schon über einem halben Quadratmeter liegen. Miss mit einem Zollstock nach; im Zweifel lieber die Fachfirma.";
+"area.measured" = "nachgemessen";
+"measure.open" = "Nachgemessen? Größe eintragen";
+"measure.again" = "Größe ändern";
+"measure.title" = "Größe nachmessen";
+"measure.width" = "Breite";
+"measure.height" = "Höhe";
+"measure.result" = "Fläche";
+"measure.save" = "Übernehmen";
+"measure.footer" = "Miss die Stelle mit Zollstock oder Maßband, auch die hellen Ränder. Die gemessene Größe ersetzt die Schätzung aus dem Foto und gilt für die Empfehlung.";

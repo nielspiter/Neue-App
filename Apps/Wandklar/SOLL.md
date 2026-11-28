@@ -47,7 +47,7 @@ Zweig `claude/project-thread-sdktc6` nach Runde 1. Grundlage auch: Gegenlesen `d
   festgelegt) 0 falsche Entwarnungen, höchstens 20 % unnötiger Alarm, „nicht beurteilbar“ bei schlechtem Foto zählt als richtig.
 - **Folge für den Bau (Runde 2):** Umgesetzt: Reicht die geschätzte Spanne über 0,5 m² oder fehlt die Fläche, gibt die
   App keine Anleitung zum Selbst-Entfernen und sagt „Größe nur geschätzt, nachmessen“ (`Rules.needsProfessional`, Test
-  `testEstimatedAreaNearLimitNeverAllowsDIY`). Offen: Fläche selbst eintragen (gemessen) statt nur schätzen. Ein Ergebnis „nicht beurteilbar“ führt zu einem nächsten Schritt
+  `testEstimatedAreaNearLimitNeverAllowsDIY`). Ebenfalls umgesetzt: „Nachgemessen? Größe eintragen“ (Breite mal Höhe); dann gilt die Zahl statt der Spanne (`MeasureSheet`, Test `testMeasuredAreaReplacesEstimate`). Ein Ergebnis „nicht beurteilbar“ führt zu einem nächsten Schritt
   (besseres Foto oder Fachmann) und kostet keinen weiteren Gratis-Befund.
 
 ### Anspruch und stärkste Alternative

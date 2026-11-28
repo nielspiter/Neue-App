@@ -217,4 +217,19 @@ final class WandklarTests: XCTestCase {
         unknown.areaCm2 = 0
         XCTAssertFalse(Rules.diyRemovalAllowed(unknown, sensitive: false))
     }
+
+    /// Nachgemessen: Dann zählt die Zahl, nicht die Spanne, und alte Befunde ohne Feld bleiben lesbar.
+    func testMeasuredAreaReplacesEstimate() throws {
+        var spot = try demo()
+        XCTAssertFalse(spot.isMeasured)
+        spot.setMeasured(widthCm: 60, heightCm: 60) // 3600 cm²: geschätzt wäre das "könnte über 0,5 m² sein"
+        XCTAssertTrue(spot.isMeasured)
+        XCTAssertEqual(spot.areaCm2, 3600)
+        XCTAssertFalse(spot.mayExceedAreaLimit)
+        XCTAssertTrue(Rules.diyRemovalAllowed(spot, sensitive: false))
+        let data = try JSONEncoder().encode(spot)
+        XCTAssertTrue(try JSONDecoder().decode(MoldAnalysis.self, from: data).isMeasured)
+        spot.setMeasured(widthCm: 80, heightCm: 70)
+        XCTAssertTrue(Rules.needsProfessional(spot, sensitive: false))
+    }
 }
