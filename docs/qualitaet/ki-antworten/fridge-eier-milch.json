@@ -23,42 +23,22 @@
     "est_value": 0.3
    },
    {
-    "name": "Nüsse/gehackte Nüsse",
-    "amount": "ca. 1 kleine Schüssel",
+    "name": "Nüsse",
+    "amount": "ca. 1 kleine Schale",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 2
+    "est_value": 1.5
    }
   ],
   "recipes": [
    {
-    "title": "Schnelles Nuss-Omelett mit Milch",
-    "minutes": 10,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Ei",
-     "Milch",
-     "Nüsse/gehackte Nüsse"
-    ],
-    "missing": [],
-    "steps": [
-     "Ei mit etwas Milch verquirlen.",
-     "Nüsse grob hacken und unterheben.",
-     "Pfanne erhitzen und die Masse hineingeben.",
-     "Bei mittlerer Hitze stocken lassen, einmal wenden oder zusammenklappen.",
-     "Warm servieren."
-    ],
-    "kcal_per_serving": 180
-   },
-   {
-    "title": "Warmer Nuss-Milchbrei",
+    "title": "Nuss-Milch-Porridge mit Ei",
     "minutes": 12,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Milch",
-     "Nüsse/gehackte Nüsse"
+     "Nüsse"
     ],
     "missing": [
      "Haferflocken",
@@ -66,36 +46,58 @@
     ],
     "steps": [
      "Milch in einem Topf erhitzen.",
-     "Haferflocken einrühren und kurz köcheln lassen.",
-     "Nüsse grob hacken und unterrühren.",
-     "Mit Honig oder Zucker abschmecken und warm servieren."
+     "Haferflocken einrühren und 5–7 Minuten sanft köcheln lassen.",
+     "Nüsse grob hacken und unterrühren oder darüber streuen.",
+     "Optional mit Honig oder Zucker süßen.",
+     "Das Ei separat hart kochen oder als Spiegelei dazu servieren."
     ],
-    "kcal_per_serving": 240
+    "kcal_per_serving": 320
    },
    {
-    "title": "Einfacher Nuss-Pfannkuchen",
-    "minutes": 15,
-    "difficulty": "medium",
+    "title": "Schnelles Milch-Omelett mit Nüssen",
+    "minutes": 10,
+    "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Ei",
      "Milch",
-     "Nüsse/gehackte Nüsse"
+     "Nüsse"
     ],
     "missing": [
-     "Mehl",
-     "Backpulver"
+     "Mehl"
     ],
     "steps": [
-     "Ei und Milch verrühren.",
-     "Mehl und etwas Backpulver einrühren, bis ein glatter Teig entsteht.",
-     "Nüsse unterheben.",
-     "Teig portionsweise in der Pfanne ausbacken.",
-     "Mit den restlichen Nüssen bestreuen und servieren."
+     "Ei mit etwas Milch verquirlen.",
+     "Optional 1–2 Esslöffel Mehl einrühren, damit es etwas stabiler wird.",
+     "Die Masse in einer Pfanne bei mittlerer Hitze stocken lassen.",
+     "Nüsse grob hacken und als Topping darübergeben.",
+     "Das Omelett zusammenklappen und sofort servieren."
     ],
     "kcal_per_serving": 220
+   },
+   {
+    "title": "Warmer Nussmilch-Drink mit Ei-Snack",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse",
+     "Ei"
+    ],
+    "missing": [
+     "Zimt oder Vanille"
+    ],
+    "steps": [
+     "Milch vorsichtig erwärmen, nicht kochen lassen.",
+     "Nüsse fein hacken und in Tassen verteilen.",
+     "Die warme Milch darüber gießen und kurz ziehen lassen.",
+     "Das Ei parallel weich oder hart kochen.",
+     "Mit etwas Zimt oder Vanille abschmecken und mit dem Ei servieren."
+    ],
+    "kcal_per_serving": 190
    }
   ],
-  "tip": "Die Milch zuerst verbrauchen und Nüsse trocken und luftdicht lagern."
+  "tip": "Die Milch zuerst verbrauchen und Nüsse trocken, kühl und luftdicht lagern."
  }
 }

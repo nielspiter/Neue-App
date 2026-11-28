@@ -12,6 +12,22 @@ Preise, keine Nutzerstimmen. Alles zur Konkurrenz ist vorläufig. Pflicht, Vorsp
 Lehren der ganzen Gruppe und aus der Sachlage, nicht aus Stimmen dieser Nische. Vor der ersten Bewertung muss Schritt 1
 der Schleife (Markt lesen) für diese App nachgeholt werden.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Zutatenklar.md` (12 Apps, 14 Funktionen). Das Soll deckt 8 von 9
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Halal ist in Deutschland besetzt (TagHalal: 4.182 Bewertungen, geschrieben 2,9),
+  koscher durch KosherScan (345, mit Rabbiner). Klagen: falsche Auskunft, Werbung nach jedem Scan, Geld für eine
+  Glaubensfrage. Vegan-Scanner sind klein und unbeliebt. Vier Profile in einer App hat niemand.
+- **Ins Soll aufnehmen:** Strenge-Fragen je strittiger Zutat statt fester Rechtsschulen (Vorbild Halal Check);
+  Einmal-Kauf neben dem Abo; Familienfreigabe; im Store-Text erklären, warum kein Barcode.
+- **Vor dem Bau:** feste Texte für halal und koscher von je einem Menschen aus der Gemeinschaft gegenlesen lassen
+  (für Niels vorgemerkt).
+- **Vorsprung laut Soll:** kein religiöses Urteil (F1), fertige Frage an den Hersteller (V1), Lexikon frei (P3, V4),
+  vier Profile (P4), unlesbar heißt nie „passt“ (P6).
+- **Weglassen:** Barcode-Datenbank, Werbung, Gebetszeiten, Restaurant-Suche, Wochenabo.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen, die halal, koscher, vegetarisch oder vegan einkaufen und an der echten Zutatenliste sehen wollen,

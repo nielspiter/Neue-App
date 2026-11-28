@@ -16,6 +16,13 @@ xcodebuild build -project "$APP.xcodeproj" -scheme "$APP" -destination "id=$SIM"
 xcrun simctl install "$SIM" "$RUNNER_TEMP/dd-$APP/Build/Products/Debug-iphonesimulator/$APP.app"
 xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
 
+# Einmal starten und wieder beenden: Sonst zeigt das erste Foto oben links "◀ andere App",
+# weil der Simulator die App aus einer anderen heraus geöffnet hat.
+xcrun simctl launch "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
+sleep 3
+xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
+sleep 1
+
 shot() {
   local name=$1; shift
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true

@@ -23,6 +23,25 @@ Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Kartenwert“ und „Gruppenübergreifende Lehren“.
 Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle von vierzehn Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Kartenwert.md`.
+Kennzahl N5 heute: 3 von 12 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+
+- **Neu aus dem Vergleich:** über 45 Karten-Scanner im Store; Marktpreis, Sammlung und Wertkurve sind Standard und
+  oft gratis. Cardmarket-Preise zeigen Dragon Shield, PokéCardex, PokeValue; SCNDX (deutsch, seit 10/2026) zeigt
+  Preise mit Beleg-Link. Häufigste deutsche Klage bei fast allen Großen: deutsche Karten werden nicht erkannt oder
+  mit dem englischen Preis bewertet.
+- **Richtungsfrage:** Als Sammlungs-Verwaltung nicht zu gewinnen. Frei ist „altes Album, was ist es wert, was tun?“
+  für Laien auf Deutsch. Sammler-Sprache zurücknehmen, Laien-Antworten nach vorn.
+- **Übernehmen (Muss):** Laien-Urteil in einem Satz; Album-Ergebnis mit „einzeln / als Paket / behalten“ und Summe;
+  Sprache der Karte erkennen und wählbar machen; Auflage per Bild-Auswahl klären; alles berichtigen können;
+  Beleg-Link an jedem Marktpreis; tägliche Gratis-Scans.
+- **Übernehmen (Kür):** Schäden am eigenen Foto zeigen, einfache Worte statt NM und EX; „Lohnt sich das Bewerten?“
+  in Euro; Suche ohne Foto; Liste als Datei; wertvollste zuerst; Einmal-Paket statt Abo prüfen.
+- **Weglassen:** Decks und Regeln, Freunde und Feed, Marktplatz, Preisalarm, Set-Fortschritt, Konto und Cloud,
+  Wochenabo, Scan-Pakete, Bewertungs-Bitten vor dem Nutzen, „wie ein Händler“.
+
 ## 0. Fassung 3.0: Anspruch, Freigabetest, Bedarf
 
 **Anspruch (eng und prüfbar):** Laien mit einem alten Kartenstapel erfahren je Karte in unter 30 Sekunden, ob sie wertvoll, ein paar Euro oder Kleinkram ist, mit Spanne und ehrlichem Hinweis, wenn der Preis nur für die englische Ausgabe gilt. Stärkste Alternative: kostenlose Scanner (z. B. Dragon Shield, Collectr) oder Suche auf Cardmarket.

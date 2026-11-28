@@ -149,7 +149,7 @@ public struct OnboardingFlow: View {
     private func priceHint(_ core: CoreServices) -> String {
         let free = core.gate.freeScans
         if let product = core.purchases.yearly ?? core.purchases.monthly {
-            return L("onboarding.price", free, product.displayPrice, PlanRow.periodName(product))
+            return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
         }
         return L("onboarding.price.free", free)
     }

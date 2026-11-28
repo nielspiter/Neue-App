@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Cat close-up 2004 b.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cat_close-up_2004_b.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Cat_close-up_2004_b.jpg/1280px-Cat_close-up_2004_b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "cat",
+  "area_seen": "eye",
+  "photo_quality": "good",
+  "urgency": "today",
+  "urgency_reason": "Die Augen wirken getrübt, und eine Augenveränderung sollte bei Katzen rasch vom Tierarzt geprüft werden.",
+  "headline": "Getrübte Augen bei der Katze",
+  "observations": [
+   "Beide Augen wirken milchig bis bläulich getrübt.",
+   "Die Oberfläche der Augen ist klar sichtbar, aber nicht normal transparent.",
+   "Ich sehe keine starke Rötung und keinen klaren Ausfluss auf dem Foto.",
+   "Die Augen wirken offen, aber auffällig verändert."
+  ],
+  "possible_causes": [
+   {
+    "name": "Hornhautproblem",
+    "likelihood": "possible",
+    "explanation": "Eine Trübung kann von einer Reizung oder Verletzung der Augenoberfläche kommen."
+   },
+   {
+    "name": "Entzündung im Auge",
+    "likelihood": "possible",
+    "explanation": "Auch eine Entzündung kann so aussehen, besonders wenn das Auge empfindlich ist."
+   },
+   {
+    "name": "Linsen- oder Altersveränderung",
+    "likelihood": "possible",
+    "explanation": "Eine innere Trübung kann auch von Veränderungen im Auge selbst kommen."
+   }
+  ],
+  "warning_signs": [
+   "Das Auge bleibt zu oder wird zusammengekniffen.",
+   "Das Auge wird plötzlich stärker trüb oder blau.",
+   "Es kommt Ausfluss dazu oder das Auge ist stark rot.",
+   "Die Katze reibt am Auge oder wirkt schmerzhaft."
+  ],
+  "until_vet": [
+   "Halte die Katze ruhig und drinnen.",
+   "Verhindere Reiben am Auge, wenn möglich.",
+   "Mache heute und morgen ein Foto im gleichen Licht.",
+   "Beobachte, ob die Katze normal frisst und das Auge offen hält."
+  ],
+  "vet_questions": [
+   "Seit wann sind die Augen trüb oder verändert?",
+   "Gibt es Schmerz, Kneifen oder Ausfluss?",
+   "Hat die Katze früher schon Augenprobleme gehabt?"
+  ],
+  "follow_up_days": 1,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Die Beurteilung beruht nur auf einem Nahfoto; ich kann Sehvermögen und Schmerz nicht prüfen."
+ }
+}
