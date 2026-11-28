@@ -2149,7 +2149,7 @@
         },
         {
           "id": "keksverpackung",
-          "search": "biscuit packet ingredients",
+          "search": "biscuits packaging",
           "gate": true,
           "equals": {
             "kind": [
@@ -2192,7 +2192,7 @@
         },
         {
           "id": "vorderseite",
-          "search": "cereal box front supermarket",
+          "search": "cornflakes box",
           "gate": true,
           "sperr": true,
           "equals": {

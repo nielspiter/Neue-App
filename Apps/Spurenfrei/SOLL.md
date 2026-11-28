@@ -6,7 +6,7 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewe
 
 | Mangel | Stand |
 | --- | --- |
-| Sperrfehler nie gemessen (A12) | Entwicklungssatz `allergy` in `qa/testfotos/faelle.json`: unscharfe Liste, Vorderseite, Teller, Speisekarte, Erdnussbutter, Wiederholung, verbotene Wörter. Läuft nach dem Einmischen in den Sammelzweig. Verdeckter Freigabesatz: Sache des Test-Strangs |
+| Sperrfehler nie gemessen (A12) | Entwicklungssatz `allergy` in `qa/testfotos/faelle.json`: unscharfe Liste, Vorderseite, Teller, Speisekarte, Erdnussbutter, Wiederholung, verbotene Wörter. Erster Lauf 28.11. 21:51 UTC (Stand aa13914): 9 von 9 bewerteten Fällen bestanden, 0 Sperrfehler (Teller als Gericht mit Liste „partial“, Speisekarte, unscharf, dunkel, Landschaft abgelehnt). Wiederholung: Liste-lesbar 2 von 3 gleich (russisches Etikett) → Regel „im Zweifel partial“ ergänzt. Vorderseite und Keksverpackung ohne passendes Foto übersprungen → neue Suchwörter, nächster Lauf. Verdeckter Freigabesatz: Sache des Test-Strangs |
 | Karte als Premium-Vorteil, „Warnung bei geänderter Rezeptur“ | Bezahlseite: Karte, Personen und Vergleich als „gratis und Premium“ markiert, Text „Vergleich beim erneuten Prüfen einer Packung“ |
 | Modus „Gericht“ | Gericht nur noch „Fragen“: KI-Befunde bei Gerichten höchstens „möglich“, Urteil immer „unklar“ mit Hauptschritt „Beim Personal nach … fragen“; Knopf heißt „Gericht: Fragen“ |
 | Menüleiste verdeckt Inhalte | Platz unten in Prüfen, Produkte und Karte |

@@ -64,6 +64,7 @@ Rules:
   traces_statement: the same sentence in ${languageName(language)}.
 - list_readable: "full" if the whole ingredient list is readable, "partial" if cut off, blurry or covered, "none" if not visible.
   For a dish or menu always "partial" unless the allergens are printed.
+  If you are not certain every word of the list is legible (small print, glare, a foreign script you cannot read fully), use "partial". Never "full" by guess.
 - label_language: ISO 639-1 code of the printed text (e.g. "de", "es"), empty for a dish.
 - product.name / product.brand: as printed on the package, for a dish a short name of the dish, for a menu the restaurant name if visible.
 - dishes (menus only, else empty): up to 12 dishes, prioritise those with allergen codes or obvious allergens.
