@@ -350,3 +350,6 @@
 "pdf.area" = "ca. %@";
 "pdf.footer" = "Fotos und Flächen sind Einschätzungen aus Fotos (Wandklar), kein Gutachten.";
 "pdf.filename" = "Maengelanzeige";
+"area.range.cm2" = "ca. %@–%@ cm²";
+"area.range.m2" = "ca. %@–%@ m²";
+"area.nearLimit" = "Die Fläche könnte schon über einem halben Quadratmeter liegen. Miss mit einem Zollstock nach; im Zweifel lieber die Fachfirma.";

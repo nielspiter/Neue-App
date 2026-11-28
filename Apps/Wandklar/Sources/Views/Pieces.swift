@@ -76,9 +76,11 @@ struct AreaMeter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(AreaText.value(areaCm2))
+                Text(AreaText.range(areaCm2))
                     .font(theme.heading(.title2))
                     .monospacedDigit()
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
                 Text(T("area.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 Spacer()
             }
@@ -95,6 +97,11 @@ struct AreaMeter: View {
                 Text(AreaText.comparison(areaCm2)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 Spacer()
                 Text(T("area.limit")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+            }
+            if AreaText.mayExceedLimit(areaCm2) {
+                Label(T("area.nearLimit"), systemImage: "exclamationmark.triangle")
+                    .font(theme.font(.footnote)).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)

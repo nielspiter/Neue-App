@@ -40,6 +40,37 @@ enum GradingScale: String, CaseIterable, Identifiable {
     /// Deutschland: üblicher Schlüssel 92/81/67/50/30 bei Bestehensgrenze 50 %.
     /// Österreich: 89/76/63/50. Die Grenzen verschieben sich mit der Bestehensgrenze.
     func thresholds(passMark: Double = GradingScale.defaultPassMark) -> [Double] {
+        GradingScale.customLimits(for: self) ?? defaultThresholds(passMark: passMark)
+    }
+
+    // MARK: Eigener Schlüssel der Schule
+
+    static func customKey(_ scale: GradingScale) -> String { "rotstift.limits.\(scale.rawValue)" }
+
+    /// Eigene Grenzen (von oben nach unten), wenn eingestellt und gültig.
+    static func customLimits(for scale: GradingScale, defaults: UserDefaults = .standard) -> [Double]? {
+        guard let raw = defaults.string(forKey: customKey(scale)) else { return nil }
+        let values = raw.split(separator: ";").compactMap { Double($0) }
+        return isValid(values, for: scale) ? values : nil
+    }
+
+    static func setCustomLimits(_ values: [Double]?, for scale: GradingScale, defaults: UserDefaults = .standard) {
+        guard let values, isValid(values, for: scale) else {
+            defaults.removeObject(forKey: customKey(scale))
+            return
+        }
+        defaults.set(values.map { String($0) }.joined(separator: ";"), forKey: customKey(scale))
+    }
+
+    /// Gleich viele Grenzen wie im üblichen Schlüssel, streng fallend, alle zwischen 0 und 100.
+    static func isValid(_ values: [Double], for scale: GradingScale) -> Bool {
+        guard values.count == scale.defaultThresholds().count else { return false }
+        guard values.allSatisfy({ $0 > 0 && $0 <= 100 }) else { return false }
+        return zip(values, values.dropFirst()).allSatisfy { $0 > $1 }
+    }
+
+    /// Üblicher Schlüssel ohne eigene Grenzen.
+    func defaultThresholds(passMark: Double = GradingScale.defaultPassMark) -> [Double] {
         let pass = min(max(passMark, 30), 70)
         func above(_ base: Double) -> Double { pass + (base - 50) / 50 * (100 - pass) }
         switch self {

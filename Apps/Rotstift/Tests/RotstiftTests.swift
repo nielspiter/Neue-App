@@ -158,4 +158,15 @@ final class RotstiftTests: XCTestCase {
         let back = try JSONDecoder().decode(CorrectionAnalysis.self, from: JSONEncoder().encode(analysis))
         XCTAssertEqual(back, analysis)
     }
+
+    func testCustomLimitsAreValidatedAndUsed() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "rotstift.tests.limits"))
+        defaults.removePersistentDomain(forName: "rotstift.tests.limits")
+        XCTAssertNil(GradingScale.customLimits(for: .austria, defaults: defaults))
+        GradingScale.setCustomLimits([90, 80, 65, 51], for: .austria, defaults: defaults)
+        XCTAssertEqual(GradingScale.customLimits(for: .austria, defaults: defaults), [90, 80, 65, 51])
+        GradingScale.setCustomLimits([90, 95, 65, 51], for: .austria, defaults: defaults)
+        XCTAssertNil(GradingScale.customLimits(for: .austria, defaults: defaults))
+        XCTAssertFalse(GradingScale.isValid([90, 80], for: .germany))
+    }
 }

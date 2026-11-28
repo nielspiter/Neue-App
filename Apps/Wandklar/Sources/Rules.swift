@@ -59,6 +59,25 @@ enum AreaText {
         return T("area.cm2", cm2.whole)
     }
 
+    /// Spanne statt scheinbar genauer Zahl: Fotos ohne Maßstab irren leicht um ein Drittel und mehr.
+    static func bounds(_ cm2: Double) -> (low: Double, high: Double) {
+        func nice(_ v: Double) -> Double {
+            let step: Double = v >= 10_000 ? 1_000 : (v >= 1_000 ? 100 : 10)
+            return max(step, (v / step).rounded() * step)
+        }
+        return (nice(cm2 * 0.7), nice(cm2 * 1.4))
+    }
+
+    static func range(_ cm2: Double) -> String {
+        guard cm2 > 0 else { return value(0) }
+        let b = bounds(cm2)
+        if b.high >= 10_000 { return T("area.range.m2", (b.low / 10_000).oneDecimal, (b.high / 10_000).oneDecimal) }
+        return T("area.range.cm2", b.low.whole, b.high.whole)
+    }
+
+    /// Die Schätzung liegt unter der Grenze, die Spanne reicht aber darüber.
+    static func mayExceedLimit(_ cm2: Double) -> Bool { cm2 < Rules.proAreaCm2 && bounds(cm2).high >= Rules.proAreaCm2 }
+
     static func comparison(_ cm2: Double) -> String {
         switch cm2 {
         case ..<1: return T("area.cmp.none")

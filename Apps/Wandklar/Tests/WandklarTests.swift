@@ -197,4 +197,13 @@ final class WandklarTests: XCTestCase {
     func testDemoTitleNamesNoSpecies() throws {
         XCTAssertFalse(try demo().finding.title.localizedCaseInsensitiveContains("schwarz"))
     }
+
+    func testAreaRange() {
+        let b = AreaText.bounds(600)
+        XCTAssertEqual(b.low, 420)
+        XCTAssertEqual(b.high, 840)
+        XCTAssertTrue(AreaText.mayExceedLimit(4000))
+        XCTAssertFalse(AreaText.mayExceedLimit(1000))
+        XCTAssertFalse(AreaText.mayExceedLimit(6000))
+    }
 }

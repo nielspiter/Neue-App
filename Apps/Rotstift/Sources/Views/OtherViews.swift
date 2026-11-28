@@ -333,6 +333,7 @@ struct ProfileScreen: View {
         badges.reset()
         scaleRaw = ""
         passMark = 0
+        GradingScale.allCases.forEach { GradingScale.setCustomLimits(nil, for: $0) }
         learnerCount = 1
     }
 }
@@ -342,22 +343,27 @@ struct GradingKeyView: View {
     let scale: GradingScale
     let passMark: Double
 
+    @State private var limits: [Double] = []
+    @State private var custom = false
+
     var body: some View {
-        let limits = scale.thresholds(passMark: passMark)
         List {
             Section {
-                ForEach(0...limits.count, id: \.self) { index in
-                    let lower = index < limits.count ? limits[index] : 0
-                    let grade = scale.grade(percent: index < limits.count ? lower + 0.01 : 0, passMark: passMark)
-                    HStack {
-                        Text("\(grade.value)")
-                            .font(.system(.body, design: .serif).weight(.semibold))
-                            .frame(width: 32, alignment: .leading)
-                        Text(scale == .points ? T("grade.points", grade.value) : grade.word)
-                        Spacer()
-                        Text(index < limits.count ? T("key.from", lower.points) : T("key.below", (limits.last ?? 0).points))
-                            .foregroundStyle(.secondary).monospacedDigit()
+                Toggle(T("key.custom"), isOn: Binding(get: { custom }, set: { on in
+                    custom = on
+                    if !on {
+                        GradingScale.setCustomLimits(nil, for: scale)
+                        limits = scale.defaultThresholds(passMark: passMark)
+                    } else {
+                        GradingScale.setCustomLimits(limits, for: scale)
                     }
+                }))
+            } footer: {
+                Text(T("key.custom.footer"))
+            }
+            Section {
+                ForEach(0...limits.count, id: \.self) { index in
+                    row(index)
                 }
             } footer: {
                 Text(T("key.footer"))
@@ -365,5 +371,34 @@ struct GradingKeyView: View {
         }
         .navigationTitle(scale.title)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            custom = GradingScale.customLimits(for: scale) != nil
+            limits = scale.thresholds(passMark: passMark)
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ index: Int) -> some View {
+        let lower = index < limits.count ? limits[index] : 0
+        let grade = scale.grade(percent: index < limits.count ? lower + 0.01 : 0, passMark: passMark)
+        let label = HStack {
+            Text("\(grade.value)")
+                .font(.system(.body, design: .serif).weight(.semibold))
+                .frame(width: 32, alignment: .leading)
+            Text(scale == .points ? T("grade.points", grade.value) : grade.word)
+            Spacer()
+            Text(index < limits.count ? T("key.from", lower.points) : T("key.below", (limits.last ?? 0).points))
+                .foregroundStyle(.secondary).monospacedDigit()
+        }
+        if custom && index < limits.count {
+            let upper = index == 0 ? 100.0 : limits[index - 1] - 1
+            let floor = index == limits.count - 1 ? 1.0 : limits[index + 1] + 1
+            Stepper(value: Binding(get: { limits[index] }, set: { value in
+                limits[index] = value
+                GradingScale.setCustomLimits(limits, for: scale)
+            }), in: floor...max(floor, upper), step: 1) { label }
+        } else {
+            label
+        }
     }
 }

@@ -350,3 +350,6 @@
 "pdf.area" = "approx. %@";
 "pdf.footer" = "Photos and areas are photo-based estimates (Wandklar), not an expert report.";
 "pdf.filename" = "Defect notice";
+"area.range.cm2" = "approx. %@–%@ cm²";
+"area.range.m2" = "approx. %@–%@ m²";
+"area.nearLimit" = "The area might already be over half a square metre. Measure it with a ruler; if in doubt, call a specialist.";
