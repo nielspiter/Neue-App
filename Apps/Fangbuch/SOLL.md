@@ -191,6 +191,15 @@ Maßband; daneben die Angel App (Schonzeiten aller Länder, ohne Foto und ohne F
 - **Zurückstellen, wenn:** der Freigabetest einen Sperrfehler zeigt, oder weniger als 4 Bundesländer innerhalb der
   nächsten Runden belegbar sind (dann nur als regionales Fangbuch weiterführen).
 
+### Funktionsvergleich: „Ins Soll aufnehmen“
+
+| Punkt | Stand |
+| --- | --- |
+| Eigene Vereinsregel eintragbar | gebaut: Schonmaß und Schonzeit je Art, nur auf dem iPhone, die strengere Regel zählt (Test `testClubRuleStricterWins`) |
+| Köder und Montage als freie Felder | gebaut: freies Feld „Köder und Montage“ zusätzlich zur Köder-Auswahl |
+| Nie um Bewertung bitten, während jemand einträgt | erfüllt durch den Kern (Bewertungsfrage nur im Hauptbereich, nie im Ergebnis) |
+| Wetter und Luftdruck automatisch | offen: bräuchte Standort an einen Wetterdienst; widerspricht „Fangstellen verlassen das iPhone nie“. Möglich wäre Apple WeatherKit mit grobem Ort; Entscheidung und Datenblatt-Eintrag stehen aus |
+
 ### Tabellen
 
 | Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablaufdatum |
