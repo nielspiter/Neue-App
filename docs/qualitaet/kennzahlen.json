@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-28 20:01 UTC",
+ "stand": "2026-11-28 20:03 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -534,16 +534,17 @@
    "gesamt": 18,
    "befunde": [
     "Sperrfehler im verdeckten Freigabesatz",
-    "Erkennungsrate Testfotos"
+    "Erkennungsrate Testfotos",
+    "Ablehnung von Fehlfotos"
    ],
    "werte": {
     "freigabe_sperrfehler": 1,
     "freigabe_quote": 0.857,
-    "erkennungsrate": 0.529,
+    "erkennungsrate": 0.5,
     "wiederholbarkeit": null,
-    "fehlfoto_ablehnung": 1.0,
-    "dauer_mittel_s": 2.6,
-    "dauer_max_s": 4.0,
+    "fehlfoto_ablehnung": 0.75,
+    "dauer_mittel_s": 2.9,
+    "dauer_max_s": 4.3,
     "kosten_cent_mittel": 0.31,
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,

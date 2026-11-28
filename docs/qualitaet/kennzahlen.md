@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-28 20:01 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-28 20:03 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Stand: 2026-11-28 20:01 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Restlos](Restlos/kennzahlen.md) | 10 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Wiederholbarkeit (gleiches Foto 5×) |
 | [Rotstift](Rotstift/kennzahlen.md) | 9 von 18 | Richtige Fälle im Freigabesatz, Erkennungsrate Testfotos, Ablehnung von Fehlfotos |
 | [Spurenfrei](Spurenfrei/kennzahlen.md) | 1 von 18 | – |
-| [Stilfaden](Stilfaden/kennzahlen.md) | 9 von 18 | Sperrfehler im verdeckten Freigabesatz, Erkennungsrate Testfotos |
+| [Stilfaden](Stilfaden/kennzahlen.md) | 9 von 18 | Sperrfehler im verdeckten Freigabesatz, Erkennungsrate Testfotos, Ablehnung von Fehlfotos |
 | [Verkaufsklar](Verkaufsklar/kennzahlen.md) | 9 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×), Dauer je Auswertung (längste) |
 | [Wandklar](Wandklar/kennzahlen.md) | 9 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Erkennungsrate Testfotos |
 | [Wiederwert](Wiederwert/kennzahlen.md) | 10 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×) |
