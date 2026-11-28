@@ -42,7 +42,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "fundwert.premium.yearly",
             monthlyID: "fundwert.premium.monthly",
-            weeklyID: "fundwert.premium.weekly",
             trialDays: 3
         ),
         legal: LegalLinks(
@@ -72,7 +71,7 @@ enum AppRecipe {
         let flea = askingPrice > 0
         return ScanFlowConfig(
             title: flea ? T("flea.scan.title") : T("scan.title"),
-            tips: flea ? [T("flea.scan.tip.1"), T("flea.scan.tip.2")] : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            tips: flea ? [T("flea.scan.tip.1"), T("flea.scan.tip.2"), T("scan.tip.privacy")] : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3"), T("scan.tip.privacy")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: flea ? nil : T("scan.describe"),
             extraShots: flea ? [
@@ -112,7 +111,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "building.columns.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "building.columns.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3"), T("q.welcome.b4")])
             ),
             OnboardingQuestion(
                 id: "situation", title: T("q.situation.title"), subtitle: T("q.situation.sub"),

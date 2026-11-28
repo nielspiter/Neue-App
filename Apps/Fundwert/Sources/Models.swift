@@ -18,15 +18,49 @@ struct AntiqueAnalysis: Codable, Equatable {
     var careTips: [String]
     var searchQuery: String
     var note: String
+    /// Neuere Felder (Runde 1): optional, damit früher gespeicherte Stücke lesbar bleiben.
+    var identification: Identification?
+    var valueConfidence: String?
+    var valueBasis: String?
+    var dealerPrice: DealerPrice?
 
     enum CodingKeys: String, CodingKey {
         case isAntiqueOrArt = "is_antique_or_art", object, period, reproductionRisk = "reproduction_risk"
         case authenticitySignals = "authenticity_signals", marks, checklist, condition, value, appraisal, selling
         case careTips = "care_tips", searchQuery = "search_query", note
+        case identification, valueConfidence = "value_confidence", valueBasis = "value_basis", dealerPrice = "dealer_price"
     }
 
     /// Brauchbar heißt: Fundstück erkannt und eine Wertspanne größer null.
     var isUsable: Bool { isAntiqueOrArt && !value.isZero }
+}
+
+/// Wie sicher die Bestimmung ist und woran das Stück erkannt wurde.
+struct Identification: Codable, Equatable {
+    var confidence: String
+    var reason: String
+}
+
+/// Was ein Händler für ein vergleichbares Stück typischerweise verlangt (Ladenpreis).
+struct DealerPrice: Codable, Equatable {
+    var low: Double
+    var high: Double
+}
+
+/// Sicherheitsstufe in Worten: sicher, wahrscheinlich, unklar.
+enum Certainty: String {
+    case high, medium, low
+
+    init(_ raw: String?) { self = Certainty(rawValue: raw ?? "") ?? .low }
+
+    var title: String { T("certainty.\(rawValue)") }
+    var symbol: String {
+        switch self {
+        case .high: return "checkmark.circle.fill"
+        case .medium: return "circle.lefthalf.filled"
+        case .low: return "questionmark.circle.fill"
+        }
+    }
 }
 
 struct ObjectFacts: Codable, Equatable {
@@ -206,6 +240,8 @@ final class Find {
     /// Ergebnis eines Gutachtens, falls eingetragen (0 = keins).
     var appraisedValue: Double = 0
     var notes: String = ""
+    /// Eigene Angaben des Besitzers (Marke, Material, Maße …), mit denen neu eingeschätzt wurde.
+    var ownerFacts: String = ""
 
     init(analysis: AntiqueAnalysis, photo: Data?, askingPrice: Double = 0) {
         self.title = analysis.object.title
@@ -240,4 +276,13 @@ final class Find {
     }
 
     var isFleaFind: Bool { askingPrice > 0 }
+
+    /// Neue Einschätzung übernehmen: Titel und Ergebnis ersetzen, abgehakte Merkmale und Belegfotos behalten,
+    /// soweit die neue Checkliste sie noch enthält.
+    func apply(_ newAnalysis: AntiqueAnalysis) {
+        analysisData = try? JSONEncoder().encode(newAnalysis)
+        title = newAnalysis.object.title
+        let ids = Set(newAnalysis.checklist.map(\.id))
+        checked = checked.intersection(ids)
+    }
 }

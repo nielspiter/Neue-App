@@ -214,3 +214,75 @@ struct CatalogHeading: View {
         .accessibilityAddTraits(.isHeader)
     }
 }
+
+extension Certainty {
+    var color: Color {
+        switch self {
+        case .high: return .green
+        case .medium: return AppRecipe.brass
+        case .low: return .orange
+        }
+    }
+}
+
+/// Kleines Abzeichen „Bestimmung: sicher / wahrscheinlich / unklar“.
+struct CertaintyTag: View {
+    @Environment(\.theme) private var theme
+    let label: String
+    let certainty: Certainty
+
+    var body: some View {
+        Label("\(label): \(certainty.title)", systemImage: certainty.symbol)
+            .font(theme.font(.caption, weight: .bold))
+            .foregroundStyle(certainty.color)
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(certainty.color.opacity(0.12), in: Capsule())
+    }
+}
+
+/// Woran das Stück erkannt wurde, mit Sicherheitsstufe der Bestimmung.
+struct IdentityNote: View {
+    @Environment(\.theme) private var theme
+    let identification: Identification
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            CertaintyTag(label: T("certainty.identity"), certainty: Certainty(identification.confidence))
+            if !identification.reason.isEmpty {
+                Text(T("identity.because", identification.reason))
+                    .font(theme.font(.subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Herkunft und Sicherheit des Wertes: KI-Schätzung, Grundlage, Händlerpreis zum Vergleich.
+struct ValueEvidence: View {
+    @Environment(\.theme) private var theme
+    let analysis: AntiqueAnalysis
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                CertaintyTag(label: T("certainty.value"), certainty: Certainty(analysis.valueConfidence))
+                Text(T("value.aiEstimate")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+            }
+            if let basis = analysis.valueBasis, !basis.isEmpty {
+                Text(basis).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let dealer = analysis.dealerPrice, dealer.high > 0 {
+                let currency = analysis.value.normalized.currency
+                VStack(alignment: .leading, spacing: 2) {
+                    KeyValueRow(T("value.dealer"),
+                                value: "\(Money.format(min(dealer.low, dealer.high), currency: currency))–\(Money.format(max(dealer.low, dealer.high), currency: currency))",
+                                systemImage: "storefront")
+                    Text(T("value.dealer.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+}

@@ -130,6 +130,7 @@ struct FindResultView: View {
             if !analysis.object.material.isEmpty {
                 Text(analysis.object.material).font(theme.font(.subheadline)).foregroundStyle(.secondary)
             }
+            if let identification = analysis.identification { IdentityNote(identification: identification) }
             CatalogHeading(T("result.period"))
             HStack(alignment: .firstTextBaseline) {
                 Text(analysis.period.label).font(theme.heading(.title3))
@@ -150,6 +151,7 @@ struct FindResultView: View {
             CatalogHeading(T("result.value"))
             ValueRange(estimate: value)
             PriceRangeBar(estimate: value, selected: isFlea ? askingPrice : nil)
+            ValueEvidence(analysis: analysis)
             Text(T("result.value.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
         }
     }

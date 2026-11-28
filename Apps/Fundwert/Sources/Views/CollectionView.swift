@@ -39,6 +39,16 @@ struct CollectionView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.collection"))
+            .toolbar {
+                if !finds.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        ShareLink(item: Valuation.inventory(of: finds), subject: Text(T("inventory.subject"))) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel(T("inventory.share"))
+                    }
+                }
+            }
         }
     }
 
@@ -53,6 +63,10 @@ struct CollectionView: View {
                     StatTile(value: "\(totals.appraisedCount)", label: T("collection.appraised"), systemImage: "building.columns.fill")
                 }
                 Text(T("collection.total.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                ShareLink(item: Valuation.inventory(of: finds), subject: Text(T("inventory.subject"))) {
+                    Label(T("inventory.share"), systemImage: "list.bullet.rectangle.portrait")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
             }
         }
     }

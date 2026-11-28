@@ -16,6 +16,7 @@ struct FindDetailView: View {
     @State private var showDecision = false
     @State private var showCatalog = false
     @State private var confirmDelete = false
+    @State private var showRefine = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -25,6 +26,7 @@ struct FindDetailView: View {
                     RoadmapView(steps: steps(proxy: proxy))
                     if let analysis = find.analysis {
                         checklist(analysis).id("checklist")
+                        refineCard
                         if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
                     }
                     if find.isFleaFind { fleaInfo }
@@ -64,6 +66,9 @@ struct FindDetailView: View {
                 }
             }
         }
+        .sheet(isPresented: $showRefine) {
+            RefineSheet(find: find) { save() }
+        }
         .alert(T("appraisal.enter.title"), isPresented: $showAppraisal) {
             TextField(T("appraisal.enter.field"), text: $appraisalText).keyboardType(.decimalPad)
             Button(T("common.save")) {
@@ -91,6 +96,29 @@ struct FindDetailView: View {
                 dismiss()
             }
         }
+    }
+
+    /// Eigenes Wissen eintragen und neu einschätzen (z. B. Marke auf dem Boden gelesen, Maße gemessen).
+    private var refineCard: some View {
+        Button { showRefine = true } label: {
+            HStack(alignment: .top, spacing: 14) {
+                Image(systemName: "pencil.and.list.clipboard")
+                    .font(.title2).foregroundStyle(AppRecipe.brass).frame(width: 30)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("refine.card.title")).font(theme.font(.headline, weight: .semibold)).foregroundStyle(.primary)
+                    Text(find.ownerFacts.isEmpty ? T("refine.card.body") : T("refine.card.done", find.ownerFacts))
+                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            .padding(16)
+            .cardSurface()
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("refine.card.body"))
     }
 
     private var header: some View {
@@ -301,8 +329,10 @@ struct CatalogSheet: View {
                 Text(analysis.object.title).font(theme.heading(.title2))
                 Text(analysis.period.label).font(theme.font(.headline)).italic().foregroundStyle(.secondary)
                 if analysis.period.yearTo > 0 { EraBar(period: analysis.period) }
+                if let identification = analysis.identification { IdentityNote(identification: identification) }
                 CatalogHeading(T("result.value"))
                 ValueRange(estimate: analysis.value)
+                ValueEvidence(analysis: analysis)
                 MarksSection(marks: analysis.marks)
                 AuthenticityCard(risk: analysis.reproductionRisk, signals: analysis.authenticitySignals)
                 ConditionCard(condition: analysis.condition)

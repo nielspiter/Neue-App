@@ -10,7 +10,7 @@ Merkmale man prüfen sollte und was es grob wert ist.
 |---|---|
 | Bundle-ID | `com.nielspiter.fundwert` |
 | Proxy-ID | `antique` (`proxy/src/recipes/antique.ts`) |
-| Abos | `fundwert.premium.yearly` (Vorschlag 34,99 €, 3 Tage gratis), `fundwert.premium.monthly` (7,99 €), `fundwert.premium.weekly` (3,49 €) |
+| Abos | `fundwert.premium.yearly` (Vorschlag 34,99 €, 3 Tage gratis), `fundwert.premium.monthly` (7,99 €). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`) |
 | Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
 | Aufbau (Zeile „Welle 2“ in `docs/VARIANTEN.md`) | Menü klassisch, Fragebogen mit Balken und Kacheln, linksbündig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Scan-Strahl, Ecken-Rahmen, Fahrplan als Stufen, gefüllte Karten, abgerundete einfarbige Knöpfe, getönter Hintergrund, Serifenschrift sehr fett |
 | Farben | Ochsenblut `#7A2836`, Messing `#B8862E` |
@@ -30,6 +30,12 @@ Merkmale man prüfen sollte und was es grob wert ist.
   „Mappe für den Gutachter“ als Text zum Teilen.
 - **Sammlung mit Gesamtwert:** Vitrine mit Gesamtspanne, Zeitstrahl nach Jahrhunderten oder Gruppen nach Art.
   Eingetragene Gutachten ersetzen die Schätzung, verkaufte Stücke zählen nicht mit.
+- **Sicherheit in Worten, getrennt für Bestimmung und Wert:** „sicher / wahrscheinlich / unklar“, dazu „Erkannt an: …“
+  und die Grundlage der Spanne. Die große Zahl ist klar als „KI-Schätzung aus Fotos, keine echten Verkaufsdaten“ markiert.
+- **Zwei Preise:** eigene Verkaufsspanne und daneben „Händler verlangen etwa …“ mit Hinweis, warum Ladenpreise höher sind.
+- **Eigenes Wissen eintragen:** Marke, Material, Maße, Herkunft eingeben und mit den gespeicherten Fotos neu einschätzen
+  (kein neues Foto nötig; abgehakte Merkmale und Belegfotos bleiben).
+- **Bestandsliste teilen, immer frei:** ganze Sammlung als Text mit geschätzten und begutachteten Werten getrennt.
 - **Flohmarkt-Modus:** Preis am Stand eingeben, ein schnelles Foto, sofort Urteil (Schnäppchen, fair, eher teuer,
   zu teuer) mit Vorschlag für das eigene Angebot. Gekauft kommt in die Sammlung, sonst nur in den Flohmarkt-Verlauf.
   Statistik „Wertvorsprung“.
@@ -49,8 +55,11 @@ Merkmale man prüfen sollte und was es grob wert ist.
 ## Offene Punkte (Niels)
 - Name „Fundwert“ auf Marken und Verfügbarkeit im App Store prüfen.
 - Name und Anschrift in `docs/fundwert/privacy.html` und Support-Mail in `docs/fundwert/support.html`.
-- App-ID, App in App Store Connect und drei Abos wie in `docs/EINRICHTUNG.md`.
+- App-ID, App in App Store Connect und zwei Abos (Jahr, Monat) wie in `docs/EINRICHTUNG.md`.
 
 ## Wünsche an den Kern
 - `PriceHero` als Spanne („180–380 €“) statt Einzelpreis; Fundwert nutzt dafür eine eigene Ansicht (`ValueRange`).
 - Kamera-Zusatzfoto direkt aus einer Checklisten-Zeile starten (heute über die Fotomediathek gelöst).
+- Öffentliche Funktion, um eine Neu-Einschätzung als Scan zu zählen (heute zählt „Neu einschätzen“ nicht, ist aber nur
+  möglich, solange noch Gratis-Einschätzungen übrig sind oder ein Abo besteht).
+- Bestandsliste als PDF teilen (Kern-Baustein für Export), heute als Text.

@@ -179,6 +179,10 @@ enum Valuation {
             lines.append(T("dossier.checked"))
             lines += checked.map { "• \($0.title)" }
         }
+        if !find.ownerFacts.isEmpty {
+            lines.append("")
+            lines.append(T("dossier.ownerFacts") + ": " + find.ownerFacts)
+        }
         if !find.notes.isEmpty {
             lines.append("")
             lines.append(T("dossier.notes") + ": " + find.notes)
@@ -186,6 +190,36 @@ enum Valuation {
         lines.append("")
         lines.append(T("dossier.estimate", Money.range(analysis.value.normalized)))
         lines.append(T("dossier.footer"))
+        return lines.joined(separator: "\n")
+    }
+
+    /// Bestandsliste der ganzen Sammlung zum Teilen (immer frei, auch ohne Abo).
+    /// Trennt geschätzte und begutachtete Werte, nennt Kauf- und Flohmarktpreis.
+    static func inventory(of finds: [Find]) -> String {
+        let pieces = finds.filter { $0.inCollection }
+        let date = Date.now.formatted(date: .long, time: .omitted)
+        var lines: [String] = [T("inventory.title", date), ""]
+        for (index, find) in pieces.enumerated() {
+            guard let analysis = find.analysis else { continue }
+            let currency = analysis.value.normalized.currency
+            var line = "\(index + 1). \(find.title)"
+            if !analysis.period.label.isEmpty { line += " · \(analysis.period.label)" }
+            lines.append(line)
+            if find.appraisedValue > 0 {
+                lines.append("   " + T("inventory.appraised", Money.format(find.appraisedValue, currency: currency)))
+            } else {
+                lines.append("   " + T("inventory.estimated", Money.range(analysis.value.normalized)))
+            }
+            if find.paidPrice > 0 {
+                lines.append("   " + T("inventory.paid", Money.format(find.paidPrice, currency: currency)))
+            }
+            lines.append("   " + T("inventory.added", find.createdAt.formatted(date: .numeric, time: .omitted)))
+            if let decision = find.decision { lines.append("   " + decision.title) }
+        }
+        let sum = Valuation.totals(of: pieces)
+        lines.append("")
+        lines.append(T("inventory.total", Money.range(sum.estimate), sum.count))
+        lines.append(T("inventory.footer"))
         return lines.joined(separator: "\n")
     }
 }

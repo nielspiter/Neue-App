@@ -125,4 +125,45 @@ final class FundwertTests: XCTestCase {
         XCTAssertTrue(text.contains(find.analysis!.checklist[0].title))
         XCTAssertTrue(text.contains(Money.range(find.analysis!.value)))
     }
+
+    func testDemoHasCertaintyAndDealerPrice() throws {
+        let analysis = try demo()
+        XCTAssertEqual(Certainty(analysis.identification?.confidence), .high)
+        XCTAssertEqual(Certainty(analysis.valueConfidence), .medium)
+        XCTAssertEqual(Certainty(nil), .low)
+        XCTAssertFalse(analysis.valueBasis?.isEmpty ?? true)
+        XCTAssertGreaterThan(analysis.dealerPrice?.high ?? 0, analysis.value.high)
+    }
+
+    func testOlderSavedResultWithoutNewFieldsStillDecodes() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFind", withExtension: "json"))
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        for key in ["identification", "value_confidence", "value_basis", "dealer_price"] { json.removeValue(forKey: key) }
+        let analysis = try JSONDecoder().decode(AntiqueAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(analysis.identification)
+        XCTAssertTrue(analysis.isUsable)
+    }
+
+    func testApplyNewAnalysisKeepsMatchingChecks() throws {
+        let find = try makeFind()
+        find.checked = ["maker_mark", "wear"]
+        var updated = try demo()
+        updated.object.title = "Meissen Kanne, korrigiert"
+        updated.checklist.removeAll { $0.id == "wear" }
+        find.apply(updated)
+        XCTAssertEqual(find.title, "Meissen Kanne, korrigiert")
+        XCTAssertEqual(find.checked, ["maker_mark"])
+    }
+
+    func testInventoryListsPiecesAndSeparatesAppraised() throws {
+        let a = try makeFind()
+        let b = try makeFind()
+        b.appraisedValue = 900
+        let skipped = try makeFind(asking: 40)
+        let text = Valuation.inventory(of: [a, b, skipped])
+        XCTAssertTrue(text.contains("1. \(a.title)"))
+        XCTAssertTrue(text.contains("2. \(b.title)"))
+        XCTAssertFalse(text.contains("\n3. "))
+        XCTAssertTrue(text.contains(Money.format(900, currency: "EUR")))
+    }
 }
