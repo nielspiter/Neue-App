@@ -271,7 +271,9 @@ Der Inhaber hat die Apps selbst bedient. Befund: Die Apps sind zu gleich aufgeba
 Branchenführer, und bei Rotstift liefert dasselbe Foto in ChatGPT oder Claude ein vielfach besseres Ergebnis (ein
 englischer Satz mit Fehlern wurde nicht korrigiert). Diese Regeln gehen älteren Stellen vor.
 
-**24. Direktvergleich mit der allgemeinen KI ist Sperrpunkt.** Für jede App werden mindestens zehn typische Fotos der
+**24. Direktvergleich mit der allgemeinen KI ist Sperrpunkt.** (Klarstellung des Inhabers: Die App muss bei der
+reinen KI-Leistung nicht besser sein als ChatGPT oder Claude, sie baut ja darauf auf. Sie darf nur nicht schlechter
+sein. Ihr Wert liegt in Tempo, Einfachheit und dem Drumherum, siehe Nr. 33 und 34.) Für jede App werden mindestens zehn typische Fotos der
 Zielgruppe einmal durch die App und einmal durch eine allgemeine KI-App geschickt (dasselbe Foto, die naheliegende
 Frage eines Laien). Verglichen wird das, was der Nutzer am Ende in der Hand hat. Die App muss in mindestens acht von
 zehn Fällen gleich gut oder besser sein und darf in keinem Fall an einer Aufgabe scheitern, die ihr Name verspricht
@@ -342,6 +344,24 @@ viele Funktionen. Gemessen wird je App:
   Mail, Karten, Kalender, Teilen, PDF). Eine App, deren Ergebnis man abtippen oder suchen muss, fällt durch
   (Gegenbeispiel des Inhabers: Tank-App ohne Übergabe an die Karten-App).
 - **Benutzerführung und Menü** auf dem Niveau der besten Apps der Nische.
+
+**34. Methode „beste Vorlage“ (Vorgabe des Inhabers, seine Pizza-Regel).** Keine App wird im leeren Raum entworfen.
+Eine Pizzeria übernimmt die bewährte Margherita, macht sie besser und setzt erst dann Eigenes obendrauf. Für jede App
+gilt in dieser Reihenfolge:
+1. **Vorlagen wählen:** die zwei bis drei besten Apps, die dasselbe oder etwas sehr Ähnliches tun. Wo wir neu sind,
+   der nächstähnliche Konkurrent. Je ähnlicher, desto mehr wird übernommen.
+2. **Summe der Vorteile übernehmen** als eigene Umsetzung, keine 1:1-Kopie (kein fremder Code, keine fremden Bilder,
+   Texte, Namen oder Marken): die Drumherum-Funktionen (Daten speichern und verwalten, Verlauf, Tagebuch, Ziele
+   verfolgen, Auswertungen, Erinnerungen, Export), die Abläufe Schritt für Schritt und die Art der Darstellung.
+   Diese Drumherum-Funktionen der Vorlagen sind Pflicht, nicht nur die Erkennung.
+3. **Nachteile weglassen:** was Nutzer an den Vorlagen bemängeln (aus Bewertungen) und was unhaltbare Aussagen
+   bräuchte (Nr. 13 bis 15).
+4. **Besser machen und Eigenes obendrauf:** erst jetzt die eigenen Vorteile.
+5. **Oberfläche:** hochwertig, ruhig, modern, angenehm, auf keinen Fall billig (Nr. 31); es soll Spaß machen.
+Jedes Soll bekommt dafür ein **Vorlagen-Blatt**: Vorlage-Apps, Liste der übernommenen Funktionen und Abläufe mit
+Stand „gebaut / fehlt“, weggelassene Nachteile, eigene Zusätze. Grundlage sind die Tabellen in
+`docs/branche/funktionen/`; sie werden um den Ablauf der Vorlage Bildschirm für Bildschirm ergänzt. Geprüft wird die
+Abdeckung des Vorlagen-Blatts. Branchenvergleiche sind fester Teil jeder Runde.
 
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 

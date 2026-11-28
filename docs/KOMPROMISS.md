@@ -60,3 +60,7 @@ weicht vom Pilot-Zuschnitt oben ab („ohne Euro-Schätzung“). Es gilt der Wun
 bleibt die Ehrlichkeit: Der Preis erscheint als Spanne, sichtbar als Schätzung gekennzeichnet, mit Grundlage, wo es
 eine gibt, und nie als Erlösversprechen. Übergabe an Plattformen nur über erlaubte Wege (Teilen, Kopieren, offizielle
 Schnittstellen). Maßstab für alle Apps ist jetzt Messlatte 3.2 Nr. 24 bis 33.
+Zur Aufteilung in Startliste, Warteliste und Archiv hat der Inhaber noch nicht entschieden. Er hat aber am selben
+Abend ausdrücklich verlangt, dass alle Apps nach der Methode „beste Vorlage“ weiter optimiert werden. Bis zu einer
+anderen Entscheidung wird deshalb an keiner App die Arbeit angehalten; die Listen ordnen nur die Reihenfolge des
+Einreichens und der Prüfung.
