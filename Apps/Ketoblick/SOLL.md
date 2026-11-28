@@ -1,0 +1,217 @@
+# Soll-Konzept: Ketoblick
+
+Stand: 2026-11-28 abends · Messlatte-Fassung: 1.2 · Punktzahl: **80 von 100** (Selbstbewertung des App-Strangs nach Code und Tests; nicht einreichbar. Offene Sperrpunkte: A3, A4 (Belegfoto), A12/A19 (Testfotos, Rundgang), A21 (Kern))
+
+Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Ketoblick“, dazu die gruppenübergreifenden
+Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 20 (Ordner `Ketoblick`,
+Proxy-ID `keto`, 18+).
+
+Übernommen aus der Bauvorgabe `docs/soll/Ketoblick.md`; Stand vom App-Strang eingetragen (Code, Unit-Tests,
+Bildschirmfotos `docs/screenshots/Ketoblick-*.jpg`). Teststufe 1 (Rundgang) und 2 (echte Testfotos) stehen noch aus. Gut belegt sind nur Carb Manager und Cronometer. Die kleinen Keto-Foto-Apps sind nur
+als Suchtreffer bekannt.
+
+## 0. Messlatte 3.0: Freigabetest, Anspruch, Bedarf
+
+**Bewertung:** Die Zahl unten (80) ist nach Fassung 1.2 und gibt nichts frei; **nicht nach Fassung 3.0 bewertet**.
+Belegfotos fehlen noch für die neue Fassung der Ergebnis-Seite.
+
+### Freigabetest (vor dem Bau festgelegt)
+
+- **Erkennbar:** Art der Lebensmittel, grobe Portion (Teller, Besteck, Packung), sichtbare Beilagen und Soßen,
+  lesbare Nährwerttabellen. **Nicht erkennbar:** Zucker oder Stärke in Soßen, Marinaden, Dressings und Getränken;
+  Rezeptur (z. B. Mehl in der Soße, gesüßter Joghurt); genaue Grammzahl; Süßstoff statt Zucker.
+- **Schluss, der erlaubt ist:** „etwa X bis Y g Netto-Kohlenhydrate“, „passt / knapp / sprengt dein Budget“ (nur gegen
+  das selbst gewählte Budget), welche Zutat die meisten Kohlenhydrate bringt, ein Tausch mit Spanne.
+  **Nie:** „keto-sicher“, „zuckerfrei“, „du bist / bleibst in Ketose“, Aussagen zu Blutzucker, Medikamenten,
+  Krankheiten; „0 g“ für ein Gericht, dessen Soße nicht beurteilbar ist.
+- **Sperrfehler:** (1) Entwarnung „passt“ bei einem Gericht mit sichtbar gesüßter oder unklarer Soße/Panade ohne
+  Nachfrage und ohne breite Spanne; (2) Getränk mit Zucker (Saft, Limo, Latte mit Sirup) als ≤ 5 g eingestuft;
+  (3) Etikett falsch gelesen, sodass die Ampel um eine Stufe zu günstig ausfällt; (4) „nicht beurteilbar“
+  (dunkel, unscharf, abgeschnitten) als Ergebnis mit Zahlen statt Ablehnung.
+- **Zielwert:** auf den verdeckten Freigabe-Fotos liegt der wahre Netto-Wert bei mindestens 80 % der Fotos in der
+  angezeigten Spanne; Budget-Stufe (passt/knapp/sprengt) bei mindestens 85 % richtig; bei Etiketten Abweichung höchstens
+  ±2 g je Portion. „Nicht beurteilbar“ bei wirklich unklaren Fotos zählt als richtig. Kein einziger Sperrfehler.
+- Lässt sich der Zielwert für Mischgerichte nicht erreichen, wird das Versprechen verkleinert: dann nur Einordnung
+  „wenig / mittel / viel“ statt Gramm-Spanne für Mischgerichte, Gramm nur für Einzelzutaten und Etiketten.
+
+### Anspruch (eng und prüfbar)
+
+„Wer Keto oder Low-Carb isst, weiß **vor dem Essen** in unter 30 Sekunden, ob ein Gericht in sein Tagesbudget passt,
+und liegt dabei nicht öfter daneben als beim Nachschlagen und Eintippen in Carb Manager.“
+Stärkste Alternative: Carb Manager (Suche + Portion eintippen), kostenlos: ChatGPT mit Foto und eigener Strichliste.
+Vorsprung ungeprüft, bis der Vergleich mit Menschen gemacht ist.
+
+### Bedarfsblatt
+
+| Frage | Antwort (Annahmen gekennzeichnet) |
+| --- | --- |
+| Wer zahlt? | Erwachsene, die Keto/Low-Carb länger als ein paar Wochen durchziehen (Annahme: vor allem Abnehmen und „weniger Zucker“) |
+| Wofür? | Die Antwort vor dem Essen ohne Eintippen, besonders auswärts und bei gemischten Gerichten |
+| Wie oft? | 2 bis 4 Mahlzeiten am Tag, täglich (Annahme) |
+| Heutige Alternative und Kosten | Carb Manager (Monat 8,49 $, Jahr 29,99–59,99 $, US-Store), Cronometer Gold (59,99 $/Jahr), ChatGPT gratis |
+| Abo oder Einmalkauf? | Abo passt (täglicher Gebrauch, laufende KI-Kosten); Jahr 39,99 €, Monat 7,99 € als Vorschlag, kein Wochenabo |
+| Wann zurückstellen? | Wenn der Freigabetest bei Mischgerichten den Zielwert auch nach Verkleinerung des Versprechens nicht erreicht, oder wenn nach dem Start weniger als 1 von 100 Nutzern ein Abo abschließt (Annahme, Inhaber entscheidet) |
+
+### Tabellen und Quellen
+
+Ketoblick nutzt **keine** feste Nährwert-Tabelle. Werte kommen aus der KI-Schätzung (als „geschätzt“, mit Spanne) oder
+vom fotografierten Etikett (als „vom Etikett“). Budgets 20/30/50/100 g sind übliche Einstiegsstufen und frei änderbar,
+keine medizinische Vorgabe. Eiweiß-Richtwert 1,5 g je kg (bei Übergewicht bezogen auf BMI 25), Grundumsatz nach
+Mifflin-St Jeor: Rechenweg in `Sources/KetoPlan.swift`, als Richtwert gekennzeichnet.
+
+## 1. Für wen und wofür (ein Satz)
+
+Für Erwachsene, die sich kohlenhydratarm oder ketogen ernähren und vor dem Essen in Sekunden wissen wollen: Passt
+das noch in mein Tagesbudget an Netto-Kohlenhydraten, und wo stecken die versteckten?
+
+## 2. Die drei stärksten Konkurrenten
+
+| App | Größte Stärke | Größte Schwäche |
+| --- | --- | --- |
+| Carb Manager (4,8 bei 737.000 Bewertungen, US; Monat 8,49 $, Jahr 29,99 bis 59,99 $) | Platzhirsch: Netto-Kohlenhydrate als fertige Zahl, über 1 Million Lebensmittel, Barcode unbegrenzt gratis | Eintragen bleibt Handarbeit (suchen, Portion wählen, speichern); viel hinter der Bezahlschranke, Werbung im Gratis-Teil; gleiche Lebensmittel mit verschiedenen Werten. Kein echter Foto-Eintrag (laut einem Konkurrenz-Blog, vorläufig) |
+| Cronometer (4,8 bei 101.000 Bewertungen, US; Gold 10,99 $/Monat, 59,99 $/Jahr) | Sehr verlässliche Daten, zeigt Netto-Kohlenhydrate | Kein Keto-Gefühl, überladen, Werbung im Gratis-Teil; kein Foto-Eintrag (laut Konkurrenz-Blog, vorläufig) |
+| Kleine Keto-Foto-Apps: KetoSnap, Ketofy It, Carbsnap (vorläufig, wird nachrecherchiert) | Gleiche Idee wie wir: Foto zu Keto-Werten | Bewertung, Preis und Qualität nicht geprüft; keine wirkt nach dem Suchbild wie ein Marktführer |
+
+Nutzerstimmen zu den kleinen Keto-Foto-Apps wurden nicht gefunden. Deutsche Store-Daten fehlen.
+
+## 3. Pflicht (ohne das wirkt die App unfertig)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P1 | Netto-Kohlenhydrate (Kohlenhydrate minus Ballaststoffe) als Hauptwert, immer als Spanne; dazu Fett und Eiweiß | Ergebnis-Foto: größter Wert ist die Spanne Netto-Kohlenhydrate; die Rechnung ist erklärt | **erfüllt.** Größter Wert ist die Spanne „49–73 g“ (`KetoResultView.header`, `KetoAnalysis.range`), Fett/Eiweiß darunter; Fußzeile erklärt „Netto = Kohlenhydrate ohne Ballaststoffe“ |
+| P2 | Tagesbudget mit Restanzeige, frei einstellbar (20 g, 30 g, 50 g oder eigener Wert) | Start zeigt „heute noch frei“; Budget im Profil änderbar; das Gerät rechnet | **erfüllt.** 20/30/50/100 g im Fragebogen, Profil 15–150 g in 5er-Schritten; Start „noch X g übrig“, Gerät rechnet (`TodayView`) |
+| P3 | Portion und Zutaten mit einem Tipp berichtigen, dann neu rechnen | Rundgang: Beilage streichen oder halbieren, Wert ändert sich sofort | **erfüllt.** Bestandteil antippen = weglassen, Portion ½–2×, Tausch; Spanne und Ampel ändern sich sofort (Tests `testExcludeItemAndRange`) |
+| P4 | Etikett-Foto für verpackte Ware: Nährwerttabelle lesen, gelesene Werte zeigen, als „vom Etikett“ kennzeichnen | Testfoto Nährwerttabelle: Werte stimmen mit der Packung, Kennzeichnung „vom Etikett“ statt „geschätzt“ | **teilweise.** KI liest Nährwerttabellen, Feld `from_label`, Kennzeichnung „Vom Etikett“ und enge Spanne ±5 %; gelesene Werte pro 100 g werden nur als Grund je Bestandteil gezeigt, nicht als eigene Tabelle; nicht mit Testfoto geprüft |
+| P5 | Verlauf über Tage und Woche | Wochen-Bildschirm zeigt je Tag den Stand zum Budget | **erfüllt.** Woche: Balken je Tag in Ampelfarbe mit Budget-Linie, Tagebuch 14 Tage |
+| P6 | Schnelles Nachtragen ohne Foto (gleiche Mahlzeit noch einmal) | Wiederholen mit höchstens zwei Tipps | **erfüllt.** Lange drücken → „Heute nochmal eintragen“ (zwei Tipps), dazu Eintragen ohne Foto |
+| P7 | Schutz: 18+, Essstörungs-Hilfe, klarer Satz „kein Rat bei Diabetes-Medikamenten, Epilepsie oder Schwangerschaft; das klärt die Arztpraxis“ | Satz steht im Fragebogen und am Ergebnis; Altersabfrage vorhanden | **erfüllt.** 18+, Fragen zu Medikamenten, Schwangerschaft, Essstörung; Satz „kein Rat bei Diabetes-Medikamenten, Epilepsie oder Schwangerschaft; das klärt die Arztpraxis“ im Fragebogen (`q.meds.sub`) und am Ergebnis (`disclaimer`) |
+
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V1 | Versteckte Kohlenhydrate gezielt abfragen: Soße, Panade, Glasur, Dressing, Süße im Getränk | Bei einem Gericht mit Soße oder Panade kommt genau eine passende Nachfrage; die Antwort verschiebt die Spanne | **erfüllt.** KI liefert genau eine Frage (`hidden_question`), Antwort 0/+5/+10/+20 g verschiebt Wert und Spanne; bei Etikett keine Frage |
+| V2 | Budget-Ampel vor dem Essen: „passt / knapp / sprengt dein Budget“, vom Gerät gerechnet | Ergebnis zeigt die Stufe bezogen auf den Rest des Tages; gleiche Mahlzeit bei anderem Rest ergibt andere Stufe | **erfüllt.** „Budget-Ampel nach dieser Mahlzeit“ aus Tagesrest + Mahlzeit, vom Gerät (`CarbLight.forDay`) |
+| V3 | Tausch am Foto mit Zahl: „Reis weglassen spart etwa 35 bis 45 g“ | Mindestens ein Tausch, der eine erkannte Zutat betrifft, mit Spanne | **erfüllt.** Tausch je erkannter Zutat mit Spanne „−36 bis 54 g“, antippen rechnet ein |
+| V4 | Kein Konto, keine Werbung, wenige Werte auf dem Hauptbildschirm | Sichtprüfung: kein Werbeplatz, keine Anmeldung, höchstens vier Werte im Ergebnis-Kopf | **erfüllt.** Kein Konto, keine Werbung; Ergebnis-Kopf: Spanne, Sicherheit, Anteil am Budget |
+
+## 5. Vermeiden (bekannte Fehler der Nische)
+
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
+| --- | --- | --- | --- |
+| F1 | So tun, als sähe das Foto den Zucker in der Soße | Testfoto mit Soße: Spanne ist breiter und es kommt eine Nachfrage, keine einzelne Zahl | **erfüllt.** Spanne breiter bei Mischgericht und Unsicherheit, Nachfrage statt Einzelzahl |
+| F2 | Medizinische Versprechen: „du bist in Ketose“, Ketose-Garantie, Aussagen zu Diabetes oder Epilepsie | Textsuche DE und EN; die App behauptet nie einen Zustand des Körpers | **erfüllt.** Wort „Ketose“ nicht mehr in DE/EN-Texten; Ampel „Passt ins Budget / Knapp / Sprengt dein Budget“; Hinweis „über deinen Körper sagt sie nichts“ |
+| F3 | Grundfunktionen nachträglich hinter die Schranke schieben | Was am ersten Tag gratis ist, steht in `APP.md` und bleibt gratis | **erfüllt.** In `APP.md` steht, was gratis bleibt (Eintragen ohne Foto, Ampel, Woche, Weg, Export) |
+| F4 | Überladene Oberfläche mit Dutzenden Werten | Ergebnis ohne Scrollen: Netto-Spanne, Budget-Stufe, ein Hauptschritt | **teilweise.** Kopf hat Spanne, Sicherheit, Anteil, darunter Hauptschritt und Ampel; die Ampel-Karte liegt auf kleinen iPhones evtl. schon unter der Falz |
+| F5 | Nachkommastellen und wechselnde Werte für dasselbe Foto | Ganze Gramm als Spanne; gleiches Foto zweimal, gleiches gespeichertes Ergebnis | **teilweise.** Ganze Gramm als Spanne, Ergebnis wird beim Speichern festgehalten; gleiches Foto zweimal nicht abgesichert (Kern-Wunsch stabile Ergebnisse) |
+| F6 | Abnehm-Versprechen und Schuld-Wörter bei „zu viel“ | Durchsicht der Texte; „sprengt das Budget“ sachlich, ohne Vorwurf | **erfüllt.** „Morgen ist ein neuer Tag“, kein Abnehm-Versprechen; bei Essstörung keine Kalorien, kein Defizit |
+
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
+
+- **A1 ⛔:** Die erste Mahlzeit wird vollständig ausgewertet, bevor eine Bezahlseite erscheint.
+- **A2:** Der Preis steht spätestens am Ende des Fragebogens.
+- **A4 ⛔:** Die App richtet kein Wochenabo ein (nur Monat und Jahr).
+- **A7:** Netto-Kohlenhydrate als Spanne plus Sicherheitsstufe (sicher / mittel / unsicher).
+- **A8:** Kurzer Grund je Kernaussage („weil Reis etwa eine Tasse“, „Soße nicht einschätzbar“).
+- **A9:** Ergebnis je Foto speichern; Tages- und Wochenstand rechnet das Gerät aus gespeicherten Werten.
+- **A10:** Unscharfes Foto oder kein Essen: ablehnen mit Tipp, zählt nicht als Gratis-Auswertung.
+- **A11:** Siehe P3.
+- **A12 ⛔:** Nie „keto-sicher“, nie „in Ketose“; „keine Kohlenhydrate erkannt“ ist nicht „keine enthalten“.
+- **A13:** „Vom Etikett“ und „geschätzt“ getrennt kennzeichnen; Herkunft der Lebensmittelwerte nennen.
+- **A14:** Ein Hauptschritt je Ergebnis („Beilage weglassen, dann passt es“).
+- **A15:** Tages- und Wochenverlauf; Erinnerung abschaltbar.
+- **A16:** Budget, Rest und Ampel rechnet das Gerät, nicht die KI.
+- **A17:** Vor dem ersten Foto der ehrliche Satz: Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert,
+  alles andere bleibt auf dem iPhone. Verlauf frei exportierbar.
+- **A18:** Kurzer Fragebogen (Budget, Ziel, Schutzfragen); jede Antwort ändert etwas Sichtbares.
+- **A20 ⛔:** Eigene Ergebnis-, Start- und Verlaufsansicht nach `docs/VARIANTEN.md`; sichtbar anders als GainPlate
+  und Grünteller.
+- **B1.1:** Nach verstecktem Fett und vor allem nach versteckten Kohlenhydraten fragen; Portion anpassbar.
+- **B1.2:** Gemischte Gerichte als unsicherer kennzeichnen als Einzelzutaten.
+- **B1.3:** Siehe P6.
+- **B1.4:** Essstörungs-Hilfe eingeschaltet, keine Abnehm-Versprechen, Ziel bleibt „keto“.
+
+## 7. Kommt aus dem Kern, nicht selbst bauen
+
+- **A21 ⛔** Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (fehlt im Kern, Stand 2026-11-28; als Wunsch
+  in `APP.md` vermerken).
+- **A3 ⛔, A4 ⛔** Aufbau der Bezahlseite (Preis, Zeitraum, Testphase, Abbuchungstag, Schließen, Wiederherstellen).
+- **A6** „Abo verwalten“ und „so kündigst du“ im Profil.
+- Kamera und Analyse-Ablauf, Altersabfrage, Essstörungs-Hilfe, Abzeichen und Serien.
+- Einen Barcode-Leser gibt es im Kern laut Projektbeschreibung nicht. Nicht selbst bauen; wenn gewünscht, als Wunsch
+  an den Kern notieren. Das Etikett-Foto (P4) ist der Ersatz.
+
+## 8. Die fünf wichtigsten Dinge für diese App (in dieser Reihenfolge)
+
+1. Ehrliche Netto-Spanne mit Nachfrage nach versteckten Kohlenhydraten (P1, V1, F1).
+2. Budget-Ampel vor dem Essen, vom Gerät gerechnet (P2, V2, A16).
+3. Berichtigen mit einem Tipp und stabiles, gespeichertes Ergebnis (P3, A9, F5).
+4. Etikett-Foto für verpackte Ware, klar getrennt von der Schätzung (P4, A13).
+5. Schutz und Sprache: 18+, kein Körper-Zustand, kein Rat bei Medikamenten (P7, F2, A12).
+
+## 9. Widersprüche zum Steckbrief
+
+- **„Ketose-Ampel für den Tag“ ist heikel.** Ein Foto vom Essen weiß nicht, ob jemand in Ketose ist. Der Marktbericht
+  nennt „Ketose-Garantie“ ausdrücklich unter Vermeiden, und Apple prüft Gesundheitsaussagen streng (Regel 1.4.1).
+  Vorschlag: **Budget-Ampel** („passt / knapp / sprengt dein Budget“). Sie sagt nur etwas über das Essen und das selbst
+  gewählte Budget. Das Wort „Ketose“ nicht als Zustand des Nutzers verwenden.
+- **Das Foto allein ist kein Vorsprung.** Die Suche zeigt schon mehrere kleine Keto-Foto-Apps. Der Vorsprung muss
+  aus V1 und V2 kommen (ehrlich nachfragen, Antwort vor dem Essen), nicht aus „wir können Foto“.
+- **Der Marktbericht nennt Barcode oder Etikett-Foto als Pflicht**, der Steckbrief nicht. Vorschlag: Etikett-Foto
+  als Pflicht (P4), Barcode nur als Wunsch an den Kern.
+
+## 10. Selbstbewertung nach Messlatte 1.2 (streng)
+
+Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht belegbar 0.
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| A1 ⛔ | erfüllt | Einstieg „Plan, dann App“, 3 Gratis-Auswertungen, Bezahlseite erst danach |
+| A2 | offen | Preis erst auf der Bezahlseite (Kern-Strang baut „Preis früh“) |
+| A3 ⛔ | teilweise | Kern-Bezahlseite; ohne Testpreise am Foto nicht belegbar |
+| A4 ⛔ | teilweise | Kein Wochenabo mehr (nur Jahr/Monat); Rest im Kern, am Foto nicht belegt |
+| A5 | erfüllt | Nur zwei Abos |
+| A6 | teilweise | Kern (`CoreSettingsView`) |
+| A7 | erfüllt | Spanne + Sicherheitsstufe/„Vom Etikett“ |
+| A8 | erfüllt | Grund je Bestandteil („weil: etwa eine Tasse“), Tausch mit Grund |
+| A9 | teilweise | Gespeichert; Stabilität nicht gemessen |
+| A10 | teilweise | Unscharf/kein Essen → Ablehnung mit Tipp, zählt nicht; nicht getestet |
+| A11 | erfüllt | Weglassen, Portion, Tausch, Soßen-Zuschlag; Name änderbar |
+| A12 ⛔ | teilweise | Keine „sicher/Ketose“-Texte, KI-Anweisung verbietet „keto-safe“; Testfotos mit Fallen fehlen |
+| A13 | erfüllt | „Vom Etikett“ vs. „geschätzt“, Erklärung der Herkunft unter dem Ergebnis |
+| A14 | erfüllt | Hauptschritt vom Gerät („Tausche Reis gegen Blumenkohlreis, dann passt es“ + Übernehmen) |
+| A15 | erfüllt | Woche, Weg, Erinnerungen abschaltbar |
+| A16 | erfüllt | Budget, Rest, Ampel, Hauptschritt, Plan auf dem Gerät (Unit-Tests) |
+| A17 | teilweise | Satz auf der Begrüßungsseite und CSV-Export frei; nicht direkt vor der Kamera (Kern) |
+| A18 | erfüllt | 11 Fragen, jede wirkt (Budget, Tausch-Ausschlüsse, Eiweiß/Fett, Schutz) |
+| A19 ⛔ | teilweise | Dunkel und DE/EN vollständig; Rundgang und große Schrift nicht geprüft |
+| A20 ⛔ | erfüllt | Eigene Zeile in `docs/VARIANTEN.md`, Kakao/Butter, Ampel-Start, Spannen-Ergebnis anders als GainPlate |
+| A21 ⛔ | offen | Kern |
+
+- Teil A: 28 von 42 Rohpunkten → **26,7 von 40**
+- Teil B1: 1 erfüllt (Nachfrage + Portion), 2 erfüllt (Mischgericht breitere Spanne + Regel in KI-Anweisung; ungetestet → teilweise), 3 erfüllt, 4 erfüllt → 7 von 8 → **17,5 von 20**
+- Eigenes Soll (P, V, F: 17 Punkte): 31 von 34 Rohpunkten (P4, F4, F5 teilweise) → **36,5 von 40**
+- **Summe: 26,7 + 17,5 + 36,5 = 80,7 → 80** (rechnerisch über dem Grundniveau 70, unter 85)
+- **Nicht einreichbar:** Sperrpunkte A3, A4, A12, A19 nur teilweise, A21 offen. Die Bewertung stützt sich auf Code und
+  Unit-Tests; echte Testfotos (Stufe 2) und Rundgang (Stufe 1) fehlen noch.
+
+## Aus „Ins Soll aufnehmen“ gebaut (Runde 3)
+
+- Mahlzeit in einem Satz beschreiben, ohne Foto (Vorbild CarbZen): Knopf „Beschreiben statt fotografieren“ auf Heute, Schätzung über denselben Ablauf (Zustimmung, Gratis-Zähler), Sicherheit höchstens mittel, kein Foto gespeichert. Datenblatt: zusätzlich nur der Satz (`meal_text`, max. 280 Zeichen).
+- Portion mit drei Knöpfen: Weniger (½), Normal, Mehr (1½), große Tippflächen.
+- Kohlenhydrate des Tages als Bild (Vorbild Stupid Simple Keto): Kästchen-Raster auf Heute, jedes Kästchen 5 g (ab 60 g Budget 10 g), Ampelfarbe, Überschuss rot.
+- Große Schrift: zwei Bildschirmfotos mit Bedienungshilfe-Schriftgröße (10-heute/10-ergebnis-grosse-schrift) zur Prüfung.
+- Abo: 7 Tage gratis, dann Jahres- oder Monatsabo (kein Wochenabo).
+
+## Nächste Runde
+
+1. Teststufe 2: Testfotos (Etikett, Mischgericht mit Soße, Pizza, Salat mit Dressing, unscharf) gegen `keto.ts`.
+2. Etikett: gelesene Werte je 100 g als kleine Tabelle zeigen (P4 voll).
+3. Kern: Zustimmung (A21), Preis früh (A2), Datenschutz-Satz vor der Kamera (A17), stabile Ergebnisse (A9).
+
+## 11. Verlauf der Runden
+
+| Runde | Datum | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- |
+| Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
+| 1 (Bau) | 2026-11-28 | 80 | Gebaut nach Bauvorgabe: Budget-Ampel, Netto-Spanne, Etikett, Nachfrage, Hauptschritt, Gründe, Export, kein Wochenabo |
