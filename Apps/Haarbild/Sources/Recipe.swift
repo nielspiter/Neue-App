@@ -83,6 +83,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.top"), hint: T("scan.extra.top.hint")),
                 ExtraShot(title: T("scan.extra.crown"), hint: T("scan.extra.crown.hint"))
             ],
+            consentNote: T("scan.consent"),
             context: { analysisContext(plan: plan, previous: previous, treatments: treatments) }
         )
     }

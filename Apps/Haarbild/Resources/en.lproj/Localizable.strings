@@ -38,7 +38,7 @@
 "q.welcome.sub" = "Haarbild compares your photos over months. You see what really changes instead of searching the mirror every day.";
 "q.welcome.b1" = "Density in words for hairline, top and crown, no jumping number";
 "q.welcome.b2" = "Photos every few weeks, with the same light and distance";
-"q.welcome.b3" = "Photos are only sent briefly for the analysis and not stored there. Everything else stays on your iPhone.";
+"q.welcome.b3" = "Haarbild saves your checks only on your iPhone. Photos and details go to the AI service only for the analysis, not stored by us and not used for training.";
 "q.concern.title" = "What concerns you most?";
 "q.concern.sub" = "The analysis pays special attention to it.";
 "q.concern.temples" = "Receding temples";
@@ -107,7 +107,7 @@
 "paywall.b.checks" = "Unlimited hair checks for all three zones";
 "paywall.b.compare" = "Time travel: fade photos and compare density";
 "paywall.b.care" = "Care plan after every check, with a weekly routine";
-"paywall.b.private" = "Photos only sent for analysis, never stored. No tracking, no ads";
+"paywall.b.private" = "Checks only on your iPhone. Photos not stored by us, no training, no tracking, no ads";
 
 "scan.title" = "Hair check";
 "scan.tip.1" = "Hairline first: face straight, forehead free, hair brushed back.";
@@ -137,7 +137,7 @@
 "guide.rule.crown" = "For the crown: a second person or a mirror.";
 "guide.soon.title" = "A bit early";
 "guide.soon.d" = "Less than two weeks have passed since your last check. Change only shows after weeks. In %d days a comparison says more.";
-"guide.private" = "Your photos are sent briefly for the analysis together with your details (age, hair type, last check, treatments) and are not stored there. Everything is saved only on your iPhone.";
+"guide.private" = "Your photos go to the AI service for the analysis, together with your details (age, hair type, last check, treatments). We do not store them and do not use them for training; the AI service may keep requests briefly. Haarbild saves your checks only on your iPhone.";
 "guide.start" = "Open camera";
 
 "today.hello" = "Small steps, every day";
@@ -205,7 +205,7 @@
 "result.estimate" = "Everything is an estimate from photos, not a measurement. Small differences often come from light and angle and count as unchanged.";
 "result.notCounted" = "This photo does not count as a check.";
 "result.retake" = "Take a new photo";
-"conf.high" = "Estimate: solid";
+"conf.high" = "Estimate: reliable";
 "conf.medium" = "Estimate: medium";
 "conf.low" = "Estimate: rough";
 "scalp.healthy" = "calm and healthy";
@@ -246,7 +246,7 @@
 "timeline.deleteHint" = "Press and hold to delete a check.";
 "timeline.delete.title" = "Delete check?";
 "timeline.delete.body" = "The photos and values of this check will be deleted from your iPhone.";
-"timeline.private" = "Your photos only leave your iPhone for the analysis and are not stored there.";
+"timeline.private" = "Your checks are saved only on your iPhone. Photos go to the AI service only for the analysis; we do not store them or use them for training.";
 
 "plan.chart" = "Hair density over time";
 "plan.chart.date" = "Date";
@@ -330,7 +330,7 @@
 "treat.name" = "What? (e.g. new shampoo)";
 "treat.start" = "Since";
 "treat.save" = "Save";
-"treat.sheet.foot" = "Saved on your iPhone. Name and period are sent with the photos to the AI at your next check so it can put changes in context; they are not stored there.";
+"treat.sheet.foot" = "Saved on your iPhone. Name and period go to the AI service with the photos at your next check so it can put changes in context. Not stored by us; the AI service may keep requests briefly.";
 "demo.treatment" = "Mild shampoo";
 
 "level.dense" = "dense";
@@ -377,3 +377,4 @@
 "care.loose.why" = "Because constant pull at the hairline can thin the hair there.";
 "care.heat.why" = "Because heat and rubbing break hair, and broken hair looks thinner.";
 "care.doctor.why" = "Because you said you discussed something with a doctor.";
+"scan.consent" = "These are photos of your head and scalp. Together with age, sex, hair type, your last check and the treatments you entered, they go to the AI service, without names or contact details.";

@@ -38,7 +38,7 @@
 "q.welcome.sub" = "Haarbild vergleicht deine Fotos über Monate. So siehst du, was sich wirklich tut, statt jeden Tag im Spiegel zu suchen.";
 "q.welcome.b1" = "Dichte in Worten für Ansatz, Oberkopf und Wirbel, keine springende Zahl";
 "q.welcome.b2" = "Fotos alle paar Wochen, mit gleichem Licht und Abstand";
-"q.welcome.b3" = "Fotos gehen nur zur Auswertung kurz raus und werden dort nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"q.welcome.b3" = "Deine Checks speichert Haarbild nur auf deinem iPhone. Fotos und Angaben gehen nur zur Auswertung an den KI-Dienst, von uns nicht gespeichert und nicht zum Training verwendet.";
 "q.concern.title" = "Was beschäftigt dich am meisten?";
 "q.concern.sub" = "Darauf achtet die Auswertung besonders.";
 "q.concern.temples" = "Geheimratsecken";
@@ -107,7 +107,7 @@
 "paywall.b.checks" = "Unbegrenzt Haar-Checks für alle drei Zonen";
 "paywall.b.compare" = "Zeitreise: Fotos überblenden und Dichte vergleichen";
 "paywall.b.care" = "Pflege-Plan nach jedem Check, mit Wochen-Routine";
-"paywall.b.private" = "Fotos nur zur Auswertung übertragen, nicht gespeichert. Kein Tracking, keine Werbung";
+"paywall.b.private" = "Checks nur auf deinem iPhone. Fotos von uns nicht gespeichert, kein Training, kein Tracking, keine Werbung";
 
 "scan.title" = "Haar-Check";
 "scan.tip.1" = "Zuerst der Haaransatz: Gesicht gerade, Stirn frei, Haare nach hinten gestrichen.";
@@ -137,7 +137,7 @@
 "guide.rule.crown" = "Für den Wirbel: eine zweite Person oder ein Spiegel.";
 "guide.soon.title" = "Noch etwas früh";
 "guide.soon.d" = "Seit dem letzten Check sind weniger als zwei Wochen vergangen. Veränderung sieht man erst nach Wochen. In %d Tagen ist ein Vergleich aussagekräftiger.";
-"guide.private" = "Die Fotos werden mit deinen Angaben (Alter, Haartyp, letzter Check, Behandlungen) zur Auswertung kurz übertragen und dort nicht gespeichert. Gespeichert wird alles nur auf deinem iPhone.";
+"guide.private" = "Die Fotos gehen mit deinen Angaben (Alter, Haartyp, letzter Check, Behandlungen) zur Auswertung an den KI-Dienst. Von uns werden sie nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Checks speichert Haarbild nur auf deinem iPhone.";
 "guide.start" = "Kamera öffnen";
 
 "today.hello" = "Kleine Schritte, jeden Tag";
@@ -205,7 +205,7 @@
 "result.estimate" = "Alles sind Schätzungen aus Fotos, keine Messung. Kleine Unterschiede kommen oft von Licht und Winkel und zählen als unverändert.";
 "result.notCounted" = "Dieses Foto zählt nicht als Check.";
 "result.retake" = "Neues Foto aufnehmen";
-"conf.high" = "Schätzung sicher";
+"conf.high" = "Schätzung belastbar";
 "conf.medium" = "Schätzung mittel";
 "conf.low" = "Schätzung grob";
 "scalp.healthy" = "ruhig und gesund";
@@ -246,7 +246,7 @@
 "timeline.deleteHint" = "Lange drücken, um einen Check zu löschen.";
 "timeline.delete.title" = "Check löschen?";
 "timeline.delete.body" = "Fotos und Werte dieses Checks werden von deinem iPhone gelöscht.";
-"timeline.private" = "Deine Fotos verlassen dein iPhone nur für die Auswertung und werden dort nicht gespeichert.";
+"timeline.private" = "Deine Checks sind nur auf deinem iPhone gespeichert. Fotos gehen nur zur Auswertung an den KI-Dienst, werden von uns nicht gespeichert und nicht zum Training verwendet.";
 
 "plan.chart" = "Haardichte im Verlauf";
 "plan.chart.date" = "Datum";
@@ -330,7 +330,7 @@
 "treat.name" = "Was? (z. B. neues Shampoo)";
 "treat.start" = "Seit";
 "treat.save" = "Sichern";
-"treat.sheet.foot" = "Wird auf deinem iPhone gespeichert. Name und Zeitraum gehen beim nächsten Check mit den Fotos an die KI, damit sie Veränderungen einordnen kann, und werden dort nicht gespeichert.";
+"treat.sheet.foot" = "Wird auf deinem iPhone gespeichert. Name und Zeitraum gehen beim nächsten Check mit den Fotos an den KI-Dienst, damit er Veränderungen einordnen kann. Von uns nicht gespeichert; der KI-Dienst kann Anfragen kurz vorhalten.";
 "demo.treatment" = "Mildes Shampoo";
 
 "level.dense" = "dicht";
@@ -377,3 +377,4 @@
 "care.loose.why" = "Weil dauernder Zug am Ansatz das Haar dort lichter machen kann.";
 "care.heat.why" = "Weil Hitze und Reiben Haar brechen lassen, und gebrochenes Haar wirkt lichter.";
 "care.doctor.why" = "Weil du angegeben hast, dass du etwas mit einem Arzt besprochen hast.";
+"scan.consent" = "Es sind Fotos von deinem Kopf und deiner Kopfhaut. Zusammen mit Alter, Geschlecht, Haartyp, deinem letzten Check und eingetragenen Behandlungen gehen sie an den KI-Dienst, ohne Namen und Kontaktdaten.";
