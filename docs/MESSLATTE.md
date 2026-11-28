@@ -309,6 +309,25 @@ Eine Verkaufs-App beginnt beim Stapel und endet beim Inserat, eine Korrektur-App
 und Übung, ein Inventar bei Räumen. Wer zwei Apps nebeneinander öffnet, muss am ersten Bildschirm ohne Lesen sehen,
 dass es verschiedene Produkte sind. Prüfung: Bildschirmfotos der ersten drei Schritte aller Apps nebeneinander.
 
+**29. Der eigentliche Vorteil führt durch die App.** Jede App benennt im Soll ihren einen Hauptvorteil (Wiederwert:
+ein Foto, Inserate für mehrere Plattformen statt nur einer). Dieser Vorteil bestimmt den ersten Bildschirm, den
+Ablauf und die Ergebnisansicht und ist ohne Erklärung erkennbar. Prüfung: Ein Fremder sagt nach 30 Sekunden Bedienen,
+was die App besser kann als die bekannte Alternative.
+
+**30. Grundabläufe nicht schlechter als die Konkurrenz.** Foto aufnehmen, Ergebnis erzeugen, bearbeiten, speichern,
+teilen: Jeder dieser Schritte wird Bildschirm für Bildschirm mit den engsten verwandten Apps verglichen (Umsetzung,
+Sorgfalt, Tempo, Fehlerfälle). Schlechter als die Konkurrenz in einem Grundablauf ist Sperrpunkt.
+
+**31. Designsprache (Vorgabe des Inhabers).** Hochwertig, ruhig und aufgeräumt in Richtung Apple-Stil, mit eigenen
+Farbakzenten je App. Unterschiede zwischen den Apps entstehen durch Aufbau und Führung (Nr. 28, 29), durch Kacheln und
+Farben und höchstens leichte Abweichung der Schrift, nicht durch Verspieltheit auf Kosten der Qualität. Feinschliff an
+Schrift, Bildern und Menü kommt nach Funktion und Tiefe (Nr. 27a), der hochwertige Grundeindruck ist aber Pflicht.
+
+**32. Funktionsumfang ausreizen.** Keine App darf sich wie eine eingeschränkte Fassung von ChatGPT oder Claude
+anfühlen. Alles, was die KI zur Aufgabe der App leisten kann, ist erreichbar: Nachfragen zum Ergebnis, Korrigieren
+und neu auswerten, Varianten, Weiterverarbeiten (Export, Teilen, Dokument). Grenze bleiben nur unhaltbare Aussagen
+(Nr. 13 bis 15).
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben
