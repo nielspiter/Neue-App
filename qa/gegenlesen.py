@@ -13,6 +13,7 @@ import datetime, json, os, sys, urllib.error, urllib.request
 MAX_AUFTRAEGE = 6
 MAX_ZEICHEN = 60000
 MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra"), "gpt-6.2-sol"]
+STUFE = os.environ.get("GEGENLESE_STUFE", "xhigh")
 PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0)}
 
 AUFTRAG = """Du bist ein unabhängiger, sehr kritischer Gutachter. Ein kleines Team baut rund 30 iPhone-Apps nach dem
@@ -40,17 +41,22 @@ Sei konkret und nenne Dateiname und Abschnitt. Keine Höflichkeitsformeln. Wenn 
 
 def frage(text):
     letzter = None
-    for modell in MODELLE:
-        body = json.dumps({"model": modell, "messages": [{"role": "user", "content": text}],
-                           "max_completion_tokens": 9000}).encode()
+    # Erst das stärkste Modell mit hoher Denkstufe, dann ohne diese Angabe (falls die Schnittstelle sie ablehnt),
+    # erst danach das schwächere Modell.
+    versuche = [(MODELLE[0], STUFE), (MODELLE[0], None)] + [(m, None) for m in MODELLE[1:]]
+    for modell, stufe in versuche:
+        daten = {"model": modell, "messages": [{"role": "user", "content": text}], "max_completion_tokens": 16000}
+        if stufe:
+            daten["reasoning_effort"] = stufe
+        body = json.dumps(daten).encode()
         req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=body, headers={
             "Authorization": "Bearer " + os.environ["OPENAI_API_KEY"], "Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=600) as r:
                 d = json.load(r)
-            return modell, d["choices"][0]["message"]["content"] or "", d.get("usage", {})
+            return modell + (f" (Denkstufe {stufe})" if stufe else ""), d["choices"][0]["message"]["content"] or "", d.get("usage", {})
         except urllib.error.HTTPError as e:
-            letzter = f"{modell}: HTTP {e.code} {e.read()[:300].decode(errors='replace')}"
+            letzter = f"{modell} {stufe}: HTTP {e.code} {e.read()[:300].decode(errors='replace')}"
             print("Fehlversuch", letzter, file=sys.stderr)
     raise SystemExit("Kein Modell erreichbar: " + str(letzter))
 
@@ -70,7 +76,7 @@ def main():
             text += f"\n\n# Datei {pfad}\n\n" + open(pfad, encoding="utf-8").read()
         text = text[:MAX_ZEICHEN]
         modell, antwort, usage = frage(text)
-        ein, aus = PREISE.get(modell, (8.0, 40.0))
+        ein, aus = PREISE.get(modell.split(" ")[0], (8.0, 40.0))
         kosten = usage.get("prompt_tokens", 0) / 1e6 * ein + usage.get("completion_tokens", 0) / 1e6 * aus
         summe += kosten
         n += 1

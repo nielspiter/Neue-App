@@ -1,4 +1,4 @@
-# Kostenprotokoll OpenAI-Testläufe (Deckel: 10 € im Monat insgesamt)
+# Kostenprotokoll OpenAI-Testläufe (Deckel: 50 € im Monat insgesamt)
 
 | Datum | Zweck | Aufrufe | geschätzt |
 | --- | --- | --- | --- |

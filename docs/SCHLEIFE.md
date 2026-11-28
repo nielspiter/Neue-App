@@ -137,7 +137,7 @@ Gemessene Werte schlagen Meinungen: Widerspricht eine Messung einer Bewertung, g
 
 - Zweitprüfer ist OpenAI über die Programmierschnittstelle (`qa/zweitpruefung.py`). Standard: `gpt-6.2-sol` für alle
   Apps (etwa 3 Cent je App). Für die Fokus-Gruppe und strittige Fälle: `gpt-6.2-astra` (etwa 12 Cent je App).
-  Ein ChatGPT-Abo ändert daran nichts; bezahlt wird je Aufruf, im Deckel von 10 € im Monat.
+  Ein ChatGPT-Abo ändert daran nichts; bezahlt wird je Aufruf, im Deckel von 50 € im Monat.
 - Gegenseitige Kritik in höchstens zwei Durchgängen: Befund des einen wird dem anderen vorgelegt („stimmt das am
   Foto?“). Widerspruch ist das Signal. Entschieden wird nach Beleg (Foto, Messung, Mensch), nie nach Mehrheit.
 - Ein dritter Prüfer eines anderen Herstellers nur für die Fokus-Gruppe und nur, wenn er im Probelauf Befunde
