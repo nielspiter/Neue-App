@@ -38,7 +38,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "handfest.premium.yearly",
             monthlyID: "handfest.premium.monthly",
-            weeklyID: "handfest.premium.weekly",
             trialDays: 7
         ),
         legal: LegalLinks(

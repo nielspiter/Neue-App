@@ -71,6 +71,38 @@ final class HandfestTests: XCTestCase {
         XCTAssertEqual(Ledger.savings(path: .diy, isDone: true, finalCost: 500, analysis: analysis), 0)
     }
 
+    func testSavingsAreARangeNeverASingleNumber() throws {
+        let analysis = try demo()
+        let range = try XCTUnwrap(analysis.savingsRange)
+        XCTAssertEqual(range.low, 110 - 35)
+        XCTAssertEqual(range.high, 260 - 15)
+        XCTAssertEqual(Euro.approx(166), T("approx", Money.format(170, currency: "EUR")))
+    }
+
+    func testQuoteMissingItems() throws {
+        let analysis = try demo()
+        let expected = QuoteCheck.expectedItems(analysis)
+        XCTAssertEqual(expected.count, 6)
+        XCTAssertTrue(expected.contains("Ersatz-Kartusche"))
+        let ticked = Quote(company: "A", amount: 150, included: [T("quote.item.callout"), "ersatz-kartusche"])
+        let missing = QuoteCheck.missing(in: ticked, expected: expected)
+        XCTAssertFalse(missing.contains("Ersatz-Kartusche"))
+        XCTAssertTrue(missing.contains(T("quote.item.vat")))
+        XCTAssertEqual(QuoteCheck.missing(in: Quote(company: "B", amount: 150), expected: expected), [])
+    }
+
+    func testOlderSavedAnalysisDecodesWithoutNewFields() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoRepair", withExtension: "json"))
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        object.removeValue(forKey: "assumptions")
+        object.removeValue(forKey: "quote_items")
+        let old = try JSONDecoder().decode(RepairAnalysis.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertEqual(old.assumptions, [])
+        XCTAssertTrue(old.isUsable)
+        let oldQuote = try JSONDecoder().decode(Quote.self, from: Data(#"{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","company":"A","amount":10}"#.utf8))
+        XCTAssertNil(oldQuote.included)
+    }
+
     func testSeasons() {
         XCTAssertEqual(SeasonCard.season(month: 1), "winter")
         XCTAssertEqual(SeasonCard.season(month: 4), "spring")

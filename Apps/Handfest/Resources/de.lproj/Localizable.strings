@@ -21,10 +21,10 @@
 "scan.extra.wide" = "Überblick";
 "scan.extra.wide.hint" = "Ein Schritt zurück, damit man die Umgebung sieht.";
 "q.welcome.title" = "Was kostet die Reparatur?";
-"q.welcome.sub" = "Ein Foto vom Schaden genügt.";
+"q.welcome.sub" = "Ein Foto vom Schaden genügt. Es geht nur zur Auswertung an einen KI-Dienst, deine Schäden bleiben auf deinem iPhone.";
 "q.welcome.b1" = "Erkennt, was kaputt ist und wie dringend es ist";
 "q.welcome.b2" = "Schätzt den Preis beim Handwerker als ehrliche Spanne";
-"q.welcome.b3" = "Zeigt, ob du es selbst kannst, und prüft Angebote";
+"q.welcome.b3" = "Neutral: keine Vermittlung, keine Provision. Zeigt, ob du es selbst kannst, und prüft Angebote";
 "q.housing.title" = "Wie wohnst du?";
 "q.housing.sub" = "Als Mieter ist oft der Vermieter zuständig.";
 "q.housing.rent" = "Zur Miete";
@@ -114,7 +114,7 @@
 "result.compare.pro" = "Fachbetrieb";
 "result.compare.diy" = "Selbst machen";
 "result.compare.appointment" = "plus Wartezeit auf Termin";
-"result.savings" = "Ersparnis ca. %@";
+"result.savings" = "Ersparnis etwa %@";
 "result.stopIf" = "AUFHÖREN UND PROFI RUFEN, WENN";
 "result.proOnly.title" = "Bitte vom Fachbetrieb machen lassen";
 "result.proOnly.body" = "Hier ist das Risiko zu groß oder der Schaden kann schlimmer werden. Deshalb zeigt Handfest keine Anleitung zum Selbermachen.";
@@ -126,9 +126,9 @@
 "result.cta.diy" = "Selbst machen: Plan starten";
 "result.cta.pro" = "Lieber den Profi holen";
 "result.cta.proOnly" = "Plan für den Fachbetrieb starten";
-"conf.low" = "Unsicher";
-"conf.medium" = "Ziemlich sicher";
-"conf.high" = "Sicher erkannt";
+"conf.low" = "Schwer erkennbar";
+"conf.medium" = "Teilweise erkennbar";
+"conf.high" = "Gut erkennbar";
 "diy.easy" = "Leicht machbar";
 "diy.moderate" = "Mit etwas Geschick";
 "diy.hard" = "Nur für Geübte";
@@ -217,10 +217,10 @@
 "quote.delete" = "Löschen";
 "quote.fair" = "Im üblichen Rahmen";
 "quote.fair.d" = "Der Preis passt zur Schätzung.";
-"quote.high" = "Etwas teuer";
-"quote.high.d" = "Frag nach, wofür der Aufpreis ist.";
-"quote.tooHigh" = "Deutlich zu teuer";
-"quote.tooHigh.d" = "Hol besser ein weiteres Angebot ein.";
+"quote.high" = "Etwas über der üblichen Spanne";
+"quote.high.d" = "Frag nach, wofür der Aufpreis ist, z. B. Notdienst oder bessere Teile.";
+"quote.tooHigh" = "Deutlich über der üblichen Spanne";
+"quote.tooHigh.d" = "Mögliche Gründe: Notdienst, schwer zugänglich, versteckter Schaden oder mehr Arbeit als auf dem Foto sichtbar. Frag nach und hol ein zweites Angebot ein.";
 "quote.suspiciouslyLow" = "Auffällig günstig";
 "quote.suspiciouslyLow.d" = "Frag nach, ob Anfahrt und Material enthalten sind.";
 "landlord.title" = "Schadensmeldung an den Vermieter";
@@ -237,7 +237,7 @@
 "cases.empty.title" = "Noch keine Projekte";
 "cases.empty.body" = "Fotografiere einen Schaden, dann begleitet dich Handfest bis zur Reparatur.";
 "row.done" = "%@ · %@";
-"ledger.saved" = "Durch Selbermachen gespart";
+"ledger.saved" = "Durch Selbermachen etwa gespart";
 "ledger.saved.sub" = "Gegenüber dem geschätzten Preis beim Fachbetrieb.";
 "ledger.fixed" = "Repariert";
 "ledger.diy" = "Selbst gemacht";
@@ -273,3 +273,28 @@
 "profile.redo" = "Fragebogen neu ausfüllen";
 "profile.reminder" = "Samstags an offene Projekte erinnern";
 "rem.weekly" = "Ein Projekt wartet noch. Schau kurz, was der nächste Schritt ist.";
+
+/* Runde 1 (Soll-Konzept) */
+"result.assumptions" = "Davon gehe ich aus";
+"result.assumptions.sub" = "Trifft etwas davon nicht zu, ändert sich der Preis. Frag den Betrieb genau danach.";
+"basis.area.unknown" = "Lage unbekannt";
+"basis.text" = "Preisstand %3$@ · %1$@ · %2$@. Übliche Preise für Privatkunden inkl. MwSt.";
+"basis.text.noRegion" = "Preisstand %2$@ · %1$@. Übliche Preise für Privatkunden inkl. MwSt.";
+"approx" = "etwa %@";
+"approx.short" = "etwa";
+"quote.item.callout" = "Anfahrt";
+"quote.item.labour" = "Arbeitszeit";
+"quote.item.material" = "Material";
+"quote.item.vat" = "Mehrwertsteuer";
+"quote.missing" = "Nicht im Angebot: %@. Frag nach, ob das noch dazukommt.";
+"quote.neutral" = "Handfest vermittelt keine Betriebe und verdient nichts an Handwerkern. Die Spanne ist eine Schätzung aus deinem Foto.";
+"quote.items.title" = "Was steht im Angebot?";
+"quote.items.footer" = "Hake ab, was ausdrücklich im Angebot steht. Dann siehst du, was fehlt.";
+"home.empty.hint" = "Tippe unten auf „Schaden fotografieren“";
+"report.title" = "Projekt als PDF";
+"report.sub" = "Foto, Schätzung, Annahmen, Angebote und Kosten auf einer Seite. Zum Weitergeben an Vermieter, Versicherung oder Betrieb.";
+"report.make" = "PDF erstellen";
+"report.share" = "PDF teilen";
+"report.date" = "Erfasst am %@";
+"report.estimate" = "Schätzung";
+"report.footer" = "Erstellt mit Handfest. Handfest vermittelt keine Betriebe.";

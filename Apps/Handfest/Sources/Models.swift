@@ -18,11 +18,43 @@ struct RepairAnalysis: Codable, Equatable {
     var questionsForPro: [String]
     var confidence: String
     var note: String
+    /// Wovon die Schätzung ausgeht (z. B. "1 Stunde Arbeit", "Standard-Armatur"). Ältere Einträge haben keine.
+    var assumptions: [String]
+    /// Was in einem seriösen Angebot für diesen Schaden stehen sollte (für "Das fehlt im Angebot").
+    var quoteItems: [String]
 
     enum CodingKeys: String, CodingKey {
         case isHomeIssue = "is_home_issue", issue, severity, ifYouWait = "if_you_wait", safety, trade
         case proCost = "pro_cost", proHours = "pro_hours", costParts = "cost_parts", diy, whoPays = "who_pays"
-        case questionsForPro = "questions_for_pro", confidence, note
+        case questionsForPro = "questions_for_pro", confidence, note, assumptions, quoteItems = "quote_items"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isHomeIssue = try c.decode(Bool.self, forKey: .isHomeIssue)
+        issue = try c.decode(Issue.self, forKey: .issue)
+        severity = try c.decode(String.self, forKey: .severity)
+        ifYouWait = try c.decodeIfPresent(String.self, forKey: .ifYouWait) ?? ""
+        safety = try c.decode(Safety.self, forKey: .safety)
+        trade = try c.decodeIfPresent(String.self, forKey: .trade) ?? ""
+        proCost = try c.decode(PriceEstimate.self, forKey: .proCost)
+        proHours = try c.decodeIfPresent(Double.self, forKey: .proHours) ?? 0
+        costParts = try c.decodeIfPresent([CostPart].self, forKey: .costParts) ?? []
+        diy = try c.decode(DIYPlan.self, forKey: .diy)
+        whoPays = try c.decodeIfPresent(String.self, forKey: .whoPays) ?? ""
+        questionsForPro = try c.decodeIfPresent([String].self, forKey: .questionsForPro) ?? []
+        confidence = try c.decodeIfPresent(String.self, forKey: .confidence) ?? "medium"
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        assumptions = try c.decodeIfPresent([String].self, forKey: .assumptions) ?? []
+        quoteItems = try c.decodeIfPresent([String].self, forKey: .quoteItems) ?? []
+    }
+
+    /// Mögliche Ersparnis durch Selbermachen als Spanne (nie eine genaue Zahl): Profi-Spanne minus eigene Kosten.
+    var savingsRange: (low: Double, high: Double)? {
+        let pro = proCost.normalized
+        let low = max(0, pro.low - max(diy.costLow, diy.costHigh))
+        let high = max(0, pro.high - min(diy.costLow, diy.costHigh))
+        return high > 0 ? (low, high) : nil
     }
 
     /// Brauchbar heißt: Problem erkannt und eine Kostenschätzung vorhanden.
@@ -159,6 +191,8 @@ struct Quote: Codable, Equatable, Hashable, Identifiable {
     var id = UUID()
     var company: String
     var amount: Double
+    /// Posten, die laut Nutzer im Angebot stehen. `nil` bei älteren Angeboten (dann keine Fehlt-Liste).
+    var included: [String]?
 }
 
 /// Ein Schaden mit Einschätzung und Fahrplan. Liegt nur auf dem iPhone.

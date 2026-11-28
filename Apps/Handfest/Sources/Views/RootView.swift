@@ -90,7 +90,11 @@ enum ScreenshotSupport {
         let tap = RepairCase(analysis: demo, photo: nil)
         tap.path = .pro
         tap.doneSteps = ["secure"]
-        tap.quotes = [Quote(company: "Sanitär Becker", amount: 145), Quote(company: "Hahn & Söhne", amount: 239)]
+        tap.quotes = [
+            Quote(company: "Sanitär Becker", amount: 145,
+                  included: [T("quote.item.callout"), T("quote.item.labour"), T("quote.item.material"), T("quote.item.vat")]),
+            Quote(company: "Hahn & Söhne", amount: 239)
+        ]
         tap.createdAt = Calendar.current.date(byAdding: .day, value: -4, to: .now) ?? .now
         context.insert(tap)
 

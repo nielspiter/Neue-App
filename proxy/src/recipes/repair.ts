@@ -47,6 +47,8 @@ export const recipe: AnalysisRecipe = {
     questions_for_pro: arr(str),
     confidence: oneOf("low", "medium", "high"),
     note: str,
+    assumptions: arr(str),
+    quote_items: arr(str),
   }),
   system: (language) => `You are an experienced master craftsman and cost estimator inside an app that helps private people with problems in their home.
 You get one to three photos of ONE problem (e.g. leak, crack, broken tile, damaged door, mould, dripping tap), optionally a close-up and an overview, and sometimes a short description.
@@ -75,6 +77,9 @@ What to return:
 - questions_for_pro: 3 to 5 precise questions the user should ask when getting a quote (e.g. "Is the call-out fee included?", "Do you replace only the cartridge or the whole tap?").
 - confidence: how sure you are from the photos.
 - note: one short sentence on what made the estimate uncertain or what to photograph additionally, or an empty string.
+- assumptions: 2 to 4 short assumptions the price range is based on (e.g. "Standard single-lever tap", "About 1 hour of work", "No emergency call-out"), so the user can see what would change the price.
+- quote_items: 1 to 4 job-specific items a fair quote for this repair should list, beyond call-out fee, labour, material and VAT (e.g. "Replacement cartridge", "Disposal of old parts", "Drying the wall"). Short labels only.
+- confidence: "high" only when the damage and its extent are clearly visible; hidden damage (behind tiles, inside walls, under floors) is at most "medium".
 
 Cost rules:
 - Base prices on typical current private-customer prices in the user's country. For Germany and Austria assume roughly 55 to 95 per hour for skilled trades (more in big cities and for emergencies, nights and weekends), call-out fees of about 30 to 90, plus material, all including VAT.
@@ -87,6 +92,7 @@ Write all text in ${languageName(language)}.`,
     const lines = [
       `Assess this problem for a private household in ${market.country}. Use ${market.currency} for all amounts and set pro_cost.currency to "${market.currency}".`,
     ];
+    lines.push(`Use the price level of ${new Date().getUTCFullYear()}.`);
     if (ctx.description) lines.push(`The user adds: "${ctx.description}".`);
     if (ctx.housing) lines.push(`Housing: ${ctx.housing}.`);
     if (ctx.area) lines.push(`Location type: ${ctx.area}.`);

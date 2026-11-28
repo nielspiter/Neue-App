@@ -40,7 +40,8 @@ struct CaseDetailView: View {
                     if isTenant && !item.isDone { LandlordCard(item: item, analysis: analysis) }
                     switch item.path {
                     case .pro:
-                        QuotesCard(item: item, estimate: analysis.proCost, onAdd: { showAddQuote = true })
+                        QuotesCard(item: item, estimate: analysis.proCost, expected: QuoteCheck.expectedItems(analysis),
+                                   onAdd: { showAddQuote = true })
                         questionsCard(analysis)
                     case .diy:
                         shoppingCard(analysis)
@@ -48,21 +49,23 @@ struct CaseDetailView: View {
                     case .open:
                         DIYComparison(analysis: analysis)
                     }
+                    ReportCard(item: item, analysis: analysis)
                     Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .contentMargins(.bottom, 72, for: .scrollContent)
         .screenBackground()
         .navigationTitle(T("case.title"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showAddQuote) {
-            AddQuoteSheet { quote in
+            AddQuoteSheet(expected: analysis.map(QuoteCheck.expectedItems) ?? []) { quote in
                 item.quotes.append(quote)
                 persist()
             }
-            .presentationDetents([.medium])
+            .presentationDetents([.large])
         }
         .sheet(isPresented: $showFinish) {
             FinishSheet(item: item) { cost in
@@ -71,7 +74,7 @@ struct CaseDetailView: View {
                 persist()
                 Haptics.success()
             }
-            .presentationDetents([.medium])
+            .presentationDetents([.large])
         }
     }
 
@@ -113,7 +116,7 @@ struct CaseDetailView: View {
                     .font(theme.font(.headline, weight: .bold)).foregroundStyle(theme.accent)
                 KeyValueRow(T("case.done.cost"), value: Euro.amount(item.finalCost, currency: analysis.proCost.currency))
                 if saved > 0 {
-                    KeyValueRow(T("case.done.saved"), value: Euro.amount(saved, currency: analysis.proCost.currency))
+                    KeyValueRow(T("case.done.saved"), value: Euro.approx(saved, currency: analysis.proCost.currency))
                 }
                 Button(T("case.reopen")) {
                     item.doneAt = nil
@@ -241,6 +244,7 @@ struct QuotesCard: View {
     @Environment(\.modelContext) private var context
     @Bindable var item: RepairCase
     let estimate: PriceEstimate
+    var expected: [String] = []
     let onAdd: () -> Void
 
     var body: some View {
@@ -257,6 +261,10 @@ struct QuotesCard: View {
             }
             Button(action: onAdd) { Label(T("quote.add"), systemImage: "plus") }
                 .buttonStyle(.secondary)
+            Label(T("quote.neutral"), systemImage: "hand.raised.square")
+                .font(theme.font(.caption))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -274,6 +282,13 @@ struct QuotesCard: View {
                 .font(theme.font(.caption, weight: .semibold)).foregroundStyle(tint)
             Text(verdict.detail).font(theme.font(.caption)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            let missing = QuoteCheck.missing(in: quote, expected: expected)
+            if !missing.isEmpty {
+                Label(T("quote.missing", missing.joined(separator: ", ")), systemImage: "questionmark.square.dashed")
+                    .font(theme.font(.caption, weight: .semibold))
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.vertical, 4)
         .contextMenu {
@@ -311,9 +326,12 @@ struct LandlordCard: View {
 /// Angebot eintragen.
 struct AddQuoteSheet: View {
     @Environment(\.dismiss) private var dismiss
+    /// Posten, die in einem Angebot stehen sollten; der Nutzer hakt ab, was drinsteht.
+    var expected: [String] = []
     let onSave: (Quote) -> Void
     @State private var company = ""
     @State private var amount: Double?
+    @State private var included: Set<String> = []
 
     var body: some View {
         NavigationStack {
@@ -325,6 +343,20 @@ struct AddQuoteSheet: View {
                 Section {
                     Text(T("quote.hint")).font(.footnote).foregroundStyle(.secondary)
                 }
+                if !expected.isEmpty {
+                    Section {
+                        ForEach(expected, id: \.self) { name in
+                            Toggle(name, isOn: Binding(
+                                get: { included.contains(name) },
+                                set: { on in if on { included.insert(name) } else { included.remove(name) } }
+                            ))
+                        }
+                    } header: {
+                        Text(T("quote.items.title"))
+                    } footer: {
+                        Text(T("quote.items.footer"))
+                    }
+                }
             }
             .navigationTitle(T("quote.add"))
             .navigationBarTitleDisplayMode(.inline)
@@ -332,7 +364,8 @@ struct AddQuoteSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        onSave(Quote(company: company.trimmingCharacters(in: .whitespaces), amount: amount ?? 0))
+                        onSave(Quote(company: company.trimmingCharacters(in: .whitespaces), amount: amount ?? 0,
+                                     included: expected.isEmpty ? nil : expected.filter { included.contains($0) }))
                         dismiss()
                     }
                     .disabled((amount ?? 0) <= 0)

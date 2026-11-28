@@ -11,7 +11,7 @@ oder ob sie eine Reparatur selbst schaffen.
 |---|---|
 | Bundle-ID | `com.nielspiter.handfest` |
 | Proxy-ID | `repair` (`proxy/src/recipes/repair.ts`) |
-| Abos | `handfest.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `handfest.premium.monthly` (6,99 €), `handfest.premium.weekly` (2,99 €) |
+| Abos | `handfest.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `handfest.premium.monthly` (6,99 €) (Wochenabo seit Runde 1 entfernt, Messlatte F5) |
 | Gratis | 2 Einschätzungen |
 | Aufbau | Menü klassisch, Fragebogen mit Balken, Zeilen, linksbündig, Fragen → Profil → App, Bezahlseite „Zeitleiste“, Analyse mit Scan-Strahl, Rahmen mit Ecken, Fahrplan als Stufen, Karten mit Schatten, kantige Knöpfe mit Verlauf |
 | Farben | Signal-Orange `#E2570F`, Bernstein `#F2A516` |
