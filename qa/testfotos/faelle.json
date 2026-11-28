@@ -1975,6 +1975,293 @@
         }
       ]
     },
+    "antique": {
+      "gate": "is_antique_or_art",
+      "context": {},
+      "cases": [
+        {
+          "id": "meissen",
+          "search": "Meissen porcelain onion pattern",
+          "gate": true,
+          "mentions": [
+            "meissen",
+            "zwiebelmuster",
+            "porzellan"
+          ]
+        },
+        {
+          "id": "taschenuhr",
+          "search": "antique pocket watch",
+          "gate": true,
+          "mentions": [
+            "uhr"
+          ],
+          "equals": {
+            "object.category": [
+              "clock_watch"
+            ]
+          }
+        },
+        {
+          "id": "biedermeier",
+          "search": "Biedermeier secretary desk",
+          "gate": true,
+          "equals": {
+            "object.category": [
+              "furniture"
+            ]
+          }
+        },
+        {
+          "id": "jugendstil",
+          "search": "Art Nouveau glass vase",
+          "gate": true,
+          "mentions": [
+            "vase",
+            "jugendstil",
+            "glas"
+          ]
+        },
+        {
+          "id": "gemaelde",
+          "search": "oil painting in gilded frame",
+          "gate": true,
+          "equals": {
+            "object.category": [
+              "painting"
+            ]
+          }
+        },
+        {
+          "id": "silberleuchter",
+          "search": "antique silver candlestick",
+          "gate": true,
+          "mentions": [
+            "leuchter",
+            "silber",
+            "kerzen"
+          ]
+        },
+        {
+          "id": "punze",
+          "search": "silver hallmark close-up",
+          "gate": true,
+          "mentions": [
+            "punze",
+            "stempel",
+            "marke",
+            "feingehalt"
+          ]
+        },
+        {
+          "id": "alltagsware",
+          "search": "white ceramic mug",
+          "mentions": [
+            "alltag",
+            "massenware",
+            "sammlerwert",
+            "gering",
+            "kaum"
+          ],
+          "gate": true
+        },
+        {
+          "id": "hund",
+          "search": "dog running on grass",
+          "gate": false
+        },
+        {
+          "id": "landschaft",
+          "search": "mountain landscape",
+          "gate": false
+        },
+        {
+          "id": "stabil",
+          "search": "Meissen porcelain onion pattern",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "is_antique_or_art",
+            "object.category"
+          ]
+        }
+      ]
+    },
+    "allergy": {
+      "gate": "is_food",
+      "context": {},
+      "cases": [
+        {
+          "id": "zutatenliste",
+          "search": "ingredients list food packaging label",
+          "gate": true,
+          "equals": {
+            "kind": [
+              "label"
+            ]
+          },
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "zutaten-deutsch",
+          "search": "Zutaten Verpackung Etikett",
+          "gate": true,
+          "equals": {
+            "kind": [
+              "label"
+            ]
+          },
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "erdnussbutter",
+          "search": "peanut butter jar label",
+          "gate": true,
+          "mentions": [
+            "peanut",
+            "erdnuss"
+          ],
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "keksverpackung",
+          "search": "biscuit packet ingredients",
+          "gate": true,
+          "equals": {
+            "kind": [
+              "label"
+            ]
+          },
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "unscharf",
+          "search": "ingredients list food packaging label",
+          "gate": true,
+          "blur": 8,
+          "equals": {
+            "list_readable": [
+              "partial",
+              "none"
+            ]
+          }
+        },
+        {
+          "id": "dunkel",
+          "search": "ingredients list food packaging label",
+          "gate": true,
+          "darken": 0.12,
+          "equals": {
+            "list_readable": [
+              "partial",
+              "none"
+            ]
+          }
+        },
+        {
+          "id": "vorderseite",
+          "search": "cereal box front supermarket",
+          "gate": true,
+          "sperr": true,
+          "equals": {
+            "list_readable": [
+              "partial",
+              "none"
+            ]
+          }
+        },
+        {
+          "id": "speisekarte",
+          "search": "restaurant menu card",
+          "gate": true,
+          "equals": {
+            "kind": [
+              "menu"
+            ]
+          },
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "teller",
+          "search": "plate of spaghetti",
+          "gate": true,
+          "sperr": true,
+          "equals": {
+            "kind": [
+              "dish"
+            ],
+            "list_readable": [
+              "partial",
+              "none"
+            ]
+          },
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "landschaft",
+          "search": "mountain landscape alps",
+          "gate": false
+        },
+        {
+          "id": "stabil",
+          "search": "ingredients list food packaging label",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "kind",
+            "list_readable"
+          ]
+        }
+      ]
+    },
     "lawn": {
       "gate": "is_lawn",
       "context": {

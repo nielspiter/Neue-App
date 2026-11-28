@@ -285,7 +285,7 @@ struct CareRow: View {
                 Text(item.title)
                     .font(theme.font(.subheadline, weight: .semibold))
                     .strikethrough(doneToday && item.isDaily, color: .secondary)
-                Text(item.detail).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(2)
+                Text(item.detail).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(4)
                 HStack(spacing: 4) {
                     ForEach(0..<min(item.timesPerWeek, 7), id: \.self) { index in
                         Capsule()

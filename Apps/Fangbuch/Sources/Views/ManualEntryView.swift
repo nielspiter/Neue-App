@@ -21,10 +21,13 @@ struct ManualEntryView: View {
     @State private var date = Date.now
     @State private var pickingSpecies = false
     @State private var prepared = false
+    @State private var rig = ""
+    @AppStorage(ClubRules.storageKey) private var clubRaw = ""
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
     private var outcome: RuleOutcome {
-        RuleCheck.evaluate(species: species, region: profile.region, date: date, length: .measured(length))
+        RuleCheck.evaluate(species: species, region: profile.region, date: date, length: .measured(length),
+                           club: clubRaw.isEmpty ? nil : ClubRules.rule(for: species))
     }
 
     var body: some View {
@@ -63,6 +66,7 @@ struct ManualEntryView: View {
                         Text(T("result.measure.value", CatchInsights.cm(length))).monospacedDigit()
                     }
                     BaitPicker(selection: $bait, baits: profile.orderedBaits)
+                    TextField(T("log.rig.placeholder"), text: $rig)
                     TextField(T("result.log.water.placeholder"), text: $water)
                         .textInputAutocapitalization(.words)
                     Picker(T("result.log.fate"), selection: $released) {
@@ -100,6 +104,7 @@ struct ManualEntryView: View {
         let record = CatchInsights.isNewRecord(species: species.title, lengthCm: length, among: catches)
         let item = Catch(analysis: .manual(species: species, name: species.title, lengthCm: length), region: profile.region,
                          lengthCm: length, measured: true, bait: bait, water: water, released: released, photo: nil, date: date)
+        item.rig = rig.trimmingCharacters(in: .whitespacesAndNewlines)
         context.insert(item)
         try? context.save()
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)

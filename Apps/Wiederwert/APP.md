@@ -10,7 +10,7 @@ Kleinanzeigen, eBay).
 |---|---|
 | Bundle-ID | `com.nielspiter.wiederwert` |
 | Proxy-ID | `resale` (`proxy/src/recipes/resale.ts`) |
-| Abos | `wiederwert.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `wiederwert.premium.monthly` (6,99 €), `wiederwert.premium.weekly` (2,99 €) |
+| Abos | `wiederwert.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wiederwert.premium.monthly` (6,99 €) |
 | Gratis | 3 Bewertungen |
 | Aufbau | Menü klassisch, Fragebogen mit Zähler und mittig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Stufen |
 | Farben | Violett `#5B3DF5`, Pink `#E0457B` |
@@ -33,3 +33,19 @@ Kleinanzeigen, eBay).
 
 ## Wünsche an den Kern
 - Keine.
+
+## Datenblatt (Messlatte 3.0, Punkt 4)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgenden Angaben übertragen. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Noch nicht am gebauten Stand geprüft (kein Aufruf vor der Zustimmung, keiner nach Ablehnung, keine Ortsangaben), deshalb A17 höchstens „teilweise“.
+
+| Angabe | Wann | An wen | Wofür |
+| --- | --- | --- | --- |
+| Fotos (1 bis 4, als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
+| Sprache und Land des iPhones (z. B. „de“, „DE“) | mit jeder Auswertung | Vermittler → KI-Dienst | Sprache der Antwort, Währung und Marktplätze |
+| Optionaler Text des Nutzers zum Foto | nur wenn eingetippt | Vermittler → KI-Dienst | Auswertung |
+| Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
+| Bevorzugte Marktplätze und Verkaufsziel aus dem Fragebogen (`preferred_markets`, `goal`) | mit jeder Auswertung | Vermittler → KI-Dienst | Empfehlung des Marktplatzes, Preisstrategie. Färbt das Urteil nicht über Echtheit oder Zustand |
+| Gemeinsamer App-Schlüssel, App-Kennung und eine zufällige Gerätekennung (`X-Device-Id`, Kern `DeviceID`) | mit jeder Auswertung | Vermittler | Zugang, Wahl des Rezepts, Missbrauchsgrenze. Laut Kern-Strang: zufällig, ohne Personenbezug, vom Vermittler nicht gespeichert; nur Schlüssel der Cloudflare-Begrenzung (Zähler ca. 1 Minute) |
+
+Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
+

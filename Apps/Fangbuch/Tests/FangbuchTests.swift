@@ -99,6 +99,8 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .measured(50.5)), .borderline)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .estimated(low: 47, mid: 52, high: 57)), .borderline)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .estimated(low: 40, mid: 45, high: 49)), .undersized)
+        // An estimate above the minimum size is never green.
+        XCTAssertEqual(verdict(.pike, .by, day(15, 11), .estimated(low: 60, mid: 64, high: 68)), .measure)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .unknown), .measure)
     }
 
@@ -117,6 +119,13 @@ final class FangbuchTests: XCTestCase {
         XCTAssertNotNil(RulesTables.table(for: .nw))
     }
 
+    func testExpiredTableGivesNoAnswer() throws {
+        let table = try XCTUnwrap(RulesTables.table(for: .by, now: day(1, 6, 2027)))
+        XCTAssertEqual(table.reviewBy, "31.12.2027")
+        XCTAssertNil(RulesTables.table(for: .by, now: day(1, 1, 2028)))
+        XCTAssertNil(RulesTables.table(for: .nw, now: day(1, 1, 2028)))
+    }
+
     func testNorthRhineWestphalia() {
         XCTAssertEqual(verdict(.zander, .nw, day(15, 4), .measured(60)), .closedSeason)
         XCTAssertEqual(verdict(.zander, .nw, day(15, 6), .measured(41)), .legal)
@@ -130,6 +139,18 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(verdict(.eel, .nw, day(15, 6), .measured(60)), .legal)
     }
 
+    func testLowerSaxony() {
+        XCTAssertEqual(verdict(.pike, .ni, day(1, 2), .measured(60)), .closedSeason)
+        XCTAssertEqual(verdict(.pike, .ni, day(16, 4), .measured(42)), .legal)
+        XCTAssertEqual(verdict(.zander, .ni, day(15, 6), .measured(34)), .undersized)
+        XCTAssertEqual(verdict(.asp, .ni, day(15, 6), .measured(60)), .protected)
+        // Eel 30 cm: undersized by the general 35 cm, but 28 cm applies in coastal districts.
+        XCTAssertEqual(verdict(.eel, .ni, day(15, 6), .measured(30)), .checkArea)
+        XCTAssertEqual(verdict(.brown_trout, .ni, day(1, 1), .measured(30)), .closedSeason)
+        XCTAssertEqual(verdict(.perch, .ni, day(1, 1), .unknown), .legal)
+        XCTAssertTrue(FishingRegion.ni.isVerified)
+    }
+
     func testUncertainSpeciesNeverGreen() {
         let low = RuleCheck.evaluate(species: .pike, confidence: "low", alternatives: [], region: .by,
                                      date: day(15, 11), length: .measured(64), calendar: calendar)
@@ -138,10 +159,13 @@ final class FangbuchTests: XCTestCase {
         let chub = RuleCheck.evaluate(species: .chub, confidence: "medium", alternatives: [.ide], region: .by,
                                       date: day(15, 3), length: .measured(35), calendar: calendar)
         XCTAssertEqual(chub.verdict, .confirmSpecies)
-        // Roach and rudd are both free: no extra step.
-        let roach = RuleCheck.evaluate(species: .roach, confidence: "medium", alternatives: [.rudd], region: .by,
-                                       date: day(15, 3), length: .measured(20), calendar: calendar)
-        XCTAssertEqual(roach.verdict, .legal)
+        // Even a well visible species needs confirmation before green.
+        let high = RuleCheck.evaluate(species: .roach, confidence: "high", alternatives: [], region: .by,
+                                      date: day(15, 3), length: .measured(20), calendar: calendar)
+        XCTAssertEqual(high.verdict, .confirmSpecies)
+        let confirmed = RuleCheck.evaluate(species: .roach, confidence: "confirmed", alternatives: [.rudd], region: .by,
+                                           date: day(15, 3), length: .measured(20), calendar: calendar)
+        XCTAssertEqual(confirmed.verdict, .legal)
         // A red verdict stays red.
         let closed = RuleCheck.evaluate(species: .pike, confidence: "low", alternatives: [], region: .by,
                                         date: day(1, 3), length: .measured(64), calendar: calendar)
@@ -149,6 +173,28 @@ final class FangbuchTests: XCTestCase {
         XCTAssertTrue(Verdict.closedSeason.suggestsRelease)
         XCTAssertFalse(Verdict.legal.suggestsRelease)
         XCTAssertFalse(Verdict.confirmSpecies.isGreen)
+    }
+
+    func testClubRuleStricterWins() {
+        var club = ClubRule()
+        club.minSizeCm = 60
+        // State says legal (min 50), club says 60: undersized by club rule.
+        let outcome = RuleCheck.evaluate(species: .pike, region: .by, date: day(15, 11), length: .measured(55),
+                                         club: club, calendar: calendar)
+        XCTAssertEqual(outcome.verdict, .undersized)
+        XCTAssertEqual(outcome.areaNote, "club.applied")
+        // A looser club rule never makes the state rule weaker.
+        club.minSizeCm = 30
+        XCTAssertEqual(RuleCheck.evaluate(species: .pike, region: .by, date: day(15, 11), length: .measured(45),
+                                          club: club, calendar: calendar).verdict, .undersized)
+        // Club closed season across the year end.
+        var season = ClubRule()
+        season.fromDay = 1; season.fromMonth = 12; season.toDay = 31; season.toMonth = 1
+        XCTAssertEqual(RuleCheck.evaluate(species: .perch, region: .by, date: day(10, 1), length: .measured(25),
+                                          club: season, calendar: calendar).verdict, .closedSeason)
+        XCTAssertEqual(RuleCheck.evaluate(species: .perch, region: .by, date: day(10, 3), length: .measured(25),
+                                          club: season, calendar: calendar).verdict, .legal)
+        XCTAssertTrue(ClubRule().isEmpty)
     }
 
     func testUpcomingSeasonEvents() {
@@ -229,7 +275,10 @@ final class FangbuchTests: XCTestCase {
         let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let analysis = try demo()
         let date = day(15, 11)
-        let item = Catch(analysis: analysis, region: .by, lengthCm: 45, measured: true, bait: .worm, water: "",
+        let unconfirmed = Catch(analysis: analysis, region: .by, lengthCm: 60, measured: true, bait: .worm, water: "",
+                                released: true, photo: nil, date: date)
+        XCTAssertEqual(unconfirmed.verdict, .confirmSpecies)
+        let item = Catch(analysis: analysis, species: .pike, region: .by, lengthCm: 45, measured: true, bait: .worm, water: "",
                          released: true, photo: nil, date: date)
         container.mainContext.insert(item)
         XCTAssertEqual(item.fishSpecies, .pike)

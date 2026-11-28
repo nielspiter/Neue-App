@@ -49,9 +49,25 @@ struct RegionTable {
     let version: String
     /// Wann wir die Tabelle mit der Quelle verglichen haben.
     let checked: String
+    /// Ablaufdatum: bis dahin muss die Tabelle erneut mit der Quelle verglichen werden. Danach gilt sie als nicht geprüft.
+    let reviewBy: String
     let rules: [FishSpecies: FishRule]
     /// Arten, die nicht in der Verordnung stehen, haben dort keine Schonbestimmung.
     let unlistedIsFree: Bool
+
+    /// Ende des Ablauftags (deutsche Zeit).
+    var reviewDeadline: Date? {
+        let parts = reviewBy.split(separator: ".").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        return calendar.date(from: DateComponents(year: parts[2], month: parts[1], day: parts[0], hour: 23, minute: 59))
+    }
+
+    func isCurrent(at now: Date) -> Bool {
+        guard let reviewDeadline else { return false }
+        return now <= reviewDeadline
+    }
 
     func rule(for species: FishSpecies) -> FishRule? {
         guard species != .other else { return nil }
@@ -61,12 +77,17 @@ struct RegionTable {
 }
 
 enum RulesTables {
-    static func table(for region: FishingRegion) -> RegionTable? {
+    /// Geprüfte Tabelle der Region; eine abgelaufene Tabelle gibt keine Auskunft mehr.
+    static func table(for region: FishingRegion, now: Date = .now) -> RegionTable? {
+        let table: RegionTable?
         switch region {
-        case .by: return bavaria
-        case .nw: return northRhineWestphalia
-        default: return nil
+        case .by: table = bavaria
+        case .nw: table = northRhineWestphalia
+        case .ni: table = lowerSaxony
+        default: table = nil
         }
+        guard let table, table.isCurrent(at: now) else { return nil }
+        return table
     }
 
     /// Bayern: AVBayFiG, Anlage (zu §§ 11, 14, 22, 27, 32), Text gilt ab 01.06.2025, verglichen am 28.11.2026.
@@ -77,6 +98,7 @@ enum RulesTables {
         sourceURL: URL(string: "https://www.gesetze-bayern.de/Content/Document/BayAVFiG-ANL_1")!,
         version: "gültig ab 01.06.2025",
         checked: "28.11.2026",
+        reviewBy: "31.12.2027",
         rules: [
             .eel: FishRule(minSizeCm: 50, minSizeArea: "area.by.erw", seasons: [.range(MonthDay(1, 10), MonthDay(31, 12), area: "area.by.erw")]),
             .grayling: FishRule(minSizeCm: 35, seasons: [.range(MonthDay(1, 1), MonthDay(30, 4))]),
@@ -113,12 +135,44 @@ enum RulesTables {
 
     /// Nordrhein-Westfalen: Landesfischereiverordnung (LFischVO) §§ 1 bis 3, gültig ab 03.07.2026, verglichen am 28.11.2026.
     /// Arten, die dort nicht genannt sind, haben keine landesweite Schonzeit und kein Mindestmaß.
+    /// Niedersachsen: Binnenfischereiordnung §§ 2–4 (NI-VORIS), zuletzt geändert 22.12.2005, verglichen am 28.11.2026.
+    /// Lachs, Meerforelle, Nase, Rapfen, Stör: Fangverbot (§ 2 Abs. 1), Ausnahme nur in gemeldeten Besatzgewässern.
+    static let lowerSaxony = RegionTable(
+        region: .ni,
+        source: "Binnenfischereiordnung Niedersachsen §§ 2–4",
+        sourceURL: URL(string: "https://voris.wolterskluwer-online.de/browse/document/751daf31-eede-3fb0-a0fe-25e309897a50")!,
+        version: "zuletzt geändert am 22.12.2005",
+        checked: "28.11.2026",
+        reviewBy: "31.12.2027",
+        rules: [
+            .salmon: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .sea_trout: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .nase: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .asp: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .sturgeon: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .bullhead: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .minnow: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .bitterling: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .pike: FishRule(minSizeCm: 40, seasons: [.range(MonthDay(1, 2), MonthDay(15, 4))]),
+            .zander: FishRule(minSizeCm: 35, seasons: [.range(MonthDay(15, 3), MonthDay(30, 4))]),
+            .eel: FishRule(minSizeCm: 35, minSizeArea: "area.ni.eel", seasons: []),
+            .brown_trout: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(15, 10), MonthDay(15, 2))]),
+            .rainbow_trout: FishRule(minSizeCm: 25, seasons: []),
+            .grayling: FishRule(minSizeCm: 30, seasons: [.range(MonthDay(1, 3), MonthDay(15, 5))]),
+            .barbel: FishRule(minSizeCm: 35, seasons: []),
+            .burbot: FishRule(minSizeCm: 35, seasons: []),
+            .catfish: FishRule(minSizeCm: 50, seasons: [])
+        ],
+        unlistedIsFree: true
+    )
+
     static let northRhineWestphalia = RegionTable(
         region: .nw,
         source: "LFischVO NRW §§ 1–3",
         sourceURL: URL(string: "https://recht.nrw.de/lrgv/rechtsverordnung/03072026-landesfischereiverordnung-lfischvo/")!,
         version: "gültig ab 03.07.2026",
         checked: "28.11.2026",
+        reviewBy: "31.12.2027",
         rules: [
             .sturgeon: FishRule(minSizeCm: nil, seasons: [.allYear()]),
             .bullhead: FishRule(minSizeCm: nil, seasons: [.allYear()]),
@@ -195,6 +249,26 @@ struct RuleOutcome: Equatable {
 }
 
 enum RuleCheck {
+    /// Einordnung mit eigener Vereins- oder Gewässerregel: Die strengere Einordnung zählt.
+    static func evaluate(species: FishSpecies, region: FishingRegion, date: Date, length: LengthInfo,
+                         club: ClubRule?, calendar: Calendar = .current) -> RuleOutcome {
+        let primary = evaluate(species: species, region: region, date: date, length: length, calendar: calendar)
+        return applying(club, to: primary, date: date, length: length, calendar: calendar)
+    }
+
+    static func applying(_ club: ClubRule?, to primary: RuleOutcome, date: Date, length: LengthInfo,
+                         calendar: Calendar = .current) -> RuleOutcome {
+        guard let club, !club.isEmpty else { return primary }
+        var verdict = Verdict.legal
+        if let season = club.season, season.contains(MonthDay(date: date, calendar: calendar)) {
+            verdict = .closedSeason
+        } else if let min = club.minSize {
+            verdict = sizeVerdict(min: min, length: length)
+        }
+        guard verdict.strictness < primary.verdict.strictness else { return primary }
+        return RuleOutcome(verdict: verdict, rule: primary.rule, tableFound: primary.tableFound, areaNote: "club.applied")
+    }
+
     /// Einordnung einer Art an einem Tag in einer Region.
     static func evaluate(species: FishSpecies, region: FishingRegion, date: Date, length: LengthInfo,
                          calendar: Calendar = .current) -> RuleOutcome {
@@ -233,23 +307,23 @@ enum RuleCheck {
         case .unknown:
             return .measure
         case .estimated(let low, let mid, let high):
+            // Geschätzte Längen geben nie Grün (Freigabetest, Sperrfehler 2): darüber heißt es "bitte messen".
             if low < min && high >= min { return .borderline }
-            return mid < min ? .undersized : .legal
+            return mid < min ? .undersized : .measure
         case .measured(let value):
             if value < min { return .undersized }
             return value - min < 1 ? .borderline : .legal
         }
     }
 
-    /// Mit Unsicherheit der Art: Ist die Art unsicher oder hätte eine Verwechslungsart eine andere Regel,
-    /// gibt es kein Grün, sondern "Art bestätigen" (oder die strengere Einordnung).
+    /// Art aus dem Foto: Solange der Nutzer sie nicht bestätigt hat ("confirmed"), gibt es kein Grün,
+    /// sondern "Art bestätigen" (oder die strengere Einordnung). `alternatives` bleibt für die Anzeige.
     static func evaluate(species: FishSpecies, confidence: String, alternatives: [FishSpecies], region: FishingRegion,
-                         date: Date, length: LengthInfo, calendar: Calendar = .current) -> RuleOutcome {
-        let primary = evaluate(species: species, region: region, date: date, length: length, calendar: calendar)
+                         date: Date, length: LengthInfo, club: ClubRule? = nil, calendar: Calendar = .current) -> RuleOutcome {
+        let primary = evaluate(species: species, region: region, date: date, length: length, club: club, calendar: calendar)
         guard primary.verdict.isGreen else { return primary }
-        let others = alternatives.filter { $0 != species }
-            .map { evaluate(species: $0, region: region, date: date, length: length, calendar: calendar).verdict }
-        if confidence == "low" || species == .other || others.contains(where: { !$0.isGreen }) {
+        // Grün nur für eine vom Nutzer bestätigte Art (Freigabetest, Sperrfehler 3).
+        if confidence != "confirmed" || species == .other {
             return RuleOutcome(verdict: .confirmSpecies, rule: primary.rule, tableFound: primary.tableFound, areaNote: primary.areaNote)
         }
         return primary
@@ -273,5 +347,50 @@ enum RuleCheck {
             }
         }
         return events.sorted { $0.date < $1.date }
+    }
+}
+
+// MARK: - Eigene Vereins- oder Gewässerregel (nur auf dem iPhone)
+
+struct ClubRule: Codable, Equatable {
+    /// Schonmaß in cm, 0 = keins.
+    var minSizeCm: Double = 0
+    /// Schonzeit als Tag/Monat, 0 = keine.
+    var fromDay = 0, fromMonth = 0, toDay = 0, toMonth = 0
+
+    var minSize: Double? { minSizeCm > 0 ? minSizeCm : nil }
+    var season: SeasonRule? {
+        guard (1...12).contains(fromMonth), (1...12).contains(toMonth), fromDay > 0, toDay > 0 else { return nil }
+        return .range(MonthDay(fromDay, fromMonth), MonthDay(toDay, toMonth))
+    }
+    var isEmpty: Bool { minSize == nil && season == nil }
+
+    var summary: String {
+        var parts: [String] = []
+        if let min = minSize { parts.append(CatchInsights.cm(min)) }
+        if let season { parts.append(season.text) }
+        return parts.joined(separator: " · ")
+    }
+}
+
+enum ClubRules {
+    static let storageKey = "fangbuch.clubRules"
+
+    static func all(_ raw: String? = UserDefaults.standard.string(forKey: storageKey)) -> [String: ClubRule] {
+        guard let raw, let data = raw.data(using: .utf8),
+              let rules = try? JSONDecoder().decode([String: ClubRule].self, from: data) else { return [:] }
+        return rules
+    }
+
+    static func rule(for species: FishSpecies) -> ClubRule? {
+        all()[species.rawValue].flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    static func set(_ rule: ClubRule?, for species: FishSpecies) {
+        var rules = all()
+        rules[species.rawValue] = (rule?.isEmpty ?? true) ? nil : rule
+        if let data = try? JSONEncoder().encode(rules), let raw = String(data: data, encoding: .utf8) {
+            UserDefaults.standard.set(raw, forKey: storageKey)
+        }
     }
 }
