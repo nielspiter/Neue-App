@@ -2,6 +2,17 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 20:25 Wien (Funktionsvergleich, Rundgang, Freigabesatz)
+- **Funktionsvergleich für alle Apps** (aa9p4i): Tabellen in `docs/branche/funktionen/`, je App ein Block
+  „Funktionsvergleich“ in `Apps/<App>/SOLL.md` bzw. `docs/soll/<App>.md`. Jeder Strang übernimmt die Punkte unter
+  „Ins Soll aufnehmen“ in sein Soll und baut sie. `docs/soll/Moebelwert.md` gilt als Zusatz zu Fundwert.
+  Spurenfrei muss sich im Einstieg klar von Menüwahl und Zutatenklar trennen (Regel 4.3). Lehren: `docs/ERKENNTNISSE.md`.
+- **Rundgang** (`qa/anfrage.txt`): neue Namen anhängen, die Zeile nicht ersetzen. Neue Anfragen warten jetzt, statt einen
+  laufenden Rundgang abzubrechen.
+- **Verdeckter Freigabe-Fotosatz** (13 Rezepte, verschlüsselt) läuft nur auf dem Test-Zweig 3eas0q; Ergebnisse nur als
+  Zahlen in `docs/qualitaet/ki-freigabe.md`.
+- Weitere Zusammenlegungen (Ernährung, Zutaten-Scanner, Stil) werden geprüft: **nichts davon umsetzen**, bis der Inhaber entschieden hat.
+
 ## 28.11.2026, 20:05 Wien (Vorgabe des Inhabers: nur Astra)
 - Für Verbesserung, Funktionalität, Bewertung und Kritik der Apps wird als OpenAI-Modell **nur gpt-6.2-astra** verwendet,
   nicht gpt-6.2-sol (keine stille Rückfall-Lösung). Gesamtdeckel 50 € im Monat; wenn er absehbar nicht reicht, früh melden.
