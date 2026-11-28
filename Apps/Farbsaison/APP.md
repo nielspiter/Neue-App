@@ -12,7 +12,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 | Ordner / Anzeigename | `Apps/Farbsaison` / „Farbsaison“ |
 | Bundle-ID | `com.nielspiter.farbsaison` |
 | Proxy-ID | `colortype` (`proxy/src/recipes/colortype.ts`) |
-| Abos | `farbsaison.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `farbsaison.premium.monthly` (5,99 €); kein Wochenabo |
+| Abos | `farbsaison.premium.yearly` (10,99 €, etwa 10 % unter Dressika 12,49 $/Jahr; 7 Tage gratis), `farbsaison.premium.monthly` (2,99 €); kein Wochenabo, kein Einmalkauf (Vorgabe des Inhabers) |
 | Gratis | 3 Selfie-Auswertungen; Typ, Palette, Tücher-Probe, Verlauf und Farbpass bleiben immer frei; abgelehnte Fotos zählen nicht |
 | Aufbau | Menü „Dock“ mit Mittelknopf, Fragebogen mit Balken, Kacheln, Titel links, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Auswertungen), Bezahlseite „Spotlight“, Analyse als Liste zum Abhaken, runder Rahmen, Fahrplan als Punkte-Leiste, Karten mit Rand, Knöpfe Kapsel mit Verlauf, Hintergrund schlicht, Schrift normal/fett |
 | Menü | Typ · Palette · Tücher-Probe · Verlauf · Profil |
@@ -69,7 +69,6 @@ Prüfung am gebauten Stand (kein Aufruf vor Zustimmung oder nach Ablehnung, kein
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/farbsaison/privacy.html`, Support-Adresse in `support.html` (Niels).
-- Jahrespreis gegen Dressika (12,49 $ für 12 Monate) abwägen (Niels).
 
 ## Wünsche an den Kern
 - ~~Zustimmung vor dem ersten Foto (A21)~~: kommt seit Kern-Runde 1 aus dem Kern.
