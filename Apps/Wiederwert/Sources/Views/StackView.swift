@@ -88,36 +88,33 @@ struct StackView: View {
     }
 
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             Text(items.isEmpty ? T("stack.hero.empty") : T("stack.hero.caption"))
-                .font(theme.font(.subheadline, weight: .semibold))
-                .foregroundStyle(theme.onAccent.opacity(0.85))
-            HStack(spacing: 0) {
-                ForEach([StackStatus.toCheck, .ready, .online], id: \.self) { status in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(count(status))").font(.system(size: 34, weight: .heavy, design: theme.fontDesign)).monospacedDigit()
-                        Text(status.title).font(theme.font(.caption)).opacity(0.85)
+                .font(theme.font(.subheadline, weight: .medium))
+                .foregroundStyle(.secondary)
+            if !items.isEmpty {
+                HStack(spacing: 0) {
+                    ForEach([StackStatus.toCheck, .ready, .online], id: \.self) { status in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(count(status))")
+                                .font(.system(size: 30, weight: .semibold, design: theme.fontDesign)).monospacedDigit()
+                                .foregroundStyle(status == .toCheck && count(status) > 0 ? Color.orange : Color.primary)
+                            Text(status.title).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .foregroundStyle(theme.onAccent)
             Button(action: onScan) {
                 Label(items.isEmpty ? T("stack.scan.first") : T("stack.scan.next"), systemImage: "camera.fill")
-                    .font(theme.font(.headline, weight: .bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(theme.onAccent, in: Capsule())
-                    .foregroundStyle(theme.accent)
             }
-            .buttonStyle(.plain)
-            Text(T("stack.hint")).font(theme.font(.caption)).foregroundStyle(theme.onAccent.opacity(0.85))
+            .buttonStyle(.primary)
+            Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(22)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.gradient, in: RoundedRectangle(cornerRadius: theme.cornerRadius + 8, style: .continuous))
-        .shadow(color: theme.accent.opacity(0.3), radius: 18, y: 10)
+        .cardSurface()
     }
 }
 

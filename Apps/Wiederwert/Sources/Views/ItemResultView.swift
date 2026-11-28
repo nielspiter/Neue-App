@@ -92,8 +92,8 @@ struct ItemResultView: View {
                     FakeChecklist()
                 }
                 if showPrice {
-                    VerdictCard(verdict: SellVerdict.judge(analysis))
                     priceCard
+                    VerdictCard(verdict: SellVerdict.judge(analysis))
                 }
                 ListingCheckCard(
                     analysis: analysis,
@@ -105,7 +105,6 @@ struct ItemResultView: View {
                     onChange: { showCorrection = true },
                     onCopied: markCopied
                 )
-                ConditionCard(condition: analysis.condition)
                 if showPrice {
                     SectionHeader(T("result.markets"))
                     MarketComparison(
@@ -230,22 +229,19 @@ struct ItemResultView: View {
 
     private var priceCard: some View {
         Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 PriceHero(estimate: analysis.price, caption: T("result.price"))
                 ConfidenceBadge(Selling.confidence(of: analysis), reason: Selling.confidenceReason(of: analysis), style: .meter)
-                PriceRangeBar(estimate: analysis.price, selected: analysis.price.price(for: strategy))
                 PriceStrategyPicker(estimate: analysis.price, selection: $strategy)
-                Text(strategy.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 Label(T("result.haggle",
                         Money.format(Selling.listingPrice(analysis, marketplace: platform.rawValue, strategy: strategy), currency: analysis.price.normalized.currency),
                         Money.format(Selling.acceptFrom(analysis, marketplace: platform.rawValue, strategy: strategy), currency: analysis.price.normalized.currency)),
                       systemImage: "arrow.left.arrow.right")
                     .font(theme.font(.footnote, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
-                Label(T("result.keep"), systemImage: "banknote")
-                    .font(theme.font(.footnote, weight: .medium))
-                    .fixedSize(horizontal: false, vertical: true)
                 ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
+                Text(T("result.keep")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 SourceNote(.estimated)
             }
         }
