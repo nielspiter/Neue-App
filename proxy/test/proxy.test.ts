@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanContext, handleAnalyze, type Env } from "../src/index.ts";
+import { cleanContext, handleAnalyze, modelFor, type Env } from "../src/index.ts";
 import type { VisionProvider, VisionRequest } from "../src/providers/types.ts";
 import { recipes } from "../src/recipes/registry.generated.ts";
 
@@ -132,4 +132,16 @@ test("nothing is written to the log, not even when the AI service fails", async 
     names.forEach((name, index) => { console[name] = originals[index]; });
   }
   assert.deepEqual(written, []);
+});
+
+test("model can be chosen per recipe, default stays otherwise", async () => {
+  assert.equal(modelFor(env, "gainplate"), "x");
+  assert.equal(modelFor(env, "gainplate", "big-model"), "big-model");
+  const chosen = { ...env, MODELS: '{"correction":"gpt-strong","gainplate":"bad model name!"}' };
+  assert.equal(modelFor(chosen, "correction", "big-model"), "gpt-strong");
+  assert.equal(modelFor(chosen, "gainplate"), "x");
+  assert.equal(modelFor({ ...env, MODELS: "not json" }, "correction"), "x");
+  const res = await handleAnalyze(req({ app: "correction", image }), chosen, new FakeProvider("{}"));
+  const body = (await res.json()) as { meta: { model: string } };
+  assert.equal(body.meta.model, "gpt-strong");
 });

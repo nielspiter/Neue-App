@@ -17,6 +17,8 @@ export interface Env {
   APP_SHARED_SECRET?: string;
   /** Not-Schalter: Rezepte (App-Kennungen), die gerade nichts auswerten, mit Komma getrennt; "*" = alle. */
   DISABLED_APPS?: string;
+  /** Modell je Rezept, als JSON: {"correction":"gpt-5.4"}. Fehlt ein Rezept, gilt das Standard-Modell. */
+  MODELS?: string;
   PER_DEVICE?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
 }
 
@@ -42,13 +44,30 @@ export function json(status: number, body: unknown): Response {
   });
 }
 
-export function makeProvider(env: Env): VisionProvider {
+/**
+ * Welches Modell wertet dieses Rezept aus? Reihenfolge: Einstellung `MODELS` (ohne neue App-Version änderbar),
+ * dann die Angabe im Rezept (`model`), sonst das Standard-Modell des Anbieters.
+ */
+export function modelFor(env: Env, app: string, recipeModel?: string): string {
+  const fallback = env.PROVIDER === "anthropic" ? env.ANTHROPIC_MODEL : env.OPENAI_MODEL;
+  if (env.MODELS) {
+    try {
+      const chosen = (JSON.parse(env.MODELS) as Record<string, unknown>)[app];
+      if (typeof chosen === "string" && /^[A-Za-z0-9._:-]{1,80}$/.test(chosen)) return chosen;
+    } catch {
+      // Kaputte Einstellung: lieber mit dem Standard weiterarbeiten als gar nicht.
+    }
+  }
+  return recipeModel && /^[A-Za-z0-9._:-]{1,80}$/.test(recipeModel) ? recipeModel : fallback;
+}
+
+export function makeProvider(env: Env, model?: string): VisionProvider {
   if (env.PROVIDER === "anthropic") {
     if (!env.ANTHROPIC_API_KEY) throw new ProviderError("missing_anthropic_key", false);
-    return new AnthropicProvider(env.ANTHROPIC_API_KEY, env.ANTHROPIC_MODEL);
+    return new AnthropicProvider(env.ANTHROPIC_API_KEY, model ?? env.ANTHROPIC_MODEL);
   }
   if (!env.OPENAI_API_KEY) throw new ProviderError("missing_openai_key", false);
-  return new OpenAIProvider(env.OPENAI_API_KEY, env.OPENAI_MODEL);
+  return new OpenAIProvider(env.OPENAI_API_KEY, model ?? env.OPENAI_MODEL);
 }
 
 /** Nur einfache Text-Werte, gekürzt, damit niemand den Proxy als freien Chat missbraucht. */
@@ -117,13 +136,16 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   if (typeof body.region === "string" && /^[A-Za-z]{2}$/.test(body.region)) context.region = body.region.toUpperCase();
 
   try {
-    const p = provider ?? makeProvider(env);
+    const model = modelFor(env, body.app, (recipe as { model?: string }).model);
+    const p = provider ?? makeProvider(env, model);
     const text = await p.analyze({
       system: `${recipe.system(language)}\n\n${COMMON_RULES}`,
       userText: recipe.userText(context, language) + correctionText(context),
       imagesBase64: images,
       schemaName: recipe.schemaName,
       schema: recipe.schema,
+      // Rezepte mit viel kleiner Schrift (Briefe, Schularbeiten, Zutatenlisten) können `detail: "high"` angeben.
+      detail: (recipe as { detail?: "auto" | "high" }).detail === "high" ? "high" : "auto",
     });
     let result: unknown;
     try {
@@ -132,7 +154,6 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
       return json(502, { error: "bad_model_output", retryable: true });
     }
     // Herkunft des Ergebnisses: Die App speichert sie mit dem Ergebnis auf dem Gerät.
-    const model = env.PROVIDER === "anthropic" ? env.ANTHROPIC_MODEL : env.OPENAI_MODEL;
     const recipeVersion = (recipe as { version?: string }).version ?? "1";
     return json(200, { result, provider: p.name, meta: { provider: p.name, model, recipe: `${body.app}@${recipeVersion}` } });
   } catch (err) {

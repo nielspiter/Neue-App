@@ -36,6 +36,9 @@ public struct ScanFlowConfig {
     /// Rezept im Vermittlungs-Dienst, falls die App mehrere Auswertungen hat (z. B. „Wert schätzen" und
     /// „Inserat schreiben"). `nil` = das Rezept mit der Kennung der App.
     public var recipeID: String?
+    /// Fotos schärfer hochladen (2048 statt 1280 Pixel). Einschalten, wenn kleine Schrift gelesen werden muss
+    /// (Briefe, Schularbeiten, Zutatenlisten, Etiketten).
+    public var sendsFineDetail: Bool
     /// Zusätzliche Angaben für die KI (z. B. Restkalorien des Tages).
     public var context: () -> [String: String]
 
@@ -50,6 +53,7 @@ public struct ScanFlowConfig {
         startsWithFrontCamera: Bool = false,
         isFreeOfCharge: Bool = false,
         recipeID: String? = nil,
+        sendsFineDetail: Bool = false,
         context: @escaping () -> [String: String] = { [:] }
     ) {
         self.title = title
@@ -62,6 +66,7 @@ public struct ScanFlowConfig {
         self.startsWithFrontCamera = startsWithFrontCamera
         self.isFreeOfCharge = isFreeOfCharge
         self.recipeID = recipeID
+        self.sendsFineDetail = sendsFineDetail
         self.context = context
     }
 }
@@ -338,7 +343,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         phase = .analyzing(images)
         task = Task { @MainActor in
             let started = Date()
-            let jpegs = images.compactMap { ImagePrep.uploadJPEG($0) }
+            let jpegs = images.compactMap { ImagePrep.uploadJPEG($0, fine: config.sendsFineDetail) }
             guard jpegs.count == images.count else {
                 phase = .failed(images, .unreadable)
                 return
