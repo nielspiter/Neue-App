@@ -101,7 +101,7 @@
 "home.evening" = "Good evening";
 "home.week" = "Your weekly goal";
 "home.week.done" = "Done! Everything else is a bonus.";
-"home.week.left" = "%d more leftover meal(s) this week";
+"home.week.left" = "%d to go this week";
 "home.free" = "%d free";
 "home.recent" = "Recently found";
 "next.label" = "Your next step";
