@@ -12,6 +12,8 @@ struct ProfileScreen: View {
     @AppStorage("gruen.rem.shopping") private var shoppingReminder = false
     @AppStorage("gruen.rem.blood") private var bloodReminder = false
     @AppStorage("gruen.bloodCheckDone") private var bloodCheckDone = false
+    @AppStorage(MealReminder.settingKey) private var mealReminder = false
+    @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
 
     private var shopWeekday: Int { OnboardingStore.load().int("shopDay") ?? 0 }
 
@@ -93,6 +95,8 @@ struct ProfileScreen: View {
                 Toggle(T("profile.rem.shopping"), isOn: $shoppingReminder)
                     .onChange(of: shoppingReminder) { _, on in Task { await updateShoppingReminder(on) } }
             }
+            Toggle(T("profile.rem.meal"), isOn: $mealReminder)
+                .onChange(of: mealReminder) { _, on in Task { await updateMealReminder(on) } }
             Toggle(T("profile.rem.blood"), isOn: $bloodReminder)
                 .onChange(of: bloodReminder) { _, on in Task { await updateBloodReminder(on) } }
         } header: {
@@ -122,6 +126,11 @@ struct ProfileScreen: View {
         await Reminders.scheduleWeekly(id: "gruen.shopping", weekday: dayBefore, hour: 19, title: "Grünteller", body: T("rem.shopping"))
     }
 
+    private func updateMealReminder(_ on: Bool) async {
+        if on, !(await Reminders.requestPermission()) { mealReminder = false }
+        await MealReminder.refresh(todayDates: plates.on(.now).map(\.date))
+    }
+
     private func updateBloodReminder(_ on: Bool) async {
         Reminders.cancel(["gruen.blood"])
         guard on else { return }
@@ -140,6 +149,7 @@ struct ProfileScreen: View {
         shoppingReminder = false
         bloodReminder = false
         bloodCheckDone = false
-        Reminders.cancel(["gruen.supplement", "gruen.shopping", "gruen.blood"])
+        mealReminder = false
+        Reminders.cancel(["gruen.supplement", "gruen.shopping", "gruen.blood", MealReminder.id])
     }
 }

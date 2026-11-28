@@ -34,7 +34,7 @@ alle veganen Spezial-Apps sind nur als Suchtreffer bekannt.
 
 „Wer vegan isst, sieht nach einer Woche mit Tellerfotos, welcher der sechs heiklen Nährstoffe am schwächsten
 erfasst ist, und bekommt einen konkreten Lebensmittel-Vorschlag dafür, ohne Gramm abzuwiegen und ohne Zahlenliste.“
-**Stärkste Alternative:** Cronometer kostenlos (genaue Werte, aber Abwiegen und Eintippen), und ganz ohne App: ein
+**Stärkste Alternative:** GapPlate (neu, gratis, gleiche Lücken-Idee, aber ohne belegtes Foto), Cronometer kostenlos (genaue Werte, aber Abwiegen und Eintippen), und ganz ohne App: ein
 B12-Präparat nach DGE-Rat plus Jodsalz, einmal im Jahr Blutwerte beim Hausarzt. Ehrlich: Für B12 und Jod ist die
 Alternative ohne App gleich gut; der Nutzen der App liegt bei Eisen, Calcium, Eiweiß und Omega-3 und im Überblick.
 Vorsprung ungeprüft, bis Menschen es bestätigt haben.
@@ -56,11 +56,27 @@ Vorsprung ungeprüft, bis Menschen es bestätigt haben.
 | --- | --- | --- | --- | --- |
 | Tagesziele je Nährstoff (`NutrientTargets.make`) | Gerät | DGE-Referenzwerte für die Nährstoffzufuhr, Eiweiß nach Körpergewicht | Nov 2026 | 30.11.2027 |
 | Lücken-Schließer mit Mengen (`GapFoods`) | Gerät | Bundeslebensmittelschlüssel (BLS), Durchschnittswerte | Nov 2026 | 30.11.2027 |
+| Eintragen ohne Foto (`QuickFoods`, 38 Lebensmittel je Portion) | Gerät | Bundeslebensmittelschlüssel (BLS), Durchschnittswerte; angereicherte Produkte nach typischen Packungsangaben | Nov 2026 | 30.11.2027 |
 | Küchen-Zusätze (`PlateExtra`: Jodsalz, angereicherter Drink, Leinöl) | Gerät | Packungs-Durchschnitt angereicherter Drinks, Jodsalz 20 µg/g bei rund 1,5 g | Nov 2026 | 30.11.2027 |
 | Nährwerte je Teller | KI-Schätzung | keine Tabelle, als „geschätzt“ mit Spanne gezeigt | laufend | – |
 
 Die Quellen sind aus dem Fachwissen eingetragen und noch nicht Zeile für Zeile gegen die Originaltabellen geprüft
 (offen für die nächste Runde). Nutzungsrecht: nur Durchschnittswerte, keine kopierte Tabelle.
+
+## 0b. Funktionsvergleich (Stand 2026-11-28, Runde 3)
+
+Ganze Tabelle: `docs/branche/funktionen/Gruenteller.md`. Neu: GapPlate und MyNutriTracker (beide 11/2026, gratis)
+treffen die Lücken-Idee fast wörtlich; die Lücken-Anzeige allein lässt sich nicht verkaufen. Bezahlt wird deshalb
+nur die Foto-Auswertung, Wochen-Ampel, Einkaufsliste, Ergänzungen und Eintragen ohne Foto bleiben frei.
+
+| Aus dem Vergleich | Stand | Beleg |
+| --- | --- | --- |
+| Kleine Suche über die geprüfte Tabelle | **gebaut** (Runde 3): „Ohne Foto eintragen“ → „In der Tabelle suchen“, 38 Lebensmittel mit Portion | Code; Foto `5b-ohne-foto` |
+| Mahlzeit in einem Satz beschreiben statt Foto | **gebaut** (Runde 3): Satz wird auf dem Gerät mit der Tabelle abgeglichen, keine KI, kostet keine Auswertung, Portionen je Zutat änderbar | Code, Test `testSentenceFindsFoodsFromTheTable`; Foto `5b-ohne-foto` |
+| Vitamin D als siebter Nährstoff | **geprüft, nicht als Licht**: kommt vor allem aus Sonnenlicht, kein Foto sagt etwas darüber; ein Licht würde Scheingenauigkeit erzeugen (A12). Stattdessen Satz im Profil bei den Ergänzungen mit DGE-Rat für den Winter | Code |
+| Pflanzen-Vielfalt je Woche als eine Zahl | **gebaut** (Runde 3): „N Pflanzen diese Woche“ oben auf der Wochen-Seite, aus erkannten Zutaten und Tabellen-Einträgen | Code, Test; Foto `3-woche` |
+| Erinnerung nennt die fehlende Mahlzeit | **gebaut** (Runde 3): Schalter im Profil; um 20:30 „Heute fehlt noch dein Mittagessen“, wird nach jedem Teller neu geplant | Code, Test `testMissingMealAndPlantVariety` |
+| Preis nur für Foto-Auswertung | Code: Gratis-Vergleich auf der Bezahlseite zeigt Ampel, Liste, Ergänzungen frei; Preishöhe legt App Store Connect fest (klein halten) | Code, Foto `8-bezahlseite` |
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -186,6 +202,7 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
 | 1 | 2026-11-28 | ca. 74 (Fassung 1.1) | App gebaut; erst Ergebnis, dann Bezahlseite; Angereichertes antippen; Teller ohne Foto wiederholen; falsche Zutat streichen |
 | 2 | 2026-11-28 | 87 (Fassung 1.2) | Bauvorgabe übernommen: Stufen statt Milligramm, Spanne und Sicherheit je Nährstoff, Grund „aus …“, Mischgerichte unsicherer, „fehlt noch“ je Licht, Küchen-Fragen (Jodsalz vorausgewählt), kein Wochenabo, Verlauf exportierbar, Quelle der Lebensmittel-Tabelle |
+| 3 | 2026-11-28 | nicht nach 3.0 bewertet (vorläufig höchstens 84) | Kern-Runde 1, Messlatte 3.0 (Freigabetest, Anspruch, Bedarfsblatt, Tabellen, Datenblatt), Funktionsvergleich: Eintragen ohne Foto per Satz oder Tabellen-Suche, Pflanzen-Vielfalt je Woche, Erinnerung mit fehlender Mahlzeit, Vitamin D geprüft (kein Licht), ehrlichere Speicher-Sätze |
 
 **Nächste Runde:** Zutat ergänzen und neu auswerten (P5, A11); Datenschutz-Satz direkt vor der Kamera (A17, besser im
 Kern); Bildschirmfotos der neuen Fassung prüfen; Testfotos gegen das Rezept (Stufe 2).

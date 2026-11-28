@@ -383,7 +383,8 @@ struct PlateResultView: View {
             confidence: analysis.confidence,
             veganStatus: analysis.veganStatus,
             photo: ImagePrep.thumbnailJPEG(image),
-            swaps: analysis.swaps
+            swaps: analysis.swaps,
+            plantNames: analysis.items.filter { !removedItems.contains($0.id) }.map(\.name)
         )
         context.insert(plate)
         try? context.save()
@@ -411,7 +412,8 @@ struct PlateDetailView: View {
     /// Gleichen Teller noch einmal eintragen, ohne neues Foto und ohne neue Auswertung (spart eine Gratis-Analyse).
     private func eatAgain() {
         context.insert(Plate(name: plate.name, amounts: plate.amounts, confidence: plate.confidence,
-                             veganStatus: plate.veganStatus, photo: plate.photo, swaps: plate.swaps))
+                             veganStatus: plate.veganStatus, photo: plate.photo, swaps: plate.swaps,
+                             plantNames: plate.plantNames, source: plate.source))
         try? context.save()
         Haptics.success()
         withAnimation(.spring) { again = true }
