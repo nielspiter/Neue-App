@@ -241,3 +241,17 @@ final class ConsentAndConfigTests: XCTestCase {
         XCTAssertEqual(config.aiService, .openAI)
     }
 }
+
+final class CoreTextTests: XCTestCase {
+    func testAppCanSetOwnWording() {
+        let standard = CoreText.current("consent.agree")
+        XCTAssertFalse(standard.isEmpty)
+        CoreText.overrides = ["consent.agree": "Passt, los geht's", "consent.send.title": "Auswertung durch %@"]
+        XCTAssertEqual(CoreText.current("consent.agree"), "Passt, los geht's")
+        XCTAssertEqual(L("consent.send.title", "OpenAI"), "Auswertung durch OpenAI")
+        CoreText.overrides = [:]
+        XCTAssertEqual(CoreText.current("consent.agree"), standard)
+        XCTAssertEqual(LayoutVariants(paywall: .comparison).resolvedConsent, .cards)
+        XCTAssertEqual(LayoutVariants(paywall: .comparison, consent: .panel).resolvedConsent, .panel)
+    }
+}
