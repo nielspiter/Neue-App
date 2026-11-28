@@ -1,4 +1,4 @@
 # Welche Apps soll die Qualitätsprüfung (Rundgang im Simulator) prüfen? App-Namen mit Leerzeichen oder „alle“.
 # Eine Änderung dieser Datei startet den Lauf. Sparsam nutzen: es gibt nur 5 Mac-Server für alle Abläufe.
 # Neue Namen anhängen, die Zeile nicht ersetzen. Laufende Rundgänge warten (seit 5733333).
-Verkaufsklar Wiederwert Restlos Gruenteller Bauchgefuehl
+Verkaufsklar Wiederwert Restlos Gruenteller Bauchgefuehl Leichtraum

@@ -19,7 +19,7 @@
 "scan.step.4" = "Checking how comparable the photo is …";
 "scan.extra.close" = "Optional: close-up";
 "scan.extra.close.hint" = "Only mouth and paper, same light. Makes the estimate more precise.";
-"scan.consentNote" = "Your photo shows your face. It is only used to judge tooth colour, never to identify you, and is not stored by the AI service afterwards.";
+"scan.consentNote" = "Your photo shows your face. It is only assessed for tooth colour, not to identify you. We do not store it or use it for training; the AI service may briefly retain requests for abuse checks.";
 "kt.consent.title" = "Before you smile: where your photo goes";
 "kt.consent.send.title" = "For the estimate your photo goes to %@";
 "kt.consent.send.detail" = "Only to estimate tooth colour, encrypted through our relay service at Cloudflare, without location or camera data. Only language and country are sent along, nothing from your answers. We don't store the photo or use it for training; the AI service may keep requests briefly for abuse checks.";
@@ -252,10 +252,6 @@
 "paywall.headline" = "Compare as often as you like";
 "paywall.sub" = "Unlimited estimates for your comparison photos. Everything else stays free.";
 "paywall.b.scans" = "Shade estimates";
-"paywall.b.history" = "History and side-by-side comparison";
-"paywall.b.diary" = "Stain diary and brushing streak";
-"paywall.b.dentist" = "Dentist reminder";
-"paywall.b.export" = "Export as table";
 "badge.first_smile" = "Starting point";
 "badge.first_smile.d" = "First photo saved";
 "badge.paper_pro" = "Paper pro";
@@ -285,3 +281,4 @@
 "intro.4.title" = "Smile broadly";
 "intro.4.detail" = "Look straight into the camera until your upper front teeth are fully visible.";
 "intro.go" = "Open camera";
+"paywall.b.trend" = "Comparison with your last photo after every shot";

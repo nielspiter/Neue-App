@@ -1,0 +1,250 @@
+/* Allgemein */
+"common.close" = "Schließen";
+"next.label" = "Als Nächstes";
+
+/* Menü */
+"tab.home" = "Heute";
+"tab.spaces" = "Räume";
+"tab.progress" = "Erfolge";
+"tab.profile" = "Profil";
+
+/* Fragebogen */
+"q.welcome.title" = "Mehr Platz, mehr Ruhe im Kopf";
+"q.welcome.sub" = "Leichtraum macht aus einem Foto einen ruhigen Ausmist-Plan.";
+"q.welcome.b1" = "Fotografiere ein Zimmer, einen Schrank oder eine Ecke.";
+"q.welcome.b2" = "Für jedes Ding eine Hilfsfrage. Du entscheidest, was bleibt.";
+"q.welcome.b3" = "Kurze Blöcke mit Uhr statt eines ganzen Wochenendes.";
+"q.goal.title" = "Warum möchtest du ausmisten?";
+"q.goal.space" = "Mehr Platz";
+"q.goal.calm" = "Mehr Ruhe im Kopf";
+"q.goal.moving" = "Umzug steht an";
+"q.goal.time" = "Weniger Zeit mit Aufräumen";
+"q.minutes.title" = "5 Minuten, 15 Minuten oder eine Stunde?";
+"q.minutes.sub" = "Kurze Blöcke schafft man auch an vollen Tagen.";
+"q.minutes.5" = "5 Minuten";
+"q.minutes.5.sub" = "Ein Fach, eine Schublade";
+"q.minutes.15" = "15 Minuten";
+"q.minutes.15.sub" = "Empfohlen: spürbar und machbar";
+"q.minutes.60" = "Eine Stunde";
+"q.minutes.60.sub" = "Für einen ganzen Schrank oder ein Regal";
+"q.finish" = "Meinen Ausmist-Plan zeigen";
+
+/* Plan nach dem Fragebogen */
+"intro.title" = "So wird es leichter";
+"intro.sub" = "Ein Foto, eine kleine Aufgabe, und jeden Tag etwa %d Minuten. Mehr braucht es nicht.";
+"intro.s1" = "Foto von einer Ecke";
+"intro.s1.d" = "Zimmer, Schrank, Schreibtisch oder Keller. Klein anfangen ist erlaubt.";
+"intro.s2" = "Vier Stapel";
+"intro.s2.d" = "Für jedes Ding eine Hilfsfrage und ein Vorschlag. Entscheiden tust du.";
+"intro.s3" = "%d-Minuten-Blöcke";
+"intro.s3.d" = "Uhr starten, Schritte abhaken, fertig. Pausentage sind erlaubt.";
+"intro.s4" = "Vorher und Nachher";
+"intro.s4.d" = "Am Ende ein zweites Foto: du siehst, was sich verändert hat.";
+"intro.note" = "Das Foto und deine Angaben (Ziel, Zeit pro Block) werden zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Räume, Fotos und Pläne bleiben auf deinem iPhone.";
+"intro.cta" = "Los geht's";
+
+/* Kamera */
+"scan.title" = "Raum fotografieren";
+"scan.tip.1" = "Stell dich in die Tür oder etwas zurück, damit alles drauf ist.";
+"scan.tip.2" = "Schranktüren und Schubladen öffnen.";
+"scan.tip.3" = "Bitte ohne Personen und ohne private Unterlagen fotografieren.";
+"scan.step.1" = "Erkenne den Raum";
+"scan.step.2" = "Teile in Zonen";
+"scan.step.3" = "Sammle Hilfsfragen";
+"scan.step.4" = "Plane kurze Blöcke";
+"scan.describe" = "Optional: Was stört dich hier am meisten?";
+"scan.after.title" = "Nachher-Foto";
+"scan.after.tip.1" = "Am besten von derselben Stelle wie beim ersten Foto.";
+"scan.after.tip.2" = "Das Nachher-Foto zählt nicht als Gratis-Analyse.";
+"scan.after.step.1" = "Vergleiche mit vorher";
+"scan.after.step.2" = "Bewerte den neuen Stand";
+
+/* Kisten */
+"decision.keep" = "Behalten";
+"decision.sell" = "Verkaufen";
+"decision.donate" = "Spenden";
+"decision.trash" = "Weg";
+"decision.keep.done" = "Ist an seinem Platz";
+"decision.sell.done" = "Ist verkauft";
+"decision.donate.done" = "Ist gespendet";
+"decision.trash.done" = "Ist entsorgt";
+
+/* Ergebnis */
+"result.zones" = "Zonen";
+"result.tasks" = "Dein Plan, Zone für Zone";
+"result.tasks.total" = "bis %d Min.";
+"result.items" = "Was liegt hier?";
+"result.items.hint" = "Du entscheidest. Der gestrichelte Rahmen ist nur ein Vorschlag.";
+"result.start" = "Erste Aufgabe starten (%d Min.)";
+"result.later" = "Später, Plan ist gespeichert";
+"result.none.title" = "Kein Raum erkannt";
+"result.none.body" = "Fotografiere ein Zimmer, einen Schrank oder eine Ecke mit Dingen.";
+"result.none.retake" = "Neues Foto";
+"task.meta" = "%@ · %@";
+"task.mark" = "Als erledigt markieren";
+"item.undo" = "Wieder offen";
+
+/* Nachher */
+"after.left" = "Was noch übrig ist";
+"after.left.note" = "Diese Aufgaben stehen jetzt in deinem Plan.";
+"after.done" = "Fertig";
+"compare.before" = "Vorher";
+"compare.after" = "Nachher";
+"compare.a11y" = "Vergleich vorher und nachher. Zum Verschieben wischen.";
+
+/* Heute */
+"home.next" = "Dein Block für heute";
+"home.next.again" = "Heute schon geschafft. Noch einer?";
+"home.next.meta" = "%@ · %@";
+"home.next.start" = "%d Minuten starten";
+"home.streak" = "%d Tage";
+"home.streak.a11y" = "Serie: %d Tage in Folge";
+"home.first.title" = "Fang mit einer Ecke an";
+"home.first.sub" = "Ein Foto genügt. Du bekommst einen Plan mit kurzen Blöcken.";
+"home.free" = "Noch %d Gratis-Analysen";
+"home.new.title" = "Nächsten Raum angehen";
+"home.new.sub" = "Alle Blöcke erledigt. Welche Ecke ist als Nächstes dran?";
+"home.after.title" = "%@: Zeit fürs Nachher-Foto";
+"home.after.sub" = "Alle Blöcke sind erledigt. Ein Foto zeigt dir, was du geschafft hast.";
+"home.inprogress" = "In Arbeit";
+"home.why" = "Dein Warum: %@";
+"stat.letgo" = "Dinge losgelassen";
+"stat.minutes" = "Minuten ausgemistet";
+"stat.finished" = "Räume fertig";
+
+/* Uhr */
+"timer.ready" = "Bereit";
+"timer.running" = "Läuft";
+"timer.paused" = "Pause";
+"timer.steps" = "Schritte";
+"timer.hint" = "Wenn die Zeit um ist, darfst du aufhören. Fertig ist besser als perfekt.";
+"timer.start" = "%d Minuten starten";
+"timer.skip" = "Schon erledigt";
+"timer.pause" = "Pause";
+"timer.resume" = "Weiter";
+"timer.finish" = "Block abschließen";
+"timer.close" = "Schließen";
+"timer.rem" = "Zeit ist um. Hake ab, was du geschafft hast.";
+"timer.done.title" = "Block geschafft!";
+"timer.done.sub" = "Das zählt für deine Serie. Morgen geht es weiter.";
+"timer.done.next" = "Morgen oder gleich, ganz wie du willst.";
+"timer.done.after" = "Alle Blöcke erledigt. Mach jetzt das Nachher-Foto!";
+
+/* Räume */
+"spaces.open" = "In Arbeit";
+"spaces.done" = "Fertig";
+"spaces.empty.title" = "Noch kein Raum";
+"spaces.empty.body" = "Fotografiere eine Ecke, die dich stört. Daraus wird dein erster Plan.";
+"spaces.row.done" = "Geschafft · %d Dinge losgelassen";
+"spaces.row.done.named" = "%@ · %d Dinge losgelassen";
+"space.progress" = "%d %% erledigt";
+"space.view" = "Ansicht";
+"space.tasks" = "Aufgaben";
+"space.boxes" = "Stapel";
+"space.after" = "Nachher-Foto machen";
+"space.after.again" = "Neues Nachher-Foto";
+"space.after.delete" = "Nur das Nachher-Foto löschen";
+"space.delete" = "Raum löschen";
+"space.delete.confirm" = "Raum mit Fotos und Plan löschen?";
+"space.share" = "Liste der Stapel teilen";
+
+/* Erfolge */
+"progress.letgo" = "Losgelassen";
+"progress.week" = "Blöcke diese Woche";
+"progress.journey" = "Deine Ausmist-Reise";
+"progress.gallery" = "Vorher und Nachher";
+"progress.badges" = "Abzeichen";
+"progress.j.block.cta" = "Block starten";
+"progress.j.photo" = "Erstes Foto";
+"progress.j.photo.d" = "Eine Ecke fotografieren und den Plan bekommen.";
+"progress.j.block" = "Erster Block";
+"progress.j.block.d" = "Uhr starten und eine Aufgabe erledigen.";
+"progress.j.ten" = "10 Dinge losgelassen";
+"progress.j.ten.d" = "Verkauft, gespendet oder entsorgt und abgehakt.";
+"progress.j.after" = "Erster Raum fertig";
+"progress.j.after.d" = "Mit dem Nachher-Foto siehst du den Unterschied.";
+"progress.j.streak" = "Sieben Tage in Folge";
+"progress.j.streak.d" = "Jeden Tag ein kurzer Block, und es wird zur Gewohnheit.";
+"progress.j.hundred" = "100 Dinge losgelassen";
+"progress.j.hundred.d" = "Spürbar mehr Platz in deinem Zuhause.";
+
+/* Abzeichen */
+"badge.first_space" = "Erster Blick";
+"badge.first_space.d" = "Den ersten Raum fotografiert.";
+"badge.first_session" = "Losgelegt";
+"badge.first_session.d" = "Den ersten Block geschafft.";
+"badge.sessions_10" = "Dranbleiber";
+"badge.sessions_10.d" = "Zehn Blöcke geschafft.";
+"badge.letgo_25" = "Kistenpacker";
+"badge.letgo_25.d" = "25 Dinge losgelassen.";
+"badge.letgo_100" = "Federleicht";
+"badge.letgo_100.d" = "100 Dinge losgelassen.";
+"badge.space_done" = "Vorher, nachher";
+"badge.space_done.d" = "Einen Raum mit Nachher-Foto abgeschlossen.";
+"badge.streak_7" = "Eine Woche dran";
+"badge.streak_7.d" = "Sieben Tage in Folge ausgemistet.";
+
+/* Profil */
+"profile.section" = "Ausmisten";
+"profile.reminder" = "Tägliche Erinnerung";
+"profile.reminder.time" = "Uhrzeit";
+"profile.hour" = "%d:00 Uhr";
+"profile.session" = "Länge eines Blocks";
+"profile.minutes" = "%d Minuten";
+"profile.redo" = "Fragebogen neu beantworten";
+"profile.footer" = "Die Blocklänge änderst du über den Fragebogen.";
+"rem.daily" = "Eine kleine Aufgabe wartet. Dein Warum: %@";
+
+/* Bezahlseite */
+"paywall.headline" = "Dein ganzes Zuhause, Raum für Raum";
+"paywall.sub" = "Unbegrenzt Räume auswerten und Schritt für Schritt leichter werden.";
+"paywall.b.scans" = "Räume auswerten";
+"paywall.b.boxes" = "Hilfsfragen und vier Stapel";
+"paywall.b.timer" = "Blöcke mit Uhr und Schritten";
+"paywall.b.streak" = "Serie, Erinnerung und Vorher/Nachher";
+
+/* Beispiel-Daten für Bildschirmfotos */
+"seed.desk" = "Schreibtisch";
+
+/* Zustimmung */
+
+/* Runde 2 */
+"q.goal.guests" = "Gäste ohne Stress";
+"privacy.sentence" = "Das Foto und deine Angaben (Ziel, Zeit pro Block) werden zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Räume, Fotos und Pläne bleiben auf deinem iPhone.";
+"result.now" = "Jetzt dran";
+"result.none.too_dark" = "Das Foto ist zu dunkel. Mach bitte Licht an und versuch es noch einmal.";
+"result.none.too_close" = "Das Foto ist zu nah. Geh ein paar Schritte zurück, damit die ganze Ecke drauf ist.";
+"result.none.blurry" = "Das Foto ist unscharf. Halte das iPhone kurz ruhig.";
+"result.none.no_room" = "Hier ist kein Raum und kein Schrank zu sehen. Fotografiere eine Ecke mit Dingen.";
+"task.why" = "Warum zuerst: %@";
+"task.own" = "eigene Aufgabe";
+"task.add" = "Eigene Aufgabe";
+"task.add.placeholder" = "Was willst du erledigen?";
+"task.add.save" = "Speichern";
+"task.add.cancel" = "Abbrechen";
+"task.remove" = "Aufgabe streichen";
+"time.range" = "etwa %d bis %d Min.";
+"time.single" = "etwa %d Min.";
+"item.unsure" = "nicht sicher erkannt";
+"item.hint" = "Vorschlag: %@, %@";
+"item.worth" = "Könnte sich lohnen, genauer ansehen";
+"item.suggested.a11y" = "Vorschlag der App";
+"zone.now" = "Jetzt dran";
+"zone.other" = "Weitere";
+"zone.rename" = "Zone umbenennen";
+"after.title" = "Das hat sich verändert";
+"after.finished" = "%@ ist geschafft!";
+"after.changes" = "Auf dem Nachher-Foto";
+"home.welcomeback" = "Schön, dass du da bist. Heute zählt.";
+"stat.tasksdone" = "Aufgaben erledigt";
+"stat.decided" = "Dinge entschieden";
+"spaces.row.zone" = "Jetzt dran: %@";
+"progress.streak" = "Tage am Stück (Pausentag erlaubt)";
+"export.open" = "Noch offen (%d)";
+"paywall.b.keep" = "Deine Räume bleiben immer offen, auch ohne Abo";
+"consent.note" = "Bitte möglichst keine Personen oder privaten Dokumente fotografieren. Leichtraum braucht nur den Raum.";
+"timer.read" = "Schritte vorlesen";
+"grow.title" = "Wird jeden Tag leichter";
+"grow.letgo" = "%lld Dinge weg";
+"grow.empty" = "Nach deinem ersten Block wächst hier jeden Tag ein Balken.";
+"grow.sub" = "%lld Ausmist-Tage, zusammen %lld Minuten";

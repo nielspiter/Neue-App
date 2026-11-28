@@ -4,11 +4,11 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 76 von 100 (genau 76,5
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `d2b2797` (App-Code `7c716c1`, 19:56 UTC) · 13 Bildschirmfotos, 9 davon neuer als der Code (20:25 UTC); „Am Wasser“, Rekorde und zwei Fragebogen-Fotos sind älter und zählen nicht für Runde 2
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `4e88726` (App-Code `968d5ee`, 20:36 UTC) · 13 Bildschirmfotos, 6 davon neuer als der Code (20:55 UTC: Begrüßung, Region, Fangkarte hell und dunkel, Fangbuch hell und dunkel); Profil, Bezahlseite, Plan und Zustimmung sind von 20:25 UTC, „Am Wasser“ und Rekorde älter
 
-Zweite Prüfung (erste: 71,8 am Stand `03cc531`). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+Dritte Prüfung (erste: 71,8 am Stand `03cc531`, zweite: 79,5 am Stand `d2b2797`). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
 
-**Geprüfte Punktzahl (F3.0): 79,5 von 100** · Teil A 31,4 (33 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 30,6 (26 von 34)
+**Geprüfte Punktzahl (F3.0): 80,7 von 100** · Teil A 31,4 (33 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 31,8 (27 von 34)
 
 | Freigabe nach 3.0 | Stand |
 | --- | --- |
@@ -18,12 +18,12 @@ Zweite Prüfung (erste: 71,8 am Stand `03cc531`). „Erfüllt“ nur mit Foto od
 | Datenblatt in `APP.md` | vorhanden und stimmig mit `Models.swift:148` (Bundesland, Zielfische), am gebauten Stand noch nicht geprüft |
 | Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
 
-**Behoben und belegt:** Bei geschätzter Länge steht „Bitte nachmessen. Grün gibt es nur mit selbst gemessener Länge“ (Foto, Tests `testBavariaPike`, `testUncertainSpeciesNeverGreen`). „Gut erkennbar“ statt „Sicher erkannt“. Tabelle mit Quelle, Prüfdatum und Ablauf 31.12.2027 im Profil (Foto, `testExpiredTableGivesNoAnswer`). Begrüßung nennt „geprüft: Bayern und NRW“. Datenschutz-Satz nennt Bundesland und Zielfische. Zustimmung mit Namen des KI-Dienstes (Foto). „Abo verwalten oder kündigen“ im Profil (Foto). Bezahlseite mit ehrlicher Tabelle, Preis und Abbuchungstag.
+**Behoben und belegt:** Bei geschätzter Länge steht „Bitte nachmessen. Grün gibt es nur mit selbst gemessener Länge“ (Foto, Tests `testBavariaPike`, `testUncertainSpeciesNeverGreen`). „Gut erkennbar“ statt „Sicher erkannt“. Tabelle mit Quelle, Prüfdatum und Ablauf 31.12.2027 im Profil (Foto, `testExpiredTableGivesNoAnswer`). Begrüßung nennt „geprüft: Bayern, Niedersachsen, NRW“ (Niedersachsen neu, mit Quelle, Ablaufdatum und `testLowerSaxony`). Dunkle Ansicht jetzt gut lesbar („Schließen“, „Art stimmt“, „Andere Art wählen“, Foto). Datenschutz-Satz nennt Bundesland und Zielfische. Zustimmung mit Namen des KI-Dienstes (Foto). „Abo verwalten oder kündigen“ im Profil (Foto). Bezahlseite mit ehrlicher Tabelle, Preis und Abbuchungstag.
 
 **Die drei wichtigsten Mängel**
 1. Der Freigabe-Lauf fehlt. Die Regeln rechnet das Gerät inzwischen vorsichtig, aber ob die KI Arten verwechselt (Zander und Barsch, Bachforelle und Meerforelle) und was dann auf der Karte steht, ist nie mit echten Fotos gemessen. Das Ergebnis im Foto ist ein Beispiel. Bis dahin bleibt A12 teilweise.
-2. Der Knopf „Fang fotografieren“ verdeckt weiter Zeilen in Fangbuch, Rekorde und Profil, und auf der Fangkarte ist „Schonmaß 50 cm“ vom unteren Knopf abgeschnitten, also genau die wichtigste Zahl. Dunkle Ansicht: „Schließen“, „Art stimmt“ und „Andere Art wählen“ sind dunkelgrün auf Schwarz kaum lesbar (A19 teilweise).
-3. Regeln nur für 2 von 16 Bundesländern; für alle anderen ist die App ein Fangbuch ohne Ampel. Das ist ehrlich gesagt, begrenzt aber den Nutzen und sollte im Store-Text stehen. Bezahlfoto zeigt „3 Tage“, das Rezept 7 Tage.
+2. Der Knopf „Fang fotografieren“ verdeckt weiter Zeilen in Fangbuch und Profil (Behebung liegt im Kern und ist noch nicht im Sammelzweig). Auf der Fangkarte steht „Schonmaß 50 cm“ im Foto genau an der Kante der unteren Leiste und ist nur halb zu sehen; die wichtigste Zahl sollte ohne Scrollen ganz sichtbar sein (A19 teilweise).
+3. Regeln nur für 3 von 16 Bundesländern; für alle anderen ist die App ein Fangbuch ohne Ampel. Das ist ehrlich gesagt, begrenzt aber den Nutzen und sollte im Store-Text stehen. Bezahlfoto zeigt „3 Tage“, das Rezept 7 Tage.
 
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Fangbuch“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 24. Gruppe der Messlatte: B6.
@@ -232,9 +232,13 @@ Maßband; daneben die Angel App (Schonzeiten aller Länder, ohne Foto und ohne F
 | Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablaufdatum |
 | --- | --- | --- | --- | --- | --- |
 | Bayern | AVBayFiG, Anlage (gesetze-bayern.de) | amtliches Werk, frei (§ 5 UrhG) | Bayern; Gebietsregeln Donau / Elbe-Rhein-Weser als „Gewässer prüfen“ | gültig ab 01.06.2025, geprüft 28.11.2026 | 31.12.2027 |
+| Niedersachsen | Binnenfischereiordnung §§ 2–4 (NI-VORIS, nicht das Verkündungsblatt) | amtliches Werk, frei (§ 5 UrhG) | Niedersachsen; Aal 28 cm in Küstenkreisen als „Gewässer prüfen“; Besatz-Ausnahme bei Lachs, Meerforelle, Nase, Rapfen, Stör nicht abgebildet (streng: geschont) | zuletzt geändert 22.12.2005, geprüft 28.11.2026 (Fassungsdatum auf den Seiten widersprüchlich) | 31.12.2027 |
 | Nordrhein-Westfalen | LFischVO §§ 1–3 (recht.nrw.de) | amtliches Werk, frei (§ 5 UrhG) | NRW; Rheinhauptstrom und Äschenstrecken als „Gewässer prüfen“ | gültig ab 03.07.2026, geprüft 28.11.2026 | 31.12.2027 |
 
 Nach dem Ablaufdatum gibt die App für diese Region „nicht geprüft“ aus (Code und Test `testExpiredTableGivesNoAnswer`).
+
+Baden-Württemberg und Hessen: amtliche Portale (landesrecht-bw.de, rv.hessenrecht.hessen.de) waren aus der Arbeitsumgebung
+nicht erreichbar (28.11.2026); bleiben „nicht geprüft“, bis die Texte gelesen sind.
 
 ## 11. Verlauf der Runden
 
