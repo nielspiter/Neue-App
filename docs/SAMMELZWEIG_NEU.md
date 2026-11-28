@@ -2,6 +2,17 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 22:20 Wien (Messlatte 3.2 nach dem iPhone-Test des Inhabers)
+- **Messlatte 3.2** (`docs/MESSLATTE.md`). Neue Sperrpunkte für jede App:
+  - **Nr. 24 Direktvergleich mit der allgemeinen KI:** zehn typische Fotos durch die App und durch ChatGPT oder Claude.
+    Die App muss in 8 von 10 gleich gut oder besser sein und darf an keiner Aufgabe scheitern, die ihr Name verspricht.
+  - **Nr. 26** Das Rezept darf die KI nicht auf einen Aufgabentyp einengen.
+  - **Nr. 27** Alle Muss-Funktionen des Branchenführers aus `docs/branche/funktionen/<App>.md` in brauchbarem Umfang plus
+    zwei eigene („eng bleiben die Aussagen, breit wird das Werkzeug“).
+  - **Nr. 28** Sichtbar eigener Aufbau: Hauptbildschirm und Weg zum Ergebnis folgen der Aufgabe der App, nicht dem Baukasten.
+- Neu: `docs/KOMPROMISS.md`, `docs/PORTFOLIO.md` (Vorschlag an den Inhaber, **noch nicht entschieden**: Pilot Wiederwert, dann Habgut).
+- Das Foto-Modell (bisher gpt-5.4-mini) macht der Kern je Rezept wählbar, der Test-Strang vergleicht. **App-Stränge stellen nichts selbst um.**
+
 ## 28.11.2026, 21:20 Wien (Zutatenklar, Apple-Abläufe)
 - Zutatenklar (Proxy-Rezept `halal`) ist im Sammelzweig. Der Proxy wird mit diesem Stand neu veröffentlicht.
 - `apple-setup.yml` und `asc-abos.yml` starten bei push nur noch auf dem Sammelzweig; Einmischen in App-Zweige startet sie nicht mehr.
