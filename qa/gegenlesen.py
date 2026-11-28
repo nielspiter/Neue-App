@@ -10,10 +10,10 @@ Austausch in Runden: Liegt eine Datei aus docs/qualitaet/gegenlesen/ bei (frühe
 das Modell als Erwiderung. Höchstens drei Runden je Thema; Schluss, sobald kein Einwand mit Gewicht "hoch" mehr kommt.
 Aufruf: python3 qa/gegenlesen.py   (braucht OPENAI_API_KEY). Kostenbremse: höchstens MAX_AUFTRAEGE je Lauf.
 """
-import datetime, json, os, sys, urllib.error, urllib.request
+import datetime, json, os, re, sys, urllib.error, urllib.request
 
-MAX_AUFTRAEGE = 6
-MAX_ZEICHEN = 120000
+MAX_AUFTRAEGE = 8
+MAX_ZEICHEN = 160000
 MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra"), "gpt-6.2-sol"]
 STUFE = os.environ.get("GEGENLESE_STUFE", "xhigh")
 PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0)}
@@ -61,6 +61,44 @@ Kein Lob, keine Höflichkeitsformeln.
 """
 
 
+BEWERTUNG = """Du bist ein unabhängiger, sehr kritischer Gutachter. Ein kleines Team baut rund 30 iPhone-Apps nach dem
+Muster "Foto rein, KI-Einschätzung raus". Du bekommst die gesammelten Konzepte, Arbeitsanweisungen und das
+Projektwissen. Bewerte jedes Dokument und darin jeden größeren Abschnitt mit: gut / mittel / schlecht / überholt /
+doppelt. Begründe in ein bis zwei Sätzen und sage, was zu tun ist (behalten, kürzen, zusammenführen mit ..., streichen,
+neu schreiben). Suche besonders: Widersprüche zwischen den Dokumenten, Regeln, die niemand prüfen kann, Stellen, die
+nur gut klingen, fehlende Entscheidungen, und was ein Agent beim Arbeiten wirklich braucht, aber nicht findet.
+Antworte auf Deutsch, einfache Sprache, Markdown:
+## Gesamturteil in fünf Sätzen
+## Bewertung je Dokument und Abschnitt (Tabelle: Dokument, Abschnitt, Urteil, Grund, was tun)
+## Widersprüche zwischen den Dokumenten
+## Was fehlt
+## Vorschlag für eine schlankere Ordnung der Unterlagen (welche Dokumente es geben sollte, was in welches gehört)
+## Die zehn Änderungen mit der größten Wirkung, im Wortlaut wo möglich
+Kein Lob ohne Grund, keine Höflichkeitsformeln.
+"""
+
+APPS = """Du bist ein unabhängiger, sehr kritischer Gutachter für App-Geschäftsideen. Ein kleines Team baut iPhone-Apps
+nach dem Muster "Foto rein, KI-Einschätzung raus" (Abo oder Einmalkauf, deutscher Markt zuerst, kleines Budget). Du
+bekommst mehrere App-Konzepte (Soll-Konzepte) und, falls beigelegt, eine Rangliste nach Zahlungsbereitschaft. Prüfe je
+App: 1. Kann ein Foto die versprochene Entscheidung überhaupt tragen? 2. Wer zahlt wofür, wie oft, und warum nicht
+einfach eine allgemeine KI oder eine Gratis-App nehmen? 3. Der gefährlichste Fehler der App. 4. Ist der behauptete
+Vorsprung echt und prüfbar? 5. Abo, Einmalkauf oder gar nicht bauen? Dann vergleiche die Apps untereinander.
+Antworte auf Deutsch, einfache Sprache, Markdown:
+## Urteil je App (Tabelle: App, trägt das Foto?, wer zahlt wofür, gefährlichster Fehler, Vorsprung echt?, Zahlmodell,
+Urteil: bauen / verkleinern / zusammenlegen mit ... / zurückstellen, wichtigste Änderung am Konzept)
+## Deine Rangfolge dieser Apps nach Erfolgsaussicht, mit je einem Satz Begründung
+## Wo du der beigelegten Rangliste widersprichst (falls vorhanden)
+## Die drei Apps, die du zuerst mit echten Menschen prüfen würdest, und die genaue Prüffrage
+Kein Lob, keine Höflichkeitsformeln. Wo du etwas nicht wissen kannst, sage es.
+"""
+
+
+def sauber(t):
+    """Keine persönlichen Angaben an den Dienst schicken."""
+    t = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[E-Mail entfernt]", t)
+    return re.sub(r"\bNiels\b", "der Inhaber", t)
+
+
 def frage(text):
     letzter = None
     # Erst das stärkste Modell mit hoher Denkstufe, dann ohne diese Angabe (falls die Schnittstelle sie ablehnt),
@@ -91,13 +129,19 @@ def main():
     for z in zeilen:
         name, _, rest = z.partition(":")
         # Liegt eine frühere Kritik oder Stellungnahme bei, ist es eine Erwiderungs-Runde.
-        name, text = name.strip(), (ERWIDERUNG if "qualitaet/gegenlesen/" in rest else AUFTRAG)
+        name = name.strip()
+        if name.startswith("apps"):
+            text = APPS
+        elif name.startswith("gesamt"):
+            text = BEWERTUNG
+        else:
+            text = ERWIDERUNG if "qualitaet/gegenlesen/" in rest else AUFTRAG
         for pfad in rest.split():
             if not os.path.exists(pfad):
                 print("fehlt:", pfad, file=sys.stderr)
                 continue
             text += f"\n\n# Datei {pfad}\n\n" + open(pfad, encoding="utf-8").read()
-        text = text[:MAX_ZEICHEN]
+        text = sauber(text)[:MAX_ZEICHEN]
         modell, antwort, usage = frage(text)
         ein, aus = PREISE.get(modell.split(" ")[0], (8.0, 40.0))
         kosten = usage.get("prompt_tokens", 0) / 1e6 * ein + usage.get("completion_tokens", 0) / 1e6 * aus
