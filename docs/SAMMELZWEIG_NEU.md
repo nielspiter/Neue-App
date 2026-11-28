@@ -2,6 +2,11 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 20:00 Wien (27 statt 30 Apps)
+- **Zusammenlegung** (Entscheidung des Inhabers, `docs/EINREICHEN.md`): Verkaufsklar nimmt Wiederwert („Wert schätzen“)
+  und Kaufradar („Angebot prüfen“) als Bereiche auf; Fundwert nimmt Möbelwert („Möbel“) auf. 27 Apps.
+- OpenAI-Guthaben ist aufgeladen, Deckel 50 € im Monat. KI-Testläufe trotzdem sparsam.
+
 ## 28.11.2026, 20:00 Wien (Kern-Runde 2, Teil 1 und 2)
 - Beispielpreise auf der Bezahlseite bei `-showPaywall YES` (A3/A4 an Fotos prüfbar).
 - Test-Schalter `-qaPhoto` (Beispielfoto statt Kamera) und `-qaDateOffset` (`CoreClock.now`) für den Test-Strang.
