@@ -71,7 +71,7 @@ direkt neben dem eigenen Gesicht vergleichen kann.
 - **A14 Nächster Schritt:** z. B. „Mach morgen ein zweites Selfie am Fenster, dann ist dein Typ bestätigt“ oder „Probier diese drei Farben zuerst“.
 - **A15 Verlauf und Erinnerung:** Liste der Selfies mit Licht-Angabe; Erinnerung an das Bestätigungs-Selfie. Kein künstlicher Dauer-Takt.
 - **A16 Mehr als ChatGPT:** feste Paletten, Farbabstand und Tücher-Probe auf dem Gerät; Palette als Bild.
-- **A17 Ehrlicher Datenschutz-Satz vor dem ersten Selfie:** „Dein Selfie wird zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf dem iPhone.“
+- **A17 Ehrlicher Datenschutz-Satz vor dem ersten Selfie:** Satz nach Messlatte 2.2 („von uns nicht gespeichert, nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten“), ergänzt um das Mitsenden der Fragebogen-Antworten.
 - **A18 Fragebogen kurz:** nur Fragen, die das Ergebnis ändern (gefärbtes Haar, Naturton, Bräune).
 - **A20, B3.3:** keine Note für den Menschen, 16+.
 - **B3.1 Aufnahme-Schablone mit Licht-Tipp:** Gesichtsrahmen und Lichtprüfung (P1, P6).
