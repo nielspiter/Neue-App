@@ -21,6 +21,7 @@ fi
 
 files=$(git diff --name-only "$base" HEAD)
 if echo "$files" | grep -qE '^(Packages/|scripts/|\.github/workflows/(ci|screenshots)\.yml)'; then all; fi
-echo "$files" | grep -E '^Apps/[^/]+/' | cut -d/ -f2 | sort -u \
-  | while read -r app; do [ -f "Apps/$app/project.yml" ] && echo "$app"; done \
+# Ohne geänderte App eine leere Liste ausgeben (kein Fehler).
+{ echo "$files" | grep -E '^Apps/[^/]+/' || true; } | cut -d/ -f2 | sort -u \
+  | while read -r app; do if [ -n "$app" ] && [ -f "Apps/$app/project.yml" ]; then echo "$app"; fi; done \
   | jq -R . | jq -cs .
