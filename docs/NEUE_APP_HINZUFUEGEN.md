@@ -195,7 +195,7 @@ Fotos nachträglich umsortieren oder ergänzen, Vorher-Foto als Überlagerung in
 
 | Was | Wie |
 | --- | --- |
-| Bezahlseite mit Preis im Foto | Geschieht von selbst: Bei `-showPaywall YES` zeigt die Seite Beispielpreise (29,99 € Jahr mit der Testlänge aus `trialDays` des Rezepts, Standard 7 Tage, und 4,99 € Monat, falls angelegt), wenn Apple im Simulator keine Abos liefert. Darunter steht „Beispielpreise“. Kaufen geht damit nicht. |
+| Bezahlseite mit Preis im Foto | Geschieht von selbst: Bei `-showPaywall YES` zeigt die Seite Beispielpreise (29,99 € Jahr mit der Testlänge aus `trialDays` des Rezepts, Standard 7 Tage, und 4,99 € Monat, falls angelegt; eigene geplante Preise mit `SubscriptionConfig(…, sampleYearlyPrice: 19.99, sampleMonthlyPrice: 2.99)`), wenn Apple im Simulator keine Abos liefert. Darunter steht „Beispielpreise“. Kaufen geht damit nicht. |
 | Foto statt Kamera im Simulator | Startargument `-qaPhoto <Name>`: Bild aus der App (Bilder-Katalog oder Dateiname) oder vollständiger Dateipfad; mehrere mit Komma. Zustimmung und Foto-Prüfung laufen wie echt. Nur in Debug-Builds. |
 | „Heute“ verschieben | Startargument `-qaDateOffset <Tage>`. Wirkt überall, wo die App `CoreClock.now` statt `Date()` benutzt (Serien und Abzeichen des Kerns tun das schon). Apps stellen ihre eigenen Stellen selbst um. Nur in Debug-Builds. |
 | Datenschutz-Sätze | `scripts/check_strings.py` warnt bei Sätzen wie „Alles bleibt auf deinem iPhone“. Richtig ist: „Ergebnisse und Verlauf bleiben auf deinem iPhone“, das Foto geht zur Auswertung an den KI-Dienst. |
