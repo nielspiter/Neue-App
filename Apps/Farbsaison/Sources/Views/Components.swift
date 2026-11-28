@@ -54,29 +54,6 @@ struct SwatchGrid: View {
     }
 }
 
-/// Benannte Farben (Make-up, Haar) als Liste mit Farbfeld.
-struct NamedSwatchRow: View {
-    @Environment(\.theme) private var theme
-    let swatch: Swatch
-    var note: String? = nil
-    var onTap: ((UInt32) -> Void)? = nil
-
-    var body: some View {
-        HStack(spacing: 12) {
-            if let value = swatch.value {
-                SwatchView(color: value, name: swatch.name, size: 36, onTap: onTap == nil ? nil : { onTap?(value) })
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(swatch.name).font(theme.font(.subheadline, weight: .semibold))
-                if let note, !note.isEmpty {
-                    Text(note).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-    }
-}
-
 /// Merkmal als Skala zwischen zwei Polen (z. B. kühl – warm) mit Markierung.
 struct TraitScale: View {
     @Environment(\.theme) private var theme
@@ -115,33 +92,6 @@ struct TraitScale: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title): \(value)")
-    }
-}
-
-/// Urteil als farbiges Abzeichen.
-struct VerdictBadge: View {
-    @Environment(\.theme) private var theme
-    let verdict: Verdict
-    var large = false
-
-    static func tint(_ verdict: Verdict, theme: Theme) -> Color {
-        switch verdict {
-        case .great: return theme.accent
-        case .good: return .green
-        case .careful: return .orange
-        case .avoid: return .red
-        }
-    }
-
-    private var tint: Color { Self.tint(verdict, theme: theme) }
-
-    var body: some View {
-        Label(verdict.title, systemImage: verdict.symbol)
-            .font(theme.font(large ? .headline : .caption, weight: .semibold))
-            .padding(.horizontal, large ? 14 : 8)
-            .padding(.vertical, large ? 8 : 4)
-            .foregroundStyle(tint)
-            .background(tint.opacity(0.12), in: Capsule())
     }
 }
 
@@ -297,17 +247,41 @@ struct ShownColor: Identifiable {
     var id: UInt32 { value }
 }
 
-/// Tücher-Probe: eine Farbe wie ein Tuch unter das eigene Gesicht legen und zwischen Palette und
-/// Meide-Farben wechseln. So sieht man selbst, welche Farbe das Gesicht frischer wirken lässt.
+/// Tücher-Probe: eine Farbe wie ein Tuch unter das eigene Gesicht legen und zwischen eigener Palette,
+/// Nachbartyp und Meide-Farben wechseln. Läuft ganz auf dem iPhone, ohne Netz und ohne KI.
 struct DrapeView: View {
+    enum Choice: String, CaseIterable, Identifiable {
+        case own, neighbour, avoid
+        var id: String { rawValue }
+    }
+
     @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
     let image: UIImage
     let type: SeasonType
-    @State private var showAvoid = false
+    var neighbour: SeasonType? = nil
+    @State private var choice: Choice = .own
     @State private var selected: UInt32?
 
-    private var colors: [UInt32] { showAvoid ? type.avoid : type.palette }
+    private var sets: [Choice] { neighbour == nil ? [.own, .avoid] : Choice.allCases }
+    private var colors: [UInt32] {
+        switch choice {
+        case .own: return type.palette
+        case .neighbour: return neighbour?.palette ?? type.palette
+        case .avoid: return type.avoid
+        }
+    }
     private var current: UInt32 { selected ?? colors[0] }
+    private var distance: (nearest: UInt32, stage: DistanceStage) { DistanceStage.evaluate(current, against: type) }
+
+    private func title(_ value: Choice) -> String {
+        switch value {
+        case .own: return T("drape.own")
+        case .neighbour: return neighbour?.title ?? T("drape.own")
+        case .avoid: return T("drape.avoid")
+        }
+    }
 
     var body: some View {
         Card(padding: 14) {
@@ -332,20 +306,32 @@ struct DrapeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("drape.a11y", ColorMath.word(current)))
-                Picker(T("drape.title"), selection: $showAvoid) {
-                    Text(T("drape.palette")).tag(false)
-                    Text(T("drape.avoid")).tag(true)
+                Picker(T("drape.title"), selection: $choice) {
+                    ForEach(sets) { Text(title($0)).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                .onChange(of: showAvoid) { _, _ in selected = nil }
+                .onChange(of: choice) { _, new in
+                    selected = nil
+                    if new == .neighbour { Achievements.mark(Achievements.neighbourKey, context: context, badges: badges) }
+                }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
-                            SwatchView(color: color, size: 40, marked: color == current) { selected = color }
+                            SwatchView(color: color, size: 40, marked: color == current) {
+                                selected = color
+                                Achievements.mark(Achievements.drapeKey, context: context, badges: badges)
+                            }
                         }
                     }
                     .padding(.vertical, 2)
                 }
+                HStack(spacing: 8) {
+                    SwatchView(color: distance.nearest, size: 22)
+                    Text(T("drape.distance", distance.stage.title)).font(theme.font(.footnote, weight: .semibold))
+                    Spacer(minLength: 0)
+                    Label(T("label.measured"), systemImage: "ruler").font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
             }
         }
     }

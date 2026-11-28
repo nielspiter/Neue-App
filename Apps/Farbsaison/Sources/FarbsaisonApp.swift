@@ -25,7 +25,7 @@ struct FarbsaisonApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: [TypeReading.self, GarmentCheck.self])
+        .modelContainer(for: TypeReading.self)
     }
 }
 
@@ -33,20 +33,28 @@ struct FarbsaisonApp: App {
 @MainActor
 enum Achievements {
     static let sharedKey = "farbsaison.shared"
+    static let drapeKey = "farbsaison.drapeUsed"
+    static let neighbourKey = "farbsaison.neighbourCompared"
 
-    static func evaluate(readings: [TypeReading], checks: [GarmentCheck], badges: BadgeStore) {
-        badges.evaluate("first_reading", when: !readings.isEmpty)
-        badges.evaluate("shared", when: UserDefaults.standard.bool(forKey: sharedKey))
-        badges.evaluate("first_check", when: !checks.isEmpty)
-        badges.evaluate("checks_10", when: checks.count >= 10)
-        badges.evaluate("finds_5", when: ColorInsights.goodFinds(checks) >= 5)
-        badges.evaluate("avoided_3", when: ColorInsights.avoidedMistakes(checks) >= 3)
-        badges.evaluate("wardrobe_5", when: ColorInsights.ownedCount(checks) >= 5)
+    static func evaluate(readings: [TypeReading], badges: BadgeStore) {
+        let defaults = UserDefaults.standard
+        let current = readings.first?.type
+        let confirmations = current.map { ColorInsights.confirmations(readings, for: $0) } ?? 0
+        badges.evaluate("first_reading", when: readings.contains { !$0.isManual })
+        badges.evaluate("confirmed", when: confirmations >= 2)
+        badges.evaluate("steady", when: confirmations >= 3)
+        badges.evaluate("drape", when: defaults.bool(forKey: drapeKey))
+        badges.evaluate("neighbour", when: defaults.bool(forKey: neighbourKey))
+        badges.evaluate("shared", when: defaults.bool(forKey: sharedKey))
     }
 
     static func evaluate(context: ModelContext, badges: BadgeStore) {
-        let readings = (try? context.fetch(FetchDescriptor<TypeReading>())) ?? []
-        let checks = (try? context.fetch(FetchDescriptor<GarmentCheck>())) ?? []
-        evaluate(readings: readings, checks: checks, badges: badges)
+        let readings = (try? context.fetch(FetchDescriptor<TypeReading>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
+        evaluate(readings: readings, badges: badges)
+    }
+
+    static func mark(_ key: String, context: ModelContext, badges: BadgeStore) {
+        UserDefaults.standard.set(true, forKey: key)
+        evaluate(context: context, badges: badges)
     }
 }

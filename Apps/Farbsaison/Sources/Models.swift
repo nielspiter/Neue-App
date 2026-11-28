@@ -1,62 +1,20 @@
 import Foundation
 import SwiftData
+import CryptoKit
+import UIKit
 import PhotoCore
 
 // MARK: - Antwort der KI (Format im Proxy unter recipes/colortype.ts)
 
 struct ColorAnalysis: Codable, Equatable {
-    var kind: String
-    var photo: PhotoCheck
-    var face: FaceReading
-    var garment: GarmentReading
-    var tip: String
-
-    /// Für den Farbtyp brauchbar: ein Gesicht mit gültigem Typ bei brauchbarem Licht. Bei schlechtem Licht oder
-    /// Farbstich wird nicht geraten, sondern mit Tipp abgelehnt; das Foto kostet dann keine Gratis-Analyse.
-    var isUsableFace: Bool { face.found && face.type != nil && !isPoorLight }
-    var isPoorLight: Bool { photo.lighting == "poor" }
-    /// Für die Anprobe brauchbar: ein Kleidungsstück mit mindestens einer lesbaren Farbe.
-    var isUsableGarment: Bool { garment.found && !garment.hexColors.isEmpty }
-
-    /// Aufgeräumt: Werte begrenzt, leere Farben entfernt, Listen gekürzt.
-    var cleaned: ColorAnalysis {
-        var copy = self
-        copy.face.confidence = min(max(face.confidence, 0), 100)
-        copy.face.lips = Array(face.lips.filter(\.isValid).prefix(4))
-        copy.face.cheeks = Array(face.cheeks.filter(\.isValid).prefix(4))
-        copy.face.eyeshadow = Array(face.eyeshadow.filter(\.isValid).prefix(4))
-        copy.face.hairColors = Array(face.hairColors.filter { ColorMath.parseHex($0.hex) != nil }.prefix(4))
-        copy.garment.score = min(max(garment.score, 0), 100)
-        copy.garment.colors = Array(garment.colors.filter(\.isValid).prefix(3))
-        copy.garment.pairWith = Array(garment.pairWith.filter(\.isValid).prefix(3))
-        copy.photo.issues = Array(photo.issues.filter { !$0.isEmpty }.prefix(3))
-        return copy
-    }
-}
-
-struct PhotoCheck: Codable, Equatable {
+    var faceFound: Bool
     var lighting: String
-    var issues: [String]
-}
-
-struct Swatch: Codable, Equatable, Hashable {
-    var name: String
-    var hex: String
-    var value: UInt32? { ColorMath.parseHex(hex) }
-    var isValid: Bool { value != nil }
-}
-
-struct HairColor: Codable, Equatable, Hashable {
-    var name: String
-    var hex: String
-    var note: String
-}
-
-struct FaceReading: Codable, Equatable {
-    var found: Bool
+    var lightingIssue: String
     var subtype: String
+    var confidence: String
     var runnerUp: String
-    var confidence: Int
+    var runnerUpConfidence: String
+    var runnerUpDifference: String
     var undertone: String
     var depth: String
     var chroma: String
@@ -64,19 +22,16 @@ struct FaceReading: Codable, Equatable {
     var skin: String
     var eyes: String
     var hair: String
-    var why: String
+    var contrastNote: String
     var metal: String
-    var lips: [Swatch]
-    var cheeks: [Swatch]
-    var eyeshadow: [Swatch]
-    var makeupTip: String
-    var hairColors: [HairColor]
-    var hairTip: String
+    var why: String
+    var tip: String
 
     enum CodingKeys: String, CodingKey {
-        case found, subtype, confidence, undertone, depth, chroma, contrast, skin, eyes, hair, why, metal
-        case lips, cheeks, eyeshadow
-        case runnerUp = "runner_up", makeupTip = "makeup_tip", hairColors = "hair_colors", hairTip = "hair_tip"
+        case subtype, confidence, undertone, depth, chroma, contrast, skin, eyes, hair, metal, why, tip, lighting
+        case faceFound = "face_found", lightingIssue = "lighting_issue", runnerUp = "runner_up"
+        case runnerUpConfidence = "runner_up_confidence", runnerUpDifference = "runner_up_difference"
+        case contrastNote = "contrast_note"
     }
 
     var type: SeasonType? { SeasonType(rawValue: subtype) }
@@ -84,61 +39,22 @@ struct FaceReading: Codable, Equatable {
         guard let other = SeasonType(rawValue: runnerUp), other.rawValue != subtype else { return nil }
         return other
     }
+
+    /// Bei schlechtem Licht oder Farbstich wird nicht geraten, sondern mit Tipp abgelehnt.
+    var isPoorLight: Bool { lighting == "poor" }
+    /// Brauchbar: Gesicht, gültiger Typ, brauchbares Licht. Sonst kostet das Foto keine Gratis-Auswertung.
+    var isUsable: Bool { faceFound && type != nil && !isPoorLight }
 }
 
-struct GarmentReading: Codable, Equatable {
-    var found: Bool
-    var item: String
-    var colors: [Swatch]
-    var pattern: String
-    var verdict: String
-    var score: Int
-    var why: String
-    var wearTip: String
-    var pairWith: [Swatch]
-    var better: Swatch
-
-    enum CodingKeys: String, CodingKey {
-        case found, item, colors, pattern, verdict, score, why, better
-        case wearTip = "wear_tip", pairWith = "pair_with"
-    }
-
-    var hexColors: [UInt32] { colors.compactMap(\.value) }
-    var verdictValue: Verdict { Verdict(rawValue: verdict) ?? .good }
+/// Sicherheitsstufe in Worten.
+enum Certainty: String, Comparable {
+    case low, medium, high
+    var title: String { T("certainty.\(rawValue)") }
+    private var rank: Int { self == .low ? 0 : self == .medium ? 1 : 2 }
+    static func < (lhs: Certainty, rhs: Certainty) -> Bool { lhs.rank < rhs.rank }
 }
 
-/// Urteil zu einem Kleidungsstück.
-enum Verdict: String, CaseIterable, Identifiable {
-    case great, good, careful, avoid
-    var id: String { rawValue }
-    var title: String { T("verdict.\(rawValue)") }
-    var symbol: String {
-        switch self {
-        case .great: return "heart.circle.fill"
-        case .good: return "checkmark.circle.fill"
-        case .careful: return "exclamationmark.circle.fill"
-        case .avoid: return "xmark.circle.fill"
-        }
-    }
-    var isMatch: Bool { self == .great || self == .good }
-}
-
-/// Was man mit dem geprüften Teil macht.
-enum Decision: String, CaseIterable, Identifiable {
-    case open, buy, skip, owned
-    var id: String { rawValue }
-    var title: String { T("decision.\(rawValue)") }
-    var symbol: String {
-        switch self {
-        case .open: return "questionmark.circle"
-        case .buy: return "bag.fill"
-        case .skip: return "hand.raised.fill"
-        case .owned: return "hanger"
-        }
-    }
-}
-
-// MARK: - Angaben aus dem Fragebogen (Hinweise für die KI und erste Einschätzung)
+// MARK: - Angaben aus dem Fragebogen (nur was das Ergebnis ändert)
 
 enum HairHint: String, CaseIterable, Identifiable {
     case ash, golden, lightBrown = "light_brown", darkBrown = "dark_brown", black, red, grey
@@ -166,26 +82,10 @@ enum HairHint: String, CaseIterable, Identifiable {
     }
 }
 
-enum EyeHint: String, CaseIterable, Identifiable {
-    case blueGrey = "blue_grey", green, hazel, lightBrown = "light_brown", darkBrown = "dark_brown"
+enum DyedHint: String, CaseIterable, Identifiable {
+    case natural, dyed
     var id: String { rawValue }
-    var title: String { T("eyes.\(rawValue)") }
-    var warmth: Int {
-        switch self {
-        case .blueGrey: return -1
-        case .green, .hazel, .lightBrown: return 1
-        case .darkBrown: return 0
-        }
-    }
-    var swatch: UInt32 {
-        switch self {
-        case .blueGrey: return 0x7E9BB5
-        case .green: return 0x6E8B4E
-        case .hazel: return 0x8E7340
-        case .lightBrown: return 0xA0662F
-        case .darkBrown: return 0x3E2A1E
-        }
-    }
+    var title: String { T("dyed.\(rawValue)") }
 }
 
 enum VeinHint: String, CaseIterable, Identifiable {
@@ -214,54 +114,36 @@ enum SunHint: String, CaseIterable, Identifiable {
     }
 }
 
-enum JewelryHint: String, CaseIterable, Identifiable {
-    case gold, silver, both
-    var id: String { rawValue }
-    var title: String { T("jewelry.\(rawValue)") }
-    var warmth: Int {
-        switch self {
-        case .gold: return 1
-        case .silver: return -1
-        case .both: return 0
-        }
-    }
-}
-
 enum Undertone: String {
     case warm, cool, neutral
     var title: String { T("undertone.\(rawValue)") }
 }
 
-/// Was die Nutzerin oder der Nutzer im Fragebogen über sich angegeben hat.
+/// Was man im Fragebogen über sich angegeben hat. Jederzeit im Profil berichtigbar.
 struct SelfHints: Equatable {
     var hair: HairHint?
-    var eyes: EyeHint?
-    var veins: VeinHint?
+    var dyed: DyedHint?
     var sun: SunHint?
-    var jewelry: JewelryHint?
+    var veins: VeinHint?
 
-    init(hair: HairHint? = nil, eyes: EyeHint? = nil, veins: VeinHint? = nil, sun: SunHint? = nil, jewelry: JewelryHint? = nil) {
+    init(hair: HairHint? = nil, dyed: DyedHint? = nil, sun: SunHint? = nil, veins: VeinHint? = nil) {
         self.hair = hair
-        self.eyes = eyes
-        self.veins = veins
+        self.dyed = dyed
         self.sun = sun
-        self.jewelry = jewelry
+        self.veins = veins
     }
 
     init(answers: OnboardingAnswers) {
         hair = HairHint(rawValue: answers["hair"] ?? "")
-        eyes = EyeHint(rawValue: answers["eyes"] ?? "")
-        veins = VeinHint(rawValue: answers["veins"] ?? "")
+        dyed = DyedHint(rawValue: answers["dyed"] ?? "")
         sun = SunHint(rawValue: answers["sun"] ?? "")
-        jewelry = JewelryHint(rawValue: answers["jewelry"] ?? "")
+        veins = VeinHint(rawValue: answers["veins"] ?? "")
     }
 
     /// Summe der Hinweise: positiv = warm, negativ = kühl.
-    var warmthScore: Int {
-        (hair?.warmth ?? 0) + (eyes?.warmth ?? 0) + (veins?.warmth ?? 0) + (sun?.warmth ?? 0) + (jewelry?.warmth ?? 0)
-    }
+    var warmthScore: Int { (hair?.warmth ?? 0) + (sun?.warmth ?? 0) + (veins?.warmth ?? 0) }
 
-    /// Erste Einschätzung nur aus den Antworten (das Foto entscheidet).
+    /// Erste Richtung nur aus den Antworten (das Foto entscheidet).
     var firstGuess: Undertone {
         switch warmthScore {
         case 2...: return .warm
@@ -270,45 +152,52 @@ struct SelfHints: Equatable {
         }
     }
 
-    var hasAny: Bool { hair != nil || eyes != nil || veins != nil || sun != nil || jewelry != nil }
+    var hasAny: Bool { hair != nil || dyed != nil || sun != nil || veins != nil }
 
     /// Kurzer Text für die KI (höchstens 300 Zeichen erlaubt).
     var promptValue: String {
         var parts: [String] = []
         if let hair { parts.append("natural hair \(hair.rawValue.replacingOccurrences(of: "_", with: " "))") }
-        if let eyes { parts.append("eyes \(eyes.rawValue.replacingOccurrences(of: "_", with: " "))") }
-        if let veins { parts.append("wrist veins look \(veins.rawValue)") }
+        if dyed == .dyed { parts.append("hair is dyed right now, judge with the natural colour") }
         if let sun { parts.append("in the sun: \(sun.rawValue.replacingOccurrences(of: "_", with: " "))") }
-        if let jewelry { parts.append("prefers \(jewelry.rawValue) jewellery") }
+        if let veins { parts.append("wrist veins look \(veins.rawValue)") }
         return parts.joined(separator: "; ")
+    }
+
+    func apply(to answers: inout OnboardingAnswers) {
+        answers["hair"] = hair?.rawValue
+        answers["dyed"] = dyed?.rawValue
+        answers["sun"] = sun?.rawValue
+        answers["veins"] = veins?.rawValue
     }
 }
 
-// MARK: - Gespeichert (nur auf dem iPhone). Das Selfie selbst wird nie gespeichert.
+// MARK: - Gespeichert (nur auf dem iPhone). Das Selfie selbst wird nur auf ausdrücklichen Wunsch behalten.
 
 @Model
 final class TypeReading {
     var date: Date = Date()
     /// Von der KI bestimmter Typ.
     var detectedRaw: String = SeasonType.softSummer.rawValue
-    /// Typ, den man selbst gewählt hat (z. B. den zweitbesten); leer = der erkannte.
+    /// Gültiger Typ, wenn er vom erkannten abweicht (festgeschrieben oder selbst gewählt); leer = der erkannte.
     var chosenRaw: String = ""
-    var confidence: Int = 0
+    var lighting: String = "good"
+    /// Fingerabdruck des Fotos: Dasselbe Foto ergibt immer dasselbe Ergebnis.
+    var photoHash: String = ""
     var analysisData: Data?
-    /// Nur wenn man es ausdrücklich will: Selfie für die Tücher-Probe, nur auf diesem iPhone.
     @Attribute(.externalStorage) var photo: Data?
 
-    init(analysis: ColorAnalysis) {
-        detectedRaw = analysis.face.subtype
-        confidence = analysis.face.confidence
+    init(analysis: ColorAnalysis, photoHash: String) {
+        detectedRaw = analysis.subtype
+        lighting = analysis.lighting
+        self.photoHash = photoHash
         analysisData = try? JSONEncoder().encode(analysis)
     }
 
-    /// Nur für Nutzer, die ihren Typ schon kennen (ohne Foto).
+    /// Für Nutzer, die ihren Typ schon kennen (ohne Foto).
     init(manual type: SeasonType) {
         detectedRaw = type.rawValue
         chosenRaw = type.rawValue
-        confidence = 0
         analysisData = nil
     }
 
@@ -316,102 +205,60 @@ final class TypeReading {
         analysisData.flatMap { try? JSONDecoder().decode(ColorAnalysis.self, from: $0) }
     }
 
-    var type: SeasonType {
-        SeasonType(rawValue: chosenRaw) ?? SeasonType(rawValue: detectedRaw) ?? .softSummer
-    }
-
+    var detected: SeasonType { SeasonType(rawValue: detectedRaw) ?? .softSummer }
+    var type: SeasonType { SeasonType(rawValue: chosenRaw) ?? detected }
     var isManual: Bool { analysisData == nil }
-    var isOverridden: Bool { !chosenRaw.isEmpty && chosenRaw != detectedRaw && !isManual }
-}
-
-@Model
-final class GarmentCheck {
-    var date: Date = Date()
-    var item: String = ""
-    var typeRaw: String = ""
-    var verdictRaw: String = Verdict.good.rawValue
-    var score: Int = 0
-    var decisionRaw: String = Decision.open.rawValue
-    var colorsHex: [String] = []
-    var analysisData: Data?
-    @Attribute(.externalStorage) var photo: Data?
-
-    init(analysis: ColorAnalysis, type: SeasonType, photo: Data?) {
-        item = analysis.garment.item
-        typeRaw = type.rawValue
-        verdictRaw = analysis.garment.verdictValue.rawValue
-        score = analysis.garment.score
-        colorsHex = analysis.garment.colors.map(\.hex)
-        analysisData = try? JSONEncoder().encode(analysis)
-        self.photo = photo
-    }
-
-    var analysis: ColorAnalysis? {
-        analysisData.flatMap { try? JSONDecoder().decode(ColorAnalysis.self, from: $0) }
-    }
-    var verdict: Verdict { Verdict(rawValue: verdictRaw) ?? .good }
-    var decision: Decision { Decision(rawValue: decisionRaw) ?? .open }
-    var colors: [UInt32] { colorsHex.compactMap(ColorMath.parseHex) }
-    var displayName: String { item.isEmpty ? T("check.unknown") : item }
+    var differs: Bool { !isManual && type != detected }
 }
 
 // MARK: - Auswertungen (reine Rechenlogik, getestet)
 
 enum ColorInsights {
     /// Typ festschreiben: Ein neues Selfie ändert den Typ nicht von selbst. Weicht es ab, bleibt der bisherige Typ
-    /// gewählt, bis man selbst wechselt. Gibt den Typ zurück, der für die neue Bestimmung gelten soll (`nil` = erkannter Typ).
+    /// gültig, bis man selbst wechselt. Gibt den Typ zurück, der gelten soll (`nil` = erkannter Typ).
     static func lockedChoice(previous: SeasonType?, detected: SeasonType) -> SeasonType? {
         guard let previous, previous != detected else { return nil }
         return previous
     }
 
-    /// Wie viele Selfies den Typ bestätigt haben (erkannter Typ gleich dem Typ).
+    /// Wie viele verschiedene Selfies den Typ bestätigen (erkannter Typ gleich dem Typ, jedes Foto nur einmal).
     static func confirmations(_ readings: [TypeReading], for type: SeasonType) -> Int {
-        readings.filter { !$0.isManual && $0.detectedRaw == type.rawValue }.count
+        let matching = readings.filter { !$0.isManual && $0.detectedRaw == type.rawValue }
+        let hashed = Set(matching.map(\.photoHash).filter { !$0.isEmpty })
+        return hashed.count + matching.filter { $0.photoHash.isEmpty }.count
     }
 
-    /// Aktueller Farbtyp: die neueste Bestimmung.
-    static func current(_ readings: [TypeReading]) -> TypeReading? {
-        readings.max { $0.date < $1.date }
+    /// Sicherheit: "hoch" erst, wenn mindestens zwei Selfies den Typ bestätigen (Messlatte A12).
+    static func certainty(ai: String, confirmations: Int) -> Certainty {
+        let base = Certainty(rawValue: ai) ?? .low
+        if confirmations >= 3 { return .high }
+        if confirmations >= 2 { return max(base, .medium) }
+        return min(base, .medium)
     }
 
-    /// Anteil passender Teile (0 bis 1).
-    static func matchShare(_ checks: [GarmentCheck]) -> Double {
-        guard !checks.isEmpty else { return 0 }
-        return Double(checks.filter { $0.verdict.isMatch }.count) / Double(checks.count)
+    /// Ein früheres Ergebnis für genau dasselbe Foto (gleicher Fingerabdruck).
+    static func sameImage(_ hash: String, in readings: [TypeReading]) -> TypeReading? {
+        guard !hash.isEmpty else { return nil }
+        return readings.first { !$0.isManual && $0.photoHash == hash && $0.analysis != nil }
     }
 
-    /// Fehlkäufe vermieden: Teile mit "Vorsicht" oder "Lieber nicht", die man liegen gelassen hat.
-    static func avoidedMistakes(_ checks: [GarmentCheck]) -> Int {
-        checks.filter { !$0.verdict.isMatch && $0.decision == .skip }.count
+    /// Fingerabdruck eines Bildes aus einer kleinen Fassung, damit dasselbe Foto wiedererkannt wird.
+    static func fingerprint(_ image: UIImage) -> String {
+        let small = ImagePrep.resized(image, maxSide: 64)
+        guard let data = small.pngData() else { return "" }
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Passende Funde: gekauft oder schon im Schrank, und das Urteil passt.
-    static func goodFinds(_ checks: [GarmentCheck]) -> Int {
-        checks.filter { $0.verdict.isMatch && ($0.decision == .buy || $0.decision == .owned) }.count
+    /// Sicherheit des gültigen Typs aus dem ganzen Verlauf (neueste Lesung zuerst).
+    static func currentCertainty(_ readings: [TypeReading]) -> Certainty? {
+        guard let current = readings.first?.type else { return nil }
+        let ai = readings.first { !$0.isManual && $0.detected == current }?.analysis?.confidence ?? "low"
+        return certainty(ai: ai, confirmations: confirmations(readings, for: current))
     }
 
-    static func ownedCount(_ checks: [GarmentCheck]) -> Int {
-        checks.filter { $0.decision == .owned }.count
-    }
-
-    /// Sicherheit in Worten.
-    static func confidenceWord(_ value: Int) -> String {
-        switch value {
-        case 75...: return T("confidence.high")
-        case 50..<75: return T("confidence.medium")
-        default: return T("confidence.low")
-        }
-    }
-
-    /// Liste der Checks nach Filter.
-    static func filtered(_ checks: [GarmentCheck], by filter: CheckFilter) -> [GarmentCheck] {
-        switch filter {
-        case .all: return checks
-        case .match: return checks.filter { $0.verdict.isMatch }
-        case .careful: return checks.filter { !$0.verdict.isMatch }
-        case .wardrobe: return checks.filter { $0.decision == .owned }
-        }
+    /// Letzte KI-Auswertung (für Nachbartyp und Merkmale).
+    static func latestAnalysis(_ readings: [TypeReading]) -> ColorAnalysis? {
+        readings.lazy.compactMap(\.analysis).first
     }
 
     /// Position auf einer Skala 0 bis 1 für die Merkmale.
@@ -422,16 +269,17 @@ enum ColorInsights {
         default: return 0.5
         }
     }
+
+    /// Nächster Schritt (Messlatte A14).
+    static func nextStep(confirmations: Int, hasPhoto: Bool) -> NextStep {
+        if confirmations < 2 { return .confirm }
+        if !hasPhoto { return .drape }
+        return .colors
+    }
 }
 
-enum CheckFilter: String, CaseIterable, Identifiable {
-    case all, match, careful, wardrobe
-    var id: String { rawValue }
-    var title: String { T("filter.\(rawValue)") }
-}
-
-/// Analyse-Art: Selfie (Farbtyp) oder Kleidungsstück (Anprobe).
-enum ScanMode: String, Identifiable {
-    case face, garment
-    var id: String { rawValue }
+enum NextStep: String {
+    case confirm, drape, colors
+    var title: String { T("next.\(rawValue)") }
+    var detail: String { T("next.\(rawValue).d") }
 }

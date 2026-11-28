@@ -2,79 +2,82 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis des Selfies: erst groß der Farbtyp, dann warum (Merkmale), dann die Palette.
-/// Ein klarer nächster Schritt: "Zu meinen Farben". Das Selfie wird nicht gespeichert.
+/// Ergebnis des Selfies: erst groß der Typ mit Sicherheitsstufe, dann ob er bestätigt ist, der Nachbartyp mit dem
+/// Merkmal, das den Unterschied macht, die Begründung je Merkmal und die Tücher-Probe. Ein klarer nächster Schritt.
 struct ReadingResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
 
     let image: UIImage
     let analysis: ColorAnalysis
     let isDemo: Bool
     let onRetake: () -> Void
-    let onDone: () -> Void
+    /// Schließen, optional mit Reiter, der danach offen sein soll.
+    let onDone: (String?) -> Void
 
-    @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
     @State private var reading: TypeReading?
     /// Typ vor diesem Selfie (für das Festschreiben).
     @State private var previousType: SeasonType?
+    /// Dasselbe Foto wurde schon einmal ausgewertet: gleiches Ergebnis wie damals.
+    @State private var sameAsBefore = false
+    @State private var stored: ColorAnalysis?
     @State private var keepPhoto = false
     @State private var revealed = false
-    @State private var shown: ShownColor?
 
-    private var face: FaceReading { analysis.face }
-    private var type: SeasonType { reading?.type ?? face.type ?? .softSummer }
+    /// Das gültige Ergebnis: bei bekanntem Foto das gespeicherte, sonst das neue.
+    private var result: ColorAnalysis { stored ?? analysis }
+    private var type: SeasonType { reading?.type ?? result.type ?? .softSummer }
+    private var confirmations: Int { ColorInsights.confirmations(readings, for: type) }
+    private var certainty: Certainty { ColorInsights.certainty(ai: result.confidence, confirmations: confirmations) }
 
     var body: some View {
         NavigationStack {
             Group {
-                if analysis.isUsableFace {
+                if result.isUsable {
                     content
+                } else if result.faceFound && result.isPoorLight {
+                    EmptyStateView(systemImage: "sun.haze", title: T("reading.poor.title"),
+                                   message: [T("reading.poor.body"), result.lightingIssue].filter { !$0.isEmpty }.joined(separator: "\n"),
+                                   actionTitle: T("reading.retake"), action: onRetake)
                 } else {
-                    if analysis.face.found && analysis.isPoorLight {
-                        EmptyStateView(systemImage: "sun.haze", title: T("reading.poor.title"),
-                                       message: ([T("reading.poor.body")] + analysis.photo.issues).joined(separator: "\n"),
-                                       actionTitle: T("reading.none.retake"), action: onRetake)
-                    } else {
-                        EmptyStateView(systemImage: "face.dashed", title: T("reading.none.title"),
-                                       message: analysis.tip.isEmpty ? T("reading.none.body") : analysis.tip,
-                                       actionTitle: T("reading.none.retake"), action: onRetake)
-                    }
+                    EmptyStateView(systemImage: "face.dashed", title: T("reading.none.title"),
+                                   message: result.tip.isEmpty ? T("reading.none.body") : result.tip,
+                                   actionTitle: T("reading.retake"), action: onRetake)
                 }
             }
             .screenBackground()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close"), action: onDone) }
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { onDone(nil) } }
             }
         }
         .onAppear(perform: save)
-        .fullScreenCover(item: $shown) { color in
-            ColorShowView(color: color.value) { shown = nil }
-        }
     }
 
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 reveal
-                if analysis.photo.lighting == "ok" { lightingWarning }
+                if sameAsBefore { sameCard }
                 stability
-                if let other = face.runnerUpType, previousType == nil { runnerUp(other) }
-                DrapeView(image: image, type: type)
+                if result.lighting == "ok" { lightingNote }
+                if let other = result.runnerUpType { neighbour(other) }
+                reasons
+                DrapeView(image: image, type: type, neighbour: result.runnerUpType)
                 keepPhotoToggle
-                traits
-                features
-                paletteCard
+                nextStepCard
+                Label(T("honest.note"), systemImage: "info.circle")
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
                 if isDemo { DemoPill() }
-                MedicalDisclaimer(text: T("reading.estimate"))
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) {
-            Button(action: onDone) { Label(T("reading.done"), systemImage: "swatchpalette.fill") }
+            Button { onDone("type") } label: { Label(T("reading.done"), systemImage: "paintpalette.fill") }
                 .buttonStyle(.primary)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
@@ -108,34 +111,29 @@ struct ReadingResultView: View {
                 Text(T("reading.kicker", type.season.title)).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
                 Text(type.title).font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
                 Text(type.short).font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                InfoPill(T("palette.confidence", ColorInsights.confidenceWord(face.confidence)), systemImage: "scope", tint: theme.accent)
-                    .padding(.top, 4)
+                HStack(spacing: 8) {
+                    InfoPill(T("certainty.label", certainty.title), systemImage: "scope", tint: theme.accent)
+                    InfoPill(T("label.ai"), systemImage: "sparkles", tint: .secondary)
+                }
+                .padding(.top, 4)
             }
             .frame(maxWidth: .infinity)
             .opacity(revealed ? 1 : 0)
             .offset(y: revealed ? 0 : 16)
-            if !face.why.isEmpty {
-                Text(face.why).font(theme.font(.body)).frame(maxWidth: .infinity, alignment: .leading)
+            if !result.why.isEmpty {
+                Text(result.why).font(theme.font(.body)).frame(maxWidth: .infinity, alignment: .leading)
             }
-            Label(keepPhoto ? T("reading.savedLocal") : T("reading.notSaved"), systemImage: "lock.fill")
+            Label(keepPhoto ? T("privacy.kept") : T("privacy.selfie"), systemImage: "lock.fill")
                 .font(theme.font(.caption))
                 .foregroundStyle(.secondary)
         }
     }
 
-    private var lightingWarning: some View {
+    private var sameCard: some View {
         Card {
-            Label {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("reading.light.\(analysis.photo.lighting == "poor" ? "poor" : "ok")")).font(theme.font(.subheadline, weight: .semibold))
-                    if !analysis.photo.issues.isEmpty {
-                        Text(analysis.photo.issues.joined(separator: " · ")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    }
-                    Button(T("reading.light.retake"), action: onRetake).font(theme.font(.footnote, weight: .semibold))
-                }
-            } icon: {
-                Image(systemName: "sun.haze.fill").foregroundStyle(.orange)
-            }
+            Label(T("reading.same"), systemImage: "equal.circle.fill")
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(theme.accent)
         }
     }
 
@@ -143,8 +141,7 @@ struct ReadingResultView: View {
 
     @ViewBuilder
     private var stability: some View {
-        if let previousType, let detected = face.type {
-            let confirmations = ColorInsights.confirmations(readings, for: previousType)
+        if let previousType, let detected = result.type, !sameAsBefore {
             Card {
                 VStack(alignment: .leading, spacing: 8) {
                     if detected == previousType {
@@ -167,7 +164,92 @@ struct ReadingResultView: View {
                     }
                 }
             }
+        } else if previousType == nil, !sameAsBefore {
+            Card {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(T("reading.first"), systemImage: "1.circle.fill")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                    Text(T("reading.first.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+            }
         }
+    }
+
+    private var lightingNote: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("reading.light.ok"))
+                if !result.lightingIssue.isEmpty { Text(result.lightingIssue).foregroundStyle(.secondary) }
+            }
+        } icon: {
+            Image(systemName: "sun.haze.fill").foregroundStyle(.orange)
+        }
+        .font(theme.font(.footnote))
+    }
+
+    // MARK: Nachbartyp
+
+    private func neighbour(_ other: SeasonType) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    HStack(spacing: -6) {
+                        ForEach(Array(other.palette.prefix(3).enumerated()), id: \.offset) { _, color in
+                            Circle().fill(Color(hex: color)).frame(width: 24, height: 24)
+                                .overlay(Circle().stroke(Color.cardBackground, lineWidth: 2))
+                        }
+                    }
+                    .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("reading.neighbour", other.title)).font(theme.font(.subheadline, weight: .semibold))
+                        Text(T("certainty.label", (Certainty(rawValue: result.runnerUpConfidence) ?? .low).title))
+                            .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                }
+                if !result.runnerUpDifference.isEmpty {
+                    Text(result.runnerUpDifference).font(theme.font(.subheadline))
+                }
+                Text(T("reading.neighbour.drape")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    // MARK: Begründung je Merkmal
+
+    private var reasons: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text(T("reading.traits")).font(theme.font(.headline, weight: .semibold))
+                    Spacer()
+                    InfoPill(T("label.ai"), systemImage: "sparkles", tint: .secondary)
+                }
+                TraitScale(title: T("trait.undertone"), left: T("trait.cool"), right: T("trait.warm"),
+                           position: ColorInsights.scale(result.undertone), value: T("undertone.\(result.undertone)"))
+                if !result.skin.isEmpty { feature(T("reading.skin"), result.skin, "hand.raised.fill") }
+                TraitScale(title: T("trait.contrast"), left: T("trait.low"), right: T("trait.high"),
+                           position: ColorInsights.scale(result.contrast), value: T("contrast.\(result.contrast)"))
+                if !result.contrastNote.isEmpty { feature(T("trait.contrast"), result.contrastNote, "circle.lefthalf.filled") }
+                TraitScale(title: T("trait.depth"), left: T("trait.light"), right: T("trait.deep"),
+                           position: ColorInsights.scale(result.depth), value: T("depth.\(result.depth)"))
+                TraitScale(title: T("trait.chroma"), left: T("trait.soft"), right: T("trait.bright"),
+                           position: ColorInsights.scale(result.chroma), value: T("chroma.\(result.chroma)"))
+                if !result.eyes.isEmpty { feature(T("reading.eyes"), result.eyes, "eye.fill") }
+                if !result.hair.isEmpty { feature(T("reading.hair"), result.hair, "scissors") }
+                feature(T("reading.metal"), T("metal.\(result.metal)"), "sparkle")
+            }
+        }
+    }
+
+    private func feature(_ title: String, _ text: String, _ symbol: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol).foregroundStyle(theme.accent).frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                Text(text).font(theme.font(.subheadline))
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var keepPhotoToggle: some View {
@@ -186,95 +268,37 @@ struct ReadingResultView: View {
         }
     }
 
-    private func runnerUp(_ other: SeasonType) -> some View {
-        let chosenOther = reading?.chosenRaw == other.rawValue
+    private var nextStepCard: some View {
+        let step = ColorInsights.nextStep(confirmations: confirmations, hasPhoto: keepPhoto)
         return Card {
-            HStack(spacing: 14) {
-                HStack(spacing: -6) {
-                    ForEach(Array(other.palette.prefix(3).enumerated()), id: \.offset) { _, color in
-                        Circle().fill(Color(hex: color)).frame(width: 24, height: 24)
-                            .overlay(Circle().stroke(Color.cardBackground, lineWidth: 2))
-                    }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("next.label")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary).textCase(.uppercase)
+                Text(step.title).font(theme.font(.headline, weight: .semibold))
+                Text(step.detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                if step == .confirm {
+                    Button(T("next.remind")) { Task { await ConfirmReminder.schedule() } }
+                        .font(theme.font(.subheadline, weight: .semibold))
                 }
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T("reading.runner", other.title)).font(theme.font(.subheadline, weight: .semibold))
-                    Text(T("reading.runner.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                Button(chosenOther ? T("reading.runner.undo") : T("reading.runner.take")) {
-                    guard let reading else { return }
-                    reading.chosenRaw = chosenOther ? "" : other.rawValue
-                    try? context.save()
-                    Haptics.tick()
-                }
-                .font(theme.font(.footnote, weight: .semibold))
             }
         }
     }
 
-    // MARK: Merkmale
-
-    private var traits: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    Text(T("reading.traits")).font(theme.font(.headline, weight: .semibold))
-                    Spacer()
-                    InfoPill(T("label.ai"), systemImage: "sparkles", tint: .secondary)
-                }
-                TraitScale(title: T("trait.undertone"), left: T("trait.cool"), right: T("trait.warm"),
-                           position: ColorInsights.scale(face.undertone), value: T("undertone.\(face.undertone)"))
-                TraitScale(title: T("trait.depth"), left: T("trait.light"), right: T("trait.deep"),
-                           position: ColorInsights.scale(face.depth), value: T("depth.\(face.depth)"))
-                TraitScale(title: T("trait.chroma"), left: T("trait.soft"), right: T("trait.bright"),
-                           position: ColorInsights.scale(face.chroma), value: T("chroma.\(face.chroma)"))
-                TraitScale(title: T("trait.contrast"), left: T("trait.low"), right: T("trait.high"),
-                           position: ColorInsights.scale(face.contrast), value: T("contrast.\(face.contrast)"))
-            }
-        }
-    }
-
-    private var features: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("reading.seen")).font(theme.font(.headline, weight: .semibold))
-                if !face.skin.isEmpty { feature(T("reading.skin"), face.skin, "hand.raised.fill") }
-                if !face.eyes.isEmpty { feature(T("reading.eyes"), face.eyes, "eye.fill") }
-                if !face.hair.isEmpty { feature(T("reading.hair"), face.hair, "scissors") }
-                feature(T("reading.metal"), T("metal.\(face.metal)"), "sparkle")
-            }
-        }
-    }
-
-    private func feature(_ title: String, _ text: String, _ symbol: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(theme.accent).frame(width: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                Text(text).font(theme.font(.subheadline))
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var paletteCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("reading.palette")).font(theme.font(.headline, weight: .semibold))
-                SwatchGrid(colors: type.palette, size: 46) { shown = ShownColor(value: $0) }
-                Text(T("reading.palette.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    // MARK: Speichern (nur das Ergebnis, nie das Foto)
+    // MARK: Speichern (nur das Ergebnis; das Foto nur auf Wunsch)
 
     private func save() {
-        guard reading == nil, analysis.isUsableFace, let detected = face.type else { return }
+        guard reading == nil, stored == nil else { return }
+        let hash = ColorInsights.fingerprint(image)
+        if let known = ColorInsights.sameImage(hash, in: readings), let old = known.analysis {
+            // Gleiches Foto, gleiches Ergebnis (Messlatte A9): nichts neu speichern.
+            stored = old
+            reading = known
+            sameAsBefore = true
+            return
+        }
+        guard analysis.isUsable, let detected = analysis.type else { return }
         let previous = readings.first?.type
         previousType = previous
-        let new = TypeReading(analysis: analysis)
+        let new = TypeReading(analysis: analysis, photoHash: hash)
         if let locked = ColorInsights.lockedChoice(previous: previous, detected: detected) {
             new.chosenRaw = locked.rawValue
         }
@@ -284,5 +308,15 @@ struct ReadingResultView: View {
         Haptics.success()
         core.notePositiveMoment()
         Achievements.evaluate(context: context, badges: badges)
+    }
+}
+
+/// Erinnerung an das Bestätigungs-Selfie (morgen, bei Tageslicht).
+enum ConfirmReminder {
+    static let id = "farbsaison.confirm"
+
+    static func schedule() async {
+        guard await Reminders.requestPermission() else { return }
+        await Reminders.scheduleOnce(id: id, afterDays: 1, hour: 11, title: T("reminder.title"), body: T("reminder.body"))
     }
 }

@@ -172,30 +172,24 @@ enum ColorMath {
     }
 }
 
-// MARK: - Einordnung eines Kleidungsstücks gegen die eigene Palette (auf dem Gerät gerechnet)
+// MARK: - Abstand einer Farbe zur eigenen Palette (auf dem Gerät gerechnet, immer gleich)
 
-enum PaletteMatch: Equatable {
-    /// Liegt sehr nah an einer Farbe der Palette.
-    case inPalette(UInt32)
-    /// Liegt näher an einer Farbe, die man meiden sollte.
-    case nearAvoid(UInt32)
-    /// Weder noch: neutral.
-    case neutral(UInt32)
+enum DistanceStage: String {
+    case near, medium, far
+    var title: String { T("distance.\(rawValue)") }
 
-    var swatch: UInt32 {
-        switch self {
-        case .inPalette(let c), .nearAvoid(let c), .neutral(let c): return c
+    /// Grenzen im Lab-Farbraum: bis 15 kaum zu unterscheiden, bis 30 verwandt, darüber deutlich anders.
+    static func of(_ distance: Double) -> DistanceStage {
+        switch distance {
+        case ..<15: return .near
+        case ..<30: return .medium
+        default: return .far
         }
     }
 
-    static let closeEnough = 20.0
-
-    static func evaluate(_ color: UInt32, type: SeasonType) -> PaletteMatch {
-        guard let pal = ColorMath.nearest(to: color, in: type.palette) else { return .neutral(color) }
-        if pal.distance <= closeEnough { return .inPalette(pal.color) }
-        if let bad = ColorMath.nearest(to: color, in: type.avoid), bad.distance < pal.distance, bad.distance <= closeEnough {
-            return .nearAvoid(bad.color)
-        }
-        return .neutral(pal.color)
+    /// Nächste Farbe der Palette und Stufe.
+    static func evaluate(_ color: UInt32, against type: SeasonType) -> (nearest: UInt32, stage: DistanceStage) {
+        guard let hit = ColorMath.nearest(to: color, in: type.palette) else { return (color, .far) }
+        return (hit.color, of(hit.distance))
     }
 }

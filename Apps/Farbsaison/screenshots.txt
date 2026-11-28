@@ -1,16 +1,16 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
-1-fragebogen-haar -shotStage 0 -shotQuestion 3
+1-fragebogen-haar -shotStage 0 -shotQuestion 2
 1-fragebogen-adern -shotStage 0 -shotQuestion 5
 2-plan -shotStage 1
 3-start-ohne-typ -shotStage 2
-3-meine-farben -shotStage 2 -seedDemo YES
-4-farbtyp-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotMode face
-4-anprobe-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotMode garment
-5-anprobe -shotStage 2 -seedDemo YES -startTab checks
-5-look -shotStage 2 -seedDemo YES -startTab look
+3-typ -shotStage 2 -seedDemo YES
+4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+5-palette -shotStage 2 -seedDemo YES -startTab palette
+5-tuecher-probe -shotStage 2 -seedDemo YES -startTab drape
+5-verlauf -shotStage 2 -seedDemo YES -startTab history
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
-8-farbtyp-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotMode face
-8-meine-farben-dunkel -shotStage 2 -seedDemo YES -startTab palette
+8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+8-palette-dunkel -shotStage 2 -seedDemo YES -startTab palette

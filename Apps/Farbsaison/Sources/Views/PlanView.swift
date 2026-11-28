@@ -51,10 +51,9 @@ struct PlanView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("plan.guess")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                 HStack(spacing: 14) {
-                    // Die angegebenen Haar- und Augenfarben als kleine Farbfelder
+                    // Die angegebene Naturhaarfarbe und die erste Richtung als kleine Farbfelder
                     HStack(spacing: -8) {
                         if let hair = hints.hair { dot(hair.swatch) }
-                        if let eyes = hints.eyes { dot(eyes.swatch) }
                         dot(hints.firstGuess == .warm ? 0xF29E7A : hints.firstGuess == .cool ? 0x8EA9C1 : 0xC8B6A6)
                     }
                     VStack(alignment: .leading, spacing: 2) {

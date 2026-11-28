@@ -1,63 +1,127 @@
 # Soll-Konzept: Farbsaison
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 70 (Selbsteinschätzung, noch ohne Testrunde)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 85 (Selbstbewertung, streng) · Sperrpunkt offen: A21 (Kern)
 
-Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt Farbsaison.
+Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Farbsaison“ und „Gruppenübergreifende
+Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 23. Gruppe der Messlatte: B3 (dort Punkt 5: Farbsaison braucht einen
+anderen Vorsprung als „Kleidung im Laden prüfen“).
+
+Übernommen aus `docs/soll/Farbsaison.md` (Bauvorgabe) und hier bewertet. Datenlage: Die zwei größten Apps und ein Praxistest wurden geöffnet (US-Store); der Rest
+sind nur Suchtreffer.
 
 ## 1. Für wen und wofür (ein Satz)
 
-Für Menschen ab 16, die ihren Farbtyp verlässlich kennen und beim Einkaufen und Schminken sicher wählen wollen,
-ohne teure Farbberatung und ohne dass der Typ bei jedem Foto springt.
+Für Menschen ab 16, die wissen wollen, welche Farben ihnen stehen, und dafür einen Farbtyp brauchen, der stimmt, der
+begründet ist und der morgen noch derselbe ist.
 
 ## 2. Die drei stärksten Konkurrenten
 
 | App | Größte Stärke | Größte Schwäche |
 | --- | --- | --- |
-| Dressika | 12 Typen, 120 Farben je Typ, sehr günstig (Jahr 12,49 $) | Ergebnis nicht gleichbleibend; „97 % Genauigkeit“ ohne Beleg |
-| Style DNA | Farb-, Figur- und Stiltyp, Foto-Prüfung im Laden | Falscher Typ im Praxistest; Palette als Extra-Kauf; Bildzuschnitt |
-| Palette / Season Palette | 12 Typen, Quiz | nicht geprüft |
+| Color Analysis - Dressika (4,3 bei 5.800 Bewertungen, US) | Reine Farb-App mit 12 Typen, 120 Farben je Typ, viele Funktionen, sehr günstig (12 Monate 12,49 $) | Ergebnis wechselt („bräuchte ein gleichbleibendes Ergebnis, bevor es das Bezahlen wert wäre“); wirbt mit „bis zu 97 Prozent Genauigkeit“ |
+| Style DNA (4,3 bei 7.600 Bewertungen, US) | Farbtyp plus Figur plus Stil, Kleiderschrank, prüft per Foto, ob ein Teil im Laden passt | Im Praxistest falscher Farbtyp; Bildzuschnitt „grenzwertig unbenutzbar“; Palette kostet extra neben dem Abo |
+| Palette - AI Color Analysis (nicht geöffnet, vorläufig, wird nachrecherchiert) | Laut Titel 12 Typen, Farb-Quiz, virtueller Kleiderschrank | Nicht geprüft |
+
+Der Praxistest (Kettlewell, nicht neutral, verkauft selbst Farbberatung): Über alle getesteten Werkzeuge wurde die
+grobe Jahreszeit nur in etwa der Hälfte der Fälle getroffen. Am nützlichsten waren Werkzeuge, bei denen man Farben
+direkt neben dem eigenen Gesicht vergleichen kann.
 
 ## 3. Pflicht (ohne das wirkt die App unfertig)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Licht-Check vor dem Selfie (Tageslicht, ohne Make-up, neutrales Oberteil, kein Filter) | Foto Licht-Check | erfüllt |
-| P2 | Ergebnis mit Begründung: Unterton, Helligkeit, Leuchtkraft, Kontrast, erkannte Haut-, Augen-, Haarfarbe | Foto Ergebnis | erfüllt |
-| P3 | Palette zum Mitnehmen: Farbpass als Bild, Farbe bildschirmfüllend zeigen | Foto Meine Farben | erfüllt |
-| P4 | Gleiches Ergebnis bleibt: Typ wird festgeschrieben, neues Selfie wechselt nur auf Wunsch | Zweites Selfie mit anderem Typ: Typ bleibt | erfüllt (auf dem Gerät); KI-Stabilität offen (Stufe 2) |
-| P5 | Erstes echtes Ergebnis gratis (3 Auswertungen), Bezahlseite erst danach | Rundgang ohne Kauf | erfüllt (Einstieg planThenMain) |
-| P6 | Schlechtes Licht und kein Gesicht werden erkannt und erklärt, zählen nicht als Gratis-Auswertung | Testfoto Lampe/ohne Gesicht | erfüllt |
+| P1 | Lichtprüfung vor dem Selfie: Tageslicht am Fenster, kein Filter, kein Blitz, möglichst ohne Make-up | Karte vor der Kamera; Testfotos (Kunstlicht gelb, starker Filter, Gegenlicht) werden mit Tipp abgelehnt | teilweise (1): Licht-Check-Karte vor jeder Kamera; KI meldet schwieriges Licht, App lehnt mit Tipp ab und zählt es nicht. Test mit echten Fallen-Fotos steht aus |
+| P2 | Ergebnis mit Begründung: Hautunterton, Kontrast, Haar- und Augenfarbe, je mit „weil …“ | Ergebnis zeigt die drei Merkmale einzeln, nicht nur den Typ-Namen | erfüllt (2): Unterton, Kontrast, Tiefe, Leuchtkraft als Skala, dazu Haut, Augen, Haar je mit Satz |
+| P3 | Gleiches Foto ergibt gleichen Typ | Testfotos zweimal auswerten: gleicher Typ, gleiche Palette | erfüllt (2): Fingerabdruck des Fotos; dasselbe Foto zeigt das gespeicherte Ergebnis und zählt nicht doppelt |
+| P4 | Palette zum Mitnehmen: gespeichert, ohne Netz aufrufbar, als Bild teilbar, frei auch ohne Abo | Flugmodus: Palette öffnet; Teilen-Knopf erzeugt ein Bild | erfüllt (2): Palette liegt fest in der App, ohne Netz, Farbpass als Bild teilbar, ohne Abo |
+| P5 | Typ und Palette im ersten Ergebnis kostenlos | Rundgang ohne Kauf bis Typ und Palette | erfüllt (2): Typ und Palette im ersten Ergebnis, 3 Gratis-Auswertungen |
+| P6 | Sauberer Bildzuschnitt: Gesicht, Haaransatz und Hals bleiben im Bild | Zuschnitt lässt sich prüfen und verschieben; nichts Wichtiges abgeschnitten | offen (0): Zuschnitt kommt aus dem Kern, ohne Prüfen und Verschieben; Wunsch in APP.md |
+| P7 | Nur Farben, keine Bewertung des Aussehens; 16+; Gesicht nur für die Analyse | Texte ohne Urteil über die Person; Altersabfrage; Datenschutz-Satz (siehe Abschnitt 6) | erfüllt (2): nur Farben, keine Note, 16+, Datenschutz-Satz vor dem Selfie |
 
-## 4. Vorsprung (zwei bis vier Punkte, sichtbar besser als die Konkurrenz)
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Verlässlichkeit statt Zufall: Haupttyp plus ehrlicher Nachbartyp, Sicherheitsstufe, Typ festgeschrieben, „Bestätigt: n Selfies“ | Foto Ergebnis zweites Selfie | erfüllt |
-| V2 | Tücher-Probe: Farben wie ein Tuch unter das eigene Gesicht legen, Palette gegen Meide-Farben (laut Praxistest das Nützlichste) | Foto Ergebnis, Meine Farben | erfüllt (Foto nur auf Wunsch lokal) |
-| V3 | Feste, kuratierte Paletten auf dem Gerät und Farbabstand (Lab) zur eigenen Palette bei jeder Anprobe: Rechnung statt Raten | Foto Anprobe-Ergebnis | erfüllt |
-| V4 | Laden-Prüfung mit Entscheidung (kaufen, lassen, schon meins) und Bilanz „Fehlkäufe vermieden“ | Foto Anprobe | erfüllt; laut Analyse allein kein Vorsprung |
+| V1 | Der Typ wird festgeschrieben und sichtbar bestätigt: „Bestätigt: n Selfies“. Weitere Selfies bei anderem Licht erhöhen die Zahl; der Typ springt nicht mehr bei jedem Foto. Weicht ein neues Selfie ab, sagt die App das und fragt, statt still zu wechseln | Zweites und drittes Selfie: Zähler steigt, Typ bleibt; abweichendes Testfoto ergibt Rückfrage, keinen neuen Typ | erfüllt (2): Typ festgeschrieben, „Bestätigt: n Selfies“, abweichendes Selfie mit Rückfrage statt Wechsel |
+| V2 | Haupttyp und Nachbartyp, jeder mit Sicherheitsstufe, wenn es knapp ist, mit dem Merkmal, das den Unterschied macht | Ergebnis zeigt „Haupttyp (sicher/mittel/unsicher)“ und „Nachbartyp“ mit einem Satz zum Unterschied | erfüllt (2): Haupt- und Nachbartyp je mit Sicherheitsstufe und Satz zum Unterschied |
+| V3 | Tücher-Probe am eigenen Foto: Farbfelder aus festen Paletten liegen direkt neben dem eigenen Gesicht, Haupttyp gegen Nachbartyp, zum Durchwischen | Ansicht mit eigenem Foto und Farbfläche darunter; funktioniert ohne Netz und ohne neue KI-Anfrage | erfüllt (2): eigener Reiter, eigenes Foto, Meine / Nachbartyp / Meiden zum Durchtippen, ohne Netz |
+| V4 | Farbabstand wird auf dem iPhone gemessen, nicht von der KI geraten: Wie weit eine Farbe von der eigenen Palette entfernt ist, rechnet das Gerät aus festen Tabellen | Gleiche Farbe ergibt immer denselben Abstand und dieselbe Stufe („nah / mittel / weit“); Paletten liegen als feste Tabelle in der App | erfüllt (2): Lab-Abstand auf dem Gerät, Stufe nah / mittel / weit, gekennzeichnet „vom iPhone gerechnet“ |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
-| F1 | Typ hinter der Bezahlschranke nach langem Fragebogen | Rundgang | vermieden |
-| F2 | Genauigkeits-Versprechen („97 %“) | Texte | vermieden: überall „Einschätzung“ |
-| F3 | Palette als Extra-Kauf | Bezahlseite | vermieden: Palette immer frei |
-| F4 | Bewertung des Aussehens, Aussagen zu Alter/Herkunft | KI-Anweisung, Texte | vermieden (Anweisung verbietet es) |
-| F5 | Selfie dauerhaft speichern | Datenschutz, Rundgang | vermieden: nur auf ausdrücklichen Wunsch, nur lokal |
+| F1 | Wechselnde Ergebnisse je Foto ohne Erklärung | Siehe P3 und V1 | vermieden (2): siehe P3 und V1 |
+| F2 | Genauigkeits-Versprechen („97 Prozent“) | Kein Prozentwert in App, Store-Text und Bildern | vermieden (2): keine Prozentwerte, KI-Anweisung verbietet sie |
+| F3 | Typ hinter der Bezahlschranke nach langem Fragebogen | Siehe P5; Fragebogen höchstens wenige Fragen | vermieden (2): 6 kurze Fragen, Typ ohne Kauf |
+| F4 | Palette oder Typ-Details als Extra-Kauf neben dem Abo | Nur Abo-Produkte, keine Einzelkäufe | vermieden (2): nur Monats- und Jahresabo |
+| F5 | Überladene App zum Start (Frisuren-Anprobe, Kleiderschrank, Stilberater-Chat) | Menü hat nur: Typ, Palette, Tücher-Probe, Verlauf der Selfies, Profil | vermieden (2): Menü genau Typ, Palette, Tücher-Probe, Verlauf, Profil |
+| F6 | Urteil über das Aussehen der Person | Kein Satz wie „steht dir nicht“ über das Gesicht; nur „diese Farbe liegt nah / weit von deiner Palette“ | vermieden (2): Texte sprechen nur über Farben und Abstand zur Palette |
 
-## 6. Punktzahl
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
 
-- Allgemeine Messlatte (Teil A, 40 Punkte): etwa 27 (offen: A2 Preis früh, A11 Korrektur und neu auswerten,
-  A13 Quelle, A21 Zustimmung vor dem ersten Foto fehlt im Kern; A9 nur auf dem Gerät gelöst)
-- Nische (Teil B3, 20 Punkte): etwa 13 (Schablone/Licht ja, Vergleich nebeneinander nur als Tücher-Probe,
-  kein Zeitstrahl, keine Gesamtnote)
-- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): etwa 30
-- Offene Pflichtpunkte: A21 (Kern), KI-Stabilität mit Testfotos (Stufe 2), Frontkamera (Kern-Wunsch)
+- **A1 Erstes Ergebnis gratis:** Typ und Palette (P5).
+- **A7 Spanne und Sicherheitsstufe:** Haupttyp und Nachbartyp mit Stufe (V2); Farbabstand als Stufe, nicht als Kommazahl.
+- **A8 Begründung:** je Merkmal (P2).
+- **A9 Gleiches Foto, gleiches Ergebnis:** P3 und V1; das ist hier der Kern des Vorsprungs.
+- **A10 Schlechte Fotos ablehnen:** P1; Absagen zählen nicht als Gratis-Auswertung.
+- **A11 Korrigieren und neu auswerten:** Haarfarbe „gefärbt, Naturton ist …“, Augenfarbe, Bräune lassen sich berichtigen; danach neue Auswertung. Den festgeschriebenen Typ kann der Nutzer selbst lösen und neu bestimmen.
+- **A12 Nicht mehr behaupten als das Foto hergibt:** Farbtypen sind eine Stil-Lehre, keine Wissenschaft; das steht einmal ehrlich in der App. Kein „sicher“ ohne Bestätigung durch mehrere Selfies.
+- **A13 Gemessen und geschätzt trennen:** Typ „KI-Einschätzung“, Farbabstand „vom iPhone gerechnet“, Paletten mit Stand.
+- **A14 Nächster Schritt:** z. B. „Mach morgen ein zweites Selfie am Fenster, dann ist dein Typ bestätigt“ oder „Probier diese drei Farben zuerst“.
+- **A15 Verlauf und Erinnerung:** Liste der Selfies mit Licht-Angabe; Erinnerung an das Bestätigungs-Selfie. Kein künstlicher Dauer-Takt.
+- **A16 Mehr als ChatGPT:** feste Paletten, Farbabstand und Tücher-Probe auf dem Gerät; Palette als Bild.
+- **A17 Ehrlicher Datenschutz-Satz vor dem ersten Selfie:** „Dein Selfie wird zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf dem iPhone.“
+- **A18 Fragebogen kurz:** nur Fragen, die das Ergebnis ändern (gefärbtes Haar, Naturton, Bräune).
+- **A20, B3.3:** keine Note für den Menschen, 16+.
+- **B3.1 Aufnahme-Schablone mit Licht-Tipp:** Gesichtsrahmen und Lichtprüfung (P1, P6).
+- **B3.2 Vergleich und Zeitstrahl:** passt hier nur sinngemäß (Selfies bestätigen den Typ, das Gesicht ändert sich nicht alle paar Wochen).
+- **Kein Wochenabo im Vordergrund (A4), keine Zusatzkäufe (A5):** kein Wochen-Produkt, keine Paletten-Einzelkäufe.
 
-## 7. Verlauf der Runden
+## 7. Kommt aus dem Kern, nicht selbst bauen
+
+- Zustimmung vor dem ersten Selfie an den KI-Dienst (A21). Fehlt im Kern noch; als Wunsch in `APP.md`.
+- Bezahlseite (A3, A4), Abo verwalten und Kündigen im Profil (A6).
+- Altersabfrage, Hinweis-Bildschirm, Kamera-Ablauf (`ScanFlowView`), Menüleiste, Profil.
+- Eigene Dateien der App: feste Paletten-Tabellen, Farbabstand, Tücher-Probe, Festschreiben des Typs.
+
+## 8. Die fünf wichtigsten Dinge für diese App
+
+1. Verlässlichkeit sichtbar machen: festgeschriebener Typ, „Bestätigt: n Selfies“, gleiches Foto gleicher Typ. Das ist die größte belegte Lücke.
+2. Tücher-Probe am eigenen Foto mit festen Paletten und auf dem Gerät gemessenem Farbabstand.
+3. Haupttyp und Nachbartyp mit Sicherheitsstufe und Begründung, statt eines scheinsicheren Namens.
+4. Lichtprüfung und sauberer Zuschnitt vor der Auswertung; schlechte Selfies ablehnen.
+5. Typ und Palette gratis, Palette immer frei mitnehmbar, keine Extra-Käufe, kein Prozent-Versprechen.
+
+## 9. Widersprüche zum Steckbrief
+
+- **„Kleidung im Laden fotografieren → passt zu mir?“ ist kein Vorsprung.** Style DNA prüft Teile per Foto, Dressika prüft Farben in Online-Läden. Abgestimmte Alternative: Vorsprung über Verlässlichkeit (V1, V2) und die Tücher-Probe (V3, V4). Die Laden-Prüfung kann später als Zugabe kommen, weil der Farbabstand auf dem Gerät dafür schon da ist; sie ist nicht Teil der ersten Fassung und kein Werbeargument. Zusätzlich gilt: Ladenlicht verfälscht Farben, das müsste die App dann ehrlich sagen.
+- **„Make-up-/Haarfarben-Hinweise“:** Der Marktbericht warnt vor einer überladenen App zum Start. Vorschlag: nur als kurze Textliste aus der festen Palette, ohne Anprobe-Funktion.
+- **Preis:** Dressika kostet 12,49 $ für 12 Monate. Über den Preis gewinnt Farbsaison nicht; der Jahrespreis sollte trotzdem nicht weit darüber liegen. Preisfrage für den Inhaber vormerken.
+
+## 10. Punktzahl und Verlauf
+
+Selbstbewertung nach Messlatte 1.2, streng: Was nur mit echten Testfotos oder Bildschirmfotos belegt werden kann,
+zählt höchstens „teilweise“.
+
+**Teil A (40):** A1 2 · A2 0 (Preis erst auf der Bezahlseite) · A3 2 · A4 2 · A5 2 · A6 2 (Kern) · A7 2 · A8 2 · A9 2 ·
+A10 2 · A11 1 (Angaben im Profil änderbar, wirken aber erst beim nächsten Selfie) · A12 2 · A13 1 (KI-Einschätzung und
+„vom iPhone gerechnet“ getrennt, Stand der Paletten nicht sichtbar) · A14 2 · A15 2 · A16 2 · A17 1 (gleicher Satz
+überall, aber kein Export des Verlaufs) · A21 ⛔ 0 (Kern) · A18 2 · A19 ⛔ 1 (Bildschirmfotos und Prüfung stehen aus) ·
+A20 ⛔ 1 (eigene Variante, Abgleich mit Schwester-Apps steht aus). Zusammen 33 von 42 = **31 von 40**.
+
+**Teil B3 (20):** B3.1 2 · B3.2 1 (Verlauf mit Erinnerung, kein Vergleich nebeneinander) · B3.3 2 · B3.4 2 · B3.5 2.
+Zusammen 9 von 10 = **18 von 20**.
+
+**Eigenes Soll (40):** Pflicht 11 von 14, Vorsprung 8 von 8, Vermeiden 12 von 12. Zusammen 31 von 34 = **36 von 40**.
+
+**Summe: 85.** Nicht einreichbar, solange A21 offen ist (Zustimmung vor dem ersten Foto, kommt aus dem Kern) und
+A19 / A20 nicht mit Bildschirmfotos belegt sind.
+
+Nächste Runde: Zuschnitt prüfen und verschieben (P6, Kern), Vorderkamera (Kern), Preis früher zeigen (A2), Verlauf
+als Datei exportieren (A17), „Stand der Paletten“ sichtbar machen (A13), Test mit Fallen-Fotos (P1, A10).
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
-| 1 | 2026-11-28 | 70 | Erste Fassung; Einstieg ohne Bezahlschranke, Typ festschreiben, Tücher-Probe |
+| Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
+| 1 | 2026-11-28 | 85 | Laden-Prüfung entfernt; Typ festschreiben mit Bestätigung, gleiches Foto gleiches Ergebnis, Nachbartyp mit Grund, Tücher-Probe als eigener Reiter mit Nachbartyp und Farbabstand, Licht-Ablehnung, Verlauf, kürzerer Fragebogen, kein Wochenabo |
