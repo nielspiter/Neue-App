@@ -155,8 +155,8 @@ Grundlage: `docs/branche/funktionen/Handfest.md`. Vorlagen sind die drei Apps, d
 | BauSmart | Ort und Preisstand am Ergebnis | gebaut („Preise für …, Stand 2026“) |
 | BauSmart | Umfang je Position aufklappen, Annahmen sehen | gebaut (Karte „Davon gehe ich aus“); Ändern per Antippen fehlt |
 | BauSmart | Ergebnis im Gespräch anpassen | fehlt (später, mit Nachfragen im Kern) |
-| BauBudget | Angebot Posten für Posten prüfen | teilweise: übliche Posten zum Abhaken, fehlende werden genannt; Angebot fotografieren und Zeile für Zeile erklären fehlt |
-| BauBudget | Offene Fragen an den Handwerker | gebaut (Bericht zum Teilen) |
+| BauBudget | Angebot Posten für Posten prüfen | gebaut: Foto, Bildschirmfoto oder PDF (bis vier Seiten); jede Zeile in einem Satz erklärt, „nachfragen“/„auffällig“ markiert, Fehlendes genannt, Firma und Betrag vorausgefüllt, Posten vorab abgehakt; eigenes Vermittler-Rezept `repairquote` |
+| BauBudget | Offene Fragen an den Handwerker | gebaut: aus dem Angebot abgeleitete Fragen als fertiger Text zum Teilen, dazu der Bericht |
 | alle | Drumherum: Fälle gemerkt, Verlauf, Bilanz „gespart“, Erinnerung, Bericht als PDF | gebaut |
 | alle | Mehrere Angebote nebeneinander | gebaut |
 
@@ -167,8 +167,8 @@ Abbuchung trotz Gratis-Zeit. Handfest vermittelt nicht und verdient nichts an Ha
 **Eigenes obendrauf:** Spanne statt Scheinpreis, Ersparnis als Spanne, Meldung an den Vermieter mit „wer zahlt?“,
 Wasser läuft = mindestens dringend (auch ohne KI), Neutralitäts-Zeile am Angebotsvergleich.
 
-**Lücken, in dieser Reihenfolge:** 1) Angebot fotografieren und Zeile für Zeile erklären, 2) Annahmen antippen und neu schätzen (Kern),
-3) Mikrofon-Knopf.
+**Lücken, in dieser Reihenfolge:** 1) Annahmen antippen und neu schätzen (Kern), 2) Rückfrage je Selbstmach-Schritt (Kern),
+3) Mikrofon-Knopf. Das Angebot-Lesen braucht nach dem Einmischen einen Testfall in `qa/testfotos` (Angebotsfoto).
 
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 

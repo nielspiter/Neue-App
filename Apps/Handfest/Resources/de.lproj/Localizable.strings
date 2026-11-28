@@ -311,3 +311,23 @@
 "quick.timing.week" = "Diese Woche";
 "quick.timing.later" = "Kann warten";
 "quick.skip" = "Weiter zum Foto";
+
+/* Angebot lesen lassen */
+"quote.read.title" = "Angebot lesen lassen";
+"quote.read.photo" = "Foto oder Bildschirmfoto wählen";
+"quote.read.pdf" = "PDF wählen";
+"quote.read.footer" = "Handfest liest Betrag, Firma und jede Zeile und erklärt sie in einem Satz. Bis zu vier Seiten. Die Bilder werden von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
+"quote.read.working" = "Ich lese das Angebot …";
+"quote.read.lines" = "%d Zeilen erklärt";
+"quote.read.missing" = "Fehlt im Angebot";
+"quote.read.unreadable" = "Die Datei ließ sich nicht öffnen. Versuch ein Foto der Seite.";
+"quote.read.consent" = "Bitte stimme zuerst der KI-Auswertung zu (beim ersten Schadensfoto oder im Profil).";
+"quote.read.notQuote" = "Das sieht nicht nach einem Angebot oder einer Rechnung aus.";
+"quote.read.failed" = "Das Angebot konnte gerade nicht gelesen werden. Bitte später noch einmal.";
+"quote.ask.title" = "Fragen an den Betrieb";
+"quote.ask.share" = "Fragen teilen";
+"quote.ask.greeting" = "Guten Tag,";
+"quote.ask.greeting.named" = "Guten Tag, liebes Team von %@,";
+"quote.ask.intro" = "vielen Dank für Ihr Angebot. Bevor ich zusage, habe ich noch ein paar Fragen:";
+"quote.ask.closing" = "Vielen Dank und freundliche Grüße";
+"quote.lines.summary" = "%d Zeilen erklärt, %d zum Nachfragen";

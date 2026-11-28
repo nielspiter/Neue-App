@@ -311,3 +311,23 @@
 "quick.timing.week" = "This week";
 "quick.timing.later" = "Can wait";
 "quick.skip" = "Continue to photo";
+
+/* Angebot lesen lassen */
+"quote.read.title" = "Let Handfest read the quote";
+"quote.read.photo" = "Choose a photo or screenshot";
+"quote.read.pdf" = "Choose a PDF";
+"quote.read.footer" = "Handfest reads the amount, the company and every line and explains each in one sentence. Up to four pages. We do not store the images or use them for training; the AI service may keep requests briefly.";
+"quote.read.working" = "Reading the quote …";
+"quote.read.lines" = "%d lines explained";
+"quote.read.missing" = "Missing from the quote";
+"quote.read.unreadable" = "The file could not be opened. Try a photo of the page.";
+"quote.read.consent" = "Please agree to the AI analysis first (at your first damage photo or in your profile).";
+"quote.read.notQuote" = "This does not look like a quote or an invoice.";
+"quote.read.failed" = "The quote could not be read right now. Please try again later.";
+"quote.ask.title" = "Questions for the company";
+"quote.ask.share" = "Share questions";
+"quote.ask.greeting" = "Hello,";
+"quote.ask.greeting.named" = "Hello %@ team,";
+"quote.ask.intro" = "thank you for your quote. Before I accept, I have a few questions:";
+"quote.ask.closing" = "Thank you and kind regards";
+"quote.lines.summary" = "%d lines explained, %d to ask about";

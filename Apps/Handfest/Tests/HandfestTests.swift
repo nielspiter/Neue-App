@@ -128,4 +128,31 @@ final class HandfestTests: XCTestCase {
         let context = AppRecipe.context(answers: OnboardingAnswers(values: ["housing": "rent", "skill": "none", "tools": "basic", "area": "city"]))
         XCTAssertEqual(Set(context.keys), ["housing", "skill", "tools", "area"])
     }
+
+    func testQuoteReviewDecodesAndMapsItems() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoQuote", withExtension: "json"))
+        let review = try JSONDecoder().decode(QuoteReview.self, from: Data(contentsOf: url))
+        XCTAssertTrue(review.isUsable)
+        XCTAssertEqual(review.lines.count, 4)
+        XCTAssertEqual(review.lines.filter(\.needsAttention).count, 2)
+        let expected = [T("quote.item.callout"), T("quote.item.labour"), T("quote.item.material"), T("quote.item.vat"),
+                        "Entsorgung des Altteils", "Dichtungen"]
+        let included = review.includedItems(expected: expected)
+        XCTAssertTrue(included.contains(T("quote.item.callout")))
+        XCTAssertTrue(included.contains(T("quote.item.vat")))
+        XCTAssertFalse(included.contains("Entsorgung des Altteils"))
+        XCTAssertTrue(included.contains("Dichtungen"))
+    }
+
+    func testNotAQuoteIsNotUsable() throws {
+        let json = #"{"is_quote": false, "company": "", "total": 0, "currency": "EUR", "lines": [], "missing": [], "questions": [], "note": "Kassenbon"}"#
+        let review = try JSONDecoder().decode(QuoteReview.self, from: Data(json.utf8))
+        XCTAssertFalse(review.isUsable)
+    }
+
+    func testOldQuotesWithoutLinesStillDecode() throws {
+        let json = #"[{"id": "5A0C9B54-1C2B-4F7A-9D6C-1D2E3F405162", "company": "Becker", "amount": 145}]"#
+        let quotes = try JSONDecoder().decode([Quote].self, from: Data(json.utf8))
+        XCTAssertNil(quotes.first?.lines)
+    }
 }

@@ -53,6 +53,8 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angabe
 | Je Auswertung | Wohnform (`housing`: Miete/Wohnung/Haus) | Proxy → KI-Dienst | Hinweis „wer zahlt“ |
 | Je Auswertung | Lage (`area`: Großstadt/Kleinstadt/Land) | Proxy → KI-Dienst | Preisniveau |
 | Je Auswertung | Erfahrung (`skill`) und Werkzeug (`tools`) | Proxy → KI-Dienst | Selbermachen ja/nein. **Färbt das Urteil „selbst machen“ bewusst**; die Sicherheitssperre (Strom, Gas, Statik, Asbest) prüft das Gerät unabhängig davon |
+| Je Auswertung, wenn beantwortet | Umfang (`scope`) und Eile (`timing`) aus den zwei Fragen vor dem Foto | Proxy → KI-Dienst | Preis anpassen (Fläche, Notdienst) |
+| Nur beim Angebot-Lesen | 1 bis 4 Bilder des Angebots (Foto, Bildschirmfoto oder PDF-Seiten), Schadens-Titel und Bereich (`repair`), frühere Schätzung (`estimate`), Lage (`area`) | Proxy (Rezept `repairquote`) → KI-Dienst | Zeilen erklären, Fehlendes und Fragen nennen. **Das Angebot kann Name und Anschrift des Nutzers und des Betriebs zeigen**; gespeichert werden auf dem iPhone nur Firma, Betrag, erklärte Zeilen und Fragen, nicht die Bilder |
 | Immer (Kern) | App-Kennung, Sprache des iPhones, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
 | Immer (Kern) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch (Anfragen je Gerät begrenzt) |
 
