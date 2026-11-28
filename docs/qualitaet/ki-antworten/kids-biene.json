@@ -1,0 +1,64 @@
+{
+ "foto": {
+  "title": "File:European honey bee extracts nectar.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:European_honey_bee_extracts_nectar.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/European_honey_bee_extracts_nectar.jpg/1280px-European_honey_bee_extracts_nectar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "subject_kind": "animal",
+  "name": "Honigbiene",
+  "display_name": "eine Honigbiene",
+  "category": "animals",
+  "confidence": "sure",
+  "look_closer": "",
+  "alternative": "",
+  "explanation": [
+   "Das ist eine Honigbiene.",
+   "Sie sammelt Nektar und Pollen.",
+   "In diesem Foto sitzt sie auf einer lila Blume."
+  ],
+  "fun_fact": "Honigbienen können den Weg zurück zum Stock finden.",
+  "traits": [
+   "yellow",
+   "hard",
+   "alive",
+   "flies",
+   "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+   {
+    "question": "Was sitzt auf der Blume?",
+    "options": [
+     "Eine Honigbiene",
+     "Ein Schmetterling",
+     "Eine Ameise"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Welche Farbe hat die Blume?",
+    "options": [
+     "Lila",
+     "Rot",
+     "Blau"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Was sammelt die Biene?",
+    "options": [
+     "Nektar und Pollen",
+     "Steine",
+     "Wasser"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche heute noch eine andere Blume draußen.",
+  "parent_tip": "Fragt gemeinsam: Warum besuchen Bienen Blumen?",
+  "refusal": ""
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "foto": {
+  "title": "File:Wild Berries (9313904485).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Wild_Berries_(9313904485).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Wild_Berries_%289313904485%29.jpg/1280px-Wild_Berries_%289313904485%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "subject_kind": "plant",
+  "name": "Brombeere",
+  "display_name": "eine Brombeere",
+  "category": "plants",
+  "confidence": "fairly_sure",
+  "look_closer": "Sind die Früchte aus vielen kleinen Kügelchen zusammengesetzt?",
+  "alternative": "eine Himbeere",
+  "explanation": [
+   "Das ist eine Brombeere an einer Pflanze.",
+   "Die Früchte wachsen an einem grünen Zweig.",
+   "Man sieht reife schwarze und noch rote Beeren."
+  ],
+  "fun_fact": "Brombeeren bestehen aus vielen kleinen Früchtchen zusammen.",
+  "traits": [
+   "green",
+   "alive",
+   "grows",
+   "edible_food",
+   "outdoors"
+  ],
+  "safety": "dont_eat",
+  "safety_note": "Iss wilde Beeren nicht ohne Erwachsene.",
+  "quiz": [
+   {
+    "question": "Was siehst du hier?",
+    "options": [
+     "eine Brombeere",
+     "ein Stein",
+     "ein Auto"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Welche Farbe haben einige Früchte?",
+    "options": [
+     "rot",
+     "blau",
+     "gelb"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Woran wachsen die Beeren?",
+    "options": [
+     "an einem grünen Zweig",
+     "an Metall",
+     "an einem Buch"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche heute noch eine andere rote Pflanze.",
+  "parent_tip": "Fragen Sie gemeinsam: Welche Früchte sind schon reif, welche noch nicht?",
+  "refusal": ""
+ }
+}

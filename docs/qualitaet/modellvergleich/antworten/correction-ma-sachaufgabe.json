@@ -1,0 +1,313 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "ma-sachaufgabe",
+  "synth": "ma-sachaufgabe",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 4"
+  },
+  "wahrheit": "Rechnung 4 · 1,20 € = 4,40 € falsch, richtig 4,80 €; Antwortsatz folgerichtig, aber mit falschem Betrag."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.4,
+   "tokens": {
+    "input": 2388,
+    "output": 561,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.004,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Sachaufgabe mit Geldbeträgen und Multiplikation",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Ein Heft kostet 1,20 €. Lisa kauft 4 Hefte. Wie viel muss sie bezahlen?",
+      "student_answer": "Rechnung: 4 · 1,20 € = 4,40 €\nAntwort: Lisa muss 4,40 € bezahlen.",
+      "correct_answer": "4 · 1,20 € = 4,80 €\nLisa muss 4,80 € bezahlen.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 2,
+      "error_type": "calculation",
+      "explanation_child": "Du hast die richtige Rechnung mit der Multiplikation aufgeschrieben. Beim Ausrechnen ist dir aber ein Fehler passiert: 4 mal 1,20 € sind 4,80 € und nicht 4,40 €. Rechne die 1,20 € einfach viermal zusammen oder multipliziere mit 4.",
+      "note_adult": "Die Rechenidee stimmt, aber das Ergebnis der Multiplikation ist falsch berechnet."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du erkennst, dass man die Anzahl der Hefte mit dem Preis für ein Heft multiplizieren muss.",
+     "Du schreibst eine passende Rechnung auf.",
+     "Du nutzt das Euro-Zeichen korrekt."
+    ],
+    "practice_focus": [
+     "Multiplikation mit Geldbeträgen sicher ausrechnen",
+     "Dezimalzahlen beim Multiplizieren genau beachten",
+     "Ergebnisse mit einem kurzen Überschlag prüfen"
+    ],
+    "practice": [
+     {
+      "question": "Ein Heft kostet 1,50 €. Tom kauft 3 Hefte. Wie viel bezahlt er?",
+      "hint": "3 · 1,50 € rechnen.",
+      "answer": "4,50 €"
+     },
+     {
+      "question": "Ein Bleistift kostet 0,80 €. Mia kauft 5 Bleistifte. Wie viel bezahlt sie?",
+      "hint": "0,80 € fünfmal nehmen.",
+      "answer": "4,00 €"
+     },
+     {
+      "question": "Ein Heft kostet 2,20 €. Lea kauft 4 Hefte. Wie viel bezahlt sie?",
+      "hint": "2,20 € · 4 rechnen.",
+      "answer": "8,80 €"
+     }
+    ],
+    "summary_child": "Du hast die passende Rechnung schon gut erkannt. Achte beim Ausrechnen von Geldbeträgen noch ganz genau auf die Endzahl.",
+    "summary_adult": "Die Aufgabenidee ist verstanden, aber bei der Multiplikation mit Dezimalzahlen ist ein Rechenfehler passiert. Mit mehr Sicherheit beim Multiplizieren von Geldbeträgen kann das Kind solche Aufgaben schnell korrekt lösen.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 3.6,
+   "tokens": {
+    "input": 3889,
+    "output": 539,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0049,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Sachaufgabe: Preis mal Menge",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Ein Heft kostet 1,20 €; 4 Hefte. Wie viel bezahlen?",
+      "student_answer": "Rechnung: 4 · 1,20 € = 4,40 €\nAntwort: Lisa muss 4,40 € bezahlen.",
+      "correct_answer": "4 · 1,20 € = 4,80 €; Lisa muss 4,80 € bezahlen.",
+      "verdict": "wrong",
+      "points_awarded": 0.5,
+      "points_max": 2,
+      "error_type": "calculation",
+      "explanation_child": "Du hast die richtige Rechnung aufgeschrieben. Beim Ausrechnen ist aber ein kleiner Fehler passiert: 4 mal 1,20 € sind 4,80 € und nicht 4,40 €. Prüfe am besten noch einmal die Zehner- und Hunderterschritte.",
+      "note_adult": "Die Aufgabe ist in der Struktur richtig gelöst, aber beim Multiplizieren wurde falsch gerechnet."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Die passende Rechenart (Multiplikation) wurde erkannt.",
+     "Die Antwort ist als Satz vollständig formuliert."
+    ],
+    "practice_focus": [
+     "Mit Geldbeträgen sicher multiplizieren.",
+     "Ergebnisse durch Überschlagen prüfen."
+    ],
+    "practice": [
+     {
+      "question": "Ein Radiergummi kostet 0,50 €. Wie viel kosten 6 Radiergummis?",
+      "hint": "0,50 € sechsmal rechnen.",
+      "answer": "6 · 0,50 € = 3,00 €"
+     },
+     {
+      "question": "Ein Stift kostet 1,30 €. Wie viel kosten 3 Stifte?",
+      "hint": "1,30 € dreimal nehmen.",
+      "answer": "3 · 1,30 € = 3,90 €"
+     },
+     {
+      "question": "Ein Heft kostet 2,00 €. Wie viel kosten 4 Hefte?",
+      "hint": "2 Euro viermal rechnen.",
+      "answer": "4 · 2,00 € = 8,00 €"
+     }
+    ],
+    "summary_child": "Du hast die richtige Rechenart gewählt und die Aufgabe gut aufgeschrieben. Mit etwas mehr Genauigkeit beim Rechnen findest du das Ergebnis sicher selbst.",
+    "summary_adult": "Die Aufgabe ist vom Vorgehen her verstanden, der Fehler liegt im Rechnen mit Geldbeträgen. Solche Aufgaben sollte das Kind noch einmal mit einfachen Tausch- und Kontrollrechnungen üben.",
+    "legibility": "good",
+    "note": "Die Handschrift ist gut lesbar. Es ist nur eine Aufgabe zu sehen."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 9.6,
+   "tokens": {
+    "input": 3889,
+    "output": 757,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0071,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Sachaufgabe: Geldbeträge multiplizieren",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Vier Hefte kosten je 1,20 €. Wie viel kosten sie zusammen?",
+      "student_answer": "Rechnung: 4 · 1,20 € = 4,40 €. Antwort: [Name] muss 4,40 € bezahlen.",
+      "correct_answer": "4 · 1,20 € = 4,80 €. Zusammen kosten die Hefte 4,80 €.",
+      "verdict": "partly",
+      "points_awarded": 1,
+      "points_max": 2,
+      "error_type": "calculation",
+      "explanation_child": "Dein Rechenansatz mit 4 · 1,20 € ist richtig. Rechne 4 · 1 € = 4 € und 4 · 20 Cent = 80 Cent: Zusammen sind das 4,80 €.",
+      "note_adult": "Der Multiplikationsansatz ist richtig, das Ergebnis wurde falsch berechnet."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Wählt die passende Multiplikation für gleiche Einzelpreise.",
+     "Formuliert einen Antwortsatz mit einer Geldangabe."
+    ],
+    "practice_focus": [
+     "Geldbeträge mit einer ganzen Zahl multiplizieren.",
+     "Euro und Cent getrennt berechnen und zusammenfügen."
+    ],
+    "practice": [
+     {
+      "question": "Ein Stift kostet 1,30 €. Was kosten 3 Stifte?",
+      "hint": "Rechne erst die Euro und dann die Cent mal 3.",
+      "answer": "3 · 1,30 € = 3,90 €"
+     },
+     {
+      "question": "Ein Heft kostet 2,20 €. Was kosten 4 Hefte?",
+      "hint": "Wie viel sind 4 · 2 € und 4 · 20 Cent?",
+      "answer": "4 · 2,20 € = 8,80 €"
+     },
+     {
+      "question": "Ein Radiergummi kostet 1,40 €. Was kosten 2 Radiergummis?",
+      "hint": "Verdopple 1 € und 40 Cent getrennt.",
+      "answer": "2 · 1,40 € = 2,80 €"
+     }
+    ],
+    "summary_child": "Du hast die richtige Rechenart gefunden. Übe noch, Euro und Cent beim Multiplizieren richtig zusammenzurechnen.",
+    "summary_adult": "Der passende Rechenansatz und ein Antwortsatz sind vorhanden. Das Ergebnis der Multiplikation ist falsch; die geübte Zerlegung in Euro und Cent kann helfen.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 16.7,
+   "tokens": {
+    "input": 3987,
+    "output": 688,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0547,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Sachaufgabe: Gesamtpreis mehrerer Hefte berechnen",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Wie viel kosten vier Hefte zu je 1,20 €?",
+      "student_answer": "Rechnung: 4 · 1,20 € = 4,40 €\nAntwort: Lisa muss 4,40 € bezahlen.",
+      "correct_answer": "4 · 1,20 € = 4,80 €. Die vier Hefte kosten zusammen 4,80 €.",
+      "verdict": "partly",
+      "points_awarded": 2,
+      "points_max": 3,
+      "error_type": "calculation",
+      "explanation_child": "Du hast richtig erkannt, dass du den Heftpreis mit 4 multiplizieren musst. Rechne Euro und Cent getrennt: 4 · 1 € sind 4 €, und 4 · 20 Cent sind 80 Cent. Zusammen sind das 4,80 €.",
+      "note_adult": "Ansatz und Antwortsatz erhalten je einen Punkt; der Rechenfehler beim Centbetrag wird nur einmal gewertet."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du hast die Anzahl der Hefte mit dem Einzelpreis multipliziert.",
+     "Du hast einen vollständigen Antwortsatz mit Eurozeichen geschrieben."
+    ],
+    "practice_focus": [
+     "Den Centbetrag genauso oft mitrechnen wie den Eurobetrag.",
+     "Das Ergebnis durch wiederholtes Addieren des Einzelpreises prüfen."
+    ],
+    "practice": [
+     {
+      "question": "Ein Stift kostet 1,20 €. Wie viel kosten drei Stifte?",
+      "hint": "Zähle zu den 3 € dreimal 20 Cent dazu.",
+      "answer": "3 · 1,20 € = 3,60 €."
+     },
+     {
+      "question": "Eine Mappe kostet 2,15 €. Wie viel kosten vier Mappen?",
+      "hint": "Rechne zuerst 4 · 2 € und dann 4 · 15 Cent.",
+      "answer": "4 · 2,15 € = 8,60 €."
+     },
+     {
+      "question": "Ein Block kostet 1,25 €. Wie viel kosten vier Blöcke?",
+      "hint": "Viermal 25 Cent ergeben einen ganzen Euro.",
+      "answer": "4 · 1,25 € = 5,00 €."
+     }
+    ],
+    "summary_child": "Deine Malaufgabe passt zur Frage. Prüfe den Centbetrag, indem du in 20er-Schritten zählst: 20, 40, 60, 80 Cent.",
+    "summary_adult": "Die Sachsituation wurde richtig in eine Multiplikation übersetzt und die Frage mit einem vollständigen Satz beantwortet. Beim Ausrechnen hilft es, Euro und Cent zunächst getrennt zu vervierfachen und anschließend zusammenzuzählen.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 3.0,
+   "tokens": {
+    "input": 2955,
+    "output": 40
+   },
+   "eur": 0.0232,
+   "antwort": "**Rechnung:** 4 · 1,20 € = 4,80 €  \n**Antwort:** Lisa muss für die vier Hefte 4,80 € bezahlen.",
+   "meta": null
+  }
+ }
+}

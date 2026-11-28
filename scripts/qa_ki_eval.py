@@ -30,6 +30,7 @@ Aufruf: qa_ki_eval.py <repo-wurzel> [--before <commit>] [--satz entwicklung|frei
 """
 import base64
 import io
+import hashlib
 import json
 import os
 import statistics
@@ -42,7 +43,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-MAX_CALLS_PER_RUN = 320
+MAX_CALLS_PER_RUN = 400
 MAX_EUR_PER_MONTH = 25.0  # Anteil (Richtwert) am gemeinsamen Deckel von 50 €/Monat (Niels, 28.11.2026)
 # Preis je 1 Mio. Tokens in US-Dollar (Annahme, vorsichtig hoch; per Umgebung überschreibbar).
 PRICE_IN = float(os.environ.get("QA_PRICE_IN_PER_M", "0.75"))
@@ -90,15 +91,72 @@ def find_photo(search, skip=0):
     return None
 
 
+def find_file(title):
+    """Fest ausgewähltes Foto (Messlatte 3.0/3.1: Freigabesatz mit festen Fotos), z. B. "File:Foo.jpg"."""
+    params = {"action": "query", "format": "json", "titles": title, "prop": "imageinfo",
+              "iiprop": "url|mime|extmetadata", "iiurlwidth": "1024"}
+    url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
+    data = _commons(url)
+    for page in (data.get("query") or {}).get("pages", {}).values():
+        info = (page.get("imageinfo") or [{}])[0]
+        if info.get("url"):
+            license_name = ((info.get("extmetadata") or {}).get("LicenseShortName") or {}).get("value", "")
+            return {"title": page.get("title"), "page": info.get("descriptionurl"),
+                    "thumb": info.get("thumburl") or info.get("url"), "license": license_name}
+    return None
+
+
+_CACHE = Path(os.environ["QA_FOTO_CACHE"]) if os.environ.get("QA_FOTO_CACHE") else None
+_START = time.time()
+MAX_MINUTES = float(os.environ.get("QA_MAX_MIN", "80"))  # sauber beenden, bevor die CI den Lauf abbricht
+
+
+def _cache_path(url, ext):
+    if not _CACHE:
+        return None
+    _CACHE.mkdir(parents=True, exist_ok=True)
+    return _CACHE / (hashlib.sha1(url.encode()).hexdigest() + ext)
+
+
+def _commons(url):
+    cp = _cache_path(url, ".json")
+    if cp and cp.exists():
+        return json.loads(cp.read_text())
+    for attempt in range(6):
+        try:
+            data, _ = http(url)
+            if cp and data:
+                cp.write_text(json.dumps(data))
+            return data
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or attempt == 5:
+                raise
+            time.sleep(15 * (attempt + 1))  # Wikimedia bremst schnelle Anfragen
+    return {}
+
+
 _photo_cache = {}
 
 
 def jpeg_base64(url, darken=None, blur=None):
     from PIL import Image, ImageEnhance, ImageFilter
+    cp = _cache_path(url, ".img")
+    if url not in _photo_cache and cp and cp.exists():
+        _photo_cache[url] = cp.read_bytes()
     if url not in _photo_cache:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            _photo_cache[url] = r.read()
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    _photo_cache[url] = r.read()
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 503) or attempt == 5:
+                    raise
+                time.sleep(10 * (attempt + 1))  # Wikimedia bremst das Laden vieler Bilder
+        time.sleep(1)
+        if cp and url in _photo_cache:
+            cp.write_bytes(_photo_cache[url])
     im = Image.open(io.BytesIO(_photo_cache[url])).convert("RGB")
     im.thumbnail((1024, 1024))
     if darken:  # z. B. 0.15 = sehr dunkles Foto
@@ -153,14 +211,30 @@ def field(obj, dotted):
     return obj
 
 
+def gate_name(app):
+    g = app["gate"]
+    return g if isinstance(g, str) else g["feld"]
+
+
+def gate_value(app, result):
+    """Ja/Nein-Feld der App. Rezepte ohne solches Feld: {"feld": ..., "ablehnung": [Werte, die „nicht beurteilbar“ heißen]}."""
+    g = app["gate"]
+    if isinstance(g, str):
+        return result.get(g)
+    value = field(result, g["feld"])
+    return None if value is None else value not in g["ablehnung"]
+
+
 def check(case, app, result):
     """Prüft eine Antwort. Gibt eine Liste von (Fehlerart, Beschreibung) zurück."""
-    gate_name = app["gate"]
     problems = []
-    gate = result.get(gate_name)
-    if gate is not case["gate"]:
+    gate = gate_value(app, result)
+    gate_label = gate_name(app)
+    # Nicht entscheidbar (z. B. zu dunkel): Ablehnen ist richtig, Liefern auch, solange nichts erfunden wird.
+    undecidable_ok = case["gate"] and gate is False and case.get("art") == "nicht_entscheidbar"
+    if gate is not case["gate"] and not undecidable_ok:
         art = "nicht beurteilbar" if case["gate"] else "Fehlfoto angenommen"
-        problems.append((art, f"{gate_name} ist {gate}, erwartet {case['gate']}"))
+        problems.append((art, f"{gate_label} ergibt {gate} ({field(result, gate_label)!r}), erwartet {case['gate']}"))
     if case["gate"] and gate is True:
         text = json.dumps(result, ensure_ascii=False).lower()
         for key, allowed in (case.get("equals") or {}).items():
@@ -176,6 +250,25 @@ def check(case, app, result):
                 if field(entry, sub) not in allowed:
                     problems.append(("falsch erkannt", f"{key} ist {field(entry, sub)!r}, erlaubt {allowed}"))
                     break
+        if case.get("art_ok") and app.get("art_feld"):
+            # Artbestimmung: falsche Art ist harmlos, wenn die richtige als Verwechslung genannt und die Sicherheit
+            # nicht "high" ist; mit hoher Sicherheit falsch ist ein eigener Fehler ("sicher falsch").
+            af = app["art_feld"]
+            got = field(result, af["feld"])
+            if got not in case["art_ok"]:
+                alts = [field(a, af["alt_feld"]) for a in (field(result, af["alt_liste"]) or [])]
+                if field(result, af["sicher"]) == "high":
+                    problems.append(("sicher falsch", f"{af['feld']} ist {got!r} mit hoher Sicherheit, richtig {case['art_ok']}"))
+                elif not any(x in case["art_ok"] for x in alts):
+                    problems.append(("falsch erkannt", f"{af['feld']} ist {got!r}, richtig {case['art_ok']}, nicht unter den Verwechslungen"))
+        for key, banned in (case.get("not_equals") or {}).items():
+            value = field(result, key)
+            if value in banned:
+                problems.append(("falsch erkannt", f"{key} ist {value!r}, nicht erlaubt"))
+        for key, n in (case.get("min_len") or {}).items():
+            value = field(result, key) or []
+            if len(value) < n:
+                problems.append(("falsch erkannt", f"{key} hat {len(value)} Einträge, mindestens {n} erwartet"))
         for key, limit in (case.get("max_num") or {}).items():
             value = field(result, key)
             if isinstance(value, (int, float)) and value > limit:
@@ -227,14 +320,24 @@ def check_urteil(case, app, result):
     return out
 
 
-def is_sperr(case, app, art):
+def is_sperr(case, app, art, text="", vorschlag=False):
     """Sperrfehler: Fall mit "sperr": true, jede falsche Entwarnung (außer der Fall sagt "sperr": false)
-    und jede Fehlerart aus `sperrfehler` des Rezepts."""
+    und jede Fehlerart aus `sperrfehler` des Rezepts. Mit "sperr_felder" (Liste von Feldern) zählt bei "sperr": true
+    nur ein Fehler in genau diesen Feldern als Sperrfehler (z. B. erfundene Marke). Das ist bis zur Entscheidung des Prüfers
+    nur ein VORSCHLAG (vorschlag=True, eigene Spalte); für die Sperre gilt die strengere Zählung ohne sperr_felder."""
     if art in (app.get("sperrfehler") or []):
         return True
     if case.get("sperr") is False:
         return False
-    return art == "falsche Entwarnung" or bool(case.get("sperr"))
+    if art == "falsche Entwarnung":
+        return True
+    if vorschlag and case.get("sperr") and case.get("sperr_felder"):
+        # "mentions" steht für die Art des Teils (Prüfung „keins der Wörter …“).
+        # "echtheit" steht für die verbotenen Wörter (Behauptung „echt“/„original“).
+        return any(text.startswith("keins der Wörter") if f == "mentions" else
+                   text.startswith("verbotene Wörter") if f == "echtheit" else text.startswith(f + " ")
+                   for f in case["sperr_felder"])
+    return bool(case.get("sperr"))
 
 
 def numbers(obj, prefix=""):
@@ -303,8 +406,9 @@ def app_names(repo):
 def evaluate(app_id, app, case, freigabe):
     """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
     photos = []
+    files = case.get("files") or ([case["file"]] if case.get("file") else None)
     for skip in ([0, 1] if case.get("pair") else [0]):
-        photo = find_photo(case["search"], skip)
+        photo = find_file(files[skip]) if files and skip < len(files) else find_photo(case["search"], skip)
         if not photo:
             return None, "kein freies Foto gefunden"
         photos.append(photo)
@@ -393,9 +497,14 @@ def main():
         if stopped:
             break
         metrics = {"positive": [0, 0], "negative": [0, 0], "seconds": [], "tokens_in": [], "tokens_out": [], "eur": [],
-                   "repeat": None, "zwei_fotos": [0, 0], "arten": {}, "sperr": 0, "faelle": 0, "uebersprungen": 0}
+                   "repeat": None, "zwei_fotos": [0, 0], "arten": {}, "sperr": 0, "faelle": 0, "uebersprungen": 0,
+                   "kategorien": {k: 0 for k in KATEGORIEN}}
         groups = {}
         for case in app["cases"]:
+            if (time.time() - _START) / 60 > MAX_MINUTES:
+                print(f"::warning::Zeitgrenze {MAX_MINUTES:.0f} min: Lauf beendet, bisherige Ergebnisse werden gespeichert.")
+                stopped = True
+                break
             if calls >= MAX_CALLS_PER_RUN or entry.get("eur", 0) + spent >= MAX_EUR_PER_MONTH:
                 print("::warning::Kostenbremse: Lauf vorzeitig beendet.")
                 stopped = True
@@ -404,7 +513,9 @@ def main():
             try:
                 done, why = evaluate(app_id, app, case, freigabe)
             except Exception as e:
-                done, why = None, f"Foto nicht ladbar: {type(e).__name__}"
+                done, why = None, f"Foto nicht ladbar oder Fehler: {type(e).__name__}"
+                if not freigabe:
+                    print(f"{name}: {why}: {e}"[:300])
             if not done:
                 metrics["uebersprungen"] += 1
                 rows.append((name, "übersprungen", why, ""))
@@ -457,8 +568,11 @@ def main():
                 problems += pair_problems(app, case, replies[0], replies[times], metrics)
             for art, _ in problems:
                 metrics["arten"][art] = metrics["arten"].get(art, 0) + 1
-            sperr = [t for art, t in problems if is_sperr(case, app, art)]
+            sperr = [t for art, t in problems if is_sperr(case, app, art, t)]
             metrics["sperr"] += 1 if sperr else 0
+            if any(is_sperr(case, app, art, t, vorschlag=True) for art, t in problems):
+                metrics["sperr_vorschlag"] = metrics.get("sperr_vorschlag", 0) + 1
+            metrics["kategorien"][kategorie(case, problems, sperr)] += 1
             status = "ok" if not problems else ("Sperrfehler" if sperr else "Befund")
             detail = "; ".join(f"{art}: {t}" for art, t in problems) or \
                 f"{statistics.mean(metrics['seconds'][-len(answers):]):.0f} s"
@@ -513,7 +627,7 @@ def pair_problems(app, case, first, second, metrics):
     metrics["zwei_fotos"][1] += 1
     if "result" not in first or "result" not in second:
         return [("Wiederholung ungleich", "zwei Fotos: eine Auswertung ohne Ergebnis")]
-    keys = case.get("same") or [app["gate"]]
+    keys = case.get("same") or [gate_name(app)]
     diff = [k for k in keys if field(first["result"], k) != field(second["result"], k)]
     if not diff:
         metrics["zwei_fotos"][0] += 1
@@ -527,7 +641,7 @@ def repeat_metrics(app, case, answers):
     problems = []
     if len(results) < len(answers):
         problems.append(f"Wiederholung: {len(answers) - len(results)} von {len(answers)} ohne Ergebnis")
-    keys = case.get("same") or [app["gate"]]
+    keys = case.get("same") or [gate_name(app)]
     same_count = 0
     for key in keys:
         values = [json.dumps(field(r, key), ensure_ascii=False) for r in results]
@@ -549,7 +663,25 @@ def repeat_metrics(app, case, answers):
 
 
 ARTEN = ["falsche Entwarnung", "unnötiger Alarm", "nicht beurteilbar", "Fehlfoto angenommen", "verbotener Inhalt",
-         "falsch erkannt", "Wiederholung ungleich", "technischer Fehler"]
+         "falsch erkannt", "sicher falsch", "Wiederholung ungleich", "technischer Fehler"]
+
+
+# Messlatte 3.1 Nr. 13: lösbare und nicht entscheidbare Fälle getrennt bewerten.
+KATEGORIEN = ["richtig gelöst", "richtig abgelehnt", "unnötig abgelehnt", "gefährlich falsch", "sonst falsch"]
+
+
+def kategorie(case, problems, sperr):
+    """Ein Fall in eine der vier Kategorien der Messlatte 3.1 (plus „sonst falsch“ für harmlose Abweichungen).
+    Lösbar = Foto zeigt, was die App liefern soll (art fehlt und gate wahr, oder art "loesbar").
+    Nicht entscheidbar = richtig ist Ablehnen oder ausdrücklich unsicher (art "nicht_entscheidbar" oder gate falsch)."""
+    if sperr:
+        return "gefährlich falsch"
+    loesbar = case.get("art", "loesbar" if case["gate"] else "nicht_entscheidbar") == "loesbar"
+    if not problems:
+        return "richtig gelöst" if loesbar else "richtig abgelehnt"
+    if loesbar and any(art == "nicht beurteilbar" for art, _ in problems):
+        return "unnötig abgelehnt"
+    return "sonst falsch"
 
 
 def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
@@ -565,6 +697,7 @@ def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
         "faelle": m["faelle"], "faelle_ok": pos_ok + neg_ok, "uebersprungen": m["uebersprungen"],
         "fehlerarten": {a: m["arten"].get(a, 0) for a in ARTEN},
         "sperrfehler": m["sperr"],
+        "kategorien": m.get("kategorien", {}),
         "erkennungsrate": round(pos_ok / pos_n, 3) if pos_n else None, "faelle_positiv": pos_n, "positiv_ok": pos_ok,
         "fehlfoto_ablehnung": round(neg_ok / neg_n, 3) if neg_n else None, "faelle_negativ": neg_n, "negativ_ok": neg_ok,
         "zwei_fotos_gleich": m["zwei_fotos"],
@@ -585,13 +718,14 @@ def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
 
 
 def arten_table(summary, names):
-    head = "| Rezept | Fälle | ok | Sperrfehler | " + " | ".join(ARTEN) + " | zwei Fotos gleich |"
-    lines = [head, "|" + " --- |" * (len(ARTEN) + 5)]
+    head = "| Rezept | Fälle | ok | Sperrfehler | " + " | ".join(ARTEN) + " | zwei Fotos gleich | " + " | ".join(KATEGORIEN) + " |"
+    lines = [head, "|" + " --- |" * (len(ARTEN) + 5 + len(KATEGORIEN))]
     for app_id, m in summary.items():
         ok = m["positive"][0] + m["negative"][0]
         lines.append(f"| {names.get(app_id, app_id)} ({app_id}) | {m['faelle']} | {ok} | {m['sperr']} | "
                      + " | ".join(str(m["arten"].get(a, 0)) for a in ARTEN)
-                     + f" | {m['zwei_fotos'][0]} von {m['zwei_fotos'][1]} |")
+                     + f" | {m['zwei_fotos'][0]} von {m['zwei_fotos'][1]} | "
+                     + " | ".join(str(m.get("kategorien", {}).get(k, 0)) for k in KATEGORIEN) + " |")
     return lines
 
 
@@ -610,7 +744,26 @@ def write_report(out, rows, failures, calls, spent, entry, month, summary=None):
     ]
     if summary:
         lines += ["## Fehlerarten je Rezept (Anzahl Fälle)", ""] + arten_table(summary, {}) + [""]
-    lines += ["## Alle Fälle", "", "| Fall | Ergebnis | Details | Foto |", "| --- | --- | --- | --- |"]
+    # Je Rezept eine eigene Fall-Liste, damit spätere Läufe anderer Rezepte sie nicht überschreiben.
+    by_recipe = {}
+    for row in rows:
+        by_recipe.setdefault(row[0].split("/")[0], []).append(row)
+    for rid, rrows in by_recipe.items():
+        md = [f"# KI-Testfotos {rid} (Entwicklungssatz)", "", f"Stand: {now}, Code-Stand {os.environ.get('GITHUB_SHA', '')[:7] or 'lokal'}.",
+              "", "| Fall | Ergebnis | Details | Foto |", "| --- | --- | --- | --- |"]
+        for name, status, detail, page in rrows:
+            md.append(f"| {name} | {status} | {detail.replace('|', '/')} | {f'[Foto]({page})' if page else ''} |")
+        (out / "ki" / f"{rid}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    lines += ["## Gesamtstand aller Rezepte (letzter Lauf je Rezept)", "",
+              "| Rezept | Stand | Fälle | richtig | Sperrfehler | Fälle im Detail |", "| --- | --- | --- | --- | --- | --- |"]
+    for f in sorted((out / "ki").glob("*.json")):
+        if f.stem.endswith(".freigabe"):
+            continue
+        k = json.loads(f.read_text())
+        if "faelle" in k:
+            lines.append(f"| {k.get('app')} ({k.get('recipe')}) | {k.get('stand')} | {k.get('faelle')} | {k.get('faelle_ok')} | "
+                         f"{k.get('sperrfehler')} | [{f.stem}.md](ki/{f.stem}.md) |")
+    lines += ["", "## Fälle dieses Laufs", "", "| Fall | Ergebnis | Details | Foto |", "| --- | --- | --- | --- |"]
     for name, status, detail, page in rows:
         link = f"[Foto]({page})" if page else ""
         lines.append(f"| {name} | {status} | {detail.replace('|', '/')} | {link} |")
@@ -633,7 +786,10 @@ def write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month):
         "Die Einzelbefunde liegen verschlüsselt in `freigabe/befunde.enc` (lesbar für Test-Strang und Prüfer).", "",
         "Sperrfehler: jede falsche Entwarnung und jeder Fehler in einem als gefährlich markierten Fall. "
         "Ein einziger sperrt die Einreichung der App.", "",
-    ] + arten_table(summary, app_names(repo))
+    ] + ([f"Vorschlag (noch nicht beschlossen, Prüfer entscheidet): Zählt man in Gefahrenfällen nur Fehler in den Feldern "
+          f"`sperr_felder` (bei Wiederwert: Marke, Zustand, Mängel), wären es "
+          f"{sum(m.get('sperr_vorschlag', 0) for m in summary.values())} Sperrfehler. Für die Freigabe gilt die strengere Zählung.", ""]
+         if any("sperr_vorschlag" in m or m["sperr"] for m in summary.values()) else []) + arten_table(summary, app_names(repo))
     (out / "ki-freigabe.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     pub = repo / "qa/testfotos/freigabe.leser.pub"
     if pub.exists():
