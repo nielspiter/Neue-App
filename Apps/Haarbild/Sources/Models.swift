@@ -198,6 +198,8 @@ final class HairCheck {
     var stageHigh: Int = 0
     var scale: String = "none"
     var analysisData: Data?
+    /// Korrektur durch die Person (`CheckCorrection`), leer = keine. Ein korrigierter Check zählt nicht für Trends.
+    var correction: String = ""
 
     init(date: Date = .now, photo: Data?, extraPhotos: [Data] = [], analysis: HairAnalysis) {
         self.date = date
@@ -211,9 +213,15 @@ final class HairCheck {
     }
 
     var analysis: HairAnalysis? {
-        guard let analysisData else { return nil }
-        return try? JSONDecoder().decode(HairAnalysis.self, from: analysisData)
+        guard let analysisData, var analysis = try? JSONDecoder().decode(HairAnalysis.self, from: analysisData) else { return nil }
+        if let fix = CheckCorrection(rawValue: correction) {
+            analysis.comparable = "no"
+            analysis.comparableNote = fix.title
+        }
+        return analysis
     }
+
+    var isCorrected: Bool { CheckCorrection(rawValue: correction) != nil }
 
     private var otherPhotos: [Data] {
         guard let extraPhotos else { return [] }
@@ -278,4 +286,25 @@ extension Array where Element == CareLog {
     func doneToday(_ itemID: String, now: Date = .now, calendar: Calendar = .current) -> Bool {
         contains { $0.itemID == itemID && calendar.isDate($0.date, inSameDayAs: now) }
     }
+}
+
+/// Was die Person an einem Ergebnis korrigiert. Die Einschätzung wird nicht verändert, aber nicht mehr verglichen.
+enum CheckCorrection: String, CaseIterable, Identifiable {
+    case wet, light, angle, zone
+
+    var id: String { rawValue }
+    var title: String { T("correction.\(rawValue)") }
+    var symbol: String {
+        switch self {
+        case .wet: return "drop.fill"
+        case .light: return "lightbulb.fill"
+        case .angle: return "camera.rotate"
+        case .zone: return "circle.grid.3x3"
+        }
+    }
+}
+
+extension Array where Element == HairCheck {
+    /// Neuester Check, der für Vergleiche taugt (Liste neueste zuerst).
+    var latestReliable: HairCheck? { first { !$0.isCorrected } }
 }

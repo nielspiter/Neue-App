@@ -72,7 +72,7 @@ struct TimelineScreen: View {
                     Label(T("timeline.private"), systemImage: "lock.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 110)
+                .padding(.bottom, 150)
             }
             .screenBackground()
             .navigationTitle(T("tab.timeline"))
@@ -202,7 +202,7 @@ struct TimelineScreen: View {
                                     .font(.system(.subheadline, design: theme.fontDesign).weight(.semibold))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
-                                if after.analysis?.comparable == "no" {
+                                if after.analysis?.comparable == "no" || before.isCorrected {
                                     Text(T("trend.notComparable")).font(.caption2.weight(.bold)).foregroundStyle(.orange)
                                 } else {
                                     TrendBadge(change: new - old)
@@ -249,7 +249,8 @@ struct CheckRow: View {
 /// Ein gespeicherter Check im Detail.
 struct CheckDetailView: View {
     @Environment(\.theme) private var theme
-    let check: HairCheck
+    @Environment(\.modelContext) private var context
+    @Bindable var check: HairCheck
 
     var body: some View {
         ScrollView {
@@ -289,6 +290,7 @@ struct CheckDetailView: View {
                             }
                         }
                     }
+                    correctionCard
                 }
             }
             .padding(20)
@@ -296,5 +298,38 @@ struct CheckDetailView: View {
         .screenBackground()
         .navigationTitle(check.date.formatted(date: .abbreviated, time: .omitted))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Ergebnis nachträglich korrigieren: Der Check bleibt gespeichert, zählt aber nicht mehr für Vergleiche.
+    private var correctionCard: some View {
+        let current = CheckCorrection(rawValue: check.correction)
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("correction.title")).font(theme.heading(.headline))
+                Text(current == nil ? T("correction.body") : T("correction.active", current!.title))
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Menu {
+                    ForEach(CheckCorrection.allCases) { fix in
+                        Button { set(fix.rawValue) } label: { Label(fix.title, systemImage: fix.symbol) }
+                    }
+                    if current != nil {
+                        Divider()
+                        Button(role: .destructive) { set("") } label: { Label(T("correction.undo"), systemImage: "arrow.uturn.backward") }
+                    }
+                } label: {
+                    Label(current == nil ? T("correction.cta") : T("correction.change"), systemImage: "pencil.and.outline")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(theme.accent)
+                }
+            }
+        }
+    }
+
+    private func set(_ value: String) {
+        check.correction = value
+        try? context.save()
+        Haptics.success()
     }
 }

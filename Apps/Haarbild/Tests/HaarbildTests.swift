@@ -160,4 +160,22 @@ final class HaarbildTests: XCTestCase {
         thinner.comparable = "no"
         XCTAssertEqual(HairMath.verdict(from: before, to: thinner), .notComparable)
     }
+
+    @MainActor
+    func testCorrectedCheckIsNotCompared() throws {
+        let container = try ModelContainer(for: HairCheck.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let analysis = try demo()
+        let older = HairCheck(date: .now.addingTimeInterval(-86_400 * 30), photo: nil, analysis: analysis)
+        let newer = HairCheck(photo: nil, analysis: analysis)
+        container.mainContext.insert(older)
+        container.mainContext.insert(newer)
+        XCTAssertEqual([newer, older].latestReliable?.id, newer.id)
+        newer.correction = CheckCorrection.wet.rawValue
+        XCTAssertTrue(newer.isCorrected)
+        XCTAssertEqual(newer.analysis?.comparable, "no")
+        XCTAssertEqual([newer, older].latestReliable?.id, older.id)
+        XCTAssertEqual(HairMath.verdict(from: older.analysis, to: try XCTUnwrap(newer.analysis)), .notComparable)
+        newer.correction = ""
+        XCTAssertFalse(newer.isCorrected)
+    }
 }

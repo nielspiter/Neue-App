@@ -37,7 +37,7 @@ struct TodayView: View {
                     MedicalDisclaimer(text: T("disclaimer")).padding(.top, 4)
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 110)
+                .padding(.bottom, 150)
             }
             .screenBackground()
             .navigationTitle(T("tab.today"))
@@ -156,7 +156,7 @@ struct TodayView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("today.last", check.date.shortDay)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         if let analysis = check.analysis {
-                            VerdictText(verdict: HairMath.verdict(from: checks.dropFirst().first?.analysis, to: analysis))
+                            VerdictText(verdict: HairMath.verdict(from: Array(checks.dropFirst()).latestReliable?.analysis, to: analysis))
                                 .font(.system(.title3, design: theme.fontDesign).weight(.semibold))
                                 .foregroundStyle(theme.gradient)
                                 .fixedSize(horizontal: false, vertical: true)

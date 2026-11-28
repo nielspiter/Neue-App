@@ -95,7 +95,6 @@ enum AppRecipe {
             context["age"] = String(plan.age)
             context["concern"] = plan.concernPrompt
             context["onset"] = plan.onsetPrompt
-            context["family"] = plan.family
             context["hair_type"] = plan.hairType
             context["washes_per_week"] = String(plan.washesPerWeek)
         }
@@ -187,10 +186,6 @@ enum AppRecipe {
                     OnboardingOption("doctor", title: T("q.care.doctor"), subtitle: T("q.care.doctor.sub"), systemImage: "stethoscope"),
                     OnboardingOption("nothing", title: T("q.care.nothing"), systemImage: "minus.circle")
                 ])
-            ),
-            OnboardingQuestion(
-                id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "light.max", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
             )
         ]
     }
