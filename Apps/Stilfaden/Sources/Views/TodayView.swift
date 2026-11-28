@@ -16,6 +16,7 @@ struct TodayView: View {
     @State private var wornID: String?
     @State private var page = 0
     @State private var showTrip = false
+    @State private var planTick = 0
 
     let onCheckOutfit: () -> Void
     let onAddPiece: () -> Void
@@ -34,6 +35,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                     pickers
+                    if let plannedToday { plannedCard(plannedToday) }
                     if suggestions.isEmpty { emptyCloset } else { carousel }
                     checkCard
                     buyCard
@@ -182,6 +184,36 @@ struct TodayView: View {
         .buttonStyle(.plain)
     }
 
+    /// Gestern für heute vorgemerkte Kombi (falls noch alle Teile im Schrank sind).
+    private var plannedToday: [Garment]? {
+        _ = planTick
+        let ids = PlanStore.ids(for: .now)
+        let found = ids.compactMap { id in garments.first { $0.uid == id } }
+        return found.isEmpty || found.count != ids.count ? nil : found
+    }
+
+    private func plannedCard(_ pieces: [Garment]) -> some View {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("today.plan.today"), systemImage: "calendar.badge.checkmark")
+                    .font(theme.font(.headline, weight: .semibold)).foregroundStyle(theme.accent)
+                Text(pieces.map(\.name).joined(separator: " · ")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                HStack {
+                    Button {
+                        Wardrobe.wear(pieces, occasion: occasion, context: context, badges: badges)
+                        core.notePositiveMoment()
+                        PlanStore.set([], for: .now)
+                        planTick += 1
+                    } label: { Label(T("today.wear"), systemImage: "hanger") }
+                    .buttonStyle(.primary)
+                    Button(T("today.plan.drop")) { withAnimation { PlanStore.set([], for: .now); planTick += 1 } }
+                        .buttonStyle(.secondary)
+                }
+            }
+        }
+        .stitched(theme.accentSecondary)
+    }
+
     private var tripRow: some View {
         Button { showTrip = true } label: {
             Label(T("today.trip"), systemImage: "suitcase.rolling.fill")
@@ -227,6 +259,11 @@ struct SuggestionCard: View {
     let weather: Weather
     let isWorn: Bool
     let onWear: () -> Void
+    @State private var planned = false
+
+    private var collage: CollageExport {
+        CollageExport(title: matchText, tiles: pieces.map { .init(name: $0.name, hex: $0.colorHex, category: $0.category, photo: $0.photo) })
+    }
 
     private var pieces: [Garment] {
         suggestion.pieces.compactMap { piece in garments.first { $0.uid == piece.id } }
@@ -242,6 +279,21 @@ struct SuggestionCard: View {
                 HStack(spacing: -10) {
                     ForEach(pieces, id: \.uid) { Swatch(hex: $0.colorHex, category: $0.category, size: 30) }
                 }
+                Menu {
+                    Button {
+                        PlanStore.set(pieces.map(\.uid), for: PlanStore.tomorrow)
+                        Haptics.success()
+                        planned = true
+                    } label: { Label(T("today.plan.tomorrow"), systemImage: "calendar.badge.plus") }
+                    ShareLink(item: collage, preview: SharePreview(matchText)) {
+                        Label(T("today.collage"), systemImage: "square.grid.2x2")
+                    }
+                } label: {
+                    Image(systemName: planned ? "calendar.badge.checkmark" : "ellipsis.circle")
+                        .font(.title3).foregroundStyle(theme.accent)
+                        .padding(.leading, 6)
+                }
+                .accessibilityLabel(T("today.more"))
             }
             SeamDivider()
             VStack(alignment: .leading, spacing: 10) {

@@ -307,8 +307,10 @@ Fits und Stylebook (Kalender, Freistellen).
 | Teil freistellen | Fits | gebaut (Apple Vision auf dem Gerät, Rückfall auf das Foto) |
 | Erinnerung | Whering | gebaut (7:15, Profil) |
 | Export und Sicherung | Stylebook | gebaut (Tabelle, Datei mit Fotos) |
-| Outfits für kommende Tage vorplanen | Whering | fehlt (nächste Runde) |
-| Collage eines Looks aus Schrank-Fotos | Fits, GetWardrobe | fehlt |
+| Outfit für morgen vormerken, morgens mit einem Tipper tragen | Whering | gebaut (`PlanStore`, Test) |
+| Collage einer Kombi als Bild teilen | Fits, GetWardrobe | gebaut (`CollageExport`, auf dem Gerät) |
+| Wochenplan über mehrere Tage | Whering | fehlt (Vormerken nur für morgen) |
+| Nachfragen zum Ergebnis („Warum?“, „Was statt …?“) | allgemeine KI | fehlt |
 
 **Weggelassene Nachteile:** Obergrenze nach der Eingabearbeit, KI-Guthaben, Wochenabo, Körpertyp und Noten, Anprobe
 im Bild, Postfach durchsuchen, Gemeinschaft und Läden, Konto-Pflicht, Bezahlseite vor dem ersten Ergebnis.

@@ -1,4 +1,9 @@
 /* Stilfaden */
+"today.plan.tomorrow" = "Plan for tomorrow";
+"today.plan.today" = "Planned for today";
+"today.plan.drop" = "Not today";
+"today.collage" = "Share as image";
+"today.more" = "More for this outfit";
 "today.trip" = "Pack for a trip";
 "trip.title" = "Pack for a trip";
 "trip.days" = "%d days";

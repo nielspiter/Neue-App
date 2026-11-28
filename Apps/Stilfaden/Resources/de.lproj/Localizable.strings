@@ -1,4 +1,9 @@
 /* Stilfaden */
+"today.plan.tomorrow" = "Für morgen vormerken";
+"today.plan.today" = "Für heute vorgemerkt";
+"today.plan.drop" = "Doch nicht";
+"today.collage" = "Als Bild teilen";
+"today.more" = "Mehr zu dieser Kombi";
 "today.trip" = "Reise packen";
 "trip.title" = "Reise packen";
 "trip.days" = "%d Tage";

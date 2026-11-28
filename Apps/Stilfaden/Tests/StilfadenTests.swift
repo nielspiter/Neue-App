@@ -233,4 +233,16 @@ final class StilfadenTests: XCTestCase {
         XCTAssertEqual(Set(plan.pieces.map(\.id)).count, plan.pieces.count)
         XCTAssertTrue(TripPlanner.plan(from: shoes, days: 3, occasions: [], weather: .warm).days.isEmpty)
     }
+
+    func testPlanStoreRoundTrip() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "stilfaden.tests.plan"))
+        defaults.removePersistentDomain(forName: "stilfaden.tests.plan")
+        let day = Date(timeIntervalSince1970: 1_800_000_000)
+        let ids = [UUID(), UUID()]
+        XCTAssertTrue(PlanStore.ids(for: day, defaults: defaults).isEmpty)
+        PlanStore.set(ids, for: day, defaults: defaults)
+        XCTAssertEqual(PlanStore.ids(for: day, defaults: defaults), ids)
+        PlanStore.set([], for: day, defaults: defaults)
+        XCTAssertTrue(PlanStore.ids(for: day, defaults: defaults).isEmpty)
+    }
 }
