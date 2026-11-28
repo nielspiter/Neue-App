@@ -11,6 +11,24 @@ Nachbar-Apps übertragen. Alles zur Konkurrenz ist **vorläufig** und muss nachr
 Geprüft wurde am Code und an den elf Bildschirmfotos `docs/screenshots/Handfest-*.jpg`. Es gab keinen
 Rundgang-Bericht (Stufe 1) und keine Testfotos gegen die KI (Stufe 2).
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle von vierzehn Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Handfest.md`.
+Kennzahl N5 heute: 7 von 10 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+Abschnitt 2 unten ist überholt: „MyHammer Preisradar“ und „TruePrice“ gibt es als App im Store nicht.
+
+- **Neu aus dem Vergleich:** Fast alle „Foto zu Kosten“-Apps sind für Handwerker gebaut (SimplyWise, Handoff, in
+  Deutschland BauSmart). Für Bewohner gibt es nur winzige Apps; nächster Verwandter ist Toolbox (USA). Die deutsche
+  BauBudget prüft Angebote als Foto oder PDF.
+- **Übernehmen (Muss):** Angebot Posten für Posten prüfen (wichtigste Lücke, Soll P4); Karte „Davon gehe ich aus“
+  (Soll P3); Zeile mit Lage und Preisstand (Soll P2).
+- **Übernehmen (Kür):** zwei Rückfragen zum Antippen vor der Schätzung; Beschreibung diktieren; Diagnose und Fragen
+  als ein Text für den Handwerker; je Schritt der Anleitung eine Rückfrage.
+- **Vorsprung, den keiner hat:** neutral ohne Vermittlung (aussprechen, Soll V1); Spanne statt Summe auf den Cent;
+  Hilfen für Mieter; Sicherheitsgrenze in der App selbst.
+- **Weglassen:** Vermittlung, Angebote und Rechnungen für Betriebe, Nachher-Bilder, großer Renovierungs-Planer,
+  Wochenabo (ist noch eingerichtet, Soll F5).
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Mieter und Eigentümer in Deutschland und Österreich, die einen Schaden in der Wohnung haben und wissen
