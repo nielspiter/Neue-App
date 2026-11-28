@@ -54,6 +54,35 @@ Teil A 19,0 (20 von 42) · Teil B 10,0 (5 von 10) · Eigenes Soll 23,5 (20 von 3
 | M13 | Dunkler Modus: Akzentfarbe auf dunklem Grund kaum lesbar | Fundwert, Stilfaden | Kern (Kontrast prüfen) |
 | M14 | Teil B wird voll gezählt, obwohl nur ein Punkt passt | Stilfaden | Messlatte 2.0 gilt: höchstens 10 |
 
+## Stand 2026-11-28, zweiter Teil (Kurzprüfung der übrigen zwölf Apps, Sammelzweig `fcac965`)
+
+Die Vorbewertung dieser Apps war schon streng (nicht vom Bau-Strang selbst). Der Abstand ist deshalb kleiner.
+
+| App | Bisher | Geprüft | Wichtigster Mangel |
+| --- | --- | --- | --- |
+| Pfotencheck | 71 | **58,8** | Beste der geprüften Apps, aber: Im Ergebnis-Foto fehlt eine Sicherheitsstufe für die Einschätzung selbst. |
+| Handfest | 64 | **56,4** | Der Knopf „Schaden fotografieren“ verdeckt auf 5 von 11 Fotos Inhalte, auch den Datenschutz-Text im Profil. |
+| Formwerk | 61,5 | **55,9** | Falsche Datenschutz-Aussage: „Fotos bleiben auf deinem iPhone“ auf der Bezahlseite und in der Begrüßung (Fotos |
+| Verkaufsklar | 60 | **53,5** | Preis als Einzelzahl „150 €“ ohne Spanne, Sicherheitsstufe und Quelle (Foto) |
+| GainPlate | 57,9 | **51,2** | Ergebnis zeigt eine einzelne Zahl „649 kcal“ ohne Spanne (Foto) |
+| Wandklar | 72 | **50,9** | Es gibt kein einziges Bildschirmfoto |
+| Briefklar | 58 | **50,7** | Schwerste falsche Datenschutz-Aussage der ganzen Familie: „Alles bleibt auf deinem iPhone“ steht auf der Bezah |
+| Rotstift | 55 | **50,7** | Falsche Datenschutz-Aussage: „Keine Namen nötig |
+| Wiederwert | 55 | **50,0** | „Realistischer Verkaufspreis“ und „Preisvergleich der Marktplätze“ klingen nach Marktdaten, es ist eine KI-Sch |
+| Kartenwert | 57 | **49,7** | Große Einzelzahlen: „92 €“ (Spanne nur klein darunter), „Wert deiner Sammlung 225 €“, „+46 € seit Kauf“. |
+| Restlos | 52,7 | **47,0** | „Deine Daten bleiben auf deinem iPhone“ in Begrüßung und Profil (Fotos), A17 offen. |
+| Menüwahl | 57 | **44,6** | Es gibt kein einziges Bildschirmfoto; A19 offen. |
+
+Zusätzliche Muster aus diesem Teil:
+
+| Nr. | Muster | Beleg | Wer löst es |
+| --- | --- | --- | --- |
+| M15 | Gleiche Stellen in allen Apps (A20): Profil-Block „Gratis-Analysen übrig / Premium freischalten / Wiederherstellen“ und der Datenschutz-Block sind wortgleich; Bezahlseite „Bühne“ mit vier Kacheln sieht bei Fundwert, Kartenwert, Wiederwert, Formwerk, Stilfaden gleich aus; schwebender Knopf gleich bei Wiederwert, Rotstift, Handfest, Fundwert | Profil-Fotos, Bezahlseiten-Fotos | Kern: eigene Texte und Ausführungen je App |
+| M16 | 11 von 16 Apps sagen pauschal „Daten/Fotos/alles bleibt auf deinem iPhone“, teils auf der Bezahlseite als Kaufargument | Fotos und Texte, siehe je App | jede App und Kern |
+| M17 | Versprechen in Überschriften: „Erreiche 74,0 kg bis 6. Mai“, „Nie wieder Reste wegwerfen“, „Gesund durch jedes Tierjahr“, „Schätzt den Zustand wie ein Händler“ | Fotos | jede App |
+| M18 | Große Einzelzahlen aus Schätzungen als Blickfang: 649 kcal, 150 €, 92 €, 225 €, 166 € gespart, 108 €, −3,0 % | Fotos | jede App: Spanne groß, Zahl nie allein |
+| M19 | Fotos zeigen „◀ Name der Nachbar-App“ in der Statusleiste | mehrere erste Fotos | Foto-Lauf |
+
 ## Als Nächstes
 
-Die übrigen Apps im Sammelzweig (Wandklar, Menüwahl, Welle 1) in derselben Weise, danach bei jeder neuen Runde neu.
+Alle 16 Apps des Sammelzweigs sind einmal geprüft, Haltungscheck vorläufig. Neu geprüft wird, sobald eine App neue Belege oder eine neue Runde meldet, und jede neue App, sobald sie im Sammelzweig ist. Welle 1, Wandklar und Menüwahl bekommen dabei die volle Prüfung Punkt für Punkt.
