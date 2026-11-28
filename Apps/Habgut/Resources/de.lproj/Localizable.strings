@@ -14,7 +14,7 @@
 "q.welcome.sub" = "Für den Tag, an dem die Versicherung eine Liste sehen will.";
 "q.welcome.b1" = "Raum fotografieren: Habgut schlägt eine Liste mit heutigen Neuwerten vor, du hakst ab.";
 "q.welcome.b2" = "Inventarliste, Schadensliste und Sicherung als Datei, jederzeit gratis.";
-"q.welcome.b3" = "Das Raumfoto wird zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"q.welcome.b3" = "Das Raumfoto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Liste und deine Belege bleiben auf dem iPhone.";
 "q.rooms.title" = "Welche Räume hast du?";
 "q.rooms.sub" = "Daraus wird dein Fahrplan. Räume kannst du später ergänzen.";
 "q.area.title" = "Wie groß ist deine Wohnung?";
@@ -41,7 +41,7 @@
 "plan.free.title" = "Was gratis ist";
 "plan.free.body" = "5 Raumfotos sind gratis. Eintragen von Hand, Versicherungs-Check, PDF, Tabelle und Sicherung sind immer gratis, ohne Mengengrenze. Ein Abo braucht nur, wer mehr Raumfotos will.";
 "plan.start" = "%@ fotografieren";
-"privacy.photo" = "Das Raumfoto wird zur Auswertung kurz an den KI-Dienst übertragen und nicht gespeichert. Belegfotos werden nie übertragen. Alles andere bleibt auf deinem iPhone.";
+"privacy.photo" = "Das Raumfoto wird zur Auswertung an den KI-Dienst übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mit dem Foto gehen nur der Raum, deine freiwillige Beschreibung und die Namen der dort schon erfassten Gegenstände mit. Belegfotos, Preise und deine Versicherungsdaten werden nie übertragen.";
 "source.warentest" = "Faustwerte: Stiftung Warentest und Verbraucherzentrale, Stand 2026. Bitte im eigenen Vertrag prüfen; keine Rechts- oder Versicherungsberatung.";
 "scan.title" = "Raum fotografieren";
 "scan.title.room" = "%@ fotografieren";

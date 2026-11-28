@@ -14,7 +14,7 @@
 "q.welcome.sub" = "For the day your insurer asks for a list.";
 "q.welcome.b1" = "Photograph a room: Habgut suggests a list with today's replacement values, you tick what's right.";
 "q.welcome.b2" = "Inventory list, claim list and backup as files, always free.";
-"q.welcome.b3" = "The room photo is sent briefly for analysis and not stored. Everything else stays on your iPhone.";
+"q.welcome.b3" = "The room photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your list and receipts stay on your iPhone.";
 "q.rooms.title" = "Which rooms do you have?";
 "q.rooms.sub" = "This becomes your plan. You can add rooms later.";
 "q.area.title" = "How big is your home?";
@@ -41,7 +41,7 @@
 "plan.free.title" = "What's free";
 "plan.free.body" = "5 room photos are free. Manual entries, insurance check, PDF, spreadsheet and backup are always free, with no item limit. You only need a subscription for more room photos.";
 "plan.start" = "Photograph %@";
-"privacy.photo" = "The room photo is sent briefly to the AI service for analysis and not stored. Receipt photos are never sent. Everything else stays on your iPhone.";
+"privacy.photo" = "The room photo is sent to the AI service for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only the room, your optional description and the names of items already listed there go with it. Receipt photos, prices and your insurance details are never sent.";
 "source.warentest" = "Rules of thumb: Stiftung Warentest and Verbraucherzentrale (Germany), as of 2026. Please check your own policy; not legal or insurance advice.";
 "scan.title" = "Photograph a room";
 "scan.title.room" = "Photograph %@";
