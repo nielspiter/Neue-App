@@ -9,61 +9,66 @@
   "is_clothing": true,
   "items": [
    {
-    "name": "Gemusterte Schuhe mit Keilabsatz",
+    "name": "Bunt bestickte Schuhe",
     "category": "shoes",
     "color_name": "Türkis und Pink",
-    "color_hex": "#4FB7B3",
-    "pattern": "floral",
+    "color_hex": "#7CCFCB",
+    "pattern": "striped",
     "material": "",
-    "formality": 2,
+    "formality": 1,
     "warmth": "light",
     "occasions": [
      "casual",
      "festive"
     ],
-    "confidence": "medium",
+    "confidence": "sure",
     "owned_match": ""
    }
   ],
   "detected_occasion": "festive",
   "rating": {
-   "verdict": "Auffällig und kreativ",
-   "colors": "good",
+   "verdict": "Auffällig und verspielt",
+   "colors": "strong",
    "coherence": "good",
    "occasion_match": "good",
-   "colors_why": "Das Türkis, Pink und Blau harmonieren lebendig und wirken bewusst kombiniert.",
-   "coherence_why": "Die dekorative Verarbeitung und der ungewöhnliche Schnitt ziehen als Statement-Piece zusammen.",
-   "occasion_why": "Die Schuhe passen gut zu einem kreativen oder festlichen Look, weniger zu formellen Anlässen.",
-   "confidence": "medium",
-   "summary": "Das ist ein sehr auffälliges, kunstvolles Schuh-Statement. Die Farbkombination wirkt stimmig und hat viel Charakter."
+   "colors_why": "Die Kombination aus Türkis, Pink und Blau wirkt sehr lebendig und stimmig.",
+   "coherence_why": "Die dekorativen Stickereien und die ungewöhnliche Form passen gut zusammen.",
+   "occasion_why": "Als auffälliges Statement-Paar eignet sich das gut für festliche oder kreative Anlässe.",
+   "confidence": "high",
+   "summary": "Die Schuhe wirken sehr individuell und farbstark. Insgesamt ist das ein verspielter, klarer Statement-Look."
   },
   "strengths": [
-   "Sehr individuelle Optik mit starkem Wiedererkennungswert.",
-   "Die Farben wirken lebendig und gut aufeinander abgestimmt.",
-   "Als Statement-Piece bringt es viel Persönlichkeit in ein Outfit."
+   "Sehr lebendige Farbkombination",
+   "Auffällige Stickerei mit eigenem Charakter",
+   "Kreativer, unverwechselbarer Stil"
   ],
   "improvements": [
    {
-    "tip": "Kombiniere sie mit schlichteren Teilen, damit die Schuhe im Mittelpunkt bleiben.",
+    "tip": "Dazu passen ruhigere Basics, damit die Schuhe im Fokus bleiben.",
     "swap_from": "",
-    "swap_to": "Einfache einfarbige Kleidung in ruhigeren Tönen"
+    "swap_to": "Einfarbige Hose oder schlichtes Kleid"
+   },
+   {
+    "tip": "Für einen harmonischeren Gesamtlook könnten einzelne Farben der Schuhe im restlichen Outfit wieder auftauchen.",
+    "swap_from": "",
+    "swap_to": "Ein Top in Pink, Türkis oder Dunkelblau"
    }
   ],
   "pairings": [
    {
-    "owned_piece": "Weiße Hose",
-    "idea": "Für einen frischen, ruhigen Kontrast."
+    "owned_piece": "Schlichtes weißes T-Shirt",
+    "idea": "Für einen ruhigen Kontrast zu den Schuhen."
    },
    {
-    "owned_piece": "Schwarzes Kleid",
-    "idea": "Damit die Schuhe als Blickfang wirken."
+    "owned_piece": "Dunkle Jeans",
+    "idea": "Damit die Schuhe als Highlight wirken."
    },
    {
-    "owned_piece": "Jeansjacke",
-    "idea": "Für einen lässigen, kreativen Stil."
+    "owned_piece": "Einfarbiges schwarzes Kleid",
+    "idea": "Für einen klaren, festlichen Look mit Fokus auf das Schuhwerk."
    }
   ],
-  "care_tip": "Am besten trocken reinigen oder vorsichtig punktuell säubern, damit die Verzierungen geschützt bleiben.",
-  "note": "Es ist nur das Schuhpaar sichtbar, kein komplettes Outfit."
+  "care_tip": "Am besten vorsichtig mit einem weichen Tuch reinigen und nicht in der Maschine waschen.",
+  "note": "Es ist nur ein einzelnes Schuhpaar sichtbar, kein vollständiges Outfit."
  }
 }

@@ -2,6 +2,11 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 28.11.2026, 21:20 Wien (Zutatenklar, Apple-Abläufe)
+- Zutatenklar (Proxy-Rezept `halal`) ist im Sammelzweig. Der Proxy wird mit diesem Stand neu veröffentlicht.
+- `apple-setup.yml` und `asc-abos.yml` starten bei push nur noch auf dem Sammelzweig; Einmischen in App-Zweige startet sie nicht mehr.
+- Merges in den Sammelzweig mit `[skip ci]` veröffentlichen den Proxy **nicht**. Wer ein Proxy-Rezept ändert, ohne `[skip ci]` einmischen lassen.
+
 ## 28.11.2026, 20:55 Wien (TestFlight vom Sammelzweig)
 - Die funktionierende TestFlight-Signierung (u2jka9) ist im Sammelzweig: `testflight.yml` kann jetzt jeder Strang direkt von
   hebc7k starten. Neue Apps brauchen vorher App-ID (`apple-setup.yml`) und App-Store-Eintrag: beim Strang

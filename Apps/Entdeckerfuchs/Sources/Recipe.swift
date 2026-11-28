@@ -77,6 +77,13 @@ enum AppRecipe {
         Badge(id: "animals", title: T("badge.animals"), detail: T("badge.animals.d"), systemImage: "pawprint.fill"),
         Badge(id: "vehicles", title: T("badge.vehicles"), detail: T("badge.vehicles.d"), systemImage: "car.side.fill"),
         Badge(id: "plants", title: T("badge.plants"), detail: T("badge.plants.d"), systemImage: "leaf.fill"),
+        Badge(id: "nature", title: T("badge.nature"), detail: T("badge.nature.d"), systemImage: "mountain.2.fill"),
+        Badge(id: "home", title: T("badge.home"), detail: T("badge.home.d"), systemImage: "house.fill"),
+        Badge(id: "food", title: T("badge.food"), detail: T("badge.food.d"), systemImage: "carrot.fill"),
+        Badge(id: "tech", title: T("badge.tech"), detail: T("badge.tech.d"), systemImage: "gearshape.2.fill"),
+        Badge(id: "buildings", title: T("badge.buildings"), detail: T("badge.buildings.d"), systemImage: "building.columns.fill"),
+        Badge(id: "toys", title: T("badge.toys"), detail: T("badge.toys.d"), systemImage: "puzzlepiece.fill"),
+        Badge(id: "month", title: T("badge.month"), detail: T("badge.month.d"), systemImage: "calendar.badge.checkmark"),
         Badge(id: "allpages", title: T("badge.allpages"), detail: T("badge.allpages.d"), systemImage: "square.grid.3x3.fill"),
         Badge(id: "quiz", title: T("badge.quiz"), detail: T("badge.quiz.d"), systemImage: "star.circle.fill"),
         Badge(id: "mission", title: T("badge.mission"), detail: T("badge.mission.d"), systemImage: "flag.checkered")

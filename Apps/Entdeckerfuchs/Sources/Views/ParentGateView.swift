@@ -66,7 +66,7 @@ struct ParentGateView: View {
     }
 }
 
-/// Aufgabe "Was ist sieben mal acht?" mit Zahlwörtern, Antwort als Ziffern.
+/// Aufgabe "Was ist dreizehn mal sieben?" mit Zahlwörtern, Antwort als Ziffern (für Grundschulkinder zu schwer).
 struct ParentGateTask: Equatable {
     let a: Int
     let b: Int
@@ -79,7 +79,7 @@ struct ParentGateTask: Equatable {
     }
 
     static func random() -> ParentGateTask {
-        ParentGateTask(a: Int.random(in: 3...9), b: Int.random(in: 4...9))
+        ParentGateTask(a: Int.random(in: 12...19), b: Int.random(in: 3...8))
     }
 
     static func word(_ n: Int) -> String { T("num.\(n)") }

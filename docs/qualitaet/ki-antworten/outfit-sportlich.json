@@ -14,27 +14,30 @@
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es ist nur eine Schuhbox zu sehen, keine Kleidung zum Bewerten.",
-   "coherence_why": "Ohne sichtbare Kleidungsstücke lässt sich kein Styling beurteilen.",
-   "occasion_why": "Die Aufnahme zeigt kein Outfit, daher ist kein Anlass erkennbar.",
+   "colors_why": "Es sind keine Kleidungsstücke sichtbar, nur ein Schuhkarton.",
+   "coherence_why": "Ohne sichtbare Kleidung kann ich keine Kombination bewerten.",
+   "occasion_why": "Das Bild zeigt kein Outfit, daher lässt sich kein Anlass beurteilen.",
    "confidence": "high",
-   "summary": "Auf dem Bild ist keine Kleidung zu sehen, sondern nur eine Schuhbox. Bitte lade ein Foto mit dem ganzen Outfit in gutem Licht hoch."
+   "summary": "Auf dem Foto ist kein Outfit zu sehen, sondern nur ein Schuhkarton. Wenn du möchtest, lade bitte ein Bild mit sichtbarer Kleidung hoch."
   },
-  "strengths": [],
+  "strengths": [
+   "Die Aufnahme ist scharf und gut beleuchtet.",
+   "Die Box ist klar erkennbar."
+  ],
   "improvements": [
    {
-    "tip": "Tritt etwas weiter zurück, damit das komplette Outfit sichtbar ist.",
+    "tip": "Bitte ein Foto mit sichtbarer Kleidung hochladen.",
     "swap_from": "",
-    "swap_to": "Ein vollständiges Outfit-Foto"
+    "swap_to": "Ein vollständiges Outfit im Bild"
    },
    {
-    "tip": "Sorge für mehr Licht und weniger Abschattung.",
+    "tip": "Falls es ein Outfit-Foto sein soll, geh etwas weiter zurück.",
     "swap_from": "",
-    "swap_to": "Helleres, gleichmäßiges Licht"
+    "swap_to": "Ganzkörper- oder Oberkörperaufnahme"
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Auf dem Foto ist nur eine Box zu sehen, keine Kleidung."
+  "note": "Es sind keine Kleidung, Schuhe oder Tasche sichtbar."
  }
 }
