@@ -242,6 +242,10 @@ struct SpaceDetailView: View {
             }
         }
         .contextMenu {
+            if !task.isDone {
+                Button { move(task, toFront: true) } label: { Label(T("task.first"), systemImage: "arrow.up.to.line") }
+                Button { move(task, toFront: false) } label: { Label(T("task.later"), systemImage: "arrow.down.to.line") }
+            }
             Button(role: .destructive) { remove(task) } label: { Label(T("task.remove"), systemImage: "trash") }
         }
     }
@@ -266,6 +270,15 @@ struct SpaceDetailView: View {
         guard let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
         tasks[index].isDone.toggle()
         space.tasks = tasks
+        save()
+    }
+
+    /// Reihenfolge frei wählen: „Als Nächstes“ oder „Später“.
+    private func move(_ task: PlanTask, toFront: Bool) {
+        var tasks = space.tasks.filter { $0.id != task.id }
+        if toFront { tasks.insert(task, at: 0) } else { tasks.append(task) }
+        space.tasks = tasks
+        Haptics.tick()
         save()
     }
 

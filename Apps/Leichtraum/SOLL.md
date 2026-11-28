@@ -124,7 +124,7 @@ mit verlässlichem Vorher und Nachher.
 - **„Je Gegenstand Behalten/Verkaufen/Spenden/Weg“:** Die KI kann nicht wissen, was jemand braucht oder liebt. Alternative: Die App stellt die Frage und zählt mit; sie entscheidet nicht (V3, F5).
 - **Der Vorsprung ist nicht gesichert.** Es gibt mindestens drei KI-Ausmist-Apps mit demselben Versprechen, keine davon wurde geprüft. Vor dem Festschreiben muss die Nachrecherche zeigen, was sie können. Bis dahin sind V1 bis V4 Annahmen.
 - **Serie:** gut, aber eine gerissene Serie darf nicht beschämen (P5). Das steht im Steckbrief nicht.
-- **Abo-Frage:** Der einzige belegte Nutzerwunsch zum Preis ist „Einmalkauf oder Gratis-Stufe“. Ein Dauerabo für einmaliges Ausmisten ist ein bekannter Ärger (Bericht 00, Fehler 11). Vorschlag: großzügige Gratis-Stufe und Einmalkauf oder Jahrespreis prüfen. Entschieden von Niels (2026-11-28): 7 Tage kostenlos, danach Abo, kein Einmalkauf, Preis etwa 10 % unter der Konkurrenz (Jahr 17,99 €).
+- **Abo-Frage:** Der einzige belegte Nutzerwunsch zum Preis ist „Einmalkauf oder Gratis-Stufe“. Ein Dauerabo für einmaliges Ausmisten ist ein bekannter Ärger (Bericht 00, Fehler 11). Vorschlag: großzügige Gratis-Stufe und Einmalkauf oder Jahrespreis prüfen. Entschieden von Niels (2026-11-28): 7 Tage kostenlos, danach Abo, kein Einmalkauf, Preis etwa 10 % unter der Konkurrenz (Jahr 26,99 €, 10 % unter Clean AI).
 
 ## 3.0 Freigabetest, Anspruch, Bedarf (Messlatte Fassung 3.0)
 
@@ -160,7 +160,7 @@ ersten Blocks im Rundgang und mit echten Personen.
 - **Wie oft:** Anlass in Wellen (Frühjahr, Umzug, Jahreswechsel); pro Welle mehrere Räume über Wochen.
 - **Heutige Alternative und Kosten:** Papierliste und Timer (0 €), Bücher und Videos (einmalig), Sweepy (Abo, rund
   19,99 $ im Jahr), professionelle Ordnungs-Hilfe (stundenweise, deutlich teurer).
-- **Modell:** Jahresabo als Hauptangebot, Monatsabo daneben, kein Wochenabo. Entschieden (Niels, 2026-11-28): 7 Tage kostenlos, danach Abo, kein Einmalkauf, Jahr 17,99 € (10 % unter Sweepy).
+- **Modell:** Jahresabo als Hauptangebot, Monatsabo daneben, kein Wochenabo. Entschieden (Niels, 2026-11-28): 7 Tage kostenlos, danach Abo, kein Einmalkauf, Jahr 26,99 € (10 % unter Clean AI).
 - **Zurückstellen, wenn:** im Freigabetest Sperrfehler bleiben oder echte Tester nach dem ersten Plan nicht anfangen
   (Anspruch oben verfehlt). Fremde Kaufquoten sind nur Annahmen.
 
@@ -188,6 +188,40 @@ Rechenweg wie in `docs/MESSLATTE.md` (erfüllt 2, teilweise 1, offen 0; je Teil 
   Rundgang sie liefert, gelten die erfüllten Punkte streng genommen nur als „teilweise“. Maßgeblich ist die Zahl des
   Prüf-Strangs. Erlebnis-Zahl: vergibt der Prüfer.
 - Offene Sperrpunkte: **A19** (kein Rundgang). Teilweise: A3, A4, A20.
+
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Grundlage: `docs/branche/funktionen/Leichtraum.md` (Stand 2026-11-28, keine fremde App installiert; prüfen bis 2027-05-28).
+Eigene Umsetzung, kein fremder Code, keine fremden Bilder, Texte, Namen oder Figuren.
+
+**Vorlage-Apps:** Clean AI (Foto ergibt Putz- und Aufräumplan, 4,7 Sterne bei 300 in den USA), Mopkin (Foto, kleine
+Schritte, Energie-Frage, wachsende Welt), Tody (ruhiger Haushalts-Planer, 2.115 Bewertungen in Deutschland). Dazu einzelne
+Ideen von „Zimmer aufräumen in Schritten“ (Vorlesen) und Rescalu (Entscheidung je Ding).
+
+| Übernommen (Vorteil) | Vorbild | Stand |
+| --- | --- | --- |
+| Foto ergibt Aufgaben, die sich auf das Bild beziehen | Clean AI, Mopkin | gebaut |
+| Kleine Schritte mit Dauer zum Abhaken, eine nach der anderen | Mopkin, Clean AI | gebaut (Zeitspanne, Schritte in der Uhr) |
+| Frage nach Zeit und Kraft vor dem Plan | Mopkin | gebaut (Fragebogen und jederzeit auf „Heute“) |
+| Etwas wächst mit jedem Tag | Mopkin | gebaut (Karte „Wird jeden Tag leichter“, ohne Figur) |
+| Schritte vorlesen | Zimmer aufräumen | gebaut (Lautsprecher-Knopf in der Uhr) |
+| Ruhige Startseite mit genau der nächsten Aufgabe | Tody | gebaut („Heute“) |
+| Reihenfolge der Aufgaben frei wählen | Tody (Klage: nicht sortierbar) | gebaut („Als Nächstes“, „Später“) |
+| Verlauf der erledigten Blöcke | Tody, Clean AI | gebaut („Verlauf“ unter Erfolge) |
+| Ziele und Fortschritt | Clean AI, Tody | gebaut (Ausmist-Reise, Abzeichen, Serie mit Pausentag) |
+| Erinnerungen | Tody, Clean AI | gebaut (täglich, Ende der Uhr) |
+| Export | Clean AI | gebaut (Stapel-Liste teilen, frei) |
+| Entscheidung je Ding | Rescalu | gebaut (Hilfsfrage, Vorschlag, vier Stapel; der Mensch entscheidet) |
+| Gemeinsames Zuhause für die Familie | Clean AI, Tody | fehlt (braucht Abgleich zwischen Geräten; Daten bleiben nur lokal, daher später prüfen) |
+| Freiwillige Challenge („30 Tage“) | 465 Minimalismus | fehlt (später als freiwillige Runde) |
+
+**Weggelassene Nachteile:** Bezahlseite vor dem ersten Foto (Clean AI), Gratis-Foto verbraucht ohne Plan (Zimmer
+aufräumen), Bilder werden weiterverwendet (Clean AI), erfundenes Nachher-Bild (Clean my Room AI), Wochenabo,
+Putzplan statt Ausmisten, Euro-Werte, Befehlston, Strafe bei verpasstem Tag.
+
+**Eigenes obendrauf:** Zonen mit genau einer „Jetzt dran“, „Was dahinter liegt, kann ich nicht sehen“, echtes Vorher
+und Nachher mit Schieberegler, eigenes „Warum“ auf dem Start, Personen und Unterlagen im Foto werden nicht ausgewertet,
+„bleibt immer“-Liste, die die KI sich merkt.
 
 ### Messlatte 3.2: Hauptaufgabe, Tipper, Gedächtnis, Übergabe (Nr. 24, 29, 32, 33)
 
@@ -218,7 +252,7 @@ Rechenweg wie in `docs/MESSLATTE.md` (erfüllt 2, teilweise 1, offen 0; je Teil 
   aufsummierte Minuten, dazu „Dinge weg“.
 - Datenschutz-Satz vor dem ersten Foto: vor der Kamera und im Plan-Überblick, Zustimmung aus dem Kern.
 - Fehlversuch zählt nie: unbrauchbare Fotos und Nachher-Fotos kosten keine Gratis-Auswertung.
-- Preis: 7 Tage kostenlos, dann Abo, Jahr 17,99 € (10 % unter Sweepy), entschieden von Niels.
+- Preis: 7 Tage kostenlos, dann Abo, Jahr 26,99 € (10 % unter Clean AI), entschieden von Niels.
 
 ### Neue Marktfunde (Runde 3) eingearbeitet
 

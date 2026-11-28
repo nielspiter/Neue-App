@@ -44,7 +44,8 @@ enum ScreenshotSeed {
             // Blöcke an den letzten Tagen (Serie).
             for back in [0, 1, 2, 3, 5, 6, 8] {
                 let date = Calendar.current.date(byAdding: .day, value: -back, to: .now) ?? .now
-                context.insert(FocusSession(date: date, minutes: back == 0 ? 15 : 12 + back % 4, spaceName: plan.space.name, taskTitle: ""))
+                context.insert(FocusSession(date: date, minutes: back == 0 ? 15 : 12 + back % 4, spaceName: plan.space.name,
+                                          taskTitle: plan.tasks.isEmpty ? "" : plan.tasks[back % plan.tasks.count].title))
             }
             try? context.save()
             Achievements.evaluate(context: context, badges: badges)

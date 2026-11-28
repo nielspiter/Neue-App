@@ -12,7 +12,7 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 | Anzeigename | Leichtraum |
 | Bundle-ID | `com.nielspiter.leichtraum` |
 | Proxy-ID | `declutter` (`proxy/src/recipes/declutter.ts`) |
-| Abos | `leichtraum.premium.yearly` (17,99 €, etwa 10 % unter Sweepy mit 19,99 $, 7 Tage gratis), `leichtraum.premium.monthly` (Monatspreis etwa 10 % unter dem Konkurrenz-Monatspreis, Vorschlag 2,99 €). Kein Wochenabo, kein Einmalkauf (Entscheidung Niels, 2026-11-28). |
+| Abos | `leichtraum.premium.yearly` (26,99 €, 10 % unter Clean AI mit 29,99 € im Jahr, der stärksten Foto-Ausmist-App; 7 Tage gratis), `leichtraum.premium.monthly` (5,99 €, unter „Zimmer aufräumen“ mit 6,99 €). Kein Wochenabo, kein Einmalkauf (Entscheidung Niels, 2026-11-28). Quelle: `docs/branche/funktionen/Leichtraum.md`, Stand 2026-11-28, prüfen bis 2027-05-28. |
 | Gratis | 3 Raum-Analysen; Nachher-Fotos zählen nicht mit |
 | Aufbau | Menü als schwebende Pille, Fragebogen mit Abschnitten, Zeilen, mittig; Fragen → Plan → App; Bezahlseite „Spotlight“; Analyse als Liste zum Abhaken; kein Kamerarahmen; Fahrplan als Stufen; gefüllte Karten, eckige einfarbige Knöpfe, schlichter Hintergrund, runde fette Schrift |
 | Farben | Malve `#9A4F7A`, Pfirsich `#E9A178` |

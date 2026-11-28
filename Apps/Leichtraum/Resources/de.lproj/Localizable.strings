@@ -252,3 +252,6 @@
 "home.energy.5" = "5 Min.";
 "home.energy.15" = "15 Min.";
 "home.energy.60" = "1 Std.";
+"task.first" = "Als Nächstes";
+"task.later" = "Später";
+"progress.history" = "Verlauf";
