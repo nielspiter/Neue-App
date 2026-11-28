@@ -93,13 +93,13 @@ struct ShieldView: View {
                     Text(T("home.scan.title")).font(theme.heading(.title2))
                     Text(T("home.scan.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                 }
+                // Die drei Arten öffnen die Kamera; der große Knopf zum Prüfen ist der schwebende Knopf unten,
+                // damit es keinen doppelten Hauptknopf gibt.
                 HStack(spacing: 10) {
                     mode("list.bullet.rectangle.portrait.fill", T("home.mode.label"))
                     mode("fork.knife", T("home.mode.dish"))
                     mode("menucard.fill", T("home.mode.menu"))
                 }
-                Button(action: onScan) { Label(T("scan.button"), systemImage: "text.viewfinder") }
-                    .buttonStyle(.primary)
                 if !core.purchases.hasAccess {
                     InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
                 }
@@ -108,6 +108,7 @@ struct ShieldView: View {
     }
 
     private func mode(_ symbol: String, _ title: String) -> some View {
+        Button(action: onScan) {
         VStack(spacing: 6) {
             Image(systemName: symbol).font(.title3).foregroundStyle(theme.accent)
             Text(title).font(theme.font(.caption, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
@@ -115,7 +116,11 @@ struct ShieldView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.accent.opacity(0.07)))
+        .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: Erneut prüfen
