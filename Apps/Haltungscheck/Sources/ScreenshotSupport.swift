@@ -72,7 +72,7 @@ enum DemoData {
 
     static func fault(_ item: (String, String)) -> TechniqueFault {
         let (code, severity) = item
-        TechniqueFault(
+        return TechniqueFault(
             code: code,
             title: localized("demo.f.\(code).title"),
             severity: severity,
