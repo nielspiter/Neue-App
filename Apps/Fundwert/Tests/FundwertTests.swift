@@ -128,7 +128,7 @@ final class FundwertTests: XCTestCase {
 
     func testDemoHasCertaintyAndDealerPrice() throws {
         let analysis = try demo()
-        XCTAssertEqual(Certainty(analysis.identification?.confidence), .high)
+        XCTAssertEqual(Certainty(analysis.identification?.confidence), .medium)
         XCTAssertEqual(Certainty(analysis.valueConfidence), .medium)
         XCTAssertEqual(Certainty(nil), .low)
         XCTAssertFalse(analysis.valueBasis?.isEmpty ?? true)

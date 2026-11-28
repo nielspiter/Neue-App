@@ -2,7 +2,10 @@
 1-begruessung -shotStage 0
 1-fragebogen-auswahl -shotStage 0 -shotQuestion 2
 3-start -shotStage 2 -seedDemo YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4-ergebnis-wert -shotStage 2 -seedDemo YES -shotScan YES -shotScroll value
+4-ergebnis-rat -shotStage 2 -seedDemo YES -shotScan YES -shotScroll advice
 4-flohmarkt-urteil -shotStage 2 -seedDemo YES -shotScan YES -fleaShot YES
 5-sammlung -shotStage 2 -seedDemo YES -startTab collection
 5-flohmarkt -shotStage 2 -seedDemo YES -startTab flea
@@ -10,3 +13,4 @@
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab discover
 8-sammlung-dunkel -shotStage 2 -seedDemo YES -startTab collection
+8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotScroll value

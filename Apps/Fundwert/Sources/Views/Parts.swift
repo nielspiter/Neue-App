@@ -104,6 +104,9 @@ struct VerdictBanner: View {
     var worthUpTo: PriceEstimate?
     /// Wert unklar: dann keine Kaufempfehlung, nur der Hinweis.
     var unclear = false
+    /// Sicherheit des Wertes und Nachbau-Risiko, direkt im Urteil.
+    var certainty: Certainty = .medium
+    var reproductionRisk = "medium"
 
     var tint: Color {
         if unclear { return .orange }
@@ -131,6 +134,11 @@ struct VerdictBanner: View {
             if !unclear, let worthUpTo {
                 Label(T("flea.worthUpTo", Money.range(worthUpTo)), systemImage: "hand.thumbsup.fill")
                     .font(theme.font(.subheadline, weight: .semibold))
+            }
+            HStack(spacing: 8) {
+                CertaintyTag(label: T("certainty.value"), certainty: certainty)
+                Text(T("flea.repro.\(["low", "medium", "high"].contains(reproductionRisk) ? reproductionRisk : "medium")"))
+                    .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
             }
             if !unclear && verdict != .bargain {
                 Label(T("flea.offer", Money.format(offer, currency: currency)), systemImage: "bubble.left.fill")
@@ -238,9 +246,10 @@ struct CertaintyTag: View {
     @Environment(\.theme) private var theme
     let label: String
     let certainty: Certainty
+    var isIdentity = false
 
     var body: some View {
-        Label("\(label): \(certainty.title)", systemImage: certainty.symbol)
+        Label("\(label): \(isIdentity ? certainty.identityTitle : certainty.title)", systemImage: certainty.symbol)
             .font(theme.font(.caption, weight: .bold))
             .foregroundStyle(certainty.color)
             .padding(.horizontal, 10).padding(.vertical, 5)
@@ -255,7 +264,7 @@ struct IdentityNote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            CertaintyTag(label: T("certainty.identity"), certainty: Certainty(identification.confidence))
+            CertaintyTag(label: T("certainty.identity"), certainty: Certainty(identification.confidence), isIdentity: true)
             if !identification.reason.isEmpty {
                 Text(T("identity.because", identification.reason))
                     .font(theme.font(.subheadline))

@@ -22,6 +22,7 @@ struct FindResultView: View {
     @State private var showDetail = false
     @State private var showBuyPrice = false
     @State private var paidText = ""
+    @State private var showRefine = false
 
     private var isFlea: Bool { askingPrice > 0 }
     private var value: PriceEstimate { analysis.value.normalized }
@@ -35,6 +36,14 @@ struct FindResultView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(savedFind == nil ? nil : (isFlea ? "flea" : "collection")) }
+                }
+            }
+            .sheet(isPresented: $showRefine) {
+                if let savedFind {
+                    RefineSheet(find: savedFind) {
+                        try? context.save()
+                        showDetail = true
+                    }
                 }
             }
             .navigationDestination(isPresented: $showDetail) {
@@ -67,6 +76,7 @@ struct FindResultView: View {
     }
 
     private var content: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if isFlea {
@@ -76,19 +86,21 @@ struct FindResultView: View {
                         offer: Valuation.offer(asking: askingPrice, value: value),
                         currency: value.currency,
                         worthUpTo: Valuation.worthUpTo(value),
-                        unclear: Valuation.isValueUnclear(analysis)
+                        unclear: Valuation.isValueUnclear(analysis),
+                        certainty: Certainty(analysis.valueConfidence),
+                        reproductionRisk: analysis.reproductionRisk
                     )
                 }
                 plate
                 titleBlock
-                valueBlock
+                valueBlock.id("value")
                 RecommendationCard(recommendation: Valuation.recommendation(for: analysis, asking: askingPrice))
                 if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
                 MarksSection(marks: analysis.marks)
                 checklistPreview
                 AuthenticityCard(risk: analysis.reproductionRisk, signals: analysis.authenticitySignals)
                 ConditionCard(condition: analysis.condition)
-                adviceBlock
+                adviceBlock.id("advice")
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -100,6 +112,13 @@ struct FindResultView: View {
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) { actions }
+        .onAppear {
+            // Nur für automatische Bildschirmfotos: `-shotScroll value|advice` zeigt den unteren Teil des Ergebnisses.
+            if let target = UserDefaults.standard.string(forKey: "shotScroll") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo(target, anchor: .top) }
+            }
+        }
+        }
     }
 
     /// Foto wie auf einer Katalogtafel: groß, mit Passepartout.
@@ -134,6 +153,18 @@ struct FindResultView: View {
                 Text(analysis.object.material).font(theme.font(.subheadline)).foregroundStyle(.secondary)
             }
             if let identification = analysis.identification { IdentityNote(identification: identification) }
+            if !isFlea {
+                Button {
+                    _ = insertFind()
+                    evaluate()
+                    showRefine = true
+                } label: {
+                    Label(T("result.refine"), systemImage: "pencil.and.list.clipboard")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(theme.accent)
+            }
             CatalogHeading(T("result.period"))
             HStack(alignment: .firstTextBaseline) {
                 Text(analysis.period.label).font(theme.heading(.title3))

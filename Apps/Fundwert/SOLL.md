@@ -1,7 +1,7 @@
 # Soll-Konzept: Fundwert
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 76 von 100 (A 25,7 + B 15,0 + Soll 35,6), Selbstbewertung
-am Code und an den Bildschirmfotos, streng nach `docs/MESSLATTE.md`. Zweitprüfung steht aus.
+Stand: 2026-11-28 · Punktzahl: Selbstbewertung 76 (Messlatte 1.2), **Gegenprüfung 58,2** (Messlatte 2.0: „erfüllt“ nur
+mit Foto, Test oder Messwert). Runde 2 behebt die Befunde der Gegenprüfung; neue Prüfung steht aus.
 
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Fundwert“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 15. Gruppe der Messlatte: B5. Übernommen aus der Bauvorgabe `docs/soll/Fundwert.md`
@@ -173,4 +173,5 @@ Begrüßung (A2), schwebender Knopf darf nichts verdecken (A19), Analyse überst
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 0 (Erstbau) | 2026-11-28 | etwa 62 (nachträglich geschätzt) | Katalog-Ergebnis, Merkmal-Checkliste mit Belegfotos, Sammlung als Zeitstrahl, Flohmarkt-Modus |
-| 1 | 2026-11-28 | 76 (Messlatte 1.2) | Zwei Sicherheitsstufen, „Erkannt an“ und „Datiert nach“, zwei Preise, eigenes Wissen mit Neu-Einschätzung, eine Hauptempfehlung, Kaufgrenze am Flohmarkt, keine Einzelzahl, unklare Stücke nicht in der Summe, freie Bestandsliste, vier geführte Fotos, kein Wochenabo |
+| 1 | 2026-11-28 | 76 selbst, 58,2 gegengeprüft | Zwei Sicherheitsstufen, „Erkannt an“ und „Datiert nach“, zwei Preise, eigenes Wissen mit Neu-Einschätzung, eine Hauptempfehlung, Kaufgrenze am Flohmarkt, keine Einzelzahl, unklare Stücke nicht in der Summe, freie Bestandsliste, vier geführte Fotos, kein Wochenabo |
+| 2 | 2026-11-28 | (Gegenprüfung steht aus) | Befunde der Gegenprüfung: höchste Bestimmungs-Stufe heißt „gut erkennbar“, Demo-Meissen nur „wahrscheinlich“ wegen häufiger Nachahmung; Flohmarkt-Urteil zeigt Wert-Sicherheit und Nachbau-Risiko direkt, „Schnäppchen“ nur „falls kein Nachbau“; Wertvorsprung als Anzahl statt Geldsumme; Vitrine zeigt Stückzahl statt Gesamtwert als Blickfang; „Versichern“ heißt „Für Versicherung Fachmann fragen“; Wert-Hinweis nennt die Grundlage; Ochsenblut im dunklen Modus heller; Platz unter Listen für den schwebenden Knopf; Fotos vom Wert- und Rat-Teil des Ergebnisses, Zustimmung, dunkles Ergebnis; Zustimmung, Datenschutz-Satz und Preis-Hinweis in eigenem Wortlaut; Angaben ergänzen direkt im Ergebnis; Kaufpreis für jedes Stück |

@@ -7,7 +7,7 @@ enum AppRecipe {
 
     /// Ochsenblut und Messing: Farben von Auktionskatalog und Vitrine.
     static let theme = Theme(
-        accent: Color(hex: 0x7A2836),
+        accent: AppRecipe.oxblood,
         accentSecondary: Color(hex: 0xB8862E),
         onAccent: .white,
         fontDesign: .serif,
@@ -34,6 +34,13 @@ enum AppRecipe {
     /// Messington für Akzente (Zahlen, Marken), gut lesbar auf hell und dunkel.
     static let brass = Color(hex: 0xB8862E)
 
+    /// Ochsenblut; im dunklen Modus heller, damit Zahlen, Links und Knöpfe lesbar bleiben.
+    static let oxblood = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.85, green: 0.45, blue: 0.51, alpha: 1)
+            : UIColor(red: 0.478, green: 0.157, blue: 0.212, alpha: 1)
+    })
+
     static let config = AppConfig(
         id: appID,
         displayName: "Fundwert",
@@ -51,7 +58,19 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        texts: [
+            "consent.title": T("core.consent.title"),
+            "consent.send.title": T("core.consent.send.title"),
+            "consent.send.detail": T("core.consent.send.detail"),
+            "consent.local.title": T("core.consent.local.title"),
+            "consent.local.detail": T("core.consent.local.detail"),
+            "consent.control.title": T("core.consent.control.title"),
+            "consent.agree": T("core.consent.agree"),
+            "capture.private": T("core.capture.private"),
+            "onboarding.price": T("core.onboarding.price"),
+            "onboarding.price.free": T("core.onboarding.price.free")
+        ]
     )
 
     static let paywall = PaywallContent(
@@ -71,7 +90,7 @@ enum AppRecipe {
         let flea = askingPrice > 0
         return ScanFlowConfig(
             title: flea ? T("flea.scan.title") : T("scan.title"),
-            tips: flea ? [T("flea.scan.tip.1"), T("flea.scan.tip.2"), T("scan.tip.privacy")] : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3"), T("scan.tip.privacy")],
+            tips: flea ? [T("flea.scan.tip.1"), T("flea.scan.tip.2")] : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: flea ? nil : T("scan.describe"),
             extraShots: flea ? [
@@ -112,7 +131,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "building.columns.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3"), T("q.welcome.b4")])
+                kind: .info(systemImage: "building.columns.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
             ),
             OnboardingQuestion(
                 id: "situation", title: T("q.situation.title"), subtitle: T("q.situation.sub"),

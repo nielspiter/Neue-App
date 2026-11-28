@@ -33,7 +33,7 @@ struct CollectionView: View {
                             Card { BadgeGrid(store: badges) }
                         }
                         .padding(.horizontal, 20)
-                        .padding(.bottom, 24)
+                        .padding(.bottom, 96)
                     }
                 }
             }
@@ -141,9 +141,9 @@ struct FleaMarketView: View {
 
     private var price: Double { Double(priceText.replacingOccurrences(of: ",", with: ".")) ?? 0 }
     private var bought: [Find] { finds.filter { $0.paidPrice > 0 } }
-    /// Realistischer Wert der gekauften Stücke minus bezahlter Preis.
-    private var advantage: Double {
-        bought.reduce(0) { $0 + ($1.analysis?.value.normalized.typical ?? 0) - $1.paidPrice }
+    /// Käufe unter der unteren Schätzung (Anzahl statt scheingenauer Geldsumme).
+    private var belowEstimate: Int {
+        bought.filter { find in (find.analysis?.value.normalized.low ?? 0) > find.paidPrice }.count
     }
 
     var body: some View {
@@ -155,7 +155,7 @@ struct FleaMarketView: View {
                         HStack(spacing: 10) {
                             StatTile(value: "\(finds.count)", label: T("flea.stat.checked"), systemImage: "magnifyingglass")
                             StatTile(value: "\(bought.count)", label: T("flea.stat.bought"), systemImage: "cart.fill")
-                            StatTile(value: Money.format(advantage), label: T("flea.stat.advantage"), systemImage: "arrow.up.right")
+                            StatTile(value: "\(belowEstimate)", label: T("flea.stat.below"), systemImage: "arrow.down.right")
                         }
                         CatalogHeading(T("flea.history"))
                         ForEach(finds) { find in
@@ -167,7 +167,7 @@ struct FleaMarketView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, 96)
             }
             .scrollDismissesKeyboard(.interactively)
             .screenBackground()

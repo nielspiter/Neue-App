@@ -56,6 +56,8 @@ enum Certainty: String {
     init(_ raw: String?) { self = Certainty(rawValue: raw ?? "") ?? .low }
 
     var title: String { T("certainty.\(rawValue)") }
+    /// Bestimmung: höchste Stufe heißt „gut erkennbar“, nie „sicher“ oder „echt“.
+    var identityTitle: String { T("certainty.identity.\(rawValue)") }
     var symbol: String {
         switch self {
         case .high: return "checkmark.circle.fill"

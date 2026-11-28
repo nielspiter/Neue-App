@@ -30,7 +30,7 @@ struct DiscoverView: View {
                     if !finds.isEmpty { recent }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, 96)
             }
             .screenBackground()
             .navigationTitle("Fundwert")
@@ -55,15 +55,17 @@ struct DiscoverView: View {
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold))
                 }
                 .foregroundStyle(theme.onAccent.opacity(0.85))
-                Text(totals.count == 0 ? "–" : Money.range(totals.estimate))
-                    .font(.system(size: 40, weight: .heavy, design: .serif))
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
+                Text(totals.count == 0 ? T("home.cabinet.empty") : T("home.cabinet.pieces", totals.count))
+                    .font(.system(size: 30, weight: .heavy, design: .serif))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
                     .foregroundStyle(Color(hex: 0xF3D9A4))
-                Text(totals.count == 0 ? T("home.cabinet.empty") : T("home.cabinet.count", totals.count))
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(theme.onAccent.opacity(0.85))
+                if totals.count > 0 {
+                    Text(T("home.cabinet.range", Money.range(totals.estimate)))
+                        .font(theme.font(.subheadline))
+                        .monospacedDigit()
+                        .foregroundStyle(theme.onAccent.opacity(0.85))
+                }
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -17,6 +17,8 @@ struct FindDetailView: View {
     @State private var showCatalog = false
     @State private var confirmDelete = false
     @State private var showRefine = false
+    @State private var showPaid = false
+    @State private var paidText = ""
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -29,7 +31,7 @@ struct FindDetailView: View {
                         refineCard
                         if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
                     }
-                    if find.isFleaFind { fleaInfo }
+                    if find.isFleaFind { fleaInfo } else { acquisition }
                     notes
                     ShareLink(item: Valuation.dossier(for: find), subject: Text(find.title)) {
                         Label(T("detail.share"), systemImage: "square.and.arrow.up")
@@ -68,6 +70,16 @@ struct FindDetailView: View {
         }
         .sheet(isPresented: $showRefine) {
             RefineSheet(find: find) { save() }
+        }
+        .alert(T("acq.enter.title"), isPresented: $showPaid) {
+            TextField(T("acq.enter.field"), text: $paidText).keyboardType(.decimalPad)
+            Button(T("common.save")) {
+                find.paidPrice = max(Double(paidText.replacingOccurrences(of: ",", with: ".")) ?? 0, 0)
+                save()
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("acq.enter.message"))
         }
         .alert(T("appraisal.enter.title"), isPresented: $showAppraisal) {
             TextField(T("appraisal.enter.field"), text: $appraisalText).keyboardType(.decimalPad)
@@ -200,6 +212,24 @@ struct FindDetailView: View {
                 let currency = find.analysis?.value.normalized.currency ?? "EUR"
                 KeyValueRow(T("detail.flea.asking"), value: Money.format(find.askingPrice, currency: currency))
                 KeyValueRow(T("detail.flea.paid"), value: find.paidPrice > 0 ? Money.format(find.paidPrice, currency: currency) : T("detail.flea.notBought"))
+            }
+        }
+    }
+
+    /// Erwerb: Kaufpreis (auch 0 für Erbstücke) und Datum der Erfassung; getrennt von Schätzung und Gutachten.
+    private var acquisition: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 8) {
+                Label(T("acq.title"), systemImage: "doc.text.fill")
+                    .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(theme.accent)
+                let currency = find.analysis?.value.normalized.currency ?? "EUR"
+                KeyValueRow(T("acq.paid"), value: find.paidPrice > 0 ? Money.format(find.paidPrice, currency: currency) : T("acq.none"))
+                KeyValueRow(T("acq.added"), value: find.createdAt.formatted(date: .abbreviated, time: .omitted))
+                Button(find.paidPrice > 0 ? T("acq.change") : T("acq.enter")) {
+                    paidText = find.paidPrice > 0 ? String(Int(find.paidPrice.rounded())) : ""
+                    showPaid = true
+                }
+                .font(theme.font(.subheadline, weight: .semibold))
             }
         }
     }
