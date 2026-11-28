@@ -1,5 +1,7 @@
 # Möbelwert
 
+> **Stand 28.11.2026:** Möbelwert wird nicht eigenständig eingereicht, sondern Bereich „Möbel“ in Fundwert. Übergabe: `UEBERGABE_FUNDWERT.md`.
+
 **Zweck:** Möbelstück fotografieren und entscheiden: behalten, auffrischen, herrichten oder verkaufen. Die App sagt,
 was es ist (ehrlich: Original, Nachbau oder nur im Stil von), was es jetzt wert ist, was Herrichten kostet und bringt,
 und schreibt die Anzeige.
