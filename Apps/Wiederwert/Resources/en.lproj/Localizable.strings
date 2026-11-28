@@ -5,10 +5,10 @@
 "tab.earnings" = "Earnings";
 "tab.profile" = "Profile";
 "q.welcome.title" = "What is your wardrobe worth?";
-"q.welcome.sub" = "One photo is enough: Wiederwert estimates what an item sells for second-hand and where it sells best.";
+"q.welcome.sub" = "Only for clothing, shoes and bags: one photo is enough and Wiederwert estimates what an item sells for second-hand, whether listing it is worth it and where.";
 "q.welcome.b1" = "Brand, condition and a realistic price";
 "q.welcome.b2" = "Ready-made text for your listing";
-"q.welcome.b3" = "No account, your data stays on your iPhone";
+"q.welcome.b3" = "No account. The photo is only sent for the analysis and not stored, everything else stays on your iPhone";
 "q.markets.title" = "Where do you already sell?";
 "q.markets.sub" = "We will prefer these platforms in our recommendations.";
 "q.markets.none" = "Nowhere yet";
@@ -33,13 +33,13 @@
 "scan.extra.flaw.hint" = "Optional. Take a close-up of stains or damage, otherwise tap Analyze.";
 "scan.step.1" = "Identifying brand and model …";
 "scan.step.2" = "Checking the condition …";
-"scan.step.3" = "Comparing marketplace prices …";
+"scan.step.3" = "Estimating the resale value …";
 "scan.step.4" = "Writing your listing …";
 "result.none.title" = "We could not value this";
 "result.none.body" = "The photo did not show clothing, shoes or an accessory.";
 "result.none.free" = "This photo does not count as a scan.";
 "result.none.retake" = "Take a new photo";
-"result.price" = "Realistic selling price";
+"result.price" = "AI estimate: realistic selling price";
 "result.size" = "Size %@";
 "result.brandUnsure" = "Brand not identified with certainty";
 "result.condition" = "Condition";
@@ -147,7 +147,7 @@
 "paywall.headline" = "Turn your wardrobe into money";
 "paywall.sub" = "Value as many items as you like.";
 "paywall.b.scans" = "Items valued";
-"paywall.b.markets" = "Marketplace price comparison";
+"paywall.b.markets" = "Estimate for each marketplace";
 "paywall.b.listing" = "Ready-made listing text";
 "paywall.b.plan" = "Selling plan for every item";
 "badge.first_scan" = "First valuation";
@@ -166,3 +166,26 @@
 "badge.earned_250.d" = "Your sales brought in €250.";
 "badge.goal" = "Savings goal reached";
 "badge.goal.d" = "You reached your savings goal.";
+
+/* Runde 1 nach Soll-Konzept */
+"verdict.question" = "Worth listing?";
+"verdict.worthIt" = "Yes, list it on its own";
+"verdict.worthIt.d" = "The amount is worth the few minutes for photos and a listing.";
+"verdict.bundle" = "Better sell it as a bundle";
+"verdict.bundle.d" = "On its own the item only brings a few euros. Together with similar items (same size or brand) it sells better.";
+"verdict.donate" = "Hardly worth it: donate or give away";
+"verdict.donate.d" = "It would bring less than about 5 €. Donate it, give it away or add it to a large bundle.";
+"result.fakes" = "This brand is often counterfeited. Wiederwert cannot check authenticity from a photo; the price only applies to a genuine item.";
+"result.keep" = "On Vinted, Kleinanzeigen and eBay private sellers usually pay no fee and the buyer pays postage. So you keep almost the whole price, minus some packaging.";
+"correct.title" = "Change details";
+"correct.button" = "Change details and re-estimate";
+"correct.brand" = "Brand";
+"correct.brand.ph" = "e.g. Levi's";
+"correct.size" = "Size";
+"correct.material" = "Material";
+"correct.material.ph" = "e.g. 100% wool";
+"correct.condition" = "Condition";
+"correct.condition.ph" = "e.g. new with tags, small stain";
+"confidence.reason.label" = "Brand clearly readable on the label";
+"confidence.reason.nobrand" = "No brand recognised";
+"confidence.reason.brandunsure" = "Brand not identified with certainty";

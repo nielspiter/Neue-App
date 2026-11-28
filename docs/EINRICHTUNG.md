@@ -51,7 +51,7 @@ In der App → **Monetarisierung → Abonnements** → Abo-Gruppe anlegen, z. B.
 
 Für Restlos genauso mit `restlos.premium.yearly`, `restlos.premium.monthly`, `restlos.premium.weekly`
 (Vorschlag: 29,99 € / 6,99 € / 2,99 €).
-Für Wiederwert genauso mit `wiederwert.premium.yearly`, `wiederwert.premium.monthly`, `wiederwert.premium.weekly`
+Für Wiederwert genauso mit `wiederwert.premium.yearly` und `wiederwert.premium.monthly` (kein Wochenabo)
 (Vorschlag: 29,99 € / 6,99 € / 2,99 €). Für jede weitere App stehen die Kennungen in `Apps/<Name>/APP.md`.
 
 Beim **Jahresabo**: **Einführungsangebot** → „Kostenlos“ → **3 Tage** (passt zur Zeitleiste in der App).

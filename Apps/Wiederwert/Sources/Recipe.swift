@@ -38,7 +38,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "wiederwert.premium.yearly",
             monthlyID: "wiederwert.premium.monthly",
-            weeklyID: "wiederwert.premium.weekly",
             trialDays: 3
         ),
         legal: LegalLinks(
