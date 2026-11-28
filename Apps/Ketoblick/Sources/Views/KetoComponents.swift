@@ -195,10 +195,12 @@ struct MealRow: View {
                     if meal.carbsSaved > 0 {
                         Label(T("row.saved", meal.carbsSaved.whole), systemImage: "arrow.triangle.swap")
                             .labelStyle(.titleAndIcon)
+                            .accessibilityLabel(T("row.saved.a11y", meal.carbsSaved.whole))
                     }
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
             }
             Spacer(minLength: 8)
             CarbBadge(netCarbs: meal.netCarbs, budget: budget)

@@ -149,7 +149,7 @@
 
 /* Units and rows */
 "unit.net" = "%@ g net";
-"row.saved" = "−%@ g swapped";
+"row.saved" = "−%@ g";
 
 /* Manual entry */
 "manual.title" = "Log without photo";
@@ -293,3 +293,4 @@
 "result.item.out" = "left out";
 "meal.repeat" = "Log again today";
 "today.longpress" = "Long press: log again or delete.";
+"row.saved.a11y" = "%@ g saved by swapping";

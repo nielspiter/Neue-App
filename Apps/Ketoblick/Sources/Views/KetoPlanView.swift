@@ -12,7 +12,8 @@ struct KetoPlanView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                if let plan = planStore.plan {
+                // Plan aus dem Fragebogen; falls noch keiner gespeichert ist, aus den gespeicherten Antworten berechnen.
+                if let plan = planStore.plan ?? Optional(KetoPlan.make(from: OnboardingStore.load())) {
                     Text(T("plan.title"))
                         .font(theme.heading(.title))
                         .multilineTextAlignment(.center)

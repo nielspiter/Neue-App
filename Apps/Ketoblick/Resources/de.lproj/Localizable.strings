@@ -149,7 +149,7 @@
 
 /* Einheiten und Zeilen */
 "unit.net" = "%@ g netto";
-"row.saved" = "−%@ g getauscht";
+"row.saved" = "−%@ g";
 
 /* Ohne Foto eintragen */
 "manual.title" = "Ohne Foto eintragen";
@@ -293,3 +293,4 @@
 "result.item.out" = "weggelassen";
 "meal.repeat" = "Heute nochmal eintragen";
 "today.longpress" = "Lange drücken: nochmal eintragen oder löschen.";
+"row.saved.a11y" = "%@ g durch Tausch gespart";
