@@ -178,7 +178,9 @@ Gebaut, damit der enge Pilot sofort testbar ist, ohne den bisherigen Weg zu entf
 - Schalter im Profil „Preis-Schätzung zeigen“. Aus: kein Urteil, keine Preiskarte, keine Marktplatz-Preise, kein Preis im Inserat. An: der Preis im Inserat ist genau der gewählte Preis aus demselben Vorgang (Sperrfehler „Preis weicht ab“).
 - Rezept `resale.ts`: Material und Größe nur vom Etikett, nie Marke/Material/Größe im Text, die im Ergebnis leer sind, nie ein Preis im Text.
 - Messpunkt für die Prüffrage (20 % schneller): Zeitpunkt des ersten Kopierens wird am Teil gespeichert (`listingReadyAt`, nur auf dem iPhone).
-Offen: Stapel-Foto mit mehreren Teilen nacheinander (heute: „Ablegen und nächstes Teil“), Standard des Schalters (bleibt an, bis der Inhaber entscheidet), Fahrplan ohne Preis.
+- Haupteinstieg ist jetzt der **Stapel** (Reiter „Stapel“ statt „Start“, Messlatte 3.2 Nr. 28): Zähler „Prüfen / Inserat fertig / Online“, großer Knopf „Nächstes Teil fotografieren“, Teile nach Stand gruppiert. Im Ergebnis ist „Ablegen und nächstes Teil“ der Hauptknopf. Je Teil im Stapel: Angaben bestätigen, Inserat je Plattform kopieren, „Ist online“. Ein Inseratspreis je Vorgang (`Selling.listingPrice`, gleiche Rechnung wie im Fahrplan).
+- Bildschirmfotos ohne Preis: `3-stapel-ohne-preis`, `4-ergebnis-ohne-preis`.
+Offen: Standard des Preis-Schalters (bleibt an, bis der Inhaber entscheidet), Fahrplan ohne Preis, mehrere Teile auf einem Foto.
 
 ## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
 

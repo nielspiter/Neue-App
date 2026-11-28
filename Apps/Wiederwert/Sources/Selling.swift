@@ -244,3 +244,65 @@ extension Selling {
         value.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
+
+// MARK: Stapel (Haupteinstieg Pilot: mehrere Teile nacheinander, je Teil Angaben bestätigen, Inserate mit Status)
+
+/// Stand eines Teils im Stapel.
+enum StackStatus: Int, CaseIterable, Identifiable {
+    /// Bewertet, Angaben noch nicht bestätigt.
+    case toCheck
+    /// Angaben bestätigt, Inserat kopiert, noch nicht online.
+    case ready
+    /// Inserat ist online.
+    case online
+    /// Verkauft oder abgeschlossen.
+    case sold
+
+    var id: Int { rawValue }
+    var title: String { T("stack.status.\(self)") }
+    var systemImage: String {
+        switch self {
+        case .toCheck: return "checklist"
+        case .ready: return "doc.on.clipboard.fill"
+        case .online: return "megaphone.fill"
+        case .sold: return "checkmark.seal.fill"
+        }
+    }
+}
+
+struct StackGroup: Identifiable {
+    var status: StackStatus
+    var items: [ClosetItem]
+    var id: Int { status.rawValue }
+}
+
+extension Selling {
+    static func stackStatus(stage: SaleStage, listingReadyAt: Date?) -> StackStatus {
+        if stage.isSold { return .sold }
+        if stage == .listed { return .online }
+        return listingReadyAt == nil ? .toCheck : .ready
+    }
+
+    static func stackStatus(of item: ClosetItem) -> StackStatus {
+        stackStatus(stage: item.stage, listingReadyAt: item.listingReadyAt)
+    }
+
+    /// Teile je Stand, neueste zuerst innerhalb eines Stands.
+    static func stack(_ items: [ClosetItem]) -> [StackGroup] {
+        StackStatus.allCases.compactMap { status in
+            let group = items.filter { stackStatus(of: $0) == status }.sorted { $0.createdAt > $1.createdAt }
+            return group.isEmpty ? nil : StackGroup(status: status, items: group)
+        }
+    }
+
+    /// Der eine Inseratspreis eines Vorgangs: gleiche Rechnung wie im Verkaufs-Fahrplan (Sperrfehler „Preis weicht ab“).
+    static func listingPrice(_ analysis: ResaleAnalysis, marketplace: String, strategy: PriceStrategy) -> Double {
+        estimate(for: analysis, marketplace: marketplace).listingPrice(for: strategy)
+    }
+
+    static func listingPrice(of item: ClosetItem) -> Double? {
+        if item.askingPrice > 0 { return item.askingPrice }
+        guard let analysis = item.analysis else { return nil }
+        return listingPrice(analysis, marketplace: item.marketplace, strategy: item.strategy)
+    }
+}

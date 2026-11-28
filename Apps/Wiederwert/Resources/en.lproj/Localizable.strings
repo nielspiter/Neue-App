@@ -219,3 +219,21 @@
 "listing.f.price" = "Price: %@";
 "profile.showPrice" = "Show price estimate";
 "home.hero.count" = "Items in your pile";
+
+/* Stapel */
+"tab.stack" = "Pile";
+"stack.title" = "Your pile";
+"stack.hero.empty" = "Get started: one item per photo";
+"stack.hero.caption" = "Where your pile stands";
+"stack.status.toCheck" = "To check";
+"stack.status.ready" = "Listing ready";
+"stack.status.online" = "Online";
+"stack.status.sold" = "Sold";
+"stack.scan.first" = "Photograph first item";
+"stack.scan.next" = "Photograph next item";
+"stack.hint" = "One item per photo. Go straight to the next one, you can check the details later.";
+"stack.empty.title" = "Nothing in your pile yet";
+"stack.empty.body" = "Lay things out, photograph them one after the other and tap “Save and next item” after each one.";
+"stack.row.check" = "Confirm details";
+"stack.online" = "It is online";
+"stack.plan" = "Continue selling";

@@ -83,7 +83,7 @@ struct ItemResultView: View {
                 }
                 ListingCheckCard(
                     analysis: analysis,
-                    price: showPrice ? Money.roundedToFriendly(analysis.price.price(for: strategy)) : nil,
+                    price: showPrice ? Selling.listingPrice(analysis, marketplace: analysis.bestMarket, strategy: strategy) : nil,
                     canCorrect: canReanalyze,
                     onChange: { showCorrection = true },
                     onCopied: markCopied
@@ -111,18 +111,18 @@ struct ItemResultView: View {
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
-                Button {
-                    startSelling()
-                } label: {
-                    Label(T("result.start"), systemImage: "arrow.right")
-                }
-                .buttonStyle(.primary)
-                // Ausmist-Runde: Teil ablegen und gleich das nächste fotografieren.
+                // Stapel: Teil ablegen und gleich das nächste fotografieren (Haupteinstieg).
                 Button {
                     saveOnly()
                     onRetake()
                 } label: {
                     Label(T("result.next"), systemImage: "camera.fill")
+                }
+                .buttonStyle(.primary)
+                Button {
+                    startSelling()
+                } label: {
+                    Label(T("result.start"), systemImage: "arrow.right")
                         .font(theme.font(.subheadline, weight: .semibold))
                 }
                 .tint(theme.accent)

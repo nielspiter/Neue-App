@@ -100,4 +100,19 @@ final class WiederwertTests: XCTestCase {
         XCTAssertTrue(long.hasPrefix(short))
         XCTAssertEqual(Selling.shorten("Kurz", to: 60), "Kurz")
     }
+
+    func testStackStatusFollowsStageAndReadyDate() {
+        XCTAssertEqual(Selling.stackStatus(stage: .valued, listingReadyAt: nil), .toCheck)
+        XCTAssertEqual(Selling.stackStatus(stage: .priced, listingReadyAt: .now), .ready)
+        XCTAssertEqual(Selling.stackStatus(stage: .listed, listingReadyAt: nil), .online)
+        XCTAssertEqual(Selling.stackStatus(stage: .sold, listingReadyAt: .now), .sold)
+        XCTAssertEqual(Selling.stackStatus(stage: .done, listingReadyAt: nil), .sold)
+    }
+
+    func testListingPriceMatchesSellPlan() throws {
+        let analysis = try demo()
+        let price = Selling.listingPrice(analysis, marketplace: "vinted", strategy: .fair)
+        XCTAssertEqual(price, Selling.estimate(for: analysis, marketplace: "vinted").listingPrice(for: .fair))
+        XCTAssertGreaterThan(price, 0)
+    }
 }

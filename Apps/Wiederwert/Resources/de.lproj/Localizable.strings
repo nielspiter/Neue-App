@@ -219,3 +219,21 @@
 "listing.f.price" = "Preis: %@";
 "profile.showPrice" = "Preis-Schätzung zeigen";
 "home.hero.count" = "Teile in deinem Stapel";
+
+/* Stapel */
+"tab.stack" = "Stapel";
+"stack.title" = "Dein Stapel";
+"stack.hero.empty" = "Leg los: ein Teil pro Foto";
+"stack.hero.caption" = "So weit ist dein Stapel";
+"stack.status.toCheck" = "Prüfen";
+"stack.status.ready" = "Inserat fertig";
+"stack.status.online" = "Online";
+"stack.status.sold" = "Verkauft";
+"stack.scan.first" = "Erstes Teil fotografieren";
+"stack.scan.next" = "Nächstes Teil fotografieren";
+"stack.hint" = "Ein Teil pro Foto. Danach gleich das nächste, die Angaben prüfst du später in Ruhe.";
+"stack.empty.title" = "Noch nichts im Stapel";
+"stack.empty.body" = "Leg die Sachen nebeneinander, fotografiere eins nach dem anderen und tippe nach jedem Teil auf „Ablegen und nächstes Teil“.";
+"stack.row.check" = "Angaben bestätigen";
+"stack.online" = "Ist online";
+"stack.plan" = "Verkauf weiter begleiten";
