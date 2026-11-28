@@ -1,4 +1,16 @@
 /* Stilfaden */
+"correct.open" = "Correct";
+"correct.title" = "Correct pieces";
+"correct.intro" = "Something off? Change name, type, colour or material. Stilfaden then rates the same photo again with your details.";
+"correct.piece" = "Piece %d";
+"correct.removed" = "Not in the photo";
+"correct.material" = "Material from the label (optional)";
+"correct.note" = "Anything else? (optional)";
+"correct.footer" = "Rating again does not use up a check. Possible %d more times for this photo.";
+"correct.rerun" = "Rate again";
+"correct.busy" = "Rating again …";
+"correct.apply" = "Just apply";
+"correct.failed" = "That did not work. You can also just apply your changes.";
 "tab.today" = "Today";
 "tab.closet" = "Closet";
 "tab.balance" = "Balance";

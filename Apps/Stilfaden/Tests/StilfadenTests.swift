@@ -127,4 +127,40 @@ final class StilfadenTests: XCTestCase {
         XCTAssertEqual(ClosetBackup.newPieces(back, existing: []).count, 1)
         XCTAssertThrowsError(try ClosetBackup.decode(Data("{\"app\":\"andere\"}".utf8)))
     }
+
+    private func demo() throws -> OutfitAnalysis {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "DemoOutfit", withExtension: "json")
+            ?? Bundle.main.url(forResource: "DemoOutfit", withExtension: "json"))
+        return try JSONDecoder().decode(OutfitAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    func testCorrectionsApplyLocally() throws {
+        let analysis = try demo()
+        var edits = analysis.items.enumerated().map { PieceEdit(index: $0.offset, item: $0.element) }
+        XCTAssertEqual(Corrections.apply(edits, to: analysis), analysis)
+        edits[0].removed = true
+        edits[2].name = "Schwarze Jeans"
+        edits[2].colorHex = "#1B1B1D"
+        edits[2].colorName = "Schwarz"
+        let fixed = Corrections.apply(edits, to: analysis)
+        XCTAssertEqual(fixed.items.count, analysis.items.count - 1)
+        let jeans = try XCTUnwrap(fixed.items.first { $0.name == "Schwarze Jeans" })
+        XCTAssertEqual(jeans.colorHex, "#1B1B1D")
+        XCTAssertEqual(jeans.confidence, "sure")
+        XCTAssertEqual(jeans.ownedMatch, "")
+        XCTAssertFalse(fixed.items.contains { $0.name == analysis.items[0].name })
+    }
+
+    func testCorrectionSummaryFitsProxyLimit() throws {
+        let analysis = try demo()
+        var edits = analysis.items.enumerated().map { PieceEdit(index: $0.offset, item: $0.element) }
+        XCTAssertEqual(Corrections.summary(edits, original: analysis.items, note: ""), "")
+        edits[1].removed = true
+        edits[3].material = "Leder"
+        let text = Corrections.summary(edits, original: analysis.items, note: String(repeating: "lang ", count: 100))
+        XCTAssertTrue(text.contains("Piece 2"))
+        XCTAssertTrue(text.contains("not in the photo"))
+        XCTAssertTrue(text.contains("Leder"))
+        XCTAssertLessThanOrEqual(text.count, 290)
+    }
 }

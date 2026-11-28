@@ -1,4 +1,16 @@
 /* Stilfaden */
+"correct.open" = "Korrigieren";
+"correct.title" = "Teile korrigieren";
+"correct.intro" = "Stimmt etwas nicht? Ändere Name, Art, Farbe oder Material. Danach wertet Stilfaden dasselbe Foto mit deinen Angaben neu aus.";
+"correct.piece" = "Teil %d";
+"correct.removed" = "Nicht im Bild";
+"correct.material" = "Material vom Etikett (optional)";
+"correct.note" = "Sonst noch etwas? (optional)";
+"correct.footer" = "Neu auswerten zählt nicht als neue Auswertung. Noch %d-mal für dieses Foto möglich.";
+"correct.rerun" = "Neu auswerten";
+"correct.busy" = "Wird neu ausgewertet …";
+"correct.apply" = "Nur übernehmen";
+"correct.failed" = "Das hat nicht geklappt. Du kannst die Änderungen auch nur übernehmen.";
 "tab.today" = "Heute";
 "tab.closet" = "Schrank";
 "tab.balance" = "Bilanz";

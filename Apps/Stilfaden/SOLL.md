@@ -121,7 +121,7 @@ Abschnitt 6), trägt die 20. Eigenes Soll 15 Punkte, auf 40 umgerechnet.
 | A8 | erfüllt | „weil …“ je Faden, Stärken, Tausch mit konkretem Teil; Planer-Gründe |
 | A9 | teilweise | Rückmeldungen als Looks gespeichert; Stabilität nicht gemessen |
 | A10 | teilweise | Kein Outfit, nur Gesicht oder zu dunkel: Absage mit Tipp, zählt nicht; nicht mit Testfotos geprüft |
-| A11 | teilweise | Art, Farbe, Wärme, Anlässe, Preis änderbar; zusammenlegen und löschen; kein „neu auswerten“ |
+| A11 | erfüllt | Im Ergebnis: Name, Art, Farbe, Material je Teil korrigieren, „nicht im Bild“, Freitext; „Neu auswerten“ mit demselben Foto (zählt nicht als Auswertung, höchstens 2-mal) oder „Nur übernehmen“. Im Schrank: Art, Farbe, Wärme, Anlässe, Preis, zusammenlegen, löschen |
 | A12 ⛔ | teilweise | Material nur vom lesbaren Etikett, Marke nur bei lesbarem Logo; keine Testfotos mit Fallen |
 | A13 | erfüllt | Kaufpreis ist eigene Eingabe, die KI schätzt keinen Preis; Ergebnis als KI-Einschätzung gekennzeichnet |
 | A14 | erfüllt | Tausch-Vorschlag mit Teil aus dem Schrank; „Trage ich heute“; Schläfer-Hinweis |

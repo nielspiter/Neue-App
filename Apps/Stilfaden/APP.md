@@ -30,6 +30,7 @@ Fehlkäufe machen wollen.
 - **Kosten pro Tragen:** Kaufpreis eintragen, die App rechnet Kosten pro Tragen, das 30-mal-Ziel und „noch N-mal
   tragen bis höchstens 2 € pro Tragen“. Bilanz mit Schrankwert, Anteil genutzter Teile, Schläfern und Lieblingen.
 - Jedes erkannte Teil mit Sicherheitsstufe; schon bekannte Teile erkennt die KI wieder und zählt sie nur als getragen.
+- Erkannte Teile im Ergebnis korrigieren (Name, Art, Farbe, Material, „nicht im Bild“) und dasselbe Foto neu auswerten lassen; zählt nicht als neuer Check (höchstens 2-mal je Foto).
 - Teile ohne Foto eintragen (kostet keinen Check), Doppelte zusammenlegen.
 - Sicherung als Datei und Einlesen auf einem neuen iPhone (frei).
 - Schrank jederzeit als Tabelle teilen (frei, auch ohne Abo).
