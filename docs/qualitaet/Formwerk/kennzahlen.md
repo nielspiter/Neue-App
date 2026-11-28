@@ -1,6 +1,6 @@
 # Kennzahlen Formwerk
 
-Stand: 2026-11-28 20:12 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-28 22:10 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
@@ -21,5 +21,5 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Abgeschnitten bei größter Schrift | noch nicht gemessen | 0 | offen |  |
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
-| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 73 % (mit GainPlate) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
-| Gleiche Sätze wie die ähnlichste Schwester-App | 1 % (mit Gruenteller) | < 15 % (vorläufig) | erfüllt |  |
+| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 75 % (mit Haltungscheck) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
+| Gleiche Sätze wie die ähnlichste Schwester-App | 2 % (mit Haltungscheck) | < 15 % (vorläufig) | erfüllt |  |

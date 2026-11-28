@@ -12,6 +12,7 @@ struct CatchDetailView: View {
     @Bindable var item: Catch
     @State private var confirmDelete = false
     @State private var pickingSpecies = false
+    @AppStorage(ClubRules.storageKey) private var clubRaw = ""
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
     private var range: ClosedRange<Double>? {
@@ -58,14 +59,15 @@ struct CatchDetailView: View {
                                 .textInputAutocapitalization(.words)
                         }
                         BaitPicker(selection: Binding(get: { item.bait }, set: { item.bait = $0 }), baits: profile.orderedBaits)
+                        HStack(spacing: 10) {
+                            Image(systemName: "link").foregroundStyle(theme.accent)
+                            TextField(T("log.rig.placeholder"), text: $item.rig)
+                        }
                         Picker(T("result.log.fate"), selection: $item.released) {
                             Text(T("result.log.released")).tag(true)
                             Text(T("result.log.kept")).tag(false)
                         }
                         .pickerStyle(.segmented)
-                        if let weight = CatchInsights.weight(item.weightG) {
-                            KeyValueRow(T("result.weight"), value: T("result.weight.value", weight), systemImage: "scalemass")
-                        }
                         KeyValueRow(T("detail.date"), value: item.date.formatted(date: .long, time: .shortened), systemImage: "calendar")
                     }
                 }
@@ -93,6 +95,7 @@ struct CatchDetailView: View {
         }
         .screenBackground()
         .navigationTitle(item.species)
+        .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $pickingSpecies) {
             SpeciesPicker(selection: Binding(get: { item.fishSpecies }, set: { new in

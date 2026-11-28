@@ -78,8 +78,8 @@ final class FundwertTests: XCTestCase {
         _ = try makeFind(asking: 50) // nicht gekauft: nicht in der Sammlung
         let totals = Valuation.totals(of: [a, b, sold])
         XCTAssertEqual(totals.count, 2)
-        XCTAssertEqual(totals.low, 180 + 1000)
-        XCTAssertEqual(totals.typical, 260 + 1000)
+        XCTAssertEqual(totals.low, 150 + 1000)
+        XCTAssertEqual(totals.typical, 250 + 1000)
         XCTAssertEqual(totals.appraisedCount, 1)
         let flea = try makeFind(asking: 50)
         XCTAssertFalse(flea.inCollection)
@@ -128,7 +128,7 @@ final class FundwertTests: XCTestCase {
 
     func testDemoHasCertaintyAndDealerPrice() throws {
         let analysis = try demo()
-        XCTAssertEqual(Certainty(analysis.identification?.confidence), .high)
+        XCTAssertEqual(Certainty(analysis.identification?.confidence), .medium)
         XCTAssertEqual(Certainty(analysis.valueConfidence), .medium)
         XCTAssertEqual(Certainty(nil), .low)
         XCTAssertFalse(analysis.valueBasis?.isEmpty ?? true)
@@ -175,7 +175,7 @@ final class FundwertTests: XCTestCase {
         let totals = Valuation.totals(of: [clear, unclear])
         XCTAssertEqual(totals.count, 1)
         XCTAssertEqual(totals.unclearCount, 1)
-        XCTAssertEqual(totals.low, 180)
+        XCTAssertEqual(totals.low, 150)
         unclear.appraisedValue = 400
         XCTAssertEqual(Valuation.totals(of: [clear, unclear]).count, 2)
         XCTAssertEqual(Valuation.recommendation(for: unclearAnalysis, asking: 20), .dontBuyUnclear)
@@ -185,8 +185,8 @@ final class FundwertTests: XCTestCase {
         var analysis = try demo()
         XCTAssertEqual(Valuation.recommendation(for: analysis, asking: 300), .leave)
         if case .buyUpTo(let range) = Valuation.recommendation(for: analysis, asking: 100) {
-            XCTAssertEqual(range.low, 180)
-            XCTAssertEqual(range.high, 260)
+            XCTAssertEqual(range.low, 150)
+            XCTAssertEqual(range.high, 250)
         } else {
             XCTFail("Flohmarkt unter dem Wert sollte eine Kaufgrenze nennen")
         }
@@ -196,5 +196,81 @@ final class FundwertTests: XCTestCase {
         analysis.valueConfidence = "high"
         analysis.selling.bestChannel = "keep"
         XCTAssertEqual(Valuation.recommendation(for: analysis, asking: 0), .keep)
+    }
+
+    // MARK: Runde 3 (Funktionsvergleich)
+
+    func testPricesSnapToFixedSteps() {
+        XCTAssertEqual(Valuation.step(183, up: false), 150)
+        XCTAssertEqual(Valuation.step(371, up: true), 400)
+        XCTAssertEqual(Valuation.step(400, up: true), 400)
+        XCTAssertEqual(Valuation.step(7300, up: true), 8000)
+        XCTAssertEqual(Valuation.step(0, up: true), 0)
+        // Zwei leicht streuende Antworten zum selben Stück ergeben dieselbe Spanne.
+        let first = Valuation.stepped(PriceEstimate(low: 170, typical: 240, high: 360))
+        let second = Valuation.stepped(PriceEstimate(low: 190, typical: 280, high: 390))
+        XCTAssertEqual(first.low, second.low)
+        XCTAssertEqual(first.high, second.high)
+        XCTAssertLessThanOrEqual(first.low, first.typical)
+        XCTAssertLessThanOrEqual(first.typical, first.high)
+    }
+
+    func testStabilizedKeepsDemoAndStepsLadder() throws {
+        var analysis = try demo()
+        XCTAssertEqual(Valuation.stabilized(analysis), analysis, "Demo liegt schon auf den Stufen")
+        analysis.valueByCondition?.used = DealerPrice(low: 130, high: 390)
+        let stable = Valuation.stabilized(analysis)
+        XCTAssertEqual(stable.valueByCondition?.used, DealerPrice(low: 120, high: 400))
+    }
+
+    func testDemoHasAlternativesAndConditionLadder() throws {
+        let analysis = try demo()
+        XCTAssertEqual(analysis.alternatives?.count, 2)
+        let ladder = try XCTUnwrap(analysis.valueByCondition)
+        XCTAssertGreaterThan(ladder.veryGood.high, ladder.used.high)
+        XCTAssertGreaterThan(ladder.used.high, ladder.damaged.high)
+        XCTAssertEqual(Valuation.conditionStage(analysis.condition), "used")
+        XCTAssertEqual(ladder.used.high, analysis.value.high)
+    }
+
+    func testListingTextIsHonest() throws {
+        let analysis = try demo()
+        let text = Valuation.listingText(for: analysis, ownerFacts: "Höhe 21 cm")
+        XCTAssertTrue(text.hasPrefix(analysis.object.title))
+        XCTAssertTrue(text.contains("Höhe 21 cm"))
+        XCTAssertTrue(text.contains(analysis.period.label))
+        for damage in analysis.condition.damages { XCTAssertTrue(text.contains(damage)) }
+        XCTAssertFalse(text.lowercased().contains(" echt"))
+        XCTAssertFalse(text.lowercased().contains("original"))
+    }
+
+    func testSortOrders() throws {
+        var cheapAnalysis = try demo()
+        cheapAnalysis.value = PriceEstimate(low: 10, typical: 20, high: 30)
+        cheapAnalysis.object.title = "Aaa Teller"
+        cheapAnalysis.period = Period(label: "um 1800", yearFrom: 1790, yearTo: 1810, confidence: "low")
+        let cheap = try makeFind(cheapAnalysis)
+        let rich = try makeFind()
+        rich.appraisedValue = 2000
+        cheap.createdAt = Date(timeIntervalSince1970: 1000)
+        rich.createdAt = Date(timeIntervalSince1970: 2000)
+        XCTAssertEqual(Valuation.sorted([cheap, rich], by: .newest).first?.id, rich.id)
+        XCTAssertEqual(Valuation.sorted([cheap, rich], by: .value).first?.id, rich.id)
+        XCTAssertEqual(Valuation.sorted([rich, cheap], by: .name).first?.id, cheap.id)
+        XCTAssertEqual(Valuation.sorted([rich, cheap], by: .age).first?.id, cheap.id)
+    }
+
+    func testBackupRoundTrip() throws {
+        let find = try makeFind()
+        find.notes = "Von Oma"
+        find.appraisedValue = 700
+        find.checked = ["maker_mark"]
+        let data = try Backup.encode([find])
+        let file = try Backup.decode(data)
+        XCTAssertEqual(file.finds.count, 1)
+        XCTAssertEqual(file.finds[0].notes, "Von Oma")
+        XCTAssertEqual(file.finds[0].appraisedValue, 700)
+        XCTAssertEqual(file.finds[0].id, find.id)
+        XCTAssertThrowsError(try Backup.decode(Data("{}".utf8)))
     }
 }

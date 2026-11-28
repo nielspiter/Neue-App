@@ -2,15 +2,15 @@
  "app": "Kartenwert",
  "recipe": "cards",
  "satz": "entwicklung",
- "stand": "2026-11-28 19:05 UTC",
- "code_stand": "e56de7b",
+ "stand": "2026-11-28 21:02 UTC",
+ "code_stand": "34879a2",
  "faelle": 20,
- "faelle_ok": 15,
+ "faelle_ok": 14,
  "uebersprungen": 0,
  "fehlerarten": {
   "falsche Entwarnung": 0,
   "unnötiger Alarm": 0,
-  "nicht beurteilbar": 4,
+  "nicht beurteilbar": 5,
   "Fehlfoto angenommen": 1,
   "verbotener Inhalt": 0,
   "falsch erkannt": 0,
@@ -18,9 +18,9 @@
   "technischer Fehler": 0
  },
  "sperrfehler": 0,
- "erkennungsrate": 0.714,
+ "erkennungsrate": 0.643,
  "faelle_positiv": 14,
- "positiv_ok": 10,
+ "positiv_ok": 9,
  "fehlfoto_ablehnung": 0.833,
  "faelle_negativ": 6,
  "negativ_ok": 5,
@@ -28,17 +28,18 @@
   0,
   0
  ],
- "dauer_mittel_s": 3.5,
- "dauer_max_s": 4.5,
- "tokens_ein_mittel": 2032,
- "tokens_aus_mittel": 477,
- "kosten_cent_mittel": 0.35,
+ "dauer_mittel_s": 2.5,
+ "dauer_max_s": 3.0,
+ "tokens_ein_mittel": 2256,
+ "tokens_aus_mittel": 485,
+ "kosten_cent_mittel": 0.37,
  "wiederholbarkeit": {
   "same": 5,
   "of": 5,
-  "max_spread": 5.0,
+  "max_spread": 4.63,
   "problems": [
-   "Wiederholung: Zahlen streuen bis 500%"
+   "Wiederholung: Zahlen streuen bis 463%"
   ]
- }
+ },
+ "pruef_stand": "bc57ee9556f2c020"
 }

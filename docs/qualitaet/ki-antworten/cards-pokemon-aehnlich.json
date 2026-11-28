@@ -20,6 +20,7 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
    "grade": "good",
    "centering": 0,
@@ -27,7 +28,7 @@
    "edges": 0,
    "surface": 0,
    "flaws": [],
-   "summary": "Auf dem Foto ist keine einzelne Sammelkarte klar identifizierbar; es ist eine Spielsituation mit mehreren Karten zu sehen, aber keine Karte ist groß genug lesbar."
+   "summary": "Auf dem Foto ist keine einzelne, klar lesbare Sammelkarte erkennbar; es ist eher eine Spielszene mit mehreren Karten auf dem Tisch. Für eine brauchbare Identifikation bitte eine einzelne Karte flach, ohne Hülle/Glare und möglichst nah fotografieren."
   },
   "price": {
    "low": 0,
@@ -42,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine einzelne Karte identifizierbar ist."
+    "note": "Keine einzelne identifizierbare Karte erkennbar."
    },
    {
     "marketplace": "ebay",
@@ -50,7 +51,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine einzelne Karte identifizierbar ist."
+    "note": "Keine einzelne identifizierbare Karte erkennbar."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -58,25 +59,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine einzelne Karte identifizierbar ist."
+    "note": "Keine einzelne identifizierbare Karte erkennbar."
    }
   ],
   "best_market": "cardmarket",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Nicht sinnvoll, da keine einzelne Karte bestimmbar ist."
+   "reason": "Ohne klar identifizierbare Einzelkarte ist eine sinnvolle Grading-Einschätzung nicht möglich."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Karte ausreichend sichtbar, daher keine Echtheitsprüfung möglich."
+   "note": "Aus diesem Foto lässt sich keine einzelne Karte auf Echtheit prüfen."
   },
   "care_tips": [
-   "Bitte eine einzelne Karte frontal und nah fotografieren.",
-   "Zusätzlich Rückseite und Ecken aufnehmen.",
-   "Die Hülle/den Sleeve nicht entfernen, falls die Karte wertvoll sein könnte."
+   "Bitte eine einzelne Karte separat fotografieren.",
+   "Die Karte flach auflegen und Hüllenglanz vermeiden.",
+   "Vorder- und Rückseite einzeln aufnehmen."
   ],
   "search_query": "",
-  "note": "Das Bild zeigt vor allem ein Spieltisch-Setup; die relevanten Karten sind zu klein und teils verdeckt."
+  "note": "Mehrere Karten und eine Spielsituation, aber keine einzelne Karte ist lesbar; daher keine belastbare Identifikation oder Preisbewertung möglich."
  }
 }

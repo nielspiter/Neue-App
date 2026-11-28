@@ -92,7 +92,7 @@ enum ScreenshotSupport {
         ]
         for sample in samples {
             var analysis = demo
-            analysis.species = SpeciesInfo(speciesID: sample.0.rawValue, commonName: sample.0.title, latinName: "", confidence: "high")
+            analysis.species = SpeciesInfo(speciesID: sample.0.rawValue, commonName: sample.0.title, latinName: "", confidence: "confirmed")
             analysis.alternatives = []
             analysis.lengthCm = sample.1
             analysis.lengthLowCm = sample.1 - 3

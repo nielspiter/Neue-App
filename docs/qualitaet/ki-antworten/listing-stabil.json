@@ -13,7 +13,7 @@
    "model": "",
    "kind": "other",
    "condition": "good",
-   "condition_note": "Auf dem Foto ist kein eindeutig verkaufbares Einzelobjekt zu erkennen, sondern eine Szene mit einer Hand an einem Saiteninstrument.",
+   "condition_note": "Auf dem Bild ist kein einzelner verkaufbarer Gegenstand klar erkennbar, sondern eine Szene mit einer Hand an einem Instrument.",
    "details": [],
    "flaws": [],
    "included": []
@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll als einzelnes Verkaufsobjekt bestimmbar."
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll als einzelnes Verkaufsobjekt bestimmbar."
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
    },
    {
     "marketplace": "ebay",
@@ -49,7 +49,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll als einzelnes Verkaufsobjekt bestimmbar."
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -58,7 +58,7 @@
     "marketplace": "vinted",
     "fit": "poor",
     "title": "",
-    "description": "Auf diesem Foto ist kein eindeutig verkaufbares Einzelobjekt erkennbar.\nWenn du möchtest, lade bitte noch Fotos vom ganzen Gegenstand, von Details und eventuell von einem Typenschild hoch.\nZustand: nicht beurteilbar.",
+    "description": "",
     "category": "",
     "condition_label": "",
     "keywords": []
@@ -67,7 +67,7 @@
     "marketplace": "kleinanzeigen",
     "fit": "poor",
     "title": "",
-    "description": "Auf dem Foto ist kein klar erkennbares Verkaufsobjekt zu sehen.\nDer Zustand und der Lieferumfang sind daher nicht sicher beurteilbar.\nBitte weitere Fotos vom gesamten Gegenstand und von Details hochladen.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "description": "",
     "category": "",
     "condition_label": "",
     "keywords": []
@@ -76,44 +76,49 @@
     "marketplace": "ebay",
     "fit": "poor",
     "title": "",
-    "description": "Auf diesem Foto ist kein eindeutig verkaufbares Objekt erkennbar.\nZustand:\nNicht beurteilbar.\nDetails:\nBitte weitere Fotos vom gesamten Gegenstand und von eventuellen Typenschildern hinzufügen.\nLieferumfang:\nNicht erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "description": "",
     "category": "",
     "condition_label": "",
     "keywords": []
    }
   ],
   "shipping": {
-   "method": "letter",
+   "method": "pickup_only",
    "weight_kg": 0,
-   "packing_tip": "Ohne klar erkennbares Objekt ist keine verlässliche Versandempfehlung möglich."
+   "packing_tip": "Nicht anwendbar."
   },
   "photo_check": {
-   "score": 8,
+   "score": 5,
    "good": [
-    "Starke Nahaufnahme",
-    "Gute Detailzeichnung der Hand und des Instruments"
+    "Starke, kontrastreiche Aufnahme"
    ],
    "missing": [
-    "Gesamtes Objekt von vorn",
-    "Typenschild oder Marke",
-    "Zustand und eventuelle Schäden"
+    "Ein klares Foto des gesamten Artikels",
+    "Nahaufnahme von Marke oder Typenschild",
+    "Weitere Bilder aus mehreren Winkeln"
    ]
   },
   "buyer_faq": [
    {
     "question": "Was genau wird verkauft?",
-    "answer": "Das ist auf dem Foto nicht eindeutig erkennbar. Bitte lade noch ein Bild vom ganzen Gegenstand hoch."
+    "answer": "Auf dem Foto ist kein einzelner verkaufbarer Gegenstand klar erkennbar."
    },
    {
-    "question": "Gibt es Schäden oder Mängel?",
-    "answer": "Das lässt sich anhand dieses Fotos nicht sicher sagen. Ich schaue gern nach, wenn ich weitere Fotos bekomme."
+    "question": "Ist der Artikel funktionsfähig?",
+    "answer": "Das lässt sich aus dem Bild nicht beurteilen."
    },
    {
-    "question": "Ist Zubehör dabei?",
-    "answer": "Der Lieferumfang ist nicht erkennbar. Ich prüfe das gern und melde mich."
+    "question": "Gibt es Zubehör dazu?",
+    "answer": "Das ist auf dem Foto nicht erkennbar."
    }
   ],
-  "search_query": "unbekanntes objekt",
-  "note": "Es ist keine klare, eigenständige Ware erkennbar, daher keine seriöse Preisbewertung möglich."
+  "search_query": "nicht erkennbar",
+  "missing_info": [
+   "Welcher Artikel soll verkauft werden?",
+   "Marke und Modell",
+   "Zustand und Funktion"
+  ],
+  "sale_warning": "",
+  "note": "Das Bild zeigt eher eine Szene als einen eindeutig identifizierbaren Verkaufsgegenstand."
  }
 }
