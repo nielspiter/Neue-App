@@ -248,3 +248,14 @@
 "fill.banana" = "Banane";
 "meal.again" = "Noch einmal eintragen";
 "meal.again.hint" = "Trägt dieselbe Mahlzeit mit der jetzigen Uhrzeit neu ein, ohne neues Foto.";
+
+/* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
+"kern.consent.title" = "Bevor du deinen ersten Teller fotografierst";
+"kern.consent.send.title" = "Das Essensfoto schätzt %@ für dich";
+"kern.consent.send.detail" = "Es wird nur für diese Schätzung verschlüsselt übertragen und danach nicht gespeichert. Ort und Kameradaten bleiben weg.";
+"kern.consent.local.title" = "Plan, Tagebuch und Gewicht bleiben bei dir";
+"kern.consent.local.detail" = "Alles liegt nur auf diesem iPhone, ohne Konto.";
+"kern.consent.control.title" = "Jederzeit änderbar";
+"kern.consent.control.detail" = "Im Profil kannst du die Zustimmung zurücknehmen.";
+"kern.consent.agree" = "Passt, Teller fotografieren";
+"kern.capture.private" = "Essensfoto nur zur Schätzung übertragen und nicht gespeichert. Dein Tagebuch bleibt auf dem iPhone.";

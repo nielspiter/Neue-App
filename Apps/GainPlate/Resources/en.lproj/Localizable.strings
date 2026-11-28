@@ -248,3 +248,14 @@
 "fill.banana" = "Banana";
 "meal.again" = "Log again";
 "meal.again.hint" = "Logs the same meal again at the current time, no new photo needed.";
+
+/* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
+"kern.consent.title" = "Before you snap your first plate";
+"kern.consent.send.title" = "%@ estimates your meal photo";
+"kern.consent.send.detail" = "It is sent encrypted only for this estimate and not stored afterwards. Location and camera data stay out.";
+"kern.consent.local.title" = "Plan, diary and weight stay with you";
+"kern.consent.local.detail" = "Everything lives on this iPhone only, no account.";
+"kern.consent.control.title" = "Change it anytime";
+"kern.consent.control.detail" = "You can withdraw your consent in your profile.";
+"kern.consent.agree" = "Got it, snap my plate";
+"kern.capture.private" = "Meal photo sent only for the estimate, not stored. Your diary stays on your iPhone.";

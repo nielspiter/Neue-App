@@ -277,3 +277,14 @@
 "plan.price.unknown" = "%d check-ins are free. You will see the Premium price before anything is charged.";
 "result.remind" = "Remind me on %@";
 "result.remind.d" = "Your rhythm: every %d weeks. One notification from your iPhone itself, no server.";
+
+/* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
+"kern.consent.title" = "Your body photos: how we handle them";
+"kern.consent.send.title" = "%@ analyses your check-in photos";
+"kern.consent.send.detail" = "Body photos deserve extra care. They are sent encrypted for this one analysis only and are not stored there. No location, no camera data.";
+"kern.consent.local.title" = "Photos and history stay on your iPhone only";
+"kern.consent.local.detail" = "No account, no tracking, no ads.";
+"kern.consent.control.title" = "Your call";
+"kern.consent.control.detail" = "You can withdraw your consent anytime in your profile.";
+"kern.consent.agree" = "Agree and start check-in";
+"kern.capture.private" = "Body photos sent only for the analysis, not stored. History stays on your iPhone.";

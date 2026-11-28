@@ -277,3 +277,14 @@
 "plan.price.unknown" = "%d Check-ins sind gratis. Den Preis für Premium siehst du vor jeder Abbuchung.";
 "result.remind" = "Am %@ erinnern";
 "result.remind.d" = "Dein Rhythmus: alle %d Wochen. Eine Mitteilung vom iPhone selbst, ohne Server.";
+
+/* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
+"kern.consent.title" = "Deine Körperfotos: so gehen wir damit um";
+"kern.consent.send.title" = "%@ wertet deine Check-in-Fotos aus";
+"kern.consent.send.detail" = "Körperfotos sind besonders schützenswert. Sie gehen verschlüsselt und nur für diese eine Auswertung hinaus und werden dort nicht gespeichert. Ohne Ort, ohne Kameradaten.";
+"kern.consent.local.title" = "Fotos und Verlauf liegen nur auf deinem iPhone";
+"kern.consent.local.detail" = "Kein Konto, kein Tracking, keine Werbung.";
+"kern.consent.control.title" = "Deine Entscheidung";
+"kern.consent.control.detail" = "Zurücknehmen kannst du die Zustimmung jederzeit im Profil.";
+"kern.consent.agree" = "Zustimmen und Check-in starten";
+"kern.capture.private" = "Körperfotos nur zur Auswertung übertragen, nicht gespeichert. Verlauf bleibt auf dem iPhone.";

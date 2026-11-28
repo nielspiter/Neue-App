@@ -26,7 +26,9 @@ enum AppRecipe {
             paywall: .spotlight,
             discovery: .rings,
             captureFrame: .portrait,
-            roadmap: .timeline
+            roadmap: .timeline,
+            consent: .panel,
+            privacyLine: .belowTitle
         )
     )
 
@@ -48,7 +50,18 @@ enum AppRecipe {
         ),
         minimumAge: 18,
         showsEatingDisorderHelp: true,
-        showsMedicalDisclaimer: true
+        showsMedicalDisclaimer: true,
+        texts: [
+            "consent.title": T("kern.consent.title"),
+            "consent.send.title": T("kern.consent.send.title"),
+            "consent.send.detail": T("kern.consent.send.detail"),
+            "consent.local.title": T("kern.consent.local.title"),
+            "consent.local.detail": T("kern.consent.local.detail"),
+            "consent.control.title": T("kern.consent.control.title"),
+            "consent.control.detail": T("kern.consent.control.detail"),
+            "consent.agree": T("kern.consent.agree"),
+            "capture.private": T("kern.capture.private")
+        ]
     )
 
     static func paywall(plan: BodyPlan?) -> PaywallContent {

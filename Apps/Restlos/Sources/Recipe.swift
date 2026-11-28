@@ -25,7 +25,9 @@ enum AppRecipe {
             paywall: .comparison,
             discovery: .checklist,
             captureFrame: .rounded,
-            roadmap: .cards
+            roadmap: .cards,
+            consent: .rows,
+            privacyLine: .belowTitle
         )
     )
 
@@ -47,7 +49,18 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        texts: [
+            "consent.title": T("kern.consent.title"),
+            "consent.send.title": T("kern.consent.send.title"),
+            "consent.send.detail": T("kern.consent.send.detail"),
+            "consent.local.title": T("kern.consent.local.title"),
+            "consent.local.detail": T("kern.consent.local.detail"),
+            "consent.control.title": T("kern.consent.control.title"),
+            "consent.control.detail": T("kern.consent.control.detail"),
+            "consent.agree": T("kern.consent.agree"),
+            "capture.private": T("kern.capture.private")
+        ]
     )
 
     static let paywall = PaywallContent(

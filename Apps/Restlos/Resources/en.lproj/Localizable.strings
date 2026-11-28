@@ -233,3 +233,14 @@
 "recipe.basics" = "Assumed: salt, pepper, oil and water.";
 "recipe.kcal.range" = "approx. %1$d–%2$d kcal";
 "recipe.kcal.unknown" = "kcal unknown";
+
+/* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
+"kern.consent.title" = "Quick note before we peek into your fridge";
+"kern.consent.send.title" = "%@ spots the ingredients in your photo";
+"kern.consent.send.detail" = "The photo is sent encrypted only for this and is not stored afterwards. Location and camera data stay out.";
+"kern.consent.local.title" = "Pantry, recipes and shopping list stay in your kitchen";
+"kern.consent.local.detail" = "That means only on this iPhone, no account.";
+"kern.consent.control.title" = "You are in control";
+"kern.consent.control.detail" = "You can withdraw your consent in your profile.";
+"kern.consent.agree" = "Okay, snap my fridge";
+"kern.capture.private" = "Photo sent only to spot ingredients, not stored. Pantry stays on your iPhone.";
