@@ -1,0 +1,107 @@
+# Soll-Konzept (Vorab, Bauvorgabe): Haltungscheck
+
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: noch nicht bewertet (die App ist in diesem Zweig noch nicht gebaut)
+
+Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Haltungscheck“ und „Gruppenübergreifende
+Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 19. Gruppe der Messlatte: B3.
+
+Dieses Papier ist die Vorgabe für den Bau. Sobald die App im Zweig liegt, zieht es nach `Apps/Haltungscheck/SOLL.md`
+um und wird dort bewertet. Datenlage: App-Store-Seiten der Konkurrenz wurden geöffnet, aber nur im US-Store; es gibt
+sehr wenige Nutzerstimmen, Reddit fehlt ganz.
+
+## 1. Für wen und wofür (ein Satz)
+
+Für Menschen ab 16, die im Studio oder zu Hause ohne Trainer üben und in einer Minute wissen wollen, ob ihre
+Kniebeuge, ihr Kreuzheben, ihr Liegestütz oder ihr Plank sauber aussieht und was sie beim nächsten Satz als Erstes
+ändern sollen.
+
+## 2. Die drei stärksten Konkurrenten
+
+| App | Größte Stärke | Größte Schwäche |
+| --- | --- | --- |
+| FormCheck AI (4,8 bei 114 Bewertungen, US) | Video hochladen, Auswertung mit Sicherheitswarnungen, vier Übungen, klares Angebot | Auswertung nur mit Abo (harte Schranke); kein Liegestütz, kein Plank; keine lesbaren Nutzertexte gefunden |
+| FormLab (zu wenige Bewertungen, sehr neu, vorläufig) | Benennt konkrete Fehlerbilder (X-Beine, Tiefe, Fersen), Video wird nicht hochgeladen, kleiner Einmalkauf (3,99 $) | Fast nur Kniebeuge; Werbung in der Gratis-Version |
+| FormCheck Bar Path Tracker (4,2 bei nur 5 Bewertungen, vorläufig) | Winkel und Hantelweg, auch Liegestütze, für Trainer gedacht | „Sehr hakelig“, erkennt Person und Hantel oft nicht, Winkel kaum lesbar |
+
+Gymscore und Kemtai wurden nicht geöffnet und sind nicht bewertet; wird nachrecherchiert. Wichtigster Befund:
+**Alle gefundenen Konkurrenten arbeiten mit Video oder Live-Kamera, keiner nur mit einem Foto.**
+
+## 3. Pflicht (ohne das wirkt die App unfertig)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P1 | Zwei Wege zur Auswertung: „Foto“ und „Aus Video“. Beim Video wertet das iPhone ein Video aus der Mediathek selbst aus, sucht die wichtigen Momente, misst die Winkel und schickt nur ein Standbild an die KI. Das Video verlässt das Gerät nie | Startseite zeigt beide Wege; Netzwerk-Test: beim Video-Weg geht genau ein Bild hinaus, kein Video | offen (noch nicht bewertet) |
+| P2 | Aufnahme-Anleitung je Übung: welcher Moment, von welcher Seite, wie weit weg, ganze Person im Bild | Vor der Kamera je Übung eine eigene Karte mit Skizze; vier Übungen, vier verschiedene Karten | offen (noch nicht bewertet) |
+| P3 | Benannte Fehlerbilder statt Note: Knie fallen nach innen, runder Rücken, Tiefe, Fersen heben ab, Hüfte hängt durch | Ergebnis listet höchstens zwei bis drei Fehlerbilder mit Namen, je mit Korrektur-Satz | offen (noch nicht bewertet) |
+| P4 | Ehrliche Absage, wenn nicht auswertbar: Person nicht ganz zu sehen, falsche Seite, zu dunkel, falsche Übung | Testfotos (angeschnitten, von vorn statt von der Seite, leerer Raum) ergeben Absage mit Tipp und zählen nicht als Gratis-Auswertung | offen (noch nicht bewertet) |
+| P5 | Verlauf je Übung mit Vergleich nebeneinander | Übung öffnen: Liste mit Datum, zwei Aufnahmen nebeneinander, Fehlerbilder früher und heute | offen (noch nicht bewertet) |
+| P6 | Sicherheit: „ersetzt keinen Trainer“, „bei Schmerz abbrechen“, kein Rat bei Schmerzen | Sätze stehen am Ergebnis; Eingabe „tut weh“ führt zu Abbruch-Hinweis, nicht zu einem Tipp | offen (noch nicht bewertet) |
+| P7 | Erkennung muss sitzen: Die App findet die Person verlässlich oder sagt klar, dass sie sie nicht findet | Testreihe mit 20 Fotos je Übung: keine Auswertung ohne erkannte Person, keine stumme Fehlmessung | offen (noch nicht bewertet) |
+
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V1 | Liegestütz und Plank als Haltepositionen. Dort ist ein Foto so gut wie ein Video, und fast keine Konkurrenz-App hat sie | Beide Übungen sind voll ausgebaut (Anleitung, Fehlerbilder, Verlauf), nicht nur aufgelistet | offen (noch nicht bewertet) |
+| V2 | Video bleibt auf dem iPhone, und das wird gezeigt: Winkel misst das Gerät, die KI bekommt nur ein Standbild zum Erklären | Hinweis am Video-Weg; Messwerte erscheinen auch ohne Netz, nur die Erklärung braucht Netz | offen (noch nicht bewertet) |
+| V3 | Markierungen direkt auf dem Bild (Linie Rücken, Knie über Fuß) und ein Hauptfehler zuerst statt zehn Hinweisen | Ergebnisbild trägt Linien; oben steht genau ein „Das zuerst ändern“ | offen (noch nicht bewertet) |
+| V4 | Bei Kniebeuge und Kreuzheben zwei Momente: Start und tiefster Punkt (beim Foto-Weg zwei Fotos, beim Video-Weg sucht das Gerät sie selbst) | Ergebnis zeigt beide Momente getrennt | offen (noch nicht bewertet) |
+
+## 5. Vermeiden (bekannte Fehler der Nische)
+
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
+| --- | --- | --- | --- |
+| F1 | So tun, als beurteile ein Standbild die ganze Bewegung | Ergebnis nennt den beurteilten Moment („am tiefsten Punkt“); kein Satz über Tempo oder Ablauf beim Foto-Weg | offen (noch nicht bewertet) |
+| F2 | Winkel mit Scheingenauigkeit („87,3 Grad“) | Winkel nur gerundet und als Bereich (z. B. „etwa 85 bis 95 Grad“) oder als Stufe | offen (noch nicht bewertet) |
+| F3 | Auswerten trotz schlechter Erkennung | Siehe P4 und P7; bei Zweifel Sicherheitsstufe „unsicher“ oder Absage | offen (noch nicht bewertet) |
+| F4 | Aussagen zu Verletzung, Schmerz oder Heilung (Apple 1.4.1) | Texte DE und EN ohne „Verletzung vermeiden“, „schont den Rücken“, „Diagnose“ | offen (noch nicht bewertet) |
+| F5 | Gesamtnote für den Menschen oder die „Technik-Note 6,5“ | Kein Zahlenwert für die Person; nur Fehlerbilder, Verlauf, Tipps | offen (noch nicht bewertet) |
+| F6 | Wochenabo oder Zusatzkäufe je Auswertung | Kein Wochen-Produkt angelegt, keine Scan-Pakete | offen (noch nicht bewertet) |
+
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
+
+- **A1 Erstes Ergebnis gratis:** mindestens eine volle Auswertung vor der Bezahlseite; Absagen zählen nicht mit.
+- **A7 Spanne und Sicherheitsstufe:** Winkel als Bereich, dazu „sicher / mittel / unsicher“ je Fehlerbild.
+- **A8 Begründung:** jedes Fehlerbild mit „weil …“ und Bezug auf die Stelle im Bild.
+- **A9 Gleiches Bild, gleiches Ergebnis:** Auswertungen speichern; Winkel vom Gerät sind von Haus aus stabil. Testfotos zweimal auswerten.
+- **A10 Schlechte Fotos ablehnen:** siehe P4.
+- **A11 Korrigieren und neu auswerten:** Übung, Seite und Moment lassen sich nachträglich ändern.
+- **A12 Nicht mehr behaupten als das Bild hergibt:** siehe F1; „kein Fehler gefunden“ heißt nie „Technik sicher“.
+- **A13 Gemessen und geschätzt trennen:** Winkel „vom iPhone gemessen“, Erklärung „KI-Einschätzung“.
+- **A14 Nächster Schritt:** ein Merksatz für den nächsten Satz („Fersen in den Boden drücken“), dazu „in einer Woche wieder prüfen“.
+- **A15 Verlauf und Erinnerung:** je Übung, Erinnerung im Wochentakt wählbar.
+- **A16 Mehr als ChatGPT:** Winkelmessung und Video-Auswertung auf dem Gerät.
+- **A17 Ehrlicher Datenschutz-Satz vor dem ersten Foto:** „Ein Standbild wird zur Auswertung kurz übertragen und nicht gespeichert. Dein Video und alles andere bleiben auf dem iPhone.“ Nicht „Fotos bleiben auf dem Gerät“ (so steht es im Marktbericht, das wäre nach A17 falsch).
+- **A18 Fragebogen kurz:** höchstens Übungsauswahl und Erfahrung; beides muss im Ergebnis wirken.
+- **A20, B3.3, B3.4:** 16+, keine Gesamtnote, Winkel klar als Schätzung nach Augenschein.
+- **B3.1 Aufnahme-Schablone, B3.2 Vergleich nebeneinander:** siehe P2 und P5.
+- **Kein Wochenabo im Vordergrund (A4):** Die App legt gar kein Wochen-Produkt an. Jahrespreis im Bereich der Konkurrenz (dort 20 bis 40 $ pro Jahr).
+
+## 7. Kommt aus dem Kern, nicht selbst bauen
+
+- Zustimmung vor dem ersten Bild an den KI-Dienst (A21). Fehlt im Kern noch; als Wunsch in `APP.md` eintragen, nicht selbst nachbauen.
+- Bezahlseite mit Preis, Zeitraum, Abbuchungstag, Schließen, Wiederherstellen (A3, A4); Abo verwalten und Kündigen im Profil (A6).
+- Altersabfrage, Hinweis-Bildschirm, Abzeichen und Serien, Menüleiste, Profil.
+- Foto-Ablauf mit bis zu vier Fotos (`ScanFlowView`). Der Weg „Aus Video“ und die Winkelmessung sind **eigene Dateien der App**; der Kern wird dafür nicht geändert.
+
+## 8. Die fünf wichtigsten Dinge für diese App
+
+1. Der Weg „Aus Video“, komplett auf dem Gerät, mit nur einem Standbild an die KI. Ohne ihn verliert die App den Vergleich mit jeder Konkurrenz-App.
+2. Verlässliche Erkennung und ehrliche Absage. Das ist die einzige belegte Nutzerklage der Nische.
+3. Liegestütz und Plank voll ausbauen: Hier gibt es praktisch keine Konkurrenz.
+4. Ein Hauptfehler mit Linie im Bild und einem Merksatz, statt Note und langer Liste.
+5. Gratis-Auswertung vor der Bezahlseite, kein Wochenabo, fairer Jahrespreis.
+
+## 9. Widersprüche zum Steckbrief
+
+- **„Foto der Übungsposition“ allein reicht nicht.** Der Steckbrief plant nur das Foto; der Markt arbeitet durchweg mit Video. Abgestimmte Lösung: Foto bleibt, „Aus Video“ kommt dazu (P1).
+- **„Gelenkwinkel-Hinweise“ von der KI raten zu lassen wäre Scheingenauigkeit.** Vorschlag: Winkel misst immer das iPhone (auch am Foto, wenn es die Person erkennt); erkennt es sie nicht, gibt es keine Gradzahl, nur das Fehlerbild in Worten.
+- **Abo gegen Einmalkauf:** Nutzer loben ausdrücklich eine App mit kleinem Einmalpreis und nennen ein Abo hier unpassend (dünn belegt, wenige Stimmen). Die Bezahlseite kommt aus dem Kern und kennt Abos. Vorschlag: mit niedrigem Jahrespreis starten; ein Einmalkauf ist eine Geld-Entscheidung für den Inhaber und gehört gebündelt vorgelegt.
+
+## 10. Punktzahl und Verlauf
+
+Noch keine Punktzahl. Erste Messung, sobald die App im Zweig liegt und Bildschirmfotos vorhanden sind.
+
+| Runde | Datum | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- |
+| Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
