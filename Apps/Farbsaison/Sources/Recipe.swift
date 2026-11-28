@@ -7,7 +7,8 @@ enum AppRecipe {
 
     /// Pflaume und Pfirsich: von kühl zu warm, wie die Farbtypen selbst.
     static let theme = Theme(
-        accent: Color(hex: 0x7A2E6E),
+        // Im Dunklen ein helleres Pflaume, damit Knöpfe und gewählter Reiter lesbar bleiben.
+        accent: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.851, green: 0.561, blue: 0.796, alpha: 1) : UIColor(red: 0.478, green: 0.180, blue: 0.431, alpha: 1) }),
         accentSecondary: Color(hex: 0xF29E7A),
         onAccent: .white,
         fontDesign: .default,
@@ -60,9 +61,6 @@ enum AppRecipe {
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "camera.metering.center.weighted", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "swatchpalette.fill", text: T("paywall.b.palette"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "person.crop.square.filled.and.at.rectangle", text: T("paywall.b.drape"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "checkmark.seal.fill", text: T("paywall.b.confirm"), freeValue: "✓")
         ],
         symbol: "paintpalette.fill"
     )

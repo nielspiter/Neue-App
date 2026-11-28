@@ -52,13 +52,12 @@
 "plan.step.2" = "Your colour type with palette";
 "plan.step.2.d" = "One of 12 types, twelve colours for you and four to avoid.";
 "plan.step.3" = "Confirm and drape test";
-"plan.step.3.d" = "A second selfie on another day makes your type certain. Then hold colours under your face.";
+"plan.step.3.d" = "A second selfie on another day confirms your type. Then hold colours under your face.";
 "plan.privacy" = "Your selfie is sent for the analysis, not stored by us and not used for training; the AI provider may keep requests briefly. Your questionnaire answers are sent along as hints. Results and history stay on your iPhone.";
 "plan.continue" = "Let us start";
-"paywall.headline" = "Your type, safely confirmed";
-"paywall.sub" = "Type, palette and drape test stay free. With Premium you can analyse as many selfies as you like.";
+"paywall.headline" = "Selfies as often as you like";
+"paywall.sub" = "Type, palette, drape test, history and colour pass stay free. Premium only adds unlimited selfies, for example to confirm your type or after a new hair colour.";
 "paywall.b.scans" = "Selfie analyses";
-"paywall.b.palette" = "Your own palette, show a colour full screen";
 "scan.face.title" = "Daylight selfie";
 "scan.face.tip.1" = "Face a window, no direct sunlight";
 "scan.face.tip.2" = "No make-up, no filter, hair out of your face";
@@ -102,7 +101,7 @@
 "palette.pass" = "Your colour pass";
 "palette.pass.sub" = "Save or send it as an image, for example to the friend who comes shopping with you.";
 "palette.pass.share" = "Share or save colour pass";
-"palette.path" = "Your way to a certain type";
+"palette.path" = "Your way to a confirmed type";
 "pass.label" = "My colour type";
 "pass.avoid" = "Better not:";
 "swatch.hint" = "Shows the colour full screen";
@@ -153,7 +152,7 @@
 "profile.type.none" = "Not found yet";
 "profile.type.footer" = "You can change your type at any time, for example after a colour consultation.";
 "profile.section.hints" = "Your details";
-"profile.hints.footer" = "These details help with the next selfie. They stay on your iPhone only.";
+"profile.hints.footer" = "These details are sent along as hints with your next selfie. They are stored only on your iPhone.";
 "profile.unset" = "Not set";
 "badge.first_reading" = "Type found";
 "badge.first_reading.d" = "Found your colour type";
@@ -233,8 +232,6 @@
 "dyed.dyed" = "Yes, dyed or tinted";
 "privacy.selfie" = "Your selfie is sent for the analysis, not stored by us and not used for training; the AI provider may keep requests briefly. Your questionnaire answers are sent along as hints. Results and history stay on your iPhone.";
 "privacy.kept" = "You keep this photo for the drape test. It stays only on this iPhone and can be deleted in your profile.";
-"paywall.b.drape" = "Drape test with your photo";
-"paywall.b.confirm" = "History and confirmation of your type";
 "certainty.low" = "low";
 "certainty.medium" = "medium";
 "certainty.high" = "high";
@@ -255,7 +252,7 @@
 "honest.note" = "Colour types are a style method, not science. Take the result as a starting point and trust your mirror.";
 "next.label" = "Next step";
 "next.confirm" = "Confirm your type";
-"next.confirm.d" = "Take a second selfie in daylight on another day. If it shows the same type, it is certain.";
+"next.confirm.d" = "Take a second selfie in daylight on another day. If it shows the same type, it is confirmed.";
 "next.confirm.go" = "Confirmation selfie";
 "next.drape" = "Try the drape test";
 "next.drape.d" = "Hold your colours, the neighbouring type and the colours to avoid under your face and compare.";
@@ -265,7 +262,7 @@
 "next.colors.go" = "Open palette";
 "next.remind" = "Remind me tomorrow at 11";
 "reminder.title" = "Time for your confirmation selfie";
-"reminder.body" = "It is daylight now. A second selfie makes your colour type certain.";
+"reminder.body" = "It is daylight now. A second selfie confirms your colour type.";
 "type.palette" = "Your palette";
 "type.palette.hint" = "Opens all twelve colours";
 "palette.locked" = "Locked";
