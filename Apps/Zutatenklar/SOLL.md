@@ -303,6 +303,10 @@ und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung eh
 4. Tabelle erweitern (häufige „KI-Vermutungen“ aus den Testfotos) und fachkundig gegenlesen lassen (nur mit Niels' Ja).
 5. Nach Kern-Update: Sammelzweig einmischen (7 Tage in Beispielpreisen ab 20e9033), `sampleYearlyPrice: 19.99, sampleMonthlyPrice: 2.99` setzen, sobald der Kern-Schub (77a6a79) im Sammelzweig ist; tägliche Gratis-Prüfungen (V4).
 
+Muster aus der Wiederwert-Prüfung (gelten für alle): Beispiel-Einträge mit echten Fotos statt Platzhalter-Symbolen
+(Regal, Beispielergebnis); der schwebende Knopf darf den Hauptknopf nicht doppeln (auf „Prüfen“ steht schon die große
+Karte „Zutaten prüfen“, dort den schwebenden Knopf ausblenden oder die Karte anders gestalten).
+
 ## 12. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
