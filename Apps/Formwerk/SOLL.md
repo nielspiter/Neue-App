@@ -149,6 +149,9 @@ Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0
 
 ## Nächste Runde: die wirksamsten offenen Punkte
 
+- **Gebaut 29.11.:** letzte Check-in-Fotos durchscheinend in der Kamera (Kern `referenceImages`, ein-/ausblendbar), damit Abstand,
+  Haltung und Licht gleich bleiben; Vorlage GainFrame/Body tracker („Ghost-Overlay“). Bleibt auf dem Gerät, geht nicht an die KI.
+
 **In der App**
 1. Bildschirmfotos neu erzeugen (Stufen statt Noten, Vergleich in Worten, Zustimmung, Bezahlseite mit Test-Preisen) und prüfen, dass die schwebende Menüleiste nichts verdeckt (A3, A4, A19).
 2. KI-Qualität messen (Teststufe 2): gleiche Fotos zweimal, Fallen (zwei Personen, jung wirkend, zu dunkel); prüfen, ob die Stufen stabil bleiben (A9, A12, V3).

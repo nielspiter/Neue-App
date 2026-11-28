@@ -94,8 +94,16 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.side"), hint: T("scan.extra.side.hint")),
                 ExtraShot(title: T("scan.extra.back"), hint: T("scan.extra.back.hint"))
             ],
+            // Letzte Check-in-Fotos durchscheinend in der Kamera, damit Abstand und Licht gleich bleiben (Vorlage GainFrame, Body tracker).
+            // Bleibt auf dem Gerät.
+            referenceImages: referenceImages(from: previous),
             context: { analysisContext(plan: plan, previous: previous) }
         )
+    }
+
+    static func referenceImages(from previous: CheckIn?) -> [UIImage] {
+        guard let previous, let front = previous.photo.flatMap(UIImage.init(data:)) else { return [] }
+        return [front] + previous.otherPhotos.compactMap(UIImage.init(data:))
     }
 
     /// Angaben für die KI. Keine Namen, nur das, was die Schätzung verbessert.
