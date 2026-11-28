@@ -167,6 +167,13 @@ struct DiscoverFlow: View {
 
     /// - Parameter hint: Hinweis der Familie nach „Das stimmt nicht“; dann zählt es nicht als neue Entdeckung.
     private func send(_ image: UIImage, hint: String? = nil) {
+        // Der Kern sendet nur mit gespeicherter Zustimmung. Die Eltern-Erlaubnis liegt im selben Speicher;
+        // hier wird nur die Anzeige des Kerns angeglichen (und im Bildschirmfoto-Lauf erteilt).
+        if !core.hasAIConsent && (ParentConsent.isGiven || isScreenshot) { core.giveAIConsent() }
+        guard core.hasAIConsent else {
+            onClose(false)
+            return
+        }
         phase = .thinking(image)
         task?.cancel()
         task = Task { @MainActor in
