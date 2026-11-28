@@ -14,7 +14,7 @@
 "q.diet.vegetarian" = "Vegetarian";
 "q.diet.vegan" = "Vegan";
 "q.allergies.title" = "What can't you eat?";
-"q.allergies.sub" = "We'll leave these out of every recipe.";
+"q.allergies.sub" = "Restlos asks the AI to leave these out and flags recipes that might contain them. With an allergy, please still check every pack yourself.";
 "q.allergies.none" = "None of these";
 "q.allergies.gluten" = "Gluten";
 "q.allergies.lactose" = "Lactose";
@@ -153,7 +153,7 @@
 "pantry.group.today" = "Use today";
 "pantry.group.soon" = "In 1 to 2 days";
 "pantry.group.fine" = "Still fine";
-"pantry.hint" = "Shelf life is an estimate from the photo. When in doubt: look, smell, taste. Swipe right = used, swipe left = thrown away or keeps longer.";
+"pantry.hint" = "Shelf life is an estimate from the photo; the date on the pack counts. Tap = change the date. Swipe right = used, swipe left = thrown away or keeps longer.";
 "pantry.add" = "Add something";
 "pantry.used" = "Used";
 "pantry.wasted" = "Thrown away";
@@ -205,3 +205,20 @@
 "demo.used" = "Peppers|Potatoes|Carrots|Broccoli";
 "demo.wasted" = "Cream";
 "demo.shopping" = "Pasta|Basil";
+"result.group.complete" = "You have everything";
+"result.group.shopping" = "Missing a few things";
+"result.check.title" = "Is this right?";
+"result.check.sub" = "Tap anything that's wrong. If something is missing, add it. Only checked items go into your pantry.";
+"result.check.hint" = "Tap to switch this ingredient on or off";
+"result.check.add" = "Add an ingredient";
+"recipe.allergyWarn" = "May contain %@. Please check.";
+"pantry.dates.title" = "Best before or use by?";
+"pantry.dates.body" = "\"Best before\" (yogurt, pasta, cans) means the maker guarantees quality until then; it's often fine afterwards. \"Use by\" (minced meat, fresh fish, poultry) is a limit: don't eat it after that date. The days in Restlos are estimates from the photo; the date on the pack is what counts.";
+"pantry.meatWarn" = "Use by: don't eat after this date";
+"pantry.meatWarn.long" = "Meat, fish and raw eggs: the date on the pack counts. Don't eat them after the use-by date, even if they still look fine.";
+"pantry.edit" = "Edit";
+"pantry.edit.hint" = "Opens date and amount to change them";
+"pantry.edit.date" = "Use by";
+"pantry.edit.note" = "Restlos estimated the date from the photo. Feel free to enter the date from the pack.";
+"common.done" = "Done";
+"home.week.saved" = "Rescued this week: about %@ (estimate)";
