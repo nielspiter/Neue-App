@@ -20,3 +20,11 @@ test("outfit: user corrections reach the model and win over the photo", () => {
   assert.match(text, /My corrections .*Piece 1 is: Jeans/);
   assert.match(recipe.system("en"), /trust them over what you see/);
 });
+
+test("outfit: buy mode asks for a check against the wardrobe, never an order to buy", () => {
+  const text = recipe.userText({ mode: "buy", wardrobe: "Black jeans, white sneakers" }, "de");
+  assert.match(text, /Mode: buy/);
+  assert.match(text, /Black jeans, white sneakers/);
+  assert.match(recipe.system("de"), /buy_check: only in mode "buy"/);
+  assert.match(recipe.system("de"), /the user decides/);
+});

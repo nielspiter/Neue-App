@@ -203,4 +203,34 @@ final class StilfadenTests: XCTestCase {
         let categories = Set(StarterPiece.all.map(\.category))
         XCTAssertTrue(categories.isSuperset(of: [.top, .bottom, .shoes]))
     }
+
+    func testBuyCheckDecodesAndKeepsOnlyOwnedNames() throws {
+        let json = """
+        {"verdict":"worth_it","combines_with":["Schwarze Jeans","Erfundene Hose"],"similar_owned":[],"why":"Passt zu drei Teilen."}
+        """
+        let check = try JSONDecoder().decode(BuyCheck.self, from: Data(json.utf8))
+        XCTAssertEqual(check.verdict, .worthIt)
+        XCTAssertTrue(check.isAsked)
+        XCTAssertEqual(check.onlyOwned(["schwarze jeans"]).combinesWith, ["Schwarze Jeans"])
+        let old = try demo()
+        XCTAssertEqual(old.buyCheck?.isAsked, false)
+        let unknown = try JSONDecoder().decode(BuyCheck.self, from: Data("{\"verdict\":\"maybe\"}".utf8))
+        XCTAssertEqual(unknown.verdict, .unsure)
+    }
+
+    func testTripPlanReusesPiecesAndVariesTops() {
+        let tops = [piece(.top, "#F4F2EE"), piece(.top, "#1F2A44"), piece(.top, "#8E8E93")]
+        let bottoms = [piece(.bottom, "#1B1B1D"), piece(.bottom, "#D8C3A5")]
+        let shoes = [piece(.shoes, "#F4F2EE")]
+        let plan = TripPlanner.plan(from: tops + bottoms + shoes, days: 4, occasions: [.casual], weather: .mild)
+        XCTAssertEqual(plan.days.count, 4)
+        for (a, b) in zip(plan.days, plan.days.dropFirst()) {
+            let topA = a.pieces.first { $0.category == .top }?.id
+            let topB = b.pieces.first { $0.category == .top }?.id
+            XCTAssertNotEqual(topA, topB)
+        }
+        XCTAssertLessThan(plan.pieces.count, 4 * 3)
+        XCTAssertEqual(Set(plan.pieces.map(\.id)).count, plan.pieces.count)
+        XCTAssertTrue(TripPlanner.plan(from: shoes, days: 3, occasions: [], weather: .warm).days.isEmpty)
+    }
 }

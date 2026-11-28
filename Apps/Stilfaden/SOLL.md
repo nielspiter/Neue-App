@@ -287,3 +287,31 @@ Was würdest du ändern?“. Verglichen wird, was am Ende in der Hand liegt. Erw
 eigenen Schrank statt Kaufideen, kein Körperurteil, gespeichert und gezählt. Durchführung: Test-Strang (angefragt).
 
 **Nachfragen zum Ergebnis (Nr. 32):** offen; nächste Runde („Warum?“ und „Was statt …?“ als Folgefrage mit demselben Foto).
+
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+**Vorlage-Apps:** Alta (4,9; Vorschläge aus dem eigenen Schrank, Wetter, Anlass, Reise), Whering (4,7; Wetter-Planer,
+Schrank-Zahlen), Indyx (4,7 DE; Kosten pro Tragen, ruhige Oberfläche). Für Einzelideen: Acloset (Kauf-Check),
+Fits und Stylebook (Kalender, Freistellen).
+
+| Übernommen (eigene Umsetzung) | Vorbild | Stand |
+| --- | --- | --- |
+| Kombis nur aus eigenen Teilen, nach Anlass und Wetter, mit Grund | Alta, Whering | gebaut (`OutfitPlanner`, Test) |
+| Mehrere Teile aus einem Outfit-Foto | Cladwell, Alta | gebaut |
+| Start-Auswahl häufiger Teile | Cladwell | gebaut (`StarterPicker`) |
+| Kalender: was wann getragen | Fits, Stylebook | gebaut (Monatsansicht in der Bilanz) |
+| Kosten pro Tragen, 30-mal-Ziel | Indyx, Stylebook | gebaut |
+| Schrank-Zahlen und eine Zahl zum Teilen | Whering | gebaut |
+| Kauf-Check gegen den eigenen Schrank | Acloset | gebaut (Modus „buy“, `BuyCheckCard`, Gegenprobe der Namen auf dem Gerät, Test) |
+| Reise packen | Alta, Stylebook | gebaut (`TripPlanner`, Packliste teilen, Test) |
+| Teil freistellen | Fits | gebaut (Apple Vision auf dem Gerät, Rückfall auf das Foto) |
+| Erinnerung | Whering | gebaut (7:15, Profil) |
+| Export und Sicherung | Stylebook | gebaut (Tabelle, Datei mit Fotos) |
+| Outfits für kommende Tage vorplanen | Whering | fehlt (nächste Runde) |
+| Collage eines Looks aus Schrank-Fotos | Fits, GetWardrobe | fehlt |
+
+**Weggelassene Nachteile:** Obergrenze nach der Eingabearbeit, KI-Guthaben, Wochenabo, Körpertyp und Noten, Anprobe
+im Bild, Postfach durchsuchen, Gemeinschaft und Läden, Konto-Pflicht, Bezahlseite vor dem ersten Ergebnis.
+
+**Eigenes obendrauf:** Rückmeldung aufs erste Foto ohne angelegten Schrank; Wiedererkennen bekannter Teile; Lücken statt
+Kauf-Tipps; korrigieren und neu auswerten; ein ehrlicher Datenschutz-Satz mit Datenblatt.

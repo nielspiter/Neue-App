@@ -74,12 +74,18 @@ enum AppRecipe {
         symbol: "tshirt.fill"
     )
 
-    enum Mode { case outfit, piece }
+    enum Mode { case outfit, piece, buy }
 
     static func scanConfig(mode: Mode, answers: OnboardingAnswers, occasion: Occasion, weather: Weather, wardrobe: [String]) -> ScanFlowConfig {
-        let isPiece = mode == .piece
+        let isPiece = mode != .outfit
+        let modeName: String
+        switch mode {
+        case .outfit: modeName = "outfit"
+        case .piece: modeName = "piece"
+        case .buy: modeName = "buy"
+        }
         return ScanFlowConfig(
-            title: isPiece ? T("scan.piece.title") : T("scan.title"),
+            title: mode == .buy ? T("scan.buy.title") : isPiece ? T("scan.piece.title") : T("scan.title"),
             tips: isPiece
                 ? [T("scan.privacy"), T("scan.piece.tip.1"), T("scan.piece.tip.2"), T("scan.piece.tip.3")]
                 : [T("scan.privacy"), T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -89,7 +95,7 @@ enum AppRecipe {
                 ? [ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint"))]
                 : [ExtraShot(title: T("scan.extra.shoes"), hint: T("scan.extra.shoes.hint"))],
             context: {
-                var context: [String: String] = ["mode": isPiece ? "piece" : "outfit", "occasion": occasion.rawValue, "weather": weather.rawValue]
+                var context: [String: String] = ["mode": modeName, "occasion": occasion.rawValue, "weather": weather.rawValue]
                 if let style = answers["style"] { context["style"] = style }
                 let colors = answers.list("colors")
                 if !colors.isEmpty { context["colors"] = colors.joined(separator: ", ") }

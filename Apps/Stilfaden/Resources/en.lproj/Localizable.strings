@@ -1,4 +1,27 @@
 /* Stilfaden */
+"today.trip" = "Pack for a trip";
+"trip.title" = "Pack for a trip";
+"trip.days" = "%d days";
+"trip.weather" = "Weather at destination";
+"trip.footer" = "Stilfaden plans one outfit per day from your closet with as few pieces as possible. Uses no check.";
+"trip.empty" = "Your closet still needs tops and trousers or a dress for this.";
+"trip.packlist" = "Packing list (%d pieces)";
+"trip.outfits" = "Outfits per day";
+"trip.day" = "Day %d";
+"trip.share" = "Share packing list";
+"trip.share.head" = "Packing list for %d days (Stilfaden)";
+"scan.buy.title" = "Worth buying?";
+"result.save.bought" = "Bought: add to closet";
+"today.buy.title" = "Worth buying?";
+"today.buy.sub" = "Photograph a piece in the shop and check it against your closet";
+"buy.worth" = "Goes well with your closet";
+"buy.similar.title" = "You already own something very similar";
+"buy.few" = "Goes with little you own";
+"buy.unsure" = "Cannot be judged reliably";
+"buy.combines" = "Combines with %d of your pieces";
+"buy.similar" = "Similar to";
+"buy.small.closet" = "The more pieces in your closet, the more precise the check.";
+"buy.footer" = "Only a check against your closet, no verdict on price, brand or quality. You decide.";
 "result.share" = "Share";
 "result.share.tip" = "Tip: %@";
 "result.share.footer" = "Clothing feedback from Stilfaden";

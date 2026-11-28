@@ -46,6 +46,12 @@ export const recipe: AnalysisRecipe = {
     pairings: arr(obj({ owned_piece: str, idea: str })),
     care_tip: str,
     note: str,
+    buy_check: obj({
+      verdict: oneOf("worth_it", "similar_owned", "few_matches", "unsure", "not_asked"),
+      combines_with: arr(str),
+      similar_owned: arr(str),
+      why: str,
+    }),
   }),
   system: (language) => `You are the personal stylist inside a wardrobe app. The user photographs either a whole outfit they are wearing (mode "outfit") or a single clothing item lying flat or on a hanger (mode "piece").
 
@@ -68,15 +74,18 @@ What to return:
 - pairings: 2 to 4 combinations. If the user sent a wardrobe list, combine the photographed pieces ONLY with pieces from that list, and copy owned_piece exactly as written there. Without a list, suggest common basics and set owned_piece to the basic's name.
 - care_tip: one short sentence on caring for this kind of garment, or an empty string.
 - note: one short sentence on what made the assessment uncertain (light, crop, blur), or an empty string.
+- buy_check: only in mode "buy" (the user is in a shop and considers buying the photographed piece). Judge it ONLY against the user's wardrobe list: combines_with = owned pieces (names copied exactly) it clearly goes with; similar_owned = owned pieces that do almost the same job (same type and similar colour). verdict: "worth_it" if it combines with at least three owned pieces and nothing similar is owned; "similar_owned" if a very similar piece is already owned; "few_matches" if it combines with fewer than three; "unsure" without a wardrobe list or if the photo is unclear. why: one short sentence naming the pieces. Never judge price, brand or quality, never say "buy it" or "don't buy it" as an order; the user decides. In other modes return verdict "not_asked", empty lists and an empty why.
 - If the user sends corrections, they describe the same photo: trust them over what you see, use the corrected name, type, colour and material for those pieces, leave out pieces marked as not in the photo, set their confidence to "sure", and rate the outfit again with them.
 
 Respect the user's preferred style but do not force it. Never recommend buying something specific from a brand or shop. Write all text in ${languageName(language)}.`,
   userText: (ctx) => {
-    const mode = ctx.mode === "piece" ? "piece" : "outfit";
+    const mode = ctx.mode === "piece" || ctx.mode === "buy" ? ctx.mode : "outfit";
     const lines = [
-      mode === "piece"
-        ? "Mode: piece. Identify this single item for my wardrobe and show how it combines with what I own."
-        : "Mode: outfit. Rate the outfit I am wearing (clothes only).",
+      mode === "buy"
+        ? "Mode: buy. I am thinking about buying this single item. Check it against what I already own."
+        : mode === "piece"
+          ? "Mode: piece. Identify this single item for my wardrobe and show how it combines with what I own."
+          : "Mode: outfit. Rate the outfit I am wearing (clothes only).",
     ];
     if (ctx.occasion) lines.push(`Occasion: ${ctx.occasion}.`);
     if (ctx.weather) lines.push(`Weather today: ${ctx.weather}.`);

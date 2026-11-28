@@ -13,10 +13,12 @@ struct OutfitAnalysis: Codable, Equatable {
     var pairings: [Pairing]
     var careTip: String
     var note: String
+    /// Nur beim Kauf-Check: passt das Teil zum eigenen Schrank? Fehlt bei älteren Ergebnissen.
+    var buyCheck: BuyCheck?
 
     enum CodingKeys: String, CodingKey {
         case isClothing = "is_clothing", items, detectedOccasion = "detected_occasion", rating, strengths
-        case improvements, pairings, careTip = "care_tip", note
+        case improvements, pairings, careTip = "care_tip", note, buyCheck = "buy_check"
     }
 
     var isUsable: Bool { isClothing && !items.isEmpty }
@@ -118,6 +120,36 @@ struct Improvement: Codable, Equatable, Hashable {
     var swapTo: String
 
     enum CodingKeys: String, CodingKey { case tip, swapFrom = "swap_from", swapTo = "swap_to" }
+}
+
+/// Kauf-Check gegen den eigenen Schrank (Vorbild der Idee: Acloset; eigene Umsetzung ohne Preis- oder Markenurteil).
+struct BuyCheck: Codable, Equatable {
+    enum Verdict: String, Codable { case worthIt = "worth_it", similarOwned = "similar_owned", fewMatches = "few_matches", unsure, notAsked = "not_asked" }
+
+    var verdict: Verdict
+    var combinesWith: [String]
+    var similarOwned: [String]
+    var why: String
+
+    enum CodingKeys: String, CodingKey { case verdict, combinesWith = "combines_with", similarOwned = "similar_owned", why }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        verdict = (try? c.decode(Verdict.self, forKey: .verdict)) ?? .unsure
+        combinesWith = try c.decodeIfPresent([String].self, forKey: .combinesWith) ?? []
+        similarOwned = try c.decodeIfPresent([String].self, forKey: .similarOwned) ?? []
+        why = try c.decodeIfPresent(String.self, forKey: .why) ?? ""
+    }
+
+    var isAsked: Bool { verdict != .notAsked }
+
+    /// Gegenprobe auf dem Gerät: nur Namen, die wirklich im Schrank stehen (die KI darf nichts erfinden).
+    func onlyOwned(_ names: Set<String>) -> BuyCheck {
+        var copy = self
+        copy.combinesWith = combinesWith.filter { names.contains($0.lowercased()) }
+        copy.similarOwned = similarOwned.filter { names.contains($0.lowercased()) }
+        return copy
+    }
 }
 
 struct Pairing: Codable, Equatable, Hashable {

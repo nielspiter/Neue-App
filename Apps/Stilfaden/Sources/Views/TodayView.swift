@@ -15,10 +15,12 @@ struct TodayView: View {
     @AppStorage("stilfaden.weather") private var weatherRaw = Weather.mild.rawValue
     @State private var wornID: String?
     @State private var page = 0
+    @State private var showTrip = false
 
     let onCheckOutfit: () -> Void
     let onAddPiece: () -> Void
     let onOpenCloset: () -> Void
+    let onBuyCheck: () -> Void
 
     private var occasion: Occasion { Occasion(rawValue: occasionRaw) ?? AppRecipe.defaultOccasion(OnboardingStore.load()) }
     private var weather: Weather { Weather(rawValue: weatherRaw) ?? .mild }
@@ -34,6 +36,8 @@ struct TodayView: View {
                     pickers
                     if suggestions.isEmpty { emptyCloset } else { carousel }
                     checkCard
+                    buyCard
+                    if garments.count >= 3 { tripRow }
                     if !looks.isEmpty { recentLooks }
                 }
                 .padding(.horizontal, 20)
@@ -155,6 +159,40 @@ struct TodayView: View {
             .stitched(theme.accentSecondary)
         }
         .buttonStyle(.plain)
+    }
+
+    /// Kauf-Check: im Laden ein Teil fotografieren und mit dem eigenen Schrank abgleichen.
+    private var buyCard: some View {
+        Button(action: onBuyCheck) {
+            HStack(spacing: 14) {
+                Image(systemName: "bag.badge.questionmark")
+                    .font(.title3).foregroundStyle(theme.accent)
+                    .frame(width: 52, height: 52)
+                    .background(theme.accent.opacity(0.1), in: Circle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("today.buy.title")).font(theme.font(.headline, weight: .semibold)).foregroundStyle(.primary)
+                    Text(T("today.buy.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+            }
+            .padding(16)
+            .cardSurface()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var tripRow: some View {
+        Button { showTrip = true } label: {
+            Label(T("today.trip"), systemImage: "suitcase.rolling.fill")
+                .font(theme.font(.subheadline, weight: .semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+                .cardSurface()
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(theme.accent)
+        .sheet(isPresented: $showTrip) { TripView() }
     }
 
     private var recentLooks: some View {
