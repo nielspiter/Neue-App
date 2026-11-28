@@ -42,7 +42,7 @@ andere App hat, und trägt die Änderung hier ein.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | GainPlate (Zunehmen) | dock | bar | rows | links | planThenPaywall | timeline | beam | corners | timeline | filled | capsule, gradient | grouped | rounded, bold |
 | Restlos (Reste-Rezepte) | floating | segments | tiles | links | planThenMain | comparison | checklist | rounded | cards | outlined | rounded, solid | tinted | serif, bold |
-| ~~Wiederwert (Kleidung verkaufen)~~ (seit 28.11. Bereich in Verkaufsklar, Zeile nicht mehr vergeben) | classic | counter | rows | mittig | straightToScan | spotlight | rings | portrait | stepper | elevated | block, solid | plain | default, heavy |
+| Wiederwert (Verkaufen: Wert, Inserat, Angebot prüfen; Träger seit 28.11.) | classic | counter | rows | mittig | straightToScan | spotlight | rings | portrait | stepper | elevated | block, solid | plain | default, heavy |
 | Physique (Körper-Analyse) | floating | bar | tiles | mittig | planThenPaywall | spotlight | rings | portrait | timeline | filled | rounded, gradient | plain | default, heavy |
 | Rotstift (Korrektur-Helfer) | classic | segments | rows | links | straightToScan | comparison | checklist | portrait | cards | outlined | rounded, solid | grouped | serif, semibold |
 | Briefklar (Behördenbrief) | dock | counter | rows | links | straightToScan | timeline | checklist | portrait | stepper | outlined | block, solid | plain | default, semibold |
@@ -66,7 +66,7 @@ andere App hat, und trägt die Änderung hier ein.
 | Haltungscheck (Übungs-Technik) | floating | segments | tiles | links | planThenMain | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
 | Ketoblick (Keto & Low-Carb) | dock | segments | rows | mittig | planThenMain | timeline | checklist | corners | stepper | filled | capsule, gradient | tinted | default, heavy |
 | Spurenfrei (Allergie-Check) | floating | counter | rows | links | straightToScan | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
-| ~~Kaufradar (Schnäppchen-Käufer)~~ (seit 28.11. Bereich in Verkaufsklar, Zeile nicht mehr vergeben) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |
+| ~~Kaufradar (Schnäppchen-Käufer)~~ (seit 28.11. Bereich in Wiederwert, Zeile nicht mehr vergeben) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |
 | Farbsaison (Farbtyp) | dock | bar | tiles | links | planThenMain | spotlight | checklist | rounded | stepper | outlined | capsule, gradient | plain | default, bold |
 | Fangbuch (Angeln) | classic | counter | rows | mittig | planThenMain | comparison | rings | corners | timeline | outlined | block, gradient | grouped | default, semibold |
 | Rasenrat (Rasen & Unkraut) | dock | counter | tiles | mittig | planThenMain | comparison | beam | portrait | cards | filled | block, solid | grouped | serif, heavy |
@@ -99,6 +99,6 @@ andere App hat, und trägt die Änderung hier ein.
   nebeneinander, `floating` → Vorteile als Liste in einer Karte, `classic` → Abos untereinander).
 
 **Zusammenlegung (Entscheidung des Inhabers, 28.11.2026, siehe `docs/EINREICHEN.md`):** Aus 30 werden 27 Apps.
-Verkaufsklar nimmt Wertschätzung (aus Wiederwert) und Angebots-Prüfung (aus Kaufradar) als Bereiche auf, Fundwert
+Wiederwert nimmt das Inserat (aus Verkaufsklar) und die Angebots-Prüfung (aus Kaufradar) als Bereiche auf (Träger laut `docs/ZAHLUNGSBEREITSCHAFT.md`), Fundwert
 nimmt Möbel (aus Möbelwert) als Bereich auf. Die Träger-Apps behalten ihre eigene Zeile; die Zeilen der
 aufgegangenen Apps werden nicht neu vergeben.

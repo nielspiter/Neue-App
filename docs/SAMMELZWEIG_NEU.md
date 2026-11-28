@@ -8,8 +8,10 @@ Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was si
   Das Modell, das die Apps selbst für Nutzer verwenden (`proxy/wrangler.toml`), ist davon nicht betroffen.
 
 ## 28.11.2026, 20:00 Wien (27 statt 30 Apps)
-- **Zusammenlegung** (Entscheidung des Inhabers, `docs/EINREICHEN.md`): Verkaufsklar nimmt Wiederwert („Wert schätzen“)
-  und Kaufradar („Angebot prüfen“) als Bereiche auf; Fundwert nimmt Möbelwert („Möbel“) auf. 27 Apps.
+- **Zusammenlegung** (Entscheidung des Inhabers, `docs/EINREICHEN.md`): **Wiederwert** ist Träger und nimmt Verkaufsklar
+  („Inserat schreiben“) und Kaufradar („Angebot prüfen“) als Bereiche auf; Fundwert nimmt Möbelwert („Möbel“) auf. 27 Apps.
+  Bauvorgaben: `docs/soll/Wiederwert-zusammengelegt.md`, `docs/soll/Fundwert-zusammengelegt.md`.
+  Einreich-Reihenfolge (auch Vorrang beim Bauen): Kartenwert, Fundwert, Fangbuch, Wiederwert, Rasenrat, Rotstift.
 - OpenAI-Guthaben ist aufgeladen, Deckel 50 € im Monat. KI-Testläufe trotzdem sparsam.
 
 ## 28.11.2026, 20:00 Wien (Kern-Runde 2, Teil 1 und 2)
