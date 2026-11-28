@@ -34,6 +34,7 @@ struct HomeView: View {
                 }
                 .padding(20)
             }
+            .safeAreaPadding(.bottom, 72)
             .screenBackground()
             .navigationTitle(T("tab.home"))
         }

@@ -31,6 +31,7 @@ struct AlbumView: View {
                 }
                 .padding(20)
             }
+            .safeAreaPadding(.bottom, 72)
             .screenBackground()
             .navigationTitle(T("tab.album"))
             .navigationDestination(for: FindCategory.self) { category in
@@ -87,6 +88,7 @@ struct AlbumPageView: View {
                 .padding(20)
             }
         }
+        .safeAreaPadding(.bottom, 72)
         .screenBackground()
         .navigationTitle(category.title)
     }

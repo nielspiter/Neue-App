@@ -112,6 +112,11 @@ final class EntdeckerfuchsTests: XCTestCase {
         let task = ParentGateTask(a: 7, b: 8)
         XCTAssertTrue(task.isCorrect("56"))
         XCTAssertTrue(task.isCorrect(" 56 "))
+        for _ in 0..<20 {
+            let r = ParentGateTask.random()
+            XCTAssertGreaterThanOrEqual(r.answer, 36)
+            XCTAssertFalse(r.prompt.contains("num."), "Zahlwort fehlt")
+        }
         XCTAssertFalse(task.isCorrect("15"))
         XCTAssertFalse(task.prompt.contains("7"), "Zahlen stehen als Wort da, nicht als Ziffer")
     }

@@ -32,6 +32,7 @@ struct QuizView: View {
                 }
                 .padding(20)
             }
+            .safeAreaPadding(.bottom, 72)
             .screenBackground()
             .navigationTitle(T("tab.quiz"))
             .onAppear { if items.isEmpty { start() } }

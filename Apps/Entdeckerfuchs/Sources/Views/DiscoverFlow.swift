@@ -210,16 +210,27 @@ enum PersonCheck {
             let faces = VNDetectFaceRectanglesRequest()
             let humans = VNDetectHumanRectanglesRequest()
             humans.upperBodyOnly = false
+            let bodies = VNDetectHumanBodyPoseRequest()
+            let hands = VNDetectHumanHandPoseRequest()
+            hands.maximumHandCount = 2
             let handler = VNImageRequestHandler(cgImage: cg, orientation: CGImagePropertyOrientation(image.imageOrientation))
             do {
-                try handler.perform([faces, humans])
+                try handler.perform([faces, humans, bodies, hands])
             } catch {
-                return false
+                // Im Zweifel nicht senden.
+                return true
             }
-            let faceFound = (faces.results ?? []).contains { $0.confidence > 0.6 }
-            // Kleine Menschen weit im Hintergrund stören nicht; große schon.
-            let humanFound = (humans.results ?? []).contains { $0.confidence > 0.6 && $0.boundingBox.width * $0.boundingBox.height > 0.08 }
-            return faceFound || humanFound
+            // Bewusst vorsichtig: lieber ein Foto zu viel ablehnen (auch Puppen, Plakate, Spiegelbilder).
+            let faceFound = (faces.results ?? []).contains { $0.confidence > 0.4 }
+            let humanFound = (humans.results ?? []).contains { $0.confidence > 0.4 && $0.boundingBox.width * $0.boundingBox.height > 0.02 }
+            let bodyFound = (bodies.results ?? []).contains { $0.confidence > 0.4 }
+            // Eine Hand, die etwas hält, ist erlaubt; eine Hand als Hauptmotiv (großer Bildanteil) nicht.
+            let handFound = (hands.results ?? []).contains { obs in
+                guard let points = try? obs.recognizedPoints(.all).values.filter({ $0.confidence > 0.3 }), points.count > 5 else { return false }
+                let xs = points.map(\.location.x), ys = points.map(\.location.y)
+                return ((xs.max() ?? 0) - (xs.min() ?? 0)) * ((ys.max() ?? 0) - (ys.min() ?? 0)) > 0.25
+            }
+            return faceFound || humanFound || bodyFound || handFound
         }.value
     }
 }
