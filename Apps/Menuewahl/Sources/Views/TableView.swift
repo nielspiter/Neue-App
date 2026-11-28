@@ -194,11 +194,11 @@ struct VisitRow: View {
                 }
                 Spacer()
                 if visit.chosenRank != nil {
-                    Text("\(visit.chosenFit)")
-                        .font(theme.font(.headline, weight: .bold))
-                        .monospacedDigit()
+                    Text(MenuInsights.fitWord(visit.chosenFit))
+                        .font(theme.font(.caption, weight: .bold))
                         .foregroundStyle(theme.accent)
-                        .accessibilityLabel(T("dish.fit.a11y", visit.chosenFit, MenuInsights.fitWord(visit.chosenFit)))
+                        .multilineTextAlignment(.trailing)
+                        .accessibilityLabel(T("dish.fit.a11y", MenuInsights.fitWord(visit.chosenFit)))
                 }
             }
         }

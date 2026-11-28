@@ -11,7 +11,7 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 | Ordner / Anzeigename | `Apps/Menuewahl` / „Menüwahl“ |
 | Bundle-ID | `com.nielspiter.menuewahl` |
 | Proxy-ID | `menu` (`proxy/src/recipes/menu.ts`) |
-| Abos | `menuewahl.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `menuewahl.premium.monthly` (5,99 €), `menuewahl.premium.weekly` (2,49 €) |
+| Abos | `menuewahl.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `menuewahl.premium.monthly` (5,99 €) (Wochenabo seit Runde 1 entfernt: Menüwahl braucht man selten, ein günstiges Jahr passt besser) |
 | Gratis | 3 Speisekarten |
 | Aufbau | Menü klassisch, Fragebogen mit Zähler, Kacheln, Titel links, direkt zur Kamera, Bezahlseite „Zeitleiste“, Analyse mit Scan-Strahl, runder Rahmen, Fahrplan als Karten, Karten gefüllt, Knöpfe Kapsel einfarbig, Hintergrund schlicht, Schrift rund/halbfett |
 | Farben | Weinrot `#9B1D4C`, Safran `#E8A33D` |

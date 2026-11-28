@@ -98,7 +98,7 @@ struct PlaceDetailView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     StatTile(value: "\(visits.count)", label: T("place.stat.visits"), systemImage: "calendar")
-                    StatTile(value: MenuInsights.averageFit(visits).map { "\($0)" } ?? "–", label: T("place.stat.fit"), systemImage: "target")
+                    StatTile(value: MenuInsights.averageFit(visits).map(MenuInsights.fitWord) ?? "–", label: T("place.stat.fit"), systemImage: "target")
                 }
                 if let favourite = place.favourite {
                     Card {

@@ -46,7 +46,10 @@ struct MenuResultView: View {
         }
         .onAppear(perform: saveVisit)
         .fullScreenCover(item: $waiterDish) { dish in
-            WaiterCardView(dish: dish, language: analysis.restaurant.menuLanguage) { waiterDish = nil }
+            WaiterCardView(dish: dish, language: analysis.restaurant.menuLanguage,
+                           allergyQuestion: analysis.allergyQuestion,
+                           allergyQuestionTranslation: analysis.allergyQuestionTranslation,
+                           allergies: profile.allergies) { waiterDish = nil }
         }
         .alert(T("result.rename.title"), isPresented: $renaming) {
             TextField(T("result.rename.placeholder"), text: $nameDraft)
@@ -76,6 +79,7 @@ struct MenuResultView: View {
                     .animation(.spring(response: 0.5, dampingFraction: 0.8).delay(0.2 + Double(index) * 0.12), value: appeared)
                 }
                 if !analysis.avoid.isEmpty { avoidSection }
+                readSection
                 notes
                 if isDemo { DemoPill() }
             }
@@ -117,6 +121,9 @@ struct MenuResultView: View {
                     ForEach(profile.restrictions) { restriction in
                         InfoPill(restriction.title, systemImage: restriction.symbol, tint: .secondary)
                     }
+                    ForEach(profile.dislikes, id: \.self) { item in
+                        InfoPill(T("result.dislike", item), systemImage: "hand.thumbsdown", tint: .secondary)
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -143,6 +150,33 @@ struct MenuResultView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
+            }
+        }
+    }
+
+    // MARK: Was gelesen wurde
+
+    /// Zeigt alle gelesenen Gerichte, damit man prüfen kann, ob die Karte richtig erkannt wurde.
+    private var readSection: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(analysis.dishesRead, id: \.self) { name in
+                            Text("• " + name).font(theme.font(.footnote)).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .padding(.top, 8)
+                } label: {
+                    Label(T("result.read", analysis.dishesRead.count), systemImage: "text.viewfinder")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+                .tint(theme.accent)
+                Button(action: onRetake) {
+                    Label(T("result.read.wrong"), systemImage: "camera.rotate")
+                        .font(theme.font(.footnote, weight: .medium))
+                }
+                .tint(theme.accent)
             }
         }
     }
@@ -232,6 +266,8 @@ struct DishCard: View {
     let onChoose: () -> Void
     let onWaiter: () -> Void
 
+    @State private var showsKcal = false
+
     var body: some View {
         Card(padding: expanded ? 20 : 14) {
             VStack(alignment: .leading, spacing: 14) {
@@ -242,10 +278,16 @@ struct DishCard: View {
                     if !dish.tags.isEmpty {
                         FlowLayout(spacing: 6) { ForEach(dish.tags, id: \.self) { Chip($0) } }
                     }
-                    HStack(spacing: 8) {
-                        InfoPill(MenuInsights.kcalText(dish), systemImage: "flame", tint: .secondary)
+                    FlowLayout(spacing: 8) {
+                        Button { withAnimation { showsKcal.toggle() } } label: {
+                            InfoPill(showsKcal ? MenuInsights.kcalText(dish) : MenuInsights.heavinessText(dish),
+                                     systemImage: "flame", tint: .secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(T("dish.kcal.hint"))
                         InfoPill(T("protein.\(dish.protein)"), systemImage: "bolt.heart", tint: .secondary)
                     }
+                    certaintyRow
                     if !dish.orderTips.isEmpty { tips }
                     if !dish.watchOut.isEmpty { watchOut }
                     buttons
@@ -283,7 +325,7 @@ struct DishCard: View {
                     Text(dish.originalName).font(theme.font(.footnote)).italic().foregroundStyle(.secondary)
                 }
                 if !expanded {
-                    Text(T("dish.fit.short", dish.fitScore, MenuInsights.fitWord(dish.fitScore)))
+                    Text(MenuInsights.fitWord(dish.fitScore))
                         .font(theme.font(.caption, weight: .medium))
                         .foregroundStyle(theme.accent)
                 }
@@ -296,6 +338,23 @@ struct DishCard: View {
                 Image(systemName: "chevron.down").font(.footnote).foregroundStyle(.secondary).padding(.top, 2)
             }
         }
+    }
+
+    /// Wie sicher die Einschätzung ist, mit kurzem Grund (z. B. "Soße unbekannt").
+    private var certaintyRow: some View {
+        let level = ["high", "medium", "low"].contains(dish.certainty) ? dish.certainty : "medium"
+        return Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("certainty.\(level)")).font(theme.font(.footnote, weight: .semibold))
+                if !dish.certaintyReason.isEmpty {
+                    Text(dish.certaintyReason).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+            }
+        } icon: {
+            Image(systemName: level == "high" ? "checkmark.seal" : level == "medium" ? "questionmark.circle" : "exclamationmark.circle")
+                .foregroundStyle(level == "low" ? Color.orange : theme.accent)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var tips: some View {
@@ -336,30 +395,32 @@ struct DishCard: View {
     }
 }
 
-/// Passung als zehn Felder, dazu Zahl und Wort.
+/// Passung als Wort mit vier Stufen. Bewusst ohne Zahl: eine Zahl von 0 bis 100 täuscht eine Genauigkeit vor,
+/// die eine Zeile auf der Speisekarte nicht hergibt.
 struct FitMeter: View {
     @Environment(\.theme) private var theme
     let score: Int
 
     var body: some View {
+        let level = MenuInsights.fitLevel(score)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                CountUp(Double(score), font: .system(size: 40, weight: .bold, design: theme.fontDesign))
+                Text(MenuInsights.fitWord(score))
+                    .font(theme.heading(.title3))
                     .foregroundStyle(theme.accent)
-                Text(T("dish.fit.label")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                 Spacer()
-                Text(MenuInsights.fitWord(score)).font(theme.font(.subheadline, weight: .semibold))
+                Text(T("dish.fit.label")).font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
             HStack(spacing: 4) {
-                ForEach(0..<10, id: \.self) { index in
+                ForEach(0..<4, id: \.self) { index in
                     Capsule()
-                        .fill(index < Int((Double(score) / 10).rounded()) ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.18)))
+                        .fill(index < level ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.18)))
                         .frame(height: 8)
                 }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("dish.fit.a11y", score, MenuInsights.fitWord(score)))
+        .accessibilityLabel(T("dish.fit.a11y", MenuInsights.fitWord(score)))
     }
 }
 

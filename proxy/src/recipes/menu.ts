@@ -28,10 +28,15 @@ export const recipe: AnalysisRecipe = {
         order_phrase: str,
         order_phrase_translation: str,
         watch_out: arr(str),
+        certainty: oneOf("high", "medium", "low"),
+        certainty_reason: str,
       }),
     ),
     avoid: arr(obj({ dish: str, reason: str })),
     allergen_note: str,
+    dishes_read: arr(str),
+    allergy_question: str,
+    allergy_question_translation: str,
     tip: str,
   }),
   system: (language) => `You are the menu coach inside an app that helps people order well in restaurants.
@@ -43,6 +48,11 @@ Rules:
   Goal "muscle": prefer high protein with a solid portion of carbs. Goal "balanced": good balance and enjoyment, nothing extreme.
 - Restrictions are strict: never put a dish into "top" that obviously breaks a restriction (vegetarian, vegan, an allergy).
   If a dish might contain an allergen that the menu does not state, list it in watch_out and tell the user to ask the staff.
+  Never claim or imply that a dish is safe for an allergy; you only sort by the user's answers, the kitchen must confirm.
+- Dislikes: do not put a dish into "top" whose main ingredient is something the user dislikes.
+- certainty: how sure your assessment of this dish is. "high" only when the menu states the main ingredients and preparation;
+  "medium" when sauce, side or portion are unclear; "low" for mixed dishes, daily specials or names without a description.
+  certainty_reason: one very short sentence why (e.g. "Sauce not described on the menu").
 - why: one or two short sentences, friendly, specific to this dish. tags: 2 to 4 very short labels (e.g. "Viel Eiweiß", "Gegrillt").
 - kcal_low and kcal_high: a rough range per portion as served; this is only an estimate.
 - order_tips: 1 to 3 concrete tips for ordering this dish better (e.g. dressing on the side, vegetables instead of fries, half portion).
@@ -52,12 +62,19 @@ Rules:
 - restaurant.name: only if visible on the menu, else empty. menu_language: ISO 639-1 code of the menu text (e.g. "de", "it").
 - avoid: up to 3 dishes that fit the goal or restrictions worst, with a short reason. allergen_note: one short sentence about allergens on this menu.
 - If the photo is not a menu, set is_menu to false, return empty lists and explain in tip how to take a better photo.
+- dishes_read: every dish name you could read on the menu, exactly as printed (original language), in menu order, at most 60.
+  This lets the user check that the menu was read correctly. Do not invent dishes.
+- allergy_question: only if the user has allergies: one short, polite question to the staff in the language of the menu,
+  naming each allergy, asking whether the chosen dish contains it and whether it can be prepared without it.
+  allergy_question_translation: the same in ${languageName(language)}. Without allergies both are empty strings.
 - tip: one short, general ordering tip for this kind of restaurant.
-- Never give medical advice. Write all text except order_phrase in ${languageName(language)}.`,
+- Never give medical advice. Write all text except order_phrase, allergy_question and dishes_read in ${languageName(language)}.`,
   userText: (ctx) => {
     const lines = ["Pick my 3 best dishes from this menu."];
     lines.push(`Goal: ${ctx.goal ?? "balanced"}.`);
     if (ctx.restrictions) lines.push(`Restrictions (strict): ${ctx.restrictions}.`);
+    if (ctx.allergies) lines.push(`Allergies (the staff must be asked every time): ${ctx.allergies}.`);
+    if (ctx.dislikes) lines.push(`Dislikes (avoid as main ingredient): ${ctx.dislikes}.`);
     if (ctx.hunger) lines.push(`Hunger right now: ${ctx.hunger}.`);
     if (ctx.region) lines.push(`Region: ${ctx.region}.`);
     return lines.join("\n");

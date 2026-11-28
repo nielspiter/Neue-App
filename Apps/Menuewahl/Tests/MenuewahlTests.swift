@@ -51,7 +51,8 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(profile.goal, .muscle)
         let context = profile.context(hunger: .big)
         XCTAssertEqual(context["goal"], "muscle")
-        XCTAssertEqual(context["restrictions"], "vegan, nut allergy")
+        XCTAssertEqual(context["restrictions"], "vegan, tree nut allergy")
+        XCTAssertEqual(context["allergies"], "tree nut allergy")
         XCTAssertNotNil(context["hunger"])
         XCTAssertNil(DinerProfile(answers: OnboardingAnswers(values: ["restrictions": "none"])).context(hunger: .normal)["restrictions"])
     }
@@ -62,6 +63,50 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(DinerProfile(answers: answers), DinerProfile(goal: .lighter, restrictions: [.gluten, .seafood]))
         DinerProfile(goal: .balanced, restrictions: []).apply(to: &answers)
         XCTAssertEqual(answers["restrictions"], "none")
+    }
+
+    func testDislikesAndAllergies() {
+        XCTAssertEqual(DinerProfile.parseDislikes(" Koriander, pilze;Pilze\n ,  "), ["Koriander", "pilze"])
+        let profile = DinerProfile(goal: .balanced, restrictions: [.vegetarian, .sesame], dislikes: ["Oliven"])
+        XCTAssertEqual(profile.allergies, [.sesame])
+        let context = profile.context(hunger: .normal)
+        XCTAssertEqual(context["dislikes"], "Oliven")
+        XCTAssertEqual(context["allergies"], "sesame allergy")
+        XCTAssertNil(DinerProfile(goal: .balanced, restrictions: [.vegan, .pork]).context(hunger: .normal)["allergies"])
+        var answers = OnboardingAnswers()
+        profile.apply(to: &answers)
+        XCTAssertEqual(DinerProfile(answers: answers), profile)
+    }
+
+    func testKcalIsAlwaysARangeAndHeaviness() throws {
+        var dish = try demo().top[0]
+        dish.kcalLow = 600
+        dish.kcalHigh = 600
+        XCTAssertEqual(MenuInsights.kcalText(dish), T("dish.kcal.range", 510, 690))
+        dish.kcalLow = 0
+        XCTAssertEqual(MenuInsights.kcalText(dish), T("dish.kcal.range", 510, 690))
+        XCTAssertEqual(dish.heaviness, .medium)
+        dish.kcalLow = 300; dish.kcalHigh = 450
+        XCTAssertEqual(dish.heaviness, .light)
+        dish.kcalLow = 900; dish.kcalHigh = 1200
+        XCTAssertEqual(dish.heaviness, .heavy)
+        dish.kcalHigh = 0
+        XCTAssertNil(dish.heaviness)
+    }
+
+    func testOlderSavedAnalysisStillDecodes() throws {
+        let json = #"{"is_menu":true,"restaurant":{"name":"A","cuisine":"","menu_language":"de"},"currency":"EUR","top":[{"rank":1,"dish":"Suppe"}],"avoid":[],"allergen_note":"","tip":""}"#
+        let analysis = try JSONDecoder().decode(MenuAnalysis.self, from: Data(json.utf8))
+        XCTAssertEqual(analysis.top[0].certainty, "medium")
+        XCTAssertEqual(analysis.cleaned.dishesRead, ["Suppe"])
+    }
+
+    func testDishesReadIncludesTopAndDropsDuplicates() throws {
+        var analysis = try demo()
+        analysis.dishesRead = ["Minestrone di verdure", "minestrone di verdure", " "]
+        let read = analysis.cleaned.dishesRead
+        XCTAssertEqual(read.filter { $0.lowercased() == "minestrone di verdure" }.count, 1)
+        XCTAssertTrue(read.contains("Branzino alla griglia"))
     }
 
     func testPlaceKeyIgnoresCaseAccentsAndPunctuation() {

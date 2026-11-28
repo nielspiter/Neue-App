@@ -17,7 +17,9 @@
       "order_tips": ["Gemüse statt Bratkartoffeln", "Olivenöl separat dazu", "Brotkorb lieber weglassen"],
       "order_phrase": "Il branzino alla griglia, per favore, con verdure al posto delle patate e l'olio a parte.",
       "order_phrase_translation": "Den gegrillten Wolfsbarsch bitte, mit Gemüse statt Kartoffeln und dem Öl separat.",
-      "watch_out": []
+      "watch_out": [],
+      "certainty": "high",
+      "certainty_reason": "Zubereitung steht auf der Karte: gegrillt, mit Gemüse."
     },
     {
       "rank": 2,
@@ -33,7 +35,9 @@
       "order_tips": ["Ohne Parmesan obendrauf", "Dazu ein Salat statt Brot"],
       "order_phrase": "Una minestrone, per favore, senza parmigiano.",
       "order_phrase_translation": "Eine Minestrone bitte, ohne Parmesan.",
-      "watch_out": ["Sellerie", "eventuell Gluten in den Nudeln"]
+      "watch_out": ["Sellerie", "eventuell Gluten in den Nudeln"],
+      "certainty": "medium",
+      "certainty_reason": "Ob Nudeln oder Bohnen drin sind, steht nicht auf der Karte."
     },
     {
       "rank": 3,
@@ -49,7 +53,9 @@
       "order_tips": ["Dressing extra", "Ohne Croûtons"],
       "order_phrase": "L'insalata di pollo, per favore, con il condimento a parte e senza crostini.",
       "order_phrase_translation": "Den Hähnchensalat bitte, mit dem Dressing extra und ohne Croûtons.",
-      "watch_out": ["Senf im Dressing möglich"]
+      "watch_out": ["Senf im Dressing möglich"],
+      "certainty": "low",
+      "certainty_reason": "Dressing und Portion sind unbekannt, das ändert die Kalorien stark."
     }
   ],
   "avoid": [
@@ -58,5 +64,8 @@
     { "dish": "Fritto misto", "reason": "Frittiert, dadurch viel Öl." }
   ],
   "allergen_note": "Auf der Karte stehen keine Allergene; Fisch, Gluten, Milch und Sellerie kommen häufig vor.",
+  "dishes_read": ["Bruschetta al pomodoro", "Minestrone di verdure", "Insalata di pollo e rucola", "Spaghetti Carbonara", "Lasagne al forno", "Penne all'arrabbiata", "Risotto ai funghi", "Branzino alla griglia", "Fritto misto", "Saltimbocca alla romana", "Tiramisù", "Panna cotta"],
+  "allergy_question": "",
+  "allergy_question_translation": "",
   "tip": "In italienischen Restaurants sind Vorspeisen oft groß genug für ein leichtes Hauptgericht."
 }

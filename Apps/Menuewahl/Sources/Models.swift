@@ -12,9 +12,46 @@ struct MenuAnalysis: Codable, Equatable {
     var avoid: [AvoidDish]
     var allergenNote: String
     var tip: String
+    /// Alle Gerichte, die die KI auf der Karte gelesen hat (so kann man prüfen, ob sie richtig gelesen hat).
+    var dishesRead: [String]
+    /// Nachfrage zu den eigenen Allergien in der Sprache der Karte, dazu die Übersetzung. Leer ohne Allergie.
+    var allergyQuestion: String
+    var allergyQuestionTranslation: String
 
     enum CodingKeys: String, CodingKey {
         case isMenu = "is_menu", restaurant, currency, top, avoid, allergenNote = "allergen_note", tip
+        case dishesRead = "dishes_read", allergyQuestion = "allergy_question"
+        case allergyQuestionTranslation = "allergy_question_translation"
+    }
+
+    init(isMenu: Bool, restaurant: RestaurantInfo, currency: String, top: [TopDish], avoid: [AvoidDish],
+         allergenNote: String, tip: String, dishesRead: [String] = [], allergyQuestion: String = "",
+         allergyQuestionTranslation: String = "") {
+        self.isMenu = isMenu
+        self.restaurant = restaurant
+        self.currency = currency
+        self.top = top
+        self.avoid = avoid
+        self.allergenNote = allergenNote
+        self.tip = tip
+        self.dishesRead = dishesRead
+        self.allergyQuestion = allergyQuestion
+        self.allergyQuestionTranslation = allergyQuestionTranslation
+    }
+
+    /// Neue Felder sind freiwillig, damit gespeicherte Besuche aus älteren Versionen weiter lesbar bleiben.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isMenu = try c.decode(Bool.self, forKey: .isMenu)
+        restaurant = try c.decode(RestaurantInfo.self, forKey: .restaurant)
+        currency = try c.decodeIfPresent(String.self, forKey: .currency) ?? "EUR"
+        top = try c.decodeIfPresent([TopDish].self, forKey: .top) ?? []
+        avoid = try c.decodeIfPresent([AvoidDish].self, forKey: .avoid) ?? []
+        allergenNote = try c.decodeIfPresent(String.self, forKey: .allergenNote) ?? ""
+        tip = try c.decodeIfPresent(String.self, forKey: .tip) ?? ""
+        dishesRead = try c.decodeIfPresent([String].self, forKey: .dishesRead) ?? []
+        allergyQuestion = try c.decodeIfPresent(String.self, forKey: .allergyQuestion) ?? ""
+        allergyQuestionTranslation = try c.decodeIfPresent(String.self, forKey: .allergyQuestionTranslation) ?? ""
     }
 
     /// Brauchbar = eine Speisekarte mit mindestens einem Vorschlag. Sonst kostet das Foto keine Gratis-Analyse.
@@ -40,6 +77,18 @@ struct MenuAnalysis: Codable, Equatable {
                 return dish
             }
         copy.avoid = Array(avoid.prefix(3))
+        var seen = Set<String>()
+        copy.dishesRead = dishesRead
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+        // Die drei Vorschläge stehen immer in der Liste, auch wenn die KI sie dort vergessen hat.
+        for dish in copy.top where !seen.contains((dish.showsOriginal ? dish.originalName : dish.dish).lowercased()) {
+            let name = dish.showsOriginal ? dish.originalName : dish.dish
+            seen.insert(name.lowercased())
+            copy.dishesRead.append(name)
+        }
+        copy.allergyQuestion = allergyQuestion.trimmingCharacters(in: .whitespacesAndNewlines)
+        copy.allergyQuestionTranslation = allergyQuestionTranslation.trimmingCharacters(in: .whitespacesAndNewlines)
         return copy
     }
 }
@@ -70,18 +119,78 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
     var orderPhrase: String
     var orderPhraseTranslation: String
     var watchOut: [String]
+    /// Wie sicher die Einschätzung ist: "high", "medium" oder "low" (z. B. bei unbekannter Soße).
+    var certainty: String
+    var certaintyReason: String
 
     enum CodingKeys: String, CodingKey {
-        case rank, dish, price, why, tags, protein
+        case rank, dish, price, why, tags, protein, certainty
         case originalName = "original_name", fitScore = "fit_score", kcalLow = "kcal_low", kcalHigh = "kcal_high"
         case orderTips = "order_tips", orderPhrase = "order_phrase", orderPhraseTranslation = "order_phrase_translation"
-        case watchOut = "watch_out"
+        case watchOut = "watch_out", certaintyReason = "certainty_reason"
+    }
+
+    init(rank: Int, dish: String, originalName: String, price: Double, fitScore: Int, why: String, tags: [String],
+         kcalLow: Int, kcalHigh: Int, protein: String, orderTips: [String], orderPhrase: String,
+         orderPhraseTranslation: String, watchOut: [String], certainty: String = "medium", certaintyReason: String = "") {
+        self.rank = rank
+        self.dish = dish
+        self.originalName = originalName
+        self.price = price
+        self.fitScore = fitScore
+        self.why = why
+        self.tags = tags
+        self.kcalLow = kcalLow
+        self.kcalHigh = kcalHigh
+        self.protein = protein
+        self.orderTips = orderTips
+        self.orderPhrase = orderPhrase
+        self.orderPhraseTranslation = orderPhraseTranslation
+        self.watchOut = watchOut
+        self.certainty = certainty
+        self.certaintyReason = certaintyReason
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        rank = try c.decode(Int.self, forKey: .rank)
+        dish = try c.decode(String.self, forKey: .dish)
+        originalName = try c.decodeIfPresent(String.self, forKey: .originalName) ?? ""
+        price = try c.decodeIfPresent(Double.self, forKey: .price) ?? 0
+        fitScore = try c.decodeIfPresent(Int.self, forKey: .fitScore) ?? 0
+        why = try c.decodeIfPresent(String.self, forKey: .why) ?? ""
+        tags = try c.decodeIfPresent([String].self, forKey: .tags) ?? []
+        kcalLow = try c.decodeIfPresent(Int.self, forKey: .kcalLow) ?? 0
+        kcalHigh = try c.decodeIfPresent(Int.self, forKey: .kcalHigh) ?? 0
+        protein = try c.decodeIfPresent(String.self, forKey: .protein) ?? "medium"
+        orderTips = try c.decodeIfPresent([String].self, forKey: .orderTips) ?? []
+        orderPhrase = try c.decodeIfPresent(String.self, forKey: .orderPhrase) ?? ""
+        orderPhraseTranslation = try c.decodeIfPresent(String.self, forKey: .orderPhraseTranslation) ?? ""
+        watchOut = try c.decodeIfPresent([String].self, forKey: .watchOut) ?? []
+        certainty = try c.decodeIfPresent(String.self, forKey: .certainty) ?? "medium"
+        certaintyReason = try c.decodeIfPresent(String.self, forKey: .certaintyReason) ?? ""
+    }
+
+    /// Grobe Stufe statt Scheinzahl: leicht, mittel oder schwer (aus der Mitte der Spanne).
+    var heaviness: Heaviness? {
+        guard kcalHigh > 0 else { return nil }
+        let middle = kcalLow > 0 ? (kcalLow + kcalHigh) / 2 : kcalHigh
+        switch middle {
+        case ..<500: return .light
+        case ..<850: return .medium
+        default: return .heavy
+        }
     }
 
     /// Name auf der Karte anzeigen, wenn er sich von der Übersetzung unterscheidet.
     var showsOriginal: Bool {
         !originalName.isEmpty && originalName.caseInsensitiveCompare(dish) != .orderedSame
     }
+}
+
+enum Heaviness: String {
+    case light, medium, heavy
+    var title: String { T("heaviness.\(rawValue)") }
 }
 
 struct AvoidDish: Codable, Equatable, Hashable {
@@ -109,8 +218,16 @@ enum DinerGoal: String, CaseIterable, Identifiable {
 }
 
 enum Restriction: String, CaseIterable, Identifiable {
-    case vegetarian, vegan, gluten, lactose, nuts, seafood, pork
+    case vegetarian, vegan, gluten, lactose, nuts, peanuts, seafood, egg, soy, sesame, celery, mustard, pork
     var id: String { rawValue }
+
+    /// Echte Allergie oder Unverträglichkeit: dann fragt der Satz für das Personal immer nach.
+    var isAllergy: Bool {
+        switch self {
+        case .vegetarian, .vegan, .pork: return false
+        default: return true
+        }
+    }
 
     var title: String { T("restriction.\(rawValue)") }
     var symbol: String {
@@ -120,7 +237,13 @@ enum Restriction: String, CaseIterable, Identifiable {
         case .gluten: return "laurel.leading"
         case .lactose: return "drop.fill"
         case .nuts: return "allergens"
+        case .peanuts: return "allergens.fill"
         case .seafood: return "fish.fill"
+        case .egg: return "oval.portrait.fill"
+        case .soy: return "leaf.arrow.triangle.circlepath"
+        case .sesame: return "circle.grid.3x3.fill"
+        case .celery: return "camera.macro"
+        case .mustard: return "drop.halffull"
         case .pork: return "nosign"
         }
     }
@@ -130,8 +253,14 @@ enum Restriction: String, CaseIterable, Identifiable {
         case .vegan: return "vegan"
         case .gluten: return "gluten allergy/intolerance"
         case .lactose: return "lactose intolerance"
-        case .nuts: return "nut allergy"
+        case .nuts: return "tree nut allergy"
+        case .peanuts: return "peanut allergy"
         case .seafood: return "no fish or seafood (allergy)"
+        case .egg: return "egg allergy"
+        case .soy: return "soy allergy"
+        case .sesame: return "sesame allergy"
+        case .celery: return "celery allergy"
+        case .mustard: return "mustard allergy"
         case .pork: return "no pork"
         }
     }
@@ -162,15 +291,31 @@ enum Hunger: String, CaseIterable, Identifiable {
 struct DinerProfile: Equatable {
     var goal: DinerGoal
     var restrictions: [Restriction]
+    /// Freie Einträge, was man nicht mag oder nicht verträgt (z. B. "Koriander", "Pilze").
+    var dislikes: [String]
 
-    init(goal: DinerGoal, restrictions: [Restriction]) {
+    init(goal: DinerGoal, restrictions: [Restriction], dislikes: [String] = []) {
         self.goal = goal
         self.restrictions = restrictions
+        self.dislikes = dislikes
     }
 
     init(answers: OnboardingAnswers) {
         goal = DinerGoal(rawValue: answers["goal"] ?? "") ?? .balanced
         restrictions = answers.list("restrictions").compactMap(Restriction.init(rawValue:))
+        dislikes = DinerProfile.parseDislikes(answers["dislikes"] ?? "")
+    }
+
+    var allergies: [Restriction] { restrictions.filter(\.isAllergy) }
+
+    /// Kommagetrennte Eingabe in saubere Einträge zerlegen (höchstens zehn, je höchstens 40 Zeichen).
+    static func parseDislikes(_ text: String) -> [String] {
+        var seen = Set<String>()
+        return text.components(separatedBy: CharacterSet(charactersIn: ",;\n"))
+            .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+            .prefix(10)
+            .map { $0 }
     }
 
     /// Angaben für die KI. Vegan schließt vegetarisch ein, doppelte Angaben fallen weg.
@@ -179,6 +324,9 @@ struct DinerProfile: Equatable {
         var list = restrictions
         if list.contains(.vegan) { list.removeAll { $0 == .vegetarian } }
         if !list.isEmpty { context["restrictions"] = list.map(\.promptValue).joined(separator: ", ") }
+        let allergies = list.filter(\.isAllergy)
+        if !allergies.isEmpty { context["allergies"] = allergies.map(\.promptValue).joined(separator: ", ") }
+        if !dislikes.isEmpty { context["dislikes"] = dislikes.joined(separator: ", ") }
         if hunger != .normal { context["hunger"] = hunger.promptValue }
         return context
     }
@@ -187,6 +335,7 @@ struct DinerProfile: Equatable {
     func apply(to answers: inout OnboardingAnswers) {
         answers["goal"] = goal.rawValue
         answers["restrictions"] = restrictions.isEmpty ? "none" : restrictions.map(\.rawValue).joined(separator: ",")
+        answers["dislikes"] = dislikes.joined(separator: ", ")
     }
 }
 
@@ -301,11 +450,34 @@ enum MenuInsights {
         return !code.isEmpty && code != deviceLanguage.prefix(2)
     }
 
-    /// Geschätzte Kalorien als Spanne, z. B. "ca. 450–600 kcal".
+    /// Geschätzte Kalorien immer als Spanne, z. B. "ca. 450–600 kcal". Nie eine einzelne Zahl:
+    /// fehlt die Untergrenze oder ist sie gleich, wird die Spanne um etwa ein Viertel aufgemacht.
     static func kcalText(_ dish: TopDish) -> String {
         guard dish.kcalHigh > 0 else { return T("dish.kcal.unknown") }
-        if dish.kcalLow == dish.kcalHigh || dish.kcalLow == 0 { return T("dish.kcal.one", dish.kcalHigh) }
-        return T("dish.kcal.range", dish.kcalLow, dish.kcalHigh)
+        var low = dish.kcalLow, high = dish.kcalHigh
+        if low <= 0 || high - low < high / 8 {
+            let middle = low > 0 ? (low + high) / 2 : high
+            low = roundTen(Double(middle) * 0.85)
+            high = roundTen(Double(middle) * 1.15)
+        }
+        return T("dish.kcal.range", low, high)
+    }
+
+    private static func roundTen(_ value: Double) -> Int { Int((value / 10).rounded()) * 10 }
+
+    /// Grobe Stufe mit Wort, z. B. "Eher leicht".
+    static func heavinessText(_ dish: TopDish) -> String {
+        dish.heaviness?.title ?? T("dish.kcal.unknown")
+    }
+
+    /// Anteil der Passung als Stufe 1 bis 4 (für Balken ohne Zahl).
+    static func fitLevel(_ score: Int) -> Int {
+        switch score {
+        case 85...: return 4
+        case goodFit..<85: return 3
+        case 50..<goodFit: return 2
+        default: return 1
+        }
     }
 
     static func priceText(_ price: Double, currency: String) -> String? {
