@@ -65,6 +65,18 @@ Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
   Koffein-Zähler (V3), Speisekarte mit Frage an die Bedienung (P3).
 - **Weglassen:** Barcode-Datenbank, Nährstoff-Tagebuch, Wochen-Begleiter, KI-Gespräch, Medikamenten-Urteil.
 
+**Übernommen und gebaut (Runde 2, Code-Stand nach 7c52985):**
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P9 | Beim Foto vom Gericht erst die erkannten Zutaten bestätigen, dann das Urteil; „Zutaten ändern“ wertet dasselbe Foto mit den Angaben neu aus (kostet nichts) | Foto 4a-zutaten: Liste „Stimmen die Zutaten?“ vor der Ampel; nach Ändern neues Ergebnis | gebaut (*Code*), Foto kommt mit dem nächsten Lauf |
+| P10 | Schwangerschaftswoche nur einmal eintragen | Fragebogen fragt die Woche, danach rechnet die App selbst weiter; änderbar im Profil | erfüllt (*Foto* 2-woche, 3-heute „SSW 23+4“) |
+| P11 | Sichtbar sagen: „Medikamente und Nahrungsergänzung prüfen wir nicht“ | Begrüßung und jedes Ergebnis | gebaut (*Code*) |
+| P12 | Vierte Stufe „in Maßen“ geprüft | Entscheidung: keine vierte Farbe (vier Farben machen die Ampel unklar), sondern Gelb heißt bei Mengen-Risiken (Koffein, Quecksilber, Vitamin A, Kräuter, Süßstoff) „In Maßen“, sonst „Je nachdem“ mit Frage; Test vorhanden | gebaut (*Code*, Test) |
+| P4 | (verbessert) Gelesene Zutatenliste direkt im Text berichtigen | „Ergebnis berichtigen“ öffnet Felder Gericht, Zutaten, Zutatenliste; dasselbe Foto wird neu ausgewertet | gebaut (*Code*) |
+
+Preis (Einmalpreis 19,99 bis 24,99 €) entscheidet Niels; der Kern kann noch keinen Einmalkauf.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Schwangere im deutschsprachigen Raum, die im Laden, in der Küche oder im Restaurant ruhig und mit Grund wissen

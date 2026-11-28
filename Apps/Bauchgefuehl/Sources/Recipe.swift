@@ -112,7 +112,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "heart.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3"), T("q.welcome.b4")])
+                kind: .info(systemImage: "heart.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3"), T("q.welcome.b4"), T("q.welcome.b5")])
             ),
             OnboardingQuestion(
                 id: "week", title: T("q.week.title"), subtitle: T("q.week.sub"),
