@@ -68,7 +68,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgende
 | Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
 | Bevorzugte Marktplätze, Übergabe (Abholung/Versand) und Textlänge (`preferred_markets`, `handover`, `tone`) | mit jeder Auswertung | Vermittler → KI-Dienst | Texte je Plattform. Färbt Zustand und Preis nicht |
 | Antworten aus „Kurz nachgefragt“ (Zustand, Funktion, Mängel) | nur bei „Texte anpassen“ | Vermittler → KI-Dienst | Texte neu schreiben |
-| Gemeinsamer App-Schlüssel, App-Kennung und eine zufällige Gerätekennung (`X-Device-Id`, Kern `DeviceID`) | mit jeder Auswertung | Vermittler | Zugang, Wahl des Rezepts, Missbrauchsgrenze. Zu prüfen: ob der Vermittler die Gerätekennung irgendwo festhält |
+| Gemeinsamer App-Schlüssel, App-Kennung und eine zufällige Gerätekennung (`X-Device-Id`, Kern `DeviceID`) | mit jeder Auswertung | Vermittler | Zugang, Wahl des Rezepts, Missbrauchsgrenze. Laut Kern-Strang: zufällig, ohne Personenbezug, vom Vermittler nicht gespeichert; nur Schlüssel der Cloudflare-Begrenzung (Zähler ca. 1 Minute) |
 
 Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
 
