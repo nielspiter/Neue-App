@@ -124,3 +124,54 @@ Reihenfolge nach Wirkung:
 3. **Feste Grenze zum Fachbetrieb** nach den Maßen des Umweltbundesamts.
 4. **Mängelanzeige mit Fotos und Daten** für Mieter.
 5. **Erkennen, Ursache und Lüften in einer App**; heute braucht man dafür drei.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Mold Finder AI** (US 4,8 / 114) | **Hauptvorlage:** Foto, Befund, Verlauf, Bericht | Größter Erkenner; die anderen elf sind fast gleich gebaut. Zeigt den Standard: Befund in vier aufklappbaren Blöcken, Verlauf mit Vergleich, PDF für Vermieter und Versicherung |
+| **2. „Soll ich lüften?“ und „Luftfeuchtigkeit - Taupunkt“** (aus der Tabelle oben) | Vorbeugen | Die zwei besten Ideen neben dem Foto: Ja-Nein-Antwort zum Lüften aus Innen- und Außenwerten, Taupunkt |
+
+Eine dritte Vorlage gibt es nicht: Alle weiteren Schimmel-Apps sind Kopien der ersten mit weniger Umfang.
+
+### Ablauf der Hauptvorlage Mold Finder AI: „Stelle prüfen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start „Inspect“ | Ein Satz („Take or select a photo of the suspicious area“), zwei große Knöpfe: „Select from Album“ und „Take a Photo“, daneben Einfügen aus der Zwischenablage. Menü mit drei Punkten: Inspect, History, Settings | 1 Tipper | F |
+| 2. Warten | „Inspecting…“ mit Bewegung | – | F |
+| 3. Befund | Oben das Foto, darunter Titel („Mold Growth on Wall“), Datum und **Sicherheit in Prozent**. Vier farbige, aufklappbare Blöcke: **Identification** (Art, Farbe, Oberfläche, Geruch), **Health and Safety**, **Growth and Spread**, **Remediation** | aufklappen | F |
+| 4. Verlauf | Liste früherer Prüfungen; Wachstum über die Zeit vergleichen | 1 Tipper | S |
+| 5. Bericht | PDF für Versicherung oder Vermieter (im Abo) | 2 Tipper | S |
+
+**Tipper bis zum Befund:** 2 (Foto, Auslöser). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Verlauf** | Mold Finder AI | alle Prüfungen mit Datum | F, S |
+| **Vergleich über die Zeit** | Mold Finder AI | dieselbe Stelle früher und heute | S |
+| **PDF-Bericht** | Mold Finder AI | zum Weitergeben | S |
+| **Lüften ja oder nein** | „Soll ich lüften?“ | aus Temperatur und Feuchte innen und außen | Tabelle oben |
+| **Taupunkt** | „Luftfeuchtigkeit - Taupunkt“ | rechnet, ab wann die Wand feucht wird | Tabelle oben |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Nennt die Schimmel-Art mit Prozentzahl aus dem Foto; das ist nicht haltbar. Geruch wird „erkannt“, obwohl ein Foto nicht riecht.
+- Werbung, Extra-Scan gegen Werbevideo, Dunkel-Ansicht nur im Abo.
+- Kein Bezug zu Mietrecht, keine Ursache, kein Raum.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Start mit zwei Knöpfen**, Befund in **aufklappbaren Blöcken** (bei uns: Was ich sehe, Wie dringend, Mögliche Ursache, Was jetzt).
+2. **Verlauf je Stelle und Raum**, Vergleich nebeneinander, Erinnerung ans Kontrollfoto.
+3. **PDF-Bericht** mit Datum und Fotos für den Vermieter, frei.
+4. **Lüften-Antwort und Taupunkt** als eigener kleiner Bereich.
+5. Eigenes obendrauf: keine Art-Bestimmung mit Prozent, Mieter-Hilfe auf Deutsch, Musterbrief.

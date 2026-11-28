@@ -92,3 +92,60 @@ Einzelkäufe für Paletten neben einem Abo, Werbung.
 3. **Farbabstand gerechnet, nicht geraten:** „Diese Jacke liegt nah an deiner Palette.“
 4. **Typ und Palette gratis, Palette immer frei.**
 5. **Kein Prozent-Versprechen, kein Wort zum Aussehen.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Dressika** (nach eigener Angabe 5 Mio. Nutzer; geschrieben DE nur 2,2) | **Hauptvorlage für den Umfang**, nicht für die Güte | Größter Umfang: Farbtyp aus Selfie, Farbtücher in Echtzeit, Make-up, Haarfarben, Kleidung gegen die Palette prüfen. Schlechte Noten zeigen, was wir besser machen müssen |
+| **2. Show My Colors** (geschrieben 4,2) | Ruhige Palette | Fünf Paletten je Typ, Farben zum Meiden, Make-up-Paletten, Favoriten |
+| **3. Farbberatung im Laden** (kein App-Vorbild) | Einkaufs-Moment | Niemand löst „passt dieses Teil zu mir?“ wirklich gut; das ist die wiederkehrende Aufgabe |
+
+### Ablauf der Hauptvorlage Dressika: „Passt die Farbe zu mir?“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Farbtyp | Selfie; erkannte Haar-, Augen-, Hautfarbe als drei Punkte mit Reglern; Ergebnis **„Du bist Weicher Herbst“** mit zwölf Farbfeldern. Versprechen „in 25 Sekunden“ | Selfie, Regler nachziehen | F |
+| 2. Farbtücher | Eigenes Gesicht, darunter zwei Farbflächen nebeneinander mit Namen und Farbnummer, Farbkreise zum Wechseln | Farbe antippen | F |
+| 3. Kleidung prüfen | Foto eines Teils; **„Treffer 85 %“**, darunter die erkannten Farben je mit Prozent | Foto | F |
+| 4. Einkaufen | Raster mit Kleidung, je Teil passende Farbpunkte, Herz; Knopf „Prüfe Kleidungsfarben vor dem Kauf“ | Herz, Knopf | F |
+| 5. Make-up | Gesicht mit Rouge, Lippenstift, Lidschatten in Saisonfarben, Regler für Stärke | Farbe, Regler | F |
+| 6. Haarfarben | „180 Haartöne“ am eigenen Bild, Regler | Ton | F |
+| 7. Tipps | Texte zu Schmuck (Metalle) und Make-up je Typ | lesen | F |
+| 8. Palette | große Farbwand mit Namen und Farbnummer | antippen | F |
+
+**Tipper bis zum Urteil über ein Teil:** 2 bis 3, wenn der Typ schon steht. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Typ aus Selfie, von Hand korrigierbar** | Dressika | Regler für Haar, Auge, Haut; auch Test von Hand | F, S |
+| **Treffer-Zahl für ein Kleidungsstück** | Dressika | Prozent je Farbe | F |
+| **Farbtuch-Vergleich am eigenen Gesicht** | Dressika | zwei Farben nebeneinander | F |
+| **Palette mit Namen und Nummern** | beide | 120 Farben bzw. fünf Paletten | F, S |
+| **Farben zum Meiden** | Show My Colors | eigene Liste | S |
+| **Make-up, Haar, Schmuck** | beide | Paletten; bei Dressika Anprobe | F, S |
+| **Favoriten** | beide | Herz | F, S |
+
+Nicht gefunden: Verlauf der geprüften Teile mit Kaufentscheidung, Palette als Bild fürs Handy-Hintergrundbild oder zum Mitnehmen, Begründung des Typs.
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Dressika: laut Bewertungen wechselndes Ergebnis je Foto, harte Bezahlschranke, bearbeitete Gesichter, Kauf-Raster mit Läden.
+- Show My Colors: Fragebogen statt Foto, kein Prüfen einzelner Teile.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Typ einmalig aus Selfie, mit sichtbaren Messpunkten und Korrektur von Hand.**
+2. **Hauptaufgabe „Teil prüfen“:** Foto, Urteil in Worten, Farben einzeln, 2 Tipper.
+3. **Palette mit Farben zum Tragen und zum Meiden**, Namen dazu.
+4. **Farbtuch-Vergleich** am eigenen Bild.
+5. **Favoriten und Verlauf der geprüften Teile.**
+6. Eigenes obendrauf: Begründung des Typs und Hinweis aufs Licht (gleiches Ergebnis bei neuem Foto), Palette als Karte zum Mitnehmen, kein Laden-Raster.
