@@ -26,6 +26,31 @@ Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Bri
 Rundgang im Simulator (Stufe 1) und keine Testbriefe gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
 „teilweise“.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+**Vorlage-Apps:** Brief verstanden (ein Satz oben, Kurz/Genau, Betrugs-Check), Levamio und Amtwise (Frist mit Zitat und
+Rechenweg, Schwärzen, zeigen was gesendet wird), Postklar (Angaben zum Kopieren, Rückfragen, Beispielbrief). Gegner im Alltag: ChatGPT.
+**Hauptvorteil (Nr. 29):** Foto rein, in einem Satz wissen, was zu tun ist und bis wann, mit Frist, der man trauen kann.
+
+| Übernommen von | Funktion oder Ablauf | Stand |
+|---|---|---|
+| Brief verstanden | Das Wichtigste in einem Satz ganz oben, „Wenn du nichts tust“, Kurz/Genau | gebaut (Runde 3) |
+| Levamio, Amtwise | Frist mit wörtlicher Stelle, Rechenweg, Ankunftstag, Feiertage, Kalender | gebaut |
+| Postklar | Betrag, IBAN, Aktenzeichen zum Antippen und Kopieren | gebaut |
+| Brief verstanden | Betrugs-Hinweise (KI plus eigene IBAN-Prüfung), nie als Urteil | gebaut |
+| Letterbe | Vorlesen | gebaut (Runde 3) |
+| LetterGuard | Erklärung in der eigenen Sprache | gebaut (10 Sprachen) |
+| Levamio | Antwort als druckbarer Brief mit Absender und Aktenzeichen, PDF | gebaut |
+| DocuWhale | Ablage mit Fristenliste und dringendstem Brief oben | gebaut |
+| Postklar | Rückfragen zum Brief zum Antippen | fehlt, Kernwunsch Textfrage |
+| Amtwise | Name, Adresse, Nummern vor dem Senden abdecken, zeigen was gesendet wird | fehlt, Kernwunsch Schwärzen |
+| Brief verstanden | PDF und Bildschirmfoto statt Kamera | fehlt, Kernwunsch Import |
+| Postklar | Beispielbrief zum Ausprobieren | gebaut (Beispiel im Ablauf) |
+
+**Weggelassene Nachteile:** Guthaben verfällt bei Fehler (KlarBrief), Anmeldung nötig (MeinAmt), Post auf fremden Rechnern
+(E-Mail-Weiterleitung), geratene Frist als sicher, frei erfundene Antwortbriefe, Wochenabo.
+**Eigenes obendrauf:** geprüfte Antwort-Bausteine, Beratungsstellen mit Stand, Frist auf dem Gerät gerechnet.
+
 ## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 Alle Punktzahlen unten sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei. Code-Stand dieser Fassung:

@@ -25,6 +25,30 @@ Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rot
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
 „teilweise“.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+**Vorlage-Apps:** GradeUp (Fehler sammeln, frisches Übungsblatt), Korektly und teachify (Aufgabe für Aufgabe,
+Lösungsblatt, Punkte frei anpassen), Rotfeder (Fehler im Foto anstreichen, PDF-Bogen). Gegner im Alltag: Foto direkt in ChatGPT.
+**Hauptvorteil (Nr. 29):** Ein Foto, jeder Fehler markiert und erklärt (Mathe und jede Sprache), Note nur, wenn sicher.
+
+| Übernommen von | Funktion oder Ablauf | Stand |
+|---|---|---|
+| Korektly, teachify | Aufgabe für Aufgabe mit Fehlerart, Punkte je Aufgabe ändern, Note rechnet neu | gebaut |
+| teachify | Lösungsblatt freiwillig mitfotografieren | gebaut |
+| Notenwürfel | Notenschlüssel einstellbar (DE 1–6, AT 1–5, 0–15 Punkte), eigene Grenzen | gebaut |
+| Rotfeder | Korrekturbogen als PDF teilen | gebaut |
+| ChatGPT (Maßstab) | Freier Text und Sätze in jeder Sprache: jeder Fehler markiert, verbessert, Regel, richtige und bessere Fassung | gebaut (Runde 3) |
+| GradeUp | Fehler über mehrere Arbeiten sammeln („Das kommt immer wieder“) | gebaut |
+| Rotfeder | Fehler direkt im Foto anstreichen | fehlt (braucht Fundstellen im Bild) |
+| GradeUp | Frisches Übungsblatt aus den falschen Aufgaben | teilweise (3 Übungen je Arbeit) |
+| ChatGPT | Rückfrage zum Ergebnis („Warum ist das falsch?“) | fehlt, Kernwunsch Textfrage |
+| Kern | Stärkeres Modell und Foto in voller Schärfe | angefragt, gebaut im Kern, einschalten nach Einmischen |
+
+**Weggelassene Nachteile:** Wochenabo und Gebühr je Frage (Solvo, Answer.AI), „ohne Abo geht nichts“ (GradeUp), Aufgaben für
+Schüler lösen (Brainly), Note trotz unsicherer Handschrift, Konto-Pflicht.
+**Eigenes obendrauf:** Lese-Kontrolle vor der Note, keine Note bei Aufsätzen und geschätzten Punkten, Erklärung „für mich /
+fürs Kind“, Erinnerung zum Wiederholen.
+
 ## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 Alle Punktzahlen unten sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei. Code-Stand dieser Fassung:

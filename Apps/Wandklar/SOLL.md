@@ -27,6 +27,28 @@ Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „W
 keinen Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur am Bild zu prüfen wäre,
 ist „nicht prüfbar“ und zählt 0. Die Punktzahl ist deshalb unsicherer als bei Apps mit Fotos.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+**Vorlage-Apps:** MoldIQ (Notiz vor dem Foto, Verlauf speichern), RepairLens (sagt, welches Foto noch fehlt),
+„Soll ich lüften?“ (Messgerät fotografieren, jetzt lüften ja/nein), „Luftfeuchtigkeit – Taupunkt“ (kalte Ecke ausrechnen).
+**Hauptvorteil (Nr. 29):** Ein Foto der Stelle ergibt Einschätzung, Ursache, Plan und Mängelanzeige, und die Stelle wird über Wochen beobachtet.
+
+| Übernommen von | Funktion oder Ablauf | Stand |
+|---|---|---|
+| alle Erkenner | Einschätzung mit Dringlichkeit, Sofort-Schritte mit Schutz | gebaut |
+| MoldIQ | Notiz vor dem Foto, Verlauf je Stelle | gebaut |
+| RepairLens | Fehlendes Foto gezielt erbitten | gebaut (Runde 3) |
+| Luftfeuchtigkeit – Taupunkt | Feuchte an der kalten Ecke, „Bleib unter … %“ | gebaut (Runde 3) |
+| Soll ich lüften? | „Bringt Lüften jetzt etwas?“ aus Innen- und Außenwerten | gebaut (Runde 3, Außenwerte eintippen) |
+| Soll ich lüften? | Messgerät fotografieren statt abtippen | fehlt (eigenes Rezept nötig) |
+| eigene Messung | Größe selbst nachmessen statt Schätzung | gebaut |
+| Mieterverein (Muster) | Mängelanzeige mit Fotos, Datum, Fläche als PDF | gebaut |
+| ChatGPT | Rückfrage zum Befund | fehlt, Kernwunsch Textfrage |
+
+**Weggelassene Nachteile:** Schimmelart und „giftig“ aus dem Foto (Mold Finder u. a.), Prozent-Trefferquoten, neuer Versuch nur
+gegen Geld, Wochenabo, Werbung, sofortige Abbuchung im Test.
+**Eigenes obendrauf:** Ursache mit festen Fragen, feste Grenze zum Fachbetrieb, keine Entwarnung ohne Maß, Nachkontrollen frei.
+
 ## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 Alle Punktzahlen unten sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei. Code-Stand dieser Fassung:
