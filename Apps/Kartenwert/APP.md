@@ -68,7 +68,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgende
 | Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
 | Gesammelte Spiele und Ziel aus dem Fragebogen (`collects`, `goal`) | mit jeder Auswertung | Vermittler → KI-Dienst | Erkennung erleichtern. Färbt Zustand und Wert nicht |
 | Kartenname (englisch), Set-Kürzel, Sammlernummer | nach dem Ergebnis, nur bei Pokémon, Magic, Yu-Gi-Oh! und Euro | Scryfall, TCGdex oder YGOPRODeck (freie Karten-Datenbanken), direkt vom iPhone, nie mit Foto | Marktpreis abrufen |
-| Gemeinsamer App-Schlüssel und App-Kennung | mit jeder Auswertung | Vermittler | Zugang, Wahl des Rezepts |
+| Gemeinsamer App-Schlüssel, App-Kennung und eine zufällige Gerätekennung (`X-Device-Id`, Kern `DeviceID`) | mit jeder Auswertung | Vermittler | Zugang, Wahl des Rezepts, Missbrauchsgrenze. Zu prüfen: ob der Vermittler die Gerätekennung irgendwo festhält |
 
 Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
 
