@@ -35,7 +35,7 @@ enum AppRecipe {
         id: appID,
         displayName: "Haarbild",
         theme: theme,
-        freeScans: 2,
+        freeScans: 3,
         subscriptions: SubscriptionConfig(
             yearlyID: "haarbild.premium.yearly",
             // Kein Wochen-Abo: Haar verändert sich über Monate (Messlatte, Bericht 03).
@@ -66,6 +66,7 @@ enum AppRecipe {
                 PaywallBenefit(systemImage: "camera.aperture", text: T("paywall.b.checks")),
                 PaywallBenefit(systemImage: "square.2.layers.3d", text: T("paywall.b.compare")),
                 PaywallBenefit(systemImage: "list.bullet.clipboard", text: T("paywall.b.care")),
+                PaywallBenefit(systemImage: "gift", text: T("paywall.b.free")),
                 PaywallBenefit(systemImage: "lock.shield.fill", text: T("paywall.b.private"))
             ],
             symbol: "camera.aperture"

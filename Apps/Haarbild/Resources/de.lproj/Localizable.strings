@@ -105,8 +105,8 @@
 "paywall.headline.plan" = "Dein Haar im Blick bis %@";
 "paywall.sub" = "Regelmäßige Checks zeigen Veränderung, die man im Spiegel nicht bemerkt.";
 "paywall.b.checks" = "Unbegrenzt Haar-Checks für alle drei Zonen";
-"paywall.b.compare" = "Zeitreise: Fotos überblenden und Dichte vergleichen";
-"paywall.b.care" = "Pflege-Plan nach jedem Check, mit Wochen-Routine";
+"paywall.b.compare" = "Jeder neue Check wird mit dem letzten verglichen: Fotos überblenden, Veränderung je Zone";
+"paywall.b.care" = "Pflege-Plan, der sich nach jedem neuen Check anpasst";
 "paywall.b.private" = "Checks nur auf deinem iPhone. Fotos von uns nicht gespeichert, kein Training, kein Tracking, keine Werbung";
 
 "scan.title" = "Haar-Check";
@@ -117,7 +117,7 @@
 "scan.step.2" = "Schätze die Dichte je Zone …";
 "scan.step.3" = "Vergleiche mit deinem letzten Check …";
 "scan.step.4" = "Stelle deinen Pflegeplan zusammen …";
-"scan.describe" = "Optional: Was ist dir aufgefallen? (z. B. mehr Haare in der Bürste)";
+"scan.describe" = "Optional: Frage oder Beobachtung (z. B. „Sind das Schuppen?“, „Mehr Haare in der Bürste“)";
 "scan.extra.top" = "Oberkopf von oben";
 "scan.extra.top.hint" = "Kopf leicht nach vorn neigen, Handy über den Kopf halten, Scheitel wie immer.";
 "scan.extra.crown" = "Wirbel von hinten";
@@ -394,3 +394,13 @@
 "photo.delete.title" = "Dieses Foto löschen?";
 "photo.delete.hint" = "Lange auf ein Foto drücken, um nur dieses Foto zu löschen.";
 "correction.row" = "Korrigiert, zählt nicht für den Verlauf";
+"ask.title" = "Nachfragen oder ergänzen";
+"ask.question" = "Deine Frage zu diesem Ergebnis";
+"ask.question.p" = "z. B. Liegt das an meinem Haarfärben?";
+"ask.fact" = "Was Haarbild wissen sollte";
+"ask.fact.p" = "z. B. Haar war frisch gewaschen";
+"ask.answer" = "Antwort auf deine Frage";
+"ask.button" = "Nachfragen";
+"result.condition" = "Zustand der Haare";
+"result.share" = "Teilen";
+"paywall.b.free" = "Bleibt ohne Abo: 3 Checks, dein ganzer Verlauf, Zeitreise, Behandlungen und das Blatt für den Hautarzt";

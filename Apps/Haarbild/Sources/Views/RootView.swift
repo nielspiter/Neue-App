@@ -56,6 +56,7 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 HairResultView(images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
+                               canAsk: scan.canReanalyze, onAsk: scan.reanalyze,
                                onDone: scan.close, onRetake: scan.retake)
             }
         }
