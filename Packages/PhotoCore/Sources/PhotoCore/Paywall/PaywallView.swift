@@ -37,6 +37,13 @@ public struct PaywallContent: Sendable {
 
 /// Ehrliche Bezahlseite: Preis und Laufzeit gut sichtbar, Schließen-Knopf immer da,
 /// Gratis-Test genau so, wie er bei Apple eingestellt ist. Aufbau je nach `theme.layout.paywall`.
+///
+/// Feste Regeln (Messlatte A3, A4), die keine App abschalten kann:
+/// - Der groß gezeigte Preis ist immer der Betrag, den Apple abbucht. Umrechnungen ("entspricht ... pro Woche")
+///   stehen nur klein daneben.
+/// - Vorausgewählt ist das Jahres- oder Monatsabo, nie ein Wochenabo, solange es ein anderes gibt.
+/// - Mit Gratis-Test steht der Tag der ersten Abbuchung im Text unter dem Knopf.
+/// - Wer schließt, bekommt kein zweites Angebot und keinen Rabatt hinterher.
 public struct PaywallView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
@@ -63,7 +70,9 @@ public struct PaywallView: View {
 
     private var purchases: Purchases { core.purchases }
     private var selected: Product? {
-        purchases.products.first { $0.id == (selectedID ?? purchases.config.yearlyID) } ?? orderedProducts.first
+        if let selectedID, let chosen = purchases.products.first(where: { $0.id == selectedID }) { return chosen }
+        // Reihenfolge Jahr, Monat, Woche: Ein Wochenabo ist nie vorausgewählt, wenn es ein anderes gibt.
+        return orderedProducts.first
     }
     private var selectedTrialDays: Int { selected.map { purchases.trialDays(for: $0) } ?? 0 }
     /// Längster Gratis-Test unter den angebotenen Abos (für die Zeitleiste).
@@ -338,7 +347,17 @@ public struct PaywallView: View {
                 if isPurchasing {
                     ProgressView().tint(theme.onAccent)
                 } else {
-                    Text(selectedTrialDays > 0 ? L("paywall.cta.trial", selectedTrialDays) : L("paywall.cta.start"))
+                    // Der Preis steht direkt auf dem Kauf-Knopf.
+                    VStack(spacing: 2) {
+                        Text(selectedTrialDays > 0 ? L("paywall.cta.trial", selectedTrialDays) : L("paywall.cta.start"))
+                        if let selected {
+                            Text(L(selectedTrialDays > 0 ? "paywall.cta.then" : "paywall.cta.price",
+                                   selected.displayPrice, PlanRow.periodName(selected)))
+                                .font(theme.font(.caption, weight: .medium))
+                                .opacity(0.9)
+                        }
+                    }
+                    .padding(.vertical, 6)
                 }
             }
             .buttonStyle(.primary)
@@ -369,7 +388,9 @@ public struct PaywallView: View {
     private func finePrint(for product: Product) -> String {
         let period = PlanRow.periodName(product)
         if selectedTrialDays > 0 {
-            return L("paywall.fine.trial", selectedTrialDays, product.displayPrice, period)
+            let chargeDay = Calendar.current.date(byAdding: .day, value: selectedTrialDays, to: .now) ?? .now
+            return L("paywall.fine.trialDate", selectedTrialDays, chargeDay.formatted(date: .long, time: .omitted),
+                     product.displayPrice, period)
         }
         return L("paywall.fine.plain", product.displayPrice, period)
     }
