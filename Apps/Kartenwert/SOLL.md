@@ -190,6 +190,8 @@ Umgesetzt:
 - Sammlung als Liste teilen (Tabelle) ohne Abo – A17
 - Fotos mit mehreren Karten: die deutlichste Karte wird bewertet, mit Tipp (Befund Test-Strang) – P7 teilweise
 - Wochenabo gestrichen – F5
+- Runde 2 (Vorrang Platz 1): Album-Seite: weitere Karten auf dem Foto mit „einzeln / Paket / behalten“ und Summe der ganzen Seite (neues Feld `other_cards` in `cards.ts`) – P7
+- Runde 2: Beleg je Marktpreis: Link „Preis bei Scryfall / TCGdex / YGOPRODeck nachsehen“, wird mit der Karte gespeichert – A13, F2
 
 Noch offen (nächste Runde):
 - A3, A4: Bezahlseite mit geladenen Abos fotografieren

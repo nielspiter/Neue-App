@@ -61,6 +61,7 @@
 "live.none" = "No current market price found";
 "live.unsupported" = "No live price for this card";
 "live.estimateOnly" = "The value is based on the estimate.";
+"live.proof" = "Check the price on %@";
 "live.refresh" = "Refresh market price";
 "cond.centering" = "Centering";
 "cond.corners" = "Corners";
@@ -244,3 +245,13 @@
 "approx" = "approx.";
 "binder.hero.range" = "estimated %@";
 "result.value.likely" = "Most likely: approx. %@";
+
+/* Album-Seite */
+"pile.title" = "%d more cards in the photo";
+"pile.single" = "Sell on its own";
+"pile.bundle" = "Sell in a lot with similar cards";
+"pile.keep" = "Keep or give away as a collection";
+"pile.unknown" = "Value unclear";
+"pile.total" = "Whole page together";
+"pile.hint" = "The other cards are only a rough estimate. For an exact value, photograph each card on its own.";
+"pile.value" = "approx. %@";

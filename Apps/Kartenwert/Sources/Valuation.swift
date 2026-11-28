@@ -195,6 +195,34 @@ enum Valuation {
         return .bulk
     }
 
+    // MARK: Album-Seite: einzeln, Paket oder behalten (Soll Kartenwert P7)
+
+    /// Was mit einer Karte von der Album-Seite am besten passiert.
+    enum PileAdvice: String, Equatable {
+        case single, bundle, keep
+        var title: String { T("pile.\(rawValue)") }
+    }
+
+    static func pileAdvice(_ value: Double) -> PileAdvice {
+        switch tier(value) {
+        case .valuable: return .single
+        case .medium: return .bundle
+        case .bulk: return .keep
+        }
+    }
+
+    /// Brauchbare weitere Karten (mit Namen), höchster Wert zuerst.
+    static func otherCards(_ analysis: CardAnalysis) -> [OtherCard] {
+        (analysis.otherCards ?? [])
+            .filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
+            .sorted { $0.typical > $1.typical }
+    }
+
+    /// Summe der Album-Seite: Hauptkarte (pro Stück) plus alle weiteren Karten.
+    static func pageTotal(main: Double, others: [OtherCard]) -> Double {
+        main + others.reduce(0) { $0 + max(0, $1.typical) }
+    }
+
     // MARK: Ehrlicher Hinweis zum Marktpreis (Soll P2, A13)
 
     /// Was der Live-Preis genau bedeutet, oder `nil`, wenn er ohne Einschränkung zur Karte passt.

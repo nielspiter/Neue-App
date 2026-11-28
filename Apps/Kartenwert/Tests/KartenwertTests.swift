@@ -58,6 +58,15 @@ final class KartenwertTests: XCTestCase {
         XCTAssertEqual(LivePrices.parseTCGdex(tcgdex, foil: false), 2.5)
         XCTAssertEqual(LivePrices.parseTCGdex(tcgdex, foil: true), 9.9)
 
+        // Beleg-Links: nur https, YGOPRODeck nur bei eindeutigem Treffer.
+        let withLink = Data(#"{"prices":{"eur":"1.20"},"scryfall_uri":"https://scryfall.com/card/lea/161/fireball"}"#.utf8)
+        XCTAssertEqual(LivePrices.scryfallLink(withLink)?.host, "scryfall.com")
+        XCTAssertNil(LivePrices.scryfallLink(Data(#"{"scryfall_uri":"http://x.example/a"}"#.utf8)))
+        let ygo = Data(#"{"data":[{"ygoprodeck_url":"https://ygoprodeck.com/card/dark-magician-4003","card_prices":[{"cardmarket_price":"0.50"}]}]}"#.utf8)
+        XCTAssertEqual(LivePrices.ygoLink(ygo)?.host, "ygoprodeck.com")
+        XCTAssertEqual(LivePrices.parseYGOPRODeck(ygo), 0.5)
+        XCTAssertEqual(LivePrices.tcgdexLink(id: "sv03-223")?.absoluteString, "https://api.tcgdex.net/v2/en/cards/sv03%2D223")
+
         let ygo = Data(#"{"data":[{"name":"X","card_prices":[{"cardmarket_price":"0.35","tcgplayer_price":"0.20"}]}]}"#.utf8)
         XCTAssertEqual(LivePrices.parseYGOPRODeck(ygo), 0.35)
         XCTAssertNil(LivePrices.parseYGOPRODeck(Data("{}".utf8)))
@@ -182,5 +191,29 @@ final class KartenwertTests: XCTestCase {
         let total = Valuation.summary(of: [card]).totalValue
         XCTAssertLessThanOrEqual(range.low, total + 0.001)
         XCTAssertGreaterThanOrEqual(range.high, total - 0.001)
+    }
+
+    func testAlbumPageAdviceAndTotal() throws {
+        XCTAssertEqual(Valuation.pileAdvice(25), .single)
+        XCTAssertEqual(Valuation.pileAdvice(3), .bundle)
+        XCTAssertEqual(Valuation.pileAdvice(0.1), .keep)
+        var analysis = try demo()
+        analysis.otherCards = [
+            OtherCard(name: "Pikachu", setName: "", number: "", typical: 1.5),
+            OtherCard(name: " ", setName: "X", number: "1", typical: 99),
+            OtherCard(name: "Glurak", setName: "Basis", number: "4/102", typical: 40),
+        ]
+        let others = Valuation.otherCards(analysis)
+        XCTAssertEqual(others.map(\.name), ["Glurak", "Pikachu"])
+        XCTAssertEqual(Valuation.pageTotal(main: 10, others: others), 51.5, accuracy: 0.001)
+        XCTAssertEqual(others[0].label, "Glurak · Basis · 4/102")
+    }
+
+    func testOldAnswersWithoutOtherCardsStillDecode() throws {
+        let analysis = try demo()
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(analysis)) as? [String: Any])
+        json.removeValue(forKey: "other_cards")
+        let decoded = try JSONDecoder().decode(CardAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertTrue(Valuation.otherCards(decoded).isEmpty)
     }
 }

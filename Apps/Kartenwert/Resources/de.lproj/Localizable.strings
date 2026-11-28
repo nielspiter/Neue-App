@@ -61,6 +61,7 @@
 "live.none" = "Kein aktueller Marktpreis gefunden";
 "live.unsupported" = "Für diese Karte gibt es keinen Live-Preis";
 "live.estimateOnly" = "Der Wert beruht auf der Schätzung.";
+"live.proof" = "Preis bei %@ nachsehen";
 "live.refresh" = "Marktpreis aktualisieren";
 "cond.centering" = "Zentrierung";
 "cond.corners" = "Ecken";
@@ -244,3 +245,13 @@
 "approx" = "ca.";
 "binder.hero.range" = "geschätzt %@";
 "result.value.likely" = "Am wahrscheinlichsten: ca. %@";
+
+/* Album-Seite */
+"pile.title" = "Noch %d Karten auf dem Foto";
+"pile.single" = "Einzeln verkaufen";
+"pile.bundle" = "Im Paket mit ähnlichen Karten";
+"pile.keep" = "Behalten oder als Sammlung abgeben";
+"pile.unknown" = "Wert unklar";
+"pile.total" = "Ganze Seite zusammen";
+"pile.hint" = "Die weiteren Karten sind nur grob geschätzt. Für einen genauen Wert jede Karte einzeln fotografieren.";
+"pile.value" = "ca. %@";
