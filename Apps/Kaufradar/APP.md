@@ -11,7 +11,7 @@ Menschen, die günstig kaufen und mit Gewinn weiterverkaufen.
 | Ordner / Anzeigename | `Apps/Kaufradar` / „Kaufradar“ |
 | Bundle-ID | `com.nielspiter.kaufradar` |
 | Proxy-ID | `bargain` (`proxy/src/recipes/bargain.ts`) |
-| Abos | `kaufradar.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `kaufradar.premium.monthly` (4,99 €), `kaufradar.premium.weekly` (1,99 €) |
+| Abos | `kaufradar.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `kaufradar.premium.monthly` (4,99 €); bewusst kein Wochenabo |
 | Gratis | 3 Prüfungen |
 | Aufbau | Menü schwebend, Fragebogen mit Balken, Zeilen, mittig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Ringen, Eck-Rahmen, Fahrplan als Karten, Karten umrandet, Knöpfe abgerundet einfarbig, Hintergrund getönt, Schrift rund/fett |
 | Farben | Olivgrün `#4F7F0A`, Gold `#E3A008` |
@@ -44,5 +44,7 @@ Menschen, die günstig kaufen und mit Gewinn weiterverkaufen.
 - Preise beruhen auf dem Wissen der KI, nicht auf Live-Daten der Marktplätze.
 
 ## Wünsche an den Kern
-- Keine. (Eigene Lösung: Angebote werden nach unten gerundet, `Deal.roundDown`, damit ein Vorschlag nie über dem
-  Marktwert liegt; `Money.roundedToFriendly` rundet kaufmännisch.)
+- Eigene Lösung: Angebote werden nach unten gerundet, `Deal.roundDown`, damit ein Vorschlag nie über dem
+  Marktwert liegt; `Money.roundedToFriendly` rundet kaufmännisch.
+- Für die Feinschliff-Runde (siehe `SOLL.md`): Zustimmungs-Bildschirm vor dem ersten Foto (Messlatte A21),
+  Abbuchungstag auf der Bezahlseite (A3), Mindestwartezeit im Analyse-Ablauf abschaltbar (A5).

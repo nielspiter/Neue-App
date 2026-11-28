@@ -59,7 +59,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "kaufradar.premium.yearly",
             monthlyID: "kaufradar.premium.monthly",
-            weeklyID: "kaufradar.premium.weekly",
             trialDays: 3
         ),
         legal: LegalLinks(

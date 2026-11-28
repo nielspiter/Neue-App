@@ -30,6 +30,7 @@ export const recipe: AnalysisRecipe = {
       source: oneOf("price_tag", "listing", "description", "none"),
     }),
     market: priceEstimateSchema,
+    price_reason: str,
     new_price: num,
     resale: marketQuotesSchema(...MARKETS),
     best_resale_market: oneOf(...MARKETS),
@@ -49,6 +50,7 @@ What to return:
 - condition.grade from what is visible; visible_issues lists every visible defect (scratches, missing parts, stains, cracks, rust, worn edges). In a listing screenshot, use what the listing shows.
 - seen_price: the asking price if it is visible on a price tag or in the listing, or written in the buyer's note. amount 0 and source "none" if there is none. If the price is "VB"/"or best offer", still give the number. currency as ISO code.
 - market: the realistic SECOND-HAND value of this item in its visible condition (what private buyers actually pay), not the asking price you saw and not the new price. Do not let the seen asking price anchor your estimate.
+- price_reason: one short sentence WHY the market value is in this range (e.g. "Modell von 2020, Nachfolger drückt die Preise, guter Zustand"). No invented sales data.
 - new_price: approximate current new price in a normal shop, 0 if unknown or not sold new anymore.
 - resale: exactly one entry for each of ${MARKETS.join(", ")}: what the buyer could get when reselling it there as a private seller. sell_days is your estimate for the typical price. note: one short sentence why this marketplace fits or not for this item.
 - best_resale_market: where reselling this item works best.

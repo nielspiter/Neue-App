@@ -10,6 +10,7 @@ struct BargainAnalysis: Codable, Equatable {
     var condition: OfferCondition
     var seenPrice: SeenPrice
     var market: PriceEstimate
+    var priceReason: String
     var newPrice: Double
     var resale: [MarketQuote]
     var bestResaleMarket: String
@@ -21,7 +22,7 @@ struct BargainAnalysis: Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case isItem = "is_item", item, identificationConfidence = "identification_confidence", condition
-        case seenPrice = "seen_price", market, newPrice = "new_price", resale, bestResaleMarket = "best_resale_market"
+        case seenPrice = "seen_price", market, priceReason = "price_reason", newPrice = "new_price", resale, bestResaleMarket = "best_resale_market"
         case hagglePoints = "haggle_points", checks, redFlags = "red_flags", searchQuery = "search_query", note
     }
 
@@ -29,6 +30,11 @@ struct BargainAnalysis: Codable, Equatable {
     var isUsable: Bool { isItem && !market.isZero }
 
     var currency: String { market.normalized.currency }
+
+    /// Sicherheit der Erkennung in Worten: "high", "medium" oder "low".
+    var confidenceTitle: String {
+        T("confidence.\(["high", "medium", "low"].contains(identificationConfidence) ? identificationConfidence : "medium")")
+    }
 
     /// Suchbegriff für die Links zum Nachprüfen.
     var query: String { searchQuery.isEmpty ? item.title : searchQuery }

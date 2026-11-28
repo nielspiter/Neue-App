@@ -145,7 +145,7 @@ struct CheckResultView: View {
     private var facts: [String] {
         var list = [analysis.condition.title]
         if !analysis.item.category.isEmpty { list.append(analysis.item.category) }
-        if analysis.identificationConfidence == "low" { list.append(T("result.unsure")) }
+        list.append(T("result.confidence", analysis.confidenceTitle))
         return list
     }
 
@@ -210,6 +210,11 @@ struct CheckResultView: View {
                 }
                 Text(verdict.advice).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
                 DealMeter(market: analysis.market, asking: asking)
+                if !analysis.priceReason.isEmpty {
+                    Label(T("result.reason", analysis.priceReason), systemImage: "text.magnifyingglass")
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if asking > 0 {
                     let diff = Deal.savings(price: asking, market: analysis.market)
                     Label(diff >= 0
