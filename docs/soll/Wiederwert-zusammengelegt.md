@@ -1,8 +1,9 @@
-# Bauvorgabe: Verkaufsklar als eine App für Verkaufen und Kaufen (Zusammenlegung)
+# Bauvorgabe: Wiederwert als eine App für Verkaufen und Kaufen (Zusammenlegung)
 
 Stand 2026-11-28 · Entscheidung des Inhabers: Wiederwert, Verkaufsklar und Kaufradar werden **eine** App. Träger ist
-Verkaufsklar. Diese Vorgabe ergänzt die bestehenden `SOLL.md` von Verkaufsklar und Wiederwert und `docs/soll/Kaufradar.md`;
-der App-Strang führt sie nach `docs/SOLL_VORLAGE.md` (Fassung 3.0) zu einem `Apps/Verkaufsklar/SOLL.md` zusammen.
+Wiederwert (geändert am selben Abend: Laut `docs/ZAHLUNGSBEREITSCHAFT.md` ist nur für die Wertschätzung belegt, dass
+Menschen zahlen; Inserate gibt es kostenlos. Die Wertschätzung führt, das Inserat ist Zugabe). Diese Vorgabe ergänzt die bestehenden `SOLL.md` von Verkaufsklar und Wiederwert und `docs/soll/Kaufradar.md`;
+der App-Strang führt sie nach `docs/SOLL_VORLAGE.md` (Fassung 3.0) zu einem `Apps/Wiederwert/SOLL.md` zusammen.
 Nichts wird gelöscht: Rezepte und Bausteine der beiden anderen Apps werden übernommen.
 
 ## Anspruch
@@ -14,7 +15,7 @@ Kleinanzeigen (nur dort), ChatGPT mit Foto (kostenlos, ohne Mängel-Abfrage und 
 ## Drei Bereiche, ein Ablauf
 1. **Wert** (aus Wiederwert): Foto, Rückfragen zu Marke, Zustand, Größe; Preisspanne statt einer Zahl, mit Begründung
    und Hinweis, woran die Spanne hängt. Kleidung bleibt der stärkste Fall, andere Dinge sind erlaubt.
-2. **Inserat** (Verkaufsklar): aus demselben Foto Titel und Text je Plattform, vorher Mängel-Abfrage; kopieren und
+2. **Inserat** (aus Verkaufsklar): aus demselben Foto Titel und Text je Plattform, vorher Mängel-Abfrage; kopieren und
    teilen. Der Preis aus Bereich 1 wird übernommen, nicht neu geschätzt.
 3. **Angebot prüfen** (aus Kaufradar): Bildschirmfoto oder Foto eines fremden Angebots; Einschätzung „günstig, üblich,
    teuer“ als Spanne, Fragen an den Verkäufer, Warnzeichen für Betrug. Kein Urteil „Fälschung“ oder „echt“.
@@ -34,5 +35,5 @@ Alternative kostenlos. Deshalb: mehrere Gratis-Vorgänge, Abo nur für Vielverk�
 (z. B. 20 Vorgänge) prüfen. Belegstärke siehe `docs/ZAHLUNGSBEREITSCHAFT.md`.
 
 ## Was wegfällt
-Eigene Symbole, Store-Einträge und Bezahlseiten von Wiederwert und Kaufradar. Der Name der App bleibt Verkaufsklar;
+Eigene Symbole, Store-Einträge und Bezahlseiten von Verkaufsklar und Kaufradar. Der Name der App bleibt Wiederwert;
 ob der Store-Untertitel „verkaufen und kaufen“ nennt, entscheidet der App-Strang.

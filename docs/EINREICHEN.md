@@ -49,14 +49,27 @@ zum Teil wörtlich geladen). Vor der ersten Einreichung die Abschnitte 4.2, 4.3 
 
 Folge der Zusammenlegungen: aus 30 würden 27 Apps (Verkaufen 3 zu 1, Werte 2 zu 1). Die Arbeit an den zusammengelegten
 Apps geht nicht verloren, sie wird zu Bereichen einer App. **Entschieden vom Inhaber am 28.11.2026: beide Gruppen werden zusammengelegt.** Träger-Apps (Vorschlag des
-Messlatten-Strangs): *Verkaufsklar* nimmt Wertschätzung (aus Wiederwert) und Angebots-Prüfung (aus Kaufradar) als
-Bereiche auf; *Fundwert* nimmt Möbel (aus Möbelwert) als Bereich auf. Die nicht mehr eigenständigen Apps werden nicht
+Messlatten-Strangs): *Wiederwert* führt mit der Wertschätzung und nimmt Inserat (aus Verkaufsklar) und Angebots-Prüfung (aus
+Kaufradar) als Bereiche auf (laut Rangliste zahlen Menschen für die Wertschätzung, Inserate gibt es kostenlos); *Fundwert* nimmt Möbel (aus Möbelwert) als Bereich auf. Die nicht mehr eigenständigen Apps werden nicht
 eingereicht; ihr Code und ihre Rezepte werden übernommen, nichts wird gelöscht.
 
-## Reihenfolge
+## Reihenfolge (vorläufig, Stand 28.11.2026)
 
-Die genaue Reihenfolge folgt aus drei Dingen: Freigabe nach Messlatte, Rang in `docs/ZAHLUNGSBEREITSCHAFT.md` und
-Abstand innerhalb der Gruppen. Grundmuster: zuerst Einzelstücke mit niedrigem Risiko und ohne Gesundheits- oder
-Rechtsfragen, dann je Gruppe die stärkste App, Apps mit Rechtsfragen (Entdeckerfuchs, Formwerk, GainPlate,
-Bauchgefühl, Spurenfrei, Pfotencheck) erst nach deren Klärung. Die Liste wird hier eingetragen, sobald die Rangliste
-steht.
+Aus Rang in `docs/ZAHLUNGSBEREITSCHAFT.md`, Ähnlichkeits-Gruppe und offenen Rechtsfragen. Voraussetzung bleibt in
+jedem Fall die Freigabe nach `docs/MESSLATTE.md`; wer sie nicht hat, rückt nach hinten.
+
+| Schritt | App | Warum an dieser Stelle |
+| --- | --- | --- |
+| 1, allein | Kartenwert | starker Beleg, eigene Zielgruppe, keine Gesundheits- oder Rechtsfrage |
+| 2 | Fundwert (mit Möbeln) | starker Beleg; Abstand zu Kartenwert durch anderes Motiv und Ergebnis |
+| 3 | Fangbuch | bester deutscher Beleg nach GainPlate; braucht geprüfte Regel-Tabelle |
+| 4 | Wiederwert (mit Inserat und Angebots-Prüfung) | mittlerer Beleg; mindestens drei Wochen nach Kartenwert |
+| 5 | Rasenrat | mittlerer Beleg, Einzelstück |
+| 6 | Rotstift | mittlerer Beleg, Einzelstück |
+| 7 | GainPlate | stärkster Beleg, aber erst nach Klärung der Fragen zu Alter und Essstörungs-Schutz |
+| 8 bis 12 | Farbsaison, Leichtraum, Stilfaden, Zutatenklar, Habgut | mittlere Belege, verschiedene Gruppen |
+| danach | Bauchgefühl, Spurenfrei, Formwerk, Ketoblick, Haarbild | mittlere Belege, aber Gesundheit oder Körper: erst nach Rechtsklärung, mit Abstand in der Gruppe |
+| zuletzt | Briefklar, Wandklar, Handfest, Grünteller, Haltungscheck, Pfotencheck, Menüwahl, Lächelcheck, Entdeckerfuchs, Restlos | dünne Belege; erst einreichen, wenn eine Prüfung mit Menschen oder ein kleineres Versprechen sie trägt. Restlos hat einen Gegenbeleg (gibt es kostenlos) und braucht ein neues Konzept oder wird zurückgestellt |
+
+Zahlmodell: Für rund die Hälfte der Apps passt Einmalkauf oder Paket besser als ein Abo (seltener Anlass). Der Kern
+kann bisher nur Abos; Auftrag an den Kern-Strang.
