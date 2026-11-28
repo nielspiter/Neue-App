@@ -1,0 +1,164 @@
+{
+ "foto": {
+  "title": "File:Couch-furniture-living-room-sofa (24300293356).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Couch-furniture-living-room-sofa_(24300293356).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Couch-furniture-living-room-sofa_%2824300293356%29.jpg/1280px-Couch-furniture-living-room-sofa_%2824300293356%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Schwarzes Ledersofa 3-Sitzer",
+   "brand": "",
+   "model": "",
+   "kind": "furniture",
+   "condition": "good",
+   "condition_note": "Das Sofa wirkt gebraucht, aber insgesamt gepflegt und ohne klar erkennbare schwere Schäden auf dem Foto.",
+   "details": [
+    {
+     "label": "Farbe",
+     "value": "Schwarz"
+    },
+    {
+     "label": "Material",
+     "value": "Leder bzw. Lederoptik"
+    },
+    {
+     "label": "Typ",
+     "value": "3-Sitzer Sofa"
+    },
+    {
+     "label": "Polsterung",
+     "value": "Gesteppte Rückenlehne"
+    },
+    {
+     "label": "Stil",
+     "value": "Modern"
+    }
+   ],
+   "flaws": [],
+   "included": [
+    "Sofa"
+   ]
+  },
+  "price": {
+   "low": 120,
+   "typical": 180,
+   "high": 260,
+   "currency": "EUR"
+  },
+  "asking_price": 199,
+  "min_price": 120,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 110,
+    "typical": 160,
+    "high": 220,
+    "sell_days": 21,
+    "note": "Für Möbel nur mit Abholung und eher eingeschränkter Käufergruppe."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 120,
+    "typical": 180,
+    "high": 260,
+    "sell_days": 10,
+    "note": "Beste Plattform für größere Möbelstücke mit lokaler Abholung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 100,
+    "typical": 150,
+    "high": 220,
+    "sell_days": 28,
+    "note": "Auf eBay möglich, aber wegen Größe meist weniger praktisch als lokal."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "Schwarzes Ledersofa 3-Sitzer",
+    "description": "Schwarzes Sofa mit gesteppter Rückenlehne.\nEs wirkt insgesamt gepflegt und ist ein schöner Blickfang für Wohnzimmer oder Arbeitszimmer.\nNur Abholung wegen der Größe.\nZustand: gebraucht, gut.",
+    "category": "Home > Möbel > Sofas & Sessel",
+    "condition_label": "Gut",
+    "keywords": [
+     "sofa",
+     "ledersofa",
+     "3sitzer",
+     "schwarz",
+     "wohnzimmer"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Schwarzes Ledersofa 3-Sitzer, gepflegt",
+    "description": "Verkaufe ein schwarzes 3-Sitzer-Sofa mit gesteppter Rückenlehne.\nZustand: gebraucht, insgesamt gepflegt. Auf dem Foto sind keine klaren schweren Schäden erkennbar.\nInklusive: Sofa.\nNur Abholung wegen Größe und Gewicht.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haus & Garten > Möbel > Sofas & Couches",
+    "condition_label": "Gut",
+    "keywords": [
+     "Sofa",
+     "Ledersofa",
+     "3-Sitzer",
+     "schwarz",
+     "Abholung"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "ok",
+    "title": "Schwarzes ledersofa 3-sitzer, gepolstert, gebraucht",
+    "description": "Schwarzes Sofa mit gesteppter Rückenlehne.\nZustand: gebraucht, insgesamt gepflegt. Auf dem Foto sind keine klaren schweren Schäden erkennbar.\nDetails: 3-Sitzer, schwarz, Leder bzw. Lederoptik, moderne Optik.\nLieferumfang: Sofa.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Möbel & Wohnen > Sofas, Sessel & Liegen > Sofas",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Sofa",
+     "Ledersofa",
+     "3-Sitzer",
+     "schwarz",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 55,
+   "packing_tip": "Vor dem Transport die Kissenflächen mit Decken schützen und für zwei Personen oder mehr tragen lassen."
+  },
+  "photo_check": {
+   "score": 52,
+   "good": [
+    "Das Sofa ist groß und gut erkennbar fotografiert.",
+    "Die Farbe und Polsterstruktur sind sichtbar."
+   ],
+   "missing": [
+    "Foto von Vorderseite in voller Länge",
+    "Nahaufnahme möglicher Gebrauchsspuren",
+    "Foto der Rückseite und Unterseite"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist das Sofa aus echtem Leder?",
+    "answer": "Das lässt sich auf dem Foto nicht sicher erkennen. Ich schaue gern nach und melde mich."
+   },
+   {
+    "question": "Gibt es Flecken, Risse oder Löcher?",
+    "answer": "Auf dem Foto sind keine klaren schweren Schäden zu sehen. Für Details schaue ich gern nochmal nach."
+   },
+   {
+    "question": "Kann das Sofa geliefert werden?",
+    "answer": "Aktuell ist nur Abholung vorgesehen."
+   },
+   {
+    "question": "Wie schwer ist das Sofa?",
+    "answer": "Das kann ich nicht sicher sagen, es ist aber ein größeres Möbelstück. Ich schaue gern nach, wenn gewünscht."
+   }
+  ],
+  "search_query": "schwarzes Ledersofa 3-Sitzer",
+  "note": "Marke und Material sind auf dem Foto nicht eindeutig erkennbar, daher konservativ bepreist."
+ }
+}

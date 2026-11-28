@@ -1,0 +1,82 @@
+{
+ "foto": {
+  "title": "File:Trading cards vending machine.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Trading_cards_vending_machine.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Trading_cards_vending_machine.jpg/1280px-Trading_cards_vending_machine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [],
+   "summary": "Auf dem Bild ist kein einzelnes Sammel-/Trading-Card-Objekt erkennbar, sondern ein Automat mit mehreren Produkten."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine einzelne Karte identifiziert werden kann."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine einzelne Karte identifiziert werden kann."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht zutreffend, da keine einzelne Karte identifiziert werden kann."
+   }
+  ],
+  "best_market": "cardmarket",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine einzelne Karte erkennbar, daher keine sinnvolle Grading-Schätzung."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Karte sichtbar, daher keine Echtheitsprüfung möglich."
+  },
+  "care_tips": [
+   "Bitte ein einzelnes Kartenfoto von Vorder- und Rückseite hochladen.",
+   "Für eine genaue Einschätzung die Karte gerade und nah aufnehmen.",
+   "Zusätzlich die Ecken und Kanten im Close-up zeigen."
+  ],
+  "search_query": "",
+  "note": "Das Foto zeigt einen Verkaufsautomaten im Einkaufszentrum, keine einzelne Trading Card."
+ }
+}

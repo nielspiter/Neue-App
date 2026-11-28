@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:A pair of white shoes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_pair_of_white_shoes.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/A_pair_of_white_shoes.jpg/1280px-A_pair_of_white_shoes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Weiße Low-Top Sneaker",
+   "brand": "",
+   "category": "Sneaker",
+   "size": "",
+   "color": "Weiß/Schwarz",
+   "material": "Kunstleder/Textil",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "leichte Verschmutzungen an Obermaterial und Sohle",
+    "Verknotete/unsauber gebundene Schnürsenkel"
+   ],
+   "summary": "Insgesamt in gutem gebrauchten Zustand. Die Marke ist nicht erkennbar, daher nur vorsichtig geschätzt."
+  },
+  "price": {
+   "low": 8,
+   "typical": 15,
+   "high": 25,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 10,
+    "typical": 16,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Gut für günstige Sneaker und schnelle Verkäufe an private Käufer."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 8,
+    "typical": 14,
+    "high": 20,
+    "sell_days": 10,
+    "note": "Lokal oft schneller verkaufbar, aber mit mehr Preisverhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 10,
+    "typical": 15,
+    "high": 22,
+    "sell_days": 21,
+    "note": "Möglich, aber ohne erkennbare Marke meist etwas langsamer."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Weiße Low-Top Sneaker Gr. ",
+   "description": "Weiße Low-Top Sneaker in gebrauchten, gutem Zustand. Größe ist auf den Fotos nicht erkennbar, bitte dem Etikett entnehmen. Obermaterial in Weiß, innen Schwarz. Leichte Verschmutzungen an Obermaterial und Sohle, Schnürsenkel etwas unordentlich. Privatverkauf.",
+   "hashtags": [
+    "sneaker",
+    "weiß",
+    "lowtop",
+    "unisex",
+    "schuhe"
+   ]
+  },
+  "tips": [
+   "Die Größe vom Etikett fotografieren, das erhöht die Chancen deutlich.",
+   "Sohle und Obermaterial reinigen, dann wirkt das Paar sofort wertiger.",
+   "Mit guter Tageslicht-Fotografie und seitlichen Bildern einstellen."
+  ],
+  "search_query": "weiße Sneaker low top",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

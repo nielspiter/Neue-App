@@ -1,0 +1,119 @@
+{
+ "foto": {
+  "title": "File:Person making coffee with an espresso machine in a kitchen setting.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Person_making_coffee_with_an_espresso_machine_in_a_kitchen_setting.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Person_making_coffee_with_an_espresso_machine_in_a_kitchen_setting.jpg/1280px-Person_making_coffee_with_an_espresso_machine_in_a_kitchen_setting.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist nur eine Kaffeemaschine in einer Nutzungsszene zu sehen, aber kein konkretes Verkaufsobjekt mit prüfbaren Details oder Typenschild.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein eindeutig erkennbares Verkaufsobjekt und keine belastbaren Produktdetails."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein eindeutig erkennbares Verkaufsobjekt und keine belastbaren Produktdetails."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein eindeutig erkennbares Verkaufsobjekt und keine belastbaren Produktdetails."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein klar abgrenzbares Verkaufsobjekt erkennbar.\nBitte lade Fotos des konkreten Artikels, des Typenschilds und eventueller Mängel hoch.\nZustand: nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Bild ist kein eindeutig identifizierbarer Verkaufsgegenstand zu sehen.\nBitte ergänze klare Fotos des Artikels, des Typenschilds und der Zubehörteile.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein eindeutig identifizierbarer Verkaufsartikel erkennbar.\nZustand:\nNicht beurteilbar.\nDetails:\nBitte weitere Fotos vom konkreten Artikel und vom Typenschild ergänzen.\nLieferumfang:\nNicht erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstige",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Ohne klar erkennbaren Artikel ist keine sinnvolle Verpackungsempfehlung möglich."
+  },
+  "photo_check": {
+   "score": 5,
+   "good": [
+    "Gute, helle Nutzungsszene",
+    "Motiv ist scharf aufgenommen"
+   ],
+   "missing": [
+    "Foto des konkreten Artikels komplett von vorne",
+    "Typenschild oder Modellnummer",
+    "Fotos von eventuellen Kratzern oder Schäden"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Welches Modell ist das genau?",
+    "answer": "Das kann ich anhand dieses Fotos nicht sicher sagen. Ich schaue gern auf dem Typenschild nach und melde mich."
+   },
+   {
+    "question": "Ist Zubehör dabei?",
+    "answer": "Auf dem Foto ist kein Zubehör eindeutig erkennbar. Ich prüfe das gern und ergänze es."
+   },
+   {
+    "question": "Gibt es Mängel oder Defekte?",
+    "answer": "Das ist auf diesem Bild nicht beurteilbar. Ich schaue es mir gern noch einmal genau an."
+   }
+  ],
+  "search_query": "Philips Kaffeemaschine",
+  "note": "Auf dem Bild ist nur eine Kaffeemaschine in Benutzung zu sehen, aber kein eindeutig bestimmbares Verkaufsobjekt."
+ }
+}

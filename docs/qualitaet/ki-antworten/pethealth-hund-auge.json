@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Dog eye makro.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dog_eye_makro.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Dog_eye_makro.jpg/1280px-Dog_eye_makro.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "cat",
+  "area_seen": "eye",
+  "photo_quality": "good",
+  "urgency": "today",
+  "urgency_reason": "Das Auge wirkt auffällig getrübt und das Auge sollte heute tierärztlich beurteilt werden.",
+  "headline": "Auge mit auffälliger Trübung",
+  "observations": [
+   "Zu sehen ist ein sehr nahes Foto eines Katzenauges.",
+   "Die Hornhaut wirkt glänzend, aber im Inneren sieht man eine deutliche bräunliche Verfärbung.",
+   "Am Rand ist etwas Rötung zu sehen.",
+   "Ich sehe in diesem Bild keine offene Wunde."
+  ],
+  "possible_causes": [
+   {
+    "name": "Veränderung im Auge",
+    "likelihood": "possible",
+    "explanation": "Die Trübung oder Verfärbung könnte zu einer Erkrankung im Auge passen."
+   },
+   {
+    "name": "Entzündung oder Reizung",
+    "likelihood": "possible",
+    "explanation": "Rötung und ein auffälliger Augeneindruck können bei Reizung oder Entzündung vorkommen."
+   },
+   {
+    "name": "Verletzung",
+    "likelihood": "less_likely",
+    "explanation": "Auch eine frühere Verletzung könnte so aussehen, das lässt sich aus dem Foto nicht sicher sagen."
+   }
+  ],
+  "warning_signs": [
+   "Das Auge wird zugedrückt oder bleibt geschlossen.",
+   "Es gibt Ausfluss, starke Rötung oder das Tier reibt daran.",
+   "Die Trübung nimmt zu oder das Auge wirkt schmerzhaft.",
+   "Das Tier wirkt matt oder frisst schlechter."
+  ],
+  "until_vet": [
+   "Lass dein Tier das Auge nicht reiben, wenn möglich mit Halskragen.",
+   "Halte es ruhig und drinnen.",
+   "Mache heute und morgen ein Foto im gleichen Licht.",
+   "Beobachte, ob das Auge offen bleibt und ob Ausfluss dazukommt."
+  ],
+  "vet_questions": [
+   "Seit wann ist die Trübung da und hat sie sich verändert?",
+   "Wirkt das Auge schmerzhaft oder sieht dein Tier schlechter?",
+   "Gab es einen Stoß, Kratzer oder Kontakt mit etwas Reizendem?"
+  ],
+  "follow_up_days": 1,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Nur das Auge ist zu sehen; ich kann das Umfeld und beide Augen nicht vergleichen."
+ }
+}

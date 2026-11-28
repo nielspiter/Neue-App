@@ -1,0 +1,87 @@
+{
+ "foto": {
+  "title": "File:Branch Rickey (1914 baseball card).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Branch_Rickey_(1914_baseball_card).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/20/Branch_Rickey_%281914_baseball_card%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "RICEY? St. Louis - American",
+   "name_en": "Rickey, St. Louis - Americans",
+   "game": "sports",
+   "set_name": "Cracker Jack Ball Players",
+   "set_code": "Cracker Jack",
+   "number": "",
+   "rarity": "Base",
+   "variant": "",
+   "language": "English",
+   "year": "1915"
+  },
+  "identification_confidence": "medium",
+  "condition": {
+   "grade": "good",
+   "centering": 5,
+   "corners": 3,
+   "edges": 3,
+   "surface": 4,
+   "flaws": [
+    "starke Alterung",
+    "deutliche Kanten- und Eckabnutzung",
+    "mögliche Verschmutzung/Farbabrieb",
+    "Bild unscharf bzw. kleine Details schwer erkennbar"
+   ],
+   "summary": "Das Motiv wirkt wie die Cracker Jack Karte von Rickey, aber die Aufnahme ist zu klein, um Name und Detailzustand sicher zu bestätigen."
+  },
+  "price": {
+   "low": 1500,
+   "typical": 3000,
+   "high": 6000,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für alte Sportkarten in dieser Seltenheit in Europa kaum der Hauptmarkt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 1500,
+    "typical": 3000,
+    "high": 6000,
+    "sell_days": 60,
+    "note": "Am besten geeignet für seltene Vintage-Sportkarten mit internationaler Nachfrage."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 1200,
+    "typical": 2500,
+    "high": 5000,
+    "sell_days": 90,
+    "note": "Lokaler Verkauf meist unter eBay-Niveau, aber für Sammler in Deutschland erreichbar."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "PSA 2–3",
+   "graded_value": 0,
+   "reason": "Bei der sichtbaren Abnutzung ist eine hohe Grading-Stufe unwahrscheinlich; ohne sichere Echtheits- und Zustandsprüfung ist das nur grob schätzbar."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Bitte Druckbild, Kartonstärke und Rückseite mit Originalen vergleichen; bei solchen Vintage-Karten sind Reprints/Fälschungen möglich."
+  },
+  "care_tips": [
+   "Nur in eine säurefreie Hülle und ein passendes Toploader-Format legen.",
+   "Nicht reinigen oder biegen; der historische Zustand ist wertrelevant.",
+   "Rückseite und Maße vor dem Verkauf dokumentieren."
+  ],
+  "search_query": "Cracker Jack Rickey 1915",
+  "note": "Die Identifikation ist wegen der kleinen, unscharfen Aufnahme nur annähernd sicher."
+ }
+}

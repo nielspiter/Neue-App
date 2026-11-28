@@ -1,0 +1,48 @@
+{
+ "foto": {
+  "title": "File:Damaged plaster (Amal Kumar via Poly Haven).png",
+  "page": "https://commons.wikimedia.org/wiki/File:Damaged_plaster_(Amal_Kumar_via_Poly_Haven).png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Damaged_plaster_%28Amal_Kumar_via_Poly_Haven%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_home_issue": false,
+  "issue": {
+   "title": "",
+   "category": "other",
+   "summary": "",
+   "likely_cause": ""
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "",
+  "pro_cost": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "pro_hours": 0,
+  "cost_parts": [],
+  "diy": {
+   "verdict": "easy",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "",
+  "questions_for_pro": [],
+  "confidence": "low",
+  "note": "Das Bild zeigt keinen klar erkennbaren Haus-/Wohnungsdefekt, sondern wirkt wie ein gerendertes oder texturiertes Objekt ohne eindeutigen Schadenskontext."
+ }
+}

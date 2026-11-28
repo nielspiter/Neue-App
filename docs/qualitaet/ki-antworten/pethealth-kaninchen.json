@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Heimtier 004 2023 08 26.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Heimtier_004_2023_08_26.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Heimtier_004_2023_08_26.jpg/1280px-Heimtier_004_2023_08_26.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "rabbit",
+  "area_seen": "figure",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe einen wachen, sitzenden Kaninchenkörper ohne klare Notfallzeichen.",
+  "headline": "Wach wirkendes Kaninchen in normaler Haltung",
+  "observations": [
+   "Das Kaninchen sitzt ruhig und wirkt aufmerksam.",
+   "Das Fell sieht insgesamt sauber und dicht aus.",
+   "Ich sehe keine offene Wunde, keine starke Schwellung und keine auffällige Augen- oder Ohrenlage.",
+   "Die Körperform wirkt etwas rund, aber aus einem einzelnen Foto ist das nur grob beurteilbar."
+  ],
+  "possible_causes": [
+   {
+    "name": "normale Körperform",
+    "likelihood": "likely",
+    "explanation": "Auf dem Foto wirkt das Kaninchen insgesamt stabil und unauffällig."
+   },
+   {
+    "name": "leichtes Übergewicht",
+    "likelihood": "possible",
+    "explanation": "Die Körperform wirkt etwas rund, das kann aber auch Haltung oder Fell sein."
+   },
+   {
+    "name": "normales Fell mit Farbzeichnung",
+    "likelihood": "possible",
+    "explanation": "Die ungleichmäßigen braun-weißen Flächen sehen nach normaler Zeichnung aus."
+   }
+  ],
+  "warning_signs": [
+   "Es frisst deutlich weniger oder gar nicht.",
+   "Es sitzt apathisch, ist sehr still oder reagiert kaum.",
+   "Der Bauch wird hart oder aufgebläht.",
+   "Es gibt Atemprobleme, Kopf schief halten oder plötzliche Schwäche."
+  ],
+  "until_vet": [
+   "Beobachte, ob es normal frisst, trinkt und Kot absetzt.",
+   "Mache in ein paar Tagen ein neues Foto im gleichen Licht und von der Seite.",
+   "Achte darauf, dass es ruhig bleibt und genug frisches Futter hat.",
+   "Wenn du Veränderungen siehst, lass es früher tierärztlich anschauen."
+  ],
+  "vet_questions": [
+   "Frisst und kotet es normal?",
+   "Ist das Gewicht für Alter und Größe passend?",
+   "Gibt es Zeichen für Zahn- oder Verdauungsprobleme?"
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 6,
+   "summary": "Die Körperform wirkt eher etwas rund, aber nicht stark übergewichtig. Eine sichere Einschätzung braucht mehr Blickwinkel."
+  },
+  "note": "Ich sehe nur ein allgemeines Körperfoto, keine Nahaufnahme von Zähnen, Augen, Ohren oder Bauch."
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "foto": {
+  "title": "File:Long (5748149058).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Long_(5748149058).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Long_%285748149058%29.jpg/1280px-Long_%285748149058%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Auf dem Bild ist kein eindeutig identifizierbares Fashion-Item zu sehen, sondern nur eine Person im Freien mit einer Tasche/Regenschirm in der Hand. Eine belastbare Zustands- oder Markenbewertung ist daher nicht möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar erkennbares Kleidung- oder Accessoire-Item."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar erkennbares Kleidung- oder Accessoire-Item."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar erkennbares Kleidung- oder Accessoire-Item."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "",
+   "description": "",
+   "hashtags": []
+  },
+  "tips": [
+   "Bitte ein klares Foto des Artikels allein hochladen.",
+   "Zusätzliche Nahaufnahme von Etikett, Marke und eventuellen Mängeln hilft bei der Bewertung."
+  ],
+  "search_query": "",
+  "note": "Das Bild zeigt kein eindeutig verkaufbares Fashion-Item; daher keine seriöse Preisabschätzung möglich."
+ }
+}

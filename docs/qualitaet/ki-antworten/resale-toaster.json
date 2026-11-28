@@ -1,0 +1,74 @@
+{
+ "foto": {
+  "title": "File:Hamilton Beach Toaster Oven Model 31300 - In corner.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg/1280px-Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "sichtbarer Rost und Verschmutzungen an der Türkante",
+    "Gebrauchsspuren am Gehäuse"
+   ],
+   "summary": "Das Gerät wirkt gebraucht und sichtbar verschmutzt; der Funktionszustand ist aus dem Foto nicht sicher beurteilbar."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für diese Plattform."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für diese Plattform."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für diese Plattform."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "",
+   "description": "",
+   "hashtags": []
+  },
+  "tips": [
+   "Reinige das Gerät gründlich vor dem Fotografieren.",
+   "Prüfe und nenne den Funktionszustand ehrlich.",
+   "Nimm Nahaufnahmen von Typenschild und Roststellen auf."
+  ],
+  "search_query": "kleiner toaster ofen",
+  "note": "Auf dem Bild ist kein Kleidungs- oder Modeartikel zu sehen, sondern ein kleiner Ofen/Toaster; daher keine Fashion-Bewertung."
+ }
+}

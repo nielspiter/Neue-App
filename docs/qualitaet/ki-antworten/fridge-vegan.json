@@ -1,0 +1,220 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "ca. 6 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.8
+   },
+   {
+    "name": "Milch",
+    "amount": "ca. 1 Liter",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 1.2
+   },
+   {
+    "name": "Joghurt/Quark-Becher",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.9
+   },
+   {
+    "name": "Zitronensaft-Flasche",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2
+   },
+   {
+    "name": "Scharfe Soßen",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 0
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.5
+   },
+   {
+    "name": "Salatdressing",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 30,
+    "est_value": 2
+   },
+   {
+    "name": "Gurken/Essiggurken",
+    "amount": "1 Glas",
+    "category": "other",
+    "use_within_days": 30,
+    "est_value": 2
+   },
+   {
+    "name": "Oliven",
+    "amount": "1 Glas",
+    "category": "other",
+    "use_within_days": 30,
+    "est_value": 2.5
+   },
+   {
+    "name": "Nudeln",
+    "amount": "1 Packung",
+    "category": "grains",
+    "use_within_days": 180,
+    "est_value": 1.5
+   },
+   {
+    "name": "Reis",
+    "amount": "1 Packung",
+    "category": "grains",
+    "use_within_days": 180,
+    "est_value": 2
+   },
+   {
+    "name": "Tortillas/Wraps",
+    "amount": "1 Packung",
+    "category": "grains",
+    "use_within_days": 7,
+    "est_value": 2.5
+   },
+   {
+    "name": "Bananen",
+    "amount": "ca. 2 Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 0.8
+   },
+   {
+    "name": "Blattsalat/Mischsalat",
+    "amount": "1 Behälter",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 2.5
+   },
+   {
+    "name": "Tomaten",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 2.5
+   },
+   {
+    "name": "Karotten",
+    "amount": "einige",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 1
+   },
+   {
+    "name": "Paprika",
+    "amount": "1-2 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 2.5
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "einige",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 1
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Schnelle vegane Wraps mit Salat und Gurken",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Tortillas/Wraps",
+     "Blattsalat/Mischsalat",
+     "Tomaten",
+     "Gurken/Essiggurken",
+     "Senf"
+    ],
+    "missing": [
+     "Hummus",
+     "Kichererbsen",
+     "Avocado"
+    ],
+    "steps": [
+     "Wraps kurz erwärmen.",
+     "Salat, Tomaten und Gurken klein schneiden.",
+     "Mit Senf und etwas Öl zu einem schnellen Dressing rühren.",
+     "Alles in die Wraps füllen und einrollen.",
+     "Nach Wunsch mit scharfer Soße abschmecken."
+    ],
+    "kcal_per_serving": 320
+   },
+   {
+    "title": "Gemüsepfanne mit Reis und scharfer Soße",
+    "minutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Reis",
+     "Karotten",
+     "Paprika",
+     "Zwiebeln",
+     "scharfe Soßen"
+    ],
+    "missing": [
+     "Knoblauch",
+     "Sojasoße",
+     "Tofu"
+    ],
+    "steps": [
+     "Reis nach Packung kochen.",
+     "Karotten, Paprika und Zwiebeln klein schneiden.",
+     "Gemüse in einer Pfanne anbraten, bis es bissfest ist.",
+     "Mit scharfer Soße und etwas Salz/Pfeffer würzen.",
+     "Mit dem Reis servieren."
+    ],
+    "kcal_per_serving": 410
+   },
+   {
+    "title": "Warmer Reissalat mit Oliven, Tomaten und Zitronendressing",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Reis",
+     "Oliven",
+     "Tomaten",
+     "Zitronensaft-Flasche",
+     "Blattsalat/Mischsalat"
+    ],
+    "missing": [
+     "Kichererbsen",
+     "Gurke",
+     "frische Kräuter"
+    ],
+    "steps": [
+     "Reis kochen und kurz abkühlen lassen.",
+     "Tomaten halbieren, Salat grob schneiden, Oliven abtropfen.",
+     "Zitronensaft mit etwas Öl verrühren.",
+     "Alles mit dem Reis mischen und abschmecken.",
+     "Sofort servieren oder kalt essen."
+    ],
+    "kcal_per_serving": 360
+   }
+  ],
+  "tip": "Verwerte den Blattsalat und die Tomaten zuerst, weil sie am schnellsten verderben."
+ }
+}

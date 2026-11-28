@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Tent dress.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tent_dress.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/25/Tent_dress.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Ärmelloses gelbes Trägerkleid/Tunika",
+   "brand": "",
+   "category": "Kleid",
+   "size": "",
+   "color": "Gelb",
+   "material": "",
+   "audience": "women"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt gut; keine klaren sichtbaren Schäden erkennbar, aber das Material und mögliche Details sind auf dem Foto nicht gut beurteilbar."
+  },
+  "price": {
+   "low": 5,
+   "typical": 10,
+   "high": 18,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 5,
+    "typical": 10,
+    "high": 18,
+    "sell_days": 20,
+    "note": "Gut für günstige Damenmode und unkomplizierten Versand."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 4,
+    "typical": 8,
+    "high": 15,
+    "sell_days": 30,
+    "note": "Eher lokal und oft mit Verhandlung, daher meist etwas niedriger."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 5,
+    "typical": 9,
+    "high": 16,
+    "sell_days": 35,
+    "note": "Möglich, aber ohne Marke ist die Nachfrage dort meist begrenzt."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Gelbes ärmelloses Kleid/Tunika Gr. unbekannt",
+   "description": "Ärmelloses gelbes Kleid bzw. Tunika ohne erkennbare Marke. Größe ist nicht ablesbar, der Schnitt wirkt locker und leicht fallend. Material ist nicht sicher bestimmbar. Zustand gut, keine sichtbaren Mängel auf dem Foto erkennbar. Privatverkauf.",
+   "hashtags": [
+    "gelb",
+    "kleid",
+    "tunika",
+    "ärmellos",
+    "damenmode"
+   ]
+  },
+  "tips": [
+   "Ein Foto vom Etikett oder der Innennaht ergänzt die Anzeige und schafft Vertrauen.",
+   "Hell und glatt aufgehängt fotografieren, damit Farbe und Schnitt besser wirken.",
+   "Als günstiges Sommerteil einstellen oder mit weiterer Damenmode bündeln."
+  ],
+  "search_query": "gelbes ärmelloses Kleid",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "foto": {
+  "title": "File:Meiji Park Underground Bicycle Parking the interior from S to N Hakata-ku Fukuoka 20240430.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Meiji_Park_Underground_Bicycle_Parking_the_interior_from_S_to_N_Hakata-ku_Fukuoka_20240430.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Meiji_Park_Underground_Bicycle_Parking_the_interior_from_S_to_N_Hakata-ku_Fukuoka_20240430.jpg/1280px-Meiji_Park_Underground_Bicycle_Parking_the_interior_from_S_to_N_Hakata-ku_Fukuoka_20240430.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist kein einzelner verkaufbarer Gegenstand erkennbar, sondern eine Tiefgarage bzw. Umgebung mit Rollern und Fahrrädern.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein einzelner Artikel erkennbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein einzelner Artikel erkennbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein einzelner Artikel erkennbar."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein einzelner verkaufbarer Artikel zu erkennen.\nZu sehen ist eine Tiefgarage mit mehreren Rollern und Fahrrädern.\n\nZustand: nicht beurteilbar, da kein Artikel als Verkaufsgegenstand erkennbar ist.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein einzelner verkaufbarer Gegenstand erkennbar, sondern eine Tiefgarage mit Rollern und Fahrrädern.\nDer Zustand eines einzelnen Artikels kann daher nicht bewertet werden.\n\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein einzelner Verkaufsartikel erkennbar.\nZustand:\nNicht beurteilbar, da kein Artikel zu sehen ist.\nDetails:\nTiefgarage mit Rollern und Fahrrädern.\nLieferumfang:\nKein verkaufbarer Artikel erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Kein Versand möglich, da kein einzelner Artikel erkennbar ist."
+  },
+  "photo_check": {
+   "score": 0,
+   "good": [
+    "Helle, weitwinklige Aufnahme."
+   ],
+   "missing": [
+    "Ein klarer Einzelartikel statt Umgebung.",
+    "Nahaufnahme von Marke/Typenschild.",
+    "Fotos von Vorder- und Rückseite des Artikels."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Welcher Artikel wird hier verkauft?",
+    "answer": "Auf dem Foto ist kein einzelner verkaufbarer Artikel erkennbar. Bitte lade ein Foto des konkreten Gegenstands hoch."
+   },
+   {
+    "question": "In welchem Zustand ist der Artikel?",
+    "answer": "Das kann ich anhand dieses Fotos nicht beurteilen. Ich schaue gern nach, sobald der Gegenstand sichtbar ist."
+   },
+   {
+    "question": "Ist Versand möglich?",
+    "answer": "Dazu kann ich erst etwas sagen, wenn klar ist, welcher Artikel verkauft wird."
+   }
+  ],
+  "search_query": "kein artikel erkennbar",
+  "note": "Es ist kein einzelner verkaufbarer Gegenstand auf dem Bild zu sehen."
+ }
+}

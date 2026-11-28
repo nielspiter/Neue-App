@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Kelly Bag.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kelly_Bag.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Kelly_Bag.jpg/1280px-Kelly_Bag.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Hermès Kelly Tasche aus Ostrich-Leder",
+   "brand": "Hermès",
+   "category": "Handtasche",
+   "size": "mittel",
+   "color": "grün",
+   "material": "Ostrich-Leder",
+   "audience": "women"
+  },
+  "brand_confidence": "medium",
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "leichte Gebrauchsspuren",
+    "mögliche Druckstellen und kleine Abriebspuren an Kanten/Griff"
+   ],
+   "summary": "Insgesamt gepflegter Eindruck, die genauen Details sind wegen nur eines Fotos nicht vollständig prüfbar. Sichtbar sind leichte Gebrauchsspuren; eine genaue Echtheits- und Zustandsprüfung vor Ort wäre sinnvoll."
+  },
+  "price": {
+   "low": 1200,
+   "typical": 2800,
+   "high": 5000,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 1100,
+    "typical": 2500,
+    "high": 4500,
+    "sell_days": 45,
+    "note": "Geeignet für Modekäuferinnen, aber bei Luxusartikeln oft mehr Nachfragen und Vorsicht wegen Authentizität."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 1000,
+    "typical": 2300,
+    "high": 4200,
+    "sell_days": 30,
+    "note": "Gut für lokale Luxuskäufer und Abholung; Verhandlungspreis meist etwas niedriger."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 1300,
+    "typical": 2800,
+    "high": 5000,
+    "sell_days": 60,
+    "note": "Stark für suchende Käufer und Sammler, besonders bei höherpreisigen Designerstücken."
+   }
+  ],
+  "best_market": "ebay",
+  "listing": {
+   "title": "Hermès Kelly Tasche grün Ostrich-Leder",
+   "description": "Hermès Tasche in Grün aus Ostrich-Leder, mittlere Größe. Die Tasche zeigt leichte Gebrauchsspuren und mögliche Abriebspuren an Kanten und Griff. Bitte die Fotos genau ansehen, eine genaue Echtheit konnte anhand der Bilder nicht vollständig bestätigt werden. Privatverkauf.",
+   "hashtags": [
+    "Hermès",
+    "Kelly",
+    "Designerhandtasche",
+    "Ostrich",
+    "grün"
+   ]
+  },
+  "tips": [
+   "Echtheitsnachweise, Seriennummer und Innenfotos ergänzen.",
+   "Die Tasche sauber und gut ausgeleuchtet fotografieren, besonders Ecken, Schloss und Griff.",
+   "Als Luxusartikel mit ausführlicher Beschreibung und Versandoption einstellen."
+  ],
+  "search_query": "Hermès Kelly Ostrich",
+  "note": "Die Echtheit ist anhand des Fotos nicht sicher bestätigbar; deshalb konservativ geschätzt."
+ }
+}

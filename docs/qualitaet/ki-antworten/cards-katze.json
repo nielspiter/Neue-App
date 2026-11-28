@@ -1,0 +1,81 @@
+{
+ "foto": {
+  "title": "File:Cat playing with a lizard.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cat_playing_with_a_lizard.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Cat_playing_with_a_lizard.jpg/1280px-Cat_playing_with_a_lizard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [],
+   "summary": "Auf dem Bild ist kein Trading Card zu sehen, sondern eine Katze mit einer Eidechse am Boden."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
+   }
+  ],
+  "best_market": "cardmarket",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine Sammelkarte erkennbar, daher keine sinnvolle Grading-Einschätzung."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Karte vorhanden, daher keine Echtheitsprüfung möglich."
+  },
+  "care_tips": [
+   "Falls du eine Karte bewerten lassen möchtest, lade bitte scharfe Fotos von Vorder- und Rückseite hoch.",
+   "Achte darauf, dass die Karte das Bild vollständig ausfüllt und gut beleuchtet ist."
+  ],
+  "search_query": "",
+  "note": "Das Foto zeigt keine Trading Card, sondern ein Tierfoto."
+ }
+}

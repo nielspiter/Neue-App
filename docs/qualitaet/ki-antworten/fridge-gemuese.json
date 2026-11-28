@@ -1,0 +1,172 @@
+{
+ "foto": {
+  "title": "File:Frans Snijders-Le garde-manger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Frans_Snijders-Le_garde-manger.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Frans_Snijders-Le_garde-manger.jpg/1280px-Frans_Snijders-Le_garde-manger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Hummer",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
+   },
+   {
+    "name": "Austern",
+    "amount": "ca. 20 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
+   },
+   {
+    "name": "Ente",
+    "amount": "1 ganzes Tier",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
+   },
+   {
+    "name": "Wildkaninchen",
+    "amount": "2 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
+   },
+   {
+    "name": "Wachteln",
+    "amount": "2 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
+   },
+   {
+    "name": "Fisch",
+    "amount": "mehrere Stücke",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
+   },
+   {
+    "name": "Apfel",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 0
+   },
+   {
+    "name": "Birne",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 0
+   },
+   {
+    "name": "Trauben",
+    "amount": "eine Schale",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 0
+   },
+   {
+    "name": "Zitrusfrüchte",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 0
+   },
+   {
+    "name": "Kohl",
+    "amount": "mehrere Köpfe",
+    "category": "produce",
+    "use_within_days": 6,
+    "est_value": 0
+   },
+   {
+    "name": "Blattgemüse",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 0
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gebratene Wachteln mit Apfel-Birnen-Ofengemüse",
+    "minutes": 45,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Wachteln",
+     "Apfel",
+     "Birne",
+     "Kohl",
+     "Zitrusfrüchte"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Butter"
+    ],
+    "steps": [
+     "Ofen auf 200 °C vorheizen und das Gemüse grob schneiden.",
+     "Äpfel, Birnen und Kohl mit Öl, Salz und Pfeffer mischen und aufs Blech geben.",
+     "Wachteln würzen und in einer Pfanne rundum anbraten.",
+     "Alles zusammen in den Ofen geben und 20–25 Minuten garen.",
+     "Zum Schluss mit etwas Zitrussaft beträufeln und servieren."
+    ],
+    "kcal_per_serving": 620
+   },
+   {
+    "title": "Hummer mit Blattgemüse und Zitrusbutter",
+    "minutes": 30,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Hummer",
+     "Blattgemüse",
+     "Zitrusfrüchte"
+    ],
+    "missing": [
+     "Butter",
+     "Knoblauch"
+    ],
+    "steps": [
+     "Hummer kochen oder dämpfen, bis das Fleisch gerade gar ist.",
+     "Blattgemüse kurz in einer Pfanne zusammenfallen lassen.",
+     "Butter mit Zitrussaft und etwas Abrieb schmelzen und abschmecken.",
+     "Hummer aufbrechen, Fleisch herauslösen und mit dem Gemüse anrichten.",
+     "Alles mit der Zitrusbutter beträufeln und sofort servieren."
+    ],
+    "kcal_per_serving": 540
+   },
+   {
+    "title": "Ofenente mit Trauben und Kohl",
+    "minutes": 90,
+    "difficulty": "hard",
+    "servings": 2,
+    "uses": [
+     "Ente",
+     "Trauben",
+     "Kohl",
+     "Apfel"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Honig"
+    ],
+    "steps": [
+     "Den Ofen auf 190 °C vorheizen.",
+     "Ente salzen, pfeffern und in eine Bratform legen.",
+     "Trauben, Apfelstücke und Kohl rund um die Ente verteilen.",
+     "Alles 70–80 Minuten braten und dabei gelegentlich mit Bratensaft begießen.",
+     "Vor dem Servieren kurz ruhen lassen und das Gemüse mit dem Bratfond servieren."
+    ],
+    "kcal_per_serving": 980
+   }
+  ],
+  "tip": "Verderbliche Tiere und Meeresfrüchte sofort kühlen oder noch heute zubereiten."
+ }
+}

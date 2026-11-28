@@ -1,0 +1,162 @@
+{
+ "foto": {
+  "title": "File:Stack of Books for decor.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stack_of_Books_for_decor.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Stack_of_Books_for_decor.jpg/1280px-Stack_of_Books_for_decor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Lauren Weisberger Buchpaket 5 Bücher gebraucht",
+   "brand": "Lauren Weisberger",
+   "model": "Buchpaket 5 Titel",
+   "kind": "media",
+   "condition": "good",
+   "condition_note": "Die Bücher sind gebraucht und wirken insgesamt gut erhalten, mit normalen Lese- und Lagerspuren.",
+   "details": [
+    {
+     "label": "Autorin",
+     "value": "Lauren Weisberger"
+    },
+    {
+     "label": "Anzahl",
+     "value": "5 Bücher"
+    },
+    {
+     "label": "Sprache",
+     "value": "Deutsch"
+    },
+    {
+     "label": "Genre",
+     "value": "Roman / Chick Lit"
+    },
+    {
+     "label": "Zustand",
+     "value": "gebraucht"
+    }
+   ],
+   "flaws": [],
+   "included": [
+    "5 Bücher"
+   ]
+  },
+  "price": {
+   "low": 6,
+   "typical": 10,
+   "high": 15,
+   "currency": "EUR"
+  },
+  "asking_price": 12,
+  "min_price": 6,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 6,
+    "typical": 10,
+    "high": 14,
+    "sell_days": 10,
+    "note": "Gut für Buchpakete, wenn der Preis fair ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 9,
+    "high": 13,
+    "sell_days": 14,
+    "note": "Als Paket lokal oder mit Versand gut verkäuflich."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 6,
+    "typical": 11,
+    "high": 16,
+    "sell_days": 18,
+    "note": "Bundesweit okay, aber Bücher bringen meist nur mittlere Preise."
+   }
+  ],
+  "best_market": "vinted",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "great",
+    "title": "Lauren Weisberger Buchpaket 5 Romane",
+    "description": "5 Bücher von Lauren Weisberger im Paket.\nIdeal für Fans ihrer Romane oder als Lesestoff für unterwegs.\nDie Bücher sind gebraucht und insgesamt gut erhalten.\nZustand: gebraucht mit normalen Lese- und Lagerspuren.",
+    "category": "Bücher > Belletristik > Romane",
+    "condition_label": "Gut",
+    "keywords": [
+     "LaurenWeisberger",
+     "Bücherpaket",
+     "Romane",
+     "gebraucht"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Lauren Weisberger Buchpaket 5 Romane",
+    "description": "Verkaufe ein Buchpaket mit 5 Romanen von Lauren Weisberger.\nZustand: gebraucht, mit normalen Lese- und Lagerspuren. Keine weiteren Mängel auf dem Foto erkennbar.\nInklusive sind die 5 abgebildeten Bücher.\nAbholung oder Versand möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Freizeit, Hobby & Nachbarschaft > Bücher & Zeitschriften",
+    "condition_label": "Gut",
+    "keywords": [
+     "Lauren Weisberger",
+     "Bücherpaket",
+     "Romane",
+     "gebraucht"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "Lauren Weisberger buchpaket 5 romane gebraucht",
+    "description": "Lauren Weisberger im 5er-Buchpaket, gebraucht und gut lesbar.\nZustand:\nGebraucht mit normalen Lese- und Lagerspuren.\nDetails:\n5 Bücher von Lauren Weisberger, siehe Foto.\nLieferumfang:\nDie 5 abgebildeten Bücher.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Bücher & Zeitschriften > Bücher > Belletristik",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Lauren Weisberger",
+     "Buchpaket",
+     "Romane",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "small_parcel",
+   "weight_kg": 2.2,
+   "packing_tip": "Die Bücher eng stapeln und mit Karton an den Ecken polstern, damit die Cover nicht knicken."
+  },
+  "photo_check": {
+   "score": 62,
+   "good": [
+    "Das Buchpaket ist klar erkennbar.",
+    "Mehrere Titel sind sichtbar.",
+    "Der Gesamtzustand wirkt insgesamt ordentlich."
+   ],
+   "missing": [
+    "Ein Foto der Rückseiten/Unterkanten der Bücher hinzufügen.",
+    "Nahaufnahme von eventuellen Eselsohren oder Kanten machen.",
+    "Die Bücher einzeln etwas gerader und ohne Schatten fotografieren."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Sind alle Bücher von Lauren Weisberger?",
+    "answer": "Ja, auf dem Foto sind nur Bücher von Lauren Weisberger zu sehen."
+   },
+   {
+    "question": "Gibt es starke Schäden oder Markierungen?",
+    "answer": "Auf dem Foto sind keine starken Schäden erkennbar. Ich schaue gern noch einmal genau nach."
+   },
+   {
+    "question": "Werden die Bücher nur zusammen verkauft?",
+    "answer": "Angeboten ist das Paket wie abgebildet zusammen. Einzelverkauf kann ich auf Wunsch prüfen."
+   },
+   {
+    "question": "Ist Versand möglich?",
+    "answer": "Ja, Versand ist möglich."
+   }
+  ],
+  "search_query": "Lauren Weisberger Bücherpaket",
+  "note": "Die genaue Ausgabe und Sprache sind nicht bei allen Büchern sicher erkennbar."
+ }
+}

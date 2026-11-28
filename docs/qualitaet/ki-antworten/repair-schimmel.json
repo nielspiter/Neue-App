@@ -1,0 +1,48 @@
+{
+ "foto": {
+  "title": "File:Dura-Europos archival photograph, YUAG negative number dam-151~01 -object-id-11106.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_dam-151~01_-object-id-11106.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Dura-Europos_archival_photograph%2C_YUAG_negative_number_dam-151~01_-object-id-11106.jpg/1280px-Dura-Europos_archival_photograph%2C_YUAG_negative_number_dam-151~01_-object-id-11106.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_home_issue": false,
+  "issue": {
+   "title": "",
+   "category": "other",
+   "summary": "Das Bild zeigt keinen typischen Hausmangel, sondern ein einzelnes Objekt/Fragment in einer Werkstatt- oder Lagerumgebung. Ein konkretes Problem an einem Wohngebäude ist nicht erkennbar.",
+   "likely_cause": "Nicht anwendbar, da kein klarer Gebäudeschaden sichtbar ist."
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "",
+  "pro_cost": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "pro_hours": 0,
+  "cost_parts": [],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "",
+  "questions_for_pro": [],
+  "confidence": "high",
+  "note": "Auf dem Foto ist kein Problem in oder an einem privaten Haushalt erkennbar."
+ }
+}

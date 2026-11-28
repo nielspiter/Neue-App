@@ -1,0 +1,210 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "ca. 6 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 2
+   },
+   {
+    "name": "Milch",
+    "amount": "ca. 1 Liter",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.2
+   },
+   {
+    "name": "Joghurt/Trinkjoghurt",
+    "amount": "1 Becher/Flasche",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 1
+   },
+   {
+    "name": "Butter",
+    "amount": "1 Packung",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.8
+   },
+   {
+    "name": "Käse (Scheiben/Block, unklar)",
+    "amount": "eine kleine Packung",
+    "category": "dairy",
+    "use_within_days": 10,
+    "est_value": 2.5
+   },
+   {
+    "name": "Salat/Blattsalat",
+    "amount": "eine Schublade mit grünem Salat",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 2.5
+   },
+   {
+    "name": "Paprika",
+    "amount": "mehrere Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 3
+   },
+   {
+    "name": "Gurken",
+    "amount": "1-2 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 2
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "mehrere Stück",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 1.5
+   },
+   {
+    "name": "Kirschtomaten/Tomaten",
+    "amount": "eine Schale",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 2.5
+   },
+   {
+    "name": "Zitronen/Limetten",
+    "amount": "ein paar Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 2
+   },
+   {
+    "name": "Brot/Wraps",
+    "amount": "eine Packung",
+    "category": "grains",
+    "use_within_days": 4,
+    "est_value": 2
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 1.2
+   },
+   {
+    "name": "Hot Sauce/Scharfe Sauce",
+    "amount": "1-2 Flaschen",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 3
+   },
+   {
+    "name": "Sojasauce",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 2
+   },
+   {
+    "name": "Essig",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 1.5
+   },
+   {
+    "name": "Eingelegte Gurken/Relish",
+    "amount": "1 Glas",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gemüse-Omelett mit Käse",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Milch",
+     "Käse (Scheiben/Block, unklar)",
+     "Paprika",
+     "Zwiebeln",
+     "Butter"
+    ],
+    "missing": [
+     "-"
+    ],
+    "steps": [
+     "Paprika und Zwiebel klein schneiden.",
+     "Butter in einer Pfanne erhitzen und das Gemüse 3–4 Minuten anbraten.",
+     "Eier mit einem Schuss Milch verquirlen, salzen und pfeffern.",
+     "Die Eiermasse in die Pfanne geben und bei mittlerer Hitze stocken lassen.",
+     "Käse darüberstreuen, zusammenklappen und kurz fertig garen."
+    ],
+    "kcal_per_serving": 380
+   },
+   {
+    "title": "Crispiger Salat mit Ei, Gurke und Tomate",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Salat/Blattsalat",
+     "Gurken",
+     "Kirschtomaten/Tomaten",
+     "Eier",
+     "Zitronen/Limetten",
+     "Senf"
+    ],
+    "missing": [
+     "-"
+    ],
+    "steps": [
+     "Eier hart kochen, abschrecken und schälen.",
+     "Salat, Gurke und Tomaten waschen und schneiden.",
+     "Aus Senf, Zitronensaft und Öl ein schnelles Dressing rühren.",
+     "Alles in einer Schüssel mischen und die Eier vierteln.",
+     "Mit Salz, Pfeffer und etwas scharfer Sauce abschmecken."
+    ],
+    "kcal_per_serving": 260
+   },
+   {
+    "title": "Herzhafte Frühstücks-Wraps mit Ei und Gemüse",
+    "minutes": 20,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Brot/Wraps",
+     "Eier",
+     "Paprika",
+     "Zwiebeln",
+     "Käse (Scheiben/Block, unklar)",
+     "Hot Sauce/Scharfe Sauce"
+    ],
+    "missing": [
+     "-"
+    ],
+    "steps": [
+     "Paprika und Zwiebel fein schneiden und in einer Pfanne anbraten.",
+     "Eier dazugeben und als Rührei stocken lassen.",
+     "Wraps oder Brot kurz erwärmen.",
+     "Eiermischung aufteilen, mit Käse belegen und mit Hot Sauce toppen.",
+     "Einrollen oder zusammenklappen und sofort servieren."
+    ],
+    "kcal_per_serving": 420
+   }
+  ],
+  "tip": "Verbrauche den Salat und die Milch zuerst und lagere sie ganz vorne im Kühlschrank."
+ }
+}

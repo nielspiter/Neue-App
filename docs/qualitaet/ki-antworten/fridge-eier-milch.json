@@ -1,0 +1,103 @@
+{
+ "foto": {
+  "title": "File:Peanuts, Egg, and Milk (33000737773).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peanuts,_Egg,_and_Milk_(33000737773).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg/1280px-Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Milch",
+    "amount": "ca. 250 ml im Glas",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.4
+   },
+   {
+    "name": "Ei",
+    "amount": "1 Stück",
+    "category": "other",
+    "use_within_days": 14,
+    "est_value": 0.3
+   },
+   {
+    "name": "Nüsse (geröstet, unklar welche Sorte)",
+    "amount": "ca. 1 kleine Schale",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Schnelles Nuss-Omelett",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse (geröstet, unklar welche Sorte)"
+    ],
+    "missing": [],
+    "steps": [
+     "Ei mit Milch verquirlen und leicht salzen.",
+     "Nüsse grob hacken.",
+     "Pfanne erhitzen und die Eiermasse hineingeben.",
+     "Wenn das Omelett fast gestockt ist, Nüsse darüberstreuen.",
+     "Zusammenklappen und sofort servieren."
+    ],
+    "kcal_per_serving": 180
+   },
+   {
+    "title": "Warmer Milch-Nuss-Drink mit Ei-Crème",
+    "minutes": 12,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Ei",
+     "Nüsse (geröstet, unklar welche Sorte)"
+    ],
+    "missing": [
+     "Zucker",
+     "Zimt"
+    ],
+    "steps": [
+     "Milch in einem kleinen Topf erhitzen, nicht kochen lassen.",
+     "Ei mit etwas warmer Milch verrühren, dann zurück in den Topf geben.",
+     "Unter ständigem Rühren kurz andicken lassen.",
+     "Nüsse grob hacken und darüberstreuen.",
+     "Nach Wunsch mit Zucker und Zimt abschmecken."
+    ],
+    "kcal_per_serving": 160
+   },
+   {
+    "title": "Ei-Milch-Pfannkuchen mit Nüssen",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Ei",
+     "Nüsse (geröstet, unklar welche Sorte)"
+    ],
+    "missing": [
+     "Mehl",
+     "Backpulver"
+    ],
+    "steps": [
+     "Ei, Milch, Mehl und etwas Backpulver zu einem glatten Teig rühren.",
+     "Nüsse grob hacken und in den Teig mischen oder später darübergeben.",
+     "Eine Pfanne erhitzen und kleine Pfannkuchen ausbacken.",
+     "Beide Seiten goldbraun braten.",
+     "Mit den restlichen Nüssen servieren."
+    ],
+    "kcal_per_serving": 220
+   }
+  ],
+  "tip": "Die Milch zuerst verbrauchen und die Nüsse trocken lagern, damit sie länger frisch bleiben."
+ }
+}

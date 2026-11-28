@@ -1,0 +1,120 @@
+{
+ "foto": {
+  "title": "File:Baby pram stroller parking foyer Silkeborg Library Denmark 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Baby_pram_stroller_parking_foyer_Silkeborg_Library_Denmark_02.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Baby_pram_stroller_parking_foyer_Silkeborg_Library_Denmark_02.jpg/1280px-Baby_pram_stroller_parking_foyer_Silkeborg_Library_Denmark_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "defective",
+   "condition_note": "Auf dem Foto ist kein normal verkäuflicher Gegenstand eines Privatanbieters erkennbar, sondern eine große Raum-/Deko-Installation in einem öffentlichen Bereich.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht als privater Verkaufsartikel geeignet."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht als privater Verkaufsartikel geeignet."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht als privater Verkaufsartikel geeignet."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Es ist auf dem Foto kein privater Verkaufsgegenstand erkennbar.\nDaher kann ich dafür keine seriöse Anzeige erstellen.\nZustand: nicht als Artikel identifizierbar.",
+    "category": "",
+    "condition_label": "Defekt",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein normal verkäuflicher Gegenstand eines Privatanbieters erkennbar, sondern eine große Deko-/Rauminstallation in einem öffentlichen Bereich.\nZustand: nicht als Verkaufsartikel identifizierbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "In Ordnung",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein sinnvoll als Privatartikel verkäuflicher Gegenstand erkennbar.\nZustand: nicht identifizierbar.\nDetails: keine belastbare Artikelbestimmung möglich.\nLieferumfang: nur das auf dem Foto sichtbare, sofern überhaupt vorhanden.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "Gebraucht",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht versendbar; bitte nur Abholung vor Ort."
+  },
+  "photo_check": {
+   "score": 12,
+   "good": [
+    "Gute Raumübersicht",
+    "Helle Aufnahme",
+    "Großes Objekt sichtbar"
+   ],
+   "missing": [
+    "Einzelaufnahme des Artikels",
+    "Nahaufnahme von Marke/Typenschild",
+    "Fotos von Schäden oder Details"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Um welchen Artikel handelt es sich genau?",
+    "answer": "Das lässt sich aus dem Foto nicht sicher erkennen. Ich schaue gern nach, wenn Sie mir mehr Informationen schicken."
+   },
+   {
+    "question": "Ist der Zustand bekannt?",
+    "answer": "Auf dem Foto ist nur ein öffentlicher Bereich bzw. eine Installation zu sehen. Einen konkreten Zustand kann ich daraus nicht seriös ableiten."
+   },
+   {
+    "question": "Kann der Artikel verschickt werden?",
+    "answer": "Nein, das ist hier nicht sinnvoll; wenn überhaupt, dann nur Abholung vor Ort."
+   }
+  ],
+  "search_query": "nicht identifizierbar",
+  "note": "Auf dem Bild ist kein eindeutig privater, verkäuflicher Gegenstand erkennbar."
+ }
+}
