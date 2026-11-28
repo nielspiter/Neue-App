@@ -1,20 +1,47 @@
 {
- "_regel": "Je App Beispiel-Einträge für Bildschirmfotos (Messlatte Nr. 31). Nur gemeinfreie Fotos (CC0, Public Domain), keine Marken, keine erkennbaren fremden Gesichter. Kandidaten landen in qa/beispielfotos/<App>/kandidaten/, der Test-Strang wählt aus und legt die Auswahl unter dem Namen hier nach qa/beispielfotos/<App>/<name>.jpg.",
- "Wiederwert": [
-  {"name": "demo-jeans", "search": "blue jeans folded"},
-  {"name": "demo-sneaker", "search": "white sneakers shoes"},
-  {"name": "demo-jacke", "search": "denim jacket clothing"},
-  {"name": "demo-kleid", "search": "summer dress hanger"},
-  {"name": "demo-pullover", "search": "knitted sweater wool"}
- ],
+ "_regel": "Je App Beispiel-Einträge für Bildschirmfotos (Messlatte Nr. 31). Nur gemeinfreie Fotos (CC0, Public Domain), keine Marken, keine erkennbaren fremden Gesichter. Kandidaten landen in qa/beispielfotos/<App>/kandidaten/, der Test-Strang wählt aus und legt die Auswahl unter dem Namen hier nach qa/beispielfotos/<App>/<name>.jpg. Wiederwert ist erledigt (eigene Auswahl in Apps/Wiederwert/Resources/Samples). Rotstift nimmt künstliche Seiten statt echter Schülerarbeiten.",
  "Rotstift": [
-  {"name": "demo-rechnen", "search": "handwritten math homework notebook"},
-  {"name": "demo-aufsatz", "search": "handwritten text notebook page school"},
-  {"name": "demo-arbeitsblatt", "search": "school worksheet exercise"}
+  {
+   "name": "demo-rechnen",
+   "search": "handwritten math homework notebook"
+  },
+  {
+   "name": "demo-aufsatz",
+   "search": "handwritten text notebook page school"
+  },
+  {
+   "name": "demo-arbeitsblatt",
+   "search": "school worksheet exercise"
+  }
  ],
  "GainPlate": [
-  {"name": "demo-oats", "search": "oatmeal porridge bowl"},
-  {"name": "demo-chicken", "search": "chicken breast rice plate"},
-  {"name": "demo-skyr", "search": "yogurt bowl berries"}
+  {
+   "name": "demo-oats",
+   "search": "oatmeal porridge bowl"
+  },
+  {
+   "name": "demo-chicken",
+   "search": "chicken breast rice plate"
+  },
+  {
+   "name": "demo-skyr",
+   "search": "yogurt bowl berries"
+  }
+ ],
+ "Handfest": [
+  {
+   "name": "demo-wasserhahn",
+   "search": "dripping water tap faucet"
+  }
+ ],
+ "Pfotencheck": [
+  {
+   "name": "demo-hund",
+   "search": "dog portrait"
+  },
+  {
+   "name": "demo-katze",
+   "search": "cat portrait"
+  }
  ]
 }

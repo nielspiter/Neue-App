@@ -66,8 +66,11 @@ def main():
     for app in apps:
         dest = repo / "qa/beispielfotos" / app / "kandidaten"
         dest.mkdir(parents=True, exist_ok=True)
-        listing = {}
+        old = dest / "kandidaten.json"
+        listing = json.loads(old.read_text()) if old.exists() else {}
         for entry in spec[app]:
+            if listing.get(entry["name"]):
+                continue  # schon geholt
             found = []
             for i, c in enumerate(candidates(entry["search"]), 1):
                 data = fetch(c["url"])
