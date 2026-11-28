@@ -70,7 +70,15 @@ def main():
 
     status, data = call("GET", "/bundleIds?limit=200&fields[bundleIds]=identifier,name,platform")
     if status != 200:
-        print(f"::error::Apple lehnt den Schlüssel ab (HTTP {status}): {json.dumps(data.get('errors', data))[:500]}")
+        import hashlib
+        def fp(name):
+            raw = os.environ[name]
+            v = raw.strip()
+            return (f"{name}: {len(v)} Zeichen{' (mit Leerzeichen/Umbruch am Rand)' if raw != v else ''}, "
+                    f"Prüfsumme {hashlib.sha256(v.encode()).hexdigest()[:6]}")
+        print(f"::error::Apple lehnt den Schlüssel ab (HTTP {status}): {json.dumps(data.get('errors', data))[:300]}")
+        print(fp("ASC_KEY_ID")); print(fp("ASC_ISSUER_ID"))
+        print("ASC_KEY_P8: " + describe_p8(os.environ["ASC_KEY_P8"]))
         return 1
     existing = {b["attributes"]["identifier"] for b in data.get("data", [])}
 
