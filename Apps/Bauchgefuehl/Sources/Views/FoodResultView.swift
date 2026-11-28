@@ -49,7 +49,7 @@ struct FoodResultView: View {
                                 .font(theme.font(.subheadline, weight: .semibold))
                         }
                     }
-                    SourceNote()
+                    BauchSourceNote()
                 } else {
                     unusable
                 }

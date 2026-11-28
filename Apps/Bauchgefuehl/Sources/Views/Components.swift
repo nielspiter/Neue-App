@@ -93,7 +93,7 @@ struct CaffeineBar: View {
 }
 
 /// Hinweis mit Quelle und Hebamme/Ärztin, unter jedem Ergebnis und in der Liste.
-struct SourceNote: View {
+struct BauchSourceNote: View {
     @Environment(\.theme) private var theme
 
     var body: some View {

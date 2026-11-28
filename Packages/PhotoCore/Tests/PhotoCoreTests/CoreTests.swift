@@ -147,3 +147,111 @@ final class AnalysisErrorTests: XCTestCase {
         }
     }
 }
+
+final class PhotoQualityTests: XCTestCase {
+    func testDarkBlurryAndSharp() {
+        let side = 64
+        let black = [UInt8](repeating: 4, count: side * side)
+        XCTAssertEqual(PhotoQuality.issue(gray: black, width: side, height: side), .tooDark)
+
+        let flat = [UInt8](repeating: 128, count: side * side)
+        XCTAssertEqual(PhotoQuality.issue(gray: flat, width: side, height: side), .tooBlurry)
+
+        var checker = [UInt8](repeating: 0, count: side * side)
+        for y in 0..<side {
+            for x in 0..<side where ((x / 4) + (y / 4)) % 2 == 0 {
+                checker[y * side + x] = 230
+            }
+        }
+        XCTAssertNil(PhotoQuality.issue(gray: checker, width: side, height: side))
+        XCTAssertNil(PhotoQuality.issue(gray: [], width: 0, height: 0))
+    }
+}
+
+final class ResultCacheTests: XCTestCase {
+    func testKeyDependsOnPhotoAndContext() {
+        let photo = Data([1, 2, 3])
+        let base = ResultCache.key(appID: "a", locale: "de", region: "DE", context: ["x": "1", "y": "2"], images: [photo])
+        XCTAssertEqual(base, ResultCache.key(appID: "a", locale: "de", region: "DE", context: ["y": "2", "x": "1"], images: [photo]))
+        XCTAssertNotEqual(base, ResultCache.key(appID: "a", locale: "de", region: "DE", context: ["x": "1"], images: [photo]))
+        XCTAssertNotEqual(base, ResultCache.key(appID: "a", locale: "de", region: "DE", context: ["x": "1", "y": "2"], images: [Data([1, 2, 4])]))
+        XCTAssertNotEqual(base, ResultCache.key(appID: "b", locale: "de", region: "DE", context: ["x": "1", "y": "2"], images: [photo]))
+        XCTAssertEqual(base.count, 64)
+    }
+
+    func testStoreLoadExpireAndClear() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cache-test-\(UUID().uuidString)", isDirectory: true)
+        let data = Data(#"{"result":{"name":"x"}}"#.utf8)
+        XCTAssertNil(ResultCache.load("k", in: folder))
+        ResultCache.store(data, for: "k", in: folder)
+        XCTAssertEqual(ResultCache.load("k", in: folder), data)
+        XCTAssertNil(ResultCache.load("k", now: Date().addingTimeInterval(ResultCache.maxAge + 60), in: folder))
+        ResultCache.clear(in: folder)
+        XCTAssertNil(ResultCache.load("k", in: folder))
+    }
+}
+
+final class TrustTests: XCTestCase {
+    func testConfidenceReadsLoosely() throws {
+        XCTAssertEqual(Confidence("HIGH"), .high)
+        XCTAssertEqual(Confidence("mittel"), .medium)
+        XCTAssertEqual(Confidence("whatever"), .low)
+        XCTAssertEqual(Confidence(nil), .low)
+        struct Box: Decodable { let c: Confidence }
+        XCTAssertEqual(try JSONDecoder().decode(Box.self, from: Data(#"{"c":"medium"}"#.utf8)).c, .medium)
+        XCTAssertEqual(try JSONDecoder().decode(Box.self, from: Data(#"{"c":"???"}"#.utf8)).c, .low)
+    }
+
+    func testRangeText() {
+        XCTAssertEqual(EstimateRange.text(low: 420, high: 560) { "\(Int($0)) kcal" }, "420–560 kcal")
+        XCTAssertEqual(EstimateRange.text(low: 5, high: 5) { "\(Int($0)) g" }, "5 g")
+        XCTAssertEqual(EstimateRange.text(low: 2, high: 3) { "\(Int($0))" }, "2–3")
+    }
+
+    func testCorrections() {
+        XCTAssertNil(Corrections.text([:]))
+        XCTAssertNil(Corrections.text(["Marke": "  "]))
+        XCTAssertEqual(Corrections.text(["Marke": "Levi's", "": "hat ein Loch", "Material": "Wolle"]),
+                       "hat ein Loch; Marke: Levi's; Material: Wolle")
+        let fields = [CorrectionField(label: "Marke", value: "Zara"), CorrectionField(label: "Größe", value: "M")]
+        let changes = CorrectionSheet.changes(fields: fields, values: ["Marke": "Mango", "Größe": "M "], freeText: " ")
+        XCTAssertEqual(changes, ["Marke": "Mango"])
+    }
+}
+
+final class ConsentAndConfigTests: XCTestCase {
+    func testConsentIsBoundToService() {
+        let defaults = UserDefaults(suiteName: "consent-test-\(UUID().uuidString)")!
+        XCTAssertFalse(AIConsent.isGiven(for: .openAI, defaults: defaults))
+        AIConsent.give(for: .openAI, defaults: defaults)
+        XCTAssertTrue(AIConsent.isGiven(for: .openAI, defaults: defaults))
+        XCTAssertFalse(AIConsent.isGiven(for: .anthropic, defaults: defaults))
+        AIConsent.withdraw(defaults: defaults)
+        XCTAssertFalse(AIConsent.isGiven(for: .openAI, defaults: defaults))
+    }
+
+    func testAlwaysOneFreeScan() {
+        let config = AppConfig(
+            id: "x", displayName: "X", theme: .default, freeScans: 0,
+            subscriptions: SubscriptionConfig(yearlyID: "y"),
+            legal: LegalLinks(privacy: URL(string: "https://example.com")!, terms: LegalLinks.appleStandardTerms),
+            proxy: ProxyConfig(baseURL: nil, sharedSecret: "")
+        )
+        XCTAssertEqual(config.freeScans, 1)
+        XCTAssertEqual(config.aiService, .openAI)
+    }
+}
+
+final class CoreTextTests: XCTestCase {
+    func testAppCanSetOwnWording() {
+        let standard = CoreText.current("consent.agree")
+        XCTAssertFalse(standard.isEmpty)
+        CoreText.overrides = ["consent.agree": "Passt, los geht's", "consent.send.title": "Auswertung durch %@"]
+        XCTAssertEqual(CoreText.current("consent.agree"), "Passt, los geht's")
+        XCTAssertEqual(L("consent.send.title", "OpenAI"), "Auswertung durch OpenAI")
+        CoreText.overrides = [:]
+        XCTAssertEqual(CoreText.current("consent.agree"), standard)
+        XCTAssertEqual(LayoutVariants(paywall: .comparison).resolvedConsent, .cards)
+        XCTAssertEqual(LayoutVariants(paywall: .comparison, consent: .panel).resolvedConsent, .panel)
+    }
+}

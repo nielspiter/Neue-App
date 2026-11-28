@@ -155,7 +155,7 @@ struct CheckDetailSheet: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
-                    SourceNote()
+                    BauchSourceNote()
                 }
                 .padding(20)
             }

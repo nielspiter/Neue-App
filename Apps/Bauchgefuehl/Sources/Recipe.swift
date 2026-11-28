@@ -27,7 +27,9 @@ enum AppRecipe {
             paywall: .timeline,
             discovery: .checklist,
             captureFrame: .rounded,
-            roadmap: .timeline
+            roadmap: .timeline,
+            consent: .panel,
+            privacyLine: .belowTitle
         )
     )
 
@@ -48,7 +50,8 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: true
+        showsMedicalDisclaimer: true,
+        texts: ["consent.title": T("consent.title.own")]
     )
 
     static let paywall = PaywallContent(
@@ -71,6 +74,7 @@ enum AppRecipe {
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             extraShots: [ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint"))],
+            consentNote: T("consent.note"),
             context: {
                 var context: [String: String] = [:]
                 if let due = Pregnancy.storedDue {

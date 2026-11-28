@@ -41,8 +41,8 @@
 /* Traffic light */
 "verdict.ok" = "Nothing stands out";
 "verdict.ok.short" = "Fine";
-"verdict.caution" = "With care";
-"verdict.caution.short" = "Care";
+"verdict.caution" = "It depends";
+"verdict.caution.short" = "Depends";
 "verdict.avoid" = "Better not";
 "verdict.avoid.short" = "Better not";
 "verdict.unclear" = "Please take a new photo";
@@ -347,3 +347,5 @@
 "risk.herbal" = "Risk: herbs and active substances";
 "risk.sweetener" = "Risk: sweetener";
 "home.caffeine.source" = "Guide: at most 200 mg a day (EFSA, as of 2015). Amounts per drink are averages.";
+"consent.title.own" = "Before you check your first meal";
+"consent.note" = "Only your pregnancy week and your toxoplasmosis and diet answers go along with the photo, without your name. None of it is stored.";

@@ -41,8 +41,8 @@
 /* Ampel */
 "verdict.ok" = "Nichts Auffälliges";
 "verdict.ok.short" = "Passt";
-"verdict.caution" = "Mit Vorsicht";
-"verdict.caution.short" = "Vorsicht";
+"verdict.caution" = "Kommt darauf an";
+"verdict.caution.short" = "Je nachdem";
 "verdict.avoid" = "Lieber nicht";
 "verdict.avoid.short" = "Lieber nicht";
 "verdict.unclear" = "Bitte neu fotografieren";
@@ -347,3 +347,5 @@
 "risk.herbal" = "Risiko: Kräuter und Wirkstoffe";
 "risk.sweetener" = "Risiko: Süßstoff";
 "home.caffeine.source" = "Richtwert höchstens 200 mg am Tag (EFSA, Stand 2015). Mengen je Getränk sind Durchschnittswerte.";
+"consent.title.own" = "Bevor du dein erstes Essen prüfst";
+"consent.note" = "Mit dem Foto gehen nur deine Schwangerschaftswoche und deine Angaben zu Toxoplasmose und Ernährung mit, ohne Namen. Gespeichert wird davon nichts.";

@@ -53,7 +53,7 @@ struct LexiconView: View {
                         .padding(.vertical, 6)
                     }
                 } footer: {
-                    SourceNote().padding(.top, 8)
+                    BauchSourceNote().padding(.top, 8)
                 }
                 Section {
                     Button(action: onScan) {
