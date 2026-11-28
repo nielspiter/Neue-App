@@ -1,0 +1,100 @@
+{
+ "foto": {
+  "title": "File:Ceiling water damage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ceiling_water_damage.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Ceiling_water_damage.jpg/1280px-Ceiling_water_damage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 3.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Wasserfleck und Schimmelverdacht an der Decke",
+   "category": "damp_mold",
+   "summary": "An der Deckenplatte ist ein deutlich verfärbter, unregelmäßiger Fleck mit möglichem Schimmelbefall zu sehen. Das wirkt wie ein Feuchte- oder Wasserschaden über der Decke, genaue Ursache ist auf dem Foto aber nicht erkennbar.",
+   "likely_cause": "Am wahrscheinlichsten ist ein Leck von oben, z. B. aus einer Leitung, einem Bad darüber oder einem undichten Dach/Anschluss; alternativ kann es sich um Kondensfeuchte handeln."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Der Fleck kann größer werden, Putz/Deckenplatten können sich weiter beschädigen und bei aktivem Feuchteeintrag kann sich Schimmel ausbreiten.",
+  "safety": {
+   "hazard": "mold",
+   "pro_only": false,
+   "immediate_actions": [
+    "Bereich trocken halten und unter dem Fleck nichts lagern.",
+    "Falls Wasser tropft: Eimer/Schale stellen und die Stelle beobachten.",
+    "Wenn der Fleck größer wird oder weich wirkt: betroffene Nutzung sofort einschränken und Ursache suchen lassen.",
+    "Bei sichtbarem Schimmel nicht trocken abbürsten oder aufwirbeln."
+   ],
+   "warning": "Wenn die Feuchte aktiv ist, kann sich hinter der Decke verdeckter Schimmel ausbreiten."
+  },
+  "trade": "Maler/Schimmel-Sanierer bzw. Leckortungsbetrieb",
+  "pro_cost": {
+   "low": 180,
+   "typical": 450,
+   "high": 1200,
+   "currency": "EUR"
+  },
+  "pro_hours": 2.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose",
+    "low": 80,
+    "high": 150
+   },
+   {
+    "label": "Leckortung bzw. Feuchtemessung",
+    "low": 90,
+    "high": 250
+   },
+   {
+    "label": "Kleine Sanierung/Abdeckung und Reinigung",
+    "low": 40,
+    "high": 300
+   },
+   {
+    "label": "Folgeschäden bei größerem Befall",
+    "low": 0,
+    "high": 500
+   }
+  ],
+  "diy": {
+   "verdict": "hard",
+   "cost_low": 30,
+   "cost_high": 120,
+   "minutes": 90,
+   "tools": [
+    "Feuchtigkeitsmesser oder Hygrometer",
+    "Handschuhe",
+    "FFP2-Maske",
+    "Taschenlampe",
+    "Eimer/Abdeckfolie"
+   ],
+   "materials": [
+    "Abdeckfolie",
+    "Schimmelreiniger oder 70% Alkohol für kleine Oberflächenbereiche",
+    "Entsorgungssäcke"
+   ],
+   "steps": [
+    "Bereich sichern: darunter nichts abstellen und bei Tropfen eine Schale aufstellen.",
+    "Nur bei trockener, kleiner Fläche: mit FFP2-Maske und Handschuhen arbeiten.",
+    "Oberfläche nicht trocken abbürsten; stattdessen leicht feucht reinigen und Tücher entsorgen.",
+    "Raum gut lüften und Feuchtequelle suchen: Bad darüber, Leitung, Dach oder Außenwand.",
+    "Wenn der Fleck weich ist, größer wird oder wieder nass wird: Arbeit stoppen und Fachbetrieb holen."
+   ],
+   "stop_if": [
+    "Die Fläche ist weich, wölbt sich oder hängt durch.",
+    "Es riecht deutlich muffig oder es ist mehr als ein kleiner oberflächlicher Fleck.",
+    "Wasser tritt aktiv nach oder der Ursprung ist unklar."
+   ]
+  },
+  "who_pays": "Wenn Sie mieten, ist so ein Feuchte- oder Wasserschaden meist ein Fall für den Vermieter; melden Sie ihn sofort schriftlich, bevor Sie selbst etwas reparieren. Als Eigentümer kann je nach Ursache auch die Gebäude- oder Wohngebäudeversicherung relevant sein.",
+  "questions_for_pro": [
+   "Können Sie Feuchtemessung und Leckortung zusammen anbieten?",
+   "Ist im Preis die Abdichtung oder nur die Diagnose enthalten?",
+   "Müssen betroffene Deckenplatten/Putzstellen mit entfernt werden?",
+   "Wie viel kostet die Sanierung, falls sich Schimmel hinter der Decke zeigt?",
+   "Ist die Anfahrt und ein schriftlicher Befund im Preis enthalten?"
+  ],
+  "confidence": "medium",
+  "note": "Auf dem Foto ist nur der Deckenbereich dunkel und ein möglicher Feuchtefleck zu sehen; ob es aktuell nass ist oder nur ein alter Schaden, lässt sich nicht sicher erkennen."
+ }
+}

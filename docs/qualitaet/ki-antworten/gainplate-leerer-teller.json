@@ -1,0 +1,31 @@
+{
+ "foto": {
+  "title": "File:Empty Food plate with minimal food wastage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Empty_Food_plate_with_minimal_food_wastage.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Empty_Food_plate_with_minimal_food_wastage.jpg/1280px-Empty_Food_plate_with_minimal_food_wastage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Leerer Mehrkammer-Teller mit Essensresten",
+  "items": [
+   {
+    "name": "Soßen- und Speisereste gemischt",
+    "grams": 25,
+    "kcal": 35,
+    "protein_g": 1,
+    "carbs_g": 4,
+    "fat_g": 2
+   }
+  ],
+  "total": {
+   "kcal": 35,
+   "protein_g": 1,
+   "carbs_g": 4,
+   "fat_g": 2
+  },
+  "confidence": "medium",
+  "gain_tip": "Dazu ein Joghurt oder ein Käsebrot essen: extra Kalorien und Protein.",
+  "note": "Nur geringe Essensreste sind sichtbar, daher ist die Schätzung grob."
+ }
+}

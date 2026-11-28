@@ -10,6 +10,20 @@ Dieses Papier ist die Vorgabe für den Bau. Sobald die App im Zweig liegt, zieht
 und wird dort bewertet. Datenlage: Die zwei größten Apps und ein Praxistest wurden geöffnet (US-Store); der Rest
 sind nur Suchtreffer.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Farbsaison.md` (12 Apps, 16 Funktionen). Das Soll deckt 8 von 8
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Schlechtester Ruf aller zwanzig Nischen (geschriebene Bewertungen 1,0 bis 2,6 bei 4,1
+  bis 4,7 Sternen): Bezahlseite nach dem Selfie, Foto lädt nicht, Ergebnis wechselt, Werbung.
+- **Ins Soll aufnehmen:** beide Paletten nebeneinander (Haupttyp und Nachbartyp); erkannte Haar- und Augenfarbe
+  anzeigen und ändern lassen; Palette an Stilfaden übergeben.
+- **Preis:** Einmal-Kauf statt nur Abo prüfen (Show My Colors 4,99 € je Palette, My Best Colors 24,90 € einmalig).
+  Entscheidung Niels.
+- **Vorsprung laut Soll:** festgeschriebener Typ (V1), Lichtprüfung (P1), gerechneter Farbabstand (V4), Typ gratis (P5).
+- **Weglassen:** Anprobe im Bild, Kleiderschrank, Netzwerk, Prozent-Versprechen, Werbung.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen ab 16, die wissen wollen, welche Farben ihnen stehen, und dafür einen Farbtyp brauchen, der stimmt, der

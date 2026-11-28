@@ -12,6 +12,21 @@ Steckbrief: `docs/WELLE2.md`, Zeile 28. Gruppe der Messlatte: B5.
 ärgert. Lücke: Die vielen neuen KI-Inventar-Apps und die deutschen Inventar-Apps wurden nur als Suchtreffer
 gesehen, keine geöffnet.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Habgut.md` (14 Apps, 17 Funktionen). Das Soll deckt 9 von 10
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Beliebte Inventar-Apps gibt es (Home Contents: DE 137 Bewertungen, einmalig 6,99 €),
+  aber keine für den deutschen Versicherungsfall und keine, die mehrere Gegenstände aus einem Raumfoto erkennt.
+  Schlimmste Klage im Feld: Datenverlust. Zweite: Grenzen und Monatsabo nach der Arbeit.
+- **Ins Soll aufnehmen:** Kaufdaten aus dem Beleg-Foto vorschlagen (Vorbild Under My Roof); „erst aufnehmen, später
+  ordnen“ ohne Pflichtfelder (Vorbild Home Contents); Feld Garantie-Ende; nach dem ersten Raum an die Sicherung erinnern.
+- **Preis:** Einmal-Kauf oder Jahr statt Monatsabo (Entscheidung Niels).
+- **Vorsprung laut Soll:** Raumfoto (P1), deutsches Versicherer-Blatt (V1), Abgleich mit der Versicherungssumme (V2),
+  Schadensfall-Modus (V3), Export und Sicherung frei (P4, P6).
+- **Weglassen:** Kisten mit QR-Code, Haus-Wartung, Cloud-Konto, Barcode.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Mieter und Eigentümer in Deutschland, die ihren Hausrat einmal ohne Abtippen erfassen wollen, damit sie im

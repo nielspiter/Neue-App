@@ -1,0 +1,71 @@
+{
+ "foto": {
+  "title": "File:2 الحداد.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg/1280px-2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "category": "",
+   "size": "",
+   "color": "",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Auf dem Bild ist keine klar identifizierbare Fashion-/Kleidungsware erkennbar, sondern eine Person bei Schleifarbeiten; der Gegenstand selbst ist nicht separat beurteilbar."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Vinted, da kein klar erkennbares Kleidungs- oder Modeitem."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll einstellbar, weil das eigentliche Objekt nicht als Verkaufsware erkennbar ist."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Ohne identifizierbares Item keine realistische Ebay-Bewertung möglich."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "",
+   "description": "Auf dem Foto ist kein eindeutig identifizierbarer Mode- oder Gebrauchsartikel als Verkaufsgegenstand erkennbar. Daher keine seriöse Preisbewertung möglich. Private sale.",
+   "hashtags": []
+  },
+  "tips": [
+   "Bitte ein separates, gut beleuchtetes Foto des konkreten Artikels hochladen.",
+   "Label, Marke und Größenetikett zeigen, falls vorhanden.",
+   "Bei sichtbaren Gebrauchsspuren Nahaufnahmen ergänzen."
+  ],
+  "search_query": "",
+  "note": "Das Bild zeigt keine klar erkennbare Fashion-Artikel; daher ist keine sinnvolle Resale-Schätzung möglich."
+ }
+}

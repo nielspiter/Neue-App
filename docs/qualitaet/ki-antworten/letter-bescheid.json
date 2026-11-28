@@ -1,0 +1,55 @@
+{
+ "foto": {
+  "title": "File:Sgt. Pepper's Lonely Hearts Club Band album art.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sgt._Pepper%27s_Lonely_Hearts_Club_Band_album_art.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Sgt._Pepper%27s_Lonely_Hearts_Club_Band_album_art.jpg/1280px-Sgt._Pepper%27s_Lonely_Hearts_Club_Band_album_art.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_letter": false,
+  "sender": {
+   "name": "",
+   "kind": "other"
+  },
+  "subject": "",
+  "letter_date": "",
+  "letter_type": "other",
+  "summary": "Das ist kein Brief. Das Bild zeigt ein Cover von einem Musikalbum, nicht ein offizielles Schreiben.",
+  "key_points": [],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Bild prüfen",
+    "detail": "Das Foto zeigt keine Behörde, Rechnung oder Mahnung. Es ist ein Albumcover von The Beatles."
+   },
+   {
+    "title": "Keine Antwort nötig",
+    "detail": "Sie müssen darauf nichts an eine Stelle in Deutschland schicken."
+   },
+   {
+    "title": "Bild ablegen",
+    "detail": "Wenn Sie möchten, können Sie das Bild einfach als Musikcover speichern oder weitergeben."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": "Es ist kein offizielles Schreiben, daher ist keine Hilfe von einer Beratungsstelle nötig."
+  },
+  "note": "Keine lesbaren Briefelemente vorhanden."
+ }
+}

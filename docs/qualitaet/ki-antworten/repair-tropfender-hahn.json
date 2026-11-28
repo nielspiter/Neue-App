@@ -1,0 +1,93 @@
+{
+ "foto": {
+  "title": "File:Franke faucet FF 380 kitchen sink showing drip.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Franke_faucet_FF_380_kitchen_sink_showing_drip.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/8/84/Franke_faucet_FF_380_kitchen_sink_showing_drip.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Undichte Küchenarmatur am Sockel",
+   "category": "plumbing",
+   "summary": "An der Küchenarmatur ist am Fußbereich bzw. an der Verbindung zur Spüle Feuchtigkeit bzw. Wasser zu sehen. Die Armatur wirkt ansonsten äußerlich intakt, aber die Undichtigkeit scheint aus dem Bereich unter dem Hebel bzw. am Anschluss zu kommen.",
+   "likely_cause": "Am wahrscheinlichsten ist eine verschlissene Dichtung, eine lockere Befestigung oder ein Defekt im Kartuschen-/Anschlussbereich der Armatur."
+  },
+  "severity": "moderate",
+  "if_you_wait": "Es kann weiter Wasser unter die Arbeitsplatte und in den Unterschrank laufen, wodurch Holz aufquillt, Schimmel entsteht oder der Schaden größer wird.",
+  "safety": {
+   "hazard": "water",
+   "pro_only": false,
+   "immediate_actions": [
+    "Wasserzulauf unter der Spüle schließen, wenn dort Feuchtigkeit nachläuft.",
+    "Bereich trocken wischen und ein Tuch unter die Armatur legen.",
+    "Unterschrank auf Feuchtigkeit prüfen und Gegenstände herausnehmen, damit nichts beschädigt wird."
+   ],
+   "warning": "Wenn die Undichtigkeit stärker wird oder Wasser in den Unterschrank läuft, sollte die Armatur zeitnah repariert werden."
+  },
+  "trade": "Installateur / Sanitärbetrieb",
+  "pro_cost": {
+   "low": 120,
+   "typical": 220,
+   "high": 380,
+   "currency": "EUR"
+  },
+  "pro_hours": 1.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt / Kleinauftrag",
+    "low": 30,
+    "high": 80
+   },
+   {
+    "label": "Arbeitszeit für Ausbau, Prüfung und Abdichtung",
+    "low": 60,
+    "high": 140
+   },
+   {
+    "label": "Kleinteile / Dichtungen oder Kartusche",
+    "low": 10,
+    "high": 80
+   }
+  ],
+  "diy": {
+   "verdict": "moderate",
+   "cost_low": 10,
+   "cost_high": 60,
+   "minutes": 60,
+   "tools": [
+    "Verstellbarer Schraubenschlüssel",
+    "Tuch oder Eimer",
+    "Schraubendreher",
+    "ggf. Inbusschlüssel"
+   ],
+   "materials": [
+    "Ersatzdichtung oder Kartusche passend zur Armatur",
+    "PTFE-Band nur falls bei den Anschlüssen nötig",
+    "Silikonfett für Dichtungen optional"
+   ],
+   "steps": [
+    "Wasserzufuhr unter der Spüle schließen.",
+    "Armatur und Bereich trocknen, dann genau beobachten, wo es erneut feucht wird.",
+    "Falls zugänglich: Befestigung der Armatur und Anschlüsse vorsichtig prüfen und nachziehen.",
+    "Bei Verdacht auf Dichtung oder Kartusche die passende Ersatzteile nach Modell besorgen.",
+    "Defekte Dichtung/Kartusche ersetzen und alles wieder montieren.",
+    "Wasser wieder aufdrehen und 5 bis 10 Minuten auf Tropfen prüfen."
+   ],
+   "stop_if": [
+    "Wasser läuft auch bei geschlossenem Hebel weiter.",
+    "Die Armatur sitzt locker im Becken oder wackelt stark.",
+    "Du siehst Risse im Armaturenkörper oder am Anschluss."
+   ]
+  },
+  "who_pays": "Wenn du Mieter bist, ist so eine defekte Armatur meist Sache des Vermieters; melde den Schaden am besten schriftlich, bevor du etwas reparierst.",
+  "questions_for_pro": [
+   "Ist Anfahrt und Kleinauftragspauschale im Preis enthalten?",
+   "Reparieren Sie nur Dichtung/Kartusche oder empfehlen Sie den Austausch der gesamten Armatur?",
+   "Können Sie vor Ort prüfen, ob die Undichtigkeit vom Anschluss oder vom Armaturenkörper kommt?",
+   "Welche Ersatzteile würden Sie voraussichtlich benötigen und sind diese im Preis enthalten?"
+  ],
+  "confidence": "high",
+  "note": "Auf dem Foto ist nicht eindeutig erkennbar, ob das Wasser aus dem Sockel, dem Auslauf oder einem Anschluss kommt."
+ }
+}

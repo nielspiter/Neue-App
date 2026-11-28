@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Homemade hamburger with french fries in Argentina.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Homemade_hamburger_with_french_fries_in_Argentina.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Homemade_hamburger_with_french_fries_in_Argentina.jpg/1280px-Homemade_hamburger_with_french_fries_in_Argentina.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Burger mit Pommes",
+  "items": [
+   {
+    "name": "Burger mit Sesambrötchen, Patty, Käse, Salat und Soße",
+    "grams": 260,
+    "kcal": 650,
+    "protein_g": 32,
+    "carbs_g": 42,
+    "fat_g": 38
+   },
+   {
+    "name": "Pommes frites",
+    "grams": 180,
+    "kcal": 560,
+    "protein_g": 6,
+    "carbs_g": 72,
+    "fat_g": 26
+   }
+  ],
+  "total": {
+   "kcal": 1210,
+   "protein_g": 38,
+   "carbs_g": 114,
+   "fat_g": 64
+  },
+  "confidence": "medium",
+  "gain_tip": "Ein Glas Milch dazu bringt extra Kalorien und Protein.",
+  "note": "Portionsgrößen sind nur anhand der Tellergröße und Sichtbarkeit geschätzt."
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "foto": {
+  "title": "File:Pills and medicines 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pills_and_medicines_02.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Pills_and_medicines_02.jpg/1280px-Pills_and_medicines_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "defective",
+   "condition_note": "Auf dem Foto sind Medikamente bzw. Arzneimittel in Blistern und einem Glas zu sehen; solche Artikel sollten privat nicht verkauft werden.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht als privater Artikel geeignet."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht als privater Artikel geeignet."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht als privater Artikel geeignet."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Der Artikel ist nicht für den Verkauf geeignet.\nAuf dem Foto sind Medikamente bzw. Arzneimittel zu sehen.\nZustand: nicht verkäuflich.",
+    "category": "",
+    "condition_label": "Defekt",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto sind Medikamente bzw. Arzneimittel zu sehen.\nDer Artikel ist nicht für den privaten Verkauf geeignet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "In Ordnung",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto sind Medikamente bzw. Arzneimittel zu sehen.\nZustand: nicht verkäuflich.\nDetails: Arzneimittel/Medikamente sind privat nicht als Gebrauchtware zu verkaufen.\nLieferumfang: wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "",
+    "condition_label": "Gebraucht",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht versenden."
+  },
+  "photo_check": {
+   "score": 10,
+   "good": [
+    "Der Artikel ist klar erkennbar fotografiert.",
+    "Die Aufnahme ist hell und scharf."
+   ],
+   "missing": [
+    "Bitte nur den erlaubten, verkäuflichen Gegenstand fotografieren.",
+    "Falls es sich um ein anderes Produkt handelt: Etikett oder Typenschild ergänzen."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Was genau wird verkauft?",
+    "answer": "Auf dem Foto sind Medikamente bzw. Arzneimittel zu sehen; diese werden privat nicht verkauft."
+   },
+   {
+    "question": "Ist Versand möglich?",
+    "answer": "Nein, bitte nicht versenden."
+   },
+   {
+    "question": "Gibt es Angaben zu Inhalt oder Wirkstoff?",
+    "answer": "Das kann ich auf Basis des Fotos nicht seriös angeben."
+   }
+  ],
+  "search_query": "Medikamente Arzneimittel",
+  "note": "Arzneimittel sind privat nicht verkäuflich; daher kein Listing erstellt."
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "foto": {
+  "title": "File:Pizza Bread - Sausage and Red Wine.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pizza_Bread_-_Sausage_and_Red_Wine.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Pizza_Bread_-_Sausage_and_Red_Wine.jpg/1280px-Pizza_Bread_-_Sausage_and_Red_Wine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Zwiebel",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 0.25
+   },
+   {
+    "name": "Tomate",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 0.6
+   },
+   {
+    "name": "Knoblauch",
+    "amount": "1 Knolle",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 0.8
+   },
+   {
+    "name": "Brot/Toast",
+    "amount": "1 Scheibe belegt auf Teller, weitere Scheiben nicht klar sichtbar",
+    "category": "grains",
+    "use_within_days": 2,
+    "est_value": 0.5
+   },
+   {
+    "name": "Butter/Margarine",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 10,
+    "est_value": 1.5
+   },
+   {
+    "name": "Käse",
+    "amount": "mehrere Scheiben/Würfel",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 3.5
+   },
+   {
+    "name": "Salami/Wurst",
+    "amount": "mehrere Scheiben und 1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 3,
+    "est_value": 4
+   },
+   {
+    "name": "Cracker/Grissini",
+    "amount": "1 Schale",
+    "category": "grains",
+    "use_within_days": 90,
+    "est_value": 1.5
+   },
+   {
+    "name": "Wein",
+    "amount": "mehrere Gläser und 1 Flasche",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 8
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Überbackenes Toast mit Zwiebel, Käse und Wurst",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Brot/Toast",
+     "Butter/Margarine",
+     "Käse",
+     "Salami/Wurst",
+     "Zwiebel"
+    ],
+    "missing": [],
+    "steps": [
+     "Backofen oder Grill vorheizen.",
+     "Toast mit etwas Butter bestreichen und auf ein Blech legen.",
+     "Mit Wurst, dünnen Zwiebelstreifen und Käse belegen.",
+     "Kurz backen, bis der Käse schmilzt und die Ränder goldbraun sind.",
+     "Sofort servieren."
+    ],
+    "kcal_per_serving": 420
+   },
+   {
+    "title": "Käse-Wurst-Platte mit Tomate und Crackern",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Käse",
+     "Salami/Wurst",
+     "Tomate",
+     "Cracker/Grissini"
+    ],
+    "missing": [],
+    "steps": [
+     "Käse und Wurst in mundgerechte Stücke schneiden.",
+     "Tomate waschen und in Scheiben oder Spalten schneiden.",
+     "Alles auf einer Platte anrichten.",
+     "Cracker dazugeben und nach Wunsch mit Brot ergänzen.",
+     "Direkt als Snack oder Vorspeise servieren."
+    ],
+    "kcal_per_serving": 350
+   },
+   {
+    "title": "Schnelle Brotpfanne mit Zwiebel, Knoblauch, Tomate und Käse",
+    "minutes": 20,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Brot/Toast",
+     "Zwiebel",
+     "Knoblauch",
+     "Tomate",
+     "Käse",
+     "Butter/Margarine"
+    ],
+    "missing": [],
+    "steps": [
+     "Zwiebel und Knoblauch fein schneiden, Tomate würfeln.",
+     "In einer Pfanne etwas Butter erhitzen und Zwiebel sowie Knoblauch glasig braten.",
+     "Tomate kurz mitbraten und mit Salz und Pfeffer würzen.",
+     "Brot in Würfel schneiden, untermischen oder separat rösten.",
+     "Mit Käse bestreuen, kurz schmelzen lassen und servieren."
+    ],
+    "kcal_per_serving": 320
+   }
+  ],
+  "tip": "Verbrauche zuerst die aufgeschnittene Wurst, den Käse und die Tomate, sie halten am kürzesten."
+ }
+}

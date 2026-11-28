@@ -10,58 +10,51 @@
   "ingredients": [
    {
     "name": "Austern",
-    "amount": "ein Teller voll",
+    "amount": "eine große Schale",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 12
+    "est_value": 18
    },
    {
     "name": "Hummer",
     "amount": "1 Stück",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 18
+    "est_value": 25
    },
    {
-    "name": "Schwan",
+    "name": "Ente",
     "amount": "1 großer Vogel",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 20
+   },
+   {
+    "name": "Hasen- oder Kaninchenfleisch",
+    "amount": "2 Tiere/Teile",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 22
+   },
+   {
+    "name": "Wildvogel",
+    "amount": "mehrere Stücke",
     "category": "meat_fish",
     "use_within_days": 1,
     "est_value": 0
    },
    {
-    "name": "Wildkaninchen",
-    "amount": "2 Stück",
+    "name": "Fische",
+    "amount": "mehrere Stücke",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 16
-   },
-   {
-    "name": "Ente/ Gans",
-    "amount": "mehrere ganze Tiere",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 30
-   },
-   {
-    "name": "Fisch",
-    "amount": "mehrere Fische",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 12
-   },
-   {
-    "name": "Wurstwaren/Schinken",
-    "amount": "ein Brett voll",
-    "category": "meat_fish",
-    "use_within_days": 2,
-    "est_value": 10
+    "est_value": 0
    },
    {
     "name": "Trauben",
     "amount": "ein Bund",
     "category": "produce",
-    "use_within_days": 4,
+    "use_within_days": 3,
     "est_value": 3
    },
    {
@@ -69,125 +62,139 @@
     "amount": "mehrere",
     "category": "produce",
     "use_within_days": 7,
-    "est_value": 4
+    "est_value": 3
    },
    {
     "name": "Birnen",
     "amount": "mehrere",
     "category": "produce",
-    "use_within_days": 5,
-    "est_value": 4
+    "use_within_days": 7,
+    "est_value": 3
    },
    {
     "name": "Kohl",
-    "amount": "mehrere Köpfe",
+    "amount": "1 Kopf",
     "category": "produce",
     "use_within_days": 5,
-    "est_value": 6
+    "est_value": 3
    },
    {
-    "name": "Lauch",
-    "amount": "ein Bund",
+    "name": "Blumenkohl",
+    "amount": "1 Kopf",
     "category": "produce",
-    "use_within_days": 4,
+    "use_within_days": 5,
+    "est_value": 3
+   },
+   {
+    "name": "Rote Bete",
+    "amount": "1 Bündel",
+    "category": "produce",
+    "use_within_days": 7,
     "est_value": 2
    },
    {
-    "name": "Artischocken",
-    "amount": "mehrere",
+    "name": "Zwiebeln",
+    "amount": "1 Bündel",
     "category": "produce",
-    "use_within_days": 4,
-    "est_value": 6
-   },
-   {
-    "name": "Zitrusfrüchte",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 7,
-    "est_value": 4
+    "use_within_days": 14,
+    "est_value": 2
    },
    {
     "name": "Pilze",
     "amount": "einige",
     "category": "produce",
     "use_within_days": 3,
+    "est_value": 0
+   },
+   {
+    "name": "Honigmelone oder Kürbis",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 4
+   },
+   {
+    "name": "Brot",
+    "amount": "1 Laib",
+    "category": "grains",
+    "use_within_days": 3,
     "est_value": 3
    }
   ],
   "recipes": [
    {
-    "title": "Geröstete Ente mit Kohl und Apfel",
+    "title": "Ofenente mit Äpfeln, Birnen und Trauben",
     "minutes": 90,
     "difficulty": "medium",
     "servings": 2,
     "uses": [
-     "Ente/ Gans",
-     "Kohl",
+     "Ente",
      "Äpfel",
-     "Lauch"
+     "Birnen",
+     "Trauben",
+     "Zwiebeln"
     ],
     "missing": [
-     "Zwiebel",
+     "Senf",
      "Butter"
     ],
     "steps": [
-     "Ofen auf 200 °C vorheizen und die Ente salzen.",
-     "Kohl und Lauch in Streifen schneiden, Äpfel würfeln.",
-     "Alles in eine Form geben, mit etwas Butter vermengen und um die Ente legen.",
-     "Ente 60–75 Minuten braten, zwischendurch mit Bratensaft übergießen.",
-     "Zum Schluss kurz ruhen lassen und mit dem Gemüse servieren."
+     "Ofen auf 180 °C vorheizen und die Ente trocken tupfen.",
+     "Äpfel, Birnen und Zwiebeln grob schneiden und in eine Form legen.",
+     "Ente salzen, pfeffern und auf das Obst setzen.",
+     "Mit etwas Butter bestreichen und 75–90 Minuten braten, zwischendurch mit Bratensaft begießen.",
+     "Trauben die letzten 10 Minuten zugeben und mit dem Braten servieren."
     ],
-    "kcal_per_serving": 780
+    "kcal_per_serving": 820
    },
    {
-    "title": "Fischpfanne mit Lauch, Pilzen und Zitrus",
-    "minutes": 25,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Fisch",
-     "Lauch",
-     "Pilze",
-     "Zitrusfrüchte"
-    ],
-    "missing": [
-     "Zitronensaft",
-     "Mehl"
-    ],
-    "steps": [
-     "Lauch in Ringe schneiden und Pilze putzen.",
-     "Fisch portionieren und leicht mehlieren.",
-     "Lauch und Pilze in einer großen Pfanne anbraten.",
-     "Fisch dazugeben und bei mittlerer Hitze gar ziehen lassen.",
-     "Mit etwas Zitronensaft abschmecken und sofort servieren."
-    ],
-    "kcal_per_serving": 420
-   },
-   {
-    "title": "Austern mit warmem Trauben-Apfel-Salat",
+    "title": "Austern-Platte mit geröstetem Brot und Zitronen-Dressing",
     "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Austern",
-     "Trauben",
-     "Äpfel",
-     "Birnen"
+     "Brot",
+     "Zwiebeln"
     ],
     "missing": [
-     "Essig",
-     "Senf"
+     "Zitrone",
+     "Essig"
     ],
     "steps": [
-     "Austern kühl halten und kurz vor dem Servieren öffnen.",
-     "Trauben halbieren, Äpfel und Birnen klein würfeln.",
-     "Mit etwas Essig und Senf zu einem schnellen Salat mischen.",
-     "Austern auf Eis oder grobem Salz anrichten.",
-     "Den Salat daneben servieren und direkt essen."
+     "Austern gründlich prüfen und nur geschlossene verwenden.",
+     "Brot in Scheiben schneiden und knusprig toasten oder rösten.",
+     "Zwiebel sehr fein würfeln und mit Zitronensaft, Essig und etwas Öl verrühren.",
+     "Austern öffnen und auf Eis oder einem kalten Teller anrichten.",
+     "Mit dem Dressing und dem Brot servieren."
     ],
     "kcal_per_serving": 260
+   },
+   {
+    "title": "Gebratene Fischpfanne mit Kohl und Blumenkohl",
+    "minutes": 35,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Fische",
+     "Kohl",
+     "Blumenkohl",
+     "Zwiebeln",
+     "Pilze"
+    ],
+    "missing": [
+     "Brühe"
+    ],
+    "steps": [
+     "Kohl und Blumenkohl in kleine Röschen bzw. Streifen teilen.",
+     "Zwiebeln und Pilze in einer großen Pfanne anbraten.",
+     "Kohl und Blumenkohl zugeben und 8–10 Minuten garen.",
+     "Fischstücke würzen, in die Pfanne legen und bei mittlerer Hitze gar ziehen lassen.",
+     "Alles mit etwas Brühe oder Wasser ablöschen und sofort servieren."
+    ],
+    "kcal_per_serving": 390
    }
   ],
-  "tip": "Verderbliche Sachen wie Fisch und Austern sofort kühlen und noch heute verwenden."
+  "tip": "Verderbliche Stücke wie Fisch, Austern und Wild zuerst verwenden und kühl lagern."
  }
 }
