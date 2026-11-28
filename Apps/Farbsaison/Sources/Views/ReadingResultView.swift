@@ -33,9 +33,15 @@ struct ReadingResultView: View {
                 if analysis.isUsableFace {
                     content
                 } else {
-                    EmptyStateView(systemImage: "face.dashed", title: T("reading.none.title"),
-                                   message: analysis.tip.isEmpty ? T("reading.none.body") : analysis.tip,
-                                   actionTitle: T("reading.none.retake"), action: onRetake)
+                    if analysis.face.found && analysis.isPoorLight {
+                        EmptyStateView(systemImage: "sun.haze", title: T("reading.poor.title"),
+                                       message: ([T("reading.poor.body")] + analysis.photo.issues).joined(separator: "\n"),
+                                       actionTitle: T("reading.none.retake"), action: onRetake)
+                    } else {
+                        EmptyStateView(systemImage: "face.dashed", title: T("reading.none.title"),
+                                       message: analysis.tip.isEmpty ? T("reading.none.body") : analysis.tip,
+                                       actionTitle: T("reading.none.retake"), action: onRetake)
+                    }
                 }
             }
             .screenBackground()
@@ -53,7 +59,7 @@ struct ReadingResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 reveal
-                if analysis.photo.lighting != "good" { lightingWarning }
+                if analysis.photo.lighting == "ok" { lightingWarning }
                 stability
                 if let other = face.runnerUpType, previousType == nil { runnerUp(other) }
                 DrapeView(image: image, type: type)
@@ -212,7 +218,11 @@ struct ReadingResultView: View {
     private var traits: some View {
         Card {
             VStack(alignment: .leading, spacing: 16) {
-                Text(T("reading.traits")).font(theme.font(.headline, weight: .semibold))
+                HStack {
+                    Text(T("reading.traits")).font(theme.font(.headline, weight: .semibold))
+                    Spacer()
+                    InfoPill(T("label.ai"), systemImage: "sparkles", tint: .secondary)
+                }
                 TraitScale(title: T("trait.undertone"), left: T("trait.cool"), right: T("trait.warm"),
                            position: ColorInsights.scale(face.undertone), value: T("undertone.\(face.undertone)"))
                 TraitScale(title: T("trait.depth"), left: T("trait.light"), right: T("trait.deep"),

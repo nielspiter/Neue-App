@@ -137,6 +137,7 @@ struct GarmentDetail: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("garment.score.a11y", garment.score))
                 Text(T("garment.for", type.title)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                InfoPill(T("label.ai"), systemImage: "sparkles", tint: .secondary)
             }
             Spacer(minLength: 0)
         }
@@ -153,6 +154,9 @@ struct GarmentDetail: View {
                 ForEach(garment.colors, id: \.self) { swatch in
                     if let value = swatch.value { matchRow(swatch: swatch, value: value) }
                 }
+                Label(T("garment.measured"), systemImage: "ruler")
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
                 if !garment.pattern.isEmpty {
                     Label(T("garment.pattern", garment.pattern), systemImage: "square.grid.3x3.fill")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)

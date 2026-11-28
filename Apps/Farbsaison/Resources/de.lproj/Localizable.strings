@@ -349,3 +349,7 @@
 "drape.avoid" = "Lieber nicht";
 "drape.none" = "Behalte beim nächsten Selfie das Foto, dann kannst du Farben hier jederzeit unter dein Gesicht legen.";
 "profile.drape.delete" = "Foto der Tücher-Probe löschen";
+"reading.poor.title" = "Licht zu schwierig";
+"reading.poor.body" = "Bei diesem Licht würde Farbsaison nur raten. Bitte mit dem Gesicht zum Fenster, ohne Lampe und ohne Filter noch einmal. Dieses Foto zählt nicht als Auswertung.";
+"label.ai" = "KI-Einschätzung";
+"garment.measured" = "Abstand zu deiner Palette: auf dem iPhone gemessen";

@@ -37,6 +37,10 @@ final class FarbsaisonTests: XCTestCase {
         analysis.face.found = false
         XCTAssertFalse(analysis.isUsableFace)
         analysis.face.found = true
+        analysis.photo.lighting = "poor"
+        XCTAssertFalse(analysis.isUsableFace)
+        analysis.photo.lighting = "ok"
+        XCTAssertTrue(analysis.isUsableFace)
         analysis.face.subtype = "rainbow"
         XCTAssertFalse(analysis.isUsableFace)
         analysis.garment.colors = []

@@ -11,8 +11,10 @@ struct ColorAnalysis: Codable, Equatable {
     var garment: GarmentReading
     var tip: String
 
-    /// Für den Farbtyp brauchbar: ein Gesicht mit gültigem Typ. Sonst kostet das Foto keine Gratis-Analyse.
-    var isUsableFace: Bool { face.found && face.type != nil }
+    /// Für den Farbtyp brauchbar: ein Gesicht mit gültigem Typ bei brauchbarem Licht. Bei schlechtem Licht oder
+    /// Farbstich wird nicht geraten, sondern mit Tipp abgelehnt; das Foto kostet dann keine Gratis-Analyse.
+    var isUsableFace: Bool { face.found && face.type != nil && !isPoorLight }
+    var isPoorLight: Bool { photo.lighting == "poor" }
     /// Für die Anprobe brauchbar: ein Kleidungsstück mit mindestens einer lesbaren Farbe.
     var isUsableGarment: Bool { garment.found && !garment.hexColors.isEmpty }
 

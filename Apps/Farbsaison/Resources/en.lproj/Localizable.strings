@@ -349,3 +349,7 @@
 "drape.avoid" = "Better not";
 "drape.none" = "Keep the photo with your next selfie, then you can place colours under your face here anytime.";
 "profile.drape.delete" = "Delete drape test photo";
+"reading.poor.title" = "Light too difficult";
+"reading.poor.body" = "In this light Farbsaison would only be guessing. Please try again facing a window, without lamps or filters. This photo does not count as an analysis.";
+"label.ai" = "AI estimate";
+"garment.measured" = "Distance to your palette: measured on your iPhone";

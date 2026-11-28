@@ -72,7 +72,9 @@ mode "face" (a selfie, maybe a second photo of the inner wrist):
 - undertone, depth (how light or deep the overall colouring is), chroma (soft = muted, bright = clear), contrast (between hair, skin and eyes).
 - The user's own answers come as hints (natural hair colour, eyes, veins, sun reaction, jewellery). Dyed hair or make-up can mislead the photo:
   use the hints, but trust visible skin and eyes most. Lighting and white balance shift colours: if the light is warm/yellow or very dim,
-  set photo.lighting "poor" or "ok" and list issues (e.g. "warm indoor light", "strong make-up", "coloured filter").
+  set photo.lighting and list issues (e.g. "warm indoor light", "strong make-up", "coloured filter").
+  "poor" means skin colour cannot be judged reliably (strong colour cast, very dim, beauty filter, heavy make-up):
+  the app then rejects the photo and asks for a retake, so do not guess in that case. "ok" = usable with small issues.
 - skin, eyes, hair: one short sentence each describing the colour you see (e.g. "light skin with a soft rosy undertone").
 - why: two or three friendly sentences explaining why this type fits.
 - lips, cheeks, eyeshadow: 3 colours each that suit the type, with a short name and a 6-digit hex like "#C0506A".
