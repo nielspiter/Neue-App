@@ -114,7 +114,7 @@ Versicherungssumme und fragt nichts doppelt. Übergabe mit einem Tipper: PDF, Ta
 | Verleih, Wartung (Retinelle, Under My Roof) | – | bewusst weggelassen |
 | Ohne Konto, Sperre (additem.to, Retinelle) | Face ID im Profil | gebaut |
 | Grenzen vorab sichtbar, Export immer frei (additem.to) | Plan-Seite und Bezahlseite | gebaut |
-| Preis passend zu seltener Nutzung (Home Contents einmalig) | 7 Tage gratis, dann Abo (Entscheidung des Inhabers) | Einmalkauf offen |
+| Preis passend zu seltener Nutzung (Home Contents einmalig) | 7 Tage gratis, dann Abo: 35,99 €/Jahr, 4,99 €/Monat (10 % unter Retinelle/Under My Roof); Export immer frei | entschieden (Niels 28.11.) |
 
 **Weggelassene Nachteile:** Datenverlust bei Update oder Gerätewechsel (versioniertes Format, Test); Grenze erst nach
 der Arbeit (Export immer frei); Monats-Druck (kein Wochenabo); Namen nicht änderbar (alles änderbar); unübersichtliche
@@ -217,7 +217,7 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 - **„Alles lokal“ stimmt so nicht und reicht auch nicht.** Erstens geht das Raumfoto zur Auswertung an den KI-Dienst (Satz nach A17). Zweitens nützt die Liste nichts, wenn das Handy mit verbrennt. Vorschlag: Die App speichert nichts auf eigenen Servern, bietet aber aktiv eine Sicherungsdatei an, die der Nutzer selbst ablegt (P6), und erinnert daran.
 - **„Unterversicherungs-Check“ braucht Zahlen, die nicht für jeden Vertrag gelten.** Belegt sind nur Faustwerte (650 € je Quadratmeter „oft üblich“, Wertsachen „oft“ 20 %). Vorschlag: als Hinweis mit Quelle und „im eigenen Vertrag prüfen“, nie als Urteil „du bist unterversichert“.
 - **Im Steckbrief fehlen:** Sperre per Face ID, Sicherung, Schadensfall-Modus, Seriennummer, Kaufdatum und Kaufpreis. Alle stehen oben als Pflicht oder Vorsprung.
-- **Abo oder Einmalkauf?** Hausrat erfasst man einmal und pflegt selten. Die beliebten Handarbeits-Apps kosten einmalig. Ein Dauerabo für eine einmalige Arbeit ist ein bekannter Ärger (Bericht 00, Fehler 11). Vorschlag an den Inhaber-Strang: Einmalkauf oder Jahrespreis prüfen; das ist eine Geldfrage und hier nicht entschieden.
+- **Abo oder Einmalkauf?** Hausrat erfasst man einmal und pflegt selten. Die beliebten Handarbeits-Apps kosten einmalig. Ein Dauerabo für eine einmalige Arbeit ist ein bekannter Ärger (Bericht 00, Fehler 11). Entschieden (Niels 28.11.): 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz; kein Einmalkauf.
 - **Vorläufig, wird nachrecherchiert:** die neuen KI-Inventar-Apps und die deutschen Inventar-Apps (Mein Inventar, InventarCheck und andere); Encircle und Bevel sind nur aus Vergleichsartikeln belegt.
 
 ## 10. Punktzahl
