@@ -1,6 +1,6 @@
 # Gemeinsame Messlatte für alle Apps
 
-Fassung 1.1 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
+Fassung 1.2 · Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“
 
 Abgeleitet aus der Branchenanalyse Runde 1 (`docs/branche/`). Runde 1 hat Lücken (begrenztes Seiten-Kontingent,
 vieles nur aus US-Store-Seiten, kaum Reddit). Jede Fassung wird strenger: Neue Punkte kommen dazu, sobald
@@ -57,7 +57,7 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 | --- | --- | --- | --- |
 | A18 | Fragebogen kurz; jede Frage hat sichtbaren Nutzen für das Ergebnis | Anzahl Fragen, Ergebnis nutzt die Antworten | Onboarding-Kritik Cal AI (01) |
 | A19 ⛔ | Technik sauber: keine Abstürze, nichts abgeschnitten, dunkler Modus, große Schrift, Deutsch und Englisch vollständig | Stufe 1 ohne Befund „hoch“ | `qa/CHECKLISTE.md` |
-| A20 ⛔ | Eigenständig (Apple 4.3), passende Altersfreigabe und Schutzhinweise; keine Gesamtnote für einen Menschen | Abgleich `docs/VARIANTEN.md`; Texte | Fachleute warnen vor Rating-Apps; Apple 1.4.1 (03) |
+| A20 ⛔ | Eigenständig (Apple 4.3): eigener Nutzen, eigene Aufbau-Variante, eigene Texte; Unterschiede schon vor der Bezahlseite sichtbar; keine Stelle sieht aus wie bei einer Schwester-App, auch nicht nach übertragenen Verbesserungen. Dazu passende Altersfreigabe und Schutzhinweise; keine Gesamtnote für einen Menschen | Abgleich `docs/VARIANTEN.md`; Fotos zweier Apps nebeneinander (Start, Kamera, Ergebnis, Zustimmung, Bezahlseite); Texte nicht wortgleich | Apple 4.3 (00); Auftrag des Inhabers vom 28.11.; Fachleute warnen vor Rating-Apps; Apple 1.4.1 (03) |
 
 ## Teil B: Ideal je Nische
 
@@ -106,6 +106,7 @@ Analyse oder Tests etwas Neues zeigen. Ablauf: `docs/SCHLEIFE.md`.
 
 ## Fehlerliste (gilt für alle)
 
+- Eine Verbesserung wortgleich und im gleichen Aussehen in alle Apps kopieren (Apple wertet das als Spam, Regel 4.3).
 - Bezahlschranke direkt nach dem Fragebogen, bevor ein Ergebnis zu sehen war.
 - Wochenabo als Standard, verstecktes Schließen, Jahresabbuchung nach vergessener Testphase.
 - Eine einzelne, scheingenaue Zahl; wechselnde Ergebnisse für dasselbe Foto.

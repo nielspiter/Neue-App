@@ -126,3 +126,4 @@ Außerdem vor jeder weiteren Runde: Marktbericht nachholen (die beiden Tests der
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 52,7 | Ausgangsstand, noch nichts geändert |
+| 1 | 2026-11-28 | (neu messen) | Zutaten zum Abhaken und Ergänzen, Rezepte nach „alles da“ / „es fehlt“, Allergie-Prüfung auf dem Gerät, ehrliche Haltbarkeit (MHD/Verbrauchsdatum erklärt, Warnung bei Fleisch/Fisch, Datum frei änderbar), Wochen-Bilanz in Euro auf Start und Fortschritt, doppelte Rezepte behoben |

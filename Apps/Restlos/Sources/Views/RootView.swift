@@ -8,6 +8,8 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "home"
     @State private var showScan = false
+    /// Beispieldaten nur einmal pro Start anlegen (onAppear kann mehrfach kommen).
+    @MainActor private static var didSeed = false
 
     var body: some View {
         TabShell(
@@ -64,11 +66,12 @@ struct RootView: View {
     private func seedForScreenshots() {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab") { tab = start }
-        guard defaults.bool(forKey: "seedDemo"),
+        guard defaults.bool(forKey: "seedDemo"), !Self.didSeed,
               ((try? context.fetchCount(FetchDescriptor<SavedRecipe>())) ?? 0) == 0,
               let url = Bundle.main.url(forResource: "DemoFridge", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(FridgeAnalysis.self, from: data) else { return }
+        Self.didSeed = true
         seedPantry(demo)
         for (index, idea) in demo.recipes.enumerated() {
             let recipe = SavedRecipe(idea: idea, photo: nil)
