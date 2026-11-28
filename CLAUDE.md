@@ -7,7 +7,8 @@ spezialisierte Apps darauf (`Apps/<Name>`). Prinzip: Foto rein, KI-Auswertung ra
   Fahrplan jeweils in mehreren Ausführungen), Fragebogen (`OnboardingFlow`), Bezahlseite + StoreKit 2 (`PaywallView`,
   `Purchases`, `AccessGate`), Kamera + Analyse-Ablauf mit bis zu vier Fotos (`ScanFlowView`), Fahrplan (`RoadmapView`),
   Preis-Baustein (`Pricing/`: `PriceEstimate`, `Marketplaces`, `MarketComparison`), Abzeichen/Serien,
-  Schutz (Alter, Essstörungs-Hilfe, Hinweis), Profil (`CoreSettingsView`), Menüleiste (`TabShell`).
+  Vertrauens-Bausteine (`Components/Trust.swift`: Spanne, Sicherheitsstufe, Begründung, Quelle, Ergänzen),
+  Schutz (Alter, Essstörungs-Hilfe, Hinweis, Zustimmung zur KI-Auswertung), Profil (`CoreSettingsView`), Menüleiste (`TabShell`).
   Einstieg jeder App: `CoreRoot` + `CoreServices`.
 - `Apps/<Name>`: XcodeGen (`project.yml`, kein .xcodeproj im Repo), Rezept in `Sources/Recipe.swift`, Texte über `T()`.
 - `proxy/`: Cloudflare Worker, vermittelt Fotos an die KI (Anbieter per `PROVIDER`: openai | anthropic), Prompts und

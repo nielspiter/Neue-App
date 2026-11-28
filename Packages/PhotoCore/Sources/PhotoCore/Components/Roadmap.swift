@@ -13,12 +13,16 @@ public struct RoadmapStep: Identifiable {
     /// Optional: zweiter, zurückhaltender Knopf beim aktuellen Schritt (z. B. "Rückgängig").
     public let secondaryTitle: String?
     public let secondaryAction: (() -> Void)?
+    /// Optional: eigenes Symbol (SF Symbol) statt Nummer bzw. Punkt, solange der Schritt nicht erledigt ist.
+    public let systemImage: String?
 
     public init(
         id: String, title: String, detail: String, state: Status,
         actionTitle: String? = nil, action: (() -> Void)? = nil,
-        secondaryTitle: String? = nil, secondaryAction: (() -> Void)? = nil
+        secondaryTitle: String? = nil, secondaryAction: (() -> Void)? = nil,
+        systemImage: String? = nil
     ) {
+        self.systemImage = systemImage
         self.id = id
         self.title = title
         self.detail = detail
@@ -68,9 +72,15 @@ public struct RoadmapView: View {
                                 .font(.subheadline.weight(.heavy))
                                 .foregroundStyle(theme.onAccent)
                         case .current, .upcoming:
-                            Text("\(index + 1)")
-                                .font(theme.font(.subheadline, weight: .bold))
-                                .foregroundStyle(step.state == .current ? theme.onAccent : .secondary)
+                            if let symbol = step.systemImage {
+                                Image(systemName: symbol)
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(step.state == .current ? theme.onAccent : .secondary)
+                            } else {
+                                Text("\(index + 1)")
+                                    .font(theme.font(.subheadline, weight: .bold))
+                                    .foregroundStyle(step.state == .current ? theme.onAccent : .secondary)
+                            }
                         }
                     }
                     .frame(width: 34, height: 34)
@@ -99,7 +109,7 @@ public struct RoadmapView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 0) {
                     ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
-                        marker(step.state)
+                        marker(step)
                             .scaleEffect(step.state == .current ? 1 : 0.8)
                         if index < steps.count - 1 {
                             Rectangle()
@@ -172,7 +182,7 @@ public struct RoadmapView: View {
     private func row(_ step: RoadmapStep, isLast: Bool) -> some View {
         HStack(alignment: .top, spacing: 14) {
             VStack(spacing: 0) {
-                marker(step.state)
+                marker(step)
                 if !isLast {
                     Rectangle()
                         .fill(step.state == .done ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.25)))
@@ -223,8 +233,8 @@ public struct RoadmapView: View {
     }
 
     @ViewBuilder
-    private func marker(_ state: RoadmapStep.Status) -> some View {
-        switch state {
+    private func marker(_ step: RoadmapStep) -> some View {
+        switch step.state {
         case .done:
             Image(systemName: "checkmark")
                 .font(.caption.weight(.heavy))
@@ -235,12 +245,23 @@ public struct RoadmapView: View {
             Circle()
                 .fill(theme.gradient)
                 .frame(width: 26, height: 26)
-                .overlay(Circle().fill(.white).frame(width: 9, height: 9))
+                .overlay {
+                    if let symbol = step.systemImage {
+                        Image(systemName: symbol).font(.caption2.weight(.bold)).foregroundStyle(theme.onAccent)
+                    } else {
+                        Circle().fill(.white).frame(width: 9, height: 9)
+                    }
+                }
                 .shadow(color: theme.accent.opacity(0.5), radius: 6)
         case .upcoming:
             Circle()
-                .strokeBorder(Color.secondary.opacity(0.4), lineWidth: 3)
+                .strokeBorder(Color.secondary.opacity(0.4), lineWidth: step.systemImage == nil ? 3 : 2)
                 .frame(width: 26, height: 26)
+                .overlay {
+                    if let symbol = step.systemImage {
+                        Image(systemName: symbol).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                }
         }
     }
 }
