@@ -6,6 +6,8 @@ name: Zweitprüfung
 on:
   workflow_dispatch:
   push:
+    branches:
+      - "claude/project-thread-cznay1"
     paths:
       - "docs/qualitaet/zweitpruefung/anfrage.txt"
 
