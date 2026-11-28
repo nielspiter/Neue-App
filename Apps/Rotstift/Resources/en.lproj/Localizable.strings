@@ -216,6 +216,7 @@
 "progress.pass.caption" = "Dashed: pass mark (%@ %%)";
 "progress.subjects" = "Subjects";
 "progress.count" = "%d pieces of work";
+"progress.count.one" = "1 piece of work";
 "progress.trend.up" = "%@ points better";
 "progress.trend.down" = "%@ points lower";
 "progress.errors" = "Typical mistakes";
