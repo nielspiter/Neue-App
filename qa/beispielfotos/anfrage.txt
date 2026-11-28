@@ -1,9 +1,14 @@
-# name: Suchbegriff (Wikimedia Commons). Jede Änderung dieser Datei startet den Lauf.
-jeans: blue jeans folded
-fleece: fleece jacket
-sneaker: pair of sneakers shoes
-mantel: wool coat
-blazer: blazer jacket clothing
-pullover: knitted sweater
-kleid: summer dress on hanger
-handtasche: leather handbag
+# name: Suchbegriff (Wikimedia Commons). Jede Änderung dieser Datei startet den Lauf. Lauf 2.
+jeans: denim jeans trousers clothing
+jeans2: pair of jeans
+jacke: fleece jacket outdoor clothing
+jacke2: jacket on hanger
+mantel: coat on hanger
+blazer: suit jacket
+pullover: wool sweater
+pullover2: knitwear pullover
+kleid: dress on mannequin
+hemd: folded shirts
+tshirt: t-shirt plain
+tasche: backpack
+stiefel: leather boots pair

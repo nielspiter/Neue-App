@@ -12,7 +12,7 @@ ZIEL = os.path.join(HIER, "kandidaten")
 API = "https://commons.wikimedia.org/w/api.php"
 KOPF = {"User-Agent": "beispielfotos-ci/1.0 (generic CI client)"}
 ERLAUBT = ("cc0", "public domain", "pd")
-JE_BEGRIFF = 4
+JE_BEGRIFF = 6
 
 
 def hole(url):
@@ -27,7 +27,7 @@ def ohne_html(s):
 def suche(begriff):
     q = urllib.parse.urlencode({
         "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
-        "gsrsearch": f"{begriff} filetype:bitmap", "gsrlimit": 50, "prop": "imageinfo",
+        "gsrsearch": f"{begriff} filetype:bitmap haslicense:unrestricted -museum -uniform", "gsrlimit": 50, "prop": "imageinfo",
         "iiprop": "url|extmetadata|size|mime", "iiurlwidth": 800,
     })
     seiten = json.loads(hole(f"{API}?{q}")).get("query", {}).get("pages", {})
@@ -45,6 +45,8 @@ def suche(begriff):
 
 
 def main():
+    import shutil
+    shutil.rmtree(ZIEL, ignore_errors=True)
     os.makedirs(ZIEL, exist_ok=True)
     zeilen = ["# Kandidaten für Beispielfotos (nur CC0 oder gemeinfrei, Quelle Wikimedia Commons)", "",
               "| Datei | Urheber | Lizenz | Quelle |", "|---|---|---|---|"]
