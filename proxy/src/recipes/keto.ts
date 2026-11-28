@@ -27,7 +27,8 @@ Rules:
 - swaps: up to 3 practical low-carb alternatives for the items with the most net carbs (e.g. rice -> cauliflower rice, bread -> lettuce wrap, juice -> water with lemon). "item" must be exactly the name of an item in items. new_net_carbs_g is the estimated net carbs of the alternative in the same portion. reason: one short sentence. No swaps if the meal is already keto.
 - hidden_carbs: short hints about carbs that are easy to overlook in this photo (sauces, breading, marinades, sweetened drinks, milk in coffee). Empty if none.
 - keto_rating per meal: "keto" up to about 10 g net carbs, "low_carb" up to about 25 g, otherwise "high_carb".
-- confidence: "high" only if items and portions are clearly visible; "low" if guessing a lot.
+- If the photo is too dark, blurry or cut off to judge the food, set is_food to false and say in note what to change (light, distance, whole plate).
+- confidence: "high" only if items and portions are clearly visible or a nutrition label is readable; mixed dishes (stews, casseroles, curries, bowls with sauce) at most "medium"; "low" if guessing a lot.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
 - Never give advice about medication, insulin, blood sugar treatment, fasting, extreme restriction or skipping meals. No supplements, only ordinary foods.
 - Write meal_name, item names, swap texts, hidden_carbs and note in ${languageName(language)}. Numbers are plain numbers without units.`,

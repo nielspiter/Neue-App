@@ -282,3 +282,14 @@
 "rem.lunch" = "Vor dem Essen: kurz fotografieren und sehen, ob es in dein Budget passt.";
 "rem.dinner" = "Wie sieht dein Tag aus? Fotografiere dein Abendessen.";
 "rem.week" = "Deine Woche in Ampelfarben wartet auf dich.";
+
+/* Runde 1: Spanne, Korrektur, nochmal eintragen */
+"result.range" = "Spanne etwa %@ bis %@ g";
+"result.hidden.ask" = "War Soße, Panade oder Dressing dabei, die man nicht sieht?";
+"result.hidden.none" = "Nein";
+"result.swap.plus" = "+%@ g";
+"result.items.hint" = "Tippe an, was du nicht isst. Es wird herausgerechnet.";
+"result.item.in" = "wird gegessen";
+"result.item.out" = "weggelassen";
+"meal.repeat" = "Heute nochmal eintragen";
+"today.longpress" = "Lange drücken: nochmal eintragen oder löschen.";

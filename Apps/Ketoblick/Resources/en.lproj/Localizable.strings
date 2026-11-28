@@ -282,3 +282,14 @@
 "rem.lunch" = "Before you eat: take a quick photo and see whether it fits your budget.";
 "rem.dinner" = "How is your day looking? Photograph your dinner.";
 "rem.week" = "Your week in traffic-light colours is waiting for you.";
+
+/* Runde 1: Spanne, Korrektur, nochmal eintragen */
+"result.range" = "Range about %@ to %@ g";
+"result.hidden.ask" = "Was there sauce, breading or dressing you can't see?";
+"result.hidden.none" = "No";
+"result.swap.plus" = "+%@ g";
+"result.items.hint" = "Tap anything you won't eat. It will be left out.";
+"result.item.in" = "eaten";
+"result.item.out" = "left out";
+"meal.repeat" = "Log again today";
+"today.longpress" = "Long press: log again or delete.";

@@ -90,4 +90,23 @@ final class KetoblickTests: XCTestCase {
         XCTAssertEqual(Journey.currentIndex(greenDays: 2), 1)
         XCTAssertNil(Journey.currentIndex(greenDays: 30))
     }
+
+    func testExcludeItemAndRange() throws {
+        let analysis = try demo()
+        // Reis weglassen (Index 1): 61 − 50 = 11 g.
+        XCTAssertEqual(analysis.adjustedTotal(applying: [], excluding: [1], portion: 1).netCarbs, 11, accuracy: 0.01)
+        XCTAssertEqual(analysis.adjustedItems(applying: [0], excluding: [1], portion: 1).count, 4)
+        // Tausch auf weggelassenen Bestandteil spart nichts.
+        XCTAssertEqual(analysis.carbsSaved(applying: [0], excluding: [1], portion: 1), 0, accuracy: 0.01)
+
+        let sure = KetoAnalysis.range(netCarbs: 40, confidence: "high", itemCount: 1)
+        XCTAssertEqual(sure.low, 36)
+        XCTAssertEqual(sure.high, 44)
+        let mixed = KetoAnalysis.range(netCarbs: 40, confidence: "medium", itemCount: 4)
+        XCTAssertEqual(mixed.low, 28)
+        XCTAssertEqual(mixed.high, 52)
+        let tiny = KetoAnalysis.range(netCarbs: 1, confidence: "high", itemCount: 1)
+        XCTAssertEqual(tiny.low, 0)
+        XCTAssertEqual(tiny.high, 3)
+    }
 }

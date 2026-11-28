@@ -19,15 +19,31 @@ struct KetoResultView: View {
 
     @State private var portion: Double = 1
     @State private var applied: Set<Int> = []
+    /// Bestandteile, die der Nutzer nicht isst (Indizes in `analysis.items`).
+    @State private var excluded: Set<Int> = []
+    /// Zuschlag für Soße, Panade oder Dressing, die das Foto nicht zeigt.
+    @State private var extraCarbs: Double = 0
     @State private var name = ""
     @State private var saved = false
 
     private static let portions: [Double] = [0.5, 0.75, 1, 1.25, 1.5, 2]
+    private static let extras: [Double] = [0, 5, 10, 20]
 
     private var budget: Double { planStore.budget }
     private var before: Double { meals.on(.now).totals.netCarbs }
-    private var total: KetoMacros { analysis.adjustedTotal(applying: applied, portion: portion) }
-    private var items: [KetoItem] { analysis.adjustedItems(applying: applied, portion: portion) }
+    private var total: KetoMacros {
+        var sum = analysis.adjustedTotal(applying: applied, excluding: excluded, portion: portion)
+        sum.netCarbs += extraCarbs
+        sum.kcal += extraCarbs * 4
+        return sum
+    }
+    /// Alle Bestandteile (gleiche Reihenfolge wie `analysis.items`), mit Tausch und Portion.
+    private var displayItems: [KetoItem] { analysis.adjustedItems(applying: applied, portion: portion) }
+    /// Was gespeichert wird: ohne weggelassene Bestandteile.
+    private var eatenItems: [KetoItem] { analysis.adjustedItems(applying: applied, excluding: excluded, portion: portion) }
+    private var range: (low: Double, high: Double) {
+        KetoAnalysis.range(netCarbs: total.netCarbs, confidence: analysis.confidence, itemCount: eatenItems.count)
+    }
     private var dayLight: CarbLight { CarbLight.forDay(netCarbs: before + total.netCarbs, budget: budget) }
     /// Nur Tausche, deren Bestandteil im Ergebnis vorkommt (sonst ließe sich nichts umrechnen).
     private var usableSwaps: [IndexedSwap] {
@@ -55,7 +71,8 @@ struct KetoResultView: View {
                 .frame(width: 150, height: 150)
                 .clipShape(Circle())
             Text(T("result.notFood.title")).font(theme.heading(.title2))
-            Text(T("result.notFood.body")).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(analysis.note.isEmpty ? T("result.notFood.body") : analysis.note)
+                .foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text(T("result.notFood.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
             Spacer()
             Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
@@ -70,7 +87,7 @@ struct KetoResultView: View {
                 header
                 dayImpact
                 if !usableSwaps.isEmpty { swapCard }
-                if !analysis.hiddenCarbs.isEmpty { hiddenCard }
+                hiddenCard
                 portionCard
                 itemsCard
                 Card { MacroSplitBar(macros: total) }
@@ -102,6 +119,8 @@ struct KetoResultView: View {
                     Text("g").font(theme.heading(.title2)).foregroundStyle(.secondary)
                 }
                 Text(T("result.netCarbs")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                Text(T("result.range", range.low.whole, range.high.whole))
+                    .font(.footnote.weight(.semibold))
                 Text(T("result.share", (budget > 0 ? total.netCarbs / budget : 0).formatted(.percent.precision(.fractionLength(0)))))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -208,6 +227,14 @@ struct KetoResultView: View {
                         Text(hint).font(theme.font(.subheadline))
                     }
                 }
+                Text(T("result.hidden.ask")).font(theme.font(.subheadline, weight: .semibold))
+                Picker(T("result.hidden.ask"), selection: $extraCarbs) {
+                    ForEach(Self.extras, id: \.self) { value in
+                        Text(value == 0 ? T("result.hidden.none") : T("result.swap.plus", value.whole)).tag(value)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: extraCarbs) { _, _ in Haptics.tick() }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -244,11 +271,21 @@ struct KetoResultView: View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("result.items")).font(theme.heading(.headline))
-                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
+                ForEach(Array(displayItems.enumerated()), id: \.offset) { index, item in
+                    let isOut = excluded.contains(index)
+                    Button {
+                        Haptics.tick()
+                        withAnimation(.snappy) {
+                            if isOut { excluded.remove(index) } else { excluded.insert(index) }
+                        }
+                    } label: {
                     HStack(spacing: 10) {
+                        Image(systemName: isOut ? "circle" : "checkmark.circle.fill")
+                            .foregroundStyle(isOut ? Color.secondary : theme.accent)
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
-                                Text(item.name).font(theme.font(.subheadline))
+                                Text(item.name).font(theme.font(.subheadline)).strikethrough(isOut)
                                 if item.mainCarbSource {
                                     Image(systemName: "exclamationmark.triangle.fill")
                                         .font(.caption)
@@ -261,7 +298,12 @@ struct KetoResultView: View {
                         }
                         Spacer()
                         CarbBadge(netCarbs: item.netCarbs, budget: budget)
+                            .opacity(isOut ? 0.35 : 1)
                     }
+                    .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(isOut ? T("result.item.out") : T("result.item.in"))
                     Divider()
                 }
                 HStack(spacing: 10) {
@@ -324,9 +366,9 @@ struct KetoResultView: View {
             macros: total,
             confidence: analysis.confidence,
             swapsUsed: applied.count,
-            carbsSaved: analysis.carbsSaved(applying: applied, portion: portion),
+            carbsSaved: analysis.carbsSaved(applying: applied, excluding: excluded, portion: portion),
             photo: ImagePrep.thumbnailJPEG(image),
-            items: items
+            items: eatenItems
         )
         context.insert(meal)
         try? context.save()

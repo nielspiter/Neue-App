@@ -127,6 +127,9 @@ struct WeekView: View {
                         ForEach(list.sorted { $0.date < $1.date }) { meal in
                             MealRow(meal: meal, budget: budget)
                                 .contextMenu {
+                                    Button { repeatMeal(meal) } label: {
+                                        Label(T("meal.repeat"), systemImage: "arrow.counterclockwise")
+                                    }
                                     Button(role: .destructive) { delete(meal) } label: {
                                         Label(T("common.delete"), systemImage: "trash")
                                     }
@@ -136,6 +139,13 @@ struct WeekView: View {
                 }
             }
         }
+    }
+
+    private func repeatMeal(_ meal: KetoMeal) {
+        context.insert(meal.repeated())
+        try? context.save()
+        Haptics.success()
+        Achievements.evaluate(context: context, badges: badges, budget: budget)
     }
 
     private func delete(_ meal: KetoMeal) {

@@ -45,6 +45,12 @@ final class KetoMeal {
     var macros: KetoMacros {
         KetoMacros(netCarbs: netCarbs, fiber: fiber, protein: protein, fat: fat, kcal: kcal)
     }
+
+    /// Gleiche Mahlzeit noch einmal (z. B. der tägliche Kaffee mit Sahne), jetzt eingetragen.
+    func repeated(at date: Date = .now) -> KetoMeal {
+        KetoMeal(date: date, name: name, macros: macros, confidence: confidence, swapsUsed: 0, carbsSaved: 0,
+                 photo: photo, items: items)
+    }
 }
 
 /// Antwort der KI (Format im Proxy unter recipes/keto.ts).
@@ -128,8 +134,8 @@ extension KetoAnalysis {
         return items.firstIndex { $0.name.trimmingCharacters(in: .whitespaces).lowercased() == key }
     }
 
-    /// Bestandteile nach übernommenen Tauschen (Indizes in `swaps`) und Portion.
-    func adjustedItems(applying applied: Set<Int>, portion: Double) -> [KetoItem] {
+    /// Bestandteile nach übernommenen Tauschen (Indizes in `swaps`), ohne weggelassene (Indizes in `items`), mit Portion.
+    func adjustedItems(applying applied: Set<Int>, excluding excluded: Set<Int> = [], portion: Double) -> [KetoItem] {
         var result = items
         for index in applied.sorted() where swaps.indices.contains(index) {
             let swap = swaps[index]
@@ -143,7 +149,8 @@ extension KetoAnalysis {
             item.mainCarbSource = false
             result[itemIndex] = item
         }
-        return result.map { item in
+        return result.enumerated().filter { !excluded.contains($0.offset) }.map { entry in
+            let item = entry.element
             var scaled = item
             scaled.grams = item.grams * portion
             scaled.netCarbs = item.netCarbs * portion
@@ -156,19 +163,35 @@ extension KetoAnalysis {
     }
 
     /// Summe nach Tauschen und Portion. Ohne Bestandteile wird die Summe der KI genommen.
-    func adjustedTotal(applying applied: Set<Int>, portion: Double) -> KetoMacros {
+    func adjustedTotal(applying applied: Set<Int>, excluding excluded: Set<Int> = [], portion: Double) -> KetoMacros {
         guard !items.isEmpty else {
             return KetoMacros(netCarbs: total.netCarbs * portion, fiber: total.fiber * portion, protein: total.protein * portion,
                               fat: total.fat * portion, kcal: total.kcal * portion)
         }
-        return adjustedItems(applying: applied, portion: portion).reduce(KetoMacros.zero) { sum, item in
+        return adjustedItems(applying: applied, excluding: excluded, portion: portion).reduce(KetoMacros.zero) { sum, item in
             sum + KetoMacros(netCarbs: item.netCarbs, fiber: item.fiber, protein: item.protein, fat: item.fat, kcal: item.kcal)
         }
     }
 
     /// Eingesparte Netto-Kohlenhydrate durch die übernommenen Tausche.
-    func carbsSaved(applying applied: Set<Int>, portion: Double) -> Double {
-        max(adjustedTotal(applying: [], portion: portion).netCarbs - adjustedTotal(applying: applied, portion: portion).netCarbs, 0)
+    func carbsSaved(applying applied: Set<Int>, excluding excluded: Set<Int> = [], portion: Double) -> Double {
+        max(adjustedTotal(applying: [], excluding: excluded, portion: portion).netCarbs
+            - adjustedTotal(applying: applied, excluding: excluded, portion: portion).netCarbs, 0)
+    }
+
+    /// Ehrliche Spanne um die geschätzten Netto-Kohlenhydrate: je unsicherer und je gemischter das Gericht, desto breiter.
+    /// Etikett-Fotos ("high") ±10 %, sonst ±20 % bzw. ±35 %; gemischte Gerichte (ab 3 Bestandteilen) +10 Punkte.
+    /// Mindestens ±2 g, untere Grenze nie unter 0.
+    static func range(netCarbs: Double, confidence: String, itemCount: Int) -> (low: Double, high: Double) {
+        var share: Double
+        switch confidence {
+        case "high": share = 0.10
+        case "low": share = 0.35
+        default: share = 0.20
+        }
+        if itemCount >= 3 { share += 0.10 }
+        let delta = max(netCarbs * share, 2)
+        return ((max(netCarbs - delta, 0)).rounded(), (netCarbs + delta).rounded())
     }
 }
 
