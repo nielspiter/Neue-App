@@ -9,6 +9,8 @@ struct SpacesView: View {
     let onScan: () -> Void
     let onStart: (Space) -> Void
     let onAfter: (Space) -> Void
+    /// Nur für Bildschirmfotos: direkt geöffneter Raum.
+    @State private var shotSpace: Space?
 
     var body: some View {
         NavigationStack {
@@ -32,6 +34,15 @@ struct SpacesView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.spaces"))
+            .navigationDestination(item: $shotSpace) { space in
+                SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter,
+                                startSection: UserDefaults.standard.bool(forKey: "shotPiles") ? 1 : 0)
+            }
+            .task {
+                guard let which = UserDefaults.standard.string(forKey: "shotSpace"), shotSpace == nil else { return }
+                try? await Task.sleep(for: .milliseconds(300))
+                shotSpace = spaces.first { which == "done" ? $0.isFinished : !$0.isFinished }
+            }
         }
     }
 
@@ -117,6 +128,7 @@ struct SpaceDetailView: View {
         .screenBackground()
         .navigationTitle(space.name)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { if startSection != 0 { section = startSection } }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 // Export ist immer frei: Liste der vier Stapel als Text (z. B. für die Spenden-Abgabe).

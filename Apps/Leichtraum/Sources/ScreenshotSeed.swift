@@ -2,15 +2,18 @@ import Foundation
 import SwiftData
 import PhotoCore
 
-/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-startTab spaces`, `-shotTimer YES`).
+/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-startTab spaces`, `-shotTimer YES`,
+/// `-shotSpace open|done` öffnet einen Raum, `-shotPiles YES` dort die Stapel).
 @MainActor
 enum ScreenshotSeed {
     static func run(context: ModelContext, badges: BadgeStore) -> (tab: String?, timer: Space?) {
         let defaults = UserDefaults.standard
         let tab = defaults.string(forKey: "startTab")
         guard defaults.bool(forKey: "seedDemo") else { return (tab, nil) }
-        let existing = (try? context.fetch(FetchDescriptor<Space>())) ?? []
-        if existing.isEmpty, let plan = load("DemoPlan"), let after = load("DemoAfter") {
+        // Jeder Foto-Start beginnt mit genau denselben Beispieldaten (ältere Läufe können sonst doppelte Räume hinterlassen).
+        try? context.delete(model: Space.self)
+        try? context.delete(model: FocusSession.self)
+        if let plan = load("DemoPlan"), let after = load("DemoAfter") {
             // Raum in Arbeit: zwei Aufgaben und einige Dinge erledigt.
             let wardrobe = Space(plan: plan, photo: nil)
             var tasks = wardrobe.tasks
@@ -33,6 +36,8 @@ enum ScreenshotSeed {
             desk.tasks = desk.tasks.map { var task = $0; task.isDone = true; return task }
             desk.items = desk.items.map { var item = $0; item.decision = item.suggestion; item.isDone = true; return item }
             desk.changes = after.changes
+            desk.beforePhoto = image("SeedBefore")
+            desk.afterPhoto = image("SeedAfter")
             desk.finishedAt = Calendar.current.date(byAdding: .day, value: -6, to: .now)
             context.insert(desk)
 
@@ -50,6 +55,10 @@ enum ScreenshotSeed {
             timer = ((try? context.fetch(FetchDescriptor<Space>())) ?? []).first { !$0.isFinished && $0.nextTask != nil }
         }
         return (tab, timer)
+    }
+
+    private static func image(_ name: String) -> Data? {
+        Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
     }
 
     private static func load(_ name: String) -> DeclutterPlan? {
