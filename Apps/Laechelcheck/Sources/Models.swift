@@ -83,14 +83,13 @@ struct SmileAnalysis: Codable, Equatable, Sendable {
 
     var visibleStains: [Stain] { stains.filter { $0.kind != "none_visible" } }
 
-    /// Sicherheitsstufe der KI, auf dem iPhone gedeckelt: ohne weißes Blatt oder ohne Tageslicht höchstens „mittel“,
-    /// bei Blitz oder halb verdeckten Zähnen „unsicher“.
+    /// Sicherheitsstufe, auf dem iPhone gedeckelt: höchstens „mittel“, solange mit Testfotos nicht gemessen ist, wie
+    /// stark anderes Licht die Stufe verschiebt (Gegenprüfung 28.11.). Bei Blitz oder halb verdeckten Zähnen „unsicher“.
     var trustLevel: Confidence {
         let ai = Confidence(confidence)
         let c = conditions
         if c.lighting == "flash" || !c.fullView { return .low }
-        if (!c.paper || !c.daylight), ai == .high { return .medium }
-        return ai
+        return ai == .high ? .medium : ai
     }
 }
 

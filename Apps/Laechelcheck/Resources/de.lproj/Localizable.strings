@@ -19,7 +19,7 @@
 "scan.step.4" = "Prüfe, wie vergleichbar das Foto ist …";
 "scan.extra.close" = "Optional: Nahaufnahme";
 "scan.extra.close.hint" = "Nur Mund und Blatt, gleiches Licht. Macht die Einschätzung genauer.";
-"scan.consentNote" = "Dein Foto zeigt dein Gesicht. Es wird nur für die Zahnfarbe ausgewertet, nicht zur Erkennung deiner Person, und danach beim KI-Dienst nicht gespeichert.";
+"scan.consentNote" = "Dein Foto zeigt dein Gesicht. Es wird nur für die Zahnfarbe ausgewertet, nicht zur Erkennung deiner Person. Wir speichern es nicht und nutzen es nicht zum Training; der KI-Dienst kann Anfragen kurz zur Missbrauchsprüfung vorhalten.";
 "kt.consent.title" = "Bevor du lächelst: So geht dein Foto auf die Reise";
 "kt.consent.send.title" = "Zur Auswertung geht das Foto an %@";
 "kt.consent.send.detail" = "Nur zur Einschätzung der Zahnfarbe, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort und Kameradaten. Mitgeschickt werden nur Sprache und Land, keine Angaben aus dem Fragebogen. Wir speichern das Foto nicht und nutzen es nicht zum Training; der KI-Dienst kann Anfragen kurz zur Missbrauchsprüfung vorhalten.";
@@ -252,10 +252,6 @@
 "paywall.headline" = "Vergleichen, so oft du willst";
 "paywall.sub" = "Unbegrenzte Auswertungen für deine Vergleichsfotos. Alles andere bleibt gratis.";
 "paywall.b.scans" = "Farb-Einschätzungen";
-"paywall.b.history" = "Verlauf und Vergleich nebeneinander";
-"paywall.b.diary" = "Färbe-Tagebuch und Putz-Serie";
-"paywall.b.dentist" = "Zahnarzt-Erinnerung";
-"paywall.b.export" = "Export als Tabelle";
 "badge.first_smile" = "Ausgangspunkt";
 "badge.first_smile.d" = "Erstes Foto gesichert";
 "badge.paper_pro" = "Blatt-Profi";
@@ -285,3 +281,4 @@
 "intro.4.title" = "Breit lächeln";
 "intro.4.detail" = "Gerade in die Kamera, bis die oberen Schneidezähne ganz zu sehen sind.";
 "intro.go" = "Kamera öffnen";
+"paywall.b.trend" = "Vergleich mit dem letzten Foto nach jeder Aufnahme";
