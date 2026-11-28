@@ -48,3 +48,23 @@ Vertrauen. Store-Fotos sind Werbung; die echte App kann schlechter sein.
 
 „Wir heute“ beruht auf `Apps/<App>/SOLL.md` und den Bildschirmfotos in `docs/screenshots/`. Die Muss-Funktionen
 (mit ★) zählen für Kennzahl N5 in `docs/ERLEBNIS_KENNZAHLEN.md`.
+
+## Stand der ersten Welle (2026-11-28)
+
+N5 = Anteil der Muss-Funktionen der Nische, die unsere App heute ganz erfüllt (Stand der Soll-Konzepte und Fotos,
+vor den laufenden Umsetzungsrunden).
+
+| App | Verglichene Apps | N5 heute | Direkter Vergleich | Wichtigste Lücke | Freier Platz |
+| --- | --- | --- | --- | --- | --- |
+| Pfotencheck | 12 | 8 von 10 | VetGPT, Voyage (USA); in Deutschland keine | Profil mit Vorerkrankungen, Blatt für die Praxis | Dringlichkeit auf Deutsch, Notfall-Liste, Kontrollfoto |
+| Handfest | 14 | 7 von 10 | Toolbox (USA), BauBudget, BauSmart | Angebot Posten für Posten prüfen, Annahmen zeigen | neutral für den Auftraggeber, Hilfen für Mieter |
+| Restlos | 14 | 8 von 13 | Foodoholic, Restlos Glücklich | Rezepte in zwei Gruppen, Rezept-Güte messen | Vorrat ohne Tippen, Euro-Bilanz |
+| Briefklar | 15 | 6 von 10 | Brief verstanden, Postklar, Amtwise | Angaben abdecken, Frist mit Rechenweg, Antwort als Brief | geprüfte Textbausteine, Beratungsstellen |
+| Verkaufsklar | 12 | 6 von 11 | Vendoo, SellRaze, VintSnap | siehe Datei | Kopier-Weg statt Einstellen, Antworten an Käufer |
+| Wiederwert | 12 | 8 von 16 | Underpriced, SnapFlip, RKFY | siehe Datei | Ausmist-Runde, Vinted, Preis nach Geduld |
+| GainPlate | 11 | 5 von 11 | BULKR, MacroFactor | Ziel passt sich wöchentlich ans Gewicht an | Hilfe für Wenig-Esser |
+| Formwerk | 13 | 5 von 12 | GainFrame, Vscale | Bezahlseite erst nach dem ersten Ergebnis | erst sehen, dann zahlen; Ehrlichkeit |
+| Rotstift | 12 | 3 von 9 | GradeUp; für Eltern keine | Punkte ändern, Handschrift bestätigen, Namen abdecken | App für Eltern |
+| Kartenwert | 14 | 3 von 12 | Collectr, PriceCharting, Dragon Shield | deutsche Karten, echte Preisquelle | altes Album für Laien auf Deutsch |
+
+Was sich durch alle zehn Nischen zieht, steht in `docs/ERKENNTNISSE.md`, Zeilen 14 bis 21.
