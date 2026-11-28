@@ -11,7 +11,7 @@
    "name": "DON SMITH",
    "name_en": "Don Smith",
    "game": "sports",
-   "set_name": "",
+   "set_name": "Unknown vintage tobacco/card set",
    "set_code": "",
    "number": "",
    "rarity": "",
@@ -19,68 +19,88 @@
    "language": "English",
    "year": ""
   },
-  "identification_confidence": "medium",
+  "identification_confidence": "low",
+  "alternatives": [
+   {
+    "name": "Don Smith",
+    "set_name": "American Caramel / early tobacco-era portrait set",
+    "number": "",
+    "variant": ""
+   },
+   {
+    "name": "Don Smith",
+    "set_name": "E90-1 or similar early baseball issue",
+    "number": "",
+    "variant": ""
+   },
+   {
+    "name": "Don Smith",
+    "set_name": "Unknown baseball card set",
+    "number": "",
+    "variant": ""
+   }
+  ],
   "condition": {
    "grade": "good",
    "centering": 7,
-   "corners": 5,
-   "edges": 5,
-   "surface": 6,
+   "corners": 4,
+   "edges": 4,
+   "surface": 5,
    "flaws": [
-    "sichtbare Alters- und Abnutzungsspuren",
-    "leichte Rand-/Eckabnutzung",
-    "Bild leicht unscharf, kleine Oberflächenmängel nicht sicher erkennbar"
+    "Abnutzung an Ecken und Kanten",
+    "leichte Verschmutzung/Verfärbung",
+    "Bild unscharf, Details schwer sicher zu prüfen"
    ],
-   "summary": "Insgesamt in gutem, aber deutlich gebrauchten Zustand; wegen der Bildqualität sind kleine Schäden nicht sicher zu beurteilen."
+   "summary": "Die Karte zeigt sichtbare Alters- und Abnutzungsspuren; wegen der Unschärfe ist die Zustandsbewertung nur grob möglich."
   },
   "price": {
-   "low": 1,
-   "typical": 4,
-   "high": 10,
+   "low": 8,
+   "typical": 20,
+   "high": 45,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "cardmarket",
-    "low": 1,
-    "typical": 3,
-    "high": 6,
-    "sell_days": 60,
-    "note": "Für Einzelkarten im europäischen Markt meist die beste Referenz, auch wenn es hier eher um eine Sammler-/Sportkarte geht."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für solche Sportvintage-Karten im deutschen Markt kaum relevant."
    },
    {
     "marketplace": "ebay",
-    "low": 2,
-    "typical": 5,
-    "high": 12,
-    "sell_days": 90,
-    "note": "Gut für ältere Sportkarten und Auktionen, besonders wenn Sammler gezielt suchen."
+    "low": 8,
+    "typical": 20,
+    "high": 45,
+    "sell_days": 30,
+    "note": "Am besten geeignet für seltene Vintage-Sportkarten mit internationaler Nachfrage."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 1,
-    "typical": 3,
-    "high": 8,
-    "sell_days": 120,
-    "note": "Lokaler Verkauf funktioniert, erreicht aber oft nur niedrigere Preise."
+    "low": 5,
+    "typical": 15,
+    "high": 30,
+    "sell_days": 45,
+    "note": "Lokal oft günstiger, aber für Sammler ohne Auktionsdruck manchmal passend."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Für eine vermutlich niedrigpreisige ältere Sportkarte lohnt professionelle Grading-Einreichung in der Regel nicht."
+   "reason": "Für eine unscharf identifizierte Vintage-Karte mit moderatem Wert ist Grading hier eher nicht sinnvoll."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine klaren Auffälligkeiten erkennbar; für eine sichere Echtheitsprüfung wären Rückseite, Druckqualität und Kartonstärke hilfreich."
+   "note": "Keine klaren Auffälligkeiten erkennbar; Echtheit lässt sich aus dem Foto aber nicht sicher bestätigen."
   },
   "care_tips": [
-   "In eine weiche Penny Sleeve und idealerweise in ein Toploader stecken.",
-   "Vor direkter Sonne und hoher Luftfeuchtigkeit schützen.",
-   "Rückseite mitfotografieren, falls du sie verkaufen willst."
+   "In eine weiche Schutzhülle und Toploader packen.",
+   "Vor Sonne und Feuchtigkeit schützen.",
+   "Rückseite und Kanten separat fotografieren, falls du verkaufen willst."
   ],
-  "search_query": "Don Smith sport card",
-  "note": "Die genaue Serie ist auf dem Foto nicht lesbar, daher ist die Einordnung nur grob möglich."
+  "search_query": "Don Smith vintage baseball card",
+  "note": "Die Set-Zuordnung ist wegen der Bildqualität und des nicht lesbaren Set-Details unsicher."
  }
 }

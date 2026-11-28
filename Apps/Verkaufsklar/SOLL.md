@@ -4,24 +4,28 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 60 von 100 (A 22,9 + B
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `8e23c72` (App-Code `777d501`, 19:39 UTC) · 9 Bildschirmfotos, 8 davon neuer als der Code (19:50 und 20:47 UTC)
 
-Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
-Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
-zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+Erste Prüfung nach Fassung 3.0 (Kurzprüfung nach 2.0 am Stand `fcac965`: 53,5; wegen der neuen Fassung nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Status-Tabelle weiter unten ist veraltet (nennt noch das Wochen-Abo) und wurde nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl: 53,5 von 100** (bisher: 60) · Teil A 21,0 (22 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 20,0 (16 von 32)
+**Geprüfte Punktzahl (F3.0): 64,8 von 100** (Selbstbewertung des Strangs: ca. 85, zählt nicht) · Teil A 24,8 (26 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 27,5 (22 von 32)
 
-Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
+
+Hinweis: Nach der Entscheidung des Inhabers geht Verkaufsklar in Wiederwert auf. Die Prüfung dient dazu, das Beste zu übernehmen.
+
+**Belegt und gut:** Ehrliche Tabelle Gratis gegen Premium (nur die Zahl der Inserate ist begrenzt), kein Wochen-Abo, ehrlicher Datenschutz-Satz in der Begrüßung, Zustimmung mit Namen des KI-Dienstes, „Jetzt dran“ mit nächstem Schritt je Inserat, Antwort-Vorlagen mit Karte „Sicher verkaufen“ (Schutz vor Betrug), neutrale Wortwahl „das Teil“.
 
 **Die drei wichtigsten Mängel**
-1. Preis als Einzelzahl „150 €“ ohne Spanne, Sicherheitsstufe und Quelle (Foto). A7 offen.
-2. Falsche Datenschutz-Aussage: „Fotos und Inserate bleiben auf diesem iPhone“ (`profile.independent`). A17 offen.
-3. Menüleiste verdeckt Text (Heute, Antworten); Wochenabo, 3 Tage Testphase; F5 und F6 offen.
-
-
-Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Verkaufsklar“ und „Gruppenübergreifende Lehren“.
-Der Bericht nennt diese App „teilweise belegt“: Nur zwei Seiten wurden geöffnet (deutsches eBay-Forum, Techbook zu Kleinanzeigen).
+1. Das fertige Inserat zeigt „150 €“ als einzelne Zahl und „Sehr gut“ als Zustand, ohne Spanne, Sicherheitsstufe oder Grund im sichtbaren Teil. Marke und Modell („WH-1000XM4“) stehen als Tatsache da; ob die App das ohne lesbares Typenschild behauptet, ist nie gemessen (A12 teilweise).
+2. Kein Foto des Profils: Kündigen, Gratis-Rest und Datenschutz-Text sind nicht belegt (A6, A7, A16 teilweise). Korrigieren ist nicht belegt.
+3. Die schwebende Leiste verdeckt Text auf „Heute“ und in „Antworten“, das Wort „Antworten“ läuft in das Symbol daneben. Mitgeschickt werden auch Marktplätze, Übergabe-Art und Tonfall; die Begrüßung nennt nur die Fotos.
 
 ## Funktionsvergleich (Stand 2026-11-28)
 
