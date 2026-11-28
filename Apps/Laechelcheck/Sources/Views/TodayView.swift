@@ -144,7 +144,7 @@ struct TodayView: View {
 
     private var dentistCard: some View {
         SmileCard(title: T("today.dentist"), systemImage: "cross.case.fill") {
-            if let due = DentistPlan.nextDue {
+            if let due = DentistPlan.upcoming {
                 let overdue = due <= .now
                 Text(overdue ? T("today.dentist.overdue") : T("today.dentist.next", due.formatted(.dateTime.month(.wide).year())))
                     .font(theme.font(.subheadline, weight: .semibold))

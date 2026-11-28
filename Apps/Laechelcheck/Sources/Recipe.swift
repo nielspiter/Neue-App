@@ -41,7 +41,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "laechelcheck.premium.yearly",
             monthlyID: "laechelcheck.premium.monthly",
-            weeklyID: "laechelcheck.premium.weekly",
             trialDays: 7
         ),
         legal: LegalLinks(

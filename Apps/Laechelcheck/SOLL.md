@@ -1,0 +1,127 @@
+# Soll-Konzept: Lächelcheck
+
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 87 vorläufig (Code-Stand vor CI, ohne Bildschirmfotos und Testfotos; Sperrpunkte A19 und A20 offen, also nicht bereit)
+
+Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Lächelcheck“ und „Gruppenübergreifende
+Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 30 (Ordner `Laechelcheck`). Gruppe der Messlatte: B3.
+
+Übernommen aus der Bauvorgabe `docs/soll/Laechelcheck.md`. Wo die App davon abweicht, steht es unter „Stand“.
+
+**Datenlage: vorläufig, wird nachrecherchiert.** Nur eine einzige Konkurrenz-Seite (WhiteSmile) wurde geöffnet,
+alles andere sind Suchtreffer. Es gibt keine einzige Nutzerstimme. Pflicht, Vorsprung und Vermeiden sind aus den
+Lehren der Nachbar-Apps abgeleitet, nicht aus Stimmen zu Zahn-Apps.
+
+## 1. Für wen und wofür (ein Satz)
+
+Für Erwachsene, die ihre Zähne aufhellen oder weniger Verfärbung wollen und über Wochen ehrlich sehen möchten, ob
+sich die Zahnfarbe wirklich verändert hat oder ob nur das Licht anders war.
+
+## 2. Die drei stärksten Konkurrenten
+
+| App | Größte Stärke | Größte Schwäche |
+| --- | --- | --- |
+| WhiteSmile - Whitening Tracker (geöffnet; zu wenige Bewertungen) | Fast unser ganzes Konzept: Leiter mit 16 Stufen, Vorher-Nachher mit Schieberegler, Getränke-Protokoll, Erinnerungen, Kurven; mit Werbung kostenlos | Keine Nutzer erkennbar; Werbung; nichts zu Licht oder Vergleichbarkeit der Fotos |
+| Tooth Shade Scanner (nur Suchtreffer, vorläufig, wird nachrecherchiert) | Nicht geprüft | Nicht geprüft |
+| Smile AI: Improve Your Teeth (nur Suchtreffer, vorläufig, wird nachrecherchiert) | Nicht geprüft | Nicht geprüft |
+
+Eine Rangfolge ist nicht möglich. Die Nische wirkt sehr jung und voll kleiner, ähnlicher Apps (Schätzung, nicht
+belegt). Folge: Die Funktionsliste ist kein Unterschied. Lächelcheck muss über Verlässlichkeit und Aufmachung
+besser sein.
+
+## 3. Pflicht (ohne das wirkt die App unfertig)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P1 | Aufnahme-Schablone für den Mund, Lichtprüfung, Blitz aus, Tipp „immer am selben Ort“ | Kamera zeigt Mund-Rahmen und Licht-Karte; Blitz ist aus | teilweise: Ecken-Rahmen, Frontkamera zuerst, Licht-Tipps (Fenster, Blitz aus, Blatt, immer gleicher Ort). Mund-Schablone und „Blitz fest aus“ sind Kern-Wünsche (Kern-Runde 2) |
+| P2 | Zahnfarbe als Stufe auf einer einfachen, eigenen Hell-Dunkel-Leiter, mit Verlaufskurve | Ergebnis zeigt Leiter mit markiertem Bereich; Verlauf zeigt Kurve über Zeit | erfüllt: eigene Leiste 1–16 mit Spanne und Markierung; Verlauf mit Kurve und Spanne je Foto |
+| P3 | Vergleich nebeneinander (zwei Daten wählen) | Zwei Aufnahmen nebeneinander oder mit Schieberegler | erfüllt: Verlauf → Nebeneinander, wählbar erstes Foto oder letztes Mal |
+| P4 | Erinnerung im festen Takt (wöchentlich während einer Aufhellung, sonst seltener) | Nach der Aufnahme ist die nächste Mitteilung geplant; Takt im Profil änderbar | erfüllt: nach „Im Verlauf sichern“ einmalige Erinnerung; Takt 7/14/28 Tage im Profil, Standard 7 bei Aufhellung, sonst 28 |
+| P5 | Hinweis „ersetzt keine Zahnärztin und keinen Zahnarzt“, bei Schmerz oder Schwellung zum Zahnarzt, Erinnerung an den Kontrolltermin | Sätze am Ergebnis; Termin-Erinnerung einstellbar | erfüllt: Hinweis an jedem Ergebnis und auf „Heute“; Zahnarzt-Termin mit Erinnerung (6 oder 12 Monate) |
+| P6 | Schlechte Fotos ablehnen: Zähne nicht sichtbar, zu dunkel, Blitz, Farbstich | Testfotos ergeben Absage mit Tipp und zählen nicht als Gratis-Auswertung | teilweise: keine Zähne → Absage mit Tipp, kostet nichts; zu dunkel/unscharf fängt der Kern ab. Blitz und Farbstich werden nicht abgelehnt, sondern als „kaum/mittel vergleichbar“ markiert und gedeckelt |
+
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V1 | Weißabgleich mit einem weißen Blatt Papier im Bild: Das iPhone gleicht den Farbstich daran aus, damit zwei Fotos vergleichbar werden | Anleitung „Blatt neben den Mund“; Aufnahme ohne Blatt wird als „weniger verlässlich“ markiert; gleiches Lächeln bei warmem und kaltem Licht landet in derselben oder der Nachbar-Stufe | teilweise: KI urteilt relativ zum Blatt; das iPhone misst die Lichtfarbe am hellsten Bereich nach (`LightCheck`) und stuft Fotos mit Farbstich herunter; ohne Blatt höchstens „mittel sicher“. Echter Weißabgleich vor dem Senden ist Kern-Wunsch |
+| V2 | Veränderung wird erst gemeldet, wenn sie größer ist als die übliche Schwankung; sonst „unverändert“ | Dasselbe Foto zweimal ergibt „unverändert“; die Schwelle rechnet das Gerät | erfüllt: `ShadeTrend` auf dem iPhone, Schwelle 2 Stufen (beide gut vergleichbar) bzw. 3; sonst „unverändert“; mit Test |
+| V3 | Hinweise passend zum eigenen Protokoll (Kaffee, Tee, Rotwein, Rauchen, laufende Aufhellung) statt allgemeiner Tipps | Jeder Hinweis nennt seinen Anlass aus Protokoll oder Fragebogen | erfüllt: Tipps „Weil du Kaffee trinkst: …“ aus Tagebuch und Fragebogen zuerst, danach KI-Tipps |
+
+## 5. Vermeiden (bekannte Fehler der Nische)
+
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
+| --- | --- | --- | --- |
+| F1 | „Smile-Note“ für das Lächeln oder den Menschen | Kein Punktwert für das Lächeln; nur Farbstufe und Verlauf | erfüllt: keine Note, nur Farbstufe; Rezept verbietet Bewertung von Person, Gesicht, Lächeln |
+| F2 | Aussagen zu Karies, Zahnfleisch, Zahnstein oder Fehlstellung (Apple 1.4.1) | KI-Antwort hat dafür kein Feld; Testfoto mit sichtbarem Problem ergibt nur den Zahnarzt-Hinweis | erfüllt: Rezept hat kein Diagnose-Feld; nur neutraler Zahnarzt-Hinweis |
+| F3 | Geschönte Vorschau mit weißeren Zähnen | Kein bearbeitetes „So könnte es aussehen“-Bild | erfüllt: keine bearbeitete Vorschau |
+| F4 | Verkauf oder Empfehlung bestimmter Aufhellungsprodukte | Keine Produktnamen, keine Links | erfüllt: keine Produktnamen; Rezept verbietet Marken; EU-Regel statt Empfehlung |
+| F5 | Zufallsergebnis: Stufe springt von Foto zu Foto | Siehe V1, V2; Testfotos zweimal auswerten | teilweise: V1/V2 gebaut, Ergebnis-Speicher je Foto im Kern; Testfotos zweimal auswerten steht aus |
+| F6 | Werbung oder Wochenabo | Keine Werbung, kein Wochen-Produkt | erfüllt: keine Werbung, kein Wochenabo (nur Jahr und Monat) |
+
+## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
+
+- **A1 Erstes Ergebnis gratis:** erste Aufnahme mit Farbstufe vor der Bezahlseite.
+- **A7 Spanne und Sicherheitsstufe:** Stufe als Bereich („Stufe 5 bis 6“), dazu „sicher / mittel / unsicher“; ohne weißes Blatt höchstens „mittel“.
+- **A8 Begründung:** „weil …“ zur Stufe und zu jedem Hinweis.
+- **A9 Gleiches Foto, gleiches Ergebnis:** speichern; V2.
+- **A10 Schlechte Fotos ablehnen:** P6.
+- **A11 Korrigieren und neu auswerten:** Protokoll nachtragen, „Aufhellung läuft seit …“, Zahnersatz oder Kronen vorn (die sich nicht aufhellen) angeben.
+- **A12 Nicht mehr behaupten als das Foto hergibt:** keine Aussage zur Zahngesundheit; „unverändert“ heißt nicht „gesund“.
+- **A13 Gemessen und geschätzt trennen:** „Schätzung aus einem Handyfoto, kein Messgerät“ steht an der Leiter.
+- **A14 Nächster Schritt:** Datum der nächsten Aufnahme und ein Hinweis aus dem Protokoll.
+- **A15 Verlauf, Vergleich, Erinnerung:** P2 bis P4.
+- **A16 Mehr als ChatGPT:** Weißabgleich, Schwankungs-Schwelle und Verlauf auf dem Gerät.
+- **A17 Ehrlicher Datenschutz-Satz vor dem ersten Foto:** „Das Foto wird zur Auswertung kurz übertragen und nicht gespeichert. Alles andere bleibt auf dem iPhone.“ Nicht „Fotos nur lokal“.
+- **A18 Fragebogen kurz:** Ziel, laufende Aufhellung, Gewohnheiten; jede Antwort wirkt im Ergebnis.
+- **A20, B3.3, B3.4:** keine Note, keine Messwerte, die nach Zahnmedizin klingen; Altersfreigabe wie die Nachbar-Apps (Vorschlag 16+, im Steckbrief nicht festgelegt).
+- **B3.1, B3.2:** Schablone, Vergleich, Zeitstrahl (P1 bis P4).
+- **Kein Wochenabo im Vordergrund (A4), keine Zusatzkäufe (A5).**
+
+## 7. Kommt aus dem Kern, nicht selbst bauen
+
+- Zustimmung vor dem ersten Foto an den KI-Dienst (A21). Fehlt im Kern noch; als Wunsch in `APP.md`.
+- Bezahlseite (A3, A4), Abo verwalten und Kündigen im Profil (A6).
+- Abzeichen und Serien (für die Putz-Serie), Hinweis-Bildschirm, Altersabfrage, Kamera-Ablauf, Menüleiste, Profil.
+- Eigene Dateien der App: Leiter, Weißabgleich mit Blatt, Schwankungs-Schwelle, Getränke-Protokoll. Halb durchsichtiges Vorher-Foto in der Kamera: gleicher Kern-Wunsch wie bei Wandklar und Haarbild.
+
+## 8. Die fünf wichtigsten Dinge für diese App
+
+1. Weißabgleich mit dem weißen Blatt: der einzige erklärbare Unterschied zu WhiteSmile und den vielen Kleinst-Apps.
+2. „Unverändert“ ehrlich melden; Veränderung erst oberhalb der Schwankung.
+3. Eigene, einfache Leiter als Bereich mit Sicherheitsstufe, klar als Schätzung.
+4. Keine Zahnmedizin: kein Wort zu Karies oder Zahnfleisch, keine Produkte, keine geschönte Vorschau.
+5. Vor dem Bau die Konkurrenz nachrecherchieren (Tooth Shade Scanner, Smile AI, TeethMax, Mouthy), weil dieses Papier auf einer einzigen geöffneten Seite steht.
+
+## 9. Widersprüche zum Steckbrief
+
+- **Der geplante besondere Nutzen ist kein Vorsprung.** Farbskala mit Verlauf, Putz-Serie und Erinnerungen bietet WhiteSmile schon, in der Grundfassung kostenlos mit Werbung. Alternative: Vorsprung über vergleichbare Fotos (V1) und ehrliche Veränderung (V2).
+- **„Farbskala (VITA-ähnlich)“:** VITA ist ein Markenname aus der Zahnarztpraxis. Der Bezug klingt nach Messgerät (Messlatte B3.4, Apple 1.4.1) und kann Markenärger bringen. Vorschlag: eigene neutrale Leiter ohne den Namen, in App und Store-Text.
+- **„Bleaching-Erwartung ehrlich“:** nur als allgemeine Einordnung („Kronen und Füllungen hellen nicht auf“, „Ergebnis je Mensch verschieden, Zahnarzt fragen“), ohne Vorhersage einer Stufe und ohne Produkt.
+- **Preis:** WhiteSmile kostet werbefrei 4,99 $ im Monat oder 49,99 $ im Jahr und ist mit Werbung gratis. Ein Abo ist hier schwer zu begründen, solange V1 und V2 nicht spürbar besser sind. Preisfrage für den Inhaber vormerken.
+
+## 10. Punktzahl und Verlauf
+
+Bewertung Runde 1 nach Messlatte 1.2, streng, aus der Durchsicht des Codes. Noch ohne Bildschirmfotos, ohne
+Simulator-Rundgang und ohne Testfotos; deshalb sind A9, A10, A19, A20 und F5 höchstens „teilweise“.
+
+- **Teil A (40):** 37 von 42 Rohpunkten = 35,2. Voll: A1–A8, A11–A18, A21. Teilweise: A9 (ungetestet), A10 (Farbstich
+  wird markiert, nicht abgelehnt), A20 (Abgleich der Bildschirmfotos mit Schwester-Apps steht aus). Offen: A19 ⛔
+  (noch nicht übersetzt; erst die CI zeigt es).
+- **Teil B3 (20):** B3.1 teilweise (Schablone fehlt), B3.2–B3.4 erfüllt, B3.5 passt nicht = 7 von 8 = 17,5.
+- **Eigenes Soll (40):** 26 von 30 Rohpunkten = 34,7 (teilweise: P1, P6, V1, F5).
+- **Summe: 87 vorläufig.** Nicht bereit: Sperrpunkte A19 und A20 sind offen. Die Zahl sinkt, falls die
+  Bildschirmfotos oder Testfotos Mängel zeigen.
+
+## 11. Nächste Runde (oben zuerst)
+
+1. CI grün (A19), Bildschirmfotos ansehen und mit Farbsaison, Haarbild, Formwerk nebeneinander prüfen (A20).
+2. Testfotos (Stufe 2): gleiches Lächeln bei Tageslicht und Lampenlicht, mit und ohne Blatt; Abweichung messen (V1, F5).
+3. Konkurrenz nachrecherchieren (Tooth Shade Scanner, Smile AI, TeethMax, Mouthy), dann Soll schärfen.
+4. Nach Kern-Runde 2: Mund-Schablone, Weißabgleich vor dem Senden, Vorher-Foto in der Kamera einbauen (P1, V1).
+5. Farbstich bei Blitz als Absage statt Markierung prüfen (P6, A10), wenn Testfotos zeigen, dass die Stufe dann springt.
+6. Preisfrage an Niels mit den Einrichtungs-Schritten bündeln (Vorschlag 19,99 €/Jahr, 3,99 €/Monat).
+
+| Runde | Datum | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- |
+| Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
+| 1 | 2026-11-28 | 87 vorläufig | App gebaut: Leiste, Vergleichbarkeit, Licht-Messung am Blatt, Schwelle, Tagebuch, Aufhellung, Zahnarzt, Export |

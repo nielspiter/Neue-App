@@ -111,8 +111,14 @@ struct ConditionRow: View {
 struct SmileCard<Content: View>: View {
     @Environment(\.theme) private var theme
     let title: String
-    var systemImage: String?
-    @ViewBuilder var content: Content
+    let systemImage: String?
+    let content: Content
+
+    init(title: String, systemImage: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.systemImage = systemImage
+        self.content = content()
+    }
 
     var body: some View {
         Card {

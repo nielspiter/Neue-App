@@ -17,14 +17,16 @@ struct ShadeResultView: View {
 
     @State private var saved = false
     @State private var showCorrection = false
+    @State private var light: LightCheck.Result?
 
     private var analysis: SmileAnalysis { scan.output }
     private var conditions: PhotoConditions { analysis.conditions }
+    private var comparability: Comparability { conditions.adjustedComparability(light: light) }
     private var previous: SmileCheck? { checks.first }
     private var trend: ShadeTrend? {
         guard let previous, !saved else { return nil }
         return ShadeTrend.between(previous: previous.stage, previousQuality: previous.comparability,
-                                  current: analysis.stage, currentQuality: conditions.comparability)
+                                  current: analysis.stage, currentQuality: comparability)
     }
     private var tips: [String] {
         CareTips.merged(diary: StainLoad.topKinds(diary), habits: AppRecipe.habits, ai: analysis.careTips)
@@ -55,6 +57,7 @@ struct ShadeResultView: View {
                 .padding(.bottom, 28)
             }
             .screenBackground()
+            .task { light = LightCheck.measure(scan.image) }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close"), action: onDone)
@@ -93,12 +96,12 @@ struct ShadeResultView: View {
                     Text(T("result.stage.caption")).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.secondary)
                     Text(T("result.stage", analysis.stage, ShadeScale.count))
                         .font(theme.heading(.largeTitle))
-                    Text(T("result.range", analysis.stageRange.lowerBound, analysis.stageRange.upperBound, analysis.shade.nearest))
+                    Text(T("result.range", analysis.stageRange.lowerBound, analysis.stageRange.upperBound))
                         .font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 ShadeLadder(stage: analysis.stage, range: analysis.stageRange)
                 HStack {
-                    ComparabilityMeter(value: conditions.comparability)
+                    ComparabilityMeter(value: comparability)
                     Spacer()
                     ConfidenceBadge(analysis.trustLevel, style: .dots)
                 }
@@ -117,6 +120,11 @@ struct ShadeResultView: View {
                          detail: T("cond.paper.\(conditions.paper ? "ok" : "no").d"))
             ConditionRow(ok: conditions.straight && conditions.fullView, title: T("cond.view.\(conditions.straight && conditions.fullView ? "ok" : "no")"),
                          detail: T("cond.view.d"))
+            if conditions.paper, let light {
+                ConditionRow(ok: light.cast == .neutral, title: T("cond.cast.\(light.cast.rawValue)"),
+                             detail: T("cond.cast.d"))
+                SourceNote(.calculated, source: T("source.light"))
+            }
             if !analysis.photo.tip.isEmpty {
                 Label(analysis.photo.tip, systemImage: "lightbulb.fill")
                     .font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -155,7 +163,7 @@ struct ShadeResultView: View {
     private var observationsCard: some View {
         SmileCard(title: T("result.seen"), systemImage: "eye.fill") {
             ForEach(analysis.visibleStains, id: \.self) { stain in
-                ReasonRow(T("seen.\(stain.kind)"), because: stain.where.isEmpty ? T("seen.surface") : stain.where,
+                ReasonRow(T("seen.\(stain.kind)"), because: stain.location.isEmpty ? T("seen.surface") : stain.location,
                           systemImage: "drop.fill")
             }
             if !analysis.shade.even && !analysis.shade.evenNote.isEmpty {
@@ -211,7 +219,7 @@ struct ShadeResultView: View {
 
     private func save() {
         let photo = scan.image.jpegData(compressionQuality: 0.7)
-        let check = SmileCheck(analysis: analysis, photo: photo, whitening: WhiteningPlan.method)
+        let check = SmileCheck(analysis: analysis, photo: photo, whitening: WhiteningPlan.method, comparability: comparability)
         context.insert(check)
         try? context.save()
         withAnimation { saved = true }

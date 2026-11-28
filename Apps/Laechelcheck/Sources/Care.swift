@@ -118,7 +118,7 @@ enum DentistPlan {
         return calendar.date(byAdding: .month, value: months, to: lastVisit)
     }
 
-    static var nextDue: Date? { nextDue(lastVisit: lastVisit, months: intervalMonths) }
+    static var upcoming: Date? { nextDue(lastVisit: lastVisit, months: intervalMonths) }
 
     /// Aus der Fragebogen-Antwort einen ungefähren letzten Besuch ableiten, wenn noch keiner eingetragen ist.
     static func seedFromAnswers(_ answers: OnboardingAnswers, now: Date = .now) {
@@ -135,7 +135,7 @@ enum DentistPlan {
 
     static func scheduleReminder() async {
         Reminders.cancel([reminderID])
-        guard let due = nextDue, due > .now else { return }
+        guard let due = upcoming, due > .now else { return }
         await Reminders.scheduleOnce(id: reminderID, at: due, title: T("reminder.dentist.title"), body: T("reminder.dentist.body"))
     }
 
@@ -215,7 +215,6 @@ enum HistoryExport {
             [
                 check.date.formatted(date: .numeric, time: .omitted),
                 "\(check.stage)",
-                check.shadeCode,
                 "\(check.lowStage)-\(check.highStage)",
                 T("comparability.\(check.comparabilityRaw)")
             ].joined(separator: ";")

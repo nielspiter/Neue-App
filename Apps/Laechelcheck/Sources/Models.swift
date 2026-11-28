@@ -37,7 +37,12 @@ struct SmileAnalysis: Codable, Equatable, Sendable {
 
     struct Stain: Codable, Equatable, Sendable, Hashable {
         var kind: String
-        var `where`: String
+        var location: String
+
+        enum CodingKeys: String, CodingKey {
+            case kind
+            case location = "where"
+        }
     }
 
     struct DentistHint: Codable, Equatable, Sendable {
@@ -78,7 +83,15 @@ struct SmileAnalysis: Codable, Equatable, Sendable {
 
     var visibleStains: [Stain] { stains.filter { $0.kind != "none_visible" } }
 
-    var trustLevel: Confidence { Confidence(confidence) }
+    /// Sicherheitsstufe der KI, auf dem iPhone gedeckelt: ohne weißes Blatt oder ohne Tageslicht höchstens „mittel“,
+    /// bei Blitz oder halb verdeckten Zähnen „unsicher“.
+    var trustLevel: Confidence {
+        let ai = Confidence(confidence)
+        let c = conditions
+        if c.lighting == "flash" || !c.fullView { return .low }
+        if (!c.paper || !c.daylight), ai == .high { return .medium }
+        return ai
+    }
 }
 
 // MARK: - Farbskala (auf dem Gerät)
@@ -136,6 +149,14 @@ struct PhotoConditions: Equatable, Sendable {
         lighting = photo.lighting
     }
 
+    /// Wie `comparability`, zusätzlich mit der auf dem iPhone gemessenen Lichtfarbe am Blatt:
+    /// Ein deutlicher Farbstich macht aus „gut“ ein „mittel“.
+    func adjustedComparability(light: LightCheck.Result?) -> Comparability {
+        let base = comparability
+        if base == .good, paper, let light, light.cast != .neutral { return .fair }
+        return base
+    }
+
     /// Gut: Tageslicht, weißes Blatt, gerade, alle Frontzähne. Mäßig: Tageslicht oder Blatt. Sonst schwach.
     var comparability: Comparability {
         if daylight && paper && straight && fullView { return .good }
@@ -182,7 +203,8 @@ final class SmileCheck {
     /// Laufende Aufhellung zum Zeitpunkt des Fotos (`WhiteningMethod.rawValue`).
     var whiteningRaw: String = WhiteningMethod.none.rawValue
 
-    init(analysis: SmileAnalysis, photo: Data?, date: Date = .now, whitening: WhiteningMethod = .none) {
+    init(analysis: SmileAnalysis, photo: Data?, date: Date = .now, whitening: WhiteningMethod = .none,
+         comparability: Comparability? = nil) {
         self.id = UUID()
         self.date = date
         self.photo = photo
@@ -190,7 +212,7 @@ final class SmileCheck {
         self.stage = analysis.stage
         self.lowStage = analysis.stageRange.lowerBound
         self.highStage = analysis.stageRange.upperBound
-        self.comparabilityRaw = analysis.conditions.comparability.rawValue
+        self.comparabilityRaw = (comparability ?? analysis.conditions.comparability).rawValue
         self.whiteningRaw = whitening.rawValue
     }
 
