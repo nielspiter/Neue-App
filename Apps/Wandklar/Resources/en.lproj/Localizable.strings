@@ -74,9 +74,9 @@
 "result.cta.save" = "Save as a spot";
 "result.cta.save.sub" = "Then you will see later whether it grows.";
 "result.cta.addTo" = "Add to history: %@";
-"conf.low" = "Uncertain";
-"conf.medium" = "Fairly sure";
-"conf.high" = "Very sure";
+"conf.low" = "Unsure";
+"conf.medium" = "Likely";
+"conf.high" = "Clearly visible";
 "kind.mold" = "Mould";
 "kind.damp_stain" = "Damp stain";
 "kind.condensation" = "Condensation";
@@ -154,7 +154,7 @@
 "home.climate" = "Last reading";
 "home.climate.sub" = "%1$@, %2$@";
 "home.climate.more" = "Go to indoor climate";
-"home.privacy" = "Photos and readings stay on your iPhone.";
+"home.privacy" = "Your spots, photos and readings stay on your iPhone. Only the photo is sent for the assessment.";
 "spots.empty.title" = "No spots yet";
 "spots.empty.body" = "Every photographed spot gets its own history and plan here.";
 "spots.resolved" = "Resolved";
@@ -274,7 +274,7 @@
 "letter.share" = "Share text";
 "letter.photo" = "Share latest photo";
 "letter.markSent" = "Mark as reported";
-"letter.legal" = "Template text, not legal advice. In a dispute, a tenants' association can help.";
+"letter.legal" = "Sample text, not legal advice. The deadline is a common suggestion; a tenants' association can help in a dispute.";
 "letter.subject" = "Subject: Notice of defect due to damp and mould";
 "letter.greeting" = "Dear Sir or Madam,";
 "letter.intro" = "I hereby notify you of a defect in my home. Affected: %@.";
@@ -329,3 +329,24 @@
 "demo.spot2.title" = "Black dots in the silicone joint";
 "demo.spot3" = "Ceiling above the coat rack";
 "demo.spot3.title" = "Old water stain on the ceiling";
+
+/* Runde 1 Schleife */
+"result.alternatives" = "It could also be";
+"result.alternatives.note" = "A photo only shows the surface. If unsure, check the feature yourself or ask an expert.";
+"result.rules" = "Size and specialist rules follow the German Environment Agency, as of %@.";
+"likely.likely" = "likely";
+"likely.possible" = "possible";
+"likely.unlikely" = "unlikely";
+"q.welcome.b4" = "The photo is only sent for the assessment and not stored. Your spots and photos stay on your iPhone.";
+"letter.sender" = "YOUR DETAILS";
+"letter.sender.name" = "First and last name";
+"letter.sender.address" = "Street, postcode and town";
+"letter.sender.note" = "Stays on this iPhone only.";
+"letter.pdf" = "As PDF with %d photos";
+"letter.pdf.share" = "Share or print PDF";
+"pdf.sender.placeholder" = "[First and last name]";
+"pdf.address.placeholder" = "[Street, postcode and town]";
+"pdf.photos" = "Photos of the spot (%d)";
+"pdf.area" = "approx. %@";
+"pdf.footer" = "Photos and areas are photo-based estimates (Wandklar), not an expert report.";
+"pdf.filename" = "Defect notice";

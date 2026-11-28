@@ -176,4 +176,25 @@ final class WandklarTests: XCTestCase {
         XCTAssertEqual(Set(context.keys), ["housing", "sensitive"])
         XCTAssertEqual(context["sensitive"], "baby or small children")
     }
+
+    // MARK: Runde 1: ehrlicher Befund
+
+    func testAlternativesExcludeTheMainFinding() throws {
+        var analysis = try demo()
+        XCTAssertEqual(analysis.alternatives.count, 2)
+        analysis.alternativesRaw?.append(Alternative(kind: "mold", tellApart: "gleich"))
+        XCTAssertEqual(analysis.alternatives.count, 2)
+        analysis.alternativesRaw = nil
+        XCTAssertTrue(analysis.alternatives.isEmpty)
+    }
+
+    func testCausesAreCoarseLevels() {
+        XCTAssertEqual(CauseCheck.Likelihood(percent: 70), .likely)
+        XCTAssertEqual(CauseCheck.Likelihood(percent: 30), .possible)
+        XCTAssertEqual(CauseCheck.Likelihood(percent: 5), .unlikely)
+    }
+
+    func testDemoTitleNamesNoSpecies() throws {
+        XCTAssertFalse(try demo().finding.title.localizedCaseInsensitiveContains("schwarz"))
+    }
 }

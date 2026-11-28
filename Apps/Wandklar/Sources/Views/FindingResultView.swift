@@ -72,6 +72,7 @@ struct FindingResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if !analysis.alternatives.isEmpty { alternativesCard }
                 UrgencyScale(level: urgency)
                 Text(urgency.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -99,6 +100,7 @@ struct FindingResultView: View {
                 }
                 if isDemo { DemoPill() }
                 Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("result.rules", Rules.asOf)).font(theme.font(.caption2)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -144,6 +146,25 @@ struct FindingResultView: View {
             }
         }
         .padding(.top, 4)
+    }
+
+    /// „Das könnte es auch sein“ mit dem Merkmal, an dem man den Unterschied selbst erkennt.
+    private var alternativesCard: some View {
+        ReportCard(title: T("result.alternatives")) {
+            ForEach(analysis.alternatives, id: \.self) { item in
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: item.findingKind.symbol).foregroundStyle(theme.accentSecondary)
+                        .frame(width: 22).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.findingKind.title).font(theme.font(.subheadline, weight: .semibold))
+                        Text(item.tellApart).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Text(T("result.alternatives.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
+        }
     }
 
     private var causeCard: some View {

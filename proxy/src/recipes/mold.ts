@@ -24,6 +24,7 @@ export const recipe: AnalysisRecipe = {
       summary: str,
       look: str,
     }),
+    alternatives: arr(obj({ kind: oneOf(...FINDING_KINDS), tell_apart: str })),
     mold_likely: bool,
     area_cm2: num,
     depth: oneOf("surface", "into_material", "unknown"),
@@ -52,7 +53,8 @@ Your job: say calmly and honestly what it most likely is (mould, damp stain, con
 
 What to return:
 - is_wall_issue: false if the photos do not show a wall, ceiling, window area, joint or similar surface inside a building. Then use empty strings, empty lists, zeros, kind "other", urgency "observe", depth "unknown", surface "other", and explain briefly in note.
-- finding.kind: the most likely type. finding.title: short and plain, e.g. "Black mould in the outer wall corner" or "Old water stain on the ceiling". finding.summary: 1 to 2 sentences on what you see. finding.look: the visible features that led you there (colour, pattern, edges, fluffy or flat).
+- finding.kind: the most likely type. finding.title: short and plain, e.g. "Dark spots in the outer wall corner" or "Old water stain on the ceiling". Never name a mould species or colour type (no "black mould") and never claim toxicity; that cannot be seen on a photo. finding.summary: 1 to 2 sentences on what you see. finding.look: the visible features that led you there (colour, pattern, edges, fluffy or flat).
+- alternatives: 1 or 2 other things it could be instead (different kind than finding.kind), the most plausible first. tell_apart: one plain sentence how the user can tell the difference themselves (e.g. "Salt efflorescence is white and crystalline, crumbles when touched and does not smear; mould smears and smells musty."). Only an empty list if the photo leaves no real doubt.
 - mold_likely: true if visible mould growth is likely, also when it is a damp stain with first mould spots.
 - area_cm2: estimated visibly affected area in square centimetres (e.g. a 20 x 30 cm patch = 600). Use objects in the photo for scale (sockets ~8 cm, door frames, tiles). 0 if nothing is affected.
 - depth: "surface" if it sits only on paint, wallpaper or a joint; "into_material" if plaster, wood or a joint looks penetrated or crumbling; "unknown" if unclear.
@@ -71,7 +73,7 @@ What to return:
 - tenant_note: if the user rents: one or two sentences that mould and damp are usually reported to the landlord in writing, ideally with photos and dates, and that they should not start large repairs or reduce rent on their own. Empty string for owners. General information only, not legal advice.
 - defect_description: two to three neutral, factual sentences describing the defect for a written defect notice to a landlord (location if visible, approximate size, appearance, since when if given). No guesses about blame, no medical claims.
 - recheck_days: in how many days the user should photograph the same spot again to see whether it grows (usually 7, 3 for act_now, 14 to 30 for observe).
-- confidence: how sure you are from the photos.
+- confidence: how sure you are from the photos. "high" only if the features are unambiguous and the photo is sharp and well lit; otherwise "medium" or "low". A photo can never give certainty.
 - note: one short sentence on what made the assessment uncertain or what to photograph additionally, or an empty string.
 
 Be honest and calm: do not exaggerate risks to scare people and never downplay them. Never claim a diagnosis; this is an assessment from photos. Never recommend mixing cleaning chemicals.

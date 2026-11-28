@@ -44,7 +44,9 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan, onDismiss: { scanTarget = nil }) {
             ScanFlowView<MoldAnalysis, FindingResultView>(
                 config: AppRecipe.scanConfig(spot: scanTarget),
-                countsAsScan: { $0.isUsable },
+                // Nachkontrollen einer gespeicherten Stelle zählen nicht als Gratis-Befund (Soll B6.4):
+                // Der Fotoverlauf soll auch ohne Abo funktionieren.
+                countsAsScan: { [scanTarget] in $0.isUsable && scanTarget == nil },
                 onClose: { showScan = false }
             ) { scan in
                 FindingResultView(

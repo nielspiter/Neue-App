@@ -75,8 +75,8 @@
 "result.cta.save.sub" = "Dann siehst du später, ob sie wächst.";
 "result.cta.addTo" = "Zum Verlauf hinzufügen: %@";
 "conf.low" = "Unsicher";
-"conf.medium" = "Ziemlich sicher";
-"conf.high" = "Sehr sicher";
+"conf.medium" = "Wahrscheinlich";
+"conf.high" = "Gut erkennbar";
 "kind.mold" = "Schimmel";
 "kind.damp_stain" = "Feuchtefleck";
 "kind.condensation" = "Kondenswasser";
@@ -154,7 +154,7 @@
 "home.climate" = "Letzte Messung";
 "home.climate.sub" = "%1$@, %2$@";
 "home.climate.more" = "Zum Wohnklima";
-"home.privacy" = "Fotos und Messwerte bleiben auf deinem iPhone.";
+"home.privacy" = "Deine Stellen, Fotos und Messwerte bleiben auf deinem iPhone. Zur Einschätzung wird nur das Foto gesendet.";
 "spots.empty.title" = "Noch keine Stellen";
 "spots.empty.body" = "Jede fotografierte Stelle bekommt hier einen eigenen Verlauf mit Fahrplan.";
 "spots.resolved" = "Erledigt";
@@ -274,7 +274,7 @@
 "letter.share" = "Text teilen";
 "letter.photo" = "Letztes Foto teilen";
 "letter.markSent" = "Als gemeldet markieren";
-"letter.legal" = "Muster-Text, keine Rechtsberatung. Bei Streit hilft der Mieterverein.";
+"letter.legal" = "Muster-Text, keine Rechtsberatung. Die Frist ist ein üblicher Vorschlag; bei Streit hilft der Mieterverein.";
 "letter.subject" = "Betreff: Mängelanzeige wegen Feuchtigkeit und Schimmel";
 "letter.greeting" = "Sehr geehrte Damen und Herren,";
 "letter.intro" = "hiermit zeige ich Ihnen einen Mangel in meiner Wohnung an. Betroffen ist: %@.";
@@ -329,3 +329,24 @@
 "demo.spot2.title" = "Schwarze Punkte in der Silikonfuge";
 "demo.spot3" = "Decke über der Garderobe";
 "demo.spot3.title" = "Alter Wasserfleck an der Decke";
+
+/* Runde 1 Schleife */
+"result.alternatives" = "Das könnte es auch sein";
+"result.alternatives.note" = "Ein Foto zeigt nur die Oberfläche. Wenn du unsicher bist, prüfe das Merkmal selbst oder frag eine Fachperson.";
+"result.rules" = "Regeln zu Größe und Fachfirma nach dem Umweltbundesamt, Stand %@.";
+"likely.likely" = "wahrscheinlich";
+"likely.possible" = "möglich";
+"likely.unlikely" = "eher nicht";
+"q.welcome.b4" = "Das Foto wird nur zur Einschätzung gesendet und nicht gespeichert. Deine Stellen und Fotos bleiben auf deinem iPhone.";
+"letter.sender" = "DEIN ABSENDER";
+"letter.sender.name" = "Vor- und Nachname";
+"letter.sender.address" = "Straße, PLZ und Ort";
+"letter.sender.note" = "Bleibt nur auf diesem iPhone.";
+"letter.pdf" = "Als PDF mit %d Fotos";
+"letter.pdf.share" = "PDF teilen oder drucken";
+"pdf.sender.placeholder" = "[Vor- und Nachname]";
+"pdf.address.placeholder" = "[Straße, PLZ und Ort]";
+"pdf.photos" = "Fotos der Stelle (%d)";
+"pdf.area" = "ca. %@";
+"pdf.footer" = "Fotos und Flächen sind Einschätzungen aus Fotos (Wandklar), kein Gutachten.";
+"pdf.filename" = "Maengelanzeige";

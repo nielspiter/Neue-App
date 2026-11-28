@@ -7,6 +7,8 @@ import PhotoCore
 enum Rules {
     /// 0,5 m² in cm².
     static let proAreaCm2: Double = 5000
+    /// Stand der Regeln (Umweltbundesamt, Schimmelleitfaden 2017 und Ratgeber). Bei Änderungen anpassen.
+    static let asOf = "11/2026"
 
     /// Wohnen empfindliche Menschen im Haushalt (Kinder, Asthma, Allergie, Schwangerschaft, schwaches Immunsystem)?
     static func isSensitive(_ answers: OnboardingAnswers) -> Bool {

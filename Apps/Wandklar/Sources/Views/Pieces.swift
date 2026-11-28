@@ -114,14 +114,15 @@ struct CauseBars: View {
                         Label(item.cause.title, systemImage: item.cause.symbol)
                             .font(theme.font(.subheadline, weight: index == 0 ? .bold : .regular))
                         Spacer()
-                        Text("\(item.percent) %").font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                        Text(item.level.title).font(theme.font(.subheadline, weight: .semibold))
+                            .foregroundStyle(item.level == .unlikely ? .secondary : .primary)
                     }
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
                             Rectangle().fill(Color.secondary.opacity(0.12))
                             Rectangle()
                                 .fill(index == 0 ? theme.accent : theme.accentSecondary.opacity(0.7))
-                                .frame(width: proxy.size.width * CGFloat(item.percent) / 100)
+                                .frame(width: proxy.size.width * CGFloat(item.level.fraction))
                         }
                     }
                     .frame(height: 6)

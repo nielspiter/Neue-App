@@ -11,7 +11,7 @@ und nicht wissen, ob sie lüften, putzen, den Vermieter informieren oder eine Fa
 |---|---|
 | Bundle-ID | `com.nielspiter.wandklar` |
 | Proxy-ID | `mold` (`proxy/src/recipes/mold.ts`) |
-| Abos | `wandklar.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wandklar.premium.monthly` (5,99 €), `wandklar.premium.weekly` (2,49 €) |
+| Abos | `wandklar.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wandklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Befunde (Nachkontrollen zählen als Befund); alles andere ohne Abo |
 | Aufbau | Leiste mit Mittelknopf, Fragebogen mit Balken, Zeilen, linksbündig, drei Seiten → sofort erstes Foto, Bezahlseite „Vergleich“, Analyse mit Scan-Strahl, ohne Kamerarahmen, Fahrplan als Zeitleiste, Karten mit Schatten, kantige einfarbige Knöpfe, reiner Hintergrund, Serifenschrift sehr fett (Zeile „Wandklar“ in `docs/VARIANTEN.md`) |
 | Farben | Salbeigrün `#4F7D57`, Ocker `#C98A2B` |
