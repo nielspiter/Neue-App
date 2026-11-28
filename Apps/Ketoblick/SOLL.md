@@ -227,6 +227,42 @@ Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht 
 - Große Schrift: zwei Bildschirmfotos mit Bedienungshilfe-Schriftgröße (10-heute/10-ergebnis-grosse-schrift) zur Prüfung.
 - Abo: 7 Tage gratis, dann Jahres- oder Monatsabo (kein Wochenabo).
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 28.11.2026)
+
+Grundlage: `docs/branche/funktionen/Ketoblick.md`. Eigene Umsetzung, keine fremden Texte, Bilder oder Namen in der App.
+
+**Vorlage-Apps:** Carb Manager (Tagebuch, Budget, Favoriten, Verlauf), Stupid Simple Keto (Einfachheit, Kohlenhydrate als Bild,
+Portion als Raster), CarbZen (Foto, Beschreibung, „vor dem Essen prüfen“). Dazu My Keto Scanner für das Urteil vor dem Essen.
+
+| Übernommen (Funktion oder Ablauf) | Vorbild | Stand |
+| --- | --- | --- |
+| Netto-Kohlenhydrate als Hauptwert, Tagesbudget mit Rest | Carb Manager | gebaut |
+| Foto auswerten, auch aus der Mediathek | CarbZen | gebaut (Kern) |
+| Mahlzeit in einem Satz beschreiben | CarbZen | gebaut |
+| Etikett fotografieren | My Keto Scanner | gebaut (`from_label`) |
+| Urteil vor dem Essen: passt, knapp, sprengt | My Keto Scanner | gebaut (Budget-Ampel nach dieser Mahlzeit) |
+| Portion mit drei Knöpfen | Stupid Simple Keto | gebaut |
+| Kohlenhydrate des Tages als Bild | Stupid Simple Keto | gebaut (Kästchen) |
+| Favoriten / schnell wieder eintragen | Carb Manager | gebaut (Leiste „Schnell wieder eintragen“, häufigste zuerst) |
+| Eintrag bearbeiten, vergessene Mahlzeit nachtragen | Carb Manager | gebaut (Bearbeiten, Datum bis 14 Tage zurück) |
+| Ergebnis korrigieren und neu auswerten | Carb Manager (Eintrag ändern) | gebaut (Was / Menge / Soße, ohne Gratis-Zähler) |
+| Wochenverlauf, Serie, Etappen | Carb Manager | gebaut |
+| Erinnerungen (Mittag, Abend, Wochenrückblick) | Carb Manager | gebaut |
+| Export (CSV) und Teilen | Carb Manager | gebaut |
+| Monatsübersicht / Kalender über 14 Tage hinaus | Carb Manager | fehlt (nächste Runde) |
+| Einsteiger-Führung in den ersten Tagen | Senza | gebaut (Plan „Deine ersten Tage“, Etappen) |
+
+**Weggelassene Nachteile:** überladene Oberfläche und viele Werte (Carb Manager), nachträglich gesperrte Gratis-Funktionen,
+Werbung (My Keto Scanner), schwankendes Urteil je Kamerawinkel (feste Spanne, gleiches Foto gleiches Ergebnis), nur Englisch,
+Abzocke nach dem Fragebogen (Ergebnis vor der Bezahlseite), Barcode-Datenbank, Rezept-Datenbank, Ketose-Aussagen, Blutzucker.
+
+**Eigenes obendrauf:** ehrliche Spanne statt Scheinzahl; gezielte Nachfrage nach Soße, Panade, Glasur; Tausch mit Zahl und
+einem Tipp übernommen; ein Hauptschritt („Tausche … dann passt es“); deutsch, ohne Konto, fester Gratis-Umfang.
+
+**Hauptaufgabe (Nr. 33):** vor dem Essen wissen, ob die Mahlzeit ins Budget passt. Tipper beim zweiten Mal: Mittelknopf → Auslöser →
+„Zum Tag hinzufügen“ = 3 (Ziel ≤ 3); bei Wiederholung 1 Tipp über „Schnell wieder eintragen“. Die App merkt sich Budget, Stil,
+was man nicht isst, und häufige Mahlzeiten.
+
 ## Runde 3 nach Gegenprüfung (74,7 nach Fassung 3.0)
 
 - Doppeltes „g“ im Ergebnis entfernt (Zahl trägt das g, darunter nur „Netto-Kohlenhydrate, geschätzt“).

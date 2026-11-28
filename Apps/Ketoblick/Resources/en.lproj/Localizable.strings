@@ -328,3 +328,17 @@
 "plan.targets.title" = "Guide values, not rules";
 "plan.targets.source" = "Rounded. Protein: 1.5 g per kg of normal weight. Calories: Mifflin-St Jeor formula with your activity%@. Fat fills the rest. You can change everything in your profile.";
 "plan.targets.deficit" = ", minus 400 kcal to lose weight";
+
+/* Template round */
+"result.correct" = "Correct";
+"correct.title" = "Something wrong?";
+"correct.what" = "What is it really?";
+"correct.amount" = "Amount";
+"correct.amount.placeholder" = "e.g. 150 g rice, 2 slices";
+"correct.sauce" = "Sauce, dressing, breading";
+"correct.sauce.placeholder" = "e.g. sweet chili sauce";
+"manual.when" = "When";
+"manual.edit" = "Edit entry";
+"meal.edit" = "Edit";
+"today.again" = "Log again quickly";
+"today.again.a11y" = "Log %@ again";

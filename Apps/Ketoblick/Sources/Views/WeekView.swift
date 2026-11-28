@@ -10,6 +10,7 @@ struct WeekView: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \KetoMeal.date, order: .reverse) private var meals: [KetoMeal]
+    @State private var editMeal: KetoMeal?
 
     let onScan: () -> Void
 
@@ -19,6 +20,11 @@ struct WeekView: View {
     private var average: Double { logged.isEmpty ? 0 : logged.reduce(0.0) { $0 + $1.netCarbs } / Double(logged.count) }
 
     var body: some View {
+        content
+            .sheet(item: $editMeal) { ManualAddSheet(editing: $0) }
+    }
+
+    private var content: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -139,6 +145,9 @@ struct WeekView: View {
                                 .contextMenu {
                                     Button { repeatMeal(meal) } label: {
                                         Label(T("meal.repeat"), systemImage: "arrow.counterclockwise")
+                                    }
+                                    Button { editMeal = meal } label: {
+                                        Label(T("meal.edit"), systemImage: "pencil")
                                     }
                                     Button(role: .destructive) { delete(meal) } label: {
                                         Label(T("common.delete"), systemImage: "trash")

@@ -328,3 +328,17 @@
 "plan.targets.title" = "Richtwerte, keine Vorgabe";
 "plan.targets.source" = "Gerundet. Eiweiß: 1,5 g je kg Normalgewicht. Kalorien: Mifflin-St-Jeor-Formel mit deiner Aktivität%@. Fett füllt den Rest. Du kannst alles im Profil ändern.";
 "plan.targets.deficit" = ", minus 400 kcal zum Abnehmen";
+
+/* Vorlagen-Runde */
+"result.correct" = "Korrigieren";
+"correct.title" = "Stimmt etwas nicht?";
+"correct.what" = "Was ist es wirklich?";
+"correct.amount" = "Menge";
+"correct.amount.placeholder" = "z. B. 150 g Reis, 2 Scheiben";
+"correct.sauce" = "Soße, Dressing, Panade";
+"correct.sauce.placeholder" = "z. B. süße Chilisoße";
+"manual.when" = "Wann";
+"manual.edit" = "Eintrag bearbeiten";
+"meal.edit" = "Bearbeiten";
+"today.again" = "Schnell wieder eintragen";
+"today.again.a11y" = "%@ noch einmal eintragen";
