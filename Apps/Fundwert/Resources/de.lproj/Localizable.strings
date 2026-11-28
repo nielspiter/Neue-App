@@ -290,7 +290,7 @@
 "refine.history.placeholder" = "z. B. von der Großmutter, 1950 gekauft, Rechnung vorhanden";
 "refine.run" = "Neu einschätzen";
 "refine.working" = "Wird neu eingeschätzt …";
-"refine.footer" = "Deine Angaben und die Fotos gehen nur für diese Einschätzung an den KI-Dienst und werden dort nicht gespeichert. Abgehakte Merkmale und Belegfotos bleiben erhalten.";
+"refine.footer" = "Deine Angaben und die Fotos gehen nur für diese Einschätzung an den KI-Dienst. Wir speichern sie nicht und nutzen sie nicht zum Training; der Dienst kann Anfragen kurz vorhalten. Abgehakte Merkmale und Belegfotos bleiben erhalten.";
 "refine.unusable" = "Mit diesen Angaben ließ sich keine neue Einschätzung machen. Die bisherige bleibt.";
 "refine.failed" = "Das hat nicht geklappt. Bitte später noch einmal versuchen.";
 "refine.card.title" = "Du weißt mehr? Angaben ergänzen";
@@ -326,12 +326,12 @@
 "flea.bar.asking" = "verlangter Preis";
 "core.consent.title" = "Bevor wir dein Stück anschauen";
 "core.consent.send.title" = "Die Fotos deines Stücks gehen an %@";
-"core.consent.send.detail" = "Nur damit die KI Marke, Zeit und Wert einschätzen kann. Die Übertragung läuft verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort- und Kameradaten. Gespeichert wird dort nichts.";
+"core.consent.send.detail" = "Nur damit die KI Marke, Zeit und Wert einschätzen kann. Die Übertragung läuft verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort- und Kameradaten, mit deiner Antwort zur Lage (z. B. Erbe oder Flohmarkt). Wir speichern die Fotos nicht und nutzen sie nicht zum Training. Der KI-Dienst kann Anfragen kurz vorhalten.";
 "core.consent.local.title" = "Deine Sammlung bleibt bei dir";
 "core.consent.local.detail" = "Fundstücke, Belegfotos, Notizen und Gutachten-Werte liegen nur auf diesem iPhone. Ein Konto gibt es nicht.";
 "core.consent.control.title" = "Jederzeit widerrufbar";
 "core.consent.agree" = "Verstanden, Stück fotografieren";
-"core.capture.private" = "Die Fotos gehen nur für die Einschätzung kurz an den KI-Dienst und werden dort nicht gespeichert. Deine Sammlung bleibt auf dem iPhone.";
+"core.capture.private" = "Die Fotos gehen nur zur Einschätzung an den KI-Dienst. Wir speichern sie nicht und nutzen sie nicht zum Training; der Dienst kann Anfragen kurz vorhalten. Deine Sammlung bleibt auf dem iPhone.";
 "core.onboarding.price" = "%1$d Einschätzungen sind gratis. Danach kostet Fundwert %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "core.onboarding.price.free" = "%d Einschätzungen sind gratis. Den Abo-Preis siehst du, bevor etwas abgebucht wird.";
 "result.refine" = "Du weißt mehr? Marke, Material oder Maße ergänzen";

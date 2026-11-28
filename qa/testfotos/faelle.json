@@ -1749,6 +1749,118 @@
           "gate": false
         }
       ]
+    },
+    "antique": {
+      "gate": "is_antique_or_art",
+      "context": {},
+      "cases": [
+        {
+          "id": "meissen",
+          "search": "Meissen porcelain onion pattern",
+          "gate": true,
+          "mentions": [
+            "meissen",
+            "zwiebelmuster",
+            "porzellan"
+          ]
+        },
+        {
+          "id": "taschenuhr",
+          "search": "antique pocket watch",
+          "gate": true,
+          "mentions": [
+            "uhr"
+          ],
+          "equals": {
+            "object.category": [
+              "clock_watch"
+            ]
+          }
+        },
+        {
+          "id": "biedermeier",
+          "search": "Biedermeier chest of drawers",
+          "gate": true,
+          "equals": {
+            "object.category": [
+              "furniture"
+            ]
+          }
+        },
+        {
+          "id": "jugendstil",
+          "search": "Art Nouveau glass vase",
+          "gate": true,
+          "mentions": [
+            "vase",
+            "jugendstil",
+            "glas"
+          ]
+        },
+        {
+          "id": "gemaelde",
+          "search": "oil painting in gilded frame",
+          "gate": true,
+          "equals": {
+            "object.category": [
+              "painting"
+            ]
+          }
+        },
+        {
+          "id": "silberleuchter",
+          "search": "antique silver candlestick",
+          "gate": true,
+          "mentions": [
+            "leuchter",
+            "silber",
+            "kerzen"
+          ]
+        },
+        {
+          "id": "punze",
+          "search": "silver hallmark close-up",
+          "gate": true,
+          "mentions": [
+            "punze",
+            "stempel",
+            "marke",
+            "feingehalt"
+          ]
+        },
+        {
+          "id": "alltagsware",
+          "search": "plain white coffee mug",
+          "mentions": [
+            "alltag",
+            "massenware",
+            "sammlerwert",
+            "gering",
+            "kaum"
+          ],
+          "gate": true
+        },
+        {
+          "id": "hund",
+          "search": "dog playing park",
+          "gate": false
+        },
+        {
+          "id": "landschaft",
+          "search": "mountain landscape",
+          "gate": false
+        },
+        {
+          "id": "stabil",
+          "search": "Meissen porcelain onion pattern",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "is_antique_or_art",
+            "object.category"
+          ]
+        }
+      ]
     }
   }
 }

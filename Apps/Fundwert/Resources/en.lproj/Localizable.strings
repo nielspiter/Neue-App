@@ -290,7 +290,7 @@
 "refine.history.placeholder" = "e.g. from grandmother, bought in 1950, receipt available";
 "refine.run" = "Re-assess";
 "refine.working" = "Re-assessing …";
-"refine.footer" = "Your details and photos go to the AI service only for this assessment and are not stored there. Ticked checks and evidence photos are kept.";
+"refine.footer" = "Your details and photos go to the AI service only for this assessment. We do not store them or use them for training; the service may retain requests briefly. Ticked checks and evidence photos are kept.";
 "refine.unusable" = "No new assessment was possible with these details. The previous one stays.";
 "refine.failed" = "That did not work. Please try again later.";
 "refine.card.title" = "Know more? Add details";
@@ -326,12 +326,12 @@
 "flea.bar.asking" = "asking price";
 "core.consent.title" = "Before we look at your piece";
 "core.consent.send.title" = "The photos of your piece go to %@";
-"core.consent.send.detail" = "Only so the AI can assess mark, period and value. The transfer is encrypted via our relay service at Cloudflare, without location or camera data. Nothing is stored there.";
+"core.consent.send.detail" = "Only so the AI can assess mark, period and value. The transfer is encrypted via our relay service at Cloudflare, without location or camera data, together with your answer about your situation (e.g. inheritance or flea market). We do not store the photos or use them for training. The AI service may retain requests briefly.";
 "core.consent.local.title" = "Your collection stays with you";
 "core.consent.local.detail" = "Finds, evidence photos, notes and appraisal values stay only on this iPhone. There is no account.";
 "core.consent.control.title" = "You can withdraw anytime";
 "core.consent.agree" = "Got it, photograph the piece";
-"core.capture.private" = "The photos go briefly to the AI service only for the assessment and are not stored there. Your collection stays on your iPhone.";
+"core.capture.private" = "The photos go to the AI service only for the assessment. We do not store them or use them for training; the service may retain requests briefly. Your collection stays on your iPhone.";
 "core.onboarding.price" = "%1$d assessments are free. After that Fundwert costs %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "core.onboarding.price.free" = "%d assessments are free. You see the subscription price before anything is charged.";
 "result.refine" = "Know more? Add mark, material or size";
