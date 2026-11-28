@@ -23,7 +23,7 @@ enum AppRecipe {
             onboardingProgress: .segments,
             onboardingOptions: .tiles,
             onboardingCentered: false,
-            entry: .planThenPaywall,
+            entry: .planThenMain,
             paywall: .spotlight,
             discovery: .rings,
             captureFrame: .corners,
@@ -39,7 +39,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "haltungscheck.premium.yearly",
             monthlyID: "haltungscheck.premium.monthly",
-            weeklyID: "haltungscheck.premium.weekly",
             trialDays: 7
         ),
         legal: LegalLinks(
@@ -63,7 +62,8 @@ enum AppRecipe {
             headline: headline,
             subheadline: T("paywall.sub"),
             benefits: [
-                PaywallBenefit(systemImage: "angle", text: T("paywall.b.angles")),
+                PaywallBenefit(systemImage: "angle", text: T("paywall.b.angles"), freeValue: "3×"),
+                PaywallBenefit(systemImage: "video.fill", text: T("paywall.b.video"), freeValue: "✓"),
                 PaywallBenefit(systemImage: "list.bullet.clipboard.fill", text: T("paywall.b.faults")),
                 PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.progress")),
                 PaywallBenefit(systemImage: "lock.shield.fill", text: T("paywall.b.private"))
@@ -79,7 +79,10 @@ enum AppRecipe {
             tips: [T("scan.tip.side"), exercise.checkpoint, T("scan.tip.timer")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
-            extraShots: [ExtraShot(title: T("scan.extra.front"), hint: T("scan.extra.front.hint"))],
+            extraShots: [
+                ExtraShot(title: T("scan.extra.start"), hint: T("scan.extra.start.hint")),
+                ExtraShot(title: T("scan.extra.front"), hint: T("scan.extra.front.hint"))
+            ],
             context: { analysisContext(exercise: exercise, plan: plan, previous: previous) }
         )
     }
@@ -89,7 +92,7 @@ enum AppRecipe {
         var context: [String: String] = [
             "exercise": exercise.rawValue,
             "checkpoint": exercise.checkpointPrompt,
-            "photos": "side view, then optional front view"
+            "photos": "side view of the key position, then optional side view of the start position, then optional front view"
         ]
         if let plan {
             context["experience"] = plan.experience

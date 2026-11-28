@@ -191,10 +191,10 @@
 "paywall.headline" = "Saubere Technik, Wiederholung für Wiederholung";
 "paywall.headline.plan" = "Technik-Check für deine %d Übungen";
 "paywall.sub" = "Unbegrenzt Übungen prüfen, Fehler korrigieren und den Fortschritt sehen.";
-"paywall.b.angles" = "Gelenkwinkel direkt auf dem iPhone gemessen";
+"paywall.b.angles" = "Technik-Check mit KI-Fehlerliste und Gelenkwinkeln";
 "paywall.b.faults" = "Fehlerliste mit Merksatz und Übung zum Korrigieren";
 "paywall.b.progress" = "Fortschritt je Übung und behobene Fehler";
-"paywall.b.private" = "Fotos bleiben auf deinem iPhone";
+"paywall.b.private" = "Fotos nur kurz zur Auswertung übertragen, Verlauf bleibt auf deinem iPhone";
 
 /* Abzeichen */
 "badge.first_check" = "Erste Aufnahme";
@@ -219,7 +219,7 @@
 "q.welcome.sub" = "Für Kniebeuge, Kreuzheben, Liegestütz, Unterarmstütz und mehr.";
 "q.welcome.b1" = "Gelenkwinkel direkt auf dem iPhone gemessen";
 "q.welcome.b2" = "Fehler mit Merksatz und passender Übung";
-"q.welcome.b3" = "Fortschritt je Übung, alles bleibt auf deinem iPhone";
+"q.welcome.b3" = "Fortschritt je Übung. Fotos werden nur zur Auswertung kurz übertragen, alles andere bleibt auf deinem iPhone";
 "q.goal.title" = "Was ist dein Ziel?";
 "q.goal.strength" = "Stärker werden";
 "q.goal.strength.sub" = "Mehr Gewicht, sauber bewegt";
@@ -311,3 +311,39 @@
 "demo.f.head_drops.why" = "Der Nacken knickt ab, die Körperlinie bricht.";
 "demo.f.head_drops.cue" = "Blick schräg nach vorn auf den Boden, langer Nacken.";
 "demo.f.head_drops.drill" = "Unterarmstütz vor dem Spiegel, 3 × 20 Sekunden.";
+
+/* Video, Vergleich, Datenschutz */
+"scan.extra.start" = "Jetzt die Startposition";
+"scan.extra.start.hint" = "Optional: von der Seite, oben vor der Bewegung. So sieht die KI mehr von der Bewegung.";
+"paywall.b.video" = "Video-Auswertung auf dem iPhone, immer gratis";
+"privacy.photo" = "Das Foto wird nur zur Auswertung kurz an den KI-Dienst übertragen und dort nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"picker.video" = "Aus Video prüfen";
+"picker.video.loading" = "Video wird geladen …";
+"picker.video.d" = "Das Video bleibt auf deinem iPhone und wird nur dort ausgewertet.";
+"video.working" = "Video wird ausgewertet …";
+"video.working.d" = "Dein iPhone sucht in jedem Standbild die Gelenkpunkte. Das Video verlässt dein iPhone nicht.";
+"video.fail.pose" = "Im Video war die Person nicht gut genug zu erkennen";
+"video.fail.read" = "Das Video ließ sich nicht öffnen";
+"video.fail.tip" = "Film von der Seite, auf Hüfthöhe, zwei bis drei Meter entfernt, mit dem ganzen Körper im Bild und gutem Licht.";
+"video.photoInstead" = "Foto mit KI-Fehlerliste machen";
+"video.keyframe" = "Standbild bei %@ s";
+"video.score" = "Winkel-Punkte";
+"video.score.d" = "Wie viele Zielwinkel in der entscheidenden Position stimmen. Auf deinem iPhone gemessen.";
+"video.frames" = "%d Bilder ausgewertet";
+"video.reps" = "%d Wiederholungen";
+"video.angles" = "Entscheidende Position";
+"video.range" = "Winkel über die ganze Bewegung";
+"video.range.value" = "%d° bis %d°";
+"video.allGood" = "Alle gemessenen Winkel liegen im Zielbereich.";
+"video.findings" = "Gemessen außerhalb des Ziels";
+"video.finding.high" = "%@ über dem Zielbereich";
+"video.finding.low" = "%@ unter dem Zielbereich";
+"video.finding.d" = "Gemessen %d°, Ziel etwa %d–%d°.";
+"video.ai.title" = "Fehler mit Merksatz und Übung";
+"video.ai.body" = "Die Video-Messung zeigt Winkel, aber keine Ursachen wie runden Rücken oder einknickende Knie. Für die Fehlerliste mit Merksatz mach ein Foto. %@";
+"video.privacy" = "Das Video wurde nur auf deinem iPhone ausgewertet und nirgends hingeschickt. Winkel aus einem Video sind Messungen aus 2D-Bildern, keine medizinischen Werte.";
+"video.summary" = "Video-Messung auf dem iPhone.";
+"detail.compare" = "Vorher und nachher";
+"detail.compare.first" = "Erste Aufnahme";
+"detail.compare.latest" = "Letzte Aufnahme";
+"detail.video" = "Video";

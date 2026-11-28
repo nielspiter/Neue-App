@@ -101,7 +101,13 @@ enum PoseDetector {
 
     private static func detectNow(_ image: UIImage) -> Detection? {
         let upright = uprightCopy(image, maxSide: 1280)
-        guard let cgImage = upright.cgImage, upright.size.height > 0 else { return nil }
+        guard let cgImage = upright.cgImage else { return nil }
+        return detect(cgImage: cgImage)
+    }
+
+    /// Erkennung auf einem aufrechten Einzelbild (auch für Video-Standbilder). Läuft synchron, nicht im Hauptstrang aufrufen.
+    static func detect(cgImage: CGImage) -> Detection? {
+        guard cgImage.height > 0 else { return nil }
         let request = VNDetectHumanBodyPoseRequest()
         let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up)
         do {
@@ -133,7 +139,7 @@ enum PoseDetector {
             ankle: point(side[5])?.0
         )
         guard pose.jointCount >= 4 else { return nil }
-        return Detection(pose: pose, aspect: Double(upright.size.width / upright.size.height))
+        return Detection(pose: pose, aspect: Double(cgImage.width) / Double(cgImage.height))
     }
 
     /// Kopie in aufrechter Ausrichtung (Kamerafotos sind oft gedreht gespeichert).

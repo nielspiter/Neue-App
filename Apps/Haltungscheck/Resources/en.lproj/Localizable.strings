@@ -191,10 +191,10 @@
 "paywall.headline" = "Clean technique, rep by rep";
 "paywall.headline.plan" = "Technique check for your %d exercises";
 "paywall.sub" = "Check unlimited exercises, fix faults and see your progress.";
-"paywall.b.angles" = "Joint angles measured right on your iPhone";
+"paywall.b.angles" = "Technique check with AI fault list and joint angles";
 "paywall.b.faults" = "Fault list with a cue and a drill to fix it";
 "paywall.b.progress" = "Progress per exercise and fixed faults";
-"paywall.b.private" = "Photos stay on your iPhone";
+"paywall.b.private" = "Photos only briefly sent for analysis, history stays on your iPhone";
 
 /* Badges */
 "badge.first_check" = "First photo";
@@ -219,7 +219,7 @@
 "q.welcome.sub" = "For squats, deadlifts, push-ups, planks and more.";
 "q.welcome.b1" = "Joint angles measured right on your iPhone";
 "q.welcome.b2" = "Faults with a cue and a matching drill";
-"q.welcome.b3" = "Progress per exercise, everything stays on your iPhone";
+"q.welcome.b3" = "Progress per exercise. Photos are only briefly sent for analysis, everything else stays on your iPhone";
 "q.goal.title" = "What is your goal?";
 "q.goal.strength" = "Get stronger";
 "q.goal.strength.sub" = "More weight, moved cleanly";
@@ -311,3 +311,39 @@
 "demo.f.head_drops.why" = "The neck bends and the body line breaks.";
 "demo.f.head_drops.cue" = "Look slightly ahead at the floor, long neck.";
 "demo.f.head_drops.drill" = "Forearm plank in front of a mirror, 3 × 20 seconds.";
+
+/* Video, Vergleich, Datenschutz */
+"scan.extra.start" = "Now the start position";
+"scan.extra.start.hint" = "Optional: from the side, at the top before the movement. Lets the AI see more of the movement.";
+"paywall.b.video" = "Video analysis on your iPhone, always free";
+"privacy.photo" = "The photo is only briefly sent to the AI service for analysis and is not stored there. Everything else stays on your iPhone.";
+"picker.video" = "Check from video";
+"picker.video.loading" = "Loading video …";
+"picker.video.d" = "The video stays on your iPhone and is analysed only there.";
+"video.working" = "Analysing video …";
+"video.working.d" = "Your iPhone finds the joint points in every frame. The video never leaves your iPhone.";
+"video.fail.pose" = "The person could not be detected well enough in the video";
+"video.fail.read" = "The video could not be opened";
+"video.fail.tip" = "Film from the side, at hip height, two to three metres away, with your whole body in the frame and good light.";
+"video.photoInstead" = "Take a photo for the AI fault list";
+"video.keyframe" = "Frame at %@ s";
+"video.score" = "Angle score";
+"video.score.d" = "How many target angles are right in the key position. Measured on your iPhone.";
+"video.frames" = "%d frames analysed";
+"video.reps" = "%d reps";
+"video.angles" = "Key position";
+"video.range" = "Angles across the whole movement";
+"video.range.value" = "%d° to %d°";
+"video.allGood" = "All measured angles are in the target range.";
+"video.findings" = "Measured outside the target";
+"video.finding.high" = "%@ above the target range";
+"video.finding.low" = "%@ below the target range";
+"video.finding.d" = "Measured %d°, target about %d–%d°.";
+"video.ai.title" = "Faults with cue and drill";
+"video.ai.body" = "The video measurement shows angles, but not causes like a rounded back or knees caving in. For the fault list with cues, take a photo. %@";
+"video.privacy" = "The video was analysed only on your iPhone and sent nowhere. Angles from a video are measurements from 2D images, not medical values.";
+"video.summary" = "Video measurement on your iPhone.";
+"detail.compare" = "Before and after";
+"detail.compare.first" = "First photo";
+"detail.compare.latest" = "Latest photo";
+"detail.video" = "Video";

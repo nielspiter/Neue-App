@@ -177,4 +177,49 @@ final class HaltungscheckTests: XCTestCase {
         // Eine Aufnahme einer anderen Übung wird nicht als Vergleich mitgeschickt.
         XCTAssertNil(AppRecipe.analysisContext(exercise: .pushup, plan: nil, previous: previous)["previous_score"])
     }
+
+    // MARK: Video-Regeln
+
+    private func sample(_ time: Double, _ angles: [Joint: Double]) -> FrameSample {
+        FrameSample(time: time, pose: BodyPose(), angles: angles)
+    }
+
+    func testRepCounting() {
+        // Zwei Kniebeugen: oben 170, unten 80.
+        let values: [Double] = [170, 150, 110, 85, 80, 100, 140, 168, 172, 130, 90, 82, 120, 165]
+        XCTAssertEqual(MotionRules.reps(values, smallest: true), 2)
+        // Kaum Bewegung: keine Wiederholung.
+        XCTAssertEqual(MotionRules.reps([170, 168, 165, 169], smallest: true), 0)
+        // Endet unten: die letzte zählt mit.
+        XCTAssertEqual(MotionRules.reps([170, 120, 80], smallest: true), 1)
+    }
+
+    func testKeyFrameAndFindings() {
+        let samples = [
+            sample(0.0, [.knee: 170, .hip: 170, .trunkLean: 5]),
+            sample(0.5, [.knee: 120, .hip: 110, .trunkLean: 30]),
+            sample(1.0, [.knee: 112, .hip: 95, .trunkLean: 58]),
+            sample(1.5, [.knee: 140, .hip: 130, .trunkLean: 25]),
+            sample(2.0, [.knee: 168, .hip: 168, .trunkLean: 6])
+        ]
+        XCTAssertTrue(MotionRules.isUsable(samples, exercise: .squat))
+        let index = MotionRules.keyIndex(samples, exercise: .squat)
+        XCTAssertEqual(index, 2)
+        let key = samples[2]
+        let findings = MotionRules.findings(exercise: .squat, key: key, samples: samples)
+        XCTAssertEqual(Set(findings.map(\.code)), ["angle_knee_high", "angle_trunk_lean_high"])
+        XCTAssertEqual(findings.first { $0.joint == .knee }?.status, .watch)
+        // Knie knapp daneben (halb), Hüfte im Ziel, Oberkörper knapp daneben (halb): 2 von 3.
+        XCTAssertEqual(MotionRules.score(exercise: .squat, key: key), 67)
+        XCTAssertEqual(MotionRules.range(samples, joint: .knee), 112...170)
+    }
+
+    func testSaggingPlankFoundAnywhereInVideo() {
+        let samples = (0..<6).map { sample(Double($0), [.bodyLine: $0 == 3 ? 148 : 175, .shoulder: 90]) }
+        let key = samples[0]
+        let findings = MotionRules.findings(exercise: .plank, key: MotionRules.keyIndex(samples, exercise: .plank).map { samples[$0] } ?? key,
+                                            samples: samples)
+        XCTAssertEqual(findings.map(\.code), ["angle_body_line_low"])
+        XCTAssertFalse(MotionRules.isUsable(Array(samples.prefix(4)), exercise: .plank))
+    }
 }

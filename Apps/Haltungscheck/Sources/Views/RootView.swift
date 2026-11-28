@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 import PhotoCore
 
 struct RootView: View {
@@ -14,6 +15,8 @@ struct RootView: View {
     @State private var showPicker = false
     @State private var scanAfterPicker = false
     @State private var showScan = false
+    @State private var pickedVideo: PickedMovie?
+    @State private var videoAfterPicker: PickedMovie?
 
     var body: some View {
         TabShell(
@@ -41,14 +44,34 @@ struct RootView: View {
             if scanAfterPicker {
                 scanAfterPicker = false
                 showScan = true
+            } else if let video = videoAfterPicker {
+                videoAfterPicker = nil
+                pickedVideo = video
             }
         }) {
-            ExercisePickerSheet(initial: exercise) { picked in
+            ExercisePickerSheet(initial: exercise, onStart: { picked in
                 exercise = picked
                 scanAfterPicker = true
                 showPicker = false
-            }
+            }, onVideo: { picked, movie in
+                exercise = picked
+                videoAfterPicker = movie
+                showPicker = false
+            })
             .presentationDetents([.large])
+        }
+        // Video: wird nur auf dem iPhone ausgewertet.
+        .fullScreenCover(item: $pickedVideo, onDismiss: {
+            if scanAfterPicker {
+                scanAfterPicker = false
+                showScan = true
+            }
+        }) { movie in
+            VideoReportView(movie: movie.url, exercise: exercise, onClose: { pickedVideo = nil }, onPhoto: { picked in
+                exercise = picked
+                scanAfterPicker = true
+                pickedVideo = nil
+            })
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<TechniqueAnalysis, TechniqueResultView>(
@@ -96,7 +119,11 @@ struct ExercisePickerSheet: View {
 
     let initial: Exercise
     let onStart: (Exercise) -> Void
+    let onVideo: (Exercise, PickedMovie) -> Void
     @State private var selected: Exercise?
+    @State private var videoItem: PhotosPickerItem?
+    @State private var loadingVideo = false
+    @State private var videoFailed = false
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -117,6 +144,9 @@ struct ExercisePickerSheet: View {
                     }
                     SectionHeader(T("picker.setup"))
                     Card { SetupGuide(exercise: selected) }
+                    Label(T("privacy.photo"), systemImage: "lock.shield")
+                        .font(theme.font(.footnote))
+                        .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
@@ -130,16 +160,37 @@ struct ExercisePickerSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Button {
-                    if let selected { onStart(selected) }
-                } label: {
-                    Label(T("picker.start"), systemImage: "camera.fill")
+                VStack(spacing: 8) {
+                    Button {
+                        if let selected { onStart(selected) }
+                    } label: {
+                        Label(T("picker.start"), systemImage: "camera.fill")
+                    }
+                    .buttonStyle(.primary)
+                    PhotosPicker(selection: $videoItem, matching: .videos) {
+                        Label(loadingVideo ? T("picker.video.loading") : T("picker.video"), systemImage: "video.fill")
+                    }
+                    .buttonStyle(.secondary)
+                    .disabled(loadingVideo)
+                    Text(T("picker.video.d")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
-                .buttonStyle(.primary)
                 .disabled(selected == nil)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
                 .background(.bar)
+            }
+            .alert(T("video.fail.read"), isPresented: $videoFailed) {
+                Button(T("common.close"), role: .cancel) {}
+            }
+            .onChange(of: videoItem) { _, item in
+                guard let item, let exercise = selected else { return }
+                loadingVideo = true
+                Task {
+                    let movie = try? await item.loadTransferable(type: PickedMovie.self)
+                    loadingVideo = false
+                    videoItem = nil
+                    if let movie { onVideo(exercise, movie) } else { videoFailed = true }
+                }
             }
         }
         .onAppear { if selected == nil { selected = initial } }

@@ -145,6 +145,8 @@ final class TechniqueCheck {
     var faultCodes: String = ""
     var anglesInside: Int = 0
     var anglesTotal: Int = 0
+    /// "photo" = Foto mit KI-Fehlerliste, "video" = nur auf dem iPhone gemessenes Video.
+    var source: String = "photo"
 
     init(date: Date = .now, exercise: String, photo: Data?, analysis: TechniqueAnalysis,
          pose: BodyPose? = nil, poseAspect: Double = 0, hits: (inside: Int, total: Int) = (0, 0)) {
@@ -235,7 +237,8 @@ enum ProgressMath {
     /// Fehler, die in einer früheren Aufnahme vorkamen, in der jüngsten derselben Übung aber nicht mehr.
     static func fixedFaults(_ checks: [TechniqueCheck]) -> [FaultStatus] {
         latestPerExercise(checks).flatMap { latest -> [FaultStatus] in
-            let earlier = checks.filter { $0.exercise == latest.exercise && $0.date < latest.date }
+            // Nur gleiche Quelle vergleichen: Video-Messungen und KI-Fehlerlisten benennen Fehler verschieden.
+            let earlier = checks.filter { $0.exercise == latest.exercise && $0.source == latest.source && $0.date < latest.date }
             var seenCodes = Set<String>()
             var result: [FaultStatus] = []
             for check in earlier.sorted(by: { $0.date > $1.date }) {

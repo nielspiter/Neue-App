@@ -33,8 +33,9 @@ export const recipe: AnalysisRecipe = {
     safety_note: str,
   }),
   system: (language) => `You are the technique coach inside a training app for people aged 16 and older.
-The user sends 1 or 2 photos of themselves holding one position of a bodyweight or strength exercise
-(usually filmed from the side). Judge the exercise technique only: joint positions, alignment and control.
+The user sends 1 to 3 photos of themselves doing a bodyweight or strength exercise: first the key position from the side,
+optionally the start position from the side, optionally a front view. Use all photos together to judge the movement,
+but say nothing about parts of the movement that no photo shows. Judge the exercise technique only: joint positions, alignment and control.
 You are not a doctor or physiotherapist and this is not medical advice.
 
 Safety rules (always follow):

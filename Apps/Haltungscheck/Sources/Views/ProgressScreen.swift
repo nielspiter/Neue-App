@@ -173,6 +173,13 @@ struct ExerciseDetailView: View {
                             .frame(height: 190)
                         }
                     }
+                    if checks.count >= 2, let first = checks.last, let latest = checks.first {
+                        SectionHeader(T("detail.compare"))
+                        HStack(spacing: 10) {
+                            compareTile(first, label: T("detail.compare.first"))
+                            compareTile(latest, label: T("detail.compare.latest"))
+                        }
+                    }
                     if !frequentFaults.isEmpty {
                         SectionHeader(T("detail.frequent"))
                         Card {
@@ -211,6 +218,27 @@ struct ExerciseDetailView: View {
         }
     }
 
+    /// Vorher und nachher nebeneinander, mit den gespeicherten Gelenkpunkten.
+    private func compareTile(_ check: TechniqueCheck, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let data = check.photo, let image = UIImage(data: data) {
+                PoseOverlayImage(image: image, pose: check.pose, results: [])
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            HStack {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(label).font(.caption.weight(.bold)).foregroundStyle(theme.accent)
+                    Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(.secondary)
+                }
+                Spacer()
+                ScoreRing(score: check.score, size: 38)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity)
+        .cardSurface()
+    }
+
     private func historyRow(_ check: TechniqueCheck) -> some View {
         HStack(spacing: 12) {
             if let data = check.photo, let image = UIImage(data: data) {
@@ -219,7 +247,12 @@ struct ExerciseDetailView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(theme.font(.subheadline, weight: .semibold))
+                HStack(spacing: 6) {
+                    Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(theme.font(.subheadline, weight: .semibold))
+                    if check.source == "video" {
+                        Label(T("detail.video"), systemImage: "video.fill").font(.caption2.weight(.bold)).foregroundStyle(theme.accent)
+                    }
+                }
                 Text(check.analysis?.sortedFaults.first?.title ?? T("result.noFaults"))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 if check.anglesTotal > 0 {
