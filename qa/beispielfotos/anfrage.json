@@ -29,5 +29,99 @@
    "name": "demo-katze",
    "search": "cat portrait"
   }
+ ],
+ "Entdeckerfuchs": [
+  {
+   "name": "demo-kaefer",
+   "search": "ladybug leaf macro"
+  },
+  {
+   "name": "demo-pusteblume",
+   "search": "dandelion seed head"
+  },
+  {
+   "name": "demo-bagger",
+   "search": "excavator construction site"
+  }
+ ],
+ "Fangbuch": [
+  {
+   "name": "demo-forelle",
+   "search": "brown trout caught fish"
+  },
+  {
+   "name": "demo-hecht",
+   "search": "northern pike fish"
+  },
+  {
+   "name": "demo-barsch",
+   "search": "european perch fish"
+  }
+ ],
+ "Rasenrat": [
+  {
+   "name": "demo-moos",
+   "search": "moss in lawn"
+  },
+  {
+   "name": "demo-unkraut",
+   "search": "weeds in lawn clover"
+  }
+ ],
+ "Fundwert": [
+  {
+   "name": "demo-vase",
+   "search": "antique porcelain vase"
+  },
+  {
+   "name": "demo-uhr",
+   "search": "antique pocket watch"
+  },
+  {
+   "name": "demo-kommode",
+   "search": "antique wooden chest of drawers"
+  },
+  {
+   "name": "demo-stuhl",
+   "search": "bentwood chair"
+  }
+ ],
+ "Bauchgefuehl": [
+  {
+   "name": "demo-pasta",
+   "search": "pasta dish plate unsplash"
+  },
+  {
+   "name": "demo-salat",
+   "search": "salad bowl unsplash"
+  },
+  {
+   "name": "demo-fruehstueck",
+   "search": "breakfast toast eggs unsplash"
+  }
+ ],
+ "Gruenteller": [
+  {
+   "name": "demo-buddha-bowl",
+   "search": "vegan buddha bowl"
+  },
+  {
+   "name": "demo-curry",
+   "search": "chickpea curry"
+  },
+  {
+   "name": "demo-tofu",
+   "search": "tofu vegetables plate"
+  }
+ ],
+ "Haarbild": [
+  {
+   "name": "demo-haar-hinten",
+   "search": "hair back of head"
+  },
+  {
+   "name": "demo-zopf",
+   "search": "braid hairstyle back"
+  }
  ]
 }
