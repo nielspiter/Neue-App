@@ -12,7 +12,7 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewe
 | Menüleiste verdeckt Inhalte | Platz unten in Prüfen, Produkte und Karte |
 | Dunkler Modus, Beschriftung kaum lesbar | Akzentfarbe im dunklen Modus heller (#B06CC8) |
 | Testphase 3 Tage | 7 Tage (`trialDays: 7`) |
-| Gelesene Liste im Foto nicht zu sehen (B2.1) | offen: braucht ein Foto weiter unten im Ergebnis (Bildschirmfoto-Werkzeug kann bisher nicht scrollen) |
+| Gelesene Liste im Foto nicht zu sehen (B2.1) | neues Bildschirmfoto `3-ergebnis-zutaten` (springt zur gelesenen Liste) |
 
 ## Geprüft (unabhängige Gegenprüfung)
 

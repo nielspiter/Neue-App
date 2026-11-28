@@ -66,6 +66,7 @@ struct CheckResultView: View {
     }
 
     private var content: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 PersonPicker(people: people, activeID: $activeID)
@@ -82,6 +83,13 @@ struct CheckResultView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+        }
+        .onAppear {
+            // Nur für Bildschirmfotos: `-shotIngredients YES` zeigt die gelesene Zutatenliste (Beleg für B2.1).
+            if UserDefaults.standard.bool(forKey: "shotIngredients") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(CheckReport.ingredientsID, anchor: .top) }
+            }
+        }
         }
         .safeAreaInset(edge: .bottom) { actions }
     }

@@ -6,6 +6,7 @@
 2-pruefen -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 3-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+3-ergebnis-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotIngredients YES
 4-produkte -shotStage 2 -seedDemo YES -startTab shelf
 5-karte -shotStage 2 -seedDemo YES -startTab card
 6-profil -shotStage 2 -seedDemo YES -startTab profile
