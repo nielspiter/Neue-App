@@ -183,12 +183,14 @@ struct KetoResultView: View {
             }
         }()
         return Card {
-            HStack(alignment: .center, spacing: 12) {
-                Image(systemName: advice == .fits ? "checkmark.circle.fill" : "arrow.turn.down.right")
-                    .font(.title2)
-                    .foregroundStyle(advice == .fits ? CarbLight.green.color : theme.accent)
-                Text(text).font(theme.font(.subheadline, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 4)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: advice == .fits ? "checkmark.circle.fill" : "arrow.turn.down.right")
+                        .font(.title2)
+                        .foregroundStyle(advice == .fits ? CarbLight.green.color : theme.accent)
+                    Text(text).font(theme.font(.subheadline, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
                 if let button, let action {
                     Button(button) {
                         Haptics.tick()
@@ -196,8 +198,10 @@ struct KetoResultView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(theme.accent)
+                    .padding(.leading, 40)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
