@@ -91,6 +91,42 @@ Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
 
 Preis (Einmalpreis 19,99 bis 24,99 €) entscheidet Niels; der Kern kann noch keinen Einmalkauf.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Grundlage: `docs/branche/funktionen/Bauchgefuehl.md`. Keine fremde App installiert, nichts kopiert; übernommen werden
+Funktionen und Abläufe als eigene Umsetzung.
+
+**Vorlage-Apps:** Prenascan (Urteil je Zutat mit Quelle), PregnancyPlate (Zutaten vor dem Urteil bestätigen),
+Bumpie (Gericht, Etikett und Speisekarte in einer App, Preis für einen Zeitraum); für die Suche Nevie (über 400 Einträge).
+
+| Übernommen | Von | Stand |
+| --- | --- | --- |
+| Urteil in Stufen mit Grund je Zutat und Namen des Risikos | Prenascan | gebaut |
+| Quelle je Aussage | Prenascan | gebaut (Quelle mit Stand und Prüfdatum je Eintrag und Zutat); antippbar: fehlt |
+| Erkannte Zutaten vor dem Urteil prüfen und ändern | PregnancyPlate | gebaut (Foto 4a-zutaten) |
+| Gericht, Etikett und Speisekarte mit einem Foto-Knopf | Bumpie | gebaut |
+| Suche nach Name, gratis, ohne Netz | Nevie | gebaut, 69 Einträge; Ziel 400 fehlt (nächste Runden, je Block gegen Gesund ins Leben geprüft) |
+| Verlauf, ohne Netz lesbar, mit Filter | Pregnancy Safe Food, SafeMom | gebaut |
+| Ergebnis teilen (Text an Partner oder Hebamme) | Grundablauf Nr. 30/32 | gebaut (Teilen-Knopf im Ergebnis und im Verlauf) |
+| Ergebnis berichtigen und neu auswerten | PregnancyPlate | gebaut (kostet keine Gratis-Prüfung) |
+| Nach Schwangerschafts-Drittel anpassen | Prenascan, Bumpie | gebaut (Woche geht in die Auswertung, Tipps je Drittel) |
+| Preis für die Dauer | Bumpie, MamaCheck | nicht gebaut: Vorgabe des Inhabers 7 Tage gratis, dann Abo |
+| Nachfrage zum Ergebnis („und wenn ich es durchbrate?“) | ChatGPT (Nr. 24/32) | fehlt; braucht einen Nachfrage-Baustein im Kern |
+| Export des ganzen Verlaufs | Drumherum (Nr. 34) | fehlt |
+
+**Weggelassene Nachteile:** übertriebene Verbotslisten (Ingwer), Wochenabo und viele Preisstufen, Gratis-Umfang
+nachträglich streichen, „Produkt nicht erkannt“ ohne Ausweg, Barcode-Datenbank, Nährstoff-Tagebuch, Wochen-Begleiter,
+Medikamenten-Urteil, das Wort „sicher“.
+
+**Eigenes obendrauf:** Gelb mit der einen entscheidenden Frage (bei niemandem im Feld), Koffein-Zähler mit Tagesrest,
+deutsche Quellen mit Prüfdatum, Speisekarte mit Frage an die Bedienung, „In Maßen“ für Mengen-Risiken.
+
+**Hauptaufgabe und Tipper (Nr. 33):** „Darf ich das essen?“ für ein Gericht, eine Packung oder eine Speisekarte. Beim
+zweiten Mal: Foto-Knopf (1), Auslöser (2), bei Gerichten „Ja, stimmt“ (3), dann die Ampel. Zielwert höchstens 3 Tipper,
+mit Etikett-Zusatzfoto 4. Die App merkt sich Woche, Toxoplasmose, Ernährung und das Koffein des Tages und fragt nichts
+doppelt. Weitergabe mit einem Tipper: Teilen-Knopf. Gegen ChatGPT: kein Prompt tippen, Woche und Status sind schon
+bekannt, deutsche Tabelle setzt die Mindeststufe.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Schwangere im deutschsprachigen Raum, die im Laden, in der Küche oder im Restaurant ruhig und mit Grund wissen

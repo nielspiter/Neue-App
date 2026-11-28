@@ -164,6 +164,14 @@ struct CheckDetailSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.done")) { dismiss() }
                 }
+                if let analysis = check.analysis {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: ShareSummary.text(analysis, verdict: check.verdict, answers: check.answers)) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel(T("share.button"))
+                    }
+                }
                 ToolbarItem(placement: .destructiveAction) {
                     Button(T("history.delete"), systemImage: "trash", role: .destructive) {
                         context.delete(check)

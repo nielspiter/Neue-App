@@ -111,7 +111,32 @@ enum Lexicon {
         LexiconEntry("frozenberries", .caution, .plants, ["tiefkühlbeeren", "tk-beeren", "frozen berries"], yes: .ok, no: .avoid),
         LexiconEntry("fruit", .ok, .plants, ["obst", "gemüse", "fruit", "vegetables", "ingwer", "ginger"]),
         LexiconEntry("delisalad", .caution, .plants, ["nudelsalat", "kartoffelsalat", "fleischsalat", "eiersalat", "pasta salad", "potato salad"], yes: .ok, no: .caution),
-        LexiconEntry("honey", .ok, .plants, ["honig", "honey"])
+        LexiconEntry("honey", .ok, .plants, ["honig", "honey"]),
+        // Runde 3: Grundnahrungsmittel und häufige Fragen (Ziel: Liste wie bei den Vorlagen)
+        LexiconEntry("milk", .ok, .dairy, ["h-milch", "vollmilch", "frischmilch", "pasteurisierte milch", "pasteurised milk"]),
+        LexiconEntry("butter", .ok, .dairy, ["butter", "sahne", "schlagsahne", "schmand", "crème fraîche", "cream"]),
+        LexiconEntry("kefir", .ok, .dairy, ["kefir", "buttermilch", "dickmilch", "skyr", "buttermilk"]),
+        LexiconEntry("processedcheese", .ok, .dairy, ["schmelzkäse", "scheiblettenkäse", "processed cheese"]),
+        LexiconEntry("bakedcheese", .ok, .dairy, ["überbackener käse", "käse überbacken", "gratiniert", "baked cheese", "melted cheese"]),
+        LexiconEntry("chicken", .ok, .meat, ["hähnchen", "haehnchen", "hühnchen", "chicken", "pute", "truthahn", "turkey"]),
+        LexiconEntry("mince", .ok, .meat, ["bolognese", "frikadelle", "buletten", "hackbraten", "meatballs", "chili con carne"]),
+        LexiconEntry("sausage", .caution, .meat, ["brühwurst", "wiener würstchen", "frankfurter würstchen", "fleischwurst", "würstchen", "hot dog"], yes: .ok, no: .caution),
+        LexiconEntry("bratwurst", .ok, .meat, ["bratwurst", "grillwurst", "currywurst"]),
+        LexiconEntry("cannedfish", .ok, .fish, ["sardinen", "fisch aus der dose", "makrele in der dose", "canned sardines", "canned fish"]),
+        LexiconEntry("shrimp", .caution, .fish, ["garnelen", "shrimps", "krabben", "scampi", "prawns", "shrimp"], yes: .ok, no: .avoid),
+        LexiconEntry("mussels", .caution, .fish, ["muscheln", "miesmuscheln", "venusmuscheln", "mussels", "clams"], yes: .ok, no: .avoid),
+        LexiconEntry("pickledfish", .avoid, .fish, ["matjes", "bismarckhering", "rollmops", "pickled herring"]),
+        LexiconEntry("hollandaise", .caution, .eggs, ["hollandaise", "sauce hollandaise", "béarnaise", "bearnaise"], yes: .ok, no: .avoid),
+        LexiconEntry("baked", .ok, .eggs, ["kuchen", "pfannkuchen", "pancakes", "waffeln", "muffins", "gebäck", "cake"]),
+        LexiconEntry("chocolate", .ok, .eggs, ["schokolade", "chocolate", "marzipan", "gummibärchen"]),
+        LexiconEntry("greentea", .caution, .drinks, ["grüner tee", "grüntee", "green tea", "matcha", "mate", "cola"]),
+        LexiconEntry("fruittea", .ok, .drinks, ["früchtetee", "rooibos", "rotbuschtee", "fruit tea", "rooibos tea"]),
+        LexiconEntry("juice", .ok, .drinks, ["orangensaft", "apfelsaft", "fruchtsaft", "orange juice", "apple juice"]),
+        LexiconEntry("cutfruit", .caution, .plants, ["geschnittenes obst", "obstsalat", "melone geschnitten", "fruit salad", "cut fruit", "pre-cut fruit"], yes: .ok, no: .avoid),
+        LexiconEntry("legumes", .ok, .plants, ["linsen", "bohnen", "kichererbsen", "erbsen", "hummus", "lentils", "chickpeas", "beans"]),
+        LexiconEntry("grains", .ok, .plants, ["brot", "vollkornbrot", "haferflocken", "müsli", "reis", "nudeln", "kartoffeln", "bread", "oats", "rice", "pasta", "potatoes"]),
+        LexiconEntry("nuts", .ok, .plants, ["nüsse", "mandeln", "walnüsse", "haselnüsse", "erdnüsse", "nuts", "almonds", "walnuts", "peanuts"]),
+        LexiconEntry("tofu", .ok, .plants, ["tofu", "tempeh", "sojadrink", "soy milk", "haferdrink", "oat milk"])
     ]
 
     static func search(_ query: String, in category: LexiconEntry.Category? = nil) -> [LexiconEntry] {

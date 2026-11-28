@@ -243,6 +243,23 @@ enum AlcoholNet {
     }
 }
 
+// MARK: - Teilen
+
+/// Ergebnis als kurzer Text zum Teilen (z. B. an Partner oder Hebamme). Enthält kein Foto.
+enum ShareSummary {
+    static func text(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:]) -> String {
+        var lines = ["\(analysis.dishName): \(verdict.title)"]
+        if !analysis.verdictReason.isEmpty { lines.append(analysis.verdictReason) }
+        for item in SafetyRules.sortedItems(analysis, answers: answers) {
+            let level = SafetyRules.itemVerdict(item, answer: answers[item.name])
+            lines.append("• \(item.name): \(level.short)" + (item.reason.isEmpty ? "" : " – \(item.reason)"))
+        }
+        lines.append("")
+        lines.append(T("share.footer"))
+        return lines.joined(separator: "\n")
+    }
+}
+
 // MARK: - Name des Risikos
 
 /// Name des Risikos (Listerien, Toxoplasmose …) für gelbe und rote Zutaten.

@@ -40,6 +40,15 @@ struct FoodResultView: View {
                 HStack {
                     if isDemo { DemoPill() }
                     Spacer()
+                    if analysis.isUsable && !needsConfirmation {
+                        ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers)) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.headline)
+                                .frame(width: 36, height: 36)
+                                .background(.thinMaterial, in: Circle())
+                        }
+                        .accessibilityLabel(T("share.button"))
+                    }
                     Button { onDone(false) } label: {
                         Image(systemName: "xmark")
                             .font(.headline)
