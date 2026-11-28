@@ -230,7 +230,7 @@
 "badge.shop_5.d" = "Ticked off five shopping list items.";
 "q.welcome.title" = "Eat vegan, miss nothing";
 "q.welcome.sub" = "Grünteller checks your plates for the six nutrients that matter on a vegan diet.";
-"q.welcome.b1" = "Photo of your plate, nutrients in seconds";
+"q.welcome.b1" = "Photo of your plate, results in words instead of milligram lists";
 "q.welcome.b2" = "Weekly lights for protein, iron, calcium, iodine, B12 and omega-3";
 "q.welcome.b3" = "Swap ideas and a shopping list for your gaps";
 "q.since.title" = "How long have you been vegan?";
@@ -313,7 +313,7 @@
 "shop.clearDone" = "Remove done items";
 "shop.share" = "Share list";
 "shop.shareTitle" = "Shopping list from Grünteller:";
-"profile.targets" = "Your daily targets";
+"profile.targets" = "Reference values per day (not a measurement)";
 "profile.redo" = "Answer the questions again";
 "profile.supplements" = "Supplements";
 "profile.supplements.footer" = "Ticked supplements count as covered in your weekly lights. Still eat a varied diet. The app does not show vitamin D: it comes mainly from sunlight, and no photo can tell you about it. For winter, the DGE advises discussing it with your doctor.";

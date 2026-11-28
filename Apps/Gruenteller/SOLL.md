@@ -1,6 +1,6 @@
 # Soll-Konzept: Grünteller
 
-Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Geprüfte Punktzahl: **67,3** (Fassung 3.0, Stand 03cc531, siehe „Geprüft“). Befunde danach behoben (Verlauf, Runde 3b), neue Gegenprüfung steht aus. Nicht bereit zum Einreichen.
+Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Geprüfte Punktzahl: **74,5** (Fassung 3.0, Stand f1fcfef, siehe „Geprüft“; vorher 67,3). Danach behoben: Begrüßung ohne „in Sekunden“, Tagesziele als „Richtwerte (keine Messung)“, Platz unter dem Profil für den Foto-Knopf. Offen: Freigabe-Lauf, Rundgang für A1. Nicht bereit zum Einreichen.
 
 ## Geprüft (unabhängige Gegenprüfung)
 

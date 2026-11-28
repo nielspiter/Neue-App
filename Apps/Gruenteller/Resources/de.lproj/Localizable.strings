@@ -230,7 +230,7 @@
 "badge.shop_5.d" = "Fünf Einträge der Einkaufsliste abgehakt.";
 "q.welcome.title" = "Vegan essen, nichts vergessen";
 "q.welcome.sub" = "Grünteller prüft deine Teller auf die sechs Nährstoffe, die bei veganer Ernährung zählen.";
-"q.welcome.b1" = "Foto vom Teller, Nährstoffe in Sekunden";
+"q.welcome.b1" = "Foto vom Teller, Ergebnis in Worten statt Milligramm-Listen";
 "q.welcome.b2" = "Wochen-Ampel für Protein, Eisen, Calcium, Jod, B12 und Omega-3";
 "q.welcome.b3" = "Tausch-Ideen und eine Einkaufsliste für deine Lücken";
 "q.since.title" = "Wie lange lebst du schon vegan?";
@@ -313,7 +313,7 @@
 "shop.clearDone" = "Erledigte entfernen";
 "shop.share" = "Liste teilen";
 "shop.shareTitle" = "Einkaufsliste aus Grünteller:";
-"profile.targets" = "Deine Tagesziele";
+"profile.targets" = "Richtwerte pro Tag (keine Messung)";
 "profile.redo" = "Fragebogen neu beantworten";
 "profile.supplements" = "Ergänzungen";
 "profile.supplements.footer" = "Abgehakte Ergänzungen zählen in der Wochen-Ampel als gedeckt. Iss trotzdem abwechslungsreich. Vitamin D zeigt die App nicht an: Es kommt vor allem aus Sonnenlicht, und kein Foto sagt etwas darüber. Für den Winter rät die DGE, das mit der Arztpraxis zu besprechen.";
