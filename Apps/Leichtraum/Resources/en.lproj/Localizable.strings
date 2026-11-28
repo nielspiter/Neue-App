@@ -248,3 +248,7 @@
 "grow.letgo" = "%lld things gone";
 "grow.empty" = "After your first session, a bar grows here every day.";
 "grow.sub" = "%lld decluttering days, %lld minutes in total";
+"home.energy" = "How much time and energy do you have right now?";
+"home.energy.5" = "5 min";
+"home.energy.15" = "15 min";
+"home.energy.60" = "1 hr";

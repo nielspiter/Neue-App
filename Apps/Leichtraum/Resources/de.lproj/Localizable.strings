@@ -248,3 +248,7 @@
 "grow.letgo" = "%lld Dinge weg";
 "grow.empty" = "Nach deinem ersten Block wächst hier jeden Tag ein Balken.";
 "grow.sub" = "%lld Ausmist-Tage, zusammen %lld Minuten";
+"home.energy" = "Wie viel Zeit und Kraft hast du gerade?";
+"home.energy.5" = "5 Min.";
+"home.energy.15" = "15 Min.";
+"home.energy.60" = "1 Std.";

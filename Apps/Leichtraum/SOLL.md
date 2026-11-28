@@ -189,6 +189,26 @@ Rechenweg wie in `docs/MESSLATTE.md` (erfüllt 2, teilweise 1, offen 0; je Teil 
   Prüf-Strangs. Erlebnis-Zahl: vergibt der Prüfer.
 - Offene Sperrpunkte: **A19** (kein Rundgang). Teilweise: A3, A4, A20.
 
+### Messlatte 3.2: Hauptaufgabe, Tipper, Gedächtnis, Übergabe (Nr. 24, 29, 32, 33)
+
+- **Die eine wiederkehrende Hauptaufgabe:** den nächsten kurzen Ausmist-Block anfangen. Hauptvorteil (Nr. 29): ein Foto
+  wird zu einem Plan, der über Tage weiterläuft; der Start zeigt immer genau die nächste Aufgabe.
+- **Tipper beim zweiten Mal:** App öffnen, „15 Minuten starten“: **1 Tipper** bis die Uhr läuft (Zielwert: höchstens 2).
+  Neuer Raum: Kamera-Knopf, Foto, Auswerten, „Erste Aufgabe starten“: 4 Tipper. ChatGPT im Vergleich: neuer Chat, Foto
+  anhängen, Bitte tippen, Antwort lesen, eigene Liste und Uhr nötig; am zweiten Tag weiß der Chat nicht, was erledigt ist.
+- **Was die App sich merkt (nichts doppelt fragen):** Ziel („Dein Warum“), Blocklänge, Dinge, die immer bleiben, alle
+  Räume mit Zonen, Aufgaben, Stapeln, Häkchen, Serie und Vorher-Foto.
+- **Übergabe mit einem Tipper:** Stapel-Liste teilen (Spenden-Abgabe, Familie), Erinnerung am Ende der Uhr, tägliche
+  Erinnerung. Noch offen: „Verkaufen“-Stapel direkt an Verkaufsklar übergeben.
+- **Anpassen an Kraft (Funktionsvergleich Nr. 3):** auf „Heute“ die Wahl „5 Min. / 15 Min. / 1 Std.“, gilt sofort für
+  die Uhr und den nächsten Plan.
+- **Direktvergleich (Nr. 24):** noch nicht gelaufen; zehn typische Fotos (Schrank, Schreibtisch, Küche, Bad, Flur,
+  Kinderzimmer, Keller, dunkles Foto, Foto ohne Raum, Foto mit Person) durch App und allgemeine KI, auszuführen vom
+  Test-Strang. Bewertet wird: bezieht sich jede Aufgabe auf das Bild, ist die erste die leichteste, wird „nicht
+  beurteilbar“ richtig gesagt, bleiben Person und Unterlagen unerwähnt.
+- **Korrigieren und neu auswerten (Nr. 32):** Aufgaben streichen, eigene hinzufügen, Zonen umbenennen, Entscheidung je
+  Ding ändern, Nachher-Foto erneut aufnehmen. Noch offen: Plan mit Korrekturen neu auswerten lassen.
+
 ### Funktionsvergleich (Sammelzweig, 2026-11-28) eingebaut
 
 - Frage vor dem Plan „5 Minuten, 15 Minuten oder eine Stunde?“ (Vorbild Mopkin, Cozymus): Fragebogen-Frage 2, statt
