@@ -111,4 +111,7 @@ An keiner App wird angehalten.
 | Grünteller | Foodnoms, GapPlate, Plant Power | ja | 86 % | offen | Nachfragen zum Ergebnis (Kern), Zutat ergänzen und neu auswerten (Kern), CSV-Export |
 | Lächelcheck | Enamel, WhiteSmile, Tooth Shade Scanner | ja | 85 % | offen | Nachfragen (Kern), Mund-Schablone und Vorher-Foto (Kern-Runde 2), Direktvergleich Nr. 24; Vorsprung gegenüber Enamel fehlt |
 | Rasenrat | RasenCoach, Lawn Dominator, RASN/Rasenfreude | ja | 75 % | offen | Direktvergleich Nr. 24, Regen und Bodentemperatur, Widget und Kalender-Datei |
+| Haarbild | HairKit, Plume, Regrowl | ja | 80 % (Code, ungebaut) | offen | Neigung und Vorher-Foto in der Kamera (Kern), Widget, Direktvergleich Nr. 24 |
+| Entdeckerfuchs | Seek, BioSnap, ChatKids | ja | 88 % (Code, ungebaut) | offen | Direktvergleich Nr. 24, Familienfreigabe des Abos, Erkennen ohne Internet |
+| Bauchgefühl | Nevie u. a. | ja | 82 % (Code, ungebaut) | offen | Lebensmittel-Liste 69 statt 400, Nachfragen (Kern), Quelle antippbar |
 | alle übrigen | ja, siehe `docs/branche/funktionen/README.md` | Blatt liegt vor, Übernahme ins Soll offen | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |
