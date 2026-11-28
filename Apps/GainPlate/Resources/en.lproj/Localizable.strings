@@ -293,3 +293,11 @@
 "frequent.add" = "Log %@ again";
 "frequent.footer" = "One tap logs the dish with the current time. Shows what you ate at least twice in 30 days.";
 "today.mealsDay" = "Eaten that day";
+"text.title" = "Describe instead of a photo";
+"text.placeholder" = "e.g. 2 slices of wholegrain bread with cheese and a glass of milk";
+"text.estimate" = "Estimate";
+"text.agreeEstimate" = "Agree and estimate";
+"text.error" = "That didn't work just now. Check your connection and try again.";
+"text.notFood" = "We couldn't find any food or drink in that. Try e.g. \"bowl of pasta with pesto\".";
+"text.check" = "Estimated from your text only, less precise without a photo. Naming amounts helps.";
+"text.footer" = "Only this text is sent for the estimate, no photo. Counts like a photo analysis.";

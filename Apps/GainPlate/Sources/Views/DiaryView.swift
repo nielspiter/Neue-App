@@ -151,6 +151,7 @@ struct QuickAddView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     @State private var name = ""
     @State private var kcal: Double?
@@ -166,6 +167,14 @@ struct QuickAddView: View {
     var body: some View {
         NavigationStack {
             Form {
+                TextEntrySection(
+                    remainingKcal: (planStore.plan?.kcalTarget ?? 2500) - meals.on(.now).totals.kcal,
+                    remainingProtein: (planStore.plan?.proteinTarget ?? 120) - meals.on(.now).totals.protein
+                ) { analysis, text in
+                    let t = analysis.total
+                    insert(Meal(name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: t.kcal, protein: t.protein,
+                                carbs: t.carbs, fat: t.fat, confidence: analysis.confidence, items: analysis.items))
+                }
                 Section(T("quick.presets")) {
                     ForEach(presets, id: \.0) { preset in
                         Button {
@@ -200,7 +209,11 @@ struct QuickAddView: View {
     }
 
     private func add(name: String, kcal: Double, protein: Double) {
-        context.insert(Meal(name: name, kcal: kcal, protein: protein))
+        insert(Meal(name: name, kcal: kcal, protein: protein))
+    }
+
+    private func insert(_ meal: Meal) {
+        context.insert(meal)
         try? context.save()
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)

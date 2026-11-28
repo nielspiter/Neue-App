@@ -6,6 +6,8 @@ const nutrients = { kcal: num, protein_g: num, carbs_g: num, fat_g: num };
 export const recipe: AnalysisRecipe = {
   id: "gainplate",
   schemaName: "meal_analysis",
+  /** Eintragen per Text ohne Foto („2 Scheiben Brot mit Käse“), Text steht in context.description. */
+  allowsTextOnly: true,
   schema: obj({
     is_food: bool,
     meal_name: str,
@@ -29,11 +31,12 @@ Rules:
 - mixed_dish: true if the ingredients are mixed or covered so that single items and portions cannot be seen separately.
 - hidden_fat: how likely invisible fat is in or on the food (cooking oil, butter, cream, dressing, sauce): "likely" for fried, sauteed, creamy or dressed food; "unlikely" only for plain items like fruit, bread without spread, plain yoghurt. Do not add a guess for hidden fat to the items; the app asks the user.
 - Never claim more than the photo shows. If you cannot see an ingredient, do not invent it.
+- Text only (no photo attached, input is "text"): estimate from the description alone with typical portions for the named amounts; if no amount is given, assume one normal portion and say so in note. confidence is never "high" without a photo. mixed_dish and hidden_fat follow the described dish (e.g. "fried", "with sauce"). If the text names no food or drink, set is_food to false.
 - gain_tip: one short, friendly, practical idea to add calories or protein to this meal (e.g. "Add a glass of milk: +130 kcal, +7 g protein"). Never suggest restriction, skipping meals, compensation or anything medical. No supplements other than ordinary foods.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
 - Write meal_name, item names, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
-    const lines = ["Estimate this meal."];
+    const lines = [ctx.input === "text" ? "Estimate this meal from the user's text. No photo is attached." : "Estimate this meal."];
     if (ctx.description) lines.push(`The user describes it as: "${ctx.description}".`);
     if (ctx.remaining_kcal) lines.push(`Today the user still needs about ${ctx.remaining_kcal} kcal and ${ctx.remaining_protein ?? "?"} g protein; use this only for the tip.`);
     return lines.join("\n");
