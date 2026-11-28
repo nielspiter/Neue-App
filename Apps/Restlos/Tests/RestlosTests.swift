@@ -94,4 +94,18 @@ final class RestlosTests: XCTestCase {
         let none = RecipeIdea(title: "?", minutes: 1, difficulty: "easy", servings: 1, uses: [], missing: [], steps: [], kcalPerServing: 0)
         XCTAssertEqual(none.kcalText, T("recipe.kcal.unknown"))
     }
+
+    func testDietCheckCatchesAnimalProducts() {
+        let salad = RecipeIdea(title: "Gurkensalat", minutes: 10, difficulty: "easy", servings: 2,
+                               uses: ["Gurke", "Joghurt", "Dill"], missing: [], steps: [], kcalPerServing: 120)
+        XCTAssertEqual(DietCheck.conflicts(in: salad, diet: "vegan"), ["Joghurt"])
+        XCTAssertTrue(DietCheck.conflicts(in: salad, diet: "vegetarian").isEmpty)
+        XCTAssertTrue(DietCheck.conflicts(in: salad, diet: "all").isEmpty)
+        let plant = RecipeIdea(title: "Bowl", minutes: 10, difficulty: "easy", servings: 1,
+                               uses: ["Haferdrink", "Sojajoghurt", "Petersilie, gehackt", "Gemüsebrühe"], missing: [], steps: [], kcalPerServing: 300)
+        XCTAssertTrue(DietCheck.conflicts(in: plant, diet: "vegan").isEmpty)
+        let ham = RecipeIdea(title: "Nudeln", minutes: 10, difficulty: "easy", servings: 1,
+                             uses: ["Nudeln", "Schinken"], missing: [], steps: [], kcalPerServing: 500)
+        XCTAssertEqual(DietCheck.conflicts(in: ham, diet: "vegetarian"), ["Schinken"])
+    }
 }

@@ -244,3 +244,4 @@
 "kern.consent.control.detail" = "You can withdraw your consent in your profile.";
 "kern.consent.agree" = "Okay, snap my fridge";
 "kern.capture.private" = "Photo sent only to spot ingredients, not stored. Pantry stays on your iPhone.";
+"recipe.dietWarn" = "Does not fit your diet: %@";

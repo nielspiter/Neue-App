@@ -244,3 +244,4 @@
 "kern.consent.control.detail" = "Die Zustimmung lässt sich im Profil wieder zurücknehmen.";
 "kern.consent.agree" = "Okay, Kühlschrank fotografieren";
 "kern.capture.private" = "Foto nur zum Erkennen der Zutaten übertragen, nicht gespeichert. Vorrat bleibt auf dem iPhone.";
+"recipe.dietWarn" = "Passt nicht zu deiner Ernährung: %@";

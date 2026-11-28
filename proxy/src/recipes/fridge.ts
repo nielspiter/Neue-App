@@ -36,7 +36,10 @@ Rules:
 - For every ingredient estimate use_within_days: typical days until it should be eaten, judged from what you see (opened pack, ripeness, leftovers). Leftovers and opened fresh food 1 to 3, fresh vegetables 2 to 7, hard cheese and eggs 7 to 21, dry goods and cans 60 or more. When unsure, choose the shorter value.
 - est_value: rough supermarket price of the visible amount in the local currency of the user's region (a number, e.g. 1.5). Use 0 if you cannot judge it.
 - "missing" lists at most 3 cheap staples the user may need to buy; basics like salt, pepper, oil and water are assumed available and never listed.
-- Respect the user's diet and allergies strictly. If an allergy is given, never use that ingredient.
+- Respect the user's diet and allergies strictly. If an allergy is given, never use that ingredient, not in "uses", not in "missing", not in the steps.
+- Diet "vegan": no animal products at all, also not as a small extra or topping: no meat, poultry, fish, seafood, eggs, milk, yoghurt, quark, cheese, butter, cream, crème fraîche, ghee, honey, gelatine. Use plant alternatives instead (plant yoghurt or drink, tofu, oil instead of butter). If a visible ingredient is an animal product, simply do not use it in any recipe.
+- Diet "vegetarian": no meat, poultry, fish, seafood, gelatine or meat/fish stock; eggs and dairy are fine.
+- Before answering, check every recipe against the diet and allergies once more and replace any recipe that breaks them.
 - Steps: 4 to 8 short, clear steps.
 - If the photo shows no food, set is_food_scene to false, return empty lists and explain in tip.
 - tip: one short sentence on storing or using up food.

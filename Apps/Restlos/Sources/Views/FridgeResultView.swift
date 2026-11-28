@@ -20,6 +20,7 @@ struct FridgeResultView: View {
     @State private var extra: [Ingredient] = []
     @State private var newIngredient = ""
     private let allergies = OnboardingStore.load().list("allergies").filter { $0 != "none" }
+    private let diet = OnboardingStore.load()["diet"]
 
     private var image: UIImage { scan.image }
     private var analysis: FridgeAnalysis { scan.output }
@@ -106,6 +107,7 @@ struct FridgeResultView: View {
                 IdeaCard(idea: idea, isSaved: saved[idea.title] != nil,
                          rescuesUrgent: idea.uses.filter { use in urgentNames.contains { Pantry.matches(use, $0) } }.count,
                          allergyHits: AllergyCheck.hits(in: idea, allergies: allergies),
+                         dietConflicts: DietCheck.conflicts(in: idea, diet: diet),
                          usesRemoved: idea.uses.filter { use in excluded.contains { Pantry.matches(use, Pantry.normalized($0)) } })
             }
             .buttonStyle(.plain)
@@ -261,6 +263,8 @@ struct IdeaCard: View {
     let isSaved: Bool
     var rescuesUrgent: Int = 0
     var allergyHits: [String] = []
+    /// Zutaten, die nicht zur Ernährungsweise passen (vegan, vegetarisch).
+    var dietConflicts: [String] = []
     /// Zutaten, die das Rezept nutzt, der Nutzer aber abgewählt hat.
     var usesRemoved: [String] = []
 
@@ -282,6 +286,11 @@ struct IdeaCard: View {
                     Label(T("recipe.usesRemoved", usesRemoved.joined(separator: ", ")), systemImage: "minus.circle")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.orange)
+                }
+                if !dietConflicts.isEmpty {
+                    Label(T("recipe.dietWarn", dietConflicts.joined(separator: ", ")), systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.red)
                 }
                 if !allergyHits.isEmpty {
                     Label(T("recipe.allergyWarn", allergyHits.map { T("q.allergies.\($0)") }.joined(separator: ", ")),

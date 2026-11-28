@@ -271,6 +271,36 @@ enum AllergyCheck {
     }
 }
 
+/// Prüft Rezepte auf dem iPhone gegen die Ernährungsweise (vegan, vegetarisch). Die KI hält sich nicht immer
+/// daran (Testfoto: Joghurt bei „vegan“), deshalb wird hier doppelt geprüft (Messlatte A12).
+enum DietCheck {
+    static let meatFish: [String] = [
+        "fleisch", "hähnchen", "huhn", "pute", "rind", "schwein", "hackfleisch", "speck", "schinken", "wurst", "salami", "chorizo",
+        "lamm", "ente", "hühnerbrühe", "rinderbrühe", "fischfond", "gelatine",
+        "meat", "chicken", "turkey", "beef", "pork", "bacon", "ham", "sausage", "lamb", "duck", "gelatin"
+    ] + (AllergyCheck.keywords["fish"] ?? [])
+    static let animal: [String] = meatFish + (AllergyCheck.keywords["lactose"] ?? []) + (AllergyCheck.keywords["eggs"] ?? [])
+        + ["honig", "ghee", "crème fraîche", "creme fraiche", "honey"]
+    /// Pflanzliche Varianten zählen nicht als Treffer.
+    static let plantMarkers = ["vegan", "pflanz", "hafer", "soja", "mandeldrink", "kokos", "plant", "oat", "soy", "coconut", "erdnussbutter", "peanut butter"]
+
+    /// Zutaten im Rezept, die nicht zur Ernährungsweise passen ("vegan", "vegetarian").
+    static func conflicts(in idea: RecipeIdea, diet: String?) -> [String] {
+        let words: [String]
+        switch diet {
+        case "vegan": words = animal
+        case "vegetarian": words = meatFish
+        default: return []
+        }
+        let parts = idea.uses + idea.missing
+        return parts.filter { part in
+            let text = Pantry.normalized(part)
+            if plantMarkers.contains(where: { text.contains(Pantry.normalized($0)) }) { return false }
+            return words.contains { AllergyCheck.containsWord(text, Pantry.normalized($0)) }
+        }
+    }
+}
+
 extension Array where Element == RecipeIdea {
     /// Zuerst Rezepte, für die alles da ist; danach nach Anzahl fehlender Zutaten.
     func groupedByMissing() -> (complete: [RecipeIdea], needsShopping: [RecipeIdea]) {
