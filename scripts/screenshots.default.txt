@@ -2,5 +2,6 @@
 1-fragebogen -shotStage 0
 2-plan -shotStage 1 -seedDemo YES
 3-start -shotStage 2 -seedDemo YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

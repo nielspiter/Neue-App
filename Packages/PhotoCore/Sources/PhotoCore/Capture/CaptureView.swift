@@ -13,6 +13,8 @@ struct CaptureView: View {
     let descriptionPrompt: String?
     let extraShots: [ExtraShot]
     let freeScansLeft: Int?
+    /// Mit der Frontkamera beginnen (Selfie-Apps). Wechseln kann der Nutzer immer.
+    var startsWithFrontCamera = false
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
     let onImages: ([UIImage]) -> Void
@@ -49,7 +51,10 @@ struct CaptureView: View {
         }
         .foregroundStyle(.white)
         .statusBarHidden()
-        .onAppear { camera.start() }
+        .onAppear {
+            camera.wantsFront = startsWithFrontCamera
+            camera.start()
+        }
         .onDisappear { camera.stop() }
         .task {
             guard tips.count > 1 else { return }
@@ -149,7 +154,7 @@ struct CaptureView: View {
                 circleButton(camera.flashOn ? "bolt.fill" : "bolt.slash.fill", label: L("capture.flash")) {
                     camera.flashOn.toggle()
                 }
-                .opacity(camera.status == .ready ? 1 : 0)
+                .opacity(camera.status == .ready && !camera.isFront ? 1 : 0)
             }
             Text(currentExtra?.title ?? title)
                 .font(theme.font(.headline, weight: .semibold))
@@ -212,7 +217,17 @@ struct CaptureView: View {
                 .accessibilityLabel(L("capture.shutter"))
                 Spacer()
                 if shots.isEmpty {
-                    Color.clear.frame(width: 56, height: 56)
+                    Button {
+                        Haptics.tick()
+                        camera.switchCamera()
+                    } label: {
+                        Image(systemName: "arrow.triangle.2.circlepath.camera")
+                            .font(.title2)
+                            .frame(width: 56, height: 56)
+                            .background(.ultraThinMaterial, in: Circle())
+                    }
+                    .opacity(camera.status == .ready ? 1 : 0)
+                    .accessibilityLabel(L("capture.switch"))
                 } else {
                     Button {
                         Haptics.tap()
@@ -228,8 +243,16 @@ struct CaptureView: View {
                 }
             }
             .padding(.horizontal, 32)
+            // Datenschutz-Satz direkt an der Kamera (Messlatte A17).
+            Label(L("capture.private"), systemImage: "lock.fill")
+                .font(theme.font(.caption2, weight: .medium))
+                .foregroundStyle(.white.opacity(0.85))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 28)
+                .shadow(color: .black.opacity(0.5), radius: 3)
         }
-        .padding(.bottom, 24)
+        .padding(.bottom, 14)
     }
 
     /// Schon aufgenommene Fotos, antippen entfernt eines wieder.

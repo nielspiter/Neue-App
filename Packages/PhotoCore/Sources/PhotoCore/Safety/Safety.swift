@@ -54,7 +54,13 @@ public struct HelpResourcesView: View {
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
 
-    public init() {}
+    let onClose: (() -> Void)?
+
+    /// - Parameter onClose: Wenn die Ansicht als Blatt geöffnet wird: zeigt oben einen Schließen-Knopf.
+    ///   Die Ansicht muss dafür in einem `NavigationStack` liegen.
+    public init(onClose: (() -> Void)? = nil) {
+        self.onClose = onClose
+    }
 
     public var body: some View {
         List {
@@ -90,6 +96,13 @@ public struct HelpResourcesView: View {
             }
         }
         .navigationTitle(L("help.title"))
+        .toolbar {
+            if let onClose {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L("common.close"), action: onClose)
+                }
+            }
+        }
     }
 }
 
