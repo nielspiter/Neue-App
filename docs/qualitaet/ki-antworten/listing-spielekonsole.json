@@ -8,72 +8,71 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "Dyson Luftreiniger mit Fernbedienung",
-   "brand": "Dyson",
-   "model": "",
+   "title": "Dyseey H/K-Z80 Stereoanlagen-Reinigungsgerät",
+   "brand": "Dyseey",
+   "model": "H/K-Z80",
    "kind": "electronics",
    "condition": "good",
-   "condition_note": "Der Luftreiniger wirkt gebraucht und sauber, kleinere Gebrauchsspuren sind möglich.",
+   "condition_note": "Das Gerät wirkt gebraucht, mit leichten optischen Gebrauchsspuren am Gehäuse; die Funktion ist auf dem Foto nicht prüfbar.",
    "details": [
     {
      "label": "Marke",
-     "value": "Dyson"
+     "value": "Dyseey"
+    },
+    {
+     "label": "Modell",
+     "value": "H/K-Z80"
     },
     {
      "label": "Farbe",
-     "value": "Weiß / Schwarz"
+     "value": "Weiß / Schwarz / Holzdekor"
     },
     {
      "label": "Typ",
-     "value": "Luftreiniger"
+     "value": "Reinigungsgerät für Stereoanlagen / Plattenspieler"
     },
     {
-     "label": "Bedienung",
-     "value": "Fernbedienung vorhanden"
-    },
-    {
-     "label": "Design",
-     "value": "Holzoptik-Akzent"
+     "label": "Bedienelemente",
+     "value": "Schalter und Hebel vorhanden"
     }
    ],
    "flaws": [],
    "included": [
-    "Luftreiniger",
-    "Fernbedienung"
+    "Gerät mit angeschlossenem Kabel"
    ]
   },
   "price": {
-   "low": 120,
-   "typical": 180,
-   "high": 260,
+   "low": 35,
+   "typical": 55,
+   "high": 80,
    "currency": "EUR"
   },
-  "asking_price": 199,
-  "min_price": 120,
+  "asking_price": 59,
+  "min_price": 40,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 120,
-    "typical": 170,
-    "high": 230,
-    "sell_days": 14,
-    "note": "Gut für kleinere Elektronik mit Zubehör und Versand."
+    "low": 35,
+    "typical": 50,
+    "high": 70,
+    "sell_days": 21,
+    "note": "Nur passend, wenn Käufer gezielt nach Audio-Zubehör sucht."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 140,
-    "typical": 190,
-    "high": 260,
-    "sell_days": 10,
-    "note": "Lokale Käufer suchen solche Geräte oft für Abholung."
+    "low": 40,
+    "typical": 55,
+    "high": 80,
+    "sell_days": 18,
+    "note": "Gute Wahl für lokale Käufer und Sammler von HiFi-Zubehör."
    },
    {
     "marketplace": "ebay",
-    "low": 130,
-    "typical": 180,
-    "high": 250,
-    "sell_days": 12,
-    "note": "Marken-Elektronik verkauft sich bundesweit meist am besten."
+    "low": 45,
+    "typical": 60,
+    "high": 85,
+    "sell_days": 16,
+    "note": "Bundesweit interessant für HiFi- und Vintage-Audio-Käufer."
    }
   ],
   "best_market": "ebay",
@@ -81,84 +80,92 @@
    {
     "marketplace": "vinted",
     "fit": "ok",
-    "title": "Dyson Luftreiniger mit Fernbedienung",
-    "description": "Verkaufe einen Dyson Luftreiniger in Weiß/Schwarz.\nDie Fernbedienung ist dabei.\nOptisch gepflegt, normale Gebrauchsspuren sind möglich.\nZustand: gebraucht.",
-    "category": "Elektronik / Haushaltsgeräte",
+    "title": "Dyseey H/K-Z80 Reinigungsgerät",
+    "description": "Dyseey Reinigungsgerät für Stereoanlagen / Plattenspieler.\nMit Kabel, siehe Fotos.\nGebraucht mit normalen Gebrauchsspuren am Gehäuse.\nZustand: gebraucht.",
+    "category": "Elektronik",
     "condition_label": "Gut",
     "keywords": [
-     "Dyson",
-     "Luftreiniger",
-     "Fernbedienung",
-     "Elektronik"
+     "dyseey",
+     "hifi",
+     "plattenspieler",
+     "reinigungsgerät"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Dyson Luftreiniger mit Fernbedienung",
-    "description": "Verkaufe einen Dyson Luftreiniger in Weiß/Schwarz.\nDer Zustand ist gebraucht, kleinere Gebrauchsspuren sind möglich.\nDie Fernbedienung ist im Lieferumfang enthalten.\nAbholung oder Versand nach Absprache.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Elektronik > Haushaltsgeräte",
+    "title": "Dyseey H/K-Z80 Reinigungsgerät für Stereoanlagen",
+    "description": "Verkauft wird ein Dyseey H/K-Z80 Reinigungsgerät für Stereoanlagen bzw. Plattenspieler, siehe Fotos.\nGebraucht mit leichten Gebrauchsspuren am Gehäuse. Die Funktion wurde auf dem Foto nicht geprüft.\nMit angeschlossenem Kabel, sonstiger Lieferumfang wie abgebildet.\nVersand möglich oder Abholung nach Absprache.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Audio & Hifi > Sonstiges Audio-Zubehör",
     "condition_label": "Gebraucht",
     "keywords": [
-     "Dyson",
-     "Luftreiniger",
-     "Fernbedienung",
-     "Haushaltsgerät"
+     "dyseey",
+     "hifi",
+     "plattenspieler",
+     "zubehör",
+     "reinigung"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "great",
-    "title": "Dyson luftreiniger weiß schwarz mit fernbedienung gebraucht",
-    "description": "Dyson Luftreiniger in Weiß/Schwarz mit Fernbedienung.\nZustand: Gebraucht, optisch gepflegt, normale Gebrauchsspuren sind möglich.\nDetails: Marke Dyson, Farbkombination Weiß/Schwarz, Fernbedienung vorhanden.\nLieferumfang: Luftreiniger und Fernbedienung.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Elektronik > Haushaltsgeräte > Luftreiniger",
+    "title": "Dyseey H/K-Z80 stereoanlagen-reinigungsgerät weiß schwarz gebraucht",
+    "description": "Dyseey Reinigungsgerät für Stereoanlagen / Plattenspieler in gebrauchtem Zustand.\nZustand: Gebraucht, optische Gebrauchsspuren am Gehäuse. Funktion auf dem Foto nicht geprüft.\nDetails: Dyseey H/K-Z80, Farbe Weiß/Schwarz/Holzdekor, mit Schalter und Kabel.\nLieferumfang: Gerät mit angeschlossenem Kabel, siehe Fotos.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Audio & Hifi > Sonstige Audiogeräte",
     "condition_label": "Gebraucht",
     "keywords": [
-     "Dyson",
-     "Luftreiniger",
-     "Fernbedienung",
-     "weiß",
+     "Dyseey",
+     "H/K-Z80",
+     "Stereoanlage",
+     "Plattenspieler",
+     "Zubehör",
      "gebraucht"
     ]
    }
   ],
   "shipping": {
-   "method": "parcel",
-   "weight_kg": 8,
-   "packing_tip": "Gerät und Fernbedienung gut polstern und die Oberflächen vor Kratzern mit weichem Material schützen."
+   "method": "small_parcel",
+   "weight_kg": 2.5,
+   "packing_tip": "Das Gerät mit Luftpolsterfolie gut umwickeln und den Schalter sowie das Kabel im Karton gegen Druck sichern."
   },
   "photo_check": {
-   "score": 52,
+   "score": 58,
    "good": [
-    "Produkt ist klar erkennbar",
-    "Freisteller mit sauberem Hintergrund",
-    "Fernbedienung ist sichtbar"
+    "Produkt klar und vollständig sichtbar",
+    "Weißer Hintergrund lenkt nicht ab",
+    "Markenlogo am Gerät erkennbar"
    ],
    "missing": [
-    "Typenschild oder genaue Modellbezeichnung",
+    "Foto vom Typenschild oder Modellaufkleber",
     "Nahaufnahme möglicher Gebrauchsspuren",
-    "Foto von Anschlüssen und Unterseite"
+    "Foto der Rückseite bzw. Anschlüsse"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Welches genaue Modell ist das?",
-    "answer": "Das genaue Modell ist auf dem Foto nicht lesbar; ich schaue gern noch nach."
+    "question": "Ist das genau das Modell H/K-Z80?",
+    "answer": "Ja, auf dem Foto ist die Modellbezeichnung H/K-Z80 zu erkennen."
    },
    {
-    "question": "Ist die Fernbedienung im Lieferumfang?",
-    "answer": "Ja, die Fernbedienung ist auf dem Foto zu sehen und dabei."
+    "question": "Ist die Funktion getestet?",
+    "answer": "Das ist auf dem Foto nicht ersichtlich, ich würde das vor dem Einstellen noch prüfen."
    },
    {
-    "question": "Gibt es Kratzer oder andere Mängel?",
-    "answer": "Auf dem Foto sind keine starken Schäden erkennbar, kleinere Gebrauchsspuren sind aber möglich."
+    "question": "Ist ein Kabel dabei?",
+    "answer": "Ja, ein angeschlossenes Kabel ist auf dem Foto zu sehen."
    },
    {
-    "question": "Kann das Gerät verschickt werden?",
-    "answer": "Ja, Versand ist grundsätzlich möglich; ich packe es sicher ein."
+    "question": "Gibt es weitere Teile oder Zubehör?",
+    "answer": "Auf dem Foto ist nur das abgebildete Gerät mit Kabel zu sehen; falls mehr dabei ist, bitte ich das noch zu prüfen."
    }
   ],
-  "search_query": "Dyson Luftreiniger Fernbedienung",
-  "note": "Das genaue Modell ist auf dem Foto nicht erkennbar, daher ist die Preisangabe nur grob."
+  "search_query": "Dyseey H/K-Z80",
+  "missing_info": [
+   "Funktion getestet?",
+   "Gibt es weiteres Zubehör?",
+   "Typenschild/Anschlussseite vorhanden?"
+  ],
+  "sale_warning": "",
+  "note": "Der genaue Einsatzzweck ist nicht vollständig sicher erkennbar, daher konservativ als Audio-Zubehör eingeordnet."
  }
 }

@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-28 20:38 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-28 21:02 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ Stand: 2026-11-28 20:38 UTC. Details je App in `<App>/kennzahlen.md`.
 | [GainPlate](GainPlate/kennzahlen.md) | 8 von 18 | Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Gruenteller](Gruenteller/kennzahlen.md) | 2 von 18 | – |
 | [Haarbild](Haarbild/kennzahlen.md) | 2 von 18 | – |
+| [Haltungscheck](Haltungscheck/kennzahlen.md) | 2 von 18 | – |
 | [Handfest](Handfest/kennzahlen.md) | 8 von 18 | Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Kartenwert](Kartenwert/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Laechelcheck](Laechelcheck/kennzahlen.md) | 2 von 18 | – |
@@ -24,7 +25,7 @@ Stand: 2026-11-28 20:38 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Rotstift](Rotstift/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos, Ablehnung von Fehlfotos |
 | [Spurenfrei](Spurenfrei/kennzahlen.md) | 1 von 18 | – |
 | [Stilfaden](Stilfaden/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos |
-| [Verkaufsklar](Verkaufsklar/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×), Dauer je Auswertung (längste) |
+| [Verkaufsklar](Verkaufsklar/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×) |
 | [Wandklar](Wandklar/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos |
 | [Wiederwert](Wiederwert/kennzahlen.md) | 8 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×) |
 | [Zutatenklar](Zutatenklar/kennzahlen.md) | 1 von 18 | – |
