@@ -19,17 +19,13 @@
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
-   "flaws": [
-    "sichtbare Gebrauchsspuren",
-    "Rost/Verfärbungen an der Türkante",
-    "innen verschmutzt"
-   ],
-   "summary": "Das Gerät wirkt gebraucht, mit sichtbaren Abnutzungsspuren und Verschmutzungen. Funktionszustand ist auf dem Foto nicht sicher beurteilbar."
+   "flaws": [],
+   "summary": "Kein Modeartikel erkennbar. Es handelt sich um einen gebrauchten Toaster/kleinen Ofen mit sichtbarer Abnutzung und Verschmutzung, aber ohne klar erkennbare gravierende Beschädigung."
   },
   "price": {
-   "low": 5,
-   "typical": 15,
-   "high": 25,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
   "markets": [
@@ -39,42 +35,37 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend für diese Plattform."
+    "note": "Nicht passend für Vinted, da kein Fashion-Artikel."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 15,
-    "high": 25,
-    "sell_days": 14,
-    "note": "Lokaler Verkauf passt besser für kleine Haushaltsgeräte."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Kleinanzeigen in dieser Kategorie ohne genauere Geräteangaben."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 12,
-    "high": 22,
-    "sell_days": 21,
-    "note": "Nur interessant, wenn Abholung oder Versand gut möglich ist."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für eBay als Mode-Resale-Schätzung; genaue Gerätekategorie fehlt."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Toasterofen klein, gebraucht",
-   "description": "Kleiner Toasterofen/Miniofen in gebrauchtem Zustand. Sichtbare Gebrauchsspuren und Verfärbungen/Rost an der Türkante, innen verschmutzt. Funktionszustand wurde nicht getestet. Privatverkauf.",
-   "hashtags": [
-    "toasterofen",
-    "miniofen",
-    "backofen",
-    "gebraucht"
-   ]
+   "title": "",
+   "description": "Kein Modeartikel auf dem Foto erkennbar. Daher keine belastbare Mode-Resale-Schätzung möglich. Bitte ein besseres Foto oder die genaue Artikelart senden. Private sale.",
+   "hashtags": []
   },
   "tips": [
-   "Vor dem Fotografieren gründlich reinigen, besonders innen und an der Tür.",
-   "Ein Foto vom eingeschalteten Zustand bzw. der Funktion erhöht die Chancen.",
-   "Am besten mit Abholung anbieten, da kleine Geräte lokal schneller verkauft werden."
+   "Für eine genaue Bewertung bitte die genaue Geräteart und das Typenschild fotografieren.",
+   "Vor dem Verkauf gründlich reinigen und innen wie außen sauber fotografieren.",
+   "Falls es funktioniert, den Funktionszustand in der Anzeige klar angeben."
   ],
-  "search_query": "Toasterofen klein",
-  "note": "Marke und Funktionszustand sind auf dem Foto nur eingeschränkt erkennbar."
+  "search_query": "",
+  "note": "Das Bild zeigt kein Kleidungsstück, keine Schuhe, Tasche oder Accessoire, sondern ein Küchengerät."
  }
 }

@@ -1,9 +1,9 @@
 {
  "foto": {
-  "title": "File:Magic the Gathering - Trade.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Magic_the_Gathering_-_Trade.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Magic_the_Gathering_-_Trade.jpg/1280px-Magic_the_Gathering_-_Trade.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "license": "CC BY-SA 4.0"
+  "title": "File:Print, trade-card (BM 2004,1031.2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Print,_trade-card_(BM_2004,1031.2).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Print%2C_trade-card_%28BM_2004%2C1031.2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
  },
  "antwort": {
   "is_trading_card": false,
@@ -21,13 +21,17 @@
   },
   "identification_confidence": "low",
   "condition": {
-   "grade": "good",
+   "grade": "poor",
    "centering": 0,
    "corners": 0,
    "edges": 0,
    "surface": 0,
-   "flaws": [],
-   "summary": "Auf dem Foto ist keine einzelne, klar identifizierbare Sammelkarte zu sehen, sondern eine Spielszene mit mehreren Kartenalben und Karten auf einem Tisch. Eine sichere Bewertung eines einzelnen Cards ist daher nicht möglich."
+   "flaws": [
+    "Kein einzelnes Trading Card erkennbar",
+    "Bild zeigt eher ein Buch, Heft oder Karton als eine Sammelkarte",
+    "starke Unschärfe und keine Kartendetails sichtbar"
+   ],
+   "summary": "Auf dem Foto ist keine einzelne Sammelkarte zu erkennen, daher ist keine seriöse Identifikation oder Preisbestimmung möglich."
   },
   "price": {
    "low": 0,
@@ -42,7 +46,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll, da keine einzelne Karte erkennbar ist."
+    "note": "Nicht zutreffend, da keine Sammelkarte erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -50,7 +54,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll, da keine einzelne Karte erkennbar ist."
+    "note": "Nicht zutreffend, da keine Sammelkarte erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -58,25 +62,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll, da keine einzelne Karte erkennbar ist."
+    "note": "Nicht zutreffend, da keine Sammelkarte erkennbar ist."
    }
   ],
-  "best_market": "cardmarket",
+  "best_market": "kleinanzeigen",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine einzelne, identifizierbare Karte erkennbar; Grading ist so nicht beurteilbar."
+   "reason": "Keine sinnvolle Bewertung oder Grading-Empfehlung möglich, da keine Karte identifizierbar ist."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Echtheitsprüfung möglich, da keine einzelne Karte klar sichtbar ist."
+   "note": "Keine Kartenmerkmale sichtbar; Echtheit nicht beurteilbar."
   },
   "care_tips": [
-   "Für eine Bewertung bitte ein scharfes Frontfoto einer einzelnen Karte senden.",
-   "Falls vorhanden, auch die Rückseite und eine Nahaufnahme der Ecken schicken.",
-   "Die Karte am besten in einer Hülle ohne Reflexionen fotografieren."
+   "Bitte ein scharfes Foto der Vorderseite und Rückseite einer einzelnen Karte hochladen.",
+   "Die Karte möglichst gerade, bei gutem Licht und ohne Hülle fotografieren.",
+   "Falls vorhanden, ein Nahbild von Ecken und Kanten ergänzen."
   ],
   "search_query": "",
-  "note": "Das Bild zeigt keinen einzelnen Trading Card-Sammelgegenstand, sondern einen Kartentisch mit mehreren Alben und Karten."
+  "note": "Das Bild zeigt keine erkennbare Sammelkarte, sondern wirkt wie ein Buch oder ein anderes Objekt."
  }
 }

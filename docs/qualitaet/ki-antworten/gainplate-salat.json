@@ -1,22 +1,55 @@
 {
  "foto": {
-  "title": "File:Salad Bowl MET DP258642.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Salad_Bowl_MET_DP258642.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Salad_Bowl_MET_DP258642.jpg/1280px-Salad_Bowl_MET_DP258642.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "title": "File:Green Salad - Flat Iron 2026-02-24.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Green_Salad_-_Flat_Iron_2026-02-24.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Green_Salad_-_Flat_Iron_2026-02-24.jpg/1280px-Green_Salad_-_Flat_Iron_2026-02-24.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "license": "CC0"
  },
  "antwort": {
-  "is_food": false,
-  "meal_name": "Keine Speise",
-  "items": [],
+  "is_food": true,
+  "meal_name": "Grüner Salat mit Erbsen und Kernen",
+  "items": [
+   {
+    "name": "Blattsalat-Mix",
+    "grams": 120,
+    "kcal": 18,
+    "protein_g": 1.5,
+    "carbs_g": 3,
+    "fat_g": 0.3
+   },
+   {
+    "name": "Erbsen",
+    "grams": 50,
+    "kcal": 40,
+    "protein_g": 2.7,
+    "carbs_g": 7,
+    "fat_g": 0.2
+   },
+   {
+    "name": "Samen/Kerne (z. B. Kürbis- und Sonnenblumenkerne)",
+    "grams": 18,
+    "kcal": 105,
+    "protein_g": 5,
+    "carbs_g": 3,
+    "fat_g": 9
+   },
+   {
+    "name": "Cremiges Dressing",
+    "grams": 25,
+    "kcal": 90,
+    "protein_g": 1,
+    "carbs_g": 2,
+    "fat_g": 8
+   }
+  ],
   "total": {
-   "kcal": 0,
-   "protein_g": 0,
-   "carbs_g": 0,
-   "fat_g": 0
+   "kcal": 253,
+   "protein_g": 10.2,
+   "carbs_g": 15,
+   "fat_g": 17.5
   },
-  "confidence": "high",
-  "gain_tip": "Füge eine bananen-honig-smoothie oder ein belegtes Brot dazu, um mehr Kalorien und Protein zu bekommen.",
-  "note": "Auf dem Bild ist nur eine leere Schale zu sehen, kein Essen oder Getränk."
+  "confidence": "medium",
+  "gain_tip": "Dazu etwas Hähnchen oder Feta ergänzen: +150 kcal, +15 g Protein.",
+  "note": "Die genaue Menge des Dressings und der Kerne ist auf dem Foto schwer zu erkennen."
  }
 }

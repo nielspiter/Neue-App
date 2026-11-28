@@ -11,53 +11,53 @@
   "area_seen": "figure",
   "photo_quality": "good",
   "urgency": "watch",
-  "urgency_reason": "Auf dem Foto wirkt das Kaninchen ruhig, mit normaler Haltung und ohne klare akute Auffälligkeit.",
-  "headline": "Kaninchen wirkt auf dem Foto unauffällig",
+  "urgency_reason": "Ich sehe einen wachen, sitzenden Kaninchenkörper ohne klare akute Auffälligkeit.",
+  "headline": "Wach wirkendes Kaninchen mit normalem Körperbild",
   "observations": [
-   "Das Kaninchen sitzt ruhig und wach mit aufgerichteten Ohren.",
-   "Das Fell wirkt insgesamt dicht und sauber.",
-   "Ich sehe keine offene Wunde, keine deutliche Schwellung und keine klare Fehlhaltung.",
-   "Die Körperform wirkt eher schlank bis normal."
+   "Das Kaninchen sitzt ruhig und wirkt aufmerksam.",
+   "Das Fell sieht insgesamt sauber und dicht aus.",
+   "Ich sehe keine offene Wunde, keine deutliche Schwellung und keine klare Atemnot.",
+   "Aus diesem Foto ist keine klare Fehlstellung oder starke Abmagerung zu erkennen."
   ],
   "possible_causes": [
    {
-    "name": "normale Fellzeichnung",
+    "name": "Normales Erscheinungsbild",
     "likelihood": "likely",
-    "explanation": "Die hellen und dunklen Stellen wirken wie eine normale Fellfarbe."
+    "explanation": "Das Tier wirkt auf dem Foto insgesamt unauffällig."
    },
    {
-    "name": "leichte Fellveränderung",
+    "name": "Leichte Fellveränderung oder Farbzeichnung",
     "likelihood": "possible",
-    "explanation": "Ein paar Stellen wirken etwas ungleichmäßig, das kann harmlos sein oder vom Fellwechsel kommen."
+    "explanation": "Die hellen und dunklen Stellen passen zu einer normalen Zeichnung."
    },
    {
-    "name": "Gewichtsproblem",
+    "name": "Beginnende Gewichtsveränderung",
     "likelihood": "less_likely",
-    "explanation": "Aus diesem Winkel wirkt die Figur eher schlank, aber dafür bräuchte man Vergleichsfotos."
+    "explanation": "Vom einzelnen Foto ist der Körperzustand nur grob beurteilbar."
    }
   ],
   "warning_signs": [
-   "Frisst das Kaninchen weniger oder gar nicht.",
-   "Wirkt es matt, sitzt es aufgeplustert oder bewegt sich kaum.",
-   "Tritt Durchfall, harter Bauch oder Atemnot auf.",
-   "Siehst du plötzlich kahle Stellen, Krusten oder Hautrötung."
+   "Das Kaninchen frisst weniger oder gar nicht.",
+   "Es wirkt plötzlich ruhig, sitzt aufgeplustert oder bewegt sich wenig.",
+   "Der Bauch wird hart oder deutlich größer.",
+   "Es atmet schnell, mit offenem Maul oder sichtbar angestrengt."
   ],
   "until_vet": [
-   "Beobachte Fressen, Kot und Verhalten genau.",
-   "Mach in einigen Tagen ein neues Foto im gleichen Winkel und Licht.",
-   "Achte darauf, ob das Gewicht oder die Figur sich verändert.",
-   "Lass das Kaninchen bei neuem Krankheitsgefühl früh tierärztlich anschauen."
+   "Beobachte Appetit, Kot und Aktivität genau.",
+   "Mache in ein paar Tagen ein neues Foto im gleichen Licht und Winkel.",
+   "Halte das Tier ruhig und stressarm.",
+   "Wenn es weniger frisst, nicht kotet oder matt wird, suche sofort einen Tierarzt auf."
   ],
   "vet_questions": [
-   "Frisst und kotet das Kaninchen normal?",
-   "Gab es Gewichtsverlust, Juckreiz oder kahle Stellen?",
-   "Soll die Körperkondition kontrolliert werden?"
+   "Frisst und kotet dein Kaninchen normal?",
+   "Hat sich Gewicht, Verhalten oder Aktivität verändert?",
+   "Gibt es irgendwo kahle Stellen, Juckreiz oder Schmerzen?"
   ],
   "follow_up_days": 7,
   "body_condition": {
    "score": 4,
-   "summary": "Die Figur wirkt eher schlank bis normal. Für eine sichere Einschätzung wären Seitenfotos im Stehen hilfreich."
+   "summary": "Der Körper wirkt auf dem Foto eher normal und nicht deutlich zu dünn."
   },
-  "note": "Die Einschätzung beruht nur auf einem einzelnen Foto."
+  "note": "Nur ein einzelnes Seitenfoto ist sichtbar; Details zu Zähnen, Bauch und Gewicht sind damit begrenzt beurteilbar."
  }
 }

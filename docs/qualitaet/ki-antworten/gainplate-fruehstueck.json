@@ -7,33 +7,41 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Spiegeleier auf Toast",
+  "meal_name": "Toast mit Spiegeleiern",
   "items": [
    {
     "name": "Toastbrot",
-    "grams": 135,
-    "kcal": 356,
-    "protein_g": 12,
-    "carbs_g": 66,
-    "fat_g": 4
+    "grams": 120,
+    "kcal": 318,
+    "protein_g": 10.8,
+    "carbs_g": 58.8,
+    "fat_g": 3.8
    },
    {
     "name": "Spiegeleier",
     "grams": 100,
     "kcal": 144,
-    "protein_g": 13,
-    "carbs_g": 1,
+    "protein_g": 12.6,
+    "carbs_g": 0.8,
     "fat_g": 10
+   },
+   {
+    "name": "Bratfett",
+    "grams": 5,
+    "kcal": 45,
+    "protein_g": 0,
+    "carbs_g": 0,
+    "fat_g": 5
    }
   ],
   "total": {
-   "kcal": 500,
-   "protein_g": 25,
-   "carbs_g": 67,
-   "fat_g": 14
+   "kcal": 507,
+   "protein_g": 23.4,
+   "carbs_g": 59.6,
+   "fat_g": 18.8
   },
-  "confidence": "high",
-  "gain_tip": "Mit etwas Butter oder Käse auf dem Toast kommen schnell mehr Kalorien und Protein dazu.",
-  "note": "Die Menge an Toast und die genaue Fettmenge beim Braten sind nur grob geschätzt."
+  "confidence": "medium",
+  "gain_tip": "Füge etwas Käse oder Avocado dazu: mehr Kalorien und zusätzlich Protein bzw. gesunde Fette.",
+  "note": "Die Portionsgröße der Toastscheiben und die Menge an Bratfett sind nur geschätzt."
  }
 }

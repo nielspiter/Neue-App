@@ -8,52 +8,51 @@
  "antwort": {
   "is_home_issue": true,
   "issue": {
-   "title": "Wasserschaden an der Deckenplatte im Bad",
+   "title": "Feuchtigkeits- und Wasserschaden an der Decke",
    "category": "damp_mold",
-   "summary": "An einer abgehängten Deckenplatte ist eine deutlich aufgequollene, verfärbte und beschädigte Stelle zu sehen. Das spricht für einen längeren Wassereintritt von oben oder aus dem Deckenbereich.",
-   "likely_cause": "Am wahrscheinlichsten ist ein Leck von einer Leitung, Dusche, Badewanne oder einem darüberliegenden Bereich; seltener kommt Kondensat oder ein bereits alter Wasserschaden infrage."
+   "summary": "Auf der abgehängten Decke ist ein deutlich verfärbter, aufgewölbter und beschädigter Bereich zu sehen. Das spricht für länger eingedrungene Feuchtigkeit oder einen aktiven Wasserschaden oberhalb der Decke.",
+   "likely_cause": "Am wahrscheinlichsten ist ein Leck aus einer Leitung, einem Bad darüber, einer undichten Fuge oder eindringendes Wasser von oben; durch die beschädigte Deckenkonstruktion ist auch ein verdeckter Folgeschaden möglich."
   },
   "severity": "urgent",
-  "if_you_wait": "Der Schaden wird sich meist ausbreiten, die Platte kann weiter aufweichen und es kann Schimmel entstehen oder ein Teil der Decke kann sich lösen.",
+  "if_you_wait": "Wenn das nicht bald behoben wird, kann sich der Schaden ausbreiten, Schimmel entstehen und die Decke weiter aufweichen oder Teile können abfallen.",
   "safety": {
    "hazard": "water",
    "pro_only": true,
    "immediate_actions": [
-    "Bereich darunter freiräumen und nichts unter die beschädigte Stelle stellen.",
-    "Wenn darüber Wasserleitungen, Bad oder Dach vermutet werden: Wasserzufuhr möglichst abstellen bzw. Hausverwaltung informieren.",
-    "Die Stelle nicht eindrücken, nicht anbohren und keine Deckenplatte entfernen.",
-    "Bei tropfendem Wasser: Strom im betroffenen Bereich vorsichtshalber abschalten lassen, falls Leuchten in der Decke sitzen."
+    "Bereich darunter nicht weiter benutzen und nichts unter der betroffenen Stelle lagern.",
+    "Falls darüber Wasserleitungen, Bad oder Heizung verlaufen: Wasserzufuhr nach Möglichkeit prüfen und bei sichtbarem Austritt sofort absperren.",
+    "Wenn die Decke weich wird, sich weiter verfärbt oder tropft: Bereich absperren und nicht unter der Stelle aufhalten."
    ],
-   "warning": "Die Decke kann instabil sein und es kann weiterer Wasseraustritt oder Schimmel vorliegen."
+   "warning": "Es kann noch aktiv Wasser nachlaufen und die Decke kann plötzlich nachgeben."
   },
-  "trade": "Installateur / Leckorter",
+  "trade": "Installateur / Sanitärbetrieb, ggf. zusätzlich Trocknungsfirma und Maler nach der Lecksuche",
   "pro_cost": {
-   "low": 250,
-   "typical": 650,
-   "high": 1800,
+   "low": 350,
+   "typical": 900,
+   "high": 2200,
    "currency": "EUR"
   },
   "pro_hours": 2.5,
   "cost_parts": [
    {
-    "label": "Anfahrt / Einsatzpauschale",
-    "low": 50,
-    "high": 120
+    "label": "Anfahrt und Leckprüfung / Ursachenprüfung",
+    "low": 120,
+    "high": 250
    },
    {
-    "label": "Lecksuche und Prüfung der Decke",
-    "low": 120,
+    "label": "Kleinreparatur an Leitung oder Dichtung, falls zugänglich",
+    "low": 80,
     "high": 350
    },
    {
-    "label": "Öffnen/Teilreparatur der Decke bzw. Abdichtung",
-    "low": 80,
-    "high": 500
+    "label": "Öffnen/Sichern der beschädigten Deckenstelle",
+    "low": 100,
+    "high": 400
    },
    {
-    "label": "Material, Trocknung oder kleinere Wiederherstellung",
-    "low": 0,
-    "high": 830
+    "label": "Trocknung und anschließende Wiederherstellung der Oberfläche",
+    "low": 50,
+    "high": 1200
    }
   ],
   "diy": {
@@ -64,17 +63,21 @@
    "tools": [],
    "materials": [],
    "steps": [],
-   "stop_if": []
+   "stop_if": [
+    "Sobald die Ursache nicht eindeutig oberflächlich sichtbar ist.",
+    "Wenn die Decke weich, aufgequollen oder instabil wirkt.",
+    "Wenn Wasser aus einer Leitung, dem Bad darüber oder der Decke kommt."
+   ]
   },
-  "who_pays": "Wenn Sie zur Miete wohnen, ist das meist Sache von Vermieter/Hausverwaltung; melden Sie den Schaden sofort schriftlich, bevor Sie selbst etwas veranlassen. Bei Eigentum kann je nach Ursache auch die Gebäudeversicherung für Folgeschäden relevant sein.",
+  "who_pays": "Wenn Sie Mieter sind, ist so ein Feuchtigkeits- oder Wasserschaden meist Sache des Vermieters; melden Sie ihn sofort schriftlich und reparieren Sie nichts auf eigene Faust.",
   "questions_for_pro": [
-   "Ist die Anfahrt und die erste Leckprüfung im Preis enthalten?",
-   "Können Sie die Ursache auch hinter der Decke orten, nicht nur die sichtbare Stelle?",
-   "Müssen Sie die Deckenplatte öffnen, und sind Wiederherstellung/Trocknung im Angebot enthalten?",
-   "Gibt es Verdacht auf Schimmel oder Folgeschäden, und wie gehen Sie damit um?",
-   "Bekomme ich einen schriftlichen Kostenvoranschlag mit getrennten Positionen?"
+   "Ist die Lecksuche im Preis enthalten oder wird sie separat berechnet?",
+   "Prüfen Sie nur die sichtbare Stelle oder auch Leitungen / Bad darüber?",
+   "Müssen Teile der Decke geöffnet werden, um die Ursache sicher zu finden?",
+   "Ist Trocknung, Schimmelprüfung und Wiederherstellung im Angebot enthalten?",
+   "Bekomme ich einen schriftlichen Bericht für Vermieter oder Versicherung?"
   ],
-  "confidence": "medium",
-  "note": "Auf dem Foto ist die Ursache nicht sichtbar; besonders wichtig wäre ein Foto vom Bereich darüber oder von möglichen Leitungen/Armaturen in der Nähe."
+  "confidence": "high",
+  "note": "Auf dem Foto ist nur der Wasserschaden an der Decke zu sehen; die eigentliche Ursache darüber ist nicht sichtbar."
  }
 }

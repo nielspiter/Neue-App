@@ -8,8 +8,8 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "RICKEY, ST. LOUIS - AMERICAN",
-   "name_en": "Rickey, St. Louis - American",
+   "name": "Cracker Jack Ball Players - Rickey, St. Louis-Americans",
+   "name_en": "Rickey, St. Louis-Americans",
    "game": "sports",
    "set_name": "Cracker Jack Ball Players",
    "set_code": "",
@@ -21,23 +21,23 @@
   },
   "identification_confidence": "medium",
   "condition": {
-   "grade": "good",
+   "grade": "excellent",
    "centering": 6,
-   "corners": 3,
-   "edges": 3,
-   "surface": 4,
+   "corners": 4,
+   "edges": 5,
+   "surface": 6,
    "flaws": [
-    "starke Abnutzung an Ecken und Kanten",
-    "sichtbare Flecken/Alterung",
-    "deutliche Oberflächenabnutzung",
-    "mögliche kleine Knicke/Abschürfungen am Rand"
+    "deutliche Alters- und Abnutzungsspuren",
+    "abgerundete Ecken",
+    "leichte Kantenabnutzung",
+    "Farb-/Druckalterung"
    ],
-   "summary": "Antike Baseballkarte mit deutlicher altersbedingter Abnutzung; der Zustand wirkt eher gut bis licht bespielt, aber die Aufnahme ist begrenzt und die Rückseite ist nicht sichtbar."
+   "summary": "Das Bild ist ausreichend für eine grobe Identifikation, aber Details zu Nummer/Variante sind nicht sichtbar; der Zustand wirkt deutlich gebraucht, aber nicht stark beschädigt."
   },
   "price": {
-   "low": 120,
-   "typical": 220,
-   "high": 380,
+   "low": 200,
+   "typical": 400,
+   "high": 700,
    "currency": "EUR"
   },
   "markets": [
@@ -46,42 +46,42 @@
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 0,
-    "note": "Für diese frühe Sportkarte in Europa nur sehr eingeschränkt relevant."
+    "sell_days": 999,
+    "note": "Für diese frühe Sportkarte ist Cardmarket kaum relevant; dort findet man solche Karten selten."
    },
    {
     "marketplace": "ebay",
-    "low": 120,
-    "typical": 220,
-    "high": 380,
+    "low": 220,
+    "typical": 400,
+    "high": 750,
     "sell_days": 60,
-    "note": "Am ehesten passend für seltene Vintage-Sportkarten mit internationalem Sammlerpublikum."
+    "note": "Ebay ist für Vintage-Sportkarten und seltene Einzelkarten meist der beste Vergleichsmarkt."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 90,
-    "typical": 180,
-    "high": 300,
-    "sell_days": 90,
-    "note": "Lokale Käufe sind möglich, aber bei solch einer Nische oft mit Abschlag."
+    "low": 180,
+    "typical": 320,
+    "high": 550,
+    "sell_days": 120,
+    "note": "Privatverkauf lokal bringt oft weniger, kann aber für Sammler in Deutschland trotzdem funktionieren."
    }
   ],
   "best_market": "ebay",
   "grading": {
-   "expected_grade": "PSA 2–3",
-   "graded_value": 300,
-   "reason": "Bei sichtbar gebrauchten Kanten und Oberflächen ist nur ein niedriger Grading-Score realistisch; bei einem seltenen Vintage-Stück kann Slabbed-Value trotzdem interessant sein."
+   "expected_grade": "PSA 3–4",
+   "graded_value": 0,
+   "reason": "Für ein professionelles Grading ist diese Karte nur bei höherem Wert sinnvoll; aus dem Bild wirkt sie eher im unteren Sammlerzustand."
   },
   "authenticity": {
-   "concerns": false,
-   "note": "Auf dem Foto fällt nichts klar Auffälliges auf, aber bei Cracker Jack-Karten sollte man Druckbild, Karton und Rückseite gegen Fälschungen prüfen."
+   "concerns": true,
+   "note": "Die Authentizität lässt sich aus dem Foto nicht sicher bestätigen; bitte Druckbild, Kartonstärke, Rückseite und Alterung mit bekannten Originalen vergleichen."
   },
   "care_tips": [
-   "Nur in eine weiche Penny Sleeve und einen passenden Card Saver oder Toploader legen.",
-   "Vor Licht und Feuchtigkeit schützen, da der alte Karton empfindlich ist.",
-   "Die Rückseite und die Kanten separat fotografieren, bevor du sie verkaufst."
+   "Nicht reinigen oder biegen; nur in eine passende Hülle legen.",
+   "Für Verkauf/Archivierung eine weiche Penny-Sleeve plus Toploader verwenden.",
+   "Vor Licht und Feuchtigkeit schützen, da die Karte sichtbar gealtert ist."
   ],
   "search_query": "Cracker Jack Rickey 1914",
-  "note": "Ohne Rückseite und mit begrenzter Bildschärfe ist die Zuordnung nur anhand der Vorderseite möglich."
+  "note": "Ohne Rückseite und ohne schärfere Nahaufnahme bleiben genaue Ausgabe und Echtheit unsicher."
  }
 }

@@ -8,7 +8,7 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hermès Kelly Bag aus grünem Ostrich-Leder",
+   "title": "Hermès Kelly Bag aus Ostrich-Leder in Grün",
    "brand": "Hermès",
    "category": "Handtasche",
    "size": "",
@@ -20,63 +20,62 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Druck-/Gebrauchsspuren am Leder",
-    "mögliche kleine Abriebspuren an Kanten und Hardware",
-    "Zustand nur anhand des Fotos eingeschätzt"
+    "leichte Gebrauchsspuren am Leder möglich",
+    "kleine Druckstellen bzw. minimale Abnutzung an Kanten und Hardware möglich"
    ],
-   "summary": "Optisch gepflegt mit sichtbaren normalen Gebrauchsspuren. Die Lederoberfläche und Beschläge wirken insgesamt ordentlich, genaue Zustandsbewertung nur eingeschränkt möglich."
+   "summary": "Auf dem Foto wirkt die Tasche insgesamt gepflegt und formstabil. Die genaue Zustandsbeurteilung ist nur eingeschränkt möglich, da nur eine Ansicht vorliegt."
   },
   "price": {
-   "low": 12000,
-   "typical": 18000,
-   "high": 28000,
+   "low": 6500,
+   "typical": 11000,
+   "high": 18000,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 10000,
-    "typical": 16000,
-    "high": 24000,
-    "sell_days": 45,
-    "note": "Luxusartikel können dort gut sichtbar sein, aber der Verkauf ist wegen Preisniveau und Vertrauensfrage schwieriger."
+    "low": 6000,
+    "typical": 10000,
+    "high": 16000,
+    "sell_days": 60,
+    "note": "Für teure Designertaschen möglich, aber Käufer sind vorsichtig und Preisverhandlungen sind üblich."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 9000,
-    "typical": 15000,
-    "high": 23000,
-    "sell_days": 30,
-    "note": "Für lokale Übergabe bei hochpreisigen Taschen oft passend, aber Verhandlungsspielraum ist meist groß."
+    "low": 5500,
+    "typical": 9500,
+    "high": 15000,
+    "sell_days": 45,
+    "note": "Lokale Käufer und Abholung können bei Luxusartikeln helfen, aber Authentizitätsfragen drücken oft den Preis."
    },
    {
     "marketplace": "ebay",
-    "low": 11000,
-    "typical": 18000,
-    "high": 28000,
-    "sell_days": 60,
-    "note": "Gut für seltene und teure Designerstücke mit internationaler Reichweite und Vergleichbarkeit."
+    "low": 6500,
+    "typical": 11000,
+    "high": 18000,
+    "sell_days": 75,
+    "note": "Gut für seltene Luxusartikel mit größerer Reichweite, allerdings mit Gebühren und strengerer Käuferprüfung."
    }
   ],
   "best_market": "ebay",
   "listing": {
-   "title": "Hermès Kelly Tasche grün Ostrich",
-   "description": "Hermès Kelly Handtasche in Grün aus Ostrich-Leder. Größe und genaue Modellvariante sind auf den Fotos nicht sicher erkennbar. Der Zustand ist gut mit leichten Druck- und Gebrauchsspuren sowie möglichen kleinen Abriebspuren an Kanten und Hardware. Privatverkauf.",
+   "title": "Hermès Kelly Ostrich Tasche grün",
+   "description": "Hermès Kelly Tasche aus Ostrich-Leder in Grün. Die Tasche ist gebraucht und zeigt leichte Gebrauchsspuren; Kanten und Hardware können minimale Abnutzung haben. Das Modell wird wie auf den Fotos verkauft. Privatverkauf.",
    "hashtags": [
-    "Hermès",
+    "Hermes",
     "Kelly",
-    "Handtasche",
     "Ostrich",
-    "Designer",
-    "Luxus"
+    "Handtasche",
+    "Luxus",
+    "grun"
    ]
   },
   "tips": [
-   "Zusätzliche Fotos von Stempel, Innenseite, Reißverschluss und Zubehör einstellen.",
-   "Mit Echtheitsnachweis, Rechnung oder Serienmerkmalen verkaufen, falls vorhanden.",
-   "Für die beste Preischance als hochwertiges Einzelstück statt als Sofortverkauf einstellen."
+   "Sehr gute Detailfotos von Logo, Schloss, Innenraum und Boden machen.",
+   "Wenn möglich Echtheitsnachweise oder Kaufbeleg beilegen.",
+   "Die Tasche sauber lagern und mit Staubbeutel fotografieren, um den Eindruck zu verbessern."
   ],
   "search_query": "Hermès Kelly Ostrich",
-  "note": "Die Marke ist gut erkennbar, aber genaue Modellgröße und Echtheit können nur anhand dieses Fotos nicht vollständig bestätigt werden."
+  "note": "Die Marke wirkt sehr wahrscheinlich, aber ohne Detailfotos von Stempel und Innenleben bleibt ein kleines Restrisiko bei der Echtheitsbeurteilung."
  }
 }
