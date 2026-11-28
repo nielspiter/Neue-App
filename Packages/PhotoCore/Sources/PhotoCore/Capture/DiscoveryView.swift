@@ -40,6 +40,8 @@ struct DiscoveryView: View {
                     stepText
                 case .checklist:
                     checklist
+                case .calm:
+                    calm
                 }
                 Spacer()
                 Button(L("discovery.cancel"), action: onCancel)
@@ -92,6 +94,42 @@ struct DiscoveryView: View {
             .animation(.spring, value: stepIndex)
         }
         .frame(height: 90)
+    }
+
+    // MARK: Ruhig
+
+    /// Foto, ein Satz, ein schmaler Balken. Der Balken füllt sich mit den Schritten und bleibt kurz vor
+    /// dem Ende stehen, bis das Ergebnis da ist; er verspricht keine Zeit, die niemand kennt.
+    private var calm: some View {
+        let count = max(steps.count, 1)
+        let progress = min(0.92, Double(stepIndex + 1) / Double(count + 1) + 0.08)
+        return VStack(spacing: 28) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 232, height: 290)
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
+                .scaleEffect(appeared ? 1 : 0.94)
+                .opacity(appeared ? 1 : 0)
+            VStack(spacing: 14) {
+                Text(steps.isEmpty ? "" : steps[min(stepIndex, steps.count - 1)])
+                    .font(theme.font(.headline, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .id(stepIndex)
+                    .transition(.opacity)
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.white.opacity(0.2))
+                        Capsule().fill(.white).frame(width: proxy.size.width * progress)
+                    }
+                }
+                .frame(width: 180, height: 4)
+                .animation(.easeInOut(duration: 0.9), value: stepIndex)
+            }
+        }
     }
 
     // MARK: Scan-Strahl

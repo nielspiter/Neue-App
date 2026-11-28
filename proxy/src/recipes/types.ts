@@ -15,6 +15,8 @@ export interface AnalysisRecipe {
   model?: "strong";
   /** "high" = Fotos genauer ansehen (kleine Schrift). Kostet etwas mehr je Auswertung. */
   detail?: "auto" | "high";
+  /** Erlaubt Anfragen ohne Foto: Der Text des Nutzers steht dann in `context.description`. */
+  allowsTextOnly?: boolean;
 }
 
 /** Hilfsfunktion: Objekt-Schema im strengen Format (alle Felder Pflicht, keine Extras). */
