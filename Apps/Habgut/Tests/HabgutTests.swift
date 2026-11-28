@@ -138,10 +138,13 @@ final class HabgutTests: XCTestCase {
         let pot = Item(name: "Topf", category: .kitchenware)
         pot.aiLow = 20; pot.aiHigh = 40
         context.insert(pot); pot.room = kitchen
-        XCTAssertEqual(NextStep.compute(rooms: [living, kitchen], lastBackup: nil, insuredSum: 0), .addReceipts(["TV"]))
+        // Nach dem ersten Raum: erst sichern.
+        XCTAssertEqual(NextStep.compute(rooms: [living, kitchen], lastBackup: nil, insuredSum: 0), .backup)
+        XCTAssertEqual(NextStep.compute(rooms: [living, kitchen], lastBackup: .now, insuredSum: 0), .addReceipts(["TV"]))
 
         tv.receipt = Data([1]); tv.purchasePrice = 600
-        XCTAssertEqual(NextStep.compute(rooms: [living, kitchen], lastBackup: nil, insuredSum: 0), .backup)
+        let old = Date.now.addingTimeInterval(-40 * 86_400)
+        XCTAssertEqual(NextStep.compute(rooms: [living, kitchen], lastBackup: old, insuredSum: 0), .backup)
         XCTAssertEqual(NextStep.compute(rooms: [living, kitchen], lastBackup: .now, insuredSum: 0), .check)
         XCTAssertEqual(NextStep.compute(rooms: [living, kitchen], lastBackup: .now, insuredSum: 40_000), .done)
     }
@@ -191,6 +194,20 @@ final class HabgutTests: XCTestCase {
         let file = try BackupFile.decode(Data(json.utf8))
         XCTAssertEqual(file.rooms.first?.items.first?.name, "Sofa")
         XCTAssertEqual(file.rooms.first?.items.first?.aiHigh, 1_400)
+    }
+
+    func testReceiptParsing() {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 28))!
+        let lines = ["Elektromarkt GmbH", "Datum: 14.03.2025 10:12", "Fernseher 55\" 649,00", "Kabel 19,99", "SUMME EUR 668,99", "Gegeben 700,00"]
+        let suggestion = ReceiptReader.parse(lines: lines, now: now)
+        XCTAssertEqual(suggestion.amount, 668.99)
+        XCTAssertEqual(suggestion.date, calendar.date(from: DateComponents(year: 2025, month: 3, day: 14)))
+        // Ohne Summen-Zeile: größter Betrag; Datum in der Zukunft wird ignoriert.
+        let other = ReceiptReader.parse(lines: ["31.12.2030", "Lampe 1.249,00", "MwSt 199,42"], now: now)
+        XCTAssertEqual(other.amount, 1_249)
+        XCTAssertNil(other.date)
+        XCTAssertTrue(ReceiptReader.parse(lines: ["Danke für Ihren Einkauf"], now: now).isEmpty)
     }
 
     func testPDFIsCreated() {

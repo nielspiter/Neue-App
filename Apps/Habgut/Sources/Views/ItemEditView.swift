@@ -21,6 +21,9 @@ struct ItemEditView: View {
     @State private var showReceipt = false
     @State private var loaded = false
     @State private var deleted = false
+    @State private var hasWarranty = false
+    @State private var warranty = Date.now
+    @State private var suggestion: ReceiptReader.Suggestion?
 
     var body: some View {
         Form {
@@ -68,8 +71,31 @@ struct ItemEditView: View {
                     }
                     Button(T("edit.receipt.remove"), role: .destructive) { item.receipt = nil }
                 }
+                if let suggestion, !suggestion.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label(T("edit.receipt.read"), systemImage: "text.viewfinder").font(theme.font(.subheadline, weight: .semibold))
+                        if let found = suggestion.date {
+                            Text(T("edit.receipt.read.date", found.formatted(date: .long, time: .omitted))).font(theme.font(.footnote))
+                        }
+                        if let found = suggestion.amount {
+                            Text(T("edit.receipt.read.amount", Euro.euro(found))).font(theme.font(.footnote))
+                        }
+                        HStack {
+                            Button(T("edit.receipt.read.apply")) { apply(suggestion) }.buttonStyle(.borderless)
+                            Spacer()
+                            Button(T("edit.receipt.read.ignore")) { self.suggestion = nil }
+                                .buttonStyle(.borderless).foregroundStyle(.secondary)
+                        }
+                        Text(T("edit.receipt.read.check")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 4)
+                }
                 PhotosPicker(selection: $receiptPick, matching: .images) {
                     Label(item.receipt == nil ? T("edit.receipt.add") : T("edit.receipt.change"), systemImage: "doc.text.viewfinder")
+                }
+                Toggle(T("edit.warranty.known"), isOn: $hasWarranty)
+                if hasWarranty {
+                    DatePicker(T("edit.warranty"), selection: $warranty, displayedComponents: .date)
                 }
             } header: {
                 Text(T("edit.purchase"))
@@ -135,12 +161,22 @@ struct ItemEditView: View {
             Task { if let data = await Self.load(pick) { item.photo = data } }
         }
         .onChange(of: receiptPick) { _, pick in
-            Task { if let data = await Self.load(pick) { item.receipt = data } }
+            Task {
+                guard let data = await Self.load(pick) else { return }
+                item.receipt = data
+                // Datum und Betrag vom Beleg lesen, nur auf dem iPhone; der Nutzer entscheidet.
+                if let image = UIImage(data: data) {
+                    let found = await ReceiptReader.read(image)
+                    suggestion = found.isEmpty ? nil : found
+                }
+            }
         }
         .onChange(of: price) { _, _ in item.purchasePrice = Amount.parse(price) }
         .onChange(of: ownValue) { _, _ in item.ownNewValue = Amount.parse(ownValue) }
         .onChange(of: hasDate) { _, on in item.purchaseDate = on ? date : nil }
         .onChange(of: date) { _, value in if hasDate { item.purchaseDate = value } }
+        .onChange(of: hasWarranty) { _, on in item.warrantyUntil = on ? warranty : nil }
+        .onChange(of: warranty) { _, value in if hasWarranty { item.warrantyUntil = value } }
     }
 
     private func euroField(_ title: String, text: Binding<String>) -> some View {
@@ -162,8 +198,27 @@ struct ItemEditView: View {
             hasDate = true
             date = value
         }
+        if let value = item.warrantyUntil {
+            hasWarranty = true
+            warranty = value
+        }
         price = item.purchasePrice.map(Amount.format) ?? ""
         ownValue = item.ownNewValue.map(Amount.format) ?? ""
+    }
+
+    private func apply(_ found: ReceiptReader.Suggestion) {
+        if let value = found.date {
+            date = value
+            hasDate = true
+            item.purchaseDate = value
+        }
+        if let value = found.amount {
+            // Der Belegbetrag gilt für alle Stücke zusammen; je Stück wird geteilt.
+            let perPiece = value / Double(item.count)
+            price = Amount.format(perPiece.rounded(toPlaces: 2))
+            item.purchasePrice = perPiece
+        }
+        suggestion = nil
     }
 
     private func store() {

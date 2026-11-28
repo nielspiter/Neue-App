@@ -237,3 +237,10 @@ enum Amount {
         value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
     }
 }
+
+extension Double {
+    func rounded(toPlaces places: Int) -> Double {
+        let factor = pow(10, Double(places))
+        return (self * factor).rounded() / factor
+    }
+}

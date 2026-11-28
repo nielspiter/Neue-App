@@ -123,7 +123,7 @@
 "roomdetail.scan.first" = "Raum fotografieren";
 "roomdetail.scan.more" = "Weiteres Foto von diesem Raum";
 "roomdetail.manual" = "Von Hand eintragen";
-"roomdetail.manual.free" = "Von Hand eintragen ist immer gratis und unbegrenzt.";
+"roomdetail.manual.free" = "Von Hand eintragen und Fotos ablegen ist immer gratis und unbegrenzt. Felder kannst du später ausfüllen.";
 "roomdetail.items" = "Einträge";
 "roomdetail.rename" = "Raum umbenennen";
 "roomdetail.delete" = "Raum löschen";
@@ -180,6 +180,17 @@
 "edit.value.footer" = "Versichert ist meist der heutige Neuwert, nicht der alte Kaufpreis. Eine eigene Angabe ersetzt die Schätzung; ein Beleg mit Kaufpreis ebenfalls.";
 "edit.note" = "Notiz";
 "edit.note.placeholder" = "z. B. Geschenk, Garantie bis 2027";
+"roomdetail.quick" = "Nur Fotos ablegen, später ordnen";
+"edit.warranty.known" = "Garantie bekannt";
+"edit.warranty" = "Garantie bis";
+"edit.receipt.read" = "Vom Beleg gelesen";
+"edit.receipt.read.date" = "Datum: %@";
+"edit.receipt.read.amount" = "Betrag: %@";
+"edit.receipt.read.apply" = "Übernehmen";
+"edit.receipt.read.ignore" = "Nicht übernehmen";
+"edit.receipt.read.check" = "Auf dem iPhone gelesen, bitte prüfen. Der Betrag wird auf die Anzahl verteilt.";
+"pdf.warranty" = "Garantie bis";
+"col.warranty" = "Garantie bis";
 "edit.delete" = "Eintrag löschen";
 "check.status.unknown" = "Noch kein Abgleich";
 "check.status.unknown.d" = "Trag deine Versicherungssumme ein und erfasse mindestens einen Raum.";

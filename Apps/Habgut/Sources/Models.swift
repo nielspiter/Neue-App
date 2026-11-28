@@ -183,6 +183,8 @@ final class Item {
     /// Kaufpreis je Stück (laut Beleg oder Erinnerung).
     var purchasePrice: Double?
     var purchaseDate: Date?
+    /// Garantie oder Gewährleistung bis (eigene Angabe).
+    var warrantyUntil: Date?
     var note: String = ""
     @Attribute(.externalStorage) var photo: Data?
     @Attribute(.externalStorage) var receipt: Data?

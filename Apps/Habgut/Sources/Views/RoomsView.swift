@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 import PhotoCore
 
 /// Alle Räume; ein Raum öffnet seine Liste.
@@ -67,6 +68,7 @@ struct RoomDetailView: View {
     @State private var confirmDelete = false
     @State private var renaming = false
     @State private var newName = ""
+    @State private var quickPicks: [PhotosPickerItem] = []
 
     var body: some View {
         List {
@@ -79,6 +81,9 @@ struct RoomDetailView: View {
                 }
                 Button(action: addManually) {
                     Label(T("roomdetail.manual"), systemImage: "square.and.pencil")
+                }
+                PhotosPicker(selection: $quickPicks, maxSelectionCount: 20, matching: .images) {
+                    Label(T("roomdetail.quick"), systemImage: "photo.stack")
                 }
             } footer: {
                 Text(T("roomdetail.manual.free"))
@@ -107,6 +112,21 @@ struct RoomDetailView: View {
             }
         }
         .navigationTitle(room.name)
+        .onChange(of: quickPicks) { _, picks in
+            guard !picks.isEmpty else { return }
+            Task {
+                // Erst aufnehmen, später ordnen: je Foto ein Eintrag ohne Pflichtfelder, keine KI.
+                for pick in picks {
+                    guard let data = await ItemEditView.load(pick) else { continue }
+                    let item = Item(name: "", category: .other)
+                    item.photo = data
+                    context.insert(item)
+                    item.room = room
+                }
+                try? context.save()
+                quickPicks = []
+            }
+        }
         .sheet(item: $editing) { item in
             NavigationStack { ItemEditView(item: item) }
         }

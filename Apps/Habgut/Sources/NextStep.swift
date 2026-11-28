@@ -17,10 +17,12 @@ enum NextStep: Equatable {
 
     static func compute(rooms: [Room], lastBackup: Date?, insuredSum: Double, now: Date = .now) -> NextStep {
         let ordered = rooms.sorted { $0.createdAt < $1.createdAt }
+        let items = rooms.flatMap(\.items)
+        // Nach dem ersten erfassten Raum zuerst eine Sicherung: Die Liste soll nie nur auf dem iPhone liegen.
+        if !items.isEmpty, lastBackup == nil { return .backup }
         if let empty = ordered.first(where: { $0.items.isEmpty }) {
             return .scanRoom(empty.id, empty.name)
         }
-        let items = rooms.flatMap(\.items)
         let missing = items
             .filter { !$0.hasReceipt && $0.unitRange.high >= Valuables.receiptWorthFrom }
             .sorted { $0.totalRange.high > $1.totalRange.high }

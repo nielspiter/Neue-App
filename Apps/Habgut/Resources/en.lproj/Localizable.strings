@@ -123,7 +123,7 @@
 "roomdetail.scan.first" = "Photograph room";
 "roomdetail.scan.more" = "Another photo of this room";
 "roomdetail.manual" = "Add by hand";
-"roomdetail.manual.free" = "Adding by hand is always free and unlimited.";
+"roomdetail.manual.free" = "Adding by hand and adding photos is always free and unlimited. Fill in details later.";
 "roomdetail.items" = "Entries";
 "roomdetail.rename" = "Rename room";
 "roomdetail.delete" = "Delete room";
@@ -180,6 +180,17 @@
 "edit.value.footer" = "Insurance usually covers today's replacement value, not the old price. Your own figure replaces the estimate; so does a receipt with price.";
 "edit.note" = "Note";
 "edit.note.placeholder" = "e.g. gift, warranty until 2027";
+"roomdetail.quick" = "Just add photos, sort later";
+"edit.warranty.known" = "Warranty known";
+"edit.warranty" = "Warranty until";
+"edit.receipt.read" = "Read from receipt";
+"edit.receipt.read.date" = "Date: %@";
+"edit.receipt.read.amount" = "Amount: %@";
+"edit.receipt.read.apply" = "Use";
+"edit.receipt.read.ignore" = "Ignore";
+"edit.receipt.read.check" = "Read on your iPhone, please check. The amount is split across the quantity.";
+"pdf.warranty" = "Warranty until";
+"col.warranty" = "Warranty until";
 "edit.delete" = "Delete entry";
 "check.status.unknown" = "No comparison yet";
 "check.status.unknown.d" = "Enter your sum insured and capture at least one room.";

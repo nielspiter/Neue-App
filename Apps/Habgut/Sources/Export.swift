@@ -33,7 +33,7 @@ enum Export {
     static func csv(sections: [Section]) -> String {
         let header = [T("col.room"), T("col.item"), T("col.brand"), T("col.serial"), T("col.category"), T("col.qty"),
                       T("col.date"), T("col.price"), T("col.newvalue.low"), T("col.newvalue.high"), T("col.source"),
-                      T("col.receipt"), T("col.valuable"), T("col.note")]
+                      T("col.receipt"), T("col.valuable"), T("col.warranty"), T("col.note")]
         var lines = [header.map(cell).joined(separator: ";")]
         for section in sections {
             for item in section.items {
@@ -44,7 +44,8 @@ enum Export {
                     (item.purchasePrice ?? 0) > 0 ? Euro.plain((item.purchasePrice ?? 0) * Double(item.count)) : "",
                     Euro.plain(range.low), Euro.plain(range.high), item.valueSource.title,
                     item.hasReceipt ? T("common.yes") : T("common.no"),
-                    item.isValuable ? T("common.yes") : T("common.no"), item.note
+                    item.isValuable ? T("common.yes") : T("common.no"),
+                    item.warrantyUntil.map { $0.formatted(date: .numeric, time: .omitted) } ?? "", item.note
                 ]
                 lines.append(row.map(cell).joined(separator: ";"))
             }
@@ -227,6 +228,7 @@ struct PDFWriter {
         if let price = item.purchasePrice, price > 0 { facts.append("\(T("pdf.price")) \(Euro.euro(price * Double(item.count)))") }
         if let date = item.purchaseDate { facts.append("\(T("pdf.date")) \(date.formatted(.dateTime.month(.twoDigits).year()))") }
         facts.append(item.hasReceipt ? T("pdf.receipt.yes") : T("pdf.receipt.no"))
+        if let until = item.warrantyUntil { facts.append("\(T("pdf.warranty")) \(until.formatted(date: .numeric, time: .omitted))") }
         line(facts.joined(separator: " · "), style: .body, indent: indent)
         var extra: [String] = [item.category.title, item.condition.title]
         if !item.serial.isEmpty { extra.append("\(T("pdf.serial")) \(item.serial)") }

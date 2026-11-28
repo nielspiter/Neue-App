@@ -40,6 +40,8 @@ struct BackupFile: Codable, Equatable {
         var ownNewValue: Double?
         var purchasePrice: Double?
         var purchaseDate: Date?
+        /// Seit Fassung 1 optional ergänzt; ältere Sicherungen haben das Feld nicht.
+        var warrantyUntil: Date?
         var note: String
         var photo: Data?
         var receipt: Data?
@@ -61,7 +63,7 @@ struct BackupFile: Codable, Equatable {
                             condition: item.conditionRaw, aiLow: item.aiLow, aiHigh: item.aiHigh,
                             aiConfidence: item.aiConfidence, aiReason: item.aiReason, aiValuable: item.aiValuable,
                             ownNewValue: item.ownNewValue, purchasePrice: item.purchasePrice, purchaseDate: item.purchaseDate,
-                            note: item.note, photo: item.photo, receipt: item.receipt, createdAt: item.createdAt
+                            warrantyUntil: item.warrantyUntil, note: item.note, photo: item.photo, receipt: item.receipt, createdAt: item.createdAt
                         )
                     }
                 )
@@ -133,6 +135,7 @@ struct BackupFile: Codable, Equatable {
                 item.ownNewValue = entry.ownNewValue
                 item.purchasePrice = entry.purchasePrice
                 item.purchaseDate = entry.purchaseDate
+                item.warrantyUntil = entry.warrantyUntil
                 item.note = entry.note
                 item.photo = entry.photo
                 item.receipt = entry.receipt

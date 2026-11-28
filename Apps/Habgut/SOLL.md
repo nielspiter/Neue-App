@@ -184,6 +184,15 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 | 3 Inventar-Felder, geschätzt/belegt getrennt | erfüllt |
 | 4 Export immer frei | erfüllt |
 
+### Aus dem Funktionsvergleich übernommen (Runde 1b)
+
+| Punkt | Stand |
+| --- | --- |
+| Kaufdatum und Betrag aus dem Beleg-Foto vorschlagen | gebaut: Texterkennung nur auf dem iPhone (`ReceiptReader.swift`, Test `testReceiptParsing`); Belegfoto verlässt das Gerät nicht; Nutzer bestätigt |
+| Erst aufnehmen, später ordnen | gebaut: „Nur Fotos ablegen“ (bis 20 Fotos, ohne KI, ohne Pflichtfelder); fehlende Angaben zeigt die Liste |
+| Feld Garantie bis | gebaut: Eintrag, PDF, Tabelle, Sicherung (älteste Sicherungen bleiben lesbar) |
+| Nach dem ersten Raum an die Sicherung erinnern | gebaut: nächster Schritt „Sicherung“, sobald etwas erfasst und nie gesichert ist |
+
 ## 11. Nächste Runde (Reihenfolge)
 
 1. CI grün, Bildschirmfotos prüfen (A19, A20).
