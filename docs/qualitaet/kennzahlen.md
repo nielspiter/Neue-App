@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-28 20:13 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-28 20:45 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Stand: 2026-11-28 20:13 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Formwerk](Formwerk/kennzahlen.md) | 2 von 18 | – |
 | [Fundwert](Fundwert/kennzahlen.md) | 2 von 18 | – |
 | [GainPlate](GainPlate/kennzahlen.md) | 10 von 18 | Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
-| [Gruenteller](Gruenteller/kennzahlen.md) | 4 von 18 | Sperrfehler im verdeckten Freigabesatz |
+| [Gruenteller](Gruenteller/kennzahlen.md) | 10 von 18 | Sperrfehler im verdeckten Freigabesatz, Startzeit im Simulator, Kontrast-Verstöße, Abgeschnitten bei größter Schrift, Knöpfe ohne Vorlese-Beschriftung |
 | [Haarbild](Haarbild/kennzahlen.md) | 1 von 18 | – |
 | [Handfest](Handfest/kennzahlen.md) | 10 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Kartenwert](Kartenwert/kennzahlen.md) | 9 von 18 | Richtige Fälle im Freigabesatz, Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
