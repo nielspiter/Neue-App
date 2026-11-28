@@ -8,6 +8,26 @@ Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Bri
 Rundgang im Simulator (Stufe 1) und keine Testbriefe gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
 „teilweise“.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle von fünfzehn Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Briefklar.md`.
+Kennzahl N5 heute: 6 von 10 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+Abschnitt 2 unten ist überholt.
+
+- **Neu aus dem Vergleich:** Seit Frühjahr 2026 gibt es im deutschen Store mindestens fünfzehn Apps mit unserer
+  Idee (Brief verstanden, Postklar, Amtwise, Levamio, Dokko und andere), alle winzig (höchstens 11 Bewertungen).
+  Eigene Sprache, Schwärzen und Fristen-Ablage bieten andere schon an: **Soll V1, V2 und V4 sind jetzt Pflicht,
+  kein Vorsprung mehr.** Namen „KlarBrief“, „Postklar“, „KlarBlick“ liegen nah an unserem: Namensprüfung nötig.
+- **Übernehmen (Muss):** Angaben vor dem Senden abdecken und zeigen, was gesendet wird; Frist mit Zitat, Rechenweg
+  und Frage nach dem Ankunftstag; Antwort als druckbares Blatt; Rückfragen zum Antippen.
+- **Übernehmen (Kür):** ein Satz ganz oben („Du musst bis … etwas tun“) und Schalter „Kurz / Genau“; Betrag, IBAN,
+  Aktenzeichen zum Kopieren; Betrugs-Check mit fester Warnzeichen-Liste; Beispielbrief; PDF und Bildschirmfoto;
+  Vorlesen.
+- **Vorsprung, den keiner hat:** geprüfte Textbausteine (Soll V3, jetzt wichtigster Baustein); Beratungsstellen,
+  wenn es ernst wird; Frist, der man trauen kann.
+- **Weglassen:** Brief per Post verschicken, Weiterleitungs-Adresse, Formular-Hilfe, mehrere Preisstufen, Wochenabo,
+  Angst-Überschrift auf der Bezahlseite.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen in Deutschland und Österreich, die Post vom Amt, von der Versicherung oder vom Vermieter stresst
