@@ -75,7 +75,7 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            cover = .discover
+            cover = UserDefaults.standard.bool(forKey: "shotConsent") ? .consent : .discover
         }
     }
 
@@ -103,7 +103,7 @@ enum ScreenshotSupport {
               let url = Bundle.main.url(forResource: "DemoFind", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(FindAnalysis.self, from: data).cleaned else { return }
-        if !ParentConsent.isGiven { ParentConsent.give() }
+        if !ParentConsent.isGiven { ParentConsent.give(core: nil) }
         // Erfundene Beispiel-Funde: Name, Kategorie, Merkmale, Tage zurück.
         let samples: [(String, FindCategory, [String], Int)] = [
             (T("seed.excavator"), .vehicles, ["yellow", "has_wheels", "made_of_metal", "huge", "outdoors"], 0),

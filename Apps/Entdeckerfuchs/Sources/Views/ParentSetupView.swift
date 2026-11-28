@@ -55,7 +55,7 @@ struct ConsentView: View {
                 .padding(16)
                 .cardSurface()
                 Button(T("consent.agree")) {
-                    ParentConsent.give()
+                    ParentConsent.give(core: core)
                     Haptics.success()
                     onDone()
                 }

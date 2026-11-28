@@ -90,7 +90,8 @@ struct ParentGated<Content: View>: View {
     let reason: String
     let onCancel: () -> Void
     @ViewBuilder var content: () -> Content
-    @State private var passed = false
+    /// Für das Bildschirmfoto der Zustimmung (`-shotConsent YES`) ist die Sperre schon gelöst.
+    @State private var passed = UserDefaults.standard.bool(forKey: "shotConsent")
 
     var body: some View {
         if passed {

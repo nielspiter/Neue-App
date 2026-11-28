@@ -7,10 +7,10 @@ struct ParentsView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
     @AppStorage("kids.keepPhotos") private var keepPhotos = false
     @State private var profile = FamilyProfile(answers: OnboardingStore.load())
-    @State private var consentGiven = ParentConsent.isGiven
     @State private var showConsent = false
     let unlocked: Bool
     let onUnlock: () -> Void
@@ -32,7 +32,7 @@ struct ParentsView: View {
                     new.apply(to: &answers)
                     OnboardingStore.save(answers)
                 }
-                .sheet(isPresented: $showConsent, onDismiss: { consentGiven = ParentConsent.isGiven }) {
+                .sheet(isPresented: $showConsent) {
                     ConsentView(showsLater: false) { showConsent = false }
                 }
             }
@@ -112,12 +112,8 @@ struct ParentsView: View {
 
     private var consentSection: some View {
         Section {
-            if consentGiven, let date = ParentConsent.date {
-                Label(T("parents.consent.given", date.formatted(date: .abbreviated, time: .omitted)), systemImage: "checkmark.shield.fill")
-                Button(T("parents.consent.withdraw"), role: .destructive) {
-                    ParentConsent.withdraw()
-                    consentGiven = false
-                }
+            if core.hasAIConsent {
+                Label(T("parents.consent.given", (ParentConsent.date ?? .now).formatted(date: .abbreviated, time: .omitted)), systemImage: "checkmark.shield.fill")
             } else {
                 Label(T("parents.consent.missing"), systemImage: "exclamationmark.shield.fill").foregroundStyle(.orange)
                 Button(T("parents.consent.give")) { showConsent = true }
@@ -141,8 +137,7 @@ struct ParentsView: View {
         try? context.delete(model: Find.self)
         try? context.save()
         badges.reset()
-        ParentConsent.withdraw()
-        consentGiven = false
+        ParentConsent.withdraw(core: core)
         UserDefaults.standard.removeObject(forKey: "kids.keepPhotos")
     }
 }

@@ -268,14 +268,26 @@ struct FamilyProfile: Equatable {
 
 // MARK: - Zustimmung der Eltern (vor dem ersten Foto, Apple 5.1.2(i))
 
+/// Die Erlaubnis selbst speichert der Kern (`AIConsent`, gilt je KI-Dienst: wechselt der Dienst, wird neu gefragt).
+/// Die App merkt sich zusätzlich das Datum für den Elternbereich.
 enum ParentConsent {
     static let key = "kids.consentDate"
 
-    static var isGiven: Bool { UserDefaults.standard.object(forKey: key) != nil }
-    static var date: Date? { UserDefaults.standard.object(forKey: key) as? Date }
+    static var isGiven: Bool { AIConsent.isGiven(for: AppRecipe.config.aiService) }
+    static var date: Date? { isGiven ? UserDefaults.standard.object(forKey: key) as? Date : nil }
 
-    static func give(now: Date = .now) { UserDefaults.standard.set(now, forKey: key) }
-    static func withdraw() { UserDefaults.standard.removeObject(forKey: key) }
+    /// Speichert die Erlaubnis im Kern (über `core`, damit auch dessen Anzeige sofort stimmt).
+    @MainActor
+    static func give(core: CoreServices?, now: Date = .now) {
+        UserDefaults.standard.set(now, forKey: key)
+        if let core { core.giveAIConsent() } else { AIConsent.give(for: AppRecipe.config.aiService) }
+    }
+
+    @MainActor
+    static func withdraw(core: CoreServices?) {
+        UserDefaults.standard.removeObject(forKey: key)
+        if let core { core.withdrawAIConsent() } else { AIConsent.withdraw() }
+    }
 }
 
 // MARK: - Gespeicherter Fund im Album
