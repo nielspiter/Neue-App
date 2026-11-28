@@ -1779,7 +1779,7 @@
         },
         {
           "id": "biedermeier",
-          "search": "Biedermeier chest of drawers",
+          "search": "Biedermeier secretary desk",
           "gate": true,
           "equals": {
             "object.category": [
@@ -1830,7 +1830,7 @@
         },
         {
           "id": "alltagsware",
-          "search": "plain white coffee mug",
+          "search": "white ceramic mug",
           "mentions": [
             "alltag",
             "massenware",
@@ -1842,7 +1842,7 @@
         },
         {
           "id": "hund",
-          "search": "dog playing park",
+          "search": "dog running on grass",
           "gate": false
         },
         {

@@ -61,6 +61,13 @@ nach 2.0) geben nichts frei.
 | **Zielwert** | Art (Kategorie) richtig in mindestens 9 von 10 Fällen; Zeitspanne enthält die richtige Zeit in mindestens 7 von 10; tatsächlicher Verkaufspreis liegt in der genannten Spanne in mindestens 6 von 10 Fällen mit bekanntem Preis (breite Spannen sind gewollt, siehe Marktbericht: selbst Anbieter treffen nur 40 bis 50 %); falsche Motive werden in 10 von 10 Fällen abgelehnt |
 | **„Nicht beurteilbar“** | Ist ein richtiges Ergebnis: unscharfes Foto, nur Ausschnitt, kein Gegenstand (Ablehnung mit Tipp, zählt nicht als Gratis-Einschätzung); Wert „unklar“ ohne Kaufempfehlung; „Original oder Nachbau lässt sich am Foto nicht klären“ |
 
+**Erster Lauf der Entwicklungs-Fotos (2026-11-28 18:26 UTC, `docs/qualitaet/ki/antique.json`):** 7 von 7 Gegenständen
+erkannt; Landschaft richtig abgelehnt; der „Hund“ war eine Steinfigur und wurde richtig als Gartenplastik mit
+Bestimmung „unklar“ und ohne erfundenen Hersteller beschrieben (Suchbegriff des Testfalls korrigiert); Meissen-Service
+ohne lesbare Marke bekam keinen Herstellernamen (richtig, F4/A12); Wiederholbarkeit: Art und Kategorie 3 von 3 gleich,
+die Zahlen streuen aber bis 38 % (A9 bleibt teilweise; Wunsch an den Kern: feste Temperatur bzw. Ergebnis-Zwischenspeicher
+im Vermittler). Zwei Fälle ohne freies Foto, Suchbegriffe geändert. Mittlere Dauer 6,4 s, Kosten etwa 0,6 Cent je Einschätzung.
+
 Entwicklungs-Fotos: 11 Fälle unter `antique` in `qa/testfotos/faelle.json` (Meissen, Taschenuhr, Biedermeier,
 Jugendstil-Vase, Gemälde, Silberleuchter, Punze, Alltagsware, Hund, Landschaft, Wiederholbarkeit). Der verdeckte
 Freigabe-Satz (mindestens 20) gehört dem Test-Strang; die richtigen Antworten legt nicht der App-Strang fest.
