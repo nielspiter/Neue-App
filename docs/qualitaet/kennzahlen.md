@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-28 19:22 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-28 19:44 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ Stand: 2026-11-28 19:22 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Rasenrat](Rasenrat/kennzahlen.md) | 1 von 18 | – |
 | [Restlos](Restlos/kennzahlen.md) | 8 von 18 | Wiederholbarkeit (gleiches Foto 5×) |
 | [Rotstift](Rotstift/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos, Ablehnung von Fehlfotos |
+| [Spurenfrei](Spurenfrei/kennzahlen.md) | 1 von 18 | – |
 | [Stilfaden](Stilfaden/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos |
 | [Verkaufsklar](Verkaufsklar/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×), Dauer je Auswertung (längste) |
 | [Wandklar](Wandklar/kennzahlen.md) | 7 von 18 | Erkennungsrate Testfotos |
