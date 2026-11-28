@@ -2,6 +2,22 @@
 
 Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 
+## Runde 2 · 2026-11-28 abends
+
+- **Soll-Konzepte:** Handfest 64, Pfotencheck 71, Menüwahl 57 bewertet. Bauvorgaben für alle 18 Apps der Welle 2
+  unter `docs/soll/<Name>.md` (ohne Punktzahl; der App-Strang übernimmt sie als `Apps/<Name>/SOLL.md`).
+- **Messlatte 1.2:** Sperrpunkt A20 verschärft (Varianz zwischen den Apps erhalten, Vorgabe des Inhabers);
+  Abschnitt „Übertragen, aber nicht gleichmachen“ und „Selbstlauf“ in `docs/SCHLEIFE.md`.
+- **Konzept-Änderungen aus den Bauvorgaben:** Haltungscheck mit Weg „Aus Video“ auf dem Gerät; Farbsaison setzt auf
+  Verlässlichkeit und Tücher-Probe; Lächelcheck braucht einen anderen Vorsprung (Weißabgleich mit weißem Blatt);
+  Ketoblick Budget-Ampel statt „Ketose-Ampel“; Bauchgefühl Gelb mit Entscheidungsfrage statt „im Zweifel Rot“;
+  Spurenfrei markiert im gelesenen Text, nicht im Gericht-Foto; Rasenrat ohne „Rasen-Note“; Fangbuch braucht eine
+  geprüfte Regel-Tabelle; Grünteller muss Tabletten und angereicherte Produkte mitzählen.
+- **Verteilte Aufträge:** vier Umsetzungs-Stränge für die zwölf bewerteten Apps; Kern-Strang mit Varianz-Vorgabe.
+- **Offen, braucht den Inhaber (gebündelt, nicht eilig):** Entdeckerfuchs und Apples Kinder-Kategorie (Foto an
+  fremden KI-Dienst); Abo oder Einmalkauf bei Habgut, Leichtraum, Fangbuch, Haltungscheck, Bauchgefühl; Name Restlos.
+- **Offen für Runde 3:** Lücken der Marktberichte; Neubewertung nach Kern-Runde und Umsetzung.
+
 ## Runde 1 · 2026-11-28
 
 - **Markt:** Berichte für alle 30 Nischen in `docs/branche/` (00 bis 06). Lücken: begrenztes Seiten-Kontingent,
