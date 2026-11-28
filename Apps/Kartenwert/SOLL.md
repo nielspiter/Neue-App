@@ -33,6 +33,7 @@ Warnung aus dem Bericht: Collectr gibt Preise weitgehend gratis her. Eine harte 
 | P4 | Mehrere Karten zügig nacheinander, Liste mit Gesamtwert | Nach dem Ablegen heißt der Hauptknopf „Nächste Karte“; Ordner zeigt Gesamtwert | erfüllt (`CardResultView.swift`, `Kartenwert-3-ordner.jpg`) |
 | P5 | Mehrere kostenlose Scans vor der Bezahlseite | Rundgang: fünf Karten ohne Kauf | erfüllt (5 gratis, `Recipe.swift`) |
 | P6 | Nutzer kann Zustand, Set, Nummer und Variante korrigieren; der Wert rechnet neu | Rundgang: Zustand von NM auf „bespielt“ stellen, Wert sinkt | offen. Änderbar sind nur Anzahl, Kaufpreis, Aufbewahrung (`CardDetailView.swift`) |
+| P7 | Foto mit mehreren Karten oder Ordnerseite wird nicht abgelehnt: die deutlichste Karte wird bewertet, mit Hinweis „eine Karte pro Foto“ | Testfoto mit 3 Karten: Ergebnis für eine Karte und Tipp in der Notiz | teilweise. Regel in `cards.ts` ergänzt (Befund Test-Strang, `docs/qualitaet/ki-auswertung.md`); neuer Testlauf steht aus |
 
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
