@@ -1,0 +1,143 @@
+# Qualitätsprüfung: automatischer Rundgang durch jede geänderte App im Simulator
+# (Abstürze, Barrierefreiheit, Texte, Übersetzung, Bezahlseite) plus Bildschirmfotos.
+# Ergebnis: Bericht in docs/qualitaet/, je App eine Aufgabe „Qualitätsbefunde: <App>“, Download „qa-<App>“.
+name: Qualitätsprüfung
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: "Apps (Leerzeichen getrennt, leer = alle)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - claude/project-thread-hebc7k
+      - claude/project-thread-3eas0q
+    paths:
+      - "Apps/**"
+      - "Packages/**"
+      - "qa/**"
+      - "scripts/qa_*"
+      - ".github/workflows/qualitaet.yml"
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  pick:
+    name: Apps auswählen
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.pick.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          INPUT_APPS: ${{ github.event.inputs.apps }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          all=$(ls Apps/*/project.yml | cut -d/ -f2)
+          if [ -n "${INPUT_APPS:-}" ]; then
+            list="$INPUT_APPS"
+          elif [ "$GITHUB_REF_NAME" != "claude/project-thread-hebc7k" ]; then
+            # Auf Arbeitszweigen nur die drei Start-Apps, damit die Mac-Server frei bleiben.
+            list="Verkaufsklar Wiederwert Restlos"
+          elif [ -z "${BEFORE:-}" ] || ! git cat-file -e "$BEFORE" 2>/dev/null || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            list="$all"
+          else
+            changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            if echo "$changed" | grep -qE '^(Packages/|qa/|scripts/qa_|\.github/workflows/qualitaet\.yml)'; then
+              list="$all"
+            else
+              list=$(echo "$changed" | grep '^Apps/' | cut -d/ -f2 | sort -u)
+            fi
+          fi
+          json=$(for a in $list; do [ -f "Apps/$a/project.yml" ] && echo "$a"; done | jq -R . | jq -cs .)
+          echo "Geprüft werden: $json"
+          echo "apps=$json" >> "$GITHUB_OUTPUT"
+
+  rundgang:
+    name: Rundgang
+    needs: pick
+    if: needs.pick.outputs.apps != '[]'
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        app: ${{ fromJSON(needs.pick.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Rundgang im Simulator
+        run: scripts/qa_run.sh "${{ matrix.app }}" "qa-out/${{ matrix.app }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-${{ matrix.app }}
+          path: |
+            qa-out/${{ matrix.app }}/*.png
+            qa-out/${{ matrix.app }}/attachments/
+            qa-out/${{ matrix.app }}/befunde.jsonl
+            qa-out/${{ matrix.app }}/status
+            qa-out/${{ matrix.app }}/xcodebuild.log
+          if-no-files-found: warn
+
+  bericht:
+    name: Bericht und Aufgaben
+    needs: [pick, rundgang]
+    if: always() && needs.pick.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-*
+          path: qa-in
+      - name: Bericht erstellen
+        run: |
+          for d in qa-in/qa-*; do [ -d "$d" ] && mv "$d" "qa-in/${d#qa-in/qa-}"; done
+          pip install --quiet pillow
+          python3 scripts/qa_report.py qa-in . qa-issues
+          cat qa-issues/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Aufgaben je App aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create qualitaet --color FBCA04 --description "Automatische Qualitätsprüfung" 2>/dev/null || true
+          for f in qa-issues/*.md; do
+            app=$(basename "$f" .md); [ "$app" = SUMMARY ] && continue
+            high=$(cat "qa-issues/$app.high" 2>/dev/null || echo 0)
+            title="Qualitätsbefunde: $app"
+            num=$(gh issue list --label qualitaet --state all --search "\"$title\" in:title" --json number,title \
+                  --jq ".[] | select(.title==\"$title\") | .number" | head -1)
+            if [ -z "$num" ]; then
+              [ "$high" -gt 0 ] || continue
+              gh issue create --title "$title" --label qualitaet --body-file "$f"
+            else
+              gh issue edit "$num" --body-file "$f"
+              if [ "$high" -gt 0 ]; then gh issue reopen "$num" 2>/dev/null || true
+              else gh issue close "$num" --comment "Keine Befunde der Stufe „hoch“ mehr. Automatisch geschlossen." 2>/dev/null || true; fi
+            fi
+          done
+      - name: Bericht ins Repo legen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/qualitaet
+          git diff --cached --quiet && exit 0
+          git commit -m "Qualitätsprüfung: Bericht aktualisiert [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done
+          echo "::warning::Bericht konnte nicht ins Repo gelegt werden"
