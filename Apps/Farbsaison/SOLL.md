@@ -151,7 +151,7 @@ Palette sichtbar). Dressika als Maßstab für Umfang und Preis.
 | Haar- und Augenfarbe ändern | Klage über zu wenige Haarfarben (Dressika, ColorLover) | gebaut: berichtigen und neu auswerten |
 | Frontkamera für das Selfie | alle | gebaut (Kern) |
 | Zuschnitt prüfen | Klage bei Style DNA | fehlt (Kern-Wunsch) |
-| Palette an Stilfaden übergeben | Style DNA, Dressika (Kleiderschrank) | zurückgestellt (Zusammenlegung Stil wird geprüft) |
+| Palette an Stilfaden übergeben | Style DNA, Dressika (Kleiderschrank) | geklärt: kommt mit dem Familien-Baustein (Champion Stilfaden) |
 
 **Weggelassene Nachteile:** Bezahlschranke erst nach dem Selfie; wechselnde Typen; Prozent-Versprechen; Werbung und
 erzwungene Bewertungen; Paletten als Einzelkauf neben dem Abo; Wochenabo; Anprobe im Bild; Netzwerk; Kleiderschrank
@@ -164,6 +164,14 @@ Licht-Ablehnung statt Raten; ehrlicher Hinweis „Stil-Methode, keine Wissenscha
 **Grundabläufe gegen die Vorlagen (Nr. 30):** Foto (Frontkamera oder Mediathek) gleich; Ergebnis mit mehr Begründung;
 bearbeiten (Haar/Augen berichtigen, Typ selbst wählen) mehr als die Vorlagen; speichern automatisch lokal; teilen als
 Bild und als Tabelle. Offen: Zuschnitt (Kern).
+
+**Familie:** Farbsaison gehört zur Familie mit Champion Stilfaden; die Übergabe der Palette an Stilfaden ist damit
+geklärt und kommt mit dem Familien-Baustein. Bis dahin nur Soll, Rezept-Qualität und Fehler, keine großen Umbauten.
+
+**Muster aus der Wiederwert-Prüfung:** Der Selfie-Knopf in der Mitte der Menüleiste ist der einzige Hauptknopf; Knöpfe
+im Inhalt, die dasselbe tun, sind nur noch Zweitknöpfe. Beispiel-Einträge: Für die Tücher-Probe wird bewusst ein
+gezeichnetes Porträt statt eines echten Gesichts genutzt (Gesichtsfotos fremder Menschen nur mit Rechten); ein
+lizenziertes Beispiel-Selfie ist eine Frage an den Inhaber.
 
 **Direktvergleich mit ChatGPT (Nr. 24):** noch nicht gemessen; Plan im Freigabetest (Abschnitt 11): zehn Selfies durch
 App und ChatGPT, Wiederholbarkeit und Begründung vergleichen.

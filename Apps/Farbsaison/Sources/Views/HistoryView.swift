@@ -64,7 +64,7 @@ struct HistoryView: View {
                     Text(T("history.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     if confirmations < 2 {
                         Button(action: onScan) { Label(T("next.confirm.go"), systemImage: "camera.fill") }
-                            .buttonStyle(.primary)
+                            .buttonStyle(.secondary)
                         Button(T("next.remind")) { Task { await ConfirmReminder.schedule() } }
                             .font(theme.font(.subheadline, weight: .semibold))
                     }
