@@ -119,6 +119,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @Environment(\.theme) private var theme
 
     let config: ScanFlowConfig
+    let presetImages: [UIImage]
     let countsAsScan: (Output) -> Bool
     let rejection: (Output) -> ScanRejection?
     let onClose: () -> Void
@@ -140,8 +141,12 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var reanalysesLeft = ScanLimits.reanalyses
     @State private var isReanalysis = false
     @State private var countedScan = false
+    @State private var presetUsed = false
 
     /// - Parameters:
+    ///   - presetImages: schon vorhandene Fotos (z. B. Standbild aus einem Video, altes Foto aus dem Verlauf).
+    ///     Dann wird die Kamera übersprungen und sofort ausgewertet; Zustimmung und Foto-Prüfung gelten trotzdem.
+    ///     „Neues Foto" im Ergebnis öffnet die Kamera.
     ///   - countsAsScan: `false` zurückgeben, wenn das Ergebnis unbrauchbar ist (z. B. "kein Essen erkannt").
     ///     Dann wird keine Gratis-Analyse verbraucht.
     ///   - rejection: einen Tipp zurückgeben, wenn das Foto nicht zum Zweck der App passt oder nichts erkannt wurde.
@@ -149,12 +154,14 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     ///   - result: Ergebnis-Ansicht der App.
     public init(
         config: ScanFlowConfig,
+        presetImages: [UIImage] = [],
         countsAsScan: @escaping (Output) -> Bool = { _ in true },
         rejection: @escaping (Output) -> ScanRejection? = { _ in nil },
         onClose: @escaping () -> Void,
         @ViewBuilder result: @escaping (ScanResult<Output>) -> ResultContent
     ) {
         self.config = config
+        self.presetImages = Array(presetImages.prefix(4))
         self.countsAsScan = countsAsScan
         self.rejection = rejection
         self.onClose = onClose
@@ -257,8 +264,12 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             // Nur für automatische Bildschirmfotos (`-shotScan YES`): direkt ein Beispiel auswerten.
             if isShotScan, case .capture = phase {
                 start([ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], reanalysis: false)
+            } else {
+                startPresetIfReady()
             }
         }
+        .onChange(of: core.hasAIConsent) { _, _ in startPresetIfReady() }
+        .onChange(of: core.gate.canScan) { _, _ in startPresetIfReady() }
         .onDisappear { task?.cancel() }
     }
 
@@ -279,6 +290,13 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         let offer = countedScan && core.config.theme.layout.entry == .planThenPaywall
         onClose()
         if offer { core.offerPaywallAfterFirstResult() }
+    }
+
+    /// Vorgegebene Fotos auswerten, sobald Zustimmung und Zugang da sind (nur einmal).
+    private func startPresetIfReady() {
+        guard !presetImages.isEmpty, !presetUsed, case .capture = phase, !needsPaywall, !needsConsent else { return }
+        presetUsed = true
+        begin(presetImages)
     }
 
     /// Neue Fotos aus der Kamera: erst auf dem iPhone prüfen, dann auswerten.
