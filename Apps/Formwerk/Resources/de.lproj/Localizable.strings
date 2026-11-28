@@ -121,7 +121,7 @@
 "paywall.b.checkins" = "Unbegrenzte Check-ins mit bis zu drei Fotos";
 "paywall.b.compare" = "Vorher-Nachher-Vergleich mit Schieberegler";
 "paywall.b.focus" = "Persönliche Schwerpunkte und Übungen";
-"paywall.b.private" = "Fotos bleiben auf deinem iPhone; zur Auswertung kurz übertragen, von uns nicht gespeichert, nicht zum Training. Kein Tracking, keine Werbung";
+"paywall.b.private" = "Fotos werden nur auf deinem iPhone gespeichert; zur Auswertung kurz übertragen, von uns nicht gespeichert, nicht zum Training. Kein Tracking, keine Werbung";
 "home.free" = "%d gratis";
 "home.next.label" = "NÄCHSTER CHECK-IN";
 "home.first.title" = "Mach dein Startbild";
@@ -294,7 +294,7 @@
 "correct.training.ph" = "z. B. 3× pro Woche Ganzkörper";
 "correct.open" = "Etwas passt nicht? Ergänzen und neu einschätzen";
 "export.button" = "Check-ins als Tabelle exportieren";
-"export.footer" = "Datum, Körperfett-Spanne, Gewicht und Stufen je Muskelgruppe als CSV-Datei. Fotos bleiben auf dem iPhone. Immer gratis.";
+"export.footer" = "Datum, Körperfett-Spanne, Gewicht und Stufen je Muskelgruppe als CSV-Datei. Die Datei enthält keine Fotos. Immer gratis.";
 "export.col.date" = "Datum";
 "export.col.bf" = "Körperfett (Schätzung)";
 "export.col.weight" = "Gewicht kg";

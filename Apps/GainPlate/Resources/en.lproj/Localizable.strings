@@ -279,3 +279,13 @@
 "weekly.done" = "Next check in one week.";
 "weekly.need" = "Log your weight at least twice, 10 days apart. Then GainPlate adjusts your goal to your real weight.";
 "weekly.source" = "your weight entries of the last 4 weeks; rule of thumb: 1 kg is about 7,700 kcal";
+
+/* Day switch, meal slots */
+"today.today" = "Today";
+"today.prevDay" = "Previous day";
+"today.nextDay" = "Next day";
+"slot.breakfast" = "Breakfast";
+"slot.lunch" = "Lunch";
+"slot.afternoon" = "Afternoon";
+"slot.dinner" = "Dinner";
+"slot.late" = "Late";

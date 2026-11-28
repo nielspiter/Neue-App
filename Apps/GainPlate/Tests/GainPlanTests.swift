@@ -154,4 +154,14 @@ final class GainPlanTests: XCTestCase {
         XCTAssertGreaterThan(trend.last!.kg, 70.0)
         XCTAssertTrue(WeightTrend.smooth([]).isEmpty)
     }
+
+    func testMealSlotFromTime() {
+        let cal = Calendar.current
+        func at(_ h: Int) -> Date { cal.date(bySettingHour: h, minute: 0, second: 0, of: .now)! }
+        XCTAssertEqual(MealSlot(date: at(7)), .breakfast)
+        XCTAssertEqual(MealSlot(date: at(12)), .lunch)
+        XCTAssertEqual(MealSlot(date: at(16)), .afternoon)
+        XCTAssertEqual(MealSlot(date: at(19)), .dinner)
+        XCTAssertEqual(MealSlot(date: at(23)), .late)
+    }
 }

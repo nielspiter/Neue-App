@@ -75,8 +75,9 @@ struct ProgressScreen: View {
                             case .keep:
                                 Text(T("weekly.keep", check.newTarget.whole)).font(theme.font(.subheadline, weight: .semibold))
                             case .raise, .lower:
-                                Text(T(check.kind == .raise ? "weekly.raise" : "weekly.lower",
-                                       abs(check.deltaKcal).whole, check.newTarget.whole))
+                                Text(check.kind == .raise
+                                     ? T("weekly.raise", abs(check.deltaKcal).whole, check.newTarget.whole)
+                                     : T("weekly.lower", abs(check.deltaKcal).whole, check.newTarget.whole))
                                     .font(theme.font(.subheadline, weight: .semibold))
                                     .fixedSize(horizontal: false, vertical: true)
                                 HStack {

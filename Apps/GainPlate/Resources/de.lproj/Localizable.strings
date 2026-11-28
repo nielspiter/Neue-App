@@ -279,3 +279,13 @@
 "weekly.done" = "Nächster Abgleich in einer Woche.";
 "weekly.need" = "Trag dein Gewicht mindestens zweimal im Abstand von 10 Tagen ein. Dann passt GainPlate dein Ziel an dein echtes Gewicht an.";
 "weekly.source" = "deine Gewichtseinträge der letzten 4 Wochen; Faustwert: 1 kg entspricht etwa 7.700 kcal";
+
+/* Tage wechseln, Tageszeiten */
+"today.today" = "Heute";
+"today.prevDay" = "Vorheriger Tag";
+"today.nextDay" = "Nächster Tag";
+"slot.breakfast" = "Frühstück";
+"slot.lunch" = "Mittag";
+"slot.afternoon" = "Nachmittag";
+"slot.dinner" = "Abend";
+"slot.late" = "Spät";

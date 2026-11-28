@@ -13,7 +13,10 @@ struct TodayView: View {
     let onScan: () -> Void
     let onQuickAdd: () -> Void
 
-    private var todayMeals: [Meal] { meals.on(.now) }
+    /// Gezeigter Tag; vor und zurück wie im Tagebuch der Vorlagen (BULKR, Yazio). Nie in die Zukunft.
+    @State private var day = Calendar.current.startOfDay(for: .now)
+    private var isToday: Bool { Calendar.current.isDateInToday(day) }
+    private var todayMeals: [Meal] { meals.on(day) }
     private var totals: Nutrients { todayMeals.totals }
     private var kcalTarget: Double { planStore.plan?.kcalTarget ?? 2500 }
     private var proteinTarget: Double { planStore.plan?.proteinTarget ?? 120 }
@@ -25,8 +28,10 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header
                     goalCard
-                    nextStepCard
-                    fillUpCard
+                    if isToday {
+                        nextStepCard
+                        fillUpCard
+                    }
                     mealsSection
                     MedicalDisclaimer().padding(.top, 8)
                 }
@@ -47,10 +52,21 @@ struct TodayView: View {
     }
 
     private var header: some View {
-        HStack {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(theme.font(.subheadline, weight: .medium))
-                .foregroundStyle(.secondary)
+        HStack(spacing: 6) {
+            Button { shiftDay(-1) } label: {
+                Image(systemName: "chevron.left").font(.subheadline.weight(.semibold)).frame(width: 32, height: 32)
+            }
+            .accessibilityLabel(T("today.prevDay"))
+            Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(isToday ? .primary : .secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Button { shiftDay(1) } label: {
+                Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).frame(width: 32, height: 32)
+            }
+            .disabled(isToday)
+            .accessibilityLabel(T("today.nextDay"))
             Spacer()
             if streak > 0 {
                 InfoPill(T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
@@ -59,6 +75,14 @@ struct TodayView: View {
                 InfoPill(T("today.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
             }
         }
+    }
+
+    private func shiftDay(_ delta: Int) {
+        let cal = Calendar.current
+        guard let next = cal.date(byAdding: .day, value: delta, to: day) else { return }
+        let today = cal.startOfDay(for: .now)
+        withAnimation(.snappy) { day = min(cal.startOfDay(for: next), today) }
+        Haptics.tap()
     }
 
     private var goalCard: some View {
@@ -196,27 +220,66 @@ struct TodayView: View {
                     EmptyStateView(systemImage: "camera.viewfinder", title: T("today.empty.title"), message: T("today.empty.body"))
                 }
             } else {
-                ForEach(todayMeals) { meal in
-                    NavigationLink {
-                        MealDetailView(meal: meal)
-                    } label: {
-                        MealRow(meal: meal)
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button {
-                            repeatMeal(meal, in: context)
-                        } label: {
-                            Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                // Mahlzeiten nach Tageszeit getrennt (Vorlage BULKR, Yazio).
+                ForEach(MealSlot.allCases, id: \.self) { slot in
+                    let slotMeals = todayMeals.filter { MealSlot(date: $0.date) == slot }
+                    if !slotMeals.isEmpty {
+                        HStack {
+                            Text(slot.title).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.secondary)
+                            Spacer()
+                            Text("\(slotMeals.reduce(0) { $0 + $1.kcal }.whole) kcal")
+                                .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                         }
-                        Button(role: .destructive) {
-                            context.delete(meal)
-                        } label: {
-                            Label(T("common.delete"), systemImage: "trash")
+                        .padding(.top, 4)
+                        ForEach(slotMeals) { meal in
+                            NavigationLink {
+                                MealDetailView(meal: meal)
+                            } label: {
+                                MealRow(meal: meal)
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button {
+                                    repeatMeal(meal, in: context)
+                                } label: {
+                                    Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                                }
+                                Button(role: .destructive) {
+                                    context.delete(meal)
+                                } label: {
+                                    Label(T("common.delete"), systemImage: "trash")
+                                }
+                            }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+/// Tageszeit einer Mahlzeit, aus der Uhrzeit (kein Extra-Tipper beim Eintragen).
+enum MealSlot: CaseIterable {
+    case breakfast, lunch, afternoon, dinner, late
+
+    init(date: Date, calendar: Calendar = .current) {
+        let hour = calendar.component(.hour, from: date)
+        switch hour {
+        case 4..<11: self = .breakfast
+        case 11..<15: self = .lunch
+        case 15..<18: self = .afternoon
+        case 18..<22: self = .dinner
+        default: self = .late
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .breakfast: return T("slot.breakfast")
+        case .lunch: return T("slot.lunch")
+        case .afternoon: return T("slot.afternoon")
+        case .dinner: return T("slot.dinner")
+        case .late: return T("slot.late")
         }
     }
 }

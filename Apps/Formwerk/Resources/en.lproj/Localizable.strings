@@ -121,7 +121,7 @@
 "paywall.b.checkins" = "Unlimited check-ins with up to three photos";
 "paywall.b.compare" = "Before-and-after comparison with slider";
 "paywall.b.focus" = "Personal focus areas and exercises";
-"paywall.b.private" = "Photos stay on your iPhone; sent briefly for analysis, not stored by us, not used for training. No tracking, no ads";
+"paywall.b.private" = "Photos are saved only on your iPhone; sent briefly for analysis, not stored by us, not used for training. No tracking, no ads";
 "home.free" = "%d free";
 "home.next.label" = "NEXT CHECK-IN";
 "home.first.title" = "Take your starting photo";
@@ -294,7 +294,7 @@
 "correct.training.ph" = "e.g. full body 3× a week";
 "correct.open" = "Something off? Add details and re-assess";
 "export.button" = "Export check-ins as a table";
-"export.footer" = "Date, body-fat range, weight and level per muscle group as a CSV file. Photos stay on your iPhone. Always free.";
+"export.footer" = "Date, body-fat range, weight and level per muscle group as a CSV file. The file contains no photos. Always free.";
 "export.col.date" = "Date";
 "export.col.bf" = "Body fat (estimate)";
 "export.col.weight" = "Weight kg";
