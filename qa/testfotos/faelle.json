@@ -18,7 +18,7 @@
         },
         {
           "id": "kinderwagen",
-          "search": "baby stroller pram",
+          "search": "baby stroller isolated white background",
           "gate": true,
           "equals": {
             "item.kind": [
@@ -28,7 +28,7 @@
         },
         {
           "id": "fahrrad",
-          "search": "bicycle side view isolated",
+          "search": "bicycle",
           "gate": true,
           "mentions": [
             "fahrrad",
@@ -181,7 +181,7 @@
         },
         {
           "id": "spielkarten",
-          "search": "Magic The Gathering cards",
+          "search": "single trading card",
           "gate": true
         },
         {
@@ -275,7 +275,7 @@
         },
         {
           "id": "salat",
-          "search": "salad bowl",
+          "search": "green salad plate food",
           "gate": true
         },
         {
@@ -291,7 +291,7 @@
       "cases": [
         {
           "id": "matheheft",
-          "search": "handwritten math homework",
+          "search": "math worksheet handwritten",
           "gate": true
         },
         {
@@ -307,7 +307,7 @@
       "cases": [
         {
           "id": "brief",
-          "search": "typed letter document page",
+          "search": "business letter paper",
           "gate": true
         },
         {
