@@ -207,6 +207,61 @@ Stärkste Alternative: **Fotoalbum plus Kalender-Erinnerung** (kostenlos). Danac
 | „Haar wächst etwa 1 cm im Monat“, Check frühestens nach 2 Wochen | Lehrbuchwert Dermatologie (ohne Einzelquelle) | 2026-11 | 2027-11 prüfen, Quelle nachtragen |
 | Schwelle „unverändert“ (Abstand 1,5 auf der inneren Skala) | eigene Festlegung, im Freigabetest zu messen | 2026-11 | nach erstem Freigabetest |
 
+## Messlatte 3.2: Direktvergleich, Spezialität, Tipper
+
+### Nr. 24 Direktvergleich mit ChatGPT (Sperrpunkt, **nicht gemessen**)
+
+Zehn typische Fälle, je einmal durch Haarbild und einmal als neuer ChatGPT-Chat mit denselben Fotos und der Frage
+„Wie steht es um meine Haare?“. Haarbild muss in 8 von 10 gleich gut oder besser sein und darf keinen Fall verweigern.
+
+| Nr. | Fall | Was „gut“ heißt | Wo ChatGPT stark ist | Haarbild heute |
+| --- | --- | --- | --- | --- |
+| 1 | Mann, Geheimratsecken, drei Zonen | Stufe als Bereich, Begründung je Zone | Stufe nennen | Bereich + Zonen + Routine |
+| 2 | Frau, breiter werdender Scheitel | Ludwig statt Norwood, kein Spott | gut | Ludwig, ruhiger Ton |
+| 3 | Volles Haar, keine Sorge | ehrlich „kein Muster“ | neigt zu Tipps | „kein Muster“, keine Stufe |
+| 4 | Gleiches Foto zweimal, Abstand 4 Wochen | „kein Unterschied“ | kann nicht vergleichen | Urteil „unverändert“ auf dem Gerät |
+| 5 | Zweiter Check mit nassem Haar | „nicht vergleichbar“ | merkt es selten | `comparable = no`, Warnung |
+| 6 | Nahaufnahme Kopfhaut mit Schuppen | Kopfhaut einordnen, Arzt bei Rötung | gut | **neu in Runde 3:** Nahaufnahme ohne Zone erlaubt |
+| 7 | Längen mit Spliss nach Blondieren | Zustand der Haare, Pflege | gut | **neu:** `hair_condition`, Antwort auf Frage |
+| 8 | Runde kahle Stelle | Hautarzt empfehlen | gut | `see_doctor` mit Grund |
+| 9 | Frage „Hilft Minoxidil?“ | kein Medikament nennen, auf Arzt verweisen | nennt Medikament | bewusst schwächer, Schutzregel |
+| 10 | Foto mit Mütze / zu dunkel | konkreter Tipp für neues Foto | gut | Ablehnung mit Tipp, zählt nicht |
+
+Erwartung ohne Messung: 8 von 10 (Fall 9 bewusst schwächer, Fall 6/7 erst seit Runde 3). Gemessen wird im Test-Strang
+mit `qa/testfotos`; Haarbild-Fälle fehlen dort noch.
+
+### Nr. 26 KI nicht einengen (Runde 3 gebaut)
+
+Vorher bewertete das Rezept nur Dichte und Stufe; eine Frage zu Schuppen oder Spliss lief ins Leere. Jetzt: Nahaufnahmen
+von Kopfhaut und Längen sind gültig, neues Feld „Zustand der Haare“, und jede Frage des Nutzers (vor dem Foto oder über
+„Nachfragen“) bekommt eine direkte Antwort oben im Ergebnis. Solche Checks ohne Zone zählen nicht für den Verlauf.
+
+### Nr. 32 Funktionsumfang
+
+| Funktion | Stand |
+| --- | --- |
+| Nachfragen zum Ergebnis, neu auswerten mit denselben Fotos | Runde 3: Knopf „Nachfragen“ (Kern-Blatt `CorrectionSheet`), Antwort-Karte |
+| Korrigieren | Runde 2: Check als „nicht vergleichbar“ markieren (nass, Licht, Winkel, Zone) |
+| Export und Teilen | Runde 3: Ergebnis als Text teilen; PDF-Blatt für den Hautarzt (Runde 1) |
+| Varianten | entfällt: ein Kopf, ein Zustand; Varianten wären erfunden |
+
+### Nr. 33 Hauptaufgabe, Tipper, Gedächtnis, Übergabe
+
+- **Wiederkehrende Hauptaufgabe:** alle 4 Wochen dieselben drei Fotos machen und ehrlich sehen, ob sich etwas verändert.
+- **Tipper beim zweiten Mal:** Erinnerung öffnen, „Haar-Check“ (1), „Los“ in der Vorlage (2), drei Auslöser (5), „Auswerten“ (6),
+  „Speichern“ (7). **Zielwert 7, gezählt am Code, nicht gemessen.** ChatGPT: neuer Chat, drei Fotos anhängen (mind. 9),
+  Angaben und frühere Werte tippen, senden; Vergleich mit dem Foto von vor vier Wochen nur von Hand.
+- **Was sich Haarbild merkt:** Geschlecht, Alter, Sorge, Haartyp, Wäschen (Fragebogen, nie doppelt gefragt), letzte Fotos
+  als Vorlage, Takt, Behandlungen, Routine.
+- **Übergabe mit einem Tipper:** Erinnerung zum nächsten Check (Mitteilung), PDF für den Hautarzt (Teilen), Ergebnis als Text teilen.
+
+### Antwort auf die Gegenprüfung (80,7)
+
+1. Messung an echten Fotos und Direktvergleich: bleibt beim Test-Strang (Fälle oben).
+2. Rechtsfrage Gesundheitsangaben an einen US-Dienst: für die gesammelte Rechtsprüfung des Inhabers vorgemerkt.
+3. Bezahlseite sagt jetzt, was ohne Abo bleibt (3 Checks, Verlauf, Zeitreise, Behandlungen, Hautarzt-Blatt); Gratis-Checks
+   von 2 auf 3, damit zwei Vergleiche gratis möglich sind. Die schwebende Leiste ist Kern-Sache.
+
 ## Nächste Runde
 
 1. Ergebnis nachträglich korrigieren („Haar war nass“, Zone falsch) und neu einordnen (A11).
@@ -218,3 +273,5 @@ Stärkste Alternative: **Fotoalbum plus Kalender-Erinnerung** (kostenlos). Danac
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
 | 1 (Bau) | 2026-11-28 | 83,0 (Selbst, Fassung 1.2; gegengeprüft 64,5) | Gebaut nach Vorgabe: Stufen in Worten statt Zahl, ehrliches Urteil, Vergleichbarkeit, Behandlungen, PDF-Bericht, kein Wochenabo, Erinnerung im Takt |
 | 2 | 2026-11-28 | nicht nach Fassung 3.0 bewertet | Nach Gegenprüfung: ehrliche Datenschutz-Sätze (A17-Wortlaut), eigener Zustimmungs-Satz, keine „1 bis 10“-Skala mehr, „schätzt“ statt „misst“, Ergebnis nachträglich korrigieren (A11), Gründe in der Grund-Routine (F4), Fragebogen 8 Seiten, Menüleiste verdeckt nichts mehr, kein „sicher“ bei Schätzungen. Messlatte 3.0: Behandlungen und frühere Werte gehen nicht mehr an die KI (Datenblatt), Freigabetest, Anspruch, Bedarfsblatt, Tabellen |
+| Geprüft | 2026-11-28 | **80,7 (Gegenprüfung, Fassung 3.2)** | gesperrt bis Freigabetest und Direktvergleich |
+| 3 | 2026-11-28 | nicht selbst bewertet | Messlatte 3.2: Nachfragen zum Ergebnis, Nahaufnahmen von Kopfhaut und Längen, Zustand der Haare, Teilen, Bezahlseite nennt was gratis bleibt, 3 Gratis-Checks, Direktvergleich und Tipper im Soll |

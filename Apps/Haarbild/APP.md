@@ -42,7 +42,8 @@ Vermittler (Cloudflare Worker, speichert nichts) an den KI-Dienst (derzeit OpenA
 | `hair_type`, `washes_per_week` | Fragebogen | Pflege-Vorschläge mit Grund |
 | `has_previous` (nur „yes“) | Gerät | Vergleichbarkeit der Aufnahme beurteilen |
 | `photos` (fester Satz zur Reihenfolge) | App | Zuordnung der Fotos |
-| `description` (freiwillig) | Eingabe vor der Auswertung | Hinweise wie „Haar war nass“ |
+| `description` (freiwillig) | Eingabe vor der Auswertung | Frage oder Hinweis wie „Sind das Schuppen?“, „Haar war nass“ |
+| `user_correction` (freiwillig) | „Nachfragen“ im Ergebnis | Frage zum Ergebnis oder Ergänzung; dieselben Fotos werden neu ausgewertet |
 | Sprache, App-Kennung | App | Antwortsprache, Rezept |
 
 Nicht gesendet: frühere Werte und Stufen, Behandlungen, Pflege-Protokoll, Korrekturen, Name, Kontaktdaten. Behandlungen
