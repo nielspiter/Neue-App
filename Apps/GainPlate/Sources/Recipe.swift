@@ -39,7 +39,7 @@ enum Recipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "gainplate.premium.yearly",
             monthlyID: "gainplate.premium.monthly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/gainplate/privacy.html")!,

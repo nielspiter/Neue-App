@@ -4,7 +4,7 @@ Kühlschrank fotografieren → drei Rezepte aus dem, was da ist, plus ein Vorrat
 
 - Zielgruppe: Haushalte, die weniger wegwerfen und weniger einkaufen wollen.
 - Bundle-ID `com.nielspiter.restlos`, Proxy-ID `fridge`.
-- Abos `restlos.premium.yearly/monthly` (kein Wochenabo), Vorschlag 14,99 € im Jahr / 2,99 € im Monat (Marktfunde Runde 3: SuperCook gratis, Restegourmet 11,99 € im Jahr), 3 Tage gratis, 3 Gratis-Fotos. Preise legt der Inhaber in App Store Connect fest.
+- Abos `restlos.premium.yearly/monthly` (kein Wochenabo), Vorschlag 14,99 € im Jahr / 2,99 € im Monat (Marktfunde Runde 3: SuperCook gratis, Restegourmet 11,99 € im Jahr), 7 Tage kostenlos testen (Standard aller Apps), 3 Gratis-Fotos. Preise legt der Inhaber in App Store Connect fest.
 - Aufbau-Variante: Zeile „Restlos“ in `docs/VARIANTEN.md`.
 
 ## Was die App kann

@@ -39,7 +39,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "restlos.premium.yearly",
             monthlyID: "restlos.premium.monthly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/restlos/privacy.html")!,

@@ -165,7 +165,7 @@ Abnehmen ausgelegt) und kostenlos: Notizzettel oder ChatGPT mit Foto. Vorsprung 
 | Wofür? | Tägliches schnelles Eintragen mit Spanne, Auffüll-Vorschläge für die Lücke |
 | Wie oft? | Mehrmals täglich über Wochen bis Monate |
 | Heutige Alternative und Kosten | Cal AI (Abo, Preis laut Bericht 01 nicht geprüft), MyFitnessPal gratis mit Werbung, ChatGPT gratis |
-| Abo oder Einmalkauf | Abo (Jahr und Monat), kein Wochenabo, 3 Gratis-Fotos, 3 Tage Testphase |
+| Abo oder Einmalkauf | Abo (Jahr und Monat), kein Wochenabo, 3 Gratis-Fotos, 7 Tage kostenlos testen (Entscheidung des Inhabers 28.11.) |
 | Zurückstellen, wenn | die Spanne im Freigabetest den Zielwert verfehlt oder die Rechtsprüfung 18+ dagegen spricht |
 
 
