@@ -25,6 +25,23 @@ Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rot
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
 „teilweise“.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle von zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Rotstift.md`.
+Kennzahl N5 heute: 3 von 9 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+
+- **Neu aus dem Vergleich:** Für Eltern gibt es im Store keine App, die eine fertig bearbeitete Arbeit prüft. Es gibt
+  Löser für Schüler (Brainly, Answer.AI, Solvo), den Scanner GradeUp (DE 4,7 Sterne, 1.045 Bewertungen) und seit
+  Herbst 2026 fünf neue deutsche Lehrer-Apps (Korektly, examundo, Notenwürfel, Rotfeder, teachify), alle winzig.
+- **Übernehmen (Muss):** Punkte je Aufgabe ändern (Soll P5, wichtigste Lücke); unsichere Handschrift vor der Note
+  bestätigen (Soll P2); Namen abdecken (Soll P4); Notenschlüssel erweitern; Wochenabo heraus.
+- **Übernehmen (Kür):** Lösungsblatt freiwillig mitfotografieren; Fehlerstellen im Foto markiert; „Das kommt immer
+  wieder“ über mehrere Arbeiten; Korrekturbogen als PDF.
+- **Vorsprung, den keiner hat:** Erklärung fürs Kind mit drei Übungen; Fehlerart statt nur „falsch“; ehrliche Rolle
+  als zweites Paar Augen; Schutz der Kinderdaten.
+- **Weglassen:** Aufgaben lösen für Schüler, Klassenverwaltung und Tests, volle Note für Aufsätze, KI-Verdacht,
+  Gebühr je Frage.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Eltern von Schulkindern in Deutschland und Österreich (in zweiter Linie Nachhilfe und Lehrkräfte), die eine
