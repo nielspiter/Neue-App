@@ -24,6 +24,9 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     dayHeader
+                    Label(T("home.why", AppRecipe.goalText(OnboardingStore.load()["goal"])), systemImage: "heart.fill")
+                        .font(theme.font(.footnote, weight: .semibold))
+                        .foregroundStyle(theme.accent)
                     if let nextSpace, let task = nextSpace.nextTask {
                         nextBlock(nextSpace, task)
                     } else if spaces.isEmpty {

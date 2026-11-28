@@ -114,6 +114,7 @@ struct PlanResultView: View {
             }
             TidyMeter(score: appeared ? shown.space.score : 0)
                 .animation(.easeOut(duration: 0.8), value: appeared)
+            InfoPill(T("conf.\(shown.space.confidenceKey)"), systemImage: "checkmark.shield", tint: shown.space.confidenceKey == "low" ? .orange : theme.accent)
             Text(shown.space.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
         }
     }

@@ -182,6 +182,9 @@ struct ItemRow: View {
                     Text(T("item.value", Money.range(PriceEstimate(low: item.valueLow, typical: (item.valueLow + item.valueHigh) / 2, high: item.valueHigh, currency: currency))))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(DecisionColor.of(.sell, theme: theme))
+                    if item.valueHigh >= 150 {
+                        Text(T("item.expert")).font(.caption2).foregroundStyle(.secondary)
+                    }
                 }
             }
             Spacer(minLength: 4)

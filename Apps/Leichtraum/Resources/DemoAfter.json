@@ -4,6 +4,7 @@
     "name": "Kleiderschrank",
     "kind": "wardrobe",
     "tidiness_score": 81,
+    "confidence": "high",
     "summary": "Der Boden ist frei, die Fächer sind luftig und alles hat einen Platz. Nur das obere Fach könnte noch einheitlicher gefaltet sein."
   },
   "zones": [

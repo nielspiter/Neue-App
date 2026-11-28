@@ -35,11 +35,15 @@ struct SpaceFacts: Codable, Equatable {
     var name: String
     var kind: String
     var tidinessScore: Int
+    /// "high", "medium" oder "low"; fehlt bei älteren Antworten.
+    var confidence: String?
     var summary: String
 
     enum CodingKeys: String, CodingKey {
-        case name, kind, tidinessScore = "tidiness_score", summary
+        case name, kind, tidinessScore = "tidiness_score", confidence, summary
     }
+
+    var confidenceKey: String { ["high", "medium", "low"].contains(confidence ?? "") ? confidence! : "medium" }
 
     var score: Int { min(100, max(0, tidinessScore)) }
 }

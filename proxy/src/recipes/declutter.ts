@@ -16,6 +16,7 @@ export const recipe: AnalysisRecipe = {
       name: str,
       kind: oneOf("wardrobe", "desk", "kitchen", "bathroom", "living", "bedroom", "kids", "hallway", "storage", "other"),
       tidiness_score: int,
+      confidence: oneOf("high", "medium", "low"),
       summary: str,
     }),
     zones: arr(obj({ name: str, tidiness_score: int, note: str })),
@@ -46,6 +47,7 @@ Rules:
 - tasks: 3 to 6 tasks, each doable in the given session length or less, ordered so the quickest visible win comes first. 3 to 5 short steps each.
 - Speak kindly and without judgement. Never comment on people, bodies, hygiene or lifestyle. Ignore people in the photo.
 - If the photo shows no room, furniture or storage area, set is_space to false, return empty lists, score 0, and explain in summary what photo works better.
+- confidence: how sure you are about the plan given the photo (low if dark, blurry, cut off or items hard to tell apart).
 - storage_tip: one practical storage idea for this space. encouragement: one short motivating sentence.
 - Write all text in ${languageName(language)}.`,
   userText: (ctx) => {

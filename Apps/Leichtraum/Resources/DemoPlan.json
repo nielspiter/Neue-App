@@ -4,6 +4,7 @@
     "name": "Kleiderschrank",
     "kind": "wardrobe",
     "tidiness_score": 38,
+    "confidence": "medium",
     "summary": "Der Schrank ist sehr voll: Pullover liegen gestapelt, unten sammeln sich Taschen und Schuhe. Mit vier kurzen Blöcken wird er deutlich leichter."
   },
   "zones": [

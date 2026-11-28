@@ -103,6 +103,15 @@ struct SpaceDetailView: View {
         .screenBackground()
         .navigationTitle(space.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                // Export ist immer frei: Liste der vier Kisten als Text (z. B. für die Spenden-Abgabe).
+                ShareLink(item: ExportText.boxes(for: space)) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel(T("space.share"))
+            }
+        }
         .confirmationDialog(T("space.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("space.delete"), role: .destructive) {
                 // Erst zurück, dann löschen: so liest keine Ansicht mehr einen gelöschten Raum.

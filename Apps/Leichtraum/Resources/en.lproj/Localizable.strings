@@ -65,7 +65,7 @@
 "intro.s3.d" = "Start the timer, tick off the steps, done. Every day counts for your streak.";
 "intro.s4" = "Before and after";
 "intro.s4.d" = "A second photo at the end shows how much lighter it has become.";
-"intro.note" = "Your photos and plans stay on your iPhone.";
+"intro.note" = "The photo is briefly sent for analysis and not stored. Everything else stays on your iPhone.";
 "intro.cta" = "Let's go";
 
 /* Camera */
@@ -116,6 +116,10 @@
 "item.undo" = "Mark as open";
 "item.change.a11y" = "Box: %@. Tap to change.";
 "meter.a11y" = "Lightness %d of 100";
+"conf.high" = "Confidence: high";
+"conf.medium" = "Confidence: medium";
+"conf.low" = "Confidence: low, a better photo helps";
+"item.expert" = "High value? Have it checked by a dealer or appraiser before selling.";
 
 /* After */
 "after.gain" = "%d points lighter!";
@@ -142,6 +146,7 @@
 "home.after.title" = "%@: time for the after photo";
 "home.after.sub" = "All sessions are done. A photo shows you what you've achieved.";
 "home.inprogress" = "In progress";
+"home.why" = "Your why: %@";
 "stat.letgo" = "things let go";
 "stat.minutes" = "minutes decluttered";
 "stat.finished" = "spaces finished";
@@ -181,6 +186,7 @@
 "space.delete" = "Delete space";
 "space.delete.confirm" = "Delete this space with photos and plan?";
 "space.sold" = "Sold for roughly %@ (middle of the estimate)";
+"space.share" = "Share the box list";
 
 /* Wins */
 "progress.letgo" = "Let go";
@@ -241,3 +247,14 @@
 
 /* Sample data for screenshots */
 "seed.desk" = "Desk";
+
+/* Consent */
+"consent.title" = "Before your first photo is analysed";
+"consent.body" = "To build your decluttering plan, Leichtraum sends the photo encrypted via our relay (Cloudflare) to the AI service OpenAI.";
+"consent.p1" = "Only the resized photo, without location, and your answers from the questions are sent.";
+"consent.p2" = "We store neither the photo nor the result on any server.";
+"consent.p3" = "Spaces, photos and plans stay on your iPhone.";
+"consent.p4" = "Please avoid photographing people or private documents.";
+"consent.more" = "Read the privacy policy";
+"consent.agree" = "Agree and open camera";
+"consent.cancel" = "Not now";
