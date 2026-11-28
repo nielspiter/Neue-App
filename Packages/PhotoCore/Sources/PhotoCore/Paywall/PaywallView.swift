@@ -80,7 +80,7 @@ public struct PaywallView: View {
     /// Nur für automatische Bildschirmfotos (`-showPaywall YES`): Lädt Apple im Simulator keine Abos,
     /// zeigt die Seite Beispielpreise, damit Aufbau, Vorauswahl und Preisangaben prüfbar sind.
     private var showsSamplePrices: Bool {
-        purchases.products.isEmpty && !purchases.isLoading && UserDefaults.standard.bool(forKey: "showPaywall")
+        purchases.products.isEmpty && UserDefaults.standard.bool(forKey: "showPaywall")
     }
     /// Angebote in der Reihenfolge Jahr, Monat, Woche.
     private var offers: [PlanOffer] {
