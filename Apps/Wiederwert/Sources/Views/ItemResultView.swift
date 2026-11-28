@@ -88,7 +88,7 @@ struct ItemResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                if Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
+                if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
                     FakeChecklist()
                 }
                 if showPrice {

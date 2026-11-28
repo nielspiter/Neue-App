@@ -16,6 +16,22 @@ final class WiederwertTests: XCTestCase {
         XCTAssertFalse(analysis.listing.title.isEmpty)
     }
 
+    func testNewRecipeFieldsAreOptionalAndDecoded() throws {
+        let old = try demo()
+        XCTAssertNil(old.tagsAttached)
+        XCTAssertFalse(old.needsAuthenticityCheck)
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(old)) as? [String: Any])
+        json["luxury_suspected"] = true
+        json["tags_attached"] = true
+        json["material_basis"] = "visual"
+        json["brand_clues"] = ["Staubbeutel mit Logo"]
+        let new = try JSONDecoder().decode(ResaleAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertTrue(new.needsAuthenticityCheck)
+        XCTAssertEqual(new.tagsAttached, true)
+        XCTAssertEqual(new.materialBasis, "visual")
+        XCTAssertEqual(new.brandClues ?? [], ["Staubbeutel mit Logo"])
+    }
+
     func testRecommendedMarketComesFirst() throws {
         var analysis = try demo()
         analysis.bestMarket = "kleinanzeigen"
