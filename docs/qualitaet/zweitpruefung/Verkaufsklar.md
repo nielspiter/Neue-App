@@ -1,76 +1,75 @@
 # Zweitprüfung Verkaufsklar
 
-Stand: 2026-11-28 17:02 UTC · Modell: gpt-5.4 · Fotos: 8 · geschätzte Kosten: 0.074 $
+Stand: 2026-11-28 17:03 UTC · Modell: gpt-5.4 · Fotos: 8 · geschätzte Kosten: 0.069 $
 
 Diese Befunde stammen von einem zweiten KI-Modell und sind noch nicht gegengeprüft.
 
 ## Gesamturteil
-Verkaufsklar wirkt schon wie eine echte App und nicht wie ein schneller KI-Prototyp, aber sie bleibt klar unter den besten Apps der Nische. Im Vergleich zu starken Verkaufshelfern gebe ich **Note 6 von 10**, weil der Ablauf brauchbar ist, aber Vertrauen, Klarheit der Bezahlseite und ehrliche Ergebnisabsicherung noch zu schwach sind.
+Verkaufsklar wirkt nützlich und klar auf den privaten Verkauf in Deutschland ausgerichtet, aber es ist noch nicht auf dem Niveau der besten Apps der Nische. Im Vergleich zu den stärksten Lösungen gebe ich **6 von 10**.
 
 ## Die 5 größten Schwächen
 
 1. **Bezahlseite zeigt keinen echten Preis**
-   - **Auf welchem Foto:** `Verkaufsklar-7-bezahlseite.jpg`
-   - **Was:** Es gibt den Button „Jetzt starten“, aber kein sichtbarer Preis, kein Zeitraum und keine sichtbare Testphase.
-   - **Warum es Nutzer stört:** Nutzer wissen nicht, was beim Tippen passiert. Das wirkt unsicher und kann wie eine Kostenfalle aussehen.
-   - **Vorschlag:** Preis, Aboreihe und Testphase direkt über dem Button groß anzeigen, z. B. „9,99 €/Monat, 7 Tage gratis, danach monatlich kündbar“.
+   - **Zu sehen auf:** `Verkaufsklar-7-bezahlseite.jpg`
+   - **Warum es stört:** Man sieht keinen Betrag, keinen Zeitraum und keine Testphase. Nutzer wissen vor dem Tippen auf „Jetzt starten“ nicht, was sie kaufen.
+   - **Vorschlag:** Preis, Abo-Zeitraum, Testphase und nächster Abbuchungstag direkt sichtbar über dem Button anzeigen.
 
-2. **Ergebnis wirkt zu sicher und zu genau**
-   - **Auf welchem Foto:** `Verkaufsklar-3-ergebnis.jpg`
-   - **Was:** Das Ergebnis zeigt einen festen Preis „150 €“ und ein Badge „Sehr gut“, aber keine sichtbare Spanne, keine Unsicherheit und keine Begründung.
-   - **Warum es Nutzer stört:** Gerade bei gebrauchten Sachen ist ein einzelner Preis oft fragwürdig. Nutzer können den Wert dann leicht für objektiv halten, obwohl es nur eine Schätzung ist.
-   - **Vorschlag:** Preis als Spanne zeigen, z. B. „140–170 €“, plus Sicherheitsstufe und kurzer Grund wie „weil Marke und Modell klar erkennbar sind, Zustand aber nicht vollständig“.
+2. **Ergebnis behauptet sehr konkrete Merkmale ohne sichtbare Absicherung**
+   - **Zu sehen auf:** `Verkaufsklar-3-ergebnis.jpg`
+   - **Warum es stört:** Das Ergebnis nennt Marke, Modell, Farbe, Bauart und „Geräuschunterdrückung: Ja“ sowie das Label „Sehr gut“. Für Nutzer ist nicht sichtbar, was sicher erkannt wurde und was geraten ist. Das kann bei falschen Angaben ins Inserat führen.
+   - **Vorschlag:** Unsicherheit kennzeichnen, Begründungen je Angabe zeigen und fehlende Daten als „bitte prüfen/ergänzen“ markieren.
 
-3. **Zu wenige sichtbare Fragen zu Zustand und Mängeln**
-   - **Auf welchem Foto:** `Verkaufsklar-1-begruessung.jpg`, `Verkaufsklar-2-plattformen.jpg`, `Verkaufsklar-3-ergebnis.jpg`
-   - **Was:** Auf den gezeigten Screens ist keine kurze Abfrage zu Funktion, Mängeln oder Zubehör zu sehen.
-   - **Warum es Nutzer stört:** Genau das ist bei Privatverkäufen wichtig. Wenn die App das nicht klar abfragt, fehlen im Text oft die entscheidenden ehrlichen Infos.
-   - **Vorschlag:** Vor dem Ergebnis 2 bis 3 sehr kurze Pflichtfragen einbauen: „Funktioniert es?“, „Welche Mängel gibt es?“, „Was ist dabei?“.
+3. **Sprachfehler in den Antwort-Vorlagen**
+   - **Zu sehen auf:** `Verkaufsklar-6-antworten.jpg`
+   - **Warum es stört:** Dort steht: „Hallo, ja, den Artikel ist noch da.“ Das wirkt unprofessionell und ist peinlich, wenn Nutzer es direkt kopieren.
+   - **Vorschlag:** Alle Vorlagen sprachlich prüfen; hier muss es „der Artikel ist noch da“ heißen.
 
-4. **Sprachfehler in Antwortvorlagen**
-   - **Auf welchem Foto:** `Verkaufsklar-6-antworten.jpg`
-   - **Was:** Dort steht: „Hallo, ja, den Artikel ist noch da.“
-   - **Warum es Nutzer stört:** Das ist grammatikalisch falsch und unprofessionell. Gerade bei Copy-Vorlagen fällt so ein Fehler sofort auf.
-   - **Vorschlag:** Alle festen Textbausteine sprachlich prüfen; hier z. B. „Hallo, ja, der Artikel ist noch da.“
+4. **Der Einstieg nennt keinen Preis und keine Bezahl-Logik**
+   - **Zu sehen auf:** `Verkaufsklar-1-begruessung.jpg`
+   - **Warum es stört:** Der Start erklärt den Nutzen, aber nicht, was gratis ist und was später kostet. Das schwächt Vertrauen.
+   - **Vorschlag:** Schon im Einstieg kurz sagen: wie viele Inserate gratis sind und was Premium kostet.
 
-5. **Starker Plattform-Button „Speichern und einstellen“ ist missverständlich**
-   - **Auf welchem Foto:** `Verkaufsklar-3-ergebnis.jpg`
-   - **Was:** Unten steht groß „Speichern und einstellen“.
-   - **Warum es Nutzer stört:** Das kann so wirken, als würde die App direkt auf eBay, Kleinanzeigen oder Vinted einstellen. Das wäre eine zu starke Erwartung.
-   - **Vorschlag:** Klarer benennen: „Speichern und Text kopieren“ oder „Speichern und zum Einstellen vorbereiten“.
+5. **Plattform-Auswahl ist grob und wenig anpassbar**
+   - **Zu sehen auf:** `Verkaufsklar-2-plattformen.jpg`
+   - **Warum es stört:** Man wählt nur eine bevorzugte Plattform aus, obwohl der Text sagt „Wir schreiben trotzdem für alle drei“. Das ist nicht sehr klar und wirkt widersprüchlich.
+   - **Vorschlag:** Deutlich zeigen, was diese Auswahl wirklich verändert, oder mehrere Plattformen wählbar machen.
 
 ## Was fehlt gegenüber dem Soll-Konzept
-- **Sichtbare Abfrage von Zustand und Mängeln** fehlt auf den gezeigten Fotos; im Soll ist das Pflicht. Auf `Verkaufsklar-1-begruessung.jpg` und `Verkaufsklar-2-plattformen.jpg` ist nur Einstieg und Plattformwahl zu sehen.
-- **Änderbarkeit von Zustand und Kategorie vor dem Kopieren** ist auf den Fotos nicht zu sehen.
-- **Zwei Preiswege wie „schnell weg“ und „geduldig“** sind nicht zu sehen; auf `Verkaufsklar-3-ergebnis.jpg` gibt es nur einen Preis.
-- **Hinweis auf fehlende Angaben statt Raten** ist nicht zu sehen; auf `Verkaufsklar-3-ergebnis.jpg` fehlt ein Block wie „Bitte ergänzen: Maße, Zustand, Lieferumfang“.
-- **Zeichenzähler oder klar getrennte Plattformfassungen** sind auf den Fotos nicht zu sehen, obwohl das Soll dies als Vorsprung nennt.
-- **Frühe Preisnennung vor der Paywall** ist nicht zu sehen; `Verkaufsklar-1-begruessung.jpg` nennt keinen Preis.
-- **Quelle und Stand der Preisdaten** sind nicht zu sehen.
-- **Datenschutz-Zustimmung vor der ersten Auswertung mit Nennung des KI-Dienstes** ist nicht zu sehen.
+- **Kurze Fragen zu Zustand und Mängeln** sind auf den gezeigten Fotos **nicht zu sehen**. Das Soll verlangt 2 bis 3 kurze Fragen statt nur stiller KI-Annahme.
+- **Zustand und Kategorie vor dem Kopieren ändern** ist auf den Fotos **nicht zu sehen**.
+- **Zwei Preise zur Wahl** wie „schnell weg“ und „geduldig“ sind auf den Fotos **nicht zu sehen**.
+- **Untergrenze für Verhandlungen** ist auf den Fotos **nicht zu sehen**.
+- **Hinweis auf fehlende Angaben** wie Maße oder Modellnummer als eigene Liste ist auf den Fotos **nicht zu sehen**.
+- **Zeichenzähler je Plattform-Version** ist auf den Fotos **nicht zu sehen**.
+- **Preisquellen oder Trennung zwischen geschätzt und belegt** sind auf den Fotos **nicht zu sehen**.
+- **Ausdrückliche Zustimmung vor der ersten KI-Auswertung** mit Nennung des Dienstes ist auf den Fotos **nicht zu sehen**.
+- **Hinweis zur Datenverarbeitung vor dem ersten Foto** ist auf den Fotos **nicht zu sehen**.
+- **Kündigung/Abo verwalten im Profil erklärt** ist auf den Fotos **nicht zu sehen**.
 
 ## Bezahlseite: ehrlich und klar? (Preis, Zeitraum, Testphase, Schließen, Wiederherstellen)
+Teilweise ehrlich, aber nicht klar genug.
+
 - **Preis:** auf `Verkaufsklar-7-bezahlseite.jpg` **nicht zu sehen**
 - **Zeitraum:** **nicht zu sehen**
 - **Testphase:** **nicht zu sehen**
 - **Schließen:** sichtbar, oben links als „X“
 - **Wiederherstellen:** sichtbar, unten als „Wiederherstellen“
 
-Urteil: **nicht ehrlich genug**, weil die wichtigsten Kaufdaten auf dem gezeigten Screen fehlen. Dazu kommt der Hinweis „Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.“, wodurch die Seite in diesem Zustand nicht kaufklar ist.
+Zusatzproblem: Auf `Verkaufsklar-7-bezahlseite.jpg` steht, dass die Abos gerade nicht geladen werden konnten. In diesem Zustand ist die Kaufseite besonders schwach, weil der Hauptteil der Pflichtangaben fehlt.
 
 ## Apple-Risiken (mögliche Ablehnungsgründe)
-- **Unklare Abo-Infos** auf `Verkaufsklar-7-bezahlseite.jpg`: Preis, Zeitraum und Testphase sind nicht sichtbar. Das ist ein Risiko für In-App-Kauf-Regeln.
-- **Missverständliche Handlung „Speichern und einstellen“** auf `Verkaufsklar-3-ergebnis.jpg`: könnte so wirken, als würde die App direkt auf Fremdplattformen veröffentlichen.
-- **Möglicherweise zu starke Behauptung im Ergebnis** auf `Verkaufsklar-3-ergebnis.jpg`: fester Preis plus „Sehr gut“, aber ohne sichtbare Absicherung, Quelle oder Unsicherheit. Das ist kein sicherer Ablehnungsgrund, aber ein Vertrauensrisiko.
-- **Fehlende sichtbare Zustimmung vor erster KI-Auswertung**: auf den gezeigten Fotos **nicht zu sehen**.
-- **Qualitätsmangel durch Sprachfehler** auf `Verkaufsklar-6-antworten.jpg`: kein harter Ablehnungsgrund allein, aber bei mehreren solchen Fehlern ein Review-Risiko.
+- **Abo-Angaben unvollständig** auf `Verkaufsklar-7-bezahlseite.jpg`: Preis, Zeitraum, Testphase und Abbuchungslogik sind nicht sichtbar. Das ist ein Risiko bei Apple-Regel **3.1.2**.
+- **Möglicherweise irreführende KI-Sicherheit** auf `Verkaufsklar-3-ergebnis.jpg`: sehr konkrete Produktangaben und „Sehr gut“ ohne sichtbare Unsicherheitsmarkierung oder Quelle.
+- **Fehlende ausdrückliche Einwilligung vor KI-Upload**: auf den gezeigten Fotos **nicht zu sehen**; das ist ein mögliches Risiko für **5.1.2(i)**.
+- **Sprachfehler in festen Vorlagen** auf `Verkaufsklar-6-antworten.jpg`: eher kein harter Ablehnungsgrund, aber ein Qualitätsmangel bei Review.
+- **Wochenabo-Risiko**: auf den Fotos **nicht zu sehen**, aber laut Steckbrief offen. Wenn ein Wochenabo als Hauptangebot erscheint, wäre das ein klares Problem.
 
 ## Was gut ist und bleiben soll (höchstens 3 Punkte)
-- **Klarer Nutzen in einem Satz** auf `Verkaufsklar-1-begruessung.jpg`: „Fotos rein, Inserat raus“ ist sofort verständlich.
-- **Guter Fokus auf deutsche Plattformen** auf `Verkaufsklar-2-plattformen.jpg`: Kleinanzeigen, Vinted und eBay sind passend für die Zielgruppe.
-- **Nützlicher Arbeitsbereich nach dem Inserat** auf `Verkaufsklar-4-heute.jpg` und `Verkaufsklar-5-inserate.jpg`: Status wie „Fertig“, „Online“, „Verkauft“ und nächste Schritte wirken praktisch.
+- `Verkaufsklar-4-heute.jpg` zeigt einen sinnvollen **Arbeitsbereich mit nächsten Schritten** statt nur KI-Text.
+- `Verkaufsklar-5-inserate.jpg` zeigt **klare Statusübersicht** mit „Fertig zum Einstellen“ und „Online“.
+- `Verkaufsklar-8-heute-dunkel.jpg` zeigt, dass **Dunkelmodus vorhanden** ist.
 
 ## Übertragbar auf andere Foto-KI-Apps (höchstens 3 Lehren)
-- **Kein KI-Ergebnis ohne sichtbare Unsicherheit:** Ein fester Wert ohne Spanne und Begründung schwächt Vertrauen.
-- **Paywall muss sofort alle Kaufdaten zeigen:** Preis, Zeitraum und Testphase dürfen nie fehlen.
-- **Hilfsfunktionen nach dem KI-Ergebnis sind wertvoll:** Verlauf, Status und nächste Schritte machen aus einer KI-Spielerei ein echtes Werkzeug.
+- Eine Foto-KI-App wirkt stärker, wenn sie **nach dem Ergebnis echte To-dos** zeigt, nicht nur Text.
+- **Vorlagen zum Kopieren** sind wertvoll, aber nur, wenn jede Formulierung sprachlich sauber ist.
+- Eine **Bezahlseite ohne sichtbaren Preis** zerstört Vertrauen sofort, auch wenn der Rest der App ordentlich wirkt.

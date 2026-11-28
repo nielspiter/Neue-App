@@ -161,6 +161,24 @@ public struct LayoutVariants: Sendable {
         case spotlight
     }
 
+    /// Aufbau der Zustimmungs-Seite vor dem ersten Foto und der Hinweis-Seite bei unbrauchbaren Fotos.
+    public enum Consent: Sendable {
+        /// Punkte als schlichte Liste.
+        case rows
+        /// Jeder Punkt in einer eigenen Karte.
+        case cards
+        /// Alle Punkte in einer gemeinsamen Karte mit Trennlinien.
+        case panel
+    }
+
+    /// Wo der Datenschutz-Satz an der Kamera steht.
+    public enum PrivacyLine: Sendable {
+        /// Klein unter dem Auslöser.
+        case belowShutter
+        /// Als Zeile oben unter dem Titel.
+        case belowTitle
+    }
+
     /// Der Moment, in dem das Foto ausgewertet wird.
     public enum Discovery: Sendable {
         /// Scan-Strahl über dem Foto.
@@ -200,6 +218,9 @@ public struct LayoutVariants: Sendable {
     public var discovery: Discovery
     public var captureFrame: CaptureFrame
     public var roadmap: Roadmap
+    /// `nil` = richtet sich nach dem Aufbau der Bezahlseite.
+    public var consent: Consent?
+    public var privacyLine: PrivacyLine
 
     public init(
         shell: Shell = .dock,
@@ -210,8 +231,12 @@ public struct LayoutVariants: Sendable {
         paywall: Paywall = .timeline,
         discovery: Discovery = .beam,
         captureFrame: CaptureFrame = .corners,
-        roadmap: Roadmap = .timeline
+        roadmap: Roadmap = .timeline,
+        consent: Consent? = nil,
+        privacyLine: PrivacyLine = .belowShutter
     ) {
+        self.consent = consent
+        self.privacyLine = privacyLine
         self.shell = shell
         self.onboardingProgress = onboardingProgress
         self.onboardingOptions = onboardingOptions
@@ -221,6 +246,16 @@ public struct LayoutVariants: Sendable {
         self.discovery = discovery
         self.captureFrame = captureFrame
         self.roadmap = roadmap
+    }
+
+    /// Aufbau der Zustimmungs-Seite: ausdrücklich gewählt oder passend zur Bezahlseite.
+    public var resolvedConsent: Consent {
+        if let consent { return consent }
+        switch paywall {
+        case .timeline: return .rows
+        case .comparison: return .cards
+        case .spotlight: return .panel
+        }
     }
 }
 
