@@ -94,6 +94,29 @@ def main():
             if len(group) > 60:
                 lines.append(f"- … und {len(group) - 60} weitere")
             lines.append("")
+        # Messwerte für docs/qualitaet/<App>/kennzahlen.md (zusammengeführt von scripts/qa_kennzahlen.py)
+        measured = {}
+        kz = app_dir / "kennzahlen.jsonl"
+        if kz.exists():
+            for line in kz.read_text().splitlines():
+                try:
+                    item = json.loads(line)
+                    measured.setdefault(item["name"], item["value"])
+                except (json.JSONDecodeError, KeyError):
+                    pass
+        size = app_dir / "appsize_kb"
+        details = [i.get("detail", "") for i in items]
+        rundgang = {
+            "stand": now, "absturze": kinds.get("absturz", 0), "befunde_hoch": counts.get("hoch", 0),
+            "befunde_mittel": counts.get("mittel", 0),
+            "kontrast_verstoesse": sum(1 for d in details if d.startswith("Kontrast") and "nearly" not in d),
+            "abgeschnitten_grosse_schrift": sum(1 for i in items if i.get("test") == "grosse-schrift"
+                                               and ("abgeschnitten" in i.get("detail", "") or "großer Schrift" in i.get("detail", ""))),
+            "ohne_beschriftung": sum(1 for d in details if d.startswith("Beschriftung fehlt")),
+            "app_groesse_mb": round(int(size.read_text().strip()) / 1024, 1) if size.exists() and size.read_text().strip().isdigit() else None,
+            **measured,
+        }
+        (shots_dir / "rundgang.json").write_text(json.dumps(rundgang, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         report = "\n".join(lines)
         (out / f"{app}.md").write_text(report, encoding="utf-8")
         (issues / f"{app}.md").write_text(

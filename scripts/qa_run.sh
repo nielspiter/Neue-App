@@ -53,9 +53,15 @@ rm -rf "$OUT/result.xcresult"
 TEST_RUNNER_QA_OUT="$OUT" xcodebuild test -project "$APP.xcodeproj" -scheme "${APP}Rundgang" \
   -destination "id=$SIM" -resultBundlePath "$OUT/result.xcresult" \
   -derivedDataPath "${RUNNER_TEMP:-/tmp}/qa-$APP" \
-  CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$OUT/xcodebuild.log" | grep -E "QA-BEFUND|Test Case|error:|\*\* TEST" || true
+  CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$OUT/xcodebuild.log" | grep -E "QA-BEFUND|QA-KENNZAHL|Test Case|error:|\*\* TEST" || true
 STATUS=${PIPESTATUS[0]}
 
+# Kennzahl App-Größe (Simulator-Debug-Bau; der App-Store-Bau ist kleiner, dient als Trend).
+APPDIR="${RUNNER_TEMP:-/tmp}/qa-$APP/Build/Products/Debug-iphonesimulator/$APP.app"
+[ -d "$APPDIR" ] && du -sk "$APPDIR" | awk '{print $1}' > "$OUT/appsize_kb"
+if [ ! -s "$OUT/kennzahlen.jsonl" ]; then
+  grep -o 'QA-KENNZAHL {.*}' "$OUT/xcodebuild.log" | sed 's/^QA-KENNZAHL //' > "$OUT/kennzahlen.jsonl" || true
+fi
 # Befunde auch aus dem Protokoll retten, falls der Simulator nicht in den Ordner schreiben durfte.
 if [ ! -s "$OUT/befunde.jsonl" ]; then
   grep -o 'QA-BEFUND {.*}' "$OUT/xcodebuild.log" | sed 's/^QA-BEFUND //' > "$OUT/befunde.jsonl" || true

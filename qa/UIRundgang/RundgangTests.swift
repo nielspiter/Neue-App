@@ -11,16 +11,31 @@ final class RundgangTests: XCTestCase {
 
     /// Fragebogen vom ersten Bildschirm bis zum Ende durchgehen.
     func test1Fragebogen() throws {
-        let app = launch(["-shotStage", "0"])
+        let launchStart = Date()
+        let app = launch(["-shotStage", "0"], settle: false)
+        // Kennzahl Startzeit: vom Startbefehl bis ein bedienbares Element sichtbar ist.
+        _ = app.buttons.firstMatch.waitForExistence(timeout: 20)
+        metric("startzeit_s", Date().timeIntervalSince(launchStart))
+        sleep(1)
+        let flowStart = Date()
+        var taps = 0
+        var reachedHome = false
         var unchanged = 0
         var last = ""
         for step in 0..<35 {
             guard ensureRunning(app, test: "fragebogen", step: step) else { return }
+            if !reachedHome, isHome(app) {
+                // Kennzahlen: Tipps und Zeit vom ersten Öffnen bis zum Hauptbereich (Fragebogen fertig).
+                reachedHome = true
+                metric("tipps_bis_hauptbereich", Double(taps))
+                metric("zeit_bis_hauptbereich_s", Date().timeIntervalSince(flowStart))
+            }
             let screen = observe(app, test: "fragebogen", auditLimit: 10)
             unchanged = (screen == last) ? unchanged + 1 : 0
             last = screen
             if unchanged >= 4 { break }
             let buttons = candidates(app)
+            if reachedHome { break }
             if let next = buttons.first(where: { isContinue($0.label) && $0.enabled }) {
                 tap(app, next)
             } else if let option = buttons.first(where: { $0.enabled && !isBack($0.label) && !isDangerous($0.label) }) {
@@ -28,6 +43,11 @@ final class RundgangTests: XCTestCase {
             } else {
                 break
             }
+            taps += 1
+        }
+        if !reachedHome {
+            record(test: "fragebogen", kind: "ablauf", severity: "mittel",
+                   detail: "Roboter hat den Hauptbereich nach \(taps) Tipps nicht erreicht (Fragebogen endet nicht eindeutig).")
         }
         _ = ensureRunning(app, test: "fragebogen", step: 99)
     }
@@ -108,7 +128,7 @@ final class RundgangTests: XCTestCase {
     private var audits = 0
     private var shotCounter = 0
 
-    private func launch(_ arguments: [String]) -> XCUIApplication {
+    private func launch(_ arguments: [String], settle: Bool = true) -> XCUIApplication {
         if storeSession == nil, let session = try? SKTestSession(configurationFileNamed: "qa") {
             session.disableDialogs = true
             session.clearTransactions()
@@ -121,7 +141,7 @@ final class RundgangTests: XCTestCase {
         app.launch()
         path = []
         _ = app.wait(for: .runningForeground, timeout: 15)
-        sleep(2)
+        if settle { sleep(2) }
         return app
     }
 
@@ -262,6 +282,14 @@ final class RundgangTests: XCTestCase {
         usleep(700_000)
     }
 
+    /// Hauptbereich erreicht: unten eine Menüleiste mit mindestens drei Knöpfen nebeneinander.
+    private func isHome(_ app: XCUIApplication) -> Bool {
+        let height = app.frame.height
+        let bar = candidates(app).filter { $0.frame.minY > height * 0.82 }
+        let rows = Set(bar.map { Int($0.frame.midY / 30) })
+        return bar.count >= 3 && rows.count <= 2
+    }
+
     private func isContinue(_ label: String) -> Bool {
         let l = label.lowercased()
         return ["weiter", "los geht", "loslegen", "starten", "fertig", "next", "continue", "get started", "let's go",
@@ -341,6 +369,20 @@ final class RundgangTests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         try? shot.pngRepresentation.write(to: outDir.appendingPathComponent("\(name).png"))
+    }
+
+    /// Messwert für docs/qualitaet/<App>/kennzahlen.md (Zeile in kennzahlen.jsonl).
+    private func metric(_ name: String, _ value: Double) {
+        let line = "{\"name\":\"\(name)\",\"value\":\(String(format: "%.2f", value))}\n"
+        print("QA-KENNZAHL \(line)", terminator: "")
+        let file = outDir.appendingPathComponent("kennzahlen.jsonl")
+        if let handle = try? FileHandle(forWritingTo: file) {
+            handle.seekToEndOfFile()
+            handle.write(Data(line.utf8))
+            try? handle.close()
+        } else {
+            try? Data(line.utf8).write(to: file)
+        }
     }
 
     private func record(test: String, kind: String, severity: String, screen: String = "", detail: String) {

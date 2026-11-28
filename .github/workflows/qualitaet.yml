@@ -86,6 +86,8 @@ jobs:
             qa-out/${{ matrix.app }}/attachments/
             qa-out/${{ matrix.app }}/befunde.jsonl
             qa-out/${{ matrix.app }}/status
+            qa-out/${{ matrix.app }}/kennzahlen.jsonl
+            qa-out/${{ matrix.app }}/appsize_kb
             qa-out/${{ matrix.app }}/xcodebuild.log
           if-no-files-found: warn
 
@@ -105,6 +107,7 @@ jobs:
           for d in qa-in/qa-*; do [ -d "$d" ] && mv "$d" "qa-in/${d#qa-in/qa-}"; done
           pip install --quiet pillow
           python3 scripts/qa_report.py qa-in . qa-issues
+          python3 scripts/qa_kennzahlen.py . || true
           cat qa-issues/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
       - name: Aufgaben je App aktualisieren
         env:

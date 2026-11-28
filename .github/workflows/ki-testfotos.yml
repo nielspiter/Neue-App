@@ -30,29 +30,13 @@ permissions:
 jobs:
   pruefen:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 100
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Welche Rezepte?
-        id: pick
-        env:
-          INPUT: ${{ github.event.inputs.recipes }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          list=""
-          if [ -n "${INPUT:-}" ]; then list="$INPUT"
-          elif [ -n "${BEFORE:-}" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
-            changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
-            if ! echo "$changed" | grep -qE '^(qa/testfotos/|scripts/qa_ki_eval\.py|\.github/workflows/ki-testfotos\.yml|proxy/src/recipes/(types|shared))'; then
-              list=$(echo "$changed" | grep -oE '^proxy/src/recipes/[a-z_]+\.ts$' | sed 's#.*/##; s#\.ts$##' | tr '\n' ' ')
-            fi
-          fi
-          echo "recipes=$list" >> "$GITHUB_OUTPUT"
-          echo "Geprüft: ${list:-alle}"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -68,10 +52,17 @@ jobs:
       - name: Testfotos auswerten
         run: |
           pip install --quiet pillow
-          python3 scripts/qa_ki_eval.py . ${{ steps.pick.outputs.recipes }}
+          python3 scripts/qa_ki_eval.py . --before "$BEFORE" $INPUT
+        env:
+          BEFORE: ${{ github.event.before }}
+          INPUT: ${{ github.event.inputs.recipes }}
+      - name: Kennzahlen zusammenführen
+        if: always()
+        run: |
+          python3 scripts/qa_kennzahlen.py . || true
           [ -f docs/qualitaet/ki-auswertung.md ] && cat docs/qualitaet/ki-auswertung.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Aufgabe aktualisieren
-        if: hashFiles('ki-issue.md') != ''
+        if: always() && hashFiles('ki-issue.md') != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -87,6 +78,7 @@ jobs:
             else gh issue close "$num" --comment "Alle Testfotos bestanden." 2>/dev/null || true; fi
           fi
       - name: Bericht ins Repo legen
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -16,6 +16,25 @@ const env: Env = {
   ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
 };
 
+// Token-Zählung für die Kennzahl „Kosten je Auswertung“: Antworten des KI-Dienstes mitlesen (nur Zahlen, keine Inhalte).
+let lastUsage: { input: number; output: number; model: string } | null = null;
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (input: any, init?: any) => {
+  const response = await originalFetch(input, init);
+  const url = typeof input === "string" ? input : input?.url ?? String(input);
+  if (url.includes("api.openai.com") && response.ok) {
+    try {
+      const data = await response.clone().json();
+      if (data?.usage) {
+        lastUsage = { input: data.usage.input_tokens ?? 0, output: data.usage.output_tokens ?? 0, model: data.model ?? "" };
+      }
+    } catch {
+      // keine JSON-Antwort, nichts zu zählen
+    }
+  }
+  return response;
+};
+
 const port = Number(process.env.PORT || 8787);
 createServer(async (req, res) => {
   const chunks: Buffer[] = [];
@@ -26,7 +45,10 @@ createServer(async (req, res) => {
     headers: req.headers as Record<string, string>,
     body: req.method === "GET" || req.method === "HEAD" ? undefined : body,
   });
+  lastUsage = null;
   const response = await worker.fetch(request, env);
-  res.writeHead(response.status, Object.fromEntries(response.headers));
+  const headers = Object.fromEntries(response.headers);
+  if (lastUsage) headers["x-qa-usage"] = JSON.stringify(lastUsage);
+  res.writeHead(response.status, headers);
   res.end(Buffer.from(await response.arrayBuffer()));
 }).listen(port, "127.0.0.1", () => console.log(`Proxy lokal auf Port ${port} (${env.PROVIDER}, ${env.OPENAI_MODEL})`));
