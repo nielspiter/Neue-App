@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Black worn leather jacket detail 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Black_worn_leather_jacket_detail_1.jpg/1280px-Black_worn_leather_jacket_detail_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Schwarze Lederjacke",
+   "brand": "",
+   "category": "Jacke",
+   "size": "",
+   "color": "Schwarz",
+   "material": "Leder",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt gut; durch das dunkle Bild sind Details und mögliche Abnutzung nur eingeschränkt beurteilbar."
+  },
+  "price": {
+   "low": 20,
+   "typical": 35,
+   "high": 60,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 25,
+    "typical": 35,
+    "high": 60,
+    "sell_days": 14,
+    "note": "Passt gut zu Fashion-Käufern, die Lederjacken gezielt suchen."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 20,
+    "typical": 30,
+    "high": 50,
+    "sell_days": 21,
+    "note": "Gut für lokale Abholung, aber oft mit mehr Preisverhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 20,
+    "typical": 35,
+    "high": 60,
+    "sell_days": 28,
+    "note": "Sinnvoll, wenn die Jacke eine gefragte Passform oder Marke hätte; hier eher neutral."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Schwarze Lederjacke M",
+   "description": "Schwarze Lederjacke in der auf den Fotos erkennbaren Ausführung. Die Größe ist auf den Bildern nicht lesbar, bitte den Fotos entnehmen. Material wirkt wie Leder. Zustand insgesamt gut, keine sichtbaren Flaws erkennbar; wegen des dunklen Fotos sind Details nur eingeschränkt beurteilbar. Privatverkauf.",
+   "hashtags": [
+    "lederjacke",
+    "schwarz",
+    "jacke",
+    "vintage",
+    "mode"
+   ]
+  },
+  "tips": [
+   "Ein helleres Tageslichtfoto von Vorder- und Rückseite erhöht die Nachfrage.",
+   "Ein Foto vom Etikett oder der Größe verbessert die Preisfindung.",
+   "Geruch und Staub vor dem Einstellen entfernen, damit sie hochwertiger wirkt."
+  ],
+  "search_query": "schwarze Lederjacke",
+  "note": "Marke, Größe und genaue Abnutzung sind auf dem dunklen Foto nicht erkennbar."
+ }
+}

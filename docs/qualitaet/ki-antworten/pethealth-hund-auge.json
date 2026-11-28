@@ -10,53 +10,54 @@
   "species_seen": "dog",
   "area_seen": "eye",
   "photo_quality": "good",
-  "urgency": "watch",
-  "urgency_reason": "Ich sehe keine klare akute Augenverletzung oder starke Rötung, aber ein Auge wirkt etwas getrübt und sollte beobachtet werden.",
-  "headline": "Beide Augen wirken etwas trüb im Foto",
+  "urgency": "soon",
+  "urgency_reason": "Die Augen wirken leicht getrübt, aber ich sehe keine klare akute Verletzung oder starke Rötung.",
+  "headline": "Beide Augen wirken leicht trüb",
   "observations": [
-   "Ich sehe einen Hund aus der Nähe, vor allem Kopf und Augen.",
-   "In beiden Augen ist ein heller Reflex und eine leichte Trübung zu sehen.",
-   "Die Augenlider wirken nicht stark geschwollen.",
-   "Ich sehe keinen klaren Ausfluss oder eine offene Verletzung."
+   "Zu sehen ist das Gesicht eines Hundes in Nahaufnahme.",
+   "Beide Augen wirken etwas milchig oder getrübt, besonders im sichtbaren Licht.",
+   "Ich sehe keine starke Rötung, keine deutliche Schwellung und kein klares Ausflussbild.",
+   "Die Augen sind offen und der Hund wirkt auf dem Foto nicht stark schmerzhaft."
   ],
   "possible_causes": [
    {
-    "name": "Foto-Reflex oder Spiegelung",
-    "likelihood": "likely",
-    "explanation": "Der helle Bereich kann vom Licht oder von der Aufnahme kommen."
+    "name": "Altersbedingte Linsentrübung",
+    "likelihood": "possible",
+    "explanation": "Eine leichte Trübung beider Augen kann bei älteren Hunden vorkommen."
    },
    {
-    "name": "Altersveränderung der Linse",
+    "name": "Hornhaut- oder Linsenveränderung",
     "likelihood": "possible",
-    "explanation": "Eine milde Trübung kann bei älteren Hunden vorkommen."
+    "explanation": "Trübung kann auch von Veränderungen an Hornhaut oder Linse kommen."
    },
    {
-    "name": "Reizung oder frühe Augenkrankheit",
-    "likelihood": "possible",
-    "explanation": "Wenn die Trübung echt ist, könnte das Auge gereizt oder krank sein."
+    "name": "Fotoreflex oder Spiegelung",
+    "likelihood": "less_likely",
+    "explanation": "Ein Teil der Helligkeit könnte auch durch Licht und Spiegelung entstehen."
    }
   ],
   "warning_signs": [
-   "Das Auge bleibt geschlossen oder wird zusammengekniffen.",
-   "Das Auge wird plötzlich deutlich trüb oder blau-weiß.",
-   "Du siehst Rötung, Ausfluss oder dein Hund reibt am Auge.",
-   "Dein Hund wirkt schmerzhaft oder orientierungslos."
+   "Das Auge wird geschlossen oder dein Hund kneift es zu.",
+   "Das Auge wird schnell röter, blauer oder deutlich trüber.",
+   "Es kommt Ausfluss, Schmerzen oder Reiben am Auge dazu.",
+   "Dein Hund sieht unsicher, stößt an oder wirkt plötzlich schlechter sehend."
   ],
   "until_vet": [
-   "Mach morgen noch ein Foto bei hellem Licht aus gleicher Nähe.",
-   "Beobachte, ob dein Hund an den Augen reibt oder blinzelt.",
-   "Halte ihn ruhig und verhindere Kratzen am Auge."
+   "Beobachte, ob sich die Trübung verändert.",
+   "Mache in den nächsten Tagen ein weiteres Foto im gleichen Licht.",
+   "Achte darauf, ob dein Hund mit dem Auge blinzelt oder es reibt.",
+   "Halte ihn ruhig und verhindere Reiben am Auge."
   ],
   "vet_questions": [
-   "Seit wann wirkt die Trübung da?",
-   "Ist die Trübung in beiden Augen gleich?",
-   "Soll das Auge auf Linse, Hornhaut und Druck geprüft werden?"
+   "Seit wann ist die Trübung da und ist sie beidseits gleich?",
+   "Soll das Auge auf Linsentrübung, Hornhaut oder Augendruck geprüft werden?",
+   "Ist die Sehkraft noch normal?"
   ],
-  "follow_up_days": 3,
+  "follow_up_days": 7,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Das Foto zeigt nur den Kopf; die Beurteilung der Trübung ist aus einem Bild begrenzt."
+  "note": "Ich beurteile nur die sichtbaren Augen auf einem Nahfoto; der Augenspiegel kann die Wirkung verstärken."
  }
 }

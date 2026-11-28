@@ -1,0 +1,22 @@
+{
+ "app": "Kartenwert",
+ "recipe": "cards",
+ "stand": "2026-11-28 18:33 UTC",
+ "erkennungsrate": 0.643,
+ "faelle_positiv": 14,
+ "fehlfoto_ablehnung": 0.833,
+ "faelle_negativ": 6,
+ "dauer_mittel_s": 3.0,
+ "dauer_max_s": 3.8,
+ "tokens_ein_mittel": 2032,
+ "tokens_aus_mittel": 481,
+ "kosten_cent_mittel": 0.35,
+ "wiederholbarkeit": {
+  "same": 5,
+  "of": 5,
+  "max_spread": 5.0,
+  "problems": [
+   "Wiederholung: Zahlen streuen bis 500%"
+  ]
+ }
+}

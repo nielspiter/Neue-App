@@ -1,0 +1,22 @@
+{
+ "foto": {
+  "title": "File:Soup Bowl MET DP258773.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Soup_Bowl_MET_DP258773.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Soup_Bowl_MET_DP258773.jpg/1280px-Soup_Bowl_MET_DP258773.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food": false,
+  "meal_name": "Leerer Teller",
+  "items": [],
+  "total": {
+   "kcal": 0,
+   "protein_g": 0,
+   "carbs_g": 0,
+   "fat_g": 0
+  },
+  "confidence": "high",
+  "gain_tip": "Füge eine Scheibe Vollkornbrot mit Käse hinzu: +180 kcal, +9 g Protein.",
+  "note": ""
+ }
+}

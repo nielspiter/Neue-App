@@ -1,0 +1,48 @@
+{
+ "foto": {
+  "title": "File:Spelende hond van Engelsen (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Spelende_hond_van_Engelsen_%282%29.jpg/1280px-Spelende_hond_van_Engelsen_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_home_issue": false,
+  "issue": {
+   "title": "Außenstehende Skulptur im Park",
+   "category": "other",
+   "summary": "Auf dem Bild ist eine Skulptur auf einem Sockel im Freien zu sehen, keine typische Haushaltsstörung oder Gebäudeschadstelle. Es ist kein klarer Schaden an einer Wohnimmobilie erkennbar.",
+   "likely_cause": "Nicht zutreffend; das Foto zeigt ein Kunstobjekt im öffentlichen Außenbereich."
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "",
+  "pro_cost": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "pro_hours": 0,
+  "cost_parts": [],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "",
+  "questions_for_pro": [],
+  "confidence": "high",
+  "note": "Das Foto zeigt keinen erkennbaren Haus- oder Gebäudeschaden, sondern eine Skulptur im Außenbereich."
+ }
+}

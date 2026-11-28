@@ -69,16 +69,25 @@ public struct PaywallView: View {
     }
 
     private var purchases: Purchases { core.purchases }
-    private var selected: Product? {
-        if let selectedID, let chosen = purchases.products.first(where: { $0.id == selectedID }) { return chosen }
+    private var selected: PlanOffer? {
+        if let selectedID, let chosen = offers.first(where: { $0.id == selectedID }) { return chosen }
         // Reihenfolge Jahr, Monat, Woche: Ein Wochenabo ist nie vorausgewählt, wenn es ein anderes gibt.
-        return orderedProducts.first
+        return offers.first
     }
-    private var selectedTrialDays: Int { selected.map { purchases.trialDays(for: $0) } ?? 0 }
+    private var selectedTrialDays: Int { selected?.trialDays ?? 0 }
     /// Längster Gratis-Test unter den angebotenen Abos (für die Zeitleiste).
-    private var bestTrialDays: Int { purchases.products.map { purchases.trialDays(for: $0) }.max() ?? 0 }
-    private var orderedProducts: [Product] {
-        [purchases.yearly, purchases.monthly, purchases.weekly].compactMap { $0 }
+    private var bestTrialDays: Int { offers.map { $0.trialDays }.max() ?? 0 }
+    /// Nur für automatische Bildschirmfotos (`-showPaywall YES`): Lädt Apple im Simulator keine Abos,
+    /// zeigt die Seite Beispielpreise, damit Aufbau, Vorauswahl und Preisangaben prüfbar sind.
+    private var showsSamplePrices: Bool {
+        purchases.products.isEmpty && !purchases.isLoading && UserDefaults.standard.bool(forKey: "showPaywall")
+    }
+    /// Angebote in der Reihenfolge Jahr, Monat, Woche.
+    private var offers: [PlanOffer] {
+        if showsSamplePrices { return PlanOffer.samples(for: purchases.config) }
+        return [purchases.yearly, purchases.monthly, purchases.weekly].compactMap { $0 }.map { product in
+            PlanOffer(product: product, isYearly: product.id == purchases.config.yearlyID, trialDays: purchases.trialDays(for: product))
+        }
     }
 
     public var body: some View {
@@ -97,9 +106,15 @@ public struct PaywallView: View {
                         plans(sideBySide: false)
                         if bestTrialDays > 0 { trialNote }
                     case .spotlight:
-                        spotlightHeader
-                        benefitTiles
-                        plans(sideBySide: true)
+                        // Kopf, Vorteile und Abo-Anordnung richten sich nach Knopfform und Menüleiste der App,
+                        // damit Apps mit derselben Variante trotzdem verschieden aussehen.
+                        spotlightTop
+                        if theme.layout.shell == .floating {
+                            Card { benefitList }
+                        } else {
+                            benefitTiles
+                        }
+                        plans(sideBySide: theme.layout.shell != .classic)
                         if bestTrialDays > 0 { trialNote }
                     }
                 }
@@ -161,6 +176,57 @@ public struct PaywallView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    @ViewBuilder
+    private var spotlightTop: some View {
+        switch theme.buttonShape {
+        case .capsule: spotlightHeader
+        case .rounded: spotlightMedallion
+        case .block: spotlightBand
+        }
+    }
+
+    /// Rundes Zeichen mit zwei zarten Ringen.
+    private var spotlightMedallion: some View {
+        VStack(spacing: 18) {
+            ZStack {
+                Circle().fill(theme.accent.opacity(0.10)).frame(width: 152, height: 152)
+                Circle().fill(theme.accent.opacity(0.18)).frame(width: 114, height: 114)
+                Image(systemName: content.symbol)
+                    .font(.system(size: 34, weight: .bold))
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 80, height: 80)
+                    .background(theme.actionFill, in: Circle())
+            }
+            .padding(.top, 44)
+            headlineTexts
+        }
+    }
+
+    /// Sachlicher Kopf: kleines Zeichen, Linie, Überschrift linksbündig.
+    private var spotlightBand: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Image(systemName: content.symbol)
+                    .font(.title2.weight(.bold))
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 52, height: 52)
+                    .background(theme.actionFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                Rectangle().fill(theme.accent).frame(height: 4)
+            }
+            Text(content.headline)
+                .font(theme.heading(.title))
+                .fixedSize(horizontal: false, vertical: true)
+            if let subheadline = content.subheadline {
+                Text(subheadline)
+                    .font(theme.font(.body))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 64)
     }
 
     private var spotlightHeader: some View {
@@ -288,7 +354,7 @@ public struct PaywallView: View {
 
     @ViewBuilder
     private func plans(sideBySide: Bool) -> some View {
-        if purchases.products.isEmpty {
+        if offers.isEmpty {
             VStack(spacing: 12) {
                 if purchases.isLoading {
                     ProgressView().padding()
@@ -310,29 +376,19 @@ public struct PaywallView: View {
             .frame(maxWidth: .infinity)
         } else if sideBySide {
             HStack(alignment: .top, spacing: 10) {
-                ForEach(orderedProducts, id: \.id) { product in
-                    PlanTile(
-                        product: product,
-                        isYearly: product.id == purchases.config.yearlyID,
-                        selected: product.id == selected?.id,
-                        trialDays: purchases.trialDays(for: product)
-                    ) {
+                ForEach(offers) { offer in
+                    PlanTile(offer: offer, selected: offer.id == selected?.id) {
                         Haptics.tick()
-                        selectedID = product.id
+                        selectedID = offer.id
                     }
                 }
             }
         } else {
             VStack(spacing: 10) {
-                ForEach(orderedProducts, id: \.id) { product in
-                    PlanRow(
-                        product: product,
-                        isYearly: product.id == purchases.config.yearlyID,
-                        selected: product.id == selected?.id,
-                        trialDays: purchases.trialDays(for: product)
-                    ) {
+                ForEach(offers) { offer in
+                    PlanRow(offer: offer, selected: offer.id == selected?.id) {
                         Haptics.tick()
-                        selectedID = product.id
+                        selectedID = offer.id
                     }
                 }
             }
@@ -352,7 +408,7 @@ public struct PaywallView: View {
                         Text(selectedTrialDays > 0 ? L("paywall.cta.trial", selectedTrialDays) : L("paywall.cta.start"))
                         if let selected {
                             Text(L(selectedTrialDays > 0 ? "paywall.cta.then" : "paywall.cta.price",
-                                   selected.displayPrice, PlanRow.periodName(selected)))
+                                   selected.price, selected.period))
                                 .font(theme.font(.caption, weight: .medium))
                                 .opacity(0.9)
                         }
@@ -364,7 +420,7 @@ public struct PaywallView: View {
             .disabled(selected == nil || isPurchasing)
 
             if let selected {
-                Text(finePrint(for: selected))
+                Text(showsSamplePrices ? L("paywall.fine.sample") + " " + finePrint(for: selected) : finePrint(for: selected))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -385,19 +441,20 @@ public struct PaywallView: View {
         .background(.bar)
     }
 
-    private func finePrint(for product: Product) -> String {
-        let period = PlanRow.periodName(product)
-        if selectedTrialDays > 0 {
-            let chargeDay = Calendar.current.date(byAdding: .day, value: selectedTrialDays, to: .now) ?? .now
-            return L("paywall.fine.trialDate", selectedTrialDays, chargeDay.formatted(date: .long, time: .omitted),
-                     product.displayPrice, period)
+    private func finePrint(for offer: PlanOffer) -> String {
+        if offer.trialDays > 0 {
+            let today = CoreClock.now
+            let chargeDay = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: today) ?? today
+            return L("paywall.fine.trialDate", offer.trialDays, chargeDay.formatted(date: .long, time: .omitted),
+                     offer.price, offer.period)
         }
-        return L("paywall.fine.plain", product.displayPrice, period)
+        return L("paywall.fine.plain", offer.price, offer.period)
     }
 
     private func buy() async {
-        guard let product = selected else { return }
-        let trial = purchases.trialDays(for: product)
+        // Beispielpreise (nur Bildschirmfotos) lassen sich nicht kaufen.
+        guard let offer = selected, let product = offer.product else { return }
+        let trial = offer.trialDays
         isPurchasing = true
         defer { isPurchasing = false }
         do {
@@ -429,13 +486,42 @@ public struct PaywallView: View {
     }
 }
 
-struct PlanRow: View {
-    @Environment(\.theme) private var theme
-    let product: Product
-    let isYearly: Bool
-    let selected: Bool
+/// Ein Abo, so wie es auf der Bezahlseite steht. Kommt von Apple (`product`) oder ist, nur für
+/// automatische Bildschirmfotos, ein Beispiel ohne Kaufmöglichkeit.
+struct PlanOffer: Identifiable {
+    let id: String
+    let title: String
+    /// Betrag, den Apple abbucht, fertig formatiert.
+    let price: String
+    /// "Jahr", "Monat", "Woche".
+    let period: String
+    /// Nur beim Jahresabo: Preis auf eine Woche umgerechnet, zum Vergleichen.
+    let weeklyEquivalent: String?
     let trialDays: Int
-    let action: () -> Void
+    let isYearly: Bool
+    let product: Product?
+
+    init(product: Product, isYearly: Bool, trialDays: Int) {
+        id = product.id
+        title = Self.title(product)
+        price = product.displayPrice
+        period = Self.periodName(product)
+        weeklyEquivalent = isYearly ? Self.weeklyEquivalent(product) : nil
+        self.trialDays = trialDays
+        self.isYearly = isYearly
+        self.product = product
+    }
+
+    init(id: String, title: String, price: String, period: String, weeklyEquivalent: String?, trialDays: Int, isYearly: Bool) {
+        self.id = id
+        self.title = title
+        self.price = price
+        self.period = period
+        self.weeklyEquivalent = weeklyEquivalent
+        self.trialDays = trialDays
+        self.isYearly = isYearly
+        self.product = nil
+    }
 
     static func periodName(_ product: Product) -> String {
         guard let period = product.subscription?.subscriptionPeriod else { return "" }
@@ -463,6 +549,36 @@ struct PlanRow: View {
         (product.price / 52).formatted(product.priceFormatStyle)
     }
 
+    /// Beispielpreise für Bildschirmfotos: dieselben Abo-Arten, die die App anbietet.
+    static func samples(for config: SubscriptionConfig) -> [PlanOffer] {
+        func money(_ amount: Double) -> String {
+            amount.formatted(.currency(code: "EUR"))
+        }
+        var result = [PlanOffer(
+            id: config.yearlyID, title: L("plan.yearly"), price: money(29.99), period: L("period.year"),
+            weeklyEquivalent: money(29.99 / 52), trialDays: 3, isYearly: true
+        )]
+        if let monthly = config.monthlyID {
+            result.append(PlanOffer(id: monthly, title: L("plan.monthly"), price: money(4.99), period: L("period.month"),
+                                    weeklyEquivalent: nil, trialDays: 0, isYearly: false))
+        }
+        if let weekly = config.weeklyID {
+            result.append(PlanOffer(id: weekly, title: L("plan.weekly"), price: money(2.99), period: L("period.week"),
+                                    weeklyEquivalent: nil, trialDays: 0, isYearly: false))
+        }
+        return result
+    }
+}
+
+struct PlanRow: View {
+    @Environment(\.theme) private var theme
+    let offer: PlanOffer
+    let selected: Bool
+    let action: () -> Void
+
+    private var isYearly: Bool { offer.isYearly }
+    private var trialDays: Int { offer.trialDays }
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
@@ -471,7 +587,7 @@ struct PlanRow: View {
                     .foregroundStyle(selected ? theme.accent : .secondary)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
-                        Text(Self.title(product)).font(theme.font(.headline, weight: .semibold))
+                        Text(offer.title).font(theme.font(.headline, weight: .semibold))
                         if isYearly {
                             Text(L("plan.best"))
                                 .font(.caption2.weight(.bold))
@@ -483,14 +599,14 @@ struct PlanRow: View {
                     }
                     if trialDays > 0 {
                         Text(L("plan.trialNote", trialDays)).font(.subheadline).foregroundStyle(theme.accent)
-                    } else if isYearly {
-                        Text(L("plan.perWeek", Self.weeklyEquivalent(product))).font(.subheadline).foregroundStyle(.secondary)
+                    } else if let perWeek = offer.weeklyEquivalent {
+                        Text(L("plan.perWeek", perWeek)).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(product.displayPrice).font(theme.font(.headline, weight: .bold)).monospacedDigit()
-                    Text(L("plan.per", Self.periodName(product))).font(.caption).foregroundStyle(.secondary)
+                    Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
+                    Text(L("plan.per", offer.period)).font(.caption).foregroundStyle(.secondary)
                 }
             }
             .foregroundStyle(.primary)
@@ -505,11 +621,12 @@ struct PlanRow: View {
 /// Abo als hohe Kachel (für die Variante mit Abos nebeneinander).
 struct PlanTile: View {
     @Environment(\.theme) private var theme
-    let product: Product
-    let isYearly: Bool
+    let offer: PlanOffer
     let selected: Bool
-    let trialDays: Int
     let action: () -> Void
+
+    private var isYearly: Bool { offer.isYearly }
+    private var trialDays: Int { offer.trialDays }
 
     var body: some View {
         Button(action: action) {
@@ -522,16 +639,16 @@ struct PlanTile: View {
                     .background(isYearly ? theme.actionFill : AnyShapeStyle(Color.clear), in: Capsule())
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(PlanRow.title(product))
+                Text(offer.title)
                     .font(theme.font(.subheadline, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Text(product.displayPrice)
+                Text(offer.price)
                     .font(theme.font(.title3, weight: .bold))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text(L("plan.per", PlanRow.periodName(product)))
+                Text(L("plan.per", offer.period))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(trialDays > 0 ? L("plan.trialShort", trialDays) : " ")

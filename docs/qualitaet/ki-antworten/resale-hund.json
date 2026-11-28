@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Spelende hond van Engelsen (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Spelende_hond_van_Engelsen_%282%29.jpg/1280px-Spelende_hond_van_Engelsen_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "Steinskulptur Tierfigur auf Sockel",
+   "brand": "",
+   "category": "Dekoration / Skulptur",
+   "size": "",
+   "color": "Grau",
+   "material": "Stein",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand wirkt insgesamt ordentlich; keine klar erkennbaren Beschädigungen im Foto, kleine Abnutzungen durch Witterung sind möglich, aber nicht sicher beurteilbar."
+  },
+  "price": {
+   "low": 50,
+   "typical": 120,
+   "high": 250,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Für solche Garten- oder Deko-Skulpturen kaum geeignet."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 50,
+    "typical": 120,
+    "high": 250,
+    "sell_days": 45,
+    "note": "Lokale Abholung passt gut wegen Gewicht und Größe."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 60,
+    "typical": 130,
+    "high": 280,
+    "sell_days": 60,
+    "note": "Kann Käufer für Deko- oder Gartenskulpturen erreichen, aber Versand ist schwierig."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Steinskulptur Tierfigur auf Sockel",
+   "description": "Steinskulptur Tierfigur auf Sockel, grau. Das genaue Motiv und der Hersteller sind nicht erkennbar. Zustand gebraucht, keine klaren Schäden auf dem Foto sichtbar; eventuelle witterungsbedingte Gebrauchsspuren bitte dem Bild entnehmen. Privatverkauf.",
+   "hashtags": [
+    "Steinskulptur",
+    "Tierfigur",
+    "Gartendeko",
+    "Sockel",
+    "Stein"
+   ]
+  },
+  "tips": [
+   "Mit Maßangaben und mehreren Detailfotos einstellen, vor allem von Oberfläche und Sockel.",
+   "Nur als Abholung anbieten, das erhöht die Verkaufschancen bei dem Gewicht.",
+   "Im Frühjahr und Sommer inserieren, dann ist die Nachfrage nach Gartendeko meist höher."
+  ],
+  "search_query": "Steinskulptur Tierfigur",
+  "note": "Ohne erkennbares Material-Label oder Hersteller ist die Preisrange nur grob schätzbar."
+ }
+}

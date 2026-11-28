@@ -1,0 +1,100 @@
+{
+ "foto": {
+  "title": "File:Coal Chute and Rotten Window Frame. - geograph.org.uk - 397177.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coal_Chute_and_Rotten_Window_Frame._-_geograph.org.uk_-_397177.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Coal_Chute_and_Rotten_Window_Frame._-_geograph.org.uk_-_397177.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Beschädigtes/fehlendes Fensterelement in Außenwand",
+   "category": "doors_windows",
+   "summary": "Zu sehen ist ein stark beschädigtes bzw. teilweise fehlendes Fenster mit offenem Durchbruch in einer Außenwand. Der Rahmen wirkt verwittert, und die Verglasung ist nicht intakt bzw. nicht vollständig vorhanden.",
+   "likely_cause": "Vermutlich jahrzehntelange Witterung, Fäulnis/Verzug des Holzrahmens und mögliche frühere Beschädigung oder fehlende Instandhaltung."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Es kann weiter Wasser, Wind und Schmutz eindringen, und der Schaden an Rahmen, Mauerwerk und Innenraum kann sich vergrößern.",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [
+    "Den Bereich innen und außen sichern, damit niemand an die offene Stelle gelangt.",
+    "Falls noch lose Glassplitter vorhanden sind, nur mit dicken Handschuhen und Vorsicht entfernen.",
+    "Die Öffnung provisorisch mit Folie oder einer stabilen Platte gegen Wetter verschließen, ohne in tragende Teile einzugreifen."
+   ],
+   "warning": "Offene und beschädigte Fenster können Verletzungs- und Wetterschäden verursachen."
+  },
+  "trade": "Fensterbauer",
+  "pro_cost": {
+   "low": 450,
+   "typical": 1200,
+   "high": 3500,
+   "currency": "EUR"
+  },
+  "pro_hours": 4,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose",
+    "low": 50,
+    "high": 120
+   },
+   {
+    "label": "Ausbau/Entsorgung Altmaterial",
+    "low": 80,
+    "high": 250
+   },
+   {
+    "label": "Reparatur oder Teilerneuerung von Rahmen und Verglasung",
+    "low": 200,
+    "high": 900
+   },
+   {
+    "label": "Material und Kleinmaterial",
+    "low": 120,
+    "high": 2230
+   }
+  ],
+  "diy": {
+   "verdict": "hard",
+   "cost_low": 80,
+   "cost_high": 350,
+   "minutes": 240,
+   "tools": [
+    "Schraubendreher",
+    "Akkuschrauber",
+    "Cuttermesser",
+    "Handschuhe",
+    "Maßband",
+    "Folie oder Sperrholzplatte",
+    "Dichtband oder wetterfeste Abdichtung"
+   ],
+   "materials": [
+    "Baufolie oder Holzplatte zur Notabdeckung",
+    "Schrauben",
+    "Dichtband/Silikon für außen geeignet"
+   ],
+   "steps": [
+    "Erst die Öffnung sichern und lose Glassplitter nur mit Handschuhen entfernen.",
+    "Maße der Öffnung und des Rahmens genau aufnehmen.",
+    "Die Öffnung provisorisch wetterfest mit Folie oder Platte verschließen.",
+    "Wenn nur der Flügel oder einzelne Teile schadhaft sind, diese passend ersetzen lassen oder selbst nur mit passgenauen Teilen arbeiten.",
+    "Außenkanten anschließend sauber abdichten, damit kein Wasser eindringt."
+   ],
+   "stop_if": [
+    "Der Rahmen ist morsch oder stark verzogen.",
+    "Es gibt größere Risse im Mauerwerk rund um das Fenster.",
+    "Du bist unsicher, ob die Öffnung noch dicht und sicher verschlossen werden kann."
+   ]
+  },
+  "who_pays": "",
+  "questions_for_pro": [
+   "Ist nur eine Reparatur möglich oder muss das komplette Fenster erneuert werden?",
+   "Sind Ausmessung, Anfahrt und Entsorgung im Preis enthalten?",
+   "Welche Dämm- und Dichtarbeiten sind im Angebot enthalten?",
+   "Wie lange dauert die Lieferung, falls ein neues Fenster nötig ist?"
+  ],
+  "confidence": "high",
+  "note": "Das Bild zeigt nur die Außenseite; ob der Schaden innen größer ist, lässt sich nicht erkennen."
+ }
+}

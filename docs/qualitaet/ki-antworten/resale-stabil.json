@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Black worn leather jacket detail 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Black_worn_leather_jacket_detail_1.jpg/1280px-Black_worn_leather_jacket_detail_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Unbekannte schwarze Lederjacke",
+   "brand": "",
+   "category": "Jacke",
+   "size": "",
+   "color": "Schwarz",
+   "material": "Leder",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "sichtbare Falten und Knickspuren",
+    "leichte Gebrauchsspuren am Leder"
+   ],
+   "summary": "Der Zustand wirkt insgesamt ordentlich, genaue Marke und Größe sind nicht erkennbar. Das Leder zeigt normale Tragespuren, weitere Mängel sind auf dem Foto nicht klar sichtbar."
+  },
+  "price": {
+   "low": 25,
+   "typical": 45,
+   "high": 70,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 25,
+    "typical": 45,
+    "high": 70,
+    "sell_days": 14,
+    "note": "Geeignet für Modeartikel ohne starke Markenbindung und für Käufer, die Lederjacken suchen."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 20,
+    "typical": 40,
+    "high": 60,
+    "sell_days": 10,
+    "note": "Vor Ort gut verkäuflich, besonders wenn Abholung möglich ist, aber oft mit Preisverhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 25,
+    "typical": 50,
+    "high": 75,
+    "sell_days": 21,
+    "note": "Sinnvoll, wenn die Jacke vintage wirkt oder mehr Reichweite für Lederjacken gebraucht wird."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Schwarze Lederjacke, Größe unbekannt",
+   "description": "Schwarze Lederjacke aus Leder, Größe ist auf den Fotos nicht erkennbar. Die Jacke zeigt normale Tragespuren und Falten/Knickspuren. Weitere Mängel sind auf den Fotos nicht klar erkennbar. Privatverkauf.",
+   "hashtags": [
+    "lederjacke",
+    "schwarz",
+    "jacke",
+    "leder",
+    "vintage"
+   ]
+  },
+  "tips": [
+   "Ein Foto vom Etikett oder Reißverschluss-Branding erhöht das Vertrauen.",
+   "Jacke reinigen und glatt aufhängen, damit das Leder besser wirkt.",
+   "Detaillierte Fotos von Innenfutter, Nähten und eventuellen Kratzern ergänzen."
+  ],
+  "search_query": "schwarze Lederjacke",
+  "note": "Marke und Größe sind nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "foto": {
+  "title": "File:Damaged gutter.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Damaged_gutter.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Damaged_gutter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_home_issue": false,
+  "issue": {
+   "title": "Straßen- und Entwässerungsgraben verschmutzt",
+   "category": "outdoor",
+   "summary": "Auf dem Foto ist ein offener Entwässerungsgraben bzw. Straßenrandbereich mit viel Müll, Schutt und Bewuchs zu sehen. Es wirkt wie ein öffentlicher Außenbereich, nicht wie ein Problem innerhalb eines privaten Haushalts.",
+   "likely_cause": "Vermutlich fehlende oder unregelmäßige Reinigung und Instandhaltung des öffentlichen Grabens; aus dem Foto lässt sich keine private Hausursache erkennen."
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "Es kann weiter verschmutzen und der Wasserabfluss kann sich verschlechtern, aber aus dem Foto ist kein akuter Haus-Schaden erkennbar.",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "Gemeinde-/Straßenbauamt oder örtlicher Reinigungsdienst",
+  "pro_cost": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "pro_hours": 0,
+  "cost_parts": [],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "",
+  "questions_for_pro": [
+   "Ist das ein öffentlicher Graben oder gehört er zu einem Privatgrundstück?",
+   "Wer ist für Reinigung und Instandhaltung zuständig?",
+   "Wann wird der Müll und Schutt entfernt?",
+   "Wird auch geprüft, ob der Wasserabfluss frei ist?"
+  ],
+  "confidence": "high",
+  "note": "Das Foto zeigt sehr wahrscheinlich keinen privaten Wohnungs- oder Gebäudeschaden, sondern einen öffentlichen Außenbereich."
+ }
+}

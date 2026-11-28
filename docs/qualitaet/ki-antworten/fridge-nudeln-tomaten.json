@@ -1,0 +1,96 @@
+{
+ "foto": {
+  "title": "File:Pasta e fagioli cannellini.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pasta_e_fagioli_cannellini.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Pasta_e_fagioli_cannellini.jpg/1280px-Pasta_e_fagioli_cannellini.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Pasta (kurze Nudeln, gekocht)",
+    "amount": "ca. 2 Portionen",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 2.5
+   },
+   {
+    "name": "Weiße Bohnen/ähnliche Hülsenfrüchte, gekocht",
+    "amount": "ca. 1 Schüssel",
+    "category": "other",
+    "use_within_days": 3,
+    "est_value": 1.5
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Pasta mit weißen Bohnen in Tomatensauce",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Pasta (kurze Nudeln, gekocht)",
+     "Weiße Bohnen/ähnliche Hülsenfrüchte, gekocht"
+    ],
+    "missing": [
+     "passierte Tomaten",
+     "Zwiebel"
+    ],
+    "steps": [
+     "Zwiebel fein würfeln und in etwas Öl glasig anbraten.",
+     "Passierte Tomaten zugeben und 5 Minuten köcheln lassen.",
+     "Die weißen Bohnen einrühren und kurz erwärmen.",
+     "Die gekochte Pasta unterheben und alles 1–2 Minuten ziehen lassen.",
+     "Abschmecken und direkt servieren."
+    ],
+    "kcal_per_serving": 420
+   },
+   {
+    "title": "Schneller Bohneneintopf mit Pasta",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Pasta (kurze Nudeln, gekocht)",
+     "Weiße Bohnen/ähnliche Hülsenfrüchte, gekocht"
+    ],
+    "missing": [
+     "Gemüsebrühe",
+     "Karotte"
+    ],
+    "steps": [
+     "Karotte klein würfeln und in einem Topf kurz anschwitzen.",
+     "Mit Gemüsebrühe aufgießen und 8–10 Minuten weich kochen.",
+     "Die weißen Bohnen dazugeben und leicht zerdrücken, damit der Eintopf bindet.",
+     "Die gekochte Pasta einrühren und 2 Minuten erhitzen.",
+     "Heiß servieren."
+    ],
+    "kcal_per_serving": 390
+   },
+   {
+    "title": "Mediterraner Pastasalat mit Bohnen",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Pasta (kurze Nudeln, gekocht)",
+     "Weiße Bohnen/ähnliche Hülsenfrüchte, gekocht"
+    ],
+    "missing": [
+     "Essig oder Zitronensaft",
+     "Petersilie"
+    ],
+    "steps": [
+     "Die Pasta abkühlen lassen oder kalt verwenden.",
+     "Weiße Bohnen in eine Schüssel geben.",
+     "Mit etwas Öl und Essig oder Zitronensaft mischen.",
+     "Pasta unterheben und mit Petersilie oder Kräutern verfeinern.",
+     "Kurz ziehen lassen und kalt servieren."
+    ],
+    "kcal_per_serving": 360
+   }
+  ],
+  "tip": "Reste mit Bohnen und Pasta am besten zügig kühlen und innerhalb von 2–3 Tagen verbrauchen."
+ }
+}

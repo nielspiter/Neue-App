@@ -1,0 +1,77 @@
+{
+ "foto": {
+  "title": "File:Denimjeans2.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Denimjeans2.JPG/1280px-Denimjeans2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Jeanshose blau",
+   "brand": "",
+   "category": "Jeans",
+   "size": "",
+   "color": "Blau",
+   "material": "Denim",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Der Zustand ist auf dem Foto nur eingeschränkt beurteilbar, insgesamt wirkt die Jeans gebraucht, aber ohne klar erkennbare Schäden."
+  },
+  "price": {
+   "low": 5,
+   "typical": 12,
+   "high": 20,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 6,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 14,
+    "note": "Gute Plattform für Jeans und schnelle Verkäufe an private Käufer."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 10,
+    "high": 18,
+    "sell_days": 10,
+    "note": "Lokal gut verkäuflich, aber oft mit Preisverhandlung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 6,
+    "typical": 12,
+    "high": 20,
+    "sell_days": 21,
+    "note": "Kann funktionieren, wenn die Jeans markant oder in guter Größe ist, sonst eher zäh."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Jeanshose blau, Größe unbekannt",
+   "description": "Blaue Jeanshose in gebrauchtem Zustand. Die Größe ist auf dem Foto nicht erkennbar. Material wirkt wie Denim. Keine klar erkennbaren Mängel auf dem Foto, der Zustand ist insgesamt gebraucht. Privater Verkauf.",
+   "hashtags": [
+    "jeans",
+    "blau",
+    "denim",
+    "hose",
+    "unisex"
+   ]
+  },
+  "tips": [
+   "Etikett mit Marke und Größe fotografieren, falls vorhanden.",
+   "Jeans gewaschen und glatt fotografieren, damit die Waschung besser wirkt.",
+   "Falls die Größe passt, in Vinted mit guter Lichtaufnahme einstellen."
+  ],
+  "search_query": "blaue Jeans Hose",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+ }
+}

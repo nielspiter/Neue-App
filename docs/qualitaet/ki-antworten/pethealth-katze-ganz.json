@@ -1,0 +1,60 @@
+{
+ "foto": {
+  "title": "File:Yellow Tabby Cat Lying on the Floor.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Yellow_Tabby_Cat_Lying_on_the_Floor.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Yellow_Tabby_Cat_Lying_on_the_Floor.jpg/1280px-Yellow_Tabby_Cat_Lying_on_the_Floor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "cat",
+  "area_seen": "figure",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe keine klare akute Verletzung oder Schwellung, und die Haltung wirkt ruhig.",
+  "headline": "Orangefarbene Katze liegt entspannt auf dem Boden",
+  "observations": [
+   "Die Katze liegt seitlich auf dem Boden und wirkt ruhig.",
+   "Das Fell sieht gleichmäßig aus und ich sehe keine offene Wunde.",
+   "Die Körperform wirkt eher normal bis leicht kräftig, aber nur auf diesem Foto ist das schwer sicher zu sagen."
+  ],
+  "possible_causes": [
+   {
+    "name": "normale Ruhehaltung",
+    "likelihood": "likely",
+    "explanation": "Die Lage und der entspannte Eindruck passen dazu."
+   },
+   {
+    "name": "leichte Gewichtszunahme",
+    "likelihood": "possible",
+    "explanation": "Die Körperform wirkt etwas rund, aber das Foto allein reicht nicht für eine sichere Einschätzung."
+   },
+   {
+    "name": "Fellmuster und Licht",
+    "likelihood": "less_likely",
+    "explanation": "Licht und Position können die Figur runder wirken lassen."
+   }
+  ],
+  "warning_signs": [
+   "Wenn die Katze plötzlich weniger frisst oder trinkt.",
+   "Wenn sie lahmt, sich nicht normal bewegt oder Schmerzen zeigt.",
+   "Wenn du eine neue Schwellung, Wunde oder Atemprobleme bemerkst."
+  ],
+  "until_vet": [
+   "Beobachte, ob sie normal frisst, trinkt und sich bewegt.",
+   "Mach in ein paar Tagen noch ein Foto in gleicher Haltung und gleichem Licht.",
+   "Achte auf Gewicht, Aktivität und ob sie sich normal putzt."
+  ],
+  "vet_questions": [
+   "Frage nach dem Idealgewicht für diese Katze.",
+   "Sag dem Tierarzt, ob sich Appetit, Aktivität oder Gewicht verändert haben.",
+   "Frag, ob ein Check wegen Körperzustand sinnvoll ist."
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 6,
+   "summary": "Die Katze wirkt etwas kräftig, aber nicht deutlich übergewichtig."
+  },
+  "note": "Ich sehe nur eine einzelne Seitenansicht; Details zu Bauch und Taille sind begrenzt."
+ }
+}

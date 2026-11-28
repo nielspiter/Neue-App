@@ -21,8 +21,10 @@ public struct CoreSettingsView<AppSection: View>: View {
 
     public var body: some View {
         List {
-            subscriptionSection
+            // Reihenfolge und Aufbau des Abo-Blocks unterscheiden sich je App (`theme.resolvedProfile`).
+            if theme.resolvedProfile != .banner { subscriptionSection }
             appSection
+            if theme.resolvedProfile == .banner { subscriptionSection }
             privacySection
             if core.config.showsEatingDisorderHelp || core.config.showsMedicalDisclaimer {
                 healthSection
@@ -50,16 +52,23 @@ public struct CoreSettingsView<AppSection: View>: View {
                 Label(L("settings.devActive"), systemImage: "hammer.fill")
                 Button(L("settings.devOff")) { core.purchases.setDeveloperUnlock(false) }
             } else {
-                HStack {
-                    Text(L("settings.freeLeft"))
-                    Spacer()
-                    Text("\(core.gate.freeScansLeft)").foregroundStyle(.secondary).monospacedDigit()
-                }
-                Button {
-                    core.isPaywallPresented = true
-                } label: {
-                    Label(L("settings.getPremium"), systemImage: "sparkles")
-                        .font(theme.font(.body, weight: .semibold))
+                switch theme.resolvedProfile {
+                case .list:
+                    HStack {
+                        Text(L("settings.freeLeft"))
+                        Spacer()
+                        Text("\(core.gate.freeScansLeft)").foregroundStyle(.secondary).monospacedDigit()
+                    }
+                    Button {
+                        core.isPaywallPresented = true
+                    } label: {
+                        Label(L("settings.getPremium"), systemImage: "sparkles")
+                            .font(theme.font(.body, weight: .semibold))
+                    }
+                case .card:
+                    freeCard
+                case .banner:
+                    freeBanner
                 }
             }
             Button(L("paywall.restore")) { Task { await core.purchases.restore() } }
@@ -74,6 +83,55 @@ public struct CoreSettingsView<AppSection: View>: View {
         } footer: {
             Text(core.purchases.isPremium ? L("settings.cancel.help") : L("settings.cancel.helpFree"))
         }
+    }
+
+    /// Karte: große Zahl der freien Auswertungen, Balken, Knopf.
+    private var freeCard: some View {
+        let left = core.gate.freeScansLeft
+        let total = max(core.gate.freeScans, 1)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("\(left)")
+                    .font(theme.heading(.largeTitle))
+                    .monospacedDigit()
+                    .foregroundStyle(theme.accent)
+                Text(L("settings.freeLeft.card", total))
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ProgressView(value: Double(min(left, total)), total: Double(total))
+                .tint(theme.accent)
+            Button(L("settings.getPremium.card")) { core.isPaywallPresented = true }
+                .buttonStyle(.primary)
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// Farbiges Band: ein Fingertipp öffnet die Bezahlseite.
+    private var freeBanner: some View {
+        Button {
+            core.isPaywallPresented = true
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "sparkles")
+                    .font(.title3.weight(.bold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("settings.getPremium.banner"))
+                        .font(theme.font(.headline, weight: .semibold))
+                    Text(L("settings.freeLeft.banner", core.gate.freeScansLeft))
+                        .font(theme.font(.footnote))
+                        .opacity(0.9)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold))
+            }
+            .foregroundStyle(theme.onAccent)
+            .padding(.vertical, 8)
+        }
+        .listRowBackground(Rectangle().fill(theme.actionFill))
     }
 
     private var privacySection: some View {

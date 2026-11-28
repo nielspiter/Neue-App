@@ -10,8 +10,8 @@
   "issue": {
    "title": "",
    "category": "other",
-   "summary": "Das Foto zeigt keinen Haus- oder Gebäudeschaden, sondern ein Stück Kuchen/Torte auf einer Unterlage.",
-   "likely_cause": "Kein Schaden erkennbar."
+   "summary": "Auf dem Bild ist kein Schaden an einem Haus oder einer Wohnung zu sehen, sondern ein Kuchen auf einer Backform bzw. Arbeitsfläche.",
+   "likely_cause": ""
   },
   "severity": "cosmetic",
   "if_you_wait": "",
@@ -43,6 +43,6 @@
   "who_pays": "",
   "questions_for_pro": [],
   "confidence": "high",
-  "note": "Bitte ein Foto vom eigentlichen Problem in oder am Haus senden."
+  "note": "Das Foto zeigt keinen Reparaturfall im Haushalt."
  }
 }

@@ -1,0 +1,48 @@
+{
+ "foto": {
+  "title": "File:QFX R-14 (10102366606).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:QFX_R-14_(10102366606).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/d0/QFX_R-14_%2810102366606%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_home_issue": false,
+  "issue": {
+   "title": "Kein erkennbares Wohnungsproblem",
+   "category": "other",
+   "summary": "Auf dem Foto ist ein tragbares Radio auf einem Tisch zu sehen. Es ist kein klarer Schaden oder Haushaltsproblem erkennbar.",
+   "likely_cause": "Nicht anwendbar, da kein Defekt oder Schaden sichtbar ist."
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "",
+  "pro_cost": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "pro_hours": 0,
+  "cost_parts": [],
+  "diy": {
+   "verdict": "easy",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "",
+  "questions_for_pro": [],
+  "confidence": "high",
+  "note": "Das Bild zeigt ein Radio, aber keinen sichtbaren Schaden an einem Haus oder einer Einrichtung."
+ }
+}

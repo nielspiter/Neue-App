@@ -90,8 +90,8 @@
 "settings.freeLeft" = "Gratis-Analysen übrig";
 "settings.getPremium" = "Premium freischalten";
 "settings.privacy" = "Datenschutz";
-"settings.privacy.title" = "Fotos nur zur Auswertung, alles andere bleibt hier";
-"settings.privacy.body" = "Kein Konto, keine Cloud. Ein Foto wird nur zur Auswertung an den KI-Dienst %@ übertragen und von uns nicht gespeichert. Ergebnisse und Verlauf liegen nur auf diesem iPhone.";
+"settings.privacy.title" = "Fotos nur zur Auswertung, Ergebnisse nur hier";
+"settings.privacy.body" = "Kein Konto, keine Cloud. Ein Foto wird nur zur Auswertung an den KI-Dienst %@ übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der Dienst kann Anfragen kurz vorhalten. Ergebnisse und Verlauf liegen nur auf diesem iPhone.";
 "settings.delete" = "Alle Daten löschen";
 "settings.delete.confirmTitle" = "Wirklich alles löschen?";
 "settings.delete.confirm" = "Alles löschen";
@@ -141,9 +141,9 @@
 /* Messlatte Runde 1: Zustimmung, Foto-Prüfung, Vertrauen, Ergänzen, Abo */
 "consent.title" = "Kurz vorab: So wird dein Foto ausgewertet";
 "consent.send.title" = "Dein Foto geht an den KI-Dienst %@";
-"consent.send.detail" = "Nur zur Auswertung, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare und ohne Standort- und Kameradaten. Mitgeschickt wird nur, was die Auswertung braucht. Wir speichern dein Foto nicht.";
-"consent.local.title" = "Alles andere bleibt auf deinem iPhone";
-"consent.local.detail" = "Ergebnisse, Verlauf und deine Angaben liegen nur auf diesem Gerät. Du brauchst kein Konto.";
+"consent.send.detail" = "Nur zur Auswertung, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare und ohne Standort- und Kameradaten. Mitgeschickt werden nur Angaben, die die Auswertung braucht. Wir speichern dein Foto nicht und es wird nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
+"consent.local.title" = "Ergebnisse bleiben auf deinem iPhone";
+"consent.local.detail" = "Ergebnisse und Verlauf liegen nur auf diesem Gerät. Du brauchst kein Konto.";
 "consent.control.title" = "Du entscheidest";
 "consent.control.detail" = "Du kannst deine Zustimmung jederzeit im Profil zurücknehmen.";
 "consent.privacyOf" = "Datenschutz von %@";
@@ -178,7 +178,12 @@
 "settings.cancel.helpFree" = "Du hast gerade kein Abo, dir wird nichts abgebucht. Abos schließt und kündigst du immer direkt bei Apple: iPhone-Einstellungen, dein Name, Abonnements.";
 "settings.consent.withdraw" = "Zustimmung zur Auswertung durch %@ zurücknehmen";
 "settings.consent.none" = "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto wirst du gefragt.";
-"capture.private" = "Foto wird nur zur Auswertung übertragen, nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"capture.private" = "Foto wird nur zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Ergebnisse bleiben auf deinem iPhone.";
 "onboarding.price" = "Gratis-Auswertungen zum Start: %1$d. Premium danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "onboarding.price.free" = "Gratis-Auswertungen zum Start: %d. Den Preis für Premium siehst du, bevor irgendetwas abgebucht wird.";
 "capture.switch" = "Kamera wechseln";
+"paywall.fine.sample" = "Beispielpreise, nur für Bildschirmfotos.";
+"settings.freeLeft.card" = "von %d Gratis-Auswertungen frei";
+"settings.getPremium.card" = "Unbegrenzt auswerten";
+"settings.getPremium.banner" = "Alle Funktionen freischalten";
+"settings.freeLeft.banner" = "Noch %d Auswertungen gratis";

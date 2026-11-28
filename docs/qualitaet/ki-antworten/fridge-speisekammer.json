@@ -1,0 +1,159 @@
+{
+ "foto": {
+  "title": "File:Food over a kitchen - 20111001.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Food_over_a_kitchen_-_20111001.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Food_over_a_kitchen_-_20111001.jpg/1280px-Food_over_a_kitchen_-_20111001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Bananen",
+    "amount": "ca. 1 Bund",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2
+   },
+   {
+    "name": "Äpfel",
+    "amount": "ca. 1 Tüte",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 3
+   },
+   {
+    "name": "Weißbrot/Brötchen",
+    "amount": "mehrere Stück",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 2
+   },
+   {
+    "name": "Toastbrot",
+    "amount": "1 Packung",
+    "category": "grains",
+    "use_within_days": 5,
+    "est_value": 1.5
+   },
+   {
+    "name": "Pasta",
+    "amount": "mehrere Packungen",
+    "category": "grains",
+    "use_within_days": 365,
+    "est_value": 4
+   },
+   {
+    "name": "Kartoffelchips",
+    "amount": "1–2 Packungen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2.5
+   },
+   {
+    "name": "Nutella",
+    "amount": "2 Gläser",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 8
+   },
+   {
+    "name": "Kinder Schokolade",
+    "amount": "1 Packung",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5
+   },
+   {
+    "name": "Müsli/Riegel",
+    "amount": "mehrere Packungen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 4
+   },
+   {
+    "name": "Waffeln/Kekse",
+    "amount": "mehrere Packungen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 5
+   },
+   {
+    "name": "Marmelade/Fruchtaufstrich",
+    "amount": "1 Glas",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 2.5
+   },
+   {
+    "name": "Gewürze/Salz",
+    "amount": "mehrere Dosen",
+    "category": "other",
+    "use_within_days": 365,
+    "est_value": 3
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Bananen-Nutella-Toast",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Bananen",
+     "Toastbrot",
+     "Nutella"
+    ],
+    "missing": [],
+    "steps": [
+     "Toastbrot goldbraun toasten.",
+     "Bananen schälen und in Scheiben schneiden.",
+     "Toast mit Nutella bestreichen.",
+     "Bananenscheiben darauf verteilen und sofort servieren."
+    ],
+    "kcal_per_serving": 380
+   },
+   {
+    "title": "Süße Ofen-Bananen-Äpfel auf Brot",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Bananen",
+     "Äpfel",
+     "Weißbrot/Brötchen",
+     "Marmelade/Fruchtaufstrich"
+    ],
+    "missing": [],
+    "steps": [
+     "Ofen auf 200 °C vorheizen.",
+     "Äpfel in dünne Scheiben schneiden, Bananen zerdrücken oder in Scheiben schneiden.",
+     "Brot in Scheiben legen und mit etwas Marmelade bestreichen.",
+     "Obst darauf verteilen und 8–10 Minuten backen, bis es warm ist."
+    ],
+    "kcal_per_serving": 290
+   },
+   {
+    "title": "Keks- oder Waffel-Nutella-Snack mit Obst",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Nutella",
+     "Waffeln/Kekse",
+     "Bananen",
+     "Äpfel"
+    ],
+    "missing": [],
+    "steps": [
+     "Äpfel und Bananen in mundgerechte Stücke schneiden.",
+     "Kekse oder Waffeln auf Teller legen.",
+     "Mit Nutella bestreichen oder dippen.",
+     "Obst dazu servieren und direkt essen."
+    ],
+    "kcal_per_serving": 320
+   }
+  ],
+  "tip": "Verbrauche die Bananen zuerst und lagere sie getrennt, damit sie nicht schneller überreifen."
+ }
+}

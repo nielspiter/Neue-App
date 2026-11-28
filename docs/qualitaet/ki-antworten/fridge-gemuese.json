@@ -10,51 +10,58 @@
   "ingredients": [
    {
     "name": "Austern",
-    "amount": "ein Teller voll",
+    "amount": "eine Schale",
     "category": "meat_fish",
     "use_within_days": 1,
     "est_value": 12
+   },
+   {
+    "name": "Hase (ganz, hängend)",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 25
+   },
+   {
+    "name": "Geflügel/Wildvögel (mehrere, aufgehängt)",
+    "amount": "mehrere Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 30
+   },
+   {
+    "name": "Ente/Gans (großes weißes Geflügel, liegend)",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 20
+   },
+   {
+    "name": "Fisch (verschiedene, auf dem Tisch)",
+    "amount": "mehrere Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 15
    },
    {
     "name": "Hummer",
     "amount": "1 Stück",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 18
+    "est_value": 14
    },
    {
-    "name": "Schwan",
-    "amount": "1 großer Vogel",
+    "name": "Muscheln",
+    "amount": "ein Teller",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 0
+    "est_value": 8
    },
    {
-    "name": "Wildkaninchen",
-    "amount": "2 Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 16
-   },
-   {
-    "name": "Ente/ Gans",
-    "amount": "mehrere ganze Tiere",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 30
-   },
-   {
-    "name": "Fisch",
-    "amount": "mehrere Fische",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 12
-   },
-   {
-    "name": "Wurstwaren/Schinken",
-    "amount": "ein Brett voll",
-    "category": "meat_fish",
-    "use_within_days": 2,
+    "name": "Käse",
+    "amount": "eine Auswahl",
+    "category": "dairy",
+    "use_within_days": 7,
     "est_value": 10
    },
    {
@@ -68,7 +75,7 @@
     "name": "Äpfel",
     "amount": "mehrere",
     "category": "produce",
-    "use_within_days": 7,
+    "use_within_days": 5,
     "est_value": 4
    },
    {
@@ -79,115 +86,130 @@
     "est_value": 4
    },
    {
-    "name": "Kohl",
+    "name": "Zwiebeln",
+    "amount": "ein Bündel",
+    "category": "produce",
+    "use_within_days": 10,
+    "est_value": 2
+   },
+   {
+    "name": "Kohl/Salatköpfe",
     "amount": "mehrere Köpfe",
     "category": "produce",
     "use_within_days": 5,
     "est_value": 6
    },
    {
-    "name": "Lauch",
-    "amount": "ein Bund",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 2
-   },
-   {
     "name": "Artischocken",
     "amount": "mehrere",
     "category": "produce",
     "use_within_days": 4,
-    "est_value": 6
+    "est_value": 5
    },
    {
-    "name": "Zitrusfrüchte",
-    "amount": "mehrere",
+    "name": "Blumenkohl",
+    "amount": "1 Kopf",
     "category": "produce",
-    "use_within_days": 7,
+    "use_within_days": 4,
+    "est_value": 3
+   },
+   {
+    "name": "Kürbis",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 14,
     "est_value": 4
    },
    {
-    "name": "Pilze",
-    "amount": "einige",
+    "name": "Wurzelgemüse",
+    "amount": "einige Stück",
     "category": "produce",
+    "use_within_days": 7,
+    "est_value": 3
+   },
+   {
+    "name": "Brot",
+    "amount": "ein Laib",
+    "category": "grains",
     "use_within_days": 3,
     "est_value": 3
    }
   ],
   "recipes": [
    {
-    "title": "Geröstete Ente mit Kohl und Apfel",
-    "minutes": 90,
-    "difficulty": "medium",
-    "servings": 2,
-    "uses": [
-     "Ente/ Gans",
-     "Kohl",
-     "Äpfel",
-     "Lauch"
-    ],
-    "missing": [
-     "Zwiebel",
-     "Butter"
-    ],
-    "steps": [
-     "Ofen auf 200 °C vorheizen und die Ente salzen.",
-     "Kohl und Lauch in Streifen schneiden, Äpfel würfeln.",
-     "Alles in eine Form geben, mit etwas Butter vermengen und um die Ente legen.",
-     "Ente 60–75 Minuten braten, zwischendurch mit Bratensaft übergießen.",
-     "Zum Schluss kurz ruhen lassen und mit dem Gemüse servieren."
-    ],
-    "kcal_per_serving": 780
-   },
-   {
-    "title": "Fischpfanne mit Lauch, Pilzen und Zitrus",
+    "title": "Gemischte Meeresfrüchte-Platte mit Brot",
     "minutes": 25,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
+     "Austern",
+     "Muscheln",
      "Fisch",
-     "Lauch",
-     "Pilze",
-     "Zitrusfrüchte"
+     "Hummer",
+     "Brot"
     ],
     "missing": [
-     "Zitronensaft",
-     "Mehl"
+     "Zitrone",
+     "Petersilie"
     ],
     "steps": [
-     "Lauch in Ringe schneiden und Pilze putzen.",
-     "Fisch portionieren und leicht mehlieren.",
-     "Lauch und Pilze in einer großen Pfanne anbraten.",
-     "Fisch dazugeben und bei mittlerer Hitze gar ziehen lassen.",
-     "Mit etwas Zitronensaft abschmecken und sofort servieren."
+     "Austern und Muscheln gründlich reinigen und nur intakte Exemplare verwenden.",
+     "Fisch und Hummer in Stücke teilen und kurz dämpfen oder braten.",
+     "Alles auf einer Platte anrichten und mit Brot servieren.",
+     "Nach Belieben mit Zitronensaft und Kräutern abrunden."
     ],
     "kcal_per_serving": 420
    },
    {
-    "title": "Austern mit warmem Trauben-Apfel-Salat",
-    "minutes": 20,
+    "title": "Ofengebratenes Wildgeflügel mit Gemüse",
+    "minutes": 90,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Geflügel/Wildvögel (mehrere, aufgehängt)",
+     "Zwiebeln",
+     "Kohl/Salatköpfe",
+     "Artischocken",
+     "Blumenkohl"
+    ],
+    "missing": [
+     "Knoblauch",
+     "Thymian",
+     "Butter"
+    ],
+    "steps": [
+     "Ofen auf 200 °C vorheizen und das Geflügel trocken tupfen.",
+     "Gemüse grob schneiden und in eine Form geben.",
+     "Geflügel darauflegen, mit etwas Fett bestreichen und würzen.",
+     "Alles 60 bis 90 Minuten garen, bis Fleisch und Gemüse durch sind."
+    ],
+    "kcal_per_serving": 680
+   },
+   {
+    "title": "Warmer Käse-Obst-Salat mit Trauben, Apfel und Birne",
+    "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Austern",
+     "Käse",
      "Trauben",
      "Äpfel",
-     "Birnen"
+     "Birnen",
+     "Brot"
     ],
     "missing": [
-     "Essig",
-     "Senf"
+     "Honig",
+     "Nüsse"
     ],
     "steps": [
-     "Austern kühl halten und kurz vor dem Servieren öffnen.",
-     "Trauben halbieren, Äpfel und Birnen klein würfeln.",
-     "Mit etwas Essig und Senf zu einem schnellen Salat mischen.",
-     "Austern auf Eis oder grobem Salz anrichten.",
-     "Den Salat daneben servieren und direkt essen."
+     "Obst waschen und in mundgerechte Stücke schneiden.",
+     "Käse in Scheiben oder Würfel schneiden und kurz anwärmen.",
+     "Alles in einer Schüssel mischen oder auf Teller anrichten.",
+     "Mit Brot servieren und optional mit Honig verfeinern."
     ],
-    "kcal_per_serving": 260
+    "kcal_per_serving": 360
    }
   ],
-  "tip": "Verderbliche Sachen wie Fisch und Austern sofort kühlen und noch heute verwenden."
+  "tip": "Verwende die sehr empfindlichen Meeresfrüchte und den Fisch am besten noch heute zuerst."
  }
 }

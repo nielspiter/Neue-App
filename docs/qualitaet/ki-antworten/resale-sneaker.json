@@ -12,64 +12,67 @@
    "brand": "",
    "category": "Sneaker",
    "size": "",
-   "color": "weiß/schwarz",
-   "material": "",
+   "color": "weiß",
+   "material": "synthetisch",
    "audience": "unisex"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Gebrauchter, insgesamt gepflegter Zustand. Keine klar erkennbaren größeren Schäden auf dem Foto, die genaue Abnutzung an Sohle und Obermaterial ist aber nur eingeschränkt beurteilbar."
+   "flaws": [
+    "leichte Gebrauchsspuren an den Sohlen",
+    "mögliche leichte Verschmutzungen an den Oberseiten"
+   ],
+   "summary": "Der Zustand wirkt insgesamt ordentlich, genaue Marke und Größe sind auf dem Foto aber nicht erkennbar."
   },
   "price": {
-   "low": 8,
-   "typical": 15,
-   "high": 25,
+   "low": 10,
+   "typical": 18,
+   "high": 28,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 15,
-    "high": 25,
+    "low": 12,
+    "typical": 18,
+    "high": 28,
     "sell_days": 14,
-    "note": "Gut für günstige Sneaker und schnelle Verkäufe an private Käufer."
+    "note": "Gut für günstige Sneaker und schnelle Verkäufe an Modekäufer."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 12,
-    "high": 20,
-    "sell_days": 21,
-    "note": "Lokal interessant, aber meist nur mit Verhandlung und eher niedrigerem Preis."
+    "low": 10,
+    "typical": 15,
+    "high": 24,
+    "sell_days": 10,
+    "note": "Lokale Abholung kann bei einfachen Sneakern gut funktionieren, oft mit etwas Verhandlung."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 14,
-    "high": 22,
-    "sell_days": 28,
-    "note": "Möglich, aber ohne erkennbare Marke eher weniger stark nachgefragt."
+    "low": 11,
+    "typical": 17,
+    "high": 25,
+    "sell_days": 21,
+    "note": "Weniger ideal ohne erkennbare Marke, aber als Suchtreffer für Sneaker möglich."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Weiße Sneaker unisex, Gr. unbekannt",
-   "description": "Weiße Sneaker mit schwarzem Innenfutter. Größe ist nicht ablesbar. Material und Marke sind nicht erkennbar. Gebraucht, insgesamt guter Zustand ohne klar sichtbare größere Mängel. Privater Verkauf.",
+   "title": "Weiße Sneaker unisex, Größe unbekannt",
+   "description": "Weiße Sneaker mit schwarzem Innenfutter. Größe ist auf dem Foto nicht erkennbar. Material wirkt synthetisch, genaue Marke nicht erkennbar. Zustand insgesamt gut mit leichten Gebrauchsspuren an den Sohlen und möglichen leichten Verschmutzungen. Privatverkauf.",
    "hashtags": [
     "sneaker",
-    "weiß",
+    "weiss",
     "unisex",
-    "turnschuhe",
-    "casual"
+    "freizeitschuhe",
+    "turnschuhe"
    ]
   },
   "tips": [
-   "Sohlen und Kanten gründlich reinigen, das hebt den Eindruck deutlich.",
-   "Ein Foto vom Größenetikett und von der Sohle ergänzen, das schafft Vertrauen.",
-   "Als günstiges Paar auf Vinted einstellen, um schneller zu verkaufen."
+   "Die Einlegesohle und das Größenetikett fotografieren, damit Käufer schneller kaufen können.",
+   "Vor dem Einstellen reinigen und die Sohlen gut ablichten.",
+   "Preis eher knapp ansetzen, da keine Marke erkennbar ist."
   ],
   "search_query": "weiße Sneaker unisex",
   "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
