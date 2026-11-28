@@ -96,6 +96,6 @@ An keiner App wird angehalten.
 | Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
 | Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | offen | offen | Zahl fehlt noch |
 | Fundwert | im Soll benannt | ja | offen | offen | Direktvergleich nach Nr. 24 angefragt |
-| Briefklar | Brief verstanden, Levamio, Amtwise, Postklar | ja | offen | offen | Rückfrage, Schwärzen, PDF-Import |
-| Wandklar | MoldIQ, RepairLens, „Soll ich lüften?“ | ja | offen | offen | Rückfrage, Messgerät-Foto |
+| Briefklar | Brief verstanden, Levamio, Amtwise, Postklar | ja | 73 % | offen | Rückfragen, Abdecken vor dem Senden, PDF oder Bildschirmfoto statt Kamera (alle Kern) |
+| Wandklar | MoldIQ, RepairLens, „Soll ich lüften?“ | ja | 75 % | offen | Messgerät fotografieren, Rückfrage (Kern), Außenwerte von Hand |
 | alle übrigen | offen | offen | offen | offen | Vorlagen-Blatt fehlt |
