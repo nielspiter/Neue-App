@@ -45,6 +45,6 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
   die Zielwerte (`Sources/Nutrition.swift`) und die Lebensmittel-Liste (Texte `food.*`).
 
 ## Wünsche an den Kern
-- Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21), für alle Apps im Kern.
+- ~~Zustimmung vor dem ersten Foto (A21)~~: erledigt in Kern-Runde 1.
 - Bezahlseite: Kopfbild je App (hier ein Teller) statt nur Symbol.
 - `ScanFlowConfig`: Teller aus dem Verlauf erneut einfügen ohne neues Foto (für Lieblingsgerichte).

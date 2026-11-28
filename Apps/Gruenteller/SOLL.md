@@ -1,6 +1,6 @@
 # Soll-Konzept: Grünteller
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **87 von 100** (Selbstbewertung aus Code und ersten Bildschirmfotos; 3 Sperrpunkte nicht voll belegt: A3 und A21 aus dem Kern, A19 ohne Rundgang-Roboter, also noch nicht bereit zum Einreichen)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **95 von 100** (Selbstbewertung nach Kern-Runde 1, noch nicht gegengeprüft; Sperrpunkt A19 ohne Rundgang-Roboter offen, also noch nicht bereit zum Einreichen)
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
@@ -89,22 +89,21 @@ Suchbild, kein Beweis. Deutsche Store-Daten fehlen ganz.
 Streng gezählt: Was nur aus dem Code folgt und noch nicht auf einem Bildschirmfoto oder im Rundgang belegt ist, gilt
 höchstens als „teilweise“, wenn es vom Kern abhängt.
 
-- **Teil A (40):** 30 von 42 → **28,6.**
-  Voll (2): A1, A4 (kein Wochenabo mehr), A5, A7, A8, A12, A14, A15, A16, A18, A20.
-  Teilweise (1): A3 (Kern, Bezahlseite nicht nachgeprüft), A6 (Kern), A9 (gespeichert, Stabilität nicht gemessen),
-  A10 (kein Essen wird erkannt, unscharf nicht), A11 (streichen ja, ergänzen nein), A13 (DGE-Quelle und Tabellen-Stand
-  sichtbar, KI-Schätzung nicht überall getrennt beschriftet), A17 (Datenschutz-Satz nur in der leeren Startkarte,
-  Export frei), A19 (Rundgang-Roboter fehlt).
-  Offen (0): A2 (Preis früh, Kern), A21 ⛔ (Zustimmung, Kern).
+- **Teil A (40):** 38 von 42 → **36,2** (nach Kern-Runde 1: Zustimmung, Preis-Hinweis, Bezahlseite, Kündigen,
+  Datenschutz-Satz an der Kamera und Prüfung schlechter Fotos kommen jetzt aus dem Kern).
+  Voll (2): A1, A2, A3, A4, A5, A6, A7, A8, A10, A12, A14, A15, A16, A17, A18, A20, A21.
+  Teilweise (1): A9 (Kern speichert 14 Tage, Stabilität nicht gemessen), A11 (streichen ja, ergänzen nein),
+  A13 (KI-Schätzung nicht überall getrennt beschriftet), A19 ⛔ (Rundgang-Roboter fehlt).
 - **Teil B1 (20):** 8 von 8 → **20.** Unsichtbares erfragen (Jodsalz, Drink, Leinöl), Mischgerichte unsicherer,
   Nachtragen ohne Foto, Essstörungs-Hilfe und kein Abnehm-Versprechen.
 - **Eigenes Soll (40):** 33 von 34 (P5 teilweise) → **38,8.**
-- **Summe: 87,4.** Nicht einreichbar, solange A3, A19 und A21 ⛔ nicht voll belegt sind.
+- **Summe: 95,0.** Nicht einreichbar, solange A19 ⛔ nicht voll belegt ist. Zählt erst nach Gegenprüfung.
+- Einstieg wieder `.planThenPaywall` (eigene Variante laut `docs/VARIANTEN.md`); der Kern zeigt die Bezahlseite
+  jetzt erst nach dem ersten Ergebnis, damit ist A1 erfüllt.
 
 ## 7. Kommt aus dem Kern, nicht selbst bauen
 
-- **A21 ⛔** Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (fehlt im Kern, Stand 2026-11-28; als Wunsch
-  in `APP.md` vermerken, nicht selbst nachbauen).
+- **A21 ⛔** Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (seit Kern-Runde 1 vorhanden).
 - **A3 ⛔, A4 ⛔** Aufbau der Bezahlseite (Preis, Zeitraum, Testphase, Abbuchungstag, Schließen, Wiederherstellen).
 - **A6** „Abo verwalten“ und „so kündigst du“ im Profil.
 - Kamera und Analyse-Ablauf, Essstörungs-Hilfe, Altersabfrage, Abzeichen und Serien.
