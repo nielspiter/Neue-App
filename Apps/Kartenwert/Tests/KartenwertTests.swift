@@ -216,4 +216,13 @@ final class KartenwertTests: XCTestCase {
         let decoded = try JSONDecoder().decode(CardAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
         XCTAssertTrue(Valuation.otherCards(decoded).isEmpty)
     }
+
+    func testManualLookupBuildsSupportedFacts() {
+        let facts = PriceLookupView.facts(game: .magic, name: " Lightning Bolt ", setCode: "M10", number: "146", foil: true)
+        XCTAssertEqual(facts.lookupName, "Lightning Bolt")
+        XCTAssertTrue(facts.isFoil)
+        XCTAssertTrue(facts.isEnglishPrint)
+        XCTAssertTrue(LivePrices.isSupported(facts, currency: "EUR"))
+        XCTAssertFalse(LivePrices.isSupported(PriceLookupView.facts(game: .magic, name: " ", setCode: "", number: "", foil: false), currency: "EUR"))
+    }
 }

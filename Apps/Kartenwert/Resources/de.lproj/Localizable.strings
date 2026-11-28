@@ -255,3 +255,15 @@
 "pile.total" = "Ganze Seite zusammen";
 "pile.hint" = "Die weiteren Karten sind nur grob geschätzt. Für einen genauen Wert jede Karte einzeln fotografieren.";
 "pile.value" = "ca. %@";
+
+/* Preis von Hand nachsehen */
+"lookup.button" = "Preis nachsehen";
+"lookup.title" = "Marktpreis nachsehen";
+"lookup.game" = "Spiel";
+"lookup.name" = "Name der Karte (englisch)";
+"lookup.set" = "Set-Kürzel, z. B. MH3 (freiwillig)";
+"lookup.number" = "Nummer, z. B. 125 (freiwillig)";
+"lookup.foil" = "Glänzend (Foil/Holo)";
+"lookup.footer" = "Kostenlos und ohne Foto: Die Angaben gehen nur an die Karten-Datenbank (Scryfall, TCGdex oder YGOPRODeck), nicht an die KI. Preise in Euro, Stand meist vom Vortag.";
+"lookup.search" = "Nachsehen";
+"lookup.none" = "Nichts Eindeutiges gefunden. Prüfe die Schreibweise, gib Set und Nummer an oder fotografiere die Karte.";

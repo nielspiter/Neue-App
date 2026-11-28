@@ -255,3 +255,15 @@
 "pile.total" = "Whole page together";
 "pile.hint" = "The other cards are only a rough estimate. For an exact value, photograph each card on its own.";
 "pile.value" = "approx. %@";
+
+/* Preis von Hand nachsehen */
+"lookup.button" = "Look up price";
+"lookup.title" = "Look up market price";
+"lookup.game" = "Game";
+"lookup.name" = "Card name (English)";
+"lookup.set" = "Set code, e.g. MH3 (optional)";
+"lookup.number" = "Number, e.g. 125 (optional)";
+"lookup.foil" = "Shiny (foil/holo)";
+"lookup.footer" = "Free and without a photo: the details only go to the card database (Scryfall, TCGdex or YGOPRODeck), not to the AI. Prices in euros, usually as of the previous day.";
+"lookup.search" = "Look up";
+"lookup.none" = "Nothing clear found. Check the spelling, add set and number, or photograph the card.";
