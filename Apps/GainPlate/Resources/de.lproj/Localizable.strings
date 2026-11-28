@@ -278,4 +278,4 @@
 "weekly.later" = "Jetzt nicht";
 "weekly.done" = "Nächster Abgleich in einer Woche.";
 "weekly.need" = "Trag dein Gewicht mindestens zweimal im Abstand von 10 Tagen ein. Dann passt GainPlate dein Ziel an dein echtes Gewicht an.";
-"weekly.source" = "Gerechnet auf dem iPhone aus deinen Gewichtseinträgen der letzten 4 Wochen. Faustwert: 1 kg entspricht etwa 7.700 kcal";
+"weekly.source" = "deine Gewichtseinträge der letzten 4 Wochen; Faustwert: 1 kg entspricht etwa 7.700 kcal";

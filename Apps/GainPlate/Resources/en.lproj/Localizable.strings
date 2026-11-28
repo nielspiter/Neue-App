@@ -278,4 +278,4 @@
 "weekly.later" = "Not now";
 "weekly.done" = "Next check in one week.";
 "weekly.need" = "Log your weight at least twice, 10 days apart. Then GainPlate adjusts your goal to your real weight.";
-"weekly.source" = "Calculated on your iPhone from your weight entries of the last 4 weeks. Rule of thumb: 1 kg is about 7,700 kcal";
+"weekly.source" = "your weight entries of the last 4 weeks; rule of thumb: 1 kg is about 7,700 kcal";
