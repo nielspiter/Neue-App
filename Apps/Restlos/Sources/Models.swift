@@ -199,6 +199,14 @@ enum Pantry {
         return value
     }
 
+    /// Geschätzter Wert dessen, was diese Woche verbraucht statt weggeworfen wurde.
+    static func valueUsedThisWeek(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> Double {
+        items.reduce(0) { sum, item in
+            guard let used = item.usedAt, calendar.isDate(used, equalTo: now, toGranularity: .weekOfYear) else { return sum }
+            return sum + item.estValue
+        }
+    }
+
     static func symbol(for category: String) -> String {
         switch category {
         case "produce": return "carrot.fill"
@@ -207,5 +215,58 @@ enum Pantry {
         case "grains": return "bag.fill"
         default: return "basket.fill"
         }
+    }
+}
+
+/// Prüfung auf dem Gerät: Enthält ein Rezept etwas, das der Nutzer nicht verträgt?
+/// Ergänzt die Anweisung an die KI, ersetzt aber nicht das eigene Prüfen der Packung.
+enum AllergyCheck {
+    /// Suchwörter je Allergie (Deutsch und Englisch), bewusst eher zu viele als zu wenige.
+    static let keywords: [String: [String]] = [
+        "gluten": ["weizen", "mehl", "nudel", "pasta", "spaghetti", "brot", "brötchen", "toast", "couscous", "bulgur",
+                   "dinkel", "roggen", "gerste", "paniermehl", "semmel", "pizza", "teig", "sojasauce", "seitan",
+                   "wheat", "flour", "noodle", "bread", "barley", "rye", "spelt", "breadcrumb", "soy sauce", "dough"],
+        "lactose": ["milch", "sahne", "käse", "feta", "mozzarella", "parmesan", "joghurt", "quark", "butter", "schmand",
+                    "frischkäse", "ricotta", "milk", "cream", "cheese", "yogurt", "yoghurt"],
+        "nuts": ["nuss", "nüsse", "mandel", "haselnuss", "walnuss", "cashew", "pistazie", "pekan", "erdnuss", "pesto",
+                 "nut", "almond", "hazelnut", "walnut", "pistachio", "pecan", "peanut"],
+        "eggs": ["ei", "eier", "eigelb", "eiweiß", "mayonnaise", "mayo", "egg", "eggs"],
+        "fish": ["fisch", "lachs", "thunfisch", "garnele", "shrimp", "krabbe", "muschel", "sardine", "hering", "forelle",
+                 "kabeljau", "sardelle", "fish", "salmon", "tuna", "prawn", "crab", "mussel", "anchovy", "cod", "trout"]
+    ]
+
+    /// Welche der Allergien (Schlüssel wie "gluten") könnten im Rezept stecken?
+    static func hits(in idea: RecipeIdea, allergies: [String]) -> [String] {
+        let words = (idea.uses + idea.missing + [idea.title] + idea.steps)
+            .map { Pantry.normalized($0) }
+        return allergies.filter { allergy in
+            (keywords[allergy] ?? []).contains { key in
+                let k = Pantry.normalized(key)
+                return words.contains { text in containsWord(text, k) }
+            }
+        }
+    }
+
+    /// Ganzes Wort oder Wortanfang/-ende ("Eier" passt, "Bein" nicht für "ei").
+    static func containsWord(_ text: String, _ key: String) -> Bool {
+        if key.count <= 3 {
+            let tokens = text.split { !$0.isLetter }.map(String.init)
+            return tokens.contains { $0 == key || $0 == key + "er" || $0 == key + "s" }
+        }
+        return text.contains(key)
+    }
+}
+
+extension Array where Element == RecipeIdea {
+    /// Zuerst Rezepte, für die alles da ist; danach nach Anzahl fehlender Zutaten.
+    func groupedByMissing() -> (complete: [RecipeIdea], needsShopping: [RecipeIdea]) {
+        (filter { $0.missing.isEmpty }, filter { !$0.missing.isEmpty }.sorted { $0.missing.count < $1.missing.count })
+    }
+}
+
+enum LocalMoney {
+    /// Betrag in der Währung des iPhones, ohne Nachkommastellen ("ca. 12 €").
+    static func local(_ value: Double) -> String {
+        value.formatted(.currency(code: Locale.current.currency?.identifier ?? "EUR").precision(.fractionLength(0)))
     }
 }
