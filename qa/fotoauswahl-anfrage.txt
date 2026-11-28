@@ -1,0 +1,2 @@
+# Rezept-IDs, für die Foto-Kandidaten des Freigabesatzes geholt werden (Änderung startet den Lauf).
+resale

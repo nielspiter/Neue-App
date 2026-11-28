@@ -90,6 +90,33 @@ def find_photo(search, skip=0):
     return None
 
 
+def find_file(title):
+    """Fest ausgewähltes Foto (Messlatte 3.0/3.1: Freigabesatz mit festen Fotos), z. B. "File:Foo.jpg"."""
+    params = {"action": "query", "format": "json", "titles": title, "prop": "imageinfo",
+              "iiprop": "url|mime|extmetadata", "iiurlwidth": "1024"}
+    url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
+    data = _commons(url)
+    for page in (data.get("query") or {}).get("pages", {}).values():
+        info = (page.get("imageinfo") or [{}])[0]
+        if info.get("url"):
+            license_name = ((info.get("extmetadata") or {}).get("LicenseShortName") or {}).get("value", "")
+            return {"title": page.get("title"), "page": info.get("descriptionurl"),
+                    "thumb": info.get("thumburl") or info.get("url"), "license": license_name}
+    return None
+
+
+def _commons(url):
+    for attempt in range(6):
+        try:
+            data, _ = http(url)
+            return data
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or attempt == 5:
+                raise
+            time.sleep(15 * (attempt + 1))  # Wikimedia bremst schnelle Anfragen
+    return {}
+
+
 _photo_cache = {}
 
 
@@ -97,8 +124,16 @@ def jpeg_base64(url, darken=None, blur=None):
     from PIL import Image, ImageEnhance, ImageFilter
     if url not in _photo_cache:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            _photo_cache[url] = r.read()
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    _photo_cache[url] = r.read()
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 503) or attempt == 5:
+                    raise
+                time.sleep(10 * (attempt + 1))  # Wikimedia bremst das Laden vieler Bilder
+        time.sleep(1)
     im = Image.open(io.BytesIO(_photo_cache[url])).convert("RGB")
     im.thumbnail((1024, 1024))
     if darken:  # z. B. 0.15 = sehr dunkles Foto
@@ -317,8 +352,9 @@ def app_names(repo):
 def evaluate(app_id, app, case, freigabe):
     """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
     photos = []
+    files = case.get("files") or ([case["file"]] if case.get("file") else None)
     for skip in ([0, 1] if case.get("pair") else [0]):
-        photo = find_photo(case["search"], skip)
+        photo = find_file(files[skip]) if files and skip < len(files) else find_photo(case["search"], skip)
         if not photo:
             return None, "kein freies Foto gefunden"
         photos.append(photo)
