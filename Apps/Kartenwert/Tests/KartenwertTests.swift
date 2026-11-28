@@ -1,0 +1,136 @@
+import XCTest
+import SwiftData
+import PhotoCore
+@testable import Kartenwert
+
+final class KartenwertTests: XCTestCase {
+    private func demo() throws -> CardAnalysis {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoCard", withExtension: "json"))
+        return try JSONDecoder().decode(CardAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    func testDemoDecodes() throws {
+        let analysis = try demo()
+        XCTAssertTrue(analysis.isUsable)
+        XCTAssertEqual(analysis.markets.count, 3)
+        XCTAssertEqual(analysis.condition.short, analysis.condition.short.uppercased())
+        XCTAssertEqual(analysis.condition.parts.count, 4)
+        XCTAssertTrue(analysis.card.isFoil)
+    }
+
+    func testUnusableWithoutCard() throws {
+        var analysis = try demo()
+        analysis.isTradingCard = false
+        XCTAssertFalse(analysis.isUsable)
+        analysis.isTradingCard = true
+        analysis.card.name = " "
+        XCTAssertFalse(analysis.isUsable)
+    }
+
+    func testSubScoresAreClamped() throws {
+        var analysis = try demo()
+        analysis.condition.centering = 14
+        analysis.condition.corners = -2
+        XCTAssertEqual(analysis.condition.parts.map(\.value)[0], 10)
+        XCTAssertEqual(analysis.condition.parts.map(\.value)[1], 1)
+        analysis.condition.grade = "unbekannt"
+        XCTAssertEqual(analysis.condition.safeGrade, "near_mint")
+    }
+
+    func testCollectorNumber() {
+        XCTAssertEqual(LivePrices.collectorNumber("125/197"), "125")
+        XCTAssertEqual(LivePrices.collectorNumber("007"), "7")
+        XCTAssertEqual(LivePrices.collectorNumber("LOB-EN005"), "LOB-EN005")
+        XCTAssertEqual(LivePrices.collectorNumber(""), "")
+    }
+
+    func testParsers() {
+        let scryfall = Data(#"{"prices":{"eur":"1.20","eur_foil":"4.50","usd":null}}"#.utf8)
+        XCTAssertEqual(LivePrices.parseScryfall(scryfall, foil: false), 1.2)
+        XCTAssertEqual(LivePrices.parseScryfall(scryfall, foil: true), 4.5)
+
+        let list = Data(#"[{"id":"sv03-125","localId":"125","name":"X"},{"id":"sv03-223","localId":"223","name":"X"}]"#.utf8)
+        XCTAssertEqual(LivePrices.pickTCGdexCard(list, number: "223/197"), "sv03-223")
+        XCTAssertNil(LivePrices.pickTCGdexCard(list, number: ""))
+        XCTAssertNil(LivePrices.pickTCGdexCard(list, number: "1"))
+
+        let tcgdex = Data(#"{"pricing":{"cardmarket":{"unit":"EUR","trend":2.5,"avg30":2.1,"trend-holo":9.9}}}"#.utf8)
+        XCTAssertEqual(LivePrices.parseTCGdex(tcgdex, foil: false), 2.5)
+        XCTAssertEqual(LivePrices.parseTCGdex(tcgdex, foil: true), 9.9)
+
+        let ygo = Data(#"{"data":[{"name":"X","card_prices":[{"cardmarket_price":"0.35","tcgplayer_price":"0.20"}]}]}"#.utf8)
+        XCTAssertEqual(LivePrices.parseYGOPRODeck(ygo), 0.35)
+        XCTAssertNil(LivePrices.parseYGOPRODeck(Data("{}".utf8)))
+    }
+
+    func testLiveOnlyForSupportedGamesInEuro() throws {
+        var card = try demo().card
+        XCTAssertFalse(LivePrices.isSupported(card, currency: "EUR"))
+        card.game = "magic"
+        XCTAssertTrue(LivePrices.isSupported(card, currency: "EUR"))
+        XCTAssertFalse(LivePrices.isSupported(card, currency: "USD"))
+    }
+
+    func testUnitValueUsesLivePriceAdjustedForCondition() throws {
+        var analysis = try demo()
+        XCTAssertEqual(Valuation.unitValue(analysis: analysis, live: nil), 92)
+        analysis.condition.grade = "played"
+        let live = LiveQuote(trend: 100, currency: "EUR", source: "Test", fetchedAt: .now)
+        XCTAssertEqual(Valuation.unitValue(analysis: analysis, live: live), 45, accuracy: 0.001)
+        let dollars = LiveQuote(trend: 100, currency: "USD", source: "Test", fetchedAt: .now)
+        XCTAssertEqual(Valuation.unitValue(analysis: analysis, live: dollars), 92)
+    }
+
+    func testGradingAdvice() throws {
+        var analysis = try demo()
+        // 185 − 92 − 35 = 58 → lohnt sich
+        XCTAssertEqual(Valuation.gradingAdvice(for: analysis).verdict, .worthIt)
+        XCTAssertEqual(Valuation.gradingAdvice(for: analysis).netGain, 58, accuracy: 0.001)
+        analysis.grading.gradedValue = 140
+        XCTAssertEqual(Valuation.gradingAdvice(for: analysis).verdict, .maybe)
+        analysis.grading.gradedValue = 100
+        XCTAssertEqual(Valuation.gradingAdvice(for: analysis).verdict, .notWorth)
+        analysis.grading.expectedGrade = ""
+        analysis.grading.gradedValue = 500
+        XCTAssertEqual(Valuation.gradingAdvice(for: analysis).verdict, .notWorth)
+    }
+
+    func testStaleness() {
+        XCTAssertTrue(Valuation.isStale(nil))
+        XCTAssertFalse(Valuation.isStale(Date(timeIntervalSinceNow: -86_400)))
+        XCTAssertTrue(Valuation.isStale(Date(timeIntervalSinceNow: -20 * 86_400)))
+    }
+
+    @MainActor
+    func testCollectionSummary() throws {
+        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let analysis = try demo()
+        let first = CollectedCard(analysis: analysis, photo: nil)
+        first.quantity = 2
+        first.purchasePrice = 50
+        first.forTrade = true
+        var cheap = analysis
+        cheap.card.game = "sports"
+        cheap.price = PriceEstimate(low: 1, typical: 2, high: 3)
+        let second = CollectedCard(analysis: cheap, photo: nil)
+        context.insert(first)
+        context.insert(second)
+
+        let summary = Valuation.summary(of: [first, second])
+        XCTAssertEqual(summary.totalValue, 186, accuracy: 0.001)
+        XCTAssertEqual(summary.cardCount, 3)
+        XCTAssertEqual(summary.uniqueCount, 2)
+        XCTAssertEqual(summary.invested, 100, accuracy: 0.001)
+        XCTAssertEqual(summary.gain, 84, accuracy: 0.001)
+        XCTAssertEqual(summary.forTradeCount, 2)
+
+        XCTAssertEqual(Valuation.valueByGame([first, second]).first?.game, .other)
+        XCTAssertEqual(Valuation.topCards([second, first]).first?.name, first.name)
+        XCTAssertEqual(Valuation.unprotectedValuable([first, second])?.name, first.name)
+        first.storage = "toploader"
+        XCTAssertNil(Valuation.unprotectedValuable([first, second]))
+        let milestones = Valuation.milestones([first, second])
+        XCTAssertEqual(milestones.map(\.reached), [true, false, true, true, false, false])
+    }
+}
