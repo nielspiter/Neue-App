@@ -621,7 +621,7 @@ struct PlanOffer: Identifiable {
         if !config.yearlyID.isEmpty {
             result.append(PlanOffer(
                 id: config.yearlyID, title: L("plan.yearly"), price: money(29.99), period: L("period.year"),
-                weeklyEquivalent: money(29.99 / 52), trialDays: 3, isYearly: true
+                weeklyEquivalent: money(29.99 / 52), trialDays: max(config.trialDays, 0), isYearly: true
             ))
         }
         if let monthly = config.monthlyID {

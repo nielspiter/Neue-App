@@ -117,7 +117,7 @@ public struct SubscriptionConfig: Sendable {
     public var oneTime: OneTimeOffers
 
     public init(
-        yearlyID: String, monthlyID: String? = nil, weeklyID: String? = nil, trialDays: Int = 3,
+        yearlyID: String, monthlyID: String? = nil, weeklyID: String? = nil, trialDays: Int = 7,
         oneTime: OneTimeOffers = OneTimeOffers()
     ) {
         self.oneTime = oneTime
