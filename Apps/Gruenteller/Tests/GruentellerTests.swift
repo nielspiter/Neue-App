@@ -1,0 +1,137 @@
+import XCTest
+import PhotoCore
+@testable import Gruenteller
+
+final class GruentellerTests: XCTestCase {
+    private var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.firstWeekday = 2
+        c.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        return c
+    }
+
+    /// Mittwoch, 25. November 2026, 12 Uhr
+    private var wednesday: Date {
+        calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 12))!
+    }
+
+    private func day(_ offset: Int) -> Date {
+        calendar.date(byAdding: .day, value: offset, to: wednesday)!
+    }
+
+    func testDemoDecodes() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoPlate", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(PlateAnalysis.self, from: Data(contentsOf: url))
+        XCTAssertTrue(analysis.isFood)
+        XCTAssertEqual(analysis.veganStatus, "vegan")
+        XCTAssertEqual(analysis.items.count, 5)
+        XCTAssertEqual(analysis.swaps.count, 3)
+        let sum = analysis.items.reduce(NutrientAmounts.zero) { $0 + $1.amounts }
+        XCTAssertEqual(sum.iron, analysis.total.iron, accuracy: 0.1)
+        XCTAssertEqual(sum.kcal, analysis.total.kcal, accuracy: 1)
+        XCTAssertEqual(analysis.swaps[0].nutrientValue, .calcium)
+    }
+
+    func testTargetsForWomanWithB12() {
+        let year = Calendar.current.component(.year, from: .now) - 30
+        let targets = NutrientTargets.make(from: OnboardingAnswers(values: [
+            "sex": "female", "birthYear": String(year), "weight": "60", "activity": "high",
+            "supplements": "b12,algae", "b12Rhythm": "weekly", "since": "new"
+        ]))
+        XCTAssertEqual(targets.daily.protein, 72)
+        XCTAssertEqual(targets.daily.iron, 15)
+        XCTAssertEqual(targets.daily.calcium, 1000)
+        XCTAssertEqual(targets.daily.b12, 4)
+        XCTAssertEqual(targets.supplements, [.b12, .algae])
+        XCTAssertTrue(targets.b12Weekly)
+        XCTAssertTrue(targets.newToVegan)
+        XCTAssertFalse(targets.pregnancyCaution)
+    }
+
+    func testTargetsForTeenAndMan() {
+        let year = Calendar.current.component(.year, from: .now) - 17
+        let teen = NutrientTargets.make(from: OnboardingAnswers(values: ["sex": "male", "birthYear": String(year), "weight": "70"]))
+        XCTAssertEqual(teen.daily.calcium, 1200)
+        XCTAssertEqual(teen.daily.iron, 11)
+        XCTAssertEqual(teen.daily.protein, 70)
+        XCTAssertTrue(teen.supplements.isEmpty)
+    }
+
+    func testEmptyWeekHasNoLights() {
+        let status = WeekStatus.compute(entries: [], supplements: [], targets: .fallback, weekOf: wednesday, calendar: calendar)
+        XCTAssertEqual(status.loggedDays, 0)
+        XCTAssertTrue(status.coverage.allSatisfy { $0.light == .empty })
+        XCTAssertTrue(status.gaps.isEmpty)
+    }
+
+    func testWeekAveragesLoggedDaysAndIgnoresOtherWeeks() throws {
+        var targets = NutrientTargets.fallback
+        targets.daily.protein = 60
+        let full = NutrientAmounts(protein: 60)
+        let half = NutrientAmounts(protein: 30)
+        let entries = [
+            WeekStatus.Entry(date: day(-2), amounts: full),   // Montag
+            WeekStatus.Entry(date: day(-1), amounts: half),   // Dienstag
+            WeekStatus.Entry(date: day(-7), amounts: full)    // Vorwoche, zählt nicht
+        ]
+        let status = WeekStatus.compute(entries: entries, supplements: [], targets: targets, weekOf: wednesday, calendar: calendar)
+        XCTAssertEqual(status.loggedDays, 2)
+        let protein = try XCTUnwrap(status.coverage(for: .protein))
+        XCTAssertEqual(protein.ratio, 0.75, accuracy: 0.001)
+        XCTAssertEqual(protein.light, .yellow)
+        XCTAssertEqual(status.coverage(for: .b12)?.light, .red)
+        XCTAssertEqual(status.gaps.count, 6)
+    }
+
+    func testDayCapPreventsOneBigDayFromMaskingGaps() {
+        var targets = NutrientTargets.fallback
+        targets.daily.calcium = 1000
+        let entries = [
+            WeekStatus.Entry(date: day(-2), amounts: NutrientAmounts(calcium: 3000)),
+            WeekStatus.Entry(date: day(-1), amounts: NutrientAmounts(calcium: 0))
+        ]
+        let status = WeekStatus.compute(entries: entries, supplements: [], targets: targets, weekOf: wednesday, calendar: calendar)
+        XCTAssertEqual(status.coverage(for: .calcium)?.ratio ?? 0, 0.75, accuracy: 0.001)
+    }
+
+    func testSupplementsCoverTheirNutrient() {
+        var targets = NutrientTargets.fallback
+        targets.b12Weekly = false
+        let entries = [
+            WeekStatus.Entry(date: day(-1), amounts: NutrientAmounts(protein: 10)),
+            WeekStatus.Entry(date: day(0), amounts: NutrientAmounts(protein: 10))
+        ]
+        let taken = [WeekStatus.SupplementTaken(date: day(0), supplement: .b12)]
+        let daily = WeekStatus.compute(entries: entries, supplements: taken, targets: targets, weekOf: wednesday, calendar: calendar)
+        XCTAssertEqual(daily.coverage(for: .b12)?.ratio ?? 0, 0.5, accuracy: 0.001)
+
+        targets.b12Weekly = true
+        let weekly = WeekStatus.compute(entries: entries, supplements: taken, targets: targets, weekOf: wednesday, calendar: calendar)
+        XCTAssertEqual(weekly.coverage(for: .b12)?.light, .green)
+        XCTAssertEqual(weekly.coverage(for: .iodine)?.light, .red)
+    }
+
+    func testShoppingSuggestionsFollowGapsAndSkipExisting() {
+        var targets = NutrientTargets.fallback
+        targets.daily = NutrientAmounts(protein: 10, iron: 10, calcium: 10, iodine: 100, b12: 1, omega3: 1)
+        let entries = [WeekStatus.Entry(date: day(0), amounts: NutrientAmounts(protein: 10, iron: 10, calcium: 10, iodine: 10, b12: 1, omega3: 0.7))]
+        let status = WeekStatus.compute(entries: entries, supplements: [], targets: targets, weekOf: wednesday, calendar: calendar)
+        XCTAssertEqual(status.gaps.map(\.nutrient), [.iodine, .omega3])
+        XCTAssertEqual(status.greenCount, 4)
+        let foods = GapFoods.suggestions(for: status, perGap: 2, skipping: ["iodsalt"])
+        XCTAssertEqual(foods.map(\.id), ["iodbread", "iodtablet", "linseedoil", "walnuts"])
+    }
+
+    func testEveryNutrientHasFoods() {
+        for nutrient in Nutrient.allCases {
+            XCTAssertGreaterThanOrEqual(GapFoods.foods(for: nutrient).count, 3, nutrient.rawValue)
+        }
+    }
+
+    func testLightThresholds() {
+        XCTAssertEqual(Light.from(ratio: 0.95), .green)
+        XCTAssertEqual(Light.from(ratio: 0.9), .green)
+        XCTAssertEqual(Light.from(ratio: 0.7), .yellow)
+        XCTAssertEqual(Light.from(ratio: 0.2), .red)
+    }
+}
