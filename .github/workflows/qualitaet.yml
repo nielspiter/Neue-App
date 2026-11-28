@@ -17,8 +17,9 @@ on:
     paths:
       - "Apps/**"
       - "Packages/**"
-      - "qa/**"
-      - "scripts/qa_*"
+      - "qa/UIRundgang/**"
+      - "scripts/qa_run.sh"
+      - "scripts/qa_report.py"
       - ".github/workflows/qualitaet.yml"
 
 concurrency:
@@ -54,7 +55,7 @@ jobs:
             list="$all"
           else
             changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
-            if echo "$changed" | grep -qE '^(Packages/|qa/|scripts/qa_|\.github/workflows/qualitaet\.yml)'; then
+            if echo "$changed" | grep -qE '^(Packages/|qa/UIRundgang/|scripts/qa_run|scripts/qa_report|\.github/workflows/qualitaet\.yml)'; then
               list="$all"
             else
               list=$(echo "$changed" | grep '^Apps/' | cut -d/ -f2 | sort -u)
