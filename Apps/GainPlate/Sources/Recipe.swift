@@ -39,7 +39,6 @@ enum Recipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "gainplate.premium.yearly",
             monthlyID: "gainplate.premium.monthly",
-            weeklyID: "gainplate.premium.weekly",
             trialDays: 3
         ),
         legal: LegalLinks(
@@ -66,7 +65,7 @@ enum Recipe {
     static func paywall(plan: GainPlan?) -> PaywallContent {
         let headline: String
         if let plan {
-            headline = T("paywall.headline.plan", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year()))
+            headline = T("paywall.headline.plan", plan.targetWeight.whole)
         } else {
             headline = T("paywall.headline")
         }

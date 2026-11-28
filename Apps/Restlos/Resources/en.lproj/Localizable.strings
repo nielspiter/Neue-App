@@ -8,7 +8,7 @@
 "q.welcome.sub" = "Snap your fridge, Restlos suggests recipes that fit.";
 "q.welcome.b1" = "One photo instead of searching for recipes";
 "q.welcome.b2" = "Waste less, shop less";
-"q.welcome.b3" = "Your data stays on your iPhone";
+"q.welcome.b3" = "Pantry, recipes and shopping list stay on your iPhone; the fridge photo is only sent briefly to spot ingredients";
 "q.diet.title" = "How do you eat?";
 "q.diet.all" = "Everything";
 "q.diet.vegetarian" = "Vegetarian";
@@ -57,7 +57,7 @@
 "profile.reminder" = "Reminders (dinner and items due soon)";
 "rem.evening" = "What's left in the fridge? One photo and you'll know what to cook.";
 
-"paywall.headline" = "Never throw leftovers away again";
+"paywall.headline" = "Throw away less food, week by week";
 "paywall.sub" = "Unlimited fridge photos and matching recipes.";
 "paywall.b.scans" = "Fridge photos analysed";
 "paywall.b.steps" = "Step-by-step cooking mode";

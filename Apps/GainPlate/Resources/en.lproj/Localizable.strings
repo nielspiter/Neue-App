@@ -89,7 +89,7 @@
 
 /* Paywall */
 "paywall.headline" = "Reach your goal weight";
-"paywall.headline.plan" = "Reach %1$@ kg by %2$@";
+"paywall.headline.plan" = "Your path to %1$@ kg, step by step";
 "paywall.sub" = "With unlimited photos and your personal plan.";
 "paywall.b.scans" = "Unlimited food photos";
 "paywall.b.protein" = "Calories and protein at a glance";

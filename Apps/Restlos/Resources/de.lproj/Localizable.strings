@@ -8,7 +8,7 @@
 "q.welcome.sub" = "Fotografiere deinen Kühlschrank, Restlos schlägt dir passende Rezepte vor.";
 "q.welcome.b1" = "Ein Foto statt Rezepte suchen";
 "q.welcome.b2" = "Weniger wegwerfen, weniger einkaufen";
-"q.welcome.b3" = "Deine Daten bleiben auf deinem iPhone";
+"q.welcome.b3" = "Vorrat, Rezepte und Einkaufsliste bleiben auf deinem iPhone; das Kühlschrank-Foto wird nur zum Erkennen kurz übertragen";
 "q.diet.title" = "Wie isst du?";
 "q.diet.all" = "Alles";
 "q.diet.vegetarian" = "Vegetarisch";
@@ -57,7 +57,7 @@
 "profile.reminder" = "Erinnerungen (Abendessen und bald Fälliges)";
 "rem.evening" = "Was ist noch im Kühlschrank? Ein Foto und du weißt, was du kochen kannst.";
 
-"paywall.headline" = "Nie wieder Reste wegwerfen";
+"paywall.headline" = "Weniger Reste wegwerfen, jede Woche";
 "paywall.sub" = "Unbegrenzt Kühlschrank-Fotos und passende Rezepte.";
 "paywall.b.scans" = "Kühlschrank-Fotos auswerten";
 "paywall.b.steps" = "Schritt-für-Schritt-Kochmodus";

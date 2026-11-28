@@ -40,7 +40,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "formwerk.premium.yearly",
             monthlyID: "formwerk.premium.monthly",
-            weeklyID: "formwerk.premium.weekly",
             trialDays: 7
         ),
         legal: LegalLinks(

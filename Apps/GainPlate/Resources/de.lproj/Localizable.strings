@@ -89,7 +89,7 @@
 
 /* Bezahlseite */
 "paywall.headline" = "Erreiche dein Wunschgewicht";
-"paywall.headline.plan" = "Erreiche %1$@ kg bis %2$@";
+"paywall.headline.plan" = "Dein Weg zu %1$@ kg, Schritt für Schritt";
 "paywall.sub" = "Mit unbegrenzten Fotos und deinem persönlichen Plan.";
 "paywall.b.scans" = "Unbegrenzt Essen fotografieren";
 "paywall.b.protein" = "Kalorien und Eiweiß auf einen Blick";
