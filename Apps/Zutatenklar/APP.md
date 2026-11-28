@@ -47,6 +47,37 @@ Hersteller, wenn die Herkunft unklar ist.
   Zutatenklar nach allgemeinem Fachwissen zusammengestellt, ohne Gewähr. Vor dem Einreichen von einer fachkundigen
   Person gegenlesen lassen (siehe SOLL.md).
 
+## Datenblatt (was das Gerät verlässt)
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier genannten Angaben übertragen.
+
+| Feld | Wann | An wen | Zweck |
+|---|---|---|---|
+| Foto der Zutatenliste (bis 3 Fotos: Liste, Rest der Liste, Siegel), neu berechnet als JPEG max. 1280 px, ohne Ortsangaben aus der Kamera | nach Tippen auf „Prüfen“, nur nach Zustimmung | eigener Vermittler (Cloudflare Worker), von dort an den KI-Dienst (OpenAI) | Text lesen, Zutaten einordnen |
+| App-Sprache (z. B. `de`) | mit dem Foto | wie oben | Antwort in der richtigen Sprache |
+| Region (z. B. `DE`) | mit dem Foto | wie oben | übliche Bezeichnungen auf Etiketten |
+| Geräte-Kennung (zufällig, nur für diese App) | mit dem Foto | nur der Vermittler | Missbrauchsschutz (Anfragen je Gerät begrenzen), wird nicht gespeichert |
+
+**Nie übertragen:** das Prüfprofil (Religion bzw. Ernährungsweise, Strenge), Regal, Herstellerfragen, eigene
+Korrekturen. Das Urteil entsteht auf dem Gerät aus Tabelle und Profil. Der Vermittler speichert nichts und schreibt
+keine Fotos in Fehlerprotokolle; der KI-Dienst nutzt die Daten nicht zum Training und kann Anfragen kurz vorhalten.
+Am gebauten Stand noch zu prüfen (Messlatte 3.0 Punkt 4): kein Aufruf vor der Zustimmung, keiner nach Ablehnung,
+keine Ortsangaben im übertragenen Foto. Bis dahin gilt A17 als „teilweise“.
+
+## Bedarfsblatt
+- **Wer zahlt wofür:** Menschen, die aus Glaubens- oder Überzeugungsgründen regelmäßig Etiketten prüfen (muslimische
+  und jüdische Familien, Vegetarier und Veganer), vor allem bei neuen Produkten, Importware und Süßwaren für Kinder.
+  Sie zahlen für Zeitersparnis, „fraglich“ statt Raten und die fertige Herstellerfrage.
+- **Wie oft:** bei jedem neuen Produkt, geschätzt 2 bis 10 Prüfungen pro Woche im Einkauf, danach liegt das Produkt
+  im Regal und muss nicht neu geprüft werden (Annahme, nicht gemessen).
+- **Heutige Alternative und Kosten:** selbst lesen plus kostenlose E-Nummern-Liste (0 €, aber langsam und ohne
+  Herkunftsfrage), ChatGPT mit Foto (0 bis 23 €/Monat, ohne festen Maßstab), Strichcode-Apps wie Scan Halal (kostenlos
+  mit Werbung oder Abo, nur mit Datenbank-Treffer).
+- **Form:** Abo (Jahr 19,99 € mit 7 Tagen gratis, Monat 2,99 €), weil der Anlass dauerhaft wiederkehrt. 10 Prüfungen
+  gratis vor jeder Bezahlseite. Kein Wochenabo.
+- **Zurückstellen, wenn:** der Freigabetest einen Sperrfehler zeigt, der sich nicht durch „fraglich“ beheben lässt;
+  oder Testnutzer die App nach dem ersten Ergebnis nicht wieder öffnen; oder eine fachkundige Prüfung der Tabelle
+  grundlegende Fehler findet. Die Entscheidung trifft Niels. Fremde Kaufquoten sind nur Annahmen.
+
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/zutatenklar/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).

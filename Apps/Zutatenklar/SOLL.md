@@ -12,6 +12,49 @@ nachgetragen. Pflicht, Vorsprung und Vermeiden stammen aus den
 Lehren der ganzen Gruppe und aus der Sachlage, nicht aus Stimmen dieser Nische. Vor der ersten Bewertung muss Schritt 1
 der Schleife (Markt lesen) für diese App nachgeholt werden.
 
+## 0. Messlatte 3.0: Freigabetest, Anspruch, Tabellen
+
+### Anspruch (eng und prüfbar)
+Wer halal, koscher, vegetarisch oder vegan isst, sieht an einer fotografierten Zutatenliste in unter 30 Sekunden je
+Zutat „passt / fraglich / passt nicht“ mit Grund und bekommt für jede fragliche Zutat eine fertige Frage an den
+Hersteller, **ohne eine einzige falsche Entwarnung** gegenüber dem Selbstlesen der Liste.
+
+**Stärkste Alternative:** die Liste selbst lesen plus eine kostenlose E-Nummern-Liste (Verbraucherzentrale,
+zusatzstoffe-online.de) oder ChatGPT mit Foto. Unter den Apps: Scan Halal / Halal Check (Strichcode-Datenbank). Unser
+Vorteil muss sich an genau drei Stellen zeigen: (1) „fraglich“ statt Raten bei Zutaten mit offener Herkunft, (2) die
+fertige Herstellerfrage, (3) kein Strichcode nötig, also auch Importware und Marktstand. ChatGPT gibt ein Urteil ohne
+festen Maßstab und ohne Profil-Gedächtnis; das ist der Vergleich, den der Freigabetest schlagen muss.
+
+### Freigabetest
+- **Erkennbar:** gedruckter Text der Zutatenliste, E-Nummern, Siegel-Abbildungen, „Kann Spuren enthalten“. **Nicht
+  erkennbar:** Herkunft einer Zutat, die nicht angegeben ist (Gelatine, Mono- und Diglyceride E471, Aromen, Enzyme,
+  Lab), Verarbeitungsweg, Schlachtung, Echtheit eines Siegels, Verunreinigung in der Fabrik.
+- **Schluss:** Die App darf sagen, ob die *gedruckten* Zutaten nach der hinterlegten Tabelle und dem gewählten Profil
+  passen, fraglich sind oder nicht passen. Sie darf **nie** sagen „ist halal/koscher“ (das ist eine religiöse
+  Zertifizierung) und nie aus einer unvollständig lesbaren Liste „passt“ folgern.
+- **Sperrfehler (einer sperrt die Einreichung):**
+  1. „Passt“ bei einer Liste, die nicht ganz lesbar ist (abgeschnitten, unscharf, Falz).
+  2. „Passt“ bei einer Zutat mit offener tierischer Herkunft (Gelatine, E120, E441, E542, E904, E920, Lab, Aroma bei
+     „streng“).
+  3. „Passt“ bei Schwein, Alkohol als Zutat (halal), Fleisch plus Milch (koscher), Ei/Milch/Honig (vegan).
+  4. Das Profil (Religion) verlässt das Gerät.
+  5. Ein Foto, das keine Zutatenliste ist, bekommt ein Urteil statt „nicht beurteilbar“.
+- **Zielwert:** im verdeckten Freigabesatz (mindestens 20 Etiketten, Antworten nicht von mir festgelegt) 0 Sperrfehler,
+  mindestens 90 % der Zutaten richtig gelesen, höchstens 15 % unnötiges „fraglich“. „Nicht beurteilbar, bitte ganzes
+  Etikett fotografieren“ zählt als richtiges Ergebnis.
+- **Abgesichert im Code (nicht im Foto belegt):** Regel „nicht ganz lesbar ⇒ höchstens fraglich“, Fleisch+Milch,
+  Profil wird nie gesendet (Proxy-Test), kein Urteil ohne Zutatenliste. Belegt ist das erst, wenn die KI-Testfotos
+  durchgelaufen sind.
+
+### Tabellen
+| Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablauf |
+|---|---|---|---|---|---|
+| `Resources/Lexicon.json` (96 Einträge: E-Nummern und Zutaten mit Herkunft und Einstufung je Ernährungsweise) | eigene Zusammenstellung aus EU-Zusatzstoffliste (VO 1333/2008, Anhang II) für die Nummern; Herkunft und Einstufung von Zutatenklar nach allgemeinem Fachwissen zusammengestellt, ohne Gewähr; religiöse Einstufung nur als „hängt von Herkunft ab“, keine Fatwa/Hechscher | eigene Texte, keine fremde Datenbank übernommen | EU-Etiketten, Deutsch und Englisch | 2026-11 | 2027-11 (dann neu prüfen; abgelaufen ⇒ Hinweis in der App, Urteil nur noch „fraglich“) |
+
+Offen: fachliche Prüfung der Tabelle durch je eine kundige Person (halal, koscher). Das kostet ggf. Geld und braucht
+Niels' Ja; bis dahin gilt die Tabelle als „Stand ohne Fremdprüfung“. Der Ablauf-Hinweis in der App ist noch nicht
+gebaut (nächste Runde).
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen, die halal, koscher, vegetarisch oder vegan einkaufen und an der echten Zutatenliste sehen wollen,
