@@ -111,11 +111,12 @@ struct HistoryView: View {
                 Text(T("history.compare.previous")).tag(false)
             }
             .pickerStyle(.segmented)
+            // Ergebnis vor den Fotos, damit es nicht unter dem schwebenden Kamera-Knopf liegt.
+            ReasonRow(trend.title, because: trend.detail, systemImage: trend.symbol)
             HStack(spacing: 10) {
                 comparePhoto(other)
                 comparePhoto(newest)
             }
-            ReasonRow(trend.title, because: trend.detail, systemImage: trend.symbol)
             SourceNote(.calculated, source: T("source.trend"))
         }
     }

@@ -14,7 +14,7 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(analysis.stage, 6)
         XCTAssertEqual(analysis.stageRange, 5...7)
         XCTAssertEqual(analysis.conditions.comparability, .good)
-        XCTAssertEqual(analysis.trustLevel, .high)
+        XCTAssertEqual(analysis.trustLevel, .medium, "höchstens mittel, bis Testfotos die Licht-Schwankung messen")
     }
 
     func testScaleOrderMatchesProxy() {

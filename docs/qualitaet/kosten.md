@@ -7,9 +7,11 @@
 | 2026-11-28 17:03 UTC | Zweitprüfung Bildschirmfotos | 3 | 0.22 $ |
 | 2026-11-28 19:20 | Testfotos entwicklung (claude/project-thread-3eas0q) | 263 | 0.89 € |
 | 2026-11-28 18:37 UTC | Konzept-Gegenlesen | 3 | 0.65 $ |
+| 2026-11-28 18:26 | Testfotos (claude/project-thread-cyklnn) | 11 | 0.06 € |
 | 2026-11-28 19:09 UTC | Konzept-Gegenlesen | 6 | 2.51 $ |
 | 2026-11-28 19:27 UTC | Konzept-Gegenlesen | 1 | 0.63 $ |
 | 2026-11-28 19:33 UTC | Konzept-Gegenlesen | 1 | 0.29 $ |
 | 2026-11-28 19:40 UTC | Konzept-Gegenlesen | 1 | 0.28 $ |
 | 2026-11-28 20:00 | Testfotos entwicklung (claude/project-thread-hebc7k) | 21 | 0.06 € |
 | 2026-11-28 21:02 | Testfotos entwicklung (claude/project-thread-hebc7k) | 49 | 0.24 € |
+| 2026-11-28 21:46 | Testfotos entwicklung (claude/project-thread-hebc7k) | 13 | 0.08 € |

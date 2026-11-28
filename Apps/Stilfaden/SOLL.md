@@ -23,6 +23,8 @@ Zweite Prüfung. Die erste (Fassung 2.0, Stand `319e6f0`) ergab 60,9; die Zahlen
 
 **Behoben und belegt:** kein Wochen-Abo mehr (`Recipe.swift`: nur Jahr und Monat), keine „Stil-Note“ mehr (Ergebnis-Foto: Stufe in Worten mit Grund), Zustimmung nennt den KI-Dienst, dunkle Ansicht lesbar (Fotos 9), Bezahlseite ohne Worttrennung, Bilanz mit Kosten pro Tragen und Monatsansicht, Kündigen im Profil, Sicherung und Korrigieren mit Tests.
 
+**Nachtrag 28.11., 21:30 UTC (Stand `8f9cc05`, keine neue Zahl):** Mangel 1 ist behoben und am Text geprüft (`scan.privacy` nennt Foto, Namen der Teile, Anlass, Wetter und die Antworten zu Stil, Farben und Ziel). Bei Mangel 2 sagt die Bezahlseite jetzt, was gratis bleibt (`paywall.sub`); „3 Tage“ ist ein Kern-Fehler. Die Zahl bleibt 69,2, weil A17 und A15 ohnehin erst mit Prüfung am gebauten Stand und echten Preisen voll zählen. Die nächste Zahl wird nach Fassung 3.2 vergeben (Direktvergleich mit allgemeiner KI, Tipper bis zum Ziel), sobald der Freigabe-Lauf vorliegt.
+
 **Die drei wichtigsten Mängel**
 1. Der Datenschutz-Satz ist besser, aber noch nicht ganz richtig: Er nennt „das Foto und die Namen deiner Teile“ und sagt „Alles andere bleibt auf dem iPhone“. Mitgeschickt werden laut `Recipe.swift` und Datenblatt aber auch Stil, Farben, Ziel, Anlass und Wetter. Der Satz sollte die Antworten aus dem Fragebogen nennen.
 2. Bezahlseite: Das Foto zeigt „3 Tage kostenlos testen“ mit Beispielpreisen, das Rezept sagt 7 Tage. Damit gibt es weiter keinen Beleg für die echte Preisangabe (A15 teilweise). Dazu zeigt die Seite „Digitaler Schrank“, „Kombis für jeden Tag“ und „Kosten pro Tragen“ als Kacheln unter „Unbegrenzt“, obwohl alle drei gratis sind.
