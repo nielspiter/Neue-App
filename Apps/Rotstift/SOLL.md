@@ -1,6 +1,6 @@
 # Soll-Konzept: Rotstift
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (genau 55,4)
+Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 76 von 100 (genau 76,5, am Code gemessen, Testfotos stehen aus)
 
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
@@ -30,39 +30,39 @@ als eine Note. Eine deutsche iPhone-App für Eltern wurde nicht gefunden. Der wa
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
 | P1 | Fehler Aufgabe für Aufgabe, mit Fehlerart und kurzer Erklärung | Ergebnis zeigt je Aufgabe Zeichen (Haken, halber Haken, Kreuz), Punkte, Fehlerart, Erklärung | erfüllt. `CorrectionResultView.swift` (Aufgabenkarten), Foto `Rotstift-4-ergebnis.jpg` (Anfang der Liste sichtbar) |
-| P2 | Handschrift mit Kontrolle: unsichere Wörter zeigen und bestätigen lassen, bevor bewertet wird | Vor der Note erscheint eine Liste „Das konnte ich schlecht lesen“ zum Bestätigen oder Ändern | offen. Es gibt nur einen allgemeinen Satz nach der Bewertung („Manches war schwer zu lesen“, `result.legibility`); die Note steht trotzdem schon da |
+| P2 | Handschrift mit Kontrolle: unsichere Wörter zeigen und bestätigen lassen, bevor bewertet wird | Vor der Note erscheint eine Liste „Das konnte ich schlecht lesen“ zum Bestätigen oder Ändern | erfüllt (Runde 1). Unsichere Aufgaben (KI-Feld `certainty`, `reading_note`) sind markiert, zeigen das Gelesene; die Note erscheint erst, wenn alle bestätigt sind (`GradeHold.needsCheck`, `Pieces.swift` TaskCard) |
 | P3 | Notenschlüssel einstellbar, Note wird auf dem Gerät gerechnet | Profil: Notensystem, Grenzen; Note ändert sich sofort mit dem Schlüssel | teilweise. Rechnen auf dem Gerät und Bestehensgrenze 40 bis 60 % vorhanden (`Grading.swift`, Foto `Rotstift-7-profil.jpg`). Es fehlen Bundesland, Schulart und eigene Grenzen je Note |
 | P4 | Namen abdecken vor dem Senden | In der Kamera oder danach lässt sich ein Bereich schwärzen | teilweise. Nur ein Tipp in der Kamera (`scan.tip.2`) und eine Anweisung an die KI, Namen nicht zu übernehmen (`proxy/src/recipes/correction.ts`). Das Foto mit Namen geht trotzdem an den KI-Dienst |
-| P5 | Punkte je Aufgabe ändern, Note rechnet neu | Im Ergebnis Punkte einer Aufgabe ändern, Note springt mit | offen. Keine Bearbeitung im Ergebnis oder in der Mappe |
-| P6 | Erste Korrektur gratis, ehrliche Bezahlseite ohne Wochenabo | Rundgang ohne Kauf bis zum Ergebnis; Bezahlseite ohne Wochenpreis | teilweise. 3 Gratis-Korrekturen, unlesbare Fotos zählen nicht (`Recipe.swift`, `RootView.swift` Zeile 40). Aber ein Wochenabo ist eingerichtet (`rotstift.premium.weekly`) |
+| P5 | Punkte je Aufgabe ändern, Note rechnet neu | Im Ergebnis Punkte einer Aufgabe ändern, Note springt mit | erfüllt (Runde 1). Punkte je Aufgabe per Stepper änderbar, Note rechnet sofort neu, auch in der Mappe (`TaskResult.setPoints`, Tests) |
+| P6 | Erste Korrektur gratis, ehrliche Bezahlseite ohne Wochenabo | Rundgang ohne Kauf bis zum Ergebnis; Bezahlseite ohne Wochenpreis | erfüllt (Runde 1). 3 Gratis-Korrekturen, unlesbare zählen nicht, Wochenabo entfernt (`Recipe.swift`) |
 | P7 | Hinweis „Vorschlag, es gilt die Lehrkraft“ an jedem Ergebnis | Satz steht unter dem Ergebnis | erfüllt. `result.disclaimer` in `CorrectionResultView.swift` |
 
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Die Note kommt aus Zählen und Rechnen. Gleiches Foto, gleiche Punkte. Wo die KI unsicher ist, steht „bitte selbst entscheiden“ | Dasselbe Foto zweimal: gleiche Punkte. Unsichere Aufgaben sind markiert und zählen erst nach Bestätigung | teilweise. Die Note wird gerechnet, aber die Punkte vergibt die KI ohne Schutz gegen Schwankung. Stehen keine Punkte auf dem Blatt, schätzt die KI auch die Höchstpunkte (Hinweis `result.points.estimated`), und daraus wird trotzdem eine Note mit Plus oder Minus |
+| V1 | Die Note kommt aus Zählen und Rechnen. Gleiches Foto, gleiche Punkte. Wo die KI unsicher ist, steht „bitte selbst entscheiden“ | Dasselbe Foto zweimal: gleiche Punkte. Unsichere Aufgaben sind markiert und zählen erst nach Bestätigung | teilweise. Note aus Zählen und Rechnen, unsichere Aufgaben zählen erst nach Bestätigung, geschätzte Punkte ergeben keine Note ohne Bestätigung. Stabilität (gleiches Foto, gleiche Punkte) ist in der KI-Anweisung gefordert, aber noch nicht mit Testfotos gemessen |
 | V2 | Eltern-Ansicht: kindgerechte Erklärung und drei passende Übungen | Umschalter „Fürs Kind“, keine Note, Sterne, drei Übungen mit Tipp und Lösung | erfüllt. `CorrectionResultView.swift` (`childSummary`), `CorrectionDetailView.swift`, Foto `Rotstift-4-ergebnis.jpg` |
-| V3 | Lehrkraft-Ansicht: Punktevorschlag ändern, Korrekturbogen als PDF | Knopf „Korrekturbogen teilen“ erzeugt ein PDF | offen. Kein Teilen, kein PDF, kein Export in der ganzen App |
-| V4 | Ehrliche Rolle: „zweites Paar Augen“, nicht „automatische Benotung“ | Begrüßung und Knöpfe versprechen Hilfe beim Prüfen, nicht fertiges Korrigieren | teilweise. Der Hinweis am Ergebnis stimmt. Aber die Begrüßung sagt „Korrigieren in einer Minute“, die Lehrkraft-Zeile „Schnell korrigieren, Punkte und Note vorschlagen“ (Fotos `Rotstift-1-begruessung.jpg`, `Rotstift-1-fragebogen-rolle.jpg`) |
+| V3 | Lehrkraft-Ansicht: Punktevorschlag ändern, Korrekturbogen als PDF | Knopf „Korrekturbogen teilen“ erzeugt ein PDF | erfüllt (Runde 1). Knopf „Korrekturbogen“ erzeugt ein PDF auf dem Gerät, frei ohne Abo, ohne Namen (`SheetExport.swift`) |
+| V4 | Ehrliche Rolle: „zweites Paar Augen“, nicht „automatische Benotung“ | Begrüßung und Knöpfe versprechen Hilfe beim Prüfen, nicht fertiges Korrigieren | erfüllt (Runde 1). Begrüßung „Ein zweites Paar Augen“, Lehrkraft-Zeile „Punktevorschlag prüfen, anpassen“ |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
-| F1 | Werben mit „objektiv“ oder „spart die Korrektur“ | Suche in allen Texten | teilweise. „Objektiv“ kommt nicht vor. „Korrigieren in einer Minute“ und „Schnell korrigieren“ gehen aber in diese Richtung |
-| F2 | Freitext-Aufsätze voll benoten | Aufsatz fotografieren: es kommen Hinweise, aber keine Note | offen. Die App unterscheidet nicht; der Noten-Stempel erscheint immer, sobald Punkte da sind |
+| F1 | Werben mit „objektiv“ oder „spart die Korrektur“ | Suche in allen Texten | erfüllt (Runde 1). „Korrigieren in einer Minute“ und „Schnell korrigieren“ ersetzt |
+| F2 | Freitext-Aufsätze voll benoten | Aufsatz fotografieren: es kommen Hinweise, aber keine Note | erfüllt (Runde 1). KI meldet `work_type`; bei Aufsätzen erscheint „Hinweise statt Note“ (`GradeHold.openWork`, Test) |
 | F3 | Als Hausaufgaben-Löser für Schüler auftreten | Leeres Aufgabenblatt: App löst es nicht einfach | erfüllt (laut Texten). Alles richtet sich an Erwachsene. Nicht mit Testfoto geprüft |
 | F4 | Verdacht „von KI geschrieben“ aussprechen | Kein solches Feld, kein solcher Text | erfüllt. Im Antwortformat (`correction.ts`) gibt es dafür kein Feld |
-| F5 | Lehrkräfte ohne Hinweis lassen, dass dienstliche Nutzung Regeln haben kann | Wer „Lehrkraft“ wählt, sieht einen kurzen Hinweis | offen. Kein Hinweis. Die Vorgaben der Länder sind laut Marktbericht auch noch nicht gelesen |
+| F5 | Lehrkräfte ohne Hinweis lassen, dass dienstliche Nutzung Regeln haben kann | Wer „Lehrkraft“ wählt, sieht einen kurzen Hinweis | erfüllt (Runde 1). Wer „Lehrkraft“ gewählt hat, sieht am Ergebnis den Hinweis zu Schul- und Landesregeln |
 
 ## 6. Punktzahl
 
-- Allgemeine Messlatte (Teil A, 40 Punkte): **22,9** (24 von 42 Einzelpunkten)
-- Nische (Teil B, Gruppe B6, 20 Punkte): **12,5**
-- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **20,0** (16 Punkte, je 2,5; erfüllt 5, teilweise 6, offen 5)
-- **Summe: 55,4.** Ziel Grundniveau 70, Einreichen ab 85.
-- Offene Pflichtpunkte: P2, P5 offen; P3, P4, P6 teilweise.
+- Allgemeine Messlatte (Teil A, 40 Punkte): **25,2** (26,5 von 42 Einzelpunkten)
+- Nische (Teil B, Gruppe B6, 20 Punkte): **15,0**
+- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **36,25** (16 Punkte, je 2,5; erfüllt 13, teilweise 3, offen 0)
+- **Summe: 76,5.** Grundniveau 70 erreicht, Einreichen ab 85. Nur am Code gemessen.
+- Offene Pflichtpunkte: P3, P4 teilweise.
 
 **Sperrpunkte, die nicht voll erfüllt sind: A3, A4, A12, A19, A20, A21.**
 
@@ -73,20 +73,20 @@ als eine Note. Eine deutsche iPhone-App für Eltern wurde nicht gefunden. Der wa
 | A1 ⛔ Ergebnis vor Bezahlseite | erfüllt | Nach drei Seiten Begrüßung direkt zur Kamera (`entry: .straightToScan`), 3 Gratis-Korrekturen. Bezahlseite erst, wenn sie verbraucht sind (`ScanFlow.swift`) |
 | A2 Preis früh genannt | offen | Vor der Bezahlseite steht nirgends ein Preis |
 | A3 ⛔ Bezahlseite vollständig | teilweise | Laut Code: Preis, Zeitraum, Testtage, Schließen oben links, Wiederherstellen (`PaywallView.swift`). Es fehlt der Abbuchungstag als Datum. Auf dem Foto `Rotstift-8-bezahlseite.jpg` sind keine Preise zu sehen (Abos im Simulator nicht geladen) |
-| A4 ⛔ Preis ehrlich | teilweise | Jahresabo ist vorausgewählt, kein zweites Angebot nach dem Schließen. Aber: Wochenabo wird angeboten, und ohne Testphase zeigt die Jahreszeile „nur … pro Woche“ (`plan.perWeek`). Am Foto nicht prüfbar |
+| A4 ⛔ Preis ehrlich | teilweise | Wochenabo entfernt (Runde 1). Offen im Kern: Jahreszeile „nur … pro Woche“ ohne Testphase |
 | A5 Keine Zusatzkäufe, keine Wartezeit | erfüllt | Nur die drei Abos, keine weiteren Kaufstellen im Code |
 | A6 Kündigen im Profil erklärt | teilweise | „Abo verwalten“ erscheint nur bei aktivem Abo; keine Erklärung, wie man kündigt (`CoreSettingsView.swift`, Foto `Rotstift-7-profil.jpg`) |
-| A7 Spanne und Sicherheitsstufe | teilweise | Eine einzelne Note „3−“ groß als Stempel. Nur Hinweise „Punkte geschätzt“ und „schwer zu lesen“, keine Stufe je Aufgabe |
+| A7 Spanne und Sicherheitsstufe | erfüllt | Je Aufgabe „Bitte selbst prüfen“ oder sicher; keine Note, solange unsicher |
 | A8 Begründung je Aussage | erfüllt | Je Aufgabe Erklärung fürs Kind und Satz für Erwachsene |
 | A9 Gleiches Foto, gleiches Ergebnis | teilweise | Gespeichert wird nur, wenn man „Speichern und nachbereiten“ tippt. Stabilität nicht gemessen; im Proxy ist dafür nichts eingestellt |
 | A10 Schlechte Fotos abgelehnt | teilweise | „Keine Schularbeit erkannt“ mit Tipp, zählt nicht. Unscharfe Arbeiten werden trotzdem benotet. Nicht mit Testfoto geprüft |
-| A11 Ergänzen und korrigieren | offen | Nur ein Hinweisfeld vor dem Foto. Am Ergebnis lässt sich nichts ändern |
-| A12 ⛔ Nicht mehr behaupten als das Foto hergibt | teilweise | Guter Hinweis am Ende, „Notenvorschlag“. Aber Note mit Plus/Minus auch bei geschätzten Punkten und bei Freitext; die Messlatte nennt Schulnoten ausdrücklich als Risiko. Fallen-Fotos nicht geprüft |
+| A11 Ergänzen und korrigieren | erfüllt | Punkte und Höchstpunkte änderbar, unsichere Aufgaben bestätigen, Note rechnet neu |
+| A12 ⛔ Nicht mehr behaupten als das Foto hergibt | teilweise | Keine Note bei Aufsätzen, geschätzten Punkten oder unbestätigten Aufgaben. Fallen-Fotos noch nicht geprüft |
 | A13 Quelle und Stand | teilweise | „Punkte geschätzt“ ist gekennzeichnet; der Schlüssel heißt „üblicher Vorschlag“. Kein Stand, keine Quelle |
 | A14 Konkreter nächster Schritt | erfüllt | Nachbereitung in vier Schritten mit Datum für die Wiederholung, drei Übungen (Foto `Rotstift-3-heute.jpg` „Als Nächstes“) |
-| A15 Verlauf, Vergleich, Erinnerung | teilweise | Mappe und Lernstand mit Kurve (Fotos 5 und 6). Keine Erinnerung: „nach einer Woche wiederholen“ meldet sich nicht |
+| A15 Verlauf, Vergleich, Erinnerung | erfüllt | Mappe, Lernstand und jetzt eine Erinnerung nach einer Woche zum Wiederholen |
 | A16 Mehr als ChatGPT | erfüllt | Note wird auf dem Gerät gerechnet (`Grading.swift`, mit Tests). Ein fertiges Dokument fehlt |
-| A17 Datenschutz-Satz, Export frei | teilweise | Satz in der Begrüßung („Alles bleibt auf deinem iPhone“; ungenau, denn das Foto wird gesendet). Es gibt gar keinen Export |
+| A17 Datenschutz-Satz, Export frei | erfüllt | Begrüßung sagt richtig: Foto wird nur zur Auswertung gesendet. Korrekturbogen als PDF frei |
 | A21 ⛔ Zustimmung vor dem ersten Foto | offen | Kein Zustimmungs-Bildschirm, weder im Kern noch in der App. Datenschutzseite nennt den Dienst (`docs/rotstift/privacy.html`) |
 | A18 Fragebogen kurz und nützlich | erfüllt | Zwei Fragen; Rolle steuert Ton und Ansicht, Schulstufe den Schlüssel |
 | A19 ⛔ Technik sauber | teilweise | Hell, dunkel, DE und EN vorhanden. Kein Stufe-1-Bericht, große Schrift ungeprüft. Sichtbar: Titel abgeschnitten („Schriftliche Su…“), Knopf „Arbeit korrigieren“ verdeckt Inhalt (Fotos 5 und 7), Trennung „Klas-senarbeit“ |
@@ -96,24 +96,25 @@ als eine Note. Eine deutsche iPhone-App für Eltern wurde nicht gefunden. Der wa
 
 | Punkt | Stand | Beleg |
 | --- | --- | --- |
-| B6.1 Foto, deutsches Fachwissen und fertiges Schriftstück | teilweise | Foto und deutscher Notenschlüssel ja; kein Korrekturbogen |
+| B6.1 Foto, deutsches Fachwissen und fertiges Schriftstück | erfüllt | Foto, deutscher Notenschlüssel und Korrekturbogen als PDF |
 | B6.2 Regeln aus geprüften Tabellen mit Stand und „bitte selbst prüfen“ | teilweise | Fester Schlüssel mit Hinweis „üblicher Vorschlag“; ohne Stand, ohne Bundesland |
 | B6.3 Noten auf dem Gerät rechnen | erfüllt | `Grading.swift` |
 | B6.4 Tägliche Gratis-Auswertungen statt harter Schranke | teilweise | 3 Gratis-Korrekturen insgesamt, danach Schranke; nichts Tägliches |
 
-## 7. Nächste Runde: die fünf wirksamsten Änderungen
+## 7. Nächste Runde: die wirksamsten Änderungen
 
 In der App:
-1. Punkte je Aufgabe änderbar machen, Note rechnet sofort neu; dazu je Aufgabe „sicher / bitte selbst prüfen“ (P5, V1, A7, A11).
-2. Lese-Kontrolle vor der Note: schlecht lesbare Antworten zeigen und bestätigen lassen; bei Freitext und geschätzten Punkten keine Note, nur Hinweise (P2, F2, A12).
-3. Korrekturbogen als PDF zum Teilen, frei auch ohne Abo (V3, A16, A17, B6.1).
-4. Texte ehrlich machen („Zweites Paar Augen“ statt „Korrigieren in einer Minute“), Hinweis für Lehrkräfte, Erinnerung zur Wiederholung nach einer Woche (V4, F1, F5, A15).
+1. Testfotos (Stufe 2): Rechenblatt, Diktat, Aufsatz, schlecht lesbare Schrift, leeres Blatt. Prüfen, ob `certainty`, `work_type` und gleiche Punkte bei zweimal demselben Foto stimmen (V1, A9, A12, F3).
+2. Notenschlüssel nach Bundesland und Schulart, eigene Grenzen je Note (P3, B6.2).
+3. Bildschirmfotos und Rundgang mit dem neuen Ablauf ansehen: Karte „Erst Aufgaben prüfen“, Korrekturbogen, große Schrift (A19).
+4. Täglich eine Gratis-Korrektur statt harter Schranke prüfen (B6.4), wenn der Kern das anbietet.
 
-Wunsch an den Kern:
-5. Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes, dazu ein Schwärzen-Werkzeug in der Kamera (A21, P4). Außerdem: kein Wochenabo, Abbuchungstag als Datum, „so kündigst du“ im Profil (A3, A4, A6).
+Wunsch an den Kern (gemeldet an „Kern auf die Messlatte bringen“):
+5. Schwärzen-Werkzeug nach dem Foto (P4), schwebender Kamera-Knopf verdeckt die letzte Listenzeile, Silbentrennung im Fragebogen. Weiter offen: Zustimmung vor dem ersten Foto, Abbuchungstag als Datum, „so kündigst du“, Preis früh (A2, A3, A6, A21).
 
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 55,4 | Erste Messung, noch nichts geändert |
+| 1 | 2026-11-28 | 76,5 | Punkte änderbar, Lese-Kontrolle vor der Note, keine Note bei Aufsätzen und geschätzten Punkten, Korrekturbogen als PDF, ehrliche Texte, Hinweis für Lehrkräfte, Erinnerung zum Wiederholen, kein Wochenabo |
