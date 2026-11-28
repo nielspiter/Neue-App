@@ -196,3 +196,4 @@ Für Niels (rechtlich, vor dem Einreichen): Vorlagen und Fristregel einmal kurz 
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 57,9 | Erste Messung, noch nichts geändert |
 | 1 | 2026-11-28 | 78,5 | Frist auf dem Gerät gerechnet mit Ankunftstag und sichtbarer Rechnung, zitierte Stelle, Kalender-Eintrag, Antwort als Brief-PDF mit festen Vorlagen, vorsichtiger Text ohne Frist, Stand der Beratungsstellen, kein Wochenabo |
+| 2 | 2026-11-28 | nicht nach 3.0 bewertet | Landesweite Feiertage in der Frist (DE, AT, CH), Warnzeichen für gefälschte Briefe mit IBAN-Prüfung auf dem Gerät, Messlatte-3.0-Abschnitte. Bau und Tests grün am Stand `191341c` (CI-Lauf 46178424965) |

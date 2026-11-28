@@ -196,3 +196,4 @@ Wunsch an den Kern (gemeldet):
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 72,3 | Erste Messung, nur am Code, noch nichts geändert |
 | 1 | 2026-11-28 | 83,7 | „Das könnte es auch sein“, Ursachen grob gestuft, keine Schimmelart, Mängelanzeige als PDF mit allen Fotos, Nachkontrollen zählen nicht, ehrlicher Datenschutz-Satz, Stand der Regeln, kein Wochenabo |
+| 2 | 2026-11-28 | nicht nach 3.0 bewertet | Keine Entwarnung bei geschätzter Fläche nahe 0,5 m², Größe selbst nachmessen, Mehrzahl und kürzerer Datenschutz-Satz nach Bildschirmfoto, Messlatte-3.0-Abschnitte. Bau und Tests grün am Stand `191341c` (CI-Lauf 46178424965), erste Bildschirmfotos |

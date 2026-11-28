@@ -191,3 +191,4 @@ Wunsch an den Kern (gemeldet an „Kern auf die Messlatte bringen“):
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 55,4 | Erste Messung, noch nichts geändert |
 | 1 | 2026-11-28 | 76,5 | Punkte änderbar, Lese-Kontrolle vor der Note, keine Note bei Aufsätzen und geschätzten Punkten, Korrekturbogen als PDF, ehrliche Texte, Hinweis für Lehrkräfte, Erinnerung zum Wiederholen, kein Wochenabo |
+| 2 | 2026-11-28 | nicht nach 3.0 bewertet | Eigene Notengrenzen, Lösungsblatt freiwillig als Maßstab, 7 Tage gratis, Messlatte-3.0-Abschnitte (Freigabetest, Anspruch, Bedarf, Tabellen, Datenblatt). Bau und Tests grün am Stand `191341c` (CI-Lauf 46178424965) |
