@@ -6,13 +6,13 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": true,
+  "is_fashion_item": false,
   "item": {
-   "title": "Unbekannte Hose dunkelblau mit braunem Streifen",
+   "title": "",
    "brand": "",
-   "category": "Hose",
+   "category": "",
    "size": "",
-   "color": "dunkelblau / braun",
+   "color": "",
    "material": "",
    "audience": "unknown"
   },
@@ -20,58 +20,52 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Flecken, Löcher oder starke Abnutzung erkennbar. Eine genaue Beurteilung ist wegen der Aufnahme und fehlender Detailbilder nur eingeschränkt möglich."
+   "summary": "Auf dem Foto ist kein eindeutig identifizierbares Kleidungsstück, keine Schuhe, Tasche oder Accessoire erkennbar, sondern eher ein technisches/sonstiges Objekt mit Farbkarte und Klammern. Daher ist keine seriöse Mode-Bewertung möglich."
   },
   "price": {
-   "low": 8,
-   "typical": 15,
-   "high": 25,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 15,
-    "high": 25,
-    "sell_days": 14,
-    "note": "Gut für einfache Kleidung, wenn die Beschreibung knapp und ehrlich ist."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Vinted, da kein Fashion-Artikel erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 12,
-    "high": 20,
-    "sell_days": 21,
-    "note": "Lokaler Verkauf funktioniert, aber ohne Marke meist eher günstiger."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nur sinnvoll, falls das Objekt als Technik/Zubehör separat identifizierbar ist."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 14,
-    "high": 22,
-    "sell_days": 30,
-    "note": "Nur sinnvoll, wenn das Teil vintage oder besonders ist; sonst eher langsamer Verkauf."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Ohne klare Identifikation ist keine belastbare eBay-Preiseinschätzung möglich."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Unbekannte Hose dunkelblau braun Streifen",
-   "description": "Dunkelblaue Hose mit braunem Streifen, Marke nicht erkennbar. Größe ist auf dem Foto nicht lesbar. Material ist ebenfalls nicht sicher bestimmbar. Zustand insgesamt gut, keine klaren Flecken oder Löcher erkennbar. Privatverkauf.",
-   "hashtags": [
-    "hose",
-    "dunkelblau",
-    "streifen",
-    "vintage",
-    "unisex"
-   ]
+   "title": "",
+   "description": "",
+   "hashtags": []
   },
   "tips": [
-   "Ein Foto vom Etikett und der Größe ergänzen.",
-   "Die Hose gebügelt und bei gutem Licht fotografieren.",
-   "Wenn es eine Marken- oder Vintagehose ist, gezielt in der Beschreibung nennen."
+   "Das Objekt zuerst eindeutig identifizieren und die genaue Funktion nennen.",
+   "Falls es ein Zubehörteil ist, Fotos von Vorderseite, Rückseite und eventuellen Nummern machen.",
+   "Bei technischen/sonstigen Artikeln eher auf Kleinanzeigen als auf Fashion-Plattformen einstellen."
   ],
-  "search_query": "Hose dunkelblau braun Streifen",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher ist die Schätzung konservativ."
+  "search_query": "",
+  "note": "Das Foto zeigt keinen klaren Modeartikel, daher ist die Preisabschätzung unsicher und nicht als Fashion-Resale-Wert nutzbar."
  }
 }

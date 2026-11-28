@@ -26,8 +26,11 @@
    "corners": 0,
    "edges": 0,
    "surface": 0,
-   "flaws": [],
-   "summary": "Das Foto zeigt keine Trading Card, sondern eine alte Postkarte bzw. Ansichtskarte mit der Aufschrift 'Stuckey's Pecan Station'. Daher keine typische Kartenbewertung möglich."
+   "flaws": [
+    "Keine Sammelkarte erkennbar; es wirkt wie eine alte Postkarte oder Werbekarte.",
+    "Kein klarer Hinweis auf ein Spiel-/Sportkarten-Layout."
+   ],
+   "summary": "Auf dem Foto ist keine typische Trading Card zu sehen, sondern sehr wahrscheinlich eine alte Postkarte/Ansichtskarte. Deshalb ist keine belastbare Kartenbestimmung oder Preisbewertung möglich."
   },
   "price": {
    "low": 0,
@@ -42,7 +45,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da keine Sammelkarte erkennbar ist."
+    "note": "Nicht passend, da keine Sammelkarte aus einem Trading-Card-Spiel erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -50,7 +53,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Eher als Postkarte/Ansichtskarte zu verkaufen, nicht als Trading Card."
+    "note": "Eher für Postkarten als für Trading Cards relevant."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -58,25 +61,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Lokaler Verkauf als Ansichtskarte wäre denkbar, nicht als Sammelkarte."
+    "note": "Wenn überhaupt, dann nur als alte Ansichtskarte lokal sinnvoll."
    }
   ],
-  "best_market": "ebay",
+  "best_market": "kleinanzeigen",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Für eine Trading-Card-Grading-Einsendung nicht sinnvoll, da es keine Sammelkarte ist."
+   "reason": "Keine sinnvolle Grading-Einstufung, da es keine erkennbare Trading Card ist."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Trading Card; Authentizitätsprüfung als Sammelkarte entfällt."
+   "note": "Keine Authentizitätsprüfung für eine Trading Card möglich, da es vermutlich eine Postkarte ist."
   },
   "care_tips": [
-   "Wenn du sie verkaufen willst, als Ansichtskarte sauber und flach lagern.",
-   "Vor Licht und Feuchtigkeit schützen, damit das Papier nicht nachdunkelt.",
-   "Rückseite separat fotografieren, falls du den Kartenwert als Postkarte bestimmen möchtest."
+   "Trocken und flach lagern.",
+   "Nicht knicken oder beschreiben.",
+   "Bei Wert als Ansichtskarte in einer Hülle aufbewahren."
   ],
   "search_query": "Stuckey's Pecan Station postcard",
-  "note": "Das Bild zeigt eine Postkarte/Ansichtskarte und keine Sammelkarte."
+  "note": "Die Aufnahme zeigt keine Trading Card, sondern sehr wahrscheinlich eine Postkarte."
  }
 }

@@ -8,21 +8,21 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Sport Strickmütze mit Bommel",
-   "brand": "Sport",
+   "title": "SPORT Strickmütze mit Bommel",
+   "brand": "SPORT",
    "category": "Mütze",
    "size": "",
-   "color": "Schwarz / Weiß",
-   "material": "Wolle / Strick (genaues Material nicht lesbar)",
+   "color": "Schwarz/Creme",
+   "material": "Wolle/Strick (nicht sicher erkennbar)",
    "audience": "unisex"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Fussel/Pilling sichtbar"
+    "leichte Fussel/Materialnutzung sichtbar"
    ],
-   "summary": "Der Zustand wirkt insgesamt gut; genaue Material- und Größenangabe sind auf dem Foto nicht lesbar."
+   "summary": "Der Zustand wirkt insgesamt gut; kleine Gebrauchsspuren und Fussel sind sichtbar, sonst keine klaren Schäden erkennbar."
   },
   "price": {
    "low": 8,
@@ -37,15 +37,15 @@
     "typical": 12,
     "high": 18,
     "sell_days": 14,
-    "note": "Passt gut zu günstiger Freizeit- und Wintermode für Privatkäufer."
+    "note": "Passt gut zu Modekäufern und für eine einfache Einzelmütze."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 6,
+    "low": 5,
     "typical": 10,
     "high": 15,
     "sell_days": 21,
-    "note": "Lokal oft nur mit etwas Preisnachlass interessant."
+    "note": "Lokaler Verkauf ist möglich, aber bei einer einzelnen Mütze oft mit etwas Haggling."
    },
    {
     "marketplace": "ebay",
@@ -53,27 +53,27 @@
     "typical": 11,
     "high": 17,
     "sell_days": 30,
-    "note": "Kann funktionieren, ist aber kein stark sammelbares Markenprodukt."
+    "note": "Weniger ideal als Vinted, außer bei gezielter Suche nach Winter-Accessoires."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Sport Strickmütze Bommel schwarz/weiß",
-   "description": "Strickmütze von Sport in Schwarz/Weiß mit Bommel. Größe und Material sind auf dem Etikett nicht sicher lesbar. Der Zustand ist gut, leichte Fussel/Pilling sind sichtbar. Privatverkauf.",
+   "title": "SPORT Strickmütze Bommel schwarz/creme",
+   "description": "Strickmütze von SPORT in Schwarz/Creme mit Bommel. Einheitsgröße, das Material ist auf dem Foto nicht sicher erkennbar. Der Zustand ist gut, leichte Fussel bzw. Materialnutzung sind sichtbar. Privatverkauf.",
    "hashtags": [
     "strickmütze",
     "bommelmütze",
     "wintermütze",
     "sport",
-    "schwarzweiß"
+    "unisex"
    ]
   },
   "tips": [
-   "Etikett und Markenlogo noch einmal scharf fotografieren.",
-   "Vor dem Einstellen leicht entpillen und in Form bringen.",
-   "Im Herbst/Winter einstellen, dann verkauft sie sich besser."
+   "Das Label und die seitliche Flagge zusätzlich scharf fotografieren.",
+   "Vor dem Einstellen kurz entpillen bzw. Fussel entfernen.",
+   "Im Herbst/Winter verkaufen, dann ist die Nachfrage höher."
   ],
-  "search_query": "Sport Strickmütze Bommel",
-  "note": "Marke und Material sind nur eingeschränkt erkennbar, daher konservativ bewertet."
+  "search_query": "SPORT Strickmütze Bommel",
+  "note": "Marke und Material sind nur schwach erkennbar, daher konservative Schätzung."
  }
 }

@@ -10,38 +10,38 @@
   "meal_name": "Spaghetti mit Tomatensauce und Parmesan",
   "items": [
    {
-    "name": "Spaghetti (gekocht)",
+    "name": "Spaghetti gekocht",
     "grams": 300,
     "kcal": 474,
     "protein_g": 17,
-    "carbs_g": 92,
+    "carbs_g": 93,
     "fat_g": 3
    },
    {
     "name": "Tomatensauce",
     "grams": 180,
-    "kcal": 100,
+    "kcal": 90,
     "protein_g": 3,
-    "carbs_g": 16,
-    "fat_g": 4
+    "carbs_g": 15,
+    "fat_g": 3
    },
    {
     "name": "Parmesan",
-    "grams": 20,
-    "kcal": 86,
-    "protein_g": 8,
+    "grams": 15,
+    "kcal": 65,
+    "protein_g": 6,
     "carbs_g": 1,
-    "fat_g": 6
+    "fat_g": 4
    }
   ],
   "total": {
-   "kcal": 660,
-   "protein_g": 28,
+   "kcal": 629,
+   "protein_g": 26,
    "carbs_g": 109,
-   "fat_g": 13
+   "fat_g": 10
   },
   "confidence": "medium",
   "gain_tip": "Füge etwas Hackfleisch oder Hähnchen hinzu: mehr Kalorien und deutlich mehr Protein.",
-  "note": "Die Portionsgröße ist nur geschätzt, da keine genaue Gefäßgröße erkennbar ist."
+  "note": "Die Portionen sind anhand der sichtbaren Tellergröße und der Saucenmenge geschätzt."
  }
 }

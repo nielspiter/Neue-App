@@ -8,69 +8,70 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Schwarze Leder-Schnürstiefeletten",
+   "title": "Unbekannte Leder-Schnürstiefeletten schwarz",
    "brand": "",
    "category": "Stiefel",
    "size": "",
-   "color": "Schwarz",
+   "color": "schwarz",
    "material": "Leder",
-   "audience": "unisex"
+   "audience": "men"
   },
   "brand_confidence": "low",
   "condition": {
-   "grade": "good",
+   "grade": "very_good",
    "flaws": [],
-   "summary": "Guter gebrauchter Zustand, nur leichte normale Tragespuren sichtbar. Keine klaren Schäden erkennbar."
+   "summary": "Optisch sehr guter Zustand mit leichten Tragespuren am Leder und an der Sohle; keine klaren Schäden erkennbar."
   },
   "price": {
-   "low": 20,
-   "typical": 35,
-   "high": 50,
+   "low": 25,
+   "typical": 40,
+   "high": 55,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 20,
-    "typical": 35,
-    "high": 50,
+    "low": 25,
+    "typical": 40,
+    "high": 55,
     "sell_days": 14,
-    "note": "Gut für Modeartikel mit Fotos; private Käufer suchen hier oft Stiefel."
+    "note": "Gut für modische Stiefel, wenn Fotos und Zustand ansprechend sind."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 15,
-    "typical": 30,
-    "high": 45,
+    "low": 20,
+    "typical": 35,
+    "high": 50,
     "sell_days": 10,
-    "note": "Für lokale Abholung gut, meist etwas mehr Verhandlungsspielraum nach unten."
+    "note": "Lokale Abholung funktioniert bei Schuhen oft schnell, aber meist mit etwas Verhandlung."
    },
    {
     "marketplace": "ebay",
-    "low": 20,
-    "typical": 35,
-    "high": 55,
+    "low": 25,
+    "typical": 40,
+    "high": 60,
     "sell_days": 21,
-    "note": "Sinnvoll, wenn die Schuhe gepflegt wirken und Käufer gezielt nach Lederstiefeln suchen."
+    "note": "Geeignet, wenn die Stiefel sauber präsentiert werden und ein Käufer gezielt nach ähnlichen Modellen sucht."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Leder-Schnürstiefeletten, unisex",
-   "description": "Schwarze Schnürstiefeletten aus Leder. Größe ist auf dem Foto nicht erkennbar. Guter gebrauchter Zustand mit normalen Tragespuren, keine klaren Schäden sichtbar. Privatverkauf.",
+   "title": "Schwarze Leder-Schnürstiefeletten Gr. ?",
+   "description": "Schwarze Schnürstiefeletten aus Leder. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Zustand sehr gut mit leichten Tragespuren am Leder und an der Sohle. Privatverkauf.",
    "hashtags": [
     "lederstiefel",
     "schnuerstiefeletten",
     "schwarz",
-    "boots"
+    "boots",
+    "heren"
    ]
   },
   "tips": [
-   "Sohle und Innenseite zusätzlich fotografieren, damit der Zustand klar ist.",
-   "Leder reinigen und leicht polieren, das erhöht den Eindruck deutlich.",
-   "Wenn die Größe bekannt ist, unbedingt in Titel und Beschreibung ergänzen."
+   "Sohle und Innenraum extra fotografieren, das schafft Vertrauen.",
+   "Leder vor dem Einstellen reinigen und leicht pflegen/aufpolieren.",
+   "Größe und Label fotografieren, das erhöht die Chance auf einen schnellen Verkauf."
   ],
-  "search_query": "Leder Schnürstiefeletten",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+  "search_query": "Leder Schnürstiefeletten schwarz",
+  "note": "Ohne erkennbares Branding und ohne sichtbare Größe ist die Preisspanne nur grob schätzbar."
  }
 }

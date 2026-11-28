@@ -1,16 +1,18 @@
 # Kennzahlen GainPlate
 
-Stand: 2026-11-28 18:52 UTC. 8 von 16 gemessen, 2 unter der Schwelle.
+Stand: 2026-11-28 19:22 UTC. 8 von 18 gemessen, 2 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
-| Erkennungsrate Testfotos | 88 % | ≥ 85 % | erfüllt |  |
-| Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 48 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
-| Ablehnung von Fehlfotos | 75 % | ≥ 90 % | Befund |  |
-| Dauer je Auswertung (Mittel) | 1.7 s | < 8 s | erfüllt | gemessen ab CI-Server inkl. Netz |
+| Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
+| Erkennungsrate Testfotos | 88 % (14 von 16) | ≥ 85 % | erfüllt |  |
+| Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 44 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
+| Ablehnung von Fehlfotos | 75 % (3 von 4) | ≥ 90 % | Befund |  |
+| Dauer je Auswertung (Mittel) | 1.6 s | < 8 s | erfüllt | gemessen ab CI-Server inkl. Netz |
 | Dauer je Auswertung (längste) | 2.4 s | ≤ 15 s | erfüllt |  |
-| Kosten je Auswertung | 0.18 Cent | < 1 Cent | erfüllt | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
+| Kosten je Auswertung | 0.17 Cent | < 1 Cent | erfüllt | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
 | Startzeit im Simulator | noch nicht gemessen | < 2 s | offen | enthält den Start des Test-Roboters (meist 3–6 s); Vorschlag nach erster Messung: < 6 s |
 | Tipps vom Start bis Hauptbereich | noch nicht gemessen | ≤ 12 | offen | Konkurrenz-Wert noch offen; ohne Foto-Schritt |
 | Zeit vom Öffnen bis Hauptbereich | noch nicht gemessen | < 90 s | offen | Roboter tippt schneller als Menschen |

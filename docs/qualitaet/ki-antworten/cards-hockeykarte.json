@@ -21,66 +21,66 @@
   },
   "identification_confidence": "medium",
   "condition": {
-   "grade": "excellent",
+   "grade": "good",
    "centering": 7,
-   "corners": 6,
-   "edges": 6,
+   "corners": 5,
+   "edges": 5,
    "surface": 6,
    "flaws": [
-    "sichtbare Abnutzung an Kanten und Ecken",
-    "leichte Druck-/Oberflächenabnutzung",
-    "Bild leicht unscharf, feine Details nicht sicher beurteilbar"
+    "sichtbare Alters- und Abnutzungsspuren",
+    "leichte Rand-/Eckabnutzung",
+    "Bild leicht unscharf, kleine Oberflächenmängel nicht sicher erkennbar"
    ],
-   "summary": "Die Karte wirkt gebraucht, aber insgesamt noch ordentlich erhalten; wegen der Bildqualität sind kleine Mängel möglich, die nicht sicher erkennbar sind."
+   "summary": "Insgesamt in gutem, aber deutlich gebrauchten Zustand; wegen der Bildqualität sind kleine Schäden nicht sicher zu beurteilen."
   },
   "price": {
-   "low": 8,
-   "typical": 20,
-   "high": 40,
+   "low": 1,
+   "typical": 4,
+   "high": 10,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "cardmarket",
-    "low": 5,
-    "typical": 12,
-    "high": 25,
-    "sell_days": 30,
-    "note": "Für alte Sportkarten ist Cardmarket meist nicht der Hauptmarkt und die Nachfrage ist begrenzt."
+    "low": 1,
+    "typical": 3,
+    "high": 6,
+    "sell_days": 60,
+    "note": "Für Einzelkarten im europäischen Markt meist die beste Referenz, auch wenn es hier eher um eine Sammler-/Sportkarte geht."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 20,
-    "high": 40,
-    "sell_days": 45,
-    "note": "eBay eignet sich am besten für Vintage-Sportkarten mit Sammlerinteresse."
+    "low": 2,
+    "typical": 5,
+    "high": 12,
+    "sell_days": 90,
+    "note": "Gut für ältere Sportkarten und Auktionen, besonders wenn Sammler gezielt suchen."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 15,
-    "high": 30,
-    "sell_days": 60,
-    "note": "Lokal verkauft sich so eine Karte oft günstiger und langsamer."
+    "low": 1,
+    "typical": 3,
+    "high": 8,
+    "sell_days": 120,
+    "note": "Lokaler Verkauf funktioniert, erreicht aber oft nur niedrigere Preise."
    }
   ],
   "best_market": "ebay",
   "grading": {
-   "expected_grade": "PSA 4–5",
-   "graded_value": 60,
-   "reason": "Die sichtbare Abnutzung spricht eher gegen hohe Grades; eine professionelle Bewertung lohnt nur bei starkem Sammlerinteresse."
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Für eine vermutlich niedrigpreisige ältere Sportkarte lohnt professionelle Grading-Einreichung in der Regel nicht."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Auf dem Foto fallen keine eindeutigen Fälschungsmerkmale auf, aber Druck, Karton und Rückseite sind nicht geprüft."
+   "note": "Keine klaren Auffälligkeiten erkennbar; für eine sichere Echtheitsprüfung wären Rückseite, Druckqualität und Kartonstärke hilfreich."
   },
   "care_tips": [
-   "In eine Penny Sleeve und Toploader stecken.",
-   "Vor Sonne und Feuchtigkeit schützen.",
-   "Rückseite und Kanten vor dem Verkauf mitfotografieren."
+   "In eine weiche Penny Sleeve und idealerweise in ein Toploader stecken.",
+   "Vor direkter Sonne und hoher Luftfeuchtigkeit schützen.",
+   "Rückseite mitfotografieren, falls du sie verkaufen willst."
   ],
-  "search_query": "Don Smith vintage sports card",
-  "note": "Die genaue Set-Zuordnung ist aus dem Foto nicht sicher lesbar, daher ist die Preisangabe nur eine grobe Schätzung."
+  "search_query": "Don Smith sport card",
+  "note": "Die genaue Serie ist auf dem Foto nicht lesbar, daher ist die Einordnung nur grob möglich."
  }
 }

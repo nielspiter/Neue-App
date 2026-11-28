@@ -7,25 +7,25 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Tiefdicke Käsepizza",
+  "meal_name": "Tiefschichtige Pizza-Stücke",
   "items": [
    {
-    "name": "Käsepizza",
-    "grams": 220,
-    "kcal": 550,
-    "protein_g": 24,
-    "carbs_g": 60,
-    "fat_g": 22
+    "name": "Pizza mit Tomatensauce und Käse",
+    "grams": 240,
+    "kcal": 620,
+    "protein_g": 28,
+    "carbs_g": 70,
+    "fat_g": 24
    }
   ],
   "total": {
-   "kcal": 550,
-   "protein_g": 24,
-   "carbs_g": 60,
-   "fat_g": 22
+   "kcal": 620,
+   "protein_g": 28,
+   "carbs_g": 70,
+   "fat_g": 24
   },
   "confidence": "medium",
-  "gain_tip": "Dazu ein Glas Milch oder Kakao trinken: mehr Kalorien und Protein.",
-  "note": "Die Menge ist nur grob geschätzt, da die Dicke und das genaue Stückgewicht nicht klar erkennbar sind."
+  "gain_tip": "Dazu ein Glas Milch trinken: +130 kcal und +7 g Protein.",
+  "note": "Die genaue Dicke und der Käseanteil sind im Foto nicht ganz klar."
  }
 }

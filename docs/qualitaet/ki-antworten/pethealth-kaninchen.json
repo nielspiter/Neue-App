@@ -11,53 +11,48 @@
   "area_seen": "figure",
   "photo_quality": "good",
   "urgency": "watch",
-  "urgency_reason": "Ich sehe ein wach wirkendes Kaninchen ohne klare akute Auffälligkeit auf dem Foto.",
-  "headline": "Kaninchen wirkt auf dem Foto insgesamt unauffällig",
+  "urgency_reason": "Ich sehe keinen klaren Notfall und das Kaninchen wirkt auf dem Foto ruhig und normal gebaut.",
+  "headline": "Kaninchen wirkt auf dem Foto unauffällig",
   "observations": [
-   "Das Kaninchen sitzt ruhig und aufrecht.",
-   "Das Fell wirkt dicht und sauber.",
-   "Ich sehe keine offene Wunde, starke Schwellung oder Blutung.",
-   "Die Körperform wirkt eher schlank bis normal, aber nicht exakt beurteilbar nur vom Foto."
+   "Das Kaninchen sitzt ruhig auf dem Boden.",
+   "Das Fell wirkt sauber und gleichmäßig.",
+   "Ich sehe keine klare Wunde, keine starke Schwellung und keine auffällige Fehlstellung.",
+   "Die Körperform wirkt insgesamt schlank bis normal."
   ],
   "possible_causes": [
    {
-    "name": "Gesunder Gesamteindruck",
+    "name": "Unauffälliger Normalbefund",
     "likelihood": "likely",
-    "explanation": "Auf dem Bild sind keine klaren krankhaften Veränderungen zu sehen."
+    "explanation": "Auf dem Foto sehe ich keine klare Auffälligkeit."
    },
    {
-    "name": "Leichte Fellveränderung durch Fellfarbe oder Licht",
+    "name": "Leichte Fellveränderung",
     "likelihood": "possible",
-    "explanation": "Die hellen und dunklen Stellen wirken wie normales Muster, nicht wie eine Hautläsion."
-   },
-   {
-    "name": "Gewichtsveränderung",
-    "likelihood": "less_likely",
-    "explanation": "Die Figur lässt sich aus nur einem Foto nur grob einschätzen."
+    "explanation": "Die Fellzeichnung wirkt ungleich, das kann aber auch einfach normales Muster sein."
    }
   ],
   "warning_signs": [
-   "Frisst oder trinkt es weniger als sonst.",
-   "Es wirkt matt, sitzt aufgeplustert oder bewegt sich wenig.",
-   "Es zeigt Atemprobleme oder nimmt eine gekrümmte Haltung ein.",
-   "Es hat Durchfall, blähenden Bauch oder keinen Kotabsatz."
+   "Es frisst deutlich weniger oder gar nicht.",
+   "Es sitzt apathisch, knirscht mit den Zähnen oder bewegt sich kaum.",
+   "Es atmet schnell, schwer oder mit offenem Maul.",
+   "Es zeigt Durchfall, harten Bauch oder eine plötzliche Schwäche."
   ],
   "until_vet": [
-   "Beobachte Appetit, Kot und Verhalten heute und morgen.",
-   "Mache in einigen Tagen ein neues Foto im gleichen Winkel und Licht.",
-   "Halte das Kaninchen ruhig und stressarm.",
-   "Achte darauf, dass immer frisches Futter und Wasser verfügbar sind."
+   "Beobachte Fressen, Kot und Verhalten genau.",
+   "Mache in ein paar Tagen ein neues Foto im gleichen Licht.",
+   "Halte die Umgebung ruhig und stressarm.",
+   "Wenn du eine Veränderung bemerkst, lass es zeitnah vom Tierarzt ansehen."
   ],
   "vet_questions": [
-   "Frisst es normal und setzt es normal Kot ab?",
-   "Wie ist der allgemeine Ernährungszustand?",
-   "Gibt es im Maul, an den Zähnen oder an den Augen etwas Auffälliges?"
+   "Frisst und kotet es normal?",
+   "Gibt es irgendwo Schmerz, Schwellung oder eine Hautstelle, die ich übersehe?",
+   "Ist das Körpergewicht für sein Alter und seine Größe passend?"
   ],
   "follow_up_days": 7,
   "body_condition": {
    "score": 5,
-   "summary": "Die Figur wirkt auf dem Foto ungefähr im mittleren Bereich, aber eine genaue Beurteilung ist nur begrenzt möglich."
+   "summary": "Die Figur wirkt auf dem Foto etwa im normalen Bereich."
   },
-  "note": ""
+  "note": "Nur eine Seitenansicht; innere Probleme oder kleine Hautstellen lassen sich so nicht sicher beurteilen."
  }
 }

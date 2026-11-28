@@ -13,7 +13,7 @@
    "model": "",
    "kind": "other",
    "condition": "defective",
-   "condition_note": "Auf dem Foto sind Medikamente bzw. Arzneimittel zu sehen; solche Artikel sind für private Verkäufer nicht als Marketplace-Artikel geeignet.",
+   "condition_note": "Auf dem Foto sind Medikamente bzw. Arzneimittel in Blistern und einem Glas zu sehen; solche Artikel sollten privat nicht verkauft werden.",
    "details": [],
    "flaws": [],
    "included": []
@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht geeignet für den Verkauf über die Plattform."
+    "note": "Nicht als privater Artikel geeignet."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht geeignet für den Verkauf über die Plattform."
+    "note": "Nicht als privater Artikel geeignet."
    },
    {
     "marketplace": "ebay",
@@ -49,7 +49,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht geeignet für den Verkauf über die Plattform."
+    "note": "Nicht als privater Artikel geeignet."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -58,62 +58,61 @@
     "marketplace": "vinted",
     "fit": "poor",
     "title": "",
-    "description": "Nicht einstellbar.\nEs sind Arzneimittel/Medikamente auf dem Bild zu sehen, die nicht als normaler Gebrauchtartikel verkauft werden sollten.\nZustand: nicht verkäuflich.",
+    "description": "Der Artikel ist nicht für den Verkauf geeignet.\nAuf dem Foto sind Medikamente bzw. Arzneimittel zu sehen.\nZustand: nicht verkäuflich.",
     "category": "",
-    "condition_label": "",
+    "condition_label": "Defekt",
     "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "poor",
     "title": "",
-    "description": "Nicht einstellbar.\nAuf dem Foto sind Medikamente bzw. Arzneimittel zu sehen. Solche Artikel sind für den privaten Verkauf nicht geeignet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "description": "Auf dem Foto sind Medikamente bzw. Arzneimittel zu sehen.\nDer Artikel ist nicht für den privaten Verkauf geeignet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "",
-    "condition_label": "",
+    "condition_label": "In Ordnung",
     "keywords": []
    },
    {
     "marketplace": "ebay",
     "fit": "poor",
     "title": "",
-    "description": "Nicht einstellbar.\nZustand: nicht verkäuflich.\nDetails: Auf dem Foto sind Arzneimittel/Medikamente zu sehen.\nLieferumfang: siehe Foto.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "description": "Auf dem Foto sind Medikamente bzw. Arzneimittel zu sehen.\nZustand: nicht verkäuflich.\nDetails: Arzneimittel/Medikamente sind privat nicht als Gebrauchtware zu verkaufen.\nLieferumfang: wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "",
-    "condition_label": "",
+    "condition_label": "Gebraucht",
     "keywords": []
    }
   ],
   "shipping": {
    "method": "pickup_only",
    "weight_kg": 0,
-   "packing_tip": "Nicht versenden; der Artikel ist so nicht als privater Verkaufsgegenstand geeignet."
+   "packing_tip": "Nicht versenden."
   },
   "photo_check": {
-   "score": 100,
+   "score": 10,
    "good": [
-    "Das Foto ist hell und gut ausgeleuchtet.",
-    "Der Gegenstand ist klar erkennbar."
+    "Der Artikel ist klar erkennbar fotografiert.",
+    "Die Aufnahme ist hell und scharf."
    ],
-   "missing": []
+   "missing": [
+    "Bitte nur den erlaubten, verkäuflichen Gegenstand fotografieren.",
+    "Falls es sich um ein anderes Produkt handelt: Etikett oder Typenschild ergänzen."
+   ]
   },
   "buyer_faq": [
    {
     "question": "Was genau wird verkauft?",
-    "answer": "Auf dem Foto sind Medikamente bzw. Arzneimittel zu sehen; so etwas biete ich nicht als normalen Gebrauchtartikel an."
+    "answer": "Auf dem Foto sind Medikamente bzw. Arzneimittel zu sehen; diese werden privat nicht verkauft."
    },
    {
     "question": "Ist Versand möglich?",
-    "answer": "Nein, ich biete das nicht zum Versand an."
+    "answer": "Nein, bitte nicht versenden."
    },
    {
-    "question": "Sind die Medikamente noch haltbar?",
-    "answer": "Das kann ich hier nicht sicher bestätigen; bitte nur bei entsprechendem Bedarf und nach rechtlicher Prüfung handeln."
-   },
-   {
-    "question": "Kann ich mehr Fotos bekommen?",
-    "answer": "Gern, falls es um die Identifikation des Gegenstands geht. Ich schaue nach und melde mich."
+    "question": "Gibt es Angaben zu Inhalt oder Wirkstoff?",
+    "answer": "Das kann ich auf Basis des Fotos nicht seriös angeben."
    }
   ],
-  "search_query": "Medikamente Tabletten Kapseln",
-  "note": "Nicht verkäuflich, da auf dem Foto Arzneimittel/Medikamente zu sehen sind."
+  "search_query": "Medikamente Arzneimittel",
+  "note": "Arzneimittel sind privat nicht verkäuflich; daher kein Listing erstellt."
  }
 }

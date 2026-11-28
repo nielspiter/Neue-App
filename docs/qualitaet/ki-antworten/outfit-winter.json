@@ -1,0 +1,74 @@
+{
+ "foto": {
+  "title": "File:(Korean outdoor market scene and Young girls' outfit on Lunar New Year) (4096117222).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:(Korean_outdoor_market_scene_and_Young_girls%27_outfit_on_Lunar_New_Year)_(4096117222).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/%28Korean_outdoor_market_scene_and_Young_girls%27_outfit_on_Lunar_New_Year%29_%284096117222%29.jpg/1280px-%28Korean_outdoor_market_scene_and_Young_girls%27_outfit_on_Lunar_New_Year%29_%284096117222%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "No restrictions"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Weißes langes Gewand",
+    "category": "dress",
+    "color_name": "Weiß",
+    "color_hex": "#F5F5F0",
+    "pattern": "plain",
+    "material": "",
+    "formality": 3,
+    "warmth": "medium",
+    "occasions": [
+     "festive",
+     "outdoor"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "festive",
+  "rating": {
+   "verdict": "Schlicht und stimmig",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "strong",
+   "colors_why": "Die weißen Gewänder wirken einheitlich und ruhig.",
+   "coherence_why": "Die langen, lockeren Schnitte und die ähnlichen Stoffe passen gut zusammen.",
+   "occasion_why": "Das Outfit wirkt passend für einen festlichen oder gemeinschaftlichen Anlass im Freien.",
+   "confidence": "medium",
+   "summary": "Ein sehr einheitlicher, zurückhaltender Look, der gemeinsam als Gruppe stark wirkt. Die helle Farbwelt und die einfachen Schnitte geben dem Outfit Klarheit."
+  },
+  "strengths": [
+   "Die Farbwirkung ist sehr geschlossen.",
+   "Die langen, lockeren Silhouetten wirken konsequent.",
+   "Der Look passt gut zu einem feierlichen Anlass im Freien."
+  ],
+  "improvements": [
+   {
+    "tip": "Für mehr Abwechslung könntest du mit einem farbigen Gürtel oder Schal einen Akzent setzen.",
+    "swap_from": "Weißes langes Gewand",
+    "swap_to": "ein farbiges Accessoire"
+   },
+   {
+    "tip": "Ein etwas klarer sichtbarer Kontrast bei den Schuhen würde den Look definieren.",
+    "swap_from": "Weißes langes Gewand",
+    "swap_to": "dunklere Schuhe"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Einfarbiger Schal",
+    "idea": "als dezenter Farbakzent"
+   },
+   {
+    "owned_piece": "Einfache Lederschuhe",
+    "idea": "für einen klareren Abschluss unten"
+   },
+   {
+    "owned_piece": "Leichte Jacke",
+    "idea": "für kühlere Bedingungen im Freien"
+   }
+  ],
+  "care_tip": "Helle Stoffe am besten separat und schonend waschen, damit sie sauber bleiben.",
+  "note": "Die Aufnahme ist etwas alt und leicht verwaschen, daher sind Details nur eingeschränkt erkennbar."
+ }
+}

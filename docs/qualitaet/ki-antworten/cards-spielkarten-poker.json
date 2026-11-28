@@ -8,16 +8,16 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "YOUR DEAL 1959",
-   "name_en": "YOUR DEAL 1959",
-   "game": "other",
+   "name": "YOUR DEAL 1958",
+   "name_en": "Your Deal 1958",
+   "game": "sports",
    "set_name": "",
    "set_code": "",
    "number": "",
    "rarity": "",
    "variant": "",
    "language": "English",
-   "year": "1959"
+   "year": "1958"
   },
   "identification_confidence": "medium",
   "condition": {
@@ -27,60 +27,60 @@
    "edges": 7,
    "surface": 8,
    "flaws": [
-    "leichliche Alters-/Papierverfärbung",
-    "kleine Druck-/Abnutzungsspuren möglich",
-    "Bild nur Vorderseite sichtbar"
+    "Leichte Abnutzung an den Ecken und Kanten",
+    "Kleine Druck-/Oberflächenpunkte sichtbar",
+    "Rückseite nicht geprüft"
    ],
-   "summary": "Die Karte wirkt insgesamt gut erhalten, mit leichter altersbedingter Verfärbung und minimalen Gebrauchsspuren; die Rückseite ist nicht sichtbar."
+   "summary": "Das Kartenbild wirkt sauber und relativ gut erhalten, aber es ist nur die Vorderseite zu sehen; daher keine höhere Zustandsstufe."
   },
   "price": {
-   "low": 2,
-   "typical": 5,
-   "high": 10,
+   "low": 10,
+   "typical": 20,
+   "high": 35,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "cardmarket",
-    "low": 1,
-    "typical": 3,
-    "high": 6,
-    "sell_days": 60,
-    "note": "Für klassische Sammelkarten ohne klare Spielzuordnung nur eingeschränkt passend."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht der passende Hauptmarkt für diese Vintage-Sammelkarte."
    },
    {
     "marketplace": "ebay",
-    "low": 3,
-    "typical": 5,
-    "high": 12,
-    "sell_days": 45,
-    "note": "Am ehesten geeignet für Vintage- und Nischenkarten mit breiter Sichtbarkeit."
+    "low": 10,
+    "typical": 20,
+    "high": 35,
+    "sell_days": 30,
+    "note": "Für ältere Sammelkarten und Einzelstücke ist eBay meist am besten."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 1,
-    "typical": 4,
-    "high": 8,
-    "sell_days": 30,
-    "note": "Gut für lokale Käufer, meist aber etwas niedrigere Erlöse."
+    "low": 8,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 21,
+    "note": "Lokal oft etwas günstiger, aber für deutsche Käufer gut erreichbar."
    }
   ],
   "best_market": "ebay",
   "grading": {
-   "expected_grade": "",
-   "graded_value": 0,
-   "reason": "Für eine solche Nischenkarte ist professionelles Grading meist wirtschaftlich nicht sinnvoll."
+   "expected_grade": "PSA 6–7",
+   "graded_value": 60,
+   "reason": "Eine professionelle Grading-Einsendung wäre nur bei starkem Sammlerinteresse sinnvoll; der sichtbare Zustand ist gut, aber nicht herausragend."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine offensichtlichen Auffälligkeiten erkennbar, aber Echtheit und genaue Variante lassen sich nur mit Rückseite und besserer Detailaufnahme prüfen."
+   "note": "Auf dem Foto sind keine klaren Auffälligkeiten bei Druckbild, Farbe oder Karton erkennbar; zur Echtheit sollte Rückseite und Material trotzdem geprüft werden."
   },
   "care_tips": [
-   "In eine weiche Klarsichthülle und anschließend in eine Schutzhülle/Toploader legen.",
-   "Vor Licht und Feuchtigkeit schützen, um Vergilbung zu vermeiden.",
-   "Rückseite fotografieren, bevor du sie anbietest."
+   "In eine weiche Schutzhülle und dann in eine stabile Toploader-Hülle legen.",
+   "Vor Verkauf auch die Rückseite fotografieren, da sie für die Bestimmung wichtig ist.",
+   "Vor Licht und Feuchtigkeit geschützt lagern, damit die Ränder nicht weiter vergilben."
   ],
-  "search_query": "YOUR DEAL 1959",
-  "note": "Die genaue Zuordnung ist unsicher, weil nur die Vorderseite sichtbar ist und kein Hersteller/Set erkennbar ist."
+  "search_query": "Your Deal 1958 Jack Froklich",
+  "note": "Die genaue Einordnung ist unsicher, weil Setname und Rückseite nicht sichtbar sind."
  }
 }

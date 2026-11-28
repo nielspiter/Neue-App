@@ -9,141 +9,172 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Austern",
-    "amount": "ein Teller mit mehreren Austern",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 12
-   },
-   {
-    "name": "Hase/Kaninchen",
-    "amount": "mehrere aufgehängte Tiere",
+    "name": "Gans/Flugentenähnliches Geflügel (ganzer Vogel, sichtbar auf dem Tisch)",
+    "amount": "1 Stück, groß",
     "category": "meat_fish",
     "use_within_days": 1,
     "est_value": 25
    },
    {
-    "name": "Wildvogel/Geflügel",
-    "amount": "mehrere ausgenommene Tiere auf dem Tisch",
+    "name": "Hasen-/Kaninchenwild (hängende Tiere, sichtbar rechts)",
+    "amount": "2 Stück",
     "category": "meat_fish",
     "use_within_days": 1,
     "est_value": 30
    },
    {
-    "name": "Schwan",
-    "amount": "ein großes Tier auf dem Tisch",
+    "name": "Fasan/ähnliches Wildgeflügel",
+    "amount": "mehrere Stück, sichtbar hängend und auf dem Tisch",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 40
+    "est_value": 20
    },
    {
     "name": "Hummer",
-    "amount": "ein großer Hummer auf einem Teller",
+    "amount": "1 Stück",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 18
+    "est_value": 15
    },
    {
-    "name": "Fisch",
-    "amount": "mehrere Fische auf dem Tisch",
+    "name": "Austern",
+    "amount": "mehrere Schalen",
     "category": "meat_fish",
     "use_within_days": 1,
     "est_value": 12
    },
    {
-    "name": "Obst",
-    "amount": "ein Korb mit gemischtem Obst",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 10
+    "name": "Fisch",
+    "amount": "mehrere Stücke, sichtbar auf dem Tisch",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 18
    },
    {
-    "name": "Blattgemüse",
-    "amount": "eine Schale mit grünem Gemüse/Salat",
+    "name": "Rote Trauben",
+    "amount": "1 Korb/Bundle",
     "category": "produce",
     "use_within_days": 3,
+    "est_value": 4
+   },
+   {
+    "name": "Äpfel",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 3
+   },
+   {
+    "name": "Birnen",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 3
+   },
+   {
+    "name": "Kohlköpfe",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 5,
     "est_value": 6
    },
    {
-    "name": "Wurzelgemüse",
-    "amount": "einige Wurzeln/Knollen rechts unten",
+    "name": "Wurzelgemüse/weiße Rüben",
+    "amount": "mehrere",
     "category": "produce",
     "use_within_days": 5,
-    "est_value": 5
+    "est_value": 4
+   },
+   {
+    "name": "Spargel/helle Stangen",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 4
+   },
+   {
+    "name": "Zitrusfrüchte",
+    "amount": "einige",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 3
    }
   ],
   "recipes": [
    {
-    "title": "Gemischter Meeresfrüchte- und Fisch-Eintopf",
-    "minutes": 35,
+    "title": "Ofengeröstete Gans mit Trauben und Äpfeln",
+    "minutes": 120,
     "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Gans/Flugentenähnliches Geflügel (ganzer Vogel, sichtbar auf dem Tisch)",
+     "Rote Trauben",
+     "Äpfel"
+    ],
+    "missing": [
+     "Zwiebeln",
+     "Brühe",
+     "Honig oder Zucker"
+    ],
+    "steps": [
+     "Ofen auf 180 °C vorheizen und den Vogel trockentupfen.",
+     "Mit Salz, Pfeffer und etwas Öl einreiben, dann in eine Form legen.",
+     "Äpfel grob schneiden und mit Trauben um das Fleisch verteilen.",
+     "90–120 Minuten garen, zwischendurch mit Bratensaft begießen.",
+     "Vor dem Servieren 10 Minuten ruhen lassen und mit dem Obst anrichten."
+    ],
+    "kcal_per_serving": 780
+   },
+   {
+    "title": "Wildragout vom Hasen mit Kohl und Rüben",
+    "minutes": 100,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Hasen-/Kaninchenwild (hängende Tiere, sichtbar rechts)",
+     "Kohlköpfe",
+     "Wurzelgemüse/weiße Rüben"
+    ],
+    "missing": [
+     "Zwiebeln",
+     "Senf",
+     "Brühe"
+    ],
+    "steps": [
+     "Fleisch in Stücke teilen und kräftig anbraten.",
+     "Kohl und Rüben in grobe Stücke schneiden.",
+     "Alles in einen Topf geben, mit Brühe aufgießen und würzen.",
+     "Bei kleiner Hitze 75–90 Minuten schmoren, bis das Fleisch zart ist.",
+     "Abschmecken und mit dem Gemüse servieren."
+    ],
+    "kcal_per_serving": 620
+   },
+   {
+    "title": "Austern-Fisch-Pfanne mit Spargel und Zitrus",
+    "minutes": 25,
+    "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Austern",
-     "Hummer",
      "Fisch",
-     "Blattgemüse"
+     "Spargel/helle Stangen",
+     "Zitrusfrüchte"
     ],
     "missing": [
-     "Zwiebel",
-     "Weißwein",
-     "Gemüsebrühe"
-    ],
-    "steps": [
-     "Austern öffnen, Hummer und Fisch in Stücke teilen.",
-     "Zwiebel in Öl anschwitzen und mit Weißwein ablöschen.",
-     "Brühe zugeben, Hummer und Fisch 8–10 Minuten sanft garen.",
-     "Blattgemüse kurz unterheben und die Austern zum Schluss nur 1–2 Minuten mitziehen lassen."
-    ],
-    "kcal_per_serving": 420
-   },
-   {
-    "title": "Gebratener Wildvogel mit Ofengemüse",
-    "minutes": 50,
-    "difficulty": "medium",
-    "servings": 2,
-    "uses": [
-     "Wildvogel/Geflügel",
-     "Wurzelgemüse",
-     "Blattgemüse"
-    ],
-    "missing": [
-     "Kartoffeln",
      "Knoblauch",
-     "Butter"
+     "Butter",
+     "Brot"
     ],
     "steps": [
-     "Ofen auf 200 °C vorheizen und das Wurzelgemüse grob schneiden.",
-     "Geflügel salzen, pfeffern und in einer Pfanne rundum anbraten.",
-     "Gemüse in eine Form geben, das Fleisch darauflegen und alles mit etwas Butter bestreichen.",
-     "Etwa 30–35 Minuten garen, dabei einmal wenden und mit dem Bratensaft übergießen."
+     "Spargel putzen und in Stücke schneiden, den Fisch in mundgerechte Stücke teilen.",
+     "In einer großen Pfanne Spargel kurz anbraten.",
+     "Fisch zugeben und 4–6 Minuten garen.",
+     "Austern kurz mit erwärmen, bis sie gerade heiß sind.",
+     "Mit Zitronen- oder Zitrussaft beträufeln und sofort servieren."
     ],
-    "kcal_per_serving": 560
-   },
-   {
-    "title": "Kaninchenragout mit Obst und Gemüse",
-    "minutes": 75,
-    "difficulty": "hard",
-    "servings": 2,
-    "uses": [
-     "Hase/Kaninchen",
-     "Obst",
-     "Wurzelgemüse"
-    ],
-    "missing": [
-     "Senf",
-     "Wein",
-     "Mehl"
-    ],
-    "steps": [
-     "Kaninchen in Stücke teilen und in einem Topf kräftig anbraten.",
-     "Wurzelgemüse zugeben und kurz mitrösten.",
-     "Mit Wein und etwas Wasser aufgießen, dann 50–60 Minuten sanft schmoren.",
-     "Das Obst in den letzten 10 Minuten zugeben, damit es leicht zerfällt und die Sauce bindet."
-    ],
-    "kcal_per_serving": 520
+    "kcal_per_serving": 410
    }
   ],
-  "tip": "Besonders die Meeresfrüchte und das frische Fleisch sollten sofort gekühlt und heute oder morgen verwendet werden."
+  "tip": "Verderbliche Fleisch- und Fischstücke sofort kalt lagern und möglichst noch heute verwenden."
  }
 }

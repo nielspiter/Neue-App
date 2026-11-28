@@ -12,6 +12,20 @@ Steckbrief: `docs/WELLE2.md`, Zeile 25. Gruppe der Messlatte: B6.
 Plantura) nur als Suchtreffer. Reddit fehlt. Welche Mittel im deutschen Hausgarten erlaubt sind, steht im Bericht
 nicht im Einzelnen.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Rasenrat.md` (14 Apps, 19 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
+
+- **Neu aus dem Vergleich:** Direkter deutscher Konkurrent ist RasenCoach (seit 3/2026, 14 Bewertungen, 59,99 € im
+  Jahr, „RasenScore“; ein Update löschte Verläufe). Die großen Apps verkaufen Dünger; reine Foto-Apps fallen wegen
+  allgemeiner Tipps durch (Lawn AI geschrieben 1,0).
+- **Übernehmen (Muss):** mit Testfotos messen, dass jeder Rat ein Merkmal aus dem Bild nennt; Aufgabe abhaken ergibt
+  Tagebuch-Eintrag.
+- **Übernehmen (Kür):** Sicherung als Datei; eigenes Produkt mit seinen Werten eintragen; Antwort „Jetzt nichts tun,
+  weil …“; Textreste „Rasen-Note“ entfernen; später Widgets und Wetter.
+- **Vorsprung:** mehrere Ursachen mit Probe, fester Mengenrechner gratis, herstellerneutral, kein Konto, kein Wochenabo.
+- **Weglassen:** Dünger-Verkauf, Gesamtnote, KI-Gespräch, Grasart-Bestimmung, Fachbegriffe für Kenner.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen mit eigenem Rasen in Deutschland, Österreich und der Schweiz, die eine kahle, gelbe, vermooste oder

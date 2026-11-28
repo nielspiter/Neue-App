@@ -8,70 +8,70 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Schwarze Lederjacke",
+   "title": "Schwarze Lederjacke mit Reißverschlüssen",
    "brand": "",
    "category": "Jacke",
    "size": "",
    "color": "Schwarz",
    "material": "Leder",
-   "audience": "unknown"
+   "audience": "unisex"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut; durch das dunkle Bild sind Details und mögliche Abnutzung nur eingeschränkt beurteilbar."
+   "summary": "Der Zustand wirkt insgesamt gut, aber wegen der dunklen Aufnahme sind Details nur eingeschränkt beurteilbar."
   },
   "price": {
-   "low": 20,
-   "typical": 35,
-   "high": 60,
+   "low": 25,
+   "typical": 45,
+   "high": 70,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 25,
-    "typical": 35,
-    "high": 60,
-    "sell_days": 14,
-    "note": "Passt gut zu Fashion-Käufern, die Lederjacken gezielt suchen."
+    "low": 30,
+    "typical": 45,
+    "high": 70,
+    "sell_days": 21,
+    "note": "Gute Plattform für modische Lederjacken und private Käufer."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 20,
-    "typical": 30,
-    "high": 50,
-    "sell_days": 21,
-    "note": "Gut für lokale Abholung, aber oft mit mehr Preisverhandlung."
+    "typical": 40,
+    "high": 60,
+    "sell_days": 18,
+    "note": "Lokal oft schneller, aber mit mehr Preisverhandlung."
    },
    {
     "marketplace": "ebay",
-    "low": 20,
-    "typical": 35,
-    "high": 60,
-    "sell_days": 28,
-    "note": "Sinnvoll, wenn die Jacke eine gefragte Passform oder Marke hätte; hier eher neutral."
+    "low": 25,
+    "typical": 45,
+    "high": 75,
+    "sell_days": 30,
+    "note": "Kann für Lederjacken funktionieren, wenn Marke und Zustand überzeugend sind."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Lederjacke M",
-   "description": "Schwarze Lederjacke in der auf den Fotos erkennbaren Ausführung. Die Größe ist auf den Bildern nicht lesbar, bitte den Fotos entnehmen. Material wirkt wie Leder. Zustand insgesamt gut, keine sichtbaren Flaws erkennbar; wegen des dunklen Fotos sind Details nur eingeschränkt beurteilbar. Privatverkauf.",
+   "title": "Schwarze Lederjacke mit Reißverschlüssen",
+   "description": "Schwarze Lederjacke ohne erkennbare Marke. Größe ist auf den Fotos nicht lesbar. Material: Leder. Zustand gut, keine sichtbaren Flaws erkennbar; bitte die Fotos beachten. Privater Verkauf.",
    "hashtags": [
     "lederjacke",
     "schwarz",
     "jacke",
-    "vintage",
-    "mode"
+    "reissverschluss",
+    "unisex"
    ]
   },
   "tips": [
-   "Ein helleres Tageslichtfoto von Vorder- und Rückseite erhöht die Nachfrage.",
-   "Ein Foto vom Etikett oder der Größe verbessert die Preisfindung.",
-   "Geruch und Staub vor dem Einstellen entfernen, damit sie hochwertiger wirkt."
+   "Ein helles Foto bei Tageslicht macht Material und Zustand besser sichtbar.",
+   "Etikett, Innenfutter und Reißverschlüsse separat fotografieren, falls vorhanden.",
+   "Geruchsneutral und glatt aufgehängt einstellen, das erhöht die Verkaufschancen."
   ],
-  "search_query": "schwarze Lederjacke",
-  "note": "Marke, Größe und genaue Abnutzung sind auf dem dunklen Foto nicht erkennbar."
+  "search_query": "Lederjacke schwarz",
+  "note": "Marke und Größe sind auf dem Bild nicht erkennbar, daher nur eine konservative Schätzung."
  }
 }

@@ -10,7 +10,7 @@
   "issue": {
    "title": "",
    "category": "other",
-   "summary": "Das Foto zeigt eine Landschaft mit Wiese, Bäumen und einem Hang, aber keinen erkennbaren Schaden oder ein konkretes Problem an einem Haus.",
+   "summary": "Das Foto zeigt eine Landschaft mit Bäumen, Wiese und Hügeln, aber kein erkennbares Problem an einem Haus oder im Wohnbereich.",
    "likely_cause": ""
   },
   "severity": "cosmetic",
@@ -43,6 +43,6 @@
   "who_pays": "",
   "questions_for_pro": [],
   "confidence": "high",
-  "note": "Auf dem Bild ist kein Wohngebäude und kein Defekt zu sehen."
+  "note": "Auf dem Bild ist kein konkreter Gebäudeschaden oder Haushaltsproblem zu erkennen."
  }
 }

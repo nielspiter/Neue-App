@@ -11,29 +11,32 @@
   "area_seen": "other",
   "photo_quality": "poor",
   "urgency": "watch",
-  "urgency_reason": "Auf dem Foto ist kein Tier erkennbar, nur viele Vögel/Bewegungsunschärfe im Bild.",
-  "headline": "Kein Tier klar sichtbar",
+  "urgency_reason": "Ich sehe kein einzelnes Haustier, nur viele Vögel im Flug.",
+  "headline": "Kein einzelnes Haustier klar sichtbar",
   "observations": [
-   "Ich sehe kein einzelnes Haustier im Bild.",
-   "Das Foto zeigt viele Vögel in Bewegung oder ein Muster, aber kein klar erkennbares Tier.",
-   "Ich kann deshalb keine Haut, Augen, Ohren, Zähne oder Pfoten beurteilen."
+   "Auf dem Bild sind viele kleine Vögel zu sehen.",
+   "Es ist kein einzelnes Tier klar erkennbar.",
+   "Ich kann keine Körperstelle, kein Fell, kein Auge und keine Verletzung sicher beurteilen."
   ],
   "possible_causes": [],
-  "warning_signs": [],
+  "warning_signs": [
+   "Wenn du ein einzelnes Tier mit Atemnot, Blutung oder Zusammenbruch siehst, dann sofort zum Tierarzt.",
+   "Wenn ein Tier still sitzt, nicht frisst oder sich absondert, bitte zeitnah prüfen lassen."
+  ],
   "until_vet": [
-   "Lade bitte ein neues Foto von deinem Tier hoch.",
-   "Nimm es bei gutem Licht und aus kurzer Nähe auf.",
-   "Zeige die betroffene Stelle deutlich und scharf."
+   "Mache bitte ein neues, scharfes Foto von einem einzelnen Tier.",
+   "Zeige dabei das ganze Tier oder die betroffene Stelle nah von vorn und von der Seite.",
+   "Achte darauf, dass gutes Licht da ist und nichts das Tier verdeckt."
   ],
   "vet_questions": [
-   "Was genau soll ich auf dem Foto beurteilen lassen?",
-   "Gibt es eine Stelle am Tier, die dir Sorgen macht?"
+   "Welches Tier soll beurteilt werden und was genau ist dir aufgefallen?",
+   "Seit wann besteht das Problem und frisst oder verhält sich das Tier anders?"
   ],
   "follow_up_days": 0,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Das Bild enthält kein klar sichtbares Haustier; bitte ein deutliches Foto senden."
+  "note": "Das Bild zeigt keinen klar erkennbaren einzelnen Patienten."
  }
 }

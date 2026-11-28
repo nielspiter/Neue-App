@@ -11,7 +11,7 @@
    "name": "BILL RUSSELL",
    "name_en": "Bill Russell",
    "game": "sports",
-   "set_name": "",
+   "set_name": "Boston Celtics",
    "set_code": "",
    "number": "",
    "rarity": "",
@@ -21,23 +21,23 @@
   },
   "identification_confidence": "medium",
   "condition": {
-   "grade": "excellent",
+   "grade": "light_played",
    "centering": 7,
    "corners": 4,
    "edges": 4,
    "surface": 5,
    "flaws": [
-    "deutliche Abnutzung an den Ecken",
-    "sichtbare Kanten-/Randabnutzung",
-    "oberflächliche Kratzer und leichte Verschmutzung",
-    "leichte Knicke/Spuren im Bildbereich"
+    "deutliche Randabnutzung",
+    "abgeriebene/angestoßene Ecken",
+    "sichtbare Kratzer und Knick-/Falzspuren auf der Oberfläche",
+    "leichte Verfärbung/Alterung am Rand"
    ],
-   "summary": "Die Karte ist als Bill Russell Boston Celtics-Sammelkarte erkennbar, aber Set und Nummer sind auf dem Foto nicht sicher lesbar. Der Zustand wirkt gebraucht mit klaren Rand- und Eckspuren."
+   "summary": "Die Karte wirkt deutlich gebraucht, aber noch komplett; die exakte Ausgabe ist aus dem Foto nicht sicher bestimmbar."
   },
   "price": {
-   "low": 35,
-   "typical": 60,
-   "high": 95,
+   "low": 40,
+   "typical": 90,
+   "high": 180,
    "currency": "EUR"
   },
   "markets": [
@@ -47,41 +47,41 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für alte Sports Cards ist Cardmarket meist nicht der Hauptmarkt und oft wenig aussagekräftig."
+    "note": "Für solche Vintage-Sportkarten kaum relevanter Marktplatz in Europa."
    },
    {
     "marketplace": "ebay",
-    "low": 35,
-    "typical": 60,
-    "high": 95,
+    "low": 40,
+    "typical": 90,
+    "high": 180,
     "sell_days": 30,
-    "note": "Hier werden Vintage-Sportkarten am ehesten über verkaufte Auktionen realistisch bepreist."
+    "note": "Hier werden historische Bill-Russell-Karten am ehesten über verkaufte Auktionen gefunden."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 25,
-    "typical": 45,
-    "high": 70,
+    "typical": 60,
+    "high": 120,
     "sell_days": 45,
-    "note": "Lokal verkauft man solche Karten meist etwas günstiger als über eBay."
+    "note": "Lokaler Verkauf ist meist günstiger, kann aber ohne Gebühren interessant sein."
    }
   ],
   "best_market": "ebay",
   "grading": {
-   "expected_grade": "PSA 4–5",
-   "graded_value": 180,
-   "reason": "Eine professionelle Gradierung könnte bei einer bekannten Vintage-Karte sinnvoll sein, aber der sichtbare Zustand ist klar gebraucht und nicht hochgradig."
+   "expected_grade": "PSA 3–4",
+   "graded_value": 220,
+   "reason": "Eine professionelle Bewertung lohnt nur bei sammelstarker Vintage-Ausgabe; der sichtbare Zustand ist aber klar nicht hoch."
   },
   "authenticity": {
    "concerns": true,
-   "note": "Das Foto reicht nicht für eine Echtheitsprüfung; bitte Druckbild, Papier, Kanten und Rückseite gegen Originalreferenzen prüfen."
+   "note": "Bitte Rückseite, Papierstruktur und Druckraster prüfen; aus dem Frontfoto allein lässt sich die Echtheit nicht sicher bestätigen."
   },
   "care_tips": [
-   "In eine weiche Penny Sleeve und danach in eine stabile Toploader-Hülle legen.",
-   "Nicht ohne Schutz anfassen; nur an den Kanten halten.",
-   "Vor dem Verkauf Vorder- und Rückseite sowie die exakten Kanten per Foto dokumentieren."
+   "In eine weiche Penny Sleeve und dann in eine Toploader-Hülle legen.",
+   "Vor Licht und Feuchtigkeit schützen, da der Rand bereits gealtert wirkt.",
+   "Nicht weiter biegen oder reinigen, um zusätzliche Schäden zu vermeiden."
   ],
-  "search_query": "Bill Russell Celtics vintage card",
-  "note": "Set, Jahr und Nummer sind auf dem Foto nicht erkennbar, daher ist die Preisbandbreite bewusst konservativ."
+  "search_query": "Bill Russell Boston Celtics",
+  "note": "Die genaue Set- und Kartennummer ist auf dem Foto nicht erkennbar, daher ist die Einordnung nur grob."
  }
 }

@@ -8,10 +8,10 @@
  "antwort": {
   "is_home_issue": false,
   "issue": {
-   "title": "Kein erkennbares Wohnungsproblem",
+   "title": "Kein Haushaltsproblem erkennbar",
    "category": "other",
-   "summary": "Auf dem Foto ist ein tragbares Radio auf einem Tisch zu sehen. Es ist kein klarer Schaden oder Haushaltsproblem erkennbar.",
-   "likely_cause": "Nicht anwendbar, da kein Defekt oder Schaden sichtbar ist."
+   "summary": "Auf dem Foto ist ein kleines Radio auf einem Tisch zu sehen, aber kein erkennbarer Schaden oder Defekt an einem Hausbestandteil.",
+   "likely_cause": "Kein sichtbarer Schaden; möglicherweise wurde das falsche Bild hochgeladen."
   },
   "severity": "cosmetic",
   "if_you_wait": "",
@@ -31,7 +31,7 @@
   "pro_hours": 0,
   "cost_parts": [],
   "diy": {
-   "verdict": "easy",
+   "verdict": "not_recommended",
    "cost_low": 0,
    "cost_high": 0,
    "minutes": 0,
@@ -43,6 +43,6 @@
   "who_pays": "",
   "questions_for_pro": [],
   "confidence": "high",
-  "note": "Das Bild zeigt ein Radio, aber keinen sichtbaren Schaden an einem Haus oder einer Einrichtung."
+  "note": "Das Foto zeigt kein Wohnungs- oder Gebäudeschaden, sondern ein Radio."
  }
 }

@@ -8,73 +8,72 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "DYSEY Diaprojektor mit Zubehör",
-   "brand": "DYSEY",
+   "title": "Dyson Luftreiniger mit Fernbedienung",
+   "brand": "Dyson",
    "model": "",
    "kind": "electronics",
-   "condition": "like_new",
-   "condition_note": "Der Diaprojektor wirkt sehr gepflegt und vollständig, sichtbare Gebrauchsspuren sind auf dem Foto nicht erkennbar.",
+   "condition": "good",
+   "condition_note": "Der Luftreiniger wirkt gebraucht und sauber, kleinere Gebrauchsspuren sind möglich.",
    "details": [
     {
-     "label": "Farbe",
-     "value": "Weiß/Schwarz"
+     "label": "Marke",
+     "value": "Dyson"
     },
     {
-     "label": "Stil",
-     "value": "Holzoptik mit weißem Gehäuse"
+     "label": "Farbe",
+     "value": "Weiß / Schwarz"
     },
     {
      "label": "Typ",
-     "value": "Diaprojektor / Projektor"
+     "value": "Luftreiniger"
     },
     {
-     "label": "Anschlüsse",
-     "value": "Kabel sichtbar"
+     "label": "Bedienung",
+     "value": "Fernbedienung vorhanden"
     },
     {
-     "label": "Bedieneinheit",
-     "value": "Separater Regler/Controller sichtbar"
+     "label": "Design",
+     "value": "Holzoptik-Akzent"
     }
    ],
    "flaws": [],
    "included": [
-    "Diaprojektor",
-    "separate Bedieneinheit",
-    "Kabel"
+    "Luftreiniger",
+    "Fernbedienung"
    ]
   },
   "price": {
-   "low": 40,
-   "typical": 65,
-   "high": 90,
+   "low": 120,
+   "typical": 180,
+   "high": 260,
    "currency": "EUR"
   },
-  "asking_price": 69,
-  "min_price": 40,
+  "asking_price": 199,
+  "min_price": 120,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 35,
-    "typical": 55,
-    "high": 75,
-    "sell_days": 18,
-    "note": "Für kleine Elektronik okay, aber auf Vinted eher Nischenartikel."
+    "low": 120,
+    "typical": 170,
+    "high": 230,
+    "sell_days": 14,
+    "note": "Gut für kleinere Elektronik mit Zubehör und Versand."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 40,
-    "typical": 65,
-    "high": 90,
-    "sell_days": 14,
-    "note": "Gute Wahl für lokale Käufer und Abholung bei sperrigerem Gerät."
+    "low": 140,
+    "typical": 190,
+    "high": 260,
+    "sell_days": 10,
+    "note": "Lokale Käufer suchen solche Geräte oft für Abholung."
    },
    {
     "marketplace": "ebay",
-    "low": 45,
-    "typical": 70,
-    "high": 95,
-    "sell_days": 16,
-    "note": "Bundesweite Nachfrage für Sammler und Technikinteressierte."
+    "low": 130,
+    "typical": 180,
+    "high": 250,
+    "sell_days": 12,
+    "note": "Marken-Elektronik verkauft sich bundesweit meist am besten."
    }
   ],
   "best_market": "ebay",
@@ -82,86 +81,84 @@
    {
     "marketplace": "vinted",
     "fit": "ok",
-    "title": "DYSEY Diaprojektor mit Kabel",
-    "description": "Verkaufe einen DYSEY Diaprojektor in Weiß/Schwarz.\nDas Gerät wirkt sehr gepflegt, mit separater Bedieneinheit und Kabel wie auf den Fotos zu sehen.\nBitte den Zustand den Bildern entnehmen.\nZustand: Sehr gut.",
-    "category": "Elektronik > Kamera und Zubehör > Projektoren",
-    "condition_label": "Sehr gut",
+    "title": "Dyson Luftreiniger mit Fernbedienung",
+    "description": "Verkaufe einen Dyson Luftreiniger in Weiß/Schwarz.\nDie Fernbedienung ist dabei.\nOptisch gepflegt, normale Gebrauchsspuren sind möglich.\nZustand: gebraucht.",
+    "category": "Elektronik / Haushaltsgeräte",
+    "condition_label": "Gut",
     "keywords": [
-     "diaprojektor",
-     "projektor",
-     "dysey",
-     "vintage",
-     "technik"
+     "Dyson",
+     "Luftreiniger",
+     "Fernbedienung",
+     "Elektronik"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "DYSEY Diaprojektor mit separater Bedieneinheit",
-    "description": "Verkaufe einen DYSEY Diaprojektor in Weiß/Schwarz mit separater Bedieneinheit und Kabel wie abgebildet.\nDer Artikel wirkt sehr gepflegt; sichtbare Schäden sind auf dem Foto nicht erkennbar.\nGeliefert wird genau das auf den Bildern gezeigte Zubehör.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Elektronik > Foto > Projektoren",
-    "condition_label": "Sehr gut",
+    "title": "Dyson Luftreiniger mit Fernbedienung",
+    "description": "Verkaufe einen Dyson Luftreiniger in Weiß/Schwarz.\nDer Zustand ist gebraucht, kleinere Gebrauchsspuren sind möglich.\nDie Fernbedienung ist im Lieferumfang enthalten.\nAbholung oder Versand nach Absprache.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Haushaltsgeräte",
+    "condition_label": "Gebraucht",
     "keywords": [
-     "Diaprojektor",
-     "Projektor",
-     "DYSEY",
-     "Vintage",
-     "Technik"
+     "Dyson",
+     "Luftreiniger",
+     "Fernbedienung",
+     "Haushaltsgerät"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "great",
-    "title": "DYSEY diaprojektor mit bedieneinheit und kabel weiß schwarz sehr gut",
-    "description": "Verkaufe einen DYSEY Diaprojektor mit separater Bedieneinheit.\nZustand: Sehr gut, keine sichtbaren Schäden auf den Fotos erkennbar.\nDetails: Weiß/schwarzes Gehäuse, Kabel sichtbar, Holzoptik-Elemente.\nLieferumfang: Diaprojektor, Bedieneinheit, Kabel wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Elektronik & Technik > Beamer & Projektoren > Projektoren",
+    "title": "Dyson luftreiniger weiß schwarz mit fernbedienung gebraucht",
+    "description": "Dyson Luftreiniger in Weiß/Schwarz mit Fernbedienung.\nZustand: Gebraucht, optisch gepflegt, normale Gebrauchsspuren sind möglich.\nDetails: Marke Dyson, Farbkombination Weiß/Schwarz, Fernbedienung vorhanden.\nLieferumfang: Luftreiniger und Fernbedienung.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Haushaltsgeräte > Luftreiniger",
     "condition_label": "Gebraucht",
     "keywords": [
-     "DYSEY",
-     "Diaprojektor",
-     "Projektor",
-     "Vintage",
-     "weiß schwarz"
+     "Dyson",
+     "Luftreiniger",
+     "Fernbedienung",
+     "weiß",
+     "gebraucht"
     ]
    }
   ],
   "shipping": {
    "method": "parcel",
-   "weight_kg": 5,
-   "packing_tip": "Gerät mit viel Polstermaterial im stabilen Karton fixieren und die Bedieneinheit separat einwickeln."
+   "weight_kg": 8,
+   "packing_tip": "Gerät und Fernbedienung gut polstern und die Oberflächen vor Kratzern mit weichem Material schützen."
   },
   "photo_check": {
-   "score": 66,
+   "score": 52,
    "good": [
-    "Das Hauptgerät ist klar und vollständig abgebildet.",
-    "Das Zubehör ist sichtbar.",
-    "Der Gesamteindruck ist sauber und hell."
+    "Produkt ist klar erkennbar",
+    "Freisteller mit sauberem Hintergrund",
+    "Fernbedienung ist sichtbar"
    ],
    "missing": [
-    "Typenschild oder Modellaufkleber fotografieren.",
-    "Rückseite und Anschlüsse aus der Nähe zeigen.",
-    "Eventuelle Gebrauchsspuren oder Kratzer nah aufnehmen."
+    "Typenschild oder genaue Modellbezeichnung",
+    "Nahaufnahme möglicher Gebrauchsspuren",
+    "Foto von Anschlüssen und Unterseite"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Ist das Gerät getestet?",
-    "answer": "Das kann ich aus dem Foto nicht sicher bestätigen; ich schaue gern nach und melde mich."
+    "question": "Welches genaue Modell ist das?",
+    "answer": "Das genaue Modell ist auf dem Foto nicht lesbar; ich schaue gern noch nach."
    },
    {
-    "question": "Sind alle Teile auf dem Bild im Angebot enthalten?",
-    "answer": "Ja, angeboten wird das abgebildete Gerät mit der sichtbaren Bedieneinheit und dem Kabel."
+    "question": "Ist die Fernbedienung im Lieferumfang?",
+    "answer": "Ja, die Fernbedienung ist auf dem Foto zu sehen und dabei."
    },
    {
-    "question": "Gibt es sichtbare Mängel?",
-    "answer": "Auf den Fotos sind keine klaren Schäden erkennbar; ich prüfe gern noch einmal im Detail."
+    "question": "Gibt es Kratzer oder andere Mängel?",
+    "answer": "Auf dem Foto sind keine starken Schäden erkennbar, kleinere Gebrauchsspuren sind aber möglich."
    },
    {
-    "question": "Ist Versand möglich?",
-    "answer": "Ja, Versand ist nach Absprache möglich. Bei empfindlicher Technik würde ich sorgfältig verpacken."
+    "question": "Kann das Gerät verschickt werden?",
+    "answer": "Ja, Versand ist grundsätzlich möglich; ich packe es sicher ein."
    }
   ],
-  "search_query": "DYSEY Diaprojektor",
-  "note": "Marke ist nur über das sichtbare Logo erkennbar; Modellbezeichnung ist nicht lesbar."
+  "search_query": "Dyson Luftreiniger Fernbedienung",
+  "note": "Das genaue Modell ist auf dem Foto nicht erkennbar, daher ist die Preisangabe nur grob."
  }
 }

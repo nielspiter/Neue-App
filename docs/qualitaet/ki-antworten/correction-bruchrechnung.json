@@ -8,52 +8,49 @@
  "antwort": {
   "is_schoolwork": true,
   "subject": "math",
-  "topic": "Integralrechnung / numerische Berechnung",
-  "level_guess": "Sekundarstufe II",
+  "topic": "Integralrechnung / numerische Berechnung eines bestimmten Integrals",
+  "level_guess": "Oberstufe / Studiumseinsteiger",
   "tasks": [
    {
-    "number": "2",
-    "question": "Bestimme den Wert des Integrals",
-    "student_answer": "Nicht lesbar / nicht erkennbar.",
-    "correct_answer": "Das Integral ist nicht eindeutig als Schülerlösung erkennbar; der dargestellte Ausdruck entspricht ungefähr \\(\\int_{-2}^{2} (x^3\\cdot \\cos(x/2)+\\tfrac12)\\sqrt{4-x^2}\\,dx\\).",
+    "number": "1",
+    "question": "Bestimme den Wert des bestimmten Integrals",
+    "student_answer": "\u0000",
+    "correct_answer": "\u0000",
     "verdict": "unanswered",
     "points_awarded": 0,
-    "points_max": 4,
-    "error_type": "incomplete",
-    "explanation_child": "Ich kann deine Rechnung hier nicht lesen. Schreib die Terme beim nächsten Mal klar und ordentlich auf, dann kann ich sehen, ob dein Ergebnis stimmt.",
-    "note_adult": "Auf dem Foto ist keine Schülerlösung erkennbar, nur die Aufgabenstellung auf dem Bildschirm."
+    "points_max": 1,
+    "error_type": "none",
+    "explanation_child": "Auf dem Bild ist keine bearbeitete Schülerlösung erkennbar. Wenn du die Rechnung hinschickst, kann ich sie Schritt für Schritt prüfen.",
+    "note_adult": "Es ist keine eigene Schülerantwort sichtbar; zu sehen ist nur die Aufgabenstellung auf dem Bildschirm."
    }
   ],
   "points_printed": false,
-  "strengths": [
-   "Die Aufgabe ist eindeutig als Integralaufgabe erkannt.",
-   "Der Integrand und die Grenzen sind sichtbar abgeschrieben."
-  ],
+  "strengths": [],
   "practice_focus": [
-   "Sauberes Abschreiben mathematischer Terme",
-   "Integrale mit Grenzen und Klammern korrekt notieren",
-   "Rechenweg so darstellen, dass Zwischenschritte lesbar sind"
+   "Die Rechnung lesbar fotografieren oder abschreiben",
+   "Bestimmte Integrale mit dem Taschenrechner oder per Substitution kontrollieren",
+   "Zwischenschritte sauber notieren"
   ],
   "practice": [
    {
-    "question": "Berechne \\(\\int_{0}^{1} (2x+1)\\,dx\\).",
-    "hint": "Bilde zuerst eine Stammfunktion und setze dann 1 und 0 ein.",
+    "question": "Berechne ∫_0^1 x^2 dx",
+    "hint": "Bilde zuerst die Stammfunktion von x^2.",
+    "answer": "1/3"
+   },
+   {
+    "question": "Berechne ∫_0^{π} sin(x) dx",
+    "hint": "Die Stammfunktion von sin(x) ist -cos(x).",
     "answer": "2"
    },
    {
-    "question": "Berechne \\(\\int_{-1}^{1} x\\,dx\\).",
-    "hint": "Achte auf Symmetrie: Was passiert bei einer ungeraden Funktion?",
-    "answer": "0"
-   },
-   {
-    "question": "Berechne \\(\\int_{-2}^{2} 1\\,dx\\).",
-    "hint": "Das ist die Länge des Intervalls mal 1.",
-    "answer": "4"
+    "question": "Berechne ∫_1^2 1/x dx",
+    "hint": "Die Stammfunktion ist ln(x).",
+    "answer": "ln(2)"
    }
   ],
-  "summary_child": "Auf dem Foto ist leider keine eigene Rechnung von dir lesbar. Wenn du sauber und deutlich schreibst, kann ich dir viel genauer helfen.",
-  "summary_adult": "Es ist nur die Aufgabenstellung sichtbar, keine auswertbare Schülerlösung. Daher ist keine inhaltliche Korrektur möglich; bitte ein besser lesbares Foto oder den schriftlichen Rechenweg hochladen.",
+  "summary_child": "Ich kann deine Lösung auf diesem Bild leider nicht erkennen. Schick mir am besten ein schärferes Foto oder schreibe deine Rechnung ab.",
+  "summary_adult": "Auf dem Bild ist nur die Aufgabenstellung zu sehen, keine bearbeitete Schülerlösung. Eine Bewertung der Leistung ist daher nicht möglich.",
   "legibility": "poor",
-  "note": "Auf dem Bild ist nur die Aufgabenstellung bzw. ein Bildschirm zu sehen, keine lesbare Schülerantwort."
+  "note": "Es ist nur die Aufgabenstellung sichtbar, keine Schülerbearbeitung."
  }
 }

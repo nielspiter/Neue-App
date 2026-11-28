@@ -8,7 +8,7 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "MR. F. DARLING (TRAINER) / LORD WOOLAVINGTON'S COLOURS",
+   "name": "MR. F. DARLING. (TRAINER). / LORD WOOLAVINGTON'S COLOURS.",
    "name_en": "Mr. F. Darling (Trainer) / Lord Woolavington's Colours",
    "game": "other",
    "set_name": "Ogden's Cigarettes",
@@ -21,21 +21,22 @@
   },
   "identification_confidence": "medium",
   "condition": {
-   "grade": "good",
+   "grade": "excellent",
    "centering": 8,
-   "corners": 4,
-   "edges": 4,
-   "surface": 5,
+   "corners": 6,
+   "edges": 6,
+   "surface": 6,
    "flaws": [
-    "deutliche Alterung/Verfärbung",
-    "Rand- und Oberflächenabnutzung",
-    "kleine Flecken und Druckpunkt-Abnutzung"
+    "leichte Alterung/Verfärbung",
+    "sichtbare Abrieb- und Druckspuren",
+    "kleine Rand- und Eckabnutzung",
+    "etwas ungleichmäßiger Schnitt"
    ],
-   "summary": "Das Stück zeigt klare Alters- und Gebrauchsspuren, ist aber noch vollständig und gut erkennbar; genaue Unterserie und Nummer sind auf dem Foto nicht sichtbar."
+   "summary": "Für ein sehr altes Sammelbild wirkt die Karte ordentlich erhalten, aber mit klarer Alterung und sichtbaren Gebrauchsspuren; der genaue Ausgabe-Typ ist aus dem Bild nicht sicher lesbar."
   },
   "price": {
-   "low": 8,
-   "typical": 18,
+   "low": 10,
+   "typical": 20,
    "high": 35,
    "currency": "EUR"
   },
@@ -46,41 +47,41 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für solche historischen Sammelkarten meist kein relevanter Standardmarkt."
+    "note": "Für solche historischen Sammelbilder meist kein relevanter Standardmarkt."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 18,
+    "low": 10,
+    "typical": 20,
     "high": 35,
-    "sell_days": 30,
-    "note": "Eignet sich am besten für seltene Vintage-Sammelkarten mit internationaler Nachfrage."
+    "sell_days": 45,
+    "note": "Eignet sich am ehesten für Einzelstücke und alte Sammelbilder mit Sammlerinteresse."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
-    "typical": 12,
+    "typical": 15,
     "high": 25,
-    "sell_days": 45,
-    "note": "Lokal oft günstiger, aber für schnelle Verkäufe brauchbar."
+    "sell_days": 60,
+    "note": "Lokale Käufer zahlen oft weniger, aber es kann für Sammlungsauflösungen passen."
    }
   ],
   "best_market": "ebay",
   "grading": {
-   "expected_grade": "keine sinnvolle Graduierung",
+   "expected_grade": "",
    "graded_value": 0,
-   "reason": "Bei dem sichtbaren Zustandsniveau und dem eher niedrigen Einzelwert lohnt Grading meist nicht."
+   "reason": "Eine professionelle Bewertung lohnt bei diesem Marktwert in der Regel nicht."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Die Karte wirkt stimmig für eine ältere Ogden's-Werbekarte; zur Sicherheit Rückseite, Papier und Druckraster prüfen."
+   "note": "Das Stück wirkt plausibel, aber aus einem Foto lassen sich Papier, Druck und Originalität nicht sicher prüfen."
   },
   "care_tips": [
-   "In eine säurefreie Hülle und danach in eine feste Kartontasche oder Toploader legen.",
-   "Vor Licht und Feuchtigkeit schützen, da das Papier bereits deutlich gealtert ist.",
-   "Nicht reinigen oder biegen, um weitere Druck- und Randschäden zu vermeiden."
+   "In eine säurefreie Hülle legen und flach lagern.",
+   "Vor Licht und Feuchtigkeit schützen.",
+   "Nicht reinigen oder biegen, um die Alterung nicht zu verschlimmern."
   ],
-  "search_query": "Ogden's Mr. Darling Trainer",
-  "note": "Set-Variante und exakte Katalognummer sind auf dem Foto nicht erkennbar, daher nur eine vorsichtige Einordnung."
+  "search_query": "Ogden's Cigarettes Mr. F. Darling",
+  "note": "Die genaue Ausgabe und der komplette Satz sind im Bild nicht sicher bestimmbar, daher nur eine vorsichtige Schätzung."
  }
 }

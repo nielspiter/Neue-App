@@ -12,50 +12,45 @@
   "photo_quality": "poor",
   "urgency": "watch",
   "urgency_reason": "Ich sehe eine Katze, aber das Foto ist sehr dunkel und zeigt keine klare Auffälligkeit.",
-  "headline": "Katze auf dem Boden, keine klare Auffälligkeit erkennbar",
+  "headline": "Katze auf dem Boden, auf dem Foto nichts klar erkennbar",
   "observations": [
-   "Ich sehe eine orange getigerte Katze in Seitenlage.",
-   "Das Foto ist sehr dunkel, daher sind Fell, Augen, Haut und Körperform kaum beurteilbar.",
-   "Ich kann keine deutliche Wunde, Schwellung oder Fehlstellung sicher erkennen."
+   "Ich sehe eine Katze in Seitenlage.",
+   "Das Bild ist sehr dunkel, Details an Fell, Haut, Augen und Pfoten sind kaum zu beurteilen.",
+   "Ich kann keine klare Wunde, Schwellung oder starke Fehlstellung sicher erkennen."
   ],
   "possible_causes": [
    {
     "name": "keine klare Auffälligkeit sichtbar",
     "likelihood": "likely",
-    "explanation": "Auf diesem Foto ist keine eindeutige Veränderung zu sehen."
+    "explanation": "Auf diesem Foto ist keine eindeutige Veränderung erkennbar."
    },
    {
-    "name": "harmlose Ruhe- oder Liegeposition",
+    "name": "leichte Fell- oder Hautveränderung",
     "likelihood": "possible",
-    "explanation": "Die Katze wirkt einfach liegend und entspannt."
-   },
-   {
-    "name": "versteckte Haut- oder Augenprobleme",
-    "likelihood": "less_likely",
-    "explanation": "Das Bild ist zu dunkel, um kleine Probleme sicher auszuschließen."
+    "explanation": "Dafür ist das Bild zu dunkel, das kann ich nicht sicher prüfen."
    }
   ],
   "warning_signs": [
-   "Die Katze frisst oder trinkt schlecht.",
-   "Sie wirkt sehr matt, versteckt sich oder atmet auffällig.",
-   "Es kommt zu Hinken, Erbrechen oder plötzlicher Schwäche.",
-   "Du siehst eine Schwellung, Blutung oder ein Auge, das geschlossen bleibt."
+   "Die Katze frisst oder trinkt nicht.",
+   "Sie wirkt sehr matt, versteckt sich oder reagiert kaum.",
+   "Sie hat Schmerzen, lahmt oder atmet auffällig.",
+   "Es gibt eine sichtbare Schwellung, Wunde oder Blutung."
   ],
   "until_vet": [
-   "Mach bitte bei gutem Licht ein neues Foto von der Seite und von vorn.",
-   "Beobachte Fressen, Trinken, Atmung und Verhalten.",
-   "Halte die Katze ruhig und warm, wenn sie sich ungewöhnlich verhält."
+   "Mach bitte ein neues Foto bei gutem Licht.",
+   "Fotografiere die Katze von der Seite und von oben.",
+   "Vergleiche morgen noch einmal, ob Verhalten, Appetit und Bewegung normal sind."
   ],
   "vet_questions": [
    "Seit wann fällt dir etwas auf?",
-   "Frisst, trinkt und benutzt sie das Katzenklo normal?",
-   "Gibt es Hinken, Husten, Erbrechen oder eine Schwellung?"
+   "Frisst, trinkt und bewegt sie sich normal?",
+   "Gibt es Husten, Erbrechen, Durchfall oder Schmerzen?"
   ],
-  "follow_up_days": 3,
+  "follow_up_days": 2,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Das Foto ist sehr dunkel, darum ist die Beurteilung stark eingeschränkt."
+  "note": "Das Foto ist sehr dunkel, deshalb ist die Beurteilung stark eingeschränkt."
  }
 }

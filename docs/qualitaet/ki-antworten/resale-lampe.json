@@ -19,13 +19,17 @@
   "brand_confidence": "low",
   "condition": {
    "grade": "poor",
-   "flaws": [],
-   "summary": "Das Foto zeigt keine Fashion-/Second-Hand-Textilien, sondern eine zerbrochene Lampe bzw. Leuchte mit vielen Scherben. Eine Wiederverkaufswert-Schätzung als Modeartikel ist nicht sinnvoll."
+   "flaws": [
+    "zerbrochen",
+    "viele Glasscherben",
+    "stark beschädigt"
+   ],
+   "summary": "Der Gegenstand ist stark zerbrochen und offenbar nicht mehr funktionsfähig. Eine genaue Marken- oder Modellbestimmung ist nicht möglich."
   },
   "price": {
    "low": 0,
    "typical": 0,
-   "high": 0,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
@@ -34,24 +38,24 @@
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für diese Plattform."
+    "sell_days": 999,
+    "note": "Nicht passend für Vinted, da es sich nicht um Fashion handelt."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 0,
     "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nur als Bastler-/Ersatzteilangebot eventuell relevant, hier aber kein sinnvoller Modeartikel."
+    "high": 5,
+    "sell_days": 999,
+    "note": "Nur als defektes Ersatzteil oder Schrott lokal interessant."
    },
    {
     "marketplace": "ebay",
     "low": 0,
     "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Als Modeartikel nicht passend; als defektes Ersatzteilobjekt nur sehr eingeschränkt verkäuflich."
+    "high": 5,
+    "sell_days": 999,
+    "note": "Allenfalls für Bastler oder Ersatzteilkäufer geeignet."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -61,11 +65,11 @@
    "hashtags": []
   },
   "tips": [
-   "Als Schrott oder Ersatzteil getrennt anbieten, nicht als komplettes Produkt.",
-   "Scharfe Scherben sicher entsorgen und ggf. Fotos vom Typenschild machen, falls noch vorhanden.",
-   "Falls ein Lampenfuß oder intakte Elektrik vorhanden ist, diese separat verkaufen."
+   "Als defekt und zur Ersatzteilgewinnung anbieten.",
+   "Falls noch brauchbare Teile vorhanden sind, einzeln fotografieren.",
+   "Sonst entsorgen statt lange zu verkaufen."
   ],
-  "search_query": "zerbrochene Lampe",
-  "note": "Das Bild zeigt keinen Fashion-Artikel, daher ist keine normale Resale-Bewertung möglich."
+  "search_query": "defekte Lampe",
+  "note": "Auf dem Bild ist nur ein stark zerbrochenes Lampenteil zu sehen; eine seriöse Preisbewertung ist kaum möglich."
  }
 }

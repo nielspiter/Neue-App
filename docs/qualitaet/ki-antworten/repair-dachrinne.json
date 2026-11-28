@@ -8,20 +8,20 @@
  "antwort": {
   "is_home_issue": false,
   "issue": {
-   "title": "Straßen- und Entwässerungsgraben verschmutzt",
+   "title": "Öffentlicher Entwässerungsgraben mit Müll und Erosionsschäden",
    "category": "outdoor",
-   "summary": "Auf dem Foto ist ein offener Entwässerungsgraben bzw. Straßenrandbereich mit viel Müll, Schutt und Bewuchs zu sehen. Es wirkt wie ein öffentlicher Außenbereich, nicht wie ein Problem innerhalb eines privaten Haushalts.",
-   "likely_cause": "Vermutlich fehlende oder unregelmäßige Reinigung und Instandhaltung des öffentlichen Grabens; aus dem Foto lässt sich keine private Hausursache erkennen."
+   "summary": "Auf dem Foto ist ein offener Straßen- bzw. Entwässerungsgraben mit Abfall, losem Erdreich und ausgebrochenen Kanten zu sehen. Es wirkt wie ein öffentliches Außenanlagen-Problem und nicht wie ein privater Haushaltsdefekt.",
+   "likely_cause": "Wahrscheinlich verstopfter oder schlecht gewarteter Entwässerungsbereich mit Ausspülung durch Regenwasser und Müllablagerung."
   },
   "severity": "cosmetic",
-  "if_you_wait": "Es kann weiter verschmutzen und der Wasserabfluss kann sich verschlechtern, aber aus dem Foto ist kein akuter Haus-Schaden erkennbar.",
+  "if_you_wait": "",
   "safety": {
    "hazard": "none",
    "pro_only": false,
    "immediate_actions": [],
    "warning": ""
   },
-  "trade": "Gemeinde-/Straßenbauamt oder örtlicher Reinigungsdienst",
+  "trade": "",
   "pro_cost": {
    "low": 0,
    "typical": 0,
@@ -41,13 +41,8 @@
    "stop_if": []
   },
   "who_pays": "",
-  "questions_for_pro": [
-   "Ist das ein öffentlicher Graben oder gehört er zu einem Privatgrundstück?",
-   "Wer ist für Reinigung und Instandhaltung zuständig?",
-   "Wann wird der Müll und Schutt entfernt?",
-   "Wird auch geprüft, ob der Wasserabfluss frei ist?"
-  ],
+  "questions_for_pro": [],
   "confidence": "high",
-  "note": "Das Foto zeigt sehr wahrscheinlich keinen privaten Wohnungs- oder Gebäudeschaden, sondern einen öffentlichen Außenbereich."
+  "note": "Das Bild zeigt sehr wahrscheinlich eine öffentliche Fläche außerhalb eines privaten Hauses; für eine Haushaltsbewertung passt es nicht."
  }
 }

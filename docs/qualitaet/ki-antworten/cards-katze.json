@@ -26,8 +26,11 @@
    "corners": 0,
    "edges": 0,
    "surface": 0,
-   "flaws": [],
-   "summary": "Auf dem Foto ist keine einzelne Sammelkarte zu sehen, sondern eine Katze und eine kleine Eidechse vor einer Wand. Daher ist keine Kartenzustandsbewertung möglich."
+   "flaws": [
+    "Kein Trading Card sichtbar.",
+    "Das Bild zeigt eine Katze und eine Eidechse, keine Sammelkarte."
+   ],
+   "summary": "Auf dem Foto ist keine einzelne Sammelkarte erkennbar, daher ist keine Identifikation oder Preisbewertung möglich."
   },
   "price": {
    "low": 0,
@@ -42,7 +45,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Sammelkarte erkennbar ist."
+    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
    },
    {
     "marketplace": "ebay",
@@ -50,7 +53,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Sammelkarte erkennbar ist."
+    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -58,24 +61,24 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Sammelkarte erkennbar ist."
+    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
    }
   ],
   "best_market": "cardmarket",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine Karte erkennbar, daher ist eine Grading-Einschätzung nicht sinnvoll."
+   "reason": "Keine Sammelkarte erkennbar, daher ist Grading nicht sinnvoll."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Trading Card sichtbar, deshalb keine Echtheitsprüfung möglich."
+   "note": "Keine Karte sichtbar, daher keine Echtheitsprüfung möglich."
   },
   "care_tips": [
-   "Bitte ein Foto der Vorderseite der Karte bei gutem Licht hochladen.",
-   "Falls vorhanden, auch die Rückseite und eine Nahaufnahme der Ecken schicken."
+   "Falls du eine Karte bewerten lassen willst, lade bitte ein scharfes Foto von Vorder- und Rückseite hoch.",
+   "Achte darauf, dass die Karte den Rahmen komplett ausfüllt und die Nummer lesbar ist."
   ],
   "search_query": "",
-  "note": "Das Bild zeigt keine Sammelkarte, deshalb ist keine Identifikation oder Preisbewertung möglich."
+  "note": "Das Bild zeigt ein Tierfoto statt einer Sammelkarte."
  }
 }

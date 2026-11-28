@@ -11,33 +11,35 @@
   "area_seen": "other",
   "photo_quality": "poor",
   "urgency": "watch",
-  "urgency_reason": "Auf dem Foto ist kein Tier erkennbar, daher gibt es keinen sichtbaren Befund.",
-  "headline": "Kein Tier klar zu sehen",
+  "urgency_reason": "Auf dem Foto ist kein Tier erkennbar, deshalb kann ich nichts Auffälliges beurteilen.",
+  "headline": "Kein Tier klar sichtbar",
   "observations": [
    "Das Bild ist stark unscharf.",
-   "Ich kann kein Tier sicher erkennen.",
-   "Es ist kein Körperteil oder Problem sicher beurteilbar."
+   "Ich kann kein Tier und keinen Körperbereich sicher erkennen.",
+   "Es sind nur Formen und Farben zu sehen."
   ],
   "possible_causes": [
    {
-    "name": "kein erkennbares Tier im Bild",
+    "name": "keine Beurteilung möglich",
     "likelihood": "likely",
-    "explanation": "Das Foto zeigt kein klar sichtbares Tier."
+    "explanation": "Das Foto zeigt kein klar erkennbares Tier."
    }
   ],
   "warning_signs": [
-   "Wenn dein Tier plötzlich krank wirkt oder Schmerzen hat.",
-   "Wenn du ein neues Foto mit klar sichtbarem Tier schicken kannst und dann etwas Auffälliges zu sehen ist."
+   "Wenn dein Tier Atemnot hat.",
+   "Wenn dein Tier zusammenbricht oder nicht reagiert.",
+   "Wenn du ein klares Problem an Auge, Haut, Ohr oder Pfote siehst."
   ],
   "until_vet": [
-   "Schicke ein scharfes Foto bei gutem Licht.",
-   "Zeige das Tier von nah und ruhig, damit das betroffene Gebiet sichtbar ist."
+   "Bitte lade ein scharfes, gut beleuchtetes Foto vom Tier hoch.",
+   "Zeige den betroffenen Bereich nah und aus mehreren Blickwinkeln.",
+   "Wenn dein Tier krank wirkt, lass es vom Tierarzt ansehen."
   ],
   "vet_questions": [
-   "Welches Tier und welches Körperteil soll beurteilt werden?",
-   "Seit wann besteht das Problem und gibt es weitere Symptome?"
+   "Beschreibe genau, welcher Körperbereich betroffen ist.",
+   "Sage dem Tierarzt, seit wann du das Problem bemerkst."
   ],
-  "follow_up_days": 0,
+  "follow_up_days": 7,
   "body_condition": {
    "score": 0,
    "summary": ""

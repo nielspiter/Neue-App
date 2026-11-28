@@ -12,8 +12,8 @@
    "brand": "",
    "model": "",
    "kind": "other",
-   "condition": "good",
-   "condition_note": "Auf dem Foto ist kein verkaufbares Produkt zu sehen, sondern eine Katze mit einem kleinen Tier davor.",
+   "condition": "acceptable",
+   "condition_note": "Auf dem Foto ist kein verkaufbares Objekt zu sehen, sondern nur ein Tier in einer Alltagsszene.",
    "details": [],
    "flaws": [],
    "included": []
@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht verkaufbar, da kein Artikel erkennbar ist."
+    "note": "Nicht verkaufbar, da kein zulässiger Verkaufsgegenstand erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht verkaufbar, da kein Artikel erkennbar ist."
+    "note": "Nicht verkaufbar, da kein zulässiger Verkaufsgegenstand erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -49,16 +49,16 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht verkaufbar, da kein Artikel erkennbar ist."
+    "note": "Nicht verkaufbar, da kein zulässiger Verkaufsgegenstand erkennbar ist."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "ebay",
   "listings": [
    {
     "marketplace": "vinted",
     "fit": "poor",
     "title": "",
-    "description": "Auf diesem Foto ist kein verkaufbarer Gegenstand zu sehen.\nZu sehen sind eine Katze und ein kleines Tier im Hintergrund.\nFalls du einen Artikel verkaufen möchtest, lade bitte Fotos vom Gegenstand selbst hoch.",
+    "description": "Auf dem Foto ist kein verkaufbarer Artikel zu sehen.\nZu sehen ist nur ein Tier in einer Szene im Freien.\nBitte ein Foto vom eigentlichen Verkaufsgegenstand hochladen.\nZustand: nicht beurteilbar.",
     "category": "Sonstiges",
     "condition_label": "Nicht zutreffend",
     "keywords": []
@@ -67,7 +67,7 @@
     "marketplace": "kleinanzeigen",
     "fit": "poor",
     "title": "",
-    "description": "Auf dem Foto ist kein verkaufbarer Artikel erkennbar.\nZu sehen sind eine Katze und ein kleines Tier, aber kein Angebot für einen Verkauf.\nBitte lade Fotos vom eigentlichen Gegenstand hoch.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "description": "Auf dem Foto ist kein verkaufbarer Gegenstand erkennbar.\nZu sehen ist nur ein Tier in einer Szene im Freien.\nBitte ein Foto des eigentlichen Artikels hochladen, dann kann ich eine passende Anzeige erstellen.\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "Sonstiges",
     "condition_label": "Nicht zutreffend",
     "keywords": []
@@ -76,7 +76,7 @@
     "marketplace": "ebay",
     "fit": "poor",
     "title": "",
-    "description": "Auf dem Foto ist kein verkaufbarer Artikel zu erkennen.\nZustand: Nicht zutreffend\nDetails: Zu sehen sind eine Katze und ein kleines Tier, aber kein Verkaufsobjekt.\nLieferumfang: Kein Artikel erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "description": "Auf dem Foto ist kein verkaufbarer Artikel erkennbar.\nZustand: Nicht beurteilbar.\nDetails: Zu sehen ist nur ein Tier in einer Alltagsszene.\nLieferumfang: Kein Verkaufsgegenstand erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "Sonstiges",
     "condition_label": "Nicht zutreffend",
     "keywords": []
@@ -85,34 +85,35 @@
   "shipping": {
    "method": "pickup_only",
    "weight_kg": 0,
-   "packing_tip": "Kein Versand, da kein verkaufbarer Artikel erkennbar ist."
+   "packing_tip": "Kein Versand möglich, da kein verkaufbarer Artikel erkennbar ist."
   },
   "photo_check": {
    "score": 0,
    "good": [
-    "Das Motiv ist scharf und gut erkennbar."
+    "Das Foto ist scharf.",
+    "Das Hauptmotiv ist klar erkennbar."
    ],
    "missing": [
-    "Foto vom eigentlichen Verkaufsartikel",
-    "Nahaufnahme von Marke/Etikett",
-    "Alle Seiten oder relevanten Details"
+    "Foto vom eigentlichen Verkaufsgegenstand",
+    "Nahaufnahme von Etikett oder Typenschild",
+    "Aufnahmen von allen Seiten"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Welcher Artikel wird verkauft?",
-    "answer": "Auf dem Foto ist kein Verkaufsartikel erkennbar."
+    "question": "Was genau wird verkauft?",
+    "answer": "Auf dem Foto ist kein verkaufbarer Artikel zu erkennen. Bitte laden Sie ein Bild vom eigentlichen Gegenstand hoch."
    },
    {
-    "question": "Gibt es Zubehör oder Verpackung?",
-    "answer": "Das lässt sich aus dem Bild nicht ableiten."
+    "question": "In welchem Zustand ist der Artikel?",
+    "answer": "Das lässt sich anhand dieses Fotos nicht beurteilen. Ich schaue gern nach, wenn der richtige Artikel zu sehen ist."
    },
    {
-    "question": "Ist der Zustand bekannt?",
-    "answer": "Nein, das Foto zeigt keinen verkaufbaren Gegenstand."
+    "question": "Ist Versand möglich?",
+    "answer": "Dazu kann ich erst etwas sagen, wenn der tatsächliche Verkaufsgegenstand sichtbar ist."
    }
   ],
-  "search_query": "kein artikel",
-  "note": "Es ist kein verkaufbarer Gegenstand zu sehen."
+  "search_query": "kein artikel sichtbar",
+  "note": "Auf dem Bild ist nur ein Tier zu sehen, deshalb ist keine seriöse Inseratserstellung möglich."
  }
 }

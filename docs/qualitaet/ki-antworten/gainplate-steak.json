@@ -7,33 +7,33 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Reis mit Rindfleisch",
+  "meal_name": "Rindfleisch mit Reis",
   "items": [
    {
-    "name": "Kochreis",
-    "grams": 300,
+    "name": "Rindfleisch (gebraten, in Scheiben)",
+    "grams": 180,
     "kcal": 390,
-    "protein_g": 7,
-    "carbs_g": 86,
-    "fat_g": 1
+    "protein_g": 47,
+    "carbs_g": 0,
+    "fat_g": 22
    },
    {
-    "name": "Rindfleisch, gebraten",
+    "name": "Weißer Reis",
     "grams": 220,
-    "kcal": 550,
-    "protein_g": 57,
-    "carbs_g": 0,
-    "fat_g": 34
+    "kcal": 286,
+    "protein_g": 5,
+    "carbs_g": 62,
+    "fat_g": 1
    }
   ],
   "total": {
-   "kcal": 940,
-   "protein_g": 64,
-   "carbs_g": 86,
-   "fat_g": 35
+   "kcal": 676,
+   "protein_g": 52,
+   "carbs_g": 62,
+   "fat_g": 23
   },
   "confidence": "medium",
-  "gain_tip": "Füge etwas Butter oder Olivenöl zum Reis hinzu: +100 kcal pro Esslöffel.",
-  "note": "Die Portionsgröße des Fleisches ist nur grob aus dem Foto geschätzt."
+  "gain_tip": "Dazu ein Glas Vollmilch oder ein Joghurt für extra Kalorien und Protein.",
+  "note": "Die Portionsgröße der Fleischstücke und des Reises ist nur grob anhand des Tellers geschätzt."
  }
 }

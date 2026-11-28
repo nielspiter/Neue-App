@@ -9,88 +9,95 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Bananen",
-    "amount": "ca. 1 Bund",
-    "category": "produce",
-    "use_within_days": 3,
-    "est_value": 2
-   },
-   {
-    "name": "Äpfel",
-    "amount": "ca. 1 Tüte",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 3
-   },
-   {
-    "name": "Weißbrot/Brötchen",
-    "amount": "mehrere Stück",
+    "name": "Toast-/Sandwichbrot",
+    "amount": "1 angebrochene Packung",
     "category": "grains",
     "use_within_days": 3,
-    "est_value": 2
-   },
-   {
-    "name": "Toastbrot",
-    "amount": "1 Packung",
-    "category": "grains",
-    "use_within_days": 5,
-    "est_value": 1.5
-   },
-   {
-    "name": "Pasta",
-    "amount": "mehrere Packungen",
-    "category": "grains",
-    "use_within_days": 365,
-    "est_value": 4
-   },
-   {
-    "name": "Kartoffelchips",
-    "amount": "1–2 Packungen",
-    "category": "other",
-    "use_within_days": 60,
     "est_value": 2.5
    },
    {
     "name": "Nutella",
     "amount": "2 Gläser",
     "category": "other",
-    "use_within_days": 180,
-    "est_value": 8
+    "use_within_days": 60,
+    "est_value": 7
    },
    {
-    "name": "Kinder Schokolade",
+    "name": "Prinzenrolle-Kekse",
     "amount": "1 Packung",
     "category": "other",
     "use_within_days": 60,
     "est_value": 1.5
    },
    {
-    "name": "Müsli/Riegel",
-    "amount": "mehrere Packungen",
+    "name": "Kinderriegel",
+    "amount": "1 Packung",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 4
+    "est_value": 2
    },
    {
-    "name": "Waffeln/Kekse",
-    "amount": "mehrere Packungen",
-    "category": "other",
-    "use_within_days": 60,
-    "est_value": 5
-   },
-   {
-    "name": "Marmelade/Fruchtaufstrich",
-    "amount": "1 Glas",
-    "category": "other",
-    "use_within_days": 180,
+    "name": "Tomaten",
+    "amount": "1 Schale/Beutel",
+    "category": "produce",
+    "use_within_days": 3,
     "est_value": 2.5
    },
    {
-    "name": "Gewürze/Salz",
-    "amount": "mehrere Dosen",
+    "name": "Bananen",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 2
+   },
+   {
+    "name": "Kartoffeln",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 2.5
+   },
+   {
+    "name": "Milch",
+    "amount": "2 Kartons",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 2.4
+   },
+   {
+    "name": "Joghurt / Dessertbecher",
+    "amount": "mehrere Becher",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 2.5
+   },
+   {
+    "name": "Marmelade",
+    "amount": "1 Glas",
     "category": "other",
-    "use_within_days": 365,
-    "est_value": 3
+    "use_within_days": 60,
+    "est_value": 2
+   },
+   {
+    "name": "Zucker",
+    "amount": "1 Packung",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 1
+   },
+   {
+    "name": "Mehl",
+    "amount": "1 Packung",
+    "category": "grains",
+    "use_within_days": 180,
+    "est_value": 1.2
+   },
+   {
+    "name": "Salz",
+    "amount": "1 Dose",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 0.8
    }
   ],
   "recipes": [
@@ -100,60 +107,63 @@
     "difficulty": "easy",
     "servings": 2,
     "uses": [
+     "Toast-/Sandwichbrot",
      "Bananen",
-     "Toastbrot",
      "Nutella"
     ],
     "missing": [],
     "steps": [
-     "Toastbrot goldbraun toasten.",
+     "Brot toasten oder in der Pfanne goldbraun rösten.",
      "Bananen schälen und in Scheiben schneiden.",
      "Toast mit Nutella bestreichen.",
-     "Bananenscheiben darauf verteilen und sofort servieren."
+     "Bananen darauflegen und sofort servieren."
     ],
     "kcal_per_serving": 380
    },
    {
-    "title": "Süße Ofen-Bananen-Äpfel auf Brot",
-    "minutes": 20,
+    "title": "Schneller Kartoffel-Tomaten-Topf",
+    "minutes": 25,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Bananen",
-     "Äpfel",
-     "Weißbrot/Brötchen",
-     "Marmelade/Fruchtaufstrich"
+     "Kartoffeln",
+     "Tomaten",
+     "Salz"
     ],
-    "missing": [],
+    "missing": [
+     "Zwiebel",
+     "Gemüsebrühe"
+    ],
     "steps": [
-     "Ofen auf 200 °C vorheizen.",
-     "Äpfel in dünne Scheiben schneiden, Bananen zerdrücken oder in Scheiben schneiden.",
-     "Brot in Scheiben legen und mit etwas Marmelade bestreichen.",
-     "Obst darauf verteilen und 8–10 Minuten backen, bis es warm ist."
+     "Kartoffeln schälen und würfeln.",
+     "Tomaten grob schneiden.",
+     "Kartoffeln in etwas Wasser garen, bis sie fast weich sind.",
+     "Tomaten dazugeben und alles 5–8 Minuten köcheln lassen.",
+     "Mit Salz abschmecken und heiß servieren."
     ],
-    "kcal_per_serving": 290
+    "kcal_per_serving": 240
    },
    {
-    "title": "Keks- oder Waffel-Nutella-Snack mit Obst",
-    "minutes": 8,
+    "title": "Joghurt-Frühstücksbecher mit Kekscrunch",
+    "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Nutella",
-     "Waffeln/Kekse",
-     "Bananen",
-     "Äpfel"
+     "Joghurt / Dessertbecher",
+     "Prinzenrolle-Kekse",
+     "Marmelade",
+     "Bananen"
     ],
     "missing": [],
     "steps": [
-     "Äpfel und Bananen in mundgerechte Stücke schneiden.",
-     "Kekse oder Waffeln auf Teller legen.",
-     "Mit Nutella bestreichen oder dippen.",
-     "Obst dazu servieren und direkt essen."
+     "Kekse grob zerbröseln.",
+     "Bananen in Scheiben schneiden.",
+     "Joghurt in zwei Gläser füllen.",
+     "Marmelade und Bananen einschichten, mit Keksbröseln toppen."
     ],
     "kcal_per_serving": 320
    }
   ],
-  "tip": "Verbrauche die Bananen zuerst und lagere sie getrennt, damit sie nicht schneller überreifen."
+  "tip": "Die Bananen und Tomaten zuerst verbrauchen, weil sie am schnellsten verderben."
  }
 }

@@ -50,6 +50,21 @@ oder Restaurant und Zahl der falschen Entwarnungen gegenüber ChatGPT mit densel
 Offen: Ist das Ablaufdatum überschritten, soll die App bei der Tabelle „Stand prüfen“ zeigen und keine Grün-Einstufung
 aus der Tabelle geben (nächste Runde).
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Bauchgefuehl.md` (13 Apps, 16 Funktionen). Das Soll deckt 9 von 9
+Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
+
+- **Neu aus dem Vergleich:** Viele kleine Apps, keine eingeführte (größte: Pregnancy Safe Food, USA 301 Bewertungen,
+  geschrieben 1,8). Ärger: für die Auskunft selbst zahlen, übertriebene Verbotslisten, viele Preisstufen.
+- **Ins Soll aufnehmen:** Zutaten bestätigen, bevor das Urteil zum Foto vom Gericht kommt (Vorbild PregnancyPlate);
+  Schwangerschaftswoche einmal eintragen; vierte Stufe „in Maßen“ prüfen; sichtbar sagen „Medikamente prüfen wir nicht“.
+- **Preis:** einmal für die Schwangerschaft, Richtwert 19,99 bis 24,99 € (MamaCheck 19,99 €, Bumpie 9,99 € je
+  Drittel, PregnancyPlate 39,99 €). Entscheidung Niels.
+- **Vorsprung laut Soll:** Gelb mit der einen Frage (V2), Suche gratis ohne Netz (P2), deutsche Quellen mit Stand (V1),
+  Koffein-Zähler (V3), Speisekarte mit Frage an die Bedienung (P3).
+- **Weglassen:** Barcode-Datenbank, Nährstoff-Tagebuch, Wochen-Begleiter, KI-Gespräch, Medikamenten-Urteil.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Schwangere im deutschsprachigen Raum, die im Laden, in der Küche oder im Restaurant ruhig und mit Grund wissen

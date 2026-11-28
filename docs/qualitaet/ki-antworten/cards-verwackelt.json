@@ -21,32 +21,31 @@
   },
   "identification_confidence": "low",
   "condition": {
-   "grade": "good",
+   "grade": "poor",
    "centering": 5,
-   "corners": 5,
-   "edges": 5,
-   "surface": 4,
+   "corners": 3,
+   "edges": 3,
+   "surface": 2,
    "flaws": [
-    "stark unscharfes Foto",
-    "Details von Name, Set und Nummer nicht lesbar",
-    "mögliche Bild- oder Druckartefakte nicht sicher beurteilbar"
+    "starke Unschärfe",
+    "Details nicht lesbar"
    ],
-   "summary": "Das Foto ist zu unscharf, um die Karte sicher zu identifizieren oder den Zustand genau zu bewerten. Nur grob als Sports Card erkennbar."
+   "summary": "Das Foto ist zu unscharf, um Spieler, Team, Set oder Nummer sicher zu erkennen."
   },
   "price": {
-   "low": 0.5,
-   "typical": 2,
-   "high": 5,
+   "low": 1,
+   "typical": 3,
+   "high": 8,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "cardmarket",
-    "low": 0.5,
-    "typical": 1,
-    "high": 3,
+    "low": 1,
+    "typical": 3,
+    "high": 8,
     "sell_days": 30,
-    "note": "Für Sports Cards meist nicht der Hauptmarkt, nur bei klar identifizierbaren Karten sinnvoll."
+    "note": "Für Sportkarten ist Cardmarket meist nicht der Hauptmarkt, aber als grobe Orientierung nutzbar."
    },
    {
     "marketplace": "ebay",
@@ -54,33 +53,33 @@
     "typical": 3,
     "high": 8,
     "sell_days": 21,
-    "note": "Am ehesten geeignet, weil Sports Cards dort breiter gehandelt werden."
+    "note": "eBay eignet sich besser für Sportkarten, besonders wenn der Spieler bekannt ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0.5,
+    "low": 1,
     "typical": 2,
-    "high": 5,
-    "sell_days": 30,
-    "note": "Gut für lokale Verkäufe, aber meist niedrigere Preise."
+    "high": 6,
+    "sell_days": 14,
+    "note": "Lokal und ohne Sammler-Markt erzielt so ein unklarer Einzelcard meist weniger."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Bei der unklaren, vermutlich niedrigen Kartenwertigkeit macht Grading hier voraussichtlich keinen Sinn."
+   "reason": "Bei der sichtbaren Qualität und ohne sichere Identifikation lohnt sich Grading nicht sinnvoll."
   },
   "authenticity": {
    "concerns": true,
-   "note": "Die Karte ist zu unscharf; bitte Druckbild, Papier, Glanz und Rückseite prüfen."
+   "note": "Das Foto ist zu unscharf; bitte Rückseite, Kanten und Druckbild prüfen, bevor man Echtheit annimmt."
   },
   "care_tips": [
-   "In eine Penny Sleeve und Toploader stecken.",
-   "Vor Verkauf beide Seiten mit scharfem Foto neu aufnehmen.",
-   "Vor Licht und Feuchtigkeit geschützt lagern."
+   "In eine Soft Sleeve stecken und nicht ohne Schutz anfassen.",
+   "Vor Sonne und Feuchtigkeit schützen.",
+   "Für eine bessere Bestimmung ein schärferes Foto von Vorder- und Rückseite machen."
   ],
-  "search_query": "unbekannte sports card",
-  "note": "Das Bild ist so unscharf, dass weder Spieler noch Set noch Nummer sicher erkennbar sind."
+  "search_query": "unbekannte Sportkarte",
+  "note": "Die Identifikation ist wegen der extremen Unschärfe nicht möglich."
  }
 }

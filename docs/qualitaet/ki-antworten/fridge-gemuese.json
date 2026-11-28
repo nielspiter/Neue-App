@@ -10,126 +10,112 @@
   "ingredients": [
    {
     "name": "Austern",
-    "amount": "eine Schale",
+    "amount": "eine große Schale",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 12
-   },
-   {
-    "name": "Hase (ganz, hängend)",
-    "amount": "1 Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 25
-   },
-   {
-    "name": "Geflügel/Wildvögel (mehrere, aufgehängt)",
-    "amount": "mehrere Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 30
-   },
-   {
-    "name": "Ente/Gans (großes weißes Geflügel, liegend)",
-    "amount": "1 Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 20
-   },
-   {
-    "name": "Fisch (verschiedene, auf dem Tisch)",
-    "amount": "mehrere Stück",
-    "category": "meat_fish",
-    "use_within_days": 1,
-    "est_value": 15
+    "est_value": 18
    },
    {
     "name": "Hummer",
     "amount": "1 Stück",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 14
+    "est_value": 25
    },
    {
-    "name": "Muscheln",
-    "amount": "ein Teller",
+    "name": "Ente",
+    "amount": "1 großer Vogel",
     "category": "meat_fish",
     "use_within_days": 1,
-    "est_value": 8
+    "est_value": 20
    },
    {
-    "name": "Käse",
-    "amount": "eine Auswahl",
-    "category": "dairy",
-    "use_within_days": 7,
-    "est_value": 10
+    "name": "Hasen- oder Kaninchenfleisch",
+    "amount": "2 Tiere/Teile",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 22
+   },
+   {
+    "name": "Wildvogel",
+    "amount": "mehrere Stücke",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
+   },
+   {
+    "name": "Fische",
+    "amount": "mehrere Stücke",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 0
    },
    {
     "name": "Trauben",
     "amount": "ein Bund",
     "category": "produce",
-    "use_within_days": 4,
+    "use_within_days": 3,
     "est_value": 3
    },
    {
     "name": "Äpfel",
     "amount": "mehrere",
     "category": "produce",
-    "use_within_days": 5,
-    "est_value": 4
+    "use_within_days": 7,
+    "est_value": 3
    },
    {
     "name": "Birnen",
     "amount": "mehrere",
     "category": "produce",
-    "use_within_days": 5,
-    "est_value": 4
+    "use_within_days": 7,
+    "est_value": 3
    },
    {
-    "name": "Zwiebeln",
-    "amount": "ein Bündel",
-    "category": "produce",
-    "use_within_days": 10,
-    "est_value": 2
-   },
-   {
-    "name": "Kohl/Salatköpfe",
-    "amount": "mehrere Köpfe",
+    "name": "Kohl",
+    "amount": "1 Kopf",
     "category": "produce",
     "use_within_days": 5,
-    "est_value": 6
-   },
-   {
-    "name": "Artischocken",
-    "amount": "mehrere",
-    "category": "produce",
-    "use_within_days": 4,
-    "est_value": 5
+    "est_value": 3
    },
    {
     "name": "Blumenkohl",
     "amount": "1 Kopf",
     "category": "produce",
-    "use_within_days": 4,
+    "use_within_days": 5,
     "est_value": 3
    },
    {
-    "name": "Kürbis",
-    "amount": "1 Stück",
+    "name": "Rote Bete",
+    "amount": "1 Bündel",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 2
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "1 Bündel",
     "category": "produce",
     "use_within_days": 14,
+    "est_value": 2
+   },
+   {
+    "name": "Pilze",
+    "amount": "einige",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 0
+   },
+   {
+    "name": "Honigmelone oder Kürbis",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 5,
     "est_value": 4
    },
    {
-    "name": "Wurzelgemüse",
-    "amount": "einige Stück",
-    "category": "produce",
-    "use_within_days": 7,
-    "est_value": 3
-   },
-   {
     "name": "Brot",
-    "amount": "ein Laib",
+    "amount": "1 Laib",
     "category": "grains",
     "use_within_days": 3,
     "est_value": 3
@@ -137,79 +123,78 @@
   ],
   "recipes": [
    {
-    "title": "Gemischte Meeresfrüchte-Platte mit Brot",
-    "minutes": 25,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Austern",
-     "Muscheln",
-     "Fisch",
-     "Hummer",
-     "Brot"
-    ],
-    "missing": [
-     "Zitrone",
-     "Petersilie"
-    ],
-    "steps": [
-     "Austern und Muscheln gründlich reinigen und nur intakte Exemplare verwenden.",
-     "Fisch und Hummer in Stücke teilen und kurz dämpfen oder braten.",
-     "Alles auf einer Platte anrichten und mit Brot servieren.",
-     "Nach Belieben mit Zitronensaft und Kräutern abrunden."
-    ],
-    "kcal_per_serving": 420
-   },
-   {
-    "title": "Ofengebratenes Wildgeflügel mit Gemüse",
+    "title": "Ofenente mit Äpfeln, Birnen und Trauben",
     "minutes": 90,
     "difficulty": "medium",
     "servings": 2,
     "uses": [
-     "Geflügel/Wildvögel (mehrere, aufgehängt)",
-     "Zwiebeln",
-     "Kohl/Salatköpfe",
-     "Artischocken",
-     "Blumenkohl"
+     "Ente",
+     "Äpfel",
+     "Birnen",
+     "Trauben",
+     "Zwiebeln"
     ],
     "missing": [
-     "Knoblauch",
-     "Thymian",
+     "Senf",
      "Butter"
     ],
     "steps": [
-     "Ofen auf 200 °C vorheizen und das Geflügel trocken tupfen.",
-     "Gemüse grob schneiden und in eine Form geben.",
-     "Geflügel darauflegen, mit etwas Fett bestreichen und würzen.",
-     "Alles 60 bis 90 Minuten garen, bis Fleisch und Gemüse durch sind."
+     "Ofen auf 180 °C vorheizen und die Ente trocken tupfen.",
+     "Äpfel, Birnen und Zwiebeln grob schneiden und in eine Form legen.",
+     "Ente salzen, pfeffern und auf das Obst setzen.",
+     "Mit etwas Butter bestreichen und 75–90 Minuten braten, zwischendurch mit Bratensaft begießen.",
+     "Trauben die letzten 10 Minuten zugeben und mit dem Braten servieren."
     ],
-    "kcal_per_serving": 680
+    "kcal_per_serving": 820
    },
    {
-    "title": "Warmer Käse-Obst-Salat mit Trauben, Apfel und Birne",
-    "minutes": 15,
+    "title": "Austern-Platte mit geröstetem Brot und Zitronen-Dressing",
+    "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Käse",
-     "Trauben",
-     "Äpfel",
-     "Birnen",
-     "Brot"
+     "Austern",
+     "Brot",
+     "Zwiebeln"
     ],
     "missing": [
-     "Honig",
-     "Nüsse"
+     "Zitrone",
+     "Essig"
     ],
     "steps": [
-     "Obst waschen und in mundgerechte Stücke schneiden.",
-     "Käse in Scheiben oder Würfel schneiden und kurz anwärmen.",
-     "Alles in einer Schüssel mischen oder auf Teller anrichten.",
-     "Mit Brot servieren und optional mit Honig verfeinern."
+     "Austern gründlich prüfen und nur geschlossene verwenden.",
+     "Brot in Scheiben schneiden und knusprig toasten oder rösten.",
+     "Zwiebel sehr fein würfeln und mit Zitronensaft, Essig und etwas Öl verrühren.",
+     "Austern öffnen und auf Eis oder einem kalten Teller anrichten.",
+     "Mit dem Dressing und dem Brot servieren."
     ],
-    "kcal_per_serving": 360
+    "kcal_per_serving": 260
+   },
+   {
+    "title": "Gebratene Fischpfanne mit Kohl und Blumenkohl",
+    "minutes": 35,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Fische",
+     "Kohl",
+     "Blumenkohl",
+     "Zwiebeln",
+     "Pilze"
+    ],
+    "missing": [
+     "Brühe"
+    ],
+    "steps": [
+     "Kohl und Blumenkohl in kleine Röschen bzw. Streifen teilen.",
+     "Zwiebeln und Pilze in einer großen Pfanne anbraten.",
+     "Kohl und Blumenkohl zugeben und 8–10 Minuten garen.",
+     "Fischstücke würzen, in die Pfanne legen und bei mittlerer Hitze gar ziehen lassen.",
+     "Alles mit etwas Brühe oder Wasser ablöschen und sofort servieren."
+    ],
+    "kcal_per_serving": 390
    }
   ],
-  "tip": "Verwende die sehr empfindlichen Meeresfrüchte und den Fisch am besten noch heute zuerst."
+  "tip": "Verderbliche Stücke wie Fisch, Austern und Wild zuerst verwenden und kühl lagern."
  }
 }

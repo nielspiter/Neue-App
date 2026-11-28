@@ -13,7 +13,7 @@
    "model": "",
    "kind": "other",
    "condition": "defective",
-   "condition_note": "Auf dem Foto ist ein Teller mit Essen zu sehen, kein als Gebrauchtware verkaufbares Einzelobjekt.",
+   "condition_note": "Auf dem Foto ist nur ein Teller mit Essen zu sehen, kein verkaufbarer Gegenstand.",
    "details": [],
    "flaws": [],
    "included": []
@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll als Artikel verkaufbar."
+    "note": "Nicht verkäuflich, da nur Essen auf einem Teller zu sehen ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll als Artikel verkaufbar."
+    "note": "Nicht verkäuflich, da kein privater Verkaufsgegenstand erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -49,70 +49,70 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll als Artikel verkaufbar."
+    "note": "Nicht verkäuflich, da nur ein Mahlzeitfoto vorliegt."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "ebay",
   "listings": [
    {
     "marketplace": "vinted",
     "fit": "poor",
     "title": "",
-    "description": "Es ist auf dem Foto kein verkaufbarer Gegenstand zu sehen.\nZu sehen ist ein Teller mit Essen.\nZustand: nicht verkaufbar.",
-    "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
+    "description": "",
+    "category": "",
+    "condition_label": "",
     "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "poor",
     "title": "",
-    "description": "Auf dem Foto ist kein verkaufbarer Gegenstand zu sehen, sondern ein Teller mit Essen.\nZustand: nicht zutreffend.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
+    "description": "",
+    "category": "",
+    "condition_label": "",
     "keywords": []
    },
    {
     "marketplace": "ebay",
     "fit": "poor",
     "title": "",
-    "description": "Auf dem Foto ist kein als Gebrauchtware verkaufbares Einzelobjekt zu sehen.\nZustand: nicht zutreffend.\nDetails: Teller mit Essen.\nLieferumfang: nicht zutreffend.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
+    "description": "",
+    "category": "",
+    "condition_label": "",
     "keywords": []
    }
   ],
   "shipping": {
-   "method": "pickup_only",
+   "method": "letter",
    "weight_kg": 0,
-   "packing_tip": "Nicht verpacken, da kein verkaufbarer Artikel erkennbar ist."
+   "packing_tip": "Nicht zutreffend."
   },
   "photo_check": {
    "score": 0,
    "good": [
-    "Das Foto ist scharf genug, um den Inhalt zu erkennen."
+    "Das Foto ist scharf genug, um das Motiv zu erkennen."
    ],
    "missing": [
-    "Foto des tatsächlichen Artikels",
-    "Nahaufnahme von Marke oder Typenschild",
-    "Fotos von allen Seiten und eventuellen Mängeln"
+    "Kein verkaufbarer Gegenstand sichtbar",
+    "Mehrere Ansichten des Artikels",
+    "Detailfoto von Etikett oder Zustand"
    ]
   },
   "buyer_faq": [
    {
     "question": "Was genau wird verkauft?",
-    "answer": "Auf dem Foto ist kein verkaufbarer Artikel erkennbar."
+    "answer": "Hier ist kein verkaufbarer Artikel zu sehen, sondern nur Essen auf einem Teller."
    },
    {
-    "question": "Gibt es Marke oder Modell?",
-    "answer": "Nicht erkennbar, ich kann dazu nichts Sicheres sagen."
+    "question": "Ist ein Versand möglich?",
+    "answer": "Nein, dafür ist kein Verkaufsgegenstand erkennbar."
    },
    {
-    "question": "Ist das noch verfügbar?",
-    "answer": "Zu diesem Foto lässt sich kein sinnvoller Verkaufsartikel anbieten."
+    "question": "Gibt es Mängel oder Zubehör?",
+    "answer": "Nicht zutreffend, da kein Artikel erkennbar ist."
    }
   ],
-  "search_query": "kein artikel",
-  "note": "Das Bild zeigt Essen auf einem Teller, kein verkaufbares Objekt."
+  "search_query": "Essen Teller",
+  "note": "Nur ein Teller mit Mahlzeit ist zu sehen, daher kein Verkauf möglich."
  }
 }

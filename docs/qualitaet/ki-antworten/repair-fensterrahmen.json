@@ -8,93 +8,94 @@
  "antwort": {
   "is_home_issue": true,
   "issue": {
-   "title": "Beschädigtes/fehlendes Fensterelement in Außenwand",
+   "title": "Beschädigtes und undichtes Fenster mit Verwitterung am Rahmen",
    "category": "doors_windows",
-   "summary": "Zu sehen ist ein stark beschädigtes bzw. teilweise fehlendes Fenster mit offenem Durchbruch in einer Außenwand. Der Rahmen wirkt verwittert, und die Verglasung ist nicht intakt bzw. nicht vollständig vorhanden.",
-   "likely_cause": "Vermutlich jahrzehntelange Witterung, Fäulnis/Verzug des Holzrahmens und mögliche frühere Beschädigung oder fehlende Instandhaltung."
+   "summary": "Zu sehen ist ein stark verwittertes altes Fenster mit beschädigtem Rahmen und vermutlich undichter Verglasung. Das Mauerwerk rundherum wirkt ebenfalls stark gealtert, aber ein eindeutiger akuter Bruch ist auf dem Foto nicht sichtbar.",
+   "likely_cause": "Witterung, Alterung des Holzrahmens und mögliche Beschädigung oder Fäulnis am Fensterrahmen; eventuell ist das Fenster nicht mehr dicht."
   },
-  "severity": "urgent",
-  "if_you_wait": "Es kann weiter Wasser, Wind und Schmutz eindringen, und der Schaden an Rahmen, Mauerwerk und Innenraum kann sich vergrößern.",
+  "severity": "moderate",
+  "if_you_wait": "Es kann weiter Feuchtigkeit, Zugluft und Wärmeverlust geben, und ein geschädigter Holzrahmen kann sich weiter verschlechtern.",
   "safety": {
    "hazard": "none",
    "pro_only": false,
    "immediate_actions": [
-    "Den Bereich innen und außen sichern, damit niemand an die offene Stelle gelangt.",
-    "Falls noch lose Glassplitter vorhanden sind, nur mit dicken Handschuhen und Vorsicht entfernen.",
-    "Die Öffnung provisorisch mit Folie oder einer stabilen Platte gegen Wetter verschließen, ohne in tragende Teile einzugreifen."
+    "Fenster vor Regen und Wind möglichst schließen oder provisorisch abdichten.",
+    "Bei starkem Zug oder eindringender Nässe die betroffene Stelle innen trocken halten.",
+    "Lose Glas- oder Holzstücke nicht berühren, wenn sie wackeln."
    ],
-   "warning": "Offene und beschädigte Fenster können Verletzungs- und Wetterschäden verursachen."
+   "warning": "Wenn der Rahmen morsch ist oder Glas lose sitzt, kann es zu Verletzungen oder weiterem Feuchtigkeitsschaden kommen."
   },
   "trade": "Fensterbauer",
   "pro_cost": {
-   "low": 450,
-   "typical": 1200,
-   "high": 3500,
+   "low": 250,
+   "typical": 650,
+   "high": 1800,
    "currency": "EUR"
   },
-  "pro_hours": 4,
+  "pro_hours": 3.5,
   "cost_parts": [
    {
     "label": "Anfahrt und Diagnose",
-    "low": 50,
+    "low": 60,
     "high": 120
    },
    {
-    "label": "Ausbau/Entsorgung Altmaterial",
-    "low": 80,
+    "label": "Kleinreparatur / Abdichtung / Nachstellung",
+    "low": 120,
+    "high": 350
+   },
+   {
+    "label": "Materialien wie Dichtungen, Beschläge, Holzreparatur",
+    "low": 40,
     "high": 250
    },
    {
-    "label": "Reparatur oder Teilerneuerung von Rahmen und Verglasung",
-    "low": 200,
-    "high": 900
-   },
-   {
-    "label": "Material und Kleinmaterial",
-    "low": 120,
-    "high": 2230
+    "label": "Größere Instandsetzung oder Teilersatz des Rahmens",
+    "low": 30,
+    "high": 1080
    }
   ],
   "diy": {
    "verdict": "hard",
-   "cost_low": 80,
-   "cost_high": 350,
-   "minutes": 240,
+   "cost_low": 20,
+   "cost_high": 120,
+   "minutes": 180,
    "tools": [
     "Schraubendreher",
-    "Akkuschrauber",
     "Cuttermesser",
-    "Handschuhe",
-    "Maßband",
-    "Folie oder Sperrholzplatte",
-    "Dichtband oder wetterfeste Abdichtung"
+    "Akkuschrauber",
+    "Spachtel",
+    "Pinsel"
    ],
    "materials": [
-    "Baufolie oder Holzplatte zur Notabdeckung",
-    "Schrauben",
-    "Dichtband/Silikon für außen geeignet"
+    "Fensterdichtungsband",
+    "Silikon oder Dichtmasse für außen geeignet",
+    "Holzschutzgrund oder Reparaturspachtel",
+    "Schrauben nach Bedarf"
    ],
    "steps": [
-    "Erst die Öffnung sichern und lose Glassplitter nur mit Handschuhen entfernen.",
-    "Maße der Öffnung und des Rahmens genau aufnehmen.",
-    "Die Öffnung provisorisch wetterfest mit Folie oder Platte verschließen.",
-    "Wenn nur der Flügel oder einzelne Teile schadhaft sind, diese passend ersetzen lassen oder selbst nur mit passgenauen Teilen arbeiten.",
-    "Außenkanten anschließend sauber abdichten, damit kein Wasser eindringt."
+    "Prüfen, ob das Fenster sicher und stabil sitzt; bei losem Glas oder morsch wirkendem Rahmen nicht weiterarbeiten.",
+    "Lose alte Dichtungen, bröselige Farbe und Schmutz vorsichtig entfernen.",
+    "Dichtungen erneuern oder kleinere Fugen mit geeignetem Außen-Dichtstoff schließen.",
+    "Beschädigte Holzstellen nur oberflächlich ausbessern, wenn das Holz noch tragfähig ist.",
+    "Fensterflügel auf leichtes Schließen prüfen und Beschläge bei Bedarf nachstellen.",
+    "Zum Schluss die Abdichtung auf Zugluft und Feuchtigkeit kontrollieren."
    ],
    "stop_if": [
-    "Der Rahmen ist morsch oder stark verzogen.",
-    "Es gibt größere Risse im Mauerwerk rund um das Fenster.",
-    "Du bist unsicher, ob die Öffnung noch dicht und sicher verschlossen werden kann."
+    "Das Holz ist weich, bröselt oder ist sichtbar verfault.",
+    "Das Glas sitzt locker oder ist gerissen.",
+    "Das Fenster lässt sich nicht mehr sicher schließen oder verriegeln."
    ]
   },
-  "who_pays": "",
+  "who_pays": "Wenn Sie Mieter sind, ist so eine Fensterreparatur oft Sache des Vermieters; melden Sie den Schaden am besten schriftlich, bevor Sie etwas reparieren lassen. Bei Eigentum kann je nach Ursache auch eine Gebäudeversicherung bei Sturm- oder Folgeschäden relevant sein.",
   "questions_for_pro": [
-   "Ist nur eine Reparatur möglich oder muss das komplette Fenster erneuert werden?",
-   "Sind Ausmessung, Anfahrt und Entsorgung im Preis enthalten?",
-   "Welche Dämm- und Dichtarbeiten sind im Angebot enthalten?",
-   "Wie lange dauert die Lieferung, falls ein neues Fenster nötig ist?"
+   "Ist die Anfahrt und Begutachtung im Preis enthalten?",
+   "Reparieren Sie nur die Dichtung, oder muss der Rahmen teilersetzt werden?",
+   "Können Sie vor Ort beurteilen, ob das Fenster noch wirtschaftlich reparierbar ist?",
+   "Sind Material, Mehrwertsteuer und eventuelle Zusatzarbeiten im Angebot enthalten?",
+   "Wie schnell können Sie die Reparatur ausführen?"
   ],
-  "confidence": "high",
-  "note": "Das Bild zeigt nur die Außenseite; ob der Schaden innen größer ist, lässt sich nicht erkennen."
+  "confidence": "medium",
+  "note": "Auf dem Foto ist nur die Außenseite zu sehen; unklar ist, ob der Rahmen innen ebenfalls beschädigt oder nur stark verwittert ist."
  }
 }

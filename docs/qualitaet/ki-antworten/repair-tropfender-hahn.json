@@ -8,45 +8,45 @@
  "antwort": {
   "is_home_issue": true,
   "issue": {
-   "title": "Undichtes Küchenarmatur-Standventil",
+   "title": "Undichte Küchenarmatur am Sockel",
    "category": "plumbing",
-   "summary": "Auf dem Foto ist eine Küchenarmatur mit sichtbarer Feuchtigkeit am Fuß bzw. an der Arbeitsplatte zu sehen. Das deutet auf eine Undichtigkeit an der Armatur, am Anschluss oder an der Befestigung unter der Platte hin.",
-   "likely_cause": "Am wahrscheinlichsten ist eine verschlissene Dichtung oder Kartusche in der Armatur; möglich ist auch eine undichte Verschraubung oder ein Anschluss unter der Spüle."
+   "summary": "An der Küchenarmatur ist am Fußbereich bzw. an der Verbindung zur Spüle Feuchtigkeit bzw. Wasser zu sehen. Die Armatur wirkt ansonsten äußerlich intakt, aber die Undichtigkeit scheint aus dem Bereich unter dem Hebel bzw. am Anschluss zu kommen.",
+   "likely_cause": "Am wahrscheinlichsten ist eine verschlissene Dichtung, eine lockere Befestigung oder ein Defekt im Kartuschen-/Anschlussbereich der Armatur."
   },
   "severity": "moderate",
-  "if_you_wait": "Die Undichtigkeit kann die Arbeitsplatte und den Unterschrank aufquellen lassen und mit der Zeit mehr Wasser hinter oder unter die Spüle ziehen.",
+  "if_you_wait": "Es kann weiter Wasser unter die Arbeitsplatte und in den Unterschrank laufen, wodurch Holz aufquillt, Schimmel entsteht oder der Schaden größer wird.",
   "safety": {
    "hazard": "water",
    "pro_only": false,
    "immediate_actions": [
-    "Wasser unter der Spüle am Eckventil bzw. an der Zuleitung abstellen, wenn es weiter tropft.",
-    "Bereich trocken wischen und beobachten, ob es nur nach Benutzung oder auch im Ruhezustand austritt.",
-    "Unterschrank leeren, damit Sie Feuchtigkeit und mögliche Folgeschäden sehen."
+    "Wasserzulauf unter der Spüle schließen, wenn dort Feuchtigkeit nachläuft.",
+    "Bereich trocken wischen und ein Tuch unter die Armatur legen.",
+    "Unterschrank auf Feuchtigkeit prüfen und Gegenstände herausnehmen, damit nichts beschädigt wird."
    ],
-   "warning": "Austretendes Wasser kann die Küchenarbeitsplatte und angrenzende Möbel schnell beschädigen."
+   "warning": "Wenn die Undichtigkeit stärker wird oder Wasser in den Unterschrank läuft, sollte die Armatur zeitnah repariert werden."
   },
-  "trade": "Installateur / Klempner",
+  "trade": "Installateur / Sanitärbetrieb",
   "pro_cost": {
    "low": 120,
    "typical": 220,
-   "high": 450,
+   "high": 380,
    "currency": "EUR"
   },
   "pro_hours": 1.5,
   "cost_parts": [
    {
-    "label": "Anfahrt / Mindestpauschale",
+    "label": "Anfahrt / Kleinauftrag",
     "low": 30,
-    "high": 90
+    "high": 80
    },
    {
-    "label": "Arbeitszeit 1–2 Stunden",
-    "low": 70,
-    "high": 180
+    "label": "Arbeitszeit für Ausbau, Prüfung und Abdichtung",
+    "low": 60,
+    "high": 140
    },
    {
-    "label": "Dichtungen / Kartusche / Kleinmaterial",
-    "low": 20,
+    "label": "Kleinteile / Dichtungen oder Kartusche",
+    "low": 10,
     "high": 80
    }
   ],
@@ -56,38 +56,38 @@
    "cost_high": 60,
    "minutes": 60,
    "tools": [
-    "Wasserpumpenzange",
-    "Inbusschlüssel oder Schraubendreher je nach Modell",
-    "Lappen",
-    "Eimer",
-    "Taschenlampe"
+    "Verstellbarer Schraubenschlüssel",
+    "Tuch oder Eimer",
+    "Schraubendreher",
+    "ggf. Inbusschlüssel"
    ],
    "materials": [
-    "passende Dichtungssätze oder Kartusche für die Armatur",
-    "PTFE-Band oder Hanf nur falls Anschlussgewinde nachzuarbeiten sind"
+    "Ersatzdichtung oder Kartusche passend zur Armatur",
+    "PTFE-Band nur falls bei den Anschlüssen nötig",
+    "Silikonfett für Dichtungen optional"
    ],
    "steps": [
-    "Wasser an den Eckventilen unter der Spüle abstellen.",
-    "Armatur und Bereich gründlich trocken wischen, dann genau prüfen, wo es zuerst wieder feucht wird.",
-    "Falls zugänglich: Befestigung und Anschlüsse unter der Spüle auf Handfestigkeit prüfen, nicht überdrehen.",
-    "Bei passendem Modell Kartusche oder Dichtungen gemäß Herstelleranleitung tauschen.",
-    "Wasser wieder aufdrehen und mehrere Male testen, auch bei warm und kalt.",
-    "Wenn die Undichtigkeit am Fuß bleibt, Armatur demontieren und Dichtungen bzw. Anschluss unten prüfen."
+    "Wasserzufuhr unter der Spüle schließen.",
+    "Armatur und Bereich trocknen, dann genau beobachten, wo es erneut feucht wird.",
+    "Falls zugänglich: Befestigung der Armatur und Anschlüsse vorsichtig prüfen und nachziehen.",
+    "Bei Verdacht auf Dichtung oder Kartusche die passende Ersatzteile nach Modell besorgen.",
+    "Defekte Dichtung/Kartusche ersetzen und alles wieder montieren.",
+    "Wasser wieder aufdrehen und 5 bis 10 Minuten auf Tropfen prüfen."
    ],
    "stop_if": [
-    "Wasser läuft trotz geschlossenem Eckventil weiter nach.",
-    "Die Armatur ist von unten nicht zugänglich oder fest korrodiert.",
-    "Feuchtigkeit kommt aus der Arbeitsplatte oder aus dem Schrankboden, nicht nur aus der Armatur selbst."
+    "Wasser läuft auch bei geschlossenem Hebel weiter.",
+    "Die Armatur sitzt locker im Becken oder wackelt stark.",
+    "Du siehst Risse im Armaturenkörper oder am Anschluss."
    ]
   },
-  "who_pays": "",
+  "who_pays": "Wenn du Mieter bist, ist so eine defekte Armatur meist Sache des Vermieters; melde den Schaden am besten schriftlich, bevor du etwas reparierst.",
   "questions_for_pro": [
-   "Ist die Undichtigkeit auf die Kartusche, eine Dichtung oder den Anschluss unter der Spüle zurückzuführen?",
-   "Ist die Anfahrt und Mindestpauschale im Preis enthalten?",
-   "Werden nur Verschleißteile getauscht oder muss die ganze Armatur ersetzt werden?",
-   "Kann die Arbeitsplatte durch die Feuchtigkeit bereits Schaden genommen haben?"
+   "Ist Anfahrt und Kleinauftragspauschale im Preis enthalten?",
+   "Reparieren Sie nur Dichtung/Kartusche oder empfehlen Sie den Austausch der gesamten Armatur?",
+   "Können Sie vor Ort prüfen, ob die Undichtigkeit vom Anschluss oder vom Armaturenkörper kommt?",
+   "Welche Ersatzteile würden Sie voraussichtlich benötigen und sind diese im Preis enthalten?"
   ],
-  "confidence": "medium",
-  "note": "Auf dem Foto ist die genaue Leckstelle nicht vollständig sichtbar; ein Bild von der Unterseite der Spüle wäre hilfreich."
+  "confidence": "high",
+  "note": "Auf dem Foto ist nicht eindeutig erkennbar, ob das Wasser aus dem Sockel, dem Auslauf oder einem Anschluss kommt."
  }
 }

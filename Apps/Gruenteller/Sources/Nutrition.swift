@@ -1,0 +1,487 @@
+import Foundation
+import Observation
+import SwiftUI
+import PhotoCore
+
+/// Die sechs Nährstoffe, auf die vegan lebende Menschen besonders achten.
+enum Nutrient: String, CaseIterable, Codable, Identifiable, Sendable {
+    case protein, iron, calcium, iodine, b12, omega3
+
+    var id: String { rawValue }
+    var title: String { T("nut.\(rawValue)") }
+    var why: String { T("nut.\(rawValue).why") }
+
+    var unit: String {
+        switch self {
+        case .protein, .omega3: return "g"
+        case .iron, .calcium: return "mg"
+        case .iodine, .b12: return "µg"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .protein: return "bolt.fill"
+        case .iron: return "drop.fill"
+        case .calcium: return "figure.stand"
+        case .iodine: return "sparkles"
+        case .b12: return "pills.fill"
+        case .omega3: return "leaf.fill"
+        }
+    }
+
+    /// Eigene, gut unterscheidbare Farbe je Nährstoff (Blütenblätter, Balken).
+    var tint: Color {
+        switch self {
+        case .protein: return Color(hex: 0x2F9E5B)
+        case .iron: return Color(hex: 0xA8683A)
+        case .calcium: return Color(hex: 0x5B8DEF)
+        case .iodine: return Color(hex: 0x9B6BD6)
+        case .b12: return Color(hex: 0xE39B26)
+        case .omega3: return Color(hex: 0x1E9AA8)
+        }
+    }
+
+    /// Geschätzte Menge ohne Scheingenauigkeit: ganze Zahl mit "ca.", unter 1 als "unter 1".
+    func estimate(_ value: Double) -> String {
+        if value <= 0 { return "0 \(unit)" }
+        if value < 1 { return T("amount.below1", unit) }
+        return T("amount.approx", Int(value.rounded()), unit)
+    }
+
+    /// Menge lesbar mit sinnvollen Nachkommastellen.
+    func format(_ value: Double) -> String {
+        let digits: Int
+        switch self {
+        case .protein, .calcium, .iodine: digits = 0
+        case .iron, .b12, .omega3: digits = value < 10 ? 1 : 0
+        }
+        return value.formatted(.number.precision(.fractionLength(digits))) + " " + unit
+    }
+}
+
+/// Nährstoffmengen einer Mahlzeit oder eines Tages (Format wie im Proxy, recipes/vegan.ts).
+struct NutrientAmounts: Codable, Equatable, Sendable {
+    var kcal: Double = 0
+    var protein: Double = 0
+    var iron: Double = 0
+    var calcium: Double = 0
+    var iodine: Double = 0
+    var b12: Double = 0
+    var omega3: Double = 0
+
+    enum CodingKeys: String, CodingKey {
+        case kcal, protein = "protein_g", iron = "iron_mg", calcium = "calcium_mg", iodine = "iodine_ug", b12 = "b12_ug", omega3 = "omega3_g"
+    }
+
+    static let zero = NutrientAmounts()
+
+    subscript(_ nutrient: Nutrient) -> Double {
+        get {
+            switch nutrient {
+            case .protein: return protein
+            case .iron: return iron
+            case .calcium: return calcium
+            case .iodine: return iodine
+            case .b12: return b12
+            case .omega3: return omega3
+            }
+        }
+        set {
+            switch nutrient {
+            case .protein: protein = newValue
+            case .iron: iron = newValue
+            case .calcium: calcium = newValue
+            case .iodine: iodine = newValue
+            case .b12: b12 = newValue
+            case .omega3: omega3 = newValue
+            }
+        }
+    }
+
+    func scaled(_ factor: Double) -> NutrientAmounts {
+        var out = self
+        out.kcal *= factor
+        for n in Nutrient.allCases { out[n] *= factor }
+        return out
+    }
+
+    static func + (lhs: NutrientAmounts, rhs: NutrientAmounts) -> NutrientAmounts {
+        var out = lhs
+        out.kcal += rhs.kcal
+        for n in Nutrient.allCases { out[n] += rhs[n] }
+        return out
+    }
+}
+
+/// Ergänzungen, die man in der App abhaken kann.
+enum Supplement: String, CaseIterable, Codable, Identifiable, Sendable {
+    case b12, iodine, algae
+
+    var id: String { rawValue }
+    var title: String { T("sup.\(rawValue)") }
+    var covers: Nutrient {
+        switch self {
+        case .b12: return .b12
+        case .iodine: return .iodine
+        case .algae: return .omega3
+        }
+    }
+    var systemImage: String {
+        switch self {
+        case .b12: return "pills.fill"
+        case .iodine: return "capsule.fill"
+        case .algae: return "drop.circle.fill"
+        }
+    }
+}
+
+/// Persönliche Tagesziele aus dem Fragebogen. Angelehnt an die Referenzwerte von DGE/D-A-CH, ohne Gewähr.
+struct NutrientTargets: Codable, Equatable, Sendable {
+    var daily: NutrientAmounts
+    var supplements: [Supplement]
+    /// B12 als Wochen-Dosis (eine Tablette pro Woche deckt die ganze Woche).
+    var b12Weekly: Bool
+    var weightKg: Double
+    var newToVegan: Bool
+    var pregnancyCaution: Bool
+    var createdAt: Date
+    /// Gewohnheiten aus dem Fragebogen ("iodsalt", "drink", "linseed"); optional, damit ältere Daten lesbar bleiben.
+    var habits: [String]? = nil
+
+    /// Lebensmittel, die der Nutzer laut Fragebogen schon im Haus hat: nicht noch einmal vorschlagen.
+    var ownedFoods: Set<String> {
+        var out: Set<String> = []
+        let list = habits ?? []
+        if list.contains("iodsalt") { out.insert("iodsalt") }
+        if list.contains("drink") { out.formUnion(["calciumdrink", "b12drink"]) }
+        if list.contains("linseed") { out.insert("linseedoil") }
+        return out
+    }
+
+    /// Was im Ergebnis schon angetippt ist: Wer mit Jodsalz kocht, bekommt es vorausgewählt (abwählbar).
+    var defaultExtras: Set<PlateExtra> {
+        (habits ?? []).contains("iodsalt") ? [.iodisedSalt] : []
+    }
+
+    static func make(from answers: OnboardingAnswers, now: Date = .now) -> NutrientTargets {
+        let sex = answers["sex"] ?? "other"
+        let weight = min(max(answers.double("weight") ?? 65, 35), 200)
+        let age = answers.int("birthYear").map { AgeGate.age(birthYear: $0, now: now) } ?? 30
+        let proteinFactor: Double
+        switch answers["activity"] {
+        case "low": proteinFactor = 0.9
+        case "high": proteinFactor = 1.2
+        default: proteinFactor = 1.0
+        }
+        var daily = NutrientAmounts()
+        daily.protein = (weight * proteinFactor).rounded()
+        switch sex {
+        case "female": daily.iron = age >= 51 ? 11 : 15
+        case "male": daily.iron = 11
+        default: daily.iron = 13
+        }
+        daily.calcium = age < 19 ? 1200 : 1000
+        daily.iodine = 150
+        daily.b12 = 4
+        switch sex {
+        case "female": daily.omega3 = 1.1
+        case "male": daily.omega3 = 1.6
+        default: daily.omega3 = 1.3
+        }
+        let supplements = answers.list("supplements").compactMap(Supplement.init(rawValue:))
+        return NutrientTargets(
+            daily: daily,
+            supplements: supplements,
+            b12Weekly: answers["b12Rhythm"] == "weekly",
+            weightKg: weight,
+            newToVegan: answers["since"] == "new" || answers["since"] == "transition",
+            pregnancyCaution: answers["pregnant"] == "yes",
+            createdAt: now,
+            habits: answers.list("habits").filter { $0 != "none" }
+        )
+    }
+
+    static let fallback = NutrientTargets.make(from: OnboardingAnswers())
+}
+
+/// Ampel-Stufe eines Nährstoffs.
+enum Light: String, Sendable {
+    case green, yellow, red, empty
+
+    var color: Color {
+        switch self {
+        case .green: return Color(hex: 0x2FA45A)
+        case .yellow: return Color(hex: 0xE7B416)
+        case .red: return Color(hex: 0xD9483B)
+        case .empty: return Color.secondary.opacity(0.35)
+        }
+    }
+
+    var label: String { T("light.\(rawValue)") }
+    var shortLabel: String { T("light.short.\(rawValue)") }
+
+    static func from(ratio: Double) -> Light {
+        ratio >= 0.9 ? .green : ratio >= 0.6 ? .yellow : .red
+    }
+}
+
+/// Deckung eines Nährstoffs im Wochenschnitt.
+struct Coverage: Equatable, Sendable {
+    var nutrient: Nutrient
+    /// Anteil am Tagesziel im Schnitt der erfassten Tage (1 = genau erreicht).
+    var ratio: Double
+    var light: Light
+    /// Durchschnitt pro erfasstem Tag.
+    var averagePerDay: Double
+}
+
+/// Wochen-Ampel: Schnitt der erfassten Tage einer Kalenderwoche, Ergänzungen eingerechnet.
+struct WeekStatus: Equatable, Sendable {
+    struct Entry: Sendable {
+        var date: Date
+        var amounts: NutrientAmounts
+    }
+
+    struct SupplementTaken: Sendable {
+        var date: Date
+        var supplement: Supplement
+    }
+
+    var weekStart: Date
+    var loggedDays: Int
+    var coverage: [Coverage]
+
+    var greenCount: Int { coverage.filter { $0.light == .green }.count }
+    /// Lücken, die größte zuerst.
+    var gaps: [Coverage] { coverage.filter { $0.light == .red || $0.light == .yellow }.sorted { $0.ratio < $1.ratio } }
+    func coverage(for nutrient: Nutrient) -> Coverage? { coverage.first { $0.nutrient == nutrient } }
+
+    /// Tageswert wird je Nährstoff bei 150 % gedeckelt, damit ein einzelner Ausreißer keine ganze Woche "grün" macht.
+    static let dayCap = 1.5
+
+    static func compute(
+        entries: [Entry], supplements: [SupplementTaken], targets: NutrientTargets,
+        weekOf day: Date = .now, calendar: Calendar = .current
+    ) -> WeekStatus {
+        let interval = calendar.dateInterval(of: .weekOfYear, for: day)
+            ?? DateInterval(start: calendar.startOfDay(for: day), duration: 7 * 86_400)
+        let inWeek: (Date) -> Bool = { interval.contains($0) }
+        let weekEntries = entries.filter { inWeek($0.date) }
+        let weekSupps = supplements.filter { inWeek($0.date) }
+
+        var perDay: [Date: NutrientAmounts] = [:]
+        for entry in weekEntries {
+            let key = calendar.startOfDay(for: entry.date)
+            perDay[key] = (perDay[key] ?? .zero) + entry.amounts
+        }
+        var suppDays: [Supplement: Set<Date>] = [:]
+        for taken in weekSupps {
+            suppDays[taken.supplement, default: []].insert(calendar.startOfDay(for: taken.date))
+        }
+        let days = Set(perDay.keys).union(suppDays.values.flatMap { $0 })
+        guard !days.isEmpty else {
+            return WeekStatus(
+                weekStart: interval.start, loggedDays: 0,
+                coverage: Nutrient.allCases.map { Coverage(nutrient: $0, ratio: 0, light: .empty, averagePerDay: 0) }
+            )
+        }
+
+        let coverage = Nutrient.allCases.map { nutrient -> Coverage in
+            let target = max(targets.daily[nutrient], 0.0001)
+            var ratioSum = 0.0
+            var amountSum = 0.0
+            for dayKey in days {
+                var amount = perDay[dayKey]?[nutrient] ?? 0
+                for supplement in Supplement.allCases where supplement.covers == nutrient {
+                    let taken = suppDays[supplement] ?? []
+                    let weekly = supplement == .b12 && targets.b12Weekly
+                    if taken.contains(dayKey) || (weekly && !taken.isEmpty) {
+                        amount += target
+                    }
+                }
+                amountSum += amount
+                ratioSum += min(amount / target, dayCap)
+            }
+            let ratio = ratioSum / Double(days.count)
+            return Coverage(nutrient: nutrient, ratio: ratio, light: .from(ratio: ratio), averagePerDay: amountSum / Double(days.count))
+        }
+        return WeekStatus(weekStart: interval.start, loggedDays: days.count, coverage: coverage)
+    }
+}
+
+/// Lebensmittel, die eine Lücke schließen (für Einkaufsliste und Tipps). Feste, geprüfte Liste in der App.
+enum GapFoods {
+    struct Food: Identifiable, Equatable, Sendable {
+        var id: String
+        var nutrient: Nutrient
+        var title: String { T("food.\(id)") }
+        var detail: String { T("food.\(id).d") }
+    }
+
+    static let table: [Nutrient: [String]] = [
+        .protein: ["tofu", "lentils", "tempeh", "soydrink", "peanuts"],
+        .iron: ["oats", "pumpkinseeds", "chickpeas", "millet", "lentils_iron"],
+        .calcium: ["calciumdrink", "calciumtofu", "mineralwater", "kale", "sesame"],
+        .iodine: ["iodsalt", "iodbread", "iodtablet"],
+        .b12: ["b12tablet", "b12drink", "yeastflakes"],
+        .omega3: ["linseedoil", "walnuts", "linseeds", "chia", "algaeoil"]
+    ]
+
+    static func foods(for nutrient: Nutrient) -> [Food] {
+        (table[nutrient] ?? []).map { Food(id: $0, nutrient: nutrient) }
+    }
+
+    /// Vorschläge für die Einkaufsliste: je Lücke die ersten Lebensmittel, größte Lücke zuerst.
+    static func suggestions(for status: WeekStatus, perGap: Int = 3, skipping existing: Set<String> = []) -> [Food] {
+        status.gaps.flatMap { gap in
+            foods(for: gap.nutrient).filter { !existing.contains($0.id) }.prefix(perGap)
+        }
+    }
+}
+
+/// Lädt und speichert die Ziele. Nur auf dem iPhone.
+@MainActor
+@Observable
+final class TargetsStore {
+    private static let key = "gruen.targets"
+
+    var targets: NutrientTargets? {
+        didSet { save() }
+    }
+
+    var current: NutrientTargets { targets ?? .fallback }
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: Self.key) {
+            targets = try? JSONDecoder().decode(NutrientTargets.self, from: data)
+        }
+    }
+
+    private func save() {
+        if let targets, let data = try? JSONEncoder().encode(targets) {
+            UserDefaults.standard.set(data, forKey: Self.key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.key)
+        }
+    }
+}
+
+/// Was ein Foto nicht zeigen kann: angereicherte Zutaten. Der Nutzer tippt sie an, die App rechnet sie auf dem Gerät dazu.
+enum PlateExtra: String, CaseIterable, Identifiable, Sendable {
+    /// Mit Jodsalz gekocht (etwa 1,5 g Salz je Portion, ca. 20 µg Jod je Gramm).
+    case iodisedSalt
+    /// 200 ml Pflanzendrink mit Calcium und B12 (typisch 120 mg Calcium und 0,4 µg B12 je 100 ml).
+    case fortifiedDrink
+    /// 1 Esslöffel Leinöl (ca. 5 g Omega-3).
+    case linseedOil
+
+    var id: String { rawValue }
+    var title: String { T("extra.\(rawValue)") }
+    var detail: String { T("extra.\(rawValue).d") }
+
+    var amounts: NutrientAmounts {
+        switch self {
+        case .iodisedSalt: return NutrientAmounts(iodine: 30)
+        case .fortifiedDrink: return NutrientAmounts(kcal: 70, protein: 6, calcium: 240, b12: 0.8)
+        case .linseedOil: return NutrientAmounts(kcal: 90, omega3: 5)
+        }
+    }
+
+    static func total(_ extras: Set<PlateExtra>) -> NutrientAmounts {
+        extras.reduce(NutrientAmounts.zero) { $0 + $1.amounts }
+    }
+}
+
+/// Rechnungen am Ergebnis, auf dem Gerät.
+enum PlateMath {
+    /// Summe des Tellers ohne die abgewählten Zutaten. Ohne Abwahl gilt die Summe der KI.
+    static func total(analysis: PlateAnalysis, removing removed: Set<String>) -> NutrientAmounts {
+        guard !removed.isEmpty else { return analysis.total }
+        return analysis.items.filter { !removed.contains($0.id) }.reduce(NutrientAmounts.zero) { $0 + $1.amounts }
+    }
+}
+
+/// Wie sicher eine Schätzung ist.
+enum Certainty: Int, Comparable, Sendable {
+    case low = 0, medium = 1, high = 2
+
+    static func < (a: Certainty, b: Certainty) -> Bool { a.rawValue < b.rawValue }
+    static func from(_ text: String) -> Certainty { text == "high" ? .high : text == "low" ? .low : .medium }
+    var label: String { T("certainty.\(self)") }
+    /// Halbe Breite der angezeigten Spanne (z. B. 0,25 = ±25 %).
+    var spread: Double {
+        switch self {
+        case .high: return 0.2
+        case .medium: return 0.3
+        case .low: return 0.5
+        }
+    }
+    var lowered: Certainty { Certainty(rawValue: max(rawValue - 1, 0)) ?? .low }
+}
+
+/// Erklärung je Nährstoff für ein Ergebnis: Stufe, Spanne, Sicherheit und Grund. Alles auf dem Gerät gerechnet.
+struct NutrientInsight: Equatable, Sendable {
+    enum Level: String, Sendable { case much, some, little }
+
+    var nutrient: Nutrient
+    var amount: Double
+    var ratio: Double
+    var level: Level
+    var certainty: Certainty
+    /// Zutaten, die am meisten beitragen (höchstens zwei).
+    var sources: [String]
+    var low: Double
+    var high: Double
+
+    var levelLabel: String { T("level.\(level.rawValue)") }
+
+    /// Spanne ohne Nachkommastellen, z. B. "20–35 µg".
+    var rangeText: String {
+        let lo = Int(low.rounded(.down))
+        let hi = max(Int(high.rounded(.up)), lo)
+        return lo == hi ? "\(lo) \(nutrient.unit)" : "\(lo)–\(hi) \(nutrient.unit)"
+    }
+
+    static func level(for ratio: Double) -> Level {
+        ratio >= 0.3 ? .much : ratio >= 0.1 ? .some : .little
+    }
+
+    /// - Parameters:
+    ///   - items: erkannte Zutaten (bereits ohne abgewählte), noch ohne Portionsfaktor.
+    ///   - extras: angetippte Ergänzungen; machen die betroffenen Nährstoffe sicherer.
+    static func make(
+        total: NutrientAmounts, items: [PlateItem], portion: Double, extras: Set<PlateExtra>,
+        confidence: String, targets: NutrientTargets
+    ) -> [NutrientInsight] {
+        var base = Certainty.from(confidence)
+        // Gemischte Gerichte (Eintopf, Bowl, Curry) sind schwerer zu schätzen als Einzelzutaten (Messlatte B1.2).
+        if items.count >= 4 { base = base.lowered }
+        let extraTotal = PlateExtra.total(extras)
+        return Nutrient.allCases.map { nutrient in
+            let amount = total[nutrient]
+            let ratio = amount / max(targets.daily[nutrient], 0.0001)
+            var certainty = base
+            let fromExtras = extraTotal[nutrient]
+            if nutrient == .iodine || nutrient == .b12 {
+                // Jodsalz und B12 sieht man auf keinem Foto; sicherer nur, wenn der Nutzer es angetippt hat.
+                certainty = fromExtras > 0 ? .medium : .low
+            }
+            let contributors = items
+                .map { ($0.name, $0.amounts[nutrient] * portion) }
+                .filter { $0.1 > 0 && amount > 0 && $0.1 >= amount * 0.15 }
+                .sorted { $0.1 > $1.1 }
+                .prefix(2)
+                .map { $0.0 }
+            let extraNames = PlateExtra.allCases.filter { extras.contains($0) && $0.amounts[nutrient] > 0 }.map(\.title)
+            // Was der Nutzer selbst angetippt hat, ist sicher; nur der geschätzte Teil bekommt eine Spanne.
+            let estimated = max(amount - fromExtras, 0)
+            return NutrientInsight(
+                nutrient: nutrient, amount: amount, ratio: ratio, level: level(for: ratio), certainty: certainty,
+                sources: Array((extraNames + contributors).prefix(2)),
+                low: fromExtras + estimated * (1 - certainty.spread),
+                high: fromExtras + estimated * (1 + certainty.spread)
+            )
+        }
+    }
+}

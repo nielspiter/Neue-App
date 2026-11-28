@@ -8,23 +8,24 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekanntes Hemd/Blusenkleid mit Stehkragen",
+   "title": "Unbekanntes langes Hemd/Bluse mit Stehkragen",
    "brand": "",
-   "category": "Oberteil",
-   "size": "unknown",
-   "color": "Creme/Beige",
-   "material": "unbekannt",
+   "category": "Hemd/Bluse",
+   "size": "",
+   "color": "creme/beige",
+   "material": "",
    "audience": "unisex"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "fair",
    "flaws": [
-    "deutliche Verschmutzungen/Verfärbungen",
-    "sichtbare Knitterfalten",
-    "leichte Abnutzung an den Ärmelabschlüssen"
+    "sichtbare Verschmutzungen",
+    "Vergilbung/Verfärbungen",
+    "starke Falten",
+    "Abnutzung an den Ärmelabschlüssen"
    ],
-   "summary": "Der Zustand wirkt sichtbar gebraucht mit mehreren Verschmutzungen und Verfärbungen. Material und Größe sind auf dem Foto nicht erkennbar, daher nur eingeschränkt beurteilbar."
+   "summary": "Der Zustand wirkt deutlich getragen, genaue Material- und Größenangaben sind nicht erkennbar. Aufgrund der sichtbaren Verschmutzungen und Verfärbungen eher nur für Bastler, Kostüm oder sehr günstigen Verkauf geeignet."
   },
   "price": {
    "low": 3,
@@ -38,44 +39,44 @@
     "low": 3,
     "typical": 8,
     "high": 15,
-    "sell_days": 21,
-    "note": "Geeignet für günstige Kleidung, wenn der Zustand ehrlich gezeigt wird."
+    "sell_days": 30,
+    "note": "Passt für günstige Vintage- oder Kostümkäufer, aber ohne Marke nur schwer durchsetzbar."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
     "typical": 6,
     "high": 12,
-    "sell_days": 14,
-    "note": "Lokal kann es als einfaches Vintage-/Alltagsstück besser oder als Bundle verkauft werden."
+    "sell_days": 21,
+    "note": "Lokal und günstig kann es schneller weggehen, besonders als Einzelstück oder für Fasching."
    },
    {
     "marketplace": "ebay",
-    "low": 3,
-    "typical": 7,
-    "high": 14,
-    "sell_days": 30,
-    "note": "Nur sinnvoll, wenn das Teil als Vintage oder historisches Kleidungsstück gesucht wird."
+    "low": 4,
+    "typical": 9,
+    "high": 16,
+    "sell_days": 35,
+    "note": "Kann für Vintage- oder Kostüminteressenten funktionieren, aber die Nachfrage ist begrenzt."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Unbekanntes Vintage Hemd/Blusenkleid Creme",
-   "description": "Vintage Oberteil/Blusenkleid in Creme mit Stehkragen und langen Ärmeln. Größe und Material sind nicht erkennbar. Der Artikel ist sichtbar gebraucht mit Verfärbungen/Verschmutzungen und Knitterfalten. Privatverkauf.",
+   "title": "Unbekanntes langes Hemd/Bluse Stehkragen",
+   "description": "Langes Hemd/Bluse in Creme/Beige mit Stehkragen. Größe und Material sind nicht lesbar. Der Zustand ist getragen mit sichtbaren Verschmutzungen, Vergilbung/Verfärbungen und Abnutzung an den Ärmelabschlüssen. Privatverkauf.",
    "hashtags": [
-    "vintage",
-    "creme",
+    "hemd",
+    "bluse",
     "stehkragen",
-    "langarm",
-    "blusenkleid"
+    "vintage",
+    "kostüm"
    ]
   },
   "tips": [
-   "Alle Flecken und Verfärbungen ehrlich fotografieren, das schafft Vertrauen.",
-   "Gut gedämpft und glatt aufgehängt fotografieren, damit die Form besser wirkt.",
-   "Als Vintage-/Kostümteil oder im Bundle einstellen, falls es sich nicht einzeln verkauft."
+   "Vor dem Einstellen gründlich reinigen oder zumindest die Verschmutzungen zeigen und ehrlich angeben.",
+   "Etikett und alle eventuellen Größenangaben separat fotografieren.",
+   "Als günstiges Vintage-, Kostüm- oder Theaterstück einstellen."
   ],
-  "search_query": "vintage stehkragen langarm",
-  "note": "Marke, Material und Größe sind nicht erkennbar, daher ist die Schätzung konservativ."
+  "search_query": "langes Hemd Stehkragen",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar."
  }
 }

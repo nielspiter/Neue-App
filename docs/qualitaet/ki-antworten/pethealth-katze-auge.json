@@ -11,52 +11,53 @@
   "area_seen": "eye",
   "photo_quality": "good",
   "urgency": "today",
-  "urgency_reason": "Die Augen wirken getrübt und leicht gereizt; Augenprobleme sollten rasch vom Tierarzt geprüft werden.",
-  "headline": "Beide Augen wirken getrübt und leicht gereizt",
+  "urgency_reason": "Die Augen wirken getrübt, und eine Augenveränderung sollte bei Katzen rasch vom Tierarzt geprüft werden.",
+  "headline": "Getrübte Augen bei der Katze",
   "observations": [
-   "Ich sehe eine Katze im Nahbild.",
-   "Beide Augen wirken grau-bläulich getrübt, vor allem die Hornhaut.",
-   "Die Augen sind offen, aber die Oberfläche wirkt nicht ganz klar.",
-   "Ich sehe keine deutliche Blutung oder starke Schwellung auf dem Foto."
+   "Beide Augen wirken milchig bis bläulich getrübt.",
+   "Die Oberfläche der Augen ist klar sichtbar, aber nicht normal transparent.",
+   "Ich sehe keine starke Rötung und keinen klaren Ausfluss auf dem Foto.",
+   "Die Augen wirken offen, aber auffällig verändert."
   ],
   "possible_causes": [
    {
-    "name": "Hornhautreizung oder Hornhautverletzung",
-    "likelihood": "likely",
-    "explanation": "Eine Trübung und Reizung der Augenoberfläche kann dazu passen."
+    "name": "Hornhautproblem",
+    "likelihood": "possible",
+    "explanation": "Eine Trübung kann von einer Reizung oder Verletzung der Augenoberfläche kommen."
    },
    {
     "name": "Entzündung im Auge",
     "likelihood": "possible",
-    "explanation": "Eine Entzündung kann ein trübes, gereiztes Auge machen."
+    "explanation": "Auch eine Entzündung kann so aussehen, besonders wenn das Auge empfindlich ist."
    },
    {
-    "name": "Linsentrübung oder altersbedingte Veränderung",
+    "name": "Linsen- oder Altersveränderung",
     "likelihood": "possible",
-    "explanation": "Auch eine innere Trübung kann das Auge grau wirken lassen."
+    "explanation": "Eine innere Trübung kann auch von Veränderungen im Auge selbst kommen."
    }
   ],
   "warning_signs": [
-   "Das Auge wird geschlossen oder stark zusammengekniffen.",
-   "Es kommen Ausfluss, Blut oder eine stärkere Rötung dazu.",
-   "Die Katze reibt am Auge oder wirkt dabei schmerzhaft.",
-   "Die Trübung wird schnell stärker oder ein Auge verändert sich plötzlich."
+   "Das Auge bleibt zu oder wird zusammengekniffen.",
+   "Das Auge wird plötzlich stärker trüb oder blau.",
+   "Es kommt Ausfluss dazu oder das Auge ist stark rot.",
+   "Die Katze reibt am Auge oder wirkt schmerzhaft."
   ],
   "until_vet": [
-   "Halte die Katze ruhig und verhindere Reiben am Auge.",
-   "Beobachte, ob ein Auge zugeht, tränt oder gelblich wird.",
-   "Mache heute und morgen ein Foto im gleichen Licht zum Vergleich."
+   "Halte die Katze ruhig und drinnen.",
+   "Verhindere Reiben am Auge, wenn möglich.",
+   "Mache heute und morgen ein Foto im gleichen Licht.",
+   "Beobachte, ob die Katze normal frisst und das Auge offen hält."
   ],
   "vet_questions": [
-   "Seit wann sind die Augen getrübt oder gereizt?",
-   "Gibt es Schmerz, Ausfluss oder ein Blinzeln auf einem Auge?",
-   "Ist eher die Hornhaut oder das Innere des Auges betroffen?"
+   "Seit wann sind die Augen trüb oder verändert?",
+   "Gibt es Schmerz, Kneifen oder Ausfluss?",
+   "Hat die Katze früher schon Augenprobleme gehabt?"
   ],
   "follow_up_days": 1,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Das Bild zeigt nur das Gesicht, nicht den ganzen Körper; genaue Ursache kann man aus dem Foto nicht sicher bestimmen."
+  "note": "Die Beurteilung beruht nur auf einem Nahfoto; ich kann Sehvermögen und Schmerz nicht prüfen."
  }
 }

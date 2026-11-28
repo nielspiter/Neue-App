@@ -11,29 +11,26 @@
   "area_seen": "other",
   "photo_quality": "poor",
   "urgency": "watch",
-  "urgency_reason": "Ich sehe kein Tier auf dem Bild, nur ein Sofa im Raum.",
-  "headline": "Kein Tier auf dem Foto sichtbar",
+  "urgency_reason": "In dem Bild ist kein Tier zu sehen.",
+  "headline": "Kein Tier auf dem Foto erkennbar",
   "observations": [
-   "Auf dem Bild ist nur ein Sofa und der Raum dahinter zu sehen.",
-   "Ich kann kein Tier, keine Körperstelle und keine auffällige Veränderung erkennen.",
-   "Die Aufnahme ist für eine Beurteilung eines Haustiers nicht brauchbar."
+   "Zu sehen ist ein Sofa und ein Zimmer, aber kein Tier.",
+   "Es gibt keine erkennbare Körperstelle, die ich beurteilen kann.",
+   "Das Foto ist nicht für eine Tierbeurteilung geeignet."
   ],
   "possible_causes": [],
   "warning_signs": [],
   "until_vet": [
-   "Lade bitte ein neues Foto hoch, auf dem dein Tier gut sichtbar ist.",
-   "Am besten ein scharfes Bild von der betroffenen Stelle aus kurzer Entfernung.",
-   "Falls es um den ganzen Körper geht, mache ein Foto von der Seite oder von oben bei gutem Licht."
+   "Bitte lade ein neues Foto hoch, auf dem dein Tier klar zu sehen ist.",
+   "Am besten nah, gut beleuchtet und mit der betroffenen Stelle im Bild.",
+   "Wenn du mehrere Fotos hast, schicke bitte auch eine Gesamtansicht und eine Nahaufnahme."
   ],
-  "vet_questions": [
-   "Welche Körperstelle soll ich beurteilen?",
-   "Kannst du ein klares Foto von deinem Tier direkt bei Tageslicht schicken?"
-  ],
+  "vet_questions": [],
   "follow_up_days": 0,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Auf dem Foto ist kein Tier zu sehen; deshalb ist keine Beurteilung möglich."
+  "note": "Kein Tier sichtbar; daher ist keine Beurteilung möglich."
  }
 }

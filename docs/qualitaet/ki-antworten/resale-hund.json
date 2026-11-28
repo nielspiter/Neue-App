@@ -20,12 +20,12 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt ordentlich; keine klar erkennbaren Beschädigungen im Foto, kleine Abnutzungen durch Witterung sind möglich, aber nicht sicher beurteilbar."
+   "summary": "Der Zustand wirkt insgesamt gut; keine klaren sichtbaren Schäden erkennbar, Details sind auf dem Foto aber nur eingeschränkt beurteilbar."
   },
   "price": {
-   "low": 50,
-   "typical": 120,
-   "high": 250,
+   "low": 80,
+   "typical": 180,
+   "high": 350,
    "currency": "EUR"
   },
   "markets": [
@@ -35,43 +35,43 @@
     "typical": 0,
     "high": 0,
     "sell_days": 999,
-    "note": "Für solche Garten- oder Deko-Skulpturen kaum geeignet."
+    "note": "Für solche schweren Dekoobjekte meist ungeeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 50,
-    "typical": 120,
-    "high": 250,
+    "low": 80,
+    "typical": 180,
+    "high": 350,
     "sell_days": 45,
     "note": "Lokale Abholung passt gut wegen Gewicht und Größe."
    },
    {
     "marketplace": "ebay",
-    "low": 60,
-    "typical": 130,
-    "high": 280,
+    "low": 70,
+    "typical": 150,
+    "high": 300,
     "sell_days": 60,
-    "note": "Kann Käufer für Deko- oder Gartenskulpturen erreichen, aber Versand ist schwierig."
+    "note": "Bundesweite Reichweite, aber Versand ist aufwendig und teuer."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
    "title": "Steinskulptur Tierfigur auf Sockel",
-   "description": "Steinskulptur Tierfigur auf Sockel, grau. Das genaue Motiv und der Hersteller sind nicht erkennbar. Zustand gebraucht, keine klaren Schäden auf dem Foto sichtbar; eventuelle witterungsbedingte Gebrauchsspuren bitte dem Bild entnehmen. Privatverkauf.",
+   "description": "Steinskulptur/Tierfigur auf Sockel, grau. Material wirkt wie Stein; genaue Herkunft ist auf dem Foto nicht erkennbar. Zustand insgesamt gut, keine klaren sichtbaren Schäden auf den Fotos. Privatverkauf.",
    "hashtags": [
     "Steinskulptur",
     "Tierfigur",
-    "Gartendeko",
-    "Sockel",
-    "Stein"
+    "Deko",
+    "Stein",
+    "Sockel"
    ]
   },
   "tips": [
-   "Mit Maßangaben und mehreren Detailfotos einstellen, vor allem von Oberfläche und Sockel.",
-   "Nur als Abholung anbieten, das erhöht die Verkaufschancen bei dem Gewicht.",
-   "Im Frühjahr und Sommer inserieren, dann ist die Nachfrage nach Gartendeko meist höher."
+   "Mehrere Fotos aus allen Seiten und vom Sockel einstellen.",
+   "Als schwere Deko mit Abholung anbieten, das erhöht die Chancen.",
+   "Kurz prüfen, ob eine Signatur oder Unterseite mit Infos vorhanden ist und mitfotografieren."
   ],
   "search_query": "Steinskulptur Tierfigur",
-  "note": "Ohne erkennbares Material-Label oder Hersteller ist die Preisrange nur grob schätzbar."
+  "note": "Ohne Marke, Herkunft und genaue Größe ist die Preisrange nur grob schätzbar."
  }
 }

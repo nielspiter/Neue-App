@@ -11,22 +11,32 @@
   "area_seen": "other",
   "photo_quality": "good",
   "urgency": "watch",
-  "urgency_reason": "Auf dem Foto ist kein Tier zu sehen, nur eine Hand mit Armbändern.",
-  "headline": "Kein Tier auf dem Foto sichtbar",
+  "urgency_reason": "Auf dem Bild ist kein Tier zu sehen, nur eine Hand mit Armbändern und ein Holzkästchen.",
+  "headline": "Kein Tier auf dem Foto zu sehen",
   "observations": [
-   "Zu sehen ist eine menschliche Hand mit mehreren Armbändern.",
-   "Es sind keine Merkmale eines Tieres erkennbar.",
-   "Ich kann keine Tierstelle oder Verletzung beurteilen."
+   "Ich sehe keine Katze, keinen Hund, kein Kaninchen und kein anderes Tier.",
+   "Zu sehen sind nur eine Hand, Armbänder und ein Holzkästchen.",
+   "Ich kann daher keine Aussage zur Gesundheit deines Tieres machen."
   ],
   "possible_causes": [],
-  "warning_signs": [],
-  "until_vet": [],
-  "vet_questions": [],
+  "warning_signs": [
+   "Wenn du ein Foto vom Tier hast, lade es bitte neu hoch.",
+   "Wenn dein Tier krank wirkt, frisst nicht oder hat Schmerzen, suche bitte einen Tierarzt auf."
+  ],
+  "until_vet": [
+   "Lade ein klares Foto vom betroffenen Bereich des Tieres hoch.",
+   "Zeige den Bereich nah und bei gutem Licht.",
+   "Falls dein Tier Beschwerden hat, beobachte es genau und suche bei Verschlechterung einen Tierarzt auf."
+  ],
+  "vet_questions": [
+   "Bitte lade ein Foto vom Tier oder dem betroffenen Bereich hoch.",
+   "Sag dem Tierarzt, welche Beschwerden du beobachtest."
+  ],
   "follow_up_days": 0,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Bitte lade ein Foto von deinem Tier hoch, möglichst nah und bei gutem Licht."
+  "note": "Auf dem Bild ist kein Tier erkennbar."
  }
 }

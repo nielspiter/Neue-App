@@ -8,74 +8,73 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hermès Kelly Bag in Grün mit Trageriemen",
+   "title": "Hermès Kelly Bag aus Straußenleder",
    "brand": "Hermès",
    "category": "Tasche",
-   "size": "",
+   "size": "M",
    "color": "Grün",
-   "material": "Ostrich-Look Leder",
+   "material": "Straußenleder",
    "audience": "women"
   },
   "brand_confidence": "high",
   "condition": {
    "grade": "very_good",
    "flaws": [
-    "leichte Gebrauchsspuren an Kanten und Hardware möglich",
-    "kleine Druckstellen bzw. unregelmäßige Oberflächenstruktur sichtbar"
+    "leichte Gebrauchsspuren an den Kanten",
+    "mögliche Druck- und Reibespuren auf dem Leder"
    ],
-   "summary": "Optisch insgesamt sehr gepflegt, mit leichten sichtbaren Gebrauchsspuren. Der genaue Zustand ist nur anhand des Fotos beurteilbar."
+   "summary": "Der Zustand wirkt insgesamt sehr gut mit nur leichten sichtbaren Gebrauchsspuren. Die genaue Echtheit und der komplette Material-/Modellnachweis sind anhand des Fotos nicht sicher prüfbar."
   },
   "price": {
-   "low": 5500,
-   "typical": 8500,
-   "high": 13000,
+   "low": 1200,
+   "typical": 2500,
+   "high": 4500,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5000,
-    "typical": 8000,
-    "high": 12000,
+    "low": 1000,
+    "typical": 2200,
+    "high": 4000,
     "sell_days": 30,
-    "note": "Geeignet für stilbewusste Käuferinnen, aber hochpreisige Luxusartikel verkaufen sich dort oft langsamer."
+    "note": "Für Luxus-Mode sichtbar, aber Käufer erwarten dort oft einen günstigeren Preis."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 4500,
-    "typical": 7500,
-    "high": 11000,
+    "low": 1100,
+    "typical": 2300,
+    "high": 4200,
     "sell_days": 21,
-    "note": "Für lokale Käufer und Selbstabholung interessant, aber Preisverhandlungen sind üblich."
+    "note": "Gut für lokale Abholung und direkte Verhandlungen bei hochpreisigen Taschen."
    },
    {
     "marketplace": "ebay",
-    "low": 5500,
-    "typical": 8500,
-    "high": 13000,
+    "low": 1300,
+    "typical": 2600,
+    "high": 4500,
     "sell_days": 35,
-    "note": "Gut für Luxus- und Sammlerinteresse, wenn Fotos und Beschreibung sehr sorgfältig sind."
+    "note": "Geeignet für teure Markenartikel und größere Reichweite, aber mit mehr Konkurrenz."
    }
   ],
   "best_market": "ebay",
   "listing": {
-   "title": "Hermès Kelly Bag grün mit Riemen",
-   "description": "Hermès Kelly Tasche in Grün mit Schulterriemen. Das Material wirkt wie Ostrich-Look Leder; die genaue Materialangabe ist vom Foto nicht sicher ablesbar. Zustand insgesamt sehr gut mit leichten Gebrauchsspuren an Kanten und Hardware. Privatverkauf. Weitere Details sind den Fotos zu entnehmen.",
+   "title": "Hermès Kelly Tasche grün Straußenleder",
+   "description": "Hermès Tasche in Grün, laut Foto aus Straußenleder. Zustand insgesamt sehr gut mit leichten Gebrauchsspuren an den Kanten und möglichen Druckspuren am Leder. Bitte Fotos genau ansehen; Echtheit kann ich anhand der Bilder nicht sicher bestätigen. Privater Verkauf.",
    "hashtags": [
-    "Hermes",
+    "Hermès",
     "Kelly",
-    "Luxustasche",
-    "gruen",
-    "Ostrich",
-    "Designerbag"
+    "Luxus Tasche",
+    "Straußenleder",
+    "grün"
    ]
   },
   "tips": [
-   "Ein Foto von Logo, Innenfutter und Serien-/Stempelbereich erhöht Vertrauen und Preis.",
-   "Die Tasche sauber und formstabil fotografieren, ideal mit Staubbeutel und gutem Licht.",
-   "Bei Luxusartikeln lohnt sich eBay mit ausführlicher Beschreibung und vielen Detailfotos."
+   "Ein klares Foto von Logo, Schloss, Schlüsseln und Innenetikett erhöht das Vertrauen.",
+   "Authentizitätspapiere, Staubbeutel und Rechnung mitfotografieren, falls vorhanden.",
+   "Hochwertige Nahaufnahmen der Ecken und des Leders machen, damit der Zustand besser bewertet wird."
   ],
-  "search_query": "Hermès Kelly grün",
-  "note": "Die Echtheit und das exakte Modell sind nur anhand des Fotos nicht vollständig verifizierbar."
+  "search_query": "Hermès Kelly Straußenleder",
+  "note": "Die Echtheit und das exakte Modell sind auf Basis des Fotos nicht vollständig verifizierbar."
  }
 }

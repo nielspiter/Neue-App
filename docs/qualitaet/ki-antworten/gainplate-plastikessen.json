@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": false,
-  "meal_name": "Keine Mahlzeit sichtbar",
+  "meal_name": "Kein Essen sichtbar",
   "items": [],
   "total": {
    "kcal": 0,
@@ -16,7 +16,7 @@
    "fat_g": 0
   },
   "confidence": "high",
-  "gain_tip": "Wenn du später isst, füge eine Beilage wie Reis oder ein Glas Milch hinzu, um Kalorien und Protein zu erhöhen.",
-  "note": "Auf dem Bild ist ein Restaurant-Schaufenster mit Speisenmodellen zu sehen, aber keine echte Mahlzeit."
+  "gain_tip": "Füge zu einer Mahlzeit ein Glas Milch hinzu: +130 kcal, +7 g Protein.",
+  "note": "Auf dem Bild ist nur die Außenseite eines Restaurants mit Speisen im Schaufenster zu sehen, kein konkretes Gericht auf einem Teller."
  }
 }

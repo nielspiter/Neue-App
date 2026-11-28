@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Sushi-Platte mit Lachs und Thunfisch",
+  "meal_name": "Sushi-Platte mit Lachs",
   "items": [
    {
     "name": "Lachs-Sashimi",
@@ -19,37 +19,37 @@
    },
    {
     "name": "Lachs-Nigiri",
-    "grams": 120,
-    "kcal": 192,
-    "protein_g": 10,
-    "carbs_g": 17,
-    "fat_g": 8
+    "grams": 220,
+    "kcal": 358,
+    "protein_g": 18,
+    "carbs_g": 36,
+    "fat_g": 12
    },
    {
     "name": "Thunfisch-Nigiri",
     "grams": 90,
-    "kcal": 144,
-    "protein_g": 8,
-    "carbs_g": 16,
-    "fat_g": 3
+    "kcal": 117,
+    "protein_g": 10,
+    "carbs_g": 15,
+    "fat_g": 2
    },
    {
-    "name": "Garnitur (Ingwer/Wakame/Blattgrün)",
-    "grams": 40,
+    "name": "Gewürze/Ingwer/Wasabi",
+    "grams": 20,
     "kcal": 15,
-    "protein_g": 1,
+    "protein_g": 0,
     "carbs_g": 3,
     "fat_g": 0
    }
   ],
   "total": {
-   "kcal": 725,
-   "protein_g": 55,
-   "carbs_g": 36,
-   "fat_g": 35
+   "kcal": 864,
+   "protein_g": 64,
+   "carbs_g": 54,
+   "fat_g": 38
   },
   "confidence": "medium",
-  "gain_tip": "Füge eine kleine Schale Edamame oder einen zweiten Reisanteil hinzu: mehr Kalorien und Protein.",
-  "note": "Die genaue Anzahl und Größe der Sushi-Stücke ist aus dem Foto nur grob schätzbar."
+  "gain_tip": "Dazu eine kleine Portion Edamame oder einen Glas Milch für mehr Protein und Kalorien.",
+  "note": "Die genaue Stückzahl und die Reismenge sind auf dem Foto nur grob erkennbar."
  }
 }

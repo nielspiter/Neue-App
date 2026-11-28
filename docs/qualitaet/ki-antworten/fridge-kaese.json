@@ -9,140 +9,120 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Blauschimmelkäse-Mix (mehrere Käsesorten, Platten/Spalten)",
-    "amount": "große Platte, mehrere Sorten",
+    "name": "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
+    "amount": "große Platte, mehrere Sorten in Scheiben/Würfeln",
     "category": "dairy",
-    "use_within_days": 4,
+    "use_within_days": 3,
     "est_value": 18
    },
    {
-    "name": "Weichkäse (runde Käserolle/Brie-ähnlich)",
-    "amount": "1 kleiner Laib",
-    "category": "dairy",
-    "use_within_days": 3,
-    "est_value": 6
-   },
-   {
     "name": "Radieschen",
-    "amount": "ca. 1 Bund/mehrere Stücke",
+    "amount": "mehrere Stück",
     "category": "produce",
-    "use_within_days": 4,
+    "use_within_days": 3,
     "est_value": 1.5
    },
    {
-    "name": "grüne Oliven",
-    "amount": "mehrere Handvoll",
+    "name": "Grüne Oliven",
+    "amount": "eine kleine Handvoll",
     "category": "other",
-    "use_within_days": 7,
-    "est_value": 3
+    "use_within_days": 21,
+    "est_value": 1.8
    },
    {
-    "name": "Orangen",
-    "amount": "einige Schalenstücke",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 1
-   },
-   {
-    "name": "grüne Blätter (Feldsalat/ähnlich)",
-    "amount": "kleine Menge als Garnitur",
+    "name": "Orangen-/Zitrus-Scheiben",
+    "amount": "einige Scheiben/Schalenstücke",
     "category": "produce",
     "use_within_days": 2,
     "est_value": 1
    },
    {
-    "name": "rote Zwiebel",
-    "amount": "einige Scheiben/Ringe",
+    "name": "Blattsalat/Mâche",
+    "amount": "kleine Menge unter dem Käse",
     "category": "produce",
-    "use_within_days": 5,
-    "est_value": 0.5
+    "use_within_days": 2,
+    "est_value": 1
    },
    {
-    "name": "kleine Käsewürfel/Weißkäse",
-    "amount": "mehrere Stücke",
+    "name": "Weißschimmelkäse/Brie- oder Camembert-Laib",
+    "amount": "1 kleiner Laib",
     "category": "dairy",
-    "use_within_days": 4,
+    "use_within_days": 3,
     "est_value": 4
    }
   ],
   "recipes": [
    {
-    "title": "Käseplatte mit Radieschen, Oliven und Orangen",
+    "title": "Antipasti-Teller mit Käse, Oliven und Radieschen",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Blauschimmelkäse-Mix (mehrere Käsesorten, Platten/Spalten)",
-     "Weichkäse (runde Käserolle/Brie-ähnlich)",
+     "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
      "Radieschen",
-     "grüne Oliven",
-     "Orangen",
-     "grüne Blätter (Feldsalat/ähnlich)",
-     "rote Zwiebel"
+     "Grüne Oliven",
+     "Blattsalat/Mâche",
+     "Orangen-/Zitrus-Scheiben"
     ],
     "missing": [],
     "steps": [
-     "Käse in mundgerechte Stücke schneiden und auf einer Platte anrichten.",
+     "Käse in passende Stücke oder Scheiben auf einer Platte anrichten.",
      "Radieschen waschen und halbieren oder vierteln.",
-     "Orangen schälen und in kleine Segmente teilen.",
-     "Oliven, Blätter und Zwiebelringe dazulegen.",
-     "Alles mit Brot oder Crackern servieren, falls vorhanden."
+     "Blattsalat als Unterlage auf der Platte verteilen.",
+     "Oliven und Zitrusscheiben dekorativ dazwischen legen.",
+     "Alles sofort servieren, ideal als Vorspeise oder Snack."
     ],
     "kcal_per_serving": 420
    },
    {
-    "title": "Warmer Ofenkäse mit Oliven und Radieschen",
+    "title": "Warme Käseplatte aus dem Ofen",
     "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Weichkäse (runde Käserolle/Brie-ähnlich)",
-     "grüne Oliven",
-     "Radieschen",
-     "rote Zwiebel",
-     "grüne Blätter (Feldsalat/ähnlich)"
+     "Weißschimmelkäse/Brie- oder Camembert-Laib",
+     "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
+     "Grüne Oliven",
+     "Blattsalat/Mâche"
     ],
     "missing": [
-     "Baguette"
+     "Brot"
     ],
     "steps": [
-     "Den Ofen auf 200 °C vorheizen.",
-     "Weichkäse in eine kleine ofenfeste Form legen und Oliven darauf verteilen.",
-     "Ein paar Zwiebelringe darübergeben und 10–12 Minuten backen.",
-     "Radieschen und Blätter als frische Beilage anrichten.",
-     "Den warmen Käse mit Brot servieren."
+     "Den Ofen auf 180 °C vorheizen.",
+     "Brie oder Camembert in eine kleine ofenfeste Form legen.",
+     "Einige Oliven und etwas Hartkäse um den Käse herum verteilen.",
+     "10 bis 12 Minuten backen, bis der Weichkäse weich ist.",
+     "Mit Blattsalat und Brot servieren."
     ],
-    "kcal_per_serving": 390
+    "kcal_per_serving": 520
    },
    {
-    "title": "Bunter Käsesalat mit Orange und Radieschen",
+    "title": "Bunter Käse-Salat mit Radieschen und Zitrus",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Blauschimmelkäse-Mix (mehrere Käsesorten, Platten/Spalten)",
-     "kleine Käsewürfel/Weißkäse",
+     "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
      "Radieschen",
-     "Orangen",
-     "grüne Oliven",
-     "grüne Blätter (Feldsalat/ähnlich)",
-     "rote Zwiebel"
+     "Blattsalat/Mâche",
+     "Orangen-/Zitrus-Scheiben",
+     "Grüne Oliven"
     ],
     "missing": [
      "Essig",
-     "Senf",
-     "Honig"
+     "Senf"
     ],
     "steps": [
-     "Blätter in eine Schüssel geben.",
-     "Radieschen und Zwiebel fein schneiden, Orange filetieren.",
-     "Käse in kleine Stücke brechen oder würfeln und zusammen mit Oliven hinzufügen.",
-     "Aus Essig, Senf und Honig ein schnelles Dressing rühren und untermischen.",
-     "Kurz durchheben und sofort servieren."
+     "Blattsalat waschen und auf zwei Teller verteilen.",
+     "Radieschen in dünne Scheiben schneiden.",
+     "Käse in Würfel oder Streifen schneiden und darübergeben.",
+     "Zitrusscheiben klein schneiden und mit den Oliven untermischen.",
+     "Aus Essig, Senf und Öl ein schnelles Dressing rühren und darübergeben."
     ],
     "kcal_per_serving": 360
    }
   ],
-  "tip": "Weichkäse und geschnittenes Gemüse am besten zuerst verbrauchen und im Kühlschrank gut abgedeckt lagern."
+  "tip": "Weichkäse und geschnittene Käseplatten am besten sofort oder innerhalb von 1–3 Tagen verbrauchen."
  }
 }

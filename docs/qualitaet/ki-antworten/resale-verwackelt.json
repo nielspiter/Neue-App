@@ -8,7 +8,7 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Jeanshose blau",
+   "title": "Unbekannte Jeans mit Waschung",
    "brand": "",
    "category": "Jeans",
    "size": "",
@@ -20,7 +20,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand ist auf dem Foto nur eingeschränkt beurteilbar, insgesamt wirkt die Jeans gebraucht, aber ohne klar erkennbare Schäden."
+   "summary": "Der Zustand wirkt insgesamt gebraucht, genaue Details sind wegen der starken Unschärfe nicht sicher beurteilbar."
   },
   "price": {
    "low": 5,
@@ -35,7 +35,7 @@
     "typical": 12,
     "high": 20,
     "sell_days": 14,
-    "note": "Gute Plattform für Jeans und schnelle Verkäufe an private Käufer."
+    "note": "Gut für modische Jeans und schnelle Verkäufe an Privatpersonen."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -43,35 +43,35 @@
     "typical": 10,
     "high": 18,
     "sell_days": 10,
-    "note": "Lokal gut verkäuflich, aber oft mit Preisverhandlung."
+    "note": "Lokale Abholung und Verhandlung machen Jeans hier oft etwas günstiger."
    },
    {
     "marketplace": "ebay",
-    "low": 6,
-    "typical": 12,
-    "high": 20,
+    "low": 7,
+    "typical": 13,
+    "high": 22,
     "sell_days": 21,
-    "note": "Kann funktionieren, wenn die Jeans markant oder in guter Größe ist, sonst eher zäh."
+    "note": "Für markenlose Jeans möglich, aber meist langsamer als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Jeanshose blau, Größe unbekannt",
-   "description": "Blaue Jeanshose in gebrauchtem Zustand. Die Größe ist auf dem Foto nicht erkennbar. Material wirkt wie Denim. Keine klar erkennbaren Mängel auf dem Foto, der Zustand ist insgesamt gebraucht. Privater Verkauf.",
+   "title": "Unbekannte Jeans blau, Größe unbekannt",
+   "description": "Blaue Jeans in gebrauchtem Zustand. Größe ist nicht erkennbar, Material wirkt wie Denim. Der Zustand ist auf den Fotos nur eingeschränkt beurteilbar. Keine sichtbaren Flaws erkennbar, aber wegen der Unschärfe nicht sicher. Privatverkauf.",
    "hashtags": [
-    "jeans",
+    "Jeans",
     "blau",
-    "denim",
-    "hose",
+    "Denim",
+    "gebraucht",
     "unisex"
    ]
   },
   "tips": [
-   "Etikett mit Marke und Größe fotografieren, falls vorhanden.",
-   "Jeans gewaschen und glatt fotografieren, damit die Waschung besser wirkt.",
-   "Falls die Größe passt, in Vinted mit guter Lichtaufnahme einstellen."
+   "Ein scharfes Foto vom Etikett erhöht die Chancen auf einen besseren Preis.",
+   "Sauber gewaschen und glatt fotografiert wirkt die Jeans deutlich attraktiver.",
+   "Wenn die Marke unbekannt bleibt, eher günstig einstellen und Verhandlung einplanen."
   ],
-  "search_query": "blaue Jeans Hose",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+  "search_query": "blaue Jeans",
+  "note": "Die starke Unschärfe macht Marke, Größe und genaue Qualität schwer beurteilbar."
  }
 }

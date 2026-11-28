@@ -8,159 +8,156 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "Gitarre mit runder Resonanzöffnung",
+   "title": "Saiteninstrument mit rundem Resonator",
    "brand": "",
    "model": "",
-   "kind": "hobby",
+   "kind": "other",
    "condition": "good",
-   "condition_note": "Die Gitarre wirkt gebraucht, mit sichtbaren Gebrauchsspuren an Korpus und Griffbrett, aber ohne klar erkennbare Brüche.",
+   "condition_note": "Das Instrument wirkt gebraucht, aber vollständig und spielbar; sichtbare Gebrauchsspuren sind vorhanden.",
    "details": [
     {
-     "label": "Art",
-     "value": "Saiteninstrument / Gitarre"
+     "label": "Typ",
+     "value": "Saiteninstrument mit Resonator"
     },
     {
-     "label": "Korpus",
-     "value": "helles Holz"
+     "label": "Ausführung",
+     "value": "heller Korpus, dunkler Resonator"
     },
     {
-     "label": "Griffbrett",
-     "value": "dunkel"
+     "label": "Saiten",
+     "value": "6 Saiten sichtbar"
     },
     {
-     "label": "Besonderheit",
-     "value": "runde Schalllöcher"
+     "label": "Extras",
+     "value": "Stimmmechanik und Abdeckung sichtbar"
     },
     {
-     "label": "Zustand",
-     "value": "gebraucht"
+     "label": "Farbe",
+     "value": "Natur / Schwarz"
     }
    ],
    "flaws": [
-    "sichtbare Gebrauchsspuren",
-    "mögliche Abnutzung am Griffbrett"
+    "Sichtbare Gebrauchsspuren am Korpus und Hals"
    ],
    "included": [
-    "Gitarre"
+    "Instrument"
    ]
   },
   "price": {
-   "low": 40,
-   "typical": 70,
-   "high": 110,
+   "low": 80,
+   "typical": 130,
+   "high": 180,
    "currency": "EUR"
   },
-  "asking_price": 79,
-  "min_price": 40,
+  "asking_price": 145,
+  "min_price": 80,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 35,
-    "typical": 60,
-    "high": 90,
-    "sell_days": 18,
-    "note": "Nur sinnvoll, wenn Versand möglich ist; Nische und schwerer als typische Vinted-Artikel."
+    "low": 70,
+    "typical": 110,
+    "high": 150,
+    "sell_days": 21,
+    "note": "Für kleine Musikinstrumente mit Versand möglich, aber die Zielgruppe ist kleiner."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 40,
-    "typical": 70,
-    "high": 110,
-    "sell_days": 12,
-    "note": "Gute Wahl für lokale Käufer und Abholung bei sperrigerem Instrument."
+    "low": 80,
+    "typical": 130,
+    "high": 180,
+    "sell_days": 14,
+    "note": "Für lokale Abholung und Verhandlung gut geeignet."
    },
    {
     "marketplace": "ebay",
-    "low": 45,
-    "typical": 75,
-    "high": 120,
-    "sell_days": 16,
-    "note": "Bundesweite Nachfrage ist möglich, aber der genaue Typ ist unklar."
+    "low": 90,
+    "typical": 140,
+    "high": 180,
+    "sell_days": 18,
+    "note": "Bundesweite Suche bringt oft den besten Preis für Nischeninstrumente."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "ebay",
   "listings": [
    {
     "marketplace": "vinted",
     "fit": "ok",
-    "title": "Gitarre mit runder Schallöffnung",
-    "description": "Verkaufe eine gebrauchte Gitarre mit runder Schallöffnung.\nOptisch mit sichtbaren Gebrauchsspuren, siehe Foto.\nIdeal für Sammler, Bastler oder zum Üben.\nZustand: gebraucht, mit Gebrauchsspuren.",
-    "category": "Hobby > Musikinstrumente > Gitarren",
+    "title": "Saiteninstrument mit Resonator",
+    "description": "Verkaufe ein Saiteninstrument mit rundem Resonator, wie auf den Fotos zu sehen.\nDas Instrument ist gebraucht und hat sichtbare Gebrauchsspuren.\nBitte die Fotos genau ansehen.\nZustand: gebraucht mit sichtbaren Spuren.",
+    "category": "Musikinstrumente > Saiteninstrumente",
     "condition_label": "Gut",
     "keywords": [
-     "gitarre",
      "saiteninstrument",
-     "gebraucht",
-     "musikinstrument"
+     "resonator",
+     "instrument",
+     "gebraucht"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Gitarre mit runder Schallöffnung",
-    "description": "Verkaufe eine gebrauchte Gitarre mit runder Schallöffnung.\nDer Zustand ist gebraucht, mit sichtbaren Gebrauchsspuren am Korpus und am Griffbrett. Weitere Details sind auf den Fotos zu sehen.\nInklusive: Gitarre.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Musikinstrumente > Saiteninstrumente > Gitarren",
+    "title": "Saiteninstrument mit rundem Resonator",
+    "description": "Verkaufe ein Saiteninstrument mit rundem Resonator, siehe Fotos.\nEs ist gebraucht und zeigt sichtbare Gebrauchsspuren am Korpus und Hals.\nIm Lieferumfang ist nur das abgebildete Instrument enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Musikinstrumente",
     "condition_label": "In Ordnung",
     "keywords": [
-     "gitarre",
      "saiteninstrument",
-     "gebraucht",
-     "abholung"
+     "resonator",
+     "instrument",
+     "gebraucht"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "great",
-    "title": "Gitarre gebrauchte akustikgitarre mit runder schallöffnung",
-    "description": "Gebrauchte Gitarre mit runder Schallöffnung.\nZustand: Gebraucht, mit sichtbaren Gebrauchsspuren am Korpus und Griffbrett.\nDetails: Saiteninstrument, heller Korpus, dunkles Griffbrett, runde Schalllöcher.\nLieferumfang: Gitarre.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Musikinstrumente > Gitarren & Bässe > Gitarren",
+    "title": "Saiteninstrument mit rundem Resonator gebraucht",
+    "description": "Verkaufe ein Saiteninstrument mit rundem Resonator.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren.\nDetails: runder Resonator, 6 Saiten sichtbar, natur/schwarz.\nLieferumfang: nur das abgebildete Instrument.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Musikinstrumente & Zubehör > Saiteninstrumente > Sonstige",
     "condition_label": "Gebraucht",
     "keywords": [
-     "gitarre",
-     "akustikgitarre",
-     "gebraucht",
      "saiteninstrument",
-     "schallöffnung"
+     "resonator",
+     "gebraucht",
+     "musik"
     ]
    }
   ],
   "shipping": {
-   "method": "pickup_only",
-   "weight_kg": 2.5,
-   "packing_tip": "Die Gitarre in eine gepolsterte Tasche oder gut mit Luftpolsterfolie um den Korpus schützen und beim Transport den Hals fixieren."
+   "method": "large_parcel",
+   "weight_kg": 4.5,
+   "packing_tip": "Die Saiten entspannen und das Instrument mit viel Polsterung im stabilen Karton sichern."
   },
   "photo_check": {
-   "score": 42,
+   "score": 62,
    "good": [
-    "Das Instrument ist als Hauptmotiv klar erkennbar.",
-    "Die Aufnahme zeigt Form und Aufbau gut.",
-    "Der Nahblick auf die Klangöffnung liefert interessante Details."
+    "Das Hauptobjekt ist klar erkennbar.",
+    "Nahaufnahme zeigt die Bauweise und Saiten gut."
    ],
    "missing": [
-    "Gesamtfoto von vorne ohne Hand",
-    "Foto von der Rückseite",
-    "Nahfoto von Kopfplatte und eventuellem Typenschild"
+    "Foto des gesamten Instruments ohne Hand",
+    "Nahaufnahme von Hals und eventuellen Schäden",
+    "Rückseite bzw. Typenschild"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Ist die Gitarre spielbereit?",
-    "answer": "Das kann ich anhand des Fotos nicht sicher sagen, ich schaue gern noch einmal nach."
+    "question": "Ist das Instrument komplett?",
+    "answer": "Auf dem Foto ist das abgebildete Instrument zu sehen; ich schaue gern nach, falls Sie ein bestimmtes Teil meinen."
    },
    {
     "question": "Gibt es sichtbare Schäden?",
-    "answer": "Es sind Gebrauchsspuren zu sehen; falls Sie möchten, prüfe ich weitere Stellen noch einmal."
+    "answer": "Ich sehe Gebrauchsspuren am Instrument, sonst nichts eindeutig Defektes auf dem Foto."
    },
    {
-    "question": "Ist ein Versand möglich?",
-    "answer": "Grundsätzlich möglich, ich würde es aber wegen der Größe und Empfindlichkeit lieber bevorzugt zur Abholung anbieten."
+    "question": "Wie viele Saiten hat es?",
+    "answer": "Es sind 6 Saiten sichtbar."
    },
    {
-    "question": "Gibt es Zubehör dazu?",
-    "answer": "Auf dem Foto ist nur die Gitarre zu sehen, weiteres Zubehör ist nicht erkennbar."
+    "question": "Ist Versand möglich?",
+    "answer": "Ja, Versand ist möglich, ich verpacke es sorgfältig. Gern melde ich mich zu den Versandkosten."
    }
   ],
-  "search_query": "gebrauchte gitarre",
-  "note": "Der genaue Gitarrentyp ist auf dem Foto nicht sicher erkennbar, daher nur eine konservative Schätzung."
+  "search_query": "Resonator Saiteninstrument",
+  "note": "Die genaue Instrumentenart ist auf dem Foto nicht sicher bestimmbar, daher ist die Einordnung konservativ."
  }
 }

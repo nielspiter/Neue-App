@@ -8,68 +8,72 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "Gartenmöbel-Set blau/weiß mit Tisch und Stühlen",
+   "title": "Bistrotisch-Set weiß/blau, 2 Stühle",
    "brand": "",
    "model": "",
    "kind": "furniture",
    "condition": "good",
-   "condition_note": "Das Set wirkt gebraucht, aber ordentlich; keine klaren Schäden sind auf dem Foto erkennbar.",
+   "condition_note": "Das Set wirkt gebraucht, aber insgesamt ordentlich; einzelne Gebrauchsspuren sind auf dem unscharfen Foto nicht sicher erkennbar.",
    "details": [
     {
      "label": "Art",
-     "value": "Gartenmöbel-Set"
+     "value": "Tisch mit 2 Stühlen"
     },
     {
      "label": "Farbe",
-     "value": "Blau / Weiß"
+     "value": "Weiß / Blau"
     },
     {
-     "label": "Bestandteile",
-     "value": "Tisch und mehrere Stühle"
+     "label": "Einsatz",
+     "value": "Outdoor / Balkon"
     },
     {
-     "label": "Einsatzbereich",
-     "value": "Außenbereich/Balkon/Terrasse"
+     "label": "Material",
+     "value": "Nicht erkennbar"
+    },
+    {
+     "label": "Stil",
+     "value": "Bistrotisch-Set"
     }
    ],
    "flaws": [],
    "included": [
     "1 Tisch",
-    "3 Stühle"
+    "2 Stühle"
    ]
   },
   "price": {
-   "low": 60,
-   "typical": 90,
-   "high": 130,
+   "low": 45,
+   "typical": 70,
+   "high": 95,
    "currency": "EUR"
   },
-  "asking_price": 99,
-  "min_price": 60,
+  "asking_price": 79,
+  "min_price": 45,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 55,
-    "typical": 85,
-    "high": 120,
-    "sell_days": 14,
-    "note": "Für kleine Möbelsets möglich, aber eher nicht der stärkste Kanal."
+    "low": 45,
+    "typical": 65,
+    "high": 85,
+    "sell_days": 30,
+    "note": "Auf Vinted nur mit Versand interessant, eher für kleine Möbelstücke geeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 60,
-    "typical": 90,
-    "high": 130,
-    "sell_days": 10,
-    "note": "Lokale Abholung passt gut für sperrige Gartenmöbel."
+    "low": 55,
+    "typical": 75,
+    "high": 100,
+    "sell_days": 14,
+    "note": "Für lokale Abholung ideal, Möbel verkaufen sich dort meist am besten."
    },
    {
     "marketplace": "ebay",
-    "low": 50,
-    "typical": 80,
-    "high": 120,
-    "sell_days": 18,
-    "note": "Bundesweite Suche ist möglich, Versand ist bei Möbeln aber unpraktisch."
+    "low": 45,
+    "typical": 70,
+    "high": 95,
+    "sell_days": 25,
+    "note": "Bundesweite Käufer möglich, aber Sperrgut senkt die Reichweite."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -77,85 +81,85 @@
    {
     "marketplace": "vinted",
     "fit": "ok",
-    "title": "Gartenmöbel-Set blau/weiß Tisch + Stühle",
-    "description": "Verkaufe ein blau-weißes Gartenmöbel-Set mit Tisch und Stühlen.\nWirkt insgesamt gepflegt und passend für Balkon, Terrasse oder Garten.\nGebraucht, keine klaren Schäden auf dem Foto erkennbar.\nZustand: gebraucht, siehe Foto.",
-    "category": "Haus & Garten > Möbel > Gartenmöbel",
+    "title": "Bistrotisch-Set weiß/blau mit 2 Stühlen",
+    "description": "Biete ein hübsches Bistrotisch-Set in Weiß/Blau an, passend für Balkon oder Terrasse.\nBesteht aus einem Tisch und 2 Stühlen.\nDer Zustand ist gebraucht, aber insgesamt ordentlich.\nZustand: gebraucht, keine näher erkennbaren Details zu eventuellen kleinen Gebrauchsspuren.",
+    "category": "Möbel & Wohnen > Gartenmöbel > Balkontische",
     "condition_label": "Gut",
     "keywords": [
-     "Gartenmöbel",
-     "Terrasse",
-     "Balkon",
-     "Tisch",
-     "Stühle"
+     "bistrotisch",
+     "gartenset",
+     "balkon",
+     "stühle",
+     "outdoor"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Gartenmöbel-Set blau/weiß mit Tisch und Stühlen",
-    "description": "Verkaufe ein blau-weißes Gartenmöbel-Set mit Tisch und Stühlen.\nZustand: gebraucht, auf dem Foto keine klaren Schäden erkennbar.\nInklusive: 1 Tisch und mehrere Stühle.\nAbholung bevorzugt wegen Größe und Transport.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haus & Garten > Garten & Terrasse > Gartenmöbel",
+    "title": "Bistrotisch-Set weiß/blau mit 2 Stühlen",
+    "description": "Verkaufe ein Bistrotisch-Set in Weiß/Blau mit Tisch und 2 Stühlen.\nDer Zustand ist gebraucht und insgesamt ordentlich; auf dem Foto sind keine konkreten Schäden sicher erkennbar.\nMit dabei sind 1 Tisch und 2 Stühle.\nAbholung bevorzugt, Versand nach Absprache eventuell möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haus & Garten > Garten & Balkon > Gartenmöbel",
     "condition_label": "Gut",
     "keywords": [
-     "Gartenmöbel",
-     "Tisch",
-     "Stühle",
-     "Terrasse",
-     "Balkon"
+     "bistrotisch",
+     "balkonmöbel",
+     "gartenset",
+     "stühle",
+     "weiß blau"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "ok",
-    "title": "Gartenmöbel-set blau weiß tisch stühle gebraucht",
-    "description": "Verkaufe ein blau-weißes Gartenmöbel-Set mit Tisch und Stühlen.\nZustand: gebraucht, keine klaren Schäden auf dem Foto erkennbar.\nDetails: Set für Außenbereich, Farbe blau/weiß.\nLieferumfang: 1 Tisch und mehrere Stühle.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haus & Garten > Gartenmöbel",
+    "title": "bistrotisch-set weiß blau 1 tisch 2 stühle gebraucht",
+    "description": "Verkaufe ein Bistrotisch-Set in Weiß/Blau.\nZustand: gebraucht, insgesamt ordentlich; keine konkreten Schäden auf dem Foto sicher erkennbar.\nDetails: 1 Tisch und 2 Stühle, für Balkon oder Terrasse geeignet.\nLieferumfang: Tisch und zwei Stühle wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haus & Garten > Gartenmöbel & -zubehör > Balkonmöbel",
     "condition_label": "Gebraucht",
     "keywords": [
-     "Gartenmöbel",
-     "Tisch",
-     "Stühle",
-     "blau weiß",
-     "gebraucht"
+     "bistrotisch",
+     "balkonmöbel",
+     "gartenset",
+     "weiß blau",
+     "stühle"
     ]
    }
   ],
   "shipping": {
    "method": "pickup_only",
-   "weight_kg": 20,
-   "packing_tip": "Am besten nur zur Abholung anbieten, da das Set sperrig ist und beim Transport leicht beschädigt werden kann."
+   "weight_kg": 18,
+   "packing_tip": "Für den Versand wäre das Set sperrig; am besten nur mit Abholung anbieten oder sehr gut zerlegt und gepolstert versenden."
   },
   "photo_check": {
-   "score": 28,
+   "score": 35,
    "good": [
-    "Das Set als Ganzes ist erkennbar.",
-    "Farben und Stil wirken klar."
+    "Das Set ist als einzelnes Möbelstück erkennbar.",
+    "Farben und grober Stil sind sichtbar."
    ],
    "missing": [
-    "Nahaufnahme von Tisch und Stühlen",
-    "Foto ohne Unschärfe",
-    "Detailfoto möglicher Gebrauchsspuren"
+    "Ein scharfes Foto von Tisch und Stühlen einzeln",
+    "Nahaufnahme von eventuellen Kratzern oder Rost",
+    "Foto von der Unterseite oder einem Typenschild, falls vorhanden"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Wie viele Stühle sind dabei?",
-    "answer": "Auf dem Foto sind drei Stühle zu sehen; ich schaue gern noch einmal nach, falls Sie die genaue Anzahl brauchen."
+    "question": "Ist das Set komplett?",
+    "answer": "Ja, auf dem Foto sind 1 Tisch und 2 Stühle zu sehen."
    },
    {
-    "question": "Gibt es sichtbare Schäden oder Flecken?",
-    "answer": "Auf dem Foto sind keine klaren Schäden erkennbar; ich schaue gern nach und melde mich mit Details."
+    "question": "Gibt es sichtbare Schäden?",
+    "answer": "Auf dem Foto sind keine konkreten Schäden sicher erkennbar; ich schaue gern noch einmal nach und melde mich."
    },
    {
-    "question": "Ist nur Abholung möglich?",
-    "answer": "Bei der Größe ist Abholung am sinnvollsten; Versand ist eher unpraktisch."
+    "question": "Ist das für draußen geeignet?",
+    "answer": "Es wirkt wie ein Balkon- bzw. Outdoor-Set, das ist aber nur nach dem Foto eingeschätzt."
    },
    {
-    "question": "Ist der Tisch auch dabei?",
-    "answer": "Ja, der Tisch ist auf dem Foto mit dabei."
+    "question": "Kann es verschickt werden?",
+    "answer": "Am besten ist Abholung; Versand müsste ich wegen Größe und Gewicht prüfen."
    }
   ],
-  "search_query": "Gartenmöbel Set Tisch Stühle",
-  "note": "Das Foto ist stark unscharf, daher sind Zustand und genaue Stückzahl nur grob einschätzbar."
+  "search_query": "Bistrotisch Set Balkon",
+  "note": "Das Foto ist sehr unscharf, daher sind Material und mögliche Gebrauchsspuren nur eingeschränkt beurteilbar."
  }
 }

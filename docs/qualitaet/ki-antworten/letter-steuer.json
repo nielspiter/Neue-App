@@ -1,0 +1,51 @@
+{
+ "foto": {
+  "title": "File:USSR 1928-11-27 registered cover foreign exchange tax reverse.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:USSR_1928-11-27_registered_cover_foreign_exchange_tax_reverse.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/USSR_1928-11-27_registered_cover_foreign_exchange_tax_reverse.jpg/1280px-USSR_1928-11-27_registered_cover_foreign_exchange_tax_reverse.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_letter": false,
+  "sender": {
+   "name": "",
+   "kind": "other"
+  },
+  "subject": "",
+  "letter_date": "",
+  "letter_type": "other",
+  "summary": "Das ist kein normaler Brief mit sichtbarem Inhalt. Zu sehen ist nur die Rückseite eines alten Umschlags mit Stempeln und Briefmarken, aber kein lesbarer Brieftext.",
+  "key_points": [],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Foto prüfen",
+    "detail": "Wenn du die Erklärung zum Inhalt brauchst, lade bitte auch die Vorderseite oder den geöffneten Brief hoch. Auf diesem Bild ist nur der Umschlag zu sehen."
+   },
+   {
+    "title": "Unterlagen ablegen",
+    "detail": "Bewahre den Umschlag mit den Marken und Stempeln auf, falls du ihn als Sammlerstück oder Beleg behalten möchtest."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": "Es ist kein offizielles Schreiben erkennbar, sondern nur ein Umschlag ohne lesbaren Inhalt."
+  },
+  "note": "Der Text auf dem Umschlag ist nur teilweise lesbar und wirkt alt; ein Briefinhalt ist nicht sichtbar."
+ }
+}

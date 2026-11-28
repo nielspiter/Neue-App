@@ -7,25 +7,25 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Bananen-Milchshake",
+  "meal_name": "Milchshake",
   "items": [
    {
-    "name": "Milchshake mit Banane",
+    "name": "Milchshake",
     "grams": 450,
-    "kcal": 390,
-    "protein_g": 11,
-    "carbs_g": 58,
-    "fat_g": 12
+    "kcal": 520,
+    "protein_g": 14,
+    "carbs_g": 68,
+    "fat_g": 20
    }
   ],
   "total": {
-   "kcal": 390,
-   "protein_g": 11,
-   "carbs_g": 58,
-   "fat_g": 12
+   "kcal": 520,
+   "protein_g": 14,
+   "carbs_g": 68,
+   "fat_g": 20
   },
   "confidence": "medium",
-  "gain_tip": "Dazu eine Portion Erdnussbutter oder Nüsse essen: mehr Kalorien und etwas extra Protein.",
-  "note": "Die genaue Rezeptur ist nicht sichtbar, daher ist der Nährwert nur grob geschätzt."
+  "gain_tip": "Dazu ein belegtes Brötchen oder ein paar Nüsse essen: mehr Kalorien und Protein dazu.",
+  "note": "Getränk und Füllmenge sind sichtbar, die genaue Rezeptur des Shakes ist aber nicht erkennbar."
  }
 }

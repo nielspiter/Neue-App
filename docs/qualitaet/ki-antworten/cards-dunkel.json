@@ -8,36 +8,36 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "Cracker Jack 1915 Series",
-   "name_en": "Cracker Jack 1915 Series",
+   "name": "Cracker Jack Base Ball Card",
+   "name_en": "Cracker Jack Base Ball Card",
    "game": "sports",
    "set_name": "Cracker Jack",
-   "set_code": "Cracker Jack",
+   "set_code": "",
    "number": "",
    "rarity": "",
    "variant": "",
    "language": "English",
-   "year": "1915"
+   "year": "1914"
   },
   "identification_confidence": "low",
   "condition": {
    "grade": "poor",
-   "centering": 5,
+   "centering": 3,
    "corners": 2,
    "edges": 2,
    "surface": 2,
    "flaws": [
-    "starke Verfärbung",
-    "sehr dunkles/unterbelichtetes Foto",
-    "mögliche Flecken und Abrieb",
-    "Kanten und Ecken wirken stark abgenutzt"
+    "starke Verfärbung/Dunkelheit durch das Foto",
+    "mögliche starke Abnutzung an Kanten und Ecken",
+    "Details von Name/Nummer nicht lesbar",
+    "mögliche Knicke oder Verschmutzung nicht sicher beurteilbar"
    ],
-   "summary": "Das Motiv wirkt wie eine frühe Cracker Jack Baseball-Karte, aber das Foto ist sehr dunkel und Details sind kaum lesbar."
+   "summary": "Das Foto ist sehr dunkel und unscharf; die Karte wirkt stark gebraucht und nicht sicher genauer identifizierbar."
   },
   "price": {
    "low": 20,
    "typical": 60,
-   "high": 140,
+   "high": 150,
    "currency": "EUR"
   },
   "markets": [
@@ -47,15 +47,15 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für so eine Vintage-Sportkarte in Europa kaum relevant."
+    "note": "Für alte Sportkarten in Europa meist nicht der Hauptmarkt."
    },
    {
     "marketplace": "ebay",
     "low": 20,
     "typical": 60,
-    "high": 140,
+    "high": 150,
     "sell_days": 60,
-    "note": "Eignet sich am besten für seltene Vintage-Sportkarten und internationale Sammler."
+    "note": "Am ehesten geeignet für seltene Vintage-Sportkarten mit internationaler Nachfrage."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -63,25 +63,25 @@
     "typical": 45,
     "high": 100,
     "sell_days": 90,
-    "note": "Lokaler Verkauf oft günstiger, aber für einfache Abwicklung möglich."
+    "note": "Lokaler Verkauf möglich, aber bei Sammlerkarten oft mit geringerer Reichweite."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Bei dem sichtbaren Zustand und dem geringen Identifikationssicherheitsgrad lohnt eine Grading-Schätzung nicht sinnvoll."
+   "reason": "Bei dem sichtbaren Zustand und der unsicheren Identifikation ist Grading kaum sinnvoll."
   },
   "authenticity": {
    "concerns": true,
-   "note": "Die Karte ist sehr dunkel abgebildet; bitte Druck, Karton, Rückseite und typische Cracker-Jack-Merkmale prüfen."
+   "note": "Die Druckdetails sind im Foto nicht klar genug; bitte Rückseite, Kanten und Kartenmaterial prüfen."
   },
   "care_tips": [
-   "In eine weiche Penny Sleeve und dann in eine stabile Card Saver/Toploader geben.",
-   "Vor direktem Licht und Feuchtigkeit schützen.",
-   "Für den Verkauf auch die Rückseite gut ausgeleuchtet fotografieren."
+   "In eine weiche Hülle stecken und nicht weiter aus der Hülle nehmen.",
+   "Trocken und lichtgeschützt lagern, da alte Karten stark ausbleichen können.",
+   "Für einen Verkauf die Rückseite und die Ecken separat fotografieren."
   ],
-  "search_query": "Cracker Jack 1915 baseball",
-  "note": "Das Bild ist stark unterbelichtet, daher ist die genaue Spieler- und Kartenidentifikation unsicher."
+  "search_query": "Cracker Jack Base Ball Card",
+  "note": "Das Bild ist zu dunkel, daher ist die Identifikation nur grob möglich."
  }
 }

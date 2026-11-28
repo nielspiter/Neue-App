@@ -7,20 +7,20 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Spaghetti mit Tomatensauce und Käse",
+  "meal_name": "Spaghetti mit Tomatensoße und Käse",
   "items": [
    {
-    "name": "Spaghetti gekocht",
+    "name": "Spaghetti",
     "grams": 280,
-    "kcal": 442,
-    "protein_g": 16,
-    "carbs_g": 87,
-    "fat_g": 3
+    "kcal": 441,
+    "protein_g": 15,
+    "carbs_g": 86,
+    "fat_g": 2
    },
    {
-    "name": "Tomatensauce",
-    "grams": 140,
-    "kcal": 70,
+    "name": "Tomatensoße",
+    "grams": 120,
+    "kcal": 72,
     "protein_g": 2,
     "carbs_g": 12,
     "fat_g": 2
@@ -35,13 +35,13 @@
    }
   ],
   "total": {
-   "kcal": 632,
-   "protein_g": 26,
-   "carbs_g": 100,
-   "fat_g": 15
+   "kcal": 633,
+   "protein_g": 25,
+   "carbs_g": 99,
+   "fat_g": 14
   },
   "confidence": "low",
-  "gain_tip": "Füge etwas Hackfleisch oder Linsen zur Sauce hinzu, das bringt mehr Eiweiß und Kalorien.",
-  "note": "Das Bild ist stark unscharf, daher sind Portionsgröße und genaue Zutaten nur grob geschätzt."
+  "gain_tip": "Dazu ein Stück Brot mit Butter oder Olivenöl essen für mehr Kalorien.",
+  "note": "Das Foto ist stark unscharf, daher sind Portionsgröße und Zutaten nur grob geschätzt."
  }
 }

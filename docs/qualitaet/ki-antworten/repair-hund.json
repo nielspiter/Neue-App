@@ -8,10 +8,10 @@
  "antwort": {
   "is_home_issue": false,
   "issue": {
-   "title": "Außenstehende Skulptur im Park",
+   "title": "",
    "category": "other",
-   "summary": "Auf dem Bild ist eine Skulptur auf einem Sockel im Freien zu sehen, keine typische Haushaltsstörung oder Gebäudeschadstelle. Es ist kein klarer Schaden an einer Wohnimmobilie erkennbar.",
-   "likely_cause": "Nicht zutreffend; das Foto zeigt ein Kunstobjekt im öffentlichen Außenbereich."
+   "summary": "Das Foto zeigt eine Stein-/Betonfigur auf einem Sockel im Freien, aber keinen erkennbaren Schaden an einem Wohngebäude oder einer typischen Hausinstallation.",
+   "likely_cause": "Kein klarer Hausmangel erkennbar; falls es um die Skulptur selbst geht, ist aus dem Bild kein Defekt sicher ableitbar."
   },
   "severity": "cosmetic",
   "if_you_wait": "",
@@ -43,6 +43,6 @@
   "who_pays": "",
   "questions_for_pro": [],
   "confidence": "high",
-  "note": "Das Foto zeigt keinen erkennbaren Haus- oder Gebäudeschaden, sondern eine Skulptur im Außenbereich."
+  "note": "Auf dem Foto ist kein Problem an einem privaten Haushalt erkennbar; wenn Sie einen Riss, Kippstand oder Abplatzung meinen, bitte eine Nahaufnahme davon schicken."
  }
 }

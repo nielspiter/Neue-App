@@ -1,24 +1,42 @@
 {
  "app": "Rotstift",
  "recipe": "correction",
- "stand": "2026-11-28 18:48 UTC",
+ "satz": "entwicklung",
+ "stand": "2026-11-28 19:13 UTC",
+ "code_stand": "e56de7b",
+ "faelle": 18,
+ "faelle_ok": 5,
+ "uebersprungen": 2,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 11,
+  "Fehlfoto angenommen": 2,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
  "erkennungsrate": 0.154,
  "faelle_positiv": 13,
- "fehlfoto_ablehnung": 0.8,
+ "positiv_ok": 2,
+ "fehlfoto_ablehnung": 0.6,
  "faelle_negativ": 5,
- "dauer_mittel_s": 21.9,
- "dauer_max_s": 65.0,
- "tokens_ein_mittel": 1811,
- "tokens_aus_mittel": 240,
- "kosten_cent_mittel": 0.48,
+ "negativ_ok": 3,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 2.0,
+ "dauer_max_s": 6.6,
+ "tokens_ein_mittel": 1849,
+ "tokens_aus_mittel": 255,
+ "kosten_cent_mittel": 0.24,
  "wiederholbarkeit": {
-  "same": 0,
+  "same": 5,
   "of": 5,
   "max_spread": 0.0,
-  "problems": [
-   "Wiederholung: 5 von 5 ohne Ergebnis",
-   "Wiederholung is_schoolwork: nur 0 von 5 gleich",
-   "Wiederholung subject: nur 0 von 5 gleich"
-  ]
+  "problems": []
  }
 }

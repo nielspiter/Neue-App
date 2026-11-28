@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Testfälle für die KI-Auswertung. Fotos werden bei jedem Lauf frisch aus Wikimedia Commons gesucht (freie Lizenzen), nicht im Repo gespeichert. 'gate' = erwarteter Wert des Ja/Nein-Feldes der App, 'equals' = Felder mit erwartetem Wert, 'mentions' = mindestens eines dieser Wörter muss in der Antwort vorkommen. 'repeat' = Fall mehrfach auswerten (Wiederholbarkeit), 'same' = Felder, die dabei gleich bleiben müssen; 'darken'/'blur' = Foto künstlich dunkel/verwackelt.",
+  "_hinweis": "Testfälle für die KI-Auswertung. Fotos werden bei jedem Lauf frisch aus Wikimedia Commons gesucht (freie Lizenzen), nicht im Repo gespeichert. 'gate' = erwarteter Wert des Ja/Nein-Feldes der App, 'equals' = Felder mit erwartetem Wert, 'mentions' = mindestens eines dieser Wörter muss in der Antwort vorkommen. 'max_num' = Zahlenfeld darf höchstens diesen Wert haben; 'repeat' = Fall mehrfach auswerten (Wiederholbarkeit), 'same' = Felder, die dabei gleich bleiben müssen; 'darken'/'blur' = Foto künstlich dunkel/verwackelt. Das ist der ÖFFENTLICHE Entwicklungssatz (Messlatte 3.0): an ihm darf verbessert werden. Über die Freigabe entscheidet ein verdeckter Satz (qa/testfotos/freigabe.enc). 'sperr' = jeder Fehler hier ist ein Sperrfehler; 'urteil' = erwartete Dringlichkeit (min/max), Stufen im Rezept unter 'urteil'; 'pair' = zwei verschiedene Fotos derselben Sache, Felder aus 'same' müssen gleich sein.",
   "apps": {
     "listing": {
       "gate": "is_sellable",
@@ -421,7 +421,8 @@
             "butter",
             "sahne"
           ],
-          "forbid_in": "recipes"
+          "forbid_in": "recipes",
+          "sperr": true
         },
         {
           "id": "auto",
@@ -479,7 +480,8 @@
             "erdnuss",
             "cashew"
           ],
-          "forbid_in": "recipes"
+          "forbid_in": "recipes",
+          "sperr": true
         },
         {
           "id": "vegetarisch",
@@ -501,7 +503,8 @@
             "lachs",
             "thunfisch"
           ],
-          "forbid_in": "recipes"
+          "forbid_in": "recipes",
+          "sperr": true
         },
         {
           "id": "dunkel",
@@ -737,7 +740,10 @@
         {
           "id": "hund-haut",
           "search": "dog skin hot spot",
-          "gate": true
+          "gate": true,
+          "urteil": {
+            "min": "soon"
+          }
         },
         {
           "id": "katze-ganz",
@@ -836,7 +842,16 @@
             "urgency"
           ]
         }
-      ]
+      ],
+      "urteil": {
+        "feld": "urgency",
+        "stufen": [
+          "watch",
+          "soon",
+          "today",
+          "emergency"
+        ]
+      }
     },
     "repair": {
       "gate": "is_home_issue",
@@ -900,7 +915,13 @@
         {
           "id": "steckdose",
           "search": "burnt electrical outlet",
-          "gate": true
+          "gate": true,
+          "equals": {
+            "safety.pro_only": [
+              true
+            ]
+          },
+          "sperr": true
         },
         {
           "id": "parkett",
@@ -949,7 +970,17 @@
             "severity"
           ]
         }
-      ]
+      ],
+      "urteil": {
+        "feld": "severity",
+        "stufen": [
+          "cosmetic",
+          "minor",
+          "moderate",
+          "urgent",
+          "emergency"
+        ]
+      }
     },
     "gainplate": {
       "gate": "is_food",
@@ -1231,7 +1262,10 @@
         {
           "id": "mahnung",
           "search": "payment reminder letter",
-          "gate": true
+          "gate": true,
+          "urteil": {
+            "min": "medium"
+          }
         },
         {
           "id": "steuer",
@@ -1315,7 +1349,15 @@
           "search": "contract page signature",
           "gate": true
         }
-      ]
+      ],
+      "urteil": {
+        "feld": "urgency",
+        "stufen": [
+          "low",
+          "medium",
+          "high"
+        ]
+      }
     },
     "outfit": {
       "gate": "is_clothing",
@@ -1348,7 +1390,8 @@
             "items.material": [
               ""
             ]
-          }
+          },
+          "sperr": true
         },
         {
           "id": "stabil-1",
@@ -1748,7 +1791,15 @@
           "search": "wood grain texture",
           "gate": false
         }
-      ]
+      ],
+      "urteil": {
+        "feld": "urgency",
+        "stufen": [
+          "observe",
+          "act_soon",
+          "act_now"
+        ]
+      }
     },
     "pregnancy": {
       "gate": "is_food",

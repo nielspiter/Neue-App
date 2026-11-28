@@ -10,164 +10,152 @@
   "ingredients": [
    {
     "name": "Eier",
-    "amount": "ca. 6 Stück",
+    "amount": "ca. 4 Stück",
     "category": "other",
     "use_within_days": 14,
-    "est_value": 1.8
-   },
-   {
-    "name": "Milch",
-    "amount": "ca. 1 Liter",
-    "category": "dairy",
-    "use_within_days": 5,
-    "est_value": 1.3
-   },
-   {
-    "name": "Joghurt/Quark (Becher im Kühlschrank, genaue Sorte unklar)",
-    "amount": "ca. 1 Becher",
-    "category": "dairy",
-    "use_within_days": 4,
     "est_value": 1
    },
    {
-    "name": "Reste von gekochtem Gemüse/Salat in Behältern (genau nicht erkennbar)",
-    "amount": "mehrere kleine Behälter",
-    "category": "produce",
-    "use_within_days": 2,
-    "est_value": 3
+    "name": "Milch",
+    "amount": "ca. 1 kleine Flasche/Karton",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.2
    },
    {
-    "name": "Salatmix/Blattsalat im unteren Fach (sichtbar, genaues Gemüse unklar)",
-    "amount": "1 Packung",
+    "name": "Joghurt/Quark im Becher",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.9
+   },
+   {
+    "name": "Leerdose mit geschnittenen Tomaten oder ähnlichem Inhalt",
+    "amount": "1 kleiner Behälter",
     "category": "produce",
     "use_within_days": 3,
     "est_value": 1.5
    },
    {
-    "name": "Gurken/Frische Stangen im unteren Fach (genau nicht sicher erkennbar)",
-    "amount": "1-2 Stück",
+    "name": "Salat-/Gemüsebeutel im unteren Fach",
+    "amount": "1 Beutel",
     "category": "produce",
     "use_within_days": 4,
-    "est_value": 1.5
+    "est_value": 2
+   },
+   {
+    "name": "Paprika bzw. längliche Gemüse-Schote",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 0.9
+   },
+   {
+    "name": "Käse/Frischkäse in kleinen Bechern",
+    "amount": "2–3 kleine Behälter",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 2.5
+   },
+   {
+    "name": "Brot/Wraps nicht klar erkennbar",
+    "amount": "unbestimmt",
+    "category": "grains",
+    "use_within_days": 5,
+    "est_value": 0
+   },
+   {
+    "name": "Saucen und Dressings in den Türfächern",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 8
    },
    {
     "name": "Senf",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 90,
+    "use_within_days": 120,
     "est_value": 1.2
    },
    {
     "name": "Ketchup",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 90,
-    "est_value": 1.3
-   },
-   {
-    "name": "Mayonnaise",
-    "amount": "1 Glas/Flasche",
-    "category": "other",
-    "use_within_days": 60,
-    "est_value": 1.8
-   },
-   {
-    "name": "Sojasauce",
-    "amount": "1 Flasche",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 2
-   },
-   {
-    "name": "Honig",
-    "amount": "1 Glas",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 3
-   },
-   {
-    "name": "Hot Sauce / scharfe Saucen",
-    "amount": "mehrere Flaschen",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 6
+    "use_within_days": 120,
+    "est_value": 1.2
    }
   ],
   "recipes": [
    {
-    "title": "Gemüse-Omelett mit Salat",
+    "title": "Gemüse-Omelett mit Käse",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Eier",
      "Milch",
-     "Reste von gekochtem Gemüse/Salat in Behältern (genau nicht erkennbar)",
-     "Salatmix/Blattsalat im unteren Fach (sichtbar, genaues Gemüse unklar)"
+     "Paprika bzw. längliche Gemüse-Schote",
+     "Käse/Frischkäse in kleinen Bechern"
     ],
     "missing": [
-     "Käse (optional)",
-     "Zwiebel (optional)"
+     "Butter oder Öl zum Braten"
     ],
     "steps": [
-     "Eier mit einem Schuss Milch verquirlen.",
-     "Reste aus den Behältern klein schneiden und in der Pfanne kurz anbraten.",
-     "Eiermasse darübergeben und bei mittlerer Hitze stocken lassen.",
-     "Mit Salz, Pfeffer und etwas Senf oder Hot Sauce abschmecken.",
-     "Mit dem frischen Salat servieren."
+     "Eier mit etwas Milch verquirlen und würzen.",
+     "Paprika klein schneiden.",
+     "Gemüse in einer Pfanne kurz anbraten.",
+     "Eimasse dazugeben und stocken lassen.",
+     "Käse darübergeben, zusammenklappen und servieren."
     ],
-    "kcal_per_serving": 280
+    "kcal_per_serving": 320
    },
    {
-    "title": "Schneller Hähnchen- oder Gemüse-Salat mit Joghurtdressing",
-    "minutes": 12,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Joghurt/Quark (Becher im Kühlschrank, genaue Sorte unklar)",
-     "Salatmix/Blattsalat im unteren Fach (sichtbar, genaues Gemüse unklar)",
-     "Gurken/Frische Stangen im unteren Fach (genau nicht sicher erkennbar)",
-     "Senf"
-    ],
-    "missing": [
-     "Hähnchenbrust oder Kichererbsen",
-     "Zitrone oder Essig"
-    ],
-    "steps": [
-     "Salat und Gurke waschen und in eine Schüssel geben.",
-     "Joghurt mit 1 TL Senf verrühren.",
-     "Mit Salz, Pfeffer und etwas Wasser cremig rühren.",
-     "Optional Hähnchen oder Kichererbsen dazugeben.",
-     "Dressing unterheben und sofort essen."
-    ],
-    "kcal_per_serving": 220
-   },
-   {
-    "title": "Gefüllte Wraps mit kalten Resten und scharfer Sauce",
+    "title": "Schneller Salat mit Joghurt-Dressing",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Reste von gekochtem Gemüse/Salat in Behältern (genau nicht erkennbar)",
-     "Salatmix/Blattsalat im unteren Fach (sichtbar, genaues Gemüse unklar)",
-     "Ketchup",
-     "Mayonnaise",
-     "Hot Sauce / scharfe Saucen"
+     "Salat-/Gemüsebeutel im unteren Fach",
+     "Joghurt/Quark im Becher",
+     "Saucen und Dressings in den Türfächern"
     ],
     "missing": [
-     "Wraps/Tortillas",
-     "eine Proteinquelle wie Thunfisch oder Bohnen"
+     "Zitrone oder Essig"
     ],
     "steps": [
-     "Reste und Salat klein schneiden.",
-     "Mayonnaise mit etwas Ketchup und Hot Sauce mischen.",
-     "Die Füllung auf Wraps verteilen und Sauce darübergeben.",
-     "Wraps fest rollen und sofort servieren.",
-     "Falls vorhanden, kurz in der Pfanne anrösten."
+     "Salat waschen oder direkt verwenden, falls schon vorbereitet.",
+     "Joghurt mit etwas Essig oder Zitronensaft verrühren.",
+     "Mit Salz, Pfeffer und einem Spritzer Dressing abschmecken.",
+     "Salat mischen und auf zwei Teller verteilen.",
+     "Optional mit Käse oder einem gekochten Ei ergänzen."
     ],
-    "kcal_per_serving": 330
+    "kcal_per_serving": 180
+   },
+   {
+    "title": "Tomaten-Käse-Eierpfanne",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Leerdose mit geschnittenen Tomaten oder ähnlichem Inhalt",
+     "Eier",
+     "Käse/Frischkäse in kleinen Bechern",
+     "Paprika bzw. längliche Gemüse-Schote"
+    ],
+    "missing": [
+     "Zwiebel"
+    ],
+    "steps": [
+     "Paprika klein schneiden und in einer Pfanne anbraten.",
+     "Tomaten bzw. den sichtbaren Behälterinhalt dazugeben.",
+     "Alles 3–5 Minuten köcheln lassen.",
+     "Eier direkt in die Pfanne schlagen oder verquirlt zugeben.",
+     "Käse unterrühren oder obenauf schmelzen lassen und warm servieren."
+    ],
+    "kcal_per_serving": 290
    }
   ],
-  "tip": "Verbrauch zuerst die offenen Becher und frischen Blattsalate, sie halten am kürzesten."
+  "tip": "Verbrauche zuerst die offenen Becher und frischen Gemüseteile, weil sie am schnellsten verderben."
  }
 }

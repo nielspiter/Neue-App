@@ -9,32 +9,24 @@
   "is_animal": false,
   "species_seen": "none",
   "area_seen": "other",
-  "photo_quality": "poor",
+  "photo_quality": "good",
   "urgency": "watch",
-  "urgency_reason": "Auf dem Bild ist kein Tier als Haustier erkennbar, sondern eine Zeichnung mit Personen und Text.",
-  "headline": "Kein Haustier auf dem Foto erkennbar",
+  "urgency_reason": "Auf dem Bild ist kein echtes Haustier zu sehen, sondern eine Zeichnung.",
+  "headline": "Auf dem Bild ist kein Tier zu sehen",
   "observations": [
-   "Das Bild zeigt eine alte Zeichnung oder Karikatur.",
-   "Ich kann kein echtes Tier als Haustier sicher erkennen.",
-   "Es sind keine klaren Fell-, Haut-, Augen-, Ohren- oder Pfotenprobleme zu sehen."
+   "Das Bild zeigt eine historische Zeichnung mit Personen und einem gezeichneten Hund.",
+   "Es ist kein echtes Haustier erkennbar.",
+   "Ich kann daher keine Gesundheitszeichen an Fell, Haut, Augen, Ohren oder Pfoten beurteilen."
   ],
   "possible_causes": [],
   "warning_signs": [],
-  "until_vet": [
-   "Bitte lade ein klares Foto deines Tieres hoch.",
-   "Am besten ein Bild von der betroffenen Stelle bei gutem Licht.",
-   "Wenn es um ein Gesundheitsproblem geht, bitte auch kurz schreiben, was du beobachtest."
-  ],
-  "vet_questions": [
-   "Welches Tier ist betroffen?",
-   "Welche Stelle soll ich beurteilen?",
-   "Welche Symptome hast du bemerkt?"
-  ],
+  "until_vet": [],
+  "vet_questions": [],
   "follow_up_days": 0,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Ich kann kein Haustier auf diesem Bild erkennen. Für eine Beurteilung brauche ich ein Foto deines Tieres."
+  "note": "Das Bild zeigt keine Tieraufnahme, daher ist keine tierärztliche Einschätzung möglich."
  }
 }

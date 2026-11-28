@@ -7,41 +7,25 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Leerer Teller mit Resten von Beilagen",
+  "meal_name": "Leerer Mehrkammer-Teller mit Essensresten",
   "items": [
    {
-    "name": "Reisreste",
-    "grams": 40,
-    "kcal": 52,
+    "name": "Soßen- und Speisereste gemischt",
+    "grams": 25,
+    "kcal": 35,
     "protein_g": 1,
-    "carbs_g": 11,
-    "fat_g": 0
-   },
-   {
-    "name": "Soßen-/Curryreste",
-    "grams": 30,
-    "kcal": 25,
-    "protein_g": 1,
-    "carbs_g": 3,
-    "fat_g": 1
-   },
-   {
-    "name": "Gemüsereste",
-    "grams": 15,
-    "kcal": 5,
-    "protein_g": 0.2,
-    "carbs_g": 1,
-    "fat_g": 0
+    "carbs_g": 4,
+    "fat_g": 2
    }
   ],
   "total": {
-   "kcal": 82,
-   "protein_g": 2.2,
-   "carbs_g": 15,
-   "fat_g": 1
+   "kcal": 35,
+   "protein_g": 1,
+   "carbs_g": 4,
+   "fat_g": 2
   },
-  "confidence": "low",
-  "gain_tip": "Dazu ein Glas Milch oder ein Joghurt für extra Kalorien und Eiweiß.",
-  "note": "Nur kleine Essensreste sind sichtbar, daher ist die Schätzung unsicher."
+  "confidence": "medium",
+  "gain_tip": "Dazu ein Joghurt oder ein Käsebrot essen: extra Kalorien und Protein.",
+  "note": "Nur geringe Essensreste sind sichtbar, daher ist die Schätzung grob."
  }
 }
