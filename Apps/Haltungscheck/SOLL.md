@@ -3,6 +3,29 @@
 Stand: 2026-11-28 · Punktzahl: **nicht nach Fassung 3.0 bewertet.** Selbstnote nach Fassung 1.2: 80 (Code-Stand 6065a8b);
 Gegenprüfung nach Fassung 2.0: 52,5 (vorläufig). Mac-Bau, Bildschirmfotos und Testfotos stehen aus.
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `bb9b0a6` (App-Code `42abe8f`, 19:26 UTC) · 12 Bildschirmfotos, 5 davon neuer als der Code (20:43 UTC: Training hell und dunkel, Zustimmung, Ergebnis, Bezahlseite); Fragebogen, Plan, Korrekturen, Verlauf, Übungswahl und Profil sind von 19:10 UTC und zählen nicht neu
+
+Erste Prüfung im Sammelzweig (vorläufig nach 2.0 auf dem App-Zweig: 52,5; wegen der neuen Fassung nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+
+**Geprüfte Punktzahl (F3.0): 67,5 von 100** (Selbstbewertung: keine nach 3.0, zuletzt 80 nach 1.2) · Teil A 27,6 (29 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 27,4 (26 von 38)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden und stimmig mit `Recipe.swift` (Übung, Moment, Erfahrung), am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
+
+**Belegt und gut:** Video-Auswertung bleibt auf dem iPhone und ist gratis, und die Bezahlseite sagt das ausdrücklich. Winkel als Bereich („75–85°“) direkt am Skelett, „Beurteilt: tiefster Punkt“, höchstens wenige Fehler statt einer Note, Zustimmung mit Namen des KI-Dienstes, ehrlicher Datenschutz-Satz, kein Wochen-Abo, dunkle Ansicht lesbar.
+
+**Die drei wichtigsten Mängel**
+1. Der Sperrfehler ist nie gemessen: Entwarnung bei rundem Rücken unter Last kann zu einer Verletzung beitragen. Das Ergebnis im Foto ist ein Beispiel. Bis zum Freigabe-Lauf bleibt A12 teilweise und die App gesperrt. Die App schickt Körperfotos an einen KI-Dienst in den USA; das gehört in die gesammelte Rechtsfrage für den Inhaber.
+2. Der Plan verspricht ein Ergebnis mit Datum: „Dein 4-Wochen-Technikplan … Saubere Technik bis 30. November“. Das kann die App nicht zusagen, und das Datum liegt im Foto zwei Tage nach dem Start statt vier Wochen. Bitte Versprechen streichen und das Datum prüfen (Foto ist älter als der Code, also am neuen Stand nachweisen).
+3. Die schwebende Leiste verdeckt auf allen Reitern Inhalte („Deine Übungen“, Zeilen in Korrekturen, Verlauf und Profil), und das Wort „Korrekturen“ läuft in das Symbol daneben (A19 teilweise). Sieben von zwölf Fotos sind älter als der Code; Kündigen, Gratis-Rest, Verlauf und Korrekturen sind damit nicht neu belegt.
+
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Haltungscheck“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 19. Gruppe der Messlatte: B3.
 
