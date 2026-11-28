@@ -4,7 +4,7 @@ Stand: 2026-11-28 · Code-Stand 10bacfb · Messlatte-Fassung: 3.0 · Punktzahl: 
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 10 Bildschirmfotos, neuer als der Code
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `03cc531` · 10 Bildschirmfotos (19:17 UTC), älter als die letzte Code-Änderung (`11680c6`, 19:26 UTC, Ergebnis-Ansicht); das Ergebnis-Foto belegt den neuen Stand nicht
 
 Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. „Erfüllt“ nur mit Foto oder
 Test; nur Code zählt als „teilweise“. Eine nachweislich falsche Aussage zählt als „offen“.

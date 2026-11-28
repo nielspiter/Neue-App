@@ -95,10 +95,13 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Grünteller | 95 / 84 | **67,3** | ja | ja | Milligramm-Werte für Jod, B12, Calcium aus Tellerfotos; Fragebogen mit 12 Schritten |
 | Bauchgefühl | keine (zuletzt 61 nach 2.2) | **59,0** | ja | ja | Koffein-Stand wird mitgeschickt, die Zustimmung nennt ihn nicht (A17 offen); Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne Ablaufdatum |
 | Stilfaden (zweite Prüfung, `f6d1e87`) | 81 (alt, F1.2) | **67,3** (vorher 60,9 nach 2.0) | ja | ja | Datenschutz-Satz nennt die Fragebogen-Antworten nicht; Bezahlseiten-Foto „3 Tage“ gegen 7 Tage im Rezept; kein Freigabe-Lauf |
+| Entdeckerfuchs (zweite Prüfung, `cdf7298`) | keine nach 3.0 | **69,2** (vorher 69,4) | ja | ja | Menschen-Sperre weiter ohne Test; Knopf „Entdecken“ verdeckt weiter Inhalte; Gesprächsidee dreimal gleich |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
 Neue Muster: M20 Sperrfehler steht im Soll, aber kein Freigabe-Lauf (alle). M21 Bezahlseite auch im neuen Foto-Lauf ohne Preis; in der Ausführung „Bühne“ werden Gratis-Funktionen als Premium-Kacheln gezeigt (Spurenfrei). M22 Schwebender Knopf verdeckt weiter Inhalte (Entdeckerfuchs, Fangbuch), schwebende Pille bei Spurenfrei. M24 Angaben, die still mitgeschickt werden, fehlen in der Zustimmung (Bauchgefühl: Koffein), und Beispieldaten im Verlauf zeigen denselben Text bei allen Einträgen. M23 Höchste Stufe heißt weiter „Sicher erkannt“ direkt über einem Urteil mit Folgen (Fangbuch).
+
+Hinweis zur Methode: Ob ein Foto neuer ist als der Code, wird ab jetzt am Commit-Datum (`git log`) geprüft, nicht an der Datei-Zeit. Bei Bauchgefühl waren die Fotos danach älter als die letzte Code-Änderung; der Eintrag ist berichtigt, die Zahl bleibt.
 
 ## Als Nächstes
 
