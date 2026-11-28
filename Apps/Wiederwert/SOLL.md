@@ -2,6 +2,24 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B 12,5 + Soll 21,3)
 
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 50,0 von 100** (bisher: 55) · Teil A 20,0 (21 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 17,5 (14 von 32)
+
+Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. „Realistischer Verkaufspreis“ und „Preisvergleich der Marktplätze“ klingen nach Marktdaten, es ist eine KI-Schätzung; keine Sicherheitsstufe im Ergebnis.
+2. „Deine Daten bleiben auf deinem iPhone“ in Begrüßung und Profil (Fotos), A17 offen; Wochenabo 2,99 € angelegt.
+3. Knopf „Teil bewerten“ verdeckt „Alle Daten löschen“ und Abzeichen; vier eigene Soll-Punkte offen (P6, V3, F3, F5); Ergebnis nicht korrigierbar (A11 offen).
+
+
 Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Wiederwert“ und „Gruppenübergreifende Lehren“.
 Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
 
@@ -123,3 +141,9 @@ Wunsch an den Kern:
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 55 | Ausgangswert, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Kleinanzeigen kündigt einen eigenen Foto-Scanner für Wert und Nachfrage an: Vorsprung muss plattformübergreifend und bei Kleidung genauer sein (Marke, Zustand, Größe).
