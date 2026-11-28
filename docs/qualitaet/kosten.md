@@ -9,3 +9,4 @@
 | 2026-11-28 19:09 UTC | Konzept-Gegenlesen | 6 | 2.51 $ |
 | 2026-11-28 19:27 UTC | Konzept-Gegenlesen | 1 | 0.63 $ |
 | 2026-11-28 19:33 UTC | Konzept-Gegenlesen | 1 | 0.29 $ |
+| 2026-11-28 19:40 UTC | Konzept-Gegenlesen | 1 | 0.28 $ |
