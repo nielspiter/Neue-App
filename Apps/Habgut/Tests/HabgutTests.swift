@@ -71,9 +71,10 @@ final class HabgutTests: XCTestCase {
 
     func testValuablesRule() {
         XCTAssertTrue(Valuables.isValuable(category: .artCollectibles, flaggedByAI: false, unitHigh: 50))
-        XCTAssertTrue(Valuables.isValuable(category: .electronics, flaggedByAI: false, unitHigh: 1_500))
-        XCTAssertTrue(Valuables.isValuable(category: .furniture, flaggedByAI: true, unitHigh: 200))
-        XCTAssertFalse(Valuables.isValuable(category: .furniture, flaggedByAI: false, unitHigh: 900))
+        XCTAssertTrue(Valuables.isValuable(category: .kitchenware, flaggedByAI: true, unitHigh: 400))
+        // Teure Möbel und Technik sind keine Wertsachen im Sinne der Versicherung.
+        XCTAssertFalse(Valuables.isValuable(category: .electronics, flaggedByAI: false, unitHigh: 1_500))
+        XCTAssertFalse(Valuables.isValuable(category: .furniture, flaggedByAI: true, unitHigh: 2_000))
     }
 
     func testInsuranceCheck() {

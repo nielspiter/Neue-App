@@ -97,15 +97,17 @@ extension Item {
 }
 
 /// Wertsachen haben in der Hausratversicherung oft eine eigene, niedrigere Grenze.
+/// Wertsache ist eine Frage der Art (Schmuck, Uhren, Kunst, Antiquitäten, Sammlungen, Pelze), nicht des Preises:
+/// ein teures Sofa oder ein Laptop zählt nicht dazu und darf die Wertsachen-Grenze nicht scheinbar sprengen.
 enum Valuables {
-    /// Ab diesem Wert je Stück zählt die App einen Gegenstand sicherheitshalber als Wertsache.
-    static let highValueFrom = 1_000.0
     /// Ab diesem Wert je Stück lohnt sich ein Beleg-Foto besonders.
     static let receiptWorthFrom = 250.0
 
     static func isValuable(category: ItemCategory, flaggedByAI: Bool, unitHigh: Double) -> Bool {
         if category == .jewelryWatches || category == .artCollectibles { return true }
-        return flaggedByAI || unitHigh > highValueFrom
+        // Die KI markiert nur echte Wertsachen-Arten (z. B. Pelz, Silberbesteck); Möbel und Technik nie.
+        let neverValuables: Set<ItemCategory> = [.furniture, .electronics, .appliance]
+        return flaggedByAI && !neverValuables.contains(category)
     }
 }
 

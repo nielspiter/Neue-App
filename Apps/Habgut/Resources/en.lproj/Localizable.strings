@@ -217,7 +217,7 @@
 "check.valuables.limit" = "Common limit (20 percent of the sum)";
 "check.valuables.over" = "Your valuables are above the common limit. Check your policy for jewellery, watches and art.";
 "check.valuables.ok" = "Your valuables are below the common limit.";
-"check.valuables.footer" = "Habgut counts jewellery, watches, art, collections and items over €1,000 as valuables. They often have their own limit, frequently 20% of the sum insured.";
+"check.valuables.footer" = "Habgut counts jewellery, watches, art, antiques, collections and furs as valuables, not expensive furniture or electronics. They often have their own limit, frequently 20% of the sum insured.";
 "claim.open" = "Claim: create list";
 "claim.open.footer" = "Tap the affected items to get a claim list for your insurer and a list for the police.";
 "claim.title" = "Claim";

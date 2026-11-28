@@ -217,7 +217,7 @@
 "check.valuables.limit" = "Übliche Grenze (20 Prozent der Summe)";
 "check.valuables.over" = "Deine Wertsachen liegen über der üblichen Grenze. Schau im Vertrag nach, wie viel für Schmuck, Uhren und Kunst gilt.";
 "check.valuables.ok" = "Deine Wertsachen liegen unter der üblichen Grenze.";
-"check.valuables.footer" = "Als Wertsachen zählt Habgut Schmuck, Uhren, Kunst, Sammlungen und Stücke über 1.000 €. Für Wertsachen gilt oft eine eigene Grenze, häufig 20 % der Versicherungssumme.";
+"check.valuables.footer" = "Als Wertsachen zählt Habgut Schmuck, Uhren, Kunst, Antiquitäten, Sammlungen und Pelze, nicht teure Möbel oder Technik. Für Wertsachen gilt oft eine eigene Grenze, häufig 20 % der Versicherungssumme.";
 "claim.open" = "Schadensfall: Liste erstellen";
 "claim.open.footer" = "Betroffene Stücke antippen, fertig ist die Schadensliste für den Versicherer und die Liste für die Polizei.";
 "claim.title" = "Schadensfall";

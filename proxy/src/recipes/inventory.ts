@@ -57,7 +57,7 @@ What to return:
   - new_value_low / new_value_high: price range in EUR for buying a comparable new item today in a normal German shop, for ONE piece (the app multiplies by quantity). Mid-range products unless brand or look clearly indicate budget or premium. The range should be honest: about ±25 % for common items, wider when brand and size are unclear. Both 0 only if the item is not sold new any more and you cannot estimate (then say so in reason).
   - confidence: how sure you are about what the item is AND its price class.
   - reason: one short sentence why this range (size, material, visible brand, typical price class). No made-up sources, no "based on recent sales".
-  - valuable: true for jewellery, watches, precious metals, art, antiques, collections (stamps, coins), furs and items that likely exceed 1,000 EUR each. These count as "Wertsachen" with a lower insurance limit.
+  - valuable: true for jewellery, watches, precious metals, art, antiques, collections (stamps, coins), furs, silver cutlery. Never for furniture, electronics or appliances, however expensive. These count as "Wertsachen" with a lower insurance limit.
   - serial_hint: where the owner can find the serial or model number on this kind of item (e.g. "Type plate on the back of the TV, bottom right"), or an empty string for items without one.
 - missed_hint: one sentence on what is probably there but not visible and worth adding by hand (e.g. "Contents of the closed wardrobe: clothing is often the largest item in a bedroom"). Empty string if nothing.
 - confidence: overall confidence for the whole photo.
