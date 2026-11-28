@@ -75,6 +75,12 @@ enum Wardrobe {
         return garments.first { $0.name.lowercased() == key }
     }
 
+    /// Schon bekanntes Teil: zuerst über die Wiedererkennung der KI, sonst über den gleichen Namen.
+    static func match(_ item: DetectedItem, in garments: [Garment]) -> Garment? {
+        if !item.ownedMatch.isEmpty, let found = owned(item.ownedMatch, in: garments) { return found }
+        return owned(item.name, in: garments)
+    }
+
     /// Beispiel-Schrank für Bildschirmfotos (`-seedDemo YES`).
     static func seedDemo(context: ModelContext, badges: BadgeStore) {
         guard ((try? context.fetchCount(FetchDescriptor<Garment>())) ?? 0) == 0 else { return }
@@ -92,10 +98,10 @@ enum Wardrobe {
         add(de ? "Weiße Oxford-Bluse" : "White oxford shirt", .top, de ? "Weiß" : "White", "#F4F1EA", 3, .light, [.work, .casual, .date], price: 39, wears: 24, lastDays: 3, addedDays: 200)
         add(de ? "Feinstrick-Pullover Salbei" : "Sage fine-knit jumper", .top, de ? "Salbei" : "Sage", "#9CAF88", 3, .medium, [.work, .casual], price: 59, wears: 9, lastDays: 6, addedDays: 120)
         add(de ? "Gestreiftes Langarmshirt" : "Striped long-sleeve tee", .top, de ? "Marine/Weiß" : "Navy/white", "#2B3A55", 2, .light, [.casual, .outdoor], price: 25, wears: 31, lastDays: 1.5, addedDays: 300)
-        add(de ? "Bordeaux-Seidentop" : "Burgundy silk top", .top, "Bordeaux", "#6E1F33", 4, .light, [.date, .festive], price: 79, wears: 2, lastDays: 48, addedDays: 160)
+        add(de ? "Bordeaux-Seidentop" : "Burgundy silk top", .top, "Bordeaux", "#6E1F33", 4, .light, [.date, .festive], price: 79, wears: 2, lastDays: 120, addedDays: 160)
         add(de ? "Dunkle Straight-Jeans" : "Dark straight jeans", .bottom, de ? "Dunkelblau" : "Dark blue", "#1F2A44", 2, .medium, [.casual, .date, .outdoor], price: 89, wears: 46, lastDays: 1.5, addedDays: 400)
         add(de ? "Camel-Stoffhose" : "Camel trousers", .bottom, "Camel", "#B8875A", 4, .medium, [.work, .date], price: 69, wears: 11, lastDays: 6, addedDays: 150)
-        add(de ? "Schwarzes Midikleid" : "Black midi dress", .dress, de ? "Schwarz" : "Black", "#1B1B1D", 4, .light, [.festive, .date, .work], price: 95, wears: 5, lastDays: 35, addedDays: 220)
+        add(de ? "Schwarzes Midikleid" : "Black midi dress", .dress, de ? "Schwarz" : "Black", "#1B1B1D", 4, .light, [.festive, .date, .work], price: 95, wears: 5, lastDays: 95, addedDays: 220)
         add(de ? "Weiße Leder-Sneaker" : "White leather sneakers", .shoes, de ? "Weiß" : "White", "#F2F2F0", 2, .medium, [.casual, .work, .date], price: 110, wears: 58, lastDays: 1.5, addedDays: 380)
         add(de ? "Braune Loafer" : "Brown loafers", .shoes, de ? "Braun" : "Brown", "#5A3A25", 4, .medium, [.work, .date, .festive], price: 129, wears: 14, lastDays: 6, addedDays: 210)
         add(de ? "Wollmantel Anthrazit" : "Charcoal wool coat", .outerwear, de ? "Anthrazit" : "Charcoal", "#3A3B3F", 4, .warm, [.work, .date, .festive], price: 189, wears: 22, lastDays: 6, addedDays: 330)
@@ -108,11 +114,8 @@ enum Wardrobe {
         if let url = Bundle.main.url(forResource: "DemoOutfit", withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let demo = try? JSONDecoder().decode(OutfitAnalysis.self, from: data) {
-            let scores = [82, 74, 88]
-            for (index, score) in scores.enumerated() {
-                var analysis = demo
-                analysis.rating.score = score
-                let look = Look(analysis: analysis, occasion: index == 1 ? .work : .casual, isPiece: false, photo: nil)
+            for index in 0..<3 {
+                let look = Look(analysis: demo, occasion: index == 1 ? .work : .casual, isPiece: false, photo: nil)
                 look.date = now.addingTimeInterval(-Double(index * 2 + 1) * day)
                 context.insert(look)
             }

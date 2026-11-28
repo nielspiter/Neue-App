@@ -17,7 +17,8 @@ Fehlkäufe machen wollen.
 | Bildsprache | Nähte (gestrichelte Linien), Stoff-Farbtupfer, Bewertung als Faden mit Knoten |
 
 ## Eigener Nutzen
-- **Outfit-Check:** Stil-Note 0–100 und drei „Fäden“: Farben, Stimmigkeit, Anlass. Was schon passt, kleine
+- **Outfit-Rückmeldung (ohne Note):** drei „Fäden“ Farben, Stimmigkeit, Anlass mit je einer Stufe (sehr stimmig /
+  passt / ausbaufähig) und einem „weil …“. Was schon passt, kleine
   Tausch-Vorschläge („statt Sneaker → Braune Loafer“), Pflege-Tipp. Zusatzfoto für die Schuhe.
 - **Kleiderschrank aus Fotos:** erkannte Teile (Kategorie, Farbe, Material, wie schick, wie warm, Anlässe) wandern mit
   einem Tipp in den Schrank. Einzelteile lassen sich auch allein fotografieren (Zusatzfoto: Etikett).
@@ -25,10 +26,12 @@ Fehlkäufe machen wollen.
   Zusätzlich rechnet die App selbst (ohne Internet) jeden Morgen drei Vorschläge aus.
 - **„Heute anziehen“ nach Anlass:** Anlass (Alltag, Arbeit, Verabredung, Sport, Feier, Draußen) und Wetter (kalt,
   mild, warm) wählen. Der Planer achtet auf Farb-Harmonie, wie schick, Wärme, nicht zweimal hintereinander dasselbe,
-  und weckt bevorzugt „Schläfer“ (30 Tage nicht getragen). „Trage ich heute“ zählt die Teile mit.
+  und weckt bevorzugt „Schläfer“ (90 Tage nicht getragen). Fehlt etwas, steht es als Lücke da, nie als Kauftipp. „Trage ich heute“ zählt die Teile mit.
 - **Kosten pro Tragen:** Kaufpreis eintragen, die App rechnet Kosten pro Tragen, das 30-mal-Ziel und „noch N-mal
   tragen bis höchstens 2 € pro Tragen“. Bilanz mit Schrankwert, Anteil genutzter Teile, Schläfern und Lieblingen.
-- Jeder Faden mit kurzem „weil …“ und Sicherheitsstufe (gut / teilweise erkennbar / unsicher).
+- Jedes erkannte Teil mit Sicherheitsstufe; schon bekannte Teile erkennt die KI wieder und zählt sie nur als getragen.
+- Teile ohne Foto eintragen (kostet keinen Check), Doppelte zusammenlegen.
+- Sicherung als Datei und Einlesen auf einem neuen iPhone (frei).
 - Schrank jederzeit als Tabelle teilen (frei, auch ohne Abo).
 - Fahrplan (erster Look, Schrank füllen, erste Kombi, Preise, Schläfer wecken, 7 Tage Serie), acht Abzeichen,
   Morgen-Erinnerung um 7:15.

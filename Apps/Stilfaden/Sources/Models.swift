@@ -32,20 +32,61 @@ struct DetectedItem: Codable, Equatable, Hashable {
     var formality: Int
     var warmth: String
     var occasions: [String]
+    /// "sure" / "medium" / "unsure": wie sicher Art und Farbe erkannt sind.
+    var confidence: String
+    /// Name eines eigenen Teils, wenn die KI es wiedererkannt hat, sonst leer.
+    var ownedMatch: String
 
     enum CodingKeys: String, CodingKey {
         case name, category, colorName = "color_name", colorHex = "color_hex", pattern, material, formality, warmth, occasions
+        case confidence, ownedMatch = "owned_match"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        category = try c.decode(String.self, forKey: .category)
+        colorName = try c.decode(String.self, forKey: .colorName)
+        colorHex = try c.decode(String.self, forKey: .colorHex)
+        pattern = try c.decodeIfPresent(String.self, forKey: .pattern) ?? "plain"
+        material = try c.decodeIfPresent(String.self, forKey: .material) ?? ""
+        formality = try c.decodeIfPresent(Int.self, forKey: .formality) ?? 3
+        warmth = try c.decodeIfPresent(String.self, forKey: .warmth) ?? "medium"
+        occasions = try c.decodeIfPresent([String].self, forKey: .occasions) ?? []
+        confidence = try c.decodeIfPresent(String.self, forKey: .confidence) ?? "medium"
+        ownedMatch = try c.decodeIfPresent(String.self, forKey: .ownedMatch) ?? ""
     }
 
     var garmentCategory: GarmentCategory { GarmentCategory(rawValue: category) ?? .accessory }
 }
 
+/// Stufe je Aspekt, bewusst ohne Zahl (keine Note für ein Foto mit einem Menschen darauf).
+enum Level: String, Codable {
+    case strong, good, improve
+
+    var title: String {
+        switch self {
+        case .strong: return T("level.strong")
+        case .good: return T("level.good")
+        case .improve: return T("level.improve")
+        }
+    }
+
+    /// Position des Knotens auf dem Faden.
+    var position: Double {
+        switch self {
+        case .strong: return 1
+        case .good: return 0.66
+        case .improve: return 0.33
+        }
+    }
+}
+
 struct OutfitRating: Codable, Equatable {
-    var score: Int
     var verdict: String
-    var colors: Int
-    var coherence: Int
-    var occasionMatch: Int
+    var colors: Level
+    var coherence: Level
+    var occasionMatch: Level
     var colorsWhy: String
     var coherenceWhy: String
     var occasionWhy: String
@@ -53,19 +94,17 @@ struct OutfitRating: Codable, Equatable {
     var summary: String
 
     enum CodingKeys: String, CodingKey {
-        case score, verdict, colors, coherence, occasionMatch = "occasion_match", summary, confidence
+        case verdict, colors, coherence, occasionMatch = "occasion_match", summary, confidence
         case colorsWhy = "colors_why", coherenceWhy = "coherence_why", occasionWhy = "occasion_why"
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        score = try c.decode(Int.self, forKey: .score)
         verdict = try c.decode(String.self, forKey: .verdict)
-        colors = try c.decode(Int.self, forKey: .colors)
-        coherence = try c.decode(Int.self, forKey: .coherence)
-        occasionMatch = try c.decode(Int.self, forKey: .occasionMatch)
+        colors = (try? c.decode(Level.self, forKey: .colors)) ?? .good
+        coherence = (try? c.decode(Level.self, forKey: .coherence)) ?? .good
+        occasionMatch = (try? c.decode(Level.self, forKey: .occasionMatch)) ?? .good
         summary = try c.decode(String.self, forKey: .summary)
-        // Ältere gespeicherte Looks haben diese Felder noch nicht.
         colorsWhy = try c.decodeIfPresent(String.self, forKey: .colorsWhy) ?? ""
         coherenceWhy = try c.decodeIfPresent(String.self, forKey: .coherenceWhy) ?? ""
         occasionWhy = try c.decodeIfPresent(String.self, forKey: .occasionWhy) ?? ""
@@ -271,7 +310,6 @@ final class Garment {
 @Model
 final class Look {
     var date: Date = Date()
-    var score: Int = 0
     var verdict: String = ""
     var occasionRaw: String = "casual"
     var isPiece: Bool = false
@@ -279,7 +317,6 @@ final class Look {
     @Attribute(.externalStorage) var photo: Data?
 
     init(analysis: OutfitAnalysis, occasion: Occasion, isPiece: Bool, photo: Data?) {
-        self.score = analysis.rating.score
         self.verdict = analysis.rating.verdict
         self.occasionRaw = occasion.rawValue
         self.isPiece = isPiece

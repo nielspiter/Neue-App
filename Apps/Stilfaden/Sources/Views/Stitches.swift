@@ -96,11 +96,11 @@ struct GarmentArt: View {
     }
 }
 
-/// Bewertung als Faden mit Knoten (0 bis 10).
+/// Rückmeldung als Faden mit Knoten: drei Stufen, bewusst ohne Zahl.
 struct ThreadMeter: View {
     @Environment(\.theme) private var theme
     let title: String
-    let value: Int
+    let value: Level
     let systemImage: String
     var why: String = ""
     @State private var shown: Double = 0
@@ -110,7 +110,8 @@ struct ThreadMeter: View {
             HStack {
                 Label(title, systemImage: systemImage).font(theme.font(.subheadline, weight: .semibold))
                 Spacer()
-                Text("\(value)/10").font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
+                Text(value.title).font(theme.font(.subheadline, weight: .bold))
+                    .foregroundStyle(value == .improve ? theme.accentSecondary : theme.accent)
             }
             GeometryReader { geo in
                 let x = geo.size.width * shown
@@ -130,8 +131,8 @@ struct ThreadMeter: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title): \(value) / 10. \(why)")
-        .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.8).delay(0.15)) { shown = Double(min(max(value, 0), 10)) / 10 } }
+        .accessibilityLabel("\(title): \(value.title). \(why)")
+        .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.8).delay(0.15)) { shown = value.position } }
     }
 }
 

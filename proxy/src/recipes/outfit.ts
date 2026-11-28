@@ -1,6 +1,7 @@
 import { arr, bool, int, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
 
 export const CATEGORIES = ["top", "bottom", "dress", "outerwear", "shoes", "bag", "accessory"] as const;
+export const LEVELS = ["strong", "good", "improve"] as const;
 export const OCCASIONS = ["casual", "work", "date", "sport", "festive", "outdoor"] as const;
 
 /**
@@ -24,15 +25,16 @@ export const recipe: AnalysisRecipe = {
         formality: int,
         warmth: oneOf("light", "medium", "warm"),
         occasions: arr(oneOf(...OCCASIONS)),
+        confidence: oneOf("sure", "medium", "unsure"),
+        owned_match: str,
       }),
     ),
     detected_occasion: oneOf(...OCCASIONS),
     rating: obj({
-      score: int,
       verdict: str,
-      colors: int,
-      coherence: int,
-      occasion_match: int,
+      colors: oneOf(...LEVELS),
+      coherence: oneOf(...LEVELS),
+      occasion_match: oneOf(...LEVELS),
       colors_why: str,
       coherence_why: str,
       occasion_why: str,
@@ -50,10 +52,13 @@ export const recipe: AnalysisRecipe = {
 STRICT RULE: You judge ONLY the clothes: colours, patterns, materials, how the pieces go together and whether they suit the occasion. Never comment on the person's body, weight, figure, face, skin, hair, age or attractiveness, not even positively. Do not use words like "slimming", "flattering for your figure" or "hides". If a person is visible, ignore everything except the clothing.
 
 What to return:
-- is_clothing: false if no clothing, shoes or bag is visible. Then return empty lists, score 0, empty strings and explain in note.
-- items: every clearly visible piece (in "piece" mode usually exactly one). name: short and concrete, e.g. "Navy wool blazer", without brand unless a logo is clearly readable. category: one of ${CATEGORIES.join(", ")} (jumpsuits count as dress). color_name: one or two words. color_hex: the main colour as "#RRGGBB". formality: 1 (sportswear) to 5 (black tie). warmth: how warm the piece is to wear. occasions: 1 to 3 occasions this piece fits.
+- is_clothing: false if no clothing, shoes or bag is visible. Then return empty lists, empty strings, "improve" for the levels and explain in note with a tip (e.g. step back so the whole outfit is visible, more light). A photo that shows only a face is not an outfit.
+- items: every clearly visible piece (in "piece" mode usually exactly one). name: short and concrete, e.g. "Navy blazer", without brand unless a logo is clearly readable. category: one of ${CATEGORIES.join(", ")} (jumpsuits count as dress). color_name: one or two words. color_hex: the main colour as "#RRGGBB". formality: 1 (sportswear) to 5 (black tie). warmth: how warm the piece is to wear. occasions: 1 to 3 occasions this piece fits.
 - detected_occasion: the occasion the outfit fits best.
-- rating (all 0 to 10 except score): colors = colour harmony; coherence = whether style, formality and materials go together; occasion_match = fit for the user's occasion if given, otherwise for detected_occasion. score 0 to 100 overall. Be honest but kind: an ordinary, well-matched everyday outfit is around 70; reserve 90+ for outfits that are clearly well put together. In "piece" mode, score means how versatile the piece is and how well it fits the user's wardrobe and style.
+- rating: never give a number or grade, only a level per aspect: "strong", "good" or "improve". colors = colour harmony; coherence = whether style, formality and materials go together; occasion_match = fit for the user's occasion if given, otherwise for detected_occasion. Be honest but kind. In "piece" mode, judge how versatile the piece is and how well it fits the user's wardrobe and style.
+- items[].confidence: "sure" if type and colour are clearly visible, "medium" if partly hidden or the light is poor, "unsure" if you had to guess.
+- items[].material: only if a care label is readable in the photos, otherwise an empty string. Never guess brand or material from looks.
+- items[].owned_match: if the user sent a wardrobe list and this item is very likely the same piece as one in the list (same type, colour and details), copy that owned name exactly; otherwise an empty string. Do not match merely similar pieces.
 - colors_why, coherence_why, occasion_why: one short sentence each that names the concrete pieces behind that rating ("because ...").
 - confidence: "high" only if all pieces are clearly visible in good light; "medium" if some are cropped, dark or small; "low" if you had to guess. Never claim more than the photo shows.
 - verdict: a short headline of at most 6 words.
@@ -61,7 +66,7 @@ What to return:
 - strengths: 2 or 3 concrete things that work.
 - improvements: 1 to 3 small, practical changes. swap_from is the visible piece to change (or an empty string to add something), swap_to the replacement. Prefer pieces from the user's wardrobe list when one fits, and then use its name exactly.
 - pairings: 2 to 4 combinations. If the user sent a wardrobe list, combine the photographed pieces ONLY with pieces from that list, and copy owned_piece exactly as written there. Without a list, suggest common basics and set owned_piece to the basic's name.
-- care_tip: one short sentence on caring for the main material, or an empty string.
+- care_tip: one short sentence on caring for this kind of garment, or an empty string.
 - note: one short sentence on what made the assessment uncertain (light, crop, blur), or an empty string.
 
 Respect the user's preferred style but do not force it. Never recommend buying something specific from a brand or shop. Write all text in ${languageName(language)}.`,

@@ -50,10 +50,10 @@ enum WearMath {
         return value
     }
 
-    /// Ein "Schläfer": seit 30 Tagen nicht getragen (oder nie, und schon zwei Wochen im Schrank).
+    /// Ein "Schläfer": seit 90 Tagen nicht getragen (oder nie, und schon zwei Wochen im Schrank).
     static func isSleeper(lastWorn: Date?, addedAt: Date, now: Date = .now) -> Bool {
         let day: TimeInterval = 86_400
-        if let lastWorn { return now.timeIntervalSince(lastWorn) >= 30 * day }
+        if let lastWorn { return now.timeIntervalSince(lastWorn) >= 90 * day }
         return now.timeIntervalSince(addedAt) >= 14 * day
     }
 }

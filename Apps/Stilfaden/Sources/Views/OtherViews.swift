@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import SwiftData
 import PhotoCore
 
@@ -150,6 +151,12 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage("stilfaden.reminder") private var reminder = false
+    @Query private var garments: [Garment]
+    @Query private var events: [WearEvent]
+    @State private var exportDoc: BackupDocument?
+    @State private var showExport = false
+    @State private var showImport = false
+    @State private var backupMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -173,9 +180,43 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("profile.privacy"))
                 }
+                Section {
+                    Button { makeBackup() } label: { Label(T("backup.save"), systemImage: "externaldrive.badge.plus") }
+                    Button { showImport = true } label: { Label(T("backup.load"), systemImage: "externaldrive.badge.checkmark") }
+                    if let backupMessage {
+                        Text(backupMessage).font(.footnote).foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text(T("backup.header"))
+                } footer: {
+                    Text(T("backup.footer"))
+                }
             }
             .navigationTitle(T("tab.profile"))
+            .fileExporter(isPresented: $showExport, document: exportDoc, contentType: .json,
+                          defaultFilename: "Stilfaden-Sicherung") { result in
+                if case .success = result { backupMessage = T("backup.saved", garments.count) }
+            }
+            .fileImporter(isPresented: $showImport, allowedContentTypes: [.json]) { result in
+                guard case .success(let url) = result else { return }
+                let access = url.startAccessingSecurityScopedResource()
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url), let backup = try? ClosetBackup.decode(data) {
+                    let added = ClosetBackup.restore(backup, context: context)
+                    Wardrobe.evaluate(context: context, badges: badges)
+                    backupMessage = T("backup.loaded", added)
+                } else {
+                    backupMessage = T("backup.failed")
+                }
+            }
         }
+    }
+
+    private func makeBackup() {
+        let backup = ClosetBackup(garments: garments, events: events)
+        guard let data = try? ClosetBackup.encoder().encode(backup) else { return }
+        exportDoc = BackupDocument(data: data)
+        showExport = true
     }
 
     private func deleteAll() {

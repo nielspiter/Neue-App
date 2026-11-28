@@ -76,19 +76,11 @@ struct OutfitResultView: View {
                 .frame(height: 320)
                 .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                 .stitched(.white, inset: 8)
-            ZStack {
-                Circle().fill(.regularMaterial)
-                ProgressRing(progress: Double(analysis.rating.score) / 100, lineWidth: 8)
-                    .padding(6)
-                VStack(spacing: 0) {
-                    CountUp(Double(analysis.rating.score), font: .system(size: 30, weight: .bold, design: theme.fontDesign))
-                    Text(isPiece ? T("result.score.piece") : T("result.score")).font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
-                }
-            }
-            .frame(width: 100, height: 100)
-            .padding(14)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("result.score.a11y", analysis.rating.score))
+            Label(isPiece ? T("result.badge.piece") : T("result.badge"), systemImage: "hanger")
+                .font(theme.font(.footnote, weight: .semibold))
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .background(.regularMaterial, in: Capsule())
+                .padding(16)
         }
         .padding(.top, 4)
     }
@@ -99,7 +91,8 @@ struct OutfitResultView: View {
             Card(padding: 14) {
                 VStack(spacing: 12) {
                     ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, item in
-                        let owned = Wardrobe.owned(item.name, in: garments) != nil
+                        let match = Wardrobe.match(item, in: garments)
+                        let owned = match != nil
                         Button {
                             guard !saved else { return }
                             Haptics.tick()
@@ -109,8 +102,11 @@ struct OutfitResultView: View {
                                 Swatch(hex: item.colorHex, category: item.garmentCategory, size: 40)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.name).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
-                                    Text(owned ? T("result.piece.owned") : "\(item.garmentCategory.title) · \(item.colorName)")
+                                    Text(match.map { T("result.piece.owned", $0.name) } ?? "\(item.garmentCategory.title) · \(item.colorName)")
                                         .font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    Label(confidenceText(item.confidence), systemImage: item.confidence == "unsure" ? "questionmark.circle" : "scope")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(item.confidence == "unsure" ? Color.orange : theme.accent.opacity(0.8))
                                 }
                                 Spacer()
                                 Image(systemName: selected.contains(index) ? "checkmark.circle.fill" : "circle")
@@ -151,11 +147,19 @@ struct OutfitResultView: View {
         .background(.bar)
     }
 
+    private func confidenceText(_ value: String) -> String {
+        switch value {
+        case "sure": return T("item.conf.sure")
+        case "unsure": return T("item.conf.unsure")
+        default: return T("item.conf.medium")
+        }
+    }
+
     /// Neue Teile sind vorausgewählt, vorhandene nicht.
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        selected = Set(analysis.items.indices.filter { Wardrobe.owned(analysis.items[$0].name, in: garments) == nil })
+        selected = Set(analysis.items.indices.filter { Wardrobe.match(analysis.items[$0], in: garments) == nil })
     }
 
     private func save() {
@@ -163,7 +167,7 @@ struct OutfitResultView: View {
         let thumb = image.preparingThumbnail(of: CGSize(width: 480, height: 640))?.jpegData(compressionQuality: 0.75)
         var worn: [Garment] = []
         for (index, item) in analysis.items.enumerated() {
-            if let existing = Wardrobe.owned(item.name, in: garments) {
+            if let existing = Wardrobe.match(item, in: garments) {
                 if !isPiece { worn.append(existing) }
                 continue
             }
@@ -317,7 +321,6 @@ struct LookDetailView: View {
                         .stitched(.white, inset: 8)
                 }
                 HStack {
-                    InfoPill(T("look.score", look.score), systemImage: "star.fill", tint: theme.accent)
                     InfoPill(look.occasion.title, systemImage: look.occasion.symbol, tint: theme.accentSecondary)
                 }
                 if let analysis = look.analysis {

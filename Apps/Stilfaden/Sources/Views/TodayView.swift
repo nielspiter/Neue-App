@@ -104,7 +104,7 @@ struct TodayView: View {
             SectionHeader(T("today.suggestions"), trailing: "\(min(page + 1, suggestions.count))/\(suggestions.count)")
             TabView(selection: $page) {
                 ForEach(Array(suggestions.enumerated()), id: \.element.id) { index, suggestion in
-                    SuggestionCard(suggestion: suggestion, garments: garments, isWorn: wornID == suggestion.id) {
+                    SuggestionCard(suggestion: suggestion, garments: garments, weather: weather, isWorn: wornID == suggestion.id) {
                         wear(suggestion)
                     }
                     .padding(.horizontal, 2)
@@ -186,6 +186,7 @@ struct SuggestionCard: View {
     @Environment(\.theme) private var theme
     let suggestion: OutfitSuggestion
     let garments: [Garment]
+    let weather: Weather
     let isWorn: Bool
     let onWear: () -> Void
 
@@ -196,7 +197,7 @@ struct SuggestionCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text(T("today.match", suggestion.percent))
+                Text(matchText)
                     .font(theme.heading(.title2))
                     .foregroundStyle(theme.accent)
                 Spacer()
@@ -216,6 +217,11 @@ struct SuggestionCard: View {
                         Spacer(minLength: 0)
                     }
                 }
+            }
+            ForEach(gaps, id: \.self) { gap in
+                Label(gap, systemImage: "circle.dashed")
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
             }
             if !suggestion.reasons.isEmpty {
                 FlowLayout(spacing: 6) {
@@ -241,6 +247,18 @@ struct SuggestionCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .cardSurface()
         .stitched()
+    }
+
+    private var matchText: String {
+        suggestion.score >= 0.8 ? T("today.match.strong") : suggestion.score >= 0.65 ? T("today.match.good") : T("today.match.ok")
+    }
+
+    /// Was im Schrank fehlt, damit die Kombi rund wird (als Lücke, nie als Kauftipp).
+    private var gaps: [String] {
+        var out: [String] = []
+        if !suggestion.pieces.contains(where: { $0.category == .shoes }) { out.append(T("today.gap.shoes")) }
+        if weather == .cold && !suggestion.pieces.contains(where: { $0.category == .outerwear }) { out.append(T("today.gap.coat")) }
+        return out
     }
 
     private func detail(_ garment: Garment) -> String {
@@ -288,10 +306,10 @@ struct LookTile: View {
                 }
                 .frame(width: 112, height: 148)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                Text("\(look.score)")
-                    .font(theme.font(.headline, weight: .bold)).monospacedDigit()
+                Image(systemName: look.occasion.symbol)
+                    .font(.footnote.weight(.bold))
                     .foregroundStyle(theme.accent)
-                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(.regularMaterial, in: Capsule())
                     .padding(8)
             }

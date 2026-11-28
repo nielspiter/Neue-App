@@ -15,7 +15,9 @@ final class StilfadenTests: XCTestCase {
         XCTAssertTrue(analysis.isUsable)
         XCTAssertEqual(analysis.items.count, 4)
         XCTAssertEqual(analysis.items[0].garmentCategory, .outerwear)
-        XCTAssertEqual(analysis.rating.score, 82)
+        XCTAssertEqual(analysis.rating.colors, .strong)
+        XCTAssertFalse(analysis.rating.colorsWhy.isEmpty)
+        XCTAssertEqual(analysis.items[2].ownedMatch, "Dunkle Straight-Jeans")
     }
 
     func testColorHarmony() {
@@ -38,7 +40,8 @@ final class StilfadenTests: XCTestCase {
 
     func testSleeper() {
         let now = Date()
-        XCTAssertTrue(WearMath.isSleeper(lastWorn: now.addingTimeInterval(-40 * 86_400), addedAt: now, now: now))
+        XCTAssertTrue(WearMath.isSleeper(lastWorn: now.addingTimeInterval(-100 * 86_400), addedAt: now, now: now))
+        XCTAssertFalse(WearMath.isSleeper(lastWorn: now.addingTimeInterval(-40 * 86_400), addedAt: now, now: now))
         XCTAssertFalse(WearMath.isSleeper(lastWorn: now.addingTimeInterval(-3 * 86_400), addedAt: now, now: now))
         XCTAssertFalse(WearMath.isSleeper(lastWorn: nil, addedAt: now.addingTimeInterval(-2 * 86_400), now: now), "neu im Schrank")
     }
@@ -109,5 +112,19 @@ final class StilfadenTests: XCTestCase {
             XCTAssertNotEqual(T(shade.key), shade.key, "Farbname fehlt: \(shade.key)")
             XCTAssertNotNil(ColorHarmony.hsb(hex: shade.hex))
         }
+    }
+
+    func testBackupRoundTripAndNoDuplicates() throws {
+        let id = UUID()
+        let piece = ClosetBackup.Piece(uid: id, name: "Jeans", category: "bottom", colorName: "Blau", colorHex: "#1F2A44",
+                                       pattern: "plain", material: "", formality: 2, warmth: "medium", occasions: "casual",
+                                       price: 80, wearCount: 12, lastWorn: nil, addedAt: Date(timeIntervalSince1970: 1_700_000_000))
+        let backup = ClosetBackup(createdAt: Date(timeIntervalSince1970: 1_700_000_000), pieces: [piece], worn: [])
+        let data = try ClosetBackup.encoder().encode(backup)
+        let back = try ClosetBackup.decode(data)
+        XCTAssertEqual(back, backup)
+        XCTAssertEqual(ClosetBackup.newPieces(back, existing: [id]).count, 0)
+        XCTAssertEqual(ClosetBackup.newPieces(back, existing: []).count, 1)
+        XCTAssertThrowsError(try ClosetBackup.decode(Data("{\"app\":\"andere\"}".utf8)))
     }
 }

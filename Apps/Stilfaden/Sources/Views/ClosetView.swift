@@ -163,6 +163,7 @@ struct GarmentDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
     @Bindable var garment: Garment
+    @Query private var allGarments: [Garment]
     @State private var priceText = ""
     @State private var confirmDelete = false
     @FocusState private var priceFocused: Bool
@@ -247,7 +248,19 @@ struct GarmentDetailView: View {
             }
 
             Section {
+                let others = allGarments.filter { $0.uid != garment.uid && $0.category == garment.category }
+                if !others.isEmpty {
+                    Menu {
+                        ForEach(others, id: \.uid) { other in
+                            Button(other.name) { merge(into: other) }
+                        }
+                    } label: {
+                        Label(T("detail.merge"), systemImage: "arrow.triangle.merge")
+                    }
+                }
                 Button(T("detail.delete"), role: .destructive) { confirmDelete = true }
+            } footer: {
+                Text(T("detail.merge.footer"))
             }
         }
         .scrollContentBackground(.hidden)
@@ -269,6 +282,23 @@ struct GarmentDetailView: View {
                 dismiss()
             }
         }
+    }
+
+    /// Doppelt erkanntes Teil zusammenlegen: Tragetage zusammenzählen, Preis und Foto übernehmen, wo sie fehlen.
+    private func merge(into target: Garment) {
+        target.wearCount += garment.wearCount
+        if let last = garment.lastWorn, last > (target.lastWorn ?? .distantPast) { target.lastWorn = last }
+        if target.price == nil { target.price = garment.price }
+        if target.photo == nil { target.photo = garment.photo }
+        target.addedAt = min(target.addedAt, garment.addedAt)
+        let oldID = garment.uid.uuidString, newID = target.uid.uuidString
+        for event in (try? context.fetch(FetchDescriptor<WearEvent>())) ?? [] where event.garmentIDsRaw.contains(oldID) {
+            event.garmentIDsRaw = event.garmentIDsRaw.replacingOccurrences(of: oldID, with: newID)
+        }
+        context.delete(garment)
+        try? context.save()
+        Haptics.success()
+        dismiss()
     }
 
     private var wornToday: Bool { garment.lastWorn.map(Calendar.current.isDateInToday) ?? false }
