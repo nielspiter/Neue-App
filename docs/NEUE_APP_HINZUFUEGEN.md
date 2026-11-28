@@ -134,6 +134,9 @@ Diese Punkte gelten ohne Änderung an der App für alle Apps:
   „Trotzdem auswerten“). Abschalten: `ScanFlowConfig(checksPhotoQuality: false)`.
 - **Gleiche Fotos, gleiches Ergebnis (A9):** Ergebnisse werden je Foto 14 Tage auf dem iPhone gespeichert; ein
   gespeichertes Ergebnis kostet keine Gratis-Auswertung. Der Proxy verlangt von jedem Rezept gleichbleibende Antworten.
+- Kontrollfotos und andere Abläufe, die nie etwas kosten sollen: `ScanFlowConfig(isFreeOfCharge: true)` (startet auch
+  ohne Abo und nach verbrauchten Gratis-Auswertungen, zählt nicht mit).
+- Vorhandene Bilder statt Kamera: `ScanFlowView(config:, presetImages: [bild], …)` (Standbild aus Video, altes Foto).
 - Kein künstliches Warten mehr bei der Auswertung; der Fragebogen speichert nach jeder Frage.
 
 Diese Bausteine muss jede App selbst einbauen (in ihrer Ergebnis-Ansicht, in eigener Anordnung):
@@ -159,6 +162,21 @@ Beispiel für A11 in der Ergebnis-Ansicht:
 
 Damit sich die Apps unterscheiden: `style` je Baustein bewusst wählen (`ConfidenceBadge`: `.pill`, `.dots`, `.meter`;
 `EstimateRange`: `.text`, `.bar`) und die Bausteine unterschiedlich anordnen.
+
+### Gleich ehrlich, aber nicht gleich aussehend (Apple 4.3)
+
+Die Aussage ist in jeder App dieselbe, Form und Wortlaut nicht. Jede App wählt deshalb:
+
+- Aufbau der Zustimmungs-Seite: `LayoutVariants(consent: .rows / .cards / .panel)` (ohne Angabe passend zur Bezahlseite).
+- Platz des Datenschutz-Satzes an der Kamera: `LayoutVariants(privacyLine: .belowShutter / .belowTitle)`.
+- Eigene Wortlaute für Kern-Texte über `AppConfig(texts: ["consent.title": T("…"), …])`. Wichtige Schlüssel:
+  `consent.title`, `consent.send.title` (%@ = Name des KI-Dienstes, muss bleiben), `consent.send.detail`,
+  `consent.local.title`, `consent.local.detail`, `consent.control.title`, `consent.control.detail`, `consent.agree`,
+  `capture.private`, `onboarding.price` (%1$d, %2$@, %3$@), `onboarding.price.free` (%d), `settings.cancel.help`,
+  `settings.cancel.helpFree`, `quality.dark.tip`, `quality.blurry.tip`, `rejection.title`, `trust.confidence.high/medium/low`.
+  Inhaltlich darf nichts wegfallen: Name des Dienstes, „nur zur Auswertung“, „wir speichern das Foto nicht“,
+  „alles andere bleibt auf dem iPhone“, Widerruf im Profil.
+- Ausführung und Anordnung der Ergebnis-Bausteine (`style`, Reihenfolge, eigene Überschriften).
 
 ## Stand der Wünsche an den Kern (28.11.2026)
 

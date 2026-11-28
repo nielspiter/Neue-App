@@ -54,18 +54,18 @@ struct AIConsentView: View {
         ScrollView {
             VStack(alignment: centered ? .center : .leading, spacing: 22) {
                 header
-                switch theme.layout.paywall {
-                case .timeline:
+                switch theme.layout.resolvedConsent {
+                case .rows:
                     VStack(alignment: .leading, spacing: 18) {
                         ForEach(points) { row($0) }
                     }
-                case .comparison:
+                case .cards:
                     VStack(spacing: 10) {
                         ForEach(points) { point in
                             Card(padding: 14) { row(point) }
                         }
                     }
-                case .spotlight:
+                case .panel:
                     Card(padding: 16) {
                         VStack(alignment: .leading, spacing: 14) {
                             ForEach(points) { point in

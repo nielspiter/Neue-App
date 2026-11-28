@@ -208,6 +208,17 @@ public struct TabShell: View {
             }
             .buttonStyle(ScaleButtonStyle())
             .padding(.trailing, 16)
+            .padding(.top, 10)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            // Weicher Übergang hinter dem Kamera-Knopf, damit er keinen Inhalt hart überdeckt.
+            .background {
+                LinearGradient(
+                    colors: [Color.screenBackground.opacity(0), Color.screenBackground.opacity(0.92)],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .padding(.bottom, -10)
+                .allowsHitTesting(false)
+            }
 
             HStack(spacing: 0) {
                 ForEach(tabs) { tab in

@@ -30,6 +30,7 @@ public final class CoreServices {
         }
         self.config = config
         self.paywall = paywall
+        CoreText.overrides = config.texts
         let purchases = Purchases(config: config.subscriptions)
         self.purchases = purchases
         self.gate = AccessGate(purchases: purchases, freeScans: config.freeScans)

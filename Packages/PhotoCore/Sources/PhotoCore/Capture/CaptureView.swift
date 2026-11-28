@@ -169,9 +169,20 @@ struct CaptureView: View {
                     .id(tipIndex)
                     .transition(.opacity)
             }
+            if theme.layout.privacyLine == .belowTitle, shots.isEmpty { privacyLine }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+    }
+
+    private var privacyLine: some View {
+        Label(L("capture.private"), systemImage: "lock.fill")
+            .font(theme.font(.caption2, weight: .medium))
+            .foregroundStyle(.white.opacity(0.85))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 28)
+            .shadow(color: .black.opacity(0.5), radius: 3)
     }
 
     private func hint(_ text: String) -> some View {
@@ -243,14 +254,8 @@ struct CaptureView: View {
                 }
             }
             .padding(.horizontal, 32)
-            // Datenschutz-Satz direkt an der Kamera (Messlatte A17).
-            Label(L("capture.private"), systemImage: "lock.fill")
-                .font(theme.font(.caption2, weight: .medium))
-                .foregroundStyle(.white.opacity(0.85))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 28)
-                .shadow(color: .black.opacity(0.5), radius: 3)
+            // Datenschutz-Satz direkt an der Kamera (Messlatte A17); Platz je nach Aufbau der App.
+            if theme.layout.privacyLine == .belowShutter { privacyLine }
         }
         .padding(.bottom, 14)
     }
