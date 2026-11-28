@@ -11,7 +11,7 @@ Fortschritt je Übung. Keine Note für die Person.
 |---|---|
 | Bundle-ID | `com.nielspiter.haltungscheck` |
 | Proxy-ID | `exercise` (`proxy/src/recipes/exercise.ts`) |
-| Abos | `haltungscheck.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `haltungscheck.premium.monthly` (7,99 €) (kein Wochen-Abo, Messlatte A4) |
+| Abos | `haltungscheck.premium.yearly` (32,99 €, 7 Tage gratis), `haltungscheck.premium.monthly` (8,99 €); kein Wochen-Abo, kein Einmalkauf (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz) |
 | Gratis | 3 Technik-Checks mit KI-Fehlerliste; Video-Auswertung auf dem iPhone immer gratis |
 | Aufbau | Zeile „Haltungscheck“ aus `docs/VARIANTEN.md`: schwebende Menüleiste, Fortschritt in Abschnitten, Kacheln, linksbündig, Plan dann Hauptbereich (keine Bezahlseite vor dem ersten Ergebnis, Messlatte A1), Bezahlseite „Spotlight“, Analyse mit Ringen, Ecken-Rahmen, Fahrplan als Zeitleiste, Karten mit Schatten, Kapsel-Knöpfe einfarbig, gruppierter Hintergrund, Schrift normal/fett |
 | Farben | Fuchsia `#C026D3`, Violett `#6D28D9` |
@@ -64,8 +64,10 @@ Nie übertragen: Videos, Gelenkpunkte und Winkel vom iPhone, Geburtsjahr, Schmer
 - **Wie oft:** wiederkehrend, 1 bis 3 Mal pro Woche während eines 4-Wochen-Blocks (Annahme, nicht belegt).
 - **Heutige Alternative und Kosten:** Handyvideo plus Spiegel (gratis), Video an ChatGPT (gratis bis 20 € im Monat),
   Trainerstunde (etwa 40 bis 80 €), FormLab (Einmalkauf etwa 3,99 $), FormCheck AI (Abo).
-- **Preisform:** vorerst Jahresabo 34,99 € und Monatsabo 7,99 €, kein Wochenabo. Ein kleiner Einmalkauf passt laut
-  Marktbericht womöglich besser; das ist eine Geld-Entscheidung des Inhabers (gebündelt vorgelegt).
+- **Preisform (entschieden, Niels 28.11.2026):** 7 Tage gratis, danach Abo; kein Wochenabo, kein Einmalkauf. Preis etwa
+  10 % unter der Konkurrenz: FormCheck AI Monat 9,99 $, Jahr bis 39,99 $; FormCheck Bar Path Tracker Jahr 35,99 $
+  (`docs/branche/03-koerper-aussehen.md`) → **Monat 8,99 €, Jahr 32,99 €**. Preis und Datum der ersten Abbuchung zeigt die
+  Bezahlseite aus dem Kern.
 - **Zurückstellen, wenn:** der Freigabetest (SOLL.md) die Sperrfehler nicht vermeidet oder echte Nutzer den Foto-Weg
   gegenüber „Video an ChatGPT“ nicht als hilfreicher einstufen.
 

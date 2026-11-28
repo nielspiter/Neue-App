@@ -157,7 +157,7 @@ Blickwinkel, Sicherheitsstufe heißt „Klare / Mittlere / Unklare Sicht“ stat
 3. Nachträglich Übung und Moment ändern (A11).
 4. Testfotos: angeschnitten, von vorn, leerer Raum, je Übung (P4, P7, A10); zweimal auswerten (A9).
 5. Umriss der Skizze im Kamerabild, sobald der Kern das erlaubt (B3.1).
-6. Abo oder Einmalkauf: Geld-Entscheidung des Inhabers, gebündelt.
+6. Preise in App Store Connect auf 8,99 € Monat / 32,99 € Jahr setzen (Entscheidung Niels: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz).
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
