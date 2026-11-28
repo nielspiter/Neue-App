@@ -78,6 +78,8 @@ jobs:
           want=no
           if [ "$EVENT" = workflow_dispatch ]; then want=yes
           elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git diff --name-only "$BEFORE" HEAD | grep -qx 'qa/freigabe-anfrage.txt'; then want=yes; fi
+          # Nur auf dem Test-Zweig, damit das Einmischen in den Sammelzweig keinen zweiten (doppelt bezahlten) Lauf startet.
+          if [ "$EVENT" != workflow_dispatch ] && [ "$GITHUB_REF_NAME" != claude/project-thread-3eas0q ]; then want=no; fi
           if [ "$want" != yes ]; then echo "Freigabesatz nicht angefragt."; exit 0; fi
           if [ ! -f qa/testfotos/freigabe.enc ]; then echo "::warning::Freigabesatz fehlt (qa/testfotos/freigabe.enc)."; exit 0; fi
           plain="$RUNNER_TEMP/freigabe.json"
