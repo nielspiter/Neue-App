@@ -338,7 +338,7 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
 | 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
 | 12 | Körpermaße und Fortschrittsfotos | teilweise: **Körpermaße gebaut 29.11.** (Oberarm, Brust, Taille, Oberschenkel, Veränderung seit erster Messung, neutral ohne rote Zahlen, nur auf dem iPhone); Fortschrittsfotos offen (Familie Körper-Verlauf, Baustein) |
-| 13 | Widget, Apple Health | offen (Health braucht den Kern) |
+| 13 | Widget, Apple Health | gebaut 29.11. (Widget „Noch x kcal“, Gewicht aus Health nur lesen; am iPhone noch ungeprüft) |
 | 14 | Erinnerungen (Essenszeit, Wiegen) | gebaut |
 | 15 | Export | gebaut (CSV) |
 | 16 | Serie (Flamme) | gebaut |
@@ -562,3 +562,5 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 **29.11. 22:30 Wien, Lehre 9 (Widget und Health) eingebaut, Kern hebc7k 43f8aac9:** Widget „Noch x kcal bis zum Ziel“ (klein, Sperrbildschirm rund, rechteckig, Zeile) mit derselben Regel wie das Tagebuch: „≈“ und Spanne bei Schätzungen, „Tagesziel erreicht“ erst, wenn das untere Ende reicht; um Mitternacht beginnt es bei null, ohne eingerichtetes Ziel steht „GainPlate einrichten“. Gewicht-Eintragen hat „Aus Apple Health übernehmen“ (nur lesen, nur Gewicht, nur auf Tippen, Stand-Datum wird übernommen). Tests: `testWidgetUsesSameRuleAsDiaryAndStartsFreshNextDay`, `testWidgetReadsNothingBeforeSetupAndResetsOldValues`. Datenblatt, Datenschutzseite und Health-Text: Gewicht und Widget-Zahlen bleiben auf dem iPhone. Offen: Bild des Widgets und Health-Abruf nur am iPhone prüfbar (Simulator-Bau ohne Signatur hat keine App-Gruppe und kein Health); ob der TestFlight-Upload App-Gruppe und HealthKit behält, zeigt erst ein Probe-Upload (Archiv wird ohne Signatur gebaut).
 
 **29.11. 21:50 Wien:** Bau mit Widget, Health und den Belegbildern 4b, 4c, 3e, 2-plan angestoßen.
+
+**29.11. 22:35 Wien (nach Achtem Nachsehen, ohne Guthaben und ohne Inhaber):** A17 Datenblatt am gebauten Stand: Abfang-Test `DataSheetTests` (fünf Tests) prüft jede Anfrage Feld für Feld gegen APP.md, statt nur den Code zu lesen. Foto- und Text-Weg nutzen jetzt dieselbe Funktion `Recipe.analysisContext`. Abdeckung Zeile 13 auf „gebaut“.
