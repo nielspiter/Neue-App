@@ -1,0 +1,25 @@
+{
+ "foto": {
+  "title": "File:Field, corn, Liechtenstein, Mountains, Alps, Vaduz, sky, clouds, landscape.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Field,_corn,_Liechtenstein,_Mountains,_Alps,_Vaduz,_sky,_clouds,_landscape.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Field%2C_corn%2C_Liechtenstein%2C_Mountains%2C_Alps%2C_Vaduz%2C_sky%2C_clouds%2C_landscape.jpg/1280px-Field%2C_corn%2C_Liechtenstein%2C_Mountains%2C_Alps%2C_Vaduz%2C_sky%2C_clouds%2C_landscape.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food": false,
+  "kind": "other",
+  "product": {
+   "name": "",
+   "brand": ""
+  },
+  "list_readable": "none",
+  "label_language": "",
+  "ingredients": [],
+  "findings": [],
+  "traces_original": "",
+  "traces_statement": "",
+  "dishes": [],
+  "note": "Auf dem Bild ist keine Lebensmittelverpackung, kein Gericht und kein Menü zu sehen, sondern eine Landschaft mit Feld und Straße. Eine Zutatenliste ist nicht lesbar.",
+  "tip": "Bitte ein Foto von einer Lebensmittelverpackung oder einem Speise-Menü machen, möglichst gerade und nah aufgenommen."
+ }
+}

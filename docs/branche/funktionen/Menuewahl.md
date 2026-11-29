@@ -136,3 +136,57 @@ Reihenfolge nach Wirkung:
 ## Offene Entscheidung (für Niels, mit den anderen Preisfragen gebündelt)
 
 Urlaubs-Pass für 14 Tage (einmal zahlen, kein Abo) zusätzlich zum Jahrespreis: ja oder nein? Empfehlung: ja.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Menu Order AI** (US 4,6 / 80, geschrieben 4,5) | **Hauptvorlage:** Karte scannen, Rangliste, merken | Direkter Konkurrent mit derselben Aufgabe: Karte lesen, jedes Gericht für die eigene Essweise einordnen, die besten oben, mit Änderungs-Tipps |
+| **2. MenuWizard** (deutsch, DE 4,9 / 9) | Ziel, Restaurants, Tagebuch | Deutsche App mit dem breitesten Drumherum: Ziel einmal sagen, Restaurants in der Nähe mit Passung in Prozent, Tagebuch, Favoriten |
+| **3. VikSchewa** (klein) | Allergene und Reise | Beste Einzelideen aus der Tabelle oben: versteckte Allergene je Gericht, Karte zum Vorzeigen im Ausland |
+
+### Ablauf der Hauptvorlage Menu Order AI: „Karte scannen und bestellen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Einmalig | Eine einzige Frage: was zählt gerade (Eiweiß, weniger Kohlenhydrate, pflanzlich, Portion) | 1 Tipper | S |
+| 2. Start | Zwei große Knöpfe: **„Scan or take photo of Menu“** und „Find Restaurant/Order“. Darunter „Your wellness“ mit drei Zeilen (Gewohnheiten des Tages, Eiweiß und Kalorien, Schritte). Menü: Home, Karte, Scan-Verlauf, Einstellungen | 1 Tipper | F |
+| 3. Aufnahme | Kamera mit Rahmen um die Karte; auch Foto vom Handy oder Bildschirmfoto der Liefer-App | 1 bis 2 Tipper | F, S |
+| 4. Ergebnis | Oben Restaurant mit Bild, Sternen, Entfernung. **„AI Recommendations“**: Karten in Stufen („Optimal“), Marke („Extremely Filling“), ein Satz Begründung, das Gericht mit kcal, Eiweiß, Kohlenhydraten, Fett und Knopf **„Track it“**. Dazu je Gericht „Smart Tweaks“ (Brötchen weglassen, Beilage tauschen, Soße extra) | lesen, 1 Tipper | F, S |
+| 5. Eintragen | Bestätigung „Food Recorded Successfully“, „Done“ | 1 Tipper | F |
+| 6. Merken | Gerichte, die gepasst haben, speichern; nächstes Mal sofort | 1 Tipper | S |
+
+**Tipper vom Öffnen bis zur Empfehlung:** 2 bis 3. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Scan-Verlauf** | Menu Order AI | eigener Menüpunkt mit allen gescannten Karten | F |
+| **Favoriten** | beide | Gerichte und Restaurants merken | S |
+| **Restaurants in der Nähe** | beide | Liste oder Karte; bei MenuWizard mit Passung in Prozent, beste Gerichte oben, Alternativen darunter | F, S |
+| **Ziel und Tageswerte** | MenuWizard | Ziel einmal nennen, Tageswerte daraus | S |
+| **Tagebuch** | beide | Restaurant-Gericht mit einem Tipper eintragen; Wochen-Balken für Kalorien, Eiweiß; Tages-Ringe | F, S |
+| **Ernährungsweise ausblenden** | MenuWizard | vegetarisch, vegan, pescetarisch | S |
+| **Bestell-Tipp je Gericht** | beide | wie das Gericht besser passt | S |
+| **Ohne Konto starten** | Menu Order AI | gratis scannen ohne Konto | S |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Menu Order AI: zugeschnitten auf Abnehm-Spritzen (eigener Wert „GSR“), Schritte, Ärzte in der Nähe; alles Englisch.
+- MenuWizard: Restaurant-Suche braucht hinterlegte Karten; alles im Abo.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Eine Frage vorab** statt Fragebogen; Start mit einem großen Knopf „Karte fotografieren“.
+2. **Rangliste in Stufen** mit einem Satz Begründung und **Bestell-Tipp** je Gericht.
+3. **Verlauf aller Karten** und **Favoriten** (Gericht, Restaurant).
+4. **Ernährungsweise und Allergene** als Profil, das ausblendet und warnt.
+5. Weglassen: Kalorien-Tagebuch, Schritte, Restaurant-Karte.
+6. Eigenes obendrauf: versteckte Allergene je Gericht, Karte zum Vorzeigen, Übersetzung, Urlaubs-Pass.

@@ -1,0 +1,64 @@
+{
+ "foto": {
+  "title": "File:Squirrel posing.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Squirrel_posing.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Squirrel_posing.jpg/1280px-Squirrel_posing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "subject_kind": "animal",
+  "name": "Eichhörnchen",
+  "display_name": "ein Eichhörnchen",
+  "category": "animals",
+  "confidence": "sure",
+  "look_closer": "",
+  "alternative": "",
+  "explanation": [
+   "Das ist ein Eichhörnchen.",
+   "Es klettert und sammelt Futter.",
+   "Hier sitzt es auf einem Baumstumpf."
+  ],
+  "fun_fact": "Eichhörnchen können ihren buschigen Schwanz wie eine Decke benutzen.",
+  "traits": [
+   "alive",
+   "round",
+   "soft",
+   "has_legs",
+   "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+   {
+    "question": "Welches Tier ist das?",
+    "options": [
+     "Eichhörnchen",
+     "Vogel",
+     "Igel"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wo sitzt es?",
+    "options": [
+     "Auf einem Baumstumpf",
+     "Im Wasser",
+     "Auf einem Tisch"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Was macht es?",
+    "options": [
+     "Es hält Futter",
+     "Es fährt Rad",
+     "Es schläft im Bett"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche heute draußen etwas mit Fell.",
+  "parent_tip": "Fragen Sie gemeinsam: Warum braucht das Eichhörnchen seinen buschigen Schwanz?",
+  "refusal": ""
+ }
+}

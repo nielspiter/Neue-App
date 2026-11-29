@@ -128,11 +128,30 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @AppStorage(Selling.shippingKey) private var shippingRaw = ""
+    @AppStorage("wiederwert.eveningRound") private var eveningRound = false
 
     var body: some View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 Section {
+                    Toggle(T("profile.showPrice"), isOn: $showPrice)
+                    Picker(T("profile.shipping"), selection: $shippingRaw) {
+                        ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                    Toggle(T("profile.evening"), isOn: $eveningRound)
+                        .onChange(of: eveningRound) { _, on in
+                            Task {
+                                if on, await Reminders.requestPermission() {
+                                    await Reminders.scheduleDaily(id: "wiederwert.evening", hour: 19, minute: 0,
+                                                                  title: T("evening.push.title"), body: T("evening.push.body"))
+                                } else {
+                                    Reminders.cancel(["wiederwert.evening"])
+                                    if on { eveningRound = false }
+                                }
+                            }
+                        }
                     Stepper(value: Binding(get: { goalStored > 0 ? goalStored : 100 }, set: { goalStored = $0 }), in: 25...5000, step: 25) {
                         HStack {
                             Text(T("profile.goal"))

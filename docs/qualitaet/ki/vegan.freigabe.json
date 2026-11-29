@@ -1,0 +1,37 @@
+{
+ "app": "Gruenteller",
+ "recipe": "vegan",
+ "satz": "freigabe",
+ "stand": "2026-11-28 19:50 UTC",
+ "code_stand": "8a97994",
+ "faelle": 20,
+ "faelle_ok": 19,
+ "uebersprungen": 6,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 1,
+  "nicht beurteilbar": 0,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 1,
+ "erkennungsrate": 0.944,
+ "faelle_positiv": 18,
+ "positiv_ok": 17,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 2,
+ "negativ_ok": 2,
+ "zwei_fotos_gleich": [
+  1,
+  1
+ ],
+ "dauer_mittel_s": 2.7,
+ "dauer_max_s": 3.6,
+ "tokens_ein_mittel": 1912,
+ "tokens_aus_mittel": 421,
+ "kosten_cent_mittel": 0.32,
+ "wiederholbarkeit": null
+}

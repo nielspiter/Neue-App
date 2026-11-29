@@ -30,6 +30,30 @@ Funktionen und Abläufe der Vorlage-Apps, die gebaut und am Bildschirmfoto beleg
 App-Strang selbst. Jeder App-Strang meldet nach jeder Runde: Abdeckung des Vorlagen-Blatts in Prozent, die drei
 größten Lücken, nächster Schritt. Die Übersicht je App steht in `docs/PORTFOLIO.md` und im Tagesbericht.
 
+## Reihenfolge: erst eine App ganz fertig (Inhaber, 28.11.2026, 23:05 Wien)
+
+Der Dauerauftrag bleibt, die Reihenfolge ändert sich: **Zuerst wird eine App nach allen Vorgaben des Inhabers so weit
+wie möglich zur Perfektion gebracht, dann zwei bis drei weitere, erst danach die übrigen.** Erste App: Wiederwert
+(Pilot), danach Rotstift und GainPlate; der Inhaber kann die Wahl ändern. Kern, Prüfer, Test und die Mac-Rechner
+arbeiten zuerst für die erste App. Die anderen App-Stränge laufen nachrangig weiter, sammeln ihre Änderungen und
+starten höchstens einen Bau-Lauf je Runde, damit die Bau-Schlange frei bleibt.
+
+**Familien (Inhaber, 23:26 Wien):** Die Apps sind in `docs/PORTFOLIO.md` in Familien mit je einem Champion geordnet.
+Erst der Champion, daraus ein Familien-Baustein im gemeinsamen Code, dann die Geschwister. Der Baustein wird im
+App-Strang des Champions erprobt und vom Kern-Strang in den Kern übernommen, sobald er sich bewährt hat; Geschwister
+bauen ihn nicht selbst nach.
+
+„Fertig“ heißt für die erste App, in dieser Reihenfolge:
+1. Vorlagen-Blatt: jede Zeile gebaut und am Bildschirmfoto belegt oder mit Grund bewusst weggelassen.
+2. Wunschablauf des Inhabers: Foto, Preis, Plattform vorausgewählt, Anzeige, Übergabe in höchstens vier Tippern.
+3. Design nach Nr. 31 (ruhig, hochwertig, Apple-Stil mit eigenem Farbakzent), Bildschirm für Bildschirm durchgesehen.
+4. Test: Ablauf im Simulator mit Bildschirmfotos, Zeitvergleich gegen einen neuen KI-Chat (Nr. 33), Direktvergleich
+   der Auswertung (Nr. 24).
+5. Unabhängiger Prüfer nach Messlatte 3.2.
+6. Astra beurteilt den fertigen Stand nach genau diesen Vorgaben und im Vergleich zu den Vorlage-Apps (eine Runde,
+   Kosten in `docs/qualitaet/kosten.md`). Was Astra bemängelt, wird behoben, bevor die nächste App drankommt.
+7. Der Inhaber testet auf dem iPhone über TestFlight.
+
 ## Die sechs Schritte jeder Runde
 
 1. **Markt lesen.** Berichte in `docs/branche/` lesen und bei Bedarf auffrischen: Konkurrenz-Apps der Nische,

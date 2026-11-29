@@ -94,3 +94,59 @@ Abnehm-Programme mit Fragebogen.
 3. **Tausch am Foto mit Zahl.**
 4. **Deutsch, ohne Konto, ohne Werbung, wenige Werte.**
 5. **Fester Gratis-Umfang, der bleibt.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Carb Manager** (US 4,8 / 737.382; DE geschrieben nur 2,5) | **Hauptvorlage:** eintragen, Rest sehen | Marktführer mit dem ganzen Kreis: Netto-Kohlenhydrate als Hauptwert, Rest je Wert, vier Eingabewege, Wochen-Rückblick. Schwache deutsche Noten zeigen die Fehler (überladen, Bezahlschranke) |
+| **2. Stupid Simple Keto** (geschrieben 4,2) | Einfachheit | Eintragen über Bild-Kacheln und Portions-Raster, Warnung vor dem Limit, „Food bank“ für besondere Tage |
+| **3. Senza** (geschrieben 4,6) | Geprüfte Werte | Alle Einträge auf Netto-Kohlenhydrate und Zuckeralkohole geprüft, Restaurant-Karten |
+
+### Ablauf der Hauptvorlage Carb Manager: „Mahlzeit eintragen, Rest sehen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Heute | Drei Ringe ineinander mit Kalorien in der Mitte; darunter **Netto-Kohlenhydrate „25 von 30 g, 5 g übrig“**, Eiweiß, Fett je mit Rest. Reiter Carbs, Protein, Calories, Fat. Vier Knöpfe: **Add Food, Scan Food, Say Food, Add Water**, großer Plus-Knopf | einen Weg (1 Tipper) | F |
+| 2. Scannen | Kamera auf Barcode oder Etikett; darunter sofort Karte: Netto-Kohlenhydrate mit **„17 g übrig“**, Ballaststoffe, Gesamt-Kohlenhydrate, Eiweiß, Fett, Kalorien, Ring | hinhalten, bestätigen | F |
+| 3. Foto (bezahlt) | Mahlzeit fotografieren, App schlägt Einträge vor | Auslöser, bestätigen | S |
+| 4. Wochen-Rückblick | Durchschnitt Kalorien, Bewegungstage, Gewicht; **„Diese Lebensmittel haben am meisten beigetragen“** mit Marke je Wert; Anteil je Mahlzeit | – | F |
+| 5. Gewicht | Kurve (1 Woche bis 1 Jahr), Start / aktuell / Ziel, Verlauf mit Foto | Wert eintragen | F |
+| 6. Fasten, Rezepte, Wochenplan, Einkaufsliste | eigene Bereiche | – | F |
+
+**Tipper bis zum Eintrag:** Barcode 2 bis 3, Suche 4 bis 5. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Rest je Wert schon am Lebensmittel** | Carb Manager | „17 g übrig“ auf der Scan-Karte, vor dem Eintragen | F |
+| **Warnung vor dem Limit** | beide | „over-limit“, Hinweis beim Näherkommen | S |
+| **Vier Eingabewege** | Carb Manager | Suche, Scan, Sprache, Foto | F, S |
+| **Portion schnell ändern** | Stupid Simple Keto | Raster, „on the fly“ | S, V |
+| **Größte Verursacher der Woche** | Carb Manager | Liste mit Häufigkeit | F |
+| **Gewichtskurve mit Fotos** | beide | Verlauf | F, S |
+| **Besondere Tage ansparen** | Stupid Simple Keto | „Food bank“ | S |
+| **Geprüfte Netto-Werte, Zuckeralkohole** | Senza | je Eintrag | S |
+| **Fasten-Uhr** | alle drei | Programme 16:8 und andere | F, S |
+| **Rezepte, Wochenplan, Einkaufsliste** | Carb Manager, Senza | groß | F, S |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Carb Manager: überladen (Gemeinschaft, Kurse, Rezepte, Fasten), Foto und vieles Weitere bezahlt, kein Deutsch.
+- Alle: genaue Zahl ohne Spanne; Urteil erst nach dem Eintragen statt vor dem Essen.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Start: ein Hauptwert (Netto-Kohlenhydrate) mit Rest**, Kamera als größter Knopf.
+2. **Rest schon auf der Ergebnis-Karte** („danach noch … übrig“), vor dem Speichern.
+3. **Portion als drei Knöpfe**, Zutat streichen mit einem Tipper.
+4. **Warnung beim Näherkommen ans Limit.**
+5. **Wochen-Rückblick mit den größten Verursachern.**
+6. Eigenes obendrauf: Spanne statt Scheingenauigkeit, Urteil vor dem Essen, Frage nach versteckten Kohlenhydraten, Tausch mit Zahl; keine Rezepte, kein Fasten.

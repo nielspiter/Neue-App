@@ -90,3 +90,59 @@ für Menge, Album und Eltern-Bereich, nie für die erste Antwort.
 3. **Feste Schutzsätze** bei Pilz, Beere, Wildtier.
 4. **Menschen werden nie beschrieben;** Fotos verlassen das Album nicht.
 5. **Kein Kauf-Knopf für Kinder.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Seek** (iNaturalist; gratis, ohne Anmeldung, kindersicher) | **Hauptvorlage:** Kamera, Art, Abzeichen | Der Maßstab für Kinder und Familien: Erkennen schon im Kamerabild, Abzeichen, Stufen, Aufgaben, Arten in der Nähe |
+| **2. BioSnap** | Sammel-Spiel | Funde als Sammelkarten mit Seltenheit, Kartenpäckchen, Erfahrungspunkte |
+| **3. Naturblick** (Museum für Naturkunde Berlin, gratis) | Deutsches Wissen | Vogelstimmen erkennen, Erkennungsmerkmale, Verwechslungsarten, deutsche Texte |
+
+### Ablauf der Hauptvorlage Seek: „Was ist das?“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | „Arten in der Nähe“ mit Ort, Filter „Alle Arten“, runde Artbilder; darunter „Herausforderungen“. Unten: Menü, **großer Kamera-Knopf**, Glocke | Kamera (1 Tipper) | F |
+| 2. Kamera | Live-Bild; oben wächst eine **Punkte-Reihe** (von Reich bis Art), darunter die Stufe („Spezies“) und der Name, sobald die App sicher ist. Reiter Kamera / Fotos | hinhalten, dann Auslöser | F |
+| 3. Art-Seite | Foto, Gruppe („Insekt“), deutscher und lateinischer Name, Karte der Verbreitung, Text | lesen | F |
+| 4. Erfolge | Stufe mit Namen („Kaulquappe“) und Satz „Beobachten Sie 3 Arten, um die nächste Stufe zu erreichen“, darunter Waben mit **Arten-Abzeichen** je Gruppe | antippen | F |
+| 5. Herausforderungen | Missionen mit Liste zu findender Gruppen | starten | F |
+
+**Tipper bis zum Namen:** 1 (Erkennung läuft schon im Kamerabild). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Erkennen im Live-Bild mit Fortschritts-Punkten** | Seek | zeigt, wie nah man an der Art ist | F |
+| **Abzeichen je Tiergruppe, Stufen** | Seek | Waben, benannte Stufen | F |
+| **Aufgaben / Missionen** | Seek | monatliche Herausforderungen | F, S |
+| **Arten in der Nähe** | Seek | nach Ort und Jahreszeit | F |
+| **Sammelkarten, Seltenheit, Päckchen** | BioSnap | Spiel-Schicht | S |
+| **Stimmen erkennen** | Naturblick | Vögel per Ton | S |
+| **Verwechslungsarten, Merkmale** | Naturblick | je Art | S |
+| **Ohne Anmeldung, kindersicher** | Seek, Naturblick | keine Konten, Ort unscharf | S |
+
+Nicht gefunden: Familien-Sammelalbum mit mehreren Kindern, Ausflugs-Tagebuch, Vorlese-Text für Kinder.
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Seek: Texte teils hölzern übersetzt, Siezen („Beobachten Sie“), kein Tagebuch des Ausflugs.
+- BioSnap: Päckchen-Mechanik nah am Glücksspiel für Kinder.
+- Naturblick: nüchtern, kein Spiel.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Kamera als großer Mittelknopf**, Erkennung mit sichtbarem Näherkommen.
+2. **Art-Seite mit Gruppe, Name, drei Merkmalen, Verwechslungsart.**
+3. **Sammelalbum mit Abzeichen je Gruppe und benannten Stufen**, nächster Schritt in einem Satz.
+4. **Aufgaben für den Ausflug** („Finde drei Bäume“).
+5. **Ohne Konto, Ort nur grob.**
+6. Eigenes obendrauf: Kinder-Erklärung zum Vorlesen, Ausflugs-Tagebuch je Tag, mehrere Kinder mit eigenem Album.

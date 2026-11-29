@@ -195,6 +195,34 @@ enum Valuation {
         return .bulk
     }
 
+    // MARK: Album-Seite: einzeln, Paket oder behalten (Soll Kartenwert P7)
+
+    /// Was mit einer Karte von der Album-Seite am besten passiert.
+    enum PileAdvice: String, Equatable {
+        case single, bundle, keep
+        var title: String { T("pile.\(rawValue)") }
+    }
+
+    static func pileAdvice(_ value: Double) -> PileAdvice {
+        switch tier(value) {
+        case .valuable: return .single
+        case .medium: return .bundle
+        case .bulk: return .keep
+        }
+    }
+
+    /// Brauchbare weitere Karten (mit Namen), höchster Wert zuerst.
+    static func otherCards(_ analysis: CardAnalysis) -> [OtherCard] {
+        (analysis.otherCards ?? [])
+            .filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
+            .sorted { $0.typical > $1.typical }
+    }
+
+    /// Summe der Album-Seite: Hauptkarte (pro Stück) plus alle weiteren Karten.
+    static func pageTotal(main: Double, others: [OtherCard]) -> Double {
+        main + others.reduce(0) { $0 + max(0, $1.typical) }
+    }
+
     // MARK: Ehrlicher Hinweis zum Marktpreis (Soll P2, A13)
 
     /// Was der Live-Preis genau bedeutet, oder `nil`, wenn er ohne Einschränkung zur Karte passt.
@@ -257,4 +285,20 @@ enum Valuation {
             return (sum.0 + range.low * quantity, sum.1 + range.high * quantity)
         }
     }
+
+    // MARK: Paket-Inserat (Vorlagen-Blatt Nr. 28: Kleinkram als Sammlung verkaufen)
+
+    /// Kurzer, ehrlicher Text für ein Paket aus den Karten im Cent-Bereich (sonst aus allen), ohne Preisversprechen.
+    static func bundleListing(_ cards: [CollectedCard]) -> String {
+        let bulk = cards.filter { tier(unitValue(of: $0)) == .bulk }
+        let chosen = bulk.isEmpty ? cards : bulk
+        let count = chosen.reduce(0) { $0 + max(1, $1.quantity) }
+        let games = Array(Set(chosen.map { $0.gameKind.title })).sorted().joined(separator: ", ")
+        let names = chosen.sorted { unitValue(of: $0) > unitValue(of: $1) }.prefix(5).map(\.name).filter { !$0.isEmpty }
+        var lines = [T("bundle.title", count, games)]
+        if !names.isEmpty { lines.append(T("bundle.includes", names.joined(separator: ", "))) }
+        lines.append(T("bundle.condition"))
+        return lines.joined(separator: "\n\n")
+    }
 }
+
