@@ -46,7 +46,12 @@ enum ScreenshotSupport {
                 guard dayOffset > 0 || sample.0 == 0 else { continue }
                 let day = calendar.date(byAdding: .day, value: -dayOffset, to: .now) ?? .now
                 let date = calendar.date(bySettingHour: sample.1, minute: 15, second: 0, of: day) ?? day
-                context.insert(Meal(date: date, name: sample.2, kcal: sample.3, protein: sample.4, carbs: sample.3 * 0.12, fat: sample.3 * 0.03, confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7))
+                // Frühere Tage mit anderen Portionen, damit nicht jeder Tag dieselbe Summe zeigt (Gegenprüfung 29.11.).
+                let factor = [1.0, 1.2, 0.85, 1.1, 0.9, 1.25][dayOffset]
+                let kcal = (sample.3 * (dayOffset == 0 ? 1 : factor) / 10).rounded() * 10
+                let range = sample.7 == .photo ? MealEstimate.range(kcal: kcal, confidence: Confidence(sample.6), mixedDish: false) : (low: 0.0, high: 0.0)
+                context.insert(Meal(date: date, name: sample.2, kcal: kcal, protein: (sample.4 * kcal / sample.3).rounded(), carbs: kcal * 0.12, fat: kcal * 0.03,
+                                    confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7, kcalLow: range.low, kcalHigh: range.high))
             }
         }
         for week in 0..<5 {
