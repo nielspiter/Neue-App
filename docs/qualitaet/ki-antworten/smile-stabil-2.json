@@ -1,0 +1,45 @@
+{
+ "foto": {
+  "title": "File:Closeup of woman smiling (48546099182).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Closeup_of_woman_smiling_(48546099182).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Closeup_of_woman_smiling_%2848546099182%29.jpg/1280px-Closeup_of_woman_smiling_%2848546099182%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "lauf": 2,
+ "antwort": {
+  "assessable": true,
+  "teeth_visible": "partial",
+  "photo": {
+   "lighting": "daylight",
+   "white_reference": "none",
+   "angle_ok": true,
+   "tip": "Für einen genaueren Vergleich die oberen Frontzähne frontal und etwas breiter lächeln, am besten bei Tageslicht ohne Filter."
+  },
+  "shade": {
+   "nearest": "A1",
+   "lighter_bound": "B1",
+   "darker_bound": "B2",
+   "tone": "yellowish",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [
+   "Bei Bedarf für einen genaueren Farbvergleich ein Foto bei neutralem Tageslicht machen.",
+   "Vor dem Foto den Mund kurz mit Wasser ausspülen, damit Speichelreflexe weniger stören.",
+   "Regelmäßige professionelle Reinigung hilft, oberflächliche Verfärbungen besser einzuschätzen."
+  ],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Die oberen Frontzähne sind nur teilweise sichtbar, daher ist die Schätzung unsicher."
+ },
+ "fehler": null
+}
