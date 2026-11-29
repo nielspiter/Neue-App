@@ -111,9 +111,11 @@ def ohne_rezept(model, detail, image, frage):
 
 def main():
     repo = Path(sys.argv[1])
-    spec = json.loads((repo / "qa/modellvergleich/faelle.json").read_text())
+    spec_file = os.environ.get("SPEC", "qa/modellvergleich/faelle.json")
+    spec = json.loads((repo / spec_file).read_text())
     ports = json.loads(os.environ.get("PORTS", "{}"))
-    out = repo / "docs/qualitaet/modellvergleich"
+    out = repo / "docs/qualitaet" / spec.get("ausgabe", "modellvergleich")
+    wdh = int(spec.get("wiederholungen", 1))
     (out / "fotos").mkdir(parents=True, exist_ok=True)
     (out / "antworten").mkdir(exist_ok=True)
     synth_dir = Path(os.environ.get("SYNTH_DIR", out / "fotos"))
@@ -137,7 +139,7 @@ def main():
         images[case["id"]] = (raw, page)
         (out / "fotos" / f"{case['recipe']}-{case['id']}.jpg").write_bytes(prev.getvalue())
 
-    def run(case, v):
+    def run(case, v, rep=0):
         nonlocal spent
         raw, page = images[case["id"]]
         image, size = scaled(raw, v["px"])
@@ -148,27 +150,28 @@ def main():
         cost = eur(v["model"], usage) if usage else 0.0
         spent += cost
         key = f"{case['recipe']}-{case['id']}"
-        results.setdefault(key, {"fall": case, "foto": page, "varianten": {}})["varianten"][v["name"]] = {
+        name = v["name"] + (f" #{rep + 1}" if wdh > 1 else "")
+        results.setdefault(key, {"fall": case, "foto": page, "varianten": {}})["varianten"][name] = {
             "model": v["model"], "detail": v["detail"], "px": list(size), "sekunden": round(sec, 1),
             "tokens": usage, "eur": round(cost, 4), "antwort": reply.get("result") or reply.get("text") or reply,
             "meta": reply.get("meta")}
-        print(f"{key} [{v['name']}]: {'Fehler ' + str(reply.get('error'))[:120] if 'error' in reply else 'ok'} "
+        print(f"{key} [{name}]: {'Fehler ' + str(reply.get('error'))[:120] if 'error' in reply else 'ok'} "
               f"{sec:.0f} s, {cost * 100:.2f} ct (Summe {spent:.2f} €)")
 
-    order = [(c, v) for v in cheap for c in spec["faelle"] if c["id"] in images]
-    order += [(c, v) for c in spec["faelle"] if c["id"] in images for v in dear]
-    for case, v in order:
+    order = [(c, v, r) for r in range(wdh) for v in cheap for c in spec["faelle"] if c["id"] in images]
+    order += [(c, v, r) for r in range(wdh) for c in spec["faelle"] if c["id"] in images for v in dear]
+    for case, v, rep in order:
         if spent >= budget:
             print(f"::warning::Kostenbremse {budget:.2f} € erreicht, Rest übersprungen.")
             stopped = True
             break
-        run(case, v)
+        run(case, v, rep)
 
     for key, r in results.items():
         (out / "antworten" / f"{key}.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
 
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    lines = ["# Modellvergleich Rotstift und Wiederwert (Messlatte 3.2 Nr. 24/25)", "",
+    lines = [f"# {spec.get('titel', 'Modellvergleich Rotstift und Wiederwert')} (Messlatte 3.2 Nr. 24/25)", "",
              f"Stand: {now}. Ausgaben dieses Laufs: {spent:.2f} € (Grenze {budget:.2f} €)"
              + (", vorzeitig beendet." if stopped else "."), "",
              "Varianten: " + "; ".join(f"**{v['name']}** = {v['model']}, Bildgenauigkeit {v['detail']}, {v['px']} px"
@@ -176,7 +179,7 @@ def main():
              "## Kosten und Dauer je Auswertung", "", "| Variante | Auswertungen | Cent je Auswertung | Token ein | Token aus | Sekunden |",
              "| --- | --- | --- | --- | --- | --- |"]
     for v in varianten:
-        rows = [r["varianten"][v["name"]] for r in results.values() if v["name"] in r["varianten"]]
+        rows = [x for r in results.values() for n, x in r["varianten"].items() if n.split(" #")[0] == v["name"]]
         ok = [x for x in rows if x["tokens"]]
         if not ok:
             lines.append(f"| {v['name']} | {len(rows)} | – | – | – | – |")

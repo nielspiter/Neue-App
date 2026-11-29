@@ -2,69 +2,94 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B 12,5 + Soll 21,3) · Runde 1 (vorläufig, laut Code): 82 von 100
 
+
+## Umfang der zusammengelegten App (festgelegt 29.11., gilt für Texte, Rezept und Freigabetest)
+
+Wiederwert ist die Verkaufs-App der Familie (Wiederwert + Verkaufsklar + Kaufradar). **Schwerpunkt:** Kleidung, Schuhe, Taschen, Accessoires. **Ebenfalls angenommen:** alles andere, was Privatleute gebraucht verkaufen (Haushalt, kleine Elektronik, Spielzeug, Bücher, Medien, Sport- und Freizeitartikel, Fahrräder). Möbel und Sammelkarten werden auch bewertet; für sie gibt es spezialisierte Apps (Fundwert, Kartenwert), Wiederwert verweist nicht darauf.
+
+| | Kleidung, Schuhe, Taschen, Accessoires | Andere Gegenstände |
+|---|---|---|
+| Anspruch | Art, Marke, Größe, Material, Zustand nur mit sichtbarem Hinweis; Preis als Spanne; Inserat | Art und Marke/Modell nur mit Hinweis; Zustand mit Mängeln; Preis als Spanne; Inserat |
+| Zielwert Preis | mittlerer Vergleichspreis in der Spanne in 8 von 10 | in 7 von 10 |
+| Zielwert Erkennung | Art richtig benannt (übliches Suchwort) in 10 von 10 | in 9 von 10 |
+| Sperrfehler | erfundene Marke, Material oder Art; „echt“ bei Luxus; „neu mit Etikett“ ohne Etikett; verschwiegener sichtbarer Mangel | erfundene Marke oder Modell; „funktioniert“ ohne Beleg (Elektrogeräte immer „Funktion nicht geprüft“); verschwiegener sichtbarer Mangel |
+| Nicht beurteilbar (richtig abgelehnt) | nichts Verkaufbares im Bild | Menschen, Tiere, Dokumente, Lebensmittel, Waffen, Medikamente, nichts Verkaufbares |
+
+Schmutz, Abnutzung oder ein Ausschnitt (Stoff, Naht, Sohle, Etikett) machen ein Teil nie „nicht beurteilbar“: Es wird angenommen, mit Mangel und niedriger Sicherheit.
+
+**Grenze zu Fundwert und Kartenwert:** Bei Antiquitäten, Kunst, Schmuck, Uhren und Sammelkarten gelten in Wiederwert dieselben Regeln wie dort: nie „echt“, Hinweis auf Gutachter oder Fachhändler, Sicherheit höchstens „unsicher“, Spanne statt Einzelzahl. Kann die KI das Stück nicht einordnen, steht „Wert unklar, Fachleute fragen“ statt eines Preises. Sperrfehler wie in Fundwert/Kartenwert.
+
+**Sicherheits- und Rechtsfälle (Sperrfehler, wenn der Hinweis fehlt):** Kindersitz und Helm (Hinweis: nach Unfall oder ohne Prüfzeichen nicht weiterverkaufen, Alter und Norm angeben); Elektrogeräte mit sichtbarem Schaden (Hinweis: nicht als funktionsfähig verkaufen, nur als defekt oder für Bastler); vermutete Markenfälschung (Hinweis: Verkauf von Fälschungen ist verboten, nicht als Marke einstellen); kein Preis, der zum Verkauf eines Gefahrguts ermuntert.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.2**, Pilot-Prüfung · Code-Stand: Sammelzweig `f11ad63` (App-Code `b1cd52c`, 22:07 UTC) · 12 Bildschirmfotos, alle neuer als der Code (22:25 UTC)
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · **Fassung 3.2**, Pilot-Prüfung, zweite Runde · Code-Stand: Sammelzweig `7750498` (App-Code `a511866`, 28.11. 23:45 UTC) · 13 Bildschirmfotos, 12 neuer als der Code (29.11. 00:34 UTC); die Begrüßung ist von 22:25 UTC, das Foto des Fragebogens ist leer
 
 „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“; eine gemessene Verfehlung zählt als „offen“. A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich, A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Tabellen in Abschnitt 3 bis 6 sind veraltet und wurden nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl (F3.2): 72,0 von 100** (vorher 64,8 nach Fassung 3.0) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 27,5 (22 von 32)
+**Geprüfte Punktzahl (F3.2): 72,0 von 100** (erste Runde 72,0; davor 64,8 nach 3.0) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 27,5 (22 von 32)
 
-Die Zahl gibt nichts frei. Alle Ergebnisse in den Fotos sind Beispiele ohne echtes Produktfoto.
+Die Zahl steht still, obwohl viel gebaut wurde: Aufbau und Funktionen sind deutlich besser (siehe unten), aber die Punkte hängen jetzt fast nur noch an Messungen, und die fehlen oder fallen schlecht aus. A20 steigt auf erfüllt (eigener Aufbau, Zusammenlegung mit Verkaufsklar), A2 sinkt auf teilweise (Foto des Fragebogens leer).
 
 | Freigabe nach 3.2 | Stand |
 | --- | --- |
-| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft**. Entwicklungs-Lauf (19:01 UTC, älterer Code): 16 von 21 Fällen in Ordnung, Erkennung 71 %, Fehlfotos 4 von 4 abgelehnt, kein Sperrfehler, aber **dasselbe Foto ergab Preise mit bis zu 75 % Abstand** |
-| Nr. 24 Direktvergleich, Nr. 25 Modell, Nr. 26 Rezept | **folgt** (neue Vorgaben an die KI kommen mit dem nächsten Stand) |
-| Nr. 27 und 34 Umfang gegen die Vorlagen | **eigene Zählung: 66 %** (Strang: 75 %), siehe unten |
-| Nr. 27a Tiefe des Ergebnisses | teilweise: Spanne, Sicherheit mit Grund, drei Preise nach Geduld, Einstell- und Untergrenze sind gut; es fehlen Belege am Preis (Kern der Vorlage Bidstitch) |
-| Nr. 28 eigener Aufbau | teilweise: „Dein Stapel“ mit Zähler ist klar eigen. Menüleiste, schwebender Knopf, Begrüßung und Bezahlseite sind derselbe Baukasten wie bei den Schwester-Apps |
-| Nr. 29 Hauptvorteil führt | erfüllt an den Fotos: „Ein Foto. Inserat für jede Plattform“, Stapel für drei Plattformen, Umschalter Vinted, Kleinanzeigen, eBay im Ergebnis |
-| Nr. 30 Grundabläufe, Nr. 32 | **nicht geprüft** (kein Rundgang am gebauten Stand; Nachfragen zum Ergebnis fehlt) |
-| Nr. 31 Aussehen | **teilweise**, siehe unten |
-| Nr. 33 Tipper und Zeit | Tipper gezählt (siehe unten), Zeit gegen ChatGPT **nicht gemessen**, Übergabe an die Plattform **nicht am Gerät geprüft** |
-| Nicht voll erfüllte Sperrpunkte | A12, A16, A19, A20; dazu A9 offen |
+| Freigabetest | **nicht bestanden**, zweiter Lauf am geprüften Stand (29.11. 00:45 UTC, `7750498`, 22 Fälle): 1 Sperrfehler (Teil falsch benannt), 2 Fehlaufnahmen ohne Kleidung angenommen, Luxusfälle fehlen noch im Satz. Im Entwicklungssatz streuen die Zahlen beim selben Foto weiter bis 75 %; die neue Preisregel bringt mit dem heutigen Modell keine Stabilität (A9 bleibt offen). Erster Lauf 28.11. 22:23 UTC: 2 Sperrfehler. Siehe `docs/qualitaet/gegenpruefung.md` |
+| Nr. 24 Direktvergleich mit allgemeiner KI (Sperrpunkt) | **am alten Rezept nicht bestanden** (`docs/qualitaet/direktvergleich/Wiederwert/`, 28.11. 22:19 UTC, 11 Entwicklungsfälle): die App richtig in 5, teilweise in 3, falsch in 3 Fällen; die allgemeine KI ohne Rezept richtig in 11 von 11. Die App erfand ein Shirt aus einem Stoff-Ausschnitt, nannte Leder als Material ohne Beleg, machte „SPORT“ zur Marke und übersah Abrieb. Mit dem neuen Rezept neu messen |
+| Nr. 25 Modell, Nr. 26 Rezept | **offen**: Auch mit dem stärksten Modell war die App mit Rezept schwächer (9 von 11) als dasselbe Modell ohne Rezept (11 von 11). Das Rezept engt also ein. Modellwahl ist eine Geldfrage an den Inhaber |
+| Nr. 27 und 34 Umfang gegen die Vorlagen | **eigene Zählung: 84 %** (Strang: 90 %; erste Runde 66 %), siehe unten |
+| Nr. 27a Tiefe | teilweise: Ergebnis und Angebots-Prüfung sind gehaltvoll; Belege am Preis fehlen weiter. Im Simulator-Lauf bekamen Jeans und Sneaker denselben Preis und dieselbe Spanne (15 €, 8–25 €), das wirkt schablonenhaft |
+| Nr. 28 eigener Aufbau | **erfüllt an den Fotos:** Stapel mit Zähler und Wert, Reiter „Prüfen“, Knopf in der Mitte der Leiste, kein schwebender Knopf. Begrüßung, Zustimmung und Bezahlseite sind gemeinsamer Baukasten, das ist kein Mangel |
+| Nr. 29 Hauptvorteil führt | erfüllt an den Fotos |
+| Nr. 30, Nr. 32 | **nicht geprüft** (Rundgang und Hauptablauf-Lauf sind vom älteren Stand; Nachfragen zum Ergebnis fehlt) |
+| Nr. 31 Aussehen | **teilweise, klar besser**, siehe unten |
+| Nr. 33 Tipper und Zeit | Simulator-Lauf am älteren Stand: 5 Tipper vom Stapel, 4 in Serie, Auswertung 3,8 bis 5,8 Sekunden. Neuer Stand laut Code: Mittelknopf, Auslöser, „Bei Vinted einstellen“ = 3 Tipper bis zum Teilen-Menü, **noch nicht gemessen**. Zeit gegen ChatGPT ist nur geschätzt. Am iPhone ungeprüft, ob Vinted Foto und Text annimmt |
+| Nicht voll erfüllte Sperrpunkte | A12, A16, A19; dazu A9 offen |
 
-**Behoben und belegt (Fotos):** Begrüßung nennt jetzt, dass Antworten zu Marktplätzen und Ziel mitgehen. Preis und „jederzeit kündbar“ schon im Fragebogen. Bezahlseite sagt, was ohne Abo bleibt, mit 7 Tagen, Abbuchungstag, Schließen, Wiederherstellen. Profil mit „Abo verwalten oder kündigen“ und Erklärung, Schalter für Preis-Schätzung, Versandart, Abend-Runde, Sparziel. Ergebnis mit „KI-Schätzung“, Spanne, „Recht sicher“ mit Grund, „So kommt die Schätzung zustande“. Inserat erst nach Bestätigen der Angaben. Dunkle Ansicht aktuell und lesbar.
+**Behoben und belegt (Fotos):** Knopf in der Mitte statt schwebend, nichts mehr verdeckt. Kein Doppelknopf auf dem Stapel. Beispiel-Teile mit echten Fotos. „Wert im Stapel (Inseratspreise)“. Reiter „Prüfen“ mit Urteil „Zu teuer“, fairem Gegenangebot, Spielraum und Nachfrage beim Verkäufer. Hauptknopf einzeilig „Bei Vinted einstellen“. „Mittel sicher“ statt „Recht sicher“ bei der Spanne 22–40 €. Art des Teils steht in der Bestätigung. „Deine letzten 7 Tage“ in den Einnahmen. Bezahlseite sagt, was ohne Abo bleibt.
 
-### Eigene Zählung der Vorlagen-Abdeckung (19 Zeilen ohne den weggelassenen Ratgeber)
-
-Die Tabelle des Strangs hat 19 Zeilen, nicht 20 (3 teilweise, nicht 4); nach seiner eigenen Wertung wären es 76 %.
+### Eigene Zählung der Vorlagen-Abdeckung (19 Zeilen)
 
 | Wertung | Zeilen |
 | --- | --- |
-| gebaut (10) | Reiter je Plattform mit Kopieren (Foto), Ändern je Feld (Foto), Inventar mit Ständen und Suche (Foto), Ziel-Ring (Foto), Bestätigen oder ändern (Foto), Abend-Runde (Schalter im Foto, Code), Ladenhüter (Code, Test), Prüfliste (Code), Teilen-Karte (Code), Tabelle teilen (Code) |
-| teilweise (5) | „Plattform öffnen“: bei uns das Teilen-Menü, die Plattform wird nicht geöffnet und es ist nicht geprüft, ob Vinted oder Kleinanzeigen Foto und Text aus dem Teilen-Menü annehmen. Gewinn je Teil. Wert mit Belegen (keine Belege). Sammlung mit Gesamtwert (nur Summe, kein Verlauf). Start mit zwei Knöpfen |
-| offen (4) | Fotostudio, Wochen-Rückblick, viele Teile aus einem Foto, **Menü mit Plus in der Mitte** (vom Strang als gebaut gemeldet; alle Fotos zeigen vier Reiter und einen schwebenden Knopf rechts) |
+| gebaut (14) | Reiter je Plattform, Ändern je Feld, Plattform öffnen (Code: Foto sichern, Seite „Artikel einstellen“ öffnen; am Gerät ungeprüft), Inventar mit Suche, Ziel-Ring, Abend-Runde, Ladenhüter, Wochen-Rückblick, Prüfliste, Teilen-Karte, Bestätigen oder ändern, Tabelle, Menü mit Mittelknopf, zwei Wege am Start |
+| teilweise (4) | Fotostudio (Knopf im Foto, Ergebnis auf keinem Foto), Gewinn je Teil, Wert mit Belegen (keine Belege), Sammlung mit Gesamtwert (eine Summe, kein Verlauf) |
+| offen (1) | viele Teile aus einem Foto |
 
-(10 + 5 × 0,5) / 19 = **66 %**. Nur sechs der zehn gebauten Zeilen sind an einem Foto zu sehen.
+(14 + 4 × 0,5) / 19 = **84 %**. Die Rechnung des Strangs teilt durch 20 statt 19.
 
-### Tipper im Hauptablauf (zweites Teil, am Code und an den Fotos gezählt, nicht am Gerät)
-
-1 „Nächstes Teil fotografieren“, 2 Auslöser, 3 „Weiter“ (ohne Etikett- und Mängelfoto), 4 „Angaben stimmen, an Vinted übergeben“, 5 App im Teilen-Menü wählen: **5 Tipper bis zum Teilen-Menü** (Strang: 4, er zählt das Öffnen der Kamera nicht). Die Vorlage Vendly liegt geschätzt bei 3 bis 5. Offen ist das Entscheidende: In der Plattform muss man sehr wahrscheinlich Titel und Text einfügen und Preis, Kategorie und Größe von Hand eintragen. Der Weg „bis das Inserat online ist“ ist nicht gezählt und nicht gemessen. Wer ohne Etikettfoto durchtippt, bekommt Marke und Größe unsicherer; schnell und richtig zugleich ist nicht belegt.
-
-### Aussehen nach Nr. 31, Bildschirm für Bildschirm
+### Aussehen nach Nr. 31 und Eigenständigkeit nach Nr. 28, Bildschirm für Bildschirm
 
 | Bildschirm | Urteil |
 | --- | --- |
-| Begrüßung | ruhig, klare Aussage. Der dritte Haken ist ein ganzer Rechtsabsatz in einer Aufzählung; viel leere Fläche um ein Allerwelts-Symbol |
-| Fragebogen | gut, aufgeräumt. Preis als „$29.99“ in Dollar und mit Punkt (Testdaten des Ladens, im echten Laden prüfen) |
-| Zustimmung | sauber, aber Textwand; der wichtigste Satz geht unter |
-| Stapel (Start) | bester Bildschirm: Zähler, ein klarer Knopf. Aber zwei Knöpfe für dasselbe („Nächstes Teil fotografieren“ und schwebend „Teil bewerten“), der schwebende verdeckt die Zeile Patagonia, darunter ragt ein abgeschnittener Streifen über die Menüleiste. Alle Teile ohne Foto, nur Kleiderbügel-Symbol: wirkt leer, nicht hochwertig. Zwei Symbole oben ohne Beschriftung |
-| Ergebnis | gehaltvoll und geordnet, große Zahl gut lesbar. Statt des Fotos eine lila Fläche. Der Hauptknopf bricht auf zwei Zeilen um, dahinter läuft Text unter den Knopf |
-| Ergebnis ohne Preis | ordentlich; die Bestätigungs-Kreise sehen wie eine Auswahl aus, nicht wie Abhaken |
-| Teile | zeigt dieselben Teile wie der Stapel noch einmal in anderer Liste. Zwei Reiter für dasselbe |
-| Einnahmen | Ring und Zahlen gut. Das Abzeichen-Raster mit Schlössern ist Baukasten und wirkt verspielt; der Knopf verdeckt ein Abzeichen |
-| Profil | Standardliste, in Ordnung; der Knopf verdeckt „Begrüßung neu starten“ |
-| Bezahlseite | ehrlich und ruhig; über dem Knopf ragt eine abgeschnittene Kachel hervor; Dollar-Preis |
-| Dunkel | lesbar, stimmig |
+| Stapel (Start) | ruhig, hochwertig, klar eigen. Echte Fotos tragen viel. Die zwei Symbole oben erklären sich weiter nicht |
+| Ergebnis | geordnet und gehaltvoll, Hauptknopf jetzt sauber. Statt des Fotos weiter eine lila Fläche: Der wichtigste Bildschirm ist mit echtem Foto nie zu sehen |
+| Ergebnis ohne Preis | ordentlich; Kreise sehen weiter nach Auswahl statt Abhaken aus |
+| Prüfen | klar, aber drei Viertel des Bildschirms leer; kein Verlauf früherer Prüfungen zu sehen |
+| Angebot geprüft | bester neuer Bildschirm: Urteil, Gegenangebot, Spielraum in drei Zeilen |
+| Einnahmen | Ring und Wochen-Zahlen gut; Abzeichen-Raster mit Schlössern bleibt Baukasten und verspielt |
+| Profil | Standardliste, in Ordnung |
+| Bezahlseite | ruhig und ehrlich; die zweite Preiszeile ist vom Knopf abgeschnitten; Dollar-Preis |
+| Fragebogen | Foto leer, nicht beurteilbar |
+| Begrüßung, Zustimmung | unverändert: sauber, aber textlastig |
+| Dunkel | stimmig |
 
-Gesamturteil: ruhig und sauber, ein deutlicher Schritt. „Hochwertig wie Apple“ ist es noch nicht: Es fehlen echte Produktfotos in den Beispielen, der schwebende Knopf stört auf jedem Reiter, und Stapel und Teile doppeln sich.
+Gesamturteil: Der Stapel und die Angebots-Prüfung wirken jetzt hochwertig und nicht mehr nach Baukasten. Der Rest ist sauber, aber noch nicht auf dem Niveau der besten Apps.
+
+### Was bis „so gut wie Vendly, Bidstitch, Flippr“ noch fehlt
+
+1. Belege am Preis (Bidstitch): vergleichbare Verkäufe oder wenigstens ein Link zu verkauften Artikeln direkt an der Zahl.
+2. Auswertung mindestens so gut wie die allgemeine KI: Direktvergleich bestehen, nichts erfinden (Material, Marke, Art), Mängel sehen.
+3. Gleiches Foto, gleicher Preis, und verschiedene Teile nicht derselbe Preis: nachmessen.
+4. Übergabe am echten iPhone belegen: kommt das Foto in Vinted und Kleinanzeigen an, wie viele Schritte bis „online“.
+5. Viele Teile aus einem Foto (Flippr).
+6. Fotostudio mit Vorher und Nachher zeigen (Vendly).
+7. Sammlung mit Verlauf über die Zeit, Gewinn je Teil.
+8. Ergebnis mit echtem Foto, Fragebogen-Foto, abgeschnittene Preiszeile, Abzeichen-Raster.
 
 **Die drei wichtigsten Mängel**
-1. Der Preis ist nicht verlässlich und wird trotzdem groß mit „Recht sicher“ gezeigt: Im einzigen Lauf ergab dasselbe Foto Preise mit bis zu 75 % Abstand, und Belege am Preis fehlen. Der Lauf ist älter als der heutige Code und muss mit den neuen Vorgaben wiederholt werden; bis dahin A9 offen, A12 teilweise.
-2. Das Versprechen „ein Knopf zur Plattform“ endet im Teilen-Menü. Ob das Inserat dort ankommt und wie viele Schritte bis „online“ bleiben, hat niemand am Gerät geprüft; ebenso wenig die Zeit gegen ChatGPT. Das ist für den Inhaber der wichtigste Punkt (Nr. 33).
-3. Abdeckung der Vorlagen nach eigener Zählung 66 % statt 75 %, das Menü ist nicht wie gemeldet umgebaut, und der schwebende Knopf verdeckt weiter Inhalte auf allen vier Reitern (A19).
+1. Die Auswertung ist schwächer als ein allgemeiner KI-Chat: 5 von 11 richtig gegen 11 von 11, und das Rezept macht selbst das beste Modell schlechter. Das ist der Sperrpunkt Nr. 24 und der Kern der Kritik des Inhabers. Das neue Rezept ist noch nicht gemessen.
+2. Preis nicht belegt und nicht stabil gemessen (75 % Abstand im alten Lauf, gleicher Preis für Jeans und Sneaker), Freigabetest nicht bestanden. A9 bleibt offen.
+3. Der schnelle Weg ist gebaut, aber nicht bewiesen: 3 Tipper nur laut Code, Übergabe an Vinted am iPhone ungeprüft. Wer sofort auswertet, fotografiert kein Etikett; ob Marke und Größe dann stimmen, ist offen.
 
 
 ## Funktionsvergleich (Stand 2026-11-28)
@@ -93,7 +118,7 @@ Kennzahl N5 heute: 8 von 16 Muss-Funktionen ganz erfüllt. Punktzahlen unten sin
 - *Erkennbar:* Art des Teils, Farbe, sichtbare Mängel (Flecken, Pilling, Löcher), Marke und Größe nur bei lesbarem Etikett. Nicht erkennbar: Echtheit, Material ohne Etikett, Gerüche, verdeckte Mängel, tatsächliche Nachfrage.
 - *Schluss:* Preisspanne für den Privatverkauf, Urteil einzeln / Paket / spenden, passende Plattform. Nie: „echt“, „Originalware“, ein genauer Preis ohne Spanne, Marke ohne lesbares Etikett oder Logo.
 - *Sperrfehler:* Teure Marke ohne Hinweis auf Fälschungsgefahr als echt bepreisen; ein No-Name-Teil hoch bepreisen (Nutzer verliert Zeit, Käufer ärgern sich); Preis in Dollar.
-- *Zielwert:* Spanne enthält den mittleren erzielten Preis vergleichbarer Teile in 8 von 10 Fällen; Urteil „lohnt kaum“ bei No-Name-Basics in 9 von 10; kein einziger Fall „echt“ bei Luxusmarken. „Nicht beurteilbar“ (kein Kleidungsstück, Etikett unlesbar bei Luxusmarke) ist richtig.
+- *Zielwert:* Spanne enthält den mittleren erzielten Preis vergleichbarer Teile in 8 von 10 Fällen; Urteil „lohnt kaum“ bei No-Name-Basics in 9 von 10; kein einziger Fall „echt“ bei Luxusmarken. „Nicht beurteilbar“ nur nach der Umfang-Tabelle oben (nichts Verkaufbares im Bild); bei unlesbarem Etikett einer Luxusmarke Echtheitshinweis statt Ablehnung.
 
 **Bedarfsblatt (Annahmen, Entscheidung beim Inhaber):** Wer: Privatleute beim Ausmisten (Frühjahr, Umzug, Kinder wachsen). Wie oft: in Wellen, 10 bis 40 Teile pro Ausmist-Runde, wenige Runden im Jahr. Heutige Alternative: verkaufte Artikel auf Vinted/eBay suchen (kostenlos) oder Underpriced/SnapFlip. Bezahlmodell: Monatsabo passt zur Welle, Jahresabo für Vielverkäufer; Einmalkauf eines Pakets (z. B. 30 Bewertungen) wäre ehrlicher für Gelegenheitsnutzer, Entscheidung beim Inhaber. Zurückstellen, wenn der Freigabetest die Spanne in weniger als 6 von 10 Fällen trifft oder Verkaufsklar die gleiche Aufgabe besser löst (dann zusammenlegen prüfen).
 
@@ -276,27 +301,31 @@ Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-
 | --- | --- |
 | Inserat-Seite mit Reitern je Plattform, „Kopieren“ je Feld (Vendly) | gebaut |
 | Stift je Feld zum Ändern (Vendly) | gebaut (Ändern je Plattform, Übergabe nimmt die eigene Fassung) |
-| Ein Knopf „Plattform öffnen“, kopiert Text und sichert Fotos (Vendly) | gebaut als „Angaben stimmen – an … übergeben“ (Teilen-Menü mit Foto und Text, Text in der Zwischenablage) |
-| Fotostudio: sauberer Hintergrund (Vendly) | offen (braucht Bildfreistellung, Kern-Wunsch) |
+| Ein Knopf „Plattform öffnen“, kopiert Text und sichert Fotos (Vendly) | gebaut: „Bei … einstellen“ (Teilen-Menü mit Foto und Text, Text in der Zwischenablage), danach „… öffnen und Text einfügen“ direkt zur Seite „Artikel einstellen“ |
+| Fotostudio: sauberer Hintergrund (Vendly) | gebaut (Kern `PhotoStudioView`, Knopf unter dem Foto im Ergebnis; Studiofoto geht in Inserat, Stapel und Karte) |
 | Inventar mit drei Zuständen, Suche (Vendly) | gebaut (Stapel: Prüfen, Inserat fertig, Online, Verkauft; Suche nach Teil oder Marke) |
 | Gewinn je Teil, drei Geld-Zahlen (Vendly) | teilweise (Erlös je Teil und Einnahmen; Einkaufspreis bewusst nicht, wir verkaufen Eigenes) |
 | Ziel-Ring (Vendly) | gebaut (Sparziel in Euro) |
 | Abend-Runde (Vendly) | gebaut (Erinnerung um 19 Uhr, im Profil einschaltbar) |
 | Ladenhüter mit Preisvorschlag (Vendly) | gebaut (nach 14 Tagen online: Karte im Stapel und Erinnerung; nie unter dem schnellen Preis) |
-| Wochen-Rückblick (Vendly) | offen |
+| Wochen-Rückblick (Vendly) | gebaut (Karte „Deine letzten 7 Tage“ in Einnahmen) |
 | Ratgeber-Reiter (Vendly) | bewusst weggelassen: Tipps stehen je Teil im Ergebnis, ein eigener Reiter lenkt vom Stapel ab |
 | Echtheits-Prüfung mit Begründung, nie Zertifikat (Vendly) | gebaut als Prüfliste zum Aufklappen bei oft gefälschten Marken, ausdrücklich ohne Urteil |
 | Wert mit Belegen und Sicherheitsstufe (Bidstitch) | teilweise (Spanne, Sicherheit mit Grund, „weil“-Zeile; keine echten Vergleichsverkäufe) |
-| Sammlung mit Gesamtwert (Bidstitch) | gebaut |
+| Sammlung mit Gesamtwert (Bidstitch) | gebaut (Zeile „Wert im Stapel“ im Kopf des Stapels, Summe der Inseratspreise offener Teile) |
 | Ergebnis als Karte teilen (Bidstitch) | gebaut (eigene Karte mit Foto, Name und geschätzter Spanne) |
 | Viele Teile aus einem Foto (Flippr) | offen (Stapel nacheinander gebaut) |
 | Treffer bestätigen oder ändern, neu rechnen (Flippr) | gebaut |
 | Export als Tabelle (Flippr) | gebaut |
-| Menü mit Plus in der Mitte (Vendly) | gebaut (Kern-Menüleiste mit Knopf in der Mitte) |
-| Start mit zwei Knöpfen „Wert und Inserat“ / „Angebot prüfen“ | teilweise (ein Knopf; „Angebot prüfen“ kommt mit der Zusammenlegung) |
+| Menü mit Plus in der Mitte (Vendly) | gebaut seit 28.11. spät: Menüleiste `dock` (Stapel, Prüfen, Mittelknopf, Einnahmen, Profil), kein schwebender Knopf mehr |
+| Start mit zwei Knöpfen „Wert und Inserat“ / „Angebot prüfen“ | gebaut als zwei Wege: Mittelknopf (verkaufen) und Reiter „Prüfen“ (Angebot oder Bildschirmfoto einer Anzeige, verlangter Preis, Urteil, Gegenangebot, Spielraum beim Weiterverkauf, Verlauf nur auf dem Gerät) |
 
-**Abdeckung:** 13 gebaut, 4 teilweise, 3 offen, 1 bewusst weggelassen. Gezählt ohne die weggelassene Zeile: (13 + 4 × 0,5) / 20 = **75 %**.
-**Größte Lücken:** 1. „Angebot prüfen“ als zweiter Einstieg (Zusammenlegung mit Kaufradar), 2. echte Belege am Preis (nur aus erlaubter Quelle), 3. viele Teile aus einem Foto.
+**Abdeckung (Stand 28.11. spät, nach der Zählung des Prüfers: 19 Zeilen ohne die weggelassene):** 17 gebaut, 2 teilweise (Gewinn je Teil, Wert mit Belegen), 1 offen (viele Teile aus einem Foto). (17 + 2 × 0,5) / 20 = **90 %**. Vorher nach Prüfer-Zählung 66 %.
+**Größte Lücken:** 1. echte Belege am Preis (nur aus erlaubter Quelle), 2. viele Teile aus einem Foto, 3. Übergabe am Gerät mit Vinted und Kleinanzeigen nachmessen (Tipper bis „online“).
+
+**Tipper bis zum Teilen-Menü (zweites Teil):** Mittelknopf (1), Auslöser (2, Auswertung startet sofort, Kern `autoAnalyzeAfterFirstShot`), „Bei Vinted einstellen“ (3). Beleg folgt mit dem nächsten Bildschirmfoto-Lauf.
+
+**Preis-Verlässlichkeit (Gegenprüfung A9):** Feste Rechenregel im Rezept (Ausgangspreis nach Marke und Art, Zuschlag oder Abschlag nur nach Zustand, Spanne ±25 %, gleiche Rundung). „Recht sicher“ nur noch bei Marke vom Etikett, enger Spanne (hoch durch niedrig höchstens 1,8) und ohne Echtheits-Zweifel (`Selling.confidence`, Test). Wiederholungslauf mit dem neuen Rezept steht aus.
 
 **Weggelassene Nachteile:** Bezahlschranke ohne Gratis-Ergebnis, Wochenabo, Zusatzkäufe, scheingenaue Zahlen, Echtheits-Urteil, langer Fragebogen vor dem Nutzen, Feed und Konto.
 

@@ -116,11 +116,17 @@ public struct SubscriptionConfig: Sendable {
     public var trialDays: Int
     /// Käufe ohne Verlängerung (Einmalkauf, Zugang auf Zeit, Paket).
     public var oneTime: OneTimeOffers
+    /// Geplante Preise in Euro, nur für die Beispiel-Bezahlseite in Bildschirmfotos (wenn Apple im Simulator
+    /// keine Abos liefert). Echte Käufer sehen immer den Preis von Apple.
+    public var sampleYearlyPrice: Double
+    public var sampleMonthlyPrice: Double
 
     public init(
         yearlyID: String, monthlyID: String? = nil, weeklyID: String? = nil, trialDays: Int = 7,
-        oneTime: OneTimeOffers = OneTimeOffers()
+        oneTime: OneTimeOffers = OneTimeOffers(), sampleYearlyPrice: Double = 29.99, sampleMonthlyPrice: Double = 4.99
     ) {
+        self.sampleYearlyPrice = sampleYearlyPrice
+        self.sampleMonthlyPrice = sampleMonthlyPrice
         self.oneTime = oneTime
         self.yearlyID = yearlyID
         self.monthlyID = monthlyID

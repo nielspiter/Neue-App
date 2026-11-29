@@ -8,64 +8,82 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "",
+   "title": "Stoffprobe mit Farbkarte",
    "brand": "",
-   "category": "",
+   "category": "Sonstiger Gebrauchsgegenstand",
    "size": "",
-   "color": "",
+   "color": "blau, braun",
    "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "brand_clues": [
+   "KODAK Color Control Patches"
+  ],
+  "material_basis": "unknown",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Für eine einzelne Stoffprobe bzw. ein technisches Muster ist der Wiederverkaufswert sehr gering; das Bild zeigt keinen klaren Sammler- oder Markenartikel, sondern vor allem die Farbkarte und ein Textilstück.",
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Auf dem Foto ist kein eindeutig identifizierbares Kleidungsstück, keine Schuhe, Tasche oder Accessoire erkennbar, sondern eher ein technisches/sonstiges Objekt mit Farbkarte und Klammern. Daher ist keine seriöse Mode-Bewertung möglich."
+   "flaws": [
+    "Licht- und Farbschatten im Bild",
+    "keine weiteren klaren Gebrauchsspuren sicher erkennbar"
+   ],
+   "summary": "Insgesamt ordentlich, aber der genaue Zustand des Materials ist nur eingeschränkt beurteilbar."
   },
   "price": {
    "low": 0,
-   "typical": 0,
-   "high": 0,
+   "typical": 5,
+   "high": 10,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für Vinted, da kein Fashion-Artikel erkennbar ist."
+    "typical": 5,
+    "high": 10,
+    "sell_days": 60,
+    "note": "Eher ungeeignet, da kein klassisches Mode- oder Accessoire-Teil."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nur sinnvoll, falls das Objekt als Technik/Zubehör separat identifizierbar ist."
+    "typical": 5,
+    "high": 10,
+    "sell_days": 30,
+    "note": "Am ehesten lokal oder als Deko/Sammlerobjekt verkäuflich."
    },
    {
     "marketplace": "ebay",
     "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Ohne klare Identifikation ist keine belastbare eBay-Preiseinschätzung möglich."
+    "typical": 5,
+    "high": 15,
+    "sell_days": 45,
+    "note": "Für Sammel- oder Technikinteressierte möglich, aber Nische."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "",
-   "hashtags": []
+   "title": "Stoffprobe mit Farbkarte",
+   "description": "Verkaufe die abgebildete Stoffprobe mit Farbkarte.\nDer Zustand ist gebraucht, der genaue Materialzustand ist auf dem Foto nur eingeschränkt beurteilbar.\nPrivate sale.\n",
+   "hashtags": [
+    "Stoffprobe",
+    "Farbkarte",
+    "Vintage",
+    "Textilmuster"
+   ]
   },
   "tips": [
-   "Das Objekt zuerst eindeutig identifizieren und die genaue Funktion nennen.",
-   "Falls es ein Zubehörteil ist, Fotos von Vorderseite, Rückseite und eventuellen Nummern machen.",
-   "Bei technischen/sonstigen Artikeln eher auf Kleinanzeigen als auf Fashion-Plattformen einstellen."
+   "Möglichst scharf und frontal fotografieren, damit die Farben und die Oberfläche besser erkennbar sind.",
+   "Falls vorhanden, Herkunft oder Verwendungszweck dazuschreiben; das hilft bei Sammlern.",
+   "Als Deko-, Foto- oder Musterobjekt einstellen, nicht als Modeartikel."
   ],
-  "search_query": "",
-  "note": "Das Foto zeigt keinen klaren Modeartikel, daher ist die Preisabschätzung unsicher und nicht als Fashion-Resale-Wert nutzbar."
+  "search_query": "Kodak Farbkarte Stoffprobe",
+  "note": "Die Zuordnung ist unsicher, weil auf dem Foto kein klarer regulärer Verkaufsartikel erkennbar ist."
  }
 }

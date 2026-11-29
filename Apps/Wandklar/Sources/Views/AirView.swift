@@ -130,6 +130,12 @@ struct AirView: View {
                 Text(corner >= Climate.moldSurfaceHumidity ? T("air.corner.risk") : T("air.corner.ok"))
                     .font(theme.font(.caption)).foregroundStyle(corner >= Climate.moldSurfaceHumidity ? .red : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                Label(T("air.limit", Climate.maxRoomHumidity(temperature: latest.temperature), latest.temperature.whole),
+                      systemImage: "target")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Divider()
+                OutsideCheck(insideTemperature: latest.temperature, insideHumidity: latest.humidity)
             } else {
                 Text(T("air.climate.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -244,6 +250,33 @@ struct ReadingSheet: View {
                     .fontWeight(.bold)
                 }
             }
+        }
+    }
+}
+
+/// "Bringt Lüften jetzt etwas?" Außenwerte vom Wetterbericht oder Thermometer eintragen; ohne Standort, nur Rechnung.
+private struct OutsideCheck: View {
+    @Environment(\.theme) private var theme
+    let insideTemperature: Double
+    let insideHumidity: Double
+    @State private var outsideTemperature = 5
+    @State private var outsideHumidity = 85
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("air.outside.title")).font(theme.font(.subheadline, weight: .bold))
+            Stepper(value: $outsideTemperature, in: -20...40) {
+                KeyValueRow(T("air.outside.temp"), value: "\(outsideTemperature) °C", systemImage: "thermometer.medium")
+            }
+            Stepper(value: $outsideHumidity, in: 10...100, step: 5) {
+                KeyValueRow(T("air.outside.humidity"), value: "\(outsideHumidity) %", systemImage: "humidity")
+            }
+            let helps = Climate.airingHelps(insideTemperature: insideTemperature, insideHumidity: insideHumidity,
+                                            outsideTemperature: Double(outsideTemperature), outsideHumidity: Double(outsideHumidity))
+            Label(helps ? T("air.outside.yes") : T("air.outside.no"), systemImage: helps ? "wind" : "xmark.circle")
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(helps ? Color.green : Color.orange)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

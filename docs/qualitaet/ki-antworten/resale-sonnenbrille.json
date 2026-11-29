@@ -6,66 +6,86 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": false,
+  "is_fashion_item": true,
   "item": {
-   "title": "",
+   "title": "Arbeitsanzug",
    "brand": "",
-   "category": "",
+   "category": "Arbeitsanzug",
    "size": "",
-   "color": "",
-   "material": "",
-   "audience": "unknown"
+   "color": "dunkelblau",
+   "material": "vermutlich Polyester-Mischgewebe",
+   "audience": "unisex"
   },
   "brand_confidence": "low",
+  "brand_clues": [
+   "Arbeitskleidung ohne erkennbares Logo",
+   "Schutzhandschuhe und Werkstatt-Kontext"
+  ],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Ein gebrauchter Arbeitsanzug ohne erkennbare Marke erzielt privat meist nur einen kleinen Betrag; sichtbare Gebrauchsspuren drücken den Preis zusätzlich etwas.",
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Auf dem Bild ist keine klar identifizierbare Fashion-/Kleidungsware erkennbar, sondern eine Person bei Schleifarbeiten; der Gegenstand selbst ist nicht separat beurteilbar."
+   "flaws": [
+    "deutliche Nutzungsspuren an Hose und Jacke",
+    "leichte Verschmutzungen/Abnutzung sichtbar"
+   ],
+   "summary": "Gebraucht mit sichtbaren Werkstattspuren, insgesamt aber noch tragbar. Marke und genaue Materialangabe sind nicht erkennbar."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 10,
+   "typical": 15,
+   "high": 20,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für Vinted, da kein klar erkennbares Kleidungs- oder Modeitem."
+    "low": 10,
+    "typical": 15,
+    "high": 20,
+    "sell_days": 30,
+    "note": "Für Arbeitskleidung möglich, aber die Reichweite ist kleiner als bei Modeartikeln."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht sinnvoll einstellbar, weil das eigentliche Objekt nicht als Verkaufsware erkennbar ist."
+    "low": 10,
+    "typical": 15,
+    "high": 20,
+    "sell_days": 14,
+    "note": "Lokal oft am besten für robuste Arbeitskleidung und Abholung."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Ohne identifizierbares Item keine realistische Ebay-Bewertung möglich."
+    "low": 10,
+    "typical": 15,
+    "high": 20,
+    "sell_days": 35,
+    "note": "Eher schwächer, da unbranded und ohne Sammlerwert."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "Auf dem Foto ist kein eindeutig identifizierbarer Mode- oder Gebrauchsartikel als Verkaufsgegenstand erkennbar. Daher keine seriöse Preisbewertung möglich. Private sale.",
-   "hashtags": []
+   "title": "Arbeitsanzug dunkelblau",
+   "description": "Gebrauchter Arbeitsanzug mit sichtbaren Werkstatt- und Nutzungsspuren. Farbe und Zustand siehe Fotos. Privatverkauf, keine Garantie oder Rücknahme.",
+   "hashtags": [
+    "Arbeitsanzug",
+    "Arbeitskleidung",
+    "Werkstatt",
+    "unisex",
+    "gebraucht"
+   ]
   },
   "tips": [
-   "Bitte ein separates, gut beleuchtetes Foto des konkreten Artikels hochladen.",
-   "Label, Marke und Größenetikett zeigen, falls vorhanden.",
-   "Bei sichtbaren Gebrauchsspuren Nahaufnahmen ergänzen."
+   "Sauber waschen und Fusseln entfernen, das hebt den Eindruck deutlich.",
+   "Das Set als Ganzes anbieten, nicht einzeln.",
+   "Gute Fotos von Jacke, Hose und eventuellen Flecken machen."
   ],
-  "search_query": "",
-  "note": "Das Bild zeigt keine klar erkennbare Fashion-Artikel; daher ist keine sinnvolle Resale-Schätzung möglich."
+  "search_query": "Arbeitsanzug gebraucht",
+  "note": "Marke, Größe und genaue Materialangabe sind auf dem Foto nicht lesbar."
  }
 }

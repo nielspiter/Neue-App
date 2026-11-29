@@ -4,21 +4,45 @@ Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **87 von 100
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · **Fassung 3.2** · Code-Stand: Sammelzweig mit `fdbd788` (App-Code `4c9302f`, 28.11. 23:23 UTC) · 10 Bildschirmfotos, 7 neuer als der Code (23:53 UTC); Fragebogen, Tagebuch und Profil sind von 19:40 UTC und belegen diese Runde nicht
 
-Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
-Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
-zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+Zweite Prüfung (erste: 51,2 nach Fassung 2.0, nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“; eine gemessene Verfehlung zählt als „offen“. A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich, A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Tabellen in Abschnitt 3 bis 6 sind veraltet und wurden nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl: 51,2 von 100** (bisher: 57,9) · Teil A 20,0 (21 von 42) · Teil B 10,0 (übernommen/angepasst) · Eigenes Soll 21,2 (17 von 32)
+**Geprüfte Punktzahl (F3.2): 71,1 von 100** · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 27,5 (22 von 32)
 
-Nicht voll erfüllte Sperrpunkte: A1, A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+Die Zahl gibt nichts frei. Das Ergebnis im Foto ist ein Beispiel.
+
+| Freigabe nach 3.2 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft**. Entwicklungs-Lauf (28.11. 19:10 UTC, älterer Code): 17 von 20 Fällen in Ordnung, 1,6 Sekunden im Mittel, aber **dasselbe Foto ergab Zahlen mit bis zu 43 % Abstand** und **ein Foto ohne Essen wurde angenommen**. Das Letzte ist laut Soll Sperrfehler Nr. 1; der Bericht nennt trotzdem 0 Sperrfehler. Bitte klären |
+| Nr. 24 Direktvergleich, Nr. 25 Modell, Nr. 26 Rezept | **nicht geprüft** |
+| Nr. 27 und 34 Umfang gegen die Vorlagen | Zählung des Strangs (73 %) nach Code nachvollzogen und übernommen. Nur 5 der 10 gebauten Zeilen sind an einem aktuellen Foto zu sehen (Ring, Tage vor und zurück, Wochen-Abgleich, Trend, Serie). Text-Eintrag wirkt erst nach Veröffentlichung des Vermittlers |
+| Nr. 27a Tiefe | teilweise: Spanne, Sicherheitsstufe mit Grund, Fett-Frage, Auffüll-Vorschläge, Wochen-Abgleich sind gehaltvoll; einzelne Posten der Mahlzeit sind im Foto nicht zu sehen |
+| Nr. 28 eigener Aufbau, Nr. 29 Hauptvorteil | erfüllt an den Fotos: Tagesring, Kamera in der Mitte der Leiste, „Noch 1.340 kcal bis zum Ziel“ mit Vorschlägen. Kein schwebender Knopf mehr |
+| Nr. 30, Nr. 32 | **nicht geprüft** (kein Rundgang am gebauten Stand) |
+| Nr. 31 Aussehen | teilweise bis gut, siehe unten |
+| Nr. 33 Tipper und Zeit | am Code gezählt: Kamera, Auslöser, „Zum Tagebuch hinzufügen“ = **3 Tipper**, „Oft gegessen“ 1 Tipper. Am Gerät und gegen ChatGPT **nicht gemessen** |
+| Nicht voll erfüllte Sperrpunkte | A12, A16, A19, A20; dazu A9 offen |
+
+**Behoben und belegt (Fotos):** Spanne „510–780 kcal“ statt Einzelzahl, „Mittel sicher“ mit Grund, „KI-Schätzung aus dem Foto“, Frage nach Öl und Soße. Zustimmung nennt OpenAI. „noch offen“ statt „übrig“. Bezahlseite mit 7 Tagen, Preis, Abbuchungstag, Erinnerung an Tag 6, Schließen, Wiederherstellen; kein Wochen-Abo. Plan mit Quelle der Formel. Wochen-Abgleich mit Vorschlag, Übernehmen oder Jetzt nicht. Dunkle Ansicht.
+
+**Aussehen nach Nr. 31:** Start und Fortschritt sind die bisher hochwertigsten Bildschirme im Bestand: ruhig, klare Rangfolge, gute Zahlen. Abzüge: Auf dem Start bricht „6 Tage“ in der Pille auf zwei Zeilen um. Das Ergebnis-Foto ist von einer Systemmeldung überdeckt und zeigt statt des Essens eine orange Fläche, damit ist der wichtigste Bildschirm nicht beurteilbar. Der Plus-Knopf oben rechts erklärt sich nicht. Orange Verlaufs-Knöpfe auf jedem Bildschirm sind lauter als der ruhige Rest. Bezahlseite mit Dollar-Preis (Testdaten, im echten Laden prüfen).
 
 **Die drei wichtigsten Mängel**
-1. Ergebnis zeigt eine einzelne Zahl „649 kcal“ ohne Spanne (Foto). A7 offen. Das ist Beschwerde Nummer eins der Branche.
-2. Versprechen: „Mit diesem Plan erreichst du 74,0 kg etwa am 6. Mai 2027“ und Bezahlseite „Erreiche 74,0 kg bis 6. Mai“ (A12, B1.4).
-3. „Deine Daten bleiben auf deinem iPhone“ in der Begrüßung (Foto), A17 offen; Bezahlseite direkt nach dem Fragebogen, Wochenabo, 3 Tage Testphase.
+1. Die Schätzung selbst ist nicht verlässlich belegt: 43 % Abstand beim selben Foto, ein Nicht-Essen angenommen, keine Vergleichswerte, kein Freigabetest, kein Direktvergleich. A9 ist deshalb offen, A12 teilweise.
+2. Das Neue ist auf keinem Foto: Eintragen per Text, „Oft gegessen“, Mahlzeiten nach Tageszeit, Hilfe-Karte und Alterstor. Drei Fotos sind älter als der Code, das Ergebnis-Foto ist überdeckt. Der Text-Eintrag wirkt erst, wenn der Vermittler veröffentlicht ist.
+3. Versprechen und Bezahlseite: „Mit diesem Plan erreichst du 74,0 kg etwa im Mai 2027“ und „Dein Weg zu 74 kg“ lesen sich trotz Zusatz wie eine Zusage, auf ein Zehntel Kilo genau. Die Bezahlseite nennt „Kalorien und Eiweiß auf einen Blick“, „Fortschritt, Fahrplan und Abzeichen“ und „Tipps“ als Vorteile, obwohl nur die Zahl der Auswertungen begrenzt ist. Für den Inhaber bleibt die Rechtsfrage 18+ und Gesundheitsangaben.
 
+### Dritte Prüfung (2026-11-29, Sammelzweig mit `9c173bb`, App-Code `7cdbcd7` von 00:28 UTC, 8 Fotos von 00:41 UTC)
+
+**Geprüfte Punktzahl (F3.2): 77,0 von 100** (zweite Prüfung 71,1) · Teil A 29,5 (31 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 30,0 (24 von 32). Diese Zahl gilt; die Tabelle „Freigabe nach 3.2“ oben gilt weiter, mit den Änderungen hier.
+
+**Behoben und belegt:** Plan-Satz ist jetzt „eine Rechnung, keine Zusage“ (Foto). Bezahlseite nennt nur noch, was das Abo freischaltet (Foto). Eintragen per Text mit eigenem Hinweis, was hinausgeht (Foto `3c-ohne-foto`). Pillen brechen nicht mehr um, Stift-Knopf statt Plus. Ergebnis-Foto ohne Systemmeldung. Entwicklungs-Lauf am neuen Rezept (01:18 UTC): 18 von 20 in Ordnung, Fehlfotos 4 von 4 abgelehnt, kein Sperrfehler (A10 jetzt erfüllt).
+
+**Weiter offen**
+1. A9 bleibt offen: Das Werkzeug misst beim selben Foto weiter 45 % Abstand über alle Zahlen. Ob Kalorien und Eiweiß der Mahlzeit stabil sind, ist noch nicht getrennt gemessen. Teller mit bekanntem Wert fehlen, Freigabetest und Direktvergleich fehlen.
+2. Fotos: Das Ergebnis zeigt weiter eine orange Fläche statt Essen. Fragebogen und Profil sind von 19:40 UTC. Hilfe-Karte, Alterstor und „Oft gegessen“ habe ich auf keinem Foto gesehen. Das Blatt „Schnell eintragen“ ist durchscheinend, der Hintergrund schlägt unruhig durch.
+3. Für den Inhaber bleibt die Rechtsfrage 18+ und Gesundheitsangaben.
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
