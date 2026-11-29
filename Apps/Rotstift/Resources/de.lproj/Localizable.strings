@@ -10,10 +10,10 @@
 
 /* Fragebogen */
 "q.welcome.title" = "Ein zweites Paar Augen";
-"q.welcome.sub" = "Foto von Hausaufgabe, Test, Aufsatz oder einem Satz in jeder Sprache machen. Rotstift prüft alles mit, du entscheidest.";
+"q.welcome.sub" = "Foto von Hausaufgabe, Test oder einem Satz in jeder Sprache: Rotstift findet jeden Fehler, du entscheidest.";
 "q.welcome.b1" = "Mathe, Deutsch, Englisch und mehr: jeder Fehler markiert, verbessert und erklärt";
 "q.welcome.b2" = "Fehler kindgerecht erklärt, dazu passende Übungen";
-"q.welcome.b3" = "Keine Namen nötig. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Mappe bleibt auf deinem iPhone.";
+"q.welcome.b3" = "3 Korrekturen gratis, kein Konto. Bevor ein Foto gesendet wird, fragt Rotstift dich und sagt, wohin es geht.";
 "q.role.title" = "Wer korrigiert?";
 "q.role.sub" = "Danach richten sich Ton und Erklärungen.";
 "q.role.parent" = "Ich bin Mutter oder Vater";

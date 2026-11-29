@@ -10,10 +10,10 @@
 
 /* Fragebogen */
 "q.welcome.title" = "A second pair of eyes";
-"q.welcome.sub" = "Take a photo of homework, a test, an essay or a sentence in any language. Rotstift checks it with you, you decide.";
+"q.welcome.sub" = "Photo of homework, a test or a sentence in any language: Rotstift finds every mistake, you decide.";
 "q.welcome.b1" = "Maths, languages and more: every mistake marked, fixed and explained";
 "q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
-"q.welcome.b3" = "No names needed. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your folder stays on your iPhone.";
+"q.welcome.b3" = "3 free checks, no account. Before any photo is sent, Rotstift asks you and says where it goes.";
 "q.role.title" = "Who is correcting?";
 "q.role.sub" = "This sets the tone and the explanations.";
 "q.role.parent" = "I'm a parent";
