@@ -472,4 +472,36 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(GainWidgetValues.read(from: store, now: tomorrow)?.eaten, 0)
         UserDefaults().removePersistentDomain(forName: group)
     }
+
+    func testProgressPhotosStayInTheAppFolderAndCanBeRemoved() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pp-\(UUID().uuidString)")
+        let files = ProgressPhotoFiles(folder: folder)
+        let name = try XCTUnwrap(files.save(Data([1, 2, 3])))
+        XCTAssertEqual(files.load(name), Data([1, 2, 3]))
+        files.remove(name)
+        XCTAssertNil(files.load(name))
+        _ = files.save(Data([4]))
+        files.removeAll()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+    }
+
+    func testProgressPhotoCompareUsesNearbyWeightOnly() {
+        let start = Date(timeIntervalSince1970: 1_796_000_000)
+        let later = start.addingTimeInterval(29 * 86_400)
+        XCTAssertEqual(ProgressPhotoCompare.weeks(from: start, to: later), 4)
+        let weights = [(date: start.addingTimeInterval(-2 * 86_400), kg: 70.0),
+                       (date: start.addingTimeInterval(14 * 86_400), kg: 71.0),
+                       (date: later.addingTimeInterval(86_400), kg: 72.4)]
+        XCTAssertEqual(ProgressPhotoCompare.weight(near: start, in: weights), 70.0)
+        XCTAssertEqual(ProgressPhotoCompare.weight(near: later, in: weights), 72.4)
+        XCTAssertNil(ProgressPhotoCompare.weight(near: start.addingTimeInterval(60 * 86_400), in: weights))
+    }
+
+    func testDeletingAllDataClearsTheWidget() {
+        let store = SharedSnapshot(appGroup: "test.gainplate.clear.\(UUID().uuidString)")
+        GainWidgetValues(target: 3000, eaten: 100, low: 100, high: 100, hasEstimates: false, protein: 10, proteinTarget: 150).write(to: store)
+        XCTAssertNotNil(GainWidgetValues.read(from: store))
+        GainWidgetValues.clear(store)
+        XCTAssertNil(GainWidgetValues.read(from: store))
+    }
 }
