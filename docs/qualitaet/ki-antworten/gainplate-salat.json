@@ -7,52 +7,52 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Grüner Salat mit Erbsen und Kernen",
+  "meal_name": "Grüner Salat mit Erbsen, Samen und cremigem Dressing",
   "items": [
    {
     "name": "Blattsalat",
     "grams": 120,
-    "kcal": 20,
+    "kcal": 25,
     "protein_g": 2,
     "carbs_g": 4,
     "fat_g": 0
    },
    {
     "name": "Erbsen",
-    "grams": 50,
-    "kcal": 40,
-    "protein_g": 3,
-    "carbs_g": 7,
+    "grams": 40,
+    "kcal": 30,
+    "protein_g": 2,
+    "carbs_g": 6,
     "fat_g": 0
    },
    {
-    "name": "Kerne/Samen",
+    "name": "Samen/Kerne",
     "grams": 20,
-    "kcal": 120,
-    "protein_g": 6,
-    "carbs_g": 4,
-    "fat_g": 10
+    "kcal": 85,
+    "protein_g": 4,
+    "carbs_g": 2,
+    "fat_g": 7
    },
    {
-    "name": "Dressing",
-    "grams": 20,
-    "kcal": 90,
-    "protein_g": 0,
+    "name": "cremiges Dressing",
+    "grams": 30,
+    "kcal": 120,
+    "protein_g": 1,
     "carbs_g": 2,
-    "fat_g": 9
+    "fat_g": 12
    }
   ],
   "total": {
-   "kcal": 270,
-   "protein_g": 11,
-   "carbs_g": 17,
+   "kcal": 260,
+   "protein_g": 9,
+   "carbs_g": 14,
    "fat_g": 19
   },
   "confidence": "medium",
-  "confidence_reason": "Die Zutaten sind gut sichtbar, aber die genaue Menge von Dressing und Kernen ist nur grob abschätzbar.",
+  "confidence_reason": "Die Zutaten sind größtenteils sichtbar, aber die genaue Menge des Dressings und der Samen ist nur grob schätzbar.",
   "mixed_dish": true,
-  "hidden_fat": "possible",
-  "gain_tip": "Füge gegrilltes Hähnchen oder ein gekochtes Ei hinzu, um mehr Protein und Kalorien zu bekommen.",
-  "note": "Die Portionsgröße und die Menge des Dressings sind nur geschätzt."
+  "hidden_fat": "likely",
+  "gain_tip": "Füge gegrilltes Hähnchen oder ein paar Eier hinzu, um deutlich mehr Protein zu bekommen.",
+  "note": "Die Portionsgröße des Dressings und der Kerne ist auf dem Foto nicht exakt erkennbar."
  }
 }

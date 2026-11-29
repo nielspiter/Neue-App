@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-29 05:47 UTC",
+ "stand": "2026-11-29 05:59 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -225,33 +225,35 @@
     "wiederholbarkeit": {
      "same": 5,
      "of": 5,
-     "max_spread": 0.526,
+     "max_spread": 0.417,
      "preis_streuung": null,
      "preis_werte": {},
      "problems": [
-      "Wiederholung: Zahlen streuen bis 53%"
+      "Wiederholung: Zahlen streuen bis 42%",
+      "Wiederholung: Gesamt-kcal streut bis 17%",
+      "Wiederholung: Eiweiß streut bis 15%"
      ],
-     "kcal_streuung": 0.038,
+     "kcal_streuung": 0.174,
      "kcal_werte": [
-      571,
-      550,
-      571,
-      550,
-      550
+      565,
+      670,
+      655,
+      570,
+      565
      ],
-     "eiweiss_streuung": 0.088,
+     "eiweiss_streuung": 0.152,
      "eiweiss_werte": [
-      25.1,
-      23.2,
-      25.1,
-      23.3,
-      23
+      25,
+      29,
+      28,
+      25,
+      25
      ]
     },
     "fehlfoto_ablehnung": 1.0,
-    "dauer_mittel_s": 2.5,
-    "dauer_max_s": 4.2,
-    "kosten_cent_mittel": 0.22,
+    "dauer_mittel_s": 1.8,
+    "dauer_max_s": 2.3,
+    "kosten_cent_mittel": 0.23,
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
@@ -837,6 +839,7 @@
    "gemessen": 15,
    "gesamt": 18,
    "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz",
     "Erkennungsrate Testfotos",
     "Wiederholbarkeit (gleiches Foto 5×)",
     "Ablehnung von Fehlfotos",
@@ -844,7 +847,7 @@
     "Kontrast-Verstöße"
    ],
    "werte": {
-    "freigabe_sperrfehler": 0,
+    "freigabe_sperrfehler": 1,
     "freigabe_quote": 0.889,
     "erkennungsrate": 0.765,
     "wiederholbarkeit": {

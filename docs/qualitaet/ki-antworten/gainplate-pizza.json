@@ -7,28 +7,28 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Tiefkühlpizza in zwei Stücken",
+  "meal_name": "Tiefkühlpizza-Stücke",
   "items": [
    {
-    "name": "Pizza mit Tomatensauce und Käse",
+    "name": "Pizza mit Käse und Tomatensauce",
     "grams": 260,
-    "kcal": 650,
+    "kcal": 630,
     "protein_g": 26,
     "carbs_g": 78,
     "fat_g": 24
    }
   ],
   "total": {
-   "kcal": 650,
+   "kcal": 630,
    "protein_g": 26,
    "carbs_g": 78,
    "fat_g": 24
   },
-  "confidence": "medium",
-  "confidence_reason": "Die zwei Pizzastücke sind klar sichtbar, aber Dicke und genaue Größe sind nur grob abschätzbar.",
+  "confidence": "high",
+  "confidence_reason": "Die zwei Pizzastücke sind klar sichtbar und die Portionsgröße lässt sich am Pappteller gut abschätzen.",
   "mixed_dish": true,
-  "hidden_fat": "likely",
+  "hidden_fat": "possible",
   "gain_tip": "Dazu passt ein Glas Milch oder ein Joghurt für extra Kalorien und Protein.",
-  "note": "Die Portionsgröße wurde anhand des Papptellers und der sichtbaren Stücke geschätzt."
+  "note": "Die genaue Pizzasorte ist nicht erkennbar, daher ist es eine typische Schätzung für zwei dicke Stücke."
  }
 }

@@ -12,31 +12,31 @@
    {
     "name": "Toastbrot",
     "grams": 120,
-    "kcal": 320,
-    "protein_g": 10.8,
-    "carbs_g": 58.8,
-    "fat_g": 3.8
+    "kcal": 315,
+    "protein_g": 11,
+    "carbs_g": 59,
+    "fat_g": 4
    },
    {
     "name": "Spiegeleier",
     "grams": 110,
-    "kcal": 157,
-    "protein_g": 13.9,
-    "carbs_g": 1.1,
-    "fat_g": 10.5
+    "kcal": 160,
+    "protein_g": 14,
+    "carbs_g": 1,
+    "fat_g": 11
    }
   ],
   "total": {
-   "kcal": 477,
-   "protein_g": 24.7,
-   "carbs_g": 59.9,
-   "fat_g": 14.3
+   "kcal": 475,
+   "protein_g": 25,
+   "carbs_g": 60,
+   "fat_g": 15
   },
   "confidence": "high",
-  "confidence_reason": "Die Toastscheiben und zwei Spiegeleier sind klar sichtbar, die Portionsgröße lässt sich gut über den Teller abschätzen.",
+  "confidence_reason": "Die Toastscheiben und die zwei Eier sind klar sichtbar und gut zählbar.",
   "mixed_dish": false,
   "hidden_fat": "possible",
-  "gain_tip": "Füge etwas Käse oder ein Glas Milch hinzu, um mehr Kalorien und Protein zu bekommen.",
-  "note": ""
+  "gain_tip": "Füge etwas Käse oder Avocado hinzu, um die Kalorien und das Protein zu erhöhen.",
+  "note": "Die Menge an Bratfett ist nicht genau erkennbar."
  }
 }

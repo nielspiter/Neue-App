@@ -7,18 +7,42 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Sandwich mit Salat, Käse und Dip, dazu Gewürzgurken",
+  "meal_name": "Sandwich mit Salat, Käse und Dip",
   "items": [
    {
-    "name": "Sandwich mit Brot, Salat, Käse und Fleisch",
-    "grams": 220,
-    "kcal": 560,
-    "protein_g": 28,
-    "carbs_g": 48,
-    "fat_g": 26
+    "name": "Brot",
+    "grams": 120,
+    "kcal": 305,
+    "protein_g": 10,
+    "carbs_g": 60,
+    "fat_g": 3
    },
    {
-    "name": "Cremiger Dip",
+    "name": "Salatblatt",
+    "grams": 20,
+    "kcal": 5,
+    "protein_g": 0,
+    "carbs_g": 1,
+    "fat_g": 0
+   },
+   {
+    "name": "Käse",
+    "grams": 20,
+    "kcal": 80,
+    "protein_g": 5,
+    "carbs_g": 1,
+    "fat_g": 6
+   },
+   {
+    "name": "Fleischaufschnitt",
+    "grams": 50,
+    "kcal": 105,
+    "protein_g": 10,
+    "carbs_g": 1,
+    "fat_g": 7
+   },
+   {
+    "name": "Dip/Sauce",
     "grams": 80,
     "kcal": 180,
     "protein_g": 3,
@@ -35,16 +59,16 @@
    }
   ],
   "total": {
-   "kcal": 745,
-   "protein_g": 31,
-   "carbs_g": 55,
-   "fat_g": 42
+   "kcal": 680,
+   "protein_g": 28,
+   "carbs_g": 70,
+   "fat_g": 32
   },
   "confidence": "medium",
-  "confidence_reason": "Die Bestandteile sind gut erkennbar, aber die genaue Fleischsorte und die Menge des Dips sind nur grob abschätzbar.",
+  "confidence_reason": "Die Hauptbestandteile des Sandwichs und der Dip sind klar sichtbar, aber die genaue Füllung und die Sauce sind nur grob erkennbar.",
   "mixed_dish": false,
   "hidden_fat": "possible",
   "gain_tip": "Füge ein Glas Milch oder einen Joghurt dazu, um leicht mehr Kalorien und Protein zu bekommen.",
-  "note": "Die Portionsgrößen sind wegen der verdeckten Füllung und des nicht genau identifizierbaren Dips nur geschätzt."
+  "note": "Die genaue Art des Fleisches und der Sauce ist auf dem Foto nicht eindeutig erkennbar."
  }
 }

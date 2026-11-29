@@ -7,20 +7,20 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Tiramisu-Stück",
+  "meal_name": "Tiramisu-Kuchenstück",
   "items": [
    {
-    "name": "Tiramisu",
+    "name": "Tiramisu-Kuchenstück",
     "grams": 180,
-    "kcal": 540,
+    "kcal": 535,
     "protein_g": 9,
-    "carbs_g": 45,
-    "fat_g": 36
+    "carbs_g": 48,
+    "fat_g": 34
    },
    {
     "name": "Schokoladensauce",
-    "grams": 15,
-    "kcal": 45,
+    "grams": 20,
+    "kcal": 50,
     "protein_g": 0,
     "carbs_g": 10,
     "fat_g": 1
@@ -29,14 +29,14 @@
   "total": {
    "kcal": 585,
    "protein_g": 9,
-   "carbs_g": 55,
-   "fat_g": 37
+   "carbs_g": 58,
+   "fat_g": 35
   },
   "confidence": "medium",
-  "confidence_reason": "Das Tiramisu-Stück ist klar sichtbar, aber die genaue Dicke und Menge der Sauce sind nur grob abschätzbar.",
+  "confidence_reason": "Das Kuchenstück ist klar sichtbar, aber die genaue Dicke und Menge der Sauce sind nur grob abschätzbar.",
   "mixed_dish": true,
   "hidden_fat": "likely",
-  "gain_tip": "Dazu passt ein Glas Milch oder ein Skyr für extra Protein und Kalorien.",
-  "note": "Die Portionsgröße wurde anhand des Tellers und des Kuchens grob geschätzt."
+  "gain_tip": "Dazu passt ein Glas Vollmilch oder ein Klecks Mascarpone-Creme für mehr Kalorien und Protein.",
+  "note": "Die Portionsgröße ist wegen der Perspektive und der dekorativen Sauce nur geschätzt."
  }
 }

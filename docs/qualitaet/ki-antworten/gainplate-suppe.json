@@ -25,10 +25,10 @@
    "fat_g": 4
   },
   "confidence": "medium",
-  "confidence_reason": "Die Suppe ist klar als Gemüsesuppe erkennbar, aber die genaue Füllmenge der Schale ist nur grob abschätzbar.",
+  "confidence_reason": "Die Suppe ist klar als Gemüsesuppe erkennbar, aber die genaue Menge und Rezeptur sind nur grob abschätzbar.",
   "mixed_dish": true,
   "hidden_fat": "possible",
-  "gain_tip": "Dazu passt ein Käsebrot oder ein Glas Milch für mehr Kalorien und Protein.",
-  "note": "Die Portionsgröße wurde anhand der Schale und der Dose nur geschätzt."
+  "gain_tip": "Dazu passt ein Käsebrot oder ein Joghurt, um Kalorien und Protein zu erhöhen.",
+  "note": "Die Portionsgröße wurde anhand der Schale und der sichtbaren Füllhöhe geschätzt."
  }
 }
