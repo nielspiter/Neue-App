@@ -96,3 +96,59 @@ Für die kleinen Technik-Prüfer gibt es kaum geschriebene Bewertungen. Die Note
 3. **Zwei Aufnahmen nebeneinander** im Verlauf.
 4. **Beurteilter Moment wird genannt** („am tiefsten Punkt“), Winkel nur als Bereich.
 5. **Ehrliche Absage** statt geratener Auswertung.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. FormLens** (deutsche Store-Seite) | **Hauptvorlage:** filmen, eine Korrektur, erneut filmen | Ganzer Kreis: Video bleibt auf dem Gerät, Zahl 0 bis 100 mit **einer** Korrektur zuerst, Messwerte je Wiederholung, Verlauf, dazu vollständiges Trainingsbuch |
+| **2. Sculptor** | Rückmeldung am Zeitpunkt | Notizen an der genauen Sekunde im Video, ein Merksatz für den nächsten Satz, Vergleiche nebeneinander |
+| **3. SetBuddy** | Live und Aufbau | Bewertung je Wiederholung, Live-Analyse mit Skelett, Prüfung der Kamera-Aufstellung |
+
+### Ablauf der Hauptvorlage FormLens: „Satz filmen, Technik prüfen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Aufnahme | Kamera, Übung oben („Deadlift“), **grünes Skelett** über dem Körper, „Recording …“, roter Stopp-Knopf | Start, Stopp (2 Tipper) | F |
+| 2. Ergebnis | Ring mit Zahl (60) und Stufe, darunter **ein Kasten mit der wichtigsten Korrektur** in zwei Sätzen mit Winkel („Hüfte startet zu hoch …“), „Share your score card“, darunter Bewegungs-Analyse | lesen | F, S |
+| 3. Messwerte | Reiter Coaching / Metrics / Charts: Balken je Wiederholung (Hüftstreckung in Grad), Kurve der Gleichmäßigkeit | Reiter | F |
+| 4. Erneut filmen | Knopf „Mit dieser Korrektur erneut filmen“ | 1 Tipper | S |
+| 5. Verlauf | „Form Score“ als Kurve (7, 14, 30, 90 Tage), letzte 30 Tage: Einheiten, Sätze, Wiederholungen, Volumen | – | F |
+| 6. Trainingsbuch | Satz eintragen mit Zahlenfeld, letzte Werte mit einem Tipper, Scheiben-Rechner; Muskel-Balance als Netz; Bereitschaft aus Schlaf und Puls; Bestwerte der Woche | Zahl, Haken | F |
+
+**Tipper bis zur Korrektur:** 3 bis 4 (Übung, Start, Stopp). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Eine Korrektur zuerst** | FormLens, Sculptor | ein Merksatz für den nächsten Satz | F, S |
+| **Messwerte je Wiederholung** | FormLens, SetBuddy | Tiefe, Seitengleichheit, Gelenkwinkel | F, S |
+| **Skelett im Bild** | FormLens, SetBuddy | bei Aufnahme, bei SetBuddy live | F, S |
+| **Notiz an der Sekunde** | Sculptor | springt im Video an die Stelle | S |
+| **Verlauf der Technik-Zahl** | alle drei | Kurve, Vergleiche nebeneinander | F, S |
+| **Aufstellungs-Prüfung** | SetBuddy | Kamera-Winkel vor dem Satz | S |
+| **Trainingsbuch** | FormLens | Sätze, Gewichts-Vorschlag, Bestwerte, Muskel-Balance | F, S |
+| **Video bleibt auf dem Gerät** | FormLens | ausdrücklich | F |
+| **Teilen der Ergebnis-Karte** | FormLens | Bild | F |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- FormLens: Oberfläche auf den Fotos englisch trotz deutscher Store-Seite; Trainingsbuch, Schlaf und Puls machen die App breit und voll.
+- Zahl auf den Punkt genau ohne Aussage, wie sicher sie ist.
+- Alle: Kraftsport-Sprache für Fortgeschrittene.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Aufnahme mit Skelett und Aufstellungs-Prüfung** (Winkel, ganzer Körper im Bild).
+2. **Ergebnis: Stufe in Worten und eine Korrektur zuerst**, weitere dahinter.
+3. **„Mit dieser Korrektur erneut filmen“** und Vergleich vorher / nachher.
+4. **Messwerte je Wiederholung** einfach erklärt; Stelle im Video anspringen.
+5. **Verlauf je Übung.**
+6. Eigenes obendrauf: klare Aussage zur Sicherheit der Einschätzung, deutsche einfache Sprache, Hinweis bei Schmerzen statt Diagnose; kein Trainingsbuch.

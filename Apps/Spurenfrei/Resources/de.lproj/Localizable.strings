@@ -63,7 +63,7 @@
 "scan.button" = "Zutaten prüfen";
 "scan.tip.1" = "Fotografiere die Zutatenliste so, dass sie ganz zu sehen ist.";
 "scan.tip.2" = "Gutes Licht, keine Spiegelung auf der Folie.";
-"scan.tip.3" = "Auch ein Gericht oder eine Speisekarte geht.";
+"scan.tip.3" = "Speisekarten gehen auch. Beim Gericht hilft Spurenfrei mit Fragen ans Personal.";
 "scan.step.1" = "Lese die Zutatenliste …";
 "scan.step.2" = "Suche deine Allergene …";
 "scan.step.3" = "Prüfe „Spuren von“ …";
@@ -93,7 +93,7 @@
 "result.retake" = "Neu fotografieren";
 "result.retakeBetter" = "Besseres Foto machen";
 "result.none.title" = "Keine Zutaten erkannt";
-"result.none.body" = "Fotografiere die Zutatenliste auf der Packung, ein Gericht oder eine Speisekarte.";
+"result.none.body" = "Fotografiere die Zutatenliste auf der Packung oder eine Speisekarte.";
 
 "report.contains" = "Enthält";
 "report.traces" = "Spuren von";
@@ -124,7 +124,7 @@
 "home.scan.title" = "Was willst du prüfen?";
 "home.scan.sub" = "Ein Foto genügt. Treffer und „Spuren von“ werden getrennt markiert.";
 "home.mode.label" = "Zutatenliste";
-"home.mode.dish" = "Gericht";
+"home.mode.dish" = "Gericht: Fragen";
 "home.mode.menu" = "Speisekarte";
 "home.free" = "Noch %d Prüfungen gratis";
 "home.recheck.title" = "%d Produkte erneut prüfen";
@@ -187,11 +187,11 @@
 "profile.section.badges" = "Abzeichen";
 
 "paywall.headline" = "Prüfe so oft du willst";
-"paywall.sub" = "Unbegrenzt Zutatenlisten, Gerichte und Speisekarten prüfen.";
+"paywall.sub" = "Unbegrenzt Zutatenlisten und Speisekarten prüfen. Allergie-Karte, Profil und Verlauf bleiben gratis.";
 "paywall.b.scans" = "Prüfungen";
-"paywall.b.card" = "Allergie-Karte in neun Sprachen";
-"paywall.b.recheck" = "Warnung bei geänderter Rezeptur";
-"paywall.b.custom" = "Eigene Allergene";
+"paywall.b.card" = "Allergie-Karte bleibt immer gratis";
+"paywall.b.recheck" = "Vergleich beim erneuten Prüfen einer Packung";
+"paywall.b.custom" = "Personen, Profil und eigene Einträge gratis";
 
 "badge.first_check" = "Erster Blick";
 "badge.first_check.d" = "Dein erstes Produkt geprüft.";
@@ -253,3 +253,30 @@
 "correct.traces" = "Spuren-Hinweis";
 "correct.traces.placeholder" = "z. B. Kann Spuren von Erdnüssen enthalten.";
 "correct.save" = "Neu prüfen";
+
+"plan.title" = "Dein Schutzplan";
+"plan.sub" = "So prüft Spurenfrei für dich. Du kannst alles später im Profil ändern.";
+"plan.watch" = "Darauf achtet Spurenfrei";
+"plan.watch.empty" = "Noch keine Allergene gewählt. Trag sie im Profil ein, dann markiert Spurenfrei sie in jeder Liste.";
+"plan.traces" = "„Kann Spuren enthalten“ zeigen wir getrennt, du entscheidest selbst.";
+"plan.traces.severe" = "Schwere Allergie: „Kann Spuren enthalten“ zählt bei dir als meiden.";
+"plan.how" = "So prüfst du richtig";
+"plan.step1" = "Rückseite fotografieren";
+"plan.step1.d" = "Die ganze Zutatenliste muss drauf sein. Die Vorderseite reicht nicht und zählt nicht als Prüfung.";
+"plan.step2" = "Gelesenen Text vergleichen";
+"plan.step2.d" = "Spurenfrei zeigt, was gelesen wurde und warum ein Treffer zählt. Stimmt etwas nicht, berichtigst du es.";
+"plan.step3" = "Karte fürs Restaurant";
+"plan.step3.d" = "Deine Allergie-Karte in neun Sprachen ist schon fertig, ohne Internet und ohne Abo.";
+"plan.footer" = "3 Prüfungen gratis. Dein Allergenprofil bleibt auf dem iPhone und wird nie verschickt.";
+"plan.continue" = "Erste Packung prüfen";
+"result.wrongside.title" = "Keine Zutatenliste zu sehen";
+"result.wrongside.body" = "Das sieht nach der Vorderseite aus. Dreh die Packung um und fotografiere die Zutatenliste. Dieser Versuch zählt nicht als Prüfung.";
+"profile.group.add" = "%@ hinzufügen";
+"group.lactose" = "Laktose";
+"group.lactose.ex" = "Milch, Molke, Sahne, Joghurt, Milchzucker";
+"group.fructose" = "Fruktose";
+"group.fructose.ex" = "Fruchtzucker, Honig, Agavendicksaft, Invertzucker, Sorbit";
+"group.sorbitol" = "Sorbit";
+"group.sorbitol.ex" = "Sorbit, Sorbitol, E420";
+"group.glutamate" = "Glutamat";
+"group.glutamate.ex" = "Glutamat, E620 bis E625, Hefeextrakt";

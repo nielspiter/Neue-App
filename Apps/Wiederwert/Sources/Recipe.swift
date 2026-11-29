@@ -5,18 +5,20 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "resale"
 
+    /// Ruhig im Apple-Stil (Messlatte 3.2 Nr. 31): grauer Grund wie in den iOS-Einstellungen, gefüllte Karten ohne Schatten,
+    /// eine einzige Akzentfarbe (Violett als Wiedererkennung), kein lauter Verlauf.
     static let theme = Theme(
         accent: Color(hex: 0x5B3DF5),
-        accentSecondary: Color(hex: 0xE0457B),
+        accentSecondary: Color(hex: 0x7B63F7),
         onAccent: .white,
         fontDesign: .default,
-        cornerRadius: 14,
+        cornerRadius: 16,
         scanSymbol: "tag.fill",
-        surface: .elevated,
-        buttonShape: .block,
+        surface: .filled,
+        buttonShape: .rounded,
         buttonFill: .solid,
-        backdrop: .plain,
-        headingWeight: .heavy,
+        backdrop: .grouped,
+        headingWeight: .bold,
         layout: LayoutVariants(
             shell: .classic,
             onboardingProgress: .counter,

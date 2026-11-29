@@ -1,0 +1,45 @@
+{
+ "app": "Spurenfrei",
+ "recipe": "allergy",
+ "satz": "entwicklung",
+ "stand": "2026-11-28 21:51 UTC",
+ "code_stand": "aa13914",
+ "faelle": 9,
+ "faelle_ok": 9,
+ "uebersprungen": 2,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 0,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 1,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "erkennungsrate": 1.0,
+ "faelle_positiv": 8,
+ "positiv_ok": 8,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 1,
+ "negativ_ok": 1,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 2.4,
+ "dauer_max_s": 3.5,
+ "tokens_ein_mittel": 2211,
+ "tokens_aus_mittel": 272,
+ "kosten_cent_mittel": 0.27,
+ "wiederholbarkeit": {
+  "same": 2,
+  "of": 3,
+  "max_spread": 0.0,
+  "problems": [
+   "Wiederholung list_readable: nur 2 von 3 gleich"
+  ]
+ },
+ "pruef_stand": "8795d6705e565fa7"
+}

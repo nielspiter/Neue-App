@@ -5,7 +5,15 @@ import UIKit
 public enum ImagePrep {
     /// Für die Analyse: lange Seite max. 1280 px.
     public static func uploadJPEG(_ image: UIImage) -> Data? {
-        resized(image, maxSide: 1280).jpegData(compressionQuality: 0.72)
+        uploadJPEG(image, fine: false)
+    }
+
+    /// `fine`: für Fotos mit kleiner Schrift (Briefe, Schularbeiten, Etiketten): lange Seite max. 2048 px,
+    /// damit die KI jedes Wort lesen kann. Braucht etwas länger zum Hochladen.
+    public static func uploadJPEG(_ image: UIImage, fine: Bool) -> Data? {
+        fine
+            ? resized(image, maxSide: 2048).jpegData(compressionQuality: 0.8)
+            : resized(image, maxSide: 1280).jpegData(compressionQuality: 0.72)
     }
 
     /// Für den Verlauf auf dem Gerät: kleine Vorschau.

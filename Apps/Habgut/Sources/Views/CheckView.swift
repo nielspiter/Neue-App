@@ -10,8 +10,7 @@ struct CheckView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Room.createdAt) private var rooms: [Room]
-    @AppStorage(Household.areaKey) private var area: Double = 0
-    @AppStorage(Household.insuredKey) private var insured: Double = 0
+        @AppStorage(Household.insuredKey) private var insured: Double = 0
 
     @State private var insuredText = ""
     @State private var shared: SharedFile?
@@ -19,19 +18,19 @@ struct CheckView: View {
     @State private var importing = false
     @State private var message: String?
 
-    private var check: InsuranceCheck {
-        InsuranceCheck(totals: Totals(items: rooms.flatMap(\.items)), insuredSum: insured, livingArea: area)
+    private var check: SumComparison {
+        SumComparison(totals: Totals(items: rooms.flatMap(\.items)), insuredSum: insured)
     }
 
     var body: some View {
         NavigationStack {
             List {
-                statusSection
-                inputSection
-                valuablesSection
+                compareSection
                 claimSection
                 exportSection
+                valuablesSection
             }
+            .contentMargins(.bottom, 84, for: .scrollContent)
             .navigationTitle(T("tab.check"))
             .shareSheet($shared)
             .sheet(isPresented: $showClaim) {
@@ -44,76 +43,38 @@ struct CheckView: View {
                 Button(T("common.ok"), role: .cancel) {}
             }
             .onAppear {
-                insuredText = insured > 0 ? Amount.format(insured) : ""
+                insuredText = insured > 0 ? Amount.grouped(insured) : ""
                 badges.evaluate("checked", when: insured > 0 && !check.totals.all.isZero)
             }
         }
     }
 
-    private var statusSection: some View {
+    /// Liste und Versicherungssumme nebeneinander, ohne Urteil: ob die Summe reicht, entscheidet der Vertrag.
+    private var compareSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
-                Label(check.status.title, systemImage: check.status.symbol)
-                    .font(theme.heading(.title3))
-                    .foregroundStyle(statusColor)
-                Text(T("check.listed", check.totals.all.text)).font(theme.font(.body, weight: .semibold))
-                if insured > 0 {
-                    Text(T("check.insured", Euro.euro(insured))).font(theme.font(.body))
-                    ShareBar(value: check.coverage, tint: statusColor)
+                KeyValueRow(T("check.listed"), value: check.totals.all.isZero ? "–" : check.totals.all.text, systemImage: "list.bullet.rectangle")
+                HStack {
+                    Label(T("check.insured.field"), systemImage: "shield.lefthalf.filled")
+                    Spacer()
+                    TextField(T("plan.check.unknown"), text: $insuredText)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 130)
+                    Text("€").foregroundStyle(.secondary)
+                }
+                .onChange(of: insuredText) { _, text in insured = Amount.parse(text) ?? 0 }
+                if check.isAvailable {
+                    ShareBar(value: check.coverage, tint: theme.accent)
                     Text(T("check.coverage", "\(Int((check.coverage * 100).rounded()))"))
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote, weight: .semibold))
                 }
-                Text(check.status.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let payout = check.payout() {
-                    Text(T("check.payout", Euro.euro(payout))).font(theme.font(.footnote))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if check.status == .under || check.status == .borderline {
-                    Text(T("check.suggest", Euro.euro(check.suggestedSum))).font(theme.font(.footnote, weight: .semibold))
-                }
-                Text(T("check.incomplete")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("check.noverdict")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, 6)
-        } footer: {
-            Text(T("source.warentest"))
-        }
-    }
-
-    private var statusColor: Color {
-        switch check.status {
-        case .ok: return theme.accent
-        case .borderline: return theme.accentSecondary
-        case .under: return .red
-        case .unknown: return .secondary
-        }
-    }
-
-    private var inputSection: some View {
-        Section {
-            Stepper(value: $area, in: 0...500, step: 5) {
-                KeyValueRow(T("check.area"), value: area > 0 ? "\(area.whole) m²" : T("plan.check.unknown"))
-            }
-            HStack {
-                Text(T("check.insured.field"))
-                Spacer()
-                TextField(T("plan.check.unknown"), text: $insuredText)
-                    .keyboardType(.numberPad)
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 130)
-                Text("€").foregroundStyle(.secondary)
-            }
-            .onChange(of: insuredText) { _, text in insured = Amount.parse(text) ?? 0 }
-            if area > 0 {
-                KeyValueRow(T("check.flat", area.whole), value: Euro.euro(check.flatRate))
-                if check.belowFlatRate {
-                    Text(T("check.flat.below")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
         } header: {
-            Text(T("check.inputs"))
+            Text(T("check.compare"))
         } footer: {
             Text(T("check.inputs.footer"))
         }
@@ -122,12 +83,8 @@ struct CheckView: View {
     private var valuablesSection: some View {
         Section {
             KeyValueRow(T("check.valuables.listed"), value: check.totals.valuables.isZero ? "–" : check.totals.valuables.text, systemImage: "diamond.fill")
-            if insured > 0 {
-                KeyValueRow(T("check.valuables.limit"), value: Euro.euro(check.valuablesLimit))
-                ShareBar(value: check.valuablesLimit > 0 ? check.totals.valuables.high / check.valuablesLimit : 0,
-                         tint: check.valuablesOverLimit ? .red : theme.accent)
-                    .padding(.vertical, 4)
-                Text(check.valuablesOverLimit ? T("check.valuables.over") : T("check.valuables.ok"))
+            if insured > 0, !check.totals.valuables.isZero {
+                Text(T("check.valuables.share", "\(Int((check.valuablesShare * 100).rounded()))"))
                     .font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -173,6 +130,11 @@ struct CheckView: View {
                 Text(T("export.last", last.formatted(date: .abbreviated, time: .omitted)))
                     .font(theme.font(.caption)).foregroundStyle(.secondary)
             }
+            if let auto = AutoBackup.last {
+                Text(T("export.auto", auto.formatted(date: .abbreviated, time: .shortened)))
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         } header: {
             Text(T("export.title"))
         } footer: {
@@ -197,8 +159,8 @@ struct CheckView: View {
             let data = try Data(contentsOf: url)
             let file = try BackupFile.decode(data)
             let added = file.restore(into: context, existing: rooms)
-            message = T("export.restored", "\(added)")
-            if insured > 0 { insuredText = Amount.format(insured) }
+            message = T("export.restored", "\(added.added)", "\(added.updated)")
+            if insured > 0 { insuredText = Amount.grouped(insured) }
         } catch BackupFile.Failure.newerVersion {
             message = T("export.restore.newer")
         } catch {
