@@ -113,6 +113,8 @@
 "discovery.cancel" = "Abbrechen";
 "paywall.col.free" = "Gratis";
 "paywall.col.premium" = "Premium";
+"paywall.trialNote.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
+"trial.reminder.detail.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich, dass der Test bald endet.";
 "paywall.trialNote" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
 "paywall.pending.title" = "Kauf wartet auf Freigabe";
 "paywall.pending.message" = "Sobald der Kauf freigegeben ist, wird Premium automatisch aktiv.";

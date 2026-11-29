@@ -61,6 +61,8 @@ public struct PaywallView: View {
     @State private var isPurchasing = false
     @State private var isRestoring = false
     @State private var alert: AlertInfo?
+    /// Die Erinnerung vor Testende wird nur zugesagt, wenn sie auch kommen kann (Mitteilungen erlaubt oder noch offen).
+    @State private var reminderPromise: Reminders.Promise = .ifAllowed
 
     struct AlertInfo: Identifiable {
         let id = UUID()
@@ -86,10 +88,25 @@ public struct PaywallView: View {
     /// zeigt die Seite Beispielpreise, damit Aufbau, Vorauswahl und Preisangaben prüfbar sind.
     /// Dasselbe gilt, wenn der Simulator Testpreise in einer fremden Währung liefert (z. B. Dollar bei deutscher Sprache).
     private var showsSamplePrices: Bool {
+        // Nie in der App aus dem App Store: Dort stehen nur Preise, die Apple geliefert hat.
+        #if !DEBUG
+        return false
+        #else
         guard UserDefaults.standard.bool(forKey: "showPaywall") else { return false }
         if purchases.products.isEmpty { return true }
         guard let local = Locale.current.currency?.identifier else { return false }
         return purchases.products.contains { $0.priceFormatStyle.currencyCode != local }
+        #endif
+    }
+    /// Satz zur Erinnerung vor Testende für den gewählten Tarif. `nil`, wenn nichts zugesagt werden kann
+    /// (kein Gratis-Test, Test zu kurz oder Mitteilungen abgelehnt).
+    private var reminderText: String? {
+        guard selectedTrialDays > 1 else { return nil }
+        switch reminderPromise {
+        case .sure: return L("paywall.trialNote", selectedTrialDays - 1)
+        case .ifAllowed: return L("paywall.trialNote.ask", selectedTrialDays - 1)
+        case .none: return nil
+        }
     }
     /// Angebote in der Reihenfolge Jahr, Monat, Woche.
     private var offers: [PlanOffer] {
@@ -122,19 +139,20 @@ public struct PaywallView: View {
                     case .timeline:
                         hero
                         plans(sideBySide: false)
-                        if bestTrialDays > 0 { TrialTimeline(days: bestTrialDays) }
+                        // Zeitleiste und Erinnerung gelten für den gewählten Tarif und wechseln mit ihm.
+                        if selectedTrialDays > 0 { TrialTimeline(days: selectedTrialDays, promise: reminderPromise) }
                         benefitList
                     case .comparison:
                         hero
                         plans(sideBySide: false)
-                        if bestTrialDays > 0 { trialNote }
+                        trialNote
                         comparisonTable
                     case .spotlight:
                         // Kopf, Vorteile und Abo-Anordnung richten sich nach Knopfform und Menüleiste der App,
                         // damit Apps mit derselben Variante trotzdem verschieden aussehen.
                         spotlightTop
                         plans(sideBySide: theme.layout.shell != .classic)
-                        if bestTrialDays > 0 { trialNote }
+                        trialNote
                         if theme.layout.shell == .floating {
                             Card { benefitList }
                         } else {
@@ -174,6 +192,7 @@ public struct PaywallView: View {
         }
         .screenBackground()
         .task { await purchases.loadProducts() }
+        .task { reminderPromise = await Reminders.promise() }
         .onChange(of: purchases.hasAccess) { _, hasAccess in
             if hasAccess { onClose() }
         }
@@ -254,7 +273,7 @@ public struct PaywallView: View {
         VStack(alignment: .leading, spacing: 12) {
             if let selected, selected.trialDays > 0, !selected.isOneTime {
                 calmFact("calendar", L("paywall.calm.charge", selected.trialDays, chargeDay(for: selected).formatted(date: .long, time: .omitted)))
-                calmFact("bell", L("paywall.trialNote", max(selected.trialDays - 1, 1)))
+                if let reminderText { calmFact("bell", reminderText) }
             }
             if let freeNote = content.freeNote {
                 calmFact("gift", freeNote)
@@ -449,11 +468,13 @@ public struct PaywallView: View {
         }
     }
 
-    private var trialNote: some View {
-        Label(L("paywall.trialNote", max(bestTrialDays - 1, 1)), systemImage: "bell.badge")
-            .font(theme.font(.footnote))
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
+    @ViewBuilder private var trialNote: some View {
+        if let reminderText {
+            Label(reminderText, systemImage: "bell.badge")
+                .font(theme.font(.footnote))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     // MARK: Abos
@@ -892,13 +913,16 @@ struct PlanTile: View {
 struct TrialTimeline: View {
     @Environment(\.theme) private var theme
     let days: Int
+    /// Die Zeile zur Erinnerung steht nur da, wenn die Erinnerung auch kommen kann.
+    var promise: Reminders.Promise = .sure
 
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 0) {
                 row(icon: "lock.open.fill", title: L("trial.today.title"), detail: L("trial.today.detail"), isFirst: true)
-                if days > 1 {
-                    row(icon: "bell.fill", title: L("trial.reminder.title", days - 1), detail: L("trial.reminder.detail"))
+                if days > 1, promise != .none {
+                    row(icon: "bell.fill", title: L("trial.reminder.title", days - 1),
+                        detail: L(promise == .sure ? "trial.reminder.detail" : "trial.reminder.detail.ask"))
                 }
                 row(icon: "star.fill", title: L("trial.start.title", days), detail: L("trial.start.detail"), isLast: true)
             }

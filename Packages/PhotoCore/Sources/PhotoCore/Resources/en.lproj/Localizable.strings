@@ -113,6 +113,8 @@
 "discovery.cancel" = "Cancel";
 "paywall.col.free" = "Free";
 "paywall.col.premium" = "Premium";
+"paywall.trialNote.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
+"trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";
 "paywall.trialNote" = "We will remind you on day %d with a notification before the free trial ends.";
 "paywall.pending.title" = "Purchase awaiting approval";
 "paywall.pending.message" = "As soon as the purchase is approved, Premium becomes active automatically.";
