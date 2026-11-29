@@ -21,6 +21,7 @@ export class OpenAIProvider implements VisionProvider {
       // Manche Modelle nehmen `temperature` nicht an (Antwort 400). Dann einmal ohne, und für später merken.
       if (fixed && err instanceof OpenAI.APIError && err.status === 400) {
         rejectsTemperature.add(key);
+        console.warn("temperature abgelehnt: " + key);
         try {
           return await this.call(req, false);
         } catch (second) {
