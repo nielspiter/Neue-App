@@ -97,41 +97,30 @@ struct JourneyView: View {
         }
     }
 
+    private var exportRows: [HistoryExport.Row] {
+        plates.map { HistoryExport.Row(date: $0.date, name: $0.name, source: $0.source, amounts: $0.amounts,
+                                       confidence: $0.confidence, veganStatus: $0.veganStatus, plants: $0.plantNames) }
+    }
+
     /// Verlauf als Text zum Teilen (Export immer frei, auch ohne Abo).
     private var exportText: String {
         var lines = [T("journey.export.title")]
         for week in weeks where week.loggedDays > 0 {
             let parts = week.coverage.map { "\($0.nutrient.title): \($0.light.label)" }.joined(separator: ", ")
             lines.append(T("journey.export.week", week.weekStart.formatted(date: .abbreviated, time: .omitted), parts))
+            if week.uncertainCount > 0 { lines.append(T("week.uncertain", week.uncertainCount, week.plateCount)) }
         }
         lines.append("")
-        for plate in plates.prefix(60) {
-            let values = Nutrient.allCases.filter(\.photoEstimable).map { "\($0.title) \($0.estimate(plate.amounts[$0]))" }.joined(separator: ", ")
-            lines.append("\(plate.date.formatted(date: .abbreviated, time: .shortened)) · \(plate.name): \(values)")
-        }
+        lines += exportRows.prefix(60).map(HistoryExport.textLine)
         lines.append("")
         lines.append(T("disclaimer"))
         return lines.joined(separator: "\n")
     }
 
     /// Alle Teller als Tabelle (CSV) zum Öffnen in Numbers oder Excel. Export immer frei.
-    /// Zahlen nur für Eiweiß und Eisen; die übrigen Nährstoffe als Stufe in Worten (wie in der App).
     private func csvFile() -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("gruenteller.csv")
-        func cell(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
-        let wordNutrients = Nutrient.allCases.filter { !$0.photoEstimable }
-        var rows = [(["date", "meal", "source", "protein_g", "iron_mg"] + wordNutrients.map(\.rawValue) + ["plants"]).joined(separator: ",")]
-        for plate in plates {
-            let levels = wordNutrients.map { nutrient in
-                T("level.\(NutrientInsight.level(for: plate.amounts[nutrient] / max(targets.daily[nutrient], 0.0001)).rawValue)")
-            }
-            var row = [plate.date.formatted(.iso8601), cell(plate.name), plate.source,
-                       String(Int(plate.protein.rounded())), String(format: "%.1f", plate.iron)]
-            row += levels.map(cell)
-            row.append(cell(plate.plantNames.joined(separator: "; ")))
-            rows.append(row.joined(separator: ","))
-        }
-        try? rows.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+        try? HistoryExport.csv(exportRows, targets: targets).write(to: url, atomically: true, encoding: .utf8)
         return url
     }
 
