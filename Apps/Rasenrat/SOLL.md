@@ -76,7 +76,7 @@ erledigte Arbeiten. **Übergabe mit einem Tipper:** Befund teilen, Jahresplan te
 **Familie (28.11. 23:30):** Rasenrat gehört zur Familie mit Champion Wandklar. Tagebuch, Plan und Sicherung ersetzt später
 der Familien-Baustein; hier nur noch Soll, Rezept-Qualität und Fehler, keine großen Umbauten. Erledigt nach den Mustern aus der
 Wiederwert-Prüfung: Der schwebende Prüfen-Knopf ist der einzige Hauptknopf (doppelte Knöpfe auf der Startseite entfernt).
-Offen: Beispiel-Einträge mit echten, frei nutzbaren Rasenfotos statt Platzhaltern.
+Beispiel-Einträge: keine brauchbaren gemeinfreien Rasenfotos; vorerst Zeichnungen, eigene Fotos des Inhabers stehen auf der Sammelliste.
 
 **Weggelassene Nachteile:** Dünger-Verkauf und Marken (Sunday, Scotts, Halm), Gesamtnote (RasenCoach), freies KI-Gespräch
 (Lawn AI), Konto-Pflicht (RASN), Fachbegriffe für Kenner (Lawn Dominator „zu voll“), Verlust des Verlaufs (RasenCoach).
