@@ -442,7 +442,9 @@ beide sind gelaufen. Darum gilt ab jetzt:
    ähnlicher Teile (gleiche Marke, sonst gleiche Art), wenn es welche gibt.
 6. Die Plattform-Preise je Markt („Wo verkaufen?“) zeigt das Ergebnis nicht mehr. Ihre Abschläge sind ungeprüft.
 
-Offen ist eine erlaubte Datenquelle für echte Vergleichsverkäufe zum einzelnen Teil. Das entscheidet der Inhaber.
+Entscheidung des Inhabers 29.11.2026 14:20 UTC: Orientierung plus Weg zu echten Verkäufen, kein eBay-Datenzugang.
+Nach Gegenprüfung Runde 5 (f32e80a7): Begrüßung, Bezahlseite und APP.md versprechen keinen Preis aus dem Foto mehr. Das Urteil
+„lohnt sich“ heißt „Grobe Einschätzung“, steht nicht mehr in Grün und verweist auf verkaufte Artikel (Nr. 37).
 
 ## Preistabelle (seit 29.11., `proxy/src/recipes/shared/resale_table.ts`)
 
