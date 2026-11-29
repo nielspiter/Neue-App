@@ -145,6 +145,32 @@ Ergebnis: 6 belegt, 2 teilweise, 2 offen.
 
 **Store-Text (`Apps/Wiederwert/STORE.md`, Stand `2c6beef`), nachgesehen 15:30 UTC:** Der Text hält die Vorgabe ein: kein Preis aus dem Foto, kein Erlös-Versprechen, „grobe Orientierung“ mit dem ehrlichen Zusatz, Unabhängigkeit von den Plattformen, richtiger Datenschutz-Satz. Drei Einwände: (1) „Titel, Text und Foto gehen mit einem Knopf an Vinted, Kleinanzeigen oder eBay“ ist am iPhone nicht belegt; bis zum Gerätetest vorsichtiger schreiben („über das Teilen-Menü“) oder nach dem Test bestätigen. (2) Die Stichwörter enthalten „vinted, kleinanzeigen, ebay“. Fremde Marken und App-Namen in den Stichwörtern verbietet Apple (Richtlinie 2.3.7), das ist ein Ablehnungsgrund; in der Beschreibung sind die Namen als Ziel der Übergabe vertretbar. (3) Der Text nennt nur Kleidung, Schuhe und Taschen; das Soll führt auch andere Gegenstände im Umfang. Eines von beiden anpassen. Keine Änderung der Punktzahl. **Nachgesehen 15:40 UTC (Stand `ebdad77`): alle drei Einwände behoben.** Die Übergabe ist so beschrieben, wie sie läuft (Titel und Text kopieren, Teilen-Menü mit Foto), die Stichwörter enthalten keine fremden Marken mehr, andere Gegenstände sind genannt.
 
+### Sechste Runde (2026-11-29, 19:00 UTC, Sammelzweig `cda6d3a0`, App-Code `5a0c1d82` von 17:54 UTC, 10 Fotos von 18:06 UTC; nur aus Code, Tests und Bildern)
+
+Anlass: Umsetzung von Urteil 3 (`docs/qualitaet/gegenlesen/app-wiederwert-3.md`, Abschnitt E).
+
+**Geprüfte Punktzahl (F3.2): 83,0 von 100** (vorher 81,8) · Teil A 34,3 (36 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 33,8 (27 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+| Punkt aus Abschnitt E | Stand |
+| --- | --- |
+| 1 Eine Regel fürs Bestätigen | belegt (Bild, Test `testBulkConfirmNeverTakesUnsureFactsIntoListing`); der Knopf nennt „Du bestätigst: Strickpullover · Carraig Donn · Sehr gut“ |
+| 2 Preis nach oben, „Größe fehlt“ in den Angaben | belegt (`4-ergebnis`, `4-ergebnis-inserat`) |
+| 3 Satz zur Trefferquote | belegt: „Im Test lag etwa jedes dritte Teil in dieser Spanne“ |
+| 4 „Lohnt sich“ als eine Zeile | belegt |
+| 5 Rückweg von eBay | offen, kein Bild, nicht gemessen (A16) |
+| 6 Übergabe am iPhone | offen (Inhaber) |
+| 7 Nur ein fester Knopf | belegt |
+| 8 Material ohne Kreis | belegt |
+| 9 Bezahlseite ohne Geld-Versprechen, Begrüßung mit Datenschutz-Satz | belegt („Schneller zum fertigen Inserat“) |
+| 10 Start nennt nächsten Schritt | belegt („Als Nächstes: …“) |
+
+**Nr. 37:** hält. Unsichere Angaben kommen laut Test nie über den Sammel-Knopf ins Inserat, die Zahl heißt überall „Grobe Orientierung“.
+
+**Einwände**
+1. „Orientierung nehmen: 30 €“ übernimmt mit einem Tipp eine Zahl, die laut eigenem Satz nur bei jedem dritten Teil in der Spanne lag. Gut ist, dass „Verkaufte Artikel ansehen“ der kräftigere Knopf ist. Bitte prüfen, ob ein so übernommener Preis im Inserat und im Stapel als „Orientierung“ erkennbar bleibt („Wert im Stapel ca. 95 €“ mischt beides).
+2. Kleinigkeiten wie gemeldet: „1 Teile“, abgeschnittener Platzhalter im Preisfeld. Dazu: Im Bild `4-ergebnis-inserat` schimmert oben Inhalt unter den Knöpfen durch. „Bei Weiterverkauf, vor Kosten −7 €“ bleibt Händlersprache.
+3. Unverändert offen: gültiger Freigabe-Lauf, Übergabe an Vinted am iPhone, gründlicher Weg mit eBay gemessen.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
@@ -441,10 +467,15 @@ beide sind gelaufen. Darum gilt ab jetzt:
    Damit der schnelle Ablauf ohne Tastatur geht, gibt es daneben zwei Ein-Tipp-Wege: „Orientierung nehmen“ (Mitte der Spanne,
    im Inserat als Preis, in der App weiter mit „ca.“ und „aus grober Orientierung übernommen“, Messlatte Nr. 37) und, wenn es
    eigene Verkäufe ähnlicher Teile gibt, „Wie letzter Verkauf“. „Verkaufte Artikel ansehen“ bleibt der hervorgehobene Knopf.
-   Tipper bis zur Übergabe (gezählt am Ablauf im Code, Foto wird nach dem ersten Bild sofort ausgewertet, Plattform vorausgewählt):
-   schnell mit Orientierung 4 Tipper in der App (Foto-Knopf, Auslöser, „Orientierung nehmen“, „An Vinted übergeben“) plus 1 Tipper
-   im Teilen-Menü auf Vinted. Gründlich mit Beleg 7 Tipper (Foto-Knopf, Auslöser, „Verkaufte Artikel ansehen“, zurück zur App
-   über den Zurück-Pfeil oben links, Preisfeld, „Übernehmen“, „An Vinted übergeben“) plus Tippen des Preises und 1 Tipper im Teilen-Menü. Beim ersten Foto kommt einmalig die Zustimmung zur KI-Auswertung dazu.
+   Tipper bis zur Übergabe (gezählt am Ablauf im Code, Stand Urteil 3; Foto wird nach dem ersten Bild sofort ausgewertet,
+   Plattform vorausgewählt, beide Preis-Knöpfe ohne Wischen sichtbar): schnell 4 Tipper (Foto-Knopf, Auslöser, „Orientierung nehmen“,
+   „Angaben stimmen, an Vinted übergeben“) plus 1 im Teilen-Menü. Gründlich 6 Tipper (Foto-Knopf, Auslöser, „Verkaufte Artikel
+   ansehen“ öffnet eBay in der App, „Fertig“, Preis tippen im schon offenen Feld, „Übernehmen“, „Angaben stimmen, an Vinted
+   übergeben“) plus 1 im Teilen-Menü. Beim ersten Foto kommt einmalig die Zustimmung zur KI-Auswertung dazu.
+7. Eine Regel fürs Bestätigen (Urteil 3): Der Sammel-Knopf bestätigt alle sicheren Angaben und nennt sie direkt darüber.
+   Unsichere Angaben (keine Fundstelle im Foto oder Marke unsicher) sind orange markiert und kommen nur ins Inserat, wenn der
+   Verkäufer sie einzeln antippt. Hinweise wie „Material wird nicht genannt“ haben keinen Haken. Test:
+   testBulkConfirmNeverTakesUnsureFactsIntoListing.
 4. Die Angebotsprüfung urteilt nur gegen einen Vergleichspreis, den der Nutzer aus verkauften Artikeln einträgt. Ohne ihn gibt es
    kein Urteil, ob das Angebot teuer oder günstig ist. Dann zeigt sie nur die Rechnung (Gegenangebot etwa 15 % darunter) und die
    Fragen an den Verkäufer. Ältere Prüfungen ohne Vergleichspreis zeigen im Verlauf kein Urteil mehr.

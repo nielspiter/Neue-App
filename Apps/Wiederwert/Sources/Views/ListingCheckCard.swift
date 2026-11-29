@@ -16,6 +16,8 @@ struct ListingCheckCard: View {
     /// Eigene Änderungen am Entwurf, Schlüssel "<plattform>.title" / "<plattform>.text".
     @Binding var edits: [String: String]
     let onChange: () -> Void
+    /// Fehlende Angabe („Größe fehlt“) als Zeile in dieser Karte; Tippen öffnet das Ergänzen.
+    var missingTitle: String? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -23,7 +25,7 @@ struct ListingCheckCard: View {
     @State private var editing: String?
 
     private var facts: [CheckedFact] { Selling.factsToConfirm(analysis) }
-    private var allConfirmed: Bool { facts.allSatisfy { confirmed.contains($0.id) } }
+    private var allConfirmed: Bool { Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) } }
 
     var body: some View {
         Card(padding: 18) {
@@ -34,6 +36,22 @@ struct ListingCheckCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(facts) { fact in
                     factRow(fact)
+                }
+                if let missingTitle {
+                    Button(action: onChange) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "tag").font(.title3).foregroundStyle(theme.accent).frame(width: 22)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(missingTitle).font(theme.font(.subheadline, weight: .semibold))
+                                Text(T("result.labelHint.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 if canCorrect {
                     Button {
@@ -64,7 +82,7 @@ struct ListingCheckCard: View {
                         .font(theme.font(.caption)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping)
+                let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed)
                 copyBlock(label: T("plan.listing.title"), key: "\(platform.rawValue).title", draft: draft.title)
                 copyBlock(label: T("plan.listing.text"), key: "\(platform.rawValue).text", draft: draft.text)
                 if let copied {
@@ -74,7 +92,25 @@ struct ListingCheckCard: View {
         }
     }
 
+    @ViewBuilder
     private func factRow(_ fact: CheckedFact) -> some View {
+        if fact.isInfo {
+            // Nur Hinweis (z. B. „Material wird nicht genannt“): kein Kreis, nichts zu bestätigen.
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "minus").font(.footnote).foregroundStyle(.tertiary).frame(width: 22)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(fact.label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(fact.value).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            toggleRow(fact)
+        }
+    }
+
+    private func toggleRow(_ fact: CheckedFact) -> some View {
         let isOn = confirmed.contains(fact.id)
         return Button {
             Haptics.tick()
@@ -90,6 +126,11 @@ struct ListingCheckCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if let hint = fact.hint {
                         Text(hint).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if fact.isUnsure && !isOn {
+                        Text(T("check.unsure")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }

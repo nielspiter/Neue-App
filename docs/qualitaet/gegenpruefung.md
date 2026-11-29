@@ -136,6 +136,9 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Grünteller (dritte Prüfung, `b349107d`, **Fassung 3.2**) | keine | **76,3** (vorher 74,5); Produkt 28 von 34, Genauigkeit 4 von 8 | ja (2 alt, Rundgang alt) | ja | Lauf gilt nach Rezept-Änderung nicht mehr; Einstieg zur Bezahlseite; Nr. 37 nur per Test, Verlauf zeigt Stufe nicht |
 | Ketoblick (zweite Prüfung, `f89b634`, **Fassung 3.2**) | keine | **79,3** (vorher 74,7); Produkt 29 von 34, Genauigkeit 4 von 8 | ja (2 alt) | ja | Budget-Ampel im Ergebnis zeigt feste Zahl statt Spanne; „−36 bis 54 g“ missverständlich; kein Freigabe-Lauf |
 | GainPlate (siebtes Nachsehen, `db18523a`, **Fassung 3.2**) | keine | **86,8** (vorher 85,5); Produkt 29 von 34, Genauigkeit 7 von 8 | ja (Plan-Bild leer) | ja | Eiweiß-Spanne nie gemessen; Satz „Portionen kleiner“ passt nicht zur Summe; Erinnerung, Widget, Health ohne Beleg; nicht einreichbar |
+| Wiederwert (sechste Runde, `cda6d3a0`, **Fassung 3.2**) | keine | **83,0** (vorher 81,8); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | Ein-Tipp-Preis aus einer Zahl mit Trefferquote ein Drittel; Rückweg von eBay und Übergabe am iPhone offen; kein gültiger Freigabe-Lauf |
+| Ketoblick (Nachsehen, `431784b5`, **Fassung 3.2**) | keine | **80,5** (vorher 79,3); Produkt 29 von 34, Genauigkeit 4 von 8 | ja | ja | helle Balken ohne Erklärung; kein Freigabe-Lauf; Kaufknopf bei größter Schrift ohne Bild |
+| Grünteller (Nachsehen, `26ae0ee7`, **Fassung 3.2**) | keine | **77,8** (vorher 76,3); Produkt 28 von 34, Genauigkeit 4 von 8 | ja (2 alt) | ja | Einstieg und Verlauf-Zeile nur im Code; kein gültiger Lauf; größte Schrift |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
