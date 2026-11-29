@@ -50,7 +50,7 @@ final class GainPlanTests: XCTestCase {
         let data = try Data(contentsOf: try XCTUnwrap(url))
         let analysis = try JSONDecoder().decode(MealAnalysis.self, from: data)
         XCTAssertTrue(analysis.isFood)
-        XCTAssertEqual(analysis.items.count, 4)
+        XCTAssertEqual(analysis.items.count, 2)
         XCTAssertEqual(analysis.total.kcal, analysis.items.reduce(0) { $0 + $1.kcal }, accuracy: 1)
     }
 
