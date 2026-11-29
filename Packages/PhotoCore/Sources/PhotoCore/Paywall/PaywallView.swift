@@ -98,6 +98,9 @@ public struct PaywallView: View {
         return purchases.products.contains { $0.priceFormatStyle.currencyCode != local }
         #endif
     }
+    /// Schon ab großer Schrift (nicht erst bei den Bedienungshilfen-Größen) scrollt der Kaufbereich mit dem Inhalt,
+    /// statt fest unten zu stehen. Sonst verdeckt er den zweiten Tarif.
+    private var scrollsPurchaseArea: Bool { dynamicTypeSize >= .xxLarge }
     /// Satz zur Erinnerung vor Testende für den gewählten Tarif. `nil`, wenn nichts zugesagt werden kann
     /// (kein Gratis-Test, Test zu kurz oder Mitteilungen abgelehnt).
     private var reminderText: String? {
@@ -170,10 +173,10 @@ public struct PaywallView: View {
                 .padding(.top, theme.layout.paywall == .spotlight ? 0 : 56)
                 .padding(.bottom, 24)
                 // Bei sehr großer Schrift scrollt der Kaufbereich mit, statt die halbe Seite zu verdecken.
-                if dynamicTypeSize.isAccessibilitySize { bottomBar }
+                if scrollsPurchaseArea { bottomBar }
             }
             .safeAreaInset(edge: .bottom) {
-                if !dynamicTypeSize.isAccessibilitySize { bottomBar }
+                if !scrollsPurchaseArea { bottomBar }
             }
 
             Button {

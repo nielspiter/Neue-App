@@ -251,3 +251,12 @@
 "onboarding.multiple" = "Choose several";
 "settings.help" = "Help";
 "settings.restartIntro" = "Restart the introduction";
+
+/* Zustand eines Ergebnisses (offen, bestätigt, ungeklärt) */
+"state.open" = "Still open";
+"state.confirmed" = "Confirmed";
+"state.unclear" = "Unclear";
+"state.tally.none" = "No entries yet";
+"state.tally.settled" = "%d entries, all confirmed";
+"state.tally.mixed" = "%1$d entries, %2$d confirmed, %3$d still open";
+"state.tally.sumNote" = "includes %d still open";
