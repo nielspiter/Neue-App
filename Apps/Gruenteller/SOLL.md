@@ -52,6 +52,14 @@ Stand: Sammelzweig `b349107d`, App-Code `f6c07a9c` (29.11. 09:13 UTC). Fotos „
 
 **Rest:** Das Bild `2-ziele` ist mit 21 KB auffällig klein, bitte prüfen, ob es den fertigen Bildschirm zeigt. „Einkauf“ und „Verlauf“ sind weiter vom 28.11. Sonst gilt die Liste der dritten Prüfung (kein gültiger Lauf, größte Schrift, Kennzahlen des Rundgangs).
 
+### Zweites Nachsehen zur dritten Prüfung (2026-11-29, 20:20 UTC, Sammelzweig `5805055b`, Fotos von 19:51 UTC)
+
+**Geprüfte Punktzahl (F3.2): 80,2 von 100** (vorher 77,8) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 33,8 (22 von 26). Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Jetzt mit Bild belegt:** Der Plan endet mit „Die ersten 3 Fotos sind gratis, ganz ohne Abo“ und „Los geht's“, zusammen mit `entry: .planThenMain` ist A1 erfüllt. Im Verlauf trägt der unsichere Teller „unsicher geschätzt“ und „ca. 24 g“, die anderen nicht. Nr. 37 hält damit in Ergebnis, Woche, Verlauf und Export.
+
+**Weiter offen:** kein gültiger Freigabe-Lauf für das heutige Rezept (A12 bleibt „teilweise“), größte Schrift mit Kaufknopf, Bild „Einkauf“ vom 28.11., Kennzahlen des alten Rundgangs (Kontrast, Vorlese-Texte), zwei fehlende Kern-Bausteine aus dem Vorlagen-Blatt. Im Verlauf steht je Teller nur Eiweiß als Zahl, bei einer App für sechs Nährstoffe wirkt das zufällig.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
 Proxy-ID `vegan`).
