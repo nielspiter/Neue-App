@@ -40,6 +40,7 @@ struct ItemResultView: View {
     @State private var shareItems: [Any]?
     /// Preis, den der Verkäufer nach dem Blick auf verkaufte Artikel selbst festlegt. Nur dieser Preis kommt ins Inserat.
     @State private var ownPrice: Double?
+    @State private var ownPriceOrigin: PriceOrigin = .own
     @State private var ownPriceText = ""
     @FocusState private var priceFocused: Bool
     @Query private var allItems: [ClosetItem]
@@ -256,10 +257,19 @@ struct ItemResultView: View {
         showPrice ? ownPrice : nil
     }
 
+    private func setPrice(_ value: Double, origin: PriceOrigin) {
+        Haptics.tick()
+        ownPrice = value
+        ownPriceOrigin = origin
+        priceFocused = false
+        applyOwnPrice()
+    }
+
     /// Eigenen Preis am gespeicherten Teil merken: zählt dann als „von dir festgelegt“ (Stapel, Einnahmen, „Dir bleiben“).
     private func applyOwnPrice() {
         guard let savedItem, let ownPrice, ownPrice > 0 else { return }
         savedItem.askingPrice = ownPrice
+        savedItem.priceOrigin = ownPriceOrigin.rawValue
         if savedItem.stage < .priced { savedItem.stage = .priced }
         try? context.save()
     }
@@ -370,8 +380,8 @@ struct ItemResultView: View {
                 if let ownPrice {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(T("result.ownPrice.set")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                            Text(Money.format(ownPrice, currency: currency))
+                            Text(ownPriceOrigin.label).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(ownPriceOrigin.isConfirmed ? Money.format(ownPrice, currency: currency) : T("price.approx", Money.format(ownPrice, currency: currency)))
                                 .font(.system(size: 28, weight: .bold, design: theme.fontDesign))
                                 .foregroundStyle(theme.accent).monospacedDigit()
                         }
@@ -395,14 +405,34 @@ struct ItemResultView: View {
                         Text(Locale.current.currencySymbol ?? "€").font(.title3).foregroundStyle(.secondary)
                         Button(T("result.ownPrice.take")) {
                             guard let value = Selling.parsePrice(ownPriceText) else { return }
-                            Haptics.tick()
-                            ownPrice = value
-                            priceFocused = false
-                            applyOwnPrice()
+                            setPrice(value, origin: .own)
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(theme.accent)
                         .disabled(Selling.parsePrice(ownPriceText) == nil)
+                    }
+                    // Ein-Tipp-Wege, damit der schnelle Ablauf (Foto, Preis, Plattform, übergeben) ohne Tastatur geht.
+                    FlowLayout(spacing: 8) {
+                        if let mid = Selling.orientationPrice(analysis) {
+                            Button {
+                                setPrice(mid, origin: .orientation)
+                            } label: {
+                                Label(T("result.ownPrice.useOrientation", Money.format(mid, currency: currency)), systemImage: "arrow.down.circle")
+                                    .font(theme.font(.subheadline, weight: .semibold))
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(theme.accent)
+                        }
+                        if let last = own.first {
+                            Button {
+                                setPrice(last, origin: .lastSale)
+                            } label: {
+                                Label(T("result.ownPrice.useLastSale", Money.format(last, currency: currency)), systemImage: "clock.arrow.circlepath")
+                                    .font(theme.font(.subheadline, weight: .semibold))
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(theme.accent)
+                        }
                     }
                     Text(T("result.ownPrice.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

@@ -414,6 +414,14 @@ beide sind gelaufen. Darum gilt ab jetzt:
    fertig gefüllt, aber nur mit belegten Angaben: Marke, Modell (nur mit Fundstelle), Art und Größe.
 3. Danach legt der Verkäufer seinen Preis selbst fest („Dein Preis“, „Übernehmen“). Nur dieser Preis kommt ins Inserat. Er gilt als
    „von dir festgelegt“ und ist die Grundlage für „Dir bleiben“. Ohne eigenen Preis steht kein Preis im Inserat.
+   Damit der schnelle Ablauf ohne Tastatur geht, gibt es daneben zwei Ein-Tipp-Wege: „Orientierung nehmen“ (Mitte der Spanne,
+   im Inserat als Preis, in der App weiter mit „ca.“ und „aus grober Orientierung übernommen“, Messlatte Nr. 37) und, wenn es
+   eigene Verkäufe ähnlicher Teile gibt, „Wie letzter Verkauf“. „Verkaufte Artikel ansehen“ bleibt der hervorgehobene Knopf.
+   Tipper bis zur Übergabe (gezählt am Ablauf im Code, Foto wird nach dem ersten Bild sofort ausgewertet, Plattform vorausgewählt):
+   schnell mit Orientierung 4 Tipper in der App (Foto-Knopf, Auslöser, „Orientierung nehmen“, „An Vinted übergeben“) plus 1 Tipper
+   im Teilen-Menü auf Vinted. Gründlich mit Beleg 6 Tipper in der App (Foto-Knopf, Auslöser, „Verkaufte Artikel ansehen“, zurück
+   zur App über den Zurück-Pfeil oben links, Preisfeld, „Übernehmen“, „An Vinted übergeben“, also 7 mit dem Zurück-Tipper) plus
+   Tippen des Preises und 1 Tipper im Teilen-Menü. Beim ersten Foto kommt einmalig die Zustimmung zur KI-Auswertung dazu.
 4. Die Angebotsprüfung urteilt nur gegen einen Vergleichspreis, den der Nutzer aus verkauften Artikeln einträgt. Ohne ihn gibt es
    kein Urteil, ob das Angebot teuer oder günstig ist. Dann zeigt sie nur die Rechnung (Gegenangebot etwa 15 % darunter) und die
    Fragen an den Verkäufer. Ältere Prüfungen ohne Vergleichspreis zeigen im Verlauf kein Urteil mehr.

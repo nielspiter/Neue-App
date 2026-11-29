@@ -331,4 +331,16 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(Selling.sumText([(30, true), (0, false)]), Money.format(30, currency: "EUR"), "unklare Teile zählen nicht mit")
         XCTAssertNil(Selling.sumText([(0, false)]))
     }
+
+    func testPriceTakenFromOrientationStaysApproximate() throws {
+        let item = ClosetItem(analysis: try demo(), photo: nil, strategy: .fair)
+        item.askingPrice = 30
+        item.priceOrigin = PriceOrigin.orientation.rawValue
+        XCTAssertEqual(Selling.stackPrice(of: item)?.confirmed, false, "aus Orientierung übernommen: weiter „ca.“")
+        item.priceOrigin = PriceOrigin.own.rawValue
+        XCTAssertEqual(Selling.stackPrice(of: item)?.confirmed, true)
+        item.priceOrigin = ""
+        XCTAssertEqual(Selling.stackPrice(of: item)?.confirmed, true, "ältere Teile: eingetippt")
+        XCTAssertNotNil(Selling.orientationPrice(try demo()))
+    }
 }

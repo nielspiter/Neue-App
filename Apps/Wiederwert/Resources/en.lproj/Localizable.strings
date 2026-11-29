@@ -374,8 +374,7 @@
 "result.ownPrice.title" = "Your price";
 "result.ownPrice.placeholder" = "e.g. 25";
 "result.ownPrice.take" = "Use";
-"result.ownPrice.hint" = "Only your price goes into the listing. Then you see what you keep after fees.";
-"result.ownPrice.set" = "Set by you";
+"result.ownPrice.hint" = "Only this price goes into the listing. Then you see what you keep after fees.";
 "result.ownPrice.change" = "Change";
 "check.priceHint" = "Set your price to see what you keep after fees.";
 "bargain.compare" = "Comparison price";
@@ -386,3 +385,8 @@
 "bargain.delta.same" = "Right at the comparison price";
 "bargain.history.compared" = "compared %@";
 "bargain.history.noCompare" = "no comparison";
+"result.ownPrice.origin.own" = "Set by you";
+"result.ownPrice.origin.orientation" = "Taken from the rough guide";
+"result.ownPrice.origin.lastSale" = "Same as your last similar sale";
+"result.ownPrice.useOrientation" = "Use guide: %@";
+"result.ownPrice.useLastSale" = "Like last sale: %@";

@@ -374,8 +374,7 @@
 "result.ownPrice.title" = "Dein Preis";
 "result.ownPrice.placeholder" = "z. B. 25";
 "result.ownPrice.take" = "Übernehmen";
-"result.ownPrice.hint" = "Nur dein Preis kommt ins Inserat. Danach siehst du, was dir nach Gebühren bleibt.";
-"result.ownPrice.set" = "Von dir festgelegt";
+"result.ownPrice.hint" = "Nur dieser Preis kommt ins Inserat. Danach siehst du, was dir nach Gebühren bleibt.";
 "result.ownPrice.change" = "Ändern";
 "check.priceHint" = "Leg deinen Preis fest, dann steht hier, was dir nach Gebühren bleibt.";
 "bargain.compare" = "Vergleichspreis";
@@ -386,3 +385,8 @@
 "bargain.delta.same" = "Genau beim Vergleichspreis";
 "bargain.history.compared" = "Vergleich %@";
 "bargain.history.noCompare" = "ohne Vergleich";
+"result.ownPrice.origin.own" = "Von dir festgelegt";
+"result.ownPrice.origin.orientation" = "Aus grober Orientierung übernommen";
+"result.ownPrice.origin.lastSale" = "Wie dein letzter ähnlicher Verkauf";
+"result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
+"result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";

@@ -332,7 +332,15 @@ extension Selling {
     /// Preis eines Teils im Stapel mit Angabe, ob der Verkäufer ihn gesetzt hat.
     static func stackPrice(of item: ClosetItem) -> (price: Double, confirmed: Bool)? {
         guard let price = listingPrice(of: item), price > 0 else { return nil }
-        return (price, item.askingPrice > 0)
+        let origin = PriceOrigin(rawValue: item.priceOrigin) ?? .own
+        return (price, item.askingPrice > 0 && origin.isConfirmed)
+    }
+
+    /// Ein-Tipp-Preis aus der groben Orientierung: Mitte der Spanne, glatt gerundet.
+    static func orientationPrice(_ analysis: ResaleAnalysis) -> Double? {
+        let estimate = analysis.price.normalized
+        guard estimate.high > 0 else { return nil }
+        return Money.roundedToFriendly((estimate.low + estimate.high) / 2)
     }
 
     /// Suche nach verkauften Vergleichsartikeln: nur belegte Angaben (Marke, Modell mit Fundstelle, Art, Größe).

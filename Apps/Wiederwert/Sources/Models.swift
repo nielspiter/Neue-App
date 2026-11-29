@@ -114,6 +114,15 @@ enum SaleStage: Int, CaseIterable, Comparable {
     var isSold: Bool { self >= .sold }
 }
 
+/// Herkunft des Inseratspreises.
+enum PriceOrigin: String {
+    case own, orientation, lastSale
+
+    /// Ein aus der Orientierung übernommener Preis ist nicht bestätigt.
+    var isConfirmed: Bool { self != .orientation }
+    var label: String { T("result.ownPrice.origin.\(rawValue)") }
+}
+
 /// Ein Kleidungsstück mit Bewertung und Verkaufs-Fahrplan. Liegt nur auf dem iPhone.
 @Model
 final class ClosetItem {
@@ -127,6 +136,9 @@ final class ClosetItem {
     var strategyRaw: String = "fair"
     /// Preis, zu dem das Teil inseriert wird.
     var askingPrice: Double = 0
+    /// Woher der Inseratspreis kommt (`PriceOrigin`): leer oder "own" = vom Verkäufer eingetippt, "orientation" = aus grober
+    /// Orientierung übernommen (bleibt in der App als ungefähr gekennzeichnet, Messlatte Nr. 37), "lastSale" = wie ein eigener Verkauf.
+    var priceOrigin: String = ""
     /// Gewählter Marktplatz (Kennung wie "vinted").
     var marketplace: String = ""
     var listedAt: Date?
