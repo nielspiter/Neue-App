@@ -206,7 +206,7 @@
 "result.after.green" = "Passt. Danach bleiben dir noch %@ g für heute.";
 "result.swaps" = "Low-Carb-Tausch";
 "result.swaps.hint" = "Tippe einen Tausch an, dann rechnen wir ihn sofort ein.";
-"result.swap.saving" = "−%@ g";
+"result.swap.saving" = "%@ g weniger";
 "result.swap.on" = "übernommen";
 "result.swap.off" = "nicht übernommen";
 "result.hidden" = "Versteckte Kohlenhydrate";
@@ -296,7 +296,7 @@
 "result.source.label" = "Vom Etikett";
 "result.source.label.d" = "Werte vom Etikett gelesen und auf die Portion umgerechnet. Netto = Kohlenhydrate ohne Ballaststoffe.";
 "result.source.estimate.d" = "Werte von der KI aus dem Foto geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Budget und Ampel rechnet dein iPhone.";
-"result.swap.savingRange" = "−%@ bis %@ g";
+"result.swap.savingRange" = "%@ bis %@ g weniger";
 "result.hidden.extra" = "Deine Antwort wird zur Schätzung dazugerechnet.";
 "result.item.basis" = "weil: %@";
 "step.fits" = "Passt. Danach bleiben dir etwa %@ g für heute.";
@@ -352,4 +352,7 @@
 "unit.net.approx" = "≈ %@ g netto";
 "row.range.a11y" = "geschätzt %@ bis %@ Gramm netto";
 "today.estimate" = "Enthält Schätzungen: heute zwischen %@ und %@ g netto gegessen.";
-"week.estimateNote" = "Ampel, Durchschnitt und Serie rechnen bei geschätzten Mahlzeiten mit der Mitte der Spanne. Der Export enthält die Spanne je Mahlzeit.";
+"week.estimateNote" = "Hellere Balken enthalten Schätzungen. Ampel, Durchschnitt und Serie rechnen bei geschätzten Mahlzeiten mit der Mitte der Spanne. Der Export enthält die Spanne je Mahlzeit.";
+"result.after.subRange" = "%@ bis %@ von %@ g netto";
+"result.shareRange" = "≈ %@ bis %@ deines Tagesbudgets";
+"result.after.uncertain" = "Je nach tatsächlicher Menge auch „%@“ bis „%@“.";

@@ -299,6 +299,8 @@ struct DaySummary: Identifiable, Equatable {
     let netCarbs: Double
     let mealCount: Int
     let light: CarbLight
+    /// Mindestens eine Mahlzeit des Tages ist eine KI-Schätzung.
+    var hasEstimate = false
 
     var hasMeals: Bool { mealCount > 0 }
 }
@@ -311,7 +313,8 @@ enum KetoStats {
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
             let list = meals.on(day, calendar: calendar)
             let carbs = list.reduce(0.0) { $0 + $1.netCarbs }
-            return DaySummary(day: day, netCarbs: carbs, mealCount: list.count, light: CarbLight.forDay(netCarbs: carbs, budget: budget))
+            return DaySummary(day: day, netCarbs: carbs, mealCount: list.count, light: CarbLight.forDay(netCarbs: carbs, budget: budget),
+                              hasEstimate: list.containsEstimate)
         }
     }
 
