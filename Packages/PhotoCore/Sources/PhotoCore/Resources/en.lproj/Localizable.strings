@@ -141,9 +141,9 @@
 /* Messlatte Runde 1: Zustimmung, Foto-Prüfung, Vertrauen, Ergänzen, Abo */
 "consent.title" = "Before you start: how your photo is analysed";
 "consent.send.title" = "Your photo is sent to the AI service %@";
-"consent.send.detail" = "Only for the analysis, encrypted via our relay at Cloudflare and without location or camera data. Only details the analysis needs are sent along. We do not store your photo and it is not used for training. The AI service may keep requests briefly to detect abuse.";
+"consent.send.detail" = "Only for the analysis, encrypted and without location or camera data. Only what the analysis needs is sent along.";
 "consent.local.title" = "Results stay on your iPhone";
-"consent.local.detail" = "Results and history are kept on this device only. You do not need an account.";
+"consent.local.detail" = "History on this device only, no account needed.";
 "consent.control.title" = "You decide";
 "consent.control.detail" = "You can withdraw your consent at any time in your profile.";
 "consent.privacyOf" = "Privacy at %@";
@@ -203,3 +203,25 @@
 "paywall.fine.pack" = "One-time payment of %1$@ for %2$d analyses. No subscription, no expiry. The pack is valid on this iPhone and cannot be moved to another device.";
 "settings.paidLeft" = "Purchased analyses left";
 "settings.passUntil" = "Access until %@. It ends by itself.";
+"consent.keep.title" = "Not stored, not used for training";
+"consent.keep.detail" = "We do not store your photo. The AI service may keep requests briefly to detect abuse.";
+"capture.reference.hide" = "Hide reference";
+"capture.reference.show" = "Show reference";
+"capture.moreShots" = "More photos";
+"paywall.calm.charge" = "%d days free. First charge on %@, nothing before that.";
+"paywall.calm.free" = "Without a subscription you keep %d free analyses.";
+"paywall.calm.cancel" = "Cancel anytime directly with Apple, also during the free days.";
+"handover.share" = "Share";
+"handover.copy" = "Copy text";
+"handover.copied" = "Copied";
+"handover.savePhotos" = "Save photos";
+"handover.saved" = "Saved";
+"handover.saveFailed" = "Not allowed";
+"handover.hint" = "When you share, the text is already on the clipboard. Just paste it in the other app.";
+"studio.title" = "Photo studio";
+"studio.failed" = "No clear subject was found here. It works best with a single item in front of a calm background.";
+"studio.white" = "White";
+"studio.gray" = "Light gray";
+"studio.use" = "Use photo";
+"studio.save" = "Save to Photos";
+"studio.private" = "Made on your iPhone. Nothing is sent.";

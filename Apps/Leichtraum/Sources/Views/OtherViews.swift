@@ -41,6 +41,31 @@ struct ProgressScreen: View {
                             }
                         }
                     }
+                    if !sessions.isEmpty {
+                        SectionHeader(T("progress.history"), trailing: "\(sessions.count)")
+                        Card(padding: 14) {
+                            VStack(spacing: 0) {
+                                let recent = Array(sessions.reversed().prefix(8))
+                                ForEach(Array(recent.enumerated()), id: \.offset) { index, session in
+                                    HStack(spacing: 10) {
+                                        Image(systemName: "timer").foregroundStyle(theme.accent)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(session.taskTitle.isEmpty ? session.spaceName : session.taskTitle)
+                                                .font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                                            Text(session.date.formatted(.dateTime.weekday(.wide).day().month()))
+                                                .font(.caption).foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        Text(T("profile.minutes", session.minutes)).font(.caption.weight(.semibold))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .padding(.vertical, 8)
+                                    .accessibilityElement(children: .combine)
+                                    if index < recent.count - 1 { Divider() }
+                                }
+                            }
+                        }
+                    }
                     SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
                     Card { BadgeGrid(store: badges) }
                 }

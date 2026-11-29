@@ -119,21 +119,16 @@ enum AppRecipe {
                 )
             ),
             OnboardingQuestion(
-                id: "area", title: T("q.area.title"), subtitle: T("q.area.sub"),
-                kind: .number(unit: "m²", range: 15...400, step: 5, defaultValue: { _ in 70 })
-            ),
-            OnboardingQuestion(
                 id: "insured", title: T("q.insured.title"), subtitle: T("q.insured.sub"),
-                kind: .number(unit: "€", range: 0...400_000, step: 2_500, defaultValue: { answers in
-                    let area = answers.double("area") ?? 70
-                    return (area * InsuranceCheck.flatRatePerSqm / 2_500).rounded() * 2_500
-                })
+                // Kein Vorschlag aus einer Faustregel: 0 heißt "weiß ich nicht".
+                kind: .number(unit: "€", range: 0...400_000, step: 2_500, defaultValue: { _ in 0 })
             )
         ]
     }
 }
 
-/// Wohnfläche und Versicherungssumme: aus dem Fragebogen übernommen, im Bereich "Versicherung" änderbar.
+/// Versicherungssumme aus dem Fragebogen, im Bereich "Versicherung" änderbar.
+/// Die Wohnfläche bleibt nur für ältere Sicherungen lesbar; Habgut rechnet nicht mehr mit einer Faustregel.
 enum Household {
     static let areaKey = "habgut.area"
     static let insuredKey = "habgut.insured"

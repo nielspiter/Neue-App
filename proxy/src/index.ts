@@ -103,6 +103,13 @@ export function correctionText(context: Record<string, string>): string {
   return `\n\nThe user reviewed an earlier result for the same photo and corrects or adds the following facts: "${correction}". Treat these facts as true unless the photo clearly contradicts them, and update every part of the result that depends on them.`;
 }
 
+/** Rückfrage des Nutzers zum Ergebnis. Rezepte, die das anbieten, haben im Schema ein Textfeld `answer`. */
+export function questionText(context: Record<string, string>): string {
+  const question = context.user_question?.replace(/["\\]/g, "'").trim();
+  if (!question) return "";
+  return `\n\nThe user asks a follow-up question about this result: "${question}". Answer it directly, concretely and in the user's language in the field "answer" if the schema has one (otherwise in the most fitting free-text field). Keep the rest of the result consistent with your earlier assessment unless the question reveals a mistake.`;
+}
+
 export function isDisabled(list: string | undefined, app: string): boolean {
   if (!list) return false;
   const names = list.split(",").map((name) => name.trim()).filter(Boolean);
@@ -131,7 +138,9 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   // Die App zeigt dann eine freundliche Meldung; es geht kein Foto an den KI-Dienst.
   if (isDisabled(env.DISABLED_APPS, body.app)) return json(423, { error: "paused", retryable: false });
   const images = Array.isArray(body.images) ? body.images : body.image !== undefined ? [body.image] : [];
-  if (images.length === 0) return json(400, { error: "missing_image" });
+  // Ohne Foto nur, wenn das Rezept es erlaubt und der Nutzer etwas geschrieben hat.
+  const hasText = typeof body.context?.description === "string" && body.context.description.trim().length > 0;
+  if (images.length === 0 && !(recipe.allowsTextOnly && hasText)) return json(400, { error: "missing_image" });
   if (images.length > MAX_IMAGES) return json(413, { error: "too_many_images" });
   for (const image of images) {
     if (typeof image !== "string" || image.length < 100) return json(400, { error: "missing_image" });
@@ -149,7 +158,7 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
     const p = provider ?? makeProvider(env, model);
     const text = await p.analyze({
       system: `${recipe.system(language)}\n\n${COMMON_RULES}`,
-      userText: recipe.userText(context, language) + correctionText(context),
+      userText: recipe.userText(context, language) + correctionText(context) + questionText(context),
       imagesBase64: images,
       schemaName: recipe.schemaName,
       schema: recipe.schema,

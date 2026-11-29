@@ -30,6 +30,8 @@ struct HomeView: View {
                                 .buttonStyle(.plain)
                         }
                     }
+                    warrantyCard
+                    categoryCard
                     Text(T("home.honest")).font(theme.font(.caption)).foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -41,6 +43,45 @@ struct HomeView: View {
             .navigationTitle(T("tab.home"))
             .shareSheet($shared)
             .onAppear { lastBackup = BackupFile.lastBackup }
+        }
+    }
+
+    /// Garantien, die bald enden: rechtzeitig reklamieren statt neu kaufen.
+    @ViewBuilder private var warrantyCard: some View {
+        let soon = WarrantyReminder.endingSoon(rooms.flatMap(\.items))
+        if !soon.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(T("home.warranty"))
+                VStack(spacing: 8) {
+                    ForEach(soon.prefix(4)) { item in
+                        KeyValueRow(item.name.isEmpty ? T("item.unnamed") : item.name,
+                                    value: item.warrantyUntil?.formatted(date: .abbreviated, time: .omitted) ?? "",
+                                    systemImage: "checkmark.seal")
+                    }
+                }
+                .padding(14)
+                .cardSurface()
+            }
+        }
+    }
+
+    /// Auswertung nach Warengruppe: wo der Wert steckt.
+    @ViewBuilder private var categoryCard: some View {
+        let groups = CategoryBreakdown.make(rooms.flatMap(\.items))
+        if groups.count >= 2 {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(T("home.categories"))
+                VStack(spacing: 10) {
+                    ForEach(groups.prefix(5), id: \.category) { group in
+                        VStack(alignment: .leading, spacing: 4) {
+                            KeyValueRow(group.category.title, value: group.range.text, systemImage: group.category.symbol)
+                            ShareBar(value: group.share, tint: theme.accent)
+                        }
+                    }
+                }
+                .padding(14)
+                .cardSurface()
+            }
         }
     }
 

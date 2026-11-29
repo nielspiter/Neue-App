@@ -40,10 +40,10 @@ andere App hat, und trägt die Änderung hier ein.
 
 | App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GainPlate (Zunehmen) | dock | bar | rows | links | planThenPaywall | timeline | beam | corners | timeline | filled | capsule, gradient | grouped | rounded, bold |
+| GainPlate (Zunehmen) | dock | bar | rows | links | planThenMain (Plan, dann sofort erstes Foto) | timeline | beam | corners | timeline | filled | capsule, gradient | grouped | rounded, bold |
 | Restlos (Reste-Rezepte) | floating | segments | tiles | links | planThenMain | comparison | checklist | rounded | cards | outlined | rounded, solid | tinted | serif, bold |
 | Wiederwert (Verkaufen: Wert, Inserat, Angebot prüfen; Träger seit 28.11.) | classic | counter | rows | mittig | straightToScan | spotlight | rings | portrait | stepper | elevated | block, solid | plain | default, heavy |
-| Physique (Körper-Analyse) | floating | bar | tiles | mittig | planThenPaywall | spotlight | rings | portrait | timeline | filled | rounded, gradient | plain | default, heavy |
+| Physique (Körper-Analyse) | floating | bar | tiles | mittig | planThenMain (Plan, dann Fahrplan-Start) | spotlight | rings | portrait | timeline | filled | rounded, gradient | plain | default, heavy |
 | Rotstift (Korrektur-Helfer) | classic | segments | rows | links | straightToScan | comparison | checklist | portrait | cards | outlined | rounded, solid | grouped | serif, semibold |
 | Briefklar (Behördenbrief) | dock | counter | rows | links | straightToScan | timeline | checklist | portrait | stepper | outlined | block, solid | plain | default, semibold |
 | Sammelkarten-Wert | floating | counter | tiles | mittig | straightToScan | spotlight | beam | portrait | cards | elevated | capsule, gradient | tinted | rounded, heavy |
@@ -102,3 +102,5 @@ andere App hat, und trägt die Änderung hier ein.
 Wiederwert nimmt das Inserat (aus Verkaufsklar) und die Angebots-Prüfung (aus Kaufradar) als Bereiche auf (Träger laut `docs/ZAHLUNGSBEREITSCHAFT.md`), Fundwert
 nimmt Möbel (aus Möbelwert) als Bereich auf. Die Träger-Apps behalten ihre eigene Zeile; die Zeilen der
 aufgegangenen Apps werden nicht neu vergeben.
+
+Neu seit 28.11. abends: Analyse-Moment `.calm` (Foto, Satz, Balken) und Bezahlseite `.calm` (ohne Farbverlauf, mit Abbuchungstag und „was gratis bleibt“). Beide sind die ruhige Apple-Richtung; zuerst für Wiederwert gedacht, weitere Apps nur mit eigener Farbe, eigener Menüleiste und eigenem Einstieg kombinieren.

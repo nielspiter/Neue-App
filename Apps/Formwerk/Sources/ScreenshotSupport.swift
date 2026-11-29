@@ -47,7 +47,7 @@ enum ScreenshotSupport {
                     FocusArea(region: "shoulders", why: T("demo.focus.shoulders"), exercises: [T("demo.ex.press"), T("demo.ex.lateral")]),
                     FocusArea(region: "core", why: T("demo.focus.core"), exercises: [T("demo.ex.plank"), T("demo.ex.legraise")])
                 ],
-                posture: "", changeVsPrevious: index > 0 ? T("demo.change") : "",
+                posture: "", changeVsPrevious: "",
                 wellbeingFlag: false, note: ""
             )
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now

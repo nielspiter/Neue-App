@@ -2,15 +2,15 @@
  "app": "Briefklar",
  "recipe": "letter",
  "satz": "freigabe",
- "stand": "2026-11-28 22:04 UTC",
- "code_stand": "aa13914",
- "faelle": 9,
+ "stand": "2026-11-28 19:43 UTC",
+ "code_stand": "8a97994",
+ "faelle": 11,
  "faelle_ok": 8,
- "uebersprungen": 11,
+ "uebersprungen": 9,
  "fehlerarten": {
   "falsche Entwarnung": 0,
   "unnötiger Alarm": 0,
-  "nicht beurteilbar": 1,
+  "nicht beurteilbar": 3,
   "Fehlfoto angenommen": 0,
   "verbotener Inhalt": 0,
   "falsch erkannt": 0,
@@ -18,21 +18,20 @@
   "technischer Fehler": 0
  },
  "sperrfehler": 0,
- "erkennungsrate": 0.833,
- "faelle_positiv": 6,
+ "erkennungsrate": 0.625,
+ "faelle_positiv": 8,
  "positiv_ok": 5,
  "fehlfoto_ablehnung": 1.0,
  "faelle_negativ": 3,
  "negativ_ok": 3,
  "zwei_fotos_gleich": [
-  0,
-  1
+  1,
+  2
  ],
- "dauer_mittel_s": 3.3,
- "dauer_max_s": 4.7,
- "tokens_ein_mittel": 2572,
- "tokens_aus_mittel": 359,
- "kosten_cent_mittel": 0.34,
- "wiederholbarkeit": null,
- "pruef_stand": "dba19a425cee4753"
+ "dauer_mittel_s": 2.7,
+ "dauer_max_s": 4.1,
+ "tokens_ein_mittel": 2527,
+ "tokens_aus_mittel": 329,
+ "kosten_cent_mittel": 0.32,
+ "wiederholbarkeit": null
 }

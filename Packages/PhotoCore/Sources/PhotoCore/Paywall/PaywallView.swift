@@ -26,12 +26,16 @@ public struct PaywallContent: Sendable {
     public var benefits: [PaywallBenefit]
     /// Symbol im Kopf der Seite (SF Symbol).
     public var symbol: String
+    /// Ein Satz, was ohne Abo gratis bleibt (z. B. „Dein Verlauf und der Export bleiben immer frei.").
+    /// `nil` = der Kern nennt die Zahl der Gratis-Auswertungen.
+    public var freeNote: String?
 
-    public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles") {
+    public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles", freeNote: String? = nil) {
         self.headline = headline
         self.subheadline = subheadline
         self.benefits = benefits
         self.symbol = symbol
+        self.freeNote = freeNote
     }
 }
 
@@ -123,6 +127,11 @@ public struct PaywallView: View {
                         }
                         plans(sideBySide: theme.layout.shell != .classic)
                         if bestTrialDays > 0 { trialNote }
+                    case .calm:
+                        calmTop
+                        calmBenefits
+                        plans(sideBySide: false)
+                        calmFacts
                     }
                 }
                 .padding(.horizontal, 22)
@@ -183,6 +192,78 @@ public struct PaywallView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    // MARK: Ruhiger Aufbau
+
+    /// Kleines Zeichen in der Akzentfarbe, Überschrift, sonst nichts.
+    private var calmTop: some View {
+        VStack(spacing: 16) {
+            Image(systemName: content.symbol)
+                .font(.system(size: 40, weight: .semibold))
+                .foregroundStyle(theme.accent)
+                .accessibilityHidden(true)
+            headlineTexts
+        }
+        .padding(.top, 8)
+    }
+
+    /// Vorteile als schlichte Zeilen mit Trennlinien, wie eine Liste in den iPhone-Einstellungen.
+    private var calmBenefits: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(content.benefits.enumerated()), id: \.element.id) { index, benefit in
+                if index > 0 { Divider().padding(.leading, 44) }
+                HStack(spacing: 14) {
+                    Image(systemName: benefit.systemImage)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(theme.accent)
+                        .frame(width: 30)
+                    Text(benefit.text)
+                        .font(theme.font(.body))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 12)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .cardSurface()
+    }
+
+    /// Die zwei Sätze, die Vertrauen schaffen: wann zum ersten Mal abgebucht wird und was gratis bleibt.
+    private var calmFacts: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let selected, selected.trialDays > 0, !selected.isOneTime {
+                calmFact("calendar", L("paywall.calm.charge", selected.trialDays, chargeDay(for: selected).formatted(date: .long, time: .omitted)))
+                calmFact("bell", L("paywall.trialNote", max(selected.trialDays - 1, 1)))
+            }
+            if let freeNote = content.freeNote {
+                calmFact("gift", freeNote)
+            } else if core.gate.freeScans > 0 {
+                calmFact("gift", L("paywall.calm.free", core.gate.freeScans))
+            }
+            calmFact("xmark.circle", L("paywall.calm.cancel"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func calmFact(_ symbol: String, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 20)
+            Text(text)
+                .font(theme.font(.footnote))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func chargeDay(for offer: PlanOffer) -> Date {
+        let today = CoreClock.now
+        return Calendar.current.date(byAdding: .day, value: offer.trialDays, to: today) ?? today
     }
 
     @ViewBuilder
@@ -620,12 +701,12 @@ struct PlanOffer: Identifiable {
         var result: [PlanOffer] = []
         if !config.yearlyID.isEmpty {
             result.append(PlanOffer(
-                id: config.yearlyID, title: L("plan.yearly"), price: money(29.99), period: L("period.year"),
-                weeklyEquivalent: money(29.99 / 52), trialDays: max(config.trialDays, 0), isYearly: true
+                id: config.yearlyID, title: L("plan.yearly"), price: money(config.sampleYearlyPrice), period: L("period.year"),
+                weeklyEquivalent: money(config.sampleYearlyPrice / 52), trialDays: max(config.trialDays, 0), isYearly: true
             ))
         }
         if let monthly = config.monthlyID {
-            result.append(PlanOffer(id: monthly, title: L("plan.monthly"), price: money(4.99), period: L("period.month"),
+            result.append(PlanOffer(id: monthly, title: L("plan.monthly"), price: money(config.sampleMonthlyPrice), period: L("period.month"),
                                     weeklyEquivalent: nil, trialDays: 0, isYearly: false))
         }
         var oneTime: [PlanOffer] = []

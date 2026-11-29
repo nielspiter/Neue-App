@@ -155,3 +155,26 @@ test("photo detail follows the recipe unless the setting forces it", async () =>
   await handleAnalyze(req({ app: "gainplate", image }), { ...env, DETAIL: "high" }, fake);
   assert.equal(fake.last!.detail, "high");
 });
+
+test("text-only requests work only for recipes that allow them", async () => {
+  const blocked = await handleAnalyze(req({ app: "gainplate", context: { description: "Zwei Brote" } }), env, new FakeProvider("{}"));
+  assert.equal(blocked.status, recipes.gainplate.allowsTextOnly ? 200 : 400);
+  const original = recipes.gainplate.allowsTextOnly;
+  recipes.gainplate.allowsTextOnly = true;
+  try {
+    const fake = new FakeProvider("{}");
+    const ok = await handleAnalyze(req({ app: "gainplate", context: { description: "Zwei Brote" } }), env, fake);
+    assert.equal(ok.status, 200);
+    assert.equal(fake.last!.imagesBase64.length, 0);
+    const empty = await handleAnalyze(req({ app: "gainplate", context: { description: "  " } }), env, fake);
+    assert.equal(empty.status, 400);
+  } finally {
+    recipes.gainplate.allowsTextOnly = original;
+  }
+});
+
+test("follow-up question reaches the model", async () => {
+  const fake = new FakeProvider("{}");
+  await handleAnalyze(req({ app: "gainplate", image, context: { user_question: "Warum so viel?" } }), env, fake);
+  assert.match(fake.last!.userText, /follow-up question[^]*Warum so viel\?/);
+});

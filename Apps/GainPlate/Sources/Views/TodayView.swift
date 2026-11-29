@@ -13,7 +13,10 @@ struct TodayView: View {
     let onScan: () -> Void
     let onQuickAdd: () -> Void
 
-    private var todayMeals: [Meal] { meals.on(.now) }
+    /// Gezeigter Tag; vor und zurück wie im Tagebuch der Vorlagen (BULKR, Yazio). Nie in die Zukunft.
+    @State private var day = Calendar.current.startOfDay(for: .now)
+    private var isToday: Bool { Calendar.current.isDateInToday(day) }
+    private var todayMeals: [Meal] { meals.on(day) }
     private var totals: Nutrients { todayMeals.totals }
     private var kcalTarget: Double { planStore.plan?.kcalTarget ?? 2500 }
     private var proteinTarget: Double { planStore.plan?.proteinTarget ?? 120 }
@@ -25,7 +28,11 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header
                     goalCard
-                    nextStepCard
+                    if isToday {
+                        nextStepCard
+                        fillUpCard
+                        frequentSection
+                    }
                     mealsSection
                     MedicalDisclaimer().padding(.top, 8)
                 }
@@ -46,10 +53,21 @@ struct TodayView: View {
     }
 
     private var header: some View {
-        HStack {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(theme.font(.subheadline, weight: .medium))
-                .foregroundStyle(.secondary)
+        HStack(spacing: 6) {
+            Button { shiftDay(-1) } label: {
+                Image(systemName: "chevron.left").font(.subheadline.weight(.semibold)).frame(width: 32, height: 32)
+            }
+            .accessibilityLabel(T("today.prevDay"))
+            Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(isToday ? .primary : .secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Button { shiftDay(1) } label: {
+                Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).frame(width: 32, height: 32)
+            }
+            .disabled(isToday)
+            .accessibilityLabel(T("today.nextDay"))
             Spacer()
             if streak > 0 {
                 InfoPill(T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
@@ -58,6 +76,14 @@ struct TodayView: View {
                 InfoPill(T("today.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
             }
         }
+    }
+
+    private func shiftDay(_ delta: Int) {
+        let cal = Calendar.current
+        guard let next = cal.date(byAdding: .day, value: delta, to: day) else { return }
+        let today = cal.startOfDay(for: .now)
+        withAnimation(.snappy) { day = min(cal.startOfDay(for: next), today) }
+        Haptics.tap()
     }
 
     private var goalCard: some View {
@@ -132,42 +158,168 @@ struct TodayView: View {
                         Text(title).font(theme.font(.headline, weight: .bold))
                     }
                 }
+                // Kein eigener Foto-Knopf: der Hauptknopf der Menüleiste macht das schon (Muster aus der Wiederwert-Prüfung).
                 Text(detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                if remaining > 0 {
-                    Button(action: onScan) {
-                        Label(T("next.scan"), systemImage: "camera.fill")
+            }
+        }
+    }
+
+    /// Zwei bis drei Ideen, die offene Menge zu füllen, mit Zahlen aus einer festen Liste (Soll V1).
+    @ViewBuilder
+    private var fillUpCard: some View {
+        let remaining = kcalTarget - totals.kcal
+        let ideas = FillUpFood.suggestions(
+            remainingKcal: remaining,
+            remainingProtein: proteinTarget - totals.protein,
+            appetite: planStore.plan?.appetite
+        )
+        if !todayMeals.isEmpty, !ideas.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("fill.title", Int(MealEstimate.rounded(remaining))))
+                        .font(theme.font(.headline, weight: .bold))
+                    if planStore.plan?.appetite == "hard" {
+                        Text(T("fill.smallAppetite")).font(.caption).foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.primary)
+                    ForEach(ideas) { food in
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(food.name).font(theme.font(.subheadline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("+\(food.kcal.whole) kcal · +\(food.protein.whole) g \(T("macro.proteinShort"))")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button {
+                                context.insert(Meal(name: food.name, kcal: food.kcal, protein: food.protein))
+                                try? context.save()
+                                Haptics.success()
+                            } label: {
+                                Image(systemName: "plus.circle.fill").font(.title2)
+                            }
+                            .foregroundStyle(theme.accent)
+                            .accessibilityLabel(T("fill.add", food.name))
+                        }
+                    }
+                    SourceNote(.calculated, source: T("fill.source"))
                 }
+            }
+        }
+    }
+
+    /// Oft gegessene Gerichte mit einem Tipp noch einmal eintragen (Vorlage MacroFactor, Yazio).
+    @ViewBuilder
+    private var frequentSection: some View {
+        let frequent = meals.frequent
+        if !frequent.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(T("frequent.title"))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(frequent) { meal in
+                            Button {
+                                repeatMeal(meal, in: context)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(meal.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                                    Text("\(meal.kcal.whole) kcal · \(meal.protein.whole) g \(T("macro.proteinShort"))")
+                                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                }
+                                .frame(width: 150, alignment: .leading)
+                                .padding(12)
+                                .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(T("frequent.add", meal.name))
+                        }
+                    }
+                }
+                Text(T("frequent.footer")).font(.caption).foregroundStyle(.secondary)
             }
         }
     }
 
     private var mealsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("today.meals"), trailing: todayMeals.isEmpty ? nil : T("today.mealsCount", todayMeals.count))
+            SectionHeader(isToday ? T("today.meals") : T("today.mealsDay"), trailing: todayMeals.isEmpty ? nil : T("today.mealsCount", todayMeals.count))
             if todayMeals.isEmpty {
                 Card {
                     EmptyStateView(systemImage: "camera.viewfinder", title: T("today.empty.title"), message: T("today.empty.body"))
                 }
             } else {
-                ForEach(todayMeals) { meal in
-                    NavigationLink {
-                        MealDetailView(meal: meal)
-                    } label: {
-                        MealRow(meal: meal)
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button(role: .destructive) {
-                            context.delete(meal)
-                        } label: {
-                            Label(T("common.delete"), systemImage: "trash")
+                // Mahlzeiten nach Tageszeit getrennt (Vorlage BULKR, Yazio).
+                ForEach(MealSlot.allCases, id: \.self) { slot in
+                    let slotMeals = todayMeals.filter { MealSlot(date: $0.date) == slot }
+                    if !slotMeals.isEmpty {
+                        HStack {
+                            Text(slot.title).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.secondary)
+                            Spacer()
+                            Text("\(slotMeals.reduce(0) { $0 + $1.kcal }.whole) kcal")
+                                .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                        .padding(.top, 4)
+                        ForEach(slotMeals) { meal in
+                            NavigationLink {
+                                MealDetailView(meal: meal)
+                            } label: {
+                                MealRow(meal: meal)
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button {
+                                    repeatMeal(meal, in: context)
+                                } label: {
+                                    Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                                }
+                                Button(role: .destructive) {
+                                    context.delete(meal)
+                                } label: {
+                                    Label(T("common.delete"), systemImage: "trash")
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/// Tageszeit einer Mahlzeit, aus der Uhrzeit (kein Extra-Tipper beim Eintragen).
+enum MealSlot: CaseIterable {
+    case breakfast, lunch, afternoon, dinner, late
+
+    init(date: Date, calendar: Calendar = .current) {
+        let hour = calendar.component(.hour, from: date)
+        switch hour {
+        case 4..<11: self = .breakfast
+        case 11..<15: self = .lunch
+        case 15..<18: self = .afternoon
+        case 18..<22: self = .dinner
+        default: self = .late
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .breakfast: return T("slot.breakfast")
+        case .lunch: return T("slot.lunch")
+        case .afternoon: return T("slot.afternoon")
+        case .dinner: return T("slot.dinner")
+        case .late: return T("slot.late")
+        }
+    }
+}
+
+extension View {
+    /// Gleiche Mahlzeit noch einmal eintragen, mit heutiger Uhrzeit (Messlatte B1.3).
+    @MainActor
+    func repeatMeal(_ meal: Meal, in context: ModelContext) {
+        context.insert(Meal(name: meal.name, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat,
+                            confidence: meal.confidence, photo: meal.photo, items: meal.items))
+        try? context.save()
+        Haptics.success()
     }
 }
 
@@ -181,7 +333,7 @@ struct MealRow: View {
             HStack(spacing: 14) {
                 MealThumb(data: meal.photo)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(meal.name).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                    Text(meal.name).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
                     Text(meal.date.formatted(date: .omitted, time: .shortened))
                         .font(.caption).foregroundStyle(.secondary)
                 }
