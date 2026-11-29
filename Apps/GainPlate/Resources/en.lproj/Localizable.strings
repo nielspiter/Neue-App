@@ -168,6 +168,9 @@
 "weight.add" = "Log weight";
 "weight.date" = "Date";
 "weight.hint" = "Weigh yourself in the morning after getting up, once a week is enough.";
+"weight.health" = "Use Apple Health";
+"weight.health.taken" = "Taken from Apple Health, measured on %@. Kept only in GainPlate on this iPhone.";
+"weight.health.none" = "No weight found in Apple Health, or access is not allowed. You can allow it in the Health app under Sharing, Apps, GainPlate.";
 
 /* Profile */
 "profile.goals" = "Your goals";
