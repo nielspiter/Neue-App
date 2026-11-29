@@ -40,4 +40,22 @@ enum QA {
         return []
         #endif
     }
+
+    /// Foto für das automatische Ergebnis-Bildschirmfoto (`-shotScan YES`): zuerst `-qaPhoto`, sonst das
+    /// Beispielfoto der App. Die App legt dafür ein freies Foto mit dem Namen `demo-scan` (jpg, png oder
+    /// Bilder-Katalog) in ihre Resources, z. B. `Resources/DemoPhotos/demo-scan.jpg`. `nil` = keines da.
+    static var shotPhoto: UIImage? {
+        #if DEBUG
+        if let first = photos.first { return first }
+        for name in ["demo-scan", "demo-photo"] {
+            if let image = UIImage(named: name) { return image }
+            for type in ["jpg", "jpeg", "png", "heic"] {
+                if let path = Bundle.main.path(forResource: name, ofType: type), let image = UIImage(contentsOfFile: path) {
+                    return image
+                }
+            }
+        }
+        #endif
+        return nil
+    }
 }

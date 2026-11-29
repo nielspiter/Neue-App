@@ -1,0 +1,75 @@
+{
+ "foto": {
+  "title": "File:Receding Hairline.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Receding_Hairline.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Receding_Hairline.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "lauf": 3,
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "high",
+  "scale": "norwood",
+  "stage_low": 2,
+  "stage_high": 3,
+  "density_index": 7.3,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 5,
+    "comment": "Die Haarlinie ist an den Schläfen deutlich zurückgewichen."
+   },
+   {
+    "zone": "top",
+    "density": 8,
+    "comment": "Am Oberkopf wirkt die Dichte insgesamt noch gut, mit etwas sichtbarer Kopfhaut am vorderen Bereich."
+   },
+   {
+    "zone": "crown",
+    "density": 9,
+    "comment": "Der Wirbelbereich ist auf diesem Foto nicht klar sichtbar, wirkt aber insgesamt dicht."
+   }
+  ],
+  "pattern": "An den Schläfen ist die Haarlinie zurückgewichen, während der Oberkopf noch relativ dicht wirkt.",
+  "hair_type": "fein, glatt, hellbraun",
+  "scalp": "healthy",
+  "scalp_note": "Die Kopfhaut wirkt unauffällig, ohne sichtbare Rötung oder Schuppen.",
+  "care_plan": [
+   {
+    "title": "Schonend waschen",
+    "detail": "Wasche mit lauwarmem Wasser und massiere die Kopfhaut nur sanft.",
+    "reason": "Weil die Haarlinie und der vordere Oberkopf etwas ausgedünnt wirken und Reibung unnötig reizen kann.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Weniger Zug",
+    "detail": "Vermeide straffe Frisuren oder starkes Ziehen beim Kämmen.",
+    "reason": "Weil die Schläfen auf dem Foto bereits zurückgehen und Zug die Haarlinie zusätzlich betonen kann.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Sanft trocknen",
+    "detail": "Tupfe das Haar nach dem Waschen vorsichtig trocken statt stark zu rubbeln.",
+    "reason": "Weil feines, glattes Haar leichter bricht und die vordere Partie etwas dünner wirkt.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Kopfhaut schützen",
+    "detail": "Schütze die Kopfhaut bei starker Sonne mit Hut oder Schatten.",
+    "reason": "Weil am Oberkopf und an der Haarlinie die Kopfhaut bei Licht etwas durchscheint.",
+    "frequency": "daily"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Es zeigt sich eine leichte bis mäßige Geheimratsecken-Entwicklung nach Norwood-Muster, bei sonst noch guter Dichte am Oberkopf. Am sinnvollsten ist jetzt eine ruhige Verlaufskontrolle mit Fotos unter gleichen Bedingungen.",
+  "note": "",
+  "answer": "",
+  "hair_condition": "Das Haar wirkt insgesamt glatt und eher fein, ohne klar erkennbare Trockenheit oder starke Schäden."
+ },
+ "fehler": null
+}

@@ -18,11 +18,46 @@ struct RepairAnalysis: Codable, Equatable {
     var questionsForPro: [String]
     var confidence: String
     var note: String
+    /// Wovon die Schätzung ausgeht (z. B. "1 Stunde Arbeit", "Standard-Armatur"). Ältere Einträge haben keine.
+    var assumptions: [String]
+    /// Was in einem seriösen Angebot für diesen Schaden stehen sollte (für "Das fehlt im Angebot").
+    var quoteItems: [String]
+    /// Tritt gerade Wasser aus (Rohrbruch, undichte Leitung)? Dann ist es auf dem Gerät mindestens "dringend".
+    var activeLeak: Bool
 
     enum CodingKeys: String, CodingKey {
         case isHomeIssue = "is_home_issue", issue, severity, ifYouWait = "if_you_wait", safety, trade
         case proCost = "pro_cost", proHours = "pro_hours", costParts = "cost_parts", diy, whoPays = "who_pays"
-        case questionsForPro = "questions_for_pro", confidence, note
+        case questionsForPro = "questions_for_pro", confidence, note, assumptions, quoteItems = "quote_items", activeLeak = "active_leak"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isHomeIssue = try c.decode(Bool.self, forKey: .isHomeIssue)
+        issue = try c.decode(Issue.self, forKey: .issue)
+        severity = try c.decode(String.self, forKey: .severity)
+        ifYouWait = try c.decodeIfPresent(String.self, forKey: .ifYouWait) ?? ""
+        safety = try c.decode(Safety.self, forKey: .safety)
+        trade = try c.decodeIfPresent(String.self, forKey: .trade) ?? ""
+        proCost = try c.decode(PriceEstimate.self, forKey: .proCost)
+        proHours = try c.decodeIfPresent(Double.self, forKey: .proHours) ?? 0
+        costParts = try c.decodeIfPresent([CostPart].self, forKey: .costParts) ?? []
+        diy = try c.decode(DIYPlan.self, forKey: .diy)
+        whoPays = try c.decodeIfPresent(String.self, forKey: .whoPays) ?? ""
+        questionsForPro = try c.decodeIfPresent([String].self, forKey: .questionsForPro) ?? []
+        confidence = try c.decodeIfPresent(String.self, forKey: .confidence) ?? "medium"
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        assumptions = try c.decodeIfPresent([String].self, forKey: .assumptions) ?? []
+        quoteItems = try c.decodeIfPresent([String].self, forKey: .quoteItems) ?? []
+        activeLeak = try c.decodeIfPresent(Bool.self, forKey: .activeLeak) ?? false
+    }
+
+    /// Mögliche Ersparnis durch Selbermachen als Spanne (nie eine genaue Zahl): Profi-Spanne minus eigene Kosten.
+    var savingsRange: (low: Double, high: Double)? {
+        let pro = proCost.normalized
+        let low = max(0, pro.low - max(diy.costLow, diy.costHigh))
+        let high = max(0, pro.high - min(diy.costLow, diy.costHigh))
+        return high > 0 ? (low, high) : nil
     }
 
     /// Brauchbar heißt: Problem erkannt und eine Kostenschätzung vorhanden.
@@ -38,7 +73,15 @@ struct RepairAnalysis: Codable, Equatable {
             && !diy.steps.isEmpty
     }
 
-    var severityLevel: Severity { Severity(rawValue: severity) ?? .moderate }
+    /// Dringlichkeit mit Mindeststufe auf dem Gerät: austretendes Wasser ist mindestens "dringend", Gas und Strom
+    /// mit Gefahr sofort mindestens "dringend". Die App kann nur dringender machen, nie harmloser (Sperrfehler
+    /// "falsche Entwarnung" aus dem Freigabesatz).
+    var severityLevel: Severity {
+        var level = Severity(rawValue: severity) ?? .moderate
+        if activeLeak { level = max(level, .urgent) }
+        if ["gas", "electrical"].contains(safety.hazard) && !safety.immediateActions.isEmpty { level = max(level, .urgent) }
+        return level
+    }
 }
 
 struct Issue: Codable, Equatable {
@@ -159,6 +202,81 @@ struct Quote: Codable, Equatable, Hashable, Identifiable {
     var id = UUID()
     var company: String
     var amount: Double
+    /// Posten, die laut Nutzer im Angebot stehen. `nil` bei älteren Angeboten (dann keine Fehlt-Liste).
+    var included: [String]?
+    /// Zeilen des fotografierten Angebots mit Erklärung (nur wenn das Angebot fotografiert wurde).
+    var lines: [QuoteLine]?
+    /// Fragen an den Betrieb, vom Angebots-Foto abgeleitet.
+    var questions: [String]?
+}
+
+/// Eine Zeile eines fotografierten Angebots, in einem Satz erklärt.
+struct QuoteLine: Codable, Equatable, Hashable {
+    var text: String
+    var amount: Double
+    var kind: String
+    var explanation: String
+    var flag: String
+    var flagReason: String
+
+    enum CodingKeys: String, CodingKey {
+        case text, amount, kind, explanation, flag
+        case flagReason = "flag_reason"
+    }
+
+    var needsAttention: Bool { flag == "ask" || flag == "unusual" }
+}
+
+/// Antwort des Vermittlers auf ein Angebots-Foto (Rezept `repairquote`).
+struct QuoteReview: Codable, Equatable {
+    var isQuote: Bool
+    var company: String
+    var total: Double
+    var currency: String
+    var totalIncludesVat: String
+    var lines: [QuoteLine]
+    var missing: [String]
+    var questions: [String]
+    var note: String
+
+    enum CodingKeys: String, CodingKey {
+        case company, total, currency, lines, missing, questions, note
+        case isQuote = "is_quote"
+        case totalIncludesVat = "total_includes_vat"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isQuote = try c.decodeIfPresent(Bool.self, forKey: .isQuote) ?? false
+        company = try c.decodeIfPresent(String.self, forKey: .company) ?? ""
+        total = try c.decodeIfPresent(Double.self, forKey: .total) ?? 0
+        currency = try c.decodeIfPresent(String.self, forKey: .currency) ?? "EUR"
+        totalIncludesVat = try c.decodeIfPresent(String.self, forKey: .totalIncludesVat) ?? "unclear"
+        lines = try c.decodeIfPresent([QuoteLine].self, forKey: .lines) ?? []
+        missing = try c.decodeIfPresent([String].self, forKey: .missing) ?? []
+        questions = try c.decodeIfPresent([String].self, forKey: .questions) ?? []
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+    }
+
+    var isUsable: Bool { isQuote && (total > 0 || !lines.isEmpty) }
+
+    /// Welche der erwarteten Posten im Angebot vorkommen (über die Art der Zeilen und die Fehlt-Liste).
+    func includedItems(expected: [String]) -> [String] {
+        let kindToItem: [String: String] = [
+            "callout": T("quote.item.callout"), "labour": T("quote.item.labour"),
+            "material": T("quote.item.material"), "vat": T("quote.item.vat")
+        ]
+        let fromKinds = Set(lines.compactMap { kindToItem[$0.kind]?.lowercased() })
+        let missingLower = Set(missing.map { $0.lowercased() })
+        return expected.filter { item in
+            let lower = item.lowercased()
+            if fromKinds.contains(lower) { return true }
+            if item == T("quote.item.vat"), totalIncludesVat == "yes" { return true }
+            if kindToItem.values.contains(item) { return false }
+            // Posten aus der Einschätzung: drin, solange die KI ihn nicht als fehlend nennt.
+            return !missingLower.contains { $0.contains(lower) || lower.contains($0) }
+        }
+    }
 }
 
 /// Ein Schaden mit Einschätzung und Fahrplan. Liegt nur auf dem iPhone.
@@ -184,7 +302,7 @@ final class RepairCase {
     init(analysis: RepairAnalysis, photo: Data?) {
         self.title = analysis.issue.title
         self.category = analysis.issue.category
-        self.severityRaw = analysis.severity
+        self.severityRaw = analysis.severityLevel.rawValue
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
         if !analysis.diyAllowed { self.pathRaw = RepairPath.pro.rawValue }

@@ -251,6 +251,10 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertFalse(Detector.findCustom("Laktose", in: "laktosefrei"))
         XCTAssertTrue(Detector.findCustom("Glutamat", in: "Geschmacksverstärker E 621"))
         XCTAssertNil(IntoleranceGroup.group(for: "Kiwi"))
+        XCTAssertEqual(IntoleranceGroup.group(for: "Histamin (Hinweis)")?.id, "histamine")
+        XCTAssertTrue(Detector.findCustom("Histamin (Hinweis)", in: "Hefeextrakt"))
+        XCTAssertFalse(Detector.findCustom("Histamin (Hinweis)", in: "Kakaobutter"))
+        XCTAssertEqual(AliasLookupView.pretty(["molke", "Molke", "whey"]), ["Molke", "Whey"])
     }
 
     func testWrongSideDoesNotCount() throws {
@@ -263,5 +267,19 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertFalse(analysis.isUsable)
         analysis.listReadable = .partial
         XCTAssertFalse(analysis.isWrongSide)
+    }
+
+    @MainActor
+    func testFavoritesPerPerson() throws {
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let check = Check(analysis: try demo(), photo: nil)
+        container.mainContext.insert(check)
+        check.toggleFavorite(for: "mia")
+        XCTAssertTrue(check.isFavorite(for: "mia"))
+        XCTAssertFalse(check.isFavorite(for: Person.meID))
+        check.toggleFavorite(for: Person.meID)
+        check.toggleFavorite(for: "mia")
+        XCTAssertTrue(check.isFavorite(for: Person.meID))
+        XCTAssertFalse(check.isFavorite(for: "mia"))
     }
 }

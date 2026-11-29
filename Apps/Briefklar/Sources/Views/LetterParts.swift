@@ -1,4 +1,6 @@
 import SwiftUI
+import AVFoundation
+import NaturalLanguage
 import PhotoCore
 
 /// Symbol des Absenders im runden Quadrat.
@@ -55,6 +57,12 @@ struct DeadlineBanner: View {
     let urgency: Urgency
     let isEstimated: Bool
     var onEdit: (() -> Void)?
+    /// Wie die App die Frist gerechnet hat.
+    var calculation: String = ""
+    /// Die Stelle im Brief, wörtlich.
+    var quote: String = ""
+    /// In den Kalender eintragen.
+    var onCalendar: (() -> Void)?
 
     private var days: Int? { deadline.map { Letters.daysLeft(until: $0) } }
     private var tint: Color { Letters.tint(days: days, urgency: urgency) }
@@ -93,11 +101,35 @@ struct DeadlineBanner: View {
                     .font(theme.font(.subheadline))
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if !quote.isEmpty {
+                Text("„\(quote)“")
+                    .font(.system(.footnote, design: .serif).italic())
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !calculation.isEmpty && deadline != nil {
+                Label(calculation, systemImage: "function")
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if isEstimated && deadline != nil {
                 Label(T("deadline.estimated"), systemImage: "info.circle")
                     .font(theme.font(.footnote))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if deadline != nil {
+                Text(T("deadline.rule", DeadlineRules.asOf))
+                    .font(theme.font(.caption2))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if deadline != nil, let onCalendar {
+                Button(action: onCalendar) {
+                    Label(T("deadline.calendar"), systemImage: "calendar.badge.plus")
+                }
+                .font(theme.font(.footnote, weight: .semibold))
+                .tint(theme.accent)
             }
         }
         .padding(18)
@@ -108,25 +140,53 @@ struct DeadlineBanner: View {
                 .fill(tint)
                 .frame(width: 5)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }
 
 /// "In einfachen Worten": Zusammenfassung und das Wichtigste.
 struct PlainWordsCard: View {
     @Environment(\.theme) private var theme
+    @AppStorage("briefklar.detailed") private var detailed = true
+    @State private var reader = ReadAloud()
     let analysis: LetterAnalysis
 
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Label(T("result.plain"), systemImage: "text.bubble.fill")
-                    .font(theme.font(.subheadline, weight: .bold))
-                    .foregroundStyle(theme.accent)
+                HStack {
+                    Label(T("result.plain"), systemImage: "text.bubble.fill")
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(theme.accent)
+                    Spacer()
+                    Button {
+                        reader.toggle(spokenText)
+                    } label: {
+                        Image(systemName: reader.isSpeaking ? "stop.circle.fill" : "speaker.wave.2.fill")
+                    }
+                    .tint(theme.accent)
+                    .accessibilityLabel(reader.isSpeaking ? T("read.stop") : T("read.start"))
+                }
+                if !analysis.inOneSentence.isEmpty {
+                    Text(analysis.inOneSentence)
+                        .font(theme.font(.headline, weight: .bold))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Picker(T("result.depth"), selection: $detailed) {
+                    Text(T("result.short")).tag(false)
+                    Text(T("result.detailed")).tag(true)
+                }
+                .pickerStyle(.segmented)
                 Text(analysis.summary)
                     .font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
-                if !analysis.keyPoints.isEmpty {
+                if !analysis.ifIgnored.isEmpty {
+                    Label(T("result.ifIgnored", analysis.ifIgnored), systemImage: "exclamationmark.circle")
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if detailed && !analysis.keyPoints.isEmpty {
                     Divider()
                     ForEach(Array(analysis.keyPoints.enumerated()), id: \.offset) { index, point in
                         HStack(alignment: .top, spacing: 10) {
@@ -143,6 +203,12 @@ struct PlainWordsCard: View {
                 }
             }
         }
+    }
+
+    private var spokenText: String {
+        ([analysis.inOneSentence, analysis.summary, analysis.ifIgnored] + (detailed ? analysis.keyPoints : []))
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
 }
 
@@ -196,25 +262,27 @@ struct FactsCard: View {
     }
 }
 
-/// Antwortentwurf mit Kopieren und Teilen.
+/// Antwort: Entwurf der KI zum Lesen, dazu „Als Brief schreiben“ mit festen Bausteinen und PDF.
 struct ReplyCard: View {
     @Environment(\.theme) private var theme
-    let reply: LetterAnalysis.Reply
+    let analysis: LetterAnalysis
     var onUsed: (() -> Void)?
     @State private var expanded = false
-    @State private var copied = false
+    @State private var showWriter = false
+
+    private var reply: LetterAnalysis.Reply { analysis.reply }
 
     var body: some View {
-        if reply.needed && !reply.body.isEmpty {
-            Card {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Label(T("reply.title"), systemImage: "square.and.pencil")
-                            .font(theme.font(.subheadline, weight: .bold))
-                            .foregroundStyle(theme.accent)
-                        Spacer()
-                        Text(T("reply.draft")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    }
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Label(T("reply.title"), systemImage: "square.and.pencil")
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(theme.accent)
+                    Spacer()
+                    if reply.needed { Text(T("reply.draft")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary) }
+                }
+                if reply.needed && !reply.body.isEmpty {
                     if !reply.subject.isEmpty {
                         Text(reply.subject).font(theme.font(.subheadline, weight: .semibold))
                     }
@@ -231,28 +299,20 @@ struct ReplyCard: View {
                     }
                     .font(theme.font(.footnote, weight: .semibold))
                     .tint(theme.accent)
-                    Text(T("reply.placeholders"))
-                        .font(theme.font(.footnote))
-                        .foregroundStyle(.secondary)
+                } else {
+                    Text(T("reply.notNeeded")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 10) {
-                        Button {
-                            UIPasteboard.general.string = reply.fullText
-                            Haptics.success()
-                            copied = true
-                            onUsed?()
-                        } label: {
-                            Label(copied ? T("reply.copied") : T("reply.copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
-                        }
-                        .buttonStyle(.secondary)
-                        ShareLink(item: reply.fullText, subject: Text(reply.subject)) {
-                            Label(T("reply.share"), systemImage: "square.and.arrow.up")
-                        }
-                        .buttonStyle(.secondary)
-                        .simultaneousGesture(TapGesture().onEnded { onUsed?() })
-                    }
                 }
+                Button {
+                    showWriter = true
+                } label: {
+                    Label(T("reply.write"), systemImage: "doc.richtext")
+                }
+                .buttonStyle(.secondary)
             }
+        }
+        .sheet(isPresented: $showWriter) {
+            ReplyWriterView(analysis: analysis, onUsed: onUsed)
         }
     }
 }
@@ -307,6 +367,7 @@ struct HelpCard: View {
                     ForEach(centers) { center in
                         AdviceRow(center: center)
                     }
+                    Text(T("help.asof", AdviceCenters.asOf)).font(theme.font(.caption2)).foregroundStyle(.secondary)
                 }
             }
         }
@@ -385,7 +446,8 @@ struct LetterRow: View {
             HStack(spacing: 12) {
                 SenderIcon(kind: item.senderKind, size: 40)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                    Text(item.title).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(item.sender).font(theme.font(.footnote)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 6)
@@ -413,5 +475,66 @@ struct LetterRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Warnzeichen für einen gefälschten Brief. Sagt nie "gefälscht", nur was auffällt und wie man es prüft.
+struct ScamCard: View {
+    @Environment(\.theme) private var theme
+    let signs: [String]
+
+    var body: some View {
+        if !signs.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(T("scam.title"), systemImage: "exclamationmark.shield.fill")
+                        .font(theme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(.orange)
+                    ForEach(signs, id: \.self) { sign in
+                        Label(sign, systemImage: "exclamationmark.triangle")
+                            .font(theme.font(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(T("scam.advice")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// Vorlesen auf dem iPhone (ohne Internet). Die Stimme passt sich der Sprache der Erklärung an.
+@Observable
+final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
+    private let synthesizer = AVSpeechSynthesizer()
+    var isSpeaking = false
+
+    override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
+
+    func toggle(_ text: String) {
+        if synthesizer.isSpeaking {
+            synthesizer.stopSpeaking(at: .immediate)
+            isSpeaking = false
+            return
+        }
+        let utterance = AVSpeechUtterance(string: text)
+        if let language = NLLanguageRecognizer.dominantLanguage(for: text)?.rawValue {
+            utterance.voice = AVSpeechSynthesisVoice(language: language)
+        }
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.92
+        isSpeaking = true
+        synthesizer.speak(utterance)
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        isSpeaking = false
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        isSpeaking = false
     }
 }

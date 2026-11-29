@@ -131,6 +131,12 @@ public struct OnboardingFlow: View {
                 .buttonStyle(.primary)
                 .disabled(question.needsAnswer && answers[question.id] == nil)
             }
+            if question.isSkippable, question.needsAnswer, !isBirthYear(question), answers[question.id] == nil {
+                Button(L("onboarding.skip")) { next(from: question.id) }
+                    .font(theme.font(.subheadline, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(minHeight: 44)
+            }
             // Der Preis wird schon hier genannt, nicht erst nach dem Fragebogen (Messlatte A2).
             if index == visible.count - 1, let core, !core.purchases.hasAccess {
                 Text(priceHint(core))
@@ -144,6 +150,12 @@ public struct OnboardingFlow: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
         .frame(minHeight: hideButton ? 16 : 80)
+    }
+
+    /// Das Geburtsjahr (Altersgrenze) lässt sich nie überspringen.
+    private func isBirthYear(_ question: OnboardingQuestion) -> Bool {
+        if case .birthYear = question.kind { return true }
+        return false
     }
 
     private func priceHint(_ core: CoreServices) -> String {
@@ -227,16 +239,23 @@ struct QuestionPage: View {
                 }
             }
         case .multiChoice(let options):
+            Label(L("onboarding.multiple"), systemImage: "checklist")
+                .font(theme.font(.footnote, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+                .padding(.top, -8)
             optionContainer {
                 ForEach(options) { option in
                     let selectedIDs = answers.list(question.id)
                     OptionButton(option: option, selected: selectedIDs.contains(option.id), multi: true) {
                         Haptics.tick()
                         var ids = selectedIDs
-                        if option.id == "none" {
-                            ids = ["none"]
+                        if option.isExclusive {
+                            // Ausschließende Antwort: an- und abwählbar, verdrängt alle anderen.
+                            ids = ids == [option.id] ? [] : [option.id]
                         } else {
-                            ids.removeAll { $0 == "none" }
+                            let exclusive = Set(options.filter(\.isExclusive).map(\.id))
+                            ids.removeAll { exclusive.contains($0) }
                             if let i = ids.firstIndex(of: option.id) { ids.remove(at: i) } else { ids.append(option.id) }
                         }
                         answers[question.id] = ids.isEmpty ? nil : ids.joined(separator: ",")
@@ -361,7 +380,7 @@ struct OptionButton: View {
                     .opacity(option.systemImage == nil ? 0 : 1)
                     .frame(height: option.systemImage == nil ? 0 : 34)
                 if multi {
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: selected ? "checkmark.square.fill" : "square")
                         .font(.body)
                         .foregroundStyle(selected ? theme.onAccent : .secondary)
                 }
@@ -401,7 +420,7 @@ struct OptionButton: View {
                 }
                 Spacer(minLength: 0)
                 if multi {
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: selected ? "checkmark.square.fill" : "square")
                         .font(.title3)
                         .foregroundStyle(selected ? theme.onAccent : .secondary)
                 }

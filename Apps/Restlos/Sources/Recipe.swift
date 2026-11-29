@@ -25,7 +25,9 @@ enum AppRecipe {
             paywall: .comparison,
             discovery: .checklist,
             captureFrame: .rounded,
-            roadmap: .cards
+            roadmap: .cards,
+            consent: .rows,
+            privacyLine: .belowTitle
         )
     )
 
@@ -37,8 +39,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "restlos.premium.yearly",
             monthlyID: "restlos.premium.monthly",
-            weeklyID: "restlos.premium.weekly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/restlos/privacy.html")!,
@@ -47,7 +48,18 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        texts: [
+            "consent.title": T("kern.consent.title"),
+            "consent.send.title": T("kern.consent.send.title"),
+            "consent.send.detail": T("kern.consent.send.detail"),
+            "consent.local.title": T("kern.consent.local.title"),
+            "consent.local.detail": T("kern.consent.local.detail"),
+            "consent.control.title": T("kern.consent.control.title"),
+            "consent.control.detail": T("kern.consent.control.detail"),
+            "consent.agree": T("kern.consent.agree"),
+            "capture.private": T("kern.capture.private")
+        ]
     )
 
     static let paywall = PaywallContent(
@@ -82,6 +94,8 @@ enum AppRecipe {
                 if let minutes = answers["time"] { context["max_minutes"] = minutes }
                 if let skill = answers["skill"] { context["skill"] = skill }
                 if !useFirst.isEmpty { context["use_first"] = useFirst.joined(separator: ", ") }
+                let staples = Staples.load()
+                if !staples.isEmpty { context["always_have"] = String(staples.joined(separator: ", ").prefix(250)) }
                 return context
             }
         )
@@ -156,5 +170,22 @@ enum AppRecipe {
                 ])
             )
         ]
+    }
+}
+
+/// „Das habe ich immer da“ (Vorlage Foodoholic/SuperCook: Vorratsschrank-Grundlagen): Grundzutaten, die nicht im Foto
+/// sein müssen und nie auf die Einkaufsliste kommen. Nur auf dem iPhone gespeichert, geht als Liste an die KI.
+enum Staples {
+    static let key = "restlos.staples"
+
+    static func load(_ defaults: UserDefaults = .standard) -> [String] {
+        parse(defaults.string(forKey: key) ?? "")
+    }
+
+    static func parse(_ text: String) -> [String] {
+        var seen = Set<String>()
+        return text.split(whereSeparator: { $0 == "," || $0 == "\n" })
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
     }
 }

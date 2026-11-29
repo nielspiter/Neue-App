@@ -33,6 +33,7 @@ struct HistoryView: View {
                         }
                         .buttonStyle(.secondary)
                         .disabled(!checks.contains { $0.petID == pet.id })
+                        PetReportButton(pet: pet, checks: checks.filter { $0.petID == pet.id })
                     }
                     if filtered.isEmpty {
                         EmptyStateView(systemImage: "folder", title: T("history.empty.title"), message: T("history.empty.body"),

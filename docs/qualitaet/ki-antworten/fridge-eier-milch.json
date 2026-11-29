@@ -13,91 +13,104 @@
     "amount": "ca. 250 ml im Glas",
     "category": "dairy",
     "use_within_days": 3,
-    "est_value": 0.3
+    "est_value": 0.3,
+    "confidence": "high"
    },
    {
     "name": "Ei",
     "amount": "1 Stück",
-    "category": "dairy",
+    "category": "other",
     "use_within_days": 14,
-    "est_value": 0.3
+    "est_value": 0.3,
+    "confidence": "high"
    },
    {
-    "name": "Nüsse",
+    "name": "Nüsse/Backnüsse (hell, ungeschält bzw. geschält gemischt)",
     "amount": "ca. 1 kleine Schale",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 1.5
+    "est_value": 2,
+    "confidence": "medium"
    }
   ],
   "recipes": [
    {
-    "title": "Nuss-Milch-Porridge mit Ei",
-    "minutes": 12,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Milch",
-     "Nüsse"
-    ],
-    "missing": [
-     "Haferflocken",
-     "Honig oder Zucker"
-    ],
-    "steps": [
-     "Milch in einem Topf erhitzen.",
-     "Haferflocken einrühren und 5–7 Minuten sanft köcheln lassen.",
-     "Nüsse grob hacken und unterrühren oder darüber streuen.",
-     "Optional mit Honig oder Zucker süßen.",
-     "Das Ei separat hart kochen oder als Spiegelei dazu servieren."
-    ],
-    "kcal_per_serving": 320
-   },
-   {
-    "title": "Schnelles Milch-Omelett mit Nüssen",
+    "title": "Nuss-Omelett mit Milch",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Ei",
      "Milch",
-     "Nüsse"
+     "Nüsse/Backnüsse"
     ],
     "missing": [
-     "Mehl"
+     "2 weitere Eier"
     ],
     "steps": [
-     "Ei mit etwas Milch verquirlen.",
-     "Optional 1–2 Esslöffel Mehl einrühren, damit es etwas stabiler wird.",
-     "Die Masse in einer Pfanne bei mittlerer Hitze stocken lassen.",
-     "Nüsse grob hacken und als Topping darübergeben.",
-     "Das Omelett zusammenklappen und sofort servieren."
+     "Die Nüsse grob hacken.",
+     "Ei mit Milch verquirlen und leicht salzen.",
+     "Nüsse in einer Pfanne kurz anrösten.",
+     "Eimischung dazugeben und bei mittlerer Hitze stocken lassen.",
+     "Zusammenklappen und sofort servieren."
     ],
-    "kcal_per_serving": 220
+    "kcal_per_serving": 180,
+    "animal_products": [
+     "Ei",
+     "Milch"
+    ]
    },
    {
-    "title": "Warmer Nussmilch-Drink mit Ei-Snack",
+    "title": "Warmer Milch-Nuss-Drink",
     "minutes": 8,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Milch",
-     "Nüsse",
-     "Ei"
+     "Nüsse/Backnüsse"
     ],
     "missing": [
-     "Zimt oder Vanille"
+     "Honig oder Zucker"
     ],
     "steps": [
-     "Milch vorsichtig erwärmen, nicht kochen lassen.",
-     "Nüsse fein hacken und in Tassen verteilen.",
-     "Die warme Milch darüber gießen und kurz ziehen lassen.",
-     "Das Ei parallel weich oder hart kochen.",
-     "Mit etwas Zimt oder Vanille abschmecken und mit dem Ei servieren."
+     "Milch in einem kleinen Topf erwärmen, nicht kochen.",
+     "Nüsse grob hacken.",
+     "Die Nüsse in zwei Gläser verteilen.",
+     "Warme Milch darüber gießen.",
+     "Nach Wunsch mit Honig oder Zucker süßen und umrühren."
     ],
-    "kcal_per_serving": 190
+    "kcal_per_serving": 150,
+    "animal_products": [
+     "Milch"
+    ]
+   },
+   {
+    "title": "Nuss-Ei-Aufstrich",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Nüsse/Backnüsse"
+    ],
+    "missing": [
+     "Frischkäse oder Joghurt",
+     "1 TL Zitronensaft"
+    ],
+    "steps": [
+     "Ei hart kochen, abkühlen lassen und fein hacken.",
+     "Nüsse klein hacken oder zerstoßen.",
+     "Ei und Nüsse mit Frischkäse oder Joghurt mischen.",
+     "Mit Zitronensaft verrühren und abschmecken.",
+     "Als Aufstrich auf Brot oder Crackern servieren."
+    ],
+    "kcal_per_serving": 170,
+    "animal_products": [
+     "Ei",
+     "Milch"
+    ]
    }
   ],
-  "tip": "Die Milch zuerst verbrauchen und Nüsse trocken, kühl und luftdicht lagern."
+  "tip": "Milch und Eier zuerst verbrauchen; Nüsse trocken und luftdicht lagern."
  }
 }

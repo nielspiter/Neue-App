@@ -21,6 +21,18 @@ enum ScreenshotSupport {
         return try? JSONDecoder().decode(PetCheckAnalysis.self, from: data)
     }
 
+    /// Freie Beispielfotos (Resources/Samples/LIZENZEN.md).
+    static func sampleImage(_ species: Species) -> UIImage? {
+        let name = species == .cat ? "demo-katze" : "demo-hund"
+        return Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
+    }
+
+    /// Bei automatischen Bildschirmfotos das Hundefoto statt des einfarbigen Platzhalters.
+    static var shotImages: [UIImage]? {
+        guard UserDefaults.standard.bool(forKey: "shotScan"), let image = sampleImage(.dog) else { return nil }
+        return [image]
+    }
+
     private static func seed(context: ModelContext, badges: BadgeStore) {
         guard let demo = demoAnalysis() else { return }
         let calendar = Calendar.current
@@ -41,7 +53,8 @@ enum ScreenshotSupport {
             analysis.urgency = urgency.rawValue
             analysis.followUpDays = follow
             analysis.bodyCondition = BodyCondition(score: body, summary: "")
-            let check = HealthCheck(date: ago(days), pet: pet, area: area, urgency: urgency, analysis: analysis, photo: nil)
+            let photo = sampleImage(pet.species).flatMap { ImagePrep.thumbnailJPEG($0) }
+            let check = HealthCheck(date: ago(days), pet: pet, area: area, urgency: urgency, analysis: analysis, photo: photo)
             check.vetVisited = vet
             check.followUpDone = done
             check.note = note

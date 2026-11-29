@@ -56,6 +56,8 @@ enum ScreenshotSupport {
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
             let photos = HairZone.allCases.map { zone -> Data? in
                 let density: Double = zone == .hairline ? step.hairline : zone == .top ? step.top : step.crown
+                // Hinterkopf: echtes, gemeinfreies Foto (kein Gesicht), immer derselbe Kopf, damit die Zeitreise stimmig ist.
+                if zone == .crown, let real = demoPhoto("demo-haar-lang") { return real }
                 return DemoArt.hair(zone: zone, density: density, seed: index).jpegData(compressionQuality: 0.8)
             }
             context.insert(HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis))
@@ -76,6 +78,13 @@ enum ScreenshotSupport {
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         badges.justUnlocked = nil
+    }
+
+    /// Echte Beispielfotos (CC0, Quelle in `Resources/DemoPhotos/QUELLEN.md`), verkleinert wie ein gespeicherter Check.
+    private static func demoPhoto(_ name: String) -> Data? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg"),
+              let data = try? Data(contentsOf: url), let image = UIImage(data: data) else { return nil }
+        return ImagePrep.resized(image, maxSide: 1024).jpegData(compressionQuality: 0.75)
     }
 }
 

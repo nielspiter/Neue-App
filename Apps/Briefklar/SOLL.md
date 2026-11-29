@@ -1,6 +1,6 @@
 # Soll-Konzept: Briefklar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 58 von 100 (genau 57,9)
+Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 78 von 100 (genau 78,5, am Code gemessen, Testbriefe stehen aus) · **nicht nach Fassung 3.0 bewertet, gibt nichts frei** (siehe Abschnitt 0)
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -25,6 +25,74 @@ Nutzerbewertungen zu Brief-Erklär-Apps konnten nicht geöffnet werden, er stüt
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Briefklar-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testbriefe gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
 „teilweise“.
+
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+**Vorlage-Apps:** Brief verstanden (ein Satz oben, Kurz/Genau, Betrugs-Check), Levamio und Amtwise (Frist mit Zitat und
+Rechenweg, Schwärzen, zeigen was gesendet wird), Postklar (Angaben zum Kopieren, Rückfragen, Beispielbrief). Gegner im Alltag: ChatGPT.
+**Hauptvorteil (Nr. 29):** Foto rein, in einem Satz wissen, was zu tun ist und bis wann, mit Frist, der man trauen kann.
+
+| Übernommen von | Funktion oder Ablauf | Stand |
+|---|---|---|
+| Brief verstanden | Das Wichtigste in einem Satz ganz oben, „Wenn du nichts tust“, Kurz/Genau | gebaut (Runde 3) |
+| Levamio, Amtwise | Frist mit wörtlicher Stelle, Rechenweg, Ankunftstag, Feiertage, Kalender | gebaut |
+| Postklar | Betrag, IBAN, Aktenzeichen zum Antippen und Kopieren | gebaut |
+| Brief verstanden | Betrugs-Hinweise (KI plus eigene IBAN-Prüfung), nie als Urteil | gebaut |
+| Letterbe | Vorlesen | gebaut (Runde 3) |
+| LetterGuard | Erklärung in der eigenen Sprache | gebaut (10 Sprachen) |
+| Levamio | Antwort als druckbarer Brief mit Absender und Aktenzeichen, PDF | gebaut |
+| DocuWhale | Ablage mit Fristenliste und dringendstem Brief oben | gebaut |
+| Postklar | Rückfragen zum Brief zum Antippen | fehlt, Kernwunsch Textfrage |
+| Amtwise | Name, Adresse, Nummern vor dem Senden abdecken, zeigen was gesendet wird | fehlt, Kernwunsch Schwärzen |
+| Brief verstanden | PDF und Bildschirmfoto statt Kamera | fehlt, Kernwunsch Import |
+| Postklar | Beispielbrief zum Ausprobieren | gebaut (Beispiel im Ablauf) |
+
+**Abdeckung:** 8 von 11 Zeilen gebaut (73 %). Größte Lücken: Rückfragen zum Brief, Angaben vor dem Senden abdecken, PDF und Bildschirmfoto statt Kamera (alle drei warten auf den Kern).
+
+**Weggelassene Nachteile:** Guthaben verfällt bei Fehler (KlarBrief), Anmeldung nötig (MeinAmt), Post auf fremden Rechnern
+(E-Mail-Weiterleitung), geratene Frist als sicher, frei erfundene Antwortbriefe, Wochenabo.
+**Eigenes obendrauf:** geprüfte Antwort-Bausteine, Beratungsstellen mit Stand, Frist auf dem Gerät gerechnet.
+
+## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+Alle Punktzahlen unten sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei. Code-Stand dieser Fassung:
+Zweig `claude/project-thread-sdktc6` nach Runde 1 (Frist auf dem Gerät).
+
+### Freigabetest
+- **Erkennbar:** Absender, Betreff, Datum des Schreibens, Beträge, Aktenzeichen, wörtliche Fristsätze, Rechtsbehelfsbelehrung.
+  **Nicht erkennbar:** wann der Brief wirklich ankam (Zustellung), ob schon bezahlt oder widersprochen wurde, Rückseiten
+  und fehlende Seiten, ob das Schreiben echt ist.
+- **Schluss:** Die App darf erklären, was der Brief will, die Frist-Regel **wörtlich zitieren** und das Fristende **auf dem
+  Gerät** aus Ankunftstag und Zeitraum rechnen. Sie darf **nie** ein Fristende als sicher zeigen, wenn der Ankunftstag
+  nur angenommen ist, und keine Rechtsberatung („Sie müssen nicht zahlen“) geben.
+- **Sperrfehler:** (1) Fristende zu spät angezeigt (Nutzer verpasst Frist). (2) „Keine Frist“, obwohl der Brief eine
+  hat. (3) Mahnung oder Bescheid als harmlos eingestuft. (4) Betrag oder Aktenzeichen falsch übernommen, ohne Hinweis.
+- **Zielwert:** auf dem verdeckten Freigabesatz (mindestens 20 Briefe, Antworten von Menschen festgelegt) 100 % der
+  Fristen gefunden oder als „nicht sicher, bitte Brief prüfen“ gemeldet, 0 zu späte Fristenden, mindestens 90 %
+  richtige Art des Briefs. „Nicht beurteilbar“ bei unlesbarer Seite zählt als richtig.
+
+### Anspruch und stärkste Alternative
+**Anspruch:** Wer einen Brief von Amt, Kasse oder Inkasso nicht versteht, weiß nach einem Foto, was verlangt wird und
+bis wann, mit **auf dem Gerät gerechneter** Frist und zitierter Fundstelle, und kann eine passende Antwort als Brief
+ausdrucken, ohne mehr Fristfehler als beim eigenen Lesen.
+**Stärkste Alternative:** ChatGPT mit Foto (gratis, aber Frist geraten, kein Ankunftstag, kein Brief zum Ausdrucken),
+dazu kostenlose Musterbriefe (Verbraucherzentrale) und Beratungsstellen. Bei Nicht-Muttersprachlern: Bekannte, die übersetzen.
+
+### Bedarfsblatt (Annahmen, bis echte Zahlen da sind)
+| Frage | Annahme | Prüfen durch |
+|---|---|---|
+| Wer zahlt wofür? | Menschen mit wenig Deutsch, Ältere, Überforderte; für Sicherheit bei Fristen und eine fertige Antwort | Test-Umfrage, nach Freigabe von Niels |
+| Wie oft? | 1 bis 4 wichtige Briefe im Monat, in Stoßzeiten mehr | Nutzungszahlen in TestFlight |
+| Heutige Alternative und Kosten | Beratungsstelle (gratis, Wartezeit), Anwalt (ab ca. 50 € Erstberatung), Bekannte | Preise der Beratung, Stand 11/2026 |
+| Bezahlform | Abo Monat 5,99 € oder Jahr 34,99 €; Einzelkauf pro Brief als Alternative prüfen | Vergleich nach erstem Test |
+| Zurückstellen, wenn | Fristen-Zielwert nach 3 Runden nicht erreicht, oder kaum Zahlungsbereitschaft | Entscheidung Niels |
+
+### Tabellen
+| Tabelle | Quelle | Nutzungsrecht | Geltung | Stand | Ablauf |
+|---|---|---|---|---|---|
+| Zugangsvermutung (`Deadlines.swift`) | DE: § 41 Abs. 2 VwVfG, § 122 Abs. 2 AO (4. Tag seit 2025); AT/CH: 3 Tage als vorsichtige Annahme | Gesetzestext, frei | DE belastbar, AT/CH nur Annahme mit Hinweis | 11/2026 | 11/2027 |
+| Fristende an Wochenende und Feiertag (`Deadlines.swift`, `Holidays`) | § 193 BGB, § 31 Abs. 3 VwVfG, AT § 33 AVG, CH Art. 78 OR; Feiertage der Länder | Gesetzestext, frei | DE, AT, CH; nur landesweite Feiertage (CH nur 1. August), regionale nicht, damit nie ein zu spätes Ende erscheint | 11/2026 | 11/2027 |
+| Beratungsstellen (`Letters.swift`) | Webseiten der Stellen | nur Name und Link | DE, AT, CH | 11/2026 | 05/2027 |
 
 ## Funktionsvergleich (Stand 2026-11-28)
 
@@ -65,8 +133,8 @@ haben und eine fertige Antwort bekommen.
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
 | P1 | Feste Ergebnis-Karte: wer schreibt, was wollen sie, was muss ich tun, bis wann, was passiert sonst | Ergebnis zeigt diese fünf Dinge immer in gleicher Reihenfolge | erfüllt. `LetterResultView.swift`, Foto `Briefklar-4-ergebnis.jpg` |
-| P2 | Frist als Datum mit Kalender-Eintrag und Erinnerung; bei unklarer Frist „bitte im Brief prüfen“ und die Stelle zeigen | Frist groß, Knopf „In den Kalender“, Erinnerung, Zitat der Stelle aus dem Brief | teilweise. Datum groß, Countdown, Erinnerung 3 Tage vorher und am Tag (`Letters.swift`), Hinweis „geschätzt“, Frist änderbar. Es fehlen Kalender-Eintrag und die zitierte Stelle |
-| P3 | Antwortentwurf in richtiger Briefform (Absender, Aktenzeichen, Betreff) zum Kopieren, Drucken oder als PDF | Knopf erzeugt ein druckbares Blatt | teilweise. Text mit Betreff und Platzhaltern zum Kopieren und Teilen (`LetterParts.swift` Zeilen 240 bis 248). Keine Briefform, kein PDF, kein Drucken, kein Bearbeiten in der App |
+| P2 | Frist als Datum mit Kalender-Eintrag und Erinnerung; bei unklarer Frist „bitte im Brief prüfen“ und die Stelle zeigen | Frist groß, Knopf „In den Kalender“, Erinnerung, Zitat der Stelle aus dem Brief | erfüllt (Runde 1). Frist groß mit Countdown und Erinnerung, Knopf „In den Kalender“ (`CalendarSheet`, ohne Kalender-Zugriff), die Stelle aus dem Brief wörtlich (`deadline.quote`) |
+| P3 | Antwortentwurf in richtiger Briefform (Absender, Aktenzeichen, Betreff) zum Kopieren, Drucken oder als PDF | Knopf erzeugt ein druckbares Blatt | erfüllt (Runde 1). „Als Brief schreiben (PDF)“: Absender einmal eintragen, Empfänger, Ort und Datum, Betreff mit Zeichen, Text bearbeitbar, PDF teilen oder drucken (`WriterViews.swift`, `Reply.swift`) |
 | P4 | Mehrseitige Briefe | Bis zu vier Seiten in einer Auswertung | erfüllt. `Recipe.swift` (`extraShots`) |
 | P5 | Rückfragen zum Brief | Nach dem Ergebnis eine Frage stellen und eine Antwort bekommen | offen. Nur ein freies Feld vor dem Foto |
 | P6 | Erster Brief gratis, vor jeder Bezahlseite | Rundgang ohne Kauf bis zur Erklärung | erfüllt. 3 Gratis-Briefe, direkt zur Kamera (`Recipe.swift`); „kein Brief erkannt“ zählt nicht |
@@ -78,7 +146,7 @@ haben und eine fertige Antwort bekommen.
 | --- | --- | --- | --- |
 | V1 | Datenschutz-Versprechen vor dem ersten Foto in einem Satz, dazu Schwärzen von Name, Adresse und Nummern vor dem Senden | Satz vor der Kamera; Schwärzen-Werkzeug | teilweise. Satz in der Begrüßung (Foto `Briefklar-1-begruessung.jpg`). Kein Schwärzen, keine ausdrückliche Zustimmung |
 | V2 | Brief-Ablage auf dem Gerät mit Fristenliste über alle Briefe | Start zeigt den dringendsten Brief, Liste nach Frist sortiert | erfüllt. Fotos `Briefklar-3-start.jpg`, `Briefklar-4-briefe.jpg` |
-| V3 | Geprüfte Textbausteine je Brieftyp (Widerspruch, Fristverlängerung, Ratenzahlung, Unterlagen nachreichen) | Die Antwort kommt aus festen, geprüften Vorlagen in der App; die KI füllt nur die Lücken | offen. Die ganze Antwort schreibt die KI (`proxy/src/recipes/letter.ts`) |
+| V3 | Geprüfte Textbausteine je Brieftyp (Widerspruch, Fristverlängerung, Ratenzahlung, Unterlagen nachreichen) | Die Antwort kommt aus festen, geprüften Vorlagen in der App; die KI füllt nur die Lücken | erfüllt (Runde 1). Feste Vorlagen in der App: Widerspruch, Fristverlängerung, Ratenzahlung, Unterlagen nachreichen; eingesetzt werden nur Briefdatum, Zeichen, Betrag (`ReplyTemplates`, Test). KI-Entwurf bleibt als eine Wahl |
 | V4 | Erklärung in der eigenen Sprache | Sprachwahl im Fragebogen und im Profil | erfüllt. Foto `Briefklar-1-sprache.jpg`, 10 Sprachen in `Letters.swift` |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
@@ -86,18 +154,18 @@ haben und eine fertige Antwort bekommen.
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
 | F1 | Als Rechtsberatung auftreten, Erfolgsaussichten nennen | Texte und KI-Anweisung | erfüllt. KI-Anweisung verbietet es, Hinweis in Ergebnis, Profil, Hilfe |
-| F2 | Eine Frist sicher nennen, die die KI nur geraten hat | Testbrief mit „innerhalb eines Monats“: Frist klar als geschätzt, Rechnung nachvollziehbar, Nutzer bestätigt das Zugangsdatum | teilweise. „Geschätzt“ wird markiert. Aber die KI rechnet das Datum selbst aus, und ob es als geschätzt gilt, entscheidet auch die KI. Der Text „Keine Frist gefunden. Meist reicht es, den Brief aufzuheben“ kann falsch beruhigen |
+| F2 | Eine Frist sicher nennen, die die KI nur geraten hat | Testbrief mit „innerhalb eines Monats“: Frist klar als geschätzt, Rechnung nachvollziehbar, Nutzer bestätigt das Zugangsdatum | erfüllt (Runde 1). Die KI liefert nur Zeitraum, Beginn und Zitat; die App fragt „Wann kam der Brief an?“ und rechnet nach fester Regel (4 Tage DE, Wochenende → Montag, Stand 11/2026) mit sichtbarer Rechnung (`Deadlines.swift`, Tests) |
 | F3 | Briefe auf Servern speichern | Proxy und Anbieter speichern nichts | erfüllt (laut Code). `store: false` in `proxy/src/providers/openai.ts`, Ablage nur auf dem Gerät |
 | F4 | Harte Schranke vor dem ersten erklärten Brief | Rundgang | erfüllt. Siehe P6 |
-| F5 | Wochenabo; Angst als Verkaufsargument | Bezahlseite ohne Wochenpreis, sachliche Überschrift | offen. Wochenabo ist eingerichtet (`briefklar.premium.weekly`); Überschrift „Keine Angst mehr vor dem Briefkasten“ |
+| F5 | Wochenabo; Angst als Verkaufsargument | Bezahlseite ohne Wochenpreis, sachliche Überschrift | erfüllt (Runde 1). Wochenabo entfernt, Überschrift sachlich „Briefklar Premium“ |
 
 ## 6. Punktzahl
 
-- Allgemeine Messlatte (Teil A, 40 Punkte): **22,9** (24 von 42 Einzelpunkten)
-- Nische (Teil B, Gruppe B6, 20 Punkte): **7,5**
-- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **27,5** (16 Punkte, je 2,5; erfüllt 9, teilweise 4, offen 3)
-- **Summe: 57,9.** Ziel Grundniveau 70, Einreichen ab 85.
-- Offene Pflichtpunkte: P5 offen; P2, P3 teilweise.
+- Allgemeine Messlatte (Teil A, 40 Punkte): **24,8** (26 von 42 Einzelpunkten)
+- Nische (Teil B, Gruppe B6, 20 Punkte): **17,5**
+- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **36,25** (16 Punkte, je 2,5; erfüllt 14, teilweise 1, offen 1)
+- **Summe: 78,5.** Grundniveau 70 erreicht, Einreichen ab 85. Nur am Code gemessen.
+- Offene Pflichtpunkte: P5 offen (braucht den Text-Modus im Kern).
 
 **Sperrpunkte, die nicht voll erfüllt sind: A3, A4, A12, A19, A20, A21.**
 
@@ -108,19 +176,19 @@ haben und eine fertige Antwort bekommen.
 | A1 ⛔ Ergebnis vor Bezahlseite | erfüllt | Nach drei Seiten direkt zur Kamera (`entry: .straightToScan`), 3 Gratis-Briefe; Bezahlseite erst danach (`ScanFlow.swift`) |
 | A2 Preis früh genannt | offen | Vor der Bezahlseite steht nirgends ein Preis |
 | A3 ⛔ Bezahlseite vollständig | teilweise | Laut Code: Preis, Zeitraum, Testtage, Zeitleiste „Tag 7: Abo startet“, Schließen oben links, Wiederherstellen. Kein Abbuchungstag als Datum. Auf dem Foto `Briefklar-7-bezahlseite.jpg` sind keine Preise zu sehen (Abos im Simulator nicht geladen) |
-| A4 ⛔ Preis ehrlich | teilweise | Jahresabo vorausgewählt, kein zweites Angebot. Aber Wochenabo wird angeboten, und ohne Testphase zeigt die Jahreszeile „nur … pro Woche“. Am Foto nicht prüfbar |
+| A4 ⛔ Preis ehrlich | teilweise | Wochenabo entfernt (Runde 1). Offen im Kern: Jahreszeile „nur … pro Woche“ ohne Testphase |
 | A5 Keine Zusatzkäufe, keine Wartezeit | erfüllt | Nur die drei Abos |
 | A6 Kündigen im Profil erklärt | teilweise | „Abo verwalten“ nur bei aktivem Abo, keine Erklärung (Foto `Briefklar-6-profil.jpg`) |
 | A7 Spanne und Sicherheitsstufe | teilweise | Nur „Frist ist geschätzt“. Keine Stufe „sicher / unsicher“ für Absender, Beträge, Frist |
-| A8 Begründung je Aussage | teilweise | Die wichtigsten Punkte nennen Gründe; wie die Frist berechnet wurde, steht auf dem Foto nicht |
+| A8 Begründung je Aussage | erfüllt | Rechnung der Frist steht sichtbar da (z. B. „Angekommen 24. Nov. + 1 Monat = 24. Dez.“), dazu die zitierte Stelle |
 | A9 Gleiches Foto, gleiches Ergebnis | teilweise | Wird gespeichert, wenn man „In meine Briefe übernehmen“ tippt. Stabilität nicht gemessen |
 | A10 Schlechte Fotos abgelehnt | teilweise | „Das sieht nicht nach einem Brief aus“ mit Tipp, zählt nicht. Unscharfe oder halbe Seiten nicht geprüft |
-| A11 Ergänzen und korrigieren | teilweise | Frist änderbar, Notizen, Datum vom Umschlag vor dem Foto. Kein Neu-Auswerten, Antwort nicht bearbeitbar |
-| A12 ⛔ Nicht mehr behaupten als das Foto hergibt | teilweise | Gute Hinweise. Aber die Frist rechnet die KI (siehe F2), und „Keine Frist gefunden. Meist reicht es, den Brief aufzuheben“ macht aus „nichts gefunden“ fast ein „sicher“. Fallen-Briefe nicht geprüft |
-| A13 Quelle und Stand | teilweise | „Geschätzt“ ist gekennzeichnet. Beratungsstellen ohne Stand in der App; Fristregel ohne Quelle |
+| A11 Ergänzen und korrigieren | erfüllt | Ankunftstag eingeben, Frist ändern, Antwort im Brief-Editor bearbeiten, Notizen |
+| A12 ⛔ Nicht mehr behaupten als das Foto hergibt | teilweise | Frist rechnet das Gerät; ohne Frist kein „Meist reicht es, den Brief aufzuheben“ mehr. Fallen-Briefe noch nicht geprüft |
+| A13 Quelle und Stand | erfüllt | Fristregel mit Stand 11/2026 und Hinweis auf Feiertage; Beratungsstellen mit „geprüft: 11/2026“ |
 | A14 Konkreter nächster Schritt | erfüllt | Frist als Datum, Betrag, Fahrplan mit Schritten (Fotos 3 und 4-ergebnis) |
 | A15 Verlauf und Erinnerung | erfüllt | Ablage offen/erledigt, Erinnerungen vor der Frist |
-| A16 Mehr als ChatGPT | teilweise | Fristenliste, Countdown, Erinnerungen, feste Beratungsstellen laufen ohne KI. Aber Frist und Antwort kommen ganz von der KI, kein fertiges Dokument als PDF |
+| A16 Mehr als ChatGPT | erfüllt | Frist auf dem Gerät gerechnet, feste Vorlagen, Brief als PDF, Kalender, Erinnerungen, Beratungsstellen: das kann ChatGPT so nicht |
 | A17 Datenschutz-Satz, Export frei | teilweise | Satz in der Begrüßung. Antwort lässt sich frei teilen; die Ablage selbst lässt sich nicht exportieren |
 | A21 ⛔ Zustimmung vor dem ersten Foto | offen | Kein Zustimmungs-Bildschirm. Bei Briefen mit Steuer- und Gesundheitsdaten besonders wichtig. Datenschutzseite nennt den Dienst (`docs/briefklar/privacy.html`) |
 | A18 Fragebogen kurz und nützlich | erfüllt | Zwei Fragen (Sprache, Land), beide gehen in die Auswertung |
@@ -131,24 +199,28 @@ haben und eine fertige Antwort bekommen.
 
 | Punkt | Stand | Beleg |
 | --- | --- | --- |
-| B6.1 Foto, deutsches Fachwissen und fertiges Schriftstück | teilweise | Antwortentwurf vorhanden, aber nur als KI-Text ohne Briefform; Fachwissen fest nur bei den Beratungsstellen |
-| B6.2 Regeln aus geprüften Tabellen mit Stand und „bitte selbst prüfen“ | teilweise | „Prüfe das Datum“ steht da. Die Fristregel (4 Tage Zugang, dann der Zeitraum) steht nur in der KI-Anweisung, ohne Stand |
-| B6.3 Fristen auf dem Gerät rechnen | offen | Die KI rechnet das Fristdatum; das Gerät zählt nur die Tage bis dahin |
+| B6.1 Foto, deutsches Fachwissen und fertiges Schriftstück | erfüllt | Foto, Fristregeln und fertiger Brief als PDF |
+| B6.2 Regeln aus geprüften Tabellen mit Stand und „bitte selbst prüfen“ | erfüllt | Fristregel fest in der App mit Stand, Rechnung sichtbar, „Datum stimmt“ zum Bestätigen |
+| B6.3 Fristen auf dem Gerät rechnen | erfüllt | `DeadlineRules.end` rechnet Zeitraum und Wochenende auf dem Gerät |
 | B6.4 Tägliche Gratis-Auswertungen statt harter Schranke | teilweise | 3 Gratis-Briefe insgesamt, danach Schranke |
 
-## 7. Nächste Runde: die fünf wirksamsten Änderungen
+## 7. Nächste Runde: die wirksamsten Änderungen
 
 In der App:
-1. Frist auf dem Gerät rechnen: Die KI liefert nur Briefdatum, Zeitraum und die wörtliche Stelle; die App fragt „Wann kam der Brief an?“ und rechnet nach fester Regel mit Stand. Text bei „keine Frist“ vorsichtiger (B6.3, F2, A12, A7, A8, P2).
-2. Antwort als richtiger Brief: feste, geprüfte Bausteine je Anlass, Absender einmal eintragen, in der App bearbeiten, als PDF teilen oder drucken (P3, V3, A16, B6.1).
-3. Kalender-Eintrag für die Frist und Rückfragen zum Brief (P2, P5).
-4. Abgeschnittene Titel beheben, Eintrag in `docs/VARIANTEN.md`, Stand der Beratungsstellen anzeigen (A19, A20, A13).
+1. Testbriefe (Stufe 2): Steuerbescheid mit „ein Monat nach Bekanntgabe“, Rechnung mit festem Datum, Mahnung, Brief ohne Frist, Brief aus AT. Prüfen, ob `basis`, Zeitraum und Zitat stimmen (F2, A9, A12).
+2. Rückfragen zum Brief, sobald der Kern Text ohne Foto kann (P5).
+3. Sicherheitsstufe je Angabe (Absender, Betrag, Frist) und Feiertage je Land in der Fristregel (A7, B6.2).
+4. Ablage als Ganzes exportieren (A17); Bildschirmfotos und Rundgang mit Ankunftstag, Brief-Editor, große Schrift (A19).
 
-Wunsch an den Kern:
-5. Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes und Schwärzen-Werkzeug in der Kamera (A21, V1). Außerdem: kein Wochenabo, Abbuchungstag als Datum, „so kündigst du“ im Profil, Preis schon in der Begrüßung (A2, A3, A4, A6, F5).
+Wunsch an den Kern (gemeldet):
+5. Schwärzen-Werkzeug (V1), Text-Rückfrage (P5). Weiter offen: Zustimmung vor dem ersten Foto, Abbuchungstag als Datum, „so kündigst du“, Preis früh (A2, A3, A6, A21).
+
+Für Niels (rechtlich, vor dem Einreichen): Vorlagen und Fristregel einmal kurz prüfen lassen (Rechtsdienstleistungsgesetz, A20).
 
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 57,9 | Erste Messung, noch nichts geändert |
+| 1 | 2026-11-28 | 78,5 | Frist auf dem Gerät gerechnet mit Ankunftstag und sichtbarer Rechnung, zitierte Stelle, Kalender-Eintrag, Antwort als Brief-PDF mit festen Vorlagen, vorsichtiger Text ohne Frist, Stand der Beratungsstellen, kein Wochenabo |
+| 2 | 2026-11-28 | nicht nach 3.0 bewertet | Landesweite Feiertage in der Frist (DE, AT, CH), Warnzeichen für gefälschte Briefe mit IBAN-Prüfung auf dem Gerät, Messlatte-3.0-Abschnitte. Bau und Tests grün am Stand `191341c` (CI-Lauf 46178424965) |

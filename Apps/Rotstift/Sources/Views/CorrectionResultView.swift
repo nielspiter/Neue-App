@@ -11,11 +11,30 @@ struct CorrectionResultView: View {
     @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
 
     let image: UIImage
-    let analysis: CorrectionAnalysis
     let isDemo: Bool
     let onRetake: () -> Void
+    /// Rückfrage, die in diesem Ergebnis beantwortet ist.
+    let question: String?
+    let asksLeft: Int
+    let onAsk: (String) -> Void
     /// Schließen; `true`, wenn die Arbeit gespeichert wurde.
     let onDone: (Bool) -> Void
+
+    /// Arbeitskopie: Punkte lassen sich ändern, die Note rechnet sofort neu.
+    @State private var analysis: CorrectionAnalysis
+
+    init(image: UIImage, analysis: CorrectionAnalysis, isDemo: Bool, onRetake: @escaping () -> Void,
+         question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
+         onDone: @escaping (Bool) -> Void) {
+        self.image = image
+        self.isDemo = isDemo
+        self.onRetake = onRetake
+        self.question = question
+        self.asksLeft = asksLeft
+        self.onAsk = onAsk
+        self.onDone = onDone
+        _analysis = State(initialValue: analysis)
+    }
 
     @State private var audience: Audience = OnboardingStore.load()["role"] == "parent" ? .child : .adult
     @State private var learner: Learner = Learner.active.first ?? .hare
@@ -25,6 +44,8 @@ struct CorrectionResultView: View {
     private var grade: Grade {
         GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark)
     }
+
+    private var isTeacher: Bool { OnboardingStore.load()["role"] == "teacher" }
 
     var body: some View {
         NavigationStack {
@@ -36,11 +57,30 @@ struct CorrectionResultView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved != nil) }
                 }
+                if analysis.isUsable {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        SheetShareButton(analysis: analysis, date: .now)
+                    }
+                }
             }
             .navigationDestination(isPresented: $showFollowUp) {
                 if let saved { CorrectionDetailView(correction: saved) }
             }
         }
+    }
+
+    /// Vorschläge passend zur Arbeit: bei Fehlern „Warum…“, bei Texten die Regel, sonst Üben.
+    private var askSuggestions: [String] {
+        var list: [String] = []
+        if let wrong = analysis.tasks.first(where: { $0.verdict == .wrong || $0.verdict == .partly }) {
+            list.append(T("ask.suggest.why", wrong.number))
+        }
+        if let first = analysis.shownTextReview?.corrections.first {
+            list.append(T("ask.suggest.rule", first.original))
+        }
+        list.append(T("ask.suggest.simpler"))
+        list.append(T("ask.suggest.similar"))
+        return Array(list.prefix(3))
     }
 
     private var notRecognised: some View {
@@ -70,14 +110,25 @@ struct CorrectionResultView: View {
 
                 if audience == .adult { adultSummary } else { childSummary }
 
-                if analysis.legibility != "good" {
+                if analysis.legibility != "good" && analysis.tasksToCheck.isEmpty {
                     Label(T("result.legibility"), systemImage: "eye.trianglebadge.exclamationmark")
                         .font(theme.font(.footnote)).foregroundStyle(.orange)
                 }
 
+                if let question, !analysis.answer.isEmpty {
+                    AnswerCard(question: question, answer: analysis.answer)
+                }
+
+                if let review = analysis.shownTextReview { TextReviewCard(review: review) }
+
                 SectionHeader(T("result.tasks"), trailing: T("result.tasks.count", analysis.correctCount, analysis.tasks.count))
-                ForEach(Array(analysis.tasks.enumerated()), id: \.offset) { _, task in
-                    TaskCard(task: task, audience: audience)
+                if audience == .adult {
+                    Text(T("result.tasks.edit")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                ForEach(analysis.tasks.indices, id: \.self) { index in
+                    TaskCard(task: $analysis.tasks[index], audience: audience, maxEditable: !analysis.pointsPrinted) {
+                        syncSaved()
+                    }
                 }
 
                 if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
@@ -96,9 +147,18 @@ struct CorrectionResultView: View {
                     }
                 }
 
+                if !isDemo {
+                    AskCard(asksLeft: asksLeft, suggestions: askSuggestions, onAsk: onAsk)
+                }
+
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                if isTeacher {
+                    Label(T("result.teacher.hint"), systemImage: "building.columns")
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if isDemo { DemoPill() }
                 Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
@@ -134,10 +194,20 @@ struct CorrectionResultView: View {
     private var adultSummary: some View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 16) {
+                if let hold = analysis.gradeHold {
+                    GradeHoldCard(hold: hold) {
+                        Haptics.tick()
+                        withAnimation { analysis.pointsConfirmed = true }
+                        syncSaved()
+                    }
+                }
                 HStack(alignment: .center, spacing: 20) {
-                    GradeStamp(grade: grade, size: 112)
+                    if analysis.gradeHold == nil {
+                        GradeStamp(grade: grade, size: 112)
+                            .transition(.scale.combined(with: .opacity))
+                    }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(T("result.grade.caption")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(analysis.gradeHold == nil ? T("result.grade.caption") : T("result.points.caption")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(analysis.pointsAwarded.points)
                                 .font(.system(size: 40, weight: .semibold, design: .serif)).monospacedDigit()
@@ -145,13 +215,13 @@ struct CorrectionResultView: View {
                                 .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                         }
                         ProgressView(value: analysis.percent, total: 100)
-                            .tint(gradeColor(grade.quality))
+                            .tint(analysis.gradeHold == nil ? gradeColor(grade.quality) : theme.accentSecondary)
                         Text(T("result.percent", analysis.percent.percentText, GradingScale.current.title))
                             .font(theme.font(.caption)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                if !analysis.pointsPrinted {
+                if !analysis.pointsPrinted && analysis.pointsConfirmed {
                     Label(T("result.points.estimated"), systemImage: "info.circle")
                         .font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
@@ -238,7 +308,17 @@ struct CorrectionResultView: View {
             saved = item
             let all = (try? context.fetch(FetchDescriptor<Correction>())) ?? []
             Achievements.evaluate(corrections: all, badges: badges)
+            FollowUp.scheduleRepeatReminder(for: item)
+        } else {
+            syncSaved()
         }
         showFollowUp = true
+    }
+
+    /// Geänderte Punkte in die gespeicherte Arbeit übernehmen.
+    private func syncSaved() {
+        guard let saved else { return }
+        saved.update(analysis)
+        try? context.save()
     }
 }

@@ -6,12 +6,17 @@ const nutrients = { kcal: num, protein_g: num, carbs_g: num, fat_g: num };
 export const recipe: AnalysisRecipe = {
   id: "gainplate",
   schemaName: "meal_analysis",
+  /** Eintragen per Text ohne Foto („2 Scheiben Brot mit Käse“), Text steht in context.description. */
+  allowsTextOnly: true,
   schema: obj({
     is_food: bool,
     meal_name: str,
     items: arr(obj({ name: str, grams: num, ...nutrients })),
     total: obj(nutrients),
     confidence: oneOf("low", "medium", "high"),
+    confidence_reason: str,
+    mixed_dish: bool,
+    hidden_fat: oneOf("unlikely", "possible", "likely"),
     gain_tip: str,
     note: str,
   }),
@@ -20,15 +25,62 @@ Look at the photo and estimate what is on the plate, the portion size in grams a
 Rules:
 - Be realistic. Use typical restaurant/home portions when unsure and use visible cues (plate size, cutlery, packaging) to judge size.
 - If the photo shows no food or drink, set is_food to false, use empty items and zero totals.
+- An empty or nearly empty plate, bowl or packaging (only crumbs, sauce traces or scraps, together clearly under about 50 kcal), a menu, a recipe page or a picture of food on a screen is NOT a meal to log: is_food false.
+- When is_food is false: meal_name says briefly what is shown, gain_tip is an empty string, confidence is "low".
+- Consistency: the same photo must give the same numbers. Estimate grams from fixed anchors (dinner plate about 26 cm, bowl about 15 cm, fork about 19 cm, slice of bread about 40 g, egg about 55 g), round each item to 10 g and use standard nutrition values (USDA / BLS) for the named food, not a guess of your own.
 - total must equal the sum of the items.
-- confidence: "high" only if items and portions are clearly visible; "low" if guessing a lot.
+- confidence: "high" only if items and portions are clearly visible; "low" if guessing a lot. Mixed dishes (stew, casserole, curry, pasta with sauce, burrito, salad with dressing) are never "high".
+- confidence_reason: one short sentence on why you chose this confidence (what is clearly visible, what is hidden).
+- mixed_dish: true if the ingredients are mixed or covered so that single items and portions cannot be seen separately.
+- hidden_fat: how likely invisible fat is in or on the food (cooking oil, butter, cream, dressing, sauce): "likely" for fried, sauteed, creamy or dressed food; "unlikely" only for plain items like fruit, bread without spread, plain yoghurt. Do not add a guess for hidden fat to the items; the app asks the user.
+- Never claim more than the photo shows. If you cannot see an ingredient, do not invent it.
+- Text only (no photo attached, input is "text"): estimate from the description alone with typical portions for the named amounts; if no amount is given, assume one normal portion and say so in note. confidence is never "high" without a photo. mixed_dish and hidden_fat follow the described dish (e.g. "fried", "with sauce"). If the text names no food or drink, set is_food to false.
 - gain_tip: one short, friendly, practical idea to add calories or protein to this meal (e.g. "Add a glass of milk: +130 kcal, +7 g protein"). Never suggest restriction, skipping meals, compensation or anything medical. No supplements other than ordinary foods.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
-- Write meal_name, item names, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
+- Write meal_name, item names, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
-    const lines = ["Estimate this meal."];
+    const lines = [ctx.input === "text" ? "Estimate this meal from the user's text. No photo is attached." : "Estimate this meal."];
     if (ctx.description) lines.push(`The user describes it as: "${ctx.description}".`);
     if (ctx.remaining_kcal) lines.push(`Today the user still needs about ${ctx.remaining_kcal} kcal and ${ctx.remaining_protein ?? "?"} g protein; use this only for the tip.`);
     return lines.join("\n");
   },
+  // Feste Rechenregeln nach der KI (ohne Mehrkosten): gleiche Posten ergeben gleiche Zahlen, Summe stimmt immer.
+  finalize: (result) => finalizeMeal(result),
 };
+
+/** Getränke mit Alkohol: dort stimmt 4/4/9 nicht (Alkohol hat 7 kcal/g), die kcal der KI bleiben. */
+const ALCOHOL = /\b(beer|bier|wine|wein|sekt|prosecco|champagne|cocktail|vodka|wodka|whisk(e)?y|rum|gin|likör|liqueur|schnaps|aperol|spritz|cider|radler)\b/i;
+
+const round = (v: unknown, step: number) => {
+  const n = typeof v === "number" && Number.isFinite(v) ? Math.max(0, v) : 0;
+  return Math.round(n / step) * step;
+};
+
+/**
+ * Nachschritt: Gramm auf 10 g, Nährwerte auf 1 g, kcal je Posten aus Eiweiß/Kohlenhydraten/Fett (4/4/9) auf 5 kcal,
+ * Summe = Posten. Kein Essen → alles null und kein Tipp.
+ */
+export function finalizeMeal(raw: unknown): unknown {
+  const r = raw as any;
+  if (!r || typeof r !== "object") return raw;
+  if (!r.is_food) {
+    r.items = [];
+    r.total = { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
+    r.gain_tip = "";
+    return r;
+  }
+  const items = Array.isArray(r.items) ? r.items : [];
+  for (const it of items) {
+    it.grams = round(it.grams, 10);
+    it.protein_g = round(it.protein_g, 1);
+    it.carbs_g = round(it.carbs_g, 1);
+    it.fat_g = round(it.fat_g, 1);
+    const fromMacros = 4 * it.protein_g + 4 * it.carbs_g + 9 * it.fat_g;
+    it.kcal = ALCOHOL.test(String(it.name ?? "")) ? round(it.kcal, 5) : round(fromMacros, 5);
+  }
+  if (items.length > 0) {
+    const sum = (k: string) => items.reduce((a: number, it: any) => a + (it[k] ?? 0), 0);
+    r.total = { kcal: sum("kcal"), protein_g: sum("protein_g"), carbs_g: sum("carbs_g"), fat_g: sum("fat_g") };
+  }
+  return r;
+}
