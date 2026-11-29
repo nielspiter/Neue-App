@@ -8,85 +8,89 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "SPORT Beanie mit Bommel",
-   "brand": "SPORT",
+   "title": "SPORT Mütze",
+   "brand": "",
    "category": "Mütze",
    "size": "",
-   "color": "Schwarz / Creme",
-   "material": "vermutlich Wolle oder Wollmischung",
+   "color": "Schwarz/Creme",
+   "material": "",
    "audience": "unisex"
   },
   "brand_confidence": "low",
+  "item_group": "small_accessory",
+  "price_class": "no_name",
   "brand_clues": [
-   "Aufnäher mit Schriftzug \"SPORT\"",
-   "US-Flaggen-Detail am Patch",
-   "Kleines Fähnchen an der Seite"
+   "Etikett mit Aufdruck „SPORT“",
+   "US-Flaggen-Detail am Rand"
   ],
-  "material_basis": "visual",
+  "material_basis": "unknown",
   "tags_attached": true,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Unbekannte SPORT-Strickmütze mit Bommel; der Vintage-/Sportlook hilft etwas, der Zustand wirkt aber nur gebraucht und die Marke ist nicht klar identifizierbar.",
+  "price_reason": "Eine einfache Strickmütze ohne klar erkennbare Marke erzielt gebraucht nur wenig; das sichtbare Preisschild und der gute Zustand helfen etwas.",
+  "evidence": {
+   "kind": "Form und Bommel",
+   "brand": "Etikett mit „SPORT“ vorne",
+   "size": "kein Größenetikett sichtbar",
+   "material": ""
+  },
   "condition": {
-   "grade": "good",
-   "flaws": [
-    "Leichte Fusselbildung",
-    "Etwas ungleichmäßiger bzw. abgenutzter Strickrand"
-   ],
-   "summary": "Insgesamt ordentlich gebraucht, mit sichtbarer Fusselbildung und etwas Wear am Strickrand. Das Etikett hängt noch dran."
+   "grade": "new_with_tags",
+   "flaws": [],
+   "summary": "Mit anhängendem Preisschild, keine klaren Gebrauchsspuren erkennbar."
   },
   "price": {
-   "low": 8,
-   "typical": 10,
-   "high": 15,
+   "low": 2,
+   "typical": 4,
+   "high": 6,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 10,
-    "high": 15,
+    "low": 2,
+    "typical": 4,
+    "high": 6,
     "sell_days": 14,
-    "note": "Passt gut zu günstigerer Fashion und Accessoires."
+    "note": "Passt gut zu günstiger Mode und Accessoires."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 10,
-    "high": 12,
-    "sell_days": 10,
-    "note": "Lokale Abholung kann bei günstigen Accessoires schnell gehen."
+    "low": 2,
+    "typical": 3,
+    "high": 5,
+    "sell_days": 21,
+    "note": "Vor Ort oft nur mit kleinem Preisaufschlag verkäuflich."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 11,
-    "high": 16,
-    "sell_days": 21,
-    "note": "Okay für Nischen-/Vintage-Optik, aber kein klarer Markenname."
+    "low": 2,
+    "typical": 4,
+    "high": 6,
+    "sell_days": 25,
+    "note": "Nur sinnvoll, wenn jemand genau nach dieser Optik sucht."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "SPORT Beanie mit Bommel One Size",
-   "description": "Gebrauchte Strickmütze mit Bommel in Schwarz/Creme. Das Etikett ist noch dran. Sichtbar sind leichte Fusselbildung und etwas abgenutzter Strickrand. Privater Verkauf.",
+   "title": "SPORT Mütze schwarz/creme mit Bommel",
+   "description": "Strickmütze mit Bommel in Schwarz und Creme. Mit anhängendem Preisschild, keine erkennbaren Gebrauchsspuren. Privatverkauf.",
    "hashtags": [
-    "beanie",
-    "mütze",
-    "strickmütze",
-    "bommel",
-    "vintage"
+    "Mütze",
+    "Strickmütze",
+    "Bommel",
+    "Winteraccessoire",
+    "unisex"
    ]
   },
   "tips": [
-   "Das kleine Label und die Bommelansicht gut frontal fotografieren.",
-   "Vor dem Einstellen vorsichtig entpillen und auslüften.",
-   "Als Winter-Accessoire jetzt in der Saison anbieten."
+   "Das Preisschild gut sichtbar fotografieren.",
+   "Die Mütze einmal ausformen und Fusseln entfernen.",
+   "Im Herbst/Winter einstellen, dann verkauft sie sich schneller."
   ],
-  "search_query": "SPORT Beanie Bommel",
-  "note": "Die Marke ist nur über den Aufnäher grob erkennbar."
+  "search_query": "SPORT Mütze Bommel",
+  "note": ""
  }
 }

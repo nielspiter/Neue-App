@@ -6,84 +6,87 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": false,
+  "is_fashion_item": true,
   "item": {
-   "title": "Stoffprobe mit Farbkarte",
+   "title": "Hose",
    "brand": "",
-   "category": "Sonstiger Gebrauchsgegenstand",
+   "category": "Hose",
    "size": "",
-   "color": "blau, braun",
+   "color": "Dunkelblau",
    "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "low",
-  "brand_clues": [
-   "KODAK Color Control Patches"
-  ],
+  "item_group": "jeans_trousers",
+  "price_class": "no_name",
+  "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Für eine einzelne Stoffprobe bzw. ein technisches Muster ist der Wiederverkaufswert sehr gering; das Bild zeigt keinen klaren Sammler- oder Markenartikel, sondern vor allem die Farbkarte und ein Textilstück.",
+  "price_reason": "Die Hose ist ohne erkennbare Marke oder Materialangabe nur als einfache gebrauchte Hose einzuordnen; der sichtbare Zustand wirkt ordentlich, aber ohne Markenwert bleibt der Preis niedrig.",
+  "evidence": {
+   "kind": "Form und Bundbereich",
+   "brand": "",
+   "size": "",
+   "material": ""
+  },
   "condition": {
    "grade": "good",
-   "flaws": [
-    "Licht- und Farbschatten im Bild",
-    "keine weiteren klaren Gebrauchsspuren sicher erkennbar"
-   ],
-   "summary": "Insgesamt ordentlich, aber der genaue Zustand des Materials ist nur eingeschränkt beurteilbar."
+   "flaws": [],
+   "summary": "Gebrauchter Zustand, keine klaren Schäden erkennbar."
   },
   "price": {
-   "low": 0,
-   "typical": 5,
-   "high": 10,
+   "low": 4,
+   "typical": 6,
+   "high": 9,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 5,
-    "high": 10,
-    "sell_days": 60,
-    "note": "Eher ungeeignet, da kein klassisches Mode- oder Accessoire-Teil."
+    "low": 4,
+    "typical": 6,
+    "high": 9,
+    "sell_days": 14,
+    "note": "Gut für einfache Kleidung, wenn die Fotos sauber und hell sind."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
+    "low": 3,
     "typical": 5,
-    "high": 10,
-    "sell_days": 30,
-    "note": "Am ehesten lokal oder als Deko/Sammlerobjekt verkäuflich."
+    "high": 8,
+    "sell_days": 10,
+    "note": "Vor Ort oft nur mit kleinem Preis oder im Bundle interessant."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 5,
-    "high": 15,
-    "sell_days": 45,
-    "note": "Für Sammel- oder Technikinteressierte möglich, aber Nische."
+    "low": 3,
+    "typical": 6,
+    "high": 9,
+    "sell_days": 21,
+    "note": "Ohne Marke meist langsamer und eher für Käufer mit Suchbegriff."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
-   "title": "Stoffprobe mit Farbkarte",
-   "description": "Verkaufe die abgebildete Stoffprobe mit Farbkarte.\nDer Zustand ist gebraucht, der genaue Materialzustand ist auf dem Foto nur eingeschränkt beurteilbar.\nPrivate sale.\n",
+   "title": "Hose dunkelblau",
+   "description": "Gebrauchte Hose in dunkelblau. Der Zustand ist gut, ohne klar erkennbare Schäden auf dem Foto. Privatverkauf.",
    "hashtags": [
-    "Stoffprobe",
-    "Farbkarte",
-    "Vintage",
-    "Textilmuster"
+    "Hose",
+    "dunkelblau",
+    "gebraucht",
+    "privatverkauf"
    ]
   },
   "tips": [
-   "Möglichst scharf und frontal fotografieren, damit die Farben und die Oberfläche besser erkennbar sind.",
-   "Falls vorhanden, Herkunft oder Verwendungszweck dazuschreiben; das hilft bei Sammlern.",
-   "Als Deko-, Foto- oder Musterobjekt einstellen, nicht als Modeartikel."
+   "Die Hose glatt und bei Tageslicht fotografieren.",
+   "Bund, Beinabschluss und eventuelle Etiketten extra zeigen.",
+   "Bei mehreren Teilen als Bundle anbieten."
   ],
-  "search_query": "Kodak Farbkarte Stoffprobe",
-  "note": "Die Zuordnung ist unsicher, weil auf dem Foto kein klarer regulärer Verkaufsartikel erkennbar ist."
+  "search_query": "Hose dunkelblau",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar."
  }
 }

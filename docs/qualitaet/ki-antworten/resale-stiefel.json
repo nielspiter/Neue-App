@@ -10,83 +10,87 @@
   "item": {
    "title": "Chelsea Boots",
    "brand": "",
-   "category": "Stiefeletten",
+   "category": "Chelsea Boots",
    "size": "",
    "color": "Schwarz",
    "material": "vermutlich Leder",
    "audience": "men"
   },
   "brand_confidence": "low",
-  "brand_clues": [
-   "keine sichtbaren Markenhinweise",
-   "klassischer Schnürboot aus Lederoptik",
-   "seitlicher Reißverschluss ist nicht sichtbar, daher kein klarer Designer-Hinweis"
-  ],
+  "item_group": "boots",
+  "price_class": "no_name",
+  "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Unmarkierte Leder-Stiefeletten in gutem, getragenem Zustand erzielen gebraucht meist nur einen mittleren zweistelligen Betrag; leichte Tragespuren drücken den Preis etwas.",
+  "price_reason": "Unmarkierte schwarze Boots in gutem Zustand erzielen gebraucht meist nur einen mittleren zweistelligen Betrag; die sichtbaren Gebrauchsspuren an Leder und Sohle drücken den Preis etwas.",
+  "evidence": {
+   "kind": "Form und Schnürung",
+   "brand": "",
+   "size": "",
+   "material": "Oberfläche und Glanz des Obermaterials"
+  },
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Knickfalten am Vorderfuß",
-    "leichte Laufspuren an der Sohle",
-    "einige Gebrauchsspuren am Obermaterial"
+    "leichte Knick- und Tragespuren am Leder",
+    "sichtbare Gebrauchsspuren an der Sohle"
    ],
-   "summary": "Insgesamt guter gebrauchter Zustand, aber mit normalen Tragespuren."
+   "summary": "Insgesamt guter gebrauchter Zustand mit normalen Tragespuren."
   },
   "price": {
-   "low": 25,
-   "typical": 35,
-   "high": 45,
+   "low": 6,
+   "typical": 10,
+   "high": 15,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 25,
-    "typical": 35,
-    "high": 45,
+    "low": 6,
+    "typical": 10,
+    "high": 15,
     "sell_days": 14,
-    "note": "Gut für modeorientierte Käufer, wenn Marke unbekannt ist."
+    "note": "Gut für Modeartikel, wenn die Boots sauber und gut fotografiert sind."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 20,
-    "typical": 30,
-    "high": 40,
+    "low": 5,
+    "typical": 9,
+    "high": 13,
     "sell_days": 10,
-    "note": "Lokale Abholung kann bei Schuhen den Verkauf beschleunigen."
+    "note": "Lokale Abholung funktioniert oft gut, der Preis liegt aber meist etwas niedriger."
    },
    {
     "marketplace": "ebay",
-    "low": 25,
-    "typical": 35,
-    "high": 45,
+    "low": 6,
+    "typical": 10,
+    "high": 14,
     "sell_days": 21,
-    "note": "Okay, aber ohne Marke meist weniger stark als auf Vinted."
+    "note": "Geeignet, wenn man mehr Reichweite für unmarkierte Boots möchte."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
    "title": "Chelsea Boots Schwarz Gr. ",
-   "description": "Schwarze Stiefeletten in gutem gebrauchten Zustand.\nNormale Tragespuren mit Knickfalten am Vorderfuß und leichten Laufspuren an der Sohle.\nPrivate sale.\n",
+   "description": "Schwarze Boots in gutem gebrauchten Zustand mit normalen Tragespuren. Das Obermaterial zeigt leichte Knickspuren, die Sohle hat sichtbare Gebrauchsspuren. Privatverkauf.",
    "hashtags": [
-    "stiefeletten",
     "boots",
     "schwarz",
-    "lederoptik"
+    "lederoptik",
+    "herbst",
+    "winter"
    ]
   },
   "tips": [
-   "Sohle und Obermaterial gründlich reinigen und leicht pflegen.",
-   "Von innen, der Sohle und möglichen Etiketten zusätzliche Fotos machen.",
+   "Vor dem Einstellen reinigen und die Sohle kurz säubern.",
+   "Ein Foto von Innenlabel und Sohle ergänzt die Anzeige.",
    "Im Herbst/Winter einstellen, dann ist die Nachfrage höher."
   ],
-  "search_query": "schwarze Stiefeletten Leder",
-  "note": "Marke und genaue Materialangabe sind auf dem Foto nicht erkennbar."
+  "search_query": "schwarze Boots",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
  }
 }

@@ -17,73 +17,81 @@
    "audience": "men"
   },
   "brand_confidence": "low",
+  "item_group": "shirt_blouse",
+  "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
   "luxury_suspected": false,
   "new_price": 0,
-  "notable": "",
+  "notable": "Wirkt wie ein älteres, traditionelles Hemd mit Stehkragen und Zierfalte.",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichtes Vintage-Hemd ohne erkennbaren Markenhinweis erzielt gebraucht nur einen kleinen Betrag; der sichtbare Tragezustand drückt den Preis etwas.",
+  "price_reason": "Ein ungebrachtes, markenloses Vintage-Hemd in sichtbarem Gebrauchtzustand erzielt meist nur einen kleinen Betrag; die Flecken und Knitter drücken den Preis deutlich.",
+  "evidence": {
+   "kind": "Form und Kragen",
+   "brand": "",
+   "size": "",
+   "material": "Optik und Stoffstruktur"
+  },
   "condition": {
-   "grade": "good",
+   "grade": "fair",
    "flaws": [
+    "sichtbare Flecken/Verfärbungen vorne",
     "starke Knitterfalten",
-    "sichtbare Verfärbungen/Schmutzspuren",
-    "leichte Gebrauchsspuren an den Ärmeln und am Saum"
+    "allgemeine Gebrauchsspuren"
    ],
-   "summary": "Gebrauchter Zustand mit deutlichen Falten und sichtbaren Verschmutzungen, insgesamt noch verkäuflich."
+   "summary": "Deutlich getragen, mit sichtbaren Flecken und Falten; Funktion als Hemd ist erkennbar, aber der Zustand ist nur mittelmäßig."
   },
   "price": {
-   "low": 10,
-   "typical": 15,
-   "high": 20,
+   "low": 2,
+   "typical": 3,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 10,
-    "typical": 15,
-    "high": 20,
+    "low": 2,
+    "typical": 3,
+    "high": 5,
     "sell_days": 21,
-    "note": "Gut für günstige Vintage-Mode und unkomplizierten Versand."
+    "note": "Für Vintage-Kleidung gut geeignet, wenn die Flecken ehrlich gezeigt werden."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 8,
-    "typical": 12,
-    "high": 18,
-    "sell_days": 18,
-    "note": "Lokal interessant, wenn jemand ein schlichtes Hemd abholt."
+    "low": 2,
+    "typical": 3,
+    "high": 4,
+    "sell_days": 14,
+    "note": "Lokal als günstiges Einzelteil oder im Paket oft schneller verkäuflich."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
-    "typical": 15,
-    "high": 20,
+    "low": 2,
+    "typical": 3,
+    "high": 4,
     "sell_days": 30,
-    "note": "Nur sinnvoll, wenn es als Vintage-/Kostümteil gesucht wird."
+    "note": "Nur interessant, wenn Käufer gezielt nach Vintage-Hemden suchen."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Vintage Hemd creme",
-   "description": "Schlichtes Vintage-Hemd in creme. Der Zustand ist gebraucht mit sichtbaren Verfärbungen, Schmutzspuren und starken Knitterfalten. Bitte die Fotos genau ansehen. Privatverkauf.",
+   "title": "Vintage Hemd Stehkragen creme",
+   "description": "Vintage-Hemd mit Stehkragen und Zierfalte vorne. Der Zustand ist gebraucht mit sichtbaren Flecken/Verfärbungen und starken Knitterfalten. Privatverkauf. Bitte die Fotos genau ansehen, weitere Details sind auf den Bildern erkennbar.",
    "hashtags": [
-    "vintage",
-    "hemd",
+    "Vintage",
+    "Hemd",
+    "Stehkragen",
     "creme",
-    "retro",
-    "langarm"
+    "gebraucht"
    ]
   },
   "tips": [
-   "Vor dem Einstellen waschen und gut dämpfen/bügeln.",
-   "Die Verfärbungen und Bündchen nah fotografieren, damit der Zustand transparent ist.",
-   "Als Vintage-, Kostüm- oder Basic-Teil mit passenden Keywords einstellen."
+   "Vor dem Einstellen waschen und gut bügeln, das verbessert den Eindruck deutlich.",
+   "Die Flecken in Nahaufnahme zeigen, damit es keine Rückfragen gibt.",
+   "Als Vintage-/Themenstück mit passenden Hosen oder Jacken zusammen anbieten."
   ],
-  "search_query": "Vintage Hemd creme",
-  "note": "Marke, Größe und genaues Material sind auf dem Foto nicht erkennbar."
+  "search_query": "Vintage Hemd Stehkragen",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
  }
 }

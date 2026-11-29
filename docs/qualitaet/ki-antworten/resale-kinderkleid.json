@@ -8,15 +8,17 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Rotes Kissen mit Pferde-Motiv",
+   "title": "Pferde-Pullover",
    "brand": "",
-   "category": "Kissen",
+   "category": "Pullover",
    "size": "",
    "color": "Rot",
    "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "knitwear",
+  "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
@@ -24,61 +26,68 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Dekoratives Kissen mit Pferde-Motiv, aber ohne erkennbaren Markenhinweis und mit unklarem Zustand liegt der Privatverkaufspreis eher niedrig.",
+  "price_reason": "Ein unmarkierter Pullover mit Pferde-Motiv erzielt gebraucht meist nur einen kleinen Betrag; ohne Marke und Größenangabe ist die Nachfrage begrenzt.",
+  "evidence": {
+   "kind": "Motiv und Stoffoberfläche im Foto",
+   "brand": "",
+   "size": "",
+   "material": ""
+  },
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt ordentlich; aus dem Foto sind keine klaren Schäden erkennbar."
+   "summary": "Der Zustand wirkt insgesamt ordentlich; auf dem Foto sind keine klaren Schäden erkennbar, die genaue Abnutzung ist aber nur eingeschränkt beurteilbar."
   },
   "price": {
-   "low": 5,
-   "typical": 10,
-   "high": 15,
+   "low": 4,
+   "typical": 6,
+   "high": 9,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
-    "sell_days": 30,
-    "note": "Für Deko-Textilien gut sichtbar, aber eher kleine Reichweite für Heimtextilien."
+    "low": 4,
+    "typical": 6,
+    "high": 9,
+    "sell_days": 21,
+    "note": "Passt gut zu Vinted, weil solche Motiv-Pullover dort am ehesten nachgefragt werden."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
-    "sell_days": 20,
-    "note": "Lokal oft schneller verkaufbar, besonders bei Abholung und günstigem Preis."
+    "low": 3,
+    "typical": 5,
+    "high": 8,
+    "sell_days": 28,
+    "note": "Lokal eher günstiger, aber für Abholung und kleine Modeartikel brauchbar."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
+    "low": 3,
+    "typical": 6,
+    "high": 9,
     "sell_days": 35,
-    "note": "Nur sinnvoll, wenn es ein besonderes Vintage- oder Sammlerstück ist; sonst eher langsamer."
+    "note": "Online möglich, aber ohne Marke meist nur mit etwas Geduld verkäuflich."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
-   "title": "Kissen rot mit Pferde-Motiv",
-   "description": "Dekoratives Kissen mit Pferde-Motiv in roter Farbe. Der Zustand wirkt auf dem Foto ordentlich, ohne klar erkennbare Schäden. Weitere Details sind auf den Bildern zu sehen. Privatverkauf.",
+   "title": "Pferde-Pullover Rot",
+   "description": "Pullover mit großem Pferde-Motiv auf der Vorderseite. Der Zustand wirkt auf dem Foto ordentlich, genaue Abnutzung ist aber nur eingeschränkt beurteilbar. Keine sichtbaren Schäden erkennbar. Privatverkauf.",
    "hashtags": [
-    "Kissen",
     "PferdeMotiv",
-    "Deko",
-    "Wohnzimmer"
+    "Pullover",
+    "Rot",
+    "Vintage",
+    "Damenmode"
    ]
   },
   "tips": [
-   "Vor dem Einstellen gut aufschütteln und glatt fotografieren.",
-   "Nahaufnahme vom Motiv und vom gesamten Kissen ergänzen.",
-   "Als Deko-Artikel lokal anbieten, das spart Versand und erhöht die Chance auf schnellen Verkauf."
+   "Ein Foto vom Etikett mit Größe und Material erhöht die Chancen.",
+   "Den Pullover frisch gewaschen und glatt fotografieren.",
+   "Bei Vinted mit Motiv- und Vintage-Stichworten einstellen."
   ],
-  "search_query": "Pferde Kissen Deko",
-  "note": "Ohne Markenetikett und ohne weitere Fotos ist die Einordnung nur grob möglich."
+  "search_query": "Pferde Pullover",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar."
  }
 }

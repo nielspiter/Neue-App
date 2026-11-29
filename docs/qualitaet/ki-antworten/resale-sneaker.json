@@ -12,11 +12,13 @@
    "brand": "",
    "category": "Sneaker",
    "size": "",
-   "color": "weiß/schwarz",
-   "material": "vermutlich Synthetik",
+   "color": "weiß",
+   "material": "vermutlich Kunstleder/Textil",
    "audience": "unisex"
   },
   "brand_confidence": "low",
+  "item_group": "sneakers_shoes",
+  "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
@@ -24,64 +26,71 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Weiße No-Name-Sneaker in sichtbarem, eher sauberem Gebrauchtzustand erzielen gebraucht nur einen kleinen Betrag.",
+  "price_reason": "No-Name-Sneaker in sichtbarem gebrauchten Zustand erzielen gebraucht nur einen niedrigen Preis; die sichtbaren Gebrauchsspuren drücken den Wert etwas.",
+  "evidence": {
+   "kind": "Form und Schnürung",
+   "brand": "",
+   "size": "",
+   "material": "Oberfläche und Innenfutter optisch"
+  },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Verschmutzungen an Obermaterial und Sohle",
-    "Schnürsenkel sichtbar geknickt/gebraucht"
+    "leichte Verschmutzungen",
+    "sichtbare Gebrauchsspuren an der Sohle",
+    "Knickfalten am Obermaterial"
    ],
-   "summary": "Insgesamt ordentlicher Zustand ohne klar erkennbare starke Schäden, aber mit normaler Gebrauchsspuren."
+   "summary": "Gebraucht, insgesamt noch ordentlich; keine starken Schäden erkennbar."
   },
   "price": {
-   "low": 10,
-   "typical": 15,
-   "high": 20,
+   "low": 5,
+   "typical": 8,
+   "high": 12,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 10,
-    "typical": 15,
-    "high": 20,
+    "low": 5,
+    "typical": 8,
+    "high": 12,
     "sell_days": 14,
-    "note": "Geeignet für Fashion-Käufer, wenn die Fotos hell und sauber sind."
+    "note": "Gut für günstige Sneaker an private Käufer."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 8,
-    "typical": 12,
-    "high": 18,
+    "low": 4,
+    "typical": 7,
+    "high": 10,
     "sell_days": 10,
-    "note": "Lokale Abholung funktioniert bei einfachen Sneakern oft am schnellsten."
+    "note": "Lokal oft schneller verkäuflich, aber mit mehr Verhandlung."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
-    "typical": 15,
-    "high": 20,
+    "low": 5,
+    "typical": 8,
+    "high": 11,
     "sell_days": 21,
-    "note": "Reichweite ist da, aber ohne Marke meist nur geringe Gebote."
+    "note": "Reichweite hilft, aber No-Name-Sneaker sind dort meist kein Top-Seller."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
    "title": "Weiße Sneaker Gr. ",
-   "description": "Weiße Sneaker in gutem gebrauchten Zustand. Normale Gebrauchsspuren sind vorhanden, siehe Fotos. Keine weiteren Angaben zu Marke oder Größe erkennbar. Privatverkauf.",
+   "description": "Weiße Sneaker in gebrauchtem Zustand. Das Obermaterial und die Sohle zeigen normale Gebrauchsspuren und leichte Verschmutzungen. Die Schuhe sind insgesamt noch ordentlich. Privatverkauf.",
    "hashtags": [
-    "sneaker",
-    "weiss",
+    "Sneaker",
+    "weiß",
     "unisex",
-    "freizeit"
+    "gebraucht"
    ]
   },
   "tips": [
-   "Sohlen und Obermaterial vor dem Einstellen gründlich reinigen.",
-   "Ein Foto von Innenlabel und Sohlenprofil ergänzt die Anzeige.",
-   "Als günstiges Paar für Abholung anbieten, das erhöht die Chancen."
+   "Vor dem Einstellen gründlich reinigen und die Schnürsenkel glätten.",
+   "Ein Foto von der Sohle und dem Innenbereich ergänzt den Zustand gut.",
+   "Als günstiges Paar auf Vinted anbieten, um schneller Käufer zu finden."
   ],
   "search_query": "weiße Sneaker",
-  "note": "Ohne sichtbare Marke ist nur eine konservative Preisspanne möglich."
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
  }
 }

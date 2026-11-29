@@ -8,15 +8,17 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "Steinskulptur Tierfigur",
+   "title": "Steinskulptur Hund",
    "brand": "",
-   "category": "Gartendeko",
+   "category": "Skulptur",
    "size": "",
    "color": "Grau",
    "material": "vermutlich Stein",
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "other",
+  "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
@@ -24,16 +26,25 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine schwere Steinskulptur als Gartendeko erzielt gebraucht meist nur einen lokalen Abholpreis; der Zustand wirkt ordentlich, aber ohne bekannte Herkunft ist der Sammlerwert gering.",
+  "price_reason": "Die Steinskulptur ist dekorativ und schwer, aber ohne erkennbare Signatur oder Künstlername ist der Sammlerwert begrenzt. Der Zustand wirkt gebraucht, was den Preis zusätzlich drückt.",
+  "evidence": {
+   "kind": "Form und Sockel",
+   "brand": "",
+   "size": "",
+   "material": "Oberfläche und Gewicht wirken wie Stein"
+  },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Gebrauchter Zustand ohne klar erkennbare größere Beschädigungen; die Oberfläche wirkt wetterbedingt leicht gealtert."
+   "flaws": [
+    "leichte Verschmutzung/Verwitterung",
+    "mögliche Witterungsspuren am Sockel"
+   ],
+   "summary": "Gebrauchter Zustand mit sichtbaren Witterungsspuren; Funktion nicht relevant."
   },
   "price": {
-   "low": 40,
-   "typical": 80,
-   "high": 100,
+   "low": 80,
+   "typical": 150,
+   "high": 250,
    "currency": "EUR"
   },
   "markets": [
@@ -43,43 +54,43 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für schwere Gartendeko kaum geeignet."
+    "note": "Für schwere Deko-Objekte meist ungeeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 40,
-    "typical": 80,
-    "high": 100,
-    "sell_days": 30,
-    "note": "Am besten für Abholung vor Ort und regionale Käufer."
+    "low": 80,
+    "typical": 150,
+    "high": 250,
+    "sell_days": 45,
+    "note": "Lokale Abholung passt wegen Gewicht und Größe am besten."
    },
    {
     "marketplace": "ebay",
-    "low": 30,
-    "typical": 70,
-    "high": 90,
+    "low": 70,
+    "typical": 140,
+    "high": 230,
     "sell_days": 60,
-    "note": "Versand wegen Gewicht unpraktisch; eher für seltene Stücke sinnvoll."
+    "note": "Bundesweite Reichweite hilft, aber Versand ist aufwendig."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Steinskulptur Tierfigur Gartendeko",
-   "description": "Dekorative Steinskulptur für Garten oder Terrasse.\nGebrauchter Zustand, die Oberfläche zeigt übliche wetterbedingte Alterung.\nAbholung empfohlen wegen Gewicht und Größe.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+   "title": "Steinskulptur Hund auf Sockel",
+   "description": "Dekorative Steinskulptur in gebrauchtem Zustand. Sichtbare Witterungsspuren und leichte Verschmutzungen sind vorhanden. Abholung empfohlen wegen Gewicht und Größe. Privatverkauf.",
    "hashtags": [
+    "Skulptur",
+    "Steinfigur",
     "Gartendeko",
-    "Steinskulptur",
-    "Tierfigur",
-    "Abholung",
-    "Dekoration"
+    "Hund",
+    "Sockel"
    ]
   },
   "tips": [
-   "Gut bei Tageslicht von mehreren Seiten fotografieren.",
-   "Nur mit Abholung anbieten, das erhöht die Chance auf einen Verkauf.",
-   "In der Anzeige das Material und die Maße möglichst genau nennen, falls bekannt."
+   "Mit Maßen und Gewicht inserieren, damit Käufer die Abholung besser einschätzen können.",
+   "Die Skulptur vor dem Fotografieren reinigen, damit die Oberfläche besser wirkt.",
+   "Auf Kleinanzeigen als Gartendeko oder Objekt für den Außenbereich einstellen."
   ],
-  "search_query": "Steinskulptur Tierfigur",
-  "note": "Ohne Hersteller oder Herkunft ist der Preis nur als lokaler Deko- und Abholpreis schätzbar."
+  "search_query": "Steinskulptur Hund",
+  "note": "Ohne Künstler- oder Signaturhinweis ist der Wert nur als Dekoobjekt schätzbar."
  }
 }

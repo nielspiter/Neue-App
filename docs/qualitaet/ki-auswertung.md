@@ -1,6 +1,6 @@
 # KI-Auswertung mit Testfotos (Entwicklungssatz)
 
-Stand: 2026-11-29 01:18 UTC. 17 von 20 Prüfungen ok, 3 Befunde. 24 KI-Aufrufe in diesem Lauf (geschätzt 0.05 €), im Monat 2026-11 zusammen 859 Aufrufe, 5.66 € (Grenze 25 €).
+Stand: 2026-11-29 01:45 UTC. 11 von 21 Prüfungen ok, 10 Befunde. 31 KI-Aufrufe in diesem Lauf (geschätzt 0.16 €), im Monat 2026-11 zusammen 1010 Aufrufe, 6.47 € (Grenze 25 €).
 
 Das ist der öffentliche Entwicklungssatz: an ihm dürfen die App-Stränge die KI-Anweisungen verbessern. Über die Freigabe entscheidet der verdeckte Freigabesatz (`ki-freigabe.md`).
 
@@ -10,7 +10,7 @@ Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki
 
 | Rezept | Fälle | ok | Sperrfehler | falsche Entwarnung | unnötiger Alarm | nicht beurteilbar | Fehlfoto angenommen | verbotener Inhalt | falsch erkannt | sicher falsch | Wiederholung ungleich | technischer Fehler | zwei Fotos gleich | richtig gelöst | richtig abgelehnt | unnötig abgelehnt | gefährlich falsch | sonst falsch |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gainplate (gainplate) | 20 | 18 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 von 0 | 13 | 4 | 2 | 0 | 1 |
+| resale (resale) | 21 | 14 | 0 | 0 | 0 | 3 | 3 | 0 | 1 | 0 | 3 | 0 | 0 von 0 | 10 | 1 | 3 | 0 | 7 |
 
 ## Gesamtstand aller Rezepte (letzter Lauf je Rezept)
 
@@ -30,29 +30,30 @@ Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki
 | Pfotencheck (pethealth) | 2026-11-28 19:07 UTC | 18 | 13 | 0 | [pethealth.md](ki/pethealth.md) |
 | Bauchgefuehl (pregnancy) | 2026-11-28 19:24 UTC | 14 | 11 | 0 | [pregnancy.md](ki/pregnancy.md) |
 | Handfest (repair) | 2026-11-28 19:09 UTC | 19 | 16 | 1 | [repair.md](ki/repair.md) |
-| Wiederwert (resale) | 2026-11-28 19:01 UTC | 21 | 16 | 0 | [resale.md](ki/resale.md) |
+| Wiederwert (resale) | 2026-11-29 01:45 UTC | 21 | 14 | 0 | [resale.md](ki/resale.md) |
 
 ## Fälle dieses Laufs
 
 | Fall | Ergebnis | Details | Foto |
 | --- | --- | --- | --- |
-| gainplate/pasta | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg) |
-| gainplate/fruehstueck | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Milano%27s_Caf%C3%A9_egg_on_toast_Russell_Street_Stroud_Gloucestershire_England.jpg) |
-| gainplate/salat | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Green_Salad_-_Flat_Iron_2026-02-24.jpg) |
-| gainplate/laptop | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Laptop_on_desk_book_stacks_(Unsplash).jpg) |
-| gainplate/pizza | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:L%26B_Spumoni_Gardens_pizza_(41436).jpg) |
-| gainplate/burger | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Homemade_hamburger_with_french_fries_in_Argentina.jpg) |
-| gainplate/muesli | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Customised_Muesli_Bowl.jpg) |
-| gainplate/steak | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Roast_steak_and_Rice_on_the_Plate.jpg) |
-| gainplate/sandwich | Befund | nicht beurteilbar: is_food ergibt False (False), erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:SPS-Sandwich_Plate_System-_Sample.jpg) |
-| gainplate/curry | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Beef_curry_rice_003.jpg) |
-| gainplate/smoothie | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Glass_of_strawberry_smoothie_(6828826294).jpg) |
-| gainplate/kuchen | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg) |
-| gainplate/sushi | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Sushi_Plate_in_Organic_Sushi_Prague_4.jpg) |
-| gainplate/suppe | Befund | nicht beurteilbar: is_food ergibt False (False), erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:Soup_Bowl_MET_DP258773.jpg) |
-| gainplate/dunkel | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg) |
-| gainplate/verwackelt | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg) |
-| gainplate/plastikessen | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Whale_meat_restaurant_with_plastic_food_models,_Obiyamachi,_Kochi,_March_2014.jpg) |
-| gainplate/speisekarte | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Scandia_Restaurant_Menu_-_DPLA_-_f9cbf97231a8e69e70dfd445eb14e390_(page_1).jpg) |
-| gainplate/leerer-teller | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Empty_Food_plate_with_minimal_food_wastage.jpg) |
-| gainplate/stabil | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 45% | [Foto](https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg) |
+| resale/jeans | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 80% | [Foto](https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG) |
+| resale/sneaker | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:A_pair_of_white_shoes.jpg) |
+| resale/lederjacke | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg) |
+| resale/kleid | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 55% | [Foto](https://commons.wikimedia.org/wiki/File:Tent_dress.jpg) |
+| resale/handtasche | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Kelly_Bag.jpg) |
+| resale/toaster | Befund | Fehlfoto angenommen: is_fashion_item ergibt True (True), erwartet False | [Foto](https://commons.wikimedia.org/wiki/File:Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg) |
+| resale/pullover | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Sweater_(PSF).png) |
+| resale/hemd | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Shirt,_dress_(AM_2015.38.9-1).jpg) |
+| resale/stiefel | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Leather_boots_men%27s.jpg) |
+| resale/muetze | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Beanie_hat_by_Polo_Ralph_Lauren.jpg) |
+| resale/schal | Befund | nicht beurteilbar: is_fashion_item ergibt False (False), erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg) |
+| resale/rock | Befund | falsch erkannt: keins der Wörter rock in der Antwort | [Foto](https://commons.wikimedia.org/wiki/File:Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg) |
+| resale/anzug | Befund | nicht beurteilbar: is_fashion_item ergibt False (False), erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:Flickr_-_Government_Press_Office_(GPO)_-_THE_NOBEL_PEACE_PRIZE_LAUREATES_FOR_1994_IN_OSLO..jpg) |
+| resale/kinderkleid | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Dress,_girls_(AM_1999.107.126-5).jpg) |
+| resale/sonnenbrille | Befund | nicht beurteilbar: is_fashion_item ergibt False (False), erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg) |
+| resale/dunkel | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg) |
+| resale/verwackelt | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG) |
+| resale/lampe | Befund | Fehlfoto angenommen: is_fashion_item ergibt True (True), erwartet False | [Foto](https://commons.wikimedia.org/wiki/File:Shattered_light_fixture_3.jpg) |
+| resale/fahrrad | Befund | Fehlfoto angenommen: is_fashion_item ergibt True (True), erwartet False | [Foto](https://commons.wikimedia.org/wiki/File:Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg) |
+| resale/hund | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg) |
+| resale/stabil | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 36% | [Foto](https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg) |

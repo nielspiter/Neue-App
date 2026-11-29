@@ -6,86 +6,90 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": true,
+  "is_fashion_item": false,
   "item": {
-   "title": "Arbeitsanzug",
+   "title": "Winkelschleifer",
    "brand": "",
-   "category": "Arbeitsanzug",
+   "category": "Werkzeug",
    "size": "",
-   "color": "dunkelblau",
-   "material": "vermutlich Polyester-Mischgewebe",
-   "audience": "unisex"
+   "color": "blau",
+   "material": "",
+   "audience": "unknown"
   },
   "brand_confidence": "low",
-  "brand_clues": [
-   "Arbeitskleidung ohne erkennbares Logo",
-   "Schutzhandschuhe und Werkstatt-Kontext"
-  ],
-  "material_basis": "visual",
+  "item_group": "other",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "unknown",
   "tags_attached": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein gebrauchter Arbeitsanzug ohne erkennbare Marke erzielt privat meist nur einen kleinen Betrag; sichtbare Gebrauchsspuren drücken den Preis zusätzlich etwas.",
+  "price_reason": "Ein gebrauchter Winkelschleifer ohne erkennbare Marke liegt gebraucht meist im unteren zweistelligen Bereich; sichtbarer Gebrauch senkt den Preis etwas.",
+  "evidence": {
+   "kind": "Im Einsatz beim Schleifen",
+   "brand": "",
+   "size": "",
+   "material": ""
+  },
   "condition": {
    "grade": "good",
    "flaws": [
-    "deutliche Nutzungsspuren an Hose und Jacke",
-    "leichte Verschmutzungen/Abnutzung sichtbar"
+    "sichtbare Gebrauchsspuren",
+    "Staub/Schmutz am Gerät und Umfeld"
    ],
-   "summary": "Gebraucht mit sichtbaren Werkstattspuren, insgesamt aber noch tragbar. Marke und genaue Materialangabe sind nicht erkennbar."
+   "summary": "Das Gerät ist auf dem Foto im Einsatz zu sehen; die Funktion wurde nicht getestet. Sichtbare Gebrauchsspuren und Verschmutzung vorhanden."
   },
   "price": {
    "low": 10,
-   "typical": 15,
-   "high": 20,
+   "typical": 20,
+   "high": 30,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 10,
-    "typical": 15,
-    "high": 20,
-    "sell_days": 30,
-    "note": "Für Arbeitskleidung möglich, aber die Reichweite ist kleiner als bei Modeartikeln."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für Werkzeug kaum passend."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 10,
-    "typical": 15,
-    "high": 20,
+    "typical": 20,
+    "high": 30,
     "sell_days": 14,
-    "note": "Lokal oft am besten für robuste Arbeitskleidung und Abholung."
+    "note": "Lokale Abholung ist für Werkzeug meist am sinnvollsten."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
-    "typical": 15,
-    "high": 20,
-    "sell_days": 35,
-    "note": "Eher schwächer, da unbranded und ohne Sammlerwert."
+    "low": 12,
+    "typical": 22,
+    "high": 35,
+    "sell_days": 21,
+    "note": "Bundesweite Suche kann bei Markenware helfen, hier aber ohne Marke eher mittel."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Arbeitsanzug dunkelblau",
-   "description": "Gebrauchter Arbeitsanzug mit sichtbaren Werkstatt- und Nutzungsspuren. Farbe und Zustand siehe Fotos. Privatverkauf, keine Garantie oder Rücknahme.",
+   "title": "Winkelschleifer blau",
+   "description": "Gebrauchter Winkelschleifer in blau. Sichtbare Gebrauchsspuren und Verschmutzung vorhanden. Die Funktion wurde auf dem Foto nicht getestet. Privatverkauf.",
    "hashtags": [
-    "Arbeitsanzug",
-    "Arbeitskleidung",
-    "Werkstatt",
-    "unisex",
+    "Winkelschleifer",
+    "Werkzeug",
+    "Schleifer",
     "gebraucht"
    ]
   },
   "tips": [
-   "Sauber waschen und Fusseln entfernen, das hebt den Eindruck deutlich.",
-   "Das Set als Ganzes anbieten, nicht einzeln.",
-   "Gute Fotos von Jacke, Hose und eventuellen Flecken machen."
+   "Gerät und Kabel vor dem Fotografieren reinigen.",
+   "Falls vorhanden, Marke und Leistung vom Typenschild zeigen.",
+   "Mit passender Trennscheibe oder Zubehör zusammen anbieten."
   ],
-  "search_query": "Arbeitsanzug gebraucht",
-  "note": "Marke, Größe und genaue Materialangabe sind auf dem Foto nicht lesbar."
+  "search_query": "Winkelschleifer gebraucht",
+  "note": "Marke und genaue Leistung sind auf dem Foto nicht erkennbar."
  }
 }
