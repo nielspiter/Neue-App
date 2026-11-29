@@ -494,3 +494,30 @@ extension Selling {
         if let data = try? JSONEncoder().encode(all) { defaults.set(data, forKey: bargainHistoryKey) }
     }
 }
+
+
+// MARK: Verlauf über die Zeit (Sammlung mit Verlauf, Vorlage Vendly/Bidstitch)
+
+struct MonthEarning: Identifiable, Equatable {
+    var id: Date { month }
+    let month: Date
+    let earned: Double
+    let sold: Int
+}
+
+extension Selling {
+    /// Einnahmen je Monat, die letzten `months` Monate inklusive des laufenden, älteste zuerst.
+    static func monthly(sales: [(date: Date, price: Double)], months: Int = 6, now: Date = .now, calendar: Calendar = .current) -> [MonthEarning] {
+        guard let current = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) else { return [] }
+        return (0..<months).reversed().compactMap { back -> MonthEarning? in
+            guard let start = calendar.date(byAdding: .month, value: -back, to: current),
+                  let end = calendar.date(byAdding: .month, value: 1, to: start) else { return nil }
+            let inMonth = sales.filter { $0.date >= start && $0.date < end }
+            return MonthEarning(month: start, earned: inMonth.reduce(0) { $0 + $1.price }, sold: inMonth.count)
+        }
+    }
+
+    static func monthly(_ items: [ClosetItem], months: Int = 6, now: Date = .now) -> [MonthEarning] {
+        monthly(sales: items.compactMap { item in item.soldAt.map { ($0, item.soldPrice) } }, months: months, now: now)
+    }
+}

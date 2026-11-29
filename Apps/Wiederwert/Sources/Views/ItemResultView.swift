@@ -95,6 +95,27 @@ struct ItemResultView: View {
                 if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
                     FakeChecklist()
                 }
+                // Sofort ausgewertet, ohne Etikettfoto: fehlende Marke oder Größe gleich hier ergänzen (genauerer Preis).
+                if canReanalyze && (analysis.item.brand.isEmpty || analysis.item.size.isEmpty) {
+                    Button {
+                        showCorrection = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "tag").font(.title3).foregroundStyle(theme.accent)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T("result.labelHint.title")).font(theme.font(.subheadline, weight: .semibold))
+                                Text(T("result.labelHint.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .cardSurface()
+                    }
+                    .buttonStyle(.plain)
+                }
                 if showPrice {
                     priceCard
                     VerdictCard(verdict: SellVerdict.judge(analysis))
@@ -295,6 +316,7 @@ struct ItemResultView: View {
     /// Was der Nutzer am Ergebnis ändern kann (Soll P3, P6).
     private var correctionFields: [CorrectionField] {
         [
+            CorrectionField(label: T("check.kind"), placeholder: T("correct.kind.ph"), value: analysis.item.category),
             CorrectionField(label: T("correct.brand"), placeholder: T("correct.brand.ph"), value: analysis.item.brand),
             CorrectionField(label: T("correct.size"), placeholder: "M, 38, W32/L34", value: analysis.item.size),
             CorrectionField(label: T("correct.material"), placeholder: T("correct.material.ph"), value: analysis.item.material),

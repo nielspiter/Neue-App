@@ -330,3 +330,7 @@
 "bargain.how.3" = "Urteil, faires Gegenangebot und Spielraum beim Weiterverkauf ansehen.";
 "bargain.offer.short" = "Gegenangebot";
 "result.soldProof" = "Verkaufte Preise bei eBay nachsehen";
+"correct.kind.ph" = "z. B. Strickpullover";
+"result.labelHint.title" = "Marke oder Größe fehlt";
+"result.labelHint.body" = "Steht auf dem Etikett? Kurz eintippen, dann wird der Preis genauer. Kostet keine Auswertung.";
+"months.title" = "Einnahmen je Monat";

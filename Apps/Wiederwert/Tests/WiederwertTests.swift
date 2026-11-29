@@ -226,4 +226,17 @@ final class WiederwertTests: XCTestCase {
         analysis.priceReason = "  "
         XCTAssertEqual(Selling.priceReason(of: analysis), generic)
     }
+
+    func testMonthlyEarningsCoverSixMonthsOldestFirst() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Vienna"))
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 28)))
+        let october = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 10, day: 5)))
+        let months = Selling.monthly(sales: [(now, 30), (october, 20), (now, 10)], now: now, calendar: calendar)
+        XCTAssertEqual(months.count, 6)
+        XCTAssertEqual(months.last?.earned, 40)
+        XCTAssertEqual(months.last?.sold, 2)
+        XCTAssertEqual(months[4].earned, 20)
+        XCTAssertEqual(months.first?.earned, 0)
+    }
 }

@@ -116,6 +116,32 @@ struct EarningsView: View {
                             }
                         }
                     }
+                    let months = Selling.monthly(items)
+                    if months.contains(where: { $0.sold > 0 }) {
+                        let top = max(months.map(\.earned).max() ?? 1, 1)
+                        Card(padding: 16) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text(T("months.title")).font(theme.heading(.headline))
+                                HStack(alignment: .bottom, spacing: 10) {
+                                    ForEach(months) { month in
+                                        VStack(spacing: 6) {
+                                            Text(month.earned > 0 ? Money.format(month.earned) : " ")
+                                                .font(theme.font(.caption2)).monospacedDigit().foregroundStyle(.secondary)
+                                                .lineLimit(1).minimumScaleFactor(0.7)
+                                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                                .fill(month.earned > 0 ? theme.accent : Color.secondary.opacity(0.15))
+                                                .frame(height: max(6, 90 * month.earned / top))
+                                            Text(month.month.formatted(.dateTime.month(.abbreviated)))
+                                                .font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                    }
+                                }
+                                .frame(height: 130, alignment: .bottom)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
                     HStack(spacing: 10) {
                         StatTile(value: "\(summary.soldCount)", label: T("earn.sold"), systemImage: "checkmark.circle.fill")
                         StatTile(value: Money.format(summary.averageSale), label: T("earn.average"), systemImage: "divide.circle.fill")
