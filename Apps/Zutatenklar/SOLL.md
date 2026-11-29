@@ -63,7 +63,7 @@ Bewertungen, keine App installiert, nichts übernommen außer der Idee.
 | Frage an eine Stelle (Rabbiner, Hersteller) | KosherScan | gebaut als fertige Herstellerfrage, Erinnerung nach 7 Tagen, Antwort eintragen |
 | Fehler melden | TagHalal | gebaut (Meldung als Text, nichts wird verschickt ohne Nutzer) |
 | Profil ändern ohne neues Foto | – | gebaut (alles wird sofort neu abgeglichen) |
-| Nachfragen zum Ergebnis im Gespräch (Nr. 32) | Halal AI (Chat) | **fehlt**; braucht ein Folge-Rezept im Vermittler, nächste Runde |
+| Nachfragen zum Ergebnis (Nr. 32) | Halal AI (Chat) | gebaut: „Nachfragen“ an jeder fraglichen Zutat, drei Vorschläge plus eigene Frage, Rezept `halal-frage` ohne Foto und ohne Profil; echte Antworten erst nach Aufladen des OpenAI-Guthabens geprüft |
 | Strichcode-Scan | TagHalal, Scan Halal | **bewusst weggelassen**: Datenbank-Treffer ersetzen nicht die echte Liste, Rezepturen ändern sich |
 | Zertifizierte Produkte mit Stelle und Logo | TagHalal | **bewusst weggelassen**: bräuchte eine geprüfte Datenbank (Nr. 13–15) |
 
@@ -292,12 +292,7 @@ und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung eh
 
 ## 11. Nächste Runde (in dieser Reihenfolge; nachrangig, höchstens ein Mac-Lauf je Runde, erst nach Wiederwert)
 
-1. **Nachfragen zum Ergebnis (Nr. 32, einzige offene Vorlagen-Lücke).** Entwurf: Knopf „Frage zu dieser Zutat“ an jeder
-   fraglichen Zutat mit fertigen Fragen („Woraus wird das meist gemacht?“, „Gibt es das auch pflanzlich?“) und freiem
-   Feld. Gesendet wird nur der gelesene Zutatentext und die Frage, kein neues Foto und **nie das Profil**; die Antwort
-   darf kein religiöses Urteil enthalten und ändert die Stufe nicht (nur „Ich weiß mehr“ tut das). Braucht ein
-   Folge-Rezept ohne Bild im Vermittler; der Kern kennt heute nur Aufrufe mit Foto, deshalb erst als Kern-Wunsch
-   (Text-Aufruf) klären. Datenblatt in APP.md dann ergänzen.
+1. **Nachfragen zum Ergebnis (Nr. 32):** gebaut mit Kern-Aufruf `followUp` und Rezept `halal-frage` (Proxy-Tests grün, Swift wartet auf den Mac-Lauf). Mit echtem Guthaben einmal an 5 Zutaten prüfen (Gelatine, E471, Aroma mit Alkohol, Karmin, Lab): kein religiöses Urteil, Antwort passt zur Zutat.
 2. Freigabetest und Direktvergleich mit ChatGPT (Nr. 24): ruht nach Nr. 36 bis vor dem Einreichen (keine bezahlten Vergleiche in der Testphase). Foto-Tests nur nach Änderungen an Rezept oder Antwort-Verarbeitung, kleiner Satz, günstiges Modell.
 3. Tipper und Zeit bis zum Ziel am Gerät messen (Rundgang über `qa/anfrage.txt`, sparsam).
 4. Tabelle erweitern (häufige „KI-Vermutungen“ aus den Testfotos) und fachkundig gegenlesen lassen (nur mit Niels' Ja).

@@ -248,6 +248,23 @@ final class ZutatenklarTests: XCTestCase {
         }
     }
 
+    /// Rückfrage ohne Foto: übertragen wird nur die Zutat, nie Profil oder Einstufung.
+    func testFollowUpSummaryCarriesNoProfileOrVerdict() throws {
+        let label = try demo()
+        let gelatine = try XCTUnwrap(label.ingredients.first { Lexicon.shared.match($0)?.id == "e441" } ?? label.ingredients.first)
+        let summary = IngredientQuestion.summary(for: gelatine, reading: label)
+        XCTAssertTrue(summary.contains(gelatine.printed))
+        XCTAssertLessThanOrEqual(summary.count, 2000)
+        let lower = summary.lowercased()
+        for word in ["halal", "kosher", "koscher", "vegan", "vegetar", "strict", "streng", Verdict.unclear.word.lowercased(), Verdict.conflicts.word.lowercased()] {
+            XCTAssertFalse(lower.contains(word), word)
+        }
+        XCTAssertEqual(IngredientQuestion.recipeID, "halal-frage")
+        XCTAssertEqual(IngredientQuestion.suggestions(for: gelatine).count, 3)
+        let decoded = try JSONDecoder().decode(IngredientAnswer.self, from: Data(#"{"answer":"x","needs":"weird"}"#.utf8))
+        XCTAssertEqual(decoded.needs, .none)
+    }
+
     /// Messlatte Nr. 37: Eine unsichere Prüfung erscheint in keiner Folgeansicht als sicher.
     func testUncertainResultStaysUncertainEverywhere() {
         let partial = reading([item("Zucker", source: .plant, stated: true)], readable: .partial)
