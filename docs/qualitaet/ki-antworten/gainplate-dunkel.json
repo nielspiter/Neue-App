@@ -19,11 +19,11 @@
    },
    {
     "name": "Tomatensauce",
-    "grams": 120,
-    "kcal": 75,
+    "grams": 150,
+    "kcal": 90,
     "protein_g": 2,
-    "carbs_g": 12,
-    "fat_g": 2
+    "carbs_g": 14,
+    "fat_g": 3
    },
    {
     "name": "Geriebener Käse",
@@ -35,16 +35,16 @@
    }
   ],
   "total": {
-   "kcal": 535,
+   "kcal": 550,
    "protein_g": 21,
-   "carbs_g": 90,
-   "fat_g": 10
+   "carbs_g": 92,
+   "fat_g": 11
   },
   "confidence": "medium",
-  "confidence_reason": "Die Nudeln, die Sauce und der Käse sind erkennbar, aber die genaue Menge ist wegen der dunklen Aufnahme nur grob schätzbar.",
+  "confidence_reason": "Die Nudeln, die rote Sauce und der Käse sind klar erkennbar, aber die genaue Menge ist nur grob schätzbar.",
   "mixed_dish": true,
   "hidden_fat": "possible",
-  "gain_tip": "Füge etwas Hackfleisch oder Hähnchen dazu: mehr Kalorien und deutlich mehr Protein.",
-  "note": "Die dunkle Beleuchtung macht die Portionsgröße schwerer einzuschätzen."
+  "gain_tip": "Füge etwas Hackfleisch oder ein Glas Milch hinzu, um mehr Protein und Kalorien zu bekommen.",
+  "note": "Die Portion ist wegen der dunklen Aufnahme und fehlender Größenreferenz nur grob geschätzt."
  }
 }

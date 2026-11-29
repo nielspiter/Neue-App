@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": false,
-  "meal_name": "Leere Mehrfach-Schale mit Löffeln",
+  "meal_name": "Leere Mehrfachschale mit Löffeln",
   "items": [],
   "total": {
    "kcal": 0,
@@ -16,10 +16,10 @@
    "fat_g": 0
   },
   "confidence": "low",
-  "confidence_reason": "Die Schale ist fast leer; nur Spuren und kleine Reste sind sichtbar, keine echte Mahlzeit.",
+  "confidence_reason": "Die Schale ist fast leer; es sind nur Spuren und kleine Reste sichtbar, keine echte Mahlzeit.",
   "mixed_dish": false,
   "hidden_fat": "unlikely",
   "gain_tip": "",
-  "note": "Nur Essensreste und leere Fächer sichtbar, daher nicht als Mahlzeit loggen."
+  "note": "Nur Essensreste und leere Fächer sichtbar."
  }
 }

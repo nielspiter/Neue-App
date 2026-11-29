@@ -19,40 +19,40 @@
    },
    {
     "name": "Lachs-Nigiri",
-    "grams": 220,
-    "kcal": 330,
-    "protein_g": 18,
-    "carbs_g": 42,
-    "fat_g": 10
-   },
-   {
-    "name": "Ingwer",
-    "grams": 20,
-    "kcal": 15,
-    "protein_g": 0,
-    "carbs_g": 4,
-    "fat_g": 0
+    "grams": 240,
+    "kcal": 350,
+    "protein_g": 22,
+    "carbs_g": 34,
+    "fat_g": 14
    },
    {
     "name": "Wasabi",
     "grams": 10,
-    "kcal": 5,
-    "protein_g": 0,
+    "kcal": 10,
+    "protein_g": 1,
     "carbs_g": 1,
+    "fat_g": 0
+   },
+   {
+    "name": "Eingelegter Ingwer",
+    "grams": 20,
+    "kcal": 10,
+    "protein_g": 0,
+    "carbs_g": 2,
     "fat_g": 0
    }
   ],
   "total": {
-   "kcal": 710,
-   "protein_g": 54,
-   "carbs_g": 47,
-   "fat_g": 34
+   "kcal": 730,
+   "protein_g": 59,
+   "carbs_g": 37,
+   "fat_g": 38
   },
-  "confidence": "high",
-  "confidence_reason": "Die Sushi-Stücke sind klar sichtbar und die Anzahl sowie grobe Größe lassen sich gut abschätzen.",
+  "confidence": "medium",
+  "confidence_reason": "Die Sushi-Stücke sind gut sichtbar, aber die genaue Menge Reis und die Portionsgrößen der Fischstücke sind nur geschätzt.",
   "mixed_dish": false,
   "hidden_fat": "unlikely",
-  "gain_tip": "Dazu passt ein Glas Milch oder ein Edamame-Snack für mehr Protein und Kalorien.",
-  "note": "Die Portionsschätzung basiert auf der sichtbaren Anzahl der Stücke und typischen Sushi-Größen."
+  "gain_tip": "Dazu passt ein Glas Milch oder ein Edamame-Snack für extra Protein und Kalorien.",
+  "note": "Die genaue Anzahl und Größe der Nigiri und Sashimi ist aus der Perspektive nur näherungsweise erkennbar."
  }
 }

@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Spaghetti mit Tomatensauce und etwas Käse",
+  "meal_name": "Spaghetti mit Tomatensauce und Käse",
   "items": [
    {
     "name": "Spaghetti gekocht",
@@ -41,10 +41,10 @@
    "fat_g": 14
   },
   "confidence": "low",
-  "confidence_reason": "Das Gericht ist stark unscharf, aber Pasta, rote Sauce und etwas Käse sind erkennbar.",
+  "confidence_reason": "Das Bild ist stark unscharf, aber Pasta, rote Sauce und etwas Käse sind erkennbar.",
   "mixed_dish": true,
   "hidden_fat": "possible",
   "gain_tip": "Füge etwas Hackfleisch oder Hähnchen dazu: mehr Kalorien und deutlich mehr Protein.",
-  "note": "Die Portion und der Käseanteil sind wegen der Unschärfe nur grob geschätzt."
+  "note": "Die Portionen sind wegen der Unschärfe nur grob geschätzt."
  }
 }

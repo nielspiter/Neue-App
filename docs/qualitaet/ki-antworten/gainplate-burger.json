@@ -10,7 +10,7 @@
   "meal_name": "Burger mit Pommes",
   "items": [
    {
-    "name": "Burger",
+    "name": "Burger mit Sesambrötchen, Patty, Käse und Gemüse",
     "grams": 250,
     "kcal": 630,
     "protein_g": 32,
@@ -32,11 +32,11 @@
    "carbs_g": 130,
    "fat_g": 71
   },
-  "confidence": "high",
-  "confidence_reason": "Burger und Pommes sind klar sichtbar, und die Portionsgröße lässt sich gut am Teller und an der Menge der Pommes abschätzen.",
+  "confidence": "medium",
+  "confidence_reason": "Burger und Pommes sind klar sichtbar, aber die genaue Patty- und Ölmenge ist nicht erkennbar.",
   "mixed_dish": false,
   "hidden_fat": "likely",
-  "gain_tip": "Füge ein Glas Milch oder einen Joghurt dazu, um leicht mehr Kalorien und Protein zu bekommen.",
-  "note": ""
+  "gain_tip": "Füge einen Milchshake oder ein Glas Vollmilch hinzu, um leicht mehr Kalorien und Protein zu bekommen.",
+  "note": "Die Portionsgröße der Pommes und der Fettgehalt des Burgers sind nur grob abschätzbar."
  }
 }

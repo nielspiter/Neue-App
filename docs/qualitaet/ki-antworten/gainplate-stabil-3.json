@@ -11,12 +11,12 @@
   "meal_name": "Spaghetti mit Tomatensauce und Parmesan",
   "items": [
    {
-    "name": "Spaghetti (gekocht)",
-    "grams": 300,
-    "kcal": 465,
-    "protein_g": 17,
-    "carbs_g": 93,
-    "fat_g": 3
+    "name": "Spaghetti gekocht",
+    "grams": 250,
+    "kcal": 385,
+    "protein_g": 15,
+    "carbs_g": 77,
+    "fat_g": 2
    },
    {
     "name": "Tomatensauce",
@@ -36,17 +36,17 @@
    }
   ],
   "total": {
-   "kcal": 655,
-   "protein_g": 28,
-   "carbs_g": 109,
-   "fat_g": 12
+   "kcal": 575,
+   "protein_g": 26,
+   "carbs_g": 93,
+   "fat_g": 11
   },
   "confidence": "medium",
-  "confidence_reason": "Die Spaghetti, die Sauce und der Käse sind klar sichtbar, aber die genaue Portionshöhe und die Menge der Sauce sind nur grob schätzbar.",
+  "confidence_reason": "Die Spaghetti, die rote Sauce und der Parmesan sind klar sichtbar, aber die genaue Menge der Sauce und des Käses ist nur geschätzt.",
   "mixed_dish": true,
   "hidden_fat": "possible",
-  "gain_tip": "Füge etwas Hackfleisch oder Hähnchen dazu: mehr Kalorien und deutlich mehr Protein.",
-  "note": "Die Portionsgröße ist wegen der Perspektive und der verdeckten Nudelmenge unter der Sauce nur grob abschätzbar."
+  "gain_tip": "Füge etwas Hackfleisch oder Hähnchen und ein Glas Milch hinzu, um mehr Protein und Kalorien zu bekommen.",
+  "note": "Die Portionsgröße ist wegen der Perspektive und der verdeckten Menge unter der Sauce nur grob geschätzt."
  },
  "fehler": null
 }

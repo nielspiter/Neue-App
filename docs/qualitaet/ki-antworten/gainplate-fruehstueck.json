@@ -13,8 +13,8 @@
     "name": "Toastbrot",
     "grams": 120,
     "kcal": 315,
-    "protein_g": 11,
-    "carbs_g": 59,
+    "protein_g": 10,
+    "carbs_g": 60,
     "fat_g": 4
    },
    {
@@ -28,15 +28,15 @@
   ],
   "total": {
    "kcal": 475,
-   "protein_g": 25,
-   "carbs_g": 60,
+   "protein_g": 24,
+   "carbs_g": 61,
    "fat_g": 15
   },
   "confidence": "high",
-  "confidence_reason": "Die Toastscheiben und die zwei Eier sind klar sichtbar und gut zählbar.",
+  "confidence_reason": "Die Toastscheiben und zwei Spiegeleier sind klar sichtbar und die Portionsgröße lässt sich gut am Teller abschätzen.",
   "mixed_dish": false,
   "hidden_fat": "possible",
-  "gain_tip": "Füge etwas Käse oder Avocado hinzu, um die Kalorien und das Protein zu erhöhen.",
+  "gain_tip": "Mit etwas Käse oder einem Glas Milch bekommst du mehr Kalorien und Protein dazu.",
   "note": "Die Menge an Bratfett ist nicht genau erkennbar."
  }
 }

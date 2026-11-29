@@ -25,10 +25,10 @@
    "fat_g": 18
   },
   "confidence": "medium",
-  "confidence_reason": "Der Shake ist klar sichtbar, aber die genaue Sorte und Rezeptur sind nicht erkennbar.",
+  "confidence_reason": "Das Getränk ist klar als großer Milchshake erkennbar, aber die genaue Sorte und Zutaten sind nicht sichtbar.",
   "mixed_dish": true,
   "hidden_fat": "possible",
-  "gain_tip": "Mit einer Portion Erdnussbutter oder Haferflocken wird der Shake deutlich kalorien- und proteinreicher.",
-  "note": "Die Zutaten im Shake sind nicht erkennbar, daher ist nur eine typische Schätzung möglich."
+  "gain_tip": "Füge eine Portion Erdnussbutter oder Nüsse dazu, um Kalorien und Protein leicht zu erhöhen.",
+  "note": "Die Zutaten des Shakes sind nicht erkennbar, daher ist nur eine typische Schätzung möglich."
  }
 }

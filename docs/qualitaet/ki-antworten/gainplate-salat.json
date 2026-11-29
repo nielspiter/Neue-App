@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Grüner Salat mit Erbsen, Samen und cremigem Dressing",
+  "meal_name": "Grüner Salat mit Erbsen und Kernen",
   "items": [
    {
     "name": "Blattsalat",
@@ -26,33 +26,33 @@
     "fat_g": 0
    },
    {
-    "name": "Samen/Kerne",
+    "name": "Kerne/Samen",
     "grams": 20,
-    "kcal": 85,
-    "protein_g": 4,
-    "carbs_g": 2,
-    "fat_g": 7
+    "kcal": 130,
+    "protein_g": 6,
+    "carbs_g": 4,
+    "fat_g": 10
    },
    {
-    "name": "cremiges Dressing",
-    "grams": 30,
-    "kcal": 120,
-    "protein_g": 1,
+    "name": "Dressing",
+    "grams": 20,
+    "kcal": 90,
+    "protein_g": 0,
     "carbs_g": 2,
-    "fat_g": 12
+    "fat_g": 9
    }
   ],
   "total": {
-   "kcal": 260,
-   "protein_g": 9,
-   "carbs_g": 14,
+   "kcal": 275,
+   "protein_g": 10,
+   "carbs_g": 16,
    "fat_g": 19
   },
   "confidence": "medium",
-  "confidence_reason": "Die Zutaten sind größtenteils sichtbar, aber die genaue Menge des Dressings und der Samen ist nur grob schätzbar.",
+  "confidence_reason": "Die Zutaten sind gut sichtbar, aber die Menge des Dressings und der Kerne ist nur grob abschätzbar.",
   "mixed_dish": true,
   "hidden_fat": "likely",
-  "gain_tip": "Füge gegrilltes Hähnchen oder ein paar Eier hinzu, um deutlich mehr Protein zu bekommen.",
-  "note": "Die Portionsgröße des Dressings und der Kerne ist auf dem Foto nicht exakt erkennbar."
+  "gain_tip": "Füge etwas Hähnchen oder Feta hinzu, um das Gericht deutlich proteinreicher zu machen.",
+  "note": "Die genaue Menge des Dressings ist auf dem Foto nicht klar erkennbar."
  }
 }

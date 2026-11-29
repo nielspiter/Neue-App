@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-29 05:59 UTC",
+ "stand": "2026-11-29 06:11 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -215,9 +215,7 @@
   "GainPlate": {
    "gemessen": 10,
    "gesamt": 18,
-   "befunde": [
-    "Wiederholbarkeit (gleiches Foto 5×)"
-   ],
+   "befunde": [],
    "werte": {
     "freigabe_sperrfehler": 0,
     "freigabe_quote": 0.895,
@@ -225,34 +223,30 @@
     "wiederholbarkeit": {
      "same": 5,
      "of": 5,
-     "max_spread": 0.417,
+     "max_spread": 0.013,
      "preis_streuung": null,
      "preis_werte": {},
-     "problems": [
-      "Wiederholung: Zahlen streuen bis 42%",
-      "Wiederholung: Gesamt-kcal streut bis 17%",
-      "Wiederholung: Eiweiß streut bis 15%"
-     ],
-     "kcal_streuung": 0.174,
+     "problems": [],
+     "kcal_streuung": 0.009,
      "kcal_werte": [
-      565,
-      670,
-      655,
-      570,
-      565
+      580,
+      575,
+      575,
+      575,
+      575
      ],
-     "eiweiss_streuung": 0.152,
+     "eiweiss_streuung": 0.0,
      "eiweiss_werte": [
-      25,
-      29,
-      28,
-      25,
-      25
+      26,
+      26,
+      26,
+      26,
+      26
      ]
     },
     "fehlfoto_ablehnung": 1.0,
-    "dauer_mittel_s": 1.8,
-    "dauer_max_s": 2.3,
+    "dauer_mittel_s": 1.9,
+    "dauer_max_s": 2.8,
     "kosten_cent_mittel": 0.23,
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,
