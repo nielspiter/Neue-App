@@ -338,3 +338,10 @@
 "report.all" = "All photos per item";
 "report.receipts" = "Receipts in the appendix";
 "report.create" = "Create";
+"source.estimated.unsure" = "AI estimate, uncertain";
+"valuable.hint" = "Valuable? (AI hint, not confirmed)";
+"valuable.hint.short" = "AI hint";
+"open.novalue" = "%@ without a value";
+"open.unsure" = "%@ estimated with low certainty";
+"open.note" = "Still open: %@. The total is not certain here yet.";
+"check.valuables.hints" = "%@ of them only flagged by the AI. Check the kind in the entry.";

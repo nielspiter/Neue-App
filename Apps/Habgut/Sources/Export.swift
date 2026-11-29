@@ -70,9 +70,9 @@ enum Export {
                     section.title, item.name, item.brandModel, item.serial, item.category.title, "\(item.count)",
                     item.purchaseDate.map { $0.formatted(date: .numeric, time: .omitted) } ?? "",
                     item.purchaseTotal.map(Euro.plain) ?? "",
-                    Euro.plain(range.low), Euro.plain(range.high), item.valueSource.title,
+                    Euro.plain(range.low), Euro.plain(range.high), item.valueLabel,
                     item.hasReceipt ? T("common.yes") : T("common.no"),
-                    item.isValuable ? T("common.yes") : T("common.no"),
+                    item.isValuableByHintOnly ? T("valuable.hint.short") : (item.isValuable ? T("common.yes") : T("common.no")),
                     item.warrantyUntil.map { $0.formatted(date: .numeric, time: .omitted) } ?? "", item.note
                 ]
                 lines.append(row.map(cell).joined(separator: ";"))
@@ -148,6 +148,7 @@ enum Export {
                 writer.line(T("pdf.claim.date", date.formatted(date: .long, time: .omitted)), style: .bold)
                 writer.line(T("pdf.claim.count", "\(totals.itemCount)", "\(totals.pieceCount)", totals.all.text), style: .body)
             }
+            if let open = totals.openNote { writer.line(open, style: .body) }
             writer.gap(6)
             writer.line(T("pdf.honest"), style: .small)
             writer.gap(14)
@@ -255,7 +256,7 @@ struct PDFWriter {
         let brand = item.brandModel.isEmpty ? "" : " · \(item.brandModel)"
         line("\(item.count) × \(item.name)\(brand)", style: .bold, indent: indent)
         var facts: [String] = []
-        facts.append("\(T("pdf.newvalue")) \(item.totalRange.text) (\(item.valueSource.title))")
+        facts.append("\(T("pdf.newvalue")) \(item.totalRange.text) (\(item.valueLabel))")
         if let price = item.purchasePrice, price > 0 { facts.append("\(T("pdf.price")) \(Euro.euro(price * Double(item.count)))") }
         if let date = item.purchaseDate { facts.append("\(T("pdf.date")) \(date.formatted(.dateTime.month(.twoDigits).year()))") }
         facts.append(item.hasReceipt ? T("pdf.receipt.yes") : T("pdf.receipt.no"))
@@ -263,7 +264,7 @@ struct PDFWriter {
         line(facts.joined(separator: " · "), style: .body, indent: indent)
         var extra: [String] = [item.category.title, item.condition.title]
         if !item.serial.isEmpty { extra.append("\(T("pdf.serial")) \(item.serial)") }
-        if item.isValuable { extra.append(T("pdf.valuable")) }
+        if item.isValuable { extra.append(item.valuableLabel) }
         if !item.note.isEmpty { extra.append(item.note) }
         let more = item.morePhotos
         if !more.isEmpty { extra.append(T("pdf.photos", "\(more.count + (item.photo == nil ? 0 : 1))")) }

@@ -59,6 +59,9 @@ struct ClaimView: View {
                 if !chosenItems.isEmpty {
                     Text(T("claim.summary", "\(totals.itemCount)", totals.all.text))
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    if let open = totals.openNote {
+                        Text(open).font(theme.font(.footnote)).foregroundStyle(.orange)
+                    }
                 }
                 Button(T("claim.create")) {
                     let sections = Export.sections(rooms: rooms, only: selected)

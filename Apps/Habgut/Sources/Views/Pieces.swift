@@ -118,6 +118,12 @@ struct TotalsBlock: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
+            if let open = totals.openNote {
+                Text(open)
+                    .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

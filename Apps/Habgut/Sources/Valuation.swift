@@ -90,6 +90,22 @@ extension Item {
     }
 
     var hasReceipt: Bool { receipt != nil }
+
+    // MARK: Offener Zustand (Messlatte Nr. 37)
+    // Ein Wert ist bestätigt, wenn er vom Nutzer stammt (eigene Angabe oder Kaufpreis). Eine KI-Schätzung bleibt offen,
+    // eine unsichere erst recht. Alle Ansichten (Summe, Raum, Versicherung, Schadensliste, PDF, Tabelle) lesen diese Werte.
+
+    /// Wert vom Nutzer bestätigt.
+    var isValueConfirmed: Bool { valueSource == .own || valueSource == .purchase }
+    /// KI-Schätzung, bei der die KI selbst unsicher war (oder keine Angabe machte).
+    var isUnsureEstimate: Bool { valueSource == .estimated && (aiLevel ?? .low) == .low }
+    /// Bezeichnung der Wertquelle für Listen, PDF und Tabelle; eine unsichere Schätzung heißt überall so.
+    var valueLabel: String { isUnsureEstimate ? T("source.estimated.unsure") : valueSource.title }
+    /// Wertsache nur auf Hinweis der KI; die Art hat der Nutzer nicht als Schmuck/Kunst eingeordnet.
+    var isValuableByHintOnly: Bool { isValuable && !Valuables.byKind.contains(category) }
+    /// "Wertsache" oder "Wertsache? (KI-Hinweis)".
+    var valuableLabel: String { isValuableByHintOnly ? T("valuable.hint") : T("pdf.valuable") }
+
     var isValuable: Bool { Valuables.isValuable(category: category, flaggedByAI: aiValuable, unitHigh: unitRange.high) }
 
     /// Was für die Versicherung noch fehlt (Kaufdatum, Kaufpreis, Beleg, Foto).
@@ -110,8 +126,11 @@ enum Valuables {
     /// Ab diesem Wert je Stück lohnt sich ein Beleg-Foto besonders.
     static let receiptWorthFrom = 250.0
 
+    /// Arten, die immer als Wertsache zählen.
+    static let byKind: Set<ItemCategory> = [.jewelryWatches, .artCollectibles]
+
     static func isValuable(category: ItemCategory, flaggedByAI: Bool, unitHigh: Double) -> Bool {
-        if category == .jewelryWatches || category == .artCollectibles { return true }
+        if byKind.contains(category) { return true }
         // Die KI markiert nur echte Wertsachen-Arten (z. B. Pelz, Silberbesteck); Möbel und Technik nie.
         let neverValuables: Set<ItemCategory> = [.furniture, .electronics, .appliance]
         return flaggedByAI && !neverValuables.contains(category)
@@ -136,6 +155,11 @@ struct Totals: Equatable {
     var pieceCount = 0
     var receiptCount = 0
     var withoutValue = 0
+    /// Einträge mit KI-Schätzung (offen, nicht bestätigt) und davon unsichere.
+    var estimatedCount = 0
+    var unsureCount = 0
+    /// Wertsachen nur auf KI-Hinweis.
+    var valuableHints = 0
 
     init() {}
 
@@ -152,12 +176,29 @@ struct Totals: Equatable {
             }
             switch item.valueSource {
             case .own: own += range.high
-            case .estimated: estimated = estimated + range
+            case .estimated:
+                estimated = estimated + range
+                estimatedCount += 1
+                if item.isUnsureEstimate { unsureCount += 1 }
             case .purchase: purchaseOnly += range.high
             case .none: withoutValue += 1
             }
             if item.isValuable { valuables = valuables + range }
+            if item.isValuableByHintOnly { valuableHints += 1 }
         }
+    }
+
+    /// Alle Einträge haben einen vom Nutzer bestätigten Wert.
+    var isConfirmed: Bool { itemCount > 0 && estimatedCount == 0 && withoutValue == 0 }
+
+    /// Was in der Summe noch offen ist, z. B. "Noch offen: 2 ohne Wert, 1 unsicher geschätzt."; nil, wenn nichts offen ist.
+    /// Eine Zeile für Übersicht, Raum, Versicherung, Schadensliste und PDF, damit überall dasselbe steht.
+    var openNote: String? {
+        var parts: [String] = []
+        if withoutValue > 0 { parts.append(T("open.novalue", "\(withoutValue)")) }
+        if unsureCount > 0 { parts.append(T("open.unsure", "\(unsureCount)")) }
+        guard !parts.isEmpty else { return nil }
+        return T("open.note", parts.joined(separator: ", "))
     }
 
     /// Anteil der Einträge mit Beleg (0…1).

@@ -338,3 +338,10 @@
 "report.all" = "Alle Fotos je Gegenstand";
 "report.receipts" = "Belege im Anhang";
 "report.create" = "Erstellen";
+"source.estimated.unsure" = "KI-Schätzung, unsicher";
+"valuable.hint" = "Wertsache? (KI-Hinweis, nicht bestätigt)";
+"valuable.hint.short" = "KI-Hinweis";
+"open.novalue" = "%@ ohne Wert";
+"open.unsure" = "%@ unsicher geschätzt";
+"open.note" = "Noch offen: %@. Die Summe ist hier noch nicht sicher.";
+"check.valuables.hints" = "%@ davon nur auf Hinweis der KI. Prüfe die Art im Eintrag.";

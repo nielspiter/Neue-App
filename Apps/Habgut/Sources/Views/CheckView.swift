@@ -88,6 +88,9 @@ struct CheckView: View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 KeyValueRow(T("check.listed"), value: check.totals.all.isZero ? "–" : check.totals.all.text, systemImage: "list.bullet.rectangle")
+                if let open = check.totals.openNote {
+                    Text(open).font(theme.font(.footnote)).foregroundStyle(.orange)
+                }
                 HStack {
                     Label(T("check.insured.field"), systemImage: "shield.lefthalf.filled")
                     Spacer()
@@ -117,6 +120,11 @@ struct CheckView: View {
     private var valuablesSection: some View {
         Section {
             KeyValueRow(T("check.valuables.listed"), value: check.totals.valuables.isZero ? "–" : check.totals.valuables.text, systemImage: "diamond.fill")
+            if check.totals.valuableHints > 0 {
+                Text(T("check.valuables.hints", "\(check.totals.valuableHints)"))
+                    .font(theme.font(.footnote)).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if insured > 0, !check.totals.valuables.isZero {
                 Text(T("check.valuables.share", "\(Int((check.valuablesShare * 100).rounded()))"))
                     .font(theme.font(.footnote)).foregroundStyle(.secondary)

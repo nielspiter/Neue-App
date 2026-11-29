@@ -151,6 +151,7 @@ struct ItemEditView: View {
                     Text(T("edit.counts"))
                     Spacer()
                     SourceTag(source: item.valueSource)
+                    if item.isUnsureEstimate { ConfidenceTag(level: .low) }
                     Text(item.totalRange.isZero ? "–" : item.totalRange.text).font(theme.font(.body, weight: .semibold))
                 }
             } header: {

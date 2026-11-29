@@ -75,6 +75,58 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(totals.receiptCount, 1)
     }
 
+    /// Messlatte Nr. 37, fester Testfall: Eine unsichere KI-Schätzung bleibt in Summe, Versicherung, Schadensliste,
+    /// Tabelle und PDF offen; bestätigt der Nutzer den Wert, ist sie überall bestätigt, nimmt er ihn zurück, wieder offen.
+    func testOpenEstimateStaysOpenEverywhere() {
+        let tv = Item(name: "Fernseher", category: .electronics)
+        tv.aiLow = 600; tv.aiHigh = 900; tv.aiConfidence = "low"
+        let chair = Item(name: "Stuhl", category: .furniture)
+        let lamp = Item(name: "Lampe", category: .decor)
+        lamp.ownNewValue = 120
+        let items = [tv, chair, lamp]
+        let section = Export.Section(title: "Wohnzimmer", items: items)
+
+        func assertOpen(_ open: Bool, line: UInt = #line) {
+            let totals = Totals(items: items)
+            let room = Totals(items: section.items)
+            let check = SumComparison(totals: totals, insuredSum: 50_000)
+            XCTAssertEqual(totals.isConfirmed, false, line: line) // der Stuhl hat noch keinen Wert
+            XCTAssertEqual(totals.unsureCount, open ? 1 : 0, line: line)
+            XCTAssertEqual(room.unsureCount, totals.unsureCount, line: line)
+            XCTAssertEqual(check.totals.unsureCount, totals.unsureCount, line: line)
+            XCTAssertEqual(totals.withoutValue, 1, line: line)
+            XCTAssertNotNil(totals.openNote, line: line)
+            XCTAssertEqual(tv.isValueConfirmed, !open, line: line)
+            XCTAssertEqual(tv.isUnsureEstimate, open, line: line)
+            let csv = Export.csv(sections: [section])
+            let tvRow = csv.split(separator: "\n").first { $0.contains("Fernseher") } ?? ""
+            XCTAssertEqual(tvRow.contains(T("source.estimated.unsure")), open, line: line)
+            XCTAssertEqual(tvRow.contains(T("source.own")), !open, line: line)
+        }
+
+        assertOpen(true)
+        tv.ownNewValue = 750          // bestätigt
+        assertOpen(false)
+        XCTAssertEqual(Totals(items: items).own, 870)
+        tv.ownNewValue = nil          // zurückgenommen: wieder offen
+        assertOpen(true)
+        XCTAssertEqual(Totals(items: items).estimated, ValueRange(low: 600, high: 900))
+
+        chair.ownNewValue = 80
+        tv.ownNewValue = 750
+        XCTAssertTrue(Totals(items: items).isConfirmed)
+        XCTAssertNil(Totals(items: items).openNote)
+
+        // Wertsache nur auf KI-Hinweis bleibt als Hinweis markiert, Schmuck ist bestätigt.
+        let silver = Item(name: "Silberbesteck", category: .kitchenware)
+        silver.aiValuable = true; silver.aiLow = 400; silver.aiHigh = 700; silver.aiConfidence = "high"
+        let ring = Item(name: "Ring", category: .jewelryWatches)
+        XCTAssertTrue(silver.isValuableByHintOnly)
+        XCTAssertFalse(ring.isValuableByHintOnly)
+        XCTAssertEqual(Totals(items: [silver, ring]).valuableHints, 1)
+        XCTAssertFalse(silver.isUnsureEstimate)
+    }
+
     func testValuablesRule() {
         XCTAssertTrue(Valuables.isValuable(category: .artCollectibles, flaggedByAI: false, unitHigh: 50))
         XCTAssertTrue(Valuables.isValuable(category: .kitchenware, flaggedByAI: true, unitHigh: 400))

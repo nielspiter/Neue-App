@@ -103,11 +103,11 @@ Versicherungssumme und fragt nichts doppelt. Übergabe mit einem Tipper: PDF, Ta
 | Filter: ohne Beleg, Wertsachen, ohne Wert, Garantie (Home Contents) | Räume → Filter-Knopf | gebaut (Runde 3) |
 | Garantie-Erinnerung (Home Contents, ArchiveShelf, Stash) | 30 Tage vorher Mitteilung; Übersicht „Garantie endet bald“ | gebaut (Runde 3) |
 | Auswertung nach Warengruppe | Übersicht „Wo der Wert steckt“ | gebaut (Runde 3) |
-| Mehrere Fotos je Gegenstand (Home Contents, Retinelle) | Eintrag → „Weitere Fotos“, in Sicherung und PDF | gebaut (Runde 5, Bau ausstehend) |
+| Mehrere Fotos je Gegenstand (Home Contents, Retinelle) | Eintrag → „Weitere Fotos“, in Sicherung und PDF | gebaut (Runde 5) |
 | Schnell-Aufnahme: Kamera bleibt offen, jeder Auslöser ein Gegenstand (Home Contents) | Raumdetail → „Serienaufnahme“ | gebaut (Runde 4) |
 | Gegenstand-Seite mit Blättern, Garantie „abgelaufen“, Duplizieren, Einzelbericht (Home Contents) | Pfeile unten, PDF je Gegenstand | gebaut (Runde 4) |
 | Automatische Sicherung (Retinelle) | still beim Verlassen der App in den App-Ordner (Dateien-App) | gebaut (Runde 4); außer Haus nur per Datei |
-| Bericht einstellbar: nach Warengruppe oder Wert, Bildgröße (Retinelle, Home Contents) | Versicherung → PDF: ordnen nach Raum, Warengruppe, Wert; große Fotos, alle Fotos, Belege | gebaut (Runde 5, Bau ausstehend) |
+| Bericht einstellbar: nach Warengruppe oder Wert, Bildgröße (Retinelle, Home Contents) | Versicherung → PDF: ordnen nach Raum, Warengruppe, Wert; große Fotos, alle Fotos, Belege | gebaut (Runde 5) |
 | Abgleich über eigene iCloud (Home Contents) | – | fehlt (bewusst später: Datei weitergeben reicht zuerst) |
 | Eigene Felder, Raster-Ansicht (Retinelle) | – | fehlt |
 | Mehrere Wohnungen (Home Contents) | – | bewusst weggelassen (ein Haushalt) |
@@ -279,7 +279,7 @@ Habgut gehört zur Familie mit Champion **Wiederwert** (Entscheidung des Inhaber
 noch Soll, Vorlagen-Blatt, Rezept-Qualität und Fehler; keine großen Umbauten an Sammlung, Verlauf oder Sicherung,
 die später der Familien-Baustein ersetzt.
 
-1. Bau-Lauf Runde 5, sobald das Mac-Signal kommt (nach Wiederwert, Rotstift, GainPlate); Bildschirmfotos prüfen.
+1. Runde 6 (Messlatte Nr. 37, offener Zustand bleibt überall offen) mit dem nächsten geplanten Bau prüfen; Bildschirmfotos ansehen.
 2. Beispiel-Einträge mit echten Fotos (selbst erzeugt oder frei nutzbar) statt gezeichneter Symbole (Muster aus der Wiederwert-Prüfung).
 3. Schwebender Knopf im Raum ausgeblendet (`.hidesShellScanButton()`), mit Runde 5 gebaut.
 4. Rezept-Qualität: Freigabe-Lauf mit Testfotos (Sperrfehler 1–5) und Direktvergleich mit ChatGPT (Nr. 24), sobald OpenAI-Läufe freigegeben sind.
@@ -292,6 +292,7 @@ die später der Familien-Baustein ersetzt.
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 1 | 2026-11-28 | 80 (nur Code) | Erste Fassung gebaut: alle Pflicht- und Vorsprungpunkte angelegt |
 | 2 | 2026-11-28 | offen | Beweis „zweites Gerät“ als Test; kein Urteil über die Versicherungssumme, keine pauschale Frist, Faustregel und Wohnfläche gestrichen; heutiger Wert, Kaufpreis und Beleg getrennt; Wertsachen nach Art; Einlesen bringt Berichtigungen mit |
+| 6 | 2026-11-29 | offen | Messlatte Nr. 37: Ein Wert ist nur bestätigt, wenn er vom Nutzer stammt. Unsichere KI-Schätzungen heißen überall „KI-Schätzung, unsicher“ (Eintrag, Tabelle, PDF); Summe, Raum, Versicherung, Schadensliste und PDF zeigen dieselbe Zeile „Noch offen: … ohne Wert, … unsicher geschätzt“; Wertsache nur auf KI-Hinweis heißt „Wertsache? (KI-Hinweis)“. Fester Testfall `testOpenEstimateStaysOpenEverywhere` (bestätigen und zurücknehmen). Kein eigener Bau |
 | 5 | 2026-11-28 | offen | Mehrere Fotos je Gegenstand (auch in Sicherung und PDF), Bericht einstellbar; Bau erst nach Wiederwert (Vorgabe Mac-Reihenfolge). Abdeckung etwa 85 % |
 | 4 | 2026-11-28 | offen | Serienaufnahme, Blättern, Duplizieren, Einzel-PDF, stille Sicherung; Übersicht hing (Schrift-Verkleinerung im Summenblock), behoben. Abdeckung Vorlagen-Blatt etwa 75 % |
 | 3 | 2026-11-28 | offen | Vorlagen-Blatt; Suche und Filter über alle Gegenstände, Garantie-Erinnerung und „Garantie endet bald“, Auswertung nach Warengruppe, Händler aus dem Beleg |
