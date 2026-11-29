@@ -57,7 +57,9 @@ struct FoodLookupSection: View {
                             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
         } header: {
             Text(T("food.title"))
@@ -91,7 +93,7 @@ struct FoodLookupSection: View {
         if OpenFoodFacts.isValidBarcode(q) { await lookup(q); return }
         state = .loading
         do {
-            results = try await OpenFoodFacts.search(q, language: language)
+            results = try await OpenFoodFacts.search(q, language: language, region: Locale.current.region?.identifier)
             state = results.isEmpty ? .empty : .idle
         } catch {
             results = []

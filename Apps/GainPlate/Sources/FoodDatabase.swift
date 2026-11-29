@@ -43,16 +43,33 @@ enum OpenFoodFacts {
         return URL(string: "https://world.openfoodfacts.org/api/v2/product/\(code).json?fields=\(fields)")
     }
 
-    static func searchURL(query: String) -> URL? {
+    /// Länder-Seite von Open Food Facts (z. B. „de“): nur Produkte, die dort verkauft werden. Unbekannt → weltweit.
+    static func host(region: String?) -> String {
+        let known: Set<String> = ["de", "at", "ch", "fr", "it", "es", "nl", "be", "pl", "us", "ca", "au", "mx", "br", "in", "jp"]
+        let r = (region ?? "").lowercased()
+        if r == "gb" { return "uk.openfoodfacts.org" }
+        return known.contains(r) ? "\(r).openfoodfacts.org" : "world.openfoodfacts.org"
+    }
+
+    /// Suche im eigenen Land, beliebte Produkte zuerst (meist gescannt), damit „Skyr“ Skyr findet und nicht Ähnliches.
+    static func searchURL(query: String, region: String? = nil) -> URL? {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard q.count >= 2 else { return nil }
-        var c = URLComponents(string: "https://world.openfoodfacts.org/cgi/search.pl")
+        var c = URLComponents(string: "https://\(host(region: region))/cgi/search.pl")
         c?.queryItems = [
             .init(name: "search_terms", value: q), .init(name: "search_simple", value: "1"),
             .init(name: "action", value: "process"), .init(name: "json", value: "1"),
+            .init(name: "sort_by", value: "unique_scans_n"),
             .init(name: "page_size", value: "25"), .init(name: "fields", value: fields)
         ]
         return c?.url
+    }
+
+    /// Treffer, deren Name das Suchwort enthält, kommen nach vorn (Reihenfolge sonst wie geliefert).
+    static func rank(_ products: [FoodProduct], query: String) -> [FoodProduct] {
+        let words = query.lowercased().split(separator: " ").map(String.init)
+        func hits(_ p: FoodProduct) -> Bool { words.allSatisfy { p.name.lowercased().contains($0) || p.brand.lowercased().contains($0) } }
+        return products.filter(hits) + products.filter { !hits($0) }
     }
 
     /// GTIN-8, UPC-A (12), EAN-13 und GTIN-14 mit gültiger Prüfziffer.
@@ -141,8 +158,8 @@ enum OpenFoodFacts {
         return product
     }
 
-    static func search(_ query: String, language: String) async throws -> [FoodProduct] {
-        guard let url = searchURL(query: query) else { return [] }
-        return parseSearchResponse(try await fetch(url), language: language)
+    static func search(_ query: String, language: String, region: String?) async throws -> [FoodProduct] {
+        guard let url = searchURL(query: query, region: region) else { return [] }
+        return rank(parseSearchResponse(try await fetch(url), language: language), query: query)
     }
 }

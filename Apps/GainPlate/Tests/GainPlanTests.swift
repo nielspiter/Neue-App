@@ -266,4 +266,14 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(list.map(\.id), ["1", "3"])
         XCTAssertEqual(list.last?.kcal100, 370)
     }
+
+    func testSearchUsesOwnCountryAndRanksNameMatchesFirst() {
+        XCTAssertEqual(OpenFoodFacts.host(region: "DE"), "de.openfoodfacts.org")
+        XCTAssertEqual(OpenFoodFacts.host(region: "GB"), "uk.openfoodfacts.org")
+        XCTAssertEqual(OpenFoodFacts.host(region: "ZZ"), "world.openfoodfacts.org")
+        XCTAssertNil(OpenFoodFacts.searchURL(query: " a "))
+        let a = FoodProduct(id: "1", name: "Fromage blanc", brand: "X", kcal100: 80, protein100: 7, carbs100: 4, fat100: 3, servingGrams: nil)
+        let b = FoodProduct(id: "2", name: "Skyr Natur", brand: "Y", kcal100: 63, protein100: 11, carbs100: 4, fat100: 0, servingGrams: nil)
+        XCTAssertEqual(OpenFoodFacts.rank([a, b], query: "skyr").map(\.id), ["2", "1"])
+    }
 }
