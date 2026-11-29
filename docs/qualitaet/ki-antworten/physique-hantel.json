@@ -1,0 +1,25 @@
+{
+ "foto": {
+  "title": "File:Sporty girl posing in gym on weigh rack.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sporty_girl_posing_in_gym_on_weigh_rack.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Sporty_girl_posing_in_gym_on_weigh_rack.jpg/1280px-Sporty_girl_posing_in_gym_on_weigh_rack.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "usable": false,
+  "issue": "pose_unclear",
+  "body_fat": {
+   "low": 0,
+   "high": 0
+  },
+  "confidence": "low",
+  "summary": "",
+  "regions": [],
+  "strengths": [],
+  "focus": [],
+  "posture": "",
+  "change_vs_previous": "",
+  "wellbeing_flag": false,
+  "note": "Die Person ist nur teilweise und in einer ungünstigen Pose sichtbar; außerdem ist der Körper durch die Vorbeugung und den Bildausschnitt nicht gut beurteilbar. Bitte ein frontales Foto in entspannter Haltung, plus optional Seiten- und Rückenfoto, bei gutem Licht und enger Kleidung hochladen."
+ }
+}

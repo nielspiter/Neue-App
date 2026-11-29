@@ -41,5 +41,74 @@
    "page": "https://commons.wikimedia.org/wiki/File:Staff_Sgt._Christian_Bagge_runs_with_President_Bush_on_the_South_Lawn_of_the_White_House.jpg"
   }
  ],
- "demo-unkraut": []
+ "demo-unkraut": [],
+ "demo-moos2": [
+  {
+   "datei": "demo-moos2-1.jpg",
+   "title": "File:Dreer's wholesale price list autumn edition September to December 1900 (16257284948).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Dreer%27s_wholesale_price_list_autumn_edition_September_to_December_1900_%2816257284948%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "Public domain",
+   "author": "Henry A. Dreer (Firm); Henry G. Gilbert Nursery and Seed Trade Catalog Collection.",
+   "page": "https://commons.wikimedia.org/wiki/File:Dreer%27s_wholesale_price_list_autumn_edition_September_to_December_1900_(16257284948).jpg"
+  },
+  {
+   "datei": "demo-moos2-2.jpg",
+   "title": "File:Everything for the garden (16203377840).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Everything_for_the_garden_%2816203377840%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "Public domain",
+   "author": "Henry G. Gilbert Nursery and Seed Trade Catalog Collection.; Peter Henderson &amp; Co.",
+   "page": "https://commons.wikimedia.org/wiki/File:Everything_for_the_garden_(16203377840).jpg"
+  },
+  {
+   "datei": "demo-moos2-3.jpg",
+   "title": "File:Everything for the garden (16647027347).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Everything_for_the_garden_%2816647027347%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "Public domain",
+   "author": "Henry G. Gilbert Nursery and Seed Trade Catalog Collection.; Peter Henderson &amp; Co.",
+   "page": "https://commons.wikimedia.org/wiki/File:Everything_for_the_garden_(16647027347).jpg"
+  },
+  {
+   "datei": "demo-moos2-4.jpg",
+   "title": "File:Garden and farm seeds (16371816082).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Garden_and_farm_seeds_%2816371816082%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "Public domain",
+   "author": "A. Currie &amp; Company.; Henry G. Gilbert Nursery and Seed Trade Catalog Collection.",
+   "page": "https://commons.wikimedia.org/wiki/File:Garden_and_farm_seeds_(16371816082).jpg"
+  },
+  {
+   "datei": "demo-moos2-5.jpg",
+   "title": "File:Everything for the garden (16204897459).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Everything_for_the_garden_%2816204897459%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "Public domain",
+   "author": "Henry G. Gilbert Nursery and Seed Trade Catalog Collection.; Peter Henderson &amp; Co.",
+   "page": "https://commons.wikimedia.org/wiki/File:Everything_for_the_garden_(16204897459).jpg"
+  },
+  {
+   "datei": "demo-moos2-6.jpg",
+   "title": "File:Frances (Appleton) Longfellow to Emmeline (Austin) Wadsworth, 7 July 1839 (c81b1e4a-7b57-40fc-8f34-e467680f28f2).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Frances_%28Appleton%29_Longfellow_to_Emmeline_%28Austin%29_Wadsworth%2C_7_July_1839_%28c81b1e4a-7b57-40fc-8f34-e467680f28f2%29.jpg/1920px-Frances_%28Appleton%29_Longfellow_to_Emmeline_%28Austin%29_Wadsworth%2C_7_July_1839_%28c81b1e4a-7b57-40fc-8f34-e467680f28f2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "Fanny (Appleton) Longfellow (1817-1861)",
+   "page": "https://commons.wikimedia.org/wiki/File:Frances_(Appleton)_Longfellow_to_Emmeline_(Austin)_Wadsworth,_7_July_1839_(c81b1e4a-7b57-40fc-8f34-e467680f28f2).jpg"
+  }
+ ],
+ "demo-klee": [
+  {
+   "datei": "demo-klee-1.jpg",
+   "title": "File:White clover 2 2013-05-28-16.41 (8892716377).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/White_clover_2_2013-05-28-16.41_%288892716377%29.jpg/1920px-White_clover_2_2013-05-28-16.41_%288892716377%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/54563451@N08\">USGS Bee Inventory and Monitoring Lab</a> from Beltsville, Maryland, USA",
+   "page": "https://commons.wikimedia.org/wiki/File:White_clover_2_2013-05-28-16.41_(8892716377).jpg"
+  },
+  {
+   "datei": "demo-klee-2.jpg",
+   "title": "File:Garden and farm seeds (15750256714).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Garden_and_farm_seeds_%2815750256714%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "Public domain",
+   "author": "A. Currie &amp; Company.; Henry G. Gilbert Nursery and Seed Trade Catalog Collection.",
+   "page": "https://commons.wikimedia.org/wiki/File:Garden_and_farm_seeds_(15750256714).jpg"
+  }
+ ],
+ "demo-rasen": []
 }

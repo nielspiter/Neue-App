@@ -13,8 +13,16 @@ struct ProgressScreen: View {
     @Query(sort: \Meal.date) private var meals: [Meal]
 
     @State private var showWeight = false
+    @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
 
-    private var current: Double? { weights.last?.kg ?? planStore.plan?.startWeight }
+    private var weeklyCheck: WeeklyCheck? {
+        guard let plan = planStore.plan else { return nil }
+        return WeeklyCheck.evaluate(plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) })
+    }
+
+    private var trend: [(date: Date, kg: Double)] { WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }) }
+    /// Aktuelles Gewicht = letzter Trendwert (ruhiger als die letzte Tageszahl).
+    private var current: Double? { trend.last?.kg ?? planStore.plan?.startWeight }
     private var gained: Double {
         guard let plan = planStore.plan, let current else { return 0 }
         return current - plan.startWeight
@@ -25,6 +33,7 @@ struct ProgressScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     chartCard
+                    weeklyCard
                     stats
                     if planStore.plan != nil {
                         SectionHeader(T("progress.roadmap"))
@@ -50,6 +59,53 @@ struct ProgressScreen: View {
         }
     }
 
+    /// Wochen-Abgleich: Ziel an das echte Gewicht anpassen (nur Vorschlag, der Nutzer entscheidet).
+    @ViewBuilder private var weeklyCard: some View {
+        if planStore.plan != nil {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(T("weekly.title"), systemImage: "arrow.triangle.2.circlepath")
+                        .font(theme.font(.headline, weight: .bold))
+                    if let check = weeklyCheck {
+                        Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
+                            .font(theme.font(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                        if WeeklyCheck.isDue(lastHandled: weeklyHandled) {
+                            switch check.kind {
+                            case .keep:
+                                Text(T("weekly.keep", check.newTarget.whole)).font(theme.font(.subheadline, weight: .semibold))
+                            case .raise, .lower:
+                                Text(check.kind == .raise
+                                     ? T("weekly.raise", abs(check.deltaKcal).whole, check.newTarget.whole)
+                                     : T("weekly.lower", abs(check.deltaKcal).whole, check.newTarget.whole))
+                                    .font(theme.font(.subheadline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                HStack {
+                                    Button(T("weekly.apply")) {
+                                        if let plan = planStore.plan { planStore.plan = check.applied(to: plan) }
+                                        weeklyHandled = Date().timeIntervalSince1970
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .tint(theme.accent)
+                                    Button(T("weekly.later")) { weeklyHandled = Date().timeIntervalSince1970 }
+                                        .buttonStyle(.bordered)
+                                }
+                            }
+                        } else {
+                            Text(T("weekly.done")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        }
+                        SourceNote(.calculated, source: T("weekly.source"))
+                    } else {
+                        Text(T("weekly.need")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+
+    private func signed(_ value: Double) -> String { (value >= 0 ? "+" : "") + value.formatted(.number.precision(.fractionLength(0...2))) }
+
     private var chartCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
@@ -67,12 +123,17 @@ struct ProgressScreen: View {
                 }
                 if weights.count >= 2 || planStore.plan != nil {
                     Chart {
+                        // Wie bei MacroFactor: Tageswerte als kleine Punkte, der ruhige Trend als Linie.
                         ForEach(weights) { entry in
-                            LineMark(x: .value("Datum", entry.date), y: .value("kg", entry.kg), series: .value("s", "weight"))
-                                .foregroundStyle(theme.accent)
-                                .interpolationMethod(.catmullRom)
                             PointMark(x: .value("Datum", entry.date), y: .value("kg", entry.kg))
+                                .foregroundStyle(theme.accent.opacity(0.45))
+                                .symbolSize(28)
+                        }
+                        ForEach(Array(trend.enumerated()), id: \.offset) { _, point in
+                            LineMark(x: .value("Datum", point.date), y: .value("kg", point.kg), series: .value("s", "trend"))
                                 .foregroundStyle(theme.accent)
+                                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .interpolationMethod(.catmullRom)
                         }
                         if let plan = planStore.plan {
                             RuleMark(y: .value(T("progress.target"), plan.targetWeight))

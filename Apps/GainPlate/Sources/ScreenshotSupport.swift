@@ -22,17 +22,17 @@ enum ScreenshotSupport {
         )
         planStore.plan = plan
         let calendar = Calendar.current
-        let samples: [(Int, Int, String, Double, Double)] = [
-            (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22),
-            (0, 13, "Hähnchen mit Reis und Brokkoli", 720, 52),
-            (0, 16, "Skyr mit Beeren", 260, 24)
+        let samples: [(Int, Int, String, Double, Double, String)] = [
+            (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats"),
+            (0, 13, "Hähnchen mit Reis und Brokkoli", 720, 52, "demo-chicken"),
+            (0, 16, "Skyr mit Beeren", 260, 24, "demo-skyr")
         ]
         for dayOffset in 0..<6 {
             for sample in samples {
                 guard dayOffset > 0 || sample.0 == 0 else { continue }
                 let day = calendar.date(byAdding: .day, value: -dayOffset, to: .now) ?? .now
                 let date = calendar.date(bySettingHour: sample.1, minute: 15, second: 0, of: day) ?? day
-                context.insert(Meal(date: date, name: sample.2, kcal: sample.3, protein: sample.4, carbs: sample.3 * 0.12, fat: sample.3 * 0.03, confidence: "high"))
+                context.insert(Meal(date: date, name: sample.2, kcal: sample.3, protein: sample.4, carbs: sample.3 * 0.12, fat: sample.3 * 0.03, confidence: "high", photo: demoPhoto(sample.5)))
             }
         }
         for week in 0..<5 {
@@ -42,5 +42,11 @@ enum ScreenshotSupport {
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: plan)
         badges.justUnlocked = nil
+    }
+
+    /// Echte Beispielfotos (frei nutzbar, Quelle in `Resources/DemoPhotos/QUELLEN.md`), falls im Paket vorhanden.
+    private static func demoPhoto(_ name: String) -> Data? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
+        return try? Data(contentsOf: url)
     }
 }
