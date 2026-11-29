@@ -25,6 +25,13 @@ def app_range(kcal, confidence, mixed):
     return kcal * (1 - s), kcal * (1 + s + (MIXED_EXTRA_HIGH if mixed else 0))
 
 
+def shown(confidence, mixed):
+    """Angezeigte Stufe wie MealEstimate.shown: gemischte Gerichte eine Stufe tiefer."""
+    if not mixed:
+        return confidence
+    return "medium" if confidence == "high" else "low"
+
+
 def stored_answers(path):
     """--nachrechnen: gespeicherte Antworten des letzten Laufs neu bewerten (kein KI-Aufruf, keine Kosten)."""
     old = {r["id"]: r for r in json.loads(Path(path).read_text(encoding="utf-8"))["faelle_einzeln"] if "geschaetzt" in r}
@@ -65,7 +72,7 @@ def main():
             "hidden_fat": res.get("hidden_fat"),
             "abweichung": round((kcal - case["kcal"]) / case["kcal"], 3),
             "spanne": [round(lo), round(hi)], "in_spanne": lo <= case["kcal"] <= hi,
-            "sicherheit": conf, "gemischt": mixed,
+            "sicherheit": conf, "gemischt": mixed, "angezeigt": shown(conf, mixed),
             "eiweiss_wahr": case.get("protein_g"), "eiweiss_geschaetzt": total.get("protein_g"),
             "sekunden": round(secs, 1),
         })
@@ -118,7 +125,7 @@ def main():
     for r in rows:
         if "geschaetzt" in r:
             md.append(f"| {r['id']} | {r['satz']} | {r['wahr']} | {r['geschaetzt']} | {r['spanne'][0]}–{r['spanne'][1]} | +{r['fett_antwort']} | "
-                      f"{r['spanne_mit_fett'][0]}–{r['spanne_mit_fett'][1]} | {r['sicherheit']} | "
+                      f"{r['spanne_mit_fett'][0]}–{r['spanne_mit_fett'][1]} | {r['angezeigt']} (KI: {r['sicherheit']}) | "
                       f"{'ja' if r['in_spanne'] else 'nein'} / {'ja' if r['in_spanne_mit_fett'] else 'nein'} |")
         else:
             md.append(f"| {r['id']} | {r['satz']} | {r['wahr']} | Fehler | | | | | nein |")
