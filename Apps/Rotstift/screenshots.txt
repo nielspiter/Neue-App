@@ -4,7 +4,7 @@
 3-heute -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4b-aufgaben -shotStage 2 -seedDemo YES -shotScan YES -shotFocus tasks
+4b-aufgaben -shotStage 2 -seedDemo YES -shotScan YES -shotFocus tasks -shotExpand YES
 4c-text -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotFocus text
 4d-fragnach -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAsk YES -shotFocus answer
 4f-fuerskind -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
@@ -15,6 +15,8 @@
 6c-uebungsblatt -shotStage 2 -seedDemo YES -startTab progress -shotOpen sheet
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-heute-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+10b-lernstand-grosse-schrift -shotStage 2 -seedDemo YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
 9-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
 light

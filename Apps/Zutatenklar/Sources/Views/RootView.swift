@@ -31,6 +31,8 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            // Auf "Prüfen" steht schon die große Karte "Zutaten prüfen": kein doppelter Knopf.
+            hidesScanButtonOn: ["check"],
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)

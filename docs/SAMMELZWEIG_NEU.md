@@ -2,6 +2,14 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 29.11.2026, 10:15 Wien — EIN OFFENER ZUSTAND BLEIBT ÜBERALL OFFEN (Messlatte Nr. 37)
+
+- Unsichere, ungeklärte oder unbestätigte Ergebnisse erscheinen in keiner Folgeansicht als sicher (Zusammenfassung,
+  Teilen, PDF, Export, Verlauf, Statistik, Summe, Ziel). Alle Ansichten lesen denselben Zustand und zählen dieselbe Grundmenge.
+- Je App ein fester Testfall (bestätigt in beide Richtungen, „unklar“ in allen Ansichten). Sonst A12 höchstens „teilweise“.
+- Reine Logik, keine KI-Läufe. Mit der nächsten ohnehin geplanten Runde mitnehmen, kein eigener Bau-Lauf.
+- OpenAI-Guthaben seit 09:42 Wien leer: bis zur Freigabe im Sammelzweig keine KI-Läufe (Foto-Tests, Gegenlesen).
+
 ## 29.11.2026, 04:10 Wien — KERN-RUNDE 2032af4 (alle 27 Apps grün)
 Neu im Kern, Einzelheiten in `docs/NEUE_APP_HINZUFUEGEN.md`:
 - **Echtes Foto im Ergebnis-Bildschirmfoto:** `Resources/DemoPhotos/demo-scan.jpg` in die App legen (freies Foto, z. B. aus `qa/beispielfotos/<App>/`), dann wertet `-shotScan` dieses Foto aus statt der Farbfläche.

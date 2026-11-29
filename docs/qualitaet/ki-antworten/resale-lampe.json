@@ -22,6 +22,7 @@
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
@@ -31,21 +32,21 @@
    "kind": "Form und Lampenfassung",
    "brand": "",
    "size": "",
-   "material": "sichtbare Glasscherben und Metallfassung"
+   "material": "Optik der Scherben und Fassung"
   },
   "condition": {
    "grade": "poor",
    "flaws": [
-    "Glasschirm zerbrochen",
-    "mehrere Scherben",
-    "Gehäuse/Leuchte beschädigt"
+    "Glasschirm komplett zerbrochen",
+    "viele Scherben",
+    "Gehäuse/Fassung sichtbar beschädigt"
    ],
-   "summary": "Stark beschädigt; die Funktion wurde vom Foto nicht getestet und sollte nicht als funktionsfähig angeboten werden."
+   "summary": "Stark beschädigt; Funktion wurde vom Foto nicht getestet und sollte nicht als funktionsfähig angeboten werden."
   },
   "price": {
    "low": 0,
-   "typical": 5,
-   "high": 10,
+   "typical": 0,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
@@ -53,17 +54,17 @@
     "marketplace": "vinted",
     "low": 0,
     "typical": 0,
-    "high": 5,
+    "high": 0,
     "sell_days": 999,
-    "note": "Für Mode ungeeignet; höchstens als Bastel- oder Deko-Rest interessant."
+    "note": "Für Modeartikel ungeeignet; als Deko-/Ersatzteil kaum Nachfrage."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 0,
-    "typical": 5,
-    "high": 10,
+    "typical": 0,
+    "high": 5,
     "sell_days": 30,
-    "note": "Am ehesten lokal als defekt oder für Ersatzteile verkäuflich."
+    "note": "Am ehesten lokal als defekt oder für Ersatzteile."
    },
    {
     "marketplace": "ebay",
@@ -71,27 +72,28 @@
     "typical": 5,
     "high": 10,
     "sell_days": 45,
-    "note": "Nur sinnvoll als defektes Ersatzteil oder Bastlerobjekt."
+    "note": "Nur als defekt/Ersatzteil interessant, Versand wegen Bruchgefahr schwierig."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
    "title": "Deckenleuchte defekt, Glas zerbrochen",
-   "description": "Deckenleuchte mit stark beschädigtem Glasschirm. Mehrere Scherben und sichtbare Bruchstellen vorhanden. Verkauf als defekt bzw. für Ersatzteile. Privatverkauf.",
+   "description": "Deckenleuchte mit stark beschädigtem Glasschirm. Viele Scherben und sichtbare Bruchstellen, daher nur als defekt oder für Ersatzteile geeignet. Funktion wurde vom Foto nicht getestet. Privatverkauf.",
    "hashtags": [
-    "Deckenleuchte",
+    "deckenleuchte",
+    "lampe",
     "defekt",
-    "Ersatzteile",
-    "Bastler",
-    "Lampe"
+    "ersatzteile",
+    "glasbruch"
    ]
   },
   "tips": [
-   "Alle Bruchstellen und den Lieferumfang klar fotografieren.",
-   "Nur als defekt/Ersatzteil anbieten, nicht als funktionstüchtig.",
-   "Wenn vorhanden, Fassung und Maße separat angeben."
+   "Scherben sicher entfernen und nur die verwertbaren Teile separat fotografieren.",
+   "Falls vorhanden, Hersteller- oder Typenschild zeigen.",
+   "Als Ersatzteilspender statt als komplette Lampe einstellen."
   ],
   "search_query": "Deckenleuchte defekt",
-  "note": "Der genaue Typ und die Funktion sind auf dem Foto nicht sicher erkennbar."
+  "note": "Nur als defektes Ersatzteilobjekt sinnvoll; Funktion nicht geprüft.",
+  "price_source": "model"
  }
 }

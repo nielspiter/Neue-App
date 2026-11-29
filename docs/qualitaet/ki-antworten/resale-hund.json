@@ -8,7 +8,7 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "Steinskulptur Hund",
+   "title": "Steinskulptur",
    "brand": "",
    "category": "Skulptur",
    "size": "",
@@ -22,30 +22,30 @@
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Die Steinskulptur ist dekorativ, aber ohne erkennbaren Künstler oder Herkunftsnachweis nur lokal interessant; das Gewicht und der Transport drücken den Preis.",
+  "price_reason": "Eine dekorative Steinskulptur ohne erkennbare Signatur oder Künstlerangabe hat privat meist nur lokalen Sammler- oder Deko-Wert; das Gewicht drückt den Preis beim Verkauf zusätzlich.",
   "evidence": {
-   "kind": "Form und Material der Skulptur",
+   "kind": "Form und Material des Objekts",
    "brand": "",
    "size": "",
-   "material": "Oberfläche und Steinoptik"
+   "material": "optisch"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "Witterungsspuren",
-    "Verschmutzung am Sockel",
-    "leichte Verfärbungen"
+    "leichte Verschmutzung/Verwitterung",
+    "mögliche Witterungsspuren an der Oberfläche"
    ],
-   "summary": "Gebrauchter Zustand mit sichtbaren Witterungsspuren; die Funktion ist bei einer Skulptur nicht relevant."
+   "summary": "Gebraucht mit sichtbarer Witterung und etwas Schmutz, sonst stabil wirkend."
   },
   "price": {
-   "low": 30,
-   "typical": 80,
-   "high": 150,
+   "low": 40,
+   "typical": 90,
+   "high": 180,
    "currency": "EUR"
   },
   "markets": [
@@ -55,43 +55,44 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für schwere Deko/Skulpturen kaum geeignet."
+    "note": "Für schwere Deko-/Gartenobjekte kaum geeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 30,
-    "typical": 80,
-    "high": 150,
-    "sell_days": 45,
+    "low": 40,
+    "typical": 90,
+    "high": 180,
+    "sell_days": 30,
     "note": "Am besten lokal wegen Gewicht und Abholung."
    },
    {
     "marketplace": "ebay",
-    "low": 20,
-    "typical": 70,
-    "high": 140,
-    "sell_days": 60,
-    "note": "Bundesweit möglich, aber Versand ist aufwendig."
+    "low": 30,
+    "typical": 80,
+    "high": 160,
+    "sell_days": 45,
+    "note": "Nur sinnvoll, wenn Abholung oder sehr gute Verpackung möglich ist."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Steinskulptur Tierfigur aus Stein",
-   "description": "Dekorative Skulptur aus Stein mit Tiermotiv. Gebraucht mit sichtbaren Witterungsspuren und Verschmutzung am Sockel. Privatverkauf. Abholung wegen Gewicht sinnvoll.",
+   "title": "Steinskulptur Gartenfigur",
+   "description": "Dekorative Steinskulptur für Garten oder Außenbereich. Der Zustand ist gebraucht mit sichtbarer Witterung und etwas Verschmutzung. Die Oberfläche zeigt alters- bzw. wetterbedingte Spuren. Privatverkauf.",
    "hashtags": [
-    "Skulptur",
-    "Steinfigur",
-    "Gartendeko",
-    "Tiermotiv",
-    "Deko"
+    "Steinskulptur",
+    "Gartenfigur",
+    "Deko",
+    "Stein",
+    "Außenbereich"
    ]
   },
   "tips": [
-   "Mit Maßangaben und Gewicht einstellen, damit Käufer den Transport einschätzen können.",
-   "Die Skulptur vor dem Fotografieren reinigen, das verbessert den Eindruck deutlich.",
-   "Am besten als Abholung anbieten, das erhöht die Verkaufschancen."
+   "Mit Maßangaben und Gewicht einstellen, damit Käufer die Abholung besser planen können.",
+   "Die Skulptur vor dem Fotografieren reinigen und mehrere Detailfotos der Oberfläche zeigen.",
+   "Nur lokal anbieten oder Lieferung gegen Aufpreis erwähnen, da das Objekt schwer ist."
   ],
-  "search_query": "Steinskulptur Tierfigur",
-  "note": ""
+  "search_query": "Steinskulptur Gartenfigur",
+  "note": "Ohne Künstler- oder Signaturhinweis ist der Wert nur lokal und dekorativ einschätzbar.",
+  "price_source": "unclear"
  }
 }
