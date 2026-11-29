@@ -25,6 +25,11 @@ xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 # Abwarten, bis sie gekommen und wieder verschwunden ist, damit sie auf keinem Foto den oberen Rand verdeckt.
 sleep "${SHOT_SETTLE_SECONDS:-25}"
 
+# Die Meldung kommt manchmal erst später. Darum jedes Foto prüfen (Texterkennung im oberen Rand)
+# und neu aufnehmen, wenn sie darauf liegt. Lässt sich der Prüfer nicht bauen, geht es ohne ihn weiter.
+BANNER_CHECK="$RUNNER_TEMP/banner_check"
+[ -x "$BANNER_CHECK" ] || swiftc -O "$ROOT/scripts/banner_check.swift" -o "$BANNER_CHECK" 2>/dev/null || BANNER_CHECK=""
+
 shot() {
   local name=$1; shift
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
@@ -40,6 +45,15 @@ shot() {
       if xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep -q "$BUNDLE"; then state="App läuft, Ansicht bleibt leer"; else state="App läuft nicht mehr (Absturz beim Start mit diesen Argumenten?)"; fi
       echo "::warning::Leeres Bildschirmfoto $APP-$name ($*): $state"
     fi
+  fi
+  if [ -n "$BANNER_CHECK" ]; then
+    for _ in 1 2 3; do
+      "$BANNER_CHECK" "$OUT/$APP-$name.png" || break
+      echo "Systemmeldung auf $APP-$name, nehme neu auf"
+      sleep 8
+      xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
+    done
+    if "$BANNER_CHECK" "$OUT/$APP-$name.png"; then echo "::warning::Systemmeldung liegt weiter auf $APP-$name"; fi
   fi
   echo "Foto: $APP-$name"
 }
