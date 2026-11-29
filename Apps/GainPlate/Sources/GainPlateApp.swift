@@ -40,6 +40,6 @@ struct GainPlateApp: App {
             .environment(badges)
             .environment(\.theme, Recipe.theme)
         }
-        .modelContainer(for: [Meal.self, WeightEntry.self])
+        .modelContainer(for: [Meal.self, WeightEntry.self, BodyMeasure.self])
     }
 }

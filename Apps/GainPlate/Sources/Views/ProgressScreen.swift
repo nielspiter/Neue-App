@@ -34,6 +34,7 @@ struct ProgressScreen: View {
                 VStack(alignment: .leading, spacing: 16) {
                     chartCard
                     weeklyCard
+                    MeasuresCard()
                     stats
                     if planStore.plan != nil {
                         SectionHeader(T("progress.roadmap"))

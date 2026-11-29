@@ -45,6 +45,8 @@ enum ScreenshotSupport {
             let date = calendar.date(byAdding: .day, value: -30 + week * 7, to: .now) ?? .now
             context.insert(WeightEntry(date: date, kg: 66 + Double(week) * 0.45))
         }
+        context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -28, to: .now) ?? .now, arm: 31.5, chest: 92, waist: 76, thigh: 51))
+        context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -1, to: .now) ?? .now, arm: 33, chest: 95, waist: 77, thigh: 53.5))
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: plan)
         badges.justUnlocked = nil

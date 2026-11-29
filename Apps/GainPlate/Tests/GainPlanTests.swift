@@ -204,4 +204,11 @@ final class GainPlanTests: XCTestCase {
         let easyShare = Double(plan.days.flatMap(\.dishes).filter(\.easy).count) / 28
         XCTAssertGreaterThan(easyShare, 0.5)
     }
+
+    func testMeasureChangeRoundsAndSkipsMissing() {
+        XCTAssertEqual(MeasureChange.diff(first: 31.5, last: 33.2), 1.5)
+        XCTAssertEqual(MeasureChange.diff(first: 80, last: 79.1), -1)
+        XCTAssertNil(MeasureChange.diff(first: 0, last: 33))
+        XCTAssertNil(MeasureChange.diff(first: 31, last: 0))
+    }
 }

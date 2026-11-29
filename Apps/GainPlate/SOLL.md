@@ -223,15 +223,15 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 9 | Wochenplan mit Rezepten und Einkaufsliste | **gebaut 29.11.**: 7 Tage aus fester Gericht-Liste, Portionen aufs Tagesziel, kleiner Appetit → leichte Gerichte, Einkauf zusammengerechnet zum Abhaken und Teilen, heutiges Gericht mit einem Tipp eintragen; ohne KI, nichts verlässt das iPhone; Foto `3e-wochenplan`, Tests `testWeekPlan*` |
 | 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
 | 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
-| 12 | Körpermaße und Fortschrittsfotos | offen |
+| 12 | Körpermaße und Fortschrittsfotos | teilweise: **Körpermaße gebaut 29.11.** (Oberarm, Brust, Taille, Oberschenkel, Veränderung seit erster Messung, neutral ohne rote Zahlen, nur auf dem iPhone); Fortschrittsfotos offen (Familie Körper-Verlauf, Baustein) |
 | 13 | Widget, Apple Health | offen (Health braucht den Kern) |
 | 14 | Erinnerungen (Essenszeit, Wiegen) | gebaut |
 | 15 | Export | gebaut (CSV) |
 | 16 | Serie (Flamme) | gebaut |
 
-**Abdeckung:** 11 gebaut (1–5, 7–9, 14–16), 2 teilweise (6 mit 2 von 4 Wegen, 10), 2 offen (12, 13), 1 bewusst weggelassen → (11 + 0,5 + 0,5) / 15 = **80 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
-**Größte Lücken:** Strichcode und Lebensmittel-Suche, Körpermaße und Fortschrittsfotos, Widget/Apple Health.
-**Nächster Schritt:** Körpermaße (Arm, Brust, Taille) im Fortschritt; Strichcode wartet auf eine kostenlose Produktdatenbank (Open Food Facts) und gehört in den Familien-Baustein.
+**Abdeckung:** 11 gebaut (1–5, 7–9, 14–16), 3 teilweise (6 mit 2 von 4 Wegen, 10, 12), 1 offen (13), 1 bewusst weggelassen → (11 + 1,5) / 15 = **83 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
+**Größte Lücken:** Strichcode und Lebensmittel-Suche, Widget/Apple Health, Fortschrittsfotos.
+**Nächster Schritt:** Kern-Wünsche Widget/Apple Health und Strichcode (Open Food Facts, Familien-Baustein); in der App bis dahin Feinschliff nach Prüfer und Astra.
 
 **Weggelassene Nachteile:** Bezahlseite vor dem ersten Ergebnis, Jahresabo ohne Test, US-Einheiten, Werbung, Abnehm-Sprache,
 scheingenaue Einzelzahl.
