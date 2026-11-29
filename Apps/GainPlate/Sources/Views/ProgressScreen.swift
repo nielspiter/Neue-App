@@ -30,11 +30,12 @@ struct ProgressScreen: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     chartCard
                     weeklyCard
-                    MeasuresCard()
+                    MeasuresCard().id("measures")
                     stats
                     if planStore.plan != nil {
                         SectionHeader(T("progress.roadmap"))
@@ -45,6 +46,13 @@ struct ProgressScreen: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
+            }
+            .onAppear {
+                // Nur für Bildschirmfotos (`-scrollTo measures`).
+                if let target = ScreenshotSupport.scrollTarget {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
+                }
+            }
             }
             .screenBackground()
             .navigationTitle(T("tab.progress"))
