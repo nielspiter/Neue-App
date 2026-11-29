@@ -217,3 +217,5 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
   im ersten Schritt weglassen.
 - **Übertrag:** Dieselbe Frage stellt sich bei Kartenwert, Fundwert, Habgut und Handfest (Kosten): Zahlen aus festen
   Tabellen oder vom Modell müssen an nachgeschlagenen echten Werten geprüft werden, bevor sie als Preis auftreten.
+
+- 29.11. 14:20 UTC: Inhaber hat entschieden: Wiederwert zeigt den Preis als grobe Orientierung mit Link zu verkauften Artikeln (Karte, Wahl 1). Kein eBay-Datenzugang, Preis bleibt im ersten Schritt.
