@@ -152,6 +152,8 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Rotstift (zweites Nachsehen, `90a77a06`, **Fassung 3.2**) | keine | **89,3** (vorher 88,3); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | A17 erfüllt; Gerätetest Schwärzen, Rechtsfrage Kinderdaten, Freigabetest offen |
 | Grünteller (drittes Nachsehen, `81dfa889`, **Fassung 3.2**) | keine | **81,2** (vorher 80,2); Produkt 30 von 34, Genauigkeit 4 von 8 | ja | ja | A17 erfüllt; kein gültiger Lauf; größte Schrift |
 | Wiederwert (zweites Nachsehen, `30255628`, **Fassung 3.2**) | keine | **85,2** (vorher 84,3); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | A17 erfüllt; Teil mit unbestätigtem Preis zählt als „Inserat fertig“ (Nr. 37); Freigabe-Lauf und iPhone-Test offen; nicht einreichbar |
+| Zutatenklar (zweite Prüfung, `65e15551`, **Fassung 3.2**) | keine | **83,2** (vorher 76,8 nach 3.0); Produkt 28 von 34, Genauigkeit 6 von 8 | ja (3 alt) | ja | nur Entwicklungs-Satz mit 11 Fällen, „Ganze Liste gelesen“ hängt am Lesen der KI; Nachfragen ungetestet; Teilen und Einkaufsliste ohne Bild |
+| GainPlate (Nachtrag, `7a93e96f`, **Fassung 3.2**) | keine | **91,5** (vorher 90,2); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Widget und Health erst am Gerät; Freigabetest, iPhone-Test, Rechtsfrage 18+; nicht einreichbar |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
