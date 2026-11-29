@@ -41,7 +41,7 @@ struct CorrectionDetailView: View {
                             if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
                                 StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
                             }
-                            Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(T("result.disclaimer")).font(.system(.caption)).foregroundStyle(Color.subtleText)
                         }
                         .padding(.horizontal, 20)
                         .padding(.bottom, 24)
@@ -91,11 +91,12 @@ struct CorrectionDetailView: View {
                     Text(correction.topic.isEmpty ? correction.subject.title : correction.topic)
                         .font(theme.heading(.title3))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(T("detail.meta", correction.createdAt.shortDay, correction.pointsAwarded.points, correction.pointsMax.points))
-                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(correction.isSettled ? T("detail.meta", correction.createdAt.shortDay, correction.pointsAwarded.points, correction.pointsMax.points)
+                         : correction.createdAt.shortDay + " · " + T("state.open.read"))
+                        .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                     if Learner.active.count > 1 {
                         Label(correction.learner.title, systemImage: correction.learner.symbol)
-                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                            .font(.system(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
                     }
                 }
                 Spacer(minLength: 0)
@@ -153,7 +154,7 @@ struct CorrectionDetailView: View {
     private func practice(_ analysis: CorrectionAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(T("detail.practice"), trailing: "\(correction.practiceDone.count)/\(analysis.practice.count)")
-            Text(T("detail.practice.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            Text(T("detail.practice.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
             ForEach(Array(analysis.practice.enumerated()), id: \.offset) { index, item in
                 PracticeCard(index: index, item: item, isDone: correction.practiceDone.contains(index)) {
                     mark {
@@ -174,7 +175,7 @@ struct CorrectionDetailView: View {
             }
             .pickerStyle(.segmented)
             if audience == .adult {
-                Text(T("result.tasks.edit")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("result.tasks.edit")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
             }
             ForEach(analysis.tasks.indices, id: \.self) { index in
                 TaskCard(task: taskBinding(analysis, index), audience: audience, maxEditable: !analysis.pointsPrinted)

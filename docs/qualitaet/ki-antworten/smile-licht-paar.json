@@ -1,0 +1,43 @@
+{
+ "foto": {
+  "title": "File:Closeup of woman smiling (48546099182).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Closeup_of_woman_smiling_(48546099182).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Closeup_of_woman_smiling_%2848546099182%29.jpg/1280px-Closeup_of_woman_smiling_%2848546099182%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "assessable": true,
+  "teeth_visible": "partial",
+  "photo": {
+   "lighting": "too_warm",
+   "white_reference": "none",
+   "angle_ok": true,
+   "tip": "Nimm das nächste Foto bei neutralem Tageslicht von vorn auf, ohne warmes Innenlicht."
+  },
+  "shade": {
+   "nearest": "A2",
+   "lighter_bound": "B2",
+   "darker_bound": "A3",
+   "tone": "yellowish",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [
+   "Für einen genaueren Vergleich: bei Tageslicht und ohne Blitz fotografieren.",
+   "Die oberen Frontzähne etwas breiter zeigen, damit die mittleren Schneidezähne besser sichtbar sind.",
+   "Falls du einen Weißabgleich machen willst, halte ein weißes Blatt neben die Wange."
+  ],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Die Aufnahme ist warm beleuchtet und zeigt die Frontzähne nur teilweise."
+ }
+}

@@ -122,10 +122,10 @@
 "seed.breakfast2" = "Greek yoghurt with walnuts";
 "seed.lunch" = "Salmon with broccoli and herb butter";
 "seed.lunch2" = "Bunless burger with salad";
-"seed.lunch3" = "Chicken Caesar salad";
+"seed.lunch3" = "Grilled chicken thighs";
 "seed.dinner" = "Courgette noodles with bolognese";
 "seed.dinner2" = "Cauliflower crust pizza";
-"seed.dinner3" = "Chicken curry with cauliflower rice";
+"seed.dinner3" = "Tofu stir-fry with broccoli and cauliflower";
 
 /* Traffic light */
 "light.green" = "Fits your budget";

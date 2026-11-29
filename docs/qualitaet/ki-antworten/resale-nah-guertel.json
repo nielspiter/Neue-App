@@ -1,0 +1,98 @@
+{
+ "foto": {
+  "title": "File:Germany Belt-and-Buckle-01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Germany_Belt-and-Buckle-01.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Germany_Belt-and-Buckle-01.jpg/1280px-Germany_Belt-and-Buckle-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Gürtel",
+   "brand": "",
+   "category": "Gürtel",
+   "size": "",
+   "color": "Schwarz",
+   "material": "vermutlich Leder",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "item_group": "small_accessory",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Unmarkierte Ledergürtel ohne sichtbare Marke erzielen gebraucht meist nur einen kleinen Betrag; die unterschiedlichen Schnallen erhöhen den Wert kaum.",
+  "evidence": {
+   "kind": "Form und Schnallen",
+   "brand": "",
+   "size": "",
+   "material": "Optik der Oberfläche"
+  },
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "leichte Gebrauchsspuren an den Schnallen",
+    "keine Marke sichtbar"
+   ],
+   "summary": "Gebraucht, insgesamt ordentlich; die Gürtel wirken getragen, aber ohne klar erkennbare starke Schäden."
+  },
+  "price": {
+   "low": 2,
+   "typical": 3,
+   "high": 4,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 2,
+    "typical": 3,
+    "high": 4,
+    "sell_days": 14,
+    "note": "Gut für günstige Accessoires und schnelle Verkäufe."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 2,
+    "typical": 3,
+    "high": 3,
+    "sell_days": 10,
+    "note": "Lokal als Set oft interessant, aber Preisverhandlungen sind üblich."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 2,
+    "typical": 3,
+    "high": 4,
+    "sell_days": 21,
+    "note": "Für einzelne Gürtel möglich, aber ohne Marke meist weniger Nachfrage."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Gürtel Set schwarz",
+   "description": "Schwarzer Gürtel in gebrauchtem, ordentlichem Zustand. Die Schnallen zeigen leichte Gebrauchsspuren. Privatverkauf.",
+   "hashtags": [
+    "Gürtel",
+    "schwarz",
+    "Lederoptik",
+    "Accessoire",
+    "unisex"
+   ]
+  },
+  "tips": [
+   "Als Set anbieten, das erhöht die Chance auf einen Verkauf.",
+   "Die Schnallen und die gesamte Länge gut fotografieren.",
+   "Vor dem Einstellen reinigen und glatt legen."
+  ],
+  "search_query": "schwarzer Gürtel Set",
+  "note": "Die Marke ist nicht erkennbar, daher nur eine konservative Schätzung.",
+  "price_source": "table"
+ }
+}

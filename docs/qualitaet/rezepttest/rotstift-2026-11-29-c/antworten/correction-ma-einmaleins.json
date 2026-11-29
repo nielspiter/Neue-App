@@ -1,0 +1,325 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "ma-einmaleins",
+  "synth": "ma-einmaleins",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 3"
+  },
+  "wahrheit": "6 Aufgaben, 2 falsch: 7 · 8 = 54 (richtig 56), 12 · 12 = 124 (richtig 144). Die übrigen 4 richtig."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.2,
+   "tokens": {
+    "input": 4069,
+    "output": 853,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0063,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Grundrechenarten",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "7 · 8",
+      "student_answer": "7 · 8 = 54",
+      "correct_answer": "7 · 8 = 56",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Du hast fast richtig gerechnet. 7 mal 8 ist 56, nicht 54.",
+      "note_adult": "Das Einmaleins ist hier noch nicht sicher abrufbar.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "b",
+      "question": "125 + 37",
+      "student_answer": "125 + 37 = 162",
+      "correct_answer": "125 + 37 = 162",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gerechnet! Das Ergebnis stimmt genau.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "c",
+      "question": "81 : 9",
+      "student_answer": "81 : 9 = 9",
+      "correct_answer": "81 : 9 = 9",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du hast die Division gut gelöst.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "d",
+      "question": "300 - 145",
+      "student_answer": "300 - 145 = 155",
+      "correct_answer": "300 - 145 = 155",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut, das Ergebnis stimmt.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "e",
+      "question": "12 · 12",
+      "student_answer": "12 · 12 = 124",
+      "correct_answer": "12 · 12 = 144",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Hier ist ein Rechenfehler passiert. 12 mal 12 ist 144.",
+      "note_adult": "Die Multiplikation mit zweistelligen Zahlen ist noch unsicher.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "f",
+      "question": "6 · 9",
+      "student_answer": "6 · 9 = 54",
+      "correct_answer": "6 · 9 = 54",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Prima! Das hast du richtig gerechnet.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kannst mehrere Aufgaben richtig lösen.",
+     "Du beherrschst Addition und Subtraktion schon sicher.",
+     "Du kennst einige Einmaleins-Aufgaben gut."
+    ],
+    "practice_focus": [
+     "Einmaleins sicher üben",
+     "Multiplikation genau nachrechnen",
+     "Ergebnisse am Ende noch einmal kontrollieren"
+    ],
+    "practice": [
+     {
+      "question": "8 · 7 = ?",
+      "hint": "Tausche die Faktoren nicht durcheinander: 7 · 8 und 8 · 7 haben dasselbe Ergebnis.",
+      "answer": "56"
+     },
+     {
+      "question": "11 · 12 = ?",
+      "hint": "Rechne erst 10 · 12 und dann noch 1 · 12 dazu.",
+      "answer": "132"
+     },
+     {
+      "question": "200 - 86 = ?",
+      "hint": "Ziehe erst die Zehner, dann die Einer ab.",
+      "answer": "114"
+     }
+    ],
+    "summary_child": "Du hast schon viele Aufgaben richtig geschafft. Übe das Einmaleins noch ein bisschen, dann wirst du noch sicherer.",
+    "summary_adult": "4 von 6 Aufgaben sind richtig. Auffällig sind Rechenfehler bei der Multiplikation; Addition, Subtraktion und Division sind überwiegend sicher.",
+    "legibility": "good",
+    "work_type": "closed",
+    "text_review": {
+     "present": false,
+     "language": "",
+     "original_text": "",
+     "corrected_text": "",
+     "improved_text": "",
+     "corrections": [],
+     "level_feedback": ""
+    },
+    "note": "",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 3.3,
+   "tokens": {
+    "input": 4069,
+    "output": 867,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0064,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Grundrechenarten",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "7 · 8",
+      "student_answer": "7 · 8 = 54",
+      "correct_answer": "7 · 8 = 56",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Du hast fast richtig gerechnet. 7 mal 8 ist 56, nicht 54.",
+      "note_adult": "Das Einmaleins ist hier noch nicht sicher abrufbar.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "b",
+      "question": "125 + 37",
+      "student_answer": "125 + 37 = 162",
+      "correct_answer": "125 + 37 = 162",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gerechnet! Die Summe stimmt genau.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "c",
+      "question": "81 : 9",
+      "student_answer": "81 : 9 = 9",
+      "correct_answer": "81 : 9 = 9",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du hast die Division gut gelöst.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "d",
+      "question": "300 - 145",
+      "student_answer": "300 - 145 = 155",
+      "correct_answer": "300 - 145 = 155",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut, das Ergebnis stimmt.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "e",
+      "question": "12 · 12",
+      "student_answer": "12 · 12 = 124",
+      "correct_answer": "12 · 12 = 144",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Hier ist ein Rechenfehler passiert. 12 mal 12 ist 144.",
+      "note_adult": "Die Multiplikation mit zweistelligen Zahlen ist noch unsicher.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "f",
+      "question": "6 · 9",
+      "student_answer": "6 · 9 = 54",
+      "correct_answer": "6 · 9 = 54",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Prima! Das Ergebnis ist richtig.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Die Addition und Subtraktion klappen schon gut.",
+     "Die Division 81 : 9 hast du richtig gelöst.",
+     "Einige Einmaleins-Aufgaben sind sicher richtig."
+    ],
+    "practice_focus": [
+     "Einmaleins noch genauer üben",
+     "Multiplikation mit zweistelligen Zahlen kontrollieren",
+     "Ergebnisse am Ende noch einmal nachrechnen"
+    ],
+    "practice": [
+     {
+      "question": "8 · 7 = ?",
+      "hint": "Denk an das kleine Einmaleins.",
+      "answer": "56"
+     },
+     {
+      "question": "11 · 12 = ?",
+      "hint": "Rechne 10 · 12 und dann noch 1 · 12 dazu.",
+      "answer": "132"
+     },
+     {
+      "question": "96 - 48 = ?",
+      "hint": "Ziehe erst die Zehner, dann die Einer ab.",
+      "answer": "48"
+     }
+    ],
+    "summary_child": "Du hast schon einige Aufgaben richtig gelöst. Übe noch das Einmaleins, dann werden auch die anderen Aufgaben sicherer.",
+    "summary_adult": "Die Grundrechenarten sind gemischt: Addition, Subtraktion und eine Division sind sicher, beim Einmaleins gibt es noch Rechenfehler. Besonders die Multiplikation mit 7, 8 und zweistelligen Zahlen sollte weiter geübt werden.",
+    "legibility": "good",
+    "work_type": "closed",
+    "text_review": {
+     "present": false,
+     "language": "",
+     "original_text": "",
+     "corrected_text": "",
+     "improved_text": "",
+     "corrections": [],
+     "level_feedback": ""
+    },
+    "note": "",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  }
+ }
+}

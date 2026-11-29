@@ -18,11 +18,11 @@ final class HauptablaufTests: XCTestCase {
 
     /// Knöpfe in Vorrang-Reihenfolge: der erste sichtbare, der passt, wird angetippt.
     private var order: [String] {
-        (env["QA_KNOEPFE"] ?? "An Vinted übergeben|Angaben stimmen|Einverstanden|Jetzt auswerten|Auswerten|Nächstes Teil fotografieren|Erstes Teil fotografieren|Teil bewerten")
+        ((env["QA_KNOEPFE"]).flatMap { $0.isEmpty ? nil : $0 } ?? "An Vinted übergeben|Angaben stimmen|Einverstanden|Jetzt auswerten|Auswerten|Nächstes Teil fotografieren|Erstes Teil fotografieren|Teil bewerten")
             .split(separator: "|").map(String.init)
     }
     /// Nach diesem Knopf ist der Ablauf am Ziel (Übergabe an die Plattform).
-    private var finishes: [String] { (env["QA_ZIEL"] ?? "An Vinted übergeben|Angaben stimmen").split(separator: "|").map(String.init) }
+    private var finishes: [String] { ((env["QA_ZIEL"]).flatMap { $0.isEmpty ? nil : $0 } ?? "An Vinted übergeben|Angaben stimmen").split(separator: "|").map(String.init) }
     private func isFinish(_ label: String) -> Bool { finishes.contains { label.contains($0) } }
 
     func testHauptablauf() throws {
