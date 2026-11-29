@@ -3,6 +3,11 @@ name: TestFlight-Stand anzeigen
 
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/project-thread-u2jka9]
+    paths:
+      - scripts/asc_builds.py
+      - .github/workflows/asc-builds.yml
 
 jobs:
   stand:
