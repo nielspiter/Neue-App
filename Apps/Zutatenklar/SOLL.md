@@ -55,6 +55,16 @@ Stand: Sammelzweig `65e15551`, App-Code `65f6d18b` (22:09 UTC), 13 Fotos von 22:
 3. Bezahlseite sagt „10 Prüfungen waren gratis“, auch wenn noch welche übrig sind. „Passt nicht: 1 Zutaten“ ist falsches Deutsch.
 4. Rechtlich für den Inhaber vor dem Einreichen: Aussagen zu Halal und Allergenen brauchen den sichtbaren Vorbehalt (vorhanden) und eine kurze Prüfung, ob die Store-Texte nichts versprechen.
 
+### Nachsehen zur zweiten Prüfung (2026-11-30, 01:10 UTC, Sammelzweig `a0954ab9`, Fotos von 23:03 UTC)
+
+**Geprüfte Punktzahl (F3.2): 84,6 von 100** (vorher 83,2) · Teil A 31,4 (33 von 42) · Teil B 16,7 (5 von 6) · Eigenes Soll 36,5 (31 von 34). Produkt 28 von 34, Genauigkeit 5 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Einkaufsliste zum Abhaken mit „Rezepturen ändern sich: im Laden kurz auf die Packung schauen“. Teilen-Karte mit „Geprüft am 29. Nov. 2026 · Zutatentabelle Stand 2026-11“ und „Kein religiöses Urteil“. Bezahlseite „Die ersten 10 Prüfungen sind gratis“. „Passt nicht: 1 Zutat“. Nachfragen mit fester Antwort im Abfang-Test. Nr. 38: KI-Einordnung als „laut KI vermutet“, mit Test.
+
+**Berichtigung meiner zweiten Prüfung:** Ich schrieb dort, „passt“ stehe nie da. Das war falsch. Im Regal und in der Einkaufsliste trägt jedes Produkt ohne Befund ein grünes Schild „passt“, während die Gruppe darüber vorsichtig „Keine fragliche Zutat“ heißt. Für Halal und Allergene ist ein grünes „passt“ die stärkste Aussage der App und hängt daran, dass die KI die Liste vollständig gelesen hat. Deshalb setze ich **A12 zurück auf „teilweise“**, bis das Schild überall dasselbe sagt wie die Überschrift (zum Beispiel „nichts Fragliches gefunden“) und ein verdeckter Freigabe-Satz gelaufen ist. Die höhere Gesamtzahl kommt aus den neu belegten Punkten des eigenen Solls.
+
+**Offen:** verdeckter Freigabe-Satz und Nachfragen mit echter KI (beides braucht Guthaben), größte Schrift im Ergebnis, alte Bilder von Profil und Zustimmung.
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Zutatenklar“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 27
 (Ordner `Zutatenklar`, Proxy-ID `halal`).
