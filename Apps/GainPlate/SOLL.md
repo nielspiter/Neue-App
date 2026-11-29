@@ -74,6 +74,18 @@ Getrennt ausgewiesen: **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Be
 2. Hilfe-Karte und Alterstor auf keinem Foto; Fragebogen-Foto ist vom 28.11. Die Spanne 600 bis 900 kcal ist breit: ehrlich, aber im Alltag wenig hilfreich, wenn sie bei den meisten Tellern so ausfällt (am Gerät beobachten).
 3. Rechtsfrage 18+ und Gesundheitsangaben beim Inhaber.
 
+### Drittes Nachsehen (2026-11-29, 06:15 UTC, Sammelzweig `47738c4`)
+
+**Geprüfte Punktzahl (F3.2): 83,6 von 100** (vorher 82,7) · Teil A 32,4 (34 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 28 von 34, Genauigkeit 6 von 8.
+
+**Neu belegt:** Alterstor („ab 18 Jahren“) und Hilfe-Karte mit Hilfe-Adressen als Fotos; damit ist der Schutz (A20) erfüllt, die Rechtsfrage bleibt Sache des Inhabers.
+
+**Teller mit bekanntem Wert (`docs/qualitaet/teller/gainplate.md`): A12 bleibt „teilweise“.** Gut ist, dass es die Messung gibt und dass ein getrennter Kontrollsatz verwendet wurde. Aber: Über alle 20 Teller liegt der wahre Wert nur 12-mal in der gezeigten Spanne (60 %), im Abstimm-Satz 5 von 10. Nur der Kontrollsatz erreicht 7 von 10. Die Zahlen „mit passender Fett-Antwort“ zähle ich nicht, weil dort die Antwort aus dem wahren Wert gewählt ist. Außerdem steht die Sicherheitsstufe bei allen 20 Tellern auf „mittel“, sie sagt dem Nutzer also nichts. Weg ohne Kosten: Spanne aus denselben Antworten so weiten, dass mindestens 14 von 20 treffen, und die Stufe an die Breite koppeln; das ist reine Rechnung.
+
+**Tipper und Zeit (A16):** bleibt „teilweise“. Die Tabelle ist eine Schätzung nach Rechenmodell, keine Messung. Drei Durchgänge mit Stoppuhr am Gerät genügen.
+
+**Sonst offen:** Die Fotos `3e-wochenplan` und `5b-koerpermasse` sind in diesem Lauf leer (waren um 03:24 UTC belegt). Fragebogen-Foto vom 28.11.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
