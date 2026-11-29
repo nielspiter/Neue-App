@@ -198,6 +198,31 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(Rules.evaluate(odd, override: nil, diet: .halal, strictness: .normal).basis, .ai)
     }
 
+    /// Messlatte Nr. 38: Eine KI-Einordnung erscheint als Vermutung, nie als Tatsache (Ergebnis, Export, Karte).
+    func testAIGuessIsWordedAsGuessEverywhere() {
+        let guessed = item("Fantasiezutat Q", source: .pork)
+        let v = Rules.evaluate(guessed, override: nil, diet: .halal, strictness: .normal)
+        XCTAssertEqual(v.basis, .ai)
+        XCTAssertTrue(v.reason.hasPrefix(T("why.ai", "").trimmingCharacters(in: .whitespaces)))
+        let r = reading([guessed])
+        let results = Rules.results(for: r, overrides: [:], profile: halal)
+        XCTAssertTrue(results[0].guessed)
+        XCTAssertTrue(results[0].listLabel.contains(T("basis.ai.short")))
+        let check = Check(reading: r, photo: nil)
+        XCTAssertTrue(ShelfExport.single(check, profile: halal).contains(T("basis.ai.short")))
+        XCTAssertTrue(ShelfExport.text([check], profile: halal).contains(T("basis.ai.short")))
+        // Auf der Packung angegeben: keine Vermutung.
+        let stated = Rules.results(for: reading([item("Gelatine (Schwein)", source: .pork, stated: true)]), overrides: [:], profile: halal)
+        XCTAssertFalse(stated[0].guessed)
+    }
+
+    /// Einzahl richtig („1 Zutat“, nicht „1 Zutaten“).
+    func testHeadlineSingular() {
+        let one = Rules.product(.halal, results: Rules.results(for: reading([item("Schweinefleisch", source: .pork, stated: true)]), overrides: [:], profile: halal),
+                                reading: reading([item("Schweinefleisch", source: .pork, stated: true)]))
+        XCTAssertEqual(one.headline, T("product.conflicts.one"))
+    }
+
     func testKosherMeatAndDairyTogetherConflicts() {
         let r = reading([item("Rindfleisch", source: .beef, stated: true), item("Sahne", source: .dairy, stated: true)])
         let kosher = DietProfile(diets: [.kosher], strictness: .normal)

@@ -167,7 +167,7 @@ enum ShelfExport {
         let flagged = results.filter { $0.worst != .fits }.sorted { $0.worst > $1.worst }
         if !flagged.isEmpty {
             lines.append("")
-            for item in flagged { lines.append("• \(item.displayName) (\(item.worst.word))") }
+            for item in flagged { lines.append("• \(item.listLabel)") }
         }
         lines += ["", T("shelf.export.foot")]
         return lines.joined(separator: "\n")
@@ -193,7 +193,7 @@ enum ShelfExport {
             let date = check.date.formatted(.dateTime.day().month().year())
             var line = "\(check.onShelf ? "★ " : "")\(check.displayName) · \(status.word) · \(date)"
             let results = Rules.results(for: reading, overrides: check.overrides, profile: profile)
-            let open = results.filter { $0.worst != .fits }.map(\.displayName)
+            let open = results.filter { $0.worst != .fits }.map(\.listLabel)
             if !open.isEmpty { line += "\n   " + open.joined(separator: ", ") }
             // Nr. 37: Gründe auf Produktebene (Liste unvollständig, Tabelle abgelaufen) gehen nicht verloren.
             var notes: [String] = []
@@ -210,7 +210,7 @@ enum ShelfExport {
     }
 }
 
-/// Einkaufsliste aus gemerkten Produkten: abhaken im Laden, teilen mit der Familie.
+/// Einkaufsliste aus gemerkten Produkten: abhaken im Laden, teilen mit der Familie. Zustand je Produkt wie im Regal (Nr. 37).
 struct ShoppingListView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context

@@ -125,6 +125,8 @@ S = {
 "product.fits": ("Keine fragliche Zutat gefunden", "No questionable ingredient found"),
 "product.unclear": ("Fraglich", "Unclear"),
 "product.unclear.n": ("Fraglich: %d Zutaten mit unklarer Herkunft", "Unclear: %d ingredients of unclear origin"),
+"product.unclear.one": ("Fraglich: 1 Zutat mit unklarer Herkunft", "Unclear: 1 ingredient of unclear origin"),
+"product.conflicts.one": ("Passt nicht: 1 Zutat", "Does not fit: 1 ingredient"),
 "product.conflicts.n": ("Passt nicht: %d Zutaten", "Does not fit: %d ingredients"),
 "topic.alcohol": ("Alkohol als Trägerstoff", "Alcohol as a carrier"),
 "topic.alcohol.sub": ("Kleine Mengen in Aromen, nicht als Getränk", "Small amounts in flavourings, not as a drink"),
@@ -185,6 +187,7 @@ S = {
 "basis.table": ("Aus der Zutatenklar-Tabelle", "From the Zutatenklar table"),
 "basis.label": ("Herkunft steht auf der Packung", "Origin stated on the pack"),
 "basis.user": ("Deine Angabe", "Your information"),
+"basis.ai.short": ("laut KI vermutet", "AI guess"),
 "basis.ai": ("Nicht in der Tabelle, von der KI vermutet", "Not in the table, guessed by the AI"),
 "why.alcohol_carrier": ("Laut Packung mit Alkohol, zum Beispiel als Trägerstoff im Aroma.", "The pack says it contains alcohol, for example as a carrier in flavouring."),
 "why.plant": ("Pflanzlich.", "Plant-based."),
@@ -196,6 +199,7 @@ S = {
 "why.fish": ("Aus Fisch. Für koscher zählt die Fischart.", "From fish. For kosher, the species matters."),
 "why.shellfish": ("Meeresfrüchte. Nicht koscher; halal je nach Rechtsschule.", "Seafood. Not kosher; halal depends on the school."),
 "why.insect": ("Aus Insekten. Die Auslegungen unterscheiden sich.", "From insects. Interpretations differ."),
+"why.ai": ("Vermutlich (laut KI, nicht in der Tabelle): %@", "Probably (AI guess, not in the table): %@"),
 "why.pork": ("Vom Schwein.", "From pork."),
 "why.beef": ("Vom Rind. Ob halal oder koscher geschlachtet, steht nicht auf der Liste.", "From beef. Whether slaughtered halal or kosher is not on the list."),
 "why.poultry": ("Geflügel. Ob halal oder koscher geschlachtet, steht nicht auf der Liste.", "Poultry. Whether slaughtered halal or kosher is not on the list."),
@@ -315,7 +319,7 @@ S = {
 "profile.badges": ("Abzeichen", "Badges"),
 # Bezahlseite
 "paywall.headline": ("Zutatenklar ohne Grenze", "Zutatenklar without limits"),
-"paywall.sub": ("%d Prüfungen waren gratis. Mit dem Abo prüfst du so viele Zutatenlisten, wie du willst. Lexikon, Hersteller-Fragen und Regal bleiben immer frei.", "%d checks were free. With a plan you can check as many ingredient lists as you like. Lexicon, manufacturer questions and shelf always stay free."),
+"paywall.sub": ("Die ersten %d Prüfungen sind gratis. Mit dem Abo prüfst du so viele Zutatenlisten, wie du willst. Lexikon, Hersteller-Fragen und Regal bleiben immer frei.", "Your first %d checks are free. With a plan you can check as many ingredient lists as you like. Lexicon, manufacturer questions and shelf always stay free."),
 "paywall.b.scans": ("Unbegrenzt Zutatenlisten prüfen", "Check unlimited ingredient lists"),
 "paywall.b.free": ("Ohne Abo frei: Lexikon, Hersteller-Fragen, Regal", "Free without a plan: lexicon, manufacturer questions, shelf"),
 # Abzeichen

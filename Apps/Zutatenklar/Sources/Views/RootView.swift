@@ -9,6 +9,8 @@ struct RootView: View {
     @State private var tab = "check"
     @State private var showScan = false
     @State private var shotCheck: Check?
+    @State private var shotCard: Check?
+    @State private var shotList = false
     @State private var lexiconQuery = ""
 
     var body: some View {
@@ -41,6 +43,18 @@ struct RootView: View {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             shotCheck = ScreenshotSupport.checkToOpen(context: context)
+            shotCard = ScreenshotSupport.checkToOpen(context: context, key: "shotCard")
+            shotList = UserDefaults.standard.bool(forKey: "shotList")
+        }
+        .sheet(isPresented: $shotList) { ShoppingListView() }
+        .fullScreenCover(item: $shotCard) { check in
+            // Bildschirmfoto der Teilen-Karte, genau so, wie sie als Bild verschickt wird.
+            ZStack {
+                Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+                ShareCard(check: check, profile: DietProfile.load(), theme: AppRecipe.theme)
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .shadow(color: .black.opacity(0.12), radius: 16, y: 6)
+            }
         }
         .fullScreenCover(item: $shotCheck) { check in
             NavigationStack {
@@ -112,6 +126,9 @@ enum ScreenshotSupport {
             let check = Check(reading: reading, photo: photoData("pack-\(sample.0)"))
             check.date = Calendar.current.date(byAdding: .day, value: -sample.3, to: .now) ?? .now
             check.onShelf = sample.5
+            // Einkaufsliste für das Bildschirmfoto: drei Produkte, eines schon abgehakt.
+            check.onList = ["kekse", "joghurt", "riegel", "bruehe"].contains(sample.0)
+            check.listDone = sample.0 == "bruehe"
             if sample.6 { check.askedMakerAt = Calendar.current.date(byAdding: .day, value: -1, to: check.date) }
             if sample.7 {
                 check.makerAnswered = true
@@ -127,8 +144,8 @@ enum ScreenshotSupport {
     }
 
     /// `-openCheck pizza`: öffnet das Ergebnis eines Beispiel-Produkts direkt (Bildschirmfotos "passt nicht" usw.).
-    static func checkToOpen(context: ModelContext) -> Check? {
-        guard let key = UserDefaults.standard.string(forKey: "openCheck"), !key.isEmpty else { return nil }
+    static func checkToOpen(context: ModelContext, key argument: String = "openCheck") -> Check? {
+        guard let key = UserDefaults.standard.string(forKey: argument), !key.isEmpty else { return nil }
         let names = ["fruchtgummi": "Waldbeer-Fruchtgummi", "muesli": "Nuss-Müsliriegel", "kekse": "Haferkekse Zimt",
                      "joghurt": "Rahmjoghurt Vanille", "pizza": "Salami-Pizza", "riegel": "Schoko-Riegel", "bruehe": "Gemüsebrühe"]
         guard let name = names[key] else { return nil }
