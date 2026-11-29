@@ -18,11 +18,12 @@ final class HauptablaufTests: XCTestCase {
 
     /// Knöpfe in Vorrang-Reihenfolge: der erste sichtbare, der passt, wird angetippt.
     private var order: [String] {
-        (env["QA_KNOEPFE"] ?? "Angaben stimmen|Einverstanden|Jetzt auswerten|Auswerten|Nächstes Teil fotografieren|Erstes Teil fotografieren|Teil bewerten")
+        (env["QA_KNOEPFE"] ?? "An Vinted übergeben|Angaben stimmen|Einverstanden|Jetzt auswerten|Auswerten|Nächstes Teil fotografieren|Erstes Teil fotografieren|Teil bewerten")
             .split(separator: "|").map(String.init)
     }
     /// Nach diesem Knopf ist der Ablauf am Ziel (Übergabe an die Plattform).
-    private var finish: String { env["QA_ZIEL"] ?? "Angaben stimmen" }
+    private var finishes: [String] { (env["QA_ZIEL"] ?? "An Vinted übergeben|Angaben stimmen").split(separator: "|").map(String.init) }
+    private func isFinish(_ label: String) -> Bool { finishes.contains { label.hasPrefix($0) } }
 
     func testHauptablauf() throws {
         let photos = (env["QA_FOTOS"] ?? "").split(separator: ",").map(String.init)
@@ -56,7 +57,7 @@ final class HauptablaufTests: XCTestCase {
                 continue
             }
             // Denselben Startknopf nicht doppelt drücken, solange die Auswertung läuft.
-            if label == lastLabel, !label.hasPrefix(finish) {
+            if label == lastLabel, !isFinish(label) {
                 if waitedFor > 120 { break }
                 sleep(3)
                 waitedFor += 3
@@ -70,7 +71,7 @@ final class HauptablaufTests: XCTestCase {
             steps.append(["teil": number, "schritt": step, "knopf": label, "sekunden": Date().timeIntervalSince(start ?? Date()),
                           "sichtbar": Array(visible.prefix(25))])
             waitedFor = 0
-            if label.hasPrefix(finish) {
+            if isFinish(label) {
                 sleep(3)
                 shot(String(format: "teil%d-%02d-uebergabe", number, step + 1))
                 reached = true
