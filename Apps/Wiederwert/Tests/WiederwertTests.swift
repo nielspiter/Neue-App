@@ -261,4 +261,11 @@ final class WiederwertTests: XCTestCase {
         analysis.condition.flaws = ["Fleck am Ärmel"]
         XCTAssertTrue(Selling.priceReason(of: analysis).contains("Fleck am Ärmel"))
     }
+
+    func testPlatformProceedsUseCoreMarketplace() {
+        for platform in ListingPlatform.allCases {
+            XCTAssertEqual(platform.marketplace.id, platform.rawValue)
+            XCTAssertEqual(platform.marketplace.proceeds(price: 30).net, 30, accuracy: 0.01, "keine Verkäufergebühr in DE")
+        }
+    }
 }

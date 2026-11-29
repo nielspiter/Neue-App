@@ -204,7 +204,7 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
+            CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
                     Toggle(T("profile.showPrice"), isOn: $showPrice)
                     Picker(T("profile.shipping"), selection: $shippingRaw) {

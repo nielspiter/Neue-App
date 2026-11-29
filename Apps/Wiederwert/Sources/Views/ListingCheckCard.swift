@@ -47,6 +47,12 @@ struct ListingCheckCard: View {
                     ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                if let price, price > 0 {
+                    // Gebühren und Porto je Plattform aus dem Kern (Stand Marketplaces.feesAsOf).
+                    Label(platform.marketplace.proceeds(price: price).text(), systemImage: "eurosign.circle")
+                        .font(theme.font(.footnote, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
                 let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping)
                 copyBlock(label: T("plan.listing.title"), key: "\(platform.rawValue).title", draft: draft.title)
                 copyBlock(label: T("plan.listing.text"), key: "\(platform.rawValue).text", draft: draft.text)

@@ -189,6 +189,15 @@ enum ListingPlatform: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Gebühren, Porto-Regel und Links der Plattform aus dem Kern.
+    var marketplace: Marketplace {
+        switch self {
+        case .vinted: return Marketplaces.vinted
+        case .kleinanzeigen: return Marketplaces.kleinanzeigen
+        case .ebay: return Marketplaces.ebay
+        }
+    }
+
     var name: String {
         switch self {
         case .vinted: return "Vinted"
