@@ -104,6 +104,14 @@ hinaus, P1/V2); Rückfrage zum Ergebnis (Feld `answer`, Nr. 32); letztes Foto de
 **Noch offen:** Direktvergleich mit ChatGPT an zehn
 Fotos (Nr. 24) über den Test-Strang; Video-Standbild an die KI (P1).
 
+## 1f. Keine Scheinzahlen (Messlatte Nr. 38, Stand 2026-11-29)
+
+Gradzahlen nur, wenn das iPhone sie aus erkannten Gelenkpunkten gerechnet hat, gerundet als Spanne mit „etwa“ und
+Herkunft („Vom iPhone aus Gelenkpunkten gerechnet“), auch in Verlauf, Teilen und Export. Gradschätzungen der KI werden
+nie als Zahl gezeigt, die KI schreibt keine Gradzahlen in Texte. Vergleiche über die Zeit nur zwischen Aufnahmen gleicher
+Herkunft (Foto mit Foto, Video mit Video). Nicht sicher gesehene Fehlerbilder tragen überall „bitte neu prüfen“.
+Test: `testDegreesOnlyFromJointPointsWithOrigin`, `testTwoConfidenceWords`, `testUncertainFaultStaysUncertainEverywhere`.
+
 ## 1e. Folgeansichten (Messlatte Nr. 37)
 
 Ein unsicheres Fehlerbild (KI-Sicherheit „low“) heißt überall „(unsicher)“: Ergebnis (Sicherheitsstufe je Karte), Teilen,
