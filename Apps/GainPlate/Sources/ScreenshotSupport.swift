@@ -7,6 +7,8 @@ import PhotoCore
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// `-scrollTo meals`: „Heute“ gleich bei den Mahlzeiten nach Tageszeit.
+    static var scrollTarget: String? { UserDefaults.standard.string(forKey: "scrollTo") }
     /// `-showQuickAdd YES`: Blatt „Ohne Foto eintragen“ (Text, Extras, eigene Zahlen) gleich offen.
     static var showsQuickAdd: Bool { UserDefaults.standard.bool(forKey: "showQuickAdd") }
 

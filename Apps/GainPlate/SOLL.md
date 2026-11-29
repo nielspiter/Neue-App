@@ -306,3 +306,22 @@ leere Museums-Suppenschüssel) und sind in `qa/testfotos/faelle.json` getauscht.
 550 → 570 (4 %). Das Werkzeug meldet 45 % über alle Zahlen einschließlich kleiner Einzelwerte (vermutlich Fett 2–4 g je Posten; die fünf Einzelantworten speichert es nicht). Mit dem Test-Strang
 geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
 
+## Antwort auf Gegenprüfung 3 (29.11., 77,0 Punkte)
+
+- „Oft gegessen“ steht jetzt oben auf Heute (direkt unter dem Ziel-Ring), damit Wiederkehrendes mit einem Tipp geht; sichtbar auf `3-start`.
+- Neues Foto `3d-mahlzeiten` (Heute bei den Mahlzeiten nach Tageszeit).
+- Blatt „Ohne Foto eintragen“ mit ruhigem, deckendem Hintergrund statt Glas.
+- Offen bei anderen: A9 getrennt für kcal und Eiweiß (Test-Strang), Ergebnis-Foto mit Beispielfoto statt Farbfläche (Kern), Alterstor und Hilfe-Karte im Bildschirmfoto-Modus (Kern-Fragebogen), Rechtsfrage 18+ (Inhaber).
+
+## Genauigkeit ohne Mehrkosten (Entscheidung des Inhabers 29.11. 02:39 Wien: günstiges Modell bis zur Veröffentlichung)
+
+- Auswertung ohne Zufall (Kern, Standard) und Nachschritt `finalizeMeal` in `gainplate.ts`: Gramm auf 10 g, Nährwerte auf 1 g,
+  kcal je Posten fest aus Eiweiß/Kohlenhydraten/Fett (4/4/9, Alkohol ausgenommen) auf 5 kcal, Summe = Posten, Nicht-Essen = null.
+  Tests: `proxy/test/gainplate.test.ts`. Damit schwanken die kcal nur noch, wenn die KI Posten oder Mengen anders sieht.
+- Nächster Ausbau ohne Mehrkosten: feste Nährwert-Tabelle für die häufigsten 100 Lebensmittel (wie die Preistabelle von Wiederwert),
+  KI liefert nur Posten und Gramm. Modellwahl vor dem Einreichen mit Zahlen an den Inhaber.
+
+**A9 getrennt gemessen (KI-Test Entwicklungs-Satz 29.11. 01:40 UTC, hebc7k 8a8cbe5, vor dem Nachschritt):** 20 von 20 richtig, 0 Sperrfehler.
+Gleiches Foto fünfmal: kcal 571, 550, 571, 550, 550 → Streuung **3,8 %**; Eiweiß 25,1 / 23,2 / 25,1 / 23,3 / 23,0 g → **8,8 %**.
+Die 53 % „alle Zahlen“ kommen aus kleinen Einzelwerten. Mit `finalizeMeal` (gerundet, kcal fest aus Nährwerten) erwartet kleiner; Nachmessung nach dem Einmischen.
+
