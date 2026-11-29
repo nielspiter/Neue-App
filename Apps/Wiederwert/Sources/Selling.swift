@@ -103,7 +103,7 @@ enum SellVerdict: String, Equatable {
     var detail: String { T("verdict.\(rawValue).d") }
     var systemImage: String {
         switch self {
-        case .worthIt: return "checkmark.seal.fill"
+        case .worthIt: return "hand.thumbsup"
         case .bundle: return "shippingbox.fill"
         case .donate: return "heart.fill"
         }
