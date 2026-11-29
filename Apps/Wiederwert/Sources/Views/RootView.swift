@@ -141,7 +141,10 @@ enum ScreenshotSupport {
             item.stage = sample.3
             if sample.3 >= .priced { item.askingPrice = Money.roundedToFriendly(sample.2 * 1.1) }
             // Beispiel für Nr. 37: die Lederschuhe haben den Preis aus der Orientierung übernommen, noch nicht bestätigt.
-            if index == 1 { item.priceOrigin = PriceOrigin.orientation.rawValue }
+            if index == 1 {
+                item.priceOrigin = PriceOrigin.orientation.rawValue
+                item.askingPrice = Selling.orientationPrice(analysis) ?? item.askingPrice
+            }
             if sample.3 >= .listed { item.listedAt = item.createdAt }
             if sample.3 >= .priced { item.listingReadyAt = item.createdAt }
             if sample.3.isSold {

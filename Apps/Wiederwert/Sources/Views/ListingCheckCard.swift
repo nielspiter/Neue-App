@@ -75,12 +75,12 @@ struct ListingCheckCard: View {
                     let proceeds = platform.marketplace.proceeds(price: price)
                     if priceIsOrientation {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Label(T("check.price.orientation", Money.format(price)), systemImage: "exclamationmark.circle")
+                            Label(T("check.price.orientation", Selling.orientationRangeText(analysis) ?? ""), systemImage: "exclamationmark.circle")
                                 .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                             if let onConfirmPrice {
-                                Button(T("check.price.confirm"), action: onConfirmPrice)
+                                Button(T("check.price.confirmAmount", Money.format(price)), action: onConfirmPrice)
                                     .font(theme.font(.caption, weight: .semibold))
                                     .tint(theme.accent)
                             }

@@ -359,6 +359,11 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(Selling.stack([item]).map(\.status), [.toCheck])
         let range = try XCTUnwrap(Selling.orientationRangeText(of: item))
         XCTAssertTrue(range.contains("–"), "Spanne statt Einzelzahl: \(range)")
+        // Runde 10: Hinweis und Rückfrage nennen die Spanne, nicht den übernommenen Preis.
+        for text in [T("check.price.orientation", range), T("handover.price.title", range)] {
+            XCTAssertFalse(text.contains(Money.format(45)), text)
+            XCTAssertTrue(text.contains(range), text)
+        }
         XCTAssertFalse(Selling.csv([item]).contains("45.00"), "Tabelle ohne unbestätigten Preis")
         // Bestätigt: wieder „Inserat fertig“ mit einer Zahl.
         item.priceOrigin = PriceOrigin.own.rawValue

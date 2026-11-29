@@ -400,12 +400,13 @@
 "stack.next.list" = "Als Nächstes: fertige Inserate einstellen (%d)";
 "stack.next.sold" = "Als Nächstes: Verkäufe eintragen";
 "stack.next.scan" = "Als Nächstes: neues Teil fotografieren";
-"check.price.orientation" = "%@ ist nur grobe Orientierung, noch nicht von dir bestätigt";
+"check.price.orientation" = "Preis offen: grobe Orientierung %@, noch nicht von dir bestätigt";
 "check.price.confirm" = "Preis bestätigen";
-"handover.price.title" = "%@ ist nur grobe Orientierung";
+"handover.price.title" = "Preis offen: grobe Orientierung %@";
 "handover.price.body" = "Im Test lag nur etwa jedes dritte Teil in der Spanne. Bestätige den Preis oder ändere ihn, bevor er ins Inserat geht.";
-"handover.price.confirm" = "Preis bestätigen und übergeben";
+"handover.price.confirm" = "%@ bestätigen und übergeben";
 "handover.price.change" = "Preis ändern";
 "stack.status.ready.priceOpen" = "Preis bestätigen";
 "check.proceeds.afterConfirm" = "Was dir nach Gebühren bleibt, siehst du nach dem Bestätigen.";
 "stack.total.open" = "Teile mit offenem Preis zählen nicht mit: %d";
+"check.price.confirmAmount" = "%@ bestätigen";

@@ -221,7 +221,7 @@ struct SellPlanView: View {
                     Text(T("plan.listing.price")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                     Text([T("stack.status.ready.priceOpen"), Selling.orientationRangeText(of: item)].compactMap { $0 }.joined(separator: " · "))
                         .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.orange)
-                    Button(T("check.price.confirm")) {
+                    Button(T("check.price.confirmAmount", Money.format(item.askingPrice, currency: analysis.price.normalized.currency))) {
                         Haptics.tick()
                         item.priceOrigin = PriceOrigin.own.rawValue
                     }

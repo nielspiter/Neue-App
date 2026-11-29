@@ -373,7 +373,12 @@ extension Selling {
 
     /// Grobe Spanne eines Teils als „etwa 22–40 €“ (Herkunft: Orientierungstabelle).
     static func orientationRangeText(of item: ClosetItem) -> String? {
-        guard let estimate = item.analysis?.price.normalized, estimate.high > 0 else { return nil }
+        item.analysis.flatMap { orientationRangeText($0) }
+    }
+
+    static func orientationRangeText(_ analysis: ResaleAnalysis) -> String? {
+        let estimate = analysis.price.normalized
+        guard estimate.high > 0 else { return nil }
         return T("result.orientation.range", EstimateRange.text(low: estimate.low, high: estimate.high) { Money.format($0, currency: estimate.currency) })
     }
 
