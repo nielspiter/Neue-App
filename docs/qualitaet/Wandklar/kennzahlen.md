@@ -1,6 +1,6 @@
 # Kennzahlen Wandklar
 
-Stand: 2026-11-29 00:45 UTC. 9 von 18 gemessen, 3 unter der Schwelle.
+Stand: 2026-11-29 01:03 UTC. 9 von 18 gemessen, 3 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
