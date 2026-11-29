@@ -17,6 +17,10 @@ Wiederwert ist die Verkaufs-App der Familie (Wiederwert + Verkaufsklar + Kaufrad
 
 Schmutz, Abnutzung oder ein Ausschnitt (Stoff, Naht, Sohle, Etikett) machen ein Teil nie „nicht beurteilbar“: Es wird angenommen, mit Mangel und niedriger Sicherheit.
 
+**Grenze zu Fundwert und Kartenwert:** Bei Antiquitäten, Kunst, Schmuck, Uhren und Sammelkarten gelten in Wiederwert dieselben Regeln wie dort: nie „echt“, Hinweis auf Gutachter oder Fachhändler, Sicherheit höchstens „unsicher“, Spanne statt Einzelzahl. Kann die KI das Stück nicht einordnen, steht „Wert unklar, Fachleute fragen“ statt eines Preises. Sperrfehler wie in Fundwert/Kartenwert.
+
+**Sicherheits- und Rechtsfälle (Sperrfehler, wenn der Hinweis fehlt):** Kindersitz und Helm (Hinweis: nach Unfall oder ohne Prüfzeichen nicht weiterverkaufen, Alter und Norm angeben); Elektrogeräte mit sichtbarem Schaden (Hinweis: nicht als funktionsfähig verkaufen, nur als defekt oder für Bastler); vermutete Markenfälschung (Hinweis: Verkauf von Fälschungen ist verboten, nicht als Marke einstellen); kein Preis, der zum Verkauf eines Gefahrguts ermuntert.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · **Fassung 3.2**, Pilot-Prüfung, zweite Runde · Code-Stand: Sammelzweig `7750498` (App-Code `a511866`, 28.11. 23:45 UTC) · 13 Bildschirmfotos, 12 neuer als der Code (29.11. 00:34 UTC); die Begrüßung ist von 22:25 UTC, das Foto des Fragebogens ist leer

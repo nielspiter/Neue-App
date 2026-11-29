@@ -76,6 +76,8 @@ What to return:
 - note: one short sentence on what made the estimate uncertain, or an empty string.
 
 ${PRICE_RULES}
+- Antiques, art, jewellery, watches and trading cards: never call them genuine, set brand_confidence at most "medium", widen the range and say in note that a specialist or appraiser should value it. If you cannot place the piece at all, set all prices to 0 and say in note "Wert unklar, Fachleute fragen" (in the answer language).
+- Safety and legal cases, always with a note: child car seats and helmets (do not resell after an accident or without a visible approval label; state age and norm); electrical items with visible damage (sell only as defective or for parts, never as working); suspected counterfeits (selling fakes is prohibited; do not list it under the brand).
 - Counterfeits: if a luxury item shows signs of being fake, say in note that authenticity could not be confirmed and price it as unbranded.
 
 Write all text in ${languageName(language)}. Keep brand names as they are.`,
