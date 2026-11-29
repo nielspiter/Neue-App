@@ -82,6 +82,9 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(aroma.perDiet[.halal]?.verdict, .fits)
         XCTAssertTrue(aroma.perDiet[.halal]?.disputed ?? false)
         XCTAssertEqual(Rules.product(.halal, results: normal, reading: reading).verdict, .unclear)
+        // Was die Begrüßung als Beispiel zeigt, muss genau so herauskommen.
+        XCTAssertEqual(normal.first { $0.entry?.e == "E120" }?.perDiet[.halal]?.verdict, .unclear)
+        XCTAssertEqual(MakerQuestion.uniqueQuestions(normal).count, 3)
 
         let strict = Rules.results(for: reading, overrides: [:], profile: halalStrict)
         let carmine = try XCTUnwrap(strict.first { $0.entry?.e == "E120" })

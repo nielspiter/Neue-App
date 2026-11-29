@@ -140,6 +140,14 @@
 "followup.needs.photo" = "Ein schärferes oder weiteres Foto der Packung könnte das klären.";
 "followup.footer" = "Allgemeine Auskunft der KI, kein religiöses Urteil. Sie ändert die Einstufung nicht. Weißt du die Herkunft sicher, trage sie unter „Ich weiß mehr“ ein.";
 "followup.privacy" = "Übertragen werden nur deine Frage und die Angaben zu dieser Zutat, nie dein Profil. Schreib bitte nichts Persönliches hinein.";
+"q.welcome.l1" = "Gelatine: fraglich";
+"q.welcome.l1.detail" = "Tierart steht nicht auf der Packung";
+"q.welcome.l2" = "Karmin (E120): fraglich";
+"q.welcome.l2.detail" = "Aus Insekten, Auslegungen sehen es verschieden";
+"q.welcome.l3" = "3 Fragen an den Hersteller";
+"q.welcome.l3.detail" = "Fertig formuliert, du schickst sie selbst ab";
+"q.welcome.foot" = "Beispiel für „Halal, übliche Auslegung“. 10 Prüfungen gratis, Lexikon immer frei.";
+"demo.partial.tip" = "Der Rest der Liste ist abgeschnitten. Fotografiere ihn noch einmal.";
 "note.expired" = "Die Zutaten-Tabelle galt bis %@ und wird gerade überarbeitet. Bis dahin höchstens „fraglich“.";
 "note.partial" = "Die Liste war nicht vollständig lesbar. Deshalb höchstens „fraglich“.";
 "note.meat_dairy" = "Fleisch und Milch zusammen in einem Produkt.";

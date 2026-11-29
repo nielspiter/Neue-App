@@ -140,6 +140,14 @@
 "followup.needs.photo" = "A sharper or further photo of the pack could settle this.";
 "followup.footer" = "General information from the AI, not a religious ruling. It does not change the rating. If you know the source for sure, enter it under “I know more”.";
 "followup.privacy" = "Only your question and the details of this ingredient are sent, never your profile. Please don't include anything personal.";
+"q.welcome.l1" = "Gelatine: unclear";
+"q.welcome.l1.detail" = "The animal is not stated on the pack";
+"q.welcome.l2" = "Carmine (E120): unclear";
+"q.welcome.l2.detail" = "From insects; interpretations differ";
+"q.welcome.l3" = "3 questions for the manufacturer";
+"q.welcome.l3.detail" = "Ready to send, you send them yourself";
+"q.welcome.foot" = "Example for “Halal, common interpretation”. 10 free checks, lexicon always free.";
+"demo.partial.tip" = "The rest of the list is cut off. Take another photo of it.";
 "note.expired" = "The ingredient table was valid until %@ and is being reviewed. Until then the best rating is “unclear”.";
 "note.partial" = "The list was not fully readable. That is why the best rating is “unclear”.";
 "note.meat_dairy" = "Meat and dairy together in one product.";
