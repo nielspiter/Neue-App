@@ -46,6 +46,8 @@ struct ItemResultView: View {
     /// eBay-Seite „verkaufte Artikel“ in der App (SFSafariViewController); beim Schließen Preisfeld öffnen.
     @State private var soldURL: URL?
     @State private var lastSearch: String?
+    /// Übergabe mit unbestätigtem Orientierungspreis: erst fragen (Nr. 37).
+    @State private var askPrice = false
     @FocusState private var priceFocused: Bool
     @Query private var allItems: [ClosetItem]
 
@@ -59,6 +61,8 @@ struct ItemResultView: View {
                 }
             }
             .screenBackground()
+            // Unter „Schließen“ darf kein Inhalt durchschimmern (Gegenprüfung Runde 7).
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(savedItem != nil) }
@@ -181,6 +185,11 @@ struct ItemResultView: View {
             if UserDefaults.standard.bool(forKey: "shotOrientation"), ownPrice == nil, let mid = Selling.orientationPrice(analysis) {
                 setPrice(mid, origin: .orientation)
             }
+            // Nur für Belegbilder (`-shotHandoverAsk YES`): Frage vor der Übergabe mit unbestätigtem Orientierungspreis.
+            if UserDefaults.standard.bool(forKey: "shotHandoverAsk") {
+                if ownPrice == nil, let mid = Selling.orientationPrice(analysis) { setPrice(mid, origin: .orientation) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { askPrice = true }
+            }
             // Nur für Belegbilder (`-shotSoldReturn YES`): Zustand nach der Rückkehr von eBay (letzte Suche, Preisfeld offen).
             if UserDefaults.standard.bool(forKey: "shotSoldReturn") {
                 lastSearch = Selling.soldSearchQuery(analysis)
@@ -212,7 +221,7 @@ struct ItemResultView: View {
                             .lineLimit(2).multilineTextAlignment(.center)
                     }
                     Button {
-                        handOver()
+                        if ownPrice != nil && ownPriceOrigin == .orientation { askPrice = true } else { handOver() }
                     } label: {
                         Label(T(requiredConfirmed ? "result.handover" : "result.handover.confirm", platform.name), systemImage: "square.and.arrow.up")
                             .lineLimit(1).minimumScaleFactor(0.8)
@@ -242,7 +251,22 @@ struct ItemResultView: View {
         }) {
             if let soldURL { SafariView(url: soldURL).ignoresSafeArea() }
         }
-        .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
+        .confirmationDialog(T("handover.price.title", ownPrice.map { Money.format($0, currency: analysis.price.normalized.currency) } ?? ""),
+                            isPresented: $askPrice, titleVisibility: .visible) {
+            Button(T("handover.price.confirm")) {
+                confirmOrientationPrice()
+                handOver()
+            }
+            Button(T("handover.price.change")) {
+                ownPriceText = ownPrice.map { $0.formatted(.number.precision(.fractionLength(0...2))) } ?? ""
+                ownPrice = nil
+                priceFocused = true
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("handover.price.body"))
+        }
+                .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
             Button(T("online.yes")) { if let savedItem { markOnline(savedItem, context: context) } }
             Button(T("online.no"), role: .cancel) {}
         }
