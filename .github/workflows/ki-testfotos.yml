@@ -102,6 +102,11 @@ jobs:
           set +e
           # Nur die Rezepte aus der letzten Zeile „rezepte: …“ der Anfrage (Messlatte Nr. 19: kein Lauf über alle ohne Anlass).
           ids=$(grep -i '^rezepte:' qa/freigabe-anfrage.txt | tail -1 | cut -d: -f2-)
+          # Handstart für bestimmte Rezepte: nur diese, und nur wenn der Freigabesatz Fälle dafür hat (sonst überspringen).
+          if [ "$EVENT" = workflow_dispatch ] && [ -n "$INPUT" ]; then
+            ids=$(python3 -c "import json,sys; a=json.load(open(sys.argv[1]))['apps']; print(' '.join(r for r in sys.argv[2].replace(',', ' ').split() if a.get(r)))" "$plain" "$INPUT")
+            if [ -z "$ids" ]; then rm -f "$plain"; echo "Freigabesatz hat keine Fälle für: $INPUT. Übersprungen." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          fi
           python3 scripts/qa_ki_eval.py . --satz freigabe --faelle "$plain" $ids
           code=$?
           rm -f "$plain"

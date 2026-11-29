@@ -1,0 +1,43 @@
+{
+ "foto": {
+  "title": "File:A boy wearing dental braces (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_boy_wearing_dental_braces_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/A_boy_wearing_dental_braces_%282%29.jpg/1280px-A_boy_wearing_dental_braces_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "assessable": true,
+  "teeth_visible": "partial",
+  "photo": {
+   "lighting": "too_warm",
+   "white_reference": "none",
+   "angle_ok": true,
+   "tip": "Nimm das nächste Foto bei Tageslicht von vorn auf, ohne Filter und mit einem weißen Blatt neben der Wange."
+  },
+  "shade": {
+   "nearest": "B1",
+   "lighter_bound": "B1",
+   "darker_bound": "A1",
+   "tone": "neutral",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [
+   "Für einen vergleichbaren Eindruck: bei neutralem Tageslicht fotografieren.",
+   "Ein weißes Blatt neben die Wange halten, damit die Farbe besser einzuordnen ist.",
+   "Nach färbenden Getränken mit Wasser spülen, um Oberflächenverfärbungen zu reduzieren."
+  ],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Die Zähne sind nur teilweise sichtbar und das Licht wirkt warm."
+ }
+}

@@ -1,6 +1,6 @@
 # Kennzahlen Rotstift
 
-Stand: 2026-11-29 06:12 UTC. 9 von 18 gemessen, 3 unter der Schwelle.
+Stand: 2026-11-29 07:58 UTC. 9 von 18 gemessen, 3 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
