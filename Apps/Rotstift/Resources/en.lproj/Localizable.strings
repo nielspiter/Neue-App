@@ -9,8 +9,8 @@
 "scan.button" = "Correct work";
 
 /* Fragebogen */
-"q.welcome.title" = "A second pair of eyes";
-"q.welcome.sub" = "Photo of homework, a test or a sentence in any language: Rotstift checks, explains and practises with you, you decide.";
+"q.welcome.title" = "Photograph homework. Understand mistakes.";
+"q.welcome.sub" = "Photo of homework, a test or a few sentences: Rotstift checks, explains and practises with you. You decide what counts.";
 "q.welcome.b1" = "Maths, languages and more: mistakes marked, fixed and explained";
 "q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
 "q.welcome.l1" = "go → went";
@@ -223,8 +223,8 @@
 "progress.subjects" = "Subjects";
 "progress.count" = "%d pieces of work";
 "progress.count.one" = "1 piece of work";
-"progress.trend.up" = "%@ points better";
-"progress.trend.down" = "%@ points lower";
+"progress.trend.up" = "%@ percentage points more";
+"progress.trend.down" = "%@ percentage points less";
 "progress.errors" = "Typical mistakes";
 "progress.errors.tip" = "Tip against \"%@\"";
 "progress.badges" = "Badges";
@@ -263,7 +263,7 @@
 "badge.followup" = "Fully followed up";
 "badge.followup.d" = "Finished all four steps for a work.";
 "badge.improved" = "On the rise";
-"badge.improved.d" = "Improved by 10 points in a subject.";
+"badge.improved.d" = "Improved by 10 percentage points in a subject.";
 "badge.perfect" = "All correct";
 "badge.perfect.d" = "A work without mistakes.";
 
@@ -323,7 +323,7 @@
 "collection.subject" = "Subject";
 "collection.all" = "All";
 "collection.sheet.title" = "Practice sheet";
-"collection.sheet.body" = "From the mistakes in recent work: tasks to try again and matching exercises, answers separately at the end.";
+"collection.sheet.body" = "From the mistakes in recent work: tasks to try again and matching exercises. Hints without the answer, answers on a separate page.";
 "collection.sheet.make" = "Create practice sheet";
 "collection.sheet.share" = "Share or print practice sheet";
 "collection.empty" = "No mistakes collected yet.";
@@ -353,3 +353,57 @@
 "task.origin.unsure" = "AI suggestion, read with doubt. %@";
 "task.origin.pointsPrinted" = "Maximum points taken from the sheet.";
 "task.origin.pointsEstimated" = "Maximum points estimated, none were printed on the sheet.";
+"state.open" = "open";
+"state.open.read" = "Reading open";
+"state.notGraded" = "Not graded yet";
+"state.notGraded.short" = "open";
+"child.open" = "Let's look again";
+"child.open.detail" = "Rotstift could not read for sure what you wrote here. We'll look at it together on the sheet.";
+"child.open.summary" = "Rotstift could not read one spot for sure. We'll look at it together.";
+"task.unreadable.badge" = "Marked unreadable";
+"task.answer.read" = "Read as";
+"task.decide.title" = "Check on the sheet: what does it say?";
+"task.decide.correct" = "Is correct";
+"task.decide.wrong" = "Is wrong";
+"task.decide.unreadable" = "Unreadable";
+"task.unreadable.body" = "Marked unreadable. The task stays open, so there is no grade. You can still decide it at any time.";
+"open.title" = "Check this spot first";
+"open.title.many" = "Check %d spots first";
+"open.read" = "Read as: %@";
+"open.body" = "Look at the sheet. Is the answer correct, wrong or unreadable? Until then there are no points and no grade for it.";
+"source.open" = "View sheet";
+"source.compare" = "Compare photo and transcript";
+"source.title" = "Photo and transcript";
+"source.hint" = "The whole sheet as it was sent (blacked out). Below is what Rotstift read. Pinch to zoom.";
+"source.transcript" = "What Rotstift read";
+"source.done" = "Done";
+"result.counts" = "%d correct · %d wrong · %d open";
+"result.save.child" = "Practise together";
+"sheet.title.draft" = "Correction sheet (draft)";
+"sheet.open" = "Reading open – not graded yet";
+"ask.resend" = "For this, the blacked-out photos of this work are sent to the AI service again.";
+"consent.note" = "Purpose: only correcting this work. The blacked-out photo is sent without location data. OpenAI may keep requests for up to 30 days to detect abuse and does not use them for training. With “Ask” the same blacked-out photos are sent again.";
+
+/* Round 5: return visit */
+"home.scan" = "Photograph new work";
+"home.open.task" = "Check the reading in task %@";
+"collection.fix.sentence" = "Find the mistake and write the sentence correctly: “%@”";
+"collection.solutions.next" = "The answers are on the next page.";
+"collection.pick" = "%d of %d tasks selected";
+"collection.sheet.make.one" = "Make a practice sheet with 1 task";
+"collection.sheet.make.n" = "Make a practice sheet with %d tasks";
+"answer.more" = "Show more examples";
+"answer.less" = "Show less";
+
+/* Round 5: learning goal */
+"goal.title" = "Goal until the next piece of work";
+"goal.works.one" = "came up in the last piece of work";
+"goal.works" = "came up in %d pieces of work";
+"goal.practice" = "Practise this week";
+"goal.done" = "Practised";
+"goal.practiced" = "Practised on %@. The next piece of work will show whether it has stuck.";
+"goal.remind" = "Remind me in 7 days";
+"goal.remind.set" = "Reminder in 7 days is set.";
+"goal.remind.denied" = "Notifications are off. You can allow them in the iPhone settings.";
+"goal.notify.title" = "Quick review";
+"goal.notify.body" = "Practised a week ago: %@. Five minutes to refresh?";

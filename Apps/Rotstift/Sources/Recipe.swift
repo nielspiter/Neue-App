@@ -78,6 +78,7 @@ enum AppRecipe {
             ],
             // Schärfere Fotos (sendsFineDetail) erst nach der Modellentscheidung des Inhabers (Mehrkosten).
             // Name, Klasse, Datum oben auf dem Blatt vor dem Senden schwärzen; der Nutzer prüft die Vorschau.
+            consentNote: T("consent.note"),
             redaction: RedactionConfig(),
             context: { context(answers: answers) }
         )
@@ -120,7 +121,6 @@ enum AppRecipe {
                 // Echtes Beispiel statt Symbol: Ausschnitt der englischen Beispielseite mit Ergebnissen aus dem Rezepttest.
                 kind: .showcase(imageName: "welcome-beispiel.jpg", lines: [
                     ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "pencil.line"),
-                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.detail"), systemImage: "pencil.line"),
                     ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.detail"), systemImage: "lightbulb")
                 ], footnote: T("q.welcome.b3"))
             ),

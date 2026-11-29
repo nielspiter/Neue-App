@@ -75,7 +75,7 @@ struct SubjectLabel: View {
 
     var body: some View {
         Label(subject.title, systemImage: subject.symbol)
-            .font(theme.font(.caption, weight: .semibold))
+            .font(.system(.caption, weight: .semibold))
             .foregroundStyle(theme.accentSecondary)
             .textCase(.uppercase)
             .tracking(0.6)
@@ -119,9 +119,12 @@ struct SheetThumb: View {
 /// Zeichen am Rand wie mit dem Rotstift: Haken, halber Haken, Kreuz, Strich.
 struct VerdictMark: View {
     let verdict: Verdict
+    /// Offen (unsicher gelesen, noch nicht bewertet): gelbes Fragezeichen statt Haken oder Kreuz.
+    var isOpen = false
 
     var body: some View {
         let (symbol, color): (String, Color) = {
+            if isOpen { return ("questionmark", Color(hex: 0xB86E00)) }
             switch verdict {
             case .correct: return ("checkmark", Color(hex: 0x2E8B57))
             case .partly: return ("checkmark", Color(hex: 0xD9822B))
@@ -132,12 +135,12 @@ struct VerdictMark: View {
         ZStack {
             Circle().fill(color.opacity(0.13))
             Image(systemName: symbol).font(.system(size: 15, weight: .heavy)).foregroundStyle(color)
-            if verdict == .partly {
+            if verdict == .partly && !isOpen {
                 Text("½").font(.system(size: 10, weight: .bold)).foregroundStyle(color).offset(x: 11, y: 10)
             }
         }
         .frame(width: 34, height: 34)
-        .accessibilityLabel(T("verdict.\(verdict.rawValue)"))
+        .accessibilityLabel(isOpen ? T("state.notGraded") : T("verdict.\(verdict.rawValue)"))
     }
 }
 
@@ -170,23 +173,25 @@ struct TaskCard: View {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { expanded.toggle() }
             } label: {
                 HStack(alignment: .center, spacing: 12) {
-                    VerdictMark(verdict: task.verdict)
+                    VerdictMark(verdict: task.verdict, isOpen: task.needsCheck)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("task.number", task.number)).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(T("task.number", task.number)).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
                         Text(task.question).font(theme.font(.subheadline, weight: .semibold))
                             .multilineTextAlignment(.leading)
                             .lineLimit(expanded ? nil : 2)
-                        if task.needsCheck && audience == .adult {
-                            Label(T("task.check.badge"), systemImage: "questionmark.circle.fill")
-                                .font(theme.font(.caption, weight: .semibold))
+                        if task.needsCheck {
+                            Label(audience == .adult ? (task.unreadable ? T("task.unreadable.badge") : T("task.check.badge")) : T("child.open"),
+                                  systemImage: "questionmark.circle.fill")
+                                .font(.system(.caption, weight: .semibold))
                                 .foregroundStyle(Color(hex: 0xB86E00))
                         }
                     }
                     Spacer(minLength: 6)
-                    Text(T("task.points", task.pointsAwarded.points, task.pointsMax.points))
+                    // Offen: keine Punkte zeigen (auch keine 0), erst nach der Entscheidung werten.
+                    Text(task.needsCheck ? T("state.notGraded.short") : T("task.points", task.pointsAwarded.points, task.pointsMax.points))
                         .font(theme.font(.subheadline, weight: .semibold))
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(task.needsCheck ? Color(hex: 0xB86E00) : .secondary)
                     Image(systemName: "chevron.down")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.tertiary)
@@ -202,7 +207,7 @@ struct TaskCard: View {
         .padding(14)
         .cardSurface()
         .overlay {
-            if task.needsCheck && audience == .adult {
+            if task.needsCheck {
                 RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
                     .strokeBorder(Color(hex: 0xB86E00).opacity(0.7), lineWidth: 1.5)
             }
@@ -224,25 +229,34 @@ struct TaskCard: View {
                         .font(theme.font(.subheadline)).foregroundStyle(Color(hex: 0xB86E00))
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                answerLine(T("task.answer"), task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer,
-                           strike: task.verdict == .wrong)
-                if task.verdict != .correct {
+                answerLine(task.needsCheck ? T("task.answer.read") : T("task.answer"),
+                           task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer,
+                           strike: task.verdict == .wrong && !task.needsCheck)
+                if task.verdict != .correct || task.needsCheck {
                     answerLine(T("task.correct"), task.correctAnswer, strike: false)
                 }
+                if task.needsCheck {
+                    // Offen: keine Fehlerursache, erst entscheiden.
+                    if editable { decision }
+                } else {
                 if !task.noteAdult.isEmpty {
-                    Text(task.noteAdult).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(task.noteAdult).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if task.errorKind != .none {
                     Label(task.errorKind.title, systemImage: task.errorKind.symbol)
-                        .font(theme.font(.caption, weight: .semibold))
+                        .font(.system(.caption, weight: .semibold))
                         .foregroundStyle(theme.accentSecondary)
                 }
                 // Herkunft der Bewertung: woher Punkte und Urteil stammen und wie sicher sie sind.
                 Label(originText, systemImage: task.confirmed ? "person.crop.circle.badge.checkmark" : "sparkles")
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .font(.system(.caption)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
                 if editable { editor }
+                }
+            } else if task.needsCheck {
+                Text(T("child.open.detail")).font(theme.font(.body))
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: task.verdict == .correct ? "star.fill" : "lightbulb.fill")
@@ -265,7 +279,7 @@ struct TaskCard: View {
             Stepper(value: Binding(get: { task.pointsAwarded }, set: { task.setPoints($0); onChange?() }),
                     in: 0...max(task.pointsMax, 0), step: 0.5) {
                 Text(T("task.edit.points", task.pointsAwarded.points))
-                    .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                    .font(.system(.subheadline, weight: .semibold)).monospacedDigit()
             }
             if maxEditable {
                 Stepper(value: Binding(get: { task.pointsMax }, set: {
@@ -274,29 +288,46 @@ struct TaskCard: View {
                     onChange?()
                 }), in: 0.5...50, step: 0.5) {
                     Text(T("task.edit.max", task.pointsMax.points))
-                        .font(theme.font(.subheadline)).monospacedDigit()
+                        .font(.system(.subheadline)).monospacedDigit()
                 }
             }
-            if task.needsCheck {
-                Button {
-                    Haptics.tick()
-                    task.confirmed = true
-                    onChange?()
-                } label: {
-                    Label(T("task.check.ok"), systemImage: "checkmark")
-                }
-                .buttonStyle(.bordered)
-                .tint(Color(hex: 0x2E8B57))
-            } else if task.confirmed {
+            if task.confirmed {
                 Label(T("task.check.done"), systemImage: "checkmark.seal")
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .font(.system(.caption)).foregroundStyle(Color.subtleText)
+            }
+        }
+    }
+
+    /// Offene Aufgabe am Blatt prüfen und entscheiden. Erst danach gibt es Haken, Kreuz und Punkte.
+    private var decision: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Divider()
+            Text(T("task.decide.title")).font(theme.font(.subheadline, weight: .semibold))
+            HStack(spacing: 8) {
+                Button {
+                    Haptics.tick(); task.decide(correct: true); onChange?()
+                } label: { Label(T("task.decide.correct"), systemImage: "checkmark") }
+                    .buttonStyle(.bordered).tint(Color(hex: 0x2E8B57))
+                Button {
+                    Haptics.tick(); task.decide(correct: false); onChange?()
+                } label: { Label(T("task.decide.wrong"), systemImage: "xmark") }
+                    .buttonStyle(.bordered).tint(Color(hex: 0xC62F3A))
+            }
+            if !task.unreadable {
+                Button {
+                    Haptics.tick(); task.markUnreadable(); onChange?()
+                } label: { Label(T("task.decide.unreadable"), systemImage: "eye.slash") }
+                    .buttonStyle(.bordered).tint(.secondary)
+            } else {
+                Text(T("task.unreadable.body")).font(.system(.caption)).foregroundStyle(Color.subtleText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
     private func answerLine(_ label: String, _ value: String, strike: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(theme.font(.caption)).foregroundStyle(.secondary)
+            Text(label).font(.system(.caption)).foregroundStyle(Color.subtleText)
             Text(value)
                 .font(.system(.body, design: .monospaced))
                 .strikethrough(strike, color: theme.accent)
@@ -316,7 +347,7 @@ struct GradeHoldCard: View {
             Image(systemName: symbol).font(.title2).foregroundStyle(Color(hex: 0xB86E00))
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(theme.font(.headline, weight: .semibold))
-                Text(message).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(message).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
                 if hold == .estimatedPoints, let onConfirmPoints {
                     Button(T("hold.points.confirm"), action: onConfirmPoints)
@@ -392,7 +423,7 @@ struct PracticeCard: View {
             }
             if showHint && !item.hint.isEmpty {
                 Label(item.hint, systemImage: "lightbulb.fill")
-                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
             }
             if showAnswer {
                 Label(item.answer, systemImage: "checkmark.seal.fill")
@@ -481,7 +512,7 @@ struct TextReviewCard: View {
                         .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(red)
                     // Ehrlich und vor dem Text: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
                     Label(T("text.limit"), systemImage: "exclamationmark.circle")
-                        .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color(hex: 0xB86E00))
+                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(Color(hex: 0xB86E00))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(marked)
                         .font(.system(.body, design: .serif))
@@ -489,7 +520,7 @@ struct TextReviewCard: View {
                         .textSelection(.enabled)
                     if let top = review.kindCounts.first, review.corrections.count > 1 {
                         Label(T("text.mostly", top.0.title, top.1), systemImage: "target")
-                            .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                            .font(.system(.footnote, weight: .semibold)).foregroundStyle(theme.accentSecondary)
                     }
                 }
             }
@@ -513,7 +544,7 @@ struct TextReviewCard: View {
             }
             if !review.levelFeedback.isEmpty {
                 Label(review.levelFeedback, systemImage: "lightbulb")
-                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -568,14 +599,14 @@ struct TextReviewCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(correction.original).strikethrough().foregroundStyle(red)
-                Image(systemName: "arrow.right").font(.caption).foregroundStyle(.secondary)
+                Image(systemName: "arrow.right").font(.caption).foregroundStyle(Color.subtleText)
                 Text(correction.corrected).bold().foregroundStyle(green)
             }
             .font(.system(.subheadline, design: .serif))
             Text(correction.errorKind.title + (correction.rule.isEmpty ? "" : " · " + correction.rule))
-                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                .font(.system(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
             if !correction.explanation.isEmpty {
-                Text(correction.explanation).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(correction.explanation).font(.system(.footnote)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -590,21 +621,46 @@ struct AnswerCard: View {
     @Environment(\.theme) private var theme
     let question: String
     let answer: String
+    @State private var showMore = false
+
+    /// Zuerst der Lernschritt (Regel + Beispiel), weitere Beispiele erst auf Wunsch.
+    private var parts: (main: String, more: String) {
+        for marker in ["\nMehr:", "\nMore:", "Mehr:", "More:"] {
+            if let range = answer.range(of: marker) {
+                return (String(answer[..<range.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines),
+                        String(answer[range.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+        }
+        return (answer, "")
+    }
 
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 Label(question, systemImage: "questionmark.bubble.fill")
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(theme.accentSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(answer)
+                Text(parts.main)
                     .font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
+                if !parts.more.isEmpty {
+                    if showMore {
+                        Text(parts.more)
+                            .font(theme.font(.body))
+                            .foregroundStyle(Color.primary.opacity(0.8))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .textSelection(.enabled)
+                    }
+                    Button(showMore ? T("answer.less") : T("answer.more")) {
+                        withAnimation(.snappy) { showMore.toggle() }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
+                }
             }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -623,7 +679,7 @@ struct AskCard: View {
                 Label(T("ask.title"), systemImage: "bubble.left.and.text.bubble.right")
                     .font(theme.font(.headline, weight: .semibold))
                 if asksLeft > 0 {
-                    Text(T("ask.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("ask.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(suggestions, id: \.self) { suggestion in
                         Button { onAsk(suggestion) } label: {
@@ -648,9 +704,10 @@ struct AskCard: View {
                         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityLabel(T("ask.send"))
                     }
-                    Text(T("ask.left", asksLeft)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("ask.left", asksLeft) + " " + T("ask.resend")).font(.system(.caption)).foregroundStyle(Color.subtleText)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(T("ask.none")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("ask.none")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -663,4 +720,9 @@ struct AskCard: View {
         focused = false
         onAsk(question)
     }
+}
+
+extension Color {
+    /// Nebentext: dunkler als das System-Grau, damit er auch draußen und mit großer Schrift lesbar bleibt.
+    static let subtleText = Color.primary.opacity(0.68)
 }

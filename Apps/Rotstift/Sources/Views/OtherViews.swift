@@ -46,7 +46,7 @@ struct FolderView: View {
                                 }
                             } header: {
                                 Label(subject.title, systemImage: subject.symbol)
-                                    .font(theme.font(.footnote, weight: .semibold))
+                                    .font(.system(.footnote, weight: .semibold))
                             }
                         }
                     }
@@ -55,6 +55,14 @@ struct FolderView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.folder"))
+            // Kein schwebender Foto-Knopf über Listen und Einstellungen (verdeckt sonst Inhalt).
+            .hidesShellScanButton()
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onScan) { Image(systemName: "camera.fill") }
+                        .accessibilityLabel(T("scan.button"))
+                }
+            }
             .toolbar {
                 if learnerCount > 1 {
                     ToolbarItem(placement: .topBarTrailing) { LearnerFilterMenu(selection: $learnerFilter) }
@@ -89,15 +97,16 @@ struct CorrectionRow: View {
                         Text(T("row.open"))
                     }
                 }
-                .font(theme.font(.caption))
-                .foregroundStyle(.secondary)
+                .font(.system(.caption))
+                .foregroundStyle(Color.subtleText)
             }
             Spacer(minLength: 4)
             if let grade = correction.grade {
                 GradeBadge(grade: grade)
             } else {
-                Text(T("task.points", correction.pointsAwarded.points, correction.pointsMax.points))
-                    .font(theme.font(.caption, weight: .semibold)).monospacedDigit().foregroundStyle(.secondary)
+                Text(correction.isSettled ? T("task.points", correction.pointsAwarded.points, correction.pointsMax.points) : T("state.open.read"))
+                    .font(.system(.caption, weight: .semibold)).monospacedDigit()
+                    .foregroundStyle(correction.isSettled ? Color.secondary : Color(hex: 0xB86E00))
             }
         }
         .accessibilityElement(children: .combine)
@@ -131,6 +140,7 @@ struct ProgressScreen: View {
     @Query(sort: \Correction.createdAt) private var corrections: [Correction]
     @State private var learnerFilter: Learner?
     @State private var showCollection = ["collection", "sheet"].contains(ScreenshotSupport.open ?? "")
+    @State private var collectionSubject: Subject?
     let onScan: () -> Void
 
     private var shown: [Correction] {
@@ -142,11 +152,23 @@ struct ProgressScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    // Zuerst, was das Kind üben sollte; der Verlauf kommt danach.
+                    if let goal = Insights.goals(shown).first {
+                        LearningGoalCard(goal: goal) {
+                            Button {
+                                collectionSubject = goal.subject
+                                showCollection = true
+                            } label: {
+                                Label(T("goal.practice"), systemImage: "pencil.and.list.clipboard")
+                            }
+                            .buttonStyle(.primary)
+                        }
+                    }
                     if shown.count < 2 {
                         Card {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text(T("progress.empty.title")).font(theme.heading(.headline))
-                                Text(T("progress.empty.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                Text(T("progress.empty.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                                 Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
                                     .buttonStyle(.secondary)
                             }
@@ -155,13 +177,13 @@ struct ProgressScreen: View {
                         chart
                     }
                     if !shown.isEmpty {
-                        Button { showCollection = true } label: {
+                        Button { collectionSubject = nil; showCollection = true } label: {
                             Card {
                                 HStack(spacing: 12) {
                                     Image(systemName: "tray.full.fill").font(.title2).foregroundStyle(theme.accent)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(T("collection.title")).font(theme.font(.headline, weight: .semibold))
-                                        Text(T("collection.teaser")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                        Text(T("collection.teaser")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
                                     Spacer()
@@ -182,7 +204,15 @@ struct ProgressScreen: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.progress"))
-            .navigationDestination(isPresented: $showCollection) { MistakeCollectionView(corrections: shown) }
+            // Kein schwebender Foto-Knopf über Listen und Einstellungen (verdeckt sonst Inhalt).
+            .hidesShellScanButton()
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onScan) { Image(systemName: "camera.fill") }
+                        .accessibilityLabel(T("scan.button"))
+                }
+            }
+            .navigationDestination(isPresented: $showCollection) { MistakeCollectionView(corrections: shown, initialSubject: collectionSubject) }
             .toolbar {
                 if learnerCount > 1 {
                     ToolbarItem(placement: .topBarTrailing) { LearnerFilterMenu(selection: $learnerFilter) }
@@ -194,16 +224,17 @@ struct ProgressScreen: View {
     private var chart: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("progress.chart")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                Text(T("progress.chart")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.subtleText)
                 Chart {
                     RuleMark(y: .value(T("progress.pass"), GradingScale.currentPassMark))
                         .foregroundStyle(Color.secondary.opacity(0.4))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                    ForEach(shown) { correction in
+                    // Nur Arbeiten mit feststehendem Ergebnis; Messpunkte nicht glatt verbinden.
+                    ForEach(shown.filter(\.isSettled)) { correction in
                         LineMark(x: .value(T("progress.date"), correction.createdAt),
                                  y: .value(T("progress.percent"), correction.percent))
                             .foregroundStyle(theme.accentSecondary.opacity(0.5))
-                            .interpolationMethod(.monotone)
+                            .interpolationMethod(.linear)
                         PointMark(x: .value(T("progress.date"), correction.createdAt),
                                   y: .value(T("progress.percent"), correction.percent))
                             .foregroundStyle(theme.accent)
@@ -218,7 +249,7 @@ struct ProgressScreen: View {
                 }
                 .frame(height: 180)
                 Text(T("progress.pass.caption", GradingScale.currentPassMark.points))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .font(.system(.caption)).foregroundStyle(Color.subtleText)
             }
         }
     }
@@ -250,8 +281,8 @@ struct ProgressScreen: View {
                                         .foregroundStyle(trend > 0 ? Color(hex: 0x2E8B57) : Color(hex: 0xD9822B))
                                 }
                             }
-                            .font(theme.font(.caption))
-                            .foregroundStyle(.secondary)
+                            .font(.system(.caption))
+                            .foregroundStyle(Color.subtleText)
                         }
                     }
                 }
@@ -273,11 +304,11 @@ struct ProgressScreen: View {
                                 Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(theme.accentSecondary)
                                 Text(item.text).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 8)
-                                Text(T("progress.recurring.works", item.works)).font(theme.font(.caption, weight: .semibold))
-                                    .foregroundStyle(.secondary).monospacedDigit()
+                                Text(T("progress.recurring.works", item.works)).font(.system(.caption, weight: .semibold))
+                                    .foregroundStyle(Color.subtleText).monospacedDigit()
                             }
                         }
-                        Text(T("progress.recurring.tip")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(T("progress.recurring.tip")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -298,12 +329,12 @@ struct ProgressScreen: View {
                                 Label(entry.0.title, systemImage: entry.0.symbol)
                                     .font(theme.font(.subheadline))
                                 Spacer()
-                                Text("\(entry.1)×").font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                                Text("\(entry.1)×").font(.system(.subheadline, weight: .semibold)).monospacedDigit()
                             }
                         }
                         Divider()
                         Text(T("progress.errors.tip", top.0.title)).font(theme.font(.subheadline, weight: .semibold))
-                        Text(top.0.advice).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(top.0.advice).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -338,7 +369,7 @@ struct ProfileScreen: View {
                             HStack {
                                 Text(T("profile.pass"))
                                 Spacer()
-                                Text(pass.percentText).foregroundStyle(.secondary).monospacedDigit()
+                                Text(pass.percentText).foregroundStyle(Color.subtleText).monospacedDigit()
                             }
                         }
                     }
@@ -356,7 +387,7 @@ struct ProfileScreen: View {
                             HStack(spacing: 4) {
                                 ForEach(Learner.allCases.prefix(max(1, learnerCount))) { Image(systemName: $0.symbol) }
                             }
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.subtleText)
                         }
                     }
                     Button(T("profile.redo")) { OnboardingStore.reset() }
@@ -367,6 +398,8 @@ struct ProfileScreen: View {
                 }
             }
             .navigationTitle(T("tab.profile"))
+            // Kein schwebender Foto-Knopf über Listen und Einstellungen (verdeckt sonst Inhalt).
+            .hidesShellScanButton()
         }
     }
 
@@ -431,7 +464,7 @@ struct GradingKeyView: View {
             Text(scale == .points ? T("grade.points", grade.value) : grade.word)
             Spacer()
             Text(index < limits.count ? T("key.from", lower.points) : T("key.below", (limits.last ?? 0).points))
-                .foregroundStyle(.secondary).monospacedDigit()
+                .foregroundStyle(Color.subtleText).monospacedDigit()
         }
         if custom && index < limits.count {
             let upper = index == 0 ? 100.0 : limits[index - 1] - 1
