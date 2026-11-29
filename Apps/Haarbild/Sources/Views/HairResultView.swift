@@ -337,7 +337,10 @@ struct HairResultView: View {
     private var shareText: String {
         var lines = ["Haarbild · \(Date.now.shortDay)"]
         if !analysis.summary.isEmpty { lines.append(analysis.summary) }
-        if analysis.hasStage { lines.append(T("result.hero.stage", analysis.hairScale.title, analysis.stageText)) }
+        if analysis.hasStage { lines.append(T("result.hero.stage", analysis.hairScale.title, analysis.stageText) + " (" + conf(analysis.confidence) + ")") }
+        if previous != nil, analysis.weakComparison {
+            lines.append(analysis.comparable == "no" ? T("result.compare.no") : T("result.compare.partly"))
+        }
         lines.append(T("result.scalp") + ": " + scalpTitle)
         if let condition = analysis.hairCondition, !condition.isEmpty { lines.append(condition) }
         if let answer = analysis.answer, !answer.isEmpty { lines.append(answer) }

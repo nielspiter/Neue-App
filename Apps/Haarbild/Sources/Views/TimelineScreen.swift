@@ -214,7 +214,7 @@ struct TimelineScreen: View {
                                     .font(.system(.subheadline, design: theme.fontDesign).weight(.semibold))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
-                                if after.analysis?.comparable == "no" || before.isCorrected {
+                                if !after.countsForTrend || !before.countsForTrend {
                                     Text(T("trend.notComparable")).font(.caption2.weight(.bold)).foregroundStyle(.orange)
                                 } else {
                                     TrendBadge(change: new - old)
@@ -251,8 +251,8 @@ struct CheckRow: View {
                         Text(HairZone.allCases.compactMap { zone in check.level(zone).map { "\(zone.title): \($0.title)" } }.joined(separator: " · "))
                             .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(2)
                     }
-                    if check.isCorrected {
-                        Label(T("correction.row"), systemImage: "pencil.and.outline").font(.caption2).foregroundStyle(.orange)
+                    if !check.isImported, let reason = check.trendExclusion {
+                        Label(reason, systemImage: "pencil.and.outline").font(.caption2).foregroundStyle(.orange)
                     }
                     if let analysis = check.analysis, analysis.hasStage {
                         Text(T("today.stage", analysis.hairScale.title, analysis.stageText)).font(.caption2).foregroundStyle(.secondary)
