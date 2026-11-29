@@ -40,41 +40,41 @@ andere App hat, und trägt die Änderung hier ein.
 
 | App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GainPlate (Zunehmen) | dock | bar | rows | links | planThenPaywall | timeline | beam | corners | timeline | filled | capsule, gradient | grouped | rounded, bold |
+| GainPlate (Zunehmen) | dock | bar | rows | links | planThenMain (Plan, dann sofort erstes Foto) | timeline | beam | corners | timeline | filled | capsule, gradient | grouped | rounded, bold |
 | Restlos (Reste-Rezepte) | floating | segments | tiles | links | planThenMain | comparison | checklist | rounded | cards | outlined | rounded, solid | tinted | serif, bold |
-| Wiederwert (Kleidung verkaufen) | classic | counter | rows | mittig | straightToScan | spotlight | rings | portrait | stepper | elevated | block, solid | plain | default, heavy |
-| Physique (Körper-Analyse) | floating | bar | tiles | mittig | planThenPaywall | spotlight | rings | portrait | timeline | filled | rounded, gradient | plain | default, heavy |
-| Korrektur-Helfer | classic | segments | rows | links | straightToScan | comparison | checklist | portrait | cards | outlined | rounded, solid | grouped | serif, semibold |
-| Behördenbrief-Erklärer | dock | counter | rows | links | straightToScan | timeline | checklist | portrait | stepper | outlined | block, solid | plain | default, semibold |
+| Wiederwert (Verkaufen: Wert, Inserat, Angebot prüfen; Träger seit 28.11.) | dock | counter | rows | mittig | straightToScan | calm | calm | portrait | stepper | elevated | block, solid | plain | default, heavy |
+| Physique (Körper-Analyse) | floating | bar | tiles | mittig | planThenMain (Plan, dann Fahrplan-Start) | spotlight | rings | portrait | timeline | filled | rounded, gradient | plain | default, heavy |
+| Rotstift (Korrektur-Helfer) | classic | segments | rows | links | straightToScan | comparison | checklist | portrait | cards | outlined | rounded, solid | grouped | serif, semibold |
+| Briefklar (Behördenbrief) | dock | counter | rows | links | straightToScan | timeline | checklist | portrait | stepper | outlined | block, solid | plain | default, semibold |
 | Sammelkarten-Wert | floating | counter | tiles | mittig | straightToScan | spotlight | beam | portrait | cards | elevated | capsule, gradient | tinted | rounded, heavy |
 | Haustier-Gesundheit | dock | segments | tiles | mittig | planThenMain | comparison | rings | rounded | timeline | filled | capsule, solid | tinted | rounded, bold |
 | Handwerker-Kosten | classic | bar | rows | links | planThenMain | timeline | beam | corners | stepper | elevated | block, gradient | grouped | default, bold |
 | Inserat-Generator | floating | segments | rows | mittig | straightToScan | comparison | beam | rounded | stepper | outlined | capsule, gradient | plain | serif, bold |
 
-**Welle 2** (zugeteilt am 28.11.2026, jede Zeile unterscheidet sich von jeder anderen in mindestens 8 von 15 Einstellungen):
+**Welle 2** (zugeteilt am 28.11.2026, jede Zeile unterscheidet sich von jeder anderen in mindestens 7 von 15 Einstellungen; Einstieg `planThenPaywall` ist für Welle 2 durch `planThenMain` ersetzt, weil die Messlatte (A1) ein echtes Gratis-Ergebnis vor der Bezahlseite verlangt):
 
 | App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Grünteller (Vegan-Coach) | dock | segments | rows | mittig | planThenPaywall | comparison | checklist | corners | cards | elevated | rounded, gradient | plain | rounded, bold |
+| Grünteller (Vegan-Coach) | dock | segments | rows | mittig | planThenMain | comparison | checklist | corners | cards | elevated | rounded, gradient | plain | rounded, bold |
 | Menüwahl (Speisekarten-Coach) | classic | counter | tiles | links | straightToScan | timeline | beam | rounded | cards | filled | capsule, solid | plain | rounded, semibold |
 | Wandklar (Schimmel & Bauschaden) | dock | bar | rows | links | straightToScan | comparison | beam | none | timeline | elevated | block, solid | plain | serif, heavy |
-| Stilfaden (Outfit & Kleiderschrank) | dock | segments | rows | mittig | planThenPaywall | spotlight | rings | none | cards | elevated | capsule, solid | tinted | serif, semibold |
+| Stilfaden (Outfit & Kleiderschrank) | dock | segments | rows | mittig | planThenMain | spotlight | rings | none | cards | elevated | capsule, solid | tinted | serif, semibold |
 | Fundwert (Antiquitäten & Kunst) | classic | bar | tiles | links | straightToScan | spotlight | beam | corners | stepper | filled | rounded, solid | tinted | serif, heavy |
 | Haarbild (Haaranalyse) | floating | bar | rows | mittig | planThenMain | timeline | rings | portrait | cards | elevated | rounded, gradient | grouped | serif, semibold |
 | Bauchgefühl (Schwangerschaft & Essen) | dock | bar | tiles | mittig | straightToScan | timeline | checklist | rounded | timeline | outlined | rounded, gradient | tinted | rounded, semibold |
 | Leichtraum (Ausmisten-Coach) | floating | segments | rows | mittig | planThenMain | spotlight | checklist | none | stepper | filled | block, solid | plain | rounded, bold |
-| Haltungscheck (Übungs-Technik) | floating | segments | tiles | links | planThenPaywall | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
+| Haltungscheck (Übungs-Technik) | floating | segments | tiles | links | planThenMain | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
 | Ketoblick (Keto & Low-Carb) | dock | segments | rows | mittig | planThenMain | timeline | checklist | corners | stepper | filled | capsule, gradient | tinted | default, heavy |
-| Spurenfrei (Allergie-Check) | floating | counter | rows | links | straightToScan | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
-| Kaufradar (Schnäppchen-Käufer) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |
-| Farbsaison (Farbtyp) | dock | bar | tiles | links | planThenPaywall | spotlight | checklist | rounded | stepper | outlined | capsule, gradient | plain | default, bold |
-| Fangbuch (Angeln) | classic | counter | rows | mittig | planThenPaywall | comparison | rings | corners | timeline | outlined | block, gradient | grouped | default, semibold |
+| Spurenfrei (Allergie-Check) | floating | counter | rows | links | planThenPaywall | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
+| ~~Kaufradar (Schnäppchen-Käufer)~~ (seit 28.11. Bereich in Wiederwert, Zeile nicht mehr vergeben) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |
+| Farbsaison (Farbtyp) | dock | bar | tiles | links | planThenMain | spotlight | checklist | rounded | stepper | outlined | capsule, gradient | plain | default, bold |
+| Fangbuch (Angeln) | classic | counter | rows | mittig | planThenMain | comparison | rings | corners | timeline | outlined | block, gradient | grouped | default, semibold |
 | Rasenrat (Rasen & Unkraut) | dock | counter | tiles | mittig | planThenMain | comparison | beam | portrait | cards | filled | block, solid | grouped | serif, heavy |
 | Entdeckerfuchs (Kinder-Entdecker) | classic | bar | tiles | links | planThenMain | comparison | rings | rounded | cards | elevated | block, gradient | plain | rounded, heavy |
-| Zutatenklar (Halal & Koscher) | classic | segments | tiles | links | planThenPaywall | timeline | checklist | none | stepper | elevated | rounded, gradient | plain | serif, semibold |
-| Habgut (Hausrat-Inventar) | classic | bar | rows | mittig | planThenPaywall | timeline | checklist | portrait | cards | outlined | capsule, solid | plain | rounded, heavy |
-| Möbelwert (Vintage-Möbel) | dock | counter | rows | links | planThenPaywall | timeline | beam | rounded | cards | outlined | rounded, gradient | tinted | serif, heavy |
-| Lächelcheck (Zähne & Lächeln) | classic | segments | tiles | mittig | planThenPaywall | timeline | beam | corners | timeline | elevated | block, solid | tinted | rounded, heavy |
+| Zutatenklar (Halal & Koscher) | classic | segments | tiles | links | planThenMain | timeline | checklist | none | stepper | elevated | rounded, gradient | plain | serif, semibold |
+| Habgut (Hausrat-Inventar) | classic | bar | rows | mittig | planThenMain | timeline | checklist | portrait | cards | outlined | capsule, solid | plain | rounded, heavy |
+| ~~Möbelwert (Vintage-Möbel)~~ (seit 28.11. Bereich in Fundwert, Zeile nicht mehr vergeben) | dock | counter | rows | links | planThenMain | timeline | beam | rounded | cards | outlined | rounded, gradient | tinted | serif, heavy |
+| Lächelcheck (Zähne & Lächeln) | classic | segments | tiles | mittig | planThenMain | timeline | beam | corners | timeline | elevated | block, solid | tinted | rounded, heavy |
 
 ## Was jede App selbst gestalten muss
 
@@ -97,5 +97,10 @@ andere App hat, und trägt die Änderung hier ein.
 - **Bezahlseite `.spotlight`** sieht je App anders aus: Der Kopf folgt der Knopfform (`capsule` → farbige Fläche, `rounded` → rundes
   Zeichen mit Ringen, `block` → sachlicher Kopf linksbündig), Vorteile und Abos folgen der Menüleiste (`dock` → Kacheln und Abos
   nebeneinander, `floating` → Vorteile als Liste in einer Karte, `classic` → Abos untereinander).
+
+**Zusammenlegung (Entscheidung des Inhabers, 28.11.2026, siehe `docs/EINREICHEN.md`):** Aus 30 werden 27 Apps.
+Wiederwert nimmt das Inserat (aus Verkaufsklar) und die Angebots-Prüfung (aus Kaufradar) als Bereiche auf (Träger laut `docs/ZAHLUNGSBEREITSCHAFT.md`), Fundwert
+nimmt Möbel (aus Möbelwert) als Bereich auf. Die Träger-Apps behalten ihre eigene Zeile; die Zeilen der
+aufgegangenen Apps werden nicht neu vergeben.
 
 Neu seit 28.11. abends: Analyse-Moment `.calm` (Foto, Satz, Balken) und Bezahlseite `.calm` (ohne Farbverlauf, mit Abbuchungstag und „was gratis bleibt“). Beide sind die ruhige Apple-Richtung; zuerst für Wiederwert gedacht, weitere Apps nur mit eigener Farbe, eigener Menüleiste und eigenem Einstieg kombinieren.

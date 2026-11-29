@@ -1,0 +1,395 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "muetze",
+  "file": "File:Beanie hat by Polo Ralph Lauren.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Beanie_hat_by_Polo_Ralph_Lauren.jpg",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    1280
+   ],
+   "sekunden": 2.6,
+   "tokens": {
+    "input": 3050,
+    "output": 461,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.004,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "SPORT Strickmütze mit Bommel",
+     "brand": "SPORT",
+     "category": "Mütze",
+     "size": "",
+     "color": "Schwarz/Weiß",
+     "material": "Strick",
+     "audience": "unisex"
+    },
+    "brand_confidence": "medium",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Fusselbildung",
+      "Etikett hängt sichtbar heraus"
+     ],
+     "summary": "Insgesamt gut erhalten, normale Tragespuren und leichte Fusselbildung sichtbar. Die genaue Größe ist auf dem Foto nicht erkennbar."
+    },
+    "price": {
+     "low": 8,
+     "typical": 12,
+     "high": 18,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 9,
+      "typical": 12,
+      "high": 18,
+      "sell_days": 12,
+      "note": "Passt gut für günstige Marken- und Winteraccessoires."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 7,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 20,
+      "note": "Lokal eher für günstige Winterware interessant."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 12,
+      "high": 18,
+      "sell_days": 25,
+      "note": "Weniger stark als auf Vinted, aber für Suchende nach Sport-Style brauchbar."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "SPORT Strickmütze Bommel schwarz/weiß",
+     "description": "Strickmütze von SPORT in Schwarz/Weiß mit Bommel. Einheitsgröße bzw. Größe auf dem Foto nicht klar erkennbar. Material: Strick, genaue Materialangabe ist auf dem Foto nicht lesbar. Leichte Fusselbildung sichtbar, sonst guter Zustand. Privatverkauf.",
+     "hashtags": [
+      "strickmütze",
+      "bommelmütze",
+      "wintermütze",
+      "sport",
+      "unisex"
+     ]
+    },
+    "tips": [
+     "Mütze vor dem Fotografieren entflusen und glatt legen.",
+     "Das Markenetikett und die Seitenansicht zusätzlich fotografieren.",
+     "Im Herbst/Winter einstellen, dann verkauft sie sich meist schneller."
+    ],
+    "search_query": "SPORT Strickmütze Bommel",
+    "note": "Die Marke ist nur teilweise lesbar, daher ist die Einordnung etwas unsicher."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1280,
+    1280
+   ],
+   "sekunden": 2.3,
+   "tokens": {
+    "input": 3050,
+    "output": 466,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.004,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Sport Mütze Strick mit Bommel",
+     "brand": "Sport",
+     "category": "Mütze",
+     "size": "",
+     "color": "Schwarz/Creme",
+     "material": "Strick (Material nicht lesbar)",
+     "audience": "unisex"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Fussel/Pilling sichtbar"
+     ],
+     "summary": "Insgesamt guter, getragener Zustand; genaue Materialangabe und Größe sind auf dem Foto nicht erkennbar."
+    },
+    "price": {
+     "low": 8,
+     "typical": 12,
+     "high": 18,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10,
+      "typical": 13,
+      "high": 18,
+      "sell_days": 14,
+      "note": "Passt gut zu Vinted, da die Mütze modisch und leicht zu verschicken ist."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 7,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 21,
+      "note": "Lokal eher etwas günstiger, lohnt sich für Abholung oder Bundles."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 12,
+      "high": 17,
+      "sell_days": 25,
+      "note": "eBay funktioniert, aber für eine einfache Strickmütze meist nicht schneller oder teurer."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Sport Strickmütze mit Bommel schwarz/creme",
+     "description": "Strickmütze der Marke Sport in Schwarz/Creme mit Bommel. Größe ist nicht erkennbar, dehnbar und unisex. Getragener, guter Zustand mit leichten Fusseln/Pilling. Private sale.",
+     "hashtags": [
+      "strickmütze",
+      "bommelmütze",
+      "wintermütze",
+      "sport",
+      "unisex"
+     ]
+    },
+    "tips": [
+     "Die Marke und das Innenetikett zusätzlich fotografieren, falls lesbar.",
+     "Vor dem Einstellen entfusseln und sauber in Tageslicht fotografieren.",
+     "Im Herbst/Winter einstellen, dann verkauft sie sich meist besser."
+    ],
+    "search_query": "Sport Strickmütze Bommel",
+    "note": "Die Marke ist nur als Aufdruck erkennbar, daher bleibt die Preiseinschätzung konservativ."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1280
+   ],
+   "sekunden": 9.4,
+   "tokens": {
+    "input": 3050,
+    "output": 751,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0063,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Strickmütze mit Bommel und Streifen",
+     "brand": "",
+     "category": "Mütze",
+     "size": "Nicht erkennbar",
+     "color": "Dunkelblau, Cremeweiß und Rot",
+     "material": "Nicht erkennbar",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Fusseln auf dem Strick",
+      "Kleine dunkle Punkte im hellen Streifen"
+     ],
+     "summary": "Auf dem Foto wirkt die Mütze insgesamt ordentlich; der vollständige Zustand ist nicht beurteilbar."
+    },
+    "price": {
+     "low": 3,
+     "typical": 6,
+     "high": 10,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 3,
+      "typical": 6,
+      "high": 10,
+      "sell_days": 25,
+      "note": "Vinted eignet sich gut für preiswerte Modeaccessoires."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 2,
+      "typical": 4,
+      "high": 7,
+      "sell_days": 35,
+      "note": "Bei Abholung lohnt sich die Mütze besonders als Teil eines Pakets."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 3,
+      "typical": 6,
+      "high": 10,
+      "sell_days": 40,
+      "note": "Ohne eindeutig erkennbare Marke ist die Nachfrage eher begrenzt."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Strickmütze mit Bommel und Streifen, Größe unbekannt",
+     "description": "Dunkelblaue Strickmütze mit Bommel und hellem Streifen. Größe, Passform und Material sind nicht bekannt. Auf dem Strick sind leichte Fusseln und im hellen Streifen kleine dunkle Punkte zu sehen. Privatverkauf.",
+     "hashtags": [
+      "Strickmütze",
+      "Bommelmütze",
+      "Wintermütze",
+      "Streifen"
+     ]
+    },
+    "tips": [
+     "Marken- und Pflegeetikett nah und gut lesbar fotografieren.",
+     "Fusseln vorsichtig entfernen und die dunklen Punkte im hellen Streifen prüfen.",
+     "Den Mützenumfang messen und in der Anzeige angeben."
+    ],
+    "search_query": "Strickmütze Bommel Streifen",
+    "note": "Marke, Größe und Material sind auf dem Foto nicht eindeutig erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    1280
+   ],
+   "sekunden": 13.7,
+   "tokens": {
+    "input": 3178,
+    "output": 758,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0513,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Polo Sport Ralph Lauren Bommelmütze mit US-Flagge",
+     "brand": "Polo Sport Ralph Lauren",
+     "category": "Strickmütze",
+     "size": "Nicht ablesbar",
+     "color": "Dunkelblau und Cremeweiß mit roten Details",
+     "material": "Rippenstrick, Faserzusammensetzung nicht ablesbar",
+     "audience": "unisex"
+    },
+    "brand_confidence": "medium",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Einzelne sichtbare Fusseln am Umschlag"
+     ],
+     "summary": "Der Strick wirkt außen intakt, abgesehen von einzelnen Fusseln. Die Innenseite ist nicht zu sehen."
+    },
+    "price": {
+     "low": 15,
+     "typical": 25,
+     "high": 40,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 15,
+      "typical": 25,
+      "high": 35,
+      "sell_days": 21,
+      "note": "Das sportliche Flaggenmotiv passt gut zur Nachfrage nach markanten Markenaccessoires."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 10,
+      "typical": 18,
+      "high": 25,
+      "sell_days": 35,
+      "note": "Bei lokaler Abholung ist der Käuferkreis für dieses spezielle Motiv kleiner."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 15,
+      "typical": 28,
+      "high": 40,
+      "sell_days": 40,
+      "note": "Wer gezielt nach Polo Sport mit US-Flagge sucht, findet die Mütze hier gut."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Polo Sport Ralph Lauren Bommelmütze mit US-Flagge",
+     "description": "Dunkelblaue Bommelmütze mit breitem cremeweißem Streifen am Umschlag und seitlichem US-Flaggenmotiv. Der Strick ist gerippt; Größe und Faserzusammensetzung sind nicht ablesbar. Außen guter Zustand mit einzelnen Fusseln am Umschlag. Privatverkauf.",
+     "hashtags": [
+      "PoloSport",
+      "RalphLauren",
+      "Bommelmütze",
+      "Strickmütze",
+      "USFlagge"
+     ]
+    },
+    "tips": [
+     "Die Mütze für ein Seitenfoto drehen, damit das ganze Flaggenmotiv zu sehen ist; den Markenaufnäher und ein vorhandenes Innenetikett separat fotografieren.",
+     "Den Umschlag flach und ungedehnt messen und die Breite angeben, damit Käufer die Passform einschätzen können.",
+     "Die losen Fusseln vorsichtig entfernen und die Mütze möglichst im Herbst oder Winter anbieten."
+    ],
+    "search_query": "Polo Sport Flaggenmütze",
+    "note": "Der Markenaufnäher ist nur teilweise lesbar; Größe und Material lassen sich auf dem Foto nicht bestätigen."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "resale@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    1280
+   ],
+   "sekunden": 9.0,
+   "tokens": {
+    "input": 1953,
+    "output": 351
+   },
+   "eur": 0.0273,
+   "antwort": "**Was ist es?** Eine dunkelblaue Rippstrickmütze mit Bommel, breitem cremefarbenem Streifen am Umschlag und einem USA-Flaggenmotiv. Das kleine Label mit „SPORT“ und „LAUREN“ deutet auf **Polo Sport von Ralph Lauren** hin. Schau vor dem Einstellen aufs Innenetikett: Damit kannst du die Marke prüfen und gegebenenfalls Material und Größe angeben.\n\n**Zustand:** Auf dem Foto wirkt die Mütze gut erhalten. Der Strick ist leicht flusig, am hellen Streifen sind einzelne dunkle Fasern oder Punkte zu sehen. Auffällige Löcher oder offene Nähte sind nicht erkennbar. „Guter gebrauchter Zustand“ passt daher besser als „wie neu“.\n\n**Preis:** Wenn das Innenetikett Polo Sport bestätigt, würde ich mit **35 € VB** starten. **25–30 €** wären ein vernünftiger Verkaufspreis als grobe Schätzung. Ohne Markenbestätigung würde ich sie eher für **15 € VB** einstellen.\n\n**Anzeige zum Kopieren** *(bei bestätigter Marke „Polo Sport Ralph Lauren“ im Titel ergänzen)*:\n\n**Dunkelblaue Bommelmütze mit USA-Flagge und cremefarbenem Streifen**\n\nIch verkaufe eine dunkelblaue Strickmütze mit Bommel. Sie hat einen breiten Umschlag mit cremefarbenem Streifen, ein seitliches USA-Flaggenmotiv und einen kleinen Sport-Aufnäher. Guter gebrauchter Zustand mit leichten Tragespuren am Strick, siehe Foto.\n\n**Preis: 35 € VB**",
+   "meta": null
+  }
+ }
+}

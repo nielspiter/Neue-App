@@ -1,0 +1,123 @@
+{
+ "foto": {
+  "title": "File:Pills and medicines 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pills_and_medicines_02.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Pills_and_medicines_02.jpg/1280px-Pills_and_medicines_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "defective",
+   "condition_note": "Auf dem Foto sind lose Medikamente und Kapseln/Tabletten in Blistern sowie ein Glasgefäß zu sehen; solche Arzneimittel sind privat in der Regel nicht sinnvoll oder sicher verkäuflich.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet für Vinted."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Arzneimittel sollten privat nicht angeboten werden."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Arzneimittel sind für private Verkäufe ungeeignet."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht zum Verkauf geeignet.\nAuf dem Foto sind lose Medikamente/Arzneimittel und Blister zu sehen.\nBitte nicht als Privatverkauf einstellen.",
+    "category": "Sonstiges",
+    "condition_label": "Defekt",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto sind lose Medikamente bzw. Arzneimittel in Blistern und in einem Glasbehälter zu sehen. Solche Artikel sollten privat nicht angeboten werden.\nZustand: nicht verkaufsfähig.\nLieferumfang: wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Defekt",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht für einen privaten Verkauf geeignet.\nZustand: nicht verkaufsfähig.\nDetails: Auf dem Foto sind Medikamente/Arzneimittel in Blistern und ein Glasbehälter zu sehen.\nLieferumfang: wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Defekt",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0.5,
+   "packing_tip": "Nicht versenden; bitte fachgerecht entsorgen oder bei der Apotheke/den örtlichen Vorgaben nachfragen."
+  },
+  "photo_check": {
+   "score": 20,
+   "good": [
+    "Das Foto zeigt den Gegenstand klar von vorne.",
+    "Mehrere Blister und das Glasgefäß sind sichtbar."
+   ],
+   "missing": [
+    "Keine zusätzlichen Fotos nötig, da der Artikel nicht sinnvoll verkäuflich ist."
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Sind das Medikamente, die verkauft werden können?",
+    "answer": "Nein, auf dem Foto sind Arzneimittel zu sehen; privat sollte das nicht eingestellt werden."
+   },
+   {
+    "question": "Was ist im Lieferumfang enthalten?",
+    "answer": "Nur wie abgebildet, aber ich würde den Artikel nicht zum Verkauf anbieten."
+   },
+   {
+    "question": "Kann man das verschicken?",
+    "answer": "Nein, bitte nicht versenden."
+   }
+  ],
+  "search_query": "Medikamente Blister",
+  "missing_info": [
+   "Welche Arzneimittel sind es genau?",
+   "Sind die Packungen geöffnet oder abgelaufen?",
+   "Müssen sie entsorgt werden?"
+  ],
+  "sale_warning": "Arzneimittel und ähnliche Gesundheitsprodukte sollten privat nicht verkauft werden; bitte Verpackung, Verfallsdatum und lokale Entsorgungsregeln prüfen.",
+  "note": "Das Foto zeigt keine sinnvoll privat verkäufliche Ware, sondern Medikamente."
+ }
+}

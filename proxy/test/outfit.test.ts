@@ -1,0 +1,22 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { recipe } from "../src/recipes/outfit.ts";
+
+test("outfit: piece mode and wardrobe reach the model", () => {
+  const text = recipe.userText({ mode: "piece", wardrobe: "Navy blazer, white sneakers", occasion: "work" }, "de");
+  assert.match(text, /Mode: piece/);
+  assert.match(text, /Navy blazer, white sneakers/);
+  assert.match(text, /Occasion: work/);
+});
+
+test("outfit: defaults to outfit mode and forbids body comments", () => {
+  assert.match(recipe.userText({}, "en"), /Mode: outfit/);
+  assert.match(recipe.system("de"), /Never comment on the person's body/);
+  assert.match(recipe.system("de"), /German/);
+});
+
+test("outfit: user corrections reach the model and win over the photo", () => {
+  const text = recipe.userText({ corrections: "Piece 1 is: Jeans, bottom, dark blue" }, "en");
+  assert.match(text, /My corrections .*Piece 1 is: Jeans/);
+  assert.match(recipe.system("en"), /trust them over what you see/);
+});

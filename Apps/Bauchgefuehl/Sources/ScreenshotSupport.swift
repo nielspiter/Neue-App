@@ -1,0 +1,86 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab lexicon`).
+/// Im normalen Betrieb ohne Wirkung.
+enum ScreenshotSupport {
+    static var isActive: Bool {
+        let defaults = UserDefaults.standard
+        return defaults.bool(forKey: "seedDemo") || defaults.bool(forKey: "shotScan")
+    }
+
+    static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+
+    /// Termin und Folsäure-Tage für Beispielbilder (Woche 23+4, Serie von 12 Tagen).
+    static func prepareDefaults() {
+        guard isActive else { return }
+        let defaults = UserDefaults.standard
+        let calendar = Calendar.current
+        if Pregnancy.storedDue == nil {
+            let due = calendar.date(byAdding: .day, value: 280 - (23 * 7 + 4), to: calendar.startOfDay(for: .now)) ?? .now
+            defaults.set(due.timeIntervalSince1970, forKey: Pregnancy.dueKey)
+            defaults.set("vegetarian", forKey: Pregnancy.dietKey)
+        }
+        if SupplementLog.days(defaults).isEmpty {
+            let days = (1...12).compactMap { calendar.date(byAdding: .day, value: -$0, to: .now) }.map { SupplementLog.dayString($0) }
+            defaults.set(days, forKey: SupplementLog.key)
+        }
+    }
+
+    static func demoAnalysis() -> FoodCheckAnalysis? {
+        guard let url = Bundle.main.url(forResource: "DemoCheck", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(FoodCheckAnalysis.self, from: data)
+    }
+
+    @MainActor
+    static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
+        guard UserDefaults.standard.bool(forKey: "seedDemo"),
+              ((try? context.fetchCount(FetchDescriptor<FoodCheck>())) ?? 0) == 0,
+              let demo = demoAnalysis() else { return }
+        let calendar = Calendar.current
+        func ago(_ days: Int, hour: Int) -> Date {
+            let day = calendar.date(byAdding: .day, value: -days, to: .now) ?? .now
+            return calendar.date(bySettingHour: hour, minute: 15, second: 0, of: day) ?? day
+        }
+
+        // (Name, Ampel, Tage zurück, Uhrzeit, Art)
+        // (Schlüssel, Ampel, Tage zurück, Uhrzeit, Art, Risiko)
+        let samples: [(String, Verdict, Int, Int, String, String)] = [
+            ("pizza", .ok, 0, 7, "dish", "none"),
+            ("sushi", .avoid, 1, 19, "menu", "listeria"),
+            ("cheese", .caution, 2, 12, "label", "listeria"),
+            ("soup", .ok, 3, 13, "dish", "none"),
+            ("tiramisu", .caution, 5, 20, "dish", "raw_egg")
+        ]
+        context.insert(FoodCheck(date: ago(0, hour: 8), analysis: demo, verdict: SafetyRules.finalVerdict(demo), week: 23, photo: nil))
+        for sample in samples {
+            var analysis = demo
+            analysis.dishName = T("demo.s.\(sample.0)")
+            analysis.verdict = sample.1.rawValue
+            analysis.verdictReason = T("demo.s.\(sample.0).r")
+            analysis.photoKind = sample.4
+            analysis.labelText = ""
+            analysis.caffeineMg = 0
+            analysis.makeItSafe = []
+            analysis.checkYourself = []
+            analysis.goodForYou = []
+            analysis.note = ""
+            analysis.items = [FoodItem(name: analysis.dishName, status: sample.1.rawValue, risk: sample.5,
+                                       reason: analysis.verdictReason, saferOption: "", question: "",
+                                       ifYes: sample.1.rawValue, ifNo: sample.1.rawValue)]
+            let check = FoodCheck(date: ago(sample.2, hour: sample.3), analysis: analysis, verdict: sample.1, week: 23, photo: nil)
+            context.insert(check)
+        }
+        // Koffein heute: Cappuccino am Morgen und ein Tee.
+        context.insert(CaffeineEntry(date: ago(0, hour: 8), mg: Caffeine.Drink.cappuccino.mg, kind: Caffeine.Drink.cappuccino.rawValue))
+        context.insert(CaffeineEntry(date: ago(0, hour: 11), mg: Caffeine.Drink.blackTea.mg, kind: Caffeine.Drink.blackTea.rawValue))
+        for day in 1...7 {
+            context.insert(CaffeineEntry(date: ago(day, hour: 9), mg: Caffeine.Drink.coffee.mg, kind: Caffeine.Drink.coffee.rawValue))
+        }
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges)
+        badges.justUnlocked = nil
+    }
+}

@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Milano's Café egg on toast Russell Street Stroud Gloucestershire England.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Milano%27s_Caf%C3%A9_egg_on_toast_Russell_Street_Stroud_Gloucestershire_England.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Milano%27s_Caf%C3%A9_egg_on_toast_Russell_Street_Stroud_Gloucestershire_England.jpg/1280px-Milano%27s_Caf%C3%A9_egg_on_toast_Russell_Street_Stroud_Gloucestershire_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Eier auf Toast",
+  "items": [
+   {
+    "name": "Toastbrot",
+    "grams": 125,
+    "kcal": 330,
+    "protein_g": 11,
+    "carbs_g": 61,
+    "fat_g": 4
+   },
+   {
+    "name": "Spiegeleier",
+    "grams": 100,
+    "kcal": 143,
+    "protein_g": 13,
+    "carbs_g": 1,
+    "fat_g": 10
+   }
+  ],
+  "total": {
+   "kcal": 473,
+   "protein_g": 24,
+   "carbs_g": 62,
+   "fat_g": 14
+  },
+  "confidence": "medium",
+  "gain_tip": "Mit Käse oder etwas Avocado dazu kommen schnell mehr Kalorien und Protein hinzu.",
+  "note": "Die Portionsgröße und ob Fett zum Braten verwendet wurde, sind nur grob geschätzt."
+ }
+}

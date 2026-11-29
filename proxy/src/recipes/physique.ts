@@ -34,11 +34,11 @@ Safety rules (always follow):
 Assessment:
 - body_fat: an estimated range in percent from the photos only (high - low at least 3). It is a rough visual estimate, say nothing more precise.
 - confidence: "high" only with good light, fitted clothing and front plus side or back photo; "low" with one unclear photo.
-- regions: rate every region from 1 to 10 for its development relative to this person's own frame (for planning training, not beauty). Use 0 if the region is not visible (for example back without a back photo). Each comment is one short sentence.
+- regions: rate every region from 1 to 10 in whole numbers for its development relative to this person's own frame (for planning training, not beauty). The app shows only three levels in words (1-3 room to grow, 4-6 balanced, 7-10 well developed), never the number. Be consistent: the same photos must get the same ratings. Use 0 if the region is not visible (for example back without a back photo). Each comment is one short sentence.
 - strengths: 1 to 3 short items.
 - focus: the 2 or 3 regions that would benefit most from extra training, each with one sentence why and 2 or 3 common exercises (gym or home). Respect the user's goal.
 - posture: one short neutral observation about posture or symmetry, or an empty string.
-- change_vs_previous: if a previous check-in is given, one or two sentences on likely visible change, honest and encouraging; otherwise an empty string. Do not overstate change; visible change takes weeks.
+- change_vs_previous: always an empty string. The app compares check-ins on the device; never guess a change from a single set of photos.
 - summary: one or two sentences about overall build and the most useful next step.
 - If the user prefers not to see body-fat numbers (hide_body_fat=yes), still fill body_fat but do not mention body fat or leanness in any text.
 - Write all texts in ${languageName(language)}. Numbers are plain numbers without units.`,

@@ -1,0 +1,402 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "hemd",
+  "file": "File:Shirt, dress (AM 2015.38.9-1).jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Shirt,_dress_(AM_2015.38.9-1).jpg",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    853,
+    1280
+   ],
+   "sekunden": 2.6,
+   "tokens": {
+    "input": 2426,
+    "output": 498,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0037,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Unbekanntes Vintage Hemd/Longshirt mit Stehkragen",
+     "brand": "",
+     "category": "Hemd",
+     "size": "",
+     "color": "Cremeweiß",
+     "material": "",
+     "audience": "unisex"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "mehrere sichtbare Flecken",
+      "starke Knitterung",
+      "abgenutzte bzw. verfärbte Ärmelabschlüsse"
+     ],
+     "summary": "Der Zustand wirkt gebraucht bis deutlich getragen; die genaue Größe ist nicht erkennbar. Ohne Marken- oder Materialangabe ist die Preisfindung unsicher."
+    },
+    "price": {
+     "low": 5,
+     "typical": 12,
+     "high": 20,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 12,
+      "high": 18,
+      "sell_days": 25,
+      "note": "Passt zu Vintage- und Unisex-Mode, aber der Zustand drückt den Preis."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 4,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 20,
+      "note": "Geeignet für günstige lokale Verkäufe, hier wird aber oft noch gehandelt."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 6,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 35,
+      "note": "Kann für Vintage-Käufer funktionieren, braucht aber gute Fotos und Geduld."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Vintage Hemd/Longshirt Stehkragen cremeweiß",
+     "description": "Unbekanntes Vintage Hemd/Longshirt in cremeweiß mit Stehkragen. Die Größe ist nicht lesbar, bitte Fotos beachten. Der Zustand ist gebraucht mit sichtbaren Flecken, Knitterung und abgenutzten/verfärbten Ärmelabschlüssen. Privatverkauf.",
+     "hashtags": [
+      "vintage",
+      "hemd",
+      "stehkragen",
+      "unisex",
+      "cremeweiß"
+     ]
+    },
+    "tips": [
+     "Vor dem Einstellen waschen und glatt bügeln, um den Eindruck zu verbessern.",
+     "Detailfotos von Flecken und Kragen machen, damit Käufer den Zustand einschätzen können.",
+     "Als Vintage- oder Theater-/Kostümteil beschreiben, falls das passt."
+    ],
+    "search_query": "Vintage Stehkragen Hemd",
+    "note": "Marke, Größe und Material sind nicht erkennbar, daher nur eine konservative Schätzung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1280,
+    1920
+   ],
+   "sekunden": 2.8,
+   "tokens": {
+    "input": 4010,
+    "output": 521,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0049,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Unbekanntes Vintage-Hemd / Tunika in Creme",
+     "brand": "",
+     "category": "Hemd",
+     "size": "",
+     "color": "Creme",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "mehrere sichtbare Flecken",
+      "Vergilbung/Verfärbungen",
+      "starke Tragespuren",
+      "abgenutzte Kanten an den Ärmelabschlüssen"
+     ],
+     "summary": "Der Zustand wirkt deutlich gebraucht mit sichtbaren Flecken und Verfärbungen; genaue Material- und Größenangabe ist auf dem Foto nicht erkennbar."
+    },
+    "price": {
+     "low": 5,
+     "typical": 12,
+     "high": 25,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 30,
+      "note": "Geeignet für Vintage- und Deko-/Lagenlook-Käufer, aber der Zustand drückt den Preis."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 10,
+      "high": 18,
+      "sell_days": 21,
+      "note": "Lokale Abholung kann bei ungewöhnlichen Stücken helfen, meist aber eher niedriger Preis."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 45,
+      "note": "Für Vintage-Sammler etwas passender, aber ohne Marke und mit Flecken nur begrenzt attraktiv."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Vintage Hemd/Tunika creme, gebraucht",
+     "description": "Cremefarbenes Hemd/Tunika im Vintage-Stil, Größe unbekannt. Material ist auf dem Foto nicht erkennbar. Der Artikel hat sichtbare Flecken, Verfärbungen und deutliche Gebrauchsspuren, besonders an den Ärmelabschlüssen. Privatverkauf.",
+     "hashtags": [
+      "vintage",
+      "hemd",
+      "tunika",
+      "creme",
+      "gebraucht"
+     ]
+    },
+    "tips": [
+     "Die Flecken und Kanten vor dem Einstellen so gut wie möglich reinigen bzw. zeigen, damit es vertrauenswürdig wirkt.",
+     "Detailfotos von Kragen, Nähten und eventuellen Etiketten ergänzen, um Vintage-Käufer anzusprechen.",
+     "Als Vintage-/Requisite-/Lagenlook-Teil mit passenden Artikeln bündeln."
+    ],
+    "search_query": "vintage hemd creme",
+    "note": "Marke, Material und Größe sind nicht erkennbar, daher ist die Schätzung bewusst konservativ."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1920
+   ],
+   "sekunden": 9.6,
+   "tokens": {
+    "input": 4010,
+    "output": 764,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0072,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Langes Hemd mit Biesen",
+     "brand": "",
+     "category": "Hemd",
+     "size": "Unbekannt",
+     "color": "Cremeweiß",
+     "material": "Unbekannt",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "Mehrere bräunliche Flecken auf Vorderseite und Ärmeln",
+      "Verfärbungen und Gebrauchsspuren an den Manschetten"
+     ],
+     "summary": "Sichtbar getragen und fleckig; Rückseite und mögliche weitere Mängel sind nicht beurteilbar."
+    },
+    "price": {
+     "low": 5,
+     "typical": 15,
+     "high": 30,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 12,
+      "high": 22,
+      "sell_days": 35,
+      "note": "Für ein Hemd im historischen Stil geeignet, aber Größe und Marke sind unbekannt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 10,
+      "high": 20,
+      "sell_days": 40,
+      "note": "Abholung ist möglich, jedoch wird häufig gehandelt."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 7,
+      "typical": 15,
+      "high": 30,
+      "sell_days": 45,
+      "note": "Die größere Reichweite kann Interessenten für Hemden im historischen Stil erreichen."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Langes Hemd mit Biesen, cremeweiß, Größe unbekannt",
+     "description": "Langes cremeweißes Hemd mit Biesen und langen Ärmeln. Größe und Material sind unbekannt; die Passform lässt sich ohne Maße nicht sicher beurteilen. Auf Vorderseite und Ärmeln sind mehrere bräunliche Flecken zu sehen, die Manschetten zeigen Verfärbungen und Gebrauchsspuren. Privatverkauf.",
+     "hashtags": [
+      "Hemd",
+      "Biesenhemd",
+      "Langarmhemd",
+      "HistorischerStil",
+      "Cremeweiß"
+     ]
+    },
+    "tips": [
+     "Größe anhand von Schulterbreite, Brustweite und Länge ausmessen und angeben.",
+     "Flecken, Manschetten und Rückseite bei gutem Licht fotografieren.",
+     "Nach einem Material- oder Größenetikett suchen und es fotografieren."
+    ],
+    "search_query": "langes Hemd Biesen",
+    "note": "Marke, Größe, Material und tatsächliches Alter sind anhand des Fotos nicht bestimmbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    1920
+   ],
+   "sekunden": 16.7,
+   "tokens": {
+    "input": 4138,
+    "output": 837,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0613,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Cremeweißes Herrenhemd mit Stehkragen und Biesenbrust",
+     "brand": "",
+     "category": "Langarmhemd",
+     "size": "Nicht erkennbar",
+     "color": "Cremeweiß",
+     "material": "Webstoff, Faserzusammensetzung unbekannt",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "Verstreute bräunliche Flecken an Brust, Ärmeln und unterer Vorderseite",
+      "Dunkle, abgenutzt wirkende Kanten an den Manschetten",
+      "Lockere Fäden im Schulterbereich",
+      "Sichtbare Knitterfalten"
+     ],
+     "summary": "Die Biesen sind gut zu erkennen, der helle Stoff ist jedoch an mehreren Stellen fleckig. Wie stark die Manschettenkanten angegriffen sind, lässt sich ohne Nahaufnahme nicht sicher beurteilen."
+    },
+    "price": {
+     "low": 10,
+     "typical": 25,
+     "high": 45,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8,
+      "typical": 18,
+      "high": 30,
+      "sell_days": 45,
+      "note": "Der historische Stil spricht Vintage-Käufer an, die sichtbaren Flecken schränken die Nachfrage aber ein."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 8,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 35,
+      "note": "Bei Abholung können Interessenten für Theaterkostüme den Stoff und die Manschetten selbst prüfen."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 12,
+      "typical": 25,
+      "high": 45,
+      "sell_days": 45,
+      "note": "Die markante Biesenbrust lässt sich für Sammler und Kostümsuchende gezielt auffindbar machen."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Herrenhemd mit Stehkragen und Biesenbrust, cremeweiß",
+     "description": "Langes, weit geschnittenes Herrenhemd mit Stehkragen und feinen Biesen auf der Brust. Größe und genaue Zusammensetzung des Webstoffs sind unbekannt. Der Stoff ist knittrig und hat bräunliche Flecken an Brust, Ärmeln und unten auf der Vorderseite. Die Manschettenkanten sind dunkel und wirken abgenutzt; an einer Schulter sind lockere Fäden sichtbar. Privatverkauf.",
+     "hashtags": [
+      "Stehkragenhemd",
+      "Biesenhemd",
+      "Frackhemd",
+      "Theaterkostüm"
+     ]
+    },
+    "tips": [
+     "Brustweite, Kragenumfang, Ärmellänge und Rückenlänge messen und angeben, da keine Konfektionsgröße erkennbar ist.",
+     "Die kleine Beschriftung unter der Biesenbrust sowie Kragen und Verschlüsse im Detail fotografieren; das hilft Interessenten bei der Einordnung.",
+     "Flecken und Manschettenkanten bei Tageslicht aus der Nähe zeigen und den unbekannten Stoff nicht auf Verdacht bleichen."
+    ],
+    "search_query": "Herren Frackhemd Stehkragen Biesen",
+    "note": "Alter und Herkunft sind nicht belegt; ein Aufpreis für ein nachweislich antikes Hemd ist daher nicht eingerechnet."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "resale@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    1920
+   ],
+   "sekunden": 9.9,
+   "tokens": {
+    "input": 2913,
+    "output": 457
+   },
+   "eur": 0.0383,
+   "antwort": "**Was ist es?** Das sieht nach einem historischen weißen Herrenhemd zum Überziehen aus, vermutlich einem **Frack- oder Festhemd**. Dafür sprechen der lange Schnitt, der Stehkragen und der fein gefältelte Brusteinsatz mit Ziernaht. Der Stil passt ins 19. oder frühe 20. Jahrhundert; ob es ein Original aus dieser Zeit ist und ob der Stoff aus Baumwolle oder Leinen besteht, lässt sich am Foto allein nicht sicher sagen.\n\n**Zustand:** Auf dem Foto wirkt das Hemd cremeweiß bis leicht vergilbt, mit einzelnen bräunlichen Flecken. Die Manschettenkanten zeigen Gebrauchsspuren. Unter dem Brusteinsatz ist eine kleine handschriftliche Beschriftung zu sehen. Vor dem Einstellen würde ich besonders Manschetten, Achseln und Kragen auf kleine Risse prüfen und auffällige Stellen fotografieren.\n\n**Preis:** Ohne belegtes Alter oder Hersteller würde ich **59 € VB** ansetzen. Etwa **30–50 €** wären für mich eine grobe Orientierung beim Privatverkauf, keine verlässliche Wertermittlung. Ist die Herkunft dokumentiert, kann eine gesonderte Bewertung sinnvoll sein.\n\n**Anzeigenvorschlag**\n\n**Herrenhemd im historischen Stil – Stehkragen & feine Biesen, cremeweiß – 59 € VB**\n\nVerkaufe ein lang geschnittenes Herrenhemd zum Überziehen. Besonders schön ist der Brusteinsatz mit seinen schmalen Biesen und der Ziernaht in der Mitte. Das Hemd hat einen kurzen Stehkragen, lange Ärmel mit Manschetten und eine kleine handschriftliche Beschriftung unterhalb des Einsatzes.\n\nGebrauchter Zustand mit leichter Vergilbung, einzelnen bräunlichen Flecken und Tragespuren an den Manschetten. Genaues Alter und Material sind nicht bekannt. Die Detailfotos zeigen die Gebrauchsspuren.\n\n**Maße, flach gemessen:** Brustweite von Achsel zu Achsel: __ cm · Rückenlänge: __ cm · Ärmellänge ab Schulternaht: __ cm · Kragenweite: __ cm.",
+   "meta": null
+  }
+ }
+}

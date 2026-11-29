@@ -1,0 +1,22 @@
+{
+ "foto": {
+  "title": "File:Laptop on desk book stacks (Unsplash).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Laptop_on_desk_book_stacks_(Unsplash).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Laptop_on_desk_book_stacks_%28Unsplash%29.jpg/1280px-Laptop_on_desk_book_stacks_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food": false,
+  "meal_name": "Kein Essen",
+  "items": [],
+  "total": {
+   "kcal": 0,
+   "protein_g": 0,
+   "carbs_g": 0,
+   "fat_g": 0
+  },
+  "confidence": "high",
+  "gain_tip": "Füge zu einer Mahlzeit einen Joghurt mit Nüssen hinzu, um Kalorien und Protein zu erhöhen.",
+  "note": "Auf dem Bild ist ein Schreibtisch mit Laptop und Büchern zu sehen, kein Essen."
+ }
+}

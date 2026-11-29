@@ -1,0 +1,56 @@
+{
+ "foto": {
+  "title": "File:Yellow Tabby Cat Lying on the Floor.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Yellow_Tabby_Cat_Lying_on_the_Floor.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Yellow_Tabby_Cat_Lying_on_the_Floor.jpg/1280px-Yellow_Tabby_Cat_Lying_on_the_Floor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "cat",
+  "area_seen": "figure",
+  "photo_quality": "poor",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe eine Katze, aber das Foto ist sehr dunkel und zeigt keine klare Auffälligkeit.",
+  "headline": "Katze auf dem Boden, auf dem Foto nichts klar erkennbar",
+  "observations": [
+   "Ich sehe eine Katze in Seitenlage.",
+   "Das Bild ist sehr dunkel, Details an Fell, Haut, Augen und Pfoten sind kaum zu beurteilen.",
+   "Ich kann keine klare Wunde, Schwellung oder starke Fehlstellung sicher erkennen."
+  ],
+  "possible_causes": [
+   {
+    "name": "keine klare Auffälligkeit sichtbar",
+    "likelihood": "likely",
+    "explanation": "Auf diesem Foto ist keine eindeutige Veränderung erkennbar."
+   },
+   {
+    "name": "leichte Fell- oder Hautveränderung",
+    "likelihood": "possible",
+    "explanation": "Dafür ist das Bild zu dunkel, das kann ich nicht sicher prüfen."
+   }
+  ],
+  "warning_signs": [
+   "Die Katze frisst oder trinkt nicht.",
+   "Sie wirkt sehr matt, versteckt sich oder reagiert kaum.",
+   "Sie hat Schmerzen, lahmt oder atmet auffällig.",
+   "Es gibt eine sichtbare Schwellung, Wunde oder Blutung."
+  ],
+  "until_vet": [
+   "Mach bitte ein neues Foto bei gutem Licht.",
+   "Fotografiere die Katze von der Seite und von oben.",
+   "Vergleiche morgen noch einmal, ob Verhalten, Appetit und Bewegung normal sind."
+  ],
+  "vet_questions": [
+   "Seit wann fällt dir etwas auf?",
+   "Frisst, trinkt und bewegt sie sich normal?",
+   "Gibt es Husten, Erbrechen, Durchfall oder Schmerzen?"
+  ],
+  "follow_up_days": 2,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Das Foto ist sehr dunkel, deshalb ist die Beurteilung stark eingeschränkt."
+ }
+}

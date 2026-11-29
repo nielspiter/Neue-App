@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Roast steak and Rice on the Plate.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Roast_steak_and_Rice_on_the_Plate.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Roast_steak_and_Rice_on_the_Plate.jpg/1280px-Roast_steak_and_Rice_on_the_Plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Rindfleisch mit Reis",
+  "items": [
+   {
+    "name": "Rindfleisch (gebraten, in Scheiben)",
+    "grams": 180,
+    "kcal": 390,
+    "protein_g": 47,
+    "carbs_g": 0,
+    "fat_g": 22
+   },
+   {
+    "name": "Weißer Reis",
+    "grams": 220,
+    "kcal": 286,
+    "protein_g": 5,
+    "carbs_g": 62,
+    "fat_g": 1
+   }
+  ],
+  "total": {
+   "kcal": 676,
+   "protein_g": 52,
+   "carbs_g": 62,
+   "fat_g": 23
+  },
+  "confidence": "medium",
+  "gain_tip": "Dazu ein Glas Vollmilch oder ein Joghurt für extra Kalorien und Protein.",
+  "note": "Die Portionsgröße der Fleischstücke und des Reises ist nur grob anhand des Tellers geschätzt."
+ }
+}

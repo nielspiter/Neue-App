@@ -1,0 +1,219 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "mehrere (ca. 6 Stück sichtbar im Karton)",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 2,
+    "confidence": "high"
+   },
+   {
+    "name": "Milch",
+    "amount": "1 große Flasche/Kanne",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 2,
+    "confidence": "high"
+   },
+   {
+    "name": "Joghurt/Quark-Becher",
+    "amount": "mehrere Becher, teils angebrochen",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 3,
+    "confidence": "medium"
+   },
+   {
+    "name": "Butter/Margarine",
+    "amount": "1 Becher/Packung",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Käse",
+    "amount": "1 Stück/Packung im Kühlschrank",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 2.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Salat/Fertigsalat im Beutel",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Tomaten/Salsa im Behälter",
+    "amount": "1 Behälter",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Paprika",
+    "amount": "1-2 Stück, sichtbar im Gemüsefach/oben",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 1,
+    "confidence": "medium"
+   },
+   {
+    "name": "Honig/Sirup",
+    "amount": "1 Flasche/Glas",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 4,
+    "confidence": "medium"
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Ketchup",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Saucen und Dressings",
+    "amount": "mehrere Flaschen/Gläser",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 6,
+    "confidence": "medium"
+   },
+   {
+    "name": "Brot/Wraps (vermutlich)",
+    "amount": "Packung im unteren Fach, Inhalt nicht klar",
+    "category": "grains",
+    "use_within_days": 4,
+    "est_value": 2,
+    "confidence": "low"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gemüse-Omelett mit Käse",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Milch",
+     "Käse",
+     "Paprika",
+     "Zwiebeln",
+     "Butter/Margarine"
+    ],
+    "missing": [
+     "Salz",
+     "Pfeffer"
+    ],
+    "steps": [
+     "Paprika und Zwiebeln klein schneiden.",
+     "In einer Pfanne etwas Butter erhitzen und das Gemüse 3–4 Minuten anbraten.",
+     "Eier mit Milch verquirlen, salzen und pfeffern.",
+     "Die Eimasse in die Pfanne geben, Käse darüberstreuen und bei mittlerer Hitze stocken lassen.",
+     "Das Omelett halbieren und sofort servieren."
+    ],
+    "kcal_per_serving": 380,
+    "animal_products": [
+     "Eier",
+     "Milch",
+     "Käse",
+     "Butter/Margarine"
+    ]
+   },
+   {
+    "title": "Ofengemüse mit Joghurt-Dip",
+    "minutes": 30,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Paprika",
+     "Zwiebeln",
+     "Salat/Fertigsalat im Beutel",
+     "Joghurt/Quark-Becher",
+     "Senf"
+    ],
+    "missing": [
+     "Olivenöl",
+     "Knoblauch"
+    ],
+    "steps": [
+     "Den Ofen auf 220 °C vorheizen.",
+     "Paprika und Zwiebeln grob schneiden und mit etwas Öl mischen.",
+     "Das Gemüse 20–25 Minuten rösten, bis es weich und leicht gebräunt ist.",
+     "Joghurt mit etwas Senf verrühren und nach Wunsch mit Salz und Pfeffer abschmecken.",
+     "Ofengemüse auf dem Salat anrichten und mit dem Dip servieren."
+    ],
+    "kcal_per_serving": 260,
+    "animal_products": [
+     "Joghurt/Quark-Becher"
+    ]
+   },
+   {
+    "title": "Schnelle Gemüse-Frittata aus dem Kühlschrank",
+    "minutes": 25,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Milch",
+     "Käse",
+     "Paprika",
+     "Zwiebeln",
+     "Salat/Fertigsalat im Beutel"
+    ],
+    "missing": [
+     "Öl",
+     "Mehl"
+    ],
+    "steps": [
+     "Paprika und Zwiebeln klein schneiden und in einer ofenfesten Pfanne kurz anbraten.",
+     "Eier mit Milch verrühren und leicht würzen.",
+     "Das Gemüse mit der Eimasse übergießen und den Käse darüber verteilen.",
+     "Bei mittlerer Hitze 4–5 Minuten anziehen lassen, dann bei Bedarf kurz in den Ofen geben.",
+     "Mit dem Salat servieren."
+    ],
+    "kcal_per_serving": 410,
+    "animal_products": [
+     "Eier",
+     "Milch",
+     "Käse"
+    ]
+   }
+  ],
+  "tip": "Verderbliche Sachen wie Eier, Milch und angebrochene Becher am besten ganz vorne lagern und in den nächsten Tagen verbrauchen."
+ }
+}

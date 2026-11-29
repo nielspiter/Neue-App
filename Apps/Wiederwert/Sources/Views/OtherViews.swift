@@ -60,6 +60,14 @@ struct ItemsView: View {
 
 /// Einnahmen: verdient, Sparziel, Kennzahlen, Abzeichen.
 struct EarningsView: View {
+    private func weekStat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.system(.title3, weight: .semibold)).monospacedDigit()
+            Text(label).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \ClosetItem.createdAt) private var items: [ClosetItem]
@@ -96,6 +104,18 @@ struct EarningsView: View {
                             }
                         }
                     }
+                    let week = Selling.week(items)
+                    Card(padding: 16) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(T("week.title")).font(theme.heading(.headline))
+                            HStack(spacing: 0) {
+                                weekStat("\(week.added)", T("week.added"))
+                                weekStat("\(week.listed)", T("week.listed"))
+                                weekStat("\(week.sold)", T("week.sold"))
+                                weekStat(Money.format(week.earned), T("week.earned"))
+                            }
+                        }
+                    }
                     HStack(spacing: 10) {
                         StatTile(value: "\(summary.soldCount)", label: T("earn.sold"), systemImage: "checkmark.circle.fill")
                         StatTile(value: Money.format(summary.averageSale), label: T("earn.average"), systemImage: "divide.circle.fill")
@@ -128,11 +148,30 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @AppStorage(Selling.shippingKey) private var shippingRaw = ""
+    @AppStorage("wiederwert.eveningRound") private var eveningRound = false
 
     var body: some View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 Section {
+                    Toggle(T("profile.showPrice"), isOn: $showPrice)
+                    Picker(T("profile.shipping"), selection: $shippingRaw) {
+                        ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                    Toggle(T("profile.evening"), isOn: $eveningRound)
+                        .onChange(of: eveningRound) { _, on in
+                            Task {
+                                if on, await Reminders.requestPermission() {
+                                    await Reminders.scheduleDaily(id: "wiederwert.evening", hour: 19, minute: 0,
+                                                                  title: T("evening.push.title"), body: T("evening.push.body"))
+                                } else {
+                                    Reminders.cancel(["wiederwert.evening"])
+                                    if on { eveningRound = false }
+                                }
+                            }
+                        }
                     Stepper(value: Binding(get: { goalStored > 0 ? goalStored : 100 }, set: { goalStored = $0 }), in: 25...5000, step: 25) {
                         HStack {
                             Text(T("profile.goal"))

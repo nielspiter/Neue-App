@@ -1,0 +1,17 @@
+{
+  "is_household": true,
+  "scene": "room",
+  "room_guess": "living",
+  "items": [
+    {"name": "Sofa, 3-Sitzer, Stoff grau", "category": "furniture", "brand_model": "", "quantity": 1, "condition": "good", "new_value_low": 900, "new_value_high": 1400, "confidence": "medium", "reason": "Breites Stoffsofa mit Holzfüßen, typische Mittelklasse im Möbelhaus.", "valuable": false, "serial_hint": ""},
+    {"name": "LED-Fernseher, etwa 55 Zoll", "category": "electronics", "brand_model": "", "quantity": 1, "condition": "good", "new_value_low": 550, "new_value_high": 900, "confidence": "medium", "reason": "Flacher Fernseher dieser Größe kostet neu meist zwischen 550 und 900 €; Marke nicht erkennbar.", "valuable": false, "serial_hint": "Typenschild hinten am Gerät, meist unten rechts"},
+    {"name": "Bücherregal, weiß, 5 Fächer", "category": "furniture", "brand_model": "", "quantity": 2, "condition": "used", "new_value_low": 80, "new_value_high": 140, "confidence": "high", "reason": "Einfaches Regal aus beschichteter Spanplatte, häufige Bauart.", "valuable": false, "serial_hint": ""},
+    {"name": "Bücher, Taschenbuch und gebunden", "category": "books_media", "brand_model": "", "quantity": 60, "condition": "used", "new_value_low": 10, "new_value_high": 18, "confidence": "low", "reason": "Etwa 60 Bücher sichtbar; Neupreis je Buch geschätzt.", "valuable": false, "serial_hint": ""},
+    {"name": "Couchtisch, Holz", "category": "furniture", "brand_model": "", "quantity": 1, "condition": "good", "new_value_low": 150, "new_value_high": 300, "confidence": "medium", "reason": "Massiv wirkende Tischplatte, mittlere Preisklasse.", "valuable": false, "serial_hint": ""},
+    {"name": "Stehlampe", "category": "decor", "brand_model": "", "quantity": 1, "condition": "good", "new_value_low": 60, "new_value_high": 120, "confidence": "medium", "reason": "Schlichte Metall-Stehlampe mit Stoffschirm.", "valuable": false, "serial_hint": ""},
+    {"name": "Teppich, etwa 160 × 230 cm", "category": "textiles", "brand_model": "", "quantity": 1, "condition": "used", "new_value_low": 120, "new_value_high": 260, "confidence": "low", "reason": "Kurzflor-Teppich, Material auf dem Foto nicht sicher erkennbar.", "valuable": false, "serial_hint": ""}
+  ],
+  "missed_hint": "Inhalt von Schränken und Schubladen ist nicht zu sehen; trag ihn von Hand nach.",
+  "confidence": "medium",
+  "note": ""
+}

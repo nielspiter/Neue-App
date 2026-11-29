@@ -10,11 +10,13 @@ Kostenbremse: höchstens MAX_APPS Apps je Lauf, höchstens MAX_FOTOS Fotos je Ap
 """
 import base64, datetime, glob, json, os, sys, urllib.error, urllib.request
 
-MAX_APPS = 12
+MAX_APPS = 8
 MAX_FOTOS = 10
-MODELLE = [os.environ.get("ZWEIT_MODELL", "gpt-5.4"), "gpt-5.4-mini"]
+# Vorgabe des Inhabers (28.11.2026): Bewertung und Kritik nur mit dem stärksten Modell, kein Rückfall.
+MODELLE = [os.environ.get("ZWEIT_MODELL", "gpt-6.2-astra")]
 # Grobe Obergrenze für das Kostenprotokoll (US-Dollar je Million Token), bewusst hoch angesetzt.
-PREIS_EIN, PREIS_AUS = 5.0, 20.0
+# Stand Preisseite 2026-11-28: Astra 8/40, Sol 2/10. Unbekannte Modelle rechnen mit dem teuersten Satz.
+PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0), "gpt-5.4": (5.0, 20.0), "gpt-5.4-mini": (5.0, 20.0)}
 
 AUFTRAG = """Du bist ein strenger, unabhängiger Prüfer für iPhone-Apps und bewertest die App "{app}".
 Du bekommst: Bildschirmfotos der App, ihr Soll-Konzept oder ihren Steckbrief und die gemeinsame Messlatte.
@@ -82,7 +84,8 @@ def main():
             print(f"{app}: keine Bildschirmfotos gefunden, übersprungen")
             continue
         modell, antwort, usage = frage(app, fotos)
-        kosten = usage.get("prompt_tokens", 0) / 1e6 * PREIS_EIN + usage.get("completion_tokens", 0) / 1e6 * PREIS_AUS
+        preis_ein, preis_aus = PREISE.get(modell, (8.0, 40.0))
+        kosten = usage.get("prompt_tokens", 0) / 1e6 * preis_ein + usage.get("completion_tokens", 0) / 1e6 * preis_aus
         summe += kosten
         n += 1
         with open(f"docs/qualitaet/zweitpruefung/{app}.md", "w", encoding="utf-8") as f:
@@ -94,7 +97,7 @@ def main():
         pfad = "docs/qualitaet/kosten.md"
         if not os.path.exists(pfad):
             with open(pfad, "w", encoding="utf-8") as f:
-                f.write("# Kostenprotokoll OpenAI-Testläufe (Deckel: 10 € im Monat insgesamt)\n\n"
+                f.write("# Kostenprotokoll OpenAI-Testläufe (Deckel: 50 € im Monat insgesamt)\n\n"
                         "| Datum | Zweck | Aufrufe | geschätzt |\n| --- | --- | --- | --- |\n")
         with open(pfad, "a", encoding="utf-8") as f:
             f.write(f"| {heute} | Zweitprüfung Bildschirmfotos | {n} | {summe:.2f} $ |\n")

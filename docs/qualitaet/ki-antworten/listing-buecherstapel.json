@@ -1,0 +1,170 @@
+{
+ "foto": {
+  "title": "File:Stack of Books for decor.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stack_of_Books_for_decor.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Stack_of_Books_for_decor.jpg/1280px-Stack_of_Books_for_decor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Lauren Weisberger Bücher-Set 5 Romane",
+   "brand": "Lauren Weisberger",
+   "model": "Bücher-Set",
+   "kind": "media",
+   "condition": "good",
+   "condition_note": "Die Bücher sind gelesen und zeigen leichte bis normale Gebrauchsspuren am Einband und an den Kanten.",
+   "details": [
+    {
+     "label": "Autorin",
+     "value": "Lauren Weisberger"
+    },
+    {
+     "label": "Anzahl",
+     "value": "5 Bücher"
+    },
+    {
+     "label": "Sprache",
+     "value": "Deutsch"
+    },
+    {
+     "label": "Art",
+     "value": "Romane"
+    },
+    {
+     "label": "Zustand",
+     "value": "gebraucht"
+    }
+   ],
+   "flaws": [
+    "Leichte Lager- und Gebrauchsspuren an Umschlägen und Buchkanten"
+   ],
+   "included": [
+    "5 Bücher"
+   ]
+  },
+  "price": {
+   "low": 8,
+   "typical": 14,
+   "high": 20,
+   "currency": "EUR"
+  },
+  "asking_price": 15,
+  "min_price": 8,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 8,
+    "typical": 14,
+    "high": 18,
+    "sell_days": 10,
+    "note": "Bücher-Sets gehen dort meist gut, wenn die Titel zusammen angeboten werden."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 6,
+    "typical": 12,
+    "high": 18,
+    "sell_days": 21,
+    "note": "Als Set lokal gut verkäuflich, besonders mit Abholung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 8,
+    "typical": 15,
+    "high": 20,
+    "sell_days": 18,
+    "note": "Bundel mit bekannten Lauren-Weisberger-Titeln findet dort bundesweit Käufer."
+   }
+  ],
+  "best_market": "vinted",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "great",
+    "title": "Lauren Weisberger Bücher-Set 5 Romane",
+    "description": "5 Romane von Lauren Weisberger im Set.\nDie Bücher sind gelesen und haben normale leichte Gebrauchsspuren.\nIdeal für alle, die die Reihe bzw. die Autorin mögen.\nZustand: gut.",
+    "category": "Bücher > Belletristik > Romane",
+    "condition_label": "Gut",
+    "keywords": [
+     "LaurenWeisberger",
+     "BücherSet",
+     "Romane",
+     "Gebraucht"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Lauren Weisberger Bücher-Set mit 5 Romanen",
+    "description": "Verkaufe ein Set mit 5 Büchern von Lauren Weisberger.\nZustand: gebraucht, mit leichten bis normalen Gebrauchsspuren an Einbänden und Kanten.\nIm Set enthalten sind die abgebildeten Bücher.\nAbholung oder Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Bücher & Zeitschriften > Bücher",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Lauren Weisberger",
+     "Bücher",
+     "Roman",
+     "Set",
+     "gebraucht"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "Lauren Weisberger Bücher-Set 5 Romane gebraucht",
+    "description": "Verkaufe ein 5-teiliges Bücher-Set von Lauren Weisberger.\nZustand: gebraucht, mit leichten bis normalen Gebrauchsspuren an den Einbänden und Kanten.\nDetails: 5 Romane, wie abgebildet.\nLieferumfang: 5 Bücher.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Bücher & Zeitschriften > Bücher",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Lauren Weisberger",
+     "Bücher",
+     "Romane",
+     "Set",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "small_parcel",
+   "weight_kg": 2.2,
+   "packing_tip": "Die Bücher flach in Karton mit Papier oder Luftpolsterfolie gegen Verrutschen sichern."
+  },
+  "photo_check": {
+   "score": 62,
+   "good": [
+    "Das Set ist als Bücherstapel klar erkennbar.",
+    "Mehrere Titel sind sichtbar und wirken vollständig."
+   ],
+   "missing": [
+    "Rückseiten der Bücher oder Buchrücken als Gruppenfoto",
+    "Nahaufnahme von stärkeren Kanten- oder Einbandspuren",
+    "Ein Foto aller Bücher nebeneinander für Vollständigkeit"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Sind alle 5 Bücher im Preis enthalten?",
+    "answer": "Ja, verkauft wird das abgebildete Set mit 5 Büchern."
+   },
+   {
+    "question": "Gibt es starke Beschädigungen oder fehlende Seiten?",
+    "answer": "Auf dem Foto sind nur normale Gebrauchsspuren zu sehen; weitere Schäden kann ich gern noch prüfen."
+   },
+   {
+    "question": "Ist ein einzelner Verkauf möglich?",
+    "answer": "Das kann ich bei Interesse gern prüfen und melde mich dazu."
+   },
+   {
+    "question": "Versand möglich?",
+    "answer": "Ja, Versand ist grundsätzlich möglich; ich schaue gern nach den genauen Kosten."
+   }
+  ],
+  "search_query": "Lauren Weisberger Bücher Set",
+  "missing_info": [
+   "Einzelne Titel im Set bestätigen",
+   "Ob Versand oder nur Abholung gewünscht ist"
+  ],
+  "sale_warning": "",
+  "note": "Die genaue Titelliste ist auf dem Foto nicht vollständig lesbar, daher als Set bewertet."
+ }
+}

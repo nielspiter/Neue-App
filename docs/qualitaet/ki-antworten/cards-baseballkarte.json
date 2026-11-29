@@ -1,0 +1,101 @@
+{
+ "foto": {
+  "title": "File:Branch Rickey (1914 baseball card).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Branch_Rickey_(1914_baseball_card).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/20/Branch_Rickey_%281914_baseball_card%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "RICKEY, St. Louis - Americana",
+   "name_en": "Rickey, St. Louis - Americana",
+   "game": "sports",
+   "set_name": "Cracker Jack Ball Players",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": ""
+  },
+  "identification_confidence": "medium",
+  "alternatives": [
+   {
+    "name": "RICKEY, St. Louis - Americans",
+    "set_name": "Cracker Jack Ball Players",
+    "number": "",
+    "variant": ""
+   },
+   {
+    "name": "RICKEY, St. Louis - American",
+    "set_name": "Cracker Jack Ball Players",
+    "number": "",
+    "variant": ""
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "centering": 7,
+   "corners": 3,
+   "edges": 3,
+   "surface": 4,
+   "flaws": [
+    "deutliche Abnutzung an den Kanten",
+    "stark abgerundete Ecken",
+    "leichte Verschmutzung/Verfärbung",
+    "Bild leicht verblasst"
+   ],
+   "summary": "Die Karte ist ein echtes Sammelkartenmotiv, aber die Aufnahme ist etwas klein; Zustand wirkt insgesamt deutlich gebraucht."
+  },
+  "price": {
+   "low": 80,
+   "typical": 160,
+   "high": 260,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Für diese alte Sportkarte in Europa kaum relevanter Standardmarkt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 80,
+    "typical": 160,
+    "high": 260,
+    "sell_days": 45,
+    "note": "Am besten für seltene Vintage-Sportkarten mit internationalem Publikum."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 60,
+    "typical": 120,
+    "high": 200,
+    "sell_days": 90,
+    "note": "Lokal meist etwas günstiger, aber für Direktkäufer brauchbar."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "PSA 2–3",
+   "graded_value": 350,
+   "reason": "Bei dem sichtbaren gebrauchten Zustand ist eine niedrige Grading-Stufe zu erwarten; Grading lohnt nur, wenn die Karte echt und sammelwürdig ist."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Die Karte wirkt plausibel, aber bei Vintage-Karten sollte man Druckbild, Papier und Kanten immer mit einem Referenzexemplar vergleichen."
+  },
+  "care_tips": [
+   "In eine säurefreie Hülle und ein weiches Toploader oder Karton-Holder legen.",
+   "Nicht reinigen oder biegen, da der Vintage-Zustand stark wertrelevant ist.",
+   "Vor dem Verkauf Rückseite und Kanten separat fotografieren."
+  ],
+  "search_query": "Cracker Jack Rickey",
+  "note": "Die genaue Beschriftung und Nummer sind auf dem Foto nur teilweise lesbar, daher ist die Zuordnung nicht ganz sicher."
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "foto": {
+  "title": "File:Peanuts, Egg, and Milk (33000737773).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peanuts,_Egg,_and_Milk_(33000737773).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg/1280px-Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Milch",
+    "amount": "ca. 1 Glas",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.3,
+    "confidence": "high"
+   },
+   {
+    "name": "Ei",
+    "amount": "1 Stück",
+    "category": "other",
+    "use_within_days": 14,
+    "est_value": 0.3,
+    "confidence": "high"
+   },
+   {
+    "name": "Nüsse oder Kerne",
+    "amount": "ca. 1 kleine Schale",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5,
+    "confidence": "low"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Schnelles Milch-Omelett mit Nüssen",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Ei",
+     "Nüsse oder Kerne"
+    ],
+    "missing": [
+     "etwas Mehl oder Stärke"
+    ],
+    "steps": [
+     "Ei mit Milch in einer Schüssel verquirlen.",
+     "Falls vorhanden, etwas Mehl oder Stärke einrühren.",
+     "Die Mischung in einer beschichteten Pfanne bei mittlerer Hitze stocken lassen.",
+     "Nüsse grob hacken und darüberstreuen oder mit anrösten."
+    ],
+    "kcal_per_serving": 180,
+    "animal_products": [
+     "Milch",
+     "Ei"
+    ]
+   },
+   {
+    "title": "Warmer Milchpudding mit Nuss-Topping",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse oder Kerne"
+    ],
+    "missing": [
+     "Speisestärke oder Puddingpulver",
+     "etwas Zucker"
+    ],
+    "steps": [
+     "Milch in einem Topf erhitzen.",
+     "Speisestärke und Zucker einrühren, bis die Mischung eindickt.",
+     "In zwei Schalen füllen.",
+     "Nüsse darübergeben und warm servieren."
+    ],
+    "kcal_per_serving": 170,
+    "animal_products": [
+     "Milch"
+    ]
+   },
+   {
+    "title": "Nuss-Ei-Snack mit cremigem Milch-Dip",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse oder Kerne"
+    ],
+    "missing": [
+     "etwas Zitrone oder Essig"
+    ],
+    "steps": [
+     "Das Ei hart kochen, abkühlen lassen und halbieren.",
+     "Milch mit einem Spritzer Zitrone oder Essig sehr kurz verrühren, wenn vorhanden, für einen leichten Dip-Effekt.",
+     "Nüsse grob hacken.",
+     "Ei mit den Nüssen anrichten und mit einem kleinen Schluck Milch dazu servieren."
+    ],
+    "kcal_per_serving": 140,
+    "animal_products": [
+     "Ei",
+     "Milch"
+    ]
+   }
+  ],
+  "tip": "Milch und Eier zuerst verwenden; Nüsse trocken und luftdicht lagern."
+ }
+}

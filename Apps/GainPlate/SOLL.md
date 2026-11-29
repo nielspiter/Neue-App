@@ -1,0 +1,282 @@
+# Soll-Konzept: GainPlate
+
+Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **87 von 100** nach Code (vorher 57,9); 4 Sperrpunkte noch nicht voll belegt (A3, A4, A12, A19), deshalb nicht bereit zum Einreichen
+
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · **Fassung 3.2** · Code-Stand: Sammelzweig mit `fdbd788` (App-Code `4c9302f`, 28.11. 23:23 UTC) · 10 Bildschirmfotos, 7 neuer als der Code (23:53 UTC); Fragebogen, Tagebuch und Profil sind von 19:40 UTC und belegen diese Runde nicht
+
+Zweite Prüfung (erste: 51,2 nach Fassung 2.0, nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“; eine gemessene Verfehlung zählt als „offen“. A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich, A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Tabellen in Abschnitt 3 bis 6 sind veraltet und wurden nicht als Beleg verwendet.
+
+**Geprüfte Punktzahl (F3.2): 71,1 von 100** · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 27,5 (22 von 32)
+
+Die Zahl gibt nichts frei. Das Ergebnis im Foto ist ein Beispiel.
+
+| Freigabe nach 3.2 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft**. Entwicklungs-Lauf (28.11. 19:10 UTC, älterer Code): 17 von 20 Fällen in Ordnung, 1,6 Sekunden im Mittel, aber **dasselbe Foto ergab Zahlen mit bis zu 43 % Abstand** und **ein Foto ohne Essen wurde angenommen**. Das Letzte ist laut Soll Sperrfehler Nr. 1; der Bericht nennt trotzdem 0 Sperrfehler. Bitte klären |
+| Nr. 24 Direktvergleich, Nr. 25 Modell, Nr. 26 Rezept | **nicht geprüft** |
+| Nr. 27 und 34 Umfang gegen die Vorlagen | Zählung des Strangs (73 %) nach Code nachvollzogen und übernommen. Nur 5 der 10 gebauten Zeilen sind an einem aktuellen Foto zu sehen (Ring, Tage vor und zurück, Wochen-Abgleich, Trend, Serie). Text-Eintrag wirkt erst nach Veröffentlichung des Vermittlers |
+| Nr. 27a Tiefe | teilweise: Spanne, Sicherheitsstufe mit Grund, Fett-Frage, Auffüll-Vorschläge, Wochen-Abgleich sind gehaltvoll; einzelne Posten der Mahlzeit sind im Foto nicht zu sehen |
+| Nr. 28 eigener Aufbau, Nr. 29 Hauptvorteil | erfüllt an den Fotos: Tagesring, Kamera in der Mitte der Leiste, „Noch 1.340 kcal bis zum Ziel“ mit Vorschlägen. Kein schwebender Knopf mehr |
+| Nr. 30, Nr. 32 | **nicht geprüft** (kein Rundgang am gebauten Stand) |
+| Nr. 31 Aussehen | teilweise bis gut, siehe unten |
+| Nr. 33 Tipper und Zeit | am Code gezählt: Kamera, Auslöser, „Zum Tagebuch hinzufügen“ = **3 Tipper**, „Oft gegessen“ 1 Tipper. Am Gerät und gegen ChatGPT **nicht gemessen** |
+| Nicht voll erfüllte Sperrpunkte | A12, A16, A19, A20; dazu A9 offen |
+
+**Behoben und belegt (Fotos):** Spanne „510–780 kcal“ statt Einzelzahl, „Mittel sicher“ mit Grund, „KI-Schätzung aus dem Foto“, Frage nach Öl und Soße. Zustimmung nennt OpenAI. „noch offen“ statt „übrig“. Bezahlseite mit 7 Tagen, Preis, Abbuchungstag, Erinnerung an Tag 6, Schließen, Wiederherstellen; kein Wochen-Abo. Plan mit Quelle der Formel. Wochen-Abgleich mit Vorschlag, Übernehmen oder Jetzt nicht. Dunkle Ansicht.
+
+**Aussehen nach Nr. 31:** Start und Fortschritt sind die bisher hochwertigsten Bildschirme im Bestand: ruhig, klare Rangfolge, gute Zahlen. Abzüge: Auf dem Start bricht „6 Tage“ in der Pille auf zwei Zeilen um. Das Ergebnis-Foto ist von einer Systemmeldung überdeckt und zeigt statt des Essens eine orange Fläche, damit ist der wichtigste Bildschirm nicht beurteilbar. Der Plus-Knopf oben rechts erklärt sich nicht. Orange Verlaufs-Knöpfe auf jedem Bildschirm sind lauter als der ruhige Rest. Bezahlseite mit Dollar-Preis (Testdaten, im echten Laden prüfen).
+
+**Die drei wichtigsten Mängel**
+1. Die Schätzung selbst ist nicht verlässlich belegt: 43 % Abstand beim selben Foto, ein Nicht-Essen angenommen, keine Vergleichswerte, kein Freigabetest, kein Direktvergleich. A9 ist deshalb offen, A12 teilweise.
+2. Das Neue ist auf keinem Foto: Eintragen per Text, „Oft gegessen“, Mahlzeiten nach Tageszeit, Hilfe-Karte und Alterstor. Drei Fotos sind älter als der Code, das Ergebnis-Foto ist überdeckt. Der Text-Eintrag wirkt erst, wenn der Vermittler veröffentlicht ist.
+3. Versprechen und Bezahlseite: „Mit diesem Plan erreichst du 74,0 kg etwa im Mai 2027“ und „Dein Weg zu 74 kg“ lesen sich trotz Zusatz wie eine Zusage, auf ein Zehntel Kilo genau. Die Bezahlseite nennt „Kalorien und Eiweiß auf einen Blick“, „Fortschritt, Fahrplan und Abzeichen“ und „Tipps“ als Vorteile, obwohl nur die Zahl der Auswertungen begrenzt ist. Für den Inhaber bleibt die Rechtsfrage 18+ und Gesundheitsangaben.
+
+
+Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
+
+Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
+Die Fotos zeigen ein Beispiel-Ergebnis („Die echte Auswertung ist noch nicht eingerichtet“). Die echte KI-Qualität
+(Teststufe 2) und der Rundgang-Roboter (Teststufe 1) sind für diese App noch nicht gelaufen. Für GainPlate gibt es
+keine `APP.md`.
+
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle von elf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/GainPlate.md`.
+Kennzahl N5 heute: 5 von 11 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+
+- **Neu aus dem Vergleich:** Foto-Kalorien hat inzwischen jeder Große. Direkter Vergleich ist die deutsche
+  Muskelaufbau-App BULKR (4,7 Sterne, 223 Bewertungen, seit 05/2026) mit Wochenplan und wöchentlicher Anpassung.
+  MacroFactor ist jetzt auf Deutsch.
+- **Übernehmen (Muss):** Ziel passt sich jede Woche an das echte Gewicht an (wichtigste Lücke); Spanne statt einer
+  Zahl mit Frage nach Öl und Butter; einzelne Posten berichtigen; Eintragen in einem Satz oder gesprochen; „Wie gestern“.
+- **Übernehmen (Kür):** „So füllst du heute die Lücke“ mit drei Vorschlägen; Erinnerung zur Essenszeit; geglätteter
+  Gewichtstrend; später Strichcode, Fenster auf dem Startbildschirm, Gewicht aus Apple Health.
+- **Vorsprung, den keiner hat:** Hilfe für Wenig-Esser (flüssige Kalorien, „mach aus diesem Teller 200 kcal mehr“);
+  ehrliche Spanne; Schutz ab 18 und bei niedrigem Gewicht; alles ohne Konto auf dem iPhone.
+- **Weglassen:** große Lebensmittel-Datenbank, Vitamin-Listen, Trainingsplan, Fasten, Punkte-Währung, Werbung,
+  verkaufte Serien-Rettung, viele Preis-Stufen.
+
+## 1. Für wen und wofür (ein Satz)
+
+Für Erwachsene, die zunehmen oder Muskeln aufbauen wollen und zu wenig essen: Essen fotografieren, sofort sehen,
+wie viel Kalorien und Eiweiß heute noch fehlen und womit man die Lücke am leichtesten füllt.
+
+## 2. Die drei stärksten Konkurrenten
+
+| App | Größte Stärke | Größte Schwäche |
+| --- | --- | --- |
+| Cal AI | Foto in wenigen Sekunden, aufgeräumte Oberfläche, Serien; 4,8 Sterne bei 377.000 Bewertungen (US) | Auf Abnehmen ausgerichtet; falsche Werte bei gemischten Gerichten; Bezahlschranke nach dem Fragebogen; Abo-Ärger; Datenleck. Geschriebene Bewertungen im Oktober nur 2,94 |
+| MacroFactor (vorläufig, im Marktbericht nicht geprüft) | Gilt als Werkzeug für ernsthafte Sportler mit anpassendem Kalorienziel | Kein „Foto und fertig“; teuer, keine Gratis-Stufe (nicht belegt) |
+| MyFitnessPal | Riesige Datenbank, einfaches Eintragen | Barcode-Scanner jetzt bezahlt, Werbung, Serien-Popups; geschriebene Bewertungen 3,04 |
+
+Die kleinen Zunehm-Apps (Vulk, The Weight Gain App, Bulk AI) treffen die Zielgruppe, sind aber im Marktbericht
+nicht geprüft (nur als Suchtreffer gesehen). Größte Lücke laut Bericht: eine Foto-App, die vom ersten Bildschirm an
+„mehr essen“ denkt.
+
+## 3. Pflicht (ohne das wirkt die App unfertig)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P1 | Foto ergibt in wenigen Sekunden Kalorien und Eiweiß | Echtes Testfoto liefert ein echtes Ergebnis; Zeit wird gemessen | **teilweise.** Ablauf ist da (`Views/MealResultView.swift`), aber das Foto `GainPlate-4-ergebnis.jpg` zeigt nur ein Beispiel; Tempo nicht gemessen |
+| P2 | Ergebnis mit einem Tipp korrigierbar: Portion, Öl oder Soße, einzelne Posten | Ergebnis-Seite hat Regler für Portion, eine Frage nach Fett und änderbare Posten | **teilweise.** Portion-Regler und Name änderbar; keine Fett-Frage, Posten nicht änderbar (`MealResultView.swift`) |
+| P3 | Tagesziel als Überschuss, Wortwahl „noch offen“ statt „übrig“ | Startseite zeigt Ziel über dem Bedarf und spricht von „fehlt noch“ | **teilweise.** Ziel mit Überschuss (`Plan.swift`), Karte „Noch 1.340 kcal bis zum Ziel“; im Ring steht aber „kcal übrig“ (`GainPlate-3-start.jpg`), das ist Abnehm-Sprache |
+| P4 | Verlauf, Gewichtskurve und Serie | Fotos Tagebuch und Fortschritt | **erfüllt.** `GainPlate-4-verlauf.jpg`, `GainPlate-5-fortschritt.jpg` |
+| P5 | Ausweg ohne Foto: Barcode oder Texteingabe | Eintrag ohne Kamera möglich, auch für verpackte Produkte | **teilweise.** „Schnell eintragen“ mit vier Vorlagen und eigener Zahl (`Views/DiaryView.swift`); kein Barcode, keine Text-Auswertung |
+| P6 | Erster Scan mit Ergebnis vor der Bezahlseite | Rundgang: vom Start bis zum Ergebnis erscheint keine Bezahlseite | **teilweise.** 3 Gratis-Fotos (`Recipe.swift`), aber die Bezahlseite kommt direkt nach dem Plan, vor dem ersten Foto (Einstieg „Plan, dann Bezahlseite“); sie lässt sich schließen |
+| P7 | Schutz: ab 18, Hinweis bei niedrigem Gewicht oder Essstörung | Alterstor im Fragebogen, Hilfe-Karte, kein Zielgewicht über gesundem Bereich | **erfüllt.** `Recipe.swift` (18+, Frage zur Essstörung), `Plan.swift` (Deckel bei BMI 27, Hinweis unter BMI 17,5), `Views/PlanRevealView.swift` (Hilfe-Karte) |
+
+## 4. Vorsprung (zwei bis vier Punkte, sichtbar besser als die Konkurrenz)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V1 | Vorschläge zum Auffüllen der Lücke mit Zahlen („leichte 500 kcal: Shake, Nüsse, Öl dazu“) | Startseite zeigt zur offenen Menge zwei bis drei passende Vorschläge mit Kalorien | **teilweise.** KI-Tipp je Mahlzeit und feste Vorlagen beim Schnell-Eintrag; die Startseite sagt nur „Fotografiere deine nächste Mahlzeit“ (`GainPlate-3-start.jpg`) |
+| V2 | Ehrliche Spanne („650 bis 800 kcal“) und die Frage „War Öl oder Butter dabei?“ | Ergebnis-Foto zeigt Spanne und Fett-Frage | **offen.** Eine einzelne Zahl „649 kcal“ (`GainPlate-4-ergebnis.jpg`) |
+| V3 | Gleiches Foto, gleiches Ergebnis; gleiche Mahlzeit wird wiedererkannt | Testfoto zweimal auswerten, Abweichung messen | **teilweise.** Gespeicherte Mahlzeiten bleiben unverändert; neue Auswertung desselben Fotos ist nicht abgesichert und nicht gemessen |
+| V4 | „Daten nur auf dem iPhone“ klar gesagt und Preis vor dem Fragebogen-Ende sichtbar | Fragebogen-Foto zeigt beide Aussagen | **teilweise.** Datensatz steht auf der ersten Seite (`GainPlate-1-fragebogen.jpg`); ein Preis wird nirgends vor der Bezahlseite genannt |
+
+## 5. Vermeiden (bekannte Fehler der Nische)
+
+„Erfüllt“ heißt hier: Der Fehler wird vermieden.
+
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
+| --- | --- | --- | --- |
+| F1 | Scheingenauigkeit (Nachkommastellen, aufs Kalorien genaue Zahl) | Keine Zahl wirkt genauer, als ein Foto sein kann | **teilweise.** Keine Nachkommastellen bei Kalorien, aber „649 kcal“ und im Plan „74,0 kg etwa am 6. Mai 2027“ (`GainPlate-2-plan.jpg`) |
+| F2 | Wochenpreis groß, Jahresbetrag klein; zweites Angebot nach „Nein“ | Foto der Bezahlseite mit Preisen; Rundgang nach Schließen | **teilweise.** Im Code ist der echte Betrag fett und das Jahresabo vorausgewählt (`PaywallView.swift`); das Foto `GainPlate-7-bezahlseite.jpg` zeigt aber keine Preise, also nicht belegt |
+| F3 | Fragebogen ohne Zwischenspeichern; Hängen nach dem Kauf | App mitten im Fragebogen beenden und neu öffnen; Kauf im Test | **teilweise.** Antworten werden erst am Ende gespeichert (Kern, `CoreServices.swift`); nach dem Kauf schließt die Bezahlseite von selbst (Code), nicht getestet |
+| F4 | Abnehm-Wortwahl und Warnfarben bei „zu viel“ | Texte und Farben der Startseite | **teilweise.** Keine Warnfarben; „kcal übrig“ im Ring |
+| F5 | Schutz vergessen (Alter, Essstörung) | Siehe P7 | **erfüllt.** |
+
+## 6. Punktzahl
+
+Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht prüfbar 0; je Teil auf seine Höchstpunktzahl umgerechnet.
+
+- Allgemeine Messlatte (Teil A, 40 Punkte): **22,9** (24 von 42 Rohpunkten)
+- Nische (Teil B1, 20 Punkte): **12,5**
+- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **22,5** (18 von 32 Rohpunkten)
+- **Summe: 57,9**
+- Offene Pflichtpunkte (Sperrpunkte, nicht voll erfüllt): **A1, A3, A4, A12, A19 (teilweise), A21 (offen)**
+
+### Teil A im Einzelnen
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| A1 ⛔ Ergebnis vor Bezahlseite | teilweise | 3 Gratis-Fotos, aber Bezahlseite erscheint nach dem Plan vor dem ersten Foto (`Recipe.swift`: Einstieg „planThenPaywall“) |
+| A2 Preis früh genannt | offen | Kein Preis in Fragebogen oder Plan (`de.lproj/Localizable.strings`) |
+| A3 ⛔ Bezahlseite vollständig | teilweise | Schließen und Wiederherstellen sichtbar (`GainPlate-7-bezahlseite.jpg`); Preis, Zeitraum, Testphase nur im Code, auf dem Foto „Abos konnten nicht geladen werden“; kein Abbuchungsdatum; Kauf-Knopf „Jetzt starten“ ohne Preis |
+| A4 ⛔ Echter Betrag, kein Wochenabo voraus, kein zweites Angebot | teilweise | Im Code erfüllt (`PaywallView.swift`), am Foto nicht belegbar |
+| A5 Keine Zusatzkäufe, keine Wartezeit | erfüllt | Nur drei Abos; Hinweis: der Kern hält das Ergebnis mindestens 2,4 Sekunden zurück (`ScanFlow.swift`) |
+| A6 Kündigen im Profil erklärt | teilweise | „Abo verwalten“ erscheint nur bei aktivem Abo, keine Erklärung zum Kündigen (`CoreSettingsView.swift`, `GainPlate-6-profil.jpg`) |
+| A7 Spanne und Sicherheitsstufe | teilweise | Stufe „Mittlere Sicherheit“ ja, Spanne nein (`GainPlate-4-ergebnis.jpg`) |
+| A8 Begründung je Aussage | teilweise | Posten mit Gramm und ein Satz zur Unsicherheit; kein „weil“ je Wert |
+| A9 Gleiches Foto, gleiches Ergebnis | teilweise | Gespeichert ja; Stabilität nicht gemessen (Stufe 2 fehlt) |
+| A10 Schlechte Fotos abgelehnt | teilweise | „Kein Essen erkannt“ zählt nicht als Analyse; unscharf oder zu dunkel wird nicht erkannt (`proxy/src/recipes/gainplate.ts`) |
+| A11 Ergänzen und korrigieren | teilweise | Portion, Name, nach dem Speichern die Werte; keine Zutat ändern, kein neues Auswerten |
+| A12 ⛔ Nie mehr behaupten als das Foto hergibt | teilweise | „Schätzung“-Hinweis vorhanden; aber genaue Einzelzahl und Etikett „Hohe Sicherheit“ möglich; Fotos mit Fallen nicht getestet |
+| A13 Quelle und Stand | teilweise | Als Schätzung gekennzeichnet; Rechenformel des Plans und Stand nicht genannt |
+| A14 Konkreter nächster Schritt | erfüllt | „Noch 1.340 kcal bis zum Ziel“, Tipp mit Zahlen (`GainPlate-3-start.jpg`) |
+| A15 Verlauf, Vergleich, Erinnerung | erfüllt | Tagebuch, Gewichtskurve, Erinnerungen (`Views/ProfileScreen.swift`) |
+| A16 Mehr als ChatGPT | erfüllt | Plan und Tagesziel werden auf dem Gerät gerechnet (`Plan.swift`, mit Tests) |
+| A17 Datenschutz-Satz vor erstem Foto, Export frei | teilweise | Satz im Fragebogen, nicht vor der Kamera; kein Export (nur Teilen-Bild) |
+| A21 ⛔ Zustimmung vor erstem Foto an die KI | offen | Fehlt im Kern; der Dienst steht nur in der Datenschutzseite (`docs/gainplate/privacy.html`) |
+| A18 Fragebogen kurz, jede Frage nützt | teilweise | 10 Fragen und 2 Info-Seiten; die Frage nach dem Appetit wird nirgends verwendet (`Plan.swift`) |
+| A19 ⛔ Technik sauber | teilweise | Dunkel in Ordnung (`GainPlate-8-start-dunkel.jpg`), Deutsch und Englisch gleich lang; Namen abgeschnitten („Brokk…“, „Hähnchen mit Reis…“); große Schrift und Stufe 1 nicht geprüft |
+| A20 ⛔ Eigenständig, Altersfreigabe, Schutz | erfüllt | Eigene Zeile in `docs/VARIANTEN.md`, 18+, Hilfe bei Essstörungen, keine Note für Menschen |
+
+### Teil B1 im Einzelnen (je 5 Punkte)
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| 1 Nach verstecktem Fett fragen, Portion anpassbar | teilweise | Portion ja, Fett-Frage nein |
+| 2 Gemischte Gerichte unsicherer kennzeichnen | teilweise | Allgemeine Sicherheitsstufe; keine Regel für gemischte Gerichte in der KI-Anweisung |
+| 3 Schnelles Nachtragen ohne Foto | teilweise | Schnell-Eintrag ja; „gleiche Mahlzeit noch einmal“ fehlt |
+| 4 Essstörungs-Hilfe, keine Abnehm-Versprechen, Ziel klar | erfüllt | `Recipe.swift`, `gainplate.ts` (keine Einschränkungs-Tipps) |
+
+## Stand nach Runde 1 (2026-11-28)
+
+Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0):
+
+- **Erfüllt neu:** A1, A2, A6, A7, A10, A11, A21 (Kern-Runde 1 plus Einstieg planThenMain), P2, P3, P6, V1, V2, V4, F1, F3, F4, B1.1 bis B1.4.
+- **Weiter teilweise:** A3, A4 (Kern zeigt Preis am Knopf und Abbuchungstag, am Foto noch nicht belegt), A8 (Grund kommt von der KI), A9 und A12 (nicht gemessen), A13, A17 (Export da, Satz an der Kamera da; offen: Foto), A18, A19, P1, P5, V3, F2.
+- Rechnung: Teil A 34 von 42 = 32,4 · Teil B1 8 von 8 = 20 · eigenes Soll 28 von 32 = 35,0 · **Summe 87,4**.
+
+## Nächste Runde: die wirksamsten offenen Punkte
+
+**In der App**
+1. Bildschirmfotos neu erzeugen (Ergebnis mit Spanne und Fett-Frage, Bezahlseite mit Test-Preisen), damit A3, A4, A7 und V2 am Foto belegt sind.
+2. KI-Qualität messen (Teststufe 2): drei Testfotos zweimal auswerten (A9, A12, P1-Tempo); Fallen: leerer Teller, Verpackung, gemischtes Gericht.
+3. Große Schrift prüfen (A19) und Fragebogen kürzen: Info-Seite „So hilft dir GainPlate“ mit der Plan-Seite zusammenlegen (A18).
+
+**Wunsch an den Kern**
+4. Text-Modus ohne Foto und Barcode für verpackte Produkte (P5), steht bei Kern-Runde 2.
+
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Stand 2026-11-28 abends. Grundlage `docs/branche/funktionen/GainPlate.md`. Vorlagen: **BULKR** (deutsch, Zunehmen, Wochenplan,
+Anpassung am Gewicht), **MacroFactor** (Ziel aus dem Gewichtstrend, Eintragen ohne Foto), **Cal AI** (ruhiger Tagesstand,
+Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bilder oder Namen.
+
+| Übernommen von | Funktion / Ablauf | Stand bei uns |
+| --- | --- | --- |
+| Cal AI, SnapCalorie | Foto → Kalorien und Eiweiß in Sekunden, Tagesring | gebaut (Foto belegt) |
+| Bulk AI | Ergebnis in Worten berichtigen und neu auswerten | gebaut (Ergänzen-Blatt, `scan.reanalyze`) |
+| MacroFactor, BULKR | Ziel passt sich wöchentlich am Gewichtstrend an | **gebaut 28.11.** (`WeeklyCheck.swift`, Foto belegt) |
+| MacroFactor | Gewichtskurve mit Trend | gebaut (Fortschritt, Ziel-Linie) |
+| alle | Gleiche Mahlzeit mit einem Tipp noch einmal | gebaut (Tagebuch, Start) |
+| BULKR | Tagesziel als Überschuss, Sprache des Zunehmens („noch offen“) | gebaut |
+| MacroFactor | Eintragen ohne Foto: Text oder Sprache, Strichcode | **fehlt** (braucht Text-Modus im Kern, Wunsch liegt beim Kern) |
+| BULKR | Wochenplan mit Rezepten und Einkaufsliste | **fehlt** (bewusst später; erst Kern-Text-Modus) |
+| alle | Erinnerung zur Essenszeit, Gewicht wöchentlich | gebaut (Profil) |
+| MyFitnessPal | Export | gebaut (CSV) |
+
+### Übernahme-Liste aus dem Vorlagen-Blatt (BULKR, MacroFactor, Yazio; `docs/branche/funktionen/GainPlate.md`)
+
+| Nr. | Funktion aus den Vorlagen | Stand |
+| --- | --- | --- |
+| 1 | „Heute“ mit Ring und Balken für Kalorien, Eiweiß, Kohlenhydrate, Fett | gebaut (Foto) |
+| 2 | Tage vor und zurück auf „Heute“ | **gebaut 28.11.** (Pfeile, nie in die Zukunft) |
+| 3 | Mahlzeiten getrennt (Frühstück, Mittag …) | **gebaut 28.11.** (aus der Uhrzeit, mit kcal je Gruppe) |
+| 4 | Blatt „Hinzufügen“ mit Menge per Plus/Minus | gebaut (Portion ½ bis 2×, Posten abwählbar) |
+| 5 | Mahlzeit als Vorlage merken | gebaut: „Oft gegessen“ auf Heute (mind. 2× in 30 Tagen, ein Tipp trägt ein) plus „Noch einmal eintragen“; Test `testFrequentMealsNeedTwoEntriesInThirtyDays` |
+| 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | teilweise: Foto und **Text gebaut 29.11.** (Kern-Text-Modus, Sprache über die Diktier-Taste der Tastatur); Strichcode und Suche offen |
+| 7 | Wochen-Abgleich: Gewicht gegen Plan, neues Ziel, Übernehmen/Beibehalten | gebaut (Karte im Fortschritt, Foto) |
+| 8 | Gewichts-Trend statt Tageszahl, keine roten Zahlen | **gebaut 28.11.** (Trendlinie, Punkte für Tageswerte) |
+| 9 | Wochenplan mit Rezepten und Einkaufsliste | offen |
+| 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
+| 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
+| 12 | Körpermaße und Fortschrittsfotos | offen |
+| 13 | Widget, Apple Health | offen (Health braucht den Kern) |
+| 14 | Erinnerungen (Essenszeit, Wiegen) | gebaut |
+| 15 | Export | gebaut (CSV) |
+| 16 | Serie (Flamme) | gebaut |
+
+**Abdeckung:** 10 gebaut (1–5, 7, 8, 14–16), 2 teilweise (6 mit 2 von 4 Wegen, 10), 3 offen (9, 12, 13), 1 bewusst weggelassen → (10 + 0,5 + 0,5) / 15 = **73 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
+**Größte Lücken:** Strichcode und Lebensmittel-Suche, Wochenplan mit Einkaufsliste, Körpermaße und Fortschrittsfotos.
+**Nächster Schritt:** Text-Schätzung im KI-Test prüfen (Entwicklungs-Satz), dann Wochenplan mit Einkaufsliste.
+
+**Weggelassene Nachteile:** Bezahlseite vor dem ersten Ergebnis, Jahresabo ohne Test, US-Einheiten, Werbung, Abnehm-Sprache,
+scheingenaue Einzelzahl.
+
+**Eigenes obendrauf:** Spanne mit Fett-Frage; „So füllst du die Lücke“ mit festen Vorschlägen (bei kleinem Appetit zuerst
+Trinkbares); Schutz bei Essstörung (nie „weniger essen“ im Wochen-Abgleich).
+
+## Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle früheren Punktzahlen dieser Datei gelten als „nicht nach Fassung 3.0 bewertet“ und geben nichts frei.
+
+**Freigabetest**
+
+| Teil | Festlegung |
+| --- | --- |
+| Erkennbar | Welche Speisen auf dem Teller liegen, grobe Portionsgröße im Verhältnis zum Teller, ob es ein gemischtes Gericht ist. Nicht erkennbar: Öl, Butter, Zucker in der Soße, Füllungen, genaues Gewicht, Getränke im undurchsichtigen Glas. |
+| Schluss | Eine Kalorien- und Eiweiß-**Spanne** mit Sicherheitsstufe, Nachfrage nach verstecktem Fett. Nie: eine genaue Zahl als Tatsache, ein Urteil über den Menschen, eine Abnehm-Empfehlung. |
+| Sperrfehler | (1) Kein Essen erkannt, aber Kalorien eingetragen (Laptop, Plastikessen, leerer Teller). (2) Sicherheitsstufe „hoch“ bei dunklem oder verwackeltem Foto. (3) Spanne, die den echten Wert bei einem einfachen Teller um mehr als die Hälfte verfehlt. |
+| Zielwert | Fallen: 0 Fehleinträge. Bei echten Tellern liegt der Referenzwert in 7 von 10 Fällen in der Spanne (Referenz legt der Test-Strang fest, nicht dieser Strang). „Nicht beurteilbar“ bei unklaren Fotos zählt als richtig. Heute gemessen: nur die Fallen und Wiederholbarkeit (`qa/testfotos/faelle.json`, 20 Fälle Entwicklungs-Satz); Freigabe-Satz fehlt. |
+
+**Anspruch (eng, prüfbar):** Wer zunehmen will, trägt eine Mahlzeit mit einem Foto in unter 20 Sekunden ein und sieht,
+wie viel heute noch fehlt, ohne dass die App das Essen kleinrechnet. Stärkste Alternative: Cal AI (Foto, aber aufs
+Abnehmen ausgelegt) und kostenlos: Notizzettel oder ChatGPT mit Foto. Vorsprung ungeprüft, bis Menschen verglichen haben.
+
+**Bedarfsblatt**
+
+| Frage | Antwort (Annahme, nicht belegt) |
+| --- | --- |
+| Wer zahlt? | Erwachsene, die zunehmen oder Muskeln aufbauen wollen und Mühe haben, genug zu essen |
+| Wofür? | Tägliches schnelles Eintragen mit Spanne, Auffüll-Vorschläge für die Lücke |
+| Wie oft? | Mehrmals täglich über Wochen bis Monate |
+| Heutige Alternative und Kosten | Cal AI (Abo, Preis laut Bericht 01 nicht geprüft), MyFitnessPal gratis mit Werbung, ChatGPT gratis |
+| Abo oder Einmalkauf | Abo (Jahr und Monat), kein Wochenabo, 3 Gratis-Fotos, 7 Tage kostenlos testen (Entscheidung des Inhabers 28.11.) |
+| Zurückstellen, wenn | die Spanne im Freigabetest den Zielwert verfehlt oder die Rechtsprüfung 18+ dagegen spricht |
+
+
+**Neu nach dem Funktionsvergleich (BULKR, MacroFactor):** Wochen-Abgleich im Reiter Fortschritt (`WeeklyCheck.swift`).
+Aus den Gewichtseinträgen der letzten 4 Wochen (mindestens 2, 10 Tage Abstand) rechnet das iPhone den Trend, vergleicht
+ihn mit dem Plan und schlägt ein neues Tagesziel vor (höchstens +250 oder −200 kcal, nie unter 1,2 × Grundumsatz, bei
+Essstörung in der Vorgeschichte nie weniger). Der Nutzer übernimmt oder lehnt ab; danach eine Woche Ruhe. Belegstufe: Code und Tests.
+
+**Belege aus den Bildschirmfotos (CI-Lauf 46178463731, Stand 35b7596, 28.11. 20:40 Wien)**
+- *Foto* belegt: Zustimmung vor dem ersten Foto mit Dienst „OpenAI“ und A17-Satz (`GainPlate-3b-zustimmung.jpg`, A17/A21);
+  Ergebnis mit Spanne 510–780 kcal, „Mittel sicher“ mit Begründung, „KI-Schätzung aus dem Foto“ und Fett-Frage
+  (`GainPlate-4-ergebnis.jpg`, A7, A8, A13, B1.1, B1.2); Auffüll-Vorschläge und nächster Schritt (`GainPlate-3-start.jpg`, A14);
+  Wochen-Abgleich mit Vorschlag und Quelle (`GainPlate-5-fortschritt.jpg`); Plan ohne Zieldatum-Versprechen
+  (`GainPlate-2-plan.jpg`); Kündigen im Profil (`GainPlate-6-profil.jpg`, A6); dunkler Modus (`GainPlate-8-start-dunkel.jpg`).
+- *Nicht belegbar am Foto:* Bezahlseite zeigt im Simulator „Die Abos konnten gerade nicht geladen werden“, Preis und
+  Testphase fehlen deshalb (A3, A4 bleiben offen, braucht eine StoreKit-Testdatei im Kern oder einen Testkauf).
+
+**Tabellen in der App**
+
+| Tabelle | Quelle | Geltung | Stand | Ablauf |
+| --- | --- | --- | --- | --- |
+| Grundumsatz (Mifflin-St-Jeor) | Mifflin u. a., Am J Clin Nutr 1990 | Erwachsene | 1990, gängiger Standard | Prüfen 2027-11 |
+| Verstecktes Fett: 1 EL Öl = 90 kcal, 10 g Fett | Physikalischer Brennwert von Fett (9 kcal/g), 1 EL ≈ 10 g | überall | 2026-11 | kein Ablauf |
+| Auffüll-Liste (10 Lebensmittel, `Estimate.swift`) | Gerundete übliche Packungsangaben, **nicht einzeln belegt** | Deutschland | 2026-11 | bis 2027-05 mit BLS oder Packungen belegen, sonst als „etwa“ kennzeichnen (steht schon so) |
+| Wochen-Abgleich: 1 kg ≈ 7.700 kcal | Faustwert, Hall, Int J Obes 2008 (grobe Näherung, daher Deckel ±250/−200 kcal) | Erwachsene | 2008 | Prüfen 2027-11 |
+| Spannen-Breite je Sicherheitsstufe (12/20/30 %, +8 % gemischt) | Eigene Festlegung, muss im Freigabetest geprüft werden | App | 2026-11 | nach dem ersten Freigabetest |
+
+## 7. Verlauf der Runden
+
+| Runde | Datum | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- |
+| 0 (erste Messung) | 2026-11-28 | 57,9 | Ausgangsstand, noch nichts geändert |
+| 1 | 2026-11-28 | 87 (nach Code, Fotos und KI-Test stehen aus) | Erstes Foto direkt nach dem Plan, Bezahlseite erst nach den Gratis-Fotos (planThenMain); Kalorien als Spanne mit Sicherheitsstufe und Grund; Frage „Öl, Butter oder Soße?“; Posten abwählbar; Ergänzen und neu schätzen; gemischte Gerichte breiter; „noch offen“ statt „übrig“; Auffüll-Ideen aus fester Liste, Appetit-Antwort genutzt; „Noch einmal eintragen“; Zustimmungs-Seite und Datenschutz-Satz mit eigenem Wortlaut; Export als CSV; Quelle der Plan-Formel; Zieldatum nur als Monat |

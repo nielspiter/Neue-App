@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Toby - German Shepherd - Andy Mabbett - 01.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Toby_-_German_Shepherd_-_Andy_Mabbett_-_01.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Toby_-_German_Shepherd_-_Andy_Mabbett_-_01.JPG/1280px-Toby_-_German_Shepherd_-_Andy_Mabbett_-_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "eye",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "Die Augen wirken klar, aber ich sehe eine leichte Trübung/Reflexe; das sollte zeitnah geprüft werden, wenn es neu ist oder sich verändert.",
+  "headline": "Leichte Auffälligkeit an beiden Augen sichtbar",
+  "observations": [
+   "Ich sehe das Gesicht eines Hundes in Nahaufnahme.",
+   "Beide Augen sind geöffnet und wirken nicht stark gerötet.",
+   "In den Augen ist eine leichte Trübung bzw. ein heller Reflex zu sehen.",
+   "Ich sehe keine deutliche Schwellung, kein Ausfluss und keine offene Verletzung."
+  ],
+  "possible_causes": [
+   {
+    "name": "Normale Lichtreflexe",
+    "likelihood": "likely",
+    "explanation": "Der helle Eindruck kann durch Licht und Blickwinkel entstehen."
+   },
+   {
+    "name": "Leichte Trübung der Augenlinse",
+    "likelihood": "possible",
+    "explanation": "Bei älteren Hunden kann so ein milchiger Eindruck entstehen."
+   },
+   {
+    "name": "Reizung oder frühe Augenveränderung",
+    "likelihood": "possible",
+    "explanation": "Wenn das neu ist, sollte ein Tierarzt es anschauen."
+   }
+  ],
+  "warning_signs": [
+   "Das Auge wird zugedrückt oder wirkt schmerzhaft.",
+   "Es kommt Ausfluss, starke Rötung oder Schwellung dazu.",
+   "Die Trübung nimmt zu oder das Tier stößt an Gegenstände.",
+   "Das Auge wirkt plötzlich blau, grau oder deutlich wolkig."
+  ],
+  "until_vet": [
+   "Beobachte, ob dein Hund normal sieht und sich normal verhält.",
+   "Mach in 1–2 Tagen ein neues Foto bei gleichem Licht.",
+   "Lass ihn nicht an den Augen reiben.",
+   "Achte auf Ausfluss, Blinzeln oder mehr Trübung."
+  ],
+  "vet_questions": [
+   "Seit wann ist die Trübung sichtbar und hat sie sich verändert?",
+   "Sieht der Tierarzt Hinweise auf eine Linsentrübung oder andere Augenveränderungen?",
+   "Ist die Sehfähigkeit beider Augen normal?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Die Bewertung beruht nur auf einer Nahaufnahme der Augen und nicht auf einer Untersuchung."
+ }
+}

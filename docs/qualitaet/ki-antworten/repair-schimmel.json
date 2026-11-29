@@ -1,0 +1,102 @@
+{
+ "foto": {
+  "title": "File:Moldy Shower - Black Mold Growth in Bathroom (46195388355).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_(46195388355).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_%2846195388355%29.jpg/1280px-Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_%2846195388355%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Schimmelbefall an Wand oder Decke",
+   "category": "damp_mold",
+   "summary": "Auf der Oberfläche ist ein deutlicher schwarzer Schimmelbefall entlang einer Kante zu sehen. Das spricht für anhaltende Feuchtigkeit oder Kondenswasser in diesem Bereich.",
+   "likely_cause": "Am wahrscheinlichsten ist wiederkehrende Feuchtigkeit durch eine kalte Außenwand, Kondensation, eine undichte Stelle oder schlechte Belüftung; die genaue Ursache ist auf dem Foto nicht sicher erkennbar."
+  },
+  "severity": "moderate",
+  "if_you_wait": "Der Schimmel breitet sich meist weiter aus und kann Putz, Farbe und ggf. angrenzende Bauteile stärker schädigen.",
+  "safety": {
+   "hazard": "mold",
+   "pro_only": false,
+   "immediate_actions": [
+    "Bereich gut lüften und möglichst trocken halten.",
+    "Wenn möglich Möbel oder Gegenstände etwas abrücken.",
+    "Die Stelle nicht trocken abbürsten oder großflächig aufwirbeln.",
+    "Bei größerer Fläche, wiederkehrendem Befall oder Geruch die Ursache professionell prüfen lassen."
+   ],
+   "warning": "Schimmel kann die Raumluft belasten; Ursache und Feuchtigkeit sollten zeitnah geklärt werden."
+  },
+  "trade": "Maler / Schimmelsanierer",
+  "pro_cost": {
+   "low": 180,
+   "typical": 450,
+   "high": 1200,
+   "currency": "EUR"
+  },
+  "pro_hours": 2.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt / Mindestpauschale",
+    "low": 50,
+    "high": 90
+   },
+   {
+    "label": "Kleine Schimmelsanierung und Reinigung",
+    "low": 80,
+    "high": 250
+   },
+   {
+    "label": "Oberflächenbehandlung / Grundierung / Ausbesserung",
+    "low": 50,
+    "high": 250
+   },
+   {
+    "label": "Ursachensuche bei verdeckter Feuchtigkeit",
+    "low": 0,
+    "high": 610
+   }
+  ],
+  "diy": {
+   "verdict": "moderate",
+   "cost_low": 20,
+   "cost_high": 60,
+   "minutes": 90,
+   "tools": [
+    "Handschuhe",
+    "FFP2- oder besser FFP3-Maske",
+    "Schwamm oder Einweg-Tücher",
+    "Sprühflasche",
+    "Eimer",
+    "evtl. kleines Messer/Spachtel"
+   ],
+   "materials": [
+    "Schimmelentferner oder Alkoholreiniger (70–80%)",
+    "Abdeckfolie / Müllbeutel",
+    "eventuell Isoliergrund und passende Farbe bei Nacharbeit"
+   ],
+   "steps": [
+    "Raum gut lüften und persönliche Schutzausrüstung anziehen.",
+    "Fläche leicht anfeuchten oder mit geeignetem Schimmelentferner behandeln, damit nichts aufwirbelt.",
+    "Befall vorsichtig abwischen und Tücher direkt entsorgen.",
+    "Die Stelle vollständig trocknen lassen.",
+    "Wenn die Oberfläche danach fleckig bleibt, nur nach vollständiger Trocknung mit geeignetem Produkt überarbeiten.",
+    "Feuchtigkeitsursache prüfen: Lüften, heizen, Kondenswasserstellen oder mögliche Leckage."
+   ],
+   "stop_if": [
+    "Die betroffene Fläche ist größer als etwa 0,5 m².",
+    "Der Schimmel kommt trotz Reinigung schnell wieder.",
+    "Die Wand fühlt sich feucht an oder es gibt Verdacht auf Leckage hinter der Oberfläche."
+   ]
+  },
+  "who_pays": "Wenn Sie Mieter sind, ist das oft Sache des Vermieters; melden Sie den Befall am besten sofort schriftlich, bevor Sie selbst etwas reparieren lassen.",
+  "questions_for_pro": [
+   "Ist im Angebot auch die Ursachenprüfung auf Feuchtigkeit enthalten?",
+   "Werden nur die sichtbaren Stellen behandelt oder auch die angrenzende Fläche?",
+   "Ist eine Grundierung/Anstrich nach der Reinigung im Preis enthalten?",
+   "Wie groß ist die Fläche, ab der zusätzliche Kosten anfallen?",
+   "Gibt es eine Garantie, dass nicht nur oberflächlich gereinigt wird?"
+  ],
+  "confidence": "high",
+  "note": "Auf dem Foto ist vor allem der Schimmel an einer Kante sichtbar; ob dahinter eine nasse Stelle oder ein Leck steckt, ist nicht erkennbar."
+ }
+}

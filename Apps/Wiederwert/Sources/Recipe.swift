@@ -5,26 +5,28 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "resale"
 
+    /// Ruhig im Apple-Stil (Messlatte 3.2 Nr. 31): grauer Grund wie in den iOS-Einstellungen, gefüllte Karten ohne Schatten,
+    /// eine einzige Akzentfarbe (Violett als Wiedererkennung), kein lauter Verlauf.
     static let theme = Theme(
         accent: Color(hex: 0x5B3DF5),
-        accentSecondary: Color(hex: 0xE0457B),
+        accentSecondary: Color(hex: 0x7B63F7),
         onAccent: .white,
         fontDesign: .default,
-        cornerRadius: 14,
+        cornerRadius: 16,
         scanSymbol: "tag.fill",
-        surface: .elevated,
-        buttonShape: .block,
+        surface: .filled,
+        buttonShape: .rounded,
         buttonFill: .solid,
-        backdrop: .plain,
-        headingWeight: .heavy,
+        backdrop: .grouped,
+        headingWeight: .bold,
         layout: LayoutVariants(
-            shell: .classic,
+            shell: .dock,
             onboardingProgress: .counter,
             onboardingOptions: .rows,
             onboardingCentered: true,
             entry: .straightToScan,
-            paywall: .spotlight,
-            discovery: .rings,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .portrait,
             roadmap: .stepper
         )
@@ -38,8 +40,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "wiederwert.premium.yearly",
             monthlyID: "wiederwert.premium.monthly",
-            weeklyID: "wiederwert.premium.weekly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/wiederwert/privacy.html")!,
@@ -60,12 +61,13 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "text.badge.checkmark", text: T("paywall.b.listing"), freeValue: "✓"),
             PaywallBenefit(systemImage: "shippingbox.fill", text: T("paywall.b.plan"), freeValue: "✓")
         ],
-        symbol: "tag.fill"
+        symbol: "tag.fill",
+        freeNote: T("paywall.free")
     )
 
-    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, checkingOffer: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
-            title: T("scan.title"),
+            title: checkingOffer ? T("bargain.scan.title") : T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
@@ -73,8 +75,11 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint")),
                 ExtraShot(title: T("scan.extra.flaw"), hint: T("scan.extra.flaw.hint"))
             ],
+            // Ein Fingertipp weniger: gleich nach dem Foto auswerten (Zusatzfotos bleiben vor dem Auslösen möglich).
+            autoAnalyzeAfterFirstShot: true,
             context: {
                 var context: [String: String] = [:]
+                if checkingOffer { context["mode"] = "check_offer" }
                 let markets = answers.list("markets").filter { $0 != "none" }
                 if !markets.isEmpty { context["preferred_markets"] = markets.joined(separator: ", ") }
                 switch answers["goal"] {

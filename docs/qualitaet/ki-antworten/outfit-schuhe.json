@@ -1,0 +1,65 @@
+{
+ "foto": {
+  "title": "File:Foot binding shoes 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Foot_binding_shoes_1.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Foot_binding_shoes_1.jpg/1280px-Foot_binding_shoes_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Verzierte Keil-Schuhe",
+    "category": "shoes",
+    "color_name": "Türkis und Pink",
+    "color_hex": "#4FC3C7",
+    "pattern": "striped",
+    "material": "",
+    "formality": 2,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "festive"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "festive",
+  "rating": {
+   "verdict": "Auffällig und kreativ",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Das Türkis, Pink und Blau bilden einen sehr lebendigen, harmonischen Farbkontrast.",
+   "coherence_why": "Die verspielte Verzierung und die Keilform wirken stimmig zusammen und geben dem Look eine klare Richtung.",
+   "occasion_why": "Für festliche oder kreative Anlässe passt der ausdrucksstarke Schuh gut, im Alltag wirkt er eher besonders als schlicht.",
+   "confidence": "medium",
+   "summary": "Die Schuhe wirken sehr individuell und farblich spannend. Das ist ein kreativer Blickfang mit klarer festlicher Tendenz."
+  },
+  "strengths": [
+   "Sehr auffällige, lebendige Farbkombination",
+   "Verspielte Details geben Charakter",
+   "Die Form wirkt bewusst gestaltet"
+  ],
+  "improvements": [
+   {
+    "tip": "Für einen ruhigeren Gesamtlook mit einfarbigen Basics kombinieren",
+    "swap_from": "Verzierte Keil-Schuhe",
+    "swap_to": "schlichte neutrale Schuhe"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Jeans",
+    "idea": "Für einen lässigen Kontrast zur starken Schuhoptik."
+   },
+   {
+    "owned_piece": "Einfarbiges Kleid",
+    "idea": "Damit die Schuhe als Highlight wirken können."
+   }
+  ],
+  "care_tip": "Am besten vorsichtig reinigen und die Verzierung nicht stark reiben.",
+  "note": "Es ist nur ein Schuhpaar zu sehen, daher bewerte ich nur dieses Stück."
+ }
+}

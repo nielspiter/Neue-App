@@ -1,0 +1,74 @@
+{
+ "foto": {
+  "title": "File:Strapless evening dresses with hoop skirt - rear view with lacing in the back.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Strapless_evening_dresses_with_hoop_skirt_-_rear_view_with_lacing_in_the_back.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Strapless_evening_dresses_with_hoop_skirt_-_rear_view_with_lacing_in_the_back.jpg/1280px-Strapless_evening_dresses_with_hoop_skirt_-_rear_view_with_lacing_in_the_back.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Grünes Korsettkleid",
+    "category": "dress",
+    "color_name": "Olivgrün",
+    "color_hex": "#6B7B2A",
+    "pattern": "plain",
+    "material": "",
+    "formality": 4,
+    "warmth": "medium",
+    "occasions": [
+     "festive",
+     "date"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "festive",
+  "rating": {
+   "verdict": "Elegant und stimmig",
+   "colors": "strong",
+   "coherence": "strong",
+   "occasion_match": "strong",
+   "colors_why": "Das Olivgrün des Kleids wirkt einheitlich und harmoniert gut mit dem ruhigen Hintergrund.",
+   "coherence_why": "Der korsettartige Schnitt und der glänzende Stoff passen klar zusammen und geben dem Kleid eine durchgehende, elegante Linie.",
+   "occasion_why": "Das Kleid wirkt deutlich festlich und eignet sich besonders für einen besonderen Anlass oder ein Dinner.",
+   "confidence": "high",
+   "summary": "Ein starker, eleganter Look mit klarem festlichen Charakter. Die Farbe und der Schnitt wirken zusammen sehr bewusst und stimmig."
+  },
+  "strengths": [
+   "Der glänzende Stoff gibt dem Kleid eine besondere Wirkung.",
+   "Der korsettartige Rücken sorgt für einen klaren, durchgehenden Look.",
+   "Die Farbe ist markant, aber trotzdem harmonisch."
+  ],
+  "improvements": [
+   {
+    "tip": "Wenn du es etwas leichter wirken lassen willst, kombiniere es mit schlichteren Accessoires.",
+    "swap_from": "Kleid",
+    "swap_to": "dezente Schmuckstücke"
+   },
+   {
+    "tip": "Für mehr Kontrast könntest du eine Tasche oder Schuhe in Dunkelbraun, Schwarz oder Metallic ergänzen.",
+    "swap_from": "Kleid",
+    "swap_to": "schlichte dunkle Accessoires"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "schlichte schwarze Schuhe",
+    "idea": "für einen ruhigeren, eleganten Abschluss"
+   },
+   {
+    "owned_piece": "kleine schwarze Tasche",
+    "idea": "für einen festlichen und klaren Gesamtlook"
+   },
+   {
+    "owned_piece": "dezenter Schmuck",
+    "idea": "um den Look edel zu halten"
+   }
+  ],
+  "care_tip": "Den glänzenden Stoff am besten schonend reinigen und nicht heiß bügeln.",
+  "note": ""
+ }
+}

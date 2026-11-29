@@ -15,11 +15,12 @@ struct BinderView: View {
         var id: String { rawValue }
     }
 
-    @AppStorage("kartenwert.sort") private var sortRaw = Sort.newest.rawValue
+    @AppStorage("kartenwert.sort") private var sortRaw = Sort.value.rawValue
     @State private var gameFilter: CardGame?
     @State private var search = ""
     @State private var refreshing = false
     @State private var refreshMessage: String?
+    @State private var showLookup = false
 
     private var sort: Sort { Sort(rawValue: sortRaw) ?? .newest }
     private var summary: Valuation.Summary { Valuation.summary(of: cards) }
@@ -70,7 +71,29 @@ struct BinderView: View {
             .navigationTitle(T("binder.title"))
             .searchable(text: $search, prompt: T("binder.search"))
             .refreshable { await refreshPrices(all: true) }
+            .sheet(isPresented: $showLookup) { PriceLookupView() }
             .toolbar {
+                if !cards.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Menu {
+                            ShareLink(item: Valuation.csv(cards), preview: SharePreview(T("csv.share"))) {
+                                Label(T("csv.export"), systemImage: "tablecells")
+                            }
+                            ShareLink(item: Valuation.bundleListing(cards), preview: SharePreview(T("bundle.share"))) {
+                                Label(T("bundle.export"), systemImage: "square.stack.3d.down.right")
+                            }
+                        } label: {
+                            Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showLookup = true
+                    } label: {
+                        Label(T("lookup.button"), systemImage: "magnifyingglass.circle")
+                    }
+                }
                 if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {
                         InfoPill(T("binder.free", core.gate.freeScansLeft), systemImage: "camera.viewfinder", tint: theme.accent)
@@ -99,10 +122,17 @@ struct BinderView: View {
                 .font(theme.font(.subheadline, weight: .semibold))
                 .foregroundStyle(theme.onAccent.opacity(0.85))
             HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(T("approx")).font(.system(size: 28, weight: .bold, design: theme.fontDesign))
                 CountUp(summary.totalValue, font: .system(size: 54, weight: .heavy, design: theme.fontDesign))
                 Text("€").font(.system(size: 28, weight: .bold, design: theme.fontDesign))
             }
             .foregroundStyle(theme.onAccent)
+            if !cards.isEmpty {
+                let range = Valuation.collectionRange(cards)
+                Text(T("binder.hero.range", EstimateRange.text(low: range.low, high: range.high) { Money.format($0) }))
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.onAccent.opacity(0.9))
+            }
             Text(T("binder.hero.count", summary.cardCount, summary.uniqueCount))
                 .font(theme.font(.footnote, weight: .medium))
                 .foregroundStyle(theme.onAccent.opacity(0.85))
@@ -206,6 +236,9 @@ struct BinderView: View {
                     Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.viewfinder") }
                         .buttonStyle(.primary)
                         .frame(maxWidth: 240)
+                    Button { showLookup = true } label: { Label(T("lookup.button"), systemImage: "magnifyingglass") }
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .tint(theme.accent)
                 }
                 .padding(20)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))

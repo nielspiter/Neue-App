@@ -1,0 +1,137 @@
+{
+ "foto": {
+  "title": "File:WMID-89CE08, Post Medieval to Modern, Thimble - hallmark close up (FindID 535269).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:WMID-89CE08,_Post_Medieval_to_Modern,_Thimble_-_hallmark_close_up_(FindID_535269).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/WMID-89CE08%2C_Post_Medieval_to_Modern%2C_Thimble_-_hallmark_close_up_%28FindID_535269%29.jpg/1280px-WMID-89CE08%2C_Post_Medieval_to_Modern%2C_Thimble_-_hallmark_close_up_%28FindID_535269%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_antique_or_art": false,
+  "object": {
+   "title": "",
+   "category": "other",
+   "material": "",
+   "maker": "",
+   "style": "",
+   "origin": ""
+  },
+  "identification": {
+   "confidence": "low",
+   "reason": "Das Foto zeigt nur einen sehr nahen Ausschnitt mit Punzen/Marken auf Metall; Form und Objektart sind nicht erkennbar, daher ist keine sichere Bestimmung möglich."
+  },
+  "alternatives": [
+   {
+    "title": "Silbernes Besteck- oder Gefäßteil",
+    "why": "Die Schlagmarken sprechen für ein versilbertes oder silbernes Metallobjekt, aber ohne Gesamtansicht bleibt das offen."
+   },
+   {
+    "title": "Metallteil mit Hersteller- oder Prüfmarken",
+    "why": "Die Punzen könnten auch zu einem technischen oder dekorativen Metallteil gehören, wenn es kein Schmuck- oder Tafelgerät ist."
+   }
+  ],
+  "period": {
+   "label": "unbekannt",
+   "year_from": 0,
+   "year_to": 0,
+   "confidence": "low"
+  },
+  "period_reason": "Ohne Form, Konstruktion und vollständige Marken lässt sich die Datierung aus diesem Ausschnitt nicht seriös ableiten.",
+  "reproduction_risk": "high",
+  "authenticity_signals": [
+   "Mehrere kleine Punzen sind sichtbar, was grundsätzlich für ein markiertes Metallobjekt spricht.",
+   "Das Foto ist sehr nah und zeigt nur einen Teil der Marken, nicht die gesamte Oberfläche oder Patina.",
+   "Ohne Objektform lässt sich nicht beurteilen, ob die Marken echt, nachgeprägt oder später ergänzt sind."
+  ],
+  "marks": [
+   {
+    "name": "Punzen/Marken",
+    "location": "am gezeigten Metallrand",
+    "meaning": "vermutlich Prüf- oder Herstellerzeichen, aber nicht lesbar genug für eine sichere Zuordnung"
+   }
+  ],
+  "checklist": [
+   {
+    "id": "hallmark",
+    "title": "Gesamte Punzen lesen",
+    "where": "auf dem Metallrand und allen Boden-/Randbereichen",
+    "why": "Lesbare Silber- oder Herstellerpunzen würden Material, Herkunft und Wert stark verändern.",
+    "status": "unclear"
+   },
+   {
+    "id": "maker_mark",
+    "title": "Herstellerzeichen suchen",
+    "where": "nah bei den Punzen, innen oder an der Unterseite",
+    "why": "Ein klarer Markenstempel kann die Zuordnung und den Marktwert deutlich verbessern.",
+    "status": "not_visible"
+   },
+   {
+    "id": "material",
+    "title": "Material prüfen",
+    "where": "an unauffälliger Stelle innen oder auf der Unterseite",
+    "why": "Ob es Silber, versilbert oder ein anderes Metall ist, entscheidet oft über den Preis.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Gesamtform und Verarbeitung fotografieren",
+    "where": "Front, Rückseite, Unterseite, Griff-/Randbereiche",
+    "why": "Objektart und Alter lassen sich erst mit der Form und Konstruktion sinnvoll bestimmen.",
+    "status": "not_visible"
+   },
+   {
+    "id": "wear",
+    "title": "Verschleiß an Kanten und erhabenen Stellen prüfen",
+    "where": "an den hervorstehenden Stellen der Punzen und am Rand",
+    "why": "Natürliche Abnutzung hilft, Alter und Nutzung besser einzuschätzen.",
+    "status": "found"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [],
+   "summary": "Der sichtbare Ausschnitt wirkt metallisch und gebraucht; konkrete Schäden sind auf dem Foto nicht erkennbar."
+  },
+  "value": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Aus diesem Einzelbild lässt sich keine belastbare Marktpreis-Schätzung ableiten; ohne Objektart, Material und lesbare Punzen ist kein seriöser Wert anzugeben.",
+  "dealer_price": {
+   "low": 0,
+   "high": 0
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 0,
+    "high": 0
+   },
+   "used": {
+    "low": 0,
+    "high": 0
+   },
+   "damaged": {
+    "low": 0,
+    "high": 0
+   }
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Für eine echte Wertbestimmung sind Gesamtansicht und lesbare Marken nötig; das Foto reicht dafür nicht aus.",
+   "expert": "none"
+  },
+  "selling": {
+   "best_channel": "keep",
+   "note": "Ohne sichere Identifikation lässt sich das Objekt nicht sinnvoll verkaufen; erst genauer fotografieren und dann prüfen."
+  },
+  "care_tips": [
+   "Nicht polieren, bevor klar ist, ob es Silber oder versilbert ist.",
+   "Keine aggressive Metallreinigung oder Chemie verwenden.",
+   "Für bessere Fotos das gesamte Objekt, Unterseite und alle Marken bei gutem Licht aufnehmen."
+  ],
+  "search_query": "Silber Punzen unlesbar",
+  "note": "Es ist nur ein kleiner Ausschnitt eines punzierten Metallobjekts zu sehen; deshalb ist keine ehrliche Identifikation möglich."
+ }
+}

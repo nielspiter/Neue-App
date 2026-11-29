@@ -1,0 +1,57 @@
+{
+ "foto": {
+  "title": "File:Vintage Stuckey's Postcard.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vintage_Stuckey%27s_Postcard.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Vintage_Stuckey%27s_Postcard.jpg/1280px-Vintage_Stuckey%27s_Postcard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "alternatives": [],
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [],
+   "summary": "Das Bild zeigt keine einzelne Sammelkarte, sondern eine Ansichtskarte/Postkarte mit Gebäudeaufnahme. Daher ist keine Kartenzuordnung oder Preisbewertung als Trading Card sinnvoll."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [],
+  "best_market": "cardmarket",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Nicht sinnvoll, da es sich nicht um eine Trading Card handelt."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Hinweise auf eine Trading Card; es ist eine Postkarte/Ansichtskarte."
+  },
+  "care_tips": [
+   "Als Postkarte trocken und lichtgeschützt lagern.",
+   "In einer säurefreien Hülle aufbewahren, um Knicke und Abrieb zu vermeiden."
+  ],
+  "search_query": "Stuckey's Pecan Station postcard",
+  "note": "Es ist keine Sammelkarte erkennbar, sondern eine Ansichtskarte."
+ }
+}

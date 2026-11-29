@@ -11,8 +11,11 @@ struct HomeView: View {
     private var pantry: [PantryItem]
     let onScan: () -> Void
     var onOpenPantry: () -> Void = {}
+    var onOpenProfile: () -> Void = {}
 
     private var urgent: [PantryItem] { pantry.filter { $0.daysLeft() <= 2 } }
+    @Query private var allPantry: [PantryItem]
+    private var weekValue: Double { Pantry.valueUsedThisWeek(allPantry) }
 
     private var cookedWeek: Int { Achievements.cookedThisWeek(recipes) }
     private var goal: Int { Achievements.weeklyGoal }
@@ -38,6 +41,14 @@ struct HomeView: View {
             }
             .screenBackground()
             .navigationTitle(greeting)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onOpenProfile) {
+                        Image(systemName: "person.crop.circle").font(.title3)
+                    }
+                    .accessibilityLabel(T("tab.profile"))
+                }
+            }
         }
     }
 
@@ -59,6 +70,11 @@ struct HomeView: View {
                     Text(cookedWeek >= goal ? T("home.week.done") : T("home.week.left", goal - cookedWeek))
                         .font(theme.font(.subheadline))
                         .foregroundStyle(.secondary)
+                    if weekValue > 0 {
+                        Text(T("home.week.saved", LocalMoney.local(weekValue)))
+                            .font(theme.font(.footnote, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                    }
                     if !core.purchases.hasAccess {
                         InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
                     }

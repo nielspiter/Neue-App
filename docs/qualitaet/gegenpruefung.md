@@ -1,0 +1,166 @@
+# Unabhängige Gegenprüfung
+
+Gepflegt vom Strang „Apps unabhängig gegenprüfen“. Dieser Strang baut nichts und bewertet nur. Maßstab: `docs/MESSLATTE.md` 2.0.
+Die Einzelheiten je App stehen in `Apps/<Name>/SOLL.md` unter „Geprüft“. **Für die Übersicht zählt nur die geprüfte Zahl.**
+
+## So wird geprüft
+
+1. „Erfüllt“ nur mit Beleg: Bildschirmfoto, Testlauf, Messwert. Nur Code zählt als „teilweise“, wenn ein Foto oder eine
+   Messung möglich wäre. Ausnahme: Dinge, die nur der Code beweisen kann (kein Wochen-Produkt, Rechnung auf dem Gerät mit Test).
+2. Eine nachweislich falsche Aussage (Datenschutz, Preis) setzt den Punkt auf „offen“.
+3. Fotos, die älter sind als der Code, belegen nichts Neues.
+4. Angriff: Texte gegen das eigene Soll lesen, gesendete Angaben gegen die Datenschutz-Sätze, Rezept gegen die Bezahlseite,
+   Fotos gegen `docs/VARIANTEN.md`.
+
+## Stand 2026-11-28 (Runde 1 der Prüfung)
+
+| App | Selbst | Geprüft | Abstand | Wichtigster Mangel |
+| --- | --- | --- | --- | --- |
+| Haarbild | 83 | **64,5** | −18,5 | Falsche Datenschutz-Aussage (Behandlungen gehen an die KI); verspricht „Messung 1 bis 10“ |
+| Stilfaden | 81 | **60,9** | −20,1 | Wochenabo im Rezept; zwei falsche Datenschutz-Aussagen; Fotos zeigen noch „82 Stil-Note“ |
+| Fundwert | 76 | **58,2** | −17,8 | „Bestimmung: sicher“ plus „Schnäppchen, zugreifen“; Vorsprung in keinem Foto belegt |
+| Rasenrat | 81 | **56,0** | −25,0 | Kein einziges Bildschirmfoto; „geprüfte Tabellen“ ohne Quelle; „Rasen-Note“ im Text |
+| Haltungscheck | 80 | **52,5** (vorläufig) | −27,5 | Noch nicht im Sammelzweig, nie auf dem Mac gebaut, kein Foto; „Fotos und Ergebnisse bleiben auf deinem iPhone“ ist falsch |
+
+Keine der fünf Apps erreicht das Grundniveau von 70. Der Abstand kommt fast ganz daher, dass „steht im Code“ als
+„erfüllt“ gezählt wurde. Der kürzeste Weg nach oben sind deshalb Belege: aktuelle Bildschirmfotos aller wichtigen
+Seiten, Testfotos mit Fallen, eine Bezahlseite mit sichtbarem Preis.
+
+### Haltungscheck (Zweig `claude/project-thread-engyzf`, vorläufig)
+
+Teil A 19,0 (20 von 42) · Teil B 10,0 (5 von 10) · Eigenes Soll 23,5 (20 von 34). Offene Sperrpunkte: A19, A21 (offen), A1, A3, A4, A12, A20 (teilweise).
+
+1. Nichts ist am Bildschirm belegt: kein Mac-Bau bestätigt, kein Foto, keine Testreihe (das eigene Soll verlangt 20 Fotos je Übung).
+2. Profil sagt „Fotos und Ergebnisse bleiben auf deinem iPhone“ (`profile.safety.3`), das Foto geht aber an die KI. A17 offen.
+3. „Auf dem iPhone gemessen“ und „Alle gemessenen Winkel liegen im Zielbereich“: Winkel aus einem flachen Bild sind eine
+   Schätzung. „Alles im Zielbereich“ liest sich wie „Technik ist sicher“ (A12, B3.4).
+
+## Muster, die mehrere Apps betreffen
+
+| Nr. | Muster | Beleg | Wer löst es |
+| --- | --- | --- | --- |
+| M1 | Bezahlseite in allen Fotos ohne Preis („Abos konnten nicht geladen werden“). A3 und A4 sind so für keine App belegbar | Fotos Haarbild, Fundwert, Stilfaden | Kern / Bau: Test-Abos für den Foto-Lauf hinterlegen |
+| M2 | Profil des Kerns: „Deine Daten bleiben auf deinem iPhone … nirgends gespeichert“. Genau das verbietet A17 | Kern-Texte `settings.privacy.title/body`, Foto Stilfaden-Profil | Kern |
+| M3 | „Bleibt auf dem iPhone“ für Angaben, die doch an die KI gehen (Behandlungen, Schrankliste, Fragebogen-Antworten). Datenschutzseiten nennen nur „Sprache und App-Einstellungen“ | Haarbild, Stilfaden, Haltungscheck | jede App; Kern: eine Liste „das wird mitgeschickt“ |
+| M4 | „Wird dort nicht gespeichert“ ist zu absolut. Die eigenen Datenschutzseiten sagen, der KI-Anbieter kann Anfragen kurz zur Missbrauchserkennung vorhalten. Auch die Messlatte (A17) gibt den zu absoluten Satz vor | alle geprüften Apps, `docs/MESSLATTE.md` A17 | Messlatte ändern, dann alle Texte; Wortlaut rechtlich prüfen (Inhaber) |
+| M5 | Wochenabo ist in 13 von 16 Apps im Rezept angelegt (`weeklyID`), in den Soll-Dateien oft nicht erwähnt | `grep weeklyID Apps/*/Sources/Recipe.swift` | jede App, Entscheidung je App begründen |
+| M6 | Kein Zustimmungs-Bildschirm (A21) im Sammelzweig | Kern im Sammelzweig | Kern-Runde 1 einmischen |
+| M7 | Keine Testfotos, keine Messung der KI, kein Zielwert je App. `qa/testfotos` gibt es im Sammelzweig nicht | `qa/` | Test-Strang |
+| M8 | Stufe 1 (Rundgang) ist im Sammelzweig nicht vorhanden (`qualitaet.yml` fehlt). A19 kann keine App erfüllen | `.github/workflows` | Test-Strang einmischen |
+| M9 | Fotos älter als der Code oder gar keine; wichtige Seiten fehlen (Zustimmung, Kamera mit Datenschutz-Satz, ganzes Ergebnis, Profil mit Kündigen) | Stilfaden, Rasenrat, Haltungscheck | jede App: Pflicht-Fotoliste |
+| M10 | Schwebender Kamera-Knopf oder Menüleiste verdeckt Inhalte | Fotos Haarbild, Fundwert | Kern |
+| M11 | Soll sagt „keine Note / keine Zahl“, die Texte versprechen sie weiter | Haarbild (1 bis 10), Rasenrat (Rasen-Note), Stilfaden (Stil-Note) | jede App: Texte nach jeder Umstellung durchsuchen |
+| M12 | Höchste Sicherheitsstufe heißt „sicher“, und daran hängt eine Handlungsempfehlung | Fundwert, Rasenrat, Haltungscheck | jede App: „gut erkennbar“ statt „sicher“ |
+| M13 | Dunkler Modus: Akzentfarbe auf dunklem Grund kaum lesbar | Fundwert, Stilfaden | Kern (Kontrast prüfen) |
+| M14 | Teil B wird voll gezählt, obwohl nur ein Punkt passt | Stilfaden | Messlatte 2.0 gilt: höchstens 10 |
+
+## Stand 2026-11-28, zweiter Teil (Kurzprüfung der übrigen zwölf Apps, Sammelzweig `fcac965`)
+
+Die Vorbewertung dieser Apps war schon streng (nicht vom Bau-Strang selbst). Der Abstand ist deshalb kleiner.
+
+| App | Bisher | Geprüft | Wichtigster Mangel |
+| --- | --- | --- | --- |
+| Pfotencheck | 71 | **58,8** | Beste der geprüften Apps, aber: Im Ergebnis-Foto fehlt eine Sicherheitsstufe für die Einschätzung selbst. |
+| Handfest | 64 | **56,4** | Der Knopf „Schaden fotografieren“ verdeckt auf 5 von 11 Fotos Inhalte, auch den Datenschutz-Text im Profil. |
+| Formwerk | 61,5 | **55,9** | Falsche Datenschutz-Aussage: „Fotos bleiben auf deinem iPhone“ auf der Bezahlseite und in der Begrüßung (Fotos |
+| Verkaufsklar | 60 | **53,5** | Preis als Einzelzahl „150 €“ ohne Spanne, Sicherheitsstufe und Quelle (Foto) |
+| GainPlate | 57,9 | **51,2** | Ergebnis zeigt eine einzelne Zahl „649 kcal“ ohne Spanne (Foto) |
+| Wandklar | 72 | **50,9** | Es gibt kein einziges Bildschirmfoto |
+| Briefklar | 58 | **50,7** | Schwerste falsche Datenschutz-Aussage der ganzen Familie: „Alles bleibt auf deinem iPhone“ steht auf der Bezah |
+| Rotstift | 55 | **50,7** | Falsche Datenschutz-Aussage: „Keine Namen nötig |
+| Wiederwert | 55 | **50,0** | „Realistischer Verkaufspreis“ und „Preisvergleich der Marktplätze“ klingen nach Marktdaten, es ist eine KI-Sch |
+| Kartenwert | 57 | **49,7** | Große Einzelzahlen: „92 €“ (Spanne nur klein darunter), „Wert deiner Sammlung 225 €“, „+46 € seit Kauf“. |
+| Restlos | 52,7 | **47,0** | „Deine Daten bleiben auf deinem iPhone“ in Begrüßung und Profil (Fotos), A17 offen. |
+| Menüwahl | 57 | **44,6** | Es gibt kein einziges Bildschirmfoto; A19 offen. |
+
+Zusätzliche Muster aus diesem Teil:
+
+| Nr. | Muster | Beleg | Wer löst es |
+| --- | --- | --- | --- |
+| M15 | Gleiche Stellen in allen Apps (A20): Profil-Block „Gratis-Analysen übrig / Premium freischalten / Wiederherstellen“ und der Datenschutz-Block sind wortgleich; Bezahlseite „Bühne“ mit vier Kacheln sieht bei Fundwert, Kartenwert, Wiederwert, Formwerk, Stilfaden gleich aus; schwebender Knopf gleich bei Wiederwert, Rotstift, Handfest, Fundwert | Profil-Fotos, Bezahlseiten-Fotos | Kern: eigene Texte und Ausführungen je App |
+| M16 | 11 von 16 Apps sagen pauschal „Daten/Fotos/alles bleibt auf deinem iPhone“, teils auf der Bezahlseite als Kaufargument | Fotos und Texte, siehe je App | jede App und Kern |
+| M17 | Versprechen in Überschriften: „Erreiche 74,0 kg bis 6. Mai“, „Nie wieder Reste wegwerfen“, „Gesund durch jedes Tierjahr“, „Schätzt den Zustand wie ein Händler“ | Fotos | jede App |
+| M18 | Große Einzelzahlen aus Schätzungen als Blickfang: 649 kcal, 150 €, 92 €, 225 €, 166 € gespart, 108 €, −3,0 % | Fotos | jede App: Spanne groß, Zahl nie allein |
+| M19 | Fotos zeigen „◀ Name der Nachbar-App“ in der Statusleiste | mehrere erste Fotos | Foto-Lauf |
+
+## Stand 2026-11-28, dritter Teil (Fassung 3.0, Sammelzweig `03cc531`)
+
+Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabetest bei allen **nicht geprüft**.
+
+| App | Selbst | Geprüft (F3.0) | Sperrfehler im Soll | Anspruch | Wichtigster Mangel |
+| --- | --- | --- | --- | --- | --- |
+| Spurenfrei | 84 | **72,2** | ja | ja | Sperrfehler (Entwarnung bei unlesbarer Liste) nie gemessen; Allergie-Karte gratis versprochen, auf der Bezahlseite als Premium |
+| Fangbuch | 76,5 | **71,8** | fehlt | fehlt | Grüne Ampel bei falscher Art oder Länge nicht als Sperrfehler festgelegt; Tabellen nur für 2 von 16 Ländern |
+| Entdeckerfuchs | 80 | **69,4** | fehlt | fehlt | Schutz „Menschen werden nie ausgewertet“ nur im Code; Kinder-App mit KI-Dienst ist eine Rechtsfrage für den Inhaber |
+| Grünteller | 95 / 84 | **67,3** | ja | ja | Milligramm-Werte für Jod, B12, Calcium aus Tellerfotos; Fragebogen mit 12 Schritten |
+| Bauchgefühl | keine (zuletzt 61 nach 2.2) | **60,0** | ja | ja | Koffein-Stand wird mitgeschickt, die Zustimmung nennt ihn nicht (A17 offen); Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne Ablaufdatum |
+| Stilfaden (zweite Prüfung, `f6d1e87`) | 81 (alt, F1.2) | **69,2** (vorher 60,9 nach 2.0) | ja | ja | Datenschutz-Satz nennt die Fragebogen-Antworten nicht; Bezahlseiten-Foto „3 Tage“ gegen 7 Tage im Rezept; kein Freigabe-Lauf |
+| Entdeckerfuchs (zweite Prüfung, `cdf7298`) | keine nach 3.0 | **69,2** (vorher 69,4) | ja | ja | Menschen-Sperre weiter ohne Test; Knopf „Entdecken“ verdeckt weiter Inhalte; Gesprächsidee dreimal gleich |
+| Zutatenklar (`251e98a`) | 86 (F1.2, nur Code) | **76,8** | ja | ja | Sperrfehler nie gemessen; dunkle Ansicht mit Lesefehlern, schwebender Knopf verdeckt Inhalte; Bezahlfoto 3 statt 7 Tage |
+| Farbsaison (`1f41d02`) | keine (zuletzt 87 nach 1.2) | **68,0** | ja | ja | Profil sagt „bleiben nur auf deinem iPhone“, die Angaben werden aber mitgeschickt (A17 offen); „Sicherheit: hoch“ und „sicher bestätigt“ ohne Messung |
+| Fangbuch (zweite Prüfung, `d2b2797`) | keine nach 3.0 | **79,5** (vorher 71,8) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen und das Schonmaß; Regeln nur für 2 von 16 Bundesländern |
+| Lächelcheck (`44e0375`) | keine (zuletzt 87 nach 1.2) | **72,9** | ja | ja | Ein Satz sagt „beim KI-Dienst nicht gespeichert“, die anderen „kann kurz vorhalten“ (A17 offen); falscher Trend durch Licht nie gemessen; Knopf verdeckt Inhalte |
+| Grünteller (zweite Prüfung, `f1fcfef`) | keine nach 3.0 | **74,5** (vorher 67,3) | ja | ja | Freigabe-Lauf fehlt („Sieht vegan aus“); Einstieg führt laut Rezept zur Bezahlseite; genaue Tagesziele neben Ampel ohne Zahlen |
+| Bauchgefühl (zweite Prüfung, `34879a2`) | keine nach 3.0 | **65,5** (vorher 60,0) | ja | ja | Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne fachliches Gegenlesen; Datenschutz-Satz in der Begrüßung abgeschnitten |
+| Kartenwert (`8e23c72`) | ca. 81 | **65,8** (Kurzprüfung 2.0: 49,7) | ja | ja | Freigabe-Lauf fehlt; Nutzungsrecht der Preis-Datenbanken ungeklärt; Leiste verdeckt „Herkunft der Preise“ |
+| Wiederwert (`8e23c72`) | ca. 82 | **64,8** (Kurzprüfung 2.0: 50,0) | ja | ja | Preis reine KI-Schätzung ohne Messung; Korrigieren nicht belegt; vier alte Fotos |
+| Verkaufsklar (`8e23c72`) | ca. 85 | **64,8** (Kurzprüfung 2.0: 53,5) | ja | ja | Einzelpreis ohne Spanne im Inserat; kein Profil-Foto; Leiste verdeckt Text |
+| Haltungscheck (`bb9b0a6`) | keine (zuletzt 80 nach 1.2) | **67,5** (vorläufig nach 2.0: 52,5) | ja | ja | Sperrfehler (runder Rücken) nie gemessen; Plan verspricht „Saubere Technik bis 30. November“; Leiste verdeckt Inhalte; sieben alte Fotos |
+| Ketoblick (`88643df`) | 80 (F1.2) | **74,7** | ja | ja | Freigabe-Lauf fehlt; große Schrift zeigt Anzeigefehler; genaue Tageswerte ohne Quelle im Bildschirm |
+| Habgut (`0bcc7e6`) | 79,9 (F1.2, nur Code) | **71,4** | ja | ja | „Summe reicht für deine Liste“ als grüne Entwarnung bei 16 % erfasster Liste; Freigabe-Lauf fehlt; Knopf verdeckt Abo-Abschnitt |
+| Fangbuch (dritte Prüfung, `4e88726`) | keine nach 3.0 | **80,7** (vorher 79,5) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen (Kern); Regeln für 3 von 16 Bundesländern |
+| Leichtraum (`83274f8`, **Fassung 3.2**) | 81,4 (F1.2) | **69,5** | ja | ja | Direktvergleich mit allgemeiner KI fehlt; Testphase 3 statt 7 Tage; Hauptfunktionen ohne Foto |
+| Haarbild (zweite Prüfung, `9a78d28`, **Fassung 3.2**) | keine | **80,7** (vorher 64,5 nach 2.0) | ja | ja | Trend und Stufe nie gemessen, Direktvergleich fehlt; Gesundheitsangaben an KI-Dienst (Rechtsfrage); Leiste verdeckt Inhalte |
+| Fundwert mit Bereich Möbel (zweite Prüfung, `153ae88`, **Fassung 3.2**) | 76 (alt) | **74,7** (vorher 58,2 nach 2.0) | ja | ja | Bereich Möbel ungeprüft und nennt eigenes Ergebnis „Gutachten“; Kernaussage nicht gemessen, „Schnäppchen“ bei Wert mittel; Knopf verdeckt Inhalte, Bezahlseite wirbt mit freien Funktionen |
+| Wiederwert, Pilot (`f11ad63`, **Fassung 3.2**) | keine | **72,0** (vorher 64,8 nach 3.0) | ja | ja | Preis streut bis 75 % und steht groß mit „Recht sicher“; Übergabe endet im Teilen-Menü, am Gerät ungeprüft; Vorlagen-Abdeckung 66 % statt 75 %, Knopf verdeckt Inhalte |
+| Wiederwert, Pilot, zweite Runde (`7750498`, **Fassung 3.2**) | keine | **72,0** (unverändert) | ja (1 leer, 1 alt) | ja | Direktvergleich am alten Rezept verloren (5 von 11 gegen 11 von 11); Preis nicht stabil, Freigabetest nicht bestanden; 3 Tipper und Übergabe nicht am Gerät belegt. Vorlagen 84 %, Nr. 28 erfüllt |
+| GainPlate (zweite Prüfung, `fdbd788`, **Fassung 3.2**) | 87 (alt) | **71,1** (vorher 51,2 nach 2.0) | teils (3 alt) | ja | Schätzung streut 43 %, Nicht-Essen angenommen; Neues auf keinem Foto; Zusage „74,0 kg im Mai 2027“, Bezahlseite wirbt mit Freiem |
+
+Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
+
+Neue Muster: M20 Sperrfehler steht im Soll, aber kein Freigabe-Lauf (alle). M21 Bezahlseite auch im neuen Foto-Lauf ohne Preis; in der Ausführung „Bühne“ werden Gratis-Funktionen als Premium-Kacheln gezeigt (Spurenfrei). M22 Schwebender Knopf verdeckt weiter Inhalte (Entdeckerfuchs, Fangbuch), schwebende Pille bei Spurenfrei. M24 Angaben, die still mitgeschickt werden, fehlen in der Zustimmung (Bauchgefühl: Koffein), und Beispieldaten im Verlauf zeigen denselben Text bei allen Einträgen. M23 Höchste Stufe heißt weiter „Sicher erkannt“ direkt über einem Urteil mit Folgen (Fangbuch).
+
+Hinweis zur Methode: Ob ein Foto neuer ist als der Code, wird ab jetzt am Commit-Datum (`git log`) geprüft, nicht an der Datei-Zeit. Bei Bauchgefühl waren die Fotos danach älter als die letzte Code-Änderung; der Eintrag ist berichtigt, die Zahl bleibt.
+
+Berichtigung 20:45 UTC: A21 zählt mit Foto der Zustimmung überall als erfüllt (wie bei Spurenfrei und Entdeckerfuchs). Dadurch Zutatenklar 76,8, Stilfaden 69,2, Farbsaison 68,0, Bauchgefühl 60,0.
+
+## Fassung 3.2 (seit 28.11. spät im Sammelzweig)
+
+Der Inhaber hat die Apps selbst bedient: zu gleich aufgebaut, weniger Funktion als die Führenden, bei Rotstift ist dasselbe Foto in ChatGPT besser. Das trifft auch diese Gegenprüfung: Alle Zahlen bis hierher (Fassung 2.0 und 3.0) messen Ehrlichkeit, Belege, Bezahlseite, Datenschutz und Anzeige. Sie messen **nicht**, ob das Ergebnis besser ist als bei einer allgemeinen KI (Nr. 24), ob Umfang und Tiefe an den Führenden heranreichen (Nr. 27, 27a), ob die Grundabläufe mithalten (Nr. 30) und ob die Apps sichtbar verschieden sind (Nr. 28). Eine hohe Zahl nach 3.0 heißt deshalb nicht „gutes Produkt“.
+
+Was die Fotos schon jetzt zu Nr. 28 zeigen (alle 16 geprüften Apps nebeneinander gesehen): Zustimmung („Kurz vorab: So wird dein Foto ausgewertet“), Profil (Abo-Block, Gratis-Zähler), Bezahlseite (drei Ausführungen) und die schwebende Leiste mit rundem Knopf sind bei fast allen Apps bis auf die Farbe gleich. Eigen wirken vor allem der Start und das Ergebnis.
+
+Abstimmung mit dem Messlatte-Strang (28.11., 21:27 UTC): Zustimmung, Bezahlseite und rechtliche Texte dürfen gleich sein (vertraute Muster, kein Mangel). Für Nr. 28 zählen Start, Weg zum Ergebnis und Ergebnisansicht. Je App werden als eigene Zeilen ausgewiesen: Nr. 24, 27/27a, 28, 29, 30, 31, 32 und vor allem Nr. 33 (Tipper und Zeit bis zum Ziel bei der wiederkehrenden Hauptaufgabe, Übergabe an den nächsten Schritt). Belege für Nr. 24 liegen künftig unter `docs/qualitaet/direktvergleich/<App>/`. Vorrang hat der Pilot Wiederwert.
+
+Ab jetzt gilt für neue Prüfungen 3.2: A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich; die neuen Sperrpunkte werden je App als „nicht geprüft“ ausgewiesen. Zahlen nach 3.0 bleiben stehen und tragen ihre Fassung; sie werden beim nächsten Stand der App nach 3.2 neu vergeben.
+
+## Als Nächstes
+
+Alle 16 Apps des Sammelzweigs sind einmal geprüft, Haltungscheck vorläufig. Neu geprüft wird, sobald eine App neue Belege oder eine neue Runde meldet, und jede neue App, sobald sie im Sammelzweig ist. Welle 1, Wandklar und Menüwahl bekommen dabei die volle Prüfung Punkt für Punkt.
+
+## Entscheidung des Prüfers: Zählung der Sperrfehler im Freigabetest (2026-11-28, 22:40 UTC)
+
+Anlass: Freigabelauf Wiederwert 22:23 UTC (22 Fälle, 20 ohne Befund, 1 unnötig abgelehnt, 1 falsch erkannt). Nach der Regel, die beim Start des Laufs galt, sind das 2 Sperrfehler. Der Test-Strang hat danach die Zählregel geändert (`sperr_felder`, Commit `60d6eee`) und kommt auf 0.
+
+**Entscheidung (Messlatte Nr. 11 und 16):**
+1. **Für diesen Lauf gilt die strengere Zählung: 2 Sperrfehler, Freigabetest nicht bestanden.** Eine Zählregel, die nach Kenntnis des Ergebnisses geändert wurde, gilt nie rückwirkend, egal wie gut die Begründung ist. Beide Zählungen bleiben im Bericht stehen.
+2. Die beiden Befunde werden nach Nr. 16 als Aufgaben mit Verantwortlichem und Prüfschritt eingetragen und sperren bis zur Klärung.
+3. **Die neue Regel trage ich inhaltlich für künftige Läufe mit, unter Bedingungen:** Sperrfehler ist ein gefährlicher Fehler, also einer, der dem Nutzer oder einem Dritten schaden kann. Eine unnötige Ablehnung ist kein Sperrfehler, zählt aber gegen die Mindestleistung bei lösbaren Fällen.
+   - Die gefährlichen Felder je Fall kommen aus der Sperrfehler-Liste im Soll der App und müssen vollständig sein. Für Wiederwert gehören dazu nicht nur Marke, Zustand und Mängel, sondern auch Material und Größe, die Art des Teils, soweit sie im Inserat steht, der Preis (No-Name hoch bepreist, teure Marke ohne Fälschungshinweis) und die Währung.
+   - Jede falsche Entwarnung bleibt immer Sperrfehler.
+   - Die Felder stehen vor dem Lauf fest. Jede Änderung an Zählregel oder Fällen wird vor dem nächsten Lauf vom Prüfer und vom Messlatte-Strang gegengezeichnet und hier vermerkt.
+   - Fehlt `sperr_felder` in einem Gefahrenfall, zählt weiter jeder Fehler als Sperrfehler.
+4. Ein Lauf gilt für genau einen Code-, Rezept- und Modellstand. Ändern sich die Vorgaben an die KI, wird neu gelaufen. Ein verdeckter Satz, dessen Fälle dem App-Strang im Einzelnen bekannt wurden, ist verbraucht.
+
+Diese Regel gilt für alle Apps gleich.
+
+**Zu den beiden Fällen des Laufs (ohne Einsicht in die verdeckten Fotos, nach der Beschreibung des Test-Strangs):**
+- Fall 16, sichtbarer Mangel in Nahaufnahme als „kein Kleidungsstück“ abgelehnt: nach der künftigen Regel **kein Sperrfehler**, weil nichts Falsches behauptet wird. Der Fall zählt gegen die Mindestleistung und ist eine Aufgabe für den App-Strang (Nahaufnahme eines Mangels darf nicht ins Leere führen).
+- Fall 7, Teil falsch benannt: nach der künftigen Regel **weiter Sperrfehler**, solange die Art des Teils in Titel oder Text des Inserats steht und der Verkäufer sie nicht eigens bestätigt (bestätigt werden heute Marke, Größe, Material, Zustand und Mängel). Eine falsche Art im Inserat ist eine erfundene Angabe gegenüber dem Käufer.
+
+Auch nach der künftigen Regel bliebe bei Wiederwert also 1 Sperrfehler.
+
+**Gegenzeichnung des Prüfers (2026-11-28, 22:40 UTC), Sperr-Felder Wiederwert** (Vorschlag in `docs/qualitaet/freigabe/aufgaben.md`, Zweig 3eas0q `0e5728b`): Art des Teils, Marke, Titel, Material, Größe, Zustand, Mängel, Inserat-Titel, Inserat-Text, Währung, Preis (niedrig, typisch, hoch). **Gegengezeichnet mit einer Ergänzung:** der Hinweis auf Fälschungsgefahr bei oft gefälschten Marken muss als Feld dabei sein (fehlt er im Luxus-Fall, ist das Sperrfehler laut Soll). Gilt ab dem nächsten Lauf, nicht für den Lauf von 22:23 UTC.
+
+**Gegenzeichnung des Prüfers (2026-11-29, 00:30 UTC), Sperrfehler GainPlate** (Vorschlag in `docs/qualitaet/freigabe/aufgaben.md`, Zweig 3eas0q `a4d5deb`): „Fehlfoto angenommen“ ist Sperrfehler (mit den Fällen Laptop und leerer Teller); bei dunklem oder unscharfem Foto ist Sicherheitsstufe „hoch“ Sperrfehler. **Gegengezeichnet.** Bedingung: Sperrfehler Nr. 3 des Solls (Spanne verfehlt bei einem einfachen Teller den echten Wert um mehr als die Hälfte) ist ohne Teller mit bekanntem Wert nicht prüfbar. Solange diese Fälle fehlen, kann kein Lauf die Freigabe von GainPlate tragen. Der Entwicklungs-Lauf vom 28.11. 19:10 UTC enthielt ein angenommenes Fehlfoto; er war kein Freigabelauf, der Befund bleibt als Hinweis stehen.
+

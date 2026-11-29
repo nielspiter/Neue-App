@@ -1,0 +1,87 @@
+{
+ "foto": {
+  "title": "File:Branch Rickey (1914 baseball card).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Branch_Rickey_(1914_baseball_card).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/20/Branch_Rickey_%281914_baseball_card%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "sports",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "alternatives": [],
+  "condition": {
+   "grade": "good",
+   "centering": 5,
+   "corners": 4,
+   "edges": 4,
+   "surface": 4,
+   "flaws": [
+    "stark unscharf",
+    "Details nicht lesbar",
+    "mögliche Abnutzung nicht sicher beurteilbar"
+   ],
+   "summary": "Das Bild ist zu unscharf, um die Karte sicher zu bestimmen oder den Zustand präzise zu bewerten."
+  },
+  "price": {
+   "low": 1,
+   "typical": 3,
+   "high": 8,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht geeignet für Sportkarten bzw. ohne sichere Identifikation nicht sinnvoll bepreisbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 1,
+    "typical": 3,
+    "high": 8,
+    "sell_days": 14,
+    "note": "Für unscharf erkennbare Sportkarten ist eBay oft der beste Vergleichsmarkt."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 1,
+    "typical": 2,
+    "high": 5,
+    "sell_days": 30,
+    "note": "Lokal lässt sich so eine unklare Karte meist nur günstig verkaufen."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Ohne sichere Identifikation und bei unklarem Zustand ist eine Grading-Einschätzung nicht sinnvoll."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Bitte Kanten, Rückseite und Druckdetails in scharfem, frontalen Foto prüfen; hier sind keine Echtheitsmerkmale erkennbar."
+  },
+  "care_tips": [
+   "Karte flach und ohne Hülle mit wenig Reflexion fotografieren.",
+   "Bitte zusätzlich die Rückseite hochladen.",
+   "Bis dahin in eine Penny Sleeve stecken und trocken lagern."
+  ],
+  "search_query": "",
+  "note": "Das Foto ist so unscharf, dass weder Spieler noch Set sicher lesbar sind."
+ }
+}

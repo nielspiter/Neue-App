@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Cracked Cream Walls (Unsplash).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cracked_Cream_Walls_(Unsplash).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Cracked_Cream_Walls_%28Unsplash%29.jpg/1280px-Cracked_Cream_Walls_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Stark beschädigte Decke und Wände mit Feuchtigkeitsspuren",
+   "category": "damp_mold",
+   "summary": "Die Decke und mehrere Wandflächen zeigen großflächige Abplatzungen, Risse und Verfärbungen; der Raum wirkt deutlich von Wasser- oder Feuchteschäden betroffen. Es ist außerdem unklar, ob sich hinter den Schäden noch lose Putz- oder möglicherweise schadstoffhaltige Altmaterialien befinden.",
+   "likely_cause": "Am wahrscheinlichsten ist ein länger bestehender Wassereintritt von oben oder aus einer angrenzenden Wand, der Putz und Anstriche gelöst hat; die genaue Ursache ist ohne Prüfung nicht sicher erkennbar."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Die Schäden werden wahrscheinlich größer, es kann Schimmel entstehen und lose Putz- oder Deckenbereiche können weiter abfallen.",
+  "safety": {
+   "hazard": "mold",
+   "pro_only": true,
+   "immediate_actions": [
+    "Raum nicht weiter nutzen, wenn sich Putz oder Teile der Decke lösen.",
+    "Bei sichtbarer Feuchtigkeit oder nassen Stellen die Wasserzufuhr möglichst abstellen lassen oder den Hausmeister/Vermieter sofort informieren.",
+    "Nicht an der Decke oder den Wänden kratzen oder lose Teile selbst herausreißen.",
+    "Bei starkem Schimmelgeruch oder sichtbarem Schimmel den Bereich geschlossen halten und gut lüften, ohne Staub aufzuwirbeln."
+   ],
+   "warning": "Es besteht Risiko durch weiteren Feuchteschaden, Schimmel und herabfallende lose Bauteile."
+  },
+  "trade": "Bautrockner-/Sanierungsfirma",
+  "pro_cost": {
+   "low": 800,
+   "typical": 2200,
+   "high": 6500,
+   "currency": "EUR"
+  },
+  "pro_hours": 6,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Schadensaufnahme",
+    "low": 80,
+    "high": 180
+   },
+   {
+    "label": "Ursachensuche und kleinere Freilegung/Prüfung",
+    "low": 120,
+    "high": 450
+   },
+   {
+    "label": "Trocknung, Schimmel- und Putzsanierung im sichtbaren Bereich",
+    "low": 500,
+    "high": 4200
+   },
+   {
+    "label": "Entsorgung und Endreinigung",
+    "low": 100,
+    "high": 800
+   }
+  ],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "Wenn Sie mieten, ist das meist ein Fall für den Vermieter; melden Sie den Schaden sofort schriftlich, bevor Sie etwas reparieren lassen. Bei Eigentum kann je nach Ursache auch die Gebäude- oder ggf. Wohngebäudeversicherung relevant sein, besonders bei Wasserschäden.",
+  "questions_for_pro": [
+   "Ist die Ursache des Feuchteschadens in Ihrer Leistung enthalten oder nur die sichtbare Sanierung?",
+   "Wird Schimmel geprüft und fachgerecht entfernt, falls er vorhanden ist?",
+   "Sind Trocknung, Putzarbeiten, Grundierung und Anstrich im Angebot enthalten?",
+   "Welche versteckten Mehrkosten können entstehen, wenn beim Öffnen weiterer Schaden sichtbar wird?",
+   "Wie lange dauert die Trocknung und wann kann der Raum wieder genutzt werden?"
+  ],
+  "confidence": "high",
+  "note": "Aus dem Foto ist die Ursache nicht sicher sichtbar; für eine genauere Einschätzung wäre ein Foto von Feuchteflecken, Dachboden/oberen Anschlüssen oder der Rückseite der betroffenen Wand hilfreich."
+ }
+}

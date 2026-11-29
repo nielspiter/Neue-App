@@ -1,0 +1,49 @@
+{
+ "foto": {
+  "title": "File:Puppy de Jeff Koons -- 2021 -- Bilbao, España.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Puppy_de_Jeff_Koons_--_2021_--_Bilbao,_Espa%C3%B1a.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Puppy_de_Jeff_Koons_--_2021_--_Bilbao%2C_Espa%C3%B1a.jpg/1280px-Puppy_de_Jeff_Koons_--_2021_--_Bilbao%2C_Espa%C3%B1a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "poor",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Foto ist kein Tier erkennbar, deshalb kann ich nichts Auffälliges beurteilen.",
+  "headline": "Kein Tier klar sichtbar",
+  "observations": [
+   "Das Bild ist stark unscharf.",
+   "Ich kann kein Tier und keinen Körperbereich sicher erkennen.",
+   "Es sind nur Formen und Farben zu sehen."
+  ],
+  "possible_causes": [
+   {
+    "name": "keine Beurteilung möglich",
+    "likelihood": "likely",
+    "explanation": "Das Foto zeigt kein klar erkennbares Tier."
+   }
+  ],
+  "warning_signs": [
+   "Wenn dein Tier Atemnot hat.",
+   "Wenn dein Tier zusammenbricht oder nicht reagiert.",
+   "Wenn du ein klares Problem an Auge, Haut, Ohr oder Pfote siehst."
+  ],
+  "until_vet": [
+   "Bitte lade ein scharfes, gut beleuchtetes Foto vom Tier hoch.",
+   "Zeige den betroffenen Bereich nah und aus mehreren Blickwinkeln.",
+   "Wenn dein Tier krank wirkt, lass es vom Tierarzt ansehen."
+  ],
+  "vet_questions": [
+   "Beschreibe genau, welcher Körperbereich betroffen ist.",
+   "Sage dem Tierarzt, seit wann du das Problem bemerkst."
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Das Foto ist zu unscharf und zeigt kein erkennbares Tier."
+ }
+}

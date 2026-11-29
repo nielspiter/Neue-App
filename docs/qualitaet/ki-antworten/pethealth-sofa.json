@@ -1,0 +1,36 @@
+{
+ "foto": {
+  "title": "File:Couch-furniture-living-room-sofa (24300293356).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Couch-furniture-living-room-sofa_(24300293356).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Couch-furniture-living-room-sofa_%2824300293356%29.jpg/1280px-Couch-furniture-living-room-sofa_%2824300293356%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "poor",
+  "urgency": "watch",
+  "urgency_reason": "In dem Bild ist kein Tier zu sehen.",
+  "headline": "Kein Tier auf dem Foto erkennbar",
+  "observations": [
+   "Zu sehen ist ein Sofa und ein Zimmer, aber kein Tier.",
+   "Es gibt keine erkennbare Körperstelle, die ich beurteilen kann.",
+   "Das Foto ist nicht für eine Tierbeurteilung geeignet."
+  ],
+  "possible_causes": [],
+  "warning_signs": [],
+  "until_vet": [
+   "Bitte lade ein neues Foto hoch, auf dem dein Tier klar zu sehen ist.",
+   "Am besten nah, gut beleuchtet und mit der betroffenen Stelle im Bild.",
+   "Wenn du mehrere Fotos hast, schicke bitte auch eine Gesamtansicht und eine Nahaufnahme."
+  ],
+  "vet_questions": [],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Kein Tier sichtbar; daher ist keine Beurteilung möglich."
+ }
+}

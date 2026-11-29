@@ -1,0 +1,45 @@
+{
+ "foto": {
+  "title": "File:Christopher Gibson's upholstery shop (trade card).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Christopher_Gibson%27s_upholstery_shop_(trade_card).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Christopher_Gibson%27s_upholstery_shop_%28trade_card%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Nicht erkennbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Im Bild sind keine eindeutig erkennbare Kleidung oder einzelne Outfit-Teile sichtbar.",
+   "coherence_why": "Die Aufnahme zeigt vor allem einen Raum, aber kein klar sichtbares Outfit zum Beurteilen.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass passend einschätzen.",
+   "confidence": "low",
+   "summary": "Ich kann hier kein Outfit erkennen. Bitte lade ein Foto hoch, auf dem die Kleidung klar zu sehen ist."
+  },
+  "strengths": [],
+  "improvements": [
+   {
+    "tip": "Mach ein neues Foto, auf dem dein gesamtes Outfit gut sichtbar ist.",
+    "swap_from": "",
+    "swap_to": "Weiter weg und gerade vor dem Körper fotografieren"
+   },
+   {
+    "tip": "Sorge für mehr Licht, damit Farben und Schnitte erkennbar sind.",
+    "swap_from": "",
+    "swap_to": "Helleres, gleichmäßiges Licht"
+   },
+   {
+    "tip": "Wenn möglich, den ganzen Körper bzw. mindestens die Kleidung ohne starke Verdeckung zeigen.",
+    "swap_from": "",
+    "swap_to": "Klarer Zuschnitt auf die Kleidung"
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Im Bild ist keine tragbare Kleidung klar erkennbar, sondern vor allem eine Raumszene."
+ }
+}

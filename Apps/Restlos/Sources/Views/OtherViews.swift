@@ -61,8 +61,12 @@ struct ProgressScreen: View {
                     Text(T("progress.balance")).font(theme.font(.headline, weight: .bold))
                     Text(T("progress.balance.used", balance.usedCount)).font(theme.font(.subheadline))
                     Text(T("progress.balance.wasted", balance.wastedCount)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    if Pantry.valueUsedThisWeek(pantry) > 0 {
+                        Text(T("home.week.saved", LocalMoney.local(Pantry.valueUsedThisWeek(pantry))))
+                            .font(theme.font(.footnote, weight: .semibold))
+                    }
                     if balance.usedValue > 0 {
-                        Text(T("progress.balance.value", balance.usedValue.formatted(.currency(code: Locale.current.currency?.identifier ?? "EUR").precision(.fractionLength(0)))))
+                        Text(T("progress.balance.value", LocalMoney.local(balance.usedValue)))
                             .font(theme.font(.footnote, weight: .semibold))
                             .foregroundStyle(theme.accent)
                     }
@@ -94,10 +98,21 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage("restlos.reminder") private var reminder = false
+    @AppStorage(Staples.key) private var staples = ""
+    @Query private var pantryItems: [PantryItem]
+    @Query private var savedRecipes: [SavedRecipe]
 
     var body: some View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
+                Section {
+                    ShareLink(item: KitchenExport.make(pantry: pantryItems, recipes: savedRecipes), preview: SharePreview("Restlos.csv")) {
+                        Label(T("export.button"), systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(pantryItems.isEmpty && savedRecipes.isEmpty)
+                } footer: {
+                    Text(T("export.footer"))
+                }
                 Section {
                     Button(T("profile.redo")) { OnboardingStore.reset() }
                     Toggle(T("profile.reminder"), isOn: $reminder)
@@ -116,6 +131,17 @@ struct ProfileScreen: View {
                         }
                 } header: {
                     Text(T("profile.kitchen"))
+                }
+                Section {
+                    TextField(T("staples.placeholder"), text: $staples, axis: .vertical)
+                        .lineLimit(2...5)
+                    if Staples.parse(staples).isEmpty {
+                        Button(T("staples.suggest")) { staples = T("staples.defaults") }
+                    }
+                } header: {
+                    Text(T("staples.title"))
+                } footer: {
+                    Text(T("staples.footer"))
                 }
             }
             .navigationTitle(T("tab.profile"))

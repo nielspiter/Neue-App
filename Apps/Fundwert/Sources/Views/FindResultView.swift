@@ -1,0 +1,448 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Ergebnis nach dem Foto, aufgebaut wie ein Eintrag im Auktionskatalog:
+/// Objekt, Datierung, Schätzwert, Merkmale, Echtheit, Zustand, nächste Schritte.
+struct FindResultView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+
+    let image: UIImage
+    let analysis: AntiqueAnalysis
+    let isDemo: Bool
+    /// Preis am Flohmarkt-Stand (0 = normale Einschätzung).
+    let askingPrice: Double
+    let onRetake: () -> Void
+    /// Schließen; optional mit dem Menüpunkt, der danach gezeigt werden soll.
+    let onDone: (String?) -> Void
+
+    @State private var savedFind: Find?
+    @State private var showDetail = false
+    @State private var showBuyPrice = false
+    @State private var paidText = ""
+    @State private var showRefine = false
+
+    private var isFlea: Bool { askingPrice > 0 }
+    private var value: PriceEstimate { analysis.value.normalized }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if analysis.isUsable { content } else { notRecognised }
+            }
+            .screenBackground()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { onDone(savedFind == nil ? nil : (isFlea ? "flea" : "collection")) }
+                }
+            }
+            .sheet(isPresented: $showRefine) {
+                if let savedFind {
+                    RefineSheet(find: savedFind) {
+                        try? context.save()
+                        showDetail = true
+                    }
+                }
+            }
+            .navigationDestination(isPresented: $showDetail) {
+                if let savedFind { FindDetailView(find: savedFind) }
+            }
+            .alert(T("flea.bought.title"), isPresented: $showBuyPrice) {
+                TextField(T("flea.bought.field"), text: $paidText).keyboardType(.decimalPad)
+                Button(T("flea.bought.save")) { saveFlea(bought: true) }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("flea.bought.message"))
+            }
+        }
+    }
+
+    private var notRecognised: some View {
+        VStack(spacing: 16) {
+            Spacer()
+            Image(uiImage: image).resizable().scaledToFill()
+                .frame(width: 160, height: 160)
+                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
+            Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
+                .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            Spacer()
+            Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
+        }
+        .padding(28)
+    }
+
+    private var content: some View {
+        ScrollViewReader { proxy in
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if isFlea {
+                    VerdictBanner(
+                        verdict: Valuation.verdict(asking: askingPrice, value: value),
+                        asking: askingPrice,
+                        offer: Valuation.offer(asking: askingPrice, value: value),
+                        currency: value.currency,
+                        worthUpTo: Valuation.worthUpTo(value),
+                        unclear: Valuation.isValueUnclear(analysis),
+                        certainty: Certainty(analysis.valueConfidence),
+                        reproductionRisk: analysis.reproductionRisk
+                    )
+                }
+                plate
+                titleBlock
+                valueBlock.id("value")
+                RecommendationCard(recommendation: Valuation.recommendation(for: analysis, asking: askingPrice))
+                if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
+                MarksSection(marks: analysis.marks)
+                checklistPreview
+                AuthenticityCard(risk: analysis.reproductionRisk, signals: analysis.authenticitySignals)
+                ConditionCard(condition: analysis.condition)
+                adviceBlock.id("advice")
+                if !analysis.note.isEmpty {
+                    Label(analysis.note, systemImage: "info.circle")
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                if isDemo { DemoPill() }
+                Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .safeAreaInset(edge: .bottom) { actions }
+        .onAppear {
+            // Nur für automatische Bildschirmfotos: `-shotScroll value|advice` zeigt den unteren Teil des Ergebnisses.
+            if let target = UserDefaults.standard.string(forKey: "shotScroll") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo(target, anchor: .top) }
+            }
+        }
+        }
+    }
+
+    /// Foto wie auf einer Katalogtafel: groß, mit Passepartout.
+    private var plate: some View {
+        Image(uiImage: image)
+            .resizable().scaledToFill()
+            .frame(maxWidth: .infinity)
+            .frame(height: 260)
+            .clipped()
+            .padding(10)
+            .background(Color.cardBackground)
+            .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            .overlay(alignment: .bottomLeading) {
+                Label(analysis.object.categoryTitle, systemImage: analysis.object.categorySymbol)
+                    .font(theme.font(.caption, weight: .bold))
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(18)
+            }
+            .accessibilityHidden(true)
+    }
+
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(analysis.object.title)
+                .font(theme.heading(.title))
+                .fixedSize(horizontal: false, vertical: true)
+            if !byline.isEmpty {
+                Text(byline).font(theme.font(.headline)).italic().foregroundStyle(.secondary)
+            }
+            if !analysis.object.material.isEmpty {
+                Text(analysis.object.material).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            }
+            if let identification = analysis.identification { IdentityNote(identification: identification) }
+            AlternativesNote(alternatives: analysis.alternatives ?? [])
+            if !isFlea {
+                Button {
+                    _ = insertFind()
+                    evaluate()
+                    showRefine = true
+                } label: {
+                    Label(T("result.refine"), systemImage: "pencil.and.list.clipboard")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(theme.accent)
+            }
+            CatalogHeading(T("result.period"))
+            HStack(alignment: .firstTextBaseline) {
+                Text(analysis.period.label).font(theme.heading(.title3))
+                Spacer()
+                Text(T("confidence.\(["low", "medium", "high"].contains(analysis.period.confidence) ? analysis.period.confidence : "low")"))
+                    .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+            }
+            if analysis.period.yearTo > 0 { EraBar(period: analysis.period) }
+            if let reason = analysis.periodReason, !reason.isEmpty {
+                Text(T("period.because", reason)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var byline: String {
+        [analysis.object.maker, analysis.object.style, analysis.object.origin].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    private var valueBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CatalogHeading(T("result.value"))
+            ValueRange(estimate: value)
+            if isFlea { AskingBar(range: value, asking: askingPrice) }
+            ValueEvidence(analysis: analysis)
+            Text(T("result.value.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+        }
+    }
+
+    private var checklistPreview: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            CatalogHeading(T("result.checklist"))
+            ForEach(analysis.checklist) { item in
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: item.symbol).foregroundStyle(theme.accent).frame(width: 24)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.title).font(theme.font(.subheadline, weight: .semibold))
+                        Text(item.place).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 4)
+                    CheckStatusIcon(status: item.status)
+                }
+            }
+            Text(T("result.checklist.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+        }
+    }
+
+    private var adviceBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            CatalogHeading(T("result.advice"))
+            KeyValueRow(T("result.channel"), value: analysis.selling.channelTitle, systemImage: "arrow.triangle.branch")
+            if !analysis.selling.note.isEmpty {
+                Text(analysis.selling.note).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
+            ForEach(analysis.careTips, id: \.self) { tip in
+                Label(tip, systemImage: "hand.raised.fill")
+                    .font(theme.font(.subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let url = auctionSearchURL {
+                Link(destination: url) {
+                    Label(T("result.search"), systemImage: "magnifyingglass")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+            }
+        }
+    }
+
+    /// Vergleich mit verkauften Stücken bei eBay (nur beendete, verkaufte Angebote).
+    private var auctionSearchURL: URL? {
+        let query = analysis.searchQuery.isEmpty ? analysis.object.title : analysis.searchQuery
+        var parts = URLComponents(string: "https://www.ebay.de/sch/i.html")
+        parts?.queryItems = [URLQueryItem(name: "_nkw", value: query), URLQueryItem(name: "LH_Sold", value: "1"), URLQueryItem(name: "LH_Complete", value: "1")]
+        return parts?.url
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        VStack(spacing: 8) {
+            if isFlea {
+                Button {
+                    paidText = String(Int(askingPrice.rounded()))
+                    showBuyPrice = true
+                } label: {
+                    Label(T("flea.bought"), systemImage: "cart.fill.badge.plus")
+                }
+                .buttonStyle(.primary)
+                Button(T("flea.skip")) { saveFlea(bought: false) }
+                    .buttonStyle(.secondary)
+            } else {
+                Button { saveToCollection() } label: {
+                    Label(savedFind == nil ? T("result.save") : T("result.open"), systemImage: "building.columns.fill")
+                }
+                .buttonStyle(.primary)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+
+    private func insertFind() -> Find {
+        if let savedFind { return savedFind }
+        let find = Find(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image), askingPrice: askingPrice)
+        context.insert(find)
+        savedFind = find
+        return find
+    }
+
+    private func evaluate() {
+        try? context.save()
+        let all = (try? context.fetch(FetchDescriptor<Find>())) ?? []
+        Achievements.evaluate(finds: all, badges: badges)
+    }
+
+    /// Speichert das Stück in der Sammlung und öffnet die Merkmal-Prüfung.
+    private func saveToCollection() {
+        Haptics.tap()
+        _ = insertFind()
+        evaluate()
+        showDetail = true
+    }
+
+    /// Flohmarkt: gekauft (kommt in die Sammlung) oder nur gemerkt.
+    private func saveFlea(bought: Bool) {
+        let find = insertFind()
+        if bought {
+            let paid = Double(paidText.replacingOccurrences(of: ",", with: ".")) ?? askingPrice
+            find.paidPrice = max(paid, 0)
+            find.inCollection = true
+            Haptics.success()
+        } else {
+            find.inCollection = false
+        }
+        evaluate()
+        onDone("flea")
+    }
+}
+
+/// Symbol für den Stand eines Merkmals laut Foto.
+struct CheckStatusIcon: View {
+    let status: String
+
+    var body: some View {
+        let (icon, tint, label): (String, Color, String) = {
+            switch status {
+            case "found": return ("eye.fill", .green, T("check.found"))
+            case "unclear": return ("eye.trianglebadge.exclamationmark", .orange, T("check.unclear"))
+            default: return ("eye.slash", .secondary, T("check.not_visible"))
+            }
+        }()
+        Image(systemName: icon)
+            .foregroundStyle(tint)
+            .accessibilityLabel(label)
+    }
+}
+
+/// Hinweis auf einen Gutachter, wenn sich der Blick vom Fachmann lohnt.
+struct AppraisalCard: View {
+    @Environment(\.theme) private var theme
+    let appraisal: Appraisal
+
+    var body: some View {
+        Card {
+            HStack(alignment: .top, spacing: 14) {
+                Image(systemName: "building.columns.fill")
+                    .font(.title2)
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 46, height: 46)
+                    .background(theme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("appraisal.title")).font(theme.heading(.headline))
+                    if !appraisal.reason.isEmpty {
+                        Text(appraisal.reason).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if appraisal.expert != "none" {
+                        Text(T("appraisal.who", appraisal.expertTitle))
+                            .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
+                    }
+                    Text(T("appraisal.note")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+}
+
+/// Erkannte Marken, Signaturen und Stempel.
+struct MarksSection: View {
+    @Environment(\.theme) private var theme
+    let marks: [Mark]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            CatalogHeading(T("result.marks"))
+            if marks.isEmpty {
+                Text(T("result.marks.none")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            }
+            ForEach(marks, id: \.self) { mark in
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "seal.fill").foregroundStyle(AppRecipe.brass).font(.title3)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(mark.name).font(theme.font(.subheadline, weight: .bold))
+                        Text(mark.location).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(mark.meaning).font(theme.font(.footnote)).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Wie wahrscheinlich eine Nachbildung ist, mit Beobachtungen.
+struct AuthenticityCard: View {
+    @Environment(\.theme) private var theme
+    let risk: String
+    let signals: [String]
+
+    private var level: Int { ["low": 1, "medium": 2, "high": 3][risk] ?? 2 }
+    private var tint: Color { [1: Color.green, 2: .orange, 3: .red][level] ?? .orange }
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text(T("auth.title")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                    Spacer()
+                    HStack(spacing: 4) {
+                        ForEach(1...3, id: \.self) { index in
+                            Capsule().fill(index <= level ? tint : Color.secondary.opacity(0.2)).frame(width: 18, height: 6)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+                Text(T("auth.risk.\(["low", "medium", "high"].contains(risk) ? risk : "medium")"))
+                    .font(theme.heading(.headline)).foregroundStyle(tint)
+                ForEach(signals, id: \.self) { signal in
+                    Label(signal, systemImage: "eye")
+                        .font(theme.font(.subheadline))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(T("auth.disclaimer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Zustand mit vier Stufen und den sichtbaren Schäden.
+struct ConditionCard: View {
+    @Environment(\.theme) private var theme
+    let condition: ObjectCondition
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text(T("result.condition")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                    Spacer()
+                    HStack(spacing: 4) {
+                        ForEach(1...4, id: \.self) { index in
+                            Image(systemName: index <= condition.level ? "diamond.fill" : "diamond")
+                                .font(.caption2)
+                                .foregroundStyle(index <= condition.level ? AppRecipe.brass : Color.secondary.opacity(0.4))
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+                Text(condition.title).font(theme.heading(.headline))
+                if !condition.summary.isEmpty {
+                    Text(condition.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(condition.damages, id: \.self) { damage in
+                    Label(damage, systemImage: "bandage.fill")
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(.orange)
+                }
+            }
+        }
+    }
+}

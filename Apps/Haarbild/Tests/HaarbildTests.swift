@@ -1,0 +1,186 @@
+import XCTest
+import SwiftData
+import PhotoCore
+@testable import Haarbild
+
+final class HaarbildTests: XCTestCase {
+    private func demo() throws -> HairAnalysis {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoHairCheck", withExtension: "json"))
+        return try JSONDecoder().decode(HairAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    private func plan(_ values: [String: String]) -> HairPlan {
+        HairPlan.make(from: OnboardingAnswers(values: values))
+    }
+
+    func testDemoDecodes() throws {
+        let analysis = try demo()
+        XCTAssertTrue(analysis.isUsable)
+        XCTAssertEqual(analysis.hairScale, .norwood)
+        XCTAssertEqual(analysis.stageText, "2–3")
+        XCTAssertEqual(analysis.visibleZones.map(\.zone), ["hairline", "top", "crown"])
+        XCTAssertEqual(analysis.density(.top), 6.5)
+        XCTAssertEqual(analysis.carePlan.count, 4)
+    }
+
+    func testUnusableAndMissingZones() throws {
+        var analysis = try demo()
+        analysis.issue = "looks_underage"
+        XCTAssertFalse(analysis.isUsable)
+        analysis.issue = "none"
+        analysis.zones = analysis.zones.map { ZoneRating(zone: $0.zone, density: 0, comment: "") }
+        XCTAssertFalse(analysis.isUsable, "Ohne sichtbare Zone kein Ergebnis")
+        XCTAssertNil(analysis.density(.crown))
+    }
+
+    func testIndexFallsBackToZones() throws {
+        var analysis = try demo()
+        analysis.densityIndex = 0
+        XCTAssertEqual(analysis.index, (5.5 + 6.5 + 6.5) / 3, accuracy: 0.001)
+    }
+
+    func testLudwigLabels() {
+        XCTAssertEqual(HairScale.ludwig.label(2), "II")
+        XCTAssertEqual(HairScale.ludwig.label(9), "III")
+        XCTAssertEqual(HairScale.norwood.maxStage, 7)
+    }
+
+    func testPlanFromAnswers() {
+        let year = Calendar.current.component(.year, from: .now) - 40
+        let p = plan(["concern": "top", "sex": "female", "birthYear": String(year), "onset": "sudden",
+                      "hairType": "curly", "washes": "2", "care": "doctor,massage", "rhythm": "6"])
+        XCTAssertEqual(p.age, 40)
+        XCTAssertEqual(p.expectedScale, .ludwig)
+        XCTAssertTrue(p.suggestsDoctor)
+        XCTAssertEqual(p.rhythmWeeks, 6)
+        XCTAssertEqual(p.checkDates.count, 5) // Woche 0, 6, 12, 18, 24
+        let ids = p.routine.map(\.id)
+        XCTAssertTrue(ids.contains("moisture"))
+        XCTAssertTrue(ids.contains("loose"))
+        XCTAssertTrue(ids.contains("doctor"))
+        XCTAssertEqual(p.routine.first { $0.id == "wash" }?.timesPerWeek, 2)
+    }
+
+    func testPlanDefaults() {
+        let p = plan([:])
+        XCTAssertEqual(p.rhythmWeeks, 4)
+        XCTAssertEqual(p.age, 30)
+        XCTAssertEqual(p.expectedScale, .none)
+        XCTAssertFalse(p.suggestsDoctor)
+        XCTAssertEqual(p.checkDates.count, 7)
+    }
+
+    func testAdoptReplacesOldSuggestions() throws {
+        var p = plan(["sex": "male", "washes": "3"])
+        let baseCount = p.routine.count
+        let analysis = try demo()
+        p.adopt(analysis.carePlan)
+        XCTAssertLessThanOrEqual(p.routine.count, HairPlan.maxRoutine)
+        // Gleicher Titel wird nicht doppelt übernommen.
+        p.adopt([CareSuggestion(title: p.routine[0].title, detail: "", reason: "", frequency: "daily")])
+        XCTAssertEqual(p.routine.filter { $0.title == p.routine[0].title }.count, 1)
+        p.adopt(analysis.carePlan)
+        XCTAssertTrue(p.routine.contains { $0.fromCheck })
+        p.adopt([CareSuggestion(title: "Neu", detail: "", reason: "", frequency: "weekly")])
+        XCTAssertEqual(p.routine.filter(\.fromCheck).map(\.title), ["Neu"])
+        XCTAssertEqual(p.routine.count, baseCount + 1)
+        XCTAssertEqual(p.routine.last?.timesPerWeek, 1)
+    }
+
+    func testFrequencyMapping() {
+        let p = plan(["washes": "5"])
+        XCTAssertEqual(p.timesPerWeek(for: "daily"), 7)
+        XCTAssertEqual(p.timesPerWeek(for: "weekly"), 1)
+        XCTAssertEqual(p.timesPerWeek(for: "per_wash"), 5)
+    }
+
+    func testTrendAndDeltas() throws {
+        let before = try demo()
+        var after = before
+        after.zones = [ZoneRating(zone: "hairline", density: 4, comment: ""), ZoneRating(zone: "top", density: 7, comment: "")]
+        let deltas = HairMath.zoneDeltas(from: before, to: after)
+        XCTAssertEqual(deltas.map(\.zone), [.hairline, .top])
+        XCTAssertEqual(HairMath.trend(deltas[0].change), .down)
+        XCTAssertEqual(HairMath.trend(deltas[1].change), .stable)
+        XCTAssertEqual(HairMath.trend(1.5), .up)
+    }
+
+    func testTooSoon() {
+        XCTAssertFalse(HairMath.isTooSoon(last: nil))
+        XCTAssertTrue(HairMath.isTooSoon(last: Date().addingTimeInterval(-5 * 24 * 3600)))
+        XCTAssertFalse(HairMath.isTooSoon(last: Date().addingTimeInterval(-20 * 24 * 3600)))
+    }
+
+    func testContextHasNoPersonalNames() {
+        let p = plan(["sex": "male", "concern": "temples"])
+        let context = AppRecipe.analysisContext(plan: p, previous: nil)
+        XCTAssertEqual(context["concern"], "receding temples")
+        XCTAssertEqual(context["sex"], "male")
+        XCTAssertNil(context["previous_density"])
+    }
+
+    func testDemoIsFirstComparison() throws {
+        let analysis = try demo()
+        XCTAssertEqual(analysis.comparable, "first")
+        XCTAssertFalse(analysis.weakComparison)
+    }
+
+    @MainActor
+    func testTreatmentsAndOldValuesStayOnDevice() throws {
+        let container = try ModelContainer(for: Treatment.self, HairCheck.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var components = DateComponents()
+        components.year = 2026; components.month = 10; components.day = 1
+        let start = Calendar(identifier: .gregorian).date(from: components)!
+        let item = Treatment(name: "Shampoo", start: start)
+        container.mainContext.insert(item)
+        let check = HairCheck(photo: nil, analysis: try demo())
+        container.mainContext.insert(check)
+        let context = AppRecipe.analysisContext(plan: nil, previous: check, treatments: [item])
+        XCTAssertNil(context["treatments"], "Behandlungen färben das Urteil und bleiben auf dem iPhone")
+        XCTAssertNil(context["previous_density"])
+        XCTAssertNil(context["previous_stage"])
+        XCTAssertEqual(context["has_previous"], "yes")
+    }
+
+    func testDensityLevelsInWords() {
+        XCTAssertEqual(DensityLevel(8), .dense)
+        XCTAssertEqual(DensityLevel(6.5), .medium)
+        XCTAssertEqual(DensityLevel(4), .thin)
+        XCTAssertEqual(DensityLevel(2), .veryThin)
+        XCTAssertTrue(DensityLevel.thin < DensityLevel.dense)
+    }
+
+    func testVerdictIsHonest() throws {
+        let before = try demo()
+        XCTAssertEqual(HairMath.verdict(from: nil, to: before), .first)
+        var same = before
+        same.comparable = "yes"
+        XCTAssertEqual(HairMath.verdict(from: before, to: same), .unchanged, "Gleiche Werte heißen unverändert")
+        var slightly = same
+        slightly.zones = before.zones.map { ZoneRating(zone: $0.zone, density: $0.density + 1, comment: "") }
+        XCTAssertEqual(HairMath.verdict(from: before, to: slightly), .unchanged, "Kleine Schwankung ist keine Veränderung")
+        var thinner = same
+        thinner.zones = before.zones.map { ZoneRating(zone: $0.zone, density: $0.density - 2, comment: "") }
+        XCTAssertEqual(HairMath.verdict(from: before, to: thinner), .thinner)
+        thinner.comparable = "no"
+        XCTAssertEqual(HairMath.verdict(from: before, to: thinner), .notComparable)
+    }
+
+    @MainActor
+    func testCorrectedCheckIsNotCompared() throws {
+        let container = try ModelContainer(for: HairCheck.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let analysis = try demo()
+        let older = HairCheck(date: .now.addingTimeInterval(-86_400 * 30), photo: nil, analysis: analysis)
+        let newer = HairCheck(photo: nil, analysis: analysis)
+        container.mainContext.insert(older)
+        container.mainContext.insert(newer)
+        XCTAssertEqual([newer, older].latestReliable?.id, newer.id)
+        newer.correction = CheckCorrection.wet.rawValue
+        XCTAssertTrue(newer.isCorrected)
+        XCTAssertEqual(newer.analysis?.comparable, "no")
+        XCTAssertEqual([newer, older].latestReliable?.id, older.id)
+        XCTAssertEqual(HairMath.verdict(from: older.analysis, to: try XCTUnwrap(newer.analysis)), .notComparable)
+        newer.correction = ""
+        XCTAssertFalse(newer.isCorrected)
+    }
+}

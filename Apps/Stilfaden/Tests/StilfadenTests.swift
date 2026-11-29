@@ -1,0 +1,206 @@
+import XCTest
+@testable import Stilfaden
+
+final class StilfadenTests: XCTestCase {
+    private func piece(_ category: GarmentCategory, _ hex: String, formality: Int = 3, warmth: Warmth = .medium,
+                       occasions: Set<Occasion> = [], wears: Int = 5, lastWornDaysAgo: Double? = 10) -> PlannerPiece {
+        PlannerPiece(id: UUID(), category: category, hex: hex, formality: formality, warmth: warmth, occasions: occasions,
+                     wearCount: wears, lastWorn: lastWornDaysAgo.map { Date().addingTimeInterval(-$0 * 86_400) },
+                     addedAt: Date().addingTimeInterval(-200 * 86_400))
+    }
+
+    func testDemoDecodes() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoOutfit", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(OutfitAnalysis.self, from: Data(contentsOf: url))
+        XCTAssertTrue(analysis.isUsable)
+        XCTAssertEqual(analysis.items.count, 4)
+        XCTAssertEqual(analysis.items[0].garmentCategory, .outerwear)
+        XCTAssertEqual(analysis.rating.colors, .strong)
+        XCTAssertFalse(analysis.rating.colorsWhy.isEmpty)
+        XCTAssertEqual(analysis.items[2].ownedMatch, "Dunkle Straight-Jeans")
+    }
+
+    func testColorHarmony() {
+        XCTAssertTrue(ColorHarmony.isNeutral(ColorHarmony.hsb(hex: "#1F2A44")!), "Marine gilt als neutral")
+        XCTAssertTrue(ColorHarmony.isNeutral(ColorHarmony.hsb(hex: "#FFFFFF")!))
+        XCTAssertFalse(ColorHarmony.isNeutral(ColorHarmony.hsb(hex: "#E02020")!))
+        XCTAssertEqual(ColorHarmony.score(["#FFFFFF", "#1F2A44", "#E02020"]), 1.0)
+        XCTAssertLessThan(ColorHarmony.score(["#E02020", "#20E020"]), 0.6, "Rot und Grün beißen sich")
+        XCTAssertGreaterThan(ColorHarmony.score(["#E02020", "#E06020"]), 0.85, "Ton in Ton")
+        XCTAssertNil(ColorHarmony.hsb(hex: "kaputt"))
+    }
+
+    func testCostPerWear() {
+        XCTAssertEqual(WearMath.costPerWear(price: 60, wears: 12), 5)
+        XCTAssertEqual(WearMath.costPerWear(price: 60, wears: 0), 60)
+        XCTAssertNil(WearMath.costPerWear(price: nil, wears: 3))
+        XCTAssertEqual(WearMath.wearsUntil(price: 60, wears: 10, target: 2), 20)
+        XCTAssertEqual(WearMath.wearsUntil(price: 10, wears: 30, target: 2), 0)
+    }
+
+    func testSleeper() {
+        let now = Date()
+        XCTAssertTrue(WearMath.isSleeper(lastWorn: now.addingTimeInterval(-100 * 86_400), addedAt: now, now: now))
+        XCTAssertFalse(WearMath.isSleeper(lastWorn: now.addingTimeInterval(-40 * 86_400), addedAt: now, now: now))
+        XCTAssertFalse(WearMath.isSleeper(lastWorn: now.addingTimeInterval(-3 * 86_400), addedAt: now, now: now))
+        XCTAssertFalse(WearMath.isSleeper(lastWorn: nil, addedAt: now.addingTimeInterval(-2 * 86_400), now: now), "neu im Schrank")
+    }
+
+    func testPlannerNeedsBase() {
+        XCTAssertTrue(OutfitPlanner.suggest(from: [piece(.shoes, "#FFFFFF")], occasion: .casual, weather: .mild).isEmpty)
+        XCTAssertEqual(OutfitPlanner.suggest(from: [piece(.dress, "#000000")], occasion: .festive, weather: .mild).count, 1)
+    }
+
+    func testPlannerPrefersOccasionAndVariety() {
+        let shirt = piece(.top, "#FFFFFF", formality: 4, occasions: [.work])
+        let hoodie = piece(.top, "#808080", formality: 1, occasions: [.sport])
+        let trousers = piece(.bottom, "#1F2A44", formality: 4, occasions: [.work])
+        let joggers = piece(.bottom, "#333333", formality: 1, occasions: [.sport])
+        let loafers = piece(.shoes, "#5A3A25", formality: 4, occasions: [.work])
+        let result = OutfitPlanner.suggest(from: [shirt, hoodie, trousers, joggers, loafers], occasion: .work, weather: .mild)
+        XCTAssertEqual(result.first?.pieces.map(\.id), [shirt.id, trousers.id, loafers.id])
+        XCTAssertEqual(result.count, 3)
+        // Zweiter Vorschlag teilt kein Hauptteil mit dem ersten.
+        let firstMains = Set(result[0].pieces.map(\.id)).subtracting([loafers.id])
+        XCTAssertTrue(Set(result[1].pieces.map(\.id)).isDisjoint(with: firstMains))
+    }
+
+    func testPlannerWeather() {
+        let top = piece(.top, "#FFFFFF")
+        let shorts = piece(.bottom, "#1F2A44", warmth: .light)
+        let jeans = piece(.bottom, "#1F2A44")
+        let coat = piece(.outerwear, "#3A3B3F", warmth: .warm)
+        let cold = OutfitPlanner.suggest(from: [top, shorts, jeans, coat], occasion: .casual, weather: .cold)
+        XCTAssertTrue(cold.allSatisfy { $0.pieces.contains(coat) && !$0.pieces.contains(shorts) })
+        let warm = OutfitPlanner.suggest(from: [top, shorts, jeans, coat], occasion: .casual, weather: .warm)
+        XCTAssertFalse(warm.contains { $0.pieces.contains(coat) })
+    }
+
+    func testPlannerAvoidsYesterday() {
+        let fresh = piece(.top, "#FFFFFF", lastWornDaysAgo: 20)
+        let worn = piece(.top, "#FFFFFF", lastWornDaysAgo: 0.2)
+        let jeans = piece(.bottom, "#1F2A44", lastWornDaysAgo: 20)
+        let best = OutfitPlanner.suggest(from: [worn, fresh, jeans], occasion: .casual, weather: .mild).first
+        XCTAssertEqual(best?.pieces.first?.id, fresh.id)
+    }
+
+    func testWardrobeContextFitsProxyLimit() {
+        let names = (1...80).map { "Teil Nummer \($0), lang" } + ["teil nummer 1  lang"]
+        let summary = WardrobeContext.summary(names)
+        XCTAssertLessThanOrEqual(summary.count, 290)
+        XCTAssertTrue(summary.hasPrefix("Teil Nummer 1  lang, Teil Nummer 2"))
+        XCTAssertEqual(WardrobeContext.summary([]), "")
+    }
+
+    func testPriceParsing() {
+        XCTAssertEqual(WearMath.parsePrice("49,90"), 49.9)
+        XCTAssertEqual(WearMath.parsePrice("120 €"), 120)
+        XCTAssertNil(WearMath.parsePrice(""))
+        XCTAssertNil(WearMath.parsePrice("0"))
+    }
+
+    func testCSVExport() {
+        let rows = [ClosetExport.Row(name: "Hemd; weiß", category: "Oberteil", color: "Weiß", price: 40, wears: 8, lastWorn: nil)]
+        let lines = ClosetExport.csv(rows).components(separatedBy: "\n")
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertEqual(lines[1], "\"Hemd; weiß\";Oberteil;Weiß;40.00;8;5.00;")
+    }
+
+    @MainActor
+    func testPaletteIsTranslated() {
+        for shade in ManualGarmentView.palette {
+            XCTAssertNotEqual(T(shade.key), shade.key, "Farbname fehlt: \(shade.key)")
+            XCTAssertNotNil(ColorHarmony.hsb(hex: shade.hex))
+        }
+    }
+
+    func testBackupRoundTripAndNoDuplicates() throws {
+        let id = UUID()
+        let piece = ClosetBackup.Piece(uid: id, name: "Jeans", category: "bottom", colorName: "Blau", colorHex: "#1F2A44",
+                                       pattern: "plain", material: "", formality: 2, warmth: "medium", occasions: "casual",
+                                       price: 80, wearCount: 12, lastWorn: nil, addedAt: Date(timeIntervalSince1970: 1_700_000_000))
+        let backup = ClosetBackup(createdAt: Date(timeIntervalSince1970: 1_700_000_000), pieces: [piece], worn: [])
+        let data = try ClosetBackup.encoder().encode(backup)
+        let back = try ClosetBackup.decode(data)
+        XCTAssertEqual(back, backup)
+        XCTAssertEqual(ClosetBackup.newPieces(back, existing: [id]).count, 0)
+        XCTAssertEqual(ClosetBackup.newPieces(back, existing: []).count, 1)
+        XCTAssertThrowsError(try ClosetBackup.decode(Data("{\"app\":\"andere\"}".utf8)))
+    }
+
+    func testBackupKeepsPhotos() throws {
+        var piece = ClosetBackup.Piece(uid: UUID(), name: "Bluse", category: "top", colorName: "Weiß", colorHex: "#F4F2EE",
+                                       pattern: "plain", material: "", formality: 3, warmth: "light", occasions: "work",
+                                       price: nil, wearCount: 0, lastWorn: nil, addedAt: Date(timeIntervalSince1970: 1_700_000_000))
+        piece.photo = Data([0xFF, 0xD8, 0xFF, 0x00, 0x42])
+        let backup = ClosetBackup(createdAt: Date(timeIntervalSince1970: 1_700_000_000), pieces: [piece], worn: [])
+        let back = try ClosetBackup.decode(ClosetBackup.encoder().encode(backup))
+        XCTAssertEqual(back.pieces.first?.photo, piece.photo)
+    }
+
+    private func demo() throws -> OutfitAnalysis {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "DemoOutfit", withExtension: "json")
+            ?? Bundle.main.url(forResource: "DemoOutfit", withExtension: "json"))
+        return try JSONDecoder().decode(OutfitAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    func testCorrectionsApplyLocally() throws {
+        let analysis = try demo()
+        var edits = analysis.items.enumerated().map { PieceEdit(index: $0.offset, item: $0.element) }
+        XCTAssertEqual(Corrections.apply(edits, to: analysis), analysis)
+        edits[0].removed = true
+        edits[2].name = "Schwarze Jeans"
+        edits[2].colorHex = "#1B1B1D"
+        edits[2].colorName = "Schwarz"
+        let fixed = Corrections.apply(edits, to: analysis)
+        XCTAssertEqual(fixed.items.count, analysis.items.count - 1)
+        let jeans = try XCTUnwrap(fixed.items.first { $0.name == "Schwarze Jeans" })
+        XCTAssertEqual(jeans.colorHex, "#1B1B1D")
+        XCTAssertEqual(jeans.confidence, "sure")
+        XCTAssertEqual(jeans.ownedMatch, "")
+        XCTAssertFalse(fixed.items.contains { $0.name == analysis.items[0].name })
+    }
+
+    func testCorrectionSummaryFitsProxyLimit() throws {
+        let analysis = try demo()
+        var edits = analysis.items.enumerated().map { PieceEdit(index: $0.offset, item: $0.element) }
+        XCTAssertEqual(Corrections.summary(edits, original: analysis.items, note: ""), "")
+        edits[1].removed = true
+        edits[3].material = "Leder"
+        let text = Corrections.summary(edits, original: analysis.items, note: String(repeating: "lang ", count: 100))
+        XCTAssertTrue(text.contains("Piece 2"))
+        XCTAssertTrue(text.contains("not in the photo"))
+        XCTAssertTrue(text.contains("Leder"))
+        XCTAssertLessThanOrEqual(text.count, 290)
+    }
+
+    func testEverySuggestionHasAReason() {
+        let pieces = [piece(.top, "#C62828", formality: 1), piece(.top, "#2E7D4F", formality: 5),
+                      piece(.bottom, "#E8B931", formality: 5), piece(.bottom, "#2F6FD1", formality: 1)]
+        for occasion in Occasion.allCases {
+            for weather in Weather.allCases {
+                for suggestion in OutfitPlanner.suggest(from: pieces, occasion: occasion, weather: weather) {
+                    XCTAssertFalse(suggestion.reasons.isEmpty, "\(occasion) \(weather)")
+                }
+            }
+        }
+    }
+
+    func testWearCalendar() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        calendar.firstWeekday = 2
+        let day = { (d: Int, m: Int) in calendar.date(from: DateComponents(year: 2026, month: m, day: d, hour: 9))! }
+        let marks = WearCalendar.days([day(3, 11), day(3, 11), day(28, 11), day(1, 12)], in: day(15, 11), calendar: calendar)
+        XCTAssertEqual(marks, [3: 2, 28: 1])
+        let layout = WearCalendar.layout(for: day(15, 11), calendar: calendar)
+        XCTAssertEqual(layout.count, 30)
+        XCTAssertEqual(layout.leading, 6) // 1. November 2026 ist ein Sonntag
+    }
+
+    func testStarterPiecesAreUniqueAndCoverBasics() {
+        XCTAssertEqual(Set(StarterPiece.all.map(\.key)).count, StarterPiece.all.count)
+        let categories = Set(StarterPiece.all.map(\.category))
+        XCTAssertTrue(categories.isSuperset(of: [.top, .bottom, .shoes]))
+    }
+}

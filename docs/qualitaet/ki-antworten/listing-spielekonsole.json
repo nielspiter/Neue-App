@@ -1,0 +1,171 @@
+{
+ "foto": {
+  "title": "File:Magnavox-Odyssey-Console-Set.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Magnavox-Odyssey-Console-Set.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Magnavox-Odyssey-Console-Set.jpg/1280px-Magnavox-Odyssey-Console-Set.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_sellable": true,
+  "item": {
+   "title": "Dyseey H/K-Z80 Stereoanlagen-Reinigungsgerät",
+   "brand": "Dyseey",
+   "model": "H/K-Z80",
+   "kind": "electronics",
+   "condition": "good",
+   "condition_note": "Das Gerät wirkt gebraucht, mit leichten optischen Gebrauchsspuren am Gehäuse; die Funktion ist auf dem Foto nicht prüfbar.",
+   "details": [
+    {
+     "label": "Marke",
+     "value": "Dyseey"
+    },
+    {
+     "label": "Modell",
+     "value": "H/K-Z80"
+    },
+    {
+     "label": "Farbe",
+     "value": "Weiß / Schwarz / Holzdekor"
+    },
+    {
+     "label": "Typ",
+     "value": "Reinigungsgerät für Stereoanlagen / Plattenspieler"
+    },
+    {
+     "label": "Bedienelemente",
+     "value": "Schalter und Hebel vorhanden"
+    }
+   ],
+   "flaws": [],
+   "included": [
+    "Gerät mit angeschlossenem Kabel"
+   ]
+  },
+  "price": {
+   "low": 35,
+   "typical": 55,
+   "high": 80,
+   "currency": "EUR"
+  },
+  "asking_price": 59,
+  "min_price": 40,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 35,
+    "typical": 50,
+    "high": 70,
+    "sell_days": 21,
+    "note": "Nur passend, wenn Käufer gezielt nach Audio-Zubehör sucht."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 40,
+    "typical": 55,
+    "high": 80,
+    "sell_days": 18,
+    "note": "Gute Wahl für lokale Käufer und Sammler von HiFi-Zubehör."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 45,
+    "typical": 60,
+    "high": 85,
+    "sell_days": 16,
+    "note": "Bundesweit interessant für HiFi- und Vintage-Audio-Käufer."
+   }
+  ],
+  "best_market": "ebay",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "ok",
+    "title": "Dyseey H/K-Z80 Reinigungsgerät",
+    "description": "Dyseey Reinigungsgerät für Stereoanlagen / Plattenspieler.\nMit Kabel, siehe Fotos.\nGebraucht mit normalen Gebrauchsspuren am Gehäuse.\nZustand: gebraucht.",
+    "category": "Elektronik",
+    "condition_label": "Gut",
+    "keywords": [
+     "dyseey",
+     "hifi",
+     "plattenspieler",
+     "reinigungsgerät"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "great",
+    "title": "Dyseey H/K-Z80 Reinigungsgerät für Stereoanlagen",
+    "description": "Verkauft wird ein Dyseey H/K-Z80 Reinigungsgerät für Stereoanlagen bzw. Plattenspieler, siehe Fotos.\nGebraucht mit leichten Gebrauchsspuren am Gehäuse. Die Funktion wurde auf dem Foto nicht geprüft.\nMit angeschlossenem Kabel, sonstiger Lieferumfang wie abgebildet.\nVersand möglich oder Abholung nach Absprache.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Audio & Hifi > Sonstiges Audio-Zubehör",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "dyseey",
+     "hifi",
+     "plattenspieler",
+     "zubehör",
+     "reinigung"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "great",
+    "title": "Dyseey H/K-Z80 stereoanlagen-reinigungsgerät weiß schwarz gebraucht",
+    "description": "Dyseey Reinigungsgerät für Stereoanlagen / Plattenspieler in gebrauchtem Zustand.\nZustand: Gebraucht, optische Gebrauchsspuren am Gehäuse. Funktion auf dem Foto nicht geprüft.\nDetails: Dyseey H/K-Z80, Farbe Weiß/Schwarz/Holzdekor, mit Schalter und Kabel.\nLieferumfang: Gerät mit angeschlossenem Kabel, siehe Fotos.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektronik > Audio & Hifi > Sonstige Audiogeräte",
+    "condition_label": "Gebraucht",
+    "keywords": [
+     "Dyseey",
+     "H/K-Z80",
+     "Stereoanlage",
+     "Plattenspieler",
+     "Zubehör",
+     "gebraucht"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "small_parcel",
+   "weight_kg": 2.5,
+   "packing_tip": "Das Gerät mit Luftpolsterfolie gut umwickeln und den Schalter sowie das Kabel im Karton gegen Druck sichern."
+  },
+  "photo_check": {
+   "score": 58,
+   "good": [
+    "Produkt klar und vollständig sichtbar",
+    "Weißer Hintergrund lenkt nicht ab",
+    "Markenlogo am Gerät erkennbar"
+   ],
+   "missing": [
+    "Foto vom Typenschild oder Modellaufkleber",
+    "Nahaufnahme möglicher Gebrauchsspuren",
+    "Foto der Rückseite bzw. Anschlüsse"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist das genau das Modell H/K-Z80?",
+    "answer": "Ja, auf dem Foto ist die Modellbezeichnung H/K-Z80 zu erkennen."
+   },
+   {
+    "question": "Ist die Funktion getestet?",
+    "answer": "Das ist auf dem Foto nicht ersichtlich, ich würde das vor dem Einstellen noch prüfen."
+   },
+   {
+    "question": "Ist ein Kabel dabei?",
+    "answer": "Ja, ein angeschlossenes Kabel ist auf dem Foto zu sehen."
+   },
+   {
+    "question": "Gibt es weitere Teile oder Zubehör?",
+    "answer": "Auf dem Foto ist nur das abgebildete Gerät mit Kabel zu sehen; falls mehr dabei ist, bitte ich das noch zu prüfen."
+   }
+  ],
+  "search_query": "Dyseey H/K-Z80",
+  "missing_info": [
+   "Funktion getestet?",
+   "Gibt es weiteres Zubehör?",
+   "Typenschild/Anschlussseite vorhanden?"
+  ],
+  "sale_warning": "",
+  "note": "Der genaue Einsatzzweck ist nicht vollständig sicher erkennbar, daher konservativ als Audio-Zubehör eingeordnet."
+ }
+}

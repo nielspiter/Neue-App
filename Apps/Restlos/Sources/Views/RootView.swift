@@ -8,12 +8,16 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "home"
     @State private var showScan = false
+    /// Profil liegt hinter dem Knopf oben rechts auf dem Start: vier Reiter plus Kamera passen in die schwebende Leiste.
+    @State private var showProfile = false
+    /// Beispieldaten nur einmal pro Start anlegen (onAppear kann mehrfach kommen).
+    @MainActor private static var didSeed = false
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.home"), systemImage: "house") {
-                    HomeView(onScan: { showScan = true }, onOpenPantry: { tab = "pantry" })
+                    HomeView(onScan: { showScan = true }, onOpenPantry: { tab = "pantry" }, onOpenProfile: { showProfile = true })
                 },
                 ShellTab(id: "pantry", title: T("tab.pantry"), systemImage: "refrigerator") {
                     PantryView(onScan: { showScan = true })
@@ -24,23 +28,26 @@ struct RootView: View {
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "leaf") {
                     ProgressScreen(onScan: { showScan = true })
                 },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ProfileScreen()
-                }
             ],
             selection: $tab,
             scanLabel: T("scan.title"),
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
+        .sheet(isPresented: $showProfile) { ProfileScreen() }
         .onAppear { seedForScreenshots() }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<FridgeAnalysis, FridgeResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load(), useFirst: urgentNames()),
                 countsAsScan: { $0.isFoodScene && !$0.recipes.isEmpty },
+                rejection: { output in
+                    output.isFoodScene && !output.recipes.isEmpty
+                        ? nil
+                        : ScanRejection(title: T("result.none.title"), tip: output.tip.isEmpty ? T("result.none.body") : output.tip)
+                },
                 onClose: { showScan = false }
             ) { scan in
-                FridgeResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo, onRetake: scan.retake, onDone: { tabAfter in
+                FridgeResultView(scan: scan, onDone: { tabAfter in
                     if let tabAfter { tab = tabAfter }
                     scan.close()
                 })
@@ -63,12 +70,15 @@ struct RootView: View {
     /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab progress`).
     private func seedForScreenshots() {
         let defaults = UserDefaults.standard
-        if let start = defaults.string(forKey: "startTab") { tab = start }
-        guard defaults.bool(forKey: "seedDemo"),
+        if let start = defaults.string(forKey: "startTab") {
+            if start == "profile" { showProfile = true } else { tab = start }
+        }
+        guard defaults.bool(forKey: "seedDemo"), !Self.didSeed,
               ((try? context.fetchCount(FetchDescriptor<SavedRecipe>())) ?? 0) == 0,
               let url = Bundle.main.url(forResource: "DemoFridge", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(FridgeAnalysis.self, from: data) else { return }
+        Self.didSeed = true
         seedPantry(demo)
         for (index, idea) in demo.recipes.enumerated() {
             let recipe = SavedRecipe(idea: idea, photo: nil)

@@ -1,0 +1,55 @@
+{
+ "foto": {
+  "title": "File:Papyrus Berlin 8014 (paper) (front).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Papyrus_Berlin_8014_(paper)_(front).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Papyrus_Berlin_8014_%28paper%29_%28front%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_letter": false,
+  "sender": {
+   "name": "",
+   "kind": "other"
+  },
+  "subject": "",
+  "letter_date": "",
+  "letter_type": "other",
+  "summary": "Das Foto zeigt kein modernes offizielles Schreiben aus Deutschland, sondern ein altes arabisches Manuskript oder eine Notiz. Es ist daher kein Behördenbrief nach den Regeln in Deutschland.",
+  "key_points": [],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Bild einordnen",
+    "detail": "Das Dokument wirkt wie ein historischer Text und nicht wie ein heutiger Brief, Bescheid oder eine Rechnung."
+   },
+   {
+    "title": "Quelle prüfen",
+    "detail": "Wenn Sie den Inhalt wissen möchten, lassen Sie die Handschrift von einer Fachperson für Arabisch oder Altertumswissenschaft lesen."
+   },
+   {
+    "title": "Unterlagen ablegen",
+    "detail": "Bewahren Sie das Foto zusammen mit der Fundquelle auf, falls Sie später eine Übersetzung brauchen."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": "Es ist kein deutscher Behörden- oder Verwaltungsbrief, sondern ein altes Manuskript."
+  },
+  "note": "Der Text ist handschriftlich und teilweise schwer lesbar; eine sichere inhaltliche Auswertung ist mit diesem Foto nicht möglich."
+ }
+}

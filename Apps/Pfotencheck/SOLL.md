@@ -1,0 +1,172 @@
+# Soll-Konzept: Pfotencheck
+
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 71 von 100 (genau 70,7)
+
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+
+Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
+Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
+zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+
+**Geprüfte Punktzahl: 58,8 von 100** (bisher: 71) · Teil A 23,8 (25 von 42) · Teil B 10 (3 von 4) · Eigenes Soll 25,0 (20 von 32)
+
+Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+
+**Die drei wichtigsten Mängel**
+1. Beste der geprüften Apps, aber: Im Ergebnis-Foto fehlt eine Sicherheitsstufe für die Einschätzung selbst.
+2. Nie mit Fallen-Fotos geprüft. Der gefährlichste Fehler wäre ein falsches „Beobachten“; ohne Messung bleibt A12 teilweise.
+3. Überschrift der Bezahlseite „Gesund durch jedes Tierjahr“ ist ein Gesundheitsversprechen; der Tiername geht an die KI, obwohl die Akte „nur auf deinem iPhone“ sein soll; Wochenabo angelegt.
+
+
+Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Pfotencheck“.
+
+**Wichtig:** Der Marktbericht ist für Pfotencheck sehr dünn. Keine Konkurrenz-Seite wurde geöffnet; es gibt keine
+Sterne, Preise oder Nutzerstimmen. Angaben zur Konkurrenz stammen aus Suchtreffern und ungeprüftem Vorwissen und
+sind **vorläufig**. Pflicht, Vorsprung und Vermeiden sind aus den Lehren der Gruppe und der Sachlage abgeleitet.
+
+Geprüft wurde am Code und an den zehn Bildschirmfotos `docs/screenshots/Pfotencheck-*.jpg`. Es gab keinen
+Rundgang-Bericht (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Die Warnzeichen-Liste hat noch keine
+Tierärztin gesehen (`APP.md`).
+
+Achtung bei der Punktzahl: In Teil B passen zwei der vier Gruppenpunkte nicht auf diese App und zählen nicht mit.
+Die 15 Punkte in Teil B beruhen deshalb nur auf zwei Punkten.
+
+## Funktionsvergleich (Stand 2026-11-28)
+
+Tabelle von zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Pfotencheck.md`.
+Kennzahl N5 heute: 8 von 10 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+Abschnitt 2 unten ist überholt: TTcare und Joii sind weder im deutschen noch im US-Store zu finden.
+
+- **Neu aus dem Vergleich:** Im deutschen Store gibt es nur kleine Akten-Apps mit KI-Gespräch (FellAkte, Pawrate,
+  AnimalChat, Pet Manager, je 12 bis 25 Bewertungen). Für „wie dringend?“ gibt es keine eingeführte deutsche App.
+  Nächster Vergleich in den USA: VetGPT und Voyage.
+- **Übernehmen (Muss):** Profil mit Gewicht und Vorerkrankungen, frühere Checks fließen ein; Blatt für die Praxis
+  mit Foto und Antworten.
+- **Übernehmen (Kür):** Erinnerung ans Kontrollfoto als Grund wiederzukommen (Kontrollfoto kostet keinen Check);
+  unter dem Urteil zwei feste Zeilen „Achte auf …“ und „Das tust du jetzt“; Futter- und Gift-Check; mehrere Tiere
+  ohne Aufpreis zusichern.
+- **Vorsprung, den keiner hat:** feste Notfall-Liste, immer frei; Kontrollfoto mit Vergleich; „im Zweifel dringender“;
+  Deutsch und Kleintiere; kein Konto.
+- **Weglassen:** Gesundheits-Zahl, Krankheitsnamen als Befund, Tierarzt-Chat, volle Akte mit Dokumenten, freies
+  KI-Gespräch.
+- **Offen für Niels (rechtlich):** Warnzeichen-Liste von einer Tierärztin prüfen lassen.
+
+## 1. Für wen und wofür (ein Satz)
+
+Für Halter von Hund, Katze, Kaninchen, Kleintier oder Vogel in Deutschland und Österreich, die etwas an ihrem
+Tier bemerken und wissen wollen: Muss das zum Tierarzt, und wie schnell.
+
+## 2. Die drei stärksten Konkurrenten (alle vorläufig)
+
+| App | Größte Stärke | Größte Schwäche |
+| --- | --- | --- |
+| TTcare (nur Suchtreffer, Vorwissen ungeprüft) | Fotos von Auge und Haut bei Hund und Katze, als einzige mit sichtbarer Presse | Nicht gefunden |
+| Joii Pet Care (nicht geöffnet, Vorwissen ungeprüft) | Symptom-Prüfer plus Video-Gespräch mit Tierarzt | Vermutlich nicht in Deutschland (ungeprüft) |
+| Neue KI-Scanner wie Pet Check AI, PawScan AI, PetVet AI Scanner (nur Suchtreffer) | Foto rein, Einschätzung raus, wie wir | Vermutlich kaum Bewertungen (Schätzung) |
+
+Eine Rangfolge ist laut Marktbericht nicht belastbar möglich. Vermutete Lücke (Schätzung): eine deutsche App, die
+nicht Diagnose spielt, sondern die Frage „heute, morgen oder beobachten?“ beantwortet.
+
+## 3. Pflicht (ohne das wirkt die App unfertig)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P1 | Ergebnis als Dringlichkeit in vier Stufen, mit Grund | Ergebnis zeigt „sofort / heute / bald / beobachten“ und einen Satz warum | erfüllt. Foto `Pfotencheck-4-ergebnis.jpg`; `urgency_reason` in `pethealth.ts` |
+| P2 | Feste Notfall-Liste löst immer „sofort“ aus, ohne auf die KI zu warten | Warnzeichen ankreuzen führt direkt zur Notfall-Seite; die App-Regel kann nur dringender machen | erfüllt. `Triage.swift`, Tests in `PfotencheckTests.swift`, Foto `-6-notfall.jpg`. Liste noch nicht tierärztlich geprüft |
+| P3 | Tierprofil (Art, Alter, Gewicht, Vorerkrankungen) und ein bis zwei Rückfragen | Profil hat alle vier Angaben; vor dem Foto „wie wirkt es?“ und „seit wann?“ | teilweise. Art, Altersgruppe, Name und beide Rückfragen vorhanden. Gewicht und Vorerkrankungen fehlen (`Models.swift`) |
+| P4 | Verlauf mit Fotos zum Vergleichen | Akte je Tier, Kontrollfoto mit Vergleich vorher/nachher | erfüllt. Foto `-5-akte.jpg`, `HistoryView.swift`, Vergleich im Ergebnis. Einschränkung: Das Kontrollfoto zählt als Gratis-Check, siehe Nächste Runde |
+| P5 | Notfall-Hilfe immer frei | Notfall-Reiter und Warnzeichen ohne Abo | erfüllt. Fotos `-6-notfall.jpg`, `-8-bezahlseite.jpg` („Notfall-Hilfe, immer frei“) |
+| P6 | „Ersetzt keinen Tierarzt“ an jedem Ergebnis | Satz steht am Ergebnis, im Plan und im Praxis-Bericht | erfüllt. `disclaimer.vet`, Foto `-2-plan.jpg` |
+| P7 | Erste Einschätzung gratis, vor jeder Bezahlseite | Rundgang ohne Kauf bis zum Ergebnis | erfüllt (laut Code). 3 Gratis-Checks |
+
+## 4. Vorsprung (sichtbar besser als die Konkurrenz)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V1 | „Im Zweifel eine Stufe dringender“ als feste Regel, offen erklärt | Hinweis „Wegen deiner Angaben dringender eingestuft“; Plan nennt „Vorsichtiger eingestellt“ | erfüllt. `Triage.finalUrgency`, `result.raised`, `setup.plan.careful` |
+| V2 | Zusammenfassung für die Praxis mit Fotos, Verlauf und Antworten | Ein Dokument mit Fotos, Daten, Beobachtungen und den Antworten der Kurz-Abfrage | teilweise. Bericht als Text mit Datum, Bereich, Stufe, Beobachtungen, Notiz (`Triage.vetReport`). Ohne Fotos, ohne die Antworten „seit wann“ und „wie wirkt es“ |
+| V3 | Futter-Etikett prüfen: giftige Zutaten für Hund und Katze | Etikett fotografieren, feste Liste (Xylit, Zwiebel, Traube, Schokolade) schlägt an | offen. Gibt es nicht |
+| V4 | Bei schlechtem Foto um ein besseres bitten statt raten | Unscharfes Foto: kein Ergebnis, sondern Bitte um neues Foto, ohne Gratis-Check zu verbrauchen | teilweise. Bei schlechtem Foto gibt es nie „beobachten“ und einen Hinweis. Die App wertet aber trotzdem aus und zählt den Check |
+
+## 5. Vermeiden (bekannte Fehler der Nische)
+
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
+| --- | --- | --- | --- |
+| F1 | „Alles in Ordnung“ sagen | Unterste Stufe heißt höchstens „auf dem Foto kein Warnzeichen erkennbar; wenn sich X ändert, zum Tierarzt“ | teilweise. Der Text der Stufe „Beobachten“ lautet „Nichts Beunruhigendes zu sehen“ (`urgency.watch.advice`). Die Karte „Sofort zum Tierarzt, wenn …“ steht aber darunter |
+| F2 | Krankheitsnamen als Diagnose, Medikamente, Dosierungen | Ursachen nur als Möglichkeiten; keine Mittel, keine Mengen | erfüllt (laut Code). Verbote in `pethealth.ts`, Satz „Möglichkeiten, keine Diagnose“. Nicht mit Testfotos geprüft, die App filtert nicht selbst nach |
+| F3 | Angstmache, um das Abo zu verkaufen | Ton der Bezahlseite | erfüllt. Foto `-8-bezahlseite.jpg`: sachliche Vergleichstabelle |
+| F4 | Notfall-Hinweis hinter der Bezahlschranke | Kurz-Abfrage und Notfall-Seite auch nach den Gratis-Checks erreichbar | erfüllt (laut Code). Die Kurz-Abfrage kommt vor der Bezahlseite (`RootView.swift`) |
+| F5 | Wochenabo | Bezahlseite ohne Wochenpreis | offen. `pfotencheck.premium.weekly` (2,99 €) ist eingerichtet |
+
+## 6. Punktzahl
+
+- Allgemeine Messlatte (Teil A, 40 Punkte): **25,7** (27 von 42 Einzelpunkten)
+- Nische (Teil B, Gruppe B2, 20 Punkte): **15,0** (zwei Punkte gewertet, B2.1 und B2.4 passen nicht)
+- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **30,0** (16 Punkte, je 2,5; erfüllt 10, teilweise 4, offen 2)
+- **Summe: 70,7.** Grundniveau 70 knapp erreicht, Einreichen ab 85.
+- Offene Pflichtpunkte: P3 teilweise.
+
+**Sperrpunkte, die nicht voll erfüllt sind: A3, A4, A12, A19, A21.**
+
+### Teil A einzeln
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| A1 ⛔ Ergebnis vor Bezahlseite | erfüllt | 3 Gratis-Checks, Einstieg `planThenMain` (`Recipe.swift`) |
+| A2 Preis früh genannt | offen | Im Fragebogen und im Plan steht kein Preis (Foto `-2-plan.jpg`) |
+| A3 ⛔ Bezahlseite vollständig | teilweise | Foto `-8-bezahlseite.jpg`: Schließen und Wiederherstellen sichtbar, aber **keine Preise** („Abos konnten nicht geladen werden“). Rest nur laut Code. Kein Abbuchungstag als Datum |
+| A4 ⛔ Preis ehrlich | teilweise | Jahresabo vorausgewählt, kein zweites Angebot. Aber Wochenabo wird angeboten. Dazu: Die Tabelle nennt „Kontrollfotos mit Vergleich“ gratis, ein Kontrollfoto verbraucht aber einen der drei Gratis-Checks |
+| A5 Keine Zusatzkäufe, keine Wartezeit | erfüllt | Nur die drei Abos |
+| A6 Kündigen im Profil erklärt | teilweise | Foto `-7-profil.jpg`: „Premium freischalten“, „Wiederherstellen“. Keine Erklärung zum Kündigen |
+| A7 Spanne und Sicherheitsstufe | teilweise | Vier Stufen und Ursachen als „Häufig / Möglich / Seltener“. Keine Angabe, wie sicher die Einschätzung ist; Figur als eine Zahl von 1 bis 9 |
+| A8 Begründung je Aussage | erfüllt | Grund unter der Ampel, Erklärung je Ursache (Foto `-4-ergebnis.jpg`) |
+| A9 Gleiches Foto, gleiches Ergebnis | teilweise | Check wird in der Akte gespeichert. Stabilität der KI nicht gemessen |
+| A10 Schlechte Fotos abgelehnt | teilweise | „Kein Tier erkannt“, zählt nicht. Unscharfe Fotos werden trotzdem ausgewertet (siehe V4) |
+| A11 Ergänzen und korrigieren | teilweise | Kurz-Abfrage vorher, Notiz „Was hat die Praxis gesagt?“ nachher. Kein Berichtigen und neu Auswerten |
+| A12 ⛔ Nicht mehr behaupten als das Foto hergibt | teilweise | Strenge Regeln, „keine Diagnose“. Aber „Nichts Beunruhigendes zu sehen“ (F1). Fallen-Fotos (Fell verdeckt Wunde, harmlos wirkender Notfall) nicht geprüft |
+| A13 Quelle und Stand | teilweise | Eigene Regel und KI-Einschätzung sind getrennt („Wegen deiner Angaben dringender“). Keine Quelle und kein Stand für die Warnzeichen-Liste |
+| A14 Konkreter nächster Schritt | erfüllt | „Ruf heute in deiner Praxis an“, Kontrollfoto mit Datum, „So geht es weiter“ |
+| A15 Verlauf, Vergleich, Erinnerung | erfüllt | Akte (Foto `-5-akte.jpg`), Vergleich, Erinnerung zum Kontrollfoto (`PfotencheckApp.swift`) |
+| A16 Mehr als ChatGPT | erfüllt | Notfall-Regeln und Vorsorge-Termine rechnet das Gerät (`Triage.swift`); Praxis-Bericht |
+| A17 Datenschutz-Satz, Export frei | teilweise | Praxis-Bericht frei. Begrüßung sagt nur „Gesundheits-Akte je Tier, nur auf deinem iPhone“, nichts zur Übertragung des Fotos. Der Name des Tiers geht mit an die KI (`Recipe.swift`, `pet_name`) |
+| A21 ⛔ Zustimmung vor dem ersten Foto | offen | Kein Zustimmungs-Bildschirm im Kern. Datenschutzseite nennt den Dienst (`docs/pfotencheck/privacy.html`) |
+| A18 Fragebogen kurz und nützlich | erfüllt | Vier Fragen (Tierart, Alter, Bereiche, letzte Vorsorge), alle steuern Regeln oder Plan |
+| A19 ⛔ Technik sauber | teilweise | Fotos hell und dunkel ohne abgeschnittenen Text. Befund: Akte zeigt denselben Beispiel-Check doppelt, „Offene Punkte“ 1 im hellen und 2 im dunklen Foto (Beispieldaten). Kein Stufe-1-Bericht, große Schrift nicht geprüft |
+| A20 ⛔ Eigenständig, Schutz | erfüllt | Eigene Zeile „Haustier-Gesundheit“ in `docs/VARIANTEN.md`, eigener Tierarzt-Hinweis, keine Medikamente |
+
+### Teil B (B2) einzeln
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| B2.1 Gelesenen Text der Zutatenliste zeigen | zählt nicht | Passt sachlich nicht: Pfotencheck liest kein Etikett. Wird Pflicht, sobald V3 (Futter-Etikett) gebaut ist |
+| B2.2 Ampel mit Grund; Gelb heißt „kommt darauf an, worauf“ | erfüllt | Vier Stufen mit Grund und „Sofort zum Tierarzt, wenn …“ |
+| B2.3 „Fehler melden“ und Hinweis auf Fachquelle bei jedem roten oder unklaren Ergebnis | teilweise | Tierarzt-Hinweis an jedem Ergebnis. „Fehler melden“ fehlt |
+| B2.4 Einmalpreis für begrenzte Lebensphasen | zählt nicht | Passt sachlich nicht: Ein Haustier ist keine kurze Lebensphase |
+
+## 7. Nächste Runde: die fünf wirksamsten Änderungen
+
+In der App:
+1. Unterste Stufe ehrlich formulieren („Auf dem Foto kein Warnzeichen erkennbar. Wenn …, zum Tierarzt“); zeigen, wie sicher die Einschätzung ist; unscharfe Fotos ablehnen, ohne einen Check zu verbrauchen (F1, V4, A7, A10, A12).
+2. Kontrollfotos nicht auf die Gratis-Checks anrechnen, sonst stimmt die Tabelle der Bezahlseite nicht (A4, P4).
+3. Praxis-Bericht als PDF mit Fotos, Verlauf und den Antworten der Kurz-Abfrage; „Fehler melden“ am Ergebnis (V2, B2.3).
+4. Profil um Gewicht und Vorerkrankungen ergänzen; Namen des Tiers nicht an die KI senden; Datenschutz-Satz in der Begrüßung richtig formulieren; Quelle und Stand der Warnzeichen-Liste zeigen, nach Durchsicht durch eine Tierärztin (P3, A17, A13). Danach als größerer Schritt: Futter-Etikett prüfen (V3).
+
+Wunsch an den Kern:
+5. Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (A21). Außerdem: kein Wochenabo, Abbuchungstag als Datum, „so kündigst du“ im Profil, Preis schon im Fragebogen, Bildschirmfoto der Bezahlseite mit echten Preisen; einzelne Auswertungen vom Gratis-Zähler ausnehmen können (A2, A3, A4, A6, F5).
+
+Außerdem vor Runde 1: Konkurrenz nachrecherchieren (TTcare und zwei KI-Scanner im Store öffnen), sonst bleibt Abschnitt 2 vorläufig.
+
+## 8. Verlauf der Runden
+
+| Runde | Datum | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- |
+| 0 | 2026-11-28 | 70,7 | Erste Messung an Code und Bildschirmfotos, noch nichts geändert |
+
+## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+
+- Pflicht neu: Zusammenfassung für den Tierarzt.
+- Nachfrage unbelegt: kaum Bewertungen in der ganzen Nische.

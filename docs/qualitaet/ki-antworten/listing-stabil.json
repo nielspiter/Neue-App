@@ -1,0 +1,124 @@
+{
+ "foto": {
+  "title": "File:Man playing an acoustic brazilian guitar (Violão) on Marco Zero Square, Refice, Pernambuco, Brazil.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Man_playing_an_acoustic_brazilian_guitar_(Viol%C3%A3o)_on_Marco_Zero_Square,_Refice,_Pernambuco,_Brazil.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Man_playing_an_acoustic_brazilian_guitar_%28Viol%C3%A3o%29_on_Marco_Zero_Square%2C_Refice%2C_Pernambuco%2C_Brazil.jpg/1280px-Man_playing_an_acoustic_brazilian_guitar_%28Viol%C3%A3o%29_on_Marco_Zero_Square%2C_Refice%2C_Pernambuco%2C_Brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Bild ist kein einzelner verkaufbarer Gegenstand klar erkennbar, sondern eine Szene mit einer Hand an einem Instrument.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht anwendbar."
+  },
+  "photo_check": {
+   "score": 5,
+   "good": [
+    "Starke, kontrastreiche Aufnahme"
+   ],
+   "missing": [
+    "Ein klares Foto des gesamten Artikels",
+    "Nahaufnahme von Marke oder Typenschild",
+    "Weitere Bilder aus mehreren Winkeln"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Was genau wird verkauft?",
+    "answer": "Auf dem Foto ist kein einzelner verkaufbarer Gegenstand klar erkennbar."
+   },
+   {
+    "question": "Ist der Artikel funktionsfähig?",
+    "answer": "Das lässt sich aus dem Bild nicht beurteilen."
+   },
+   {
+    "question": "Gibt es Zubehör dazu?",
+    "answer": "Das ist auf dem Foto nicht erkennbar."
+   }
+  ],
+  "search_query": "nicht erkennbar",
+  "missing_info": [
+   "Welcher Artikel soll verkauft werden?",
+   "Marke und Modell",
+   "Zustand und Funktion"
+  ],
+  "sale_warning": "",
+  "note": "Das Bild zeigt eher eine Szene als einen eindeutig identifizierbaren Verkaufsgegenstand."
+ }
+}

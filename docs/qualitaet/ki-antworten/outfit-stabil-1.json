@@ -1,0 +1,35 @@
+{
+ "foto": {
+  "title": "File:American X-ray journal (1902) (14570734968).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:American_X-ray_journal_(1902)_(14570734968).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a3/American_X-ray_journal_%281902%29_%2814570734968%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "No restrictions"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Keine Kleidung sichtbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es sind keine Kleidungsstücke erkennbar, nur ein Objekt.",
+   "coherence_why": "Ohne sichtbare Kleidung lässt sich kein Look beurteilen.",
+   "occasion_why": "Das Foto zeigt kein Outfit und keine tragbaren Teile.",
+   "confidence": "low",
+   "summary": "Ich sehe hier keine Kleidung, sondern ein einzelnes Objekt. Lade bitte ein Foto hoch, auf dem das ganze Outfit gut sichtbar ist."
+  },
+  "strengths": [],
+  "improvements": [
+   {
+    "tip": "Mach ein Foto mit sichtbarer Kleidung von Kopf bis Fuß.",
+    "swap_from": "",
+    "swap_to": "helleres, weiter zurück aufgenommenes Bild"
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Es ist nur ein Objekt zu sehen, keine Kleidung."
+ }
+}

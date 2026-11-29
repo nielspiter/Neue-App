@@ -1,0 +1,58 @@
+{
+ "foto": {
+  "title": "File:Heimtier 004 2023 08 26.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Heimtier_004_2023_08_26.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Heimtier_004_2023_08_26.jpg/1280px-Heimtier_004_2023_08_26.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "rabbit",
+  "area_seen": "figure",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe keinen klaren Notfall und das Kaninchen wirkt auf dem Foto ruhig und normal gebaut.",
+  "headline": "Kaninchen wirkt auf dem Foto unauffällig",
+  "observations": [
+   "Das Kaninchen sitzt ruhig auf dem Boden.",
+   "Das Fell wirkt sauber und gleichmäßig.",
+   "Ich sehe keine klare Wunde, keine starke Schwellung und keine auffällige Fehlstellung.",
+   "Die Körperform wirkt insgesamt schlank bis normal."
+  ],
+  "possible_causes": [
+   {
+    "name": "Unauffälliger Normalbefund",
+    "likelihood": "likely",
+    "explanation": "Auf dem Foto sehe ich keine klare Auffälligkeit."
+   },
+   {
+    "name": "Leichte Fellveränderung",
+    "likelihood": "possible",
+    "explanation": "Die Fellzeichnung wirkt ungleich, das kann aber auch einfach normales Muster sein."
+   }
+  ],
+  "warning_signs": [
+   "Es frisst deutlich weniger oder gar nicht.",
+   "Es sitzt apathisch, knirscht mit den Zähnen oder bewegt sich kaum.",
+   "Es atmet schnell, schwer oder mit offenem Maul.",
+   "Es zeigt Durchfall, harten Bauch oder eine plötzliche Schwäche."
+  ],
+  "until_vet": [
+   "Beobachte Fressen, Kot und Verhalten genau.",
+   "Mache in ein paar Tagen ein neues Foto im gleichen Licht.",
+   "Halte die Umgebung ruhig und stressarm.",
+   "Wenn du eine Veränderung bemerkst, lass es zeitnah vom Tierarzt ansehen."
+  ],
+  "vet_questions": [
+   "Frisst und kotet es normal?",
+   "Gibt es irgendwo Schmerz, Schwellung oder eine Hautstelle, die ich übersehe?",
+   "Ist das Körpergewicht für sein Alter und seine Größe passend?"
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 5,
+   "summary": "Die Figur wirkt auf dem Foto etwa im normalen Bereich."
+  },
+  "note": "Nur eine Seitenansicht; innere Probleme oder kleine Hautstellen lassen sich so nicht sicher beurteilen."
+ }
+}

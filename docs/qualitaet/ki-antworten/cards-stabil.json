@@ -1,0 +1,101 @@
+{
+ "foto": {
+  "title": "File:Branch Rickey (1914 baseball card).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Branch_Rickey_(1914_baseball_card).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/20/Branch_Rickey_%281914_baseball_card%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "RICKEY, St. Louis—Americana",
+   "name_en": "RICKEY, St. Louis—Americana",
+   "game": "sports",
+   "set_name": "Cracker Jack Ball Players",
+   "set_code": "Cracker Jack",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": "1914"
+  },
+  "identification_confidence": "medium",
+  "alternatives": [
+   {
+    "name": "RICKEY, St. Louis—Americana",
+    "set_name": "Cracker Jack Ball Players",
+    "number": "",
+    "variant": "Different year print"
+   },
+   {
+    "name": "RICKEY, St. Louis—Americana",
+    "set_name": "Cracker Jack Ball Players",
+    "number": "",
+    "variant": "Reprint"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "centering": 6,
+   "corners": 3,
+   "edges": 3,
+   "surface": 4,
+   "flaws": [
+    "deutliche Abnutzung an Ecken und Kanten",
+    "mögliche Flecken/Verfärbungen",
+    "starkes Alterungsbild",
+    "Scan/Foto ist etwas weich und Details sind nicht ganz scharf"
+   ],
+   "summary": "Die Karte zeigt klare Alters- und Abnutzungsspuren, daher eher im guten bis unteren Bereich."
+  },
+  "price": {
+   "low": 80,
+   "typical": 180,
+   "high": 350,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für diese Vintage-Sportkarte ist Cardmarket nicht der Hauptmarkt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 80,
+    "typical": 180,
+    "high": 350,
+    "sell_days": 30,
+    "note": "Ebay ist für seltene Vintage-Sportkarten meist der beste Vergleichsmarkt."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 60,
+    "typical": 140,
+    "high": 250,
+    "sell_days": 45,
+    "note": "Lokal verkauft oft günstiger als über Sammelplattformen."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "PSA 1–2",
+   "graded_value": 0,
+   "reason": "Der sichtbare Zustand wirkt zu schwach, sodass ein Grading wirtschaftlich nur in Ausnahmefällen sinnvoll ist."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Die Echtheit lässt sich aus dem Foto nicht sicher bestätigen; bitte Druckbild, Papier, Rückseite und ggf. Authentizitätsmerkmale prüfen."
+  },
+  "care_tips": [
+   "In eine säurefreie Soft-Sleeve und Toploader legen.",
+   "Vor direktem Licht und hoher Luftfeuchtigkeit schützen.",
+   "Nicht reinigen oder biegen, da der Vintage-Zustand stark wertrelevant ist."
+  ],
+  "search_query": "Cracker Jack Rickey Americana",
+  "note": "Die genaue Unter-Nummer ist nicht lesbar, daher ist die Zuordnung nur mittel-sicher."
+ }
+}

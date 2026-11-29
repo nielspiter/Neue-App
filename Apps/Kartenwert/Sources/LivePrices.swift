@@ -9,6 +9,8 @@ struct LiveQuote: Equatable {
     /// Herkunft, z. B. "Cardmarket über Scryfall".
     var source: String
     var fetchedAt: Date
+    /// Seite der Karte bei der Quelle, damit man den Preis selbst nachsehen kann (Beleg).
+    var link: URL? = nil
 }
 
 /// Fragt Marktpreise ab: Magic über Scryfall, Pokémon über TCGdex, Yu-Gi-Oh! über YGOPRODeck.
@@ -23,23 +25,23 @@ enum LivePrices {
 
     static func fetch(for card: CardFacts, currency: String, session: URLSession = .shared) async -> LiveQuote? {
         guard isSupported(card, currency: currency) else { return nil }
-        let value: Double?
+        let found: (value: Double, link: URL?)?
         let source: String
         switch card.gameKind {
         case .magic:
-            value = await magic(card, session: session)
-            source = "Cardmarket · Scryfall"
+            found = await magic(card, session: session)
+            source = "Scryfall"
         case .pokemon:
-            value = await pokemon(card, session: session)
-            source = "Cardmarket · TCGdex"
+            found = await pokemon(card, session: session)
+            source = "TCGdex"
         case .yugioh:
-            value = await yugioh(card, session: session)
-            source = "Cardmarket · YGOPRODeck"
+            found = await yugioh(card, session: session)
+            source = "YGOPRODeck"
         default:
             return nil
         }
-        guard let value, value > 0 else { return nil }
-        return LiveQuote(trend: value, currency: "EUR", source: source, fetchedAt: .now)
+        guard let found, found.value > 0 else { return nil }
+        return LiveQuote(trend: found.value, currency: "EUR", source: source, fetchedAt: .now, link: found.link)
     }
 
     // MARK: Abfragen
@@ -54,34 +56,37 @@ enum LivePrices {
         return result.0
     }
 
-    private static func magic(_ card: CardFacts, session: URLSession) async -> Double? {
+    private static func magic(_ card: CardFacts, session: URLSession) async -> (value: Double, link: URL?)? {
         let set = card.setCode.lowercased().trimmingCharacters(in: .whitespaces)
         let number = collectorNumber(card.number)
         if !set.isEmpty, !number.isEmpty,
            let data = await get(URL(string: "https://api.scryfall.com/cards/\(encode(set))/\(encode(number))"), session: session),
            let value = parseScryfall(data, foil: card.isFoil) {
-            return value
+            return (value, scryfallLink(data))
         }
         var components = URLComponents(string: "https://api.scryfall.com/cards/named")
         components?.queryItems = [URLQueryItem(name: "fuzzy", value: card.lookupName)] + (set.isEmpty ? [] : [URLQueryItem(name: "set", value: set)])
-        guard let data = await get(components?.url, session: session) else { return nil }
-        return parseScryfall(data, foil: card.isFoil)
+        guard let data = await get(components?.url, session: session),
+              let value = parseScryfall(data, foil: card.isFoil) else { return nil }
+        return (value, scryfallLink(data))
     }
 
-    private static func pokemon(_ card: CardFacts, session: URLSession) async -> Double? {
+    private static func pokemon(_ card: CardFacts, session: URLSession) async -> (value: Double, link: URL?)? {
         var components = URLComponents(string: "https://api.tcgdex.net/v2/en/cards")
         components?.queryItems = [URLQueryItem(name: "name", value: "eq:\(card.lookupName)")]
         guard let list = await get(components?.url, session: session),
               let id = pickTCGdexCard(list, number: card.number),
-              let detail = await get(URL(string: "https://api.tcgdex.net/v2/en/cards/\(encode(id))"), session: session) else { return nil }
-        return parseTCGdex(detail, foil: card.isFoil)
+              let detail = await get(URL(string: "https://api.tcgdex.net/v2/en/cards/\(encode(id))"), session: session),
+              let value = parseTCGdex(detail, foil: card.isFoil) else { return nil }
+        return (value, tcgdexLink(id: id))
     }
 
-    private static func yugioh(_ card: CardFacts, session: URLSession) async -> Double? {
+    private static func yugioh(_ card: CardFacts, session: URLSession) async -> (value: Double, link: URL?)? {
         var components = URLComponents(string: "https://db.ygoprodeck.com/api/v7/cardinfo.php")
         components?.queryItems = [URLQueryItem(name: "name", value: card.lookupName)]
-        guard let data = await get(components?.url, session: session) else { return nil }
-        return parseYGOPRODeck(data)
+        guard let data = await get(components?.url, session: session),
+              let value = parseYGOPRODeck(data) else { return nil }
+        return (value, ygoLink(data))
     }
 
     // MARK: Auswerten (ohne Netz, damit es sich testen lässt)
@@ -144,5 +149,32 @@ enum LivePrices {
               let cards = json["data"] as? [[String: Any]], cards.count == 1,
               let prices = (cards[0]["card_prices"] as? [[String: Any]])?.first else { return nil }
         return number(prices["cardmarket_price"])
+    }
+
+    // MARK: Beleg-Links (Soll: Beleg je Marktpreis)
+
+    /// Kartenseite bei Scryfall ("scryfall_uri"), nur https.
+    static func scryfallLink(_ data: Data) -> URL? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return safeLink(json["scryfall_uri"] as? String)
+    }
+
+    /// Kartenseite bei YGOPRODeck ("ygoprodeck_url"), nur bei genau einem Treffer.
+    static func ygoLink(_ data: Data) -> URL? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let cards = json["data"] as? [[String: Any]], cards.count == 1 else { return nil }
+        return safeLink(cards[0]["ygoprodeck_url"] as? String)
+    }
+
+    /// Datensatz der Karte bei TCGdex (dort steht der Preis mit Datum).
+    static func tcgdexLink(id: String) -> URL? {
+        guard !id.isEmpty else { return nil }
+        return URL(string: "https://api.tcgdex.net/v2/en/cards/\(encode(id))")
+    }
+
+    /// Nur https-Adressen werden als Beleg gezeigt.
+    static func safeLink(_ value: String?) -> URL? {
+        guard let value, let url = URL(string: value), url.scheme == "https", url.host != nil else { return nil }
+        return url
     }
 }
