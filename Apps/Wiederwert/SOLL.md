@@ -135,6 +135,14 @@ Ergebnis: 6 belegt, 2 teilweise, 2 offen.
 
 **Vorlagen (Nr. 34):** Die Zeile „Wert mit Belegen“ ist jetzt ehrlicher gelöst (Link zu verkauften Artikeln statt eigener Zahl), bleibt aber „teilweise“: Bidstitch und Underpriced zeigen die Vergleichsverkäufe in der App. Abdeckung unverändert 84 %.
 
+### Nachsehen zur fünften Runde (2026-11-29, 15:15 UTC, Sammelzweig `41c69ef`, Fotos von 14:40 UTC)
+
+**Geprüfte Punktzahl (F3.2): 81,8 von 100** (vorher 80,8) · Teil A 34,3 (36 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,5 (26 von 32). Diese Zahl gilt. Produkt 29 von 34, Genauigkeit 7 von 8.
+
+**Mängel 1 und 2 sind behoben und mit Foto belegt, A12 ist damit erfüllt:** Begrüßung „Ein Foto. Fertiges Inserat.“ mit „Grobe Orientierung: etwa 22–40 €, dazu ein Knopf zu echten verkauften Artikeln“. Bezahlseite „3 Teile gratis erfassen“. Das Urteil heißt „Grobe Einschätzung: Eher einzeln einstellen. Nach grober Orientierung lohnt es die paar Minuten. Prüf den Preis an verkauften Artikeln“, in Akzentfarbe statt Grün. „Größe fehlt“ verspricht keinen genaueren Preis mehr. Die Angebotsprüfung schreibt „Grobe Orientierung“ an die Zahl. Nr. 37 sehe ich jetzt in allen fotografierten Ansichten eingehalten.
+
+**Weiter offen (so gewertet):** Freigabe-Satz ohne gültigen Lauf (letzter Lauf mit einem Sperrfehler, Nachlauf fehlt); Übergabe an Vinted am iPhone; gründlicher Weg mit Wechsel zu eBay nicht gemessen (A16); Store-Text liegt nicht im Repo und muss vor dem Einreichen gegen die neue Vorgabe in `APP.md` geprüft werden. „Bei Weiterverkauf, vor Kosten −7 €“ in der Angebotsprüfung bleibt Händlersprache.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
