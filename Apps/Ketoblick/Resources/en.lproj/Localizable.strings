@@ -206,7 +206,7 @@
 "result.after.green" = "Fits. You'll still have %@ g left for today.";
 "result.swaps" = "Low-carb swap";
 "result.swaps.hint" = "Tap a swap and we'll factor it in right away.";
-"result.swap.saving" = "−%@ g";
+"result.swap.saving" = "%@ g less";
 "result.swap.on" = "applied";
 "result.swap.off" = "not applied";
 "result.hidden" = "Hidden carbs";
@@ -296,7 +296,7 @@
 "result.source.label" = "From the label";
 "result.source.label.d" = "Values read from the label and converted to your portion. Net = carbs minus fibre.";
 "result.source.estimate.d" = "Values estimated by the AI from the photo, hence a range. Net = carbs minus fibre. Your iPhone calculates the budget and traffic light.";
-"result.swap.savingRange" = "−%@ to %@ g";
+"result.swap.savingRange" = "%@ to %@ g less";
 "result.hidden.extra" = "Your answer is added to the estimate.";
 "result.item.basis" = "because: %@";
 "step.fits" = "Fits. You'll have about %@ g left for today.";
@@ -352,4 +352,7 @@
 "unit.net.approx" = "≈ %@ g net";
 "row.range.a11y" = "estimated %@ to %@ grams net";
 "today.estimate" = "Includes estimates: today you ate between %@ and %@ g net.";
-"week.estimateNote" = "For estimated meals, the light, average and streak use the middle of the range. The export contains the range for each meal.";
+"week.estimateNote" = "Lighter bars include estimates. For estimated meals, the light, average and streak use the middle of the range. The export contains the range for each meal.";
+"result.after.subRange" = "%@ to %@ of %@ g net";
+"result.shareRange" = "≈ %@ to %@ of your daily budget";
+"result.after.uncertain" = "Depending on the real amount, anywhere from “%@” to “%@”.";

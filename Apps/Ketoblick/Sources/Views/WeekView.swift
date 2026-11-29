@@ -77,6 +77,8 @@ struct WeekView: View {
                             y: .value(T("macro.netCarbs"), day.netCarbs)
                         )
                         .foregroundStyle(day.hasMeals ? day.light.color : Color.secondary.opacity(0.2))
+                        // Tage mit Schätzungen heller: Höhe ist die Mitte der Spanne, kein genauer Wert.
+                        .opacity(day.hasEstimate ? 0.55 : 1)
                         .cornerRadius(6)
                     }
                     RuleMark(y: .value(T("week.budget"), budget))
