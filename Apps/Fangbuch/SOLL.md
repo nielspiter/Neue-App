@@ -245,7 +245,7 @@ Baden-Württemberg und Hessen wurden am 28.11.2026 im Browser aus den amtlichen 
 
 | Nr. | Vorgabe | Stand Fangbuch |
 | --- | --- | --- |
-| 24 | Zehn typische Fotos: App gegen ChatGPT/Claude, 8 von 10 gleich gut oder besser | **offen**, läuft im Freigabetest des Test-Strangs (Fangbuch ist im verdeckten Satz). Die Ampel hängt nicht von der KI ab, sondern von der Tabelle; die KI liefert nur Art, Verwechslungsarten und Länge |
+| 24 | Zehn typische Fotos: App gegen ChatGPT/Claude, 8 von 10 gleich gut oder besser | **ruht** bis vor dem Einreichen (Messlatte Nr. 36: in der Testphase keine bezahlten Vergleiche, kostet keine Punkte); Foto-Tests nur nach Änderungen an Rezept oder Antwort-Verarbeitung, kleiner Satz. Die Ampel hängt nicht von der KI ab, sondern von der Tabelle; die KI liefert nur Art, Verwechslungsarten und Länge |
 | 26 | Rezept engt die KI nicht auf einen Aufgabentyp ein | Rezept `fishing.ts` bleibt bis zum Freigabe-Lauf unverändert (Vorgabe des Test-Strangs); danach prüfen, ob Fotos ohne ganzen Fisch (Maul, Flosse, Fisch im Kescher) ein Ergebnis bekommen |
 | 27 | Alle Muss-Funktionen des Führenden plus zwei eigene | Muss-Funktionen 1 bis 10 aus `docs/branche/funktionen/Fangbuch.md` gebaut (siehe Vorlagen-Blatt). Eigene: Ampel mit Entnahmefenster, Tabellen mit Ablaufdatum |
 | 28 | Eigener Aufbau | Saison-Plan zuerst (planThenMain), Fangkarte mit Messbrett, Gewässer-Reiter mit Schonzeiten-Kalender |
