@@ -35,6 +35,14 @@ enum MealEstimate {
         return (low, max(high, low))
     }
 
+    /// Eiweiß mit derselben Breite wie die Kalorien, auf ganze Gramm gerundet (Urteil Runde 1, Punkt 1).
+    static func proteinRange(protein: Double, confidence: Confidence, mixedDish: Bool) -> (low: Double, high: Double) {
+        let s = spread(confidence: confidence)
+        let low = max((protein * (1 - s)).rounded(.down), 0)
+        let high = (protein * (1 + s + (mixedDish ? mixedExtraHigh : 0))).rounded(.up)
+        return (low, max(high, low))
+    }
+
     /// Breite Spanne (oben fast doppelt so hoch wie unten): Dann sagt die App ausdrücklich, welcher Wert ins Tagebuch geht.
     static func isWide(low: Double, high: Double) -> Bool { low > 0 && high / low >= 1.9 }
 
