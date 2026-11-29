@@ -7,7 +7,8 @@ struct WeekPlanView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
-    @State private var tab = 0
+    /// `-weekTab 1` (nur Bildschirmfotos) öffnet gleich den Einkauf.
+    @State private var tab = UserDefaults.standard.integer(forKey: "weekTab")
     @State private var logged: String?
     @AppStorage("gain.shopping.checked") private var checkedRaw = ""
 
