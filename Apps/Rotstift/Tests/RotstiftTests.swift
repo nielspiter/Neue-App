@@ -301,6 +301,7 @@ final class RotstiftTests: XCTestCase {
     func testPracticeSheetIsUniformAndShort() {
         XCTAssertEqual(PracticeSheet.normalized("7 · 6 = ?"), "7 · 6 =")
         XCTAssertEqual(PracticeSheet.normalized("7 · 8 ="), "7 · 8 =")
+        XCTAssertEqual(PracticeSheet.normalized("12 · 12 =?"), "12 · 12 =")
         XCTAssertEqual(PracticeSheet.normalized("was or were? They ___ at home."), "was or were? They ___ at home.")
     }
 }
