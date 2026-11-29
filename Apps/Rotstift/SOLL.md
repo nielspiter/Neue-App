@@ -30,7 +30,18 @@ Regel der Prüfung: „erfüllt“ nur mit Foto oder Test, nur Code ist „teilw
 2. Das Herzstück hat keinen Beleg. Auf keinem Foto: Aufgabenkarten mit markierten Fehlern, „Erst Aufgaben prüfen“ vor der Note, „Fürs Kind“, „Frag nach“, Fehler-Sammlung von innen, Übungsblatt, Korrekturbogen. Das einzige Ergebnis-Foto zeigt sofort „3−, 14 von 20“ ohne Zeichen, wie sicher gelesen wurde.
 3. Kinderdaten: Ein Blatt mit Namen geht weiter ungeschwärzt an den KI-Dienst in den USA (Schwärzen fehlt, nur ein Tipp). Das ist auch eine Rechtsfrage für den Inhaber. Dazu: schwebender Knopf verdeckt Inhalt, dieses Soll ist in Kopfzeile, Abschnitt 6 und Vorlagen-Tabelle veraltet.
 
+### Dritte Prüfung (2026-11-29, 06:00 UTC, Sammelzweig `2781a84`; 13 Fotos von 05:39 UTC, App-Code `65bb410` von 04:48 UTC; `946d2b5` von 05:41 UTC ist noch nicht fotografiert)
 
+**Geprüfte Punktzahl (F3.2): 76,7 von 100** (zweite Prüfung 69,8) · Teil A 30,5 (32 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 31,3 (25 von 32). Diese Zahl gilt.
+
+Getrennt ausgewiesen: **Produkt** 28 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** 4 von 8: Im Sammelzweig liegt weiter kein Bericht eines Laufs nach den Rezept-Änderungen von 03:08 und 03:18 UTC (letzter Bericht 28.11. 19:50 UTC).
+
+**Neu mit Foto belegt:** „Erst 1 Aufgaben prüfen“ statt einer Note, solange eine Ziffer unsicher ist (das ist der wichtigste Schutz der App und er ist jetzt zu sehen). Aufgabenkarten mit Haken und Kreuz, „Bitte selbst prüfen“ an der unsicheren Aufgabe. Korrekturbogen mit Antwort, „Richtig wäre“, Fehlerart, Übungen und dem Satz „Vorschlag der KI, ohne Gewähr“. Fehler-Sammlung mit „Geschrieben / Richtig“ und Merktrick. Übungsblatt. Echtes Blatt statt roter Fläche.
+
+**Die drei wichtigsten Mängel**
+1. Der Hauptvorteil „jede Sprache, freier Text“ scheitert im eigenen Beispiel: Die Fotos `4c-text` und `4d-fragnach` zeigen beide „Keine Schularbeit erkannt“ beim Englisch-Blatt. Damit sind freier Text und „Frag nach“ weiter ohne Beleg. Der Fehler ist laut `946d2b5` behoben, aber noch nicht fotografiert. Dazu fehlt der Bericht eines kleinen Laufs am neuen Rezept.
+2. Belege: Schwärzen von Name und Klasse ist auf keinem Foto (nur Code, deshalb weiter „teilweise“); „Fürs Kind“ ebenso. Das Foto der Begrüßung ist leer (8838 Bytes). Fragebogen-Foto vom 28.11.
+3. Güte im Kleinen: Das Übungsblatt wiederholt dieselben fünf Aufgaben dreimal (7·8, 12·12, 7·6, 11·12, 7·9) und endet mit einer englischen Schreibaufgabe; das wirkt lieblos. „Erst 1 Aufgaben prüfen“ ist ein Grammatikfehler. Der schwebende Knopf liegt weiter über Inhalt (Fehler-Sammlung, Mappe, Lernstand). Rechtsfrage Arbeiten von Kindern an einen KI-Dienst in den USA bleibt beim Inhaber.
 
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
