@@ -96,3 +96,61 @@ Gewicht als genaue Zahl, Links zu Händlern (B bei Fishing Plus: „Weiterleitun
 3. **Alles in einer App**, wofür das LogIT-Team drei braucht, plus Foto.
 4. **Jahresliste für Verein oder Fangkarte**, frei.
 5. **Privat ohne Konto**, mit Foto-Erkennung.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. LogIT** (DE 4,8 / 102, geschrieben 4,9; privat) | **Hauptvorlage:** Fang eintragen, Statistik | Beste geschriebene Noten im deutschen Store, privates Fangbuch ohne Gemeinschaft, Wetter lädt von selbst, starke Auswertung |
+| **2. ALLE ANGELN** (DE 4,8 / 8.688) | Gewässer und Regeln | Größte deutsche App: Gewässerkarte, Statistik je Gewässer, Beißzeiten, Pegel, Angelverbote auf der Gewässer-Seite |
+| **3. AngelStratege** | Eigene Vorhersage | Persönlicher Beißindex aus den eigenen Fängen, erfasst Wetter, Ort und Zeit von selbst, auch Tage ohne Fang |
+
+### Ablauf der Hauptvorlage LogIT: „Fang festhalten“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Logbuch | „Fangübersicht“: Liste mit Foto, Art, Uhrzeit, Länge, Gewicht; Suche nach Art. Menü: Logbuch, Statistik, Karte, Mehr | Plus (1 Tipper) | F |
+| 2. Fang hinzufügen | Foto (bis 8), Art, Länge in cm, Gewicht in kg; Block **Wetter „automatisch laden“** (Temperatur, Bedingung, Luftdruck, Wind, Mondphase); Ausrüstung und Köder; Angelplatz | Foto, Art, zwei Zahlen | F, V |
+| 3. Speichern | Knopf „Fang speichern“ | 1 Tipper | F |
+| 4. Fang-Seite | Foto groß, Ausrüstung, Wetter, Wasser, Ort mit Karte, Notiz | lesen | F |
+| 5. Tagebuch | nach Datum mit „Hauptfängen“, Favoriten | blättern | F |
+| 6. Statistik | Ring nach Arten, Kurve der Ausflüge, **Highlights** (längster, schwerster Fisch, bester Köder, bester Platz, Erfolgsquote, Angelzeit, Fänge je Stunde), **Bestwerte je Art** | Reiter | F |
+| 7. Karte | Fangplätze als Punkte | antippen | F |
+
+**Tipper bis zum gespeicherten Fang:** etwa 6 bis 8 (Foto, Art, Länge, Gewicht, Speichern). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Wetter, Luftdruck, Mond von selbst** | LogIT, AngelStratege | beim Eintragen geladen | F, S |
+| **Statistik mit Highlights und Bestwerten** | LogIT | je Art, Köder, Platz, Stunde | F |
+| **Karte der eigenen Plätze** | LogIT | privat | F |
+| **Tage ohne Fang („Schneidertage“)** | LogIT, AngelStratege | werden mitgezählt | V, S |
+| **Eigene Prognose** | LogIT (neu), AngelStratege | aus den eigenen Fängen | V, S |
+| **Ausrüstung und Köder** | LogIT | je Fang, bester Köder in der Statistik | F |
+| **Gewässer-Seite mit Regeln** | ALLE ANGELN | Verbote, Pegel, Beißzeiten | S |
+| **Sicherung** | LogIT | iCloud | S |
+
+Nicht gefunden: Art und Länge aus dem Foto erkennen, Schonzeit und Mindestmaß direkt am Fang, Fangliste für den Verein als Ausdruck.
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- LogIT: alles von Hand, viele Felder auf einmal.
+- ALLE ANGELN: Gemeinschaft legt Plätze offen, Werbung.
+- AngelStratege: viel Zahlen-Sprache.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Fang-Seite mit Wetter, Luftdruck, Mond, Ort von selbst.**
+2. **Statistik mit Highlights und Bestwerten je Art**, bester Köder, bester Platz.
+3. **Private Karte**, nichts öffentlich.
+4. **Tage ohne Fang mitzählen**, daraus eigene Beiß-Hinweise.
+5. **Tagebuch nach Datum, Suche nach Art.**
+6. Eigenes obendrauf: Foto füllt Art und Länge vor (2 bis 3 Tipper statt 8), Schonzeit und Mindestmaß am Fang als Hinweis mit Quelle, Fangliste als PDF.

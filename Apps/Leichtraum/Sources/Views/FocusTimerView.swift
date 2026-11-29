@@ -51,7 +51,7 @@ struct FocusTimerView: View {
             .safeAreaInset(edge: .bottom) { controls }
             .overlay { if finished { ConfettiView(count: 60).allowsHitTesting(false) } }
         }
-        .onAppear { total = max(1, task.timerMinutes) * 60 }
+        .onAppear { total = max(1, min(task.timerMinutes, AppRecipe.sessionMinutes)) * 60 }
         .onDisappear { reader.stop() }
         .interactiveDismissDisabled(endDate != nil && !finished)
     }

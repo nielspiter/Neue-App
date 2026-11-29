@@ -9,7 +9,7 @@
   "is_clothing": true,
   "items": [
    {
-    "name": "Helles Trikotoberteil",
+    "name": "Helles Sporthemd",
     "category": "top",
     "color_name": "hellgrau",
     "color_hex": "#D9D9D9",
@@ -18,22 +18,24 @@
     "formality": 1,
     "warmth": "light",
     "occasions": [
-     "sport"
+     "sport",
+     "outdoor"
     ],
     "confidence": "medium",
     "owned_match": ""
    },
    {
-    "name": "Dunkle Sporthose",
+    "name": "Dunkle Hose",
     "category": "bottom",
     "color_name": "dunkelgrau",
-    "color_hex": "#555555",
+    "color_hex": "#4A4A4A",
     "pattern": "plain",
     "material": "",
     "formality": 1,
-    "warmth": "light",
+    "warmth": "medium",
     "occasions": [
-     "sport"
+     "sport",
+     "outdoor"
     ],
     "confidence": "medium",
     "owned_match": ""
@@ -41,48 +43,48 @@
   ],
   "detected_occasion": "sport",
   "rating": {
-   "verdict": "Klassisch sportlich",
+   "verdict": "Sportlich und stimmig",
    "colors": "good",
-   "coherence": "strong",
+   "coherence": "good",
    "occasion_match": "strong",
-   "colors_why": "Die hellen Oberteile und dunklen Hosen wirken ruhig und einheitlich.",
-   "coherence_why": "Die schlichten, funktionalen Sportteile passen klar zusammen und wirken als Mannschaftslook stimmig.",
-   "occasion_why": "Das Outfit ist eindeutig auf Sport und Bewegung ausgelegt.",
-   "confidence": "high",
-   "summary": "Ein klarer, funktionaler Sportlook mit klassischem Teamcharakter. Die Kombination wirkt stimmig und zweckmäßig."
+   "colors_why": "Die hellen Oberteile und die dunklen Hosen ergeben einen klaren, ruhigen Kontrast.",
+   "coherence_why": "Die einfachen, funktionalen Schnitte passen gut zusammen und wirken als einheitliche Sportgruppe.",
+   "occasion_why": "Die Kleidung ist klar sportlich und eignet sich sehr gut für eine Team- oder Trainingssituation.",
+   "confidence": "medium",
+   "summary": "Das Outfit wirkt schlicht, funktional und passend für Sport. Die Farbkombination ist ruhig und die Teile passen stilistisch gut zusammen."
   },
   "strengths": [
-   "Die schlichte Farbpalette wirkt ruhig und sauber.",
-   "Die Teile haben einen einheitlichen, sportlichen Charakter.",
-   "Das Outfit ist klar auf Bewegung und Teamnutzung ausgelegt."
+   "Klarer, einheitlicher Sport-Look",
+   "Ruhige Farbgebung mit gutem Kontrast",
+   "Praktische, funktionale Kombination"
   ],
   "improvements": [
    {
-    "tip": "Für mehr visuelle Klarheit könnten alle Teile in ähnlich dunklen oder ähnlich hellen Tönen gehalten werden.",
-    "swap_from": "Helles Trikotoberteil",
-    "swap_to": "Ein weiteres Oberteil im gleichen Ton wie die Hose"
+    "tip": "Wenn du den Look etwas markanter machen willst, könnte ein farblich abgestimmtes Oberteil helfen.",
+    "swap_from": "Helles Sporthemd",
+    "swap_to": "Ein Oberteil in einer kräftigeren Teamfarbe"
    },
    {
-    "tip": "Wenn du einen etwas stärkeren Teamlook willst, könntest du einheitliche Akzente wie Nummern oder gleiche Kragenformen wählen.",
-    "swap_from": "",
-    "swap_to": "Einheitliche Details an Oberteil und Hose"
+    "tip": "Für mehr optische Klarheit wären sauberere, gleichmäßig sitzende Hosen eine kleine Aufwertung.",
+    "swap_from": "Dunkle Hose",
+    "swap_to": "Eine gleichmäßig geschnittene Sporthose"
    }
   ],
   "pairings": [
    {
-    "owned_piece": "Weiße Sportsocken",
-    "idea": "Mit den dunklen Hosen für einen sauberen, klassischen Kontrast."
+    "owned_piece": "Schlichtes weißes T-Shirt",
+    "idea": "Als lässige Ergänzung unter oder statt des hellen Sporthemds"
    },
    {
-    "owned_piece": "Sportjacke",
-    "idea": "Über dem Trikot für kühlere Bedingungen beim Warm-up."
+    "owned_piece": "Dunkle Jogginghose",
+    "idea": "Für einen noch entspannteren Sport- oder Freizeitlook"
    },
    {
-    "owned_piece": "Trainingsshorts",
-    "idea": "Als leichtere Alternative, wenn es wärmer ist."
+    "owned_piece": "Sneaker",
+    "idea": "Als passende, praktische Schuhe zum sportlichen Stil"
    }
   ],
-  "care_tip": "Sportteile am besten nach dem Tragen lüften und gemäß Pflegeetikett waschen.",
-  "note": "Die Aufnahme ist schwarzweiß, daher sind die Farben nur als Helligkeitswerte eingeschätzt."
+  "care_tip": "Helle Sportstoffe möglichst zeitnah waschen, damit sie sauber und frisch bleiben.",
+  "note": "Das Bild ist schwarzweiß und etwas weich, daher sind Farbe und Material nur eingeschränkt beurteilbar."
  }
 }
