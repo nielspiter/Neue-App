@@ -1,0 +1,30 @@
+{
+ "foto": {
+  "title": "File:Photographer taking a group photograph of smiling students in front of the Tokyo station, Marunouchi, Japan.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Photographer_taking_a_group_photograph_of_smiling_students_in_front_of_the_Tokyo_station,_Marunouchi,_Japan.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Photographer_taking_a_group_photograph_of_smiling_students_in_front_of_the_Tokyo_station%2C_Marunouchi%2C_Japan.jpg/1280px-Photographer_taking_a_group_photograph_of_smiling_students_in_front_of_the_Tokyo_station%2C_Marunouchi%2C_Japan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "subject_kind": "person",
+  "name": "",
+  "display_name": "",
+  "category": "home",
+  "confidence": "guess",
+  "look_closer": "",
+  "alternative": "",
+  "explanation": [
+   "Ich sehe viele Menschen auf dem Platz.",
+   "Sie stehen und knien für ein Foto.",
+   "Unten links fotografiert jemand die Gruppe."
+  ],
+  "fun_fact": "",
+  "traits": [],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [],
+  "mission": "",
+  "parent_tip": "",
+  "refusal": "Ich erkläre nur Dinge, Tiere und Pflanzen, nicht Menschen. Zeig mir etwas anderes!"
+ }
+}

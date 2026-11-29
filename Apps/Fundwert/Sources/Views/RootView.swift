@@ -122,6 +122,13 @@ enum ScreenshotSupport {
     static var furnitureShot: Bool { UserDefaults.standard.bool(forKey: "furnitureShot") }
 
     /// Zwei Beispiel-Möbel aus `DemoPiece.json` (erfundene Stücke, keine echten Hersteller).
+    /// Freies Beispielfoto (gemeinfrei, Herkunft in Resources/DemoPhotos/LIZENZEN.md).
+    static func demoPhoto(_ name: String) -> Data? {
+        let url = Bundle.main.url(forResource: name, withExtension: "jpg")
+            ?? Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "DemoPhotos")
+        return url.flatMap { try? Data(contentsOf: $0) }
+    }
+
     static func seedPieces(context: ModelContext) {
         guard UserDefaults.standard.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<Piece>())) ?? 0) == 0,
@@ -133,7 +140,7 @@ enum ScreenshotSupport {
         context.insert(first)
         var chair = demo
         chair.piece.title = T("mw.seed.chair")
-        let second = Piece(analysis: chair, photo: nil, photoCount: 1)
+        let second = Piece(analysis: chair, photo: demoPhoto("demo-stuhl"), photoCount: 1)
         second.decision = .refresh
         second.createdAt = Calendar.current.date(byAdding: .day, value: -4, to: .now) ?? .now
         context.insert(second)
@@ -151,9 +158,14 @@ enum ScreenshotSupport {
             var analysis = demo
             analysis.object.title = sample.title
             analysis.object.category = sample.category
+            // Beispiele erben sonst die Meissen-Marke der Demo; ohne Beleg keine Marke und kein Hersteller.
+            analysis.object.maker = ""
+            analysis.object.style = ""
+            analysis.marks = []
+            analysis.alternatives = []
             analysis.period = Period(label: sample.period, yearFrom: sample.from, yearTo: sample.to, confidence: "medium")
             analysis.value = PriceEstimate(low: sample.low, typical: sample.typical, high: sample.high, currency: demo.value.currency)
-            let find = Find(analysis: analysis, photo: nil, askingPrice: sample.asking)
+            let find = Find(analysis: analysis, photo: sample.photo.flatMap(demoPhoto), askingPrice: sample.asking)
             find.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3, to: .now) ?? .now
             find.paidPrice = sample.paid
             find.inCollection = sample.asking <= 0 || sample.paid > 0
@@ -186,12 +198,14 @@ private struct Sample {
     var paid: Double = 0
     var checked: Int = 0
     var decision: FindDecision? = nil
+    /// Freies Beispielfoto aus Resources/DemoPhotos (nur Demo und Bildschirmfotos), siehe LIZENZEN.md dort.
+    var photo: String? = nil
 
     static let all: [Sample] = [
-        Sample(title: T("sample.1"), category: "porcelain_ceramics", period: T("sample.1.p"), from: 1880, to: 1900, low: 180, typical: 260, high: 380, checked: 3),
+        Sample(title: T("sample.1"), category: "porcelain_ceramics", period: T("sample.1.p"), from: 1870, to: 1900, low: 150, typical: 250, high: 400, checked: 3, photo: "demo-vase"),
         Sample(title: T("sample.2"), category: "furniture", period: T("sample.2.p"), from: 1825, to: 1840, low: 220, typical: 320, high: 450, checked: 1),
         Sample(title: T("sample.3"), category: "silver_metal", period: T("sample.3.p"), from: 1900, to: 1910, low: 300, typical: 420, high: 600, checked: 4, decision: .insure),
-        Sample(title: T("sample.4"), category: "clock_watch", period: T("sample.4.p"), from: 1950, to: 1960, low: 40, typical: 70, high: 110, asking: 15, paid: 15),
+        Sample(title: T("sample.4"), category: "clock_watch", period: T("sample.4.p"), from: 1970, to: 1990, low: 15, typical: 25, high: 40, asking: 15, paid: 15, photo: "demo-uhr"),
         Sample(title: T("sample.5"), category: "print_graphic", period: T("sample.5.p"), from: 1915, to: 1925, low: 60, typical: 110, high: 180, checked: 2),
         Sample(title: T("sample.6"), category: "toy", period: T("sample.6.p"), from: 1950, to: 1959, low: 90, typical: 150, high: 240, asking: 25, paid: 25, checked: 1),
         Sample(title: T("sample.7"), category: "glass", period: T("sample.7.p"), from: 1890, to: 1910, low: 50, typical: 80, high: 140, asking: 60)

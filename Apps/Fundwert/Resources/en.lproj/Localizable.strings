@@ -255,14 +255,14 @@
 "profile.app" = "Fundwert";
 "profile.redo" = "Answer the questions again";
 "profile.independent" = "Fundwert is independent and not affiliated with auction houses, dealers or marketplaces. All values are estimates, not appraisals.";
-"sample.1" = "Meissen coffee pot, onion pattern";
-"sample.1.p" = "around 1890";
+"sample.1" = "Lidded vase in 18th-century style, porcelain with gilding";
+"sample.1.p" = "around 1880 to 1900";
 "sample.2" = "Biedermeier sewing box";
 "sample.2.p" = "around 1830";
 "sample.3" = "Art Nouveau silver candlesticks, pair";
 "sample.3.p" = "around 1905";
-"sample.4" = "Kienzle mantel clock";
-"sample.4.p" = "1950s";
+"sample.4" = "Hunter-case pocket watch with chain (quartz movement)";
+"sample.4.p" = "after 1970";
 "sample.5" = "Etching, harbour view, signed";
 "sample.5.p" = "around 1920";
 "sample.6" = "Teddy bear with button in ear";
@@ -653,7 +653,7 @@
 "mw.scan.tip.3" = "Nothing in front of it, doors closed";
 "mw.scan.title" = "Photograph your furniture";
 "mw.seed.cabinet" = "Oak cabinet";
-"mw.seed.chair" = "Wooden chair with rush seat";
+"mw.seed.chair" = "Bistro chair in bentwood style, metal with woven seat";
 "mw.seed.lamp" = "Brass table lamp";
 "mw.seed.table" = "Teak coffee table";
 "mw.step.again" = "Photograph it again";

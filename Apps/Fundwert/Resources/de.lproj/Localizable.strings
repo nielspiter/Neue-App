@@ -255,14 +255,14 @@
 "profile.app" = "Fundwert";
 "profile.redo" = "Fragen neu beantworten";
 "profile.independent" = "Fundwert ist unabhängig und nicht mit Auktionshäusern, Händlern oder Marktplätzen verbunden. Alle Werte sind Schätzungen, keine Gutachten.";
-"sample.1" = "Meissen Kaffeekanne, Zwiebelmuster";
-"sample.1.p" = "um 1890";
+"sample.1" = "Deckelvase im Stil des 18. Jahrhunderts, Porzellan mit Gold";
+"sample.1.p" = "um 1880 bis 1900";
 "sample.2" = "Biedermeier-Nähkästchen";
 "sample.2.p" = "um 1830";
 "sample.3" = "Jugendstil-Leuchter aus Silber, Paar";
 "sample.3.p" = "um 1905";
-"sample.4" = "Kienzle Tischuhr";
-"sample.4.p" = "1950er-Jahre";
+"sample.4" = "Taschenuhr mit Sprungdeckel und Kette (Quarzwerk)";
+"sample.4.p" = "nach 1970";
 "sample.5" = "Radierung, Hafenansicht, signiert";
 "sample.5.p" = "um 1920";
 "sample.6" = "Teddybär mit Knopf im Ohr";
@@ -653,7 +653,7 @@
 "mw.scan.tip.3" = "Nichts davor stellen, Türen geschlossen";
 "mw.scan.title" = "Möbelstück fotografieren";
 "mw.seed.cabinet" = "Eichen-Vertiko";
-"mw.seed.chair" = "Holzstuhl mit Binsengeflecht";
+"mw.seed.chair" = "Bistrostuhl im Bugholz-Stil, Metall mit Geflecht-Sitz";
 "mw.seed.lamp" = "Tischlampe aus Messing";
 "mw.seed.table" = "Couchtisch aus Teak";
 "mw.step.again" = "Neu fotografieren";
