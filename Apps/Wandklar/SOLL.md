@@ -35,6 +35,18 @@ Stand: Sammelzweig `6bd2b84d`, App-Code `eb665d14` (21:03 UTC), 12 Fotos von 21:
 5. Vergleich `5b`: Fotos füllen die Fläche nicht, rechtes Datum fehlt (gemeldet). Größte Schrift: nur der Kopf der Bezahlseite im Bild.
 6. Für den Inhaber vor dem Einreichen: Die Mängelanzeige mit Frist ist ein Vordruck mit rechtlicher Wirkung, die Schritte zum Entfernen sind Gesundheitsrat. Beides braucht einen sichtbaren Hinweis und eine kurze Rechtsprüfung.
 
+### Nachsehen zur zweiten Prüfung (2026-11-29, 23:00 UTC, Sammelzweig `90a77a06`, App-Code `6d40ebe4` von 21:35 UTC, Fotos von 22:04 UTC)
+
+**Geprüfte Punktzahl (F3.2): 74,5 von 100** (vorher 70,1) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,0 (24 von 32). Produkt 28 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** „Verdacht auf Schimmel“ im Befund, auf dem Foto-Schild, im Stellen-Kopf und im Betreff der Mängelanzeige; der Brief schreibt „vermutlich Schimmel“ und „kein Gutachten; eine fachliche Prüfung steht noch aus“. Flächen aus Fotos stehen nur noch als Größenklasse in Worten („etwa DIN-A4-groß“, „kleiner als eine Hand“), mit dem Satz „Aus Fotos ohne Maßstab zählt nur ein Wechsel der Größenklasse“. Der Vergleich füllt die Fläche und zeigt beide Daten. **A17 ist erfüllt** (`Tests/DataSheetTests.swift`: nur Beschreibung, Frage, Wohnform, Empfindlichkeit, Raum und vorige Größe).
+
+**Rest**
+1. Genauigkeit unverändert: letzter Lauf 3 von 8 mit Sperrfehler, seither nichts gemessen. Das ist der größte Abstand zu 85.
+2. Beispiel im Bad: Das rechte, neuere Foto zeigt deutlich mehr Schwarz als das linke, darunter steht „Wird kleiner“ (bekannt). Im Schlafzimmer wechseln drei gleiche Fotos von „postergroß“ zu „DIN-A4-groß“. So wirkt der Verlauf erfunden; die Beispiele müssen zum Urteil passen.
+3. „Wird kleiner“ in Grün neben „Bald handeln“ in Orange bleibt.
+4. Offen wie bisher: größte Schrift, alte Bilder von Profil und Fragebogen, Rechtsprüfung der Mängelanzeige durch den Inhaber.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Wandklar“.
 
 **Wichtig:** Für Wandklar gibt es noch **keine Bildschirmfotos** in `docs/screenshots/` (die Liste
