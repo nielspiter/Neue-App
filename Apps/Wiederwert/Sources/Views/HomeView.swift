@@ -150,9 +150,9 @@ struct ItemRow: View {
     private var priceText: String {
         let currency = item.analysis?.price.normalized.currency ?? "EUR"
         if item.stage.isSold { return Money.format(item.soldPrice, currency: currency) }
-        if item.askingPrice > 0 { return Money.format(item.askingPrice, currency: currency) }
-        guard let analysis = item.analysis else { return "" }
-        return "≈ " + Money.format(Selling.estimate(for: analysis, marketplace: item.marketplace).typical, currency: currency)
+        // Nr. 38: nur ein bestätigter Preis als einzelne Zahl, sonst die Spanne mit „etwa“.
+        if let entry = Selling.stackPrice(of: item) { return Money.format(entry.price, currency: currency) }
+        return Selling.orientationRangeText(of: item) ?? ""
     }
 }
 

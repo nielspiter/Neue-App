@@ -136,6 +136,10 @@ struct StackView: View {
                     Spacer()
                     Text(total).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
                 }
+                let openPrices = items.filter { !$0.stage.isSold && Selling.stackPrice(of: $0) == nil }.count
+                if openPrices > 0 {
+                    Text(T("stack.total.open", openPrices)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
             }
             // Ein einziger Weg zur Kamera: der Mittelknopf der Menüleiste. Nur der leere Stapel zeigt zusätzlich einen großen Knopf.
             if items.isEmpty {
@@ -175,6 +179,10 @@ private struct StackRow: View {
 
     private var subtitle: String {
         let status = Selling.stackStatus(of: item)
+        if Selling.priceUnconfirmed(item) {
+            let range = showPrice ? Selling.orientationRangeText(of: item) : nil
+            return [Selling.stackTitle(of: item), range].compactMap { $0 }.joined(separator: " · ")
+        }
         if status == .toCheck { return T("stack.row.check") }
         guard showPrice, let entry = Selling.stackPrice(of: item),
               let text = Selling.priceText(entry.price, confirmed: entry.confirmed, currency: item.analysis?.price.normalized.currency ?? "EUR")
