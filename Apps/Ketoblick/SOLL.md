@@ -44,6 +44,14 @@ Stand: Sammelzweig `f89b634`, App-Code `3f187f06` (29.11. 17:55 UTC, davor Nr.-3
 3. Größte Schrift: Das Foto der Bezahlseite zeigt nur den Kopf, der Kaufknopf ist nicht zu sehen. Auf „Heute“ liegt „Beschreiben statt fotografieren“ weiter an der Menüleiste (A19 teilweise).
 4. Offen wie bisher: Quelle mit Stand für die Tageswerte im Plan (kein neues Foto), Rechtsprüfung 18+ und strenge Ernährungsform durch den Inhaber.
 
+### Nachsehen zur zweiten Prüfung (2026-11-29, 19:10 UTC, Sammelzweig `431784b5`, App-Code `3b711640` von 18:19 UTC, Fotos von 18:36 UTC)
+
+**Geprüfte Punktzahl (F3.2): 80,5 von 100** (vorher 79,3) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 34,1 (29 von 34). Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Die Budget-Ampel im Ergebnis zeigt „49 bis 93 von 30 g netto“ und „≈ 143 % bis 263 %“. Die Ersparnis heißt „36 bis 54 g weniger“. Auf „Heute“ liegt der Knopf frei über der Menüleiste. Nr. 37 hält damit in Ergebnis, Heute, Woche und Export.
+
+**Rest:** In der Woche sind im Beispiel alle Balken hell, und nirgends steht, was hell bedeutet. Bitte eine kurze Zeile („hell = enthält Schätzungen“) und ein Beispiel mit beiden Arten. Sonst gilt die Liste der zweiten Prüfung: kein Freigabe-Lauf, Kaufknopf bei größter Schrift ohne Bild, Quelle im Plan, Rechtsprüfung.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Ketoblick“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 20 (Ordner `Ketoblick`,
 Proxy-ID `keto`, 18+).
