@@ -22,7 +22,7 @@ final class KetoblickTests: XCTestCase {
         XCTAssertEqual(swapped.netCarbs, 16, accuracy: 0.01)
         XCTAssertEqual(analysis.carbsSaved(applying: [0, 1], portion: 1), 53, accuracy: 0.01)
         let items = analysis.adjustedItems(applying: [0], portion: 1)
-        XCTAssertTrue(items.contains { $0.name == "Gegrillter Halloumi" })
+        XCTAssertTrue(items.contains { $0.name == "Halloumi, gegrillt" })
         XCTAssertFalse(items.contains { $0.name == "Falafel" })
     }
 
@@ -127,5 +127,31 @@ final class KetoblickTests: XCTestCase {
         let label = KetoAnalysis.range(netCarbs: 20, confidence: "medium", itemCount: 4, fromLabel: true)
         XCTAssertEqual(label.low, 19)
         XCTAssertEqual(label.high, 21)
+    }
+
+    /// Messlatte Nr. 37: Eine Schätzung erscheint in keiner Folgeansicht als sichere Zahl.
+    func testEstimateStaysUncertainDownstream() {
+        let estimate = KetoMeal(name: "Bowl", macros: KetoMacros(netCarbs: 20, fiber: 0, protein: 0, fat: 0, kcal: 80),
+                                confidence: "medium")
+        let label = KetoMeal(name: "Joghurt", macros: KetoMacros(netCarbs: 5, fiber: 0, protein: 0, fat: 0, kcal: 20),
+                             confidence: "label")
+        let manual = KetoMeal(name: "Kaffee", macros: KetoMacros(netCarbs: 1, fiber: 0, protein: 0, fat: 0, kcal: 4))
+        XCTAssertTrue(estimate.isEstimate)
+        XCTAssertFalse(label.isEstimate)
+        XCTAssertFalse(manual.isEstimate)
+        // Dieselbe Spanne wie im Ergebnis (mittel: ±20 %, mindestens 2 g).
+        XCTAssertEqual(estimate.netRange.low, 16)
+        XCTAssertEqual(estimate.netRange.high, 24)
+        let meals = [estimate, label, manual]
+        XCTAssertTrue(meals.containsEstimate)
+        XCTAssertFalse([label, manual].containsEstimate)
+        // Summe: Spanne über dieselbe Grundmenge wie die Tagessumme.
+        XCTAssertEqual(meals.netRange.low, 22)
+        XCTAssertEqual(meals.netRange.high, 30)
+        XCTAssertEqual(meals.totals.netCarbs, 26, accuracy: 0.01)
+        // Export: Spanne und Kennzeichen „Schätzung“ in der Zeile.
+        let csv = KetoExport.csv(meals: meals)
+        XCTAssertTrue(csv.contains(";\"Bowl\";20;16;24;yes;"))
+        XCTAssertTrue(csv.contains(";\"Joghurt\";5;5;5;no;"))
     }
 }
