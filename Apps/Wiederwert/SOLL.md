@@ -493,6 +493,9 @@ beide sind gelaufen. Darum gilt ab jetzt:
    Orientierung, noch nicht von dir bestätigt“ mit „Preis bestätigen“, im Stapel und in den Summen mit „ca.“. Erst Bestätigen oder
    Ändern macht ihn zum eigenen Preis. Belegbilder 4-ergebnis-orientierung und 4-ergebnis-nach-ebay (Zustand nach der Rückkehr:
    letzte Suche sichtbar, Preisfeld offen).
+   Übergabe mit unbestätigtem Orientierungspreis: Vorher kommt die Frage „30 € ist nur grobe Orientierung“ mit „Preis bestätigen
+   und übergeben“, „Preis ändern“ und „Abbrechen“ (Belegbild 4-ergebnis-frage-preis). Stapel: Zeile mit „ca.“, im Teil der
+   Hinweis mit „Preis bestätigen“ (Belegbilder 3-start, 3-stapel-teil-orientierung; Beispiel Lederschuhe).
 4. Die Angebotsprüfung urteilt nur gegen einen Vergleichspreis, den der Nutzer aus verkauften Artikeln einträgt. Ohne ihn gibt es
    kein Urteil, ob das Angebot teuer oder günstig ist. Dann zeigt sie nur die Rechnung (Gegenangebot etwa 15 % darunter) und die
    Fragen an den Verkäufer. Ältere Prüfungen ohne Vergleichspreis zeigen im Verlauf kein Urteil mehr.

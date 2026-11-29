@@ -19,6 +19,8 @@ struct StackView: View {
     }
     private var groups: [StackGroup] { Selling.stack(filtered) }
     private var stale: [ClosetItem] { items.filter { Selling.staleSuggestion(of: $0) != nil } }
+    @State private var shotItem: ClosetItem?
+
     private func count(_ status: StackStatus) -> Int { items.filter { Selling.stackStatus(of: $0) == status }.count }
 
     var body: some View {
@@ -69,6 +71,13 @@ struct StackView: View {
             }
             .screenBackground()
             .navigationTitle(T("stack.title"))
+            // Nur für Belegbilder (`-shotStackItem YES`): das erste Teil mit Orientierungspreis öffnen.
+            .navigationDestination(item: $shotItem) { StackItemView(item: $0) }
+            .onAppear {
+                if UserDefaults.standard.bool(forKey: "shotStackItem"), shotItem == nil {
+                    shotItem = items.first { PriceOrigin(rawValue: $0.priceOrigin) == .orientation }
+                }
+            }
             .searchable(text: $search, prompt: T("stack.search"))
             .toolbar {
                 if !items.isEmpty {
@@ -250,6 +259,7 @@ struct StackItemView: View {
         }
         .screenBackground()
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.visible, for: .navigationBar)
         .onAppear {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: item.marketplace)
             if item.listingReadyAt != nil, let analysis = item.analysis {
