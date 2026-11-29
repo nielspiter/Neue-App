@@ -1,6 +1,6 @@
 /* Haltungscheck */
 "tab.train" = "Training";
-"tab.faults" = "Korrekturen";
+"tab.faults" = "Üben";
 "tab.progress" = "Verlauf";
 "tab.profile" = "Profil";
 "common.cancel" = "Abbrechen";
@@ -171,7 +171,7 @@
 "plan.building.2" = "Zielwinkel je Übung geladen";
 "plan.building.3" = "Wochenziel festgelegt";
 "plan.title" = "Dein 4-Wochen-Technikplan";
-"plan.subtitle" = "Stufe: %@. Saubere Technik bis %@.";
+"plan.subtitle" = "Stufe: %@. Dein 4-Wochen-Block läuft bis %@.";
 "plan.exercises" = "Übungen";
 "plan.drills" = "Korrekturen/Woche";
 "plan.weeks" = "Wochen";
@@ -324,7 +324,7 @@
 "video.finding.low" = "%@ unter dem Zielbereich";
 "video.finding.d" = "Geschätzt etwa %d–%d°, Ziel etwa %d–%d°.";
 "video.ai.title" = "Fehler mit Merksatz und Übung";
-"video.ai.body" = "Die Video-Messung zeigt Winkel, aber keine Ursachen wie runden Rücken oder einknickende Knie. Für die Fehlerliste mit Merksatz mach ein Foto. %@";
+"video.ai.body" = "Die Video-Messung zeigt Winkel, aber keine Ursachen wie runden Rücken oder einknickende Knie. Für die Fehlerliste mit Merksatz kann die KI das Standbild des entscheidenden Moments ansehen. %@";
 "video.privacy" = "Das Video wurde nur auf deinem iPhone ausgewertet und nirgends hingeschickt. Winkel aus einem Video sind Messungen aus 2D-Bildern, keine medizinischen Werte.";
 "video.summary" = "Video-Messung auf dem iPhone.";
 "detail.compare" = "Vorher und nachher";
@@ -377,3 +377,30 @@
 "depth.almost" = "knapp";
 "depth.no" = "nein";
 "picker.record" = "Video jetzt aufnehmen (bis 20 s)";
+"export.date" = "Datum";
+"export.exercise" = "Übung";
+"export.source" = "Weg";
+"export.faults" = "Fehlerbilder";
+"export.anglesInside" = "Winkel im Ziel";
+"export.load" = "Gewicht/Wdh.";
+"export.note" = "Notiz";
+"export.video" = "Video";
+"export.photo" = "Foto";
+"share.cue" = "Für den nächsten Satz: %@";
+"share.footer" = "Erstellt mit Haltungscheck. Einschätzung für einen Moment, keine medizinische Beratung.";
+"result.speak" = "Merksatz vorlesen";
+"result.share" = "Ergebnis teilen";
+"result.otherExercise.change" = "Andere Übung";
+"profile.export" = "Verlauf als Tabelle teilen";
+"profile.export.empty" = "Noch keine Aufnahmen zum Exportieren";
+"profile.export.header" = "Deine Daten";
+"profile.export.footer" = "Alle Aufnahmen mit Datum, Fehlerbildern, Gewicht und Notizen als Tabelle (CSV). Immer gratis, auch ohne Abo.";
+"diary.edit" = "Notiz bearbeiten";
+"diary.load" = "Gewicht oder Wiederholungen";
+"diary.load.placeholder" = "z. B. 60 kg × 5";
+"diary.note" = "Notiz";
+"diary.note.placeholder" = "Wie hat es sich angefühlt?";
+"diary.footer" = "Bleibt auf deinem iPhone und wird nie an die KI geschickt.";
+"video.analyzeStill" = "KI-Fehlerliste für dieses Standbild";
+"result.ask.placeholder" = "Frage zum Ergebnis, z. B. „Warum ist das wichtig?“";
+"result.ask.send" = "Frage senden";

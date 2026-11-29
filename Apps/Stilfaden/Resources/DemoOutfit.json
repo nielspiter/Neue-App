@@ -1,1 +1,123 @@
-{"is_clothing":true,"items":[{"name":"Camel-Wollmantel","category":"outerwear","color_name":"Camel","color_hex":"#B98A5E","pattern":"plain","material":"","formality":4,"warmth":"warm","occasions":["work","date"],"confidence":"sure","owned_match":""},{"name":"Cremefarbener Rollkragenpullover","category":"top","color_name":"Creme","color_hex":"#EFE6D6","pattern":"plain","material":"","formality":3,"warmth":"medium","occasions":["work","casual","date"],"confidence":"sure","owned_match":""},{"name":"Dunkle Straight-Jeans","category":"bottom","color_name":"Dunkelblau","color_hex":"#1F2A44","pattern":"plain","material":"","formality":2,"warmth":"medium","occasions":["casual","date","outdoor"],"confidence":"sure","owned_match":"Dunkle Straight-Jeans"},{"name":"Weiße Leder-Sneaker","category":"shoes","color_name":"Weiß","color_hex":"#F2F2F0","pattern":"plain","material":"","formality":2,"warmth":"medium","occasions":["casual","work"],"confidence":"medium","owned_match":""}],"detected_occasion":"casual","rating":{"verdict":"Ruhig, warm und stimmig","colors":"strong","coherence":"good","occasion_match":"good","colors_why":"Camel, Creme und Dunkelblau gehören zur selben ruhigen Farbfamilie.","coherence_why":"Mantel und Rollkragen sind schick, Jeans und Sneaker lässig: das passt, wirkt aber eher Wochenende.","occasion_why":"Für den Alltag ideal; für das Büro fehlt nur ein feinerer Schuh.","confidence":"high","summary":"Erdtöne mit Dunkelblau wirken ruhig und hochwertig. Die Sneaker halten den Look locker, für die Arbeit wäre ein Lederschuh noch runder."},"strengths":["Camel, Creme und Dunkelblau sind eine klassische, ruhige Farbfamilie.","Der Mantel gibt dem lässigen Unterteil Struktur.","Glatte Stoffe ohne Muster lassen sich leicht neu kombinieren."],"improvements":[{"tip":"Für Büro oder Abendessen den Schuh aufwerten.","swap_from":"Weiße Leder-Sneaker","swap_to":"Braune Loafer"},{"tip":"Ein Farbakzent am Hals bringt Leben in die ruhigen Töne.","swap_from":"","swap_to":"Senfgelber Schal"}],"pairings":[{"owned_piece":"Camel-Stoffhose","idea":"Mit dem Rollkragen Ton in Ton: wirkt im Büro sehr gepflegt."},{"owned_piece":"Schwarzes Midikleid","idea":"Den Camel-Mantel darüber: schlicht und abendtauglich."},{"owned_piece":"Gestreiftes Langarmshirt","idea":"Mit Jeans und Sneakern für das Wochenende."}],"care_tip":"Wollmäntel nach dem Tragen auslüften und nur selten reinigen lassen.","note":""}
+{
+  "is_clothing": true,
+  "items": [
+    {
+      "name": "Camel-Wollmantel",
+      "category": "outerwear",
+      "color_name": "Camel",
+      "color_hex": "#B98A5E",
+      "pattern": "plain",
+      "material": "",
+      "formality": 4,
+      "warmth": "warm",
+      "occasions": [
+        "work",
+        "date"
+      ],
+      "confidence": "sure",
+      "owned_match": ""
+    },
+    {
+      "name": "Cremefarbener Rollkragenpullover",
+      "category": "top",
+      "color_name": "Creme",
+      "color_hex": "#EFE6D6",
+      "pattern": "plain",
+      "material": "",
+      "formality": 3,
+      "warmth": "medium",
+      "occasions": [
+        "work",
+        "casual",
+        "date"
+      ],
+      "confidence": "sure",
+      "owned_match": ""
+    },
+    {
+      "name": "Dunkle Straight-Jeans",
+      "category": "bottom",
+      "color_name": "Dunkelblau",
+      "color_hex": "#1F2A44",
+      "pattern": "plain",
+      "material": "",
+      "formality": 2,
+      "warmth": "medium",
+      "occasions": [
+        "casual",
+        "date",
+        "outdoor"
+      ],
+      "confidence": "sure",
+      "owned_match": "Dunkle Straight-Jeans"
+    },
+    {
+      "name": "Weiße Leder-Sneaker",
+      "category": "shoes",
+      "color_name": "Weiß",
+      "color_hex": "#F2F2F0",
+      "pattern": "plain",
+      "material": "",
+      "formality": 2,
+      "warmth": "medium",
+      "occasions": [
+        "casual",
+        "work"
+      ],
+      "confidence": "medium",
+      "owned_match": ""
+    }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+    "verdict": "Ruhig, warm und stimmig",
+    "colors": "strong",
+    "coherence": "good",
+    "occasion_match": "good",
+    "colors_why": "Camel, Creme und Dunkelblau gehören zur selben ruhigen Farbfamilie.",
+    "coherence_why": "Mantel und Rollkragen sind schick, Jeans und Sneaker lässig: das passt, wirkt aber eher Wochenende.",
+    "occasion_why": "Für den Alltag ideal; für das Büro fehlt nur ein feinerer Schuh.",
+    "confidence": "high",
+    "summary": "Erdtöne mit Dunkelblau wirken ruhig und hochwertig. Die Sneaker halten den Look locker, für die Arbeit wäre ein Lederschuh noch runder."
+  },
+  "strengths": [
+    "Camel, Creme und Dunkelblau sind eine klassische, ruhige Farbfamilie.",
+    "Der Mantel gibt dem lässigen Unterteil Struktur.",
+    "Glatte Stoffe ohne Muster lassen sich leicht neu kombinieren."
+  ],
+  "improvements": [
+    {
+      "tip": "Für Büro oder Abendessen den Schuh aufwerten.",
+      "swap_from": "Weiße Leder-Sneaker",
+      "swap_to": "Braune Loafer"
+    },
+    {
+      "tip": "Ein Farbakzent am Hals bringt Leben in die ruhigen Töne.",
+      "swap_from": "",
+      "swap_to": "Senfgelber Schal"
+    }
+  ],
+  "pairings": [
+    {
+      "owned_piece": "Camel-Stoffhose",
+      "idea": "Mit dem Rollkragen Ton in Ton: wirkt im Büro sehr gepflegt."
+    },
+    {
+      "owned_piece": "Schwarzes Midikleid",
+      "idea": "Den Camel-Mantel darüber: schlicht und abendtauglich."
+    },
+    {
+      "owned_piece": "Gestreiftes Langarmshirt",
+      "idea": "Mit Jeans und Sneakern für das Wochenende."
+    }
+  ],
+  "care_tip": "Wollmäntel nach dem Tragen auslüften und nur selten reinigen lassen.",
+  "note": "",
+  "buy_check": {
+    "verdict": "not_asked",
+    "combines_with": [],
+    "similar_owned": [],
+    "why": ""
+  },
+  "answer": ""
+}

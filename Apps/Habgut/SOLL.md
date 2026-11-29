@@ -103,10 +103,18 @@ Versicherungssumme und fragt nichts doppelt. Übergabe mit einem Tipper: PDF, Ta
 | Filter: ohne Beleg, Wertsachen, ohne Wert, Garantie (Home Contents) | Räume → Filter-Knopf | gebaut (Runde 3) |
 | Garantie-Erinnerung (Home Contents, ArchiveShelf, Stash) | 30 Tage vorher Mitteilung; Übersicht „Garantie endet bald“ | gebaut (Runde 3) |
 | Auswertung nach Warengruppe | Übersicht „Wo der Wert steckt“ | gebaut (Runde 3) |
-| Mehrere Fotos je Gegenstand (Home Contents, Retinelle) | – | fehlt (braucht Datenmodell-Erweiterung, nächste Runde) |
+| Mehrere Fotos je Gegenstand (Home Contents, Retinelle) | Eintrag → „Weitere Fotos“, in Sicherung und PDF | gebaut (Runde 5, Bau ausstehend) |
+| Schnell-Aufnahme: Kamera bleibt offen, jeder Auslöser ein Gegenstand (Home Contents) | Raumdetail → „Serienaufnahme“ | gebaut (Runde 4) |
+| Gegenstand-Seite mit Blättern, Garantie „abgelaufen“, Duplizieren, Einzelbericht (Home Contents) | Pfeile unten, PDF je Gegenstand | gebaut (Runde 4) |
+| Automatische Sicherung (Retinelle) | still beim Verlassen der App in den App-Ordner (Dateien-App) | gebaut (Runde 4); außer Haus nur per Datei |
+| Bericht einstellbar: nach Warengruppe oder Wert, Bildgröße (Retinelle, Home Contents) | Versicherung → PDF: ordnen nach Raum, Warengruppe, Wert; große Fotos, alle Fotos, Belege | gebaut (Runde 5, Bau ausstehend) |
+| Abgleich über eigene iCloud (Home Contents) | – | fehlt (bewusst später: Datei weitergeben reicht zuerst) |
+| Eigene Felder, Raster-Ansicht (Retinelle) | – | fehlt |
+| Mehrere Wohnungen (Home Contents) | – | bewusst weggelassen (ein Haushalt) |
+| Verleih, Wartung (Retinelle, Under My Roof) | – | bewusst weggelassen |
 | Ohne Konto, Sperre (additem.to, Retinelle) | Face ID im Profil | gebaut |
 | Grenzen vorab sichtbar, Export immer frei (additem.to) | Plan-Seite und Bezahlseite | gebaut |
-| Preis passend zu seltener Nutzung (Home Contents einmalig) | 7 Tage gratis, dann Abo (Entscheidung des Inhabers) | Einmalkauf offen |
+| Preis passend zu seltener Nutzung (Home Contents einmalig) | 7 Tage gratis, dann Abo: 35,99 €/Jahr, 4,99 €/Monat (10 % unter Retinelle/Under My Roof); Export immer frei | entschieden (Niels 28.11.) |
 
 **Weggelassene Nachteile:** Datenverlust bei Update oder Gerätewechsel (versioniertes Format, Test); Grenze erst nach
 der Arbeit (Export immer frei); Monats-Druck (kein Wochenabo); Namen nicht änderbar (alles änderbar); unübersichtliche
@@ -209,7 +217,7 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 - **„Alles lokal“ stimmt so nicht und reicht auch nicht.** Erstens geht das Raumfoto zur Auswertung an den KI-Dienst (Satz nach A17). Zweitens nützt die Liste nichts, wenn das Handy mit verbrennt. Vorschlag: Die App speichert nichts auf eigenen Servern, bietet aber aktiv eine Sicherungsdatei an, die der Nutzer selbst ablegt (P6), und erinnert daran.
 - **„Unterversicherungs-Check“ braucht Zahlen, die nicht für jeden Vertrag gelten.** Belegt sind nur Faustwerte (650 € je Quadratmeter „oft üblich“, Wertsachen „oft“ 20 %). Vorschlag: als Hinweis mit Quelle und „im eigenen Vertrag prüfen“, nie als Urteil „du bist unterversichert“.
 - **Im Steckbrief fehlen:** Sperre per Face ID, Sicherung, Schadensfall-Modus, Seriennummer, Kaufdatum und Kaufpreis. Alle stehen oben als Pflicht oder Vorsprung.
-- **Abo oder Einmalkauf?** Hausrat erfasst man einmal und pflegt selten. Die beliebten Handarbeits-Apps kosten einmalig. Ein Dauerabo für eine einmalige Arbeit ist ein bekannter Ärger (Bericht 00, Fehler 11). Vorschlag an den Inhaber-Strang: Einmalkauf oder Jahrespreis prüfen; das ist eine Geldfrage und hier nicht entschieden.
+- **Abo oder Einmalkauf?** Hausrat erfasst man einmal und pflegt selten. Die beliebten Handarbeits-Apps kosten einmalig. Ein Dauerabo für eine einmalige Arbeit ist ein bekannter Ärger (Bericht 00, Fehler 11). Entschieden (Niels 28.11.): 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz; kein Einmalkauf.
 - **Vorläufig, wird nachrecherchiert:** die neuen KI-Inventar-Apps und die deutschen Inventar-Apps (Mein Inventar, InventarCheck und andere); Encircle und Bevel sind nur aus Vergleichsartikeln belegt.
 
 ## 10. Punktzahl
@@ -267,12 +275,15 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 
 ## 11. Nächste Runde (Reihenfolge)
 
-1. CI grün für Runde 2, Bildschirmfotos prüfen (Plan ohne Faustregel, Versicherung ohne Urteil).
-2. Freigabe-Lauf mit Testfotos (Sperrfehler 1–5), sobald OpenAI-Läufe freigegeben sind.
-3. Mehrere Fotos je Gegenstand (Vorlagen-Blatt, fehlt); ZIP mit Originalfotos.
-4. Profil: Abschnitt „Abo“ mit Kündigen (Gegenprüfung), A2 Preis früh, sobald der Preis feststeht.
-5. A11/B5.2: „Neu schätzen“ für einen Eintrag nach Marken-Änderung (braucht Text-Modus im Kern).
-6. Sicherung einmal auf zwei echten iPhones einlesen (TestFlight).
+Habgut gehört zur Familie mit Champion **Wiederwert** (Entscheidung des Inhabers 28.11.). Nach dem Bau von Runde 5 nur
+noch Soll, Vorlagen-Blatt, Rezept-Qualität und Fehler; keine großen Umbauten an Sammlung, Verlauf oder Sicherung,
+die später der Familien-Baustein ersetzt.
+
+1. Bau-Lauf Runde 5, sobald das Mac-Signal kommt (nach Wiederwert, Rotstift, GainPlate); Bildschirmfotos prüfen.
+2. Beispiel-Einträge mit echten Fotos (selbst erzeugt oder frei nutzbar) statt gezeichneter Symbole (Muster aus der Wiederwert-Prüfung).
+3. Schwebender Knopf im Raum ausgeblendet (`.hidesShellScanButton()`), mit Runde 5 gebaut.
+4. Rezept-Qualität: Freigabe-Lauf mit Testfotos (Sperrfehler 1–5) und Direktvergleich mit ChatGPT (Nr. 24), sobald OpenAI-Läufe freigegeben sind.
+5. Profil: Abschnitt „Abo“ mit Kündigen (Gegenprüfung).
 
 ## 12. Verlauf der Runden
 
@@ -281,4 +292,6 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 1 | 2026-11-28 | 80 (nur Code) | Erste Fassung gebaut: alle Pflicht- und Vorsprungpunkte angelegt |
 | 2 | 2026-11-28 | offen | Beweis „zweites Gerät“ als Test; kein Urteil über die Versicherungssumme, keine pauschale Frist, Faustregel und Wohnfläche gestrichen; heutiger Wert, Kaufpreis und Beleg getrennt; Wertsachen nach Art; Einlesen bringt Berichtigungen mit |
+| 5 | 2026-11-28 | offen | Mehrere Fotos je Gegenstand (auch in Sicherung und PDF), Bericht einstellbar; Bau erst nach Wiederwert (Vorgabe Mac-Reihenfolge). Abdeckung etwa 85 % |
+| 4 | 2026-11-28 | offen | Serienaufnahme, Blättern, Duplizieren, Einzel-PDF, stille Sicherung; Übersicht hing (Schrift-Verkleinerung im Summenblock), behoben. Abdeckung Vorlagen-Blatt etwa 75 % |
 | 3 | 2026-11-28 | offen | Vorlagen-Blatt; Suche und Filter über alle Gegenstände, Garantie-Erinnerung und „Garantie endet bald“, Auswertung nach Warengruppe, Händler aus dem Beleg |

@@ -8,85 +8,89 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Koga Rennrad",
-   "brand": "Koga",
-   "category": "Rennrad",
+   "title": "Fahrrad",
+   "brand": "",
+   "category": "Fahrrad",
    "size": "",
    "color": "silber/schwarz",
-   "material": "vermutlich Aluminium und Carbon",
+   "material": "vermutlich Metall, Gummi",
    "audience": "unisex"
   },
   "brand_confidence": "low",
-  "brand_clues": [
-   "Rahmenaufkleber mit der Aufschrift \"KOGA\" am Unterrohr/oben am Rahmenbereich",
-   "sportliches Rennrad-Setup mit Dropbar und schmalen Reifen"
-  ],
+  "item_group": "other",
+  "price_class": "no_name",
+  "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Koga-Rennräder sind gefragt; der sichtbare Zustand wirkt gebraucht mit normalen Gebrauchsspuren, was den Preis etwas drückt.",
+  "price_reason": "Ein gebrauchtes Fahrrad ohne erkennbare Marke liegt je nach Zustand und Ausstattung meist im unteren zweistelligen bis niedrigen dreistelligen Bereich.",
+  "evidence": {
+   "kind": "Form und Räder",
+   "brand": "",
+   "size": "",
+   "material": "Rahmen und Reifen sichtbar"
+  },
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Gebrauchsspuren am Rahmen",
-    "unbekannte Wartung/Zustand der Verschleißteile",
-    "kein genauer Modell- oder Größennachweis erkennbar"
+    "Gebrauchsspuren am Rahmen",
+    "Verschmutzung/Staub sichtbar"
    ],
-   "summary": "Wirkt insgesamt fahrbereit, aber nur der sichtbare Zustand kann beurteilt werden."
+   "summary": "Der Zustand wirkt gebraucht, aber insgesamt ordentlich; die Funktion wurde auf dem Foto nicht getestet."
   },
   "price": {
-   "low": 500,
-   "typical": 650,
-   "high": 800,
+   "low": 80,
+   "typical": 140,
+   "high": 220,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 450,
-    "typical": 600,
-    "high": 750,
+    "low": 70,
+    "typical": 120,
+    "high": 180,
     "sell_days": 30,
-    "note": "Für Fahrräder weniger passend, aber bei Privatverkauf noch möglich."
+    "note": "Für Fahrräder weniger passend, eher für kleinere Teile oder Zubehör."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 500,
-    "typical": 650,
-    "high": 800,
+    "low": 80,
+    "typical": 140,
+    "high": 220,
     "sell_days": 14,
-    "note": "Lokaler Verkauf passt bei Rädern am besten, Abholung ist praktisch."
+    "note": "Lokale Abholung passt gut für ein Fahrrad und erleichtert den Verkauf."
    },
    {
     "marketplace": "ebay",
-    "low": 450,
-    "typical": 600,
-    "high": 750,
-    "sell_days": 35,
-    "note": "Geeignet für Sammler und überregionale Käufer, aber Versand ist aufwändiger."
+    "low": 90,
+    "typical": 150,
+    "high": 240,
+    "sell_days": 21,
+    "note": "Geeignet, wenn Marke, Modell und Zustand gut beschrieben sind."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Koga Rennrad silber/schwarz",
-   "description": "Verkaufe ein Rennrad von Koga in silber/schwarz.\nDer Zustand ist gebraucht mit sichtbaren Gebrauchsspuren am Rahmen.\nZum technischen Zustand, zur Größe und zu den Verschleißteilen kann ich aus dem Foto keine sicheren Angaben machen.\nPrivatverkauf.",
+   "title": "Fahrrad silber/schwarz",
+   "description": "Verkaufe ein gebrauchtes Fahrrad in silber/schwarz. Der Zustand ist insgesamt ordentlich, mit sichtbaren Gebrauchsspuren und etwas Verschmutzung. Die Funktion wurde auf dem Foto nicht getestet. Privatverkauf.",
    "hashtags": [
-    "Koga",
-    "Rennrad",
     "Fahrrad",
-    "Racebike",
-    "VintageBike"
+    "gebraucht",
+    "Citybike",
+    "Kleinanzeigen",
+    "Rad"
    ]
   },
   "tips": [
-   "Rahmen, Antrieb und Reifen gründlich reinigen und gut fotografieren.",
-   "Marke, Rahmengröße und Schaltung in der Anzeige ergänzen, wenn bekannt.",
-   "Am besten mit Abholung anbieten, das erhöht die Verkaufschancen."
+   "Rahmen, Antrieb und Reifen sauber fotografieren.",
+   "Marke, Schaltung und Bremsen nennen, falls bekannt.",
+   "Vor dem Verkauf reinigen und Luft aufpumpen."
   ],
-  "search_query": "Koga Rennrad",
-  "note": "Marke nur schwach erkennbar; der genaue Modell- und technische Zustand ist aus dem Foto nicht sicher."
+  "search_query": "gebrauchtes Fahrrad",
+  "note": "Marke und Ausstattung sind auf dem Foto nicht erkennbar, daher nur eine grobe Schätzung."
  }
 }

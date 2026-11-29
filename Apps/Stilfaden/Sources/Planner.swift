@@ -288,3 +288,39 @@ struct StarterPiece: Hashable, Identifiable {
         StarterPiece(key: "starter.dress", category: .dress, colorKey: "shade.black", hex: "#1B1B1D", formality: 4, warmth: .light, occasions: [.date, .festive])
     ]
 }
+
+/// Reise packen: für jeden Tag eine Kombi aus dem eigenen Schrank, mit möglichst wenigen Teilen im Koffer.
+enum TripPlanner {
+    struct Plan: Equatable {
+        let days: [OutfitSuggestion]
+        let pieces: [PlannerPiece]
+    }
+
+    static func plan(from all: [PlannerPiece], days: Int, occasions: [Occasion], weather: Weather) -> Plan {
+        let wanted = occasions.isEmpty ? [Occasion.casual] : occasions
+        // Für die Reise zählt nicht, was zuletzt getragen wurde.
+        let fresh = all.map {
+            PlannerPiece(id: $0.id, category: $0.category, hex: $0.hex, formality: $0.formality, warmth: $0.warmth,
+                         occasions: $0.occasions, wearCount: $0.wearCount, lastWorn: nil, addedAt: $0.addedAt)
+        }
+        var packed: [PlannerPiece] = []
+        var chosen: [OutfitSuggestion] = []
+        for day in 0..<max(days, 0) {
+            let occasion = wanted[day % wanted.count]
+            let options = OutfitPlanner.suggest(from: fresh, occasion: occasion, weather: weather, limit: 8)
+            guard !options.isEmpty else { break }
+            let previousMains = Set((chosen.last?.pieces ?? []).filter { [.top, .dress].contains($0.category) }.map(\.id))
+            let packedIDs = Set(packed.map(\.id))
+            let best = options.max { value($0, packedIDs, previousMains) < value($1, packedIDs, previousMains) }!
+            chosen.append(best)
+            for piece in best.pieces where !packed.contains(where: { $0.id == piece.id }) { packed.append(piece) }
+        }
+        return Plan(days: chosen, pieces: packed)
+    }
+
+    private static func value(_ s: OutfitSuggestion, _ packed: Set<UUID>, _ previousMains: Set<UUID>) -> Double {
+        let reuse = Double(s.pieces.filter { packed.contains($0.id) }.count) / Double(max(s.pieces.count, 1))
+        let repeatsTop = s.pieces.contains { previousMains.contains($0.id) }
+        return s.score + 0.2 * reuse - (repeatsTop ? 0.35 : 0)
+    }
+}

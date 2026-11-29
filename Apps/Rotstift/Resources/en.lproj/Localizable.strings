@@ -10,10 +10,10 @@
 
 /* Fragebogen */
 "q.welcome.title" = "A second pair of eyes";
-"q.welcome.sub" = "Take a photo of homework, a test, an essay or a sentence in any language. Rotstift checks it with you, you decide.";
+"q.welcome.sub" = "Photo of homework, a test or a sentence in any language: Rotstift finds every mistake, you decide.";
 "q.welcome.b1" = "Maths, languages and more: every mistake marked, fixed and explained";
 "q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
-"q.welcome.b3" = "No names needed. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your folder stays on your iPhone.";
+"q.welcome.b3" = "3 free checks, no account. Before any photo is sent, Rotstift asks you and says where it goes.";
 "q.role.title" = "Who is correcting?";
 "q.role.sub" = "This sets the tone and the explanations.";
 "q.role.parent" = "I'm a parent";
@@ -35,7 +35,7 @@
 /* Kamera */
 "scan.title" = "Photograph the work";
 "scan.tip.1" = "Whole page straight from above, in good light";
-"scan.tip.2" = "Cover the name first: Rotstift doesn't need it";
+"scan.tip.2" = "Rotstift blacks out name and class before sending; you see a preview first";
 "scan.tip.3" = "Several pages? Just keep taking photos";
 "scan.describe" = "Optional: a note, e.g. \"only tasks 2 to 5\"";
 "scan.page.2" = "Page 2";
@@ -175,7 +175,7 @@
 "home.how.2.d" = "Points, suggested grade and explanations for the child.";
 "home.how.3" = "Follow up";
 "home.how.3.d" = "Discuss, practise and repeat after a week.";
-"home.privacy" = "No names, no account. Photos are only sent for the analysis and never stored.";
+"home.privacy" = "No account, no names needed. Photos go to the AI service only for the check; Rotstift keeps them nowhere but on your iPhone. Cover any names on the sheet first.";
 "next.label" = "Up next";
 "next.discuss" = "Look at the work together";
 "next.understand" = "Understand the mistakes";
@@ -271,6 +271,7 @@
 "hold.open.title" = "Feedback instead of a grade";
 "hold.open.body" = "For essays and free writing, Rotstift gives feedback but no grade. A person is best placed to grade such texts.";
 "hold.check.title" = "Check %d tasks first";
+"hold.check.title.one" = "Check 1 task first";
 "hold.check.body" = "The handwriting was hard to read here, or the marking is a judgement call. Tap the highlighted tasks, check the points and confirm. Then you get a suggested grade.";
 "hold.points.title" = "Points are estimated";
 "hold.points.body" = "No points were printed on the sheet. Check the points for each task, then Rotstift calculates a suggested grade.";
@@ -337,3 +338,6 @@
 "ask.suggest.rule" = "Explain the rule for \"%@\"";
 "ask.suggest.simpler" = "Explain it more simply, for a child";
 "ask.suggest.similar" = "Give me three similar exercises";
+
+"shot.ask.question" = "Why is it \"went\" and not \"go\"?";
+"sheet.preview.title" = "Correction sheet";
