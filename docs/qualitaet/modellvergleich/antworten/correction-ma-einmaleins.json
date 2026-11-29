@@ -1,0 +1,557 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "ma-einmaleins",
+  "synth": "ma-einmaleins",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 3"
+  },
+  "wahrheit": "6 Aufgaben, 2 falsch: 7 · 8 = 54 (richtig 56), 12 · 12 = 124 (richtig 144). Die übrigen 4 richtig."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 5.1,
+   "tokens": {
+    "input": 2388,
+    "output": 753,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0048,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Rechnen mit Grundrechenarten",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "7 · 8",
+      "student_answer": "54",
+      "correct_answer": "56",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "7 · 8 ist 56. Rechne z. B. 7 · 4 = 28 und dann noch einmal 28 dazu, dann kommst du auf 56.",
+      "note_adult": "Das Einmaleins-Ergebnis ist falsch berechnet."
+     },
+     {
+      "number": "b",
+      "question": "125 + 37",
+      "student_answer": "162",
+      "correct_answer": "162",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gerechnet! Du hast die richtige Summe gefunden.",
+      "note_adult": ""
+     },
+     {
+      "number": "c",
+      "question": "81 : 9",
+      "student_answer": "9",
+      "correct_answer": "9",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du kennst die passende Division.",
+      "note_adult": ""
+     },
+     {
+      "number": "d",
+      "question": "300 - 145",
+      "student_answer": "155",
+      "correct_answer": "155",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut! Die Subtraktion stimmt.",
+      "note_adult": ""
+     },
+     {
+      "number": "e",
+      "question": "12 · 12",
+      "student_answer": "124",
+      "correct_answer": "144",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "12 · 12 ist 144. Du kannst erst 12 · 10 = 120 und dann noch 12 + 12 = 24 rechnen; zusammen sind das 144.",
+      "note_adult": "Das Produkt wurde falsch berechnet; vermutlich Zahlendreher oder Rechenfehler."
+     },
+     {
+      "number": "f",
+      "question": "6 · 9",
+      "student_answer": "54",
+      "correct_answer": "54",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Prima! Das Ergebnis ist richtig.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kannst einfache Additionen und Subtraktionen sicher lösen.",
+     "Du kennst mehrere Einmaleinsaufgaben richtig.",
+     "Du kannst Divisionen mit passenden Zahlen gut rechnen."
+    ],
+    "practice_focus": [
+     "Einmaleins-Aufgaben sorgfältig nachrechnen.",
+     "Produkte mit Zehner- und Einerteilen zerlegen.",
+     "Beim Rechnen Zahlen noch einmal kontrollieren."
+    ],
+    "practice": [
+     {
+      "question": "8 · 7",
+      "hint": "Denk an die Tauschaufgabe zu 7 · 8.",
+      "answer": "56"
+     },
+     {
+      "question": "11 · 12",
+      "hint": "Rechne 11 · 10 und dann noch 11 dazu.",
+      "answer": "132"
+     },
+     {
+      "question": "96 - 58",
+      "hint": "Ziehe erst die Einer, dann die Zehner ab.",
+      "answer": "38"
+     }
+    ],
+    "summary_child": "Du hast schon viele Aufgaben richtig gelöst. Mit etwas mehr Kontrolle bei den Malaufgaben klappt es noch sicherer.",
+    "summary_adult": "Die Grundrechenarten sind insgesamt gut angelegt, vor allem Addition, Subtraktion und einfache Divisionen. Auffällig sind Rechenfehler bei Einmaleinsaufgaben; hier hilft gezieltes Kontrollieren und Zerlegen der Produkte.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.8,
+   "tokens": {
+    "input": 3889,
+    "output": 793,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.006,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Grundrechenarten",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "a)",
+      "question": "7 · 8",
+      "student_answer": "7 · 8 = 54",
+      "correct_answer": "7 · 8 = 56",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Hier hast du dich verrechnet. 7 mal 8 ist 56, denn 7 dazu 8-mal ergibt 56.",
+      "note_adult": "Das Einmaleins wurde hier falsch berechnet."
+     },
+     {
+      "number": "b)",
+      "question": "125 + 37",
+      "student_answer": "125 + 37 = 162",
+      "correct_answer": "125 + 37 = 162",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gerechnet! Die Addition ist richtig.",
+      "note_adult": ""
+     },
+     {
+      "number": "c)",
+      "question": "81 : 9",
+      "student_answer": "81 : 9 = 9",
+      "correct_answer": "81 : 9 = 9",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du hast die Division gut gelöst.",
+      "note_adult": ""
+     },
+     {
+      "number": "d)",
+      "question": "300 - 145",
+      "student_answer": "300 - 145 = 155",
+      "correct_answer": "300 - 145 = 155",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Super, das Ergebnis stimmt genau.",
+      "note_adult": ""
+     },
+     {
+      "number": "e)",
+      "question": "12 · 12",
+      "student_answer": "12 · 12 = 124",
+      "correct_answer": "12 · 12 = 144",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Da ist ein Rechenfehler drin. 12 mal 12 ist 144, nicht 124.",
+      "note_adult": "Die Malaufgabe wurde falsch ausgerechnet."
+     },
+     {
+      "number": "f)",
+      "question": "6 · 9",
+      "student_answer": "6 · 9 = 54",
+      "correct_answer": "6 · 9 = 54",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut! Diese Malaufgabe ist richtig.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Addieren klappt schon sicher.",
+     "Einige Malaufgaben und die Division sind richtig gelöst.",
+     "Bei der Subtraktion wurde korrekt gerechnet."
+    ],
+    "practice_focus": [
+     "Einmaleins sorgfältig nachrechnen",
+     "Malaufgaben im Zehnerfeld üben",
+     "Ergebnisse am Ende noch einmal kontrollieren"
+    ],
+    "practice": [
+     {
+      "question": "8 · 7 = ?",
+      "hint": "Denk an die gleiche Aufgabe wie bei 7 · 8.",
+      "answer": "56"
+     },
+     {
+      "question": "11 · 12 = ?",
+      "hint": "Rechne 12 + 12 + 12 ... oder zerlege in 10 · 12 und 2 · 12.",
+      "answer": "132"
+     },
+     {
+      "question": "72 : 8 = ?",
+      "hint": "Welche Zahl mal 8 ergibt 72?",
+      "answer": "9"
+     }
+    ],
+    "summary_child": "Du hast schon mehrere Aufgaben richtig gelöst. Mit etwas mehr Kontrolle bei den Malaufgaben klappt es noch besser.",
+    "summary_adult": "Die Grundrechenarten sind größtenteils sicher, aber bei den Malaufgaben gibt es noch Rechenfehler. Besonders das kleine Einmaleins sollte weiter geübt und die Ergebnisse am Schluss noch einmal überprüft werden.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 13.5,
+   "tokens": {
+    "input": 3889,
+    "output": 1113,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0087,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Grundrechenarten",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "7 · 8",
+      "student_answer": "54",
+      "correct_answer": "56",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Fast! Du kannst 7 · 8 über 7 · 7 rechnen: 49 + 7 = 56.",
+      "note_adult": "Das Ergebnis der Einmaleinsaufgabe ist falsch; die Ursache ist nicht erkennbar."
+     },
+     {
+      "number": "b",
+      "question": "125 + 37",
+      "student_answer": "162",
+      "correct_answer": "162",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig, du hast die Zahlen gut addiert!",
+      "note_adult": ""
+     },
+     {
+      "number": "c",
+      "question": "81 : 9",
+      "student_answer": "9",
+      "correct_answer": "9",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Denn 9 · 9 = 81.",
+      "note_adult": ""
+     },
+     {
+      "number": "d",
+      "question": "300 − 145",
+      "student_answer": "155",
+      "correct_answer": "155",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gerechnet! 145 und 155 ergeben zusammen 300.",
+      "note_adult": ""
+     },
+     {
+      "number": "e",
+      "question": "12 · 12",
+      "student_answer": "124",
+      "correct_answer": "144",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Zerlege die Aufgabe: 12 · 10 = 120 und 12 · 2 = 24. Zusammen sind das 144.",
+      "note_adult": "Das Ergebnis der Multiplikation ist falsch; ein Rechenweg ist nicht zu sehen."
+     },
+     {
+      "number": "f",
+      "question": "6 · 9",
+      "student_answer": "54",
+      "correct_answer": "54",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig, du hast die Malaufgabe gut gelöst!",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Addition und Subtraktion im Zahlenraum bis 300",
+     "Division mit der Neunerreihe",
+     "Eine Malaufgabe der Neunerreihe lösen"
+    ],
+    "practice_focus": [
+     "Einmaleinsaufgaben sicher abrufen",
+     "Malaufgaben durch Zerlegen lösen"
+    ],
+    "practice": [
+     {
+      "question": "7 · 9 = ?",
+      "hint": "Rechne 7 · 10 und ziehe einmal 7 ab.",
+      "answer": "63"
+     },
+     {
+      "question": "8 · 8 = ?",
+      "hint": "Rechne 8 · 7 und zähle 8 dazu.",
+      "answer": "64"
+     },
+     {
+      "question": "12 · 11 = ?",
+      "hint": "Rechne 12 · 10 und zähle 12 dazu.",
+      "answer": "132"
+     }
+    ],
+    "summary_child": "Du hast schon viele Aufgaben richtig gelöst. Übe die Malaufgaben weiter und nutze dabei Aufgaben, die du schon kennst!",
+    "summary_adult": "Vier von sechs Aufgaben sind richtig gelöst. Bei zwei Multiplikationen sind die Ergebnisse falsch; die Rechenwege sind nicht sichtbar.",
+    "legibility": "good",
+    "note": "Auf dem Blatt sind keine Punkte vorgegeben; jede Aufgabe wurde mit einem Punkt bewertet."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 14.8,
+   "tokens": {
+    "input": 3987,
+    "output": 1184,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0729,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Addition, Subtraktion, Multiplikation und Division",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "7 · 8",
+      "student_answer": "54",
+      "correct_answer": "56",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Nutze die Nachbaraufgabe: 6 · 8 = 48. Für 7 · 8 zählst du noch 8 dazu und erhältst 56.",
+      "note_adult": "Das Ergebnis liegt um 2 unter dem richtigen Produkt."
+     },
+     {
+      "number": "b",
+      "question": "125 + 37",
+      "student_answer": "162",
+      "correct_answer": "162",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast auch über den Zehner hinweg richtig addiert: 125 + 30 = 155 und 155 + 7 = 162.",
+      "note_adult": ""
+     },
+     {
+      "number": "c",
+      "question": "81 : 9",
+      "student_answer": "9",
+      "correct_answer": "9",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast richtig geteilt. Die Malprobe passt: 9 · 9 = 81.",
+      "note_adult": ""
+     },
+     {
+      "number": "d",
+      "question": "300 − 145",
+      "student_answer": "155",
+      "correct_answer": "155",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast richtig subtrahiert. Mit der Plusprobe kannst du es prüfen: 155 + 145 = 300.",
+      "note_adult": ""
+     },
+     {
+      "number": "e",
+      "question": "12 · 12",
+      "student_answer": "124",
+      "correct_answer": "144",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Zerlege die erste 12 in 10 und 2. Zehn Zwölfer sind 120, zwei Zwölfer sind 24 – zusammen sind das 144.",
+      "note_adult": "Das Produkt ist um 20 zu klein; ein Rechenweg ist nicht angegeben."
+     },
+     {
+      "number": "f",
+      "question": "6 · 9",
+      "student_answer": "54",
+      "correct_answer": "54",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast die Aufgabe aus der Neunerreihe richtig gelöst: 6 · 9 = 54.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Addition mit Zehnerübergang",
+     "Subtraktion von einer vollen Hunderterzahl",
+     "Mal- und Geteiltaufgaben der Neunerreihe"
+    ],
+    "practice_focus": [
+     "Produkte der Achterreihe mit Nachbaraufgaben bestimmen",
+     "Bei Malaufgaben einen Faktor in Zehner und Einer zerlegen und die Teilergebnisse addieren"
+    ],
+    "practice": [
+     {
+      "question": "6 · 8 = ?",
+      "hint": "Beginne bei 5 · 8 = 40 und zähle noch 8 dazu.",
+      "answer": "48"
+     },
+     {
+      "question": "8 · 8 = ?",
+      "hint": "Gehe von 7 · 8 = 56 einen Achterschritt weiter.",
+      "answer": "64"
+     },
+     {
+      "question": "12 · 11 = ?",
+      "hint": "Rechne zuerst 10 · 11 und dann 2 · 11. Zähle beide Ergebnisse zusammen.",
+      "answer": "132"
+     }
+    ],
+    "summary_child": "Vier von sechs Aufgaben hast du richtig gelöst. Wenn du bei einer Malaufgabe unsicher bist, starte mit einer Malaufgabe, die du schon kennst, und zähle die fehlenden Gruppen dazu.",
+    "summary_adult": "Addition, Subtraktion und Division sind richtig gelöst, ebenso die Multiplikation 6 · 9. Bei den beiden fehlerhaften Produkten bieten sich unterschiedliche Hilfen an: eine Nachbaraufgabe für 7 · 8 und die Zerlegung in 10 · 12 und 2 · 12 für 12 · 12.",
+    "legibility": "good",
+    "note": "Auf dem Blatt sind keine Punkte angegeben; für jede Aufgabe wurde ein Punkt angesetzt."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 3.5,
+   "tokens": {
+    "input": 2955,
+    "output": 74
+   },
+   "eur": 0.0245,
+   "antwort": "**4 von 6 Aufgaben sind richtig.** Bei a) und e) musst du die Ergebnisse korrigieren:\n\n- a) 7 · 8 = **56** (nicht 54)\n- e) 12 · 12 = **144** (nicht 124)\n\nb), c), d) und f) sind richtig.",
+   "meta": null
+  }
+ }
+}

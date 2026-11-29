@@ -1,0 +1,55 @@
+{
+ "foto": {
+  "title": "File:Vegetarian Pizza.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegetarian_Pizza.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Vegetarian_Pizza.jpg/1280px-Vegetarian_Pizza.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "photo_kind": "dish",
+  "photo_quality": "good",
+  "dish_name": "Gemüsefladen mit Käse",
+  "verdict": "ok",
+  "verdict_reason": "Das Gericht wirkt gut durchgebacken, und ich sehe keine typischen Risikozutaten wie rohes Fleisch, rohen Fisch oder Alkohol.",
+  "confidence": "medium",
+  "label_text": "",
+  "items": [
+   {
+    "name": "Gemüsefladen mit Käse",
+    "status": "ok",
+    "risk": "none",
+    "reason": "Das Ganze wirkt gut erhitzt und es sind keine riskanten Zutaten klar zu sehen.",
+    "safer_option": "",
+    "question": "",
+    "if_yes": "ok",
+    "if_no": "ok"
+   }
+  ],
+  "caffeine_mg": 0,
+  "contains_alcohol": false,
+  "make_it_safe": [
+   "Nur essen, wenn der Teig und der Belag gut heiß waren.",
+   "Falls der Käse frisch und nicht pasteurisiert sein könnte, lieber nachfragen."
+  ],
+  "check_yourself": [
+   "War der Käse aus pasteurisierter Milch?",
+   "War der Fladen und der Belag gut durchgebacken?"
+  ],
+  "good_for_you": [
+   {
+    "nutrient": "fibre",
+    "note": "Das Gemüse bringt Ballaststoffe."
+   },
+   {
+    "nutrient": "folate",
+    "note": "Gemüse liefert etwas Folat."
+   },
+   {
+    "nutrient": "calcium",
+    "note": "Käse kann Calcium liefern."
+   }
+  ],
+  "note": "Ich kann die Käseart nicht sicher lesen, aber auf dem Foto wirkt nichts typisch riskant."
+ }
+}

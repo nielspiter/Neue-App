@@ -8,6 +8,7 @@ struct HomeView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \Space.createdAt, order: .reverse) private var spaces: [Space]
     @Query(sort: \FocusSession.date) private var sessions: [FocusSession]
+    @AppStorage(AppRecipe.todayMinutesKey) private var todayMinutes = 0
 
     let onScan: () -> Void
     let onStart: (Space) -> Void
@@ -103,11 +104,26 @@ struct HomeView: View {
                 }
                 Label(T("home.next.meta", space.name, TimeText.range(task)), systemImage: AppRecipe.spaceSymbol(space.kind))
                     .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                energyPicker
                 Button { onStart(space) } label: {
-                    Label(T("home.next.start", task.timerMinutes), systemImage: "timer")
+                    Label(T("home.next.start", min(task.timerMinutes, AppRecipe.sessionMinutes)), systemImage: "timer")
                 }
                 .buttonStyle(.primary)
             }
+        }
+    }
+
+    /// Wie viel Zeit und Kraft heute? Passt Uhr und nächsten Plan an, ohne den Fragebogen zu ändern.
+    private var energyPicker: some View {
+        let current = todayMinutes > 0 ? todayMinutes : AppRecipe.sessionMinutes
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(T("home.energy")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Picker(T("home.energy"), selection: Binding(get: { current }, set: { todayMinutes = $0; Haptics.tick() })) {
+                Text(T("home.energy.5")).tag(5)
+                Text(T("home.energy.15")).tag(15)
+                Text(T("home.energy.60")).tag(60)
+            }
+            .pickerStyle(.segmented)
         }
     }
 
