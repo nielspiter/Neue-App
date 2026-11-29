@@ -2,6 +2,15 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 29.11.2026, 23:30 Wien — KEINE SCHEINZAHLEN (Messlatte Nr. 38)
+
+Aus einem Foto geschätzte Größen (cm², Grad, Gewicht, Menge, Prozent, Preis) stehen nur in Worten, als grobe Klasse
+oder als breite Spanne mit „etwa“ und Herkunft. Genaue Zahlen nur, wenn gerechnet, nachgeschlagen oder vom Nutzer gemessen.
+Vergleiche über die Zeit nur zwischen Werten gleicher Herkunft, sonst „nicht vergleichbar“. Eine Vermutung nie als
+Tatsache in Titel, Brief, PDF oder Teilen („Verdacht auf …“). Je App ein Test. Besonders betroffen: Pfotencheck, Rasenrat,
+Handfest (Kosten), Formwerk, Haarbild, Lächelcheck, Fundwert, Kartenwert, Habgut. In der nächsten geplanten Runde
+mitnehmen, kein eigener Lauf. Vorbild: Wandklar (Größenklasse statt cm²).
+
 ## 29.11.2026, 22:40 Wien — A17 MIT ABFANG-TEST BELEGEN (Muster GainPlate)
 
 Der Prüfer wertet A17 (übertragen wird nur, was im Datenblatt steht) als erfüllt, wenn die App einen Abfang-Test hat:
