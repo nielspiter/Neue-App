@@ -24,6 +24,10 @@ struct MealResultView: View {
     @State private var celebrate = false
     @State private var showCorrection = false
     @State private var shareImage: Image?
+    /// Nach der ersten gespeicherten Mahlzeit einmal fragen, ob GainPlate erinnern soll (Urteil Runde 1, Punkt 7).
+    @State private var askReminder = false
+    @AppStorage("gain.reminders.asked") private var remindersAsked = false
+    @AppStorage("gain.reminders.meals") private var mealReminders = false
 
     private var confidence: Confidence { Confidence(analysis.confidence) }
     /// Angezeigte Stufe, passend zur Breite der Spanne (gemischte Gerichte eine Stufe tiefer).
@@ -55,6 +59,10 @@ struct MealResultView: View {
 
     private var range: (low: Double, high: Double) {
         MealEstimate.range(kcal: scaled.kcal, confidence: confidence, mixedDish: analysis.mixedDish)
+    }
+
+    private var proteinRange: (low: Double, high: Double) {
+        MealEstimate.proteinRange(protein: scaled.protein, confidence: confidence, mixedDish: analysis.mixedDish)
     }
 
     var body: some View {
@@ -94,10 +102,22 @@ struct MealResultView: View {
                     TextField(T("result.name"), text: $name)
                         .font(theme.font(.title3, weight: .bold))
                         .multilineTextAlignment(.center)
+                    // Kalorien und Eiweiß gleich gebaut, ohne Punkt (der sah wie ein Regler aus); der echte Regler
+                    // für die Portion steht direkt darunter (Urteil Runde 1, Punkte 1 und 2).
                     EstimateRange(
                         low: range.low, high: range.high, typical: MealEstimate.rounded(scaled.kcal),
-                        caption: T("result.range.caption"), style: .bar, format: { "\($0.whole) kcal" }
+                        caption: T("result.range.caption"), style: .text, format: { "\($0.whole) kcal" }
                     )
+                    EstimateRange(
+                        low: proteinRange.low, high: proteinRange.high, typical: scaled.protein.rounded(),
+                        caption: T("result.protein.caption"), style: .text, format: { "\($0.whole) g" }
+                    )
+                    Label(T("result.counted", MealEstimate.rounded(scaled.kcal).whole, scaled.protein.whole), systemImage: "checkmark.circle")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.accent)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    portionCard
                     ConfidenceBadge(shownConfidence, reason: confidenceReason)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if MealEstimate.isWide(low: range.low, high: range.high) {
@@ -111,7 +131,6 @@ struct MealResultView: View {
                 }
                 fatCard
                 macroChips
-                portionCard
                 if !analysis.gainTip.isEmpty { tipCard }
                 itemsCard
                 // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
@@ -149,6 +168,20 @@ struct MealResultView: View {
                 }
                 .padding(12)
                 .accessibilityLabel(T("common.close"))
+            }
+            // Teilen als Zeichen oben rechts; unten bleibt nur ein fester Knopf (Urteil Runde 1, Punkt 6).
+            .overlay(alignment: .topTrailing) {
+                if let shareImage {
+                    ShareLink(item: shareImage, preview: SharePreview(name, image: shareImage)) {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.body.weight(.bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 38, height: 38)
+                            .background(.black.opacity(0.35), in: Circle())
+                    }
+                    .padding(12)
+                    .accessibilityLabel(T("result.share"))
+                }
             }
             .padding(.top, 8)
     }
@@ -193,7 +226,6 @@ struct MealResultView: View {
 
     private var macroChips: some View {
         HStack(spacing: 10) {
-            StatTile(value: "\(scaled.protein.whole) g", label: T("macro.protein"), systemImage: "bolt.fill")
             StatTile(value: "\(scaled.carbs.whole) g", label: T("macro.carbs"), systemImage: "leaf.fill")
             StatTile(value: "\(scaled.fat.whole) g", label: T("macro.fat"), systemImage: "drop.fill")
         }
@@ -283,6 +315,28 @@ struct MealResultView: View {
 
     private var actions: some View {
         VStack(spacing: 10) {
+            if askReminder {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(T("rem.ask"), systemImage: "bell.badge")
+                        .font(.subheadline.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 10) {
+                        Button(T("rem.ask.no")) {
+                            remindersAsked = true
+                            scan.close()
+                        }
+                        .buttonStyle(.secondary)
+                        Button(T("rem.ask.yes")) {
+                            remindersAsked = true
+                            Task {
+                                mealReminders = await MealReminders.set(true)
+                                scan.close()
+                            }
+                        }
+                        .buttonStyle(.primary)
+                    }
+                }
+            } else {
             Button {
                 save()
             } label: {
@@ -291,16 +345,9 @@ struct MealResultView: View {
             .buttonStyle(.primary)
             .disabled(saved)
 
-            HStack(spacing: 10) {
-                if let shareImage {
-                    ShareLink(item: shareImage, preview: SharePreview(name, image: shareImage)) {
-                        Label(T("result.share"), systemImage: "square.and.arrow.up")
-                    }
-                    .buttonStyle(.secondary)
-                }
-                if saved {
-                    Button(T("result.done"), action: scan.close).buttonStyle(.secondary)
-                }
+            if saved {
+                Button(T("result.done"), action: scan.close).buttonStyle(.secondary)
+            }
             }
         }
         .padding(.horizontal, 20)
@@ -319,6 +366,7 @@ struct MealResultView: View {
 
     private func save() {
         let beforeLow = meals.on(.now).kcalSpan.low
+        let isFirstMeal = meals.isEmpty
         let total = scaled
         let kcal = MealEstimate.rounded(total.kcal)
         var items = includedItems.map { item in
@@ -347,6 +395,10 @@ struct MealResultView: View {
             celebrate = true
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        if isFirstMeal && !remindersAsked {
+            withAnimation(.snappy) { askReminder = true }
+            return
+        }
         Task {
             try? await Task.sleep(nanoseconds: celebrate ? 2_200_000_000 : 900_000_000)
             scan.close()
