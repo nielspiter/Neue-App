@@ -63,6 +63,17 @@ Getrennt ausgewiesen: **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Be
 2. Das Ergebnis heißt weiter „Demo“ mit oranger Fläche und dem Satz „Die echte Auswertung ist noch nicht eingerichtet“. Ein Foto mit echter Auswertung fehlt.
 3. Unverändert: Teller mit bekanntem Wert, Tipper und Zeit gegen einen neuen KI-Chat (kostenloser Teil von Nr. 24), Hilfe-Karte und Alterstor auf Foto, Rechtsfrage 18+ beim Inhaber.
 
+### Zweites Nachsehen (2026-11-29, 05:30 UTC, Sammelzweig `3f8e1f7` mit `b092c72`, 15 Fotos, alle gefüllt)
+
+**Geprüfte Punktzahl (F3.2): 82,7 von 100** (vorher 81,4) · Teil A 31,4 (33 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 27 von 34, Genauigkeit 6 von 8.
+
+**Behoben und belegt:** Plan mit „Das ist eine Rechnung, keine Zusage“ und Quelle der Formel; Start hell; Ergebnis mit echtem Essensfoto, passendem Namen, Spanne „600–900 kcal“, Grund der Unsicherheit und Fett-Frage, ohne „Demo“; Einkaufsliste mit zusammengerechneten Mengen zum Abhaken und Teilen. Der wichtigste Bildschirm ist damit erstmals so zu sehen, wie ihn ein Nutzer sieht (ein Punkt mehr im eigenen Soll: keine Scheingenauigkeit).
+
+**Offen**
+1. Teller mit bekanntem Wert (A12) und Tipper und Zeit gegen einen neuen KI-Chat (A16).
+2. Hilfe-Karte und Alterstor auf keinem Foto; Fragebogen-Foto ist vom 28.11. Die Spanne 600 bis 900 kcal ist breit: ehrlich, aber im Alltag wenig hilfreich, wenn sie bei den meisten Tellern so ausfällt (am Gerät beobachten).
+3. Rechtsfrage 18+ und Gesundheitsangaben beim Inhaber.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
