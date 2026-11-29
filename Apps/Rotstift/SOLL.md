@@ -192,6 +192,11 @@ Aus der Gegenprüfung vom 29.11. (69,8):
 3. Bildschirmfotos vom Herzstück (Runde 3 gebaut): Aufgabenkarten mit Lese-Prüfung, Text-Korrektur, „Frag nach“, Korrekturbogen,
    Fehler-Sammlung, Übungsblatt. Das Ergebnis zeigt jetzt das echte Heftfoto statt einer Farbfläche.
 4. Fehler direkt im Foto anstreichen (braucht Fundstellen im Bild aus dem Rezept).
+   Testlauf 29.11. (heutiges Modell, 8 Fälle, 0,11 € für beide Läufe, Berichte auf 3eas0q `docs/qualitaet/rezepttest/rotstift-2026-11-29*`):
+   Einmaleins 2/2, englischer Text 6/6 ohne falsche Treffer, gleiches Foto gleich, Rückfrage richtig beantwortet, leere Seite und
+   Kochbuch abgelehnt (nach Rezept-Änderung). **Grenze des Modells:** deutscher Aufsatz nur 1 von 4 Fehlern, weil das Modell
+   Kinderschreibweisen beim Abschreiben glättet (Famiele, gesehn). Gehört in den Güte-Vergleich vor dem Einreichen. Unsicher gelesene
+   Wörter und die Punkte-Regel für freie Texte sind jetzt im Nachschritt des Vermittlers fest gerechnet (Tests, kein Modell nötig).
 5. Schwebender Knopf über Inhalt: kommt mit dem nächsten gesammelten Kern-Stand.
 
 ## 8. Verlauf der Runden
