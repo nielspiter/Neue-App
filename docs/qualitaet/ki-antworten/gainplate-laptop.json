@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": false,
-  "meal_name": "Arbeitsplatz mit Laptop und Büchern",
+  "meal_name": "Schreibtisch mit Laptop und Büchern",
   "items": [],
   "total": {
    "kcal": 0,
@@ -16,7 +16,7 @@
    "fat_g": 0
   },
   "confidence": "low",
-  "confidence_reason": "Es ist kein Essen oder Getränk zu sehen, sondern ein Schreibtisch mit Laptop, Lampe und Büchern.",
+  "confidence_reason": "Es sind keine Lebensmittel oder Getränke zu sehen, nur ein Arbeitsplatz mit Laptop, Lampe und Büchern.",
   "mixed_dish": false,
   "hidden_fat": "unlikely",
   "gain_tip": "",
