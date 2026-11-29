@@ -50,7 +50,7 @@ struct PlanScreen: View {
                     Card { BadgeGrid(store: badges) }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 150)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.plan"))

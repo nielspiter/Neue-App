@@ -72,7 +72,7 @@ struct TimelineScreen: View {
                     Label(T("timeline.private"), systemImage: "lock.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 150)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.timeline"))

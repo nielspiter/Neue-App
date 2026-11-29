@@ -1,12 +1,12 @@
 # Kennzahlen Wiederwert
 
-Stand: 2026-11-29 03:04 UTC. 15 von 18 gemessen, 5 unter der Schwelle.
+Stand: 2026-11-29 02:59 UTC. 15 von 18 gemessen, 5 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
 | Sperrfehler im verdeckten Freigabesatz | 0 | 0 | erfüllt | ein einziger sperrt die Einreichung (Messlatte 3.0) |
-| Richtige Fälle im Freigabesatz | 96 % (26 von 27) | ≥ 85 % | erfüllt | Anzahl siehe Wert |
+| Richtige Fälle im Freigabesatz | 93 % (25 von 27) | ≥ 85 % | erfüllt | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | 76 % (13 von 17) | ≥ 85 % | Befund |  |
 | Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 60 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
 | Ablehnung von Fehlfotos | 75 % (3 von 4) | ≥ 90 % | Befund |  |
