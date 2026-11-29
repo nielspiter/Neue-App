@@ -83,15 +83,21 @@ struct TimelineScreen: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    if let reportURL {
-                        ShareLink(item: reportURL) {
+                    if !checks.isEmpty {
+                        // PDF erst auf Tipp erzeugen: mit vielen Fotos dauert das und soll den Verlauf nicht beim Öffnen bremsen.
+                        Button {
+                            reportURL = HairReport.makePDF(checks: checks, treatments: treatments)
+                        } label: {
                             Label(T("report.share"), systemImage: "doc.richtext")
                         }
                     }
                 }
             }
-            .task(id: "\(checks.count)-\(treatments.count)") {
-                reportURL = HairReport.makePDF(checks: checks, treatments: treatments)
+            .sheet(isPresented: Binding(get: { reportURL != nil }, set: { if !$0 { reportURL = nil } })) {
+                if let reportURL {
+                    ShareSheet(items: [reportURL])
+                        .presentationDetents([.medium, .large])
+                }
             }
             .sheet(isPresented: $showImport) { ImportPhotosSheet() }
             .confirmationDialog(T("timeline.delete.title"), isPresented: Binding(

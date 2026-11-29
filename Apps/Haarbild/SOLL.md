@@ -309,9 +309,10 @@ Rezept-Qualität und Fehler. Verlauf, Vorher-Nachher, Kamera-Vorlage und Widget 
 nicht als eigener Umbau.
 
 - Muster „schwebender Knopf doppelt nicht“: erledigt (Runde 3), Heute, Zeitreise und Fahrplan-Leerseite ohne eigenen Check-Knopf.
-- Muster „Beispiel-Einträge mit echten Fotos“: teilweise (Runde 3). Hinterkopf zeigt ein echtes CC0-Foto ohne Gesicht
-  (`Resources/DemoPhotos`, Quelle in `QUELLEN.md`, vom Test-Strang); Haaransatz und Oberkopf bleiben gezeichnet, bis freie
-  Fotos dieser Ansichten ohne Gesicht da sind. `demo-haar-blond.jpg` liegt bereit, wird aber nicht gemischt (sonst zwei Köpfe im Verlauf).
+- Muster „Beispiel-Einträge mit echten Fotos“: **fehlt, bewusst** (Runde 4). Das CC0-Foto (Frau mit langem Haar vor
+  Landschaft) passte nicht als „Wirbel“ zu einem Beispiel-Verlauf eines Mannes mit Geheimratsecken und mischte Stile (Prüfung 3).
+  Die Beispiele sind wieder durchgehend gezeichnet; echte Fotos erst, wenn freie Ansichten Ansatz/Oberkopf/Wirbel desselben
+  Kopfes ohne Gesicht vorliegen. Fotos bleiben in `Resources/DemoPhotos` (Quelle `QUELLEN.md`).
 
 ### Antwort auf die Gegenprüfung (80,7)
 
@@ -332,4 +333,6 @@ nicht als eigener Umbau.
 | 1 (Bau) | 2026-11-28 | 83,0 (Selbst, Fassung 1.2; gegengeprüft 64,5) | Gebaut nach Vorgabe: Stufen in Worten statt Zahl, ehrliches Urteil, Vergleichbarkeit, Behandlungen, PDF-Bericht, kein Wochenabo, Erinnerung im Takt |
 | 2 | 2026-11-28 | nicht nach Fassung 3.0 bewertet | Nach Gegenprüfung: ehrliche Datenschutz-Sätze (A17-Wortlaut), eigener Zustimmungs-Satz, keine „1 bis 10“-Skala mehr, „schätzt“ statt „misst“, Ergebnis nachträglich korrigieren (A11), Gründe in der Grund-Routine (F4), Fragebogen 8 Seiten, Menüleiste verdeckt nichts mehr, kein „sicher“ bei Schätzungen. Messlatte 3.0: Behandlungen und frühere Werte gehen nicht mehr an die KI (Datenblatt), Freigabetest, Anspruch, Bedarfsblatt, Tabellen |
 | Geprüft | 2026-11-28 | **80,7 (Gegenprüfung, Fassung 3.2)** | gesperrt bis Freigabetest und Direktvergleich |
+| Geprüft | 2026-11-29 | **80,3 (dritte Prüfung, F3.2)** | Zeitreise-Foto leer, kein Testfall nach Rezept-Änderung |
+| 4 | 2026-11-29 | nicht selbst bewertet | Zeitreise: PDF erst auf Tipp (blockierte vorher das Öffnen), Beispiel-Ergebnis zeigt Zonen statt Farbfläche, gezeichnete Beispiele durchgehend, Testsatz `hair` (9 Fälle) in `qa/testfotos/faelle.json` |
 | 3 | 2026-11-28 | nicht selbst bewertet | Messlatte 3.2: Nachfragen zum Ergebnis, Nahaufnahmen von Kopfhaut und Längen, Zustand der Haare, Teilen, Bezahlseite nennt was gratis bleibt, 3 Gratis-Checks, Direktvergleich und Tipper im Soll, Vorlagen-Blatt, Routine-Erinnerung nur wenn nichts abgehakt |

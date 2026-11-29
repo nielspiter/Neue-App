@@ -27,6 +27,12 @@ struct HairResultView: View {
 
     private var previous: HairCheck? { checks.latestReliable }
 
+    /// Im Beispiel-Modus kommt vom Kern nur eine Farbfläche: dann die gezeichneten Zonen-Ansichten zeigen, passend zur Auswertung.
+    private var shownImages: [UIImage] {
+        guard isDemo, images.count == 1 else { return images }
+        return HairZone.allCases.map { DemoArt.hair(zone: $0, density: analysis.density($0) ?? 6, seed: 3) }
+    }
+
     var body: some View {
         ZStack {
             if analysis.isUsable {
@@ -37,6 +43,10 @@ struct HairResultView: View {
             if celebrate { ConfettiView() }
         }
         .screenBackground()
+        .onAppear {
+            // Bildschirmfoto „Nachfragen“ (`-showAsk YES`), nur im Beispiel-Modus.
+            if isDemo, UserDefaults.standard.bool(forKey: "showAsk") { showAsk = true }
+        }
         .sheet(isPresented: $showAsk) {
             CorrectionSheet(title: T("ask.title"), fields: [
                 CorrectionField(label: T("ask.question"), placeholder: T("ask.question.p")),
@@ -52,7 +62,7 @@ struct HairResultView: View {
     private var unusable: some View {
         VStack(spacing: 18) {
             Spacer()
-            Image(uiImage: images[0]).resizable().scaledToFill()
+            Image(uiImage: shownImages[0]).resizable().scaledToFill()
                 .frame(width: 150, height: 200)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             Text(issueTitle).font(theme.heading(.title2)).multilineTextAlignment(.center)
@@ -184,7 +194,7 @@ struct HairResultView: View {
 
     private var photoStrip: some View {
         HStack(spacing: 10) {
-            ForEach(Array(images.prefix(3).enumerated()), id: \.offset) { index, image in
+            ForEach(Array(shownImages.prefix(3).enumerated()), id: \.offset) { index, image in
                 VStack(spacing: 6) {
                     Image(uiImage: image)
                         .resizable()
@@ -195,7 +205,7 @@ struct HairResultView: View {
                     Text(HairZone.allCases[index].title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 }
             }
-            ForEach(min(images.count, 3)..<3, id: \.self) { index in
+            ForEach(min(shownImages.count, 3)..<3, id: \.self) { index in
                 VStack(spacing: 6) {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
