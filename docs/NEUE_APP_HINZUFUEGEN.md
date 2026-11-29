@@ -223,3 +223,14 @@ Fotos nachträglich umsortieren oder ergänzen, Vorher-Foto als Überlagerung in
 | Schild am Jahresabo | „Günstiger pro Monat“ erscheint nur, wenn Jahrespreis geteilt durch zwölf unter dem Monatspreis liegt. „Bester Preis“ gibt es nicht mehr. Bei sehr großer Schrift scrollt der Kaufbereich der Bezahlseite mit. |
 | Zustimmung zur KI-Auswertung | Drei gleich große Aussagen (was wird gesendet, an wen, was bleibt auf dem iPhone), Einzelheiten unter „Mehr dazu“. Neue Text-Schlüssel `consent.what.*`, `consent.who.*`, `consent.stays.*`, `consent.details*`; die alten `consent.send/keep/local/control` werden nicht mehr gezeigt. |
 | Abzeichen anders zeigen | `BadgeGrid` ist nur eine fertige Ansicht. Eine App kann stattdessen `BadgeStore` (öffentlich: Abzeichen, erreicht ja/nein) in einer eigenen Ansicht darstellen. |
+
+## Regel zum KI-Modell (Entscheidung des Inhabers, 29.11.2026)
+
+Bis zur Veröffentlichung läuft die Foto-Auswertung aller Apps mit dem günstigen heutigen Modell. `OPENAI_MODEL` bleibt,
+`OPENAI_MODEL_STRONG` bleibt leer, `MODELS` bleibt leer. Kein Umschalten, auch nicht für eine einzelne App. `model: "strong"`
+darf im Rezept stehen bleiben, damit es später ein Handgriff ist; es wirkt nicht, solange kein stärkeres Modell eingetragen ist.
+Vor dem Einreichen einer App geht die Modellwahl mit Zahlen (Qualität, Kosten je Auswertung) neu an den Inhaber.
+
+Erwünscht sind Verbesserungen, die nichts kosten: Auswertung ohne Zufall (Standard im Vermittler, `deterministic`),
+Nachschritt `finalize` im Rezept und feste Tabellen, aus denen Zahlen (Preisspanne, Kalorien) nach Regel gerechnet werden,
+statt sie dem Modell zu überlassen.
