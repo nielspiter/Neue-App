@@ -408,6 +408,8 @@ def evaluate(app_id, app, case, freigabe):
     """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
     photos = []
     files = case.get("files") or ([case["file"]] if case.get("file") else None)
+    if freigabe and not files:  # verdeckter Satz nur mit festen, angesehenen Fotos (nie Suchtreffer)
+        return None, "noch kein festes Foto (Fotoauswahl offen)"
     for skip in ([0, 1] if case.get("pair") else [0]):
         photo = find_file(files[skip]) if files and skip < len(files) else find_photo(case["search"], skip)
         if not photo:
