@@ -142,6 +142,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Rotstift (siebte Prüfung, `f054b3e6`, **Fassung 3.2**) | keine | **84,6** (vorher 83,3); Produkt 28 von 34, Genauigkeit 7 von 8 | ja | ja | Kind-Ansicht zählt nicht gewertete Aufgabe im Nenner mit (4 von 6 statt 4 von 5); Übungsblatt drei statt zehn Aufgaben; Notenschlüssel ohne Stand; Gerätetest offen |
 | Wiederwert (Nachsehen, `6e3bfb60`, **Fassung 3.2**) | keine | **84,3** (vorher 83,0); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | Übergabe-Knopf bei unbestätigtem Preis aktiv, Stapel-Zeile ohne Bild; Kopfleiste lässt Inhalt durchscheinen; Freigabe-Lauf und iPhone-Test offen |
 | Grünteller (zweites Nachsehen, `5805055b`, **Fassung 3.2**) | keine | **80,2** (vorher 77,8); Produkt 29 von 34, Genauigkeit 4 von 8 | ja (1 alt) | ja | kein gültiger Lauf; größte Schrift; Kennzahlen des Rundgangs |
+| GainPlate (achtes Nachsehen, `1bb3f735`, **Fassung 3.2**) | keine | **88,0** (vorher 86,8); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | Widget und Health nur am iPhone prüfbar; Health braucht Angaben in Datenschutz und Store; nicht einreichbar |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 

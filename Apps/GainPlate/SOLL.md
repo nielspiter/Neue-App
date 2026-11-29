@@ -156,6 +156,16 @@ Anlass: Runde 1 nach dem Urteil „Claude statt Astra“ (`docs/qualitaet/gegenl
 2. Wochenplan: Unter dem Tag steht „Portionen etwas kleiner, damit der Tag zu deinem Ziel passt“, die Tagessumme ist aber 3.015 kcal bei einem Ziel von 2.960. Entweder passt der Satz nicht oder die Rechnung.
 3. Bild `2-plan` zeigt nur den Lade-Moment und zählt nicht. Im Bild `3d-mahlzeiten` schimmert oben Inhalt unter dem Titel durch.
 
+### Achtes Nachsehen (2026-11-29, 21:25 UTC, Sammelzweig `7847516e` mit `1bb3f735`, App-Code `2feb0e7a` von 20:47 UTC, Fotos von 21:03 UTC)
+
+**Geprüfte Punktzahl (F3.2): 88,0 von 100** (vorher 86,8) · Teil A 34,3 (36 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar, die Liste aus dem sechsten Nachsehen gilt unverändert.
+
+**Jetzt mit Bild belegt:** Der Portions-Regler bewegt die Zahlen (150 %: 840–1.410 kcal, 81–135 g, gezählt 1.130 und 108). Die Erinnerungsfrage kommt als Karte mit „Nein, danke“ und „Ja, erinnern“. Der Plan ist fertig aufgebaut und sagt „Das ist eine Rechnung, keine Zusage“, mit Quelle der Formel. Der Wochenplan zeigt Zutaten mit Mengen, und der Satz nennt das Ziel. Die Eiweiß-Spanne steht im Soll als Annahme.
+
+**Nur Code und Tests, deshalb „teilweise“:** Widget „Noch x kcal“ und Gewicht aus Apple Health. Beides ist nur am iPhone zu prüfen.
+
+**Hinweise für die Freigabe:** Mit Apple Health kommt ein neuer Prüfpunkt dazu. Die Datenschutzseite und die Angaben im Store müssen das Lesen des Gewichts nennen, und Apple sieht bei Health-Zugriff genauer hin. Das Datenblatt in `APP.md` ist ergänzt, am gebauten Stand aber noch nicht geprüft (A17 bleibt „teilweise“).
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
