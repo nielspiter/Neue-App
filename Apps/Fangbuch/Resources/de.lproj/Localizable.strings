@@ -347,3 +347,8 @@
 "detail.share" = "Fang teilen";
 "share.footer" = "Aus meinem Fangbuch.";
 "bite.basis" = "Beruht nur auf deinen %d eigenen Fängen (Luftdruck: %d Fänge mit Wetter). Keine Vorhersage.";
+"species.unconfirmed" = "%@ (Art nicht bestätigt)";
+"species.unconfirmed.group" = "Art nicht bestätigt";
+"length.approx" = "ca. %@";
+"length.unknown" = "–";
+"records.row.count" = "%d Fänge, ohne gemessene Länge";

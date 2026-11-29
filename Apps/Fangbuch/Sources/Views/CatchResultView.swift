@@ -373,7 +373,7 @@ struct CatchResultView: View {
         guard !saved, analysis.isUsable else { return }
         let existing = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
         let length = measuredOn ? measuredLength : (analysis.hasReference ? analysis.lengthCm : 0)
-        let record = length > 0 && CatchInsights.isNewRecord(species: speciesName, lengthCm: length, among: existing)
+        let record = length > 0 && measuredOn && chosenSpecies != nil && CatchInsights.isNewRecord(species: speciesName, lengthCm: length, among: existing)
         let item = Catch(analysis: analysis, species: chosenSpecies, name: chosenSpecies == nil ? nil : speciesName,
                          region: region, lengthCm: length, measured: measuredOn, bait: bait, water: water,
                          released: released, photo: ImagePrep.thumbnailJPEG(image), date: now)

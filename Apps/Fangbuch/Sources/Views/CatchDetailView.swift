@@ -97,15 +97,15 @@ struct CatchDetailView: View {
             .padding(.bottom, 24)
         }
         .screenBackground()
-        .navigationTitle(item.species)
+        .navigationTitle(item.displaySpecies)
         .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if let data = item.photo, let image = UIImage(data: data) {
                     let picture = Image(uiImage: image)
-                    ShareLink(item: picture, subject: Text(item.species), message: Text(item.shareText),
-                              preview: SharePreview(item.species, image: picture)) {
+                    ShareLink(item: picture, subject: Text(item.displaySpecies), message: Text(item.shareText),
+                              preview: SharePreview(item.displaySpecies, image: picture)) {
                         Label(T("detail.share"), systemImage: "square.and.arrow.up")
                     }
                 } else {
@@ -206,7 +206,7 @@ struct CatchDetailView: View {
             .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.species).font(theme.heading(.title2))
+                Text(item.displaySpecies).font(theme.heading(.title2))
                 if !item.latinName.isEmpty {
                     Text(item.latinName).font(theme.font(.subheadline)).italic().foregroundStyle(.secondary)
                 }

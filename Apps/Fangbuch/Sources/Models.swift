@@ -232,8 +232,8 @@ final class Catch {
 
     /// Text zum Teilen eines Fangs (ohne Ort und Koordinaten).
     var shareText: String {
-        var parts = [species]
-        if lengthCm > 0 { parts.append(CatchInsights.cm(lengthCm)) }
+        var parts = [displaySpecies]
+        if lengthCm > 0 { parts.append(displayLength) }
         let place = water.trimmingCharacters(in: .whitespacesAndNewlines)
         if !place.isEmpty { parts.append(place) }
         parts.append(date.formatted(date: .abbreviated, time: .omitted))
@@ -298,6 +298,23 @@ final class Catch {
     }
 
     var displayWater: String { water.isEmpty ? T("water.unknown") : water }
+
+    // MARK: Ein Zustand für alle Folgeansichten (Messlatte Nr. 37)
+
+    /// Art vom Nutzer bestätigt (berichtigt, bestätigt oder von Hand eingetragen).
+    var speciesConfirmed: Bool { confidence == "confirmed" }
+    /// Länge selbst gemessen (nicht aus dem Foto geschätzt).
+    var lengthMeasured: Bool { measured && lengthCm > 0 }
+    /// Zählt als Rekord: Art bestätigt und Länge gemessen.
+    var countsAsRecord: Bool { speciesConfirmed && lengthMeasured }
+
+    /// Art für Liste, Teilen, Export: unbestätigt immer sichtbar markiert.
+    var displaySpecies: String { speciesConfirmed ? species : T("species.unconfirmed", species) }
+    /// Länge für Liste, Teilen, Export: geschätzt immer mit „ca.“.
+    var displayLength: String {
+        guard lengthCm > 0 else { return T("length.unknown") }
+        return measured ? CatchInsights.cm(lengthCm) : T("length.approx", CatchInsights.cm(lengthCm))
+    }
 }
 
 // MARK: - Auswertungen (reine Rechenlogik, getestet)
@@ -330,23 +347,39 @@ enum CatchInsights {
             .joined(separator: " ")
     }
 
-    /// Persönliche Rekorde je Art, häufigste Art zuerst.
+    /// Sammelgruppe für Fänge mit unbestätigter Art (in allen Auswertungen gleich).
+    static let unconfirmedKey = "~unconfirmed"
+
+    /// Gruppe eines Fangs für alle Auswertungen: bestätigte Art oder "Art nicht bestätigt".
+    static func groupKey(_ item: Catch) -> String {
+        item.speciesConfirmed ? speciesKey(item.species) : unconfirmedKey
+    }
+
+    static func groupName(_ item: Catch) -> String {
+        item.speciesConfirmed ? item.species : T("species.unconfirmed.group")
+    }
+
+    /// Persönliche Rekorde je Art, häufigste Art zuerst. Rekordlänge nur aus gemessenen Fängen
+    /// bestätigter Arten; ohne solche bleibt die Länge 0 (Anzeige „–“). Unbestätigte Arten bilden eine eigene Gruppe.
     static func records(_ catches: [Catch]) -> [SpeciesRecord] {
         let named = catches.filter { !speciesKey($0.species).isEmpty }
-        let groups = Dictionary(grouping: named) { speciesKey($0.species) }
+        let groups = Dictionary(grouping: named) { groupKey($0) }
         return groups.map { key, group in
-            let best = group.max { $0.lengthCm == $1.lengthCm ? $0.date > $1.date : $0.lengthCm < $1.lengthCm }!
-            let average = group.map(\.lengthCm).reduce(0, +) / Double(group.count)
-            return SpeciesRecord(key: key, name: best.species, count: group.count, longestCm: best.lengthCm,
-                                 longestDate: best.date, longestMeasured: best.measured, averageCm: average)
+            let counted = group.filter(\.countsAsRecord)
+            let best = counted.max { $0.lengthCm == $1.lengthCm ? $0.date > $1.date : $0.lengthCm < $1.lengthCm }
+            let lengths = counted.map(\.lengthCm)
+            let average = lengths.isEmpty ? 0 : lengths.reduce(0, +) / Double(lengths.count)
+            return SpeciesRecord(key: key, name: groupName(group[0]), count: group.count, longestCm: best?.lengthCm ?? 0,
+                                 longestDate: best?.date ?? group[0].date, longestMeasured: best != nil, averageCm: average)
         }
         .sorted { $0.count == $1.count ? $0.longestCm > $1.longestCm : $0.count > $1.count }
     }
 
     /// Ist diese Länge ein neuer persönlicher Rekord für die Art? (Erster Fang einer Art zählt nicht als Rekord.)
+    /// Nur für bestätigte Art und gemessene Länge aufrufen (sonst ist es kein Rekord).
     static func isNewRecord(species: String, lengthCm: Double, among catches: [Catch]) -> Bool {
         let key = speciesKey(species)
-        let previous = catches.filter { speciesKey($0.species) == key }.map(\.lengthCm)
+        let previous = catches.filter { $0.countsAsRecord && speciesKey($0.species) == key }.map(\.lengthCm)
         guard let best = previous.max() else { return false }
         return lengthCm > best
     }
@@ -354,9 +387,10 @@ enum CatchInsights {
     /// Köder-Statistik: Fänge je Köder, erfolgreichster zuerst.
     static func baitStats(_ catches: [Catch]) -> [BaitStat] {
         Dictionary(grouping: catches, by: \.bait).map { bait, group in
-            let counts = Dictionary(group.map { ($0.species, 1) }, uniquingKeysWith: +)
+            let counts = Dictionary(group.filter(\.speciesConfirmed).map { ($0.species, 1) }, uniquingKeysWith: +)
             let top = counts.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
-            let average = group.map(\.lengthCm).reduce(0, +) / Double(group.count)
+            let lengths = group.filter(\.countsAsRecord).map(\.lengthCm)
+            let average = lengths.isEmpty ? 0 : lengths.reduce(0, +) / Double(lengths.count)
             return BaitStat(bait: bait, count: group.count, topSpecies: top, averageCm: average)
         }
         .sorted { $0.count == $1.count ? $0.bait.rawValue < $1.bait.rawValue : $0.count > $1.count }
@@ -365,7 +399,7 @@ enum CatchInsights {
     /// Bester Köder für eine Art (für Tipps), `nil` bei weniger als zwei Fängen.
     static func bestBait(for species: String, in catches: [Catch]) -> Bait? {
         let key = speciesKey(species)
-        let group = catches.filter { speciesKey($0.species) == key }
+        let group = catches.filter { $0.speciesConfirmed && speciesKey($0.species) == key }
         guard group.count >= 2 else { return nil }
         let counts = Dictionary(group.map { ($0.bait, 1) }, uniquingKeysWith: +)
         return counts.max { $0.value == $1.value ? $0.key.rawValue > $1.key.rawValue : $0.value < $1.value }?.key
@@ -493,11 +527,11 @@ enum CatchInsights {
         for water in byWater.keys.sorted() {
             lines.append("")
             lines.append(water)
-            let bySpecies = Dictionary(grouping: byWater[water] ?? []) { $0.species }
+            let bySpecies = Dictionary(grouping: byWater[water] ?? []) { groupName($0) }
             for species in bySpecies.keys.sorted() {
                 let group = (bySpecies[species] ?? []).sorted { $0.date < $1.date }
                 let kept = group.filter { !$0.released }.count
-                let lengths = group.map { cm($0.lengthCm) }.joined(separator: ", ")
+                let lengths = group.map { $0.displayLength }.joined(separator: ", ")
                 lines.append(T("export.line", species, group.count, kept, lengths))
             }
         }

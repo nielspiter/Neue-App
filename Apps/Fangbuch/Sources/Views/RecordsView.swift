@@ -48,7 +48,7 @@ struct RecordsView: View {
     private var recordSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(T("records.species"), trailing: T("records.species.count", records.count))
-            if let top = records.max(by: { $0.longestCm < $1.longestCm }) {
+            if let top = records.filter({ $0.longestMeasured }).max(by: { $0.longestCm < $1.longestCm }) {
                 Card(padding: 18) {
                     HStack(spacing: 14) {
                         Image(systemName: "trophy.fill")
@@ -85,14 +85,16 @@ struct RecordsView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.name).font(theme.font(.body, weight: .semibold))
-                Text(T("records.row.detail", record.count, CatchInsights.cm(record.averageCm)))
+                Text(record.averageCm > 0 ? T("records.row.detail", record.count, CatchInsights.cm(record.averageCm))
+                                          : T("records.row.count", record.count))
                     .font(theme.font(.caption))
                     .foregroundStyle(.secondary)
             }
             Spacer()
             HStack(spacing: 4) {
                 if record.longestMeasured { Image(systemName: "ruler").font(.caption2).foregroundStyle(.secondary) }
-                Text(CatchInsights.cm(record.longestCm)).font(theme.font(.body, weight: .bold)).monospacedDigit()
+                Text(record.longestCm > 0 ? CatchInsights.cm(record.longestCm) : T("length.unknown"))
+                    .font(theme.font(.body, weight: .bold)).monospacedDigit()
             }
         }
         .padding(.horizontal, 14)

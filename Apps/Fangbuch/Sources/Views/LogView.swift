@@ -141,14 +141,14 @@ struct LogRow: View {
                 .frame(width: 24)
                 .accessibilityLabel(item.verdict.title)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.species).font(theme.font(.body, weight: .semibold))
+                Text(item.displaySpecies).font(theme.font(.body, weight: .semibold))
                 Text("\(item.bait.title) · \(item.date.formatted(date: .omitted, time: .shortened))")
                     .font(theme.font(.caption))
                     .foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(CatchInsights.cm(item.lengthCm)).font(theme.font(.body, weight: .bold)).monospacedDigit()
+                Text(item.displayLength).font(theme.font(.body, weight: .bold)).monospacedDigit()
                 Text(item.released ? T("result.log.released") : T("result.log.kept"))
                     .font(theme.font(.caption2))
                     .foregroundStyle(.secondary)

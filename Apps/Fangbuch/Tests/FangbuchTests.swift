@@ -292,6 +292,43 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(SeasonGoals.goals(catches).first?.done, true)
     }
 
+    /// Fester Testfall Messlatte Nr. 37: ein unbestätigter Fang mit geschätzter Länge erscheint in keiner
+    /// Folgeansicht als sicher, und alle Auswertungen zählen dieselbe Grundmenge.
+    @MainActor
+    func testUncertainCatchNeverLooksSureDownstream() throws {
+        let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let base = try demo()
+        let sure = Catch(analysis: base, species: .pike, region: .by, lengthCm: 60, measured: true, bait: .softbait,
+                         water: "Ammersee", released: true, photo: nil)
+        let unsure = Catch(analysis: base, region: .by, lengthCm: 70, measured: false, bait: .softbait,
+                           water: "Ammersee", released: false, photo: nil)
+        [sure, unsure].forEach { container.mainContext.insert($0) }
+        let catches = [sure, unsure]
+        XCTAssertFalse(unsure.speciesConfirmed)
+        XCTAssertFalse(unsure.countsAsRecord)
+        XCTAssertNotEqual(unsure.verdict, .legal)
+        // Liste und Teilen: Art markiert, Länge mit "ca."
+        XCTAssertEqual(unsure.displaySpecies, T("species.unconfirmed", unsure.species))
+        XCTAssertEqual(unsure.displayLength, T("length.approx", CatchInsights.cm(70)))
+        XCTAssertTrue(unsure.shareText.contains(T("species.unconfirmed", unsure.species)))
+        XCTAssertTrue(unsure.shareText.contains(T("length.approx", CatchInsights.cm(70))))
+        // Rekorde: eigene Gruppe ohne Rekordlänge, der geschätzte 70er schlägt den gemessenen 60er nicht
+        let records = CatchInsights.records(catches)
+        XCTAssertEqual(records.map(\.count).reduce(0, +), catches.count, "gleiche Grundmenge")
+        let group = records.first { $0.key == CatchInsights.unconfirmedKey }
+        XCTAssertEqual(group?.count, 1)
+        XCTAssertEqual(group?.longestCm, 0)
+        XCTAssertEqual(records.first { $0.key == CatchInsights.speciesKey(FishSpecies.pike.title) }?.longestCm, 60)
+        XCTAssertTrue(CatchInsights.isNewRecord(species: FishSpecies.pike.title, lengthCm: 65, among: catches))
+        XCTAssertEqual(CatchInsights.baitStats(catches).first?.count, 2)
+        XCTAssertEqual(CatchInsights.baitStats(catches).first?.averageCm, 60)
+        // Jahresliste: unbestätigt als eigene Zeile, geschätzte Länge mit "ca."
+        let year = Calendar.current.component(.year, from: .now)
+        let list = CatchInsights.seasonList(catches, year: year)
+        XCTAssertTrue(list.contains(T("species.unconfirmed.group")))
+        XCTAssertTrue(list.contains(T("length.approx", CatchInsights.cm(70))))
+    }
+
     @MainActor
     func testVerdictStoredAndRefreshed() throws {
         let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))

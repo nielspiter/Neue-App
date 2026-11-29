@@ -347,3 +347,8 @@
 "detail.share" = "Share catch";
 "share.footer" = "From my catch log.";
 "bite.basis" = "Based only on your %d own catches (air pressure: %d catches with weather). Not a forecast.";
+"species.unconfirmed" = "%@ (species not confirmed)";
+"species.unconfirmed.group" = "Species not confirmed";
+"length.approx" = "approx. %@";
+"length.unknown" = "–";
+"records.row.count" = "%d catches, no measured length";

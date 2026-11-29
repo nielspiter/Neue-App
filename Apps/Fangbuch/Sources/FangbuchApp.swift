@@ -37,7 +37,7 @@ enum Achievements {
     static func evaluate(catches: [Catch], badges: BadgeStore, newRecord: Bool = false) {
         badges.evaluate("first_catch", when: !catches.isEmpty)
         badges.evaluate("measured", when: catches.contains(where: \.measured))
-        badges.evaluate("species_5", when: CatchInsights.records(catches).count >= 5)
+        badges.evaluate("species_5", when: CatchInsights.records(catches).filter { $0.key != CatchInsights.unconfirmedKey }.count >= 5)
         badges.evaluate("catches_25", when: catches.count >= 25)
         badges.evaluate("release_10", when: catches.filter(\.released).count >= 10)
         badges.evaluate("waters_3", when: CatchInsights.waters(catches).count >= 3)

@@ -254,6 +254,7 @@ Baden-Württemberg und Hessen wurden am 28.11.2026 im Browser aus den amtlichen 
 | 31 | Ruhige, hochwertige Gestaltung | Oliv-Akzent mit hell/dunkel, Karten, Messbrett; Gegenprüfung lobte Lesbarkeit nach der Dunkel-Korrektur |
 | 32 | Nachfragen, korrigieren, neu bewerten, teilen | Art und Länge ändern rechnet die Ampel sofort neu (ohne neue KI-Anfrage); Vereinsregel ändert das Urteil; Teilen |
 | 33 | Wiederkehrende Hauptaufgabe mit wenig Tippern | Hauptaufgabe: Fang am Wasser prüfen und eintragen. Beim zweiten Mal **3 Tipper** (Kamera, Auslöser, Speichern; Ziel höchstens 4). Die App merkt sich Bundesland, Zielfische, Köder, letztes Gewässer und Vereinsregeln. Übergabe: Fang teilen, Jahresliste teilen, Schonzeit-Erinnerung im Kalender der App |
+| 37 | Unsicheres erscheint nirgends als sicher, gleiche Grundmenge | Ein Zustand am Fang (`speciesConfirmed`, `lengthMeasured`, `countsAsRecord`). Liste, Detail, Teilen und Jahresliste zeigen „(Art nicht bestätigt)“ und „ca.“; Rekorde, Durchschnitt, Abzeichen und Köder-Tipp zählen nur bestätigte Art mit gemessener Länge; unbestätigte Fänge bilden überall dieselbe Gruppe „Art nicht bestätigt“. Fester Testfall: `testUncertainCatchNeverLooksSureDownstream` |
 
 ## Vorlagen-Blatt (Fassung 3.2 Nr. 34)
 
