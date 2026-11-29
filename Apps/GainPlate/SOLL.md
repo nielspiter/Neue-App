@@ -122,6 +122,14 @@ Befunde aus dem Lauf, bitte beheben: Spanne beim Curry 550 bis 1.140 kcal (Fakto
 
 **Kleinere Befunde:** Die Beispielwerte der Begrüßung stammen aus einer Beispieldatei, nicht aus einem Lauf mit diesem Foto (der Strang sagt das selbst; bei der nächsten Rezept-Änderung mitmessen). Samstag und Sonntag zeigen im Beispiel dieselbe Summe. Strichcode und Suche sind am Gerät nicht belegt. Rechtsfrage 18+ beim Inhaber.
 
+### Sechstes Nachsehen (2026-11-29, 15:00 UTC, Sammelzweig `2ab76a4`): A19
+
+**Geprüfte Punktzahl (F3.2): 85,5 von 100** (vorher 84,6) · Teil A 34,3 (36 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 29 von 34, Genauigkeit 7 von 8.
+
+**A19 ist erfüllt:** Bei großer Schrift stehen Jahr und Monat vor dem Kaufbereich, nichts ist verdeckt (`9d-bezahlseite-gross`); bei der größten Schrift scrollt der Kaufbereich mit dem Inhalt (`bezahlseite-groesste-schrift`). Dazu aus früheren Runden: dunkle Ansichten, große Schrift auf Heute und Tagebuch, Hauptablauf dreimal bis ins Tagebuch. Kleiner Rest ohne Abzug: Das Abzeichen „Günstiger pro Monat“ wird bei großer Schrift zu „Günstig…“ gekürzt und liegt bei der größten Schrift eng an „Jährlich“.
+
+**Wichtig: 85 Punkte heißt nicht einreichbar.** GainPlate ist die erste App über der Punkt-Schwelle. Die Freigaberegel der Messlatte (Fassung 3.1 Nr. 11) ist aber nicht erfüllt. Es fehlen: Freigabetest und Direktvergleich mit dem Veröffentlichungs-Modell (Nr. 24, Nr. 35), Zeit gegen einen neuen KI-Chat gemessen statt geschätzt (A16), Prüfung des Datenblatts am gebauten Stand (A17), Test am iPhone durch den Inhaber, die Rechtsfrage 18+ und Gesundheitsangaben und das Ja des Inhabers.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
