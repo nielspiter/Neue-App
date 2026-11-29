@@ -243,6 +243,13 @@ und Nachher mit Schieberegler, eigenes „Warum“ auf dem Start, Personen und U
 - **Korrigieren und neu auswerten (Nr. 32):** Aufgaben streichen, eigene hinzufügen, Zonen umbenennen, Entscheidung je
   Ding ändern, Nachher-Foto erneut aufnehmen. Noch offen: Plan mit Korrekturen neu auswerten lassen.
 
+### Messlatte Nr. 37: Unsicheres bleibt überall unsicher
+
+Ein Ding, das die KI nicht sicher erkennt, trägt „nicht sicher“ und eine Hilfsfrage. Solange der Mensch nicht
+entschieden hat, zählt es in keiner Folgeansicht: nicht in den Stapel-Zählern, nicht bei „losgelassen“, nicht im
+Fortschritt, nicht in den Abzeichen; beim Teilen steht es unter „Noch offen“. Alle Ansichten lesen dieselben Felder
+(`decision`, `isDone`). Fester Testfall: `testUnsureUndecidedItemNeverCountsAsSure` in `Tests/LeichtraumTests.swift`.
+
 ### Funktionsvergleich (Sammelzweig, 2026-11-28) eingebaut
 
 - Frage vor dem Plan „5 Minuten, 15 Minuten oder eine Stunde?“ (Vorbild Mopkin, Cozymus): Fragebogen-Frage 2, statt

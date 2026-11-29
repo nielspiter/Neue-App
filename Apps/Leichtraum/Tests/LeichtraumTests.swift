@@ -88,4 +88,18 @@ final class LeichtraumTests: XCTestCase {
         XCTAssertTrue(back[0].isDone)
         XCTAssertNil(back[1].decision)
     }
+
+    /// Messlatte Nr. 37: Ein unsicheres, noch nicht entschiedenes Ding erscheint nirgends als erledigt oder einsortiert
+    /// (Stapel-Zähler, „losgelassen“, Fortschritt). Erst die Entscheidung des Menschen zählt.
+    func testUnsureUndecidedItemNeverCountsAsSure() {
+        let unsure = PlanItem(name: "Alte Kabel", zone: "Boden", sure: false, question: "Gehören sie zu einem Gerät?",
+                              suggestion: .trash, reason: "", isDone: true)
+        XCTAssertEqual(Tally.counts([unsure]).values.reduce(0, +), 0)
+        XCTAssertEqual(Tally.letGo([unsure]), 0)
+        XCTAssertEqual(Tally.of(items: [unsure], tasks: []), 0)
+        var decided = unsure
+        decided.decision = .donate
+        XCTAssertEqual(Tally.counts([decided])[.donate], 1)
+        XCTAssertEqual(Tally.letGo([decided]), 1)
+    }
 }
