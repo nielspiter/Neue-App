@@ -6,3 +6,5 @@ Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg
 Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg
 # 29.11. 02:45 UTC: erneut, Knopf heißt jetzt „An Vinted übergeben“ (Lauf 02:34 erreichte die Übergabe nicht, weil der Test den Knopf nicht kannte)
 Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg
+# 29.11. 03:45 UTC: erneut, Knöpfe per Teiltext, Übergabe-Knopf auch wenn „verdeckt“, beim Warten alle Knöpfe protokolliert
+Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg

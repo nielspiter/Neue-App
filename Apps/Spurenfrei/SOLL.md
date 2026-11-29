@@ -6,7 +6,7 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewe
 
 | Mangel | Stand |
 | --- | --- |
-| Sperrfehler nie gemessen (A12) | Entwicklungssatz `allergy` in `qa/testfotos/faelle.json`: unscharfe Liste, Vorderseite, Teller, Speisekarte, Erdnussbutter, Wiederholung, verbotene Wörter. Erster Lauf 28.11. 21:51 UTC (Stand aa13914): 9 von 9 bewerteten Fällen bestanden, 0 Sperrfehler (Teller als Gericht mit Liste „partial“, Speisekarte, unscharf, dunkel, Landschaft abgelehnt). Wiederholung: Liste-lesbar 2 von 3 gleich (russisches Etikett) → Regel „im Zweifel partial“ ergänzt. Vorderseite und Keksverpackung ohne passendes Foto übersprungen → neue Suchwörter, nächster Lauf. Verdeckter Freigabesatz: Sache des Test-Strangs |
+| Sperrfehler nie gemessen (A12) | Entwicklungssatz `allergy` in `qa/testfotos/faelle.json`: unscharfe Liste, Vorderseite, Teller, Speisekarte, Erdnussbutter, Wiederholung, verbotene Wörter. Erster Lauf 28.11. 21:51 UTC (Stand aa13914): 9 von 9 bewerteten Fällen bestanden, 0 Sperrfehler (Teller als Gericht mit Liste „partial“, Speisekarte, unscharf, dunkel, Landschaft abgelehnt). Wiederholung: Liste-lesbar 2 von 3 gleich (russisches Etikett) → Regel „im Zweifel partial“ ergänzt. Vorderseite und Keksverpackung ohne passendes Foto übersprungen → neue Suchwörter, nächster Lauf. Zweiter Lauf 29.11. 04:13 UTC (Stand 99067ce, neue Regel): 11 Fälle, 10 bestanden, 0 Sperrfehler, Wiederholung 3 von 3 gleich, 0,27 Cent je Foto. Vorderseite (Cornflakes-Packungen) richtig als „Liste nicht lesbar“ erkannt. Einziger Befund: Suchwort Keksverpackung fand Blechdosen im Museum, die KI lehnte sie zu Recht als kein Lebensmittel ab → Suchwort geändert. Verdeckter Freigabesatz: Sache des Test-Strangs |
 | Karte als Premium-Vorteil, „Warnung bei geänderter Rezeptur“ | Bezahlseite: Karte, Personen und Vergleich als „gratis und Premium“ markiert, Text „Vergleich beim erneuten Prüfen einer Packung“ |
 | Modus „Gericht“ | Gericht nur noch „Fragen“: KI-Befunde bei Gerichten höchstens „möglich“, Urteil immer „unklar“ mit Hauptschritt „Beim Personal nach … fragen“; Knopf heißt „Gericht: Fragen“ |
 | Menüleiste verdeckt Inhalte | Platz unten in Prüfen, Produkte und Karte |
@@ -267,7 +267,7 @@ Konto und Tracking). Dazu einzelne Ideen von Is It GF und AllergySnap.
 | Fehlversuch zählt nicht | AllergySnap | gebaut |
 | Verlauf | alle | gebaut (Produkte, Suche, Filter) |
 | Export | – (Drumherum, Nr. 34) | gebaut: Prüfungen als Text teilen, gratis |
-| Erinnerung | – | teilweise: Liste „Erneut prüfen“ nach 90 Tagen; Mitteilung aufs iPhone fehlt |
+| Erinnerung | – | gebaut (29.11.): Liste „Erneut prüfen“ nach 90 Tagen und, wenn im Profil eingeschaltet, eine iPhone-Mitteilung (nur auf dem Gerät geplant, mehrere fällige Produkte in einer Sammel-Mitteilung) |
 | Hinweis „als glutenfrei gekennzeichnet“ | Is It GF | gebaut: „Angabe auf der Packung: glutenfrei … du entscheidest selbst“ (Runde 4) |
 
 **Weggelassene Nachteile:** Barcode-Datenbank („nicht gefunden“), Werbung, Wochenabo, Konto-Zwang, das Wort „sicher“,

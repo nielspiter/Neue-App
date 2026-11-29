@@ -10,23 +10,23 @@
   "meal_name": "Reis mit Rindfleisch-Curry und eingelegtem Gemüse",
   "items": [
    {
-    "name": "Gekochter weißer Reis",
+    "name": "gekochter weißer Reis",
     "grams": 250,
-    "kcal": 325,
+    "kcal": 315,
     "protein_g": 6,
-    "carbs_g": 70.5,
-    "fat_g": 0.8
+    "carbs_g": 71,
+    "fat_g": 1
    },
    {
     "name": "Rindfleisch-Curry mit Kartoffeln und Karotten",
     "grams": 300,
-    "kcal": 420,
+    "kcal": 410,
     "protein_g": 24,
     "carbs_g": 24,
     "fat_g": 24
    },
    {
-    "name": "Eingelegtes Gemüse",
+    "name": "eingelegtes Gemüse",
     "grams": 20,
     "kcal": 10,
     "protein_g": 0,
@@ -35,16 +35,16 @@
    }
   ],
   "total": {
-   "kcal": 755,
+   "kcal": 735,
    "protein_g": 30,
-   "carbs_g": 96.5,
-   "fat_g": 24.8
+   "carbs_g": 97,
+   "fat_g": 25
   },
   "confidence": "medium",
-  "confidence_reason": "Reis, Curry und eingelegtes Gemüse sind klar sichtbar, aber die genaue Menge und der Fettgehalt der Sauce sind nur grob schätzbar.",
+  "confidence_reason": "Reis, Curry und eingelegtes Gemüse sind klar erkennbar, aber die genaue Menge und der Fettgehalt der Sauce sind nur grob schätzbar.",
   "mixed_dish": true,
   "hidden_fat": "likely",
-  "gain_tip": "Füge ein Glas Milch oder einen Joghurt hinzu, um leicht mehr Kalorien und Protein zu bekommen.",
-  "note": "Die Portionsgrößen und die genaue Zusammensetzung der Sauce sind nur geschätzt."
+  "gain_tip": "Füge ein Glas Milch oder einen Joghurt dazu, um leicht mehr Kalorien und Protein zu bekommen.",
+  "note": "Die Portionsgrößen sind anhand des Tellers und der sichtbaren Höhe nur geschätzt."
  }
 }

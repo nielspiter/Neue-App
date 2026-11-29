@@ -63,6 +63,29 @@ Getrennt ausgewiesen: **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Be
 2. Das Ergebnis heißt weiter „Demo“ mit oranger Fläche und dem Satz „Die echte Auswertung ist noch nicht eingerichtet“. Ein Foto mit echter Auswertung fehlt.
 3. Unverändert: Teller mit bekanntem Wert, Tipper und Zeit gegen einen neuen KI-Chat (kostenloser Teil von Nr. 24), Hilfe-Karte und Alterstor auf Foto, Rechtsfrage 18+ beim Inhaber.
 
+### Zweites Nachsehen (2026-11-29, 05:30 UTC, Sammelzweig `3f8e1f7` mit `b092c72`, 15 Fotos, alle gefüllt)
+
+**Geprüfte Punktzahl (F3.2): 82,7 von 100** (vorher 81,4) · Teil A 31,4 (33 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 27 von 34, Genauigkeit 6 von 8.
+
+**Behoben und belegt:** Plan mit „Das ist eine Rechnung, keine Zusage“ und Quelle der Formel; Start hell; Ergebnis mit echtem Essensfoto, passendem Namen, Spanne „600–900 kcal“, Grund der Unsicherheit und Fett-Frage, ohne „Demo“; Einkaufsliste mit zusammengerechneten Mengen zum Abhaken und Teilen. Der wichtigste Bildschirm ist damit erstmals so zu sehen, wie ihn ein Nutzer sieht (ein Punkt mehr im eigenen Soll: keine Scheingenauigkeit).
+
+**Offen**
+1. Teller mit bekanntem Wert (A12) und Tipper und Zeit gegen einen neuen KI-Chat (A16).
+2. Hilfe-Karte und Alterstor auf keinem Foto; Fragebogen-Foto ist vom 28.11. Die Spanne 600 bis 900 kcal ist breit: ehrlich, aber im Alltag wenig hilfreich, wenn sie bei den meisten Tellern so ausfällt (am Gerät beobachten).
+3. Rechtsfrage 18+ und Gesundheitsangaben beim Inhaber.
+
+### Drittes Nachsehen (2026-11-29, 06:15 UTC, Sammelzweig `47738c4`)
+
+**Geprüfte Punktzahl (F3.2): 83,6 von 100** (vorher 82,7) · Teil A 32,4 (34 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 28 von 34, Genauigkeit 6 von 8.
+
+**Neu belegt:** Alterstor („ab 18 Jahren“) und Hilfe-Karte mit Hilfe-Adressen als Fotos; damit ist der Schutz (A20) erfüllt, die Rechtsfrage bleibt Sache des Inhabers.
+
+**Teller mit bekanntem Wert (`docs/qualitaet/teller/gainplate.md`): A12 bleibt „teilweise“.** Gut ist, dass es die Messung gibt und dass ein getrennter Kontrollsatz verwendet wurde. Aber: Über alle 20 Teller liegt der wahre Wert nur 12-mal in der gezeigten Spanne (60 %), im Abstimm-Satz 5 von 10. Nur der Kontrollsatz erreicht 7 von 10. Die Zahlen „mit passender Fett-Antwort“ zähle ich nicht, weil dort die Antwort aus dem wahren Wert gewählt ist. Außerdem steht die Sicherheitsstufe bei allen 20 Tellern auf „mittel“, sie sagt dem Nutzer also nichts. Weg ohne Kosten: Spanne aus denselben Antworten so weiten, dass mindestens 14 von 20 treffen, und die Stufe an die Breite koppeln; das ist reine Rechnung.
+
+**Tipper und Zeit (A16):** bleibt „teilweise“. Die Tabelle ist eine Schätzung nach Rechenmodell, keine Messung. Drei Durchgänge mit Stoppuhr am Gerät genügen.
+
+**Sonst offen:** Die Fotos `3e-wochenplan` und `5b-koerpermasse` sind in diesem Lauf leer (waren um 03:24 UTC belegt). Fragebogen-Foto vom 28.11.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
@@ -344,3 +367,75 @@ geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
 Gleiches Foto fünfmal: kcal 571, 550, 571, 550, 550 → Streuung **3,8 %**; Eiweiß 25,1 / 23,2 / 25,1 / 23,3 / 23,0 g → **8,8 %**.
 Die 53 % „alle Zahlen“ kommen aus kleinen Einzelwerten. Mit `finalizeMeal` (gerundet, kcal fest aus Nährwerten) erwartet kleiner; Nachmessung nach dem Einmischen.
 
+
+## Antwort auf das zweite Nachsehen (29.11., 82,7 Punkte)
+
+**Tipper und Zeit gegen einen neuen KI-Chat (Nr. 33, kostenloser Teil von Nr. 24).** Geschätzt nach dem
+Tastendruck-Modell (KLM, angepasst an Touch: Tipp 1,0 s, Nachdenken 1,35 s, Tippen 0,3 s je Zeichen). Gilt für die
+Hauptaufgabe „Mahlzeit eintragen“ beim zweiten und jedem weiteren Mal. Am Gerät mit Stoppuhr noch nicht gemessen.
+
+| Weg | Schritte | Tipper | Zeit (geschätzt) | Was man danach hat |
+| --- | --- | --- | --- | --- |
+| GainPlate, Foto | App öffnen, Kamera in der Leiste, Auslöser, (Antwort 2,5 s + 2,4 s Anzeige), „Zum Tagebuch hinzufügen“ | 4 (+1 für die Fett-Frage) | etwa 11 s | Eintrag im Tagebuch, Tagesrest und Eiweiß aktualisiert, Serie, Wochen-Abgleich |
+| GainPlate, „Oft gegessen“ | App öffnen, Gericht antippen | 2 | etwa 3 s | wie oben, ohne KI-Aufruf |
+| Allgemeine KI-App | App öffnen, neuer Chat, Plus, Kamera, Auslöser, Foto verwenden, Frage tippen (rund 40 Zeichen: „Wie viele kcal und Eiweiß hat das?“), Senden, Antwort abwarten (8 bis 15 s), Zahl im Text suchen | 8 + Tippen | etwa 40 s | eine Zahl im Chat-Text; keine Tagessumme, kein Rest bis zum Ziel, kein Verlauf. Für den Tagesstand müsste man selbst addieren oder in einen Tracker übertragen (weitere 15 bis 30 s) |
+
+Ergebnis: GainPlate ist beim Foto-Weg etwa viermal so schnell und beim wiederholten Gericht über zehnmal so schnell,
+und nur GainPlate liefert den Tagesstand. Das erfüllt den kostenlosen Teil von Nr. 24/33 nach Schätzung; die Messung
+am Gerät (Stoppuhr, je Weg dreimal) bleibt offen, ebenso der inhaltliche Direktvergleich (Nr. 24, ruht nach Nr. 36).
+
+**Teller mit bekanntem Wert (A12).** Vorbereitet: zehn echte, nachgewogene Kantinen-Teller aus Nutrition5k
+(Google Research, CC BY 4.0) in `qa/testfotos/bekannte_teller_gainplate.json`, Auswertung `scripts/qa_bekannte_teller.py`,
+Lauf von Hand über „KI-Testfotos“ mit Eingabe `teller` (rund 10 Aufrufe, unter 5 Cent, günstiges Modell; der
+verdeckte Freigabesatz läuft dabei nicht mit). Ziel vorab festgelegt: mindestens 7 von 10 wahren Werten in der
+angezeigten Spanne, mittlere Abweichung höchstens 25 %. Das Ergebnis entscheidet auch über die Breite der Spanne
+(Beobachtung des Prüfers „600 bis 900 ist breit“): Die Breite wird nur enger, wenn die Treffer das hergeben.
+
+**Hilfe-Karte und Alterstor auf Foto.** Neue Bildschirmfotos `2b-hilfe` (Plan mit Hilfe-Karte nach der Antwort
+„Essstörung in der Vorgeschichte“) und `1b-alter` (Frage nach dem Geburtsjahr mit „ab 18 Jahren“).
+
+### Ergebnis Teller mit bekanntem Wert (29.11., 05:47 UTC, Code-Stand `858314b`, günstiges Modell)
+
+Bericht: `docs/qualitaet/teller/gainplate.md`. Ablauf ehrlich getrennt: Der erste Lauf (05:26 UTC, 10 Teller) traf nur
+**5 von 10** und schätzte im Mittel **20 % zu niedrig**, vor allem bei Nüssen, Avocado, Käse, Fisch mit Haut und vollen
+Tellern. Das Rezept bekam daraufhin eine allgemeine Regel gegen zu kleine Portionen (Höhe des Tellers, Fleischstücke nach
+Größe, dichte Zutaten voll zählen). Diese 10 Teller heißen seitdem „abstimmung“ und zählen nicht. Gezählt wird nur der
+**Kontrollsatz**: 10 Teller, zufällig gezogen (Startwert 2026) und festgelegt, bevor das Rezept geändert wurde, vorher nie ausgewertet.
+
+| Kontrollsatz (zählt) | Ergebnis | Ziel |
+| --- | --- | --- |
+| Wahrer Wert in der angezeigten Spanne, ohne Antwort auf die Fett-Frage | **7 von 10** | mindestens 7 |
+| dasselbe mit passender Antwort auf die Fett-Frage (0, 1 oder 2 Esslöffel nach Waage) | **8 von 10** | |
+| Mittlere Abweichung des wahrscheinlichsten Werts | **18 %** (mit Fett-Antwort 19 %) | höchstens 25 % |
+| Tendenz | +2 % (kein Hang mehr nach unten) | |
+
+**A12 damit nach Messung erfüllt** (günstiges Testmodell; vor dem Einreichen einmal mit dem Veröffentlichungs-Modell
+wiederholen). Die Fett-Frage bringt nachweislich etwas: im Abstimmungs-Satz 5 → 7 Treffer.
+
+**Breite der Spanne bleibt** bei ±20 % für „mittel“: Die Fehlschüsse liegen 25 bis 45 % daneben, eine engere Spanne
+hätte nur weniger getroffen. Die Beobachtung des Prüfers „600 bis 900 ist breit“ ist richtig, aber diese Breite ist das,
+was ein Foto ehrlich hergibt (Studien zu Foto-Schätzungen liegen in derselben Größenordnung). Enger wird sie nur mit
+Belegen, etwa wenn der Nutzer Posten korrigiert oder ein Etikett scannt (Barcode, nächste Lücke).
+
+### Antwort auf das dritte Nachsehen (29.11., 83,6 Punkte): Spanne und Stufe nach Messung
+
+Ohne neuen KI-Aufruf, nur aus den gespeicherten Antworten aller 20 Teller nachgerechnet (`scripts/qa_bekannte_teller.py --nachrechnen`):
+- „mittel“ ±25 % (vorher ±20 %), „hoch“ ±15 %, „niedrig“ ±35 %. Bei ungemischten Tellern liegen damit 10 von 12 in der Spanne.
+- Gemischte Gerichte: gemessen bis zu 85 % zu niedrig, nie mehr als 11 % zu hoch. Die Spanne wächst dort nur nach oben (+30 Punkte), und
+  die **angezeigte Sicherheit sinkt eine Stufe** (aus „mittel“ wird „niedrig“). Damit passt die Stufe zur Breite und sagt etwas aus.
+- Ergebnis: **16 von 20 in der Spanne** (Ziel des Prüfers: 14), Kontrollsatz 9 von 10, Abstimmungssatz 7 von 10; Antworten auf die Fett-Frage nicht mitgezählt.
+- Ehrlicher Preis: Ein Teller mit 750 kcal zeigt jetzt 560–940 kcal statt 600–900. Das ist breiter, aber gemessen richtig.
+  Vorbehalt: Die Breite wurde an denselben 20 Tellern bestimmt, an denen sie gemessen wird. Ein frischer Satz von 10 Tellern beim nächsten Lauf bestätigt sie oder nicht.
+
+**Tipper und Zeit am Simulator (A16):** Der Hauptablauf-Roboter (`qa/UIAblauf`) misst Tipper und Sekunden. Für GainPlate beim Test-Strang angefragt
+(Knöpfe „Einverstanden“, Ziel „Zum Tagebuch hinzufügen“, drei Fotos = drei Durchgänge).
+
+**Leere Fotos 3e-wochenplan und 5b-koerpermasse:** in der Reihenfolge nach hinten gelegt (wie bei den früher leeren Fotos, die danach gefüllt waren).
+
+### Nachmessung mit fester Anker-Regel (29.11., 06:12 UTC, Code-Stand `ee47aa9`)
+
+Die erste Portionsregel („nicht kleiner schätzen“) machte die Wiederholung unruhig: dasselbe Foto 565 bis 670 kcal (17 %).
+Ersetzt durch feste Anker (gehäufte Portion ×1,5, handtellergroßes Stück 130 g, Handvoll Nüsse 30 g usw.):
+- **Wiederholung**: 580/575/575/575/575 kcal, Streuung **0,9 %**, Eiweiß 0 %. Entwicklungssatz **20 von 20**, 0 Sperrfehler.
+- **Teller mit bekanntem Wert** (Spanne der App wie oben): **15 von 20** in der Spanne, Kontrollsatz **8 von 10**, mittlere Abweichung 22 % bzw. 23 %.
+  Vorbehalt: Der Kontrollsatz war bei diesem Lauf schon einmal ausgewertet; die Regel wurde wegen der Wiederholung geändert, nicht wegen seiner Zahlen.

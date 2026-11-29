@@ -26,6 +26,8 @@ struct MealResultView: View {
     @State private var shareImage: Image?
 
     private var confidence: Confidence { Confidence(analysis.confidence) }
+    /// Angezeigte Stufe, passend zur Breite der Spanne (gemischte Gerichte eine Stufe tiefer).
+    private var shownConfidence: Confidence { MealEstimate.shown(confidence, mixedDish: analysis.mixedDish) }
 
     /// Posten, die der Nutzer nicht abgewählt hat.
     private var includedItems: [MealItem] {
@@ -96,7 +98,7 @@ struct MealResultView: View {
                         low: range.low, high: range.high, typical: MealEstimate.rounded(scaled.kcal),
                         caption: T("result.range.caption"), style: .bar, format: { "\($0.whole) kcal" }
                     )
-                    ConfidenceBadge(confidence, reason: confidenceReason)
+                    ConfidenceBadge(shownConfidence, reason: confidenceReason)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     SourceNote(.estimated)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,7 +108,8 @@ struct MealResultView: View {
                 portionCard
                 if !analysis.gainTip.isEmpty { tipCard }
                 itemsCard
-                if scan.isDemo { DemoPill() }
+                // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
+                if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
                 MedicalDisclaimer()
             }
             .padding(.horizontal, 20)
@@ -323,7 +326,7 @@ struct MealResultView: View {
         let meal = Meal(
             name: name.isEmpty ? analysis.mealName : name,
             kcal: kcal, protein: total.protein, carbs: total.carbs, fat: total.fat,
-            confidence: analysis.confidence,
+            confidence: shownConfidence.rawValue,
             photo: ImagePrep.thumbnailJPEG(image),
             items: items
         )

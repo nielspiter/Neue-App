@@ -80,7 +80,14 @@ struct JourneyView: View {
             .toolbar {
                 if !plates.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: exportText) {
+                        Menu {
+                            ShareLink(item: exportText) {
+                                Label(T("journey.share.text"), systemImage: "text.alignleft")
+                            }
+                            ShareLink(item: csvFile()) {
+                                Label(T("journey.share.csv"), systemImage: "tablecells")
+                            }
+                        } label: {
                             Image(systemName: "square.and.arrow.up")
                         }
                         .accessibilityLabel(T("journey.share"))
@@ -105,6 +112,27 @@ struct JourneyView: View {
         lines.append("")
         lines.append(T("disclaimer"))
         return lines.joined(separator: "\n")
+    }
+
+    /// Alle Teller als Tabelle (CSV) zum Öffnen in Numbers oder Excel. Export immer frei.
+    /// Zahlen nur für Eiweiß und Eisen; die übrigen Nährstoffe als Stufe in Worten (wie in der App).
+    private func csvFile() -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("gruenteller.csv")
+        func cell(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        let wordNutrients = Nutrient.allCases.filter { !$0.photoEstimable }
+        var rows = [(["date", "meal", "source", "protein_g", "iron_mg"] + wordNutrients.map(\.rawValue) + ["plants"]).joined(separator: ",")]
+        for plate in plates {
+            let levels = wordNutrients.map { nutrient in
+                T("level.\(NutrientInsight.level(for: plate.amounts[nutrient] / max(targets.daily[nutrient], 0.0001)).rawValue)")
+            }
+            var row = [plate.date.formatted(.iso8601), cell(plate.name), plate.source,
+                       String(Int(plate.protein.rounded())), String(format: "%.1f", plate.iron)]
+            row += levels.map(cell)
+            row.append(cell(plate.plantNames.joined(separator: "; ")))
+            rows.append(row.joined(separator: ","))
+        }
+        try? rows.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+        return url
     }
 
     private var chartCard: some View {
