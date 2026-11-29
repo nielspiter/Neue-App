@@ -117,10 +117,10 @@ An keiner App wird angehalten.
 
 | App | Vorlage-Apps benannt | Vorlagen-Blatt im Soll | Abdeckung (Strang) | Abdeckung (Prüfer) | Größte Lücke |
 |---|---|---|---|---|---|
-| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 90 % | 84 % (Prüfrunde 2, 72,0 Punkte; Messung 29.11. mit Preistabelle: versteckter Satz 26 von 27, 0 Sperrfehler, Streuung je Foto 0 %; Freigabelauf steht aus) | Preistabelle an echten Verkaufspreisen eichen, echte Belege am Preis aus erlaubter Quelle, Übergabe an Vinted am iPhone ungeprüft, viele Teile auf einem Foto |
+| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 90 % | 84 % (Prüfrunde 3: 77,4 Punkte; Freigabelauf mit Testmodell 27 von 28, 0 Sperrfehler; Astra Runde 2: überall „fast“) | Preistabelle an echten Verkaufspreisen eichen, Herkunft des Preises je Ergebnis, Übergabe an Vinted am iPhone ungeprüft, viele Teile auf einem Foto |
 | Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
-| Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 75 % | offen | Rückfrage zum Ergebnis, Namen vor dem Senden abdecken, Fehler im Foto anstreichen; Modell-Entscheidung offen |
-| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 80 % | offen | Strichcode und Suche, Körpermaße und Fortschrittsfotos, Widget und Apple Health |
+| Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 75 % | 69,8 Punkte (Fassung 3.2) | Rückfrage zum Ergebnis, Namen vor dem Senden abdecken, Fehler im Foto anstreichen; Testphase mit günstigem Modell (Nr. 36) |
+| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 80 % | 81,4 Punkte | Strichcode und Suche, Körpermaße und Fortschrittsfotos, Widget und Apple Health |
 | Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
 | Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
 | Fundwert | im Soll benannt | ja | 79 % | offen | Direktvergleich Nr. 24, Erinnerungen, Wert-Verlauf der Sammlung |
