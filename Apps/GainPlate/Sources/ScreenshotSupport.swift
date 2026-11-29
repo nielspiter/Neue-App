@@ -44,7 +44,7 @@ enum ScreenshotSupport {
         badges.justUnlocked = nil
     }
 
-    /// Echte Beispielfotos (frei nutzbar, Quelle in `Resources/DemoPhotos/QUELLEN.md`), falls im Paket vorhanden.
+    /// Echte Beispielfotos (frei nutzbar, Quelle in `Resources/DemoPhotos/LIZENZEN.md`), falls im Paket vorhanden.
     private static func demoPhoto(_ name: String) -> Data? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)
