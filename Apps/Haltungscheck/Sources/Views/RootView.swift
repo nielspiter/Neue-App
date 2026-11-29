@@ -39,6 +39,9 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            // Kein schwebender Knopf: aufgenommen wird über den einen großen Knopf auf „Training“
+            // und die Knöpfe in den Bereichen (Urteil Runde 1, Nr. 5).
+            hidesScanButtonOn: ["train", "faults", "progress", "profile"],
             onScan: { startCheck(nil) }
         )
         .badgeCelebration(store: badges)
@@ -59,6 +62,12 @@ struct RootView: View {
             }, onVideo: { picked, movie in
                 exercise = picked
                 videoAfterPicker = movie
+                showPicker = false
+            }, onTimerPhoto: { picked, image in
+                // Foto vom Selbstauslöser: geht wie ein Standbild in den Analyse-Ablauf (Zustimmung, Senden).
+                exercise = picked
+                stillImages = [image]
+                scanAfterPicker = true
                 showPicker = false
             })
             .presentationDetents([.large])
@@ -93,7 +102,7 @@ struct RootView: View {
                 config: AppRecipe.scanConfig(exercise: exercise, plan: planStore.plan,
                                              previous: checks.first { $0.exercise == exercise.rawValue && $0.source == "photo" }),
                 presetImages: stillImages,
-                countsAsScan: { $0.isUsable },
+                countsAsScan: { $0.countsAsCheck },
                 onClose: { showScan = false }
             ) { scan in
                 TechniqueResultView(images: scan.images, analysis: scan.output, chosen: exercise, isDemo: scan.isDemo,
@@ -117,6 +126,10 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
             if UserDefaults.standard.bool(forKey: "showPicker") { showPicker = true }
+            if FirstCheck.pending {
+                FirstCheck.pending = false
+                startCheck(nil)
+            }
         }
     }
 
@@ -141,11 +154,13 @@ struct ExercisePickerSheet: View {
     let initial: Exercise
     let onStart: (Exercise) -> Void
     let onVideo: (Exercise, PickedMovie) -> Void
+    let onTimerPhoto: (Exercise, UIImage) -> Void
     @State private var selected: Exercise?
     @State private var videoItem: PhotosPickerItem?
     @State private var loadingVideo = false
     @State private var videoFailed = false
-    @State private var recording = false
+    @State private var showVideoLibrary = false
+    @State private var timerMode: TimerCamera.Mode?
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -189,18 +204,34 @@ struct ExercisePickerSheet: View {
                         Label(T("picker.start"), systemImage: "camera.fill")
                     }
                     .buttonStyle(.primary)
-                    PhotosPicker(selection: $videoItem, matching: .videos) {
-                        Label(loadingVideo ? T("picker.video.loading") : T("picker.video"), systemImage: "video.fill")
-                    }
-                    .buttonStyle(.secondary)
-                    .disabled(loadingVideo)
-                    if VideoRecorder.isAvailable {
-                        Button {
-                            recording = true
-                        } label: {
-                            Label(T("picker.record"), systemImage: "record.circle")
+                    HStack(spacing: 10) {
+                        if TimerCamera.isAvailable {
+                            Button {
+                                timerMode = .photo
+                            } label: {
+                                Label(T("picker.timer"), systemImage: "timer")
+                            }
+                            .buttonStyle(.secondary)
                         }
-                        .font(.subheadline.weight(.semibold))
+                        Menu {
+                            if TimerCamera.isAvailable {
+                                Button {
+                                    timerMode = .video
+                                } label: {
+                                    Label(T("picker.record"), systemImage: "record.circle")
+                                }
+                            }
+                            Button {
+                                showVideoLibrary = true
+                            } label: {
+                                Label(T("picker.video.library"), systemImage: "photo.on.rectangle")
+                            }
+                        } label: {
+                            Label(loadingVideo ? T("picker.video.loading") : T("picker.video"), systemImage: "video.fill")
+                        }
+                        .menuStyle(.button)
+                        .buttonStyle(.secondary)
+                        .disabled(loadingVideo)
                     }
                     Text(T("picker.video.d")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
@@ -209,10 +240,16 @@ struct ExercisePickerSheet: View {
                 .padding(.vertical, 10)
                 .background(.bar)
             }
-            .fullScreenCover(isPresented: $recording) {
-                VideoRecorder { movie in
-                    recording = false
-                    if let movie, let exercise = selected { onVideo(exercise, movie) }
+            .photosPicker(isPresented: $showVideoLibrary, selection: $videoItem, matching: .videos)
+            .fullScreenCover(item: $timerMode) { mode in
+                let exercise = selected ?? initial
+                TimerCamera(mode: mode, exercise: exercise) { output in
+                    timerMode = nil
+                    switch output {
+                    case .photo(let image)?: onTimerPhoto(exercise, image)
+                    case .video(let movie)?: onVideo(exercise, movie)
+                    case nil: break
+                    }
                 }
                 .ignoresSafeArea()
             }

@@ -34,21 +34,29 @@ enum ExportFile {
     }
 
     /// Kurzer Text eines Ergebnisses zum Teilen (z. B. mit der Trainerin). Ohne Foto.
-    static func summary(exercise: Exercise, analysis: TechniqueAnalysis, date: Date = .now) -> String {
+    /// `hits`: Winkel im Ziel, nur wenn das iPhone sie aus Gelenkpunkten gerechnet hat; die Herkunft steht dabei.
+    static func summary(exercise: Exercise, analysis: TechniqueAnalysis, hits: (inside: Int, total: Int) = (0, 0),
+                        date: Date = .now) -> String {
         var parts = ["\(exercise.title), \(date.formatted(date: .abbreviated, time: .omitted))"]
+        if let reason = analysis.notJudgeableReason {
+            parts.append(T("notjudge.title") + ": " + localized("notjudge.\(reason)"))
+            parts.append(T("share.footer"))
+            return parts.joined(separator: "\n")
+        }
         if !analysis.mainCue.isEmpty { parts.append(T("share.cue", analysis.mainCue)) }
         for (index, fault) in analysis.sortedFaults.enumerated() {
             parts.append("\(index + 1). \(label(fault)): \(fault.cue)")
         }
         if analysis.sortedFaults.isEmpty { parts.append(T("result.noFaults")) }
-        if analysis.confidence == "low" { parts.append(T("share.lowView")) }
+        if hits.total > 0 { parts.append(T("share.angles", hits.inside, hits.total)) }
+        if !analysis.sortedFaults.isEmpty && analysis.confidence != "high" { parts.append(T("share.lowView")) }
         parts.append(T("share.footer"))
         return parts.joined(separator: "\n")
     }
 
-    /// Titel eines Fehlerbilds, bei unsicherer KI mit Zusatz „unsicher“.
+    /// Titel eines Fehlerbilds, wenn nicht sicher gesehen mit Zusatz „bitte neu prüfen“.
     static func label(_ fault: TechniqueFault) -> String {
-        fault.confidence == "low" ? T("fault.uncertain", fault.title) : fault.title
+        fault.isSure ? fault.title : T("fault.uncertain", fault.title)
     }
 
     private static func escape(_ value: String) -> String {
