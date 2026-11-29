@@ -244,6 +244,11 @@ kurz vorhalten). Foto-Prüfung vor der Auswertung kommt aus dem Kern; 3 Gratis-A
 
 ## 11. Nächste Runde (oben zuerst)
 
+Foto-Test 29.11. 07:26 UTC (Entwicklungssatz, nur `smile`, Lauf 46237880910, Bericht `docs/qualitaet/ki/smile.md`): **11 von 11 ok**,
+je 2–3 s; Absagen richtig (Mund zu, kein Mund, Hundezähne, sehr dunkel); Wiederholung und zwei Fotos stabil; keine verbotenen
+Wörter. Schwäche des Satzes, nicht der App: Die Suche liefert teils unpassende Bilder (Astronaut als „Zahnreihe nah“, Junge
+ohne sichtbare Verfärbung als „verfärbt“). Ein echter Verfärbungs- und ein Licht-Paar-Fall fehlen noch (Einfärb-Option angefragt).
+
 0. Vorbereitet 28.11. (noch nicht gebaut, noch nicht gelaufen): Ja/Nein-Feld `assessable` im Rezept `smile` und 11 öffentliche
    Testfälle in `qa/testfotos/faelle.json` (Lächeln, verfärbt, Zahnspange, Mund zu, kein Mund, Hundezähne, dunkel,
    Wiederholung, zwei Fotos; verbotene Wörter Karies/Zahnfleisch/Diagnose). Licht-Paare (gleiches Foto warm/kalt
