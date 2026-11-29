@@ -361,3 +361,4 @@
 "measure.waist" = "Waist";
 "measure.thigh" = "Thigh";
 "measure.hint" = "Measure the same spot each time, relaxed, in the morning. Empty fields count as not measured. Stays on this iPhone only.";
+"week.eggs" = "%d pcs";

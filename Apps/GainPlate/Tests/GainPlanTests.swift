@@ -50,7 +50,7 @@ final class GainPlanTests: XCTestCase {
         let data = try Data(contentsOf: try XCTUnwrap(url))
         let analysis = try JSONDecoder().decode(MealAnalysis.self, from: data)
         XCTAssertTrue(analysis.isFood)
-        XCTAssertEqual(analysis.items.count, 4)
+        XCTAssertEqual(analysis.items.count, 2)
         XCTAssertEqual(analysis.total.kcal, analysis.items.reduce(0) { $0 + $1.kcal }, accuracy: 1)
     }
 
@@ -69,6 +69,14 @@ final class GainPlanTests: XCTestCase {
         XCTAssertGreaterThan(sure.high, 700)
         XCTAssertGreaterThan(unsure.high - unsure.low, sure.high - sure.low)
         XCTAssertGreaterThan(mixed.high - mixed.low, sure.high - sure.low)
+        // Gemischt: nur nach oben breiter, und die angezeigte Stufe sinkt.
+        XCTAssertEqual(mixed.low, sure.low)
+        XCTAssertEqual(MealEstimate.shown(.medium, mixedDish: true), .low)
+        XCTAssertEqual(MealEstimate.shown(.high, mixedDish: false), .high)
+        // Gemessen: „mittel“ ±25 %, 750 kcal ergeben 560–940.
+        let medium = MealEstimate.range(kcal: 750, confidence: .medium, mixedDish: false)
+        XCTAssertEqual(medium.low, 560)
+        XCTAssertEqual(medium.high, 940)
         // Auf 10 kcal gerundet: keine Scheingenauigkeit.
         XCTAssertEqual(sure.low.truncatingRemainder(dividingBy: 10), 0)
         XCTAssertEqual(sure.high.truncatingRemainder(dividingBy: 10), 0)

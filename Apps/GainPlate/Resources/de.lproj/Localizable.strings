@@ -361,3 +361,4 @@
 "measure.waist" = "Taille";
 "measure.thigh" = "Oberschenkel";
 "measure.hint" = "Immer an derselben Stelle messen, entspannt, morgens. Leere Felder zählen als nicht gemessen. Bleibt nur auf diesem iPhone.";
+"week.eggs" = "%d Stück";

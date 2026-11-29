@@ -70,7 +70,7 @@ struct WeekView: View {
                     InfoPill(T("week.streak", streak), systemImage: "flame.fill", tint: theme.accentSecondary)
                 }
                 if plantsThisWeek > 0 {
-                    InfoPill(T("week.plants", plantsThisWeek), systemImage: "leaf.fill", tint: theme.accent)
+                    InfoPill(T("week.plants", plantsThisWeek, PlantVariety.weeklyGoal), systemImage: "leaf.fill", tint: theme.accent)
                 }
                 if !core.purchases.hasAccess {
                     InfoPill(T("week.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
@@ -126,11 +126,12 @@ struct WeekView: View {
     @ViewBuilder
     private var nextStepCard: some View {
         if week.loggedDays == 0 || todayPlates.isEmpty {
+            // Fotografieren geht über den runden Knopf der Menüleiste; hier steht der andere Weg, damit nichts doppelt ist.
             stepCard(
                 icon: "camera.fill", label: T("next.label"),
                 title: todayPlates.isEmpty && week.loggedDays > 0 ? T("next.today") : T("next.first"),
                 detail: T("next.first.d"),
-                button: (T("next.scan"), onScan)
+                button: (T("quick.open"), { showQuick = true })
             )
         } else if let gap = week.gaps.first {
             let food = GapFoods.foods(for: gap.nutrient).first { !targets.ownedFoods.contains($0.id) }
@@ -145,7 +146,7 @@ struct WeekView: View {
             stepCard(
                 icon: "checkmark.seal.fill", label: T("next.label"),
                 title: T("next.allGreen"), detail: T("next.allGreen.d"),
-                button: (T("next.scan"), onScan)
+                button: (T("next.openList"), onOpenShopping)
             )
         }
     }
@@ -245,8 +246,7 @@ struct WeekView: View {
             .buttonStyle(.secondary)
             if todayPlates.isEmpty {
                 Card {
-                    EmptyStateView(systemImage: "camera.viewfinder", title: T("week.noPlates.title"), message: T("week.noPlates.body"),
-                                   actionTitle: T("next.scan"), action: onScan)
+                    EmptyStateView(systemImage: "camera.viewfinder", title: T("week.noPlates.title"), message: T("week.noPlates.body"))
                 }
             } else {
                 ForEach(todayPlates) { plate in

@@ -8,6 +8,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "check"
     @State private var showScan = false
+    @Query private var checks: [Check]
 
     var body: some View {
         TabShell(
@@ -52,6 +53,7 @@ struct RootView: View {
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
+        .onChange(of: checks.count, initial: true) { RecheckReminder.reschedule(checks: checks) }
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
@@ -64,6 +66,14 @@ struct RootView: View {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+
+    /// Selbst erzeugte Beispielfotos (Etikett bzw. Teller), damit Verlauf und Bericht echt aussehen.
+    static func samplePhoto(_ name: String) -> Data? {
+        let files = ["Knusper-Müsli Beere": "sample-muesli", "Hafer-Kekse": "sample-kekse", "Pad Thai": "sample-padthai",
+                     "Pesto alla Genovese": "sample-pesto", "Sesam-Cracker": "sample-cracker"]
+        guard let file = files[name], let url = Bundle.main.url(forResource: file, withExtension: "jpg") else { return nil }
+        return try? Data(contentsOf: url)
+    }
 
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
@@ -107,7 +117,7 @@ enum ScreenshotSupport {
                 analysis.findings = sample.5 == .dish ? [Finding(allergen: .peanuts, status: .contains, evidence: "Erdnüsse auf dem Teller sichtbar")] : []
                 analysis.note = ""
             }
-            let check = Check(analysis: analysis, photo: nil)
+            let check = Check(analysis: analysis, photo: samplePhoto(sample.0))
             check.isFavorite = sample.0 == "Hafer-Kekse"
             check.date = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             context.insert(check)
