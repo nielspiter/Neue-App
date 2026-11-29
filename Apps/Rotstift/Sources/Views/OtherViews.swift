@@ -285,6 +285,7 @@ struct ProgressScreen: View {
         }
     }
 
+    @ViewBuilder
     private var errors: some View {
         let counts = Insights.errorCounts(shown)
         if let top = counts.first {
