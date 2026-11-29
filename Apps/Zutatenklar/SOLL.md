@@ -311,3 +311,4 @@ Karte „Zutaten prüfen“, dort den schwebenden Knopf ausblenden oder die Kart
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen |
 | 1 | 2026-11-28 | 86 nach 1.2 (nur Code, überholt) | App gebaut: Tabelle auf dem Gerät, Hersteller-Frage, Lexikon, Regal, Text berichtigen, kein Wochenabo |
 | 3 | 2026-11-28 | 76,8 nach 3.0 (Gegenprüfung) | Mängel der Gegenprüfung behoben: Tintenblau in dunkler Ansicht heller (Knöpfe und Links lesbar), Inhalte unter dem schwebenden Knopf frei, Bezahlseite nennt Freies nicht mehr als Abo-Vorteil, Ergebnis zeigt Stand und Ablauf der Tabelle. Offen: Freigabetest mit Fotos, neue Belegfotos |
+| 4 | 2026-11-29 | (wartet auf Gegenprüfung nach 3.2) | Vorlagen-Blatt vollständig: Nachfragen zu einer Zutat ohne Foto und ohne Profil, Regal-Suche, Ergebnis teilen, Nr. 37 mit Testfall, kein doppelter Prüfen-Knopf, Beispielpreise 19,99/2,99 |
