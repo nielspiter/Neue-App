@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-29 06:12 UTC",
+ "stand": "2026-11-29 06:22 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -256,7 +256,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.801,
+    "aehnlichkeit_bild": 0.805,
     "aehnlichkeit_text": 0.016
    }
   },
@@ -287,7 +287,7 @@
     "abgeschnitten_grosse_schrift": 5,
     "ohne_beschriftung": 3,
     "app_groesse_mb": 11.1,
-    "aehnlichkeit_bild": 0.812,
+    "aehnlichkeit_bild": 0.816,
     "aehnlichkeit_text": 0.021
    }
   },
@@ -374,7 +374,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.781,
-    "aehnlichkeit_text": 0.013
+    "aehnlichkeit_text": 0.012
    }
   },
   "Handfest": {
@@ -497,7 +497,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.762,
+    "aehnlichkeit_bild": 0.746,
     "aehnlichkeit_text": 0.015
    }
   },
@@ -522,7 +522,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.812,
+    "aehnlichkeit_bild": 0.816,
     "aehnlichkeit_text": 0.013
    }
   },
@@ -752,7 +752,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.773,
+    "aehnlichkeit_bild": 0.766,
     "aehnlichkeit_text": 0.009
    }
   },
@@ -835,7 +835,6 @@
    "befunde": [
     "Sperrfehler im verdeckten Freigabesatz",
     "Erkennungsrate Testfotos",
-    "Wiederholbarkeit (gleiches Foto 5×)",
     "Ablehnung von Fehlfotos",
     "Startzeit im Simulator",
     "Kontrast-Verstöße"
@@ -845,17 +844,33 @@
     "freigabe_quote": 0.889,
     "erkennungsrate": 0.765,
     "wiederholbarkeit": {
-     "same": 5,
-     "of": 5,
-     "max_spread": 0.604,
-     "problems": [
-      "Wiederholung: Zahlen streuen bis 60%"
-     ]
+     "same": 3,
+     "of": 3,
+     "max_spread": 0.0,
+     "preis_streuung": 0.0,
+     "preis_werte": {
+      "price.high": [
+       18.0,
+       18.0,
+       18.0
+      ],
+      "price.low": [
+       7.0,
+       7.0,
+       7.0
+      ],
+      "price.typical": [
+       12.0,
+       12.0,
+       12.0
+      ]
+     },
+     "problems": []
     },
-    "fehlfoto_ablehnung": 0.75,
-    "dauer_mittel_s": 4.5,
-    "dauer_max_s": 6.1,
-    "kosten_cent_mittel": 0.43,
+    "fehlfoto_ablehnung": 0.25,
+    "dauer_mittel_s": 4.2,
+    "dauer_max_s": 6.3,
+    "kosten_cent_mittel": 0.52,
     "startzeit_s": 48.85,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,

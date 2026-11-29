@@ -1,6 +1,6 @@
 # Kennzahlen Gruenteller
 
-Stand: 2026-11-29 06:12 UTC. 10 von 18 gemessen, 5 unter der Schwelle.
+Stand: 2026-11-29 06:22 UTC. 10 von 18 gemessen, 5 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
@@ -21,5 +21,5 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Abgeschnitten bei größter Schrift | 5 | 0 | Befund |  |
 | Knöpfe ohne Vorlese-Beschriftung | 3 | 0 | Befund |  |
 | App-Größe | 11.1 MB | < 30 MB | erfüllt | Simulator-Debug-Bau, Trendwert |
-| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 81 % (mit Leichtraum) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
+| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 82 % (mit Leichtraum) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
 | Gleiche Sätze wie die ähnlichste Schwester-App | 2 % (mit Ketoblick) | < 15 % (vorläufig) | erfüllt |  |
