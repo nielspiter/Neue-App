@@ -405,3 +405,4 @@
 "q.welcome.l3" = "Packaged food? Scan the barcode";
 "q.welcome.l3.d" = "Then the package values apply, no estimate at all.";
 "q.welcome.foot" = "3 free photos · no account · your plan, diary and weight are saved only on this iPhone; photos go out briefly for the estimate";
+"share.kcalEstimated" = "kcal, estimated";

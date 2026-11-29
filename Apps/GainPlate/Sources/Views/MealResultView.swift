@@ -311,14 +311,14 @@ struct MealResultView: View {
 
     private func renderShare() {
         let card = ShareCardView(image: image, title: name.isEmpty ? analysis.mealName : name,
-                                 kcal: MealEstimate.rounded(scaled.kcal), protein: scaled.protein, theme: theme)
+                                 kcalText: "\(range.low.whole)–\(range.high.whole)", protein: scaled.protein, theme: theme)
         if let uiImage = ShareImage.render(card) {
             shareImage = Image(uiImage: uiImage)
         }
     }
 
     private func save() {
-        let before = meals.on(.now).totals
+        let beforeLow = meals.on(.now).kcalSpan.low
         let total = scaled
         let kcal = MealEstimate.rounded(total.kcal)
         var items = includedItems.map { item in
@@ -342,7 +342,8 @@ struct MealResultView: View {
         Haptics.success()
         withAnimation(.spring) { saved = true }
 
-        if let plan = planStore.plan, before.kcal < plan.kcalTarget, before.kcal + kcal >= plan.kcalTarget {
+        // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).
+        if let plan = planStore.plan, beforeLow < plan.kcalTarget, beforeLow + range.low >= plan.kcalTarget {
             celebrate = true
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
@@ -357,7 +358,8 @@ struct MealResultView: View {
 struct ShareCardView: View {
     let image: UIImage
     let title: String
-    let kcal: Double
+    /// Spanne wie im Ergebnis: auch geteilt wird eine Schätzung nicht zur festen Zahl (Messlatte Nr. 37).
+    let kcalText: String
     let protein: Double
     let theme: Theme
 
@@ -374,8 +376,9 @@ struct ShareCardView: View {
                 .lineLimit(2)
             HStack(spacing: 18) {
                 VStack {
-                    Text(kcal.whole).font(.system(size: 40, weight: .heavy, design: theme.fontDesign))
-                    Text("kcal").font(.caption.weight(.semibold))
+                    Text(kcalText).font(.system(size: 34, weight: .heavy, design: theme.fontDesign))
+                        .minimumScaleFactor(0.6).lineLimit(1)
+                    Text(T("share.kcalEstimated")).font(.caption.weight(.semibold))
                 }
                 VStack {
                     Text("\(protein.whole) g").font(.system(size: 40, weight: .heavy, design: theme.fontDesign))
