@@ -42,6 +42,16 @@ Stand: Sammelzweig `b349107d`, App-Code `f6c07a9c` (29.11. 09:13 UTC). Fotos „
 4. Größte Schrift: Das Foto der Bezahlseite zeigt nur den Kopf, der Kaufknopf ist nicht zu sehen. Im alten Rundgang liegen auf der Kamera-Seite Texte übereinander (Kern). A19 bleibt „teilweise“. Kennzahlen: 101 Kontrast-Verstöße, 5 abgeschnittene Stellen, 3 Knöpfe ohne Vorlese-Text.
 5. Vorlagen-Blatt: „Zutat ergänzen mit neuer Auswertung“ und „Nachfragen zum Ergebnis“ fehlen (beide brauchen den Kern). CSV-Export ohne Bild.
 
+### Nachsehen zur dritten Prüfung (2026-11-29, 19:20 UTC, Sammelzweig `26ae0ee7`, App-Code `ecc83d6f` von 18:19 UTC, Fotos von 18:36 UTC)
+
+**Geprüfte Punktzahl (F3.2): 77,8 von 100** (vorher 76,3) · Teil A 30,5 (32 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,3 (21 von 26). Produkt 28 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Die Woche zeigt „1 von 20 Tellern nur unsicher geschätzt, die Ampel ist entsprechend grob“ (Nr. 37). Das Jod-Blatt sagt „Aus Fotos nur grob als Stufe schätzbar. Sicher zählt, was du abhakst“ und nennt keine µg-Tageswerte mehr.
+
+**Nur im Code, noch ohne Bild (deshalb „teilweise“):** Einstieg `.planThenMain` (A1: bitte ein Rundgang-Bild vom ersten Gratis-Ergebnis vor jeder Bezahlseite), die Zeile „unsicher geschätzt“ im Verlauf.
+
+**Rest:** Das Bild `2-ziele` ist mit 21 KB auffällig klein, bitte prüfen, ob es den fertigen Bildschirm zeigt. „Einkauf“ und „Verlauf“ sind weiter vom 28.11. Sonst gilt die Liste der dritten Prüfung (kein gültiger Lauf, größte Schrift, Kennzahlen des Rundgangs).
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
 Proxy-ID `vegan`).
