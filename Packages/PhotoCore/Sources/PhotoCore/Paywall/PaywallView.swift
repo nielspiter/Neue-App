@@ -861,9 +861,9 @@ struct PlanRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(theme.onAccent)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, stacksPrice ? 12 : 8)
                 .padding(.vertical, 3)
-                .background(theme.actionFill, in: Capsule())
+                .background(theme.actionFill, in: RoundedRectangle(cornerRadius: stacksPrice ? 12 : 100, style: .continuous))
         }
     }
 }
