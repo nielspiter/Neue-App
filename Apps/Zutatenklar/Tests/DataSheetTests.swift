@@ -110,4 +110,33 @@ final class DataSheetTests: XCTestCase {
             XCTAssertFalse(lower.contains(word), "Profil oder Einstufung in der Anfrage: \(word)")
         }
     }
+
+    /// Nachfragen ohne Guthaben getestet: eigener Teil (Zusammenfassung, Versand, Auswertung der Antwort) mit fester Antwort.
+    func testFollowUpAnswerIsReadAndNeedsAreTolerant() async throws {
+        Recorder.status = 200
+        Recorder.answer = Data(#"{"result":{"answer":"Gelatine wird meist aus Schwein oder Rind gewonnen.","needs":"maker"}}"#.utf8)
+        let ingredient = ReadIngredient(printed: "Gelatine \(UUID().uuidString)", name: "Gelatine", eNumber: "E441", source: .animalUnspecified,
+                                        sourceStated: false, alcohol: false, note: "")
+        var reading = try XCTUnwrap(DemoData.reading())
+        reading.ingredients = [ingredient]
+        let reply = try await client().followUp(IngredientAnswer.self, question: "Von welchem Tier?",
+                                                previousResult: IngredientQuestion.summary(for: ingredient, reading: reading),
+                                                recipeID: IngredientQuestion.recipeID)
+        XCTAssertEqual(reply.needs, .maker)
+        XCTAssertTrue(reply.answer.hasPrefix("Gelatine"))
+        // Unbekannter Wert für "needs" bricht nichts.
+        let odd = try JSONDecoder().decode(IngredientAnswer.self, from: Data(#"{"answer":"x","needs":"irgendwas"}"#.utf8))
+        XCTAssertEqual(odd.needs, IngredientAnswer.Needs.none)
+    }
+
+    /// Die fünf Testzutaten aus SOLL.md: Die Zusammenfassung nennt jeweils genau diese Zutat und bleibt unter 2.000 Zeichen.
+    func testFollowUpSummaryForTheFiveTestIngredients() throws {
+        let reading = try XCTUnwrap(DemoData.reading())
+        for name in ["Gelatine", "Mono- und Diglyceride von Speisefettsäuren", "Aroma (mit Alkohol)", "Karmin", "Lab"] {
+            let ingredient = DemoData.guess(name)
+            let summary = IngredientQuestion.summary(for: ingredient, reading: reading)
+            XCTAssertTrue(summary.contains(ingredient.printed), name)
+            XCTAssertLessThanOrEqual(summary.count, 2000)
+        }
+    }
 }

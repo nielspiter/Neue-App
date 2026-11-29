@@ -79,6 +79,10 @@ struct DietVerdict: Equatable {
 }
 
 struct IngredientResult: Identifiable, Equatable {
+    /// Nr. 38: Die Einordnung stammt von der KI (nicht aus Tabelle, Packung oder eigener Angabe), ist also eine Vermutung.
+    var guessed: Bool { perDiet.values.contains { $0.basis == .ai } }
+    /// Kurzform für Listen, Export und Bildkarte: Name, Stufe und gegebenenfalls „vermutet“.
+    var listLabel: String { guessed ? "\(displayName) (\(worst.word), \(T("basis.ai.short")))" : "\(displayName) (\(worst.word))" }
     var id: Int { index }
     let index: Int
     let ingredient: ReadIngredient
@@ -117,8 +121,10 @@ struct ProductResult: Equatable {
         if incomplete && verdict != .conflicts { return T("product.incomplete") }
         switch verdict {
         case .fits: return T("product.fits")
-        case .unclear: return unclearCount > 0 ? T("product.unclear.n", unclearCount) : T("product.unclear")
-        case .conflicts: return T("product.conflicts.n", conflictCount)
+        case .unclear:
+            if unclearCount == 1 { return T("product.unclear.one") }
+            return unclearCount > 0 ? T("product.unclear.n", unclearCount) : T("product.unclear")
+        case .conflicts: return conflictCount == 1 ? T("product.conflicts.one") : T("product.conflicts.n", conflictCount)
         }
     }
 }
@@ -143,7 +149,8 @@ enum Rules {
             result = DietVerdict(verdict: rule.verdict(strictness), reason: entry.why, basis: .table, disputed: rule.isDisputed)
         } else {
             let rule = sourceRule(source, diet)
-            result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.\(source.rawValue)"),
+            // Nr. 38: Eine KI-Einordnung ist eine Vermutung und wird überall so formuliert.
+            result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.ai", T("why.\(source.rawValue)")),
                                  basis: .ai, disputed: rule.isDisputed)
         }
 

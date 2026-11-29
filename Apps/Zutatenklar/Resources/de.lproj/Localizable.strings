@@ -115,6 +115,8 @@
 "product.fits" = "Keine fragliche Zutat gefunden";
 "product.unclear" = "Fraglich";
 "product.unclear.n" = "Fraglich: %d Zutaten mit unklarer Herkunft";
+"product.unclear.one" = "Fraglich: 1 Zutat mit unklarer Herkunft";
+"product.conflicts.one" = "Passt nicht: 1 Zutat";
 "product.conflicts.n" = "Passt nicht: %d Zutaten";
 "topic.alcohol" = "Alkohol als Trägerstoff";
 "topic.alcohol.sub" = "Kleine Mengen in Aromen, nicht als Getränk";
@@ -175,6 +177,7 @@
 "basis.table" = "Aus der Zutatenklar-Tabelle";
 "basis.label" = "Herkunft steht auf der Packung";
 "basis.user" = "Deine Angabe";
+"basis.ai.short" = "laut KI vermutet";
 "basis.ai" = "Nicht in der Tabelle, von der KI vermutet";
 "why.alcohol_carrier" = "Laut Packung mit Alkohol, zum Beispiel als Trägerstoff im Aroma.";
 "why.plant" = "Pflanzlich.";
@@ -186,6 +189,7 @@
 "why.fish" = "Aus Fisch. Für koscher zählt die Fischart.";
 "why.shellfish" = "Meeresfrüchte. Nicht koscher; halal je nach Rechtsschule.";
 "why.insect" = "Aus Insekten. Die Auslegungen unterscheiden sich.";
+"why.ai" = "Vermutlich (laut KI, nicht in der Tabelle): %@";
 "why.pork" = "Vom Schwein.";
 "why.beef" = "Vom Rind. Ob halal oder koscher geschlachtet, steht nicht auf der Liste.";
 "why.poultry" = "Geflügel. Ob halal oder koscher geschlachtet, steht nicht auf der Liste.";
@@ -298,7 +302,7 @@
 "profile.strict" = "Auslegung";
 "profile.badges" = "Abzeichen";
 "paywall.headline" = "Zutatenklar ohne Grenze";
-"paywall.sub" = "%d Prüfungen waren gratis. Mit dem Abo prüfst du so viele Zutatenlisten, wie du willst. Lexikon, Hersteller-Fragen und Regal bleiben immer frei.";
+"paywall.sub" = "Die ersten %d Prüfungen sind gratis. Mit dem Abo prüfst du so viele Zutatenlisten, wie du willst. Lexikon, Hersteller-Fragen und Regal bleiben immer frei.";
 "paywall.b.scans" = "Unbegrenzt Zutatenlisten prüfen";
 "paywall.b.free" = "Ohne Abo frei: Lexikon, Hersteller-Fragen, Regal";
 "badge.first_check" = "Erste Liste";
