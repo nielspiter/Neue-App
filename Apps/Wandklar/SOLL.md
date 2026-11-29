@@ -49,6 +49,8 @@ Stand: Sammelzweig `6bd2b84d`, App-Code `eb665d14` (21:03 UTC), 12 Fotos von 21:
 
 **Nachtrag 01:25 UTC (Sammelzweig `e2ba09fe`, Fotos `5-verlauf` und `4-stellen` von 23:14 UTC):** Schlafzimmer stimmt jetzt: drei gleiche Fotos, dreimal „etwa postergroß“, Urteil „Etwa gleich groß“, kein Grün mehr neben „Bald handeln“. **Geprüfte Punktzahl (F3.2): 75,8 von 100** (vorher 74,5) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 31,3 (25 von 32). Produkt 28 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar. Rest: Im Bad-Vergleich `5b` (Bild von 22:41 UTC) zeigt das rechte Foto sichtbar mehr Schwarz als das linke, darunter steht „Etwa gleich groß“. Ein Nutzer sieht den Unterschied sofort; das Beispiel braucht zwei Fotos, die zum Urteil passen. Oben schimmert in `5b` Inhalt unter der Kopfleiste durch. Genauigkeit unverändert offen.
 
+**Nachtrag 02:00 UTC (Sammelzweig `44319349`, Foto `5b` von 23:40 UTC):** Der Bad-Vergleich passt jetzt zum Bild: links „etwa DIN-A4-groß“, rechts „etwa postergroß“, Urteil „Wächst“ in Rot; die Kopfleiste ist deckend. **Geprüfte Punktzahl (F3.2): 77,0 von 100** (vorher 75,8) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,5 (26 von 32). Produkt 28 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar. Am Bildschirm ist damit das Wesentliche getan. Der Abstand zu 85 liegt fast ganz in der Genauigkeit (letzter Lauf 3 von 8 mit Sperrfehler, seither nichts gemessen), dazu größte Schrift, die alten Bilder von Profil und Fragebogen und die Rechtsprüfung der Mängelanzeige.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Wandklar“.
 
 **Wichtig:** Für Wandklar gibt es noch **keine Bildschirmfotos** in `docs/screenshots/` (die Liste
