@@ -476,3 +476,7 @@
 "lex.avocado.d" = "Fine.";
 "lex.seeds" = "Seeds";
 "lex.seeds.d" = "Fine and provides fibre.";
+"demo.s.salad" = "Mixed salad, washed at home";
+"demo.s.salad.r" = "Freshly washed vegetables: nothing stands out.";
+"demo.s.toast" = "Toast with fruit and cream cheese";
+"demo.s.toast.r" = "Pasteurised cream cheese and washed fruit: nothing stands out.";

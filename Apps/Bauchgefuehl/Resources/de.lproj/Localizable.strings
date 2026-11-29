@@ -476,3 +476,7 @@
 "lex.avocado.d" = "Passt.";
 "lex.seeds" = "Samen und Kerne";
 "lex.seeds.d" = "Passt und liefert Ballaststoffe.";
+"demo.s.salad" = "Bunter Salat, selbst gewaschen";
+"demo.s.salad.r" = "Frisch gewaschenes Gemüse: nichts Auffälliges.";
+"demo.s.toast" = "Toast mit Obst und Frischkäse";
+"demo.s.toast.r" = "Pasteurisierter Frischkäse und gewaschenes Obst: nichts Auffälliges.";

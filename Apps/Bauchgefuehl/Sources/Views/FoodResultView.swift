@@ -26,6 +26,11 @@ struct FoodResultView: View {
     @State private var showCorrection = false
 
     /// Beim Foto vom Gericht erst die erkannten Zutaten bestätigen, dann das Urteil (Vorbild PregnancyPlate).
+    /// Im Beispiel-Modus für Bildschirmfotos ein echtes, gemeinfreies Foto statt des Platzhalters.
+    private var shownPhoto: UIImage? {
+        (ScreenshotSupport.isActive && isDemo ? ScreenshotSupport.photo("demo-pasta") : nil) ?? images.first
+    }
+
     private var needsConfirmation: Bool {
         guard analysis.isUsable, analysis.photoKind == "dish", !corrected, !confirmed else { return false }
         return !(ScreenshotSupport.isActive && !UserDefaults.standard.bool(forKey: "shotConfirm"))
@@ -60,7 +65,7 @@ struct FoodResultView: View {
                 if needsConfirmation {
                     confirmCard
                 } else if analysis.isUsable {
-                    CheckDetailContent(analysis: analysis, verdict: verdict, photo: images.first, answers: $answers)
+                    CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers)
                     if analysis.caffeineMg > 0 { caffeineCard }
                     Button(action: correct) {
                         Label(T("result.correct"), systemImage: "square.and.pencil")
@@ -106,7 +111,7 @@ struct FoodResultView: View {
 
     private var confirmCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let photo = images.first {
+            if let photo = shownPhoto {
                 Image(uiImage: photo).resizable().scaledToFill()
                     .frame(maxWidth: .infinity).frame(height: 170)
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
