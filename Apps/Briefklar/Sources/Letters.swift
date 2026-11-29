@@ -247,6 +247,9 @@ struct AdviceCenter: Identifiable, Hashable {
 }
 
 enum AdviceCenters {
+    /// Wann die Liste zuletzt geprüft wurde.
+    static let asOf = "11/2026"
+
     static func list(topic: String, level: String, country: String) -> [AdviceCenter] {
         var result: [AdviceCenter] = []
         switch country {

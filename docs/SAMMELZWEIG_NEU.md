@@ -2,6 +2,13 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 29.11.2026, 03:55 Wien — KEINE BEZAHLTEN MODELL- ODER CHAT-VERGLEICHE (Messlatte Nr. 36, Entscheidung des Inhabers)
+Bis zum Einreichen gilt für alle Stränge:
+- **Keine bezahlten Vergleiche** gegen ChatGPT, andere Modelle oder Chats. Der Güte-Vergleich ruht bis vor dem Einreichen, kostet keine Punkte, bleibt aber Sperrpunkt für die Freigabe.
+- **Foto-Tests nur für den eigenen Teil** (Anweisung an die KI, Verarbeitung der Antwort), nur nach Änderungen daran, kleine Sätze, günstiges Modell, nur die geänderte App.
+- Von Nr. 24 läuft nur der kostenlose Teil (Tipper und Zeit gegen den Weg über einen neuen KI-Chat).
+Text: `docs/MESSLATTE.md` Nr. 36.
+
 ## 29.11.2026, 00:25 Wien — BEISPIELFOTOS FÜR BILDSCHIRMFOTOS (Messlatte Nr. 31, Test-Strang)
 Echte Fotos für Beispiel-Einträge kommen nicht mehr aus euren Umgebungen (Wikimedia ist dort gesperrt). Regel für alle:
 - **Ablage:** `qa/beispielfotos/<App>/<name>.jpg` (Test-Zweig `claude/project-thread-3eas0q`), dazu `LIZENZEN.md` mit Lizenz, Urheber, Quelle.

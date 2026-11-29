@@ -9,7 +9,7 @@ Vorher-Nachher-Vergleich über einen 12-Wochen-Plan und konkrete Trainings-Schwe
 |---|---|
 | Bundle-ID | `com.nielspiter.formwerk` |
 | Proxy-ID | `physique` (`proxy/src/recipes/physique.ts`) |
-| Abos | `formwerk.premium.yearly` (Vorschlag 39,99 €, 7 Tage gratis), `formwerk.premium.monthly` (9,99 €), `formwerk.premium.weekly` (3,99 €) |
+| Abos | `formwerk.premium.yearly` (Vorschlag 39,99 €, 7 Tage gratis), `formwerk.premium.monthly` (9,99 €), kein Wochenabo |
 | Gratis | 2 Check-ins |
 | Aufbau | Zeile „Physique“ aus `docs/VARIANTEN.md`: schwebende Menüleiste, Balken, Kacheln, mittig, Plan dann Bezahlseite, Bezahlseite „Spotlight“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Zeitleiste, gefüllte Karten, abgerundete Verlaufs-Knöpfe, schlichter Hintergrund, Schrift normal/extra fett |
 | Farben | Petrol `#0FA3A3`, Indigo `#4F5BD5` |
@@ -43,3 +43,24 @@ Vorher-Nachher-Vergleich über einen 12-Wochen-Plan und konkrete Trainings-Schwe
 ## Wünsche an den Kern
 - `HelpResourcesView` mit eigenem Schließen-Knopf, wenn sie als Blatt geöffnet wird (Formwerk ergänzt ihn selbst).
 - Optional: Einwilligungs-Seite vor dem ersten Foto als Fragebogen-Art (z. B. `.consent`), für Apps mit Gesundheitsdaten.
+
+## Datenblatt (Messlatte 3.0): was das iPhone verlässt
+
+Stand 2026-11-28.
+
+| Feld | Warum | Wann | An wen |
+| --- | --- | --- | --- |
+| Foto (1 bis 3) | als JPEG neu gerechnet, höchstens 1280 Pixel, ohne Ort und Kameradaten (`ImagePrep.swift` im Kern) | bei jeder Auswertung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) |
+| App-Kennung, Sprache, Region (z. B. „de“, „DE“) | für Sprache und Währung der Antwort | bei jeder Auswertung | wie oben |
+| Geräte-Kennung (X-Device-Id) | zufällige Kennung aus dem Schlüsselbund ohne Personenbezug, nur für die Begrenzung auf 30 Anfragen pro Minute; der Vermittler speichert und protokolliert sie nicht, Cloudflare hält nur etwa eine Minute einen Zähler | bei jeder Auswertung | nur Vermittler |
+| Geschlecht, Alter, Größe, Gewicht (selbst angegeben) | für die Körperfett-Spanne | bei jeder Auswertung | wie oben |
+| Ziel und Trainingserfahrung | für die Schwerpunkte und Übungen | bei jeder Auswertung | wie oben |
+| „Körperfett ausblenden“ ja/nein | damit Texte ohne Körperfett-Bezug kommen | wenn eingestellt | wie oben |
+| Ergänzung des Nutzers (Freitext) | damit die KI korrigiert | nur wenn der Nutzer etwas einträgt | wie oben |
+
+Nicht gesendet (seit Messlatte 3.0): der letzte Check-in mit Körperfett und Schwerpunkten, weil er die neue Schätzung färbt und einen Trend vortäuschen kann. Verglichen wird nur auf dem iPhone. Kein Name, keine Gesichtserkennung.
+
+Wann: nur nach der Zustimmungs-Seite (Kern-Runde 1) und nur beim Tippen auf Auslösen oder „neu auswerten“. Kein Aufruf
+nach Ablehnung, kein Konto, keine Werbe- oder Analyse-Dienste. Alles andere (Verlauf, Fragebogen-Antworten außer den
+genannten, Export) bleibt auf dem iPhone. Prüfung am gebauten Stand (Netzwerk mitschneiden) steht aus, bis dahin gilt
+A17 höchstens als „teilweise“.

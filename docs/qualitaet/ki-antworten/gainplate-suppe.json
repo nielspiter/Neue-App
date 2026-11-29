@@ -1,22 +1,34 @@
 {
  "foto": {
-  "title": "File:Soup Bowl MET DP258773.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Soup_Bowl_MET_DP258773.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Soup_Bowl_MET_DP258773.jpg/1280px-Soup_Bowl_MET_DP258773.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "license": "CC0"
+  "title": "File:-2022-02-01 Bowl of spring vegetable soup, Trimingham, Norfolk.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:-2022-02-01_Bowl_of_spring_vegetable_soup,_Trimingham,_Norfolk.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/-2022-02-01_Bowl_of_spring_vegetable_soup%2C_Trimingham%2C_Norfolk.JPG/1280px--2022-02-01_Bowl_of_spring_vegetable_soup%2C_Trimingham%2C_Norfolk.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_food": false,
-  "meal_name": "Leerer Teller",
-  "items": [],
+  "is_food": true,
+  "meal_name": "Gemüsesuppe",
+  "items": [
+   {
+    "name": "Gemüsesuppe aus der Dose",
+    "grams": 350,
+    "kcal": 140,
+    "protein_g": 4,
+    "carbs_g": 22,
+    "fat_g": 4
+   }
+  ],
   "total": {
-   "kcal": 0,
-   "protein_g": 0,
-   "carbs_g": 0,
-   "fat_g": 0
+   "kcal": 140,
+   "protein_g": 4,
+   "carbs_g": 22,
+   "fat_g": 4
   },
-  "confidence": "high",
-  "gain_tip": "Füge eine Portion Joghurt mit Nüssen hinzu, um mehr Kalorien und Protein zu bekommen.",
-  "note": "Auf dem Bild ist kein Essen oder Getränk zu sehen."
+  "confidence": "medium",
+  "confidence_reason": "Die Suppe ist klar als Gemüsesuppe erkennbar, aber die genaue Füllmenge der Schale ist nur grob abschätzbar.",
+  "mixed_dish": true,
+  "hidden_fat": "possible",
+  "gain_tip": "Dazu passt ein Käsebrot oder ein Glas Milch für mehr Kalorien und Protein.",
+  "note": "Die Portionsgröße wurde anhand der Schale und der Dose nur geschätzt."
  }
 }

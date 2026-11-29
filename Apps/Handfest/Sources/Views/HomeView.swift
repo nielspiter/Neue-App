@@ -25,7 +25,7 @@ struct HomeView: View {
                         HStack(spacing: 10) {
                             StatTile(value: "\(summary.openCount)", label: T("home.open"), systemImage: "wrench.and.screwdriver.fill")
                             StatTile(value: "\(summary.doneCount)", label: T("home.done"), systemImage: "checkmark.seal.fill")
-                            StatTile(value: Euro.amount(summary.saved), label: T("home.saved"), systemImage: "eurosign.circle.fill")
+                            StatTile(value: Euro.approx(summary.saved), label: T("home.saved"), systemImage: "eurosign.circle.fill")
                         }
                     }
                     if open.count > 1 {
@@ -43,6 +43,8 @@ struct HomeView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
+            // Platz für den schwebenden Foto-Knopf der Menüleiste, damit er keinen Inhalt verdeckt.
+            .contentMargins(.bottom, 72, for: .scrollContent)
             .screenBackground()
             .navigationTitle(T("home.title"))
         }
@@ -62,8 +64,9 @@ struct HomeView: View {
                     Chip(T("home.example.3"), systemImage: "door.left.hand.closed")
                     Chip(T("home.example.4"), systemImage: "humidity.fill")
                 }
-                Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
-                    .buttonStyle(.primary)
+                Label(T("home.empty.hint"), systemImage: "arrow.down.circle.fill")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
             }
         }
     }
@@ -98,8 +101,6 @@ struct HomeView: View {
                     Label(T("next.open"), systemImage: "arrow.right")
                 }
                 .buttonStyle(.primary)
-                Button(action: onScan) { Label(T("next.newScan"), systemImage: "camera") }
-                    .buttonStyle(.secondary)
             }
         }
     }

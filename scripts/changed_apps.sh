@@ -12,7 +12,7 @@ PRIORITY="Wiederwert Rotstift GainPlate"
 ordered() {  # liest App-Namen zeilenweise, gibt sie als JSON-Liste aus, Vorrang-Apps zuerst
   local list; list=$(cat)
   { for p in $PRIORITY; do echo "$list" | grep -x "$p" || true; done
-    echo "$list" | grep -vxE "$(echo "$PRIORITY" | tr ' ' '|')" || true; } | grep -v '^$' | jq -R . | jq -cs .
+    echo "$list" | grep -vxE "$(echo "$PRIORITY" | tr ' ' '|')" || true; } | { grep -v '^$' || true; } | jq -R . | jq -cs .
 }
 all() { ls Apps/*/project.yml 2>/dev/null | cut -d/ -f2 | ordered; exit 0; }
 

@@ -17,6 +17,17 @@ export interface AnalysisRecipe {
   detail?: "auto" | "high";
   /** Erlaubt Anfragen ohne Foto: Der Text des Nutzers steht dann in `context.description`. */
   allowsTextOnly?: boolean;
+  /**
+   * Zufall herausnehmen (temperature 0), damit dasselbe Foto denselben Preis, dieselben Kalorien, dasselbe Urteil gibt.
+   * Standard: an. Nur für Rezepte abschalten, die bewusst jedes Mal anders schreiben sollen (`false`).
+   */
+  deterministic?: boolean;
+  /**
+   * Nachschritt nach der Antwort des Modells: rechnet nach festen Regeln nach (z. B. die Preisspanne aus Art, Marke,
+   * Zustand und Neupreis). So kann eine Zahl beim selben Foto nur noch schwanken, wenn ein Merkmal kippt.
+   * Das Ergebnis muss weiter zum Schema passen, das die App erwartet.
+   */
+  finalize?(result: unknown, context: Record<string, string>): unknown;
 }
 
 /** Hilfsfunktion: Objekt-Schema im strengen Format (alle Felder Pflicht, keine Extras). */

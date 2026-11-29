@@ -10,15 +10,35 @@ struct FindingResultView: View {
     @Environment(CoreServices.self) private var core
 
     let images: [UIImage]
-    let analysis: MoldAnalysis
+    /// Als Zustand gehalten, damit eine nachgemessene Fläche sofort zählt und mitgespeichert wird.
+    @State private var analysis: MoldAnalysis
     let isDemo: Bool
     /// Stelle, die erneut fotografiert wurde (Nachkontrolle), sonst nil.
     let target: Spot?
     let onRetake: () -> Void
+    let question: String?
+    let asksLeft: Int
+    let onAsk: (String) -> Void
     /// Schließen; mit der gespeicherten Stelle, wenn eine angelegt oder ergänzt wurde.
     let onDone: (Spot?) -> Void
 
     @State private var showSave = false
+    @State private var showMeasure = false
+
+    init(images: [UIImage], analysis: MoldAnalysis, isDemo: Bool, target: Spot?,
+         onRetake: @escaping () -> Void,
+         question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
+         onDone: @escaping (Spot?) -> Void) {
+        self.question = question
+        self.asksLeft = asksLeft
+        self.onAsk = onAsk
+        self.images = images
+        _analysis = State(initialValue: analysis)
+        self.isDemo = isDemo
+        self.target = target
+        self.onRetake = onRetake
+        self.onDone = onDone
+    }
 
     private var sensitive: Bool { AppRecipe.isSensitive }
     private var urgency: Urgency { Rules.urgency(analysis, sensitive: sensitive) }
@@ -38,6 +58,13 @@ struct FindingResultView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(nil) }
                 }
+            }
+            .sheet(isPresented: $showMeasure) {
+                MeasureSheet { width, height in
+                    analysis.setMeasured(widthCm: width, heightCm: height)
+                    Haptics.success()
+                }
+                .presentationDetents([.medium])
             }
             .sheet(isPresented: $showSave) {
                 SaveSpotSheet(analysis: analysis) { room, label, existing in
@@ -72,14 +99,37 @@ struct FindingResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if let question, !analysis.answer.isEmpty {
+                    AnswerCard(question: question, answer: analysis.answer)
+                }
+                if !analysis.missingPhoto.isEmpty && !isDemo {
+                    Card {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label(analysis.missingPhoto, systemImage: "camera.badge.ellipsis")
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button(T("result.missing.retake"), action: onRetake)
+                                .font(theme.font(.footnote, weight: .semibold))
+                                .tint(theme.accent)
+                        }
+                    }
+                }
+                if !analysis.alternatives.isEmpty { alternativesCard }
                 UrgencyScale(level: urgency)
                 Text(urgency.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let target, let previous = target.latest {
                     CompareCard(previous: previous, nowImage: images.first, nowArea: analysis.areaCm2)
                 }
-                if analysis.areaCm2 > 0 {
-                    ReportCard(title: T("result.area")) { AreaMeter(areaCm2: analysis.areaCm2) }
+                if analysis.areaCm2 > 0 || analysis.moldLikely {
+                    ReportCard(title: T("result.area")) {
+                        if analysis.areaCm2 > 0 { AreaMeter(areaCm2: analysis.areaCm2, measured: analysis.isMeasured) }
+                        Button { showMeasure = true } label: {
+                            Label(analysis.isMeasured ? T("measure.again") : T("measure.open"), systemImage: "ruler")
+                        }
+                        .font(theme.font(.footnote, weight: .semibold))
+                        .tint(theme.accent)
+                    }
                 }
                 if !ranked.isEmpty { causeCard }
                 if !analysis.immediateSteps.isEmpty {
@@ -97,8 +147,12 @@ struct FindingResultView: View {
                     Label(analysis.note, systemImage: "info.circle")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
+                if !isDemo {
+                    AskCard(asksLeft: asksLeft, suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
+                }
                 if isDemo { DemoPill() }
                 Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("result.rules", Rules.asOf)).font(theme.font(.caption2)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -144,6 +198,25 @@ struct FindingResultView: View {
             }
         }
         .padding(.top, 4)
+    }
+
+    /// „Das könnte es auch sein“ mit dem Merkmal, an dem man den Unterschied selbst erkennt.
+    private var alternativesCard: some View {
+        ReportCard(title: T("result.alternatives")) {
+            ForEach(analysis.alternatives, id: \.self) { item in
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: item.findingKind.symbol).foregroundStyle(theme.accentSecondary)
+                        .frame(width: 22).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.findingKind.title).font(theme.font(.subheadline, weight: .semibold))
+                        Text(item.tellApart).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Text(T("result.alternatives.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
+        }
     }
 
     private var causeCard: some View {
@@ -224,6 +297,7 @@ struct FindingResultView: View {
     /// Begründung: zuerst die Regel der App (Fläche, Personen), sonst die der KI.
     private var proReason: String {
         if analysis.areaCm2 >= Rules.proAreaCm2 { return T("result.pro.area") }
+        if analysis.mayExceedAreaLimit { return T("result.pro.areaMaybe") }
         if sensitive && analysis.moldLikely { return T("result.pro.sensitive") }
         if !analysis.professional.reason.isEmpty { return analysis.professional.reason }
         return T("result.pro.body")

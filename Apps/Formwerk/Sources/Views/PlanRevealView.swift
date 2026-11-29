@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import PhotoCore
 
 /// "Dein 12-Wochen-Plan": Rhythmus, Check-in-Termine, Training, Eiweiß, Schutz-Hinweis.
@@ -7,6 +8,7 @@ struct PlanRevealView: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
     let onContinue: () -> Void
 
     @State private var building = true
@@ -116,12 +118,30 @@ struct PlanRevealView: View {
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) {
-            Button(T("plan.cta"), action: onContinue)
-                .buttonStyle(.primary)
+            VStack(spacing: 8) {
+                Button(T("plan.cta"), action: onContinue)
+                    .buttonStyle(.primary)
+                // Preis vor dem ersten Foto nennen (Soll V1, Messlatte A2).
+                if !core.purchases.hasAccess {
+                    Text(priceLine)
+                        .font(theme.font(.caption))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
                 .padding(.horizontal, 22)
                 .padding(.vertical, 10)
                 .background(.bar)
         }
+    }
+
+    private var priceLine: String {
+        let free = core.gate.freeScans
+        if let yearly = core.purchases.yearly {
+            return T("plan.price", free, yearly.displayPrice)
+        }
+        return T("plan.price.unknown", free)
     }
 
     private func step(_ icon: String, _ text: String) -> some View {

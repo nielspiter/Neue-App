@@ -13,92 +13,102 @@
     "amount": "ca. 1 Glas",
     "category": "dairy",
     "use_within_days": 3,
-    "est_value": 0.4
+    "est_value": 0.3,
+    "confidence": "high"
    },
    {
     "name": "Ei",
     "amount": "1 Stück",
     "category": "other",
     "use_within_days": 14,
-    "est_value": 0.3
+    "est_value": 0.3,
+    "confidence": "high"
    },
    {
-    "name": "Nüsse (hell, vermutlich Haselnüsse oder Erdnüsse)",
+    "name": "Nüsse oder Kerne",
     "amount": "ca. 1 kleine Schale",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 1.5
+    "est_value": 1.5,
+    "confidence": "low"
    }
   ],
   "recipes": [
    {
-    "title": "Nuss-Milch-Porridge mit Ei",
-    "minutes": 12,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Milch",
-     "Nüsse"
-    ],
-    "missing": [
-     "Haferflocken"
-    ],
-    "steps": [
-     "Milch in einem kleinen Topf erhitzen.",
-     "Haferflocken einrühren und 5–7 Minuten sanft köcheln lassen.",
-     "Die Nüsse grob hacken und kurz unterrühren oder darüberstreuen.",
-     "Das Ei separat weich kochen oder als Spiegelei zubereiten.",
-     "Porridge in Schalen füllen und mit dem Ei servieren."
-    ],
-    "kcal_per_serving": 280
-   },
-   {
-    "title": "Schnelles Omelett mit Nüssen",
+    "title": "Schnelles Milch-Omelett mit Nüssen",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Ei",
      "Milch",
-     "Nüsse"
+     "Ei",
+     "Nüsse oder Kerne"
     ],
     "missing": [
-     "Käse",
-     "frische Kräuter"
+     "etwas Mehl oder Stärke"
     ],
     "steps": [
-     "Ei mit etwas Milch verquirlen.",
-     "Die Nüsse grob hacken.",
-     "Eine Pfanne erhitzen und die Eiermasse hineingeben.",
-     "Wenn das Omelett fast gestockt ist, Nüsse darüberstreuen und zusammenklappen.",
-     "Kurz fertig garen und sofort servieren."
+     "Ei mit Milch in einer Schüssel verquirlen.",
+     "Falls vorhanden, etwas Mehl oder Stärke einrühren.",
+     "Die Mischung in einer beschichteten Pfanne bei mittlerer Hitze stocken lassen.",
+     "Nüsse grob hacken und darüberstreuen oder mit anrösten."
     ],
-    "kcal_per_serving": 190
+    "kcal_per_serving": 180,
+    "animal_products": [
+     "Milch",
+     "Ei"
+    ]
    },
    {
-    "title": "Nussige Milch-Eier-Pfannkuchen",
-    "minutes": 20,
-    "difficulty": "medium",
+    "title": "Warmer Milchpudding mit Nuss-Topping",
+    "minutes": 15,
+    "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Milch",
-     "Ei",
-     "Nüsse"
+     "Nüsse oder Kerne"
     ],
     "missing": [
-     "Mehl",
-     "Backpulver"
+     "Speisestärke oder Puddingpulver",
+     "etwas Zucker"
     ],
     "steps": [
-     "Ei, Milch und Mehl zu einem glatten Teig verrühren.",
-     "Die Nüsse fein hacken und unterheben.",
-     "In einer beschichteten Pfanne kleine Pfannkuchen ausbacken.",
-     "Die Pfannkuchen bei mittlerer Hitze von beiden Seiten goldbraun backen.",
-     "Warm servieren, optional mit etwas Zucker oder Honig."
+     "Milch in einem Topf erhitzen.",
+     "Speisestärke und Zucker einrühren, bis die Mischung eindickt.",
+     "In zwei Schalen füllen.",
+     "Nüsse darübergeben und warm servieren."
     ],
-    "kcal_per_serving": 260
+    "kcal_per_serving": 170,
+    "animal_products": [
+     "Milch"
+    ]
+   },
+   {
+    "title": "Nuss-Ei-Snack mit cremigem Milch-Dip",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse oder Kerne"
+    ],
+    "missing": [
+     "etwas Zitrone oder Essig"
+    ],
+    "steps": [
+     "Das Ei hart kochen, abkühlen lassen und halbieren.",
+     "Milch mit einem Spritzer Zitrone oder Essig sehr kurz verrühren, wenn vorhanden, für einen leichten Dip-Effekt.",
+     "Nüsse grob hacken.",
+     "Ei mit den Nüssen anrichten und mit einem kleinen Schluck Milch dazu servieren."
+    ],
+    "kcal_per_serving": 140,
+    "animal_products": [
+     "Ei",
+     "Milch"
+    ]
    }
   ],
-  "tip": "Milch und Ei am besten zuerst verbrauchen und die Nüsse trocken und luftdicht lagern."
+  "tip": "Milch und Eier zuerst verwenden; Nüsse trocken und luftdicht lagern."
  }
 }

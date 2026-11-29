@@ -54,6 +54,7 @@ struct CheckResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                if analysis.photoQuality == "poor" { poorPhotoBanner }
                 hero
                 if level == .emergency { EmergencyActions() }
 
@@ -106,6 +107,13 @@ struct CheckResultView: View {
                     }
                 }
                 VetDisclaimer()
+                if let support = AppRecipe.config.legal.support {
+                    Link(destination: support) {
+                        Label(T("result.reportError"), systemImage: "exclamationmark.bubble")
+                            .font(theme.font(.footnote, weight: .medium))
+                    }
+                    .tint(theme.accent)
+                }
                 if isDemo { DemoPill() }
             }
             .padding(.horizontal, 20)
@@ -122,6 +130,28 @@ struct CheckResultView: View {
     }
 
     // MARK: Teile
+
+    /// "Das tust du jetzt": im Notfall immer der Anruf, sonst der erste sichere Schritt der KI.
+    private var nowLine: String? {
+        level == .emergency ? T("result.line.now.emergency") : analysis.untilVet.first
+    }
+
+    /// Unbrauchbares Foto: Bitte um ein neues, ohne einen Gratis-Check zu verbrauchen. Die Dringlichkeit bleibt
+    /// trotzdem sichtbar (nie "beobachten"), damit ein Warnzeichen nicht untergeht.
+    private var poorPhotoBanner: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("result.poor.title"), systemImage: "camera.badge.ellipsis")
+                    .font(theme.font(.headline, weight: .bold))
+                    .foregroundStyle(theme.accent)
+                Text(analysis.note.isEmpty ? T("result.poor.body") : analysis.note)
+                    .font(theme.font(.subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("result.poor.free")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
+            }
+        }
+    }
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -142,8 +172,23 @@ struct CheckResultView: View {
             }
             UrgencyScale(level: level)
             Text(level.advice).font(theme.font(.subheadline, weight: .semibold))
+            ConfidenceBadge(analysis.confidenceLevel,
+                            reason: (analysis.confidenceReason ?? "").isEmpty
+                                ? T("quality.\(["good", "limited", "poor"].contains(analysis.photoQuality) ? analysis.photoQuality : "limited")")
+                                : (analysis.confidenceReason ?? ""))
             if !analysis.urgencyReason.isEmpty {
                 Text(analysis.urgencyReason).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            }
+            // Zwei feste Zeilen direkt unter dem Urteil: worauf achten, was jetzt tun.
+            if let watch = analysis.warningSigns.first {
+                Label(T("result.line.watch", watch), systemImage: "eye.trianglebadge.exclamationmark")
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let now = nowLine {
+                Label(T("result.line.now", now), systemImage: "hand.point.right.fill")
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if raisedByAnswers {
                 Label(T("result.raised"), systemImage: "arrow.up.circle.fill")
@@ -260,6 +305,9 @@ struct CheckResultView: View {
         guard saved == nil, analysis.isUsable else { return }
         let check = HealthCheck(pet: pet, area: area, urgency: level, analysis: analysis,
                                 photo: ImagePrep.thumbnailJPEG(images[0]))
+        check.sinceRaw = session.since
+        check.generalRaw = session.general
+        check.flagsRaw = session.flags.sorted().joined(separator: ",")
         context.insert(check)
         if let original = session.followUpOf,
            let earlier = try? context.fetch(FetchDescriptor<HealthCheck>(predicate: #Predicate { $0.id == original })).first {
