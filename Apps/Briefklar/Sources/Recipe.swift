@@ -75,7 +75,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.page3"), hint: T("scan.extra.page3.hint")),
                 ExtraShot(title: T("scan.extra.page4"), hint: T("scan.extra.page4.hint"))
             ],
-            sendsFineDetail: true,
+            // Schärfere Fotos (sendsFineDetail) erst nach der Modellentscheidung des Inhabers (Mehrkosten).
             context: {
                 var context: [String: String] = ["country": Letters.country, "today": Letters.dayString(.now)]
                 let language = OnboardingStore.load()["language"] ?? "app"
