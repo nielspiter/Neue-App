@@ -22,10 +22,7 @@ struct ShelfView: View {
         return base.filter { Lexicon.fold($0.displayName + " " + $0.brand).contains(query) }
     }
 
-    private func verdict(_ check: Check) -> Verdict {
-        guard let reading = check.reading else { return .unclear }
-        return Rules.overall(reading, overrides: check.overrides, profile: profile)
-    }
+    private func status(_ check: Check) -> CheckStatus { Rules.status(check, profile: profile) }
 
     var body: some View {
         NavigationStack {
@@ -57,7 +54,7 @@ struct ShelfView: View {
     private var list: some View {
         let open = visible.filter { $0.askedMakerAt != nil && !$0.makerAnswered }
         let rest = visible.filter { !($0.askedMakerAt != nil && !$0.makerAnswered) }
-        let grouped = Dictionary(grouping: rest, by: { verdict($0) })
+        let grouped = Dictionary(grouping: rest, by: { status($0) })
         return List {
             Section {
                 Toggle(T("shelf.only"), isOn: $onlyShelf)
@@ -72,9 +69,9 @@ struct ShelfView: View {
             if !open.isEmpty {
                 Section(T("shelf.section.asked")) { rows(open) }
             }
-            ForEach(Verdict.allCases, id: \.self) { v in
-                if let items = grouped[v], !items.isEmpty {
-                    Section(T("shelf.section.\(v.rawValue)")) { rows(items) }
+            ForEach(CheckStatus.allCases, id: \.self) { s in
+                if let items = grouped[s], !items.isEmpty {
+                    Section(T("shelf.section.\(s.key)")) { rows(items) }
                 }
             }
         }
@@ -85,7 +82,7 @@ struct ShelfView: View {
     @ViewBuilder private func rows(_ items: [Check]) -> some View {
         ForEach(items) { check in
             NavigationLink { CheckDetailView(check: check) } label: {
-                ShelfRow(check: check, verdict: verdict(check))
+                ShelfRow(check: check, status: status(check))
             }
             .swipeActions {
                 Button(role: .destructive) {
@@ -105,20 +102,21 @@ struct ShelfView: View {
 struct ShelfRow: View {
     @Environment(\.theme) private var theme
     let check: Check
-    let verdict: Verdict
+    let status: CheckStatus
 
     var body: some View {
         HStack(spacing: 12) {
-            ProductThumb(data: check.photo, verdict: verdict)
+            ProductThumb(data: check.photo, status: status, size: 56)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 4) {
-                    Text(check.displayName).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(check.displayName).font(theme.font(.subheadline, weight: .semibold))
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     if check.onShelf { Image(systemName: "bookmark.fill").font(.caption2).foregroundStyle(theme.accentSecondary) }
                 }
                 Text(subtitle).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                StatusMark(status: status)
             }
-            Spacer(minLength: 4)
-            Text(verdict.word).font(theme.font(.caption, weight: .semibold)).foregroundStyle(verdict.color)
+            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
     }
@@ -158,9 +156,9 @@ enum ShelfExport {
         var lines = [T("shelf.export.head", profile.summary), ""]
         for check in checks {
             guard let reading = check.reading else { continue }
-            let verdict = Rules.overall(reading, overrides: check.overrides, profile: profile)
+            let status = Rules.status(reading, overrides: check.overrides, profile: profile)
             let date = check.date.formatted(.dateTime.day().month().year())
-            var line = "\(check.onShelf ? "★ " : "")\(check.displayName) · \(verdict.word) · \(date)"
+            var line = "\(check.onShelf ? "★ " : "")\(check.displayName) · \(status.word) · \(date)"
             let results = Rules.results(for: reading, overrides: check.overrides, profile: profile)
             let open = results.filter { $0.worst != .fits }.map(\.displayName)
             if !open.isEmpty { line += "\n   " + open.joined(separator: ", ") }

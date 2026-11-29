@@ -269,12 +269,23 @@ final class ZutatenklarTests: XCTestCase {
     func testUncertainResultStaysUncertainEverywhere() {
         let partial = reading([item("Zucker", source: .plant, stated: true)], readable: .partial)
         let check = Check(reading: partial, photo: nil)
-        // Regal-Gruppe und Startseite lesen denselben Zustand.
+        // Regal-Gruppe, Startseite und Export lesen denselben Zustand: "nicht vollständig gelesen", nie "passt".
         XCTAssertEqual(Rules.overall(partial, overrides: [:], profile: halal), .unclear)
+        XCTAssertEqual(Rules.status(check, profile: halal), .incomplete)
+        let results = Rules.results(for: partial, overrides: [:], profile: halal)
+        let product = Rules.product(.halal, results: results, reading: partial)
+        XCTAssertTrue(product.incomplete)
+        XCTAssertEqual(product.headline, T("product.incomplete"))
+        // Schwein bleibt "passt nicht", auch wenn die Liste unvollständig ist.
+        let porkPartial = reading([item("Schweinefleisch", source: .pork, stated: true)], readable: .partial)
+        XCTAssertEqual(Rules.status(porkPartial, overrides: [:], profile: halal), .conflicts)
+        // Vollständig gelesen und unbedenklich: passt (Gegenrichtung).
+        let full = reading([item("Zucker", source: .plant, stated: true)])
+        XCTAssertEqual(Rules.status(full, overrides: [:], profile: halal), .fits)
         // Regal-Export: nicht "passt", Grund dabei.
         let list = ShelfExport.text([check], profile: halal)
-        XCTAssertFalse(list.contains("· \(Verdict.fits.word) ·"))
-        XCTAssertTrue(list.contains("· \(Verdict.unclear.word) ·"))
+        XCTAssertFalse(list.contains("· \(CheckStatus.fits.word) ·"))
+        XCTAssertTrue(list.contains("· \(CheckStatus.incomplete.word) ·"))
         XCTAssertTrue(list.contains(T("note.partial")))
         // Einzelnes Ergebnis teilen: keine Entwarnung.
         let single = ShelfExport.single(check, profile: halal)

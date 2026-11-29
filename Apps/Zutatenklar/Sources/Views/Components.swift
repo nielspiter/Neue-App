@@ -33,6 +33,26 @@ struct VerdictMark: View {
     }
 }
 
+extension CheckStatus {
+    var color: Color { tone.color }
+}
+
+/// Zustand eines Produkts als Zeichen + Wort (Listen).
+struct StatusMark: View {
+    @Environment(\.theme) private var theme
+    let status: CheckStatus
+
+    var body: some View {
+        Label { Text(status.word) } icon: { Image(systemName: status.symbol) }
+            .font(theme.font(.caption, weight: .semibold))
+            .foregroundStyle(status.color)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(status.color.opacity(0.12), in: Capsule())
+            .accessibilityElement(children: .combine)
+    }
+}
+
 /// Kleiner Punkt je Ernährungsweise (Lexikon-Liste): Buchstabe + Farbe + Zeichen.
 struct DietDot: View {
     @Environment(\.theme) private var theme
@@ -86,7 +106,8 @@ struct ReadabilityPill: View {
 struct ProductThumb: View {
     @Environment(\.theme) private var theme
     let data: Data?
-    let verdict: Verdict
+    let status: CheckStatus
+    var size: CGFloat = 52
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -100,11 +121,11 @@ struct ProductThumb: View {
                     }
                 }
             }
-            .frame(width: 52, height: 52)
+            .frame(width: size, height: size)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Image(systemName: verdict.symbol)
+            Image(systemName: status.symbol)
                 .font(.footnote)
-                .foregroundStyle(.white, verdict.color)
+                .foregroundStyle(.white, status.color)
                 .background(Circle().fill(Color(uiColor: .systemBackground)).padding(1))
                 .offset(x: 4, y: 4)
         }

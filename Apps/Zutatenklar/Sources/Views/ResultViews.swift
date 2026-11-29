@@ -280,7 +280,7 @@ struct DietVerdictCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: product.verdict.symbol)
+            Image(systemName: product.incomplete && product.verdict != .conflicts ? "text.badge.xmark" : product.verdict.symbol)
                 .font(.title)
                 .foregroundStyle(product.verdict.color)
                 .frame(width: 34)
