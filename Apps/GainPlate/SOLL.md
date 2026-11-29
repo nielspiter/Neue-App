@@ -595,3 +595,5 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 
 **29.11. 23:20 Wien (nach 90,2):** Belegbild 5c bekommt zwei neutrale Beispielbilder ohne Person (Farbverlauf, Aufschrift „Beispielbild“), nur mit -seedDemo.
 **29.11. 23:16 Wien:** Bau für Beispielbilder angestoßen.
+
+**29.11. 23:45 Wien (nach 91,5):** Wochen im Fotovergleich gerundet („Etwa 4 Wochen“ bei 27 Tagen statt „3“), Test ergänzt. Kommt mit dem nächsten Bau.

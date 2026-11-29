@@ -434,8 +434,8 @@
 "photos.add" = "Add photo";
 "photos.first" = "First photo";
 "photos.last" = "Latest photo";
-"photos.between" = "%@ weeks apart.";
-"photos.between.kg" = "%1$@ weeks apart, %2$@ kg on the scale.";
+"photos.between" = "About %@ weeks apart.";
+"photos.between.kg" = "About %1$@ weeks apart, %2$@ kg on the scale.";
 "photos.a11y" = "Progress photo from %@";
 "photos.delete" = "Delete photo";
 "photos.delete.ask" = "Delete this photo?";

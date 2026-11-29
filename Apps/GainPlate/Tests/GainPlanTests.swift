@@ -489,6 +489,8 @@ final class GainPlanTests: XCTestCase {
         let start = Date(timeIntervalSince1970: 1_796_000_000)
         let later = start.addingTimeInterval(29 * 86_400)
         XCTAssertEqual(ProgressPhotoCompare.weeks(from: start, to: later), 4)
+        XCTAssertEqual(ProgressPhotoCompare.weeks(from: start, to: start.addingTimeInterval(27 * 86_400)), 4, "27 Tage sind etwa 4 Wochen")
+        XCTAssertEqual(ProgressPhotoCompare.weeks(from: start, to: start.addingTimeInterval(2 * 86_400)), 0)
         let weights = [(date: start.addingTimeInterval(-2 * 86_400), kg: 70.0),
                        (date: start.addingTimeInterval(14 * 86_400), kg: 71.0),
                        (date: later.addingTimeInterval(86_400), kg: 72.4)]

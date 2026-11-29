@@ -434,8 +434,8 @@
 "photos.add" = "Foto hinzufügen";
 "photos.first" = "Erstes Foto";
 "photos.last" = "Neuestes Foto";
-"photos.between" = "%@ Wochen dazwischen.";
-"photos.between.kg" = "%1$@ Wochen dazwischen, laut Waage %2$@ kg.";
+"photos.between" = "Etwa %@ Wochen dazwischen.";
+"photos.between.kg" = "Etwa %1$@ Wochen dazwischen, laut Waage %2$@ kg.";
 "photos.a11y" = "Fortschrittsfoto vom %@";
 "photos.delete" = "Foto löschen";
 "photos.delete.ask" = "Dieses Foto löschen?";
