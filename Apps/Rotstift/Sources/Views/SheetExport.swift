@@ -123,7 +123,7 @@ struct CorrectionSheetPage: View {
                 Rectangle().fill(Color.gray.opacity(0.4)).frame(height: 0.5)
                 Text(T("detail.practice")).font(.system(size: 12, weight: .semibold))
                 ForEach(analysis.practice.indices, id: \.self) { index in
-                    Text("\(index + 1). \(analysis.practice[index].question)").font(.system(size: 11))
+                    Text("\(index + 1). \(PracticeSheet.normalized(analysis.practice[index].question))").font(.system(size: 11))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

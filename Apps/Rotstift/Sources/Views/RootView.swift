@@ -148,6 +148,16 @@ enum ScreenshotSupport {
     }
 
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
+        // Die Bildschirmfotos laufen nacheinander auf derselben Installation: Beispieldaten liegen dann schon vor.
+        // Für den Beleg „nicht gewertet“ in der Mappe die offene Stelle der vorhandenen Arbeit nachträglich herausnehmen.
+        if UserDefaults.standard.bool(forKey: "seedDemo"), UserDefaults.standard.string(forKey: "shotDecide") == "exclude" {
+            for correction in (try? context.fetch(FetchDescriptor<Correction>())) ?? [] where correction.openTasks > 0 {
+                guard var analysis = correction.analysis else { continue }
+                for index in analysis.tasksToCheck { analysis.tasks[index].exclude() }
+                correction.update(analysis)
+            }
+            try? context.save()
+        }
         guard UserDefaults.standard.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<Correction>())) ?? 0) == 0,
               let demo = demo() else { return }
