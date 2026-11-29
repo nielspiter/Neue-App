@@ -190,6 +190,10 @@ struct RedactionView: View {
                 if !found.isEmpty { rects[index] = found }
             }
             isSearching = false
+            #if DEBUG
+            // Automatische Bildschirmfotos: `-shotOutgoing YES` öffnet die Vorschau „So geht es hinaus" direkt.
+            if UserDefaults.standard.bool(forKey: "shotOutgoing") { showsOutgoing = true }
+            #endif
         }
     }
 
