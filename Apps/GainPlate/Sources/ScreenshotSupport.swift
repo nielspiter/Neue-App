@@ -69,9 +69,36 @@ enum ScreenshotSupport {
         }
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -28, to: .now) ?? .now, arm: 31.5, chest: 92, waist: 76, thigh: 51))
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -1, to: .now) ?? .now, arm: 33, chest: 95, waist: 77, thigh: 53.5))
+        // Fortschrittsfotos für den Vergleich: neutrale Beispielbilder ohne Person (Gegenprüfung 29.11.), deutlich beschriftet.
+        for (offset, shade) in [(-28, 0.55), (-1, 0.75)] {
+            if let jpeg = neutralSample(shade: shade, label: T("photos.sample")), let name = ProgressPhotoFiles.standard.save(jpeg) {
+                context.insert(ProgressPhoto(date: calendar.date(byAdding: .day, value: offset, to: .now) ?? .now, fileName: name))
+            }
+        }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: plan)
         badges.justUnlocked = nil
+    }
+
+    /// Schlichtes Beispielbild ohne Person: Farbverlauf, Rahmen wie ein Spiegel und die Aufschrift „Beispielbild“.
+    private static func neutralSample(shade: Double, label: String) -> Data? {
+        let size = CGSize(width: 600, height: 800)
+        let image = UIGraphicsImageRenderer(size: size).image { ctx in
+            let colors = [UIColor(white: shade, alpha: 1).cgColor, UIColor(red: 1, green: 0.62, blue: 0.4, alpha: 1).cgColor] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+                ctx.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+            }
+            let frame = UIBezierPath(roundedRect: CGRect(x: 120, y: 90, width: 360, height: 560), cornerRadius: 40)
+            UIColor.white.withAlphaComponent(0.55).setStroke()
+            frame.lineWidth = 14
+            frame.stroke()
+            let text = NSAttributedString(string: label, attributes: [
+                .font: UIFont.systemFont(ofSize: 44, weight: .semibold), .foregroundColor: UIColor.white
+            ])
+            let box = text.size()
+            text.draw(at: CGPoint(x: (size.width - box.width) / 2, y: 700))
+        }
+        return image.jpegData(compressionQuality: 0.8)
     }
 
     /// Echte Beispielfotos (frei nutzbar, Quelle in `Resources/DemoPhotos/LIZENZEN.md`), falls im Paket vorhanden.

@@ -337,6 +337,12 @@ extension Selling {
     }
 
     /// Nachrechenbar: „30 € − 0 € Gebühr − Porto zahlt der Käufer = 30 €“; unbekanntes Porto heißt „noch offen“, nie 0.
+    /// „Dir bleiben ca. …“, solange der Preis nur Orientierung ist (Nr. 37).
+    static func approxProceedsText(_ proceeds: Proceeds, currency: String = "EUR") -> String {
+        let amount = Money.format(proceeds.net, currency: currency)
+        return proceeds.isShippingOpen ? T("check.proceeds.approx.open", amount) : T("check.proceeds.approx", amount)
+    }
+
     static func proceedsCalculation(_ proceeds: Proceeds, platform: String, currency: String = "EUR") -> String {
         let shipping: String
         if let own = proceeds.sellerShipping {
@@ -473,6 +479,18 @@ extension Selling {
 
     static func stackStatus(of item: ClosetItem) -> StackStatus {
         stackStatus(stage: item.stage, listingReadyAt: item.listingReadyAt)
+    }
+
+    /// Preis steht, ist aber nur aus der Orientierung übernommen (Nr. 37).
+    static func priceUnconfirmed(_ item: ClosetItem) -> Bool {
+        item.askingPrice > 0 && PriceOrigin(rawValue: item.priceOrigin) == .orientation
+    }
+
+    /// Name des Stands für Zeile und Kopf: „Inserat fertig“ erst, wenn auch der Preis bestätigt ist.
+    static func stackTitle(of item: ClosetItem) -> String {
+        let status = stackStatus(of: item)
+        if status == .ready, priceUnconfirmed(item) { return T("stack.status.ready.priceOpen") }
+        return status.title
     }
 
     /// Teile je Stand, neueste zuerst innerhalb eines Stands.

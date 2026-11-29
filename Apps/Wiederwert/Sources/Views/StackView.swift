@@ -178,8 +178,8 @@ private struct StackRow: View {
         if status == .toCheck { return T("stack.row.check") }
         guard showPrice, let entry = Selling.stackPrice(of: item),
               let text = Selling.priceText(entry.price, confirmed: entry.confirmed, currency: item.analysis?.price.normalized.currency ?? "EUR")
-        else { return status.title }
-        return "\(status.title) · \(text)"
+        else { return Selling.stackTitle(of: item) }
+        return "\(Selling.stackTitle(of: item)) · \(text)"
     }
 }
 
@@ -208,7 +208,8 @@ struct StackItemView: View {
                     ItemThumb(data: item.photo, size: 72)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.title).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
-                        Text(Selling.stackStatus(of: item).title).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(Selling.stackTitle(of: item)).font(theme.font(.subheadline))
+                            .foregroundStyle(Selling.priceUnconfirmed(item) ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                     }
                 }
                 if let analysis = item.analysis {
@@ -221,7 +222,7 @@ struct StackItemView: View {
                         platform: $platform,
                         edits: $edits,
                         onChange: {},
-                        priceIsOrientation: item.askingPrice > 0 && PriceOrigin(rawValue: item.priceOrigin) == .orientation,
+                        priceIsOrientation: Selling.priceUnconfirmed(item),
                         onConfirmPrice: {
                             Haptics.tick()
                             item.priceOrigin = PriceOrigin.own.rawValue
@@ -260,6 +261,7 @@ struct StackItemView: View {
         .screenBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.visible, for: .navigationBar)
+        .solidTopEdge()
         .onAppear {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: item.marketplace)
             if item.listingReadyAt != nil, let analysis = item.analysis {
@@ -298,4 +300,24 @@ func markOnline(_ item: ClosetItem, context: ModelContext) {
         await Reminders.scheduleOnce(id: id, afterDays: Selling.staleDays,
                                      title: T("stale.push.title"), body: T("stale.push.body", title))
     }
+}
+
+/// Unter der oberen Leiste darf kein Inhalt durchschimmern (Gegenprüfung Runde 7). Ab iOS 26 blendet die Leiste
+/// Inhalte nur weich aus; die harte Kante deckt sie ganz ab. Davor reicht `toolbarBackground(.visible)`.
+private struct SolidTopEdge: ViewModifier {
+    func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectStyle(.hard, for: .top)
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+extension View {
+    func solidTopEdge() -> some View { modifier(SolidTopEdge()) }
 }

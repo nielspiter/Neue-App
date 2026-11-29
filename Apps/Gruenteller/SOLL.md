@@ -60,6 +60,12 @@ Stand: Sammelzweig `b349107d`, App-Code `f6c07a9c` (29.11. 09:13 UTC). Fotos „
 
 **Weiter offen:** kein gültiger Freigabe-Lauf für das heutige Rezept (A12 bleibt „teilweise“), größte Schrift mit Kaufknopf, Bild „Einkauf“ vom 28.11., Kennzahlen des alten Rundgangs (Kontrast, Vorlese-Texte), zwei fehlende Kern-Bausteine aus dem Vorlagen-Blatt. Im Verlauf steht je Teller nur Eiweiß als Zahl, bei einer App für sechs Nährstoffe wirkt das zufällig.
 
+### Drittes Nachsehen (2026-11-29, 23:20 UTC, Sammelzweig mit `81dfa889`): A17
+
+**Geprüfte Punktzahl (F3.2): 81,2 von 100** (vorher 80,2) · Teil A 32,4 (34 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 33,8 (22 von 26). Produkt 30 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**A17 ist erfüllt:** `Tests/DataSheetTests.swift` lässt nur Schwerpunkt, Ergänzungen und Beschreibung zu, bis zu vier Bilder und sonst nichts, und belegt, dass das Eintragen ohne Foto keine Anfrage auslöst. Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor der Freigabe.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
 Proxy-ID `vegan`).
@@ -298,6 +304,7 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
 | 3d | 2026-11-29 | nicht neu bewertet | Messlatte Nr. 37: unsichere Teller zählen mit, bleiben aber in Woche („2 von 9 Tellern nur unsicher geschätzt“), Text-Export und CSV als unsicher erkennbar, mit Vegan-Einschätzung; ein Export-Baustein für alle Ansichten; fester Testfall `testUncertainPlateStaysUncertainEverywhere` (Beleg: Code, Test; ungebaut) |
 | 3e | 2026-11-29 | Gegenprüfung 76,3 (Fassung 3.2, Stand b349107d) | Antwort auf die dritte Prüfung: (2) Einstieg auf `.planThenMain` wie in `docs/VARIANTEN.md`, die Bezahlseite kommt erst, wenn die Gratis-Fotos verbraucht sind. (3) Beispieldaten mit einem unsicher erkannten Mittagessen, damit Woche und Verlauf Nr. 37 im Bild zeigen. (4) Verlauf-Zeile zeigt „unsicher geschätzt“ und Eiweiß als „ca. … g“. Neues Bild vom Licht-Blatt (`3c-licht-blatt`), Einkauf und Verlauf werden beim nächsten Bau neu aufgenommen (Beleg: Code; ungebaut) |
 | 3f | 2026-11-29 | Gegenprüfung 77,8 | Bilder nachgereicht: Plan-Seite zeigt fertig aufgebaut „Die ersten 3 Fotos sind gratis, ganz ohne Abo“ über „Los geht's“ (Beleg für `.planThenMain`, Bild `2-ziele`, vorher mitten im Aufbau fotografiert); neues Bild `6b-verlauf-teller` mit der Zeile „unsicher geschätzt“ (Beleg: Code; ungebaut) |
+| 3g | 2026-11-29 | Gegenprüfung 80,2 | A17 mit Abfang-Test belegt (Muster GainPlate): `Tests/DataSheetTests.swift` fängt jede Anfrage ab und prüft Ziel, Kopfzeilen, Felder und Zusammenhang gegen das Datenblatt; Eintragen ohne Foto sendet nachweislich nichts (Beleg: Test; ungebaut) |
 
 **Nächste Runde:** Zutat ergänzen und neu auswerten (P5, A11); Datenschutz-Satz direkt vor der Kamera (A17, besser im
 Kern); Bildschirmfotos der neuen Fassung prüfen; Testfotos gegen das Rezept (Stufe 2).

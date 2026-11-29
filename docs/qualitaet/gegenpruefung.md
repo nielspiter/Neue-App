@@ -148,6 +148,10 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | GainPlate (neuntes Nachsehen, `d9c6691e`, **Fassung 3.2**) | keine | **89,0** (vorher 88,0); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | A17 durch Abfang-Test erfüllt (Muster für alle Apps); Mitschnitt am iPhone, Freigabetest, Rechtsfrage offen |
 | Ketoblick (zweites Nachsehen, `c1e960eb`, **Fassung 3.2**) | keine | **81,5** (vorher 80,5); Produkt 30 von 34, Genauigkeit 4 von 8 | ja | ja | A17 durch Abfang-Test erfüllt; kein Freigabe-Lauf; größte Schrift; Rechtsprüfung |
 | GainPlate (zehntes Nachsehen, `aa15c1e1`, **Fassung 3.2**) | keine | **90,2** (vorher 89,0); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Foto-Vergleich ohne Bild; Widget und Health erst am Gerät; nicht einreichbar |
+| Wandklar (Nachsehen, `90a77a06`, **Fassung 3.2**) | keine | **74,5** (vorher 70,1); Produkt 28 von 34, Genauigkeit 3 von 8 | ja (2 alt) | ja | letzter Lauf 3 von 8 mit Sperrfehler; Beispielbilder widersprechen dem Urteil „Wird kleiner“; Rechtsprüfung Mängelanzeige |
+| Rotstift (zweites Nachsehen, `90a77a06`, **Fassung 3.2**) | keine | **89,3** (vorher 88,3); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | A17 erfüllt; Gerätetest Schwärzen, Rechtsfrage Kinderdaten, Freigabetest offen |
+| Grünteller (drittes Nachsehen, `81dfa889`, **Fassung 3.2**) | keine | **81,2** (vorher 80,2); Produkt 30 von 34, Genauigkeit 4 von 8 | ja | ja | A17 erfüllt; kein gültiger Lauf; größte Schrift |
+| Wiederwert (zweites Nachsehen, `30255628`, **Fassung 3.2**) | keine | **85,2** (vorher 84,3); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | A17 erfüllt; Teil mit unbestätigtem Preis zählt als „Inserat fertig“ (Nr. 37); Freigabe-Lauf und iPhone-Test offen; nicht einreichbar |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
@@ -224,3 +228,7 @@ Der Güte-Teil des Direktvergleichs Nr. 24 ruht und ist kein Abzug. A16 bleibt t
 ## Neue Prüfregel aus dem Astra-Urteil zu Rotstift (2026-11-29)
 
 Ein offener Zustand (unsicher gelesen, nicht entscheidbar) muss in allen Ansichten offen bleiben: Ergebnis, Liste, Kinder- oder Teilen-Ansicht, PDF, Sammlung, Verlauf. Erscheint er irgendwo schon als Urteil, ist A12 höchstens „teilweise“. Der Prüfer hat das bei Rotstift in der fünften Prüfung übersehen und prüft es ab jetzt bei jeder App.
+
+## Messlatte Nr. 38 „Keine Scheinzahlen“ (29.11.2026): Anwendung durch den Prüfer
+
+Die Regel stammt aus der Prüfung von Wandklar. Ab jetzt prüfe ich in jeder App: Steht eine nur geschätzte Zahl als genaue Zahl da (Fläche, Winkel, Gewicht, Menge, Prozent, Preis)? Erlaubt sind Worte, grobe Klassen oder eine ehrlich breite Spanne mit „etwa“ und Herkunft. Vergleiche über die Zeit nur bei gleicher Herkunft. Eine Vermutung steht nie als Tatsache in Titel, Brief, PDF oder Teilen-Text. Ohne Test dazu ist A12 höchstens „teilweise“. Eine Spanne zählt nur als ehrlich, wenn ihre Breite gemessen oder als Annahme ausgewiesen ist.

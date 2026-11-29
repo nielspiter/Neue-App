@@ -100,7 +100,7 @@ und eigenen Aufbau (Apple-Regel 4.3, Messlatte Nr. 28).
 | 3 | Essen und Tagesziel: Mahlzeit, Werte, Tagebuch | **GainPlate** | Grünteller, Ketoblick, Restlos, Menüwahl | Tagebuch mit Tagesziel, schnelles Wieder-Eintragen, Wochenblick, Eintragen ohne Foto |
 | 4 | Schaden und Rat: Problem-Foto, Einschätzung, Plan, Nachkontrolle | Wandklar | Handfest, Pfotencheck, Rasenrat, Leichtraum | Fall-Akte mit Dringlichkeit, Schritte, Erinnerung und Vergleichsfoto |
 | 5 | Verträglichkeit prüfen: Packung oder Karte gegen eigenes Profil | Zutatenklar | Spurenfrei, Bauchgefühl | Profil, Ampel-Ergebnis mit Begründung und Quelle, Nachschlagen, Merkliste |
-| 6 | Verlauf am Körper: gleiches Foto in Abständen, Vorher und Nachher | offen (Vorschlag Haltungscheck) | Formwerk, Haarbild, Lächelcheck | Aufnahme-Hilfe mit letztem Foto, Vergleich, Verlauf, Erinnerung |
+| 6 | Verlauf am Körper: gleiches Foto in Abständen, Vorher und Nachher | offen (Vorschlag neu, 29.11.: Haarbild; Haltungscheck passt nicht zum Ablauf der Familie und liefe als eigene App, siehe docs/qualitaet/gegenlesen/app-haltungscheck-1.md) | Formwerk, Haarbild, Lächelcheck | Aufnahme-Hilfe mit letztem Foto, Vergleich, Verlauf, Erinnerung |
 | 7 | Stil und Kleiderschrank | Stilfaden | Farbsaison | Schrank als Sammlung, Kombinieren, Planen |
 | 8 | Entdecken und Logbuch | Fangbuch | Entdeckerfuchs | Logbuch mit Ort und Datum, Sammlung, Regeln und Wissen zum Fund |
 
@@ -117,10 +117,10 @@ An keiner App wird angehalten.
 
 | App | Vorlage-Apps benannt | Vorlagen-Blatt im Soll | Abdeckung (Strang) | Abdeckung (Prüfer) | Größte Lücke |
 |---|---|---|---|---|---|
-| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 80 % | 84 % | „Angebot prüfen“ als zweiter Einstieg, echte Belege am Preis aus erlaubter Quelle, viele Teile auf einem Foto |
+| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 90 % | 84 % (Prüfer: 84,3 Punkte, Stand 29.11. abends, Produkt 29 von 34; Urteil 3 von Claude statt Astra umgesetzt; Freigabelauf mit Testmodell 27 von 28, 0 Sperrfehler; Astra Runde 2: überall „fast“) | Eichung an echten eBay-Verkäufen erledigt (Tabelle trifft einzelne Teile nicht: 5 von 10, dann 1 von 10); darum Preis nur als grobe Orientierung mit Link zu verkauften Artikeln (Entscheidung des Inhabers 29.11.), neue Fassung seit 29.11. 14:27 UTC in TestFlight, Store-Text gegengeprüft; offen: gültiger Freigabelauf (braucht OpenAI-Guthaben); Übergabe an Vinted am iPhone ungeprüft, Begrüßung mit echtem Beispiel, viele Teile auf einem Foto |
 | Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
-| Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 75 % | offen | Rückfrage zum Ergebnis, Namen vor dem Senden abdecken, Fehler im Foto anstreichen; Modell-Entscheidung offen |
-| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 80 % | offen | Strichcode und Suche, Körpermaße und Fortschrittsfotos, Widget und Apple Health |
+| Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 88 % | 88,3 Punkte (Prüfer; Urteil 2 von Claude statt Astra: überall „fast“, neun von zehn Punkten gebaut) | gleiche Zählbasis in allen Ansichten (Nr. 37), Belegbilder zum Fall 144/124/unlesbar, Ausschnitt je Aufgabe, Verlauf mit mehreren Arbeiten; Rechtsfrage Kinderarbeiten beim Inhaber |
+| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 87 % | 88,0 Punkte (Urteil 1 von Claude statt Astra: fast, ja, fast; neun von zehn Punkten gebaut) | Strichcode und Suche, Körpermaße und Fortschrittsfotos, Widget und Apple Health |
 | Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
 | Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
 | Fundwert | im Soll benannt | ja | 79 % | offen | Direktvergleich Nr. 24, Erinnerungen, Wert-Verlauf der Sammlung |

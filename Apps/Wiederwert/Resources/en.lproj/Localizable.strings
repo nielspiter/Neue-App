@@ -406,3 +406,6 @@
 "handover.price.body" = "In our test only about one in three items fell inside the range. Confirm or change the price before it goes into the listing.";
 "handover.price.confirm" = "Confirm price and hand over";
 "handover.price.change" = "Change price";
+"stack.status.ready.priceOpen" = "Confirm price";
+"check.proceeds.approx" = "You keep about %@";
+"check.proceeds.approx.open" = "You keep about %@, shipping still open";

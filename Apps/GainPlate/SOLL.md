@@ -590,3 +590,6 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 **29.11. 22:36 Wien:** Bau für Fortschrittsfotos angestoßen.
 
 **29.11. 22:46 Wien:** Apple lehnte Build 79 ab (ITMS-90683: NSHealthUpdateUsageDescription fehlt, Pflicht bei HealthKit auch nur zum Lesen). Ehrlicher Text ergänzt (DE/EN): GainPlate schreibt nichts in Health. Signierung, App-Gruppe und Widget-Profil liefen durch.
+
+**29.11. 23:20 Wien (nach 90,2):** Belegbild 5c bekommt zwei neutrale Beispielbilder ohne Person (Farbverlauf, Aufschrift „Beispielbild“), nur mit -seedDemo.
+**29.11. 23:16 Wien:** Bau für Beispielbilder angestoßen.

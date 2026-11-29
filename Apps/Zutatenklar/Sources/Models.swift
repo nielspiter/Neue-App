@@ -240,6 +240,9 @@ final class Check {
     var onShelf: Bool = false
     var askedMakerAt: Date?
     var makerAnswered: Bool = false
+    /// Einkaufsliste aus gemerkten Produkten (nur auf dem iPhone).
+    var onList: Bool = false
+    var listDone: Bool = false
     @Attribute(.externalStorage) var photo: Data?
 
     init(reading: LabelReading, photo: Data?) {
