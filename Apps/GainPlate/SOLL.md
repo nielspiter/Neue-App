@@ -321,3 +321,7 @@ geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
 - Nächster Ausbau ohne Mehrkosten: feste Nährwert-Tabelle für die häufigsten 100 Lebensmittel (wie die Preistabelle von Wiederwert),
   KI liefert nur Posten und Gramm. Modellwahl vor dem Einreichen mit Zahlen an den Inhaber.
 
+**A9 getrennt gemessen (KI-Test Entwicklungs-Satz 29.11. 01:40 UTC, hebc7k 8a8cbe5, vor dem Nachschritt):** 20 von 20 richtig, 0 Sperrfehler.
+Gleiches Foto fünfmal: kcal 571, 550, 571, 550, 550 → Streuung **3,8 %**; Eiweiß 25,1 / 23,2 / 25,1 / 23,3 / 23,0 g → **8,8 %**.
+Die 53 % „alle Zahlen“ kommen aus kleinen Einzelwerten. Mit `finalizeMeal` (gerundet, kcal fest aus Nährwerten) erwartet kleiner; Nachmessung nach dem Einmischen.
+
