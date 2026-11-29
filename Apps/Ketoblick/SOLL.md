@@ -308,6 +308,7 @@ Alle Ansichten zählen dieselbe Grundmenge (`[KetoMeal]`), Ampel/Serie rechnen m
 - Ergebnis: Tagesstand und Budget-Anteil als Spanne; Hinweis, wenn die Spanne über eine Ampel-Grenze reicht.
 - Ersparnis als „36 bis 54 g weniger“ statt „−36 bis 54 g“.
 - Woche: Tage mit Schätzungen heller, Erklärzeile direkt unter den Balken; Beispieldaten mit sicheren und geschätzten Tagen. Heute: Platz über dem Mittelknopf.
+- A17: Abfang-Test `Tests/DataSheetTests.swift` vergleicht jede Anfrage mit dem Datenblatt.
 
 ## Runde 3 nach Gegenprüfung (74,7 nach Fassung 3.0)
 
