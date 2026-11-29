@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Eine erfasste Mahlzeit. Liegt nur auf dem iPhone.
 @Model
