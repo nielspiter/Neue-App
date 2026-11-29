@@ -419,3 +419,11 @@ Ohne neuen KI-Aufruf, nur aus den gespeicherten Antworten aller 20 Teller nachge
 (Knöpfe „Einverstanden“, Ziel „Zum Tagebuch hinzufügen“, drei Fotos = drei Durchgänge).
 
 **Leere Fotos 3e-wochenplan und 5b-koerpermasse:** in der Reihenfolge nach hinten gelegt (wie bei den früher leeren Fotos, die danach gefüllt waren).
+
+### Nachmessung mit fester Anker-Regel (29.11., 06:12 UTC, Code-Stand `ee47aa9`)
+
+Die erste Portionsregel („nicht kleiner schätzen“) machte die Wiederholung unruhig: dasselbe Foto 565 bis 670 kcal (17 %).
+Ersetzt durch feste Anker (gehäufte Portion ×1,5, handtellergroßes Stück 130 g, Handvoll Nüsse 30 g usw.):
+- **Wiederholung**: 580/575/575/575/575 kcal, Streuung **0,9 %**, Eiweiß 0 %. Entwicklungssatz **20 von 20**, 0 Sperrfehler.
+- **Teller mit bekanntem Wert** (Spanne der App wie oben): **15 von 20** in der Spanne, Kontrollsatz **8 von 10**, mittlere Abweichung 22 % bzw. 23 %.
+  Vorbehalt: Der Kontrollsatz war bei diesem Lauf schon einmal ausgewertet; die Regel wurde wegen der Wiederholung geändert, nicht wegen seiner Zahlen.
