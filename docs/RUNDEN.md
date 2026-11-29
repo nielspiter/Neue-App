@@ -95,3 +95,14 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
   Modellwahl liegt als Geldfrage beim Inhaber (Empfehlung Terra).
 - **Kern:** Text-Modus, Rückfrage zum Ergebnis und durchscheinendes letztes Foto gebaut (vw10q6), Schwärzen folgt.
 
+## Runde 6 (29.11.2026, 00:21 UTC): Wiederwert zuerst, Familien
+
+- **Familien und Champions** vom Inhaber bestätigt (`docs/PORTFOLIO.md`), Schnitt der Bausteine in `docs/SCHLEIFE.md`.
+- **Wiederwert:** Stand f11ad63 auf TestFlight (22:44 UTC). Prüfer 72,0 Punkte, Abdeckung 66 %. Verdeckter Freigabesatz
+  20 von 22 ohne Befund, 2 Sperrfehler, nicht bestanden; Zählregel als Messlatte Nr. 35. Simulator-Test: Ablauf ohne
+  Fehler, 4 Tipper in Serie, etwa 17 s gegen 47 bis 70 s im neuen KI-Chat (Bedienzeiten geschätzt); Preis wirkte
+  schablonenhaft (zwei Teile je 15 €). Zweite Runde des Strangs auf e4wcma (Rezeptlücken, Preis je Teil begründet,
+  Rückfallweg zu Vinted, Menü mit Mittelknopf, „Angebot prüfen“), noch nicht im Sammelzweig.
+- **Beispielfotos:** fünf freie Fotos für Wiederwert (cznay1), Test-Strang holt sie für die übrigen Apps.
+- **Offen beim Inhaber:** Wahl des KI-Modells (Empfehlung Terra), Test der Übergabe an Vinted am iPhone.
+

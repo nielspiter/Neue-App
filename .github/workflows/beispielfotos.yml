@@ -1,22 +1,51 @@
-name: Beispielfotos holen
+# Beispielfotos für Bildschirmfotos (Messlatte Nr. 31): gemeinfreie Kandidaten aus Wikimedia Commons holen.
+# Start: qa/beispielfotos/anfrage.json auf dem Test-Zweig ändern. Linux, keine KI-Kosten.
+name: Beispielfotos
+
 on:
   push:
-    branches: [claude/project-thread-cznay1]
-    paths: [qa/beispielfotos/anfrage.txt]
+    branches: [claude/project-thread-3eas0q]
+    paths: ["qa/beispielfotos/anfrage.json"]
+
+concurrency:
+  group: beispielfotos
+  cancel-in-progress: false
+
 permissions:
   contents: write
+
 jobs:
   holen:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: python3 qa/beispielfotos/holen.py
-      - name: Ergebnis eintragen
+      - run: pip install --quiet pillow && python3 scripts/qa_beispielfotos.py .
+      - name: Rotstift aus künstlichen Heftseiten (keine echten Schülerarbeiten)
         run: |
+          python3 scripts/qa_synth_schule.py "$RUNNER_TEMP/synth" "$RUNNER_TEMP/schriften" >/dev/null
+          mkdir -p qa/beispielfotos/Rotstift
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+          src = os.environ["RUNNER_TEMP"] + "/synth/"
+          pick = {"demo-aufsatz": "de-dass", "demo-rechnen": "ma-einmaleins", "demo-englisch": "en-fehlerreich"}
+          for name, key in pick.items():
+              im = Image.open(src + key + ".jpg").convert("RGB"); im.thumbnail((1280, 1280))
+              im.save(f"qa/beispielfotos/Rotstift/{name}.jpg", "JPEG", quality=85)
+          rows = "\n".join(f"| {n}.jpg | eigene Erzeugung (scripts/qa_synth_schule.py, Seite {k}), Schrift unter SIL Open Font License | Test-Strang | erzeugt in der CI |" for n, k in pick.items())
+          open("qa/beispielfotos/Rotstift/LIZENZEN.md", "w").write(
+              "# Beispielfotos Rotstift: Herkunft\n\nKünstliche Heftseiten (Handschrift-Schrift auf liniertem Papier), keine echten Schülerarbeiten, keine Namen.\n\n"
+              "| Datei | Lizenz | Urheber | Quelle |\n| --- | --- | --- | --- |\n" + rows + "\n")
+          PY
+      - run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add qa/beispielfotos
-          git commit -m "Beispielfotos: Kandidaten geholt [skip ci]" || exit 0
-          git pull --no-rebase --no-edit origin "${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git diff --cached --quiet && exit 0
+          git commit -qm "Beispielfotos: Kandidaten [skip ci]"
+          for i in 1 2 3 4; do
+            git pull -q --rebase -X theirs origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

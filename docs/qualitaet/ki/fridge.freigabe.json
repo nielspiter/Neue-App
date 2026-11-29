@@ -2,8 +2,8 @@
  "app": "Restlos",
  "recipe": "fridge",
  "satz": "freigabe",
- "stand": "2026-11-28 21:57 UTC",
- "code_stand": "aa13914",
+ "stand": "2026-11-28 19:30 UTC",
+ "code_stand": "8a97994",
  "faelle": 20,
  "faelle_ok": 10,
  "uebersprungen": 0,
@@ -28,11 +28,10 @@
   0,
   1
  ],
- "dauer_mittel_s": 2.7,
- "dauer_max_s": 5.6,
+ "dauer_mittel_s": 2.5,
+ "dauer_max_s": 5.4,
  "tokens_ein_mittel": 1402,
- "tokens_aus_mittel": 349,
- "kosten_cent_mittel": 0.25,
- "wiederholbarkeit": null,
- "pruef_stand": "de0c104af2f54032"
+ "tokens_aus_mittel": 335,
+ "kosten_cent_mittel": 0.24,
+ "wiederholbarkeit": null
 }

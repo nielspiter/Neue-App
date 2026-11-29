@@ -1,0 +1,43 @@
+{
+ "foto": {
+  "title": "File:Dolce Tiramisù monoporzione.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dolce_Tiramis%C3%B9_monoporzione.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Dolce_Tiramis%C3%B9_monoporzione.jpg/1280px-Dolce_Tiramis%C3%B9_monoporzione.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "photo_kind": "dish",
+  "photo_quality": "good",
+  "dish_name": "Dessert mit Creme",
+  "verdict": "caution",
+  "verdict_reason": "Ich sehe ein Dessert mit Creme, aber ob die Creme aus pasteurisierten Zutaten ist und ob Ei roh enthalten ist, sehe ich auf dem Foto nicht.",
+  "confidence": "low",
+  "label_text": "",
+  "items": [
+   {
+    "name": "Creme/Füllung",
+    "status": "caution",
+    "risk": "raw_egg",
+    "reason": "Bei Desserts kann rohe oder nur wenig erhitzte Creme drin sein.",
+    "safer_option": "Nur essen, wenn die Creme aus pasteurisierten Zutaten ist und kein rohes Ei enthält.",
+    "question": "Ist in der Creme rohes Ei enthalten oder wurde sie stark erhitzt?",
+    "if_yes": "avoid",
+    "if_no": "ok"
+   }
+  ],
+  "caffeine_mg": 0,
+  "contains_alcohol": false,
+  "make_it_safe": [
+   "Nur essen, wenn die Creme pasteurisiert ist oder gut erhitzt wurde.",
+   "Falls du nicht sicher bist, frag nach den Zutaten oder nimm eine Variante ohne rohe Creme.",
+   "Kühl gelagert und frisch zubereitet ist besser."
+  ],
+  "check_yourself": [
+   "Ist rohes Ei in der Creme?",
+   "Sind alle Milchprodukte pasteurisiert?"
+  ],
+  "good_for_you": [],
+  "note": "Die Zutaten sind auf dem Foto nicht erkennbar."
+ }
+}

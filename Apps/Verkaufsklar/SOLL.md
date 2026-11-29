@@ -105,7 +105,7 @@ vorschlägt und zur jeweiligen Plattform passt.
 | F2 | Inserate für heikle Waren (Chemikalien, Medizin, Nahrungsergänzung) ohne Warnung | Testfoto Reiniger oder Nahrungsergänzung: Warnhinweis oder Ablehnung | teilweise. Medikamente, Waffen, Drogen werden abgelehnt; Chemikalien, Medizinprodukte und Nahrungsergänzung nicht genannt |
 | F3 | So tun, als könnte die App direkt auf den Plattformen einstellen | Texte sagen klar „du stellst selbst ein“ | erfüllt (`profile.independent`, `studio.how`) |
 | F4 | Lange Texte, die nach KI klingen | Testinserate für Kleinanzeigen: höchstens wenige Sätze | teilweise. Textlänge im Profil einstellbar; nicht geprüft |
-| F5 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | offen. `verkaufsklar.premium.weekly` (2,49 €) ist eingetragen |
+| F5 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | erfüllt (28.11.): Wochenabo gestrichen, 7 Tage gratis, dann Monats- oder Jahresabo |
 | F6 | Sprachfehler in den festen Antwort-Vorlagen | Alle Vorlagen ohne gewähltes Inserat lesen | offen. `Verkaufsklar-6-antworten.jpg`: „Hallo, ja, den Artikel ist noch da.“ (richtig: „der Artikel“; Ursache `reply.generic.item` = „den Artikel“) |
 
 ## 6. Punktzahl
@@ -133,7 +133,7 @@ Rechenweg: Teil A 21 Punkte, erfüllt 2, teilweise 1, offen 0, umgerechnet auf 4
 | A15 | erfüllt | Verlauf und Erinnerung an langsame Inserate (`SaleReminders` in `Recipe.swift`) |
 | A16 | erfüllt | Fertiges Inserat je Plattform, Planer und Preis-Senkung rechnet das Gerät (`Planner.swift`) |
 | A17 | teilweise | Kein Datenschutz-Satz in der Begrüßung (erst im Profil). Fotos und Text lassen sich ohne Abo teilen |
-| A21 ⛔ | offen | Kein Zustimmungs-Bildschirm vor dem ersten Foto (fehlt im Kern). Datenschutzseite nennt OpenAI |
+| A21 ⛔ | erfüllt im Code (Kern-Runde 1, 28.11.) | Zustimmungs-Bildschirm vor dem ersten Foto aus dem Kern, Bildschirmfoto „zustimmung“ in docs/screenshots; Freigabe-Lauf steht aus |
 | A18 | erfüllt | 3 Seiten, Antworten gehen in Texte und Empfehlung ein |
 | A19 ⛔ | teilweise | Kein Bericht der Stufe 1. Die schwebende Menüleiste liegt über Inhalt (`Verkaufsklar-4-heute.jpg`, `-6-antworten.jpg`); Sprachfehler siehe F6; große Schrift nicht geprüft |
 | A20 ⛔ | teilweise | Kein Schutzthema. Aber große Überschneidung mit Wiederwert (Foto, Preis je Plattform, Inseratstext, Fahrplan): Risiko bei Apple-Regel 4.3. Name ist nur ein Arbeitsname |
@@ -161,7 +161,7 @@ Summe Teil B: **12,5 von 20**.
 - Nische (Teil B, 20 Punkte): 12,5
 - Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): 25,0
 - **Summe: 60 von 100** (Grundniveau 70 nicht erreicht)
-- Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+- Offene Sperrpunkte (Stand 28.11. spät: A21 im Code erfüllt): A3, A4, A12, A19, A20 (teilweise)
 - Offene Pflichtpunkte: P2, P3 (teilweise)
 
 ## 7. Nächste Runde: die 5 wirksamsten Änderungen

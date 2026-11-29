@@ -10,34 +10,36 @@
   "items": [],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Kein Outfit sichtbar",
+   "verdict": "Nicht erkennbar",
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es ist keine tragbare Kleidung klar erkennbar, sondern eine historische Szene/Illustration.",
-   "coherence_why": "Es sind keine eindeutig erkennbaren Kleidungsstücke einer Person zu sehen.",
-   "occasion_why": "Ohne sichtbare Kleidung kann ich keine Anlässeinschätzung geben.",
+   "colors_why": "Im Bild sind keine eindeutig erkennbare Kleidung oder einzelne Outfit-Teile sichtbar.",
+   "coherence_why": "Die Aufnahme zeigt vor allem einen Raum, aber kein klar sichtbares Outfit zum Beurteilen.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass passend einschätzen.",
    "confidence": "low",
-   "summary": "Ich kann hier kein Outfit bewerten, weil keine klar sichtbare Kleidung als Foto eines getragenen Looks erkennbar ist. Bitte lade ein Bild mit der ganzen Person und guter Beleuchtung hoch."
+   "summary": "Ich kann hier kein Outfit erkennen. Bitte lade ein Foto hoch, auf dem die Kleidung klar zu sehen ist."
   },
-  "strengths": [
-   "Die Bildkomposition ist klar und detailreich.",
-   "Die Szene ist gut sichtbar."
-  ],
+  "strengths": [],
   "improvements": [
    {
-    "tip": "Ein Foto mit der ganzen Person wäre hilfreich.",
+    "tip": "Mach ein neues Foto, auf dem dein gesamtes Outfit gut sichtbar ist.",
     "swap_from": "",
-    "swap_to": "weiter weg fotografieren"
+    "swap_to": "Weiter weg und gerade vor dem Körper fotografieren"
    },
    {
-    "tip": "Mehr Licht würde Details der Kleidung besser zeigen.",
+    "tip": "Sorge für mehr Licht, damit Farben und Schnitte erkennbar sind.",
     "swap_from": "",
-    "swap_to": "heller aufnehmen"
+    "swap_to": "Helleres, gleichmäßiges Licht"
+   },
+   {
+    "tip": "Wenn möglich, den ganzen Körper bzw. mindestens die Kleidung ohne starke Verdeckung zeigen.",
+    "swap_from": "",
+    "swap_to": "Klarer Zuschnitt auf die Kleidung"
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Es ist keine eindeutig tragbare Kleidung einer Person erkennbar."
+  "note": "Im Bild ist keine tragbare Kleidung klar erkennbar, sondern vor allem eine Raumszene."
  }
 }

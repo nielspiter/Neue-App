@@ -33,14 +33,15 @@ enum Euro {
     }
 }
 
-/// Woher der Wert eines Eintrags stammt. Die App trennt das überall sichtbar.
+/// Woher der heutige Wert eines Eintrags stammt. Kaufpreis und Beleg sind Nachweise und werden getrennt geführt;
+/// der Kaufpreis zählt nur dann als Wert, wenn es weder eine eigene Angabe noch eine Schätzung gibt.
 enum ValueSource: String {
     /// Eigene Angabe: heutiger Neuwert.
     case own
-    /// Kaufpreis mit Beleg-Foto.
-    case receipt
     /// Schätzung der KI aus dem Foto.
     case estimated
+    /// Nur der Kaufpreis ist bekannt (kein heutiger Neuwert).
+    case purchase
     /// Noch kein Wert.
     case none
 
@@ -49,8 +50,8 @@ enum ValueSource: String {
     var symbol: String {
         switch self {
         case .own: return "pencil.circle.fill"
-        case .receipt: return "doc.text.fill"
         case .estimated: return "sparkles"
+        case .purchase: return "cart.fill"
         case .none: return "questionmark.circle"
         }
     }
@@ -59,27 +60,33 @@ enum ValueSource: String {
 extension Item {
     var valueSource: ValueSource {
         if let own = ownNewValue, own > 0 { return .own }
-        if receipt != nil, let price = purchasePrice, price > 0 { return .receipt }
         if aiHigh > 0 { return .estimated }
+        if let price = purchasePrice, price > 0 { return .purchase }
         return .none
     }
 
-    /// Wert je Stück.
+    /// Heutiger Wert je Stück.
     var unitRange: ValueRange {
         switch valueSource {
         case .own: return ValueRange(low: ownNewValue ?? 0, high: ownNewValue ?? 0)
-        case .receipt: return ValueRange(low: purchasePrice ?? 0, high: purchasePrice ?? 0)
         case .estimated: return ValueRange(low: min(aiLow, aiHigh), high: max(aiLow, aiHigh))
+        case .purchase: return ValueRange(low: purchasePrice ?? 0, high: purchasePrice ?? 0)
         case .none: return .zero
         }
     }
 
     var count: Int { max(quantity, 1) }
 
-    /// Wert für alle Stücke zusammen.
+    /// Heutiger Wert für alle Stücke zusammen.
     var totalRange: ValueRange {
         let unit = unitRange
         return ValueRange(low: unit.low * Double(count), high: unit.high * Double(count))
+    }
+
+    /// Kaufpreis für alle Stücke zusammen, getrennt vom heutigen Wert; nil, wenn unbekannt.
+    var purchaseTotal: Double? {
+        guard let price = purchasePrice, price > 0 else { return nil }
+        return price * Double(count)
     }
 
     var hasReceipt: Bool { receipt != nil }
@@ -96,9 +103,9 @@ extension Item {
     }
 }
 
-/// Wertsachen haben in der Hausratversicherung oft eine eigene, niedrigere Grenze.
+/// Wertsachen haben in der Hausratversicherung oft eine eigene Grenze; welche, steht im Vertrag.
 /// Wertsache ist eine Frage der Art (Schmuck, Uhren, Kunst, Antiquitäten, Sammlungen, Pelze), nicht des Preises:
-/// ein teures Sofa oder ein Laptop zählt nicht dazu und darf die Wertsachen-Grenze nicht scheinbar sprengen.
+/// ein teures Sofa oder ein Laptop zählt nicht dazu.
 enum Valuables {
     /// Ab diesem Wert je Stück lohnt sich ein Beleg-Foto besonders.
     static let receiptWorthFrom = 250.0
@@ -111,13 +118,19 @@ enum Valuables {
     }
 }
 
-/// Summen über beliebig viele Einträge.
+/// Summen über beliebig viele Einträge. Heutiger Wert, Kaufpreise und Belege werden getrennt gezählt.
 struct Totals: Equatable {
+    /// Heutiger Wert aller Einträge (Spanne, solange Schätzungen darin sind).
     var all: ValueRange = .zero
-    /// Teil, der durch Beleg oder eigene Angabe feststeht.
-    var fixed: Double = 0
-    /// Teil, der nur von der KI geschätzt ist.
+    /// Teil des heutigen Werts aus eigenen Angaben.
+    var own: Double = 0
+    /// Teil des heutigen Werts, der nur von der KI geschätzt ist.
     var estimated: ValueRange = .zero
+    /// Teil, für den nur der Kaufpreis bekannt ist.
+    var purchaseOnly: Double = 0
+    /// Summe aller bekannten Kaufpreise (Nachweis, nicht heutiger Wert).
+    var purchaseSum: Double = 0
+    var purchaseCount = 0
     var valuables: ValueRange = .zero
     var itemCount = 0
     var pieceCount = 0
@@ -133,9 +146,14 @@ struct Totals: Equatable {
             itemCount += 1
             pieceCount += item.count
             if item.hasReceipt { receiptCount += 1 }
+            if let paid = item.purchaseTotal {
+                purchaseSum += paid
+                purchaseCount += 1
+            }
             switch item.valueSource {
-            case .own, .receipt: fixed += range.high
+            case .own: own += range.high
             case .estimated: estimated = estimated + range
+            case .purchase: purchaseOnly += range.high
             case .none: withoutValue += 1
             }
             if item.isValuable { valuables = valuables + range }
@@ -146,76 +164,18 @@ struct Totals: Equatable {
     var receiptShare: Double { itemCount == 0 ? 0 : Double(receiptCount) / Double(itemCount) }
 }
 
-/// Abgleich mit der Versicherungssumme. Alles auf dem Gerät gerechnet, mit Faustregeln der
-/// Stiftung Warentest (Stand 2026): 650 € je Quadratmeter, Wertsachen oft bis 20 % der Summe.
-struct InsuranceCheck: Equatable {
-    static let flatRatePerSqm = 650.0
-    static let valuablesShare = 0.20
-    static let claimDeadlineDays = 14
-
+/// Liste neben der Versicherungssumme. Habgut fällt bewusst kein Urteil, ob die Summe reicht:
+/// Das hängt vom Vertrag ab und davon, was in der Liste noch fehlt.
+struct SumComparison: Equatable {
     var totals: Totals
     /// 0 = unbekannt.
     var insuredSum: Double
-    /// 0 = unbekannt.
-    var livingArea: Double
 
-    enum Status: String {
-        case unknown, ok, borderline, under
-        var title: String { T("check.status.\(rawValue)") }
-        var detail: String { T("check.status.\(rawValue).d") }
-        var symbol: String {
-            switch self {
-            case .unknown: return "questionmark.circle.fill"
-            case .ok: return "checkmark.shield.fill"
-            case .borderline: return "exclamationmark.shield.fill"
-            case .under: return "xmark.shield.fill"
-            }
-        }
-    }
-
-    var flatRate: Double { livingArea * Self.flatRatePerSqm }
-
-    var status: Status {
-        guard insuredSum > 0, !totals.all.isZero else { return .unknown }
-        if totals.all.low > insuredSum { return .under }
-        if totals.all.high > insuredSum { return .borderline }
-        return .ok
-    }
-
+    var isAvailable: Bool { insuredSum > 0 && !totals.all.isZero }
     /// Wie viel Prozent der Summe die Liste schon ausmacht (obere Grenze).
     var coverage: Double { insuredSum > 0 ? totals.all.high / insuredSum : 0 }
-
-    var valuablesLimit: Double { insuredSum * Self.valuablesShare }
-    var valuablesOverLimit: Bool { insuredSum > 0 && totals.valuables.high > valuablesLimit }
-
-    /// Summe liegt unter der Faustregel (650 € je m²).
-    var belowFlatRate: Bool { insuredSum > 0 && livingArea > 0 && insuredSum < flatRate }
-
-    /// Beispiel für die Kürzung bei Unterversicherung: Von 1.000 € Schaden würde etwa so viel gezahlt.
-    /// Gerechnet mit der Mitte der Spanne. nil, wenn nicht unterversichert.
-    func payout(forDamage damage: Double = 1_000) -> Double? {
-        guard insuredSum > 0, totals.all.mid > insuredSum else { return nil }
-        return (damage * insuredSum / totals.all.mid).rounded()
-    }
-
-    /// Vorschlag: Summe, die mindestens die obere Grenze der Liste und die Faustregel abdeckt, auf 1.000 € gerundet.
-    var suggestedSum: Double {
-        let target = max(totals.all.high, flatRate)
-        return (target / 1_000).rounded(.up) * 1_000
-    }
-}
-
-/// Schadensfall: Frist und Zählung.
-enum Claim {
-    static func deadline(from date: Date, calendar: Calendar = .current) -> Date {
-        calendar.date(byAdding: .day, value: InsuranceCheck.claimDeadlineDays, to: date) ?? date
-    }
-
-    static func daysLeft(from date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
-        let start = calendar.startOfDay(for: now)
-        let end = calendar.startOfDay(for: deadline(from: date, calendar: calendar))
-        return calendar.dateComponents([.day], from: start, to: end).day ?? 0
-    }
+    /// Anteil der Wertsachen an der Summe (obere Grenze).
+    var valuablesShare: Double { insuredSum > 0 ? totals.valuables.high / insuredSum : 0 }
 }
 
 /// Beträge eintippen und anzeigen.
@@ -233,6 +193,11 @@ enum Amount {
         }
         guard let value = Double(clean), value > 0 else { return nil }
         return value
+    }
+
+    /// Ganze Zahl mit Tausenderpunkt, z. B. "45.000" (wird von parse wieder gelesen).
+    static func grouped(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0)))
     }
 
     static func format(_ value: Double) -> String {
