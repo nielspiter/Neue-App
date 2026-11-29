@@ -518,3 +518,5 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 **29.11. 15:20 Wien:** Kern 9f6e1164 (Bezahlseite ohne Abschneiden bei größter Schrift) eingemischt; Belegbild `bezahlseite-groesste-schrift` (Accessibility XXXL) für A19.
 
 **29.11. 18:50 Wien (Inhaber: weiter ohne Astra, kein OpenAI-Guthaben):** Offen, wartet auf Guthaben: Beispielwerte der Begrüßung aus einem echten Lauf, Freigabetest, Vergleich mit dem Veröffentlichungs-Modell, neue Teller-Messung. Offen, wartet auf Niels: Stoppuhr-Vergleich mit KI-Chat (A16), iPhone-Test (auch Suche/Strichcode), 18+-Rechtsfrage, Name und Anschrift auf der Datenschutzseite. Das Urteil nach Muster A–G schreibt der Branchenführer-Strang mit dem stärksten Claude-Modell.
+
+**29.11. 19:30 Wien:** hebc7k eingemischt vor Runde 1 nach Claude-Urteil.
