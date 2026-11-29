@@ -176,6 +176,9 @@ struct ItemResultView: View {
             .padding(.bottom, 24)
         }
         .onAppear {
+            // Nur für Belegbilder (`-shotOwnPrice 30`): eigener Preis gesetzt, damit „Dir bleiben“ zu sehen ist.
+            let shotPrice = UserDefaults.standard.double(forKey: "shotOwnPrice")
+            if shotPrice > 0, ownPrice == nil { setPrice(shotPrice, origin: .own) }
             // Nur für Belegbilder (`-shotScrollTo listing`): direkt zur Inseratskarte mit „Dir bleiben“-Rechnung.
             if UserDefaults.standard.string(forKey: "shotScrollTo") == "listing" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .top) }
