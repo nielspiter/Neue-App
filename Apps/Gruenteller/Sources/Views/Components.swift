@@ -182,6 +182,11 @@ struct PlateRow: View {
                                 .accessibilityLabel(T("vegan.unsure"))
                         }
                     }
+                    if plate.confidence == "low" {
+                        Label(T("row.uncertain"), systemImage: "questionmark.circle")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.orange)
+                    }
                     HStack(spacing: 5) {
                         ForEach(Nutrient.allCases) { nutrient in
                             let ratio = plate.amounts[nutrient] / max(targetsStore.current.daily[nutrient], 0.0001)
@@ -196,7 +201,8 @@ struct PlateRow: View {
                 }
                 Spacer(minLength: 4)
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text("\(plate.protein.formatted(.number.precision(.fractionLength(0)))) g")
+                    Text(T(plate.confidence == "low" ? "row.protein.approx" : "row.protein",
+                           plate.protein.formatted(.number.precision(.fractionLength(0)))))
                         .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
                     Text(T("nut.protein")).font(.caption2).foregroundStyle(.secondary)
                 }
