@@ -268,9 +268,10 @@ final class GainPlanTests: XCTestCase {
     }
 
     func testSearchUsesOwnCountryAndRanksNameMatchesFirst() {
-        XCTAssertEqual(OpenFoodFacts.host(region: "DE"), "de.openfoodfacts.org")
-        XCTAssertEqual(OpenFoodFacts.host(region: "GB"), "uk.openfoodfacts.org")
-        XCTAssertEqual(OpenFoodFacts.host(region: "ZZ"), "world.openfoodfacts.org")
+        XCTAssertEqual(OpenFoodFacts.countryTag(region: "DE"), "en:germany")
+        XCTAssertNil(OpenFoodFacts.countryTag(region: "ZZ"))
+        XCTAssertTrue(OpenFoodFacts.searchURL(query: "skyr", region: "AT")?.absoluteString.contains("tag_0=en:austria") ?? false)
+        XCTAssertFalse(OpenFoodFacts.searchURL(query: "skyr", region: nil)?.absoluteString.contains("tag_0") ?? true)
         XCTAssertNil(OpenFoodFacts.searchURL(query: " a "))
         let a = FoodProduct(id: "1", name: "Fromage blanc", brand: "X", kcal100: 80, protein100: 7, carbs100: 4, fat100: 3, servingGrams: nil)
         let b = FoodProduct(id: "2", name: "Skyr Natur", brand: "Y", kcal100: 63, protein100: 11, carbs100: 4, fat100: 0, servingGrams: nil)

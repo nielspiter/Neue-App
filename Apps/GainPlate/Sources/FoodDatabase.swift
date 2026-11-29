@@ -43,25 +43,30 @@ enum OpenFoodFacts {
         return URL(string: "https://world.openfoodfacts.org/api/v2/product/\(code).json?fields=\(fields)")
     }
 
-    /// Länder-Seite von Open Food Facts (z. B. „de“): nur Produkte, die dort verkauft werden. Unbekannt → weltweit.
-    static func host(region: String?) -> String {
-        let known: Set<String> = ["de", "at", "ch", "fr", "it", "es", "nl", "be", "pl", "us", "ca", "au", "mx", "br", "in", "jp"]
-        let r = (region ?? "").lowercased()
-        if r == "gb" { return "uk.openfoodfacts.org" }
-        return known.contains(r) ? "\(r).openfoodfacts.org" : "world.openfoodfacts.org"
+    /// Land als Open-Food-Facts-Schlagwort (z. B. „en:germany“), damit zuerst Produkte aus dem eigenen Land kommen.
+    static func countryTag(region: String?) -> String? {
+        let map = ["DE": "germany", "AT": "austria", "CH": "switzerland", "FR": "france", "IT": "italy", "ES": "spain",
+                   "NL": "netherlands", "BE": "belgium", "PL": "poland", "GB": "united-kingdom", "US": "united-states",
+                   "CA": "canada", "AU": "australia", "MX": "mexico", "BR": "brazil", "IN": "india", "JP": "japan"]
+        return map[(region ?? "").uppercased()].map { "en:\($0)" }
     }
 
-    /// Suche im eigenen Land, beliebte Produkte zuerst (meist gescannt), damit „Skyr“ Skyr findet und nicht Ähnliches.
+    /// Volltextsuche, beliebte Produkte zuerst (meist gescannt); mit Land nur Produkte, die dort verkauft werden.
     static func searchURL(query: String, region: String? = nil) -> URL? {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard q.count >= 2 else { return nil }
-        var c = URLComponents(string: "https://\(host(region: region))/cgi/search.pl")
-        c?.queryItems = [
+        var c = URLComponents(string: "https://world.openfoodfacts.org/cgi/search.pl")
+        var items: [URLQueryItem] = [
             .init(name: "search_terms", value: q), .init(name: "search_simple", value: "1"),
             .init(name: "action", value: "process"), .init(name: "json", value: "1"),
             .init(name: "sort_by", value: "unique_scans_n"),
             .init(name: "page_size", value: "25"), .init(name: "fields", value: fields)
         ]
+        if let tag = countryTag(region: region) {
+            items += [.init(name: "tagtype_0", value: "countries"), .init(name: "tag_contains_0", value: "contains"),
+                      .init(name: "tag_0", value: tag)]
+        }
+        c?.queryItems = items
         return c?.url
     }
 
@@ -160,6 +165,11 @@ enum OpenFoodFacts {
 
     static func search(_ query: String, language: String, region: String?) async throws -> [FoodProduct] {
         guard let url = searchURL(query: query, region: region) else { return [] }
-        return rank(parseSearchResponse(try await fetch(url), language: language), query: query)
+        var found = parseSearchResponse(try await fetch(url), language: language)
+        // Im eigenen Land nichts? Dann weltweit, besser als „nichts gefunden“.
+        if found.isEmpty, region != nil, let world = searchURL(query: query, region: nil) {
+            found = parseSearchResponse(try await fetch(world), language: language)
+        }
+        return rank(found, query: query)
     }
 }
