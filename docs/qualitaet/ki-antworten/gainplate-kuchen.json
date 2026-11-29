@@ -11,29 +11,24 @@
   "items": [
    {
     "name": "Tiramisu-Kuchenstück",
-    "grams": 180,
-    "kcal": 520,
-    "protein_g": 9,
-    "carbs_g": 52,
+    "grams": 170,
+    "kcal": 510,
+    "protein_g": 8,
+    "carbs_g": 48,
     "fat_g": 30
-   },
-   {
-    "name": "Schokoladensauce/Dekor",
-    "grams": 15,
-    "kcal": 50,
-    "protein_g": 0.5,
-    "carbs_g": 7,
-    "fat_g": 2
    }
   ],
   "total": {
-   "kcal": 570,
-   "protein_g": 9.5,
-   "carbs_g": 59,
-   "fat_g": 32
+   "kcal": 510,
+   "protein_g": 8,
+   "carbs_g": 48,
+   "fat_g": 30
   },
-  "confidence": "medium",
-  "gain_tip": "Dazu ein Glas Milch trinken: +130 kcal, +7 g Protein.",
-  "note": "Das Stück und die Menge der Sauce sind nur grob anhand der Tellergröße geschätzt."
+  "confidence": "high",
+  "confidence_reason": "Das Kuchenstück ist klar sichtbar, Größe und Schichtung lassen sich gut anhand des Tellers abschätzen.",
+  "mixed_dish": true,
+  "hidden_fat": "likely",
+  "gain_tip": "Dazu passt ein Glas Milch oder ein Cappuccino mit Vollmilch für extra Kalorien und Eiweiß.",
+  "note": "Die Sauce und die genaue Rezeptur sind nicht vollständig sichtbar, daher ist die Schätzung leicht unsicher."
  }
 }

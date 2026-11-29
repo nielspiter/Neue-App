@@ -10,30 +10,33 @@
   "meal_name": "Rindfleisch mit Reis",
   "items": [
    {
-    "name": "Rindfleisch (gebraten, in Scheiben)",
-    "grams": 180,
-    "kcal": 390,
-    "protein_g": 47,
-    "carbs_g": 0,
-    "fat_g": 22
-   },
-   {
-    "name": "Weißer Reis",
+    "name": "Reis gekocht",
     "grams": 220,
     "kcal": 286,
-    "protein_g": 5,
-    "carbs_g": 62,
-    "fat_g": 1
+    "protein_g": 5.3,
+    "carbs_g": 61.9,
+    "fat_g": 0.6
+   },
+   {
+    "name": "Rindfleisch gebraten",
+    "grams": 180,
+    "kcal": 392,
+    "protein_g": 46.8,
+    "carbs_g": 0,
+    "fat_g": 21.6
    }
   ],
   "total": {
-   "kcal": 676,
-   "protein_g": 52,
-   "carbs_g": 62,
-   "fat_g": 23
+   "kcal": 678,
+   "protein_g": 52.1,
+   "carbs_g": 61.9,
+   "fat_g": 22.2
   },
   "confidence": "medium",
-  "gain_tip": "Dazu ein Glas Vollmilch oder ein Joghurt für extra Kalorien und Protein.",
-  "note": "Die Portionsgröße der Fleischstücke und des Reises ist nur grob anhand des Tellers geschätzt."
+  "confidence_reason": "Reis und Rindfleisch sind klar erkennbar, aber die genaue Fleischsorte und das Fett durch Braten sind nicht ganz sicher.",
+  "mixed_dish": false,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge etwas Gemüse und einen Esslöffel Olivenöl oder Butter hinzu, um die Kalorienmenge leicht zu erhöhen.",
+  "note": "Die Portionsgrößen sind anhand des Tellers und der sichtbaren Stapelung geschätzt."
  }
 }

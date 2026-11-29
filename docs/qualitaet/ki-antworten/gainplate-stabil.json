@@ -14,16 +14,16 @@
     "grams": 250,
     "kcal": 395,
     "protein_g": 14,
-    "carbs_g": 78,
+    "carbs_g": 77,
     "fat_g": 2
    },
    {
     "name": "Tomatensauce",
     "grams": 180,
-    "kcal": 90,
+    "kcal": 110,
     "protein_g": 3,
-    "carbs_g": 14,
-    "fat_g": 3
+    "carbs_g": 18,
+    "fat_g": 4
    },
    {
     "name": "Parmesan",
@@ -35,13 +35,16 @@
    }
   ],
   "total": {
-   "kcal": 550,
+   "kcal": 570,
    "protein_g": 23,
-   "carbs_g": 93,
-   "fat_g": 9
+   "carbs_g": 96,
+   "fat_g": 10
   },
   "confidence": "medium",
-  "gain_tip": "Ein Stück Brot dazu und etwas Olivenöl über die Pasta: mehr Kalorien und Energie.",
-  "note": "Die Portionsgröße ist nur anhand der sichtbaren Tellergröße und der Sauce geschätzt."
+  "confidence_reason": "Die Spaghetti, die Tomatensauce und der Parmesan sind klar sichtbar, aber die genaue Portionsgröße ist nur grob abschätzbar.",
+  "mixed_dish": true,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge etwas Hackfleisch oder eine Scheibe Käse hinzu, um mehr Kalorien und Protein zu bekommen.",
+  "note": "Die Menge der Sauce und der Käseauflage ist nur anhand des Bildes geschätzt."
  }
 }
