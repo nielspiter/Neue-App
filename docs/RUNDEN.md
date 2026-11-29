@@ -219,3 +219,4 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
   Tabellen oder vom Modell müssen an nachgeschlagenen echten Werten geprüft werden, bevor sie als Preis auftreten.
 
 - 29.11. 14:20 UTC: Inhaber hat entschieden: Wiederwert zeigt den Preis als grobe Orientierung mit Link zu verkauften Artikeln (Karte, Wahl 1). Kein eBay-Datenzugang, Preis bleibt im ersten Schritt.
+- 29.11. 16:25 UTC: Wiederwert mit Preis als grobe Orientierung ist in TestFlight (Lauf 46272318485). Prüfer Runde 5: 81,8 Punkte (vorher 80,8), Versprechen und Nr. 37 behoben, Store-Text gegengeprüft. Offen: gültiger Freigabelauf und Astra Runde 3 (beides wartet auf OpenAI-Guthaben), Übergabe am iPhone (Inhaber gebeten). GainPlate: Prüfer 85,5.
