@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import Pfotencheck
 
 final class PfotencheckTests: XCTestCase {
@@ -151,5 +152,29 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertEqual(findings.first, "checkin.find.drinking")
         XCTAssertTrue(findings.contains("checkin.find.appetite"))
         XCTAssertTrue(findings.contains("checkin.find.weightDown"))
+    }
+
+    /// Messlatte Nr. 37, fester Testfall: Ein unsicherer Befund bleibt in Ergebnis, Akte, Liste und Praxis-Bericht unsicher.
+    func testUncertainFindingStaysUncertainEverywhere() throws {
+        var analysis = try demo()
+        analysis.confidence = "high"
+        analysis.photoQuality = "limited"
+        XCTAssertEqual(analysis.confidenceLevel, .medium, "Eingeschränktes Foto ist nie recht sicher")
+        analysis.photoQuality = "poor"
+        XCTAssertEqual(analysis.confidenceLevel, .low)
+
+        let check = HealthCheck(pet: nil, area: .skin, urgency: .soon, analysis: analysis, photo: nil)
+        XCTAssertEqual(check.confidence, .low, "Akte und Liste lesen denselben Zustand wie das Ergebnis")
+        XCTAssertTrue(check.reportHeader.hasSuffix(Confidence.low.title), "Praxis-Bericht nennt die Unsicherheit")
+
+        analysis.photoQuality = "good"
+        let sure = HealthCheck(pet: nil, area: .skin, urgency: .soon, analysis: analysis, photo: nil)
+        XCTAssertEqual(sure.confidence, .high)
+        XCTAssertTrue(sure.reportHeader.hasSuffix(Confidence.high.title))
+
+        // Ältere Checks ohne gespeicherte Auswertung gelten nie als sicher.
+        let legacy = HealthCheck(pet: nil, area: .skin, urgency: .soon, analysis: analysis, photo: nil)
+        legacy.analysisData = nil
+        XCTAssertEqual(legacy.confidence, .low)
     }
 }

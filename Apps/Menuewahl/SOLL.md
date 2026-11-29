@@ -179,6 +179,10 @@ Nicht-Speisekarten (Fahrplan, Kassenbon) werden erkannt statt erfunden.
 
 **Lücken, in dieser Reihenfolge:** 1) Karte aus anderer App teilen (Teilen-Erweiterung), 2) Urlaubs-Pass (Geldfrage an Niels).
 
+## Messlatte Nr. 37: offener Zustand bleibt offen (Stand 29.11.2026, noch nicht gebaut)
+
+Schwer einschätzbares Gericht bleibt überall unsicher: „Zuletzt“ zeigt „Schwer einschätzbar“ statt „Passt super“, Bilanz rechnet es nicht in Durchschnitt, Balken und „gut gewählt“ ein und nennt die Anzahl. Fehlende Angabe gilt als unsicher. Fester Testfall: `testUncertainPickStaysUncertainInRecord`.
+
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 ### Freigabetest (vor dem Bau festgelegt)

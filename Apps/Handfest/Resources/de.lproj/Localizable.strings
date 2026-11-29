@@ -331,3 +331,10 @@
 "quote.ask.intro" = "vielen Dank für Ihr Angebot. Bevor ich zusage, habe ich noch ein paar Fragen:";
 "quote.ask.closing" = "Vielen Dank und freundliche Grüße";
 "quote.lines.summary" = "%d Zeilen erklärt, %d zum Nachfragen";
+
+/* Messlatte Nr. 37: unsichere Schätzung bleibt überall unsicher */
+"report.confidence" = "Wie gut erkennbar";
+"quote.unclear" = "Kein Urteil möglich";
+"quote.unclear.d" = "Unsere Schätzung ist unsicher, weil der Schaden auf dem Foto schwer erkennbar war. Frag nach, was im Preis steckt, oder hol ein zweites Angebot.";
+"saved.unclear" = "Ersparnis unklar";
+"ledger.saved.uncertain" = "Ohne %d Reparatur(en) mit unsicherer Schätzung, die zählen hier nicht mit.";

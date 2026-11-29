@@ -129,7 +129,12 @@ struct CheckRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(check.headline).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
                     Text(meta).font(.caption).foregroundStyle(.secondary)
-                    UrgencyBadge(level: check.urgency)
+                    HStack(spacing: 6) {
+                        UrgencyBadge(level: check.urgency)
+                        if check.confidence != .high {
+                            ConfidenceBadge(check.confidence, style: .pill)
+                        }
+                    }
                 }
                 Spacer(minLength: 0)
                 if check.isOpen {

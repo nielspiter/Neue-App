@@ -155,4 +155,36 @@ final class HandfestTests: XCTestCase {
         let quotes = try JSONDecoder().decode([Quote].self, from: Data(json.utf8))
         XCTAssertNil(quotes.first?.lines)
     }
+
+    /// Messlatte Nr. 37, fester Testfall: Eine unsichere Schätzung erscheint nirgends als sicher
+    /// (Fall, Angebots-Urteil, Bilanz-Summe, Zähler); nach "recht sicher" zählt sie wieder normal.
+    func testUncertainEstimateStaysUncertainEverywhere() throws {
+        var analysis = try demo()
+        analysis.confidence = "low"
+        let item = RepairCase(analysis: analysis, photo: nil)
+        item.path = .diy
+        item.doneAt = .now
+        item.finalCost = 20
+        XCTAssertEqual(item.confidence, .low)
+        XCTAssertEqual(QuoteCheck.verdict(amount: 160, estimate: analysis.proCost, confidence: item.confidence), .unclear)
+        XCTAssertEqual(Ledger.savings(path: .diy, isDone: true, finalCost: 20, analysis: analysis), 0)
+        var summary = Ledger.summary(of: [item])
+        XCTAssertEqual(summary.saved, 0)
+        XCTAssertEqual(summary.uncertainCount, 1)
+        XCTAssertEqual(summary.diyDoneCount, 1, "Die Reparatur selbst zählt, nur die Ersparnis nicht")
+
+        analysis.confidence = "high"
+        item.analysisData = try JSONEncoder().encode(analysis)
+        XCTAssertEqual(item.confidence, .high)
+        XCTAssertEqual(QuoteCheck.verdict(amount: 160, estimate: analysis.proCost, confidence: item.confidence), .fair)
+        summary = Ledger.summary(of: [item])
+        XCTAssertEqual(summary.saved, 140)
+        XCTAssertEqual(summary.uncertainCount, 0)
+
+        // Fehlt die Angabe, gilt die Schätzung als unsicher.
+        let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(analysis)) as! [String: Any]
+        var stripped = json; stripped.removeValue(forKey: "confidence")
+        let decoded = try JSONDecoder().decode(RepairAnalysis.self, from: JSONSerialization.data(withJSONObject: stripped))
+        XCTAssertEqual(decoded.confidenceLevel, .low)
+    }
 }

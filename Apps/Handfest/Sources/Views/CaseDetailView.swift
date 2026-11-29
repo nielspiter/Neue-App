@@ -117,7 +117,9 @@ struct CaseDetailView: View {
                 Label(T("case.done"), systemImage: "checkmark.seal.fill")
                     .font(theme.font(.headline, weight: .bold)).foregroundStyle(theme.accent)
                 KeyValueRow(T("case.done.cost"), value: Euro.amount(item.finalCost, currency: analysis.proCost.currency))
-                if saved > 0 {
+                if analysis.isUncertain && item.path == .diy {
+                    KeyValueRow(T("case.done.saved"), value: T("saved.unclear"))
+                } else if saved > 0 {
                     KeyValueRow(T("case.done.saved"), value: Euro.approx(saved, currency: analysis.proCost.currency))
                 }
                 Button(T("case.reopen")) {
@@ -271,8 +273,8 @@ struct QuotesCard: View {
     }
 
     private func row(_ quote: Quote, isBest: Bool) -> some View {
-        let verdict = QuoteCheck.verdict(amount: quote.amount, estimate: estimate)
-        let tint: Color = verdict == .fair ? .green : verdict == .high ? .orange : .red
+        let verdict = QuoteCheck.verdict(amount: quote.amount, estimate: estimate, confidence: item.confidence)
+        let tint: Color = verdict == .fair ? .green : verdict == .high ? .orange : verdict == .unclear ? .secondary : .red
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(quote.company.isEmpty ? T("quote.unnamed") : quote.company).font(theme.font(.subheadline, weight: .semibold))
@@ -280,7 +282,7 @@ struct QuotesCard: View {
                 Spacer()
                 Text(Euro.amount(quote.amount, currency: estimate.currency)).font(theme.font(.headline, weight: .bold)).monospacedDigit()
             }
-            Label(verdict.title, systemImage: verdict == .fair ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+            Label(verdict.title, systemImage: verdict == .fair ? "checkmark.circle.fill" : verdict == .unclear ? "questionmark.circle" : "exclamationmark.triangle.fill")
                 .font(theme.font(.caption, weight: .semibold)).foregroundStyle(tint)
             Text(verdict.detail).font(theme.font(.caption)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

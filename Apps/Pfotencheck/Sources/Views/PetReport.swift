@@ -75,7 +75,7 @@ struct PetReportPage: View {
                             .clipped()
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(check.date.formatted(date: .abbreviated, time: .omitted)) · \(T("area.\(check.areaRaw)")) · \(T("urgency.\(check.urgencyRaw).short"))")
+                        Text(check.reportHeader)
                             .font(.footnote.weight(.semibold))
                         Text(check.headline).font(.callout.weight(.semibold))
                         let answers = Triage.answersText(since: check.sinceRaw, general: check.generalRaw, flags: check.flagsRaw)

@@ -188,6 +188,10 @@ Wasser läuft = mindestens dringend (auch ohne KI), Neutralitäts-Zeile am Angeb
 **Lücken, in dieser Reihenfolge:** 1) Annahmen antippen und neu schätzen (Kern), 2) Rückfrage je Selbstmach-Schritt (Kern),
 3) Mikrofon-Knopf. Das Angebot-Lesen braucht nach dem Einmischen einen Testfall in `qa/testfotos` (Angebotsfoto).
 
+## Messlatte Nr. 37: offener Zustand bleibt offen (Stand 29.11.2026, noch nicht gebaut)
+
+Unsichere Schätzung („Schwer erkennbar“) bleibt überall unsicher: Fall-Liste nennt sie, Angebots-Urteil wird „Kein Urteil möglich“, Ersparnis heißt „unklar“ und zählt nicht in die Bilanz-Summe (Hinweis mit Anzahl), PDF nennt die Stufe. Fehlende Angabe gilt als unsicher. Fester Testfall: `testUncertainEstimateStaysUncertainEverywhere` (unsicher und nach „recht sicher“ in beide Richtungen).
+
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 ### Freigabetest (vor dem Bau festgelegt)

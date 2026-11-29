@@ -216,3 +216,6 @@
 "taste.liked" = "Ja, gern wieder";
 "taste.disliked" = "Eher nicht";
 "taste.footer" = "Menüwahl merkt sich das auf deinem iPhone und schlägt beim nächsten Mal Ähnliches vor oder eben nicht.";
+
+/* Messlatte Nr. 37 */
+"record.fit.uncertain" = "%d Wahl(en) waren schwer einschätzbar und zählen hier nicht mit.";

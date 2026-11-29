@@ -76,6 +76,11 @@ struct LedgerView: View {
                             }
                             .foregroundStyle(theme.gradient)
                             Text(T("ledger.saved.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            if summary.uncertainCount > 0 {
+                                Label(T("ledger.saved.uncertain", summary.uncertainCount), systemImage: "questionmark.circle")
+                                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                     HStack(spacing: 10) {
@@ -106,7 +111,9 @@ struct LedgerView: View {
                                         Spacer()
                                         VStack(alignment: .trailing, spacing: 2) {
                                             Text(Euro.amount(item.finalCost)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
-                                            if saved > 0 {
+                                            if item.path == .diy && item.confidence == .low {
+                                                Text(T("saved.unclear")).font(.caption).foregroundStyle(.secondary)
+                                            } else if saved > 0 {
                                                 Text(T("ledger.row.saved", Euro.approx(saved))).font(.caption).foregroundStyle(theme.accent)
                                             }
                                         }

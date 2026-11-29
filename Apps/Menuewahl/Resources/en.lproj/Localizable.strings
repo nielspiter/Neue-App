@@ -216,3 +216,6 @@
 "taste.liked" = "Yes, again";
 "taste.disliked" = "Not really";
 "taste.footer" = "Menüwahl remembers this on your iPhone and suggests something similar next time, or not.";
+
+/* Benchmark no. 37 */
+"record.fit.uncertain" = "%d choice(s) were hard to assess and are not counted here.";

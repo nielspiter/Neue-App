@@ -65,12 +65,15 @@ enum QuoteCheck {
         /// Weit über der Spanne: mögliche Gründe erfragen, weiteres Angebot einholen. Kein Urteil "Abzocke":
         /// die Spanne ist selbst nur eine Schätzung aus einem Foto.
         case tooHigh
+        /// Die eigene Schätzung ist unsicher: kein Urteil über das Angebot, nur Fragen.
+        case unclear
 
         var title: String { T("quote.\(rawValue)") }
         var detail: String { T("quote.\(rawValue).d") }
     }
 
-    static func verdict(amount: Double, estimate: PriceEstimate) -> Verdict {
+    static func verdict(amount: Double, estimate: PriceEstimate, confidence: Confidence = .medium) -> Verdict {
+        if confidence == .low { return .unclear }
         let range = estimate.normalized
         if amount < range.low * 0.75 { return .suspiciouslyLow }
         if amount <= range.high { return .fair }
@@ -113,12 +116,14 @@ enum Ledger {
         var saved: Double = 0
         /// Was alle erledigten Reparaturen zusammen gekostet haben.
         var spent: Double = 0
+        /// Selbst erledigte Reparaturen mit unsicherer Schätzung: zählen nicht in "gespart" (Messlatte Nr. 37).
+        var uncertainCount = 0
     }
 
     /// Ersparnis eines erledigten Schadens: Profi-Preis (typisch) minus eigene Kosten, nie unter null.
     /// Angezeigt wird sie immer mit "etwa", weil der Profi-Preis eine Schätzung ist.
     static func savings(path: RepairPath, isDone: Bool, finalCost: Double, analysis: RepairAnalysis?) -> Double {
-        guard isDone, path == .diy, let analysis else { return 0 }
+        guard isDone, path == .diy, let analysis, !analysis.isUncertain else { return 0 }
         let own = finalCost > 0 ? finalCost : analysis.diy.costMid
         return max(0, analysis.proCost.normalized.typical - own)
     }
@@ -128,7 +133,10 @@ enum Ledger {
         for item in cases {
             if item.isDone {
                 summary.doneCount += 1
-                if item.path == .diy { summary.diyDoneCount += 1 }
+                if item.path == .diy {
+                    summary.diyDoneCount += 1
+                    if item.confidence == .low { summary.uncertainCount += 1 }
+                }
                 summary.spent += item.finalCost
                 summary.saved += savings(path: item.path, isDone: true, finalCost: item.finalCost, analysis: item.analysis)
             } else {

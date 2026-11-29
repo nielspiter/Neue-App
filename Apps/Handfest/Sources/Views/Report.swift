@@ -76,6 +76,7 @@ struct ReportPage: View {
             if !analysis.issue.summary.isEmpty { Text(analysis.issue.summary).font(.body) }
             section(T("report.estimate")) {
                 line(T("result.proCost"), Money.range(analysis.proCost))
+                line(T("report.confidence"), T("conf.\(analysis.confidenceLevel.rawValue)"))
                 ForEach(analysis.costParts, id: \.self) { part in
                     line(part.label, Euro.range(part.low, part.high, currency: currency))
                 }
@@ -91,7 +92,7 @@ struct ReportPage: View {
                     ForEach(item.quotes) { quote in
                         line(quote.company.isEmpty ? T("quote.unnamed") : quote.company,
                              Euro.amount(quote.amount, currency: currency) + " · "
-                                + QuoteCheck.verdict(amount: quote.amount, estimate: analysis.proCost).title)
+                                + QuoteCheck.verdict(amount: quote.amount, estimate: analysis.proCost, confidence: analysis.confidenceLevel).title)
                     }
                 }
             }

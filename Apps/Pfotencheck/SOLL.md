@@ -188,6 +188,10 @@ Kontrollfoto kostet keinen Gratis-Check.
 
 **Lücken, in dieser Reihenfolge:** 1) Monatsblick und Gift-Funde in den Bericht für die Praxis, 2) Erinnerung an den Monatsblick, 3) Notfall- und Gift-Liste tierärztlich prüfen lassen (kostet Geld, Frage an Niels).
 
+## Messlatte Nr. 37: offener Zustand bleibt offen (Stand 29.11.2026, noch nicht gebaut)
+
+Unsicherer Befund bleibt überall unsicher: Akte-Liste und Check-Ansicht zeigen dieselbe Sicherheitsstufe wie das Ergebnis, der Praxis-Bericht (PDF) nennt sie in jeder Kopfzeile. Ältere Checks ohne Auswertung gelten als unsicher. Fester Testfall: `testUncertainFindingStaysUncertainEverywhere`.
+
 ## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 ### Freigabetest (vor dem Bau festgelegt)

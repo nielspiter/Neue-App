@@ -237,6 +237,15 @@ final class HealthCheck {
         analysisData.flatMap { try? JSONDecoder().decode(PetCheckAnalysis.self, from: $0) }
     }
 
+    /// Messlatte Nr. 37: dieselbe Sicherheitsstufe wie im Ergebnis, auch in Akte, Liste und Praxis-Bericht.
+    /// Ältere Checks ohne gespeicherte Auswertung gelten als unsicher (nie sicherer als belegt).
+    var confidence: Confidence { analysis?.confidenceLevel ?? .low }
+
+    /// Kopfzeile im Praxis-Bericht: Datum, Bereich, Dringlichkeit und Sicherheitsstufe.
+    var reportHeader: String {
+        "\(date.formatted(date: .abbreviated, time: .omitted)) · \(T("area.\(areaRaw)")) · \(T("urgency.\(urgencyRaw).short")) · \(confidence.title)"
+    }
+
     /// Noch etwas zu tun: Kontrollfoto offen oder Tierarzt empfohlen und noch nicht erledigt.
     var isOpen: Bool {
         if urgency >= .soon && !vetVisited { return true }

@@ -48,15 +48,21 @@ struct RecordView: View {
                             .foregroundStyle(theme.accent)
                             .minimumScaleFactor(0.6)
                             .lineLimit(1)
-                        Text(T("record.fit.good", MenuInsights.goodChoices(visits), picks.count))
+                        Text(T("record.fit.good", MenuInsights.goodChoices(visits), MenuInsights.ratedChoices(visits).count))
                             .font(theme.font(.subheadline, weight: .semibold))
+                        let unsure = MenuInsights.uncertainChoices(visits)
+                        if unsure > 0 {
+                            Text(T("record.fit.uncertain", unsure)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     } else {
                         Text("–").font(.system(size: 54, weight: .bold, design: theme.fontDesign)).foregroundStyle(.secondary)
                         Text(T("record.fit.empty")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)
-                if !picks.isEmpty { FitBars(values: picks.prefix(8).reversed().map(\.chosenFit)) }
+                let rated = MenuInsights.ratedChoices(visits)
+                if !rated.isEmpty { FitBars(values: rated.prefix(8).reversed().map(\.chosenFit)) }
             }
         }
     }

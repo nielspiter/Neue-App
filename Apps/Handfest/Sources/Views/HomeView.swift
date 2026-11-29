@@ -134,7 +134,10 @@ struct CaseRow: View {
     private var subtitle: String {
         let way = item.path == .diy ? T("case.path.diy") : item.path == .pro ? T("case.path.pro") : T("case.path.open")
         if item.isDone { return T("row.done", way, Euro.amount(item.finalCost)) }
-        if let analysis = item.analysis { return "\(way) · \(Money.range(analysis.proCost))" }
+        if let analysis = item.analysis {
+            let range = "\(way) · \(Money.range(analysis.proCost))"
+            return analysis.isUncertain ? range + " · " + T("conf.low") : range
+        }
         return way
     }
 }

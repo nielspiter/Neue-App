@@ -173,7 +173,10 @@ struct CheckDetailView: View {
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    UrgencyBadge(level: check.urgency)
+                    HStack(spacing: 8) {
+                        UrgencyBadge(level: check.urgency)
+                        ConfidenceBadge(check.confidence, reason: check.analysis?.confidenceReason, style: .pill)
+                    }
                     Text(check.headline).font(theme.heading(.title3))
                     Text(meta).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                 }

@@ -194,11 +194,13 @@ struct VisitRow: View {
                 }
                 Spacer()
                 if visit.chosenRank != nil {
-                    Text(MenuInsights.fitWord(visit.chosenFit))
+                    let unsure = visit.chosenCertainty == .low
+                    let word = unsure ? T("certainty.low") : MenuInsights.fitWord(visit.chosenFit)
+                    Text(word)
                         .font(theme.font(.caption, weight: .bold))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(unsure ? AnyShapeStyle(.secondary) : AnyShapeStyle(theme.accent))
                         .multilineTextAlignment(.trailing)
-                        .accessibilityLabel(T("dish.fit.a11y", MenuInsights.fitWord(visit.chosenFit)))
+                        .accessibilityLabel(unsure ? word : T("dish.fit.a11y", word))
                 }
             }
         }

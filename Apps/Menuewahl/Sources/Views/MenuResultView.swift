@@ -396,7 +396,7 @@ struct DishCard: View {
     }
 
     private var certaintyRow: some View {
-        let level = ["high", "medium", "low"].contains(dish.certainty) ? dish.certainty : "medium"
+        let level = dish.certaintyLevel.rawValue
         return Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("certainty.\(level)")).font(theme.font(.footnote, weight: .semibold))

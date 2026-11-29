@@ -107,7 +107,7 @@ struct ProblemResultView: View {
             FlowLayout(spacing: 6) {
                 Chip(analysis.issue.categoryTitle, systemImage: analysis.issue.symbol)
                 if !analysis.trade.isEmpty { Chip(analysis.trade, systemImage: "person.crop.circle.badge.checkmark") }
-                Chip(T("conf.\(["low", "medium", "high"].contains(analysis.confidence) ? analysis.confidence : "medium")"), systemImage: "scope")
+                Chip(T("conf.\(analysis.confidenceLevel.rawValue)"), systemImage: "scope")
             }
             if !analysis.issue.likelyCause.isEmpty {
                 Label(T("result.cause", analysis.issue.likelyCause), systemImage: "magnifyingglass")

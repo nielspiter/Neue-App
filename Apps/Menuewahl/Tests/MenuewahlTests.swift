@@ -220,4 +220,34 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(context["not_liked_before"], analysis.top[1].dish)
         XCTAssertTrue(TasteMemory.context(visits: []).isEmpty)
     }
+
+    /// Messlatte Nr. 37, fester Testfall: Ein schwer einschätzbares Gericht erscheint in Verlauf und Bilanz
+    /// nicht als sicher (kein Durchschnitt, keine "gute Wahl", eigener Hinweis), ein sicheres zählt normal.
+    @MainActor
+    func testUncertainPickStaysUncertainInRecord() throws {
+        let analysis = try demo()
+        XCTAssertEqual(analysis.top[2].certaintyLevel, .low)
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let unsure = Visit(analysis: analysis, goal: .balanced, photo: nil)
+        container.mainContext.insert(unsure)
+        unsure.choose(analysis.top[2])
+        unsure.chosenFit = 95
+        XCTAssertEqual(unsure.chosenCertainty, .low)
+        XCTAssertNil(MenuInsights.averageFit([unsure]))
+        XCTAssertEqual(MenuInsights.goodChoices([unsure]), 0)
+        XCTAssertEqual(MenuInsights.uncertainChoices([unsure]), 1)
+
+        let sure = Visit(analysis: analysis, goal: .balanced, photo: nil)
+        container.mainContext.insert(sure)
+        sure.choose(analysis.top[0])
+        sure.chosenFit = 90
+        XCTAssertEqual(sure.chosenCertainty, .high)
+        XCTAssertEqual(MenuInsights.averageFit([unsure, sure]), 90)
+        XCTAssertEqual(MenuInsights.goodChoices([unsure, sure]), 1)
+        XCTAssertEqual(MenuInsights.ratedChoices([unsure, sure]).count, 1)
+
+        // Ohne gespeicherte Auswertung gilt die Wahl als unsicher.
+        sure.analysisData = nil
+        XCTAssertEqual(sure.chosenCertainty, .low)
+    }
 }

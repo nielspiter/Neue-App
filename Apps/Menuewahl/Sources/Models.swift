@@ -197,6 +197,8 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
     var watchOut: [String]
     /// Wie sicher die Einschätzung ist: "high", "medium" oder "low" (z. B. bei unbekannter Soße).
     var certainty: String
+    /// Messlatte Nr. 37: eine Stufe für Ergebnis, Verlauf und Bilanz; Unbekanntes gilt als unsicher.
+    var certaintyLevel: Confidence { Confidence(certainty) }
     var certaintyReason: String
     /// Erkennbare Bestandteile laut Karte und Gerichtsname (z. B. "meat", "pork", "dairy"); leer = unbekannt.
     var contains: [String]
@@ -247,7 +249,7 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         orderPhrase = try c.decodeIfPresent(String.self, forKey: .orderPhrase) ?? ""
         orderPhraseTranslation = try c.decodeIfPresent(String.self, forKey: .orderPhraseTranslation) ?? ""
         watchOut = try c.decodeIfPresent([String].self, forKey: .watchOut) ?? []
-        certainty = try c.decodeIfPresent(String.self, forKey: .certainty) ?? "medium"
+        certainty = try c.decodeIfPresent(String.self, forKey: .certainty) ?? "low"
         certaintyReason = try c.decodeIfPresent(String.self, forKey: .certaintyReason) ?? ""
         contains = try c.decodeIfPresent([String].self, forKey: .contains) ?? []
     }
@@ -491,6 +493,13 @@ final class Visit {
     }
 
     var displayName: String { restaurantName.isEmpty ? T("place.unknown") : restaurantName }
+
+    /// Wie sicher die Passung des gewählten Gerichts war (dieselbe Stufe wie im Ergebnis).
+    /// Ohne gespeicherte Auswertung oder ohne Wahl: unsicher.
+    var chosenCertainty: Confidence {
+        guard let rank = chosenRank, let dish = analysis?.top.first(where: { $0.rank == rank }) else { return .low }
+        return dish.certaintyLevel
+    }
 }
 
 // MARK: - Auswertungen (reine Rechenlogik, getestet)
@@ -534,15 +543,22 @@ enum MenuInsights {
 
     static func chosen(_ visits: [Visit]) -> [Visit] { visits.filter { $0.chosenRank != nil } }
 
-    /// Durchschnittliche Passung der gewählten Gerichte (0 bis 100), `nil` ohne Wahl.
+    /// Gewählte Gerichte, deren Passung sich einschätzen ließ. Nur sie zählen in Durchschnitt, Balken
+    /// und "gute Wahl" (Messlatte Nr. 37: Unsicheres erscheint in der Bilanz nicht als sicher).
+    static func ratedChoices(_ visits: [Visit]) -> [Visit] { chosen(visits).filter { $0.chosenCertainty != .low } }
+
+    /// Gewählte Gerichte mit schwer einschätzbarer Passung (werden in der Bilanz genannt, nicht mitgerechnet).
+    static func uncertainChoices(_ visits: [Visit]) -> Int { chosen(visits).count - ratedChoices(visits).count }
+
+    /// Durchschnittliche Passung der gewählten Gerichte (0 bis 100), `nil` ohne einschätzbare Wahl.
     static func averageFit(_ visits: [Visit]) -> Int? {
-        let fits = chosen(visits).map(\.chosenFit)
+        let fits = ratedChoices(visits).map(\.chosenFit)
         guard !fits.isEmpty else { return nil }
         return Int((Double(fits.reduce(0, +)) / Double(fits.count)).rounded())
     }
 
     static func goodChoices(_ visits: [Visit]) -> Int {
-        chosen(visits).filter { $0.chosenFit >= goodFit }.count
+        ratedChoices(visits).filter { $0.chosenFit >= goodFit }.count
     }
 
     /// Wie oft die Empfehlung Nummer 1 genommen wurde (Anteil 0 bis 1).

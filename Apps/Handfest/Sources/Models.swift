@@ -45,12 +45,17 @@ struct RepairAnalysis: Codable, Equatable {
         diy = try c.decode(DIYPlan.self, forKey: .diy)
         whoPays = try c.decodeIfPresent(String.self, forKey: .whoPays) ?? ""
         questionsForPro = try c.decodeIfPresent([String].self, forKey: .questionsForPro) ?? []
-        confidence = try c.decodeIfPresent(String.self, forKey: .confidence) ?? "medium"
+        confidence = try c.decodeIfPresent(String.self, forKey: .confidence) ?? "low"
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
         assumptions = try c.decodeIfPresent([String].self, forKey: .assumptions) ?? []
         quoteItems = try c.decodeIfPresent([String].self, forKey: .quoteItems) ?? []
         activeLeak = try c.decodeIfPresent(Bool.self, forKey: .activeLeak) ?? false
     }
+
+    /// Messlatte Nr. 37: eine Sicherheitsstufe für alle Ansichten (Ergebnis, Fall, Liste, Bilanz, PDF).
+    /// Fehlt sie, gilt die Schätzung als unsicher.
+    var confidenceLevel: Confidence { Confidence(confidence) }
+    var isUncertain: Bool { confidenceLevel == .low }
 
     /// Mögliche Ersparnis durch Selbermachen als Spanne (nie eine genaue Zahl): Profi-Spanne minus eigene Kosten.
     var savingsRange: (low: Double, high: Double)? {
@@ -319,6 +324,8 @@ final class RepairCase {
 
     var severity: Severity { Severity(rawValue: severityRaw) ?? .moderate }
     var isDone: Bool { doneAt != nil }
+    /// Dieselbe Sicherheitsstufe wie im Ergebnis; ohne gespeicherte Auswertung unsicher.
+    var confidence: Confidence { analysis?.confidenceLevel ?? .low }
 
     var doneSteps: Set<String> {
         get { Set(doneStepsRaw.split(separator: ",").map(String.init)) }

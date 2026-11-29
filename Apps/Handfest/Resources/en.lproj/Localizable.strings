@@ -331,3 +331,10 @@
 "quote.ask.intro" = "thank you for your quote. Before I accept, I have a few questions:";
 "quote.ask.closing" = "Thank you and kind regards";
 "quote.lines.summary" = "%d lines explained, %d to ask about";
+
+/* Benchmark no. 37: an uncertain estimate stays uncertain everywhere */
+"report.confidence" = "How clearly visible";
+"quote.unclear" = "No verdict possible";
+"quote.unclear.d" = "Our estimate is uncertain because the damage was hard to see in the photo. Ask what the price includes, or get a second quote.";
+"saved.unclear" = "Savings unclear";
+"ledger.saved.uncertain" = "Excludes %d repair(s) with an uncertain estimate.";
