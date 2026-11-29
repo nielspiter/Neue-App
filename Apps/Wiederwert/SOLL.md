@@ -195,6 +195,14 @@ Anlass: Umsetzung von Urteil 3 (`docs/qualitaet/gegenlesen/app-wiederwert-3.md`,
 
 **Antwort auf die Frage zur Stapel-Übersicht:** Nein, so sollte es nicht bleiben. Ein Teil mit unbestätigtem Preis steht unter „Inserat fertig · 1“ und zählt oben als fertig, die Zeile selbst sagt „Preis bestätigen“. Nach Nr. 37 bleibt ein offener Zustand überall offen. Das Teil gehört in die Gruppe „Angaben prüfen“ (dann besser „Noch zu prüfen“) und in deren Zähler, bis der Preis bestätigt ist.
 
+### Drittes Nachsehen zur sechsten Runde (2026-11-30, 00:25 UTC, Sammelzweig `6712461a`, Fotos von 22:50 UTC)
+
+**Geprüfte Punktzahl (F3.2): 86,5 von 100** (vorher 85,2) · Teil A 35,2 (37 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar (Freigabe-Lauf, Übergabe am iPhone, A16, Ja des Inhabers).
+
+**Behoben und mit Bild belegt (Nr. 37 und Nr. 38):** Das Teil mit unbestätigtem Preis steht unter „Angaben prüfen · 2“ und zählt dort, „Inserat fertig“ steht auf 0. Die Zeile zeigt „Preis bestätigen · etwa 29–53 €“ statt einer einzelnen Zahl. „Wert im Stapel 30 €“ zählt nur bestätigte Preise, darunter „Teile mit offenem Preis zählen nicht mit: 2“. „Dir bleiben“ erscheint erst nach dem Bestätigen.
+
+**Kleiner Rest:** In der Zeile steht die Spanne „etwa 29–53 €“, im Teil selbst „45 € ist nur grobe Orientierung“. Beides ist als offen erkennbar, einheitlicher wäre überall die Spanne.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
