@@ -324,3 +324,8 @@
 "check.kind" = "Art";
 "listing.f.kind" = "Art: %@";
 "result.open.hint" = "Der Text ist kopiert, das Foto liegt in Fotos ganz oben. In der App „Einfügen“ tippen.";
+"bargain.how" = "So geht's";
+"bargain.how.1" = "Teil fotografieren oder ein Bildschirmfoto der Anzeige wählen.";
+"bargain.how.2" = "Verlangten Preis eintippen (steht er im Bildschirmfoto, ist er schon da).";
+"bargain.how.3" = "Urteil, faires Gegenangebot und Spielraum beim Weiterverkauf ansehen.";
+"bargain.offer.short" = "Gegenangebot";

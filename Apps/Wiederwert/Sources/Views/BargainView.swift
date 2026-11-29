@@ -27,6 +27,23 @@ struct BargainView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .cardSurface()
 
+                    if history.isEmpty {
+                        Card {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text(T("bargain.how")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(.secondary)
+                                ForEach(1...3, id: \.self) { step in
+                                    HStack(alignment: .top, spacing: 12) {
+                                        Text("\(step)")
+                                            .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(theme.onAccent)
+                                            .frame(width: 26, height: 26)
+                                            .background(theme.accent, in: Circle())
+                                        Text(T("bargain.how.\(step)")).font(theme.font(.subheadline))
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     if !history.isEmpty {
                         Text(T("bargain.history")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(.secondary)
                         ForEach(history) { check in
@@ -40,6 +57,13 @@ struct BargainView: View {
                                             .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
                                     }
                                     Spacer(minLength: 0)
+                                    if check.offer > 0 && check.verdict != .great {
+                                        VStack(alignment: .trailing, spacing: 2) {
+                                            Text(Money.format(check.offer, currency: check.estimate.currency))
+                                                .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                                            Text(T("bargain.offer.short")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                        }
+                                    }
                                 }
                             }
                         }
