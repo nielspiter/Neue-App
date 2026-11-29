@@ -125,6 +125,14 @@ Ergebnis: 7 belegt, 3 teilweise.
 
 **Weiter offen:** Notenschlüssel „Noten 1 bis 6 (Deutschland)“ ohne Stand und Bundesland (B6.2), A16, Gerätetest von Schwärzen und Senden, deutsche Handschrift, Rechtsfrage Kinderdaten.
 
+### Nachsehen zur siebten Prüfung (2026-11-29, 21:50 UTC, Sammelzweig `6bd2b84d`, App-Code `35e34326` von 20:24 UTC, Fotos von 20:26 und 21:19 UTC)
+
+**Geprüfte Punktzahl (F3.2): 88,3 von 100** (vorher 84,6) · Teil A 33,3 (35 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 37,5 (30 von 32). Produkt 28 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Die Grundmenge ist überall gleich: „4 von 5 Punkten“, „4 von 5 Aufgaben richtig!“, Liste „4/5 richtig · 1 Aufgabe nicht gewertet“, Mappe „4/5 P. · 1 Aufgabe nicht gewertet“, Korrekturbogen mit „nicht gewertet“ an Aufgabe e. Der Text sagt „Aufgabe e ist nicht gewertet, weil sie nicht lesbar war“. Der Notenschlüssel nennt „üblicher Schlüssel, Stand 11/2026“ (B6.2 erfüllt; ein Bundesland wird zu Recht nicht behauptet). „So geht es hinaus“ zeigt das geschwärzte, verkleinerte Bild mit Größe und „ohne Ortsangaben“.
+
+**Weiter offen:** Übungsblatt mit wenigen Aufgaben statt zehn; A16; Schwärzen und Senden am echten Gerät; deutsche Handschrift mit dem Testmodell; Rechtsfrage Kinderdaten; Freigabetest mit dem Veröffentlichungs-Modell.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens

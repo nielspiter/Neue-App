@@ -19,6 +19,21 @@ Nicht voll erfüllte Sperrpunkte: A1, A3, A4, A12, A19, A20, A21. Bezahlseite is
 2. Falsche Datenschutz-Aussage: „Fotos und Messwerte bleiben auf deinem iPhone“ (`home.privacy`). Das Foto geht an die KI, dazu Angaben zu Wohnung und Empfindlichkeit. A17 offen.
 3. Wochenabo angelegt (`wandklar.premium.weekly`).
 
+### Zweite Prüfung (2026-11-29, 21:50 UTC, Fassung 3.2 mit Nr. 36 und Nr. 37)
+
+Stand: Sammelzweig `6bd2b84d`, App-Code `eb665d14` (21:03 UTC), 12 Fotos von 21:19 UTC; „Profil“ und „Fragebogen“ sind vom 28.11. und zählen nicht. Die Kurzprüfung oben (50,9, ohne Fotos, Fassung 2.0) ist damit abgelöst. Nur aus Code, Tests und Bildern.
+
+**Geprüfte Punktzahl (F3.2): 70,1 von 100** · Teil A 27,6 (29 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 27,5 (22 von 32). Getrennt: Produkt 26 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt:** Echte Fotos in Befund und Stellen. Die Datenschutz-Aussage stimmt jetzt („Zur Einschätzung wird das Foto übertragen“). Kein Wochenabo mehr, Bezahlseite mit Preis, Gratis-Tagen und „Alles andere bleibt auch ohne Abo frei“. Jede Fläche trägt ihre Herkunft („aus dem Foto geschätzt“), der Vergleich sagt bei −8 % „Unverändert“ mit der Regel „erst ab etwa 20 %“ (Test `testTrendNeedsTheSameAreaSource`). Ursachen-Fragen, Schritte mit Schutz und Material, Mängelanzeige als PDF und „Bringt Lüften jetzt etwas?“ haben Bilder. Die Lüften-Rechnung im Beispiel stimmt (5 °C und 85 % draußen sind trockener als 21 °C und 55 % innen).
+
+**Die wichtigsten Mängel**
+1. Genauigkeit: Der letzte Freigabe-Lauf (28.11. 19:36 UTC) hatte 3 von 8 richtig und einen Sperrfehler (Fehlfoto angenommen). Das Rezept wurde danach geändert, neu gemessen ist nichts. A10 offen, A9 und A12 teilweise.
+2. Die Überschrift des Befunds heißt schlicht „Schimmel“. Aus einem Foto ist das eine Vermutung; „Das könnte es auch sein“ steht erst darunter. Die Mängelanzeige schreibt dem Vermieter „Schimmelbefall“ und „560 cm²“ als Tatsache. Bitte „sieht nach Schimmel aus“ und im Brief „Verdacht auf“ sowie „etwa“.
+3. Fläche in cm² aus einem Foto ohne Maßstab ist eine Scheinzahl, auch mit Herkunft. Im Beispiel zeigen drei gleiche Fotos 900, 820 und 560 cm², und der Befund nennt dieselbe Stelle „etwa DIN A4“ (rund 620 cm²). Besser Vergleichsgrößen oder eine Spanne, genaue Zahl nur nach eigener Messung.
+4. „Wird kleiner“ steht neben „Bald handeln“. Der Satz erklärt es, die zwei Farben widersprechen sich trotzdem auf den ersten Blick.
+5. Vergleich `5b`: Fotos füllen die Fläche nicht, rechtes Datum fehlt (gemeldet). Größte Schrift: nur der Kopf der Bezahlseite im Bild.
+6. Für den Inhaber vor dem Einreichen: Die Mängelanzeige mit Frist ist ein Vordruck mit rechtlicher Wirkung, die Schritte zum Entfernen sind Gesundheitsrat. Beides braucht einen sichtbaren Hinweis und eine kurze Rechtsprüfung.
 
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Wandklar“.
 
