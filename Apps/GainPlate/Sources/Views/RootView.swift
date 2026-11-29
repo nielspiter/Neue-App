@@ -61,6 +61,7 @@ struct RootView: View {
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
+            if ScreenshotSupport.showsQuickAdd { showQuickAdd = true }
         }
     }
 }

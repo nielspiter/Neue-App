@@ -221,18 +221,7 @@ struct StackItemView: View {
                 }
                 if item.stage < .listed {
                     Button {
-                        Haptics.success()
-                        if item.listingReadyAt == nil { item.listingReadyAt = .now }
-                        item.stage = .listed
-                        item.listedAt = .now
-                        try? context.save()
-                        let title = item.title
-                        let id = "stale-\(item.id.uuidString)"
-                        Task {
-                            guard await Reminders.requestPermission() else { return }
-                            await Reminders.scheduleOnce(id: id, afterDays: Selling.staleDays,
-                                                         title: T("stale.push.title"), body: T("stale.push.body", title))
-                        }
+                        markOnline(item, context: context)
                     } label: {
                         Label(T("stack.online"), systemImage: "megaphone.fill")
                     }
@@ -265,5 +254,25 @@ struct StackItemView: View {
         guard item.listingReadyAt == nil else { return }
         item.listingReadyAt = .now
         try? context.save()
+    }
+}
+
+
+/// Teil als online markieren und nach 14 Tagen an den Ladenhüter-Vorschlag erinnern.
+@MainActor
+func markOnline(_ item: ClosetItem, context: ModelContext) {
+    Haptics.success()
+    if item.listingReadyAt == nil { item.listingReadyAt = .now }
+    if item.stage < .listed {
+        item.stage = .listed
+        item.listedAt = .now
+    }
+    try? context.save()
+    let title = item.title
+    let id = "stale-\(item.id.uuidString)"
+    Task {
+        guard await Reminders.requestPermission() else { return }
+        await Reminders.scheduleOnce(id: id, afterDays: Selling.staleDays,
+                                     title: T("stale.push.title"), body: T("stale.push.body", title))
     }
 }

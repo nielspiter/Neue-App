@@ -7,41 +7,44 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Reis mit Rindercurry",
+  "meal_name": "Reis mit Rindereintopf",
   "items": [
    {
-    "name": "Gekochter Reis",
+    "name": "gekochter weißer Reis",
     "grams": 220,
     "kcal": 286,
-    "protein_g": 5.3,
+    "protein_g": 4.8,
     "carbs_g": 62,
-    "fat_g": 0.6
+    "fat_g": 0.4
    },
    {
-    "name": "Rindercurry mit Kartoffeln und Karotten",
-    "grams": 260,
-    "kcal": 390,
-    "protein_g": 24,
+    "name": "Rindereintopf mit Kartoffeln und Karotten",
+    "grams": 300,
+    "kcal": 315,
+    "protein_g": 21,
     "carbs_g": 22,
-    "fat_g": 24
+    "fat_g": 16
    },
    {
-    "name": "Eingelegtes Gemüse",
-    "grams": 15,
-    "kcal": 10,
+    "name": "eingelegtes Gemüse",
+    "grams": 20,
+    "kcal": 6,
     "protein_g": 0.2,
-    "carbs_g": 2,
+    "carbs_g": 1.2,
     "fat_g": 0
    }
   ],
   "total": {
-   "kcal": 686,
-   "protein_g": 29.5,
-   "carbs_g": 86,
-   "fat_g": 24.6
+   "kcal": 607,
+   "protein_g": 26,
+   "carbs_g": 85.2,
+   "fat_g": 16.4
   },
   "confidence": "medium",
-  "gain_tip": "Ein Glas Milch dazu bringt extra Kalorien und Protein.",
-  "note": "Die Portionsgrößen sind wegen der Perspektive und der dicken Sauce nur grob geschätzt."
+  "confidence_reason": "Reis und Eintopf sind klar erkennbar, aber die genaue Fleisch- und Saucenmenge im Eintopf ist nur grob abschätzbar.",
+  "mixed_dish": true,
+  "hidden_fat": "likely",
+  "gain_tip": "Füge ein Glas Milch oder einen Joghurt hinzu, das bringt extra Kalorien und Protein.",
+  "note": "Die Menge der Sauce und des Fleisches im Eintopf ist nur ungefähr sichtbar."
  }
 }

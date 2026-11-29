@@ -19,7 +19,7 @@ struct BargainView: View {
                         Text(T("bargain.hero.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         Button(action: onCheck) {
-                            Label(T("bargain.scan"), systemImage: "camera.viewfinder")
+                            Label(T("bargain.scan"), systemImage: "photo.on.rectangle.angled")
                         }
                         .buttonStyle(.primary)
                     }
@@ -27,6 +27,23 @@ struct BargainView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .cardSurface()
 
+                    if history.isEmpty {
+                        Card {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text(T("bargain.how")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(.secondary)
+                                ForEach(1...3, id: \.self) { step in
+                                    HStack(alignment: .top, spacing: 12) {
+                                        Text("\(step)")
+                                            .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(theme.onAccent)
+                                            .frame(width: 26, height: 26)
+                                            .background(theme.accent, in: Circle())
+                                        Text(T("bargain.how.\(step)")).font(theme.font(.subheadline))
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     if !history.isEmpty {
                         Text(T("bargain.history")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(.secondary)
                         ForEach(history) { check in
@@ -40,6 +57,13 @@ struct BargainView: View {
                                             .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
                                     }
                                     Spacer(minLength: 0)
+                                    if check.offer > 0 && check.verdict != .great {
+                                        VStack(alignment: .trailing, spacing: 2) {
+                                            Text(Money.format(check.offer, currency: check.estimate.currency))
+                                                .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                                            Text(T("bargain.offer.short")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -113,7 +137,8 @@ struct BargainResultView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(T("bargain.ask.seller")).font(theme.font(.subheadline, weight: .semibold))
                                 ForEach(analysis.condition.flaws, id: \.self) { flaw in
-                                    Label(flaw, systemImage: "questionmark.bubble").font(theme.font(.footnote))
+                                    Label(T("bargain.ask.prefix", flaw), systemImage: "questionmark.bubble").font(theme.font(.footnote))
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                         }
@@ -194,11 +219,14 @@ struct BargainCard: View {
                 Label(verdict.title, systemImage: verdict.systemImage)
                     .font(theme.heading(.title3))
                     .foregroundStyle(Self.tint(verdict, accent: theme.accent))
+                Text(Selling.bargainDelta(asking: asking, estimate: estimate)).font(theme.font(.subheadline, weight: .semibold))
                 Text(T("bargain.verdict.\(verdict.rawValue).body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Divider()
                 row(T("bargain.offer"), Money.format(offer, currency: estimate.currency))
                 row(T("bargain.margin"), (margin >= 0 ? "+" : "−") + Money.format(abs(margin), currency: estimate.currency))
+                Text(T("bargain.margin.explain", Money.format(estimate.typical, currency: estimate.currency), Money.format(asking, currency: estimate.currency)))
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)

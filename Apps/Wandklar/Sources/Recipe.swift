@@ -39,7 +39,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "wandklar.premium.yearly",
             monthlyID: "wandklar.premium.monthly",
-            weeklyID: "wandklar.premium.weekly",
+            // Bewusst kein Wochenabo (Messlatte A4, Soll V4).
             trialDays: 7
         ),
         legal: LegalLinks(
@@ -79,6 +79,8 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint")),
                 ExtraShot(title: T("scan.extra.room"), hint: T("scan.extra.room.hint"))
             ],
+            // Nachkontrollen einer gespeicherten Stelle sind immer frei (Soll B6.4): der Fotoverlauf bleibt ohne Abo nutzbar.
+            isFreeOfCharge: spot != nil,
             context: {
                 var values = AppRecipe.context(answers: OnboardingStore.load())
                 if let room { values["room"] = room.aiName }
@@ -125,7 +127,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "viewfinder", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "viewfinder", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3"), T("q.welcome.b4")])
             ),
             OnboardingQuestion(
                 id: "housing", title: T("q.housing.title"), subtitle: T("q.housing.sub"),

@@ -1,0 +1,124 @@
+/**
+ * Feste Preistabelle für Wiederwert (Rezept `resale`): Das Modell liefert nur Merkmale (Warengruppe, Preisklasse,
+ * Zustand, Neupreis), die Spanne wird hier nach festen Regeln gerechnet. So kippt der Preis beim selben Foto nur,
+ * wenn ein Merkmal kippt (Gegenprüfung 28./29.11.: bis 75 % Streuung bei freier Schätzung).
+ *
+ * Stand 29.11.2026, erste Fassung: geschätzte typische Verkaufspreise privater Gebraucht-Verkäufe in Deutschland
+ * (Euro, guter gebrauchter Zustand) aus Erfahrungswerten und den Vergleichswerten im Soll. Das ist eine Schätzung,
+ * keine Messung. Der Test-Strang eicht die Tabelle an von Hand nachgeschlagenen Verkaufspreisen; jede Änderung hier
+ * mit Quelle und Datum in Apps/Wiederwert/SOLL.md eintragen.
+ */
+
+export const ITEM_GROUPS = [
+  "tshirt_top", "shirt_blouse", "knitwear", "jeans_trousers", "dress_skirt", "jacket_coat", "blazer_suit",
+  "sportswear", "sneakers_shoes", "boots", "bag", "small_accessory", "kids", "other",
+] as const;
+export const PRICE_CLASSES = ["no_name", "fast_fashion", "mid", "premium", "designer", "luxury"] as const;
+
+type Group = (typeof ITEM_GROUPS)[number];
+type PriceClass = (typeof PRICE_CLASSES)[number];
+
+/** Typischer Verkaufspreis in Euro bei gutem gebrauchtem Zustand: Warengruppe × Preisklasse. */
+export const TABLE: Record<Exclude<Group, "other">, Record<PriceClass, number>> = {
+  //              no_name  fast   mid  premium designer luxury
+  tshirt_top:     { no_name: 3, fast_fashion: 4, mid: 8, premium: 15, designer: 35, luxury: 90 },
+  shirt_blouse:   { no_name: 4, fast_fashion: 6, mid: 12, premium: 20, designer: 45, luxury: 120 },
+  knitwear:       { no_name: 6, fast_fashion: 8, mid: 15, premium: 30, designer: 60, luxury: 180 },
+  jeans_trousers: { no_name: 6, fast_fashion: 8, mid: 20, premium: 30, designer: 60, luxury: 150 },
+  dress_skirt:    { no_name: 6, fast_fashion: 9, mid: 15, premium: 30, designer: 70, luxury: 200 },
+  jacket_coat:    { no_name: 12, fast_fashion: 18, mid: 35, premium: 70, designer: 150, luxury: 500 },
+  blazer_suit:    { no_name: 8, fast_fashion: 12, mid: 25, premium: 45, designer: 100, luxury: 350 },
+  sportswear:     { no_name: 5, fast_fashion: 7, mid: 12, premium: 20, designer: 40, luxury: 100 },
+  sneakers_shoes: { no_name: 8, fast_fashion: 12, mid: 30, premium: 50, designer: 120, luxury: 300 },
+  boots:          { no_name: 10, fast_fashion: 15, mid: 35, premium: 60, designer: 140, luxury: 400 },
+  bag:            { no_name: 6, fast_fashion: 10, mid: 25, premium: 50, designer: 150, luxury: 600 },
+  small_accessory:{ no_name: 3, fast_fashion: 5, mid: 10, premium: 20, designer: 50, luxury: 150 },
+  kids:           { no_name: 2, fast_fashion: 3, mid: 6, premium: 10, designer: 20, luxury: 60 },
+};
+
+/** Zustand verschiebt den Preis. */
+export const CONDITION_FACTOR: Record<string, number> = {
+  new_with_tags: 1.3, very_good: 1.1, good: 1.0, fair: 0.75, poor: 0.5,
+};
+
+/** Anteil des Neupreises, den ein gebrauchtes Teil dieser Klasse typischerweise bringt. */
+const NEW_PRICE_RATIO: Record<PriceClass, number> = {
+  no_name: 0.25, fast_fashion: 0.2, mid: 0.3, premium: 0.35, designer: 0.4, luxury: 0.5,
+};
+
+/** Kleinanzeigen bringt nach Handeln meist etwas weniger, eBay liegt dazwischen. */
+const MARKET_FACTOR: Record<string, number> = { vinted: 1, kleinanzeigen: 0.85, ebay: 0.95 };
+
+/** Unter 30 auf ganze Euro, bis 100 auf 5er, darüber auf 10er. Nie unter 1. */
+export function roundPrice(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  const step = value < 30 ? 1 : value < 100 ? 5 : 10;
+  return Math.max(1, Math.round(value / step) * step);
+}
+
+/** Typischer Preis aus Tabelle, Zustand und (falls bekannt) Neupreis. `null` = nicht aus der Tabelle rechenbar. */
+export function tablePrice(group: string, priceClass: string, grade: string, newPrice: number): number | null {
+  const row = (TABLE as Record<string, Record<string, number>>)[group];
+  const base = row?.[priceClass];
+  if (!base) return null;
+  let typical = base * (CONDITION_FACTOR[grade] ?? 1);
+  const ratio = NEW_PRICE_RATIO[priceClass as PriceClass];
+  if (newPrice > 0 && ratio) {
+    // Neupreis mitteln, aber höchstens halbieren oder verdoppeln: ein falsch geschätzter Neupreis kippt die Zahl nicht.
+    const fromNew = newPrice * ratio * (CONDITION_FACTOR[grade] ?? 1);
+    typical = Math.min(Math.max((typical + fromNew) / 2, typical * 0.5), typical * 2);
+  }
+  return typical;
+}
+
+type Quote = { marketplace: string; low: number; typical: number; high: number; sell_days: number; note: string };
+type Result = {
+  is_fashion_item?: boolean;
+  item_group?: string;
+  price_class?: string;
+  brand_confidence?: string;
+  luxury_suspected?: boolean;
+  new_price?: number;
+  condition?: { grade?: string };
+  price?: { low: number; typical: number; high: number; currency: string };
+  markets?: Quote[];
+};
+
+/**
+ * Nachschritt für das Rezept `resale`: ersetzt Spanne und Marktpreise durch die Tabellen-Rechnung.
+ * Unverändert bleiben: abgelehnte Fotos, Warengruppe „other“ (Haushalt, Elektronik …, dort fehlt noch eine Tabelle)
+ * und Antworten mit Preis 0 („Wert unklar, Fachleute fragen“). Nur Euro; andere Währungen bleiben bei der KI-Schätzung.
+ */
+export function finalizeResale(raw: unknown): unknown {
+  const result = raw as Result;
+  if (!result || result.is_fashion_item === false || !result.price || result.price.high <= 0) return raw;
+  if ((result.price.currency ?? "EUR").toUpperCase() !== "EUR") return raw;
+  const typicalRaw = tablePrice(result.item_group ?? "other", result.price_class ?? "", result.condition?.grade ?? "good", result.new_price ?? 0);
+  if (typicalRaw === null) return raw;
+
+  let lowFactor = 0.75;
+  let highFactor = 1.3;
+  // Unsichere Marke oder Luxus-Verdacht: breitere Spanne statt Scheingenauigkeit.
+  if (result.brand_confidence === "low" || result.luxury_suspected) {
+    lowFactor = 0.6;
+    highFactor = 1.5;
+  }
+  const typical = roundPrice(typicalRaw);
+  const price = {
+    low: Math.min(roundPrice(typicalRaw * lowFactor), typical),
+    typical,
+    high: Math.max(roundPrice(typicalRaw * highFactor), typical),
+    currency: "EUR",
+  };
+  const markets = (result.markets ?? []).map((quote) => {
+    const factor = MARKET_FACTOR[quote.marketplace] ?? 1;
+    const t = roundPrice(typicalRaw * factor);
+    return {
+      ...quote,
+      low: Math.min(roundPrice(typicalRaw * factor * lowFactor), t),
+      typical: t,
+      high: Math.max(roundPrice(typicalRaw * factor * highFactor), t),
+    };
+  });
+  return { ...result, price, markets };
+}

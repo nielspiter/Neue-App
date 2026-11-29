@@ -10,38 +10,41 @@
   "meal_name": "Spaghetti mit Tomatensauce und Käse",
   "items": [
    {
-    "name": "Spaghetti gekocht",
+    "name": "Spaghetti (gekocht)",
     "grams": 250,
     "kcal": 395,
-    "protein_g": 14,
-    "carbs_g": 77,
-    "fat_g": 2
+    "protein_g": 14.5,
+    "carbs_g": 77.5,
+    "fat_g": 2.3
    },
    {
     "name": "Tomatensauce",
     "grams": 120,
     "kcal": 70,
     "protein_g": 2,
-    "carbs_g": 11,
-    "fat_g": 2
+    "carbs_g": 10,
+    "fat_g": 2.5
    },
    {
     "name": "Geriebener Käse",
-    "grams": 15,
-    "kcal": 60,
-    "protein_g": 4,
-    "carbs_g": 1,
-    "fat_g": 5
+    "grams": 20,
+    "kcal": 80,
+    "protein_g": 5,
+    "carbs_g": 0.5,
+    "fat_g": 6.5
    }
   ],
   "total": {
-   "kcal": 525,
-   "protein_g": 20,
-   "carbs_g": 89,
-   "fat_g": 9
+   "kcal": 545,
+   "protein_g": 21.5,
+   "carbs_g": 88,
+   "fat_g": 11.3
   },
   "confidence": "medium",
-  "gain_tip": "Füge etwas Hackfleisch oder Hähnchen dazu: mehr Kalorien und deutlich mehr Protein.",
-  "note": "Das Bild ist sehr dunkel, daher sind Portion und Belag nur grob geschätzt."
+  "confidence_reason": "Die Nudeln, die Tomatensauce und die Käsekrümel sind erkennbar, aber die genaue Menge und der Fettanteil sind nur grob schätzbar.",
+  "mixed_dish": true,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge etwas Hackfleisch oder ein Glas Milch hinzu, um mehr Kalorien und Protein zu bekommen.",
+  "note": "Das Bild ist sehr dunkel, daher sind Portionsgröße und Details nur grob abschätzbar."
  }
 }

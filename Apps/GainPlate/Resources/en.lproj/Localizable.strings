@@ -77,7 +77,7 @@
 "plan.building.2" = "Including your training";
 "plan.building.3" = "Planning a healthy path";
 "plan.title" = "Your plan is ready";
-"plan.subtitle" = "With this plan you'll reach %1$@ kg around %2$@ (an estimate, bodies don't follow plans exactly).";
+"plan.subtitle" = "If your weight rises as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
 "plan.daily" = "Your daily goal";
 "plan.path" = "About %@ kg per week: slow enough for muscle, not just fat";
 "plan.weeks" = "About %d weeks to your goal. We'll adjust as you log your weight.";
@@ -88,13 +88,11 @@
 "safety.help" = "View support services";
 
 /* Paywall */
-"paywall.headline" = "Reach your goal weight";
-"paywall.headline.plan" = "Your path to %1$@ kg, step by step";
-"paywall.sub" = "With unlimited photos and your personal plan.";
-"paywall.b.scans" = "Unlimited food photos";
-"paywall.b.protein" = "Calories and protein at a glance";
-"paywall.b.progress" = "Progress, roadmap and badges";
-"paywall.b.tips" = "Tips to eat more with ease";
+"paywall.headline" = "Estimate every meal without counting";
+"paywall.headline.plan" = "Estimate every meal, for your goal of %1$@ kg";
+"paywall.sub" = "With a subscription you can estimate as often as you like.";
+"paywall.b.scans" = "Unlimited meal photos and estimates";
+"paywall.b.tips" = "A tip with every meal on how to eat more easily";
 
 /* Scan */
 "scan.title" = "Snap your food";
@@ -301,3 +299,7 @@
 "text.notFood" = "We couldn't find any food or drink in that. Try e.g. \"bowl of pasta with pesto\".";
 "text.check" = "Estimated from your text only, less precise without a photo. Naming amounts helps.";
 "text.footer" = "Only this text is sent for the estimate, no photo. Counts like a photo analysis.";
+"paywall.b.text" = "Unlimited text descriptions instead of photos";
+"paywall.b.range" = "Range, fat question and correction with every estimate";
+"paywall.free" = "Always free, even without a subscription: diary, goals, progress, weekly check, reminders and export.";
+"today.addNoPhoto" = "No photo";
