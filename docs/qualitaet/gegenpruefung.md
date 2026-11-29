@@ -170,3 +170,11 @@ Auch nach der künftigen Regel bliebe bei Wiederwert also 1 Sperrfehler.
 2. Fall 19 und 21 (kein Kleidungsstück, trotzdem bewertet): Die Umdeutung zu „lösbar“ zeichne ich **noch nicht** gegen. Erst muss das Soll sagen, was die zusammengelegte App annimmt. Heute widersprechen sich drei Stellen: die Begrüßung („Für Kleidung, Schuhe und Taschen“), der Freigabetest im Soll („kein Kleidungsstück“ ist nicht beurteilbar) und das Rezept (jeder verkaufbare Gegenstand). Dazu kommt, dass ein Fahrrad bewertet und ein Toaster abgelehnt wird. Bedingungen für die Gegenzeichnung: Umfang im Soll festgelegt (mit Anspruch, Sperrfehlern und Zielwert auch für Gegenstände, die keine Kleidung sind), Texte der App passen dazu, die richtigen Antworten legt der Test-Strang fest, neue Fehlaufnahmen ohne verkaufbaren Gegenstand kommen dazu. Bis dahin zählen beide Fälle wie im Bericht als falsch angenommen.
 3. Stabilität: Am neuen Stand streuen die Zahlen beim selben Foto weiter bis 75 %. A9 bleibt offen. Die Messung zählt alle Zahlen der Antwort; für A9 bitte künftig die Preisspanne des Teils getrennt ausweisen.
 
+## Getrennte Ausweisung ab 2026-11-29 (Vorgabe des Inhabers, weitergegeben vom Messlatte-Strang, 01:40 UTC)
+
+Bis zur Veröffentlichung läuft die Foto-Auswertung auf dem günstigen Testmodell. Ab der nächsten Prüfung weise ich deshalb zwei Teile getrennt aus:
+- **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Bezahlen, Datenschutz, Drumherum): alle Punkte außer den unten genannten.
+- **Genauigkeit der Auswertung** (hängt am Testmodell): A9, A10, A12, A16 und die Punkte des eigenen Solls, die eine Messung an Fotos verlangen (bei Wiederwert zum Beispiel F5, bei GainPlate V3). Vermerk je App: „gemessen mit dem Testmodell“.
+
+Die Gesamtzahl bleibt wie bisher gerechnet, damit die Reihe vergleichbar ist; daneben steht der Anteil je Teil. An der Freigabe ändert das nichts: Nr. 24, Nr. 35 und der Freigabetest gelten unverändert und müssen mit dem Modell bestanden werden, mit dem die App veröffentlicht wird.
+
