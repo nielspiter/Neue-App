@@ -30,6 +30,29 @@ Die Zahl sagt: Ehrlichkeit, Belege und das eigene Soll sind an der Oberfläche g
 2. Rechtsfrage für den Inhaber: Fotos der Kopfhaut mit Alter, Geschlecht und „Sorge“ sind Gesundheitsangaben und gehen an einen KI-Dienst in den USA; dazu eine Einstufung nach einer ärztlichen Skala. Das gehört vor dem Einreichen in die gesammelte Rechtsprüfung (18+ ist gesetzt).
 3. Die schwebende Leiste verdeckt Inhalte in Heute, Zeitreise, Fahrplan und Profil (Kern). Die Bezahlseite führt Zeitreise und Pflege-Plan als Vorteile auf, ohne zu sagen, was gratis bleibt. Nur 2 Gratis-Checks bei einem Abstand von vier Wochen: Ein Vergleich ist damit gerade einmal gratis möglich; ob das reicht, um den Nutzen zu zeigen, sollte der Test mit Menschen klären.
 
+### Dritte Prüfung (2026-11-29, Sammelzweig `573faeb`, App-Code `363aa29` von 00:35 UTC, 9 Fotos von 02:48 UTC; Fragebogen und Plan von 28.11. 21:30 UTC)
+
+**Geprüfte Punktzahl (F3.2): 80,3 von 100** (zweite Prüfung 80,7) · Teil A 29,5 (31 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,3 (25 von 30). Diese Zahl gilt.
+
+Getrennt ausgewiesen: **Produkt** 27 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16) 4 von 8, und zwar nicht wegen des Testmodells, sondern weil es für Haarbild noch gar keinen Lauf gibt.
+
+Die Zahl bewegt sich kaum: A4 ist jetzt erfüllt (Bezahlseite mit 7 Tagen, Euro-Preis, Abbuchungstag und der Zeile „Bleibt ohne Abo“). Dafür ist das Foto der Zeitreise diesmal leer, der wichtigste Vorteil ist in dieser Runde also nicht belegt.
+
+| Freigabe nach 3.2 | Stand |
+| --- | --- |
+| Freigabetest, Nr. 24 Direktvergleich | **nicht geprüft**; für Haarbild gibt es keine Testfälle |
+| Nr. 26 Rezept | laut Strang geöffnet (Nahaufnahmen, Zustand der Haare, Nachfragen); nach dieser Änderung am eigenen Teil ist kein kleiner Lauf gemacht worden |
+| Nr. 27 und 34 Vorlagen | Zählung des Strangs (9 von 11 = 82 %) nach Code übernommen. An aktuellen Fotos zu sehen sind 4: Vorlage, Routine, Behandlungen, gratis. Es fehlen Neigungsanzeige und Widget |
+| Nr. 28, Nr. 29 | erfüllt an den Fotos: „Nächster Haar-Check in 26 Tagen“, Vorlage „Wie beim letzten Mal“, Verlauf je Zone |
+| Nr. 31 Aussehen | teilweise: eigener, ruhiger Stil mit Serifenschrift. Abzüge: Die Vorlage mischt zwei Zeichnungen mit einem Landschaftsfoto einer Frau als „Wirbel“; das Ergebnis zeigt eine Farbfläche und zweimal „nicht fotografiert“; die schwebende Leiste liegt weiter über Text (Heute, Profil) |
+| Nr. 33 Tipper | 7 laut Code, nicht gemessen |
+| Nicht voll erfüllte Sperrpunkte | A12, A16, A19, A20 |
+
+**Die drei wichtigsten Mängel**
+1. Der eigene Teil ist nach der Rezept-Änderung ungeprüft: kein einziger Testfall für Haarbild (gleiches Foto zweimal, nasses Haar, Mütze, volle Haare). Ein kleiner Satz mit dem Testmodell genügt und ist nach der Vorgabe des Inhabers erlaubt, weil sich unser Teil geändert hat.
+2. Belege: Zeitreise-Foto leer; Nachfragen, das halbdurchsichtige Vorher-Foto in der Kamera und die Nahaufnahme sind auf keinem Foto; Vorlage und Ergebnis zeigen keine stimmigen Beispielbilder.
+3. Rechtsfrage Gesundheitsangaben an einen KI-Dienst in den USA bleibt beim Inhaber; die schwebende Leiste verdeckt weiter Text.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
