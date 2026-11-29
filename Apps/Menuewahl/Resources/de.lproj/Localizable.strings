@@ -11,11 +11,11 @@
 "q.welcome.sub" = "Fotografiere die Speisekarte. Menüwahl zeigt dir die drei besten Gerichte für dein Ziel.";
 "q.welcome.b1" = "Deine Top 3 vom Tisch, mit Begründung";
 "q.welcome.b2" = "Bestell-Tipps und ein Satz für das Personal";
-"q.welcome.b3" = "Alles bleibt auf deinem iPhone";
+"q.welcome.b3" = "Das Foto der Karte geht nur zur Auswertung an einen KI-Dienst, wird von uns nicht gespeichert und nicht zum Training verwendet (der Dienst kann Anfragen kurz vorhalten). Deine Besuche bleiben auf dem iPhone";
 "q.goal.title" = "Was ist dir beim Essengehen wichtig?";
 "q.goal.sub" = "Danach wählt Menüwahl für dich aus. Du kannst es im Profil jederzeit ändern.";
 "q.restrictions.title" = "Worauf soll ich achten?";
-"q.restrictions.sub" = "Gerichte, die nicht passen, schlage ich nicht vor.";
+"q.restrictions.sub" = "Ich sortiere nach deinen Angaben vor. Bei Allergien immer das Personal fragen.";
 "q.restrictions.none" = "Nichts davon";
 "q.finish" = "Erste Speisekarte fotografieren";
 
@@ -30,7 +30,7 @@
 "restriction.vegan" = "Vegan";
 "restriction.gluten" = "Ohne Gluten";
 "restriction.lactose" = "Ohne Laktose";
-"restriction.nuts" = "Keine Nüsse";
+"restriction.nuts" = "Keine Schalenfrüchte (Nüsse)";
 "restriction.seafood" = "Kein Fisch, keine Meeresfrüchte";
 "restriction.pork" = "Kein Schwein";
 
@@ -67,14 +67,12 @@
 "result.none.retake" = "Neues Foto";
 
 "dish.rank" = "Platz %d";
-"dish.fit.label" = "von 100 passen";
-"dish.fit.short" = "Passung %d · %@";
-"dish.fit.a11y" = "Passung %d von 100, %@";
+"dish.fit.label" = "Passung zu deinem Ziel";
+"dish.fit.a11y" = "Passung: %@";
 "dish.kcal.range" = "ca. %d–%d kcal";
-"dish.kcal.one" = "ca. %d kcal";
 "dish.kcal.unknown" = "Kalorien unbekannt";
 "dish.tips" = "So bestellst du es besser";
-"dish.watch" = "Nachfragen: %@";
+"dish.watch" = "Steht nicht auf der Karte, ist aber oft drin: %@. Bitte nachfragen.";
 "dish.choose" = "Das nehme ich";
 "dish.chosen" = "Gewählt";
 "dish.waiter" = "Am Tisch zeigen";
@@ -96,8 +94,9 @@
 "table.afternoon" = "Hallo";
 "table.evening" = "Guten Abend";
 "table.scan.title" = "Was bestellst du heute?";
-"table.scan.sub" = "Speisekarte fotografieren, in Sekunden deine Top 3 sehen.";
-"table.hunger" = "WIE HUNGRIG BIST DU?";
+"table.scan.sub" = "Tippe, wie hungrig du bist, und die Kamera öffnet sich. In Sekunden siehst du deine Top 3.";
+"table.hunger" = "WIE HUNGRIG BIST DU? TIPPEN STARTET DIE KAMERA";
+"table.hunger.hint" = "Öffnet die Kamera für die Speisekarte";
 "table.free" = "Noch %d Speisekarten gratis";
 "table.open.title" = "Noch nicht entschieden?";
 "table.open.sub" = "Deine Top 3 von %@ warten auf dich.";
@@ -177,3 +176,43 @@
 "profile.goal" = "Ziel";
 "profile.section.restrictions" = "Worauf ich achte";
 "profile.restrictions.footer" = "Gilt ab der nächsten Speisekarte. Bei Allergien trotzdem immer beim Personal nachfragen.";
+
+/* Runde 1 (Soll-Konzept) */
+"heaviness.light" = "Eher leicht";
+"heaviness.medium" = "Mittel";
+"heaviness.heavy" = "Eher schwer";
+"certainty.high" = "Gut einschätzbar";
+"certainty.medium" = "Ungefähr einschätzbar";
+"certainty.low" = "Schwer einschätzbar";
+"result.read" = "%d Gerichte gelesen, alle ansehen";
+"result.read.wrong" = "Stimmt nicht? Karte neu fotografieren";
+"result.dislike" = "Ohne %@";
+"dish.kcal.hint" = "Tippen zeigt die grobe Kalorien-Spanne.";
+"waiter.allergy.title" = "Bitte nachfragen";
+"waiter.allergy.fallback" = "Ich habe eine Allergie: %@. Ist das in diesem Gericht enthalten?";
+"record.fit.good" = "%d von %d gut gewählt";
+"profile.section.dislikes" = "Mag ich nicht";
+"profile.dislikes.placeholder" = "z. B. Koriander, Pilze, Oliven";
+"profile.dislikes.footer" = "Mit Komma trennen. Gerichte, deren Hauptzutat hier steht, rücken nach hinten.";
+"restriction.peanuts" = "Keine Erdnüsse";
+"restriction.egg" = "Kein Ei";
+"restriction.soy" = "Kein Soja";
+"restriction.sesame" = "Kein Sesam";
+"restriction.celery" = "Kein Sellerie";
+"restriction.mustard" = "Kein Senf";
+"restriction.lupin" = "Keine Lupine";
+"restriction.sulphites" = "Keine Sulfite";
+"avoid.restriction" = "Passt nicht zu deinen Einschränkungen";
+
+/* Alle Gerichte nach Passung */
+"allDishes.top" = "Deine Top 3";
+"allDishes.good" = "Passt gut";
+"allDishes.ok" = "Geht";
+"allDishes.poor" = "Passt weniger";
+"allDishes.clash" = "Passt nicht zu deinen Angaben";
+
+/* Hat es geschmeckt? */
+"taste.question" = "Hat „%@“ geschmeckt?";
+"taste.liked" = "Ja, gern wieder";
+"taste.disliked" = "Eher nicht";
+"taste.footer" = "Menüwahl merkt sich das auf deinem iPhone und schlägt beim nächsten Mal Ähnliches vor oder eben nicht.";

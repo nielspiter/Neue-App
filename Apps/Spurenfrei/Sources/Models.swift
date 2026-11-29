@@ -44,11 +44,13 @@ struct AllergenAnalysis: Codable, Equatable {
     var dishes: [MenuDish]
     var note: String
     var tip: String
+    /// Angaben des Herstellers wie "glutenfrei" oder "laktosefrei" (nur Information, ändert kein Urteil).
+    var claims: [String]?
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", kind, product, listReadable = "list_readable", labelLanguage = "label_language"
         case ingredients, findings, tracesOriginal = "traces_original", tracesStatement = "traces_statement"
-        case dishes, note, tip
+        case dishes, note, tip, claims
     }
 
     /// Brauchbar = Lebensmittel erkannt. Sonst kostet das Foto keine Gratis-Analyse.
@@ -297,8 +299,10 @@ final class Check {
     var productName: String = ""
     var brand: String = ""
     var labelLanguage: String = ""
-    /// Auf der Merkliste "passt für mich".
+    /// Auf der Merkliste "passt für mich" von "Ich".
     var isFavorite: Bool = false
+    /// Merkliste der weiteren Personen: ihre Kennungen, durch Komma getrennt.
+    var favoritePeople: String = ""
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
 
@@ -322,6 +326,21 @@ final class Check {
     }
 
     var kind: CheckKind { CheckKind(rawValue: kindRaw) ?? .label }
+
+    /// Merkliste je Person.
+    func isFavorite(for personID: String) -> Bool {
+        personID == Person.meID ? isFavorite : favoritePeople.split(separator: ",").contains { $0 == personID }
+    }
+
+    func toggleFavorite(for personID: String) {
+        if personID == Person.meID {
+            isFavorite.toggle()
+            return
+        }
+        var ids = favoritePeople.split(separator: ",").map(String.init)
+        if let index = ids.firstIndex(of: personID) { ids.remove(at: index) } else { ids.append(personID) }
+        favoritePeople = ids.joined(separator: ",")
+    }
 
     var displayName: String {
         if !productName.isEmpty { return productName }

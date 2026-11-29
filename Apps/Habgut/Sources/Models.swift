@@ -190,6 +190,8 @@ final class Item {
     @Attribute(.externalStorage) var receipt: Data?
     var createdAt: Date = Date()
     var room: Room?
+    /// Weitere Fotos (Rückseite, Typenschild, Schaden), wie in guten Inventar-Apps.
+    @Relationship(deleteRule: .cascade, inverse: \ItemPhoto.item) var extraPhotos: [ItemPhoto] = []
 
     init(name: String, category: ItemCategory) {
         self.name = name
@@ -220,4 +222,27 @@ final class Item {
         set { conditionRaw = newValue.rawValue }
     }
     var aiLevel: Certainty? { Certainty(rawValue: aiConfidence) }
+}
+
+/// Ein weiteres Foto eines Gegenstands.
+@Model
+final class ItemPhoto {
+    var id: UUID = UUID()
+    @Attribute(.externalStorage) var data: Data?
+    var createdAt: Date = Date()
+    var item: Item?
+
+    init(data: Data?) {
+        self.data = data
+    }
+}
+
+extension Item {
+    /// Weitere Fotos in Aufnahme-Reihenfolge.
+    var morePhotos: [Data] {
+        extraPhotos.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.compactMap(\.data)
+    }
+
+    /// Alle Fotos, Hauptfoto zuerst.
+    var allPhotos: [Data] { (photo.map { [$0] } ?? []) + morePhotos }
 }

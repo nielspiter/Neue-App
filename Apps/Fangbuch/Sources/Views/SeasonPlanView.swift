@@ -127,7 +127,12 @@ struct SeasonPlanView: View {
         case .closedSeason: return T("plan.status.closed")
         case .notVerified: return T("plan.status.unknown")
         default:
-            if let min = outcome.rule?.minSizeCm { return T("plan.status.open.min", CatchInsights.cm(min)) }
+            if let min = outcome.rule?.minSizeCm {
+                if let max = outcome.rule?.maxSizeCm {
+                    return T("plan.status.open.min", T("rules.window", min.whole, CatchInsights.cm(max)))
+                }
+                return T("plan.status.open.min", CatchInsights.cm(min))
+            }
             return T("plan.status.open")
         }
     }

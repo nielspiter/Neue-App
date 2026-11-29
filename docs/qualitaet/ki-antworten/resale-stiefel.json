@@ -8,70 +8,89 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekannte Leder-Schnürstiefeletten schwarz",
+   "title": "Schwarze Leder-Stiefeletten",
    "brand": "",
-   "category": "Stiefel",
+   "category": "Chelsea Boots",
    "size": "",
-   "color": "schwarz",
-   "material": "Leder",
+   "color": "Schwarz",
+   "material": "vermutlich Leder",
    "audience": "men"
   },
   "brand_confidence": "low",
+  "item_group": "boots",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Unmarkierte Leder-Stiefeletten in gutem Zustand erzielen gebraucht meist nur einen mittleren zweistelligen Betrag; die sichtbaren Knicke und leichten Tragespuren drücken den Preis etwas.",
+  "evidence": {
+   "kind": "Form und Schnürung",
+   "brand": "",
+   "size": "",
+   "material": "Oberfläche und Glanz"
+  },
   "condition": {
-   "grade": "very_good",
-   "flaws": [],
-   "summary": "Optisch sehr guter Zustand mit leichten Tragespuren am Leder und an der Sohle; keine klaren Schäden erkennbar."
+   "grade": "good",
+   "flaws": [
+    "sichtbare Knickfalten im Leder",
+    "leichte Tragespuren an der Sohle"
+   ],
+   "summary": "Guter gebrauchter Zustand mit sichtbaren Knickfalten; die Funktion ist auf dem Foto nicht prüfbar."
   },
   "price": {
-   "low": 25,
-   "typical": 40,
-   "high": 55,
+   "low": 6,
+   "typical": 10,
+   "high": 15,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 25,
-    "typical": 40,
-    "high": 55,
+    "low": 6,
+    "typical": 10,
+    "high": 15,
     "sell_days": 14,
-    "note": "Gut für modische Stiefel, wenn Fotos und Zustand ansprechend sind."
+    "note": "Passt gut zu Modekäufern, wenn die Schuhe sauber und gut fotografiert sind."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 20,
-    "typical": 35,
-    "high": 50,
+    "low": 5,
+    "typical": 9,
+    "high": 13,
     "sell_days": 10,
-    "note": "Lokale Abholung funktioniert bei Schuhen oft schnell, aber meist mit etwas Verhandlung."
+    "note": "Lokale Abholung funktioniert bei Stiefeletten oft schnell, der Preis liegt aber meist etwas niedriger."
    },
    {
     "marketplace": "ebay",
-    "low": 25,
-    "typical": 40,
-    "high": 60,
+    "low": 6,
+    "typical": 10,
+    "high": 14,
     "sell_days": 21,
-    "note": "Geeignet, wenn die Stiefel sauber präsentiert werden und ein Käufer gezielt nach ähnlichen Modellen sucht."
+    "note": "Geeignet, wenn Marke oder Größe später ergänzt werden; ohne Marke ist die Nachfrage etwas breiter."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Leder-Schnürstiefeletten Gr. ?",
-   "description": "Schwarze Schnürstiefeletten aus Leder. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Zustand sehr gut mit leichten Tragespuren am Leder und an der Sohle. Privatverkauf.",
+   "title": "Schwarze Leder-Stiefeletten",
+   "description": "Schwarze Stiefeletten in gebrauchtem, gutem Zustand. Das Leder zeigt sichtbare Knickfalten und leichte Tragespuren an der Sohle. Privatverkauf.",
    "hashtags": [
-    "lederstiefel",
-    "schnuerstiefeletten",
+    "Stiefeletten",
+    "Leder",
     "schwarz",
-    "boots",
-    "heren"
+    "Boots",
+    "Herbst"
    ]
   },
   "tips": [
-   "Sohle und Innenraum extra fotografieren, das schafft Vertrauen.",
-   "Leder vor dem Einstellen reinigen und leicht pflegen/aufpolieren.",
-   "Größe und Label fotografieren, das erhöht die Chance auf einen schnellen Verkauf."
+   "Sohle und Innenraum vor dem Fotografieren reinigen.",
+   "Mehrere klare Fotos von Seiten, Ferse und Sohle einstellen.",
+   "Im Herbst/Winter anbieten, dann ist die Nachfrage höher."
   ],
-  "search_query": "Leder Schnürstiefeletten schwarz",
-  "note": "Ohne erkennbares Branding und ohne sichtbare Größe ist die Preisspanne nur grob schätzbar."
+  "search_query": "schwarze Leder Stiefeletten",
+  "note": "Ohne Marke und Größe ist die Schätzung nur grob möglich."
  }
 }

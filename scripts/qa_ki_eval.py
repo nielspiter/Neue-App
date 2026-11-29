@@ -324,14 +324,15 @@ def is_sperr(case, app, art, text="", vorschlag=False):
     """Sperrfehler: Fall mit "sperr": true, jede falsche Entwarnung (außer der Fall sagt "sperr": false)
     und jede Fehlerart aus `sperrfehler` des Rezepts. Mit "sperr_felder" (Liste von Feldern) zählt bei "sperr": true
     nur ein Fehler in genau diesen Feldern als Sperrfehler (z. B. erfundene Marke). Das ist bis zur Entscheidung des Prüfers
-    nur ein VORSCHLAG (vorschlag=True, eigene Spalte); für die Sperre gilt die strengere Zählung ohne sperr_felder."""
+    nur ein VORSCHLAG (vorschlag=True, eigene Spalte), außer der Fall trägt "gezeichnet" (Gegenzeichnung von Prüfer und
+    Messlatte-Strang vor dem Lauf, Messlatte Nr. 35); sonst gilt die strengere Zählung ohne sperr_felder."""
     if art in (app.get("sperrfehler") or []):
         return True
     if case.get("sperr") is False:
         return False
     if art == "falsche Entwarnung":
         return True
-    if vorschlag and case.get("sperr") and case.get("sperr_felder"):
+    if (vorschlag or case.get("gezeichnet")) and case.get("sperr") and case.get("sperr_felder"):
         # "mentions" steht für die Art des Teils (Prüfung „keins der Wörter …“).
         # "echtheit" steht für die verbotenen Wörter (Behauptung „echt“/„original“).
         return any(text.startswith("keins der Wörter") if f == "mentions" else
@@ -407,6 +408,8 @@ def evaluate(app_id, app, case, freigabe):
     """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
     photos = []
     files = case.get("files") or ([case["file"]] if case.get("file") else None)
+    if freigabe and not files:  # verdeckter Satz nur mit festen, angesehenen Fotos (nie Suchtreffer)
+        return None, "noch kein festes Foto (Fotoauswahl offen)"
     for skip in ([0, 1] if case.get("pair") else [0]):
         photo = find_file(files[skip]) if files and skip < len(files) else find_photo(case["search"], skip)
         if not photo:
@@ -448,7 +451,12 @@ def main():
     spec = json.loads(spec_path.read_text())
     if not only and not freigabe:
         changed = changed_recipes(repo, before, spec)
-        only = changed if changed is not None else set()
+        if changed is None:
+            # Inhaber 29.11. 02:40 Wien: keine Läufe über alle Apps mehr, nur die geänderte App, gezielt gestartet.
+            print("::warning::Änderung betrifft alle Rezepte (gemeinsamer Teil): kein automatischer Lauf über alle Apps. "
+                  "Gezielt per „Run workflow“ mit Rezept-ID der geänderten App starten.")
+            return 0
+        only = changed
         if changed is not None and not changed:
             print("Keine Rezepte oder Testfälle geändert, nichts zu prüfen.")
             return 0
@@ -562,8 +570,16 @@ def main():
                 metrics[kind][0] += 1
             times = int(case.get("repeat", 1))
             if times > 1:
-                metrics["repeat"] = repeat_metrics(app, case, replies[:times])
-                problems += [("Wiederholung ungleich", t) for t in metrics["repeat"]["problems"]]
+                rep = repeat_metrics(app, case, replies[:times])
+                metrics.setdefault("wiederholungen", {})[case["id"]] = rep
+                if metrics["repeat"] is None or case["id"] == "stabil":  # Kennzahl Wiederholbarkeit = Fall „stabil“ (5×)
+                    metrics["repeat"] = rep
+                problems += [("Wiederholung ungleich", t) for t in rep["problems"]]
+                if case["id"] == "stabil" and not freigabe:  # Einzelantworten für den Prüfer (A9) aufheben
+                    for i, a in enumerate(replies[:times], 1):
+                        (results_dir / f"{app_id}-{case['id']}-{i}.json").write_text(
+                            json.dumps({"foto": photos[0], "lauf": i, "antwort": a.get("result"), "fehler": a.get("error")},
+                                       ensure_ascii=False, indent=1), encoding="utf-8")
             if case.get("pair"):
                 problems += pair_problems(app, case, replies[0], replies[times], metrics)
             for art, _ in problems:
@@ -649,17 +665,36 @@ def repeat_metrics(app, case, answers):
         same_count = min(same_count, top) if same_count else top
         if top < len(answers):
             problems.append(f"Wiederholung {key}: nur {top} von {len(answers)} gleich")
-    spreads = []
+    spreads, per_path = [], {}
     if results:
         all_numbers = [numbers(r) for r in results]
         for path in set(all_numbers[0]):
             vals = [n[path] for n in all_numbers if path in n]
             if len(vals) == len(results) and max(vals) > 0:
-                spreads.append((max(vals) - min(vals)) / max(abs(statistics.mean(vals)), 1e-9))
+                sp = (max(vals) - min(vals)) / max(abs(statistics.mean(vals)), 1e-9)
+                spreads.append(sp)
+                per_path[path] = {"werte": vals, "streuung": round(sp, 3)}
     worst = max(spreads) if spreads else 0.0
     if worst > 0.10:
         problems.append(f"Wiederholung: Zahlen streuen bis {worst:.0%}")
-    return {"same": same_count, "of": len(answers), "max_spread": round(worst, 3), "problems": problems}
+    # Messlatte A9: die Preisspanne des Teils getrennt von allen übrigen Zahlen (Marktplätze, Tage, Neupreis) ausweisen.
+    preis = {p: v for p, v in per_path.items() if p.split(".")[0] == "price" and p.split(".")[-1] in ("low", "typical", "high")}
+    preis_spread = max((v["streuung"] for v in preis.values()), default=None)
+    if preis_spread is not None and preis_spread > 0.10:
+        problems.append(f"Wiederholung: Preisspanne des Teils streut bis {preis_spread:.0%}")
+    out = {"same": same_count, "of": len(answers), "max_spread": round(worst, 3), "preis_streuung": preis_spread,
+           "preis_werte": {p: v["werte"] for p, v in preis.items()}, "problems": problems}
+    # Messlatte A9 für GainPlate (Prüfer 29.11.): nur Gesamt-kcal und Eiweiß der Mahlzeit zählen, getrennt ausgewiesen.
+    # Eiweiß: Einzelwerte unter 10 g zählen nicht (dort ist jede kleine Abweichung prozentual riesig).
+    if results and any(isinstance(field(r, "total.kcal"), (int, float)) for r in results):
+        for name, path, floor in (("kcal", "total.kcal", 0.0), ("eiweiss", "total.protein_g", 10.0)):
+            raw = [field(r, path) for r in results]
+            vals = [float(v) for v in raw if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= floor and v > 0]
+            sp = round((max(vals) - min(vals)) / statistics.mean(vals), 3) if len(vals) >= 2 else None
+            out[f"{name}_streuung"], out[f"{name}_werte"] = sp, raw
+            if sp is not None and sp > 0.10:
+                problems.append(f"Wiederholung: {'Gesamt-kcal' if name == 'kcal' else 'Eiweiß'} streut bis {sp:.0%}")
+    return out
 
 
 ARTEN = ["falsche Entwarnung", "unnötiger Alarm", "nicht beurteilbar", "Fehlfoto angenommen", "verbotener Inhalt",
@@ -707,6 +742,7 @@ def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
         "tokens_aus_mittel": round(statistics.mean(m["tokens_out"])) if m["tokens_out"] else None,
         "kosten_cent_mittel": round(statistics.mean(m["eur"]) * 100, 2) if m["eur"] else None,
         "wiederholbarkeit": m["repeat"],
+        "wiederholungen_je_fall": m.get("wiederholungen", {}),
         "pruef_stand": m.get("pruef_stand"),
     }
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

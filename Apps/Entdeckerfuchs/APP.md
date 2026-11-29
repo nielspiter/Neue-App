@@ -70,6 +70,8 @@ Nicht übertragen: Name, Alter in Jahren, Ort, Album, Quizergebnisse, Erlaubnis-
 - In App Store Connect bei beiden Abos **Familienfreigabe** einschalten (gilt dann für die ganze Familie).
 
 ## Wünsche an den Kern
+- Beispielpreise der Bezahlseite (`PlanOffer.samples`) sollen `config.trialDays` nutzen statt fest 3 Tage; sonst zeigen
+  die Bildschirmfotos „3 Tage kostenlos“, obwohl die App 7 Tage hat.
 - `ScanFlowView`: Prüfschritt vor dem Senden (`beforeUpload: (UIImage) async -> Bool`), z. B. Gesichter-Sperre, damit
   Apps wie diese den Kern-Ablauf nutzen können.
 - Elternsperre im Kern: Bezahlseite, Zustimmung (A21) und Links im Profil optional hinter eine Sperre legen.

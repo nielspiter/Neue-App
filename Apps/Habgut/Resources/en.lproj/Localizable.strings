@@ -325,3 +325,16 @@
 "edit.duplicate" = "Duplicate";
 "edit.duplicate.footer" = "For identical pieces, e.g. a second chair. Serial number and receipt are not copied.";
 "export.auto" = "Saved automatically: %@, on this iPhone (Files app, “On My iPhone” › Habgut). Does not help if the iPhone is lost.";
+"edit.photos.more" = "More photos (back, type plate, damage)";
+"edit.photos.remove" = "Remove photo";
+"pdf.photos" = "%@ photos";
+"report.title" = "Inventory list as PDF";
+"report.group" = "Group by";
+"report.group.room" = "Room";
+"report.group.category" = "Category";
+"report.group.value" = "Value, highest first";
+"report.group.value.title" = "All items by value";
+"report.large" = "Large photos";
+"report.all" = "All photos per item";
+"report.receipts" = "Receipts in the appendix";
+"report.create" = "Create";

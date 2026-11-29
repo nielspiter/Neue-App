@@ -7,33 +7,36 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Rindfleisch mit Reis",
+  "meal_name": "Reis mit Rindfleisch",
   "items": [
    {
-    "name": "Rindfleisch (gebraten, in Scheiben)",
-    "grams": 180,
-    "kcal": 390,
-    "protein_g": 47,
-    "carbs_g": 0,
-    "fat_g": 22
+    "name": "Gekochter weißer Reis",
+    "grams": 250,
+    "kcal": 315,
+    "protein_g": 6,
+    "carbs_g": 71,
+    "fat_g": 1
    },
    {
-    "name": "Weißer Reis",
-    "grams": 220,
-    "kcal": 286,
-    "protein_g": 5,
-    "carbs_g": 62,
-    "fat_g": 1
+    "name": "Gebratenes Rindfleisch",
+    "grams": 180,
+    "kcal": 375,
+    "protein_g": 47,
+    "carbs_g": 0,
+    "fat_g": 21
    }
   ],
   "total": {
-   "kcal": 676,
-   "protein_g": 52,
-   "carbs_g": 62,
-   "fat_g": 23
+   "kcal": 690,
+   "protein_g": 53,
+   "carbs_g": 71,
+   "fat_g": 22
   },
   "confidence": "medium",
-  "gain_tip": "Dazu ein Glas Vollmilch oder ein Joghurt für extra Kalorien und Protein.",
-  "note": "Die Portionsgröße der Fleischstücke und des Reises ist nur grob anhand des Tellers geschätzt."
+  "confidence_reason": "Reis und Rindfleisch sind klar erkennbar, aber die genaue Menge und der Gargrad sind nur grob schätzbar.",
+  "mixed_dish": false,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge etwas Olivenöl oder eine Avocado hinzu, um die Kalorien und gesunden Fette zu erhöhen.",
+  "note": "Die Portionsgrößen sind anhand des Tellers und der sichtbaren Stapelung geschätzt."
  }
 }

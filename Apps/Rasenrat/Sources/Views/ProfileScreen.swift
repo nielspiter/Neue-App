@@ -1,12 +1,16 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UniformTypeIdentifiers
 
 /// Profil: Angaben zum Rasen ändern, Abzeichen, dazu die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @State private var profile = LawnProfile(answers: OnboardingStore.load())
+    @State private var backupURL: URL?
+    @State private var importing = false
+    @State private var restoreMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -41,12 +45,40 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("profile.lawn.footer"))
                 }
+                Section {
+                    if let backupURL {
+                        ShareLink(item: backupURL) {
+                            Label(T("backup.share"), systemImage: "square.and.arrow.up")
+                        }
+                    } else {
+                        Button {
+                            backupURL = try? Backup.writeFile(context: context)
+                        } label: {
+                            Label(T("backup.make"), systemImage: "externaldrive.badge.plus")
+                        }
+                    }
+                    Button { importing = true } label: {
+                        Label(T("backup.restore"), systemImage: "arrow.down.doc")
+                    }
+                } header: {
+                    Text(T("backup.section"))
+                } footer: {
+                    Text(T("backup.footer"))
+                }
                 Section(T("profile.badges")) {
                     BadgeGrid(store: badges)
                         .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
                 }
             }
             .navigationTitle(T("tab.profile"))
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+                restore(result)
+            }
+            .alert(T("backup.restore"), isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
+                Button(T("common.done")) { restoreMessage = nil }
+            } message: {
+                Text(restoreMessage ?? "")
+            }
             .onChange(of: profile) { _, new in
                 var answers = OnboardingStore.load()
                 new.apply(to: &answers)
@@ -55,9 +87,26 @@ struct ProfileScreen: View {
         }
     }
 
+    private func restore(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { return }
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url), let backup = try? Backup.decode(data) else {
+            restoreMessage = T("backup.failed")
+            return
+        }
+        let counts = backup.restore(into: context)
+        profile = LawnProfile(answers: OnboardingStore.load())
+        Achievements.evaluate(context: context, badges: badges)
+        restoreMessage = counts.total == 0 ? T("backup.nothing") : T("backup.done", counts.checks, counts.marks + counts.entries)
+    }
+
     private func deleteAll() {
         try? context.delete(model: LawnCheck.self)
         try? context.delete(model: CareMark.self)
+        try? context.delete(model: DiaryEntry.self)
+        PackValue.reset()
+        backupURL = nil
         try? context.save()
         badges.reset()
         CareReminders.cancelAll()

@@ -112,7 +112,7 @@ struct PlanScreen: View {
                 Text(T("plan.chart")).font(theme.heading(.headline))
                 if checks.isEmpty {
                     EmptyStateView(systemImage: "chart.xyaxis.line", title: T("plan.empty.title"),
-                                   message: T("plan.empty.body"), actionTitle: T("today.first.cta"), action: onCheck)
+                                   message: T("plan.empty.body"))
                 } else {
                     Chart {
                         ForEach(points) { point in

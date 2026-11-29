@@ -8,75 +8,90 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekanntes langes Hemd/Bluse mit Stehkragen",
+   "title": "Vintage Hemd",
    "brand": "",
-   "category": "Hemd/Bluse",
+   "category": "Hemd",
    "size": "",
-   "color": "creme/beige",
-   "material": "",
-   "audience": "unisex"
+   "color": "Creme",
+   "material": "vermutlich Baumwolle",
+   "audience": "men"
   },
   "brand_confidence": "low",
+  "item_group": "shirt_blouse",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "Wirkt wie ein älteres, traditionelles Hemd mit Stehkragen und verdeckter Knopfleiste.",
+  "asking_price_seen": 0,
+  "price_reason": "Ein ungebrandetes Vintage-Hemd in sichtbarem gebrauchten Zustand erzielt meist nur einen kleinen Betrag; die Flecken und Knitter drücken den Preis deutlich.",
+  "evidence": {
+   "kind": "Form und Stehkragen",
+   "brand": "",
+   "size": "",
+   "material": "Optik des Stoffes"
+  },
   "condition": {
    "grade": "fair",
    "flaws": [
-    "sichtbare Verschmutzungen",
-    "Vergilbung/Verfärbungen",
-    "starke Falten",
-    "Abnutzung an den Ärmelabschlüssen"
+    "sichtbare Flecken/Verfärbungen vorne",
+    "starke Knitterfalten",
+    "allgemeine Gebrauchsspuren"
    ],
-   "summary": "Der Zustand wirkt deutlich getragen, genaue Material- und Größenangaben sind nicht erkennbar. Aufgrund der sichtbaren Verschmutzungen und Verfärbungen eher nur für Bastler, Kostüm oder sehr günstigen Verkauf geeignet."
+   "summary": "Gebrauchter Zustand mit deutlichen Flecken und Falten; keine Funktion zu prüfen."
   },
   "price": {
-   "low": 3,
-   "typical": 8,
-   "high": 15,
+   "low": 2,
+   "typical": 3,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 3,
-    "typical": 8,
-    "high": 15,
-    "sell_days": 30,
-    "note": "Passt für günstige Vintage- oder Kostümkäufer, aber ohne Marke nur schwer durchsetzbar."
+    "low": 2,
+    "typical": 3,
+    "high": 5,
+    "sell_days": 14,
+    "note": "Gut für Vintage- und Kleidungsstücke, aber der Zustand begrenzt den Preis."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
-    "typical": 6,
-    "high": 12,
+    "typical": 3,
+    "high": 4,
     "sell_days": 21,
-    "note": "Lokal und günstig kann es schneller weggehen, besonders als Einzelstück oder für Fasching."
+    "note": "Lokal eher günstig, besonders bei unklarem Brand und sichtbaren Flecken."
    },
    {
     "marketplace": "ebay",
-    "low": 4,
-    "typical": 9,
-    "high": 16,
-    "sell_days": 35,
-    "note": "Kann für Vintage- oder Kostüminteressenten funktionieren, aber die Nachfrage ist begrenzt."
+    "low": 2,
+    "typical": 3,
+    "high": 4,
+    "sell_days": 30,
+    "note": "Für Vintage-Käufer interessant, aber ohne Marke nur begrenzt gefragt."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
-   "title": "Unbekanntes langes Hemd/Bluse Stehkragen",
-   "description": "Langes Hemd/Bluse in Creme/Beige mit Stehkragen. Größe und Material sind nicht lesbar. Der Zustand ist getragen mit sichtbaren Verschmutzungen, Vergilbung/Verfärbungen und Abnutzung an den Ärmelabschlüssen. Privatverkauf.",
+   "title": "Vintage Hemd Stehkragen creme",
+   "description": "Älteres Hemd mit Stehkragen und verdeckter Knopfleiste. Der Stoff wirkt leicht und angenehm, die Passform ist eher locker. Sichtbare Flecken/Verfärbungen vorne sowie deutliche Knitterfalten sind vorhanden. Privatverkauf.",
    "hashtags": [
-    "hemd",
-    "bluse",
+    "vintagehemd",
     "stehkragen",
-    "vintage",
-    "kostüm"
+    "hemd",
+    "creme",
+    "retro"
    ]
   },
   "tips": [
-   "Vor dem Einstellen gründlich reinigen oder zumindest die Verschmutzungen zeigen und ehrlich angeben.",
-   "Etikett und alle eventuellen Größenangaben separat fotografieren.",
-   "Als günstiges Vintage-, Kostüm- oder Theaterstück einstellen."
+   "Vor dem Fotografieren waschen oder professionell reinigen, das hebt den Preis am stärksten.",
+   "Den Kragen und die Flecken in Nahaufnahme zeigen, damit Käufer den Zustand einschätzen können.",
+   "Als Vintage-/Retro-Hemd mit passenden Suchbegriffen einstellen."
   ],
-  "search_query": "langes Hemd Stehkragen",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar."
+  "search_query": "Vintage Hemd Stehkragen",
+  "note": "Marke und Größe sind nicht erkennbar, daher nur eine vorsichtige Schätzung."
  }
 }

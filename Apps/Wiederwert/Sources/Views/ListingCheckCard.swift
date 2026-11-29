@@ -47,6 +47,17 @@ struct ListingCheckCard: View {
                     ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                if let price, price > 0 {
+                    // Gebühren und Porto je Plattform aus dem Kern (Stand Marketplaces.feesAsOf).
+                    let proceeds = platform.marketplace.proceeds(price: price)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label(proceeds.text(), systemImage: "eurosign.circle")
+                            .font(theme.font(.footnote, weight: .semibold))
+                        Text(Selling.proceedsCalculation(proceeds, platform: platform.name))
+                            .font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping)
                 copyBlock(label: T("plan.listing.title"), key: "\(platform.rawValue).title", draft: draft.title)
                 copyBlock(label: T("plan.listing.text"), key: "\(platform.rawValue).text", draft: draft.text)
@@ -71,6 +82,11 @@ struct ListingCheckCard: View {
                     Text(fact.label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                     Text(fact.value).font(theme.font(.body)).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let hint = fact.hint {
+                        Text(hint).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -130,22 +146,8 @@ struct ListingCheckCard: View {
     }
 }
 
-/// Teilen-Menü von iOS mit Foto und Text, damit der Nutzer direkt in die App der Plattform übergeben kann.
-struct ShareSheet: UIViewControllerRepresentable {
-    let items: [Any]
-    var onFinish: (Bool) -> Void = { _ in }
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
-        controller.completionWithItemsHandler = { _, completed, _, _ in onFinish(completed) }
-        return controller
-    }
-
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
-}
-
 /// Übergabe an die Plattform: Text in die Zwischenablage (manche Apps übernehmen nur das Foto) und Teilen-Menü.
-enum Handover {
+enum ListingHandover {
     static func items(title: String, text: String, photo: UIImage?) -> [Any] {
         UIPasteboard.general.string = title + "\n\n" + text
         var items: [Any] = [title + "\n\n" + text]

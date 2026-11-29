@@ -1,0 +1,67 @@
+{
+ "foto": {
+  "title": "File:Different types of Dandruff Seborrhea & Different Scalp Conditions.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Different_types_of_Dandruff_Seborrhea_%26_Different_Scalp_Conditions.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/79/Different_types_of_Dandruff_Seborrhea_%26_Different_Scalp_Conditions.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "low",
+  "scale": "none",
+  "stage_low": 0,
+  "stage_high": 0,
+  "density_index": 0,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 0,
+    "comment": "Nicht sichtbar."
+   },
+   {
+    "zone": "top",
+    "density": 0,
+    "comment": "Nicht sichtbar."
+   },
+   {
+    "zone": "crown",
+    "density": 0,
+    "comment": "Nicht sichtbar."
+   }
+  ],
+  "pattern": "Kein Haarmuster beurteilbar, da nur eine Infografik und keine Kopfhaut zu sehen ist.",
+  "hair_type": "",
+  "scalp": "not_visible",
+  "scalp_note": "Die Kopfhaut ist auf diesem Bild nicht sichtbar.",
+  "care_plan": [
+   {
+    "title": "Kopfhautfoto senden",
+    "detail": "Bitte ein scharfes Foto von Haaransatz oder Scheitel bei gutem Tageslicht schicken.",
+    "reason": "Because auf dem aktuellen Bild keine echte Kopfhaut zu sehen ist und Schuppen so nicht beurteilbar sind.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Trockenes Haar fotografieren",
+    "detail": "Das Haar vor dem Foto nicht nass machen und keine starken Stylingprodukte verwenden.",
+    "reason": "Because nasses oder gestyltes Haar Schuppen und Kopfhautveränderungen verdecken kann.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Nahaufnahme der Kopfhaut",
+    "detail": "Falls möglich, zusätzlich eine Nahaufnahme von der betroffenen Stelle senden.",
+    "reason": "Because nur so lässt sich erkennen, ob es eher trockene Schuppen, fettige Schuppen oder etwas anderes ist.",
+    "frequency": "weekly"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Auf diesem Bild ist keine echte Kopfhaut zu sehen, sondern eine Erklärungsgrafik. Daher kann ich nicht sagen, ob es Schuppen sind; dafür brauche ich ein Foto deiner Kopfhaut bei gutem Licht.",
+  "note": "Wenn du magst, lade ein Foto vom Scheitel, Haaransatz oder Hinterkopf hoch.",
+  "answer": "Auf diesem Bild sind keine Schuppen an deiner Kopfhaut erkennbar, weil es nur eine Infografik ist. Wenn du wissen willst, ob es bei dir Schuppen sind, brauche ich ein echtes Foto deiner Kopfhaut bei gutem Licht. Dann kann ich auch besser einschätzen, ob es eher trockene, fettige oder entzündete Schuppen sind.",
+  "hair_condition": ""
+ }
+}

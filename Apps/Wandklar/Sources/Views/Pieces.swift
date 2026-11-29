@@ -72,14 +72,18 @@ struct UrgencyScale: View {
 struct AreaMeter: View {
     @Environment(\.theme) private var theme
     let areaCm2: Double
+    /// Vom Nutzer nachgemessen: genaue Zahl statt Spanne, keine Warnung "könnte größer sein".
+    var measured: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(AreaText.value(areaCm2))
+                Text(measured ? AreaText.value(areaCm2) : AreaText.range(areaCm2))
                     .font(theme.heading(.title2))
                     .monospacedDigit()
-                Text(T("area.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+                Text(measured ? T("area.measured") : T("area.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 Spacer()
             }
             GeometryReader { proxy in
@@ -95,6 +99,11 @@ struct AreaMeter: View {
                 Text(AreaText.comparison(areaCm2)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 Spacer()
                 Text(T("area.limit")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+            }
+            if !measured && AreaText.mayExceedLimit(areaCm2) {
+                Label(T("area.nearLimit"), systemImage: "exclamationmark.triangle")
+                    .font(theme.font(.footnote)).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
@@ -114,14 +123,15 @@ struct CauseBars: View {
                         Label(item.cause.title, systemImage: item.cause.symbol)
                             .font(theme.font(.subheadline, weight: index == 0 ? .bold : .regular))
                         Spacer()
-                        Text("\(item.percent) %").font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                        Text(item.level.title).font(theme.font(.subheadline, weight: .semibold))
+                            .foregroundStyle(item.level == .unlikely ? .secondary : .primary)
                     }
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
                             Rectangle().fill(Color.secondary.opacity(0.12))
                             Rectangle()
                                 .fill(index == 0 ? theme.accent : theme.accentSecondary.opacity(0.7))
-                                .frame(width: proxy.size.width * CGFloat(item.percent) / 100)
+                                .frame(width: proxy.size.width * CGFloat(item.level.fraction))
                         }
                     }
                     .frame(height: 6)
@@ -267,5 +277,44 @@ struct SpotRow: View {
         .padding(12)
         .cardSurface()
         .contentShape(Rectangle())
+    }
+}
+
+/// Fläche selbst nachmessen: Breite und Höhe in Zentimetern. Ersetzt die Schätzung aus dem Foto.
+struct MeasureSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let onSave: (Double, Double) -> Void
+
+    @State private var width = 20
+    @State private var height = 20
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Stepper(value: $width, in: 1...500, step: width < 50 ? 1 : 5) {
+                        LabeledContent(T("measure.width"), value: "\(width) cm")
+                    }
+                    Stepper(value: $height, in: 1...500, step: height < 50 ? 1 : 5) {
+                        LabeledContent(T("measure.height"), value: "\(height) cm")
+                    }
+                    LabeledContent(T("measure.result"), value: AreaText.value(Double(width * height)))
+                } footer: {
+                    Text(T("measure.footer")).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .navigationTitle(T("measure.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("measure.save")) {
+                        onSave(Double(width), Double(height))
+                        dismiss()
+                    }
+                }
+            }
+        }
     }
 }

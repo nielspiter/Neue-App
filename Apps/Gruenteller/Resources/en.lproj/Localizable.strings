@@ -137,7 +137,7 @@
 "next.label" = "Next up";
 "next.first" = "Snap your first plate";
 "next.today" = "Snap your first plate today";
-"next.first.d" = "Every meal counts towards your weekly lights, snacks and drinks too.";
+"next.first.d" = "Use the round button below for a photo, or add without one. Every meal counts, snacks and drinks too.";
 "next.scan" = "Snap a plate";
 "next.gap.label" = "Biggest gap";
 "next.gap" = "%@ is the least covered this week";
@@ -230,7 +230,7 @@
 "badge.shop_5.d" = "Ticked off five shopping list items.";
 "q.welcome.title" = "Eat vegan, miss nothing";
 "q.welcome.sub" = "Grünteller checks your plates for the six nutrients that matter on a vegan diet.";
-"q.welcome.b1" = "Photo of your plate, nutrients in seconds";
+"q.welcome.b1" = "Photo of your plate, results in words instead of milligram lists";
 "q.welcome.b2" = "Weekly lights for protein, iron, calcium, iodine, B12 and omega-3";
 "q.welcome.b3" = "Swap ideas and a shopping list for your gaps";
 "q.since.title" = "How long have you been vegan?";
@@ -313,7 +313,7 @@
 "shop.clearDone" = "Remove done items";
 "shop.share" = "Share list";
 "shop.shareTitle" = "Shopping list from Grünteller:";
-"profile.targets" = "Your daily targets";
+"profile.targets" = "Reference values per day (not a measurement)";
 "profile.redo" = "Answer the questions again";
 "profile.supplements" = "Supplements";
 "profile.supplements.footer" = "Ticked supplements count as covered in your weekly lights. Still eat a varied diet. The app does not show vitamin D: it comes mainly from sunlight, and no photo can tell you about it. For winter, the DGE advises discussing it with your doctor.";
@@ -415,7 +415,7 @@
 "quick.result" = "How much it covers (of your daily target)";
 "quick.source" = "Values from the table in the app: averages from USDA FoodData Central (public domain) and typical labels, as of Nov 2026, to be rechecked by Nov 2027. Not an AI estimate.";
 "quick.save" = "Save";
-"week.plants" = "%d plants this week";
+"week.plants" = "%d of %d plants";
 "meal.breakfast" = "breakfast";
 "meal.lunch" = "lunch";
 "meal.dinner" = "dinner";
@@ -428,3 +428,8 @@
 "detail.avg.words" = "Only a rough level can be estimated from photos. What you tick counts for sure: supplements and fortified foods.";
 "profile.shopDay" = "Shopping day";
 "profile.shopDay.none" = "No fixed day";
+"quick.recent" = "Eaten before";
+"quick.recent.footer" = "One tap adds the plate again, without a new analysis.";
+"quick.when" = "When";
+"journey.share.text" = "Share as text";
+"journey.share.csv" = "Export as spreadsheet (CSV)";

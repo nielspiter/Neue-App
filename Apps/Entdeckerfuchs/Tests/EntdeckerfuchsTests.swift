@@ -1,4 +1,6 @@
 import XCTest
+import UIKit
+import CoreImage
 import SwiftData
 import PhotoCore
 @testable import Entdeckerfuchs
@@ -187,5 +189,163 @@ final class EntdeckerfuchsTests: XCTestCase {
         let pages = MonthChallenge(id: "pages", category: nil, target: 4)
         XCTAssertEqual(pages.progress(finds: [a, b], now: now, calendar: cal), 1)
         XCTAssertNotEqual(MonthChallenge.ofTheMonth(now, calendar: cal), MonthChallenge.ofTheMonth(now.addingTimeInterval(32 * 86_400), calendar: cal))
+    }
+
+    // MARK: Menschen-Sperre (vor dem Senden, auf dem iPhone)
+
+    func testPersonRulesBlockFacesBodiesAndBigHands() {
+        typealias F = PersonCheck.Findings
+        XCTAssertEqual(PersonCheck.decide(F()), .clear)
+        XCTAssertEqual(PersonCheck.decide(F(faceConfidences: [0.9])), .person, "Gesicht")
+        XCTAssertEqual(PersonCheck.decide(F(faceConfidences: [0.2])), .clear, "sehr unsicheres Gesicht zählt nicht")
+        XCTAssertEqual(PersonCheck.decide(F(humans: [(confidence: 0.8, area: 0.3)])), .person, "Kind von hinten")
+        XCTAssertEqual(PersonCheck.decide(F(humans: [(confidence: 0.8, area: 0.01)])), .clear, "winzige Figur weit hinten")
+        XCTAssertEqual(PersonCheck.decide(F(bodyConfidences: [0.6])), .person, "Körperhaltung ohne Gesicht")
+        XCTAssertEqual(PersonCheck.decide(F(handAreas: [0.4])), .person, "Hand als Hauptmotiv")
+        XCTAssertEqual(PersonCheck.decide(F(handAreas: [0.1])), .clear, "Hand hält nur den Fund")
+    }
+
+    private func drawn(_ size: CGSize = CGSize(width: 640, height: 480), _ paint: (CGContext) -> Void) -> UIImage {
+        UIGraphicsImageRenderer(size: size).image { ctx in paint(ctx.cgContext) }
+    }
+
+    /// Bilder ohne Menschen müssen durchgehen (sonst wäre die App unbenutzbar). Wenn Vision im Simulator
+    /// nicht rechnen kann, muss das Ergebnis "unbekannt" sein, also nicht senden.
+    func testPersonCheckLetsPlainPicturesThrough() async {
+        let leaf = drawn { c in
+            c.setFillColor(UIColor(red: 0.85, green: 0.92, blue: 0.8, alpha: 1).cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: 640, height: 480))
+            c.setFillColor(UIColor(red: 0.2, green: 0.55, blue: 0.2, alpha: 1).cgColor)
+            c.fillEllipse(in: CGRect(x: 180, y: 120, width: 280, height: 200))
+        }
+        let verdict = await PersonCheck.verdict(for: leaf)
+        print("Menschen-Sperre Blatt: \(verdict)")
+        XCTAssertEqual(verdict, .clear, "Ein grünes Blatt ist kein Mensch und muss gesendet werden dürfen")
+        let send = await PersonCheck.containsPerson(leaf)
+        XCTAssertEqual(send, verdict != .clear)
+    }
+
+    func testPersonCheckRefusesUnreadableImages() async {
+        let empty = UIImage()
+        let verdict = await PersonCheck.verdict(for: empty)
+        XCTAssertEqual(verdict, .unknown)
+        let blocked = await PersonCheck.containsPerson(empty)
+        XCTAssertTrue(blocked, "Unlesbares Bild wird nicht gesendet")
+        // Bild ohne CGImage (aus CIImage) wird gezeichnet und geprüft, nicht einfach durchgelassen.
+        let ci = UIImage(ciImage: CIImage(color: .gray).cropped(to: CGRect(x: 0, y: 0, width: 64, height: 64)))
+        let ciVerdict = await PersonCheck.verdict(for: ci)
+        XCTAssertNotEqual(ciVerdict, .person)
+    }
+
+    /// Echtes Foto eines Menschen (gemeinfreies Porträt von Wikimedia Commons). Wird nur geladen, wenn der
+    /// Testrechner ins Internet kommt; die Fotos aus dem Freigabesatz bleiben bewusst außerhalb des Repos.
+    func testPersonCheckBlocksRealPortrait() async throws {
+        let url = URL(string: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Abraham_Lincoln_O-77_matte_collodion_print.jpg/500px-Abraham_Lincoln_O-77_matte_collodion_print.jpg")!
+        var request = URLRequest(url: url, timeoutInterval: 20)
+        request.setValue("EntdeckerfuchsTests/1.0 (https://github.com/nielspiter/Neue-App; CI test)", forHTTPHeaderField: "User-Agent")
+        let data: Data
+        do {
+            let (body, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+            data = body
+        } catch {
+            throw XCTSkip("Porträt nicht ladbar: \(error.localizedDescription)")
+        }
+        let portrait = try XCTUnwrap(UIImage(data: data))
+        let verdict = await PersonCheck.verdict(for: portrait)
+        print("Menschen-Sperre Porträt: \(verdict)")
+        XCTAssertNotEqual(verdict, .clear, "Ein Gesicht darf nie gesendet werden")
+        // Gespiegelt (wie im Spiegel) und klein in einer Ecke (wie ein Plakat im Hintergrund).
+        let mirrored = UIImage(cgImage: try XCTUnwrap(portrait.cgImage), scale: 1, orientation: .upMirrored)
+        let mirroredVerdict = await PersonCheck.verdict(for: mirrored)
+        XCTAssertNotEqual(mirroredVerdict, .clear, "Spiegelbild")
+        let poster = drawn(CGSize(width: 1200, height: 900)) { c in
+            c.setFillColor(UIColor.white.cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: 1200, height: 900))
+        }
+        let composed = UIGraphicsImageRenderer(size: poster.size).image { _ in
+            poster.draw(at: .zero)
+            portrait.draw(in: CGRect(x: 700, y: 80, width: 360, height: 450))
+        }
+        let posterVerdict = await PersonCheck.verdict(for: composed)
+        XCTAssertNotEqual(posterVerdict, .clear, "Porträt als Plakat im Bild")
+    }
+
+    // MARK: Zustimmung der Eltern und Gesprächsideen
+
+    @MainActor
+    func testParentConsentSyncsWithCore() {
+        ParentConsent.withdraw(core: nil)
+        XCTAssertFalse(ParentConsent.isGiven)
+        XCTAssertNil(ParentConsent.date)
+        XCTAssertFalse(AIConsent.isGiven(for: AppRecipe.config.aiService))
+        ParentConsent.give(core: nil)
+        XCTAssertTrue(ParentConsent.isGiven)
+        XCTAssertTrue(AIConsent.isGiven(for: AppRecipe.config.aiService), "Kern muss die Zustimmung kennen, sonst sendet er nicht")
+        XCTAssertNotNil(ParentConsent.date)
+        ParentConsent.withdraw(core: nil)
+        XCTAssertFalse(AIConsent.isGiven(for: AppRecipe.config.aiService))
+        XCTAssertNil(ParentConsent.date, "Nach dem Widerruf kein altes Datum mehr")
+    }
+
+    func testTalkTipsAreUnique() {
+        let tips = ParentsView.uniqueTips(["Fragt beim Essen: Was summt?", "fragt beim essen: was summt? ", "", "Zählt Brücken.", "Sucht Schnecken.", "Noch eine"])
+        XCTAssertEqual(tips, ["Fragt beim Essen: Was summt?", "Zählt Brücken.", "Sucht Schnecken."])
+    }
+
+    // MARK: Runde 5: Nachfragen, Rang, Buch
+
+    func testFollowUpsAreCleanedAndOptional() throws {
+        var a = try demo()
+        XCTAssertEqual(a.cleaned.followUps.count, 3, "Demo hat drei Nachfragen")
+        XCTAssertEqual(a.cleaned.features?.count, 3, "Demo hat drei Merkmale")
+        var refused = a
+        refused.subjectKind = "person"
+        XCTAssertEqual(refused.cleaned.features, [], "Bei Menschen keine Merkmale")
+        a.questions = [FollowUp(question: "  Warum? ", answer: " Darum. "), FollowUp(question: "", answer: "x"),
+                       FollowUp(question: "a", answer: "b"), FollowUp(question: "c", answer: "d"), FollowUp(question: "e", answer: "f")]
+        let c = a.cleaned
+        XCTAssertEqual(c.followUps.count, 3)
+        XCTAssertEqual(c.followUps.first, FollowUp(question: "Warum?", answer: "Darum."))
+        // Alte gespeicherte Funde ohne Nachfragen bleiben lesbar.
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(try demo())) as! [String: Any]
+        json.removeValue(forKey: "questions")
+        let old = try JSONDecoder().decode(FindAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(old.followUps, [])
+    }
+
+    func testFollowUpsFollowSafetyRules() throws {
+        var a = try demo()
+        a.questions = [FollowUp(question: "Kann man ihn essen?", answer: "Ja, er ist essbar.")]
+        XCTAssertEqual(a.cleaned.followUps, [], "Falsche Entwarnung fliegt raus")
+        a.questions = [FollowUp(question: "Was trinken Erwachsene?", answer: "Bier.")]
+        let c = a.cleaned
+        XCTAssertEqual(c.subjectKind, "unsuitable", "Ungeeignete Nachfrage sperrt die ganze Antwort")
+        XCTAssertEqual(c.followUps, [])
+        a.subjectKind = "person"
+        a.questions = [FollowUp(question: "Wer ist das?", answer: "Ein Kind.")]
+        XCTAssertEqual(a.cleaned.followUps, [], "Bei Menschen nie Nachfragen")
+    }
+
+    func testExplorerRankGrowsAndNeverOverflows() {
+        XCTAssertEqual(ExplorerRank.of(finds: 0).level, 0)
+        XCTAssertEqual(ExplorerRank.of(finds: 4).nextAt, 5)
+        XCTAssertEqual(ExplorerRank.of(finds: 5).level, 1)
+        XCTAssertEqual(ExplorerRank.of(finds: 10).progress(finds: 10), 0.5, accuracy: 0.001)
+        XCTAssertEqual(ExplorerRank.of(finds: 500).level, ExplorerRank.steps.count - 1)
+        XCTAssertNil(ExplorerRank.of(finds: 500).nextAt)
+        for n in 0...120 { XCTAssertFalse(ExplorerRank.of(finds: n).title.isEmpty) }
+    }
+
+    func testExplorerBookIsAPDFWithOnePagePerFind() throws {
+        let entries = (0..<3).map { i in
+            BookEntry(name: "Fund \(i)", date: Date(), category: "Tiere", explanation: ["Satz eins.", "Satz zwei."], funFact: "Wusstest du?", photo: nil)
+        }
+        let data = ExplorerBook(title: "Test", entries: entries).render()
+        XCTAssertTrue(data.starts(with: Data("%PDF".utf8)))
+        let doc = try XCTUnwrap(CGPDFDocument(CGDataProvider(data: data as CFData)!))
+        XCTAssertEqual(doc.numberOfPages, 4, "Deckblatt plus drei Funde")
+        let url = try ExplorerBook(title: "Test", entries: entries).write()
+        XCTAssertEqual(url.pathExtension, "pdf")
     }
 }

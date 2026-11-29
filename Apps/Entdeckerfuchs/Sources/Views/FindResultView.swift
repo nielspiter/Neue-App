@@ -58,7 +58,13 @@ struct FindResultView: View {
                     lookCloserCard
                 }
                 explanationCard
+                if let features = analysis.features, !features.isEmpty {
+                    FeatureChips(features: features)
+                }
                 if !analysis.funFact.isEmpty { funFactCard }
+                if !analysis.followUps.isEmpty {
+                    FollowUpBlock(followUps: analysis.followUps, reader: reader, bigText: profile.ageBand == .small)
+                }
                 if !analysis.quiz.isEmpty { quizCard }
                 if !analysis.mission.isEmpty { missionCard }
                 Text(T("result.ai"))

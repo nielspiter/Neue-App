@@ -5,8 +5,18 @@ import PhotoCore
 /// man richtig prüft. Danach geht es in die App; die Bezahlseite kommt erst nach dem ersten Ergebnis.
 struct ShieldPlanView: View {
     @Environment(\.theme) private var theme
-    let profile: AllergyProfile
     let onContinue: () -> Void
+    private let profile: AllergyProfile
+
+    init(profile: AllergyProfile, onContinue: @escaping () -> Void) {
+        self.onContinue = onContinue
+        // Nur für Bildschirmfotos (`-seedDemo YES`): Beispielprofil, damit die Seite wie nach dem Fragebogen aussieht.
+        if profile.isEmpty && UserDefaults.standard.bool(forKey: "seedDemo") {
+            self.profile = AllergyProfile(allergens: [.peanuts, .nuts, .sesame], severity: .severe)
+        } else {
+            self.profile = profile
+        }
+    }
 
     private var steps: [RoadmapStep] {
         [
@@ -53,7 +63,7 @@ struct ShieldPlanView: View {
                 }
 
                 SectionHeader(T("plan.how"))
-                RoadmapView(steps: steps)
+                RoadmapView(steps: steps, style: .cards)
 
                 Text(T("plan.footer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
 
