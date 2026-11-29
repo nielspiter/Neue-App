@@ -4,7 +4,7 @@ import PhotoCore
 extension AngleStatus {
     var color: Color {
         switch self {
-        case .ok: return .green
+        case .ok: return .gray
         case .watch: return .orange
         case .fix: return .red
         }
@@ -101,7 +101,7 @@ struct AngleRow: View {
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.secondary.opacity(0.15))
                         Capsule()
-                            .fill(Color.green.opacity(0.35))
+                            .fill(Color.secondary.opacity(0.3))
                             .frame(width: max((position(check.target.upperBound) - position(check.target.lowerBound)) * width, 8))
                             .offset(x: position(check.target.lowerBound) * width)
                         Circle()
@@ -365,7 +365,7 @@ struct DepthLine: View {
 
     private var symbol: String {
         switch depth {
-        case .yes: return "checkmark.circle.fill"
+        case .yes: return "arrow.down.to.line.compact"
         case .almost: return "minus.circle.fill"
         case .no: return "xmark.circle.fill"
         }
@@ -373,7 +373,7 @@ struct DepthLine: View {
 
     private var color: Color {
         switch depth {
-        case .yes: return .green
+        case .yes: return .gray
         case .almost: return .orange
         case .no: return .red
         }

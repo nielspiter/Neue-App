@@ -36,7 +36,7 @@
 "joint.shoulder.d" = "Winkel zwischen Oberkörper und Oberarm, 180° = Arm gerade über dem Kopf.";
 "joint.trunk.d" = "Wie weit sich der Oberkörper aus der Senkrechten nach vorn neigt.";
 "joint.line.d" = "Linie Schulter – Hüfte – Knöchel, 180° = ganz gerade.";
-"status.ok" = "Im Zielbereich";
+"status.ok" = "In diesem Foto im Zielbereich";
 "status.watch" = "Knapp daneben";
 "status.fix" = "Korrigieren";
 "angle.measured" = "Vom iPhone aus Gelenkpunkten gerechnet";
@@ -359,10 +359,10 @@
 "result.faults.kind" = "Einschätzung";
 "profile.experience" = "Erfahrung";
 "result.forLevel" = "Erklärt für: %@";
-"depth.title" = "Tiefe erreicht";
-"depth.yes" = "ja";
+"depth.title" = "Tiefe in diesem Foto";
+"depth.yes" = "erreicht";
 "depth.almost" = "knapp";
-"depth.no" = "nein";
+"depth.no" = "nicht erreicht";
 "picker.record" = "Video mit Selbstauslöser (12 s)";
 "export.date" = "Datum";
 "export.exercise" = "Übung";

@@ -12,6 +12,8 @@ func localized(_ key: String) -> String {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// Einzelne Ansicht für Bildschirmfotos (`-shotView notjudge|figure|pain|timer`).
+    static var shotView: String? { UserDefaults.standard.string(forKey: "shotView") }
 
     /// `freshPlan`: Plan-Seite direkt nach dem Fragebogen, der Plan beginnt heute (sonst vor knapp zwei Wochen).
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore, freshPlan: Bool = false) {
@@ -147,5 +149,43 @@ enum DemoArt {
                 cg.fillEllipse(in: CGRect(x: c.x - 36, y: c.y - 36, width: 72, height: 72))
             }
         }
+    }
+}
+
+/// Ansichten, die im normalen Ablauf eine echte Kamera oder ein bestimmtes KI-Ergebnis bräuchten,
+/// für die Bildschirmfotos mit Beispieldaten (kein Netz, keine KI).
+struct ScreenshotPreview: View {
+    let kind: String
+    @State private var timer = TimerCameraModel(mode: .photo)
+
+    var body: some View {
+        switch kind {
+        case "timer":
+            ZStack {
+                LinearGradient(colors: [Color(white: 0.32), Color(white: 0.18)], startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+                TimerOverlay(model: timer, exercise: .squat)
+            }
+        default:
+            TechniqueResultView(images: [DemoArt.image(pose: DemoArt.pose(for: .squat))], analysis: analysis, chosen: .squat,
+                                isDemo: true, onDone: {}, onRetake: {}, startsWithFigureOnly: kind == "figure")
+        }
+    }
+
+    private var analysis: TechniqueAnalysis {
+        var result = DemoData.analysis(exercise: .squat, faults: [("knees_cave_in", "high"), ("heels_lift", "low")])
+        result.confidence = "high"
+        switch kind {
+        case "notjudge":
+            result.usable = false
+            result.issue = "loose_clothing"
+            result.faults = []
+        case "pain":
+            result.painFlag = true
+            result.safetyNote = T("pain.result")
+        default:
+            break
+        }
+        return result
     }
 }
