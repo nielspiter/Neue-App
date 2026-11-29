@@ -32,7 +32,7 @@ Restaurant und beim Einkaufen unsicher sind, was sie essen dürfen (Rohmilchkäs
   Fahrplan durch die Drittel mit Ernährungs-Schwerpunkten (DGE: +250 kcal im zweiten, +500 kcal im letzten Drittel).
 - **Folsäure und Jod abhaken** mit Serie und täglicher Erinnerung (Uhrzeit wählbar). Keine Mengen: die bespricht
   man mit Ärztin oder Hebamme.
-- **Lebensmittel-Liste** mit 45 Einträgen, Suche und Bereichen, ohne Internet und ohne Foto; bei „kommt darauf an“ steht die Frage dabei, bei jedem Eintrag Quelle und Stand.
+- **Lebensmittel-Liste** mit 89 Einträgen, Suche und Bereichen, ohne Internet und ohne Foto; bei „kommt darauf an“ steht die Frage dabei, bei jedem Eintrag Quelle und Stand.
 - **Fragebogen:** Begrüßung, Schwangerschaftswoche, Toxoplasmose (mit „weiß ich nicht“). Ernährungsform im Profil.
 - **Verlauf** nach Tagen mit Ampel-Filter und Wochenzählung.
 
