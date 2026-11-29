@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Zutatenklar
 
@@ -294,6 +295,27 @@ final class ZutatenklarTests: XCTestCase {
         let single = ShelfExport.single(check, profile: halal)
         XCTAssertFalse(single.contains(T("product.fits")))
         XCTAssertTrue(single.contains(T("note.partial")))
+        // Einkaufsliste: derselbe Zustand.
+        check.onList = true
+        let shopping = ShelfExport.shoppingList([check], profile: halal)
+        XCTAssertTrue(shopping.contains(CheckStatus.incomplete.word))
+        XCTAssertFalse(shopping.contains(CheckStatus.fits.word))
+    }
+
+    /// Tempo im Laden: dasselbe Produkt wird am Namen wiedererkannt, ein anderes nicht.
+    func testRecognisesEarlierCheckOfSameProduct() throws {
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let old = Check(reading: try demo(), photo: nil)
+        old.date = Date(timeIntervalSinceNow: -86_400 * 30)
+        context.insert(old)
+        try context.save()
+        let again = Check(reading: try demo(), photo: nil)
+        again.productName = old.productName.uppercased()
+        XCTAssertTrue(ScanResultScreen.earlier(than: again, in: context) === old)
+        let other = Check(reading: try demo(), photo: nil)
+        other.productName = "Ganz anderes Produkt"
+        XCTAssertNil(ScanResultScreen.earlier(than: other, in: context))
     }
 
     func testShelfExportListsProductsAndOpenPoints() throws {

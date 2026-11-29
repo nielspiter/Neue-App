@@ -10,6 +10,7 @@ struct ShelfView: View {
     let onScan: () -> Void
     @State private var onlyShelf = false
     @State private var search = ""
+    @State private var showList = false
 
     @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
     @AppStorage(DietProfile.strictKey) private var strictRaw = ""
@@ -35,11 +36,21 @@ struct ShelfView: View {
                 }
             }
             .screenBackground()
-            .contentMargins(.bottom, 96, for: .scrollContent)
+            .contentMargins(.bottom, 24, for: .scrollContent)
             .navigationTitle(T("tab.shelf"))
             .searchable(text: $search, prompt: T("shelf.search"))
+            .sheet(isPresented: $showList) { ShoppingListView() }
             .toolbar {
+                // Statt schwebendem Knopf: Kamera oben, damit nichts die Liste verdeckt.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: onScan) { Label(T("scan.button"), systemImage: "camera") }
+                }
                 if !checks.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { showList = true } label: {
+                            Label(T("list.title"), systemImage: checks.contains(where: \.onList) ? "cart.fill" : "cart")
+                        }
+                    }
                     ToolbarItem(placement: .primaryAction) {
                         // A17: Daten nie einsperren. Export als Text, auch ohne Abo.
                         ShareLink(item: ShelfExport.text(checks, profile: profile), subject: Text(T("shelf.export.subject"))) {
@@ -95,6 +106,15 @@ struct ShelfView: View {
                 } label: { Label(check.onShelf ? T("shelf.unkeep") : T("shelf.keep"), systemImage: "bookmark") }
                 .tint(theme.accentSecondary)
             }
+            .swipeActions(edge: .leading) {
+                Button {
+                    check.onList.toggle()
+                    check.listDone = false
+                    if check.onList { check.onShelf = true }
+                    try? context.save()
+                } label: { Label(check.onList ? T("list.remove") : T("list.add"), systemImage: "cart.badge.plus") }
+                .tint(theme.accent)
+            }
         }
     }
 }
@@ -112,6 +132,7 @@ struct ShelfRow: View {
                     Text(check.displayName).font(theme.font(.subheadline, weight: .semibold))
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     if check.onShelf { Image(systemName: "bookmark.fill").font(.caption2).foregroundStyle(theme.accentSecondary) }
+                    if check.onList { Image(systemName: "cart.fill").font(.caption2).foregroundStyle(theme.accent) }
                 }
                 Text(subtitle).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
                 StatusMark(status: status)
@@ -152,6 +173,18 @@ enum ShelfExport {
         return lines.joined(separator: "\n")
     }
 
+    /// Einkaufsliste als Text: nur Name, Marke und Zustand, damit niemand im Laden eine falsche Sicherheit liest (Nr. 37).
+    static func shoppingList(_ checks: [Check], profile: DietProfile) -> String {
+        var lines = [T("list.export.head"), ""]
+        for check in checks where check.onList {
+            let status = Rules.status(check, profile: profile)
+            let brand = check.brand.isEmpty ? "" : " (\(check.brand))"
+            lines.append("\(check.listDone ? "☑" : "☐") \(check.displayName)\(brand) · \(status.word)")
+        }
+        lines += ["", T("shelf.export.foot")]
+        return lines.joined(separator: "\n")
+    }
+
     static func text(_ checks: [Check], profile: DietProfile) -> String {
         var lines = [T("shelf.export.head", profile.summary), ""]
         for check in checks {
@@ -174,5 +207,92 @@ enum ShelfExport {
         }
         lines += ["", T("shelf.export.foot")]
         return lines.joined(separator: "\n")
+    }
+}
+
+/// Einkaufsliste aus gemerkten Produkten: abhaken im Laden, teilen mit der Familie.
+struct ShoppingListView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query(filter: #Predicate<Check> { $0.onList }, sort: \Check.productName) private var items: [Check]
+    @Query(filter: #Predicate<Check> { $0.onShelf && !$0.onList }, sort: \Check.productName) private var kept: [Check]
+
+    @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
+    @AppStorage(DietProfile.strictKey) private var strictRaw = ""
+    private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if items.isEmpty {
+                    Text(T("list.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                } else {
+                    Section {
+                        ForEach(items.sorted { !$0.listDone && $1.listDone }) { check in
+                            Button {
+                                check.listDone.toggle()
+                                try? context.save()
+                            } label: {
+                                HStack(spacing: 12) {
+                                    Image(systemName: check.listDone ? "checkmark.circle.fill" : "circle")
+                                        .font(.title3).foregroundStyle(check.listDone ? Verdict.fits.color : .secondary)
+                                    ProductThumb(data: check.photo, status: Rules.status(check, profile: profile), size: 40)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(check.displayName).font(theme.font(.subheadline, weight: .semibold))
+                                            .strikethrough(check.listDone).lineLimit(2)
+                                        StatusMark(status: Rules.status(check, profile: profile))
+                                    }
+                                    Spacer(minLength: 0)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions {
+                                Button(role: .destructive) {
+                                    check.onList = false
+                                    check.listDone = false
+                                    try? context.save()
+                                } label: { Label(T("list.remove"), systemImage: "cart.badge.minus") }
+                            }
+                        }
+                    } footer: {
+                        Text(T("list.footer"))
+                    }
+                    if items.contains(where: \.listDone) {
+                        Button(T("list.clearDone")) {
+                            for check in items where check.listDone { check.onList = false; check.listDone = false }
+                            try? context.save()
+                        }
+                    }
+                }
+                if !kept.isEmpty {
+                    Section(T("list.fromShelf")) {
+                        ForEach(kept) { check in
+                            Button {
+                                check.onList = true
+                                try? context.save()
+                            } label: {
+                                Label(check.displayName, systemImage: "plus.circle")
+                            }
+                        }
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .screenBackground()
+            .navigationTitle(T("list.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                if !items.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: ShelfExport.shoppingList(items, profile: profile), subject: Text(T("list.title"))) {
+                            Label(T("list.share"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
+        }
     }
 }

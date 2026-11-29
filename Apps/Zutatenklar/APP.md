@@ -95,11 +95,13 @@ dass Spurenfrei oder Bauchgefühl Zutatenklar-Inhalte übernehmen:
   `Sources/Models.swift`; dafür als Baustein ein allgemeiner Typ mit App-eigener Liste der Punkte.
 - **Abgleich auf dem Gerät:** Tabelle mit Stand und Ablaufdatum, Regeln mit drei Stufen, „nicht ganz lesbar heißt
   höchstens fraglich“, abgelaufene Tabelle gibt keine Entwarnung. Heute: `Lexicon.swift`, `Rules.swift`.
-- **Verlauf / Regal:** Liste aller Prüfungen nach Stufe, Merken, Suche, Kennzahlen, Export als Text, einzelnes
-  Ergebnis teilen. Heute: `ShelfView.swift` mit `ShelfExport`.
+- **Verlauf / Regal:** Liste aller Prüfungen nach Zustand (passt, fraglich, nicht vollständig gelesen, passt nicht;
+  `CheckStatus` in `Rules.swift`), Packungsbild, Merken, Suche, Kennzahlen, Export als Text, einzelnes Ergebnis als
+  Bildkarte oder Text teilen (`ShareCard`), Einkaufsliste aus gemerkten Produkten (`ShoppingListView`), schon
+  geprüftes Produkt am Namen wiedererkennen (`ScanResultScreen.earlier`). Heute: `ShelfView.swift` mit `ShelfExport`.
 - **Herstellerfrage:** fertige Frage aus den offenen Punkten, Erinnerung nach 7 Tagen, Antwort eintragen und neu
   abgleichen. Heute: `MakerQuestion` in `Rules.swift`, `AskMakerSheet`.
-- **Nachfragen zum Ergebnis** (noch nicht gebaut): Frage zu einer Zutat, nur Zutatentext und Frage werden gesendet,
+- **Nachfragen zum Ergebnis** (gebaut, Rezept `halal-frage`, echte Antworten noch ungetestet): Frage zu einer Zutat, nur Zutatentext und Frage werden gesendet,
   nie das Profil, ändert die Stufe nicht.
 Vorgehen: Erst nach Wiederwert, Rotstift und GainPlate; dann die Teile ohne App-Texte und ohne App-Tabelle schneiden
 und als Vorschlag an den Kern-Strang geben (Kern ändern nur dort).

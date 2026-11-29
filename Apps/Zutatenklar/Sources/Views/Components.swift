@@ -53,18 +53,25 @@ struct StatusMark: View {
     }
 }
 
-/// Kleiner Punkt je Ernährungsweise (Lexikon-Liste): Buchstabe + Farbe + Zeichen.
+/// Einstufung je Ernährungsweise (Lexikon-Liste): Zeichen + ausgeschriebenes Wort + Farbe, nie nur ein Buchstabe.
 struct DietDot: View {
     @Environment(\.theme) private var theme
     let diet: Diet
     let verdict: Verdict
+    var showsDiet = false
 
     var body: some View {
-        HStack(spacing: 3) {
-            Image(systemName: verdict.symbol).font(.caption2)
-            Text(diet.shortTitle).font(theme.font(.caption2, weight: .semibold))
+        Label {
+            Text(showsDiet ? "\(diet.title): \(verdict.word)" : verdict.word)
+        } icon: {
+            Image(systemName: verdict.symbol)
         }
+        .font(theme.font(.caption, weight: .semibold))
         .foregroundStyle(verdict.color)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 2)
+        .background(verdict.color.opacity(0.12), in: Capsule())
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(diet.title): \(verdict.word)")
     }
 }
