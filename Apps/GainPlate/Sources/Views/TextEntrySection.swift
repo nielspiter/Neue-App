@@ -69,8 +69,13 @@ struct TextEntrySection: View {
     private func resultRow(_ r: MealAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(r.mealName).font(theme.font(.headline, weight: .semibold))
-            Text("\(r.total.kcal.whole) kcal · \(r.total.protein.whole) g \(T("macro.proteinShort"))")
-                .font(.subheadline.monospacedDigit())
+            // Gleiche Spanne und Stufe wie nach einem Foto; ins Tagebuch geht sie mit (Lehre 1 der Prüfungen).
+            let span = MealEstimate.span(for: r)
+            Text("\(T("kcal.span", span.low.whole, span.high.whole)) · \(r.total.protein.whole) g \(T("macro.proteinShort"))")
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+            ConfidenceBadge(span.shown, reason: r.confidenceReason.isEmpty ? nil : r.confidenceReason)
+            Label(T("origin.text", span.shown.title), systemImage: "sparkles")
+                .font(.caption).foregroundStyle(.secondary)
             if !r.items.isEmpty {
                 Text(r.items.map { "\($0.name) (\($0.grams.whole) g)" }.joined(separator: ", "))
                     .font(.caption).foregroundStyle(.secondary)

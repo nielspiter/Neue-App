@@ -15,7 +15,15 @@
 1b-alter -shotStage 0 -shotQuestion 3
 3g-suche -shotStage 2 -seedDemo YES -showQuickAdd YES -foodSearch Skyr
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9a-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9b-verlauf-gross -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9c-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9d-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9e-begruessung-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab today
+8b-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab diary
+8c-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+8d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
 2b-hilfe -shotStage 1 -seedDemo YES -seedED YES -scrollTo safety

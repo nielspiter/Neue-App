@@ -477,3 +477,16 @@ wäre schöner, aber nicht ehrlich. Enger wird es über die Fett-Frage, „Stimm
 **Nachtrag 07:45 UTC:** Bei breiter Spanne (oben fast doppelt so hoch wie unten) steht jetzt sichtbar unter der Sicherheitsstufe,
 welcher Wert ins Tagebuch kommt und wie es genauer wird (Fett-Frage, „Etwas stimmt nicht?“, Suche). Die Stoppuhr-Messung des
 KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
+
+## Lehren aus den Astra-Urteilen zu Wiederwert und Rotstift (29.11., vor der Astra-Runde GainPlate)
+
+| Lehre | Stand GainPlate nach diesem Bau | Beleg |
+|---|---|---|
+| 1. Unsicheres bleibt überall unsicher | Jede KI-Schätzung (Foto und Text) speichert ihre Spanne; Tagebuch, „Heute“, Tageszeit-Summen, „Oft gegessen“, Mahlzeit-Ansicht und Tabelle zeigen sie bzw. „≈“. Ziel gilt nur als erreicht, wenn das untere Ende reicht, sonst „wahrscheinlich erreicht“. Eigene Kalorienzahl = „von dir bestätigt“, dann ohne Spanne. Die Text-Schätzung zeigte vorher eine einzelne Zahl; jetzt gleiche Spanne und Stufe wie nach einem Foto. | 3-start, 4-verlauf, 3d-mahlzeiten, Tests `testPhotoEstimateKeepsItsRangeAndOrigin`, `testDayIsOnlyReachedWhenTheLowEndReaches`, `testExportCarriesRangeAndOrigin` |
+| 2. Herkunft jeder Zahl | Jede Mahlzeit trägt eine Herkunft: KI-Schätzung vom Foto/aus Text (mit Stufe), Packungswert (Open Food Facts), feste GainPlate-Liste, von dir eingetragen, von dir bestätigt. Sichtbar in jeder Zeile und in der Tabelle (Spalten „kcal von/bis“, „Herkunft“). | 4-verlauf, 3d-mahlzeiten |
+| 3. Begrüßung mit echtem Beispiel, kurzer Weg | Begrüßung zeigt Foto, Spanne mit Grund, „Ins Tagebuch mit Spanne“, Strichcode und Gratis-Zeile (`.showcase`); die Seite „So hilft dir GainPlate“ entfällt. Zustimmung mit „Nicht jetzt“ unverändert. **Offen:** Die Beispielwerte (750 kcal, mittel) stammen aus `DemoMeal.json`, nicht aus einem belegten KI-Lauf mit diesem Foto. | 1-fragebogen, 9e-begruessung-gross, 3b-zustimmung |
+| 4. Wiederkehr: Hauptaktion oben | „Heute“: zuerst nächster Schritt mit „Mahlzeit fotografieren“, dann „Oft gegessen“, danach Ring und Zahlen. Kamera der Leiste trägt das Wort „Foto“ (Leiste `.dock`, kein schwebender Knopf). | 3-start, 8-start-dunkel |
+| 5. Bezahlseite | Beide Tarife vor dem Kaufknopf (Kern). Beispielpreise erscheinen nur auf Bildschirmfotos (Simulator ohne Store); Prüfung bei großer Schrift neu. | 7-bezahlseite, 9d-bezahlseite-gross, 8d-bezahlseite-dunkel |
+| 6. Verlauf als Werkzeug | Tagebuch je Tag „X von Ziel kcal“, darunter erreicht / wahrscheinlich erreicht / „N kcal unter Ziel (P % geschafft)“, Eiweiß gegen Ziel und Spanne des Tages. | 4-verlauf, 9b-verlauf-gross |
+| 7. Systemschrift, Kontrast, nichts abgeschnitten | Kleine Texte und Bedienhinweise in Systemschrift (abgerundet nur Überschriften); Namen in „Oft gegessen“ und Mahlzeiten nicht mehr gekürzt; Kopfzeilen weichen bei großer Schrift auf zwei Zeilen aus. | 9a–9e (große Schrift), 8b–8d (dunkel) |
+| 8. Belegbilder | Neu: 9a–9e mit großer Schrift (XXXL), 8b–8d im Dunkelmodus. | docs/screenshots/GainPlate-* |

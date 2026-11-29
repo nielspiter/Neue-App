@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import GainPlate
 
@@ -283,5 +284,92 @@ final class GainPlanTests: XCTestCase {
         XCTAssertTrue(MealEstimate.isWide(low: mixedLow.low, high: mixedLow.high))
         let medium = MealEstimate.range(kcal: 750, confidence: .medium, mixedDish: false)
         XCTAssertFalse(MealEstimate.isWide(low: medium.low, high: medium.high))
+    }
+
+    // MARK: Ein unsicherer Wert bleibt überall unsicher (Lehre 1 und 2 der Prüfungen)
+
+    /// Behalten, solange der Test läuft: ohne Behälter verlieren eingefügte Einträge ihre Daten.
+    private var container: ModelContainer?
+
+    @MainActor
+    private func context() throws -> ModelContext {
+        let made = try ModelContainer(for: Meal.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container = made
+        return made.mainContext
+    }
+
+    @MainActor
+    func testPhotoEstimateKeepsItsRangeAndOrigin() throws {
+        let ctx = try context()
+        let meal = Meal(name: "Hähnchen", kcal: 750, protein: 72, confidence: "medium", origin: .photo, kcalLow: 560, kcalHigh: 940)
+        ctx.insert(meal)
+        XCTAssertTrue(meal.isEstimate)
+        XCTAssertEqual(meal.kcalSpan.low, 560)
+        XCTAssertEqual(meal.kcalSpan.high, 940)
+        XCTAssertTrue(meal.kcalText.contains("560"))
+        XCTAssertTrue(meal.kcalText.contains("940"))
+        XCTAssertTrue([meal].hasEstimates)
+        // Eigene Zahl = bestätigt: keine Spanne mehr, nirgends.
+        meal.confirmed = true
+        XCTAssertFalse(meal.isEstimate)
+        XCTAssertEqual(meal.kcalSpan.low, 750)
+        XCTAssertFalse([meal].hasEstimates)
+    }
+
+    @MainActor
+    func testFixedNumbersHaveNoRange() throws {
+        let ctx = try context()
+        let package = Meal(name: "Skyr", kcal: 260, protein: 24, confidence: "high", origin: .package)
+        let list = Meal(name: "Shake", kcal: 600, protein: 35)
+        ctx.insert(package); ctx.insert(list)
+        XCTAssertFalse(package.isEstimate)
+        XCTAssertEqual(list.origin, .list)
+        XCTAssertEqual([package, list].kcalSpan.low, 860)
+        XCTAssertEqual([package, list].kcalSpan.high, 860)
+    }
+
+    @MainActor
+    func testOlderEntriesWithoutOriginStillCountAsEstimates() throws {
+        let ctx = try context()
+        let text = Meal(name: "Brot", kcal: 400, protein: 12, confidence: "low")
+        ctx.insert(text)
+        XCTAssertEqual(text.origin, .text)
+        XCTAssertTrue(text.isEstimate)
+        let r = MealEstimate.range(kcal: 400, confidence: .low, mixedDish: false)
+        XCTAssertEqual(text.kcalSpan.low, r.low)
+        XCTAssertEqual(text.kcalSpan.high, r.high)
+    }
+
+    @MainActor
+    func testDayIsOnlyReachedWhenTheLowEndReaches() throws {
+        let ctx = try context()
+        let sure = Meal(name: "Liste", kcal: 2000, protein: 80, origin: .list)
+        let guess = Meal(name: "Foto", kcal: 800, protein: 40, confidence: "medium", origin: .photo, kcalLow: 600, kcalHigh: 1000)
+        ctx.insert(sure); ctx.insert(guess)
+        XCTAssertFalse(DayVerdict(meals: [sure, guess], kcalTarget: 2700).reached, "Mitte drüber, unteres Ende nicht: nur „wahrscheinlich“")
+        XCTAssertEqual(DayVerdict(meals: [sure, guess], kcalTarget: 2700).symbol, "checkmark.seal")
+        XCTAssertTrue(DayVerdict(meals: [sure, guess], kcalTarget: 2500).reached)
+        XCTAssertEqual(DayVerdict(meals: [sure], kcalTarget: 2500).symbol, "circle.dashed")
+    }
+
+    @MainActor
+    func testExportCarriesRangeAndOrigin() throws {
+        let ctx = try context()
+        let guess = Meal(name: "Foto", kcal: 750, protein: 72, confidence: "medium", origin: .photo, kcalLow: 560, kcalHigh: 940)
+        ctx.insert(guess)
+        let csv = DiaryExport.make(meals: [guess], weights: []).csv
+        let row = csv.split(separator: "\n")[1].split(separator: ";", omittingEmptySubsequences: false).map(String.init)
+        XCTAssertEqual(Array(row[3...5]), ["750", "560", "940"])
+        XCTAssertEqual(row.count, csv.split(separator: "\n")[0].split(separator: ";").count)
+    }
+
+    func testTextEstimateUsesSameRuleAsPhoto() {
+        let a = MealAnalysis(isFood: true, mealName: "Eintopf", items: [], total: Nutrients(kcal: 600, protein: 30, carbs: 50, fat: 20),
+                             confidence: "high", gainTip: "", note: "", mixedDish: true)
+        let span = MealEstimate.span(for: a)
+        let r = MealEstimate.range(kcal: 600, confidence: .high, mixedDish: true)
+        XCTAssertEqual(span.low, r.low)
+        XCTAssertEqual(span.high, r.high)
+        XCTAssertEqual(span.shown, .medium)
     }
 }

@@ -159,7 +159,7 @@ struct MealResultView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "drop.fill").foregroundStyle(theme.accent)
-                    Text(T("fat.question")).font(theme.font(.subheadline, weight: .semibold))
+                    Text(T("fat.question")).font(.system(.subheadline, weight: .semibold))
                 }
                 Text(analysis.hiddenFat == "likely" ? T("fat.hint.likely") : T("fat.hint"))
                     .font(.caption).foregroundStyle(.secondary)
@@ -171,7 +171,7 @@ struct MealResultView: View {
                             withAnimation(.snappy) { fat = option }
                         } label: {
                             VStack(spacing: 2) {
-                                Text(option.title).font(theme.font(.subheadline, weight: .semibold))
+                                Text(option.title).font(.system(.subheadline, weight: .semibold))
                                 Text(option == .none ? "±0" : "+\(option.extraKcal.whole)")
                                     .font(.caption2.monospacedDigit())
                                     .opacity(0.8)
@@ -203,7 +203,7 @@ struct MealResultView: View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(T("result.portion")).font(theme.font(.subheadline, weight: .semibold))
+                    Text(T("result.portion")).font(.system(.subheadline, weight: .semibold))
                     Spacer()
                     Text(portion.formatted(.percent.precision(.fractionLength(0))))
                         .font(.subheadline.monospacedDigit())
@@ -226,7 +226,7 @@ struct MealResultView: View {
                     .background(theme.gradient, in: Circle())
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("result.tip")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                    Text(analysis.gainTip).font(theme.font(.subheadline))
+                    Text(analysis.gainTip).font(.system(.subheadline))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -238,7 +238,7 @@ struct MealResultView: View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(T("result.items")).font(theme.font(.subheadline, weight: .semibold))
+                    Text(T("result.items")).font(.system(.subheadline, weight: .semibold))
                     Spacer()
                     Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
                 }
@@ -274,7 +274,7 @@ struct MealResultView: View {
                     } label: {
                         Label(T("correct.open"), systemImage: "pencil.and.list.clipboard")
                     }
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(theme.accent)
                 }
             }
@@ -334,7 +334,8 @@ struct MealResultView: View {
             kcal: kcal, protein: total.protein, carbs: total.carbs, fat: total.fat,
             confidence: shownConfidence.rawValue,
             photo: ImagePrep.thumbnailJPEG(image),
-            items: items
+            items: items,
+            origin: .photo, kcalLow: range.low, kcalHigh: range.high
         )
         context.insert(meal)
         try? context.save()

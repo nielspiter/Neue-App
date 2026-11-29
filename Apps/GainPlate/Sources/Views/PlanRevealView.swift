@@ -43,7 +43,7 @@ struct PlanRevealView: View {
                 ForEach([T("plan.building.1"), T("plan.building.2"), T("plan.building.3")], id: \.self) { line in
                     Label(line, systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.secondary)
-                        .font(theme.font(.subheadline))
+                        .font(.system(.subheadline))
                 }
             }
         }
@@ -62,7 +62,7 @@ struct PlanRevealView: View {
 
                 Card(padding: 20) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(T("plan.daily")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(T("plan.daily")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             CountUp(plan.kcalTarget, font: .system(size: 56, weight: .heavy, design: theme.fontDesign))
                                 .foregroundStyle(theme.gradient)
@@ -81,7 +81,7 @@ struct PlanRevealView: View {
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(T("plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(2)))))
-                            .font(theme.font(.subheadline, weight: .semibold))
+                            .font(.system(.subheadline, weight: .semibold))
                         Chart {
                             LineMark(x: .value("t", plan.startDate), y: .value("kg", plan.startWeight))
                             LineMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
@@ -138,7 +138,7 @@ struct SafetyCard: View {
                     .font(theme.font(.headline, weight: .bold))
                     .foregroundStyle(theme.accent)
                 Text(lowBMI ? T("safety.lowBMI") : T("safety.ed"))
-                    .font(theme.font(.subheadline))
+                    .font(.system(.subheadline))
                 Button(T("safety.help")) { showHelp = true }
                     .buttonStyle(.secondary)
             }
