@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Viking-ship-head-dragon-dog-closeup.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Viking-ship-head-dragon-dog-closeup.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Viking-ship-head-dragon-dog-closeup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 2.5"
+ },
+ "antwort": {
+  "assessable": false,
+  "teeth_visible": "none",
+  "photo": {
+   "lighting": "mixed",
+   "white_reference": "none",
+   "angle_ok": false,
+   "tip": "Bitte ein Foto mit deutlich sichtbaren oberen Frontzähnen machen."
+  },
+  "shade": {
+   "nearest": "A2",
+   "lighter_bound": "A2",
+   "darker_bound": "A2",
+   "tone": "neutral",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Auf dem Bild sind keine Zähne zu sehen."
+ }
+}

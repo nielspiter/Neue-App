@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Juan Gris - Moulin à café, tasse et verre sur une table - Google Art Project.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Juan_Gris_-_Moulin_%C3%A0_caf%C3%A9,_tasse_et_verre_sur_une_table_-_Google_Art_Project.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/39/Juan_Gris_-_Moulin_%C3%A0_caf%C3%A9%2C_tasse_et_verre_sur_une_table_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "assessable": false,
+  "teeth_visible": "none",
+  "photo": {
+   "lighting": "daylight",
+   "white_reference": "none",
+   "angle_ok": false,
+   "tip": "Bitte ein Foto mit deutlich sichtbaren oberen Frontzähnen hochladen."
+  },
+  "shade": {
+   "nearest": "A2",
+   "lighter_bound": "A2",
+   "darker_bound": "A2",
+   "tone": "neutral",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Auf dem Bild sind keine Zähne zu sehen, daher ist keine Schattenschätzung möglich."
+ }
+}
