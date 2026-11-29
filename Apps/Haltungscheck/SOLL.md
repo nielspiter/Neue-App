@@ -104,6 +104,21 @@ hinaus, P1/V2); Rückfrage zum Ergebnis (Feld `answer`, Nr. 32); letztes Foto de
 **Noch offen:** Direktvergleich mit ChatGPT an zehn
 Fotos (Nr. 24) über den Test-Strang; Video-Standbild an die KI (P1).
 
+## 1f. Keine Scheinzahlen (Messlatte Nr. 38, Stand 2026-11-29)
+
+Gradzahlen nur, wenn das iPhone sie aus erkannten Gelenkpunkten gerechnet hat, gerundet als Spanne mit „etwa“ und
+Herkunft („Vom iPhone aus Gelenkpunkten gerechnet“), auch in Verlauf, Teilen und Export. Gradschätzungen der KI werden
+nie als Zahl gezeigt, die KI schreibt keine Gradzahlen in Texte. Vergleiche über die Zeit nur zwischen Aufnahmen gleicher
+Herkunft (Foto mit Foto, Video mit Video). Nicht sicher gesehene Fehlerbilder tragen überall „bitte neu prüfen“.
+Test: `testDegreesOnlyFromJointPointsWithOrigin`, `testTwoConfidenceWords`, `testUncertainFaultStaysUncertainEverywhere`.
+
+## 1e. Folgeansichten (Messlatte Nr. 37)
+
+Ein unsicheres Fehlerbild (KI-Sicherheit „low“) heißt überall „(unsicher)“: Ergebnis (Sicherheitsstufe je Karte), Teilen,
+Export-Tabelle. Unbrauchbare Fotos werden nie gespeichert und zählen nirgends. Verlauf, Statistik und Abzeichen zählen
+dieselbe Grundmenge (`TechniqueCheck.codes`, höchstens drei Fehlerbilder). Fester Testfall:
+`testUncertainFaultStaysUncertainEverywhere`. Offen: die Zahl im Verlauf zählt unsichere Fehlerbilder mit, ohne sie zu kennzeichnen.
+
 ## 2. Die drei stärksten Konkurrenten
 
 | App | Größte Stärke | Größte Schwäche |
@@ -231,3 +246,4 @@ Blickwinkel, Sicherheitsstufe heißt „Klare / Mittlere / Unklare Sicht“ stat
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
 | 1 | 2026-11-28 | 80 | Bauvorgabe umgesetzt: keine Punkte für die Person, Winkel als Bereich, höchstens drei Fehlerbilder mit Sicherheitsstufe, „Das zuerst ändern“, Erinnerung in einer Woche, beurteilter Moment, Skizze je Übung, beide Wege auf der Startseite, Startbild im Video, Fragebogen von neun auf fünf Schritte |
+| Urteil 1 | 2026-11-29 | wartet auf Gegenprüfung | Urteil Runde 1 (Claude statt Astra, Abschnitt E) umgesetzt, ohne KI-Lauf: Gradzahlen nur aus Gelenkpunkten des iPhones mit Herkunft (Ergebnis, Verlauf, Teilen, Export, mit Test); „Nicht beurteilbar“ als eigenes Ergebnis (schräger Winkel, Körper angeschnitten, weite Kleidung, unklare Sicht, zu dunkel) mit „So fotografierst du es neu“, zählt nicht als Aufnahme; nie ein grünes Gesamturteil, sondern „In diesem Moment nichts Auffälliges gesehen“, Schmerz-Hinweis im Ergebnis; eigenes Foto unter der Figur umschaltbar; ein Aufnahme-Knopf auf „Training“, klassische Leiste mit Wörtern ohne schwebenden Knopf; Ergebnis mit zwei Aktionen, Rest im Menü oben; Verlauf als Säulen mit Achse, „Behoben“ groß; zwei Stufen „Sicher gesehen“ / „Bitte neu prüfen“; Umriss in der Kamera, eigener Selbstauslöser (10 s, Ton) für Foto und Video; Plan-Seite mit erstem Schritt und Knopf „Erste Übung aufnehmen“, Beispieldaten im laufenden Plan |

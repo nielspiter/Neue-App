@@ -11,17 +11,21 @@ extension AngleStatus {
     }
 }
 
-/// Foto mit erkanntem Skelett und Winkel-Beschriftungen an den Gelenken.
+/// Eigenes Foto mit erkanntem Skelett und Winkel-Beschriftungen an den Gelenken.
+/// `showsPhoto = false`: nur die Figur auf ruhigem Grund (gleiche Größe, damit nichts springt).
 struct PoseOverlayImage: View {
     @Environment(\.theme) private var theme
     let image: UIImage
     let pose: BodyPose?
     let results: [AngleResult]
+    var showsPhoto = true
 
     var body: some View {
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
+            .opacity(showsPhoto ? 1 : 0)
+            .background(Color(white: 0.12))
             .overlay {
                 GeometryReader { geo in
                     if let pose {
@@ -157,7 +161,10 @@ struct FaultCard: View {
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 4) {
                         SeverityTag(severity: fault.severity)
-                        Text(confidenceText).font(.caption2).foregroundStyle(.secondary)
+                        Label(fault.isSure ? T("fault.conf.high") : T("fault.conf.check"),
+                              systemImage: fault.isSure ? "eye.fill" : "arrow.clockwise")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(fault.isSure ? Color.secondary : Color.orange)
                     }
                 }
                 if !fault.cue.isEmpty {
@@ -191,13 +198,6 @@ struct FaultCard: View {
         }
     }
 
-    private var confidenceText: String {
-        switch fault.confidence {
-        case "high": return T("fault.conf.high")
-        case "low": return T("fault.conf.low")
-        default: return T("fault.conf.medium")
-        }
-    }
 }
 
 struct SeverityTag: View {
@@ -237,9 +237,10 @@ struct FaultCountBadge: View {
 
     var body: some View {
         ZStack {
-            Circle().fill((count == 0 ? Color.green : theme.accent).opacity(0.14))
+            // Null Fehlerbilder ist kein grünes „alles gut“: nur „nichts Auffälliges gesehen“ (neutral).
+            Circle().fill((count == 0 ? Color.secondary : theme.accent).opacity(0.14))
             if count == 0 {
-                Image(systemName: "checkmark").font(.system(size: size * 0.38, weight: .bold)).foregroundStyle(.green)
+                Image(systemName: "eye").font(.system(size: size * 0.36, weight: .semibold)).foregroundStyle(.secondary)
             } else {
                 Text("\(count)").font(.system(size: size * 0.4, weight: .bold, design: theme.fontDesign).monospacedDigit())
                     .foregroundStyle(theme.accent)
@@ -273,6 +274,17 @@ struct PainCard: View {
     }
 }
 
+/// Kurzer, immer sichtbarer Hinweis bei Schmerzen.
+struct PainLine: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Label(T("pain.line"), systemImage: "hand.raised.fill")
+            .font(theme.font(.footnote, weight: .semibold))
+            .foregroundStyle(.red)
+    }
+}
+
 /// Kurze Anleitung, wie das Handy aufgestellt wird: seitlich, auf Hüfthöhe, ganzer Körper im Bild.
 struct SetupGuide: View {
     @Environment(\.theme) private var theme
@@ -296,6 +308,7 @@ struct SetupGuide: View {
             step("1.circle.fill", T("setup.1"))
             step("2.circle.fill", T("setup.2"))
             step("3.circle.fill", exercise?.checkpoint ?? T("setup.3"))
+            step("timer", T("setup.timer"))
         }
     }
 

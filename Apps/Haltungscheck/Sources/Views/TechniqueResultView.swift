@@ -32,6 +32,8 @@ struct TechniqueResultView: View {
     @State private var draftQuestion = ""
     /// Fehlerbilder der vorherigen Foto-Aufnahme, beim Öffnen festgehalten (nach dem Speichern wäre es sonst diese).
     @State private var previousFaults: Int?
+    /// Eigenes Foto unter der Strichfigur zeigen (umschaltbar: nur Figur).
+    @State private var showsPhoto = true
 
     private var exercise: Exercise { Exercise(rawValue: analysis.exercise) ?? chosen }
     private var results: [AngleResult] {
@@ -44,8 +46,10 @@ struct TechniqueResultView: View {
 
     var body: some View {
         ZStack {
-            if analysis.isUsable {
+            if analysis.countsAsCheck {
                 content
+            } else if let reason = analysis.notJudgeableReason {
+                notJudgeable(reason)
             } else {
                 unusable
             }
@@ -64,6 +68,70 @@ struct TechniqueResultView: View {
             }
             detecting = false
         }
+    }
+
+    // MARK: Nicht beurteilbar
+
+    /// Eigenes Ergebnis: keine Fehler, keine Haken, sondern wie man es neu fotografiert (Urteil Runde 1, Nr. 2).
+    private func notJudgeable(_ reason: String) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top, spacing: 14) {
+                    Image(uiImage: images[0]).resizable().scaledToFill()
+                        .frame(width: 96, height: 128)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label(T("notjudge.title"), systemImage: "questionmark.circle.fill")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.orange)
+                        Text(localized("notjudge.\(reason)")).font(theme.heading(.title3))
+                        Text(T("result.notCounted")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.top, 20)
+                SectionHeader(T("notjudge.how"))
+                Card {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Spacer()
+                            PoseSketch(pose: DemoArt.pose(for: exercise)).frame(width: 96, height: 128)
+                            Spacer()
+                        }
+                        ForEach(Array(retakeTips(reason).enumerated()), id: \.offset) { index, tip in
+                            Label {
+                                Text(tip).font(theme.font(.subheadline))
+                            } icon: {
+                                Image(systemName: "\(index + 1).circle.fill").foregroundStyle(theme.accent)
+                            }
+                        }
+                    }
+                }
+                if !analysis.safetyNote.isEmpty {
+                    Text(analysis.safetyNote).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                PainLine()
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 8) {
+                Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
+                Button(T("common.close"), action: onDone).buttonStyle(.secondary)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
+            .background(.bar)
+        }
+    }
+
+    /// Erst der Tipp zum Grund, dann die zwei Grundregeln (seitlich, ganzer Körper), dann Selbstauslöser.
+    private func retakeTips(_ reason: String) -> [String] {
+        var tips = [localized("notjudge.\(reason).tip")]
+        if reason != "wrong_angle" { tips.append(T("notjudge.tip.side")) }
+        if reason != "body_cut_off" { tips.append(T("notjudge.tip.whole")) }
+        tips.append(T("notjudge.tip.timer"))
+        return tips
     }
 
     // MARK: Unbrauchbares Foto
@@ -107,7 +175,13 @@ struct TechniqueResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                topBar
                 photo
+                if !results.isEmpty {
+                    Label(T("angle.origin"), systemImage: "iphone")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if exercise == .squat, let depth = TechniqueMath.squatDepth(knee: results.first { $0.joint == .knee }?.degrees) {
                     DepthLine(depth: depth)
                 }
@@ -139,9 +213,9 @@ struct TechniqueResultView: View {
                     }
                 } else if analysis.sortedFaults.isEmpty {
                     Card {
-                        Label(T("result.noFaults"), systemImage: "checkmark.seal.fill")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .foregroundStyle(.green)
+                        Label(T("result.noFaults"), systemImage: "eye")
+                            .font(theme.font(.subheadline))
+                            .foregroundStyle(.secondary)
                     }
                 }
                 askCard
@@ -178,20 +252,74 @@ struct TechniqueResultView: View {
         return hits.total > 0 ? T("result.hits", hits.inside, hits.total) : nil
     }
 
-    private var photo: some View {
-        ZStack {
-            if let shownImage {
-                PoseOverlayImage(image: shownImage, pose: detection?.pose, results: results)
-            } else {
-                Color.secondary.opacity(0.1).frame(height: 320)
+    /// Übung links, alles Weitere (Teilen, andere Übung, Erinnerung, Schließen) im Menü rechts.
+    private var topBar: some View {
+        HStack {
+            Label(exercise.title, systemImage: exercise.symbol)
+                .font(theme.font(.headline))
+                .foregroundStyle(theme.accent)
+            Spacer()
+            Menu {
+                ShareLink(item: ExportFile.summary(exercise: exercise, analysis: analysis, hits: TechniqueMath.hits(results))) {
+                    Label(T("result.share"), systemImage: "square.and.arrow.up")
+                }
+                if let onOtherExercise {
+                    Button(action: onOtherExercise) {
+                        Label(T("result.otherExercise.change"), systemImage: "arrow.triangle.swap")
+                    }
+                }
+                if !analysis.painFlag {
+                    Button {
+                        Task { await scheduleRecheck() }
+                    } label: {
+                        Label(reminderSet ? T("result.remind.set") : T("result.remind"), systemImage: "bell")
+                    }
+                    .disabled(reminderSet)
+                }
+                Button(role: saved ? nil : .destructive, action: onDone) {
+                    Label(saved ? T("common.done") : T("result.closeWithoutSave"), systemImage: "xmark")
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .font(.title2)
+                    .foregroundStyle(theme.accent)
+                    .frame(width: 44, height: 44)
             }
-            if detecting {
-                ProgressView().tint(.white)
+            .accessibilityLabel(T("result.more.menu"))
+        }
+        .padding(.top, 8)
+    }
+
+    private var photo: some View {
+        ZStack(alignment: .topLeading) {
+            ZStack {
+                if let shownImage {
+                    PoseOverlayImage(image: shownImage, pose: detection?.pose, results: results, showsPhoto: showsPhoto)
+                } else {
+                    Color.secondary.opacity(0.1).frame(height: 320)
+                }
+                if detecting {
+                    ProgressView().tint(.white)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: 380)
+            if shownImage != nil, detection?.pose != nil {
+                Button {
+                    Haptics.tick()
+                    withAnimation(.easeInOut(duration: 0.2)) { showsPhoto.toggle() }
+                } label: {
+                    Label(showsPhoto ? T("result.figureOnly") : T("result.withPhoto"),
+                          systemImage: showsPhoto ? "figure.stand" : "photo")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(.black.opacity(0.55), in: Capsule())
+                }
+                .padding(10)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: 380)
         .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-        .padding(.top, 12)
     }
 
     /// Rückfrage zum Ergebnis, z. B. „Warum ist das ein Problem?“. Dieselben Fotos, keine weitere Gratis-Auswertung.
@@ -248,11 +376,12 @@ struct TechniqueResultView: View {
             HStack(alignment: .top, spacing: 16) {
                 FaultCountBadge(count: analysis.sortedFaults.count, size: 64)
                 VStack(alignment: .leading, spacing: 6) {
-                    Label(exercise.title, systemImage: exercise.symbol)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(theme.accent)
+                    // Nie ein grünes Gesamturteil aus einem Foto: höchstens „in diesem Moment nichts Auffälliges“.
                     Text(analysis.sortedFaults.isEmpty ? T("result.clean") : T("result.toImprove", analysis.sortedFaults.count))
                         .font(theme.heading(.title2))
+                    if analysis.sortedFaults.isEmpty {
+                        Text(T("result.clean.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    }
                     if !analysis.summary.isEmpty {
                         Text(analysis.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     }
@@ -272,6 +401,7 @@ struct TechniqueResultView: View {
                             }
                         }
                     }
+                    if !analysis.painFlag { PainLine() }
                 }
             }
         }
@@ -289,12 +419,9 @@ struct TechniqueResultView: View {
         }
     }
 
+    /// Zwei klare Stufen: „Sicher gesehen“ oder „Bitte neu prüfen“.
     private var confidenceText: String {
-        switch analysis.confidence {
-        case "high": return T("confidence.high")
-        case "low": return T("confidence.low")
-        default: return T("confidence.medium")
-        }
+        analysis.confidence == "high" ? T("confidence.high") : T("confidence.check")
     }
 
     private var cueCard: some View {
@@ -320,38 +447,15 @@ struct TechniqueResultView: View {
         .background(theme.gradient, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
     }
 
+    /// Zwei Aktionen: Speichern (danach Fertig) und Neues Foto. Alles Weitere steht im Menü oben.
     private var actions: some View {
         VStack(spacing: 8) {
-            if analysis.isUsable {
-                Button(saved ? T("result.saved") : T("result.save"), action: save)
-                    .buttonStyle(.primary)
-                    .disabled(saved)
-                if saved, !analysis.painFlag {
-                    Button {
-                        Task { await scheduleRecheck() }
-                    } label: {
-                        Label(reminderSet ? T("result.remind.set") : T("result.remind"),
-                              systemImage: reminderSet ? "bell.badge.fill" : "bell")
-                    }
-                    .buttonStyle(.secondary)
-                    .disabled(reminderSet)
-                }
+            if saved {
+                Button(T("common.done"), action: onDone).buttonStyle(.primary)
+            } else {
+                Button(T("result.save"), action: save).buttonStyle(.primary)
             }
-            HStack(spacing: 18) {
-                if analysis.isUsable {
-                    ShareLink(item: ExportFile.summary(exercise: exercise, analysis: analysis)) {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .accessibilityLabel(T("result.share"))
-                }
-                if let onOtherExercise {
-                    Button(T("result.otherExercise.change"), action: onOtherExercise)
-                }
-                Button(T("result.retake"), action: onRetake)
-                Button(saved ? T("common.done") : T("common.close"), action: onDone)
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.secondary)
+            Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 10)

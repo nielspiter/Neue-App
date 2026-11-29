@@ -66,10 +66,19 @@ struct PlanRevealView: View {
                 }
                 .padding(.top, 28)
 
-                HStack(spacing: 10) {
-                    StatTile(value: "\(plan.exercises.count)", label: T("plan.exercises"), systemImage: "figure.strengthtraining.functional")
-                    StatTile(value: "\(plan.weeklyDrillGoal)×", label: T("plan.drills"), systemImage: "repeat")
-                    StatTile(value: "\(TechniquePlan.blockWeeks)", label: T("plan.weeks"), systemImage: "calendar")
+                // Gleich der erste Schritt statt Zahlen-Kacheln (Urteil Runde 1, Plan-Seite).
+                if let first = plan.exercises.first {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label(T("plan.first.step"), systemImage: "1.circle.fill")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(theme.onAccent.opacity(0.9))
+                        Text(T("plan.first.title", first.title)).font(theme.heading(.title2)).foregroundStyle(theme.onAccent)
+                        Text(first.checkpoint).font(theme.font(.subheadline)).foregroundStyle(theme.onAccent.opacity(0.9))
+                        Text(T("plan.first.week", plan.weeklyDrillGoal)).font(theme.font(.footnote)).foregroundStyle(theme.onAccent.opacity(0.85))
+                    }
+                    .padding(18)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(theme.gradient, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                 }
 
                 Card {
@@ -102,11 +111,21 @@ struct PlanRevealView: View {
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) {
-            Button(T("plan.cta"), action: onContinue)
+            Button(T("plan.cta")) {
+                // Nach dem Plan direkt die Aufnahme der ersten Übung öffnen.
+                FirstCheck.pending = true
+                onContinue()
+            }
                 .buttonStyle(.primary)
                 .padding(.horizontal, 22)
                 .padding(.vertical, 10)
                 .background(.bar)
         }
     }
+}
+
+/// Merkt sich, dass nach dem Plan gleich die erste Aufnahme starten soll.
+@MainActor
+enum FirstCheck {
+    static var pending = false
 }
