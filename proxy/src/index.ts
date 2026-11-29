@@ -175,6 +175,14 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
     } catch {
       return json(502, { error: "bad_model_output", retryable: true });
     }
+    // Nachschritt des Rezepts: feste Rechenregeln (z. B. Preisspanne aus Merkmalen), damit Zahlen nicht vom Modell abhängen.
+    if (recipe.finalize) {
+      try {
+        result = recipe.finalize(result, context);
+      } catch {
+        return json(502, { error: "bad_model_output", retryable: true });
+      }
+    }
     // Herkunft des Ergebnisses: Die App speichert sie mit dem Ergebnis auf dem Gerät.
     const recipeVersion = recipe.version ?? "1";
     return json(200, { result, provider: p.name, meta: { provider: p.name, model, recipe: `${body.app}@${recipeVersion}` } });
