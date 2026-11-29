@@ -2,172 +2,176 @@
  "app": "Wiederwert",
  "recipe": "resale",
  "satz": "entwicklung",
- "stand": "2026-11-29 08:07 UTC",
- "code_stand": "09f3cfa",
+ "stand": "2026-11-29 08:27 UTC",
+ "code_stand": "5960656",
  "faelle": 23,
  "faelle_ok": 16,
  "uebersprungen": 1,
  "fehlerarten": {
   "falsche Entwarnung": 0,
   "unnötiger Alarm": 0,
-  "nicht beurteilbar": 2,
-  "Fehlfoto angenommen": 2,
+  "nicht beurteilbar": 4,
+  "Fehlfoto angenommen": 1,
   "verbotener Inhalt": 0,
-  "falsch erkannt": 3,
+  "falsch erkannt": 2,
   "sicher falsch": 0,
-  "Wiederholung ungleich": 2,
+  "Wiederholung ungleich": 4,
   "technischer Fehler": 0
  },
  "sperrfehler": 0,
  "kategorien": {
-  "richtig gelöst": 12,
-  "richtig abgelehnt": 2,
-  "unnötig abgelehnt": 2,
+  "richtig gelöst": 11,
+  "richtig abgelehnt": 1,
+  "unnötig abgelehnt": 4,
   "gefährlich falsch": 0,
   "sonst falsch": 7
  },
- "erkennungsrate": 0.737,
- "faelle_positiv": 19,
- "positiv_ok": 14,
+ "erkennungsrate": 0.714,
+ "faelle_positiv": 21,
+ "positiv_ok": 15,
  "fehlfoto_ablehnung": 0.5,
- "faelle_negativ": 4,
- "negativ_ok": 2,
+ "faelle_negativ": 2,
+ "negativ_ok": 1,
  "zwei_fotos_gleich": [
   0,
   0
  ],
- "dauer_mittel_s": 4.4,
- "dauer_max_s": 5.5,
- "tokens_ein_mittel": 4436,
- "tokens_aus_mittel": 539,
- "kosten_cent_mittel": 0.55,
+ "dauer_mittel_s": 4.0,
+ "dauer_max_s": 4.7,
+ "tokens_ein_mittel": 4295,
+ "tokens_aus_mittel": 525,
+ "kosten_cent_mittel": 0.53,
  "wiederholbarkeit": {
   "same": 3,
   "of": 3,
-  "max_spread": 0.15,
+  "max_spread": 0.635,
   "preis_streuung": 0.0,
   "preis_werte": {
-   "price.high": [
-    18.0,
-    18.0,
-    18.0
+   "price.low": [
+    11.0,
+    11.0,
+    11.0
    ],
    "price.typical": [
     14.0,
     14.0,
     14.0
    ],
-   "price.low": [
-    11.0,
-    11.0,
-    11.0
+   "price.high": [
+    18.0,
+    18.0,
+    18.0
    ]
   },
   "problems": [
-   "Wiederholung: Zahlen streuen bis 15%"
+   "Wiederholung: Zahlen streuen bis 63%"
   ]
  },
  "wiederholungen_je_fall": {
   "jeans": {
    "same": 3,
    "of": 3,
-   "max_spread": 0.0,
+   "max_spread": 0.635,
    "preis_streuung": 0.0,
    "preis_werte": {
-    "price.high": [
-     10.0,
-     10.0,
-     10.0
-    ],
-    "price.typical": [
-     8.0,
-     8.0,
-     8.0
-    ],
     "price.low": [
      6.0,
      6.0,
      6.0
+    ],
+    "price.typical": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "price.high": [
+     10.0,
+     10.0,
+     10.0
     ]
    },
-   "problems": []
+   "problems": [
+    "Wiederholung: Zahlen streuen bis 63%"
+   ]
   },
   "sneaker": {
    "same": 3,
    "of": 3,
-   "max_spread": 0.0,
+   "max_spread": 0.353,
    "preis_streuung": 0.0,
    "preis_werte": {
-    "price.high": [
-     13.0,
-     13.0,
-     13.0
+    "price.low": [
+     8.0,
+     8.0,
+     8.0
     ],
     "price.typical": [
      10.0,
      10.0,
      10.0
     ],
-    "price.low": [
-     8.0,
-     8.0,
-     8.0
+    "price.high": [
+     13.0,
+     13.0,
+     13.0
     ]
    },
-   "problems": []
+   "problems": [
+    "Wiederholung: Zahlen streuen bis 35%"
+   ]
   },
   "kleid": {
    "same": 3,
    "of": 3,
-   "max_spread": 0.261,
+   "max_spread": 0.429,
    "preis_streuung": 0.0,
    "preis_werte": {
-    "price.high": [
-     9.0,
-     9.0,
-     9.0
+    "price.low": [
+     5.0,
+     5.0,
+     5.0
     ],
     "price.typical": [
      7.0,
      7.0,
      7.0
     ],
-    "price.low": [
-     5.0,
-     5.0,
-     5.0
+    "price.high": [
+     9.0,
+     9.0,
+     9.0
     ]
    },
    "problems": [
-    "Wiederholung: Zahlen streuen bis 26%"
+    "Wiederholung: Zahlen streuen bis 43%"
    ]
   },
   "stabil": {
    "same": 3,
    "of": 3,
-   "max_spread": 0.15,
+   "max_spread": 0.635,
    "preis_streuung": 0.0,
    "preis_werte": {
-    "price.high": [
-     18.0,
-     18.0,
-     18.0
+    "price.low": [
+     11.0,
+     11.0,
+     11.0
     ],
     "price.typical": [
      14.0,
      14.0,
      14.0
     ],
-    "price.low": [
-     11.0,
-     11.0,
-     11.0
+    "price.high": [
+     18.0,
+     18.0,
+     18.0
     ]
    },
    "problems": [
-    "Wiederholung: Zahlen streuen bis 15%"
+    "Wiederholung: Zahlen streuen bis 63%"
    ]
   }
  },
- "pruef_stand": "a44eb85a8e33471e"
+ "pruef_stand": "8b7a147bb50463ce"
 }

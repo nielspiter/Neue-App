@@ -8,20 +8,18 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Kleidungsstück mit Pferde-Motiv",
+   "title": "Pferde-Pullover",
    "brand": "",
-   "category": "Kleidungsstück",
+   "category": "Pullover",
    "size": "",
    "color": "Rot",
    "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "low",
-  "item_group": "other",
+  "item_group": "knitwear",
   "price_class": "no_name",
-  "brand_clues": [
-   "Applikation mit Pferdemotiv"
-  ],
+  "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
   "close_up": true,
@@ -29,9 +27,9 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichtes Kleidungsstück mit Pferde-Motiv ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; das Motiv ist nett, aber ohne Label kaum wertsteigernd.",
+  "price_reason": "Ein unmarkierter Pullover mit Pferde-Motiv erzielt gebraucht meist nur einen kleinen Betrag; ohne Marke und ohne Größenangabe ist die Nachfrage begrenzt.",
   "evidence": {
-   "kind": "Detailaufnahme von Stoff und Motiv",
+   "kind": "Motiv und Stoffausschnitt",
    "brand": "",
    "size": "",
    "material": ""
@@ -39,58 +37,59 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Nur eine Detailaufnahme; der Gesamtzustand ist nicht sicher beurteilbar."
+   "summary": "Nur ein Detailfoto sichtbar; der Zustand wirkt insgesamt gebraucht, aber ohne klar erkennbare Schäden."
   },
   "price": {
    "low": 5,
-   "typical": 10,
-   "high": 15,
+   "typical": 7,
+   "high": 9,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 5,
-    "typical": 10,
-    "high": 15,
+    "typical": 7,
+    "high": 9,
     "sell_days": 14,
-    "note": "Passt gut zu Modekäufern, wenn das Motiv gesucht ist."
+    "note": "Passt gut zu Vinted, weil Motivkleidung dort oft gesucht wird."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 3,
-    "typical": 8,
-    "high": 12,
+    "low": 4,
+    "typical": 6,
+    "high": 8,
     "sell_days": 21,
-    "note": "Lokal eher günstig, besonders ohne Markenhinweis."
+    "note": "Lokal eher günstiger, besonders ohne Marke und Größe."
    },
    {
     "marketplace": "ebay",
     "low": 5,
-    "typical": 10,
-    "high": 15,
+    "typical": 7,
+    "high": 9,
     "sell_days": 30,
-    "note": "Nur sinnvoll, wenn das Motiv sammelbar oder vintage wirkt."
+    "note": "Eher nur interessant, wenn das Motiv speziell oder vintage wirkt."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Kleidungsstück mit Pferde-Motiv",
-   "description": "Kleidungsstück mit auffälligem Pferde-Motiv. Der genaue Typ ist auf dem Foto nicht sicher erkennbar, daher bitte die Detailaufnahme beachten. Zustand siehe Foto, keine weiteren Angaben möglich. Privatverkauf.",
+   "title": "Pferde-Pullover rot",
+   "description": "Pullover mit großem Pferde-Motiv auf der Vorderseite. Der Zustand ist gebraucht, sichtbare Schäden sind auf dem Foto nicht erkennbar. Privatverkauf.",
    "hashtags": [
-    "pferdemotiv",
+    "Pferde",
+    "Motivpullover",
+    "Pullover",
     "rot",
-    "vintage",
-    "applikation"
+    "Vintage"
    ]
   },
   "tips": [
-   "Ein Foto vom ganzen Teil erhöht die Chance auf einen besseren Preis.",
-   "Das Motiv und eventuelle Etiketten separat gut fotografieren.",
-   "Sauber und glatt fotografiert wirkt es deutlich attraktiver."
+   "Ein Foto vom gesamten Pullover und vom Etikett ergänzt die Anzeige deutlich.",
+   "Vor dem Einstellen waschen und glatt fotografieren.",
+   "Mit genauer Größenangabe lässt er sich schneller verkaufen."
   ],
-  "search_query": "Pferde Motiv Kleidungsstück",
-  "note": "Nur eine Detailaufnahme; der genaue Kleidungs-Typ ist nicht erkennbar.",
-  "price_source": "model"
+  "search_query": "Pferde Pullover",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar.",
+  "price_source": "table"
  }
 }

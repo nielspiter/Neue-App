@@ -27,9 +27,9 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Die Hemdbluse wirkt schlicht und ohne erkennbare Marke; die sichtbaren Gebrauchsspuren und Falten drücken den Preis deutlich.",
+  "price_reason": "Unmarkierte Hemdbluse in deutlich getragener, fleckiger Optik; ohne Marke liegt der Wiederverkaufswert niedrig.",
   "evidence": {
-   "kind": "Ganzes Kleidungsstück",
+   "kind": "Form und Knopfleiste",
    "brand": "",
    "size": "",
    "material": "Optik des Stoffes"
@@ -37,11 +37,11 @@
   "condition": {
    "grade": "fair",
    "flaws": [
-    "starke Falten",
-    "sichtbare Verfärbungen/Schmutzstellen",
-    "leichte Abnutzung an den Ärmelenden"
+    "sichtbare Flecken/Verfärbungen",
+    "starke Knitterung",
+    "gebrauchsspuren an den Ärmeln und Bündchen"
    ],
-   "summary": "Zustand gebraucht mit deutlichen Gebrauchsspuren; keine Etiketten sichtbar."
+   "summary": "Deutlich getragen und verschmutzt, aber noch verkäuflich. Keine Marke oder Größe erkennbar."
   },
   "price": {
    "low": 3,
@@ -55,45 +55,45 @@
     "low": 3,
     "typical": 4,
     "high": 5,
-    "sell_days": 14,
-    "note": "Für einfache Kleidung mit Marke unbekannt gut geeignet, aber nur zu kleinem Preis."
+    "sell_days": 30,
+    "note": "Für günstige Vintage- oder Basic-Teile geeignet, aber der Zustand drückt den Preis."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
     "typical": 3,
     "high": 4,
-    "sell_days": 10,
-    "note": "Lokal und für günstige Einzelstücke oder Abholung oft am schnellsten."
+    "sell_days": 20,
+    "note": "Lokal als günstiges Einzelteil oder im Paket am ehesten verkäuflich."
    },
    {
     "marketplace": "ebay",
     "low": 3,
     "typical": 4,
     "high": 5,
-    "sell_days": 21,
-    "note": "Ohne Marke und mit Gebrauchsspuren meist langsamer als auf lokalen Plattformen."
+    "sell_days": 35,
+    "note": "Ohne Marke und mit Flecken eher nur für Schnäppchenjäger interessant."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Hemdbluse creme, gebraucht",
-   "description": "Schlichte Hemdbluse in Creme mit langem Arm. Der Zustand ist gebraucht mit sichtbaren Verfärbungen/Schmutzstellen und starken Falten. Privatverkauf.",
+   "title": "Hemdbluse creme",
+   "description": "Hemdbluse in cremefarbener Optik mit langer Knopfleiste. Der Zustand ist gebraucht mit sichtbaren Flecken/Verfärbungen und deutlicher Knitterung. Privatverkauf.",
    "hashtags": [
     "Hemdbluse",
     "creme",
-    "langarm",
-    "gebraucht",
-    "basic"
+    "Vintage",
+    "Basic",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Vor dem Fotografieren waschen und gut bügeln.",
-   "Etikett und eventuelle Größenangabe separat fotografieren.",
-   "Mit klaren Nahaufnahmen der Flecken ehrlich einstellen."
+   "Vor dem Einstellen waschen und gut bügeln, das verbessert den Eindruck deutlich.",
+   "Flecken ehrlich in Nahaufnahme zeigen, damit es keine Rückfragen gibt.",
+   "Als günstiges Paket mit weiteren Oberteilen anbieten."
   ],
   "search_query": "Hemdbluse creme",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "note": "Marke, Größe und exakter Materialmix sind auf dem Foto nicht erkennbar.",
   "price_source": "table"
  }
 }

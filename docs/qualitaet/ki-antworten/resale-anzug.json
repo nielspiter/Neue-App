@@ -27,7 +27,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Auf dem Foto ist kein einzelner verkäuflicher Gegenstand zu sehen, sondern eine Preisverleihung mit Personen und Urkunden.",
+  "price_reason": "Auf dem Bild ist kein einzelner verkäuflicher Gegenstand zu sehen, sondern eine Personenaufnahme mit Urkunden.",
   "evidence": {
    "kind": "",
    "brand": "",
@@ -37,7 +37,7 @@
   "condition": {
    "grade": "poor",
    "flaws": [],
-   "summary": "Kein einzelner Verkaufsgegenstand erkennbar."
+   "summary": "Kein verkäuflicher Gegenstand erkennbar."
   },
   "price": {
    "low": 0,
@@ -52,7 +52,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein verkäuflicher Artikel sichtbar ist."
+    "note": "Nicht passend, da kein verkäuflicher Gegenstand sichtbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -60,7 +60,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein verkäuflicher Artikel sichtbar ist."
+    "note": "Nicht passend, da kein verkäuflicher Gegenstand sichtbar ist."
    },
    {
     "marketplace": "ebay",
@@ -68,21 +68,21 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein verkäuflicher Artikel sichtbar ist."
+    "note": "Nicht passend, da kein verkäuflicher Gegenstand sichtbar ist."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
    "title": "",
-   "description": "Auf dem Foto ist kein einzelner verkäuflicher Gegenstand erkennbar. Es handelt sich um eine Preisverleihung mit Personen und Urkunden. Daher ist keine seriöse Wiederverkaufsbewertung möglich. Privatverkauf.",
+   "description": "Kein verkäuflicher Gegenstand auf dem Foto erkennbar. Private sale.",
    "hashtags": []
   },
   "tips": [
    "Bitte ein Foto des konkreten Gegenstands hochladen.",
-   "Falls es um eine Urkunde oder Medaille geht, diese separat und nah fotografieren."
+   "Falls es um die Urkunden geht, diese separat und vollständig zeigen."
   ],
   "search_query": "",
-  "note": "Kein einzelner Verkaufsgegenstand sichtbar.",
+  "note": "Kein einzelner Second-Hand-Artikel sichtbar.",
   "price_source": "unclear"
  }
 }

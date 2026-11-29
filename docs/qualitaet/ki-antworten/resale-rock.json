@@ -27,9 +27,9 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Die Hose ist nur als Detailaufnahme zu sehen; ohne Marke, Größe und Gesamtansicht ist der Wiederverkaufswert nur grob schätzbar.",
+  "price_reason": "Die Hose wirkt schlicht und ohne erkennbaren Markenhinweis; der sichtbare Zustand ist ordentlich, aber ohne Label ist der Wiederverkaufswert eher niedrig.",
   "evidence": {
-   "kind": "Stoffdetail und Bundbereich",
+   "kind": "Form und Bund der Hose",
    "brand": "",
    "size": "",
    "material": ""
@@ -37,9 +37,9 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "nur Detailaufnahme, Gesamtzustand nicht beurteilbar"
+    "leichte Falten/Abdrücke durch die Aufhängung"
    ],
-   "summary": "Der Zustand wirkt insgesamt ordentlich, aber es ist nur ein Ausschnitt sichtbar; eine genaue Prüfung von Passform und Gesamtzustand ist nicht möglich."
+   "summary": "Der Zustand wirkt insgesamt ordentlich; nur leichte Druckstellen sind sichtbar."
   },
   "price": {
    "low": 6,
@@ -54,43 +54,43 @@
     "typical": 8,
     "high": 10,
     "sell_days": 14,
-    "note": "Für einfache Hosen ohne erkennbare Marke oft der beste Kanal."
+    "note": "Für einfache Kleidung gut geeignet, wenn die Hose sauber und gut fotografiert ist."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
     "typical": 7,
     "high": 9,
-    "sell_days": 21,
-    "note": "Lokal gut für günstige Hosen, aber meist mit mehr Verhandlung."
+    "sell_days": 10,
+    "note": "Lokal oft schneller verkäuflich, aber meist mit etwas mehr Preisverhandlung."
    },
    {
     "marketplace": "ebay",
     "low": 6,
     "typical": 8,
     "high": 10,
-    "sell_days": 28,
-    "note": "Geht, wenn Käufer gezielt nach Hosen suchen, aber ohne Marke eher langsamer."
+    "sell_days": 21,
+    "note": "Ohne Marke eher weniger stark, aber bundesweit erreichbar."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Hose dunkelblau",
-   "description": "Hose in Dunkelblau, nur auf dem Fotoausschnitt sichtbar. Der genaue Schnitt und die Größe sind auf diesem Bild nicht erkennbar. Zustand insgesamt ordentlich, aber nur teilweise beurteilbar. Privatverkauf.",
+   "description": "Schlichte Hose in Dunkelblau. Der Zustand ist insgesamt gut, sichtbar sind nur leichte Druckstellen durch die Aufhängung. Private sale.",
    "hashtags": [
-    "hose",
+    "Hose",
     "dunkelblau",
     "basic",
-    "privatverkauf"
+    "secondhand"
    ]
   },
   "tips": [
-   "Ein Foto der gesamten Hose und des Etiketts ergänzt die Anzeige deutlich.",
-   "Die Hose sauber und glatt fotografieren, damit der Stoff besser wirkt.",
-   "Maße und Bundweite in der Anzeige ergänzen, das beschleunigt den Verkauf."
+   "Die Hose glatt bügeln und bei Tageslicht fotografieren.",
+   "Ein Foto von Vorder- und Rückseite erhöht die Chancen.",
+   "Sauberkeit und genaue Passform in der Anzeige betonen."
   ],
   "search_query": "dunkelblaue Hose",
-  "note": "Nur ein Detailfoto vorhanden, daher sind Marke, Größe und Material nicht erkennbar.",
+  "note": "Ohne Marke und ohne Größenetikett ist die Schätzung nur grob möglich.",
   "price_source": "table"
  }
 }

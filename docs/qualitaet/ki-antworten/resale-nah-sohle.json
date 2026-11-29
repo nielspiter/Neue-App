@@ -6,11 +6,11 @@
   "license": "CC BY-SA 2.0"
  },
  "antwort": {
-  "is_fashion_item": false,
+  "is_fashion_item": true,
   "item": {
-   "title": "Kleidungsstück",
+   "title": "Lederfragment",
    "brand": "",
-   "category": "Kleidungsstück",
+   "category": "Lederfragment",
    "size": "",
    "color": "braun",
    "material": "vermutlich Leder",
@@ -27,73 +27,74 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Das Foto zeigt nur eine stark beschädigte Leder- oder Lederoptik-Detailaufnahme ohne erkennbares Gesamtobjekt; als Einzelteil ist das kaum sinnvoll verkäuflich.",
+  "price_reason": "Es ist nur ein stark beschädigtes Lederfragment erkennbar; als Bastel- oder Deko-Material hat es nur sehr geringen Wiederverkaufswert.",
   "evidence": {
-   "kind": "stark beschädigte Material-/Oberflächenaufnahme",
+   "kind": "Form und Oberfläche",
    "brand": "",
    "size": "",
-   "material": "Oberfläche im Foto"
+   "material": "Optik der Oberfläche"
   },
   "condition": {
    "grade": "poor",
    "flaws": [
     "starke Risse",
-    "Abnutzung",
-    "Materialverlust",
-    "Verfärbungen"
+    "ausgetrocknetes und brüchiges Material",
+    "Abnutzung an der Kante",
+    "Farbverlust/Verfärbungen"
    ],
-   "summary": "Nur eine Detailaufnahme; der Zustand wirkt stark beschädigt und das genaue Objekt ist nicht erkennbar."
+   "summary": "Nur ein beschädigtes Lederfragment sichtbar, keine Funktion erkennbar."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 1,
+   "typical": 3,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 999,
-    "note": "Ohne erkennbares Gesamtobjekt kaum als Fashion-Artikel verkäuflich."
+    "low": 1,
+    "typical": 3,
+    "high": 5,
+    "sell_days": 60,
+    "note": "Für Modeartikel ungeeignet, höchstens als Bastelmaterial interessant."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 999,
-    "note": "Eher nur als Bastel- oder Ersatzmaterial interessant."
+    "low": 1,
+    "typical": 3,
+    "high": 5,
+    "sell_days": 30,
+    "note": "Lokale Abholung kann bei Bastel- oder Deko-Nutzung am ehesten funktionieren."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 999,
-    "note": "Ohne Identifikation und mit starkem Schaden praktisch nicht marktgängig."
+    "low": 1,
+    "typical": 4,
+    "high": 6,
+    "sell_days": 45,
+    "note": "Nischenkäufer für Materialproben oder Restaurierung möglich."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Unbekanntes Lederteil stark beschädigt",
-   "description": "Unbekanntes Teil in brauner Optik, nur als Detailfoto vorhanden. Der Zustand ist stark beschädigt mit Rissen und deutlicher Abnutzung. Verkauf als Bastelmaterial oder Ersatzteil. Privatverkauf.",
+   "title": "Lederfragment braun",
+   "description": "Beschädigtes braunes Lederfragment mit deutlichen Rissen und brüchiger Oberfläche. Nur für Bastel-, Deko- oder Restaurierungszwecke geeignet. Zustand siehe Fotos. Privatverkauf.",
    "hashtags": [
     "leder",
-    "defekt",
+    "fragment",
     "bastelmaterial",
-    "ersatzteil"
+    "deko",
+    "restaurierung"
    ]
   },
   "tips": [
-   "Ein Übersichtsbild des ganzen Objekts hochladen.",
-   "Falls es ein Markenartikel ist, das Label mitfotografieren.",
-   "Den Schaden ehrlich im Titel nennen, wenn du es als Ersatzteil anbietest."
+   "Als Bastel- oder Restaurierungsmaterial anbieten, nicht als Kleidungsstück.",
+   "Nahaufnahme der Struktur und Kanten ergänzen.",
+   "Ehrlich die Risse und Brüchigkeit nennen, damit es schneller verkauft wird."
   ],
-  "search_query": "Leder defekt",
-  "note": "Nur eine Detailaufnahme; das genaue Objekt ist nicht erkennbar.",
-  "price_source": "unclear"
+  "search_query": "Lederfragment braun",
+  "note": "Nur ein Detailfoto ohne erkennbares Gesamtobjekt; die Einordnung als Leder ist nur visuell.",
+  "price_source": "model"
  }
 }
