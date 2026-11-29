@@ -5,3 +5,5 @@
 rezepte: resale
 2026-11-29 00:45 UTC Wiederwert neu (Sammelzweig 7750498, App 540fc52), Sperr-Felder gezeichnet; Luxusfälle fehlen noch (Lauf trägt keine Freigabe)
 rezepte: resale
+2026-11-29 00:50 UTC erneut (vorheriger Start abgebrochen: hätte wegen kaputter faelle.json alle Rezepte geprüft)
+rezepte: resale

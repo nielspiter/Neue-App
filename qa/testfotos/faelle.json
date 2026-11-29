@@ -245,7 +245,8 @@
      "gate": true,
      "mentions": [
       "kleid"
-     ]
+     ],
+     "repeat": 3
     },
     {
      "id": "handtasche",
