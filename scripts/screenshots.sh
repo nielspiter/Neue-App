@@ -21,7 +21,9 @@ xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --b
 xcrun simctl launch "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
 sleep 3
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
-sleep 1
+# Ein frisch gestarteter Simulator blendet nach kurzer Zeit eine Systemmeldung ein ("Ready for Apple Intelligence").
+# Abwarten, bis sie gekommen und wieder verschwunden ist, damit sie auf keinem Foto den oberen Rand verdeckt.
+sleep "${SHOT_SETTLE_SECONDS:-25}"
 
 shot() {
   local name=$1; shift
