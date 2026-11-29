@@ -1,0 +1,32 @@
+{
+ "foto": {
+  "title": "File:Spaghetti-prepared.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Spaghetti-prepared.jpg/1280px-Spaghetti-prepared.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "usable": false,
+  "issue": "no_hair_visible",
+  "confidence": "high",
+  "scale": "none",
+  "stage_low": 0,
+  "stage_high": 0,
+  "density_index": 0,
+  "zones": [],
+  "pattern": "",
+  "hair_type": "",
+  "scalp": "not_visible",
+  "scalp_note": "",
+  "care_plan": [],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Auf dem Bild ist kein Haar oder Kopf sichtbar, sondern ein Teller mit Essen. Für eine Beurteilung bitte ein klares Foto von Haaransatz, Oberkopf oder Wirbel bei gutem Licht hochladen.",
+  "note": "Bitte ein Foto ohne Hut, Kapuze oder starke Schatten machen, mit dem Kopf gut sichtbar und möglichst trockenem Haar.",
+  "answer": "",
+  "hair_condition": ""
+ }
+}
