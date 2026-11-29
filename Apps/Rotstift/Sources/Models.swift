@@ -89,6 +89,8 @@ struct CorrectionAnalysis: Codable, Equatable {
     /// Aus der Wertung genommene Aufgaben (unlesbar, „ohne diese Aufgabe werten“).
     var excludedCount: Int { tasks.filter(\.excluded).count }
     var openCount: Int { tasks.filter(\.needsCheck).count }
+    /// Grundmenge für alle Zählungen „x von y“: alle Aufgaben außer den nicht gewerteten (Messlatte Nr. 37).
+    var gradedCount: Int { tasks.count - excludedCount }
 
     /// Brauchbar heißt: Schularbeit erkannt und mindestens eine Aufgabe mit Punkten.
     var isUsable: Bool { isSchoolwork && !tasks.isEmpty && pointsMax > 0 }

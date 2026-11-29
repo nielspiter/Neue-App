@@ -421,3 +421,5 @@
 "progress.excluded" = "Bei Arbeiten mit nicht gewerteten Aufgaben zählt nur der Rest.";
 "folder.open" = "Lesung prüfen (%d)";
 "result.next" = "Nächste Arbeit fotografieren";
+"result.summary.decided" = "Gewertet: %d von %d Aufgaben richtig.";
+"result.summary.excluded" = "Aufgabe %@ ist nicht gewertet, weil sie nicht lesbar war.";

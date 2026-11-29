@@ -421,3 +421,5 @@
 "progress.excluded" = "For work with ungraded tasks, only the rest counts.";
 "folder.open" = "Check reading (%d)";
 "result.next" = "Photograph next piece of work";
+"result.summary.decided" = "Graded: %d of %d tasks correct.";
+"result.summary.excluded" = "Task %@ is not graded because it could not be read.";

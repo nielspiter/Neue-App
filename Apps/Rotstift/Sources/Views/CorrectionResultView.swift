@@ -281,7 +281,10 @@ struct CorrectionResultView: View {
                     Label(T("result.points.estimated"), systemImage: "info.circle")
                         .font(.system(.caption)).foregroundStyle(Color.subtleText)
                 }
-                if !analysis.summaryAdult.isEmpty {
+                // Der KI-Satz entstand vor der Entscheidung über die Lesung; danach würde er die Aufgabe noch „offen“ nennen.
+                if let decided = decidedSummary {
+                    Text(decided).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
+                } else if !analysis.summaryAdult.isEmpty {
                     Text(analysis.summaryAdult).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
                 }
                 if let main = analysis.mainErrorType {
@@ -304,8 +307,8 @@ struct CorrectionResultView: View {
             VStack(alignment: .leading, spacing: 14) {
                 // Gleiche Grundmenge wie überall (alle Aufgaben); Offenes wird genannt, nicht abgezogen.
                 Text(analysis.openCount > 0
-                     ? T("result.child.count.open", analysis.correctCount, analysis.tasks.count, analysis.openCount)
-                     : T("result.child.count", analysis.correctCount, analysis.tasks.count))
+                     ? T("result.child.count.open", analysis.correctCount, analysis.gradedCount, analysis.openCount)
+                     : T("result.child.count", analysis.correctCount, analysis.gradedCount))
                     .font(theme.heading(.title2))
                 if let note = analysis.excludedNote {
                     Label(note, systemImage: "minus.circle").font(.system(.subheadline)).foregroundStyle(Color.subtleText)
@@ -321,7 +324,7 @@ struct CorrectionResultView: View {
                 }
                 .accessibilityHidden(true)
                 // Der KI-Satz wurde vor der Entscheidung geschrieben; nach einer entschiedenen Lesung wäre er veraltet.
-                if analysis.tasks.contains(where: { $0.confirmed && !$0.readingNote.isEmpty }) {
+                if hasDecidedReading {
                     Text(analysis.mistakes.isEmpty ? T("child.summary.allright") : T("child.summary.decided")).font(theme.font(.title3)).fixedSize(horizontal: false, vertical: true)
                 } else if !analysis.summaryChild.isEmpty {
                     Text(analysis.summaryChild).font(theme.font(.title3)).fixedSize(horizontal: false, vertical: true)
@@ -337,10 +340,24 @@ struct CorrectionResultView: View {
     }
 
     /// Zählung über der Aufgabenliste, gleiche Grundmenge wie in allen Ansichten.
+    /// Eine unsichere Lesung wurde entschieden (richtig, falsch oder ohne Wertung) und ist nicht mehr offen.
+    private var hasDecidedReading: Bool {
+        analysis.tasks.contains { $0.confirmed && !$0.readingNote.isEmpty && !$0.needsCheck }
+    }
+
+    /// Ersatz für den veralteten KI-Satz nach einer entschiedenen Lesung, mit derselben Grundmenge wie überall.
+    private var decidedSummary: String? {
+        guard hasDecidedReading, analysis.openCount == 0 else { return nil }
+        let excluded = analysis.tasks.filter(\.excluded).map(\.number).filter { !$0.isEmpty }
+        let counts = T("result.summary.decided", analysis.correctCount, analysis.gradedCount)
+        guard !excluded.isEmpty else { return counts }
+        return T("result.summary.excluded", excluded.joined(separator: ", ")) + " " + counts
+    }
+
     private var tasksHeaderCount: String {
         let base = analysis.openCount > 0
             ? T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount)
-            : T("result.tasks.count", analysis.correctCount, analysis.tasks.count)
+            : T("result.tasks.count", analysis.correctCount, analysis.gradedCount)
         return analysis.excludedNote.map { base + " · " + $0 } ?? base
     }
 
