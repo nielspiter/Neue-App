@@ -2,6 +2,7 @@ import XCTest
 import ImageIO
 import UIKit
 @testable import PhotoCore
+import PhotoCoreShared
 
 final class StreakTests: XCTestCase {
     let calendar = Calendar(identifier: .gregorian)
@@ -562,6 +563,28 @@ final class SaleFlowTests: XCTestCase {
         XCTAssertEqual(months.count, 3)
         XCTAssertEqual(months.last?.earned, 25)
         XCTAssertEqual(SalesReview.csv(header: ["A", "B"], rows: [["x;y", "z"]]), "A;B\n\"x;y\";z")
+    }
+}
+
+final class SharedSnapshotTests: XCTestCase {
+    func testWritesAndReadsWithinOneSuite() {
+        // Im Test gibt es keine App-Gruppe; die Ablage arbeitet dann wie eine eigene Einstellungs-Datei.
+        let name = "core.test.snapshot.\(UUID().uuidString)"
+        let snapshot = SharedSnapshot(appGroup: name)
+        defer { UserDefaults().removePersistentDomain(forName: name) }
+        XCTAssertNil(snapshot.updatedAt)
+        XCTAssertFalse(snapshot.isFromToday())
+        snapshot.set(420.0, for: "kcalLeft")
+        snapshot.set("Abendessen", for: "next")
+        snapshot.set(3, for: "meals")
+        XCTAssertEqual(snapshot.double("kcalLeft"), 420)
+        XCTAssertEqual(snapshot.string("next"), "Abendessen")
+        XCTAssertEqual(snapshot.int("meals"), 3)
+        XCTAssertTrue(snapshot.isFromToday())
+        let tomorrow = Date().addingTimeInterval(36 * 3600)
+        XCTAssertFalse(snapshot.isFromToday(now: tomorrow))
+        snapshot.set(nil as String?, for: "next")
+        XCTAssertNil(snapshot.string("next"))
     }
 }
 
