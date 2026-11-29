@@ -46,15 +46,16 @@ test("resale table: condition, unsure brand and markets", () => {
   assert.ok(out.markets[1].typical < out.markets[0].typical, "Kleinanzeigen etwas niedriger");
 });
 
-test("resale table: leaves rejected, other, unclear and foreign-currency answers alone", () => {
+test("resale table: leaves rejected, other, unclear and foreign-currency prices alone and names their source", () => {
   const other = { ...base, item_group: "other" };
-  assert.deepEqual(finalizeResale(structuredClone(other)), other);
+  assert.deepEqual(finalizeResale(structuredClone(other)), { ...other, price_source: "model" });
   const unclear = { ...base, price: { low: 0, typical: 0, high: 0, currency: "EUR" } };
-  assert.deepEqual(finalizeResale(structuredClone(unclear)), unclear);
+  assert.deepEqual(finalizeResale(structuredClone(unclear)), { ...unclear, price_source: "unclear" });
   const rejected = { ...base, is_fashion_item: false };
-  assert.deepEqual(finalizeResale(structuredClone(rejected)), rejected);
+  assert.deepEqual(finalizeResale(structuredClone(rejected)), { ...rejected, price_source: "unclear" });
   const gbp = { ...base, price: { low: 5, typical: 10, high: 15, currency: "GBP" } };
-  assert.deepEqual(finalizeResale(structuredClone(gbp)), gbp);
+  assert.deepEqual(finalizeResale(structuredClone(gbp)), { ...gbp, price_source: "model" });
+  assert.equal((finalizeResale(structuredClone(base)) as { price_source: string }).price_source, "table");
 });
 
 test("resale table: new price only nudges, never flips the number", () => {

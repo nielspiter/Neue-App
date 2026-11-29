@@ -32,6 +32,8 @@ struct PieceEdit: Equatable, Identifiable {
 enum Corrections {
     /// Höchstens so oft je Ergebnis neu auswerten (zählt nicht als neue Auswertung).
     static let maxReruns = 2
+    /// Höchstens so viele Nachfragen je Ergebnis (zählen nicht als neue Auswertung).
+    static let maxQuestions = 3
 
     /// Korrekturen direkt übernehmen, ohne neue Auswertung.
     static func apply(_ edits: [PieceEdit], to analysis: OutfitAnalysis) -> OutfitAnalysis {

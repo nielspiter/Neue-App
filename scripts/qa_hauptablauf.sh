@@ -59,7 +59,7 @@ xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --b
 xcrun simctl ui "$SIM" appearance light || true
 
 rm -rf "$OUT/result.xcresult"
-TEST_RUNNER_QA_OUT="$OUT" TEST_RUNNER_QA_FOTOS="$FOTOS" xcodebuild test -project "$APP.xcodeproj" -scheme "${APP}Ablauf" \
+TEST_RUNNER_QA_OUT="$OUT" TEST_RUNNER_QA_FOTOS="$FOTOS" TEST_RUNNER_QA_KNOEPFE="${QA_KNOEPFE:-}" TEST_RUNNER_QA_ZIEL="${QA_ZIEL:-}" xcodebuild test -project "$APP.xcodeproj" -scheme "${APP}Ablauf" \
   -destination "id=$SIM" -resultBundlePath "$OUT/result.xcresult" \
   -derivedDataPath "${RUNNER_TEMP:-/tmp}/qa-ablauf-$APP" \
   CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$OUT/xcodebuild.log" | grep -E "Test Case|error:|\*\* TEST" || true

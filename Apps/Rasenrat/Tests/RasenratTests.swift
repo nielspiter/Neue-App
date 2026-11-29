@@ -188,4 +188,36 @@ final class RasenratTests: XCTestCase {
         XCTAssertEqual(back.mower, .robot)
         XCTAssertEqual(back.climate, .cold)
     }
+
+    func testBackupRoundTrip() throws {
+        var backup = Backup()
+        backup.answers = ["use": "family", "area": "120"]
+        backup.marks = [Backup.Mark(key: "feed_spring-2026", date: Date(timeIntervalSince1970: 1_780_000_000))]
+        backup.entries = [Backup.Entry(id: UUID(), date: Date(timeIntervalSince1970: 1_780_000_000), kind: "mow", note: "4 cm")]
+        backup.packValues = ["fertilizer": 30]
+        let data = try Backup.encoder.encode(backup)
+        let back = try Backup.decode(data)
+        XCTAssertEqual(back.answers, backup.answers)
+        XCTAssertEqual(back.marks, backup.marks)
+        XCTAssertEqual(back.entries, backup.entries)
+        XCTAssertEqual(back.packValues, backup.packValues)
+        XCTAssertThrowsError(try Backup.decode(Data(#"{"app":"andere","version":1,"created":"2026-01-01T00:00:00Z","answers":{},"checks":[],"marks":[],"entries":[],"packValues":{}}"#.utf8)))
+    }
+
+    func testTaskIDFromMarkKey() {
+        XCTAssertEqual(CareMark.taskID(of: CareMark.key("feed_spring", 2026)), "feed_spring")
+        XCTAssertEqual(CareMark.taskID(of: CareMark.key("last_mow", 2027)), "last_mow")
+    }
+
+    func testOwnPackValueIsRememberedAndReset() {
+        PackValue.reset()
+        XCTAssertEqual(PackValue.value(.fertilizer), Material.fertilizer.perSquareMeter)
+        PackValue.save(32, for: .fertilizer)
+        XCTAssertEqual(PackValue.value(.fertilizer), 32)
+        PackValue.save(500, for: .fertilizer)
+        XCTAssertEqual(PackValue.value(.fertilizer), Material.fertilizer.range.upperBound)
+        PackValue.save(Material.fertilizer.perSquareMeter, for: .fertilizer)
+        XCTAssertNil(PackValue.own(.fertilizer))
+        PackValue.reset()
+    }
 }

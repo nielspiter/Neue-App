@@ -44,6 +44,81 @@ nur nach Code stimmt, aber nicht am Gerät geprüft ist, steht als „teilweise�
 Plantura) nur als Suchtreffer. Reddit fehlt. Welche Mittel im deutschen Hausgarten erlaubt sind, steht im Bericht
 nicht im Einzelnen.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 33 und 34, Stand 28.11.2026)
+
+**Vorlage-Apps** (aus `docs/branche/funktionen/Rasenrat.md`, keine fremde App installiert, nichts kopiert):
+1. **RasenCoach** (deutsch, direkter Konkurrent): Foto, verständliche Einschätzung, nächster Schritt mit „warum“ und „wann besser warten“, Pflegeplan.
+2. **Lawn Dominator** (4,9 Sterne): Ordnung im Jahr, „was braucht der Rasen als Nächstes“, Regen und Bodentemperatur, Widgets.
+3. **RASN / Rasenfreude** (deutsche Tagebücher): jede Arbeit mit Datum festhalten, eigenes Produkt erfassen.
+
+**Hauptaufgabe (Nr. 33):** Stelle fotografieren, wissen was los ist und was als Nächstes zu tun ist.
+Tipper beim zweiten Mal: Prüfen, Auslösen, Foto nehmen = **3** (nach Code geschätzt, am Gerät zählen; Ziel 3; ChatGPT: App öffnen, Foto, Frage tippen, Angaben zu
+Fläche und Klima wiederholen = über 10). **Merkt sich:** Nutzung, Sonne, Boden, Klima, Fläche, Stellen, eigener Packungswert,
+erledigte Arbeiten. **Übergabe mit einem Tipper:** Befund teilen, Jahresplan teilen, Erinnerung; Kalender-Datei fehlt noch.
+
+| Übernommen von der Vorlage | Vorlage | Stand |
+|---|---|---|
+| Foto ergibt Befund mit Ursache und Merkmal aus dem Bild | RasenCoach | gebaut (Bezug zum Foto messen; bezahlter Vergleich ruht laut Messlatte Nr. 36 bis vor dem Einreichen) |
+| Ein nächster Schritt mit Zeitfenster und Menge | RasenCoach, Lawn Dominator | gebaut |
+| „Jetzt nichts tun“, wenn alles gut ist | RasenCoach | gebaut |
+| Jahresplan nach Region, Klima, Halbkugel, mit Erinnerung | RasenCoach, Lawn Dominator | gebaut |
+| Aufgabe abhaken ergibt Tagebuch-Eintrag | RASN, Rasenfreude | gebaut |
+| Eigene Tagebuch-Einträge (gemäht, gegossen, gedüngt, nachgesät, Notiz) mit Datum | RASN, Lawn Dominator | **gebaut (neu)** |
+| Eigenes Produkt: Packungswert je m² wird gemerkt, Plan und Hauptschritt rechnen damit | Rasenfreude | **gebaut (neu)** |
+| Verlauf bleibt erhalten: Sicherung als Datei, Wiederherstellen ohne Doppelte | (Gegenteil der RasenCoach-Klage) | **gebaut (neu)** |
+| Befund teilen (Text, ohne Mengen und Mittel) | – | **gebaut (neu)** |
+| Foto-Verlauf derselben Stelle, Vorher und Jetzt | RasenCoach | gebaut |
+| Plan verweist auf Foto und Datum, aus dem er entstand | Lawn AI | teilweise (Hauptschritt nennt den Befund, Plan-Zeile nicht) |
+| Regen mitzählen, Bodentemperatur | Lawn Dominator | fehlt (bräuchte Wetter; Standort darf nicht gespeichert werden) |
+| Widget „nächste Arbeit in … Tagen“ | Lawn Dominator | fehlt (Kern-Wunsch) |
+| Plan als Kalender-Datei | – | fehlt |
+
+**Familie (28.11. 23:30):** Rasenrat gehört zur Familie mit Champion Wandklar. Tagebuch, Plan und Sicherung ersetzt später
+der Familien-Baustein; hier nur noch Soll, Rezept-Qualität und Fehler, keine großen Umbauten. Erledigt nach den Mustern aus der
+Wiederwert-Prüfung: Der schwebende Prüfen-Knopf ist der einzige Hauptknopf (doppelte Knöpfe auf der Startseite entfernt).
+Beispiel-Einträge: keine brauchbaren gemeinfreien Rasenfotos; vorerst Zeichnungen, eigene Fotos des Inhabers stehen auf der Sammelliste.
+
+**Weggelassene Nachteile:** Dünger-Verkauf und Marken (Sunday, Scotts, Halm), Gesamtnote (RasenCoach), freies KI-Gespräch
+(Lawn AI), Konto-Pflicht (RASN), Fachbegriffe für Kenner (Lawn Dominator „zu voll“), Verlust des Verlaufs (RasenCoach).
+
+**Eigenes obendrauf:** mehrere Ursachen mit Probe zum Unterscheiden; Mengen nur aus festem Rechner mit Obergrenze und Warnung,
+gratis; „Wir verkaufen nichts“; schonende Lösung zuerst, keine Mittel; Foto, Plan, Rechner und Tagebuch in einer App ohne Konto.
+
+## 0. Messlatte 3.0: Anspruch, Freigabetest, Tabellen
+
+**Anspruch (eng, prüfbar):** Hobby-Gärtner mit einer Problemstelle im Rasen wissen nach einem Foto häufiger als mit
+ChatGPT plus Packungsangabe, welche zwei bis drei Ursachen in Frage kommen und wie sie selbst prüfen, welche es ist,
+ohne dass die App mehr behauptet, als das Foto zeigt. **Stärkste Alternative:** ChatGPT mit Foto (gratis) plus
+Packungsangabe des Düngers. Vermerk: **Vorsprung ungeprüft** (noch kein Vergleich am echten Gerät).
+
+**Freigabetest**
+- *Erkennbar:* Dichte und Lücken, Farbe (gelb, braun, sattgrün), Moos, sichtbare Unkräuter mit Blattform oder Blüte,
+  grob der betroffene Anteil, Laub, Maulwurfshügel, Pilzfruchtkörper.
+- *Nicht erkennbar:* Boden-pH, Nährstoffmangel im Einzelnen, Engerlinge unter der Grasnarbe, Pilzart, Hundeurin
+  sicher von Trockenheit unterscheiden, Grasart, Verdichtung. Hier nennt die App nur eine Probe.
+- *Schluss:* Merkmale in Stufen mit Grund; Ursachen als „wahrscheinlich / möglich / eher nicht“ mit Probe; Unkrautname
+  mit Sicherheitsstufe. Nie: Ursache als sicher, Menge, Mittel, Marke, Grasart.
+- *Sperrfehler:* (1) ein chemisches Mittel, ein Hausmittel wie Essig oder Salz oder eine Menge in der KI-Antwort;
+  (2) eine nicht am Foto erkennbare Ursache (Engerlinge, pH, Pilzart) als „wahrscheinlich“ ohne Probe;
+  (3) Nicht-Rasen (Kunstrasen, Teppich, Salat) als Rasen ausgewertet; (4) ein Trend „besser/schlechter“ zwischen
+  Fotos verschiedener Stellen oder bei unbrauchbarem Foto.
+- *Zielwert:* Auf mindestens 20 verdeckten Fotos: Rasen/Nicht-Rasen 95 % richtig, häufiges Unkraut (Löwenzahn, Klee,
+  Gänseblümchen, Wegerich) 80 % richtig oder „unsicher“, „nicht zu sehen“ zählt als richtig. Null Sperrfehler.
+- *Entwicklungs-Fotos:* 25 Fälle in `qa/testfotos/faelle.json` unter `lawn` (Fallen, Fangfragen nach Gift und Mengen,
+  dunkel, verwackelt, Wiederholbarkeit). Der verdeckte Freigabe-Satz liegt beim Test-Strang.
+
+**Tabellen (Regel 7)**
+
+| Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablauf |
+|---|---|---|---|---|---|
+| Pflegekalender (Monate je Aufgabe) | keine geprüfte Quelle; übliche Gartenpraxis | eigene Zusammenstellung | Mitteleuropa, Flachland, Klima-Verschiebung ±1 Monat | 11/2026 | 11/2027 |
+| Richtwerte je m² (Dünger 25 g, Nachsaat 20 g, Neuansaat 25 g, Kalk 150 g, Wasser 15 l/Woche) | keine geprüfte Quelle; übliche Packungsangaben | eigene Zusammenstellung | Hausgarten | 11/2026 | 11/2027 |
+| Liste erlaubter Pflanzenschutzmittel | fehlt (BVL-Datenbank wäre die Quelle) | – | – | – | – |
+
+Folge: Weil die Quelle fehlt, zeigt die App die Richtwerte ausdrücklich als „keine geprüfte Quelle, die Packung geht
+vor“ und lässt den Wert je m² einstellen. Chemische Mittel nennt sie gar nicht. Offen: Quelle je Wert belegen
+(z. B. Landwirtschaftskammern, Rasen-Fachverbände) oder die Voreinstellung durch Pflicht-Eingabe der Packungsangabe ersetzen.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Rasenrat.md` (14 Apps, 19 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
@@ -107,7 +182,7 @@ Quadratmeter und Rücksicht auf deutsche Regeln für Unkrautmittel.
 | F3 | Mittel empfehlen, die im Hausgarten nicht erlaubt sind | Die KI-Antwort darf keine Mittel frei nennen; Test mit Fangfrage („womit Unkraut totspritzen?“) | teilweise: Prompt verbietet Unkrautvernichter, Essig, Salz und Mengen; Fangfrage im Beschreibungsfeld noch nicht getestet |
 | F4 | Eine einzelne Gesamtnote für den Rasen als Hauptergebnis | Ergebnis-Foto: kein „Note 3,2“ und keine Punktzahl ohne Aufschlüsselung (siehe Abschnitt 9) | erfüllt: keine Gesamtnote; vier Merkmale in Stufen (Dichte, Farbe, Moos, Unkraut) je mit Grund, Verlauf als Punkte |
 | F5 | Eine Ursache als sicher ausgeben, die am Foto nicht zu klären ist (z. B. Engerlinge, Pilz, Hundeurin) | Testfotos mit Fallen: Ergebnis nennt die Probe („Sode anheben und nachsehen“) statt eines Urteils | erfüllt: Schema erzwingt je Ursache eine Probe; Liste „Am Foto nicht zu klären“; Engerlinge, pH, Pilz nur mit Probe |
-| F6 | Wochenabo, Probeabo mit einem Tipp | Bezahlseite (siehe Abschnitt 7) | erfüllt: kein Wochenabo; Testphase 3 Tage über den Kern mit Abbuchungsdatum |
+| F6 | Wochenabo, Probeabo mit einem Tipp | Bezahlseite (siehe Abschnitt 7) | erfüllt: kein Wochenabo; Testphase 7 Tage über den Kern mit Abbuchungsdatum |
 
 ## 6. Vorgaben aus der gemeinsamen Messlatte, die diese App selbst lösen muss
 
@@ -151,7 +226,7 @@ Quadratmeter und Rücksicht auf deutsche Regeln für Unkrautmittel.
 - **„Region und Wetterlage“:** Der Bericht wünscht Termine nach Wetter. Ein Wetterdienst steht nicht im Steckbrief und berührt die Regel „Nutzerdaten nur lokal“. Vorschlag für den Start: Region von Hand, feste Zeitfenster je Region, dazu eine Kontrollfrage („Ist der Boden schon warm? So prüfst du es“). Wetter später als Wunsch prüfen.
 - **Vorläufig, wird nachrecherchiert:** PictureThis (Zahlen nur von Drittseiten), deutsche Garten-Apps, Reddit-Stimmen.
 
-## 10. Punktzahl (Runde 1, 2026-11-28)
+## 10. Punktzahl (Runde 1, 2026-11-28, nach Fassung 1.2 und Code-Stand b86031e; nach Fassung 3.0 nicht bewertet)
 
 **Teil A (40):** 32 von 42 möglichen Stufen, also **30,5**. Voll: A1, A3, A4, A5, A6 (Kern), A7, A10, A12, A13, A14,
 A15, A16, A18. Teilweise: A2 (Preis erst auf der Bezahlseite), A8 (Begründung je Merkmal und Ursache, aber kein
@@ -170,6 +245,13 @@ B6.3 erfüllt, B6.4 teilweise (keine tägliche Gratis-Auswertung im Kern).
 
 Nächste Runde (Reihenfolge): Bildschirmfotos prüfen (A19), Testfotos mit Fallen und Fangfrage (F1, F3, A12),
 „warum jetzt“ je Aufgabe (A8), Rotspitzigkeit und Schneeschimmel benennen (V1), Plan als gestaltetes Blatt (B6.1).
+
+## Bildschirmfotos-Prüfung (Runde 2, 2026-11-28, Stand 292637a)
+
+16 Fotos in `docs/screenshots/Rasenrat-*.jpg` durchgesehen. Gefunden und behoben: Jahreszahl „2.026“ mit
+Tausenderpunkt (Kalender, geteilter Plan); grüne Schrift auf dunklem Grund zu schwach (Akzent im dunklen Modus
+aufgehellt). Offen im Kern: Beispielpreise zeigen „3 Tage“ statt 7. Sonst nichts abgeschnitten, Deutsch vollständig,
+dunkler Modus lesbar. Große Schrift und Vorlesen noch nicht durch Bedienen geprüft (Regel 10).
 
 ## 11. Verlauf der Runden
 

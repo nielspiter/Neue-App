@@ -7,3 +7,7 @@ rezepte: resale
 rezepte: resale
 2026-11-29 00:50 UTC erneut (vorheriger Start abgebrochen: hätte wegen kaputter faelle.json alle Rezepte geprüft)
 rezepte: resale
+2026-11-29 01:45 UTC Wiederwert Stand hebc7k 8a8cbe5 (Rezept mit Preistabelle 44564b3, ohne Zufall), nur heutiges Modell (Entscheidung Inhaber 29.11. 02:39 Wien); Satz 27 Fälle, Luxus-Gürtel fehlt noch
+rezepte: resale
+2026-11-29 02:35 UTC Freigabelauf Wiederwert, Stand hebc7k be21c0b4 (Preistabelle Fassung 2, ohne Zufall), Testmodell gpt-5.4-mini; 28 Fälle inkl. Luxus-Gürtel; Fälle 19/21 lösbar (Prüfer be21c0b4)
+rezepte: resale

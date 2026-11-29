@@ -74,7 +74,7 @@ struct CorrectionAnalysis: Codable, Equatable {
         return nil
     }
 
-    var pointsAwarded: Double { tasks.reduce(0) { $0 + max(0, min($1.pointsAwarded, $1.pointsMax)) } }
+    var pointsAwarded: Double { tasks.filter { !$0.needsCheck }.reduce(0) { $0 + max(0, min($1.pointsAwarded, $1.pointsMax)) } }
     var pointsMax: Double { tasks.reduce(0) { $0 + max(0, $1.pointsMax) } }
 
     /// Anteil der erreichten Punkte in Prozent (0 bis 100).
@@ -83,8 +83,10 @@ struct CorrectionAnalysis: Codable, Equatable {
         return min(100, max(0, pointsAwarded / pointsMax * 100))
     }
 
-    var correctCount: Int { tasks.filter { $0.verdict == .correct }.count }
-    var mistakes: [TaskResult] { tasks.filter { $0.verdict != .correct } }
+    /// Nur entschiedene Aufgaben zählen; offene (unsicher gelesene) zählen weder als richtig noch als falsch.
+    var correctCount: Int { tasks.filter { !$0.needsCheck && $0.verdict == .correct }.count }
+    var mistakes: [TaskResult] { tasks.filter { !$0.needsCheck && $0.verdict != .correct } }
+    var openCount: Int { tasks.filter(\.needsCheck).count }
 
     /// Brauchbar heißt: Schularbeit erkannt und mindestens eine Aufgabe mit Punkten.
     var isUsable: Bool { isSchoolwork && !tasks.isEmpty && pointsMax > 0 }
@@ -115,6 +117,8 @@ struct TaskResult: Codable, Equatable, Identifiable {
     var readingNote: String = ""
     /// Von der erwachsenen Person geprüft oder geändert (nur auf dem Gerät).
     var confirmed: Bool = false
+    /// Von der erwachsenen Person als „unlesbar“ markiert: bleibt offen, die Note bleibt gesperrt.
+    var unreadable: Bool = false
 
     var id: String { number + question }
 
@@ -122,7 +126,7 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case number, question, studentAnswer = "student_answer", correctAnswer = "correct_answer", verdictRaw = "verdict"
         case pointsAwarded = "points_awarded", pointsMax = "points_max", errorType = "error_type"
         case explanationChild = "explanation_child", noteAdult = "note_adult"
-        case certainty, readingNote = "reading_note", confirmed
+        case certainty, readingNote = "reading_note", confirmed, unreadable
     }
 
     init(from decoder: Decoder) throws {
@@ -140,15 +144,33 @@ struct TaskResult: Codable, Equatable, Identifiable {
         certainty = try c.decodeIfPresent(String.self, forKey: .certainty) ?? "sure"
         readingNote = try c.decodeIfPresent(String.self, forKey: .readingNote) ?? ""
         confirmed = try c.decodeIfPresent(Bool.self, forKey: .confirmed) ?? false
+        unreadable = try c.decodeIfPresent(Bool.self, forKey: .unreadable) ?? false
     }
 
-    /// Muss noch von einem Menschen geprüft werden.
-    var needsCheck: Bool { !confirmed && (certainty == "check" || !readingNote.isEmpty) }
+    /// Muss noch von einem Menschen geprüft werden. Solange das so ist, ist die Aufgabe „offen“:
+    /// kein Haken, kein Kreuz, keine Punkte, keine Fehlerursache, nicht in Fehler-Sammlung oder Lernstand.
+    var needsCheck: Bool { unreadable || (!confirmed && (certainty == "check" || !readingNote.isEmpty)) }
+
+    /// Offene Aufgabe entscheiden: richtig (volle Punkte) oder falsch (0 Punkte).
+    mutating func decide(correct: Bool) {
+        unreadable = false
+        verdictRaw = correct ? Verdict.correct.rawValue : Verdict.wrong.rawValue
+        pointsAwarded = correct ? pointsMax : 0
+        if correct { errorType = ErrorType.none.rawValue }
+        confirmed = true
+    }
+
+    /// Die Stelle ist auch für Menschen nicht lesbar: bleibt offen, die Note bleibt gesperrt.
+    mutating func markUnreadable() {
+        unreadable = true
+        confirmed = false
+    }
 
     /// Punkte ändern: bleiben zwischen 0 und Höchstpunkten; das Urteil folgt den Punkten.
     mutating func setPoints(_ value: Double) {
         pointsAwarded = min(max(value, 0), pointsMax)
         confirmed = true
+        unreadable = false
         if pointsMax > 0 {
             if pointsAwarded >= pointsMax { verdictRaw = Verdict.correct.rawValue }
             else if pointsAwarded > 0 { verdictRaw = Verdict.partly.rawValue }
@@ -254,6 +276,8 @@ final class Correction {
     @Attribute(.externalStorage) var photo: Data?
     var pointsAwarded: Double = 0
     var pointsMax: Double = 0
+    /// Noch offene (unsicher gelesene) Aufgaben. Solange es welche gibt, zählt die Arbeit nicht im Lernstand.
+    var openTasks: Int = 0
     /// Erledigte Übungsaufgaben als Komma-Liste der Nummern (0, 1, 2).
     var practiceDoneRaw: String = ""
     var discussedAt: Date?
@@ -268,6 +292,7 @@ final class Correction {
         self.photo = photo
         self.pointsAwarded = analysis.pointsAwarded
         self.pointsMax = analysis.pointsMax
+        self.openTasks = analysis.openCount
     }
 
     var analysis: CorrectionAnalysis? {
@@ -292,7 +317,11 @@ final class Correction {
         analysisData = try? JSONEncoder().encode(analysis)
         pointsAwarded = analysis.pointsAwarded
         pointsMax = analysis.pointsMax
+        openTasks = analysis.openCount
     }
+
+    /// Ergebnis steht fest (keine offene Aufgabe): nur dann zählt die Arbeit in Lernstand und Durchschnitt.
+    var isSettled: Bool { openTasks == 0 }
 
     /// Notenvorschlag, wenn einer gezeigt werden darf.
     var grade: Grade? {

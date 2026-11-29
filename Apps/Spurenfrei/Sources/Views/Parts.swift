@@ -167,19 +167,21 @@ struct PersonPicker: View {
     }
 }
 
-/// Stern für die Merkliste "passt für mich".
+/// Stern für die Merkliste "passt für mich" der gerade gewählten Person.
 struct FavoriteButton: View {
     @Environment(\.modelContext) private var context
+    @AppStorage(Household.activeKey) private var activeID = Person.meID
     @Bindable var check: Check
 
     var body: some View {
+        let on = check.isFavorite(for: activeID)
         Button {
             Haptics.tick()
-            check.isFavorite.toggle()
+            check.toggleFavorite(for: activeID)
             try? context.save()
         } label: {
-            Image(systemName: check.isFavorite ? "star.fill" : "star")
+            Image(systemName: on ? "star.fill" : "star")
         }
-        .accessibilityLabel(check.isFavorite ? T("favorite.remove") : T("favorite.add"))
+        .accessibilityLabel(on ? T("favorite.remove") : T("favorite.add"))
     }
 }

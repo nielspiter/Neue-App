@@ -92,10 +92,12 @@ type Result = {
  */
 export function finalizeResale(raw: unknown): unknown {
   const result = raw as Result;
-  if (!result || result.is_fashion_item === false || !result.price || result.price.high <= 0) return raw;
-  if ((result.price.currency ?? "EUR").toUpperCase() !== "EUR") return raw;
+  if (!result || typeof result !== "object") return raw;
+  // Herkunft des Preises je Ergebnis (Astra-Urteil 2): Die App nennt „feste Tabelle“ nur, wenn die Zahl wirklich daher kommt.
+  if (result.is_fashion_item === false || !result.price || result.price.high <= 0) return { ...result, price_source: "unclear" };
+  if ((result.price.currency ?? "EUR").toUpperCase() !== "EUR") return { ...result, price_source: "model" };
   const typicalRaw = tablePrice(result.item_group ?? "other", result.price_class ?? "", result.condition?.grade ?? "good", result.new_price ?? 0);
-  if (typicalRaw === null) return raw;
+  if (typicalRaw === null) return { ...result, price_source: "model" };
 
   let lowFactor = 0.75;
   let highFactor = 1.3;
@@ -122,5 +124,5 @@ export function finalizeResale(raw: unknown): unknown {
       high: Math.max(roundPrice(typicalRaw * factor * highFactor), t),
     };
   });
-  return { ...result, price, markets };
+  return { ...result, price, markets, price_source: "table" };
 }

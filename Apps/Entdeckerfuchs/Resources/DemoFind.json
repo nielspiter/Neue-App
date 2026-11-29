@@ -12,15 +12,67 @@
     "Auf deinem Foto sitzt er auf einem grünen Blatt."
   ],
   "fun_fact": "Unter den roten Flügeldecken versteckt der Marienkäfer dünne Flügel zum Fliegen.",
-  "traits": ["red", "round", "tiny", "alive", "has_legs", "flies", "outdoors", "unbekannt"],
+  "traits": [
+    "red",
+    "round",
+    "tiny",
+    "alive",
+    "has_legs",
+    "flies",
+    "outdoors",
+    "unbekannt"
+  ],
   "safety": "none",
   "safety_note": "",
   "quiz": [
-    { "question": "Was frisst ein Marienkäfer am liebsten?", "options": ["Blattläuse", "Äpfel", "Gras"], "correct": 0 },
-    { "question": "Welche Farbe hat sein Rücken?", "options": ["Blau", "Rot", "Lila"], "correct": 1 },
-    { "question": "Kann ein Marienkäfer fliegen?", "options": ["Nein, nie", "Nur im Winter", "Ja"], "correct": 2 }
+    {
+      "question": "Was frisst ein Marienkäfer am liebsten?",
+      "options": [
+        "Blattläuse",
+        "Äpfel",
+        "Gras"
+      ],
+      "correct": 0
+    },
+    {
+      "question": "Welche Farbe hat sein Rücken?",
+      "options": [
+        "Blau",
+        "Rot",
+        "Lila"
+      ],
+      "correct": 1
+    },
+    {
+      "question": "Kann ein Marienkäfer fliegen?",
+      "options": [
+        "Nein, nie",
+        "Nur im Winter",
+        "Ja"
+      ],
+      "correct": 2
+    }
   ],
   "mission": "Finde noch etwas, das rot ist.",
   "parent_tip": "Fragt beim Abendessen: Welche Tiere helfen Pflanzen im Garten?",
-  "refusal": ""
+  "refusal": "",
+  "questions": [
+    {
+      "question": "Warum ist der Marienkäfer so rot?",
+      "answer": "Die rote Farbe ist ein Warnzeichen. Vögel lernen: Rote Käfer schmecken bitter. Darum lassen sie ihn meistens in Ruhe."
+    },
+    {
+      "question": "Wie überwintert ein Marienkäfer?",
+      "answer": "Im Herbst sucht er sich ein geschütztes Versteck, zum Beispiel unter Laub oder Rinde. Oft kuscheln sich viele Marienkäfer zusammen. Im Frühling wachen sie wieder auf."
+    },
+    {
+      "question": "Verraten die Punkte sein Alter?",
+      "answer": "Nein, das ist nur ein Märchen. Die Zahl der Punkte zeigt, zu welcher Art er gehört. Ein Marienkäfer bekommt nie neue Punkte dazu."
+    }
+  ],
+  "features": [
+    "Rote Flügeldecken",
+    "Schwarze Punkte",
+    "Sechs kurze Beine"
+  ]
 }

@@ -137,7 +137,7 @@
 "next.label" = "Als Nächstes";
 "next.first" = "Fotografiere deinen ersten Teller";
 "next.today" = "Fotografiere deinen ersten Teller heute";
-"next.first.d" = "Jede Mahlzeit zählt für die Wochen-Ampel, auch Snacks und Getränke.";
+"next.first.d" = "Fotografiere mit dem runden Knopf unten, oder trag ohne Foto ein. Jede Mahlzeit zählt, auch Snacks und Getränke.";
 "next.scan" = "Teller fotografieren";
 "next.gap.label" = "Größte Lücke";
 "next.gap" = "%@ ist diese Woche am schwächsten erfasst";
@@ -230,7 +230,7 @@
 "badge.shop_5.d" = "Fünf Einträge der Einkaufsliste abgehakt.";
 "q.welcome.title" = "Vegan essen, nichts vergessen";
 "q.welcome.sub" = "Grünteller prüft deine Teller auf die sechs Nährstoffe, die bei veganer Ernährung zählen.";
-"q.welcome.b1" = "Foto vom Teller, Nährstoffe in Sekunden";
+"q.welcome.b1" = "Foto vom Teller, Ergebnis in Worten statt Milligramm-Listen";
 "q.welcome.b2" = "Wochen-Ampel für Protein, Eisen, Calcium, Jod, B12 und Omega-3";
 "q.welcome.b3" = "Tausch-Ideen und eine Einkaufsliste für deine Lücken";
 "q.since.title" = "Wie lange lebst du schon vegan?";
@@ -313,7 +313,7 @@
 "shop.clearDone" = "Erledigte entfernen";
 "shop.share" = "Liste teilen";
 "shop.shareTitle" = "Einkaufsliste aus Grünteller:";
-"profile.targets" = "Deine Tagesziele";
+"profile.targets" = "Richtwerte pro Tag (keine Messung)";
 "profile.redo" = "Fragebogen neu beantworten";
 "profile.supplements" = "Ergänzungen";
 "profile.supplements.footer" = "Abgehakte Ergänzungen zählen in der Wochen-Ampel als gedeckt. Iss trotzdem abwechslungsreich. Vitamin D zeigt die App nicht an: Es kommt vor allem aus Sonnenlicht, und kein Foto sagt etwas darüber. Für den Winter rät die DGE, das mit der Arztpraxis zu besprechen.";
@@ -415,7 +415,7 @@
 "quick.result" = "So viel steckt drin (vom Tagesziel)";
 "quick.source" = "Werte aus der Tabelle in der App: Durchschnitt aus USDA FoodData Central (gemeinfrei) und typischen Etiketten, Stand Nov 2026, neu geprüft bis Nov 2027. Keine KI-Schätzung.";
 "quick.save" = "Sichern";
-"week.plants" = "%d Pflanzen diese Woche";
+"week.plants" = "%d von %d Pflanzen";
 "meal.breakfast" = "dein Frühstück";
 "meal.lunch" = "dein Mittagessen";
 "meal.dinner" = "dein Abendessen";
@@ -428,3 +428,8 @@
 "detail.avg.words" = "Aus Fotos nur grob als Stufe schätzbar. Sicher zählt, was du abhakst: Ergänzungen und angereicherte Lebensmittel.";
 "profile.shopDay" = "Einkaufstag";
 "profile.shopDay.none" = "Kein fester Tag";
+"quick.recent" = "Schon mal gegessen";
+"quick.recent.footer" = "Ein Tipp trägt den Teller noch einmal ein, ohne neue Auswertung.";
+"quick.when" = "Wann gegessen";
+"journey.share.text" = "Als Text teilen";
+"journey.share.csv" = "Als Tabelle (CSV) exportieren";

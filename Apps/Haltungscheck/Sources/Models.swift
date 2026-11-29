@@ -17,9 +17,11 @@ struct TechniqueAnalysis: Codable, Equatable {
     var changeVsPrevious: String
     var painFlag: Bool
     var safetyNote: String
+    /// Antwort auf eine Rückfrage des Nutzers (leer oder fehlend, wenn keine gestellt wurde).
+    var answer: String? = nil
 
     enum CodingKeys: String, CodingKey {
-        case usable, issue, exercise, view, phase, confidence, summary, angles, faults, strengths
+        case usable, issue, exercise, view, phase, confidence, summary, angles, faults, strengths, answer
         case mainCue = "main_cue", changeVsPrevious = "change_vs_previous", painFlag = "pain_flag", safetyNote = "safety_note"
     }
 
@@ -150,6 +152,9 @@ final class TechniqueCheck {
     var anglesTotal: Int = 0
     /// "photo" = Foto mit KI-Fehlerliste, "video" = nur auf dem iPhone gemessenes Video.
     var source: String = "photo"
+    /// Tagebuch: eigene Notiz und Gewicht/Wiederholungen (nur auf dem iPhone, geht nie an die KI).
+    var note: String = ""
+    var load: String = ""
 
     init(date: Date = .now, exercise: String, photo: Data?, analysis: TechniqueAnalysis,
          pose: BodyPose? = nil, poseAspect: Double = 0, hits: (inside: Int, total: Int) = (0, 0)) {
