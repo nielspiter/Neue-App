@@ -248,6 +248,23 @@ final class ZutatenklarTests: XCTestCase {
         }
     }
 
+    /// Messlatte Nr. 37: Eine unsichere Prüfung erscheint in keiner Folgeansicht als sicher.
+    func testUncertainResultStaysUncertainEverywhere() {
+        let partial = reading([item("Zucker", source: .plant, stated: true)], readable: .partial)
+        let check = Check(reading: partial, photo: nil)
+        // Regal-Gruppe und Startseite lesen denselben Zustand.
+        XCTAssertEqual(Rules.overall(partial, overrides: [:], profile: halal), .unclear)
+        // Regal-Export: nicht "passt", Grund dabei.
+        let list = ShelfExport.text([check], profile: halal)
+        XCTAssertFalse(list.contains("· \(Verdict.fits.word) ·"))
+        XCTAssertTrue(list.contains("· \(Verdict.unclear.word) ·"))
+        XCTAssertTrue(list.contains(T("note.partial")))
+        // Einzelnes Ergebnis teilen: keine Entwarnung.
+        let single = ShelfExport.single(check, profile: halal)
+        XCTAssertFalse(single.contains(T("product.fits")))
+        XCTAssertTrue(single.contains(T("note.partial")))
+    }
+
     func testShelfExportListsProductsAndOpenPoints() throws {
         let check = Check(reading: try demo(), photo: nil)
         check.onShelf = true
