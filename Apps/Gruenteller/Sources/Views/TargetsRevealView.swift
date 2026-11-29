@@ -61,14 +61,27 @@ struct TargetsRevealView: View {
         .screenBackground()
         .safeAreaInset(edge: .bottom) {
             if revealed {
-                Button(T("plan.cta"), action: onContinue)
-                    .buttonStyle(.primary)
+                VStack(spacing: 8) {
+                    // Einstieg ohne Bezahlseite: erst ausprobieren, das Angebot kommt erst nach den Gratis-Fotos.
+                    Label(T("plan.free", core.gate.freeScansLeft), systemImage: "gift")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Button(T("plan.cta"), action: onContinue)
+                        .buttonStyle(.primary)
+                }
                     .padding(.horizontal, 22)
                     .padding(.vertical, 10)
                     .background(.bar)
             }
         }
         .task {
+            // Für Bildschirmfotos gleich das fertige Ergebnis zeigen (der langsame Simulator hielt sonst mitten im Aufbau an).
+            if UserDefaults.standard.object(forKey: "shotStage") != nil {
+                litCount = Nutrient.allCases.count
+                revealed = true
+                ScreenshotSupport.seedIfRequested(context: context, targetsStore: targetsStore, badges: badges)
+                return
+            }
             ScreenshotSupport.seedIfRequested(context: context, targetsStore: targetsStore, badges: badges)
             for step in 1...Nutrient.allCases.count {
                 try? await Task.sleep(nanoseconds: 320_000_000)
