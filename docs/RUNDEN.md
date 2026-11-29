@@ -200,3 +200,20 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 - **Beim Inhaber:** rechtliche Prüfung, ob Arbeiten von Kindern an einen KI-Dienst in den USA gesendet werden dürfen.
 - **Übertrag auf alle Apps:** Ein unsicheres Ergebnis darf in keiner Folgeansicht (Export, PDF, Verlauf, Statistik) als
   sicher erscheinen; derselbe Zustand muss überall gelesen werden.
+
+## Runde 13 und 14 (29.11.2026, 10:25 bis 13:35 UTC): Messlatte Nr. 37, Eichung der Preistabelle
+
+- **Messlatte Nr. 37:** Ein offener Zustand bleibt überall offen (aus dem Astra-Urteil über Rotstift). Kern liefert dazu
+  den Baustein ResultState. Rotstift Runde 5: Prüfer 83,3. GainPlate: Lehren eingebaut, Prüfer 84,6; Astra-Lauf
+  vorbereitet, aber das OpenAI-Guthaben ist seit 08:55 UTC leer (Probelauf 13:07 UTC fehlgeschlagen).
+- **Eichung Wiederwert (von Hand über Chrome, eBay verkauft Deutschland, 3eas0q 2b6464d6):** Runde 1: 3 von 9
+  Mode-Zellen. Nach Anpassung, an neuen Teilen: Runde 2 mit 5 von 10 (alle Fehlgriffe zu niedrig), Runde 3 mit Fassung 4
+  (Niveau × 1,15, Merkmal bekanntes Modell) nur 1 von 10, im Mittel 119 % daneben, 8 zu hoch.
+- **Schluss:** Eine feste Tabelle nach Gruppe, Klasse und Zustand trifft den Preis eines einzelnen Teils nicht; der
+  Zielwert „8 von 10 in der Spanne“ ist so nicht erreichbar. Kein weiteres Nachjustieren.
+- **Folge für die App (läuft):** Zahl wird zur „groben Orientierung“ mit ehrlichem Hinweis; Hauptaktion am Preis ist
+  „Verkaufte Artikel ansehen“ mit gefüllter Suche; der Nutzer legt den Preis fest; Angebotsprüfung ohne Urteil.
+- **Beim Inhaber (Karte gestellt):** Orientierung plus Beleg (Empfehlung), eBay-Datenzugang beantragen, oder Preis
+  im ersten Schritt weglassen.
+- **Übertrag:** Dieselbe Frage stellt sich bei Kartenwert, Fundwert, Habgut und Handfest (Kosten): Zahlen aus festen
+  Tabellen oder vom Modell müssen an nachgeschlagenen echten Werten geprüft werden, bevor sie als Preis auftreten.
