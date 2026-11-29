@@ -2,6 +2,8 @@
 1-fragebogen -shotStage 0
 3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4b-portion -shotStage 2 -seedDemo YES -shotScan YES -shotPortion 1.5
+4c-erinnerung -shotStage 2 -seedDemo YES -shotScan YES -shotReminderAsk YES
 3c-ohne-foto -shotStage 2 -seedDemo YES -showQuickAdd YES
 3d-mahlzeiten -shotStage 2 -seedDemo YES -scrollTo meals
 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
@@ -9,7 +11,7 @@
 2-plan -shotStage 1 -seedDemo YES
 3-start -shotStage 2 -seedDemo YES
 4-verlauf -shotStage 2 -seedDemo YES -startTab diary
-3e-wochenplan -shotStage 2 -seedDemo YES -showWeekPlan YES
+3e-wochenplan -shotStage 2 -seedDemo YES -showWeekPlan YES -weekOpenDish YES
 5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
 3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
 1b-alter -shotStage 0 -shotQuestion 3
