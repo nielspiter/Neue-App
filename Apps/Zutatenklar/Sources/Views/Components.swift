@@ -76,10 +76,6 @@ struct DietDot: View {
     }
 }
 
-extension Diet {
-    var shortTitle: String { T("diet.\(rawValue).short") }
-}
-
 /// Zeile "Siegel gesehen" (P5): nie eine eigene Bestätigung.
 struct SealRow: View {
     @Environment(\.theme) private var theme
