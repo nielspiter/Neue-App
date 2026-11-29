@@ -43,6 +43,7 @@ struct JourneyView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { scroller in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     chartCard
@@ -50,7 +51,7 @@ struct JourneyView: View {
                     RoadmapView(steps: roadmapSteps)
                     SectionHeader(T("journey.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
                     Card { BadgeGrid(store: badges) }
-                    SectionHeader(T("journey.plates"))
+                    SectionHeader(T("journey.plates")).id("plates")
                     if days.isEmpty {
                         Card {
                             EmptyStateView(systemImage: "leaf", title: T("journey.empty.title"), message: T("journey.empty.body"),
@@ -74,6 +75,13 @@ struct JourneyView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 28)
+            }
+            .task {
+                // Nur für Bildschirmfotos: nach dem Aufbau direkt zur Teller-Liste springen.
+                guard UserDefaults.standard.string(forKey: "scrollTo") == "plates" else { return }
+                try? await Task.sleep(for: .milliseconds(400))
+                scroller.scrollTo("plates", anchor: .top)
+            }
             }
             .screenBackground()
             .navigationTitle(T("tab.journey"))

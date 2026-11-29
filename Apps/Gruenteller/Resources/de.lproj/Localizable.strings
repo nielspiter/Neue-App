@@ -178,6 +178,7 @@
 "row.uncertain" = "unsicher geschätzt";
 "row.protein" = "%@ g";
 "row.protein.approx" = "ca. %@ g";
+"plan.free" = "Die ersten %d Fotos sind gratis, ganz ohne Abo";
 "vegan.unsure" = "Bitte prüfen, ob alles vegan ist";
 "vegan.not" = "Enthält vermutlich Tierisches";
 "vegan.check" = "Nur eine Einschätzung vom Foto. Zutatenliste oder Nachfragen bringt Gewissheit.";
