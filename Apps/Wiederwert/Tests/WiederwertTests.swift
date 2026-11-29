@@ -354,7 +354,7 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(Selling.stackTitle(of: item), T("stack.status.ready.priceOpen"))
         item.priceOrigin = PriceOrigin.own.rawValue
         XCTAssertEqual(Selling.stackTitle(of: item), StackStatus.ready.title)
-        let proceeds = Marketplace.vinted.proceeds(price: 45)
+        let proceeds = Marketplaces.vinted.proceeds(price: 45)
         XCTAssertTrue(Selling.approxProceedsText(proceeds).contains(T("check.proceeds.approx", "").trimmingCharacters(in: .whitespaces)))
     }
 
