@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 import SwiftData
 import PhotoCore
 
@@ -40,7 +41,8 @@ struct CaseDetailView: View {
                     if isTenant && !item.isDone { LandlordCard(item: item, analysis: analysis) }
                     switch item.path {
                     case .pro:
-                        QuotesCard(item: item, estimate: analysis.proCost, onAdd: { showAddQuote = true })
+                        QuotesCard(item: item, estimate: analysis.proCost, expected: QuoteCheck.expectedItems(analysis),
+                                   onAdd: { showAddQuote = true })
                         questionsCard(analysis)
                     case .diy:
                         shoppingCard(analysis)
@@ -48,22 +50,25 @@ struct CaseDetailView: View {
                     case .open:
                         DIYComparison(analysis: analysis)
                     }
+                    ReportCard(item: item, analysis: analysis)
                     Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .contentMargins(.bottom, 72, for: .scrollContent)
         .screenBackground()
         .navigationTitle(T("case.title"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showAddQuote) {
-            AddQuoteSheet { quote in
+            AddQuoteSheet(expected: analysis.map(QuoteCheck.expectedItems) ?? [], analysis: analysis) { quote in
                 item.quotes.append(quote)
                 persist()
             }
-            .presentationDetents([.medium])
+            .presentationDetents([.large])
         }
+        .onAppear { if UserDefaults.standard.bool(forKey: "shotQuote") { showAddQuote = true } }
         .sheet(isPresented: $showFinish) {
             FinishSheet(item: item) { cost in
                 item.finalCost = cost
@@ -71,7 +76,7 @@ struct CaseDetailView: View {
                 persist()
                 Haptics.success()
             }
-            .presentationDetents([.medium])
+            .presentationDetents([.large])
         }
     }
 
@@ -113,7 +118,7 @@ struct CaseDetailView: View {
                     .font(theme.font(.headline, weight: .bold)).foregroundStyle(theme.accent)
                 KeyValueRow(T("case.done.cost"), value: Euro.amount(item.finalCost, currency: analysis.proCost.currency))
                 if saved > 0 {
-                    KeyValueRow(T("case.done.saved"), value: Euro.amount(saved, currency: analysis.proCost.currency))
+                    KeyValueRow(T("case.done.saved"), value: Euro.approx(saved, currency: analysis.proCost.currency))
                 }
                 Button(T("case.reopen")) {
                     item.doneAt = nil
@@ -241,6 +246,7 @@ struct QuotesCard: View {
     @Environment(\.modelContext) private var context
     @Bindable var item: RepairCase
     let estimate: PriceEstimate
+    var expected: [String] = []
     let onAdd: () -> Void
 
     var body: some View {
@@ -257,6 +263,10 @@ struct QuotesCard: View {
             }
             Button(action: onAdd) { Label(T("quote.add"), systemImage: "plus") }
                 .buttonStyle(.secondary)
+            Label(T("quote.neutral"), systemImage: "hand.raised.square")
+                .font(theme.font(.caption))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -274,6 +284,32 @@ struct QuotesCard: View {
                 .font(theme.font(.caption, weight: .semibold)).foregroundStyle(tint)
             Text(verdict.detail).font(theme.font(.caption)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            let missing = QuoteCheck.missing(in: quote, expected: expected)
+            if !missing.isEmpty {
+                Label(T("quote.missing", missing.joined(separator: ", ")), systemImage: "questionmark.square.dashed")
+                    .font(theme.font(.caption, weight: .semibold))
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let lines = quote.lines, !lines.isEmpty {
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                            QuoteLineRow(line: line, currency: estimate.currency)
+                        }
+                        if let questions = quote.questions, !questions.isEmpty {
+                            ShareLink(item: QuoteReader.questionsText(company: quote.company, questions: questions)) {
+                                Label(T("quote.ask.share"), systemImage: "square.and.arrow.up")
+                            }
+                            .font(theme.font(.footnote, weight: .semibold))
+                        }
+                    }
+                    .padding(.top, 6)
+                } label: {
+                    Text(T("quote.lines.summary", lines.count, lines.filter(\.needsAttention).count))
+                        .font(theme.font(.caption, weight: .semibold))
+                }
+            }
         }
         .padding(.vertical, 4)
         .contextMenu {
@@ -311,19 +347,48 @@ struct LandlordCard: View {
 /// Angebot eintragen.
 struct AddQuoteSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(CoreServices.self) private var core
+    @Environment(\.theme) private var theme
+    /// Posten, die in einem Angebot stehen sollten; der Nutzer hakt ab, was drinsteht.
+    var expected: [String] = []
+    /// Der Fall, zu dem das Angebot gehört (für das Lesen per Foto).
+    var analysis: RepairAnalysis?
     let onSave: (Quote) -> Void
     @State private var company = ""
     @State private var amount: Double?
+    @State private var included: Set<String> = []
+    @State private var pickerItems: [PhotosPickerItem] = []
+    @State private var showPDF = false
+    @State private var isReading = false
+    @State private var readError: String?
+    @State private var review: QuoteReview?
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField(T("quote.company"), text: $company)
-                    .textContentType(.organizationName)
-                TextField(T("quote.amount"), value: $amount, format: .number)
-                    .keyboardType(.decimalPad)
+                readSection
+                if let review { reviewSections(review) }
                 Section {
-                    Text(T("quote.hint")).font(.footnote).foregroundStyle(.secondary)
+                    TextField(T("quote.company"), text: $company)
+                        .textContentType(.organizationName)
+                    TextField(T("quote.amount"), value: $amount, format: .number)
+                        .keyboardType(.decimalPad)
+                } footer: {
+                    Text(T("quote.hint"))
+                }
+                if !expected.isEmpty {
+                    Section {
+                        ForEach(expected, id: \.self) { name in
+                            Toggle(name, isOn: Binding(
+                                get: { included.contains(name) },
+                                set: { on in if on { included.insert(name) } else { included.remove(name) } }
+                            ))
+                        }
+                    } header: {
+                        Text(T("quote.items.title"))
+                    } footer: {
+                        Text(T("quote.items.footer"))
+                    }
                 }
             }
             .navigationTitle(T("quote.add"))
@@ -332,12 +397,182 @@ struct AddQuoteSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        onSave(Quote(company: company.trimmingCharacters(in: .whitespaces), amount: amount ?? 0))
+                        onSave(Quote(company: company.trimmingCharacters(in: .whitespaces), amount: amount ?? 0,
+                                     included: expected.isEmpty ? nil : expected.filter { included.contains($0) },
+                                     lines: review?.lines, questions: review?.questions))
                         dismiss()
                     }
                     .disabled((amount ?? 0) <= 0)
                 }
             }
+            .onChange(of: pickerItems) { _, items in
+                guard !items.isEmpty else { return }
+                Task {
+                    let images = await QuoteReader.images(from: items)
+                    pickerItems = []
+                    await read(images)
+                }
+            }
+            .onAppear {
+                // Bildschirmfoto (`-shotQuote YES`): das Beispiel-Angebot wie gelesen zeigen.
+                guard UserDefaults.standard.bool(forKey: "shotQuote"), review == nil,
+                      let url = Bundle.main.url(forResource: "DemoQuote", withExtension: "json"),
+                      let data = try? Data(contentsOf: url),
+                      let demo = try? JSONDecoder().decode(QuoteReview.self, from: data) else { return }
+                review = demo
+                company = demo.company
+                amount = demo.total
+                included = Set(demo.includedItems(expected: expected))
+            }
+            .fileImporter(isPresented: $showPDF, allowedContentTypes: [.pdf]) { result in
+                guard case .success(let url) = result else { return }
+                let images = QuoteReader.images(fromPDF: url)
+                Task { await read(images) }
+            }
+        }
+    }
+
+    // MARK: Angebot lesen lassen
+
+    private var readSection: some View {
+        Section {
+            if isReading {
+                HStack(spacing: 12) {
+                    ProgressView()
+                    Text(T("quote.read.working")).foregroundStyle(.secondary)
+                }
+            } else {
+                PhotosPicker(selection: $pickerItems, maxSelectionCount: 4, matching: .images) {
+                    Label(T("quote.read.photo"), systemImage: "doc.viewfinder")
+                }
+                Button { showPDF = true } label: {
+                    Label(T("quote.read.pdf"), systemImage: "doc.richtext")
+                }
+            }
+            if let readError {
+                Label(readError, systemImage: "exclamationmark.triangle.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+            }
+        } header: {
+            Text(T("quote.read.title"))
+        } footer: {
+            Text(T("quote.read.footer"))
+        }
+    }
+
+    @ViewBuilder
+    private func reviewSections(_ review: QuoteReview) -> some View {
+        Section {
+            if !review.note.isEmpty {
+                Text(review.note).font(theme.font(.subheadline))
+            }
+            ForEach(Array(review.lines.enumerated()), id: \.offset) { _, line in
+                QuoteLineRow(line: line, currency: review.currency)
+            }
+        } header: {
+            Text(T("quote.read.lines", review.lines.count))
+        }
+        if !review.missing.isEmpty {
+            Section(T("quote.read.missing")) {
+                ForEach(review.missing, id: \.self) { item in
+                    Label(item, systemImage: "questionmark.square.dashed").foregroundStyle(.orange)
+                }
+            }
+        }
+        if !review.questions.isEmpty {
+            Section {
+                ForEach(review.questions, id: \.self) { Text($0) }
+                ShareLink(item: QuoteReader.questionsText(company: review.company, questions: review.questions)) {
+                    Label(T("quote.ask.share"), systemImage: "square.and.arrow.up")
+                }
+            } header: {
+                Text(T("quote.ask.title"))
+            } footer: {
+                Text(T("quote.neutral"))
+            }
+        }
+    }
+
+    private func read(_ images: [Data]) async {
+        guard !images.isEmpty else {
+            readError = T("quote.read.unreadable")
+            return
+        }
+        guard core.hasAIConsent else {
+            readError = T("quote.read.consent")
+            return
+        }
+        guard core.gate.canScan else {
+            dismiss()
+            core.isPaywallPresented = true
+            return
+        }
+        isReading = true
+        readError = nil
+        defer { isReading = false }
+        let context = QuoteReader.context(
+            title: analysis?.issue.title ?? "", category: analysis?.issue.category ?? "other", estimate: analysis?.proCost
+        )
+        do {
+            let result = try await QuoteReader.read(images: images, context: context)
+            guard result.isUsable else {
+                readError = result.note.isEmpty ? T("quote.read.notQuote") : result.note
+                return
+            }
+            Haptics.success()
+            withAnimation {
+                review = result
+                if company.isEmpty { company = result.company }
+                if result.total > 0 { amount = result.total }
+                included = Set(result.includedItems(expected: expected))
+            }
+        } catch {
+            readError = (error as? LocalizedError)?.errorDescription ?? T("quote.read.failed")
+        }
+    }
+}
+
+/// Eine erklärte Zeile eines Angebots.
+struct QuoteLineRow: View {
+    @Environment(\.theme) private var theme
+    let line: QuoteLine
+    let currency: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Image(systemName: icon).foregroundStyle(tint)
+                Text(line.text).font(theme.font(.subheadline, weight: .semibold))
+                Spacer()
+                if line.amount != 0 {
+                    Text(Euro.amount(line.amount, currency: currency)).font(theme.font(.subheadline)).monospacedDigit()
+                }
+            }
+            Text(line.explanation).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if line.needsAttention, !line.flagReason.isEmpty {
+                Text(line.flagReason).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(tint)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var icon: String {
+        switch line.flag {
+        case "unusual": return "exclamationmark.triangle.fill"
+        case "ask": return "questionmark.circle.fill"
+        default: return "checkmark.circle.fill"
+        }
+    }
+
+    private var tint: Color {
+        switch line.flag {
+        case "unusual": return .red
+        case "ask": return .orange
+        default: return .green
         }
     }
 }

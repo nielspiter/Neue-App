@@ -24,12 +24,13 @@ struct ResaleAnalysis: Codable, Equatable {
     var notable: String? = nil
     var askingPriceSeen: Double? = nil
     var priceReason: String? = nil
+    var evidence: FactEvidence? = nil
 
     enum CodingKeys: String, CodingKey {
         case isFashionItem = "is_fashion_item", item, brandConfidence = "brand_confidence", condition, price, markets
         case bestMarket = "best_market", listing, tips, searchQuery = "search_query", note
         case brandClues = "brand_clues", materialBasis = "material_basis", tagsAttached = "tags_attached"
-        case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason"
+        case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence
     }
 
     /// Echtheit prüfen lassen, bevor verkauft wird.
@@ -37,6 +38,14 @@ struct ResaleAnalysis: Codable, Equatable {
 
     /// Brauchbar heißt: Kleidungsstück erkannt und ein Preis größer null.
     var isUsable: Bool { isFashionItem && !price.isZero }
+}
+
+/// Woran die KI jede Angabe erkannt hat (leer = nicht erkennbar).
+struct FactEvidence: Codable, Equatable {
+    var kind: String?
+    var brand: String?
+    var size: String?
+    var material: String?
 }
 
 struct ItemFacts: Codable, Equatable {

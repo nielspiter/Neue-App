@@ -8,6 +8,7 @@ struct ProfileScreen: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \HairCheck.date, order: .reverse) private var checks: [HairCheck]
+    @Query private var logs: [CareLog]
     @AppStorage("haarbild.reminders.check") private var checkReminder = false
     @AppStorage("haarbild.reminders.care") private var careReminder = false
 
@@ -104,13 +105,14 @@ struct ProfileScreen: View {
     }
 
     private func updateCareReminder(_ on: Bool) async {
-        Reminders.cancel(["haarbild.care"])
+        Reminders.cancel(CareReminder.ids())
         guard on else { return }
         guard await Reminders.requestPermission() else {
             careReminder = false
             return
         }
-        await Reminders.scheduleDaily(id: "haarbild.care", hour: 21, minute: 0, title: "Haarbild", body: T("rem.care"))
+        let doneToday = logs.contains { Calendar.current.isDateInToday($0.date) }
+        await CareReminder.refresh(doneToday: doneToday)
     }
 
     private func deleteAll() {
@@ -122,6 +124,6 @@ struct ProfileScreen: View {
         badges.reset()
         checkReminder = false
         careReminder = false
-        Reminders.cancel(["haarbild.check", "haarbild.care"])
+        Reminders.cancel(["haarbild.check"] + CareReminder.ids())
     }
 }

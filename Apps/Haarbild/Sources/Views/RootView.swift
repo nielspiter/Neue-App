@@ -9,6 +9,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \HairCheck.date, order: .reverse) private var checks: [HairCheck]
     @Query(sort: \Treatment.start) private var treatments: [Treatment]
+    @Query private var logs: [CareLog]
 
     @State private var tab = "today"
     @State private var showGuide = false
@@ -56,6 +57,7 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 HairResultView(images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
+                               canAsk: scan.canReanalyze, onAsk: scan.reanalyze,
                                onDone: scan.close, onRetake: scan.retake)
             }
         }
@@ -70,6 +72,11 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
             if ScreenshotSupport.showGuide { showGuide = true }
+            // Abend-Erinnerungen für die nächsten 7 Tage nachplanen (heute nur, wenn noch nichts abgehakt ist).
+            if CareReminder.isEnabled {
+                let doneToday = logs.contains { Calendar.current.isDateInToday($0.date) }
+                Task { await CareReminder.refresh(doneToday: doneToday) }
+            }
         }
     }
 

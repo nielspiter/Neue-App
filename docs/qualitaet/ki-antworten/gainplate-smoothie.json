@@ -1,31 +1,34 @@
 {
  "foto": {
-  "title": "File:A glass of hyderabad smoothie.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:A_glass_of_hyderabad_smoothie.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/A_glass_of_hyderabad_smoothie.jpg/1280px-A_glass_of_hyderabad_smoothie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "license": "CC BY-SA 4.0"
+  "title": "File:Glass of strawberry smoothie (6828826294).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Glass_of_strawberry_smoothie_(6828826294).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Glass_of_strawberry_smoothie_%286828826294%29.jpg/1280px-Glass_of_strawberry_smoothie_%286828826294%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Milchshake",
+  "meal_name": "Frucht-Smoothie",
   "items": [
    {
-    "name": "Milchshake",
-    "grams": 450,
-    "kcal": 520,
-    "protein_g": 14,
-    "carbs_g": 68,
-    "fat_g": 20
+    "name": "Frucht-Smoothie",
+    "grams": 350,
+    "kcal": 210,
+    "protein_g": 3,
+    "carbs_g": 50,
+    "fat_g": 1
    }
   ],
   "total": {
-   "kcal": 520,
-   "protein_g": 14,
-   "carbs_g": 68,
-   "fat_g": 20
+   "kcal": 210,
+   "protein_g": 3,
+   "carbs_g": 50,
+   "fat_g": 1
   },
   "confidence": "medium",
-  "gain_tip": "Dazu ein belegtes Brötchen oder ein paar Nüsse essen: mehr Kalorien und Protein dazu.",
-  "note": "Getränk und Füllmenge sind sichtbar, die genaue Rezeptur des Shakes ist aber nicht erkennbar."
+  "confidence_reason": "Das Getränk ist klar sichtbar, aber die genaue Zusammensetzung und Menge im Glas sind nicht sicher erkennbar.",
+  "mixed_dish": true,
+  "hidden_fat": "unlikely",
+  "gain_tip": "Mit Joghurt oder Milch mixen: mehr Kalorien und Protein bei ähnlicher Menge.",
+  "note": "Die Zutaten sind nicht erkennbar, daher ist es eine typische Smoothie-Schätzung."
  }
 }

@@ -28,10 +28,9 @@ const COUNTRIES: Record<string, string> = { DE: "Germany", AT: "Austria", CH: "S
 /** Behördenbrief-Erklärer: Brief fotografieren, verstehen, Frist und nächste Schritte, Antwortentwurf. */
 export const recipe: AnalysisRecipe = {
   id: "letter",
-  // Kleine Handschrift/Schrift: Fotos in hoher Auflösung lesen. Stärkeres Modell nur, wenn OPENAI_MODEL_STRONG gesetzt ist
-  // (Entscheidung des Inhabers, Mehrkosten); leer = Standard-Modell, also heute keine Änderung.
+  // Stärkeres Modell nur, wenn OPENAI_MODEL_STRONG gesetzt ist; leer = Standard-Modell (heute). `detail: "high"` ist
+  // bewusst aus: Entscheidung des Inhabers 29.11., bis zur Veröffentlichung keine Mehrkosten. Vor dem Einreichen mit Zahlen neu.
   model: "strong",
-  detail: "high",
   schemaName: "letter_explained",
   schema: obj({
     is_letter: bool,

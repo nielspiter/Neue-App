@@ -11,3 +11,4 @@ Bildschirmfotos. Vor dem Einreichen im App Store die Angaben auf den Quellseiten
 | sample-3.jpg | schwarze Sneaker im Sand | www.Pixel.la Free Stock Photos | CC0 | https://commons.wikimedia.org/wiki/File:Fashion-beach-relaxing-shoes_(23699089333).jpg |
 | sample-4.jpg | schwarze Lederstiefel | Ірина Бучнєва | CC0 | https://commons.wikimedia.org/wiki/File:Women%27s_leather_boots.jpg |
 | sample-5.jpg | Sakko, Nahaufnahme Stoff und Knopf | www.Pixel.la Free Stock Photos | CC0 | https://commons.wikimedia.org/wiki/File:Businessman-fashion-suit-jacket_(24300754036).jpg |
+| demo-photo.jpg | Kopie von sample-1.jpg (Demo-Ergebnis bei Bildschirmfotos) | User:Smee | gemeinfrei | wie sample-1.jpg |

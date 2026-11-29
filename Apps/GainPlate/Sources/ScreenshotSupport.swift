@@ -7,6 +7,10 @@ import PhotoCore
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// `-scrollTo meals`: „Heute“ gleich bei den Mahlzeiten nach Tageszeit.
+    static var scrollTarget: String? { UserDefaults.standard.string(forKey: "scrollTo") }
+    /// `-showQuickAdd YES`: Blatt „Ohne Foto eintragen“ (Text, Extras, eigene Zahlen) gleich offen.
+    static var showsQuickAdd: Bool { UserDefaults.standard.bool(forKey: "showQuickAdd") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
@@ -44,7 +48,7 @@ enum ScreenshotSupport {
         badges.justUnlocked = nil
     }
 
-    /// Echte Beispielfotos (frei nutzbar, Quelle in `Resources/DemoPhotos/QUELLEN.md`), falls im Paket vorhanden.
+    /// Echte Beispielfotos (frei nutzbar, Quelle in `Resources/DemoPhotos/LIZENZEN.md`), falls im Paket vorhanden.
     private static func demoPhoto(_ name: String) -> Data? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)

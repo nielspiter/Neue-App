@@ -43,9 +43,13 @@ struct RecordView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("record.fit")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                     if let average = MenuInsights.averageFit(visits) {
-                        CountUp(Double(average), font: .system(size: 54, weight: .bold, design: theme.fontDesign))
+                        Text(MenuInsights.fitWord(average))
+                            .font(.system(size: 36, weight: .bold, design: theme.fontDesign))
                             .foregroundStyle(theme.accent)
-                        Text(MenuInsights.fitWord(average)).font(theme.font(.subheadline, weight: .semibold))
+                            .minimumScaleFactor(0.6)
+                            .lineLimit(1)
+                        Text(T("record.fit.good", MenuInsights.goodChoices(visits), picks.count))
+                            .font(theme.font(.subheadline, weight: .semibold))
                     } else {
                         Text("–").font(.system(size: 54, weight: .bold, design: theme.fontDesign)).foregroundStyle(.secondary)
                         Text(T("record.fit.empty")).font(theme.font(.footnote)).foregroundStyle(.secondary)

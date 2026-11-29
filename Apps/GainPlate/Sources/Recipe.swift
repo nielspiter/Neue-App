@@ -72,12 +72,14 @@ enum Recipe {
         return PaywallContent(
             headline: headline,
             subheadline: T("paywall.sub"),
+            // Nur, was das Abo wirklich freischaltet (Gegenprüfung 29.11.): unbegrenzte Schätzungen. Freies steht im Hinweis.
             benefits: [
                 PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans")),
-                PaywallBenefit(systemImage: "bolt.heart.fill", text: T("paywall.b.protein")),
-                PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.progress")),
+                PaywallBenefit(systemImage: "text.bubble", text: T("paywall.b.text")),
+                PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
                 PaywallBenefit(systemImage: "lightbulb.fill", text: T("paywall.b.tips"))
-            ]
+            ],
+            freeNote: T("paywall.free")
         )
     }
 
