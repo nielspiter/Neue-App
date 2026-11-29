@@ -184,6 +184,8 @@ Anlass: Runde 1 nach dem Urteil „Claude statt Astra“ (`docs/qualitaet/gegenl
 
 **Datenblatt:** Fortschrittsfotos und Health stehen bereits in `APP.md` und in `docs/gainplate/privacy.html` (nachgesehen am Sammelzweig `09f900e7`). Für die Freigabe bleibt, dass die Store-Angaben dasselbe sagen.
 
+**Nachtrag 00:10 UTC (Sammelzweig mit `7a93e96f`, Foto `5c` von 22:35 UTC):** Der Foto-Vergleich ist mit zwei neutralen, als „Beispielbild“ beschrifteten Motiven belegt („Erstes Foto 1. Nov. · 66 kg“, „Neuestes Foto 28. Nov. · 67,8 kg“, „laut Waage +1,8 kg“). **Geprüfte Punktzahl (F3.2): 91,5 von 100** · Teil A 35,2 (37 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 38,8 (31 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar. Klein: Vom 1. bis 28. November sind es fast vier Wochen, die Zeile sagt „3 Wochen dazwischen“.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
