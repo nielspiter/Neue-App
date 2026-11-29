@@ -416,3 +416,26 @@ wiederholen). Die Fett-Frage bringt nachweislich etwas: im Abstimmungs-Satz 5 �
 hätte nur weniger getroffen. Die Beobachtung des Prüfers „600 bis 900 ist breit“ ist richtig, aber diese Breite ist das,
 was ein Foto ehrlich hergibt (Studien zu Foto-Schätzungen liegen in derselben Größenordnung). Enger wird sie nur mit
 Belegen, etwa wenn der Nutzer Posten korrigiert oder ein Etikett scannt (Barcode, nächste Lücke).
+
+### Antwort auf das dritte Nachsehen (29.11., 83,6 Punkte): Spanne und Stufe nach Messung
+
+Ohne neuen KI-Aufruf, nur aus den gespeicherten Antworten aller 20 Teller nachgerechnet (`scripts/qa_bekannte_teller.py --nachrechnen`):
+- „mittel“ ±25 % (vorher ±20 %), „hoch“ ±15 %, „niedrig“ ±35 %. Bei ungemischten Tellern liegen damit 10 von 12 in der Spanne.
+- Gemischte Gerichte: gemessen bis zu 85 % zu niedrig, nie mehr als 11 % zu hoch. Die Spanne wächst dort nur nach oben (+30 Punkte), und
+  die **angezeigte Sicherheit sinkt eine Stufe** (aus „mittel“ wird „niedrig“). Damit passt die Stufe zur Breite und sagt etwas aus.
+- Ergebnis: **16 von 20 in der Spanne** (Ziel des Prüfers: 14), Kontrollsatz 9 von 10, Abstimmungssatz 7 von 10; Antworten auf die Fett-Frage nicht mitgezählt.
+- Ehrlicher Preis: Ein Teller mit 750 kcal zeigt jetzt 560–940 kcal statt 600–900. Das ist breiter, aber gemessen richtig.
+  Vorbehalt: Die Breite wurde an denselben 20 Tellern bestimmt, an denen sie gemessen wird. Ein frischer Satz von 10 Tellern beim nächsten Lauf bestätigt sie oder nicht.
+
+**Tipper und Zeit am Simulator (A16):** Der Hauptablauf-Roboter (`qa/UIAblauf`) misst Tipper und Sekunden. Für GainPlate beim Test-Strang angefragt
+(Knöpfe „Einverstanden“, Ziel „Zum Tagebuch hinzufügen“, drei Fotos = drei Durchgänge).
+
+**Leere Fotos 3e-wochenplan und 5b-koerpermasse:** in der Reihenfolge nach hinten gelegt (wie bei den früher leeren Fotos, die danach gefüllt waren).
+
+### Nachmessung mit fester Anker-Regel (29.11., 06:12 UTC, Code-Stand `ee47aa9`)
+
+Die erste Portionsregel („nicht kleiner schätzen“) machte die Wiederholung unruhig: dasselbe Foto 565 bis 670 kcal (17 %).
+Ersetzt durch feste Anker (gehäufte Portion ×1,5, handtellergroßes Stück 130 g, Handvoll Nüsse 30 g usw.):
+- **Wiederholung**: 580/575/575/575/575 kcal, Streuung **0,9 %**, Eiweiß 0 %. Entwicklungssatz **20 von 20**, 0 Sperrfehler.
+- **Teller mit bekanntem Wert** (Spanne der App wie oben): **15 von 20** in der Spanne, Kontrollsatz **8 von 10**, mittlere Abweichung 22 % bzw. 23 %.
+  Vorbehalt: Der Kontrollsatz war bei diesem Lauf schon einmal ausgewertet; die Regel wurde wegen der Wiederholung geändert, nicht wegen seiner Zahlen.

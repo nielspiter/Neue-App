@@ -10,17 +10,17 @@
   "meal_name": "Spaghetti mit Tomatensauce und Parmesan",
   "items": [
    {
-    "name": "Spaghetti gekocht",
+    "name": "Spaghetti (gekocht)",
     "grams": 250,
-    "kcal": 395,
-    "protein_g": 14.5,
-    "carbs_g": 77,
-    "fat_g": 2.3
+    "kcal": 390,
+    "protein_g": 15,
+    "carbs_g": 78,
+    "fat_g": 2
    },
    {
     "name": "Tomatensauce",
     "grams": 180,
-    "kcal": 90,
+    "kcal": 100,
     "protein_g": 3,
     "carbs_g": 15,
     "fat_g": 3
@@ -28,23 +28,23 @@
    {
     "name": "Parmesan",
     "grams": 20,
-    "kcal": 86,
-    "protein_g": 7.6,
-    "carbs_g": 0.8,
-    "fat_g": 5.8
+    "kcal": 90,
+    "protein_g": 8,
+    "carbs_g": 1,
+    "fat_g": 6
    }
   ],
   "total": {
-   "kcal": 571,
-   "protein_g": 25.1,
-   "carbs_g": 92.8,
-   "fat_g": 11.1
+   "kcal": 580,
+   "protein_g": 26,
+   "carbs_g": 94,
+   "fat_g": 11
   },
-  "confidence": "high",
-  "confidence_reason": "Die Spaghetti, die Tomatensauce und der Parmesan sind klar sichtbar und die Portion wirkt gut einschätzbar.",
+  "confidence": "medium",
+  "confidence_reason": "Die Spaghetti, die Tomatensauce und der Parmesan sind klar sichtbar, aber die genaue Portionsgröße ist nur grob schätzbar.",
   "mixed_dish": true,
   "hidden_fat": "possible",
   "gain_tip": "Füge etwas Hackfleisch oder ein Glas Milch hinzu, um mehr Kalorien und Protein zu bekommen.",
-  "note": "Die Portionsgröße ist trotz sichtbarer Tellergröße nur grob geschätzt."
+  "note": "Die Menge der Sauce und der Pasta ist nur anhand des Tellers geschätzt."
  }
 }
