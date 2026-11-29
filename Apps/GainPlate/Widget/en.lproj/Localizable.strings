@@ -1,0 +1,11 @@
+/* GainPlate widget */
+"widget.name" = "Left to your goal";
+"widget.description" = "Shows how many kcal you still need today.";
+"widget.setup" = "Open GainPlate and set your daily goal.";
+"widget.setup.short" = "Set up GainPlate";
+"widget.inline" = "%@ kcal to go";
+"widget.kcalLeft" = "kcal to your goal";
+"widget.span" = "estimated %1$@ to %2$@";
+"widget.reached" = "Daily goal reached";
+"widget.protein" = "Protein: %@ g to go";
+"widget.protein.done" = "Protein done";

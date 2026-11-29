@@ -21,6 +21,7 @@ export class OpenAIProvider implements VisionProvider {
       // Manche Modelle nehmen `temperature` nicht an (Antwort 400). Dann einmal ohne, und für später merken.
       if (fixed && err instanceof OpenAI.APIError && err.status === 400) {
         rejectsTemperature.add(key);
+        console.warn("temperature abgelehnt: " + key);
         try {
           return await this.call(req, false);
         } catch (second) {
@@ -73,6 +74,7 @@ export class OpenAIProvider implements VisionProvider {
  */
 export function openAIError(status: number | undefined, rawCode: unknown): ProviderError {
   const code = typeof rawCode === "string" && /^[a-z0-9_]{1,40}$/.test(rawCode) ? rawCode : "";
-  const retryable = code !== "insufficient_quota" && (status === 429 || (status ?? 500) >= 500);
-  return new ProviderError(`openai_${status ?? "error"}${code ? "_" + code : ""}`, retryable);
+  const empty = code === "insufficient_quota" || code === "credit_balance_exhausted" || code === "billing_hard_limit_reached";
+  const retryable = !empty && (status === 429 || (status ?? 500) >= 500);
+  return new ProviderError(`openai_${status ?? "error"}${code ? "_" + code : ""}`, retryable, empty);
 }

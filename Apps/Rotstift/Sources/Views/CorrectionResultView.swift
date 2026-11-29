@@ -19,13 +19,16 @@ struct CorrectionResultView: View {
     let onAsk: (String) -> Void
     /// Schließen; `true`, wenn die Arbeit gespeichert wurde.
     let onDone: (Bool) -> Void
+    /// Gespeichert und gleich die nächste Arbeit fotografieren (mehrere Arbeiten am Stück).
+    var onNext: (() -> Void)? = nil
 
     /// Arbeitskopie: Punkte lassen sich ändern, die Note rechnet sofort neu.
     @State private var analysis: CorrectionAnalysis
 
     init(image: UIImage, analysis: CorrectionAnalysis, isDemo: Bool, onRetake: @escaping () -> Void,
          question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
-         onDone: @escaping (Bool) -> Void) {
+         onDone: @escaping (Bool) -> Void, onNext: (() -> Void)? = nil) {
+        self.onNext = onNext
         self.image = image
         self.isDemo = isDemo
         self.onRetake = onRetake
@@ -54,6 +57,9 @@ struct CorrectionResultView: View {
                 if analysis.isUsable { content } else { notRecognised }
             }
             .screenBackground()
+            // Deckende Kopfleiste: „Schließen“ liegt nie über dem Text darunter.
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved != nil) }
@@ -65,7 +71,20 @@ struct CorrectionResultView: View {
                 }
             }
             .navigationDestination(isPresented: $showFollowUp) {
-                if let saved { CorrectionDetailView(correction: saved) }
+                if let saved {
+                    CorrectionDetailView(correction: saved)
+                        .safeAreaInset(edge: .bottom) {
+                            if let onNext {
+                                Button { Haptics.tick(); onNext() } label: {
+                                    Label(T("result.next"), systemImage: "camera.fill")
+                                }
+                                .buttonStyle(.secondary)
+                                .padding(.horizontal, 20)
+                                .padding(.vertical, 10)
+                                .background(.bar)
+                            }
+                        }
+                }
             }
         }
     }
@@ -139,7 +158,7 @@ struct CorrectionResultView: View {
 
                 if let review = analysis.shownTextReview { TextReviewCard(review: review).id("text") }
 
-                SectionHeader(T("result.tasks"), trailing: T("result.tasks.count", analysis.correctCount, analysis.tasks.count))
+                SectionHeader(T("result.tasks"), trailing: tasksHeaderCount)
                     .id("tasks")
                 if audience == .adult {
                     Text(T("result.tasks.edit")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
@@ -219,7 +238,8 @@ struct CorrectionResultView: View {
     private var adultSummary: some View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 16) {
-                if let hold = analysis.gradeHold {
+                // Die Leseprüfung steht schon darüber; eine zweite gelbe Karte zur selben Stelle wäre doppelt.
+                if let hold = analysis.gradeHold, !hold.isReadingCheck {
                     GradeHoldCard(hold: hold) {
                         Haptics.tick()
                         withAnimation { analysis.pointsConfirmed = true }
@@ -233,6 +253,10 @@ struct CorrectionResultView: View {
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text(analysis.gradeHold == nil ? T("result.grade.caption") : T("result.points.caption")).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
+                        if let note = analysis.excludedNote {
+                            Label(note, systemImage: "minus.circle").font(.system(.caption, weight: .semibold))
+                                .foregroundStyle(Color.subtleText)
+                        }
                         if analysis.openCount > 0 {
                             // Solange etwas offen ist: keine Punkte und keine Prozente, nur was feststeht.
                             Text(T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount))
@@ -247,7 +271,7 @@ struct CorrectionResultView: View {
                         }
                         ProgressView(value: analysis.percent, total: 100)
                             .tint(analysis.gradeHold == nil ? gradeColor(grade.quality) : theme.accentSecondary)
-                        Text(T("result.percent", analysis.percent.percentText, GradingScale.current.title))
+                        Text(T("result.percent", analysis.percent.percentText, GradingScale.current.titleWithSource))
                             .font(.system(.caption)).foregroundStyle(Color.subtleText)
                             .fixedSize(horizontal: false, vertical: true)
                         }
@@ -257,7 +281,10 @@ struct CorrectionResultView: View {
                     Label(T("result.points.estimated"), systemImage: "info.circle")
                         .font(.system(.caption)).foregroundStyle(Color.subtleText)
                 }
-                if !analysis.summaryAdult.isEmpty {
+                // Der KI-Satz entstand vor der Entscheidung über die Lesung; danach würde er die Aufgabe noch „offen“ nennen.
+                if let decided = decidedSummary {
+                    Text(decided).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
+                } else if !analysis.summaryAdult.isEmpty {
                     Text(analysis.summaryAdult).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
                 }
                 if let main = analysis.mainErrorType {
@@ -278,18 +305,28 @@ struct CorrectionResultView: View {
     private var childSummary: some View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 14) {
-                Text(T("result.child.count", analysis.correctCount, analysis.tasks.count - analysis.openCount))
+                // Gleiche Grundmenge wie überall (alle Aufgaben); Offenes wird genannt, nicht abgezogen.
+                Text(analysis.openCount > 0
+                     ? T("result.child.count.open", analysis.correctCount, analysis.gradedCount, analysis.openCount)
+                     : T("result.child.count", analysis.correctCount, analysis.gradedCount))
                     .font(theme.heading(.title2))
+                if let note = analysis.excludedNote {
+                    Label(note, systemImage: "minus.circle").font(.system(.subheadline)).foregroundStyle(Color.subtleText)
+                }
                 FlowLayout(spacing: 6) {
-                    // Sterne nur für entschiedene Aufgaben; Offenes schauen wir gemeinsam noch einmal an.
-                    ForEach(Array(analysis.tasks.filter { !$0.needsCheck }.enumerated()), id: \.offset) { _, task in
-                        Image(systemName: task.verdict == .correct ? "star.fill" : (task.verdict == .partly ? "star.leadinghalf.filled" : "star"))
+                    // Ein Zeichen je Aufgabe, in der Reihenfolge des Blatts: Stern für richtig, offen = Fragezeichen,
+                    // nicht gewertet = Strich. So passt die Zahl der Zeichen immer zur Zahl der Aufgaben.
+                    ForEach(Array(analysis.tasks.enumerated()), id: \.offset) { _, task in
+                        Image(systemName: starSymbol(task))
                             .font(.title2)
-                            .foregroundStyle(task.verdict == .unanswered || task.verdict == .wrong ? Color.secondary.opacity(0.4) : Color(hex: 0xE0A400))
+                            .foregroundStyle(starColor(task))
                     }
                 }
                 .accessibilityHidden(true)
-                if !analysis.summaryChild.isEmpty {
+                // Der KI-Satz wurde vor der Entscheidung geschrieben; nach einer entschiedenen Lesung wäre er veraltet.
+                if hasDecidedReading {
+                    Text(analysis.mistakes.isEmpty ? T("child.summary.allright") : T("child.summary.decided")).font(theme.font(.title3)).fixedSize(horizontal: false, vertical: true)
+                } else if !analysis.summaryChild.isEmpty {
                     Text(analysis.summaryChild).font(theme.font(.title3)).fixedSize(horizontal: false, vertical: true)
                 }
                 if analysis.openCount > 0 {
@@ -300,6 +337,43 @@ struct CorrectionResultView: View {
                 Text(T("result.child.tap")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
             }
         }
+    }
+
+    /// Zählung über der Aufgabenliste, gleiche Grundmenge wie in allen Ansichten.
+    /// Eine unsichere Lesung wurde entschieden (richtig, falsch oder ohne Wertung) und ist nicht mehr offen.
+    private var hasDecidedReading: Bool {
+        analysis.tasks.contains { $0.confirmed && !$0.readingNote.isEmpty && !$0.needsCheck }
+    }
+
+    /// Ersatz für den veralteten KI-Satz nach einer entschiedenen Lesung, mit derselben Grundmenge wie überall.
+    private var decidedSummary: String? {
+        guard hasDecidedReading, analysis.openCount == 0 else { return nil }
+        let excluded = analysis.tasks.filter(\.excluded).map(\.number).filter { !$0.isEmpty }
+        let counts = T("result.summary.decided", analysis.correctCount, analysis.gradedCount)
+        guard !excluded.isEmpty else { return counts }
+        return T("result.summary.excluded", excluded.joined(separator: ", ")) + " " + counts
+    }
+
+    private var tasksHeaderCount: String {
+        let base = analysis.openCount > 0
+            ? T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount)
+            : T("result.tasks.count", analysis.correctCount, analysis.gradedCount)
+        return analysis.excludedNote.map { base + " · " + $0 } ?? base
+    }
+
+    private func starSymbol(_ task: TaskResult) -> String {
+        if task.excluded { return "minus.circle" }
+        if task.needsCheck { return "questionmark.circle" }
+        switch task.verdict {
+        case .correct: return "star.fill"
+        case .partly: return "star.leadinghalf.filled"
+        default: return "star"
+        }
+    }
+
+    private func starColor(_ task: TaskResult) -> Color {
+        if task.excluded || task.needsCheck { return Color.secondary.opacity(0.55) }
+        return task.verdict == .unanswered || task.verdict == .wrong ? Color.secondary.opacity(0.4) : Color(hex: 0xE0A400)
     }
 
     private var saveBar: some View {

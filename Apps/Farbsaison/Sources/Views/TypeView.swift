@@ -69,7 +69,7 @@ struct TypeView: View {
                 }
             }
             Button(action: onScan) { Label(T("welcome.start"), systemImage: "camera.fill") }
-                .buttonStyle(.primary)
+                .buttonStyle(.secondary)
             if !core.purchases.hasAccess {
                 InfoPill(T("welcome.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
             }
@@ -94,7 +94,7 @@ struct TypeView: View {
                 switch step {
                 case .confirm:
                     Button(action: onScan) { Label(T("next.confirm.go"), systemImage: "camera.fill") }
-                        .buttonStyle(.primary)
+                        .buttonStyle(.secondary)
                     Button(T("next.remind")) { Task { await ConfirmReminder.schedule() } }
                         .font(theme.font(.subheadline, weight: .semibold))
                 case .drape:

@@ -6,6 +6,10 @@
 3-start -shotStage 2 -seedDemo YES
 4-stellen -shotStage 2 -seedDemo YES -startTab spots
 5-verlauf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES
+5b-vergleich -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -shotFocus compare
+5c-ursachen-fragen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet cause
+5d-schritte-schutz -shotStage 2 -seedDemo YES -seedHousehold none -startTab spots -openSpot YES -openSheet guide
+5e-maengelanzeige-pdf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet pdf
 6-lueften -shotStage 2 -seedDemo YES -startTab air
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

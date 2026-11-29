@@ -8,12 +8,19 @@ struct ListingCheckCard: View {
     let analysis: ResaleAnalysis
     /// Preis im Inserat, oder `nil`, wenn die Preis-Schätzung ausgeschaltet ist.
     let price: Double?
+    /// Ohne eigenen Preis: Hinweis, dass „Dir bleiben“ nach dem Festlegen erscheint.
+    var priceHint: Bool = false
     let canCorrect: Bool
     @Binding var confirmed: Set<String>
     @Binding var platform: ListingPlatform
     /// Eigene Änderungen am Entwurf, Schlüssel "<plattform>.title" / "<plattform>.text".
     @Binding var edits: [String: String]
     let onChange: () -> Void
+    /// Fehlende Angabe („Größe fehlt“) als Zeile in dieser Karte; Tippen öffnet das Ergänzen.
+    var missingTitle: String? = nil
+    /// Preis kommt aus der groben Orientierung und ist noch nicht bestätigt (Nr. 37): sichtbar markieren, Bestätigen anbieten.
+    var priceIsOrientation: Bool = false
+    var onConfirmPrice: (() -> Void)? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -21,7 +28,7 @@ struct ListingCheckCard: View {
     @State private var editing: String?
 
     private var facts: [CheckedFact] { Selling.factsToConfirm(analysis) }
-    private var allConfirmed: Bool { facts.allSatisfy { confirmed.contains($0.id) } }
+    private var allConfirmed: Bool { Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) } }
 
     var body: some View {
         Card(padding: 18) {
@@ -32,6 +39,22 @@ struct ListingCheckCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(facts) { fact in
                     factRow(fact)
+                }
+                if let missingTitle {
+                    Button(action: onChange) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "tag").font(.title3).foregroundStyle(theme.accent).frame(width: 22)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(missingTitle).font(theme.font(.subheadline, weight: .semibold))
+                                Text(T("result.labelHint.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 if canCorrect {
                     Button {
@@ -50,6 +73,19 @@ struct ListingCheckCard: View {
                 if let price, price > 0 {
                     // Gebühren und Porto je Plattform aus dem Kern (Stand Marketplaces.feesAsOf).
                     let proceeds = platform.marketplace.proceeds(price: price)
+                    if priceIsOrientation {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Label(T("check.price.orientation", Money.format(price)), systemImage: "exclamationmark.circle")
+                                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                            if let onConfirmPrice {
+                                Button(T("check.price.confirm"), action: onConfirmPrice)
+                                    .font(theme.font(.caption, weight: .semibold))
+                                    .tint(theme.accent)
+                            }
+                        }
+                    }
                     VStack(alignment: .leading, spacing: 2) {
                         Label(proceeds.text(), systemImage: "eurosign.circle")
                             .font(theme.font(.footnote, weight: .semibold))
@@ -57,8 +93,12 @@ struct ListingCheckCard: View {
                             .font(theme.font(.caption)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                } else if priceHint {
+                    Label(T("check.priceHint"), systemImage: "eurosign.circle")
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping)
+                let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed)
                 copyBlock(label: T("plan.listing.title"), key: "\(platform.rawValue).title", draft: draft.title)
                 copyBlock(label: T("plan.listing.text"), key: "\(platform.rawValue).text", draft: draft.text)
                 if let copied {
@@ -68,7 +108,25 @@ struct ListingCheckCard: View {
         }
     }
 
+    @ViewBuilder
     private func factRow(_ fact: CheckedFact) -> some View {
+        if fact.isInfo {
+            // Nur Hinweis (z. B. „Material wird nicht genannt“): kein Kreis, nichts zu bestätigen.
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "minus").font(.footnote).foregroundStyle(.tertiary).frame(width: 22)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(fact.label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(fact.value).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            toggleRow(fact)
+        }
+    }
+
+    private func toggleRow(_ fact: CheckedFact) -> some View {
         let isOn = confirmed.contains(fact.id)
         return Button {
             Haptics.tick()
@@ -84,6 +142,11 @@ struct ListingCheckCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if let hint = fact.hint {
                         Text(hint).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if fact.isUnsure && !isOn {
+                        Text(T("check.unsure")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }

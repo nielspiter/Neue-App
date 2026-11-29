@@ -263,4 +263,48 @@ final class RotstiftTests: XCTestCase {
         XCTAssertEqual(goals.first?.works, 2)
         XCTAssertEqual(goals.first?.text, settled.practiceFocus.first)
     }
+
+    func testDecidedReadingMarksSummaryAsOutdated() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoRechnen", withExtension: "json"))
+        var analysis = try JSONDecoder().decode(CorrectionAnalysis.self, from: Data(contentsOf: url))
+        // Vor der Entscheidung gilt der KI-Satz, danach ersetzt die App ihn (Kinderansicht).
+        XCTAssertFalse(analysis.tasks.contains { $0.confirmed && !$0.readingNote.isEmpty })
+        let e = try XCTUnwrap(analysis.tasks.firstIndex { $0.number == "e" })
+        analysis.tasks[e].decide(correct: true)
+        XCTAssertTrue(analysis.tasks.contains { $0.confirmed && !$0.readingNote.isEmpty })
+    }
+
+    func testUnreadableTaskCanBeLeftOutOfTheGrade() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoRechnen", withExtension: "json"))
+        var analysis = try JSONDecoder().decode(CorrectionAnalysis.self, from: Data(contentsOf: url))
+        let e = try XCTUnwrap(analysis.tasks.firstIndex { $0.number == "e" })
+        let fullMax = analysis.pointsMax
+        analysis.tasks[e].markUnreadable()
+        XCTAssertEqual(analysis.gradeHold, .needsCheck(1))
+        analysis.tasks[e].exclude()
+        XCTAssertFalse(analysis.tasks[e].needsCheck)
+        XCTAssertEqual(analysis.openCount, 0)
+        XCTAssertEqual(analysis.excludedCount, 1)
+        XCTAssertEqual(analysis.pointsMax, fullMax - analysis.tasks[e].pointsMax)
+        XCTAssertFalse(analysis.mistakes.contains { $0.number == "e" })
+        XCTAssertNotEqual(analysis.gradeHold, .needsCheck(1))
+        XCTAssertNotNil(analysis.excludedNote)
+        // Nr. 37: dieselbe Grundmenge in allen Ansichten (Punkte, Kinderansicht, Liste).
+        XCTAssertEqual(analysis.gradedCount, analysis.tasks.count - 1)
+        XCTAssertEqual(analysis.correctCount + analysis.mistakes.count, analysis.gradedCount)
+        // Bleibt beim Speichern und Laden erhalten.
+        let again = try JSONDecoder().decode(CorrectionAnalysis.self, from: JSONEncoder().encode(analysis))
+        XCTAssertEqual(again.excludedCount, 1)
+        // Doch noch entschieden: zählt wieder mit.
+        analysis.tasks[e].decide(correct: true)
+        XCTAssertEqual(analysis.excludedCount, 0)
+        XCTAssertEqual(analysis.pointsMax, fullMax)
+    }
+
+    func testPracticeSheetIsUniformAndShort() {
+        XCTAssertEqual(PracticeSheet.normalized("7 · 6 = ?"), "7 · 6 =")
+        XCTAssertEqual(PracticeSheet.normalized("7 · 8 ="), "7 · 8 =")
+        XCTAssertEqual(PracticeSheet.normalized("12 · 12 =?"), "12 · 12 =")
+        XCTAssertEqual(PracticeSheet.normalized("was or were? They ___ at home."), "was or were? They ___ at home.")
+    }
 }

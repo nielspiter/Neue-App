@@ -50,6 +50,15 @@ struct RootView: View {
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()
+                    },
+                    onNext: {
+                        // Mehrere Arbeiten am Stück: schließen und gleich wieder die Kamera öffnen.
+                        tab = "home"
+                        scan.close()
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(600))
+                            showScan = true
+                        }
                     }
                 )
                 // Neue Antwort (Rückfrage) = neues Ergebnis; sonst behielte die Ansicht die alte Arbeitskopie.
@@ -91,6 +100,22 @@ enum ScreenshotSupport {
 
     static func demo() -> CorrectionAnalysis? { load("DemoRechnen") }
 
+    /// `-shotDecide correct|wrong|unreadable`: offene Stellen im Beispiel so entscheiden, als hätte ein Erwachsener
+    /// aufs Blatt geschaut. Belegbilder für den Abnahmetest (144 überall richtig, 124 überall falsch, unlesbar gesperrt).
+    static func decided(_ data: Data?) -> Data? {
+        guard let data, let mode = UserDefaults.standard.string(forKey: "shotDecide"),
+              var analysis = try? JSONDecoder().decode(CorrectionAnalysis.self, from: data) else { return data }
+        for index in analysis.tasksToCheck {
+            switch mode {
+            case "correct": analysis.tasks[index].decide(correct: true)
+            case "wrong": analysis.tasks[index].decide(correct: false)
+            case "exclude": analysis.tasks[index].exclude()
+            default: analysis.tasks[index].markUnreadable()
+            }
+        }
+        return (try? JSONEncoder().encode(analysis)) ?? data
+    }
+
     private static var isShotScan: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
 
     /// Bei `-shotScan` das passende Heftfoto statt der Farbfläche des Kerns zeigen.
@@ -123,6 +148,16 @@ enum ScreenshotSupport {
     }
 
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
+        // Die Bildschirmfotos laufen nacheinander auf derselben Installation: Beispieldaten liegen dann schon vor.
+        // Für den Beleg „nicht gewertet“ in der Mappe die offene Stelle der vorhandenen Arbeit nachträglich herausnehmen.
+        if UserDefaults.standard.bool(forKey: "seedDemo"), UserDefaults.standard.string(forKey: "shotDecide") == "exclude" {
+            for correction in (try? context.fetch(FetchDescriptor<Correction>())) ?? [] where correction.openTasks > 0 {
+                guard var analysis = correction.analysis else { continue }
+                for index in analysis.tasksToCheck { analysis.tasks[index].exclude() }
+                correction.update(analysis)
+            }
+            try? context.save()
+        }
         guard UserDefaults.standard.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<Correction>())) ?? 0) == 0,
               let demo = demo() else { return }
@@ -139,8 +174,30 @@ enum ScreenshotSupport {
         let text = load("DemoText")
         for sample in samples {
             var analysis = sample.0 == .english ? (text ?? demo) : demo
+            // Ältere Arbeiten hat ein Erwachsener schon geprüft; nur die heutige hat noch eine offene Stelle.
+            if sample.2 > 0 { for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: true) } }
+            // Beleg für „nicht gewertet“ in der Mappe: die heutige Arbeit ohne die unlesbare Aufgabe werten.
+            if sample.2 == 0, UserDefaults.standard.string(forKey: "shotDecide") == "exclude" {
+                for index in analysis.tasksToCheck { analysis.tasks[index].exclude() }
+            }
             analysis.subject = sample.0.rawValue
             analysis.topic = sample.1
+            // Schwerpunkte passend zum Fach (sonst stünde die Siebener-Reihe unter Deutsch).
+            if sample.0 == .german { analysis.practiceFocus = ["Wörter mit ie"] }
+            if sample.0 == .science { analysis.practiceFocus = [] }
+            // Ältere Mathe-Arbeiten bringen eigene Übungen mit, damit das Beispiel-Übungsblatt voll (10 Aufgaben) ist.
+            if sample.1 == "Schriftliche Addition" {
+                analysis.practice = [PracticeItem(question: "348 + 275 =", hint: "Erst die Einer, dann den Übertrag merken.", answer: "623"),
+                                     PracticeItem(question: "509 + 196 =", hint: "", answer: "705"),
+                                     PracticeItem(question: "627 + 288 =", hint: "", answer: "915"),
+                                     PracticeItem(question: "455 + 367 =", hint: "", answer: "822")]
+            }
+            if sample.1 == "Einmaleins" {
+                analysis.practice = [PracticeItem(question: "7 · 7 =", hint: "", answer: "49"),
+                                     PracticeItem(question: "8 · 7 =", hint: "", answer: "56"),
+                                     PracticeItem(question: "6 · 8 =", hint: "", answer: "48"),
+                                     PracticeItem(question: "9 · 7 =", hint: "", answer: "63")]
+            }
             let correction = Correction(analysis: analysis, photo: samplePhoto(for: sample.0), learner: .hare)
             correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             correction.pointsMax = 20

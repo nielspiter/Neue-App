@@ -195,25 +195,27 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(review, WeekReview(added: 2, listed: 1, sold: 1, earned: 20))
     }
 
-    func testBargainVerdictAndCounterOffer() {
-        let estimate = PriceEstimate(low: 20, typical: 30, high: 40, currency: "EUR")
-        XCTAssertEqual(Selling.bargainVerdict(asking: 18, estimate: estimate), .great)
-        XCTAssertEqual(Selling.bargainVerdict(asking: 30, estimate: estimate), .fair)
-        XCTAssertEqual(Selling.bargainVerdict(asking: 38, estimate: estimate), .pricey)
-        XCTAssertEqual(Selling.bargainVerdict(asking: 60, estimate: estimate), .tooHigh)
-        // Gegenangebot nie über dem verlangten Preis, nie über dem realistischen Wert, nie unter dem Schnellpreis.
-        XCTAssertLessThanOrEqual(Selling.counterOffer(asking: 18, estimate: estimate), 18)
-        XCTAssertEqual(Selling.counterOffer(asking: 60, estimate: estimate), 30)
-        XCTAssertGreaterThanOrEqual(Selling.counterOffer(asking: 22, estimate: estimate), 18)
-        XCTAssertEqual(Selling.resaleMargin(asking: 18, estimate: estimate), 12)
+    func testBargainVerdictOnlyAgainstAComparisonPrice() {
+        // Ohne belegten Vergleichspreis kein Urteil (Eichung Runde 3: die Tabelle trifft einzelne Teile selten).
+        XCTAssertNil(Selling.bargainVerdict(asking: 30, comparison: nil))
+        XCTAssertNil(Selling.resaleMargin(asking: 30, comparison: nil))
+        XCTAssertEqual(Selling.bargainVerdict(asking: 24, comparison: 30), .great)
+        XCTAssertEqual(Selling.bargainVerdict(asking: 30, comparison: 30), .fair)
+        XCTAssertEqual(Selling.bargainVerdict(asking: 35, comparison: 30), .pricey)
+        XCTAssertEqual(Selling.bargainVerdict(asking: 60, comparison: 30), .tooHigh)
+        // Gegenangebot: reine Rechnung, nie über dem verlangten Preis, mit Vergleichspreis nie darüber.
+        XCTAssertLessThanOrEqual(Selling.counterOffer(asking: 40, comparison: nil), 40)
+        XCTAssertLessThan(Selling.counterOffer(asking: 40, comparison: nil), 40)
+        XCTAssertLessThanOrEqual(Selling.counterOffer(asking: 60, comparison: 30), 30)
+        XCTAssertEqual(Selling.resaleMargin(asking: 18, comparison: 30), 12)
     }
 
     func testBargainHistoryIsLocalAndNewestFirst() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "bargain-test"))
         defaults.removePersistentDomain(forName: "bargain-test")
         let estimate = PriceEstimate(low: 20, typical: 30, high: 40, currency: "EUR")
-        Selling.saveBargain(BargainCheck(title: "A", asking: 25, estimate: estimate, verdict: .fair, offer: 22, date: .now), defaults)
-        Selling.saveBargain(BargainCheck(title: "B", asking: 50, estimate: estimate, verdict: .tooHigh, offer: 30, date: .now), defaults)
+        Selling.saveBargain(BargainCheck(title: "A", asking: 25, estimate: estimate, verdict: .fair, offer: 22, date: .now, comparison: 30), defaults)
+        Selling.saveBargain(BargainCheck(title: "B", asking: 50, estimate: estimate, verdict: nil, offer: 42, date: .now), defaults)
         XCTAssertEqual(Selling.loadBargains(defaults).map(\.title), ["B", "A"])
     }
 
@@ -244,11 +246,27 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(months.first?.earned, 0)
     }
 
-    func testBargainDeltaNamesDistanceToRange() {
-        let estimate = PriceEstimate(low: 22, typical: 30, high: 40, currency: "EUR")
-        XCTAssertTrue(Selling.bargainDelta(asking: 45, estimate: estimate).contains("5"))
-        XCTAssertEqual(Selling.bargainDelta(asking: 30, estimate: estimate), T("bargain.delta.inside"))
+    func testBargainDeltaNamesDistanceToComparison() {
+        XCTAssertTrue(Selling.bargainDelta(asking: 45, comparison: 40).contains("5"))
+        XCTAssertEqual(Selling.bargainDelta(asking: 30, comparison: 30), T("bargain.delta.same"))
     }
+
+    func testSoldSearchUsesOnlyBackedFactsAndProvenModel() throws {
+        var analysis = try demo()
+        analysis.knownModel = "Levi's 501"
+        analysis.evidence = FactEvidence(kind: "Form", brand: "Etikett", size: "", material: "", model: "")
+        XCTAssertFalse(Selling.soldSearchQuery(analysis).contains("501"), "Modell ohne Fundstelle bleibt weg")
+        analysis.evidence?.model = "Ledersiegel hinten"
+        XCTAssertTrue(Selling.soldSearchQuery(analysis).contains("501"))
+    }
+
+    func testParsePriceAcceptsCommaAndRejectsZero() {
+        XCTAssertEqual(Selling.parsePrice("24,50"), 24.5)
+        XCTAssertEqual(Selling.parsePrice("30 €"), 30)
+        XCTAssertNil(Selling.parsePrice("0"))
+        XCTAssertNil(Selling.parsePrice(""))
+    }
+
 
     func testEvidenceHintShownOrNotVisible() throws {
         var analysis = try demo()
@@ -302,5 +320,52 @@ final class WiederwertTests: XCTestCase {
         XCTAssertTrue(line.contains(Marketplaces.feesAsOf))
         let own = Selling.proceedsCalculation(Marketplaces.vinted.proceeds(price: 30, sellerShipping: 4.5), platform: "Vinted")
         XCTAssertTrue(own.contains(Money.format(25.5, currency: "EUR")))
+    }
+
+    /// Messlatte Nr. 37, fester Fall „Preis unklar / nicht bestätigt“: nichts Unsicheres erscheint als sicher.
+    func testUnconfirmedOrUnclearPriceNeverLooksSure() {
+        XCTAssertNil(Selling.priceText(0, confirmed: false), "Wert unklar: kein Preis")
+        XCTAssertEqual(Selling.priceText(30, confirmed: false), T("price.approx", Money.format(30, currency: "EUR")))
+        XCTAssertEqual(Selling.priceText(30, confirmed: true), Money.format(30, currency: "EUR"))
+        XCTAssertEqual(Selling.sumText([(30, true), (20, false)]), T("price.approx", Money.format(50, currency: "EUR")))
+        XCTAssertEqual(Selling.sumText([(30, true), (0, false)]), Money.format(30, currency: "EUR"), "unklare Teile zählen nicht mit")
+        XCTAssertNil(Selling.sumText([(0, false)]))
+    }
+
+    func testPriceTakenFromOrientationStaysApproximate() throws {
+        let item = ClosetItem(analysis: try demo(), photo: nil, strategy: .fair)
+        item.askingPrice = 30
+        item.priceOrigin = PriceOrigin.orientation.rawValue
+        XCTAssertEqual(Selling.stackPrice(of: item)?.confirmed, false, "aus Orientierung übernommen: weiter „ca.“")
+        item.priceOrigin = PriceOrigin.own.rawValue
+        XCTAssertEqual(Selling.stackPrice(of: item)?.confirmed, true)
+        item.priceOrigin = ""
+        XCTAssertEqual(Selling.stackPrice(of: item)?.confirmed, true, "ältere Teile: eingetippt")
+        XCTAssertNotNil(Selling.orientationPrice(try demo()))
+    }
+
+    /// Urteil 3, Punkt 1: Der Sammel-Knopf bestätigt nur sichere Angaben; unsichere kommen nur einzeln angetippt ins Inserat.
+    func testBulkConfirmNeverTakesUnsureFactsIntoListing() throws {
+        var analysis = try demo()
+        analysis.item.size = "M"
+        analysis.item.material = ""
+        analysis.brandConfidence = "low"
+        analysis.evidence = FactEvidence(kind: "Form", brand: "Etikett im Nacken", size: "", material: "")
+        let facts = Selling.factsToConfirm(analysis)
+        XCTAssertEqual(facts.first { $0.id == "brand" }?.isUnsure, true, "Marke unsicher")
+        XCTAssertEqual(facts.first { $0.id == "size" }?.isUnsure, true, "Größe ohne Fundstelle")
+        XCTAssertEqual(facts.first { $0.id == "material" }?.isInfo, true, "kein Material: nur Hinweis")
+        let bulk = Selling.bulkConfirm(analysis, alreadyConfirmed: [])
+        XCTAssertFalse(bulk.contains("brand"))
+        XCTAssertFalse(bulk.contains("size"))
+        XCTAssertTrue(bulk.contains("kind"))
+        XCTAssertTrue(bulk.contains("condition"))
+        let text = Selling.listing(analysis, for: .vinted, price: nil, confirmed: bulk).text
+        XCTAssertFalse(text.contains(T("listing.f.brand", "Carraig Donn")), "unsichere Marke nicht über den Sammel-Knopf")
+        XCTAssertFalse(text.contains(T("listing.f.size", "M")))
+        // Einzeln angetippt: dann ja.
+        let single = Selling.bulkConfirm(analysis, alreadyConfirmed: ["brand"])
+        XCTAssertTrue(Selling.listing(analysis, for: .vinted, price: nil, confirmed: single).text.contains(T("listing.f.brand", "Carraig Donn")))
+        XCTAssertFalse(Selling.bulkSummary(analysis).contains("Carraig Donn"))
     }
 }

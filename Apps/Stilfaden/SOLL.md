@@ -309,7 +309,7 @@ Fits und Stylebook (Kalender, Freistellen).
 | Export und Sicherung | Stylebook | gebaut (Tabelle, Datei mit Fotos) |
 | Outfit für morgen vormerken, morgens mit einem Tipper tragen | Whering | gebaut (`PlanStore`, Test) |
 | Collage einer Kombi als Bild teilen | Fits, GetWardrobe | gebaut (`CollageExport`, auf dem Gerät) |
-| Wochenplan über mehrere Tage | Whering | fehlt (Vormerken nur für morgen) |
+| Wochenplan über mehrere Tage | Whering | gebaut: „Woche planen“ auf Heute, Anlass je Tag, 7 Tage Kombis aus dem Schrank ohne gleiches Oberteil an Folgetagen, nur auf dem iPhone (Bau steht aus) |
 | Nachfragen zum Ergebnis („Was würdest du tauschen?“, eigene Frage) | allgemeine KI | gebaut (`FollowUpSection`, 3 je Foto, kostet keinen Check, Proxy-Test) |
 
 **Weggelassene Nachteile:** Obergrenze nach der Eingabearbeit, KI-Guthaben, Wochenabo, Körpertyp und Noten, Anprobe

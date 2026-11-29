@@ -38,8 +38,13 @@ struct HomeView: View {
                                                           initialSubject: goal.subject)
                                 } label: {
                                     Label(T("goal.practice"), systemImage: "pencil.and.list.clipboard")
+                                        .font(.system(.body, weight: .semibold))
+                                        .frame(maxWidth: .infinity, minHeight: 36)
                                 }
-                                .buttonStyle(.primary)
+                                // Nur „Neue Arbeit fotografieren“ ist auf „Heute“ gefüllt; alles andere leiser.
+                                .buttonStyle(.bordered)
+                                .tint(theme.accent)
+                                .controlSize(.large)
                             }
                         }
                         nextUp
@@ -57,7 +62,11 @@ struct HomeView: View {
             .toolbar {
                 if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {
-                        InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "checkmark.circle", tint: theme.accent)
+                        // Beschriftet statt nur ein Zeichen: wie viele Korrekturen noch gratis sind.
+                        Text(T("home.free", core.gate.freeScansLeft))
+                            .font(.system(.footnote, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                            .fixedSize()
                     }
                 }
             }

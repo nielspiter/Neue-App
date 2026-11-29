@@ -13,6 +13,10 @@ enum GradingScale: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { T("scale.\(rawValue)") }
+    /// Name mit Herkunft des Schlüssels: eigener Schlüssel der Schule oder üblicher Vorschlag mit Stand.
+    var titleWithSource: String {
+        title + " · " + (GradingScale.customLimits(for: self) != nil ? T("scale.source.custom") : T("scale.source.default"))
+    }
     /// Ob sich die Bestehensgrenze einstellen lässt.
     var hasPassMark: Bool { self != .points }
 
@@ -284,5 +288,21 @@ enum GoalLog {
     private static func all() -> [String: Double] {
         guard let data = UserDefaults.standard.data(forKey: key) else { return [:] }
         return (try? JSONDecoder().decode([String: Double].self, from: data)) ?? [:]
+    }
+}
+
+extension GradeHold {
+    /// Grund ist eine unsicher gelesene Stelle (dafür gibt es die eigene Leseprüfung).
+    var isReadingCheck: Bool { if case .needsCheck = self { return true } else { return false } }
+}
+
+extension CorrectionAnalysis {
+    /// Vermerk für Aufgaben, die ohne Wertung bleiben (Nr. 37: in allen Ansichten gleich).
+    var excludedNote: String? {
+        switch excludedCount {
+        case 0: return nil
+        case 1: return T("excluded.one")
+        default: return T("excluded.many", excludedCount)
+        }
     }
 }
