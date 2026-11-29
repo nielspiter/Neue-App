@@ -2,8 +2,8 @@
  "app": "Rotstift",
  "recipe": "correction",
  "satz": "freigabe",
- "stand": "2026-11-28 22:03 UTC",
- "code_stand": "aa13914",
+ "stand": "2026-11-28 19:42 UTC",
+ "code_stand": "8a97994",
  "faelle": 11,
  "faelle_ok": 8,
  "uebersprungen": 9,
@@ -29,10 +29,9 @@
   1
  ],
  "dauer_mittel_s": 3.2,
- "dauer_max_s": 18.8,
+ "dauer_max_s": 18.7,
  "tokens_ein_mittel": 1833,
- "tokens_aus_mittel": 422,
- "kosten_cent_mittel": 0.31,
- "wiederholbarkeit": null,
- "pruef_stand": "c483407e89099c28"
+ "tokens_aus_mittel": 455,
+ "kosten_cent_mittel": 0.33,
+ "wiederholbarkeit": null
 }

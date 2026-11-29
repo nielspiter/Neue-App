@@ -10,34 +10,26 @@
   "items": [],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Kein Outfit sichtbar",
+   "verdict": "Keine Kleidung sichtbar",
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es sind keine Kleidungsstücke sichtbar, nur ein Schuhkarton.",
-   "coherence_why": "Ohne sichtbare Kleidung kann ich keine Kombination bewerten.",
-   "occasion_why": "Das Bild zeigt kein Outfit, daher lässt sich kein Anlass beurteilen.",
+   "colors_why": "Es ist nur ein Schuhkarton zu sehen, keine Kleidung.",
+   "coherence_why": "Ohne sichtbare Kleidung kann ich keine Kombination beurteilen.",
+   "occasion_why": "Die Aufnahme zeigt kein Outfit, daher ist keine Anlassbewertung möglich.",
    "confidence": "high",
-   "summary": "Auf dem Foto ist kein Outfit zu sehen, sondern nur ein Schuhkarton. Wenn du möchtest, lade bitte ein Bild mit sichtbarer Kleidung hoch."
+   "summary": "Auf dem Bild ist nur ein Schuhkarton zu sehen, kein Outfit. Bitte lade ein Foto mit sichtbarer Kleidung hoch."
   },
-  "strengths": [
-   "Die Aufnahme ist scharf und gut beleuchtet.",
-   "Die Box ist klar erkennbar."
-  ],
+  "strengths": [],
   "improvements": [
    {
-    "tip": "Bitte ein Foto mit sichtbarer Kleidung hochladen.",
+    "tip": "Bitte ein Foto machen, auf dem das ganze Outfit klar zu sehen ist.",
     "swap_from": "",
-    "swap_to": "Ein vollständiges Outfit im Bild"
-   },
-   {
-    "tip": "Falls es ein Outfit-Foto sein soll, geh etwas weiter zurück.",
-    "swap_from": "",
-    "swap_to": "Ganzkörper- oder Oberkörperaufnahme"
+    "swap_to": "Mehr Abstand und bessere Beleuchtung"
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Es sind keine Kleidung, Schuhe oder Tasche sichtbar."
+  "note": "Es ist keine Kleidung sichtbar, nur eine Schuhbox."
  }
 }

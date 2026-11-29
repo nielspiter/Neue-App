@@ -38,6 +38,8 @@ jobs:
     timeout-minutes: 100
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      QA_FOTO_CACHE: /home/runner/.qa-fotos
+      QA_MAX_MIN: "80"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,6 +57,12 @@ jobs:
           nohup node --experimental-strip-types ../qa/testfotos/local_proxy.ts > ../proxy.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/health && break; sleep 1; done
           echo "PROXY_URL=http://127.0.0.1:8787" >> "$GITHUB_ENV"
+      - name: Foto-Zwischenspeicher (Wikimedia bremst viele Abrufe)
+        uses: actions/cache@v4
+        with:
+          path: ~/.qa-fotos
+          key: qa-fotos-${{ github.run_id }}
+          restore-keys: qa-fotos-
       - name: Testfotos auswerten
         run: |
           pip install --quiet pillow
@@ -89,7 +97,9 @@ jobs:
             rm -f qa/testfotos/freigabe.ci.pub; exit 1
           fi
           set +e
-          python3 scripts/qa_ki_eval.py . --satz freigabe --faelle "$plain"
+          # Nur die Rezepte aus der letzten Zeile „rezepte: …“ der Anfrage (Messlatte Nr. 19: kein Lauf über alle ohne Anlass).
+          ids=$(grep -i '^rezepte:' qa/freigabe-anfrage.txt | tail -1 | cut -d: -f2-)
+          python3 scripts/qa_ki_eval.py . --satz freigabe --faelle "$plain" $ids
           code=$?
           rm -f "$plain"
           [ -f docs/qualitaet/ki-freigabe.md ] && cat docs/qualitaet/ki-freigabe.md >> "$GITHUB_STEP_SUMMARY"

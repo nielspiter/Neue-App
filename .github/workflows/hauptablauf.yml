@@ -1,0 +1,82 @@
+# Hauptablauf im Simulator mit echter KI-Auswertung (Messlatte 3.2 Nr. 28/33): Tipper und Zeit bis zur Übergabe.
+# Start: qa/hauptablauf-anfrage.txt auf dem Test-Zweig ändern (App und Fotos). App, Kern und Rezepte aus dem Sammelzweig.
+# Kosten: je Foto eine Auswertung mit dem Modell des Rezepts (rund 1 Cent).
+name: Hauptablauf
+
+on:
+  push:
+    branches: [claude/project-thread-3eas0q]
+    paths: ["qa/hauptablauf-anfrage.txt"]
+
+concurrency:
+  group: hauptablauf
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  ablauf:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      SAMMEL: claude/project-thread-hebc7k
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: brew install xcodegen && pip3 install --quiet --break-system-packages pillow || pip3 install --quiet pillow
+      - name: Stand aus dem Sammelzweig und Anfrage lesen
+        run: |
+          git fetch -q origin "$SAMMEL"
+          rm -rf proxy Packages
+          git checkout "origin/$SAMMEL" -- proxy Packages Apps && git reset -q
+          line=$(grep -v '^#' qa/hauptablauf-anfrage.txt | grep -v '^\s*$' | tail -n 1)
+          app=${line%% *}; files=${line#* }
+          echo "APP=$app" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/fotos"; paths=""; i=0
+          IFS='|' read -ra list <<< "$files"
+          for f in "${list[@]}"; do
+            i=$((i+1)); enc=$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1].replace(" ","_")))' "$f")
+            curl -fsSL -A "neue-app-qa/1.0 (github actions)" -o "$RUNNER_TEMP/fotos/teil$i.jpg" \
+              "https://commons.wikimedia.org/wiki/Special:FilePath/$enc?width=1600" || { echo "::error::Foto $f nicht ladbar"; exit 1; }
+            paths="$paths${paths:+,}$RUNNER_TEMP/fotos/teil$i.jpg"
+          done
+          echo "FOTOS=$paths" >> "$GITHUB_ENV"
+      - name: Vermittler starten
+        run: |
+          [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
+          cd proxy && npm ci --silent && npm run registry
+          nohup node --experimental-strip-types ../qa/testfotos/local_proxy.ts > ../proxy.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/health && break; sleep 1; done
+      - name: Hauptablauf im Simulator
+        run: scripts/qa_hauptablauf.sh "$APP" qa-ablauf "$FOTOS"
+      - name: Bericht
+        if: always()
+        run: |
+          cat proxy.log | grep -v -i "key" | tail -n 20 || true
+          python3 scripts/qa_hauptablauf_bericht.py "$APP" qa-ablauf .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hauptablauf
+          path: qa-ablauf
+          retention-days: 7
+      - name: Ergebnis ins Repo legen
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "docs/qualitaet/$APP/hauptablauf"
+          git commit -qm "Hauptablauf $APP: Ergebnis [skip ci]" || exit 0
+          git stash -u -q || true
+          git reset -q --hard HEAD
+          for i in 1 2 3 4; do
+            git pull -q --rebase -X theirs origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Caterpillar 330 excavator on a pile of dirt.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Caterpillar_330_excavator_on_a_pile_of_dirt.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Caterpillar_330_excavator_on_a_pile_of_dirt.jpg/1280px-Caterpillar_330_excavator_on_a_pile_of_dirt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "subject_kind": "vehicle",
+  "name": "Bagger",
+  "display_name": "ein Bagger",
+  "category": "vehicles",
+  "confidence": "sure",
+  "look_closer": "",
+  "alternative": "",
+  "explanation": [
+   "Das ist ein Bagger.",
+   "Er gräbt Erde und bewegt schwere Steine.",
+   "Hier hebt er einen großen Haufen Erde mit seiner Schaufel."
+  ],
+  "fun_fact": "Ein Bagger kann sich mit seinem langen Arm weit ausstrecken.",
+  "traits": [
+   "yellow",
+   "has_wheels",
+   "outdoors",
+   "made_of_metal"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+   {
+    "question": "Was ist das?",
+    "options": [
+     "Bagger",
+     "Fahrrad",
+     "Traktor"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wozu ist er da?",
+    "options": [
+     "Zum Graben",
+     "Zum Fliegen",
+     "Zum Malen"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Welche Farbe hat der Bagger?",
+    "options": [
+     "Gelb",
+     "Blau",
+     "Grün"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche heute etwas Gelbes in deiner Nähe.",
+  "parent_tip": "Fragen Sie Ihr Kind: Wofür braucht man einen Bagger auf einer Baustelle?",
+  "refusal": ""
+ }
+}
