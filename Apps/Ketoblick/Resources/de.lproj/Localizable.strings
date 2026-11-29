@@ -122,10 +122,10 @@
 "seed.breakfast2" = "Griechischer Joghurt mit Walnüssen";
 "seed.lunch" = "Lachs mit Brokkoli und Kräuterbutter";
 "seed.lunch2" = "Burger ohne Brötchen mit Salat";
-"seed.lunch3" = "Caesar Salad mit Hähnchen";
+"seed.lunch3" = "Gegrillte Hähnchenschenkel";
 "seed.dinner" = "Zucchini-Nudeln mit Bolognese";
 "seed.dinner2" = "Pizza mit Blumenkohlboden";
-"seed.dinner3" = "Hähnchen-Curry mit Blumenkohlreis";
+"seed.dinner3" = "Tofu-Pfanne mit Brokkoli und Blumenkohl";
 
 /* Ampel */
 "light.green" = "Passt ins Budget";

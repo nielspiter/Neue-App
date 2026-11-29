@@ -267,7 +267,7 @@ was man nicht isst, und häufige Mahlzeiten.
 
 Nur noch Soll, Vorlagen-Blatt, Rezept-Qualität und Fehler; Tagebuch und Verlauf ersetzt später der Familien-Baustein.
 - Doppelter Foto-Knopf auf Heute entfernt (der Mittelknopf der Menüleiste ist der eine Weg zum Foto).
-- Offen: Beispiel-Einträge mit echten, frei nutzbaren Essensfotos für die Bildschirmfotos.
+- Beispiel-Einträge und Beispiel-Ergebnis mit echten gemeinfreien Essensfotos (CC0, `Resources/DemoPhotos/LIZENZEN.md`); Beispiel-Ergebnis passt jetzt zum Foto (Falafel-Bowl).
 
 ## Runde 3 nach Gegenprüfung (74,7 nach Fassung 3.0)
 
