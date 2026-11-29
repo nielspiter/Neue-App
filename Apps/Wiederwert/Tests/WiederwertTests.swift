@@ -344,6 +344,20 @@ final class WiederwertTests: XCTestCase {
         XCTAssertNotNil(Selling.orientationPrice(try demo()))
     }
 
+    /// Runde 7: Mit unbestätigtem Preis heißt ein Teil nicht „Inserat fertig“, und „Dir bleiben“ trägt „ca.“.
+    func testUnconfirmedPriceIsNotListingReady() throws {
+        let item = ClosetItem(analysis: try demo(), photo: nil, strategy: .fair)
+        item.stage = .priced
+        item.listingReadyAt = .now
+        item.askingPrice = 45
+        item.priceOrigin = PriceOrigin.orientation.rawValue
+        XCTAssertEqual(Selling.stackTitle(of: item), T("stack.status.ready.priceOpen"))
+        item.priceOrigin = PriceOrigin.own.rawValue
+        XCTAssertEqual(Selling.stackTitle(of: item), StackStatus.ready.title)
+        let proceeds = Marketplace.vinted.proceeds(price: 45)
+        XCTAssertTrue(Selling.approxProceedsText(proceeds).contains(T("check.proceeds.approx", "").trimmingCharacters(in: .whitespaces)))
+    }
+
     /// Urteil 3, Punkt 1: Der Sammel-Knopf bestätigt nur sichere Angaben; unsichere kommen nur einzeln angetippt ins Inserat.
     func testBulkConfirmNeverTakesUnsureFactsIntoListing() throws {
         var analysis = try demo()

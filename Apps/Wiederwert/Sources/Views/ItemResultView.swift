@@ -63,6 +63,7 @@ struct ItemResultView: View {
             .screenBackground()
             // Unter „Schließen“ darf kein Inhalt durchschimmern (Gegenprüfung Runde 7).
             .toolbarBackground(.visible, for: .navigationBar)
+            .solidTopEdge()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(savedItem != nil) }
