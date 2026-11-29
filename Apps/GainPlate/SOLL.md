@@ -564,3 +564,5 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 **29.11. 21:50 Wien:** Bau mit Widget, Health und den Belegbildern 4b, 4c, 3e, 2-plan angestoßen.
 
 **29.11. 22:35 Wien (nach Achtem Nachsehen, ohne Guthaben und ohne Inhaber):** A17 Datenblatt am gebauten Stand: Abfang-Test `DataSheetTests` (fünf Tests) prüft jede Anfrage Feld für Feld gegen APP.md, statt nur den Code zu lesen. Foto- und Text-Weg nutzen jetzt dieselbe Funktion `Recipe.analysisContext`. Abdeckung Zeile 13 auf „gebaut“.
+
+**29.11. 22:15 Wien:** Bau für den Abfang-Test angestoßen.
