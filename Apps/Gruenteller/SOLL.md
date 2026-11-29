@@ -158,6 +158,7 @@ Vorsprung ungeprüft, bis Menschen es bestätigt haben.
 | Eintragen ohne Foto (`QuickFoods`, 38 Lebensmittel je Portion) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig); angereicherte Produkte nach typischen Packungsangaben | Nov 2026 | 30.11.2027 |
 | Küchen-Zusätze (`PlateExtra`: Jodsalz, angereicherter Drink, Leinöl) | Gerät | Packungs-Durchschnitt angereicherter Drinks, Jodsalz 20 µg/g bei rund 1,5 g | Nov 2026 | 30.11.2027 |
 | Nährwerte je Teller | KI-Schätzung | keine Tabelle, als „geschätzt“ mit Spanne gezeigt | laufend | – |
+| Breite der Spanne bei Foto-Mengen (`Certainty.spread`, Nr. 38) | Gerät | **Annahme, nicht gemessen:** ±20 % bei „sicher“, ±30 % bei „mittel“, ±50 % bei „unsicher“; Gramm je Zutat ±30 % in 5er-Schritten; Wochen-Schnitt ±30 %. Wird mit dem Freigabe-Lauf geprüft (Ziel: Eiweiß-Spanne enthält den Tabellenwert in 7 von 10 Fällen) und dann angepasst | Nov 2026 | nächster Freigabe-Lauf |
 
 Die Quellen sind aus dem Fachwissen eingetragen und noch nicht Zeile für Zeile gegen die Originaltabellen geprüft
 (offen für die nächste Runde). Nutzungsrecht: nur Durchschnittswerte, keine kopierte Tabelle.
