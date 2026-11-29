@@ -58,7 +58,7 @@ erledigte Arbeiten. **Übergabe mit einem Tipper:** Befund teilen, Jahresplan te
 
 | Übernommen von der Vorlage | Vorlage | Stand |
 |---|---|---|
-| Foto ergibt Befund mit Ursache und Merkmal aus dem Bild | RasenCoach | gebaut (Bezug zum Foto mit Testfotos noch messen) |
+| Foto ergibt Befund mit Ursache und Merkmal aus dem Bild | RasenCoach | gebaut (Bezug zum Foto messen; bezahlter Vergleich ruht laut Messlatte Nr. 36 bis vor dem Einreichen) |
 | Ein nächster Schritt mit Zeitfenster und Menge | RasenCoach, Lawn Dominator | gebaut |
 | „Jetzt nichts tun“, wenn alles gut ist | RasenCoach | gebaut |
 | Jahresplan nach Region, Klima, Halbkugel, mit Erinnerung | RasenCoach, Lawn Dominator | gebaut |
