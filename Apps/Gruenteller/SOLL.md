@@ -66,6 +66,8 @@ Stand: Sammelzweig `b349107d`, App-Code `f6c07a9c` (29.11. 09:13 UTC). Fotos „
 
 **A17 ist erfüllt:** `Tests/DataSheetTests.swift` lässt nur Schwerpunkt, Ergänzungen und Beschreibung zu, bis zu vier Bilder und sonst nichts, und belegt, dass das Eintragen ohne Foto keine Anfrage auslöst. Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor der Freigabe.
 
+**Nachtrag 00:50 UTC (Sammelzweig `46e78ba2`, Foto `6b-verlauf-teller` von 22:38 UTC), Nr. 38:** Gramm-Angaben aus Fotos stehen im Verlauf als Spanne mit „etwa“ („etwa 12–36 g“ beim unsicheren Teller, sonst etwa ±25 %), mit Test. Punktzahl bleibt 81,2. Hinweis: Die Breite der Spanne ist eine Annahme und nie gemessen; das sollte im Soll so stehen. Einträge aus der Tabelle (ohne Foto) zeigen dieselbe Spanne wie Foto-Schätzungen, obwohl sie nachgeschlagen sind.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
 Proxy-ID `vegan`).
