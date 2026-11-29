@@ -6,65 +6,87 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": false,
+  "is_fashion_item": true,
   "item": {
-   "title": "",
-   "brand": "",
-   "category": "",
+   "title": "Koga Rennrad",
+   "brand": "Koga",
+   "category": "Rennrad",
    "size": "",
-   "color": "",
-   "material": "",
-   "audience": "unknown"
+   "color": "silber/schwarz",
+   "material": "vermutlich Aluminium und Carbon",
+   "audience": "unisex"
   },
   "brand_confidence": "low",
+  "brand_clues": [
+   "Rahmenaufkleber mit der Aufschrift \"KOGA\" am Unterrohr/oben am Rahmenbereich",
+   "sportliches Rennrad-Setup mit Dropbar und schmalen Reifen"
+  ],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Koga-Rennräder sind gefragt; der sichtbare Zustand wirkt gebraucht mit normalen Gebrauchsspuren, was den Preis etwas drückt.",
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Auf dem Foto ist kein Kleidungs-, Schuh-, Taschen- oder Accessoire-Artikel erkennbar, sondern eine Straße mit Fahrrad und Gebäudefassade."
+   "flaws": [
+    "sichtbare Gebrauchsspuren am Rahmen",
+    "unbekannte Wartung/Zustand der Verschleißteile",
+    "kein genauer Modell- oder Größennachweis erkennbar"
+   ],
+   "summary": "Wirkt insgesamt fahrbereit, aber nur der sichtbare Zustand kann beurteilt werden."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 500,
+   "typical": 650,
+   "high": 800,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend, da kein Fashion-Artikel erkennbar ist."
+    "low": 450,
+    "typical": 600,
+    "high": 750,
+    "sell_days": 30,
+    "note": "Für Fahrräder weniger passend, aber bei Privatverkauf noch möglich."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend, da kein Fashion-Artikel erkennbar ist."
+    "low": 500,
+    "typical": 650,
+    "high": 800,
+    "sell_days": 14,
+    "note": "Lokaler Verkauf passt bei Rädern am besten, Abholung ist praktisch."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend, da kein Fashion-Artikel erkennbar ist."
+    "low": 450,
+    "typical": 600,
+    "high": 750,
+    "sell_days": 35,
+    "note": "Geeignet für Sammler und überregionale Käufer, aber Versand ist aufwändiger."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "",
-   "hashtags": []
+   "title": "Koga Rennrad silber/schwarz",
+   "description": "Verkaufe ein Rennrad von Koga in silber/schwarz.\nDer Zustand ist gebraucht mit sichtbaren Gebrauchsspuren am Rahmen.\nZum technischen Zustand, zur Größe und zu den Verschleißteilen kann ich aus dem Foto keine sicheren Angaben machen.\nPrivatverkauf.",
+   "hashtags": [
+    "Koga",
+    "Rennrad",
+    "Fahrrad",
+    "Racebike",
+    "VintageBike"
+   ]
   },
   "tips": [
-   "Es ist kein bekleidungsbezogener Verkaufsartikel erkennbar.",
-   "Bitte ein Foto des eigentlichen Artikels hochladen, damit ich den Wiederverkaufswert schätzen kann."
+   "Rahmen, Antrieb und Reifen gründlich reinigen und gut fotografieren.",
+   "Marke, Rahmengröße und Schaltung in der Anzeige ergänzen, wenn bekannt.",
+   "Am besten mit Abholung anbieten, das erhöht die Verkaufschancen."
   ],
-  "search_query": "",
-  "note": "Das Foto zeigt kein Fashion-Item, daher ist keine sinnvolle Preisbewertung möglich."
+  "search_query": "Koga Rennrad",
+  "note": "Marke nur schwach erkennbar; der genaue Modell- und technische Zustand ist aus dem Foto nicht sicher."
  }
 }

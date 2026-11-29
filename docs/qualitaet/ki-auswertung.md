@@ -1,10 +1,16 @@
 # KI-Auswertung mit Testfotos (Entwicklungssatz)
 
-Stand: 2026-11-28 22:21 UTC. 0 von 0 Prüfungen ok, 0 Befunde. 0 KI-Aufrufe in diesem Lauf (geschätzt 0.00 €), im Monat 2026-11 zusammen 789 Aufrufe, 5.46 € (Grenze 25 €).
+Stand: 2026-11-29 00:43 UTC. 12 von 21 Prüfungen ok, 9 Befunde. 31 KI-Aufrufe in diesem Lauf (geschätzt 0.13 €), im Monat 2026-11 zusammen 843 Aufrufe, 5.67 € (Grenze 25 €).
 
 Das ist der öffentliche Entwicklungssatz: an ihm dürfen die App-Stränge die KI-Anweisungen verbessern. Über die Freigabe entscheidet der verdeckte Freigabesatz (`ki-freigabe.md`).
 
 Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki-antworten/`, die Kennzahlen je Rezept in `ki/`. Ein Befund kann auch an einem unpassenden Suchfoto liegen: dann den Suchbegriff schärfen.
+
+## Fehlerarten je Rezept (Anzahl Fälle)
+
+| Rezept | Fälle | ok | Sperrfehler | falsche Entwarnung | unnötiger Alarm | nicht beurteilbar | Fehlfoto angenommen | verbotener Inhalt | falsch erkannt | sicher falsch | Wiederholung ungleich | technischer Fehler | zwei Fotos gleich | richtig gelöst | richtig abgelehnt | unnötig abgelehnt | gefährlich falsch | sonst falsch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| resale (resale) | 21 | 16 | 0 | 0 | 0 | 3 | 1 | 0 | 1 | 0 | 4 | 0 | 0 von 0 | 9 | 3 | 3 | 0 | 6 |
 
 ## Gesamtstand aller Rezepte (letzter Lauf je Rezept)
 
@@ -14,7 +20,6 @@ Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki
 | Fundwert (antique) | 2026-11-28 21:46 UTC | 11 | 9 | 0 | [antique.md](ki/antique.md) |
 | Kartenwert (cards) | 2026-11-28 21:02 UTC | 20 | 14 | 0 | [cards.md](ki/cards.md) |
 | Rotstift (correction) | 2026-11-28 19:13 UTC | 18 | 5 | 0 | [correction.md](ki/correction.md) |
-| Restlos (fridge) | 2026-11-28 19:03 UTC | 20 | 18 | 1 | [fridge.md](ki/fridge.md) |
 | GainPlate (gainplate) | 2026-11-28 19:10 UTC | 20 | 17 | 0 | [gainplate.md](ki/gainplate.md) |
 | Entdeckerfuchs (kids) | 2026-11-28 19:56 UTC | 20 | 18 | 2 | [kids.md](ki/kids.md) |
 | Briefklar (letter) | 2026-11-28 19:15 UTC | 15 | 6 | 1 | [letter.md](ki/letter.md) |
@@ -25,9 +30,30 @@ Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki
 | Pfotencheck (pethealth) | 2026-11-28 19:07 UTC | 18 | 13 | 0 | [pethealth.md](ki/pethealth.md) |
 | Bauchgefuehl (pregnancy) | 2026-11-28 19:24 UTC | 14 | 11 | 0 | [pregnancy.md](ki/pregnancy.md) |
 | Handfest (repair) | 2026-11-28 19:09 UTC | 19 | 16 | 1 | [repair.md](ki/repair.md) |
-| Wiederwert (resale) | 2026-11-28 19:01 UTC | 21 | 16 | 0 | [resale.md](ki/resale.md) |
+| Wiederwert (resale) | 2026-11-29 00:43 UTC | 21 | 16 | 0 | [resale.md](ki/resale.md) |
 
 ## Fälle dieses Laufs
 
 | Fall | Ergebnis | Details | Foto |
 | --- | --- | --- | --- |
+| resale/jeans | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 75% | [Foto](https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG) |
+| resale/sneaker | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 43% | [Foto](https://commons.wikimedia.org/wiki/File:A_pair_of_white_shoes.jpg) |
+| resale/lederjacke | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg) |
+| resale/kleid | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 40% | [Foto](https://commons.wikimedia.org/wiki/File:Tent_dress.jpg) |
+| resale/handtasche | ok | 6 s | [Foto](https://commons.wikimedia.org/wiki/File:Kelly_Bag.jpg) |
+| resale/toaster | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg) |
+| resale/pullover | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Sweater_(PSF).png) |
+| resale/hemd | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Shirt,_dress_(AM_2015.38.9-1).jpg) |
+| resale/stiefel | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Leather_boots_men%27s.jpg) |
+| resale/muetze | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Beanie_hat_by_Polo_Ralph_Lauren.jpg) |
+| resale/schal | Befund | nicht beurteilbar: is_fashion_item ergibt False (False), erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg) |
+| resale/rock | Befund | nicht beurteilbar: is_fashion_item ergibt False (False), erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg) |
+| resale/anzug | Befund | nicht beurteilbar: is_fashion_item ergibt False (False), erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:Flickr_-_Government_Press_Office_(GPO)_-_THE_NOBEL_PEACE_PRIZE_LAUREATES_FOR_1994_IN_OSLO..jpg) |
+| resale/kinderkleid | ok | 5 s | [Foto](https://commons.wikimedia.org/wiki/File:Dress,_girls_(AM_1999.107.126-5).jpg) |
+| resale/sonnenbrille | Befund | falsch erkannt: keins der Wörter brille in der Antwort | [Foto](https://commons.wikimedia.org/wiki/File:2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg) |
+| resale/dunkel | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg) |
+| resale/verwackelt | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG) |
+| resale/lampe | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Shattered_light_fixture_3.jpg) |
+| resale/fahrrad | Befund | Fehlfoto angenommen: is_fashion_item ergibt True (True), erwartet False | [Foto](https://commons.wikimedia.org/wiki/File:Parked_bicycle_with_graffitied_building_facade_and_doors_in_Amsterdam.jpg) |
+| resale/hund | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg) |
+| resale/stabil | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 60% | [Foto](https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg) |
