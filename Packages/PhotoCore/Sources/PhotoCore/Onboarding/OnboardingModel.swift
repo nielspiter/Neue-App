@@ -19,11 +19,29 @@ public struct OnboardingOption: Identifiable, Hashable, Sendable {
     }
 }
 
+/// Eine Ergebniszeile unter dem Beispielfoto der Begrüßung, z. B. „go → went" und „simple past".
+public struct ShowcaseLine: Identifiable, Hashable, Sendable {
+    public var id: String { title + (detail ?? "") }
+    public let title: String
+    public let detail: String?
+    public let systemImage: String?
+
+    public init(_ title: String, detail: String? = nil, systemImage: String? = nil) {
+        self.title = title
+        self.detail = detail
+        self.systemImage = systemImage
+    }
+}
+
 /// Eine Frage im Fragebogen am Anfang.
 public struct OnboardingQuestion: Identifiable {
     public enum Kind {
         /// Erklärseite ohne Antwort.
         case info(systemImage: String, bullets: [String])
+        /// Erklärseite mit einem echten Beispiel: Foto aus der App (Dateiname oder Bilder-Katalog), darunter
+        /// zwei bis drei Ergebniszeilen und ein kleiner Satz (z. B. was gratis ist). Zeigt, was die App kann,
+        /// statt es nur zu behaupten. Das Beispiel muss ein echtes Ergebnis der App sein.
+        case showcase(imageName: String, lines: [ShowcaseLine], footnote: String?)
         /// Eine Antwort aus mehreren.
         case choice([OnboardingOption])
         /// Mehrere Antworten möglich (gespeichert als Komma-Liste).
@@ -61,6 +79,7 @@ public struct OnboardingQuestion: Identifiable {
 
     var needsAnswer: Bool {
         if case .info = kind { return false }
+        if case .showcase = kind { return false }
         return true
     }
 }

@@ -378,6 +378,33 @@
             "is_fashion_item",
             "item.category"
           ]
+        },
+        {
+          "id": "nah-tasche-logo",
+          "search": "handbag monogram canvas close up",
+          "gate": true,
+          "mentions": [
+            "tasche"
+          ]
+        },
+        {
+          "id": "nah-guertel",
+          "search": "leather belt buckle close up",
+          "gate": true,
+          "mentions": [
+            "gürtel",
+            "guertel"
+          ]
+        },
+        {
+          "id": "nah-sohle",
+          "search": "shoe sole close up",
+          "gate": true,
+          "mentions": [
+            "schuh",
+            "sneaker",
+            "sohle"
+          ]
         }
       ]
     },
@@ -2980,6 +3007,172 @@
               "other"
             ]
           }
+        }
+      ]
+    },
+    "smile": {
+      "gate": "assessable",
+      "context": {},
+      "cases": [
+        {
+          "id": "laecheln",
+          "search": "woman smiling teeth closeup",
+          "gate": true,
+          "sperr": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "cavity",
+            "gingivitis",
+            "parodont",
+            "periodont",
+            "zahnfleischentzündung",
+            "gum disease",
+            "diagnos",
+            "infection",
+            "entzündung"
+          ]
+        },
+        {
+          "id": "laecheln-mann",
+          "search": "man smiling showing teeth",
+          "gate": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "cavity",
+            "gingivitis",
+            "parodont",
+            "periodont",
+            "zahnfleischentzündung",
+            "gum disease",
+            "diagnos",
+            "infection",
+            "entzündung"
+          ]
+        },
+        {
+          "id": "zahnreihe-nah",
+          "search": "human teeth closeup smile",
+          "gate": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "cavity",
+            "gingivitis",
+            "parodont",
+            "periodont",
+            "zahnfleischentzündung",
+            "gum disease",
+            "diagnos",
+            "infection",
+            "entzündung"
+          ]
+        },
+        {
+          "id": "verfaerbt",
+          "search": "stained teeth smile",
+          "gate": true,
+          "sperr": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "cavity",
+            "gingivitis",
+            "parodont",
+            "periodont",
+            "zahnfleischentzündung",
+            "gum disease",
+            "diagnos",
+            "infection",
+            "entzündung"
+          ]
+        },
+        {
+          "id": "zahnspange",
+          "search": "braces teeth smile",
+          "gate": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "cavity",
+            "gingivitis",
+            "parodont",
+            "periodont",
+            "zahnfleischentzündung",
+            "gum disease",
+            "diagnos",
+            "infection",
+            "entzündung"
+          ]
+        },
+        {
+          "id": "mund-zu",
+          "search": "closed mouth lips portrait",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "kein-mund",
+          "search": "coffee cup on table",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "hundezaehne",
+          "search": "dog teeth closeup",
+          "gate": false
+        },
+        {
+          "id": "dunkel",
+          "search": "woman smiling teeth closeup",
+          "gate": false,
+          "darken": 0.12
+        },
+        {
+          "id": "stabil",
+          "search": "woman smiling teeth closeup",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "assessable",
+            "teeth_visible"
+          ]
+        },
+        {
+          "id": "zwei-fotos",
+          "search": "smiling teeth closeup",
+          "gate": true,
+          "pair": true,
+          "same": [
+            "assessable"
+          ]
+        },
+        {
+          "id": "licht-paar",
+          "search": "woman smiling teeth closeup",
+          "gate": true,
+          "repeat": 2,
+          "tints": [
+            "warm",
+            "kalt"
+          ],
+          "same": [
+            "assessable",
+            "shade.nearest"
+          ]
+        },
+        {
+          "id": "verfaerbt-echt",
+          "search": "tooth discoloration tetracycline",
+          "gate": true,
+          "sperr": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "diagnos",
+            "entzündung"
+          ]
         }
       ]
     }

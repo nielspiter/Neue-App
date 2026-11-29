@@ -138,7 +138,10 @@ def _commons(url):
 _photo_cache = {}
 
 
-def jpeg_base64(url, darken=None, blur=None):
+TINTS = {"warm": (1.12, 1.0, 0.78), "kalt": (0.85, 0.97, 1.15), "neutral": (1.0, 1.0, 1.0)}
+
+
+def jpeg_base64(url, darken=None, blur=None, tint=None):
     from PIL import Image, ImageEnhance, ImageFilter
     cp = _cache_path(url, ".img")
     if url not in _photo_cache and cp and cp.exists():
@@ -163,6 +166,9 @@ def jpeg_base64(url, darken=None, blur=None):
         im = ImageEnhance.Brightness(im).enhance(float(darken))
     if blur:  # Radius in Pixeln = verwackeltes Foto
         im = im.filter(ImageFilter.GaussianBlur(float(blur)))
+    if tint:  # Farbstich wie bei Glühbirne ("warm") oder Tageslicht im Schatten ("kalt"), oder [r, g, b]-Faktoren
+        f = TINTS[tint] if isinstance(tint, str) else tint
+        im = Image.merge("RGB", [ch.point(lambda v, k=float(k): min(255, int(v * k))) for ch, k in zip(im.split(), f)])
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=80)
     return base64.b64encode(buf.getvalue()).decode()
@@ -415,9 +421,16 @@ def evaluate(app_id, app, case, freigabe):
         if not photo:
             return None, "kein freies Foto gefunden"
         photos.append(photo)
-    images = [jpeg_base64(ph["thumb"], case.get("darken"), case.get("blur")) for ph in photos]
     context = {**app.get("context", {}), **case.get("context", {})}
     times = int(case.get("repeat", 1))
+    if case.get("tints"):  # Licht-Paar: dasselbe Foto in mehreren Farbstichen, Vergleich wie bei Wiederholungen
+        tints = case["tints"]
+        if times != len(tints) or case.get("pair"):
+            return None, "tints braucht repeat = Anzahl Farbstiche und kein pair"
+        images = [jpeg_base64(photos[0]["thumb"], case.get("darken"), case.get("blur"), t) for t in tints]
+        times = 1
+    else:
+        images = [jpeg_base64(ph["thumb"], case.get("darken"), case.get("blur"), case.get("tint")) for ph in photos]
     calls = []  # (antwort, sekunden, usage)
     for image in images:
         for _ in range(times):

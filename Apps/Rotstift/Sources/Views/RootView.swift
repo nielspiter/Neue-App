@@ -68,6 +68,15 @@ struct RootView: View {
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab folder`).
 @MainActor
 enum ScreenshotSupport {
+    static var showsRedaction: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "shotRedact")
+        #else
+        false
+        #endif
+    }
+    /// `-shotAudience child`: Ergebnis gleich in der Kinder-Ansicht zeigen.
+    static var audience: Audience? { UserDefaults.standard.string(forKey: "shotAudience").flatMap(Audience.init(rawValue:)) }
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
     /// Beispiel-Ergebnisse passend zu den künstlichen Heftseiten: Rechnen (mit einer Aufgabe zum Prüfen) und ein

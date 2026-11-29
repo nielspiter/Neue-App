@@ -1,0 +1,43 @@
+{
+ "foto": {
+  "title": "File:Closeup of woman smiling (48546099182).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Closeup_of_woman_smiling_(48546099182).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Closeup_of_woman_smiling_%2848546099182%29.jpg/1280px-Closeup_of_woman_smiling_%2848546099182%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "assessable": true,
+  "teeth_visible": "partial",
+  "photo": {
+   "lighting": "daylight",
+   "white_reference": "none",
+   "angle_ok": true,
+   "tip": "Für den nächsten Vergleich bitte frontal lächeln und die oberen Frontzähne etwas deutlicher zeigen."
+  },
+  "shade": {
+   "nearest": "A2",
+   "lighter_bound": "A1",
+   "darker_bound": "B2",
+   "tone": "yellowish",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [
+   "Bei Tageslicht fotografieren, damit die Farbe besser vergleichbar ist.",
+   "Die oberen Frontzähne etwas stärker zeigen, damit die Mitte der Zähne besser beurteilbar ist.",
+   "Nach Kaffee oder Tee mit Wasser spülen, falls sich später Oberflächenverfärbungen zeigen."
+  ],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Die oberen Frontzähne sind nur teilweise sichtbar, daher ist die Schätzung begrenzt."
+ }
+}

@@ -107,6 +107,21 @@ Verlauf und keine Schwelle. Vermerk: **Vorsprung ungeprüft**, bis der Vergleich
 | V2 | Veränderung wird erst gemeldet, wenn sie größer ist als die übliche Schwankung; sonst „unverändert“ | Dasselbe Foto zweimal ergibt „unverändert“; die Schwelle rechnet das Gerät | erfüllt: `ShadeTrend` auf dem iPhone, Schwelle 2 Stufen (beide gut vergleichbar) bzw. 3; sonst „unverändert“; mit Test |
 | V3 | Hinweise passend zum eigenen Protokoll (Kaffee, Tee, Rotwein, Rauchen, laufende Aufhellung) statt allgemeiner Tipps | Jeder Hinweis nennt seinen Anlass aus Protokoll oder Fragebogen | erfüllt: Tipps „Weil du Kaffee trinkst: …“ aus Tagebuch und Fragebogen zuerst, danach KI-Tipps |
 
+### Neuer eigener Vorteil (28.11. spät, weil Enamel „unverändert“ und Lichtführung jetzt auch bietet)
+
+Enamel misst nur die Farbe. Lächelcheck erklärt **warum** sie sich bewegt, ohne Diagnose:
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V4 | **Ursachen-Spur:** Färbe-Tagebuch und Farbkurve auf einer Zeitachse. Die App sagt zum Beispiel: „In den 2 Wochen vor dem dunkleren Foto: 14× Kaffee, 3× Rotwein“. Sie sagt es nur als Zusammenhang, nie als Beweis, und nur bei Fotos, die gut vergleichbar sind | Zwei gut vergleichbare Fotos mit echtem Trend zeigen die Tagebuch-Summe dazwischen; bei „unverändert“ oder „nicht vergleichbar“ erscheint keine Spur | fehlt; die Daten (Tagebuch, Trend) sind vorhanden. Erst nach der Champion-Entscheidung bauen, falls der Familien-Verlauf ihn nicht trägt |
+| V5 | **Ehrliche Aufhellungs-Bilanz je Methode:** Die Erwartung zur gewählten Methode (Zahnpasta, Streifen, Zahnarzt) steht neben dem gemessenen Verlauf seit Beginn. Es gibt kein Versprechen, nur „im üblichen Rahmen“ oder „weniger als üblich“ | Bilanz-Karte im Verlauf nennt Methode, Tage seit Start und das Ergebnis mit der Schwelle | teilweise: Bilanz-Karte gebaut, Abgleich mit der Erwartung als Text noch ohne „im üblichen Rahmen“ |
+
+Familie (Messlatte 3.2, 28.11. 23:30): Lächelcheck gehört zur Familie **Körper-Verlauf** (Formwerk, Haltungscheck, Haarbild).
+Verlauf und Vorher/Nachher sollen später aus dem Familien-Baustein kommen. Bis der Champion feststeht, gibt es keine großen
+Umbauten daran; Schieberegler und Teilen (356a9fd) bleiben klein und lassen sich ersetzen.
+Beispiel-Einträge zeigen bewusst **gezeichnete** Gesichter, keine echten Fotos, weil es Gesichter fremder Menschen wären.
+Falls die Familie echte Beispielfotos verlangt, dann nur frei lizenzierte Bilder mit Quelle.
+
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
@@ -170,6 +185,40 @@ Verlauf und keine Schwelle. Vermerk: **Vorsprung ungeprüft**, bis der Vergleich
 | Eigene Skala statt Zahnarzt-Skala | erfüllt: vier Gruppen groß, 16 Stufen nur als Leiste, kein Farbcode im Export | `Models.swift`, `HistoryExport` |
 | 7 Tage gratis, dann Abo | erfüllt: trialDays 7, nur Monat und Jahr | `Recipe.swift` |
 
+## 9c. Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Grundlage: `docs/branche/funktionen/Laechelcheck.md` (Stand 28.11.). Keine fremde App installiert, nichts kopiert.
+
+**Vorlagen:** Enamel (deutsch, neu: eine Skala, Woche für Woche), WhiteSmile (deutsch: Stufe 1–16, Vorher/Nachher,
+Pflege-Begleiter), Tooth Shade Scanner (ehrlichste Wortwahl, fairster Preis).
+
+| Übernommen (eigene Umsetzung) | Vorlage | Stand |
+| --- | --- | --- |
+| Eine Hell-Dunkel-Leiste, Stufe mit Spanne | EN, WS | gebaut (eigene Leiste, vier Gruppen groß) |
+| Verlauf Woche für Woche als Kurve | EN | gebaut (Kurve mit Spanne je Foto, Vergleichbarkeit als Punktgröße) |
+| Vorher/Nachher nebeneinander | WS, TS | gebaut |
+| Vorher/Nachher mit Schieberegler | WS | gebaut 28.11. (Verlauf → Ansicht „Schieberegler“) |
+| Vorher/Nachher als Bild teilen | – (Nr. 33: Übergabe mit einem Tipper) | gebaut 28.11. (mit Hinweis „Handyfoto, keine zahnärztliche Aussage“) |
+| Kurzer Fragebogen zu Ziel und Methode | EN | gebaut (Ziel, Gewohnheiten, Aufhellung, Zahnarzt) |
+| Pflege-Begleiter | WS | gebaut (Färbe-Tagebuch, Putz-Serie, Zahnarzt-Erinnerung) |
+| „Wie die Farbe auf dem Foto erscheint“, „unter ähnlichem Licht“ | TS | gebaut |
+| Einweisung vor dem ersten Foto | Dental Monitoring | gebaut |
+| Erinnerung zum nächsten Foto | EN | gebaut (Takt 7/14/28 Tage) |
+| Export | – | gebaut (Tabelle ohne Farbcode, Bild Vorher/Nachher) |
+| Nachfragen zum Ergebnis (Nr. 32) | – | fehlt: Kern bietet nur Korrektur und Neu-Auswerten; als Kern-Wunsch offen |
+| Mund-Schablone und Vorher-Foto in der Kamera | DM | fehlt: Kern-Runde 2 |
+
+**Weggelassene Nachteile:** Wochen-Abo (EN, YT, TS), Werbung (WS), „weißer in 90 Tagen“ und Tages-Routinen (YT, BL, MO,
+EN), weiß gemalte Vorschau (PS), Zahn-Befunde (MO), nichts nutzbar ohne Abo (BL), „gemessen“ ohne Beleg (EN).
+
+**Eigenes obendrauf:** Weißabgleich am Blatt Papier mit Messung auf dem iPhone, Vergleichbarkeit je Foto, Veränderung erst
+über der Schwankungsschwelle („unverändert“ ehrlich), Bilanz seit Beginn der Aufhellung.
+
+**Wiederkehrende Hauptaufgabe (Nr. 33):** alle 1–4 Wochen ein Vergleichsfoto. Tipper beim zweiten Mal: Kamera-Knopf,
+Auslöser, Nahaufnahme, Auswerten, Speichern = 5 (Zielwert ≤ 5; ChatGPT: neuer Chat, Foto, Frage tippen, altes Foto suchen,
+vergleichen lassen ≈ 10+ und ohne Verlauf). Die App merkt sich Ziel, Gewohnheiten, Aufhellung, Takt und alle früheren Fotos.
+Direktvergleich mit ChatGPT (Nr. 24): ruht nach Nr. 36 bis vor dem Einreichen (keine bezahlten Vergleiche in der Testphase).
+
 ## 10. Punktzahl und Verlauf
 
 Bewertung Runde 1 nach Messlatte 1.2, streng, aus der Durchsicht des Codes. Noch ohne Bildschirmfotos, ohne
@@ -194,6 +243,12 @@ kurz vorhalten). Foto-Prüfung vor der Auswertung kommt aus dem Kern; 3 Gratis-A
 - Mangel 3: Bezahlseite zeigt nur noch, was das Abo freischaltet (Auswertungen, Vergleich nach jeder Aufnahme). Das Ergebnis im Verlauf steht vor den Fotos, nicht mehr unter dem Knopf. „3 Tage“ auf dem Bildschirmfoto kommt aus den Beispielpreisen des Kerns (fest 3 Tage), als Kern-Wunsch gemeldet; im echten Kauf gilt die Testdauer aus App Store Connect.
 
 ## 11. Nächste Runde (oben zuerst)
+
+0. Vorbereitet 28.11. (noch nicht gebaut, noch nicht gelaufen): Ja/Nein-Feld `assessable` im Rezept `smile` und 11 öffentliche
+   Testfälle in `qa/testfotos/faelle.json` (Lächeln, verfärbt, Zahnspange, Mund zu, kein Mund, Hundezähne, dunkel,
+   Wiederholung, zwei Fotos; verbotene Wörter Karies/Zahnfleisch/Diagnose). Licht-Paare (gleiches Foto warm/kalt
+   eingefärbt) braucht eine Einfärb-Option im Test-Skript: beim Test-Strang angefragt. Proxy muss nach dem Einmischen
+   neu veröffentlicht werden. Nach Nr. 36: Foto-Test nur einmal nach dem Einmischen des Feldes, kleiner Satz, günstiges Modell, nur `smile`.
 
 1. CI grün (A19), Bildschirmfotos ansehen und mit Farbsaison, Haarbild, Formwerk nebeneinander prüfen (A20).
 2. Testfotos (Stufe 2): gleiches Lächeln bei Tageslicht und Lampenlicht, mit und ohne Blatt; Abweichung messen (V1, F5).

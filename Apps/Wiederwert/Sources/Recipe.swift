@@ -113,7 +113,12 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "tag.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                // Echtes Beispiel statt Symbol und Häkchenliste (Astra-Urteil 2): ein Teil, was die App daraus macht.
+                kind: .showcase(imageName: "demo-photo", lines: [
+                    ShowcaseLine(T("q.welcome.ex1"), detail: T("q.welcome.ex1.d"), systemImage: "tag.fill"),
+                    ShowcaseLine(T("q.welcome.ex2"), detail: T("q.welcome.ex2.d"), systemImage: "eurosign.circle.fill"),
+                    ShowcaseLine(T("q.welcome.ex3"), detail: T("q.welcome.ex3.d"), systemImage: "square.and.arrow.up.fill")
+                ], footnote: T("q.welcome.b3"))
             ),
             OnboardingQuestion(
                 id: "markets", title: T("q.markets.title"), subtitle: T("q.markets.sub"),

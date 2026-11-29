@@ -142,5 +142,5 @@ An keiner App wird angehalten.
 | Bauchgefühl | Nevie u. a. | ja | 85 % | offen | Lebensmittel-Liste 89 Einträge, Rückfrage-Ablauf (Familien-Baustein), Sperrfehler-Test |
 | Ketoblick | Carb Manager, Stupid Simple Keto, CarbZen | ja | 100 % (alle 15 Zeilen gebaut) | offen | echte Essensfotos in Beispiel-Einträgen, Güte-Vergleich ruht (Nr. 36), Preis erst auf Bezahlseite (Kern) |
 | Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | 97 % (15 von 16) | offen | Familienfreigabe des Abos (Apple-Einrichtung) |
-| Stilfaden | Alta, Whering, Indyx (dazu Acloset, Fits) | ja | 93 % (ungebaut) | offen | Wochenplan, Beispiel-Einträge mit echten Fotos, Belege Nr. 24 |
+| Stilfaden | Alta, Whering, Indyx (dazu Acloset, Fits) | ja | 93 % (14 von 15) | offen | Wochenplan über mehrere Tage, Beispiel-Einträge mit echten Fotos, gemessene Belege |
 | Habgut, Kartenwert und Rest | siehe `docs/branche/funktionen/README.md` | Blatt liegt vor | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |

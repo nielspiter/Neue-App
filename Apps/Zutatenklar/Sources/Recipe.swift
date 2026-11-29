@@ -54,7 +54,9 @@ enum AppRecipe {
             yearlyID: "zutatenklar.premium.yearly",
             monthlyID: "zutatenklar.premium.monthly",
             weeklyID: nil,
-            trialDays: 7
+            trialDays: 7,
+            sampleYearlyPrice: 19.99,
+            sampleMonthlyPrice: 2.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/zutatenklar/privacy.html")!,

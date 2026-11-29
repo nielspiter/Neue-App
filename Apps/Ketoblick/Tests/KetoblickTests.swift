@@ -22,8 +22,8 @@ final class KetoblickTests: XCTestCase {
         XCTAssertEqual(swapped.netCarbs, 16, accuracy: 0.01)
         XCTAssertEqual(analysis.carbsSaved(applying: [0, 1], portion: 1), 53, accuracy: 0.01)
         let items = analysis.adjustedItems(applying: [0], portion: 1)
-        XCTAssertTrue(items.contains { $0.name == "Blumenkohlreis" })
-        XCTAssertFalse(items.contains { $0.name == "Basmatireis, gekocht" })
+        XCTAssertTrue(items.contains { $0.name == "Gegrillter Halloumi" })
+        XCTAssertFalse(items.contains { $0.name == "Falafel" })
     }
 
     func testPortionScalesAndUnknownSwapIsIgnored() throws {
@@ -93,7 +93,7 @@ final class KetoblickTests: XCTestCase {
 
     func testExcludeItemAndRange() throws {
         let analysis = try demo()
-        // Reis weglassen (Index 1): 61 − 50 = 11 g.
+        // Falafel weglassen (Index 1): 61 − 50 = 11 g.
         XCTAssertEqual(analysis.adjustedTotal(applying: [], excluding: [1], portion: 1).netCarbs, 11, accuracy: 0.01)
         XCTAssertEqual(analysis.adjustedItems(applying: [0], excluding: [1], portion: 1).count, 4)
         // Tausch auf weggelassenen Bestandteil spart nichts.
@@ -112,14 +112,14 @@ final class KetoblickTests: XCTestCase {
 
     func testAdviceFindsSmallestFix() throws {
         let analysis = try demo()
-        // 61 g, Budget 30, noch nichts gegessen: Reis tauschen (61 − 45 = 16) passt.
+        // 61 g, Budget 30, noch nichts gegessen: Falafel tauschen (61 − 45 = 16) passt.
         XCTAssertEqual(KetoAdvice.best(for: analysis, applied: [], excluded: [], portion: 1, extra: 0, before: 0, budget: 30), .swap(0))
         // Tausch schon übernommen: passt.
         XCTAssertEqual(KetoAdvice.best(for: analysis, applied: [0], excluded: [], portion: 1, extra: 0, before: 0, budget: 30), .fits)
-        // Schon 25 g gegessen: auch mit allen Tauschen (8 g) zu viel, den getauschten Reis ganz weglassen passt (28 g).
+        // Schon 25 g gegessen: auch mit allen Tauschen (8 g) zu viel, den getauschten Halloumi ganz weglassen passt (28 g).
         XCTAssertEqual(KetoAdvice.best(for: analysis, applied: [0, 1], excluded: [], portion: 1, extra: 0, before: 25, budget: 30), .leaveOut(1))
         XCTAssertEqual(KetoAdvice.best(for: analysis, applied: [], excluded: [], portion: 1, extra: 0, before: 40, budget: 30), .over)
-        XCTAssertEqual(analysis.items[0].basis, "etwa eine Handfläche")
+        XCTAssertEqual(analysis.items[0].basis, "ein Esslöffel, über die Bowl gestreut")
         XCTAssertFalse(analysis.hiddenQuestion.isEmpty)
     }
 
