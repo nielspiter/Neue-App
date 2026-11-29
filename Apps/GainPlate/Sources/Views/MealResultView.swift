@@ -106,7 +106,8 @@ struct MealResultView: View {
                 portionCard
                 if !analysis.gainTip.isEmpty { tipCard }
                 itemsCard
-                if scan.isDemo { DemoPill() }
+                // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
+                if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
                 MedicalDisclaimer()
             }
             .padding(.horizontal, 20)

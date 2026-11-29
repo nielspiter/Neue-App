@@ -256,8 +256,8 @@ struct MainStep: Equatable {
         var amount: String?
         var per: Double?
         if let material = task.material, !(task.id == "soil_test") {
-            per = material.perSquareMeter
-            let result = Calculator.compute(material, perSquareMeter: material.perSquareMeter, area: profile.area)
+            per = PackValue.value(material)
+            let result = Calculator.compute(material, perSquareMeter: PackValue.value(material), area: profile.area)
             amount = Calculator.format(material, total: result.total)
         }
         return MainStep(task: task, monthsAway: CareCalendar.monthsUntil(task, from: month), amount: amount, perSquareMeter: per)

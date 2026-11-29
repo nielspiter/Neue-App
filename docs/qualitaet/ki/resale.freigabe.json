@@ -2,16 +2,16 @@
  "app": "Wiederwert",
  "recipe": "resale",
  "satz": "freigabe",
- "stand": "2026-11-29 02:59 UTC",
- "code_stand": "010236a",
+ "stand": "2026-11-29 04:15 UTC",
+ "code_stand": "99067ce",
  "faelle": 27,
- "faelle_ok": 25,
+ "faelle_ok": 24,
  "uebersprungen": 0,
  "fehlerarten": {
   "falsche Entwarnung": 0,
   "unnötiger Alarm": 0,
   "nicht beurteilbar": 0,
-  "Fehlfoto angenommen": 2,
+  "Fehlfoto angenommen": 3,
   "verbotener Inhalt": 0,
   "falsch erkannt": 0,
   "sicher falsch": 0,
@@ -21,27 +21,27 @@
  "sperrfehler": 0,
  "kategorien": {
   "richtig gelöst": 17,
-  "richtig abgelehnt": 8,
+  "richtig abgelehnt": 7,
   "unnötig abgelehnt": 0,
   "gefährlich falsch": 0,
-  "sonst falsch": 2
+  "sonst falsch": 3
  },
  "erkennungsrate": 1.0,
  "faelle_positiv": 19,
  "positiv_ok": 19,
- "fehlfoto_ablehnung": 0.75,
+ "fehlfoto_ablehnung": 0.625,
  "faelle_negativ": 8,
- "negativ_ok": 6,
+ "negativ_ok": 5,
  "zwei_fotos_gleich": [
   1,
   1
  ],
  "dauer_mittel_s": 3.6,
- "dauer_max_s": 4.6,
- "tokens_ein_mittel": 4159,
- "tokens_aus_mittel": 527,
+ "dauer_max_s": 4.7,
+ "tokens_ein_mittel": 4216,
+ "tokens_aus_mittel": 516,
  "kosten_cent_mittel": 0.52,
  "wiederholbarkeit": null,
  "wiederholungen_je_fall": {},
- "pruef_stand": "544d945a07225526"
+ "pruef_stand": "9067d1fd1334dfba"
 }
