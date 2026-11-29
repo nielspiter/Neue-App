@@ -27,7 +27,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine schwere Steinskulptur ohne erkennbare Signatur oder bekannte Herkunft hat privat nur einen begrenzten Sammlerwert; der Preis hängt vor allem von Abholung und Transport ab.",
+  "price_reason": "Eine dekorative Steinskulptur ohne erkennbare Signatur oder Künstlerangabe hat privat meist nur lokalen Sammler- oder Deko-Wert; das Gewicht drückt den Preis beim Verkauf zusätzlich.",
   "evidence": {
    "kind": "Form und Material des Objekts",
    "brand": "",
@@ -37,15 +37,15 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "Witterungsspuren",
-    "leichte Verschmutzung am Sockel"
+    "leichte Verschmutzung/Verwitterung",
+    "mögliche Witterungsspuren an der Oberfläche"
    ],
-   "summary": "Gebraucht mit sichtbaren Witterungsspuren; die Funktion ist bei einer Skulptur nicht relevant."
+   "summary": "Gebraucht mit sichtbarer Witterung und etwas Schmutz, sonst stabil wirkend."
   },
   "price": {
-   "low": 80,
-   "typical": 180,
-   "high": 350,
+   "low": 40,
+   "typical": 90,
+   "high": 180,
    "currency": "EUR"
   },
   "markets": [
@@ -55,44 +55,44 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für solche schweren Deko-Objekte kaum geeignet."
+    "note": "Für schwere Deko-/Gartenobjekte kaum geeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 80,
-    "typical": 180,
-    "high": 350,
-    "sell_days": 60,
-    "note": "Lokale Abholung passt wegen Gewicht und Transport am besten."
+    "low": 40,
+    "typical": 90,
+    "high": 180,
+    "sell_days": 30,
+    "note": "Am besten lokal wegen Gewicht und Abholung."
    },
    {
     "marketplace": "ebay",
-    "low": 60,
-    "typical": 150,
-    "high": 300,
-    "sell_days": 90,
-    "note": "Nur sinnvoll, wenn Sammler gezielt danach suchen."
+    "low": 30,
+    "typical": 80,
+    "high": 160,
+    "sell_days": 45,
+    "note": "Nur sinnvoll, wenn Abholung oder sehr gute Verpackung möglich ist."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Steinskulptur Gartenfigur grau",
-   "description": "Steinskulptur für Garten oder Außenbereich. Gebraucht mit sichtbaren Witterungsspuren und leichter Verschmutzung am Sockel. Abholung empfohlen wegen Gewicht und Transport. Privatverkauf.",
+   "title": "Steinskulptur Gartenfigur",
+   "description": "Dekorative Steinskulptur für Garten oder Außenbereich. Der Zustand ist gebraucht mit sichtbarer Witterung und etwas Verschmutzung. Die Oberfläche zeigt alters- bzw. wetterbedingte Spuren. Privatverkauf.",
    "hashtags": [
     "Steinskulptur",
     "Gartenfigur",
     "Deko",
     "Stein",
-    "Abholung"
+    "Außenbereich"
    ]
   },
   "tips": [
-   "Mit Maßen und Gewicht inserieren, damit Käufer den Transport einschätzen können.",
-   "Die Skulptur vor dem Fotografieren reinigen und trocken ablichten.",
-   "Nur mit Abholung anbieten, das erhöht die Chance auf einen schnellen Verkauf."
+   "Mit Maßangaben und Gewicht einstellen, damit Käufer die Abholung besser planen können.",
+   "Die Skulptur vor dem Fotografieren reinigen und mehrere Detailfotos der Oberfläche zeigen.",
+   "Nur lokal anbieten oder Lieferung gegen Aufpreis erwähnen, da das Objekt schwer ist."
   ],
   "search_query": "Steinskulptur Gartenfigur",
-  "note": "Ohne Signatur oder Herkunft ist der Sammlerwert nur grob schätzbar.",
+  "note": "Ohne Künstler- oder Signaturhinweis ist der Wert nur lokal und dekorativ einschätzbar.",
   "price_source": "unclear"
  }
 }
