@@ -208,4 +208,29 @@ final class GruentellerTests: XCTestCase {
         XCTAssertEqual(Meal.firstMissing(in: [], calendar: calendar), .breakfast)
         XCTAssertEqual(PlantVariety.count(names: [["Linsen", "Reis"], ["linsen ", "Spinat"], []]), 3)
     }
+
+    /// Messlatte Nr. 37: Ein unsicherer Teller bleibt in Woche, Text-Export und CSV als unsicher erkennbar,
+    /// und alle Ansichten zählen dieselbe Grundmenge.
+    func testUncertainPlateStaysUncertainEverywhere() {
+        let day = calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 12))!
+        let amounts = NutrientAmounts(kcal: 500, protein: 20, iron: 5, calcium: 200, iodine: 5, b12: 0, omega3: 0.3)
+        let entries = [
+            WeekStatus.Entry(date: day, amounts: amounts, uncertain: true),
+            WeekStatus.Entry(date: day.addingTimeInterval(3600 * 6), amounts: amounts, uncertain: false)
+        ]
+        let week = WeekStatus.compute(entries: entries, supplements: [], targets: .fallback, weekOf: day, calendar: calendar)
+        XCTAssertEqual(week.plateCount, 2)
+        XCTAssertEqual(week.uncertainCount, 1)
+
+        let row = HistoryExport.Row(date: day, name: "Eintopf", source: "photo", amounts: amounts,
+                                    confidence: "low", veganStatus: "unsure", plants: [])
+        XCTAssertTrue(HistoryExport.textLine(row).contains(Certainty.low.label))
+        XCTAssertTrue(HistoryExport.textLine(row).contains(T("vegan.unsure")))
+        let csv = HistoryExport.csv([row], targets: .fallback)
+        XCTAssertEqual(csv.split(separator: "\n").count, 2)
+        XCTAssertTrue(csv.contains(Certainty.low.label))
+        XCTAssertFalse(csv.contains(T("vegan.ok")))
+        // Keine Milligramm-Zahl für Jod, B12, Calcium oder Omega-3 im Export.
+        XCTAssertFalse(csv.contains("200"))
+    }
 }
