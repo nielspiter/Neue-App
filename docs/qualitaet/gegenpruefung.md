@@ -158,6 +158,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Haltungscheck (zweite Prüfung, `46e78ba2`, **Fassung 3.2**) | keine | **75,0** (vorher 67,5 nach 3.0); Produkt 27 von 34, Genauigkeit 4 von 8 | ja (3 alt) | ja | grüne Haken an Winkeln und „Tiefe erreicht: ja“ aus einem Foto; Säulen im Verlauf fehlen; keine Messung, kein A17-Test; Rechtsfrage Körperfotos |
 | Zutatenklar (Nachsehen, `a0954ab9`, **Fassung 3.2**) | keine | **84,6** (vorher 83,2); Produkt 28 von 34, Genauigkeit 5 von 8 | ja | ja | grünes Schild „passt“ in Regal und Einkaufsliste (eigener Fehler in der zweiten Prüfung berichtigt, A12 wieder teilweise); kein verdeckter Freigabe-Satz |
 | Wandklar (Nachtrag, `e2ba09fe`, **Fassung 3.2**) | keine | **75,8** (vorher 74,5); Produkt 28 von 34, Genauigkeit 3 von 8 | ja | ja | Bad-Vergleich: rechtes Foto sichtbar schlimmer, Urteil „Etwa gleich groß“; Genauigkeit 3 von 8 unverändert |
+| Wandklar (Nachtrag, `44319349`, **Fassung 3.2**) | keine | **77,0** (vorher 75,8); Produkt 28 von 34, Genauigkeit 3 von 8 | ja | ja | Genauigkeit 3 von 8 mit Sperrfehler, nichts neu gemessen; größte Schrift; Rechtsprüfung Mängelanzeige |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
