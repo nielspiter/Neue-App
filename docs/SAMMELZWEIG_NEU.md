@@ -2,6 +2,13 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 29.11.2026, 22:40 Wien — A17 MIT ABFANG-TEST BELEGEN (Muster GainPlate)
+
+Der Prüfer wertet A17 (übertragen wird nur, was im Datenblatt steht) als erfüllt, wenn die App einen Abfang-Test hat:
+Er fängt im Simulator jede ausgehende Anfrage ab und vergleicht sie Feld für Feld mit dem Datenblatt in `APP.md`
+(Foto, Text, Suche, Barcode usw.). Vorlage: `Apps/GainPlate/Tests/DataSheetTests.swift`. Bitte in der nächsten
+geplanten Runde jeder App übernehmen, kein eigener Lauf dafür.
+
 ## 29.11.2026, 15:50 Wien — STORE-TEXTE: KEINE FREMDEN MARKEN IN DEN STICHWÖRTERN
 
 Gilt für jede `Apps/<Name>/STORE.md`: In den Stichwörtern (Keywords) keine fremden Marken, Plattform- oder App-Namen

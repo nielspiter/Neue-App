@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Wandklar
 
@@ -238,5 +239,49 @@ final class WandklarTests: XCTestCase {
         XCTAssertEqual(Climate.maxRoomHumidity(temperature: 20), 58)
         XCTAssertTrue(Climate.airingHelps(insideTemperature: 20, insideHumidity: 60, outsideTemperature: 5, outsideHumidity: 85))
         XCTAssertFalse(Climate.airingHelps(insideTemperature: 20, insideHumidity: 40, outsideTemperature: 22, outsideHumidity: 70))
+    }
+
+    /// Messlatte Nr. 37: „wird kleiner“ nur bei zwei Flächen gleicher Herkunft, sonst „nicht vergleichbar“.
+    func testTrendNeedsTheSameAreaSource() throws {
+        XCTAssertEqual(Growth.trend(previous: 900, latest: 400, previousMeasured: false, latestMeasured: false), .shrinking)
+        XCTAssertEqual(Growth.trend(previous: 900, latest: 400, previousMeasured: true, latestMeasured: true), .shrinking)
+        XCTAssertEqual(Growth.trend(previous: 900, latest: 400, previousMeasured: false, latestMeasured: true), .notComparable)
+        XCTAssertEqual(Growth.trend(previous: 400, latest: 900, previousMeasured: true, latestMeasured: false), .notComparable)
+        XCTAssertNil(Growth.percentChange(previous: 900, latest: 400, previousMeasured: false, latestMeasured: true))
+        // Nichts mehr zu sehen bleibt „nicht mehr sichtbar“, egal woher die alte Zahl stammt.
+        XCTAssertEqual(Growth.trend(previous: 900, latest: 0, previousMeasured: true, latestMeasured: false), .gone)
+
+        // Am gespeicherten Verlauf einer Stelle: zweites Foto nachgemessen, also kein Trend.
+        let estimated = try demo()
+        var measured = estimated
+        measured.setMeasured(widthCm: 20, heightCm: 20)
+        let container = try ModelContainer(for: Spot.self, SpotCheck.self, ClimateReading.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let spot = Spot(room: .bedroom, label: "Ecke", kind: .mold)
+        context.insert(spot)
+        for (analysis, date) in [(estimated, Date.now.addingTimeInterval(-7 * 86_400)), (measured, Date.now)] {
+            let check = SpotCheck(analysis: analysis, photo: nil, date: date)
+            context.insert(check)
+            check.spot = spot
+        }
+        try context.save()
+        XCTAssertEqual(spot.trend, .notComparable)
+        XCTAssertNotEqual(spot.timeline[0].areaSource, spot.timeline[1].areaSource)
+    }
+
+    /// Dringlichkeit und Entwicklung widersprechen sich nicht: ein Satz verbindet beides.
+    func testUrgencyExplainsItselfAndTheTrend() throws {
+        let analysis = try demo()
+        XCTAssertFalse(Rules.urgencyReason(analysis, sensitive: false).isEmpty)
+        var calm = analysis
+        calm.urgency = Urgency.observe.rawValue
+        XCTAssertEqual(Rules.urgency(calm, sensitive: true), .actSoon)
+        XCTAssertEqual(Rules.urgencyReason(calm, sensitive: true), T("urg.reason.sensitive"))
+        XCTAssertEqual(Rules.urgencyReason(calm, sensitive: false), Urgency.observe.detail)
+        XCTAssertNotNil(Rules.urgencyTrendNote(.actSoon, trend: .shrinking))
+        XCTAssertNotNil(Rules.urgencyTrendNote(.observe, trend: .growing))
+        XCTAssertNil(Rules.urgencyTrendNote(.observe, trend: .shrinking))
+        XCTAssertNil(Rules.urgencyTrendNote(.actNow, trend: .stable))
     }
 }

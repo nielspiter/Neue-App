@@ -26,14 +26,13 @@ struct HomeView: View {
                     greeting
                     if spots.isEmpty {
                         firstSpot
-                    } else {
-                        statusStrip
                     }
-                    airCard
+                    // Was heute zu tun ist, steht direkt unter der Überschrift; Zahlen nur klein als eine Zeile.
                     if !due.isEmpty {
-                        ReportLabel(text: T("home.due"), tint: theme.accentSecondary)
                         ForEach(due) { spot in dueRow(spot) }
                     }
+                    if !spots.isEmpty { statusLine }
+                    airCard
                     if !open.isEmpty {
                         ReportLabel(text: T("home.open"))
                         ForEach(open.prefix(4)) { spot in
@@ -81,13 +80,11 @@ struct HomeView: View {
         }
     }
 
-    /// Drei Zahlen: offen, wird kleiner, erledigt.
-    private var statusStrip: some View {
-        HStack(spacing: 10) {
-            StatTile(value: "\(open.count)", label: T("home.stat.open"), systemImage: "mappin.and.ellipse")
-            StatTile(value: "\(improving)", label: T("home.stat.better"), systemImage: "arrow.down.right")
-            StatTile(value: "\(spots.filter(\.isResolved).count)", label: T("home.stat.resolved"), systemImage: "checkmark.seal")
-        }
+    /// Drei Zahlen klein in einer Zeile: offen, wird kleiner, erledigt.
+    private var statusLine: some View {
+        Text(T("home.status", "\(open.count)", "\(improving)", "\(spots.filter(\.isResolved).count)"))
+            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var airCard: some View {
@@ -145,7 +142,7 @@ struct HomeView: View {
         HStack(spacing: 12) {
             SpotThumb(photo: spot.latest?.photo, kind: spot.kind, size: 48)
             VStack(alignment: .leading, spacing: 2) {
-                Text(spot.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                SpotTitle(spot: spot)
                 Text(T("home.due.sub", spot.latest?.date.formatted(date: .abbreviated, time: .omitted) ?? "–"))
                     .font(theme.font(.caption)).foregroundStyle(.secondary)
             }

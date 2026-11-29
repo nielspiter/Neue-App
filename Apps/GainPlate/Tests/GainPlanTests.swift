@@ -1,6 +1,7 @@
 import XCTest
 import SwiftData
 import PhotoCore
+import PhotoCoreShared
 @testable import GainPlate
 
 final class GainPlanTests: XCTestCase {
@@ -439,5 +440,36 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(r.high, 50)
         let mixed = MealEstimate.proteinRange(protein: 40, confidence: .medium, mixedDish: true)
         XCTAssertGreaterThan(mixed.high, r.high)
+    }
+
+    @MainActor
+    func testWidgetUsesSameRuleAsDiaryAndStartsFreshNextDay() throws {
+        let ctx = try context()
+        let sure = Meal(name: "Liste", kcal: 2000, protein: 80, origin: .list)
+        let guess = Meal(name: "Foto", kcal: 800, protein: 40, confidence: "medium", origin: .photo, kcalLow: 600, kcalHigh: 1000)
+        ctx.insert(sure); ctx.insert(guess)
+        let values = GainWidgetValues(todayMeals: [sure, guess], kcalTarget: 2700, proteinTarget: 150)
+        XCTAssertEqual(values.remaining, 0)
+        XCTAssertFalse(values.reached, "gleich wie im Tagebuch: unteres Ende 2600 erreicht 2700 nicht")
+        XCTAssertEqual(values.reached, DayVerdict(meals: [sure, guess], kcalTarget: 2700).reached)
+        XCTAssertEqual(values.remainingSpan.low, 0)
+        XCTAssertEqual(values.remainingSpan.high, 100)
+        XCTAssertEqual(values.proteinRemaining, 30)
+        let fresh = values.startingNewDay()
+        XCTAssertEqual(fresh.target, 2700)
+        XCTAssertEqual(fresh.remaining, 2700)
+        XCTAssertFalse(fresh.hasEstimates)
+    }
+
+    func testWidgetReadsNothingBeforeSetupAndResetsOldValues() {
+        let group = "test.gainplate.widget.\(UUID().uuidString)"
+        let store = SharedSnapshot(appGroup: group)
+        XCTAssertNil(GainWidgetValues.read(from: store))
+        let values = GainWidgetValues(target: 3000, eaten: 1200, low: 1000, high: 1400, hasEstimates: true, protein: 60, proteinTarget: 150)
+        values.write(to: store)
+        XCTAssertEqual(GainWidgetValues.read(from: store), values)
+        let tomorrow = Date().addingTimeInterval(36 * 3600)
+        XCTAssertEqual(GainWidgetValues.read(from: store, now: tomorrow)?.eaten, 0)
+        UserDefaults().removePersistentDomain(forName: group)
     }
 }

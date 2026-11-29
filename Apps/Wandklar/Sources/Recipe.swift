@@ -81,6 +81,8 @@ enum AppRecipe {
             ],
             // Nachkontrollen einer gespeicherten Stelle sind immer frei (Soll B6.4): der Fotoverlauf bleibt ohne Abo nutzbar.
             isFreeOfCharge: spot != nil,
+            // Das letzte Foto der Stelle liegt halb durchscheinend über der Kamera: gleicher Abstand, gleicher Winkel.
+            referenceImages: (spot?.latest?.photo).flatMap(UIImage.init(data:)).map { [$0] } ?? [],
             context: {
                 var values = AppRecipe.context(answers: OnboardingStore.load())
                 if let room { values["room"] = room.aiName }

@@ -106,11 +106,7 @@ struct TextEntrySection: View {
             let r = try await core.analysis.analyze(
                 MealAnalysis.self,
                 text: trimmed,
-                context: [
-                    "input": "text",
-                    "remaining_kcal": String(Int(max(remainingKcal, 0))),
-                    "remaining_protein": String(Int(max(remainingProtein, 0)))
-                ]
+                context: Recipe.analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein, isText: true)
             )
             result = r
             if r.isFood { core.gate.recordSuccessfulScan(); Haptics.success() } else { Haptics.warning() }

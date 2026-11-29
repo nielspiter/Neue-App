@@ -402,3 +402,7 @@
 "stack.next.scan" = "Als Nächstes: neues Teil fotografieren";
 "check.price.orientation" = "%@ ist nur grobe Orientierung, noch nicht von dir bestätigt";
 "check.price.confirm" = "Preis bestätigen";
+"handover.price.title" = "%@ ist nur grobe Orientierung";
+"handover.price.body" = "Im Test lag nur etwa jedes dritte Teil in der Spanne. Bestätige den Preis oder ändere ihn, bevor er ins Inserat geht.";
+"handover.price.confirm" = "Preis bestätigen und übergeben";
+"handover.price.change" = "Preis ändern";

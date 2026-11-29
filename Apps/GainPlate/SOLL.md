@@ -156,6 +156,24 @@ Anlass: Runde 1 nach dem Urteil „Claude statt Astra“ (`docs/qualitaet/gegenl
 2. Wochenplan: Unter dem Tag steht „Portionen etwas kleiner, damit der Tag zu deinem Ziel passt“, die Tagessumme ist aber 3.015 kcal bei einem Ziel von 2.960. Entweder passt der Satz nicht oder die Rechnung.
 3. Bild `2-plan` zeigt nur den Lade-Moment und zählt nicht. Im Bild `3d-mahlzeiten` schimmert oben Inhalt unter dem Titel durch.
 
+### Achtes Nachsehen (2026-11-29, 21:25 UTC, Sammelzweig `7847516e` mit `1bb3f735`, App-Code `2feb0e7a` von 20:47 UTC, Fotos von 21:03 UTC)
+
+**Geprüfte Punktzahl (F3.2): 88,0 von 100** (vorher 86,8) · Teil A 34,3 (36 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar, die Liste aus dem sechsten Nachsehen gilt unverändert.
+
+**Jetzt mit Bild belegt:** Der Portions-Regler bewegt die Zahlen (150 %: 840–1.410 kcal, 81–135 g, gezählt 1.130 und 108). Die Erinnerungsfrage kommt als Karte mit „Nein, danke“ und „Ja, erinnern“. Der Plan ist fertig aufgebaut und sagt „Das ist eine Rechnung, keine Zusage“, mit Quelle der Formel. Der Wochenplan zeigt Zutaten mit Mengen, und der Satz nennt das Ziel. Die Eiweiß-Spanne steht im Soll als Annahme.
+
+**Nur Code und Tests, deshalb „teilweise“:** Widget „Noch x kcal“ und Gewicht aus Apple Health. Beides ist nur am iPhone zu prüfen.
+
+**Hinweise für die Freigabe:** Mit Apple Health kommt ein neuer Prüfpunkt dazu. Die Datenschutzseite und die Angaben im Store müssen das Lesen des Gewichts nennen, und Apple sieht bei Health-Zugriff genauer hin. Das Datenblatt in `APP.md` ist ergänzt, am gebauten Stand aber noch nicht geprüft (A17 bleibt „teilweise“).
+
+### Neuntes Nachsehen (2026-11-29, 22:05 UTC, Sammelzweig mit `d9c6691e`): A17
+
+**Geprüfte Punktzahl (F3.2): 89,0 von 100** (vorher 88,0) · Teil A 35,2 (37 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar.
+
+**A17 ist erfüllt:** `Tests/DataSheetTests.swift` fängt am gebauten Stand jede Anfrage ab und vergleicht sie Feld für Feld mit dem Datenblatt in `APP.md`: Foto-Auswertung mit genau einem Bild und nur den erlaubten Feldern und Kopfzeilen, Text ohne Bild, Suche und Strichcode nur an Open Food Facts ohne Geräte-Kennung und ohne Inhalt. Gewicht, Alter und Ziel können über `Recipe.analysisContext` nicht hinaus. Der Test schlägt fehl, sobald ein Feld dazukommt; das ist der Beleg, den die Regel verlangt.
+
+**Vorbehalt für die Freigabe (kein Abzug):** Ein Mitschnitt am echten iPhone steht noch aus, und der Test prüft die App, nicht, was der Vermittler an den KI-Dienst weitergibt (dafür gelten die Proxy-Tests).
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
@@ -328,7 +346,7 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
 | 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
 | 12 | Körpermaße und Fortschrittsfotos | teilweise: **Körpermaße gebaut 29.11.** (Oberarm, Brust, Taille, Oberschenkel, Veränderung seit erster Messung, neutral ohne rote Zahlen, nur auf dem iPhone); Fortschrittsfotos offen (Familie Körper-Verlauf, Baustein) |
-| 13 | Widget, Apple Health | offen (Health braucht den Kern) |
+| 13 | Widget, Apple Health | gebaut 29.11. (Widget „Noch x kcal“, Gewicht aus Health nur lesen; am iPhone noch ungeprüft) |
 | 14 | Erinnerungen (Essenszeit, Wiegen) | gebaut |
 | 15 | Export | gebaut (CSV) |
 | 16 | Serie (Flamme) | gebaut |
@@ -546,3 +564,13 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 **29.11. 18:50 Wien (Inhaber: weiter ohne Astra, kein OpenAI-Guthaben):** Offen, wartet auf Guthaben: Beispielwerte der Begrüßung aus einem echten Lauf, Freigabetest, Vergleich mit dem Veröffentlichungs-Modell, neue Teller-Messung. Offen, wartet auf Niels: Stoppuhr-Vergleich mit KI-Chat (A16), iPhone-Test (auch Suche/Strichcode), 18+-Rechtsfrage, Name und Anschrift auf der Datenschutzseite. Das Urteil nach Muster A–G schreibt der Branchenführer-Strang mit dem stärksten Claude-Modell.
 
 **29.11. 19:30 Wien:** hebc7k eingemischt vor Runde 1 nach Claude-Urteil.
+
+**Annahme (Einwand Gegenprüfung 29.11. 19:18):** Die Eiweiß-Spanne im Ergebnis nutzt dieselbe Breite wie die Kalorien-Spanne (±15/25/35 %, gemischt +30 % nach oben). Gemessen ist nur die Kalorien-Spanne (Teller-Test); die Eiweiß-Breite ist eine Annahme, bis der Teller-Test mit Guthaben auch Eiweiß auswertet (die Nutrition5k-Fälle haben `protein_g`, das Skript speichert `eiweiss_geschaetzt` schon). Belegbilder für Portionsregler (4b-portion), Erinnerungsfrage (4c-erinnerung), Zutaten auf Tipp (3e-wochenplan) und Plan (2-plan ohne Wartezeit) kommen mit dem nächsten Bau; Faktor-Satz nennt jetzt das Ziel („nah an deinem Ziel von 2.960 kcal“).
+
+**29.11. 22:30 Wien, Lehre 9 (Widget und Health) eingebaut, Kern hebc7k 43f8aac9:** Widget „Noch x kcal bis zum Ziel“ (klein, Sperrbildschirm rund, rechteckig, Zeile) mit derselben Regel wie das Tagebuch: „≈“ und Spanne bei Schätzungen, „Tagesziel erreicht“ erst, wenn das untere Ende reicht; um Mitternacht beginnt es bei null, ohne eingerichtetes Ziel steht „GainPlate einrichten“. Gewicht-Eintragen hat „Aus Apple Health übernehmen“ (nur lesen, nur Gewicht, nur auf Tippen, Stand-Datum wird übernommen). Tests: `testWidgetUsesSameRuleAsDiaryAndStartsFreshNextDay`, `testWidgetReadsNothingBeforeSetupAndResetsOldValues`. Datenblatt, Datenschutzseite und Health-Text: Gewicht und Widget-Zahlen bleiben auf dem iPhone. Offen: Bild des Widgets und Health-Abruf nur am iPhone prüfbar (Simulator-Bau ohne Signatur hat keine App-Gruppe und kein Health); ob der TestFlight-Upload App-Gruppe und HealthKit behält, zeigt erst ein Probe-Upload (Archiv wird ohne Signatur gebaut).
+
+**29.11. 21:50 Wien:** Bau mit Widget, Health und den Belegbildern 4b, 4c, 3e, 2-plan angestoßen.
+
+**29.11. 22:35 Wien (nach Achtem Nachsehen, ohne Guthaben und ohne Inhaber):** A17 Datenblatt am gebauten Stand: Abfang-Test `DataSheetTests` (fünf Tests) prüft jede Anfrage Feld für Feld gegen APP.md, statt nur den Code zu lesen. Foto- und Text-Weg nutzen jetzt dieselbe Funktion `Recipe.analysisContext`. Abdeckung Zeile 13 auf „gebaut“.
+
+**29.11. 22:15 Wien:** Bau für den Abfang-Test angestoßen.
