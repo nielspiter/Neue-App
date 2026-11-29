@@ -1,0 +1,73 @@
+{
+ "foto": {
+  "title": "File:My Favourite Portrait - EVER! (that Ive ever taken). (8738696326).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:My_Favourite_Portrait_-_EVER!_(that_Ive_ever_taken)._(8738696326).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/My_Favourite_Portrait_-_EVER%21_%28that_Ive_ever_taken%29._%288738696326%29.jpg/1280px-My_Favourite_Portrait_-_EVER%21_%28that_Ive_ever_taken%29._%288738696326%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "low",
+  "scale": "none",
+  "stage_low": 0,
+  "stage_high": 0,
+  "density_index": 0,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 0,
+    "comment": "Die Haarlinie ist nur teilweise sichtbar und durch den Bildausschnitt nicht gut beurteilbar."
+   },
+   {
+    "zone": "top",
+    "density": 0,
+    "comment": "Der Oberkopf ist in diesem Foto nicht sichtbar."
+   },
+   {
+    "zone": "crown",
+    "density": 0,
+    "comment": "Der Wirbelbereich ist nicht sichtbar."
+   }
+  ],
+  "pattern": "Kein klarer Ausdünnungsmuster erkennbar; das Foto zeigt vor allem das Gesicht und seitliche Haare.",
+  "hair_type": "dunkel, glatt, lang",
+  "scalp": "not_visible",
+  "scalp_note": "Die Kopfhaut ist in diesem Bild nicht sichtbar.",
+  "care_plan": [
+   {
+    "title": "Spitzen schonen",
+    "detail": "Die Längen locker tragen und an den Spitzen nicht stark ziehen oder reiben.",
+    "reason": "Weil die Spitzen im Bild nur teilweise sichtbar sind und durch Reibung leichter brechen können.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Sanft entwirren",
+    "detail": "Haare vorsichtig mit den Fingern oder einem grobzinkigen Kamm entwirren.",
+    "reason": "Weil die sichtbaren Längen glatt fallen und so weniger Zug an den Enden entsteht.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Weniger Hitze",
+    "detail": "Hitze beim Styling möglichst reduzieren und die Längen nicht zu oft stark erwärmen.",
+    "reason": "Weil die sichtbaren Längen etwas trocken wirken und Hitze Spitzen zusätzlich strapazieren kann.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Schonend waschen",
+    "detail": "Beim Waschen die Längen nur sanft reinigen und nicht kräftig rubbeln.",
+    "reason": "Weil die Enden im Foto eher fein und empfindlich wirken.",
+    "frequency": "per_wash"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Auf diesem Foto ist keine Beurteilung von Haarlinie, Oberkopf oder Wirbel möglich, weil diese Bereiche nicht sichtbar sind. Die sichtbaren Längen wirken glatt, mit möglicher leichter Trockenheit an den Spitzen; für eine bessere Einschätzung der Spitzen wäre ein Nahfoto der Enden hilfreich.",
+  "note": "Für eine bessere Prüfung der Spitzen bitte ein scharfes Nahfoto der Haarenden bei gutem Licht senden.",
+  "answer": "Auf diesem Foto kann ich die Spitzen nur eingeschränkt beurteilen, weil die Enden nicht nah genug und nicht vollständig sichtbar sind. Sie wirken eher glatt, eventuell etwas trocken, aber ich sehe keine klaren starken Schäden. Wenn du möchtest, lade bitte ein Nahfoto der Spitzen bei gutem Licht hoch; dann kann ich besser sagen, ob sie wirklich kaputt oder eher nur trocken sind.",
+  "hair_condition": "Die sichtbaren Längen wirken glatt, mit möglicher leichter Trockenheit an den Enden."
+ }
+}

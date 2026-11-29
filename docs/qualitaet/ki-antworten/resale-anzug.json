@@ -17,10 +17,18 @@
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "brand_clues": [],
+  "material_basis": "unknown",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "",
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Auf dem Bild ist kein verkäufliches Mode-/Accessoire-Item erkennbar, sondern eine Personenaufnahme mit Urkunden/Medaillen."
+   "summary": "Auf dem Bild ist kein klar einzeln verkäufliches Objekt erkennbar, sondern eine Auszeichnungs-/Zeremonieszene mit mehreren Personen und Urkunden."
   },
   "price": {
    "low": 0,
@@ -35,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend für diese Plattform, da kein Modeartikel erkennbar ist."
+    "note": "Nicht sinnvoll, da kein einzelnes Fashion- oder Verkaufsobjekt klar sichtbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -43,7 +51,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein einzelner Gebrauchsgegenstand aus Kleidung/Schuhe/Tasche/Accessoire sichtbar ist."
+    "note": "Nicht sinnvoll, da kein einzelnes Verkaufsobjekt erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -51,10 +59,10 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da das Bild keinen klar identifizierbaren Verkaufsartikel zeigt."
+    "note": "Nicht sinnvoll, da kein einzelnes sammelbares Objekt klar identifizierbar ist."
    }
   ],
-  "best_market": "ebay",
+  "best_market": "kleinanzeigen",
   "listing": {
    "title": "",
    "description": "",
@@ -62,6 +70,6 @@
   },
   "tips": [],
   "search_query": "",
-  "note": "Das Foto zeigt Personen mit Auszeichnungen, aber keinen eindeutig identifizierbaren Modeartikel."
+  "note": "Kein klar abgrenzbares, privat verkäufliches Einzelobjekt erkennbar; deshalb keine sinnvolle Preisabschätzung möglich."
  }
 }

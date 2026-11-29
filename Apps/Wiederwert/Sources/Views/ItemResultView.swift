@@ -32,6 +32,10 @@ struct ItemResultView: View {
     @State private var confirmed: Set<String> = []
     @State private var platform: ListingPlatform = .vinted
     @State private var handedOver = false
+    /// Nach der Übergabe die App verlassen (z. B. zu Vinted): bei der Rückkehr fragen, ob das Inserat online ist.
+    @State private var leftAfterHandover = false
+    @State private var askOnline = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var edits: [String: String] = [:]
     @State private var shareItems: [Any]?
 
@@ -94,6 +98,27 @@ struct ItemResultView: View {
                 header
                 if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
                     FakeChecklist()
+                }
+                // Sofort ausgewertet, ohne Etikettfoto: fehlende Marke oder Größe gleich hier ergänzen (genauerer Preis).
+                if canReanalyze && (analysis.item.brand.isEmpty || analysis.item.size.isEmpty) {
+                    Button {
+                        showCorrection = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "tag").font(.title3).foregroundStyle(theme.accent)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T(analysis.item.brand.isEmpty && analysis.item.size.isEmpty ? "result.labelHint.title" : analysis.item.brand.isEmpty ? "result.labelHint.brand" : "result.labelHint.size")).font(theme.font(.subheadline, weight: .semibold))
+                                Text(T("result.labelHint.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .cardSurface()
+                    }
+                    .buttonStyle(.plain)
                 }
                 if showPrice {
                     priceCard
@@ -180,6 +205,17 @@ struct ItemResultView: View {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: analysis.bestMarket)
         }
         .onChange(of: platform) { _, new in lastPlatform = new.rawValue }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background, handedOver { leftAfterHandover = true }
+            if phase == .active, leftAfterHandover, let savedItem, savedItem.stage < .listed {
+                leftAfterHandover = false
+                askOnline = true
+            }
+        }
+        .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
+            Button(T("online.yes")) { if let savedItem { markOnline(savedItem, context: context) } }
+            Button(T("online.no"), role: .cancel) {}
+        }
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
                 ShareSheet(items: shareItems) { _ in }
@@ -280,6 +316,15 @@ struct ItemResultView: View {
                 Text(T("result.keep")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 SourceNote(.estimated)
+                // Beleg direkt an der Zahl (Vorlage Bidstitch): verkaufte, nicht angebotene Artikel bei eBay.
+                if let url = Marketplaces.ebay.searchURL(for: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery) {
+                    Text(T("result.noProof")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Link(destination: url) {
+                        Label(T("result.soldProof"), systemImage: "checkmark.seal")
+                            .font(theme.font(.footnote, weight: .semibold))
+                    }
+                    .tint(theme.accent)
+                }
             }
         }
     }
@@ -287,6 +332,7 @@ struct ItemResultView: View {
     /// Was der Nutzer am Ergebnis ändern kann (Soll P3, P6).
     private var correctionFields: [CorrectionField] {
         [
+            CorrectionField(label: T("check.kind"), placeholder: T("correct.kind.ph"), value: analysis.item.category),
             CorrectionField(label: T("correct.brand"), placeholder: T("correct.brand.ph"), value: analysis.item.brand),
             CorrectionField(label: T("correct.size"), placeholder: "M, 38, W32/L34", value: analysis.item.size),
             CorrectionField(label: T("correct.material"), placeholder: T("correct.material.ph"), value: analysis.item.material),

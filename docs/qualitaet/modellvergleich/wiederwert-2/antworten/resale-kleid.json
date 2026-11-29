@@ -1,0 +1,595 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "kleid",
+  "file": "File:Tent dress.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Tent_dress.jpg",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    317,
+    505
+   ],
+   "sekunden": 4.4,
+   "tokens": {
+    "input": 2452,
+    "output": 477,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0037,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Gelbes A-Linien-Kleid",
+     "brand": "",
+     "category": "Kleid",
+     "size": "",
+     "color": "Gelb",
+     "material": "vermutlich Baumwolle-Mix",
+     "audience": "women"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Ein schlichtes, markenlos wirkendes Kleid ohne erkennbares Label erzielt gebraucht meist nur einen kleinen Betrag; die gute Optik stützt den Preis etwas.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Insgesamt ordentlich erhalten; keine klaren Flecken oder Schäden erkennbar."
+    },
+    "price": {
+     "low": 5,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 14,
+      "note": "Passt gut zu Vinted, weil einfache Damenmode dort oft direkt Käufer findet."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 21,
+      "note": "Regional okay, aber ohne Marke meist eher zäher Verkauf."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 28,
+      "note": "Weniger passend, da es sich nicht um ein sammelwürdiges oder rares Teil handelt."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Gelbes A-Linien-Kleid",
+     "description": "Schlichtes Kleid mit A-Linie und Rollkragen in Gelb. Der Zustand ist insgesamt gut, ohne klar erkennbare Flecken oder Löcher. Privatverkauf.",
+     "hashtags": [
+      "A-Linie",
+      "Kleid",
+      "gelb",
+      "minimalistisch",
+      "Sommerkleid"
+     ]
+    },
+    "tips": [
+     "Gute Fotos bei Tageslicht machen, damit die Farbe und der Schnitt besser wirken.",
+     "Das Kleid vor dem Einstellen leicht dämpfen oder bügeln.",
+     "Bei Vinted mit passenden Sommer-Keywords einstellen."
+    ],
+    "search_query": "gelbes A-Linien Kleid",
+    "note": "Marke, Größe und Material sind auf dem Foto nicht lesbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #1": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    317,
+    505
+   ],
+   "sekunden": 9.7,
+   "tokens": {
+    "input": 2452,
+    "output": 795,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0059,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Ärmelloses Kleid in A-Linie",
+     "brand": "",
+     "category": "Kleid",
+     "size": "",
+     "color": "Hellgelb",
+     "material": "",
+     "audience": "women"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "Das Kleid hat einen hohen Kragen und eine vordere Kellerfalte.",
+    "asking_price_seen": 0,
+    "price_reason": "Das ärmellose Kleid wirkt ordentlich, aber die unbekannte Marke und das ungeklärte Material begrenzen den Wiederverkaufswert.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Vorderseite ohne klar erkennbare Mängel; Rückseite und Details sind nicht beurteilbar."
+    },
+    "price": {
+     "low": 7,
+     "typical": 12,
+     "high": 16,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 7,
+      "typical": 12,
+      "high": 16,
+      "sell_days": 25,
+      "note": "Gut geeignet für den Versand eines einzelnen Kleides."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 10,
+      "high": 14,
+      "sell_days": 35,
+      "note": "Lokal gut verkäuflich, allerdings häufig mit Preisverhandlung."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 6,
+      "typical": 11,
+      "high": 16,
+      "sell_days": 35,
+      "note": "Große Reichweite, aber ohne bekannte Marke weniger gezielte Nachfrage."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Ärmelloses Kleid in Hellgelb mit hohem Kragen",
+     "description": "Hellgelbes ärmelloses Kleid mit hohem Kragen und Kellerfalte vorne. Es fällt in A-Linie. Auf der Vorderseite sind keine deutlichen Mängel erkennbar; die Rückseite sollte noch geprüft werden. Privatverkauf.",
+     "hashtags": [
+      "Kleid",
+      "A-Linie",
+      "ärmellos",
+      "hellgelb",
+      "hoher Kragen"
+     ]
+    },
+    "tips": [
+     "Größen-, Marken- und Materialetikett fotografieren und die Angaben ergänzen.",
+     "Rückseite und mögliche Gebrauchsspuren bei Tageslicht fotografieren.",
+     "Länge sowie Brustweite ausmessen und in die Anzeige aufnehmen."
+    ],
+    "search_query": "Kleid A-Linie gelb ärmellos",
+    "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    317,
+    505
+   ],
+   "sekunden": 4.3,
+   "tokens": {
+    "input": 2452,
+    "output": 501,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0038,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Ärmelloses Kleid",
+     "brand": "",
+     "category": "Kleid",
+     "size": "",
+     "color": "Gelb",
+     "material": "vermutlich Viskose oder Baumwollmix",
+     "audience": "women"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Ein schlichtes ärmelloses Kleid ohne erkennbaren Brand liegt gebraucht meist im unteren Bereich; die leichte, fließende Optik wirkt alltagstauglich, aber nicht besonders begehrt.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Guter, gepflegter Eindruck; keine klaren Flecken oder Schäden erkennbar."
+    },
+    "price": {
+     "low": 8,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 14,
+      "note": "Passt gut zu modebewussten Käuferinnen und erzielt hier meist den besten Preis."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 21,
+      "note": "Eher günstiger, da Suchende hier oft nur nach einem guten Deal schauen."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 7,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 25,
+      "note": "Möglich, aber bei einem no-name Kleid meist langsamer als auf Vinted."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Ärmelloses Kleid gelb",
+     "description": "Schlichtes, ärmelloses Kleid in gelb. Lockerer, fließender Schnitt. Der Zustand ist gut, keine klaren Flecken oder Schäden erkennbar. Privatverkauf.",
+     "hashtags": [
+      "Kleid",
+      "gelb",
+      "ärmellos",
+      "Sommerkleid",
+      "Vintagelook"
+     ]
+    },
+    "tips": [
+     "Hell und glatt auf einem Bügel fotografieren, damit der Schnitt besser wirkt.",
+     "Falls vorhanden, Etikett und Materialetikett mit hochladen.",
+     "Im Frühling/Sommer einstellen, dann ist die Nachfrage meist höher."
+    ],
+    "search_query": "gelbes Kleid ärmellos",
+    "note": "Ohne Marken- oder Größenangabe ist die Schätzung nur nach Optik möglich."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #2": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    317,
+    505
+   ],
+   "sekunden": 9.7,
+   "tokens": {
+    "input": 2452,
+    "output": 795,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0059,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Ärmelloses Kleid mit Stehkragen",
+     "brand": "",
+     "category": "Kleid",
+     "size": "",
+     "color": "Hellgelb",
+     "material": "",
+     "audience": "women"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Das ärmellose Kleid hat einen auffälligen Stehkragen; ohne erkennbare Marke und Materialangabe bleibt der Wiederverkaufswert begrenzt.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Keine deutlichen Mängel erkennbar; der Zustand lässt sich anhand des einzelnen Fotos nur eingeschränkt beurteilen."
+    },
+    "price": {
+     "low": 7,
+     "typical": 12,
+     "high": 18,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 7,
+      "typical": 12,
+      "high": 18,
+      "sell_days": 25,
+      "note": "Für ein einzelnes Damenkleid bietet Vinted eine passende Käuferschaft."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 9,
+      "high": 14,
+      "sell_days": 35,
+      "note": "Lokal gut verkäuflich, allerdings wird häufig gehandelt."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 7,
+      "typical": 12,
+      "high": 18,
+      "sell_days": 40,
+      "note": "Ohne erkennbare Marke ist die Nachfrage auf eBay schwerer einzuschätzen."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Hellgelbes Kleid ärmellos mit Stehkragen",
+     "description": "Ärmelloses Kleid in Hellgelb mit Stehkragen und locker ausgestelltem Schnitt. Größe und Material sind auf dem Foto nicht erkennbar. Es sind keine deutlichen Mängel sichtbar; der Zustand ist anhand des Fotos nur eingeschränkt beurteilbar. Privatverkauf.",
+     "hashtags": [
+      "Kleid",
+      "ärmellos",
+      "Stehkragen",
+      "hellgelb",
+      "A-Linie"
+     ]
+    },
+    "tips": [
+     "Marken-, Größen- und Materialetikett fotografieren, falls vorhanden.",
+     "Länge und Brustweite messen und im Inserat ergänzen.",
+     "Rückseite und Stoff aus der Nähe bei Tageslicht fotografieren."
+    ],
+    "search_query": "Kleid ärmellos Stehkragen gelb",
+    "note": "Marke, Größe, Material und Zustand sind auf dem Foto nur eingeschränkt oder nicht erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #3": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    317,
+    505
+   ],
+   "sekunden": 4.6,
+   "tokens": {
+    "input": 2452,
+    "output": 473,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0037,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Gelbes Trägerkleid",
+     "brand": "",
+     "category": "Kleid",
+     "size": "",
+     "color": "Gelb",
+     "material": "vermutlich Baumwollmischung",
+     "audience": "women"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Das schlichte ärmellose Kleid ohne erkennbare Marke liegt gebraucht eher im unteren Bereich; die gute, augenscheinlich saubere Optik stützt den Preis etwas.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Insgesamt ordentlich erhalten; keine klaren Schäden erkennbar, Details wegen des Fotos nur eingeschränkt beurteilbar."
+    },
+    "price": {
+     "low": 8,
+     "typical": 12,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8,
+      "typical": 12,
+      "high": 15,
+      "sell_days": 18,
+      "note": "Für einfache Damenmode meist der beste Markt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 24,
+      "note": "Lokal gut verkäuflich, aber oft mit etwas Verhandlung."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 7,
+      "typical": 12,
+      "high": 16,
+      "sell_days": 30,
+      "note": "Ohne Marke eher schwächer, aber deutschlandweit sichtbar."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Gelbes Trägerkleid, locker fallend",
+     "description": "Locker geschnittenes Kleid in Gelb mit Stehkragen. Der Zustand wirkt insgesamt gut; auf den Fotos sind keine klaren Schäden zu erkennen. Privatverkauf.",
+     "hashtags": [
+      "Kleid",
+      "gelb",
+      "Sommerkleid",
+      "Damenmode"
+     ]
+    },
+    "tips": [
+     "Das Etikett und die Innenansicht zusätzlich fotografieren.",
+     "Büglen oder dämpfen, damit der Fall besser wirkt.",
+     "Im Frühling/Sommer einstellen, dann verkauft es sich schneller."
+    ],
+    "search_query": "gelbes Kleid ärmellos",
+    "note": "Marke, Größe und Material sind auf dem Foto nicht sicher erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #3": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    317,
+    505
+   ],
+   "sekunden": 10.3,
+   "tokens": {
+    "input": 2452,
+    "output": 853,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0062,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Ärmelloses Kleid mit Rollkragen",
+     "brand": "",
+     "category": "Kleid",
+     "size": "",
+     "color": "Hellgelb",
+     "material": "",
+     "audience": "women"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "Das Kleid hat einen lockeren A-Linien-Schnitt und eine Falte auf der Vorderseite.",
+    "asking_price_seen": 0,
+    "price_reason": "Das ärmellose Kleid wirkt vorne gepflegt; ohne erkennbare Marke und Materialangabe bleibt der Wiederverkaufswert begrenzt.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Vorne sind keine deutlichen Mängel erkennbar; Rückseite und Stoffzustand lassen sich nicht sicher beurteilen."
+    },
+    "price": {
+     "low": 5,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Für ein günstiges Kleid gut geeignet, sofern Größe und Etikett ergänzt werden."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 4,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 35,
+      "note": "Lokal verkäuflich, allerdings wird häufig gehandelt."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 45,
+      "note": "Ohne erkennbare Marke ist die Nachfrage eher begrenzt."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Ärmelloses Kleid hellgelb mit Rollkragen",
+     "description": "Hellgelbes ärmelloses Kleid mit Rollkragen und Falte vorne. Es ist locker in A-Linie geschnitten. Auf der Vorderseite sind keine deutlichen Mängel erkennbar; die Rückseite ist auf dem Foto nicht zu sehen. Privatverkauf.",
+     "hashtags": [
+      "Kleid",
+      "ÄrmellosesKleid",
+      "ALinie",
+      "Rollkragen",
+      "Hellgelb"
+     ]
+    },
+    "tips": [
+     "Größen- und Materialetikett fotografieren und die Angaben ergänzen.",
+     "Rückseite und Stoff aus der Nähe zeigen, damit Käufer den Zustand besser beurteilen können.",
+     "Brustweite und Länge ausmessen und in der Anzeige angeben."
+    ],
+    "search_query": "Kleid ärmellos Rollkragen gelb",
+    "note": "Marke, Größe, Material und Rückseite sind auf dem Foto nicht erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  }
+ }
+}

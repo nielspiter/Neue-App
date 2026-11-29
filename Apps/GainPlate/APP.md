@@ -40,5 +40,5 @@ Ansichten lesen nur daraus. So lassen sie sich ohne Umbau herauslösen. Ernähru
 ## Beispiel-Einträge mit echten Fotos (Muster aus der Wiederwert-Prüfung)
 
 `ScreenshotSupport` hängt an die Beispiel-Mahlzeiten Fotos aus dem Paket (`demo-oats.jpg`, `demo-chicken.jpg`, `demo-skyr.jpg`), sobald sie
-in `Resources/DemoPhotos/` liegen. Offen: Die Fotos selbst. Aus der Arbeitsumgebung ist Wikimedia nicht erreichbar; sie kommen frei nutzbar
-(gemeinfrei oder CC BY mit Quellenangabe in `Resources/DemoPhotos/QUELLEN.md`) über einen CI-Lauf mit Netz.
+in `Resources/DemoPhotos/` liegen. Stand 29.11.: demo-oats.jpg und demo-chicken.jpg liegen da (gemeinfrei, Quellen in `Resources/DemoPhotos/LIZENZEN.md`, geholt vom Test-Strang nach
+`qa/beispielfotos/GainPlate/`); Skyr wird noch gesucht und bleibt bis dahin ohne Foto.

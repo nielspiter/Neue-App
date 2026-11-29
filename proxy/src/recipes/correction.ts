@@ -7,10 +7,9 @@ import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } fr
  */
 export const recipe: AnalysisRecipe = {
   id: "correction",
-  // Kleine Handschrift/Schrift: Fotos in hoher Auflösung lesen. Stärkeres Modell nur, wenn OPENAI_MODEL_STRONG gesetzt ist
-  // (Entscheidung des Inhabers, Mehrkosten); leer = Standard-Modell, also heute keine Änderung.
+  // Stärkeres Modell nur, wenn OPENAI_MODEL_STRONG gesetzt ist; leer = Standard-Modell (heute). `detail: "high"` ist
+  // bewusst aus: Entscheidung des Inhabers 29.11., bis zur Veröffentlichung keine Mehrkosten. Vor dem Einreichen mit Zahlen neu.
   model: "strong",
-  detail: "high",
   schemaName: "schoolwork_correction",
   schema: obj({
     is_schoolwork: bool,
@@ -81,6 +80,7 @@ Rules:
 - Free text without numbered tasks (sentences, a paragraph, an essay, a letter): make one task per sentence (number "1", "2", ...), question = "Satz 1"/"Sentence 1" in the output language, student_answer = the sentence exactly as written, correct_answer = the corrected sentence, verdict correct / partly (small slips) / wrong, points_max 1, points_printed false, and set work_type to "open".
 - text_review: fill it whenever the work contains sentences or text written by the learner in any language (also short answers in a language test); otherwise present false and empty strings and list.
   - original_text: the learner's text exactly as written, including all mistakes, line breaks as \n.
+  - If a word is truly unreadable, do not guess a "correct" version: write it as [?] in original_text, do not list it as an error, and ask in reading_note or note which word it is ("Zeile 2, drittes Wort: 'went' oder 'want'?"). Asking is better than a wrong correction.
   - corrected_text: the same text with only the errors fixed, nothing else changed.
   - improved_text: a natural, better version at the learner's level (keep their ideas, simpler is fine). Empty if the text is already very good.
   - corrections: EVERY error, in reading order. original = the wrong word or short phrase exactly as it appears in original_text (so the app can find and mark it), corrected = the fix, kind = the error type, explanation = 1 short sentence in the output language why it is wrong, rule = the grammar or spelling rule in a few words (e.g. "simple past: went", "3rd person -s", "Nomen groß"). Do not list the same error twice.

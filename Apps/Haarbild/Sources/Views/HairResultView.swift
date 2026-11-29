@@ -14,12 +14,16 @@ struct HairResultView: View {
     let images: [UIImage]
     let analysis: HairAnalysis
     let isDemo: Bool
+    /// Nachfragen oder ergänzen: dieselben Fotos mit der Frage neu auswerten (kostet keine Gratis-Auswertung).
+    var canAsk: Bool = false
+    var onAsk: ([String: String]) -> Void = { _ in }
     let onDone: () -> Void
     let onRetake: () -> Void
 
     @State private var adoptCare = true
     @State private var saved = false
     @State private var celebrate = false
+    @State private var showAsk = false
 
     private var previous: HairCheck? { checks.latestReliable }
 
@@ -33,6 +37,14 @@ struct HairResultView: View {
             if celebrate { ConfettiView() }
         }
         .screenBackground()
+        .sheet(isPresented: $showAsk) {
+            CorrectionSheet(title: T("ask.title"), fields: [
+                CorrectionField(label: T("ask.question"), placeholder: T("ask.question.p")),
+                CorrectionField(label: T("ask.fact"), placeholder: T("ask.fact.p"))
+            ]) { additions in
+                onAsk(additions)
+            }
+        }
     }
 
     // MARK: Unbrauchbares Foto
@@ -79,6 +91,9 @@ struct HairResultView: View {
                 if analysis.seeDoctor {
                     DoctorCard(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
                 }
+                if let answer = analysis.answer, !answer.isEmpty {
+                    answerCard(answer)
+                }
                 hero
                 if analysis.weakComparison, previous != nil {
                     comparisonWarning
@@ -87,8 +102,10 @@ struct HairResultView: View {
                 if !analysis.changeVsPrevious.isEmpty, previous != nil {
                     changeCard
                 }
-                stageCard
-                zonesCard
+                if analysis.hasZones {
+                    stageCard
+                    zonesCard
+                }
                 observations
                 if !analysis.carePlan.isEmpty {
                     careCard
@@ -270,6 +287,9 @@ struct HairResultView: View {
                     KeyValueRow(T("result.hairType"), value: analysis.hairType, systemImage: "scribble")
                 }
                 KeyValueRow(T("result.scalp"), value: scalpTitle, systemImage: "circle.hexagongrid")
+                if let condition = analysis.hairCondition, !condition.isEmpty {
+                    KeyValueRow(T("result.condition"), value: condition, systemImage: "wand.and.rays")
+                }
                 if !analysis.scalpNote.isEmpty {
                     Text(analysis.scalpNote).font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
@@ -286,6 +306,34 @@ struct HairResultView: View {
         case "irritated": return T("scalp.irritated")
         default: return T("scalp.not_visible")
         }
+    }
+
+    private func answerCard(_ text: String) -> some View {
+        Card {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "text.bubble.fill")
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 36, height: 36)
+                    .background(theme.gradient, in: Circle())
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("ask.answer")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
+                    Text(text).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    /// Kurzer Text zum Teilen (Nachricht an Friseur oder Hautarzt); Fotos bleiben dabei auf dem iPhone.
+    private var shareText: String {
+        var lines = ["Haarbild · \(Date.now.shortDay)"]
+        if !analysis.summary.isEmpty { lines.append(analysis.summary) }
+        if analysis.hasStage { lines.append(T("result.hero.stage", analysis.hairScale.title, analysis.stageText)) }
+        lines.append(T("result.scalp") + ": " + scalpTitle)
+        if let condition = analysis.hairCondition, !condition.isEmpty { lines.append(condition) }
+        if let answer = analysis.answer, !answer.isEmpty { lines.append(answer) }
+        for step in analysis.carePlan.prefix(5) { lines.append("• " + step.title + ": " + step.detail) }
+        lines.append(T("disclaimer"))
+        return lines.joined(separator: "\n")
     }
 
     private var careCard: some View {
@@ -334,9 +382,20 @@ struct HairResultView: View {
             .buttonStyle(.primary)
             .disabled(saved)
             if !saved {
-                Button(T("result.discard"), action: onDone)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 18) {
+                    if canAsk, !isDemo {
+                        Button { showAsk = true } label: {
+                            Label(T("ask.button"), systemImage: "text.bubble")
+                        }
+                    }
+                    ShareLink(item: shareText) {
+                        Label(T("result.share"), systemImage: "square.and.arrow.up")
+                    }
+                    Button(T("result.discard"), action: onDone)
+                        .foregroundStyle(.secondary)
+                }
+                .font(.subheadline)
+                .tint(theme.accent)
             }
         }
         .padding(.horizontal, 20)

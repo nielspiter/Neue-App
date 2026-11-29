@@ -126,20 +126,20 @@ An keiner App wird angehalten.
 | Fundwert | im Soll benannt | ja | 79 % | offen | Direktvergleich Nr. 24, Erinnerungen, Wert-Verlauf der Sammlung |
 | Briefklar | Brief verstanden, Levamio, Amtwise, Postklar | ja | 73 % | offen | Rückfragen, Abdecken vor dem Senden, PDF oder Bildschirmfoto statt Kamera (alle Kern) |
 | Wandklar | MoldIQ, RepairLens, „Soll ich lüften?“ | ja | 75 % | offen | Messgerät fotografieren, Rückfrage (Kern), Außenwerte von Hand |
-| Menüwahl | Menu Order AI, VikSchewa, Nellie | ja | 88 % | offen | alle Gerichte nach Passung sortiert, „hat geschmeckt“ fließt ein, Karte aus anderer App teilen |
-| Handfest | Toolbox, BauSmart, BauBudget | ja | 79 % | offen | Angebot fotografieren und erklären, Annahmen neu schätzen, Rückfrage je Schritt |
-| Pfotencheck | VetGPT, Voyage, FellAkte | ja | 77 % | offen | Futter prüfen, Monatsfrage, Impfung als eine Zeile |
-| Fangbuch | LogIT, AngelStratege, Fangzeit, FishVerify | ja | 86 % | offen | 11 Bundesländer ungeprüft, Beispiel-Fotos mit Lizenz, Direktvergleich Nr. 24 |
+| Menüwahl | Menu Order AI, VikSchewa, Nellie | ja | 92 % | offen | alle Gerichte nach Passung sortiert, „hat geschmeckt“ fließt ein, Karte aus anderer App teilen |
+| Handfest | Toolbox, BauSmart, BauBudget | ja | 82 % | offen | Angebot fotografieren und erklären, Annahmen neu schätzen, Rückfrage je Schritt |
+| Pfotencheck | VetGPT, Voyage, FellAkte | ja | 100 % | offen | Futter prüfen, Monatsfrage, Impfung als eine Zeile |
+| Fangbuch | LogIT, AngelStratege, Fangzeit, FishVerify | ja | 93 % | offen | 11 Bundesländer ungeprüft, Beispiel-Fotos mit Lizenz, Direktvergleich Nr. 24 |
 | Zutatenklar | TagHalal, Halal Check, Halal AI, KosherScan | ja | 93 % | offen | Nachfragen zum Ergebnis, Direktvergleich Nr. 24, Tipper am Gerät messen |
-| Haltungscheck | im Soll benannt | ja | 89 % | offen | Prüfung vor dem Senden (Kern), erste Auswertung je Übung gratis (Kern), Nachfragen und Video-Standbild |
+| Haltungscheck | im Soll benannt | ja | 96 % | offen | Prüfung vor dem Senden (Kern), erste Auswertung je Übung gratis (Kern), Nachfragen und Video-Standbild |
 | Farbsaison | Palette Hunt u. a. | ja | 86 % | offen | Ausschnitt vor dem Senden (Kern), Übergabe an Stilfaden, Direktvergleich Nr. 24 |
 | Leichtraum | Clean AI u. a. | ja | 86 % | offen | Direktvergleich Nr. 24, Plan mit Korrekturen neu auswerten, Familien-Zuhause (später) |
 | Grünteller | Foodnoms, GapPlate, Plant Power | ja | 93 % (ungebaut) | offen | Nachfragen und Zutat ergänzen (Kern), Beispiel-Teller mit echten Fotos |
 | Lächelcheck | Enamel, WhiteSmile, Tooth Shade Scanner | ja | 85 % | offen | Nachfragen (Kern), Mund-Schablone (Kern), Licht-Testfotos und Nr. 24; neuer eigener Vorteil V4 „Ursachen-Spur“ im Soll |
 | Rasenrat | RasenCoach, Lawn Dominator, RASN/Rasenfreude | ja | 75 % | offen | Direktvergleich Nr. 24, Regen und Bodentemperatur, Widget und Kalender-Datei |
-| Haarbild | HairKit, Plume, Regrowl | ja | 80 % (Code, ungebaut) | offen | Neigung und Vorher-Foto in der Kamera (Kern), Widget, Direktvergleich Nr. 24 |
+| Haarbild | HairKit, Plume, Regrowl | ja | 82 % | offen | Neigung und Vorher-Foto in der Kamera (Kern), Widget, Direktvergleich Nr. 24 |
 | Entdeckerfuchs | Seek, BioSnap, ChatKids | ja | 88 % (Code, ungebaut) | offen | Direktvergleich Nr. 24, Familienfreigabe des Abos, Erkennen ohne Internet |
-| Bauchgefühl | Nevie u. a. | ja | 82 % | offen | Lebensmittel-Liste 89 statt 400, Nachfragen (Familien-Baustein), Beispiel-Fotos |
+| Bauchgefühl | Nevie u. a. | ja | 85 % | offen | Lebensmittel-Liste 89 statt 400, Nachfragen (Familien-Baustein), Beispiel-Fotos |
 | Ketoblick | Carb Manager, Stupid Simple Keto, CarbZen | ja | 100 % (2 Zeilen ungebaut) | offen | Freigabe und Direktvergleich Nr. 24, Preis erst auf der Bezahlseite (Kern), Belegfotos |
 | Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | 94 % (ungebaut) | offen | Bau und Fotos, Erinnerung als Mitteilung, Familienfreigabe des Abos |
 | Stilfaden | Alta, Whering, Indyx (dazu Acloset, Fits) | ja | 93 % (ungebaut) | offen | Wochenplan, Beispiel-Einträge mit echten Fotos, Belege Nr. 24 |

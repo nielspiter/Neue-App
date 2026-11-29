@@ -1,6 +1,6 @@
 # Wiederwert
 
-**Zweck:** Kleidungsstück fotografieren und sehen, was es gebraucht einbringt, wo es sich am besten verkauft und
+**Zweck:** Teil fotografieren (Schwerpunkt Kleidung, Schuhe, Taschen; auch andere gebrauchte Gegenstände, Umfang in SOLL.md) und sehen, was es gebraucht einbringt, wo es sich am besten verkauft und
 wie man es Schritt für Schritt verkauft.
 
 **Zielgruppe:** Menschen in Deutschland, die Kleidung, Schuhe und Accessoires privat verkaufen (Vinted,
