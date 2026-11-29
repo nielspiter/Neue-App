@@ -239,7 +239,7 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 3 | Mahlzeiten getrennt (Frühstück, Mittag …) | **gebaut 28.11.** (aus der Uhrzeit, mit kcal je Gruppe) |
 | 4 | Blatt „Hinzufügen“ mit Menge per Plus/Minus | gebaut (Portion ½ bis 2×, Posten abwählbar) |
 | 5 | Mahlzeit als Vorlage merken | gebaut: „Oft gegessen“ auf Heute (mind. 2× in 30 Tagen, ein Tipp trägt ein) plus „Noch einmal eintragen“; Test `testFrequentMealsNeedTwoEntriesInThirtyDays` |
-| 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | teilweise: Foto und **Text gebaut 29.11.** (Kern-Text-Modus, Sprache über die Diktier-Taste der Tastatur); Strichcode und Suche offen |
+| 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | **gebaut 29.11.**: Foto, Text (Kern-Text-Modus, Sprache über die Diktier-Taste), Strichcode (VisionKit) und Suche (Open Food Facts, Werte laut Packung, Menge wählbar, kostet keine Auswertung) |
 | 7 | Wochen-Abgleich: Gewicht gegen Plan, neues Ziel, Übernehmen/Beibehalten | gebaut (Karte im Fortschritt, Foto) |
 | 8 | Gewichts-Trend statt Tageszahl, keine roten Zahlen | **gebaut 28.11.** (Trendlinie, Punkte für Tageswerte) |
 | 9 | Wochenplan mit Rezepten und Einkaufsliste | **gebaut 29.11.**: 7 Tage aus fester Gericht-Liste, Portionen aufs Tagesziel, kleiner Appetit → leichte Gerichte, Einkauf zusammengerechnet zum Abhaken und Teilen, heutiges Gericht mit einem Tipp eintragen; ohne KI, nichts verlässt das iPhone; Foto `3e-wochenplan`, Tests `testWeekPlan*` |
@@ -251,8 +251,8 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 15 | Export | gebaut (CSV) |
 | 16 | Serie (Flamme) | gebaut |
 
-**Abdeckung:** 11 gebaut (1–5, 7–9, 14–16), 3 teilweise (6 mit 2 von 4 Wegen, 10, 12), 1 offen (13), 1 bewusst weggelassen → (11 + 1,5) / 15 = **83 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
-**Größte Lücken:** Strichcode und Lebensmittel-Suche, Widget/Apple Health, Fortschrittsfotos.
+**Abdeckung:** 12 gebaut (1–9, 14–16; 6 seit 29.11. mit allen vier Wegen), 2 teilweise (10, 12), 1 offen (13), 1 bewusst weggelassen → (12 + 1) / 15 = **87 %** (vorher 83 %; die frühere Angabe 77 % war verzählt; richtig waren 70 %).
+**Größte Lücken:** Widget/Apple Health, Fortschrittsfotos (Strichcode und Suche gebaut 29.11.).
 **Nächster Schritt:** Kern-Wünsche Widget/Apple Health und Strichcode (Open Food Facts, Familien-Baustein); in der App bis dahin Feinschliff nach Prüfer und Astra.
 
 **Weggelassene Nachteile:** Bezahlseite vor dem ersten Ergebnis, Jahresabo ohne Test, US-Einheiten, Werbung, Abnehm-Sprache,

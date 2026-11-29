@@ -219,4 +219,51 @@ final class GainPlanTests: XCTestCase {
         XCTAssertNil(MeasureChange.diff(first: 0, last: 33))
         XCTAssertNil(MeasureChange.diff(first: 31, last: 0))
     }
+
+    // MARK: Strichcode und Suche (Open Food Facts)
+
+    func testBarcodeCheckDigit() {
+        XCTAssertTrue(OpenFoodFacts.isValidBarcode("3017624010701"))
+        XCTAssertTrue(OpenFoodFacts.isValidBarcode("96385074"))
+        XCTAssertFalse(OpenFoodFacts.isValidBarcode("3017624010702"))
+        XCTAssertFalse(OpenFoodFacts.isValidBarcode("12345"))
+        XCTAssertFalse(OpenFoodFacts.isValidBarcode("30176240107a1"))
+    }
+
+    func testServingGramsFromLabelText() {
+        XCTAssertEqual(OpenFoodFacts.servingGrams("30 g"), 30)
+        XCTAssertEqual(OpenFoodFacts.servingGrams("1 Riegel (45 g)"), 45)
+        XCTAssertEqual(OpenFoodFacts.servingGrams("250ml"), 250)
+        XCTAssertEqual(OpenFoodFacts.servingGrams("1,5 g"), 1.5)
+        XCTAssertNil(OpenFoodFacts.servingGrams("1 Stück"))
+        XCTAssertEqual(OpenFoodFacts.servingGrams("bad", quantity: 40), 40)
+    }
+
+    func testProductResponseParsesAndScales() throws {
+        let json = #"{"code":"4000000000000","status":1,"product":{"product_name":"Skyr","product_name_de":"Skyr Natur","brands":"Milbona, Lidl","serving_size":"150 g","nutriments":{"energy-kcal_100g":63,"proteins_100g":11,"carbohydrates_100g":4,"fat_100g":0.2}}}"#
+        let p = try XCTUnwrap(OpenFoodFacts.parseProductResponse(Data(json.utf8), language: "de"))
+        XCTAssertEqual(p.name, "Skyr Natur")
+        XCTAssertEqual(p.brand, "Milbona")
+        XCTAssertEqual(p.servingGrams, 150)
+        let a = p.amount(grams: 150)
+        XCTAssertEqual(a.kcal, 95)      // 94,5 → auf 5 gerundet
+        XCTAssertEqual(a.protein, 17)   // 16,5 → 17
+        XCTAssertEqual(p.amount(grams: 0).kcal, 0)
+    }
+
+    func testProductWithoutKcalUsesKilojouleOrIsDropped() {
+        let kj = #"{"status":1,"code":"1","product":{"product_name":"Brot","nutriments":{"energy_100g":1046,"proteins_100g":8}}}"#
+        XCTAssertEqual(OpenFoodFacts.parseProductResponse(Data(kj.utf8))?.kcal100, 250)
+        let none = #"{"status":1,"code":"1","product":{"product_name":"Wasser","nutriments":{}}}"#
+        XCTAssertNil(OpenFoodFacts.parseProductResponse(Data(none.utf8)))
+        let missing = #"{"status":0,"code":"1","status_verbose":"product not found"}"#
+        XCTAssertNil(OpenFoodFacts.parseProductResponse(Data(missing.utf8)))
+    }
+
+    func testSearchDropsDuplicatesAndNamelessProducts() {
+        let json = #"{"products":[{"code":"1","product_name":"Haferflocken","nutriments":{"energy-kcal_100g":372}},{"code":"1","product_name":"Haferflocken","nutriments":{"energy-kcal_100g":372}},{"code":"2","product_name":"","nutriments":{"energy-kcal_100g":100}},{"code":"3","product_name":"Hafer zart","nutriments":{"energy-kcal_100g":"370"}}]}"#
+        let list = OpenFoodFacts.parseSearchResponse(Data(json.utf8))
+        XCTAssertEqual(list.map(\.id), ["1", "3"])
+        XCTAssertEqual(list.last?.kcal100, 370)
+    }
 }

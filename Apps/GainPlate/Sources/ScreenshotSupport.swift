@@ -13,6 +13,8 @@ enum ScreenshotSupport {
     static var showsWeekPlan: Bool { UserDefaults.standard.bool(forKey: "showWeekPlan") }
     /// `-showQuickAdd YES`: Blatt „Ohne Foto eintragen“ (Text, Extras, eigene Zahlen) gleich offen.
     static var showsQuickAdd: Bool { UserDefaults.standard.bool(forKey: "showQuickAdd") }
+    /// `-foodSearch Skyr`: Lebensmittel-Suche gleich mit diesem Begriff (echte Antwort von Open Food Facts).
+    nonisolated static var foodSearch: String? { UserDefaults.standard.string(forKey: "foodSearch") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }

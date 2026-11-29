@@ -167,6 +167,13 @@ struct QuickAddView: View {
     var body: some View {
         NavigationStack {
             Form {
+                FoodLookupSection { product, grams in
+                    let a = product.amount(grams: grams)
+                    let item = MealItem(name: product.displayName, grams: grams, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat)
+                    // Werte von der Packung: „high“, nicht geschätzt.
+                    insert(Meal(name: "\(product.name) (\(Int(grams)) g)", kcal: a.kcal, protein: a.protein,
+                                carbs: a.carbs, fat: a.fat, confidence: "high", items: [item]))
+                }
                 TextEntrySection(
                     remainingKcal: (planStore.plan?.kcalTarget ?? 2500) - meals.on(.now).totals.kcal,
                     remainingProtein: (planStore.plan?.proteinTarget ?? 120) - meals.on(.now).totals.protein
@@ -205,7 +212,7 @@ struct QuickAddView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(ScreenshotSupport.foodSearch == nil ? [.medium, .large] : [.large])
         // Ruhiger, deckender Hintergrund statt durchscheinendem Glas (Gegenprüfung 3).
         .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
