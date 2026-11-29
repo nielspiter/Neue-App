@@ -106,4 +106,35 @@ Rules:
     if (ctx.description) lines.push(`Note from the user: ${ctx.description}`);
     return lines.join("\n");
   },
+  finalize: (result) => finalizeCorrection(result),
 };
+
+/**
+ * Nachschritt, unabhängig vom Modell: Was die KI als unsicher gelesen markiert (reading_note), muss ein Mensch prüfen
+ * (certainty "check"). Bei freien Texten gilt die feste Punkte-Regel je Satz: ohne Fehler 1, mit Fehlern 0,5, nur fehlend
+ * oder unverständlich 0. Punkte bleiben in den Grenzen der Aufgabe, und "wrong" hat nie Punkte.
+ */
+export function finalizeCorrection(raw: unknown): unknown {
+  const r = raw as any;
+  if (!r || typeof r !== "object" || !Array.isArray(r.tasks)) return raw;
+  const open = r.work_type === "open";
+  for (const t of r.tasks) {
+    if (!t || typeof t !== "object") continue;
+    if (typeof t.reading_note === "string" && t.reading_note.trim() !== "") t.certainty = "check";
+    const max = typeof t.points_max === "number" && t.points_max > 0 ? t.points_max : 0;
+    let pts = typeof t.points_awarded === "number" && Number.isFinite(t.points_awarded) ? t.points_awarded : 0;
+    if (open && !r.points_printed) {
+      const answer = typeof t.student_answer === "string" ? t.student_answer.trim() : "";
+      const fixed = typeof t.correct_answer === "string" ? t.correct_answer.trim() : "";
+      if (answer && t.verdict === "wrong") t.verdict = "partly";
+      if (answer && t.verdict === "partly" && fixed && fixed === answer) t.verdict = "correct";
+      t.points_max = 1;
+      pts = t.verdict === "correct" ? 1 : t.verdict === "partly" ? 0.5 : 0;
+    } else {
+      pts = Math.round(Math.min(Math.max(pts, 0), max) * 2) / 2;
+      if (t.verdict === "wrong") pts = 0;
+    }
+    t.points_awarded = pts;
+  }
+  return r;
+}
