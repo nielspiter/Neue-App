@@ -109,7 +109,7 @@ struct WeekPlanView: View {
                                 .strikethrough(checked.contains(item.id))
                                 .foregroundStyle(checked.contains(item.id) ? .secondary : .primary)
                             Spacer()
-                            Text(amountText(item.grams)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                            Text(amountText(item.id, item.grams)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 10)
                         .contentShape(Rectangle())
@@ -136,6 +136,15 @@ struct WeekPlanView: View {
 
     private func portionText(_ factor: Double) -> String {
         factor.formatted(.number.precision(.fractionLength(0...2)))
+    }
+
+    /// Einkaufsübliche Einheiten: Milch in Litern, Eier in Stück (55 g), sonst g/kg.
+    private func amountText(_ id: String, _ grams: Double) -> String {
+        switch id {
+        case "milk": return "\((grams / 1000).formatted(.number.precision(.fractionLength(0...1)))) l"
+        case "eggs": return T("week.eggs", Int((grams / 55).rounded(.up)))
+        default: return amountText(grams)
+        }
     }
 
     private func amountText(_ grams: Double) -> String {
@@ -206,7 +215,7 @@ struct WeekPlanView: View {
     }
 
     private func shareText(_ plan: WeekPlan) -> String {
-        ([T("week.share.title")] + plan.shopping.map { "• \(ingredientName($0.id)): \(amountText($0.grams))" })
+        ([T("week.share.title")] + plan.shopping.map { "• \(ingredientName($0.id)): \(amountText($0.id, $0.grams))" })
             .joined(separator: "\n")
     }
 
