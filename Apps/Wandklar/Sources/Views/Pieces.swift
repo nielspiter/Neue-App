@@ -54,7 +54,7 @@ struct UrgencyLine: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(level.title).font(theme.font(.headline, weight: .bold)).foregroundStyle(level.tint)
-                Text(([reason] + (trendNote.map { [$0] } ?? [])).joined(separator: " "))
+                Text([reason, trendNote].compactMap { $0 }.joined(separator: " "))
                     .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

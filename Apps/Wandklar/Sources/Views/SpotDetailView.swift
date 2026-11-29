@@ -50,8 +50,7 @@ struct SpotDetailView: View {
                 timeline
                 if spot.checks.count >= 2, let first = spot.first, let last = spot.latest {
                     // Tippen auf ein älteres Foto vergleicht dieses mit dem neuesten, sonst das erste mit dem neuesten.
-                    let before = (selected.flatMap { $0.id == last.id ? nil : $0 }) ?? first
-                    CompareCard(before: before, after: last).id("compare")
+                    CompareCard(before: compareBase(first: first, last: last), after: last).id("compare")
                     chart
                 }
                 causes
@@ -108,6 +107,11 @@ struct SpotDetailView: View {
                 }
             }
         }
+    }
+
+    private func compareBase(first: SpotCheck, last: SpotCheck) -> SpotCheck {
+        if let selected, selected.id != last.id { return selected }
+        return first
     }
 
     private var header: some View {
