@@ -29,11 +29,14 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header
+                    if isToday {
+                        // Wiederkehr: zuerst die eine Hauptaktion, dann wiederkehrendes Essen mit einem Tipp,
+                        // erst danach die Zahlen (Lehre 4 aus den Prüfungen von Wiederwert und Rotstift).
+                        nextStepCard
+                        frequentSection
+                    }
                     goalCard
                     if isToday {
-                        // „Oft gegessen“ oben: wiederkehrendes Essen mit einem Tipp (Vorlage MacroFactor, Cal AI).
-                        frequentSection
-                        nextStepCard
                         fillUpCard
                         weekPlanCard
                     }
@@ -46,7 +49,10 @@ struct TodayView: View {
             .navigationDestination(isPresented: $showWeekPlan) { WeekPlanView() }
             .onAppear {
                 // Nur für Bildschirmfotos (`-showWeekPlan YES`, `-scrollTo meals`).
-                if ScreenshotSupport.showsWeekPlan { showWeekPlan = true }
+                // Kurz warten, bis die Navigation steht; sofortiges Öffnen ließ den Wochenplan auf Bildschirmfotos leer.
+                if ScreenshotSupport.showsWeekPlan {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showWeekPlan = true }
+                }
                 if let target = ScreenshotSupport.scrollTarget {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
                 }
@@ -60,38 +66,55 @@ struct TodayView: View {
                     Button(action: onQuickAdd) {
                         Label(T("today.addNoPhoto"), systemImage: "square.and.pencil")
                             .labelStyle(.titleAndIcon)
-                            .font(theme.font(.subheadline, weight: .semibold))
+                            .font(.system(.subheadline, weight: .semibold))
                     }
                 }
             }
         }
     }
 
+    /// Bei großer Schrift rutschen Serie und Gratis-Fotos in eine eigene Zeile, damit der Tag lesbar bleibt.
     private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                dayNav
+                Spacer()
+                pills
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                dayNav
+                HStack(spacing: 6) { pills }
+            }
+        }
+    }
+
+    private var dayNav: some View {
         HStack(spacing: 6) {
             Button { shiftDay(-1) } label: {
-                Image(systemName: "chevron.left").font(.subheadline.weight(.semibold)).frame(width: 32, height: 32)
+                Image(systemName: "chevron.left").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
             }
             .accessibilityLabel(T("today.prevDay"))
             Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(theme.font(.subheadline, weight: .semibold))
+                .font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(isToday ? .primary : .secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .fixedSize()
             Button { shiftDay(1) } label: {
-                Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).frame(width: 32, height: 32)
+                Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
             }
             .disabled(isToday)
             .accessibilityLabel(T("today.nextDay"))
-            Spacer()
-            if streak > 0 {
-                InfoPill(T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
-                    .fixedSize()
-            }
-            if !core.purchases.hasAccess {
-                InfoPill(T("today.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
-                    .fixedSize()
-            }
+        }
+    }
+
+    @ViewBuilder
+    private var pills: some View {
+        if streak > 0 {
+            InfoPill(streak == 1 ? T("today.streak.one") : T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
+                .fixedSize()
+        }
+        if !core.purchases.hasAccess {
+            InfoPill(T("today.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
+                .fixedSize()
         }
     }
 
@@ -105,23 +128,28 @@ struct TodayView: View {
 
     private var goalCard: some View {
         Card(padding: 20) {
+            VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 22) {
                 ZStack {
                     ProgressRing(progress: totals.kcal / kcalTarget, lineWidth: 16)
                     ProgressRing(progress: totals.protein / proteinTarget, lineWidth: 9, color: theme.accentSecondary.opacity(0.9))
                         .padding(24)
                     VStack(spacing: 0) {
-                        Text(max(kcalTarget - totals.kcal, 0).whole)
+                        Text((todayMeals.hasEstimates ? "≈" : "") + max(kcalTarget - totals.kcal, 0).whole)
                             .font(theme.font(.title2, weight: .bold))
                             .monospacedDigit()
                             .contentTransition(.numericText())
-                        Text(T("today.kcalLeft")).font(.caption2).foregroundStyle(.secondary)
+                        Text(T("today.kcalLeft")).font(.caption).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
                     }
+                    .padding(.horizontal, 20)
+                    .minimumScaleFactor(0.7)
                 }
                 .frame(width: 138, height: 138)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    macroRow(T("macro.kcal"), value: totals.kcal, target: kcalTarget, unit: "", color: theme.accent)
+                    macroRow(T("macro.kcal"), value: totals.kcal, target: kcalTarget, unit: "", color: theme.accent,
+                             approx: todayMeals.hasEstimates)
                     macroRow(T("macro.protein"), value: totals.protein, target: proteinTarget, unit: "g", color: theme.accentSecondary)
                     if let plan = planStore.plan {
                         macroRow(T("macro.carbs"), value: totals.carbs, target: plan.carbsTarget, unit: "g", color: .blue.opacity(0.7))
@@ -129,18 +157,36 @@ struct TodayView: View {
                     }
                 }
             }
+            // Solange Schätzungen drin sind, sagt der Tag, wie weit er danebenliegen kann (gleiche Zahl wie im Tagebuch).
+            if todayMeals.hasEstimates {
+                let span = todayMeals.kcalSpan
+                Label(T("today.span", span.low.whole, span.high.whole), systemImage: "plusminus.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+            }
+            }
         }
         .accessibilityElement(children: .combine)
     }
 
-    private func macroRow(_ title: String, value: Double, target: Double, unit: String, color: Color) -> some View {
+    private func macroRow(_ title: String, value: Double, target: Double, unit: String, color: Color, approx: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(title).font(theme.font(.caption, weight: .semibold))
-                Spacer()
-                Text("\(value.whole)/\(target.whole)\(unit)")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    Text(title).font(.caption.weight(.semibold))
+                    Spacer()
+                    Text("\(approx ? "≈" : "")\(value.whole)/\(target.whole)\(unit)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).font(.caption.weight(.semibold))
+                    Text("\(approx ? "≈" : "")\(value.whole)/\(target.whole)\(unit)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
             }
             ProgressView(value: min(value / max(target, 1), 1)).tint(color)
         }
@@ -160,7 +206,7 @@ struct TodayView: View {
             if totals.protein < proteinTarget * 0.6 && hour >= 15 {
                 return (T("next.protein", Int(proteinTarget - totals.protein)), T("next.protein.d"), "bolt.fill")
             }
-            return (T("next.remaining", Int(remaining)), T("next.remaining.d"), "fork.knife")
+            return (todayMeals.hasEstimates ? T("next.remaining.approx", Int(remaining)) : T("next.remaining", Int(remaining)), T("next.remaining.d"), "fork.knife")
         }()
         return Card {
             VStack(alignment: .leading, spacing: 12) {
@@ -173,10 +219,19 @@ struct TodayView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("next.label")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
                         Text(title).font(theme.font(.headline, weight: .bold))
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                // Kein eigener Foto-Knopf: der Hauptknopf der Menüleiste macht das schon (Muster aus der Wiederwert-Prüfung).
-                Text(detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                // Die eine Hauptaktion oben auf „Heute“ (Lehre 4); die Menüleiste bleibt der Weg von jeder anderen Seite.
+                if isToday {
+                    Button(action: onScan) {
+                        Label(T("today.scanMeal"), systemImage: "camera.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.primary)
+                }
             }
         }
     }
@@ -201,7 +256,7 @@ struct TodayView: View {
                     ForEach(ideas) { food in
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(food.name).font(theme.font(.subheadline, weight: .semibold))
+                                Text(food.name).font(.system(.subheadline, weight: .semibold))
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text("+\(food.kcal.whole) kcal · +\(food.protein.whole) g \(T("macro.proteinShort"))")
                                     .font(.caption.monospacedDigit())
@@ -209,7 +264,7 @@ struct TodayView: View {
                             }
                             Spacer()
                             Button {
-                                context.insert(Meal(name: food.name, kcal: food.kcal, protein: food.protein))
+                                context.insert(Meal(name: food.name, kcal: food.kcal, protein: food.protein, origin: .list))
                                 try? context.save()
                                 Haptics.success()
                             } label: {
@@ -264,11 +319,12 @@ struct TodayView: View {
                                 repeatMeal(meal, in: context)
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(meal.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
-                                    Text("\(meal.kcal.whole) kcal · \(meal.protein.whole) g \(T("macro.proteinShort"))")
+                                    Text(meal.name).font(.subheadline.weight(.semibold))
+                                        .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                                    Text("\(meal.kcalText) · \(meal.protein.whole) g \(T("macro.proteinShort"))")
                                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                                 }
-                                .frame(width: 150, alignment: .leading)
+                                .frame(width: 170, alignment: .topLeading)
                                 .padding(12)
                                 .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             }
@@ -295,9 +351,9 @@ struct TodayView: View {
                     let slotMeals = todayMeals.filter { MealSlot(date: $0.date) == slot }
                     if !slotMeals.isEmpty {
                         HStack {
-                            Text(slot.title).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(slot.title).font(.system(.footnote, weight: .semibold)).foregroundStyle(.secondary)
                             Spacer()
-                            Text("\(slotMeals.reduce(0) { $0 + $1.kcal }.whole) kcal")
+                            Text("\(slotMeals.hasEstimates ? "≈" : "")\(slotMeals.reduce(0) { $0 + $1.kcal }.whole) kcal")
                                 .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                         }
                         .padding(.top, 4)
@@ -358,8 +414,12 @@ extension View {
     /// Gleiche Mahlzeit noch einmal eintragen, mit heutiger Uhrzeit (Messlatte B1.3).
     @MainActor
     func repeatMeal(_ meal: Meal, in context: ModelContext) {
-        context.insert(Meal(name: meal.name, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat,
-                            confidence: meal.confidence, photo: meal.photo, items: meal.items))
+        // Herkunft, Spanne und Bestätigung wandern mit: eine wiederholte Schätzung bleibt eine Schätzung.
+        let copy = Meal(name: meal.name, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat,
+                        confidence: meal.confidence, photo: meal.photo, items: meal.items,
+                        origin: meal.origin, kcalLow: meal.kcalLow, kcalHigh: meal.kcalHigh)
+        copy.confirmed = meal.confirmed
+        context.insert(copy)
         try? context.save()
         Haptics.success()
     }
@@ -368,21 +428,28 @@ extension View {
 /// Zeile einer Mahlzeit mit Vorschaubild.
 struct MealRow: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let meal: Meal
 
     var body: some View {
+        // Große Schrift: Werte unter den Namen statt daneben, sonst bricht der Name Silbe für Silbe um.
+        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
         Card(padding: 12) {
-            HStack(spacing: 14) {
+            layout {
+                HStack(spacing: 14) {
                 MealThumb(data: meal.photo)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(meal.name).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                    Text(meal.name).font(theme.font(.headline, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(meal.date.formatted(date: .omitted, time: .shortened))
                         .font(.caption).foregroundStyle(.secondary)
+                    OriginLabel(meal: meal)
                 }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(meal.kcal.whole) kcal").font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
-                    Text("\(meal.protein.whole) g \(T("macro.proteinShort"))").font(.caption).foregroundStyle(theme.accent).monospacedDigit()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                VStack(alignment: typeSize >= .xxLarge ? .leading : .trailing, spacing: 2) {
+                    KcalValue(meal: meal, emphasized: true)
+                    Text("\(meal.protein.whole) g \(T("macro.proteinShort"))").font(.caption.weight(.semibold)).foregroundStyle(theme.accent).monospacedDigit()
                 }
             }
         }

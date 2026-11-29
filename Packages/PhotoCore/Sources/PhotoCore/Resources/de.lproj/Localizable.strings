@@ -113,6 +113,8 @@
 "discovery.cancel" = "Abbrechen";
 "paywall.col.free" = "Gratis";
 "paywall.col.premium" = "Premium";
+"paywall.trialNote.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
+"trial.reminder.detail.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich, dass der Test bald endet.";
 "paywall.trialNote" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
 "paywall.pending.title" = "Kauf wartet auf Freigabe";
 "paywall.pending.message" = "Sobald der Kauf freigegeben ist, wird Premium automatisch aktiv.";
@@ -180,6 +182,7 @@
 "settings.consent.none" = "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto wirst du gefragt.";
 "capture.private" = "Foto wird nur zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Ergebnisse bleiben auf deinem iPhone.";
 "onboarding.price" = "Gratis-Auswertungen zum Start: %1$d. Premium danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"onboarding.price.trial" = "Gratis-Auswertungen zum Start: %1$d. Premium: %4$d Tage gratis testen, danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "onboarding.price.free" = "Gratis-Auswertungen zum Start: %d. Den Preis für Premium siehst du, bevor irgendetwas abgebucht wird.";
 "capture.switch" = "Kamera wechseln";
 "paywall.fine.sample" = "Beispielpreise, nur für Bildschirmfotos.";
@@ -248,3 +251,12 @@
 "onboarding.multiple" = "Mehrere möglich";
 "settings.help" = "Hilfe";
 "settings.restartIntro" = "Begrüßung neu starten";
+
+/* Zustand eines Ergebnisses (offen, bestätigt, ungeklärt) */
+"state.open" = "Noch offen";
+"state.confirmed" = "Bestätigt";
+"state.unclear" = "Ungeklärt";
+"state.tally.none" = "Noch keine Einträge";
+"state.tally.settled" = "%d Einträge, alle bestätigt";
+"state.tally.mixed" = "%1$d Einträge, %2$d bestätigt, %3$d noch offen";
+"state.tally.sumNote" = "enthält %d noch offene";

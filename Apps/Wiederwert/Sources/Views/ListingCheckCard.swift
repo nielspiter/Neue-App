@@ -8,6 +8,8 @@ struct ListingCheckCard: View {
     let analysis: ResaleAnalysis
     /// Preis im Inserat, oder `nil`, wenn die Preis-Schätzung ausgeschaltet ist.
     let price: Double?
+    /// Ohne eigenen Preis: Hinweis, dass „Dir bleiben“ nach dem Festlegen erscheint.
+    var priceHint: Bool = false
     let canCorrect: Bool
     @Binding var confirmed: Set<String>
     @Binding var platform: ListingPlatform
@@ -57,6 +59,10 @@ struct ListingCheckCard: View {
                             .font(theme.font(.caption)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                } else if priceHint {
+                    Label(T("check.priceHint"), systemImage: "eurosign.circle")
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping)
                 copyBlock(label: T("plan.listing.title"), key: "\(platform.rawValue).title", draft: draft.title)

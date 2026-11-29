@@ -32,7 +32,10 @@ struct ReadingResultView: View {
     private var result: ColorAnalysis { stored ?? analysis }
     private var type: SeasonType { reading?.type ?? result.type ?? .softSummer }
     private var confirmations: Int { ColorInsights.confirmations(readings, for: type) }
-    private var certainty: Certainty { ColorInsights.certainty(ai: result.confidence, confirmations: confirmations) }
+    /// Gleicher Zustand wie Typ-Seite, Farbpass und Export (Messlatte Nr. 37).
+    private var certainty: Certainty {
+        ColorInsights.currentCertainty(readings) ?? ColorInsights.certainty(ai: result.confidence, confirmations: confirmations)
+    }
 
     var body: some View {
         NavigationStack {
