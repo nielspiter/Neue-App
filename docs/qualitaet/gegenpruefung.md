@@ -112,6 +112,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Leichtraum (`83274f8`, **Fassung 3.2**) | 81,4 (F1.2) | **69,5** | ja | ja | Direktvergleich mit allgemeiner KI fehlt; Testphase 3 statt 7 Tage; Hauptfunktionen ohne Foto |
 | Haarbild (zweite Prüfung, `9a78d28`, **Fassung 3.2**) | keine | **80,7** (vorher 64,5 nach 2.0) | ja | ja | Trend und Stufe nie gemessen, Direktvergleich fehlt; Gesundheitsangaben an KI-Dienst (Rechtsfrage); Leiste verdeckt Inhalte |
 | Haarbild (dritte Prüfung, `573faeb`, **Fassung 3.2**) | keine | **80,3** (vorher 80,7); Produkt 27 von 34, Genauigkeit 4 von 8 (kein Lauf) | ja (1 leer, 2 alt) | ja | kein Testfall nach Rezept-Änderung; Zeitreise-Foto leer, Neues ohne Foto; Rechtsfrage, Leiste verdeckt Text |
+| Rotstift (zweite Prüfung, `058f880`, **Fassung 3.2**) | 76 (alt) | **69,8** (vorher 50,7 nach F2.0); Produkt 26 von 34, Genauigkeit 4 von 8 | ja | ja | kein Lauf nach drei Rezept-Änderungen; Herzstück (Fehler je Aufgabe, Lese-Kontrolle) auf keinem Foto; Namen ungeschwärzt an KI, Knopf verdeckt Inhalt |
 | Fundwert mit Bereich Möbel (zweite Prüfung, `153ae88`, **Fassung 3.2**) | 76 (alt) | **74,7** (vorher 58,2 nach 2.0) | ja | ja | Bereich Möbel ungeprüft und nennt eigenes Ergebnis „Gutachten“; Kernaussage nicht gemessen, „Schnäppchen“ bei Wert mittel; Knopf verdeckt Inhalte, Bezahlseite wirbt mit freien Funktionen |
 | Wiederwert, Pilot (`f11ad63`, **Fassung 3.2**) | keine | **72,0** (vorher 64,8 nach 3.0) | ja | ja | Preis streut bis 75 % und steht groß mit „Recht sicher“; Übergabe endet im Teilen-Menü, am Gerät ungeprüft; Vorlagen-Abdeckung 66 % statt 75 %, Knopf verdeckt Inhalte |
 | Wiederwert, Pilot, zweite Runde (`7750498`, **Fassung 3.2**) | keine | **72,0** (unverändert) | ja (1 leer, 1 alt) | ja | Direktvergleich am alten Rezept verloren (5 von 11 gegen 11 von 11); Preis nicht stabil, Freigabetest nicht bestanden; 3 Tipper und Übergabe nicht am Gerät belegt. Vorlagen 84 %, Nr. 28 erfüllt |
@@ -185,3 +186,8 @@ Die Gesamtzahl bleibt wie bisher gerechnet, damit die Reihe vergleichbar ist; da
 
 **Freigabelauf Wiederwert vom 29.11. 02:30 UTC (Stand `be21c0b4`, Testmodell):** 28 Fälle, 27 richtig, 0 Sperrfehler, 1 unnötig abgelehnt. Wertung des Prüfers: Der Lauf ist gültig gezählt (Sperr-Felder und Fälle vorher gegengezeichnet, Luxusfälle enthalten) und **ohne Sperrfehler bestanden, aber nur für das Testmodell.** Er trägt die Freigabe nicht allein: Es fehlen der Lauf mit dem Veröffentlichungs-Modell und die Prüfung des Zielwerts „Preis in der Spanne“ an nachgeschlagenen Verkaufspreisen.
 
+
+
+## Messlatte Nr. 36 (Testphase), Anwendung durch den Prüfer (2026-11-29)
+
+Der Güte-Teil des Direktvergleichs Nr. 24 ruht und ist kein Abzug. A16 bleibt trotzdem höchstens „teilweise“, solange der kostenlose Teil (Tipper und Zeit gegen einen neuen KI-Chat) nicht gemessen ist. Die Punktzahl wird sonst gerechnet wie bisher, Genauigkeit steht getrennt.
