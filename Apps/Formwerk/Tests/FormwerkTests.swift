@@ -99,4 +99,35 @@ final class FormwerkTests: XCTestCase {
         // Nur Schlüssel, die der Vermittler annimmt.
         for key in context.keys { XCTAssertNotNil(key.range(of: "^[a-z_]{1,40}$", options: .regularExpression)) }
     }
+
+    func testLevelsInWordsNotNumbers() {
+        XCTAssertEqual(RegionLevel(score: 2), .room)
+        XCTAssertEqual(RegionLevel(score: 4), .balanced)
+        XCTAssertEqual(RegionLevel(score: 6.5), .balanced)
+        XCTAssertEqual(RegionLevel(score: 7), .ahead)
+        XCTAssertFalse(RegionLevel.ahead.title.contains("10"))
+    }
+
+    func testSmallChangesCountAsSame() {
+        XCTAssertEqual(Trend(before: 6, after: 6.5), .same)
+        XCTAssertEqual(Trend(before: 6, after: 7), .up)
+        XCTAssertEqual(Trend(before: 6, after: 4.5), .down)
+        let a = BodyFatRange(low: 16, high: 20)
+        XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 15, high: 20)), T("bfchange.same"))
+        XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 13, high: 17)), T("bfchange.lower"))
+        XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 10, high: 14)), T("bfchange.muchLower"))
+    }
+
+    func testReminderFollowsRhythm() {
+        var p = plan(["rhythm": "4"])
+        p.rhythmWeeks = 4
+        let last = Calendar.current.date(byAdding: .day, value: -1, to: .now)!
+        let date = CheckInReminder.date(plan: p, last: last)
+        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: last), to: Calendar.current.startOfDay(for: date)).day
+        XCTAssertEqual(days, 28)
+        XCTAssertEqual(Calendar.current.component(.hour, from: date), 9)
+        // Überfälliger Termin: morgen früh, nie in der Vergangenheit.
+        let old = Calendar.current.date(byAdding: .day, value: -60, to: .now)!
+        XCTAssertGreaterThan(CheckInReminder.date(plan: p, last: old), .now)
+    }
 }

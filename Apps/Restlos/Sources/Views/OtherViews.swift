@@ -98,10 +98,21 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage("restlos.reminder") private var reminder = false
+    @AppStorage(Staples.key) private var staples = ""
+    @Query private var pantryItems: [PantryItem]
+    @Query private var savedRecipes: [SavedRecipe]
 
     var body: some View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
+                Section {
+                    ShareLink(item: KitchenExport.make(pantry: pantryItems, recipes: savedRecipes), preview: SharePreview("Restlos.csv")) {
+                        Label(T("export.button"), systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(pantryItems.isEmpty && savedRecipes.isEmpty)
+                } footer: {
+                    Text(T("export.footer"))
+                }
                 Section {
                     Button(T("profile.redo")) { OnboardingStore.reset() }
                     Toggle(T("profile.reminder"), isOn: $reminder)
@@ -120,6 +131,17 @@ struct ProfileScreen: View {
                         }
                 } header: {
                     Text(T("profile.kitchen"))
+                }
+                Section {
+                    TextField(T("staples.placeholder"), text: $staples, axis: .vertical)
+                        .lineLimit(2...5)
+                    if Staples.parse(staples).isEmpty {
+                        Button(T("staples.suggest")) { staples = T("staples.defaults") }
+                    }
+                } header: {
+                    Text(T("staples.title"))
+                } footer: {
+                    Text(T("staples.footer"))
                 }
             }
             .navigationTitle(T("tab.profile"))
