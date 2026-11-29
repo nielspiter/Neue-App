@@ -65,6 +65,8 @@ Stand: Sammelzweig `65e15551`, App-Code `65f6d18b` (22:09 UTC), 13 Fotos von 22:
 
 **Offen:** verdeckter Freigabe-Satz und Nachfragen mit echter KI (beides braucht Guthaben), größte Schrift im Ergebnis, alte Bilder von Profil und Zustimmung.
 
+**Nachtrag 02:15 UTC (Sammelzweig `3a6ad2b3`, Fotos `6-regal` und `6-einkaufsliste` von 23:44 UTC):** Das Schild heißt in Regal und Einkaufsliste jetzt „nichts Fragliches gefunden“, gleich wie die Überschrift. Rest: `verdict.fits` heißt in den Texten weiter „passt“ und wird über `Rules.swift` noch ausgegeben (zum Beispiel im Satz „Schon am … geprüft: damals passt“ und möglicherweise im Text-Export). Bitte auch dort angleichen und mit einem Test absichern, dass das Wort „passt“ allein nirgends mehr hinausgeht. Punktzahl bleibt 84,6; A12 bleibt „teilweise“, bis das erledigt ist und ein verdeckter Freigabe-Satz gelaufen ist.
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Zutatenklar“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 27
 (Ordner `Zutatenklar`, Proxy-ID `halal`).
