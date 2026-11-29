@@ -244,6 +244,17 @@ kurz vorhalten). Foto-Prüfung vor der Auswertung kommt aus dem Kern; 3 Gratis-A
 
 ## 11. Nächste Runde (oben zuerst)
 
+Foto-Test 29.11. 07:26 UTC (Entwicklungssatz, nur `smile`, Lauf 46237880910, Bericht `docs/qualitaet/ki/smile.md`): **11 von 11 ok**,
+je 2–3 s; Absagen richtig (Mund zu, kein Mund, Hundezähne, sehr dunkel); Wiederholung und zwei Fotos stabil; keine verbotenen
+Wörter. Schwäche des Satzes, nicht der App: Die Suche liefert teils unpassende Bilder (Astronaut als „Zahnreihe nah“, Junge
+ohne sichtbare Verfärbung als „verfärbt“). Ein echter Verfärbungs- und ein Licht-Paar-Fall fehlen noch (Einfärb-Option angefragt).
+
+Foto-Test 29.11. 08:30 UTC (Lauf 46240811059, 13 Fälle): 11 von 13 ok. **Licht-Paar** (dasselbe Foto warm und kalt eingefärbt)
+ergibt verschiedene Stufen; die KI meldet aber `too_warm` und setzt die Sicherheit auf niedrig. Folge (gebaut, noch ungebaut in
+der CI): Fotos mit Farbstich oder Blitz gelten immer als „kaum vergleichbar“ und gehen nie in einen Trend ein (`PhotoConditions`,
+Test `testColourCastIsNeverComparable`). Damit ist Sperrfehler (1) für erkannte Farbstiche abgefangen; offen bleibt ein Stich,
+den die KI nicht erkennt (dafür misst `LightCheck` am Blatt nach).
+
 0. Vorbereitet 28.11. (noch nicht gebaut, noch nicht gelaufen): Ja/Nein-Feld `assessable` im Rezept `smile` und 11 öffentliche
    Testfälle in `qa/testfotos/faelle.json` (Lächeln, verfärbt, Zahnspange, Mund zu, kein Mund, Hundezähne, dunkel,
    Wiederholung, zwei Fotos; verbotene Wörter Karies/Zahnfleisch/Diagnose). Licht-Paare (gleiches Foto warm/kalt
