@@ -48,11 +48,29 @@ struct ProgressScreen: View {
         }
     }
 
+    /// „Behoben“ groß: die stärkste Zahl der App (Urteil Runde 1, Nr. 7). Darunter klein Aufnahmen und Übungen.
     private var totals: some View {
-        HStack(spacing: 10) {
-            StatTile(value: "\(checks.count)", label: T("progress.checks"), systemImage: "camera.viewfinder")
-            StatTile(value: "\(drills.count)", label: T("progress.drills"), systemImage: "repeat")
-            StatTile(value: "\(ProgressMath.fixedFaults(checks).count)", label: T("progress.fixed"), systemImage: "checkmark.seal")
+        let fixed = ProgressMath.fixedFaults(checks)
+        return VStack(spacing: 10) {
+            Card {
+                HStack(alignment: .center, spacing: 16) {
+                    Text("\(fixed.count)")
+                        .font(.system(size: 56, weight: .heavy, design: theme.fontDesign).monospacedDigit())
+                        .foregroundStyle(theme.accent)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("progress.fixed.big")).font(theme.heading(.title3))
+                        Text(fixed.isEmpty ? T("progress.fixed.none") : fixed.prefix(3).map(\.fault.title).joined(separator: ", "))
+                            .font(theme.font(.footnote))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            HStack(spacing: 10) {
+                StatTile(value: "\(checks.count)", label: T("progress.checks"), systemImage: "camera.viewfinder")
+                StatTile(value: "\(drills.count)", label: T("progress.drills"), systemImage: "repeat")
+            }
         }
     }
 
@@ -72,6 +90,49 @@ struct ProgressScreen: View {
             RoadmapStep(id: "step\(index)", title: item.0, detail: item.1, state: states[index],
                         actionTitle: item.2, action: item.3)
         }
+    }
+}
+
+/// Säulen je Aufnahme: Höhe = Zahl der Fehlerbilder, Zahl über jeder Säule. Kleiner werdende Säulen = besser.
+struct FaultBars: View {
+    @Environment(\.theme) private var theme
+    /// Älteste zuerst.
+    let checks: [TechniqueCheck]
+    let height: CGFloat
+    let showsAxis: Bool
+
+    var body: some View {
+        Chart(Array(checks.enumerated()), id: \.offset) { index, check in
+            BarMark(x: .value(T("chart.date"), index), y: .value(T("chart.faults"), check.faultCount), width: .ratio(0.6))
+                .foregroundStyle(check.faultCount == 0 ? Color.secondary.opacity(0.35) : theme.accent)
+                .cornerRadius(6)
+                .annotation(position: .top, spacing: 2) {
+                    Text("\(check.faultCount)").font(.caption2.weight(.bold).monospacedDigit()).foregroundStyle(.secondary)
+                }
+        }
+        .chartYScale(domain: 0...4)
+        .chartXAxis {
+            AxisMarks(values: Array(checks.indices)) { value in
+                AxisValueLabel {
+                    if let index = value.as(Int.self), checks.indices.contains(index) {
+                        Text(checks[index].date.formatted(.dateTime.day().month(.abbreviated)))
+                    }
+                }
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: [0, 1, 2, 3]) { _ in
+                AxisGridLine()
+                AxisValueLabel()
+            }
+        }
+        .chartXAxis(showsAxis ? .visible : .hidden)
+        .chartYAxis(showsAxis ? .visible : .hidden)
+        .chartYAxisLabel(position: .leading) {
+            if showsAxis { Text(T("chart.faults")) }
+        }
+        .frame(height: height)
+        .accessibilityLabel(T("chart.a11y", checks.map { "\($0.faultCount)" }.joined(separator: ", ")))
     }
 }
 
@@ -101,17 +162,8 @@ struct ExerciseProgressCard: View {
                     Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
                 }
                 if checks.count >= 2 {
-                    Chart(checks) { check in
-                        LineMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.faults"), check.faultCount))
-                            .interpolationMethod(.catmullRom)
-                            .foregroundStyle(theme.accent)
-                        PointMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.faults"), check.faultCount))
-                            .foregroundStyle(theme.accent)
-                    }
-                    .chartYScale(domain: 0...3)
-                    .chartXAxis(.hidden)
-                    .chartYAxis(.hidden)
-                    .frame(height: 60)
+                    FaultBars(checks: checks, height: 70, showsAxis: false)
+                    Text(T("chart.caption")).font(.caption2).foregroundStyle(.secondary)
                 } else if checks.isEmpty {
                     Text(T("progress.notYet")).font(.caption).foregroundStyle(.secondary)
                 } else {
@@ -162,18 +214,11 @@ struct ExerciseDetailView: View {
                     }
                     if checks.count >= 2 {
                         Card {
-                            Chart(checks) { check in
-                                AreaMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.faults"), check.faultCount))
-                                    .foregroundStyle(theme.accent.opacity(0.15))
-                                    .interpolationMethod(.catmullRom)
-                                LineMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.faults"), check.faultCount))
-                                    .foregroundStyle(theme.accent)
-                                    .interpolationMethod(.catmullRom)
-                                PointMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.faults"), check.faultCount))
-                                    .foregroundStyle(theme.accent)
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(T("chart.title")).font(theme.font(.subheadline, weight: .semibold))
+                                FaultBars(checks: Array(checks.reversed()), height: 180, showsAxis: true)
+                                Text(T("chart.caption")).font(.caption2).foregroundStyle(.secondary)
                             }
-                            .chartYScale(domain: 0...3)
-                            .frame(height: 190)
                         }
                     }
                     if checks.count >= 2, let first = checks.last, let latest = checks.first {
@@ -262,7 +307,8 @@ struct ExerciseDetailView: View {
                 Text(check.analysis?.sortedFaults.first?.title ?? T("result.noFaults"))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 if check.anglesTotal > 0 {
-                    Text(T("result.hits", check.anglesInside, check.anglesTotal)).font(.caption2).foregroundStyle(.secondary)
+                    // Herkunft auch im Verlauf: Winkel stammen aus der Messung auf dem iPhone (Nr. 37).
+                    Text(T("history.hits", check.anglesInside, check.anglesTotal)).font(.caption2).foregroundStyle(.secondary)
                 }
                 if !check.load.isEmpty || !check.note.isEmpty {
                     Text([check.load, check.note].filter { !$0.isEmpty }.joined(separator: " · "))
