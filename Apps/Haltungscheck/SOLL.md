@@ -26,6 +26,21 @@ Erste Prüfung im Sammelzweig (vorläufig nach 2.0 auf dem App-Zweig: 52,5; wege
 2. Der Plan verspricht ein Ergebnis mit Datum: „Dein 4-Wochen-Technikplan … Saubere Technik bis 30. November“. Das kann die App nicht zusagen, und das Datum liegt im Foto zwei Tage nach dem Start statt vier Wochen. Bitte Versprechen streichen und das Datum prüfen (Foto ist älter als der Code, also am neuen Stand nachweisen).
 3. Die schwebende Leiste verdeckt auf allen Reitern Inhalte („Deine Übungen“, Zeilen in Korrekturen, Verlauf und Profil), und das Wort „Korrekturen“ läuft in das Symbol daneben (A19 teilweise). Sieben von zwölf Fotos sind älter als der Code; Kündigen, Gratis-Rest, Verlauf und Korrekturen sind damit nicht neu belegt.
 
+### Zweite Prüfung (2026-11-30, 00:50 UTC, Fassung 3.2 mit Nr. 36 bis 38)
+
+Stand: Sammelzweig `46e78ba2`, App-Code `996f4f4d` (22:35 UTC), 10 Fotos von 22:51 UTC; „Fragebogen“, „Übungen“ und „Zustimmung“ sind älter und zählen nicht. Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-haltungscheck-1.md`, Abschnitt E). Kein KI-Lauf, es gibt für das Rezept `exercise` gar keine Messdatei. Nur aus Code, Tests und Bildern.
+
+**Geprüfte Punktzahl (F3.2): 75,0 von 100** (vorher 67,5 nach 3.0) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,5 (29 von 38). Getrennt: Produkt 27 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt:** Gradzahlen stehen als gerundete Spannen („75–85°“) mit dem Satz „Gradzahlen hat das iPhone aus den erkannten Gelenkpunkten gerechnet und gerundet. Von der KI kommen keine Gradzahlen“ (Tests `testDegreesOnlyFromJointPointsWithOrigin`, `testAnglesShownAsRoundedRange`). Unsichere Fehler heißen „Bitte neu prüfen“ statt „Sicher gesehen“. Ein Aufnahme-Knopf, Leiste mit Wörtern, zwei Aktionen im Ergebnis, „3 Fehlerbilder behoben“ groß, Plan mit erstem Schritt, Kündigen im Profil, Bezahlseite mit Preis.
+
+**Mängel**
+1. Grün bleibt: An jeder Winkel-Spanne steht ein grüner Haken, darunter „Tiefe erreicht: ja“ in Grün. Das ist kein Gesamturteil mehr, liest sich bei einer Kniebeuge aus einem Foto aber weiter wie „richtig gemacht“. Ein Winkel aus einem 2D-Foto hängt am Kamerawinkel. Bitte neutrale Marken statt Haken und „Tiefe in diesem Foto erreicht“. Der Hinweis bei Schmerzen ist auf dem Ergebnis-Bild nicht zu sehen.
+2. Verlauf: Die Säulen fehlen im Bild, der Satz „Kleinere Säulen sind besser“ steht ohne Säulen da (gemeldet). Plan zeigt „0 % geschafft“ bei laufender Woche (gemeldet).
+3. Kein Bild für „nicht beurteilbar“, für das eigene Foto unter der Figur und für Umriss und Selbstauslöser in der Kamera. Diese drei Punkte zählen als „teilweise“.
+4. Kein A17-Abfang-Test, keine einzige Messung der Erkennung. „Nicht beurteilbar“ ist hier der wichtigste Schutz und ungemessen.
+5. Für den Inhaber vor dem Einreichen: Körperfotos gehen an einen KI-Dienst, dazu Trainingsrat; beides gehört in die gebündelte Rechtsprüfung.
+
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Haltungscheck“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 19. Gruppe der Messlatte: B3.
 

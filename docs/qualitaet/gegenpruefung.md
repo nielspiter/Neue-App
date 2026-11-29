@@ -155,6 +155,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Zutatenklar (zweite Prüfung, `65e15551`, **Fassung 3.2**) | keine | **83,2** (vorher 76,8 nach 3.0); Produkt 28 von 34, Genauigkeit 6 von 8 | ja (3 alt) | ja | nur Entwicklungs-Satz mit 11 Fällen, „Ganze Liste gelesen“ hängt am Lesen der KI; Nachfragen ungetestet; Teilen und Einkaufsliste ohne Bild |
 | GainPlate (Nachtrag, `7a93e96f`, **Fassung 3.2**) | keine | **91,5** (vorher 90,2); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Widget und Health erst am Gerät; Freigabetest, iPhone-Test, Rechtsfrage 18+; nicht einreichbar |
 | Wiederwert (drittes Nachsehen, `6712461a`, **Fassung 3.2**) | keine | **86,5** (vorher 85,2); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Freigabe-Lauf, Übergabe am iPhone, A16 offen; nicht einreichbar |
+| Haltungscheck (zweite Prüfung, `46e78ba2`, **Fassung 3.2**) | keine | **75,0** (vorher 67,5 nach 3.0); Produkt 27 von 34, Genauigkeit 4 von 8 | ja (3 alt) | ja | grüne Haken an Winkeln und „Tiefe erreicht: ja“ aus einem Foto; Säulen im Verlauf fehlen; keine Messung, kein A17-Test; Rechtsfrage Körperfotos |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
