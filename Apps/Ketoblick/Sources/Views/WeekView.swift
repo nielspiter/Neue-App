@@ -94,6 +94,14 @@ struct WeekView: View {
                     }
                 }
                 .frame(height: 200)
+                if week.contains(where: \.hasEstimate) {
+                    // Direkt unter den Balken erklären, was hell bedeutet.
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 3).fill(CarbLight.green.color.opacity(0.55)).frame(width: 14, height: 10)
+                        Text(T("week.lightBars")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
             }
         }
     }
