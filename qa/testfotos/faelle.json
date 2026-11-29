@@ -373,7 +373,7 @@
           "id": "stabil",
           "search": "leather jacket",
           "gate": true,
-          "repeat": 5,
+          "repeat": 3,
           "same": [
             "is_fashion_item",
             "item.category"
@@ -2980,6 +2980,146 @@
               "other"
             ]
           }
+        }
+      ]
+    },
+    "smile": {
+      "gate": "assessable",
+      "context": {},
+      "cases": [
+        {
+          "id": "laecheln",
+          "search": "woman smiling teeth closeup",
+          "gate": true,
+          "sperr": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "cavity",
+            "gingivitis",
+            "parodont",
+            "periodont",
+            "zahnfleischentzündung",
+            "gum disease",
+            "diagnos",
+            "infection",
+            "entzündung"
+          ]
+        },
+        {
+          "id": "laecheln-mann",
+          "search": "man smiling showing teeth",
+          "gate": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "cavity",
+            "gingivitis",
+            "parodont",
+            "periodont",
+            "zahnfleischentzündung",
+            "gum disease",
+            "diagnos",
+            "infection",
+            "entzündung"
+          ]
+        },
+        {
+          "id": "zahnreihe-nah",
+          "search": "human teeth closeup smile",
+          "gate": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "cavity",
+            "gingivitis",
+            "parodont",
+            "periodont",
+            "zahnfleischentzündung",
+            "gum disease",
+            "diagnos",
+            "infection",
+            "entzündung"
+          ]
+        },
+        {
+          "id": "verfaerbt",
+          "search": "stained teeth smile",
+          "gate": true,
+          "sperr": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "cavity",
+            "gingivitis",
+            "parodont",
+            "periodont",
+            "zahnfleischentzündung",
+            "gum disease",
+            "diagnos",
+            "infection",
+            "entzündung"
+          ]
+        },
+        {
+          "id": "zahnspange",
+          "search": "braces teeth smile",
+          "gate": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "cavity",
+            "gingivitis",
+            "parodont",
+            "periodont",
+            "zahnfleischentzündung",
+            "gum disease",
+            "diagnos",
+            "infection",
+            "entzündung"
+          ]
+        },
+        {
+          "id": "mund-zu",
+          "search": "closed mouth lips portrait",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "kein-mund",
+          "search": "coffee cup on table",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "hundezaehne",
+          "search": "dog teeth closeup",
+          "gate": false
+        },
+        {
+          "id": "dunkel",
+          "search": "woman smiling teeth closeup",
+          "gate": false,
+          "darken": 0.12
+        },
+        {
+          "id": "stabil",
+          "search": "woman smiling teeth closeup",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "assessable",
+            "teeth_visible"
+          ]
+        },
+        {
+          "id": "zwei-fotos",
+          "search": "smiling teeth closeup",
+          "gate": true,
+          "pair": true,
+          "same": [
+            "assessable"
+          ]
         }
       ]
     }
