@@ -7,9 +7,9 @@
 "common.cancel" = "Cancel";
 "common.save" = "Save";
 "common.done" = "Done";
-"q.welcome.title" = "A stain on the wall? Know what it is right away.";
-"q.welcome.sub" = "Wandklar assesses from one photo whether it is mould, damp or building damage, and stays with you until the spot is gone.";
-"q.welcome.b1" = "Assessment with cause, size and urgency";
+"q.welcome.title" = "A stain on the wall? Quickly find out what it could be.";
+"q.welcome.sub" = "Wandklar assesses from one photo whether it looks like mould, damp or building damage, and stays with you until the spot is gone.";
+"q.welcome.b1" = "Assessment with possible cause, rough size and urgency";
 "q.welcome.b2" = "Photo history per spot: is it growing or shrinking?";
 "q.welcome.b3" = "Airing plan and a ready-made defect notice for the landlord";
 "q.housing.title" = "How do you live?";
@@ -422,3 +422,12 @@
 "letter.size.measured" = "By my measurement, the affected area is %@.";
 "letter.reservation" = "This assessment is based on my photos and is not an expert report; a professional inspection is still pending.";
 "scan.tip.scale" = "For a real size: put a folding rule or a coin next to the spot.";
+"profile.data" = "Your spots";
+"profile.data.open" = "Open spots";
+"profile.data.resolved" = "Resolved spots";
+"profile.data.photos" = "Photos in history";
+"profile.data.footer" = "Spots, photos and readings are stored only on this iPhone. You can delete everything further down.";
+"profile.limits" = "What Wandklar cannot do";
+"profile.limits.1" = "From a photo, mould is always only a suspicion. Only an on-site inspection is certain.";
+"profile.limits.2" = "Size from photos is rough. Measure yourself for exact numbers.";
+"profile.limits.3" = "If you have symptoms such as coughing or shortness of breath, the app does not replace a doctor.";
