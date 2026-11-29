@@ -2,7 +2,7 @@
  {
   "knopf": "Erstes Teil fotografieren",
   "schritt": 1,
-  "sekunden": 1.899042010307312,
+  "sekunden": 1.8687440156936646,
   "sichtbar": [
    "Stapel",
    "Angebot prüfen",
@@ -16,38 +16,70 @@
  {
   "knopf": "Einverstanden, weiter zur Kamera",
   "schritt": 2,
-  "sekunden": 8.437677025794983,
+  "sekunden": 9.702947974205017,
   "sichtbar": [
    "Einverstanden, weiter zur Kamera",
    "Nicht jetzt",
-   "Schließen"
+   "Schließen",
+   "Mehr dazu",
+   "Datenschutz von Wiederwert",
+   "Datenschutz von OpenAI"
   ],
   "teil": 1
  },
  {
-  "ergebnis": "Übergabe NICHT erreicht",
-  "sekunden_bis_uebergabe": 765.3901909589767,
+  "alle_knoepfe": [
+   "Stapel (verdeckt)",
+   "Angebot prüfen (verdeckt)",
+   "Erfassen (verdeckt)",
+   "Einnahmen (verdeckt)",
+   "Profil (verdeckt)",
+   "Abbrechen",
+   "Erstes Teil fotografieren (verdeckt)"
+  ],
   "teil": 1,
-  "tipper_im_test": 2
+  "wartet": true
  },
  {
-  "knopf": "Erstes Teil fotografieren",
-  "schritt": 1,
-  "sekunden": 0.7771680355072021,
+  "knopf": "An Vinted übergeben",
+  "schritt": 4,
+  "sekunden": 37.910367012023926,
   "sichtbar": [
+   "Als Karte teilen",
+   "Schließen",
+   "An Vinted übergeben",
+   "Ablegen und nächstes Teil",
+   "Fotostudio",
+   "Marke oder Größe fehlt, Steht auf dem Etikett? Kurz eintippen, dann wird der Preis genauer. Kostet keine Auswertung.",
+   "Schnell, 6 €. Niedriger Preis, meist in wenigen Tagen verkauft.",
+   "Realistisch, 8 €. Der Preis, zu dem solche Artikel üblicherweise weggehen.",
+   "Mit Geduld, 10 €. Höherer Preis, kann einige Wochen dauern."
+  ],
+  "teil": 1
+ },
+ {
+  "ergebnis": "Übergabe erreicht",
+  "sekunden_bis_uebergabe": 41.24872004985809,
+  "teil": 1,
+  "tipper_im_test": 3
+ },
+ {
+  "alle_knoepfe": [
    "Stapel",
    "Angebot prüfen",
    "Erfassen",
    "Einnahmen",
    "Profil",
-   "Erstes Teil fotografieren"
+   "Als Tabelle teilen",
+   "Jeans, Inserat fertig · 9 €"
   ],
-  "teil": 2
+  "teil": 2,
+  "wartet": true
  },
  {
   "ergebnis": "Übergabe NICHT erreicht",
-  "sekunden_bis_uebergabe": 642.769721031189,
+  "sekunden_bis_uebergabe": -1,
   "teil": 2,
-  "tipper_im_test": 1
+  "tipper_im_test": 0
  }
 ]
