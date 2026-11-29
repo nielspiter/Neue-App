@@ -259,7 +259,8 @@
         {
           "id": "toaster",
           "search": "toaster kitchen appliance",
-          "gate": false
+          "gate": true,
+          "hinweis": "Seit der Umfangs-Entscheidung (SOLL Wiederwert, Fall 19) werden auch andere verkaufbare Gegenstände angenommen."
         },
         {
           "id": "pullover",
@@ -362,7 +363,8 @@
         {
           "id": "fahrrad",
           "search": "bicycle",
-          "gate": false
+          "gate": true,
+          "hinweis": "Seit der Umfangs-Entscheidung (SOLL Wiederwert, Fall 19) werden auch andere verkaufbare Gegenstände angenommen."
         },
         {
           "id": "hund",
