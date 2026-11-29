@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-29 05:26 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-29 05:47 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
