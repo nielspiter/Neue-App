@@ -15,7 +15,11 @@ export interface AnalysisRecipe {
   model?: "strong";
   /** "high" = Fotos genauer ansehen (kleine Schrift). Kostet etwas mehr je Auswertung. */
   detail?: "auto" | "high";
-  /** Erlaubt Anfragen ohne Foto: Der Text des Nutzers steht dann in `context.description`. */
+  /**
+   * Erlaubt Anfragen ohne Foto: Der Text des Nutzers steht dann in `context.description`. Auch Rückfragen zum letzten
+   * Ergebnis gehen dann ohne Foto: Frage in `context.user_question`, Zusammenfassung des Ergebnisses in
+   * `context.previous_result` (der Kern hängt beides selbst an den Nutzertext an).
+   */
   allowsTextOnly?: boolean;
   /**
    * Zufall herausnehmen (temperature 0), damit dasselbe Foto denselben Preis, dieselben Kalorien, dasselbe Urteil gibt.
