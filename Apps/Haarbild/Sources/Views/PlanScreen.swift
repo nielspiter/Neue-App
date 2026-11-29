@@ -26,8 +26,8 @@ struct PlanScreen: View {
     }
 
     private var points: [Point] {
-        // Korrigierte Checks (nasses Haar, anderes Licht …) bleiben aus dem Verlauf heraus.
-        checks.filter { !$0.isCorrected }.flatMap { check in
+        // Nur Checks, die für den Verlauf zählen (Messlatte Nr. 37): ohne korrigierte, nicht vergleichbare, Nahaufnahmen.
+        checks.forTrend.flatMap { check in
             HairZone.allCases.enumerated().compactMap { index, zone in
                 // Leicht versetzt, damit sich gleiche Stufen nicht verdecken.
                 check.level(zone).map { Point(date: check.date, zone: zone.title, value: Double($0.rawValue) + Double(index - 1) * 0.08) }
@@ -50,7 +50,7 @@ struct PlanScreen: View {
                     Card { BadgeGrid(store: badges) }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 150)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.plan"))

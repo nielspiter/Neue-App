@@ -8,55 +8,61 @@
  "antwort": {
   "usable": true,
   "issue": "none",
-  "confidence": "medium",
+  "confidence": "high",
   "scale": "norwood",
   "stage_low": 2,
   "stage_high": 3,
-  "density_index": 7.3,
+  "density_index": 7,
   "zones": [
    {
     "zone": "hairline",
-    "density": 6,
-    "comment": "Die Schläfen sind sichtbar zurückgewichen, besonders an den Seiten der Stirn."
+    "density": 5,
+    "comment": "Die Schläfen sind sichtbar zurückgewichen und die Stirn wirkt breiter."
    },
    {
     "zone": "top",
     "density": 7,
-    "comment": "Am Oberkopf wirkt das Haar insgesamt noch recht dicht, mit etwas mehr Kopfhaut an der Front."
+    "comment": "Am Oberkopf ist noch viel Haar vorhanden, mit etwas sichtbarer Kopfhaut an der Front unter dem Licht."
    },
    {
     "zone": "crown",
     "density": 9,
-    "comment": "Der Wirbelbereich ist auf diesem Foto nicht klar sichtbar, wirkt aber nicht auffällig ausgedünnt."
+    "comment": "Der Wirbelbereich ist auf diesem Foto nicht klar sichtbar, das Haar wirkt dort dicht."
    }
   ],
-  "pattern": "Ein leichtes männliches Muster mit zurückweichenden Schläfen und etwas Ausdünnung vorne ist sichtbar.",
+  "pattern": "Leichte Geheimratsecken mit beginnender Ausdünnung vorne; am Oberkopf ist kein deutlicher Scheitel- oder Wirbelverlust zu sehen.",
   "hair_type": "kurz, glatt, hellbraun",
-  "scalp": "healthy",
-  "scalp_note": "Die Kopfhaut wirkt unauffällig, ohne sichtbare Rötung oder Schuppen.",
+  "scalp": "not_visible",
+  "scalp_note": "",
   "care_plan": [
    {
-    "title": "Sanft waschen",
-    "detail": "Verwende ein mildes Shampoo und spüle gründlich aus.",
-    "reason": "Weil das Haar vorne kurz und die Kopfhaut gut sichtbar ist, lohnt sich eine schonende Reinigung ohne unnötige Reizung.",
+    "title": "Schonend trocknen",
+    "detail": "Nach dem Waschen das Haar sanft ausdrücken und nicht stark rubbeln.",
+    "reason": "Weil das Haar vorne kurz ist und auf dem Foto eher glatt liegt, hilft sanftes Trocknen gegen unnötige Reibung.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Milde Reinigung",
+    "detail": "Die Kopfhaut mit einem milden Shampoo reinigen und gründlich, aber sanft ausspülen.",
+    "reason": "Weil die Kopfhaut auf dem Foto nicht gut sichtbar ist, ist eine reizarme Routine sinnvoll, damit die Haare nicht zusätzlich strapaziert werden.",
     "frequency": "per_wash"
    },
    {
     "title": "Weniger Zug",
-    "detail": "Vermeide straffe Frisuren oder starkes Ziehen beim Kämmen.",
-    "reason": "Weil die Schläfen bereits etwas zurückgehen, ist unnötiger Zug an den Haaransätzen besser zu vermeiden.",
+    "detail": "Frisuren und Styling vermeiden, die die Front nach hinten ziehen.",
+    "reason": "Weil die Haarlinie vorne etwas zurückweicht, sollte zusätzlicher Zug an den Schläfen vermieden werden.",
     "frequency": "daily"
    },
    {
-    "title": "Schonend trocknen",
-    "detail": "Tupfe das Haar nach dem Waschen trocken und nutze wenig Hitze.",
-    "reason": "Weil das Haar auf dem Foto eher glatt und kurz wirkt, kann starke Hitze die Haaroberfläche unnötig belasten.",
-    "frequency": "per_wash"
+    "title": "Schonend kämmen",
+    "detail": "Mit einem grobzinkigen Kamm oder den Fingern entwirren, besonders im trockenen Zustand.",
+    "reason": "Weil das Haar kurz und glatt wirkt, kann grobes Bürsten unnötige Haarbrüche fördern.",
+    "frequency": "daily"
    },
    {
-    "title": "Scheitel variieren",
-    "detail": "Trage das Haar gelegentlich anders, damit die Front nicht immer gleich belastet wird.",
-    "reason": "Weil die Frontlinie und die Schläfen im Bild am ehesten auffallen, ist Abwechslung bei der Frisur sinnvoll.",
+    "title": "Licht prüfen",
+    "detail": "Für den Vergleich künftig bei ähnlichem Licht und gleicher Kopfhaltung fotografieren.",
+    "reason": "Weil die Front unter hellem Licht etwas Kopfhaut zeigt, sind konstante Bedingungen wichtig, um Veränderungen besser zu erkennen.",
     "frequency": "weekly"
    }
   ],
@@ -65,9 +71,9 @@
   "comparable_note": "",
   "see_doctor": false,
   "doctor_reason": "",
-  "summary": "Es zeigt sich ein leichtes männliches Ausdünnungsmuster mit zurückweichenden Schläfen, während der Oberkopf insgesamt noch ordentlich dicht wirkt. Am sinnvollsten ist jetzt eine ruhige Verlaufskontrolle mit Fotos unter ähnlichem Licht und ähnlichem Winkel.",
+  "summary": "Das Bild zeigt eine leichte frontale Ausdünnung mit zurückweichenden Schläfen, passend zu einem frühen männlichen Muster. Am Oberkopf ist keine deutliche Ausdünnung erkennbar; am besten die Front in ähnlichem Licht weiter beobachten.",
   "note": "",
   "answer": "",
-  "hair_condition": "Das Haar wirkt glatt und eher gepflegt, ohne klar sichtbare Trockenheit oder starke Frizz-Struktur."
+  "hair_condition": "Das Haar wirkt insgesamt glatt und gepflegt, ohne klar sichtbare Trockenheit oder starke Schäden."
  }
 }

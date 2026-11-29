@@ -365,3 +365,4 @@
 "q.welcome.ex2.d" = "Mit Satz, woher die Zahl kommt";
 "q.welcome.ex3" = "Inserat für Vinted vorbereitet";
 "q.welcome.ex3.d" = "Titel, Text und Foto, nur mit belegten Angaben";
+"price.approx" = "ca. %@";

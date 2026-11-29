@@ -72,7 +72,7 @@ struct TimelineScreen: View {
                     Label(T("timeline.private"), systemImage: "lock.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 150)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.timeline"))
@@ -83,15 +83,21 @@ struct TimelineScreen: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    if let reportURL {
-                        ShareLink(item: reportURL) {
+                    if !checks.isEmpty {
+                        // PDF erst auf Tipp erzeugen: mit vielen Fotos dauert das und soll den Verlauf nicht beim Öffnen bremsen.
+                        Button {
+                            reportURL = HairReport.makePDF(checks: checks, treatments: treatments)
+                        } label: {
                             Label(T("report.share"), systemImage: "doc.richtext")
                         }
                     }
                 }
             }
-            .task(id: "\(checks.count)-\(treatments.count)") {
-                reportURL = HairReport.makePDF(checks: checks, treatments: treatments)
+            .sheet(isPresented: Binding(get: { reportURL != nil }, set: { if !$0 { reportURL = nil } })) {
+                if let reportURL {
+                    ShareSheet(items: [reportURL])
+                        .presentationDetents([.medium, .large])
+                }
             }
             .sheet(isPresented: $showImport) { ImportPhotosSheet() }
             .confirmationDialog(T("timeline.delete.title"), isPresented: Binding(
@@ -208,7 +214,7 @@ struct TimelineScreen: View {
                                     .font(.system(.subheadline, design: theme.fontDesign).weight(.semibold))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
-                                if after.analysis?.comparable == "no" || before.isCorrected {
+                                if !after.countsForTrend || !before.countsForTrend {
                                     Text(T("trend.notComparable")).font(.caption2.weight(.bold)).foregroundStyle(.orange)
                                 } else {
                                     TrendBadge(change: new - old)
@@ -245,8 +251,8 @@ struct CheckRow: View {
                         Text(HairZone.allCases.compactMap { zone in check.level(zone).map { "\(zone.title): \($0.title)" } }.joined(separator: " · "))
                             .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(2)
                     }
-                    if check.isCorrected {
-                        Label(T("correction.row"), systemImage: "pencil.and.outline").font(.caption2).foregroundStyle(.orange)
+                    if !check.isImported, let reason = check.trendExclusion {
+                        Label(reason, systemImage: "pencil.and.outline").font(.caption2).foregroundStyle(.orange)
                     }
                     if let analysis = check.analysis, analysis.hasStage {
                         Text(T("today.stage", analysis.hairScale.title, analysis.stageText)).font(.caption2).foregroundStyle(.secondary)

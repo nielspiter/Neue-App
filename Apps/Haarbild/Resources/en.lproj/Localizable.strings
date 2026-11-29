@@ -405,3 +405,8 @@
 "result.share" = "Share";
 "paywall.b.free" = "Free without a subscription: 3 checks, your full history, time travel, treatments and the sheet for your dermatologist";
 "today.due.hint" = "Tap “Hair check” below";
+"exclude.corrected" = "Not counted in your trend: %@";
+"exclude.unusable" = "Not counted in your trend: no usable assessment";
+"exclude.closeUp" = "Close-up, not counted in your trend";
+"exclude.notComparable" = "Not comparable, not counted in your trend";
+"report.notCounted" = "Not included in the trend: %@";

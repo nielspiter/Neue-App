@@ -2,8 +2,8 @@
  "app": "Haarbild",
  "recipe": "hair",
  "satz": "entwicklung",
- "stand": "2026-11-29 02:57 UTC",
- "code_stand": "010236a",
+ "stand": "2026-11-29 03:01 UTC",
+ "code_stand": "7a79409",
  "faelle": 9,
  "faelle_ok": 9,
  "uebersprungen": 0,
@@ -36,32 +36,32 @@
   0,
   0
  ],
- "dauer_mittel_s": 3.4,
- "dauer_max_s": 4.6,
- "tokens_ein_mittel": 2418,
- "tokens_aus_mittel": 446,
- "kosten_cent_mittel": 0.36,
+ "dauer_mittel_s": 3.1,
+ "dauer_max_s": 4.1,
+ "tokens_ein_mittel": 2504,
+ "tokens_aus_mittel": 447,
+ "kosten_cent_mittel": 0.37,
  "wiederholbarkeit": {
   "same": 3,
   "of": 3,
-  "max_spread": 0.176,
+  "max_spread": 0.188,
   "preis_streuung": null,
   "preis_werte": {},
   "problems": [
-   "Wiederholung: Zahlen streuen bis 18%"
+   "Wiederholung: Zahlen streuen bis 19%"
   ]
  },
  "wiederholungen_je_fall": {
   "stabil": {
    "same": 3,
    "of": 3,
-   "max_spread": 0.176,
+   "max_spread": 0.188,
    "preis_streuung": null,
    "preis_werte": {},
    "problems": [
-    "Wiederholung: Zahlen streuen bis 18%"
+    "Wiederholung: Zahlen streuen bis 19%"
    ]
   }
  },
- "pruef_stand": "7753a0bf2c8ea5de"
+ "pruef_stand": "113fabdf74f7a1a4"
 }
