@@ -8,7 +8,7 @@ struct RotstiftApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoCorrection", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        let demo = Bundle.main.url(forResource: ScreenshotSupport.demoName, withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 

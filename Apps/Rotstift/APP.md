@@ -48,7 +48,7 @@ Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
 
 | Feld | Inhalt | Warum |
 |---|---|---|
-| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben | die Auswertung |
+| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben. **Alles, was auf dem Blatt sichtbar ist, geht mit**, auch ein Name, eine Klasse oder eine Schule, wenn sie nicht abgedeckt sind. Schutz heute: Hinweis vor dem Foto („Namen vorher abdecken“), die KI ist angewiesen, Namen nie zu nennen oder zurückzugeben. Automatisches Schwärzen auf dem iPhone ist beim Kern angefragt (29.11.) | die Auswertung |
 | `app`, `locale`, `region` | App-Kennung, Sprache und Land der App | Antwort in der richtigen Sprache und Rechtslage |
 | `X-Device-Id` | zufällige Kennung dieser Installation, kein Name | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
 | `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |

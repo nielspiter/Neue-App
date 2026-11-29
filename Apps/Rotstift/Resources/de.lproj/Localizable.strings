@@ -175,7 +175,7 @@
 "home.how.2.d" = "Punkte, Notenvorschlag und Erklärungen fürs Kind.";
 "home.how.3" = "Nachbereiten";
 "home.how.3.d" = "Besprechen, üben und nach einer Woche wiederholen.";
-"home.privacy" = "Keine Namen, kein Konto. Fotos werden nur für die Auswertung gesendet und nicht gespeichert.";
+"home.privacy" = "Kein Konto, keine Namen nötig. Fotos gehen nur zur Auswertung an den KI-Dienst, Rotstift speichert sie nirgends außer auf deinem iPhone. Deck Namen auf dem Blatt vorher ab.";
 "next.label" = "Als Nächstes";
 "next.discuss" = "Arbeit gemeinsam ansehen";
 "next.understand" = "Fehler verstehen";
@@ -337,3 +337,6 @@
 "ask.suggest.rule" = "Erklär mir die Regel bei „%@“";
 "ask.suggest.simpler" = "Erklär es einfacher, für ein Kind";
 "ask.suggest.similar" = "Gib mir drei ähnliche Übungen";
+
+"shot.ask.question" = "Warum heißt es „went“ und nicht „go“?";
+"sheet.preview.title" = "Korrekturbogen";

@@ -175,7 +175,7 @@
 "home.how.2.d" = "Points, suggested grade and explanations for the child.";
 "home.how.3" = "Follow up";
 "home.how.3.d" = "Discuss, practise and repeat after a week.";
-"home.privacy" = "No names, no account. Photos are only sent for the analysis and never stored.";
+"home.privacy" = "No account, no names needed. Photos go to the AI service only for the check; Rotstift keeps them nowhere but on your iPhone. Cover any names on the sheet first.";
 "next.label" = "Up next";
 "next.discuss" = "Look at the work together";
 "next.understand" = "Understand the mistakes";
@@ -337,3 +337,6 @@
 "ask.suggest.rule" = "Explain the rule for \"%@\"";
 "ask.suggest.simpler" = "Explain it more simply, for a child";
 "ask.suggest.similar" = "Give me three similar exercises";
+
+"shot.ask.question" = "Why is it \"went\" and not \"go\"?";
+"sheet.preview.title" = "Correction sheet";

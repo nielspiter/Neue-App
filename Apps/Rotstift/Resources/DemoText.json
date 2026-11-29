@@ -1,0 +1,107 @@
+{
+  "is_schoolwork": true,
+  "subject": "english",
+  "topic": "Text: My weekend",
+  "level_guess": "Klasse 6",
+  "tasks": [
+    {
+      "number": "1",
+      "question": "Write about your weekend.",
+      "student_answer": "Yesterday I go to the cinema with my freinds. We was very happy and eated popcorn. The film were very good but to long. After the film we walked home together.",
+      "correct_answer": "Yesterday I went to the cinema with my friends. We were very happy and ate popcorn. The film was very good but too long. After the film we walked home together.",
+      "verdict": "partly",
+      "points_awarded": 0,
+      "points_max": 0,
+      "error_type": "grammar",
+      "explanation_child": "Dein Text ist gut verständlich und hat eine klare Reihenfolge. Achte noch auf die Vergangenheit: yesterday → went, ate, were.",
+      "note_adult": "Vor allem simple past (unregelmäßige Verben, was/were).",
+      "certainty": "sure",
+      "reading_note": ""
+    }
+  ],
+  "points_printed": false,
+  "strengths": [
+    "Klare Reihenfolge der Ereignisse",
+    "Richtiges simple past bei „walked“"
+  ],
+  "practice_focus": [
+    "Simple past unregelmäßiger Verben (go → went, eat → ate)",
+    "was/were",
+    "too vs. to"
+  ],
+  "practice": [
+    {
+      "question": "Put the verb in the simple past: Last week we (eat) pizza.",
+      "hint": "eat ist unregelmäßig.",
+      "answer": "ate"
+    },
+    {
+      "question": "was or were? They ___ at home yesterday.",
+      "hint": "they → Mehrzahl.",
+      "answer": "were"
+    },
+    {
+      "question": "to or too? The music was ___ loud.",
+      "hint": "„zu“ im Sinne von „zu viel“.",
+      "answer": "too"
+    }
+  ],
+  "summary_child": "Du erzählst dein Wochenende schön der Reihe nach! Sechs kleine Fehler, vor allem bei der Vergangenheit. Die schauen wir uns an.",
+  "summary_adult": "Gut aufgebauter kurzer Text. 6 Fehler, davon 4 in der Vergangenheitsform (go, eated, we was, the film were), dazu freinds und to/too. Übungsschwerpunkt: simple past unregelmäßiger Verben.",
+  "legibility": "good",
+  "note": "",
+  "work_type": "open",
+  "text_review": {
+    "present": true,
+    "language": "English",
+    "original_text": "English homework – My weekend\n\nYesterday I go to the cinema with my freinds.\nWe was very happy and eated popcorn.\nThe film were very good but to long.\nAfter the film we walked home together.",
+    "corrected_text": "English homework – My weekend\n\nYesterday I went to the cinema with my friends.\nWe were very happy and ate popcorn.\nThe film was very good but too long.\nAfter the film we walked home together.",
+    "improved_text": "Last weekend I went to the cinema with my friends. We were really happy and shared a big bowl of popcorn. The film was great, but a bit too long. Afterwards we walked home together.",
+    "corrections": [
+      {
+        "original": "go",
+        "corrected": "went",
+        "kind": "tense",
+        "explanation": "„Yesterday“ zeigt die Vergangenheit, also simple past.",
+        "rule": "simple past: go → went"
+      },
+      {
+        "original": "freinds",
+        "corrected": "friends",
+        "kind": "spelling",
+        "explanation": "Erst i, dann e: friend.",
+        "rule": "friend: i vor e"
+      },
+      {
+        "original": "We was",
+        "corrected": "We were",
+        "kind": "grammar",
+        "explanation": "Bei „we“ heißt es in der Vergangenheit „were“.",
+        "rule": "was/were: we → were"
+      },
+      {
+        "original": "eated",
+        "corrected": "ate",
+        "kind": "tense",
+        "explanation": "„eat“ ist unregelmäßig, die Vergangenheit heißt „ate“.",
+        "rule": "simple past: eat → ate"
+      },
+      {
+        "original": "The film were",
+        "corrected": "The film was",
+        "kind": "grammar",
+        "explanation": "„The film“ ist eins, also „was“.",
+        "rule": "was/were: Einzahl → was"
+      },
+      {
+        "original": "to long",
+        "corrected": "too long",
+        "kind": "word_choice",
+        "explanation": "„too“ heißt „zu (sehr)“, „to“ heißt „nach/zu“.",
+        "rule": "too = zu sehr"
+      }
+    ],
+    "level_feedback": "Für Klasse 6 gut verständlich. Nächster Schritt: Vergangenheit sicher bilden und einen Satz mit „because“ verbinden."
+  },
+  "answer": "Bei „yesterday“ (gestern) ist die Sache vorbei, deshalb brauchst du die Vergangenheit, das simple past. „go“ ist ein unregelmäßiges Verb: Die Vergangenheit heißt nicht „goed“, sondern „went“. Also: „Yesterday I went to the cinema.“ Weitere Beispiele: I see → I saw, I eat → I ate. Tipp: Lern die unregelmäßigen Verben in kleinen Päckchen, jeden Tag fünf."
+}

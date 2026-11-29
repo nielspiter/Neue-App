@@ -12,6 +12,7 @@ struct FolderView: View {
     @AppStorage(Learner.countKey) private var learnerCount = 1
     @Query(sort: \Correction.createdAt, order: .reverse) private var corrections: [Correction]
     @State private var learnerFilter: Learner?
+    @State private var showCollection = ["collection", "sheet"].contains(ScreenshotSupport.open ?? "")
     let onScan: () -> Void
 
     private var shown: [Correction] {
@@ -154,9 +155,7 @@ struct ProgressScreen: View {
                         chart
                     }
                     if !shown.isEmpty {
-                        NavigationLink {
-                            MistakeCollectionView(corrections: shown)
-                        } label: {
+                        Button { showCollection = true } label: {
                             Card {
                                 HStack(spacing: 12) {
                                     Image(systemName: "tray.full.fill").font(.title2).foregroundStyle(theme.accent)
@@ -183,6 +182,7 @@ struct ProgressScreen: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.progress"))
+            .navigationDestination(isPresented: $showCollection) { MistakeCollectionView(corrections: shown) }
             .toolbar {
                 if learnerCount > 1 {
                     ToolbarItem(placement: .topBarTrailing) { LearnerFilterMenu(selection: $learnerFilter) }
