@@ -9,6 +9,9 @@
 4d-fragnach -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAsk YES -shotFocus answer
 4f-fuerskind -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
 4e-korrekturbogen -shotStage 2 -seedDemo YES -shotScan YES -shotOpen bogen
+4g-entschieden-richtig -shotStage 2 -seedDemo YES -shotScan YES -shotDecide correct -shotAudience child
+4h-entschieden-falsch -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotFocus tasks
+4i-unlesbar -shotStage 2 -seedDemo YES -shotScan YES -shotDecide unreadable
 5-mappe -shotStage 2 -seedDemo YES -startTab folder
 6-lernstand -shotStage 2 -seedDemo YES -startTab progress
 6b-fehlersammlung -shotStage 2 -seedDemo YES -startTab progress -shotOpen collection

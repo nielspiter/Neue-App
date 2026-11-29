@@ -405,3 +405,4 @@
 "goal.remind.denied" = "Notifications are off. You can allow them in the iPhone settings.";
 "goal.notify.title" = "Quick review";
 "goal.notify.body" = "Practised a week ago: %@. Five minutes to refresh?";
+"result.child.count.open" = "%d of %d tasks right, %d still to look at";

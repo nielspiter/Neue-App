@@ -91,6 +91,21 @@ enum ScreenshotSupport {
 
     static func demo() -> CorrectionAnalysis? { load("DemoRechnen") }
 
+    /// `-shotDecide correct|wrong|unreadable`: offene Stellen im Beispiel so entscheiden, als hätte ein Erwachsener
+    /// aufs Blatt geschaut. Belegbilder für den Abnahmetest (144 überall richtig, 124 überall falsch, unlesbar gesperrt).
+    static func decided(_ data: Data?) -> Data? {
+        guard let data, let mode = UserDefaults.standard.string(forKey: "shotDecide"),
+              var analysis = try? JSONDecoder().decode(CorrectionAnalysis.self, from: data) else { return data }
+        for index in analysis.tasksToCheck {
+            switch mode {
+            case "correct": analysis.tasks[index].decide(correct: true)
+            case "wrong": analysis.tasks[index].decide(correct: false)
+            default: analysis.tasks[index].markUnreadable()
+            }
+        }
+        return (try? JSONEncoder().encode(analysis)) ?? data
+    }
+
     private static var isShotScan: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
 
     /// Bei `-shotScan` das passende Heftfoto statt der Farbfläche des Kerns zeigen.
@@ -139,6 +154,8 @@ enum ScreenshotSupport {
         let text = load("DemoText")
         for sample in samples {
             var analysis = sample.0 == .english ? (text ?? demo) : demo
+            // Ältere Arbeiten hat ein Erwachsener schon geprüft; nur die heutige hat noch eine offene Stelle.
+            if sample.2 > 0 { for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: true) } }
             analysis.subject = sample.0.rawValue
             analysis.topic = sample.1
             let correction = Correction(analysis: analysis, photo: samplePhoto(for: sample.0), learner: .hare)

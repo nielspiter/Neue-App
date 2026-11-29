@@ -280,7 +280,10 @@ struct CorrectionResultView: View {
     private var childSummary: some View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 14) {
-                Text(T("result.child.count", analysis.correctCount, analysis.tasks.count - analysis.openCount))
+                // Gleiche Grundmenge wie überall (alle Aufgaben); Offenes wird genannt, nicht abgezogen.
+                Text(analysis.openCount > 0
+                     ? T("result.child.count.open", analysis.correctCount, analysis.tasks.count, analysis.openCount)
+                     : T("result.child.count", analysis.correctCount, analysis.tasks.count))
                     .font(theme.heading(.title2))
                 FlowLayout(spacing: 6) {
                     // Sterne nur für entschiedene Aufgaben; Offenes schauen wir gemeinsam noch einmal an.
