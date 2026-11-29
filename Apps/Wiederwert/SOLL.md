@@ -91,6 +91,36 @@ Gesamturteil: Der Stapel und die Angebots-Prüfung wirken jetzt hochwertig und n
 2. Der schnelle Weg ist weiter nicht am Gerät bewiesen: 3 Tipper nur laut Code, Übergabe an Vinted und Kleinanzeigen am iPhone ungeprüft. Mit der TestFlight-Fassung lässt sich das jetzt klären.
 3. Beispiel und Feinschliff: Ergebnis weiter mit lila Fläche statt Foto; das Beispiel widerspricht sich („Marke oder Größe fehlt“, zugleich „Größe M“ und „100 % Wolle“ ohne sichtbares Etikett); Kachel „Offene Inseratspreise“ abgeschnitten; Knopf in „Angebot prüfen“ bricht auf zwei Zeilen um; Rechtsabsatz als Aufzählungspunkt in der Begrüßung; Bezahlseite mit Dollar-Preis und abgeschnittener Zeile (Foto von 00:34 UTC).
 
+### Vierte Runde (2026-11-29, 05:00 UTC, Sammelzweig `f09124a` mit `9fb1aed`; App-Code `e4ac971` von 04:10 UTC, 13 Fotos von 03:18 bis 04:24 UTC)
+
+**Geprüfte Punktzahl (F3.2): 80,8 von 100** (dritte Runde 77,4) · Teil A 33,3 (35 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,5 (26 von 32). Diese Zahl gilt. Sie gibt nichts frei.
+
+Getrennt ausgewiesen: **Produkt** 29 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16; Testmodell) 6 von 8, unverändert. Der Güte-Teil von Nr. 24 ruht nach Messlatte Nr. 36. Die Änderung am Rezept von 03:13 UTC (Herkunft des Preises) ist reine Rechnung und durch die kostenlosen Proxy-Tests gedeckt (`proxy/test/resale.test.ts`); ein neuer Foto-Lauf ist dafür nicht nötig.
+
+**Die zehn Punkte aus dem zweiten Astra-Urteil, am Bild geprüft**
+
+| Nr. | Punkt | Am Bild |
+| --- | --- | --- |
+| 1 | Herkunft des Preises je Ergebnis | **belegt** für den Fall „Schätzung der KI, keine feste Tabelle, nicht an echten Verkäufen geprüft“ (`4-ergebnis`). Der Fall „aus Tabelle“ ist auf keinem Foto, nur im Proxy-Test |
+| 2 | Tabelle an echten Verkäufen prüfen | **nicht gemacht.** Wichtigste Lücke |
+| 3 | Übergabe bis zum ausgefüllten Entwurf | **teilweise:** Im Simulator erreicht, Teilen-Menü mit Text und Bild (Zweig 3eas0q `ac2e7b0`). Am iPhone mit Vinted nicht belegt |
+| 4 | Dieselbe Prüfung vor jedem Export | **teilweise:** „Tippe jede Angabe an, erst dann lässt sich kopieren“, Belege je Angabe, „Kein Etikett gelesen, Material wird nicht genannt“ (`4-ergebnis-ohne-preis`). Der Knopf „An Vinted übergeben“ sieht bei leeren Kreisen weiter aktiv aus |
+| 5 | Beispiel mit echtem Foto, Urteil oben, Spanne als Hauptwert | **belegt:** echtes Foto, „Ja, einzeln einstellen“, „22–40 €“ groß. Fotostudio vorher/nachher ist auf keinem Foto |
+| 6 | Einstieg kürzen, lesbare Zustimmung | **belegt** bis auf einen Rest: „Überspringen“, „Mehrere möglich“, „Erfassen“ unter der Kamera, Zustimmung lesbar mit „Nicht jetzt“. Die Begrüßung hat weiter den langen Datenabsatz |
+| 7 | „Dir bleiben“ als Rechnung | **nicht belegt:** auf keinem Foto |
+| 8 | Bezahlseite mit beiden Tarifen | **belegt:** Jahr und Monat in Euro vor dem Knopf, Abbuchungstag, „Beispielpreise, nur für Bildschirmfotos“ |
+| 9 | Letzte Verkäufe „geschätzt → erzielt“ | **belegt** (`5-einnahmen`) |
+| 10 | Angebotsprüfung vorsichtiger | **belegt:** „5 € über unserer Schätzung“, „Vorschlag fürs Gegenangebot“, kopierbare Frage, „Prüfung merken“. Rest: rotes Kreuz und „Bei Weiterverkauf −15 €“ sind für Privatleute weiter zu hart |
+
+Ergebnis: 6 belegt, 2 teilweise, 2 offen.
+
+**Zu Abschnitt G des Astra-Urteils (vier Widersprüche):** Ich übernehme alle vier. (1) Die Herkunft muss je Ergebnis stimmen, das ist jetzt so gebaut. (2) Der Stapel ist der stärkste Bildschirm, nicht die Angebots-Prüfung; ein Urteil „zu teuer“ trägt eine ungeeichte Schätzung nicht. (3) Maßgeblich ist immer das aktuelle Bild. (4) 84 % Abdeckung der Vorlagen ist kein Maß für Güte; die Punktzahl beschreibt Fortschritt, keine Freigabe.
+
+**Was jetzt am meisten fehlt**
+1. Preis gegen echte Verkäufe: 10 Modeteile und 10 andere Dinge mit nachgeschlagenen verkauften Artikeln (kostet nichts außer Suche). Ohne das bleibt A12 „teilweise“ und der Zielwert im Soll offen.
+2. Übergabe am echten iPhone mit Vinted und Kleinanzeigen (Test durch den Inhaber über TestFlight), dazu das zweite Teil vom Stapel.
+3. Fotos: „Dir bleiben“-Rechnung, Preis aus Tabelle, Fotostudio vorher/nachher. Im Modus ohne Preis steht weiter „dann wird der Preis genauer“.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
