@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:PMG-1 fire engine based on GAZ-AA.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:PMG-1_fire_engine_based_on_GAZ-AA.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/PMG-1_fire_engine_based_on_GAZ-AA.jpg/1280px-PMG-1_fire_engine_based_on_GAZ-AA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "subject_kind": "vehicle",
+  "name": "Feuerwehrwagen",
+  "display_name": "ein Feuerwehrwagen",
+  "category": "vehicles",
+  "confidence": "sure",
+  "look_closer": "",
+  "alternative": "",
+  "explanation": [
+   "Das ist ein alter Feuerwehrwagen.",
+   "Er wurde früher zum Löschen von Bränden benutzt.",
+   "Hier siehst du viele Leitern und Geräte darauf."
+  ],
+  "fun_fact": "Frühe Feuerwehrwagen hatten oft noch Platz für viele Werkzeuge.",
+  "traits": [
+   "red",
+   "has_wheels",
+   "made_of_metal",
+   "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+   {
+    "question": "Was ist das?",
+    "options": [
+     "Feuerwehrwagen",
+     "Fahrrad",
+     "Boot"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Welche Farbe hat er?",
+    "options": [
+     "Rot",
+     "Grün",
+     "Gelb"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wozu diente er?",
+    "options": [
+     "Zum Löschen von Bränden",
+     "Zum Fliegen",
+     "Zum Angeln"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche heute noch ein rotes Fahrzeug.",
+  "parent_tip": "Fragen Sie gemeinsam: Welche Werkzeuge könntest du auf einem alten Feuerwehrwagen entdecken?",
+  "refusal": ""
+ }
+}

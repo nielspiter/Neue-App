@@ -293,6 +293,12 @@ struct LivePriceRow: View {
                         .font(theme.font(.subheadline, weight: .semibold))
                     Text(T("live.source", quote.source, quote.fetchedAt.formatted(.relative(presentation: .named))))
                         .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    if let link = quote.link {
+                        Link(destination: link) {
+                            Label(T("live.proof", quote.source), systemImage: "arrow.up.right.square")
+                        }
+                        .font(theme.font(.caption, weight: .semibold))
+                    }
                 } else {
                     Text(isSupported ? T("live.none") : T("live.unsupported")).font(theme.font(.subheadline, weight: .semibold))
                     Text(T("live.estimateOnly")).font(theme.font(.caption)).foregroundStyle(.secondary)
@@ -309,6 +315,48 @@ struct LivePriceRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Weitere Karten auf demselben Foto: je Karte „einzeln / Paket / behalten“ und die Summe der Seite.
+struct OtherCardsCard: View {
+    @Environment(\.theme) private var theme
+    let others: [OtherCard]
+    let mainValue: Double
+    let currency: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(T("pile.title", others.count))
+            ForEach(others, id: \.self) { card in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(card.label).font(theme.font(.subheadline, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(Valuation.pileAdvice(card.typical).title)
+                            .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 6)
+                    Text(card.typical > 0 ? T("pile.value", Money.format(card.typical, currency: currency, cents: card.typical < 10)) : T("pile.unknown"))
+                        .font(theme.font(.subheadline)).monospacedDigit()
+                }
+                Divider()
+            }
+            HStack {
+                Text(T("pile.total")).font(theme.font(.subheadline, weight: .bold))
+                Spacer()
+                let total = Valuation.pageTotal(main: mainValue, others: others)
+                Text(T("pile.value", Money.format(total, currency: currency, cents: total < 10)))
+                    .font(theme.font(.headline)).monospacedDigit()
+            }
+            Label(T("pile.hint"), systemImage: "info.circle")
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            SourceNote(.estimated)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
     }
 }
 

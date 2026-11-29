@@ -9,6 +9,8 @@ struct SpacesView: View {
     let onScan: () -> Void
     let onStart: (Space) -> Void
     let onAfter: (Space) -> Void
+    /// Nur für Bildschirmfotos: direkt geöffneter Raum.
+    @State private var shotSpace: Space?
 
     var body: some View {
         NavigationStack {
@@ -32,6 +34,15 @@ struct SpacesView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.spaces"))
+            .navigationDestination(item: $shotSpace) { space in
+                SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter,
+                                startSection: UserDefaults.standard.bool(forKey: "shotPiles") ? 1 : 0)
+            }
+            .task {
+                guard let which = UserDefaults.standard.string(forKey: "shotSpace"), shotSpace == nil else { return }
+                try? await Task.sleep(for: .milliseconds(300))
+                shotSpace = spaces.first { which == "done" ? $0.isFinished : !$0.isFinished }
+            }
         }
     }
 
@@ -64,6 +75,8 @@ struct SpaceDetailView: View {
     @Bindable var space: Space
     let onStart: (Space) -> Void
     let onAfter: (Space) -> Void
+    /// Nur für Bildschirmfotos: 1 = gleich die Stapel zeigen.
+    var startSection = 0
 
     @State private var section = 0
     @State private var confirmDelete = false
@@ -117,6 +130,7 @@ struct SpaceDetailView: View {
         .screenBackground()
         .navigationTitle(space.name)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { if startSection != 0 { section = startSection } }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 // Export ist immer frei: Liste der vier Stapel als Text (z. B. für die Spenden-Abgabe).
@@ -230,6 +244,10 @@ struct SpaceDetailView: View {
             }
         }
         .contextMenu {
+            if !task.isDone {
+                Button { move(task, toFront: true) } label: { Label(T("task.first"), systemImage: "arrow.up.to.line") }
+                Button { move(task, toFront: false) } label: { Label(T("task.later"), systemImage: "arrow.down.to.line") }
+            }
             Button(role: .destructive) { remove(task) } label: { Label(T("task.remove"), systemImage: "trash") }
         }
     }
@@ -254,6 +272,15 @@ struct SpaceDetailView: View {
         guard let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
         tasks[index].isDone.toggle()
         space.tasks = tasks
+        save()
+    }
+
+    /// Reihenfolge frei wählen: „Als Nächstes“ oder „Später“.
+    private func move(_ task: PlanTask, toFront: Bool) {
+        var tasks = space.tasks.filter { $0.id != task.id }
+        if toFront { tasks.insert(task, at: 0) } else { tasks.append(task) }
+        space.tasks = tasks
+        Haptics.tick()
         save()
     }
 

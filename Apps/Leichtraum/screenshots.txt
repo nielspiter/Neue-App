@@ -6,6 +6,8 @@
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4-raeume -shotStage 2 -seedDemo YES -startTab spaces
+4-stapel -shotStage 2 -seedDemo YES -startTab spaces -shotSpace open -shotPiles YES
+4-vorher-nachher -shotStage 2 -seedDemo YES -startTab spaces -shotSpace done
 5-block -shotStage 2 -seedDemo YES -shotTimer YES
 5-erfolge -shotStage 2 -seedDemo YES -startTab progress
 6-profil -shotStage 2 -seedDemo YES -startTab profile

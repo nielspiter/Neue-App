@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Fly Agaric mushroom 04.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fly_Agaric_mushroom_04.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Fly_Agaric_mushroom_04.jpg/1280px-Fly_Agaric_mushroom_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "subject_kind": "fungus",
+  "name": "Fliegenpilz",
+  "display_name": "ein Fliegenpilz",
+  "category": "nature",
+  "confidence": "sure",
+  "look_closer": "",
+  "alternative": "",
+  "explanation": [
+   "Das ist ein Pilz mit rotem Hut.",
+   "Er wächst im Wald auf dem Boden.",
+   "Die weißen Punkte oben sind gut zu sehen."
+  ],
+  "fun_fact": "Fliegenpilze fallen mit ihren roten Hüten sehr auf.",
+  "traits": [
+   "red",
+   "hard",
+   "alive",
+   "outdoors"
+  ],
+  "safety": "dont_eat",
+  "safety_note": "Nicht anfassen oder essen. Nur anschauen.",
+  "quiz": [
+   {
+    "question": "Was ist das?",
+    "options": [
+     "Pilz",
+     "Blume",
+     "Stein"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Welche Farbe hat der Hut?",
+    "options": [
+     "Rot",
+     "Blau",
+     "Gelb"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wo wächst er?",
+    "options": [
+     "Im Wald",
+     "Im Himmel",
+     "Im Wasser"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche heute noch etwas mit Punkten.",
+  "parent_tip": "Fragen Sie gemeinsam: Warum sollte man Wildpilze nie essen?",
+  "refusal": ""
+ }
+}

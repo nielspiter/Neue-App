@@ -150,3 +150,68 @@ Reihenfolge nach Wirkung:
    als Hinweis, und ein Satz, was sich verändert hat.
 4. **Vom Befund zur Trainingswoche:** Schwerpunkte folgen aus dem Foto und lassen sich abhaken.
 5. **Schutz:** ab 18, Hilfe-Karte, kein Abnehm-Rat bei niedrigen Werten, Fotos nur auf dem iPhone.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. GainFrame** (US 4,8 / 79, geschrieben 4,6; Store-Text deutsch) | **Hauptvorlage:** Check-in, Auswertung, Verlauf | Dieselbe Aufgabe wie wir und die einzige KI-Körper-App mit guten geschriebenen Noten. Zeigt das ganze Drumherum: Wochen-Rhythmus, Vergleich, Gewicht mit Etappen, Rückblick |
+| **2. Progress** (US 4,6 / 9.396, geschrieben 4,1) | Maße, Ziele, Sicherung | Größte und bestbewertete App ohne KI: Körpermaße, Ziel-Übersicht, Abzeichen, Fotos bleiben in der App, Sicherung |
+| **3. Body tracker** (US 4,4 / 635) | Foto-Werkzeug | Bestes Aufnahme-Werkzeug: letztes Foto durchscheinend im Kamerabild, Selbstauslöser, zwei Fotos nachträglich angleichen |
+
+### Ablauf der Hauptvorlage GainFrame: „Wöchentlicher Check-in“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | Oben Wochenleiste mit den Tagen, Check-in-Tage grün. Karte **„Checked in today, 2 / 3 this week“** mit Balken. Hinweis-Karte „Precision BF% available: Front + Side, ready to analyze“. Karte **„Throwback: 3 Months Ago“** mit Dann und Jetzt. „Latest check-in“ mit Foto, Datum, Posen, Gewicht, Körperfett und Wert im Ring (71). Unten Gewicht und Körperfett als Zeile | Plus (1 Tipper) | F |
+| 2. Aufnahme | Geführte Pose-Vorlagen; auch Fotos aus der Mediathek | Pose, Auslöser (2 bis 4 Tipper) | S; Bildschirm nicht gezeigt |
+| 3. Tages-Ergebnis „Day“ | Oben „Unlock Deep Insights“. Marke „Impressive“, große Zahl 68, daneben Körperfett 17,0 % und Gewicht 239,0, ein Satz in Worten („Strong shoulder width …“). „Breakdown“ mit vier Teilwerten. „Trajectory: Recomp On Track“ mit einem Satz und kleiner Kurve | lesen, scrollen | F |
+| 4. Vergleich | Zwei Fotos nebeneinander mit Datum, Gewicht und Veränderung („−24 %“). Marke „Scored as Lose Weight“. Zwei Ringe Vorher 48, Nachher 79, dazwischen „+31“. Reiter Overview, Muscles, Plan. „Progress Summary“ als Text, „Body Metrics“ | zwei Check-ins wählen (2 Tipper) | F |
+| 5. Muskeln | Körper-Figur vorn und hinten, Vorher und Nachher eingefärbt mit Skala „Needs work … Elite“; darunter Netz-Diagramm je Muskelgruppe | Reiter (1 Tipper) | F |
+| 6. Gewicht | Große Zahl, Abstand zum Start, **Strecke Start bis Ziel mit Etappen** („Next: 2,7 lbs to Milestone 2“), „Edit Goal“, Kurve mit Zeiträumen 30 Tage bis alles, Ziel-Linie | Plus für neues Gewicht | F |
+| 7. Serie | „Check-in Streak“: Wochen-Zahl groß, **„This week is locked in“**, Wochentage, heutiger Eintrag mit Ändern und Löschen, Übersicht bestes, dieser Monat, gesamt | – | F |
+
+**Tipper je Check-in:** etwa 4 bis 6. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Wochen-Rhythmus** | GainFrame | Ziel je Woche (z. B. 3), Wochen-Serie statt Tages-Serie; „Woche gesichert“ | F |
+| **Verlauf als Zeitleiste** | GainFrame | alle Check-ins über Wochen und Monate | S |
+| **Vergleich zweier Tage** | GainFrame | frei wählbar, mit erkannter Veränderung | S, F |
+| **Rückblick von selbst** | GainFrame | „vor 3 Monaten“ erscheint auf dem Start | F |
+| **Gewicht mit Ziel und Etappen** | GainFrame | Start, Etappen, Ziel; Kurve; Ziel ändern | F |
+| **Wochen- und Monats-Zusammenfassung** | GainFrame | fertige Rückblicke | S |
+| **Fragen zu den eigenen Zahlen** | GainFrame | Gespräch auf Basis der echten Werte, Ton wählbar | S |
+| **Teilbare Karte** | GainFrame | Fortschritt als Bild | S |
+| **Health, Trainings-App** | GainFrame | Gewicht und Training übernehmen | S |
+| **Körpermaße** | Progress | Maße über die Zeit, Einheiten wählbar | S |
+| **Ziel-Übersicht** | Progress | „wie weit gekommen, wie weit noch“ | S |
+| **Abzeichen** | Progress | für Ausdauer und Etappen | S |
+| **Fotos nur in der App** | Progress | nicht in der Fotos-App, Sicherung, Zusatz-Sperre | S |
+| **Durchscheinendes letztes Foto, Selbstauslöser, Angleichen** | Body tracker | gleiche Haltung, gleiche Größe | S (aus der Tabelle oben) |
+| **Aussehen wählbar** | Progress | sieben Farben, hell oder dunkel | V |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- GainFrame: Kommazahl fürs Körperfett und „so siehst du in 12 Wochen aus“ (erzeugtes Zukunftsbild) sind unhaltbare Aussagen; „Unlock Deep Insights“ mitten im Ergebnis.
+- Progress: Fotos erst nach dem Kauf; fürs Abnehmen gebaut.
+- Body tracker: Verlauf nach Update verloren (B).
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Start mit Wochen-Leiste, Wochen-Ziel und letztem Check-in**; Rückblick „vor 3 Monaten“ von selbst.
+2. **Tages-Ergebnis:** ein Wert in Worten und Spanne, ein Satz, Teilwerte, Richtung („auf Kurs“).
+3. **Vergleich nebeneinander** und **Figur mit eingefärbten Muskelgruppen**.
+4. **Gewicht mit Start, Etappen, Ziel und Kurve.**
+5. **Körpermaße, Abzeichen, Wochen- und Monats-Rückblick.**
+6. **Aufnahme mit durchscheinendem letztem Foto und Selbstauslöser.**
+7. **Fotos nur in der App, Sperre, Sicherung.**
+8. Eigenes obendrauf: erstes Ergebnis gratis, Spanne statt Kommazahl, keine Zukunftsbilder.

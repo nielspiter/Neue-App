@@ -37,7 +37,7 @@ struct ShieldView: View {
                     if profile.severity == .severe { emergencyCard }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, 110) // Platz für die schwebende Menüleiste
             }
             .screenBackground()
             .navigationTitle(T("home.title"))
