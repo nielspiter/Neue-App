@@ -26,7 +26,9 @@ struct PlanRevealView: View {
         .screenBackground()
         .task {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
-            try? await Task.sleep(nanoseconds: 2_400_000_000)
+            // Bildschirmfotos (`-shotStage`) ohne künstliche Wartezeit, sonst erwischt die Aufnahme den Lade-Moment.
+            let isShot = UserDefaults.standard.object(forKey: "shotStage") != nil
+            try? await Task.sleep(nanoseconds: isShot ? 200_000_000 : 2_400_000_000)
             withAnimation(.spring(response: 0.6, dampingFraction: 0.85)) { building = false }
             Haptics.success()
         }

@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import Charts
 import PhotoCore
+import PhotoCoreHealth
 
 /// Fortschritt: Gewichtskurve, Fahrplan zum Zielgewicht, Kennzahlen, Abzeichen.
 struct ProgressScreen: View {
@@ -229,6 +230,9 @@ struct WeightEntrySheet: View {
 
     @State private var kg: Double
     @State private var date = Date()
+    /// Ergebnis des Health-Abrufs: Stand des übernommenen Werts oder ein Hinweis, dass nichts kam.
+    @State private var healthNote: String?
+    @State private var readingHealth = false
 
     init(initial: Double) {
         _kg = State(initialValue: (initial * 2).rounded() / 2)
@@ -250,6 +254,7 @@ struct WeightEntrySheet: View {
                     stepper("plus", 0.1)
                 }
                 DatePicker(T("weight.date"), selection: $date, in: ...Date(), displayedComponents: .date)
+                if HealthReader.isAvailable { healthButton }
                 Text(T("weight.hint")).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Spacer()
                 Button(T("common.save")) {
@@ -269,6 +274,37 @@ struct WeightEntrySheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    /// Letztes Gewicht aus Apple Health übernehmen (nur lesen, nur auf Tippen). Der Wert landet wie ein
+    /// selbst eingetragener nur im Verlauf auf dem iPhone und wird nirgends hin gesendet.
+    private var healthButton: some View {
+        VStack(spacing: 6) {
+            Button {
+                Task { await readFromHealth() }
+            } label: {
+                Label(T("weight.health"), systemImage: "heart.text.square")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(readingHealth)
+            if let healthNote {
+                Text(healthNote).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private func readFromHealth() async {
+        readingHealth = true
+        defer { readingHealth = false }
+        guard let reading = await HealthReader.latestBodyMass(), (35...200).contains(reading.value) else {
+            healthNote = T("weight.health.none")
+            return
+        }
+        withAnimation(.snappy) { kg = (reading.value * 10).rounded() / 10 }
+        date = min(reading.date, Date())
+        healthNote = T("weight.health.taken", reading.date.formatted(date: .abbreviated, time: .omitted))
+        Haptics.success()
     }
 
     private func stepper(_ symbol: String, _ delta: Double) -> some View {

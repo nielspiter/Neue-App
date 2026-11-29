@@ -18,7 +18,11 @@ Stand 2026-11-29, am gebauten Stand 2ab76a46 (hebc7k) gegen den Code geprüft, s
 | Heute noch offene kcal und Eiweiß (gerundet) | nur für den Tipp, nicht für die Schätzung | bei jeder Auswertung | wie oben |
 | Suchbegriff (z. B. „Skyr“) oder Strichcode-Nummer, das Land als Filter (z. B. „en:germany“), dazu die App-Kennung „GainPlate/1.0 (iOS)“ | Nährwerte von der Packung nachschlagen | nur wenn der Nutzer im Blatt „Schnell eintragen“ sucht oder einen Strichcode scannt; kein Foto, keine Kennung des Geräts | direkt an Open Food Facts (gemeinnützige offene Datenbank, Frankreich); die Kamera liest den Strichcode auf dem iPhone |
 
-Nicht gesendet: Gewicht, Körpermaße, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
+Nicht gesendet: Gewicht, Körpermaße, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste.
+
+Bleibt auf dem Gerät (neu 29.11.):
+- **Gewicht aus Apple Health** (`PhotoCoreHealth`, `HealthReader.latestBodyMass`): nur lesen, nur Körpergewicht, nur wenn der Nutzer im Blatt „Gewicht eintragen“ auf „Aus Apple Health übernehmen“ tippt. Der Wert landet als normaler `WeightEntry` im Verlauf auf dem iPhone und geht nie an Vermittler oder KI (die Auswertung sendet kein Gewicht, siehe oben). Nichts wird in Health geschrieben. Text `NSHealthShareUsageDescription` in `project.yml` und `InfoPlist.strings`.
+- **Widget „Noch x kcal“** (`Shared/WidgetValues.swift`, Ziel `GainPlateWidget`): Die App legt gerundet kcal-Ziel, heute gegessen (mit Spanne) und Eiweiß in der App-Gruppe `group.com.nielspiter.gainplate` ab (`PhotoCoreShared`); nur App und Widget lesen sie. Das Widget hat keinen Netzzugriff. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
 
 ### Prüfung am gebauten Stand (29.11., Code hebc7k 2ab76a46, ohne KI-Lauf)
 
@@ -33,6 +37,8 @@ Jede Stelle, an der Daten das iPhone verlassen, mit Fundstelle:
 | Zwischenspeicher | `ResultCache`: gleiches Foto und gleiche Angaben → Ergebnis vom iPhone, nichts wird gesendet | bleibt auf dem Gerät | — |
 | Open Food Facts | `FoodDatabase.swift` `fetch`: GET mit User-Agent „GainPlate/1.0 (iOS)“, Suchbegriff bzw. Strichcode, Land als Filter (`tag_0`, z. B. „en:germany“), Sprache nur für die Namensauswahl auf dem iPhone | kein Foto, keine Geräte-Kennung | ja (Land als Filter heute ergänzt) |
 | Sonst | keine weiteren Netzaufrufe in `Apps/GainPlate/Sources` (Suche nach `URLSession`, `URLRequest`); Teilen und Export nur über das Teilen-Menü des iPhones, auf Wunsch des Nutzers | — | — |
+
+**Abfang-Test am gebauten Stand (29.11. abends):** `Tests/DataSheetTests.swift` fängt jede Anfrage im Simulator ab, bevor sie hinausgeht, und vergleicht sie Feld für Feld mit dieser Liste: Foto-Auswertung (1 Bild, nur `remaining_kcal`, `remaining_protein`, `description`, `user_correction`; Kopfzeilen nur Content-Type, X-App-Secret, X-Device-Id), Text-Schätzung (kein Bild, `input = text`), Suche und Strichcode (nur Open Food Facts, nur Suchbegriff/Nummer, Land, Felder, Kennung „GainPlate/1.0 (iOS)“, keine Geräte-Kennung, kein Inhalt). Beide Wege nutzen dieselbe Funktion `Recipe.analysisContext`, die kein Gewicht, Alter oder Ziel kennt. Ein Mitschnitt am echten iPhone bleibt für die Freigabe.
 
 Ergebnis: Zwei Lücken im Datenblatt geschlossen (Beschreibung zum Foto, App-Schlüssel); dazu das Land als Suchfilter. Kein Weg sendet Gewicht, Körpermaße, Alter, Ziel oder Tagebuch. Offen bis zur Freigabe: Mitschnitt am echten iPhone (Netzwerk-Protokoll) bestätigt die Liste.
 

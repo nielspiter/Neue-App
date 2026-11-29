@@ -47,6 +47,24 @@ enum Rules {
         return level
     }
 
+    /// Ein Satz, warum diese Stufe gilt: die Regel der App, die angeschlagen hat, sonst die Beschreibung der Stufe.
+    static func urgencyReason(_ analysis: MoldAnalysis, sensitive: Bool) -> String {
+        let level = urgency(analysis, sensitive: sensitive)
+        if analysis.areaCm2 >= proAreaCm2 && analysis.moldLikely && level == .actNow { return T("urg.reason.area") }
+        if sensitive && analysis.moldLikely && analysis.aiUrgency < .actSoon && level == .actSoon { return T("urg.reason.sensitive") }
+        if analysis.kind == .waterDamage && analysis.aiUrgency < .actSoon && level == .actSoon { return T("urg.reason.water") }
+        return level.detail
+    }
+
+    /// Löst den scheinbaren Widerspruch zwischen Stufe und Entwicklung in einem Satz auf (nil, wenn keiner besteht).
+    static func urgencyTrendNote(_ level: Urgency, trend: Growth.Trend) -> String? {
+        switch trend {
+        case .shrinking where level >= .actSoon: return T("urg.trend.shrinking")
+        case .growing where level == .observe: return T("urg.trend.growing")
+        default: return nil
+        }
+    }
+
     /// Wann wieder fotografieren (zwischen 2 und 30 Tagen).
     static func recheckDays(_ analysis: MoldAnalysis, sensitive: Bool) -> Int {
         let suggested = analysis.recheckDays > 0 ? analysis.recheckDays : 7
@@ -100,6 +118,8 @@ enum AreaText {
 enum Growth {
     enum Trend: Equatable {
         case unknown, growing, stable, shrinking, gone
+        /// Die beiden Flächen haben verschiedene Herkunft (eine geschätzt, eine nachgemessen): kein Vergleich.
+        case notComparable
 
         var title: String {
             switch self {
@@ -108,6 +128,7 @@ enum Growth {
             case .stable: return T("trend.stable")
             case .shrinking: return T("trend.shrinking")
             case .gone: return T("trend.gone")
+            case .notComparable: return T("trend.notComparable")
             }
         }
 
@@ -118,13 +139,16 @@ enum Growth {
             case .stable: return "equal.circle.fill"
             case .shrinking: return "arrow.down.right.circle.fill"
             case .gone: return "checkmark.circle.fill"
+            case .notComparable: return "arrow.left.arrow.right.circle"
             }
         }
     }
 
     /// Schätzungen aus Fotos schwanken: erst ab 20 % Unterschied gilt etwas als größer oder kleiner.
-    static func trend(previous: Double, latest: Double) -> Trend {
+    /// Wachsen oder Schrumpfen nur bei zwei Werten gleicher Herkunft (beide geschätzt oder beide nachgemessen, Messlatte Nr. 37).
+    static func trend(previous: Double, latest: Double, previousMeasured: Bool = false, latestMeasured: Bool = false) -> Trend {
         if latest <= 0 { return previous > 0 ? .gone : .unknown }
+        if previous > 0, previousMeasured != latestMeasured { return .notComparable }
         guard previous > 0 else { return .growing }
         let ratio = latest / previous
         if ratio >= 1.2 { return .growing }
@@ -133,8 +157,8 @@ enum Growth {
     }
 
     /// Veränderung in Prozent (gerundet), nil wenn kein Vergleich möglich.
-    static func percentChange(previous: Double, latest: Double) -> Int? {
-        guard previous > 0 else { return nil }
+    static func percentChange(previous: Double, latest: Double, previousMeasured: Bool = false, latestMeasured: Bool = false) -> Int? {
+        guard previous > 0, previousMeasured == latestMeasured else { return nil }
         return Int(((latest - previous) / previous * 100).rounded())
     }
 }

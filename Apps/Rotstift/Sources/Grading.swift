@@ -13,6 +13,10 @@ enum GradingScale: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { T("scale.\(rawValue)") }
+    /// Name mit Herkunft des Schlüssels: eigener Schlüssel der Schule oder üblicher Vorschlag mit Stand.
+    var titleWithSource: String {
+        title + " · " + (GradingScale.customLimits(for: self) != nil ? T("scale.source.custom") : T("scale.source.default"))
+    }
     /// Ob sich die Bestehensgrenze einstellen lässt.
     var hasPassMark: Bool { self != .points }
 

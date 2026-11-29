@@ -1,0 +1,11 @@
+/* Widget GainPlate */
+"widget.name" = "Noch bis zum Ziel";
+"widget.description" = "Zeigt, wie viele kcal dir heute noch fehlen.";
+"widget.setup" = "Öffne GainPlate und richte dein Tagesziel ein.";
+"widget.setup.short" = "GainPlate einrichten";
+"widget.inline" = "Noch %@ kcal";
+"widget.kcalLeft" = "kcal bis zum Ziel";
+"widget.span" = "geschätzt %1$@ bis %2$@";
+"widget.reached" = "Tagesziel erreicht";
+"widget.protein" = "Eiweiß: noch %@ g";
+"widget.protein.done" = "Eiweiß geschafft";

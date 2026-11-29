@@ -168,6 +168,9 @@
 "weight.add" = "Gewicht eintragen";
 "weight.date" = "Datum";
 "weight.hint" = "Am besten morgens nach dem Aufstehen wiegen, einmal pro Woche reicht.";
+"weight.health" = "Aus Apple Health übernehmen";
+"weight.health.taken" = "Aus Apple Health übernommen, gemessen am %@. Bleibt nur in GainPlate auf diesem iPhone.";
+"weight.health.none" = "In Apple Health ist kein Gewicht zu finden, oder der Zugriff ist nicht erlaubt. Erlauben kannst du ihn in der Health-App unter Teilen, Apps, GainPlate.";
 
 /* Profil */
 "profile.goals" = "Deine Ziele";
@@ -412,8 +415,8 @@
 "diary.missingSpan" = "Bis zum Ziel fehlen noch %1$@ bis %2$@ kcal.";
 "diary.eaten" = "Gegessen: etwa %1$@ bis %2$@ kcal (gezählt %3$@).";
 "week.dayTotal" = "%1$@ kcal · %2$@ g Eiweiß";
-"week.factor.smaller" = "Portionen etwas kleiner, damit der Tag zu deinem Ziel passt";
-"week.factor.bigger" = "Portionen etwas größer, damit der Tag zu deinem Ziel passt";
+"week.factor.smaller" = "Portionen etwas kleiner, damit der Tag nah an deinem Ziel von %@ kcal liegt";
+"week.factor.bigger" = "Portionen etwas größer, damit der Tag nah an deinem Ziel von %@ kcal liegt";
 "week.dishValues" = "%1$@ kcal · %2$@ g Eiweiß";
 "week.ingredients.hint" = "Zeigt die Zutaten mit Mengen";
 "week.swap" = "Anderes Gericht";
