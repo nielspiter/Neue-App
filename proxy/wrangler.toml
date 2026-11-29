@@ -14,6 +14,7 @@ OPENAI_MODEL_STRONG = ""
 # Modell je Rezept (JSON), z. B. '{"correction":"gpt-5.4"}'. Leer = alle Rezepte nutzen das Standard-Modell oben.
 # Ein stärkeres Modell kostet mehr pro Auswertung: nur nach Entscheidung des Inhabers eintragen.
 MODELS = ""
+# "on" lässt den Zufall der KI wieder zu (nur für Vergleichsmessungen).
 RANDOMNESS = ""
 # Not-Schalter: App-Kennungen, deren Auswertung pausiert ist, mit Komma getrennt ("*" = alle). Leer = alles läuft.
 DISABLED_APPS = ""
