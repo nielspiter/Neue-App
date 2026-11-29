@@ -29,6 +29,7 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            hidesScanButtonOn: ["table"],
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)

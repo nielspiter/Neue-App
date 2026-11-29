@@ -31,7 +31,7 @@ struct TableView: View {
                     tipCard
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 96)   // Platz für den schwebenden Kamera-Knopf
+                .padding(.bottom, 24)   // Kamera-Knopf ist hier ausgeblendet, die Hunger-Knöpfe starten die Kamera
             }
             .screenBackground()
             .navigationTitle(greeting)
