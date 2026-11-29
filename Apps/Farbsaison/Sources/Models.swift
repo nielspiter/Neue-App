@@ -275,6 +275,33 @@ enum ColorInsights {
         readings.lazy.compactMap(\.analysis).first
     }
 
+    /// Ein Satz zum Stand des gültigen Typs. Alle Folgeansichten (Farbpass, Export) nutzen genau diesen Satz,
+    /// damit ein unbestätigter Typ nirgends als sicher erscheint (Messlatte Nr. 37).
+    static func status(_ readings: [TypeReading]) -> String {
+        guard let current = readings.first else { return T("status.none") }
+        if current.isManual { return T("status.manual") }
+        let count = confirmations(readings, for: current.type)
+        let level = (currentCertainty(readings) ?? .low).title
+        return count >= 2 ? T("status.confirmed", count, level) : T("status.open", level)
+    }
+
+    /// Verlauf als Tabelle zum Teilen (Semikolon getrennt, ohne Fotos).
+    static func exportCSV(_ readings: [TypeReading]) -> String {
+        var lines = readings.first.map { ["\(T("export.valid")): \($0.type.title) (\(status(readings)))"] } ?? []
+        lines.append([T("export.date"), T("export.detected"), T("export.valid"), T("export.light"), T("export.certainty")].joined(separator: ";"))
+        for reading in readings {
+            let certainty = reading.analysis.map { (Certainty(rawValue: $0.confidence) ?? .low).title } ?? T("history.manual")
+            lines.append([
+                reading.date.formatted(date: .numeric, time: .omitted),
+                reading.isManual ? T("history.manual") : reading.detected.title,
+                reading.type.title,
+                reading.isManual ? "" : T("lighting.\(reading.lighting)"),
+                certainty
+            ].joined(separator: ";"))
+        }
+        return lines.joined(separator: "\n")
+    }
+
     /// Position auf einer Skala 0 bis 1 für die Merkmale.
     static func scale(_ value: String) -> Double {
         switch value {

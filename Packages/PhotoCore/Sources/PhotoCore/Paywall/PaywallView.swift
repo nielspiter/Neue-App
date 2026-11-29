@@ -117,27 +117,29 @@ public struct PaywallView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     switch theme.layout.paywall {
+                    // In allen Ausführungen stehen die Abos mit Preis direkt unter dem Kopf, also ohne Scrollen
+                    // sichtbar. Die Vorteile folgen darunter.
                     case .timeline:
                         hero
-                        benefitList
-                        if bestTrialDays > 0 { TrialTimeline(days: bestTrialDays) }
                         plans(sideBySide: false)
+                        if bestTrialDays > 0 { TrialTimeline(days: bestTrialDays) }
+                        benefitList
                     case .comparison:
                         hero
-                        comparisonTable
                         plans(sideBySide: false)
                         if bestTrialDays > 0 { trialNote }
+                        comparisonTable
                     case .spotlight:
                         // Kopf, Vorteile und Abo-Anordnung richten sich nach Knopfform und Menüleiste der App,
                         // damit Apps mit derselben Variante trotzdem verschieden aussehen.
                         spotlightTop
+                        plans(sideBySide: theme.layout.shell != .classic)
+                        if bestTrialDays > 0 { trialNote }
                         if theme.layout.shell == .floating {
                             Card { benefitList }
                         } else {
                             benefitTiles
                         }
-                        plans(sideBySide: theme.layout.shell != .classic)
-                        if bestTrialDays > 0 { trialNote }
                     case .calm:
                         // Preis, Abbuchungstag und „was gratis bleibt" stehen ohne Scrollen sichtbar oben.
                         calmTop
@@ -478,7 +480,7 @@ public struct PaywallView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-        } else if sideBySide {
+        } else if sideBySide && !dynamicTypeSize.isAccessibilitySize {
             HStack(alignment: .top, spacing: 10) {
                 ForEach(offers) { offer in
                     PlanTile(offer: offer, selected: offer.id == selected?.id) {
@@ -755,44 +757,63 @@ struct PlanRow: View {
     let selected: Bool
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private var isYearly: Bool { offer.isYearly }
     private var trialDays: Int { offer.trialDays }
+    /// Bei sehr großer Schrift steht der Preis unter dem Namen statt daneben, sonst bricht er Zeichen für Zeichen um.
+    private var stacksPrice: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
+            HStack(alignment: stacksPrice ? .top : .center, spacing: 14) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
                     .foregroundStyle(selected ? theme.accent : .secondary)
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 8) {
+                    if stacksPrice {
                         Text(offer.title).font(theme.font(.headline, weight: .semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        if let badge = offer.badge {
-                            Text(badge)
+                            .fixedSize(horizontal: false, vertical: true)
+                        badge
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
                                 .lineLimit(1)
-                                .fixedSize()
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(theme.onAccent)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(theme.actionFill, in: Capsule())
+                                .minimumScaleFactor(0.6)
+                                .layoutPriority(1)
+                            Text(offer.priceNote).font(.subheadline).foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                        }
+                    } else {
+                        HStack(spacing: 8) {
+                            Text(offer.title).font(theme.font(.headline, weight: .semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            badge
                         }
                     }
                     if trialDays > 0 {
                         Text(L("plan.trialNote", trialDays)).font(.subheadline).foregroundStyle(theme.accent)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else if let perWeek = offer.weeklyEquivalent {
                         Text(L("plan.perWeek", perWeek)).font(.subheadline).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else if let detail = offer.detail {
                         Text(detail).font(.subheadline).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
-                    Text(offer.priceNote).font(.caption).foregroundStyle(.secondary)
+                if !stacksPrice {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        Text(offer.priceNote).font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(1)
                 }
             }
             .foregroundStyle(.primary)
@@ -801,6 +822,19 @@ struct PlanRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    @ViewBuilder private var badge: some View {
+        if let badge = offer.badge {
+            Text(badge)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(theme.onAccent)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(theme.actionFill, in: Capsule())
+        }
     }
 }
 

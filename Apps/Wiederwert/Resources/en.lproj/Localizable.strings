@@ -359,3 +359,10 @@
 "bargain.ask.copy" = "Copy question";
 "result.closeUp.title" = "Only a detail is visible";
 "result.closeUp.body" = "Price and listing depend on the whole item. Take an overview photo and add the close-up as a second photo.";
+"q.welcome.ex1" = "Aran jumper by Carraig Donn";
+"q.welcome.ex1.d" = "Brand from the neck label, condition very good";
+"q.welcome.ex2" = "Estimated €22–40";
+"q.welcome.ex2.d" = "With a line on where the number comes from";
+"q.welcome.ex3" = "Listing ready for Vinted";
+"q.welcome.ex3.d" = "Title, text and photo, only with backed-up details";
+"price.approx" = "approx. %@";

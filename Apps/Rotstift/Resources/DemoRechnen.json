@@ -70,9 +70,9 @@
       "points_max": 1,
       "error_type": "calculation",
       "explanation_child": "12 · 12 ist 144. Rechne in zwei Schritten: 10 · 12 = 120 und 2 · 12 = 24, zusammen 144.",
-      "note_adult": "Teilprodukte falsch zusammengesetzt (120 + 4 statt 120 + 24).",
+      "note_adult": "Wenn 124 dasteht: Teilprodukte falsch zusammengesetzt (120 + 4 statt 120 + 24).",
       "certainty": "check",
-      "reading_note": "„124“: die 2 könnte auch eine 4 sein. Bitte am Blatt prüfen."
+      "reading_note": "124 oder 144? Die 2 könnte auch eine 4 sein"
     },
     {
       "number": "f",
@@ -95,8 +95,7 @@
     "Umkehraufgaben beim Teilen"
   ],
   "practice_focus": [
-    "Siebener-Reihe",
-    "Große Malaufgaben in Schritten (Zehner und Einer)"
+    "Siebener-Reihe"
   ],
   "practice": [
     {
@@ -105,18 +104,13 @@
       "answer": "42"
     },
     {
-      "question": "11 · 12 = ?",
-      "hint": "10 · 12 und 1 · 12 zusammenzählen.",
-      "answer": "132"
-    },
-    {
       "question": "7 · 9 = ?",
       "hint": "7 · 10 minus 7.",
       "answer": "63"
     }
   ],
-  "summary_child": "Vier von sechs Aufgaben richtig! Bei 7 · 8 und 12 · 12 hat sich ein Fehler eingeschlichen, das üben wir.",
-  "summary_adult": "Addition, Subtraktion und Division sicher. Unsicher: Siebener-Reihe und Malaufgaben über 10 · 10. Aufgabe e) bitte kurz prüfen, die Ziffer war nicht eindeutig.",
+  "summary_child": "Plus, Minus und Teilen kannst du schon. Schauen wir uns 7 · 8 an. Bei 12 · 12 schauen wir noch zusammen aufs Blatt.",
+  "summary_adult": "Addition, Subtraktion und Division sicher. Bei 7 · 8 hakt die Siebener-Reihe. Aufgabe e) ist offen: Die Ziffer ist nicht eindeutig (124 oder 144), bitte am Blatt prüfen.",
   "legibility": "good",
   "note": "",
   "work_type": "closed"
