@@ -83,10 +83,21 @@ struct RootView: View {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// `-openSheet cause|guide|letter|pdf`: in der geöffneten Stelle gleich dieses Blatt zeigen.
+    static var openSheet: String? { UserDefaults.standard.string(forKey: "openSheet") }
+    /// `-shotFocus compare`: in der Stelle zum Vergleich rollen.
+    static var focus: String? { UserDefaults.standard.string(forKey: "shotFocus") }
 
     nonisolated static func seedAnswersIfRequested() {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"), OnboardingStore.load().values.isEmpty else { return }
-        OnboardingStore.save(OnboardingAnswers(values: ["housing": "rent", "household": "kids"]))
+        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        // `-seedHousehold none`: ohne empfindliche Menschen, dann zeigt die App die Schritte zum Selbst-Entfernen.
+        // Die Fotos laufen nacheinander auf einer Installation; deshalb den Haushalt bei jedem Start setzen.
+        var answers = OnboardingStore.load()
+        let household = UserDefaults.standard.string(forKey: "seedHousehold") ?? "kids"
+        guard answers.values.isEmpty || answers["household"] != household else { return }
+        if answers["housing"] == nil { answers["housing"] = "rent" }
+        answers["household"] = household
+        OnboardingStore.save(answers)
     }
 
     static func demoAnalysis() -> MoldAnalysis? {
@@ -105,16 +116,19 @@ enum ScreenshotSupport {
 
         // 1. Schlafzimmer-Ecke: drei Fotos, wird kleiner, Ursachen-Check gemacht, Vermieter informiert.
         let corner = Spot(room: .bedroom, label: T("demo.spot1"), kind: .mold)
-        corner.createdAt = daysAgo(15)
+        corner.createdAt = daysAgo(21)
         corner.causeAnswers = ["outer_wall": .yes, "windows_wet": .yes, "laundry": .yes, "furniture": .yes,
                                "after_rain": .no, "water_above": .no, "summer_too": .no]
-        corner.landlordNotifiedAt = daysAgo(13)
+        corner.landlordNotifiedAt = daysAgo(19)
         corner.nextCheckAt = daysAgo(0)
         context.insert(corner)
-        for (days, area) in [(15, 900.0), (8, 820.0), (1, 560.0)] {
+        // Fotos im Wochenabstand, das nächste ist heute fällig (sieben Tage nach dem letzten).
+        for (index, (days, area)) in [(21, 900.0), (14, 820.0), (7, 560.0)].enumerated() {
             var analysis = demo
             analysis.areaCm2 = area
-            let check = SpotCheck(analysis: analysis, photo: DemoArt.wall(stain: area, seed: 1), date: daysAgo(days))
+            let photo = DemoPhoto.data(index == 2 ? ["demo-schimmel-ecke-2", "demo-scan"] : ["demo-scan"])
+                ?? DemoArt.wall(stain: area, seed: 1)
+            let check = SpotCheck(analysis: analysis, photo: photo, date: daysAgo(days))
             context.insert(check)
             check.spot = corner
         }
@@ -127,7 +141,7 @@ enum ScreenshotSupport {
         var jointAnalysis = demo
         jointAnalysis.finding.title = T("demo.spot2.title")
         jointAnalysis.areaCm2 = 120
-        let jointCheck = SpotCheck(analysis: jointAnalysis, photo: DemoArt.wall(stain: 120, seed: 2, tiles: true), date: daysAgo(7))
+        let jointCheck = SpotCheck(analysis: jointAnalysis, photo: DemoPhoto.data(["demo-schimmel-fuge"]) ?? DemoArt.wall(stain: 120, seed: 2, tiles: true), date: daysAgo(7))
         context.insert(jointCheck)
         jointCheck.spot = joint
 
@@ -165,7 +179,21 @@ enum ScreenshotSupport {
     }
 }
 
-/// Gezeichnete Beispielbilder (Wand mit Fleck) für Bildschirmfotos, damit keine echten Fotos nötig sind.
+/// Freie Beispielfotos aus Resources/DemoPhotos (Herkunft in LIZENZEN.md); das erste vorhandene zählt.
+enum DemoPhoto {
+    static func data(_ names: [String]) -> Data? {
+        for name in names {
+            for type in ["jpg", "jpeg"] {
+                if let url = Bundle.main.url(forResource: name, withExtension: type), let data = try? Data(contentsOf: url) {
+                    return data
+                }
+            }
+        }
+        return nil
+    }
+}
+
+/// Ersatz, solange kein freies Foto da ist: gezeichnete Beispielbilder (Wand mit Fleck) für Bildschirmfotos, damit keine echten Fotos nötig sind.
 enum DemoArt {
     static func wall(stain area: Double, seed: Int, tiles: Bool = false, ring: Bool = false) -> Data? {
         let size = CGSize(width: 600, height: 600)

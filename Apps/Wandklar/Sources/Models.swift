@@ -226,7 +226,9 @@ final class Spot {
     var trend: Growth.Trend {
         let points = timeline
         guard points.count >= 2 else { return .unknown }
-        return Growth.trend(previous: points[points.count - 2].areaCm2, latest: points[points.count - 1].areaCm2)
+        let before = points[points.count - 2], now = points[points.count - 1]
+        return Growth.trend(previous: before.areaCm2, latest: now.areaCm2,
+                            previousMeasured: before.isMeasured, latestMeasured: now.isMeasured)
     }
 
     var causeAnswers: [String: CauseCheck.Answer] {
@@ -270,6 +272,13 @@ final class SpotCheck {
     var analysis: MoldAnalysis? {
         analysisData.flatMap { try? JSONDecoder().decode(MoldAnalysis.self, from: $0) }
     }
+
+    /// Fläche mit dem Zollstock nachgemessen (sonst aus dem Foto geschätzt).
+    var isMeasured: Bool { analysis?.isMeasured ?? false }
+    /// Herkunft der Fläche in einem Wort: „nachgemessen“ oder „geschätzt“.
+    var areaSource: String { isMeasured ? T("area.source.self") : T("area.source.photo") }
+    /// Fläche mit Herkunft: geschätzt „etwa 900 cm²“, gemessen „900 cm²“.
+    var areaText: String { isMeasured ? AreaText.value(areaCm2) : T("area.approx", AreaText.value(areaCm2)) }
 }
 
 /// Ein Messwert vom Hygrometer (Luftfeuchte und Temperatur).

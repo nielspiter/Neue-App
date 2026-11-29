@@ -7,6 +7,8 @@ enum DefectPDF {
         var image: UIImage
         var date: Date
         var areaCm2: Double
+        /// Selbst nachgemessen (sonst aus dem Foto geschätzt).
+        var measured: Bool = false
     }
 
     static let senderNameKey = "wandklar.sender.name"
@@ -62,7 +64,10 @@ enum DefectPDF {
                 let x = margin + CGFloat(column) * (columnWidth + 16)
                 photo.image.draw(in: CGRect(x: x, y: y, width: columnWidth, height: imageHeight))
                 var caption = photo.date.formatted(date: .abbreviated, time: .shortened)
-                if photo.areaCm2 > 0 { caption += " · " + T("pdf.area", AreaText.value(photo.areaCm2)) }
+                if photo.areaCm2 > 0 {
+                    caption += " · " + (photo.measured ? T("pdf.area.measured", AreaText.value(photo.areaCm2))
+                                                       : T("pdf.area", AreaText.value(photo.areaCm2)))
+                }
                 (caption as NSString).draw(at: CGPoint(x: x, y: y + imageHeight + 4),
                                            withAttributes: [.font: UIFont.systemFont(ofSize: 9), .foregroundColor: UIColor.darkGray])
                 if column == 1 || index == photos.count - 1 { y += imageHeight + 26 }

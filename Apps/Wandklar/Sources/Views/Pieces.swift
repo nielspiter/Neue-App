@@ -37,34 +37,30 @@ struct ReportLabel: View {
     }
 }
 
-/// Drei Stufen nebeneinander, die aktuelle ist gefüllt.
-struct UrgencyScale: View {
+/// Dringlichkeit als eine Zeile: Stufe, Begründung und, falls nötig, ein Satz zur Entwicklung.
+struct UrgencyLine: View {
     @Environment(\.theme) private var theme
     let level: Urgency
+    let reason: String
+    var trendNote: String? = nil
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(Urgency.allCases, id: \.self) { step in
-                let active = step == level
-                VStack(alignment: .leading, spacing: 4) {
-                    Image(systemName: step.symbol).font(.system(size: 13, weight: .bold))
-                    Text(step.title)
-                        .font(theme.font(.caption, weight: active ? .bold : .regular))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(10)
-                .frame(maxWidth: .infinity, minHeight: 62, alignment: .topLeading)
-                .foregroundStyle(active ? Color.white : Color.secondary)
-                .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(active ? step.tint : Color.secondary.opacity(0.08))
-                )
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: level.symbol)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(level.tint))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(level.title).font(theme.font(.headline, weight: .bold)).foregroundStyle(level.tint)
+                Text(([reason] + (trendNote.map { [$0] } ?? [])).joined(separator: " "))
+                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("a11y.urgency", level.title))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -236,7 +232,7 @@ struct TrendTag: View {
         case .growing: return .red
         case .stable: return .orange
         case .shrinking, .gone: return .green
-        case .unknown: return .secondary
+        case .unknown, .notComparable: return .secondary
         }
     }
 
@@ -248,6 +244,22 @@ struct TrendTag: View {
 }
 
 /// Zeile einer Stelle in Listen.
+/// Raum klein darüber, die Stelle groß darunter (bis zu zwei Zeilen statt abgeschnitten).
+struct SpotTitle: View {
+    @Environment(\.theme) private var theme
+    let spot: Spot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Label(spot.room.title, systemImage: spot.room.symbol)
+                .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+            Text(spot.label.isEmpty ? spot.kind.title : spot.label)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 struct SpotRow: View {
     @Environment(\.theme) private var theme
     let spot: Spot
@@ -256,8 +268,7 @@ struct SpotRow: View {
         HStack(spacing: 12) {
             SpotThumb(photo: spot.latest?.photo, kind: spot.kind)
             VStack(alignment: .leading, spacing: 3) {
-                Text(spot.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
-                Text(spot.kind.title).font(theme.font(.caption)).foregroundStyle(.secondary)
+                SpotTitle(spot: spot)
                 HStack(spacing: 10) {
                     if spot.isResolved {
                         Label(T("spot.resolved"), systemImage: "checkmark.seal.fill")
