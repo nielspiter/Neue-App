@@ -701,12 +701,12 @@ struct PlanOffer: Identifiable {
         var result: [PlanOffer] = []
         if !config.yearlyID.isEmpty {
             result.append(PlanOffer(
-                id: config.yearlyID, title: L("plan.yearly"), price: money(29.99), period: L("period.year"),
-                weeklyEquivalent: money(29.99 / 52), trialDays: max(config.trialDays, 0), isYearly: true
+                id: config.yearlyID, title: L("plan.yearly"), price: money(config.sampleYearlyPrice), period: L("period.year"),
+                weeklyEquivalent: money(config.sampleYearlyPrice / 52), trialDays: max(config.trialDays, 0), isYearly: true
             ))
         }
         if let monthly = config.monthlyID {
-            result.append(PlanOffer(id: monthly, title: L("plan.monthly"), price: money(4.99), period: L("period.month"),
+            result.append(PlanOffer(id: monthly, title: L("plan.monthly"), price: money(config.sampleMonthlyPrice), period: L("period.month"),
                                     weeklyEquivalent: nil, trialDays: 0, isYearly: false))
         }
         var oneTime: [PlanOffer] = []

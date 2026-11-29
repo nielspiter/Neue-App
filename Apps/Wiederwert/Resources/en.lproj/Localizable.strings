@@ -237,7 +237,7 @@
 "stack.row.check" = "Confirm details";
 "stack.online" = "It is online";
 "stack.plan" = "Continue selling";
-"result.handover" = "Details correct – hand over to %@";
+"result.handover" = "List on %@";
 "result.next.only" = "Photograph next item";
 "shipping.unset" = "Don’t say";
 "shipping.ship" = "Shipping only";
@@ -284,3 +284,43 @@
 /* Share card */
 "sharecard.button" = "Share as card";
 "sharecard.price" = "AI estimate: %@";
+
+/* Week review */
+"week.title" = "Your last 7 days";
+"week.added" = "added";
+"week.listed" = "listed";
+"week.sold" = "sold";
+"week.earned" = "earned";
+"result.open.platform" = "Save photo and open %@";
+"common.done" = "Done";
+"tab.bargain" = "Check";
+"stack.total" = "Stack value (listing prices)";
+"paywall.free" = "Without a subscription, your stack, listings and sell plan for saved items stay free.";
+"bargain.scan.title" = "Photograph the offer";
+"bargain.scan" = "Photograph the offer";
+"bargain.hero.title" = "Is the offer worth it?";
+"bargain.hero.body" = "Photograph the item or a screenshot of the listing and type in the asking price. You see its second-hand value, a fair counter-offer and what would be left if you resold it.";
+"bargain.history" = "Recently checked";
+"bargain.result.title" = "Check offer";
+"bargain.value" = "Second-hand value: %@ (AI estimate)";
+"bargain.asking" = "Asking price";
+"bargain.asking.placeholder" = "e.g. 40";
+"bargain.offer" = "Fair counter-offer";
+"bargain.margin" = "Room when reselling";
+"bargain.ask.seller" = "Ask the seller about";
+"bargain.save" = "Remember check";
+"bargain.next" = "Check next offer";
+"bargain.none.body" = "No item that can be valued is visible. Photograph the whole item or listing.";
+"bargain.disclaimer" = "AI estimate from the photo, not an appraisal. Authenticity cannot be checked from a photo. Saved only on this iPhone.";
+"bargain.verdict.great" = "Good deal";
+"bargain.verdict.fair" = "Fair price";
+"bargain.verdict.pricey" = "On the pricey side";
+"bargain.verdict.tooHigh" = "Too expensive";
+"bargain.verdict.great.body" = "The price is below what such items fetch in a quick second-hand sale.";
+"bargain.verdict.fair.body" = "The price matches the usual second-hand price. A small counter-offer is usually still possible.";
+"bargain.verdict.pricey.body" = "The price is above the usual second-hand price. Possible with patience, but haggling pays off.";
+"bargain.verdict.tooHigh.body" = "Such items usually sell for clearly less second-hand. Make a counter-offer or keep looking.";
+"result.studio" = "Photo studio";
+"check.kind" = "Item";
+"listing.f.kind" = "Item: %@";
+"result.open.hint" = "The text is copied and the photo is at the top of Photos. Tap “Paste” in the app.";
