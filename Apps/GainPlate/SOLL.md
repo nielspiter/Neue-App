@@ -33,6 +33,16 @@ Die Zahl gibt nichts frei. Das Ergebnis im Foto ist ein Beispiel.
 2. Das Neue ist auf keinem Foto: Eintragen per Text, „Oft gegessen“, Mahlzeiten nach Tageszeit, Hilfe-Karte und Alterstor. Drei Fotos sind älter als der Code, das Ergebnis-Foto ist überdeckt. Der Text-Eintrag wirkt erst, wenn der Vermittler veröffentlicht ist.
 3. Versprechen und Bezahlseite: „Mit diesem Plan erreichst du 74,0 kg etwa im Mai 2027“ und „Dein Weg zu 74 kg“ lesen sich trotz Zusatz wie eine Zusage, auf ein Zehntel Kilo genau. Die Bezahlseite nennt „Kalorien und Eiweiß auf einen Blick“, „Fortschritt, Fahrplan und Abzeichen“ und „Tipps“ als Vorteile, obwohl nur die Zahl der Auswertungen begrenzt ist. Für den Inhaber bleibt die Rechtsfrage 18+ und Gesundheitsangaben.
 
+### Dritte Prüfung (2026-11-29, Sammelzweig mit `9c173bb`, App-Code `7cdbcd7` von 00:28 UTC, 8 Fotos von 00:41 UTC)
+
+**Geprüfte Punktzahl (F3.2): 77,0 von 100** (zweite Prüfung 71,1) · Teil A 29,5 (31 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 30,0 (24 von 32). Diese Zahl gilt; die Tabelle „Freigabe nach 3.2“ oben gilt weiter, mit den Änderungen hier.
+
+**Behoben und belegt:** Plan-Satz ist jetzt „eine Rechnung, keine Zusage“ (Foto). Bezahlseite nennt nur noch, was das Abo freischaltet (Foto). Eintragen per Text mit eigenem Hinweis, was hinausgeht (Foto `3c-ohne-foto`). Pillen brechen nicht mehr um, Stift-Knopf statt Plus. Ergebnis-Foto ohne Systemmeldung. Entwicklungs-Lauf am neuen Rezept (01:18 UTC): 18 von 20 in Ordnung, Fehlfotos 4 von 4 abgelehnt, kein Sperrfehler (A10 jetzt erfüllt).
+
+**Weiter offen**
+1. A9 bleibt offen: Das Werkzeug misst beim selben Foto weiter 45 % Abstand über alle Zahlen. Ob Kalorien und Eiweiß der Mahlzeit stabil sind, ist noch nicht getrennt gemessen. Teller mit bekanntem Wert fehlen, Freigabetest und Direktvergleich fehlen.
+2. Fotos: Das Ergebnis zeigt weiter eine orange Fläche statt Essen. Fragebogen und Profil sind von 19:40 UTC. Hilfe-Karte, Alterstor und „Oft gegessen“ habe ich auf keinem Foto gesehen. Das Blatt „Schnell eintragen“ ist durchscheinend, der Hintergrund schlägt unruhig durch.
+3. Für den Inhaber bleibt die Rechtsfrage 18+ und Gesundheitsangaben.
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
