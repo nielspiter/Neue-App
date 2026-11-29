@@ -141,6 +141,6 @@ An keiner App wird angehalten.
 | Entdeckerfuchs | Seek, BioSnap, ChatKids | ja | 88 % (Code, ungebaut) | offen | Direktvergleich Nr. 24, Familienfreigabe des Abos, Erkennen ohne Internet |
 | Bauchgefühl | Nevie u. a. | ja | 85 % | offen | Lebensmittel-Liste 89 statt 400, Nachfragen (Familien-Baustein), Beispiel-Fotos |
 | Ketoblick | Carb Manager, Stupid Simple Keto, CarbZen | ja | 100 % (alle 15 Zeilen gebaut) | offen | echte Essensfotos in Beispiel-Einträgen, Güte-Vergleich ruht (Nr. 36), Preis erst auf Bezahlseite (Kern) |
-| Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | 94 % (ungebaut) | offen | Bau und Fotos, Erinnerung als Mitteilung, Familienfreigabe des Abos |
+| Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | 94 % (14 von 16 gebaut, 2 teilweise) | offen | Erinnerung als iPhone-Mitteilung, Familienfreigabe des Abos (Apple), Testfoto Packungs-Vorderseite |
 | Stilfaden | Alta, Whering, Indyx (dazu Acloset, Fits) | ja | 93 % (ungebaut) | offen | Wochenplan, Beispiel-Einträge mit echten Fotos, Belege Nr. 24 |
 | Habgut, Kartenwert und Rest | siehe `docs/branche/funktionen/README.md` | Blatt liegt vor | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |
