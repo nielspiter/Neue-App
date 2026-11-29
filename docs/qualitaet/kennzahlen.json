@@ -1,19 +1,26 @@
 {
- "stand": "2026-11-28 22:10 UTC",
+ "stand": "2026-11-28 22:35 UTC",
  "apps": {
   "Bauchgefuehl": {
-   "gemessen": 1,
+   "gemessen": 7,
    "gesamt": 18,
-   "befunde": [],
+   "befunde": [
+    "Erkennungsrate Testfotos"
+   ],
    "werte": {
     "freigabe_sperrfehler": null,
     "freigabe_quote": null,
-    "erkennungsrate": null,
-    "wiederholbarkeit": null,
-    "fehlfoto_ablehnung": null,
-    "dauer_mittel_s": null,
-    "dauer_max_s": null,
-    "kosten_cent_mittel": null,
+    "erkennungsrate": 0.769,
+    "wiederholbarkeit": {
+     "same": 3,
+     "of": 3,
+     "max_spread": 0.0,
+     "problems": []
+    },
+    "fehlfoto_ablehnung": 1.0,
+    "dauer_mittel_s": 2.7,
+    "dauer_max_s": 4.0,
+    "kosten_cent_mittel": 0.33,
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
@@ -30,11 +37,12 @@
    "gemessen": 10,
    "gesamt": 18,
    "befunde": [
+    "Richtige Fälle im Freigabesatz",
     "Erkennungsrate Testfotos"
    ],
    "werte": {
     "freigabe_sperrfehler": 0,
-    "freigabe_quote": 0.889,
+    "freigabe_quote": 0.727,
     "erkennungsrate": 0.25,
     "wiederholbarkeit": {
      "same": 5,
@@ -59,18 +67,29 @@
    }
   },
   "Entdeckerfuchs": {
-   "gemessen": 1,
+   "gemessen": 7,
    "gesamt": 18,
-   "befunde": [],
+   "befunde": [
+    "Wiederholbarkeit (gleiches Foto 5×)",
+    "Ablehnung von Fehlfotos"
+   ],
    "werte": {
     "freigabe_sperrfehler": null,
     "freigabe_quote": null,
-    "erkennungsrate": null,
-    "wiederholbarkeit": null,
-    "fehlfoto_ablehnung": null,
-    "dauer_mittel_s": null,
-    "dauer_max_s": null,
-    "kosten_cent_mittel": null,
+    "erkennungsrate": 0.938,
+    "wiederholbarkeit": {
+     "same": 4,
+     "of": 5,
+     "max_spread": 5.0,
+     "problems": [
+      "Wiederholung subject_kind: nur 4 von 5 gleich",
+      "Wiederholung: Zahlen streuen bis 500%"
+     ]
+    },
+    "fehlfoto_ablehnung": 0.75,
+    "dauer_mittel_s": 1.8,
+    "dauer_max_s": 2.8,
+    "kosten_cent_mittel": 0.25,
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
@@ -202,7 +221,7 @@
    ],
    "werte": {
     "freigabe_sperrfehler": 0,
-    "freigabe_quote": 0.882,
+    "freigabe_quote": 0.895,
     "erkennungsrate": 0.875,
     "wiederholbarkeit": {
      "same": 5,
@@ -229,28 +248,32 @@
    }
   },
   "Gruenteller": {
-   "gemessen": 4,
+   "gemessen": 10,
    "gesamt": 18,
    "befunde": [
-    "Sperrfehler im verdeckten Freigabesatz"
+    "Sperrfehler im verdeckten Freigabesatz",
+    "Startzeit im Simulator",
+    "Kontrast-Verstöße",
+    "Abgeschnitten bei größter Schrift",
+    "Knöpfe ohne Vorlese-Beschriftung"
    ],
    "werte": {
     "freigabe_sperrfehler": 1,
-    "freigabe_quote": 0.952,
+    "freigabe_quote": 0.95,
     "erkennungsrate": null,
     "wiederholbarkeit": null,
     "fehlfoto_ablehnung": null,
     "dauer_mittel_s": null,
     "dauer_max_s": null,
     "kosten_cent_mittel": null,
-    "startzeit_s": null,
+    "startzeit_s": 21.21,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
-    "absturze": null,
-    "kontrast_verstoesse": null,
-    "abgeschnitten_grosse_schrift": null,
-    "ohne_beschriftung": null,
-    "app_groesse_mb": null,
+    "absturze": 0,
+    "kontrast_verstoesse": 101,
+    "abgeschnitten_grosse_schrift": 5,
+    "ohne_beschriftung": 3,
+    "app_groesse_mb": 11.1,
     "aehnlichkeit_bild": 0.816,
     "aehnlichkeit_text": 0.021
    }
@@ -341,7 +364,7 @@
    ],
    "werte": {
     "freigabe_sperrfehler": 2,
-    "freigabe_quote": 0.571,
+    "freigabe_quote": 0.533,
     "erkennungsrate": 0.867,
     "wiederholbarkeit": {
      "same": 5,
@@ -378,7 +401,7 @@
    ],
    "werte": {
     "freigabe_sperrfehler": 0,
-    "freigabe_quote": 0.778,
+    "freigabe_quote": 0.722,
     "erkennungsrate": 0.643,
     "wiederholbarkeit": {
      "same": 5,
@@ -401,7 +424,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": null,
-    "aehnlichkeit_text": 0.013
+    "aehnlichkeit_text": 0.011
    }
   },
   "Ketoblick": {
@@ -489,7 +512,7 @@
    ],
    "werte": {
     "freigabe_sperrfehler": 1,
-    "freigabe_quote": 0.722,
+    "freigabe_quote": 0.667,
     "erkennungsrate": 0.6,
     "wiederholbarkeit": {
      "same": 5,
@@ -524,7 +547,7 @@
    ],
    "werte": {
     "freigabe_sperrfehler": 2,
-    "freigabe_quote": 0.7,
+    "freigabe_quote": 0.684,
     "erkennungsrate": 0.643,
     "wiederholbarkeit": {
      "same": 5,
@@ -576,7 +599,7 @@
    }
   },
   "Restlos": {
-   "gemessen": 18,
+   "gemessen": 17,
    "gesamt": 18,
    "befunde": [
     "Sperrfehler im verdeckten Freigabesatz",
@@ -584,7 +607,6 @@
     "Wiederholbarkeit (gleiches Foto 5×)",
     "Startzeit im Simulator",
     "Kontrast-Verstöße",
-    "Abgeschnitten bei größter Schrift",
     "Knöpfe ohne Vorlese-Beschriftung"
    ],
    "werte": {
@@ -603,14 +625,14 @@
     "dauer_mittel_s": 3.7,
     "dauer_max_s": 8.3,
     "kosten_cent_mittel": 0.36,
-    "startzeit_s": 27.45,
+    "startzeit_s": 31.06,
     "tipps_bis_hauptbereich": 9.0,
-    "zeit_bis_hauptbereich_s": 56.48,
+    "zeit_bis_hauptbereich_s": 67.13,
     "absturze": 0,
-    "kontrast_verstoesse": 49,
-    "abgeschnitten_grosse_schrift": 7,
-    "ohne_beschriftung": 6,
-    "app_groesse_mb": 10.3,
+    "kontrast_verstoesse": 14,
+    "abgeschnitten_grosse_schrift": 0,
+    "ohne_beschriftung": 3,
+    "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.816,
     "aehnlichkeit_text": 0.016
    }
@@ -688,17 +710,17 @@
    "gesamt": 18,
    "befunde": [
     "Sperrfehler im verdeckten Freigabesatz",
-    "Richtige Fälle im Freigabesatz",
-    "Erkennungsrate Testfotos"
+    "Erkennungsrate Testfotos",
+    "Ablehnung von Fehlfotos"
    ],
    "werte": {
-    "freigabe_sperrfehler": 2,
-    "freigabe_quote": 0.769,
-    "erkennungsrate": 0.529,
+    "freigabe_sperrfehler": 1,
+    "freigabe_quote": 0.857,
+    "erkennungsrate": 0.5,
     "wiederholbarkeit": null,
-    "fehlfoto_ablehnung": 1.0,
-    "dauer_mittel_s": 2.6,
-    "dauer_max_s": 4.0,
+    "fehlfoto_ablehnung": 0.75,
+    "dauer_mittel_s": 2.9,
+    "dauer_max_s": 4.3,
     "kosten_cent_mittel": 0.31,
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,
@@ -713,14 +735,13 @@
    }
   },
   "Verkaufsklar": {
-   "gemessen": 16,
+   "gemessen": 15,
    "gesamt": 18,
    "befunde": [
     "Erkennungsrate Testfotos",
     "Wiederholbarkeit (gleiches Foto 5×)",
     "Startzeit im Simulator",
     "Kontrast-Verstöße",
-    "Abgeschnitten bei größter Schrift",
     "Knöpfe ohne Vorlese-Beschriftung"
    ],
    "werte": {
@@ -740,15 +761,15 @@
     "dauer_mittel_s": 4.0,
     "dauer_max_s": 5.5,
     "kosten_cent_mittel": 0.6,
-    "startzeit_s": 85.26,
+    "startzeit_s": 16.1,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
     "absturze": 0,
-    "kontrast_verstoesse": 45,
-    "abgeschnitten_grosse_schrift": 3,
-    "ohne_beschriftung": 6,
-    "app_groesse_mb": 11.1,
-    "aehnlichkeit_bild": 0.793,
+    "kontrast_verstoesse": 5,
+    "abgeschnitten_grosse_schrift": 0,
+    "ohne_beschriftung": 3,
+    "app_groesse_mb": null,
+    "aehnlichkeit_bild": 0.781,
     "aehnlichkeit_text": 0.009
    }
   },
@@ -762,7 +783,7 @@
    ],
    "werte": {
     "freigabe_sperrfehler": 1,
-    "freigabe_quote": 0.308,
+    "freigabe_quote": 0.375,
     "erkennungsrate": 0.636,
     "wiederholbarkeit": {
      "same": 5,
@@ -790,15 +811,15 @@
    "gemessen": 15,
    "gesamt": 18,
    "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz",
     "Erkennungsrate Testfotos",
     "Wiederholbarkeit (gleiches Foto 5×)",
     "Startzeit im Simulator",
-    "Kontrast-Verstöße",
-    "Knöpfe ohne Vorlese-Beschriftung"
+    "Kontrast-Verstöße"
    ],
    "werte": {
-    "freigabe_sperrfehler": 0,
-    "freigabe_quote": 0.95,
+    "freigabe_sperrfehler": 2,
+    "freigabe_quote": 0.909,
     "erkennungsrate": 0.706,
     "wiederholbarkeit": {
      "same": 5,
@@ -812,16 +833,16 @@
     "dauer_mittel_s": 2.3,
     "dauer_max_s": 3.2,
     "kosten_cent_mittel": 0.32,
-    "startzeit_s": 22.26,
+    "startzeit_s": 48.85,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,
     "absturze": 0,
-    "kontrast_verstoesse": 12,
+    "kontrast_verstoesse": 3,
     "abgeschnitten_grosse_schrift": 0,
-    "ohne_beschriftung": 2,
+    "ohne_beschriftung": 0,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.812,
-    "aehnlichkeit_text": 0.012
+    "aehnlichkeit_bild": 0.785,
+    "aehnlichkeit_text": 0.009
    }
   },
   "Zutatenklar": {
