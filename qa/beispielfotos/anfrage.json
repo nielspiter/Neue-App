@@ -177,5 +177,27 @@
    "name": "demo-flatlay",
    "search": "clothing flat lay"
   }
+ ],
+ "Wandklar": [
+  {
+   "name": "demo-schimmel-ecke",
+   "search": "black mold wall corner"
+  },
+  {
+   "name": "demo-schimmel-ecke2",
+   "search": "mould ceiling corner"
+  },
+  {
+   "name": "demo-schimmel-wand",
+   "search": "Schimmel Wand"
+  },
+  {
+   "name": "demo-schimmel-fuge",
+   "search": "mold shower silicone"
+  },
+  {
+   "name": "demo-schimmel-fliesen",
+   "search": "mould bathroom tiles"
+  }
  ]
 }
