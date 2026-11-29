@@ -333,7 +333,7 @@ struct PlateResultView: View {
                             Text(item.name).font(.subheadline).strikethrough(removed)
                                 .foregroundStyle(removed ? Color.secondary : Color.primary)
                             Spacer()
-                            Text("\((item.grams * portion).formatted(.number.precision(.fractionLength(0)))) g")
+                            Text(T("amount.span", Certainty.medium.roughSpan(item.grams * portion, step: 5), "g"))
                                 .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                             Button {
                                 Haptics.tick()
@@ -445,7 +445,7 @@ struct PlateDetailView: View {
                                 Label(nutrient.title, systemImage: nutrient.systemImage).foregroundStyle(nutrient.tint)
                                 Spacer()
                                 if nutrient.photoEstimable {
-                                    Text(nutrient.estimate(plate.amounts[nutrient])).monospacedDigit().foregroundStyle(.secondary)
+                                    Text(nutrient.shown(plate.amounts[nutrient], source: plate.source, confidence: plate.confidence)).monospacedDigit().foregroundStyle(.secondary)
                                 }
                                 Text(T("level.\(NutrientInsight.level(for: ratios[nutrient] ?? 0).rawValue)"))
                                     .fontWeight(.semibold)
