@@ -1,22 +1,50 @@
 {
  "foto": {
-  "title": "File:SPS-Sandwich Plate System- Sample.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:SPS-Sandwich_Plate_System-_Sample.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/SPS-Sandwich_Plate_System-_Sample.jpg/1280px-SPS-Sandwich_Plate_System-_Sample.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "license": "FAL"
+  "title": "File:Ham and Swiss cheese sandwich.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ham_and_Swiss_cheese_sandwich.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Ham_and_Swiss_cheese_sandwich.jpg/1280px-Ham_and_Swiss_cheese_sandwich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
  },
  "antwort": {
-  "is_food": false,
-  "meal_name": "Kein Essen",
-  "items": [],
+  "is_food": true,
+  "meal_name": "Sandwich mit Salat, Käse und Dip, dazu Gewürzgurken",
+  "items": [
+   {
+    "name": "Sandwich mit Brot, Salat, Käse und Fleisch",
+    "grams": 220,
+    "kcal": 560,
+    "protein_g": 28,
+    "carbs_g": 48,
+    "fat_g": 26
+   },
+   {
+    "name": "Cremiger Dip",
+    "grams": 80,
+    "kcal": 180,
+    "protein_g": 3,
+    "carbs_g": 6,
+    "fat_g": 16
+   },
+   {
+    "name": "Gewürzgurken",
+    "grams": 40,
+    "kcal": 5,
+    "protein_g": 0,
+    "carbs_g": 1,
+    "fat_g": 0
+   }
+  ],
   "total": {
-   "kcal": 0,
-   "protein_g": 0,
-   "carbs_g": 0,
-   "fat_g": 0
+   "kcal": 745,
+   "protein_g": 31,
+   "carbs_g": 55,
+   "fat_g": 42
   },
-  "confidence": "high",
-  "gain_tip": "Keine Mahlzeit zu sehen – für mehr Kalorien später ein Sandwich mit Käse und Ei dazu essen.",
-  "note": "Auf dem Bild ist kein essbares Gericht erkennbar."
+  "confidence": "medium",
+  "confidence_reason": "Die Bestandteile sind gut erkennbar, aber die genaue Fleischsorte und die Menge des Dips sind nur grob abschätzbar.",
+  "mixed_dish": false,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge ein Glas Milch oder einen Joghurt dazu, um leicht mehr Kalorien und Protein zu bekommen.",
+  "note": "Die Portionsgrößen sind wegen der verdeckten Füllung und des nicht genau identifizierbaren Dips nur geschätzt."
  }
 }

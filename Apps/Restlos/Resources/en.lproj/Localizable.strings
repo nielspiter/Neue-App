@@ -8,7 +8,7 @@
 "q.welcome.sub" = "Snap your fridge, Restlos suggests recipes that fit.";
 "q.welcome.b1" = "One photo instead of searching for recipes";
 "q.welcome.b2" = "Waste less, shop less";
-"q.welcome.b3" = "Your data stays on your iPhone";
+"q.welcome.b3" = "Pantry, recipes and shopping list stay on your iPhone; the fridge photo is only sent briefly to spot ingredients";
 "q.diet.title" = "How do you eat?";
 "q.diet.all" = "Everything";
 "q.diet.vegetarian" = "Vegetarian";
@@ -44,7 +44,7 @@
 
 "profile.ready.title" = "Your kitchen profile is set";
 "profile.ready.sub" = "From now on, every recipe fits you.";
-"profile.ready.fact" = "In Germany, around 78 kg of food per person ends up in household waste every year (Thünen Institute). Every leftover dish helps.";
+"profile.ready.fact" = "In Germany, around 78 kg of food per person ends up in household waste every year (Thünen Institute, 2020 data). Every leftover dish helps.";
 "profile.ready.cta" = "Let's go";
 "profile.row.diet" = "Diet";
 "profile.row.servings" = "People";
@@ -57,7 +57,7 @@
 "profile.reminder" = "Reminders (dinner and items due soon)";
 "rem.evening" = "What's left in the fridge? One photo and you'll know what to cook.";
 
-"paywall.headline" = "Never throw leftovers away again";
+"paywall.headline" = "Throw away less food, week by week";
 "paywall.sub" = "Unlimited fridge photos and matching recipes.";
 "paywall.b.scans" = "Fridge photos analysed";
 "paywall.b.steps" = "Step-by-step cooking mode";
@@ -66,7 +66,7 @@
 
 "scan.title" = "Snap your fridge";
 "scan.tip.1" = "Open the door wide, get everything in";
-"scan.tip.2" = "Pantry or counter works too";
+"scan.tip.2" = "Pantry, counter or a shopping receipt works too";
 "scan.tip.3" = "Good light helps recognition";
 "scan.describe" = "Anything else that isn't visible? (optional)";
 "scan.step.1" = "Recognising ingredients …";
@@ -222,3 +222,52 @@
 "pantry.edit.note" = "Restlos estimated the date from the photo. Feel free to enter the date from the pack.";
 "common.done" = "Done";
 "home.week.saved" = "Rescued this week: about %@ (estimate)";
+
+/* Runde 2: neue Rezepte nach dem Abhaken, Kalorien als Spanne, Grundzutaten genannt */
+"result.refresh.title" = "Recipes no longer quite fit";
+"result.refresh.sub" = "You changed the ingredients. From the same photo you get new ideas that match exactly. This does not use a free scan.";
+"result.refresh.button" = "New recipes for my selection";
+"result.refresh.notThere" = "Not there";
+"result.refresh.alsoThere" = "Also there";
+"recipe.usesRemoved" = "Needs removed item: %@";
+"recipe.basics" = "Assumed: salt, pepper, oil and water.";
+"recipe.kcal.range" = "approx. %1$d–%2$d kcal";
+"recipe.kcal.unknown" = "kcal unknown";
+
+/* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
+"kern.consent.title" = "Quick note before we peek into your fridge";
+"kern.consent.send.title" = "%@ spots the ingredients in your photo";
+"kern.consent.send.detail" = "The photo is sent encrypted for this purpose only. We do not store it and it is not used for training; the AI service may keep requests briefly. Location and camera data stay out.";
+"kern.consent.local.title" = "Pantry, recipes and shopping list stay in your kitchen";
+"kern.consent.local.detail" = "That means only on this iPhone, no account.";
+"kern.consent.control.title" = "You are in control";
+"kern.consent.control.detail" = "You can withdraw your consent in your profile.";
+"kern.consent.agree" = "Okay, snap my fridge";
+"kern.capture.private" = "Photo used only to recognise ingredients: not stored by us, not used for training. Pantry stays on your iPhone.";
+"recipe.dietWarn" = "Does not fit your diet: %@";
+"export.button" = "Export pantry and recipes";
+"export.footer" = "As a CSV file, e.g. for Excel or Numbers. Always free.";
+"export.col.type" = "Type";
+"export.col.name" = "Name";
+"export.col.amount" = "Amount";
+"export.col.date" = "Date";
+"export.col.status" = "Status";
+"export.col.value" = "Value (estimate)";
+"export.used" = "used";
+"export.discarded" = "thrown away";
+"export.open" = "in pantry";
+"export.pantry" = "Pantry";
+"export.recipe" = "Recipe";
+"export.cooked" = "cooked";
+"export.saved" = "saved";
+"result.unsure" = "not sure";
+"result.unsure.hint" = "Question mark: only guessed (hidden or packed). Please check quickly.";
+
+"recipe.have" = "%1$d of %2$d ingredients on hand";
+"result.hidden.one" = "1 recipe did not fit your diet or allergy and is hidden.";
+"result.hidden" = "%d recipes did not fit your diet or allergy and are hidden.";
+"staples.title" = "Always in my kitchen";
+"staples.placeholder" = "e.g. salt, oil, pasta, rice, onions";
+"staples.suggest" = "Add common basics";
+"staples.footer" = "These don't need to be in the photo and never go on the shopping list. Separate with commas.";
+"staples.defaults" = "Salt, pepper, oil, sugar, flour, onions";

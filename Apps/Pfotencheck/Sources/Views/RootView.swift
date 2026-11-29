@@ -52,11 +52,12 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<PetCheckAnalysis, CheckResultView>(
                 config: AppRecipe.scanConfig(session: session, pet: pet(for: session), previous: previous),
-                countsAsScan: { $0.isUsable },
+                // Unbrauchbare Fotos und Kontrollfotos zu einem früheren Check zählen nicht als Gratis-Check.
+                countsAsScan: { Triage.countsAsCheck($0, isFollowUp: session.followUpOf != nil) },
                 onClose: { showScan = false }
             ) { scan in
                 CheckResultView(
-                    images: scan.images,
+                    images: ScreenshotSupport.shotImages ?? scan.images,
                     analysis: scan.output,
                     session: session,
                     pet: pet(for: session),

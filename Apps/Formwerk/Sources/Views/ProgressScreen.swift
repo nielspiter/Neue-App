@@ -3,7 +3,7 @@ import SwiftData
 import Charts
 import PhotoCore
 
-/// Fortschritt: Verlauf (Körperfett-Spanne, Form-Index, Gewicht), 12-Wochen-Fahrplan, Kennzahlen, Abzeichen.
+/// Fortschritt: Verlauf (Körperfett-Spanne, Stufen je Muskelgruppe, Gewicht), 12-Wochen-Fahrplan, Kennzahlen, Abzeichen.
 struct ProgressScreen: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
@@ -94,17 +94,25 @@ struct ProgressScreen: View {
             }
             .chartYScale(domain: .automatic(includesZero: false))
         case .form:
+            // Stufen je Muskelgruppe über die Zeit, in Worten statt als Note.
             Chart {
-                ForEach(checkIns) { checkIn in
-                    BarMark(x: .value("Datum", checkIn.date, unit: .day), y: .value("Index", checkIn.formIndex), width: .fixed(22))
-                        .foregroundStyle(theme.gradient)
-                        .cornerRadius(6)
-                        .annotation(position: .top) {
-                            Text(checkIn.formIndex.oneDecimal).font(.caption2.weight(.bold)).foregroundStyle(.secondary)
-                        }
+                ForEach(levelPoints, id: \.id) { point in
+                    LineMark(x: .value("Datum", point.date), y: .value("Stufe", point.level))
+                        .foregroundStyle(by: .value("Bereich", point.region))
+                        .interpolationMethod(.stepCenter)
+                    PointMark(x: .value("Datum", point.date), y: .value("Stufe", point.level))
+                        .foregroundStyle(by: .value("Bereich", point.region))
                 }
             }
-            .chartYScale(domain: 0...10)
+            .chartYScale(domain: 0.6...3.4)
+            .chartYAxis {
+                AxisMarks(values: [1, 2, 3]) { value in
+                    AxisGridLine()
+                    AxisValueLabel {
+                        Text(RegionLevel(rawValue: value.as(Int.self) ?? 1)?.title ?? "").font(.caption2)
+                    }
+                }
+            }
         case .weight:
             Chart {
                 ForEach(checkIns.filter { $0.weightKg > 0 }) { checkIn in
@@ -116,6 +124,22 @@ struct ProgressScreen: View {
                 }
             }
             .chartYScale(domain: .automatic(includesZero: false))
+        }
+    }
+
+    private struct LevelPoint {
+        let id: String
+        let date: Date
+        let region: String
+        let level: Int
+    }
+
+    private var levelPoints: [LevelPoint] {
+        checkIns.flatMap { checkIn -> [LevelPoint] in
+            (checkIn.analysis?.visibleRegions ?? []).map { rating in
+                LevelPoint(id: "\(checkIn.id)-\(rating.region)", date: checkIn.date,
+                           region: BodyRegion.title(for: rating.region), level: RegionLevel(score: rating.score).rawValue)
+            }
         }
     }
 

@@ -40,10 +40,10 @@ andere App hat, und trägt die Änderung hier ein.
 
 | App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GainPlate (Zunehmen) | dock | bar | rows | links | planThenPaywall | timeline | beam | corners | timeline | filled | capsule, gradient | grouped | rounded, bold |
+| GainPlate (Zunehmen) | dock | bar | rows | links | planThenMain (Plan, dann sofort erstes Foto) | timeline | beam | corners | timeline | filled | capsule, gradient | grouped | rounded, bold |
 | Restlos (Reste-Rezepte) | floating | segments | tiles | links | planThenMain | comparison | checklist | rounded | cards | outlined | rounded, solid | tinted | serif, bold |
-| Wiederwert (Verkaufen: Wert, Inserat, Angebot prüfen; Träger seit 28.11.) | classic | counter | rows | mittig | straightToScan | spotlight | rings | portrait | stepper | elevated | block, solid | plain | default, heavy |
-| Physique (Körper-Analyse) | floating | bar | tiles | mittig | planThenPaywall | spotlight | rings | portrait | timeline | filled | rounded, gradient | plain | default, heavy |
+| Wiederwert (Verkaufen: Wert, Inserat, Angebot prüfen; Träger seit 28.11.) | dock | counter | rows | mittig | straightToScan | calm | calm | portrait | stepper | elevated | block, solid | plain | default, heavy |
+| Physique (Körper-Analyse) | floating | bar | tiles | mittig | planThenMain (Plan, dann Fahrplan-Start) | spotlight | rings | portrait | timeline | filled | rounded, gradient | plain | default, heavy |
 | Rotstift (Korrektur-Helfer) | classic | segments | rows | links | straightToScan | comparison | checklist | portrait | cards | outlined | rounded, solid | grouped | serif, semibold |
 | Briefklar (Behördenbrief) | dock | counter | rows | links | straightToScan | timeline | checklist | portrait | stepper | outlined | block, solid | plain | default, semibold |
 | Sammelkarten-Wert | floating | counter | tiles | mittig | straightToScan | spotlight | beam | portrait | cards | elevated | capsule, gradient | tinted | rounded, heavy |

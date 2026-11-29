@@ -38,7 +38,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "briefklar.premium.yearly",
             monthlyID: "briefklar.premium.monthly",
-            weeklyID: "briefklar.premium.weekly",
+            // Bewusst kein Wochenabo (Messlatte A4, Soll F5).
             trialDays: 7
         ),
         legal: LegalLinks(
@@ -75,6 +75,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.page3"), hint: T("scan.extra.page3.hint")),
                 ExtraShot(title: T("scan.extra.page4"), hint: T("scan.extra.page4.hint"))
             ],
+            // Schärfere Fotos (sendsFineDetail) erst nach der Modellentscheidung des Inhabers (Mehrkosten).
             context: {
                 var context: [String: String] = ["country": Letters.country, "today": Letters.dayString(.now)]
                 let language = OnboardingStore.load()["language"] ?? "app"

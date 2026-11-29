@@ -22,6 +22,8 @@ export interface Env {
   /** Stärkeres Modell für Rezepte mit `model: "strong"`. Leer = diese Rezepte nutzen das Standard-Modell. */
   /** Bildgenauigkeit für alle Rezepte erzwingen ("high" oder "auto"), z. B. für Vergleichsmessungen. Leer = wie im Rezept. */
   DETAIL?: string;
+  /** "on" = Zufall wieder zulassen (nur für Vergleichsmessungen). Leer = ohne Zufall. */
+  RANDOMNESS?: string;
   OPENAI_MODEL_STRONG?: string;
   ANTHROPIC_MODEL_STRONG?: string;
   PER_DEVICE?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
@@ -164,12 +166,22 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
       schema: recipe.schema,
       // Rezepte mit viel kleiner Schrift (Briefe, Schularbeiten, Zutatenlisten) können `detail: "high"` angeben.
       detail: env.DETAIL === "high" || env.DETAIL === "auto" ? env.DETAIL : recipe.detail === "high" ? "high" : "auto",
+      // Ohne Zufall: dasselbe Foto soll dasselbe Ergebnis geben. Abschaltbar je Rezept oder mit RANDOMNESS = "on".
+      deterministic: env.RANDOMNESS === "on" ? false : recipe.deterministic !== false,
     });
     let result: unknown;
     try {
       result = JSON.parse(text);
     } catch {
       return json(502, { error: "bad_model_output", retryable: true });
+    }
+    // Nachschritt des Rezepts: feste Rechenregeln (z. B. Preisspanne aus Merkmalen), damit Zahlen nicht vom Modell abhängen.
+    if (recipe.finalize) {
+      try {
+        result = recipe.finalize(result, context);
+      } catch {
+        return json(502, { error: "bad_model_output", retryable: true });
+      }
     }
     // Herkunft des Ergebnisses: Die App speichert sie mit dem Ergebnis auf dem Gerät.
     const recipeVersion = recipe.version ?? "1";

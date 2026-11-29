@@ -102,4 +102,90 @@ final class RotstiftTests: XCTestCase {
         let context = AppRecipe.context(answers: OnboardingAnswers(values: ["role": "parent", "level": "primary"]))
         XCTAssertEqual(Set(context.keys), ["role", "level"])
     }
+
+    // MARK: Runde 1: Note nur, wenn sie trägt
+
+    func testDemoHasGrade() throws {
+        XCTAssertNil(try demo().gradeHold)
+    }
+
+    func testOpenWorkHasNoGrade() throws {
+        var analysis = try demo()
+        analysis.workType = "open"
+        XCTAssertEqual(analysis.gradeHold, .openWork)
+    }
+
+    func testUnsureTasksHoldGradeUntilConfirmed() throws {
+        var analysis = try demo()
+        analysis.tasks[1].certainty = "check"
+        analysis.tasks[3].readingNote = "426 oder 428?"
+        XCTAssertEqual(analysis.gradeHold, .needsCheck(2))
+        analysis.tasks[1].confirmed = true
+        analysis.tasks[3].setPoints(2)
+        XCTAssertNil(analysis.gradeHold)
+        XCTAssertEqual(analysis.tasks[3].verdict, .partly)
+    }
+
+    func testEstimatedPointsNeedConfirmation() throws {
+        var analysis = try demo()
+        analysis.pointsPrinted = false
+        XCTAssertEqual(analysis.gradeHold, .estimatedPoints)
+        analysis.pointsConfirmed = true
+        XCTAssertNil(analysis.gradeHold)
+    }
+
+    func testSetPointsClampsAndUpdatesVerdict() throws {
+        var task = try demo().tasks[1]
+        task.setPoints(5)
+        XCTAssertEqual(task.pointsAwarded, task.pointsMax)
+        XCTAssertEqual(task.verdict, .correct)
+        task.setPoints(-1)
+        XCTAssertEqual(task.pointsAwarded, 0)
+        XCTAssertEqual(task.verdict, .wrong)
+    }
+
+    func testOldSavedDataStillDecodes() throws {
+        let json = #"{"is_schoolwork": true, "subject": "math", "tasks": [{"number": "1", "question": "1+1", "points_awarded": 1, "points_max": 1, "verdict": "correct"}], "points_printed": true}"#
+        let analysis = try JSONDecoder().decode(CorrectionAnalysis.self, from: Data(json.utf8))
+        XCTAssertEqual(analysis.tasks.first?.certainty, "sure")
+        XCTAssertNil(analysis.gradeHold)
+    }
+
+    func testRoundTripKeepsConfirmation() throws {
+        var analysis = try demo()
+        analysis.tasks[0].confirmed = true
+        analysis.pointsConfirmed = true
+        let back = try JSONDecoder().decode(CorrectionAnalysis.self, from: JSONEncoder().encode(analysis))
+        XCTAssertEqual(back, analysis)
+    }
+
+    func testCustomLimitsAreValidatedAndUsed() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "rotstift.tests.limits"))
+        defaults.removePersistentDomain(forName: "rotstift.tests.limits")
+        XCTAssertNil(GradingScale.customLimits(for: .austria, defaults: defaults))
+        GradingScale.setCustomLimits([90, 80, 65, 51], for: .austria, defaults: defaults)
+        XCTAssertEqual(GradingScale.customLimits(for: .austria, defaults: defaults), [90, 80, 65, 51])
+        GradingScale.setCustomLimits([90, 95, 65, 51], for: .austria, defaults: defaults)
+        XCTAssertNil(GradingScale.customLimits(for: .austria, defaults: defaults))
+        XCTAssertFalse(GradingScale.isValid([90, 80], for: .germany))
+    }
+
+    /// Ein englischer Satz mit Fehlern: Fehler werden im Original gefunden, alte Arbeiten ohne Textteil bleiben lesbar.
+    func testTextReviewMarksErrors() throws {
+        let json = """
+        {"present": true, "language": "en", "original_text": "A good day: yesterday I go to school and he dont like it.",
+         "corrected_text": "A good day: yesterday I went to school and he doesn't like it.", "improved_text": "",
+         "corrections": [
+           {"original": "go", "corrected": "went", "kind": "tense", "explanation": "Yesterday = past.", "rule": "simple past"},
+           {"original": "dont", "corrected": "doesn't", "kind": "grammar", "explanation": "he = 3rd person.", "rule": "he doesn't"}
+         ], "level_feedback": ""}
+        """
+        let review = try JSONDecoder().decode(TextReview.self, from: Data(json.utf8))
+        let marks = review.markedRanges()
+        XCTAssertEqual(marks.count, 2)
+        XCTAssertEqual(String(review.originalText[marks[0].range]), "go")
+        XCTAssertEqual(String(review.originalText[marks[1].range]), "dont")
+        XCTAssertEqual(review.kindCounts.count, 2)
+        XCTAssertNil(try demo().shownTextReview)
+    }
 }

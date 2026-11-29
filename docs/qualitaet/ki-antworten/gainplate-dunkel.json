@@ -22,7 +22,7 @@
     "grams": 120,
     "kcal": 70,
     "protein_g": 2,
-    "carbs_g": 11,
+    "carbs_g": 12,
     "fat_g": 2
    },
    {
@@ -37,11 +37,14 @@
   "total": {
    "kcal": 525,
    "protein_g": 20,
-   "carbs_g": 89,
+   "carbs_g": 90,
    "fat_g": 9
   },
   "confidence": "medium",
-  "gain_tip": "Füge etwas Hackfleisch oder Hähnchen dazu: mehr Kalorien und deutlich mehr Protein.",
-  "note": "Das Bild ist sehr dunkel, daher sind Portion und Belag nur grob geschätzt."
+  "confidence_reason": "Die Spaghetti, die rote Sauce und der Käse sind sichtbar, aber die genaue Menge ist wegen der dunklen Aufnahme nur grob schätzbar.",
+  "mixed_dish": true,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge etwas Hackfleisch oder ein Glas Milch hinzu, um mehr Protein und Kalorien zu bekommen.",
+  "note": "Die dunkle Belichtung macht die Portionsgröße unsicher."
  }
 }

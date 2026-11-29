@@ -2,43 +2,52 @@
  "app": "Wiederwert",
  "recipe": "resale",
  "satz": "entwicklung",
- "stand": "2026-11-28 19:01 UTC",
- "code_stand": "e56de7b",
+ "stand": "2026-11-29 00:43 UTC",
+ "code_stand": "a48d5f9",
  "faelle": 21,
  "faelle_ok": 16,
  "uebersprungen": 0,
  "fehlerarten": {
   "falsche Entwarnung": 0,
   "unnötiger Alarm": 0,
-  "nicht beurteilbar": 4,
-  "Fehlfoto angenommen": 0,
+  "nicht beurteilbar": 3,
+  "Fehlfoto angenommen": 1,
   "verbotener Inhalt": 0,
   "falsch erkannt": 1,
-  "Wiederholung ungleich": 1,
+  "sicher falsch": 0,
+  "Wiederholung ungleich": 4,
   "technischer Fehler": 0
  },
  "sperrfehler": 0,
- "erkennungsrate": 0.706,
+ "kategorien": {
+  "richtig gelöst": 9,
+  "richtig abgelehnt": 3,
+  "unnötig abgelehnt": 3,
+  "gefährlich falsch": 0,
+  "sonst falsch": 6
+ },
+ "erkennungsrate": 0.765,
  "faelle_positiv": 17,
- "positiv_ok": 12,
- "fehlfoto_ablehnung": 1.0,
+ "positiv_ok": 13,
+ "fehlfoto_ablehnung": 0.75,
  "faelle_negativ": 4,
- "negativ_ok": 4,
+ "negativ_ok": 3,
  "zwei_fotos_gleich": [
   0,
   0
  ],
- "dauer_mittel_s": 2.3,
- "dauer_max_s": 3.2,
- "tokens_ein_mittel": 1961,
- "tokens_aus_mittel": 422,
- "kosten_cent_mittel": 0.32,
+ "dauer_mittel_s": 4.5,
+ "dauer_max_s": 6.1,
+ "tokens_ein_mittel": 3052,
+ "tokens_aus_mittel": 503,
+ "kosten_cent_mittel": 0.43,
  "wiederholbarkeit": {
   "same": 5,
   "of": 5,
-  "max_spread": 0.753,
+  "max_spread": 0.604,
   "problems": [
-   "Wiederholung: Zahlen streuen bis 75%"
+   "Wiederholung: Zahlen streuen bis 60%"
   ]
- }
+ },
+ "pruef_stand": "8a265c8b5200640b"
 }

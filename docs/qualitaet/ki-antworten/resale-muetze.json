@@ -8,72 +8,85 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "SPORT Strickmütze mit Bommel",
+   "title": "SPORT Beanie mit Bommel",
    "brand": "SPORT",
    "category": "Mütze",
    "size": "",
-   "color": "Schwarz/Creme",
-   "material": "Wolle/Strick (nicht sicher erkennbar)",
+   "color": "Schwarz / Creme",
+   "material": "vermutlich Wolle oder Wollmischung",
    "audience": "unisex"
   },
   "brand_confidence": "low",
+  "brand_clues": [
+   "Aufnäher mit Schriftzug \"SPORT\"",
+   "US-Flaggen-Detail am Patch",
+   "Kleines Fähnchen an der Seite"
+  ],
+  "material_basis": "visual",
+  "tags_attached": true,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Unbekannte SPORT-Strickmütze mit Bommel; der Vintage-/Sportlook hilft etwas, der Zustand wirkt aber nur gebraucht und die Marke ist nicht klar identifizierbar.",
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Fussel/Materialnutzung sichtbar"
+    "Leichte Fusselbildung",
+    "Etwas ungleichmäßiger bzw. abgenutzter Strickrand"
    ],
-   "summary": "Der Zustand wirkt insgesamt gut; kleine Gebrauchsspuren und Fussel sind sichtbar, sonst keine klaren Schäden erkennbar."
+   "summary": "Insgesamt ordentlich gebraucht, mit sichtbarer Fusselbildung und etwas Wear am Strickrand. Das Etikett hängt noch dran."
   },
   "price": {
    "low": 8,
-   "typical": 12,
-   "high": 18,
+   "typical": 10,
+   "high": 15,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 8,
-    "typical": 12,
-    "high": 18,
+    "typical": 10,
+    "high": 15,
     "sell_days": 14,
-    "note": "Passt gut zu Modekäufern und für eine einfache Einzelmütze."
+    "note": "Passt gut zu günstigerer Fashion und Accessoires."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
     "typical": 10,
-    "high": 15,
-    "sell_days": 21,
-    "note": "Lokaler Verkauf ist möglich, aber bei einer einzelnen Mütze oft mit etwas Haggling."
+    "high": 12,
+    "sell_days": 10,
+    "note": "Lokale Abholung kann bei günstigen Accessoires schnell gehen."
    },
    {
     "marketplace": "ebay",
-    "low": 7,
+    "low": 8,
     "typical": 11,
-    "high": 17,
-    "sell_days": 30,
-    "note": "Weniger ideal als Vinted, außer bei gezielter Suche nach Winter-Accessoires."
+    "high": 16,
+    "sell_days": 21,
+    "note": "Okay für Nischen-/Vintage-Optik, aber kein klarer Markenname."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "SPORT Strickmütze Bommel schwarz/creme",
-   "description": "Strickmütze von SPORT in Schwarz/Creme mit Bommel. Einheitsgröße, das Material ist auf dem Foto nicht sicher erkennbar. Der Zustand ist gut, leichte Fussel bzw. Materialnutzung sind sichtbar. Privatverkauf.",
+   "title": "SPORT Beanie mit Bommel One Size",
+   "description": "Gebrauchte Strickmütze mit Bommel in Schwarz/Creme. Das Etikett ist noch dran. Sichtbar sind leichte Fusselbildung und etwas abgenutzter Strickrand. Privater Verkauf.",
    "hashtags": [
+    "beanie",
+    "mütze",
     "strickmütze",
-    "bommelmütze",
-    "wintermütze",
-    "sport",
-    "unisex"
+    "bommel",
+    "vintage"
    ]
   },
   "tips": [
-   "Das Label und die seitliche Flagge zusätzlich scharf fotografieren.",
-   "Vor dem Einstellen kurz entpillen bzw. Fussel entfernen.",
-   "Im Herbst/Winter verkaufen, dann ist die Nachfrage höher."
+   "Das kleine Label und die Bommelansicht gut frontal fotografieren.",
+   "Vor dem Einstellen vorsichtig entpillen und auslüften.",
+   "Als Winter-Accessoire jetzt in der Saison anbieten."
   ],
-  "search_query": "SPORT Strickmütze Bommel",
-  "note": "Marke und Material sind nur schwach erkennbar, daher konservative Schätzung."
+  "search_query": "SPORT Beanie Bommel",
+  "note": "Die Marke ist nur über den Aufnäher grob erkennbar."
  }
 }
