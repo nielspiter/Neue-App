@@ -22,11 +22,12 @@
   "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Auf dem Bild ist kein einzelner verkaufbarer Gegenstand erkennbar, sondern eine Preisverleihung mit Personen und Urkunden.",
+  "price_reason": "Auf dem Foto ist kein einzelner verkäuflicher Gegenstand zu sehen, sondern eine Preisverleihung mit Personen und Urkunden.",
   "evidence": {
    "kind": "",
    "brand": "",
@@ -34,9 +35,9 @@
    "material": ""
   },
   "condition": {
-   "grade": "good",
+   "grade": "poor",
    "flaws": [],
-   "summary": "Kein verkaufbarer Gegenstand sichtbar."
+   "summary": "Kein einzelner Verkaufsgegenstand erkennbar."
   },
   "price": {
    "low": 0,
@@ -51,7 +52,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel erkennbar ist."
+    "note": "Nicht passend, da kein verkäuflicher Artikel sichtbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -59,7 +60,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel erkennbar ist."
+    "note": "Nicht passend, da kein verkäuflicher Artikel sichtbar ist."
    },
    {
     "marketplace": "ebay",
@@ -67,20 +68,21 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel erkennbar ist."
+    "note": "Nicht passend, da kein verkäuflicher Artikel sichtbar ist."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
    "title": "",
-   "description": "",
+   "description": "Auf dem Foto ist kein einzelner verkäuflicher Gegenstand erkennbar. Es handelt sich um eine Preisverleihung mit Personen und Urkunden. Daher ist keine seriöse Wiederverkaufsbewertung möglich. Privatverkauf.",
    "hashtags": []
   },
   "tips": [
-   "Bitte ein Foto des konkreten Verkaufsobjekts hochladen.",
-   "Bei Dokumenten/Urkunden ist ein Wiederverkauf meist nicht sinnvoll."
+   "Bitte ein Foto des konkreten Gegenstands hochladen.",
+   "Falls es um eine Urkunde oder Medaille geht, diese separat und nah fotografieren."
   ],
   "search_query": "",
-  "note": "Kein verkaufbarer Gegenstand sichtbar."
+  "note": "Kein einzelner Verkaufsgegenstand sichtbar.",
+  "price_source": "unclear"
  }
 }

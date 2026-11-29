@@ -12,7 +12,7 @@
    "lighting": "too_dark",
    "white_reference": "none",
    "angle_ok": false,
-   "tip": "Bitte bei hellem Tageslicht und mit sichtbaren Zähnen erneut fotografieren."
+   "tip": "Bitte ein helleres Foto bei Tageslicht machen, damit die oberen Frontzähne sichtbar sind."
   },
   "shade": {
    "nearest": "A2",
@@ -34,6 +34,6 @@
    "reason": ""
   },
   "confidence": "low",
-  "note": "Das Bild ist zu dunkel, die Zähne sind nicht erkennbar."
+  "note": "Die Aufnahme ist zu dunkel; die Zähne sind nicht erkennbar."
  }
 }

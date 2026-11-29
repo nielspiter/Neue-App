@@ -22,13 +22,14 @@
   "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Unmarkierte Jeans in sichtbarem, aber unscharfem Zustand; ohne erkennbaren Brand liegt der Gebrauchtwert eher niedrig.",
+  "price_reason": "Die Jeans wirkt wie ein normales No-Name-Modell ohne erkennbare Marke; der sichtbare Zustand ist wegen der Unschärfe nur grob einschätzbar.",
   "evidence": {
-   "kind": "Form und Jeansschnitt",
+   "kind": "Gesamtansicht einer Jeans",
    "brand": "",
    "size": "",
    "material": ""
@@ -36,57 +37,58 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand ist auf dem Foto nur eingeschränkt beurteilbar; keine klaren Schäden erkennbar."
+   "summary": "Der Zustand ist auf dem unscharfen Foto nur grob beurteilbar; keine klaren Schäden erkennbar."
   },
   "price": {
-   "low": 4,
-   "typical": 6,
-   "high": 9,
+   "low": 6,
+   "typical": 8,
+   "high": 10,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 4,
-    "typical": 6,
-    "high": 9,
+    "low": 6,
+    "typical": 8,
+    "high": 10,
     "sell_days": 14,
-    "note": "Für einfache Jeans oft der beste Kanal mit schneller Reichweite."
+    "note": "Passt gut für günstige Jeans an private Käufer."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 3,
-    "typical": 5,
-    "high": 8,
-    "sell_days": 21,
-    "note": "Lokal gut verkäuflich, aber meist mit etwas Verhandlung."
+    "low": 5,
+    "typical": 7,
+    "high": 9,
+    "sell_days": 10,
+    "note": "Lokal oft etwas günstiger, besonders ohne Markenname."
    },
    {
     "marketplace": "ebay",
-    "low": 3,
-    "typical": 6,
-    "high": 9,
-    "sell_days": 25,
-    "note": "Möglich, aber bei unbekannter Marke oft weniger stark als auf Vinted."
+    "low": 6,
+    "typical": 8,
+    "high": 10,
+    "sell_days": 21,
+    "note": "Geht auch, aber bei unklarer Marke meist langsamer."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Jeans blau",
-   "description": "Verkaufe eine blaue Jeans in gebrauchtem Zustand. Der genaue Zustand ist auf dem Foto nur eingeschränkt erkennbar, sichtbare Mängel sind mir nicht aufgefallen. Privatverkauf.",
+   "description": "Verkaufe eine blaue Jeans in gebrauchtem Zustand. Der genaue Schnitt und die Größe sind auf dem Foto nicht erkennbar. Keine klaren Schäden auf dem Bild sichtbar, der Zustand ist aber nur grob beurteilbar. Privatverkauf.",
    "hashtags": [
     "Jeans",
     "blau",
-    "Denim",
-    "Hose"
+    "Hose",
+    "Denim"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett erhöht die Chance auf einen besseren Preis.",
-   "Die Jeans frisch gewaschen und glatt fotografiert einstellen.",
-   "Maße oder Bundweite ergänzen, damit Käufer schneller entscheiden können."
+   "Ein scharfes Foto vom Etikett erhöht die Chance auf einen besseren Preis.",
+   "Die Jeans gewaschen und glatt fotografiert einstellen.",
+   "Maße und Bundweite ergänzen, das beschleunigt den Verkauf."
   ],
   "search_query": "blaue Jeans",
-  "note": "Die Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine vorsichtige Schätzung."
+  "note": "Das Foto ist stark unscharf, daher sind Marke, Größe und Details nicht sicher erkennbar.",
+  "price_source": "table"
  }
 }
