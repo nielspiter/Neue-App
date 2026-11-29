@@ -182,7 +182,7 @@ Anlass: Runde 1 nach dem Urteil „Claude statt Astra“ (`docs/qualitaet/gegenl
 
 **Gewertet als „teilweise“:** Der Vergleich erstes gegen neuestes Foto hat kein Bild (bewusst keine Körperfotos als Beispiel). Ein neutrales Platzhalter-Motiv würde reichen. Widget und Health bleiben bis zum Gerätetest „teilweise“, auch wenn sie im Soll auf „gebaut“ stehen.
 
-**Für die Freigabe:** Körperfotos gehören ins Datenblatt und auf die Datenschutzseite („nur auf dem iPhone, nie gesendet“), zusammen mit dem Health-Zugriff.
+**Datenblatt:** Fortschrittsfotos und Health stehen bereits in `APP.md` und in `docs/gainplate/privacy.html` (nachgesehen am Sammelzweig `09f900e7`). Für die Freigabe bleibt, dass die Store-Angaben dasselbe sagen.
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
