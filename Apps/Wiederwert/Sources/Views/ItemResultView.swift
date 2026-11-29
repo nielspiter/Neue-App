@@ -434,8 +434,9 @@ struct ItemResultView: View {
                             Text(ownPriceOrigin.label).font(theme.font(.caption)).foregroundStyle(.secondary)
                             // Nr. 38: unbestätigt nur die Spanne; die Zahl steht allein auf dem Knopf, mit dem der Nutzer sie bestätigt.
                             Text(ownPriceOrigin.isConfirmed ? Money.format(ownPrice, currency: currency) : (Selling.orientationRangeText(analysis) ?? ""))
-                                .font(.system(size: 26, weight: .bold, design: theme.fontDesign))
+                                .font(.system(size: ownPriceOrigin.isConfirmed ? 26 : 20, weight: .bold, design: theme.fontDesign))
                                 .foregroundStyle(theme.accent).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.7)
                         }
                         Spacer()
                         if ownPriceOrigin == .orientation {
