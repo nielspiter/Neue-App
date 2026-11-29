@@ -398,7 +398,9 @@ oder als grobe Klasse („etwa handgroß“, „tief genug gebeugt“) oder als 
 der Herkunft daneben. Vergleiche über die Zeit („größer“, „kleiner“, „besser“) gibt es nur zwischen Werten gleicher
 Herkunft, sonst heißt es „nicht vergleichbar“. Eine Vermutung steht nie als Tatsache in Titeln, Briefen, PDF oder
 Teilen-Texten („Verdacht auf …“). Abnahme: ein Test je App, der prüft, dass kein Text ohne Vorbehalt und keine
-geschätzte Zahl ohne Herkunft hinausgeht. Sonst ist A12 höchstens „teilweise“.
+geschätzte Zahl ohne Herkunft hinausgeht. Sonst ist A12 höchstens „teilweise“. Ergänzung des Prüfers: Eine Spanne
+zählt nur als ehrlich, wenn ihre Breite gemessen ist oder ausdrücklich als Annahme dasteht (Fall GainPlate: die
+Eiweiß-Spanne hat die Breite der Kalorien-Spanne und wurde nie gemessen).
 
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
