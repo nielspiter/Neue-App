@@ -13,10 +13,12 @@
    "category": "Jeans",
    "size": "",
    "color": "Blau",
-   "material": "vermutlich Denim aus Baumwolle",
-   "audience": "unisex"
+   "material": "vermutlich Baumwolle-Denim",
+   "audience": "women"
   },
   "brand_confidence": "low",
+  "item_group": "jeans_trousers",
+  "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
@@ -24,64 +26,74 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Diese Jeans wirkt wie ein normales No-Name-Teil mit deutlichen Waschungen und etwas Trageabrieb; ohne Marke bleibt der Wiederverkaufspreis niedrig.",
+  "price_reason": "No-Name-Jeans in deutlich getragener, aber noch tragbarer Qualität; die sichtbare Waschung und Abnutzung drücken den Preis.",
+  "evidence": {
+   "kind": "Form und Five-Pocket-Schnitt",
+   "brand": "",
+   "size": "",
+   "material": "Denim-Optik"
+  },
   "condition": {
    "grade": "good",
    "flaws": [
-    "starke Waschungen/Fading an den Oberschenkeln und Knien",
-    "sichtbarer Trageabrieb am Saum und an den Kanten"
+    "deutliche Waschung",
+    "sichtbare Tragespuren an den Oberschenkeln",
+    "ausgebleichte Stellen",
+    "leichte Kantenabnutzung am Saum"
    ],
-   "summary": "Gebraucht mit sichtbaren Waschungen und leichtem Abrieb, insgesamt noch ordentlich."
+   "summary": "Gebraucht mit sichtbarer Waschung und Tragespuren, insgesamt noch gut verkäuflich."
   },
   "price": {
-   "low": 5,
-   "typical": 10,
-   "high": 15,
+   "low": 4,
+   "typical": 6,
+   "high": 9,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
-    "sell_days": 20,
-    "note": "Gut für günstige Jeans; breite Käuferbasis, aber starker Preisdruck."
+    "low": 4,
+    "typical": 6,
+    "high": 9,
+    "sell_days": 14,
+    "note": "Für günstige Jeans gut geeignet, wenn die Fotos die Waschung ehrlich zeigen."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
-    "sell_days": 14,
-    "note": "Lokal oft schneller verkäuflich, besonders wenn Abholung möglich ist."
+    "low": 3,
+    "typical": 5,
+    "high": 8,
+    "sell_days": 10,
+    "note": "Lokal oft nur mit kleinem Preis interessant, besonders ohne Markenlabel."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
-    "sell_days": 30,
-    "note": "Eher nur sinnvoll bei passender Größe oder als Markenware, sonst viel Konkurrenz."
+    "low": 3,
+    "typical": 6,
+    "high": 9,
+    "sell_days": 21,
+    "note": "Möglich, aber bei No-Name-Jeans meist weniger Nachfrage als auf Vinted."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
-   "title": "Jeans blau gebraucht",
-   "description": "Gebrauchte Jeans in blau mit sichtbaren Waschungen. Der Zustand ist insgesamt ordentlich, mit Abrieb an den Kanten und am Saum. Keine weiteren Angaben erkennbar. Privatverkauf.",
+   "title": "Jeans blau, Used-Look",
+   "description": "Verkauft wird eine blaue Jeans mit sichtbarer Waschung und Tragespuren. Der Schnitt wirkt gerade bis leicht ausgestellt. An den Säumen und an den Beinen sind Gebrauchsspuren sichtbar. Privatverkauf.",
    "hashtags": [
     "Jeans",
+    "Denim",
     "blau",
-    "denim",
-    "gebraucht"
+    "UsedLook",
+    "Denim",
+    "Secondhand"
    ]
   },
   "tips": [
-   "Saum, Knöpfe und Gesäßtaschen zusätzlich fotografieren.",
-   "Gewaschen und glatt gebügelt einstellen, das verbessert den Eindruck.",
-   "Bei Kleinanzeigen auch als günstiges Bundle mit weiteren Hosen anbieten."
+   "Die Jeans vor dem Fotografieren waschen und glatt legen.",
+   "Nahaufnahme von Bund, Innenetikett und Saum ergänzen.",
+   "Mit weiteren Jeans zusammen einstellen, wenn du mehrere hast."
   ],
-  "search_query": "Jeans blau",
-  "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher nur eine grobe Schätzung."
+  "search_query": "blaue Jeans Used",
+  "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher nur eine konservative Schätzung."
  }
 }

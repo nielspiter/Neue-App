@@ -18,11 +18,12 @@ final class HauptablaufTests: XCTestCase {
 
     /// Knöpfe in Vorrang-Reihenfolge: der erste sichtbare, der passt, wird angetippt.
     private var order: [String] {
-        (env["QA_KNOEPFE"] ?? "Angaben stimmen|Einverstanden|Jetzt auswerten|Auswerten|Nächstes Teil fotografieren|Erstes Teil fotografieren|Teil bewerten")
+        (env["QA_KNOEPFE"] ?? "An Vinted übergeben|Angaben stimmen|Einverstanden|Jetzt auswerten|Auswerten|Nächstes Teil fotografieren|Erstes Teil fotografieren|Teil bewerten")
             .split(separator: "|").map(String.init)
     }
     /// Nach diesem Knopf ist der Ablauf am Ziel (Übergabe an die Plattform).
-    private var finish: String { env["QA_ZIEL"] ?? "Angaben stimmen" }
+    private var finishes: [String] { (env["QA_ZIEL"] ?? "An Vinted übergeben|Angaben stimmen").split(separator: "|").map(String.init) }
+    private func isFinish(_ label: String) -> Bool { finishes.contains { label.contains($0) } }
 
     func testHauptablauf() throws {
         let photos = (env["QA_FOTOS"] ?? "").split(separator: ",").map(String.init)
@@ -43,23 +44,30 @@ final class HauptablaufTests: XCTestCase {
         shot("teil\(number)-00-start")
         var taps = 0
         var start: Date?
-        var waitedFor = 0.0
+        var waitStart = Date()
+        var logged = Set<String>()
         var reached = false
         var lastLabel = ""
         for step in 1...25 {
             dismissAlerts()
             let visible = app.buttons.allElementsBoundByIndex.filter { $0.exists && $0.isHittable }.map(\.label)
             guard let (label, button) = nextButton(app) else {
-                if waitedFor > 120 { break }
+                // Beim Warten festhalten, welche Knöpfe zu sehen sind (Hilfe, wenn ein Knopf umbenannt wurde).
+                let all = app.buttons.allElementsBoundByIndex.filter { $0.exists }.map { "\($0.label)\($0.isHittable ? "" : " (verdeckt)")" }
+                let key = all.joined(separator: "|")
+                if !logged.contains(key) {
+                    logged.insert(key)
+                    steps.append(["teil": number, "wartet": true, "alle_knoepfe": Array(all.prefix(40))])
+                    shot(String(format: "teil%d-warten-%02d", number, logged.count))
+                }
+                if Date().timeIntervalSince(waitStart) > 90 { break }
                 sleep(3)
-                waitedFor += 3
                 continue
             }
             // Denselben Startknopf nicht doppelt drücken, solange die Auswertung läuft.
-            if label == lastLabel, !label.hasPrefix(finish) {
-                if waitedFor > 120 { break }
+            if label == lastLabel, !isFinish(label) {
+                if Date().timeIntervalSince(waitStart) > 90 { break }
                 sleep(3)
-                waitedFor += 3
                 continue
             }
             if start == nil { start = Date() }
@@ -69,8 +77,8 @@ final class HauptablaufTests: XCTestCase {
             lastLabel = label
             steps.append(["teil": number, "schritt": step, "knopf": label, "sekunden": Date().timeIntervalSince(start ?? Date()),
                           "sichtbar": Array(visible.prefix(25))])
-            waitedFor = 0
-            if label.hasPrefix(finish) {
+            waitStart = Date()
+            if isFinish(label) {
                 sleep(3)
                 shot(String(format: "teil%d-%02d-uebergabe", number, step + 1))
                 reached = true
@@ -88,8 +96,11 @@ final class HauptablaufTests: XCTestCase {
     private func nextButton(_ app: XCUIApplication) -> (String, XCUIElement)? {
         let buttons = app.buttons.allElementsBoundByIndex.filter { $0.exists && $0.isHittable && $0.isEnabled }
         for prefix in order {
-            if let b = buttons.first(where: { $0.label.hasPrefix(prefix) }) { return (b.label, b) }
+            if let b = buttons.first(where: { $0.label.contains(prefix) }) { return (b.label, b) }
         }
+        // Übergabe-Knopf liegt oft in einer festen Leiste über dem Inhalt und gilt dann als „nicht antippbar“.
+        let all = app.buttons.allElementsBoundByIndex.filter { $0.exists && $0.isEnabled }
+        if let b = all.first(where: { isFinish($0.label) }) { return (b.label, b) }
         return nil
     }
 

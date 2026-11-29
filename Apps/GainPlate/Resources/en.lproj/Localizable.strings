@@ -352,3 +352,13 @@
 "ing.salmon" = "Salmon";
 "ing.potatoes" = "Potatoes";
 "ing.yoghurt" = "Whole-milk yoghurt";
+"measure.title" = "Body measurements";
+"measure.empty" = "Measure arm, chest, waist and thigh once a month. You will see where the weight goes, even when the scale jumps around.";
+"measure.add" = "Add measurements";
+"measure.since" = "%@ cm since your first measurement";
+"measure.arm" = "Upper arm";
+"measure.chest" = "Chest";
+"measure.waist" = "Waist";
+"measure.thigh" = "Thigh";
+"measure.hint" = "Measure the same spot each time, relaxed, in the morning. Empty fields count as not measured. Stays on this iPhone only.";
+"week.eggs" = "%d pcs";

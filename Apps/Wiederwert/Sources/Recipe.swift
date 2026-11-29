@@ -121,8 +121,9 @@ enum AppRecipe {
                     OnboardingOption("vinted", title: "Vinted", systemImage: "tshirt.fill"),
                     OnboardingOption("kleinanzeigen", title: "Kleinanzeigen", systemImage: "mappin.and.ellipse"),
                     OnboardingOption("ebay", title: "eBay", systemImage: "hammer.fill"),
-                    OnboardingOption("none", title: T("q.markets.none"), systemImage: "sparkles")
-                ])
+                    OnboardingOption("none", title: T("q.markets.none"), systemImage: "sparkles", isExclusive: true)
+                ]),
+                isSkippable: true
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),

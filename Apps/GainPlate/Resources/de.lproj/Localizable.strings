@@ -352,3 +352,13 @@
 "ing.salmon" = "Lachs";
 "ing.potatoes" = "Kartoffeln";
 "ing.yoghurt" = "Vollmilchjoghurt";
+"measure.title" = "Körpermaße";
+"measure.empty" = "Miss einmal im Monat Arm, Brust, Taille und Oberschenkel. So siehst du, wo das Zunehmen ankommt, auch wenn die Waage schwankt.";
+"measure.add" = "Maße eintragen";
+"measure.since" = "%@ cm seit der ersten Messung";
+"measure.arm" = "Oberarm";
+"measure.chest" = "Brust";
+"measure.waist" = "Taille";
+"measure.thigh" = "Oberschenkel";
+"measure.hint" = "Immer an derselben Stelle messen, entspannt, morgens. Leere Felder zählen als nicht gemessen. Bleibt nur auf diesem iPhone.";
+"week.eggs" = "%d Stück";

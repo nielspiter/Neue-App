@@ -110,6 +110,10 @@ struct CheckResultView: View {
                 }
                 .buttonStyle(.secondary)
             }
+            ShareLink(item: FindingText.make(analysis, date: saved?.date ?? .now, spot: spot)) {
+                Label(T("share.finding.button"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.secondary)
             Button(T("result.again"), action: onRetake)
                 .font(theme.font(.subheadline, weight: .semibold))
                 .padding(.top, 4)

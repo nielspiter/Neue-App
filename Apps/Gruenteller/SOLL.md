@@ -1,6 +1,6 @@
 # Soll-Konzept: Grünteller
 
-Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Geprüfte Punktzahl: **67,3** (Fassung 3.0, Stand 03cc531, siehe „Geprüft“). Befunde danach behoben (Verlauf, Runde 3b), neue Gegenprüfung steht aus. Nicht bereit zum Einreichen.
+Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Geprüfte Punktzahl: **74,5** (Fassung 3.0, Stand f1fcfef, siehe „Geprüft“; vorher 67,3). Danach behoben: Begrüßung ohne „in Sekunden“, Tagesziele als „Richtwerte (keine Messung)“, Platz unter dem Profil für den Foto-Knopf. Offen: Freigabe-Lauf, Rundgang für A1. Nicht bereit zum Einreichen.
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -32,6 +32,39 @@ Proxy-ID `vegan`).
 
 Übernommen aus der Bauvorgabe `docs/soll/Gruenteller.md`; der Stand ist je Punkt eingetragen. Der Marktbericht ist für diese Nische dünn: Nur Cronometer wurde wirklich geöffnet,
 alle veganen Spezial-Apps sind nur als Suchtreffer bekannt.
+
+## 0a. Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+Grundlage: `docs/branche/funktionen/Gruenteller.md`. Keine fremde App installiert; übernommen werden Funktionen und
+Abläufe als eigene Umsetzung, keine Texte, Bilder, Namen oder Daten.
+
+**Vorlage-Apps:** Foodnoms (bester Eintrag: Foto, Beschreibung in Worten, schnelles Nachtragen, eigene Lebensmittel),
+GapPlate (Lücken zeigen und sagen, was sie füllt; kritische Nährstoffe bei vegan zuerst), Plant Power (Pflanzen-Vielfalt
+je Woche, unkompliziert).
+
+| Übernommen (Vorteil der Vorlage) | Vorlage | Stand bei uns |
+| --- | --- | --- |
+| Mahlzeit per Foto | Foodnoms | gebaut (Kern-Kamera, bis 4 Fotos) |
+| Mahlzeit in Worten beschreiben | Foodnoms | gebaut: ein Satz, Abgleich mit der Tabelle auf dem Gerät |
+| Lebensmittel suchen, deutsch | Foodnoms, MyNutriTracker | gebaut: Suche über 38 Lebensmittel mit Portion |
+| Schnell nachtragen, Lieblingsessen | Foodnoms | gebaut: „Schon mal gegessen“ mit einem Tipp, auch nachträglich mit Uhrzeit |
+| Erkannte Zutaten berichtigen | Foodnoms | teilweise: streichen und Portion ja, Zutat ergänzen mit neuer Auswertung fehlt (Kern-Wunsch) |
+| Kritische Nährstoffe bei vegan zuerst | GapPlate | gebaut: sechs Nährstoffe; Vitamin D bewusst als Hinweis, nicht als Licht |
+| Lücke zeigen und sagen, was sie füllt | GapPlate | gebaut, besser: mit Menge und Quelle, dazu Einkaufsliste |
+| Pflanzen-Vielfalt je Woche | Plant Power | gebaut: „14 von 30 Pflanzen“, zählt nur hoch |
+| Erinnerung nennt die fehlende Mahlzeit | Nutrient Logger | gebaut |
+| Verlauf, Tagebuch nach Tagen | Foodnoms | gebaut: Teller nach Tagen, 4-Wochen-Balken |
+| Ziele verfolgen | alle | gebaut: Richtwerte je Person, Wochen-Ampel, Fahrplan |
+| Export | Foodnoms | gebaut: Verlauf als Text oder Tabelle (CSV), Einkaufsliste als Text, frei (CSV noch ungebaut im Simulator) |
+| Ohne Konto, ohne Werbung | GapPlate, Foodnoms | gebaut |
+| Nachfragen zum Ergebnis (Nr. 32) | ChatGPT | fehlt (braucht Kern-Baustein) |
+
+**Weggelassene Nachteile:** Zahlenwand und 39 bis 84 Nährstoffe (Microgram, Nutrient Logger), Kalorien und Abnehmen als
+Hauptsache (Yazio, Foodvisor), Tagesdruck und Rot für eine Mahlzeit (Foodvisor), Gratis-Funktionen nachträglich
+kostenpflichtig (Foodnoms): Ampel, Liste, Ergänzungen und Eintragen ohne Foto bleiben dauerhaft frei; Wochenabo (VegAI).
+
+**Eigenes obendrauf:** Wochen-Sicht statt Tag; Tabletten und angereicherte Produkte zählen sicher mit; „Was das Foto nicht
+sieht“ mit einem Tipp; Tausch-Idee an genau diesem Teller; Einkaufsliste der Lücken; ehrliche Stufen statt Scheinzahlen.
 
 ## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
@@ -228,6 +261,7 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
 | 2 | 2026-11-28 | 87 (Fassung 1.2) | Bauvorgabe übernommen: Stufen statt Milligramm, Spanne und Sicherheit je Nährstoff, Grund „aus …“, Mischgerichte unsicherer, „fehlt noch“ je Licht, Küchen-Fragen (Jodsalz vorausgewählt), kein Wochenabo, Verlauf exportierbar, Quelle der Lebensmittel-Tabelle |
 | 3 | 2026-11-28 | nicht nach 3.0 bewertet (vorläufig höchstens 84) | Kern-Runde 1, Messlatte 3.0 (Freigabetest, Anspruch, Bedarfsblatt, Tabellen, Datenblatt), Funktionsvergleich: Eintragen ohne Foto per Satz oder Tabellen-Suche, Pflanzen-Vielfalt je Woche, Erinnerung mit fehlender Mahlzeit, Vitamin D geprüft (kein Licht), ehrlichere Speicher-Sätze |
 | 3b | 2026-11-28 | Gegenprüfung 67,3 (Fassung 3.0, Stand 03cc531) | Antwort auf die drei Mängel: (1) Jod, B12, Calcium und Omega-3 nur noch als Stufe in Worten, Zahlen nur für Eiweiß und Eisen oder für Angehaktes; „fehlt ca. … pro Tag“ und Prozente entfernt; Abzeichen heißt „B12 im Blick“. (2) Fragebogen von 12 auf 10 Schritte (Aktivität und Einkaufstag gestrichen, Einkaufstag jetzt im Profil); A1-Beleg kommt aus dem Rundgang. (3) Tabellen-Quelle auf USDA FoodData Central (gemeinfrei) umgestellt, mit Stand und Ablaufdatum in der App |
+| 3c | 2026-11-28 | nicht neu bewertet | Familie mit Champion GainPlate: nur noch Soll, Rezept und Fehler. Rezept liest Etiketten und Speisekarten (Nr. 26) und schätzt bei geteilten Gerichten eine Portion; Wochen-Seite ohne doppelten Foto-Knopf (Hauptweg ist der runde Knopf); Verlauf als CSV. Beispiel-Teller mit echten, gemeinfreien Fotos (Curry, Bowl, Tofu-Pfanne; Lizenzen in `Resources/DemoPhotos/LIZENZEN.md`) |
 
 **Nächste Runde:** Zutat ergänzen und neu auswerten (P5, A11); Datenschutz-Satz direkt vor der Kamera (A17, besser im
 Kern); Bildschirmfotos der neuen Fassung prüfen; Testfotos gegen das Rezept (Stufe 2).
