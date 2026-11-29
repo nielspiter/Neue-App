@@ -69,6 +69,9 @@ struct CorrectionSheetPage: View {
                         .font(.system(size: 16, weight: .semibold, design: .serif))
                     Text(gradeLine).font(.system(size: 12, weight: .semibold)).foregroundStyle(red)
                         .multilineTextAlignment(.trailing)
+                    if let note = analysis.excludedNote {
+                        Text(note).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
+                    }
                 }
             }
             Rectangle().fill(red).frame(height: 1.5)
@@ -76,12 +79,14 @@ struct CorrectionSheetPage: View {
             ForEach(analysis.tasks.indices, id: \.self) { index in
                 let task = analysis.tasks[index]
                 HStack(alignment: .top, spacing: 10) {
-                    Text(task.needsCheck ? "?" : mark(task.verdict)).font(.system(size: 14, weight: .bold))
+                    Text(task.excluded ? "–" : task.needsCheck ? "?" : mark(task.verdict)).font(.system(size: 14, weight: .bold))
                         .foregroundStyle(task.needsCheck ? Color(hex: 0x8A5200) : red).frame(width: 18)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("\(task.number)  \(task.question)").font(.system(size: 12, weight: .semibold))
                         Text(T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer)).font(.system(size: 11))
-                        if task.needsCheck {
+                        if task.excluded {
+                            Text(T("excluded.short")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(white: 0.35))
+                        } else if task.needsCheck {
                             // Offen: weder Kreuz noch Punkte noch Fehlerursache.
                             Text(T("sheet.open")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(hex: 0x8A5200))
                         } else {
@@ -97,7 +102,7 @@ struct CorrectionSheetPage: View {
                         }
                     }
                     Spacer()
-                    Text(task.needsCheck ? "–" : T("task.points", task.pointsAwarded.points, task.pointsMax.points))
+                    Text(task.needsCheck || task.excluded ? "–" : T("task.points", task.pointsAwarded.points, task.pointsMax.points))
                         .font(.system(size: 11, weight: .semibold)).monospacedDigit()
                 }
                 .fixedSize(horizontal: false, vertical: true)
