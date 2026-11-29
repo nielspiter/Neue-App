@@ -371,6 +371,18 @@ gegengezeichnet sind. (c) Falsche Entwarnung ist immer ein Sperrfehler. Unnötig
 zählt aber gegen die Mindestleistung (Nr. 13). (d) Ein Lauf gilt nur für genau einen Stand von Code, Rezept und
 Modell. Einzelheiten: `docs/qualitaet/gegenpruefung.md`.
 
+**36. Testphase: kein bezahlter Modell- oder Chat-Vergleich (Entscheidung des Inhabers, 29.11.2026).** Bis zur
+Veröffentlichung wertet jede App mit dem günstigen Testmodell aus. (a) Es werden keine Modelle gegeneinander gemessen
+und keine bezahlten Vergleiche der Antwortgüte gegen einen KI-Chat gefahren. Dass ein stärkeres Modell besser
+auswertet, gilt als bekannt. (b) Foto-Tests prüfen nur den eigenen Teil (Anweisung an die KI, Verarbeitung der
+Antwort, feste Tabellen, Ablehnung, Belege), nur wenn sich daran etwas geändert hat, in kleinen Sätzen und nur für die
+geänderte App. Was reine Rechnung ist, gehört in kostenlose Proxy-Tests. (c) Vom Direktvergleich Nr. 24 läuft in der
+Testphase nur der kostenlose Teil: Tipper und Zeit bis zum Ergebnis gegen den Weg über einen neuen KI-Chat. Der Teil
+„Ergebnis nicht schlechter als der Chat“ ruht und ist kein Abzug in der Punktzahl; Prüfer und Gegenleser weisen die
+Genauigkeit der Auswertung getrennt aus. (d) Nr. 24 bleibt Sperrpunkt für die Freigabe: Vor dem Einreichen entscheidet
+der Inhaber anhand von Zahlen über das Modell, danach wird genau einmal mit dem Veröffentlichungs-Modell gemessen.
+(e) Für Konzepte, Soll-Anforderungen, Vergleiche und Urteile über Apps arbeiten nur die besten Modelle.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben
