@@ -35,12 +35,12 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<LetterAnalysis, LetterResultView>(
+            ScanFlowView<LetterAnalysis, AnyView>(
                 config: AppRecipe.scanConfig(),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
-                LetterResultView(
+                AnyView(LetterResultView(
                     images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
                     onRetake: scan.retake,
                     question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask,
@@ -49,7 +49,7 @@ struct RootView: View {
                         scan.close()
                     }
                 )
-                .id(scan.question ?? "")
+                .id(scan.question ?? ""))
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)

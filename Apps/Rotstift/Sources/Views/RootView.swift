@@ -35,12 +35,12 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<CorrectionAnalysis, CorrectionResultView>(
+            ScanFlowView<CorrectionAnalysis, AnyView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
-                CorrectionResultView(
+                AnyView(CorrectionResultView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
                     onRetake: scan.retake,
                     question: scan.question,
@@ -52,7 +52,7 @@ struct RootView: View {
                     }
                 )
                 // Neue Antwort (Rückfrage) = neues Ergebnis; sonst behielte die Ansicht die alte Arbeitskopie.
-                .id(scan.question ?? "")
+                .id(scan.question ?? ""))
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
