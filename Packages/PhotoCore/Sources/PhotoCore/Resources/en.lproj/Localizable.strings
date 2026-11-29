@@ -56,7 +56,7 @@
 "paywall.cta.trial" = "Try free for %d days";
 "paywall.cta.start" = "Start now";
 "paywall.fine.plain" = "%1$@ per %2$@. Renews automatically, cancel anytime in Settings.";
-"paywall.restore" = "Restore";
+"paywall.restore" = "Restore purchases";
 "paywall.terms" = "Terms";
 "paywall.privacy" = "Privacy";
 "paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
@@ -225,3 +225,12 @@
 "studio.use" = "Use photo";
 "studio.save" = "Save to Photos";
 "studio.private" = "Made on your iPhone. Nothing is sent.";
+"plan.cheaperPerMonth" = "Cheaper per month";
+"consent.what.title" = "Your photo is sent";
+"consent.what.lead" = "Encrypted, without location or camera data.";
+"consent.who.title" = "It goes to the AI service %@";
+"consent.who.lead" = "We do not store your photo. %@ may keep requests briefly to detect abuse.";
+"consent.stays.title" = "Results and history stay on your iPhone";
+"consent.stays.lead" = "No account. You can withdraw your consent anytime in the profile.";
+"consent.details" = "More details";
+"consent.details.text" = "Only what the analysis needs is sent along, for example your notes about the photo. The transfer is for the analysis only, not for training the AI. How long the service keeps requests is described in its privacy policy.";

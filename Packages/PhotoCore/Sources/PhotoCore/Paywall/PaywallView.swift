@@ -52,6 +52,7 @@ public struct PaywallView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let content: PaywallContent
     let onClose: () -> Void
@@ -94,8 +95,14 @@ public struct PaywallView: View {
     private var offers: [PlanOffer] {
         if showsSamplePrices { return PlanOffer.samples(for: purchases.config) }
         let config = purchases.config
-        let subscriptions = [purchases.yearly, purchases.monthly].compactMap { $0 }.map { product in
+        var subscriptions = [purchases.yearly, purchases.monthly].compactMap { $0 }.map { product in
             PlanOffer(product: product, isYearly: product.id == config.yearlyID, trialDays: purchases.trialDays(for: product))
+        }
+        // „Günstiger pro Monat" steht nur da, wenn das Jahr geteilt durch zwölf wirklich unter dem Monatspreis liegt.
+        if let yearly = purchases.yearly, let monthly = purchases.monthly,
+           PlanOffer.yearlyIsCheaperPerMonth(yearly: yearly.price, monthly: monthly.price),
+           let index = subscriptions.firstIndex(where: { $0.isYearly }) {
+            subscriptions[index].badge = L("plan.cheaperPerMonth")
         }
         // Käufe ohne Verlängerung: Zugang auf Zeit, Paket, Einmalkauf.
         var oneTime: [PlanOffer] = []
@@ -142,8 +149,12 @@ public struct PaywallView: View {
                 .padding(.horizontal, 22)
                 .padding(.top, theme.layout.paywall == .spotlight ? 0 : 56)
                 .padding(.bottom, 24)
+                // Bei sehr großer Schrift scrollt der Kaufbereich mit, statt die halbe Seite zu verdecken.
+                if dynamicTypeSize.isAccessibilitySize { bottomBar }
             }
-            .safeAreaInset(edge: .bottom) { bottomBar }
+            .safeAreaInset(edge: .bottom) {
+                if !dynamicTypeSize.isAccessibilitySize { bottomBar }
+            }
 
             Button {
                 Haptics.tap()
@@ -595,6 +606,8 @@ public struct PaywallView: View {
 /// Ein Abo, so wie es auf der Bezahlseite steht. Kommt von Apple (`product`) oder ist, nur für
 /// automatische Bildschirmfotos, ein Beispiel ohne Kaufmöglichkeit.
 struct PlanOffer: Identifiable {
+    /// Kleines Schild am Angebot. Nur gesetzt, wenn die Aussage nachgerechnet stimmt.
+    var badge: String?
     let id: String
     let title: String
     /// Betrag, den Apple abbucht, fertig formatiert.
@@ -699,6 +712,10 @@ struct PlanOffer: Identifiable {
     }
 
     /// Beispielpreise für Bildschirmfotos: dieselben Abo-Arten, die die App anbietet.
+    static func yearlyIsCheaperPerMonth(yearly: Decimal, monthly: Decimal) -> Bool {
+        yearly > 0 && monthly > 0 && yearly / 12 < monthly
+    }
+
     static func samples(for config: SubscriptionConfig) -> [PlanOffer] {
         func money(_ amount: Double) -> String {
             amount.formatted(.currency(code: "EUR"))
@@ -713,6 +730,10 @@ struct PlanOffer: Identifiable {
         if let monthly = config.monthlyID {
             result.append(PlanOffer(id: monthly, title: L("plan.monthly"), price: money(config.sampleMonthlyPrice), period: L("period.month"),
                                     weeklyEquivalent: nil, trialDays: 0, isYearly: false))
+            if let index = result.firstIndex(where: { $0.isYearly }),
+               yearlyIsCheaperPerMonth(yearly: Decimal(config.sampleYearlyPrice), monthly: Decimal(config.sampleMonthlyPrice)) {
+                result[index].badge = L("plan.cheaperPerMonth")
+            }
         }
         var oneTime: [PlanOffer] = []
         if let id = config.oneTime.passID {
@@ -748,8 +769,8 @@ struct PlanRow: View {
                         Text(offer.title).font(theme.font(.headline, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
-                        if isYearly {
-                            Text(L("plan.best"))
+                        if let badge = offer.badge {
+                            Text(badge)
                                 .lineLimit(1)
                                 .fixedSize()
                                 .font(.caption2.weight(.bold))
@@ -796,12 +817,12 @@ struct PlanTile: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 6) {
-                Text(isYearly ? L("plan.best") : " ")
+                Text(offer.badge ?? " ")
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(theme.onAccent)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(isYearly ? theme.actionFill : AnyShapeStyle(Color.clear), in: Capsule())
+                    .background(offer.badge != nil ? theme.actionFill : AnyShapeStyle(Color.clear), in: Capsule())
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(offer.title)

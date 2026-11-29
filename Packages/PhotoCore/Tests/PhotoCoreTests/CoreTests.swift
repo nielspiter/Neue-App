@@ -388,3 +388,14 @@ final class PhotoStudioTests: XCTestCase {
         XCTAssertEqual(small.size.height, 1024, accuracy: 1)
     }
 }
+
+final class PlanBadgeTests: XCTestCase {
+    func testCheaperPerMonthOnlyWhenTrue() {
+        XCTAssertTrue(PlanOffer.yearlyIsCheaperPerMonth(yearly: 29.99, monthly: 4.99))
+        XCTAssertFalse(PlanOffer.yearlyIsCheaperPerMonth(yearly: 60, monthly: 4.99))
+        let both = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y", monthlyID: "m"))
+        XCTAssertNotNil(both.first { $0.isYearly }?.badge)
+        let yearlyOnly = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y"))
+        XCTAssertNil(yearlyOnly.first?.badge)
+    }
+}
