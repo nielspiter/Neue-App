@@ -9,14 +9,12 @@
 "scan.button" = "Arbeit korrigieren";
 
 /* Fragebogen */
-"q.welcome.title" = "Ein zweites Paar Augen";
-"q.welcome.sub" = "Foto von Hausaufgabe, Test oder einem Satz in jeder Sprache: Rotstift prüft, erklärt und übt mit dir, du entscheidest.";
+"q.welcome.title" = "Hausaufgabe fotografieren. Fehler verstehen.";
+"q.welcome.sub" = "Foto von Hausaufgabe, Test oder ein paar Sätzen: Rotstift prüft, erklärt und übt mit euch. Du entscheidest, was zählt.";
 "q.welcome.b1" = "Mathe, Deutsch, Englisch und mehr: Fehler markiert, verbessert und erklärt";
 "q.welcome.b2" = "Fehler kindgerecht erklärt, dazu passende Übungen";
 "q.welcome.l1" = "go → went";
 "q.welcome.l1.detail" = "Vergangenheit (simple past)";
-"q.welcome.l2" = "freinds → friends";
-"q.welcome.l2.detail" = "Rechtschreibung";
 "q.welcome.l3" = "Warum „went“?";
 "q.welcome.l3.detail" = "Frag nach, Rotstift erklärt es";
 "q.welcome.b3" = "3 Korrekturen gratis, kein Konto. Bevor ein Foto gesendet wird, fragt Rotstift dich und sagt, wohin es geht.";
@@ -143,7 +141,7 @@
 "grade.points" = "%d Punkte";
 "key.from" = "ab %@ %%";
 "key.below" = "unter %@ %%";
-"key.footer" = "Notenschlüssel unterscheiden sich je nach Land, Schule und Lehrkraft. Die Grenzen sind ein üblicher Vorschlag.";
+"key.footer" = "Üblicher Vorschlag, Stand November 2026. Notenschlüssel unterscheiden sich je nach Land, Bundesland, Schule und Lehrkraft; mit „Eigener Schlüssel meiner Schule“ rechnet Rotstift mit deinen Grenzen.";
 
 /* Nachbereitung */
 "follow.title" = "Nachbereitung";
@@ -223,8 +221,8 @@
 "progress.subjects" = "Fächer";
 "progress.count" = "%d Arbeiten";
 "progress.count.one" = "1 Arbeit";
-"progress.trend.up" = "%@ Punkte besser";
-"progress.trend.down" = "%@ Punkte schwächer";
+"progress.trend.up" = "%@ Prozentpunkte mehr";
+"progress.trend.down" = "%@ Prozentpunkte weniger";
 "progress.errors" = "Typische Fehler";
 "progress.errors.tip" = "Tipp gegen „%@“";
 "progress.badges" = "Abzeichen";
@@ -263,7 +261,7 @@
 "badge.followup" = "Ganz nachbereitet";
 "badge.followup.d" = "Alle vier Schritte einer Arbeit erledigt.";
 "badge.improved" = "Aufwärts";
-"badge.improved.d" = "In einem Fach um 10 Punkte besser geworden.";
+"badge.improved.d" = "In einem Fach um 10 Prozentpunkte besser geworden.";
 "badge.perfect" = "Alles richtig";
 "badge.perfect.d" = "Eine Arbeit ohne Fehler.";
 
@@ -323,7 +321,7 @@
 "collection.subject" = "Fach";
 "collection.all" = "Alle";
 "collection.sheet.title" = "Übungsblatt";
-"collection.sheet.body" = "Aus den Fehlern der letzten Arbeiten: Aufgaben zum Nochmal-Lösen und passende Übungen, Lösungen getrennt am Ende.";
+"collection.sheet.body" = "Aus den Fehlern der letzten Arbeiten: Aufgaben zum Nochmal-Lösen und passende Übungen. Tipps ohne Lösung, die Lösungen auf einer eigenen Seite.";
 "collection.sheet.make" = "Übungsblatt erstellen";
 "collection.sheet.share" = "Übungsblatt teilen oder drucken";
 "collection.empty" = "Noch keine Fehler gesammelt.";
@@ -353,3 +351,57 @@
 "task.origin.unsure" = "Vorschlag der KI, unsicher gelesen. %@";
 "task.origin.pointsPrinted" = "Höchstpunkte vom Blatt übernommen.";
 "task.origin.pointsEstimated" = "Höchstpunkte geschätzt, weil keine auf dem Blatt standen.";
+"state.open" = "offen";
+"state.open.read" = "Lesung offen";
+"state.notGraded" = "Noch nicht bewertet";
+"state.notGraded.short" = "offen";
+"child.open" = "Schauen wir noch an";
+"child.open.detail" = "Hier konnte Rotstift nicht sicher lesen, was du geschrieben hast. Das schauen wir gleich zusammen am Blatt an.";
+"child.open.summary" = "Eine Stelle konnte Rotstift nicht sicher lesen. Die schauen wir noch zusammen an.";
+"task.unreadable.badge" = "Als unlesbar markiert";
+"task.answer.read" = "So gelesen";
+"task.decide.title" = "Am Blatt prüfen: Was steht da?";
+"task.decide.correct" = "Ist richtig";
+"task.decide.wrong" = "Ist falsch";
+"task.decide.unreadable" = "Unlesbar";
+"task.unreadable.body" = "Als unlesbar markiert. Die Aufgabe bleibt offen, deshalb gibt es keine Note. Du kannst sie jederzeit noch entscheiden.";
+"open.title" = "Erst diese Stelle prüfen";
+"open.title.many" = "Erst %d Stellen prüfen";
+"open.read" = "So gelesen: %@";
+"open.body" = "Schau aufs Blatt. Ist die Antwort richtig, falsch oder nicht lesbar? Bis dahin gibt es dafür keine Punkte und keine Note.";
+"source.open" = "Blatt ansehen";
+"source.compare" = "Foto und Abschrift vergleichen";
+"source.title" = "Foto und Abschrift";
+"source.hint" = "Das ganze Blatt, wie es gesendet wurde (geschwärzt). Darunter steht, was Rotstift gelesen hat. Zum Vergrößern mit zwei Fingern ziehen.";
+"source.transcript" = "So hat Rotstift gelesen";
+"source.done" = "Fertig";
+"result.counts" = "%d richtig · %d falsch · %d offen";
+"result.save.child" = "Zusammen üben";
+"sheet.title.draft" = "Korrekturbogen (Entwurf)";
+"sheet.open" = "Lesung offen – noch nicht bewertet";
+"ask.resend" = "Dafür werden die geschwärzten Fotos dieser Arbeit noch einmal an den KI-Dienst gesendet.";
+"consent.note" = "Zweck: nur die Korrektur dieser Arbeit. Gesendet wird das geschwärzte Foto ohne Standortdaten. OpenAI kann Anfragen bis zu 30 Tage aufbewahren, um Missbrauch zu erkennen, und nutzt sie nicht zum Trainieren. Bei „Frag nach“ werden dieselben geschwärzten Fotos noch einmal gesendet.";
+
+/* Runde 5: Wiederkehr */
+"home.scan" = "Neue Arbeit fotografieren";
+"home.open.task" = "Lesung in Aufgabe %@ prüfen";
+"collection.fix.sentence" = "Finde den Fehler und schreibe den Satz richtig: „%@“";
+"collection.solutions.next" = "Die Lösungen stehen auf der nächsten Seite.";
+"collection.pick" = "%d von %d Aufgaben ausgewählt";
+"collection.sheet.make.one" = "Übungsblatt mit 1 Aufgabe erstellen";
+"collection.sheet.make.n" = "Übungsblatt mit %d Aufgaben erstellen";
+"answer.more" = "Mehr Beispiele zeigen";
+"answer.less" = "Weniger zeigen";
+
+/* Runde 5: Lernziel */
+"goal.title" = "Lernziel bis zur nächsten Arbeit";
+"goal.works.one" = "kam in der letzten Arbeit vor";
+"goal.works" = "kam in %d Arbeiten vor";
+"goal.practice" = "Diese Woche üben";
+"goal.done" = "Geübt";
+"goal.practiced" = "Geübt am %@. Ob es sitzt, zeigt die nächste Arbeit.";
+"goal.remind" = "In 7 Tagen erinnern";
+"goal.remind.set" = "Erinnerung in 7 Tagen ist eingerichtet.";
+"goal.remind.denied" = "Mitteilungen sind aus. Du kannst sie in den iPhone-Einstellungen erlauben.";
+"goal.notify.title" = "Kurz wiederholen";
+"goal.notify.body" = "Vor einer Woche geübt: %@. Fünf Minuten auffrischen?";
