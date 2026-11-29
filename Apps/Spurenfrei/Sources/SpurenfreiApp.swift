@@ -18,8 +18,7 @@ struct SpurenfreiApp: App {
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
                 onAnswers: { _ in },
-                // Bei diesem Einstieg gibt es keine Plan-Seite: nach dem Fragebogen öffnet sich sofort die Kamera.
-                plan: { _, next in Color.clear.onAppear(perform: next) },
+                plan: { answers, next in ShieldPlanView(profile: AllergyProfile(answers: answers), onContinue: next) },
                 main: { RootView() }
             )
             .environment(core)

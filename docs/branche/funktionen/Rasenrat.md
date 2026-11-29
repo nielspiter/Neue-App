@@ -127,3 +127,66 @@ Reihenfolge nach Wirkung:
 3. **„Wir verkaufen nichts“**, sichtbar in der App.
 4. **Schonende Lösung zuerst**, erlaubte Mittel nur aus geprüfter Liste.
 5. **Foto, Plan, Rechner und Verlauf in einer App, deutsch, ohne Konto.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. RasenCoach** (deutsch, DE 4,0 / 14) | **Hauptvorlage:** Foto, Zustand, Plan, Kalender | Direkter deutscher Konkurrent mit derselben Aufgabe und dem ganzen Kreis: Foto, Zustandszahl, nächster Schritt, Jahresplan nach Wetter, Mengen am Schritt, Kosten |
+| **2. Lawn Dominator** (US 4,9 / 159, geschrieben 4,8) | Tiefe für Kenner | Beste geschriebene Noten: Protokoll aller Arbeiten, Bewässerung mit Regen, Bodentemperatur, Wochenplaner, Widgets |
+| **3. Yard Mastery** (US 4,8 / 8.813, geschrieben 4,1) | Plan in großer Zahl bewährt | aus der Tabelle oben; Plan mit Laden dahinter |
+
+### Ablauf der Hauptvorlage RasenCoach: „Rasen fotografieren, nächsten Schritt erfahren“
+
+Die Store-Fotos sind klein; Einzelheiten unter „vermutet“ sind nicht sicher gelesen.
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | Begrüßung, oben rechts die **Zustandszahl (76)**, Wetter-Karte (16 °C), Karte **„Nächster sinnvoller Schritt“** mit einem Titel („Trockenzeichen prüfen“) und zwei Sätzen, darunter weitere Hinweise. Menü mit fünf Punkten | Kamera (1 Tipper) | F |
+| 2. Foto | Rahmen-Ecken über dem Rasen | Auslöser | F |
+| 3. Ergebnis | „Analyse fertig: Renovierung sinnvoll“, Zustandszahl groß (25), zwei Sätze, darunter fünf Teilwerte in Ringen (vermutet: Dichte, Farbe, Lücken, Unkraut, Moos). Knopf „Foto übernehmen“ | 1 Tipper | F, S |
+| 4. „Deine Zustandszahl“ | Zahl 21 mit Urteil „Rettungsplan sinnvoll“, Skala schlecht bis sehr stark, zwei erklärende Blöcke: **„Was die Zahl misst“** und „Wie daraus dein Plan entsteht“ | lesen | F |
+| 5. Jahresplan | Zeitleiste nach Monaten („April“) mit Karten je Aufgabe („Start-Düngung“, „Lücken-Reparatur“), je mit Erklärung und Bedingung („erst ab … °C Bodentemperatur“) | abhaken | F |
+| 6. Schritt mit Menge | Blatt „Passt zu deinen Produkten“: Produkt mit Bild, Menge für die eigene Fläche, Zeitfenster, Knopf zum Laden | 1 Tipper | F |
+| 7. Garten-Details | Fläche in m², Boden, Licht, Mähgerät, Pflegelevel | einmalig | F |
+| 8. Wetter | „Prognose“ mit Temperatur, Regen, Boden, Verlaufskurve | – | F |
+| 9. Coach | Frage stellen mit Foto, Wetter und Plan im Hintergrund | Frage tippen | F, S |
+
+**Tipper bis zur Einschätzung:** 2 bis 3. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Jahres- und Wochenplan** | beide | Aufgaben nach Saison, Wetter und Fortschritt; Wochenplaner | F, S |
+| **„Jetzt“ oder „lieber warten“** | RasenCoach | bei Hitze, Frost, starkem Regen | S |
+| **Erledigt-Verlauf** | beide | Kalender mit erledigten Schritten; bei Lawn Dominator Protokoll je Dünger und Mittel, Stickstoff je Fläche | S |
+| **Garten-Profil** | RasenCoach | Fläche, Boden, Licht, Geräte | F |
+| **Mengen am Schritt** | RasenCoach | Menge für die eigene Fläche | F, S |
+| **Jahreskosten** | RasenCoach | Übersicht | S |
+| **Wetter und Bodentemperatur** | beide | Prognose; Bodentemperatur für den richtigen Zeitpunkt | F, S |
+| **Bewässerung** | Lawn Dominator | Regen und Sprenger, überspringt, wenn es geregnet hat | S |
+| **Nachsaat-Begleitung** | Lawn Dominator | Wässern geplant, bis das Gras steht | S |
+| **Mehrere Flächen** | Lawn Dominator | Abschnitte getrennt | S |
+| **Widgets** | Lawn Dominator | Countdown zur nächsten Arbeit, Überfälliges zuerst | V |
+| **Fragen** | RasenCoach | mit Foto und Plan im Hintergrund | F |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- RasenCoach: Knopf zum Laden am Pflegeschritt (Verkaufs-Interesse); Zustandszahl auf den Punkt genau.
+- Lawn Dominator: US-Gräser, Fachbegriffe, Anbindung an Sprenger-Steuerungen.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Start mit „nächster sinnvoller Schritt“** und Wetter, Zustand oben.
+2. **Ergebnis mit Urteil in Worten, Teilwerten** und dem Block „Was die Einschätzung misst“.
+3. **Jahresplan als Zeitleiste** mit Bedingungen (Bodentemperatur), **„lieber warten“**.
+4. **Garten-Profil** einmalig; **Mengen für die eigene Fläche**.
+5. **Erledigt-Verlauf, Jahreskosten, Erinnerungen, Widget.**
+6. Eigenes obendrauf: Diagnose mit deutschem Mittel-Recht, neutrale Empfehlung ohne Laden.

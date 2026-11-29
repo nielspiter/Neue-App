@@ -1,0 +1,318 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "de-klein",
+  "synth": "de-klein",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 8"
+  },
+  "wahrheit": "Kleine, enge Schrift, 12 Zeilen. 5 Fehler: wiederspiegelt→widerspiegelt, Standpunckt→Standpunkt, seid Jahren→seit Jahren, im allgemeinen→im Allgemeinen, Komma fehlt vor 'weil'."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 5.0,
+   "tokens": {
+    "input": 2388,
+    "output": 745,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0047,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Erörterung: Sollen Handys in der Schule erlaubt sein?",
+    "level_guess": "Klasse 8",
+    "tasks": [
+     {
+      "number": "Gesamter Text",
+      "question": "Erörterung zum Thema Handys in der Schule",
+      "student_answer": "Viele Schüler finden, dass Handys in der Pause erlaubt sein sollten,\nweil man so mit Freunden schreiben kann. Ein Handy ist für viele\nein wichtiger Teil des Alltags und es widerspiegelt, wie wir heute leben.\nMein Standpunkt ist jedoch, dass Handys im Unterricht stören.\nLehrer beklagen seit Jahren, dass Schüler abgelenkt sind.\nIm allgemeinen lernen Kinder besser, wenn sie sich konzentrieren.\nAußerdem gibt es in den Pausen oft Streit weil Fotos geteilt werden.\nAndererseits kann man mit dem Handy schnell etwas nachschlagen.\nDeshalb schlage ich vor, Handys nur für Aufgaben zu erlauben.\nSo bleiben die Vorteile erhalten und die Nachteile werden kleiner.\nZusammenfassend bin ich für klare Regeln an unserer Schule.",
+      "correct_answer": "Inhaltlich eine ausgewogene Erörterung mit klarer Stellungnahme; sprachlich könnten einzelne Sätze genauer und stilistisch sicherer formuliert werden.",
+      "verdict": "partly",
+      "points_awarded": 11,
+      "points_max": 15,
+      "error_type": "grammar",
+      "explanation_child": "Du hast das Thema gut getroffen und deine Meinung klar begründet. Achte noch auf genauere Formulierungen, zum Beispiel: „es spiegelt wider“ statt „es widerspiegelt“ und „im Allgemeinen“ großgeschrieben.",
+      "note_adult": "Inhalt und Aufbau sind insgesamt überzeugend, aber es gibt mehrere sprachliche Ungenauigkeiten und kleinere Grammatik-/Stilfehler."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du nennst beide Seiten des Themas.",
+     "Du begründest deine Meinung mit passenden Beispielen.",
+     "Du schließt den Text mit einem klaren Fazit ab."
+    ],
+    "practice_focus": [
+     "genaue Satzformulierungen",
+     "Groß- und Kleinschreibung",
+     "konkrete Begründungen sprachlich sauber ausdrücken"
+    ],
+    "practice": [
+     {
+      "question": "Formuliere korrekt um: „Ein Handy ist für viele ein wichtiger Teil des Alltags und es widerspiegelt, wie wir heute leben.“",
+      "hint": "Achte auf das passende Verb.",
+      "answer": "Ein Handy ist für viele ein wichtiger Teil des Alltags und es spiegelt wider, wie wir heute leben."
+     },
+     {
+      "question": "Korrigiere die Großschreibung: „im allgemeinen lernen kinder besser, wenn sie sich konzentrieren.“",
+      "hint": "Ein Wort ist hier ein Nomen.",
+      "answer": "Im Allgemeinen lernen Kinder besser, wenn sie sich konzentrieren."
+     },
+     {
+      "question": "Verbessere den Satz: „Außerdem gibt es in den Pausen oft Streit weil Fotos geteilt werden.“",
+      "hint": "Zwischen Hauptsatz und Nebensatz braucht man meistens ein Komma.",
+      "answer": "Außerdem gibt es in den Pausen oft Streit, weil Fotos geteilt werden."
+     }
+    ],
+    "summary_child": "Du hast eine gute Erörterung geschrieben und deine Meinung verständlich gemacht. Mit ein paar sprachlichen Verbesserungen wird dein Text noch stärker.",
+    "summary_adult": "Der Text zeigt ein gutes Verständnis des Themas und einen sinnvollen Argumentationsaufbau. Mehrere Formulierungen sind aber sprachlich noch nicht ganz sicher; daran sollte gezielt gearbeitet werden.",
+    "legibility": "good",
+    "note": "Die Schrift ist insgesamt gut lesbar; einzelne Formulierungen sind leicht ungenau, aber gut erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.2,
+   "tokens": {
+    "input": 3889,
+    "output": 587,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0051,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Erörterung: Handys in der Schule",
+    "level_guess": "Klasse 8",
+    "tasks": [
+     {
+      "number": "Gesamt",
+      "question": "Erörterung zum Thema Handys in der Schule",
+      "student_answer": "Ein zusammenhängender Text mit Einleitung, Argumenten und Schluss.",
+      "correct_answer": "Sachliche Erörterung mit klarer Stellungnahme, passenden Argumenten und einem schlüssigen Schluss.",
+      "verdict": "partly",
+      "points_awarded": 12,
+      "points_max": 15,
+      "error_type": "grammar",
+      "explanation_child": "Du hast das Thema gut aufgegriffen und deine Meinung klar gemacht. Achte noch etwas mehr auf Rechtschreibung, Zeichensetzung und auf flüssige Satzverbindungen, dann wirkt dein Text noch überzeugender.",
+      "note_adult": "Inhaltlich schlüssig und argumentativ aufgebaut, aber mit mehreren Sprach- und Grammatikfehlern sowie teils holprigen Formulierungen."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Die eigene Meinung ist klar erkennbar.",
+     "Du nennst mehrere Argumente mit Beispielen.",
+     "Der Text hat einen sinnvollen Schluss."
+    ],
+    "practice_focus": [
+     "Groß- und Kleinschreibung",
+     "Kommas in Nebensätzen und bei Satzverbindungen",
+     "genauere und stilistisch passendere Formulierungen"
+    ],
+    "practice": [
+     {
+      "question": "Verbessere den Satz: viele schüler finden, dass handys in der pause erlaubt sein sollten, weil man so mit freunden schreiben kann.",
+      "hint": "Achte auf Großschreibung und Kommas.",
+      "answer": "Viele Schüler finden, dass Handys in der Pause erlaubt sein sollten, weil man so mit Freunden schreiben kann."
+     },
+     {
+      "question": "Setze die Kommas richtig: ich bin dafür dass handys nur in der pause erlaubt sind weil sie im unterricht ablenken.",
+      "hint": "Vor 'dass' und 'weil' steht ein Komma.",
+      "answer": "Ich bin dafür, dass Handys nur in der Pause erlaubt sind, weil sie im Unterricht ablenken."
+     },
+     {
+      "question": "Formuliere den Satz besser: außerdem gibt es in den pausen oft streit weil fotos geteilt werden.",
+      "hint": "Schreibe den Satz vollständig und korrekt mit Komma.",
+      "answer": "Außerdem gibt es in den Pausen oft Streit, weil Fotos geteilt werden."
+     }
+    ],
+    "summary_child": "Du hast schon einen guten Erörterungstext geschrieben. Mit mehr Sprachgenauigkeit wird dein Text noch stärker.",
+    "summary_adult": "Der Text zeigt ein gutes Grundverständnis für die Struktur einer Erörterung und eine klare Position. Die größte Baustelle liegt bei Rechtschreibung, Zeichensetzung und sprachlicher Genauigkeit.",
+    "legibility": "good",
+    "note": "Einzelne Wörter und Formulierungen waren lesbar; der Text insgesamt gut entzifferbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 17.6,
+   "tokens": {
+    "input": 3889,
+    "output": 1412,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0101,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Erörterung: Handys in der Schule",
+    "level_guess": "Klasse 8",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Erörtere, ob Handys in der Schule erlaubt sein sollen.",
+      "student_answer": "Viele Schüler finden, dass Handys in der Pause erlaubt sein sollten, weil man so mit Freunden schreiben kann. Ein Handy ist für viele ein wichtiger Teil des Alltags und es wiederspiegelt, wie wir heute leben. Mein Standpunkt ist jedoch, dass Handys im Unterricht stören. Lehrer beklagen seid Jahren, dass Schüler abgelenkt sind. Im allgemeinen lernen Kinder besser, wenn sie sich konzentrieren. Außerdem gibt es in den Pausen oft Streit weil Fotos geteilt werden. Andererseits kann man mit dem Handy schnell etwas nachschlagen. Deshalb schlage ich vor, Handys nur für Aufgaben zu erlauben. So bleiben die Vorteile erhalten und die Nachteile werden kleiner. Zusammenfassend bin ich für klare Regeln an unserer Schule.",
+      "correct_answer": "Eine mögliche Erörterung: Handys sind für viele Jugendliche wichtig. In der Schule können sie beim Nachschlagen helfen, aber auch vom Unterricht ablenken. Werden Fotos ohne Erlaubnis geteilt, kann zudem Streit entstehen. Deshalb sollten Handys für schulische Aufgaben nach klaren Regeln erlaubt sein. Sprachliche Korrekturen: „widerspiegelt“, „seit Jahren“, „im Allgemeinen“, „Streit, weil“.",
+      "verdict": "partly",
+      "points_awarded": 8,
+      "points_max": 12,
+      "error_type": "incomplete",
+      "explanation_child": "Du nennst Vor- und Nachteile und kommst zu einem klaren Vorschlag. Erkläre deine Argumente noch genauer und ergänze jeweils ein konkretes Beispiel. Achte außerdem auf „seit Jahren“, „im Allgemeinen“ und das Komma vor „weil“; richtig ist auch „widerspiegelt“.",
+      "note_adult": "Die Argumente bleiben knapp und kaum durch Beispiele ausgeführt; zudem fehlen Absätze und es gibt Fehler bei „widerspiegelt“, „seit Jahren“, „im Allgemeinen“ sowie beim Komma vor „weil“."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Nennt sowohl Vorteile als auch Nachteile der Handynutzung.",
+     "Formuliert einen eigenen Standpunkt und einen Lösungsvorschlag.",
+     "Verbindet Gedanken mit Wörtern wie „andererseits“ und „deshalb“."
+    ],
+    "practice_focus": [
+     "Argumente mit Begründungen und konkreten Beispielen ausführen.",
+     "Rechtschreibung von „seit“, „im Allgemeinen“ und „widerspiegeln“ festigen.",
+     "Kommas vor Nebensätzen setzen und einen Text durch Absätze gliedern."
+    ],
+    "practice": [
+     {
+      "question": "Ergänze zu diesem Argument eine Begründung und ein Beispiel: Handys können im Unterricht ablenken.",
+      "hint": "Erkläre zuerst, warum das so ist, und beschreibe dann eine konkrete Situation.",
+      "answer": "Handys können ablenken, weil Nachrichten die Aufmerksamkeit unterbrechen. Wenn während einer Erklärung eine Nachricht erscheint, hört man vielleicht nicht mehr richtig zu."
+     },
+     {
+      "question": "Schreibe richtig: „seid zwei Jahren“, „im allgemeinen“, „wiederspiegeln“.",
+      "hint": "Bei Zeitangaben steht „seit“. Nach „im“ wird das substantivierte Adjektiv großgeschrieben.",
+      "answer": "seit zwei Jahren, im Allgemeinen, widerspiegeln"
+     },
+     {
+      "question": "Setze das fehlende Komma: „Es gibt Streit weil ein Foto geteilt wurde.“",
+      "hint": "Der Nebensatz beginnt mit „weil“.",
+      "answer": "Es gibt Streit, weil ein Foto geteilt wurde."
+     }
+    ],
+    "summary_child": "Du hast verschiedene Seiten des Themas bedacht und einen klaren Vorschlag gemacht. Mit genaueren Beispielen und etwas Übung bei Rechtschreibung und Kommas wird deine Erörterung noch überzeugender.",
+    "summary_adult": "Der Text enthält Pro- und Contra-Gedanken sowie einen nachvollziehbaren Schluss, führt die Argumente aber noch wenig aus. Die vergebene Punktzahl ist eine Orientierung ohne sichtbares Bewertungsraster; hilfreich wären Übungen zu Beispielen, Absätzen und den genannten sprachlichen Fehlern.",
+    "legibility": "good",
+    "note": "Auf dem Blatt sind keine Punkte oder Lehrkraftmarkierungen sichtbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 22.9,
+   "tokens": {
+    "input": 3987,
+    "output": 1224,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0744,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Erörterung: Sollen Handys in der Schule erlaubt sein?",
+    "level_guess": "Klasse 8",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Erörtere, ob Handys in der Schule erlaubt sein sollten.",
+      "student_answer": "Viele Schüler finden, dass Handys in der Pause erlaubt sein sollten, weil man so mit Freunden schreiben kann. Ein Handy ist für viele ein wichtiger Teil des Alltags und es wiederspiegelt, wie wir heute leben.\nMein Standpunkt ist jedoch, dass Handys im Unterricht stören.\nLehrer beklagen seid Jahren, dass Schüler abgelenkt sind.\nIm allgemeinen lernen Kinder besser, wenn sie sich konzentrieren.\nAußerdem gibt es in den Pausen oft Streit weil Fotos geteilt werden.\nAndererseits kann man mit dem Handy schnell etwas nachschlagen.\nDeshalb schlage ich vor, Handys nur für Aufgaben zu erlauben.\nSo bleiben die Vorteile erhalten und die Nachteile werden kleiner.\nZusammenfassend bin ich für klare Regeln an unserer Schule.",
+      "correct_answer": "Viele Schüler möchten ihr Handy in der Pause nutzen, um mit Freunden zu schreiben. Das Handy ist für viele ein wichtiger Teil des Alltags und spiegelt wider, wie wir heute leben.\n\nIm Unterricht hat die private Nutzung jedoch Nachteile. Lehrer beklagen seit Jahren, dass Nachrichten Schüler ablenken. Wer beim Lesen einer Nachricht einen Arbeitsauftrag überhört, weiß danach nicht, wie er anfangen soll. Auch in der Pause kann es Streit geben, weil Fotos ohne Zustimmung geteilt werden.\n\nAndererseits kann ein Handy beim Lernen helfen: Im Englischunterricht lässt sich damit zum Beispiel ein unbekanntes Wort nachschlagen. Deshalb würde ich Handys nur für konkrete Unterrichtsaufgaben erlauben. In den Pausen sollten sie in der Tasche bleiben. So lässt sich das Handy zum Lernen nutzen, ohne dass private Nachrichten den Unterricht unterbrechen.",
+      "verdict": "partly",
+      "points_awarded": 9,
+      "points_max": 12,
+      "error_type": "method",
+      "explanation_child": "Du nennst beide Seiten und schlägst eine Regel vor, die zu deinen Argumenten passt. Zeige an einem Beispiel, warum die Ablenkung stört: Was verpasst jemand, der gerade eine Nachricht liest? Achte beim Überarbeiten auf „spiegelt wider“, „seit Jahren“, „im Allgemeinen“ und das Komma in „Streit, weil …“.",
+      "note_adult": "Die Argumente sind nachvollziehbar, bleiben aber meist knapp; hinzu kommen einzelne Fehler bei Verbform, Rechtschreibung und Kommasetzung."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du unterscheidest zwischen privater Handynutzung und der Nutzung für Schulaufgaben.",
+     "Mit „Andererseits“ leitest du ein Gegenargument ein; mit „Deshalb“ machst du deutlich, welche Regel du daraus ableitest."
+    ],
+    "practice_focus": [
+     "Ein Argument durch eine konkrete Situation und deren Folge stützen.",
+     "„Seit“ bei Zeitangaben, die Großschreibung in „im Allgemeinen“ und die Verbform „spiegelt wider“ sicher verwenden.",
+     "Einen nachgestellten weil-Satz durch ein Komma vom Hauptsatz trennen."
+    ],
+    "practice": [
+     {
+      "question": "Baue die Aussage „Ein Handy kann bei einer Schulaufgabe helfen“ zu einem Argument mit Beispiel aus.",
+      "hint": "Wähle ein Fach und zeige, bei welchem Arbeitsschritt das Handy nützt.",
+      "answer": "Ein Handy kann bei einer Schulaufgabe helfen, weil man gezielt Informationen nachschlagen kann. Wer im Englischunterricht ein Wort nicht kennt, kann es im digitalen Wörterbuch suchen und anschließend den Satz verstehen."
+     },
+     {
+      "question": "Korrigiere den Satz: „Im allgemeinen zeigt unser Klassenchat seid Monaten, was uns beschäftigt, und er wiederspiegelt unsere Interessen.“",
+      "hint": "Prüfe die feste Wendung am Anfang, die Zeitangabe und das trennbare Verb „widerspiegeln“.",
+      "answer": "Im Allgemeinen zeigt unser Klassenchat seit Monaten, was uns beschäftigt, und er spiegelt unsere Interessen wider."
+     },
+     {
+      "question": "Setze das fehlende Komma: „Manche möchten in der Pause nicht fotografiert werden weil sie selbst über ihre Bilder entscheiden wollen.“",
+      "hint": "Wo beginnt der Nebensatz, der den Grund nennt?",
+      "answer": "Manche möchten in der Pause nicht fotografiert werden, weil sie selbst über ihre Bilder entscheiden wollen."
+     }
+    ],
+    "summary_child": "Du beantwortest die Streitfrage mit einem eigenen Vorschlag, statt nur Vor- und Nachteile aufzuzählen. Noch überzeugender wird dein Text, wenn du an einer konkreten Situation zeigst, warum deine Regel sinnvoll ist.",
+    "summary_adult": "Der Text berücksichtigt beide Seiten der Streitfrage und führt zu einem nachvollziehbaren Kompromiss. Der wichtigste nächste Schritt ist, die Argumente mit Beispielen zu vertiefen und die Folgen der vorgeschlagenen Regel für Unterricht und Pausen ausdrücklich zu benennen.",
+    "legibility": "good",
+    "note": "Auf dem Blatt sind keine Punkte vorgegeben. Verwendeter Maßstab: Aufbau und Position 4/4, Ausarbeitung der Argumente 2/4, sprachliche Gestaltung und Richtigkeit 3/4."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 9.7,
+   "tokens": {
+    "input": 2955,
+    "output": 337
+   },
+   "eur": 0.0342,
+   "antwort": "**Erörterung: Sollen Handys in der Schule erlaubt sein?**\n\nViele Schüler finden, dass Handys in der Pause erlaubt sein sollten, weil man so mit Freunden schreiben kann. Für viele ist das Handy ein wichtiger Teil des Alltags. Das spiegelt wider, wie wir heute leben.\n\nMein Standpunkt ist jedoch, dass Handys im Unterricht stören. Lehrer beklagen seit Jahren, dass Schüler durch ihre Handys abgelenkt werden. Im Allgemeinen lernen Kinder besser, wenn sie sich konzentrieren können. Außerdem gibt es in den Pausen oft Streit, weil Fotos geteilt werden.\n\nAndererseits kann man mit dem Handy schnell etwas nachschlagen. Deshalb schlage ich vor, Handys nur zur Bearbeitung von Schulaufgaben zu erlauben. So bleiben die Vorteile erhalten, während sich die Nachteile verringern.\n\nZusammenfassend bin ich für klare Regeln an unserer Schule: Für schulische Aufgaben sollten Handys erlaubt sein, für private Zwecke nicht.\n\n**Die wichtigsten Korrekturen:**\n- **seit Jahren**, nicht „seid Jahren“: *Seit* bezeichnet hier einen Zeitraum.\n- **Im Allgemeinen**: „Allgemeinen“ wird in dieser Wendung großgeschrieben.\n- **Das spiegelt wider, wie …**: Das Verb heißt *widerspiegeln*, nicht „wiederspiegeln“. Im Hauptsatz wird es getrennt.\n- **Streit, weil …**: Vor dem Nebensatz mit *weil* steht ein Komma.",
+   "meta": null
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "foto": {
+  "title": "File:Gray espresso cup with amaretto.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gray_espresso_cup_with_amaretto.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Gray_espresso_cup_with_amaretto.jpg/1280px-Gray_espresso_cup_with_amaretto.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "photo_kind": "drink",
+  "photo_quality": "good",
+  "dish_name": "Tasse Kaffee mit Keks",
+  "verdict": "caution",
+  "verdict_reason": "Es wirkt wie Kaffee; Koffein ist in der Schwangerschaft nur in Maßen ok. Die genaue Menge sehe ich nicht.",
+  "confidence": "medium",
+  "label_text": "",
+  "items": [
+   {
+    "name": "Koffein im Kaffee",
+    "status": "caution",
+    "risk": "caffeine",
+    "reason": "Kaffee enthält Koffein, und die Menge in der Tasse ist nicht erkennbar.",
+    "safer_option": "Bleib insgesamt am Tag unter 200 mg Koffein.",
+    "question": "Ist es normaler Kaffee und bleibt deine Gesamtmenge heute unter 200 mg Koffein?",
+    "if_yes": "caution",
+    "if_no": "caution"
+   }
+  ],
+  "caffeine_mg": 90,
+  "contains_alcohol": false,
+  "make_it_safe": [
+   "Wenn du schon weiteren Kaffee oder Cola hattest, rechne sie mit ein.",
+   "Bei Unsicherheit nimm lieber eine kleinere Tasse oder entkoffeinierten Kaffee."
+  ],
+  "check_yourself": [
+   "Wie viele Tassen Kaffee oder andere koffeinhaltige Getränke hattest du heute schon?"
+  ],
+  "good_for_you": [],
+  "note": "Der Keks ist unkritisch; beurteilt wird vor allem das Getränk."
+ }
+}

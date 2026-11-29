@@ -6,6 +6,8 @@ export interface VisionRequest {
   imagesBase64: string[];
   schemaName: string;
   schema: Record<string, unknown>;
+  /** Wie genau das Modell die Fotos ansieht. "high" liest kleine Schrift besser, kostet aber mehr. */
+  detail?: "auto" | "high";
 }
 
 export interface VisionProvider {

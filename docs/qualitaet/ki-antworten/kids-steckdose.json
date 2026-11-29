@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:TEM fitting boxes.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:TEM_fitting_boxes.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/TEM_fitting_boxes.JPG/1280px-TEM_fitting_boxes.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "subject_kind": "thing",
+  "name": "Unterputzdose",
+  "display_name": "eine Unterputzdose",
+  "category": "home",
+  "confidence": "fairly_sure",
+  "look_closer": "Siehst du die Metallklammern an den Seiten?",
+  "alternative": "eine elektrische Anschlussdose",
+  "explanation": [
+   "Das ist eine Dose für elektrische Kabel in der Wand.",
+   "Sie hält Schalter oder Steckdosen fest.",
+   "Hier sieht man zwei verschiedene Plastikdosen in Orange und Blau."
+  ],
+  "fun_fact": "Solche Dosen werden in Wände eingebaut, bevor die Steckdosen kommen.",
+  "traits": [
+   "blue",
+   "hard",
+   "uses_electricity",
+   "indoors"
+  ],
+  "safety": "ask_adult",
+  "safety_note": "Nur mit einem Erwachsenen anfassen oder öffnen.",
+  "quiz": [
+   {
+    "question": "Wofür ist das Teil?",
+    "options": [
+     "Für elektrische Kabel",
+     "Für Wasser",
+     "Für Essen"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Welche Farbe siehst du hier?",
+    "options": [
+     "Blau",
+     "Grün",
+     "Rot"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wo wird so etwas eingebaut?",
+    "options": [
+     "In die Wand",
+     "In den Himmel",
+     "In einen Baum"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche zu Hause nach einer Steckdose und vergleiche ihre Form.",
+  "parent_tip": "Fragen Sie: Wozu könnten die Metallteile an den Seiten dienen?",
+  "refusal": ""
+ }
+}

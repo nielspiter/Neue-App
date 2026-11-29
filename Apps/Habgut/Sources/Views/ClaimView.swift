@@ -15,21 +15,17 @@ struct ClaimView: View {
 
     private var chosenItems: [Item] { rooms.flatMap(\.items).filter { selected.contains($0.id) } }
     private var totals: Totals { Totals(items: chosenItems) }
-    private var daysLeft: Int { Claim.daysLeft(from: date) }
 
     var body: some View {
         List {
             Section {
                 DatePicker(T("claim.date"), selection: $date, in: ...Date.now, displayedComponents: .date)
-                VStack(alignment: .leading, spacing: 4) {
-                    Label(T("claim.deadline", Claim.deadline(from: date).formatted(date: .long, time: .omitted)),
-                          systemImage: "calendar.badge.exclamationmark")
-                        .font(theme.font(.body, weight: .semibold))
-                        .foregroundStyle(daysLeft < 4 ? .red : theme.accent)
-                    Text(daysLeft >= 0 ? T("claim.daysleft", "\(daysLeft)") : T("claim.late"))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                .padding(.vertical, 4)
+                // Keine pauschale Frist: Was gilt, steht im eigenen Vertrag.
+                Label(T("claim.deadline"), systemImage: "calendar.badge.exclamationmark")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 4)
             } footer: {
                 Text(T("claim.steps"))
             }

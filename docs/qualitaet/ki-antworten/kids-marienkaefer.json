@@ -1,0 +1,62 @@
+{
+ "foto": {
+  "title": "File:Ladybird on a leaf - geograph.org.uk - 949673.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ladybird_on_a_leaf_-_geograph.org.uk_-_949673.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Ladybird_on_a_leaf_-_geograph.org.uk_-_949673.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "subject_kind": "animal",
+  "name": "Siebenpunkt-Marienkäfer",
+  "display_name": "ein Siebenpunkt-Marienkäfer",
+  "category": "animals",
+  "confidence": "fairly_sure",
+  "look_closer": "Hat er sieben schwarze Punkte auf dem Rücken?",
+  "alternative": "ein anderer Marienkäfer",
+  "explanation": [
+   "Das ist wahrscheinlich ein Marienkäfer.",
+   "Marienkäfer fressen oft kleine Blattläuse.",
+   "Hier sitzt er auf einem grünen Blatt."
+  ],
+  "fun_fact": "Marienkäfer können ihre Beine einziehen, wenn sie sich schützen wollen.",
+  "traits": [
+   "alive",
+   "round",
+   "red"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+   {
+    "question": "Was siehst du auf dem Blatt?",
+    "options": [
+     "Einen Marienkäfer",
+     "Einen Stein",
+     "Eine Blume"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wovon kann ein Marienkäfer oft fressen?",
+    "options": [
+     "Blattläuse",
+     "Sand",
+     "Wolken"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Worauf sitzt er?",
+    "options": [
+     "Auf einem grünen Blatt",
+     "Auf Schnee",
+     "Auf Holz"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche heute noch ein anderes grünes Blatt.",
+  "parent_tip": "Wollt ihr zusammen nach weiteren Tieren auf Blättern schauen?",
+  "refusal": ""
+ }
+}

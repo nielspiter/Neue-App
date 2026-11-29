@@ -95,3 +95,61 @@ gegenlesen. Das ist keine Rechtsfrage, aber eine des Vertrauens (für Niels vorg
 3. **Vier Profile, auch kombiniert**, jedes in eigener Sprache.
 4. **E-Nummern-Lexikon ganz frei, ohne Netz, ohne Werbung.**
 5. **Unlesbare Liste ergibt nie „passt“.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. TagHalal** (US 4,7 / 9.231, DE 4,6 / 4.182; geschrieben nur 3,5 / 2,9) | **Hauptvorlage für den Umfang** | Größte App mit dem ganzen Kreis: Barcode und Zutatenliste, drei Stufen, eigene Regeln je Zusatzstoff, Lexikon, Verlauf, Melden, Zertifikate. Schwache geschriebene Noten wegen Werbung und Preis |
+| **2. Halal AI** | Begründung | aus der Tabelle oben: sagt, was belegt ist, was offenbleibt und was als Nächstes zu prüfen ist; Lexikon ohne Netz |
+| **3. KosherScan** (DE 4,8 / 345, geschrieben 4,6) | Verweis an die zuständige Stelle | Frage an den Rabbiner, Siegel statt eigener Bestätigung |
+
+### Ablauf der Hauptvorlage TagHalal: „Passt das zu meinen Regeln?“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | Menü unten mit großem **Scan-Knopf in der Mitte** | 1 Tipper | F |
+| 2a. Barcode | Kamera mit Rahmen, erkennt von selbst | nichts | F |
+| 2b. Zutatenliste | Kamera auf den Text; **die auslösenden Wörter werden im Bild eingekreist** und mit Marke versehen („E120: HARAM“) | hinhalten | F, S |
+| 3. Ergebnis | Großer farbiger Kasten mit Urteil, darunter Liste der Funde („E428 Gelatine: gefunden“). Produkt-Seite: Banner mit Urteil und Hinweis **„beeinflusst durch deine eigenen Einstellungen“**, Nährwert-Noten, alle erkannten Zusatzstoffe als farbige Marken | Marke antippen | F |
+| 4. Verlauf | „Scanned products“: Liste mit Bild, Marken je Stoff, Urteil-Zeichen | antippen | F |
+| 5. Eigene Regeln | „My additive preferences“: je Zusatzstoff selbst festlegen (Halal / Mushbooh / Haram); gilt für alle Scans | Wert wählen | F |
+| 6. Lexikon | über 500 Zusatzstoffe mit Suche, Urteil, Herkunfts-Zeichen | suchen | F, S |
+| 7. Melden | Produkt mit Fotos von Vorderseite und Zutaten einsenden, Prüfung in 48 Stunden | Fotos, Senden | F |
+
+**Tipper bis zum Urteil:** 1 bis 2. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Auslöser im Bild eingekreist** | TagHalal | direkt auf der Zutatenliste | F |
+| **Drei Stufen mit Liste der Funde** | TagHalal | je Stoff | F |
+| **Eigene Regeln je Stoff, auf alle Scans angewandt** | TagHalal | mit Hinweis im Ergebnis | F |
+| **Lexikon der Zusatzstoffe** | TagHalal, Halal AI | über 500; bei Halal AI ohne Netz | F, V |
+| **Verlauf** | TagHalal | Liste mit Marken | F |
+| **Zertifizierte Produkte mit Name der Stelle** | TagHalal | neu | V |
+| **Belegt / offen / nächster Prüfschritt** | Halal AI | je Urteil | S |
+| **Fehler melden, Frage an eine Stelle** | TagHalal, KosherScan | Formular; Rabbiner | F, S |
+| **15 Sprachen** | TagHalal | einstellbar | F |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- TagHalal: Werbung, grelles „Warning! HARAM“ als Urteil der App, Nährwert-Noten und Ernährungstipps als Beiwerk.
+- Halal AI: Preis (fast nur 1-Stern-Texte dazu).
+- Alle: Barcode-Datenbank als Wahrheit.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Scan als Mittelknopf;** Foto der Zutatenliste, **Funde im Bild oder im gelesenen Text markiert.**
+2. **Drei Stufen mit Liste der Funde und Grund je Zutat.**
+3. **Eigene Regeln je strittigem Stoff,** im Ergebnis sichtbar („nach deinen Einstellungen“).
+4. **Lexikon frei und ohne Netz,** mit Stand.
+5. **Verlauf; Siegel gesehen mit Name der Stelle; Fehler melden.**
+6. Eigenes obendrauf: ruhige Wörter „passt / fraglich / passt nicht zu deinem Profil“, fertige Frage an den Hersteller, mehrere Profile (halal, koscher, vegetarisch, vegan), nie Werbung.
