@@ -14,7 +14,7 @@ Die Zahl steht still, obwohl viel gebaut wurde: Aufbau und Funktionen sind deutl
 
 | Freigabe nach 3.2 | Stand |
 | --- | --- |
-| Freigabetest | **nicht bestanden** (Lauf 28.11. 22:23 UTC, 2 Sperrfehler nach der gültigen Zählung, siehe `docs/qualitaet/gegenpruefung.md`). Neuer Lauf mit dem neuen Rezept steht aus |
+| Freigabetest | **nicht bestanden**, zweiter Lauf am geprüften Stand (29.11. 00:45 UTC, `7750498`, 22 Fälle): 1 Sperrfehler (Teil falsch benannt), 2 Fehlaufnahmen ohne Kleidung angenommen, Luxusfälle fehlen noch im Satz. Im Entwicklungssatz streuen die Zahlen beim selben Foto weiter bis 75 %; die neue Preisregel bringt mit dem heutigen Modell keine Stabilität (A9 bleibt offen). Erster Lauf 28.11. 22:23 UTC: 2 Sperrfehler. Siehe `docs/qualitaet/gegenpruefung.md` |
 | Nr. 24 Direktvergleich mit allgemeiner KI (Sperrpunkt) | **am alten Rezept nicht bestanden** (`docs/qualitaet/direktvergleich/Wiederwert/`, 28.11. 22:19 UTC, 11 Entwicklungsfälle): die App richtig in 5, teilweise in 3, falsch in 3 Fällen; die allgemeine KI ohne Rezept richtig in 11 von 11. Die App erfand ein Shirt aus einem Stoff-Ausschnitt, nannte Leder als Material ohne Beleg, machte „SPORT“ zur Marke und übersah Abrieb. Mit dem neuen Rezept neu messen |
 | Nr. 25 Modell, Nr. 26 Rezept | **offen**: Auch mit dem stärksten Modell war die App mit Rezept schwächer (9 von 11) als dasselbe Modell ohne Rezept (11 von 11). Das Rezept engt also ein. Modellwahl ist eine Geldfrage an den Inhaber |
 | Nr. 27 und 34 Umfang gegen die Vorlagen | **eigene Zählung: 84 %** (Strang: 90 %; erste Runde 66 %), siehe unten |
