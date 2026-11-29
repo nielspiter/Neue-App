@@ -346,3 +346,6 @@
 "month.caption" = "Jedes Feld ein Tag, in der Farbe der Budget-Ampel. Grau: nichts eingetragen.";
 "month.day.a11y" = "%@: %@ Gramm netto, %@";
 "month.empty.a11y" = "%@: nichts eingetragen";
+
+/* Preis unter der letzten Frage (Kern-Schlüssel onboarding.price; %1$d Gratis-Auswertungen, %2$@ Preis, %3$@ Zeitraum) */
+"onboarding.price.own" = "%1$d Auswertungen gratis ohne Abo. Premium: 7 Tage gratis, danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
