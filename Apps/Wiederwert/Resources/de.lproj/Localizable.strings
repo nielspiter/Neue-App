@@ -6,11 +6,11 @@
 "tab.profile" = "Profil";
 "q.welcome.title" = "Ein Foto. Preis und Inserat.";
 "q.welcome.sub" = "Für Vinted, Kleinanzeigen und eBay. Du entscheidest, wo du einstellst.";
-"q.welcome.b1" = "Marke, Zustand und realistischer Preis";
+"q.welcome.b1" = "Marke, Zustand und geschätzte Preisspanne";
 "q.welcome.b2" = "Fertiger Text für dein Inserat";
 "q.welcome.b3" = "Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mit dem Foto gehen nur Sprache, Land und deine Antworten zu Marktplätzen und Ziel mit";
 "q.markets.title" = "Wo verkaufst du schon?";
-"q.markets.sub" = "Dann empfehlen wir bevorzugt diese Plattformen.";
+"q.markets.sub" = "Wir empfehlen dann bevorzugt diese Plattformen.";
 "q.markets.none" = "Noch nirgends";
 "q.goal.title" = "Was ist dir beim Verkaufen wichtiger?";
 "q.goal.sub" = "Das bestimmt unseren Preisvorschlag. Du kannst es bei jedem Teil ändern.";
@@ -39,7 +39,7 @@
 "result.none.body" = "Auf dem Foto ist nichts zu erkennen, das sich gebraucht verkaufen lässt.";
 "result.none.free" = "Dieses Foto zählt nicht als Analyse.";
 "result.none.retake" = "Neues Foto machen";
-"result.price" = "Geschätzter Verkaufspreis";
+"result.price" = "Geschätzte Preisspanne";
 "result.size" = "Größe %@";
 "result.brandUnsure" = "Marke nicht sicher erkannt";
 "result.condition" = "Zustand";
@@ -136,7 +136,7 @@
 "earn.goal.left" = "Noch %1$@ bis zu deinem Ziel von %2$@";
 "earn.sold" = "Verkauft";
 "earn.average" = "Ø pro Teil";
-"earn.open" = "Im Angebot";
+"earn.open" = "Wert im Stapel";
 "earn.more.title" = "Da geht noch mehr";
 "earn.more.body" = "Im Schnitt liegen in jedem Schrank viele ungetragene Teile. Bewerte das nächste.";
 "earn.badges" = "Abzeichen";
@@ -283,7 +283,7 @@
 
 /* Teilen-Karte */
 "sharecard.button" = "Als Karte teilen";
-"sharecard.price" = "KI-Schätzung: %@";
+"sharecard.price" = "Geschätzt: %@";
 
 /* Wochen-Rückblick */
 "week.title" = "Deine letzten 7 Tage";
@@ -297,25 +297,25 @@
 "stack.total" = "Wert im Stapel (Inseratspreise)";
 "paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile gratis.";
 "bargain.scan.title" = "Angebot fotografieren";
-"bargain.scan" = "Foto aufnehmen oder Screenshot wählen";
+"bargain.scan" = "Foto oder Screenshot wählen";
 "bargain.hero.title" = "Angebot prüfen";
 "bargain.hero.body" = "Foto oder Screenshot einer Anzeige wählen. Preis eingeben. Gegenangebot erhalten.";
 "bargain.history" = "Zuletzt geprüft";
 "bargain.result.title" = "Angebot prüfen";
-"bargain.value" = "Gebraucht wert: %@ (KI-Schätzung)";
+"bargain.value" = "Gebraucht geschätzt: %@";
 "bargain.asking" = "Verlangter Preis";
 "bargain.asking.placeholder" = "z. B. 40";
-"bargain.offer" = "Faires Gegenangebot";
+"bargain.offer" = "Vorschlag fürs Gegenangebot";
 "bargain.margin" = "Bei Weiterverkauf, vor Kosten";
 "bargain.ask.seller" = "Beim Verkäufer nachfragen";
 "bargain.save" = "Prüfung merken";
 "bargain.next" = "Nächstes Angebot prüfen";
 "bargain.none.body" = "Auf dem Foto ist kein Teil zu erkennen, das sich schätzen lässt. Fotografiere das Teil oder die Anzeige ganz.";
 "bargain.disclaimer" = "KI-Schätzung aus dem Foto, kein Gutachten. Echtheit lässt sich per Foto nicht prüfen. Nur auf diesem iPhone gespeichert.";
-"bargain.verdict.great" = "Gutes Angebot";
-"bargain.verdict.fair" = "Fairer Preis";
-"bargain.verdict.pricey" = "Eher teuer";
-"bargain.verdict.tooHigh" = "Zu teuer";
+"bargain.verdict.great" = "Unter unserer Schätzung";
+"bargain.verdict.fair" = "Im unteren Teil unserer Schätzung";
+"bargain.verdict.pricey" = "Im oberen Teil unserer Schätzung";
+"bargain.verdict.tooHigh" = "Über unserer Schätzung";
 "bargain.verdict.great.body" = "Der Preis liegt unter der KI-Schätzung für einen schnellen Verkauf.";
 "bargain.verdict.fair.body" = "Der Preis liegt im unteren Teil der geschätzten Spanne. Ein kleines Gegenangebot ist meist trotzdem drin.";
 "bargain.verdict.pricey.body" = "Der Preis liegt im oberen Teil der geschätzten Spanne. Handeln lohnt sich.";
@@ -327,18 +327,18 @@
 "bargain.how" = "So geht's";
 "bargain.how.1" = "Teil fotografieren oder ein Bildschirmfoto der Anzeige wählen.";
 "bargain.how.2" = "Verlangten Preis eintippen (steht er im Bildschirmfoto, ist er schon da).";
-"bargain.how.3" = "Urteil, faires Gegenangebot und Spielraum beim Weiterverkauf ansehen.";
-"bargain.offer.short" = "Gegenangebot";
+"bargain.how.3" = "Abstand zu unserer Schätzung, Vorschlag fürs Gegenangebot und Spielraum beim Weiterverkauf ansehen.";
+"bargain.offer.short" = "Vorschlag";
 "result.soldProof" = "Verkaufte Preise bei eBay nachsehen";
 "correct.kind.ph" = "z. B. Strickpullover";
 "result.labelHint.title" = "Marke oder Größe fehlt";
 "result.labelHint.body" = "Steht auf dem Etikett? Kurz eintippen, dann wird der Preis genauer. Kostet keine Auswertung.";
 "months.title" = "Einnahmen je Monat";
 "bargain.margin.explain" = "%@ geschätzter Wiederverkauf minus %@ Kaufpreis";
-"bargain.delta.below" = "%@ unter der geschätzten Spanne";
-"bargain.delta.inside" = "Innerhalb der geschätzten Spanne";
-"bargain.delta.above" = "%@ über der geschätzten Spanne";
-"bargain.ask.prefix" = "Frag nach: Wie deutlich ist „%@“?";
+"bargain.delta.below" = "%@ unter unserer Schätzung";
+"bargain.delta.inside" = "Innerhalb unserer Schätzung";
+"bargain.delta.above" = "%@ über unserer Schätzung";
+"bargain.ask.prefix" = "Kannst du „%@“ aus der Nähe fotografieren?";
 "result.noProof" = "Preis nach fester Tabelle (Erfahrungswerte, noch nicht an echten Verkäufen geprüft). Die KI erkennt Art, Marke und Zustand.";
 "reason.flaw.one" = "Mangel: %@";
 "evidence.none" = "nicht erkennbar";
@@ -350,3 +350,10 @@
 "recent.line" = "geschätzt %@ · erzielt %@";
 "result.labelHint.brand" = "Marke fehlt";
 "result.labelHint.size" = "Größe fehlt";
+"result.source.table" = "Aus einer festen Preistabelle nach Warengruppe, Preisklasse und Zustand. Erfahrungswerte, noch nicht an echten Verkäufen geprüft.";
+"result.source.model" = "Schätzung der KI. Für diese Art von Gegenstand gibt es noch keine feste Preistabelle; nicht an echten Verkäufen geprüft.";
+"proceeds.calc" = "%1$@ − %2$@ Gebühr − Porto: %3$@ = %4$@ (Gebühren bei %5$@, Stand %6$@)";
+"proceeds.shipping.buyer" = "zahlt der Käufer";
+"proceeds.shipping.own" = "%@ trägst du";
+"proceeds.shipping.open" = "noch offen";
+"bargain.ask.copy" = "Frage kopieren";
