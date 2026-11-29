@@ -11,7 +11,7 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
 | Bundle-ID | `com.nielspiter.habgut` |
 | Proxy-ID | `inventory` (`proxy/src/recipes/inventory.ts`) |
 | Abos | `habgut.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `habgut.premium.monthly` (3,99 €). **Kein Wochenabo.** Offen für Niels: Einmalkauf statt Abo prüfen (Bauvorgabe Abschnitt 9) |
-| Gratis | 5 Raumfotos. Immer gratis und unbegrenzt: Eintragen von Hand, Ändern, Versicherungs-Check, Schadensliste, PDF, Tabelle, Sicherung |
+| Gratis | 5 Raumfotos. Immer gratis und unbegrenzt: Eintragen von Hand, Ändern, Abgleich mit der Versicherungssumme, Schadensliste, PDF, Tabelle, Sicherung |
 | Aufbau | klassische Leiste mit beschriftetem Kamera-Knopf, Fragebogen mit Balken, Zeilen, mittig, Fragen → Plan → Hauptbereich und sofort erstes Raumfoto (Bezahlseite erst nach 5 Fotos), Bezahlseite „Zeitleiste“, Analyse als Abhak-Liste, Hochkant-Rahmen, Fahrplan als Karten, Karten mit feinem Rand, Kapsel-Knöpfe einfarbig, reiner Hintergrund, runde Schrift sehr fett (Zeile „Habgut“ in `docs/VARIANTEN.md`) |
 | Farben | Tintenblau `#2B4C7E`, Messing `#B8893B` |
 | Bereiche | Übersicht · Räume · Versicherung · Profil · (Raum erfassen) |
@@ -21,15 +21,14 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
   „warum dieser Wert“, Wertsachen-Kennzeichen, Ort der Seriennummer. Marke nur, wenn lesbar. Gleiches wird
   zusammengefasst (4 Stühle). Was schon im Raum steht, bekommt die KI mit, damit nichts doppelt kommt.
 - **Eintrag wie der Versicherer ihn will:** Bezeichnung, Marke/Modell, Seriennummer, Anzahl, Zustand, Kaufdatum,
-  Kaufpreis, Neuwert heute, Foto, Belegfoto, Notiz, Raum. Jeder Wert trägt sein Etikett: „geschätzt“, „belegt“
-  (Kaufpreis + Beleg) oder „eigene Angabe“.
-- **Versicherungs-Check auf dem Gerät:** Liste (Spanne) gegen Versicherungssumme, Faustregel 650 €/m²,
-  Rechenbeispiel bei Unterversicherung, Vorschlag für eine passende Summe, Wertsachen gegen die übliche 20-%-Grenze.
-  Mit Quelle (Stiftung Warentest, Verbraucherzentrale) und „im eigenen Vertrag prüfen“.
-- **Schadensfall-Modus:** Datum wählen, Frist (etwa 14 Tage) mit Tageszähler, betroffene Stücke antippen → PDF mit
+  Kaufpreis, Neuwert heute, Foto, Belegfoto, Notiz, Raum. Der heutige Wert trägt sein Etikett („eigene Angabe“,
+  „KI-Schätzung“ oder „nur Kaufpreis“); Kaufpreis und Beleg werden getrennt davon als Nachweis geführt.
+- **Liste neben der Versicherungssumme:** Liste (Spanne) und Summe aus dem Vertrag nebeneinander, Anteil in Prozent,
+  Wertsachen gesondert. Bewusst ohne Urteil („reicht“/„unterversichert“) und ohne Faustregel: Das entscheidet der Vertrag.
+- **Schadensfall-Modus:** Datum wählen, Hinweis „Frist steht im Vertrag“ (keine pauschale Frist), betroffene Stücke antippen → PDF mit
   Schadensliste, Liste für die Polizei (gleiche Anzahl) und Belegen im Anhang.
 - **Export und Sicherung immer frei:** Inventarliste als PDF nach Räumen mit Summen, Tabelle (CSV für Excel),
-  Sicherungsdatei mit allem (Format versioniert und getestet) und Wieder-Einlesen ohne Doppelte.
+  Sicherungsdatei mit allem (Format versioniert und getestet), auf einem zweiten Gerät vollständig einlesbar, ohne Doppelte, Berichtigungen kommen mit.
 - **Ein nächster Schritt** auf der Übersicht: nächster Raum → Belege der teuersten Stücke → Sicherung → Summe.
 - **Sperre mit Face ID oder Code**, jährliche Erinnerung „Neues dazugekommen?“.
 
@@ -58,7 +57,7 @@ Vermittler (Cloudflare Worker) und von dort an den KI-Dienst (OpenAI):
 | `region`, Sprache | immer (Kern) | Land und Sprache des iPhones |
 | Gerätekennung | immer (Kern) | zufällige Kennung zur Begrenzung der Anfragen, nicht gespeichert |
 
-**Nie übertragen:** Belegfotos, Kaufpreise, Kaufdaten, Seriennummern, Notizen, Wohnfläche, Versicherungssumme,
+**Nie übertragen:** Belegfotos, Kaufpreise, Kaufdaten, Seriennummern, Notizen, Versicherungssumme,
 Sicherungsdateien. PDFs, Tabellen und Sicherungen gehen nur dorthin, wohin der Nutzer sie selbst teilt.
 Urteilsfärbende Angaben: keine (die frühere Frage nach der Ausstattungsklasse wurde entfernt).
 Noch nicht am gebauten Stand geprüft (kein Aufruf vor Zustimmung, keine Ortsdaten): deshalb A17 höchstens teilweise.

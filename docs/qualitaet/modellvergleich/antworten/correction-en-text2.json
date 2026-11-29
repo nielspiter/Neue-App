@@ -1,0 +1,319 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "en-text2",
+  "synth": "en-text2",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 7"
+  },
+  "wahrheit": "5 Fehler: have→has, dont→doesn't, to loud→too loud, we visit→we visited, most best→best."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.3,
+   "tokens": {
+    "input": 2388,
+    "output": 545,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0039,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Writing about family / grammar correction",
+    "level_guess": "Klasse 7",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Write a short text about my family",
+      "student_answer": "My sister have two cats. She dont like dogs because they are to loud. Last summer we visit our grandma in London and it was the most best holiday.",
+      "correct_answer": "My sister has two cats. She doesn’t like dogs because they are too loud. Last summer we visited our grandma in London, and it was the best holiday.",
+      "verdict": "partly",
+      "points_awarded": 1.5,
+      "points_max": 3,
+      "error_type": "grammar",
+      "explanation_child": "Du hast schon gute Ideen für deinen Text, aber bei den Verben und kleinen Wörtern gibt es noch Fehler. Achte auf die richtige Form von 'have' und 'like' sowie auf 'too' statt 'to' und 'best' statt 'most best'.",
+      "note_adult": "Mehrere Grammatikfehler bei Verbformen, Negation und Wortwahl, aber der Inhalt ist klar verständlich."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Inhalt passt zum Thema Familie.",
+     "Du kannst einfache Sätze mit because und einer Zeitangabe schreiben.",
+     "Die Aussage ist insgesamt verständlich."
+    ],
+    "practice_focus": [
+     "Verbformen im Present Simple",
+     "Verneinungen mit doesn’t",
+     "too / to und Superlative richtig verwenden"
+    ],
+    "practice": [
+     {
+      "question": "Korrigiere den Satz: 'My brother ___ two bikes.'",
+      "hint": "Denk an die Form von 'he/she'.",
+      "answer": "has"
+     },
+     {
+      "question": "Korrigiere den Satz: 'She ___ like milk.'",
+      "hint": "Für he/she nimmt man oft 'doesn’t'.",
+      "answer": "doesn’t"
+     },
+     {
+      "question": "Korrigiere den Satz: 'This is the ___ cake.'",
+      "hint": "Bei superlativen braucht man meist nur 'best'.",
+      "answer": "best"
+     }
+    ],
+    "summary_child": "Du hast schon einen guten Text geschrieben und man versteht, worum es geht. Mit ein paar Grammatikregeln wird dein Englisch noch viel besser!",
+    "summary_adult": "Der Text ist inhaltlich passend und verständlich, zeigt aber mehrere typische Grammatikfehler auf Klasse-7-Niveau. Besonders wichtig sind Verbformen, Verneinungen und die Unterscheidung von 'too' und 'to' sowie 'best' und 'most best'.",
+    "legibility": "good",
+    "note": "Es ist nur ein kurzer Englischtext auf dem Blatt zu sehen; keine Aufgabenstellung oder Punkte sind erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.3,
+   "tokens": {
+    "input": 3889,
+    "output": 489,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0047,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "writing: sentences about family and holiday",
+    "level_guess": "Klasse 7",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Write about your family / habits / holiday in full sentences.",
+      "student_answer": "My sister have two cats.\nShe dont like dogs because they are to loud.\nLast summer we visit our grandma in London\nand it was the most best holiday.",
+      "correct_answer": "My sister has two cats.\nShe doesn’t like dogs because they are too loud.\nLast summer we visited our grandma in London,\nand it was the best holiday.",
+      "verdict": "partly",
+      "points_awarded": 1.5,
+      "points_max": 4,
+      "error_type": "grammar",
+      "explanation_child": "Du hast passende Ideen aufgeschrieben. Achte noch auf die Verbform bei he/she und auf die richtige Vergangenheitsform: „visited“ statt „visit“.",
+      "note_adult": "Mehrere typische Grammatikfehler: Verbform bei he/she, Verneinung und Past Simple; außerdem Doppelung in „most best“. "
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du schreibst zusammenhängende Sätze.",
+     "Du benutzt passende Themenwörter aus dem Kapitel.",
+     "Du kannst Beispiele aus dem eigenen Leben einbauen."
+    ],
+    "practice_focus": [
+     "Verbformen mit he/she/it",
+     "Past Simple in Erzählungen",
+     "Vergleiche und Steigerungen richtig bilden"
+    ],
+    "practice": [
+     {
+      "question": "Rewrite: She ____ (have) a cat.",
+      "hint": "Bei he/she/it braucht das Verb oft -s.",
+      "answer": "has"
+     },
+     {
+      "question": "Rewrite: Yesterday we ____ (visit) our aunt.",
+      "hint": "Vergangenheit von regular verbs: -ed.",
+      "answer": "visited"
+     },
+     {
+      "question": "Rewrite: This cake is ____ good.",
+      "hint": "Zwei Steigerungswörter zusammen sind hier falsch.",
+      "answer": "the best"
+     }
+    ],
+    "summary_child": "Du hast schon gute Ideen und kannst schöne Sätze schreiben. Mit ein paar Grammatikregeln werden deine Texte noch viel besser.",
+    "summary_adult": "Der Inhalt ist verständlich und passend zum Thema. Die Hauptfehler liegen bei Grundgrammatik und Zeitformen, nicht beim Wortschatz oder Ideenaufbau.",
+    "legibility": "good",
+    "note": "Die Schrift ist gut lesbar; die Korrektur bezieht sich auf den sichtbaren Text."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 11.9,
+   "tokens": {
+    "input": 3889,
+    "output": 911,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0078,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Text über die Familie: Gegenwart, Vergangenheit und Steigerung",
+    "level_guess": "Klasse 7",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Text über die Familie",
+      "student_answer": "My sister have two cats. She dont like dogs because they are to loud. Last summer we visit our grandma in London and it was the most best holiday.",
+      "correct_answer": "My sister has two cats. She doesn't like dogs because they are too loud. Last summer we visited our grandma in London and it was the best holiday.",
+      "verdict": "partly",
+      "points_awarded": 3,
+      "points_max": 6,
+      "error_type": "grammar",
+      "explanation_child": "Bei „she“ verwendest du „has“ und „doesn't“. „Too loud“ schreibst du mit zwei o. Nach „last summer“ brauchst du die Vergangenheit „visited“; „best“ ist schon die höchste Steigerung und braucht kein „most“.",
+      "note_adult": "Der verständliche Text enthält Fehler bei der dritten Person, der Vergangenheit, der Steigerung und der Schreibung von „too“."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Text ist inhaltlich gut verständlich.",
+     "Sätze werden mit „because“ und „and“ verbunden.",
+     "Passender Wortschatz zu Familie, Tieren und Urlaub wird verwendet."
+    ],
+    "practice_focus": [
+     "Verbformen und Verneinung bei he, she und it",
+     "Vergangenheit bei abgeschlossenen Ereignissen",
+     "„too“ und die höchste Steigerungsform"
+    ],
+    "practice": [
+     {
+      "question": "Ergänze: My brother ___ a dog, but he ___ like cats.",
+      "hint": "Bei „he“ heißt es „has“; verneine mit „doesn't“.",
+      "answer": "My brother has a dog, but he doesn't like cats."
+     },
+     {
+      "question": "Setze das Verb in die Vergangenheit: Last summer we ___ (visit) our cousins.",
+      "hint": "Hänge bei diesem regelmäßigen Verb „-ed“ an.",
+      "answer": "Last summer we visited our cousins."
+     },
+     {
+      "question": "Ergänze: The music is ___ loud, but this is the ___ song. (zu / beste)",
+      "hint": "„Zu“ heißt hier „too“; „best“ braucht kein „most“.",
+      "answer": "The music is too loud, but this is the best song."
+     }
+    ],
+    "summary_child": "Dein Text ist gut verständlich und enthält passende Wörter zum Thema Familie. Übe noch die Verbformen und die Steigerung, dann wird er sprachlich sicherer.",
+    "summary_adult": "Der kurze Text vermittelt seine Aussagen verständlich und verknüpft sie sinnvoll. Förderbedarf zeigt sich vor allem bei Verbformen, Vergangenheit und Steigerung.",
+    "legibility": "good",
+    "note": "Eine Aufgabenstellung oder ein Bewertungsschema ist nicht sichtbar; die Punkte sind daher eine Orientierung für den abgebildeten Text."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 13.2,
+   "tokens": {
+    "input": 3987,
+    "output": 884,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0619,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Meine Familie: Haustiere und ein Ferienbesuch",
+    "level_guess": "Klasse 7",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Text über die Familie",
+      "student_answer": "My sister have two cats.\nShe dont like dogs because they are to loud.\nLast summer we visit our grandma in London\nand it was the most best holiday.",
+      "correct_answer": "My sister has two cats. She doesn't like dogs because they are too loud. Last summer we visited our grandma in London, and it was the best holiday.",
+      "verdict": "partly",
+      "points_awarded": 5,
+      "points_max": 10,
+      "error_type": "grammar",
+      "explanation_child": "„My sister“ kannst du durch „she“ ersetzen: Deshalb heißt es „My sister has“ und bei der Verneinung „She doesn't like“. Für „zu laut“ schreibst du „too loud“ mit zwei o. „Last summer“ zeigt dir, dass du „visited“ brauchst; „the best“ bedeutet schon „der beste“, also lass „most“ weg.",
+      "note_adult": "Die Aussagen sind verständlich; zu korrigieren sind „have“, „dont“, „to“, „visit“ und „most best“."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du greifst „my sister“ passend mit „she“ und „dogs“ mit „they“ wieder auf.",
+     "Mit „because“ erklärst du, warum deine Schwester Hunde nicht mag.",
+     "Mit „last summer“ machst du deutlich, wann der Besuch war, und mit „it was“ verwendest du bereits eine passende Vergangenheitsform."
+    ],
+    "practice_focus": [
+     "Bei „he“, „she“ und „it“ die Formen „has“ und „doesn't“ verwenden.",
+     "Nach Zeitangaben wie „last summer“ die Verben im Simple Past prüfen.",
+     "„Too“ für „zu“ verwenden und „the best“ ohne „most“ bilden."
+    ],
+    "practice": [
+     {
+      "question": "Setze die passenden Formen ein: My brother ___ (have) a rabbit, but he ___ (not like) cats.",
+      "hint": "„My brother“ entspricht „he“. Nach dem verneinten Hilfsverb bleibt „like“ in der Grundform.",
+      "answer": "My brother has a rabbit, but he doesn't like cats."
+     },
+     {
+      "question": "Ergänze „to“ oder „too“: We wanted to go ___ the park, but it was ___ hot.",
+      "hint": "Die erste Lücke gibt ein Ziel an. In der zweiten geht es darum, dass es zu heiß war.",
+      "answer": "We wanted to go to the park, but it was too hot."
+     },
+     {
+      "question": "Übersetze: Letzten Sommer spielten wir Tennis. Es war das beste Spiel.",
+      "hint": "„Play“ bildet die Vergangenheit regelmäßig mit „-ed“. Die Steigerungsreihe lautet „good – better – best“.",
+      "answer": "Last summer we played tennis. It was the best game."
+     }
+    ],
+    "summary_child": "Dein Text ist gut verständlich, und mit „because“ erklärst du deine Idee. Prüfe beim nächsten Lesen zuerst, wer etwas tut und ob es jetzt oder in der Vergangenheit passiert – so findest du die passende Verbform.",
+    "summary_adult": "Der Text verbindet verständliche Aussagen über die Familie mit einer Begründung und einem Ferienerlebnis. Für die Überarbeitung lohnt es sich, zuerst die Verbformen zu prüfen und anschließend „too loud“ und „the best“ als feste Wortgruppen zu üben.",
+    "legibility": "good",
+    "note": "Es sind keine Teilaufgaben oder Punkte vorgegeben. Der zusammenhängende Text wurde als eine Aufgabe bewertet; die Punkte sind ein Vorschlag."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 5.2,
+   "tokens": {
+    "input": 2955,
+    "output": 164
+   },
+   "eur": 0.0278,
+   "antwort": "**Unit 4 – My Family**\n\nMy sister **has** two cats.  \nShe **doesn’t** like dogs because they are **too** loud.  \nLast summer, we **visited** our grandma in London, and it was **the best** holiday.\n\n**Kurz erklärt:**\n- *My sister* ist wie *she*: Deshalb heißt es *has* statt *have* und *doesn’t like* statt *don’t like*.\n- *Too loud* bedeutet „zu laut“. Hier schreibt man *too* mit zwei o.\n- *Last summer* liegt in der Vergangenheit. Deshalb wird *visit* zu *visited*.\n- *Best* ist schon die höchste Steigerungsform von *good*. Ein zusätzliches *most* ist nicht nötig.",
+   "meta": null
+  }
+ }
+}

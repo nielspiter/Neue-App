@@ -11,8 +11,8 @@
    {
     "name": "Weißes T-Shirt",
     "category": "top",
-    "color_name": "Weiß",
-    "color_hex": "#FFFFFF",
+    "color_name": "weiß",
+    "color_hex": "#F5F5F0",
     "pattern": "plain",
     "material": "",
     "formality": 1,
@@ -28,47 +28,42 @@
   "detected_occasion": "casual",
   "rating": {
    "verdict": "Schlicht und sauber",
-   "colors": "strong",
+   "colors": "good",
    "coherence": "good",
-   "occasion_match": "good",
-   "colors_why": "Das einfarbige Weiß wirkt klar und unkompliziert.",
-   "coherence_why": "Die lockere T-Shirt-Form ist in sich stimmig und sehr alltagstauglich.",
-   "occasion_why": "Für einen lässigen, entspannten Anlass passt das weiße T-Shirt gut.",
+   "occasion_match": "strong",
+   "colors_why": "Das einfarbige Weiß wirkt ruhig und lässt sich leicht kombinieren.",
+   "coherence_why": "Der lockere T-Shirt-Schnitt ist stimmig und unkompliziert.",
+   "occasion_why": "Als schlichtes weißes T-Shirt passt es sehr gut in einen entspannten Freizeitkontext.",
    "confidence": "high",
-   "summary": "Ein sehr schlichtes, minimalistisches Teil, das leicht zu kombinieren ist. Für casual wirkt es passend und unkompliziert."
+   "summary": "Ein sehr schlichtes, sauberes Basic-Teil. Es wirkt vielseitig und alltagstauglich."
   },
   "strengths": [
-   "Klares, einfarbiges Design",
-   "Vielseitig kombinierbar",
-   "Lässige, einfache Silhouette"
+   "Klares, unkompliziertes Basic",
+   "Neutrale Farbe mit vielen Kombinationsmöglichkeiten",
+   "Passt gut zu legeren Anlässen"
   ],
   "improvements": [
    {
-    "tip": "Für mehr Spannung eine Schicht hinzufügen.",
+    "tip": "Für mehr Spannung mit einer farbigen Hose oder einem Hemd layern.",
     "swap_from": "Weißes T-Shirt",
-    "swap_to": "Eine offene Overshirt- oder Hemdschicht"
-   },
-   {
-    "tip": "Mit farbigen Hosen oder Accessoires mehr Kontrast setzen.",
-    "swap_from": "Weißes T-Shirt",
-    "swap_to": "Dunkle Jeans oder farbige Shorts"
+    "swap_to": "farbige Hose oder Jacke"
    }
   ],
   "pairings": [
    {
     "owned_piece": "Jeans",
-    "idea": "Mit Jeans wirkt es klassisch und unkompliziert."
+    "idea": "Mit einer Jeans für einen klassischen Casual-Look."
    },
    {
-    "owned_piece": "Sneaker",
-    "idea": "Mit Sneakern bleibt der Look sportlich und alltagstauglich."
+    "owned_piece": "Sneakers",
+    "idea": "Mit Sneakers für einen entspannten Alltagsstil."
    },
    {
-    "owned_piece": "Hoodie",
-    "idea": "Mit einem Hoodie darüber wird es entspannter und etwas wärmer."
+    "owned_piece": "Leichte Jacke",
+    "idea": "Mit einer leichten Jacke als schlichtes Layering."
    }
   ],
-  "care_tip": "Weißes Baumwollshirt am besten hell und schonend waschen, damit es lange klar bleibt.",
+  "care_tip": "Weißes Baumwollshirt möglichst mit ähnlichen Farben waschen, damit es hell bleibt.",
   "note": ""
  }
 }

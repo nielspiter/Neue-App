@@ -1,0 +1,42 @@
+{
+ "foto": {
+  "title": "File:Black Ginger Tea.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Black_Ginger_Tea.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Black_Ginger_Tea.jpg/1280px-Black_Ginger_Tea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "photo_kind": "drink",
+  "photo_quality": "good",
+  "dish_name": "Schwarzer Kaffee",
+  "verdict": "caution",
+  "verdict_reason": "Das ist sehr wahrscheinlich Kaffee und enthält Koffein; in der Schwangerschaft zählt die Menge pro Tag.",
+  "confidence": "medium",
+  "label_text": "",
+  "items": [
+   {
+    "name": "Koffein",
+    "status": "caution",
+    "risk": "caffeine",
+    "reason": "Kaffee enthält Koffein und zählt zur Tagesmenge.",
+    "safer_option": "Wenn du schon andere koffeinhaltige Getränke hattest, nimm heute eher eine kleine Tasse oder entkoffeinierten Kaffee.",
+    "question": "Ist das eine normale Tasse Kaffee ohne extra Espresso?",
+    "if_yes": "caution",
+    "if_no": "ok"
+   }
+  ],
+  "caffeine_mg": 90,
+  "contains_alcohol": false,
+  "make_it_safe": [
+   "Heute insgesamt auf maximal 200 mg Koffein achten.",
+   "Wenn du unsicher bist, nimm eine kleinere Tasse oder entkoffeinierten Kaffee."
+  ],
+  "check_yourself": [
+   "Wie viele koffeinhaltige Getränke hattest du heute schon?",
+   "Ist es Kaffee oder doch ein anderes Getränk?"
+  ],
+  "good_for_you": [],
+  "note": "Die genaue Menge und Art des Getränks sind auf dem Foto nicht ganz sicher erkennbar."
+ }
+}
