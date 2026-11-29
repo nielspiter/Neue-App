@@ -95,7 +95,11 @@ struct ProfileScreen: View {
     private func deleteAll() {
         try? context.delete(model: Meal.self)
         try? context.delete(model: WeightEntry.self)
+        try? context.delete(model: BodyMeasure.self)
+        try? context.delete(model: ProgressPhoto.self)
+        ProgressPhotoFiles.standard.removeAll()
         try? context.save()
+        GainWidgetValues.clear(GainWidget.store)
         planStore.plan = nil
         badges.reset()
         mealReminders = false

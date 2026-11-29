@@ -187,6 +187,8 @@ def set_trial(sid, territories):
             "relationships": {"subscription": rel("subscriptions", sid), "territory": rel("territories", terr)}}})
         if s == 201:
             neu += 1
+        elif s == 409 and "overlaps with existing offer" in err(d):
+            done.add(terr)  # gab es schon (z. B. von einem parallelen Lauf angelegt)
         else:
             fehler += 1
             if fehler <= 3:

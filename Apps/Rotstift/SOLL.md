@@ -125,6 +125,20 @@ Ergebnis: 7 belegt, 3 teilweise.
 
 **Weiter offen:** Notenschlüssel „Noten 1 bis 6 (Deutschland)“ ohne Stand und Bundesland (B6.2), A16, Gerätetest von Schwärzen und Senden, deutsche Handschrift, Rechtsfrage Kinderdaten.
 
+### Nachsehen zur siebten Prüfung (2026-11-29, 21:50 UTC, Sammelzweig `6bd2b84d`, App-Code `35e34326` von 20:24 UTC, Fotos von 20:26 und 21:19 UTC)
+
+**Geprüfte Punktzahl (F3.2): 88,3 von 100** (vorher 84,6) · Teil A 33,3 (35 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 37,5 (30 von 32). Produkt 28 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Die Grundmenge ist überall gleich: „4 von 5 Punkten“, „4 von 5 Aufgaben richtig!“, Liste „4/5 richtig · 1 Aufgabe nicht gewertet“, Mappe „4/5 P. · 1 Aufgabe nicht gewertet“, Korrekturbogen mit „nicht gewertet“ an Aufgabe e. Der Text sagt „Aufgabe e ist nicht gewertet, weil sie nicht lesbar war“. Der Notenschlüssel nennt „üblicher Schlüssel, Stand 11/2026“ (B6.2 erfüllt; ein Bundesland wird zu Recht nicht behauptet). „So geht es hinaus“ zeigt das geschwärzte, verkleinerte Bild mit Größe und „ohne Ortsangaben“.
+
+**Weiter offen:** Übungsblatt mit wenigen Aufgaben statt zehn; A16; Schwärzen und Senden am echten Gerät; deutsche Handschrift mit dem Testmodell; Rechtsfrage Kinderdaten; Freigabetest mit dem Veröffentlichungs-Modell.
+
+### Zweites Nachsehen zur siebten Prüfung (2026-11-29, 23:00 UTC, Sammelzweig `90a77a06`): A17
+
+**Geprüfte Punktzahl (F3.2): 89,3 von 100** (vorher 88,3) · Teil A 34,3 (36 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 37,5 (30 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**A17 ist erfüllt:** `Tests/DataSheetTests.swift` lässt bei Korrektur und Nachfrage nur Beschreibung, Frage, Rolle und Klassenstufe zu. Vorbehalt ohne Abzug: Der Test prüft die Felder, nicht den Bildinhalt. Ob das Schwärzen am echten Gerät hält, bleibt der Gerätetest.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
@@ -308,3 +322,4 @@ Aus der Gegenprüfung vom 29.11. (69,8):
 | 5b | 2026-11-29 | – | Prüfer-Reste nach Runde 5 und Messlatte Nr. 37: gleiche Grundmenge in allen Ansichten (Kind „4 von 6 richtig, 1 schauen wir noch an“, Liste/Erwachsene „4 richtig · 1 falsch · 1 offen“), Belegbilder 4g/4h/4i (144 richtig, 124 falsch, unlesbar), Beispielverlauf mit mehreren geprüften Arbeiten und Schwerpunkt je Fach, Abzeichen „Alles richtig“ nur ohne offene Stelle, Schwärz-Foto ohne Kamera-Abfrage an Platz 2, Kind-Satz nach entschiedener Lesung nicht mehr veraltet. Offen, wartet auf Guthaben oder Gerät: Sende-Beleg (Namen oben und unten, gesendete Pixel), Stoppuhr-Messung (A16). Bewusst nicht: Ausschnitt je Aufgabe (keine verlässlichen Positionen, ganzes Blatt + Abschrift statt erfundener Stellen). |
 | 6 | 2026-11-29 | – | Nach Claude-Urteil 2 (Abschnitt E): dritter Weg „Ohne diese Aufgabe werten“ bei unlesbarer Stelle (Note aus den übrigen Aufgaben, Vermerk „1 Aufgabe nicht gewertet“ in Ergebnis, Kinderansicht, PDF, Mappe und Lernstand, Unit-Test), auf „Heute“ nur „Neue Arbeit fotografieren“ gefüllt, „Diese Woche üben“ als Umriss, „Geübt“ als Link, „Noch 3 gratis“ beschriftet statt Zeichen, keine zweite gelbe Karte unter der Leseprüfung, Übungsblatt mit höchstens zehn Aufgaben, Tipps nur bei den ersten drei, Namensfeld, einheitlich „=“, ein Zeichen je Aufgabe in der Kinderansicht (Stern, Fragezeichen für offen, Strich für nicht gewertet), „Nächste Arbeit fotografieren“ nach dem Speichern, „Lesung prüfen“ gesammelt oben in der Mappe, Lernstand je Fach wählbar und ohne doppeltes Lernziel, deckende Kopfleiste im Ergebnis. Sende-Bild vor dem Senden liegt beim Kern. |
 | 6b | 2026-11-29 | 84,6 (Prüfer, vor 6b) | Prüfer-Reste: nach „Ohne diese Aufgabe werten“ zählen alle „x von y“ ohne die nicht gewertete Aufgabe (4 von 5 in Erwachsenen-, Kinderansicht und Liste, Unit-Test), alter KI-Satz nach entschiedener Lesung durch eigenen Satz ersetzt, Beispiel-Übungsblatt mit zehn Aufgaben, Belegbilder 5d (Mappe) und 4l (Korrekturbogen) für den Vermerk, Übungsaufgaben im Bogen einheitlich mit „=“, Notenschlüssel im Ergebnis und Bogen mit Herkunft und Stand („üblicher Schlüssel, Stand 11/2026“ oder „Schlüssel deiner Schule“). |
+| 6c | 2026-11-29 | 88,3 (Prüfer, vor 6c) | Abfang-Test Datenblatt (A17): jede Anfrage Feld für Feld gegen APP.md (Rolle, Stufe, Beschreibung, Rückfrage), Fragebogen-Angaben außerhalb des Datenblatts gehen nie mit. Belegfoto 2b „So geht es hinaus“. |

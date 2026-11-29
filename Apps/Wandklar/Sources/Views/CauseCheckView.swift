@@ -214,6 +214,7 @@ struct LetterView: View {
             photoCount: spot.checks.count,
             trend: spot.trend,
             areaCm2: spot.latest?.areaCm2 ?? 0,
+            areaMeasured: spot.latest?.isMeasured ?? false,
             deadlineDays: deadlineDays
         ))
     }

@@ -42,13 +42,14 @@ und zwar nur, wenn der Nutzer eine Mahlzeit auswerten lässt (nach der Zustimmun
 | Foto(s) | verkleinertes JPEG ohne Ort/Kameradaten | `ImagePrep.uploadJPEG` (Kern) |
 | `description` | freiwillige Beschreibung aus dem Textfeld | Kamera-Ablauf |
 | `meal_text` | nur bei „Beschreiben statt fotografieren“: der eingegebene Satz (max. 280 Zeichen); statt Foto geht ein leeres weißes Bild mit | Beschreiben-Blatt |
+| `user_correction` | nur nach „Korrigieren“: was der Nutzer ergänzt (Was, Menge, Soße) | Korrigieren-Blatt |
 | `style` | `strict`, `keto` oder `lowcarb` | Fragebogen |
 | `remaining_net_carbs` | Rest des Tagesbudgets in ganzen Gramm | auf dem Gerät gerechnet |
 | `avoid` | was der Nutzer nicht isst (z. B. „pork, nuts“) | Fragebogen |
 | `locale`, `region`, App-Kennung, zufällige Geräte-Kennung | Sprache, Land, Missbrauchsschutz | Kern |
 
 **Nicht** übertragen: Gewicht, Größe, Alter, Geschlecht, Medikamenten-, Schwangerschafts- und Essstörungs-Angaben,
-Tagebuch. Am gebauten Stand noch nicht geprüft (Messlatte 3.0 Punkt 4), daher A17 höchstens „teilweise“.
+Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests.swift` (jede Anfrage Feld für Feld gegen diese Liste).
 
 ## Schutz
 - Ab 18 (Geburtsjahr im Fragebogen). Hinweis „keine medizinische Beratung“, eigener Text mit „kein Rat zu Medikamenten“.

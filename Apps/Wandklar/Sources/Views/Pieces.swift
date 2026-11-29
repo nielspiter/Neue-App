@@ -74,12 +74,12 @@ struct AreaMeter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(measured ? AreaText.value(areaCm2) : AreaText.range(areaCm2))
+                Text(AreaText.label(areaCm2, measured: measured))
                     .font(theme.heading(.title2))
                     .monospacedDigit()
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
-                Text(measured ? T("area.measured") : T("area.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(measured ? T("area.source.self") : T("area.source.photo")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 Spacer()
             }
             GeometryReader { proxy in
@@ -92,7 +92,8 @@ struct AreaMeter: View {
             }
             .frame(height: 8)
             HStack {
-                Text(AreaText.comparison(areaCm2)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(measured ? AreaText.comparison(areaCm2) : T("area.noScale")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Text(T("area.limit")).font(theme.font(.caption2)).foregroundStyle(.secondary)
             }
@@ -256,7 +257,7 @@ struct SpotTitle: View {
         VStack(alignment: .leading, spacing: 1) {
             Label(spot.room.title, systemImage: spot.room.symbol)
                 .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
-            Text(spot.label.isEmpty ? spot.kind.title : spot.label)
+            Text(spot.label.isEmpty ? spot.kind.suspectedTitle : spot.label)
                 .font(theme.font(.subheadline, weight: .semibold))
                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }

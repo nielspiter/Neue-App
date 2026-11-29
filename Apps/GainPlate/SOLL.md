@@ -166,6 +166,24 @@ Anlass: Runde 1 nach dem Urteil „Claude statt Astra“ (`docs/qualitaet/gegenl
 
 **Hinweise für die Freigabe:** Mit Apple Health kommt ein neuer Prüfpunkt dazu. Die Datenschutzseite und die Angaben im Store müssen das Lesen des Gewichts nennen, und Apple sieht bei Health-Zugriff genauer hin. Das Datenblatt in `APP.md` ist ergänzt, am gebauten Stand aber noch nicht geprüft (A17 bleibt „teilweise“).
 
+### Neuntes Nachsehen (2026-11-29, 22:05 UTC, Sammelzweig mit `d9c6691e`): A17
+
+**Geprüfte Punktzahl (F3.2): 89,0 von 100** (vorher 88,0) · Teil A 35,2 (37 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar.
+
+**A17 ist erfüllt:** `Tests/DataSheetTests.swift` fängt am gebauten Stand jede Anfrage ab und vergleicht sie Feld für Feld mit dem Datenblatt in `APP.md`: Foto-Auswertung mit genau einem Bild und nur den erlaubten Feldern und Kopfzeilen, Text ohne Bild, Suche und Strichcode nur an Open Food Facts ohne Geräte-Kennung und ohne Inhalt. Gewicht, Alter und Ziel können über `Recipe.analysisContext` nicht hinaus. Der Test schlägt fehl, sobald ein Feld dazukommt; das ist der Beleg, den die Regel verlangt.
+
+**Vorbehalt für die Freigabe (kein Abzug):** Ein Mitschnitt am echten iPhone steht noch aus, und der Test prüft die App, nicht, was der Vermittler an den KI-Dienst weitergibt (dafür gelten die Proxy-Tests).
+
+### Zehntes Nachsehen (2026-11-29, 22:40 UTC, Sammelzweig mit `aa15c1e1`, Foto `5c` von 22:09 UTC)
+
+**Geprüfte Punktzahl (F3.2): 90,2 von 100** (vorher 89,0) · Teil A 35,2 (37 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 37,5 (30 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar.
+
+**Neu belegt:** Karte „Fortschrittsfotos“ mit dem Satz „Deine Fotos werden nie gesendet und nicht ausgewertet. Sie liegen nur in GainPlate“ (`5c`), dazu Tests für Speicherort, Entfernen und den Vergleich mit dem nächsten Gewicht. „Alle Daten löschen“ entfernt jetzt auch Maße, Fotos und die Zahlen im Widget (Test `testDeletingAllDataClearsTheWidget`); das war ein echter Fehler gegen das eigene Datenschutz-Versprechen und ist gut, dass er vor der Freigabe gefunden wurde. Health fragt nur Lesen an (`toShare: []`), der Text sagt das ehrlich.
+
+**Gewertet als „teilweise“:** Der Vergleich erstes gegen neuestes Foto hat kein Bild (bewusst keine Körperfotos als Beispiel). Ein neutrales Platzhalter-Motiv würde reichen. Widget und Health bleiben bis zum Gerätetest „teilweise“, auch wenn sie im Soll auf „gebaut“ stehen.
+
+**Datenblatt:** Fortschrittsfotos und Health stehen bereits in `APP.md` und in `docs/gainplate/privacy.html` (nachgesehen am Sammelzweig `09f900e7`). Für die Freigabe bleibt, dass die Store-Angaben dasselbe sagen.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
@@ -337,8 +355,8 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 9 | Wochenplan mit Rezepten und Einkaufsliste | **gebaut 29.11.**: 7 Tage aus fester Gericht-Liste, Portionen aufs Tagesziel, kleiner Appetit → leichte Gerichte, Einkauf zusammengerechnet zum Abhaken und Teilen, heutiges Gericht mit einem Tipp eintragen; ohne KI, nichts verlässt das iPhone; Foto `3e-wochenplan`, Tests `testWeekPlan*` |
 | 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
 | 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
-| 12 | Körpermaße und Fortschrittsfotos | teilweise: **Körpermaße gebaut 29.11.** (Oberarm, Brust, Taille, Oberschenkel, Veränderung seit erster Messung, neutral ohne rote Zahlen, nur auf dem iPhone); Fortschrittsfotos offen (Familie Körper-Verlauf, Baustein) |
-| 13 | Widget, Apple Health | offen (Health braucht den Kern) |
+| 12 | Körpermaße und Fortschrittsfotos | gebaut: **Körpermaße gebaut 29.11.** (Oberarm, Brust, Taille, Oberschenkel, Veränderung seit erster Messung, neutral ohne rote Zahlen, nur auf dem iPhone); **Fortschrittsfotos gebaut 29.11.** (erstes neben neuestem Foto, Wochen und Waage dazwischen, nur im App-Ordner, nie gesendet) |
+| 13 | Widget, Apple Health | gebaut 29.11. (Widget „Noch x kcal“, Gewicht aus Health nur lesen; am iPhone noch ungeprüft) |
 | 14 | Erinnerungen (Essenszeit, Wiegen) | gebaut |
 | 15 | Export | gebaut (CSV) |
 | 16 | Serie (Flamme) | gebaut |
@@ -562,3 +580,13 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 **29.11. 22:30 Wien, Lehre 9 (Widget und Health) eingebaut, Kern hebc7k 43f8aac9:** Widget „Noch x kcal bis zum Ziel“ (klein, Sperrbildschirm rund, rechteckig, Zeile) mit derselben Regel wie das Tagebuch: „≈“ und Spanne bei Schätzungen, „Tagesziel erreicht“ erst, wenn das untere Ende reicht; um Mitternacht beginnt es bei null, ohne eingerichtetes Ziel steht „GainPlate einrichten“. Gewicht-Eintragen hat „Aus Apple Health übernehmen“ (nur lesen, nur Gewicht, nur auf Tippen, Stand-Datum wird übernommen). Tests: `testWidgetUsesSameRuleAsDiaryAndStartsFreshNextDay`, `testWidgetReadsNothingBeforeSetupAndResetsOldValues`. Datenblatt, Datenschutzseite und Health-Text: Gewicht und Widget-Zahlen bleiben auf dem iPhone. Offen: Bild des Widgets und Health-Abruf nur am iPhone prüfbar (Simulator-Bau ohne Signatur hat keine App-Gruppe und kein Health); ob der TestFlight-Upload App-Gruppe und HealthKit behält, zeigt erst ein Probe-Upload (Archiv wird ohne Signatur gebaut).
 
 **29.11. 21:50 Wien:** Bau mit Widget, Health und den Belegbildern 4b, 4c, 3e, 2-plan angestoßen.
+
+**29.11. 22:35 Wien (nach Achtem Nachsehen, ohne Guthaben und ohne Inhaber):** A17 Datenblatt am gebauten Stand: Abfang-Test `DataSheetTests` (fünf Tests) prüft jede Anfrage Feld für Feld gegen APP.md, statt nur den Code zu lesen. Foto- und Text-Weg nutzen jetzt dieselbe Funktion `Recipe.analysisContext`. Abdeckung Zeile 13 auf „gebaut“.
+
+**29.11. 22:15 Wien:** Bau für den Abfang-Test angestoßen.
+
+**29.11. 22:50 Wien:** Fortschrittsfotos (Abdeckung Zeile 12 jetzt gebaut) mit Tests `testProgressPhotosStayInTheAppFolderAndCanBeRemoved`, `testProgressPhotoCompareUsesNearbyWeightOnly`. Fehler behoben: „Alle Daten löschen“ ließ Körpermaße stehen und das Widget zeigte alte Zahlen; jetzt werden Körpermaße, Fotos samt Dateien und die Widget-Zahlen mit gelöscht (`testDeletingAllDataClearsTheWidget`). Belegbild zeigt die leere Karte; Beispielfotos von Körpern legen wir bewusst nicht an.
+
+**29.11. 22:36 Wien:** Bau für Fortschrittsfotos angestoßen.
+
+**29.11. 22:46 Wien:** Apple lehnte Build 79 ab (ITMS-90683: NSHealthUpdateUsageDescription fehlt, Pflicht bei HealthKit auch nur zum Lesen). Ehrlicher Text ergänzt (DE/EN): GainPlate schreibt nichts in Health. Signierung, App-Gruppe und Widget-Profil liefen durch.

@@ -89,13 +89,19 @@ enum Recipe {
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
-            context: {
-                [
-                    "remaining_kcal": String(Int(max(remainingKcal, 0))),
-                    "remaining_protein": String(Int(max(remainingProtein, 0)))
-                ]
-            }
+            context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }
         )
+    }
+
+    /// Alles, was GainPlate selbst zur Auswertung mitschickt (Datenblatt in APP.md). Beim Text kommt `input = text` dazu,
+    /// den Text selbst setzt der Kern als `description`. Gewicht, Alter, Ziel und Tagebuch gehören bewusst nicht hierher.
+    static func analysisContext(remainingKcal: Double, remainingProtein: Double, isText: Bool = false) -> [String: String] {
+        var context = [
+            "remaining_kcal": String(Int(max(remainingKcal, 0))),
+            "remaining_protein": String(Int(max(remainingProtein, 0)))
+        ]
+        if isText { context["input"] = "text" }
+        return context
     }
 
     static let badges: [Badge] = [
