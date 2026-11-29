@@ -11,6 +11,12 @@ on:
       ja_des_inhabers:
         description: "Modellvergleich: wo hat der Inhaber zugestimmt (Datum, Thread)? Leer lassen bei Rezepttest."
         required: false
+      rezept_zweig:
+        description: "Rezepttest: Rezept-Datei aus diesem Zweig statt aus dem Sammelzweig (z. B. claude/project-thread-sdktc6)"
+        required: false
+      rezept_datei:
+        description: "Rezepttest: Pfad der Rezept-Datei (z. B. proxy/src/recipes/correction.ts)"
+        required: false
       rezepttest:
         description: "Rezepttest nach Nr. 36 (nur Testmodell, eine App, kleiner Satz): Pfad der Fall-Datei, z. B. qa/modellvergleich/rezepttest-rotstift.json"
         required: false
@@ -52,6 +58,12 @@ jobs:
           [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
           git fetch -q origin "$SAMMEL" "$KERN"
           rm -rf proxy && git checkout "origin/$SAMMEL" -- proxy
+          RZ="${{ github.event.inputs.rezept_zweig }}"; RD="${{ github.event.inputs.rezept_datei }}"
+          if [ -n "$RZ" ] && [ -n "$RD" ]; then
+            case "$RD" in proxy/src/recipes/*.ts) ;; *) echo "::error::nur eine Rezept-Datei"; exit 1;; esac
+            git fetch -q origin "$RZ" && git checkout FETCH_HEAD -- "$RD"
+            echo "Rezept aus $RZ $(git rev-parse --short FETCH_HEAD): $RD" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           # Der Kern (Modell-/Schärfe-Schalter) ist seit 29.11. im Sammelzweig, keine Überlagerung mehr nötig.
           # Starke Modelle denken länger: Zeitgrenze des Vermittlers nur hier anheben.
           sed -i 's/timeout: 45_000/timeout: 280_000/' proxy/src/providers/openai.ts
