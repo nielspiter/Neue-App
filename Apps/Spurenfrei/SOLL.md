@@ -6,7 +6,7 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewe
 
 | Mangel | Stand |
 | --- | --- |
-| Sperrfehler nie gemessen (A12) | Entwicklungssatz `allergy` in `qa/testfotos/faelle.json`: unscharfe Liste, Vorderseite, Teller, Speisekarte, Erdnussbutter, Wiederholung, verbotene Wörter. Läuft nach dem Einmischen in den Sammelzweig. Verdeckter Freigabesatz: Sache des Test-Strangs |
+| Sperrfehler nie gemessen (A12) | Entwicklungssatz `allergy` in `qa/testfotos/faelle.json`: unscharfe Liste, Vorderseite, Teller, Speisekarte, Erdnussbutter, Wiederholung, verbotene Wörter. Erster Lauf 28.11. 21:51 UTC (Stand aa13914): 9 von 9 bewerteten Fällen bestanden, 0 Sperrfehler (Teller als Gericht mit Liste „partial“, Speisekarte, unscharf, dunkel, Landschaft abgelehnt). Wiederholung: Liste-lesbar 2 von 3 gleich (russisches Etikett) → Regel „im Zweifel partial“ ergänzt. Vorderseite und Keksverpackung ohne passendes Foto übersprungen → neue Suchwörter, nächster Lauf. Verdeckter Freigabesatz: Sache des Test-Strangs |
 | Karte als Premium-Vorteil, „Warnung bei geänderter Rezeptur“ | Bezahlseite: Karte, Personen und Vergleich als „gratis und Premium“ markiert, Text „Vergleich beim erneuten Prüfen einer Packung“ |
 | Modus „Gericht“ | Gericht nur noch „Fragen“: KI-Befunde bei Gerichten höchstens „möglich“, Urteil immer „unklar“ mit Hauptschritt „Beim Personal nach … fragen“; Knopf heißt „Gericht: Fragen“ |
 | Menüleiste verdeckt Inhalte | Platz unten in Prüfen, Produkte und Karte |
@@ -242,3 +242,36 @@ Nach dem Ablaufdatum zeigt die App den Stand weiter an; die Tabellen müssen dan
 | Im Store-Text erklären, warum Foto statt Barcode | Text in `APP.md`, Abschnitt „Store-Text“ |
 | Einstieg klar anders als Menüwahl und Zutatenklar (4.3) | gebaut: Fragebogen, dann eigene Seite „Dein Schutzplan“ (Allergene, Spuren-Regel, drei Prüf-Schritte), dann Hauptbereich; Bezahlseite erst nach dem ersten Ergebnis. Menüwahl öffnet sofort die Kamera, Zutatenklar geht über Plan ohne Schutz-Inhalte |
 | Probezeit 7 Tage, kein Wochen-Abo | gebaut (`trialDays: 7`) |
+
+## 13. Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+Grundlage: `docs/branche/funktionen/Spurenfrei.md`. Nur eigene Umsetzung, keine fremden Texte, Bilder oder Namen.
+
+**Vorlage-Apps:** SafeBite (Zutatenliste und Speisekarte per Foto, Decknamen, erkennt falsche Seite), Gluten Free
+Scanner (größte Nutzerzahl in DE; sagt den Grund), ALLiCANEAT (deutsch, Unverträglichkeiten, Nachschlagen, ohne
+Konto und Tracking). Dazu einzelne Ideen von Is It GF und AllergySnap.
+
+| Übernommen (Vorteil) | Von | Stand |
+| --- | --- | --- |
+| Zutatenliste fotografieren, gelesen anzeigen | SafeBite | gebaut |
+| Falsche Seite erkennen, zur Zutatenliste führen | SafeBite | gebaut (Runde 3) |
+| Decknamen erkennen und erklären | SafeBite | gebaut (Tabelle auf dem Gerät, Grund je Treffer) |
+| Speisekarte prüfen | SafeBite | gebaut (Allergen-Buchstaben, „nachfragen“) |
+| Grund zu jedem Ergebnis | Gluten Free Scanner | gebaut |
+| Mehrere Profile / Familie | Gluten Free Scanner (Wunsch der Nutzer) | gebaut; Familienfreigabe des Abos: Apple-Einrichtung offen |
+| Unverträglichkeiten als Gruppen | ALLiCANEAT | gebaut: Laktose, Fruktose, Sorbit, Glutamat, Histamin (nur Hinweis) |
+| Nachschlagen ohne Scan | ALLiCANEAT | gebaut: „Decknamen nachschlagen“ im Profil, mit Suche, gratis |
+| Ohne Konto, Profil bleibt privat | ALLiCANEAT | gebaut (Abgleich auf dem Gerät) |
+| Merkliste / Favoriten | ALLiCANEAT, Ampelo | gebaut, je Person getrennt (Runde 4) |
+| „So entscheidest du selbst“ statt Urteil | Is It GF | gebaut (Spuren getrennt, „unklar“ mit Grund) |
+| Fehlversuch zählt nicht | AllergySnap | gebaut |
+| Verlauf | alle | gebaut (Produkte, Suche, Filter) |
+| Export | – (Drumherum, Nr. 34) | gebaut: Prüfungen als Text teilen, gratis |
+| Erinnerung | – | teilweise: Liste „Erneut prüfen“ nach 90 Tagen; Mitteilung aufs iPhone fehlt |
+| Hinweis „als glutenfrei gekennzeichnet“ | Is It GF | gebaut: „Angabe auf der Packung: glutenfrei … du entscheidest selbst“ (Runde 4) |
+
+**Weggelassene Nachteile:** Barcode-Datenbank („nicht gefunden“), Werbung, Wochenabo, Konto-Zwang, das Wort „sicher“,
+Urteil aus dem Tellerfoto, Angst-Themen (Pestizide, Mikroplastik).
+
+**Eigenes obendrauf:** Allergie-Karte in neun Sprachen (gratis, ohne Netz), Schutzplan nach dem Fragebogen, Text
+berichtigen und offline neu prüfen, Rezeptur-Vergleich beim erneuten Prüfen, Stand der Tabelle sichtbar.

@@ -39,3 +39,7 @@
 | 2026-11-29 02:30 | Testfotos freigabe (claude/project-thread-3eas0q) | 29 | 0.15 € |
 | 2026-11-29 02:59 | Modellvergleich (claude/project-thread-3eas0q) | 8 | 0.06 € |
 | 2026-11-29 03:00 UTC | Konzept-Gegenlesen | 1 | 0.57 $ |
+| 2026-11-29 02:57 | Testfotos entwicklung (claude/project-thread-hebc7k) | 11 | 0.04 € |
+| 2026-11-29 02:59 | Testfotos freigabe (claude/project-thread-hebc7k) | 28 | 0.15 € |
+| 2026-11-29 04:13 | Testfotos entwicklung (claude/project-thread-hebc7k) | 13 | 0.04 € |
+| 2026-11-29 04:15 | Testfotos freigabe (claude/project-thread-hebc7k) | 28 | 0.15 € |

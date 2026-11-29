@@ -1,0 +1,67 @@
+{
+ "foto": {
+  "title": "File:Head of a man with thick curly hair in profile to the left MET DP823763.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Head_of_a_man_with_thick_curly_hair_in_profile_to_the_left_MET_DP823763.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/72/Head_of_a_man_with_thick_curly_hair_in_profile_to_the_left_MET_DP823763.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC0"
+ },
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "high",
+  "scale": "norwood",
+  "stage_low": 1,
+  "stage_high": 1,
+  "density_index": 0,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 0,
+    "comment": "Es ist kein echtes Haarfoto, sondern eine Zeichnung; die Haarlinie ist nur illustrativ dargestellt."
+   },
+   {
+    "zone": "top",
+    "density": 0,
+    "comment": "Die Oberseite ist in der Grafik nicht als reale Kopfhaut beurteilbar."
+   },
+   {
+    "zone": "crown",
+    "density": 0,
+    "comment": "Der Wirbelbereich ist nicht als echte Aufnahme sichtbar."
+   }
+  ],
+  "pattern": "Kein verlässliches Haarmuster erkennbar, da es sich um eine Zeichnung und nicht um ein Foto handelt.",
+  "hair_type": "nicht beurteilbar",
+  "scalp": "not_visible",
+  "scalp_note": "Die Kopfhaut ist nicht real sichtbar, daher nicht beurteilbar.",
+  "care_plan": [
+   {
+    "title": "Echtes Foto senden",
+    "detail": "Bitte lade ein scharfes Foto von vorne und, wenn möglich, von oben bei gutem Tageslicht hoch.",
+    "reason": "Because dieses Bild eine Zeichnung ist und keine echte Haar- oder Kopfhautbeurteilung zulässt.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Ohne Abdeckung",
+    "detail": "Achte darauf, dass Haare nicht verdeckt, gebunden oder stark gestylt sind.",
+    "reason": "Because nur so kann man Haarlinie, Oberkopf und Wirbel fair vergleichen.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Gleiches Licht",
+    "detail": "Nutze beim nächsten Mal möglichst gleichmäßiges, helles Licht ohne starke Schatten.",
+    "reason": "Because die Details hier nicht real sichtbar sind und gutes Licht für eine verlässliche Einschätzung nötig ist.",
+    "frequency": "weekly"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "Für einen Vergleich bitte ein echtes, unverdecktes Foto im gleichen Winkel und Licht senden.",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Dieses Bild ist eine Zeichnung und daher nicht für eine Haar- oder Kopfhautbeurteilung geeignet. Für eine sinnvolle Einschätzung brauche ich ein echtes Foto von Haarlinie, Oberkopf oder Wirbel.",
+  "note": "Bitte ein echtes Foto hochladen; diese Aufnahme ist nicht auswertbar.",
+  "answer": "",
+  "hair_condition": ""
+ }
+}

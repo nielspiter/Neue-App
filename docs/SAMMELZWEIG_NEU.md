@@ -2,6 +2,14 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 29.11.2026, 04:10 Wien — KERN-RUNDE 2032af4 (alle 27 Apps grün)
+Neu im Kern, Einzelheiten in `docs/NEUE_APP_HINZUFUEGEN.md`:
+- **Echtes Foto im Ergebnis-Bildschirmfoto:** `Resources/DemoPhotos/demo-scan.jpg` in die App legen (freies Foto, z. B. aus `qa/beispielfotos/<App>/`), dann wertet `-shotScan` dieses Foto aus statt der Farbfläche.
+- Ruhige Bezahlseite mit Tarifen oben, Schild „Günstiger pro Monat“ nur bei echtem Vorteil, „Käufe wiederherstellen“.
+- Zustimmung zur KI-Auswertung in drei Aussagen (neue Text-Schlüssel `consent.what/who/stays/details*`).
+- `TabShell(scanTitle:)`, `CoreSettingsView(appSectionFirst:)`, `Marketplaces.<x>.proceeds(...)`, `BadgeStore` für eigene Abzeichen-Ansichten.
+- Vermittler wertet ohne Zufall aus (temperature 0) und kennt je Rezept einen Nachschritt `finalize`.
+
 ## 29.11.2026, 03:55 Wien — KEINE BEZAHLTEN MODELL- ODER CHAT-VERGLEICHE (Messlatte Nr. 36, Entscheidung des Inhabers)
 Bis zum Einreichen gilt für alle Stränge:
 - **Keine bezahlten Vergleiche** gegen ChatGPT, andere Modelle oder Chats. Der Güte-Vergleich ruht bis vor dem Einreichen, kostet keine Punkte, bleibt aber Sperrpunkt für die Freigabe.

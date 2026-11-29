@@ -120,7 +120,7 @@ An keiner App wird angehalten.
 | Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 90 % | 84 % (Prüfrunde 2, 72,0 Punkte; Messung 29.11. mit Preistabelle: versteckter Satz 26 von 27, 0 Sperrfehler, Streuung je Foto 0 %; Freigabelauf steht aus) | Preistabelle an echten Verkaufspreisen eichen, echte Belege am Preis aus erlaubter Quelle, Übergabe an Vinted am iPhone ungeprüft, viele Teile auf einem Foto |
 | Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
 | Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 75 % | offen | Rückfrage zum Ergebnis, Namen vor dem Senden abdecken, Fehler im Foto anstreichen; Modell-Entscheidung offen |
-| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 73 % (ungebaut) | offen | Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Körpermaße und Fortschrittsfotos |
+| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 80 % | offen | Strichcode und Suche, Körpermaße und Fortschrittsfotos, Widget und Apple Health |
 | Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
 | Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
 | Fundwert | im Soll benannt | ja | 79 % | offen | Direktvergleich Nr. 24, Erinnerungen, Wert-Verlauf der Sammlung |
@@ -140,7 +140,7 @@ An keiner App wird angehalten.
 | Haarbild | HairKit, Plume, Regrowl | ja | 82 % | offen | Neigung und Vorher-Foto in der Kamera (Kern), Widget, Direktvergleich Nr. 24 |
 | Entdeckerfuchs | Seek, BioSnap, ChatKids | ja | 88 % (Code, ungebaut) | offen | Direktvergleich Nr. 24, Familienfreigabe des Abos, Erkennen ohne Internet |
 | Bauchgefühl | Nevie u. a. | ja | 85 % | offen | Lebensmittel-Liste 89 statt 400, Nachfragen (Familien-Baustein), Beispiel-Fotos |
-| Ketoblick | Carb Manager, Stupid Simple Keto, CarbZen | ja | 100 % (2 Zeilen ungebaut) | offen | Freigabe und Direktvergleich Nr. 24, Preis erst auf der Bezahlseite (Kern), Belegfotos |
-| Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | 94 % (ungebaut) | offen | Bau und Fotos, Erinnerung als Mitteilung, Familienfreigabe des Abos |
+| Ketoblick | Carb Manager, Stupid Simple Keto, CarbZen | ja | 100 % (alle 15 Zeilen gebaut) | offen | echte Essensfotos in Beispiel-Einträgen, Güte-Vergleich ruht (Nr. 36), Preis erst auf Bezahlseite (Kern) |
+| Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | 94 % (14 von 16 gebaut, 2 teilweise) | offen | Erinnerung als iPhone-Mitteilung, Familienfreigabe des Abos (Apple), Testfoto Packungs-Vorderseite |
 | Stilfaden | Alta, Whering, Indyx (dazu Acloset, Fits) | ja | 93 % (ungebaut) | offen | Wochenplan, Beispiel-Einträge mit echten Fotos, Belege Nr. 24 |
 | Habgut, Kartenwert und Rest | siehe `docs/branche/funktionen/README.md` | Blatt liegt vor | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |

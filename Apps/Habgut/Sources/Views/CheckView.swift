@@ -16,6 +16,8 @@ struct CheckView: View {
     @State private var shared: SharedFile?
     @State private var showClaim = false
     @State private var importing = false
+    @State private var showReport = false
+    @State private var report = Export.Options()
     @State private var message: String?
 
     private var check: SumComparison {
@@ -33,6 +35,38 @@ struct CheckView: View {
             .contentMargins(.bottom, 84, for: .scrollContent)
             .navigationTitle(T("tab.check"))
             .shareSheet($shared)
+            .sheet(isPresented: $showReport) {
+                NavigationStack {
+                    Form {
+                        Picker(T("report.group"), selection: $report.grouping) {
+                            ForEach(Export.Options.Grouping.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.inline)
+                        Section {
+                            Toggle(T("report.large"), isOn: $report.largePhotos)
+                            Toggle(T("report.all"), isOn: $report.allPhotos)
+                            Toggle(T("report.receipts"), isOn: $report.receipts)
+                        }
+                    }
+                    .navigationTitle(T("report.title"))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(T("common.cancel")) { showReport = false }
+                        }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(T("report.create")) {
+                                showReport = false
+                                let url = Export.writePDF(kind: .inventory, sections: Export.sections(rooms: rooms, grouping: report.grouping),
+                                                          check: check, options: report)
+                                // Erst das Blatt schließen, dann teilen.
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { share(url) }
+                            }
+                        }
+                    }
+                }
+                .presentationDetents([.medium, .large])
+            }
             .sheet(isPresented: $showClaim) {
                 NavigationStack { ClaimView() }
             }
@@ -109,7 +143,7 @@ struct CheckView: View {
     private var exportSection: some View {
         Section {
             Button {
-                share(Export.writePDF(kind: .inventory, sections: Export.sections(rooms: rooms), check: check))
+                showReport = true
             } label: {
                 Label(T("export.pdf"), systemImage: "doc.richtext")
             }
