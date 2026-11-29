@@ -143,6 +143,8 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Wiederwert (Nachsehen, `6e3bfb60`, **Fassung 3.2**) | keine | **84,3** (vorher 83,0); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | Übergabe-Knopf bei unbestätigtem Preis aktiv, Stapel-Zeile ohne Bild; Kopfleiste lässt Inhalt durchscheinen; Freigabe-Lauf und iPhone-Test offen |
 | Grünteller (zweites Nachsehen, `5805055b`, **Fassung 3.2**) | keine | **80,2** (vorher 77,8); Produkt 29 von 34, Genauigkeit 4 von 8 | ja (1 alt) | ja | kein gültiger Lauf; größte Schrift; Kennzahlen des Rundgangs |
 | GainPlate (achtes Nachsehen, `1bb3f735`, **Fassung 3.2**) | keine | **88,0** (vorher 86,8); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | Widget und Health nur am iPhone prüfbar; Health braucht Angaben in Datenschutz und Store; nicht einreichbar |
+| Rotstift (Nachsehen, `6bd2b84d`, **Fassung 3.2**) | keine | **88,3** (vorher 84,6); Produkt 28 von 34, Genauigkeit 7 von 8 | ja | ja | Übungsblatt kurz; Gerätetest Schwärzen und Senden; Rechtsfrage Kinderdaten; nicht einreichbar |
+| Wandklar (zweite Prüfung, `6bd2b84d`, **Fassung 3.2**) | keine | **70,1** (vorher 50,9 nach 2.0, ohne Fotos); Produkt 26 von 34, Genauigkeit 3 von 8 | ja (2 alt) | ja | letzter Lauf 3 von 8 mit Sperrfehler, nichts neu gemessen; „Schimmel“ als Tatsache, auch im Brief an den Vermieter; cm² aus Foto ohne Maßstab |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
