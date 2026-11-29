@@ -1,7 +1,6 @@
 # Wiederwert
 
-**Zweck:** Teil fotografieren (Schwerpunkt Kleidung, Schuhe, Taschen; auch andere gebrauchte Gegenstände, Umfang in SOLL.md) und sehen, was es gebraucht einbringt, wo es sich am besten verkauft und
-wie man es Schritt für Schritt verkauft.
+**Zweck:** Teil fotografieren (Schwerpunkt Kleidung, Schuhe, Taschen; auch andere gebrauchte Gegenstände, Umfang in SOLL.md) und daraus ein geprüftes Inserat machen: nur belegte Angaben, eine grobe Preis-Orientierung, der direkte Weg zu echten verkauften Artikeln, eigener Preis, Übergabe an Vinted, Kleinanzeigen oder eBay, dazu Stapel, Fahrplan und Einnahmen.
 
 **Zielgruppe:** Menschen in Deutschland, die Kleidung, Schuhe und Accessoires privat verkaufen (Vinted,
 Kleinanzeigen, eBay).
@@ -11,24 +10,27 @@ Kleinanzeigen, eBay).
 | Bundle-ID | `com.nielspiter.wiederwert` |
 | Proxy-ID | `resale` (`proxy/src/recipes/resale.ts`) |
 | Abos | `wiederwert.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wiederwert.premium.monthly` (6,99 €) |
-| Gratis | 3 Bewertungen |
+| Gratis | 3 erfasste Teile |
 | Aufbau | Menü klassisch, Fragebogen mit Zähler und mittig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Stufen |
 | Farben | Violett `#5B3DF5`, Pink `#E0457B` |
 
 ## Eigener Nutzen
 - Bis zu drei Fotos: Teil, Etikett, Mängel.
-- Marke, Zustand, realistische Preisspanne, Vergleich der Marktplätze mit Verkaufsdauer und Link zum Nachprüfen.
-- Fertiger Inseratstext zum Kopieren.
+- Marke, Zustand und eine grobe Preis-Orientierung (ehrlich gekennzeichnet: im Test lag nur jedes zweite bis zehnte Teil in der Spanne).
+- Hauptknopf „Verkaufte Artikel ansehen“: eBay-Suche nach verkauften Artikeln, gefüllt nur mit belegten Angaben. Danach eigener Preis (eintippen, „Orientierung nehmen“ oder „Wie letzter Verkauf“).
+- Geprüftes Inserat: nur belegte Angaben, abhaken, kopieren oder mit einem Knopf an die Plattform übergeben; „Dir bleiben“ nach Gebühren.
+- Stapel für mehrere Teile nacheinander, Angebotsprüfung mit eigenem Vergleichspreis.
 - Verkaufs-Fahrplan je Teil wie eine Paketverfolgung: Preis festlegen, einstellen, verkaufen, verschicken.
-- Einnahmen-Übersicht mit Sparziel und Abzeichen.
+- Einnahmen-Übersicht mit Sparziel; eigene Verkäufe („geschätzt → erzielt“) werden zum eigenen Richtwert.
 
 ## Besonderheiten
-- Hinweis in der App: unabhängig, nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Preise sind Schätzungen.
+- Hinweis in der App: unabhängig, nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Preise sind grobe Orientierung, keine Vorhersage.
 - Gebühren der Marktplätze stehen im Kern (`Marketplaces`, Stand 11/2026) und müssen vor dem Start geprüft werden.
 - Kein Mindestalter über die App-Store-Einstufung hinaus.
 
 ## Offene Punkte
-- Preise beruhen auf dem Wissen der KI, nicht auf Live-Daten der Marktplätze. Später möglich: echte Vergleichspreise.
+- Keine Live-Daten der Marktplätze (Entscheidung des Inhabers 29.11.: Orientierung plus Weg zu echten Verkäufen, kein eBay-Datenzugang).
+- Store-Text (Untertitel, Beschreibung) liegt nicht im Repo; beim Einreichen auf dieselbe Aussage stellen: Inserat, Stapel, Übergabe, Einnahmen, Weg zu echten Verkaufspreisen, kein „Preis aus dem Foto“.
 - Weitere Länder (eigene Marktplätze je Land) folgen über `Marketplaces` im Kern.
 
 ## Wünsche an den Kern

@@ -628,7 +628,8 @@ struct VerdictCard: View {
 
     private var tint: Color {
         switch verdict {
-        case .worthIt: return .green
+        // Grobe Einschätzung (Nr. 37): keine grüne „sicher“-Farbe über einer unsicheren Zahl.
+        case .worthIt: return theme.accent
         case .bundle: return .orange
         case .donate: return .pink
         }

@@ -346,3 +346,10 @@
 "month.caption" = "Each square is a day, in the colour of the budget light. Grey: nothing logged.";
 "month.day.a11y" = "%@: %@ grams net, %@";
 "month.empty.a11y" = "%@: nothing logged";
+
+
+/* No. 37: estimates stay estimates in every follow-up view */
+"unit.net.approx" = "≈ %@ g net";
+"row.range.a11y" = "estimated %@ to %@ grams net";
+"today.estimate" = "Includes estimates: today you ate between %@ and %@ g net.";
+"week.estimateNote" = "For estimated meals, the light, average and streak use the middle of the range. The export contains the range for each meal.";
