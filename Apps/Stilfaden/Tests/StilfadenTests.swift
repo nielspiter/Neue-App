@@ -245,4 +245,15 @@ final class StilfadenTests: XCTestCase {
         PlanStore.set([], for: day, defaults: defaults)
         XCTAssertTrue(PlanStore.ids(for: day, defaults: defaults).isEmpty)
     }
+
+    func testWeekOccasionsRoundTrip() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "stilfaden.tests.week"))
+        defaults.removePersistentDomain(forName: "stilfaden.tests.week")
+        XCTAssertNil(WeekOccasions.load(defaults: defaults))
+        let week: [Occasion] = [.work, .work, .casual, .date, .work, .outdoor, .festive]
+        WeekOccasions.save(week, defaults: defaults)
+        XCTAssertEqual(WeekOccasions.load(defaults: defaults), week)
+        WeekOccasions.save([.casual], defaults: defaults)
+        XCTAssertNil(WeekOccasions.load(defaults: defaults), "nur eine volle Woche gilt")
+    }
 }

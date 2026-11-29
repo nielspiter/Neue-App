@@ -87,8 +87,10 @@ enum Wardrobe {
         let day: TimeInterval = 86_400
         let now = Date.now
         func add(_ name: String, _ cat: GarmentCategory, _ color: String, _ hex: String, _ formality: Int, _ warmth: Warmth,
-                 _ occasions: [Occasion], price: Double?, wears: Int, lastDays: Double?, addedDays: Double) {
-            let g = Garment(name: name, category: cat, colorName: color, colorHex: hex, formality: formality, warmth: warmth, occasions: occasions, price: price)
+                 _ occasions: [Occasion], price: Double?, wears: Int, lastDays: Double?, addedDays: Double, photo: String? = nil) {
+            // Freie Fotos (CC0, Herkunft in qa/beispielfotos/Stilfaden/LIZENZEN.md), ohne Gesicht und ohne Marke.
+            let data = photo.flatMap { Bundle.main.url(forResource: $0, withExtension: "jpg") }.flatMap { try? Data(contentsOf: $0) }
+            let g = Garment(name: name, category: cat, colorName: color, colorHex: hex, formality: formality, warmth: warmth, occasions: occasions, price: price, photo: data)
             g.wearCount = wears
             g.lastWorn = lastDays.map { now.addingTimeInterval(-$0 * day) }
             g.addedAt = now.addingTimeInterval(-addedDays * day)
@@ -101,10 +103,13 @@ enum Wardrobe {
         add(de ? "Bordeaux-Seidentop" : "Burgundy silk top", .top, "Bordeaux", "#6E1F33", 4, .light, [.date, .festive], price: 79, wears: 2, lastDays: 120, addedDays: 160)
         add(de ? "Dunkle Straight-Jeans" : "Dark straight jeans", .bottom, de ? "Dunkelblau" : "Dark blue", "#1F2A44", 2, .medium, [.casual, .date, .outdoor], price: 89, wears: 46, lastDays: 1.5, addedDays: 400)
         add(de ? "Camel-Stoffhose" : "Camel trousers", .bottom, "Camel", "#B8875A", 4, .medium, [.work, .date], price: 69, wears: 11, lastDays: 6, addedDays: 150)
-        add(de ? "Schwarzes Midikleid" : "Black midi dress", .dress, de ? "Schwarz" : "Black", "#1B1B1D", 4, .light, [.festive, .date, .work], price: 95, wears: 5, lastDays: 95, addedDays: 220)
+        add(de ? "Schwarzes Midikleid" : "Black midi dress", .dress, de ? "Schwarz" : "Black", "#1B1B1D", 4, .light, [.festive, .date, .work], price: 95, wears: 5, lastDays: 95, addedDays: 220, photo: "demo-kleid-schwarz")
         add(de ? "Weiße Leder-Sneaker" : "White leather sneakers", .shoes, de ? "Weiß" : "White", "#F2F2F0", 2, .medium, [.casual, .work, .date], price: 110, wears: 58, lastDays: 1.5, addedDays: 380)
         add(de ? "Braune Loafer" : "Brown loafers", .shoes, de ? "Braun" : "Brown", "#5A3A25", 4, .medium, [.work, .date, .festive], price: 129, wears: 14, lastDays: 6, addedDays: 210)
         add(de ? "Wollmantel Anthrazit" : "Charcoal wool coat", .outerwear, de ? "Anthrazit" : "Charcoal", "#3A3B3F", 4, .warm, [.work, .date, .festive], price: 189, wears: 22, lastDays: 6, addedDays: 330)
+        add(de ? "Cremefarbener Grobstrick-Pullover" : "Cream chunky-knit jumper", .top, de ? "Creme" : "Cream", "#E6DCC8", 2, .warm, [.casual, .outdoor], price: 49, wears: 12, lastDays: 4, addedDays: 90, photo: "demo-strickpullover-creme")
+        add(de ? "Helle Skinny-Jeans" : "Light skinny jeans", .bottom, de ? "Hellblau" : "Light blue", "#8EAACB", 2, .medium, [.casual, .outdoor], price: 49, wears: 19, lastDays: 4, addedDays: 260, photo: "demo-jeans-hell")
+        add(de ? "Graue Hahnentritt-Stoffhose" : "Grey houndstooth trousers", .bottom, de ? "Grau" : "Grey", "#7D7A76", 4, .medium, [.work, .date], price: 79, wears: 7, lastDays: 9, addedDays: 140, photo: "demo-stoffhose-grau")
         add(de ? "Senfgelber Schal" : "Mustard scarf", .accessory, de ? "Senf" : "Mustard", "#D1A23A", 2, .warm, [.casual, .outdoor], price: nil, wears: 0, lastDays: nil, addedDays: 60)
 
         // Eine Woche "getragen" für Serie und Verlauf.
