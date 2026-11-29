@@ -244,8 +244,8 @@ Was sich seit der Prüfung geändert hat (Runde 4, eigener Zweig, Belegfotos fol
 
 ## 11. Nächste Runde, in dieser Reihenfolge
 
-1. Direktvergleich mit ChatGPT (Nr. 24) über den Modellvergleich des Test-Strangs, je 10 Fotos Antiquitäten und Möbel.
-2. KI-Testfotos neu laufen lassen (feste Preisstufen, Möbel, Nachbau, Alltagsware), Ergebnis hier eintragen.
+1. Direktvergleich mit ChatGPT (Nr. 24) ruht laut Nr. 36 bis vor dem Einreichen (keine bezahlten Vergleiche in der Testphase); Fallliste steht bereit (Antik- und Möbel-Fälle in `qa/testfotos/faelle.json`).
+2. KI-Testfotos nach Nr. 36: ein kleiner Lauf nur für antique und furniture mit günstigem Modell, weil Anweisung und Antwort-Verarbeitung geändert wurden (feste Preisstufen, answer, wood).
 3. Familie Wiederwert (seit 28.11. 23:30): Sammlung, Wert-Verlauf, Erinnerungen und Export kommen als Familien-Baustein; hier nur Soll, Rezept-Qualität und Fehler. Offen nach dem Familien-Muster: Beispiel-Einträge mit echten, frei nutzbaren Fotos (Wikimedia ist aus dieser Arbeitsumgebung gesperrt, also über die CI holen).
 4. Fotos der Schwester-Apps nebeneinander prüfen (Nr. 28), vor allem Kartenwert und Wiederwert.
 
