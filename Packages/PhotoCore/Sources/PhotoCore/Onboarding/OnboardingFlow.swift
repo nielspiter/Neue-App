@@ -124,6 +124,16 @@ public struct OnboardingFlow: View {
     private func footer(for question: OnboardingQuestion) -> some View {
         let hideButton: Bool = { if case .choice = question.kind { return true } else { return false } }()
         VStack {
+            // Der kleine Satz der Begrüßung (z. B. „3 Korrekturen gratis, kein Konto") steht fest über dem Knopf,
+            // nicht unten im Scrollbereich.
+            if case .showcase(_, _, let footnote?) = question.kind {
+                Text(footnote)
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 6)
+            }
             if !hideButton {
                 Button(index == visible.count - 1 ? (finishTitle ?? L("onboarding.finish")) : L("common.continue")) {
                     next(from: question.id)
@@ -161,14 +171,21 @@ public struct OnboardingFlow: View {
     private func priceHint(_ core: CoreServices) -> String {
         let free = core.gate.freeScans
         if let product = core.purchases.yearly ?? core.purchases.monthly {
+            // Gibt es Gratis-Tage, stehen sie mit im Satz (sonst wirkt das Angebot schlechter, als es ist).
+            let trial = core.purchases.trialDays(for: product)
+            if trial > 0 { return L("onboarding.price.trial", free, product.displayPrice, PlanOffer.periodName(product), trial) }
             return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
         }
         // Automatische Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann den geplanten Beispielpreis zeigen,
         // damit prüfbar ist, dass der Preis schon hier steht.
+        #if DEBUG
         if UserDefaults.standard.object(forKey: "shotStage") != nil, !core.purchases.config.yearlyID.isEmpty {
             let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR"))
+            let trial = core.purchases.config.trialDays
+            if trial > 0 { return L("onboarding.price.trial", free, sample, L("period.year"), trial) }
             return L("onboarding.price", free, sample, L("period.year"))
         }
+        #endif
         return L("onboarding.price.free", free)
     }
 
@@ -234,8 +251,9 @@ struct QuestionPage: View {
         switch question.kind {
         case .info(let systemImage, let bullets):
             InfoContent(systemImage: systemImage, bullets: bullets)
-        case .showcase(let imageName, let lines, let footnote):
-            ShowcaseContent(imageName: imageName, lines: lines, footnote: footnote)
+        case .showcase(let imageName, let lines, _):
+            // Der kleine Satz steht im Fuß der Seite über dem Weiter-Knopf (siehe `OnboardingFlow.footer`).
+            ShowcaseContent(imageName: imageName, lines: lines, footnote: nil)
         case .choice(let options):
             optionContainer {
                 ForEach(options) { option in

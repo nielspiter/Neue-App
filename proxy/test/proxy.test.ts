@@ -199,19 +199,6 @@ test("a recipe can recompute numbers by fixed rules after the model answered", a
     recipes.resale.finalize = original;
   }
 });
-test("OpenAI errors carry the short error code, and an empty balance is not retried", async () => {
-  const { openAIError } = await import("../src/providers/openai.ts");
-  const quota = openAIError(429, "insufficient_quota");
-  assert.equal(quota.message, "openai_429_insufficient_quota");
-  assert.equal(quota.retryable, false);
-  const rate = openAIError(429, "rate_limit_exceeded");
-  assert.equal(rate.message, "openai_429_rate_limit_exceeded");
-  assert.equal(rate.retryable, true);
-  assert.equal(openAIError(429, null).message, "openai_429");
-  // Nur kurze Codes, nie freier Text.
-  assert.equal(openAIError(400, "You exceeded your quota, sk-abc").message, "openai_400");
-  assert.equal(openAIError(500, undefined).retryable, true);
-});
 
 test("follow-up question without photo needs question, earlier result and a recipe that allows text", async () => {
   const original = recipes.gainplate.allowsTextOnly;
@@ -236,4 +223,19 @@ test("follow-up question without photo needs question, earlier result and a reci
   } finally {
     recipes.gainplate.allowsTextOnly = original;
   }
+});
+
+test("OpenAI errors carry the short error code, and an empty balance is not retried", async () => {
+  const { openAIError } = await import("../src/providers/openai.ts");
+  const quota = openAIError(429, "insufficient_quota");
+  assert.equal(quota.message, "openai_429_insufficient_quota");
+  assert.equal(quota.retryable, false);
+  assert.equal(openAIError(429, "credit_balance_exhausted").retryable, false);
+  const rate = openAIError(429, "rate_limit_exceeded");
+  assert.equal(rate.message, "openai_429_rate_limit_exceeded");
+  assert.equal(rate.retryable, true);
+  assert.equal(openAIError(429, null).message, "openai_429");
+  // Nur kurze Codes, nie freier Text.
+  assert.equal(openAIError(400, "You exceeded your quota, sk-abc").message, "openai_400");
+  assert.equal(openAIError(500, undefined).retryable, true);
 });
