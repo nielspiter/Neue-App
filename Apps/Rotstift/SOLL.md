@@ -178,48 +178,10 @@ als eine Note. Eine deutsche iPhone-App für Eltern wurde nicht gefunden. Der wa
 
 ## 6. Punktzahl
 
-- Allgemeine Messlatte (Teil A, 40 Punkte): **25,2** (26,5 von 42 Einzelpunkten)
-- Nische (Teil B, Gruppe B6, 20 Punkte): **15,0**
-- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): **36,25** (16 Punkte, je 2,5; erfüllt 13, teilweise 3, offen 0)
-- **Summe: 76,5.** Grundniveau 70 erreicht, Einreichen ab 85. Nur am Code gemessen.
-- Offene Pflichtpunkte: P3, P4 teilweise.
-
-**Sperrpunkte, die nicht voll erfüllt sind: A3, A4, A12, A19, A20, A21.**
-
-### Teil A einzeln
-
-| Punkt | Stand | Beleg |
-| --- | --- | --- |
-| A1 ⛔ Ergebnis vor Bezahlseite | erfüllt | Nach drei Seiten Begrüßung direkt zur Kamera (`entry: .straightToScan`), 3 Gratis-Korrekturen. Bezahlseite erst, wenn sie verbraucht sind (`ScanFlow.swift`) |
-| A2 Preis früh genannt | offen | Vor der Bezahlseite steht nirgends ein Preis |
-| A3 ⛔ Bezahlseite vollständig | teilweise | Laut Code: Preis, Zeitraum, Testtage, Schließen oben links, Wiederherstellen (`PaywallView.swift`). Es fehlt der Abbuchungstag als Datum. Auf dem Foto `Rotstift-8-bezahlseite.jpg` sind keine Preise zu sehen (Abos im Simulator nicht geladen) |
-| A4 ⛔ Preis ehrlich | teilweise | Wochenabo entfernt (Runde 1). Offen im Kern: Jahreszeile „nur … pro Woche“ ohne Testphase |
-| A5 Keine Zusatzkäufe, keine Wartezeit | erfüllt | Nur die drei Abos, keine weiteren Kaufstellen im Code |
-| A6 Kündigen im Profil erklärt | teilweise | „Abo verwalten“ erscheint nur bei aktivem Abo; keine Erklärung, wie man kündigt (`CoreSettingsView.swift`, Foto `Rotstift-7-profil.jpg`) |
-| A7 Spanne und Sicherheitsstufe | erfüllt | Je Aufgabe „Bitte selbst prüfen“ oder sicher; keine Note, solange unsicher |
-| A8 Begründung je Aussage | erfüllt | Je Aufgabe Erklärung fürs Kind und Satz für Erwachsene |
-| A9 Gleiches Foto, gleiches Ergebnis | teilweise | Gespeichert wird nur, wenn man „Speichern und nachbereiten“ tippt. Stabilität nicht gemessen; im Proxy ist dafür nichts eingestellt |
-| A10 Schlechte Fotos abgelehnt | teilweise | „Keine Schularbeit erkannt“ mit Tipp, zählt nicht. Unscharfe Arbeiten werden trotzdem benotet. Nicht mit Testfoto geprüft |
-| A11 Ergänzen und korrigieren | erfüllt | Punkte und Höchstpunkte änderbar, unsichere Aufgaben bestätigen, Note rechnet neu |
-| A12 ⛔ Nicht mehr behaupten als das Foto hergibt | teilweise | Keine Note bei Aufsätzen, geschätzten Punkten oder unbestätigten Aufgaben. Fallen-Fotos noch nicht geprüft |
-| A13 Quelle und Stand | teilweise | „Punkte geschätzt“ ist gekennzeichnet; der Schlüssel heißt „üblicher Vorschlag“. Kein Stand, keine Quelle |
-| A14 Konkreter nächster Schritt | erfüllt | Nachbereitung in vier Schritten mit Datum für die Wiederholung, drei Übungen (Foto `Rotstift-3-heute.jpg` „Als Nächstes“) |
-| A15 Verlauf, Vergleich, Erinnerung | erfüllt | Mappe, Lernstand und jetzt eine Erinnerung nach einer Woche zum Wiederholen |
-| A16 Mehr als ChatGPT | erfüllt | Note wird auf dem Gerät gerechnet (`Grading.swift`, mit Tests). Ein fertiges Dokument fehlt |
-| A17 Datenschutz-Satz, Export frei | erfüllt | Begrüßung sagt richtig: Foto wird nur zur Auswertung gesendet. Korrekturbogen als PDF frei |
-| A21 ⛔ Zustimmung vor dem ersten Foto | offen | Kein Zustimmungs-Bildschirm, weder im Kern noch in der App. Datenschutzseite nennt den Dienst (`docs/rotstift/privacy.html`) |
-| A18 Fragebogen kurz und nützlich | erfüllt | Zwei Fragen; Rolle steuert Ton und Ansicht, Schulstufe den Schlüssel |
-| A19 ⛔ Technik sauber | teilweise | Hell, dunkel, DE und EN vorhanden. Kein Stufe-1-Bericht, große Schrift ungeprüft. Sichtbar: Titel abgeschnitten („Schriftliche Su…“), Knopf „Arbeit korrigieren“ verdeckt Inhalt (Fotos 5 und 7), Trennung „Klas-senarbeit“ |
-| A20 ⛔ Eigenständig, Schutz | teilweise | Eigener Nutzen klar, keine Note für den Menschen (Note gilt der Arbeit, Kind sieht keine). Aber Rotstift fehlt in `docs/VARIANTEN.md`, der Abgleich ist nicht möglich |
-
-### Teil B (B6) einzeln
-
-| Punkt | Stand | Beleg |
-| --- | --- | --- |
-| B6.1 Foto, deutsches Fachwissen und fertiges Schriftstück | erfüllt | Foto, deutscher Notenschlüssel und Korrekturbogen als PDF |
-| B6.2 Regeln aus geprüften Tabellen mit Stand und „bitte selbst prüfen“ | teilweise | Fester Schlüssel mit Hinweis „üblicher Vorschlag“; ohne Stand, ohne Bundesland |
-| B6.3 Noten auf dem Gerät rechnen | erfüllt | `Grading.swift` |
-| B6.4 Tägliche Gratis-Auswertungen statt harter Schranke | teilweise | 3 Gratis-Korrekturen insgesamt, danach Schranke; nichts Tägliches |
+- **Gültig: 69,8 von 100** (Gegenprüfung 29.11., Messlatte 3.2, Stand `058f880`): Teil A 28,6, Teil B 15,0, Eigenes Soll 26,3.
+  Getrennt: Produkt 26 von 34, Genauigkeit der Auswertung 4 von 8.
+- Die frühere Eigenwertung (76,5 nach Fassung 1.1, nur am Code) ist überholt.
+- Runde 3 zielt auf die drei Prüfer-Mängel (Testlauf, Belege fürs Herzstück, Namen); neue Prüfung nach dem nächsten Bau.
 
 ## 7. Nächste Runde: die wirksamsten Änderungen
 
