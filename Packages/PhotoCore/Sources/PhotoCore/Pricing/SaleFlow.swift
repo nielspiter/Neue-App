@@ -3,9 +3,11 @@ import Foundation
 // Familien-Baustein „Verkaufen" (aus der Pilot-App Wiederwert übernommen): Modell und Logik für Apps, die Dinge
 // bewerten und bis zum Verkauf begleiten (Kleidung, Karten, Fundstücke, Möbel). Kein Aussehen: Jede App baut
 // ihre eigenen Ansichten darauf. Alles bleibt auf dem iPhone.
+// Die Namen sind bewusst andere als in Wiederwert (dort `SaleStage`, `ListingPlatform`, …): Gleiche Namen in App und
+// Kern machen die Tests der App mehrdeutig, weil sie beide Module einbinden.
 
 /// Wie weit der Verkauf eines Stücks ist.
-public enum SaleStage: Int, CaseIterable, Comparable, Codable, Sendable {
+public enum SaleStep: Int, CaseIterable, Comparable, Codable, Sendable {
     /// Bewertet, Preis noch nicht festgelegt.
     case valued = 0
     /// Preis festgelegt, Inserat noch nicht online.
@@ -17,13 +19,13 @@ public enum SaleStage: Int, CaseIterable, Comparable, Codable, Sendable {
     /// Verschickt bzw. übergeben: abgeschlossen.
     case done = 4
 
-    public static func < (lhs: SaleStage, rhs: SaleStage) -> Bool { lhs.rawValue < rhs.rawValue }
+    public static func < (lhs: SaleStep, rhs: SaleStep) -> Bool { lhs.rawValue < rhs.rawValue }
 
     public var isSold: Bool { self >= .sold }
 }
 
 /// Woher der Inseratspreis kommt.
-public enum PriceOrigin: String, Codable, CaseIterable, Sendable {
+public enum AskingPriceOrigin: String, Codable, CaseIterable, Sendable {
     /// Vom Verkäufer eingetippt.
     case own
     /// Aus einer groben Orientierung übernommen: bleibt überall als ungefähr gekennzeichnet (Messlatte Nr. 37).
@@ -41,10 +43,10 @@ public enum PriceOrigin: String, Codable, CaseIterable, Sendable {
 /// Was der Kern von einem Stück wissen muss. Die App behält ihr eigenes Modell (z. B. SwiftData) und erfüllt nur dieses Protokoll.
 public protocol SellableItem {
     var createdAt: Date { get }
-    var stage: SaleStage { get }
+    var stage: SaleStep { get }
     /// Preis, zu dem das Stück inseriert wird (0 = noch keiner).
     var askingPrice: Double { get }
-    /// Herkunft des Inseratspreises als Text (`PriceOrigin`); leer gilt als selbst eingetippt.
+    /// Herkunft des Inseratspreises als Text (`AskingPriceOrigin`); leer gilt als selbst eingetippt.
     var priceOrigin: String { get }
     var listedAt: Date? { get }
     var soldAt: Date? { get }
@@ -54,16 +56,16 @@ public protocol SellableItem {
 }
 
 public extension SellableItem {
-    var origin: PriceOrigin { PriceOrigin(rawValue: priceOrigin) ?? .own }
+    var origin: AskingPriceOrigin { AskingPriceOrigin(rawValue: priceOrigin) ?? .own }
     /// `true`, wenn der Verkäufer den Preis selbst gesetzt oder bestätigt hat.
     var hasConfirmedPrice: Bool { askingPrice > 0 && origin.isConfirmed }
-    var stackStatus: StackStatus { SaleStack.status(stage: stage, listingReadyAt: listingReadyAt) }
+    var stackStatus: SaleStackStatus { SaleStack.status(stage: stage, listingReadyAt: listingReadyAt) }
 }
 
 // MARK: Stapel (mehrere Stücke nacheinander, je Stück Angaben bestätigen, Inserate mit Stand)
 
 /// Stand eines Stücks im Stapel.
-public enum StackStatus: Int, CaseIterable, Identifiable, Sendable {
+public enum SaleStackStatus: Int, CaseIterable, Identifiable, Sendable {
     /// Bewertet, Angaben noch nicht bestätigt.
     case toCheck
     /// Angaben bestätigt, Inserat kopiert, noch nicht online.
@@ -94,29 +96,29 @@ public enum StackStatus: Int, CaseIterable, Identifiable, Sendable {
     }
 }
 
-public struct StackGroup<Item>: Identifiable {
-    public var status: StackStatus
+public struct SaleStackGroup<Item>: Identifiable {
+    public var status: SaleStackStatus
     public var items: [Item]
     public var id: Int { status.rawValue }
 
-    public init(status: StackStatus, items: [Item]) {
+    public init(status: SaleStackStatus, items: [Item]) {
         self.status = status
         self.items = items
     }
 }
 
 public enum SaleStack {
-    public static func status(stage: SaleStage, listingReadyAt: Date?) -> StackStatus {
+    public static func status(stage: SaleStep, listingReadyAt: Date?) -> SaleStackStatus {
         if stage.isSold { return .sold }
         if stage == .listed { return .online }
         return listingReadyAt == nil ? .toCheck : .ready
     }
 
     /// Stücke je Stand, neueste zuerst innerhalb eines Stands. Leere Stände fehlen.
-    public static func groups<Item: SellableItem>(_ items: [Item]) -> [StackGroup<Item>] {
-        StackStatus.allCases.compactMap { status in
+    public static func groups<Item: SellableItem>(_ items: [Item]) -> [SaleStackGroup<Item>] {
+        SaleStackStatus.allCases.compactMap { status in
             let group = items.filter { $0.stackStatus == status }.sorted { $0.createdAt > $1.createdAt }
-            return group.isEmpty ? nil : StackGroup(status: status, items: group)
+            return group.isEmpty ? nil : SaleStackGroup(status: status, items: group)
         }
     }
 
@@ -125,7 +127,7 @@ public enum SaleStack {
 
     /// Vorschlag zum Preissenken, wenn ein Stück seit mindestens 14 Tagen online ist: 15 % weniger, glatt gerundet,
     /// nie unter `floorPrice` (z. B. dem schnellen Preis). `nil`, wenn kein Vorschlag sinnvoll ist.
-    public static func staleSuggestion(stage: SaleStage, listedAt: Date?, askingPrice: Double, floorPrice: Double,
+    public static func staleSuggestion(stage: SaleStep, listedAt: Date?, askingPrice: Double, floorPrice: Double,
                                        now: Date = CoreClock.now, calendar: Calendar = .current) -> Double? {
         guard stage == .listed, let listedAt, askingPrice > 0,
               let days = calendar.dateComponents([.day], from: listedAt, to: now).day, days >= staleDays else { return nil }
@@ -155,7 +157,7 @@ public enum SalePrice {
 // MARK: Übergabe an Plattformen
 
 /// Plattform, für die ein Inserat zugeschnitten und an die es übergeben wird.
-public enum ListingPlatform: String, CaseIterable, Identifiable, Codable, Sendable {
+public enum SalePlatform: String, CaseIterable, Identifiable, Codable, Sendable {
     case vinted, kleinanzeigen, ebay
 
     public var id: String { rawValue }
@@ -193,13 +195,13 @@ public enum ListingPlatform: String, CaseIterable, Identifiable, Codable, Sendab
     public var usesHashtags: Bool { self == .vinted }
 
     /// Vorausgewählte Plattform: die zuletzt genutzte, sonst die Empfehlung der Auswertung, sonst `fallback`.
-    public static func preselected(lastUsed: String, recommended: String, fallback: ListingPlatform = .vinted) -> ListingPlatform {
-        ListingPlatform(rawValue: lastUsed) ?? ListingPlatform(rawValue: recommended) ?? fallback
+    public static func preselected(lastUsed: String, recommended: String, fallback: SalePlatform = .vinted) -> SalePlatform {
+        SalePlatform(rawValue: lastUsed) ?? SalePlatform(rawValue: recommended) ?? fallback
     }
 }
 
 /// Eine Angabe, die der Verkäufer vor dem Kopieren bestätigt.
-public struct CheckedFact: Identifiable, Hashable, Sendable {
+public struct ListingFact: Identifiable, Hashable, Sendable {
     public var id: String
     public var label: String
     public var value: String
@@ -214,7 +216,7 @@ public struct CheckedFact: Identifiable, Hashable, Sendable {
     }
 }
 
-public enum ListingText {
+public enum ListingRules {
     /// Regel der Familie: Eine Angabe kommt nur mit Fundstelle ins Inserat. Leerer Wert oder eine Fundstelle, die
     /// die KI leer gelassen hat („nicht erkennbar"), heißt nicht belegt. Ältere Antworten ganz ohne Fundstelle
     /// (`evidence == nil`) gelten als belegt.
@@ -242,7 +244,7 @@ public enum ListingText {
     /// Titel und Text mit den eigenen Änderungen des Verkäufers (je Plattform gespeichert unter
     /// „<plattform>.title" und „<plattform>.text"), sonst der Entwurf.
     public static func applying(_ edits: [String: String], to listing: (title: String, text: String),
-                                platform: ListingPlatform) -> (title: String, text: String) {
+                                platform: SalePlatform) -> (title: String, text: String) {
         (edits["\(platform.rawValue).title"] ?? listing.title, edits["\(platform.rawValue).text"] ?? listing.text)
     }
 
@@ -253,7 +255,7 @@ public enum ListingText {
 
 // MARK: Verlauf und Rückblick
 
-public struct WeekReview: Equatable, Sendable {
+public struct SaleWeek: Equatable, Sendable {
     public var added = 0
     public var listed = 0
     public var sold = 0
@@ -262,7 +264,7 @@ public struct WeekReview: Equatable, Sendable {
     public init() {}
 }
 
-public struct MonthEarning: Identifiable, Equatable, Sendable {
+public struct SaleMonth: Identifiable, Equatable, Sendable {
     public var id: Date { month }
     public let month: Date
     public let earned: Double
@@ -271,9 +273,9 @@ public struct MonthEarning: Identifiable, Equatable, Sendable {
 
 public enum SalesReview {
     /// Was in den letzten 7 Tagen passiert ist.
-    public static func week<Item: SellableItem>(_ items: [Item], now: Date = CoreClock.now) -> WeekReview {
+    public static func week<Item: SellableItem>(_ items: [Item], now: Date = CoreClock.now) -> SaleWeek {
         let start = now.addingTimeInterval(-7 * 24 * 3600)
-        var review = WeekReview()
+        var review = SaleWeek()
         for item in items {
             if item.createdAt >= start { review.added += 1 }
             if let listed = item.listedAt, listed >= start { review.listed += 1 }
@@ -284,14 +286,14 @@ public enum SalesReview {
 
     /// Einnahmen je Monat, die letzten `months` Monate inklusive des laufenden, älteste zuerst.
     public static func monthly<Item: SellableItem>(_ items: [Item], months: Int = 6, now: Date = CoreClock.now,
-                                                   calendar: Calendar = .current) -> [MonthEarning] {
+                                                   calendar: Calendar = .current) -> [SaleMonth] {
         guard let current = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) else { return [] }
         let sales = items.compactMap { item in item.soldAt.map { (date: $0, price: item.soldPrice) } }
-        return (0..<months).reversed().compactMap { back -> MonthEarning? in
+        return (0..<months).reversed().compactMap { back -> SaleMonth? in
             guard let start = calendar.date(byAdding: .month, value: -back, to: current),
                   let end = calendar.date(byAdding: .month, value: 1, to: start) else { return nil }
             let inMonth = sales.filter { $0.date >= start && $0.date < end }
-            return MonthEarning(month: start, earned: inMonth.reduce(0) { $0 + $1.price }, sold: inMonth.count)
+            return SaleMonth(month: start, earned: inMonth.reduce(0) { $0 + $1.price }, sold: inMonth.count)
         }
     }
 

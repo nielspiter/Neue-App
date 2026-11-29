@@ -480,7 +480,7 @@ final class ResultStateTests: XCTestCase {
 final class SaleFlowTests: XCTestCase {
     struct Piece: SellableItem {
         var createdAt = Date(timeIntervalSince1970: 0)
-        var stage: SaleStage = .valued
+        var stage: SaleStep = .valued
         var askingPrice: Double = 0
         var priceOrigin = ""
         var listedAt: Date?
@@ -511,7 +511,7 @@ final class SaleFlowTests: XCTestCase {
         XCTAssertTrue(Piece(askingPrice: 20, priceOrigin: "").hasConfirmedPrice)
         XCTAssertTrue(Piece(askingPrice: 20, priceOrigin: "lastSale").hasConfirmedPrice)
         XCTAssertFalse(Piece(askingPrice: 0, priceOrigin: "own").hasConfirmedPrice)
-        XCTAssertEqual(PriceOrigin.orientation.resultState, .open)
+        XCTAssertEqual(AskingPriceOrigin.orientation.resultState, .open)
         XCTAssertNil(SalePrice.text(0, confirmed: true))
         let sure = SalePrice.text(20, confirmed: true)
         let rough = SalePrice.text(20, confirmed: false)
@@ -535,17 +535,17 @@ final class SaleFlowTests: XCTestCase {
     }
 
     func testListingTextRules() {
-        XCTAssertTrue(ListingText.isBacked("Levi's", evidence: "Etikett innen"))
-        XCTAssertTrue(ListingText.isBacked("Levi's", evidence: nil))
-        XCTAssertFalse(ListingText.isBacked("Levi's", evidence: "  "))
-        XCTAssertFalse(ListingText.isBacked(" ", evidence: "Etikett"))
-        XCTAssertEqual(ListingText.shorten("Blaue Jeans von Levis in sehr gutem Zustand", to: 20), "Blaue Jeans von")
-        XCTAssertEqual(ListingText.shorten("kurz", to: 20), "kurz")
-        XCTAssertEqual(ListingText.hashtags(["levis", "blue jeans"]), "#levis #bluejeans")
-        XCTAssertEqual(ListingPlatform.preselected(lastUsed: "", recommended: "ebay"), .ebay)
-        XCTAssertEqual(ListingPlatform.preselected(lastUsed: "kleinanzeigen", recommended: "ebay"), .kleinanzeigen)
-        XCTAssertEqual(ListingPlatform.preselected(lastUsed: "", recommended: "?"), .vinted)
-        let edited = ListingText.applying(["ebay.title": "Neu"], to: (title: "Alt", text: "Text"), platform: .ebay)
+        XCTAssertTrue(ListingRules.isBacked("Levi's", evidence: "Etikett innen"))
+        XCTAssertTrue(ListingRules.isBacked("Levi's", evidence: nil))
+        XCTAssertFalse(ListingRules.isBacked("Levi's", evidence: "  "))
+        XCTAssertFalse(ListingRules.isBacked(" ", evidence: "Etikett"))
+        XCTAssertEqual(ListingRules.shorten("Blaue Jeans von Levis in sehr gutem Zustand", to: 20), "Blaue Jeans von")
+        XCTAssertEqual(ListingRules.shorten("kurz", to: 20), "kurz")
+        XCTAssertEqual(ListingRules.hashtags(["levis", "blue jeans"]), "#levis #bluejeans")
+        XCTAssertEqual(SalePlatform.preselected(lastUsed: "", recommended: "ebay"), .ebay)
+        XCTAssertEqual(SalePlatform.preselected(lastUsed: "kleinanzeigen", recommended: "ebay"), .kleinanzeigen)
+        XCTAssertEqual(SalePlatform.preselected(lastUsed: "", recommended: "?"), .vinted)
+        let edited = ListingRules.applying(["ebay.title": "Neu"], to: (title: "Alt", text: "Text"), platform: .ebay)
         XCTAssertEqual(edited.title, "Neu")
         XCTAssertEqual(edited.text, "Text")
     }
