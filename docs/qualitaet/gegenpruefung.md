@@ -148,6 +148,8 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | GainPlate (neuntes Nachsehen, `d9c6691e`, **Fassung 3.2**) | keine | **89,0** (vorher 88,0); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | A17 durch Abfang-Test erfüllt (Muster für alle Apps); Mitschnitt am iPhone, Freigabetest, Rechtsfrage offen |
 | Ketoblick (zweites Nachsehen, `c1e960eb`, **Fassung 3.2**) | keine | **81,5** (vorher 80,5); Produkt 30 von 34, Genauigkeit 4 von 8 | ja | ja | A17 durch Abfang-Test erfüllt; kein Freigabe-Lauf; größte Schrift; Rechtsprüfung |
 | GainPlate (zehntes Nachsehen, `aa15c1e1`, **Fassung 3.2**) | keine | **90,2** (vorher 89,0); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Foto-Vergleich ohne Bild; Widget und Health erst am Gerät; nicht einreichbar |
+| Wandklar (Nachsehen, `90a77a06`, **Fassung 3.2**) | keine | **74,5** (vorher 70,1); Produkt 28 von 34, Genauigkeit 3 von 8 | ja (2 alt) | ja | letzter Lauf 3 von 8 mit Sperrfehler; Beispielbilder widersprechen dem Urteil „Wird kleiner“; Rechtsprüfung Mängelanzeige |
+| Rotstift (zweites Nachsehen, `90a77a06`, **Fassung 3.2**) | keine | **89,3** (vorher 88,3); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | A17 erfüllt; Gerätetest Schwärzen, Rechtsfrage Kinderdaten, Freigabetest offen |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 

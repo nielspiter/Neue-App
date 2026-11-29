@@ -133,6 +133,12 @@ Ergebnis: 7 belegt, 3 teilweise.
 
 **Weiter offen:** Übungsblatt mit wenigen Aufgaben statt zehn; A16; Schwärzen und Senden am echten Gerät; deutsche Handschrift mit dem Testmodell; Rechtsfrage Kinderdaten; Freigabetest mit dem Veröffentlichungs-Modell.
 
+### Zweites Nachsehen zur siebten Prüfung (2026-11-29, 23:00 UTC, Sammelzweig `90a77a06`): A17
+
+**Geprüfte Punktzahl (F3.2): 89,3 von 100** (vorher 88,3) · Teil A 34,3 (36 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 37,5 (30 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**A17 ist erfüllt:** `Tests/DataSheetTests.swift` lässt bei Korrektur und Nachfrage nur Beschreibung, Frage, Rolle und Klassenstufe zu. Vorbehalt ohne Abzug: Der Test prüft die Felder, nicht den Bildinhalt. Ob das Schwärzen am echten Gerät hält, bleibt der Gerätetest.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
