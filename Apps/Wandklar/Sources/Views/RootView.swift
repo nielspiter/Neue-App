@@ -38,7 +38,12 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             if UserDefaults.standard.bool(forKey: "openSpot") {
                 let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-                openSpot = all.max { $0.checks.count < $1.checks.count }
+                // `-openSpotRoom bathroom`: diese Stelle statt der mit den meisten Fotos öffnen.
+                if let room = UserDefaults.standard.string(forKey: "openSpotRoom"), let match = all.first(where: { $0.roomRaw == room }) {
+                    openSpot = match
+                } else {
+                    openSpot = all.max { $0.checks.count < $1.checks.count }
+                }
             }
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: { scanTarget = nil }) {
@@ -123,27 +128,29 @@ enum ScreenshotSupport {
         corner.nextCheckAt = daysAgo(0)
         context.insert(corner)
         // Fotos im Wochenabstand, das nächste ist heute fällig (sieben Tage nach dem letzten).
-        for (index, (days, area)) in [(21, 900.0), (14, 820.0), (7, 560.0)].enumerated() {
+        for (days, area) in [(21, 900.0), (14, 820.0), (7, 560.0)] {
             var analysis = demo
             analysis.areaCm2 = area
-            let photo = DemoPhoto.data(index == 2 ? ["demo-schimmel-ecke-2", "demo-scan"] : ["demo-scan"])
-                ?? DemoArt.wall(stain: area, seed: 1)
+            let photo = DemoPhoto.data(["demo-scan"]) ?? DemoArt.wall(stain: area, seed: 1)
             let check = SpotCheck(analysis: analysis, photo: photo, date: daysAgo(days))
             context.insert(check)
             check.spot = corner
         }
 
-        // 2. Bad-Fuge: ein Foto, Nachkontrolle fällig.
+        // 2. Bad-Fuge: zwei Fotos im Wochenabstand (weit und nah), Nachkontrolle fällig.
         let joint = Spot(room: .bathroom, label: T("demo.spot2"), kind: .mold)
-        joint.createdAt = daysAgo(7)
+        joint.createdAt = daysAgo(14)
         joint.nextCheckAt = daysAgo(0)
         context.insert(joint)
-        var jointAnalysis = demo
-        jointAnalysis.finding.title = T("demo.spot2.title")
-        jointAnalysis.areaCm2 = 120
-        let jointCheck = SpotCheck(analysis: jointAnalysis, photo: DemoPhoto.data(["demo-schimmel-fuge"]) ?? DemoArt.wall(stain: 120, seed: 2, tiles: true), date: daysAgo(7))
-        context.insert(jointCheck)
-        jointCheck.spot = joint
+        for (days, area, name) in [(14, 130.0, "demo-schimmel-fuge"), (7, 120.0, "demo-schimmel-fuge-vergleich")] {
+            var jointAnalysis = demo
+            jointAnalysis.finding.title = T("demo.spot2.title")
+            jointAnalysis.areaCm2 = area
+            let photo = DemoPhoto.data([name]) ?? DemoArt.wall(stain: area, seed: 2, tiles: true)
+            let jointCheck = SpotCheck(analysis: jointAnalysis, photo: photo, date: daysAgo(days))
+            context.insert(jointCheck)
+            jointCheck.spot = joint
+        }
 
         // 3. Alter Wasserfleck im Flur: erledigt.
         let ceiling = Spot(room: .hallway, label: T("demo.spot3"), kind: .waterDamage)
