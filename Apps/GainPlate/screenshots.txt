@@ -4,6 +4,7 @@
 3-start -shotStage 2 -seedDemo YES
 3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+3c-ohne-foto -shotStage 2 -seedDemo YES -showQuickAdd YES
 4-verlauf -shotStage 2 -seedDemo YES -startTab diary
 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
 6-profil -shotStage 2 -seedDemo YES -startTab profile
