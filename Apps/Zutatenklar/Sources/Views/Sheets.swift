@@ -227,3 +227,98 @@ struct ReportSheet: View {
         }
     }
 }
+
+/// Rückfrage zu einer Zutat (Messlatte Nr. 32): Vorschläge oder eigene Frage, Antwort ohne Foto.
+/// Übertragen werden nur Frage und Zusammenfassung der Zutat, nie das Profil. Die Einstufung bleibt unverändert.
+struct AskIngredientSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
+    @Environment(CoreServices.self) private var core
+    let result: IngredientResult
+    let reading: LabelReading
+    let onKnowMore: () -> Void
+
+    @State private var question = ""
+    @State private var asked = ""
+    @State private var answer: IngredientAnswer?
+    @State private var loading = false
+    @State private var failed = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text(result.displayName).font(theme.font(.headline, weight: .semibold))
+                    ForEach(IngredientQuestion.suggestions(for: result.ingredient), id: \.self) { suggestion in
+                        Button {
+                            Task { await ask(suggestion) }
+                        } label: {
+                            Label(suggestion, systemImage: "questionmark.bubble")
+                        }
+                        .disabled(loading)
+                    }
+                } footer: {
+                    Text(T("followup.privacy"))
+                }
+                Section {
+                    TextField(T("followup.placeholder"), text: $question, axis: .vertical)
+                        .lineLimit(1...4)
+                        .submitLabel(.send)
+                        .onSubmit { Task { await ask(question) } }
+                    Button(T("followup.send")) { Task { await ask(question) } }
+                        .disabled(loading || question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+                if loading {
+                    Section { HStack { ProgressView(); Text(T("followup.loading")).foregroundStyle(.secondary) } }
+                }
+                if failed {
+                    Section { Text(T("followup.error")).foregroundStyle(.secondary) }
+                }
+                if let answer {
+                    Section {
+                        Text(asked).font(theme.font(.subheadline, weight: .semibold))
+                        Text(answer.answer).font(theme.font(.body)).textSelection(.enabled)
+                        if answer.needs == .maker {
+                            Label(T("followup.needs.maker"), systemImage: "envelope").font(theme.font(.footnote))
+                        } else if answer.needs == .photo {
+                            Label(T("followup.needs.photo"), systemImage: "camera").font(theme.font(.footnote))
+                        }
+                        Button(T("result.knowmore")) {
+                            dismiss()
+                            onKnowMore()
+                        }
+                    } header: {
+                        Text(T("followup.answer"))
+                    } footer: {
+                        Text(T("followup.footer"))
+                    }
+                }
+            }
+            .navigationTitle(T("followup.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+            }
+        }
+    }
+
+    private func ask(_ text: String) async {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !loading else { return }
+        loading = true
+        failed = false
+        defer { loading = false }
+        do {
+            let reply = try await core.analysis.followUp(
+                IngredientAnswer.self, question: trimmed,
+                previousResult: IngredientQuestion.summary(for: result.ingredient, reading: reading),
+                recipeID: IngredientQuestion.recipeID
+            )
+            asked = trimmed
+            answer = reply
+            question = ""
+        } catch {
+            failed = true
+        }
+    }
+}
