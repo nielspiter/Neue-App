@@ -101,7 +101,7 @@ gesammelt: mindestens 7 Tipper plus Tippen. Gemerkt wird: Alter, Interessen, Vor
 | Naturblick | Verwechslungsart | teilweise: nur wenn unsicher („oder vielleicht …“) |
 | Seek | Erkennen schon im Kamerabild mit Näherkommen | fehlt; großer Umbau, wartet auf den Familien-Baustein (Champion Fangbuch) |
 | Seek | Kamera als großer Mittelknopf, kein doppelter Knopf | gebaut Runde 4 (Leiste „dock“, Startseite ohne zweiten Knopf) |
-| alle | Beispiel-Einträge mit echten Fotos (Bildschirmfotos) | fehlt: braucht frei nutzbare Fotos (Käfer, Bagger, Pusteblume …); vom Arbeitsrechner nicht ladbar |
+| alle | Beispiel-Einträge mit echten Fotos (Bildschirmfotos) | teilweise: Marienkäfer und Pusteblume gemeinfrei (Test-Strang, Lizenzen in Resources/DemoPhotos); Bagger folgt |
 | Naturblick | Vogelstimmen | weggelassen: Mikrofon bei Kinder-App ausgeschlossen |
 
 **Familie (Zustimmung des Inhabers 28.11., 23:30):** Entdeckerfuchs gehört zur Familie mit Champion Fangbuch. Bis der

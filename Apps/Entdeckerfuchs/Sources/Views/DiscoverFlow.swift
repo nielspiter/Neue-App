@@ -80,7 +80,7 @@ struct DiscoverFlow: View {
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: phase)
         .onAppear {
             if isScreenshot, case .intro = phase {
-                send(ImagePrep.placeholder(color: UIColor(theme.accentSecondary)))
+                send(DemoPhotos.image("demo-kaefer") ?? ImagePrep.placeholder(color: UIColor(theme.accentSecondary)))
             }
         }
         .onDisappear { task?.cancel() }

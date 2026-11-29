@@ -121,16 +121,28 @@ enum ScreenshotSupport {
             analysis.traits = sample.2
             analysis.subjectKind = sample.1 == .animals ? "animal" : sample.1 == .plants ? "plant" : "thing"
             analysis.parentTip = T("seed.tip.\(sample.1.rawValue)")
-            let find = Find(analysis: analysis, photo: nil)
+            // Echte, gemeinfreie Fotos, wo vorhanden (Resources/DemoPhotos, Lizenzen dort); sonst Sticker.
+            let find = Find(analysis: analysis, photo: sample.1 == .plants ? DemoPhotos.jpeg("demo-pusteblume") : nil)
             find.date = Calendar.current.date(byAdding: .day, value: -sample.3, to: .now) ?? .now
             find.quizAsked = 3
             find.quizCorrect = sample.3 % 2 == 0 ? 3 : 2
             context.insert(find)
         }
         // Der Demo-Fund selbst (Marienkäfer).
-        context.insert(Find(analysis: demo, photo: nil))
+        context.insert(Find(analysis: demo, photo: DemoPhotos.jpeg("demo-kaefer")))
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
+    }
+}
+
+/// Gemeinfreie Beispielfotos, nur für Bildschirmfotos und Demo (Herkunft: Resources/DemoPhotos/LIZENZEN.md).
+enum DemoPhotos {
+    static func image(_ name: String) -> UIImage? {
+        Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
+    }
+
+    static func jpeg(_ name: String) -> Data? {
+        image(name).flatMap { ImagePrep.thumbnailJPEG($0) }
     }
 }
