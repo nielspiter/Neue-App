@@ -321,7 +321,11 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertFalse(single.contains(T("product.fits")))
         XCTAssertTrue(single.contains(T("note.partial")))
         // A12: Das Schild in Regal und Einkaufsliste sagt nie pauschal „passt“, sondern nur, dass nichts Fragliches gefunden wurde.
-        XCTAssertNotEqual(CheckStatus.fits.word, T("verdict.fits"))
+        // Und kein Wort für den günstigen Fall sagt pauschal „passt“ (Ergebnis, Lexikon, „damals …“, Export).
+        for word in [CheckStatus.fits.word, Verdict.fits.word] {
+            XCTAssertFalse(["passt", "fits"].contains(word.lowercased()), word)
+        }
+        XCTAssertFalse(ShelfExport.text([Check(reading: full, photo: nil)], profile: halal).lowercased().contains("· passt ·"))
         // Einkaufsliste: derselbe Zustand.
         check.onList = true
         let shopping = ShelfExport.shoppingList([check], profile: halal)
