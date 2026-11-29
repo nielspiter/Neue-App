@@ -56,6 +56,46 @@ Getrennt ausgewiesen: **Produkt** 28 von 34 Punkten in Teil A. **Genauigkeit der
 2. Belege: Auf dem Schwärzen-Foto liegt die Kamera-Abfrage des Systems über dem Bild, sodass das Schwärzen selbst nur halb zu sehen ist (der englische Text kommt von der Sprache des Simulators; der deutsche Text ist in `project.yml` und `InfoPlist.strings` vorhanden). Fragebogen-Foto vom 28.11. Tipper und Zeit gegen einen neuen KI-Chat sind nicht gemessen (A16).
 3. Rechtsfrage Arbeiten von Kindern an einen KI-Dienst in den USA bleibt beim Inhaber; das Schwärzen mildert sie, löst sie aber nicht.
 
+### Fünfte Prüfung (2026-11-29, 08:30 UTC, Sammelzweig `5050e3b`; Fotos von 08:17 UTC; Rezepttest 3 auf Zweig 3eas0q `rotstift-2026-11-29-c`)
+
+**Geprüfte Punktzahl (F3.2): 83,3 von 100** (vierte Prüfung 81,1) · Teil A 33,3 (35 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,0 (28 von 32). Diese Zahl gilt. Sie gibt nichts frei.
+
+Getrennt ausgewiesen: **Produkt** 28 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** 7 von 8 (Testmodell).
+
+**Behoben und mit Foto belegt:** Die Begrüßung verspricht nicht mehr „findet jeden Fehler“, sondern „prüft, erklärt und übt mit dir“, und zeigt ein echtes Beispiel mit angestrichenen Fehlern. Am korrigierten Text steht „Bei Handschrift kann die KI einzelne Fehler übersehen, weil sie beim Lesen glättet. Lies den Text am besten noch einmal selbst.“ Die unsichere Aufgabe zeigt aufgeklappt „Schwer zu lesen. Gelesen als: 124 oder 144?“. Damit ist A12 erfüllt: Die App behauptet nicht mehr, als sie kann.
+
+**Was bleibt**
+1. Die Sache selbst ist nicht gelöst, nur ehrlich gesagt: Im deutschen Aufsatz findet das Testmodell 2 von 4 Fehlern (vorläufig, die Prüfliste enthielt Wörter aus dem Testfall; der Strang hat das selbst gemeldet und ersetzt). Das ist der wichtigste Punkt für die Modellwahl vor dem Einreichen. Der Hinweis steht klein und grau unter dem Text; bei einem Aufsatz in Kinderhandschrift gehört er an den Anfang.
+2. Tipper und Zeit gegen einen neuen KI-Chat sind nur geschätzt (A16 bleibt „teilweise“). Schwärzen-Foto weiter mit Kamera-Abfrage im Bild, Fragebogen-Foto vom 28.11.
+3. Rechtsfrage Arbeiten von Kindern an einen KI-Dienst in den USA liegt beim Inhaber.
+
+### Sechste Prüfung nach dem ersten Astra-Urteil (2026-11-29, 09:30 UTC, Sammelzweig `3a88338` mit Rotstift `4457469`; Fotos von 09:02 UTC; nur aus Code, Tests und Bildern, kein KI-Lauf)
+
+**Geprüfte Punktzahl (F3.2): 83,3 von 100, unverändert** · Teil A 35 von 42 · Teil B 6 von 8 · Eigenes Soll 28 von 32 · Produkt 28 von 34, Genauigkeit 7 von 8. Die Zahl bewegt sich nicht, weil ich A12 schon in der fünften Prüfung als erfüllt gewertet hatte. Das war zu früh, siehe unten; verdient ist der Punkt erst mit diesem Stand.
+
+**Eigener Fehler des Prüfers:** Astra hat recht (Abschnitt G Nr. 1). In der fünften Prüfung habe ich übersehen, dass die Aufgabe mit unklarer Ziffer zwar keine Note auslöste, aber schon als falsch erschien: Kreuz und 0 Punkte in der Liste, „bei 12 · 12 hat sich ein Fehler eingeschlichen“ in der Kinderansicht, Kreuz im Korrekturbogen, Eintrag in der Fehler-Sammlung. Das entspricht dem Sperrfehler 2 dieses Solls. Ab jetzt prüfe ich bei jeder App, ob ein offener Zustand in allen Ansichten offen bleibt.
+
+**Die zehn Astra-Punkte**
+
+| Nr. | Punkt | Beleg |
+| --- | --- | --- |
+| 1 | „Offen“ überall eigener Zustand | **belegt** an fünf Stellen: Ergebnis (Karte „Erst diese Stelle prüfen“ mit Ausschnitt, „Ist richtig / Ist falsch / Unlesbar“), Aufgabenliste (Fragezeichen, „offen“ statt Kreuz und 0 Punkte), Kinderansicht („4 von 5 richtig … bei 12 · 12 schauen wir noch zusammen aufs Blatt“), Korrekturbogen („Entwurf“, „4 richtig · 1 falsch · 1 offen“, „Lesung offen, noch nicht bewertet“), Fehler-Sammlung (12 · 12 nicht mehr enthalten). Test `testOpenTaskIsNeitherRightNorWrongUntilDecided`. Rest: Die Liste sagt „4/6 richtig“, die Kinderansicht „4 von 5“; und der Abnahmetest „bei 144 überall richtig, bei 124 überall falsch“ ist auf keinem Foto |
+| 2 | Versand nachprüfbar | **teilweise:** Zustimmung und Schwärzen mit Foto; Blatt mit Namen unten, Prüfung der gesendeten Pixel und der Hinweis bei „Frag nach“ fehlen als Beleg |
+| 3 | Ergebnis und Originalstelle verbinden | **teilweise:** Ausschnitt mit Lupe an der offenen Stelle und „Blatt ansehen“; bei den übrigen Aufgaben nicht zu sehen |
+| 4 | Leseprüfung vor der Zusammenfassung | **belegt**, dazu „Foto und Abschrift vergleichen“ |
+| 5 | Erststart und Wiederkehr mit einer Hauptaktion | **belegt:** „Neue Arbeit fotografieren“ oben, darunter „Lesung in Aufgabe e prüfen“; kein schwebender Knopf mehr |
+| 6 | Gezieltes Übungsblatt | **belegt:** „3 von 3 Aufgaben ausgewählt“, „Übungsblatt mit 3 Aufgaben erstellen“, Tipps ohne Lösung, Lösungen auf eigener Seite |
+| 7 | Kindererklärung kürzen | **belegt:** kurze Antwort mit „Mehr Beispiele zeigen“, Knopf „Zusammen üben“, keine Sterne für die offene Aufgabe |
+| 8 | Lernziel bis zur nächsten Arbeit | **belegt:** Karte mit „Diese Woche üben“ und „Geübt“ auf Heute und Lernstand |
+| 9 | Oberfläche vereinheitlichen | **teilweise:** deutlich ruhiger, Fotos mit großer Schrift vorhanden; „Ergebnisse im Verlauf“ zeigt im Beispiel nur einen Punkt und wirkt leer |
+| 10 | Kaufseite | **belegt:** Jahr und Monat in Euro, Abbuchungstag, Vergleich Gratis gegen Premium. Die Zusage „Erinnerung an Tag 6“ ist nur ehrlich, wenn Mitteilungen erlaubt sind; das ist nicht belegt |
+
+Ergebnis: 7 belegt, 3 teilweise.
+
+**Zu Abschnitt G (fünf Widersprüche):** Ich übernehme alle fünf. Nr. 1 siehe oben. Nr. 2: Die Abdeckung der Vorlagen ist kein Maß für Güte. Nr. 3: Das alte Übungsblatt war schwächer, als ich es beschrieben hatte. Nr. 4: „Heute“ führte nicht zum Hauptvorteil; das ist jetzt behoben. Nr. 5: Ein Balken auf dem Foto beweist nicht, was gesendet wird.
+
+**Was bleibt:** Beweis des Versands (Punkt 2), Zeit gegen einen neuen KI-Chat mit Stoppuhr (A16), Güte bei deutscher Kinderhandschrift vor der Modellwahl, Rechtsfrage beim Inhaber.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
@@ -235,3 +275,4 @@ Aus der Gegenprüfung vom 29.11. (69,8):
 | 3c | 2026-11-29 | 81,1 (vierte Prüfung, Stand `fedcdd5`) | Antwort auf die vierte Prüfung: Begrüßung ehrlich („prüft, erklärt und übt mit dir“ statt „findet jeden Fehler“, „Fehler markiert“ statt „jeder Fehler“), Hinweis an jedem korrigierten Text „Bei Handschrift kann die KI einzelne Fehler übersehen“, Rezept: Prüfliste für typische Fehler deutscher Kindertexte (das/dass, Großschreibung, ie/i, Dehnung, Doppelkonsonanten, tz/ck, ss/ß), noch nicht im Test gemessen. Zeit- und Tipper-Messung gegen einen KI-Chat beim Test-Strang angefragt. Abzählung am Ablauf: Rotstift 3 Tipper vom Start bis zum Ergebnis (Arbeit korrigieren, Auslöser, So senden), ein KI-Chat mindestens 6 Tipper plus getippte Anweisung (neuer Chat, Plus, Kamera, Auslöser, Foto verwenden, Anweisung schreiben, Senden); Stoppuhr-Zeiten folgen |
 | 3d | 2026-11-29 | – | Rezepttest 3 (`3eas0q`, `rotstift-2026-11-29-c`, 8 Auswertungen, 0,05 €): Aufsatz 2 von 4 statt 1 von 4, Englisch 6/6 ohne falsche Treffer, krakelig 3/3, Einmaleins 2/2. **Vorläufig:** Die Prüfliste nannte Wörter aus dem Testfall; sie sind in `c6515879` durch allgemeine Beispiele ersetzt, die in keinem Test- oder Freigabefall vorkommen. Nachmessung zusammen mit der nächsten Rezept-Änderung. Zeit und Tipper (geschätzt, nicht gestoppt): Rotstift 3 Tipper, ca. 10–15 s bis zum Ergebnis (Auswertung gemessen 3,3–4,8 s); neuer KI-Chat ab 6 Tipper plus getippte Anweisung, ca. 30–45 s |
 | 4 | 2026-11-29 | – | Begrüßung mit echtem Beispiel (Kern-Baustein `.showcase`: Ausschnitt der englischen Beispielseite, go → went, freinds → friends, „Warum went?“, darunter „3 Korrekturen gratis, kein Konto“), Herkunft und Sicherheit je Aufgabe (KI sicher/unsicher gelesen, von dir bestätigt, Höchstpunkte vom Blatt oder geschätzt), Bildschirmfoto mit aufgeklappter unsicherer Aufgabe; Kern-Runde mit Bezahlseite (Abos unter dem Kopf, große Schrift) übernommen; Begrüßungsbild im Kachel-Verhältnis (breites Bild schob die Seite über den Rand) |
+| 5 | 2026-11-29 | – | Nach Astra-Urteil 1 (C/E): „Offen“ als eigener Zustand überall (kein Kreuz, keine Punkte, keine Ursache, nicht in Fehlersammlung, Lernstand, Lernziel; Kind und PDF-Entwurf lesen denselben Zustand; Abnahmetest 144/124/unlesbar als Unit-Test), Lese-Prüfung vor der Zusammenfassung mit Ausschnitt, Richtig/Falsch/Unlesbar und Vergleich „Foto · Abschrift“ (ganze Seite, keine erfundenen Positionen), Hinweis auf Empfänger/Zweck vor dem Senden und erneutes Senden bei „Frag nach“, Wiederkehr: Fotoknopf oben + offene Stelle mit Aufgabennummer, kein schwebender Knopf über Mappe/Lernstand/Profil, gezieltes Übungsblatt (Aufgaben abwählbar, Anzahl am Knopf, ganze Sätze, Tipps ohne Lösung, zwei Schreiblinien, Lösungen auf eigener Seite), Lernziel je Kind und Fach mit „Diese Woche üben“, „Geübt“ und Erinnerung in 7 Tagen (zählt nicht als Fortschritt), Kinderansicht „Zusammen üben“ und kürzere Erklärung (Rezept: Regel + eigenes Beispiel), Rückfrage-Antwort Regel zuerst, mehr Beispiele eingeklappt, Systemschrift für Status/Zahlen, dunklere Nebentexte, Fotos mit großer Schrift, Begrüßung „Hausaufgabe fotografieren. Fehler verstehen.“ |

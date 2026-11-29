@@ -47,7 +47,7 @@ struct WeekPlanView: View {
 
     @ViewBuilder
     private func planList(_ plan: WeekPlan) -> some View {
-        Text(T("week.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        Text(T("week.intro")).font(.system(.subheadline)).foregroundStyle(.secondary)
         // Vergangene Tage der Woche ausblenden; der Einkauf zählt weiter die ganze Woche.
         ForEach(plan.days.filter { $0.date >= Calendar.current.startOfDay(for: .now) }, id: \.date) { day in
             Card {
@@ -67,7 +67,7 @@ struct WeekPlanView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(slotTitle(dish.slot)).font(.caption).foregroundStyle(.secondary)
-                                Text(dishName(dish.id)).font(theme.font(.subheadline))
+                                Text(dishName(dish.id)).font(.system(.subheadline))
                             }
                             Spacer()
                             if Calendar.current.isDateInToday(day.date) {
@@ -95,7 +95,7 @@ struct WeekPlanView: View {
     @ViewBuilder
     private func shoppingList(_ plan: WeekPlan) -> some View {
         let checked = checkedSet(plan)
-        Text(T("week.shopping.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        Text(T("week.shopping.intro")).font(.system(.subheadline)).foregroundStyle(.secondary)
         Card {
             VStack(spacing: 0) {
                 ForEach(plan.shopping) { item in
@@ -220,7 +220,7 @@ struct WeekPlanView: View {
     }
 
     private func log(_ dish: PlanDish, factor: Double) {
-        context.insert(Meal(name: dishName(dish.id), kcal: (dish.kcal * factor).rounded(), protein: (dish.protein * factor).rounded()))
+        context.insert(Meal(name: dishName(dish.id), kcal: (dish.kcal * factor).rounded(), protein: (dish.protein * factor).rounded(), origin: .list))
         try? context.save()
         Haptics.success()
         logged = dish.id

@@ -1,0 +1,186 @@
+import Foundation
+
+/// Verpacktes Lebensmittel aus Open Food Facts (offene Datenbank, Lizenz ODbL), Werte je 100 g.
+/// Reine Daten und Rechnung ohne Ansicht, damit der Baustein später in die Familie „Essen“ wandern kann (APP.md).
+struct FoodProduct: Identifiable, Equatable, Hashable {
+    let id: String          // Strichcode
+    let name: String
+    let brand: String
+    let kcal100: Double
+    let protein100: Double
+    let carbs100: Double
+    let fat100: Double
+    /// Portion laut Packung in Gramm (oder ml), falls angegeben.
+    let servingGrams: Double?
+
+    struct Amount: Equatable {
+        let kcal: Double
+        let protein: Double
+        let carbs: Double
+        let fat: Double
+    }
+
+    /// Nährwerte für eine Menge in Gramm: kcal auf 5, Makros auf 1 g gerundet.
+    func amount(grams: Double) -> Amount {
+        let f = max(grams, 0) / 100
+        func r(_ v: Double, _ step: Double) -> Double { (v * f / step).rounded() * step }
+        return Amount(kcal: r(kcal100, 5), protein: r(protein100, 1), carbs: r(carbs100, 1), fat: r(fat100, 1))
+    }
+
+    /// Vorschlag für die Menge: Portion laut Packung, sonst 100 g.
+    var defaultGrams: Double { servingGrams ?? 100 }
+
+    var displayName: String { brand.isEmpty ? name : "\(name) · \(brand)" }
+}
+
+enum OpenFoodFacts {
+    static let fields = "code,product_name,product_name_de,product_name_en,brands,nutriments,serving_size,serving_quantity"
+    /// Open Food Facts bittet um eine eigene Kennung je App (ohne persönliche Angaben).
+    static let userAgent = "GainPlate/1.0 (iOS)"
+
+    static func productURL(code: String) -> URL? {
+        guard isValidBarcode(code) else { return nil }
+        return URL(string: "https://world.openfoodfacts.org/api/v2/product/\(code).json?fields=\(fields)")
+    }
+
+    /// Land als Open-Food-Facts-Schlagwort (z. B. „en:germany“), damit zuerst Produkte aus dem eigenen Land kommen.
+    static func countryTag(region: String?) -> String? {
+        let map = ["DE": "germany", "AT": "austria", "CH": "switzerland", "FR": "france", "IT": "italy", "ES": "spain",
+                   "NL": "netherlands", "BE": "belgium", "PL": "poland", "GB": "united-kingdom", "US": "united-states",
+                   "CA": "canada", "AU": "australia", "MX": "mexico", "BR": "brazil", "IN": "india", "JP": "japan"]
+        return map[(region ?? "").uppercased()].map { "en:\($0)" }
+    }
+
+    /// Volltextsuche, beliebte Produkte zuerst (meist gescannt); mit Land nur Produkte, die dort verkauft werden.
+    static func searchURL(query: String, region: String? = nil) -> URL? {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard q.count >= 2 else { return nil }
+        var c = URLComponents(string: "https://world.openfoodfacts.org/cgi/search.pl")
+        var items: [URLQueryItem] = [
+            .init(name: "search_terms", value: q), .init(name: "search_simple", value: "1"),
+            .init(name: "action", value: "process"), .init(name: "json", value: "1"),
+            .init(name: "sort_by", value: "unique_scans_n"),
+            .init(name: "page_size", value: "25"), .init(name: "fields", value: fields)
+        ]
+        if let tag = countryTag(region: region) {
+            items += [.init(name: "tagtype_0", value: "countries"), .init(name: "tag_contains_0", value: "contains"),
+                      .init(name: "tag_0", value: tag)]
+        }
+        c?.queryItems = items
+        return c?.url
+    }
+
+    /// Treffer, deren Name das Suchwort enthält, kommen nach vorn (Reihenfolge sonst wie geliefert).
+    static func rank(_ products: [FoodProduct], query: String) -> [FoodProduct] {
+        let words = query.lowercased().split(separator: " ").map(String.init)
+        func hits(_ p: FoodProduct) -> Bool { words.allSatisfy { p.name.lowercased().contains($0) || p.brand.lowercased().contains($0) } }
+        return products.filter(hits) + products.filter { !hits($0) }
+    }
+
+    /// GTIN-8, UPC-A (12), EAN-13 und GTIN-14 mit gültiger Prüfziffer.
+    static func isValidBarcode(_ code: String) -> Bool {
+        let digits = code.compactMap(\.wholeNumberValue)
+        guard digits.count == code.count, [8, 12, 13, 14].contains(digits.count) else { return false }
+        let body = digits.dropLast()
+        let sum = body.reversed().enumerated().reduce(0) { $0 + $1.element * ($1.offset % 2 == 0 ? 3 : 1) }
+        return (10 - sum % 10) % 10 == digits.last
+    }
+
+    /// „30 g“, „250 ml“, „1 Riegel (45 g)“ → Gramm. Ohne g/ml-Angabe nil.
+    static func servingGrams(_ text: String?, quantity: Double? = nil) -> Double? {
+        if let quantity, quantity > 0, quantity < 2000 { return quantity }
+        guard let text = text?.lowercased() else { return nil }
+        let pattern = #"(\d+(?:[.,]\d+)?)\s*(g|ml)\b"#
+        guard let re = try? NSRegularExpression(pattern: pattern),
+              let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let r = Range(m.range(at: 1), in: text),
+              let v = Double(text[r].replacingOccurrences(of: ",", with: ".")), v > 0, v < 2000 else { return nil }
+        return v
+    }
+
+    static func parseProductResponse(_ data: Data, language: String = "de") -> FoodProduct? {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              (obj["status"] as? Int ?? (obj["status"] as? NSNumber)?.intValue ?? 0) == 1,
+              let p = obj["product"] as? [String: Any] else { return nil }
+        let code = (obj["code"] as? String) ?? (p["code"] as? String) ?? ""
+        return product(from: p, code: code, language: language)
+    }
+
+    static func parseSearchResponse(_ data: Data, language: String = "de") -> [FoodProduct] {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let list = obj["products"] as? [[String: Any]] else { return [] }
+        var seen = Set<String>()
+        return list.compactMap { p in
+            guard let item = product(from: p, code: (p["code"] as? String) ?? "", language: language),
+                  seen.insert(item.id).inserted else { return nil }
+            return item
+        }
+    }
+
+    /// Ein Eintrag ohne Namen oder ohne Kalorien ist für das Tagebuch wertlos und fällt weg.
+    static func product(from p: [String: Any], code: String, language: String) -> FoodProduct? {
+        let names = ["product_name_\(language)", "product_name", "product_name_en"]
+        guard let name = names.lazy.compactMap({ (p[$0] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) })
+            .first(where: { !$0.isEmpty }) else { return nil }
+        let n = p["nutriments"] as? [String: Any] ?? [:]
+        func num(_ key: String) -> Double? {
+            if let d = n[key] as? Double { return d }
+            if let i = n[key] as? Int { return Double(i) }
+            if let s = n[key] as? String { return Double(s.replacingOccurrences(of: ",", with: ".")) }
+            return nil
+        }
+        // kcal direkt, sonst aus Kilojoule (1 kcal = 4,184 kJ).
+        guard let kcal = num("energy-kcal_100g") ?? num("energy_100g").map({ $0 / 4.184 }), kcal >= 0, kcal <= 950 else { return nil }
+        let brand = (p["brands"] as? String)?.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+        let quantity = (p["serving_quantity"] as? Double) ?? (p["serving_quantity"] as? String).flatMap(Double.init)
+        return FoodProduct(
+            id: code, name: name, brand: brand,
+            kcal100: kcal.rounded(), protein100: num("proteins_100g") ?? 0,
+            carbs100: num("carbohydrates_100g") ?? 0, fat100: num("fat_100g") ?? 0,
+            servingGrams: servingGrams(p["serving_size"] as? String, quantity: quantity)
+        )
+    }
+
+    enum LookupError: Error { case notFound, offline }
+
+    static func fetch(_ url: URL) async throws -> Data {
+        var request = URLRequest(url: url, timeoutInterval: 15)
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            if let http = response as? HTTPURLResponse, http.statusCode == 404 { throw LookupError.notFound }
+            return data
+        } catch let error as LookupError {
+            throw error
+        } catch {
+            throw LookupError.offline
+        }
+    }
+
+    /// Antwort ohne Trefferliste (Fehlerseite, überlastet) heißt „gerade nicht erreichbar“, nicht „nichts gefunden“.
+    static func searchData(_ url: URL) async throws -> Data {
+        let data = try await fetch(url)
+        guard isSearchResponse(data) else { throw LookupError.offline }
+        return data
+    }
+
+    static func isSearchResponse(_ data: Data) -> Bool {
+        ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["products"] is [Any]
+    }
+
+    static func product(code: String, language: String) async throws -> FoodProduct {
+        guard let url = productURL(code: code) else { throw LookupError.notFound }
+        guard let product = parseProductResponse(try await fetch(url), language: language) else { throw LookupError.notFound }
+        return product
+    }
+
+    static func search(_ query: String, language: String, region: String?) async throws -> [FoodProduct] {
+        guard let url = searchURL(query: query, region: region) else { return [] }
+        var found = parseSearchResponse(try await searchData(url), language: language)
+        // Im eigenen Land nichts? Dann weltweit, besser als „nichts gefunden“.
+        if found.isEmpty, region != nil, let world = searchURL(query: query, region: nil) {
+            found = parseSearchResponse(try await searchData(world), language: language)
+        }
+        return rank(found, query: query)
+    }
+}

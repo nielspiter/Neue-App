@@ -1,4 +1,11 @@
 /* Stilfaden */
+"today.week" = "Woche planen";
+"week.title" = "Woche planen";
+"week.footer" = "Wähle je Tag den Anlass. Stilfaden verteilt Kombis aus deinem Schrank, ohne dasselbe Oberteil an zwei Tagen hintereinander. Morgens steht die Kombi auf „Heute“.";
+"week.fill" = "Kombis für die Woche vorschlagen";
+"week.clear" = "Woche leeren";
+"week.occasion" = "Anlass";
+"week.open" = "Noch nichts geplant";
 "ask.title" = "Nachfragen";
 "ask.outfit.1" = "Was würdest du tauschen?";
 "ask.outfit.2" = "Wie wird es schicker?";

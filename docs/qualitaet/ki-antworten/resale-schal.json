@@ -6,95 +6,95 @@
   "license": "CC0"
  },
  "antwort": {
-  "is_fashion_item": true,
+  "is_fashion_item": false,
   "item": {
-   "title": "Textilfragment",
+   "title": "",
    "brand": "",
-   "category": "Textilfragment",
+   "category": "",
    "size": "",
-   "color": "Beige, Dunkelbraun",
-   "material": "vermutlich Wolle oder Leinen",
+   "color": "",
+   "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "low",
   "item_group": "other",
   "price_class": "no_name",
   "brand_clues": [],
-  "material_basis": "visual",
+  "material_basis": "unknown",
   "tags_attached": false,
   "close_up": true,
   "luxury_suspected": false,
   "new_price": 0,
-  "notable": "Historisches Textilfragment mit Inventarnummer 1933.510C A.",
+  "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Das Fragment ist stark beschädigt und nur als Sammlungs-/Dekoobjekt interessant; ohne gesicherten Kontext ist der Marktwert sehr niedrig.",
+  "price_reason": "Es ist nur ein stark beschädigter Stoff-/Textilrest mit Inventarnummer zu sehen; als eigenständiger Gebrauchsgegenstand ist kein sinnvoller Wiederverkaufswert erkennbar.",
   "evidence": {
-   "kind": "Textilrest im Rahmen",
+   "kind": "",
    "brand": "",
    "size": "",
-   "material": "Optischer Eindruck des Gewebes"
+   "material": ""
   },
   "condition": {
    "grade": "poor",
    "flaws": [
-    "starke Fehlstellen",
-    "ausgefranste Kanten",
-    "Verfärbungen",
-    "Abnutzung des Gewebes"
+    "stark beschädigt",
+    "ausgefranst",
+    "mehrere Löcher",
+    "nur Fragment erhalten"
    ],
-   "summary": "Stark beschädigtes Textilfragment, nur als Fragment erhalten."
+   "summary": "Nur ein kleiner, stark beschädigter Textilrest ist sichtbar; der Zustand ist sehr schlecht."
   },
   "price": {
-   "low": 5,
-   "typical": 15,
-   "high": 30,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 10,
-    "high": 20,
-    "sell_days": 60,
-    "note": "Für Vinted zu speziell; nur als Deko- oder Bastelobjekt interessant."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll als Modeartikel verkäuflich."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 10,
-    "typical": 15,
-    "high": 30,
-    "sell_days": 30,
-    "note": "Lokal als Sammler- oder Dekoobjekt am ehesten passend."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Als Fragment ohne Nutzwert kaum verkäuflich."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
-    "typical": 20,
-    "high": 35,
-    "sell_days": 45,
-    "note": "Auf eBay finden sich eher Käufer für historische Fragmente oder Sammlerstücke."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Allenfalls als Sammler-/Archivstück, aber ohne klaren Gegenstand kein Marktwert."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Textilfragment im Rahmen, Inventarnr. 1933.510C A",
-   "description": "Historisches Textilfragment im Rahmen, wie auf den Fotos zu sehen. Der Zustand ist deutlich beschädigt mit Fehlstellen, Ausfransungen und Verfärbungen. Verkauf als Fragment/Dekoobjekt. Privatverkauf.",
+   "title": "Textilfragment mit Inventarnummer",
+   "description": "Zu sehen ist nur ein stark beschädigtes Textilfragment mit Inventarnummer. Der Zustand ist sehr schlecht, mit Ausfransungen und mehreren Löchern. Verkauf als Privatverkauf. Für Sammler oder Archivzwecke eventuell interessant, sonst kaum nutzbar.",
    "hashtags": [
-    "Textilfragment",
-    "Vintage",
-    "Sammlerobjekt",
-    "Deko",
-    "Rahmen"
+    "textilfragment",
+    "fragment",
+    "sammler",
+    "archiv",
+    "defekt"
    ]
   },
   "tips": [
-   "Ein Foto der Rückseite und des Rahmens ergänzt die Anzeige.",
-   "Die Inventarnummer und der historische Kontext sollten in der Anzeige genannt werden.",
-   "Als Sammlerobjekt lässt es sich lokal oft besser verkaufen als über Versand."
+   "Falls es aus einem Archiv oder Museum stammt, Herkunft und Kontext angeben.",
+   "Einzeln als Sammlerfragment statt als Gebrauchsartikel einstellen.",
+   "Klare Fotos von Vorder- und Rückseite sowie der Nummer helfen bei der Einordnung."
   ],
-  "search_query": "Textilfragment Rahmen",
-  "note": "Ohne gesicherten historischen Kontext ist die Einordnung und Preisfindung nur grob möglich.",
-  "price_source": "model"
+  "search_query": "Textilfragment Inventarnummer",
+  "note": "Kein regulärer Verkaufsgegenstand erkennbar, daher kein verwertbarer Marktpreis.",
+  "price_source": "unclear"
  }
 }

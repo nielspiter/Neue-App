@@ -1,4 +1,11 @@
 /* Stilfaden */
+"today.week" = "Plan the week";
+"week.title" = "Plan the week";
+"week.footer" = "Pick an occasion per day. Stilfaden spreads outfits from your closet without repeating a top two days in a row. Each morning the outfit is on “Today”.";
+"week.fill" = "Suggest outfits for the week";
+"week.clear" = "Clear the week";
+"week.occasion" = "Occasion";
+"week.open" = "Nothing planned yet";
 "ask.title" = "Ask a follow-up";
 "ask.outfit.1" = "What would you swap?";
 "ask.outfit.2" = "How to make it dressier?";
