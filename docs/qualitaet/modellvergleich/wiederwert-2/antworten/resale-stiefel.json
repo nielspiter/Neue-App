@@ -1,0 +1,628 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "stiefel",
+  "file": "File:Leather boots men's.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Leather_boots_men%27s.jpg",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 5.2,
+   "tokens": {
+    "input": 3892,
+    "output": 541,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0049,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Chelsea Boots",
+     "brand": "",
+     "category": "Boots",
+     "size": "",
+     "color": "Schwarz",
+     "material": "vermutlich Leder",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "keine klar sichtbaren Markenlogos oder Labels",
+     "robuste, klassische Herren-Stiefeletten mit Profilsohle",
+     "Metallösen und markante Rahmennähte deuten eher auf bessere Qualität"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Unbranded Chelsea-/Lace-up-Boots aus Leder verkaufen sich gebraucht mittelmäßig; der sehr gepflegte Eindruck stützt den Preis etwas.",
+    "condition": {
+     "grade": "very_good",
+     "flaws": [
+      "leichte Tragespuren an der Sohle",
+      "minimaler Abrieb am Leder an den Kanten"
+     ],
+     "summary": "In sehr gutem gebrauchten Zustand ohne erkennbare starke Schäden."
+    },
+    "price": {
+     "low": 30,
+     "typical": 40,
+     "high": 50,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 35,
+      "typical": 45,
+      "high": 55,
+      "sell_days": 18,
+      "note": "Gut für modebewusste Käufer, wenn die Schuhe sauber und gut fotografiert sind."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 25,
+      "typical": 35,
+      "high": 45,
+      "sell_days": 14,
+      "note": "Lokale Abholung und Verhandlung drücken oft den Preis etwas."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 30,
+      "typical": 40,
+      "high": 55,
+      "sell_days": 25,
+      "note": "Eignet sich für breitere Reichweite, aber ohne Marke ist die Nachfrage begrenzter."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Chelsea Boots Schwarz Gr. ",
+     "description": "Schwarze Boots im klassischen Schnitt mit Schnürung und robuster Sohle. Der Zustand ist sehr gut mit nur leichten Tragespuren an der Sohle und minimalem Abrieb an den Kanten. Privatverkauf.",
+     "hashtags": [
+      "boots",
+      "chelseaboots",
+      "lederoptik",
+      "schwarz",
+      "herrenschuhe"
+     ]
+    },
+    "tips": [
+     "Sohle und Leder vor dem Fotografieren reinigen und polieren.",
+     "Ein Foto vom Innenetikett oder der Sohle hilft bei der Einordnung.",
+     "Mit klaren Nahaufnahmen der Kanten und Absätze schneller verkaufen."
+    ],
+    "search_query": "schwarze Leder Boots",
+    "note": "Die Marke ist nicht erkennbar, daher ist die Preisspanne bewusst konservativ."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #1": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 11.4,
+   "tokens": {
+    "input": 3892,
+    "output": 946,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0079,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Schwarze Schnürboots",
+     "brand": "",
+     "category": "Schnürboots",
+     "size": "",
+     "color": "Schwarz",
+     "material": "vermutlich Leder oder Kunstleder",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Metallösen und eine schwache Prägung an der Zunge; eine Marke ist nicht sicher lesbar."
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Die Schnürboots wirken ordentlich erhalten, zeigen aber leichte Gehfalten; ohne erkennbare Marke ist der Wiederverkaufswert begrenzt.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Falten am Vorderfuß"
+     ],
+     "summary": "Optisch guter Zustand mit leichten Falten. Der zweite Schuh und der Innenbereich sind nicht vollständig beurteilbar."
+    },
+    "price": {
+     "low": 12,
+     "typical": 20,
+     "high": 30,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 12,
+      "typical": 20,
+      "high": 30,
+      "sell_days": 25,
+      "note": "Gut geeignet für Schuhe, besonders mit Größen- und Markenangabe."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 10,
+      "typical": 18,
+      "high": 25,
+      "sell_days": 30,
+      "note": "Abholung ist möglich, Käufer handeln hier aber häufig."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 12,
+      "typical": 20,
+      "high": 30,
+      "sell_days": 35,
+      "note": "Versand erreicht viele Käufer, ohne erkennbare Marke ist die Nachfrage schwer einzuschätzen."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Schwarze Schnürboots mit Profilsohle",
+     "description": "Schwarze Schnürboots mit Profilsohle. Am Vorderfuß sind leichte Falten sichtbar. Der Zustand des Innenbereichs sollte anhand weiterer Fotos geprüft werden. Privatverkauf.",
+     "hashtags": [
+      "Schnürboots",
+      "Stiefeletten",
+      "SchwarzeBoots",
+      "Profilsohle"
+     ]
+    },
+    "tips": [
+     "Größenangabe und mögliche Markenprägung im Schuh fotografieren.",
+     "Beide Schuhe sowie Sohlen, Absätze und Innenfutter einzeln zeigen.",
+     "Das Materialetikett prüfen und fotografieren, falls vorhanden."
+    ],
+    "search_query": "schwarze Schnürboots Profilsohle",
+    "note": "Marke, Größe und Material sind auf dem Foto nicht sicher erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 4.6,
+   "tokens": {
+    "input": 3892,
+    "output": 532,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0049,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Chelsea Boots",
+     "brand": "",
+     "category": "Boots",
+     "size": "",
+     "color": "Schwarz",
+     "material": "vermutlich Leder",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "hochwertige Optik",
+     "robuste Profilsohle",
+     "Metallösen",
+     "keine sichtbare Markenkennzeichnung"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Unmarkierte Lederboots in gutem Zustand erzielen gebraucht meist nur einen moderaten Preis; die robuste Sohle und die gepflegte Optik stützen den Wert etwas.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Tragespuren am Leder",
+      "mögliche Knickspuren am Spann",
+      "Sohle mit normalen Gebrauchsspuren"
+     ],
+     "summary": "Insgesamt gut erhalten, ohne klar erkennbare starke Schäden."
+    },
+    "price": {
+     "low": 25,
+     "typical": 35,
+     "high": 45,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 25,
+      "typical": 35,
+      "high": 45,
+      "sell_days": 18,
+      "note": "Gute Plattform für modische Herrenschuhe, aber nur mit sauberem, hellen Foto attraktiv."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 20,
+      "typical": 30,
+      "high": 40,
+      "sell_days": 14,
+      "note": "Lokal für Boots oft schnell verkäuflich, meist mit etwas Verhandlung."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 25,
+      "typical": 35,
+      "high": 50,
+      "sell_days": 25,
+      "note": "Für markenlose Boots okay, aber ohne Marke meist weniger Nachfrage als auf lokalen Plattformen."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Chelsea Boots Schwarz Gr. ",
+     "description": "Schwarze Boots in gutem gebrauchten Zustand. Das Leder zeigt leichte Tragespuren und mögliche Knickspuren am Spann. Die Sohle hat normale Gebrauchsspuren. Privatverkauf.",
+     "hashtags": [
+      "boots",
+      "schwarz",
+      "lederoptik",
+      "profilsohle",
+      "herrenschuhe"
+     ]
+    },
+    "tips": [
+     "Sohle und Oberleder vor dem Fotografieren gründlich reinigen.",
+     "Innen- und Außensohle sowie die Ferse separat fotografieren.",
+     "Im Herbst/Winter einstellen oder als Paket mit weiterer Herrenkleidung anbieten."
+    ],
+    "search_query": "schwarze Boots Herren",
+    "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #2": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 10.8,
+   "tokens": {
+    "input": 3892,
+    "output": 895,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0077,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Schwarze Schnürboots",
+     "brand": "",
+     "category": "Schnürboots",
+     "size": "",
+     "color": "Schwarz",
+     "material": "vermutlich Leder oder Kunstleder",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Kleine Beschriftung an den Schnürösen erkennbar, aber nicht sicher lesbar."
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Für die Schnürboots ohne erkennbare Marke ist bei sichtbaren Falten am Vorderfuß ein moderater Gebrauchtpreis realistisch.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Falten am Vorderfuß"
+     ],
+     "summary": "Gebrauchter Eindruck mit leichten Falten; Innenbereich und Absätze sind nicht ausreichend beurteilbar."
+    },
+    "price": {
+     "low": 10,
+     "typical": 18,
+     "high": 25,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10,
+      "typical": 18,
+      "high": 25,
+      "sell_days": 21,
+      "note": "Gut für den Versand von Schuhen, aber ohne erkennbare Marke ist die Nachfrage begrenzt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 8,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 25,
+      "note": "Lokale Anprobe ist möglich, Käufer handeln hier häufig."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 10,
+      "typical": 18,
+      "high": 25,
+      "sell_days": 30,
+      "note": "Große Reichweite, jedoch ohne bekannte Marke stärkere Konkurrenz."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Schwarze Schnürboots mit Profilsohle",
+     "description": "Schwarze Schnürboots mit profilierter Sohle. Am Vorderfuß sind leichte Falten sichtbar. Der Innenbereich und die Absätze sollten anhand weiterer Fotos beurteilt werden. Privatverkauf.",
+     "hashtags": [
+      "Schnürboots",
+      "Stiefeletten",
+      "SchwarzeBoots",
+      "Profilsohle"
+     ]
+    },
+    "tips": [
+     "Größen- und Materialkennzeichnung sowie eine eventuell vorhandene Marke fotografieren.",
+     "Absätze, Sohlen und Innenbereich bei gutem Licht zusätzlich zeigen.",
+     "Die Schuhe vor dem Fotografieren vorsichtig reinigen."
+    ],
+    "search_query": "schwarze Schnürboots Profilsohle",
+    "note": "Marke, Größe und genaues Obermaterial sind auf dem Foto nicht sicher erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #3": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 4.9,
+   "tokens": {
+    "input": 3892,
+    "output": 536,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0049,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Lederboots",
+     "brand": "",
+     "category": "Stiefeletten",
+     "size": "",
+     "color": "Schwarz",
+     "material": "vermutlich Leder",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Robuste Schnürstiefelette mit Profilsohle",
+     "Lederoptik und Verarbeitung ohne sichtbares Branding",
+     "Kein Logo oder Etikett erkennbar"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Ungebrandete Lederboots ohne sichtbares Label erzielen gebraucht meist nur einen moderaten Preis; die solide Optik und der gute Zustand stützen den Wert etwas.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Knicke/Falten im Leder",
+      "gebrauchsspuren an Sohle und Kante"
+     ],
+     "summary": "In insgesamt gutem, getragenem Zustand ohne erkennbare starke Schäden."
+    },
+    "price": {
+     "low": 25,
+     "typical": 35,
+     "high": 45,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 25,
+      "typical": 35,
+      "high": 45,
+      "sell_days": 14,
+      "note": "Gut für modische Boots, aber ohne Marke eher preissensibel."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 20,
+      "typical": 30,
+      "high": 40,
+      "sell_days": 10,
+      "note": "Lokale Abholung und Anprobe helfen bei ungebrandeten Schuhen."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 25,
+      "typical": 35,
+      "high": 45,
+      "sell_days": 21,
+      "note": "Weniger stark als bei Markenware, aber bundesweit sichtbar."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Lederboots schwarz Schnürung",
+     "description": "Verkaufe gebrauchte Schnürboots in Schwarz mit robuster Profilsohle. Der Zustand ist insgesamt gut, mit normalen Tragespuren und leichten Knicken im Leder. Bitte die Fotos genau ansehen. Privatverkauf.",
+     "hashtags": [
+      "boots",
+      "stiefeletten",
+      "lederboots",
+      "schwarz",
+      "schnürboots"
+     ]
+    },
+    "tips": [
+     "Sohle, Ferse und Innenraum extra fotografieren.",
+     "Mit gereinigter Oberfläche und neu geschnürten Senkeln wirkt das Paar direkt besser.",
+     "Maße der Innensohle oder die Größe, falls vorhanden, im Inserat ergänzen."
+    ],
+    "search_query": "Lederboots schwarz",
+    "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #3": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1073
+   ],
+   "sekunden": 11.4,
+   "tokens": {
+    "input": 3892,
+    "output": 922,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0078,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Schnürboots mit Profilsohle",
+     "brand": "",
+     "category": "Schnürboots",
+     "size": "",
+     "color": "Schwarz",
+     "material": "vermutlich Leder oder Kunstleder",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Kleine Beschriftung an den Schnürösen, auf dem Foto nicht zuverlässig lesbar."
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Die schwarzen Schnürboots wirken gepflegt, zeigen aber leichte Falten; ohne bekannte Marke und Größe ist der Wiederverkaufswert begrenzt.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Falten im Obermaterial"
+     ],
+     "summary": "Die Boots wirken gepflegt; der vollständige Zustand und die Innenseiten sind auf dem Foto nicht beurteilbar."
+    },
+    "price": {
+     "low": 10,
+     "typical": 20,
+     "high": 30,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 12,
+      "typical": 20,
+      "high": 30,
+      "sell_days": 25,
+      "note": "Gut für den Versand von Schuhen, auch wenn die unbekannte Marke die Suche erschwert."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 10,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 20,
+      "note": "Lokale Anprobe ist möglich, allerdings wird häufig gehandelt."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 12,
+      "typical": 20,
+      "high": 30,
+      "sell_days": 35,
+      "note": "Große Reichweite, aber ohne erkennbare Marke weniger gezielte Nachfrage."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Schwarze Schnürboots mit Profilsohle",
+     "description": "Schwarze Schnürboots mit profilierter Sohle. Größe und Material bitte anhand der Kennzeichnung prüfen. Das Obermaterial zeigt leichte Falten; der vollständige Zustand ist auf dem Foto nicht erkennbar. Privatverkauf.",
+     "hashtags": [
+      "Schnürboots",
+      "Stiefeletten",
+      "schwarze Boots",
+      "Profilsohle"
+     ]
+    },
+    "tips": [
+     "Größen- und Markenkennzeichnung sowie das Materialetikett fotografieren.",
+     "Beide Sohlen, Absätze und die Innenseiten bei Tageslicht zeigen.",
+     "Die Boots vor dem Fotografieren vorsichtig reinigen und die Schnürsenkel ordentlich binden."
+    ],
+    "search_query": "schwarze Schnürboots Profilsohle",
+    "note": "Marke, Größe und Material sind nicht sicher erkennbar; sie können den Wert deutlich beeinflussen."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  }
+ }
+}
