@@ -365,3 +365,4 @@
 "q.welcome.ex2.d" = "With a line on where the number comes from";
 "q.welcome.ex3" = "Listing ready for Vinted";
 "q.welcome.ex3.d" = "Title, text and photo, only with backed-up details";
+"price.approx" = "approx. %@";

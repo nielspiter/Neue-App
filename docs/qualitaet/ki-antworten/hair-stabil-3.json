@@ -9,55 +9,61 @@
  "antwort": {
   "usable": true,
   "issue": "none",
-  "confidence": "high",
+  "confidence": "medium",
   "scale": "norwood",
   "stage_low": 2,
   "stage_high": 3,
-  "density_index": 7.3,
+  "density_index": 6.7,
   "zones": [
    {
     "zone": "hairline",
     "density": 5,
-    "comment": "Die Haarlinie ist an den Schläfen deutlich zurückgewichen."
+    "comment": "An den Schläfen ist die Haarlinie sichtbar zurückgewichen."
    },
    {
     "zone": "top",
-    "density": 8,
-    "comment": "Am Oberkopf wirkt die Dichte insgesamt noch gut, mit etwas sichtbarer Kopfhaut am vorderen Bereich."
+    "density": 7,
+    "comment": "Am Oberkopf ist noch deutlich Haar vorhanden, mit etwas sichtbarer Kopfhaut an der Front."
    },
    {
     "zone": "crown",
-    "density": 9,
-    "comment": "Der Wirbelbereich ist auf diesem Foto nicht klar sichtbar, wirkt aber insgesamt dicht."
+    "density": 8,
+    "comment": "Der Wirbelbereich ist auf diesem Foto nur teilweise sichtbar und wirkt noch recht dicht."
    }
   ],
-  "pattern": "An den Schläfen ist die Haarlinie zurückgewichen, während der Oberkopf noch relativ dicht wirkt.",
-  "hair_type": "fein, glatt, hellbraun",
-  "scalp": "healthy",
-  "scalp_note": "Die Kopfhaut wirkt unauffällig, ohne sichtbare Rötung oder Schuppen.",
+  "pattern": "Die Haarlinie wirkt vor allem an den Schläfen zurückgewichen, während der Oberkopf insgesamt noch gut bedeckt ist.",
+  "hair_type": "kurz, glatt, hellbraun",
+  "scalp": "not_visible",
+  "scalp_note": "Die Kopfhaut ist nur an der Front leicht zu sehen, sonst nicht klar erkennbar.",
   "care_plan": [
    {
-    "title": "Schonend waschen",
-    "detail": "Wasche mit lauwarmem Wasser und massiere die Kopfhaut nur sanft.",
-    "reason": "Weil die Haarlinie und der vordere Oberkopf etwas ausgedünnt wirken und Reibung unnötig reizen kann.",
+    "title": "Sanft trocknen",
+    "detail": "Nach dem Waschen die Haare vorsichtig trocken tupfen statt stark zu rubbeln.",
+    "reason": "Weil die Haare am Ansatz kurz sind und Reibung die sichtbare Frontpartie unnötig belasten kann.",
     "frequency": "per_wash"
    },
    {
-    "title": "Weniger Zug",
-    "detail": "Vermeide straffe Frisuren oder starkes Ziehen beim Kämmen.",
-    "reason": "Weil die Schläfen auf dem Foto bereits zurückgehen und Zug die Haarlinie zusätzlich betonen kann.",
+    "title": "Schonend kämmen",
+    "detail": "Die Haare mit wenig Zug und in kleinen Schritten kämmen.",
+    "reason": "Weil die Schläfenpartie auf dem Foto etwas zurückgewichen wirkt und Zug dort auffälliger sein kann.",
     "frequency": "daily"
    },
    {
-    "title": "Sanft trocknen",
-    "detail": "Tupfe das Haar nach dem Waschen vorsichtig trocken statt stark zu rubbeln.",
-    "reason": "Weil feines, glattes Haar leichter bricht und die vordere Partie etwas dünner wirkt.",
+    "title": "Milde Reinigung",
+    "detail": "Die Kopfhaut regelmäßig mit einer milden, nicht zu aggressiven Wäsche sauber halten.",
+    "reason": "Weil die Kopfhaut an der Front unter Licht etwas sichtbar ist und ein ruhiger, sauberer Ansatz das Gesamtbild unterstützt.",
     "frequency": "per_wash"
    },
    {
-    "title": "Kopfhaut schützen",
-    "detail": "Schütze die Kopfhaut bei starker Sonne mit Hut oder Schatten.",
-    "reason": "Weil am Oberkopf und an der Haarlinie die Kopfhaut bei Licht etwas durchscheint.",
+    "title": "Weniger Hitze",
+    "detail": "Föhn und andere starke Hitze möglichst niedrig halten.",
+    "reason": "Weil das Haar kurz ist und Hitze bei sichtbarer Frontpartie schneller trocken oder spröde wirken kann.",
+    "frequency": "weekly"
+   },
+   {
+    "title": "Scheitel variieren",
+    "detail": "Den Scheitel oder die Frisur gelegentlich leicht verändern.",
+    "reason": "Weil die Front und der Oberkopf auf dem Foto unterschiedlich dicht wirken und ein fester Scheitel die Sichtbarkeit der Kopfhaut betonen kann.",
     "frequency": "daily"
    }
   ],
@@ -66,10 +72,10 @@
   "comparable_note": "",
   "see_doctor": false,
   "doctor_reason": "",
-  "summary": "Es zeigt sich eine leichte bis mäßige Geheimratsecken-Entwicklung nach Norwood-Muster, bei sonst noch guter Dichte am Oberkopf. Am sinnvollsten ist jetzt eine ruhige Verlaufskontrolle mit Fotos unter gleichen Bedingungen.",
+  "summary": "Es zeigt sich eine leichte bis mäßige Geheimratsecken-Form mit insgesamt noch guter Dichte am Oberkopf. Für einen fairen Verlauf wären künftig Fotos bei gleichem Winkel, gleichem Licht und trockenem Haar am besten.",
   "note": "",
   "answer": "",
-  "hair_condition": "Das Haar wirkt insgesamt glatt und eher fein, ohne klar erkennbare Trockenheit oder starke Schäden."
+  "hair_condition": "Das Haar wirkt insgesamt glatt und eher gepflegt, ohne klar erkennbare starke Trockenheit oder Bruch."
  },
  "fehler": null
 }

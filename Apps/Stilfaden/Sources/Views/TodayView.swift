@@ -16,6 +16,7 @@ struct TodayView: View {
     @State private var wornID: String?
     @State private var page = 0
     @State private var showTrip = false
+    @State private var showWeek = false
     @State private var planTick = 0
 
     let onCheckOutfit: () -> Void
@@ -195,16 +196,26 @@ struct TodayView: View {
     }
 
     private var tripRow: some View {
-        Button { showTrip = true } label: {
-            Label(T("today.trip"), systemImage: "suitcase.rolling.fill")
-                .font(theme.font(.subheadline, weight: .semibold))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
-                .cardSurface()
+        HStack(spacing: 10) {
+            Button { showWeek = true } label: {
+                Label(T("today.week"), systemImage: "calendar")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .cardSurface()
+            }
+            Button { showTrip = true } label: {
+                Label(T("today.trip"), systemImage: "suitcase.rolling.fill")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .cardSurface()
+            }
         }
         .buttonStyle(.plain)
         .foregroundStyle(theme.accent)
         .sheet(isPresented: $showTrip) { TripView() }
+        .sheet(isPresented: $showWeek, onDismiss: { planTick += 1 }) { WeekPlanView() }
     }
 
     private var recentLooks: some View {
@@ -371,7 +382,7 @@ struct LookTile: View {
             ZStack(alignment: .bottomLeading) {
                 Group {
                     if let data = look.photo, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFill()
+                        Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
                     } else {
                         ZStack {
                             LinearGradient(colors: [theme.accent.opacity(0.85), theme.accentSecondary.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)
