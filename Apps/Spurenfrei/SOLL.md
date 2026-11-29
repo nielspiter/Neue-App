@@ -267,7 +267,7 @@ Konto und Tracking). Dazu einzelne Ideen von Is It GF und AllergySnap.
 | Fehlversuch zählt nicht | AllergySnap | gebaut |
 | Verlauf | alle | gebaut (Produkte, Suche, Filter) |
 | Export | – (Drumherum, Nr. 34) | gebaut: Prüfungen als Text teilen, gratis |
-| Erinnerung | – | teilweise: Liste „Erneut prüfen“ nach 90 Tagen; Mitteilung aufs iPhone fehlt |
+| Erinnerung | – | gebaut (29.11.): Liste „Erneut prüfen“ nach 90 Tagen und, wenn im Profil eingeschaltet, eine iPhone-Mitteilung (nur auf dem Gerät geplant, mehrere fällige Produkte in einer Sammel-Mitteilung) |
 | Hinweis „als glutenfrei gekennzeichnet“ | Is It GF | gebaut: „Angabe auf der Packung: glutenfrei … du entscheidest selbst“ (Runde 4) |
 
 **Weggelassene Nachteile:** Barcode-Datenbank („nicht gefunden“), Werbung, Wochenabo, Konto-Zwang, das Wort „sicher“,
