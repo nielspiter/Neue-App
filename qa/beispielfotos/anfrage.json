@@ -135,5 +135,43 @@
    "name": "demo-locken",
    "search": "curly hair back view"
   }
+ ],
+ "Stilfaden": [
+  {
+   "name": "demo-pullover-salbei",
+   "search": "green knit sweater flat lay"
+  },
+  {
+   "name": "demo-jeans",
+   "search": "dark blue jeans folded"
+  },
+  {
+   "name": "demo-sneaker",
+   "search": "white leather sneakers"
+  },
+  {
+   "name": "demo-mantel",
+   "search": "camel wool coat hanger"
+  },
+  {
+   "name": "demo-rollkragen",
+   "search": "cream turtleneck sweater"
+  },
+  {
+   "name": "demo-stoffhose",
+   "search": "black trousers hanger"
+  },
+  {
+   "name": "demo-kleid",
+   "search": "black dress hanger"
+  },
+  {
+   "name": "demo-outfit",
+   "search": "outfit mirror selfie"
+  },
+  {
+   "name": "demo-outfit2",
+   "search": "street style outfit legs"
+  }
  ]
 }
