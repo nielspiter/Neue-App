@@ -77,6 +77,8 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.key"), hint: T("scan.key.hint"))
             ],
             // Schärfere Fotos (sendsFineDetail) erst nach der Modellentscheidung des Inhabers (Mehrkosten).
+            // Name, Klasse, Datum oben auf dem Blatt vor dem Senden schwärzen; der Nutzer prüft die Vorschau.
+            redaction: RedactionConfig(),
             context: { context(answers: answers) }
         )
     }

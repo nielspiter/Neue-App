@@ -19,7 +19,8 @@
   "traces_original": "",
   "traces_statement": "",
   "dishes": [],
-  "note": "Auf dem Bild ist keine Lebensmittelverpackung, kein Gericht und kein Menü zu sehen, sondern eine Landschaft mit Feld und Straße. Eine Zutatenliste ist nicht lesbar.",
-  "tip": "Bitte ein Foto von einer Lebensmittelverpackung oder einem Speise-Menü machen, möglichst gerade und nah aufgenommen."
+  "claims": [],
+  "note": "Auf dem Bild ist keine Lebensmittelverpackung, kein Gericht und keine Speisekarte zu sehen, sondern eine Landschaft mit Maisfeld.",
+  "tip": "Bitte ein Foto von der Vorder- oder Rückseite einer Lebensmittelverpackung bzw. von der Speisekarte hochladen."
  }
 }

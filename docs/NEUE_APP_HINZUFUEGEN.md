@@ -212,6 +212,7 @@ Fotos nachträglich umsortieren oder ergänzen, Vorher-Foto als Überlagerung in
 | Rückfrage zum Ergebnis | In der Ergebnisansicht `scan.ask("Warum ist das falsch?")`; die beantwortete Frage steht danach in `scan.question`. Das Rezept braucht im Schema ein Textfeld `answer` (leer lassen, wenn keine Frage gestellt wurde). Zählt wie Neu-Auswerten (höchstens drei Mal je Foto, kostet keine Gratis-Auswertung). Eine Lösung für alle Apps (Rotstift, Briefklar, Wandklar, Fundwert). |
 | Vorlage in der Kamera | `ScanFlowConfig(referenceImages: [letztesFoto])`: Das frühere Foto liegt durchscheinend über dem Kamerabild (eines je Aufnahme), mit Knopf zum Aus- und Einblenden. Für Vorher-Nachher-Apps. |
 | Sofort auswerten | `ScanFlowConfig(autoAnalyzeAfterFirstShot: true)`: Nach dem ersten Foto startet die Auswertung ohne zweiten Fingertipp. Gibt es `extraShots`, zeigt die Kamera vor dem Auslösen den Knopf „Weitere Fotos“; wer ihn antippt, nimmt die Zusatzfotos wie gewohnt auf. |
+| Schwärzen vor dem Senden | `ScanFlowConfig(redaction: RedactionConfig())`: Nach der Aufnahme kommt eine Vorschau. Zeilen mit „Name“, „Klasse“, „Datum“ im oberen Drittel sind schon überdeckt (Texterkennung auf dem iPhone), der Nutzer zieht weitere Balken mit dem Finger und entfernt Balken durch Antippen. Gesendet und an die Ergebnisansicht gegeben wird nur das geschwärzte Foto. Für Briefe: `RedactionConfig(keywords: RedactionConfig.letterFields, searchedTopShare: 1)`. Die Erkennung ist eine Hilfe, keine Garantie: Im Datenblatt „Namen werden nach Möglichkeit überdeckt, du prüfst die Vorschau“ schreiben, nicht „Namen werden nie gesendet“. Mit `autoAnalyzeAfterFirstShot` verträgt es sich: Die Vorschau kommt trotzdem. |
 | Ruhiger Analyse-Moment | `LayoutVariants(discovery: .calm)`: Foto, ein Satz, schmaler Balken. Die Mindestanzeige beträgt für alle Varianten nur noch 0,4 Sekunden (kein künstliches Warten, Messlatte A5). |
 | Ruhige Bezahlseite | `LayoutVariants(paywall: .calm)`: kein Farbverlauf, Vorteile als schlichte Liste, darunter gut sichtbar der Tag der ersten Abbuchung, die Erinnerung, was gratis bleibt (`PaywallContent(freeNote:)`, sonst die Zahl der Gratis-Auswertungen) und der Hinweis aufs Kündigen. |
 | Übergabe an andere Apps | `HandoverBar(text:images:shareTitle:onShared:)`: Teilen (Fotos und Text, Text liegt dabei schon in der Zwischenablage), „Text kopieren“, „Fotos sichern“. Einzeln: `ShareSheet(items:)`, `Handover.copy(_:)`, `Handover.saveToPhotos(_:)`. „Fotos sichern“ erscheint nur, wenn die App in der `project.yml` `NSPhotoLibraryAddUsageDescription` gesetzt hat. |
@@ -219,7 +220,20 @@ Fotos nachträglich umsortieren oder ergänzen, Vorher-Foto als Überlagerung in
 | Kamera-Knopf in einem Bereich ausblenden | `TabShell(…, hidesScanButtonOn: ["home"], onScan: …)`: In diesen Bereichen fehlt der schwebende Kamera-Knopf, wenn der Bereich selbst schon groß zur Kamera führt. Für Unterseiten in einem `NavigationStack`: `.hidesShellScanButton()` an der Seite. Wirkt bei `.floating` und `.classic`; der Mittelknopf von `.dock` bleibt. |
 | Mittelknopf mit Wort | `TabShell(…, scanTitle: "Erfassen", …)`: Bei der Leiste `.dock` steht das Wort unter dem Mittelknopf. |
 | Reihenfolge im Profil | `CoreSettingsView(appSectionFirst: true, onDeleteAllData: …) { … }`: eigene Einstellungen der App vor dem Abo-Block (`false` = danach, weglassen = wie der Aufbau der App). |
+| Fragebogen, Mehrfachauswahl | Kästchen mit Häkchen und der Hinweis „Mehrere möglich“ kommen von selbst. `OnboardingOption("nichts", title: …, isExclusive: true)` schließt die anderen Antworten aus (die Kennung `none` tut das immer). `OnboardingQuestion(…, isSkippable: true)` zeigt „Überspringen“ (nie beim Geburtsjahr). |
+| Profil, Hilfe | Neuer Abschnitt „Hilfe“ mit Kontakt, Sprache und „Begrüßung neu starten“ (Antworten und Ergebnisse bleiben erhalten). |
 | „Dir bleibt“ je Marktplatz | `Marketplaces.vinted.proceeds(price: 30, sellerShipping: nil)` liefert Gebühr, Porto, `net` und `isShippingOpen`; `.text()` ergibt „Dir bleiben 27,50 €“ bzw. „…, Porto noch offen“. Unbekanntes Porto wird nie still als 0 gerechnet, außer der Käufer zahlt es dort üblicherweise. |
 | Schild am Jahresabo | „Günstiger pro Monat“ erscheint nur, wenn Jahrespreis geteilt durch zwölf unter dem Monatspreis liegt. „Bester Preis“ gibt es nicht mehr. Bei sehr großer Schrift scrollt der Kaufbereich der Bezahlseite mit. |
 | Zustimmung zur KI-Auswertung | Drei gleich große Aussagen (was wird gesendet, an wen, was bleibt auf dem iPhone), Einzelheiten unter „Mehr dazu“. Neue Text-Schlüssel `consent.what.*`, `consent.who.*`, `consent.stays.*`, `consent.details*`; die alten `consent.send/keep/local/control` werden nicht mehr gezeigt. |
 | Abzeichen anders zeigen | `BadgeGrid` ist nur eine fertige Ansicht. Eine App kann stattdessen `BadgeStore` (öffentlich: Abzeichen, erreicht ja/nein) in einer eigenen Ansicht darstellen. |
+
+## Regel zum KI-Modell (Entscheidung des Inhabers, 29.11.2026)
+
+Bis zur Veröffentlichung läuft die Foto-Auswertung aller Apps mit dem günstigen heutigen Modell. `OPENAI_MODEL` bleibt,
+`OPENAI_MODEL_STRONG` bleibt leer, `MODELS` bleibt leer. Kein Umschalten, auch nicht für eine einzelne App. `model: "strong"`
+darf im Rezept stehen bleiben, damit es später ein Handgriff ist; es wirkt nicht, solange kein stärkeres Modell eingetragen ist.
+Vor dem Einreichen einer App geht die Modellwahl mit Zahlen (Qualität, Kosten je Auswertung) neu an den Inhaber.
+
+Erwünscht sind Verbesserungen, die nichts kosten: Auswertung ohne Zufall (Standard im Vermittler, `deterministic`),
+Nachschritt `finalize` im Rezept und feste Tabellen, aus denen Zahlen (Preisspanne, Kalorien) nach Regel gerechnet werden,
+statt sie dem Modell zu überlassen.

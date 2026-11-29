@@ -408,6 +408,8 @@ def evaluate(app_id, app, case, freigabe):
     """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
     photos = []
     files = case.get("files") or ([case["file"]] if case.get("file") else None)
+    if freigabe and not files:  # verdeckter Satz nur mit festen, angesehenen Fotos (nie Suchtreffer)
+        return None, "noch kein festes Foto (Fotoauswahl offen)"
     for skip in ([0, 1] if case.get("pair") else [0]):
         photo = find_file(files[skip]) if files and skip < len(files) else find_photo(case["search"], skip)
         if not photo:
@@ -449,7 +451,12 @@ def main():
     spec = json.loads(spec_path.read_text())
     if not only and not freigabe:
         changed = changed_recipes(repo, before, spec)
-        only = changed if changed is not None else set()
+        if changed is None:
+            # Inhaber 29.11. 02:40 Wien: keine Läufe über alle Apps mehr, nur die geänderte App, gezielt gestartet.
+            print("::warning::Änderung betrifft alle Rezepte (gemeinsamer Teil): kein automatischer Lauf über alle Apps. "
+                  "Gezielt per „Run workflow“ mit Rezept-ID der geänderten App starten.")
+            return 0
+        only = changed
         if changed is not None and not changed:
             print("Keine Rezepte oder Testfälle geändert, nichts zu prüfen.")
             return 0

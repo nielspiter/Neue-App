@@ -176,9 +176,9 @@ struct AIConsentView: View {
                 onAgree()
             }
             .buttonStyle(.primary)
+            // Ablehnen ist gleich gut zu treffen wie Zustimmen: voller Knopf, nicht nur ein Textlink.
             Button(L("consent.decline"), action: onDecline)
-                .font(theme.font(.subheadline, weight: .medium))
-                .foregroundStyle(.secondary)
+                .buttonStyle(.secondary)
             Text(L("consent.fine"))
                 .font(.caption)
                 .foregroundStyle(.secondary)

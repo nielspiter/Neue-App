@@ -52,6 +52,7 @@ struct PlanRevealView: View {
     }
 
     private func reveal(_ plan: GainPlan) -> some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text(T("plan.title")).font(theme.font(.largeTitle, weight: .bold)).padding(.top, 24)
@@ -98,7 +99,7 @@ struct PlanRevealView: View {
                 }
 
                 if plan.lowBMI || plan.edCaution {
-                    SafetyCard(lowBMI: plan.lowBMI)
+                    SafetyCard(lowBMI: plan.lowBMI).id("safety")
                 }
 
                 MedicalDisclaimer()
@@ -106,6 +107,13 @@ struct PlanRevealView: View {
             .padding(.horizontal, 22)
             .padding(.bottom, 24)
             .opacity(appeared ? 1 : 0)
+        }
+        .onAppear {
+            // Nur Bildschirmfotos: `-scrollTo safety` zeigt die Hilfe-Karte.
+            if let target = ScreenshotSupport.scrollTarget {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo(target, anchor: .center) }
+            }
+        }
         }
         .safeAreaInset(edge: .bottom) {
             Button(T("plan.cta"), action: onContinue)

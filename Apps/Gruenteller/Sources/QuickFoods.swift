@@ -113,6 +113,9 @@ enum Meal: String, CaseIterable, Sendable {
 
 /// Pflanzen-Vielfalt: wie viele verschiedene Pflanzen in einer Woche auf den Tellern lagen.
 enum PlantVariety {
+    /// Vorbild: „30 Pflanzen pro Woche“ (American Gut Project); eine Zahl, die nur steigt, kein Druck.
+    static let weeklyGoal = 30
+
     static func count(names: [[String]]) -> Int {
         Set(names.joined().map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }).count
     }

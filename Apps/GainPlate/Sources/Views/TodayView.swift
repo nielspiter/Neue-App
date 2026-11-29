@@ -15,6 +15,7 @@ struct TodayView: View {
 
     /// Gezeigter Tag; vor und zurück wie im Tagebuch der Vorlagen (BULKR, Yazio). Nie in die Zukunft.
     @State private var day = Calendar.current.startOfDay(for: .now)
+    @State private var showWeekPlan = false
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     private var todayMeals: [Meal] { meals.on(day) }
     private var totals: Nutrients { todayMeals.totals }
@@ -34,6 +35,7 @@ struct TodayView: View {
                         frequentSection
                         nextStepCard
                         fillUpCard
+                        weekPlanCard
                     }
                     mealsSection.id("meals")
                     MedicalDisclaimer().padding(.top, 8)
@@ -41,8 +43,10 @@ struct TodayView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
+            .navigationDestination(isPresented: $showWeekPlan) { WeekPlanView() }
             .onAppear {
-                // Nur für Bildschirmfotos (`-scrollTo meals`).
+                // Nur für Bildschirmfotos (`-showWeekPlan YES`, `-scrollTo meals`).
+                if ScreenshotSupport.showsWeekPlan { showWeekPlan = true }
                 if let target = ScreenshotSupport.scrollTarget {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
                 }
@@ -219,6 +223,31 @@ struct TodayView: View {
                 }
             }
         }
+    }
+
+    /// Einstieg in Wochenplan und Einkaufsliste (Vorlage BULKR, Yazio).
+    private var weekPlanCard: some View {
+        Button {
+            showWeekPlan = true
+        } label: {
+            Card {
+                HStack(spacing: 14) {
+                    Image(systemName: "cart.fill")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(theme.accent)
+                        .frame(width: 44, height: 44)
+                        .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("week.card.title")).font(theme.font(.headline, weight: .semibold))
+                        Text(T("week.card.body")).font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     /// Oft gegessene Gerichte mit einem Tipp noch einmal eintragen (Vorlage MacroFactor, Yazio).

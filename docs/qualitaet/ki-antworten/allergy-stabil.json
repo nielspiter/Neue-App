@@ -10,7 +10,7 @@
   "kind": "label",
   "product": {
    "name": "ДРАЖЕ TIC TAC® СО ВКУСОМ ЦИТРУСОВ",
-   "brand": "Tic Tac"
+   "brand": "TIC TAC"
   },
   "list_readable": "partial",
   "label_language": "ru",
@@ -80,7 +80,8 @@
   "traces_original": "",
   "traces_statement": "",
   "dishes": [],
-  "note": "Die Zutatenliste ist teilweise lesbar, aber der relevante Abschnitt ist erkennbar. Es sind keine der 14 EU-Allergene klar genannt.",
-  "tip": "Für eine sicherere Prüfung die komplette Rückseite mit der Zutatenliste gerade und scharf fotografieren."
+  "claims": [],
+  "note": "Die Zutatenliste ist nur teilweise scharf, aber die wesentlichen Zutaten sind lesbar. Es sind keine der 14 EU-Hauptallergene klar als Zutat erkennbar.",
+  "tip": "Wenn du eine vollständige Prüfung möchtest, fotografiere die Rückseite mit der gesamten Zutatenliste scharf und gerade."
  }
 }

@@ -31,20 +31,18 @@ enum CorrectionSheet {
 struct SheetShareButton: View {
     let analysis: CorrectionAnalysis
     let date: Date
-    @State private var url: URL?
+    @State private var showPreview = ScreenshotSupport.open == "bogen"
 
     var body: some View {
-        Group {
-            if let url {
-                ShareLink(item: url) { Label(T("sheet.share"), systemImage: "square.and.arrow.up") }
-            } else {
-                Button { url = CorrectionSheet.makePDF(analysis: analysis, date: date) } label: {
-                    Label(T("sheet.share"), systemImage: "doc.richtext")
-                }
+        Button { showPreview = true } label: {
+            Label(T("sheet.share"), systemImage: "doc.richtext")
+        }
+        .accessibilityLabel(T("sheet.share"))
+        .sheet(isPresented: $showPreview) {
+            SheetPreview(title: T("sheet.preview.title"), page: CorrectionSheetPage(analysis: analysis, date: date)) {
+                CorrectionSheet.makePDF(analysis: analysis, date: date)
             }
         }
-        .onChange(of: analysis) { _, _ in url = nil }
-        .accessibilityLabel(T("sheet.share"))
     }
 }
 
@@ -131,7 +129,7 @@ struct CorrectionSheetPage: View {
             let grade = GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark)
             return T("sheet.grade", grade.short, GradingScale.current.title)
         case .openWork: return T("hold.open.title")
-        case .needsCheck(let n): return T("hold.check.title", n)
+        case .needsCheck(let n): return n == 1 ? T("hold.check.title.one") : T("hold.check.title", n)
         case .estimatedPoints: return T("hold.points.title")
         }
     }
@@ -143,5 +141,47 @@ struct CorrectionSheetPage: View {
         case .wrong: return "✗"
         case .unanswered: return "–"
         }
+    }
+}
+
+/// Vorschau eines Blattes (Korrekturbogen, Übungsblatt) vor dem Teilen oder Drucken.
+struct SheetPreview<Page: View>: View {
+    @Environment(\.dismiss) private var dismiss
+    let title: String
+    let page: Page
+    let makePDF: @MainActor () -> URL?
+    @State private var url: URL?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                page
+                    .frame(width: CorrectionSheet.pageWidth)
+                    .scaleEffect(previewScale, anchor: .top)
+                    .frame(width: CorrectionSheet.pageWidth * previewScale, alignment: .top)
+                    .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity)
+            }
+            .background(Color(uiColor: .secondarySystemBackground))
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .primaryAction) {
+                    if let url {
+                        ShareLink(item: url) { Label(T("sheet.share"), systemImage: "square.and.arrow.up") }
+                    } else {
+                        ProgressView()
+                    }
+                }
+            }
+            .task { @MainActor in url = makePDF() }
+        }
+    }
+
+    /// Ein A4-Blatt passt in die Breite des iPhones.
+    private var previewScale: CGFloat {
+        min(1, (UIScreen.main.bounds.width - 24) / CorrectionSheet.pageWidth)
     }
 }
