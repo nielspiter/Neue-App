@@ -229,6 +229,15 @@ final class SmileCheck {
     var analysis: SmileAnalysis? { try? JSONDecoder().decode(SmileAnalysis.self, from: analysisData) }
     var comparability: Comparability { Comparability(rawValue: comparabilityRaw) ?? .fair }
     var shadeCode: String { ShadeScale.code(of: stage) }
+
+    /// Messlatte Nr. 37: Nur vergleichbare Fotos zählen in Kurve, Vergleich, Bilanz und Export als Verlaufswert.
+    var countsInTrend: Bool { comparability != .poor }
+}
+
+/// Eine Grundmenge für alle Ansichten (Verlauf, Vergleich, Bilanz, Ergebnis, Export): nur Fotos, die nicht „kaum
+/// vergleichbar“ sind. Reihenfolge bleibt erhalten.
+enum TrendSet {
+    static func comparable(_ checks: [SmileCheck]) -> [SmileCheck] { checks.filter(\.countsInTrend) }
 }
 
 /// Ein Eintrag im Färbe-Tagebuch (Kaffee, Tee, Rotwein ...).

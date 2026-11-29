@@ -31,12 +31,14 @@ struct HistoryView: View {
     }
 
     private var oldestFirst: [SmileCheck] { checks.sorted { $0.date < $1.date } }
+    /// Neueste zuerst, nur vergleichbare Fotos (Messlatte Nr. 37).
+    private var trendChecks: [SmileCheck] { TrendSet.comparable(checks) }
 
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 chartCard
-                if checks.count >= 2 { compareCard }
+                if trendChecks.count >= 2 { compareCard }
                 if let balance = WhiteningPlan.balance(checks: checks, since: WhiteningPlan.start) {
                     balanceCard(balance)
                 }
@@ -45,7 +47,8 @@ struct HistoryView: View {
                         HStack(spacing: 12) {
                             CheckPhoto(data: check.photo, height: 52).frame(width: 52)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(T("result.stage", check.stage, ShadeScale.count)).font(theme.font(.subheadline, weight: .bold))
+                                Text(check.countsInTrend ? T("result.stage", check.stage, ShadeScale.count) : T("history.notInTrend"))
+                                    .font(theme.font(.subheadline, weight: .bold))
                                 Text(check.date.formatted(date: .abbreviated, time: .omitted))
                                     .font(theme.font(.caption)).foregroundStyle(.secondary)
                             }
@@ -69,6 +72,7 @@ struct HistoryView: View {
         SmileCard(title: T("history.chart"), systemImage: "chart.xyaxis.line") {
             Chart {
                 ForEach(oldestFirst) { check in
+                    if check.countsInTrend {
                     RuleMark(
                         x: .value(T("history.axis.date"), check.date),
                         yStart: .value(T("history.axis.brightness"), 17 - check.highStage),
@@ -82,8 +86,16 @@ struct HistoryView: View {
                         .interpolationMethod(.monotone)
                     PointMark(x: .value(T("history.axis.date"), check.date),
                               y: .value(T("history.axis.brightness"), 17 - check.stage))
-                        .foregroundStyle(check.comparability == .poor ? Color.secondary : theme.accent)
+                        .foregroundStyle(theme.accent)
                         .symbolSize(check.comparability == .good ? 90 : 45)
+                    } else {
+                        // Kaum vergleichbar: nur ein grauer Ring unten am Rand, kein Wert auf der Kurve.
+                        PointMark(x: .value(T("history.axis.date"), check.date),
+                                  y: .value(T("history.axis.brightness"), 1))
+                            .symbol(.circle)
+                            .foregroundStyle(Color.secondary.opacity(0.6))
+                            .symbolSize(40)
+                    }
                 }
             }
             .chartYScale(domain: 1...16)
@@ -103,8 +115,8 @@ struct HistoryView: View {
     }
 
     private var compareCard: some View {
-        let newest = checks[0]
-        let other = compareFirst ? oldestFirst[0] : checks[1]
+        let newest = trendChecks[0]
+        let other = compareFirst ? (trendChecks.last ?? trendChecks[1]) : trendChecks[1]
         let trend = ShadeTrend.between(previous: other.stage, previousQuality: other.comparability,
                                        current: newest.stage, currentQuality: newest.comparability)
         return SmileCard(title: T("history.compare"), systemImage: "rectangle.split.2x1") {

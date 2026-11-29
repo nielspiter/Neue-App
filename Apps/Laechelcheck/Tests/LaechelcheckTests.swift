@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Laechelcheck
 
@@ -112,5 +113,26 @@ final class LaechelcheckTests: XCTestCase {
         cool.photo.lighting = "too_cool"
         XCTAssertEqual(cool.conditions.comparability, .poor)
         XCTAssertEqual(ShadeTrend.between(previous: 9, previousQuality: .good, current: 4, currentQuality: .poor), .notComparable)
+    }
+
+    /// Messlatte Nr. 37: Ein kaum vergleichbares Foto zählt in keiner Folgeansicht (Vergleich, Bilanz, Export).
+    func testPoorPhotoNeverCountsInFollowUpViews() throws {
+        let good = try demo()
+        var warm = try demo()
+        warm.photo.lighting = "too_warm"
+        warm.shade.nearest = "B1"
+        let container = try ModelContainer(for: SmileCheck.self, StainEntry.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let first = SmileCheck(analysis: good, photo: nil, date: start)
+        let poor = SmileCheck(analysis: warm, photo: nil, date: start.addingTimeInterval(86_400 * 7))
+        context.insert(first)
+        context.insert(poor)
+        XCTAssertFalse(poor.countsInTrend)
+        XCTAssertEqual(TrendSet.comparable([poor, first]).map(\.id), [first.id])
+        // Bilanz: nur ein vergleichbares Foto, also keine Aussage statt „viel heller“.
+        XCTAssertNil(WhiteningPlan.balance(checks: [first, poor], since: start))
+        XCTAssertTrue(HistoryExport.csv([first, poor]).contains(T("export.inTrend.no")))
     }
 }
