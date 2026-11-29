@@ -7,7 +7,8 @@ struct WeekPlanView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
-    @State private var tab = 0
+    /// `-weekTab 1` (nur Bildschirmfotos) öffnet gleich den Einkauf.
+    @State private var tab = UserDefaults.standard.integer(forKey: "weekTab")
     @State private var logged: String?
     @AppStorage("gain.shopping.checked") private var checkedRaw = ""
 
@@ -47,7 +48,8 @@ struct WeekPlanView: View {
     @ViewBuilder
     private func planList(_ plan: WeekPlan) -> some View {
         Text(T("week.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-        ForEach(plan.days, id: \.date) { day in
+        // Vergangene Tage der Woche ausblenden; der Einkauf zählt weiter die ganze Woche.
+        ForEach(plan.days.filter { $0.date >= Calendar.current.startOfDay(for: .now) }, id: \.date) { day in
             Card {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline) {

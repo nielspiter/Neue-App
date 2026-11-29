@@ -13,7 +13,7 @@
    "brand": ""
   },
   "list_readable": "none",
-  "label_language": "",
+  "label_language": "en",
   "ingredients": [],
   "findings": [
    {
@@ -25,7 +25,8 @@
   "traces_original": "",
   "traces_statement": "",
   "dishes": [],
-  "note": "Vorderseite des Glases ist zu sehen, die Zutatenliste ist nicht lesbar. Das Produkt ist klar als Erdnussbutter erkennbar.",
-  "tip": "Bitte die Rückseite mit der Zutatenliste fotografieren."
+  "claims": [],
+  "note": "Vorderseite des Produkts ist sichtbar, aber keine Zutatenliste lesbar. Der Produktname ist klar erkennbar.",
+  "tip": "Bitte die Rückseite mit der Zutatenliste und möglichen Spurenhinweisen fotografieren."
  }
 }

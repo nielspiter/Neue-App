@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-29 02:59 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-29 04:16 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Stand: 2026-11-29 02:59 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Farbsaison](Farbsaison/kennzahlen.md) | 1 von 18 | – |
 | [Formwerk](Formwerk/kennzahlen.md) | 6 von 18 | – |
 | [Fundwert](Fundwert/kennzahlen.md) | 8 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×) |
-| [GainPlate](GainPlate/kennzahlen.md) | 10 von 18 | Wiederholbarkeit (gleiches Foto 5×) |
+| [GainPlate](GainPlate/kennzahlen.md) | 10 von 18 | Wiederholbarkeit (gleiches Foto 5×), Bild-Ähnlichkeit zur ähnlichsten Schwester-App |
 | [Gruenteller](Gruenteller/kennzahlen.md) | 10 von 18 | Sperrfehler im verdeckten Freigabesatz, Startzeit im Simulator, Kontrast-Verstöße, Abgeschnitten bei größter Schrift, Knöpfe ohne Vorlese-Beschriftung |
 | [Haarbild](Haarbild/kennzahlen.md) | 8 von 18 | Wiederholbarkeit (gleiches Foto 5×) |
 | [Habgut](Habgut/kennzahlen.md) | 2 von 18 | – |
@@ -24,9 +24,9 @@ Stand: 2026-11-29 02:59 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Menuewahl](Menuewahl/kennzahlen.md) | 9 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Erkennungsrate Testfotos |
 | [Pfotencheck](Pfotencheck/kennzahlen.md) | 10 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×) |
 | [Rasenrat](Rasenrat/kennzahlen.md) | 2 von 18 | – |
-| [Restlos](Restlos/kennzahlen.md) | 17 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Wiederholbarkeit (gleiches Foto 5×), Startzeit im Simulator, Kontrast-Verstöße, Knöpfe ohne Vorlese-Beschriftung |
+| [Restlos](Restlos/kennzahlen.md) | 17 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Wiederholbarkeit (gleiches Foto 5×), Startzeit im Simulator, Kontrast-Verstöße, Knöpfe ohne Vorlese-Beschriftung, Bild-Ähnlichkeit zur ähnlichsten Schwester-App |
 | [Rotstift](Rotstift/kennzahlen.md) | 9 von 18 | Richtige Fälle im Freigabesatz, Erkennungsrate Testfotos, Ablehnung von Fehlfotos |
-| [Spurenfrei](Spurenfrei/kennzahlen.md) | 7 von 18 | Wiederholbarkeit (gleiches Foto 5×) |
+| [Spurenfrei](Spurenfrei/kennzahlen.md) | 7 von 18 | – |
 | [Stilfaden](Stilfaden/kennzahlen.md) | 9 von 18 | Sperrfehler im verdeckten Freigabesatz, Erkennungsrate Testfotos, Ablehnung von Fehlfotos |
 | [Verkaufsklar](Verkaufsklar/kennzahlen.md) | 15 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×), Startzeit im Simulator, Kontrast-Verstöße, Knöpfe ohne Vorlese-Beschriftung |
 | [Wandklar](Wandklar/kennzahlen.md) | 10 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Erkennungsrate Testfotos |

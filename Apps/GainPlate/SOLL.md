@@ -52,6 +52,17 @@ Beleg im Sammelzweig (`docs/qualitaet/ki/gainplate.json`, Lauf 01:40 UTC, Testmo
 
 Getrennt ausgewiesen: **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Bezahlen, Daten) 27 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16; gemessen mit dem Testmodell) 6 von 8. Offen bleiben dort A12 und A16: Teller mit bekanntem Wert und der Direktvergleich fehlen; das wird vor dem Einreichen einmal mit dem Veröffentlichungs-Modell gemessen. Die Freigabe bleibt davon unberührt gesperrt.
 
+### Nachsehen (2026-11-29, 04:00 UTC, Sammelzweig `9b64385` mit `db1c59e`, 12 Fotos von 03:24 UTC)
+
+**Geprüfte Punktzahl (F3.2): 81,4 von 100, unverändert.** Produkt 27 von 34, Genauigkeit 6 von 8. Das Neue liegt in Punkten, die schon voll gewertet waren (Verlauf, nächster Schritt), deshalb bewegt sich die Zahl nicht. Es verbessert aber den Umfang gegen die Vorlagen.
+
+**Neu mit Foto belegt:** Wochenplan (7 Tage, Portionen aufs Tagesziel, Quelle „feste GainPlate-Liste, BLS/USDA“, auf dem iPhone berechnet), Körpermaße mit Veränderung seit der ersten Messung, „Oft gegessen“ mit Erklärung, Mahlzeiten nach Tageszeit mit echten Essensbildern, Bezahlseite in Euro. Vorlagen-Abdeckung 83 % nach Code übernommen; an Fotos sind jetzt 9 der gebauten Zeilen zu sehen.
+
+**Offen**
+1. Zwei Fotos sind leer (`2-plan`, `3-start`, je 8838 Bytes). Der Plan-Satz „Rechnung, keine Zusage“ ist damit in dieser Runde nicht belegt. Die Einkaufsliste (zweiter Reiter) ist auf keinem Foto.
+2. Das Ergebnis heißt weiter „Demo“ mit oranger Fläche und dem Satz „Die echte Auswertung ist noch nicht eingerichtet“. Ein Foto mit echter Auswertung fehlt.
+3. Unverändert: Teller mit bekanntem Wert, Tipper und Zeit gegen einen neuen KI-Chat (kostenloser Teil von Nr. 24), Hilfe-Karte und Alterstor auf Foto, Rechtsfrage 18+ beim Inhaber.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
@@ -223,15 +234,15 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 9 | Wochenplan mit Rezepten und Einkaufsliste | **gebaut 29.11.**: 7 Tage aus fester Gericht-Liste, Portionen aufs Tagesziel, kleiner Appetit → leichte Gerichte, Einkauf zusammengerechnet zum Abhaken und Teilen, heutiges Gericht mit einem Tipp eintragen; ohne KI, nichts verlässt das iPhone; Foto `3e-wochenplan`, Tests `testWeekPlan*` |
 | 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
 | 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
-| 12 | Körpermaße und Fortschrittsfotos | offen |
+| 12 | Körpermaße und Fortschrittsfotos | teilweise: **Körpermaße gebaut 29.11.** (Oberarm, Brust, Taille, Oberschenkel, Veränderung seit erster Messung, neutral ohne rote Zahlen, nur auf dem iPhone); Fortschrittsfotos offen (Familie Körper-Verlauf, Baustein) |
 | 13 | Widget, Apple Health | offen (Health braucht den Kern) |
 | 14 | Erinnerungen (Essenszeit, Wiegen) | gebaut |
 | 15 | Export | gebaut (CSV) |
 | 16 | Serie (Flamme) | gebaut |
 
-**Abdeckung:** 11 gebaut (1–5, 7–9, 14–16), 2 teilweise (6 mit 2 von 4 Wegen, 10), 2 offen (12, 13), 1 bewusst weggelassen → (11 + 0,5 + 0,5) / 15 = **80 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
-**Größte Lücken:** Strichcode und Lebensmittel-Suche, Körpermaße und Fortschrittsfotos, Widget/Apple Health.
-**Nächster Schritt:** Körpermaße (Arm, Brust, Taille) im Fortschritt; Strichcode wartet auf eine kostenlose Produktdatenbank (Open Food Facts) und gehört in den Familien-Baustein.
+**Abdeckung:** 11 gebaut (1–5, 7–9, 14–16), 3 teilweise (6 mit 2 von 4 Wegen, 10, 12), 1 offen (13), 1 bewusst weggelassen → (11 + 1,5) / 15 = **83 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
+**Größte Lücken:** Strichcode und Lebensmittel-Suche, Widget/Apple Health, Fortschrittsfotos.
+**Nächster Schritt:** Kern-Wünsche Widget/Apple Health und Strichcode (Open Food Facts, Familien-Baustein); in der App bis dahin Feinschliff nach Prüfer und Astra.
 
 **Weggelassene Nachteile:** Bezahlseite vor dem ersten Ergebnis, Jahresabo ohne Test, US-Einheiten, Werbung, Abnehm-Sprache,
 scheingenaue Einzelzahl.
