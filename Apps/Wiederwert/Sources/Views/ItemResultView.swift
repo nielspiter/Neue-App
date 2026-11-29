@@ -107,7 +107,7 @@ struct ItemResultView: View {
                         HStack(spacing: 12) {
                             Image(systemName: "tag").font(.title3).foregroundStyle(theme.accent)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(T("result.labelHint.title")).font(theme.font(.subheadline, weight: .semibold))
+                                Text(T(analysis.item.brand.isEmpty && analysis.item.size.isEmpty ? "result.labelHint.title" : analysis.item.brand.isEmpty ? "result.labelHint.brand" : "result.labelHint.size")).font(theme.font(.subheadline, weight: .semibold))
                                 Text(T("result.labelHint.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }

@@ -163,11 +163,12 @@ struct BargainResultView: View {
                         save()
                         onDone()
                     } label: {
-                        Label(T("bargain.save"), systemImage: "checkmark")
+                        Label(T("bargain.save"), systemImage: "checkmark").lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .buttonStyle(.primary)
                     .disabled(asking == nil)
                     Button(T("bargain.next"), action: { save(); onRetake() })
+                        .lineLimit(1).minimumScaleFactor(0.8)
                         .font(theme.font(.subheadline, weight: .semibold))
                         .tint(theme.accent)
                 }
