@@ -19,6 +19,8 @@ struct ResaleAnalysis: Codable, Equatable {
     var brandClues: [String]? = nil
     var materialBasis: String? = nil
     var tagsAttached: Bool? = nil
+    /// Nur ein Ausschnitt (Stoff, Mangel, Etikett) zu sehen, kein Foto vom ganzen Teil.
+    var closeUp: Bool? = nil
     var luxurySuspected: Bool? = nil
     var newPrice: Double? = nil
     var notable: String? = nil
@@ -31,7 +33,7 @@ struct ResaleAnalysis: Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case isFashionItem = "is_fashion_item", item, brandConfidence = "brand_confidence", condition, price, markets
         case bestMarket = "best_market", listing, tips, searchQuery = "search_query", note
-        case brandClues = "brand_clues", materialBasis = "material_basis", tagsAttached = "tags_attached"
+        case brandClues = "brand_clues", materialBasis = "material_basis", tagsAttached = "tags_attached", closeUp = "close_up"
         case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence, priceSource = "price_source"
     }
 

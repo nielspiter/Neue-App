@@ -134,7 +134,7 @@ struct ShieldView: View {
                         .foregroundStyle(FindingStatus.traces.color)
                         .frame(width: 40)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(T("home.recheck.title", due.count)).font(theme.font(.headline, weight: .semibold))
+                        Text(due.count == 1 ? T("home.recheck.title.one") : T("home.recheck.title", due.count)).font(theme.font(.headline, weight: .semibold))
                         Text(T("home.recheck.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     }
                     Spacer()

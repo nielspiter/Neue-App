@@ -357,3 +357,5 @@
 "proceeds.shipping.own" = "%@ trägst du";
 "proceeds.shipping.open" = "noch offen";
 "bargain.ask.copy" = "Frage kopieren";
+"result.closeUp.title" = "Nur ein Ausschnitt zu sehen";
+"result.closeUp.body" = "Für Preis und Inserat zählt das ganze Teil. Übersichtsfoto aufnehmen und die Nahaufnahme als zweites Foto dazunehmen.";

@@ -357,3 +357,5 @@
 "proceeds.shipping.own" = "%@ paid by you";
 "proceeds.shipping.open" = "still open";
 "bargain.ask.copy" = "Copy question";
+"result.closeUp.title" = "Only a detail is visible";
+"result.closeUp.body" = "Price and listing depend on the whole item. Take an overview photo and add the close-up as a second photo.";

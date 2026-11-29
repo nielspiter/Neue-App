@@ -7,7 +7,9 @@ struct MistakeCollectionView: View {
     @Environment(\.theme) private var theme
     let corrections: [Correction]
     @State private var subject: Subject?
-    @State private var sheetURL: URL?
+    @State private var showSheet = ScreenshotSupport.open == "sheet"
+
+    private var sheetAnalyses: [CorrectionAnalysis] { shown.prefix(6).compactMap(\.analysis) }
 
     private var available: [Subject] {
         Array(Set(corrections.map(\.subject))).sorted { $0.rawValue < $1.rawValue }
@@ -36,19 +38,14 @@ struct MistakeCollectionView: View {
                             .font(theme.font(.headline, weight: .semibold))
                         Text(T("collection.sheet.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        if let sheetURL {
-                            ShareLink(item: sheetURL) { Label(T("collection.sheet.share"), systemImage: "square.and.arrow.up") }
-                                .buttonStyle(.primary)
-                        } else {
-                            Button {
-                                sheetURL = PracticeSheet.makePDF(analyses: shown.prefix(6).compactMap(\.analysis), date: .now)
-                                Haptics.success()
-                            } label: {
-                                Label(T("collection.sheet.make"), systemImage: "printer")
-                            }
-                            .buttonStyle(.primary)
-                            .disabled(shown.isEmpty)
+                        Button {
+                            Haptics.tick()
+                            showSheet = true
+                        } label: {
+                            Label(T("collection.sheet.make"), systemImage: "printer")
                         }
+                        .buttonStyle(.primary)
+                        .disabled(shown.isEmpty)
                     }
                 }
                 if shown.isEmpty {
@@ -65,7 +62,13 @@ struct MistakeCollectionView: View {
         }
         .screenBackground()
         .navigationTitle(T("collection.title"))
-        .onChange(of: subject) { _, _ in sheetURL = nil }
+        // Die Seite hat ihre eigene Aktion (Übungsblatt); der schwebende Foto-Knopf würde nur die Liste verdecken.
+        .hidesShellScanButton()
+        .sheet(isPresented: $showSheet) {
+            SheetPreview(title: T("collection.sheet.title"), page: PracticeSheetPage(analyses: sheetAnalyses, date: .now)) {
+                PracticeSheet.makePDF(analyses: sheetAnalyses, date: .now)
+            }
+        }
     }
 
     private func workSection(_ correction: Correction, _ analysis: CorrectionAnalysis) -> some View {
@@ -150,9 +153,16 @@ struct PracticeSheetPage: View {
         var answer: String
     }
 
+    /// Gleiche Aufgaben aus mehreren Arbeiten nur einmal aufs Blatt.
     private var items: [Item] {
+        var seen = Set<String>()
+        return allItems.filter { seen.insert($0.question.lowercased().trimmingCharacters(in: .whitespaces)).inserted }
+    }
+
+    private var allItems: [Item] {
         analyses.flatMap { analysis -> [Item] in
-            let redo = analysis.mistakes.filter { !$0.question.isEmpty }
+            // Bei freien Texten ist die Schreibaufgabe selbst keine Übung: dort zählen die Textkorrekturen.
+            let redo = analysis.isOpenWork ? [] : analysis.mistakes.filter { !$0.question.isEmpty }
                 .map { Item(question: $0.question, hint: "", answer: $0.correctAnswer) }
             let text = (analysis.shownTextReview?.corrections ?? []).map {
                 Item(question: T("collection.fix", $0.original), hint: $0.rule, answer: $0.corrected)

@@ -1,0 +1,123 @@
+{
+  "is_schoolwork": true,
+  "subject": "math",
+  "topic": "Rechnen: Einmaleins und Plus/Minus",
+  "level_guess": "Klasse 3",
+  "tasks": [
+    {
+      "number": "a",
+      "question": "7 · 8 =",
+      "student_answer": "54",
+      "correct_answer": "56",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Fast! 7 · 8 ist 56. Merktrick: 5, 6, 7, 8, also 56 = 7 · 8.",
+      "note_adult": "Einmaleins-Reihe mit 7 noch nicht sicher.",
+      "certainty": "sure",
+      "reading_note": ""
+    },
+    {
+      "number": "b",
+      "question": "125 + 37 =",
+      "student_answer": "162",
+      "correct_answer": "162",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig, auch mit dem Übertrag!",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+    },
+    {
+      "number": "c",
+      "question": "81 : 9 =",
+      "student_answer": "9",
+      "correct_answer": "9",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Super, du kennst die Umkehraufgabe 9 · 9 = 81.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+    },
+    {
+      "number": "d",
+      "question": "300 − 145 =",
+      "student_answer": "155",
+      "correct_answer": "155",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Klasse, über die Nullen hinweg richtig gerechnet.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+    },
+    {
+      "number": "e",
+      "question": "12 · 12 =",
+      "student_answer": "124",
+      "correct_answer": "144",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "12 · 12 ist 144. Rechne in zwei Schritten: 10 · 12 = 120 und 2 · 12 = 24, zusammen 144.",
+      "note_adult": "Teilprodukte falsch zusammengesetzt (120 + 4 statt 120 + 24).",
+      "certainty": "check",
+      "reading_note": "„124“: die 2 könnte auch eine 4 sein. Bitte am Blatt prüfen."
+    },
+    {
+      "number": "f",
+      "question": "6 · 9 =",
+      "student_answer": "54",
+      "correct_answer": "54",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig!",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+    }
+  ],
+  "points_printed": false,
+  "strengths": [
+    "Plus und Minus mit Übertrag sicher",
+    "Umkehraufgaben beim Teilen"
+  ],
+  "practice_focus": [
+    "Siebener-Reihe",
+    "Große Malaufgaben in Schritten (Zehner und Einer)"
+  ],
+  "practice": [
+    {
+      "question": "7 · 6 = ?",
+      "hint": "Denk an 7 · 5 und dann noch eine 7 dazu.",
+      "answer": "42"
+    },
+    {
+      "question": "11 · 12 = ?",
+      "hint": "10 · 12 und 1 · 12 zusammenzählen.",
+      "answer": "132"
+    },
+    {
+      "question": "7 · 9 = ?",
+      "hint": "7 · 10 minus 7.",
+      "answer": "63"
+    }
+  ],
+  "summary_child": "Vier von sechs Aufgaben richtig! Bei 7 · 8 und 12 · 12 hat sich ein Fehler eingeschlichen, das üben wir.",
+  "summary_adult": "Addition, Subtraktion und Division sicher. Unsicher: Siebener-Reihe und Malaufgaben über 10 · 10. Aufgabe e) bitte kurz prüfen, die Ziffer war nicht eindeutig.",
+  "legibility": "good",
+  "note": "",
+  "work_type": "closed"
+}

@@ -10,9 +10,9 @@
 /* Questions (at most three pages before the first photo) */
 "q.welcome.title" = "Can I eat this?";
 "q.welcome.sub" = "Take a photo of your meal, a package or the menu. Bauchgefühl tells you whether it suits your pregnancy.";
-"q.welcome.b1" = "Traffic light for every ingredient, with the reason and a better alternative";
-"q.welcome.b2" = "Daily caffeine counter and a reminder for folic acid and iodine";
-"q.welcome.b3" = "Based on public pregnancy guidance. For questions about your health: ask your midwife or doctor";
+"q.welcome.b1" = "Traffic light per ingredient, with reason and alternative";
+"q.welcome.b2" = "Caffeine counter and folic acid reminder";
+"q.welcome.b3" = "Based on Gesund ins Leben. No medication checks; health questions go to your midwife or doctor";
 "q.week.title" = "Which week are you in?";
 "q.week.sub" = "We use it to work out your due date. You can enter the exact date in your profile.";
 "q.week.unit" = "weeks";
@@ -86,7 +86,7 @@
 "home.nodue.title" = "When is your due date?";
 "home.nodue.button" = "Enter due date";
 "home.scan.title" = "Can I eat this?";
-"home.scan.body" = "A photo of the plate, the package or the menu is enough.";
+"home.scan.body" = "Tap the round button below and photograph your plate, package or menu. Without a photo, use the list.";
 "home.scan.button" = "Check food";
 "home.lexicon.button" = "Look it up in the list without a photo";
 "home.caffeine.title" = "Caffeine today";
@@ -280,11 +280,11 @@
 /* Paywall */
 "paywall.headline" = "Eat with peace of mind";
 "paywall.sub" = "Check every meal, package and menu as often as you like.";
-"paywall.b.checks" = "Check meals, packages and menus with a photo";
+"paywall.b.checks" = "Photo checks: 3 free, unlimited with subscription";
 "paywall.b.label" = "Check the label and ingredient list too";
-"paywall.b.lexicon" = "Food list that works offline";
-"paywall.b.caffeine" = "Caffeine counter for every day";
-"paywall.b.reminder" = "Reminder for folic acid and iodine";
+"paywall.b.lexicon" = "Food list without internet (always free)";
+"paywall.b.caffeine" = "Caffeine counter (always free)";
+"paywall.b.reminder" = "Folic acid and iodine reminder (always free)";
 
 /* Sample data for screenshots */
 "demo.s.pizza" = "Pizza margherita";
@@ -294,7 +294,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Your photo only goes to the AI service for the analysis, together with your week and answers, without your name. We don't store it and it isn't used for training; the AI service may keep requests briefly. Due date, history and results are only stored on your iPhone.";
+"q.welcome.b4" = "Photo, week and answers go to the AI service without your name, only for the analysis, not stored, not used for training. Due date and history are only stored on your iPhone.";
 "result.correct" = "Something wrong? Add details and check again";
 "result.label.title" = "Text read from the label";
 "result.label.hint" = "Compare the text with the package. If something is missing, take a closer photo of the label.";
@@ -346,7 +346,7 @@
 "risk.vitamin_a" = "Risk: too much vitamin A";
 "risk.herbal" = "Risk: herbs and active substances";
 "risk.sweetener" = "Risk: sweetener";
-"home.caffeine.source" = "Guide: at most 200 mg a day (EFSA, as of 2015). Amounts per drink are averages.";
+"home.caffeine.source" = "Guide: at most 200 mg a day (EFSA, as of 2015, to be reviewed by end of 2027). Amounts per drink are averages.";
 "consent.title.own" = "Before you check your first meal";
 "consent.note" = "Sent with the photo, without your name: your pregnancy week, your toxoplasmosis and diet answers and today's caffeine. None of it is stored.";
 
@@ -371,3 +371,112 @@
 "demo.s.cheese.r" = "Pasteurised camembert without the rind is fine; with the rind only when baked hot.";
 "demo.s.soup.r" = "Cooked lentils provide iron and folate.";
 "demo.s.tiramisu.r" = "Usually made with raw egg. Without raw egg, for example with cream, it's fine.";
+
+/* Runde 3: Liste erweitert */
+"lex.milk" = "Milk (pasteurised, UHT)";
+"lex.milk.d" = "Fine and provides calcium and iodine.";
+"lex.butter" = "Butter, cream, sour cream";
+"lex.butter.d" = "Made from pasteurised milk, fine.";
+"lex.kefir" = "Kefir, buttermilk, skyr";
+"lex.kefir.d" = "From the chilled shelf, fine. Finish soon after opening.";
+"lex.processedcheese" = "Processed cheese";
+"lex.processedcheese.d" = "Made with strong heat, fine.";
+"lex.bakedcheese" = "Cheese, baked hot";
+"lex.bakedcheese.d" = "Any cheese is fine when baked until piping hot.";
+"lex.chicken" = "Chicken, turkey (cooked through)";
+"lex.chicken.d" = "Fine when cooked through. Keep raw poultry away from salad.";
+"lex.mince" = "Minced meat, cooked through";
+"lex.mince.d" = "Fine when cooked through with no pink.";
+"lex.sausage" = "Sausages (frankfurters)";
+"lex.sausage.d" = "Better eaten heated through, then fine.";
+"lexq.sausage" = "Will it be heated through before eating?";
+"lex.bratwurst" = "Bratwurst, well cooked";
+"lex.bratwurst.d" = "Fine when cooked through.";
+"lex.cannedfish" = "Canned fish (except tuna)";
+"lex.cannedfish.d" = "Heat-treated in the can, fine, and provides omega-3 fats.";
+"lex.shrimp" = "Prawns, shrimp";
+"lex.shrimp.d" = "Depends on cooking. Not raw or cold from the counter; freshly cooked through and hot is fine.";
+"lexq.shrimp" = "Are they freshly cooked through and hot?";
+"lex.mussels" = "Mussels, clams";
+"lex.mussels.d" = "Only when cooked through. Don't eat any that didn't open.";
+"lexq.mussels" = "Are they cooked through?";
+"lex.pickledfish" = "Pickled raw herring";
+"lex.pickledfish.d" = "Marinated raw, not heated. Fried herring is the better choice.";
+"lex.hollandaise" = "Hollandaise, béarnaise";
+"lex.hollandaise.d" = "Freshly whisked often uses barely heated yolk. From a packet or jar it's fine.";
+"lexq.hollandaise" = "Is it from a packet or jar?";
+"lex.baked" = "Cake, pancakes, baked goods";
+"lex.baked.d" = "Fine when baked through, even with egg. Just not the raw batter.";
+"lex.chocolate" = "Chocolate, sweets";
+"lex.chocolate.d" = "Fine in moderation. Dark chocolate contains a little caffeine.";
+"lex.greentea" = "Green tea, matcha, mate, cola";
+"lex.greentea.d" = "Contains caffeine. Counts towards the 200 mg a day.";
+"lex.fruittea" = "Fruit tea, rooibos";
+"lex.fruittea.d" = "Caffeine-free, fine.";
+"lex.juice" = "Bottled fruit juice";
+"lex.juice.d" = "Pasteurised, fine. Better diluted because of the sugar.";
+"lex.cutfruit" = "Cut fruit, fruit salad";
+"lex.cutfruit.d" = "Not ready-cut from the chiller or counter. Freshly cut at home is fine.";
+"lexq.cutfruit" = "Did you cut it fresh yourself?";
+"lex.legumes" = "Lentils, beans, chickpeas (cooked)";
+"lex.legumes.d" = "Highly recommended: protein, iron and folate.";
+"lex.grains" = "Bread, oats, rice, pasta, potatoes";
+"lex.grains.d" = "Fine; wholegrain provides fibre.";
+"lex.nuts" = "Nuts, almonds";
+"lex.nuts.d" = "Fine. Avoiding them does not prevent allergies.";
+"lex.tofu" = "Tofu, plant milks";
+"lex.tofu.d" = "Fine. Choose plant milks fortified with calcium.";
+"share.button" = "Share result";
+"share.footer" = "Checked with Bauchgefühl. An estimate, not medical advice.";
+"history.export" = "Export history";
+"history.export.title" = "My Bauchgefühl history";
+"history.export.week" = "Week %d";
+
+/* Runde 4: Liste erweitert */
+"lex.mascarpone" = "Mascarpone, cottage cheese";
+"lex.mascarpone.d" = "Made from pasteurised milk, fine. In tiramisu it depends on the egg.";
+"lex.halloumi" = "Halloumi, grilling cheese";
+"lex.halloumi.d" = "Fine when grilled or fried.";
+"lex.goatcheese" = "Goat's cheese";
+"lex.goatcheese.d" = "Depends on the milk and the rind. Pasteurised without the rind, or baked hot, is fine.";
+"lexq.goatcheese" = "Is it pasteurised and without the rind (or baked hot)?";
+"lex.packedice" = "Packaged ice cream, milkshake";
+"lex.packedice.d" = "Made industrially from pasteurised ingredients, fine.";
+"lex.leberkaese" = "Leberkäse (Bavarian meat loaf)";
+"lex.leberkaese.d" = "Fine fresh and hot. Better not cold as a cold cut.";
+"lexq.leberkaese" = "Is it fresh and hot?";
+"lex.bacon" = "Bacon, pancetta (fried)";
+"lex.bacon.d" = "Fine when fried crisp. Not raw or just warmed.";
+"lexq.bacon" = "Is it fried crisp?";
+"lex.broth" = "Soup, stew, goulash (cooked)";
+"lex.broth.d" = "Fine when cooked through.";
+"lex.roe" = "Caviar, fish roe";
+"lex.roe.d" = "Raw, not heated. Better leave it out.";
+"lex.surimi" = "Surimi (crab sticks)";
+"lex.surimi.d" = "Made from heated fish paste, fine. Finish the pack soon.";
+"lex.whitefish" = "Fish, fried or steamed";
+"lex.whitefish.d" = "Fine when cooked through, and provides iodine.";
+"lex.eggliqueur" = "Egg liqueur, eggnog";
+"lex.eggliqueur.d" = "Contains alcohol. There is no amount of alcohol in pregnancy without risk.";
+"lex.alcfreewine" = "Alcohol-free wine and sparkling wine";
+"lex.alcfreewine.d" = "May still contain small amounts of alcohol. Better a juice spritzer.";
+"lex.cocoa" = "Cocoa, hot chocolate";
+"lex.cocoa.d" = "Fine, contains only a little caffeine.";
+"lex.smoothie" = "Smoothie, freshly squeezed juice";
+"lex.smoothie.d" = "Fine when freshly made at home from washed fruit.";
+"lex.seaweed" = "Seaweed";
+"lex.seaweed.d" = "Dried seaweed can contain very high iodine. Only a little, like the nori in sushi.";
+"lex.cinnamon" = "Cinnamon";
+"lex.cinnamon.d" = "Cassia cinnamon contains coumarin. Fine as a spice in normal amounts, not by the spoonful.";
+"lex.sweetener" = "Sweeteners";
+"lex.sweetener.d" = "Fine in moderation. Water and unsweetened tea are the better choice.";
+"lex.mushrooms" = "Mushrooms (cooked)";
+"lex.mushrooms.d" = "Fine when cooked. Wild-picked mushrooms only in small amounts.";
+"lex.avocado" = "Avocado, olives, jarred pesto";
+"lex.avocado.d" = "Fine.";
+"lex.seeds" = "Seeds";
+"lex.seeds.d" = "Fine and provides fibre.";
+"demo.s.salad" = "Mixed salad, washed at home";
+"demo.s.salad.r" = "Freshly washed vegetables: nothing stands out.";
+"demo.s.toast" = "Toast with fruit and cream cheese";
+"demo.s.toast.r" = "Pasteurised cream cheese and washed fruit: nothing stands out.";

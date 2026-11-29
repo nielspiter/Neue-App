@@ -8,6 +8,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "check"
     @State private var showScan = false
+    @Query private var checks: [Check]
 
     var body: some View {
         TabShell(
@@ -52,6 +53,7 @@ struct RootView: View {
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
+        .onChange(of: checks.count, initial: true) { RecheckReminder.reschedule(checks: checks) }
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
