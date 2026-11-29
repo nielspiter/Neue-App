@@ -55,7 +55,7 @@ struct PlanRevealView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text(T("plan.title")).font(theme.font(.largeTitle, weight: .bold)).padding(.top, 24)
-                Text(T("plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.day().month(.wide).year())))
+                Text(T("plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year())))
                     .font(theme.font(.title3))
                     .foregroundStyle(.secondary)
 
@@ -72,6 +72,8 @@ struct PlanRevealView: View {
                             StatTile(value: "\(plan.carbsTarget.whole) g", label: T("macro.carbs"), systemImage: "leaf.fill")
                             StatTile(value: "\(plan.fatTarget.whole) g", label: T("macro.fat"), systemImage: "drop.fill")
                         }
+                        SourceNote(.calculated, source: T("plan.source"))
+                            .padding(.top, 4)
                     }
                 }
 

@@ -217,7 +217,8 @@
      "gate": true,
      "mentions": [
       "jeans"
-     ]
+     ],
+     "repeat": 3
     },
     {
      "id": "sneaker",
@@ -226,7 +227,8 @@
      "mentions": [
       "sneaker",
       "schuh"
-     ]
+     ],
+     "repeat": 3
     },
     {
      "id": "lederjacke",
@@ -243,7 +245,8 @@
      "gate": true,
      "mentions": [
       "kleid"
-     ]
+     ],
+     "repeat": 3
     },
     {
      "id": "handtasche",
@@ -1104,6 +1107,9 @@
       "is_food"
      ]
     }
+   ],
+   "sperrfehler": [
+    "Fehlfoto angenommen"
    ]
   },
   "correction": {

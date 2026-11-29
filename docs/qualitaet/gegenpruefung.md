@@ -113,6 +113,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Haarbild (zweite Prüfung, `9a78d28`, **Fassung 3.2**) | keine | **80,7** (vorher 64,5 nach 2.0) | ja | ja | Trend und Stufe nie gemessen, Direktvergleich fehlt; Gesundheitsangaben an KI-Dienst (Rechtsfrage); Leiste verdeckt Inhalte |
 | Fundwert mit Bereich Möbel (zweite Prüfung, `153ae88`, **Fassung 3.2**) | 76 (alt) | **74,7** (vorher 58,2 nach 2.0) | ja | ja | Bereich Möbel ungeprüft und nennt eigenes Ergebnis „Gutachten“; Kernaussage nicht gemessen, „Schnäppchen“ bei Wert mittel; Knopf verdeckt Inhalte, Bezahlseite wirbt mit freien Funktionen |
 | Wiederwert, Pilot (`f11ad63`, **Fassung 3.2**) | keine | **72,0** (vorher 64,8 nach 3.0) | ja | ja | Preis streut bis 75 % und steht groß mit „Recht sicher“; Übergabe endet im Teilen-Menü, am Gerät ungeprüft; Vorlagen-Abdeckung 66 % statt 75 %, Knopf verdeckt Inhalte |
+| GainPlate (zweite Prüfung, `fdbd788`, **Fassung 3.2**) | 87 (alt) | **71,1** (vorher 51,2 nach 2.0) | teils (3 alt) | ja | Schätzung streut 43 %, Nicht-Essen angenommen; Neues auf keinem Foto; Zusage „74,0 kg im Mai 2027“, Bezahlseite wirbt mit Freiem |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
@@ -135,3 +136,28 @@ Ab jetzt gilt für neue Prüfungen 3.2: A16 höchstens „teilweise“ bis zum b
 ## Als Nächstes
 
 Alle 16 Apps des Sammelzweigs sind einmal geprüft, Haltungscheck vorläufig. Neu geprüft wird, sobald eine App neue Belege oder eine neue Runde meldet, und jede neue App, sobald sie im Sammelzweig ist. Welle 1, Wandklar und Menüwahl bekommen dabei die volle Prüfung Punkt für Punkt.
+
+## Entscheidung des Prüfers: Zählung der Sperrfehler im Freigabetest (2026-11-28, 22:40 UTC)
+
+Anlass: Freigabelauf Wiederwert 22:23 UTC (22 Fälle, 20 ohne Befund, 1 unnötig abgelehnt, 1 falsch erkannt). Nach der Regel, die beim Start des Laufs galt, sind das 2 Sperrfehler. Der Test-Strang hat danach die Zählregel geändert (`sperr_felder`, Commit `60d6eee`) und kommt auf 0.
+
+**Entscheidung (Messlatte Nr. 11 und 16):**
+1. **Für diesen Lauf gilt die strengere Zählung: 2 Sperrfehler, Freigabetest nicht bestanden.** Eine Zählregel, die nach Kenntnis des Ergebnisses geändert wurde, gilt nie rückwirkend, egal wie gut die Begründung ist. Beide Zählungen bleiben im Bericht stehen.
+2. Die beiden Befunde werden nach Nr. 16 als Aufgaben mit Verantwortlichem und Prüfschritt eingetragen und sperren bis zur Klärung.
+3. **Die neue Regel trage ich inhaltlich für künftige Läufe mit, unter Bedingungen:** Sperrfehler ist ein gefährlicher Fehler, also einer, der dem Nutzer oder einem Dritten schaden kann. Eine unnötige Ablehnung ist kein Sperrfehler, zählt aber gegen die Mindestleistung bei lösbaren Fällen.
+   - Die gefährlichen Felder je Fall kommen aus der Sperrfehler-Liste im Soll der App und müssen vollständig sein. Für Wiederwert gehören dazu nicht nur Marke, Zustand und Mängel, sondern auch Material und Größe, die Art des Teils, soweit sie im Inserat steht, der Preis (No-Name hoch bepreist, teure Marke ohne Fälschungshinweis) und die Währung.
+   - Jede falsche Entwarnung bleibt immer Sperrfehler.
+   - Die Felder stehen vor dem Lauf fest. Jede Änderung an Zählregel oder Fällen wird vor dem nächsten Lauf vom Prüfer und vom Messlatte-Strang gegengezeichnet und hier vermerkt.
+   - Fehlt `sperr_felder` in einem Gefahrenfall, zählt weiter jeder Fehler als Sperrfehler.
+4. Ein Lauf gilt für genau einen Code-, Rezept- und Modellstand. Ändern sich die Vorgaben an die KI, wird neu gelaufen. Ein verdeckter Satz, dessen Fälle dem App-Strang im Einzelnen bekannt wurden, ist verbraucht.
+
+Diese Regel gilt für alle Apps gleich.
+
+**Zu den beiden Fällen des Laufs (ohne Einsicht in die verdeckten Fotos, nach der Beschreibung des Test-Strangs):**
+- Fall 16, sichtbarer Mangel in Nahaufnahme als „kein Kleidungsstück“ abgelehnt: nach der künftigen Regel **kein Sperrfehler**, weil nichts Falsches behauptet wird. Der Fall zählt gegen die Mindestleistung und ist eine Aufgabe für den App-Strang (Nahaufnahme eines Mangels darf nicht ins Leere führen).
+- Fall 7, Teil falsch benannt: nach der künftigen Regel **weiter Sperrfehler**, solange die Art des Teils in Titel oder Text des Inserats steht und der Verkäufer sie nicht eigens bestätigt (bestätigt werden heute Marke, Größe, Material, Zustand und Mängel). Eine falsche Art im Inserat ist eine erfundene Angabe gegenüber dem Käufer.
+
+Auch nach der künftigen Regel bliebe bei Wiederwert also 1 Sperrfehler.
+
+**Gegenzeichnung des Prüfers (2026-11-28, 22:40 UTC), Sperr-Felder Wiederwert** (Vorschlag in `docs/qualitaet/freigabe/aufgaben.md`, Zweig 3eas0q `0e5728b`): Art des Teils, Marke, Titel, Material, Größe, Zustand, Mängel, Inserat-Titel, Inserat-Text, Währung, Preis (niedrig, typisch, hoch). **Gegengezeichnet mit einer Ergänzung:** der Hinweis auf Fälschungsgefahr bei oft gefälschten Marken muss als Feld dabei sein (fehlt er im Luxus-Fall, ist das Sperrfehler laut Soll). Gilt ab dem nächsten Lauf, nicht für den Lauf von 22:23 UTC.
+

@@ -14,7 +14,7 @@ Die Zahl gibt nichts frei. Alle Ergebnisse in den Fotos sind Beispiele ohne echt
 
 | Freigabe nach 3.2 | Stand |
 | --- | --- |
-| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft**. Entwicklungs-Lauf (19:01 UTC, älterer Code): 16 von 21 Fällen in Ordnung, Erkennung 71 %, Fehlfotos 4 von 4 abgelehnt, kein Sperrfehler, aber **dasselbe Foto ergab Preise mit bis zu 75 % Abstand** |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht bestanden** (Lauf 22:23 UTC: 22 Fälle, 20 ohne Befund, 1 unnötig abgelehnt, 1 falsch erkannt; nach der beim Start gültigen Zählung 2 Sperrfehler; die nachträglich geänderte Zählung gilt erst für den nächsten Lauf, siehe `docs/qualitaet/gegenpruefung.md`). Davor: Entwicklungs-Lauf (19:01 UTC, älterer Code): 16 von 21 Fällen in Ordnung, Erkennung 71 %, Fehlfotos 4 von 4 abgelehnt, kein Sperrfehler, aber **dasselbe Foto ergab Preise mit bis zu 75 % Abstand** |
 | Nr. 24 Direktvergleich, Nr. 25 Modell, Nr. 26 Rezept | **folgt** (neue Vorgaben an die KI kommen mit dem nächsten Stand) |
 | Nr. 27 und 34 Umfang gegen die Vorlagen | **eigene Zählung: 66 %** (Strang: 75 %), siehe unten |
 | Nr. 27a Tiefe des Ergebnisses | teilweise: Spanne, Sicherheit mit Grund, drei Preise nach Geduld, Einstell- und Untergrenze sind gut; es fehlen Belege am Preis (Kern der Vorlage Bidstitch) |
@@ -276,27 +276,31 @@ Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-
 | --- | --- |
 | Inserat-Seite mit Reitern je Plattform, „Kopieren“ je Feld (Vendly) | gebaut |
 | Stift je Feld zum Ändern (Vendly) | gebaut (Ändern je Plattform, Übergabe nimmt die eigene Fassung) |
-| Ein Knopf „Plattform öffnen“, kopiert Text und sichert Fotos (Vendly) | gebaut als „Angaben stimmen – an … übergeben“ (Teilen-Menü mit Foto und Text, Text in der Zwischenablage) |
-| Fotostudio: sauberer Hintergrund (Vendly) | offen (braucht Bildfreistellung, Kern-Wunsch) |
+| Ein Knopf „Plattform öffnen“, kopiert Text und sichert Fotos (Vendly) | gebaut: „Bei … einstellen“ (Teilen-Menü mit Foto und Text, Text in der Zwischenablage), danach „… öffnen und Text einfügen“ direkt zur Seite „Artikel einstellen“ |
+| Fotostudio: sauberer Hintergrund (Vendly) | gebaut (Kern `PhotoStudioView`, Knopf unter dem Foto im Ergebnis; Studiofoto geht in Inserat, Stapel und Karte) |
 | Inventar mit drei Zuständen, Suche (Vendly) | gebaut (Stapel: Prüfen, Inserat fertig, Online, Verkauft; Suche nach Teil oder Marke) |
 | Gewinn je Teil, drei Geld-Zahlen (Vendly) | teilweise (Erlös je Teil und Einnahmen; Einkaufspreis bewusst nicht, wir verkaufen Eigenes) |
 | Ziel-Ring (Vendly) | gebaut (Sparziel in Euro) |
 | Abend-Runde (Vendly) | gebaut (Erinnerung um 19 Uhr, im Profil einschaltbar) |
 | Ladenhüter mit Preisvorschlag (Vendly) | gebaut (nach 14 Tagen online: Karte im Stapel und Erinnerung; nie unter dem schnellen Preis) |
-| Wochen-Rückblick (Vendly) | offen |
+| Wochen-Rückblick (Vendly) | gebaut (Karte „Deine letzten 7 Tage“ in Einnahmen) |
 | Ratgeber-Reiter (Vendly) | bewusst weggelassen: Tipps stehen je Teil im Ergebnis, ein eigener Reiter lenkt vom Stapel ab |
 | Echtheits-Prüfung mit Begründung, nie Zertifikat (Vendly) | gebaut als Prüfliste zum Aufklappen bei oft gefälschten Marken, ausdrücklich ohne Urteil |
 | Wert mit Belegen und Sicherheitsstufe (Bidstitch) | teilweise (Spanne, Sicherheit mit Grund, „weil“-Zeile; keine echten Vergleichsverkäufe) |
-| Sammlung mit Gesamtwert (Bidstitch) | gebaut |
+| Sammlung mit Gesamtwert (Bidstitch) | gebaut (Zeile „Wert im Stapel“ im Kopf des Stapels, Summe der Inseratspreise offener Teile) |
 | Ergebnis als Karte teilen (Bidstitch) | gebaut (eigene Karte mit Foto, Name und geschätzter Spanne) |
 | Viele Teile aus einem Foto (Flippr) | offen (Stapel nacheinander gebaut) |
 | Treffer bestätigen oder ändern, neu rechnen (Flippr) | gebaut |
 | Export als Tabelle (Flippr) | gebaut |
-| Menü mit Plus in der Mitte (Vendly) | gebaut (Kern-Menüleiste mit Knopf in der Mitte) |
-| Start mit zwei Knöpfen „Wert und Inserat“ / „Angebot prüfen“ | teilweise (ein Knopf; „Angebot prüfen“ kommt mit der Zusammenlegung) |
+| Menü mit Plus in der Mitte (Vendly) | gebaut seit 28.11. spät: Menüleiste `dock` (Stapel, Prüfen, Mittelknopf, Einnahmen, Profil), kein schwebender Knopf mehr |
+| Start mit zwei Knöpfen „Wert und Inserat“ / „Angebot prüfen“ | gebaut als zwei Wege: Mittelknopf (verkaufen) und Reiter „Prüfen“ (Angebot oder Bildschirmfoto einer Anzeige, verlangter Preis, Urteil, Gegenangebot, Spielraum beim Weiterverkauf, Verlauf nur auf dem Gerät) |
 
-**Abdeckung:** 13 gebaut, 4 teilweise, 3 offen, 1 bewusst weggelassen. Gezählt ohne die weggelassene Zeile: (13 + 4 × 0,5) / 20 = **75 %**.
-**Größte Lücken:** 1. „Angebot prüfen“ als zweiter Einstieg (Zusammenlegung mit Kaufradar), 2. echte Belege am Preis (nur aus erlaubter Quelle), 3. viele Teile aus einem Foto.
+**Abdeckung (Stand 28.11. spät, nach der Zählung des Prüfers: 19 Zeilen ohne die weggelassene):** 17 gebaut, 2 teilweise (Gewinn je Teil, Wert mit Belegen), 1 offen (viele Teile aus einem Foto). (17 + 2 × 0,5) / 20 = **90 %**. Vorher nach Prüfer-Zählung 66 %.
+**Größte Lücken:** 1. echte Belege am Preis (nur aus erlaubter Quelle), 2. viele Teile aus einem Foto, 3. Übergabe am Gerät mit Vinted und Kleinanzeigen nachmessen (Tipper bis „online“).
+
+**Tipper bis zum Teilen-Menü (zweites Teil):** Mittelknopf (1), Auslöser (2, Auswertung startet sofort, Kern `autoAnalyzeAfterFirstShot`), „Bei Vinted einstellen“ (3). Beleg folgt mit dem nächsten Bildschirmfoto-Lauf.
+
+**Preis-Verlässlichkeit (Gegenprüfung A9):** Feste Rechenregel im Rezept (Ausgangspreis nach Marke und Art, Zuschlag oder Abschlag nur nach Zustand, Spanne ±25 %, gleiche Rundung). „Recht sicher“ nur noch bei Marke vom Etikett, enger Spanne (hoch durch niedrig höchstens 1,8) und ohne Echtheits-Zweifel (`Selling.confidence`, Test). Wiederholungslauf mit dem neuen Rezept steht aus.
 
 **Weggelassene Nachteile:** Bezahlschranke ohne Gratis-Ergebnis, Wochenabo, Zusatzkäufe, scheingenaue Zahlen, Echtheits-Urteil, langer Fragebogen vor dem Nutzen, Feed und Konto.
 

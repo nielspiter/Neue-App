@@ -47,7 +47,8 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 CheckInResultView(images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
-                                  onDone: scan.close, onRetake: scan.retake)
+                                  onDone: scan.close, onRetake: scan.retake,
+                                  canReanalyze: scan.canReanalyze, reanalyze: scan.reanalyze)
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)

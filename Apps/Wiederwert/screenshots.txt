@@ -6,7 +6,8 @@
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4-ergebnis-ohne-preis -shotStage 2 -seedDemo YES -shotScan YES -wiederwert.showPrice NO
 3-stapel-ohne-preis -shotStage 2 -seedDemo YES -wiederwert.showPrice NO
-4-teile -shotStage 2 -seedDemo YES -startTab items
+4-angebot -shotStage 2 -seedDemo YES -startTab bargain
+4-angebot-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotBargain YES -shotAsking 45
 5-einnahmen -shotStage 2 -seedDemo YES -startTab earnings
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

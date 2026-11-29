@@ -24,3 +24,18 @@ Zusatz des Prüfers: Feld „Hinweis auf Fälschungsgefahr“ bei oft gefälscht
 Bedingung: Die zwei Luxusfälle stehen vor dem nächsten Lauf im Satz, sonst trägt der Lauf die Freigabe nicht.
 
 Gegengezeichnet: Prüfer ☑ (28.11.2026, 22:38 UTC, docs/qualitaet/gegenpruefung.md auf 2pechx 9299801)  Messlatte-Strang ☑ (28.11.2026, 22:37 UTC, mit Ergänzung Echtheit)
+
+## GainPlate: Sperrfehler und Sperr-Felder (Vorschlag 29.11. 00:35 UTC, wartet auf Gegenzeichnung)
+
+Aus der Sperrfehler-Liste im Soll von GainPlate:
+1. Kein Essen erkannt, aber Kalorien eingetragen: jede angenommene Fehlaufnahme ist ein Sperrfehler (Rezept-Liste
+   `sperrfehler: ["Fehlfoto angenommen"]`, im Entwicklungs- und im Freigabesatz). Neu im Freigabesatz: Laptop und leerer Teller
+   (Plastikessen ist als Wachsobst schon drin). Der Entwicklungslauf vom 28.11. 19:10 bleibt, wie er gezählt wurde.
+2. Sicherheit „hoch“ bei dunklem oder verwackeltem Foto: Fälle „dunkel“ und „unscharf“ sind Gefahrenfälle mit Sperr-Feld
+   `confidence`.
+3. Spanne verfehlt den echten Wert bei einem einfachen Teller um mehr als die Hälfte: **noch nicht prüfbar**, der Satz hat keine
+   Teller mit bekanntem Kalorienwert. Lücke, bis ein Fotosatz mit gewogenen Tellern da ist.
+
+Punkte 1 und 2 zählen strenger als bisher und gelten deshalb sofort. Gegengezeichnet: Prüfer ☑ (29.11. 00:27 UTC, gegenpruefung.md 2pechx 6a419ef6, Bedingung: ohne Teller mit bekanntem Wert trägt kein Lauf die Freigabe; Vorschlag: verpackte Portionen mit Nährwertangabe)  Messlatte-Strang ☑ (29.11. 00:28 UTC, Ja zu 1 und 2; Plastikessen als eigener Fall ergänzt. Einschränkung: Die Liste ist erst mit Nr. 3 vollständig, bis dahin zählt in GainPlate-Gefahrenfällen jeder Fehler, und die Freigabe braucht einfache Teller mit bekanntem Wert, z. B. Packungen mit Nährwertangabe)
+
+Wiederwert: Die gegengezeichneten Sperr-Felder gelten ab dem nächsten Lauf (Fälle tragen „gezeichnet“).
