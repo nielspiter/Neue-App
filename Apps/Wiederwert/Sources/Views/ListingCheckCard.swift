@@ -87,7 +87,7 @@ struct ListingCheckCard: View {
                         }
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Label(proceeds.text(), systemImage: "eurosign.circle")
+                        Label(priceIsOrientation ? Selling.approxProceedsText(proceeds) : proceeds.text(), systemImage: "eurosign.circle")
                             .font(theme.font(.footnote, weight: .semibold))
                         Text(Selling.proceedsCalculation(proceeds, platform: platform.name))
                             .font(theme.font(.caption)).foregroundStyle(.secondary)
