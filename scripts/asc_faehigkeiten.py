@@ -31,7 +31,7 @@ def main():
             bad = True
             print(f"::error::App-ID {ident} gibt es nicht")
             continue
-        have, _ = get_all(f"/v1/bundleIds/{bid}/bundleIdCapabilities?limit=200")
+        have, _ = get_all(f"/v1/bundleIds/{bid}/bundleIdCapabilities")
         have_types = {c["attributes"]["capabilityType"] for c in have}
         for cap in caps:
             if cap in have_types:
