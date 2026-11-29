@@ -119,6 +119,7 @@
 "result.notFood.body" = "We couldn't find any food in this photo. Shoot your plate from slightly above with some light. This photo does not count as a scan.";
 
 /* Today */
+"today.streak.one" = "1 day";
 "today.streak" = "%d days";
 "today.free" = "%d free";
 "today.kcalLeft" = "kcal still to go";

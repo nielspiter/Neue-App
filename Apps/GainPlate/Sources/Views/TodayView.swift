@@ -88,7 +88,7 @@ struct TodayView: View {
             .accessibilityLabel(T("today.nextDay"))
             Spacer()
             if streak > 0 {
-                InfoPill(T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
+                InfoPill(streak == 1 ? T("today.streak.one") : T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
                     .fixedSize()
             }
             if !core.purchases.hasAccess {

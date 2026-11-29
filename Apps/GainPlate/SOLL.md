@@ -453,3 +453,15 @@ Ersetzt durch feste Anker (gehäufte Portion ×1,5, handtellergroßes Stück 130
 - **Wiederholung**: 580/575/575/575/575 kcal, Streuung **0,9 %**, Eiweiß 0 %. Entwicklungssatz **20 von 20**, 0 Sperrfehler.
 - **Teller mit bekanntem Wert** (Spanne der App wie oben): **15 von 20** in der Spanne, Kontrollsatz **8 von 10**, mittlere Abweichung 22 % bzw. 23 %.
   Vorbehalt: Der Kontrollsatz war bei diesem Lauf schon einmal ausgewertet; die Regel wurde wegen der Wiederholung geändert, nicht wegen seiner Zahlen.
+
+### Tipper und Zeit gemessen (A16, Hauptablauf im Simulator, 29.11. 07:35 UTC)
+
+Bericht `docs/qualitaet/GainPlate/hauptablauf.md` (Test-Strang). Alle 3 Essensfotos landen im Tagebuch.
+Ab dem zweiten Essen **2 Tipper und 20 bis 29 s** vom Start bis zum Tagebuch (am iPhone kommt der Auslöser dazu: 3 Tipper);
+das erste Essen 3 Tipper und 58 s (einmalige KI-Zustimmung und Kaltstart). Die Schätzung nach Tastendruck-Modell für den Weg über
+einen KI-Chat lag bei etwa 40 s ohne Tagesstand; GainPlate ist damit gemessen schneller und liefert den Tagesstand mit.
+Die Zeit wird vor allem von der Antwort der KI bestimmt (günstiges Modell, 2 bis 5 s) und der festen Analyse-Anzeige des Kerns (2,4 s).
+
+Behoben aus dem Lauf: „1 Tage“ heißt jetzt „1 Tag“. Bewusst so gelassen: Bei „Unsicher“ und gemischtem Gericht (Curry) ist die
+Spanne sehr breit (550 bis 1.140 kcal). Gemessen liegen Fotos von Mischgerichten bis zu 85 % zu niedrig; eine engere Spanne
+wäre schöner, aber nicht ehrlich. Enger wird es über die Fett-Frage, „Stimmt was nicht?“ oder Strichcode/Suche für die Zutaten.

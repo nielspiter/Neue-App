@@ -119,6 +119,7 @@
 "result.notFood.body" = "Auf dem Foto haben wir kein Essen gefunden. Fotografiere deinen Teller von schräg oben, mit etwas Licht. Dieses Foto zählt nicht als Analyse.";
 
 /* Heute */
+"today.streak.one" = "1 Tag";
 "today.streak" = "%d Tage";
 "today.free" = "%d gratis";
 "today.kcalLeft" = "kcal noch offen";
