@@ -479,6 +479,10 @@ struct TextReviewCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("text.marked"), systemImage: "pencil.line")
                         .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(red)
+                    // Ehrlich und vor dem Text: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
+                    Label(T("text.limit"), systemImage: "exclamationmark.circle")
+                        .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color(hex: 0xB86E00))
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(marked)
                         .font(.system(.body, design: .serif))
                         .fixedSize(horizontal: false, vertical: true)
@@ -487,10 +491,6 @@ struct TextReviewCard: View {
                         Label(T("text.mostly", top.0.title, top.1), systemImage: "target")
                             .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accentSecondary)
                     }
-                    // Ehrlich: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
-                    Label(T("text.limit"), systemImage: "info.circle")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !review.correctedText.isEmpty {
