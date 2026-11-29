@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 // MARK: - Antwort der KI (Format im Proxy unter recipes/pethealth.ts)
 
@@ -19,12 +20,26 @@ struct PetCheckAnalysis: Codable, Equatable {
     var followUpDays: Int
     var bodyCondition: BodyCondition
     var note: String
+    /// Wie sicher die Einschätzung ist ("high", "medium", "low") und warum. Fehlt bei älteren Checks.
+    var confidence: String?
+    var confidenceReason: String?
+
+    /// Sicherheitsstufe für die Anzeige: nie sicherer, als das Foto hergibt.
+    var confidenceLevel: Confidence {
+        let fromPhoto: Confidence = photoQuality == "good" ? .medium : .low
+        guard let confidence else { return fromPhoto }
+        let level = Confidence(confidence)
+        if photoQuality == "poor" { return .low }
+        if photoQuality == "limited" && level == .high { return .medium }
+        return level
+    }
 
     enum CodingKeys: String, CodingKey {
         case isAnimal = "is_animal", speciesSeen = "species_seen", areaSeen = "area_seen"
         case photoQuality = "photo_quality", urgency, urgencyReason = "urgency_reason", headline, observations
         case possibleCauses = "possible_causes", warningSigns = "warning_signs", untilVet = "until_vet"
         case vetQuestions = "vet_questions", followUpDays = "follow_up_days", bodyCondition = "body_condition", note
+        case confidence, confidenceReason = "confidence_reason"
     }
 
     /// Unbrauchbare Fotos (kein Tier) kosten keine Gratis-Analyse.
@@ -121,6 +136,12 @@ final class Pet {
     var createdAt: Date = Date()
     /// Letzte Vorsorge beim Tierarzt (Impfung, Gesundheits-Check); `nil` = unbekannt.
     var lastCheckup: Date?
+    /// Gewicht in Kilogramm, 0 = unbekannt.
+    var weightKg: Double = 0
+    /// Bekannte Vorerkrankungen oder Dauer-Behandlungen in eigenen Worten (z. B. "Allergie, Nierenwerte erhöht").
+    var conditions: String = ""
+    /// Monatsblick „Wie geht es …?“ (Appetit, Trinken, Energie, Gewicht), neueste zuletzt.
+    var checkInsData: Data?
 
     init(name: String, species: Species, ageGroup: AgeGroup, lastCheckup: Date? = nil) {
         self.name = name
@@ -131,6 +152,48 @@ final class Pet {
 
     var species: Species { Species(raw: speciesRaw) }
     var ageGroup: AgeGroup { AgeGroup(raw: ageGroupRaw) }
+
+    var checkIns: [CheckIn] {
+        get { checkInsData.flatMap { try? JSONDecoder().decode([CheckIn].self, from: $0) } ?? [] }
+        set { checkInsData = try? JSONEncoder().encode(Array(newValue.suffix(36))) }
+    }
+}
+
+/// Eine Antwort auf den Monatsblick. Werte: Appetit/Trinken "less" | "normal" | "more", Energie "calmer" | "normal" | "restless".
+struct CheckIn: Codable, Equatable {
+    var date: Date
+    var appetite: String
+    var drinking: String
+    var energy: String
+    /// 0 = nicht gewogen.
+    var weightKg: Double
+}
+
+/// Monatsblick: drei Fragen im Monat, verglichen mit den eigenen früheren Antworten des Tiers (wie eine Akte, nur kürzer).
+enum MonthlyCheck {
+    static let interval: TimeInterval = 30 * 24 * 3600
+
+    /// Fällig, wenn es noch keinen Monatsblick gab (Tier seit mindestens einer Woche angelegt) oder der letzte 30 Tage her ist.
+    static func isDue(_ checkIns: [CheckIn], petCreated: Date, now: Date = .now) -> Bool {
+        if let last = checkIns.last { return now.timeIntervalSince(last.date) >= interval }
+        return now.timeIntervalSince(petCreated) >= 7 * 24 * 3600
+    }
+
+    /// Auffälligkeiten als Text-Schlüssel, die wichtigste zuerst. Leer = nichts Auffälliges.
+    static func findings(_ checkIns: [CheckIn]) -> [String] {
+        guard let latest = checkIns.last else { return [] }
+        let previous = checkIns.dropLast().last
+        var result: [String] = []
+        if latest.drinking == "more" { result.append("checkin.find.drinking") }
+        if latest.appetite == "less", previous?.appetite == "less" { result.append("checkin.find.appetite") }
+        if latest.energy == "calmer", previous?.energy == "calmer" { result.append("checkin.find.energy") }
+        if latest.weightKg > 0,
+           let before = checkIns.dropLast().last(where: { $0.weightKg > 0 })?.weightKg,
+           abs(latest.weightKg - before) / before >= 0.1 {
+            result.append(latest.weightKg < before ? "checkin.find.weightDown" : "checkin.find.weightUp")
+        }
+        return result
+    }
 }
 
 @Model
@@ -149,6 +212,11 @@ final class HealthCheck {
     var note: String = ""
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
+    /// Antworten der Kurz-Abfrage, für den Praxis-Bericht ("today", "days", "week" / "normal", "quiet", "ill").
+    var sinceRaw: String = ""
+    var generalRaw: String = ""
+    /// Angekreuzte Warnzeichen, kommagetrennt.
+    var flagsRaw: String = ""
 
     init(date: Date = .now, pet: Pet?, area: BodyArea, urgency: Urgency, analysis: PetCheckAnalysis, photo: Data?) {
         self.date = date

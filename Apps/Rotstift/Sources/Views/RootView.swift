@@ -35,19 +35,24 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<CorrectionAnalysis, CorrectionResultView>(
+            ScanFlowView<CorrectionAnalysis, AnyView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
-                CorrectionResultView(
+                AnyView(CorrectionResultView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
                     onRetake: scan.retake,
+                    question: scan.question,
+                    asksLeft: scan.reanalysesLeft,
+                    onAsk: scan.ask,
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()
                     }
                 )
+                // Neue Antwort (Rückfrage) = neues Ergebnis; sonst behielte die Ansicht die alte Arbeitskopie.
+                .id(scan.question ?? ""))
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
@@ -70,6 +75,18 @@ enum ScreenshotSupport {
         return try? JSONDecoder().decode(CorrectionAnalysis.self, from: data)
     }
 
+    /// Künstliche Heftseiten (Herkunft in Apps/Rotstift/BEISPIELFOTOS.md), nur für Bildschirmfotos.
+    private static func samplePhoto(for subject: Subject) -> Data? {
+        let name: String
+        switch subject {
+        case .math: name = "demo-rechnen"
+        case .english: name = "demo-englisch"
+        case .german: name = "demo-aufsatz"
+        default: return nil
+        }
+        return Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<Correction>())) ?? 0) == 0,
@@ -88,7 +105,7 @@ enum ScreenshotSupport {
             var analysis = demo
             analysis.subject = sample.0.rawValue
             analysis.topic = sample.1
-            let correction = Correction(analysis: analysis, photo: nil, learner: .hare)
+            let correction = Correction(analysis: analysis, photo: samplePhoto(for: sample.0), learner: .hare)
             correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             correction.pointsMax = 20
             correction.pointsAwarded = (20 * sample.3 * 2).rounded() / 2

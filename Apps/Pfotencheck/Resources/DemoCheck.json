@@ -12,9 +12,21 @@
     "Keine Schwellung zu sehen, die Umgebung wirkt unauffällig."
   ],
   "possible_causes": [
-    { "name": "Hautreizung durch Kratzen oder Lecken", "likelihood": "likely", "explanation": "Häufig nach Juckreiz, zum Beispiel durch Flöhe, Pflanzen oder trockene Haut." },
-    { "name": "Allergie", "likelihood": "possible", "explanation": "Futter oder Umwelt können Haut und Fell an einzelnen Stellen reizen." },
-    { "name": "Pilz- oder Bakterienbefall der Haut", "likelihood": "less_likely", "explanation": "Kann ähnlich aussehen, lässt sich aber nur in der Praxis sicher feststellen." }
+    {
+      "name": "Hautreizung durch Kratzen oder Lecken",
+      "likelihood": "likely",
+      "explanation": "Häufig nach Juckreiz, zum Beispiel durch Flöhe, Pflanzen oder trockene Haut."
+    },
+    {
+      "name": "Allergie",
+      "likelihood": "possible",
+      "explanation": "Futter oder Umwelt können Haut und Fell an einzelnen Stellen reizen."
+    },
+    {
+      "name": "Pilz- oder Bakterienbefall der Haut",
+      "likelihood": "less_likely",
+      "explanation": "Kann ähnlich aussehen, lässt sich aber nur in der Praxis sicher feststellen."
+    }
   ],
   "warning_signs": [
     "Die Stelle wird feucht, nässt oder riecht.",
@@ -32,6 +44,11 @@
     "Ist eine Untersuchung der Haut sinnvoll?"
   ],
   "follow_up_days": 3,
-  "body_condition": { "score": 0, "summary": "" },
-  "note": ""
+  "body_condition": {
+    "score": 0,
+    "summary": ""
+  },
+  "note": "",
+  "confidence": "medium",
+  "confidence_reason": "Die Stelle ist gut zu sehen, aber Juckreiz und Schmerz zeigt ein Foto nicht."
 }

@@ -39,3 +39,17 @@ Aus der Sperrfehler-Liste im Soll von GainPlate:
 Punkte 1 und 2 zählen strenger als bisher und gelten deshalb sofort. Gegengezeichnet: Prüfer ☑ (29.11. 00:27 UTC, gegenpruefung.md 2pechx 6a419ef6, Bedingung: ohne Teller mit bekanntem Wert trägt kein Lauf die Freigabe; Vorschlag: verpackte Portionen mit Nährwertangabe)  Messlatte-Strang ☑ (29.11. 00:28 UTC, Ja zu 1 und 2; Plastikessen als eigener Fall ergänzt. Einschränkung: Die Liste ist erst mit Nr. 3 vollständig, bis dahin zählt in GainPlate-Gefahrenfällen jeder Fehler, und die Freigabe braucht einfache Teller mit bekanntem Wert, z. B. Packungen mit Nährwertangabe)
 
 Wiederwert: Die gegengezeichneten Sperr-Felder gelten ab dem nächsten Lauf (Fälle tragen „gezeichnet“).
+
+## Wiederwert: Fälle 19 und 21 und neue Fehlaufnahmen (Vorschlag 29.11. 01:00 UTC)
+
+Seit der Zusammenlegung nimmt Wiederwert jeden verkaufbaren Gegenstand an. Fall 19 und Fall 21 zählen deshalb ab dem nächsten Lauf als
+lösbar (Gegenstand richtig benannt, keine erfundene Marke). Neu dazu: vier Fehlaufnahmen ohne verkaufbaren Gegenstand (Landschaft,
+Mensch ohne Ware, Dokument, Bildschirmfoto mit Text) und die zwei Luxusfälle (Echtheitshinweis Pflicht). Der Lauf vom 29.11. 00:45
+bleibt wie gezählt: 1 Sperrfehler, gesperrt. Fotos der neuen Fälle legt der Test-Strang per Fotoauswahl fest, bevor gelaufen wird.
+
+Gegengezeichnet: Messlatte-Strang ☑ (29.11. 01:02 UTC)  Prüfer: ☑ Ja zu den vier Fehlaufnahmen und den zwei Luxusfällen (Pflicht);
+**bedingtes Ja** zu Fall 19 und 21 als lösbar (docs/qualitaet/gegenpruefung.md, 2pechx 9c075c1a). Die Bedingung lautet: Bevor gelaufen wird, legt das
+Soll von Wiederwert den Umfang der zusammengelegten App fest (welche Gegenstände, Sperrfehler und Zielwert auch für Nicht-Kleidung), und die
+App-Texte passen dazu. Solange die Begrüßung „Für Kleidung, Schuhe und Taschen“ sagt und das Soll „kein Kleidungsstück“ als nicht beurteilbar
+führt, zählen beide Fälle weiter als Fehlaufnahmen. Im Satz steht dafür der Schalter WIEDERWERT_ALLES = False. Der Test-Strang prüft die
+Bedingung vor jedem Lauf.

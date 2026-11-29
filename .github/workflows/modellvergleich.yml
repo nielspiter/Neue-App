@@ -35,9 +35,7 @@ jobs:
           [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
           git fetch -q origin "$SAMMEL" "$KERN"
           rm -rf proxy && git checkout "origin/$SAMMEL" -- proxy
-          for f in src/index.ts src/providers/openai.ts src/providers/types.ts src/recipes/types.ts; do
-            git show "origin/$KERN:proxy/$f" > "proxy/$f"
-          done
+          # Der Kern (Modell-/Schärfe-Schalter) ist seit 29.11. im Sammelzweig, keine Überlagerung mehr nötig.
           # Starke Modelle denken länger: Zeitgrenze des Vermittlers nur hier anheben.
           sed -i 's/timeout: 45_000/timeout: 280_000/' proxy/src/providers/openai.ts
           cd proxy && npm ci --silent && npm run registry && cd ..
@@ -54,7 +52,11 @@ jobs:
           python3 scripts/qa_synth_schule.py "$RUNNER_TEMP/synth" "$RUNNER_TEMP/schriften"
           echo "SYNTH_DIR=$RUNNER_TEMP/synth" >> "$GITHUB_ENV"
       - name: Vergleichen
-        run: python3 scripts/qa_modellvergleich.py .
+        run: |
+          SPEC=$(grep -v '^#' qa/modellvergleich/anfrage.txt | grep -o 'qa/modellvergleich/[^ ]*\.json' | tail -1)
+          export SPEC=${SPEC:-qa/modellvergleich/faelle.json}
+          echo "Fälle: $SPEC"
+          python3 scripts/qa_modellvergleich.py .
       - name: Ergebnis ins Repo legen
         if: always()
         run: |

@@ -8,70 +8,85 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekannte Leder-Schnürstiefeletten schwarz",
+   "title": "Chelsea Boots",
    "brand": "",
-   "category": "Stiefel",
+   "category": "Stiefeletten",
    "size": "",
-   "color": "schwarz",
-   "material": "Leder",
+   "color": "Schwarz",
+   "material": "vermutlich Leder",
    "audience": "men"
   },
   "brand_confidence": "low",
+  "brand_clues": [
+   "keine sichtbaren Markenhinweise",
+   "klassischer Schnürboot aus Lederoptik",
+   "seitlicher Reißverschluss ist nicht sichtbar, daher kein klarer Designer-Hinweis"
+  ],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Unmarkierte Leder-Stiefeletten in gutem, getragenem Zustand erzielen gebraucht meist nur einen mittleren zweistelligen Betrag; leichte Tragespuren drücken den Preis etwas.",
   "condition": {
-   "grade": "very_good",
-   "flaws": [],
-   "summary": "Optisch sehr guter Zustand mit leichten Tragespuren am Leder und an der Sohle; keine klaren Schäden erkennbar."
+   "grade": "good",
+   "flaws": [
+    "sichtbare Knickfalten am Vorderfuß",
+    "leichte Laufspuren an der Sohle",
+    "einige Gebrauchsspuren am Obermaterial"
+   ],
+   "summary": "Insgesamt guter gebrauchter Zustand, aber mit normalen Tragespuren."
   },
   "price": {
    "low": 25,
-   "typical": 40,
-   "high": 55,
+   "typical": 35,
+   "high": 45,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 25,
-    "typical": 40,
-    "high": 55,
+    "typical": 35,
+    "high": 45,
     "sell_days": 14,
-    "note": "Gut für modische Stiefel, wenn Fotos und Zustand ansprechend sind."
+    "note": "Gut für modeorientierte Käufer, wenn Marke unbekannt ist."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 20,
-    "typical": 35,
-    "high": 50,
+    "typical": 30,
+    "high": 40,
     "sell_days": 10,
-    "note": "Lokale Abholung funktioniert bei Schuhen oft schnell, aber meist mit etwas Verhandlung."
+    "note": "Lokale Abholung kann bei Schuhen den Verkauf beschleunigen."
    },
    {
     "marketplace": "ebay",
     "low": 25,
-    "typical": 40,
-    "high": 60,
+    "typical": 35,
+    "high": 45,
     "sell_days": 21,
-    "note": "Geeignet, wenn die Stiefel sauber präsentiert werden und ein Käufer gezielt nach ähnlichen Modellen sucht."
+    "note": "Okay, aber ohne Marke meist weniger stark als auf Vinted."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Schwarze Leder-Schnürstiefeletten Gr. ?",
-   "description": "Schwarze Schnürstiefeletten aus Leder. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Zustand sehr gut mit leichten Tragespuren am Leder und an der Sohle. Privatverkauf.",
+   "title": "Chelsea Boots Schwarz Gr. ",
+   "description": "Schwarze Stiefeletten in gutem gebrauchten Zustand.\nNormale Tragespuren mit Knickfalten am Vorderfuß und leichten Laufspuren an der Sohle.\nPrivate sale.\n",
    "hashtags": [
-    "lederstiefel",
-    "schnuerstiefeletten",
-    "schwarz",
+    "stiefeletten",
     "boots",
-    "heren"
+    "schwarz",
+    "lederoptik"
    ]
   },
   "tips": [
-   "Sohle und Innenraum extra fotografieren, das schafft Vertrauen.",
-   "Leder vor dem Einstellen reinigen und leicht pflegen/aufpolieren.",
-   "Größe und Label fotografieren, das erhöht die Chance auf einen schnellen Verkauf."
+   "Sohle und Obermaterial gründlich reinigen und leicht pflegen.",
+   "Von innen, der Sohle und möglichen Etiketten zusätzliche Fotos machen.",
+   "Im Herbst/Winter einstellen, dann ist die Nachfrage höher."
   ],
-  "search_query": "Leder Schnürstiefeletten schwarz",
-  "note": "Ohne erkennbares Branding und ohne sichtbare Größe ist die Preisspanne nur grob schätzbar."
+  "search_query": "schwarze Stiefeletten Leder",
+  "note": "Marke und genaue Materialangabe sind auf dem Foto nicht erkennbar."
  }
 }

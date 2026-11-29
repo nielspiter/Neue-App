@@ -24,29 +24,40 @@ struct TodayView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header
                     goalCard
                     if isToday {
+                        // „Oft gegessen“ oben: wiederkehrendes Essen mit einem Tipp (Vorlage MacroFactor, Cal AI).
+                        frequentSection
                         nextStepCard
                         fillUpCard
-                        frequentSection
                     }
-                    mealsSection
+                    mealsSection.id("meals")
                     MedicalDisclaimer().padding(.top, 8)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
+            .onAppear {
+                // Nur für Bildschirmfotos (`-scrollTo meals`).
+                if let target = ScreenshotSupport.scrollTarget {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
+                }
+            }
+            }
             .screenBackground()
             .navigationTitle(T("tab.today"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    // Mit Wort statt nur Plus: Eintragen ohne Foto (Text, Extras, eigene Zahlen).
                     Button(action: onQuickAdd) {
-                        Image(systemName: "plus.circle.fill").font(.title3)
+                        Label(T("today.addNoPhoto"), systemImage: "square.and.pencil")
+                            .labelStyle(.titleAndIcon)
+                            .font(theme.font(.subheadline, weight: .semibold))
                     }
-                    .accessibilityLabel(T("quick.title"))
                 }
             }
         }
@@ -71,9 +82,11 @@ struct TodayView: View {
             Spacer()
             if streak > 0 {
                 InfoPill(T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
+                    .fixedSize()
             }
             if !core.purchases.hasAccess {
                 InfoPill(T("today.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
+                    .fixedSize()
             }
         }
     }

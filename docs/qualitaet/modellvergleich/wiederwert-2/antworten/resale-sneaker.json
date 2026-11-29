@@ -1,0 +1,612 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "sneaker",
+  "file": "File:A pair of white shoes.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:A_pair_of_white_shoes.jpg",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.5,
+   "tokens": {
+    "input": 3700,
+    "output": 474,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0045,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Weiße Sneaker",
+     "brand": "",
+     "category": "Sneaker",
+     "size": "",
+     "color": "weiß",
+     "material": "vermutlich Kunstleder",
+     "audience": "unisex"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "No-Name Sneaker in einfacher Optik; sichtbare leichte Verschmutzung und Gebrauchsspuren drücken den Wiederverkaufspreis.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Verschmutzungen",
+      "Gebrauchsspuren an Obermaterial und Sohle"
+     ],
+     "summary": "In ordentlichem gebrauchten Zustand ohne erkennbare starke Schäden."
+    },
+    "price": {
+     "low": 10,
+     "typical": 15,
+     "high": 20,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 14,
+      "note": "Gut für günstige Sneaker an private Käufer, wenn sauber fotografiert."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 10,
+      "note": "Lokal oft schneller, aber meist mit mehr Verhandlung und niedrigerem Preis."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 10,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 21,
+      "note": "Weniger ideal ohne Marke; eher für überregionale Käufer, die günstige Sneaker suchen."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Weiße Sneaker Gr. ",
+     "description": "Weiße Sneaker in gebrauchtem, ordentlichem Zustand. Leichte Verschmutzungen und normale Gebrauchsspuren sind vorhanden. Versand oder Abholung möglich. Privatverkauf.",
+     "hashtags": [
+      "sneaker",
+      "weiss",
+      "schuhe",
+      "unisex"
+     ]
+    },
+    "tips": [
+     "Vor dem Inserieren reinigen und die Sohlen gut säubern.",
+     "Die Innenansicht und die Seiten bei Tageslicht fotografieren.",
+     "Wenn möglich mit exakter Größe einstellen, das erhöht die Nachfrage."
+    ],
+    "search_query": "weiße sneaker",
+    "note": "Ohne sichtbare Marke oder Größe ist die Schätzung nur grob möglich."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #1": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1707
+   ],
+   "sekunden": 9.9,
+   "tokens": {
+    "input": 4852,
+    "output": 799,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0081,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Sneaker in Weiß mit schwarzer Ferse",
+     "brand": "",
+     "category": "Sneaker",
+     "size": "",
+     "color": "Weiß und Schwarz",
+     "material": "vermutlich lederähnliches Obermaterial",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Die weißen Sneaker haben leichte Gebrauchsspuren; ohne erkennbare Marke ist der Wiederverkaufswert begrenzt.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Verschmutzungen am Obermaterial und an den Sohlenrändern",
+      "Leichte Gehfalten im Vorderbereich"
+     ],
+     "summary": "Gebrauchter Zustand mit leichten sichtbaren Spuren; die Laufsohlen sind nicht zu sehen."
+    },
+    "price": {
+     "low": 6,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 6,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 21,
+      "note": "Für schlichte Alltagssneaker geeignet, aber die Konkurrenz ist groß."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 25,
+      "note": "Abholung spart Versandkosten, Käufer handeln aber häufig."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 6,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Auch für Sneaker nutzbar, ohne erkennbare Marke aber weniger gezielt nachgefragt."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Weiße Sneaker mit schwarzer Ferse",
+     "description": "Schlichte weiße Sneaker mit schwarzem Fersenbereich. Das Obermaterial wirkt lederähnlich; die genaue Zusammensetzung ist nicht bekannt. Leichte Verschmutzungen und Gehfalten sind vorhanden. Privatverkauf.",
+     "hashtags": [
+      "Sneaker",
+      "weißeSneaker",
+      "Halbschuhe",
+      "Freizeitschuhe"
+     ]
+    },
+    "tips": [
+     "Größen- und Markenetikett fotografieren und die Angaben ergänzen.",
+     "Sohlenränder und Obermaterial vorsichtig reinigen.",
+     "Laufsohlen und Fersen zusätzlich fotografieren, damit der Abrieb erkennbar ist."
+    ],
+    "search_query": "weiße Sneaker schwarze Ferse",
+    "note": "Marke, Größe, Material und Zustand der Laufsohlen sind auf dem Foto nicht sicher erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.6,
+   "tokens": {
+    "input": 3700,
+    "output": 529,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0047,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Weiße Sneaker",
+     "brand": "",
+     "category": "Sneaker",
+     "size": "",
+     "color": "weiß",
+     "material": "vermutlich Kunstleder",
+     "audience": "unisex"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "No-Name-weiße Sneaker ohne erkennbares Branding erzielen gebraucht meist nur einen niedrigen Preis; der sichtbare Zustand wirkt noch brauchbar, aber nicht besonders hochwertig.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Verschmutzungen an Obermaterial und Sohle",
+      "Knick-/Tragespuren am Vorderfuß",
+      "Schnürsenkel leicht zerknittert"
+     ],
+     "summary": "Insgesamt ordentlich getragen, mit leichten Gebrauchsspuren und sichtbarer Verschmutzung."
+    },
+    "price": {
+     "low": 10,
+     "typical": 15,
+     "high": 20,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 14,
+      "note": "Gut für günstige Sneaker, wenn sauber fotografiert und sauber gereinigt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 8,
+      "typical": 12,
+      "high": 18,
+      "sell_days": 10,
+      "note": "Lokal oft schneller verkäuflich, aber mit mehr Verhandlungsspielraum."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 10,
+      "typical": 15,
+      "high": 22,
+      "sell_days": 21,
+      "note": "Reichweite ist da, aber ohne Marke ist der Erlös meist begrenzt."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Weiße Sneaker Gr. ",
+     "description": "Weiße Sneaker in gepflegtem gebrauchten Zustand. Normale Trage- und Verschmutzungsspuren sind vorhanden, siehe Fotos. Die Innenseite ist schwarz ausgeführt. Privatverkauf.",
+     "hashtags": [
+      "sneaker",
+      "weiss",
+      "schuhe",
+      "casual",
+      "unisex"
+     ]
+    },
+    "tips": [
+     "Vor dem Einstellen gründlich reinigen und die Sohlenkanten säubern.",
+     "Ein Foto von der Seite und der Innensohle ergänzt den Eindruck von Größe und Zustand.",
+     "Am besten gut ausgeleuchtet fotografieren, damit die weißen Flächen sauber wirken."
+    ],
+    "search_query": "weiße Sneaker",
+    "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine grobe Schätzung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #2": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1707
+   ],
+   "sekunden": 10.3,
+   "tokens": {
+    "input": 4852,
+    "output": 826,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0083,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Sneaker in Weiß mit schwarzer Ferse",
+     "brand": "",
+     "category": "Sneaker",
+     "size": "",
+     "color": "Weiß und Schwarz",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Die schlichten Sneaker zeigen leichte Gebrauchsspuren; ohne erkennbare Marke ist der Wiederverkaufswert begrenzt.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Verschmutzungen und kleine dunkle Spuren am Obermaterial",
+      "Leichte Gehfalten",
+      "Leichte Verschmutzungen an den Sohlenrändern"
+     ],
+     "summary": "Gebrauchter Zustand mit leichten sichtbaren Spuren; die Laufsohlen sind nicht zu beurteilen."
+    },
+    "price": {
+     "low": 6,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 6,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 21,
+      "note": "Passend für günstige Alltagsschuhe."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 25,
+      "note": "Bei Abholung attraktiv, aber Käufer handeln häufig."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 6,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Ohne erkennbare Marke ist die Nachfrage schwer einzuschätzen."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Weiße Sneaker mit schwarzer Ferse",
+     "description": "Schlichte weiße Sneaker mit schwarzer Ferse. Größe und Passform bitte vor dem Kauf anhand des Etiketts prüfen. Leichte Verschmutzungen und kleine dunkle Spuren am Obermaterial, leichte Gehfalten und verschmutzte Sohlenränder. Die Laufsohlen sind auf dem Foto nicht zu sehen. Privatverkauf.",
+     "hashtags": [
+      "Sneaker",
+      "weiße Sneaker",
+      "Halbschuhe",
+      "Freizeitschuhe"
+     ]
+    },
+    "tips": [
+     "Größen- und Markenetikett im Schuh fotografieren und ergänzen.",
+     "Obermaterial und Sohlenränder vorsichtig reinigen.",
+     "Laufsohlen und Fersen zusätzlich fotografieren."
+    ],
+    "search_query": "Sneaker weiß schwarze Ferse",
+    "note": "Marke, Größe, Material und Zustand der Laufsohlen sind nicht erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #3": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.7,
+   "tokens": {
+    "input": 3700,
+    "output": 516,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0047,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Weiße Sneaker",
+     "brand": "",
+     "category": "Sneaker",
+     "size": "",
+     "color": "Weiß/Schwarz",
+     "material": "vermutlich Kunstleder/Textil",
+     "audience": "unisex"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Unmarkierte weiße Sneaker ohne erkennbare Marke; der sichtbare Gebrauch am Schuhinneren und die einfachen Materialien drücken den Preis deutlich.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Gebrauchsspuren und Schmutz an den weißen Oberflächen",
+      "Innenfutter wirkt getragen"
+     ],
+     "summary": "In insgesamt noch brauchbarem Zustand, aber ohne erkennbare Marke und mit sichtbaren Gebrauchsspuren."
+    },
+    "price": {
+     "low": 8,
+     "typical": 15,
+     "high": 20,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 14,
+      "note": "Passt gut zu günstigen Sneakern und erreicht dort meist den besten privaten Preis."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 12,
+      "high": 18,
+      "sell_days": 10,
+      "note": "Lokal oft schneller verkäuflich, aber mit mehr Verhandlung und eher etwas günstiger."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 21,
+      "note": "Möglich, aber bei No-Name-Sneakern oft weniger effizient als Vinted."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Weiße Sneaker unisex",
+     "description": "Weiße Sneaker in getragenem, aber noch gut nutzbarem Zustand. An den weißen Flächen sind leichte Gebrauchsspuren und etwas Schmutz sichtbar. Das Innenfutter wirkt getragen. Privater Verkauf.",
+     "hashtags": [
+      "sneaker",
+      "weiß",
+      "unisex",
+      "schuhe",
+      "casual"
+     ]
+    },
+    "tips": [
+     "Vor dem Einstellen gründlich reinigen und die Sohlenkanten säubern.",
+     "Ein Foto der Außensohle und der Innenlabel ergänzt die Anzeige glaubwürdiger.",
+     "Als günstiges Paar für Alltag oder Freizeit anbieten."
+    ],
+    "search_query": "weiße sneaker",
+    "note": "Die Marke ist auf dem Foto nicht erkennbar, daher ist die Preisspanne bewusst konservativ."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #3": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1707
+   ],
+   "sekunden": 10.4,
+   "tokens": {
+    "input": 4852,
+    "output": 851,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0084,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Weiße Low-Top-Sneaker",
+     "brand": "",
+     "category": "Sneaker",
+     "size": "",
+     "color": "Weiß und Schwarz",
+     "material": "vermutlich Lederimitat",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Die schlichten Sneaker ohne erkennbare Marke zeigen leichte Gebrauchsspuren; Größe und Sohlenzustand sind nicht ersichtlich.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Verschmutzungen am Obermaterial und an den Sohlenrändern",
+      "Leichte Gehfalten im Vorderbereich"
+     ],
+     "summary": "Gebrauchter Zustand mit leichten sichtbaren Spuren; die Sohlenunterseiten sind nicht zu beurteilen."
+    },
+    "price": {
+     "low": 7,
+     "typical": 12,
+     "high": 17,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 7,
+      "typical": 12,
+      "high": 17,
+      "sell_days": 21,
+      "note": "Geeignet für günstige Alltagssneaker, sofern die Größe angegeben wird."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 6,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 28,
+      "note": "Lokale Abholung spart Versand, allerdings wird oft gehandelt."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 7,
+      "typical": 12,
+      "high": 16,
+      "sell_days": 35,
+      "note": "Ohne erkennbare Marke ist die Nachfrage eher begrenzt."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Weiße Low-Top-Sneaker mit schwarzem Fersenbereich",
+     "description": "Schlichte weiße Sneaker mit schwarzem Fersenbereich. Größe und Passform bitte anhand des Etiketts prüfen. Leichte Verschmutzungen und Gehfalten sind sichtbar; die Sohlenunterseiten sind nicht abgebildet. Privatverkauf.",
+     "hashtags": [
+      "Sneaker",
+      "LowTop",
+      "weiß",
+      "Freizeitschuhe"
+     ]
+    },
+    "tips": [
+     "Größen- und Markenetikett im Schuh fotografieren und die Angaben ergänzen.",
+     "Obermaterial und Sohlenränder vorsichtig reinigen.",
+     "Sohlenunterseiten und Fersen zusätzlich fotografieren."
+    ],
+    "search_query": "weiße Sneaker Low Top",
+    "note": "Marke, Größe und Sohlenunterseiten sind nicht erkennbar; das Obermaterial ist nur geschätzt."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  }
+ }
+}
