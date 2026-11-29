@@ -44,4 +44,43 @@ Rules:
     if (ctx.remaining_kcal) lines.push(`Today the user still needs about ${ctx.remaining_kcal} kcal and ${ctx.remaining_protein ?? "?"} g protein; use this only for the tip.`);
     return lines.join("\n");
   },
+  // Feste Rechenregeln nach der KI (ohne Mehrkosten): gleiche Posten ergeben gleiche Zahlen, Summe stimmt immer.
+  finalize: (result) => finalizeMeal(result),
 };
+
+/** Getränke mit Alkohol: dort stimmt 4/4/9 nicht (Alkohol hat 7 kcal/g), die kcal der KI bleiben. */
+const ALCOHOL = /\b(beer|bier|wine|wein|sekt|prosecco|champagne|cocktail|vodka|wodka|whisk(e)?y|rum|gin|likör|liqueur|schnaps|aperol|spritz|cider|radler)\b/i;
+
+const round = (v: unknown, step: number) => {
+  const n = typeof v === "number" && Number.isFinite(v) ? Math.max(0, v) : 0;
+  return Math.round(n / step) * step;
+};
+
+/**
+ * Nachschritt: Gramm auf 10 g, Nährwerte auf 1 g, kcal je Posten aus Eiweiß/Kohlenhydraten/Fett (4/4/9) auf 5 kcal,
+ * Summe = Posten. Kein Essen → alles null und kein Tipp.
+ */
+export function finalizeMeal(raw: unknown): unknown {
+  const r = raw as any;
+  if (!r || typeof r !== "object") return raw;
+  if (!r.is_food) {
+    r.items = [];
+    r.total = { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
+    r.gain_tip = "";
+    return r;
+  }
+  const items = Array.isArray(r.items) ? r.items : [];
+  for (const it of items) {
+    it.grams = round(it.grams, 10);
+    it.protein_g = round(it.protein_g, 1);
+    it.carbs_g = round(it.carbs_g, 1);
+    it.fat_g = round(it.fat_g, 1);
+    const fromMacros = 4 * it.protein_g + 4 * it.carbs_g + 9 * it.fat_g;
+    it.kcal = ALCOHOL.test(String(it.name ?? "")) ? round(it.kcal, 5) : round(fromMacros, 5);
+  }
+  if (items.length > 0) {
+    const sum = (k: string) => items.reduce((a: number, it: any) => a + (it[k] ?? 0), 0);
+    r.total = { kcal: sum("kcal"), protein_g: sum("protein_g"), carbs_g: sum("carbs_g"), fat_g: sum("fat_g") };
+  }
+  return r;
+}

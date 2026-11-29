@@ -313,3 +313,11 @@ geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
 - Blatt „Ohne Foto eintragen“ mit ruhigem, deckendem Hintergrund statt Glas.
 - Offen bei anderen: A9 getrennt für kcal und Eiweiß (Test-Strang), Ergebnis-Foto mit Beispielfoto statt Farbfläche (Kern), Alterstor und Hilfe-Karte im Bildschirmfoto-Modus (Kern-Fragebogen), Rechtsfrage 18+ (Inhaber).
 
+## Genauigkeit ohne Mehrkosten (Entscheidung des Inhabers 29.11. 02:39 Wien: günstiges Modell bis zur Veröffentlichung)
+
+- Auswertung ohne Zufall (Kern, Standard) und Nachschritt `finalizeMeal` in `gainplate.ts`: Gramm auf 10 g, Nährwerte auf 1 g,
+  kcal je Posten fest aus Eiweiß/Kohlenhydraten/Fett (4/4/9, Alkohol ausgenommen) auf 5 kcal, Summe = Posten, Nicht-Essen = null.
+  Tests: `proxy/test/gainplate.test.ts`. Damit schwanken die kcal nur noch, wenn die KI Posten oder Mengen anders sieht.
+- Nächster Ausbau ohne Mehrkosten: feste Nährwert-Tabelle für die häufigsten 100 Lebensmittel (wie die Preistabelle von Wiederwert),
+  KI liefert nur Posten und Gramm. Modellwahl vor dem Einreichen mit Zahlen an den Inhaber.
+
