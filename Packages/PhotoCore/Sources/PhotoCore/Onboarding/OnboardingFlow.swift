@@ -163,6 +163,12 @@ public struct OnboardingFlow: View {
         if let product = core.purchases.yearly ?? core.purchases.monthly {
             return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
         }
+        // Automatische Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann den geplanten Beispielpreis zeigen,
+        // damit prüfbar ist, dass der Preis schon hier steht.
+        if UserDefaults.standard.object(forKey: "shotStage") != nil, !core.purchases.config.yearlyID.isEmpty {
+            let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR"))
+            return L("onboarding.price", free, sample, L("period.year"))
+        }
         return L("onboarding.price.free", free)
     }
 
