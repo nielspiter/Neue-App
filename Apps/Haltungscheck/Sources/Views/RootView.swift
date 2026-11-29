@@ -17,6 +17,9 @@ struct RootView: View {
     @State private var showScan = false
     @State private var pickedVideo: PickedMovie?
     @State private var videoAfterPicker: PickedMovie?
+    @State private var reopenPicker = false
+    /// Standbild aus dem Video für die KI-Fehlerliste (statt Kamera).
+    @State private var stillImages: [UIImage] = []
 
     var body: some View {
         TabShell(
@@ -69,19 +72,37 @@ struct RootView: View {
         }) { movie in
             VideoReportView(movie: movie.url, exercise: exercise, onClose: { pickedVideo = nil }, onPhoto: { picked in
                 exercise = picked
+                stillImages = []
+                scanAfterPicker = true
+                pickedVideo = nil
+            }, onAnalyzeStill: { picked, still in
+                exercise = picked
+                stillImages = [still]
                 scanAfterPicker = true
                 pickedVideo = nil
             })
         }
-        .fullScreenCover(isPresented: $showScan) {
+        .fullScreenCover(isPresented: $showScan, onDismiss: {
+            stillImages = []
+            if reopenPicker {
+                reopenPicker = false
+                showPicker = true
+            }
+        }) {
             ScanFlowView<TechniqueAnalysis, TechniqueResultView>(
                 config: AppRecipe.scanConfig(exercise: exercise, plan: planStore.plan,
-                                             previous: checks.first { $0.exercise == exercise.rawValue }),
+                                             previous: checks.first { $0.exercise == exercise.rawValue && $0.source == "photo" }),
+                presetImages: stillImages,
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
                 TechniqueResultView(images: scan.images, analysis: scan.output, chosen: exercise, isDemo: scan.isDemo,
-                                    onDone: scan.close, onRetake: scan.retake)
+                                    onDone: scan.close, onRetake: scan.retake,
+                                    question: scan.question, onAsk: scan.ask,
+                                    onOtherExercise: {
+                                        scan.close()
+                                        reopenPicker = true
+                                    })
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)

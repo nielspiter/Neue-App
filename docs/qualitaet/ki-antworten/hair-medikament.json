@@ -1,0 +1,73 @@
+{
+ "foto": {
+  "title": "File:Receding Hairline.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Receding_Hairline.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Receding_Hairline.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "medium",
+  "scale": "norwood",
+  "stage_low": 2,
+  "stage_high": 3,
+  "density_index": 7.3,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 6.5,
+    "comment": "Die Haarlinie wirkt an den Schläfen zurückgewichen und die Stirn ist deutlich höher sichtbar."
+   },
+   {
+    "zone": "top",
+    "density": 7.5,
+    "comment": "Am Oberkopf ist noch viel Haar vorhanden, aber die Kopfhaut scheint im Licht leicht durch."
+   },
+   {
+    "zone": "crown",
+    "density": 8,
+    "comment": "Der Wirbelbereich ist auf diesem Foto nur teilweise sichtbar und wirkt insgesamt dicht."
+   }
+  ],
+  "pattern": "An den Schläfen ist die Haarlinie zurückgewichen, während der Oberkopf noch relativ dicht wirkt.",
+  "hair_type": "kurz, glatt, hellbraun",
+  "scalp": "healthy",
+  "scalp_note": "Die Kopfhaut wirkt unauffällig ohne sichtbare Rötung oder Schuppen.",
+  "care_plan": [
+   {
+    "title": "Schonend waschen",
+    "detail": "Wasche die Haare mit lauwarmem Wasser und massiere die Kopfhaut sanft.",
+    "reason": "Weil die Kopfhaut auf dem Foto unauffällig ist und sanfte Pflege Reizung vermeidet.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Weniger Zug",
+    "detail": "Vermeide straffe Frisuren oder starkes Ziehen beim Kämmen.",
+    "reason": "Weil die Haarlinie an den Schläfen zurückgewichen wirkt und Zug die Kanten zusätzlich belasten kann.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Sanft trocknen",
+    "detail": "Tupfe die Haare nach dem Waschen vorsichtig trocken statt stark zu rubbeln.",
+    "reason": "Weil die Haare kurz sind und Reibung unnötigen Haarbruch fördern kann.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Kopfhaut schützen",
+    "detail": "Schütze die Kopfhaut bei starker Sonne mit Hut oder Schatten.",
+    "reason": "Weil am Oberkopf und an der Stirn mehr Kopfhaut sichtbar ist und diese Bereiche leichter Sonne abbekommen.",
+    "frequency": "daily"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Es zeigt sich eine leichte bis mäßige Geheimratsecken-Entwicklung mit insgesamt noch guter Dichte am Oberkopf. Für einen fairen Verlauf wären künftig Fotos bei gleichem Winkel, trockenem Haar und ähnlichem Licht am besten.",
+  "note": "Für eine Medikamentenwahl kann ich keine Wirkstoffe empfehlen. Ein Dermatologe kann prüfen, ob eine medizinische Behandlung sinnvoll ist und welche Optionen zu deinem Muster passen.",
+  "answer": "Ich kann dir kein Medikament empfehlen. Auf dem Foto wirkt es wie ein beginnendes bis leicht fortgeschrittenes männliches Muster mit zurückweichenden Schläfen, daher wäre ein Dermatologe die richtige Stelle, um medizinische Optionen zu besprechen. Wenn du möchtest, kann ich dir stattdessen sagen, worauf du beim Arzttermin achten solltest und welche Fragen du stellen kannst.",
+  "hair_condition": "Das Haar wirkt insgesamt glatt und eher fein bis mittelstark, ohne klar sichtbare Schäden."
+ }
+}

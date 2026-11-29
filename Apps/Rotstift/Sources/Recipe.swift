@@ -77,6 +77,9 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.key"), hint: T("scan.key.hint"))
             ],
             // Schärfere Fotos (sendsFineDetail) erst nach der Modellentscheidung des Inhabers (Mehrkosten).
+            // Name, Klasse, Datum oben auf dem Blatt vor dem Senden schwärzen; der Nutzer prüft die Vorschau.
+            consentNote: T("consent.note"),
+            redaction: RedactionConfig(),
             context: { context(answers: answers) }
         )
     }
@@ -115,7 +118,11 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "checkmark.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                // Echtes Beispiel statt Symbol: Ausschnitt der englischen Beispielseite mit Ergebnissen aus dem Rezepttest.
+                kind: .showcase(imageName: "welcome-beispiel.jpg", lines: [
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "pencil.line"),
+                    ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.detail"), systemImage: "lightbulb")
+                ], footnote: T("q.welcome.b3"))
             ),
             OnboardingQuestion(
                 id: "role", title: T("q.role.title"), subtitle: T("q.role.sub"),

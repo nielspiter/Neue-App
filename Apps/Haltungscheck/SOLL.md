@@ -59,6 +59,51 @@ nicht mehr falsche Entwarnungen als mit einem Video an ChatGPT.“ Stärkste Alt
   Fehlerbild in mindestens 75 % der beurteilbaren Fälle richtig benannt; 0 Sperrfehler; „nicht beurteilbar“ bei allen
   angeschnittenen, dunklen oder frontal falsch aufgenommenen Fotos zählt als richtig.
 
+## 1d. Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Grundlage: `docs/branche/funktionen/Haltungscheck.md` (nur Store-Texte, keine fremde App installiert). Übernommen wird die
+Funktion als eigene Umsetzung, nie Code, Bilder, Texte oder Namen.
+
+**Vorlagen:** Sculptor AI (markiert den Moment, eine Sache für den nächsten Satz, Trainings-Tagebuch), VeraLift
+(vorsichtiges Feedback nur zu Sichtbarem, erste Prüfung gratis ohne Konto), FormLens (Video bleibt auf dem Gerät,
+Korrektur-Pläne). Dazu Einzelideen: SetBuddy (Aufbau prüfen), SquatEye (Tiefe ja/nein).
+
+| Übernommen | Vorbild | Stand |
+| --- | --- | --- |
+| Video auswerten, aus Mediathek oder in der App aufnehmen | alle, Sculptor | gebaut (`Video.swift`, `VideoRecorder`) |
+| Moment markieren (Zeitmarke im Video, „Beurteilt: tiefster Punkt“) | Sculptor, VeraLift | gebaut |
+| Eine Sache für den nächsten Satz, groß und vorlesbar | Sculptor | gebaut (Merksatz-Karte, Vorlesen ohne Netz) |
+| Vorsichtig nur Sichtbares, ehrliche Absage | VeraLift | gebaut am Code, Testreihe fehlt |
+| Erste Prüfung gratis, kein Konto | VeraLift | teilweise: 3 Gratis gesamt, Video immer gratis; „je Übung“ braucht den Kern |
+| Video bleibt auf dem Gerät, Messung ohne Netz | FormLens | gebaut |
+| Korrektur-Plan mit Übungen | FormLens | gebaut (Reiter „Üben“, Wochenziel, Fahrplan 4 Wochen) |
+| Trainings-Tagebuch (Gewicht/Wiederholungen, Notiz je Aufnahme) | Sculptor | gebaut (`DiaryEditor`) |
+| Verlauf je Übung, Vergleich | Sculptor, Formlit | gebaut, dazu Vergleich nebeneinander |
+| Erinnerungen | FormLens | gebaut (täglich üben, samstags prüfen, einmalig in 7 Tagen) |
+| Export und Teilen | (keiner belegt) | gebaut: Verlauf als Tabelle (CSV) im Profil, Ergebnis als Text teilen |
+| Aufbau-Prüfung vor dem Senden | SetBuddy | teilweise: Video-Weg ja, Foto-Weg braucht Haken im Kern |
+| Tiefe ja/knapp/nein | SquatEye | gebaut |
+| Übung nachträglich ändern | (Nr. 32) | gebaut: „Andere Übung“ im Ergebnis führt zur Übungswahl und neuen Auswertung |
+
+**Weggelassene Nachteile:** Punktzahl und Rang, Wochenabo, harte Schranke vor dem ersten Ergebnis, Bewertung trotz
+nicht erkannter Gelenke (Formlit), Sätze zu Verletzungen, Echtzeit-Zählen, Trainingspläne mit Kalorien, andere Sportarten.
+
+**Eigenes obendrauf:** Foto reicht bei Liegestütz und Plank; keine Note, höchstens drei Fehlerbilder mit Sicherheitsstufe;
+Winkel als Bereich; zwei Aufnahmen nebeneinander; Startbild und tiefster Punkt getrennt; Skizze je Übung.
+
+**Familie (28.11. abends):** Haltungscheck gehört zur Familie „Körper-Verlauf“ (Formwerk, Haarbild, Lächelcheck). Tagebuch,
+Verlauf und Vorher-Nachher werden später vom Familien-Baustein ersetzt; bis dahin keine großen Umbauten dort.
+Offen aus den Mustern der Wiederwert-Prüfung: Beispiel-Einträge mit echten, selbst erzeugten oder frei nutzbaren Fotos
+statt Linien-Figuren; der schwebende Aufnahme-Knopf doppelt die Kachel „Foto“ auf der Startseite (beide öffnen die
+Übungswahl) und muss eine eigene Aufgabe bekommen oder die Kachel entfällt.
+
+**Neu mit Kern 2954c9a:** Video-Standbild an die KI („KI-Fehlerliste für dieses Standbild“, nur dieses eine Bild geht
+hinaus, P1/V2); Rückfrage zum Ergebnis (Feld `answer`, Nr. 32); letztes Foto derselben Übung durchscheinend in der Kamera
+(gleiche Position, B3.1). Gebaut, ungebaut auf dem Mac.
+
+**Noch offen:** Direktvergleich mit ChatGPT an zehn
+Fotos (Nr. 24) über den Test-Strang; Video-Standbild an die KI (P1).
+
 ## 2. Die drei stärksten Konkurrenten
 
 | App | Größte Stärke | Größte Schwäche |
@@ -180,7 +225,7 @@ Blickwinkel, Sicherheitsstufe heißt „Klare / Mittlere / Unklare Sicht“ stat
 3. Nachträglich Übung und Moment ändern (A11).
 4. Testfotos: angeschnitten, von vorn, leerer Raum, je Übung (P4, P7, A10); zweimal auswerten (A9).
 5. Umriss der Skizze im Kamerabild, sobald der Kern das erlaubt (B3.1).
-6. Abo oder Einmalkauf: Geld-Entscheidung des Inhabers, gebündelt.
+6. Preise in App Store Connect auf 8,99 € Monat / 32,99 € Jahr setzen (Entscheidung Niels: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz).
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |

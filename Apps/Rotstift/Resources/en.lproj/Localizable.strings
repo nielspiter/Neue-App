@@ -9,11 +9,15 @@
 "scan.button" = "Correct work";
 
 /* Fragebogen */
-"q.welcome.title" = "A second pair of eyes";
-"q.welcome.sub" = "Take a photo of homework, a test, an essay or a sentence in any language. Rotstift checks it with you, you decide.";
-"q.welcome.b1" = "Maths, languages and more: every mistake marked, fixed and explained";
+"q.welcome.title" = "Photograph homework. Understand mistakes.";
+"q.welcome.sub" = "Photo of homework, a test or a few sentences: Rotstift checks, explains and practises with you. You decide what counts.";
+"q.welcome.b1" = "Maths, languages and more: mistakes marked, fixed and explained";
 "q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
-"q.welcome.b3" = "No names needed. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your folder stays on your iPhone.";
+"q.welcome.l1" = "go → went";
+"q.welcome.l1.detail" = "Past tense (simple past)";
+"q.welcome.l3" = "Why “went”?";
+"q.welcome.l3.detail" = "Ask, Rotstift explains";
+"q.welcome.b3" = "3 free checks, no account. Before any photo is sent, Rotstift asks you and says where it goes.";
 "q.role.title" = "Who is correcting?";
 "q.role.sub" = "This sets the tone and the explanations.";
 "q.role.parent" = "I'm a parent";
@@ -35,7 +39,7 @@
 /* Kamera */
 "scan.title" = "Photograph the work";
 "scan.tip.1" = "Whole page straight from above, in good light";
-"scan.tip.2" = "Cover the name first: Rotstift doesn't need it";
+"scan.tip.2" = "Rotstift blacks out name and class before sending; you see a preview first";
 "scan.tip.3" = "Several pages? Just keep taking photos";
 "scan.describe" = "Optional: a note, e.g. \"only tasks 2 to 5\"";
 "scan.page.2" = "Page 2";
@@ -137,7 +141,7 @@
 "grade.points" = "%d points";
 "key.from" = "from %@ %%";
 "key.below" = "below %@ %%";
-"key.footer" = "Grading keys differ by country, school and teacher. These limits are a common suggestion.";
+"key.footer" = "Common suggestion, as of November 2026. Grading keys differ by country, state, school and teacher; with “My school's own scale” Rotstift uses your limits.";
 
 /* Nachbereitung */
 "follow.title" = "Follow-up";
@@ -175,7 +179,7 @@
 "home.how.2.d" = "Points, suggested grade and explanations for the child.";
 "home.how.3" = "Follow up";
 "home.how.3.d" = "Discuss, practise and repeat after a week.";
-"home.privacy" = "No names, no account. Photos are only sent for the analysis and never stored.";
+"home.privacy" = "No account, no names needed. Photos go to the AI service only for the check; Rotstift keeps them nowhere but on your iPhone. Cover any names on the sheet first.";
 "next.label" = "Up next";
 "next.discuss" = "Look at the work together";
 "next.understand" = "Understand the mistakes";
@@ -217,8 +221,8 @@
 "progress.subjects" = "Subjects";
 "progress.count" = "%d pieces of work";
 "progress.count.one" = "1 piece of work";
-"progress.trend.up" = "%@ points better";
-"progress.trend.down" = "%@ points lower";
+"progress.trend.up" = "%@ percentage points more";
+"progress.trend.down" = "%@ percentage points less";
 "progress.errors" = "Typical mistakes";
 "progress.errors.tip" = "Tip against \"%@\"";
 "progress.badges" = "Badges";
@@ -257,7 +261,7 @@
 "badge.followup" = "Fully followed up";
 "badge.followup.d" = "Finished all four steps for a work.";
 "badge.improved" = "On the rise";
-"badge.improved.d" = "Improved by 10 points in a subject.";
+"badge.improved.d" = "Improved by 10 percentage points in a subject.";
 "badge.perfect" = "All correct";
 "badge.perfect.d" = "A work without mistakes.";
 
@@ -271,6 +275,7 @@
 "hold.open.title" = "Feedback instead of a grade";
 "hold.open.body" = "For essays and free writing, Rotstift gives feedback but no grade. A person is best placed to grade such texts.";
 "hold.check.title" = "Check %d tasks first";
+"hold.check.title.one" = "Check 1 task first";
 "hold.check.body" = "The handwriting was hard to read here, or the marking is a judgement call. Tap the highlighted tasks, check the points and confirm. Then you get a suggested grade.";
 "hold.points.title" = "Points are estimated";
 "hold.points.body" = "No points were printed on the sheet. Check the points for each task, then Rotstift calculates a suggested grade.";
@@ -293,11 +298,12 @@
 "scan.key.hint" = "Do you have the answers from the book or the teacher? Add a photo and Rotstift will follow them.";
 "text.title" = "Text and language";
 "text.count" = "%d mistakes";
+"text.limit" = "With handwriting the AI can miss single mistakes because it smooths words while reading. Best read the text once more yourself.";
 "text.marked" = "Mistakes in the text";
 "text.mostly" = "Most often: %@ (%d×)";
 "text.corrected" = "Correct version";
 "text.improved" = "Sounds even better like this";
-"text.errors" = "Every mistake explained";
+"text.errors" = "Mistakes found, explained";
 "text.copy" = "Copy";
 "text.kind.spelling" = "Spelling";
 "text.kind.grammar" = "Grammar";
@@ -315,7 +321,7 @@
 "collection.subject" = "Subject";
 "collection.all" = "All";
 "collection.sheet.title" = "Practice sheet";
-"collection.sheet.body" = "From the mistakes in recent work: tasks to try again and matching exercises, answers separately at the end.";
+"collection.sheet.body" = "From the mistakes in recent work: tasks to try again and matching exercises. Hints without the answer, answers on a separate page.";
 "collection.sheet.make" = "Create practice sheet";
 "collection.sheet.share" = "Share or print practice sheet";
 "collection.empty" = "No mistakes collected yet.";
@@ -337,3 +343,65 @@
 "ask.suggest.rule" = "Explain the rule for \"%@\"";
 "ask.suggest.simpler" = "Explain it more simply, for a child";
 "ask.suggest.similar" = "Give me three similar exercises";
+
+"shot.ask.question" = "Why is it \"went\" and not \"go\"?";
+"sheet.preview.title" = "Correction sheet";
+"task.origin.confirmed" = "Checked and confirmed by you.";
+"task.origin.ai" = "AI suggestion, read clearly. %@";
+"task.origin.unsure" = "AI suggestion, read with doubt. %@";
+"task.origin.pointsPrinted" = "Maximum points taken from the sheet.";
+"task.origin.pointsEstimated" = "Maximum points estimated, none were printed on the sheet.";
+"state.open" = "open";
+"state.open.read" = "Reading open";
+"state.notGraded" = "Not graded yet";
+"state.notGraded.short" = "open";
+"child.open" = "Let's look again";
+"child.open.detail" = "Rotstift could not read for sure what you wrote here. We'll look at it together on the sheet.";
+"child.open.summary" = "Rotstift could not read one spot for sure. We'll look at it together.";
+"task.unreadable.badge" = "Marked unreadable";
+"task.answer.read" = "Read as";
+"task.decide.title" = "Check on the sheet: what does it say?";
+"task.decide.correct" = "Is correct";
+"task.decide.wrong" = "Is wrong";
+"task.decide.unreadable" = "Unreadable";
+"task.unreadable.body" = "Marked unreadable. The task stays open, so there is no grade. You can still decide it at any time.";
+"open.title" = "Check this spot first";
+"open.title.many" = "Check %d spots first";
+"open.read" = "Read as: %@";
+"open.body" = "Look at the sheet. Is the answer correct, wrong or unreadable? Until then there are no points and no grade for it.";
+"source.open" = "View sheet";
+"source.compare" = "Compare photo and transcript";
+"source.title" = "Photo and transcript";
+"source.hint" = "The whole sheet as it was sent (blacked out). Below is what Rotstift read. Pinch to zoom.";
+"source.transcript" = "What Rotstift read";
+"source.done" = "Done";
+"result.counts" = "%d correct · %d wrong · %d open";
+"result.save.child" = "Practise together";
+"sheet.title.draft" = "Correction sheet (draft)";
+"sheet.open" = "Reading open – not graded yet";
+"ask.resend" = "For this, the blacked-out photos of this work are sent to the AI service again.";
+"consent.note" = "Purpose: only correcting this work. The blacked-out photo is sent without location data. OpenAI may keep requests for up to 30 days to detect abuse and does not use them for training. With “Ask” the same blacked-out photos are sent again.";
+
+/* Round 5: return visit */
+"home.scan" = "Photograph new work";
+"home.open.task" = "Check the reading in task %@";
+"collection.fix.sentence" = "Find the mistake and write the sentence correctly: “%@”";
+"collection.solutions.next" = "The answers are on the next page.";
+"collection.pick" = "%d of %d tasks selected";
+"collection.sheet.make.one" = "Make a practice sheet with 1 task";
+"collection.sheet.make.n" = "Make a practice sheet with %d tasks";
+"answer.more" = "Show more examples";
+"answer.less" = "Show less";
+
+/* Round 5: learning goal */
+"goal.title" = "Goal until the next piece of work";
+"goal.works.one" = "came up in the last piece of work";
+"goal.works" = "came up in %d pieces of work";
+"goal.practice" = "Practise this week";
+"goal.done" = "Practised";
+"goal.practiced" = "Practised on %@. The next piece of work will show whether it has stuck.";
+"goal.remind" = "Remind me in 7 days";
+"goal.remind.set" = "Reminder in 7 days is set.";
+"goal.remind.denied" = "Notifications are off. You can allow them in the iPhone settings.";
+"goal.notify.title" = "Quick review";
+"goal.notify.body" = "Practised a week ago: %@. Five minutes to refresh?";

@@ -175,7 +175,9 @@ struct RoomDetailView: View {
                 Button(T("roomdetail.delete"), role: .destructive) { confirmDelete = true }
             }
         }
-        .contentMargins(.bottom, 84, for: .scrollContent)
+        .contentMargins(.bottom, 24, for: .scrollContent)
+        // Hier gibt es schon „Weiteres Foto von diesem Raum“: kein zweiter schwebender Knopf.
+        .hidesShellScanButton()
         .navigationTitle(room.name)
         .onChange(of: quickPicks) { _, picks in
             guard !picks.isEmpty else { return }

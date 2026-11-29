@@ -34,8 +34,7 @@ export class OpenAIProvider implements VisionProvider {
   private wrap(err: unknown): ProviderError {
     if (err instanceof ProviderError) return err;
     if (err instanceof OpenAI.APIError) {
-      const retryable = err.status === 429 || (err.status ?? 500) >= 500;
-      return new ProviderError(`openai_${err.status ?? "error"}`, retryable);
+      return openAIError(err.status, err.code);
     }
     return new ProviderError("openai_network", true);
   }
@@ -65,4 +64,15 @@ export class OpenAIProvider implements VisionProvider {
     if (!text) throw new ProviderError("empty_response", true);
     return text;
   }
+}
+
+/**
+ * Fehler von OpenAI als kurze Meldung. Nur Status und der kurze Fehlercode kommen mit (kein Text, kein Schlüssel),
+ * damit man bei 429 sieht, ob es das Minutenlimit ist (rate_limit_exceeded) oder das Guthaben bzw. der Deckel
+ * (insufficient_quota). Bei aufgebrauchtem Guthaben hilft kein neuer Versuch.
+ */
+export function openAIError(status: number | undefined, rawCode: unknown): ProviderError {
+  const code = typeof rawCode === "string" && /^[a-z0-9_]{1,40}$/.test(rawCode) ? rawCode : "";
+  const retryable = code !== "insufficient_quota" && (status === 429 || (status ?? 500) >= 500);
+  return new ProviderError(`openai_${status ?? "error"}${code ? "_" + code : ""}`, retryable);
 }

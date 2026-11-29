@@ -15,8 +15,7 @@ struct BargainView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         Image(systemName: "magnifyingglass.circle.fill")
                             .font(.system(size: 40)).foregroundStyle(theme.accent)
-                        Text(T("bargain.hero.title")).font(theme.heading(.title3))
-                        Text(T("bargain.hero.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(T("bargain.hero.body")).font(theme.font(.body))
                             .fixedSize(horizontal: false, vertical: true)
                         Button(action: onCheck) {
                             Label(T("bargain.scan"), systemImage: "photo.on.rectangle.angled")
@@ -90,6 +89,7 @@ struct BargainResultView: View {
 
     @State private var askingText = ""
     @State private var saved = false
+    @State private var copiedQuestion: String?
     @FocusState private var focused: Bool
 
     private var estimate: PriceEstimate { analysis.price.normalized }
@@ -137,8 +137,23 @@ struct BargainResultView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(T("bargain.ask.seller")).font(theme.font(.subheadline, weight: .semibold))
                                 ForEach(analysis.condition.flaws, id: \.self) { flaw in
-                                    Label(T("bargain.ask.prefix", flaw), systemImage: "questionmark.bubble").font(theme.font(.footnote))
-                                        .fixedSize(horizontal: false, vertical: true)
+                                    // Kopierbare Frage an den Verkäufer, zum Einfügen in den Chat der Plattform.
+                                    Button {
+                                        UIPasteboard.general.string = T("bargain.ask.prefix", flaw)
+                                        Haptics.tick()
+                                        copiedQuestion = flaw
+                                    } label: {
+                                        HStack(alignment: .top) {
+                                            Label(T("bargain.ask.prefix", flaw), systemImage: "questionmark.bubble").font(theme.font(.footnote))
+                                                .multilineTextAlignment(.leading)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                            Spacer(minLength: 4)
+                                            Image(systemName: copiedQuestion == flaw ? "checkmark" : "doc.on.doc").font(.footnote)
+                                                .foregroundStyle(theme.accent)
+                                        }
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityHint(T("bargain.ask.copy"))
                                 }
                             }
                         }
@@ -163,11 +178,12 @@ struct BargainResultView: View {
                         save()
                         onDone()
                     } label: {
-                        Label(T("bargain.save"), systemImage: "checkmark")
+                        Label(T("bargain.save"), systemImage: "checkmark").lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .buttonStyle(.primary)
                     .disabled(asking == nil)
                     Button(T("bargain.next"), action: { save(); onRetake() })
+                        .lineLimit(1).minimumScaleFactor(0.8)
                         .font(theme.font(.subheadline, weight: .semibold))
                         .tint(theme.accent)
                 }
@@ -216,11 +232,10 @@ struct BargainCard: View {
         let margin = Selling.resaleMargin(asking: asking, estimate: estimate)
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Label(verdict.title, systemImage: verdict.systemImage)
+                // Nachprüfbare Aussage statt Urteil: Abstand zu unserer (ungeeichten) Schätzung.
+                Label(Selling.bargainDelta(asking: asking, estimate: estimate), systemImage: verdict.systemImage)
                     .font(theme.heading(.title3))
                     .foregroundStyle(Self.tint(verdict, accent: theme.accent))
-                Text(Selling.bargainDelta(asking: asking, estimate: estimate)).font(theme.font(.subheadline, weight: .semibold))
-                Text(T("bargain.verdict.\(verdict.rawValue).body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Divider()
                 row(T("bargain.offer"), Money.format(offer, currency: estimate.currency))

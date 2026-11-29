@@ -8,85 +8,91 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Chelsea Boots",
+   "title": "Lederschuhe",
    "brand": "",
-   "category": "Stiefeletten",
+   "category": "Stiefelette",
    "size": "",
    "color": "Schwarz",
    "material": "vermutlich Leder",
    "audience": "men"
   },
   "brand_confidence": "low",
-  "brand_clues": [
-   "keine sichtbaren Markenhinweise",
-   "klassischer Schnürboot aus Lederoptik",
-   "seitlicher Reißverschluss ist nicht sichtbar, daher kein klarer Designer-Hinweis"
-  ],
+  "item_group": "boots",
+  "price_class": "no_name",
+  "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Unmarkierte Leder-Stiefeletten in gutem, getragenem Zustand erzielen gebraucht meist nur einen mittleren zweistelligen Betrag; leichte Tragespuren drücken den Preis etwas.",
+  "price_reason": "Unmarkierte schwarze Schnür-Stiefeletten aus vermutlich Leder; der sichtbare Zustand ist gut, aber ohne Marke bleibt der Wiederverkaufswert begrenzt.",
+  "evidence": {
+   "kind": "Form und Schnürung",
+   "brand": "",
+   "size": "",
+   "material": "Oberfläche und Glanz"
+  },
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Knickfalten am Vorderfuß",
-    "leichte Laufspuren an der Sohle",
-    "einige Gebrauchsspuren am Obermaterial"
+    "leichte Knickfalten im Vorderfußbereich",
+    "leichte Gebrauchsspuren an der Oberfläche"
    ],
-   "summary": "Insgesamt guter gebrauchter Zustand, aber mit normalen Tragespuren."
+   "summary": "In gutem gebrauchten Zustand mit sichtbaren Knickfalten und leichten Tragespuren."
   },
   "price": {
-   "low": 25,
-   "typical": 35,
-   "high": 45,
+   "low": 9,
+   "typical": 12,
+   "high": 16,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 25,
-    "typical": 35,
-    "high": 45,
-    "sell_days": 14,
-    "note": "Gut für modeorientierte Käufer, wenn Marke unbekannt ist."
+    "low": 9,
+    "typical": 12,
+    "high": 16,
+    "sell_days": 21,
+    "note": "Gut für Modeartikel, aber ohne Marke eher mittleres Preisniveau."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 20,
-    "typical": 30,
-    "high": 40,
-    "sell_days": 10,
-    "note": "Lokale Abholung kann bei Schuhen den Verkauf beschleunigen."
+    "low": 8,
+    "typical": 10,
+    "high": 13,
+    "sell_days": 14,
+    "note": "Lokale Abholung und Verhandlung drücken den Preis oft etwas."
    },
    {
     "marketplace": "ebay",
-    "low": 25,
-    "typical": 35,
-    "high": 45,
-    "sell_days": 21,
-    "note": "Okay, aber ohne Marke meist weniger stark als auf Vinted."
+    "low": 9,
+    "typical": 11,
+    "high": 15,
+    "sell_days": 28,
+    "note": "Für unmarkierte Stiefeletten okay, aber die Reichweite ist geringer als bei Markenware."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
-   "title": "Chelsea Boots Schwarz Gr. ",
-   "description": "Schwarze Stiefeletten in gutem gebrauchten Zustand.\nNormale Tragespuren mit Knickfalten am Vorderfuß und leichten Laufspuren an der Sohle.\nPrivate sale.\n",
+   "title": "Schwarze Schnür-Stiefeletten 42",
+   "description": "Schwarze Schnür-Stiefeletten in gutem gebrauchten Zustand. Die Schuhe zeigen leichte Knickfalten und normale Tragespuren an der Oberfläche. Privatverkauf.",
    "hashtags": [
-    "stiefeletten",
-    "boots",
+    "Stiefeletten",
+    "Schuhe",
     "schwarz",
-    "lederoptik"
+    "Lederoptik",
+    "Herren"
    ]
   },
   "tips": [
-   "Sohle und Obermaterial gründlich reinigen und leicht pflegen.",
-   "Von innen, der Sohle und möglichen Etiketten zusätzliche Fotos machen.",
-   "Im Herbst/Winter einstellen, dann ist die Nachfrage höher."
+   "Sohle und Innenfutter zusätzlich fotografieren.",
+   "Die Schuhe gründlich reinigen und die Schnürsenkel ordentlich binden.",
+   "Mit genauer Größe und mehr Detailfotos verkaufen."
   ],
-  "search_query": "schwarze Stiefeletten Leder",
-  "note": "Marke und genaue Materialangabe sind auf dem Foto nicht erkennbar."
+  "search_query": "schwarze Schnür Stiefeletten",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "price_source": "table"
  }
 }
