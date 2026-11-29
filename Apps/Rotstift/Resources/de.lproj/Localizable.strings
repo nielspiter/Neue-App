@@ -342,3 +342,8 @@
 
 "shot.ask.question" = "Warum heißt es „went“ und nicht „go“?";
 "sheet.preview.title" = "Korrekturbogen";
+"task.origin.confirmed" = "Von dir geprüft und bestätigt.";
+"task.origin.ai" = "Vorschlag der KI, sicher gelesen. %@";
+"task.origin.unsure" = "Vorschlag der KI, unsicher gelesen. %@";
+"task.origin.pointsPrinted" = "Höchstpunkte vom Blatt übernommen.";
+"task.origin.pointsEstimated" = "Höchstpunkte geschätzt, weil keine auf dem Blatt standen.";

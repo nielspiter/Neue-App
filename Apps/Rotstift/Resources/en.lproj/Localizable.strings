@@ -342,3 +342,8 @@
 
 "shot.ask.question" = "Why is it \"went\" and not \"go\"?";
 "sheet.preview.title" = "Correction sheet";
+"task.origin.confirmed" = "Checked and confirmed by you.";
+"task.origin.ai" = "AI suggestion, read clearly. %@";
+"task.origin.unsure" = "AI suggestion, read with doubt. %@";
+"task.origin.pointsPrinted" = "Maximum points taken from the sheet.";
+"task.origin.pointsEstimated" = "Maximum points estimated, none were printed on the sheet.";
