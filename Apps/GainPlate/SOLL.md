@@ -568,3 +568,5 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 **29.11. 22:15 Wien:** Bau für den Abfang-Test angestoßen.
 
 **29.11. 22:50 Wien:** Fortschrittsfotos (Abdeckung Zeile 12 jetzt gebaut) mit Tests `testProgressPhotosStayInTheAppFolderAndCanBeRemoved`, `testProgressPhotoCompareUsesNearbyWeightOnly`. Fehler behoben: „Alle Daten löschen“ ließ Körpermaße stehen und das Widget zeigte alte Zahlen; jetzt werden Körpermaße, Fotos samt Dateien und die Widget-Zahlen mit gelöscht (`testDeletingAllDataClearsTheWidget`). Belegbild zeigt die leere Karte; Beispielfotos von Körpern legen wir bewusst nicht an.
+
+**29.11. 22:36 Wien:** Bau für Fortschrittsfotos angestoßen.
