@@ -171,3 +171,41 @@ extension Array where Element == Meal {
         FrequentMeals.pick(names: map(\.name), dates: map(\.date)).map { self[$0] }
     }
 }
+
+/// Körpermaße in cm (Vorlage BULKR „Measurements“, MacroFactor): zeigt, wo das Zunehmen ankommt. 0 = nicht gemessen.
+/// Bleibt nur auf dem iPhone, geht nie an die KI.
+@Model
+final class BodyMeasure {
+    var date: Date = Date()
+    var arm: Double = 0
+    var chest: Double = 0
+    var waist: Double = 0
+    var thigh: Double = 0
+
+    init(date: Date = .now, arm: Double = 0, chest: Double = 0, waist: Double = 0, thigh: Double = 0) {
+        self.date = date
+        self.arm = arm
+        self.chest = chest
+        self.waist = waist
+        self.thigh = thigh
+    }
+}
+
+/// Veränderung eines Maßes zwischen erster und letzter Messung, auf 0,5 cm gerundet. Nil, wenn eines fehlt.
+enum MeasureChange {
+    enum Part: CaseIterable { case arm, chest, waist, thigh }
+
+    static func value(_ m: BodyMeasure, _ part: Part) -> Double {
+        switch part {
+        case .arm: return m.arm
+        case .chest: return m.chest
+        case .waist: return m.waist
+        case .thigh: return m.thigh
+        }
+    }
+
+    static func diff(first: Double, last: Double) -> Double? {
+        guard first > 0, last > 0 else { return nil }
+        return ((last - first) * 2).rounded() / 2
+    }
+}

@@ -6,8 +6,12 @@ public struct OnboardingOption: Identifiable, Hashable, Sendable {
     public let title: String
     public let subtitle: String?
     public let systemImage: String?
+    /// Bei Mehrfachauswahl: Diese Antwort schließt alle anderen aus (z. B. „Nichts davon").
+    /// Die Kennung `none` gilt immer als ausschließend.
+    public let isExclusive: Bool
 
-    public init(_ id: String, title: String, subtitle: String? = nil, systemImage: String? = nil) {
+    public init(_ id: String, title: String, subtitle: String? = nil, systemImage: String? = nil, isExclusive: Bool = false) {
+        self.isExclusive = isExclusive || id == "none"
         self.id = id
         self.title = title
         self.subtitle = subtitle
@@ -36,14 +40,18 @@ public struct OnboardingQuestion: Identifiable {
     public let kind: Kind
     /// Frage nur zeigen, wenn diese Bedingung erfüllt ist.
     public let isVisible: (OnboardingAnswers) -> Bool
+    /// Frage darf ohne Antwort übersprungen werden („Überspringen" unter dem Knopf).
+    public let isSkippable: Bool
 
     public init(
         id: String,
         title: String,
         subtitle: String? = nil,
         kind: Kind,
+        isSkippable: Bool = false,
         isVisible: @escaping (OnboardingAnswers) -> Bool = { _ in true }
     ) {
+        self.isSkippable = isSkippable
         self.id = id
         self.title = title
         self.subtitle = subtitle
