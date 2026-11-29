@@ -6,7 +6,7 @@
 "tab.profile" = "Profile";
 "q.welcome.title" = "One photo. Price and listing.";
 "q.welcome.sub" = "For Vinted, Kleinanzeigen and eBay. You decide where to list.";
-"q.welcome.b1" = "Brand, condition and a realistic price";
+"q.welcome.b1" = "Brand, condition and an estimated price range";
 "q.welcome.b2" = "Ready-made text for your listing";
 "q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo";
 "q.markets.title" = "Where do you already sell?";
@@ -39,7 +39,7 @@
 "result.none.body" = "Nothing on the photo can be sold second-hand.";
 "result.none.free" = "This photo does not count as a scan.";
 "result.none.retake" = "Take a new photo";
-"result.price" = "AI estimate: realistic selling price";
+"result.price" = "Estimated price range";
 "result.size" = "Size %@";
 "result.brandUnsure" = "Brand not identified with certainty";
 "result.condition" = "Condition";
@@ -136,7 +136,7 @@
 "earn.goal.left" = "%1$@ to go to your goal of %2$@";
 "earn.sold" = "Sold";
 "earn.average" = "Avg per item";
-"earn.open" = "Open listing prices";
+"earn.open" = "Value in pile";
 "earn.more.title" = "There is more to earn";
 "earn.more.body" = "Most wardrobes hold many unworn items. Value the next one.";
 "earn.badges" = "Badges";
@@ -283,7 +283,7 @@
 
 /* Share card */
 "sharecard.button" = "Share as card";
-"sharecard.price" = "AI estimate: %@";
+"sharecard.price" = "Estimated: %@";
 
 /* Week review */
 "week.title" = "Your last 7 days";
@@ -297,25 +297,25 @@
 "stack.total" = "Stack value (listing prices)";
 "paywall.free" = "Without a subscription, your stack, listings and sell plan for saved items stay free.";
 "bargain.scan.title" = "Photograph the offer";
-"bargain.scan" = "Take photo or choose screenshot";
+"bargain.scan" = "Choose photo or screenshot";
 "bargain.hero.title" = "Check an offer";
 "bargain.hero.body" = "Pick a photo or screenshot of a listing. Enter the price. Get a counter-offer.";
 "bargain.history" = "Recently checked";
 "bargain.result.title" = "Check offer";
-"bargain.value" = "Second-hand value: %@ (AI estimate)";
+"bargain.value" = "Estimated used value: %@";
 "bargain.asking" = "Asking price";
 "bargain.asking.placeholder" = "e.g. 40";
-"bargain.offer" = "Fair counter-offer";
+"bargain.offer" = "Suggested counter-offer";
 "bargain.margin" = "If resold, before costs";
 "bargain.ask.seller" = "Ask the seller about";
 "bargain.save" = "Remember check";
 "bargain.next" = "Check next offer";
 "bargain.none.body" = "No item that can be valued is visible. Photograph the whole item or listing.";
 "bargain.disclaimer" = "AI estimate from the photo, not an appraisal. Authenticity cannot be checked from a photo. Saved only on this iPhone.";
-"bargain.verdict.great" = "Good deal";
-"bargain.verdict.fair" = "Fair price";
-"bargain.verdict.pricey" = "On the pricey side";
-"bargain.verdict.tooHigh" = "Too expensive";
+"bargain.verdict.great" = "Below our estimate";
+"bargain.verdict.fair" = "In the lower part of our estimate";
+"bargain.verdict.pricey" = "In the upper part of our estimate";
+"bargain.verdict.tooHigh" = "Above our estimate";
 "bargain.verdict.great.body" = "The price is below the AI estimate for a quick sale.";
 "bargain.verdict.fair.body" = "The price is in the lower part of the estimated range. A small counter-offer is usually still possible.";
 "bargain.verdict.pricey.body" = "The price is in the upper part of the estimated range. Haggling pays off.";
@@ -327,19 +327,19 @@
 "bargain.how" = "How it works";
 "bargain.how.1" = "Photograph the item or pick a screenshot of the listing.";
 "bargain.how.2" = "Type in the asking price (if it is in the screenshot, it is filled in).";
-"bargain.how.3" = "See the verdict, a fair counter-offer and the room for reselling.";
-"bargain.offer.short" = "Counter-offer";
+"bargain.how.3" = "See the gap to our estimate, a suggested counter-offer and your resale margin.";
+"bargain.offer.short" = "Suggestion";
 "result.soldProof" = "Check sold prices on eBay";
 "correct.kind.ph" = "e.g. knit sweater";
 "result.labelHint.title" = "Brand or size missing";
 "result.labelHint.body" = "On the label? Type it in and the price gets more accurate. Does not use up a check.";
 "months.title" = "Earnings per month";
 "bargain.margin.explain" = "%@ estimated resale minus %@ purchase price";
-"bargain.delta.below" = "%@ below the estimated range";
-"bargain.delta.inside" = "Within the estimated range";
-"bargain.delta.above" = "%@ above the estimated range";
-"bargain.ask.prefix" = "Ask: how noticeable is “%@”?";
-"result.noProof" = "AI estimate without confirmed comparable sales.";
+"bargain.delta.below" = "%@ below our estimate";
+"bargain.delta.inside" = "Within our estimate";
+"bargain.delta.above" = "%@ above our estimate";
+"bargain.ask.prefix" = "Could you send a close-up of “%@”?";
+"result.noProof" = "Price from a fixed table (experience values, not yet checked against real sales). The AI recognises type, brand and condition.";
 "reason.flaw.one" = "flaw: %@";
 "evidence.none" = "not visible";
 "evidence.from" = "Hint: %@";
@@ -348,3 +348,14 @@
 "online.no" = "Not yet";
 "recent.title" = "Recent sales";
 "recent.line" = "estimated %@ · received %@";
+"result.labelHint.brand" = "Brand missing";
+"result.labelHint.size" = "Size missing";
+"result.source.table" = "From a fixed price table by item group, price class and condition. Experience values, not yet checked against real sales.";
+"result.source.model" = "AI estimate. There is no fixed price table for this kind of item yet; not checked against real sales.";
+"proceeds.calc" = "%1$@ − %2$@ fee − postage: %3$@ = %4$@ (fees on %5$@, as of %6$@)";
+"proceeds.shipping.buyer" = "paid by the buyer";
+"proceeds.shipping.own" = "%@ paid by you";
+"proceeds.shipping.open" = "still open";
+"bargain.ask.copy" = "Copy question";
+"result.closeUp.title" = "Only a detail is visible";
+"result.closeUp.body" = "Price and listing depend on the whole item. Take an overview photo and add the close-up as a second photo.";

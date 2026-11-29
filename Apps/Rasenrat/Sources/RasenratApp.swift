@@ -27,7 +27,7 @@ struct RasenratApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: [LawnCheck.self, CareMark.self])
+        .modelContainer(for: [LawnCheck.self, CareMark.self, DiaryEntry.self])
     }
 }
 

@@ -251,6 +251,10 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertFalse(Detector.findCustom("Laktose", in: "laktosefrei"))
         XCTAssertTrue(Detector.findCustom("Glutamat", in: "Geschmacksverstärker E 621"))
         XCTAssertNil(IntoleranceGroup.group(for: "Kiwi"))
+        XCTAssertEqual(IntoleranceGroup.group(for: "Histamin (Hinweis)")?.id, "histamine")
+        XCTAssertTrue(Detector.findCustom("Histamin (Hinweis)", in: "Hefeextrakt"))
+        XCTAssertFalse(Detector.findCustom("Histamin (Hinweis)", in: "Kakaobutter"))
+        XCTAssertEqual(AliasLookupView.pretty(["molke", "Molke", "whey"]), ["Molke", "Whey"])
     }
 
     func testWrongSideDoesNotCount() throws {
@@ -263,5 +267,54 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertFalse(analysis.isUsable)
         analysis.listReadable = .partial
         XCTAssertFalse(analysis.isWrongSide)
+    }
+
+    @MainActor
+    func testFavoritesPerPerson() throws {
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let check = Check(analysis: try demo(), photo: nil)
+        container.mainContext.insert(check)
+        check.toggleFavorite(for: "mia")
+        XCTAssertTrue(check.isFavorite(for: "mia"))
+        XCTAssertFalse(check.isFavorite(for: Person.meID))
+        check.toggleFavorite(for: Person.meID)
+        check.toggleFavorite(for: "mia")
+        XCTAssertTrue(check.isFavorite(for: Person.meID))
+        XCTAssertFalse(check.isFavorite(for: "mia"))
+    }
+
+    @MainActor
+    func testRecheckReminderPlans() throws {
+        let analysis = try demo()
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let now = Date.now
+        func check(_ name: String, daysAgo: Int, kind: CheckKind = .label) -> Check {
+            var copy = analysis
+            copy.product.name = name
+            copy.kind = kind
+            let check = Check(analysis: copy, photo: nil)
+            container.mainContext.insert(check)
+            check.date = now.addingTimeInterval(Double(-daysAgo) * 86_400)
+            return check
+        }
+        // Ein Produkt, noch nicht fällig: eine Mitteilung in 80 Tagen, um 10 Uhr.
+        let fresh = check("Hafer-Kekse", daysAgo: 10)
+        var plans = RecheckReminder.plans(for: [fresh], now: now)
+        XCTAssertEqual(plans.count, 1)
+        XCTAssertEqual(Calendar.current.component(.hour, from: plans[0].date), RecheckReminder.hour)
+        XCTAssertEqual(ShelfInsights.daysSince(now, now: plans[0].date), 79, accuracy: 1)
+        XCTAssertTrue(plans[0].body.contains("Hafer-Kekse"))
+        // Zwei überfällige Produkte: eine Sammel-Mitteilung morgen, dazu die künftige einzeln.
+        let old1 = check("Sesam-Cracker", daysAgo: 100), old2 = check("Pesto", daysAgo: 200)
+        let dish = check("Pad Thai", daysAgo: 300, kind: .dish)
+        plans = RecheckReminder.plans(for: [fresh, old1, old2, dish], now: now)
+        XCTAssertEqual(plans.map(\.id), [RecheckReminder.idPrefix + "overdue", RecheckReminder.idPrefix + fresh.productKey])
+        XCTAssertTrue(plans[0].date > now)
+        // Neuere Prüfung desselben Produkts ersetzt die alte.
+        let again = check("Sesam-Cracker", daysAgo: 0)
+        plans = RecheckReminder.plans(for: [old1, again], now: now)
+        XCTAssertEqual(plans.count, 1)
+        XCTAssertEqual(ShelfInsights.daysSince(now, now: plans[0].date), 90, accuracy: 1)
+        XCTAssertTrue(RecheckReminder.plans(for: [], now: now).isEmpty)
     }
 }

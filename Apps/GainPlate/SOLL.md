@@ -52,6 +52,28 @@ Beleg im Sammelzweig (`docs/qualitaet/ki/gainplate.json`, Lauf 01:40 UTC, Testmo
 
 Getrennt ausgewiesen: **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Bezahlen, Daten) 27 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16; gemessen mit dem Testmodell) 6 von 8. Offen bleiben dort A12 und A16: Teller mit bekanntem Wert und der Direktvergleich fehlen; das wird vor dem Einreichen einmal mit dem Veröffentlichungs-Modell gemessen. Die Freigabe bleibt davon unberührt gesperrt.
 
+### Nachsehen (2026-11-29, 04:00 UTC, Sammelzweig `9b64385` mit `db1c59e`, 12 Fotos von 03:24 UTC)
+
+**Geprüfte Punktzahl (F3.2): 81,4 von 100, unverändert.** Produkt 27 von 34, Genauigkeit 6 von 8. Das Neue liegt in Punkten, die schon voll gewertet waren (Verlauf, nächster Schritt), deshalb bewegt sich die Zahl nicht. Es verbessert aber den Umfang gegen die Vorlagen.
+
+**Neu mit Foto belegt:** Wochenplan (7 Tage, Portionen aufs Tagesziel, Quelle „feste GainPlate-Liste, BLS/USDA“, auf dem iPhone berechnet), Körpermaße mit Veränderung seit der ersten Messung, „Oft gegessen“ mit Erklärung, Mahlzeiten nach Tageszeit mit echten Essensbildern, Bezahlseite in Euro. Vorlagen-Abdeckung 83 % nach Code übernommen; an Fotos sind jetzt 9 der gebauten Zeilen zu sehen.
+
+**Offen**
+1. Zwei Fotos sind leer (`2-plan`, `3-start`, je 8838 Bytes). Der Plan-Satz „Rechnung, keine Zusage“ ist damit in dieser Runde nicht belegt. Die Einkaufsliste (zweiter Reiter) ist auf keinem Foto.
+2. Das Ergebnis heißt weiter „Demo“ mit oranger Fläche und dem Satz „Die echte Auswertung ist noch nicht eingerichtet“. Ein Foto mit echter Auswertung fehlt.
+3. Unverändert: Teller mit bekanntem Wert, Tipper und Zeit gegen einen neuen KI-Chat (kostenloser Teil von Nr. 24), Hilfe-Karte und Alterstor auf Foto, Rechtsfrage 18+ beim Inhaber.
+
+### Zweites Nachsehen (2026-11-29, 05:30 UTC, Sammelzweig `3f8e1f7` mit `b092c72`, 15 Fotos, alle gefüllt)
+
+**Geprüfte Punktzahl (F3.2): 82,7 von 100** (vorher 81,4) · Teil A 31,4 (33 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 27 von 34, Genauigkeit 6 von 8.
+
+**Behoben und belegt:** Plan mit „Das ist eine Rechnung, keine Zusage“ und Quelle der Formel; Start hell; Ergebnis mit echtem Essensfoto, passendem Namen, Spanne „600–900 kcal“, Grund der Unsicherheit und Fett-Frage, ohne „Demo“; Einkaufsliste mit zusammengerechneten Mengen zum Abhaken und Teilen. Der wichtigste Bildschirm ist damit erstmals so zu sehen, wie ihn ein Nutzer sieht (ein Punkt mehr im eigenen Soll: keine Scheingenauigkeit).
+
+**Offen**
+1. Teller mit bekanntem Wert (A12) und Tipper und Zeit gegen einen neuen KI-Chat (A16).
+2. Hilfe-Karte und Alterstor auf keinem Foto; Fragebogen-Foto ist vom 28.11. Die Spanne 600 bis 900 kcal ist breit: ehrlich, aber im Alltag wenig hilfreich, wenn sie bei den meisten Tellern so ausfällt (am Gerät beobachten).
+3. Rechtsfrage 18+ und Gesundheitsangaben beim Inhaber.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
@@ -220,18 +242,18 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | teilweise: Foto und **Text gebaut 29.11.** (Kern-Text-Modus, Sprache über die Diktier-Taste der Tastatur); Strichcode und Suche offen |
 | 7 | Wochen-Abgleich: Gewicht gegen Plan, neues Ziel, Übernehmen/Beibehalten | gebaut (Karte im Fortschritt, Foto) |
 | 8 | Gewichts-Trend statt Tageszahl, keine roten Zahlen | **gebaut 28.11.** (Trendlinie, Punkte für Tageswerte) |
-| 9 | Wochenplan mit Rezepten und Einkaufsliste | offen |
+| 9 | Wochenplan mit Rezepten und Einkaufsliste | **gebaut 29.11.**: 7 Tage aus fester Gericht-Liste, Portionen aufs Tagesziel, kleiner Appetit → leichte Gerichte, Einkauf zusammengerechnet zum Abhaken und Teilen, heutiges Gericht mit einem Tipp eintragen; ohne KI, nichts verlässt das iPhone; Foto `3e-wochenplan`, Tests `testWeekPlan*` |
 | 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
 | 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
-| 12 | Körpermaße und Fortschrittsfotos | offen |
+| 12 | Körpermaße und Fortschrittsfotos | teilweise: **Körpermaße gebaut 29.11.** (Oberarm, Brust, Taille, Oberschenkel, Veränderung seit erster Messung, neutral ohne rote Zahlen, nur auf dem iPhone); Fortschrittsfotos offen (Familie Körper-Verlauf, Baustein) |
 | 13 | Widget, Apple Health | offen (Health braucht den Kern) |
 | 14 | Erinnerungen (Essenszeit, Wiegen) | gebaut |
 | 15 | Export | gebaut (CSV) |
 | 16 | Serie (Flamme) | gebaut |
 
-**Abdeckung:** 10 gebaut (1–5, 7, 8, 14–16), 2 teilweise (6 mit 2 von 4 Wegen, 10), 3 offen (9, 12, 13), 1 bewusst weggelassen → (10 + 0,5 + 0,5) / 15 = **73 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
-**Größte Lücken:** Strichcode und Lebensmittel-Suche, Wochenplan mit Einkaufsliste, Körpermaße und Fortschrittsfotos.
-**Nächster Schritt:** Text-Schätzung im KI-Test prüfen (Entwicklungs-Satz), dann Wochenplan mit Einkaufsliste.
+**Abdeckung:** 11 gebaut (1–5, 7–9, 14–16), 3 teilweise (6 mit 2 von 4 Wegen, 10, 12), 1 offen (13), 1 bewusst weggelassen → (11 + 1,5) / 15 = **83 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
+**Größte Lücken:** Strichcode und Lebensmittel-Suche, Widget/Apple Health, Fortschrittsfotos.
+**Nächster Schritt:** Kern-Wünsche Widget/Apple Health und Strichcode (Open Food Facts, Familien-Baustein); in der App bis dahin Feinschliff nach Prüfer und Astra.
 
 **Weggelassene Nachteile:** Bezahlseite vor dem ersten Ergebnis, Jahresabo ohne Test, US-Einheiten, Werbung, Abnehm-Sprache,
 scheingenaue Einzelzahl.
@@ -333,3 +355,52 @@ geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
 Gleiches Foto fünfmal: kcal 571, 550, 571, 550, 550 → Streuung **3,8 %**; Eiweiß 25,1 / 23,2 / 25,1 / 23,3 / 23,0 g → **8,8 %**.
 Die 53 % „alle Zahlen“ kommen aus kleinen Einzelwerten. Mit `finalizeMeal` (gerundet, kcal fest aus Nährwerten) erwartet kleiner; Nachmessung nach dem Einmischen.
 
+
+## Antwort auf das zweite Nachsehen (29.11., 82,7 Punkte)
+
+**Tipper und Zeit gegen einen neuen KI-Chat (Nr. 33, kostenloser Teil von Nr. 24).** Geschätzt nach dem
+Tastendruck-Modell (KLM, angepasst an Touch: Tipp 1,0 s, Nachdenken 1,35 s, Tippen 0,3 s je Zeichen). Gilt für die
+Hauptaufgabe „Mahlzeit eintragen“ beim zweiten und jedem weiteren Mal. Am Gerät mit Stoppuhr noch nicht gemessen.
+
+| Weg | Schritte | Tipper | Zeit (geschätzt) | Was man danach hat |
+| --- | --- | --- | --- | --- |
+| GainPlate, Foto | App öffnen, Kamera in der Leiste, Auslöser, (Antwort 2,5 s + 2,4 s Anzeige), „Zum Tagebuch hinzufügen“ | 4 (+1 für die Fett-Frage) | etwa 11 s | Eintrag im Tagebuch, Tagesrest und Eiweiß aktualisiert, Serie, Wochen-Abgleich |
+| GainPlate, „Oft gegessen“ | App öffnen, Gericht antippen | 2 | etwa 3 s | wie oben, ohne KI-Aufruf |
+| Allgemeine KI-App | App öffnen, neuer Chat, Plus, Kamera, Auslöser, Foto verwenden, Frage tippen (rund 40 Zeichen: „Wie viele kcal und Eiweiß hat das?“), Senden, Antwort abwarten (8 bis 15 s), Zahl im Text suchen | 8 + Tippen | etwa 40 s | eine Zahl im Chat-Text; keine Tagessumme, kein Rest bis zum Ziel, kein Verlauf. Für den Tagesstand müsste man selbst addieren oder in einen Tracker übertragen (weitere 15 bis 30 s) |
+
+Ergebnis: GainPlate ist beim Foto-Weg etwa viermal so schnell und beim wiederholten Gericht über zehnmal so schnell,
+und nur GainPlate liefert den Tagesstand. Das erfüllt den kostenlosen Teil von Nr. 24/33 nach Schätzung; die Messung
+am Gerät (Stoppuhr, je Weg dreimal) bleibt offen, ebenso der inhaltliche Direktvergleich (Nr. 24, ruht nach Nr. 36).
+
+**Teller mit bekanntem Wert (A12).** Vorbereitet: zehn echte, nachgewogene Kantinen-Teller aus Nutrition5k
+(Google Research, CC BY 4.0) in `qa/testfotos/bekannte_teller_gainplate.json`, Auswertung `scripts/qa_bekannte_teller.py`,
+Lauf von Hand über „KI-Testfotos“ mit Eingabe `teller` (rund 10 Aufrufe, unter 5 Cent, günstiges Modell; der
+verdeckte Freigabesatz läuft dabei nicht mit). Ziel vorab festgelegt: mindestens 7 von 10 wahren Werten in der
+angezeigten Spanne, mittlere Abweichung höchstens 25 %. Das Ergebnis entscheidet auch über die Breite der Spanne
+(Beobachtung des Prüfers „600 bis 900 ist breit“): Die Breite wird nur enger, wenn die Treffer das hergeben.
+
+**Hilfe-Karte und Alterstor auf Foto.** Neue Bildschirmfotos `2b-hilfe` (Plan mit Hilfe-Karte nach der Antwort
+„Essstörung in der Vorgeschichte“) und `1b-alter` (Frage nach dem Geburtsjahr mit „ab 18 Jahren“).
+
+### Ergebnis Teller mit bekanntem Wert (29.11., 05:47 UTC, Code-Stand `858314b`, günstiges Modell)
+
+Bericht: `docs/qualitaet/teller/gainplate.md`. Ablauf ehrlich getrennt: Der erste Lauf (05:26 UTC, 10 Teller) traf nur
+**5 von 10** und schätzte im Mittel **20 % zu niedrig**, vor allem bei Nüssen, Avocado, Käse, Fisch mit Haut und vollen
+Tellern. Das Rezept bekam daraufhin eine allgemeine Regel gegen zu kleine Portionen (Höhe des Tellers, Fleischstücke nach
+Größe, dichte Zutaten voll zählen). Diese 10 Teller heißen seitdem „abstimmung“ und zählen nicht. Gezählt wird nur der
+**Kontrollsatz**: 10 Teller, zufällig gezogen (Startwert 2026) und festgelegt, bevor das Rezept geändert wurde, vorher nie ausgewertet.
+
+| Kontrollsatz (zählt) | Ergebnis | Ziel |
+| --- | --- | --- |
+| Wahrer Wert in der angezeigten Spanne, ohne Antwort auf die Fett-Frage | **7 von 10** | mindestens 7 |
+| dasselbe mit passender Antwort auf die Fett-Frage (0, 1 oder 2 Esslöffel nach Waage) | **8 von 10** | |
+| Mittlere Abweichung des wahrscheinlichsten Werts | **18 %** (mit Fett-Antwort 19 %) | höchstens 25 % |
+| Tendenz | +2 % (kein Hang mehr nach unten) | |
+
+**A12 damit nach Messung erfüllt** (günstiges Testmodell; vor dem Einreichen einmal mit dem Veröffentlichungs-Modell
+wiederholen). Die Fett-Frage bringt nachweislich etwas: im Abstimmungs-Satz 5 → 7 Treffer.
+
+**Breite der Spanne bleibt** bei ±20 % für „mittel“: Die Fehlschüsse liegen 25 bis 45 % daneben, eine engere Spanne
+hätte nur weniger getroffen. Die Beobachtung des Prüfers „600 bis 900 ist breit“ ist richtig, aber diese Breite ist das,
+was ein Foto ehrlich hergibt (Studien zu Foto-Schätzungen liegen in derselben Größenordnung). Enger wird sie nur mit
+Belegen, etwa wenn der Nutzer Posten korrigiert oder ein Etikett scannt (Barcode, nächste Lücke).

@@ -10,7 +10,7 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
 |---|---|
 | Bundle-ID | `com.nielspiter.habgut` |
 | Proxy-ID | `inventory` (`proxy/src/recipes/inventory.ts`) |
-| Abos | `habgut.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `habgut.premium.monthly` (3,99 €). **Kein Wochenabo.** Offen für Niels: Einmalkauf statt Abo prüfen (Bauvorgabe Abschnitt 9) |
+| Abos | `habgut.premium.yearly` **35,99 €** (7 Tage gratis), `habgut.premium.monthly` **4,99 €**. **Kein Wochenabo, kein Einmalkauf** (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz). Bezug: Retinelle 39,90 €/Jahr und 5,69 €/Monat, Under My Roof 39,99 €/Jahr und 5,99 €/Monat (Store DE, Stand 2026-11-28, `docs/branche/funktionen/Habgut.md`) |
 | Gratis | 5 Raumfotos. Immer gratis und unbegrenzt: Eintragen von Hand, Ändern, Abgleich mit der Versicherungssumme, Schadensliste, PDF, Tabelle, Sicherung |
 | Aufbau | klassische Leiste mit beschriftetem Kamera-Knopf, Fragebogen mit Balken, Zeilen, mittig, Fragen → Plan → Hauptbereich und sofort erstes Raumfoto (Bezahlseite erst nach 5 Fotos), Bezahlseite „Zeitleiste“, Analyse als Abhak-Liste, Hochkant-Rahmen, Fahrplan als Karten, Karten mit feinem Rand, Kapsel-Knöpfe einfarbig, reiner Hintergrund, runde Schrift sehr fett (Zeile „Habgut“ in `docs/VARIANTEN.md`) |
 | Farben | Tintenblau `#2B4C7E`, Messing `#B8893B` |
@@ -69,15 +69,13 @@ Noch nicht am gebauten Stand geprüft (kein Aufruf vor Zustimmung, keine Ortsdat
 | Wer zahlt? | Haushalte mit Hausratversicherung, die einmal ordentlich erfassen wollen; Anlass oft Umzug, neuer Vertrag, Einbruch in der Nachbarschaft, Schaden |
 | Wie oft? | Einmal groß (ein Abend), danach selten (Neukauf, jährliche Erinnerung). Schadensfall selten, dann dringend |
 | Heutige Alternative | Kostenlos: Raumvideo mit dem Handy, Rechnungsordner. Handarbeits-Apps einmalig ca. 24 $ (Home Inventory) oder gratis bis 200 Einträge (HouseBook) |
-| Abo oder Einmalkauf? | Der Nutzen ist überwiegend einmalig. Empfehlung: **Einmalkauf** für unbegrenzte Raumfotos (Vorschlag 14,99 €), alternativ Jahresabo 9,99 €. Annahme, keine Kaufquote belegt. Entscheidung: Niels |
+| Abo oder Einmalkauf? | Entschieden (Niels, 28.11.): 7 Tage gratis, dann Abo; Jahr 35,99 €, Monat 4,99 €, etwa 10 % unter Retinelle/Under My Roof. Preis und Tag der ersten Abbuchung stehen auf der Bezahlseite. Export und Sicherung bleiben ohne Abo frei, damit seltene Nutzung nicht bestraft wird |
 | Zurückstellen, wenn | der Freigabetest den Zielwert verfehlt oder Nutzer im Vergleich mit dem Raumvideo keine Zeit sparen; dann Versprechen verkleinern auf „Liste und Belege ordnen“ ohne Wertschätzung |
 
-Technik-Hinweis: Ein Einmalkauf braucht im Kern ein Kaufprodukt ohne Laufzeit (heute nur Abos). Bis zur Entscheidung
-bleiben Jahr und Monat eingerichtet.
+Preise werden in App Store Connect eingetragen (nicht im Code); die Bezahlseite zeigt die Preise aus dem Store.
 
 ## Offen für Niels
 - Name und Anschrift in `docs/habgut/privacy.html`, Support-E-Mail in `docs/habgut/support.html`.
-- Preisfrage Abo oder Einmalkauf.
 
 ## Wünsche an den Kern
 - **A21:** Zustimmungs-Bildschirm vor dem ersten Foto mit Namen des KI-Dienstes (Kern-Runde 1, noch nicht im Sammelzweig).
