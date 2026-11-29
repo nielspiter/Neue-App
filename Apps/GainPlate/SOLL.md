@@ -130,6 +130,32 @@ Befunde aus dem Lauf, bitte beheben: Spanne beim Curry 550 bis 1.140 kcal (Fakto
 
 **Wichtig: 85 Punkte heißt nicht einreichbar.** GainPlate ist die erste App über der Punkt-Schwelle. Die Freigaberegel der Messlatte (Fassung 3.1 Nr. 11) ist aber nicht erfüllt. Es fehlen: Freigabetest und Direktvergleich mit dem Veröffentlichungs-Modell (Nr. 24, Nr. 35), Zeit gegen einen neuen KI-Chat gemessen statt geschätzt (A16), Prüfung des Datenblatts am gebauten Stand (A17), Test am iPhone durch den Inhaber, die Rechtsfrage 18+ und Gesundheitsangaben und das Ja des Inhabers.
 
+### Siebtes Nachsehen (2026-11-29, 18:45 UTC, Sammelzweig `db18523a`, App-Code `b1fca6a8` von 17:56 UTC, 18 Fotos von 18:13 UTC)
+
+Anlass: Runde 1 nach dem Urteil „Claude statt Astra“ (`docs/qualitaet/gegenlesen/app-gainplate-1.md`, Abschnitt E). Nur aus Code, Tests und Bildern.
+
+**Geprüfte Punktzahl (F3.2): 86,8 von 100** (vorher 85,5) · Teil A 34,3 (36 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 35,0 (28 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar, die Liste aus dem sechsten Nachsehen gilt unverändert.
+
+| Punkt aus Abschnitt E | Stand |
+| --- | --- |
+| 1 Eiweiß als Spanne, „Gezählt werden …“ | belegt (`4-ergebnis`, Test `testProteinRangeUsesSameWidthAsCalories`) |
+| 2 Portions-Regler statt Scheinregler | belegt im Bild; dass sich die Zahlen mitbewegen, zeigt kein Bild |
+| 3 Wochenplan mit Werten, Tausch | belegt (`3e-wochenplan`, Test `testSwapReplacesOneDishAndKeepsTheRest`); Zutaten auf Tipp ohne Bild |
+| 4 Ring zeigt Gegessenes, oben was fehlt | belegt (1.620 von 2.960, oben 1.340) |
+| 5 Tagebuch-Fuß | belegt |
+| 6 Ein fester Knopf, Teilen oben | belegt |
+| 7 Erinnerungsfrage | nur Code, kein Bild |
+| 8 „Schnell eintragen“ deckend, Suche zuerst | belegt (`3c-ohne-foto`) |
+| 9 Widget und Health | offen |
+| 10 Kleinigkeiten | belegt (74 kg, Info-Zeichen), Quelle im Wochen-Abgleich bricht um |
+
+**Nr. 37:** In Tagebuch, Mahlzeiten-Liste und Ring bleiben Schätzungen erkennbar („≈“, Spanne, „gezählt“). Hält.
+
+**Neue Einwände**
+1. Die Eiweiß-Spanne (54–90 g) ist dieselbe Breite wie bei den Kalorien, aber nie gemessen. Die Teller-Messung galt nur den Kalorien. Bis zu einer Messung ist das eine Annahme und sollte im Soll so stehen. Kein Abzug nach Nr. 36, aber kein Beleg.
+2. Wochenplan: Unter dem Tag steht „Portionen etwas kleiner, damit der Tag zu deinem Ziel passt“, die Tagessumme ist aber 3.015 kcal bei einem Ziel von 2.960. Entweder passt der Satz nicht oder die Rechnung.
+3. Bild `2-plan` zeigt nur den Lade-Moment und zählt nicht. Im Bild `3d-mahlzeiten` schimmert oben Inhalt unter dem Titel durch.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.

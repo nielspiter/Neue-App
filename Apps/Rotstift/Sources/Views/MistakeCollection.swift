@@ -187,10 +187,30 @@ enum PracticeSheet {
         !analysis.mistakes.isEmpty || !analysis.practice.isEmpty || !(analysis.shownTextReview?.corrections.isEmpty ?? true)
     }
 
-    /// Alle Aufgaben fürs Blatt, gleiche Aufgaben aus mehreren Arbeiten nur einmal.
+    /// Höchstens so viele Aufgaben passen gut auf ein Blatt.
+    static let maxItems = 10
+    /// Tipps nur bei den ersten Aufgaben; danach ohne Hilfe üben.
+    static let hintedItems = 3
+
+    /// Alle Aufgaben fürs Blatt, gleiche Aufgaben aus mehreren Arbeiten nur einmal, höchstens zehn.
     static func items(from analyses: [CorrectionAnalysis]) -> [Item] {
         var seen = Set<String>()
-        return analyses.flatMap(items(of:)).filter { seen.insert($0.id).inserted }
+        let unique = analyses.flatMap(items(of:)).map { item -> Item in
+            var item = item
+            item.question = normalized(item.question)
+            return item
+        }
+        .filter { seen.insert($0.id).inserted }
+        return Array(unique.prefix(maxItems))
+    }
+
+    /// Einheitliche Schreibweise: Rechenaufgaben enden auf „=“, ohne Fragezeichen dahinter.
+    static func normalized(_ question: String) -> String {
+        var q = question.trimmingCharacters(in: .whitespaces)
+        for tail in ["= ?", "=?", "= _", "= ___"] where q.hasSuffix(tail) {
+            q = String(q.dropLast(tail.count)).trimmingCharacters(in: .whitespaces) + " ="
+        }
+        return q
     }
 
     private static func items(of analysis: CorrectionAnalysis) -> [Item] {
@@ -277,13 +297,24 @@ struct PracticeSheetPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(T("collection.sheet.heading")).font(.system(size: 22, weight: .bold))
-            Text(date.formatted(date: .long, time: .omitted)).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
+            // Namensfeld zum Ausfüllen auf Papier; Rotstift selbst druckt keinen Namen.
+            HStack(alignment: .bottom, spacing: 18) {
+                HStack(alignment: .bottom, spacing: 6) {
+                    Text(T("collection.sheet.name")).font(.system(size: 11, weight: .semibold))
+                    Rectangle().fill(Color.gray.opacity(0.6)).frame(height: 0.6)
+                }
+                HStack(alignment: .bottom, spacing: 6) {
+                    Text(T("collection.sheet.date")).font(.system(size: 11, weight: .semibold))
+                    Text(date.formatted(date: .numeric, time: .omitted)).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
+                }
+                .fixedSize()
+            }
             Divider()
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 VStack(alignment: .leading, spacing: 5) {
                     Text("\(index + 1). \(item.question)").font(.system(size: 12, weight: .semibold))
                         .fixedSize(horizontal: false, vertical: true)
-                    if !item.hint.isEmpty {
+                    if !item.hint.isEmpty && index < PracticeSheet.hintedItems {
                         Text(T("collection.hint", item.hint)).font(.system(size: 10)).foregroundStyle(Color(white: 0.35))
                             .fixedSize(horizontal: false, vertical: true)
                     }

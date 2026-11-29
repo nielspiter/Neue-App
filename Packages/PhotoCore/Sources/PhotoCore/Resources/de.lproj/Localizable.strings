@@ -245,6 +245,11 @@
 "redact.next" = "Nächstes Foto";
 "redact.send" = "So senden";
 "redact.private" = "Geschwärzt wird auf deinem iPhone. Gesendet und gespeichert wird nur das geschwärzte Foto.";
+"redact.outgoing.show" = "So geht es hinaus";
+"redact.outgoing.title" = "So geht es hinaus";
+"redact.outgoing.hint" = "Genau dieses Bild verlässt dein iPhone: geschwärzt, verkleinert und ohne Ortsangaben oder Kameradaten.";
+"redact.outgoing.facts" = "%1$@ Pixel · %2$@ · ohne Ortsangaben";
+"redact.outgoing.photo" = "Foto %d, so wie es gesendet wird";
 "redact.bar" = "Schwarzer Balken";
 "redact.bar.hint" = "Doppeltippen entfernt den Balken";
 "onboarding.skip" = "Überspringen";
@@ -260,3 +265,10 @@
 "state.tally.settled" = "%d Einträge, alle bestätigt";
 "state.tally.mixed" = "%1$d Einträge, %2$d bestätigt, %3$d noch offen";
 "state.tally.sumNote" = "enthält %d noch offene";
+
+/* Familien-Baustein Verkaufen */
+"stack.status.toCheck" = "Angaben prüfen";
+"stack.status.ready" = "Inserat fertig";
+"stack.status.online" = "Online";
+"stack.status.sold" = "Verkauft";
+"price.approx" = "ca. %@";

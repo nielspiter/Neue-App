@@ -26,6 +26,34 @@ Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis d
 2. Die Fotos in großer Schrift zeigen Fehler: Im Ergebnis steht „43–79 g“ und darunter noch einmal „g Netto-Kohlenhydrate“, auf „Heute“ ist „Beschreiben statt fotografieren“ von der Menüleiste abgeschnitten. Gut, dass es geprüft wird; bestanden ist es so nicht (A19 teilweise).
 3. Der Plan nennt genaue Tageswerte („111 g Eiweiß, 204 g Fett, 2.400 kcal“) und gibt Rat zur Umstellung („ruhig salzen“). Bei einer strengen Ernährungsform für Erwachsene braucht das eine Quelle mit Stand im Bildschirm und gehört zur 18+-Rechtsprüfung des Inhabers. Die Überschrift der Bezahlseite „Bleib jeden Tag unter 30 g“ liest sich wie eine Vorgabe; die Liste darunter sagt nicht, was gratis bleibt. Preis wird erst auf der Bezahlseite genannt (A2 offen).
 
+### Zweite Prüfung (2026-11-29, Fassung 3.2 mit Nr. 36 und Nr. 37)
+
+Stand: Sammelzweig `f89b634`, App-Code `3f187f06` (29.11. 17:55 UTC, davor Nr.-37-Umbau `d33f75e9`). Fotos „Heute“, „Ergebnis“, „Woche“, große Schrift und dunkel sind von 17:54 UTC und gelten. „Plan“ und „Weg“ sind vom 28.11. und älter. Einen Freigabe-Lauf gibt es nicht (keine Datei `keto.freigabe.json`). Guthaben leer, deshalb nur Code, Tests und Bilder.
+
+**Geprüfte Punktzahl (F3.2): 79,3 von 100** (erste Prüfung 74,7 nach 3.0) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,9 (28 von 34). Getrennt: Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt:** Die Bezahlseite sagt, was gratis bleibt, und nennt Preis und Gratis-Tage; der Fragebogen nennt den Preis vor dem Plan. Kündigen steht im Profil. In großer Schrift steht „g“ nicht mehr doppelt. Einstieg führt nach dem Plan in die App, nicht zur Bezahlseite.
+
+**Nr. 37 (Unsicheres bleibt unsicher):** Mit Bild belegt auf „Heute“ („Enthält Schätzungen: heute zwischen 6 und 14 g netto gegessen“, Summe mit „≈“) und in der Woche („≈ 19 g netto“). Der Test `testEstimateStaysUncertainDownstream` belegt Summe und Export. Zwei Lücken bleiben:
+1. Im Ergebnis steht oben die Spanne „43–79 g“, darunter aber „71 von 30 g netto“ und „≈ 203 %“ als eine feste Zahl. Auch die Budget-Ampel nach der Mahlzeit sollte die Spanne zeigen.
+2. Die Balken und die Zählung „6 grüne Tage“ in der Woche unterscheiden geschätzte Tage nicht von eingetragenen.
+
+**Weitere Mängel**
+1. „−36 bis 54 g“ beim Tausch liest sich wie „von minus 36 bis plus 54“. Besser „36 bis 54 g weniger“.
+2. Kein Freigabe-Lauf, also keine Messung, ob der wahre Wert in der Spanne liegt (nach Nr. 36 kein Abzug, A12 bleibt „teilweise“).
+3. Größte Schrift: Das Foto der Bezahlseite zeigt nur den Kopf, der Kaufknopf ist nicht zu sehen. Auf „Heute“ liegt „Beschreiben statt fotografieren“ weiter an der Menüleiste (A19 teilweise).
+4. Offen wie bisher: Quelle mit Stand für die Tageswerte im Plan (kein neues Foto), Rechtsprüfung 18+ und strenge Ernährungsform durch den Inhaber.
+
+### Nachsehen zur zweiten Prüfung (2026-11-29, 19:10 UTC, Sammelzweig `431784b5`, App-Code `3b711640` von 18:19 UTC, Fotos von 18:36 UTC)
+
+**Geprüfte Punktzahl (F3.2): 80,5 von 100** (vorher 79,3) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 34,1 (29 von 34). Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Die Budget-Ampel im Ergebnis zeigt „49 bis 93 von 30 g netto“ und „≈ 143 % bis 263 %“. Die Ersparnis heißt „36 bis 54 g weniger“. Auf „Heute“ liegt der Knopf frei über der Menüleiste. Nr. 37 hält damit in Ergebnis, Heute, Woche und Export.
+
+**Rest:** In der Woche sind im Beispiel alle Balken hell, und nirgends steht, was hell bedeutet. Bitte eine kurze Zeile („hell = enthält Schätzungen“) und ein Beispiel mit beiden Arten. Sonst gilt die Liste der zweiten Prüfung: kein Freigabe-Lauf, Kaufknopf bei größter Schrift ohne Bild, Quelle im Plan, Rechtsprüfung.
+
+**Nachtrag 19:30 UTC (Sammelzweig `dd01803f`, Foto `5-woche` von 18:56 UTC):** Der Rest ist behoben und belegt. Drei kräftige und vier helle Balken, darunter „Helle Balken: Tag enthält Schätzungen, Höhe ist die Mitte der Spanne“. Punktzahl bleibt 80,5. Kleiner Rest ohne Abzug: „6/7 grüne Tage“ zählt geschätzte Tage wie genaue.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Ketoblick“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 20 (Ordner `Ketoblick`,
 Proxy-ID `keto`, 18+).
@@ -274,6 +302,12 @@ Nur noch Soll, Vorlagen-Blatt, Rezept-Qualität und Fehler; Tagebuch und Verlauf
 Fester Testfall: `testEstimateStaysUncertainDownstream`. KI-Schätzungen (Sicherheit niedrig/mittel/hoch) erscheinen in
 Tagebuch-Zeile, Tagessumme, Wochen-Durchschnitt und Export mit „≈“ bzw. Spanne; Etikett und eigene Angaben genau.
 Alle Ansichten zählen dieselbe Grundmenge (`[KetoMeal]`), Ampel/Serie rechnen mit der Mitte der Spanne und sagen das.
+
+## Zweite Prüfung (79,3) umgesetzt
+
+- Ergebnis: Tagesstand und Budget-Anteil als Spanne; Hinweis, wenn die Spanne über eine Ampel-Grenze reicht.
+- Ersparnis als „36 bis 54 g weniger“ statt „−36 bis 54 g“.
+- Woche: Tage mit Schätzungen heller, Erklärzeile direkt unter den Balken; Beispieldaten mit sicheren und geschätzten Tagen. Heute: Platz über dem Mittelknopf.
 
 ## Runde 3 nach Gegenprüfung (74,7 nach Fassung 3.0)
 

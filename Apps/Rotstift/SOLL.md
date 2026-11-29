@@ -102,6 +102,29 @@ Ergebnis: 7 belegt, 3 teilweise.
 
 **Punktzahl bleibt 83,3.** Rest: Der Satz in der Kinderansicht nennt nach der Entscheidung noch „bei 12 · 12 schauen wir noch zusammen aufs Blatt“ (`4g`); laut Strang behoben, noch nicht gebaut. Dass es keine Ausschnitte zu jeder Aufgabe gibt, werte ich nicht als Mangel: Positionen zu erfinden wäre schlechter als ganzes Blatt plus Abschrift. Offen bleiben der Gerätetest des Versands, A16 und die Rechtsfrage.
 
+### Siebte Prüfung nach Urteil 2 (2026-11-29, 19:45 UTC, Sammelzweig `f054b3e6`, App-Code `73c09530` von 18:49 UTC, 21 Fotos von 19:09 UTC; nur aus Code, Tests und Bildern)
+
+**Geprüfte Punktzahl (F3.2): 84,6 von 100** (vorher 83,3) · Teil A 33,3 (35 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 28 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+| Punkt aus Abschnitt E (Urteil 2) | Stand |
+| --- | --- |
+| 1 „Ohne diese Aufgabe werten“ | belegt (`4i`, `4j`, `4k`, Test `testUnreadableTaskCanBeLeftOutOfTheGrade`); Mappe und PDF mit diesem Vermerk ohne Bild |
+| 2 Eine Hauptaktion auf „Heute“ | belegt |
+| 3 Doppelte gelbe Karte | belegt, nur noch eine |
+| 4 Übungsblatt | teilweise: Namensfeld, Datum, einheitliche Schreibweise belegt; das Blatt im Bild hat drei Aufgaben statt zehn |
+| 5 Sterne eindeutig | belegt: nicht gewertete Aufgabe als Strich statt Stern |
+| 6 Nächste Arbeit, offene Lesungen gesammelt | Mappe „Lesung prüfen (1)“ belegt; Knopf „Nächste Arbeit fotografieren“ ohne Bild |
+| 7 Lernstand nach Fach | belegt; nach Kind nicht zu sehen |
+| 8 Kopfleiste deckend | in den Bildern liegt nichts mehr über Text |
+| 9 Sende-Beleg am Gerät | offen |
+| 10 Zeichen oben rechts | belegt („Noch 3 gratis“) |
+
+**Kind-Satz (Nachtrag aus der sechsten Prüfung):** behoben, `4g` zeigt „5 von 6 Aufgaben richtig! Schau dir die Aufgaben mit Kreuz an“.
+
+**Neuer Einwand zu Nr. 37 (gleiche Grundmenge):** Nach „Ohne diese Aufgabe werten“ steht in „Für mich“ richtig „4 von 5 Punkten“, in „Fürs Kind“ aber „4 von 6 Aufgaben richtig!“ und in der Liste „4/6 richtig“. Die nicht gewertete Aufgabe zählt dort im Nenner mit, das Kind sieht also zwei fehlende statt einer. Bitte überall „4 von 5“. Außerdem sagt der Text in `4j` weiter „Aufgabe e) ist offen, bitte am Blatt prüfen“, obwohl sie gerade herausgenommen wurde.
+
+**Weiter offen:** Notenschlüssel „Noten 1 bis 6 (Deutschland)“ ohne Stand und Bundesland (B6.2), A16, Gerätetest von Schwärzen und Senden, deutsche Handschrift, Rechtsfrage Kinderdaten.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
@@ -282,3 +305,5 @@ Aus der Gegenprüfung vom 29.11. (69,8):
 | 3d | 2026-11-29 | – | Rezepttest 3 (`3eas0q`, `rotstift-2026-11-29-c`, 8 Auswertungen, 0,05 €): Aufsatz 2 von 4 statt 1 von 4, Englisch 6/6 ohne falsche Treffer, krakelig 3/3, Einmaleins 2/2. **Vorläufig:** Die Prüfliste nannte Wörter aus dem Testfall; sie sind in `c6515879` durch allgemeine Beispiele ersetzt, die in keinem Test- oder Freigabefall vorkommen. Nachmessung zusammen mit der nächsten Rezept-Änderung. Zeit und Tipper (geschätzt, nicht gestoppt): Rotstift 3 Tipper, ca. 10–15 s bis zum Ergebnis (Auswertung gemessen 3,3–4,8 s); neuer KI-Chat ab 6 Tipper plus getippte Anweisung, ca. 30–45 s |
 | 4 | 2026-11-29 | – | Begrüßung mit echtem Beispiel (Kern-Baustein `.showcase`: Ausschnitt der englischen Beispielseite, go → went, freinds → friends, „Warum went?“, darunter „3 Korrekturen gratis, kein Konto“), Herkunft und Sicherheit je Aufgabe (KI sicher/unsicher gelesen, von dir bestätigt, Höchstpunkte vom Blatt oder geschätzt), Bildschirmfoto mit aufgeklappter unsicherer Aufgabe; Kern-Runde mit Bezahlseite (Abos unter dem Kopf, große Schrift) übernommen; Begrüßungsbild im Kachel-Verhältnis (breites Bild schob die Seite über den Rand) |
 | 5 | 2026-11-29 | – | Nach Astra-Urteil 1 (C/E): „Offen“ als eigener Zustand überall (kein Kreuz, keine Punkte, keine Ursache, nicht in Fehlersammlung, Lernstand, Lernziel; Kind und PDF-Entwurf lesen denselben Zustand; Abnahmetest 144/124/unlesbar als Unit-Test), Lese-Prüfung vor der Zusammenfassung mit Ausschnitt, Richtig/Falsch/Unlesbar und Vergleich „Foto · Abschrift“ (ganze Seite, keine erfundenen Positionen), Hinweis auf Empfänger/Zweck vor dem Senden und erneutes Senden bei „Frag nach“, Wiederkehr: Fotoknopf oben + offene Stelle mit Aufgabennummer, kein schwebender Knopf über Mappe/Lernstand/Profil, gezieltes Übungsblatt (Aufgaben abwählbar, Anzahl am Knopf, ganze Sätze, Tipps ohne Lösung, zwei Schreiblinien, Lösungen auf eigener Seite), Lernziel je Kind und Fach mit „Diese Woche üben“, „Geübt“ und Erinnerung in 7 Tagen (zählt nicht als Fortschritt), Kinderansicht „Zusammen üben“ und kürzere Erklärung (Rezept: Regel + eigenes Beispiel), Rückfrage-Antwort Regel zuerst, mehr Beispiele eingeklappt, Systemschrift für Status/Zahlen, dunklere Nebentexte, Fotos mit großer Schrift, Begrüßung „Hausaufgabe fotografieren. Fehler verstehen.“ |
+| 5b | 2026-11-29 | – | Prüfer-Reste nach Runde 5 und Messlatte Nr. 37: gleiche Grundmenge in allen Ansichten (Kind „4 von 6 richtig, 1 schauen wir noch an“, Liste/Erwachsene „4 richtig · 1 falsch · 1 offen“), Belegbilder 4g/4h/4i (144 richtig, 124 falsch, unlesbar), Beispielverlauf mit mehreren geprüften Arbeiten und Schwerpunkt je Fach, Abzeichen „Alles richtig“ nur ohne offene Stelle, Schwärz-Foto ohne Kamera-Abfrage an Platz 2, Kind-Satz nach entschiedener Lesung nicht mehr veraltet. Offen, wartet auf Guthaben oder Gerät: Sende-Beleg (Namen oben und unten, gesendete Pixel), Stoppuhr-Messung (A16). Bewusst nicht: Ausschnitt je Aufgabe (keine verlässlichen Positionen, ganzes Blatt + Abschrift statt erfundener Stellen). |
+| 6 | 2026-11-29 | – | Nach Claude-Urteil 2 (Abschnitt E): dritter Weg „Ohne diese Aufgabe werten“ bei unlesbarer Stelle (Note aus den übrigen Aufgaben, Vermerk „1 Aufgabe nicht gewertet“ in Ergebnis, Kinderansicht, PDF, Mappe und Lernstand, Unit-Test), auf „Heute“ nur „Neue Arbeit fotografieren“ gefüllt, „Diese Woche üben“ als Umriss, „Geübt“ als Link, „Noch 3 gratis“ beschriftet statt Zeichen, keine zweite gelbe Karte unter der Leseprüfung, Übungsblatt mit höchstens zehn Aufgaben, Tipps nur bei den ersten drei, Namensfeld, einheitlich „=“, ein Zeichen je Aufgabe in der Kinderansicht (Stern, Fragezeichen für offen, Strich für nicht gewertet), „Nächste Arbeit fotografieren“ nach dem Speichern, „Lesung prüfen“ gesammelt oben in der Mappe, Lernstand je Fach wählbar und ohne doppeltes Lernziel, deckende Kopfleiste im Ergebnis. Sende-Bild vor dem Senden liegt beim Kern. |

@@ -2,6 +2,7 @@ import XCTest
 import ImageIO
 import UIKit
 @testable import PhotoCore
+import PhotoCoreShared
 
 final class StreakTests: XCTestCase {
     let calendar = Calendar(identifier: .gregorian)
@@ -474,6 +475,116 @@ final class ResultStateTests: XCTestCase {
         let settled = ResultTally([.confirmed, .confirmed])
         XCTAssertTrue(settled.isSettled)
         XCTAssertTrue(settled.sumNote.isEmpty)
+    }
+}
+
+final class SaleFlowTests: XCTestCase {
+    struct Piece: SellableItem {
+        var createdAt = Date(timeIntervalSince1970: 0)
+        var stage: SaleStep = .valued
+        var askingPrice: Double = 0
+        var priceOrigin = ""
+        var listedAt: Date?
+        var soldAt: Date?
+        var soldPrice: Double = 0
+        var listingReadyAt: Date?
+    }
+
+    func testStackStatusFollowsStageAndCheck() {
+        XCTAssertEqual(Piece().stackStatus, .toCheck)
+        XCTAssertEqual(Piece(listingReadyAt: Date()).stackStatus, .ready)
+        XCTAssertEqual(Piece(stage: .listed).stackStatus, .online)
+        XCTAssertEqual(Piece(stage: .sold).stackStatus, .sold)
+        XCTAssertEqual(Piece(stage: .done).stackStatus, .sold)
+    }
+
+    func testGroupsAreOrderedAndNewestFirst() {
+        let old = Piece(createdAt: Date(timeIntervalSince1970: 10))
+        let new = Piece(createdAt: Date(timeIntervalSince1970: 20))
+        let online = Piece(stage: .listed)
+        let groups = SaleStack.groups([old, online, new])
+        XCTAssertEqual(groups.map(\.status), [.toCheck, .online])
+        XCTAssertEqual(groups[0].items.map(\.createdAt), [new.createdAt, old.createdAt])
+    }
+
+    func testOrientationPriceStaysApproximate() {
+        XCTAssertFalse(Piece(askingPrice: 20, priceOrigin: "orientation").hasConfirmedPrice)
+        XCTAssertTrue(Piece(askingPrice: 20, priceOrigin: "").hasConfirmedPrice)
+        XCTAssertTrue(Piece(askingPrice: 20, priceOrigin: "lastSale").hasConfirmedPrice)
+        XCTAssertFalse(Piece(askingPrice: 0, priceOrigin: "own").hasConfirmedPrice)
+        XCTAssertEqual(AskingPriceOrigin.orientation.resultState, .open)
+        XCTAssertNil(SalePrice.text(0, confirmed: true))
+        let sure = SalePrice.text(20, confirmed: true)
+        let rough = SalePrice.text(20, confirmed: false)
+        XCTAssertNotNil(sure)
+        XCTAssertNotEqual(sure, rough)
+        // Eine Summe ist ungefähr, sobald ein Teil nur geschätzt ist; Teile ohne Preis zählen nicht.
+        XCTAssertEqual(SalePrice.sumText([(10, true), (10, false), (0, false)]), SalePrice.text(20, confirmed: false))
+        XCTAssertEqual(SalePrice.sumText([(10, true), (10, true)]), SalePrice.text(20, confirmed: true))
+        XCTAssertNil(SalePrice.sumText([(0, true)]))
+    }
+
+    func testStaleSuggestionNeverBelowFloor() {
+        let now = Date(timeIntervalSince1970: 100 * 86_400)
+        let listed = now.addingTimeInterval(-20 * 86_400)
+        let lower = SaleStack.staleSuggestion(stage: .listed, listedAt: listed, askingPrice: 40, floorPrice: 10, now: now)
+        XCTAssertNotNil(lower)
+        XCTAssertLessThan(lower ?? 99, 40)
+        XCTAssertNil(SaleStack.staleSuggestion(stage: .listed, listedAt: listed, askingPrice: 40, floorPrice: 40, now: now))
+        XCTAssertNil(SaleStack.staleSuggestion(stage: .listed, listedAt: now.addingTimeInterval(-3 * 86_400), askingPrice: 40, floorPrice: 10, now: now))
+        XCTAssertNil(SaleStack.staleSuggestion(stage: .priced, listedAt: listed, askingPrice: 40, floorPrice: 10, now: now))
+    }
+
+    func testListingTextRules() {
+        XCTAssertTrue(ListingRules.isBacked("Levi's", evidence: "Etikett innen"))
+        XCTAssertTrue(ListingRules.isBacked("Levi's", evidence: nil))
+        XCTAssertFalse(ListingRules.isBacked("Levi's", evidence: "  "))
+        XCTAssertFalse(ListingRules.isBacked(" ", evidence: "Etikett"))
+        XCTAssertEqual(ListingRules.shorten("Blaue Jeans von Levis in sehr gutem Zustand", to: 20), "Blaue Jeans von")
+        XCTAssertEqual(ListingRules.shorten("kurz", to: 20), "kurz")
+        XCTAssertEqual(ListingRules.hashtags(["levis", "blue jeans"]), "#levis #bluejeans")
+        XCTAssertEqual(SalePlatform.preselected(lastUsed: "", recommended: "ebay"), .ebay)
+        XCTAssertEqual(SalePlatform.preselected(lastUsed: "kleinanzeigen", recommended: "ebay"), .kleinanzeigen)
+        XCTAssertEqual(SalePlatform.preselected(lastUsed: "", recommended: "?"), .vinted)
+        let edited = ListingRules.applying(["ebay.title": "Neu"], to: (title: "Alt", text: "Text"), platform: .ebay)
+        XCTAssertEqual(edited.title, "Neu")
+        XCTAssertEqual(edited.text, "Text")
+    }
+
+    func testReviewAndCSV() {
+        let now = Date(timeIntervalSince1970: 400 * 86_400)
+        let sold = Piece(createdAt: now.addingTimeInterval(-86_400), stage: .sold, soldAt: now.addingTimeInterval(-3600), soldPrice: 25)
+        let old = Piece(createdAt: now.addingTimeInterval(-30 * 86_400))
+        let week = SalesReview.week([sold, old], now: now)
+        XCTAssertEqual(week.added, 1)
+        XCTAssertEqual(week.sold, 1)
+        XCTAssertEqual(week.earned, 25)
+        let months = SalesReview.monthly([sold, old], months: 3, now: now)
+        XCTAssertEqual(months.count, 3)
+        XCTAssertEqual(months.last?.earned, 25)
+        XCTAssertEqual(SalesReview.csv(header: ["A", "B"], rows: [["x;y", "z"]]), "A;B\n\"x;y\";z")
+    }
+}
+
+final class SharedSnapshotTests: XCTestCase {
+    func testWritesAndReadsWithinOneSuite() {
+        // Im Test gibt es keine App-Gruppe; die Ablage arbeitet dann wie eine eigene Einstellungs-Datei.
+        let name = "core.test.snapshot.\(UUID().uuidString)"
+        let snapshot = SharedSnapshot(appGroup: name)
+        defer { UserDefaults().removePersistentDomain(forName: name) }
+        XCTAssertNil(snapshot.updatedAt)
+        XCTAssertFalse(snapshot.isFromToday())
+        snapshot.set(420.0, for: "kcalLeft")
+        snapshot.set("Abendessen", for: "next")
+        snapshot.set(3, for: "meals")
+        XCTAssertEqual(snapshot.double("kcalLeft"), 420)
+        XCTAssertEqual(snapshot.string("next"), "Abendessen")
+        XCTAssertEqual(snapshot.int("meals"), 3)
+        XCTAssertTrue(snapshot.isFromToday())
+        let tomorrow = Date().addingTimeInterval(36 * 3600)
+        XCTAssertFalse(snapshot.isFromToday(now: tomorrow))
+        snapshot.set(nil as String?, for: "next")
+        XCTAssertNil(snapshot.string("next"))
     }
 }
 

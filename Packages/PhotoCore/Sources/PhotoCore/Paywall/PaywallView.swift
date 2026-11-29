@@ -98,8 +98,8 @@ public struct PaywallView: View {
         return purchases.products.contains { $0.priceFormatStyle.currencyCode != local }
         #endif
     }
-    /// Schon ab großer Schrift (nicht erst bei den Bedienungshilfen-Größen) scrollt der Kaufbereich mit dem Inhalt,
-    /// statt fest unten zu stehen. Sonst verdeckt er den zweiten Tarif.
+    /// Schon ab großer Schrift (nicht erst bei den Bedienungshilfen-Größen) bleibt unten nur der Kaufknopf fest;
+    /// Kleingedrucktes und Verweise scrollen mit. Sonst verdeckt der Kaufbereich den zweiten Tarif.
     private var scrollsPurchaseArea: Bool { dynamicTypeSize >= .xxLarge }
     /// Satz zur Erinnerung vor Testende für den gewählten Tarif. `nil`, wenn nichts zugesagt werden kann
     /// (kein Gratis-Test, Test zu kurz oder Mitteilungen abgelehnt).
@@ -173,10 +173,14 @@ public struct PaywallView: View {
                 .padding(.top, theme.layout.paywall == .spotlight ? 0 : 56)
                 .padding(.bottom, 24)
                 // Bei sehr großer Schrift scrollt der Kaufbereich mit, statt die halbe Seite zu verdecken.
-                if scrollsPurchaseArea { bottomBar }
+                if scrollsPurchaseArea {
+                    VStack(spacing: 12) { finePrintAndLinks }
+                        .padding(.horizontal, 22)
+                        .padding(.bottom, 16)
+                }
             }
             .safeAreaInset(edge: .bottom) {
-                if !scrollsPurchaseArea { bottomBar }
+                if scrollsPurchaseArea { compactBuyBar } else { bottomBar }
             }
 
             Button {
@@ -525,50 +529,74 @@ public struct PaywallView: View {
         }
     }
 
+    /// Kaufbereich bei üblicher Schrift: Knopf, Kleingedrucktes und Verweise fest am unteren Rand.
     private var bottomBar: some View {
         VStack(spacing: 10) {
-            Button {
-                Task { await buy() }
-            } label: {
-                if isPurchasing {
-                    ProgressView().tint(theme.onAccent)
-                } else {
-                    // Der Preis steht direkt auf dem Kauf-Knopf.
-                    VStack(spacing: 2) {
-                        Text(ctaTitle)
-                        if let selected {
-                            Text(selected.isOneTime
-                                 ? L("paywall.cta.once", selected.price)
-                                 : L(selectedTrialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", selected.price, selected.period))
-                                .font(theme.font(.caption, weight: .medium))
-                                .opacity(0.9)
-                        }
-                    }
-                    .padding(.vertical, 6)
-                }
-            }
-            .buttonStyle(.primary)
-            .disabled(selected == nil || isPurchasing)
-
-            if let selected {
-                Text(showsSamplePrices ? L("paywall.fine.sample") + " " + finePrint(for: selected) : finePrint(for: selected))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            // Passen die drei Verweise nicht in eine Zeile, stehen sie untereinander (kein Umbruch mitten im Wort).
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 18) { footerLinks }
-                VStack(spacing: 10) { footerLinks }
-            }
-            .font(.caption.weight(.medium))
-            .foregroundStyle(.secondary)
+            buyButton
+            finePrintAndLinks
         }
         .padding(.horizontal, 22)
         .padding(.top, 12)
         .padding(.bottom, 8)
         .background(.bar)
+    }
+
+    /// Kaufbereich bei großer Schrift: Nur der Knopf bleibt fest und sichtbar, in begrenzter Größe, damit er die Tarife
+    /// nicht verdeckt. Kleingedrucktes und Verweise stehen dann am Ende des Scrollbereichs.
+    private var compactBuyBar: some View {
+        buyButton
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(.horizontal, 22)
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+            .background(.bar)
+    }
+
+    private var buyButton: some View {
+        Button {
+            Task { await buy() }
+        } label: {
+            if isPurchasing {
+                ProgressView().tint(theme.onAccent)
+            } else {
+                // Der Preis steht direkt auf dem Kauf-Knopf.
+                VStack(spacing: 2) {
+                    Text(ctaTitle)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                    if let selected {
+                        Text(selected.isOneTime
+                             ? L("paywall.cta.once", selected.price)
+                             : L(selectedTrialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", selected.price, selected.period))
+                            .font(theme.font(.caption, weight: .medium))
+                            .opacity(0.9)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .padding(.vertical, 6)
+            }
+        }
+        .buttonStyle(.primary)
+        .disabled(selected == nil || isPurchasing)
+    }
+
+    @ViewBuilder private var finePrintAndLinks: some View {
+        if let selected {
+            Text(showsSamplePrices ? L("paywall.fine.sample") + " " + finePrint(for: selected) : finePrint(for: selected))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        // Passen die drei Verweise nicht in eine Zeile, stehen sie untereinander (kein Umbruch mitten im Wort).
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 18) { footerLinks }
+            VStack(spacing: 10) { footerLinks }
+        }
+        .font(.caption.weight(.medium))
+        .foregroundStyle(.secondary)
     }
 
     @ViewBuilder private var footerLinks: some View {
@@ -861,9 +889,9 @@ struct PlanRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(theme.onAccent)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, stacksPrice ? 12 : 8)
                 .padding(.vertical, 3)
-                .background(theme.actionFill, in: Capsule())
+                .background(theme.actionFill, in: RoundedRectangle(cornerRadius: stacksPrice ? 12 : 100, style: .continuous))
         }
     }
 }

@@ -169,7 +169,7 @@
 "detail.broken.body" = "The saved data is damaged. You can delete the work and photograph it again.";
 
 /* Start */
-"home.free" = "%d free";
+"home.free" = "%d free left";
 "home.first.title" = "Correct your first work";
 "home.first.body" = "Photograph homework or a quiz. A minute later you'll see what's right and get explanations for the child.";
 "home.how" = "How it works";
@@ -406,3 +406,18 @@
 "goal.notify.title" = "Quick review";
 "goal.notify.body" = "Practised a week ago: %@. Five minutes to refresh?";
 "result.child.count.open" = "%d of %d tasks right, %d still to look at";
+"child.summary.decided" = "Have a look at the tasks with a cross. We will practise them together.";
+"child.summary.allright" = "Everything solved correctly. Great job!";
+
+/* Round 6 (verdict 2) */
+"collection.sheet.name" = "Name:";
+"collection.sheet.date" = "Date:";
+"task.decide.exclude" = "Grade without this task";
+"task.excluded.body" = "Not graded: the grade comes from the other tasks. You can still decide this task at any time.";
+"child.excluded.detail" = "This task doesn't count this time.";
+"excluded.one" = "1 task not graded";
+"excluded.many" = "%d tasks not graded";
+"excluded.short" = "not graded";
+"progress.excluded" = "For work with ungraded tasks, only the rest counts.";
+"folder.open" = "Check reading (%d)";
+"result.next" = "Photograph next piece of work";
