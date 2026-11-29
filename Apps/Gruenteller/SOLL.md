@@ -60,6 +60,12 @@ Stand: Sammelzweig `b349107d`, App-Code `f6c07a9c` (29.11. 09:13 UTC). Fotos „
 
 **Weiter offen:** kein gültiger Freigabe-Lauf für das heutige Rezept (A12 bleibt „teilweise“), größte Schrift mit Kaufknopf, Bild „Einkauf“ vom 28.11., Kennzahlen des alten Rundgangs (Kontrast, Vorlese-Texte), zwei fehlende Kern-Bausteine aus dem Vorlagen-Blatt. Im Verlauf steht je Teller nur Eiweiß als Zahl, bei einer App für sechs Nährstoffe wirkt das zufällig.
 
+### Drittes Nachsehen (2026-11-29, 23:20 UTC, Sammelzweig mit `81dfa889`): A17
+
+**Geprüfte Punktzahl (F3.2): 81,2 von 100** (vorher 80,2) · Teil A 32,4 (34 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 33,8 (22 von 26). Produkt 30 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**A17 ist erfüllt:** `Tests/DataSheetTests.swift` lässt nur Schwerpunkt, Ergänzungen und Beschreibung zu, bis zu vier Bilder und sonst nichts, und belegt, dass das Eintragen ohne Foto keine Anfrage auslöst. Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor der Freigabe.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
 Proxy-ID `vegan`).
