@@ -407,5 +407,5 @@
 "handover.price.confirm" = "Preis bestätigen und übergeben";
 "handover.price.change" = "Preis ändern";
 "stack.status.ready.priceOpen" = "Preis bestätigen";
-"check.proceeds.approx" = "Dir bleiben ca. %@";
-"check.proceeds.approx.open" = "Dir bleiben ca. %@, Porto noch offen";
+"check.proceeds.afterConfirm" = "Was dir nach Gebühren bleibt, siehst du nach dem Bestätigen.";
+"stack.total.open" = "Teile mit offenem Preis zählen nicht mit: %d";
