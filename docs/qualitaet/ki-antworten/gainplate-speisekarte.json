@@ -16,10 +16,10 @@
    "fat_g": 0
   },
   "confidence": "low",
-  "confidence_reason": "Es ist nur eine Speisekarte zu sehen, keine Speise oder Getränk.",
+  "confidence_reason": "Es ist nur eine Speisekarte zu sehen, kein Essen oder Getränk.",
   "mixed_dish": false,
   "hidden_fat": "unlikely",
   "gain_tip": "",
-  "note": "Keine essbare Mahlzeit erkennbar."
+  "note": "Keine Mahlzeit erkennbar."
  }
 }

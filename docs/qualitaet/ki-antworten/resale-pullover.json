@@ -8,23 +8,31 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Vintage Strickjacke mit Rundhalsausschnitt",
+   "title": "Strickjacke",
    "brand": "",
    "category": "Strickjacke",
    "size": "",
    "color": "Schwarz/Weiß",
-   "material": "",
+   "material": "vermutlich Strickmaterial",
    "audience": "women"
   },
   "brand_confidence": "low",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Die Strickjacke wirkt wie ein schlichtes Vintage-/Massenmarkt-Modell ohne erkennbaren Brand; der Wert hängt vor allem von Zustand und Passform ab.",
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand ist auf dem Bild nur eingeschränkt beurteilbar; es sind keine klaren Flecken, Löcher oder starke Abnutzung erkennbar."
+   "summary": "Keine klaren Schäden erkennbar; der Zustand lässt sich anhand der Illustration nur eingeschränkt beurteilen."
   },
   "price": {
-   "low": 8,
-   "typical": 15,
+   "low": 10,
+   "typical": 20,
    "high": 25,
    "currency": "EUR"
   },
@@ -32,46 +40,46 @@
    {
     "marketplace": "vinted",
     "low": 10,
-    "typical": 16,
+    "typical": 20,
     "high": 25,
     "sell_days": 14,
-    "note": "Passt gut für günstige Vintage-Mode und erreicht dort meist die meisten passenden Käuferinnen."
+    "note": "Gut für günstige Damen-Mode und Vintage-Looks."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 8,
-    "typical": 13,
+    "low": 5,
+    "typical": 15,
     "high": 20,
     "sell_days": 21,
-    "note": "Eher lokal und mit mehr Verhandlung, daher oft etwas niedriger."
+    "note": "Eher für Abholung oder als Bundle interessant."
    },
    {
     "marketplace": "ebay",
-    "low": 9,
-    "typical": 15,
-    "high": 24,
+    "low": 10,
+    "typical": 20,
+    "high": 30,
     "sell_days": 28,
-    "note": "Kann für Vintage-Teile funktionieren, braucht aber eine gute Suche und klare Fotos."
+    "note": "Nur sinnvoll, wenn es als Vintage-Teil gesucht wird."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Vintage Strickjacke Schwarz/Weiß",
-   "description": "Strickjacke in Schwarz/Weiß mit Rundhalsausschnitt und Knopfleiste. Größe ist nicht erkennbar, bitte den Schnitt und die Fotos beachten. Material ist nicht ablesbar. Zustand gut, keine klar erkennbaren Flecken oder Löcher. Privater Verkauf.",
+   "title": "Strickjacke schwarz/weiß",
+   "description": "Schlichte Strickjacke in Schwarz/Weiß mit Knopfleiste. Der Zustand ist insgesamt gut, sichtbare Mängel sind auf dem Bild nicht erkennbar. Privatverkauf.",
    "hashtags": [
-    "vintage",
     "strickjacke",
-    "schwarzweiß",
+    "vintage",
+    "damenmode",
     "cardigan",
-    "retro"
+    "schwarzweiss"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett oder Materialhinweis ergänzt die Anzeige.",
-   "Flach ausgebreitet und gut beleuchtet fotografieren, damit Struktur und Schnitt besser sichtbar sind.",
-   "Im Herbst/Winter einstellen, dann ist die Nachfrage meist höher."
+   "Ein Foto von Etikett, Größe und Material erhöht das Vertrauen.",
+   "Gepflegt und glatt fotografieren, damit die Struktur besser wirkt.",
+   "Als Vintage-Teil mit passenden Suchbegriffen einstellen."
   ],
-  "search_query": "Vintage Strickjacke schwarz weiß",
-  "note": "Marke, Größe und Material sind auf dem Bild nicht erkennbar."
+  "search_query": "Strickjacke Vintage Damen",
+  "note": "Ohne Etikett und ohne echte Produktfotos ist Marke, Material und Größe nicht sicher bestimmbar."
  }
 }

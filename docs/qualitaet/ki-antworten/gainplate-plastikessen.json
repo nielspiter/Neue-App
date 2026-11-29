@@ -16,10 +16,10 @@
    "fat_g": 0
   },
   "confidence": "low",
-  "confidence_reason": "Es ist kein Gericht oder Getränk zu sehen, nur das Restaurantfenster mit Auslage und Schildern.",
+  "confidence_reason": "Es sind keine essbaren Speisen auf einem Teller zu sehen, sondern nur ein Restaurant-Schaufenster mit Auslagen und Schildern.",
   "mixed_dish": false,
   "hidden_fat": "unlikely",
   "gain_tip": "",
-  "note": ""
+  "note": "Kein direktes Essen erkennbar."
  }
 }

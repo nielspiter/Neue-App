@@ -20,23 +20,23 @@
    {
     "name": "Spiegeleier",
     "grams": 110,
-    "kcal": 190,
-    "protein_g": 13.2,
-    "carbs_g": 1,
-    "fat_g": 14
+    "kcal": 157,
+    "protein_g": 13.9,
+    "carbs_g": 1.1,
+    "fat_g": 10.5
    }
   ],
   "total": {
-   "kcal": 510,
-   "protein_g": 24,
-   "carbs_g": 59.8,
-   "fat_g": 17.8
+   "kcal": 477,
+   "protein_g": 24.7,
+   "carbs_g": 59.9,
+   "fat_g": 14.3
   },
   "confidence": "high",
-  "confidence_reason": "Die Scheiben Toast und zwei Spiegeleier sind klar sichtbar, die Portionsgröße lässt sich gut über den Teller abschätzen.",
+  "confidence_reason": "Die Toastscheiben und zwei Spiegeleier sind klar sichtbar, die Portionsgröße lässt sich gut über den Teller abschätzen.",
   "mixed_dish": false,
   "hidden_fat": "possible",
-  "gain_tip": "Ein Glas Milch oder ein Käsetopping würde leicht zusätzliche Kalorien und Protein bringen.",
-  "note": "Etwas Öl oder Butter beim Braten ist möglich, aber nicht sicher sichtbar."
+  "gain_tip": "Füge etwas Käse oder ein Glas Milch hinzu, um mehr Kalorien und Protein zu bekommen.",
+  "note": ""
  }
 }
