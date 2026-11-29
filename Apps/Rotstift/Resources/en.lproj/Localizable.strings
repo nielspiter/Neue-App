@@ -13,6 +13,12 @@
 "q.welcome.sub" = "Photo of homework, a test or a sentence in any language: Rotstift checks, explains and practises with you, you decide.";
 "q.welcome.b1" = "Maths, languages and more: mistakes marked, fixed and explained";
 "q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
+"q.welcome.l1" = "go → went";
+"q.welcome.l1.detail" = "Past tense (simple past)";
+"q.welcome.l2" = "freinds → friends";
+"q.welcome.l2.detail" = "Spelling";
+"q.welcome.l3" = "Why “went”?";
+"q.welcome.l3.detail" = "Ask, Rotstift explains";
 "q.welcome.b3" = "3 free checks, no account. Before any photo is sent, Rotstift asks you and says where it goes.";
 "q.role.title" = "Who is correcting?";
 "q.role.sub" = "This sets the tone and the explanations.";
