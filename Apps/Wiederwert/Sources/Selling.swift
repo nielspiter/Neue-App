@@ -101,6 +101,8 @@ enum SellVerdict: String, Equatable {
 
     var title: String { T("verdict.\(rawValue)") }
     var detail: String { T("verdict.\(rawValue).d") }
+    /// Eine Zeile unter der Orientierung, ohne Symbol (Urteil 3, Punkt 4).
+    var line: String { T("verdict.line.\(rawValue)") }
     var systemImage: String {
         switch self {
         case .worthIt: return "hand.thumbsup"
@@ -225,6 +227,10 @@ struct CheckedFact: Identifiable, Hashable {
     var value: String
     /// Woran die KI die Angabe erkannt hat („Etikett innen“) oder „nicht erkennbar“; `nil` = keine Angabe der KI.
     var hint: String? = nil
+    /// Unsicher (keine Fundstelle im Foto oder Marke unsicher): nie über den Sammel-Knopf bestätigt, nur einzeln.
+    var isUnsure: Bool = false
+    /// Nur ein Hinweis („Material wird nicht genannt“): kein Haken, kommt nicht ins Inserat.
+    var isInfo: Bool = false
 }
 
 extension Selling {
@@ -251,16 +257,38 @@ extension Selling {
         var facts: [CheckedFact] = [
             // Art des Teils zuerst (Gegenprüfung 28.11.: falsch benannte Teile müssen beim Bestätigen auffallen).
             CheckedFact(id: "kind", label: T("check.kind"), value: kind, hint: hint(analysis.evidence?.kind)),
-            CheckedFact(id: "brand", label: T("check.brand"), value: clean(item.brand).isEmpty ? T("check.noBrand") : clean(item.brand),
-                        hint: clean(item.brand).isEmpty ? nil : hint(analysis.evidence?.brand))
+            clean(item.brand).isEmpty
+                ? CheckedFact(id: "brand", label: T("check.brand"), value: T("check.noBrand"), isInfo: true)
+                : CheckedFact(id: "brand", label: T("check.brand"), value: clean(item.brand), hint: hint(analysis.evidence?.brand),
+                              isUnsure: !isBacked(item.brand, analysis.evidence?.brand) || analysis.brandConfidence == "low")
         ]
-        if !clean(item.size).isEmpty { facts.append(CheckedFact(id: "size", label: T("check.size"), value: clean(item.size), hint: hint(analysis.evidence?.size))) }
-        facts.append(CheckedFact(id: "material", label: T("check.material"), value: clean(item.material).isEmpty ? T("check.noMaterial") : clean(item.material),
-                                 hint: clean(item.material).isEmpty ? nil : hint(analysis.evidence?.material)))
+        if !clean(item.size).isEmpty {
+            facts.append(CheckedFact(id: "size", label: T("check.size"), value: clean(item.size), hint: hint(analysis.evidence?.size),
+                                     isUnsure: !isBacked(item.size, analysis.evidence?.size)))
+        }
+        facts.append(clean(item.material).isEmpty
+            ? CheckedFact(id: "material", label: T("check.material"), value: T("check.noMaterial"), isInfo: true)
+            : CheckedFact(id: "material", label: T("check.material"), value: clean(item.material), hint: hint(analysis.evidence?.material),
+                          isUnsure: !isBacked(item.material, analysis.evidence?.material)))
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         let condition = ([analysis.condition.title] + flaws).joined(separator: ", ")
         facts.append(CheckedFact(id: "condition", label: T("check.condition"), value: condition))
         return facts
+    }
+
+    /// Was der Sammel-Knopf bestätigt: alle sicheren Angaben. Unsichere nur, wenn der Verkäufer sie einzeln angetippt hat.
+    static func bulkConfirm(_ analysis: ResaleAnalysis, alreadyConfirmed: Set<String>) -> Set<String> {
+        alreadyConfirmed.union(factsToConfirm(analysis).filter { !$0.isUnsure && !$0.isInfo }.map(\.id))
+    }
+
+    /// Angaben, die vor dem Kopieren abgehakt sein müssen (sichere; unsichere sind freiwillig, Hinweise zählen nicht).
+    static func requiredFacts(_ analysis: ResaleAnalysis) -> [CheckedFact] {
+        factsToConfirm(analysis).filter { !$0.isUnsure && !$0.isInfo }
+    }
+
+    /// Kurzzeile über dem Sammel-Knopf: was mit einem Tipp bestätigt wird („Strickpullover · Carraig Donn · Sehr gut“).
+    static func bulkSummary(_ analysis: ResaleAnalysis) -> String {
+        requiredFacts(analysis).map { $0.id == "condition" ? analysis.condition.title : $0.value }.joined(separator: " · ")
     }
 
     /// Sichtbarer Hinweis zu einer Angabe; leer heißt „nicht erkennbar“. `nil`, wenn die KI (ältere Antwort) nichts geliefert hat.
@@ -272,15 +300,21 @@ extension Selling {
 
     /// Titel und Text für eine Plattform. Die Angaben-Liste stammt nur aus bestätigten, nicht leeren Feldern.
     /// `price` ist `nil`, wenn die Preis-Schätzung ausgeschaltet ist; dann steht kein Preis im Inserat.
-    static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset) -> (title: String, text: String) {
+    static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset,
+                        confirmed: Set<String> = []) -> (title: String, text: String) {
+        let unsure = Set(factsToConfirm(analysis).filter(\.isUnsure).map(\.id))
+        /// Unsichere Angabe nur, wenn der Verkäufer sie einzeln bestätigt hat; sonst wie bisher nur mit Fundstelle.
+        func include(_ id: String, _ value: String, _ evidence: String?) -> Bool {
+            unsure.contains(id) ? confirmed.contains(id) && !clean(value).isEmpty : isBacked(value, evidence)
+        }
         let item = analysis.item
         let title = shorten(clean(analysis.listing.title).isEmpty ? clean(item.title) : clean(analysis.listing.title), to: platform.titleLimit)
         var lines: [String] = []
         if !clean(item.category).isEmpty { lines.append(T("listing.f.kind", clean(item.category))) }
         // Nur belegte Angaben als Tatsache: Sagt die KI „nicht erkennbar“, bleibt die Angabe weg (bis der Verkäufer sie einträgt).
-        if isBacked(item.brand, analysis.evidence?.brand) { lines.append(T("listing.f.brand", clean(item.brand))) }
-        if isBacked(item.size, analysis.evidence?.size) { lines.append(T("listing.f.size", clean(item.size))) }
-        if isBacked(item.material, analysis.evidence?.material) { lines.append(T("listing.f.material", clean(item.material))) }
+        if include("brand", item.brand, analysis.evidence?.brand) { lines.append(T("listing.f.brand", clean(item.brand))) }
+        if include("size", item.size, analysis.evidence?.size) { lines.append(T("listing.f.size", clean(item.size))) }
+        if include("material", item.material, analysis.evidence?.material) { lines.append(T("listing.f.material", clean(item.material))) }
         lines.append(T("listing.f.condition", analysis.condition.title))
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
