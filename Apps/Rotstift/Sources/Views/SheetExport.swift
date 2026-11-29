@@ -129,7 +129,7 @@ struct CorrectionSheetPage: View {
             let grade = GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark)
             return T("sheet.grade", grade.short, GradingScale.current.title)
         case .openWork: return T("hold.open.title")
-        case .needsCheck(let n): return T("hold.check.title", n)
+        case .needsCheck(let n): return n == 1 ? T("hold.check.title.one") : T("hold.check.title", n)
         case .estimatedPoints: return T("hold.points.title")
         }
     }

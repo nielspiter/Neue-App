@@ -271,6 +271,7 @@
 "hold.open.title" = "Hinweise statt Note";
 "hold.open.body" = "Bei Aufsätzen und freien Texten gibt Rotstift Hinweise, aber keine Note. Solche Texte bewertet am besten ein Mensch.";
 "hold.check.title" = "Erst %d Aufgaben prüfen";
+"hold.check.title.one" = "Erst 1 Aufgabe prüfen";
 "hold.check.body" = "Hier war die Schrift schwer zu lesen oder die Bewertung ist Ermessenssache. Tippe die markierten Aufgaben an, prüfe die Punkte und bestätige. Dann gibt es einen Notenvorschlag.";
 "hold.points.title" = "Punkte sind geschätzt";
 "hold.points.body" = "Auf dem Blatt standen keine Punkte. Prüfe die Punkte je Aufgabe, dann rechnet Rotstift einen Notenvorschlag.";

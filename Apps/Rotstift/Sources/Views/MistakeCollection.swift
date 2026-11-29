@@ -153,7 +153,8 @@ struct PracticeSheetPage: View {
 
     private var items: [Item] {
         analyses.flatMap { analysis -> [Item] in
-            let redo = analysis.mistakes.filter { !$0.question.isEmpty }
+            // Bei freien Texten ist die Schreibaufgabe selbst keine Übung: dort zählen die Textkorrekturen.
+            let redo = analysis.isOpenWork ? [] : analysis.mistakes.filter { !$0.question.isEmpty }
                 .map { Item(question: $0.question, hint: "", answer: $0.correctAnswer) }
             let text = (analysis.shownTextReview?.corrections ?? []).map {
                 Item(question: T("collection.fix", $0.original), hint: $0.rule, answer: $0.corrected)

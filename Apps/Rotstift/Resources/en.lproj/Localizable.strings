@@ -271,6 +271,7 @@
 "hold.open.title" = "Feedback instead of a grade";
 "hold.open.body" = "For essays and free writing, Rotstift gives feedback but no grade. A person is best placed to grade such texts.";
 "hold.check.title" = "Check %d tasks first";
+"hold.check.title.one" = "Check 1 task first";
 "hold.check.body" = "The handwriting was hard to read here, or the marking is a judgement call. Tap the highlighted tasks, check the points and confirm. Then you get a suggested grade.";
 "hold.points.title" = "Points are estimated";
 "hold.points.body" = "No points were printed on the sheet. Check the points for each task, then Rotstift calculates a suggested grade.";
