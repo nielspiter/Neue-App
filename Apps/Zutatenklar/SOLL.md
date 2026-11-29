@@ -291,7 +291,7 @@ keine Testfotos gegen die KI. Was nur am Bild zu prüfen ist, zählt höchstens 
 und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung ehrlich: deutlich niedriger.
 
 ## 11. Nächste Runde (in dieser Reihenfolge; nachrangig, höchstens ein Mac-Lauf je Runde, erst nach Wiederwert)
-- **Nr. 38 (keine Scheinzahlen) prüfen:** Zutatenklar schätzt keine Größen aus dem Foto; die Zahl der Zutaten ist gezählt,
+- **Nr. 38 (keine Scheinzahlen) — erledigt in Runde 6:** Zutatenklar schätzt keine Größen aus dem Foto; die Zahl der Zutaten ist gezählt,
   nicht geschätzt. Offen ist nur die Herkunft einer Zutat, die nicht in der Tabelle steht und die die KI einordnet: Sie muss
   in Ergebnis, Bildkarte, Text-Export und Herstellerfrage als Vermutung erscheinen („laut KI vermutlich …“), nie als
   Tatsache. Dazu ein Test. Kein eigener Lauf, in der nächsten Runde mitnehmen.
@@ -317,3 +317,4 @@ Karte „Zutaten prüfen“, dort den schwebenden Knopf ausblenden oder die Kart
 | 3 | 2026-11-28 | 76,8 nach 3.0 (Gegenprüfung) | Mängel der Gegenprüfung behoben: Tintenblau in dunkler Ansicht heller (Knöpfe und Links lesbar), Inhalte unter dem schwebenden Knopf frei, Bezahlseite nennt Freies nicht mehr als Abo-Vorteil, Ergebnis zeigt Stand und Ablauf der Tabelle. Offen: Freigabetest mit Fotos, neue Belegfotos |
 | 4 | 2026-11-29 | (wartet auf Gegenprüfung nach 3.2) | Vorlagen-Blatt vollständig: Nachfragen zu einer Zutat ohne Foto und ohne Profil, Regal-Suche, Ergebnis teilen, Nr. 37 mit Testfall, kein doppelter Prüfen-Knopf, Beispielpreise 19,99/2,99 |
 | 5 | 2026-11-29 | (wartet auf Gegenprüfung, Urteil 1 Abschnitt E) | Urteil Runde 1 umgesetzt: eigener Zustand „nicht vollständig gelesen“ in Ergebnis, Regal, Start, Teilen, Einkaufsliste (Test); Begrüßung mit echtem Beispiel; „Nächstes Produkt“ mit offener Kamera; schon geprüftes Produkt am Namen erkannt (mit Datum, Test); Regal mit Packungsbild, ohne schwebenden Knopf; Prüfprofil-Seite kurz mit „Genauer“; Lexikon schreibt Einstufung aus, „Für mich“ vorgewählt; zweites Foto bei abgeschnittener Liste; Teilen als Bildkarte mit Datum und Tabellenstand; Einkaufsliste aus gemerkten Produkten; Ergebnis-Fotos für passt nicht, fraglich, unvollständig |
+| 6 | 2026-11-29 | 83,2 nach Urteil 1 (Gegenprüfung hebc7k 65e15551) | Restpunkte 3–5 des Prüfers und Nr. 38: Nachfragen mit fester Antwort und an den fünf Testzutaten getestet (ohne Guthaben); Fotos von Einkaufsliste und Teilen-Karte; „Die ersten 10 Prüfungen sind gratis“, „1 Zutat“; KI-Einordnung überall als „laut KI vermutet“ (Ergebnis, Export, Karte, Test) |

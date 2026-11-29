@@ -11,6 +11,8 @@
 4-ergebnis-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli
 5-lexikon -shotStage 2 -seedDemo YES -startTab lexicon
 6-regal -shotStage 2 -seedDemo YES -startTab shelf
+6-einkaufsliste -shotStage 2 -seedDemo YES -startTab shelf -shotList YES
+6-teilen-karte -shotStage 2 -seedDemo YES -shotCard fruchtgummi
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
