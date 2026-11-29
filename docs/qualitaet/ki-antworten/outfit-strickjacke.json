@@ -10,34 +10,34 @@
   "items": [],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Kein Outfit sichtbar",
+   "verdict": "Keine Kleidung sichtbar",
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Im Bild sind keine Kleidungsstücke zu sehen.",
-   "coherence_why": "Es ist nur eine Landschafts- bzw. Stadtansicht ohne erkennbare Kleidung sichtbar.",
-   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass bewerten.",
-   "confidence": "low",
-   "summary": "Ich kann hier kein Outfit beurteilen, weil auf dem Bild keine Kleidung zu sehen ist. Wenn du möchtest, lade bitte ein Foto hoch, auf dem das Outfit vollständig sichtbar ist."
+   "colors_why": "Im Bild sind keine Kleidungsstücke erkennbar, nur eine Stadtansicht.",
+   "coherence_why": "Ohne sichtbare Kleidung kann ich das Zusammenspiel der Teile nicht beurteilen.",
+   "occasion_why": "Es ist kein Outfit zu sehen, daher lässt sich kein Anlass zuordnen.",
+   "confidence": "high",
+   "summary": "Ich sehe nur eine Luftaufnahme einer Stadt am Wasser, aber keine Kleidung. Bitte lade ein Foto hoch, auf dem das Outfit vollständig zu sehen ist."
   },
   "strengths": [
-   "Das Bild ist hell und klar aufgenommen.",
-   "Die Szene ist gut erkennbar."
+   "Die Aufnahme ist klar und gut belichtet.",
+   "Die Perspektive zeigt viel Umgebung."
   ],
   "improvements": [
    {
-    "tip": "Bitte ein Foto mit sichtbarer Kleidung hochladen.",
+    "tip": "Bitte ein Foto machen, auf dem die Kleidung vollständig sichtbar ist.",
     "swap_from": "",
-    "swap_to": "Ein vollständiges Outfit-Foto"
+    "swap_to": "Ganzes Outfit im Bild"
    },
    {
-    "tip": "Achte darauf, dass der ganze Look im Bild ist.",
+    "tip": "Für eine bessere Bewertung das Bild näher am Outfit aufnehmen.",
     "swap_from": "",
-    "swap_to": "Mehr Abstand oder einen Spiegel nutzen"
+    "swap_to": "Nahaufnahme mit Kleidung"
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Auf dem Foto sind keine Kleidungsstücke, Schuhe oder Taschen sichtbar."
+  "note": "Es sind keine Kleidung, Schuhe oder Tasche sichtbar."
  }
 }

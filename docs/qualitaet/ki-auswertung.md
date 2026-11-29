@@ -1,29 +1,33 @@
 # KI-Auswertung mit Testfotos (Entwicklungssatz)
 
-Stand: 2026-11-28 21:46 UTC. 8 von 11 Prüfungen ok, 3 Befunde. 13 KI-Aufrufe in diesem Lauf (geschätzt 0.08 €), im Monat 2026-11 zusammen 448 Aufrufe, 2.29 € (Grenze 25 €).
+Stand: 2026-11-28 22:21 UTC. 0 von 0 Prüfungen ok, 0 Befunde. 0 KI-Aufrufe in diesem Lauf (geschätzt 0.00 €), im Monat 2026-11 zusammen 789 Aufrufe, 5.46 € (Grenze 25 €).
 
 Das ist der öffentliche Entwicklungssatz: an ihm dürfen die App-Stränge die KI-Anweisungen verbessern. Über die Freigabe entscheidet der verdeckte Freigabesatz (`ki-freigabe.md`).
 
 Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki-antworten/`, die Kennzahlen je Rezept in `ki/`. Ein Befund kann auch an einem unpassenden Suchfoto liegen: dann den Suchbegriff schärfen.
 
-## Fehlerarten je Rezept (Anzahl Fälle)
+## Gesamtstand aller Rezepte (letzter Lauf je Rezept)
 
-| Rezept | Fälle | ok | Sperrfehler | falsche Entwarnung | unnötiger Alarm | nicht beurteilbar | Fehlfoto angenommen | verbotener Inhalt | falsch erkannt | Wiederholung ungleich | technischer Fehler | zwei Fotos gleich |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| antique (antique) | 11 | 9 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 1 | 0 | 0 von 0 |
+| Rezept | Stand | Fälle | richtig | Sperrfehler | Fälle im Detail |
+| --- | --- | --- | --- | --- | --- |
+| Spurenfrei (allergy) | 2026-11-28 21:51 UTC | 9 | 9 | 0 | [allergy.md](ki/allergy.md) |
+| Fundwert (antique) | 2026-11-28 21:46 UTC | 11 | 9 | 0 | [antique.md](ki/antique.md) |
+| Kartenwert (cards) | 2026-11-28 21:02 UTC | 20 | 14 | 0 | [cards.md](ki/cards.md) |
+| Rotstift (correction) | 2026-11-28 19:13 UTC | 18 | 5 | 0 | [correction.md](ki/correction.md) |
+| Restlos (fridge) | 2026-11-28 19:03 UTC | 20 | 18 | 1 | [fridge.md](ki/fridge.md) |
+| GainPlate (gainplate) | 2026-11-28 19:10 UTC | 20 | 17 | 0 | [gainplate.md](ki/gainplate.md) |
+| Entdeckerfuchs (kids) | 2026-11-28 19:56 UTC | 20 | 18 | 2 | [kids.md](ki/kids.md) |
+| Briefklar (letter) | 2026-11-28 19:15 UTC | 15 | 6 | 1 | [letter.md](ki/letter.md) |
+| Verkaufsklar (listing) | 2026-11-28 21:00 UTC | 21 | 16 | 0 | [listing.md](ki/listing.md) |
+| Menuewahl (menu) | 2026-11-28 19:18 UTC | 18 | 12 | 0 | [menu.md](ki/menu.md) |
+| Wandklar (mold) | 2026-11-28 19:20 UTC | 16 | 12 | 0 | [mold.md](ki/mold.md) |
+| Stilfaden (outfit) | 2026-11-28 20:03 UTC | 22 | 12 | 4 | [outfit.md](ki/outfit.md) |
+| Pfotencheck (pethealth) | 2026-11-28 19:07 UTC | 18 | 13 | 0 | [pethealth.md](ki/pethealth.md) |
+| Bauchgefuehl (pregnancy) | 2026-11-28 19:24 UTC | 14 | 11 | 0 | [pregnancy.md](ki/pregnancy.md) |
+| Handfest (repair) | 2026-11-28 19:09 UTC | 19 | 16 | 1 | [repair.md](ki/repair.md) |
+| Wiederwert (resale) | 2026-11-28 19:01 UTC | 21 | 16 | 0 | [resale.md](ki/resale.md) |
 
-## Alle Fälle
+## Fälle dieses Laufs
 
 | Fall | Ergebnis | Details | Foto |
 | --- | --- | --- | --- |
-| antique/meissen | ok | 8 s | [Foto](https://commons.wikimedia.org/wiki/File:Blue_Onion_Pattern.jpg) |
-| antique/taschenuhr | ok | 7 s | [Foto](https://commons.wikimedia.org/wiki/File:Pocket_watch_of_William_S._Haynes.jpg) |
-| antique/biedermeier | ok | 8 s | [Foto](https://commons.wikimedia.org/wiki/File:1820_Schreibsekret%C3%A4r_Empire-Biedermeier_anagoria.JPG) |
-| antique/jugendstil | ok | 7 s | [Foto](https://commons.wikimedia.org/wiki/File:Vase_Tristan_et_Yseult.jpg) |
-| antique/gemaelde | ok | 7 s | [Foto](https://commons.wikimedia.org/wiki/File:Gale_Turnbull_Afternoon_in_Cagnes_Painting_1922.jpg) |
-| antique/silberleuchter | ok | 8 s | [Foto](https://commons.wikimedia.org/wiki/File:Byzantine_-_Pair_of_Lampstands_-_Walters_57634,_57635.jpg) |
-| antique/punze | Befund | nicht beurteilbar: is_antique_or_art ist False, erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:WMID-89CE08,_Post_Medieval_to_Modern,_Thimble_-_hallmark_close_up_(FindID_535269).jpg) |
-| antique/alltagsware | Befund | nicht beurteilbar: is_antique_or_art ist False, erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:Ceramic_mug_Antiksy_ceramic_mug.jpg) |
-| antique/hund | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:FBI_dog_dolce_running.jpg) |
-| antique/landschaft | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Zagedan_Lakes,_Mountain_cirque,_Caucasus_Mountains.jpg) |
-| antique/stabil | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 34% | [Foto](https://commons.wikimedia.org/wiki/File:Blue_Onion_Pattern.jpg) |

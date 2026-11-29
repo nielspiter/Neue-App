@@ -91,3 +91,61 @@ Wochenabo, Figur mit Kauf-Kleidung.
 3. **Echtes Vorher und Nachher nebeneinander.**
 4. **Das eigene „Warum“ steht am Ziel.**
 5. **Menschen und Unterlagen im Foto werden nicht ausgewertet.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Mopkin** (US 5,0 / 24, jung; englisch; gratis, ohne Konto) | **Hauptvorlage:** Foto, ein kleiner Schritt | Beste Umsetzung unserer Aufgabe: Foto, Wahl der Kraft, **ein** Schritt im Bild markiert, Abhaken, Abschluss, Serie |
+| **2. Tody** (DE 4,7 / 2.115, geschrieben 4,7; einmalig 9,99 €) | Dauer-Nutzung | Meistgeliebter Haushalts-Helfer: Bedarf statt Termin, Balken je Raum, Verlauf je Aufgabe, mehrere Personen |
+| **3. Clean AI: Putzplan & Haushalt** (deutsch) | Deutscher Foto-Konkurrent | aus der Tabelle oben; die Store-Suche lieferte diesmal eine andere App, deshalb keine neuen Fotos |
+
+### Ablauf der Hauptvorlage Mopkin: „Wo fange ich an?“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | Figur, Serie oben rechts („5 days“), Räume als Kacheln (Bedroom, Kitchen …), Knopf **„Snap the mess“**, darunter „Earlier cleans“ | Knopf (1 Tipper) | F |
+| 2. Foto und Kraft | Foto vom Raum; Wahl, wie viel man heute schaffen will | Auslöser, Wahl | S |
+| 3. Erster Schritt | Das eigene Foto, **ein heller Rahmen um die Stelle** („Pick up the clothes on the floor“), Dauer (2 min), Fortschrittsbalken, „Why this one?“, Knöpfe **„Not this one“ / „Done“**. Oben Umschalter „All steps / This step“ | Done (1 Tipper) | F |
+| 4. Nächster Schritt | neue Stelle, „Last one, about 2 min left“, „Undo“ | Done | F |
+| 5. Zwischenstand | „3 of 5 steps done“, Vorschau des Raums, die sich aufbaut (von der KI gemalt, so beschriftet) | – | F |
+| 6. Abschluss | Konfetti, „Bedroom: your first clean, done.“, Schritte 5, Zeit 8 min, „Day 1“, Wochenpunkte, Teilen | Zurück | F |
+| 7. Danach | Frage „Soll ich dich morgen gegen 18 Uhr anstupsen?“ mit „Nudge me / Not now“ | 1 Tipper | F |
+
+**Tipper bis zum ersten Schritt:** 3. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Stelle im eigenen Foto markiert** | Mopkin | Rahmen je Schritt | F |
+| **Kraft wählen, jederzeit aufhören** | Mopkin | „one small win counts“ | S |
+| **„Nicht dieser“ und „Warum dieser?“** | Mopkin | je Schritt | F |
+| **Serie ohne Strafe, Wochenpunkte** | Mopkin | Tage in Folge | F |
+| **Erinnerung erst nach dem Erfolg erfragt** | Mopkin | mit Uhrzeit-Vorschlag | F |
+| **Frühere Einsätze mit Vorher / Nachher** | Mopkin | je Raum | F, S |
+| **Etwas wächst mit** | Mopkin | Räume als kleine Welt, Jahreszeiten | S, V |
+| **KI abschaltbar, dann alles auf dem Gerät** | Mopkin | ausdrücklich | S |
+| **Bedarf je Aufgabe als Balken** | Tody | grün bis rot, „6 Tage überfällig“, Häufigkeit und Schwere | F |
+| **Räume, mehrere Personen** | Tody | Bereiche, Filter je Person, Pause | F |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Mopkin: gemalte Vorschau des aufgeräumten Raums (erfundenes Bild), Figur als Kern (nicht kopieren), nur Englisch.
+- Tody: alte Oberfläche, alles von Hand anlegen, reiner Putzplan.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Ein Schritt zur Zeit, Stelle im eigenen Foto markiert,** mit Dauer.
+2. **Vor dem Plan eine Frage:** 5 Minuten, 15 Minuten oder eine Stunde.
+3. **„Nicht dieser“ und „Warum dieser?“** an jedem Schritt; Rückgängig.
+4. **Abschluss-Seite** mit Schritten, Zeit, echtem Vorher / Nachher, Teilen.
+5. **Erinnerung erst nach dem ersten Erfolg anbieten;** Serie ohne Strafe.
+6. **Räume mit früheren Einsätzen;** später Bedarfs-Balken je Raum wie bei Tody.
+7. Eigenes obendrauf: Zonen im Raum, Entscheidungshilfe je Gegenstand mit Übergabe an Wiederwert, Vorlesen der Schritte, nie ein erfundenes Bild.
