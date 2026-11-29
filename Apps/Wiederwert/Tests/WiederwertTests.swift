@@ -343,4 +343,29 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(Selling.stackPrice(of: item)?.confirmed, true, "ältere Teile: eingetippt")
         XCTAssertNotNil(Selling.orientationPrice(try demo()))
     }
+
+    /// Urteil 3, Punkt 1: Der Sammel-Knopf bestätigt nur sichere Angaben; unsichere kommen nur einzeln angetippt ins Inserat.
+    func testBulkConfirmNeverTakesUnsureFactsIntoListing() throws {
+        var analysis = try demo()
+        analysis.item.size = "M"
+        analysis.item.material = ""
+        analysis.brandConfidence = "low"
+        analysis.evidence = FactEvidence(kind: "Form", brand: "Etikett im Nacken", size: "", material: "")
+        let facts = Selling.factsToConfirm(analysis)
+        XCTAssertEqual(facts.first { $0.id == "brand" }?.isUnsure, true, "Marke unsicher")
+        XCTAssertEqual(facts.first { $0.id == "size" }?.isUnsure, true, "Größe ohne Fundstelle")
+        XCTAssertEqual(facts.first { $0.id == "material" }?.isInfo, true, "kein Material: nur Hinweis")
+        let bulk = Selling.bulkConfirm(analysis, alreadyConfirmed: [])
+        XCTAssertFalse(bulk.contains("brand"))
+        XCTAssertFalse(bulk.contains("size"))
+        XCTAssertTrue(bulk.contains("kind"))
+        XCTAssertTrue(bulk.contains("condition"))
+        let text = Selling.listing(analysis, for: .vinted, price: nil, confirmed: bulk).text
+        XCTAssertFalse(text.contains(T("listing.f.brand", "Carraig Donn")), "unsichere Marke nicht über den Sammel-Knopf")
+        XCTAssertFalse(text.contains(T("listing.f.size", "M")))
+        // Einzeln angetippt: dann ja.
+        let single = Selling.bulkConfirm(analysis, alreadyConfirmed: ["brand"])
+        XCTAssertTrue(Selling.listing(analysis, for: .vinted, price: nil, confirmed: single).text.contains(T("listing.f.brand", "Carraig Donn")))
+        XCTAssertFalse(Selling.bulkSummary(analysis).contains("Carraig Donn"))
+    }
 }

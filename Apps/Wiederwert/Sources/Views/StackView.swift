@@ -94,9 +94,17 @@ struct StackView: View {
         return Selling.sumText(open.compactMap { Selling.stackPrice(of: $0) }, currency: currency)
     }
 
+    private var nextStep: String {
+        if count(.toCheck) > 0 { return T("stack.next.check", count(.toCheck)) }
+        if count(.ready) > 0 { return T("stack.next.list", count(.ready)) }
+        if count(.online) > 0 { return T("stack.next.sold") }
+        return T("stack.next.scan")
+    }
+
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(items.isEmpty ? T("stack.hero.empty") : T("stack.hero.caption"))
+            // Urteil 3, Punkt 10: die Zeile nennt den nächsten Schritt.
+            Text(items.isEmpty ? T("stack.hero.empty") : nextStep)
                 .font(theme.font(.subheadline, weight: .medium))
                 .foregroundStyle(.secondary)
             if !items.isEmpty {
@@ -208,11 +216,11 @@ struct StackItemView: View {
                     )
                     Button {
                         Haptics.success()
-                        confirmed = Set(Selling.factsToConfirm(analysis).map(\.id))
+                        confirmed = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)
                         lastPlatform = platform.rawValue
                         item.marketplace = platform.rawValue
                         markReady()
-                        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping), platform: platform)
+                        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed), platform: platform)
                         shareItems = ListingHandover.items(title: text.title, text: text.text, photo: item.photo.flatMap(UIImage.init(data:)))
                     } label: {
                         Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
@@ -240,7 +248,7 @@ struct StackItemView: View {
         .onAppear {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: item.marketplace)
             if item.listingReadyAt != nil, let analysis = item.analysis {
-                confirmed = Set(Selling.factsToConfirm(analysis).map(\.id))
+                confirmed = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)
             }
         }
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {

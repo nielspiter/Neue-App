@@ -441,10 +441,15 @@ beide sind gelaufen. Darum gilt ab jetzt:
    Damit der schnelle Ablauf ohne Tastatur geht, gibt es daneben zwei Ein-Tipp-Wege: „Orientierung nehmen“ (Mitte der Spanne,
    im Inserat als Preis, in der App weiter mit „ca.“ und „aus grober Orientierung übernommen“, Messlatte Nr. 37) und, wenn es
    eigene Verkäufe ähnlicher Teile gibt, „Wie letzter Verkauf“. „Verkaufte Artikel ansehen“ bleibt der hervorgehobene Knopf.
-   Tipper bis zur Übergabe (gezählt am Ablauf im Code, Foto wird nach dem ersten Bild sofort ausgewertet, Plattform vorausgewählt):
-   schnell mit Orientierung 4 Tipper in der App (Foto-Knopf, Auslöser, „Orientierung nehmen“, „An Vinted übergeben“) plus 1 Tipper
-   im Teilen-Menü auf Vinted. Gründlich mit Beleg 7 Tipper (Foto-Knopf, Auslöser, „Verkaufte Artikel ansehen“, zurück zur App
-   über den Zurück-Pfeil oben links, Preisfeld, „Übernehmen“, „An Vinted übergeben“) plus Tippen des Preises und 1 Tipper im Teilen-Menü. Beim ersten Foto kommt einmalig die Zustimmung zur KI-Auswertung dazu.
+   Tipper bis zur Übergabe (gezählt am Ablauf im Code, Stand Urteil 3; Foto wird nach dem ersten Bild sofort ausgewertet,
+   Plattform vorausgewählt, beide Preis-Knöpfe ohne Wischen sichtbar): schnell 4 Tipper (Foto-Knopf, Auslöser, „Orientierung nehmen“,
+   „Angaben stimmen, an Vinted übergeben“) plus 1 im Teilen-Menü. Gründlich 6 Tipper (Foto-Knopf, Auslöser, „Verkaufte Artikel
+   ansehen“ öffnet eBay in der App, „Fertig“, Preis tippen im schon offenen Feld, „Übernehmen“, „Angaben stimmen, an Vinted
+   übergeben“) plus 1 im Teilen-Menü. Beim ersten Foto kommt einmalig die Zustimmung zur KI-Auswertung dazu.
+7. Eine Regel fürs Bestätigen (Urteil 3): Der Sammel-Knopf bestätigt alle sicheren Angaben und nennt sie direkt darüber.
+   Unsichere Angaben (keine Fundstelle im Foto oder Marke unsicher) sind orange markiert und kommen nur ins Inserat, wenn der
+   Verkäufer sie einzeln antippt. Hinweise wie „Material wird nicht genannt“ haben keinen Haken. Test:
+   testBulkConfirmNeverTakesUnsureFactsIntoListing.
 4. Die Angebotsprüfung urteilt nur gegen einen Vergleichspreis, den der Nutzer aus verkauften Artikeln einträgt. Ohne ihn gibt es
    kein Urteil, ob das Angebot teuer oder günstig ist. Dann zeigt sie nur die Rechnung (Gegenangebot etwa 15 % darunter) und die
    Fragen an den Verkäufer. Ältere Prüfungen ohne Vergleichspreis zeigen im Verlauf kein Urteil mehr.
