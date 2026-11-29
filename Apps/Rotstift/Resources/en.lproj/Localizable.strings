@@ -407,3 +407,4 @@
 "goal.notify.body" = "Practised a week ago: %@. Five minutes to refresh?";
 "result.child.count.open" = "%d of %d tasks right, %d still to look at";
 "child.summary.decided" = "Have a look at the tasks with a cross. We will practise them together.";
+"child.summary.allright" = "Everything solved correctly. Great job!";

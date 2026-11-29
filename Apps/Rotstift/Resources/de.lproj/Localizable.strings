@@ -407,3 +407,4 @@
 "goal.notify.body" = "Vor einer Woche geübt: %@. Fünf Minuten auffrischen?";
 "result.child.count.open" = "%d von %d Aufgaben richtig, %d schauen wir noch an";
 "child.summary.decided" = "Schau dir die Aufgaben mit Kreuz an. Wir üben sie zusammen.";
+"child.summary.allright" = "Alles richtig gelöst. Super gemacht!";
