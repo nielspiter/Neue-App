@@ -117,27 +117,29 @@ public struct PaywallView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     switch theme.layout.paywall {
+                    // In allen Ausführungen stehen die Abos mit Preis direkt unter dem Kopf, also ohne Scrollen
+                    // sichtbar. Die Vorteile folgen darunter.
                     case .timeline:
                         hero
-                        benefitList
-                        if bestTrialDays > 0 { TrialTimeline(days: bestTrialDays) }
                         plans(sideBySide: false)
+                        if bestTrialDays > 0 { TrialTimeline(days: bestTrialDays) }
+                        benefitList
                     case .comparison:
                         hero
-                        comparisonTable
                         plans(sideBySide: false)
                         if bestTrialDays > 0 { trialNote }
+                        comparisonTable
                     case .spotlight:
                         // Kopf, Vorteile und Abo-Anordnung richten sich nach Knopfform und Menüleiste der App,
                         // damit Apps mit derselben Variante trotzdem verschieden aussehen.
                         spotlightTop
+                        plans(sideBySide: theme.layout.shell != .classic)
+                        if bestTrialDays > 0 { trialNote }
                         if theme.layout.shell == .floating {
                             Card { benefitList }
                         } else {
                             benefitTiles
                         }
-                        plans(sideBySide: theme.layout.shell != .classic)
-                        if bestTrialDays > 0 { trialNote }
                     case .calm:
                         // Preis, Abbuchungstag und „was gratis bleibt" stehen ohne Scrollen sichtbar oben.
                         calmTop
