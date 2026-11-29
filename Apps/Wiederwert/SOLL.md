@@ -183,6 +183,8 @@ Anlass: Umsetzung von Urteil 3 (`docs/qualitaet/gegenlesen/app-wiederwert-3.md`,
 3. In `4-ergebnis-orientierung` und `4-ergebnis-inserat` schimmert oben weiter Inhalt unter „Schließen“ durch.
 4. Unverändert offen: gültiger Freigabe-Lauf, Übergabe am iPhone, Zeit des gründlichen Wegs gemessen (A16).
 
+**Nachtrag 21:00 UTC (Sammelzweig `8fb60f3e`, Fotos von 20:33 UTC):** Rest 1 und 2 sind behoben und belegt: Im Stapel steht „ca. 45 €“ und im Teil der orange Hinweis mit „Preis bestätigen“; vor der Übergabe kommt bei unbestätigtem Preis die Rückfrage „30 € ist nur grobe Orientierung“ mit „Preis bestätigen und übergeben“ oder „Preis ändern“. Rest 3 ist im Bild `4-ergebnis-inserat` (20:33 UTC) nicht behoben: Über „Schließen“ schimmern weiter „Grobe Einschätzung“, die Zahl und „Ändern“ durch. Klein: Das Teil heißt „Inserat fertig“, obwohl der Preis noch unbestätigt ist, und „Dir bleiben 45 €“ steht ohne „ca.“. Punktzahl bleibt 84,3.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
@@ -493,6 +495,9 @@ beide sind gelaufen. Darum gilt ab jetzt:
    Orientierung, noch nicht von dir bestätigt“ mit „Preis bestätigen“, im Stapel und in den Summen mit „ca.“. Erst Bestätigen oder
    Ändern macht ihn zum eigenen Preis. Belegbilder 4-ergebnis-orientierung und 4-ergebnis-nach-ebay (Zustand nach der Rückkehr:
    letzte Suche sichtbar, Preisfeld offen).
+   Übergabe mit unbestätigtem Orientierungspreis: Vorher kommt die Frage „30 € ist nur grobe Orientierung“ mit „Preis bestätigen
+   und übergeben“, „Preis ändern“ und „Abbrechen“ (Belegbild 4-ergebnis-frage-preis). Stapel: Zeile mit „ca.“, im Teil der
+   Hinweis mit „Preis bestätigen“ (Belegbilder 3-start, 3-stapel-teil-orientierung; Beispiel Lederschuhe).
 4. Die Angebotsprüfung urteilt nur gegen einen Vergleichspreis, den der Nutzer aus verkauften Artikeln einträgt. Ohne ihn gibt es
    kein Urteil, ob das Angebot teuer oder günstig ist. Dann zeigt sie nur die Rechnung (Gegenangebot etwa 15 % darunter) und die
    Fragen an den Verkäufer. Ältere Prüfungen ohne Vergleichspreis zeigen im Verlauf kein Urteil mehr.

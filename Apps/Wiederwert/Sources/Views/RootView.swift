@@ -103,8 +103,24 @@ enum ScreenshotSupport {
             ("Lederstiefel mit Kroko-Prägung", "Stiefel", 60, .done, 55),
             ("Sakko aus Wollstoff", "Sakko", 18, .valued, 0)
         ]
+        // Woran erkannt und Zustand je Beispiel, damit kein Teil die Angaben des Pullovers zeigt.
+        let details: [(String, [String], String)] = [
+            ("Form und Zopfmuster", ["Leichte Knötchen an den Ärmeln"], "Gepflegt, keine Löcher oder Flecken."),
+            ("Form, Schnürung und Ledersohle", ["Leichte Gehspuren an der Sohle"], "Gepflegtes Leder, Absätze kaum abgelaufen."),
+            ("Form und Profilsohle", ["Sohle leicht vergilbt"], "Sauber, keine Risse."),
+            ("Schaft und Prägung", ["Kleine Kratzer an der Spitze"], "Leder gepflegt, Reißverschluss läuft."),
+            ("Revers und Knopfleiste", [], "Gepflegt, keine Flecken.")
+        ]
         for (index, sample) in samples.enumerated() {
             var analysis = demo
+            let detail = details[index]
+            analysis.evidence = FactEvidence(kind: detail.0, brand: nil, size: nil, material: nil, model: nil)
+            analysis.condition.flaws = detail.1
+            analysis.condition.summary = detail.2
+            analysis.priceReason = nil
+            analysis.tips = []
+            analysis.listing.hashtags = []
+            analysis.listing.description = ([sample.0 + "."] + [detail.2] + detail.1.map { $0 + "." } + ["Privatverkauf, daher keine Rücknahme."]).joined(separator: " ")
             analysis.item.title = sample.0
             analysis.item.brand = ""
             analysis.item.category = sample.1
@@ -124,6 +140,8 @@ enum ScreenshotSupport {
             item.createdAt = Calendar.current.date(byAdding: .day, value: -index * 2, to: .now) ?? .now
             item.stage = sample.3
             if sample.3 >= .priced { item.askingPrice = Money.roundedToFriendly(sample.2 * 1.1) }
+            // Beispiel für Nr. 37: die Lederschuhe haben den Preis aus der Orientierung übernommen, noch nicht bestätigt.
+            if index == 1 { item.priceOrigin = PriceOrigin.orientation.rawValue }
             if sample.3 >= .listed { item.listedAt = item.createdAt }
             if sample.3 >= .priced { item.listingReadyAt = item.createdAt }
             if sample.3.isSold {

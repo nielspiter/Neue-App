@@ -15,6 +15,15 @@ enum ScreenshotSupport {
     static var showsQuickAdd: Bool { UserDefaults.standard.bool(forKey: "showQuickAdd") }
     /// `-foodSearch Skyr`: Lebensmittel-Suche gleich mit diesem Begriff (echte Antwort von Open Food Facts).
     nonisolated static var foodSearch: String? { UserDefaults.standard.string(forKey: "foodSearch") }
+    /// `-shotPortion 1.5`: Ergebnis mit verschobenem Portionsregler (Beleg, dass die Zahlen mitgehen).
+    nonisolated static var portion: Double? {
+        let v = UserDefaults.standard.double(forKey: "shotPortion")
+        return v > 0 ? v : nil
+    }
+    /// `-shotReminderAsk YES`: Ergebnis zeigt die einmalige Erinnerungsfrage nach der ersten Mahlzeit.
+    nonisolated static var asksReminder: Bool { UserDefaults.standard.bool(forKey: "shotReminderAsk") }
+    /// `-weekOpenDish YES`: im Wochenplan ist das erste Gericht von heute aufgeklappt (Zutaten mit Mengen).
+    static var opensFirstDish: Bool { UserDefaults.standard.bool(forKey: "weekOpenDish") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }

@@ -16,7 +16,7 @@ struct MealResultView: View {
     private var image: UIImage { scan.image }
     private var analysis: MealAnalysis { scan.output }
 
-    @State private var portion: Double = 1
+    @State private var portion: Double = ScreenshotSupport.portion ?? 1
     @State private var name: String = ""
     @State private var fat: HiddenFat?
     @State private var excluded: Set<Int> = []
@@ -25,7 +25,7 @@ struct MealResultView: View {
     @State private var showCorrection = false
     @State private var shareImage: Image?
     /// Nach der ersten gespeicherten Mahlzeit einmal fragen, ob GainPlate erinnern soll (Urteil Runde 1, Punkt 7).
-    @State private var askReminder = false
+    @State private var askReminder = ScreenshotSupport.asksReminder
     @AppStorage("gain.reminders.asked") private var remindersAsked = false
     @AppStorage("gain.reminders.meals") private var mealReminders = false
 

@@ -402,3 +402,7 @@
 "stack.next.scan" = "Next: photograph a new item";
 "check.price.orientation" = "%@ is only a rough guide, not yet confirmed by you";
 "check.price.confirm" = "Confirm price";
+"handover.price.title" = "%@ is only a rough guide";
+"handover.price.body" = "In our test only about one in three items fell inside the range. Confirm or change the price before it goes into the listing.";
+"handover.price.confirm" = "Confirm price and hand over";
+"handover.price.change" = "Change price";

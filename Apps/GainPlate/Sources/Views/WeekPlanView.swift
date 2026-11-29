@@ -55,6 +55,13 @@ struct WeekPlanView: View {
             .padding(.bottom, 24)
         }
         .screenBackground()
+        .onAppear {
+            if ScreenshotSupport.opensFirstDish,
+               let i = plan.days.firstIndex(where: { Calendar.current.isDateInToday($0.date) }),
+               let first = plan.days[i].dishes.first {
+                openDish = "\(i)-\(first.id)"
+            }
+        }
         .navigationTitle(T("week.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -85,9 +92,9 @@ struct WeekPlanView: View {
                     }
                     // Alltagssprache in ruhigem Grau statt „×0,9“ in Warnfarbe (Urteil Runde 1, Punkt 3).
                     if day.factor < 1 {
-                        Text(T("week.factor.smaller")).font(.caption).foregroundStyle(.secondary)
+                        Text(T("week.factor.smaller", (planStore.plan?.kcalTarget ?? 2500).whole)).font(.caption).foregroundStyle(.secondary)
                     } else if day.factor > 1 {
-                        Text(T("week.factor.bigger")).font(.caption).foregroundStyle(.secondary)
+                        Text(T("week.factor.bigger", (planStore.plan?.kcalTarget ?? 2500).whole)).font(.caption).foregroundStyle(.secondary)
                     }
                     ForEach(day.dishes) { dish in
                         dishRow(dish, day: day, dayIndex: index, plan: plan)

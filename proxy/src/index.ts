@@ -202,6 +202,8 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
     return json(200, { result, provider: p.name, meta: { provider: p.name, model, recipe: `${body.app}@${recipeVersion}` } });
   } catch (err) {
     if (err instanceof ProviderError) {
+      // Guthaben beim Anbieter leer: wie eine Pause melden, damit die App freundlich erklärt und nichts abzieht.
+      if (err.paused) return json(423, { error: "paused", detail: err.message, retryable: false });
       return json(err.retryable ? 503 : 502, { error: err.message, retryable: err.retryable });
     }
     return json(500, { error: "internal", retryable: true });
