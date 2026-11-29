@@ -275,6 +275,12 @@ Fester Testfall: `testEstimateStaysUncertainDownstream`. KI-Schätzungen (Sicher
 Tagebuch-Zeile, Tagessumme, Wochen-Durchschnitt und Export mit „≈“ bzw. Spanne; Etikett und eigene Angaben genau.
 Alle Ansichten zählen dieselbe Grundmenge (`[KetoMeal]`), Ampel/Serie rechnen mit der Mitte der Spanne und sagen das.
 
+## Zweite Prüfung (79,3) umgesetzt
+
+- Ergebnis: Tagesstand und Budget-Anteil als Spanne; Hinweis, wenn die Spanne über eine Ampel-Grenze reicht.
+- Ersparnis als „36 bis 54 g weniger“ statt „−36 bis 54 g“.
+- Woche: Tage mit Schätzungen heller, mit Erklärung. Heute: Platz über dem Mittelknopf.
+
 ## Runde 3 nach Gegenprüfung (74,7 nach Fassung 3.0)
 
 - Doppeltes „g“ im Ergebnis entfernt (Zahl trägt das g, darunter nur „Netto-Kohlenhydrate, geschätzt“).
