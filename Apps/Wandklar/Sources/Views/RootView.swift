@@ -127,8 +127,8 @@ enum ScreenshotSupport {
         corner.landlordNotifiedAt = daysAgo(19)
         corner.nextCheckAt = daysAgo(0)
         context.insert(corner)
-        // Fotos im Wochenabstand, das nächste ist heute fällig (sieben Tage nach dem letzten).
-        for (days, area) in [(21, 900.0), (14, 820.0), (7, 560.0)] {
+        // Fotos im Wochenabstand, das nächste ist heute fällig. Dasselbe Beispielfoto, also dieselbe Größenklasse.
+        for (days, area) in [(21, 1000.0), (14, 960.0), (7, 920.0)] {
             var analysis = demo
             analysis.areaCm2 = area
             let photo = DemoPhoto.data(["demo-scan"]) ?? DemoArt.wall(stain: area, seed: 1)
