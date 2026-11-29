@@ -1,0 +1,9 @@
+{
+  "zusatz_ids": [
+    {"identifier": "com.nielspiter.gainplate.widget", "name": "GainPlate Widget"}
+  ],
+  "faehigkeiten": {
+    "com.nielspiter.gainplate": ["HEALTHKIT", "APP_GROUPS"],
+    "com.nielspiter.gainplate.widget": ["APP_GROUPS"]
+  }
+}

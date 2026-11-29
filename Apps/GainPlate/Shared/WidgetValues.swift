@@ -55,6 +55,15 @@ struct GainWidgetValues: Equatable {
         }
     }
 
+    /// Nach „Alle Daten löschen“: Das Widget zeigt wieder „GainPlate einrichten“.
+    static func clear(_ store: SharedSnapshot) {
+        store.update { s in
+            for key in [GainWidget.Key.target, GainWidget.Key.eaten, GainWidget.Key.low, GainWidget.Key.high,
+                        GainWidget.Key.protein, GainWidget.Key.proteinTarget] { s.set(Double?.none, for: key) }
+            s.set(Int?.none, for: GainWidget.Key.estimated)
+        }
+    }
+
     /// `nil`, solange die App noch kein Ziel geschrieben hat. Werte von gestern gelten als neuer Tag.
     static func read(from store: SharedSnapshot, now: Date = Date(), calendar: Calendar = .current) -> GainWidgetValues? {
         guard let target = store.double(GainWidget.Key.target), target > 0 else { return nil }
