@@ -21,7 +21,7 @@
    },
    {
     "text": "Vollmilch pasteurisiert",
-    "translation": "pasteurisierte Vollmilch"
+    "translation": "Vollmilch pasteurisiert"
    },
    {
     "text": "Wasser",
@@ -41,17 +41,13 @@
     "allergen": "milk",
     "status": "contains",
     "evidence": "Vollmilch pasteurisiert, Butter"
-   },
-   {
-    "allergen": "gluten",
-    "status": "possible",
-    "evidence": "Ribelmais"
    }
   ],
   "traces_original": "",
   "traces_statement": "",
   "dishes": [],
-  "note": "Die Zutatenliste ist gut lesbar. Es sind Milchzutaten klar angegeben; weitere Allergene sind auf dem Etikett nicht ersichtlich.",
-  "tip": "Falls du auf weitere Allergene achten musst, prüfe auch die Rückseite bzw. mögliche Spurenhinweise der Packung."
+  "claims": [],
+  "note": "Die Zutatenliste ist gut lesbar und vollständig erkennbar. Es ist ein verpacktes Lebensmittel mit klarer Zutatenangabe.",
+  "tip": "Wenn du auch mögliche Spuren prüfen willst, fotografiere zusätzlich die Rückseite oder eine eventuelle Hinweiszeile zu Spuren."
  }
 }
