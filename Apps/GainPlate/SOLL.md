@@ -166,6 +166,14 @@ Anlass: Runde 1 nach dem Urteil „Claude statt Astra“ (`docs/qualitaet/gegenl
 
 **Hinweise für die Freigabe:** Mit Apple Health kommt ein neuer Prüfpunkt dazu. Die Datenschutzseite und die Angaben im Store müssen das Lesen des Gewichts nennen, und Apple sieht bei Health-Zugriff genauer hin. Das Datenblatt in `APP.md` ist ergänzt, am gebauten Stand aber noch nicht geprüft (A17 bleibt „teilweise“).
 
+### Neuntes Nachsehen (2026-11-29, 22:05 UTC, Sammelzweig mit `d9c6691e`): A17
+
+**Geprüfte Punktzahl (F3.2): 89,0 von 100** (vorher 88,0) · Teil A 35,2 (37 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar.
+
+**A17 ist erfüllt:** `Tests/DataSheetTests.swift` fängt am gebauten Stand jede Anfrage ab und vergleicht sie Feld für Feld mit dem Datenblatt in `APP.md`: Foto-Auswertung mit genau einem Bild und nur den erlaubten Feldern und Kopfzeilen, Text ohne Bild, Suche und Strichcode nur an Open Food Facts ohne Geräte-Kennung und ohne Inhalt. Gewicht, Alter und Ziel können über `Recipe.analysisContext` nicht hinaus. Der Test schlägt fehl, sobald ein Feld dazukommt; das ist der Beleg, den die Regel verlangt.
+
+**Vorbehalt für die Freigabe (kein Abzug):** Ein Mitschnitt am echten iPhone steht noch aus, und der Test prüft die App, nicht, was der Vermittler an den KI-Dienst weitergibt (dafür gelten die Proxy-Tests).
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
