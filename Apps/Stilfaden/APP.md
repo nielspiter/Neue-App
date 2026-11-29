@@ -49,6 +49,7 @@ Fehlkäufe machen wollen.
 - Name „Stilfaden“ auf Marken und App-Store-Verfügbarkeit prüfen (Niels).
 - Name und Anschrift in `docs/stilfaden/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 - Das Beispiel-Ergebnis (Demo-Modus) ist auf Deutsch.
+- Beispiel-Schrank für Bildschirmfotos: vier Teile mit freien Fotos (CC0, ohne Gesicht und Marke) in `Resources/Demo/`, zugeschnitten; Herkunft in `qa/beispielfotos/Stilfaden/LIZENZEN.md`.
 - Später möglich: Wetter automatisch über WeatherKit, Teile aus einem Outfit-Foto einzeln ausschneiden.
 
 ## Wünsche an den Kern

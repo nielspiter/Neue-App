@@ -90,10 +90,8 @@ struct StackView: View {
     /// Summe der Inseratspreise aller noch nicht verkauften Teile (Sammlung mit Gesamtwert, Vorlage Flippr).
     private var openValue: String? {
         let open = items.filter { !$0.stage.isSold }
-        let prices = open.compactMap { Selling.listingPrice(of: $0) }
-        guard !prices.isEmpty else { return nil }
         let currency = open.first?.analysis?.price.normalized.currency ?? "EUR"
-        return Money.format(prices.reduce(0, +), currency: currency)
+        return Selling.sumText(open.compactMap { Selling.stackPrice(of: $0) }, currency: currency)
     }
 
     private var hero: some View {
@@ -161,8 +159,10 @@ private struct StackRow: View {
     private var subtitle: String {
         let status = Selling.stackStatus(of: item)
         if status == .toCheck { return T("stack.row.check") }
-        guard showPrice, let price = Selling.listingPrice(of: item), price > 0 else { return status.title }
-        return "\(status.title) · \(Money.format(price, currency: item.analysis?.price.normalized.currency ?? "EUR"))"
+        guard showPrice, let entry = Selling.stackPrice(of: item),
+              let text = Selling.priceText(entry.price, confirmed: entry.confirmed, currency: item.analysis?.price.normalized.currency ?? "EUR")
+        else { return status.title }
+        return "\(status.title) · \(text)"
     }
 }
 

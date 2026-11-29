@@ -105,7 +105,7 @@ struct OutfitResultView: View {
 
     private var hero: some View {
         ZStack(alignment: .bottomTrailing) {
-            Image(uiImage: image).resizable().scaledToFill()
+            Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
                 .frame(maxWidth: .infinity)
                 .frame(height: 320)
                 .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
@@ -468,7 +468,7 @@ struct LookDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if let data = look.photo, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
                         .frame(maxWidth: .infinity).frame(height: 300)
                         .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                         .stitched(.white, inset: 8)

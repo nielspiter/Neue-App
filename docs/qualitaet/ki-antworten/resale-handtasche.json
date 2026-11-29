@@ -8,12 +8,12 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hermès Kelly Bag",
+   "title": "Hermès Handtasche aus Straußenleder",
    "brand": "Hermès",
    "category": "Handtasche",
    "size": "",
-   "color": "Grün",
-   "material": "vermutlich Leder",
+   "color": "grün",
+   "material": "vermutlich Straußenleder",
    "audience": "women"
   },
   "brand_confidence": "medium",
@@ -21,9 +21,7 @@
   "price_class": "luxury",
   "brand_clues": [
    "Staubbeutel mit Hermès-Logo",
-   "typische Kelly-Form",
-   "goldfarbene Beschläge",
-   "Schloss mit Schlüssel",
+   "typische Hermès-Schloss-/Beschlagoptik",
    "H-Logo auf dem Staubbeutel"
   ],
   "material_basis": "visual",
@@ -31,23 +29,23 @@
   "close_up": false,
   "luxury_suspected": true,
   "new_price": 0,
-  "notable": "Klassische Kelly-Silhouette, die am Markt stark gefragt ist.",
+  "notable": "Klassische Hermès-Optik mit exotischer Lederstruktur und Staubbeutel.",
   "asking_price_seen": 0,
-  "price_reason": "Eine Hermès-Kelly in dieser Optik erzielt gebraucht hohe Preise; der sichtbare Zustand mit leichten Gebrauchsspuren drückt den Wert etwas.",
+  "price_reason": "Hermès-Handtaschen erzielen gebraucht hohe Preise; die sichtbaren Gebrauchsspuren und die nicht bestätigte Echtheit drücken den Wert etwas.",
   "evidence": {
-   "kind": "Form und Beschläge",
-   "brand": "Staubbeutel-Logo und Taschenform",
+   "kind": "Form, Henkel, Schloss und Staubbeutel",
+   "brand": "Staubbeutel-Logo und Beschlagoptik",
    "size": "",
-   "material": "Oberfläche und Haptik wirken wie Leder"
+   "material": "Oberfläche und Struktur"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Gebrauchsspuren an Kanten und Griff",
-    "sichtbare Druckstellen/Prägung im Leder",
-    "leichte Abriebspuren an den Ecken"
+    "leichte Gebrauchsspuren an Kanten und Oberfläche",
+    "kleine Druck-/Narbenstruktur sichtbar",
+    "Ecken und Trageriemen mit leichten Abriebspuren"
    ],
-   "summary": "Guter gebrauchter Zustand mit sichtbaren, aber nicht gravierenden Tragespuren; Echtheit sollte vor dem Verkauf geprüft werden."
+   "summary": "Guter gebrauchter Zustand mit sichtbaren, aber nicht gravierenden Gebrauchsspuren; Echtheit sollte vor dem Verkauf geprüft werden."
   },
   "price": {
    "low": 360,
@@ -61,45 +59,45 @@
     "low": 360,
     "typical": 600,
     "high": 900,
-    "sell_days": 45,
-    "note": "Für Luxusartikel möglich, aber Käufer erwarten gute Fotos und Echtheitsnachweise."
+    "sell_days": 30,
+    "note": "Für Luxusmode möglich, aber Käufer erwarten gute Fotos und Echtheitsnachweise."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 310,
     "typical": 510,
     "high": 770,
-    "sell_days": 35,
-    "note": "Lokale Abholung und Verhandlung sind üblich, bei so einem Wert aber mit Vorsicht."
+    "sell_days": 21,
+    "note": "Lokale Abholung und Verhandlung sind hier oft gut für teure Taschen."
    },
    {
     "marketplace": "ebay",
     "low": 340,
     "typical": 570,
     "high": 860,
-    "sell_days": 60,
-    "note": "Geeignet für teure Sammlerstücke, jedoch nur mit sehr guter Dokumentation."
+    "sell_days": 45,
+    "note": "Geeignet für seltene Luxusartikel und überregionale Käuferschaft."
    }
   ],
   "best_market": "ebay",
   "listing": {
-   "title": "Hermès Kelly Bag grün",
-   "description": "Elegante Handtasche in grünem Farbton mit Schulterriemen und Schloss. Der Zustand ist gebraucht mit sichtbaren Tragespuren an Kanten, Griff und Oberfläche. Der Staubbeutel ist vorhanden. Privatverkauf.",
+   "title": "Hermès Handtasche grün Straußenleder",
+   "description": "Handtasche in grün mit Schulterriemen und Schloss. Der Zustand ist gebraucht mit leichten Abriebspuren an Kanten und Oberfläche. Der Staubbeutel ist vorhanden. Privatverkauf, Echtheit bitte vor dem Verkauf prüfen lassen.",
    "hashtags": [
     "Hermès",
-    "Kelly",
     "Handtasche",
+    "Straußenleder",
     "Luxus",
     "grün"
    ]
   },
   "tips": [
-   "Echtheitsprüfung und Serien-/Datumsdetails ergänzen.",
-   "Mehrere scharfe Fotos von Ecken, Schloss, Innenraum und Beschlägen machen.",
-   "Mit Staubbeutel und Zubehör verkaufen, das erhöht die Nachfrage."
+   "Echtheitsprüfung oder Rechnung vorlegen, das steigert den Verkaufspreis deutlich.",
+   "Mehrere scharfe Fotos von Schloss, Nähten, Ecken und Innenraum machen.",
+   "Den Staubbeutel und alle Zubehörteile mit fotografieren und erwähnen."
   ],
-  "search_query": "Hermès Kelly Bag",
-  "note": "Echtheit konnte anhand des Fotos nicht bestätigt werden; vor dem Verkauf bitte prüfen lassen.",
+  "search_query": "Hermès Handtasche Ostrich",
+  "note": "Echtheit ist anhand des Fotos nicht sicher bestätigbar.",
   "price_source": "table"
  }
 }

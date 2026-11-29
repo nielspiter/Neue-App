@@ -32,7 +32,21 @@ struct HistoryView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.history"))
+            .toolbar {
+                if !readings.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: exportText, preview: SharePreview(T("history.export.title"))) {
+                            Label(T("history.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    /// Verlauf als Text (Tabelle mit Semikolon), frei und ohne Abo (Messlatte A17: Daten nie eingesperrt).
+    private var exportText: String {
+        ColorInsights.exportCSV(readings)
     }
 
     private func summary(_ type: SeasonType) -> some View {
@@ -50,7 +64,7 @@ struct HistoryView: View {
                     Text(T("history.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     if confirmations < 2 {
                         Button(action: onScan) { Label(T("next.confirm.go"), systemImage: "camera.fill") }
-                            .buttonStyle(.primary)
+                            .buttonStyle(.secondary)
                         Button(T("next.remind")) { Task { await ConfirmReminder.schedule() } }
                             .font(theme.font(.subheadline, weight: .semibold))
                     }

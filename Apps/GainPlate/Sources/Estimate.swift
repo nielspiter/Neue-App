@@ -35,6 +35,16 @@ enum MealEstimate {
         return (low, max(high, low))
     }
 
+    /// Breite Spanne (oben fast doppelt so hoch wie unten): Dann sagt die App ausdrücklich, welcher Wert ins Tagebuch geht.
+    static func isWide(low: Double, high: Double) -> Bool { low > 0 && high / low >= 1.9 }
+
+    /// Spanne und angezeigte Stufe für eine Antwort der KI (Foto oder Text), gleiche Regel wie im Foto-Ergebnis.
+    static func span(for analysis: MealAnalysis) -> (low: Double, high: Double, shown: Confidence) {
+        let c = Confidence(analysis.confidence)
+        let r = range(kcal: analysis.total.kcal, confidence: c, mixedDish: analysis.mixedDish)
+        return (r.low, r.high, shown(c, mixedDish: analysis.mixedDish))
+    }
+
     /// Gespeichert und angezeigt wird der wahrscheinlichste Wert, auf 10 kcal gerundet (keine Scheingenauigkeit).
     static func rounded(_ kcal: Double) -> Double { (kcal / 10).rounded() * 10 }
 }

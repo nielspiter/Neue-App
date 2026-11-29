@@ -108,6 +108,20 @@ Beleg: `docs/qualitaet/GainPlate/hauptablauf.md` (Simulator, Stand `379f920`). D
 
 Befunde aus dem Lauf, bitte beheben: Spanne beim Curry 550 bis 1.140 kcal (Faktor 2) ist für ein Tagebuch zu breit, eingetragen wird trotzdem ein Mittelwert ohne Hinweis; „1 Tage“ statt „1 Tag“.
 
+### Fünftes Nachsehen (2026-11-29, 10:20 UTC, Sammelzweig `76a465f` mit `c71a1f7`; 25 Fotos von 08:03 bis 10:01 UTC; nur aus Code, Tests und Bildern)
+
+**Geprüfte Punktzahl (F3.2): 84,6 von 100, unverändert** · Teil A 35 von 42 · Teil B 7 von 8 · Eigenes Soll 27 von 32 · Produkt 28 von 34, Genauigkeit 7 von 8. Die Verbesserungen liegen in Punkten, die schon voll gewertet waren (A7, A12, A14); sie machen diese Punkte aber deutlich belastbarer.
+
+**Messlatte Nr. 37 (offener Zustand bleibt überall offen): erfüllt, mit Foto und Test.** Die Spanne und die Herkunft stehen jetzt in jeder Folgeansicht: Tagebuch je Zeile („540–900 kcal, gezählt 720, KI-Schätzung vom Foto, mittel sicher“ gegen „260 kcal, Packungswert“), Tagessumme mit „≈“, „Mit Schätzungen lag der Tag zwischen 1.340 und 1.900 kcal“, „Oft gegessen“ mit Spanne, Ring mit „≈1.340“. Tests: `testPhotoEstimateKeepsItsRangeAndOrigin`, `testDayIsOnlyReachedWhenTheLowEndReaches`, `testExportCarriesRangeAndOrigin`, `testFixedNumbersHaveNoRange`. Das ist die sauberste Umsetzung dieser Regel im Bestand.
+
+**Weiter belegt:** Hauptaktion „Mahlzeit fotografieren“ oben auf Heute; Tagebuch stellt je Tag Ziel gegen erreicht („1.340 kcal unter Ziel, 55 % geschafft“); Begrüßung mit echtem Beispiel; dunkle Ansichten; große Schrift auf Heute und Tagebuch ohne abgeschnittene Texte.
+
+**Was zur 85 fehlt (je ein Punkt in Teil A)**
+1. A19: Bei großer Schrift verdeckt der Kaufknopf den Monatstarif (`9d-bezahlseite-gross`). Das liegt im Kern und trifft alle Apps.
+2. A16: Der Weg über einen neuen KI-Chat ist weiter nur geschätzt.
+
+**Kleinere Befunde:** Die Beispielwerte der Begrüßung stammen aus einer Beispieldatei, nicht aus einem Lauf mit diesem Foto (der Strang sagt das selbst; bei der nächsten Rezept-Änderung mitmessen). Samstag und Sonntag zeigen im Beispiel dieselbe Summe. Strichcode und Suche sind am Gerät nicht belegt. Rechtsfrage 18+ beim Inhaber.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
@@ -273,7 +287,7 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 3 | Mahlzeiten getrennt (Frühstück, Mittag …) | **gebaut 28.11.** (aus der Uhrzeit, mit kcal je Gruppe) |
 | 4 | Blatt „Hinzufügen“ mit Menge per Plus/Minus | gebaut (Portion ½ bis 2×, Posten abwählbar) |
 | 5 | Mahlzeit als Vorlage merken | gebaut: „Oft gegessen“ auf Heute (mind. 2× in 30 Tagen, ein Tipp trägt ein) plus „Noch einmal eintragen“; Test `testFrequentMealsNeedTwoEntriesInThirtyDays` |
-| 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | teilweise: Foto und **Text gebaut 29.11.** (Kern-Text-Modus, Sprache über die Diktier-Taste der Tastatur); Strichcode und Suche offen |
+| 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | **gebaut 29.11.**: Foto, Text (Kern-Text-Modus, Sprache über die Diktier-Taste), Strichcode (VisionKit) und Suche (Open Food Facts, Werte laut Packung, Menge wählbar, kostet keine Auswertung) |
 | 7 | Wochen-Abgleich: Gewicht gegen Plan, neues Ziel, Übernehmen/Beibehalten | gebaut (Karte im Fortschritt, Foto) |
 | 8 | Gewichts-Trend statt Tageszahl, keine roten Zahlen | **gebaut 28.11.** (Trendlinie, Punkte für Tageswerte) |
 | 9 | Wochenplan mit Rezepten und Einkaufsliste | **gebaut 29.11.**: 7 Tage aus fester Gericht-Liste, Portionen aufs Tagesziel, kleiner Appetit → leichte Gerichte, Einkauf zusammengerechnet zum Abhaken und Teilen, heutiges Gericht mit einem Tipp eintragen; ohne KI, nichts verlässt das iPhone; Foto `3e-wochenplan`, Tests `testWeekPlan*` |
@@ -285,8 +299,8 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 15 | Export | gebaut (CSV) |
 | 16 | Serie (Flamme) | gebaut |
 
-**Abdeckung:** 11 gebaut (1–5, 7–9, 14–16), 3 teilweise (6 mit 2 von 4 Wegen, 10, 12), 1 offen (13), 1 bewusst weggelassen → (11 + 1,5) / 15 = **83 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
-**Größte Lücken:** Strichcode und Lebensmittel-Suche, Widget/Apple Health, Fortschrittsfotos.
+**Abdeckung:** 12 gebaut (1–9, 14–16; 6 seit 29.11. mit allen vier Wegen), 2 teilweise (10, 12), 1 offen (13), 1 bewusst weggelassen → (12 + 1) / 15 = **87 %** (vorher 83 %; die frühere Angabe 77 % war verzählt; richtig waren 70 %).
+**Größte Lücken:** Widget/Apple Health, Fortschrittsfotos (Strichcode und Suche gebaut 29.11.).
 **Nächster Schritt:** Kern-Wünsche Widget/Apple Health und Strichcode (Open Food Facts, Familien-Baustein); in der App bis dahin Feinschliff nach Prüfer und Astra.
 
 **Weggelassene Nachteile:** Bezahlseite vor dem ersten Ergebnis, Jahresabo ohne Test, US-Einheiten, Werbung, Abnehm-Sprache,
@@ -461,3 +475,34 @@ Ersetzt durch feste Anker (gehäufte Portion ×1,5, handtellergroßes Stück 130
 - **Wiederholung**: 580/575/575/575/575 kcal, Streuung **0,9 %**, Eiweiß 0 %. Entwicklungssatz **20 von 20**, 0 Sperrfehler.
 - **Teller mit bekanntem Wert** (Spanne der App wie oben): **15 von 20** in der Spanne, Kontrollsatz **8 von 10**, mittlere Abweichung 22 % bzw. 23 %.
   Vorbehalt: Der Kontrollsatz war bei diesem Lauf schon einmal ausgewertet; die Regel wurde wegen der Wiederholung geändert, nicht wegen seiner Zahlen.
+
+### Tipper und Zeit gemessen (A16, Hauptablauf im Simulator, 29.11. 07:35 UTC)
+
+Bericht `docs/qualitaet/GainPlate/hauptablauf.md` (Test-Strang). Alle 3 Essensfotos landen im Tagebuch.
+Ab dem zweiten Essen **2 Tipper und 20 bis 29 s** vom Start bis zum Tagebuch (am iPhone kommt der Auslöser dazu: 3 Tipper);
+das erste Essen 3 Tipper und 58 s (einmalige KI-Zustimmung und Kaltstart). Die Schätzung nach Tastendruck-Modell für den Weg über
+einen KI-Chat lag bei etwa 40 s ohne Tagesstand; GainPlate ist damit gemessen schneller und liefert den Tagesstand mit.
+Die Zeit wird vor allem von der Antwort der KI bestimmt (günstiges Modell, 2 bis 5 s) und der festen Analyse-Anzeige des Kerns (2,4 s).
+
+Behoben aus dem Lauf: „1 Tage“ heißt jetzt „1 Tag“. Bewusst so gelassen: Bei „Unsicher“ und gemischtem Gericht (Curry) ist die
+Spanne sehr breit (550 bis 1.140 kcal). Gemessen liegen Fotos von Mischgerichten bis zu 85 % zu niedrig; eine engere Spanne
+wäre schöner, aber nicht ehrlich. Enger wird es über die Fett-Frage, „Stimmt was nicht?“ oder Strichcode/Suche für die Zutaten.
+
+**Nachtrag 07:45 UTC:** Bei breiter Spanne (oben fast doppelt so hoch wie unten) steht jetzt sichtbar unter der Sicherheitsstufe,
+welcher Wert ins Tagebuch kommt und wie es genauer wird (Fett-Frage, „Etwas stimmt nicht?“, Suche). Die Stoppuhr-Messung des
+KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
+
+## Lehren aus den Astra-Urteilen zu Wiederwert und Rotstift (29.11., vor der Astra-Runde GainPlate)
+
+| Lehre | Stand GainPlate nach diesem Bau | Beleg |
+|---|---|---|
+| 1. Unsicheres bleibt überall unsicher | Jede KI-Schätzung (Foto und Text) speichert ihre Spanne; Tagebuch, „Heute“, Tageszeit-Summen, „Oft gegessen“, Mahlzeit-Ansicht und Tabelle zeigen sie bzw. „≈“. Ziel gilt nur als erreicht, wenn das untere Ende reicht, sonst „wahrscheinlich erreicht“. Eigene Kalorienzahl = „von dir bestätigt“, dann ohne Spanne. Die Text-Schätzung zeigte vorher eine einzelne Zahl; jetzt gleiche Spanne und Stufe wie nach einem Foto. | 3-start, 4-verlauf, 3d-mahlzeiten, Tests `testPhotoEstimateKeepsItsRangeAndOrigin`, `testDayIsOnlyReachedWhenTheLowEndReaches`, `testExportCarriesRangeAndOrigin` |
+| 2. Herkunft jeder Zahl | Jede Mahlzeit trägt eine Herkunft: KI-Schätzung vom Foto/aus Text (mit Stufe), Packungswert (Open Food Facts), feste GainPlate-Liste, von dir eingetragen, von dir bestätigt. Sichtbar in jeder Zeile und in der Tabelle (Spalten „kcal von/bis“, „Herkunft“). | 4-verlauf, 3d-mahlzeiten |
+| 3. Begrüßung mit echtem Beispiel, kurzer Weg | Begrüßung zeigt Foto, Spanne mit Grund, „Ins Tagebuch mit Spanne“, Strichcode und Gratis-Zeile (`.showcase`); die Seite „So hilft dir GainPlate“ entfällt. Zustimmung mit „Nicht jetzt“ unverändert. **Offen:** Die Beispielwerte (750 kcal, mittel) stammen aus `DemoMeal.json`, nicht aus einem belegten KI-Lauf mit diesem Foto. | 1-fragebogen, 9e-begruessung-gross, 3b-zustimmung |
+| 4. Wiederkehr: Hauptaktion oben | „Heute“: zuerst nächster Schritt mit „Mahlzeit fotografieren“, dann „Oft gegessen“, danach Ring und Zahlen. Kamera der Leiste trägt das Wort „Foto“ (Leiste `.dock`, kein schwebender Knopf). | 3-start, 8-start-dunkel |
+| 5. Bezahlseite | Beide Tarife vor dem Kaufknopf (Kern). Beispielpreise erscheinen nur auf Bildschirmfotos (Simulator ohne Store); Prüfung bei großer Schrift neu. | 7-bezahlseite, 9d-bezahlseite-gross, 8d-bezahlseite-dunkel |
+| 6. Verlauf als Werkzeug | Tagebuch je Tag „X von Ziel kcal“, darunter erreicht / wahrscheinlich erreicht / „N kcal unter Ziel (P % geschafft)“, Eiweiß gegen Ziel und Spanne des Tages. | 4-verlauf, 9b-verlauf-gross |
+| 7. Systemschrift, Kontrast, nichts abgeschnitten | Kleine Texte und Bedienhinweise in Systemschrift (abgerundet nur Überschriften); Namen in „Oft gegessen“ und Mahlzeiten nicht mehr gekürzt; Kopfzeilen weichen bei großer Schrift auf zwei Zeilen aus. | 9a–9e (große Schrift), 8b–8d (dunkel) |
+| 8. Belegbilder | Neu: 9a–9e mit großer Schrift (XXXL), 8b–8d im Dunkelmodus. | docs/screenshots/GainPlate-* |
+
+**Nachtrag 29.11. 09:40 UTC (Belegbilder geprüft):** Große Schrift zeigte im Tagebuch Namen und Herkunft Silbe für Silbe umgebrochen und auf „Heute“ den Tag als „…“; jetzt stehen die Werte bei großer Schrift unter dem Namen, Serie und Gratis-Fotos in eigener Zeile. Bezahlseite bei großer Schrift: der feste Kaufbereich verdeckt den Monatstarif (Kern-Bezahlseite, gleicher Befund wie bei Wiederwert, Kernwunsch). Suche: Auf dem Mac der CI meldete die Suche nach „Skyr“ „Nichts gefunden“ (Open Food Facts lieferte dort keine Treffer oder eine Fehlerseite; von hier aus nicht erreichbar, daher nicht weiter geraten). Eine Antwort ohne Trefferliste gilt jetzt als „gerade nicht erreichbar“ statt „nichts gefunden“; das Suchbild ist aus den Belegbildern genommen, bis ein Test am iPhone echte Treffer zeigt.

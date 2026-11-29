@@ -1,18 +1,18 @@
 # Kennzahlen Wiederwert
 
-Stand: 2026-11-29 08:29 UTC. 15 von 18 gemessen, 6 unter der Schwelle.
+Stand: 2026-11-29 08:46 UTC. 15 von 18 gemessen, 6 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
 | Sperrfehler im verdeckten Freigabesatz | 1 | 0 | Befund | ein einziger sperrt die Einreichung (Messlatte 3.0) |
 | Richtige Fälle im Freigabesatz | 96 % (27 von 28) | ≥ 85 % | erfüllt | Anzahl siehe Wert |
-| Erkennungsrate Testfotos | 71 % (15 von 21) | ≥ 85 % | Befund |  |
-| Wiederholbarkeit (gleiches Foto 5×) | 3 von 3 gleich, Streuung 64 %, Preis 0 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
+| Erkennungsrate Testfotos | 79 % (15 von 19) | ≥ 85 % | Befund |  |
+| Wiederholbarkeit (gleiches Foto 5×) | 2 von 3 gleich, Streuung 15 %, Preis 0 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
 | Ablehnung von Fehlfotos | 50 % (1 von 2) | ≥ 90 % | Befund |  |
-| Dauer je Auswertung (Mittel) | 4.0 s | < 8 s | erfüllt | gemessen ab CI-Server inkl. Netz |
-| Dauer je Auswertung (längste) | 4.7 s | ≤ 15 s | erfüllt |  |
-| Kosten je Auswertung | 0.53 Cent | < 1 Cent | erfüllt | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
+| Dauer je Auswertung (Mittel) | 3.8 s | < 8 s | erfüllt | gemessen ab CI-Server inkl. Netz |
+| Dauer je Auswertung (längste) | 5.1 s | ≤ 15 s | erfüllt |  |
+| Kosten je Auswertung | 0.54 Cent | < 1 Cent | erfüllt | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
 | Startzeit im Simulator | 48.9 s | < 2 s | Befund | enthält den Start des Test-Roboters (meist 3–6 s); Vorschlag nach erster Messung: < 6 s |
 | Tipps vom Start bis Hauptbereich | noch nicht gemessen | ≤ 12 | offen | Konkurrenz-Wert noch offen; ohne Foto-Schritt |
 | Zeit vom Öffnen bis Hauptbereich | noch nicht gemessen | < 90 s | offen | Roboter tippt schneller als Menschen |

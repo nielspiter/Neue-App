@@ -12,8 +12,8 @@
    "brand": "",
    "category": "Kleid",
    "size": "",
-   "color": "Gelb",
-   "material": "vermutlich Viskose oder Baumwollmix",
+   "color": "gelb",
+   "material": "vermutlich Baumwolle",
    "audience": "women"
   },
   "brand_confidence": "low",
@@ -27,17 +27,17 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichtes ärmelloses Kleid ohne erkennbare Marke liegt gebraucht meist im unteren Bereich; die gute Optik stützt den Preis etwas.",
+  "price_reason": "Ein schlichtes ärmelloses Kleid ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; die gute Optik stützt den Preis etwas.",
   "evidence": {
    "kind": "Form und Schnitt",
    "brand": "",
    "size": "",
-   "material": "Optik und Fall des Stoffes"
+   "material": "Optik des Stoffes"
   },
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Guter gebrauchter Zustand, keine klaren Mängel auf dem Foto erkennbar."
+   "summary": "Guter gebrauchter Zustand, keine klar erkennbaren Mängel auf dem Foto."
   },
   "price": {
    "low": 5,
@@ -52,7 +52,7 @@
     "typical": 7,
     "high": 9,
     "sell_days": 14,
-    "note": "Passt gut zu Modekäufern, die einfache Kleider suchen."
+    "note": "Passt gut zu Vinted, weil einfache Damenmode dort häufig gekauft wird."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -60,7 +60,7 @@
     "typical": 6,
     "high": 8,
     "sell_days": 21,
-    "note": "Vor Ort und für günstige Kleidung oft etwas niedriger."
+    "note": "Eher lokal und mit Verhandlung, daher meist etwas niedriger."
    },
    {
     "marketplace": "ebay",
@@ -68,28 +68,27 @@
     "typical": 7,
     "high": 9,
     "sell_days": 28,
-    "note": "Funktioniert, aber ohne Marke meist langsamer."
+    "note": "Verkauf möglich, aber bei No-Name-Kleidung oft langsamer."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Ärmelloses Kleid gelb",
-   "description": "Schlichtes ärmelloses Kleid in gelb. Der Schnitt ist locker und leicht ausgestellt. Der Zustand ist gut, auf dem Foto sind keine klaren Mängel erkennbar. Privatverkauf.",
+   "description": "Ärmelloses Kleid in gelb mit lockerem Schnitt. Der Zustand ist gebraucht und insgesamt gut. Keine klar erkennbaren Mängel auf dem Foto. Privatverkauf.",
    "hashtags": [
     "Kleid",
-    "gelb",
     "ärmellos",
-    "Sommerkleid",
-    "Damenmode"
+    "gelb",
+    "Sommerkleid"
    ]
   },
   "tips": [
-   "Helles Tageslicht und Frontfoto erhöhen die Chancen.",
-   "Falls vorhanden, Etikett mit Material und Größe fotografieren.",
-   "Vor dem Einstellen kurz bügeln oder dämpfen."
+   "Ein Foto vom Etikett würde Größe und Material klarer machen.",
+   "Frisch gewaschen und glatt aufgehängt wirkt das Kleid attraktiver.",
+   "Im Frühling und Sommer lässt es sich meist schneller verkaufen."
   ],
   "search_query": "ärmelloses Kleid gelb",
-  "note": "",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar.",
   "price_source": "table"
  }
 }
